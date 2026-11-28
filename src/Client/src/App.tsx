@@ -20,6 +20,7 @@ import { LoginScreen } from './screens/LoginScreen'
 import { MainMenuScreen } from './screens/MainMenuScreen'
 import { MapScreen } from './screens/MapScreen'
 import { RunResultScreen } from './screens/RunResultScreen'
+import { CardArtHeroProvider } from './components/CardArtOwner'
 import { SettingsScreen } from './screens/SettingsScreen'
 
 type Screen =
@@ -185,20 +186,24 @@ export default function App() {
     )
   } else if (screen.kind === 'map') {
     content = (
+      <CardArtHeroProvider heroId={screen.snapshot?.run?.characterId}>
       <MapScreen
         snapshot={screen.snapshot}
         onExitToMenu={() => setScreen({ kind: 'main-menu' })}
         onAbandon={(r, snapshot) => setScreen(r ? { kind: 'run-result', result: r, snapshot } : { kind: 'main-menu', hasCurrentRun: false })}
         onRunFinished={(r, snapshot) => setScreen({ kind: 'run-result', result: r, snapshot })}
       />
+      </CardArtHeroProvider>
     )
   } else if (screen.kind === 'run-result') {
     content = (
+      <CardArtHeroProvider heroId={screen.snapshot?.run?.characterId}>
       <RunResultScreen
         result={screen.result}
         snapshot={screen.snapshot}
         onReturnToMenu={() => setScreen({ kind: 'main-menu', hasCurrentRun: false })}
       />
+      </CardArtHeroProvider>
     )
   } else if (import.meta.env.DEV && screen.kind === 'dev-home') {
     // DEV ガード: import.meta.env.DEV が false なら本番 build で dev branch は DCE される。

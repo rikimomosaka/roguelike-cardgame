@@ -8,7 +8,7 @@ import { useCardCatalog } from '../hooks/useCardCatalog'
 import { useUnitCatalog } from '../hooks/useUnitCatalog'
 import type { CardPoolClass } from '../api/catalog'
 import { cardArt, cardFrame } from '../presentation/assets'
-import { isEnemyCardId, OwnerCardArt, ownerArtTone, useCardArtOwner } from './CardArtOwner'
+import { isEnemyCardId, OwnerCardArt, ownerArtTone, useCardArtHero, useCardArtOwner } from './CardArtOwner'
 import './Card.css'
 
 export type CardType = 'attack' | 'skill' | 'power' | 'curse' | 'status' | 'unit'
@@ -127,7 +127,7 @@ export function Card({
   const affiliationFrameSrc = cardFrame('affiliations', frameAffiliation)
   const typeFrameSrc = cardFrame('types', type)
   const costFrameSrc = cardFrame('costs', frameAffiliation)
-  const artSrc = cardArt(cardId)
+  const artSrc = cardArt(cardId, useCardArtHero())
   // 敵カードで専用のイラストが無い時は、持ち主の敵のドット絵を色付きの背景で出す。
   const artOwner = useCardArtOwner()
   const ownerArt = !art && !artSrc && artOwner && isEnemyCardId(cardId)

@@ -11,6 +11,7 @@ import type { CardCatalog, PotionCatalog, RelicCatalog } from '../api/catalog'
 import { getRelicTooltipContent } from '../components/relicTooltip'
 import { rarityToItemClass } from './runResultRarity'
 import { cardArt, mapIcon, potionIcon, relicIcon } from '../presentation/assets'
+import { useCardArtHero } from '../components/CardArtOwner'
 import './RunResultScreen.css'
 
 const TILE_IMG_SRC: Record<TileKind, string> = {
@@ -424,7 +425,7 @@ function CardRow({
   }, [disp.name, disp.rarity, activeDesc, upgraded])
   const tip = useTooltipTarget(tooltipContent)
   const typeLabel = disp.type.slice(0, 3).toUpperCase()
-  const artSrc = cardArt(id)
+  const artSrc = cardArt(id, useCardArtHero())
   return (
     <li
       className={`rr__item ${rarityToItemClass(disp.rarity)}`}

@@ -20,6 +20,21 @@ export function useCardArtOwner(): CardArtOwner | null {
   return useContext(CardArtOwnerContext)
 }
 
+/**
+ * 遊んでいる主人公のキャラ ID。カードのイラストにキャラ用の絵違いがあれば、それを使う。
+ * ラン中の画面（マップ・戦闘・報酬・結果）とキャラ選択・図鑑のデッキ一覧で Provider を置く。
+ */
+const CardArtHeroContext = createContext<string | null>(null)
+
+export function CardArtHeroProvider({ heroId, children }: { heroId: string | null | undefined; children: ReactNode }) {
+  return <CardArtHeroContext.Provider value={heroId ?? null}>{children}</CardArtHeroContext.Provider>
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useCardArtHero(): string | null {
+  return useContext(CardArtHeroContext)
+}
+
 /** 敵カードかどうか（敵専用の枠・持ち主の絵を使う）。 */
 // eslint-disable-next-line react-refresh/only-export-components
 export function isEnemyCardId(cardId: string | null | undefined): boolean {

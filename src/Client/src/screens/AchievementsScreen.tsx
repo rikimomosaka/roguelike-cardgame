@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { CardArtOwnerProvider } from '../components/CardArtOwner'
+import { CardArtHeroProvider, CardArtOwnerProvider } from '../components/CardArtOwner'
 import { getBestiary } from '../api/bestiary'
 import { getHistory } from '../api/history'
 import type { BestiaryCharacterDto, BestiaryDto, EnemyCatalogEntryDto, EnemyTier, RunResultDto } from '../api/types'
@@ -446,12 +446,14 @@ function CharactersTab({ players, allies }: {
         </div>
       </div>
       {deckPreview ? (
+        <CardArtHeroProvider heroId={deckPreview.id}>
         <DeckListModal
           title={`${deckPreview.name}の初期デッキ (${deckPreview.deck?.length ?? 0}枚)`}
           cardIds={deckPreview.deck ?? []}
           catalog={cardCatalog}
           onClose={() => setDeckPreview(null)}
         />
+        </CardArtHeroProvider>
       ) : null}
     </div>
   )

@@ -3703,8 +3703,25 @@ export function BattleScreen({
             const updated = new Map(resp.state.hand
               .filter(card => inHand.includes(card.instanceId))
               .map(card => [card.instanceId, card] as const))
+            // 画面の手札は参加者 DTO（participants[].hand）から描くので、そちらも同じ時点で差し替える
+            //（root の hand だけだと、ターン終了時の付与が次のターンの最終状態まで文字に出ない）。
+            // 付与後の写しは最終状態の手札・参加者の手札から探す。
+            for (const participant of resp.state.participants ?? []) {
+              for (const card of participant.hand) {
+                if (inHand.includes(card.instanceId)) updated.set(card.instanceId, card)
+              }
+            }
+            const withAugments = (cards: BattleCardInstanceDto[]) =>
+              cards.map(card => updated.get(card.instanceId) ?? card)
             setState(current => current
-              ? { ...current, hand: current.hand.map(card => updated.get(card.instanceId) ?? card) }
+              ? {
+                  ...current,
+                  hand: withAugments(current.hand),
+                  participants: current.participants?.map(participant => ({
+                    ...participant,
+                    hand: withAugments(participant.hand),
+                  })),
+                }
               : current)
             if (effectiveMotionLevel !== 'off') {
               setAugmentingCardIds(new Set(inHand))

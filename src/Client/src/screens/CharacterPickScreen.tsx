@@ -7,6 +7,7 @@ import type { CharacterSkillCatalogEntryDto, RunSnapshotDto } from '../api/types
 import { Button } from '../components/Button'
 import { ActorStats } from '../components/ActorStats'
 import { DeckListModal } from '../components/DeckListModal'
+import { CardArtHeroProvider } from '../components/CardArtOwner'
 import { CardDesc } from '../components/CardDesc'
 import type { CardDescTerm } from '../components/CardDesc'
 import { useTooltipTarget } from '../components/Tooltip'
@@ -291,12 +292,14 @@ export function CharacterPickScreen({
         </div>
       </footer>
       {deckPreviewCharacterId && characters?.[deckPreviewCharacterId] && cards ? (
+        <CardArtHeroProvider heroId={deckPreviewCharacterId}>
         <DeckListModal
           title={`${characters[deckPreviewCharacterId].name}の初期デッキ (${characters[deckPreviewCharacterId].deck?.length ?? 0}枚)`}
           cardIds={characters[deckPreviewCharacterId].deck ?? []}
           catalog={cards}
           onClose={() => setDeckPreviewCharacterId(null)}
         />
+        </CardArtHeroProvider>
       ) : null}
     </main>
   )

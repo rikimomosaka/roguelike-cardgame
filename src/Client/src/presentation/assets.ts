@@ -52,8 +52,16 @@ export const cardFrame = (part: CardFramePart, id: string) => `${ROOT}/cards/fra
 
 // カードイラスト（106×80）。イラストの無いカードは null（仮表示のまま）。
 const CARD_ART_IDS: ReadonlySet<string> = new Set((actorAssets as { cardArt?: string[] }).cardArt ?? [])
-export const cardArt = (cardId: string | null | undefined): string | null =>
-  cardId && CARD_ART_IDS.has(cardId) ? `${ROOT}/cards/art/${cardId}.png` : null
+/**
+ * カードのイラスト。heroId を渡すと、そのキャラ用の絵違い（<カード ID>__<キャラ ID>）があればそちらを使う
+ * （同じクラスの共通の基本カード「攻撃の基本」等を、遊んでいるキャラの絵にする）。
+ */
+export const cardArt = (cardId: string | null | undefined, heroId?: string | null): string | null => {
+  if (!cardId) return null
+  const variant = heroId ? `${cardId}__${heroId}` : null
+  if (variant && CARD_ART_IDS.has(variant)) return `${ROOT}/cards/art/${variant}.png`
+  return CARD_ART_IDS.has(cardId) ? `${ROOT}/cards/art/${cardId}.png` : null
+}
 
 // ---- キャラクター ----
 export const DEFAULT_HERO_ID = 'default'
