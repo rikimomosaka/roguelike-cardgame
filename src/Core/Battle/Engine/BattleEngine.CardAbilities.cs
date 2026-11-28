@@ -153,32 +153,55 @@ public static partial class BattleEngine
             : state with { ArmedContingencies = kept };
     }
 
+    /// <summary>
+    /// 終撃（2026-11-29 改訂）: 効果の適用後、コンボゲージ+1 し、現在コンボを 0 にする。
+    /// 「このコンボ中のアタックカードを保存する」は終撃の効果ではなく、「終撃を使った時」の特性（セラ）が行う
+    /// （コンボを 0 に戻す前に特性を発動するので、保存の対象はこのコンボ中のカード）。
+    /// </summary>
     private static BattleState ApplyFinisher(
         BattleState state,
         string casterActorInstanceId,
         BattleCardInstance card,
         CardDefinition definition,
         List<BattleEvent> events,
-        ref int order)
+        ref int order,
+        IRng rng,
+        DataCatalog catalog)
     {
         if (FindAbility<FinisherAbilityDefinition>(definition, card.IsUpgraded) is null)
             return state;
 
-        var saved = state.CurrentComboCardHistory
-            .Where(snapshot => snapshot.CardType == CardType.Attack)
-            .ToImmutableArray();
         int consumedCombo = Math.Max(0, state.ComboCount);
         events.Add(new BattleEvent(
             BattleEventKind.FinisherResolved,
             Order: order++,
             CasterInstanceId: casterActorInstanceId,
             Amount: consumedCombo,
-            CardId: definition.Id,
-            Note: $"savedAttacks={saved.Length}"));
+            CardId: definition.Id));
+
+        // 「終撃を使った時」の特性（セラの保存など）。コンボを 0 に戻す前に発動する。
+        var traitResult = CharacterTraitRuntime.TryTrigger(
+            state, casterActorInstanceId, CharacterTraitTrigger.OnFinisherUsed, catalog, rng, orderStart: order);
+        state = traitResult.State;
+        foreach (var traitEvent in traitResult.Events)
+            events.Add(traitEvent with { Order = order++ });
+
+        int gaugeBefore = Math.Clamp(state.ComboGauge, 0, MaxComboGauge);
+        int gaugeAfter = Math.Min(MaxComboGauge, gaugeBefore + 1);
+        if (gaugeAfter != gaugeBefore)
+        {
+            events.Add(new BattleEvent(
+                BattleEventKind.ComboGaugeChanged,
+                Order: order++,
+                CasterInstanceId: casterActorInstanceId,
+                TargetInstanceId: casterActorInstanceId,
+                Amount: gaugeAfter - gaugeBefore,
+                Note: $"remaining={gaugeAfter}"));
+        }
 
         return state with
         {
-            LastFinisherRecord = saved,
+            ComboGauge = gaugeAfter,
             CurrentComboCardHistory = ImmutableArray<PlayedCardEffectSnapshot>.Empty,
             ComboCount = 0,
             LastPlayedOrigCost = null,

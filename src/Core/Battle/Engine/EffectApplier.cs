@@ -88,6 +88,7 @@ internal static class EffectApplier
                 playingCardInstanceId),
             "setPhase"          => ApplySetPhase(state, caster, resolved, rng, catalog),
             "invertPhase"       => ApplyInvertPhase(state, caster, resolved, rng, catalog),
+            "saveComboAttacks"  => ApplySaveComboAttacks(state),
             "augmentCards"      => ApplyAugmentCards(
                 state, caster, resolved, rng, catalog, playingCardInstanceId),
             _        => (state, Array.Empty<BattleEvent>()),
@@ -1792,6 +1793,21 @@ internal static class EffectApplier
             }
         }
         return state;
+    }
+
+    // ---- saveComboAttacks（このコンボ中のアタックカードを保存。残光が再実行する記録） ----
+
+    /// <summary>
+    /// 投影中の参加者のこのコンボ中のアタックカードを、残光が再実行する記録（LastFinisherRecord）に保存する。
+    /// 終撃の効果から外し、セラの特性（終撃を使った時）に移した（2026-11-29）。
+    /// </summary>
+    private static (BattleState, IReadOnlyList<BattleEvent>) ApplySaveComboAttacks(BattleState state)
+    {
+        var saved = state.CurrentComboCardHistory
+            .Where(snapshot => snapshot.CardType == CardType.Attack)
+            .ToImmutableArray();
+        if (saved.IsEmpty) return (state, Array.Empty<BattleEvent>());
+        return (state with { LastFinisherRecord = saved }, Array.Empty<BattleEvent>());
     }
 
     // ---- setPhase / invertPhase（位相） ----

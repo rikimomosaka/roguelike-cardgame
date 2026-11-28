@@ -524,8 +524,8 @@ describe('BattleScreen character skill integration', () => {
       const glowing = container.querySelector('.hand > .card.is-augmenting')
       expect(glowing).not.toBeNull()
       expect(glowing?.textContent).toContain('刻印済みの説明。')
-    }, { timeout: 4000 })
-  })
+    }, { timeout: 10000 })
+  }, 15000)
 
   it('applies an ultimate ActionResponse through playSteps and refreshes gauge, hand costs, and disabled state', async () => {
     const initial = battleState()

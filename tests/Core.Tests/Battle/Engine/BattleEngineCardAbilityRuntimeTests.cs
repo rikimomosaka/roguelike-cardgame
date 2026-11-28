@@ -5,6 +5,7 @@ using RoguelikeCardGame.Core.Battle.Events;
 using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Battle.Statuses;
 using RoguelikeCardGame.Core.Cards;
+using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Random;
 using RoguelikeCardGame.Core.Tests.Battle.Fixtures;
 using Xunit;
@@ -43,7 +44,7 @@ public sealed class BattleEngineCardAbilityRuntimeTests
     }
 
     [Fact]
-    public void Finisher_saves_all_attack_cards_in_combo_and_resets_only_current_combo()
+    public void Finisher_gains_one_gauge_and_resets_only_current_combo_without_saving()
     {
         var opening = Card(
             "opening", CardType.Attack, 0,
@@ -73,6 +74,10 @@ public sealed class BattleEngineCardAbilityRuntimeTests
         var (afterFinisher, events) = BattleEngine.PlayCard(
             afterOpening, 0, 0, 0, Rng(), catalog);
 
+        // 終撃（2026-11-29）: コンボゲージ+1、現在コンボを 0。保存は特性（セラ）が行うので、ここでは最後のアタックだけ。
+        // コンボを続けたカードの使用で +1、終撃で +1。
+        Assert.Equal(afterOpening.ComboGauge + 2, afterFinisher.ComboGauge);
+        Assert.Contains(events, e => e.Kind == BattleEventKind.ComboGaugeChanged && e.Amount == 1);
         Assert.Equal(0, afterFinisher.ComboCount);
         Assert.Equal(2, afterFinisher.MaxComboThisTurn);
         Assert.Equal(2, Assert.Single(
@@ -81,12 +86,35 @@ public sealed class BattleEngineCardAbilityRuntimeTests
         Assert.Null(afterFinisher.LastPlayedOrigCost);
         Assert.Empty(afterFinisher.CurrentComboCardHistory);
         Assert.Equal(
-            new[] { "opening", "finisher" },
+            new[] { "finisher" },
             afterFinisher.LastFinisherRecord
                 .Select(snapshot => snapshot.CardDefinitionId));
         var resolved = Assert.Single(
             events, battleEvent => battleEvent.Kind == BattleEventKind.FinisherResolved);
         Assert.Equal(2, resolved.Amount);
+
+        // セラの特性（終撃を使った時、このコンボ中のアタックカードを保存）があれば、コンボ全体を保存する。
+        var trait = new CharacterTraitDefinition(
+            "chain_flash", "連閃", CharacterTraitTrigger.OnComboReached,
+            new[] { new CardEffect("buff", EffectScope.Self, null, 1, Name: "afterimage") },
+            Threshold: 4, UsesPerTurn: 1,
+            Clauses: new[]
+            {
+                new CharacterTraitClause(CharacterTraitTrigger.OnFinisherUsed,
+                    new[] { new CardEffect("saveComboAttacks", EffectScope.Self, null, 0) }),
+            });
+        var seraCatalog = catalog with
+        {
+            Characters = new System.Collections.Generic.Dictionary<string, CharacterDefinition>
+            {
+                ["default"] = new("default", "Sera", 70, 99, 3, new[] { "opening" }, Trait: trait),
+            },
+        };
+        var (seraOpening, _) = BattleEngine.PlayCard(state, 0, 0, 0, Rng(), seraCatalog);
+        var (seraFinisher, _) = BattleEngine.PlayCard(seraOpening, 0, 0, 0, Rng(), seraCatalog);
+        Assert.Equal(
+            new[] { "opening", "finisher" },
+            seraFinisher.LastFinisherRecord.Select(snapshot => snapshot.CardDefinitionId));
     }
 
     [Fact]

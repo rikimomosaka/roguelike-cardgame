@@ -271,7 +271,9 @@ public static partial class BattleEngine
                     deferredFinisherCard,
                     finisherDefinition,
                     events,
-                    ref order);
+                    ref order,
+                    rng,
+                    catalog);
             }
         }
 
@@ -340,12 +342,14 @@ public static partial class BattleEngine
         BattleCardInstance card,
         CardDefinition definition,
         List<BattleEvent> events,
-        ref int order)
+        ref int order,
+        IRng rng,
+        DataCatalog catalog)
     {
         if (state.Participants.IsDefaultOrEmpty)
         {
             return ApplyFinisher(
-                state, actorInstanceId, card, definition, events, ref order);
+                state, actorInstanceId, card, definition, events, ref order, rng, catalog);
         }
 
         if (!BattleParticipantAccess.TryGetByActor(
@@ -358,7 +362,7 @@ public static partial class BattleEngine
         var projected = BattleParticipantAccess.ProjectToRoot(
             state, participant.ParticipantId);
         projected = ApplyFinisher(
-            projected, actorInstanceId, card, definition, events, ref order);
+            projected, actorInstanceId, card, definition, events, ref order, rng, catalog);
         return BattleParticipantAccess.CommitRootToParticipant(
             projected, participant.ParticipantId);
     }

@@ -86,6 +86,14 @@ describe('slotTooltipContent', () => {
     ])
   })
 
+  it('lists continuous power effects that are not buffs or debuffs', () => {
+    const tip = slotTooltipContent({
+      ...base,
+      powers: [{ name: '闘気循環', description: 'ターン開始時に自身に[N:4]ブロック。' }],
+    })
+    expect(tip.desc.split('\n')).toEqual(['持続効果：闘気循環', 'ターン開始時に自身に[N:4]ブロック。'])
+  })
+
   it('has an empty body without a trait or phase', () => {
     const tip = slotTooltipContent({ ...base, stats: { attack: 6, defense: 5 } })
     expect(tip.desc).toBe('')

@@ -279,9 +279,11 @@ internal static class BattleStateDtoMapper
                 _ => null,
             })
         {
-            // 終撃が保存した記録か（保存カードに終撃カード自身が含まれる）。
-            // 通常の「最後のアタック」保存は UI で強調表示しない。
-            SavedByFinisher = participant.LastFinisherRecord.Any(snapshot =>
+            // 終撃を使った時の保存（セラの特性、2026-11-29〜）による記録か（持ち主がその特性を持ち、保存カードに終撃カードが含まれる）。
+            // 通常の「最後のアタック」保存は UI で強調表示しない（終撃のカードが最後のアタックでも、特性が無ければ通常の保存）。
+            SavedByFinisher = data.TryGetCharacter(participant.CharacterId, out var finisherOwner)
+                && finisherOwner.Trait?.HasTrigger(CharacterTraitTrigger.OnFinisherUsed) == true
+                && participant.LastFinisherRecord.Any(snapshot =>
                 data.Cards.TryGetValue(snapshot.CardDefinitionId, out var definition)
                 && definition.EffectiveAbilities(snapshot.IsUpgraded)
                     .OfType<FinisherAbilityDefinition>()

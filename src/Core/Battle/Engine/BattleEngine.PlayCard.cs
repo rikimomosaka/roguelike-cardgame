@@ -528,7 +528,7 @@ public static partial class BattleEngine
         // 失敗したカードは効果が出ていないので終撃も行わない。
         if (!actionFailed)
             s = ApplyFinisher(
-                s, casterActorInstanceId, card, def, events, ref order);
+                s, casterActorInstanceId, card, def, events, ref order, rng, catalog);
 
         return (s, events);
     }

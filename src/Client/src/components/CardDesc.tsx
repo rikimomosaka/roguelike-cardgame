@@ -53,7 +53,7 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
   },
   finisher: {
     name: '終撃',
-    desc: '効果の適用後、このカードを含むこのコンボ中の全てのアタックカードを保存し、現在コンボを0にする。',
+    desc: '効果の適用後、コンボゲージ+1し、現在コンボを0にする。',
   },
   reprise: {
     name: '再演',

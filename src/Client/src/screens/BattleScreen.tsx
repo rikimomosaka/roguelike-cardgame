@@ -306,6 +306,8 @@ export type CharacterDemo = {
   traitDescription?: string
   /** 先制行動（戦闘開始時に使うカード ID、記載順）。説明に名前を出す。 */
   openingActions?: string[]
+  /** 場に出ている持続効果（パワーカード。闘気循環など）。バフ・デバフ以外の効果をカーソルの説明に出す。 */
+  powers?: { name: string; description: string }[]
   hpCur: number
   hpMax: number
   hpLv: HpLv
@@ -436,7 +438,10 @@ const STAGE_CANVAS_BOTTOM_Y = 198
 /** 奥義モーションで技を放つ位置（8 コマ中 5 コマ目の頭）。 */
 const SKILL_RELEASE_RATIO = 5 / 8
 /** カードに能力（双極など）が付くときの光の長さ。半分の時点で付与後の見た目に差し替える。 */
-const CARD_AUGMENT_GLOW_MS = 800
+/** カードに能力が付く光の長さ。CSS の card-augment-glow と同じ。 */
+const CARD_AUGMENT_GLOW_MS = 1000
+/** 光が最大（文字が読めない）の間に見た目を差し替える時点（全体に対する割合）。 */
+const CARD_AUGMENT_SWAP_RATIO = 0.45
 /**
  * スキルカードのモーションで、効果を出すまで待つ割合。
  * guard: 構えが固まる 2/6 コマ目でブロックを付ける。cast: 刀に力が宿る 3/6 コマ目で効果を出す。
@@ -1105,6 +1110,7 @@ function Slot({
       name: tipCardCatalog?.[cardId]?.displayName ?? tipCardCatalog?.[cardId]?.name ?? cardId,
       description: tipCardCatalog?.[cardId]?.description ?? '',
     })),
+    powers: char.powers,
   }))
   // Why: 影の横幅は描画後の sprite 横幅と同じにしたい。silhouette は決定論的
   //  (tier-height × 0.55) で同期計算できる。画像は naturalWidth/Height が
@@ -3688,8 +3694,8 @@ export function BattleScreen({
         }
 
         // 位相が変わった瞬間は一時的な光を出す（続く間のオーラは state の phase で描く）。
-        // カードに能力（双極・刻印など）が付いた: 連続する付与をまとめて、付与後の見た目（説明文）に
-        // 差し替えるのと同時に手札のカードを光らせる（光ってから文字が変わるまでのずれを無くす）。
+        // カードに能力（双極・刻印など）が付いた: 連続する付与をまとめて手札のカードを白く光らせ、
+        // 光が最大（文字が読めない）の間に付与後の見た目（説明文）へ差し替える。
         if (ev.kind === 'CardAugmented') {
           const augmentedIds: string[] = []
           let j = i
@@ -3713,7 +3719,7 @@ export function BattleScreen({
             }
             const withAugments = (cards: BattleCardInstanceDto[]) =>
               cards.map(card => updated.get(card.instanceId) ?? card)
-            setState(current => current
+            const applyAugments = () => setState(current => current
               ? {
                   ...current,
                   hand: withAugments(current.hand),
@@ -3723,20 +3729,34 @@ export function BattleScreen({
                   })),
                 }
               : current)
-            if (effectiveMotionLevel !== 'off') {
+            if (effectiveMotionLevel === 'off') {
+              applyAugments()
+            } else {
+              // 白く飛ぶほど光らせ、光が最大（文字が読めない）の間に見た目を差し替える。光が引くと新しい文字が見える。
+              const glowMs = Math.max(1, Math.round(CARD_AUGMENT_GLOW_MS * motionScale / playbackSpeed))
               setAugmentingCardIds(new Set(inHand))
               // 描き直しの都合で光の始まりを取りこぼさないよう、カード要素の光を直接やり直す
               //（クラスを外して再計算させてから付け直すと、アニメーションが最初から再生される）。
+              // 再生速度に合わせて CSS の長さも変える（差し替えの時点と光の最大をそろえる）。
               for (const id of inHand) {
                 const el = handCardRefs.current.get(id)
                 if (!el) continue
                 el.classList.remove('is-augmenting')
+                el.style.animationDuration = `${glowMs}ms`
                 void el.offsetWidth
                 el.classList.add('is-augmenting')
               }
-              window.setTimeout(() => setAugmentingCardIds(new Set()),
-                Math.round(CARD_AUGMENT_GLOW_MS * motionScale / playbackSpeed))
-              if (!await waitForPresentation(CARD_AUGMENT_GLOW_MS)) {
+              window.setTimeout(() => {
+                setAugmentingCardIds(new Set())
+                for (const id of inHand) handCardRefs.current.get(id)?.style.removeProperty('animation-duration')
+              }, glowMs)
+              if (!await waitForPresentation(CARD_AUGMENT_GLOW_MS * CARD_AUGMENT_SWAP_RATIO)) {
+                applyAugments()
+                clearTransientPresentation()
+                return
+              }
+              applyAugments()
+              if (!await waitForPresentation(CARD_AUGMENT_GLOW_MS * (1 - CARD_AUGMENT_SWAP_RATIO))) {
                 clearTransientPresentation()
                 return
               }
@@ -4868,12 +4888,26 @@ export function BattleScreen({
   // 4 スロット zero-pad で side ごとに描画。
   const playerActorsBySlot = placeActorsBySlot(aliveAllies, 4)
   const enemyActorsBySlot = placeActorsBySlot(aliveEnemies, 4)
+  // 場に出ているパワーカード（闘気循環など）を、カーソルの説明に出す持続効果にする。
+  const powerSummaries = (cards: BattleCardInstanceDto[] | undefined) => {
+    if (!cards || cards.length === 0) return undefined
+    return cards.map(card => {
+      const entry = cardCatalog?.[card.cardDefinitionId]
+      const description = (card.isUpgraded
+        ? card.adjustedUpgradedDescription ?? entry?.upgradedDescription
+        : card.adjustedDescription) ?? entry?.description ?? ''
+      return {
+        name: `${entry?.displayName ?? entry?.name ?? card.cardDefinitionId}${card.isUpgraded ? '+' : ''}`,
+        description,
+      }
+    })
+  }
   const playerSlots = padSlots(
     playerActorsBySlot
       .map(actor => actor
         ? (() => {
             const participant = findParticipantForActor(displayedState, actor.instanceId)
-            return toCharacterDemo(
+            const demo = toCharacterDemo(
               actor,
               { enemies: enemyCatalog, units: unitCatalog, characters: characterCatalog },
               accountId,
@@ -4892,6 +4926,7 @@ export function BattleScreen({
                   }
                 : undefined,
             )
+            return { ...demo, powers: powerSummaries(participant?.powerCards) }
           })()
         : null),
     4,
@@ -4902,7 +4937,7 @@ export function BattleScreen({
         ? (() => {
             const enemyParticipant = displayedState.enemyParticipants?.find(candidate =>
               candidate.actorInstanceId === actor.instanceId)
-            return toCharacterDemo(
+            const demo = toCharacterDemo(
               actor,
               { enemies: enemyCatalog, units: unitCatalog, characters: characterCatalog },
               accountId,
@@ -4915,6 +4950,8 @@ export function BattleScreen({
                   }
                 : undefined,
             )
+            // 敵の参加者の概要にはパワーカードが無い（敵はパワーを使わない）。
+            return demo
           })()
         : null),
     4,

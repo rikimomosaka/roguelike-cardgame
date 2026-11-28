@@ -14,6 +14,8 @@ public enum CharacterTraitTrigger
     OnCalmTurnEnd,
     /// <summary>自身の位相が動になった時（動から動への上書きも含む）。</summary>
     OnMotionEntered,
+    /// <summary>自身が終撃のカードを使った時（効果の適用後、コンボを 0 に戻す前）。</summary>
+    OnFinisherUsed,
 }
 
 /// <summary>特性の追加の発動条件。1 つの特性が複数の条件でそれぞれ別の効果を出す時に使う。</summary>

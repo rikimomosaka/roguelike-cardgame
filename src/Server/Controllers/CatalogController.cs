@@ -366,6 +366,8 @@ public sealed class CatalogController : ControllerBase
                 "自身の位相が[P:calm]の状態でターンを終えた時、",
             CharacterTraitTrigger.OnMotionEntered =>
                 "自身の位相が[P:motion]になった時、",
+            CharacterTraitTrigger.OnFinisherUsed =>
+                "自身が[K:finisher]のカードを使用した時、",
             _ => string.Empty,
         };
         var effectText = CardTextFormatter.FormatEffectsWithKeywords(

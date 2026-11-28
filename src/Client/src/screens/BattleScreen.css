@@ -3175,20 +3175,21 @@ html[data-motion='off'] .battle__slot.has-phase:not(.has-aura):not(.is-targeted)
   filter: drop-shadow(0 0 1px var(--phase-color)) drop-shadow(0 -2px 3px var(--phase-soft));
 }
 
-/* カードに能力（双極など）が付く瞬間: 一度白く強く光り、光の途中で付与後の見た目に差し替わる（BattleScreen の CardAugmented）。
-   位置は transform で並べているので、filter だけを動かす。 */
+/* カードに能力（双極など）が付く瞬間: 白く飛ぶほど強く光り（文字が読めない）、光が最大の間に付与後の見た目へ差し替わり、
+   光が引くと新しい文字が見える（BattleScreen の CardAugmented。差し替えは全体の 45% の時点）。
+   コントラストを下げてから明るくして、カード全体をほぼ白にする。位置は transform で並べているので filter だけを動かす。 */
 .hand > .card.is-augmenting {
-  animation: card-augment-glow 800ms ease-in-out;
+  animation: card-augment-glow 1000ms ease-in-out;
 }
 
 @keyframes card-augment-glow {
-  0%   { filter: brightness(1) drop-shadow(0 0 0 rgba(160, 200, 255, 0)); }
-  45%  { filter: brightness(1.9) drop-shadow(0 0 10px rgba(160, 200, 255, 1)) drop-shadow(0 0 18px rgba(255, 255, 255, 0.8)); }
-  60%  { filter: brightness(1.6) drop-shadow(0 0 8px rgba(160, 200, 255, 0.9)); }
-  100% { filter: brightness(1) drop-shadow(0 0 0 rgba(160, 200, 255, 0)); }
+  0%   { filter: contrast(1) brightness(1) drop-shadow(0 0 0 rgba(160, 200, 255, 0)); }
+  30%  { filter: contrast(0.15) brightness(3.2) drop-shadow(0 0 14px rgba(190, 220, 255, 1)) drop-shadow(0 0 26px rgba(255, 255, 255, 0.95)); }
+  60%  { filter: contrast(0.15) brightness(3.2) drop-shadow(0 0 14px rgba(190, 220, 255, 1)) drop-shadow(0 0 26px rgba(255, 255, 255, 0.95)); }
+  100% { filter: contrast(1) brightness(1) drop-shadow(0 0 0 rgba(160, 200, 255, 0)); }
 }
 
-html[data-motion='reduced'] .hand > .card.is-augmenting { animation-duration: 400ms; }
+html[data-motion='reduced'] .hand > .card.is-augmenting { animation-duration: 500ms; }
 
 /* 攪乱: 頭上で回る混乱の輪。輪（楕円の線）の上を星が 3 つ回る。位置と大きさは disruptionHaloStyle。
    星は「横の往復」と「縦の往復」を半周期ずらして重ねて楕円を描く（i が横、b が縦）。 */

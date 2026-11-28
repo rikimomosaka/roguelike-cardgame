@@ -3,7 +3,7 @@
   "name": "残光剣士セラ",
   "characterClass": "Striker",
   "description": "0、1、2、3コストの攻撃列を組み、終撃で連撃を締め、残光でその軌跡をもう一度なぞる剣士。",
-  "traitDescription": "連閃：自身の最大コンボが4以上になった時、自身に残光1を付与する。1ターン1回。",
+  "traitDescription": "連閃：自身の最大コンボが4以上になった時、自身に残光1を付与する。1ターン1回。自身が終撃のカードを使用した時、このコンボ中の全てのアタックカードを保存する。",
   "maxHp": 80,
   "startingGold": 99,
   "potionSlotCount": 3,
@@ -16,13 +16,25 @@
     "trigger": "OnComboReached",
     "threshold": 4,
     "usesPerTurn": 1,
-    "description": "自身の最大コンボが4以上になった時、自身に残光1を付与する。1ターン1回。",
+    "description": "自身の最大コンボが4以上になった時、自身に残光1を付与する。1ターン1回。自身が終撃のカードを使用した時、このコンボ中の全てのアタックカードを保存する。",
     "effects": [
       {
         "action": "buff",
         "scope": "self",
         "name": "afterimage",
         "amount": 1
+      }
+    ],
+    "clauses": [
+      {
+        "trigger": "OnFinisherUsed",
+        "effects": [
+          {
+            "action": "saveComboAttacks",
+            "scope": "self",
+            "amount": 0
+          }
+        ]
       }
     ]
   },
