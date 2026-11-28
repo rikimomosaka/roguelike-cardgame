@@ -400,6 +400,28 @@
   image-rendering: pixelated;
 }
 
+/* プレイヤーの立ち絵（2026-11-29）: 頭の上だけ枠から少しはみ出して立体感を出す（左右と下は枠の内側で切る）。
+   はみ出しは枠の上に描く必要があるので overflow ではなく clip-path で切る。
+   原画の切り出しの端（セラのポニーテールの左など）が枠の内側に見えないよう、キャラごとに位置と大きさを調整する。 */
+.achievements__character-portrait[data-portrait] {
+  overflow: visible;
+  clip-path: inset(-40px 0 0 0);
+}
+
+.achievements__character-portrait[data-portrait] img {
+  --portrait-x: 0px;
+  --portrait-y: -6px;
+  --portrait-scale: 1.04;
+  transform: translate(var(--portrait-x), var(--portrait-y)) scale(var(--portrait-scale));
+  transform-origin: center bottom;
+}
+
+.achievements__character-portrait[data-portrait='default'] img { --portrait-x: -9px; --portrait-y: -4px; --portrait-scale: 1.1; }
+.achievements__character-portrait[data-portrait='striker_shion'] img { --portrait-y: -12px; }
+.achievements__character-portrait[data-portrait='guardian_mireille'] img { --portrait-y: -8px; }
+.achievements__character-portrait[data-portrait='tactician_yuno'] img { --portrait-y: -8px; }
+.achievements__character-portrait[data-portrait='enhancer_lyra'] img { --portrait-y: -8px; }
+
 .achievements__character-class-badge {
   position: absolute;
   inset: auto 0 0;
@@ -903,7 +925,8 @@
 
 .achievements__character-deck ul {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* 1 行 3 種類（長い名前のカードは無いので詰める。2026-11-29）。 */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2px 14px;
   margin: 0;
   padding: 0;
@@ -1101,8 +1124,10 @@
    文章が多くても枠は伸びず、それぞれの項目の中でスクロールする。 */
 .achievements__character-grid .achievements__character-details--player {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.95fr);
   align-content: stretch;
+  gap: 5px;
+  padding: 8px 10px;
   overflow: hidden;
 }
 

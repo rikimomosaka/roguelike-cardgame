@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { CardArtHeroProvider, CardArtOwnerProvider } from '../components/CardArtOwner'
 import { CornerBackButton } from '../components/CornerBackButton'
 import { getBestiary } from '../api/bestiary'
@@ -21,7 +21,7 @@ import {
   DEFAULT_CHARACTER_PORTRAIT,
   resolveCharacterPortrait,
 } from '../presentation/playableCharacterVisuals'
-import { actorSheet, potionIcon, relicIcon } from '../presentation/assets'
+import { actorMetrics, actorSheet, potionIcon, relicIcon } from '../presentation/assets'
 import './AchievementsScreen.css'
 
 // Why: Token rarity (Phase 10.5.G) は achievements (図鑑) の通常コレクション
@@ -481,7 +481,7 @@ function CharacterTile({ character, cardNames, onOpenDeck }: {
         + (characterClass ? ` achievements__character-cell--${characterClass.toLowerCase()}` : '')}
     >
       <div className="achievements__character-summary">
-        <div className="achievements__character-portrait">
+        <div className="achievements__character-portrait" data-portrait={character.kind === 'player' ? character.id : undefined}>
           {character.isDiscovered ? (
             image
               ? (
@@ -1031,6 +1031,33 @@ function MonstersTab({ allIds, discovered }: { allIds: string[]; discovered: Set
   )
 }
 
+/** 敵の立ち絵の枠（内側の幅・高さ）。CSS の .achievements__character-portrait（126×168、枠線 1px）。 */
+const MONSTER_FRAME = { width: 124, height: 166 }
+
+/**
+ * 敵のドット絵（128×128 の共通キャンバス）を、体の範囲（ビルドが記録した寸法）が枠に大きく収まるよう拡大して置く。
+ * 体の高さを枠の 74%、または幅を 86% に合わせる（小さい方。最大 4 倍）。体の中心を枠の中心より少し上に置く（下に種別の帯があるため）。
+ */
+function monsterPortraitStyle(imageId: string | null | undefined): CSSProperties | undefined {
+  const metrics = imageId ? actorMetrics('enemies', imageId) : undefined
+  if (!metrics) return undefined
+  const bodyWidth = Math.max(1, metrics.footprint)
+  const bodyHeight = Math.max(1, metrics.bottom - metrics.top + 1)
+  const bodyLeft = metrics.left ?? Math.round((128 - bodyWidth) / 2)
+  const scale = Math.min(4, (MONSTER_FRAME.height * 0.74) / bodyHeight, (MONSTER_FRAME.width * 0.86) / bodyWidth)
+  const centerX = (bodyLeft + bodyWidth / 2) * scale
+  const centerY = ((metrics.top + metrics.bottom) / 2) * scale
+  return {
+    position: 'absolute',
+    width: `${128 * scale}px`,
+    height: `${128 * scale}px`,
+    maxWidth: 'none',
+    left: `${MONSTER_FRAME.width / 2 - centerX}px`,
+    top: `${MONSTER_FRAME.height * 0.45 - centerY}px`,
+    objectFit: 'fill',
+  }
+}
+
 function MonsterTile({ id, enemy, isDiscovered, cardNames, cardCatalog, onOpenDeck, onOpenOpening }: {
   id: string
   enemy: EnemyCatalogEntryDto | null
@@ -1058,6 +1085,7 @@ function MonsterTile({ id, enemy, isDiscovered, cardNames, cardCatalog, onOpenDe
               src={image}
               alt=""
               draggable={false}
+              style={monsterPortraitStyle(shown.imageId)}
               onError={event => {
                 event.currentTarget.hidden = true
                 event.currentTarget.nextElementSibling?.removeAttribute('hidden')

@@ -2,7 +2,7 @@
   "id": "tactician_yuno",
   "name": "作戦参謀ユノ",
   "characterClass": "Tactician",
-  "description": "伏策と再演で敵の行動へ割り込み、連環で育てた最大コンボを毒へ変える作戦参謀。",
+  "description": "戦場の先を読む若き参謀。冷静で少し不敵な策士で、敵の動きに合わせて仕掛けておいた策で戦況をひっくり返す。重ねた策の連なりは、やがて敵をじわじわと蝕む毒となる。",
   "traitDescription": "策応：自身の除外状態の伏策が発動した時、エナジー+1、コンボゲージ+1。",
   "maxHp": 72,
   "startingGold": 99,

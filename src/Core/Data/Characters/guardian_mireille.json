@@ -2,7 +2,7 @@
   "id": "guardian_mireille",
   "name": "鉄衛騎士ミレイユ",
   "characterClass": "Guardian",
-  "description": "ブロックを持ち越し、完全防御と護衛で味方を守り、蓄えた防御を反撃へ変える鉄衛騎士。",
+  "description": "仲間の盾となることを誓った鉄衛の騎士。穏やかで面倒見がよいが、決して退かない芯の強さを持つ。積み上げた守りで味方をかばい、耐え抜いた末にその守りを反撃の一撃へと変える。",
   "traitDescription": "積層装甲：自身のターン開始時、自身に堅持1を付与する。",
   "maxHp": 96,
   "startingGold": 99,

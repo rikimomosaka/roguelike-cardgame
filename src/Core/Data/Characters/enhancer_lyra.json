@@ -2,7 +2,7 @@
   "id": "enhancer_lyra",
   "name": "調律師リラ",
   "characterClass": "Enhancer",
-  "description": "自己強化を共鳴で味方へ伝え、余韻・回復・復活で戦線を維持する調律師。",
+  "description": "音の魔法で仲間を支える調律師の少女。やわらかく包み込むような旋律で自らに宿した力を響かせ、仲間へと伝えていく。傷を癒やし、倒れた者さえもう一度立ち上がらせる。",
   "traitDescription": "調和：自身の共鳴が発動した時、味方全体に3ブロックを付与する。",
   "maxHp": 74,
   "startingGold": 99,
