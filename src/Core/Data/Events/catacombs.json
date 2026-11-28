@@ -16,7 +16,8 @@
           "amount": 4
         },
         {
-          "type": "gainRelicRandom",
+          "type": "gainRelic",
+          "mode": "random",
           "rarity": 2
         }
       ],
@@ -31,6 +32,21 @@
         }
       ],
       "resultMessage": "静かに祈りを捧げると、鬼火は穏やかに揺れ、回廊に安らぎが満ちた。"
+    },
+    {
+      "label": "朽ちた剣を手に取る（最大HPの15%のダメージ、攻撃力 +1）",
+      "effects": [
+        {
+          "type": "takeDamagePercent",
+          "percent": 15
+        },
+        {
+          "type": "modifyStat",
+          "stat": "attack",
+          "amount": 1
+        }
+      ],
+      "resultMessage": "剣に宿った無念が腕を焼く。痛みが引いたあと、振るう力が一段増していた。"
     },
     {
       "label": "立ち去る",

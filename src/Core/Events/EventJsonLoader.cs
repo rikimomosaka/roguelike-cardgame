@@ -1,8 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using System.Text.Json;
 using RoguelikeCardGame.Core.Cards;
+using RoguelikeCardGame.Core.Data;
+using RoguelikeCardGame.Core.Map;
+using RoguelikeCardGame.Core.Run;
 
 namespace RoguelikeCardGame.Core.Events;
 
@@ -37,19 +41,29 @@ public static class EventJsonLoader
             if (choicesEl.GetArrayLength() < 1)
                 throw new EventJsonException($"event \"{id}\" の choices は 1 要素以上必要です。");
 
-            var choices = ImmutableArray.CreateBuilder<EventChoice>();
-            foreach (var ch in choicesEl.EnumerateArray())
+            var choices = ParseChoices(choicesEl, id);
+            return new EventDefinition(id, name, startMessage, choices, tiers, rarity, eventCondition)
             {
-                string label = GetString(ch, "label");
-                string resultMessage = GetString(ch, "resultMessage");
-                EventCondition? cond = null;
-                if (ch.TryGetProperty("condition", out var condEl) && condEl.ValueKind == JsonValueKind.Object)
-                    cond = ParseCondition(condEl, id);
-                var effects = ParseEffects(ch, id);
-                choices.Add(new EventChoice(label, cond, effects, resultMessage));
-            }
-            return new EventDefinition(id, name, startMessage, choices.ToImmutable(), tiers, rarity, eventCondition);
+                BackgroundId = OptString(root, "backgroundId") is { Length: > 0 } bg ? bg : null,
+            };
         }
+    }
+
+    private static ImmutableArray<EventChoice> ParseChoices(JsonElement choicesEl, string eventId)
+    {
+        var choices = ImmutableArray.CreateBuilder<EventChoice>();
+        foreach (var ch in choicesEl.EnumerateArray())
+        {
+            string label = GetString(ch, "label");
+            string resultMessage = OptString(ch, "resultMessage") ?? "";
+            EventCondition? cond = null;
+            if (ch.TryGetProperty("condition", out var condEl) && condEl.ValueKind == JsonValueKind.Object)
+                cond = ParseCondition(condEl, eventId);
+            var effects = ParseEffects(ch, eventId);
+            bool hide = OptBool(ch, "hideWhenUnmet") ?? false;
+            choices.Add(new EventChoice(label, cond, effects, resultMessage, hide));
+        }
+        return choices.ToImmutable();
     }
 
     private static ImmutableArray<int> ParseTiers(JsonElement root, string eventId)
@@ -87,8 +101,35 @@ public static class EventJsonLoader
         {
             "minGold" => new EventCondition.MinGold(GetInt(el, "amount")),
             "minHp" => new EventCondition.MinHp(GetInt(el, "amount")),
+            "minMaxHp" => new EventCondition.MinMaxHp(GetInt(el, "amount")),
+            "hpPercentAtLeast" => new EventCondition.HpPercentAtLeast(GetInt(el, "percent")),
+            "hpPercentAtMost" => new EventCondition.HpPercentAtMost(GetInt(el, "percent")),
+            "hasRelic" => new EventCondition.HasRelic(GetString(el, "relicId")),
+            "lacksRelic" => new EventCondition.LacksRelic(GetString(el, "relicId")),
+            "minRelicCount" => new EventCondition.MinRelicCount(GetInt(el, "amount")),
+            "deckCount" => new EventCondition.DeckCount(
+                OptInt(el, "min") ?? 1, ParseFilter(el, eventId), OptInt(el, "max")),
+            "minDeckSize" => new EventCondition.MinDeckSize(GetInt(el, "amount")),
+            "character" => new EventCondition.Character(GetStringArray(el, "characterIds", eventId)),
+            "characterClass" => new EventCondition.CharacterClassIs(
+                ParseEnum<CharacterClass>(GetString(el, "characterClass"), eventId, "characterClass")),
+            "act" => new EventCondition.ActRange(OptInt(el, "min") ?? 1, OptInt(el, "max") ?? 3),
+            "hasPotion" => new EventCondition.HasPotion(OptString(el, "potionId") is { Length: > 0 } pid ? pid : null),
+            "hasEmptyPotionSlot" => new EventCondition.HasEmptyPotionSlot(),
+            "all" => new EventCondition.All(ParseConditionArray(el, eventId)),
+            "any" => new EventCondition.Any(ParseConditionArray(el, eventId)),
+            "not" => new EventCondition.Not(el.TryGetProperty("condition", out var inner) && inner.ValueKind == JsonValueKind.Object
+                ? ParseCondition(inner, eventId)
+                : throw new EventJsonException($"event \"{eventId}\" の not 条件に condition がありません。")),
             _ => throw new EventJsonException($"event \"{eventId}\" の condition.type \"{type}\" は無効。")
         };
+    }
+
+    private static ImmutableArray<EventCondition> ParseConditionArray(JsonElement el, string eventId)
+    {
+        if (!el.TryGetProperty("conditions", out var arr) || arr.ValueKind != JsonValueKind.Array)
+            throw new EventJsonException($"event \"{eventId}\" の all/any 条件に conditions 配列がありません。");
+        return arr.EnumerateArray().Select(c => ParseCondition(c, eventId)).ToImmutableArray();
     }
 
     private static ImmutableArray<EventEffect> ParseEffects(JsonElement choiceEl, string eventId)
@@ -107,15 +148,141 @@ public static class EventJsonLoader
                 "takeDamage" => new EventEffect.TakeDamage(GetInt(e, "amount")),
                 "gainMaxHp" => new EventEffect.GainMaxHp(GetInt(e, "amount")),
                 "loseMaxHp" => new EventEffect.LoseMaxHp(GetInt(e, "amount")),
+                "payGoldPercent" => new EventEffect.PayGoldPercent(GetInt(e, "percent")),
+                "healPercent" => new EventEffect.HealPercent(GetInt(e, "percent")),
+                "fullHeal" => new EventEffect.FullHeal(),
+                "takeDamagePercent" => new EventEffect.TakeDamagePercent(GetInt(e, "percent")),
+                "modifyStat" => new EventEffect.ModifyStat(
+                    ParseEnum<RunStat>(GetString(e, "stat"), eventId, "stat"), GetInt(e, "amount")),
                 "gainRelicRandom" => new EventEffect.GainRelicRandom(ParseRarity(GetInt(e, "rarity"), eventId)),
-                "grantCardReward" => new EventEffect.GrantCardReward(),
-                "gainCard" => new EventEffect.GainCard(GetString(e, "cardId")),
+                "gainRelic" => new EventEffect.GainRelic(
+                    ParseMode(e, eventId, EventPickMode.Random),
+                    OptString(e, "relicId") is { Length: > 0 } rid ? rid : null,
+                    e.TryGetProperty("relicIds", out _) ? GetStringArray(e, "relicIds", eventId) : default,
+                    OptInt(e, "rarity") is int rr && rr > 0 ? ParseRarity(rr, eventId) : null,
+                    OptInt(e, "count") ?? 3),
+                "loseRelic" => new EventEffect.LoseRelic(
+                    ParseMode(e, eventId, EventPickMode.Random),
+                    OptString(e, "relicId") is { Length: > 0 } lrid ? lrid : null),
+                "grantCardReward" => new EventEffect.GrantCardReward(
+                    OptString(e, "pool") is { Length: > 0 } pool ? ParseEnum<EventCardPool>(pool, eventId, "pool") : EventCardPool.Universal,
+                    OptInt(e, "rarity") is int cr && cr > 0 ? ParseRarity(cr, eventId) : null,
+                    OptString(e, "cardType") is { Length: > 0 } ct ? ParseEnum<CardType>(ct, eventId, "cardType") : null,
+                    OptString(e, "keyword") is { Length: > 0 } kw ? kw : null),
+                "gainCard" => new EventEffect.GainCard(
+                    GetString(e, "cardId"), OptInt(e, "count") ?? 1, OptBool(e, "upgraded") ?? false),
+                "removeCard" => ParseDeckOperation(e, EventDeckOperation.Remove, eventId),
+                "upgradeCard" => ParseDeckOperation(e, EventDeckOperation.Upgrade, eventId),
+                "duplicateCard" => ParseDeckOperation(e, EventDeckOperation.Duplicate, eventId),
+                "transformCard" => ParseDeckOperation(e, EventDeckOperation.Transform, eventId),
+                "gainPotion" => new EventEffect.GainPotion(
+                    ParseMode(e, eventId, EventPickMode.Random),
+                    OptString(e, "potionId") is { Length: > 0 } gpid ? gpid : null,
+                    OptInt(e, "count") ?? 1),
+                "losePotion" => new EventEffect.LosePotion(ParseMode(e, eventId, EventPickMode.Random)),
+                "modifyPotionSlots" => new EventEffect.ModifyPotionSlots(GetInt(e, "amount")),
+                "nextBattle" => new EventEffect.NextBattle(new PendingBattleEffect(
+                    Battles: OptInt(e, "battles") ?? 1,
+                    Attack: OptInt(e, "attack") ?? 0,
+                    Defense: OptInt(e, "defense") ?? 0,
+                    Energy: OptInt(e, "energy") ?? 0,
+                    Draw: OptInt(e, "draw") ?? 0,
+                    SelfStatuses: ParseStatusMap(e, "selfStatuses", eventId),
+                    EnemyStatuses: ParseStatusMap(e, "enemyStatuses", eventId),
+                    EnemyHpPercent: OptInt(e, "enemyHpPercent") ?? 100)),
+                "chance" => new EventEffect.Chance(ParseOutcomes(e, eventId)),
+                "continue" => new EventEffect.Continue(
+                    GetString(e, "message"),
+                    e.TryGetProperty("choices", out var nextChoices) && nextChoices.ValueKind == JsonValueKind.Array
+                        && nextChoices.GetArrayLength() > 0
+                        ? ParseChoices(nextChoices, eventId)
+                        : throw new EventJsonException($"event \"{eventId}\" の continue に choices がありません。")),
+                "startBattle" => new EventEffect.StartBattle(GetString(e, "encounterId")),
+                "revealMap" => new EventEffect.RevealMap(),
+                "setUnknownRooms" => new EventEffect.SetUnknownRooms(
+                    ParseEnum<TileKind>(GetString(e, "kind"), eventId, "kind")),
                 _ => throw new EventJsonException($"event \"{eventId}\" の effect.type \"{type}\" は無効。")
             };
             list.Add(effect);
         }
         return list.ToImmutableArray();
     }
+
+    private static EventEffect ParseDeckOperation(JsonElement e, EventDeckOperation operation, string eventId) =>
+        new EventEffect.ModifyDeck(
+            operation,
+            ParseMode(e, eventId, EventPickMode.Choose),
+            OptInt(e, "count") ?? 1,
+            ParseFilter(e, eventId));
+
+    private static EventPickMode ParseMode(JsonElement e, string eventId, EventPickMode fallback) =>
+        OptString(e, "mode") is { Length: > 0 } mode ? ParseEnum<EventPickMode>(mode, eventId, "mode") : fallback;
+
+    private static EventCardFilter? ParseFilter(JsonElement e, string eventId)
+    {
+        if (!e.TryGetProperty("filter", out var f) || f.ValueKind != JsonValueKind.Object) return null;
+        return new EventCardFilter(
+            CardType: OptString(f, "cardType") is { Length: > 0 } ct ? ParseEnum<CardType>(ct, eventId, "filter.cardType") : null,
+            Keyword: OptString(f, "keyword") is { Length: > 0 } kw ? kw : null,
+            Basic: OptBool(f, "basic"),
+            CardId: OptString(f, "cardId") is { Length: > 0 } id ? id : null,
+            Rarity: OptInt(f, "rarity") is int r && r > 0 ? ParseRarity(r, eventId) : null,
+            Upgraded: OptBool(f, "upgraded"));
+    }
+
+    private static ImmutableDictionary<string, int>? ParseStatusMap(JsonElement e, string key, string eventId)
+    {
+        if (!e.TryGetProperty(key, out var map) || map.ValueKind == JsonValueKind.Null) return null;
+        if (map.ValueKind != JsonValueKind.Object)
+            throw new EventJsonException($"event \"{eventId}\" の {key} は「状態異常 ID: 量」のオブジェクトにしてください。");
+        var builder = ImmutableDictionary.CreateBuilder<string, int>(StringComparer.Ordinal);
+        foreach (var prop in map.EnumerateObject())
+        {
+            if (prop.Value.ValueKind != JsonValueKind.Number)
+                throw new EventJsonException($"event \"{eventId}\" の {key}.{prop.Name} は数値にしてください。");
+            builder[prop.Name] = prop.Value.GetInt32();
+        }
+        return builder.Count == 0 ? null : builder.ToImmutable();
+    }
+
+    private static ImmutableArray<EventOutcome> ParseOutcomes(JsonElement e, string eventId)
+    {
+        if (!e.TryGetProperty("outcomes", out var arr) || arr.ValueKind != JsonValueKind.Array || arr.GetArrayLength() == 0)
+            throw new EventJsonException($"event \"{eventId}\" の chance に outcomes がありません。");
+        return arr.EnumerateArray()
+            .Select(o => new EventOutcome(
+                OptInt(o, "weight") ?? 1,
+                ParseEffects(o, eventId),
+                OptString(o, "resultMessage") ?? ""))
+            .ToImmutableArray();
+    }
+
+    private static T ParseEnum<T>(string raw, string eventId, string field) where T : struct, Enum
+    {
+        if (Enum.TryParse<T>(raw, ignoreCase: true, out var value) && Enum.IsDefined(value)) return value;
+        throw new EventJsonException($"event \"{eventId}\" の {field} \"{raw}\" は無効。");
+    }
+
+    private static ImmutableArray<string> GetStringArray(JsonElement el, string key, string eventId)
+    {
+        if (!el.TryGetProperty(key, out var arr) || arr.ValueKind != JsonValueKind.Array)
+            throw new EventJsonException($"event \"{eventId}\" の {key} は文字列の配列にしてください。");
+        return arr.EnumerateArray()
+            .Where(v => v.ValueKind == JsonValueKind.String && !string.IsNullOrEmpty(v.GetString()))
+            .Select(v => v.GetString()!)
+            .ToImmutableArray();
+    }
+
+    private static string? OptString(JsonElement el, string key) =>
+        el.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+
+    private static int? OptInt(JsonElement el, string key) =>
+        el.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : null;
+
+    private static bool? OptBool(JsonElement el, string key) =>
+        el.TryGetProperty(key, out var v) && (v.ValueKind == JsonValueKind.True || v.ValueKind == JsonValueKind.False)
+            ? v.GetBoolean()
+            : null;
 
     private static CardRarity ParseRarity(int raw, string eventId)
     {

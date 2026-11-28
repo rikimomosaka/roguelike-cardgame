@@ -19,7 +19,8 @@
           "amount": 8
         },
         {
-          "type": "gainRelicRandom",
+          "type": "gainRelic",
+          "mode": "random",
           "rarity": 1
         }
       ],
@@ -34,6 +35,17 @@
         }
       ],
       "resultMessage": "珍しい茸は高く売れそうだ。輪の外から慎重に摘み取った。"
+    },
+    {
+      "label": "妖精と踊る（カード1枚を変化）",
+      "effects": [
+        {
+          "type": "transformCard",
+          "mode": "choose",
+          "count": 1
+        }
+      ],
+      "resultMessage": "くるくると踊るうちに、覚えていたはずの技がまるで別のものへ変わっていた。"
     },
     {
       "label": "立ち去る",

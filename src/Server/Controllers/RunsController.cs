@@ -125,6 +125,9 @@ public sealed class RunsController : ControllerBase
         if (state.ActiveBattle is not null || state.ActiveReward is not null)
             return Problem(statusCode: StatusCodes.Status409Conflict,
                 title: "戦闘中または報酬未受取のため移動できません。");
+        if (state.ActiveEvent is { HasPendingSelection: true })
+            return Problem(statusCode: StatusCodes.Status409Conflict,
+                title: "イベントの選択が残っているため移動できません。");
 
         var map = _runStart.RehydrateMap(state.RngSeed, state.CurrentAct);
         RunState advanced;
@@ -151,14 +154,8 @@ public sealed class RunsController : ControllerBase
         {
             // Resolve the tile kind on its own stream. Random draws made by the
             // concrete tile can therefore change without changing the tile kind.
-            var config = _data.UnknownConfig
-                ?? MapGenerationConfigLoader.LoadAct1().UnknownResolutionWeights;
-            var weights = PassiveModifiers.ApplyUnknownWeightDeltas(config, advanced, _data);
-            if (weights.Values.Sum() <= 0)
-                weights = config.Weights;
-            var kindRng = new SystemRng(RunRngSeed.Derive(
-                advanced.RngSeed, advanced.CurrentAct, node.Id, RunRngPurpose.UnknownKind));
-            actualKind = UnknownResolver.ResolveOne(weights, kindRng);
+            // イベントで種類が指定されていればそれになる（UnknownTileRolls）。
+            actualKind = UnknownTileRolls.Resolve(advanced, node.Id, _data);
             advanced = advanced with
             {
                 UnknownResolutions = advanced.UnknownResolutions.SetItem(node.Id, actualKind),

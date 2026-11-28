@@ -99,9 +99,9 @@ public class EventControllerTests : IClassFixture<TempDataFactory>
         Assert.False(string.IsNullOrEmpty(root.GetProperty("name").GetString()));
         Assert.False(string.IsNullOrEmpty(root.GetProperty("startMessage").GetString()));
 
-        // blessing_fountain には 3 つの選択肢がある（水を飲む / コインを投げ入れる / 立ち去る）
+        // blessing_fountain には 4 つの選択肢がある（水を飲む / コインを投げ入れる / 泉に身を沈める / 立ち去る）
         var choices = root.GetProperty("choices");
-        Assert.Equal(3, choices.GetArrayLength());
+        Assert.Equal(4, choices.GetArrayLength());
 
         // 全選択肢にラベルと resultMessage が存在することを確認
         foreach (var c in choices.EnumerateArray())

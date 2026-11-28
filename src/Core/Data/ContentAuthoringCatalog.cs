@@ -97,12 +97,46 @@ public static class ContentAuthoringCatalog
             ["amountSources:selfAttack"] = "自身の攻撃力", ["amountSources:selfDefense"] = "自身の守備力",
 
             ["eventEffectTypes:gainGold"] = "ゴールド獲得", ["eventEffectTypes:payGold"] = "ゴールド支払い",
-            ["eventEffectTypes:heal"] = "HP回復", ["eventEffectTypes:takeDamage"] = "ダメージを受ける",
+            ["eventEffectTypes:payGoldPercent"] = "ゴールドを割合で失う",
+            ["eventEffectTypes:heal"] = "HP回復", ["eventEffectTypes:healPercent"] = "HPを割合で回復",
+            ["eventEffectTypes:fullHeal"] = "HP全回復",
+            ["eventEffectTypes:takeDamage"] = "ダメージを受ける",
+            ["eventEffectTypes:takeDamagePercent"] = "最大HPの割合のダメージ",
             ["eventEffectTypes:gainMaxHp"] = "最大HP増加", ["eventEffectTypes:loseMaxHp"] = "最大HP減少",
-            ["eventEffectTypes:gainRelicRandom"] = "ランダムレリック獲得",
+            ["eventEffectTypes:modifyStat"] = "能力値の増減（攻撃力・守備力・エナジー・ドロー）",
+            ["eventEffectTypes:gainRelicRandom"] = "ランダムレリック獲得（旧形式）",
+            ["eventEffectTypes:gainRelic"] = "レリック入手",
+            ["eventEffectTypes:loseRelic"] = "レリックを失う",
             ["eventEffectTypes:grantCardReward"] = "カード報酬獲得",
             ["eventEffectTypes:gainCard"] = "指定カード獲得",
+            ["eventEffectTypes:removeCard"] = "カード削除", ["eventEffectTypes:upgradeCard"] = "カード強化",
+            ["eventEffectTypes:duplicateCard"] = "カード複製", ["eventEffectTypes:transformCard"] = "カード変化",
+            ["eventEffectTypes:gainPotion"] = "ポーション入手", ["eventEffectTypes:losePotion"] = "ポーションを失う",
+            ["eventEffectTypes:modifyPotionSlots"] = "ポーション枠の増減",
+            ["eventEffectTypes:nextBattle"] = "次の戦闘への持ち越し効果",
+            ["eventEffectTypes:chance"] = "確率で分岐",
+            ["eventEffectTypes:continue"] = "次の場面へ続く（多段イベント）",
+            ["eventEffectTypes:startBattle"] = "戦闘開始",
+            ["eventEffectTypes:revealMap"] = "「？」マスの中身を見えるようにする",
+            ["eventEffectTypes:setUnknownRooms"] = "「？」マスの中身を変える",
             ["eventConditionTypes:minGold"] = "必要ゴールド", ["eventConditionTypes:minHp"] = "必要HP",
+            ["eventConditionTypes:minMaxHp"] = "必要な最大HP",
+            ["eventConditionTypes:hpPercentAtLeast"] = "HPの割合が以上", ["eventConditionTypes:hpPercentAtMost"] = "HPの割合が以下",
+            ["eventConditionTypes:hasRelic"] = "レリックを所持", ["eventConditionTypes:lacksRelic"] = "レリックを持っていない",
+            ["eventConditionTypes:minRelicCount"] = "レリックの所持数",
+            ["eventConditionTypes:deckCount"] = "デッキの条件に合うカードの枚数",
+            ["eventConditionTypes:minDeckSize"] = "デッキの枚数",
+            ["eventConditionTypes:character"] = "キャラクター", ["eventConditionTypes:characterClass"] = "クラス",
+            ["eventConditionTypes:act"] = "層",
+            ["eventConditionTypes:hasPotion"] = "ポーションを所持", ["eventConditionTypes:hasEmptyPotionSlot"] = "ポーションの空き枠あり",
+            ["eventConditionTypes:all"] = "全て満たす", ["eventConditionTypes:any"] = "どれかを満たす",
+            ["eventConditionTypes:not"] = "満たさない",
+            ["eventStats:attack"] = "攻撃力", ["eventStats:defense"] = "守備力",
+            ["eventStats:energy"] = "エナジー（毎ターン）", ["eventStats:draw"] = "ドロー（毎ターン）",
+            ["eventPickModes:random"] = "ランダム", ["eventPickModes:choose"] = "プレイヤーが選ぶ",
+            ["eventPickModes:specific"] = "指定したもの", ["eventPickModes:all"] = "全て",
+            ["eventCardPools:universal"] = "共通カード", ["eventCardPools:class"] = "自クラスのカード",
+            ["eventCardPools:any"] = "共通・自クラスの両方",
 
             ["statuses:strength"] = "筋力", ["statuses:dexterity"] = "敏捷", ["statuses:omnistrike"] = "拡散",
             ["statuses:vulnerable"] = "脆弱", ["statuses:weak"] = "脱力", ["statuses:poison"] = "毒",
@@ -154,13 +188,20 @@ public static class ContentAuthoringCatalog
 
     public static IReadOnlyList<string> EventEffectTypes { get; } = Array.AsReadOnly(new[]
     {
-        "gainGold", "payGold", "heal", "takeDamage", "gainMaxHp", "loseMaxHp",
-        "gainRelicRandom", "grantCardReward", "gainCard",
+        "gainGold", "payGold", "payGoldPercent", "heal", "healPercent", "fullHeal",
+        "takeDamage", "takeDamagePercent", "gainMaxHp", "loseMaxHp", "modifyStat",
+        "gainRelic", "loseRelic", "gainRelicRandom",
+        "grantCardReward", "gainCard", "removeCard", "upgradeCard", "duplicateCard", "transformCard",
+        "gainPotion", "losePotion", "modifyPotionSlots",
+        "nextBattle", "chance", "continue", "startBattle", "revealMap", "setUnknownRooms",
     });
 
     public static IReadOnlyList<string> EventConditionTypes { get; } = Array.AsReadOnly(new[]
     {
-        "minGold", "minHp",
+        "minGold", "minHp", "minMaxHp", "hpPercentAtLeast", "hpPercentAtMost",
+        "hasRelic", "lacksRelic", "minRelicCount", "deckCount", "minDeckSize",
+        "character", "characterClass", "act", "hasPotion", "hasEmptyPotionSlot",
+        "all", "any", "not",
     });
 
     public static IReadOnlyList<string> CharacterClasses { get; } =

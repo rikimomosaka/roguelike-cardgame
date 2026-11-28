@@ -1,0 +1,92 @@
+{
+  "id": "gamblers_table",
+  "name": "賭博師の卓",
+  "backgroundId": "shady_merchant",
+  "tiers": [
+    1,
+    2,
+    3
+  ],
+  "rarity": "uncommon",
+  "startMessage": "道端の卓で、片目の男がサイコロを転がしている。「一勝負どうだい。勝てば倍、負ければそれまでさ」",
+  "choices": [
+    {
+      "label": "50ゴールド賭ける（半々で 120 ゴールド）",
+      "condition": {
+        "type": "minGold",
+        "amount": 50
+      },
+      "effects": [
+        {
+          "type": "payGold",
+          "amount": 50
+        },
+        {
+          "type": "chance",
+          "outcomes": [
+            {
+              "weight": 1,
+              "effects": [
+                {
+                  "type": "gainGold",
+                  "amount": 120
+                }
+              ],
+              "resultMessage": "サイコロは六を二つ並べた。男は舌打ちしながら金貨を押しやった。"
+            },
+            {
+              "weight": 1,
+              "effects": [],
+              "resultMessage": "サイコロは一を示した。男は愉快そうに金貨をかき集めた。"
+            }
+          ]
+        }
+      ],
+      "resultMessage": ""
+    },
+    {
+      "label": "持ち物を賭ける（ランダムなレリックを失う、半々でレリック2つ）",
+      "condition": {
+        "type": "minRelicCount",
+        "amount": 1
+      },
+      "hideWhenUnmet": true,
+      "effects": [
+        {
+          "type": "loseRelic",
+          "mode": "random"
+        },
+        {
+          "type": "chance",
+          "outcomes": [
+            {
+              "weight": 1,
+              "effects": [
+                {
+                  "type": "gainRelic",
+                  "mode": "random"
+                },
+                {
+                  "type": "gainRelic",
+                  "mode": "random"
+                }
+              ],
+              "resultMessage": "大勝ちだ。男は青ざめた顔で、懐の品を二つ卓に置いた。"
+            },
+            {
+              "weight": 1,
+              "effects": [],
+              "resultMessage": "負けだ。賭けた品は、男の懐へ消えていった。"
+            }
+          ]
+        }
+      ],
+      "resultMessage": ""
+    },
+    {
+      "label": "立ち去る",
+      "effects": [],
+      "resultMessage": "「臆病者め」という声を背に、卓を離れた。"
+    }
+  ]
+}

@@ -37,10 +37,12 @@
       "resultMessage": "汗だくで薪を割り終えると、木こりは礼だと言って小袋を渡してくれた。"
     },
     {
-      "label": "斧の扱いを教わる（カードを得る）",
+      "label": "斧の扱いを教わる（アタックカードの報酬）",
       "effects": [
         {
-          "type": "grantCardReward"
+          "type": "grantCardReward",
+          "pool": "any",
+          "cardType": "Attack"
         }
       ],
       "resultMessage": "「力じゃない、重さで割るんだ」。老人の言葉に、戦い方の新しい形が見えた。"

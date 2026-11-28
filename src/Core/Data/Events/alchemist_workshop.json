@@ -1,0 +1,81 @@
+{
+  "id": "alchemist_workshop",
+  "name": "錬金術師の工房",
+  "backgroundId": "old_library",
+  "tiers": [
+    1,
+    2,
+    3
+  ],
+  "rarity": "common",
+  "startMessage": "煙の立ちこめる工房で、錬金術師が瓶を並べている。「薬がご入用かね。鞄の手入れもできるよ」",
+  "choices": [
+    {
+      "label": "薬を買う（35 ゴールド、ランダムなポーション）",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "minGold",
+            "amount": 35
+          },
+          {
+            "type": "hasEmptyPotionSlot"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "payGold",
+          "amount": 35
+        },
+        {
+          "type": "gainPotion",
+          "mode": "random"
+        }
+      ],
+      "resultMessage": "錬金術師は棚から一本を選び、栓を確かめてから手渡してくれた。"
+    },
+    {
+      "label": "鞄を改造してもらう（70 ゴールド、ポーション枠 +1）",
+      "condition": {
+        "type": "minGold",
+        "amount": 70
+      },
+      "effects": [
+        {
+          "type": "payGold",
+          "amount": 70
+        },
+        {
+          "type": "modifyPotionSlots",
+          "amount": 1
+        }
+      ],
+      "resultMessage": "鞄の内側に、瓶を差し込む革の仕切りが一つ増えた。"
+    },
+    {
+      "label": "手持ちの薬を売る（ポーションを全て失い、ゴールド +60）",
+      "condition": {
+        "type": "hasPotion"
+      },
+      "hideWhenUnmet": true,
+      "effects": [
+        {
+          "type": "losePotion",
+          "mode": "all"
+        },
+        {
+          "type": "gainGold",
+          "amount": 60
+        }
+      ],
+      "resultMessage": "錬金術師は瓶を一本ずつ光にかざし、満足げに金貨を払った。"
+    },
+    {
+      "label": "立ち去る",
+      "effects": [],
+      "resultMessage": "薬品の匂いにむせながら、工房を後にした。"
+    }
+  ]
+}

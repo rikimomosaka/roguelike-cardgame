@@ -74,6 +74,19 @@ public sealed record RunState(
     public ImmutableArray<RunPartyMemberState> PartyMembers { get; init; } =
         ImmutableArray<RunPartyMemberState>.Empty;
 
+    /// <summary>イベント等で得た、ラン中ずっと続く能力値の補正（戦闘開始時に適用）。</summary>
+    public RunStatBonuses StatBonuses { get; init; } = RunStatBonuses.None;
+
+    /// <summary>次の戦闘に持ち越す効果（戦闘開始時に適用し、戦闘終了ごとに残り回数を減らす）。</summary>
+    public ImmutableArray<PendingBattleEffect> PendingBattleEffects { get; init; } =
+        ImmutableArray<PendingBattleEffect>.Empty;
+
+    /// <summary>この層の「？」マスの中身が見えているか（イベントの効果）。アクト遷移で戻す。</summary>
+    public bool UnknownRoomsRevealed { get; init; }
+
+    /// <summary>この層のまだ中身が決まっていない「？」マスを、この種類にする（イベントの効果）。アクト遷移で戻す。</summary>
+    public TileKind? UnknownRoomOverride { get; init; }
+
     public static RunState NewSoloRun(
         DataCatalog catalog,
         ulong rngSeed,

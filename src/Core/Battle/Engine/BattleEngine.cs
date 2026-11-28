@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -33,6 +34,9 @@ public static partial class BattleEngine
         if (!catalog.TryGetEncounter(encounterId, out var encounter))
             throw new System.InvalidOperationException($"encounter '{encounterId}' not found in catalog");
 
+        // イベント等の補正（永続の能力値補正 + 次の戦闘への持ち越し）。
+        var startBonuses = BattleStartBonuses.From(run);
+
         // 1. 主人公 CombatActor 生成
         var hero = new CombatActor(
             InstanceId: "hero_inst", DefinitionId: "hero",
@@ -42,7 +46,7 @@ public static partial class BattleEngine
             AttackSingle: AttackPool.Empty,
             AttackRandom: AttackPool.Empty,
             AttackAll: AttackPool.Empty,
-            Statuses: ImmutableDictionary<string, int>.Empty,
+            Statuses: PositiveStatuses(startBonuses.SelfStatuses),
             CurrentMoveId: null,
             RemainingLifetimeTurns: null,                  // 10.2.D
             AssociatedSummonHeldInstanceId: null)          // 10.2.D
@@ -50,9 +54,9 @@ public static partial class BattleEngine
             OwnerPlayerSlot = 0,
             OwnerActorInstanceId = "hero_inst",
             // 基礎攻撃力・守備力はキャラクター定義の初期値（永続補正は今後追加）。
-            AttackPower = catalog.TryGetCharacter(run.CharacterId, out var heroCharacter)
-                ? heroCharacter.Attack : 0,
-            DefensePower = heroCharacter?.Defense ?? 0,
+            AttackPower = Math.Max(0, (catalog.TryGetCharacter(run.CharacterId, out var heroCharacter)
+                ? heroCharacter.Attack : 0) + startBonuses.Attack),
+            DefensePower = Math.Max(0, (heroCharacter?.Defense ?? 0) + startBonuses.Defense),
         };
 
         // 2. 敵 CombatActor 生成
@@ -62,15 +66,16 @@ public static partial class BattleEngine
             var eid = encounter.EnemyIds[i];
             if (!catalog.TryGetEnemy(eid, out var def))
                 throw new System.InvalidOperationException($"enemy '{eid}' not found in catalog");
+            int enemyHp = Math.Max(1, def.Hp * startBonuses.EnemyHpPercent / 100);
             enemiesBuilder.Add(new CombatActor(
                 InstanceId: $"enemy_inst_{i}", DefinitionId: eid,
                 Side: ActorSide.Enemy, SlotIndex: i,
-                CurrentHp: def.Hp, MaxHp: def.Hp,
+                CurrentHp: enemyHp, MaxHp: enemyHp,
                 Block: BlockPool.Empty,
                 AttackSingle: AttackPool.Empty,
                 AttackRandom: AttackPool.Empty,
                 AttackAll: AttackPool.Empty,
-                Statuses: ImmutableDictionary<string, int>.Empty,
+                Statuses: PositiveStatuses(startBonuses.EnemyStatuses),
                 CurrentMoveId: def.IsCardControlled ? null : def.InitialMoveId,
                 RemainingLifetimeTurns: null,                  // 10.2.D
                 AssociatedSummonHeldInstanceId: null)          // 10.2.D
@@ -102,6 +107,8 @@ public static partial class BattleEngine
             baseEnergyPerTurn, run, catalog);
         int drawPerTurnFinal = Relics.PassiveModifiers.ApplyCardsDrawnPerTurnBonus(
             baseDrawPerTurn, run, catalog);
+        energyPerTurnFinal = Math.Max(0, energyPerTurnFinal + startBonuses.Energy);
+        drawPerTurnFinal = Math.Max(0, drawPerTurnFinal + startBonuses.Draw);
         var initial = new BattleState(
             Turn: 0,
             Phase: BattlePhase.PlayerInput,
@@ -210,6 +217,10 @@ public static partial class BattleEngine
 
         return (withPrimaryParticipant, events);
     }
+
+    /// <summary>戦闘開始時に付与する状態異常（0 以下は付けない）。</summary>
+    private static ImmutableDictionary<string, int> PositiveStatuses(ImmutableDictionary<string, int> statuses) =>
+        statuses.Where(pair => pair.Value > 0).ToImmutableDictionary(pair => pair.Key, pair => pair.Value);
 
     private static void ShuffleInPlace(BattleCardInstance[] arr, IRng rng)
     {

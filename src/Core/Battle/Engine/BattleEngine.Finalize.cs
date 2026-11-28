@@ -32,6 +32,7 @@ public static partial class BattleEngine
             CurrentHp = finalHp,
             Potions = state.Potions,                              // 10.2.E: 消費反映 (丸ごとコピー)
             ActiveBattle = null,
+            PendingBattleEffects = PendingBattleEffectRules.AfterBattle(before.PendingBattleEffects),
             Progress = state.Outcome == RoguelikeCardGame.Core.Battle.State.BattleOutcome.Defeat
                 ? RunProgress.GameOver
                 : before.Progress,

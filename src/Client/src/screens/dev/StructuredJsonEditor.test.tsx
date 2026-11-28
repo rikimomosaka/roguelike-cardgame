@@ -114,6 +114,44 @@ describe('StructuredJsonEditor', () => {
     })
   })
 
+  it('fills the inputs of the new event effects and drops fields the new type does not use', () => {
+    const onChange = vi.fn()
+    const view = render(
+      <StructuredJsonEditor
+        value={{ choices: [{ label: '選択', effects: [{ type: 'heal', amount: 5 }], resultMessage: '' }] }}
+        onChange={onChange}
+        meta={{ ...meta, eventEffectTypes: ['heal', 'removeCard', 'modifyStat'] }}
+        references={{}}
+        contentKind="events"
+      />,
+    )
+    fireEvent.change(view.getByLabelText('イベント処理'), { target: { value: 'removeCard' } })
+    expect(onChange).toHaveBeenLastCalledWith({
+      choices: [{ label: '選択', effects: [{ type: 'removeCard', mode: 'choose', count: 1 }], resultMessage: '' }],
+    })
+    fireEvent.change(view.getByLabelText('イベント処理'), { target: { value: 'modifyStat' } })
+    expect(onChange).toHaveBeenLastCalledWith({
+      choices: [{ label: '選択', effects: [{ type: 'modifyStat', stat: 'attack', amount: 5 }], resultMessage: '' }],
+    })
+  })
+
+  it('rebuilds an event condition when its type changes', () => {
+    const onChange = vi.fn()
+    const view = render(
+      <StructuredJsonEditor
+        value={{ choices: [{ label: '選択', condition: { type: 'minGold', amount: 5 }, effects: [], resultMessage: '' }] }}
+        onChange={onChange}
+        meta={{ ...meta, eventConditionTypes: ['minGold', 'hasRelic'] }}
+        references={{ relics: [{ id: 'ring', name: '指輪', hasBase: true, hasOverride: false, revision: 'r1' }] }}
+        contentKind="events"
+      />,
+    )
+    fireEvent.change(view.getByLabelText('イベント処理'), { target: { value: 'hasRelic' } })
+    expect(onChange).toHaveBeenLastCalledWith({
+      choices: [{ label: '選択', condition: { type: 'hasRelic', relicId: 'ring' }, effects: [], resultMessage: '' }],
+    })
+  })
+
   it('preserves unknown sibling fields when a known value changes', () => {
     const onChange = vi.fn()
     const { getByDisplayValue } = render(

@@ -40,7 +40,19 @@ public sealed record RunStateDto(
     ActStartRelicChoiceDto? ActiveActStartRelicChoice,
     RestHealPreviewDto? RestHealPreview,
     string HostMemberId,
-    IReadOnlyList<RunPartyMemberStateDto> PartyMembers);
+    IReadOnlyList<RunPartyMemberStateDto> PartyMembers)
+{
+    /// <summary>イベント等で得た、ラン中ずっと続く能力値の補正。</summary>
+    public RunStatBonusesDto StatBonuses { get; init; } = new(0, 0, 0, 0);
+
+    /// <summary>次の戦闘に持ち越す効果の説明（日本語、1 件 1 行）。</summary>
+    public IReadOnlyList<string> PendingBattleEffects { get; init; } = System.Array.Empty<string>();
+
+    /// <summary>この層の「？」マスの中身が見えているか。</summary>
+    public bool UnknownRoomsRevealed { get; init; }
+}
+
+public sealed record RunStatBonusesDto(int Attack, int Defense, int Energy, int Draw);
 
 public sealed record RunPartyMemberStateDto(
     string MemberId,
@@ -72,18 +84,38 @@ public sealed record RestHealPreviewDto(
     int CurrentHpAfter,
     int MaxHpAfter);
 
+/// <param name="Index">選ぶ時に送る番号（条件を満たさず隠した選択肢があっても元の番号のまま）。</param>
 public sealed record EventChoiceSnapshotDto(
     string Label,
     string? ConditionSummary,
     bool ConditionMet,
-    string ResultMessage);
+    string ResultMessage,
+    int Index = 0);
 
+/// <param name="StartMessage">今の本文（多段イベントでは差し替わった本文）。</param>
+/// <param name="ResultMessage">選んだ後の結果文（確率分岐で決まったものを含む）。未選択なら null。</param>
 public sealed record EventInstanceDto(
     string EventId,
     string Name,
     string StartMessage,
     IReadOnlyList<EventChoiceSnapshotDto> Choices,
-    int? ChosenIndex);
+    int? ChosenIndex,
+    string? ResultMessage = null,
+    EventCardSelectionDto? PendingCardSelection = null,
+    EventRelicSelectionDto? PendingRelicSelection = null,
+    string? BackgroundId = null);
+
+/// <summary>デッキから選ぶ保留。Operation: remove / upgrade / duplicate / transform。</summary>
+public sealed record EventCardSelectionDto(
+    string Operation,
+    int Count,
+    string Prompt,
+    IReadOnlyList<EventDeckCandidateDto> Candidates);
+
+public sealed record EventDeckCandidateDto(int DeckIndex, string CardId, bool Upgraded);
+
+/// <summary>レリックを選ぶ保留（Lose=true なら手放すもの）。</summary>
+public sealed record EventRelicSelectionDto(bool Lose, string Prompt, IReadOnlyList<string> RelicIds);
 
 public static class RunSnapshotDtoMapper
 {
@@ -133,7 +165,18 @@ public static class RunSnapshotDtoMapper
             s.ActiveActStartRelicChoice is null ? null : new ActStartRelicChoiceDto(s.ActiveActStartRelicChoice.RelicIds),
             restHealPreview,
             RunPartyAccess.EffectiveHostMemberId(s),
-            partyMembers);
+            partyMembers)
+        {
+            StatBonuses = s.StatBonuses is { } bonus
+                ? new RunStatBonusesDto(bonus.Attack, bonus.Defense, bonus.Energy, bonus.Draw)
+                : new RunStatBonusesDto(0, 0, 0, 0),
+            PendingBattleEffects = s.PendingBattleEffects.IsDefaultOrEmpty
+                ? System.Array.Empty<string>()
+                : s.PendingBattleEffects
+                    .Select(effect => Core.Events.EventText.DescribeEffect(new Core.Events.EventEffect.NextBattle(effect), data))
+                    .ToArray(),
+            UnknownRoomsRevealed = s.UnknownRoomsRevealed,
+        };
         return new RunSnapshotDto(run, MapDtoMapper.From(map));
     }
 

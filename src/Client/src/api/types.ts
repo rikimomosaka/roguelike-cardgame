@@ -28,14 +28,38 @@ export type EventChoiceSnapshotDto = {
   conditionSummary: string | null
   conditionMet: boolean
   resultMessage: string
+  /** 選ぶ時に送る番号（隠された選択肢があっても元の番号）。古いサーバーでは無い。 */
+  index?: number
+}
+
+/** デッキから選ぶ保留（削除・強化・複製・変化）。 */
+export type EventCardSelectionDto = {
+  operation: 'remove' | 'upgrade' | 'duplicate' | 'transform'
+  count: number
+  prompt: string
+  candidates: { deckIndex: number; cardId: string; upgraded: boolean }[]
+}
+
+/** レリックを選ぶ保留（lose=true なら手放すもの）。 */
+export type EventRelicSelectionDto = {
+  lose: boolean
+  prompt: string
+  relicIds: string[]
 }
 
 export type EventInstanceDto = {
   eventId: string
   name: string
+  /** 今の本文（多段イベントでは差し替わる）。 */
   startMessage: string
   choices: EventChoiceSnapshotDto[]
   chosenIndex: number | null
+  /** 選んだ後の結果文（確率分岐の結果を含む）。 */
+  resultMessage?: string | null
+  pendingCardSelection?: EventCardSelectionDto | null
+  pendingRelicSelection?: EventRelicSelectionDto | null
+  /** 背景画像の ID（省略時はイベント ID）。 */
+  backgroundId?: string | null
 }
 
 export type AudioSettingsDto = {
@@ -148,6 +172,12 @@ export type RunStateDto = {
   activeReward: RewardStateDto | null
   activeMerchant: MerchantInventoryDto | null
   activeEvent: EventInstanceDto | null
+  /** イベント等で得た、ラン中ずっと続く能力値の補正。 */
+  statBonuses?: { attack: number; defense: number; energy: number; draw: number }
+  /** 次の戦闘に持ち越す効果の説明。 */
+  pendingBattleEffects?: string[]
+  /** この層の「？」マスの中身が見えているか。 */
+  unknownRoomsRevealed?: boolean
   activeRestPending: boolean
   activeRestCompleted: boolean
   relics: string[]

@@ -19,7 +19,8 @@
           "amount": 12
         },
         {
-          "type": "gainRelicRandom",
+          "type": "gainRelic",
+          "mode": "random",
           "rarity": 2
         }
       ],
@@ -34,6 +35,15 @@
         }
       ],
       "resultMessage": "トロッコの底に、掘り残しの鉱石が少し転がっていた。"
+    },
+    {
+      "label": "坑夫の地図を拾う（この層の「？」マスの中身が分かる）",
+      "effects": [
+        {
+          "type": "revealMap"
+        }
+      ],
+      "resultMessage": "坑道の壁に、色褪せた地図が打ち付けられていた。この先の道の様子が書き込まれている。"
     },
     {
       "label": "立ち去る",

@@ -1,27 +1,69 @@
 {
   "id": "shady_merchant",
   "name": "怪しい商人",
-  "tiers": [2, 3],
+  "tiers": [
+    2,
+    3
+  ],
   "rarity": "uncommon",
   "startMessage": "フードを目深にかぶった商人が、レリックを売ると持ちかけてきた。",
   "choices": [
     {
       "label": "購入する(50ゴールド支払う)",
-      "condition": { "type": "minGold", "amount": 50 },
+      "condition": {
+        "type": "minGold",
+        "amount": 50
+      },
       "effects": [
-        { "type": "payGold", "amount": 50 },
-        { "type": "gainRelicRandom", "rarity": 1 }
+        {
+          "type": "payGold",
+          "amount": 50
+        },
+        {
+          "type": "gainRelic",
+          "mode": "random",
+          "rarity": 1
+        }
       ],
       "resultMessage": "差し出された品物は、粗末な布で包まれていた。開いてみると、そこそこ価値のあるレリックだった。"
     },
     {
       "label": "一番いいのを頼む(200ゴールド支払う)",
-      "condition": { "type": "minGold", "amount": 200 },
+      "condition": {
+        "type": "minGold",
+        "amount": 200
+      },
       "effects": [
-        { "type": "payGold", "amount": 200 },
-        { "type": "gainRelicRandom", "rarity": 2 }
+        {
+          "type": "payGold",
+          "amount": 200
+        },
+        {
+          "type": "gainRelic",
+          "mode": "random",
+          "rarity": 2
+        }
       ],
       "resultMessage": "商人はにやりと笑い、奥から豪奢な箱を取り出した。中には一級品のレリックが収まっている。"
+    },
+    {
+      "label": "持ち物を下取りに出す（レリックを1つ手放し、ゴールド +110）",
+      "condition": {
+        "type": "minRelicCount",
+        "amount": 1
+      },
+      "hideWhenUnmet": true,
+      "effects": [
+        {
+          "type": "loseRelic",
+          "mode": "choose"
+        },
+        {
+          "type": "gainGold",
+          "amount": 110
+        }
+      ],
+      "resultMessage": "商人は品物を矯めつ眇めつ眺め、にやりと笑って金貨を数えた。"
     },
     {
       "label": "立ち去る",

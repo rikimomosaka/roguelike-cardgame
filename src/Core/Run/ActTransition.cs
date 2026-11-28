@@ -50,6 +50,8 @@ public static class ActTransition
             ActiveRestPending = false,
             ActiveRestCompleted = false,
             ActiveActStartRelicChoice = null,
+            UnknownRoomsRevealed = false,
+            UnknownRoomOverride = null,
             EncounterQueueWeak = queueWeak,
             EncounterQueueStrong = queueStrong,
             EncounterQueueElite = queueElite,

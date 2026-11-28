@@ -73,3 +73,77 @@ describe('EventScreen', () => {
     await act(async () => finish())
   })
 })
+
+describe('EventScreen の保留選択', () => {
+  const base: EventInstanceDto = {
+    eventId: 'forgotten_forge',
+    name: '鍛冶場',
+    startMessage: 'start',
+    choices: [{ label: '鍛える', conditionSummary: null, conditionMet: true, resultMessage: 'r', index: 0 }],
+    chosenIndex: 0,
+    resultMessage: '確率で決まった結果',
+  }
+
+  it('結果文はサーバーの resultMessage を優先する', () => {
+    render(<EventScreen event={base} onChoose={vi.fn()} onClose={vi.fn()} />)
+    expect(screen.getByText('確率で決まった結果')).toBeDefined()
+  })
+
+  it('カード選択が残っている間は閉じられず、選んで決定すると番号を送る', async () => {
+    const onSelectCards = vi.fn()
+    const pending: EventInstanceDto = {
+      ...base,
+      pendingCardSelection: {
+        operation: 'remove',
+        count: 1,
+        prompt: '削除するカードを1枚選んでください',
+        candidates: [
+          { deckIndex: 2, cardId: 'strike', upgraded: false },
+          { deckIndex: 5, cardId: 'defend', upgraded: true },
+        ],
+      },
+    }
+    render(<EventScreen event={pending} onChoose={vi.fn()} onClose={vi.fn()} onSelectCards={onSelectCards} />)
+    expect((screen.getByRole('button', { name: 'Close' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.getByText('削除するカードを1枚選んでください')).toBeDefined()
+    const confirm = screen.getByRole('button', { name: '決定' }) as HTMLButtonElement
+    expect(confirm.disabled).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'defendを削除' }))
+    expect(confirm.disabled).toBe(false)
+    await act(async () => { fireEvent.click(confirm) })
+    expect(onSelectCards).toHaveBeenCalledWith([5])
+  })
+
+  it('レリック選択が残っていると候補を出し、選んだ ID を送る', async () => {
+    const onChooseRelic = vi.fn()
+    const pending: EventInstanceDto = {
+      ...base,
+      pendingRelicSelection: { lose: false, prompt: '入手するレリックを1つ選んでください', relicIds: ['r1', 'r2'] },
+    }
+    render(
+      <EventScreen
+        event={pending}
+        onChoose={vi.fn()}
+        onClose={vi.fn()}
+        onChooseRelic={onChooseRelic}
+        relicNames={{ r1: '古い指輪', r2: '銀の鈴' }}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: '銀の鈴' }))
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: '決定' })) })
+    expect(onChooseRelic).toHaveBeenCalledWith('r2')
+  })
+
+  it('隠された選択肢があっても元の番号で選ぶ', async () => {
+    const onChoose = vi.fn()
+    const ev2: EventInstanceDto = {
+      ...base,
+      chosenIndex: null,
+      resultMessage: null,
+      choices: [{ label: '二番目', conditionSummary: null, conditionMet: true, resultMessage: '', index: 1 }],
+    }
+    render(<EventScreen event={ev2} onChoose={onChoose} onClose={vi.fn()} />)
+    fireEvent.click(screen.getByRole('button', { name: '二番目' }))
+    await waitFor(() => expect(onChoose).toHaveBeenCalledWith(1))
+  })
+})

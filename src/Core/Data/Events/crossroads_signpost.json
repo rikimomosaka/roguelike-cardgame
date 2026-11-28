@@ -1,0 +1,85 @@
+{
+  "id": "crossroads_signpost",
+  "name": "分かれ道の道標",
+  "backgroundId": "lost_caravan",
+  "tiers": [
+    1,
+    2,
+    3
+  ],
+  "rarity": "uncommon",
+  "startMessage": "三つに分かれた道の真ん中に、古い道標が立っている。文字はかすれて読めないが、触れると微かに温かい。",
+  "choices": [
+    {
+      "label": "道標に手を当てる",
+      "effects": [
+        {
+          "type": "continue",
+          "message": "道標が淡く光り、三つの道の先の景色が頭に流れ込んできた。どの道を選ぶ？",
+          "choices": [
+            {
+              "label": "静かな道へ（この層の「？」マスが休息所になる）",
+              "effects": [
+                {
+                  "type": "setUnknownRooms",
+                  "kind": "Rest"
+                },
+                {
+                  "type": "revealMap"
+                }
+              ],
+              "resultMessage": "穏やかな風の吹く道を選んだ。この先には、体を休められる場所が続いているはずだ。"
+            },
+            {
+              "label": "険しい道へ（HP -10、この層の「？」マスが宝箱になる）",
+              "condition": {
+                "type": "minHp",
+                "amount": 11
+              },
+              "effects": [
+                {
+                  "type": "takeDamage",
+                  "amount": 10
+                },
+                {
+                  "type": "setUnknownRooms",
+                  "kind": "Treasure"
+                },
+                {
+                  "type": "revealMap"
+                }
+              ],
+              "resultMessage": "崖沿いの道で足を滑らせたが、その先には手つかずの宝が眠っているのが見えた。"
+            },
+            {
+              "label": "血の匂いのする道へ（この層の「？」マスが敵になり、次の2回の戦闘で筋力 +2）",
+              "effects": [
+                {
+                  "type": "setUnknownRooms",
+                  "kind": "Enemy"
+                },
+                {
+                  "type": "revealMap"
+                },
+                {
+                  "type": "nextBattle",
+                  "battles": 2,
+                  "selfStatuses": {
+                    "strength": 2
+                  }
+                }
+              ],
+              "resultMessage": "戦いの気配へ向かって歩き出す。血が騒ぎ、拳に力がみなぎった。"
+            }
+          ]
+        }
+      ],
+      "resultMessage": ""
+    },
+    {
+      "label": "道標を無視して進む",
+      "effects": [],
+      "resultMessage": "迷信に付き合う暇はない。適当な道を選んで歩き出した。"
+    }
+  ]
+}

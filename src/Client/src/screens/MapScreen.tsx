@@ -14,7 +14,7 @@ import {
   consumePotionOutsideBattle,
 } from '../api/rewards'
 import { buyFromMerchant, discardAtMerchant, leaveMerchant } from '../api/merchant'
-import { chooseEvent } from '../api/event'
+import { chooseEvent, chooseEventRelic, selectEventCards } from '../api/event'
 import { restHeal, restUpgrade } from '../api/rest'
 import { chooseActStartRelic, enterActStart } from '../api/actStart'
 import { applyDebugDamage } from '../api/debug'
@@ -372,9 +372,12 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   const activeEvent = snap.run.activeEvent
   const activeRestPending = snap.run.activeRestPending
   const activeActStartRelicChoice = snap.run.activeActStartRelicChoice
-  const rewardVisible = activeReward !== null && !rewardDismissed
+  // イベントの中で「カード・レリックを選ぶ」が残っている間は、イベント画面を閉じられず移動もできない。
+  const eventSelectionPending = !!activeEvent?.pendingCardSelection || !!activeEvent?.pendingRelicSelection
+  // カード報酬とイベントの選択が同時にある時は、イベントの選択を先に済ませる。
+  const rewardVisible = activeReward !== null && !rewardDismissed && !eventSelectionPending
   const merchantVisible = activeMerchant !== null && !merchantDismissed
-  const eventVisible = activeEvent !== null && !eventDismissed
+  const eventVisible = activeEvent !== null && (!eventDismissed || eventSelectionPending)
   const restVisible = activeRestPending && !restDismissed
   const actStartRelicVisible = activeActStartRelicChoice !== null && !actStartRelicDismissed
   const resolvedCurrentNodeKind = currentNode.kind === 'Unknown'
@@ -408,6 +411,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   // current node. Keep outgoing nodes locked until the server snapshot confirms
   // that the choice was completed, matching Core RunActions.
   const requiredChoicePending = (activeEvent !== null && activeEvent.chosenIndex === null)
+    || eventSelectionPending
     || (activeRestPending && !snap.run.activeRestCompleted)
     || choicePending
   const blockedByModal = activeBattle !== null
@@ -597,7 +601,20 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
 
   async function handleChooseEvent(choiceIndex: number) {
     if (!accountId) return
-    const result = await chooseEvent(accountId, choiceIndex)
+    applyEventResult(await chooseEvent(accountId, choiceIndex))
+  }
+
+  async function handleSelectEventCards(deckIndices: number[]) {
+    if (!accountId) return
+    applyEventResult(await selectEventCards(accountId, deckIndices))
+  }
+
+  async function handleChooseEventRelic(relicId: string) {
+    if (!accountId) return
+    applyEventResult(await chooseEventRelic(accountId, relicId))
+  }
+
+  function applyEventResult(result: RunSnapshotDto | RunResultDto) {
     if ('outcome' in result) {
       onRunFinished?.(result, snapRef.current)
     } else {
@@ -854,7 +871,10 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
               const reopen = isCurrentReopenable(n)
               const startEntry = isActStartEntry(n)
               const clickable = selectable || reopen || startEntry
-              const resolvedKind: TileKind | null = isVisited ? (resolved[n.id] ?? null) : null
+              // 訪れたマス、またはイベントで「？」マスの中身が見えている時は中身を出す。
+              const resolvedKind: TileKind | null = isVisited || snap.run.unknownRoomsRevealed
+                ? (resolved[n.id] ?? null)
+                : null
 
               const stateClass = isCurrent
                 ? 'is-current'
@@ -1002,6 +1022,11 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
             event={activeEvent}
             onChoose={handleChooseEvent}
             onClose={handleCloseEvent}
+            onSelectCards={handleSelectEventCards}
+            onChooseRelic={handleChooseEventRelic}
+            relicNames={relicNames}
+            relicEffectTexts={relicEffectTexts}
+            relicFlavors={relicFlavors}
           />
         )}
 

@@ -36,6 +36,56 @@
       "resultMessage": "凍えるような水に潜り、沈んでいた古い財布を拾い上げた。体の芯まで冷え切った。"
     },
     {
+      "label": "湖に飛び込んで光るものを探す（運試し）",
+      "condition": {
+        "type": "minHp",
+        "amount": 9
+      },
+      "effects": [
+        {
+          "type": "chance",
+          "outcomes": [
+            {
+              "weight": 3,
+              "effects": [
+                {
+                  "type": "gainGold",
+                  "amount": 90
+                }
+              ],
+              "resultMessage": "冷たい水の底で、沈んだ財布を見つけた。中には金貨がぎっしり詰まっている。"
+            },
+            {
+              "weight": 2,
+              "effects": [
+                {
+                  "type": "takeDamage",
+                  "amount": 8
+                },
+                {
+                  "type": "gainRelic",
+                  "mode": "random",
+                  "rarity": 1
+                }
+              ],
+              "resultMessage": "岩で体を切ったが、水底の泥から古い装身具を拾い上げた。"
+            },
+            {
+              "weight": 2,
+              "effects": [
+                {
+                  "type": "takeDamage",
+                  "amount": 8
+                }
+              ],
+              "resultMessage": "光っていたのはただの水晶の欠片だった。冷えた体だけが残った。"
+            }
+          ]
+        }
+      ],
+      "resultMessage": ""
+    },
+    {
       "label": "立ち去る",
       "effects": [],
       "resultMessage": "水面に映る自分の顔を一度だけ見て、湖を後にした。"

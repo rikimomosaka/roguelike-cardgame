@@ -18,14 +18,15 @@ public static class EventPool
         ImmutableArray<EventDefinition> pool,
         int act,
         RunState state,
-        IRng rng)
+        IRng rng,
+        RoguelikeCardGame.Core.Data.DataCatalog? catalog = null)
     {
         if (pool.IsDefault || pool.Length == 0)
             throw new InvalidOperationException("Event pool is empty");
 
         var candidates = pool
             .Where(d => !d.Tiers.IsDefault && d.Tiers.Contains(act))
-            .Where(d => d.Condition is null || d.Condition.IsSatisfied(state))
+            .Where(d => d.Condition is null || d.Condition.IsSatisfied(state, catalog))
             .OrderBy(d => d.Id, StringComparer.Ordinal)
             .ToArray();
 

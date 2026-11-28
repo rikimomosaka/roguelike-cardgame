@@ -36,7 +36,8 @@ public class EmbeddedDataLoaderTests
                 CardPoolRules.IsReward(card) && card.PoolClass == poolClass));
         }
         Assert.Equal(27, catalog.Cards.Values.Count(CardPoolRules.IsBasic));
-        Assert.Equal(11, catalog.Cards.Values.Count(card =>
+        // 呪い「後悔」（イベントで得る）を含む。
+        Assert.Equal(12, catalog.Cards.Values.Count(card =>
             card.EffectivePoolKinds.Count == 0 && !card.Id.StartsWith("enemy_", System.StringComparison.Ordinal)));
         // 敵の行動カードはトークンで、報酬・収集の対象外。
         foreach (var enemyCard in catalog.Cards.Values.Where(card =>
@@ -272,7 +273,7 @@ public class EmbeddedDataLoaderTests
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
 
-        Assert.Equal(17, catalog.Events.Count);
+        Assert.Equal(23, catalog.Events.Count);
         foreach (var id in new[] { "forgotten_forge", "moonlit_garden", "sealed_vault", "lost_caravan" })
         {
             var definition = catalog.Events[id];

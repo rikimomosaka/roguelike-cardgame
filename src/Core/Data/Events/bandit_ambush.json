@@ -1,0 +1,42 @@
+{
+  "id": "bandit_ambush",
+  "name": "盗賊の待ち伏せ",
+  "backgroundId": "lost_caravan",
+  "tiers": [
+    1
+  ],
+  "rarity": "common",
+  "startMessage": "茂みから刃物を持った男が現れた。「命が惜しけりゃ、持ち物を置いていきな」",
+  "choices": [
+    {
+      "label": "戦う（戦闘、勝てば戦闘報酬）",
+      "effects": [
+        {
+          "type": "startBattle",
+          "encounterId": "enc_s_bandit"
+        }
+      ],
+      "resultMessage": "剣を抜いた。男は舌なめずりをして構える。"
+    },
+    {
+      "label": "ゴールドを渡す（所持ゴールドの半分を失う）",
+      "effects": [
+        {
+          "type": "payGoldPercent",
+          "percent": 50
+        }
+      ],
+      "resultMessage": "男は袋の重さを確かめると、満足げに去っていった。"
+    },
+    {
+      "label": "走って逃げる（HP -7）",
+      "effects": [
+        {
+          "type": "takeDamage",
+          "amount": 7
+        }
+      ],
+      "resultMessage": "背中に投げつけられた石を受けながら、どうにか振り切った。"
+    }
+  ]
+}

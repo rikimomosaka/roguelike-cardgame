@@ -37,6 +37,19 @@
         }
       ],
       "resultMessage": "余っていた道具を旅人に譲り、いくらかの路銀を得た。"
+    },
+    {
+      "label": "旅人と薬を分け合う（ランダムなポーション）",
+      "condition": {
+        "type": "hasEmptyPotionSlot"
+      },
+      "effects": [
+        {
+          "type": "gainPotion",
+          "mode": "random"
+        }
+      ],
+      "resultMessage": "旅人は背負い袋から小瓶を取り出し、「道中の守りに」と手渡してくれた。"
     }
   ]
 }

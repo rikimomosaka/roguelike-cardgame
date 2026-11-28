@@ -1,0 +1,18 @@
+{
+  "id": "curse_regret",
+  "name": "後悔",
+  "displayName": "後悔",
+  "poolKinds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "spec": {
+        "rarity": 5,
+        "cardType": "Curse",
+        "description": "使用できない。手札を1枚ふさぐ。",
+        "effects": []
+      }
+    }
+  ]
+}

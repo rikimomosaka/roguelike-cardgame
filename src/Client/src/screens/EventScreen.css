@@ -263,3 +263,14 @@
 .ev-choice--chosen .ev-choice__label {
   color: var(--fg);
 }
+
+/* イベントの「カードを選ぶ」画面: 選んだカードは枠を光らせ、ラベルを出したままにする。 */
+.ev-card-picker .ev-card-picker__card--picked {
+  outline: 2px solid #f3d79a;
+  outline-offset: 2px;
+  border-radius: 6px;
+  box-shadow: 0 0 14px rgba(243, 215, 154, 0.55);
+}
+.ev-card-picker .ev-card-picker__card--picked .rs-picker-card__overlay {
+  opacity: 1;
+}

@@ -21,6 +21,7 @@ public static class DataCatalogIntegrityValidator
         ArgumentNullException.ThrowIfNull(catalog);
         CardPoolMetadataValidator.Validate(catalog.Cards, catalog.Characters);
         ValidateEventReferences(catalog.Events, catalog.Cards);
+        ValidateEventCatalogReferences(catalog);
 
         foreach (var card in catalog.Cards.Values)
         {
@@ -56,19 +57,72 @@ public static class DataCatalogIntegrityValidator
     {
         foreach (var eventDefinition in events.Values)
         {
-            for (var choiceIndex = 0; choiceIndex < eventDefinition.Choices.Length; choiceIndex++)
+            foreach (var (location, effect) in EventEffectWalker.Effects(eventDefinition))
             {
-                var choice = eventDefinition.Choices[choiceIndex];
-                for (var effectIndex = 0; effectIndex < choice.Effects.Length; effectIndex++)
+                if (effect is EventEffect.GainCard gainCard)
                 {
-                    if (choice.Effects[effectIndex] is not EventEffect.GainCard gainCard)
-                        continue;
-                    var location =
-                        $"event '{eventDefinition.Id}' choices[{choiceIndex}] effects[{effectIndex}]";
                     if (string.IsNullOrWhiteSpace(gainCard.CardId))
                         Fail(location, "gainCard requires a non-empty cardId.");
                     if (!cards.ContainsKey(gainCard.CardId))
                         Fail(location, $"gainCard references unknown card '{gainCard.CardId}'.");
+                }
+                if (effect is EventEffect.ModifyDeck { Filter.CardId: { Length: > 0 } filterCard } && !cards.ContainsKey(filterCard))
+                    Fail(location, $"filter references unknown card '{filterCard}'.");
+            }
+        }
+    }
+
+    /// <summary>イベントが参照するレリック・ポーション・エンカウント・状態異常・キャラクターが存在するか。</summary>
+    private static void ValidateEventCatalogReferences(DataCatalog catalog)
+    {
+        foreach (var eventDefinition in catalog.Events.Values)
+        {
+            foreach (var (location, effect) in EventEffectWalker.Effects(eventDefinition))
+            {
+                switch (effect)
+                {
+                    case EventEffect.GainRelic relic:
+                        if (relic.Mode == EventPickMode.Specific && (relic.RelicId is null || !catalog.Relics.ContainsKey(relic.RelicId)))
+                            Fail(location, $"gainRelic references unknown relic '{relic.RelicId}'.");
+                        if (!relic.RelicIds.IsDefaultOrEmpty)
+                            foreach (var id in relic.RelicIds.Where(id => !catalog.Relics.ContainsKey(id)))
+                                Fail(location, $"gainRelic relicIds references unknown relic '{id}'.");
+                        break;
+                    case EventEffect.LoseRelic { Mode: EventPickMode.Specific } lose
+                        when lose.RelicId is null || !catalog.Relics.ContainsKey(lose.RelicId):
+                        Fail(location, $"loseRelic references unknown relic '{lose.RelicId}'.");
+                        break;
+                    case EventEffect.GainPotion { Mode: EventPickMode.Specific } potion
+                        when potion.PotionId is null || !catalog.Potions.ContainsKey(potion.PotionId):
+                        Fail(location, $"gainPotion references unknown potion '{potion.PotionId}'.");
+                        break;
+                    case EventEffect.StartBattle battle when !catalog.Encounters.ContainsKey(battle.EncounterId):
+                        Fail(location, $"startBattle references unknown encounter '{battle.EncounterId}'.");
+                        break;
+                    case EventEffect.NextBattle next:
+                        foreach (var id in (next.Effect.SelfStatuses?.Keys ?? Enumerable.Empty<string>())
+                            .Concat(next.Effect.EnemyStatuses?.Keys ?? Enumerable.Empty<string>()))
+                        {
+                            if (!StatusDefinition.All.Any(status => status.Id == id))
+                                Fail(location, $"nextBattle references unknown status '{id}'.");
+                        }
+                        break;
+                }
+            }
+            foreach (var (location, condition) in EventEffectWalker.Conditions(eventDefinition))
+            {
+                switch (condition)
+                {
+                    case EventCondition.HasRelic c when !catalog.Relics.ContainsKey(c.RelicId):
+                        Fail(location, $"hasRelic references unknown relic '{c.RelicId}'.");
+                        break;
+                    case EventCondition.LacksRelic c when !catalog.Relics.ContainsKey(c.RelicId):
+                        Fail(location, $"lacksRelic references unknown relic '{c.RelicId}'.");
+                        break;
+                    case EventCondition.Character c:
+                        foreach (var id in c.CharacterIds.Where(id => !catalog.Characters.ContainsKey(id)))
+                            Fail(location, $"character references unknown character '{id}'.");
+                        break;
                 }
             }
         }

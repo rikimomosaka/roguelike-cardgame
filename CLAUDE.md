@@ -80,6 +80,8 @@ roguelike-cardgame/
   キーワード能力（乗勢・終撃・再演・伏策など）は [docs/current-class-card-abilities-spec.md](docs/current-class-card-abilities-spec.md)。
 - **ストライカーのキャラ構成・カードプール**（2026-11-27 相談開始、未承認）: [docs/proposed-striker-roster.md](docs/proposed-striker-roster.md)。カードは当面設計だけ。
 - **エナジー**: ターン開始時は規定値まで回復（足し算ではない、2026-11-27〜）。[docs/current-energy-spec.md](docs/current-energy-spec.md)。
+- **イベント**（2026-11-29 拡張）: 効果・条件・保留選択・多段・確率・戦闘開始は [docs/current-events.md](docs/current-events.md)。
+  ラン中の能力値補正（`RunState.StatBonuses`）と次の戦闘への持ち越し（`PendingBattleEffects`）は戦闘開始時に適用する。
 - `docs/current-*.md` が現行仕様の正本。`proposed-*.md` は未承認・未実装の提案。
   初期設計や実装済みの提案は `docs/archive/` に移してある（経緯の記録。現行仕様としては読まない）。
 

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
@@ -57,10 +58,51 @@ public sealed class EventController : ControllerBase
     }
 
     [HttpPost("choose")]
-    public async Task<IActionResult> PostChoose([FromBody] EventChooseRequestDto body, CancellationToken ct)
+    public Task<IActionResult> PostChoose([FromBody] EventChooseRequestDto body, CancellationToken ct)
+    {
+        if (body is null) return Task.FromResult<IActionResult>(BadRequest());
+        return ApplyAsync((s, _) =>
+        {
+            // 多段イベントでは同じ番号を何度も選ぶので、本文の違いも乱数に混ぜる。
+            int step = s.ActiveEvent?.Message is { } message ? StableHash(message) : 0;
+            var rng = new SystemRng(RunRngSeed.Derive(
+                s.RngSeed, s.CurrentAct, s.CurrentNodeId, RunRngPurpose.EventChoice, body.ChoiceIndex ^ step));
+            return EventResolver.ApplyChoice(s, body.ChoiceIndex, _data, rng);
+        }, ct);
+    }
+
+    /// <summary>保留中のカード選択（削除・強化・複製・変化）に答える。</summary>
+    [HttpPost("select-cards")]
+    public Task<IActionResult> PostSelectCards([FromBody] EventSelectCardsRequestDto body, CancellationToken ct)
+    {
+        if (body?.DeckIndices is null) return Task.FromResult<IActionResult>(BadRequest());
+        return ApplyAsync((s, _) =>
+        {
+            var rng = new SystemRng(RunRngSeed.Derive(
+                s.RngSeed, s.CurrentAct, s.CurrentNodeId, RunRngPurpose.EventSelection,
+                s.Deck.Length * 31 + body.DeckIndices.Sum()));
+            return EventResolver.SelectCards(s, body.DeckIndices, _data, rng);
+        }, ct);
+    }
+
+    /// <summary>保留中のレリック選択（入手 / 手放す）に答える。</summary>
+    [HttpPost("choose-relic")]
+    public Task<IActionResult> PostChooseRelic([FromBody] EventChooseRelicRequestDto body, CancellationToken ct)
+    {
+        if (string.IsNullOrEmpty(body?.RelicId)) return Task.FromResult<IActionResult>(BadRequest());
+        return ApplyAsync((s, _) =>
+        {
+            var rng = new SystemRng(RunRngSeed.Derive(
+                s.RngSeed, s.CurrentAct, s.CurrentNodeId, RunRngPurpose.EventSelection,
+                s.Relics.Count * 131 + StableHash(body.RelicId)));
+            return EventResolver.ChooseRelic(s, body.RelicId, _data, rng);
+        }, ct);
+    }
+
+    /// <summary>イベントへの操作を適用し、HP が尽きればゲームオーバー、そうでなければ保存してスナップショットを返す。</summary>
+    private async Task<IActionResult> ApplyAsync(System.Func<RunState, CancellationToken, RunState> apply, CancellationToken ct)
     {
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
-        if (body is null) return BadRequest();
         if (!await _accounts.ExistsAsync(accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
@@ -70,16 +112,10 @@ public sealed class EventController : ControllerBase
         if (s.ActiveEvent is null)
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "イベントが発生していません。");
 
-        var rng = new SystemRng(RunRngSeed.Derive(
-            s.RngSeed,
-            s.CurrentAct,
-            s.CurrentNodeId,
-            RunRngPurpose.EventChoice,
-            body.ChoiceIndex));
         RunState updated;
         try
         {
-            updated = EventResolver.ApplyChoice(s, body.ChoiceIndex, _data, rng);
+            updated = apply(s, ct);
         }
         catch (ArgumentOutOfRangeException ex)
         {
@@ -102,10 +138,24 @@ public sealed class EventController : ControllerBase
             return Ok(RunSnapshotDtoMapper.ToResultDto(record));
         }
 
+        var map = _runStart.RehydrateMap(updated.RngSeed, updated.CurrentAct);
+        // 「？」マスを見えるようにする効果: この層の「？」マスの中身を今決めて記録する。
+        if (updated.UnknownRoomsRevealed)
+            updated = UnknownTileRolls.ResolveAll(updated, map, _data);
         updated = updated with { SavedAtUtc = DateTimeOffset.UtcNow };
         await _saves.SaveAsync(accountId, updated, ct);
-        var map = _runStart.RehydrateMap(updated.RngSeed, updated.CurrentAct);
         return Ok(RunSnapshotDtoMapper.From(updated, map, _data));
+    }
+
+    /// <summary>プロセスをまたいで変わらない文字列のハッシュ（乱数の種の区別用）。</summary>
+    private static int StableHash(string value)
+    {
+        unchecked
+        {
+            int hash = 17;
+            foreach (char c in value) hash = hash * 31 + c;
+            return hash & 0x7FFFFFFF;
+        }
     }
 
     private bool TryGetAccountId(out string accountId, out IActionResult? error)
@@ -131,3 +181,7 @@ public sealed class EventController : ControllerBase
 }
 
 public sealed record EventChooseRequestDto(int ChoiceIndex);
+
+public sealed record EventSelectCardsRequestDto(int[] DeckIndices);
+
+public sealed record EventChooseRelicRequestDto(string RelicId);

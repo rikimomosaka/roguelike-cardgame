@@ -1,0 +1,78 @@
+{
+  "id": "training_ground",
+  "name": "古の修練場",
+  "backgroundId": "woodcutter_hut",
+  "tiers": [
+    1,
+    2
+  ],
+  "rarity": "common",
+  "startMessage": "打ち捨てられた修練場に、使い込まれた木人と的が残っている。誰かがここで鍛え続けていたらしい。",
+  "choices": [
+    {
+      "label": "木人を打ち続ける（HP -8、攻撃力 +1）",
+      "condition": {
+        "type": "minHp",
+        "amount": 9
+      },
+      "effects": [
+        {
+          "type": "takeDamage",
+          "amount": 8
+        },
+        {
+          "type": "modifyStat",
+          "stat": "attack",
+          "amount": 1
+        }
+      ],
+      "resultMessage": "拳が割れるまで木人を打ち続けた。一撃の重みが、確かに変わった。"
+    },
+    {
+      "label": "受けの型を繰り返す（HP -8、守備力 +1）",
+      "condition": {
+        "type": "minHp",
+        "amount": 9
+      },
+      "effects": [
+        {
+          "type": "takeDamage",
+          "amount": 8
+        },
+        {
+          "type": "modifyStat",
+          "stat": "defense",
+          "amount": 1
+        }
+      ],
+      "resultMessage": "飛んでくる的を受け流し続けた。体が自然と守りの形をとるようになった。"
+    },
+    {
+      "label": "型を見直す（基本カード1枚を強化）",
+      "condition": {
+        "type": "deckCount",
+        "min": 1,
+        "filter": {
+          "basic": true,
+          "upgraded": false
+        }
+      },
+      "effects": [
+        {
+          "type": "upgradeCard",
+          "mode": "choose",
+          "count": 1,
+          "filter": {
+            "basic": true
+          }
+        }
+      ],
+      "resultMessage": "基本の動きを一から見直した。慣れた技に新しい冴えが宿る。"
+    },
+    {
+      "label": "立ち去る",
+      "effects": [],
+      "resultMessage": "修練場に一礼して、先へ進んだ。"
+    }
+  ]
+}

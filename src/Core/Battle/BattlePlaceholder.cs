@@ -32,6 +32,24 @@ public static class BattlePlaceholder
         return Bestiary.BestiaryTracker.NoteEnemiesEncountered(next, encounter.EnemyIds);
     }
 
+    /// <summary>エンカウントを指定して戦闘を始める（イベントの「戦闘開始」など。山の順番は進めない）。</summary>
+    public static RunState StartEncounter(RunState state, string encounterId, DataCatalog data)
+    {
+        if (state.ActiveBattle is not null)
+            throw new InvalidOperationException("ActiveBattle already present");
+        if (state.ActiveReward is not null)
+            throw new InvalidOperationException("ActiveReward already present");
+        var encounter = data.Encounters[encounterId];
+        var enemies = ImmutableArray.CreateBuilder<PlaceholderEnemyInstance>(encounter.EnemyIds.Count);
+        foreach (var eid in encounter.EnemyIds)
+        {
+            var def = data.Enemies[eid];
+            enemies.Add(new PlaceholderEnemyInstance(eid, def.Hp, def.Hp, def.InitialMoveId));
+        }
+        var battle = new BattlePlaceholderState(encounterId, enemies.ToImmutable(), BattleOutcome.Pending);
+        return Bestiary.BestiaryTracker.NoteEnemiesEncountered(state with { ActiveBattle = battle }, encounter.EnemyIds);
+    }
+
     public static RunState Win(RunState state)
     {
         if (state.ActiveBattle is null)

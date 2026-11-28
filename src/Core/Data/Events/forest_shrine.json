@@ -36,6 +36,17 @@
       "resultMessage": "皿に硬貨を置くと、祠の奥で何かが小さく鳴った。体の芯に力が宿るのを感じる。"
     },
     {
+      "label": "祠で迷いを祓う（カード1枚を削除）",
+      "effects": [
+        {
+          "type": "removeCard",
+          "mode": "choose",
+          "count": 1
+        }
+      ],
+      "resultMessage": "静かに祈ると、心に引っかかっていた迷いが一つ、すっと消えていった。"
+    },
+    {
       "label": "立ち去る",
       "effects": [],
       "resultMessage": "祠に一礼して、先を急いだ。"

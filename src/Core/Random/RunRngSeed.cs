@@ -16,6 +16,7 @@ public enum RunRngPurpose : ulong
     EventChoice = 6,
     ActStartRelic = 7,
     ActTransition = 8,
+    EventSelection = 9,
 }
 
 /// <summary>

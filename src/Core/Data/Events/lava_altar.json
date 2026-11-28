@@ -15,7 +15,8 @@
           "amount": 6
         },
         {
-          "type": "gainRelicRandom",
+          "type": "gainRelic",
+          "mode": "random",
           "rarity": 3
         }
       ],
@@ -38,6 +39,25 @@
         }
       ],
       "resultMessage": "灼けた金細工を力ずくで引き剥がした。両手がひどく焼けただれている。"
+    },
+    {
+      "label": "炎の誓いを立てる（最大HP -12、毎ターンのエナジー +1）",
+      "condition": {
+        "type": "minMaxHp",
+        "amount": 40
+      },
+      "effects": [
+        {
+          "type": "loseMaxHp",
+          "amount": 12
+        },
+        {
+          "type": "modifyStat",
+          "stat": "energy",
+          "amount": 1
+        }
+      ],
+      "resultMessage": "祭壇の炎が胸に飛び込んだ。体は削られたが、内側で絶えず火が燃えている。"
     },
     {
       "label": "立ち去る",

@@ -1,0 +1,57 @@
+{
+  "id": "cursed_mirror",
+  "name": "呪われた鏡",
+  "backgroundId": "catacombs",
+  "tiers": [
+    2,
+    3
+  ],
+  "rarity": "uncommon",
+  "startMessage": "埃をかぶった姿見が、こちらとは違う顔で微笑んでいる。「わたしを覗けば、望みをひとつ映してあげる」",
+  "choices": [
+    {
+      "label": "鏡を覗き込む（カード1枚を複製、呪い「後悔」を得る）",
+      "effects": [
+        {
+          "type": "duplicateCard",
+          "mode": "choose",
+          "count": 1
+        },
+        {
+          "type": "gainCard",
+          "cardId": "curse_regret"
+        }
+      ],
+      "resultMessage": "鏡の中の自分が手を伸ばし、技を一つ写し取ってくれた。その指先から、冷たい悔いが流れ込んでくる。"
+    },
+    {
+      "label": "鏡を割る（HP -6、デッキの呪いを全て削除）",
+      "condition": {
+        "type": "deckCount",
+        "min": 1,
+        "filter": {
+          "cardType": "Curse"
+        }
+      },
+      "effects": [
+        {
+          "type": "takeDamage",
+          "amount": 6
+        },
+        {
+          "type": "removeCard",
+          "mode": "all",
+          "filter": {
+            "cardType": "Curse"
+          }
+        }
+      ],
+      "resultMessage": "鏡を拳で打ち砕いた。破片で手は切れたが、胸のつかえがすっと消えた。"
+    },
+    {
+      "label": "目を逸らして立ち去る",
+      "effects": [],
+      "resultMessage": "鏡の笑い声が、しばらく背中についてきた。"
+    }
+  ]
+}

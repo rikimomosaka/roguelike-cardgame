@@ -1,4 +1,9 @@
 import { useState } from 'react'
+import {
+  EVENT_ASSIGNABLE_ROOM_KINDS, EVENT_CARD_FILTER_FIELDS, EVENT_CARD_POOLS, EVENT_CONDITION_SCHEMAS,
+  EVENT_EFFECT_SCHEMAS, EVENT_MODES_BY_TYPE, EVENT_STATS, buildEventEntryForType, labeledChoices,
+  optionalEventFields,
+} from './eventSchemas'
 import type { DevContentEnums, DevContentSummary } from '../../api/devContent'
 
 export type ReferenceCatalog = Record<string, DevContentSummary[]>
@@ -187,6 +192,11 @@ export function StructuredJsonEditor({
                 if (key === 'type' && typeof nextChild === 'string'
                   && contentKind === 'events' && /\.effects\[\d+\]$/.test(path)) {
                   onChange(buildEventEffectForType(value, nextChild, references))
+                  return
+                }
+                if (key === 'type' && typeof nextChild === 'string'
+                  && contentKind === 'events' && isEventConditionPath(path)) {
+                  onChange(buildEventEntryForType(EVENT_CONDITION_SCHEMAS, value, nextChild, references))
                   return
                 }
                 if (key === 'type' && typeof nextChild === 'string'
@@ -758,6 +768,10 @@ function newArrayItem(
     case 'abilities': case 'upgradedAbilities': return { type: 'finisher' }
     case 'moves': return { id: 'new_move', kind: 'Attack', nextMoveId: 'new_move', effects: [] }
     case 'choices': return { label: '新しい選択肢', effects: [], resultMessage: '' }
+    case 'outcomes': return { weight: 1, effects: [], resultMessage: '' }
+    case 'conditions': return { type: 'minGold', amount: 50 }
+    case 'characterIds': return references.characters?.[0]?.id ?? 'default'
+    case 'relicIds': return references.relics?.[0]?.id ?? ''
     case 'skills': return { id: 'new_skill', name: '新しい技', comboGaugeCost: 1, usesPerTurn: 1, effects: [] }
     case 'deck': return contentKind === 'units' || contentKind === 'enemies'
       ? { cardId: references.cards?.[0]?.id ?? '', count: 1, upgraded: false, priority: 0 }
@@ -959,14 +973,24 @@ function knownPropertiesFor(
   }
   if (contentKind === 'events' && /\.choices\[\d+\]$/.test(path)) {
     add('condition', { type: 'minGold', amount: 1 })
+    add('hideWhenUnmet', true)
+    add('resultMessage', '')
   }
-  if (contentKind === 'events' && path === '$') add('condition', { type: 'minGold', amount: 1 })
-  if (contentKind === 'events' && /\.condition$/.test(path)) add('amount', 1)
-  if (contentKind === 'events' && /\.effects\[\d+\]$/.test(path)) {
-    if (value.type === 'gainRelicRandom') add('rarity', 1)
-    else if (value.type === 'gainCard') add('cardId', references.cards?.[0]?.id ?? '')
-    else if (value.type !== 'grantCardReward') add('amount', 1)
+  if (contentKind === 'events' && path === '$') {
+    add('condition', { type: 'minGold', amount: 1 })
+    add('backgroundId', references.events?.[0]?.id ?? '')
   }
+  if (contentKind === 'events' && isEventConditionPath(path))
+    for (const field of optionalEventFields(EVENT_CONDITION_SCHEMAS, value, references)) add(field.key, field.value)
+  if (contentKind === 'events' && /\.effects\[\d+\]$/.test(path))
+    for (const field of optionalEventFields(EVENT_EFFECT_SCHEMAS, value, references)) add(field.key, field.value)
+  if (contentKind === 'events' && /\.filter$/.test(path))
+    for (const [key, field] of Object.entries(EVENT_CARD_FILTER_FIELDS)) add(key, field)
+  if (contentKind === 'events' && /\.(?:self|enemy)Statuses$/.test(path)) {
+    const kind = path.endsWith('.selfStatuses') ? 'buff' : 'debuff'
+    for (const status of meta.statuses.filter(candidate => candidate.kind.toLowerCase() === kind)) add(status.id, 1)
+  }
+  if (contentKind === 'events' && /\.outcomes\[\d+\]$/.test(path)) add('resultMessage', '')
 
   if ((contentKind === 'cards' || contentKind === 'relics') && path === '$') add('displayName', null)
   if (contentKind === 'cards' && path === '$') {
@@ -1061,7 +1085,20 @@ function optionsFor(
         return [{ value: version.version, label: `${version.version}${suffix}` }]
       })
     }
-    case 'kind': return 'row' in (context ?? {})
+    case 'stat': return labeledChoices(meta, 'eventStats', EVENT_STATS)
+    case 'pool': return labeledChoices(meta, 'eventCardPools', EVENT_CARD_POOLS)
+    case 'mode': {
+      const type = typeof context?.type === 'string' ? context.type : ''
+      return labeledChoices(meta, 'eventPickModes', EVENT_MODES_BY_TYPE[type] ?? ['random', 'choose', 'specific', 'all'])
+    }
+    case 'keyword':
+      return meta.keywords.map(keyword => ({ value: keyword.id, label: `${keyword.name}（${keyword.id}）` }))
+    case 'encounterId': return referenceSelect(references.encounters)
+    case 'potionId': return referenceSelect(references.potions)
+    case 'characterIds': return referenceSelect(references.characters)
+    case 'kind': if (context?.type === 'setUnknownRooms')
+      return choices('tileKinds', EVENT_ASSIGNABLE_ROOM_KINDS)
+    return 'row' in (context ?? {})
       ? choices('tileKinds', meta.tileKinds)
       : choices('moveKinds', ['Attack', 'Defend', 'Buff', 'Debuff', 'Multi'])
     case 'excludedKind': case 'first': case 'second': return choices('tileKinds', meta.tileKinds)
@@ -1147,21 +1184,12 @@ function buildEventEffectForType(
   type: string,
   references: ReferenceCatalog,
 ): Record<string, unknown> {
-  const next: Record<string, unknown> = { type }
-  if (type === 'gainRelicRandom') {
-    next.rarity = typeof current.rarity === 'number' ? current.rarity : 1
-  } else if (type === 'gainCard') {
-    next.cardId = typeof current.cardId === 'string'
-      ? current.cardId
-      : references.cards?.[0]?.id ?? ''
-  } else if (type !== 'grantCardReward') {
-    next.amount = typeof current.amount === 'number' ? current.amount : 1
-  }
-  for (const [key, value] of Object.entries(current)) {
-    if (key === 'type' || key === 'amount' || key === 'rarity' || key === 'cardId') continue
-    next[key] = value
-  }
-  return next
+  return buildEventEntryForType(EVENT_EFFECT_SCHEMAS, current, type, references)
+}
+
+/** イベントの条件の位置（選択肢・イベント全体の条件と、組み合わせ条件の中身）。 */
+function isEventConditionPath(path: string): boolean {
+  return /(?:\.condition|\.conditions\[\d+\])$/.test(path)
 }
 
 function buildCardAbilityForType(type: string): Record<string, unknown> {
@@ -1182,6 +1210,7 @@ function referencesFor(propertyName: string, references: ReferenceCatalog): DevC
   if (propertyName === 'enemyId' || propertyName === 'enemyIds') return references.enemies ?? null
   if (propertyName === 'relicId' || propertyName === 'relicIds' || propertyName === 'ownedRelicIds') return references.relics ?? null
   if (propertyName === 'potions') return references.potions ?? null
+  if (propertyName === 'backgroundId') return references.events ?? null
   return null
 }
 
@@ -1217,6 +1246,14 @@ const LABELS: Record<string, string> = {
   implemented: '実装済み', condition: '選択条件', imageId: '画像ID', startingGold: '初期ゴールド',
   potionSlotCount: 'ポーション枠数', createdAt: '作成日時', version: 'バージョンID', label: '管理ラベル',
   attack: '攻撃力', defense: '守備力', openingActions: '先制行動', clauses: '追加の発動条件',
+  // イベント
+  percent: '割合（%）', stat: '能力値', mode: '選び方',
+  pool: 'カードの種類（共通・自クラス）', keyword: 'キーワード', basic: '基本カード',
+  potionId: 'ポーション', battles: '何回の戦闘まで', selfStatuses: '自分に付ける状態（戦闘開始時）',
+  enemyStatuses: '敵に付ける状態（戦闘開始時）', enemyHpPercent: '敵のHP（%）', outcomes: '結果の候補',
+  message: '本文', encounterId: '敵編成', conditions: '条件の一覧',
+  characterIds: 'キャラクター', hideWhenUnmet: '条件を満たさない時は選択肢を隠す',
+  relicId: 'レリック', draw: 'ドロー',
   requiresPhase: '位相が必要（位相なしでは使えない）', phaseEffects: '位相ごとの効果（使用時の位相で選ぶ）',
   none: '位相なしの時', calm: '静の時', motion: '動の時',
   amountScalePercent: '倍率（%、参照値に掛ける）', cardTypeFilter: '対象カード種別（絞り込み）',
@@ -1281,6 +1318,27 @@ function contextualFieldLabel(
   if (key === 'deck' && typeof parent.tier === 'string') return '行動デッキ'
   if (key === 'act' && typeof parent.tier === 'string') return '生息地（層）'
   if (key === 'tier') return 'ポジション'
+  if (contentKind === 'events') {
+    if (key === 'weight' && Array.isArray(parent.effects) && !('label' in parent)) return '重み（大きいほど出やすい）'
+    if (key === 'count' && parent.type === 'gainRelic') return '選択肢の数（選ぶ時）'
+    if (key === 'count' && typeof parent.type === 'string' && /Card$/.test(parent.type)) return '枚数'
+    if (key === 'count' && (parent.type === 'gainPotion')) return '個数'
+    if (key === 'amount' && parent.type === 'modifyStat') return '増減（マイナスで減る）'
+    if (key === 'min' && parent.type === 'deckCount') return '最小枚数'
+    if (key === 'max' && parent.type === 'deckCount') return '最大枚数'
+    if (key === 'min' && parent.type === 'act') return '最初の層'
+    if (key === 'max' && parent.type === 'act') return '最後の層'
+    if (key === 'kind' && parent.type === 'setUnknownRooms') return '部屋の種類'
+    if (key === 'filter') return '対象カードの絞り込み'
+    if (key === 'relicIds' && parent.type === 'gainRelic') return '候補のレリック（空なら通常の入手候補）'
+    if (key === 'message' && parent.type === 'continue') return '次の場面の本文'
+    if (key === 'choices' && parent.type === 'continue') return '次の場面の選択肢'
+    if (key === 'rarity' && typeof parent.rarity === 'number') return 'レア度'
+    if (meta) {
+      const status = meta.statuses.find(candidate => candidate.id === key)
+      if (status && !('type' in parent)) return `${status.name}（${key}）`
+    }
+  }
   if (key === 'name' && parent.action === 'unknownTileWeightDelta')
     return 'タイル種別'
   if (key === 'usesPerTurn' && typeof parent.trigger === 'string'

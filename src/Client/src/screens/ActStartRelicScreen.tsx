@@ -16,10 +16,13 @@ type Props = {
   /** flavor テキスト (斜体グレー / 点線下表示)。指定された場合 tooltip の flavor にこちらを使う。 */
   relicFlavors?: Record<string, string>
   onChoose: (relicId: string) => Promise<void> | void
-  onClose: () => void
+  /** 省略すると閉じられない（選ぶまで先に進めない。イベントのレリック選択など）。 */
+  onClose?: () => void
+  /** 見出し（既定は「レリックを選ぶ」）。 */
+  title?: string
 }
 
-export function ActStartRelicScreen({ choices, relicNames, relicDescriptions, relicEffectTexts, relicFlavors, onChoose, onClose }: Props) {
+export function ActStartRelicScreen({ choices, relicNames, relicDescriptions, relicEffectTexts, relicFlavors, onChoose, onClose, title = 'レリックを選ぶ' }: Props) {
   const [selected, setSelected] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -33,7 +36,7 @@ export function ActStartRelicScreen({ choices, relicNames, relicDescriptions, re
     setBusy(true)
     try {
       await onChoose(selected)
-      onClose()
+      onClose?.()
     } finally {
       setBusy(false)
     }
@@ -43,7 +46,7 @@ export function ActStartRelicScreen({ choices, relicNames, relicDescriptions, re
     <Popup
       open
       variant="modal"
-      title="レリックを選ぶ"
+      title={title}
       width={900}
       closeOnEsc={false}
       footerAlign="center"
@@ -52,9 +55,13 @@ export function ActStartRelicScreen({ choices, relicNames, relicDescriptions, re
           <Button onClick={() => void handleConfirm()} disabled={busy} aria-label="決定">
             決定
           </Button>
-        ) : (
+        ) : onClose ? (
           <Button onClick={onClose} aria-label="閉じる">
             閉じる
+          </Button>
+        ) : (
+          <Button disabled aria-label="決定">
+            決定
           </Button>
         )
       }

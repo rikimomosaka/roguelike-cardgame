@@ -21,7 +21,8 @@
           "amount": 50
         },
         {
-          "type": "gainRelicRandom",
+          "type": "gainRelic",
+          "mode": "random",
           "rarity": 2
         }
       ],
@@ -36,6 +37,25 @@
         }
       ],
       "resultMessage": "「生命線が長い。まだ倒れる時ではないよ」。不思議と体に力が満ちた。"
+    },
+    {
+      "label": "運命を選ばせてもらう（90 ゴールド支払い、3つのレリックから1つ選ぶ）",
+      "condition": {
+        "type": "minGold",
+        "amount": 90
+      },
+      "effects": [
+        {
+          "type": "payGold",
+          "amount": 90
+        },
+        {
+          "type": "gainRelic",
+          "mode": "choose",
+          "count": 3
+        }
+      ],
+      "resultMessage": "占い師が三枚の札をめくる。「どの運命を手に取るかは、あなた次第」"
     },
     {
       "label": "立ち去る",

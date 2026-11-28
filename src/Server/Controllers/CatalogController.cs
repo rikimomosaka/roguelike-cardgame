@@ -309,23 +309,11 @@ public sealed class CatalogController : ControllerBase
                     ? System.Array.Empty<int>()
                     : (IReadOnlyList<int>)e.Tiers.ToArray(),
                 Rarity: e.Rarity.ToString(),
-                ConditionSummary: e.Condition switch
-                {
-                    EventCondition.MinGold(var g) => $"requires {g} gold",
-                    EventCondition.MinHp(var h) => $"requires {h} HP",
-                    null => null,
-                    _ => "requires condition",
-                },
+                ConditionSummary: e.Condition is null ? null : EventText.DescribeCondition(e.Condition, _data),
                 Choices: e.Choices.Select(c => new EventChoiceDto(
                     Label: c.Label,
-                    ConditionSummary: c.Condition switch
-                    {
-                        EventCondition.MinGold(var g) => $"requires {g} gold",
-                        EventCondition.MinHp(var h) => $"requires {h} HP",
-                        null => null,
-                        _ => "requires condition",
-                    },
-                    EffectSummaries: c.Effects.Select(EffectLabel).ToList(),
+                    ConditionSummary: c.Condition is null ? null : EventText.DescribeCondition(c.Condition, _data),
+                    EffectSummaries: c.Effects.Select(effect => EventText.DescribeEffect(effect, _data)).ToList(),
                     ResultMessage: c.ResultMessage))
                 .ToList()))
             .ToList();
@@ -404,18 +392,4 @@ public sealed class CatalogController : ControllerBase
         }
         return string.Join("\n", lines);
     }
-
-    private static string EffectLabel(EventEffect e) => e switch
-    {
-        EventEffect.GainGold(var n) => $"+{n} gold",
-        EventEffect.PayGold(var n) => $"-{n} gold",
-        EventEffect.Heal(var n) => $"+{n} HP",
-        EventEffect.TakeDamage(var n) => $"-{n} HP",
-        EventEffect.GainMaxHp(var n) => $"+{n} max HP",
-        EventEffect.LoseMaxHp(var n) => $"-{n} max HP",
-        EventEffect.GainRelicRandom(var rarity) => $"random {rarity} relic",
-        EventEffect.GrantCardReward => "card reward (3 choices)",
-        EventEffect.GainCard(var cardId) => $"gain card {cardId}",
-        _ => "(effect)",
-    };
 }
