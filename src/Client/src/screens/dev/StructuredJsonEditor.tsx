@@ -1330,6 +1330,7 @@ function contextualFieldLabel(
     if (key === 'max' && parent.type === 'act') return '最後の層'
     if (key === 'kind' && parent.type === 'setUnknownRooms') return '部屋の種類'
     if (key === 'filter') return '対象カードの絞り込み'
+    if (key === 'label' && Array.isArray(parent.effects)) return '選択肢の文'
     if (key === 'relicIds' && parent.type === 'gainRelic') return '候補のレリック（空なら通常の入手候補）'
     if (key === 'message' && parent.type === 'continue') return '次の場面の本文'
     if (key === 'choices' && parent.type === 'continue') return '次の場面の選択肢'

@@ -245,3 +245,10 @@
 .content-preview-stats div { padding: 4px 2px; border: 1px solid #48331c; background: #120c07; }
 .content-preview-stats dt { color: #b9a58a; font-size: 10px; }
 .content-preview-stats dd { margin: 0; color: #f3d79a; font-size: 15px; font-weight: 700; }
+
+/* イベントのプレビュー（背景・本文・選択肢・試すボタン）。 */
+.content-preview-event__bg { width: 100%; aspect-ratio: 3 / 2; background-size: cover; background-position: center; image-rendering: pixelated; border: 1px solid #48331c; margin-bottom: 8px; }
+.content-preview-event__message { white-space: pre-wrap; color: #e8dcc6; font-size: 13px; line-height: 1.6; text-align: left; }
+.content-preview-event__choices { text-align: left; color: #f3d79a; font-size: 12px; padding-left: 20px; margin: 6px 0 10px; }
+.content-preview-event__try { padding: 6px 12px; border: 1px solid #a07a3c; background: #2a1c0e; color: #f3d79a; cursor: pointer; }
+.content-preview-event__try:hover { background: #3a2814; }

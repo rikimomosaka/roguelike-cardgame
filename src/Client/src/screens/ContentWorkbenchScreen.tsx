@@ -550,6 +550,8 @@ function ContentPreview({ kind, id, displayName, document, meta, references }: {
     )
   }
 
+  if (kind === 'events') return <EventPreview id={id} document={document} />
+
   const icon = kind === 'relics' ? relicIcon(id) : kind === 'potions' ? potionIcon(id) : null
   // 登場キャラの見た目: 自キャラは立ち絵、敵・召喚はドット絵（ゲームと同じ画像）。
   const actorImage = kind === 'characters'
@@ -772,4 +774,54 @@ function applyNewContentDefaults(kind: string, document: Record<string, unknown>
     if (typeof document.energyPerTurn !== 'number') document.energyPerTurn = 3
     if (typeof document.drawPerTurn !== 'number') document.drawPerTurn = 5
   }
+}
+
+/** イベントのプレビュー: 背景・本文・選択肢と、今のランでこのイベントを発生させるボタン（開発用）。 */
+function EventPreview({ id, document }: { id: string; document: Record<string, unknown> }) {
+  const [status, setStatus] = useState<string | null>(null)
+  const backgroundId = typeof document.backgroundId === 'string' && document.backgroundId ? document.backgroundId : id
+  const choices = Array.isArray(document.choices) ? document.choices.filter(isRecord) : []
+
+  async function tryInRun() {
+    let accountId: string | null = null
+    try { accountId = localStorage.getItem('rcg.accountId') } catch { accountId = null }
+    if (!accountId) { setStatus('ゲームにログインしてから試してください。'); return }
+    setStatus('発生させています…')
+    try {
+      const response = await fetch('/api/v1/debug/event', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Account-Id': accountId },
+        body: JSON.stringify({ eventId: id }),
+      })
+      if (response.ok) {
+        setStatus('今のランでこのイベントが発生しました。ゲーム画面を開き直すと表示されます。')
+      } else {
+        const problem = await response.json().catch(() => null) as { title?: string } | null
+        setStatus(problem?.title ?? `発生させられませんでした（${response.status}）。`)
+      }
+    } catch {
+      setStatus('サーバーに接続できませんでした。')
+    }
+  }
+
+  return (
+    <div className="content-preview-generic content-preview-event">
+      <div
+        className="content-preview-event__bg"
+        style={{ backgroundImage: `url('/assets/backgrounds/events/${backgroundId}.png')` }}
+      />
+      <h3>{String(document.name ?? id)}</h3>
+      <p className="content-preview-event__message">{String(document.startMessage ?? '')}</p>
+      <ol className="content-preview-event__choices">
+        {choices.map((choice, index) => (
+          <li key={index}>{String(choice.label ?? '')}</li>
+        ))}
+      </ol>
+      <button type="button" className="content-preview-event__try" onClick={() => void tryInRun()}>
+        今のランでこのイベントを試す
+      </button>
+      <small>保存（反映）した内容で発生します。戦闘・報酬などの途中では試せません。</small>
+      {status && <p className="content-preview-generic__stat">{status}</p>}
+    </div>
+  )
 }

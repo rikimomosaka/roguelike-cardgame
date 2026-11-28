@@ -60,6 +60,38 @@ public sealed class DebugController : ControllerBase
         return Ok(RunSnapshotDtoMapper.From(damaged, map, _data));
     }
 
+    /// <summary>
+    /// 開発用: 今のマスで指定のイベントを発生させる（イベントの試遊・確認用）。
+    /// 戦闘・報酬・商人・休憩所・幕開けのレリック選択の最中は使えない。
+    /// </summary>
+    [HttpPost("event")]
+    public async Task<IActionResult> ForceEvent([FromBody] DebugEventRequestDto body, CancellationToken ct)
+    {
+        if (!_env.IsDevelopment()) return NotFound();
+        if (body is null || string.IsNullOrWhiteSpace(body.EventId)) return BadRequest();
+        if (!TryAcc(out var accountId, out var err)) return err!;
+        if (!await _accounts.ExistsAsync(accountId, ct))
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: "アカウントなし");
+        if (!_data.Events.TryGetValue(body.EventId, out var definition))
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: $"イベントなし: {body.EventId}");
+
+        var s = await _saves.TryLoadAsync(accountId, ct);
+        if (s is null || s.Progress != RunProgress.InProgress)
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "進行中のランなし");
+        if (s.ActiveBattle is not null || s.ActiveReward is not null || s.ActiveMerchant is not null
+            || s.ActiveRestPending || s.ActiveActStartRelicChoice is not null)
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "他の画面の途中のため、イベントを発生させられません。");
+
+        var next = s with
+        {
+            ActiveEvent = new Core.Events.EventInstance(definition.Id, definition.Choices),
+            SavedAtUtc = DateTimeOffset.UtcNow,
+        };
+        await _saves.SaveAsync(accountId, next, ct);
+        var map = _runStart.RehydrateMap(next.RngSeed, next.CurrentAct);
+        return Ok(RunSnapshotDtoMapper.From(next, map, _data));
+    }
+
     private bool TryAcc(out string id, out IActionResult? err)
     {
         id = string.Empty; err = null;
