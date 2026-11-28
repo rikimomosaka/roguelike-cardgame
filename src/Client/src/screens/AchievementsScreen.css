@@ -1209,15 +1209,32 @@
 }
 
 .achievements__nameplate .achievements__character-name {
+  width: 100%;
   max-width: 100%;
+  overflow: visible;
+  text-overflow: clip;
   color: var(--name-color);
 }
 
-/* キャラごとのイメージカラー（名前の色）。 */
-.achievements__nameplate[data-hero='default'] { --name-color: #ff7a72; }
-.achievements__nameplate[data-hero='guardian_mireille'] { --name-color: #8cc2ff; }
-.achievements__nameplate[data-hero='tactician_yuno'] { --name-color: #8fe6a8; }
-.achievements__nameplate[data-hero='enhancer_lyra'] { --name-color: #d4b0ff; }
+/* キャラごとのイメージカラー（名前の色）。クラス名（クラス色を明るくした色）と同じにならないよう、少しずらす。
+   セラはストライカーの赤（#d9533f）より濃い赤。暗い背景で読めるよう、同じ色の淡い光を足す。 */
+.achievements__nameplate[data-hero] .achievements__character-name {
+  text-shadow: var(--text-shadow-pixel), 0 0 6px color-mix(in srgb, var(--name-color) 35%, transparent);
+}
+.achievements__nameplate[data-hero='default'] { --name-color: #e0322a; }
+.achievements__nameplate[data-hero='guardian_mireille'] { --name-color: #4f9cf0; }
+.achievements__nameplate[data-hero='tactician_yuno'] { --name-color: #5cc46a; }
+.achievements__nameplate[data-hero='enhancer_lyra'] { --name-color: #c08cff; }
+
+/* モンスターの名前の色: 通常（雑魚）・エリート・ボスで変える。 */
+.achievements__nameplate[data-tier='Weak'],
+.achievements__nameplate[data-tier='Strong'] { --name-color: #e6dac2; }
+.achievements__nameplate[data-tier='Elite'] { --name-color: #f3a43a; }
+.achievements__nameplate[data-tier='Boss'] { --name-color: #ff4a52; }
+.achievements__nameplate[data-tier='Elite'] .achievements__character-name,
+.achievements__nameplate[data-tier='Boss'] .achievements__character-name {
+  text-shadow: var(--text-shadow-pixel), 0 0 7px color-mix(in srgb, var(--name-color) 45%, transparent);
+}
 /* シオンは静（青）と動（赤）の二色。 */
 .achievements__nameplate[data-hero='striker_shion'] .achievements__character-name {
   background: linear-gradient(90deg, #ff6f6f 0%, #ff6f6f 35%, #7fb4ff 65%, #7fb4ff 100%);

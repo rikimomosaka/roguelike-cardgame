@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { CardArtHeroProvider, CardArtOwnerProvider } from '../components/CardArtOwner'
 import { CornerBackButton } from '../components/CornerBackButton'
+import { FitText } from '../components/FitText'
 import { getBestiary } from '../api/bestiary'
 import { getHistory } from '../api/history'
 import type { BestiaryCharacterDto, BestiaryDto, EnemyCatalogEntryDto, EnemyTier, RunResultDto } from '../api/types'
@@ -514,7 +515,7 @@ function CharacterTile({ character, cardNames, onOpenDeck }: {
             <span className="achievements__nameplate-class">{characterClassLabel(characterClass)}</span>
           ) : null}
           <strong className="achievements__character-name">
-            {character.isDiscovered ? character.name : '???'}
+            <FitText>{character.isDiscovered ? character.name : '???'}</FitText>
           </strong>
         </div>
         <div className="achievements__character-identity">
@@ -1097,11 +1098,11 @@ function MonsterTile({ id, enemy, isDiscovered, cardNames, cardCatalog, onOpenDe
             {shown ? '☠' : '?'}
           </span>
         </div>
-        <div className="achievements__nameplate">
+        <div className="achievements__nameplate" data-tier={shown?.tier ?? undefined}>
           {shown?.tier ? (
             <span className="achievements__nameplate-class">{ENEMY_TIER_LABEL[shown.tier]}</span>
           ) : null}
-          <strong className="achievements__character-name">{shown ? shown.name : '???'}</strong>
+          <strong className="achievements__character-name"><FitText>{shown ? shown.name : '???'}</FitText></strong>
         </div>
         <div className="achievements__character-identity">
           {shown && (
