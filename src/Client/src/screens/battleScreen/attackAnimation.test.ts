@@ -49,6 +49,20 @@ describe('readAttackAnimationHit', () => {
     expect(hit?.nextStepIndex).toBe(2)
   })
 
+  it('stops at a trait trigger and card augments so the turn-end bipolar can glow', () => {
+    // 敵の攻撃の直後に、シオンの特性（静でターンを終えた時）→ 手札への刻印が続く（実際のターン終了の並び）。
+    const steps = [
+      step('AttackFire', 'hero', 6, 0),
+      step('DealDamage', 'hero', 6, 0, 0),
+      step('CharacterTraitTriggered', null, 1, null),
+      step('CardAugmented', 'card-1', 1, null),
+      step('TurnStart', null, null, null),
+    ]
+
+    expect(readAttackAnimationHit(steps, 0)?.nextStepIndex).toBe(2)
+    expect(readAttackAnimationHit([steps[0], steps[1], steps[3]], 0)?.nextStepIndex).toBe(2)
+  })
+
   it('applies Dexterity status events before later GainBlock display', () => {
     let state: AnimatedBlockState = { rawSum: 0, addCount: 0, dexterity: 1 }
     state = {

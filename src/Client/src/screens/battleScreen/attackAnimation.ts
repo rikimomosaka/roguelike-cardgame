@@ -146,6 +146,11 @@ export function readAttackAnimationHit(
       // 次に行動する敵のカード名演出。ここで区切らないと次の敵の行動が
       // 前の攻撃ヒットに吸収され、カード名もバフ演出も出なくなる。
       || event.kind === 'EnemyCardAction'
+      // 攻撃の後に続く特性の発動・カードへの刻印・位相の変化は、それぞれ自分の演出（光る等）を持つ。
+      // ここで区切らないと攻撃のヒットに吸収され、ターン終了時の刻印が光らずに最終状態で急に付く。
+      || event.kind === 'CharacterTraitTriggered'
+      || event.kind === 'CardAugmented'
+      || event.kind === 'PhaseChanged'
     )) break
 
     if (event.kind === 'AttackFire' && belongsToHit) {
