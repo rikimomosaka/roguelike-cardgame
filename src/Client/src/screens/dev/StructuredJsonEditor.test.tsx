@@ -188,9 +188,9 @@ describe('StructuredJsonEditor', () => {
       />,
     )
 
-    expect(getByLabelText('効果種別')).toHaveDisplayValue('attack(攻撃)')
-    expect(getByRole('option', { name: 'block(ブロック)' })).toBeTruthy()
-    expect(getByLabelText('範囲')).toHaveDisplayValue('single(単体)')
+    expect(getByLabelText('効果種別')).toHaveDisplayValue('攻撃（attack）')
+    expect(getByRole('option', { name: 'ブロック（block）' })).toBeTruthy()
+    expect(getByLabelText('範囲')).toHaveDisplayValue('単体（single）')
   })
 
   it('adds the complete action-specific inputs when the effect action changes', () => {
@@ -224,9 +224,9 @@ describe('StructuredJsonEditor', () => {
         contentKind="cards"
       />,
     )
-    expect(view.getByLabelText('ステータス')).toHaveDisplayValue('weak(脱力)')
+    expect(view.getByLabelText('ステータス')).toHaveDisplayValue('脱力（weak）')
     expect(view.getByLabelText('数値')).toHaveValue(1)
-    expect(view.getByLabelText('対象側')).toHaveDisplayValue('enemy(敵)')
+    expect(view.getByLabelText('対象側')).toHaveDisplayValue('敵（enemy）')
   })
 
   it('opens only the active version initially and lets older versions expand on demand', () => {
@@ -319,7 +319,7 @@ describe('StructuredJsonEditor', () => {
         contentKind="cards"
       />,
     )
-    expect(getByRole('option', { name: 'wild(ワイルド)' })).toBeTruthy()
+    expect(getByRole('option', { name: 'ワイルド（wild）' })).toBeTruthy()
   })
 
   it('adds known optional fields without asking for a raw JSON property name', () => {
@@ -356,8 +356,8 @@ describe('StructuredJsonEditor', () => {
         contentKind="cards"
       />,
     )
-    expect(view.getByRole('option', { name: 'reprise(再演)' })).toBeTruthy()
-    expect(view.getByRole('option', { name: 'ComboReached(コンボ達成時)' })).toBeTruthy()
+    expect(view.getByRole('option', { name: '再演（reprise）' })).toBeTruthy()
+    expect(view.getByRole('option', { name: 'コンボ達成時（ComboReached）' })).toBeTruthy()
   })
 
   it('prevents duplicate and incompatible typed abilities', () => {
@@ -401,8 +401,8 @@ describe('StructuredJsonEditor', () => {
     expect(add).toBeDisabled()
 
     const typeSelectors = view.getAllByLabelText('イベント処理')
-    expect(within(typeSelectors[0]).queryByRole('option', { name: 'reprise(再演)' })).toBeNull()
-    expect(within(typeSelectors[0]).queryByRole('option', { name: 'contingency(伏策)' })).toBeNull()
+    expect(within(typeSelectors[0]).queryByRole('option', { name: '再演（reprise）' })).toBeNull()
+    expect(within(typeSelectors[0]).queryByRole('option', { name: '伏策（contingency）' })).toBeNull()
   })
 
   it('keeps typed abilities limited to Attack and Skill cards', () => {
@@ -434,7 +434,7 @@ describe('StructuredJsonEditor', () => {
         contentKind="cards"
       />,
     )
-    expect(configured.queryByRole('option', { name: 'Power(パワー)' })).toBeNull()
+    expect(configured.queryByRole('option', { name: 'パワー（Power）' })).toBeNull()
   })
 
   it('offers usage limits on the card itself and not on an individual effect', () => {
@@ -547,9 +547,9 @@ describe('StructuredJsonEditor', () => {
       />,
     )
 
-    expect(view.getByLabelText('所属カードプール')).toHaveDisplayValue('Striker(ストライカー)')
-    expect(view.getByDisplayValue('Reward(報酬カード)')).toBeTruthy()
-    expect(view.getByDisplayValue('default(見習い冒険者)')).toBeTruthy()
+    expect(view.getByLabelText('所属カードプール')).toHaveDisplayValue('ストライカー（Striker）')
+    expect(view.getByDisplayValue('報酬カード（Reward）')).toBeTruthy()
+    expect(view.getByDisplayValue('見習い冒険者（default）')).toBeTruthy()
   })
 
   it('removes the card acquisition group as an explicit empty pool', () => {
@@ -628,7 +628,7 @@ describe('StructuredJsonEditor', () => {
       />,
     )
 
-    expect(view.getByLabelText('発動条件')).toHaveDisplayValue('OnComboReached(最大コンボ達成時)')
+    expect(view.getByLabelText('発動条件')).toHaveDisplayValue('最大コンボ達成時（OnComboReached）')
     expect(view.getByLabelText('発動しきい値')).toHaveValue(4)
     expect(view.getByLabelText('特性の1ターン発動回数（0は無制限）')).toHaveValue(1)
 
@@ -656,7 +656,7 @@ describe('StructuredJsonEditor', () => {
       />,
     )
 
-    expect(view.getByLabelText('ステータス')).toHaveDisplayValue('afterimage(残光)')
+    expect(view.getByLabelText('ステータス')).toHaveDisplayValue('残光（afterimage）')
     expect(view.queryByText(/表示名未登録/)).toBeNull()
   })
 
@@ -708,7 +708,7 @@ describe('StructuredJsonEditor', () => {
         contentKind="cards"
       />,
     )
-    expect(view.queryByRole('option', { name: 'currentCost(対象カードの現在コスト)' })).toBeNull()
+    expect(view.queryByRole('option', { name: '対象カードの現在コスト（currentCost）' })).toBeNull()
   })
 
   it('drops currentCost when changing to a different action', () => {
@@ -785,7 +785,7 @@ describe('StructuredJsonEditor', () => {
         contentKind="cards"
       />,
     )
-    expect(view.queryByRole('option', { name: 'choose(選択)' })).toBeNull()
+    expect(view.queryByRole('option', { name: '選択（choose）' })).toBeNull()
   })
 
   it('restricts piles to destinations supported by the selected action', () => {
@@ -803,9 +803,9 @@ describe('StructuredJsonEditor', () => {
     )
 
     const pile = view.getByLabelText('対象領域')
-    expect(within(pile).getByRole('option', { name: 'hand(手札)' })).toBeTruthy()
-    expect(within(pile).getByRole('option', { name: 'exhaust(除外)' })).toBeTruthy()
-    expect(within(pile).queryByRole('option', { name: 'draw(山札)' })).toBeNull()
-    expect(within(pile).queryByRole('option', { name: 'discard(捨札)' })).toBeNull()
+    expect(within(pile).getByRole('option', { name: '手札（hand）' })).toBeTruthy()
+    expect(within(pile).getByRole('option', { name: '除外（exhaust）' })).toBeTruthy()
+    expect(within(pile).queryByRole('option', { name: '山札（draw）' })).toBeNull()
+    expect(within(pile).queryByRole('option', { name: '捨札（discard）' })).toBeNull()
   })
 })

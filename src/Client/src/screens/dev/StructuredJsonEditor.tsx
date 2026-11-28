@@ -500,6 +500,7 @@ type EffectField =
   | 'scope' | 'side' | 'amount' | 'name' | 'unitId' | 'comboMin' | 'maxComboMin' | 'pile'
   | 'battleOnly' | 'cardRefId' | 'select' | 'amountSource' | 'trigger'
   | 'chancePercent' | 'costDuration' | 'cardCount' | 'statusChanges'
+  | 'amountScalePercent' | 'cardTypeFilter'
 
 type EffectSchema = {
   required: EffectField[]
@@ -507,7 +508,7 @@ type EffectSchema = {
 }
 
 const commonBattleOptions: EffectField[] = [
-  'amountSource', 'comboMin', 'maxComboMin', 'trigger', 'chancePercent', 'battleOnly',
+  'amountSource', 'amountScalePercent', 'comboMin', 'maxComboMin', 'trigger', 'chancePercent', 'battleOnly',
 ]
 
 const effectSchemas: Record<string, EffectSchema> = {
@@ -544,12 +545,17 @@ const effectSchemas: Record<string, EffectSchema> = {
   rewardRerollAvailable: { required: ['scope', 'amount', 'trigger'] },
   unknownTileWeightDelta: { required: ['scope', 'name', 'amount', 'trigger'] },
   restHealBonus: { required: ['scope', 'amount', 'trigger'] },
+  // 位相（静・動）・カードへの刻印・終撃のコンボ保存（2026-11-26〜29）。
+  setPhase: { required: ['scope', 'name'], optional: ['side', 'comboMin', 'maxComboMin', 'trigger', 'battleOnly'] },
+  invertPhase: { required: ['scope'], optional: ['side', 'comboMin', 'maxComboMin', 'trigger', 'battleOnly'] },
+  augmentCards: { required: ['scope', 'name', 'amount', 'pile', 'select'], optional: ['cardCount', 'cardTypeFilter', 'comboMin', 'maxComboMin', 'trigger'] },
+  saveComboAttacks: { required: ['scope'] },
 }
 
 const knownEffectFields = new Set<EffectField>([
   'scope', 'side', 'amount', 'name', 'unitId', 'comboMin', 'maxComboMin', 'pile', 'battleOnly',
   'cardRefId', 'select', 'amountSource', 'trigger', 'chancePercent',
-  'costDuration', 'cardCount', 'statusChanges',
+  'costDuration', 'cardCount', 'statusChanges', 'amountScalePercent', 'cardTypeFilter',
 ])
 
 const passiveActions = new Set([
@@ -562,6 +568,7 @@ const nonBattleActions = new Set(['gainMaxHp', 'gainGold', 'healHp'])
 
 const selfOnlyActions = new Set([
   'exhaustCard', 'upgrade', 'summon', 'selfDamage', 'addCard', 'recoverFromDiscard', 'recoverFromExhaust',
+  'augmentCards', 'saveComboAttacks',
   ...nonBattleActions,
   ...passiveActions,
 ])
@@ -577,6 +584,7 @@ const pilesByAction: Record<string, readonly string[]> = {
   upgrade: ['hand', 'draw', 'discard', 'exhaust'],
   addCard: ['hand', 'draw', 'discard', 'exhaust'],
   modifyCardCost: ['hand', 'draw', 'discard', 'exhaust'],
+  augmentCards: ['hand', 'draw', 'discard', 'exhaust', 'self'],
 }
 
 function isEffectObject(value: Record<string, unknown>): boolean {
@@ -633,6 +641,8 @@ function defaultEffectField(
       return typeof current.amount === 'number' ? current.amount : 1
     case 'name':
       if (action === 'unknownTileWeightDelta') return 'enemy'
+      if (action === 'setPhase') return 'calm'
+      if (action === 'augmentCards') return 'bipolar'
       return firstStatusId(meta, action === 'debuff' ? 'Debuff' : 'Buff')
     case 'statusChanges': return [{
       name: firstStatusId(meta, action === 'debuff' ? 'Debuff' : 'Buff'),
@@ -656,6 +666,8 @@ function defaultEffectField(
     case 'maxComboMin': return 1
     case 'chancePercent': return 100
     case 'battleOnly': return false
+    case 'amountScalePercent': return 150
+    case 'cardTypeFilter': return 'Attack'
   }
 }
 
@@ -747,9 +759,12 @@ function newArrayItem(
     case 'moves': return { id: 'new_move', kind: 'Attack', nextMoveId: 'new_move', effects: [] }
     case 'choices': return { label: '新しい選択肢', effects: [], resultMessage: '' }
     case 'skills': return { id: 'new_skill', name: '新しい技', comboGaugeCost: 1, usesPerTurn: 1, effects: [] }
-    case 'deck': return contentKind === 'units'
-      ? { cardId: '', count: 1, upgraded: false, priority: 0 }
+    case 'deck': return contentKind === 'units' || contentKind === 'enemies'
+      ? { cardId: references.cards?.[0]?.id ?? '', count: 1, upgraded: false, priority: 0 }
       : references.cards?.[0]?.id ?? ''
+    case 'openingActions': return references.cards?.[0]?.id ?? ''
+    case 'clauses': return { trigger: meta.characterTraitTriggers[0] ?? 'OnTurnStart', effects: [] }
+    case 'none': case 'calm': case 'motion': return { action: 'block', scope: 'self', amount: 1 }
     case 'poolKinds': return meta.cardPoolKinds[0] ?? 'Reward'
     case 'eligibleCharacterIds': return references.characters?.[0]?.id ?? ''
     case 'ownedRelicIds': case 'potions': return ''
@@ -871,7 +886,18 @@ function knownPropertiesFor(
     add('usesPerTurn', 1)
     add('description', '')
     add('requiresCardsInHand', false)
+    add('requiresPhase', false)
+    add('phaseEffects', { calm: [], motion: [] })
     add('keywords', [])
+  }
+  if (contentKind === 'characters' && /\.skills\[\d+\]\.phaseEffects$/.test(path)) {
+    add('none', [])
+    add('calm', [])
+    add('motion', [])
+  }
+  if (contentKind === 'characters' && /\.trait\.clauses\[\d+\]$/.test(path)) {
+    if (value.trigger === 'OnComboReached') add('threshold', 1)
+    add('usesPerTurn', 0)
   }
 
   if (contentKind === 'characters' && path === '$') {
@@ -888,6 +914,9 @@ function knownPropertiesFor(
       effects: [],
     })
     add('skills', [])
+    add('attack', 6)
+    add('defense', 5)
+    add('openingActions', [])
   }
   if (contentKind === 'characters' && path === '$.trait') {
     add('id', 'new_trait')
@@ -897,8 +926,20 @@ function knownPropertiesFor(
     add('usesPerTurn', 1)
     add('description', '')
     add('effects', [])
+    add('clauses', [])
   }
-  if (contentKind === 'enemies' && path === '$') add('heightTier', 5)
+  if (contentKind === 'enemies' && path === '$') {
+    add('heightTier', 5)
+    add('attack', 5)
+    add('defense', 5)
+    add('act', 1)
+    add('tier', 'Weak')
+    add('description', '')
+    add('energyPerTurn', 1)
+    add('drawPerTurn', 1)
+    add('deck', [])
+    add('openingActions', [])
+  }
   if (contentKind === 'units' && path === '$') {
     add('heightTier', 5)
     add('initialEnergy', 1)
@@ -981,7 +1022,7 @@ function optionsFor(
         : meta.piles)
     }
     case 'trigger':
-      if (path === '$.trait.trigger')
+      if (path === '$.trait.trigger' || /\.trait\.clauses\[\d+\]\.trigger$/.test(path))
         return choices('characterTraitTriggers', meta.characterTraitTriggers)
       return choices('triggers', meta.triggers)
     case 'amountSource': {
@@ -1041,12 +1082,18 @@ function optionsFor(
         ? choices('eventConditionTypes', meta.eventConditionTypes)
         : choices('eventEffectTypes', meta.eventEffectTypes)
     case 'timing': return choices('contingencyTriggers', meta.contingencyTriggerTimings)
-    case 'cardTypes': return choices('cardTypes', meta.cardTypes)
+    case 'cardTypes': case 'cardTypeFilter': return choices('cardTypes', meta.cardTypes)
+    case 'openingActions': return referenceSelect(references.cards)
     case 'requiredKeywords':
-      return meta.keywords.map(keyword => ({ value: keyword.id, label: `${keyword.id}(${keyword.name})` }))
+      return meta.keywords.map(keyword => ({ value: keyword.id, label: `${keyword.name}（${keyword.id}）` }))
     case 'keywords': case 'upgradedKeywords':
-      return meta.keywords.map(keyword => ({ value: keyword.id, label: `${keyword.id}(${keyword.name})` }))
+      return meta.keywords.map(keyword => ({ value: keyword.id, label: `${keyword.name}（${keyword.id}）` }))
     case 'name':
+      if (context?.action === 'setPhase') return [
+        { value: 'calm', label: '静' }, { value: 'motion', label: '動' }, { value: 'none', label: '位相なし（解除）' },
+      ]
+      if (context?.action === 'augmentCards')
+        return meta.keywords.map(keyword => ({ value: keyword.id, label: `${keyword.name}（${keyword.id}）` }))
       if (context?.action === 'unknownTileWeightDelta') {
         return meta.tileKinds
           .filter(kind => ['Enemy', 'Elite', 'Merchant', 'Rest', 'Treasure', 'Event'].includes(kind))
@@ -1055,7 +1102,7 @@ function optionsFor(
       return context?.action === 'buff' || context?.action === 'debuff'
         ? meta.statuses
             .filter(status => status.kind.toLowerCase() === String(context.action).toLowerCase())
-            .map(status => ({ value: status.id, label: `${status.id}(${status.name})` }))
+            .map(status => ({ value: status.id, label: `${status.name}（${status.id}）` }))
         : null
     case 'cardRefId': case 'cardId': return referenceSelect(references.cards)
     case 'deck': return referenceSelect(references.cards)
@@ -1092,7 +1139,7 @@ function availableCardAbilityTypes(
 }
 
 function referenceSelect(items?: DevContentSummary[]): Array<{ value: string; label: string }> | null {
-  return items?.map(item => ({ value: item.id, label: `${item.id}(${item.name})` })) ?? null
+  return items?.map(item => ({ value: item.id, label: `${item.name}（${item.id}）` })) ?? null
 }
 
 function buildEventEffectForType(
@@ -1126,11 +1173,11 @@ function buildCardAbilityForType(type: string): Record<string, unknown> {
 function optionLabel(meta: DevContentEnums, category: string, value: string | number): string {
   const id = String(value)
   const name = meta.optionLabels[`${category}:${id}`]
-  return name ? `${id}(${name})` : `${id}(表示名未登録)`
+  return name ? `${name}（${id}）` : `${id}（表示名未登録）`
 }
 
 function referencesFor(propertyName: string, references: ReferenceCatalog): DevContentSummary[] | null {
-  if (propertyName === 'cardRefId' || propertyName === 'cardId' || propertyName === 'deck') return references.cards ?? null
+  if (propertyName === 'cardRefId' || propertyName === 'cardId' || propertyName === 'deck' || propertyName === 'openingActions') return references.cards ?? null
   if (propertyName === 'unitId') return references.units ?? null
   if (propertyName === 'enemyId' || propertyName === 'enemyIds') return references.enemies ?? null
   if (propertyName === 'relicId' || propertyName === 'relicIds' || propertyName === 'ownedRelicIds') return references.relics ?? null
@@ -1169,6 +1216,12 @@ const LABELS: Record<string, string> = {
   aiProfileId: 'CPU行動方針', traitDescription: '特性説明',
   implemented: '実装済み', condition: '選択条件', imageId: '画像ID', startingGold: '初期ゴールド',
   potionSlotCount: 'ポーション枠数', createdAt: '作成日時', version: 'バージョンID', label: '管理ラベル',
+  attack: '攻撃力', defense: '守備力', openingActions: '先制行動', clauses: '追加の発動条件',
+  requiresPhase: '位相が必要（位相なしでは使えない）', phaseEffects: '位相ごとの効果（使用時の位相で選ぶ）',
+  none: '位相なしの時', calm: '静の時', motion: '動の時',
+  amountScalePercent: '倍率（%、参照値に掛ける）', cardTypeFilter: '対象カード種別（絞り込み）',
+  heal: '回復', block: 'ブロック', energy: 'エナジー', gold: 'ゴールド',
+  backgroundId: '背景', text: '本文', title: 'タイトル', weight: '出現の重み',
 }
 
 function fieldLabel(key: string): string {
@@ -1178,6 +1231,12 @@ function fieldLabel(key: string): string {
 function contextualFieldLabel(key: string, parent: Record<string, unknown>): string {
   if (key === 'name' && (parent.action === 'buff' || parent.action === 'debuff'))
     return 'ステータス'
+  if (key === 'name' && parent.action === 'setPhase') return '位相'
+  if (key === 'name' && parent.action === 'augmentCards') return '刻むキーワード'
+  // 敵の行動デッキは「初期デッキ」ではない。
+  if (key === 'deck' && typeof parent.tier === 'string') return '行動デッキ'
+  if (key === 'act' && typeof parent.tier === 'string') return '生息地（層）'
+  if (key === 'tier') return 'ポジション'
   if (key === 'name' && parent.action === 'unknownTileWeightDelta')
     return 'タイル種別'
   if (key === 'usesPerTurn' && typeof parent.trigger === 'string'

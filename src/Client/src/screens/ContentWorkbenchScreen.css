@@ -234,3 +234,14 @@
   .content-inspector > h2 { grid-column: 1; }
   .content-inspector__diagnostics { margin-top: 0; padding-top: 0; border-top: 0; border-left: 1px dashed #604420; padding-left: 12px; }
 }
+
+/* 登場キャラのプレビュー（立ち絵・ドット絵と能力値）。 */
+.content-preview-actor { display: flex; align-items: flex-end; justify-content: center; height: 200px; margin: 0 auto 6px; overflow: hidden; }
+.content-preview-actor img { image-rendering: pixelated; max-height: 100%; }
+.content-preview-actor--characters img { height: 200px; width: auto; }
+.content-preview-actor--enemies img,
+.content-preview-actor--units img { width: 256px; height: 256px; object-fit: contain; margin-bottom: -28px; }
+.content-preview-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 8px 0 10px; }
+.content-preview-stats div { padding: 4px 2px; border: 1px solid #48331c; background: #120c07; }
+.content-preview-stats dt { color: #b9a58a; font-size: 10px; }
+.content-preview-stats dd { margin: 0; color: #f3d79a; font-size: 15px; font-weight: 700; }

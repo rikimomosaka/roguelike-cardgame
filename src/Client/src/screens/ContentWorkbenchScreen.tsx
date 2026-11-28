@@ -20,7 +20,8 @@ import { CardDesc } from '../components/CardDesc'
 import type { CardDescTerm } from '../components/CardDesc'
 import { useTooltipTarget } from '../components/Tooltip'
 import { StructuredJsonEditor, type ReferenceCatalog } from './dev/StructuredJsonEditor'
-import { potionIcon, relicIcon } from '../presentation/assets'
+import { actorSheet, potionIcon, relicIcon } from '../presentation/assets'
+import { resolveCharacterPortrait } from '../presentation/playableCharacterVisuals'
 import './ContentWorkbenchScreen.css'
 
 type Props = {
@@ -547,12 +548,65 @@ function ContentPreview({ kind, id, document, meta, references }: {
   }
 
   const icon = kind === 'relics' ? relicIcon(id) : kind === 'potions' ? potionIcon(id) : null
+  // 登場キャラの見た目: 自キャラは立ち絵、敵・召喚はドット絵（ゲームと同じ画像）。
+  const actorImage = kind === 'characters'
+    ? resolveCharacterPortrait(id)
+    : (kind === 'enemies' || kind === 'units') && typeof document.imageId === 'string' && document.imageId
+      ? actorSheet(kind === 'enemies' ? 'enemies' : 'units', document.imageId)
+      : null
+  const isActor = kind === 'characters' || kind === 'enemies' || kind === 'units'
+  const stat = (key: string) => typeof document[key] === 'number' ? String(document[key]) : '—'
+  const maxHp = typeof document.maxHp === 'number' ? document.maxHp : document.hp
+  const deckEntries = (kind === 'enemies' || kind === 'units') && Array.isArray(document.deck)
+    ? document.deck.flatMap(entry => isRecord(entry) && typeof entry.cardId === 'string'
+      ? [{ cardId: entry.cardId, count: number(entry.count ?? 1) }]
+      : [])
+    : []
+  const openingActions = Array.isArray(document.openingActions)
+    ? document.openingActions.filter((value): value is string => typeof value === 'string')
+    : []
+  const tierLabel: Record<string, string> = { Weak: '通常（弱）', Strong: '通常（強）', Elite: 'エリート', Boss: 'ボス' }
   return (
     <div className="content-preview-generic">
       {icon && <img src={icon} alt="" onError={event => { event.currentTarget.style.display = 'none' }} />}
+      {actorImage && (
+        <div className={`content-preview-actor content-preview-actor--${kind}`}>
+          <img src={actorImage} alt="" draggable={false} onError={event => { event.currentTarget.style.display = 'none' }} />
+        </div>
+      )}
       <h3>{String(document.displayName ?? document.name ?? id)}</h3>
       {classification && <p className="content-preview-generic__stat">{classification}</p>}
-      {'hp' in document && <p className="content-preview-generic__stat">HP {String(document.hp)}</p>}
+      {kind === 'enemies' && (
+        <p className="content-preview-generic__stat">
+          {typeof document.tier === 'string' ? tierLabel[document.tier] ?? document.tier : ''}
+          {typeof document.act === 'number' ? `　生息地 Act ${document.act}` : ''}
+        </p>
+      )}
+      {isActor ? (
+        <dl className="content-preview-stats">
+          <div><dt>HP</dt><dd>{maxHp === undefined ? '—' : String(maxHp)}</dd></div>
+          <div><dt>攻撃力</dt><dd>{stat('attack')}</dd></div>
+          <div><dt>守備力</dt><dd>{stat('defense')}</dd></div>
+          <div><dt>ドロー</dt><dd>{stat('drawPerTurn')}</dd></div>
+          <div><dt>エナジー</dt><dd>{stat('energyPerTurn')}</dd></div>
+        </dl>
+      ) : 'hp' in document && <p className="content-preview-generic__stat">HP {String(document.hp)}</p>}
+      {openingActions.length > 0 && (
+        <div className="content-preview-generic__deck">
+          <strong>先制行動</strong>
+          <ul>{openingActions.map((cardId, index) => (
+            <li key={`${cardId}:${index}`}>{cardNames[cardId] ?? cardId}</li>
+          ))}</ul>
+        </div>
+      )}
+      {deckEntries.length > 0 && (
+        <div className="content-preview-generic__deck">
+          <strong>{kind === 'enemies' ? '行動デッキ' : 'デッキ'}（{deckEntries.reduce((sum, entry) => sum + entry.count, 0)}枚）</strong>
+          <ul>{deckEntries.map((entry, index) => (
+            <li key={`${entry.cardId}:${index}`}>{cardNames[entry.cardId] ?? entry.cardId} ×{entry.count}</li>
+          ))}</ul>
+        </div>
+      )}
       {kind === 'characters' && (
         <p className="content-preview-generic__stat">
           ターン開始時: エナジー {preview.energyPerTurn ?? number(document.energyPerTurn ?? 3)}
@@ -577,7 +631,7 @@ function ContentPreview({ kind, id, document, meta, references }: {
         <div className="content-preview-generic__deck">
           <strong>初期デッキ（{initialDeck.length}枚）</strong>
           <ul>{initialDeck.map((cardId, index) => (
-            <li key={`${cardId}:${index}`}>{cardId}({cardNames[cardId] ?? '表示名未登録'})</li>
+            <li key={`${cardId}:${index}`}>{cardNames[cardId] ?? `${cardId}（表示名未登録）`}</li>
           ))}</ul>
         </div>
       )}
