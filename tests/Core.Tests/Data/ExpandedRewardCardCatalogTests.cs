@@ -315,8 +315,6 @@ public sealed class ExpandedRewardCardCatalogTests
                  {
                      "strike",
                      "defend",
-                     "starter_block_0",
-                     "starter_strike_2",
                      "starter_summon_3",
                      "wisp_spark",
                      "wisp_aegis",

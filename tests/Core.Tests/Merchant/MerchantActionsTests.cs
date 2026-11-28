@@ -105,17 +105,17 @@ public class MerchantActionsTests
             id: "card_collector",
             effects: new[] { new CardEffect(
                 "gainGold", EffectScope.Self, null, 3, Trigger: "OnCardAddedToDeck") });
-        var s0 = MakeBuyCardState(fake, cardId: "basic_attack", price: 50) with
+        var s0 = MakeBuyCardState(fake, cardId: "striker_basic_attack", price: 50) with
         {
             Gold = 100,
             Relics = new List<string> { "card_collector" }
         };
 
-        var s1 = MerchantActions.BuyCard(s0, "basic_attack", fake);
+        var s1 = MerchantActions.BuyCard(s0, "striker_basic_attack", fake);
 
         // 100 - 50 (price) + 3 (relic gainGold on OnCardAddedToDeck) = 53
         Assert.Equal(53, s1.Gold);
-        Assert.Contains(s1.Deck, c => c.Id == "basic_attack");
+        Assert.Contains(s1.Deck, c => c.Id == "striker_basic_attack");
     }
 
     [Fact]

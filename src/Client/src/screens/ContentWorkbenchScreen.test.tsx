@@ -227,7 +227,7 @@ describe('ContentWorkbenchScreen', () => {
       document: {
         id: 'default', name: '見習い冒険者', characterClass: 'Striker', maxHp: 80,
         startingGold: 99, potionSlotCount: 3, energyPerTurn: 3, drawPerTurn: 5,
-        deck: ['basic_attack'],
+        deck: ['striker_basic_attack'],
         trait: {
           id: 'chain_flash', name: '連閃', trigger: 'OnComboReached', threshold: 4,
           usesPerTurn: 1, description: '最大コンボ4で残光を得る。', effects: [],
@@ -243,7 +243,7 @@ describe('ContentWorkbenchScreen', () => {
     api.previewContentDocument.mockResolvedValue({
       description: '刃風展開\n1枚引く。',
       classification: 'クラス: ストライカー',
-      initialDeck: ['basic_attack'],
+      initialDeck: ['striker_basic_attack'],
       energyPerTurn: 3,
       drawPerTurn: 5,
       traitName: '連閃',

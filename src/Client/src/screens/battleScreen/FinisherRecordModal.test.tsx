@@ -45,7 +45,7 @@ const otherPlay = {
   card: {
     ...record.cards[0].card,
     cardInstanceId: 'guard-1',
-    definitionId: 'basic_defense',
+    definitionId: 'striker_basic_defense',
     displayName: '防御の基本',
     cardType: 'Skill',
     isUpgraded: false,
