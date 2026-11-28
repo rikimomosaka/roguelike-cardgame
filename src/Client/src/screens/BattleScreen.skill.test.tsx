@@ -497,6 +497,7 @@ describe('BattleScreen character skill integration', () => {
         { event: { ...ev('TurnStart', 0, null), kind: 'ParticipantReadyChanged' as const, note: 'player:0' }, snapshotAfter: after },
         { event: { ...ev('TurnStart', 0, null), kind: 'ResolutionStarted' as const, note: 'turn=1' }, snapshotAfter: after },
         { event: { ...ev('TurnStart', 0, null), kind: 'EndTurn' as const }, snapshotAfter: after },
+        { event: { ...ev('TurnStart', 0, null), kind: 'EnemyCardAction' as const, casterInstanceId: 'enemy-1', cardId: 'expensive_a' }, snapshotAfter: after },
         { event: { ...ev('TurnStart', 0, null), kind: 'AttackFire' as const, casterInstanceId: 'enemy-1', targetInstanceId: 'hero-1', amount: 3, note: 'all' }, snapshotAfter: after },
         { event: { ...ev('TurnStart', 0, null), kind: 'DealDamage' as const, casterInstanceId: 'enemy-1', targetInstanceId: 'hero-1', amount: 3, note: 'all' }, snapshotAfter: after },
         { event: ev('CharacterTraitTriggered', 0, null), snapshotAfter: after },
