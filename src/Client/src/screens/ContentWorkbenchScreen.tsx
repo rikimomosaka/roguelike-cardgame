@@ -87,7 +87,7 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
         setItems(virtualItems)
         setSelectedId(preferredId ?? virtualItems[0]?.id ?? null)
       } else if (nextKind === 'effectDefinitions') {
-        const virtualItems = meta.enums.actions.map(action => summary(action, action))
+        const virtualItems = meta.enums.actions.map(action => summary(action, meta.enums.optionLabels[`actions:${action}`] ?? action))
         setItems(virtualItems)
         setSelectedId(preferredId ?? virtualItems[0]?.id ?? null)
       } else {
@@ -119,12 +119,13 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
     setError(null)
     if (kind === 'statusDefinitions') {
       const status = meta.enums.statuses.find(item => item.id === selectedId)
-      if (status) setVirtualDocument(kind, selectedId, status)
+      if (status) setVirtualDocument(kind, selectedId, status, status.name)
       return
     }
     if (kind === 'effectDefinitions') {
       setVirtualDocument(kind, selectedId, {
         action: selectedId,
+        name: meta.enums.optionLabels[`actions:${selectedId}`] ?? selectedId,
         note: 'このactionの入力欄・検証・日本語表示はCardEffectとCardTextFormatterが共通管理します。新規action追加はCore実装が必要です。',
       })
       return
@@ -144,9 +145,9 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
       .finally(() => { if (!cancelled) setBusy(false) })
     return () => { cancelled = true }
 
-    function setVirtualDocument(documentKind: string, id: string, document: Record<string, unknown>) {
+    function setVirtualDocument(documentKind: string, id: string, document: Record<string, unknown>, displayName?: string) {
       const virtual: DevContentDocument = {
-        kind: documentKind, id, name: id, document, hasBase: true, hasOverride: false,
+        kind: documentKind, id, name: displayName ?? (typeof document.name === 'string' ? document.name : id), document, hasBase: true, hasOverride: false,
         revision: 'readonly', referencedBy: [],
       }
       setLoaded(virtual)
@@ -443,7 +444,7 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
 
         <aside className="content-inspector">
           <h2>ゲーム表示プレビュー</h2>
-          {draft && meta ? <ContentPreview kind={kind} id={loaded?.id ?? ''} document={draft} meta={meta} references={references} /> : <p>データを選択してください。</p>}
+          {draft && meta ? <ContentPreview kind={kind} id={loaded?.id ?? ''} displayName={loaded?.name} document={draft} meta={meta} references={references} /> : <p>データを選択してください。</p>}
           <div className="content-inspector__diagnostics">
             <h2>診断</h2>
             <dl>
@@ -463,9 +464,11 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
   )
 }
 
-function ContentPreview({ kind, id, document, meta, references }: {
+function ContentPreview({ kind, id, displayName, document, meta, references }: {
   kind: string
   id: string
+  /** 一覧と同じ表示名（名前の無い文書は「第1層」など）。 */
+  displayName?: string
   document: Record<string, unknown>
   meta: DevContentMeta
   references: ReferenceCatalog
@@ -574,7 +577,7 @@ function ContentPreview({ kind, id, document, meta, references }: {
           <img src={actorImage} alt="" draggable={false} onError={event => { event.currentTarget.style.display = 'none' }} />
         </div>
       )}
-      <h3>{String(document.displayName ?? document.name ?? id)}</h3>
+      <h3>{String(document.displayName ?? document.name ?? displayName ?? id)}</h3>
       {classification && <p className="content-preview-generic__stat">{classification}</p>}
       {kind === 'enemies' && (
         <p className="content-preview-generic__stat">
@@ -635,7 +638,12 @@ function ContentPreview({ kind, id, document, meta, references }: {
           ))}</ul>
         </div>
       )}
-      {kind === 'statusDefinitions' && <p>種別: {String(document.kind)} / 永続: {String(document.isPermanent)}</p>}
+      {kind === 'statusDefinitions' && (
+        <p>
+          種別: {document.kind === 'Buff' ? 'バフ' : document.kind === 'Debuff' ? 'デバフ' : String(document.kind)}
+          {' / '}永続: {document.isPermanent ? 'する' : 'しない'}
+        </p>
+      )}
       {kind === 'effectDefinitions' && <p>カード、ポーション、レリック、固有スキル、敵行動、召喚行動で共通利用します。</p>}
       {meta.kinds.find(item => item.id === kind)?.supportsGamePreview === false && <small>専用ビジュアルプレビューは未実装です。保存・検証・ゲーム反映には対応しています。</small>}
     </div>

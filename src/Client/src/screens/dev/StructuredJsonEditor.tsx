@@ -114,7 +114,7 @@ export function StructuredJsonEditor({
         {Object.entries(value).map(([key, child]) => (
           <div className="content-json-field" key={`${path}.${key}`}>
             <div className="content-json-field__label">
-              <label htmlFor={fieldId(`${path}.${key}`, key)}>{contextualFieldLabel(key, childContext)}</label>
+              <label htmlFor={fieldId(`${path}.${key}`, key)}>{contextualFieldLabel(key, childContext, meta, contentKind)}</label>
               {key !== 'id' && (
                 <button
                   type="button"
@@ -1222,13 +1222,57 @@ const LABELS: Record<string, string> = {
   amountScalePercent: '倍率（%、参照値に掛ける）', cardTypeFilter: '対象カード種別（絞り込み）',
   heal: '回復', block: 'ブロック', energy: 'エナジー', gold: 'ゴールド',
   backgroundId: '背景', text: '本文', title: 'タイトル', weight: '出現の重み',
+  // バージョン・レリック
+  spec: '内容', original: '元の値', target: '対象',
+  // 報酬プール
+  act1: '第1層', act2: '第2層', act3: '第3層', elite: 'エリート', boss: 'ボス',
+  nonBattle: '戦闘以外', event: 'イベント', treasure: '宝箱',
+  potionBase: 'ポーションが出る基本確率', rarityDist: 'レア度の出方', common: 'コモン', rare: 'レア', epic: 'エピック',
+  potionDynamic: 'ポーションの出やすさの変動', initialPercent: '初期値（%）', step: '1回ごとの増減',
+  min: '最小', max: '最大', epicChance: 'エピックの確率', initialBonus: '初期ボーナス',
+  perBattleIncrement: '戦闘ごとの増加', enemyPoolRouting: '敵プールの振り分け', weakRowsThreshold: '弱い敵だけが出る階数',
+  // 商店
+  cards: 'カード', relics: 'レリック', Common: 'コモン', Rare: 'レア', Epic: 'エピック', Legendary: 'レジェンダリー',
+  discardSlotPrice: 'カード削除の価格',
+  // マップ生成
+  rowCount: '階数', columnCount: '列数', rowNodeCountMin: '1階あたりの部屋数（最小）', rowNodeCountMax: '1階あたりの部屋数（最大）',
+  edgeWeights: '次の階への道の本数の重み', weight1: '1本', weight2: '2本', weight3: '3本',
+  tileDistribution: '部屋の種類の配分', baseWeights: '基本の重み', minPerMap: '1マップの最小数', maxPerMap: '1マップの最大数',
+  fixedRows: '種類を固定する階', row: '階', kind: '種類', rowKindExclusions: '階ごとに出さない種類', excludedKind: '出さない種類',
+  pathConstraints: '道ごとの制約', perPathCount: '1本の道あたりの数', minEliteRow: 'エリートが出始める階',
+  forbiddenConsecutive: '続けて出さない組み合わせ', first: '前の部屋', second: '次の部屋',
+  maxRegenerationAttempts: '作り直しの最大回数', unknownResolutionWeights: '「？」の部屋の中身の重み',
+  // 状態変化
+  isPermanent: '永続', tickDirection: 'ターン経過での増減', note: 'メモ',
 }
 
 function fieldLabel(key: string): string {
   return LABELS[key] ?? key
 }
 
-function contextualFieldLabel(key: string, parent: Record<string, unknown>): string {
+function contextualFieldLabel(
+  key: string,
+  parent: Record<string, unknown>,
+  meta?: DevContentEnums,
+  contentKind?: string,
+): string {
+  // 参照用の一覧（状態変化・効果）は ID が見出しになるので、それぞれの日本語名を出す。
+  if (contentKind === 'statusDefinitions' && meta) {
+    const status = meta.statuses.find(candidate => candidate.id === key)
+    if (status) return `${status.name}（${key}）`
+  }
+  if (contentKind === 'effectDefinitions' && meta) {
+    const name = meta.optionLabels[`actions:${key}`]
+    if (name) return `${name}（${key}）`
+  }
+  // マップの部屋の種類（重みの表など）。
+  if (meta && meta.tileKinds.includes(key)) {
+    const name = meta.optionLabels[`tileKinds:${key}`]
+    if (name) return name
+  }
+  // 報酬プールの敵の種別（weak は状態異常「脱力」と同じ綴りなので、ここで見分ける）。
+  if ((key === 'weak' || key === 'strong') && ('strong' in parent || 'weak' in parent) && ('elite' in parent || 'boss' in parent))
+    return key === 'weak' ? '通常（弱）' : '通常（強）'
   if (key === 'name' && (parent.action === 'buff' || parent.action === 'debuff'))
     return 'ステータス'
   if (key === 'name' && parent.action === 'setPhase') return '位相'

@@ -97,7 +97,13 @@ public sealed class DevContentController : ControllerBase
                 },
             }));
         if (kind == "effectDefinitions")
-            return Ok(ContentAuthoringCatalog.EffectActions.Select(action => new { id = action, name = action, document = new { action } }));
+            return Ok(ContentAuthoringCatalog.EffectActions.Select(action => new
+            {
+                id = action,
+                // 一覧は日本語名で出す（無ければ ID）。
+                name = ContentAuthoringCatalog.DisplayNames.TryGetValue($"actions:{action}", out var label) ? label : action,
+                document = new { action },
+            }));
         try { return Ok(_content.List(kind)); }
         catch (KeyNotFoundException ex) { return NotFound(new { error = ex.Message }); }
     }

@@ -299,7 +299,9 @@ public sealed class DevContentService
             return display.GetString() ?? fallback;
         if (doc.RootElement.TryGetProperty("name", out var name) && name.ValueKind == JsonValueKind.String)
             return name.GetString() ?? fallback;
-        return fallback;
+        // 名前の無い文書（各層の報酬プール・開始レリックの act1 など）は、層の番号を日本語にする。
+        var act = System.Text.RegularExpressions.Regex.Match(fallback, @"^act(\d+)$");
+        return act.Success ? $"第{act.Groups[1].Value}層" : fallback;
     }
 
     private static string? ReadOptionalString(string json, string propertyName)
