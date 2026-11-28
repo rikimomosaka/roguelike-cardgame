@@ -1155,34 +1155,78 @@
    立ち絵の枠（126px）より広い不透明な枠を、立ち絵の下端に重ねる。立ち絵の下の切れ目と余った下端を隠す。
    名前の上に、クラス名（モンスターは種別）を小さく中央揃えで出す。 */
 .achievements__nameplate {
+  --name-color: var(--gold-soft);
   position: relative;
   z-index: 3;
   box-sizing: border-box;
   width: 146px;
-  margin-top: -46px;
-  padding: 4px 6px 5px;
+  /* 立ち絵の下端だけを隠す程度に重ねる。 */
+  margin-top: -26px;
+  padding: 5px 14px 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1px;
   border: 1px solid color-mix(in srgb, var(--character-accent) 70%, var(--border-dark));
   border-radius: 3px;
-  background: linear-gradient(180deg, #2a1a10, #140b06);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 220, 160, 0.06);
+  /* 立ち絵の枠と同じ走査線とクラス色のグラデーションで、写真の背景となじませる（不透明）。 */
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 2px, transparent 2px 4px),
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--character-accent) 30%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--character-accent) 20%, var(--bg-2)), var(--bg-0));
+  background-color: var(--bg-0);
+  /* 内側の細い金の線と、外側の影。 */
+  box-shadow:
+    inset 0 0 0 1px rgba(10, 6, 3, 0.9),
+    inset 0 0 0 2px color-mix(in srgb, var(--gold) 38%, transparent),
+    0 3px 8px rgba(0, 0, 0, 0.75);
   text-align: center;
 }
+
+/* 左右の菱形の飾り。 */
+.achievements__nameplate::before,
+.achievements__nameplate::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border: 1px solid color-mix(in srgb, var(--gold) 70%, transparent);
+  background: color-mix(in srgb, var(--character-accent) 55%, #1a0f08);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.achievements__nameplate::before { left: 5px; }
+.achievements__nameplate::after { right: 5px; }
 
 .achievements__nameplate-class {
   font-family: var(--font-label);
   font-size: 9px;
   line-height: 1.2;
   letter-spacing: 1px;
-  color: var(--character-accent);
+  color: color-mix(in srgb, var(--character-accent) 75%, #fff);
   white-space: nowrap;
 }
 
 .achievements__nameplate .achievements__character-name {
   max-width: 100%;
+  color: var(--name-color);
+}
+
+/* キャラごとのイメージカラー（名前の色）。 */
+.achievements__nameplate[data-hero='default'] { --name-color: #ff7a72; }
+.achievements__nameplate[data-hero='guardian_mireille'] { --name-color: #8cc2ff; }
+.achievements__nameplate[data-hero='tactician_yuno'] { --name-color: #8fe6a8; }
+.achievements__nameplate[data-hero='enhancer_lyra'] { --name-color: #d4b0ff; }
+/* シオンは静（青）と動（赤）の二色。 */
+.achievements__nameplate[data-hero='striker_shion'] .achievements__character-name {
+  background: linear-gradient(90deg, #ff6f6f 0%, #ff6f6f 35%, #7fb4ff 65%, #7fb4ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* 文字を透かすので、影は文字の形の drop-shadow で付ける（text-shadow は透けて濁る）。 */
+  text-shadow: none;
+  filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.9));
 }
 
 /* 名札で立ち絵の下端が隠れた分、能力値（HP〜エナジー）を大きくして見やすくする。 */

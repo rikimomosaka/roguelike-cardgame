@@ -509,7 +509,7 @@ function CharacterTile({ character, cardNames, onOpenDeck }: {
           ) : null}
         </div>
         {/* 名札: 立ち絵の枠より広い不透明な枠を、立ち絵の下端に重ねる（立ち絵の下の切れ目を隠す）。クラス名は名前の上に小さく。 */}
-        <div className="achievements__nameplate">
+        <div className="achievements__nameplate" data-hero={character.kind === 'player' ? character.id : undefined}>
           {character.isDiscovered && character.kind === 'player' && characterClass ? (
             <span className="achievements__nameplate-class">{characterClassLabel(characterClass)}</span>
           ) : null}
