@@ -515,7 +515,7 @@ function ContentPreview({ kind, id, displayName, document, meta, references }: {
   if (kind === 'cards') {
     const rarity = rarityCode(number(source.rarity))
     const cardType = cardTypeCode(String(source.cardType ?? 'Skill'))
-    const cost = source.cost === null ? 'X' : number(source.cost)
+    const cost = source.cost === null || source.cost === undefined ? 'X' : number(source.cost)
     return (
       <div className="content-preview-card">
         {classification && (
@@ -756,7 +756,7 @@ function cardTypeCode(value: string): CardType {
 
 function cardPoolClassCode(value: unknown): CardPoolClass | null {
   return value === 'Universal' || value === 'Striker' || value === 'Guardian'
-    || value === 'Tactician' || value === 'Enhancer'
+    || value === 'Tactician' || value === 'Enhancer' || value === 'Enemy'
     ? value
     : null
 }

@@ -3,6 +3,7 @@
   "name": "叩きつけ",
   "displayName": null,
   "poolKinds": [],
+  "poolClass": "Enemy",
   "activeVersion": "v1",
   "versions": [
     {

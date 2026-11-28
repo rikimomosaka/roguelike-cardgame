@@ -3,6 +3,7 @@
   "name": "舐める",
   "displayName": null,
   "poolKinds": [],
+  "poolClass": "Enemy",
   "activeVersion": "v1",
   "versions": [
     {

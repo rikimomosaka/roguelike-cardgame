@@ -3,6 +3,7 @@
   "name": "臨戦態勢",
   "displayName": null,
   "poolKinds": [],
+  "poolClass": "Enemy",
   "activeVersion": "v1",
   "versions": [
     {

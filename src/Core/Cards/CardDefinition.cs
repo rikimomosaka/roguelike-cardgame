@@ -48,7 +48,9 @@ public sealed record CardDefinition(
     /// 敵が使うカード（ID が enemy_ で始まる）。レア度はコモン（基本行動）・レア（汎用の特殊行動）・
     /// エピック（固有行動）の表示に使うだけで、報酬・お店・図鑑のカード収集には含めない。
     /// </summary>
-    public bool IsEnemyCard => Id.StartsWith("enemy_", System.StringComparison.Ordinal);
+    /// <summary>敵の行動カード（所属が敵専用、または旧来の ID 規則 enemy_ で始まる）。</summary>
+    public bool IsEnemyCard => PoolClass == RoguelikeCardGame.Core.Data.CardPoolClass.Enemy
+        || Id.StartsWith("enemy_", System.StringComparison.Ordinal);
 
     public IReadOnlyList<RoguelikeCardGame.Core.Data.CardPoolKind> EffectivePoolKinds =>
         PoolKinds ?? System.Array.Empty<RoguelikeCardGame.Core.Data.CardPoolKind>();

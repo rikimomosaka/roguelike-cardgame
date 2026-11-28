@@ -105,7 +105,7 @@ public sealed class MerchantController : ControllerBase
         RunState updated;
         try
         {
-            updated = MerchantActions.DiscardCard(s, body.DeckIndex);
+            updated = MerchantActions.DiscardCard(s, body.DeckIndex, _data);
         }
         catch (ArgumentOutOfRangeException ex)
         {

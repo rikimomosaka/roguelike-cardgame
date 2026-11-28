@@ -14,7 +14,7 @@ import './Card.css'
 export type CardType = 'attack' | 'skill' | 'power' | 'curse' | 'status' | 'unit'
 export type CardRarity = 'c' | 'r' | 'e' | 'l' | 't'
 
-/** enemy = 敵専用のカード（ID が enemy_ で始まる）。クラス・ユニバーサルとは別の禍々しい枠。 */
+/** enemy = 敵専用のカード（所属が Enemy、または ID が enemy_ で始まる）。クラス・ユニバーサルとは別の禍々しい枠。 */
 type CardFrameAffiliation = 'striker' | 'guardian' | 'tactician' | 'enhancer' | 'universal' | 'curse' | 'enemy'
 
 const KNOWN_POOL_CLASSES: Readonly<Record<string, Exclude<CardFrameAffiliation, 'curse' | 'enemy'>>> = {
@@ -43,6 +43,7 @@ function resolveFrameAffiliation(
   if (isEnemyCardId(cardId)) return 'enemy'
 
   const normalizedPool = typeof poolClass === 'string' ? poolClass.toLowerCase() : ''
+  if (normalizedPool === 'enemy') return 'enemy'
   return KNOWN_POOL_CLASSES[normalizedPool] ?? 'universal'
 }
 

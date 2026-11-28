@@ -29,12 +29,14 @@ public static class CardPoolMetadataValidator
 
         if (kinds.Count == 0)
         {
-            if (card.PoolClass is not null)
-                Fail(location, "poolClass cannot be set when poolKinds is empty.");
+            // 所属（枠の種類）は用途と独立して付けられる（敵専用・どのプールにも入らないクラスカードなど）。
             if (eligibleIds.Count > 0)
                 Fail(location, "eligibleCharacterIds cannot be set when poolKinds is empty.");
             return;
         }
+
+        if (card.PoolClass == CardPoolClass.Enemy)
+            Fail(location, "Enemy cards cannot belong to an acquisition pool (poolKinds must be empty).");
 
         if (card.PoolClass is null)
             Fail(location, "poolClass is required when poolKinds is not empty.");

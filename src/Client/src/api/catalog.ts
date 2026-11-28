@@ -23,10 +23,12 @@ export type CardCatalogEntry = {
   poolKinds?: CardPoolKind[]
   poolClass?: CardPoolClass | null
   eligibleCharacterIds?: string[]
+  /** 固着: ランの間デッキから削除・変化されない。 */
+  permanent?: boolean
 }
 
 export type CharacterClass = 'Striker' | 'Guardian' | 'Tactician' | 'Enhancer'
-export type CardPoolClass = 'Universal' | CharacterClass
+export type CardPoolClass = 'Universal' | CharacterClass | 'Enemy'
 export type CardPoolKind = 'Basic' | 'Reward'
 
 export type PotionCatalogEntry = {

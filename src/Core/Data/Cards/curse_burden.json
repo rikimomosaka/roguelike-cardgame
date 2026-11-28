@@ -1,0 +1,21 @@
+{
+  "id": "curse_burden",
+  "name": "重荷",
+  "displayName": "重荷",
+  "poolKinds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "spec": {
+        "rarity": 5,
+        "cardType": "Curse",
+        "cost": 2,
+        "effects": [],
+        "keywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

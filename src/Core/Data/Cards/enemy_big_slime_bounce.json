@@ -3,6 +3,7 @@
   "name": "跳ね回り",
   "displayName": null,
   "poolKinds": [],
+  "poolClass": "Enemy",
   "activeVersion": "v1",
   "versions": [
     {

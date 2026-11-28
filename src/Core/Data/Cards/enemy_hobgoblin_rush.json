@@ -3,6 +3,7 @@
   "name": "突進",
   "displayName": null,
   "poolKinds": [],
+  "poolClass": "Enemy",
   "activeVersion": "v1",
   "versions": [
     {

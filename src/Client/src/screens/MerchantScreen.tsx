@@ -95,13 +95,16 @@ export function MerchantScreen(p: Props) {
             {p.deck.map((c, i) => {
               const name = cardNames[c.id] ?? c.id
               const disp = cardDisplay(c.id, cardCatalog, name)
+              // 固着のカードはデッキから削除できない。
+              const permanent = cardCatalog?.[c.id]?.permanent === true
               return (
-                <li key={i} className="mc-picker-item">
+                <li key={i} className="mc-picker-item" data-permanent={permanent ? 'true' : undefined}>
                   <button
                     type="button"
                     className="mc-picker-card"
                     onClick={() => setConfirming({ index: i, name })}
-                    disabled={!canDiscard || pendingAction !== null}
+                    disabled={!canDiscard || pendingAction !== null || permanent}
+                    title={permanent ? '固着のカードはデッキから削除できません' : undefined}
                     aria-label={`Discard ${name} at index ${i}`}
                   >
                     <Card

@@ -3,6 +3,7 @@
   "name": "脱力付与",
   "displayName": null,
   "poolKinds": [],
+  "poolClass": "Enemy",
   "activeVersion": "v1",
   "versions": [
     {

@@ -70,7 +70,7 @@ public static class MerchantActions
         return BestiaryTracker.NotePotionsAcquired(next, new[] { potionId });
     }
 
-    public static RunState DiscardCard(RunState s, int deckIndex)
+    public static RunState DiscardCard(RunState s, int deckIndex, DataCatalog? catalog = null)
     {
         var inv = RequireInventory(s);
         if (inv.DiscardSlotUsed) throw new InvalidOperationException("Discard slot already used");
@@ -78,6 +78,8 @@ public static class MerchantActions
             throw new InvalidOperationException($"Not enough gold ({s.Gold} < {inv.DiscardPrice})");
         if (deckIndex < 0 || deckIndex >= s.Deck.Length)
             throw new ArgumentOutOfRangeException(nameof(deckIndex));
+        if (catalog is not null && catalog.TryGetCard(s.Deck[deckIndex].Id, out var def) && CardKeywords.IsPermanent(def))
+            throw new InvalidOperationException($"Card \"{def.Id}\" is permanent and cannot be removed");
         return s with
         {
             Gold = s.Gold - inv.DiscardPrice,

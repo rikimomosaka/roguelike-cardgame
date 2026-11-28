@@ -3,6 +3,7 @@
   "name": "筋力強化",
   "displayName": null,
   "poolKinds": [],
+  "poolClass": "Enemy",
   "activeVersion": "v1",
   "versions": [
     {

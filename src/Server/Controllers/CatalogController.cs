@@ -33,7 +33,8 @@ public sealed class CatalogController : ControllerBase
         int? UpgradedUsesPerTurn = null,
         IReadOnlyList<string>? PoolKinds = null,
         string? PoolClass = null,
-        IReadOnlyList<string>? EligibleCharacterIds = null);
+        IReadOnlyList<string>? EligibleCharacterIds = null,
+        bool Permanent = false);
 
     public sealed record PotionCatalogEntryDto(
         string Id,
@@ -142,7 +143,8 @@ public sealed class CatalogController : ControllerBase
                 def.UpgradedUsesPerTurn,
                 def.EffectivePoolKinds.Select(kind => kind.ToString()).ToArray(),
                 def.PoolClass?.ToString(),
-                def.EffectiveEligibleCharacterIds.ToArray());
+                def.EffectiveEligibleCharacterIds.ToArray(),
+                CardKeywords.IsPermanent(def));
         }
         return Ok(result);
     }

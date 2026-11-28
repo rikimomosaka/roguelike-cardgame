@@ -162,7 +162,7 @@ public sealed class ExpandedRewardCardCatalogTests
         var catalog = EmbeddedDataLoader.LoadCatalog();
         var rewardCards = catalog.Cards.Values.Where(CardPoolRules.IsReward).ToArray();
 
-        foreach (var poolClass in Enum.GetValues<CardPoolClass>())
+        foreach (var poolClass in Enum.GetValues<CardPoolClass>().Where(pool => pool != CardPoolClass.Enemy))
         {
             foreach (var rarity in new[]
                      {

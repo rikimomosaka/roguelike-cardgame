@@ -3,6 +3,7 @@
   "name": "丸まる",
   "displayName": null,
   "poolKinds": [],
+  "poolClass": "Enemy",
   "activeVersion": "v1",
   "versions": [
     {

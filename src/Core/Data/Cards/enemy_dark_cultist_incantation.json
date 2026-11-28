@@ -3,6 +3,7 @@
   "name": "詠唱",
   "displayName": null,
   "poolKinds": [],
+  "poolClass": "Enemy",
   "activeVersion": "v1",
   "versions": [
     {

@@ -12,6 +12,14 @@ public static class CardKeywords
     /// <summary>双極（位相のキーワード。カードに後から付く）。</summary>
     public const string Bipolar = "bipolar";
 
+    /// <summary>固着: ランの間デッキから削除・変化されない（呪いなどのデメリット用）。戦闘中の除外などは可能。</summary>
+    public const string Permanent = "permanent";
+
+    /// <summary>デッキのこのカードが固着（削除・変化の対象にならない）か。強化前後どちらかに付いていれば固着。</summary>
+    public static bool IsPermanent(CardDefinition definition) =>
+        (definition.Keywords?.Contains(Permanent) ?? false)
+        || (definition.UpgradedKeywords?.Contains(Permanent) ?? false);
+
     public sealed record KeywordMeta(string Id, string Name, string Description);
 
     private static readonly Dictionary<string, KeywordMeta> _map = new()
@@ -48,6 +56,8 @@ public static class CardKeywords
         ["invert"] = new("invert", "反転",
             "位相を持つ場合、対となる位相に変更する。"),
         // 先制行動として使ったカードの説明の一行目に付く（カードのデータには書かない）。
+        ["permanent"] = new("permanent", "固着",
+            "ランの間、デッキから削除・変化されない。"),
         ["opening"] = new("opening", "先制行動",
             "山札に含まれず、バトル開始時にコストを支払わず自動的に実行される。使用後は消滅する。"),
     };

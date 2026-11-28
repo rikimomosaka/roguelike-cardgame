@@ -130,8 +130,8 @@ export function StructuredJsonEditor({
                     if (contentKind === 'cards' && path === '$' && key === 'poolKinds') {
                       // Keep an explicit acquisition-group marker in an override. An empty
                       // array means that the card belongs to no normal acquisition pool.
+                      // 所属（枠の種類）は用途と独立なので残す。
                       next.poolKinds = []
-                      delete next.poolClass
                       delete next.eligibleCharacterIds
                     } else if (key === 'amountSource' && isEffectObject(value)
                       && value.amountSource === 'currentCost') {
@@ -215,7 +215,6 @@ export function StructuredJsonEditor({
                 if (key === 'poolKinds' && contentKind === 'cards' && path === '$'
                   && Array.isArray(nextChild) && nextChild.length === 0) {
                   const next: Record<string, unknown> = { ...value, poolKinds: [] }
-                  delete next.poolClass
                   delete next.eligibleCharacterIds
                   onChange(next)
                   return
@@ -857,6 +856,8 @@ function knownPropertiesFor(
   const add = (key: string, propertyValue: unknown) => candidates.push({ key, value: propertyValue })
 
   if (contentKind === 'cards' && isCardSpec(value, path)) {
+    // コストの無いカード（使用できない呪いなど）にも、後からコストを付けて使用可能にできる。
+    if (!('cost' in value)) add('cost', 1)
     if (typeof value.cost === 'number') add('upgradedCost', value.cost)
     add('description', '')
     add('upgradedDescription', '')
@@ -1224,7 +1225,7 @@ const LABELS: Record<string, string> = {
   upgradedCost: '強化後コスト', upgradedDescription: '強化後説明', versions: 'バージョン', activeVersion: '使用中バージョン',
   hp: 'HP', maxHp: '最大HP', act: '層', tier: '区分', moves: '行動', initialMoveId: '最初の行動',
   deck: '初期デッキ', cardId: 'カードID', count: '枚数', upgraded: '強化済み', priority: 'CPU優先度',
-  characterClass: 'キャラクタークラス', poolKinds: '用途', poolClass: '所属カードプール',
+  characterClass: 'キャラクタークラス', poolKinds: '用途（入手プール）', poolClass: '所属（枠の種類）',
   eligibleCharacterIds: '取得可能キャラクター',
   trait: '特性', threshold: '発動しきい値',
   skills: '固有スキル', choices: '選択肢', pools: 'プール', relicIds: 'レリックID', ownedRelicIds: '所持レリック', potions: '所持ポーション', enemyIds: '敵ID',

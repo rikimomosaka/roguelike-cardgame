@@ -41,7 +41,7 @@
       "resultMessage": "灼けた金細工を力ずくで引き剥がした。両手がひどく焼けただれている。"
     },
     {
-      "label": "炎の誓いを立てる（最大HP -12、毎ターンのエナジー +1）",
+      "label": "炎の誓いを立てる（最大HP -12、毎ターンのエナジー +1、呪い「烙印」を得る）",
       "condition": {
         "type": "minMaxHp",
         "amount": 40
@@ -55,9 +55,13 @@
           "type": "modifyStat",
           "stat": "energy",
           "amount": 1
+        },
+        {
+          "type": "gainCard",
+          "cardId": "curse_brand"
         }
       ],
-      "resultMessage": "祭壇の炎が胸に飛び込んだ。体は削られたが、内側で絶えず火が燃えている。"
+      "resultMessage": "祭壇の炎が胸に飛び込んだ。内側で絶えず火が燃えているが、胸には消えない焼き印が残った。"
     },
     {
       "label": "立ち去る",

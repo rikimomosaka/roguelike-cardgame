@@ -25,6 +25,8 @@ public enum CardPoolClass
     Guardian,
     Tactician,
     Enhancer,
+    /// <summary>敵の行動カード（敵専用の枠）。報酬・商人などの入手プールには入らない。</summary>
+    Enemy,
 }
 
 /// <summary>

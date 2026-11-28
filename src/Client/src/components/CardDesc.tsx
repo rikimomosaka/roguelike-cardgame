@@ -23,6 +23,10 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
     name: '先制行動',
     desc: '山札に含まれず、バトル開始時にコストを支払わず自動的に実行される。使用後は消滅する。',
   },
+  permanent: {
+    name: '固着',
+    desc: 'ランの間、デッキから削除・変化されない。',
+  },
   invert: {
     name: '反転',
     desc: '位相を持つ場合、対となる位相に変更する。',

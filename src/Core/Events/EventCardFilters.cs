@@ -35,5 +35,8 @@ public static class EventCardFilters
     public static bool IsEligible(
         CardInstance card, EventDeckOperation operation, EventCardFilter? filter, DataCatalog catalog) =>
         Matches(card, filter, catalog)
-        && (operation != EventDeckOperation.Upgrade || CardUpgrade.CanUpgrade(card, catalog));
+        && (operation != EventDeckOperation.Upgrade || CardUpgrade.CanUpgrade(card, catalog))
+        // 固着のカードは削除・変化の対象にならない（強化・複製はできる）。
+        && !(operation is EventDeckOperation.Remove or EventDeckOperation.Transform
+            && catalog.TryGetCard(card.Id, out var def) && CardKeywords.IsPermanent(def));
 }

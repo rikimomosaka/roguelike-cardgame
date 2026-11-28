@@ -31,6 +31,7 @@ public static class ContentAuthoringCatalog
             ["cardPoolClasses:Guardian"] = "ガーディアン",
             ["cardPoolClasses:Tactician"] = "タクティシャン",
             ["cardPoolClasses:Enhancer"] = "エンハンサー",
+            ["cardPoolClasses:Enemy"] = "敵専用",
             ["cardPoolKinds:Basic"] = "基本カード",
             ["cardPoolKinds:Reward"] = "報酬カード",
             ["scopes:self"] = "自身", ["scopes:single"] = "単体",

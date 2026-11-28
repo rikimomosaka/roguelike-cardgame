@@ -36,8 +36,8 @@ public class EmbeddedDataLoaderTests
                 CardPoolRules.IsReward(card) && card.PoolClass == poolClass));
         }
         Assert.Equal(27, catalog.Cards.Values.Count(CardPoolRules.IsBasic));
-        // 呪い「後悔」・旧ストライク／防御・ウィスプとその召喚カード。
-        Assert.Equal(8, catalog.Cards.Values.Count(card =>
+        // 呪い 3 枚（後悔・重荷・烙印）・旧ストライク／防御・ウィスプとその召喚カード。
+        Assert.Equal(10, catalog.Cards.Values.Count(card =>
             card.EffectivePoolKinds.Count == 0 && !card.Id.StartsWith("enemy_", System.StringComparison.Ordinal)));
         // 敵の行動カードはトークンで、報酬・収集の対象外。
         foreach (var enemyCard in catalog.Cards.Values.Where(card =>
