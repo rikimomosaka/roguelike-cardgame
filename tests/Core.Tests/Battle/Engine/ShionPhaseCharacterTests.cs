@@ -33,18 +33,43 @@ public sealed class ShionPhaseCharacterTests
             ComboGauge = gauge,
         };
 
-    // ---- 静: アタックで受けるダメージ 0.75 倍 ----
+    // ---- 位相のダメージ（2026-11-29）: 静は与える・受けるとも 0.5 倍、動は 1.5 倍 ----
 
     [Fact]
-    public void Calm_target_takes_three_quarters_attack_damage_after_block()
+    public void Calm_target_takes_half_attack_damage_after_block()
     {
         var target = BattleFixtures.Goblin(hp: 30) with { Phase = ActorPhase.Calm };
 
-        var (updated, events, _) = DealDamageHelper.Apply(BattleFixtures.Hero(), target, 10, "single", 0);
+        var (updated, events, _) = DealDamageHelper.Apply(BattleFixtures.Hero(), target, 11, "single", 0);
 
-        // 10 × 0.75 = 7（切り捨て）。
-        Assert.Equal(30 - 7, updated.CurrentHp);
-        Assert.Equal(7, events.Single(e => e.Kind == BattleEventKind.DealDamage).Amount);
+        // 11 × 0.5 = 5（切り捨て）。
+        Assert.Equal(30 - 5, updated.CurrentHp);
+        Assert.Equal(5, events.Single(e => e.Kind == BattleEventKind.DealDamage).Amount);
+    }
+
+    [Fact]
+    public void Motion_target_takes_one_and_a_half_attack_damage()
+    {
+        var target = BattleFixtures.Goblin(hp: 30) with { Phase = ActorPhase.Motion };
+
+        var (updated, _, _) = DealDamageHelper.Apply(BattleFixtures.Hero(), target, 10, "single", 0);
+
+        Assert.Equal(30 - 15, updated.CurrentHp);
+    }
+
+    [Fact]
+    public void Calm_attacker_deals_half_and_motion_attacker_deals_one_and_a_half()
+    {
+        var calm = BattleFixtures.Hero() with { Phase = ActorPhase.Calm };
+        var motion = BattleFixtures.Hero() with { Phase = ActorPhase.Motion };
+
+        var (fromCalm, calmEvents, _) = DealDamageHelper.Apply(calm, BattleFixtures.Goblin(hp: 30), 11, "single", 0);
+        var (fromMotion, _, _) = DealDamageHelper.Apply(motion, BattleFixtures.Goblin(hp: 30), 10, "single", 0);
+
+        // 与える側の倍率は攻撃の値（AttackFire）に入る。
+        Assert.Equal(5, calmEvents.Single(e => e.Kind == BattleEventKind.AttackFire).Amount);
+        Assert.Equal(30 - 5, fromCalm.CurrentHp);
+        Assert.Equal(30 - 15, fromMotion.CurrentHp);
     }
 
     [Fact]
@@ -58,8 +83,8 @@ public sealed class ShionPhaseCharacterTests
 
         var (updated, _, _) = DealDamageHelper.Apply(BattleFixtures.Hero(), target, 10, "single", 0);
 
-        // 10 × 1.5 = 15 → × 0.75 = 11（各段で切り捨て）。
-        Assert.Equal(30 - 11, updated.CurrentHp);
+        // 10 × 1.5 = 15 → × 0.5 = 7（各段で切り捨て）。
+        Assert.Equal(30 - 7, updated.CurrentHp);
     }
 
     [Fact]

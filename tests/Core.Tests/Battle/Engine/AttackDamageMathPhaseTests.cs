@@ -8,7 +8,7 @@ using Xunit;
 
 namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 
-/// <summary>動の 1.5 倍（攻撃を当てる瞬間の位相で決まる。予告も同じ計算）。</summary>
+/// <summary>動の 1.5 倍・静の 0.5 倍（攻撃を当てる瞬間の位相で決まる。予告も同じ計算）。</summary>
 public sealed class AttackDamageMathPhaseTests
 {
     private static IRng Rng() => new FakeRng(new int[64], new double[16]);
@@ -16,12 +16,17 @@ public sealed class AttackDamageMathPhaseTests
     [Fact]
     public void Motion_MultipliesBeforeWeak() =>
         // floor(floor((7+1) × 1.5) × 3/4) = floor(12 × 0.75) = 9
-        Assert.Equal(9, AttackDamageMath.AdjustForAttacker(7, strength: 1, weak: 1, vigor: 0, motion: true));
+        Assert.Equal(9, AttackDamageMath.AdjustForAttacker(7, strength: 1, weak: 1, vigor: 0, phase: ActorPhase.Motion));
 
     [Fact]
     public void Motion_StacksWithVigor() =>
         // floor(floor(7 × 1.5) × 1.5) = floor(10 × 1.5) = 15
-        Assert.Equal(15, AttackDamageMath.AdjustForAttacker(7, strength: 0, weak: 0, vigor: 1, motion: true));
+        Assert.Equal(15, AttackDamageMath.AdjustForAttacker(7, strength: 0, weak: 0, vigor: 1, phase: ActorPhase.Motion));
+
+    [Fact]
+    public void Calm_HalvesBeforeWeak() =>
+        // floor(floor((7+1) × 0.5) × 3/4) = floor(4 × 0.75) = 3
+        Assert.Equal(3, AttackDamageMath.AdjustForAttacker(7, strength: 1, weak: 1, vigor: 0, phase: ActorPhase.Calm));
 
     [Fact]
     public void NoMotion_Unchanged() =>
@@ -37,7 +42,7 @@ public sealed class AttackDamageMathPhaseTests
     [Theory]
     [InlineData(ActorPhase.Motion, 10)]
     [InlineData(ActorPhase.None, 7)]
-    [InlineData(ActorPhase.Calm, 7)]
+    [InlineData(ActorPhase.Calm, 3)]
     public void PlayerAttacking_UsesPhaseAtResolution(ActorPhase phase, int expectedDamage)
     {
         var state = HeroWithQueuedAttack(phase) with { Phase = BattlePhase.PlayerAttacking };
@@ -50,6 +55,7 @@ public sealed class AttackDamageMathPhaseTests
     [Theory]
     [InlineData(ActorPhase.Motion, 10)]
     [InlineData(ActorPhase.None, 7)]
+    [InlineData(ActorPhase.Calm, 3)]
     public void Intent_ShowsMotionDamage(ActorPhase phase, int expected)
     {
         var state = HeroWithQueuedAttack(phase);

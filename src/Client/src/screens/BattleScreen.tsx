@@ -3725,6 +3725,15 @@ export function BattleScreen({
               : current)
             if (effectiveMotionLevel !== 'off') {
               setAugmentingCardIds(new Set(inHand))
+              // 描き直しの都合で光の始まりを取りこぼさないよう、カード要素の光を直接やり直す
+              //（クラスを外して再計算させてから付け直すと、アニメーションが最初から再生される）。
+              for (const id of inHand) {
+                const el = handCardRefs.current.get(id)
+                if (!el) continue
+                el.classList.remove('is-augmenting')
+                void el.offsetWidth
+                el.classList.add('is-augmenting')
+              }
               window.setTimeout(() => setAugmentingCardIds(new Set()),
                 Math.round(CARD_AUGMENT_GLOW_MS * motionScale / playbackSpeed))
               if (!await waitForPresentation(CARD_AUGMENT_GLOW_MS)) {

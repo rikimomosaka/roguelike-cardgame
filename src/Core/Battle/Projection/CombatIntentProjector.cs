@@ -98,7 +98,7 @@ public static class CombatIntentProjector
         int strength = actor.GetStatus("strength");
         int weak = actor.GetStatus("weak");
         int vigor = actor.GetStatus("vigor");
-        bool motion = actor.Phase == ActorPhase.Motion;
+        var motion = actor.Phase;
         int single = Display(actor.AttackSingle, strength, weak, vigor, motion);
         int random = Display(actor.AttackRandom, strength, weak, vigor, motion);
         int all = Display(actor.AttackAll, strength, weak, vigor, motion);
@@ -192,7 +192,7 @@ public static class CombatIntentProjector
         int strength = actor.GetStatus("strength");
         int weak = actor.GetStatus("weak");
         int vigor = actor.GetStatus("vigor");
-        bool motion = actor.Phase == ActorPhase.Motion;
+        var motion = actor.Phase;
         int omnistrike = actor.GetStatus(BattleStatusIds.Omnistrike);
         int disruption = actor.GetStatus(BattleStatusIds.Disruption);
         int attackSingle = 0;
@@ -296,7 +296,7 @@ public static class CombatIntentProjector
             HasHeal: hasHeal);
     }
 
-    private static int Display(AttackPool pool, int strength, int weak, int vigor, bool motion)
+    private static int Display(AttackPool pool, int strength, int weak, int vigor, ActorPhase motion)
     {
         int sum = 0;
         foreach (int amount in pool.HitAmounts)

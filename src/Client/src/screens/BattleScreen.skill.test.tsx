@@ -426,6 +426,106 @@ describe('BattleScreen character skill integration', () => {
     expect(container.querySelector('[data-attack-summary="8(1HIT)"]')).not.toBeNull()
   })
 
+  it('glows an augmented hand card while its text already shows the new keyword', async () => {
+    const hand = [card('hand-a', 'expensive_a'), card('hand-b', 'expensive_b')]
+    const initial = battleState({ hand, participants: [participant({ hand, comboGauge: 10 })] })
+    const augmentedHand = [
+      { ...hand[0], adjustedDescription: '刻印済みの説明。' },
+      hand[1],
+    ]
+    const after = battleState({
+      comboGauge: 0,
+      hand: augmentedHand,
+      participants: [participant({ hand: augmentedHand })],
+    })
+    const augmentEvent = {
+      kind: 'CardAugmented' as const,
+      order: 0,
+      casterInstanceId: 'hero-1',
+      targetInstanceId: 'hand-a',
+      amount: 1,
+      cardId: null,
+      note: 'bipolar:1',
+      blockedAmount: null,
+      hitIndex: null,
+    }
+    const actionResponse: BattleActionResponseDto = {
+      state: after,
+      steps: [{ event: augmentEvent, snapshotAfter: after }],
+    }
+    fetchMock.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url.endsWith('/runs/current/battle') && init?.method === 'GET') {
+        return new Response(JSON.stringify(initial), { status: 200 })
+      }
+      if (url.endsWith('/runs/current/battle/use-ultimate-skill') && init?.method === 'POST') {
+        return new Response(JSON.stringify(actionResponse), { status: 200 })
+      }
+      throw new Error(`Unexpected request: ${init?.method} ${url}`)
+    })
+
+    const { container } = renderBattle()
+    const ultimate = await screen.findByRole('button', { name: '奥義（コンボゲージ6消費）' })
+    fireEvent.click(ultimate)
+
+    await waitFor(() => {
+      const glowing = container.querySelector('.hand > .card.is-augmenting')
+      expect(glowing).not.toBeNull()
+      expect(glowing?.textContent).toContain('刻印済みの説明。')
+    }, { timeout: 6000 })
+  })
+
+  it('glows a card augmented at turn end before the next turn begins', async () => {
+    const hand = [card('hand-a', 'expensive_a'), card('hand-b', 'expensive_b')]
+    const initial = battleState({ hand, participants: [participant({ hand })] })
+    const nextHand = [{ ...hand[0], adjustedDescription: '刻印済みの説明。', retainsAtTurnEnd: true }]
+    const after = battleState({
+      turn: 2,
+      hand: nextHand,
+      discardPile: [hand[1]],
+      participants: [participant({ hand: nextHand, discardPile: [hand[1]] })],
+    })
+    const ev = (kind: 'CardAugmented' | 'TurnStart' | 'CharacterTraitTriggered', order: number, target: string | null) => ({
+      kind, order, casterInstanceId: 'hero-1', targetInstanceId: target, amount: 1,
+      cardId: null, note: kind === 'CardAugmented' ? 'bipolar:1' : kind === 'CharacterTraitTriggered' ? 'breath_shift' : null,
+      blockedAmount: null, hitIndex: null,
+    })
+    const actionResponse: BattleActionResponseDto = {
+      state: after,
+      steps: [
+        // 特性（静でターンを終えた時）の発動 → 手札のアタックに双極 → 次のターン。
+        { event: { ...ev('TurnStart', 0, null), kind: 'ParticipantReadyChanged' as const, note: 'player:0' }, snapshotAfter: after },
+        { event: { ...ev('TurnStart', 0, null), kind: 'ResolutionStarted' as const, note: 'turn=1' }, snapshotAfter: after },
+        { event: { ...ev('TurnStart', 0, null), kind: 'EndTurn' as const }, snapshotAfter: after },
+        { event: { ...ev('TurnStart', 0, null), kind: 'AttackFire' as const, casterInstanceId: 'enemy-1', targetInstanceId: 'hero-1', amount: 3, note: 'all' }, snapshotAfter: after },
+        { event: { ...ev('TurnStart', 0, null), kind: 'DealDamage' as const, casterInstanceId: 'enemy-1', targetInstanceId: 'hero-1', amount: 3, note: 'all' }, snapshotAfter: after },
+        { event: ev('CharacterTraitTriggered', 0, null), snapshotAfter: after },
+        { event: ev('CardAugmented', 1, 'hand-a'), snapshotAfter: after },
+        { event: ev('TurnStart', 2, null), snapshotAfter: after },
+      ],
+    }
+    fetchMock.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url.endsWith('/runs/current/battle') && init?.method === 'GET') {
+        return new Response(JSON.stringify(initial), { status: 200 })
+      }
+      if (url.endsWith('/runs/current/battle/set-ready') && init?.method === 'POST') {
+        return new Response(JSON.stringify(actionResponse), { status: 200 })
+      }
+      return new Response(JSON.stringify({}), { status: 200 })
+    })
+
+    const { container } = renderBattle()
+    const ready = await screen.findByRole('button', { name: /READY/ })
+    fireEvent.click(ready)
+
+    await waitFor(() => {
+      const glowing = container.querySelector('.hand > .card.is-augmenting')
+      expect(glowing).not.toBeNull()
+      expect(glowing?.textContent).toContain('刻印済みの説明。')
+    }, { timeout: 4000 })
+  })
+
   it('applies an ultimate ActionResponse through playSteps and refreshes gauge, hand costs, and disabled state', async () => {
     const initial = battleState()
     const afterUltimate = battleState({

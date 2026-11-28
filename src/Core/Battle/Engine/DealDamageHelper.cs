@@ -46,7 +46,7 @@ internal static class DealDamageHelper
             attacker.GetStatus("strength"),
             attacker.GetStatus("weak"),
             attacker.GetStatus("vigor"),
-            attacker.Phase == ActorPhase.Motion);
+            attacker.Phase);
 
     /// <summary>Consumes ordinary Block before Vulnerable and Barrier.</summary>
     internal static AttackBlockResolution ApplyBlock(
@@ -85,9 +85,11 @@ internal static class DealDamageHelper
         int vulnerable = target.GetStatus("vulnerable");
         int rawDamage = System.Math.Max(0, remainingAttack);
         int damage = vulnerable > 0 ? (rawDamage * 3) / 2 : rawDamage;
-        // 静: アタックで受けるダメージを 0.75 倍（ブロックの後、脆弱の後に掛けて切り捨て）。
+        // 位相（2026-11-29）: アタックで受けるダメージを 静 0.5 倍・動 1.5 倍（ブロックの後、脆弱の後に掛けて切り捨て）。
         if (context.DamageType == DamageType.Attack && target.Phase == ActorPhase.Calm)
-            damage = (damage * 3) / 4;
+            damage /= 2;
+        else if (context.DamageType == DamageType.Attack && target.Phase == ActorPhase.Motion)
+            damage = (damage * 3) / 2;
         int hpBefore = System.Math.Max(0, target.CurrentHp);
         bool barrierConsumed = totalAttack > 0
             && target.GetStatus("barrier") > 0

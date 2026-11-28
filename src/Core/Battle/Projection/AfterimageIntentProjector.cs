@@ -141,7 +141,7 @@ public static class AfterimageIntentProjector
                 {
                     int adjusted = AttackDamageMath.AdjustForAttacker(
                         attack.Amount, strength, weak, vigor,
-                        virtualActor.Phase == ActorPhase.Motion);
+                        virtualActor.Phase);
                     switch (AttackScopeRules.Resolve(
                         attack.Scope, omnistrike, disruption))
                     {
