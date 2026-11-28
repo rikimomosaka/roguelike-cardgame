@@ -7,8 +7,7 @@
   ],
   "poolClass": "Striker",
   "eligibleCharacterIds": [
-    "default",
-    "striker_shion"
+    "default"
   ],
   "activeVersion": "v1",
   "versions": [

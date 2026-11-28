@@ -138,43 +138,49 @@ public sealed class ShionPhaseCharacterTests
             BattleEngine.UseCharacterSkill(ShionState(ActorPhase.None, gauge: 2), "tactical", Catalog, Rng()));
     }
 
-    // ---- 奥義「両極拳」: ゲージ 7、使用時の位相ごとに別の効果 ----
+    // ---- 奥義「両極拳」: ゲージ 7。どの位相でも 10 ブロック、静・動なら追加の効果 ----
+
+    private static readonly ImmutableArray<BattleCardInstance> FiveDraws =
+        Enumerable.Range(0, 5).Select(i => Card("striker_basic_attack", $"p{i}")).ToImmutableArray();
 
     [Fact]
-    public void Ultimate_without_phase_blocks_and_enters_calm()
+    public void Ultimate_without_phase_only_blocks()
     {
-        var (after, _) = BattleEngine.UseCharacterSkill(ShionState(ActorPhase.None, gauge: 7), "ultimate", Catalog, Rng());
+        var state = ShionState(ActorPhase.None, gauge: 7) with { DrawPile = FiveDraws };
 
-        Assert.Equal(ActorPhase.Calm, after.Allies[0].Phase);
-        Assert.Equal(8, after.Allies[0].Block.Sum);
+        var (after, _) = BattleEngine.UseCharacterSkill(state, "ultimate", Catalog, Rng());
+
+        Assert.Equal(10, after.Allies[0].Block.Sum);
+        Assert.Equal(ActorPhase.None, after.Allies[0].Phase);
+        Assert.Empty(after.Hand);
+        Assert.Equal(3, after.Energy);
         Assert.Equal(0, after.ComboGauge);
     }
 
     [Fact]
-    public void Ultimate_in_calm_blocks_and_grants_bipolar_to_every_hand_card()
+    public void Ultimate_in_calm_blocks_and_draws_three()
     {
-        var state = ShionState(ActorPhase.Calm, 7,
-            Card("striker_basic_attack", "a1"), Card("striker_basic_defense", "d1"));
+        var state = ShionState(ActorPhase.Calm, gauge: 7) with { DrawPile = FiveDraws };
 
         var (after, _) = BattleEngine.UseCharacterSkill(state, "ultimate", Catalog, Rng());
 
-        Assert.Equal(12, after.Allies[0].Block.Sum);
-        Assert.All(after.Hand, card => Assert.Equal(1, card.KeywordCount("bipolar")));
+        Assert.Equal(10, after.Allies[0].Block.Sum);
+        Assert.Equal(3, after.Hand.Length);
+        Assert.Equal(3, after.Energy);
         // 静のまま（奥義はアタックではない）。
         Assert.Equal(ActorPhase.Calm, after.Allies[0].Phase);
     }
 
     [Fact]
-    public void Ultimate_in_motion_gains_energy_and_draws()
+    public void Ultimate_in_motion_blocks_and_gains_three_energy()
     {
-        var draw = Enumerable.Range(0, 5).Select(i => Card("striker_basic_attack", $"p{i}")).ToImmutableArray();
-        var state = ShionState(ActorPhase.Motion, 7) with { DrawPile = draw };
+        var state = ShionState(ActorPhase.Motion, gauge: 7) with { DrawPile = FiveDraws };
 
         var (after, _) = BattleEngine.UseCharacterSkill(state, "ultimate", Catalog, Rng());
 
-        Assert.Equal(3 + 2, after.Energy);
-        Assert.Equal(3, after.Hand.Length);
-        Assert.Equal(0, after.Allies[0].Block.Sum);
+        Assert.Equal(10, after.Allies[0].Block.Sum);
+        Assert.Equal(3 + 3, after.Energy);
+        Assert.Empty(after.Hand);
     }
 
     // ---- データ ----
@@ -194,8 +200,15 @@ public sealed class ShionPhaseCharacterTests
         Assert.True(tactical.RequiresPhase);
         Assert.Equal(1, tactical.EffectiveUsesPerTurn);
         Assert.Equal(7, shion.EffectiveSkills.Single(s => s.Id == "ultimate").Cost.ComboGauge);
-        Assert.Equal(2, shion.Deck.Count(id => id == "striker_basic_calm_form"));
-        Assert.Equal(2, shion.Deck.Count(id => id == "striker_basic_motion_form"));
+        // 0 → 1 → 2 → 3 コストのアタックでコンボを組める初期デッキ（2026-11-28 改訂）。
+        Assert.Equal(new[] { 0, 1, 1, 1, 1, 1, 1, 2, 2, 3 },
+            shion.Deck.Select(id => Catalog.Cards[id].Cost ?? -1).OrderBy(cost => cost));
+        Assert.Equal(1, shion.Deck.Count(id => id == "striker_basic_calm_form"));
+        Assert.Equal(1, shion.Deck.Count(id => id == "striker_basic_motion_form"));
+        Assert.Equal(new[] { 0, 1, 2, 3 }, shion.Deck
+            .Select(id => Catalog.Cards[id])
+            .Where(card => card.CardType == RoguelikeCardGame.Core.Cards.CardType.Attack)
+            .Select(card => card.Cost ?? -1).Distinct().OrderBy(cost => cost));
         Assert.Equal("静の型", Catalog.Cards["striker_basic_calm_form"].Name);
         Assert.Equal("動の型", Catalog.Cards["striker_basic_motion_form"].Name);
         Assert.Equal("静水の構え", Catalog.Cards["striker_phase_calm_form"].Name);

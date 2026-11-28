@@ -20,6 +20,9 @@ export const CARD_ART = {
   // 転相拳士シオンの初期カード（静の型 = 静かな青、動の型 = 激しい赤）。
   striker_basic_calm_form: { kind: 'backdrop', desc: `tranquil mountain dojo veranda at dawn, perfectly still pond reflecting a pale blue sky, soft mist, calm blue light, ${BACKDROP}` },
   striker_basic_motion_form: { kind: 'backdrop', desc: `stone training ground at sunset, red maple leaves swirling in a strong wind, blazing orange and crimson sky, ${BACKDROP}` },
+  striker_basic_inch_strike: { kind: 'backdrop', desc: `quiet bamboo grove at night, cold moonlight between tall stalks, a single falling leaf, ${BACKDROP}` },
+  striker_basic_crushing_fist: { kind: 'backdrop', desc: `rocky cliffside training ground with a huge cracked boulder, stormy grey sky, ${BACKDROP}` },
+  striker_basic_twin_palm: { kind: 'backdrop', desc: `ancient temple courtyard at twilight, two stone lanterns, the left one glowing blue and the right one glowing red, ${BACKDROP}` },
 
   // ---- ストライカーのクラス固有カード（キャラに依存しない絵） ----
   striker_basic_quickdraw: { kind: 'scene', desc: `close-up of a katana being drawn fast from its black sheath, bright flash of steel, red spark, dark background, ${STYLE}` },
@@ -51,4 +54,7 @@ export const CARD_ART_ACTORS = {
   enhancer_basic_defense: { hero: 'enhancer_lyra', sheet: 'guard', frame: 3 },
   striker_basic_calm_form: { hero: 'striker_shion', sheet: 'cast', frame: 3 },
   striker_basic_motion_form: { hero: 'striker_shion', sheet: 'attack', frame: 3 },
+  striker_basic_inch_strike: { hero: 'striker_shion', sheet: 'attack', frame: 2 },
+  striker_basic_crushing_fist: { hero: 'striker_shion', sheet: 'attack', frame: 4 },
+  striker_basic_twin_palm: { hero: 'striker_shion', sheet: 'skill', frame: 3 },
 }

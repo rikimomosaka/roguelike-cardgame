@@ -26,6 +26,9 @@ public sealed class ExpandedRewardCardCatalogTests
         // 2026-11-28: 転相拳士シオンの初期カード（静の型・動の型）。
         "striker_basic_calm_form",
         "striker_basic_motion_form",
+        "striker_basic_inch_strike",
+        "striker_basic_crushing_fist",
+        "striker_basic_twin_palm",
         "guardian_basic_foothold",
         "guardian_basic_defensive_form",
         "guardian_basic_cover_line",
@@ -137,10 +140,10 @@ public sealed class ExpandedRewardCardCatalogTests
         var approved = ApprovedBasicIds.Concat(ApprovedRewardIds).Concat(PhaseRewardIds)
             .Select(id => catalog.Cards[id])
             .ToArray();
-        Assert.Equal(90, approved.Length);
-        Assert.Equal(90, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(93, approved.Length);
+        Assert.Equal(93, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
         // 攻撃の基本・防御の基本はクラスごとに同名のカードがある（4 クラス × 2 種）。それ以外は名前が重複しない。
-        Assert.Equal(90 - 6, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(93 - 6, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
         Assert.All(approved, card =>
         {
             Assert.NotNull(card.UpgradedEffects);

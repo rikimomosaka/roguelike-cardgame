@@ -1,0 +1,63 @@
+{
+  "id": "striker_basic_twin_palm",
+  "name": "双掌打",
+  "displayName": null,
+  "poolKinds": [
+    "Basic"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [
+    "striker_shion"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-11-28T00:00:00Z",
+      "label": "shion-v1",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 6
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 6
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 8
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 8
+          }
+        ],
+        "abilities": [
+          {
+            "type": "finisher"
+          }
+        ],
+        "upgradedAbilities": [
+          {
+            "type": "finisher"
+          }
+        ]
+      }
+    }
+  ]
+}

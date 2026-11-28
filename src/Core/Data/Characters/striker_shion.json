@@ -62,45 +62,25 @@
       "comboGaugeCost": 7,
       "oncePerTurn": true,
       "usesPerTurn": 1,
-      "description": "位相なし：自身に8ブロック。位相を静にする。静：自身に12ブロック。手札の全カードに刻印【双極】する。動：エナジー+2。3枚引く。",
-      "effects": [],
+      "description": "自身に10ブロック。位相によって以下の効果を発動する。静：3枚引く。動：エナジー+3。",
+      "effects": [
+        {
+          "action": "block",
+          "scope": "self",
+          "amount": 10
+        }
+      ],
       "phaseEffects": {
-        "none": [
-          {
-            "action": "block",
-            "scope": "self",
-            "amount": 8
-          },
-          {
-            "action": "setPhase",
-            "scope": "self",
-            "amount": 0,
-            "name": "calm"
-          }
-        ],
         "calm": [
           {
-            "action": "block",
+            "action": "draw",
             "scope": "self",
-            "amount": 12
-          },
-          {
-            "action": "augmentCards",
-            "scope": "self",
-            "amount": 1,
-            "name": "bipolar",
-            "pile": "hand",
-            "select": "all"
+            "amount": 3
           }
         ],
         "motion": [
           {
             "action": "gainEnergy",
-            "scope": "self",
-            "amount": 2
-          },
-          {
-            "action": "draw",
             "scope": "self",
             "amount": 3
           }
@@ -109,16 +89,16 @@
     }
   ],
   "deck": [
+    "striker_basic_inch_strike",
     "striker_basic_attack",
     "striker_basic_attack",
     "striker_basic_defense",
     "striker_basic_defense",
-    "striker_basic_quickdraw",
-    "striker_basic_quickdraw",
-    "striker_basic_calm_form",
     "striker_basic_calm_form",
     "striker_basic_motion_form",
-    "striker_basic_motion_form"
+    "striker_basic_crushing_fist",
+    "striker_basic_crushing_fist",
+    "striker_basic_twin_palm"
   ],
   "attack": 6,
   "defense": 5
