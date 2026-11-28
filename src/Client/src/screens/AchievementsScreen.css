@@ -1150,3 +1150,57 @@
 .achievements__character-details--player > .achievements__character-deck > ul {
   align-content: start;
 }
+
+/* ---------- 名札（2026-11-29） ----------
+   立ち絵の枠（126px）より広い不透明な枠を、立ち絵の下端に重ねる。立ち絵の下の切れ目と余った下端を隠す。
+   名前の上に、クラス名（モンスターは種別）を小さく中央揃えで出す。 */
+.achievements__nameplate {
+  position: relative;
+  z-index: 3;
+  box-sizing: border-box;
+  width: 146px;
+  margin-top: -46px;
+  padding: 4px 6px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  border: 1px solid color-mix(in srgb, var(--character-accent) 70%, var(--border-dark));
+  border-radius: 3px;
+  background: linear-gradient(180deg, #2a1a10, #140b06);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 220, 160, 0.06);
+  text-align: center;
+}
+
+.achievements__nameplate-class {
+  font-family: var(--font-label);
+  font-size: 9px;
+  line-height: 1.2;
+  letter-spacing: 1px;
+  color: var(--character-accent);
+  white-space: nowrap;
+}
+
+.achievements__nameplate .achievements__character-name {
+  max-width: 100%;
+}
+
+/* 名札で立ち絵の下端が隠れた分、能力値（HP〜エナジー）を大きくして見やすくする。 */
+.achievements__character-summary .achievements__character-identity {
+  align-self: center;
+  width: 146px;
+}
+
+.achievements__character-summary .actor-stats {
+  gap: 3px;
+  font-size: 15px;
+}
+
+.achievements__character-summary .actor-stats__item {
+  padding: 2px 10px;
+  line-height: 1.2;
+}
+
+.achievements__character-summary .actor-stats__item dd {
+  font-size: 18px;
+}

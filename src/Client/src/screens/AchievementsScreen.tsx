@@ -507,16 +507,17 @@ function CharacterTile({ character, cardNames, onOpenDeck }: {
           {character.isDiscovered && image ? (
             <span className="achievements__character-glyph" aria-hidden="true" hidden>✦</span>
           ) : null}
-          {character.isDiscovered && character.kind === 'player' && characterClass ? (
-            <span className="achievements__character-class-badge">
-              {characterClassLabel(characterClass)}
-            </span>
-          ) : null}
         </div>
-        <div className="achievements__character-identity">
+        {/* 名札: 立ち絵の枠より広い不透明な枠を、立ち絵の下端に重ねる（立ち絵の下の切れ目を隠す）。クラス名は名前の上に小さく。 */}
+        <div className="achievements__nameplate">
+          {character.isDiscovered && character.kind === 'player' && characterClass ? (
+            <span className="achievements__nameplate-class">{characterClassLabel(characterClass)}</span>
+          ) : null}
           <strong className="achievements__character-name">
             {character.isDiscovered ? character.name : '???'}
           </strong>
+        </div>
+        <div className="achievements__character-identity">
           {character.isDiscovered && (
             <ActorStats
               className="achievements__character-stats"
@@ -1095,12 +1096,14 @@ function MonsterTile({ id, enemy, isDiscovered, cardNames, cardCatalog, onOpenDe
           <span className="achievements__character-glyph" aria-hidden="true" hidden={!!(shown && image)}>
             {shown ? '☠' : '?'}
           </span>
+        </div>
+        <div className="achievements__nameplate">
           {shown?.tier ? (
-            <span className="achievements__character-class-badge">{ENEMY_TIER_LABEL[shown.tier]}</span>
+            <span className="achievements__nameplate-class">{ENEMY_TIER_LABEL[shown.tier]}</span>
           ) : null}
+          <strong className="achievements__character-name">{shown ? shown.name : '???'}</strong>
         </div>
         <div className="achievements__character-identity">
-          <strong className="achievements__character-name">{shown ? shown.name : '???'}</strong>
           {shown && (
             <ActorStats
               className="achievements__character-stats"
