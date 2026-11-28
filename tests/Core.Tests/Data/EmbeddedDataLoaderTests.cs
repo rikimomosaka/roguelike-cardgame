@@ -35,7 +35,7 @@ public class EmbeddedDataLoaderTests
             Assert.Equal(poolClass == CardPoolClass.Striker ? 20 : 12, catalog.Cards.Values.Count(card =>
                 CardPoolRules.IsReward(card) && card.PoolClass == poolClass));
         }
-        Assert.Equal(25, catalog.Cards.Values.Count(CardPoolRules.IsBasic));
+        Assert.Equal(27, catalog.Cards.Values.Count(CardPoolRules.IsBasic));
         Assert.Equal(11, catalog.Cards.Values.Count(card =>
             card.EffectivePoolKinds.Count == 0 && !card.Id.StartsWith("enemy_", System.StringComparison.Ordinal)));
         // 敵の行動カードはトークンで、報酬・収集の対象外。

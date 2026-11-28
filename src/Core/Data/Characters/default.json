@@ -3,7 +3,7 @@
   "name": "残光剣士セラ",
   "characterClass": "Striker",
   "description": "0、1、2、3コストの攻撃列を組み、終撃で連撃を締め、残光でその軌跡をもう一度なぞる剣士。",
-  "traitDescription": "連閃：自身の最大コンボが4以上になった時、自身に残光1を付与する。1ターン1回。自身が終撃のカードを使用した時、このコンボ中の全てのアタックカードを保存する。",
+  "traitDescription": "残光の軌跡：終撃を使用したターン、残光によって再実行するアタックカードを、そのターン中に最後に使用した終撃を含むコンボ中の全てのアタックカードに拡張する。",
   "maxHp": 80,
   "startingGold": 99,
   "potionSlotCount": 3,
@@ -11,41 +11,26 @@
   "energyPerTurn": 3,
   "drawPerTurn": 5,
   "trait": {
-    "id": "chain_flash",
-    "name": "連閃",
-    "trigger": "OnComboReached",
-    "threshold": 4,
-    "usesPerTurn": 1,
-    "description": "自身の最大コンボが4以上になった時、自身に残光1を付与する。1ターン1回。自身が終撃のカードを使用した時、このコンボ中の全てのアタックカードを保存する。",
+    "id": "afterimage_trail",
+    "name": "残光の軌跡",
+    "trigger": "OnFinisherUsed",
+    "description": "終撃を使用したターン、残光によって再実行するアタックカードを、そのターン中に最後に使用した終撃を含むコンボ中の全てのアタックカードに拡張する。",
     "effects": [
       {
-        "action": "buff",
+        "action": "saveComboAttacks",
         "scope": "self",
-        "name": "afterimage",
-        "amount": 1
-      }
-    ],
-    "clauses": [
-      {
-        "trigger": "OnFinisherUsed",
-        "effects": [
-          {
-            "action": "saveComboAttacks",
-            "scope": "self",
-            "amount": 0
-          }
-        ]
+        "amount": 0
       }
     ]
   },
   "skills": [
     {
       "id": "tactical",
-      "name": "刃風展開",
+      "name": "瞬歩",
       "comboGaugeCost": 3,
       "oncePerTurn": true,
       "usesPerTurn": 1,
-      "description": "1枚引く。エナジー+1。自身に拡散1を付与する。",
+      "description": "1枚引く。エナジー+1。",
       "effects": [
         {
           "action": "draw",
@@ -56,21 +41,14 @@
           "action": "gainEnergy",
           "scope": "self",
           "amount": 1
-        },
-        {
-          "action": "buff",
-          "scope": "self",
-          "name": "omnistrike",
-          "amount": 1
         }
       ]
     },
     {
       "id": "ultimate",
-      "name": "一気呵成",
-      "comboGaugeCost": 6,
-      "oncePerTurn": true,
-      "usesPerTurn": 1,
+      "name": "残光乱舞",
+      "comboGaugeCost": 5,
+      "oncePerTurn": false,
       "description": "自身に元気1、残光1を付与する。",
       "effects": [
         {
@@ -91,15 +69,15 @@
     }
   ],
   "deck": [
+    "striker_basic_quickdraw",
     "striker_basic_attack",
     "striker_basic_attack",
     "striker_basic_defense",
     "striker_basic_defense",
-    "striker_basic_quickdraw",
-    "striker_basic_quickdraw",
+    "striker_basic_parry",
     "striker_basic_step",
-    "striker_basic_step",
-    "striker_basic_finishing_slash",
+    "striker_basic_kesa_slash",
+    "striker_basic_kesa_slash",
     "striker_basic_finishing_slash"
   ],
   "attack": 6,

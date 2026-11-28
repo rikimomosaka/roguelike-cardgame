@@ -1,0 +1,41 @@
+{
+  "id": "striker_basic_kesa_slash",
+  "name": "袈裟斬り",
+  "displayName": null,
+  "poolKinds": [
+    "Basic"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [
+    "default"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-11-29T00:00:00Z",
+      "label": "sera-v2",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 9
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 12
+          }
+        ]
+      }
+    }
+  ]
+}

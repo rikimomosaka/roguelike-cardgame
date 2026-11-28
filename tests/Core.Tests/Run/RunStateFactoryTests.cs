@@ -39,9 +39,12 @@ public class RunStateFactoryTests
         Assert.Equal(10, state.Deck.Length);
         Assert.Equal(2, state.Deck.Count(ci => ci.Id == "striker_basic_attack"));
         Assert.Equal(2, state.Deck.Count(ci => ci.Id == "striker_basic_defense"));
-        Assert.Equal(2, state.Deck.Count(ci => ci.Id == "striker_basic_quickdraw"));
-        Assert.Equal(2, state.Deck.Count(ci => ci.Id == "striker_basic_step"));
-        Assert.Equal(2, state.Deck.Count(ci => ci.Id == "striker_basic_finishing_slash"));
+        // 2026-11-29: セラの初期デッキ（0→1→2→3 コストの攻撃列と、防御の基本とは別の防御 1 枚）。
+        Assert.Equal(1, state.Deck.Count(ci => ci.Id == "striker_basic_quickdraw"));
+        Assert.Equal(1, state.Deck.Count(ci => ci.Id == "striker_basic_parry"));
+        Assert.Equal(1, state.Deck.Count(ci => ci.Id == "striker_basic_step"));
+        Assert.Equal(2, state.Deck.Count(ci => ci.Id == "striker_basic_kesa_slash"));
+        Assert.Equal(1, state.Deck.Count(ci => ci.Id == "striker_basic_finishing_slash"));
         Assert.Equal(3, state.PotionSlotCount);
         Assert.Equal(3, state.Potions.Length);
         Assert.All(state.Potions, p => Assert.Equal("", p));

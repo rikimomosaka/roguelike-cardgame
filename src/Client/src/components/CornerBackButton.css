@@ -1,0 +1,7 @@
+/* キャラクター選択画面の見出し（padding 24px 38px）の右上に置かれた「戻る」と同じ位置。 */
+.corner-back {
+  position: absolute;
+  top: 24px;
+  right: 38px;
+  z-index: 20;
+}

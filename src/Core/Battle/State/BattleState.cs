@@ -135,6 +135,12 @@ public sealed record BattleState(
     public ImmutableArray<PlayedCardEffectSnapshot> LastFinisherRecord { get; init; } =
         ImmutableArray<PlayedCardEffectSnapshot>.Empty;
 
+    /// <summary>
+    /// このターン、終撃のコンボを残光の記録に保存した（セラの特性）。true の間は、後のアタックで記録を上書きしない
+    /// （そのターン中に最後に使った終撃のコンボを再実行する）。ターン終了で false に戻る。
+    /// </summary>
+    public bool LastFinisherRecordLocked { get; init; }
+
     /// <summary>Compatibility mirror of armed primary-participant Contingencies.</summary>
     public ImmutableArray<ArmedContingency> ArmedContingencies { get; init; } =
         ImmutableArray<ArmedContingency>.Empty;

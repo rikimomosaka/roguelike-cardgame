@@ -84,7 +84,8 @@ public sealed class BattleControllerConcurrencyTests : IClassFixture<TempDataFac
             var hero = Assert.Single(
                 finalSession.State.Allies, actor => actor.DefinitionId == "hero");
             Assert.Equal(0, hero.GetStatus("strength"));
-            Assert.Equal(1, hero.GetStatus("omnistrike"));
+            // 戦技（瞬歩）は 1 枚引いてエナジー+1（拡散は付与しない、2026-11-29）。
+            Assert.Equal(0, hero.GetStatus("omnistrike"));
             Assert.True(hero.Block.Sum > 0);
         }
         finally

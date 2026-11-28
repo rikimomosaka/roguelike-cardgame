@@ -445,7 +445,7 @@ public static class CardTextFormatter
         "modifyCardCost" => DescribeModifyCardCost(e),
         "setPhase" => $"{PhaseOwnerPrefix(e)}位相を{PhaseJp(e.Name)}にする",
         "invertPhase" => $"{PhaseOwnerPrefix(e)}位相を[K:invert]する",
-        "saveComboAttacks" => "このコンボ中の全てのアタックカードを保存する",
+        "saveComboAttacks" => "[S:afterimage]によって再実行するアタックカードを、そのターン中に最後に使用した[K:finisher]を含むコンボ中の全てのアタックカードに拡張する",
         "augmentCards" => DescribeAugmentCards(e),
         // Phase 10.5.L1: relic 固有 action の自動文章化。formatter は battle 用と
         // 共有のため、relic action もここに併記する。

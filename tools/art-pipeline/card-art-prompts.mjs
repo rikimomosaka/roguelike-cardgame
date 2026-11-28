@@ -28,9 +28,12 @@ export const CARD_ART = {
   striker_basic_twin_palm: { kind: 'backdrop', desc: `ancient temple courtyard at twilight, two stone lanterns, the left one glowing blue and the right one glowing red, ${BACKDROP}` },
 
   // ---- ストライカーのクラス固有カード（キャラに依存しない絵） ----
-  striker_basic_quickdraw: { kind: 'scene', desc: `close-up of a katana being drawn fast from its black sheath, bright flash of steel, red spark, dark background, ${STYLE}` },
-  striker_basic_step: { kind: 'scene', desc: `close-up of armored boots stepping forward hard on a stone floor, dust burst, speed lines, ${STYLE}` },
-  striker_basic_finishing_slash: { kind: 'scene', desc: `two huge crossing crimson sword slash arcs forming an X, sparks and embers, dark night background, ${STYLE}` },
+  // セラの初期カードは全てセラが描かれた絵にする（2026-11-29。剣・足だけの絵から差し替え）。
+  striker_basic_quickdraw: { kind: 'backdrop', desc: `quiet moonlit shrine courtyard at night, stone lanterns, crimson spider lilies, ${BACKDROP}` },
+  striker_basic_step: { kind: 'backdrop', desc: `windswept rooftop at night under a full moon, distant town lights far below, ${BACKDROP}` },
+  striker_basic_finishing_slash: { kind: 'backdrop', desc: `burning battlefield at night, crimson sky with drifting embers, ruined stone walls, ${BACKDROP}` },
+  striker_basic_parry: { kind: 'backdrop', desc: `misty wooden bridge over a dark river at night, red paper lanterns, ${BACKDROP}` },
+  striker_basic_kesa_slash: { kind: 'backdrop', desc: `snowy mountain pass at night, falling snow, large crimson moon, ${BACKDROP}` },
   striker_common_step_in: { kind: 'scene', desc: `silhouette of an unknown swordsman dashing forward across a grass field at dawn, long speed lines, ${STYLE}` },
   striker_common_chain_fang: { kind: 'scene', desc: `two curved fang-shaped sword slash marks striking in a row, white and red energy, dark background, ${STYLE}` },
   striker_common_rising_break: { kind: 'scene', desc: `upward rising sword slash shockwave bursting from cracked ground, rocks flying up, ${STYLE}` },
@@ -49,6 +52,11 @@ export const CARD_ART = {
 export const CARD_ART_ACTORS = {
   striker_basic_attack: { hero: 'default', sheet: 'attack', frame: 2 },
   striker_basic_defense: { hero: 'default', sheet: 'guard', frame: 3 },
+  striker_basic_quickdraw: { hero: 'default', sheet: 'attack', frame: 5 },
+  striker_basic_step: { hero: 'default', sheet: 'attack', frame: 3 },
+  striker_basic_finishing_slash: { hero: 'default', sheet: 'skill', frame: 5 },
+  striker_basic_parry: { hero: 'default', sheet: 'guard', frame: 2 },
+  striker_basic_kesa_slash: { hero: 'default', sheet: 'attack_alt', frame: 1 },
   guardian_basic_attack: { hero: 'guardian_mireille', sheet: 'attack', frame: 2 },
   guardian_basic_defense: { hero: 'guardian_mireille', sheet: 'guard', frame: 3 },
   tactician_basic_attack: { hero: 'tactician_yuno', sheet: 'attack', frame: 2 },

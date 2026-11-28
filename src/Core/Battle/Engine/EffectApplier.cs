@@ -1807,7 +1807,8 @@ internal static class EffectApplier
             .Where(snapshot => snapshot.CardType == CardType.Attack)
             .ToImmutableArray();
         if (saved.IsEmpty) return (state, Array.Empty<BattleEvent>());
-        return (state with { LastFinisherRecord = saved }, Array.Empty<BattleEvent>());
+        // そのターン中は、後のアタックで記録を上書きしない（次の終撃では上書きする）。
+        return (state with { LastFinisherRecord = saved, LastFinisherRecordLocked = true }, Array.Empty<BattleEvent>());
     }
 
     // ---- setPhase / invertPhase（位相） ----

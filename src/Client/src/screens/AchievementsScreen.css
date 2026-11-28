@@ -272,6 +272,8 @@
 .achievements__scroll {
   flex: 1;
   overflow-y: auto;
+  /* スクロールバーの有無で中の幅（キャラ枠の幅）が変わらないよう、常に場所を取っておく。 */
+  scrollbar-gutter: stable;
   min-height: 0;
   /* Full cards may project their cost state 6px left and 5px upward. Keep a
      small safety pixel beyond both edges of this real clipping ancestor. */
@@ -1092,4 +1094,34 @@
 
 .achievements__tools {
   padding-block: 5px;
+}
+
+/* ---------- プレイヤーキャラの枠: 中の各項目の大きさも固定（2026-11-29） ----------
+   左上: 説明 / 右上: 特性 / 左下: 戦技 / 右下: 奥義 / 最下段: 初期デッキ。
+   文章が多くても枠は伸びず、それぞれの項目の中でスクロールする。 */
+.achievements__character-grid .achievements__character-details--player {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr);
+  align-content: stretch;
+  overflow: hidden;
+}
+
+.achievements__character-details--player > .achievements__character-section {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.achievements__character-details--player > .achievements__character-section > .achievements__character-section-body,
+.achievements__character-details--player > .achievements__character-deck > ul {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-mid) transparent;
+}
+
+.achievements__character-details--player > .achievements__character-deck > ul {
+  align-content: start;
 }

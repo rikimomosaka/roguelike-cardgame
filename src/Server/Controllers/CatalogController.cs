@@ -367,7 +367,7 @@ public sealed class CatalogController : ControllerBase
             CharacterTraitTrigger.OnMotionEntered =>
                 "自身の位相が[P:motion]になった時、",
             CharacterTraitTrigger.OnFinisherUsed =>
-                "自身が[K:finisher]のカードを使用した時、",
+                "[K:finisher]を使用したターン、",
             _ => string.Empty,
         };
         var effectText = CardTextFormatter.FormatEffectsWithKeywords(

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { CardArtHeroProvider, CardArtOwnerProvider } from '../components/CardArtOwner'
+import { CornerBackButton } from '../components/CornerBackButton'
 import { getBestiary } from '../api/bestiary'
 import { getHistory } from '../api/history'
 import type { BestiaryCharacterDto, BestiaryDto, EnemyCatalogEntryDto, EnemyTier, RunResultDto } from '../api/types'
@@ -158,6 +159,7 @@ export function AchievementsScreen({ accountId, onBack }: Props) {
   return (
     <main className="achievements">
       <div className="achievements__pattern" aria-hidden="true" />
+      <CornerBackButton onBack={onBack} />
       <div className="achievements__inner">
         <header className="achievements__header">
           <h1 className="achievements__title">❖ ARCHIVES ❖</h1>
@@ -530,7 +532,11 @@ function CharacterTile({ character, cardNames, onOpenDeck }: {
         </div>
       </div>
       {character.isDiscovered && character.kind === 'player' && (
-        <div className="achievements__character-details">
+        // 配置は固定: 左上に説明、右上に特性、左下に戦技、右下に奥義、最下段に初期デッキ（各枠の大きさも固定で、はみ出す分は枠内でスクロール）。
+        <div className="achievements__character-details achievements__character-details--player">
+          <CharacterTextSection label="キャラクター説明">
+            <p>{character.description}</p>
+          </CharacterTextSection>
           <CharacterTextSection label={`特性${character.traitName ? `：${character.traitName}` : ''}`}>
             {/* 戦技・奥義と同じく、キーワード・状態異常の補足を出せる書式付き文面で表示する。 */}
             <CharacterAbilityDescription text={
@@ -555,9 +561,6 @@ function CharacterTile({ character, cardNames, onOpenDeck }: {
               <CharacterAbilityDescription text={action.description} />
             </CharacterTextSection>
           ))}
-          <CharacterTextSection label="キャラクター説明">
-            <p>{character.description}</p>
-          </CharacterTextSection>
           <section className="achievements__character-section achievements__character-deck">
             <DeckHeading
               label={`初期デッキ ${character.deck?.length ?? 0}枚`}

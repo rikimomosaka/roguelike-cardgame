@@ -110,11 +110,21 @@ public sealed class BattleEngineCardAbilityRuntimeTests
                 ["default"] = new("default", "Sera", 70, 99, 3, new[] { "opening" }, Trait: trait),
             },
         };
-        var (seraOpening, _) = BattleEngine.PlayCard(state, 0, 0, 0, Rng(), seraCatalog);
+        var seraState = state with
+        {
+            Hand = state.Hand.Add(Instance(opening, "opening-2")),
+            Energy = 5,
+        };
+        var (seraOpening, _) = BattleEngine.PlayCard(seraState, 0, 0, 0, Rng(), seraCatalog);
         var (seraFinisher, _) = BattleEngine.PlayCard(seraOpening, 0, 0, 0, Rng(), seraCatalog);
         Assert.Equal(
             new[] { "opening", "finisher" },
             seraFinisher.LastFinisherRecord.Select(snapshot => snapshot.CardDefinitionId));
+        // そのターン中は、終撃の後のアタックで記録を上書きしない（残光はこのターン最後の終撃のコンボを再実行する）。
+        var (seraAfter, _) = BattleEngine.PlayCard(seraFinisher, 0, 0, 0, Rng(), seraCatalog);
+        Assert.Equal(
+            new[] { "opening", "finisher" },
+            seraAfter.LastFinisherRecord.Select(snapshot => snapshot.CardDefinitionId));
     }
 
     [Fact]

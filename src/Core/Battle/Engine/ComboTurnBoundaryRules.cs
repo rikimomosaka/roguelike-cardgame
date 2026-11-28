@@ -61,6 +61,7 @@ internal static class ComboTurnBoundaryRules
         ComboCarryoverPending = comboCarryoverPending,
         PlayedCardHistoryThisTurn = ImmutableArray<PlayedCardEffectSnapshot>.Empty,
         LastFinisherRecord = ImmutableArray<PlayedCardEffectSnapshot>.Empty,
+        LastFinisherRecordLocked = false,
         UsedCharacterSkillIdsThisTurn = ImmutableHashSet<string>.Empty,
         CharacterSkillUsesThisTurn = ImmutableDictionary<string, int>.Empty,
         CardUsesThisTurn = ImmutableDictionary<string, int>.Empty,

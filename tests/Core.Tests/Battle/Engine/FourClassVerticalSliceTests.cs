@@ -25,11 +25,12 @@ public sealed class FourClassVerticalSliceTests
         {
             "default",
             [
+                "striker_basic_quickdraw",
                 "striker_basic_attack", "striker_basic_attack",
                 "striker_basic_defense", "striker_basic_defense",
-                "striker_basic_quickdraw", "striker_basic_quickdraw",
-                "striker_basic_step", "striker_basic_step",
-                "striker_basic_finishing_slash", "striker_basic_finishing_slash",
+                "striker_basic_parry", "striker_basic_step",
+                "striker_basic_kesa_slash", "striker_basic_kesa_slash",
+                "striker_basic_finishing_slash",
             ]
         },
         {
@@ -109,14 +110,20 @@ public sealed class FourClassVerticalSliceTests
         Assert.Equal(0, afterTactical.ComboGauge);
         Assert.Equal(4, afterTactical.Energy);
         Assert.Equal(6, afterTactical.Hand.Length);
-        Assert.Equal(1, afterTactical.Allies[0].GetStatus(BattleStatusIds.Omnistrike));
+        // 2026-11-29: 戦技（瞬歩）は拡散を付与しない。奥義（残光乱舞）はゲージ 5・回数制限なし。
+        Assert.Equal(0, afterTactical.Allies[0].GetStatus(BattleStatusIds.Omnistrike));
 
-        var ultimateReady = StartBattle("default") with { ComboGauge = 6 };
+        var ultimateReady = StartBattle("default") with { ComboGauge = 10 };
         var (afterUltimate, _) = BattleEngine.UseCharacterSkill(
             ultimateReady, "ultimate", Catalog, Rng());
 
         Assert.Equal(1, afterUltimate.Allies[0].GetStatus(BattleStatusIds.Vigor));
         Assert.Equal(1, afterUltimate.Allies[0].GetStatus(BattleStatusIds.Afterimage));
+        Assert.Equal(5, afterUltimate.ComboGauge);
+        // 1 ターンに何度でも使える（ゲージが足りる限り）。
+        var (afterSecond, _) = BattleEngine.UseCharacterSkill(afterUltimate, "ultimate", Catalog, Rng());
+        Assert.Equal(2, afterSecond.Allies[0].GetStatus(BattleStatusIds.Vigor));
+        Assert.Equal(0, afterSecond.ComboGauge);
     }
 
     [Fact]

@@ -191,7 +191,7 @@ public class CatalogControllerTests : IClassFixture<TempDataFactory>
         Assert.Equal("Striker", def.GetProperty("characterClass").GetString());
         Assert.Equal(3, def.GetProperty("energyPerTurn").GetInt32());
         Assert.Equal(5, def.GetProperty("drawPerTurn").GetInt32());
-        Assert.Equal("連閃", def.GetProperty("traitName").GetString());
+        Assert.Equal("残光の軌跡", def.GetProperty("traitName").GetString());
         Assert.NotEmpty(def.GetProperty("deck").EnumerateArray());
         var runtimeDefinition = _factory.Services.GetRequiredService<DataCatalog>().Characters["default"];
         Assert.Equal(runtimeDefinition.Description, def.GetProperty("description").GetString());
@@ -208,7 +208,7 @@ public class CatalogControllerTests : IClassFixture<TempDataFactory>
         var skills = doc.RootElement.GetProperty("default").GetProperty("skills");
         var tactical = skills.EnumerateArray().Single(s => s.GetProperty("id").GetString() == "tactical");
 
-        Assert.Equal("刃風展開", tactical.GetProperty("name").GetString());
+        Assert.Equal("瞬歩", tactical.GetProperty("name").GetString());
         Assert.Equal(3, tactical.GetProperty("comboGaugeCost").GetInt32());
         Assert.True(tactical.GetProperty("oncePerTurn").GetBoolean());
         Assert.Equal(1, tactical.GetProperty("usesPerTurn").GetInt32());
@@ -216,7 +216,7 @@ public class CatalogControllerTests : IClassFixture<TempDataFactory>
         Assert.DoesNotContain("度だけ使用可能", description);
         Assert.Contains("[N:1]枚引く", description);
         Assert.Contains("エナジー+[N:1]", description);
-        Assert.Contains("[S:omnistrike]", description);
+        Assert.DoesNotContain("[S:omnistrike]", description);
     }
 
     [Fact]
@@ -228,9 +228,9 @@ public class CatalogControllerTests : IClassFixture<TempDataFactory>
         using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
 
         var striker = doc.RootElement.GetProperty("default").GetProperty("traitEffects").GetString();
-        Assert.Contains("最大コンボが[N:4]以上", striker);
-        Assert.Contains("[S:afterimage][N:1]", striker);
-        Assert.Contains("1ターンに[N:1]度だけ発動", striker);
+        Assert.Equal(
+            "[K:finisher]を使用したターン、[S:afterimage]によって再実行するアタックカードを、そのターン中に最後に使用した[K:finisher]を含むコンボ中の全てのアタックカードに拡張する。",
+            striker);
 
         var tactician = doc.RootElement.GetProperty("tactician_yuno").GetProperty("traitEffects").GetString();
         Assert.Contains("[K:contingency]が発動", tactician);

@@ -1,4 +1,5 @@
 // src/Client/src/screens/SettingsScreen.tsx
+import { CornerBackButton } from '../components/CornerBackButton'
 import { useAccount } from '../context/AccountContext'
 import { useAudio } from '../audio'
 import { usePresentationSettings, type MotionLevel, type UiScale } from '../presentation'
@@ -160,6 +161,7 @@ function SettingsScreenInner({ onBack, embedded }: InnerProps) {
   return (
     <main className={rootClass}>
       {!embedded && <div className="settings-screen__pattern" aria-hidden="true" />}
+      {!embedded && <CornerBackButton onBack={handleBack} />}
 
       <div className="settings-screen__content">
         {!embedded && (

@@ -1,5 +1,10 @@
 {
   "note": "tools/art-pipeline/compose-card-art.mjs が生成（指示文は card-art-prompts.mjs）",
-  "kind": "scene",
-  "seed": 1
+  "kind": "backdrop",
+  "seed": 1,
+  "actor": {
+    "hero": "default",
+    "sheet": "skill",
+    "frame": 5
+  }
 }

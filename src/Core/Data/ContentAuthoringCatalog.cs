@@ -55,6 +55,9 @@ public static class ContentAuthoringCatalog
             ["characterTraitTriggers:OnComboReached"] = "最大コンボ達成時",
             ["characterTraitTriggers:OnContingencyTriggered"] = "伏策発動後",
             ["characterTraitTriggers:OnResonanceConsumed"] = "共鳴発動後",
+            ["characterTraitTriggers:OnCalmTurnEnd"] = "静でターン終了時",
+            ["characterTraitTriggers:OnMotionEntered"] = "動になった時",
+            ["characterTraitTriggers:OnFinisherUsed"] = "終撃使用時",
 
             ["actions:attack"] = "攻撃", ["actions:block"] = "ブロック", ["actions:buff"] = "バフ",
             ["actions:debuff"] = "デバフ", ["actions:heal"] = "回復", ["actions:draw"] = "ドロー",

@@ -81,7 +81,8 @@ public static partial class BattleEngine
             // 全クラス共通: 解決を終えた最後のアタックカードを残光用に保存する
             // （残光は終撃なしでも「このターン最後の攻撃」を再実行できる）。
             // 終撃はこの後でコンボ中の全アタックカードに上書きする。
-            LastFinisherRecord = snapshot.CardType == CardType.Attack
+            // セラの特性で終撃のコンボを保存したターンは、後のアタックで上書きしない。
+            LastFinisherRecord = snapshot.CardType == CardType.Attack && !state.LastFinisherRecordLocked
                 ? ImmutableArray.Create(snapshot)
                 : state.LastFinisherRecord,
         };

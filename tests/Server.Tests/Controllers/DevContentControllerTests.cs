@@ -207,8 +207,8 @@ public sealed class DevContentControllerTests : IClassFixture<DevWebApplicationF
         Assert.NotEmpty(body.GetProperty("initialDeck").EnumerateArray());
         Assert.Equal(3, body.GetProperty("energyPerTurn").GetInt32());
         Assert.Equal(5, body.GetProperty("drawPerTurn").GetInt32());
-        Assert.Equal("連閃", body.GetProperty("traitName").GetString());
-        Assert.Equal("最大コンボ達成時", body.GetProperty("traitTrigger").GetString());
+        Assert.Equal("残光の軌跡", body.GetProperty("traitName").GetString());
+        Assert.Equal("終撃使用時", body.GetProperty("traitTrigger").GetString());
         Assert.Contains("[S:afterimage]", body.GetProperty("traitEffects").GetString());
     }
 

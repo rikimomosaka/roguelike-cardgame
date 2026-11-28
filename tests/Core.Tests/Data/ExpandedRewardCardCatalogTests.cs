@@ -29,6 +29,9 @@ public sealed class ExpandedRewardCardCatalogTests
         "striker_basic_inch_strike",
         "striker_basic_crushing_fist",
         "striker_basic_twin_palm",
+        // 2026-11-29: セラの初期カード（受け流し・袈裟斬り）。
+        "striker_basic_parry",
+        "striker_basic_kesa_slash",
         "guardian_basic_foothold",
         "guardian_basic_defensive_form",
         "guardian_basic_cover_line",
@@ -140,10 +143,10 @@ public sealed class ExpandedRewardCardCatalogTests
         var approved = ApprovedBasicIds.Concat(ApprovedRewardIds).Concat(PhaseRewardIds)
             .Select(id => catalog.Cards[id])
             .ToArray();
-        Assert.Equal(93, approved.Length);
-        Assert.Equal(93, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(95, approved.Length);
+        Assert.Equal(95, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
         // 攻撃の基本・防御の基本はクラスごとに同名のカードがある（4 クラス × 2 種）。それ以外は名前が重複しない。
-        Assert.Equal(93 - 6, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(95 - 6, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
         Assert.All(approved, card =>
         {
             Assert.NotNull(card.UpgradedEffects);
