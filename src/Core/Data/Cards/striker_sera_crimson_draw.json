@@ -1,0 +1,58 @@
+{
+  "id": "striker_sera_crimson_draw",
+  "name": "紅蓮抜刀",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [
+    "default"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-11-29T00:00:00Z",
+      "label": "セラ固有",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 0,
+        "keywords": [
+          "wild"
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 3
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1,
+            "maxComboMin": 2
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 5
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1,
+            "maxComboMin": 2
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "striker_shion_still_motion",
+  "name": "静動一如",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [
+    "striker_shion"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-11-29T00:00:00Z",
+      "label": "シオン固有",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 6
+          },
+          {
+            "action": "augmentCards",
+            "scope": "self",
+            "amount": 1,
+            "name": "bipolar",
+            "pile": "hand",
+            "select": "choose",
+            "cardCount": 1,
+            "cardTypeFilter": "Attack"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 9
+          },
+          {
+            "action": "augmentCards",
+            "scope": "self",
+            "amount": 1,
+            "name": "bipolar",
+            "pile": "hand",
+            "select": "choose",
+            "cardCount": 1,
+            "cardTypeFilter": "Attack"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "striker_sera_ext_afterglow_flash",
+  "name": "残光閃",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-11-29T00:00:00Z",
+      "label": "セラ拡張",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 5
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "afterimage",
+            "amount": 1,
+            "maxComboMin": 3
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 7
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "afterimage",
+            "amount": 1,
+            "maxComboMin": 3
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "striker_sera_ext_radiant_flash",
+  "name": "光芒一閃",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-11-29T00:00:00Z",
+      "label": "セラ拡張",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 2,
+        "abilities": [
+          {
+            "type": "finisher"
+          }
+        ],
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 14
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "afterimage",
+            "amount": 1,
+            "maxComboMin": 5
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 18
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "afterimage",
+            "amount": 1,
+            "maxComboMin": 5
+          }
+        ]
+      }
+    }
+  ]
+}

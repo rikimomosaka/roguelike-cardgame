@@ -56,6 +56,17 @@ public sealed class ExpandedRewardCardCatalogTests
         "striker_phase_quelling_shout",
     ];
 
+    // ストライカーのキャラ別カードプール（2026-11-29〜）: セラ拡張 6 枚（共通）・セラ固有 3 枚・シオン固有 3 枚。
+    private static readonly string[] CharacterPoolRewardIds =
+    [
+        "striker_sera_ext_afterglow_flash", "striker_sera_ext_scabbard_ring", "striker_sera_ext_swallow_return",
+        "striker_sera_ext_blade_gale", "striker_sera_ext_radiant_flash", "striker_sera_ext_afterglow_dance",
+        "striker_sera_crimson_draw", "striker_sera_hazy_afterglow", "striker_sera_afterglow_bloom",
+        "striker_shion_twin_qi_palm", "striker_shion_still_motion", "striker_shion_heaven_earth",
+    ];
+
+    private static readonly string[] ExtraStrikerRewardIds = PhaseRewardIds.Concat(CharacterPoolRewardIds).ToArray();
+
     private static readonly string[] ApprovedRewardIds =
     [
         "striker_common_step_in",
@@ -138,15 +149,15 @@ public sealed class ExpandedRewardCardCatalogTests
             .OrderBy(id => id, StringComparer.Ordinal);
 
         Assert.Equal(ApprovedBasicIds.OrderBy(id => id, StringComparer.Ordinal), basicIds);
-        Assert.Equal(ApprovedRewardIds.Concat(PhaseRewardIds).OrderBy(id => id, StringComparer.Ordinal), rewardIds);
+        Assert.Equal(ApprovedRewardIds.Concat(ExtraStrikerRewardIds).OrderBy(id => id, StringComparer.Ordinal), rewardIds);
 
-        var approved = ApprovedBasicIds.Concat(ApprovedRewardIds).Concat(PhaseRewardIds)
+        var approved = ApprovedBasicIds.Concat(ApprovedRewardIds).Concat(ExtraStrikerRewardIds)
             .Select(id => catalog.Cards[id])
             .ToArray();
-        Assert.Equal(95, approved.Length);
-        Assert.Equal(95, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(107, approved.Length);
+        Assert.Equal(107, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
         // 攻撃の基本・防御の基本はクラスごとに同名のカードがある（4 クラス × 2 種）。それ以外は名前が重複しない。
-        Assert.Equal(95 - 6, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(107 - 6, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
         Assert.All(approved, card =>
         {
             Assert.NotNull(card.UpgradedEffects);
@@ -173,7 +184,7 @@ public sealed class ExpandedRewardCardCatalogTests
             {
                 Assert.Equal(4, rewardCards.Count(card =>
                     card.PoolClass == poolClass && card.Rarity == rarity
-                    && !PhaseRewardIds.Contains(card.Id)));
+                    && !ExtraStrikerRewardIds.Contains(card.Id)));
             }
         }
 
@@ -185,7 +196,8 @@ public sealed class ExpandedRewardCardCatalogTests
                      CardPoolClass.Enhancer,
                  })
         {
-            Assert.Equal(3, rewardCards.Count(card =>
+            // ストライカーはセラ固有・シオン固有の 6 枚を足している。
+            Assert.Equal(poolClass == CardPoolClass.Striker ? 9 : 3, rewardCards.Count(card =>
                 card.PoolClass == poolClass &&
                 card.EffectiveEligibleCharacterIds.Count == 1));
         }

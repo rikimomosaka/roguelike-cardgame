@@ -1,0 +1,52 @@
+{
+  "id": "striker_sera_hazy_afterglow",
+  "name": "朧残光",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [
+    "default"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-11-29T00:00:00Z",
+      "label": "セラ固有",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 1,
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ],
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "afterimage",
+            "amount": 2
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 5
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "afterimage",
+            "amount": 2
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "striker_shion_heaven_earth",
+  "name": "天地返し",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [
+    "striker_shion"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-11-29T00:00:00Z",
+      "label": "シオン固有",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 2,
+        "abilities": [
+          {
+            "type": "finisher"
+          }
+        ],
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 10
+          },
+          {
+            "action": "invertPhase",
+            "scope": "self",
+            "amount": 0
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 14
+          },
+          {
+            "action": "invertPhase",
+            "scope": "self",
+            "amount": 0
+          }
+        ]
+      }
+    }
+  ]
+}

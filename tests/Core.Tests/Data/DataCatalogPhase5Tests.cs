@@ -61,10 +61,10 @@ public class DataCatalogPhase5Tests
             CardPoolRules.IsReward(c) && c.Rarity == RoguelikeCardGame.Core.Cards.CardRarity.Rare);
         int epic = cat.Cards.Values.Count(c =>
             CardPoolRules.IsReward(c) && c.Rarity == RoguelikeCardGame.Core.Cards.CardRarity.Epic);
-        // 位相カード 8 枚（ストライカー・コモン）を含む。
-        Assert.Equal(28, common);
-        Assert.Equal(20, rare);
-        Assert.Equal(20, epic);
+        // 位相カード 8 枚（ストライカー・コモン）とストライカーのキャラ別カード 12 枚（各レア度 4 枚）を含む。
+        Assert.Equal(32, common);
+        Assert.Equal(24, rare);
+        Assert.Equal(24, epic);
     }
 
     [Fact]

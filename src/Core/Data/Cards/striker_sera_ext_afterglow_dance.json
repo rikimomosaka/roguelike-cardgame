@@ -1,0 +1,42 @@
+{
+  "id": "striker_sera_ext_afterglow_dance",
+  "name": "残光の舞",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-11-29T00:00:00Z",
+      "label": "セラ拡張",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Power",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "afterimage",
+            "amount": 1,
+            "trigger": "OnTurnStart"
+          }
+        ],
+        "upgradedCost": 2,
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "afterimage",
+            "amount": 1,
+            "trigger": "OnTurnStart"
+          }
+        ]
+      }
+    }
+  ]
+}
