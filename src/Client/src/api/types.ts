@@ -178,6 +178,8 @@ export type RunStateDto = {
   pendingBattleEffects?: string[]
   /** この層の「？」マスの中身が見えているか。 */
   unknownRoomsRevealed?: boolean
+  /** 今の能力値（キャラの初期値 + レリック + イベントの補正）。 */
+  heroStats?: { attack: number; defense: number; energyPerTurn: number; drawPerTurn: number } | null
   activeRestPending: boolean
   activeRestCompleted: boolean
   relics: string[]

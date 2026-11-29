@@ -380,3 +380,35 @@
   font-size: 12px;
   letter-spacing: 2px;
 }
+
+/* 使用中のキャラのアイコン（HP バーの左）。立ち絵の顔のあたりを切り出す。 */
+.topbar__hero {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 1px solid var(--gold-deep);
+  border-radius: var(--radius-sm);
+  background: radial-gradient(circle at 50% 40%, rgba(150, 104, 58, 0.55), rgba(24, 14, 8, 0.95) 72%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  cursor: help;
+}
+.topbar__hero:focus-visible { outline: 2px solid var(--gold, #f3d79a); outline-offset: 1px; }
+.topbar__hero img {
+  /* 立ち絵（120×160）のうち、左上 (x0, y0) から 72×72 の範囲（顔のあたり）を 44×44 に縮めて見せる。 */
+  --hero-icon-x0: 40;
+  --hero-icon-y0: 22;
+  position: absolute;
+  left: calc(var(--hero-icon-x0) * -0.6111px);
+  top: calc(var(--hero-icon-y0) * -0.6111px);
+  width: 73.33px;
+  height: auto;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.topbar__hero[data-hero='default'] img { --hero-icon-x0: 44; --hero-icon-y0: 24; }
+.topbar__hero[data-hero='enhancer_lyra'] img { --hero-icon-x0: 38; --hero-icon-y0: 22; }
+.topbar__hero[data-hero='guardian_mireille'] img { --hero-icon-x0: 36; --hero-icon-y0: 24; }
+.topbar__hero[data-hero='striker_shion'] img { --hero-icon-x0: 42; --hero-icon-y0: 26; }
+.topbar__hero[data-hero='tactician_yuno'] img { --hero-icon-x0: 38; --hero-icon-y0: 22; }

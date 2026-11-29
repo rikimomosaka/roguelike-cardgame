@@ -7,7 +7,60 @@ import { RelicIcon } from './RelicIcon'
 import { useCardCatalog } from '../hooks/useCardCatalog'
 import { useRelicCatalog } from '../hooks/useRelicCatalog'
 import { systemIcon } from '../presentation/assets'
+import { useCharacterCatalog } from '../hooks/useCharacterCatalog'
+import { DEFAULT_CHARACTER_PORTRAIT, resolveCharacterPortrait } from '../presentation/playableCharacterVisuals'
+import { slotTooltipContent } from '../screens/battleScreen/PhaseMarks'
+import { useTooltipTarget } from './Tooltip'
 import './TopBar.css'
+
+/** 上部バー左端のキャラアイコンに出す、今のキャラの情報。 */
+export type TopBarHero = {
+  characterId: string
+  maxHp: number
+  /** 今の能力値（レリック・イベントの補正込み）。戦闘中は戦闘中の値。 */
+  stats?: { attack?: number; defense?: number; energyPerTurn?: number; drawPerTurn?: number } | null
+}
+
+/**
+ * 使用中のキャラのアイコン。カーソルを合わせると、戦闘中にキャラへカーソルを合わせた時と同じ説明
+ * （名前・HP・攻撃力/守備力・ドロー/エナジー・特性）を出す。
+ */
+function TopBarHeroIcon({ hero }: { hero: TopBarHero }) {
+  const { catalog } = useCharacterCatalog()
+  const entry = catalog?.[hero.characterId]
+  const content = slotTooltipContent({
+    name: entry?.name ?? hero.characterId,
+    hpMax: hero.maxHp,
+    stats: {
+      attack: hero.stats?.attack ?? entry?.attack,
+      defense: hero.stats?.defense ?? entry?.defense,
+      drawPerTurn: hero.stats?.drawPerTurn ?? entry?.drawPerTurn,
+      energyPerTurn: hero.stats?.energyPerTurn ?? entry?.energyPerTurn,
+    },
+    traitName: entry?.traitName ?? undefined,
+    traitDescription: entry?.traitEffects?.trim() || entry?.traitDescription?.trim() || undefined,
+  })
+  const tip = useTooltipTarget(content)
+  return (
+    <span
+      className="topbar__hero"
+      data-hero={hero.characterId}
+      tabIndex={0}
+      aria-label={`使用中のキャラクター ${entry?.name ?? hero.characterId}`}
+      {...tip}
+    >
+      <img
+        src={resolveCharacterPortrait(hero.characterId)}
+        alt=""
+        draggable={false}
+        onError={(event) => {
+          event.currentTarget.onerror = null
+          event.currentTarget.src = DEFAULT_CHARACTER_PORTRAIT
+        }}
+      />
+    </span>
+  )
+}
 
 // Tween a number from its previous value to the new value over `durationMs`.
 // Used for HP/Gold so changes count up/down visibly instead of snapping.
@@ -72,6 +125,8 @@ type Props = {
   playSeconds?: number
   /** Replay hit staging already supplies frame-by-frame HP values. */
   instantHp?: boolean
+  /** 左端に出す使用中のキャラ（省略時はアイコンを出さない）。 */
+  hero?: TopBarHero | null
 }
 
 function formatElapsed(totalSeconds: number): string {
@@ -124,6 +179,7 @@ export function TopBar({
   peekDisabled,
   playSeconds,
   instantHp = false,
+  hero = null,
 }: Props) {
   const [deckOpen, setDeckOpen] = useState(false)
   // Drag-scroll for the relics row. Long-press (mousedown) then drag horizontally.
@@ -171,6 +227,7 @@ export function TopBar({
 
   return (
     <div className="topbar" role="status">
+      {hero && <TopBarHeroIcon hero={hero} />}
       <span className="topbar__group topbar__hp" data-hp={hpState}>
         <span className="topbar__hp-track">
           <span className="topbar__hp-fill" style={{ width: `${hpPct}%` }} aria-hidden="true" />

@@ -733,6 +733,11 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
           peekActive={peekMap}
           peekDisabled={!activeBattle}
           playSeconds={snap.run.playSeconds + battleTicks}
+          hero={{
+            characterId: snap.run.characterId,
+            maxHp: liveMaxHp,
+            stats: snap.run.heroStats ?? null,
+          }}
         />
         <div className="map-screen__body" data-act={snap.run.currentAct}>
           <div className="map-screen__pattern" aria-hidden="true" />

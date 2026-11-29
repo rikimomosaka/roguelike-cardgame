@@ -4848,6 +4848,15 @@ export function BattleScreen({
         lv: hpLevel(heroActor.currentHp, heroActor.maxHp),
       }
     : { cur: 0, max: 0, lv: '0' as const }
+  // 上部バーのキャラアイコンに出す、戦闘中の能力値（攻撃力・守備力は主人公、ドロー・エナジーは戦闘の値）。
+  const battleHeroStats = heroActorRaw
+    ? {
+        attack: heroActorRaw.attackPower,
+        defense: heroActorRaw.defensePower,
+        energyPerTurn: primaryParticipant?.energyPerTurn ?? displayedState.energyPerTurn,
+        drawPerTurn: primaryParticipant?.drawPerTurn,
+      }
+    : null
   // Why: HP / relics / potions は TopBar に集約済 (battle__hud 撤去済)。
   // 旧 demo 用の hpPct / relicDemos / potionDemos は不要になったため削除。
 
@@ -5116,6 +5125,11 @@ export function BattleScreen({
         peekActive={false}
         peekDisabled={!onTogglePeek}
         playSeconds={snapshot.run.playSeconds}
+        hero={{
+          characterId: snapshot.run.characterId,
+          maxHp: heroHp.max,
+          stats: battleHeroStats ?? snapshot.run.heroStats ?? null,
+        }}
       />
       <div
         className={`battle${((slotAnim.hitIds?.length ?? 0) + (slotAnim.blockedIds?.length ?? 0)) > 0 ? ' is-impacting' : ''}`}

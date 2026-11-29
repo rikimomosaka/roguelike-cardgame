@@ -50,7 +50,12 @@ public sealed record RunStateDto(
 
     /// <summary>この層の「？」マスの中身が見えているか。</summary>
     public bool UnknownRoomsRevealed { get; init; }
+
+    /// <summary>今の能力値（キャラの初期値 + レリック + イベントの補正。次の戦闘だけの持ち越しは含めない）。</summary>
+    public HeroStatsDto? HeroStats { get; init; }
 }
+
+public sealed record HeroStatsDto(int Attack, int Defense, int EnergyPerTurn, int DrawPerTurn);
 
 public sealed record RunStatBonusesDto(int Attack, int Defense, int Energy, int Draw);
 
@@ -176,6 +181,7 @@ public static class RunSnapshotDtoMapper
                     .Select(effect => Core.Events.EventText.DescribeEffect(new Core.Events.EventEffect.NextBattle(effect), data))
                     .ToArray(),
             UnknownRoomsRevealed = s.UnknownRoomsRevealed,
+            HeroStats = ToHeroStats(s, data),
         };
         return new RunSnapshotDto(run, MapDtoMapper.From(map));
     }
@@ -224,6 +230,18 @@ public static class RunSnapshotDtoMapper
             reward.IsBossReward,
             reward.RerollUsed,
             rerollAvailable);
+    }
+
+    /// <summary>戦闘開始時に主人公へ入る値と同じ計算（BattleEngine.Start）。</summary>
+    private static HeroStatsDto? ToHeroStats(RunState s, DataCatalog data)
+    {
+        if (!data.TryGetCharacter(s.CharacterId, out var character)) return null;
+        var bonus = s.StatBonuses ?? RunStatBonuses.None;
+        return new HeroStatsDto(
+            System.Math.Max(0, PassiveModifiers.ApplyAttackPowerBonus(character.Attack, s, data) + bonus.Attack),
+            System.Math.Max(0, PassiveModifiers.ApplyDefensePowerBonus(character.Defense, s, data) + bonus.Defense),
+            System.Math.Max(0, PassiveModifiers.ApplyEnergyPerTurnBonus(character.EnergyPerTurn, s, data) + bonus.Energy),
+            System.Math.Max(0, PassiveModifiers.ApplyCardsDrawnPerTurnBonus(character.DrawPerTurn, s, data) + bonus.Draw));
     }
 
     private static EventInstanceDto? ToEventDto(RunState state, DataCatalog data) =>
