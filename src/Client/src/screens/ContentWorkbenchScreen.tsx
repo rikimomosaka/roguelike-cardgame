@@ -20,6 +20,9 @@ import { CardDesc } from '../components/CardDesc'
 import type { CardDescTerm } from '../components/CardDesc'
 import { useTooltipTarget } from '../components/Tooltip'
 import { StructuredJsonEditor, type ReferenceCatalog } from './dev/StructuredJsonEditor'
+import { CardArtPanel } from './dev/CardArtPanel'
+import { cardDisplay } from '../components/cardDisplay'
+import { useCardCatalog } from '../hooks/useCardCatalog'
 import { actorSheet, potionIcon, relicIcon } from '../presentation/assets'
 import { resolveCharacterPortrait } from '../presentation/playableCharacterVisuals'
 import './ContentWorkbenchScreen.css'
@@ -42,6 +45,17 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
   const [mode, setMode] = useState<EditorMode>('form')
   const [search, setSearch] = useState('')
   const [classFilter, setClassFilter] = useState('all')
+  const [typeFilter, setTypeFilter] = useState('all')
+  const [rarityFilter, setRarityFilter] = useState('all')
+  // 一覧の表示形式（文字の一覧 / ゲームと同じカードの並び）。ブラウザに覚えておく。
+  const [listView, setListView] = useState<'list' | 'cards'>(() => {
+    try { return localStorage.getItem('workbench.cardListView') === 'cards' ? 'cards' : 'list' } catch { return 'list' }
+  })
+  const changeListView = (next: 'list' | 'cards') => {
+    setListView(next)
+    try { localStorage.setItem('workbench.cardListView', next) } catch { /* 保存できなくても表示は切り替わる */ }
+  }
+  const { names: catalogCardNames, catalog: cardCatalog } = useCardCatalog()
   const [references, setReferences] = useState<ReferenceCatalog>({})
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
@@ -311,8 +325,11 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
         : kind === 'characters'
           ? item.characterClass === classFilter
           : true)
-    return matchesSearch && matchesClass
+    const matchesType = kind !== 'cards' || typeFilter === 'all' || item.cardType === typeFilter
+    const matchesRarity = kind !== 'cards' || rarityFilter === 'all' || String(item.rarity ?? '') === rarityFilter
+    return matchesSearch && matchesClass && matchesType && matchesRarity
   })
+  const galleryMode = kind === 'cards' && listView === 'cards'
   const groupedKinds = groupKinds(meta?.kinds ?? [])
   const classFilterOptions = kind === 'cards'
     ? (meta?.enums.cardPoolClasses ?? []).map(value => ({
@@ -354,7 +371,7 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
         ))}
       </nav>
 
-      <section className="content-workbench__body">
+      <section className={`content-workbench__body${galleryMode ? ' is-gallery' : ''}`}>
         <aside className="content-browser">
           <div className="content-browser__heading">
             <div>
@@ -379,6 +396,68 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
               </select>
             </label>
           )}
+          {kind === 'cards' && meta && (
+            <>
+              <label className="content-browser__class-filter">
+                <span>カード種別</span>
+                <select aria-label="カード種別で絞り込み" value={typeFilter} onChange={event => setTypeFilter(event.target.value)}>
+                  <option value="all">すべて</option>
+                  {meta.enums.cardTypes.map(value => (
+                    <option value={value} key={value}>{meta.enums.optionLabels[`cardTypes:${value}`] ?? value}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="content-browser__class-filter">
+                <span>レアリティ</span>
+                <select aria-label="レアリティで絞り込み" value={rarityFilter} onChange={event => setRarityFilter(event.target.value)}>
+                  <option value="all">すべて</option>
+                  {meta.enums.rarities.map(value => (
+                    <option value={String(value)} key={value}>{meta.enums.optionLabels[`rarities:${value}`] ?? value}</option>
+                  ))}
+                </select>
+              </label>
+              <div className="content-browser__view" role="group" aria-label="一覧の表示形式">
+                <button type="button" className={listView === 'list' ? 'is-active' : ''} onClick={() => changeListView('list')}>文字で一覧</button>
+                <button type="button" className={listView === 'cards' ? 'is-active' : ''} onClick={() => changeListView('cards')}>カードで一覧</button>
+              </div>
+            </>
+          )}
+          {galleryMode ? (
+            <div className="content-browser__gallery">
+              <p className="content-browser__gallery-hint">クリックでプレビュー、ダブルクリックで編集画面を開きます。</p>
+              <div className="content-browser__gallery-grid">
+                {filteredItems.map(item => {
+                  const disp = cardDisplay(item.id, cardCatalog, catalogCardNames[item.id] ?? item.name)
+                  return (
+                    <button
+                      type="button"
+                      data-content-id={item.id}
+                      className={`content-browser__gallery-card${item.id === selectedId ? ' is-active' : ''}`}
+                      onClick={() => selectDocument(item.id)}
+                      onDoubleClick={() => { selectDocument(item.id); changeListView('list') }}
+                      key={item.id}
+                      title={`${item.name}（${item.id}）`}
+                    >
+                      <Card
+                        cardId={item.id}
+                        name={disp.name}
+                        cost={disp.cost}
+                        type={disp.type}
+                        rarity={disp.rarity}
+                        poolClass={disp.poolClass ?? (item.poolClass ?? null)}
+                        description={disp.description}
+                        upgradedDescription={disp.upgradedDescription}
+                        upgraded={false}
+                      />
+                      <code>{item.id}</code>
+                      {item.hasOverride && <i>変更あり</i>}
+                    </button>
+                  )
+                })}
+              </div>
+              {filteredItems.length === 0 && <p className="content-browser__empty">該当するデータはありません。</p>}
+            </div>
+          ) : (
           <div className="content-browser__list">
             {filteredItems.map(item => (
               <button type="button" data-content-id={item.id} className={item.id === selectedId ? 'is-active' : ''} onClick={() => selectDocument(item.id)} key={item.id}>
@@ -388,6 +467,7 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
             ))}
             {filteredItems.length === 0 && <p className="content-browser__empty">該当するデータはありません。</p>}
           </div>
+          )}
         </aside>
 
         <section className="content-editor">
@@ -445,6 +525,9 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
         <aside className="content-inspector">
           <h2>ゲーム表示プレビュー</h2>
           {draft && meta ? <ContentPreview kind={kind} id={loaded?.id ?? ''} displayName={loaded?.name} document={draft} meta={meta} references={references} /> : <p>データを選択してください。</p>}
+          {kind === 'cards' && loaded && !meta?.readOnly && (
+            <CardArtPanel cardId={loaded.id} dirty={dirty} cards={references.cards} />
+          )}
           <div className="content-inspector__diagnostics">
             <h2>診断</h2>
             <dl>

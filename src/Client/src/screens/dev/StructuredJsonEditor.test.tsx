@@ -585,7 +585,7 @@ describe('StructuredJsonEditor', () => {
       />,
     )
 
-    expect(view.getByLabelText('所属カードプール')).toHaveDisplayValue('ストライカー（Striker）')
+    expect(view.getByLabelText('所属（枠の種類）')).toHaveDisplayValue('ストライカー（Striker）')
     expect(view.getByDisplayValue('報酬カード（Reward）')).toBeTruthy()
     expect(view.getByDisplayValue('見習い冒険者（default）')).toBeTruthy()
   })
@@ -612,6 +612,8 @@ describe('StructuredJsonEditor', () => {
       id: 'new_card',
       name: 'new card',
       poolKinds: [],
+      // 所属（枠の種類）は用途と独立なので残る。
+      poolClass: 'Striker',
       activeVersion: 'v1',
       versions: [],
     })
@@ -627,8 +629,8 @@ describe('StructuredJsonEditor', () => {
         contentKind="cards"
       />,
     )
-    expect(card.getByRole('option', { name: 'poolKinds(用途)' })).toBeTruthy()
-    expect(card.getByRole('option', { name: 'poolClass(所属カードプール)' })).toBeTruthy()
+    expect(card.getByRole('option', { name: 'poolKinds(用途（入手プール）)' })).toBeTruthy()
+    expect(card.getByRole('option', { name: 'poolClass(所属（枠の種類）)' })).toBeTruthy()
     expect(card.getByRole('option', { name: 'eligibleCharacterIds(取得可能キャラクター)' })).toBeTruthy()
     card.unmount()
 

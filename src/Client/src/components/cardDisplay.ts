@@ -40,7 +40,8 @@ export function cardDisplay(
   }
   return {
     name: entry.displayName ?? entry.name,
-    cost: entry.cost ?? 0,
+    // コストの無いカード（使用できない呪いなど）は X と表示する（戦闘中の表示と同じ）。
+    cost: entry.cost ?? 'X',
     type: TYPE_MAP[entry.cardType.toLowerCase()] ?? 'skill',
     rarity: rarityCodeFromNumber(entry.rarity),
     poolClass: entry.poolClass ?? null,

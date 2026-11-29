@@ -31,7 +31,13 @@ public sealed record DevContentSummary(
     bool HasOverride,
     string Revision,
     string? PoolClass = null,
-    string? CharacterClass = null);
+    string? CharacterClass = null)
+{
+    /// <summary>カードの種別（使用中バージョン）。カード以外は null。</summary>
+    public string? CardType { get; init; }
+    /// <summary>カードのレアリティ（使用中バージョン）。カード以外は null。</summary>
+    public int? Rarity { get; init; }
+}
 
 public sealed record DevContentDocument(
     string Kind,
@@ -104,7 +110,11 @@ public sealed class DevContentService
                 overrideJson is not null,
                 Revision(current),
                 ReadOptionalString(current, "poolClass"),
-                ReadOptionalString(current, "characterClass"));
+                ReadOptionalString(current, "characterClass"))
+            {
+                CardType = info.Id == "cards" ? ReadActiveSpecString(current, "cardType") : null,
+                Rarity = info.Id == "cards" ? ReadActiveSpecInt(current, "rarity") : null,
+            };
         }).ToArray();
     }
 
@@ -302,6 +312,37 @@ public sealed class DevContentService
         // 名前の無い文書（各層の報酬プール・開始レリックの act1 など）は、層の番号を日本語にする。
         var act = System.Text.RegularExpressions.Regex.Match(fallback, @"^act(\d+)$");
         return act.Success ? $"第{act.Groups[1].Value}層" : fallback;
+    }
+
+    /// <summary>バージョン付きデータ（カード）の使用中バージョンの spec から値を読む。</summary>
+    private static JsonElement? ActiveSpecProperty(JsonDocument doc, string propertyName)
+    {
+        var root = doc.RootElement;
+        if (!root.TryGetProperty("versions", out var versions) || versions.ValueKind != JsonValueKind.Array)
+            return root.TryGetProperty(propertyName, out var flat) ? flat : null;
+        string? active = root.TryGetProperty("activeVersion", out var activeEl) && activeEl.ValueKind == JsonValueKind.String
+            ? activeEl.GetString() : null;
+        JsonElement? chosen = null;
+        foreach (var version in versions.EnumerateArray())
+        {
+            chosen ??= version;
+            if (active is not null && version.TryGetProperty("version", out var v) && v.GetString() == active) { chosen = version; break; }
+        }
+        if (chosen is { } c && c.TryGetProperty("spec", out var spec) && spec.TryGetProperty(propertyName, out var value))
+            return value;
+        return null;
+    }
+
+    private static string? ReadActiveSpecString(string json, string propertyName)
+    {
+        using var doc = JsonDocument.Parse(json);
+        return ActiveSpecProperty(doc, propertyName) is { ValueKind: JsonValueKind.String } value ? value.GetString() : null;
+    }
+
+    private static int? ReadActiveSpecInt(string json, string propertyName)
+    {
+        using var doc = JsonDocument.Parse(json);
+        return ActiveSpecProperty(doc, propertyName) is { ValueKind: JsonValueKind.Number } value ? value.GetInt32() : null;
     }
 
     private static string? ReadOptionalString(string json, string propertyName)

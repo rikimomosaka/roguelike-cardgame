@@ -252,3 +252,42 @@
 .content-preview-event__choices { text-align: left; color: #f3d79a; font-size: 12px; padding-left: 20px; margin: 6px 0 10px; }
 .content-preview-event__try { padding: 6px 12px; border: 1px solid #a07a3c; background: #2a1c0e; color: #f3d79a; cursor: pointer; }
 .content-preview-event__try:hover { background: #3a2814; }
+
+/* カード一覧の表示形式の切り替えと、カードで並べる一覧（ゲームと同じ見た目）。 */
+.content-browser__view { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 9px; }
+.content-browser__view button { font-size: 11px; padding: 5px 4px; }
+.content-browser__view button.is-active { border-color: #d69b34; color: #f3d79a; background: #2a1c0e; }
+.content-workbench__body.is-gallery { grid-template-columns: minmax(0, 1fr) clamp(310px, 24vw, 460px); }
+.content-workbench__body.is-gallery .content-editor { display: none; }
+.content-browser__gallery { flex: 1; min-height: 0; overflow: auto; margin-top: 10px; }
+.content-browser__gallery-hint { color: #8f7952; font-size: 11px; margin: 0 0 8px; }
+.content-browser__gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px 8px; }
+.content-browser__gallery-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border: 1px solid transparent; background: transparent; cursor: pointer; }
+.content-browser__gallery-card:hover { border-color: #604420; background: #1a120b; }
+.content-browser__gallery-card.is-active { border-color: #d69b34; background: #231709; }
+.content-browser__gallery-card code { color: #8f7952; font-size: 9px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.content-browser__gallery-card i { color: #e0a542; font-size: 9px; font-style: normal; }
+
+/* カードイラスト欄。 */
+.card-art-panel { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #604420; text-align: left; }
+.card-art-panel h3 { color: #efc96e; font-size: 14px; margin: 0 0 6px; }
+.card-art-panel__spec { color: #a88e62; font-size: 11px; line-height: 1.6; margin: 0 0 8px; }
+.card-art-panel code { color: #f3d79a; font-size: 10px; word-break: break-all; }
+.card-art-panel__empty { color: #c9b48d; font-size: 12px; }
+.card-art-panel__list { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 10px; }
+.card-art-panel__list li { display: grid; grid-template-columns: 212px minmax(0, 1fr); gap: 10px; align-items: start; }
+.card-art-panel__list img { width: 212px; height: 160px; image-rendering: pixelated; border: 1px solid #48331c; background: #0d0b09; }
+.card-art-panel__missing { width: 212px; height: 160px; display: grid; place-items: center; color: #8f7952; border: 1px dashed #48331c; font-size: 11px; }
+.card-art-panel__meta { display: grid; gap: 4px; font-size: 11px; color: #c9b48d; }
+.card-art-panel__meta strong { color: #f3d79a; }
+.card-art-panel__meta button { justify-self: start; margin-top: 4px; font-size: 11px; padding: 4px 10px; }
+.card-art-panel__actions { display: grid; gap: 8px; font-size: 11px; color: #a88e62; }
+.card-art-panel__actions label { display: grid; gap: 3px; }
+.card-art-panel__actions select, .card-art-panel__actions input { width: 100%; color: #f0e4c7; background: #0d0b09; border: 1px solid #4f3c25; padding: 5px 6px; }
+.card-art-panel__copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.card-art-panel__warn { color: #e0a542; font-size: 11px; }
+.card-art-panel__status { color: #c9b48d; font-size: 11px; }
+.card-art-panel__error { color: #ff8a7a; font-size: 11px; white-space: pre-wrap; }
+@media (max-width: 1180px) {
+  .content-workbench__body.is-gallery .content-browser { grid-column: 1 / -1; }
+}

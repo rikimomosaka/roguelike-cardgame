@@ -59,6 +59,9 @@ export type DevContentSummary = {
   revision: string
   poolClass?: CardPoolClass | null
   characterClass?: CharacterClass | null
+  /** カードの種別・レアリティ（使用中バージョン）。 */
+  cardType?: string | null
+  rarity?: number | null
 }
 
 export type DevContentDocument = {
