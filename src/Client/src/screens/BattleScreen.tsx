@@ -5127,6 +5127,7 @@ export function BattleScreen({
         playSeconds={snapshot.run.playSeconds}
         hero={{
           characterId: snapshot.run.characterId,
+          controllerLabel: accountId,
           maxHp: heroHp.max,
           stats: battleHeroStats ?? snapshot.run.heroStats ?? null,
         }}

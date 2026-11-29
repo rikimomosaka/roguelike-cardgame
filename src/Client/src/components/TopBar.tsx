@@ -17,6 +17,8 @@ import './TopBar.css'
 export type TopBarHero = {
   characterId: string
   maxHp: number
+  /** 操作しているアカウント（戦闘中のキャラの説明と同じく、名前の後ろに括弧で出す）。 */
+  controllerLabel?: string | null
   /** 今の能力値（レリック・イベントの補正込み）。戦闘中は戦闘中の値。 */
   stats?: { attack?: number; defense?: number; energyPerTurn?: number; drawPerTurn?: number } | null
 }
@@ -30,6 +32,7 @@ function TopBarHeroIcon({ hero }: { hero: TopBarHero }) {
   const entry = catalog?.[hero.characterId]
   const content = slotTooltipContent({
     name: entry?.name ?? hero.characterId,
+    controllerLabel: hero.controllerLabel ?? undefined,
     hpMax: hero.maxHp,
     stats: {
       attack: hero.stats?.attack ?? entry?.attack,

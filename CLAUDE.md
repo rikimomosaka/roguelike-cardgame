@@ -16,6 +16,8 @@ cd src/Client && npm run dev
 dotnet test
 ```
 
+友達に URL で遊んでもらう: `toolsshare.cmd`（[docs/current-sharing.md](docs/current-sharing.md)）。
+
 ### テスト実行の注意
 
 - フロントのテスト（`npx vitest run` / `npx playwright test`）は **大文字ドライブのパス（`C:\...`）から**実行する。

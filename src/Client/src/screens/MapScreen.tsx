@@ -735,6 +735,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
           playSeconds={snap.run.playSeconds + battleTicks}
           hero={{
             characterId: snap.run.characterId,
+            controllerLabel: accountId,
             maxHp: liveMaxHp,
             stats: snap.run.heroStats ?? null,
           }}

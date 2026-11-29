@@ -18,12 +18,19 @@ public sealed class DataCatalogProvider
 {
     private readonly IWebHostEnvironment _env;
     private readonly string _overrideRoot;
+    /// <summary>
+    /// 開発環境以外でも開発用の上書き（data-local/dev-overrides）を読むか。共有用の環境（Share）で、
+    /// 開発機能は無効のまま、管理画面で調整したデータで遊んでもらうために使う（読むだけで書き換えない）。
+    /// </summary>
+    private readonly bool _useDevOverrides;
     private readonly ConcurrentDictionary<(string Kind, string Id), string> _authoringBases = new();
     private volatile Snapshot _current;
 
-    public DataCatalogProvider(IWebHostEnvironment env)
+    public DataCatalogProvider(IWebHostEnvironment env, IConfiguration? configuration = null)
     {
         _env = env;
+        _useDevOverrides = env.IsDevelopment()
+            || configuration?.GetValue<bool>("DataCatalog:UseDevOverrides") == true;
         _overrideRoot = Path.Combine(env.ContentRootPath, "..", "..", "data-local", "dev-overrides");
         _current = BuildSnapshot();
     }
@@ -53,7 +60,7 @@ public sealed class DataCatalogProvider
 
     private Snapshot BuildSnapshot(string? candidateKind = null, string? candidateId = null, string? candidateJson = null)
     {
-        if (!_env.IsDevelopment())
+        if (!_useDevOverrides)
         {
             var embeddedMap = MapGenerationConfigLoader.LoadAct1();
             return new Snapshot(EmbeddedDataLoader.LoadCatalog(), embeddedMap);

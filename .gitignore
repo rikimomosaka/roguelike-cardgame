@@ -51,3 +51,8 @@ playwright-report/
 # dotnet test の出力先（--artifacts-path）。誤ってコミットしないように。
 **/artifacts/
 !art/
+
+# 共有（tools/share.ps1）: 友達のアカウント・セーブ、cloudflared 本体、ログ
+src/Server/data-share/
+tools/share/bin/
+tmp/share/

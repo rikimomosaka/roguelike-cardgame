@@ -1,0 +1,138 @@
+﻿# ゲームを友達に URL で遊んでもらうための共有スクリプト（無料・Cloudflare Quick Tunnel）。
+#
+# 使い方（リポジトリ直下で。または tools\share.cmd をダブルクリック）:
+#   powershell -ExecutionPolicy Bypass -File tools\share.ps1
+#   powershell -ExecutionPolicy Bypass -File tools\share.ps1 -LocalOnly   # 公開せず自分の PC だけで確認
+#   powershell -ExecutionPolicy Bypass -File tools\share.ps1 -NoBuild     # 前回のビルドをそのまま使う
+#
+# やること:
+#   1. サーバーを「Share」環境でビルド・起動する（開発用の API は無効。データ管理画面で調整したデータは読む）。
+#      友達のアカウント・セーブは src/Server/data-share/ に保存する（開発用の data-local とは別）。
+#   2. クライアントを本番ビルドし、vite preview で出す（DEBUG ボタン・開発メニューは本番ビルドで消える）。
+#   3. Cloudflare Quick Tunnel で https://〜.trycloudflare.com の URL を付ける（アカウント不要・無料）。
+#      URL は起動するたびに変わる。表示された URL を友達に送る。
+#   この窓を閉じるか Ctrl+C で、サーバー・クライアント・トンネルをまとめて止める（公開も終わる）。
+param(
+  [switch]$LocalOnly,
+  [switch]$NoBuild,
+  [int]$ServerPort = 5450,
+  [int]$ClientPort = 5451
+)
+
+$ErrorActionPreference = 'Stop'
+$Root = Split-Path -Parent $PSScriptRoot
+$Work = Join-Path $Root 'tmp\share'
+$BinDir = Join-Path $PSScriptRoot 'share\bin'
+$ServerOut = Join-Path $Work 'server'
+$Cloudflared = Join-Path $BinDir 'cloudflared.exe'
+New-Item -ItemType Directory -Force -Path $Work, $BinDir | Out-Null
+
+function Write-Step($text) { Write-Host "`n== $text" -ForegroundColor Cyan }
+
+function Test-PortFree([int]$port) {
+  -not (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)
+}
+
+foreach ($port in @($ServerPort, $ClientPort)) {
+  if (-not (Test-PortFree $port)) {
+    throw "ポート $port が使用中です。前回の共有が残っていないか確認してください（tools\share-stop.ps1 で止められます）。"
+  }
+}
+
+# --- cloudflared（初回だけ公式の GitHub リリースから取得。インストール不要の単体の実行ファイル） ---
+if (-not $LocalOnly -and -not (Test-Path $Cloudflared)) {
+  Write-Step 'cloudflared を取得しています（初回のみ）'
+  $url = 'https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe'
+  Invoke-WebRequest -Uri $url -OutFile $Cloudflared -UseBasicParsing
+}
+
+# --- ビルド ---
+if (-not $NoBuild) {
+  Write-Step 'サーバーをビルドしています'
+  dotnet build (Join-Path $Root 'src\Server\Server.csproj') -c Release -o $ServerOut --nologo -v q
+  if ($LASTEXITCODE -ne 0) { throw 'サーバーのビルドに失敗しました。' }
+
+  Write-Step 'クライアントを本番ビルドしています'
+  Push-Location (Join-Path $Root 'src\Client')
+  try {
+    npx vite build --logLevel warn
+    if ($LASTEXITCODE -ne 0) { throw 'クライアントのビルドに失敗しました。' }
+  } finally { Pop-Location }
+}
+
+$procs = @()
+try {
+  # --- サーバー（Share 環境） ---
+  Write-Step "サーバーを起動しています（http://localhost:$ServerPort）"
+  $serverLog = Join-Path $Work 'server.log'
+  $procs += Start-Process -FilePath 'dotnet' -PassThru -WindowStyle Hidden `
+    -WorkingDirectory (Join-Path $Root 'src\Server') `
+    -RedirectStandardOutput $serverLog -RedirectStandardError (Join-Path $Work 'server.err.log') `
+    -ArgumentList @((Join-Path $ServerOut 'Server.dll'), '--urls', "http://localhost:$ServerPort",
+                    '--environment', 'Share', '--contentRoot', (Join-Path $Root 'src\Server'))
+
+  # --- クライアント（本番ビルドを vite preview で。/api はサーバーへ中継） ---
+  Write-Step "クライアントを起動しています（http://localhost:$ClientPort）"
+  $env:VITE_API_TARGET = "http://localhost:$ServerPort"
+  $procs += Start-Process -FilePath 'cmd.exe' -PassThru -WindowStyle Hidden `
+    -WorkingDirectory (Join-Path $Root 'src\Client') `
+    -RedirectStandardOutput (Join-Path $Work 'client.log') -RedirectStandardError (Join-Path $Work 'client.err.log') `
+    -ArgumentList @('/c', 'npx', 'vite', 'preview', '--port', "$ClientPort", '--strictPort', '--host', '127.0.0.1')
+
+  # 起動待ち
+  $deadline = (Get-Date).AddSeconds(60)
+  while ((Get-Date) -lt $deadline) {
+    try {
+      $ok = (Invoke-WebRequest -Uri "http://127.0.0.1:$ClientPort/api/v1/catalog/characters" -UseBasicParsing -TimeoutSec 3).StatusCode -eq 200
+      if ($ok) { break }
+    } catch { Start-Sleep -Milliseconds 800 }
+  }
+  if ((Get-Date) -ge $deadline) { throw "起動を確認できませんでした。$Work のログを確認してください。" }
+  Write-Host "ローカルで起動しました: http://localhost:$ClientPort" -ForegroundColor Green
+
+  if ($LocalOnly) {
+    Write-Host "`n-LocalOnly のため公開はしていません。確認が終わったら Enter で止めます。" -ForegroundColor Yellow
+    [void](Read-Host)
+    return
+  }
+
+  # --- トンネル ---
+  Write-Step 'Cloudflare のトンネルを開いています'
+  $tunnelLog = Join-Path $Work 'tunnel.log'
+  if (Test-Path $tunnelLog) { Remove-Item $tunnelLog -Force }
+  $procs += Start-Process -FilePath $Cloudflared -PassThru -WindowStyle Hidden `
+    -RedirectStandardError $tunnelLog -RedirectStandardOutput (Join-Path $Work 'tunnel.out.log') `
+    -ArgumentList @('tunnel', '--no-autoupdate', '--url', "http://127.0.0.1:$ClientPort")
+
+  $publicUrl = $null
+  $deadline = (Get-Date).AddSeconds(60)
+  while (-not $publicUrl -and (Get-Date) -lt $deadline) {
+    Start-Sleep -Milliseconds 700
+    if (Test-Path $tunnelLog) {
+      $m = Select-String -Path $tunnelLog -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' -AllMatches -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+      if ($m) { $publicUrl = $m.Matches[0].Value }
+    }
+  }
+  if (-not $publicUrl) { throw "トンネルの URL を取得できませんでした。$tunnelLog を確認してください。" }
+  Set-Content -Path (Join-Path $Work 'url.txt') -Value $publicUrl -Encoding UTF8
+
+  Write-Host "`n===============================================" -ForegroundColor Green
+  Write-Host " 共有 URL: $publicUrl" -ForegroundColor Green
+  Write-Host "===============================================" -ForegroundColor Green
+  Write-Host ' ・友達にはこの URL を送ってください（起動するたびに変わります）。'
+  Write-Host ' ・送る前に、自分の端末でこの URL を開いて遊べることを確かめてください。'
+  Write-Host ' ・公開をやめるときは、この窓で Enter を押すか、窓を閉じてください。'
+  [void](Read-Host "`n公開中... Enter で終了")
+}
+finally {
+  Write-Step '止めています'
+  foreach ($p in $procs) {
+    if ($p -and -not $p.HasExited) {
+      # cmd 経由の vite など、子プロセスごと止める。
+      & taskkill /PID $p.Id /T /F 2>$null | Out-Null
+    }
+  }
+  Remove-Item Env:VITE_API_TARGET -ErrorAction SilentlyContinue
+  Write-Host '停止しました。' -ForegroundColor Yellow
+}
