@@ -1,3 +1,4 @@
+import { useSoundEnabled } from './soundSwitch'
 import {
   createContext,
   useCallback,
@@ -80,10 +81,12 @@ export function AudioProvider({ children, engine: providedEngine }: AudioProvide
     saveStatus,
   } = useAudioSettings(accountId)
   const settings = persistedSettings ?? DEFAULT_AUDIO_SETTINGS
+  // 音の全体スイッチがオフの間は、マスター音量を 0 として鳴らさない（音量バーの値はそのまま保存する）。
+  const soundEnabled = useSoundEnabled()
 
   useEffect(() => {
-    engine.setSettings(settings)
-  }, [engine, settings])
+    engine.setSettings(soundEnabled ? settings : { ...settings, master: 0 })
+  }, [engine, settings, soundEnabled])
 
   useEffect(() => {
     if (destroyTimerRef.current !== null) {

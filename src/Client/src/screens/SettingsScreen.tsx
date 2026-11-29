@@ -1,7 +1,9 @@
 // src/Client/src/screens/SettingsScreen.tsx
+import { useRef, useState } from 'react'
 import { CornerBackButton } from '../components/CornerBackButton'
 import { useAccount } from '../context/AccountContext'
 import { useAudio } from '../audio'
+import { setSoundEnabled, useSoundEnabled } from '../audio/soundSwitch'
 import { usePresentationSettings, type MotionLevel, type UiScale } from '../presentation'
 import './SettingsScreen.css'
 
@@ -126,6 +128,19 @@ function SettingsScreenInner({ onBack, embedded }: InnerProps) {
     flushSettings,
     saveStatus,
   } = useAudio()
+  // 音の全体スイッチ（既定オフ）。見出し「▸ AUDIO」を 2 秒以内に 7 回押すと欄が出る。
+  const soundEnabled = useSoundEnabled()
+  const [soundSwitchVisible, setSoundSwitchVisible] = useState(false)
+  const audioTitleTapsRef = useRef<number[]>([])
+  function handleAudioTitleTap() {
+    const now = Date.now()
+    const taps = [...audioTitleTapsRef.current.filter(time => now - time < 2000), now]
+    audioTitleTapsRef.current = taps
+    if (taps.length >= 7) {
+      audioTitleTapsRef.current = []
+      setSoundSwitchVisible(true)
+    }
+  }
   const {
     settings: presentation,
     systemReducedMotion,
@@ -174,9 +189,19 @@ function SettingsScreenInner({ onBack, embedded }: InnerProps) {
         <div className="settings-screen__body">
           <section className="settings-screen__section">
             <div className="settings-screen__section-title">
-              <span>▸ AUDIO</span>
+              {/* デバッグ用の隠し操作: 見出しを素早く 7 回押すと、音の全体スイッチの欄が出る。 */}
+              <span onClick={handleAudioTitleTap}>▸ AUDIO</span>
               <span className="settings-screen__section-title-sub">音量設定</span>
             </div>
+            {(soundSwitchVisible || soundEnabled) && (
+              <ChoiceRow<'on' | 'off'>
+                label="SOUND (DEBUG)"
+                ariaLabel="音の全体スイッチ（デバッグ用）"
+                value={soundEnabled ? 'on' : 'off'}
+                options={[{ value: 'off', label: 'OFF' }, { value: 'on', label: 'ON' }]}
+                onChange={(v) => setSoundEnabled(v === 'on')}
+              />
+            )}
             {!settingsLoaded ? (
               <p className="settings-screen__placeholder-inline">読み込み中…</p>
             ) : (
