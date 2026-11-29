@@ -493,7 +493,7 @@ describe('BattleScreen character skill integration', () => {
     const actionResponse: BattleActionResponseDto = {
       state: after,
       steps: [
-        // 特性（静でターンを終えた時）の発動 → 手札のアタックに双極 → 次のターン。
+        // 特性（静でターンを終えた時）の発動 → 手札のアタックに双究 → 次のターン。
         { event: { ...ev('TurnStart', 0, null), kind: 'ParticipantReadyChanged' as const, note: 'player:0' }, snapshotAfter: after },
         { event: { ...ev('TurnStart', 0, null), kind: 'ResolutionStarted' as const, note: 'turn=1' }, snapshotAfter: after },
         { event: { ...ev('TurnStart', 0, null), kind: 'EndTurn' as const }, snapshotAfter: after },

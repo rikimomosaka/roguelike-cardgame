@@ -61,6 +61,10 @@ public readonly record struct AttackPool
 
     public AttackPool Add(AttackHit hit) => new(Hits.Add(hit));
 
+    /// <summary>全ヒットの対象を付け替える（対象の切り替えで、予約済みの単体アタックも新しい対象に向ける）。</summary>
+    public AttackPool Retarget(string targetInstanceId) =>
+        new(Hits.Select(hit => hit with { TargetInstanceId = targetInstanceId }).ToImmutableArray());
+
     /// <summary>
     /// Keeps the first <paramref name="count"/> hits in their original order.
     /// Used when an immediate trigger temporarily appends attacks to a pool and

@@ -71,6 +71,7 @@ public static class ContentAuthoringCatalog
             ["actions:modifyCardCost"] = "カードコスト変更", ["actions:setPhase"] = "位相変更", ["actions:invertPhase"] = "位相反転", ["actions:augmentCards"] = "カードに能力付与", ["actions:saveComboAttacks"] = "コンボ中のアタックを保存", ["actions:gainMaxHp"] = "最大HP増加",
             ["actions:gainGold"] = "ゴールド獲得", ["actions:healHp"] = "HP回復",
             ["actions:energyPerTurnBonus"] = "ターン開始エナジー補正",
+            ["actions:attackPowerBonus"] = "攻撃力補正", ["actions:defensePowerBonus"] = "守備力補正",
             ["actions:cardsDrawnPerTurnBonus"] = "ターンドロー枚数補正",
             ["actions:goldRewardMultiplier"] = "ゴールド報酬倍率", ["actions:shopPriceMultiplier"] = "商店価格倍率",
             ["actions:rewardCardChoicesBonus"] = "報酬カード候補数補正",
@@ -166,7 +167,7 @@ public static class ContentAuthoringCatalog
         "gainMaxHp", "gainGold", "healHp", "energyPerTurnBonus",
         "cardsDrawnPerTurnBonus", "goldRewardMultiplier", "shopPriceMultiplier",
         "rewardCardChoicesBonus", "rewardRerollAvailable", "unknownTileWeightDelta",
-        "restHealBonus",
+        "restHealBonus", "attackPowerBonus", "defensePowerBonus",
     });
 
     public static IReadOnlyList<string> Triggers { get; } = Array.AsReadOnly(new[]

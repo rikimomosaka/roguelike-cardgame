@@ -12,7 +12,7 @@ using Xunit;
 
 namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 
-/// <summary>カード使用時の位相の判定（効果の前）と双極のエナジー。</summary>
+/// <summary>カード使用時の位相の判定（効果の前）と双究のエナジー。</summary>
 public sealed class PhasePlayCardTests
 {
     private static IRng Rng() => new FakeRng(new int[64], new double[16]);
@@ -118,7 +118,7 @@ public sealed class PhasePlayCardTests
     [Fact]
     public void MotionHero_PlaysBipolarAttack_GainsOneEnergy_AndClearsBipolar()
     {
-        // 何度付いても双極は 1 つ（エナジーも 1）。
+        // 何度付いても双究は 1 つ（エナジーも 1）。
         var state = WithHero(ActorPhase.Motion, Card("strike", "s1").AddKeyword("bipolar", 2)) with { Energy = 3 };
 
         var (after, events) = BattleEngine.PlayCard(state, 0, 0, 0, Rng(), Catalog());
@@ -133,7 +133,7 @@ public sealed class PhasePlayCardTests
     [Fact]
     public void CalmHero_PlaysBipolarAttack_NoEnergy_LosesBipolar_AndBecomesNone()
     {
-        // 動以外で使っても双極は消える（エナジーは増えない）。
+        // 動以外で使っても双究は消える（エナジーは増えない）。
         var state = WithHero(ActorPhase.Calm, Card("strike", "s1").AddKeyword("bipolar", 2)) with { Energy = 3 };
 
         var (after, events) = BattleEngine.PlayCard(state, 0, 0, 0, Rng(), Catalog());

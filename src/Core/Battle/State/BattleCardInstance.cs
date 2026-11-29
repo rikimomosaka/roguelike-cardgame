@@ -49,7 +49,7 @@ public sealed record BattleCardInstance(
         ?? CardPoolClass.Universal;
 
     /// <summary>
-    /// 後から足された能力（双極など）。null は旧データで、空として扱う。
+    /// 後から足された能力（双究など）。null は旧データで、空として扱う。
     /// コスト変更と同じくカード個体について領域を移動し、戦闘終了で消える。
     /// </summary>
     public ImmutableArray<CardAugment>? Augments { get; init; }

@@ -11,9 +11,23 @@ public class ActStartRelicPoolsTests
     {
         var cat = EmbeddedDataLoader.LoadCatalog();
         Assert.NotNull(cat.ActStartRelicPools);
-        Assert.Equal(5, cat.ActStartRelicPools![1].Length);
+        // 第1層は能力値のレリック 7 種（2026-11-29〜）。
+        Assert.Equal(7, cat.ActStartRelicPools![1].Length);
         Assert.Equal(5, cat.ActStartRelicPools[2].Length);
         Assert.Equal(5, cat.ActStartRelicPools[3].Length);
+    }
+
+    [Fact]
+    public void Act1_start_relics_are_rare_and_change_stats()
+    {
+        var cat = EmbeddedDataLoader.LoadCatalog();
+        var statActions = new[] { "attackPowerBonus", "defensePowerBonus", "energyPerTurnBonus", "cardsDrawnPerTurnBonus", "gainMaxHp" };
+        foreach (var id in cat.ActStartRelicPools![1])
+        {
+            var relic = cat.Relics[id];
+            Assert.Equal(RoguelikeCardGame.Core.Cards.CardRarity.Rare, relic.Rarity);
+            Assert.All(relic.Effects, effect => Assert.Contains(effect.Action, statActions));
+        }
     }
 
     [Fact]

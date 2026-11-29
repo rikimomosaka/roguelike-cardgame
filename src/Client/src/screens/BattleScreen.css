@@ -3175,7 +3175,7 @@ html[data-motion='off'] .battle__slot.has-phase:not(.has-aura):not(.is-targeted)
   filter: drop-shadow(0 0 1px var(--phase-color)) drop-shadow(0 -2px 3px var(--phase-soft));
 }
 
-/* カードに能力（双極など）が付く瞬間: 白く飛ぶほど強く光り（文字が読めない）、光が最大の間に付与後の見た目へ差し替わり、
+/* カードに能力（双究など）が付く瞬間: 白く飛ぶほど強く光り（文字が読めない）、光が最大の間に付与後の見た目へ差し替わり、
    光が引くと新しい文字が見える（BattleScreen の CardAugmented。差し替えは全体の 45% の時点）。
    コントラストを下げてから明るくして、カード全体をほぼ白にする。位置は transform で並べているので filter だけを動かす。 */
 .hand > .card.is-augmenting {

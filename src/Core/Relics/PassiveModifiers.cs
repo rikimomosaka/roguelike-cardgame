@@ -34,6 +34,22 @@ public static class PassiveModifiers
         return Math.Max(0, @base + SumPassiveBonus("cardsDrawnPerTurnBonus", s, catalog));
     }
 
+    /// <summary>主人公の攻撃力（戦闘開始時）。下限 0。</summary>
+    public static int ApplyAttackPowerBonus(int @base, RunState s, DataCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(s);
+        ArgumentNullException.ThrowIfNull(catalog);
+        return Math.Max(0, @base + SumPassiveBonus("attackPowerBonus", s, catalog));
+    }
+
+    /// <summary>主人公の守備力（戦闘開始時）。下限 0。</summary>
+    public static int ApplyDefensePowerBonus(int @base, RunState s, DataCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(s);
+        ArgumentNullException.ThrowIfNull(catalog);
+        return Math.Max(0, @base + SumPassiveBonus("defensePowerBonus", s, catalog));
+    }
+
     public static int ApplyRewardCardChoicesBonus(int @base, RunState s, DataCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(s);

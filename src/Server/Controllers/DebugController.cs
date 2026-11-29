@@ -92,6 +92,28 @@ public sealed class DebugController : ControllerBase
         return Ok(RunSnapshotDtoMapper.From(next, map, _data));
     }
 
+    /// <summary>開発用: 今のマスで指定の敵編成と戦闘を始める（イベント中なら終わらせる）。</summary>
+    [HttpPost("battle")]
+    public async Task<IActionResult> ForceBattle([FromBody] DebugBattleRequestDto body, CancellationToken ct)
+    {
+        if (!_env.IsDevelopment()) return NotFound();
+        if (body is null || string.IsNullOrWhiteSpace(body.EncounterId)) return BadRequest();
+        if (!TryAcc(out var accountId, out var err)) return err!;
+        if (!_data.Encounters.ContainsKey(body.EncounterId))
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: $"敵編成なし: {body.EncounterId}");
+        var s = await _saves.TryLoadAsync(accountId, ct);
+        if (s is null || s.Progress != RunProgress.InProgress)
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "進行中のランなし");
+        if (s.ActiveBattle is not null || s.ActiveReward is not null || s.ActiveMerchant is not null
+            || s.ActiveRestPending || s.ActiveActStartRelicChoice is not null)
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "他の画面の途中のため、戦闘を始められません。");
+        var next = Core.Battle.BattlePlaceholder.StartEncounter(s with { ActiveEvent = null }, body.EncounterId, _data)
+            with { SavedAtUtc = DateTimeOffset.UtcNow };
+        await _saves.SaveAsync(accountId, next, ct);
+        var map = _runStart.RehydrateMap(next.RngSeed, next.CurrentAct);
+        return Ok(RunSnapshotDtoMapper.From(next, map, _data));
+    }
+
     private bool TryAcc(out string id, out IActionResult? err)
     {
         id = string.Empty; err = null;

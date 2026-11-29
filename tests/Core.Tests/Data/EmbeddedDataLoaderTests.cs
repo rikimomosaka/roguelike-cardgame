@@ -218,12 +218,12 @@ public class EmbeddedDataLoaderTests
     public void All_relic_JSONs_load_with_implemented_field()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
-        Assert.Equal(44, catalog.Relics.Count);
+        Assert.Equal(49, catalog.Relics.Count);
         // Every embedded relic is now usable; placeholders are rejected by the
         // production-data validator before the catalog reaches reward pools.
         var trueCount = catalog.Relics.Values.Count(r => r.Implemented);
         var falseCount = catalog.Relics.Values.Count(r => !r.Implemented);
-        Assert.Equal(44, trueCount);
+        Assert.Equal(49, trueCount);
         Assert.Equal(0, falseCount);
     }
 

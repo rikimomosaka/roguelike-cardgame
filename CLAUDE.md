@@ -73,8 +73,8 @@ roguelike-cardgame/
   - 先制行動（`openingActions`）は通常デッキと独立し、戦闘開始時の処理がすべて終わった後・プレイヤーの操作の直前に、敵 → 味方の順で使う（攻撃も可。使ったカードはどの山にも入らない）。
   - 行動デッキは原則 10 枚・ドロー = エナジー・行動カードは 1 コスト（0 コストは臨戦態勢だけ）・固有行動は雑魚 1／強敵 2／ボス 3 種（2026-11-28）。
   - 提案書 §5 の未決事項は、ユーザーの回答なしに仕様化しない。実装した部分は `current-*` 仕様書へ移す。
-- **位相（静・動）・双極・カードの後付け能力**（2026-11-26 実装）: [docs/current-phase-spec.md](docs/current-phase-spec.md)。
-  位相のダメージ（2026-11-29〜）: 静はアタックで与える・受けるとも 0.5 倍、動は 1.5 倍。位相が無くなることは「解除」と書く。静のターン終了の双極付与は転相拳士シオン（`striker_shion`）の特性。
+- **位相（静・動）・双究・カードの後付け能力**（2026-11-26 実装）: [docs/current-phase-spec.md](docs/current-phase-spec.md)。
+  位相のダメージ（2026-11-29〜）: 静はアタックで与える・受けるとも 0.5 倍、動は 1.5 倍。位相が無くなることは「解除」と書く。静のターン終了の双究付与は転相拳士シオン（`striker_shion`）の特性。
   位相を踏み倒す効果（動のまま非アタックを使える等）は作らない。
 - **キャラクター・カードの現行一覧**: [docs/current-characters-and-class-cards.md](docs/current-characters-and-class-cards.md)（組込データから作成）。
   キーワード能力（乗勢・終撃・再演・伏策など）は [docs/current-class-card-abilities-spec.md](docs/current-class-card-abilities-spec.md)。

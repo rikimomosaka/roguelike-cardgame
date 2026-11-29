@@ -116,7 +116,7 @@ public static class PhaseRules
 
     /// <summary>
     /// 静のターン終了（手札を捨てる前に呼ぶ）。持ち主が静で、特性に「静でターンを終えた時」
-    /// （OnCalmTurnEnd）があればその効果を出す（転相拳士シオンの手札の全アタックへの双極など）。
+    /// （OnCalmTurnEnd）があればその効果を出す（転相拳士シオンの手札の全アタックへの双究など）。
     /// 静の位相そのものはターン終了時に何もしない（2026-11-28 に受けるダメージ軽減へ変更）。
     /// </summary>
     public static BattleState ApplyCalmTurnEnd(

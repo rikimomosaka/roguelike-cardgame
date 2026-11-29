@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using RoguelikeCardGame.Core.Battle.State;
 
 namespace RoguelikeCardGame.Core.Battle.Engine;
@@ -14,7 +15,10 @@ public static partial class BattleEngine
     public static BattleState SetTarget(BattleState state, ActorSide side, int slotIndex)
     {
         RejectIfParticipantReady(state, participantId: null, "SetTarget");
-        var next = SetTargetCore(state, side, slotIndex);
+        var actorId = !state.Participants.IsDefaultOrEmpty
+            ? state.Participants[0].ActorInstanceId
+            : state.Allies.FirstOrDefault(a => a.DefinitionId == "hero")?.InstanceId;
+        var next = SetTargetCore(state, side, slotIndex, actorId);
         if (!next.Participants.IsDefaultOrEmpty)
         {
             next = BattleParticipantAccess.CommitRootToParticipant(
@@ -29,12 +33,12 @@ public static partial class BattleEngine
         ActorSide side,
         int slotIndex)
     {
-        if (!BattleParticipantAccess.TryGet(state, participantId, out _))
+        if (!BattleParticipantAccess.TryGet(state, participantId, out var participant))
             throw new InvalidOperationException(
                 $"Battle participant '{participantId}' does not exist.");
         RejectIfParticipantReady(state, participantId, "SetTarget");
         var projected = BattleParticipantAccess.ProjectToRoot(state, participantId);
-        var processed = SetTargetCore(projected, side, slotIndex);
+        var processed = SetTargetCore(projected, side, slotIndex, participant.ActorInstanceId);
         var committed = BattleParticipantAccess.CommitRootToParticipant(
             processed, participantId);
         return IncrementActionRevision(committed);
@@ -43,7 +47,8 @@ public static partial class BattleEngine
     private static BattleState SetTargetCore(
         BattleState state,
         ActorSide side,
-        int slotIndex)
+        int slotIndex,
+        string? actorInstanceId)
     {
         if (state.Phase != BattlePhase.PlayerInput)
             throw new InvalidOperationException(
@@ -60,8 +65,22 @@ public static partial class BattleEngine
             throw new InvalidOperationException(
                 $"slot {side}[{slotIndex}] is dead and cannot be targeted");
 
-        return side == ActorSide.Ally
-            ? state with { TargetAllyIndex = slotIndex }
-            : state with { TargetEnemyIndex = slotIndex };
+        if (side == ActorSide.Ally)
+            return state with { TargetAllyIndex = slotIndex };
+
+        // 単体アタックは READY 時点で選んでいる敵に当たる（2026-11-29〜）。このターンに予約済みの
+        // 自分の単体アタックも、新しい対象に付け替える。味方 CPU・召喚の予約はそれぞれの対象のまま。
+        var targeted = state with { TargetEnemyIndex = slotIndex };
+        if (actorInstanceId is null) return targeted;
+        var newTargetId = pool[slotIndex].InstanceId;
+        int actorIndex = -1;
+        for (int i = 0; i < targeted.Allies.Length; i++)
+            if (targeted.Allies[i].InstanceId == actorInstanceId) { actorIndex = i; break; }
+        if (actorIndex < 0 || targeted.Allies[actorIndex].AttackSingle.Hits.IsEmpty) return targeted;
+        var actor = targeted.Allies[actorIndex];
+        return targeted with
+        {
+            Allies = targeted.Allies.SetItem(actorIndex, actor with { AttackSingle = actor.AttackSingle.Retarget(newTargetId) }),
+        };
     }
 }

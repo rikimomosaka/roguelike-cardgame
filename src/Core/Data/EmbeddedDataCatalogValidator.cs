@@ -79,6 +79,8 @@ internal static class EmbeddedDataCatalogValidator
     {
         "energyPerTurnBonus",
         "cardsDrawnPerTurnBonus",
+        "attackPowerBonus",
+        "defensePowerBonus",
         "rewardCardChoicesBonus",
         "restHealBonus",
         "goldRewardMultiplier",

@@ -1,27 +1,34 @@
 {
-    "id":  "act1_start_03",
-    "name":  "ストーンフロッグ",
-    "displayName":  null,
-    "activeVersion":  "v1",
-    "versions":  [
-                     {
-                         "version":  "v1",
-                         "createdAt":  "2026-05-02T03:29:22Z",
-                         "label":  "original",
-                         "spec":  {
-                                      "rarity":  1,
-                                      "description":  "じっと佇む石の蛙。眺めているだけで、不思議と疲れが抜けていく。",
-                                      "effects":  [
-                                                      {
-                                                          "action":  "cardsDrawnPerTurnBonus",
-                                                          "scope":   "self",
-                                                          "target":  null,
-                                                          "amount":  1,
-                                                          "trigger": "Passive"
-                                                      }
-                                                  ],
-                                      "implemented":  true
-                                  }
-                     }
-                 ]
+  "id": "act1_start_03",
+  "name": "ストーンフロッグ",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-11-29T00:00:00Z",
+      "label": "第1層の開始レリック（能力値）",
+      "spec": {
+        "rarity": 2,
+        "description": "気の抜けた顔を見ると、こちらの疲れも抜けていく。",
+        "effects": [
+          {
+            "action": "defensePowerBonus",
+            "scope": "self",
+            "target": null,
+            "amount": -2,
+            "trigger": "Passive"
+          },
+          {
+            "action": "cardsDrawnPerTurnBonus",
+            "scope": "self",
+            "target": null,
+            "amount": 1,
+            "trigger": "Passive"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
 }

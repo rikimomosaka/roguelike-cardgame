@@ -1,0 +1,34 @@
+{
+  "id": "act1_start_10",
+  "name": "分厚い盾革",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-11-29T00:00:00Z",
+      "label": "第1層の開始レリック（能力値）",
+      "spec": {
+        "rarity": 2,
+        "description": "重すぎて振り回せないが、何でも受け止める。",
+        "effects": [
+          {
+            "action": "defensePowerBonus",
+            "scope": "self",
+            "target": null,
+            "amount": 2,
+            "trigger": "Passive"
+          },
+          {
+            "action": "attackPowerBonus",
+            "scope": "self",
+            "target": null,
+            "amount": -2,
+            "trigger": "Passive"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
+}

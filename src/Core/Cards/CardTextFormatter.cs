@@ -102,7 +102,7 @@ public static class CardTextFormatter
 
     /// <summary>
     /// カード定義のキーワードの後ろに、カード個体へ後から足されたキーワードを並べる。
-    /// 後付けは "id|+" / "id|+数"（数は 2 以上のとき。表示は「双極」「双極2」で、刻印の印として背景色が付く）。
+    /// 後付けは "id|+" / "id|+数"（数は 2 以上のとき。表示は「双究」「双究2」で、刻印の印として背景色が付く）。
     /// 定義と同じ ID は数を合算して 1 つにする。
     /// </summary>
     private static IReadOnlyList<string>? MergeAugmentedKeywords(
@@ -621,12 +621,12 @@ public static class CardTextFormatter
     };
 
     /// <summary>
-    /// 例: 「手札の選んだアタック[N:1]枚に[K:enhance]【[K:bipolar]】する」。数が 2 以上なら【[K:bipolar|2]】（表示は双極2）。
+    /// 例: 「手札の選んだアタック[N:1]枚に[K:enhance]【[K:bipolar]】する」。数が 2 以上なら【[K:bipolar|2]】（表示は双究2）。
     /// 対象の言い方は modifyCardCost（選んだ／ランダムな／全）に合わせる。
     /// </summary>
     private static string DescribeAugmentCards(CardEffect e)
     {
-        // 上限のあるキーワード（双極は 1）は、上限を超える数を書かない。
+        // 上限のあるキーワード（双究は 1）は、上限を超える数を書かない。
         int shown = CardKeywords.MaxCount(e.Name ?? "") is { } max ? System.Math.Min(e.Amount, max) : e.Amount;
         string keyword = shown >= 2 ? $"[K:{e.Name ?? "?"}|{shown}]" : $"[K:{e.Name ?? "?"}]";
         string enhance = $"[K:enhance]【{keyword}】する";
@@ -799,7 +799,9 @@ public static class CardTextFormatter
         return eff.Action switch
         {
             "energyPerTurnBonus"          => $"ターン開始時のエナジー回復量{sign}{n}。",
-            "cardsDrawnPerTurnBonus"      => $"ターン開始時の手札枚数 {sign}{n}",
+            "cardsDrawnPerTurnBonus"      => $"ターン開始時のドロー枚数{sign}{n}。",
+            "attackPowerBonus"            => $"攻撃力{sign}{n}。",
+            "defensePowerBonus"           => $"守備力{sign}{n}。",
             "goldRewardMultiplier"        => $"[T:OnBattleEnd]のゴールド報酬 {sign}{n}%。",
             "shopPriceMultiplier"         => $"ショップ価格 {sign}{n}%",
             "rewardCardChoicesBonus"      => $"カード報酬選択肢{sign}{n}。",

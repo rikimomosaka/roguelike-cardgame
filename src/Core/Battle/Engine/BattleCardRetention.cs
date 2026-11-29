@@ -12,8 +12,8 @@ public static class BattleCardRetention
 {
     /// <summary>
     /// 表示用の予測: このカードがターン終了時に手札に残るか。
-    /// 持ち主が「静でターンを終えると手札の全アタックに双極」の特性を持ち（ownerAugmentsAttacksInCalm）静なら、
-    /// 手札のアタックはターン終了時に双極を得てから残るので、まだ双極が無くても残ると見なす。
+    /// 持ち主が「静でターンを終えると手札の全アタックに双究」の特性を持ち（ownerAugmentsAttacksInCalm）静なら、
+    /// 手札のアタックはターン終了時に双究を得てから残るので、まだ双究が無くても残ると見なす。
     /// </summary>
     public static bool RetainsAtTurnEnd(
         BattleCardInstance card,
@@ -23,7 +23,7 @@ public static class BattleCardRetention
         ShouldRetain(card, definition, ownerPhase)
         || (ownerAugmentsAttacksInCalm && ownerPhase == ActorPhase.Calm && definition.CardType == CardType.Attack);
 
-    /// <param name="ownerPhase">カードの持ち主の位相。静なら双極付きのカードも残る。</param>
+    /// <param name="ownerPhase">カードの持ち主の位相。静なら双究付きのカードも残る。</param>
     public static bool ShouldRetain(
         BattleCardInstance card,
         CardDefinition definition,

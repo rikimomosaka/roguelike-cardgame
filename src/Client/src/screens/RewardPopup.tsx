@@ -171,7 +171,6 @@ export function RewardPopup(p: Props) {
     >
       <div className="rw-feedback" aria-live="polite" aria-atomic="true">
         {pending && <span role="status">報酬を受け取っています…</span>}
-        {!pending && justClaimed && <span>受け取りました</span>}
       </div>
       {actionError && <p className="rw-error" role="alert">{actionError}</p>}
       <ul className="rw-list" aria-busy={pending !== null}>

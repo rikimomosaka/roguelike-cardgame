@@ -54,9 +54,12 @@ public static partial class BattleEngine
             OwnerPlayerSlot = 0,
             OwnerActorInstanceId = "hero_inst",
             // 基礎攻撃力・守備力はキャラクター定義の初期値（永続補正は今後追加）。
-            AttackPower = Math.Max(0, (catalog.TryGetCharacter(run.CharacterId, out var heroCharacter)
-                ? heroCharacter.Attack : 0) + startBonuses.Attack),
-            DefensePower = Math.Max(0, (heroCharacter?.Defense ?? 0) + startBonuses.Defense),
+            // 基礎値 + レリックの補正（attackPowerBonus / defensePowerBonus）+ イベント等の補正。
+            AttackPower = Math.Max(0, Relics.PassiveModifiers.ApplyAttackPowerBonus(
+                catalog.TryGetCharacter(run.CharacterId, out var heroCharacter) ? heroCharacter.Attack : 0,
+                run, catalog) + startBonuses.Attack),
+            DefensePower = Math.Max(0, Relics.PassiveModifiers.ApplyDefensePowerBonus(
+                heroCharacter?.Defense ?? 0, run, catalog) + startBonuses.Defense),
         };
 
         // 2. 敵 CombatActor 生成

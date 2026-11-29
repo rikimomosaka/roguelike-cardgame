@@ -14,8 +14,8 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 
 /// <summary>
 /// 静のターン終了（2026-11-28 改訂）。静の位相そのものはターン終了時に何もしない。
-/// 「静でターンを終えた時」の特性（転相拳士シオン）を持つキャラだけ、手札のアタックに双極を付ける。
-/// 双極付きのカードは、静の持ち主なら誰でも捨てずに残る（双極の効果）。
+/// 「静でターンを終えた時」の特性（転相拳士シオン）を持つキャラだけ、手札のアタックに双究を付ける。
+/// 双究付きのカードは、静の持ち主なら誰でも捨てずに残る（双究の効果）。
 /// </summary>
 public sealed class PhaseTurnEndTests
 {
@@ -28,7 +28,7 @@ public sealed class PhaseTurnEndTests
             allies: ImmutableArray.Create(BattleFixtures.Hero() with { Phase = phase }),
             hand: ImmutableArray.Create(hand));
 
-    /// <summary>主人公（default）に「静でターンを終えた時、手札の全アタックに双極」の特性を持たせたカタログ。</summary>
+    /// <summary>主人公（default）に「静でターンを終えた時、手札の全アタックに双究」の特性を持たせたカタログ。</summary>
     private static DataCatalog CatalogWithCalmTrait()
     {
         var trait = new CharacterTraitDefinition(

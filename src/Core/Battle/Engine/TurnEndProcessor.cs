@@ -53,7 +53,7 @@ internal static class TurnEndProcessor
         s = BattleCardCostModifierLifecycle.Remove(
             s, CardCostModifierDuration.UntilTurnEnd);
 
-        // Step 4.5: 静でターンを終えた時の特性（シオンの手札の全アタックに双極など。手札を捨てる前）。
+        // Step 4.5: 静でターンを終えた時の特性（シオンの手札の全アタックに双究など。手札を捨てる前）。
         var phaseOwner = primaryActor is null
             ? null
             : s.Allies.FirstOrDefault(actor => actor.InstanceId == primaryActor.InstanceId) ?? primaryActor;

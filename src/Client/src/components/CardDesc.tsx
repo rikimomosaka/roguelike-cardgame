@@ -9,9 +9,9 @@ import './CardDesc.css'
 // eslint-disable-next-line react-refresh/only-export-components
 export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
   bipolar: {
-    name: '双極',
-    // X は表示する双極の数に置き換える（keywordDesc）。
-    desc: '位相が[P:calm]の時、手札にある限り、次のターンに持ち越される。\n位相が[P:motion]の時、発動時にエナジーを+[N:X]する。\nこのカードの発動後、双極が消滅する。',
+    name: '双究',
+    // X は表示する双究の数に置き換える（keywordDesc）。
+    desc: '位相が[P:calm]の時、手札にある限り、次のターンに持ち越される。\n位相が[P:motion]の時、発動時にエナジーを+[N:X]する。\nこのカードの発動後、双究が消滅する。',
   },
   // 表示名は「刻印」（2026-11-28 に エンハンス から改名）。ID は enhance のまま。
   enhance: {
@@ -116,7 +116,7 @@ export const STATUS_DEFS: Record<string, { name: string; desc: string }> = {
   seal: { name: '封印', desc: '戦技・奥義を使用できない。ターン終了時に[S:seal]が1減少する。' },
   exhaustion: { name: '消耗', desc: 'ターン開始時にエナジーを[N:X]失い、[S:exhaustion]が1減少する。' },
   distress: { name: '動揺', desc: 'カードを使用することでコンボが途切れた時、エナジーとコンボゲージを0にする。ターン終了時に[S:distress]が1減少する。' },
-  afterimage: { name: '残光', desc: '自身の攻撃終了時、このターン最後の攻撃を[N:X]回実行し、[S:afterimage]が消滅する。' },
+  afterimage: { name: '残光', desc: '自身の攻撃後、このターン最後のアタックカードを[N:X]回再実行し、[S:afterimage]が消滅する。' },
   steadfast: { name: '堅持', desc: 'ターン終了時に消滅するブロックの[N:50]%を次のターンに持ち越す。ターン終了時に[S:steadfast]が1減少する。' },
   cover: { name: '護衛', desc: 'アタックによって味方が受けるダメージを、自身のブロックで可能な限り防ぐ。ターン終了時に[S:cover]が1減少する。' },
   defensiveStance: { name: '守勢', desc: '自身のブロックを使って敵のアタックを完全に防いだ時、コンボゲージを[N:1]得る。ターン終了時に[S:defensiveStance]が1減少する。' },
@@ -188,7 +188,7 @@ function parseKeywordExtra(extra: string | undefined): { enhanced: boolean; coun
   return { enhanced, count: /^\d+$/.test(digits) ? Number(digits) : null }
 }
 
-/** キーワードの説明。X はその場の数（双極2 なら 2、数が無ければ 1）に置き換える。 */
+/** キーワードの説明。X はその場の数（双究2 なら 2、数が無ければ 1）に置き換える。 */
 function keywordDesc(desc: string, count: number | null): string {
   return desc.replace('[N:X]', `[N:${count ?? 1}]`)
 }
@@ -201,7 +201,7 @@ export function extractCardDescRefs(
 ): CardDescRef[] {
   const seen = new Set<string>()
   const refs: CardDescRef[] = []
-  // 補足説明の中に出てくる用語（静の説明の刻印・双極など）も、本文の後ろに続けて補足する。
+  // 補足説明の中に出てくる用語（静の説明の刻印・双究など）も、本文の後ろに続けて補足する。
   const pending = [text]
   while (pending.length > 0) {
   const source = pending.shift()!

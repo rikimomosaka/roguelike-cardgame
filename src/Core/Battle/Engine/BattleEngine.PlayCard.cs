@@ -277,13 +277,13 @@ public static partial class BattleEngine
         int order = events.Count;
 
         // 位相: 使用時の位相で判定する（効果の実行より前）。消えるのは効果処理の後（FinalizeCardPlay）。
-        // 双極は動で使ったときにエナジーへ換わる。敵の予約（planEnemyEffects）では
-        // 戦場へ反映しないので、判定は再現実行時（EnemyAttackingResolver）に行い、双極もそのまま残す。
+        // 双究は動で使ったときにエナジーへ換わる。敵の予約（planEnemyEffects）では
+        // 戦場へ反映しないので、判定は再現実行時（EnemyAttackingResolver）に行い、双究もそのまま残す。
         if (!planEnemyEffects)
         {
             var phaseActor = FindParticipantCaster(s, actingActor.InstanceId) ?? updatedActor;
             var usedPhase = phaseActor.Phase;
-            // 双極は使えば位相に関係なく消える。エナジーを得るのは動で使ったときだけ。
+            // 双究は使えば位相に関係なく消える。エナジーを得るのは動で使ったときだけ。
             int bipolar = playedCard.KeywordCount(CardKeywords.Bipolar);
             if (bipolar > 0)
             {

@@ -9,7 +9,7 @@ namespace RoguelikeCardGame.Core.Cards;
 /// </summary>
 public static class CardKeywords
 {
-    /// <summary>双極（位相のキーワード。カードに後から付く）。</summary>
+    /// <summary>双究（位相のキーワード。カードに後から付く）。</summary>
     public const string Bipolar = "bipolar";
 
     /// <summary>固着: ランの間デッキから削除・変化されない（呪いなどのデメリット用）。戦闘中の除外などは可能。</summary>
@@ -47,9 +47,9 @@ public static class CardKeywords
             "再演条件を満たし、この戦闘中に最後に効果の解決を完了した自身のカード1枚の効果を再実行する。"),
         ["contingency"] = new("contingency", "伏策",
             "使用時は効果が実行されず、発動待ちとして除外する。伏策条件を満たした時に効果を実行し、捨札へ移動する。"),
-        ["bipolar"] = new("bipolar", "双極",
-            "位相が[P:calm]の時、手札にある限り、次のターンに持ち越される。\n位相が[P:motion]の時、発動時にエナジーを+[N:X]する。\nこのカードの発動後、双極が消滅する。"),
-        // カードに【 】内の能力を後から足す（今は双極）。表示側は X を実際の数に置き換える。
+        ["bipolar"] = new("bipolar", "双究",
+            "位相が[P:calm]の時、手札にある限り、次のターンに持ち越される。\n位相が[P:motion]の時、発動時にエナジーを+[N:X]する。\nこのカードの発動後、双究が消滅する。"),
+        // カードに【 】内の能力を後から足す（今は双究）。表示側は X を実際の数に置き換える。
         // 表示名は「刻印」（2026-11-28 に エンハンス から改名。クラス名エンハンサーと紛らわしいため）。ID は enhance のまま。
         ["enhance"] = new("enhance", "刻印",
             "【 】内の能力をカードに刻む。"),
@@ -64,7 +64,7 @@ public static class CardKeywords
 
     /// <summary>
     /// カードに後から付くキーワードの最大数。null は上限なし（重ねると数が増える）。
-    /// 双極は 2026-11-27 から 1（何度付いても双極 1 つ、エナジーも 1）。重ねる仕組み自体は残している。
+    /// 双究は 2026-11-27 から 1（何度付いても双究 1 つ、エナジーも 1）。重ねる仕組み自体は残している。
     /// </summary>
     private static readonly Dictionary<string, int> _maxCount = new()
     {

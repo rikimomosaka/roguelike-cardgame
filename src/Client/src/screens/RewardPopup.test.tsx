@@ -164,7 +164,8 @@ describe('RewardPopup', () => {
     expect(screen.getByText('報酬を受け取っています…')).toBeInTheDocument()
     expect(screen.getByText('閉じる')).toBeDisabled()
     finish()
-    await waitFor(() => expect(screen.getByText('受け取りました')).toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByText('報酬を受け取っています…')).toBeNull())
+    expect(screen.queryByText('受け取りました')).toBeNull()
   })
 
   it('relic 行の hover で TopBar と共通の名称・レア度・効果説明を表示する', () => {

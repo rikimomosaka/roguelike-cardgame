@@ -1,0 +1,27 @@
+{
+  "id": "act1_start_08",
+  "name": "樫の守り札",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-11-29T00:00:00Z",
+      "label": "第1層の開始レリック（能力値）",
+      "spec": {
+        "rarity": 2,
+        "description": "古い樫から削り出した札。持つ者の芯を太くする。",
+        "effects": [
+          {
+            "action": "gainMaxHp",
+            "scope": "self",
+            "target": null,
+            "amount": 10,
+            "trigger": "OnPickup"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
+}

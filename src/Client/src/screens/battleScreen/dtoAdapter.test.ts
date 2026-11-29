@@ -305,7 +305,7 @@ describe('toBuffs', () => {
       '/assets/icons/status/resonance.png',
       '/assets/icons/status/disruption.png',
     ])
-    expect(buffs[0].desc).toContain('このターン最後の攻撃を[N:2]回実行')
+    expect(buffs[0].desc).toContain('このターン最後のアタックカードを[N:2]回再実行')
     expect(buffs[7].desc).toContain('[S:disruption]が1減少')
   })
 })

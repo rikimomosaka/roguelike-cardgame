@@ -25,7 +25,7 @@ describe('CardDesc', () => {
   it('renders a counted keyword as name plus a yellow count', () => {
     const { container } = render(<CardDesc text="[K:bipolar|2]" />)
     const kw = container.querySelector('.card-desc-keyword')
-    expect(kw?.textContent).toBe('双極2')
+    expect(kw?.textContent).toBe('双究2')
     expect(kw?.getAttribute('data-keyword')).toBe('bipolar')
     expect(kw?.querySelector('.card-desc-num')?.textContent).toBe('2')
     expect(kw).not.toHaveClass('card-desc-keyword--enhanced')
@@ -34,11 +34,11 @@ describe('CardDesc', () => {
   it('marks keywords added by enhance with a highlighter background', () => {
     const { container } = render(<CardDesc text={'[K:bipolar|+2]\n[K:wild]'} />)
     const [added, own] = Array.from(container.querySelectorAll('.card-desc-keyword'))
-    expect(added.textContent).toBe('双極2')
+    expect(added.textContent).toBe('双究2')
     expect(added).toHaveClass('card-desc-keyword--enhanced')
     expect(own).not.toHaveClass('card-desc-keyword--enhanced')
     const single = render(<CardDesc text="[K:bipolar|+]" />).container.querySelector('.card-desc-keyword')
-    expect(single?.textContent).toBe('双極')
+    expect(single?.textContent).toBe('双究')
     expect(single).toHaveClass('card-desc-keyword--enhanced')
   })
 
@@ -46,8 +46,8 @@ describe('CardDesc', () => {
     const refs = extractCardDescRefs('[K:bipolar|+2]\n位相を[P:calm]にする。[K:enhance]【[K:bipolar]】[K:invert]')
     const bipolar = refs.find(r => r.kind === 'keyword' && r.id === 'bipolar')
     expect(bipolar && 'desc' in bipolar ? bipolar.desc : '').toBe(
-      '位相が[P:calm]の時、手札にある限り、次のターンに持ち越される。\n位相が[P:motion]の時、発動時にエナジーを+[N:2]する。\nこのカードの発動後、双極が消滅する。')
-    // 双極の説明に出てくる静・動も続けて補足する。
+      '位相が[P:calm]の時、手札にある限り、次のターンに持ち越される。\n位相が[P:motion]の時、発動時にエナジーを+[N:2]する。\nこのカードの発動後、双究が消滅する。')
+    // 双究の説明に出てくる静・動も続けて補足する。
     expect(refs.map(r => r.id)).toEqual(['bipolar', 'phase:calm', 'enhance', 'invert', 'phase:motion'])
     const calm = refs.find(r => r.id === 'phase:calm')
     expect(calm?.name).toBe('静')
@@ -77,8 +77,8 @@ describe('CardDesc', () => {
 
   it('renders a single keyword without a count', () => {
     const { container } = render(<CardDesc text="[K:bipolar]" />)
-    expect(container.querySelector('.card-desc-keyword')?.textContent).toBe('双極')
-    expect(KEYWORD_DEFS.bipolar.desc).toBe('位相が[P:calm]の時、手札にある限り、次のターンに持ち越される。\n位相が[P:motion]の時、発動時にエナジーを+[N:X]する。\nこのカードの発動後、双極が消滅する。')
+    expect(container.querySelector('.card-desc-keyword')?.textContent).toBe('双究')
+    expect(KEYWORD_DEFS.bipolar.desc).toBe('位相が[P:calm]の時、手札にある限り、次のターンに持ち越される。\n位相が[P:motion]の時、発動時にエナジーを+[N:X]する。\nこのカードの発動後、双究が消滅する。')
   })
 
   it('marks a disabled Wild keyword with a strike-through label and red suffix', () => {

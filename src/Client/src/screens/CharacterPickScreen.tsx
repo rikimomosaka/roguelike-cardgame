@@ -1,20 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
 import { fetchCharacterCatalog, getCardCatalog } from '../api/catalog'
 import type { CardCatalog, CharacterCatalog, CharacterClass } from '../api/catalog'
 import { startNewRun } from '../api/runs'
-import type { CharacterSkillCatalogEntryDto, RunSnapshotDto } from '../api/types'
+import type { RunSnapshotDto } from '../api/types'
 import { Button } from '../components/Button'
-import { ActorStats } from '../components/ActorStats'
 import { DeckListModal } from '../components/DeckListModal'
 import { CardArtHeroProvider } from '../components/CardArtOwner'
-import { CardDesc } from '../components/CardDesc'
-import type { CardDescTerm } from '../components/CardDesc'
-import { useTooltipTarget } from '../components/Tooltip'
 import {
   DEFAULT_CHARACTER_PORTRAIT,
   resolveCharacterPortrait,
 } from '../presentation/playableCharacterVisuals'
+import { CharacterTile } from './AchievementsScreen'
+import type { BestiaryCharacterDto } from '../api/types'
+import './AchievementsScreen.css'
 import './CharacterPickScreen.css'
 
 const CHARACTER_CLASSES: Array<{ id: CharacterClass; label: string }> = [
@@ -155,105 +153,42 @@ export function CharacterPickScreen({
             <p>このクラスのキャラクターはまだ実装されていません。</p>
           </div>
         ) : (
-          <div className="character-pick__grid">
-            {visibleCharacters.map(character => {
-              const selected = selectedIds.includes(character.id)
-              const deck = aggregateDeck(character.deck ?? [], cards)
-              const tacticalSkill = character.skills?.find(skill => skill.id === 'tactical')
-              const ultimateSkill = character.skills?.find(skill => skill.id === 'ultimate')
-              return (
-                <article
-                  key={character.id}
-                  className={`character-pick__character character-pick__character--${activeClass.toLowerCase()}${selected ? ' is-selected' : ''}`}
-                >
-                  <button
-                    type="button"
-                    className="character-pick__select"
+          // 表示はアーカイブ（実績画面）のキャラクター枠と同じ。枠を押すと選択、もう一度で解除。
+          <div className="achievements__scroll character-pick__scroll">
+            <div className="achievements__character-grid">
+              {visibleCharacters.map(character => {
+                const selected = selectedIds.includes(character.id)
+                return (
+                  <div
+                    key={character.id}
+                    role="button"
+                    tabIndex={0}
                     aria-pressed={selected}
                     aria-label={`${character.name}を${selected ? '選択解除' : '選択'}`}
-                    onClick={() => toggleCharacter(character.id)}
-                    disabled={starting}
+                    className={`character-pick__tile${selected ? ' is-selected' : ''}`}
+                    onClick={(event) => {
+                      // 枠の中のボタン（初期デッキの確認など）は、それぞれの操作に任せる。
+                      if ((event.target as HTMLElement).closest('button')) return
+                      if (!starting) toggleCharacter(character.id)
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.target !== event.currentTarget) return
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault()
+                        if (!starting) toggleCharacter(character.id)
+                      }
+                    }}
                   >
-                    <span className="character-pick__select-label" aria-hidden="true">
-                      {character.name}
-                    </span>
-                  </button>
-                  <div className="character-pick__summary">
-                    <span className="character-pick__portrait" aria-hidden="true">
-                      <img
-                        src={resolveCharacterPortrait(character.id)}
-                        alt=""
-                        draggable={false}
-                        onError={(event) => {
-                          event.currentTarget.onerror = null
-                          event.currentTarget.src = DEFAULT_CHARACTER_PORTRAIT
-                        }}
-                      />
-                      <span>{classLabel(character.characterClass ?? 'Striker')}</span>
-                    </span>
-                    <span className="character-pick__identity">
-                      <strong>{character.name}</strong>
-                      <span>{classLabel(character.characterClass ?? 'Striker')}</span>
-                    </span>
-                    <span className="character-pick__resources" aria-label="開始時の能力値">
-                      <ActorStats
-                        stats={{
-                          hp: character.maxHp,
-                          energyPerTurn: character.energyPerTurn,
-                          drawPerTurn: character.drawPerTurn,
-                          attack: character.attack,
-                          defense: character.defense,
-                        }}
-                      />
-                    </span>
-                    <span className="character-pick__selection-mark">
-                      {selected ? '選択中' : '選択する'}
-                    </span>
+                    <CharacterTile
+                      character={toArchiveCharacter(character)}
+                      cardNames={cardNames(cards)}
+                      onOpenDeck={() => setDeckPreviewCharacterId(character.id)}
+                    />
+                    <span className="character-pick__tile-mark" aria-hidden="true">{selected ? '選択中' : '選択する'}</span>
                   </div>
-                  <div className="character-pick__details">
-                    <section>
-                      <h2>キャラクター説明</h2>
-                      <p>{character.description?.trim() || 'キャラクター説明は未設定です。'}</p>
-                    </section>
-                    <section className="character-pick__ability">
-                      <h2>特性{character.traitName ? `：${character.traitName}` : ''}</h2>
-                      <CharacterAbilityText text={
-                        character.traitEffects?.trim()
-                        || character.traitDescription?.trim()
-                        || '特性は未実装です。'
-                      } />
-                    </section>
-                    <CharacterSkillSection kind="戦技" skill={tacticalSkill} />
-                    <CharacterSkillSection kind="奥義" skill={ultimateSkill} />
-                    <section className="character-pick__deck">
-                      <button
-                        type="button"
-                        className="character-pick__deck-open"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          setDeckPreviewCharacterId(character.id)
-                        }}
-                        disabled={starting || deck.length === 0}
-                        aria-haspopup="dialog"
-                        aria-label={`初期デッキ（${character.deck?.length ?? 0}枚）を表示`}
-                      >
-                        <span>初期デッキ <strong>{character.deck?.length ?? 0}枚</strong></span>
-                        <span>カードを確認</span>
-                      </button>
-                      {deck.length > 0 ? (
-                        <ul>
-                          {deck.map(entry => (
-                            <li key={entry.id}>
-                              <span>{entry.name}</span><strong>×{entry.count}</strong>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : <p>初期デッキは空です。</p>}
-                    </section>
-                  </div>
-                </article>
-              )
-            })}
+                )
+              })}
+            </div>
           </div>
         )}
       </section>
@@ -305,82 +240,48 @@ export function CharacterPickScreen({
   )
 }
 
-function CharacterSkillSection({
-  kind,
-  skill,
-}: {
-  kind: '戦技' | '奥義'
-  skill?: CharacterSkillCatalogEntryDto
-}) {
-  return (
-    <section className="character-pick__ability">
-      <h2>{kind}{skill ? `：${skill.name}` : ''}</h2>
-      {skill ? (
-        <>
-          <div className="character-pick__ability-costs">
-            {skill.energyCost > 0 && <span>エナジー {skill.energyCost}</span>}
-            {skill.comboGaugeCost > 0 && <span>コンボゲージ {skill.comboGaugeCost}</span>}
-            {skill.oncePerTurn && <span>1ターン1回</span>}
-          </div>
-          <CharacterAbilityText text={skill.description} />
-        </>
-      ) : (
-        <p>未設定です。</p>
-      )}
-    </section>
-  )
+/** キャラクターの定義を、アーカイブのキャラクター枠と同じ形にする（選択画面では全員表示する）。 */
+function toArchiveCharacter(character: CharacterCatalog[string]): BestiaryCharacterDto {
+  const skills = character.skills ?? []
+  const actions = [
+    ...skills.filter(skill => skill.id === 'tactical').map(skill => ({ ...skill, category: '戦技' })),
+    ...skills.filter(skill => skill.id === 'ultimate').map(skill => ({ ...skill, category: '奥義' })),
+  ].map(skill => ({
+    category: skill.category,
+    name: skill.name,
+    description: skill.description,
+    energyCost: skill.energyCost,
+    comboGaugeCost: skill.comboGaugeCost,
+  }))
+  return {
+    id: character.id,
+    name: character.name,
+    kind: 'player',
+    maxHp: character.maxHp,
+    imageId: null,
+    heightTier: 0,
+    lifetimeTurns: null,
+    isDiscovered: true,
+    description: character.description?.trim() || 'キャラクター説明は未設定です。',
+    traitDescription: character.traitDescription ?? '',
+    traitName: character.traitName ?? null,
+    traitEffects: character.traitEffects ?? null,
+    actions,
+    summonCards: [],
+    characterClass: character.characterClass ?? 'Striker',
+    deck: character.deck ?? [],
+    energyPerTurn: character.energyPerTurn,
+    drawPerTurn: character.drawPerTurn,
+    attack: character.attack,
+    defense: character.defense,
+  }
 }
 
-function CharacterAbilityText({ text }: { text: string }) {
-  return (
-    <CardDesc
-      text={text}
-      compress={false}
-      renderTerm={renderCharacterTerm}
-    />
-  )
-}
-
-function CharacterTermTooltip({ term, children }: {
-  term: CardDescTerm
-  children: ReactNode
-}) {
-  const tip = useTooltipTarget({
-    name: term.name,
-    desc: term.desc,
-    selfReference: { kind: term.kind, id: term.id },
-  })
-  return (
-    <span
-      className="character-pick__term"
-      tabIndex={0}
-      data-term={term.id}
-      {...tip}
-    >
-      {children}
-    </span>
-  )
-}
-
-function renderCharacterTerm(term: CardDescTerm, rendered: ReactNode, key: number): ReactNode {
-  return (
-    <CharacterTermTooltip term={term} key={`${term.kind}:${term.id}:${key}`}>
-      {rendered}
-    </CharacterTermTooltip>
-  )
+function cardNames(catalog: CardCatalog): Record<string, string> {
+  return Object.fromEntries(Object.entries(catalog).map(([id, entry]) => [id, entry.displayName ?? entry.name]))
 }
 
 function classLabel(characterClass: CharacterClass): string {
   return CHARACTER_CLASSES.find(entry => entry.id === characterClass)?.label ?? characterClass
-}
-
-function aggregateDeck(ids: readonly string[], catalog: CardCatalog) {
-  const counts = new Map<string, number>()
-  for (const id of ids) counts.set(id, (counts.get(id) ?? 0) + 1)
-  return [...counts].map(([id, count]) => ({
-    id,
-    count,
-    name: catalog[id]?.displayName ?? catalog[id]?.name ?? id,
-  }))
 }
 

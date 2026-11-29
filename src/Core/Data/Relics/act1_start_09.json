@@ -1,0 +1,34 @@
+{
+  "id": "act1_start_09",
+  "name": "鋸刃の籠手",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-11-29T00:00:00Z",
+      "label": "第1層の開始レリック（能力値）",
+      "spec": {
+        "rarity": 2,
+        "description": "守りを捨てた者だけが振るえる、荒々しい刃。",
+        "effects": [
+          {
+            "action": "attackPowerBonus",
+            "scope": "self",
+            "target": null,
+            "amount": 2,
+            "trigger": "Passive"
+          },
+          {
+            "action": "defensePowerBonus",
+            "scope": "self",
+            "target": null,
+            "amount": -2,
+            "trigger": "Passive"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
+}

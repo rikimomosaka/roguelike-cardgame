@@ -709,7 +709,7 @@ public class CardTextFormatterTests
             new CardEffect("cardsDrawnPerTurnBonus", EffectScope.Self, null, 1, Trigger: "Passive")
         };
         var text = CardTextFormatter.FormatEffects(effects);
-        Assert.Contains("ターン開始時の手札枚数 +[N:1]", text);
+        Assert.Contains("ターン開始時のドロー枚数+[N:1]", text);
     }
 
     [Fact]

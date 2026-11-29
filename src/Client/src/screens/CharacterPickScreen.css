@@ -1180,3 +1180,53 @@
 .character-pick__identity strong {
   font-size: 16px;
 }
+
+/* ---------- アーカイブと同じキャラクター枠（2026-11-29〜） ----------
+   枠は AchievementsScreen.css の .achievements__character-cell。ここでは選択の見た目だけを足す。 */
+.character-pick__body:has(.character-pick__scroll) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.character-pick__scroll {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+.character-pick__tile {
+  position: relative;
+  cursor: pointer;
+  outline: none;
+  border-radius: var(--radius-md, 6px);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.character-pick__tile:hover .achievements__character-cell,
+.character-pick__tile:focus-visible .achievements__character-cell {
+  box-shadow: 0 0 0 1px var(--character-accent), 0 0 16px color-mix(in srgb, var(--character-accent) 40%, transparent);
+}
+.character-pick__tile.is-selected .achievements__character-cell {
+  box-shadow: 0 0 0 2px #f3d79a, 0 0 22px rgba(243, 215, 154, 0.55);
+}
+.character-pick__tile-mark {
+  position: absolute;
+  /* 左の列（立ち絵・能力値）の下の空き。 */
+  left: 10px;
+  bottom: 12px;
+  width: 138px;
+  box-sizing: border-box;
+  text-align: center;
+  z-index: 3;
+  padding: 3px 10px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #c9b48d;
+  background: rgba(10, 6, 4, 0.85);
+  border: 1px solid #604420;
+  pointer-events: none;
+}
+.character-pick__tile.is-selected .character-pick__tile-mark {
+  color: #1a1008;
+  background: #f3d79a;
+  border-color: #f3d79a;
+  font-weight: 700;
+}

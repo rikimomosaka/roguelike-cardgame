@@ -1,27 +1,27 @@
 {
-    "id":  "act1_start_02",
-    "name":  "古びたコイン",
-    "displayName":  null,
-    "activeVersion":  "v1",
-    "versions":  [
-                     {
-                         "version":  "v1",
-                         "createdAt":  "2026-05-02T03:29:22Z",
-                         "label":  "original",
-                         "spec":  {
-                                      "rarity":  1,
-                                      "description":  "縁が擦り切れた銀貨。長い旅路を共にしたかのような重みがある。",
-                                      "effects":  [
-                                                      {
-                                                          "action":  "goldRewardMultiplier",
-                                                          "scope":   "self",
-                                                          "target":  null,
-                                                          "amount":  25,
-                                                          "trigger": "Passive"
-                                                      }
-                                                  ],
-                                      "implemented":  true
-                                  }
-                     }
-                 ]
+  "id": "act1_start_02",
+  "name": "古びたコイン",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-05-02T03:29:22Z",
+      "label": "original",
+      "spec": {
+        "rarity": 1,
+        "description": "価値のわからないコイン。大きさの割に重みがある。",
+        "effects": [
+          {
+            "action": "goldRewardMultiplier",
+            "scope": "self",
+            "target": null,
+            "amount": 25,
+            "trigger": "Passive"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
 }

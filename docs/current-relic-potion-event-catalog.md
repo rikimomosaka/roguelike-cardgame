@@ -72,3 +72,21 @@
 | 2 | merchant scale / bloodstone ring / storm drum / golden sprout |
 | 3 | barrier / regeneration / resistance / reflection potion |
 | 4 | frenzy / insight / mastery / revival potion |
+
+## 第1層の開始レリック（2026-11-29〜）
+
+第1層の開始時に選ぶレリックは、すべてレア・能力値を変えるもの（`src/Core/Data/RelicsActStart/act1.json`）。
+攻撃力・守備力の補正はパッシブ効果 `attackPowerBonus` / `defensePowerBonus`（戦闘開始時に主人公へ加算、下限0）。
+
+| ID | 名前 | 効果 |
+|---|---|---|
+| `act1_start_03` | ストーンフロッグ | 守備力-2、ドロー+1 |
+| `act1_start_04` | ショートショートソード | 攻撃力-2、エナジー+1 |
+| `act1_start_06` | 焦燥の砂時計 | ドロー-1、エナジー+1 |
+| `act1_start_07` | 思索の栞 | エナジー-1、ドロー+1 |
+| `act1_start_08` | 樫の守り札 | 取得時に最大HP+10 |
+| `act1_start_09` | 鋸刃の籠手 | 攻撃力+2、守備力-2 |
+| `act1_start_10` | 分厚い盾革 | 守備力+2、攻撃力-2 |
+
+旧開始レリックのアンカー（`act1_start_01`）・古びたコイン（`act1_start_02`）・コンパス（`act1_start_05`）は
+開始の候補から外れ、通常の入手プール（コモン）に入る。

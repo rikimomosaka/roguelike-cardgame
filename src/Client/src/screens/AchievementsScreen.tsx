@@ -462,7 +462,9 @@ function CharactersTab({ players, allies }: {
   )
 }
 
-function CharacterTile({ character, cardNames, onOpenDeck }: {
+/** キャラクターの枠（立ち絵・名札・能力値・説明・特性・戦技・奥義・初期デッキ）。キャラクター選択画面でも使う。 */
+// eslint-disable-next-line react-refresh/only-export-components
+export function CharacterTile({ character, cardNames, onOpenDeck }: {
   character: BestiaryCharacterDto
   cardNames: Record<string, string>
   onOpenDeck: () => void

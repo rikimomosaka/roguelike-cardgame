@@ -437,7 +437,7 @@ function heroUiStyle(heroId: string | undefined): CSSProperties | undefined {
 const STAGE_CANVAS_BOTTOM_Y = 198
 /** 奥義モーションで技を放つ位置（8 コマ中 5 コマ目の頭）。 */
 const SKILL_RELEASE_RATIO = 5 / 8
-/** カードに能力（双極など）が付くときの光の長さ。半分の時点で付与後の見た目に差し替える。 */
+/** カードに能力（双究など）が付くときの光の長さ。半分の時点で付与後の見た目に差し替える。 */
 /** カードに能力が付く光の長さ。CSS の card-augment-glow と同じ。 */
 const CARD_AUGMENT_GLOW_MS = 1000
 /** 光が最大（文字が読めない）の間に見た目を差し替える時点（全体に対する割合）。 */
@@ -1468,7 +1468,7 @@ function Slot({
 
 type HandCardProps = {
   card: HandCardDemo
-  /** 能力（双極など）が付く瞬間の光。 */
+  /** 能力（双究など）が付く瞬間の光。 */
   augmenting?: boolean
   fan: { x: number; y: number; r: number }
   onClick?: () => void
@@ -2453,7 +2453,7 @@ export function BattleScreen({
   //  - drawPileRef / discardPileRef / exhaustPileRef: 行先パイル中心の計測用
   //  - handWrapRef: パイル位置不明時の fallback (画面下中央)
   const handCardRefs = useRef<Map<string, HTMLDivElement>>(new Map())
-  // 能力（双極など）が付く瞬間に光らせる手札のカード。
+  // 能力（双究など）が付く瞬間に光らせる手札のカード。
   const [augmentingCardIds, setAugmentingCardIds] = useState<ReadonlySet<string>>(() => new Set())
   // Keep the last painted center even after React unmounts the hand node. The
   // state diff that identifies a random/chosen exhaust runs after that commit.
@@ -3694,7 +3694,7 @@ export function BattleScreen({
         }
 
         // 位相が変わった瞬間は一時的な光を出す（続く間のオーラは state の phase で描く）。
-        // カードに能力（双極・刻印など）が付いた: 連続する付与をまとめて手札のカードを白く光らせ、
+        // カードに能力（双究・刻印など）が付いた: 連続する付与をまとめて手札のカードを白く光らせ、
         // 光が最大（文字が読めない）の間に付与後の見た目（説明文）へ差し替える。
         if (ev.kind === 'CardAugmented') {
           const augmentedIds: string[] = []

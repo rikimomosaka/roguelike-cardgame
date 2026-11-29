@@ -547,6 +547,8 @@ const effectSchemas: Record<string, EffectSchema> = {
   gainGold: { required: ['scope', 'amount', 'trigger'] },
   healHp: { required: ['scope', 'amount', 'trigger'] },
   energyPerTurnBonus: { required: ['scope', 'amount', 'trigger'] },
+  attackPowerBonus: { required: ['scope', 'amount', 'trigger'] },
+  defensePowerBonus: { required: ['scope', 'amount', 'trigger'] },
   cardsDrawnPerTurnBonus: { required: ['scope', 'amount', 'trigger'] },
   goldRewardMultiplier: { required: ['scope', 'amount', 'trigger'] },
   shopPriceMultiplier: { required: ['scope', 'amount', 'trigger'] },
@@ -568,7 +570,7 @@ const knownEffectFields = new Set<EffectField>([
 ])
 
 const passiveActions = new Set([
-  'energyPerTurnBonus', 'cardsDrawnPerTurnBonus', 'goldRewardMultiplier',
+  'energyPerTurnBonus', 'cardsDrawnPerTurnBonus', 'attackPowerBonus', 'defensePowerBonus', 'goldRewardMultiplier',
   'shopPriceMultiplier', 'rewardCardChoicesBonus', 'rewardRerollAvailable',
   'unknownTileWeightDelta', 'restHealBonus',
 ])

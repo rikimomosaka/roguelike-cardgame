@@ -12,14 +12,14 @@ using Xunit;
 
 namespace RoguelikeCardGame.Server.Tests.Services;
 
-/// <summary>位相と、後付け能力（双極）入りの説明文を DTO に載せる。</summary>
+/// <summary>位相と、後付け能力（双究）入りの説明文を DTO に載せる。</summary>
 public class BattleStateDtoMapperPhaseTests : IClassFixture<TempDataFactory>
 {
     private readonly TempDataFactory _factory;
 
     public BattleStateDtoMapperPhaseTests(TempDataFactory factory) => _factory = factory;
 
-    /// <summary>戦闘を開始し、主人公の位相と手札 1 枚目の双極を差し替えた state を返す。</summary>
+    /// <summary>戦闘を開始し、主人公の位相と手札 1 枚目の双究を差し替えた state を返す。</summary>
     private async Task<(BattleState State, DataCatalog Catalog, string CardId)> CalmHeroWithBipolarAsync(
         string accountId, ActorPhase phase, int bipolar)
     {
@@ -59,7 +59,7 @@ public class BattleStateDtoMapperPhaseTests : IClassFixture<TempDataFactory>
 
         var card = dto.Hand.Single(c => c.InstanceId == cardId);
         // 後付け（エンハンス）のキーワードは "+" 付きで、数があれば続ける。
-        // 双極は上限 1 なので数は付かない。
+        // 双究は上限 1 なので数は付かない。
         Assert.Contains("[K:bipolar|+]", card.AdjustedDescription);
         Assert.DoesNotContain("[K:bipolar|+2]", card.AdjustedDescription);
     }
@@ -68,7 +68,7 @@ public class BattleStateDtoMapperPhaseTests : IClassFixture<TempDataFactory>
     public async Task HandAttack_RetainsAtTurnEnd_WhenCalmOwnerHasCalmTurnEndTrait_EvenBeforeBipolar()
     {
         var (state, catalog, _) = await CalmHeroWithBipolarAsync("dto-phase-predict", ActorPhase.Calm, 0);
-        // 転相拳士シオン（静でターンを終えると手札の全アタックに双極）として表示する。
+        // 転相拳士シオン（静でターンを終えると手札の全アタックに双究）として表示する。
         state = state with { CharacterId = "striker_shion" };
 
         var dto = BattleStateDtoMapper.ToDto(state, catalog);
@@ -83,7 +83,7 @@ public class BattleStateDtoMapperPhaseTests : IClassFixture<TempDataFactory>
     [Fact]
     public async Task HandAttack_DoesNotRetain_WhenCalmOwnerLacksTheTrait()
     {
-        // 静の位相そのものは、ターン終了時にアタックへ双極を付けない（2026-11-28）。
+        // 静の位相そのものは、ターン終了時にアタックへ双究を付けない（2026-11-28）。
         var (state, catalog, _) = await CalmHeroWithBipolarAsync("dto-phase-no-trait", ActorPhase.Calm, 0);
 
         var dto = BattleStateDtoMapper.ToDto(state, catalog);

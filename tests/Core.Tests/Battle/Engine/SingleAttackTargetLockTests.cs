@@ -54,6 +54,25 @@ public class SingleAttackTargetLockTests
     }
 
     [Fact]
+    public void Changing_the_target_moves_the_players_queued_single_attacks()
+    {
+        // 2026-11-29: 単体アタックは READY 時点で選んでいる敵に当たる。
+        var first = BattleFixtures.Goblin(slotIndex: 0);
+        var second = BattleFixtures.Goblin(slotIndex: 1);
+        var hero = BattleFixtures.Hero() with
+        {
+            AttackSingle = AttackPool.Empty.Add(Hit(6, first.InstanceId)).Add(Hit(4, first.InstanceId)),
+        };
+        var state = State(hero, BattlePhase.PlayerInput, first, second) with { TargetEnemyIndex = 0 };
+
+        var next = BattleEngine.SetTarget(state, ActorSide.Enemy, 1);
+
+        Assert.Equal(1, next.TargetEnemyIndex);
+        Assert.All(next.Allies[0].AttackSingle.Hits, hit => Assert.Equal(second.InstanceId, hit.TargetInstanceId));
+        Assert.Equal(new[] { 6, 4 }, next.Allies[0].AttackSingle.HitAmounts.ToArray());
+    }
+
+    [Fact]
     public void Cards_committed_to_different_targets_keep_their_own_targets()
     {
         var first = BattleFixtures.Goblin(slotIndex: 0);

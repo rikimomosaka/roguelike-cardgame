@@ -1,27 +1,34 @@
 {
-    "id":  "act1_start_04",
-    "name":  "ショートショートソード",
-    "displayName":  null,
-    "activeVersion":  "v1",
-    "versions":  [
-                     {
-                         "version":  "v1",
-                         "createdAt":  "2026-05-02T03:29:22Z",
-                         "label":  "original",
-                         "spec":  {
-                                      "rarity":  1,
-                                      "description":  "ずいぶんと短い剣。だが旅人の懐に忍ばせるには十分すぎる。",
-                                      "effects":  [
-                                                      {
-                                                          "action":  "energyPerTurnBonus",
-                                                          "scope":   "self",
-                                                          "target":  null,
-                                                          "amount":  1,
-                                                          "trigger": "Passive"
-                                                      }
-                                                  ],
-                                      "implemented":  true
-                                  }
-                     }
-                 ]
+  "id": "act1_start_04",
+  "name": "ショートショートソード",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-11-29T00:00:00Z",
+      "label": "第1層の開始レリック（能力値）",
+      "spec": {
+        "rarity": 2,
+        "description": "剣身より柄の方が長い剣を見たことがあるか？",
+        "effects": [
+          {
+            "action": "attackPowerBonus",
+            "scope": "self",
+            "target": null,
+            "amount": -2,
+            "trigger": "Passive"
+          },
+          {
+            "action": "energyPerTurnBonus",
+            "scope": "self",
+            "target": null,
+            "amount": 1,
+            "trigger": "Passive"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
 }
