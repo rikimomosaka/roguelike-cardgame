@@ -16,7 +16,7 @@ cd src/Client && npm run dev
 dotnet test
 ```
 
-友達に URL で遊んでもらう: `toolsshare.cmd`（[docs/current-sharing.md](docs/current-sharing.md)）。
+友達に URL で遊んでもらう: `tools/share.cmd`（[docs/current-sharing.md](docs/current-sharing.md)）。
 
 ### テスト実行の注意
 
