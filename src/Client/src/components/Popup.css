@@ -175,6 +175,8 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  /* 横には決してスクロールさせない（演出の光などが少しはみ出しても、枠や配置が動かないように）。 */
+  overflow-x: hidden;
   padding: 12px 14px;
   display: flex;
   flex-direction: column;

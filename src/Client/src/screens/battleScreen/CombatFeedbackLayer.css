@@ -57,6 +57,8 @@
 .combat-feedback__item--heal   { --feedback-color: #82f0ae; }
 /* 毒のダメージ: 被ダメージと同じ大きさで、濃い緑。 */
 .combat-feedback__item--poison { --feedback-color: #7fe04f; font-size: 21px; }
+/* 火傷のダメージ: 毒と同じ大きさで、燃える橙。 */
+.combat-feedback__item--burn { --feedback-color: #ff8a3d; font-size: 21px; }
 .combat-feedback__item--buff,
 .combat-feedback__item--debuff {
   font-size: 15px;

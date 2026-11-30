@@ -175,7 +175,7 @@ export function RewardPopup(p: Props) {
       {actionError && <p className="rw-error" role="alert">{actionError}</p>}
       <ul className="rw-list" aria-busy={pending !== null}>
         {r.gold > 0 && (
-          <li className={`rw-row rw-row--gold${justClaimed === 'gold' ? ' is-claimed-now' : ''}`}>
+          <li className={`rw-row rw-row--gold${r.goldClaimed ? ' is-claimed' : ''}${justClaimed === 'gold' ? ' is-claimed-now' : ''}`}>
             <button
               type="button"
               className="rw-tile"
@@ -190,7 +190,7 @@ export function RewardPopup(p: Props) {
           </li>
         )}
         {r.potionId && (
-          <li className={`rw-row rw-row--potion${justClaimed === 'potion' ? ' is-claimed-now' : ''}`} {...potionTip}>
+          <li className={`rw-row rw-row--potion${r.potionClaimed ? ' is-claimed' : ''}${justClaimed === 'potion' ? ' is-claimed-now' : ''}`} {...potionTip}>
             <button
               type="button"
               className="rw-tile"
@@ -205,7 +205,7 @@ export function RewardPopup(p: Props) {
           </li>
         )}
         {r.cardChoices.length > 0 && (
-          <li className="rw-row rw-row--card">
+          <li className={`rw-row rw-row--card${cardResolved ? ' is-claimed' : ''}`}>
             <button
               type="button"
               className="rw-tile"
@@ -220,7 +220,7 @@ export function RewardPopup(p: Props) {
           </li>
         )}
         {r.relicId && (
-          <li className={`rw-row rw-row--relic${justClaimed === 'relic' ? ' is-claimed-now' : ''}`}>
+          <li className={`rw-row rw-row--relic${r.relicClaimed ? ' is-claimed' : ''}${justClaimed === 'relic' ? ' is-claimed-now' : ''}`}>
             <button
               type="button"
               className="rw-tile"

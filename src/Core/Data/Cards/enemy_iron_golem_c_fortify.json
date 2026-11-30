@@ -18,12 +18,12 @@
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 6
+            "amount": 4
           },
           {
             "action": "block",
             "scope": "self",
-            "amount": 10
+            "amount": 8
           }
         ]
       }

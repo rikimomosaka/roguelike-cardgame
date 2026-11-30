@@ -1487,7 +1487,7 @@ public class BattleStateDtoMapperTests : IClassFixture<TempDataFactory>
     }
 
     [Theory]
-    [InlineData("goblin_c", "enemy_goblin_c_throw_knife", 8, 2)]
+    [InlineData("goblin_c", "enemy_goblin_c_throw_knife", 6, 2)]
     [InlineData("six_ghost", "enemy_six_ghost_divider", 36, 6)]
     public async Task Enemy_multihit_intent_reports_scope_total_and_real_hit_count(
         string definitionId, string cardId, int expectedTotal, int expectedHits)

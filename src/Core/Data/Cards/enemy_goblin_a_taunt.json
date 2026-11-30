@@ -19,7 +19,7 @@
             "scope": "all",
             "side": "enemy",
             "name": "weak",
-            "amount": 2
+            "amount": 1
           }
         ]
       }

@@ -18,7 +18,7 @@
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 17
+            "amount": 8
           }
         ]
       }

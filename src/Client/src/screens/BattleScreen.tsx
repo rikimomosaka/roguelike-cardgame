@@ -419,6 +419,8 @@ const CARD_PLAY_EXHAUST_MS = 460
 const REENACT_APPEAR_MS = 140
 const REENACT_HOLD_MS = 260
 const REENACT_LEAVE_MS = 160
+/** 残光による再実行は、演出（残像・斬撃・札）が読めるように少し長く見せる。 */
+const AFTERIMAGE_EXTRA_HOLD_MS = 320
 // Why: 死亡アニメーションは廃止 (ユーザ要望)。HP=0 で alive filter から外れて
 // 自然消滅するため、後追い blink は入れない。
 // 例外: down シートを持つキャラ（新規格で作ったキャラ）は HP 0 でも残り、倒れる姿勢で止まる。
@@ -758,7 +760,7 @@ type SlotProps = {
   aura?: { id: number; kind: SlotAuraKind } | null
 }
 
-type SlotAuraKind = 'buff' | 'debuff' | 'block' | 'heal' | 'poison'
+type SlotAuraKind = 'buff' | 'debuff' | 'block' | 'heal' | 'poison' | 'burn'
 
 /**
  * 敵の行動再生用の参加者表現。敵の手札の中身は公開しないため、
@@ -852,6 +854,15 @@ type ReenactCardState = {
   artOwner?: CardArtOwner | null
   /** 伏策の発動: 判子に転記する、発動した効果の説明文（伏策条件の行より後）。 */
   contingencyEffect?: string
+  /** 残光による再実行（残像・光の斬撃・「残光」の札で見せる）。count は「1/3」のような何回目か（無ければ空）。 */
+  afterimage?: { count: string }
+}
+
+/** 再実行の印（"afterimage:1/3" / "afterimage:continued"）から、残光の演出に出す回数を取り出す。残光でなければ null。 */
+export function afterimageCountFromNote(note: string | null | undefined): string | null {
+  if (!note || !note.startsWith('afterimage')) return null
+  const count = note.slice('afterimage:'.length)
+  return /^\d+\/\d+$/.test(count) ? count : ''
 }
 
 /** カードの説明文から、伏策条件の行より後（発動した時に実行される効果）を取り出す。 */
@@ -3459,12 +3470,15 @@ export function BattleScreen({
               && baselineActor(ev.casterInstanceId)?.side === 'Enemy'
               ? enemyCatalog?.[baselineActor(ev.casterInstanceId)!.definitionId]?.imageId ?? null
               : null
+            // 残光による再実行は、残光だと分かる演出（残像・光の斬撃・「残光」の札）を重ね、少し長く見せる。
+            const afterimageCount = ev.kind === 'ReenactCardEffects' ? afterimageCountFromNote(ev.note) : null
             setReenactCard({
               id: reenactId,
               demo: toReplayCardDemo(ev.card, cardCatalog),
               stage: 'appearing',
               movement: 'popup',
               artOwner: casterEnemyImageId ? { kind: 'enemies', imageId: casterEnemyImageId } : null,
+              ...(afterimageCount !== null ? { afterimage: { count: afterimageCount } } : {}),
             })
             if (!await waitForPresentation(16)) {
               clearTransientPresentation()
@@ -3473,7 +3487,8 @@ export function BattleScreen({
             setReenactCard(current => current?.id === reenactId
               ? { ...current, stage: 'holding' }
               : current)
-            if (!await waitForPresentation(REENACT_APPEAR_MS + REENACT_HOLD_MS)) {
+            if (!await waitForPresentation(REENACT_APPEAR_MS + REENACT_HOLD_MS
+              + (afterimageCount !== null ? AFTERIMAGE_EXTRA_HOLD_MS : 0))) {
               clearTransientPresentation()
               return
             }
@@ -3645,6 +3660,10 @@ export function BattleScreen({
           if (hpLoss > 0 && ev.damageType === 'Poison') {
             pushCombatFeedback(ev.targetInstanceId, 'poison', `-${hpLoss}`)
             showSlotAura(ev.targetInstanceId, 'poison')
+          } else if (hpLoss > 0 && ev.note === 'burn') {
+            // 火傷のダメージ（ターン開始時）: 橙の数字と、体が橙に染まる光（毒と同じ見せ方）。
+            pushCombatFeedback(ev.targetInstanceId, 'burn', `-${hpLoss}`)
+            showSlotAura(ev.targetInstanceId, 'burn')
           } else if (hpLoss > 0) {
             pushCombatFeedback(ev.targetInstanceId, 'damage', `-${hpLoss}`)
           } else if (blocked > 0) {
@@ -3660,7 +3679,8 @@ export function BattleScreen({
           }
           setDamageOverlay({ ...dmg })
           setBlockOverlay({ ...blk })
-          if (!await waitForPresentation(STEP_DELAY_MS)) {
+          // 火傷は毒と同じく、数字と光を読める間を取る。
+          if (!await waitForPresentation(ev.note === 'burn' && hpLoss > 0 ? POISON_TICK_READ_MS : STEP_DELAY_MS)) {
             clearTransientPresentation()
             return
           }
@@ -5759,6 +5779,7 @@ export function BattleScreen({
           data-reenact-card={reenactCard.demo.instanceId}
           data-reenact-stage={reenactCard.stage}
           data-reenact-movement={reenactCard.movement ?? 'popup'}
+          data-reenact-kind={reenactCard.afterimage ? 'afterimage' : undefined}
           style={reenactCard.fromX === undefined ? undefined : {
             '--reenact-from-x': `${reenactCard.fromX}px`,
             '--reenact-from-y': `${reenactCard.fromY}px`,
@@ -5769,6 +5790,22 @@ export function BattleScreen({
         >
           <CardArtOwnerProvider owner={reenactCard.artOwner ?? enemyCardArtOwner}>
             <BattleCardVisual card={reenactCard.demo} detailsDisabled ariaHidden />
+            {reenactCard.afterimage ? (
+              <>
+                {/* 残光: 紅い残像が横から重なって実体になり、光の斬撃が走る。上に「残光」の札。 */}
+                <span className="reenact-card__ghost reenact-card__ghost--far">
+                  <BattleCardVisual card={reenactCard.demo} detailsDisabled ariaHidden />
+                </span>
+                <span className="reenact-card__ghost reenact-card__ghost--near">
+                  <BattleCardVisual card={reenactCard.demo} detailsDisabled ariaHidden />
+                </span>
+                <span className="reenact-card__slash" />
+                <span className="reenact-card__afterimage-label">
+                  <b>残光</b>
+                  {reenactCard.afterimage.count ? <small>{reenactCard.afterimage.count}</small> : null}
+                </span>
+              </>
+            ) : null}
           </CardArtOwnerProvider>
           {reenactCard.contingencyTrigger !== undefined ? (
             <>

@@ -48,15 +48,18 @@
   position: relative;
 }
 
+/* カーソルを乗せても行は動かさない（光るだけ）。枠や配置は固定。 */
 .rw-tile:hover:not(:disabled) {
   border-color: var(--border-hover);
   box-shadow: 0 0 10px rgba(201, 152, 90, 0.25);
-  transform: translateX(3px);
 }
 
+/* 受け取り中（通信中）は押せないだけで見た目は変えない。暗くするのは受け取り済みの行だけ。 */
 .rw-tile:disabled {
-  opacity: 0.32;
   cursor: default;
+}
+.rw-row.is-claimed .rw-tile {
+  opacity: 0.32;
 }
 
 /* ---------- Icon (left badge) ---------- */
@@ -108,13 +111,18 @@
   border: 1px solid var(--border-mid);
   border-radius: var(--radius-sm);
   background: rgba(10, 6, 4, 0.55);
+  /* 「入手」「選ぶ」「入手済」で札の幅が変わらないように固定する。 */
+  box-sizing: border-box;
+  width: 58px;
+  text-align: center;
+  white-space: nowrap;
+  letter-spacing: 2px;
   transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
 }
 
 .rw-row--card .rw-tile::after { content: '選ぶ'; }
 
-.rw-tile:disabled::after { content: '入手済'; }
-.rw-row--card .rw-tile:disabled::after { content: '入手済'; }
+.rw-row.is-claimed .rw-tile::after { content: '入手済'; }
 
 .rw-tile:hover:not(:disabled)::after {
   border-color: var(--gold);
@@ -216,22 +224,24 @@
   animation: rw-claim-pulse 420ms steps(5, end) both;
 }
 
+/* 受け取った瞬間の光る枠。行の内側に収め、拡大もしない（はみ出すと横スクロールが出て枠が動く）。 */
 .rw-row.is-claimed-now::after {
   content: '';
   position: absolute;
-  inset: -4px;
+  inset: 0;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--gold-soft);
   pointer-events: none;
   animation: rw-claim-ring 420ms steps(5, end) both;
 }
 
 @keyframes rw-claim-pulse {
-  45% { filter: brightness(1.35); transform: translateY(-2px); }
+  45% { filter: brightness(1.35); }
 }
 
 @keyframes rw-claim-ring {
-  from { opacity: 0.9; transform: scale(0.96); }
-  to { opacity: 0; transform: scale(1.05); }
+  from { opacity: 0.9; box-shadow: inset 0 0 0 2px var(--gold-soft); }
+  to { opacity: 0; box-shadow: inset 0 0 0 0 var(--gold-soft); }
 }
 
 @media (prefers-reduced-motion: reduce) {

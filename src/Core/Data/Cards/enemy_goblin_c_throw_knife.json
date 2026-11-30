@@ -18,13 +18,13 @@
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 4
+            "amount": 3
           },
           {
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 4
+            "amount": 3
           }
         ]
       }

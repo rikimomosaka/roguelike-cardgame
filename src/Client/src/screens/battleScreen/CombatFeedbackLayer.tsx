@@ -11,6 +11,8 @@ export type CombatFeedbackKind =
   | 'debuff'
   /** 毒のダメージ（緑の数字）。 */
   | 'poison'
+  /** 火傷のダメージ（橙の数字）。 */
+  | 'burn'
   /** 攪乱で行動が失敗した（「失敗！」）。 */
   | 'fail'
 
