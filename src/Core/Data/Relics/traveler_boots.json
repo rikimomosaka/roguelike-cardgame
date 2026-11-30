@@ -1,27 +1,27 @@
 {
-    "id":  "traveler_boots",
-    "name":  "ハチのお守り",
-    "displayName":  null,
-    "activeVersion":  "v1",
-    "versions":  [
-                     {
-                         "version":  "v1",
-                         "createdAt":  "2026-05-02T03:29:22Z",
-                         "label":  "original",
-                         "spec":  {
-                                      "rarity":  1,
-                                      "description":  "蜜を集めるように、こまめな歩みに小さな実りをもたらすお守り。",
-                                      "effects":  [
-                                                      {
-                                                          "action":  "gainGold",
-                                                          "scope":   "self",
-                                                          "target":  null,
-                                                          "amount":  1,
-                                                          "trigger": "OnMapTileResolved"
-                                                      }
-                                                  ],
-                                      "implemented":  true
-                                  }
-                     }
-                 ]
+  "id": "traveler_boots",
+  "name": "ハチのお守り",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-05-02T03:29:22Z",
+      "label": "original",
+      "spec": {
+        "rarity": 1,
+        "description": "蜜を集めるように、こまめな歩みに小さな実りをもたらすお守り。",
+        "effects": [
+          {
+            "action": "gainGold",
+            "scope": "self",
+            "target": null,
+            "amount": 5,
+            "trigger": "OnMapTileResolved"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
 }

@@ -289,8 +289,10 @@ public sealed class ExpandedRewardCardCatalogTests
         var normalCards = ApprovedBasicIds.Concat(ApprovedRewardIds)
             .Select(id => catalog.Cards[id]);
 
+        // 連環の計（タクティシャン）は味方全体ブロック版を採用（2026-11-30 にローカル上書きから反映）。
         Assert.DoesNotContain(normalCards, card =>
             card.PoolClass != CardPoolClass.Guardian &&
+            card.Id != "tactician_rare_chain_plan" &&
             card.Effects.Concat(card.UpgradedEffects!)
                 .Any(effect =>
                     effect.Action == "block" &&

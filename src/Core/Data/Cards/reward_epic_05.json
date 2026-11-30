@@ -7,7 +7,7 @@
   ],
   "poolClass": "Guardian",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -36,6 +36,30 @@
         ],
         "upgradedKeywords": [
           "exhaust"
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-05-01T14:05:49Z",
+      "label": null,
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 9
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 11
+          }
         ]
       }
     }

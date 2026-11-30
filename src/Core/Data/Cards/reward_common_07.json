@@ -7,7 +7,7 @@
   ],
   "poolClass": "Guardian",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v3",
   "versions": [
     {
       "version": "v1",
@@ -41,6 +41,57 @@
             "action": "block",
             "scope": "self",
             "amount": 9
+          }
+        ]
+      }
+    },
+    {
+      "version": "v3",
+      "createdAt": "2026-05-07T12:24:29Z",
+      "label": null,
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "amount": 5,
+            "scope": "single",
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "amount": 4,
+            "scope": "self",
+            "side": "enemy"
+          },
+          {
+            "action": "discard",
+            "amount": 1,
+            "scope": "single",
+            "side": "enemy",
+            "select": "random"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "amount": 6,
+            "scope": "single",
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "amount": 5,
+            "scope": "self",
+            "side": "enemy"
+          },
+          {
+            "action": "discard",
+            "amount": 1,
+            "scope": "self",
+            "select": "choose"
           }
         ]
       }

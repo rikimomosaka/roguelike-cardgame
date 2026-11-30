@@ -9,7 +9,7 @@
   "eligibleCharacterIds": [
     "guardian_mireille"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -43,6 +43,32 @@
             "scope": "self",
             "name": "cover",
             "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-05-06T11:48:23Z",
+      "label": null,
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 0,
+        "effects": [
+          {
+            "action": "block",
+            "amount": 3,
+            "scope": "self",
+            "side": "enemy"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "amount": 5,
+            "scope": "self",
+            "side": "enemy"
           }
         ]
       }

@@ -9,7 +9,7 @@
   "eligibleCharacterIds": [
     "guardian_mireille"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -52,6 +52,34 @@
         ],
         "upgradedKeywords": [
           "exhaust"
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-05-01T14:00:59Z",
+      "label": null,
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 3
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "gainEnergy",
+            "amount": 2,
+            "scope": "self",
+            "side": "enemy"
+          }
+        ],
+        "upgradedKeywords": [
+          "superwild"
         ]
       }
     }

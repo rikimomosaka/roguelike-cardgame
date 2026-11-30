@@ -139,10 +139,8 @@ public sealed class DevContentServiceTests : IDisposable
 
         var provider = new DataCatalogProvider(environment);
 
+        // 2026-11-30 に全ての上書きを標準データへ反映した。上書きの有無にかかわらず検証を通るカタログになること。
         Assert.NotEmpty(provider.Current.Cards);
-        var limitedCard = provider.Current.Cards["striker_epic_form_copy"];
-        Assert.Equal(1, limitedCard.UsesPerTurn);
-        Assert.Equal(1, limitedCard.UpgradedUsesPerTurn);
         Assert.DoesNotContain("reward_common_04", provider.Current.Cards.Keys);
         Assert.DoesNotContain("reward_common_07", provider.Current.Cards.Keys);
         Assert.DoesNotContain("reward_epic_03", provider.Current.Cards.Keys);

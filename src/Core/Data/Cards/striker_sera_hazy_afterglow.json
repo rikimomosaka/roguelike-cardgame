@@ -30,7 +30,7 @@
             "action": "buff",
             "scope": "self",
             "name": "afterimage",
-            "amount": 2
+            "amount": 1
           }
         ],
         "upgradedEffects": [
@@ -43,7 +43,7 @@
             "action": "buff",
             "scope": "self",
             "name": "afterimage",
-            "amount": 2
+            "amount": 1
           }
         ]
       }

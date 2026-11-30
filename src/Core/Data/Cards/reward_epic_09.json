@@ -7,7 +7,7 @@
   ],
   "poolClass": "Tactician",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -59,6 +59,44 @@
             "trigger": {
               "timing": "BeforeEnemyAttack"
             }
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-05-01T13:59:50Z",
+      "label": null,
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "amount": 10,
+            "scope": "single",
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "amount": 10,
+            "scope": "self",
+            "side": "enemy"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "amount": 13,
+            "scope": "single",
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "amount": 13,
+            "scope": "self",
+            "side": "enemy"
           }
         ]
       }

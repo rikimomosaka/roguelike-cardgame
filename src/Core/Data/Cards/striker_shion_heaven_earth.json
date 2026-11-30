@@ -19,11 +19,7 @@
         "rarity": 3,
         "cardType": "Attack",
         "cost": 2,
-        "abilities": [
-          {
-            "type": "finisher"
-          }
-        ],
+        "abilities": [],
         "effects": [
           {
             "action": "attack",
@@ -32,9 +28,10 @@
             "amount": 10
           },
           {
-            "action": "invertPhase",
+            "action": "setPhase",
             "scope": "self",
-            "amount": 0
+            "amount": 0,
+            "name": "motion"
           }
         ],
         "upgradedEffects": [
@@ -42,13 +39,20 @@
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 14
+            "amount": 20
           },
           {
-            "action": "invertPhase",
+            "action": "setPhase",
             "scope": "self",
-            "amount": 0
+            "amount": 0,
+            "name": "motion"
           }
+        ],
+        "keywords": [
+          "superwild"
+        ],
+        "upgradedKeywords": [
+          "superwild"
         ]
       }
     }

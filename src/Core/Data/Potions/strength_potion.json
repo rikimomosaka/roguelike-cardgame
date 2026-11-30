@@ -2,5 +2,18 @@
   "id": "strength_potion",
   "name": "ストレングスポーション",
   "rarity": 2,
-  "effects": [{ "action": "buff", "scope": "self", "name": "strength", "amount": 2, "battleOnly": true }]
+  "effects": [
+    {
+      "action": "buff",
+      "scope": "single",
+      "battleOnly": true,
+      "side": "ally",
+      "statusChanges": [
+        {
+          "name": "strength",
+          "amount": 2
+        }
+      ]
+    }
+  ]
 }

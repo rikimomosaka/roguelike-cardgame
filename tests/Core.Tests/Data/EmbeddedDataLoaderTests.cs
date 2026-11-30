@@ -136,7 +136,7 @@ public class EmbeddedDataLoaderTests
         Assert.Null(wisp.LifetimeTurns);
         Assert.Empty(wisp.Moves);
         Assert.Equal(UnitAiProfileIds.LowCostCombo, wisp.AiProfileId);
-        Assert.Equal((1, 1, 3, 5),
+        Assert.Equal((2, 2, 4, 5),
             (wisp.InitialEnergy, wisp.EnergyPerTurn, wisp.DrawPerTurn, wisp.HandLimit));
         Assert.Equal(6, wisp.EffectiveDeck.Sum(entry => entry.Count));
 
@@ -247,7 +247,7 @@ public class EmbeddedDataLoaderTests
                       effect.Trigger == "OnBattleStart" && effect.Amount == 2);
         Assert.Contains(catalog.Relics["honeycomb_stone"].Effects,
             effect => effect.Action == "buff" && effect.Name == "barrier" &&
-                      effect.Trigger == "OnBattleStart" && effect.Amount == 2);
+                      effect.Trigger == "OnBattleStart" && effect.Amount == 1);
     }
 
     [Fact]

@@ -17,11 +17,7 @@
         "rarity": 3,
         "cardType": "Attack",
         "cost": 2,
-        "abilities": [
-          {
-            "type": "finisher"
-          }
-        ],
+        "abilities": [],
         "effects": [
           {
             "action": "attack",
@@ -34,7 +30,7 @@
             "scope": "self",
             "name": "afterimage",
             "amount": 1,
-            "maxComboMin": 5
+            "maxComboMin": 4
           }
         ],
         "upgradedEffects": [
@@ -49,9 +45,10 @@
             "scope": "self",
             "name": "afterimage",
             "amount": 1,
-            "maxComboMin": 5
+            "maxComboMin": 3
           }
-        ]
+        ],
+        "upgradedKeywords": []
       }
     }
   ]

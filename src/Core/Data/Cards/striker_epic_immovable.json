@@ -30,6 +30,12 @@
             "scope": "self",
             "amount": 34
           }
+        ],
+        "keywords": [
+          "wait"
+        ],
+        "upgradedKeywords": [
+          "wait"
         ]
       }
     }

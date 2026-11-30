@@ -1918,6 +1918,9 @@ internal static class EffectApplier
             if (filter is { } type
                 && (!catalog.TryGetCard(card.CardDefinitionId, out var def) || def.CardType != type))
                 continue;
+            // これ以上刻印できない（刻印済みで重ねられない）カードは候補から外す。random / choose が空振りしないように。
+            if (card.AddKeyword(effect.Name!, effect.Amount).KeywordCount(effect.Name!) <= card.KeywordCount(effect.Name!))
+                continue;
             ids.Add(card.InstanceId);
         }
         return ids;

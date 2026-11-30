@@ -115,7 +115,7 @@ public class BattleStateDtoMapperTests : IClassFixture<TempDataFactory>
                 rootRecord.SavedByFinisher);
             var finisherSnapshot = snapshot with
             {
-                CardDefinitionId = "striker_epic_flash_finale",
+                CardDefinitionId = "striker_rare_converging_slash",
             };
             var finisherState = BattleParticipantAccess.Replace(
                 state,

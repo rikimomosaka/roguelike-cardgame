@@ -2,8 +2,8 @@
   "id": "striker_shion",
   "name": "転相拳士シオン",
   "characterClass": "Striker",
-  "description": "凪のように静かな構えと、嵐のような連撃を自在に切り替える拳法家の少年。静の構えで攻撃を受け流しながら力を溜め、動に転じた瞬間、溜め込んだ技を一気に解き放つ。",
-  "traitDescription": "呼吸転換：自身の位相が静の状態でターンを終えた時、手札の全アタックに刻印【双究】する。自身の位相が動になった時、コンボゲージ+1。",
+  "description": "凪のような構えと、嵐のような連撃を自在に切り替える拳法家の少年。静の構えで攻撃を受け流しながら力を溜め、動に転じた瞬間、溜め込んだ技を一気に解き放つ。",
+  "traitDescription": "呼吸転換：自身の位相が静の状態でターンを終えた時、手札のランダムなアタック1枚に刻印【双究】する。自身の位相が動になった時、コンボゲージ+1。",
   "maxHp": 80,
   "startingGold": 99,
   "potionSlotCount": 3,
@@ -14,7 +14,7 @@
     "id": "breath_shift",
     "name": "呼吸転換",
     "trigger": "OnCalmTurnEnd",
-    "description": "自身の位相が静の状態でターンを終えた時、手札の全アタックに刻印【双究】する。自身の位相が動になった時、コンボゲージ+1。",
+    "description": "自身の位相が静の状態でターンを終えた時、手札のランダムなアタック1枚に刻印【双究】する。自身の位相が動になった時、コンボゲージ+1。",
     "effects": [
       {
         "action": "augmentCards",
@@ -22,7 +22,8 @@
         "amount": 1,
         "name": "bipolar",
         "pile": "hand",
-        "select": "all",
+        "select": "random",
+        "cardCount": 1,
         "cardTypeFilter": "Attack"
       }
     ],
@@ -43,7 +44,7 @@
     {
       "id": "tactical",
       "name": "転身",
-      "comboGaugeCost": 2,
+      "comboGaugeCost": 1,
       "oncePerTurn": true,
       "usesPerTurn": 1,
       "requiresPhase": true,
@@ -62,7 +63,7 @@
       "comboGaugeCost": 7,
       "oncePerTurn": true,
       "usesPerTurn": 1,
-      "description": "自身に10ブロック。位相によって以下の効果を発動する。静：3枚引く。動：エナジー+3。",
+      "description": "自身に10ブロック。位相によって以下の効果を発動する。静：エナジー+3。動：3枚引く。",
       "effects": [
         {
           "action": "block",
@@ -73,14 +74,14 @@
       "phaseEffects": {
         "calm": [
           {
-            "action": "draw",
+            "action": "gainEnergy",
             "scope": "self",
             "amount": 3
           }
         ],
         "motion": [
           {
-            "action": "gainEnergy",
+            "action": "draw",
             "scope": "self",
             "amount": 3
           }

@@ -1,6 +1,6 @@
 {
   "id": "honeycomb_stone",
-  "name": "\u30CF\u30CB\u30AB\u30E0\u30B9\u30C8\u30FC\u30F3",
+  "name": "ハニカムストーン",
   "displayName": null,
   "activeVersion": "v1",
   "versions": [
@@ -8,13 +8,13 @@
       "version": "v1",
       "spec": {
         "rarity": 1,
-        "description": "\u516D\u89D2\u5F62\u306E\u7D50\u6676\u304C\u91CD\u306A\u308B\u9EC4\u91D1\u8272\u306E\u77F3\u3002\u885D\u6483\u3092\u871C\u306E\u3088\u3046\u306B\u53D7\u3051\u6B62\u3081\u308B\u3002",
+        "description": "六角形の結晶が重なる黄金色の石。衝撃を蜜のように受け止める。",
         "effects": [
           {
             "action": "buff",
             "scope": "self",
             "target": null,
-            "amount": 2,
+            "amount": 1,
             "name": "barrier",
             "trigger": "OnBattleStart"
           }

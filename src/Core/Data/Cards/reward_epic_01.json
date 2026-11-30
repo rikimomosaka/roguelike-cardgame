@@ -7,7 +7,7 @@
   ],
   "poolClass": "Striker",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -61,6 +61,32 @@
         "upgradedAbilities": [
           {
             "type": "finisher"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-05-06T11:51:42Z",
+      "label": null,
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "attack",
+            "amount": 32,
+            "scope": "single",
+            "side": "enemy"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "amount": 36,
+            "scope": "single",
+            "side": "enemy"
           }
         ]
       }

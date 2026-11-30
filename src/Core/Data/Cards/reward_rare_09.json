@@ -7,7 +7,7 @@
   ],
   "poolClass": "Tactician",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v3",
   "versions": [
     {
       "version": "v1",
@@ -61,6 +61,34 @@
               "timing": "ComboReached",
               "comboThreshold": 3
             }
+          }
+        ]
+      }
+    },
+    {
+      "version": "v3",
+      "createdAt": "2026-05-01T05:57:23Z",
+      "label": null,
+      "spec": {
+        "rarity": 2,
+        "cardType": "Power",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "buff",
+            "amount": 1,
+            "scope": "self",
+            "side": "enemy",
+            "name": "strength"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "amount": 2,
+            "scope": "self",
+            "side": "enemy",
+            "name": "strength"
           }
         ]
       }

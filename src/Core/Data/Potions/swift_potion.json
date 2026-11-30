@@ -3,7 +3,18 @@
   "name": "スウィフトポーション",
   "rarity": 1,
   "effects": [
-    { "action": "draw", "scope": "self", "amount": 3, "battleOnly": true },
-    { "action": "buff", "scope": "self", "name": "handCostReduction", "amount": 1, "battleOnly": true }
+    {
+      "action": "draw",
+      "scope": "self",
+      "amount": 2,
+      "battleOnly": true
+    },
+    {
+      "action": "buff",
+      "scope": "self",
+      "name": "handCostReduction",
+      "amount": 1,
+      "battleOnly": true
+    }
   ]
 }

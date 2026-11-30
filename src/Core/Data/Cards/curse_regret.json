@@ -10,7 +10,7 @@
       "spec": {
         "rarity": 5,
         "cardType": "Curse",
-        "description": "使用できない。手札を1枚ふさぐ。",
+        "description": "このカードは使用できない。",
         "effects": []
       }
     }

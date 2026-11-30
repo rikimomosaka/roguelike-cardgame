@@ -7,7 +7,7 @@
   ],
   "poolClass": "Striker",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -55,6 +55,34 @@
         "upgradedAbilities": [
           {
             "type": "finisher"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-05-06T11:52:43Z",
+      "label": null,
+      "spec": {
+        "rarity": 3,
+        "cardType": "Power",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "buff",
+            "amount": 2,
+            "scope": "all",
+            "side": "ally",
+            "name": "strength"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "amount": 3,
+            "scope": "all",
+            "side": "ally",
+            "name": "strength"
           }
         ]
       }

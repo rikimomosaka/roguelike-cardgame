@@ -43,11 +43,11 @@ public sealed class BattleCpuPlanningCoordinatorTests
         var cpu = Assert.Single(initialized.Participants.Where(
             participant => participant.ControllerKind == BattleParticipantControllerKind.Cpu));
         Assert.Equal("cpu:wisp-instance", cpu.ParticipantId);
-        Assert.Equal(1, cpu.Energy);
-        Assert.Equal(1, cpu.EnergyPerTurn);
-        Assert.Equal(3, cpu.DrawPerTurn);
-        Assert.Equal(3, cpu.Hand.Length);
-        Assert.Equal(3, cpu.DrawPile.Length);
+        Assert.Equal(2, cpu.Energy);
+        Assert.Equal(2, cpu.EnergyPerTurn);
+        Assert.Equal(4, cpu.DrawPerTurn);
+        Assert.Equal(4, cpu.Hand.Length);
+        Assert.Equal(2, cpu.DrawPile.Length);
         Assert.Equal(6, cpu.Hand.Length + cpu.DrawPile.Length);
         Assert.Empty(cpu.DiscardPile);
         Assert.Empty(cpu.ExhaustPile);

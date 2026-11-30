@@ -54,11 +54,11 @@ public class NonBattleRelicEffectsTests
     }
 
     [Fact]
-    public void ApplyOnMapTileResolved_TravelerBoots_GrantsOneGoldPerTile()
+    public void ApplyOnMapTileResolved_TravelerBoots_GrantsFiveGoldPerTile()
     {
         var s0 = Sample(gold: 10) with { Relics = new List<string> { "traveler_boots" } };
         var s1 = NonBattleRelicEffects.ApplyOnMapTileResolved(s0, Catalog);
-        Assert.Equal(11, s1.Gold);
+        Assert.Equal(15, s1.Gold);
     }
 
     [Fact]

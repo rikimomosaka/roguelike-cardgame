@@ -7,7 +7,7 @@
   ],
   "poolClass": "Guardian",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -43,6 +43,58 @@
             "side": "enemy",
             "amount": 0,
             "amountSource": "selfBlock"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-05-01T14:02:19Z",
+      "label": null,
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "amount": 10,
+            "scope": "single",
+            "side": "enemy"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "amount": 13,
+            "scope": "single",
+            "side": "enemy"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v3",
+      "createdAt": "2026-05-06T11:54:06Z",
+      "label": null,
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "amount": 12,
+            "scope": "single",
+            "side": "enemy"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "amount": 15,
+            "scope": "single",
+            "side": "enemy"
           }
         ]
       }

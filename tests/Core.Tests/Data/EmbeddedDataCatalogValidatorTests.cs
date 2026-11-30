@@ -268,7 +268,7 @@ public sealed class EmbeddedDataCatalogValidatorTests
     [Theory]
     [InlineData("coin_purse", "gainGold", "OnPickup", 50)]
     [InlineData("extra_max_hp", "gainMaxHp", "OnPickup", 7)]
-    [InlineData("traveler_boots", "gainGold", "OnMapTileResolved", 1)]
+    [InlineData("traveler_boots", "gainGold", "OnMapTileResolved", 5)]
     [InlineData("warm_blanket", "restHealBonus", "Passive", 10)]
     [InlineData("act2_start_01", "gainMaxHp", "OnPickup", 12)]
     [InlineData("act2_start_02", "gainGold", "OnPickup", 100)]

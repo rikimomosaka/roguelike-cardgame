@@ -13,14 +13,12 @@
   "versions": [
     {
       "version": "v1",
-      "createdAt": "2026-08-21T00:00:00Z",
-      "label": "approved-v2",
+      "createdAt": "2026-05-01T03:54:50Z",
+      "label": "original",
       "spec": {
         "rarity": 1,
         "cardType": "Skill",
-        "cost": 1,
-        "usesPerTurn": 1,
-        "upgradedUsesPerTurn": 1,
+        "cost": 0,
         "effects": [
           {
             "action": "draw",
@@ -28,6 +26,7 @@
             "amount": 2
           }
         ],
+        "usesPerTurn": 1,
         "upgradedEffects": [
           {
             "action": "draw",
@@ -35,6 +34,7 @@
             "amount": 2
           }
         ],
+        "upgradedUsesPerTurn": 1,
         "keywords": [
           "exhaust"
         ],

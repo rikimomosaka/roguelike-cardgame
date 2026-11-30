@@ -2,5 +2,14 @@
   "id": "fire_potion",
   "name": "ファイアポーション",
   "rarity": 1,
-  "effects": [{ "action": "attack", "scope": "single", "side": "enemy", "amount": 20, "battleOnly": true }]
+  "effects": [
+    {
+      "action": "debuff",
+      "scope": "single",
+      "side": "enemy",
+      "name": "burn",
+      "amount": 10,
+      "battleOnly": true
+    }
+  ]
 }

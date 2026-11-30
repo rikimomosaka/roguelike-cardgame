@@ -145,7 +145,34 @@ public sealed class ShionPhaseCharacterTests
         Assert.Equal(0, after.ComboGauge);
     }
 
-    // ---- 戦技「転身」: ゲージ 2、位相を反転、位相なしでは使えない ----
+    // ---- 戦技「転身」: ゲージ 1（2026-11-30〜）、位相を反転、位相なしでは使えない ----
+
+    // ---- 特性「呼吸転換」: 静でターンを終えると、手札のランダムなアタック 1 枚に双究（2026-11-30〜） ----
+
+    [Fact]
+    public void Calm_turn_end_augments_only_one_attack_in_hand()
+    {
+        var state = ShionState(ActorPhase.Calm, 0,
+            Card("striker_basic_attack", "a1"), Card("striker_basic_attack", "a2"),
+            Card("striker_basic_attack", "a3"), Card("striker_basic_defense", "d1"));
+
+        var (_, events) = TurnEndProcessor.Process(state, Rng(), Catalog);
+
+        Assert.Single(events, e => e.Kind == BattleEventKind.CardAugmented);
+    }
+
+    [Fact]
+    public void Calm_turn_end_skips_attacks_that_already_have_bipolar()
+    {
+        var marked = Card("striker_basic_attack", "a1").AddKeyword("bipolar", 1);
+        var state = ShionState(ActorPhase.Calm, 0, marked, Card("striker_basic_attack", "a2"));
+
+        var (after, events) = TurnEndProcessor.Process(state, Rng(), Catalog);
+
+        var augmented = Assert.Single(events, e => e.Kind == BattleEventKind.CardAugmented);
+        Assert.Equal("a2", augmented.TargetInstanceId);
+        Assert.All(after.Hand, card => Assert.Equal(1, card.KeywordCount("bipolar")));
+    }
 
     [Fact]
     public void Tactical_inverts_calm_to_motion_and_refunds_one_gauge_through_the_trait()
@@ -153,7 +180,8 @@ public sealed class ShionPhaseCharacterTests
         var (after, _) = BattleEngine.UseCharacterSkill(ShionState(ActorPhase.Calm, gauge: 2), "tactical", Catalog, Rng());
 
         Assert.Equal(ActorPhase.Motion, after.Allies[0].Phase);
-        Assert.Equal(1, after.ComboGauge);
+        // ゲージ 2 − 転身 1 + 特性の払い戻し 1。
+        Assert.Equal(2, after.ComboGauge);
     }
 
     [Fact]
@@ -183,29 +211,29 @@ public sealed class ShionPhaseCharacterTests
     }
 
     [Fact]
-    public void Ultimate_in_calm_blocks_and_draws_three()
+    public void Ultimate_in_calm_blocks_and_gains_three_energy()
     {
         var state = ShionState(ActorPhase.Calm, gauge: 7) with { DrawPile = FiveDraws };
 
         var (after, _) = BattleEngine.UseCharacterSkill(state, "ultimate", Catalog, Rng());
 
         Assert.Equal(10, after.Allies[0].Block.Sum);
-        Assert.Equal(3, after.Hand.Length);
-        Assert.Equal(3, after.Energy);
+        Assert.Empty(after.Hand);
+        Assert.Equal(3 + 3, after.Energy);
         // 静のまま（奥義はアタックではない）。
         Assert.Equal(ActorPhase.Calm, after.Allies[0].Phase);
     }
 
     [Fact]
-    public void Ultimate_in_motion_blocks_and_gains_three_energy()
+    public void Ultimate_in_motion_blocks_and_draws_three()
     {
         var state = ShionState(ActorPhase.Motion, gauge: 7) with { DrawPile = FiveDraws };
 
         var (after, _) = BattleEngine.UseCharacterSkill(state, "ultimate", Catalog, Rng());
 
         Assert.Equal(10, after.Allies[0].Block.Sum);
-        Assert.Equal(3 + 3, after.Energy);
-        Assert.Empty(after.Hand);
+        Assert.Equal(3, after.Energy);
+        Assert.Equal(3, after.Hand.Length);
     }
 
     // ---- データ ----
@@ -221,7 +249,7 @@ public sealed class ShionPhaseCharacterTests
         Assert.Equal(5, shion.Attack);
         Assert.Equal(4, shion.Defense);
         var tactical = shion.EffectiveSkills.Single(s => s.Id == "tactical");
-        Assert.Equal(2, tactical.Cost.ComboGauge);
+        Assert.Equal(1, tactical.Cost.ComboGauge);
         Assert.True(tactical.RequiresPhase);
         Assert.Equal(1, tactical.EffectiveUsesPerTurn);
         Assert.Equal(7, shion.EffectiveSkills.Single(s => s.Id == "ultimate").Cost.ComboGauge);

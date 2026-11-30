@@ -2,5 +2,12 @@
   "id": "health_potion",
   "name": "ヘルスポーション",
   "rarity": 1,
-  "effects": [{ "action": "heal", "scope": "self", "amount": 15 }]
+  "effects": [
+    {
+      "action": "heal",
+      "scope": "single",
+      "amount": 15,
+      "side": "ally"
+    }
+  ]
 }

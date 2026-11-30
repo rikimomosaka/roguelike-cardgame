@@ -7,7 +7,7 @@
   ],
   "poolClass": "Tactician",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v3",
   "versions": [
     {
       "version": "v1",
@@ -57,6 +57,88 @@
         "upgradedAbilities": [
           {
             "type": "finisher"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-05-01T12:24:53Z",
+      "label": null,
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1,
+        "effects": [
+          {
+            "action": "draw",
+            "amount": 1,
+            "scope": "self",
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "amount": 8,
+            "scope": "self",
+            "side": "enemy"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "draw",
+            "amount": 1,
+            "scope": "self",
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "amount": 12,
+            "scope": "self",
+            "side": "enemy"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v3",
+      "createdAt": "2026-05-07T12:35:17Z",
+      "label": null,
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1,
+        "effects": [
+          {
+            "action": "draw",
+            "amount": 2,
+            "scope": "self",
+            "side": "enemy"
+          },
+          {
+            "action": "exhaustCard",
+            "amount": 1,
+            "scope": "self",
+            "pile": "hand",
+            "select": "choose"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "draw",
+            "amount": 3,
+            "scope": "self",
+            "side": "enemy"
+          },
+          {
+            "action": "exhaustCard",
+            "amount": 1,
+            "scope": "self",
+            "pile": "hand",
+            "select": "choose"
           }
         ]
       }
