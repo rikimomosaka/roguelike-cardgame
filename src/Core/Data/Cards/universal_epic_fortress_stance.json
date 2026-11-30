@@ -32,7 +32,7 @@
             "scope": "self",
             "amount": 0,
             "amountSource": "selfDefense",
-            "amountScalePercent": 375
+            "amountScalePercent": 400
           }
         ]
       }

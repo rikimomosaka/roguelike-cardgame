@@ -18,9 +18,9 @@
 |---|---|---|---|---|---|---|---|---|
 | 寸勁 <br><small>striker_basic_inch_strike</small> | 初期・コモン（striker_shion専用） | アタック | 0 | 単体2、ワイルド | 4 / 4 | +0% |  | ×0.50 |
 | 抜き打ち <br><small>striker_basic_quickdraw</small> | 初期・コモン（default専用） | アタック | 0 | 単体2、ワイルド | 4 / 4 | +0% |  | ×0.50 |
-| 攻撃の基本 <br><small>striker_basic_attack</small> | 初期・コモン（default・striker_shion専用） | アタック | 1 | 単体 攻撃力×1 | 7 / 7 | +0% |  | ×1.25 |
+| 攻撃の基本 <br><small>striker_basic_attack</small> | 初期・コモン（default・striker_shion専用） | アタック | 1 | 単体 攻撃力×1 | 7 / 7 | +0% |  | ×1.30 |
 | 静の型 <br><small>striker_basic_calm_form</small> | 初期・コモン（striker_shion専用） | スキル | 1 | ブロック4 | 4.7 / 7 | -33% ▲ | 位相を静に | ×1.50 |
-| 防御の基本† <br><small>striker_basic_defense</small> | 初期・コモン（default・striker_shion専用） | スキル | 1 | ブロック 守備力×1 | 7 / 7 | +0% |  | ×1.25 |
+| 防御の基本† <br><small>striker_basic_defense</small> | 初期・コモン（default・striker_shion専用） | スキル | 1 | ブロック 守備力×1 | 7 / 7 | +0% |  | ×1.30 |
 | 動の型 <br><small>striker_basic_motion_form</small> | 初期・コモン（striker_shion専用） | アタック | 1 | 単体4 | 4 / 7 | -43% ▲ | 位相を動に | ×1.50 |
 | 見切り <br><small>striker_basic_parry</small> | 初期・コモン（default専用） | スキル | 1 | ブロック4、1枚引く | 7.7 / 7 | +10% |  | ×1.30 |
 | 崩拳 <br><small>striker_basic_crushing_fist</small> | 初期・コモン（striker_shion専用） | アタック | 2 | 単体13 | 13 / 14 | -7% |  | ×1.23 |
@@ -72,8 +72,8 @@
 | カード | 区分 | 種別 | コスト | 数値効果 | 点数 / 予算 | ずれ | 要判断の効果 | 強化率 |
 |---|---|---|---|---|---|---|---|---|
 | 足固め <br><small>guardian_basic_foothold</small> | 初期・コモン（guardian_mireille専用） | スキル | 0 | ブロック3 | 3.5 / 4 | -12% △ |  | ×1.67 |
-| 攻撃の基本 <br><small>guardian_basic_attack</small> | 初期・コモン（guardian_mireille専用） | アタック | 1 | 単体 攻撃力×1 | 7 / 7 | +0% |  | ×1.25 |
-| 防御の基本† <br><small>guardian_basic_defense</small> | 初期・コモン（guardian_mireille専用） | スキル | 1 | ブロック 守備力×1 | 7 / 7 | +0% |  | ×1.25 |
+| 攻撃の基本 <br><small>guardian_basic_attack</small> | 初期・コモン（guardian_mireille専用） | アタック | 1 | 単体 攻撃力×1 | 7 / 7 | +0% |  | ×1.30 |
+| 防御の基本† <br><small>guardian_basic_defense</small> | 初期・コモン（guardian_mireille専用） | スキル | 1 | ブロック 守備力×1 | 7 / 7 | +0% |  | ×1.30 |
 | 守勢構え <br><small>guardian_basic_defensive_form</small> | 初期・コモン（guardian_mireille専用） | スキル | 2 | ブロック7、ワイルド | 10.2 / 14 | -27% ▲ | 自身に守勢1 | ×1.15 |
 | 護衛線 <br><small>guardian_basic_cover_line</small> | 初期・コモン（guardian_mireille専用） | スキル | 3 | ブロック9 | 10.5 / 21 | -50% ▲ | 自身に護衛1 | ×1.44 |
 | 援護姿勢† <br><small>guardian_common_support_posture</small> | 報酬・コモン（guardian_mireille専用） | スキル | 0 | ブロック3 | 3.5 / 4 | -12% △ |  | ×1.67 |
@@ -94,8 +94,8 @@
 | カード | 区分 | 種別 | コスト | 数値効果 | 点数 / 予算 | ずれ | 要判断の効果 | 強化率 |
 |---|---|---|---|---|---|---|---|---|
 | 攪乱射撃 <br><small>tactician_basic_disrupting_shot</small> | 初期・コモン（tactician_yuno専用） | アタック | 0 | 単体3 | 3 / 4 | -25% △ | disruption1 | ×2.00 |
-| 攻撃の基本 <br><small>tactician_basic_attack</small> | 初期・コモン（tactician_yuno専用） | アタック | 1 | 単体 攻撃力×1 | 7 / 7 | +0% |  | ×1.25 |
-| 防御の基本† <br><small>tactician_basic_defense</small> | 初期・コモン（tactician_yuno専用） | スキル | 1 | ブロック 守備力×1 | 7 / 7 | +0% |  | ×1.25 |
+| 攻撃の基本 <br><small>tactician_basic_attack</small> | 初期・コモン（tactician_yuno専用） | アタック | 1 | 単体 攻撃力×1 | 7 / 7 | +0% |  | ×1.30 |
+| 防御の基本† <br><small>tactician_basic_defense</small> | 初期・コモン（tactician_yuno専用） | スキル | 1 | ブロック 守備力×1 | 7 / 7 | +0% |  | ×1.30 |
 | 迎撃伏策 <br><small>tactician_basic_counterplan</small> | 初期・コモン（tactician_yuno専用） | スキル | 2 | ブロック8、ワイルド | 11.3 / 14 | -19% △ | 伏策 | ×1.13 |
 | 反復計画 <br><small>tactician_basic_recursive_plan</small> | 初期・コモン（tactician_yuno専用） | スキル | 3 | — | 0 / 21 | -100% ▲ | 自身にinsight1・自身にcomboCarryover1、再演 | — |
 | 先読み† <br><small>tactician_common_foresight</small> | 報酬・コモン | スキル | 1 | エナジー+1 | 7 / 7 | +0% |  | ×2.00 |
@@ -116,8 +116,8 @@
 | カード | 区分 | 種別 | コスト | 数値効果 | 点数 / 予算 | ずれ | 要判断の効果 | 強化率 |
 |---|---|---|---|---|---|---|---|---|
 | 予備調律 <br><small>enhancer_basic_preparation</small> | 初期・コモン（enhancer_lyra専用） | スキル | 0 | ブロック2 | 2.3 / 4 | -42% ▲ | 自身にinsight1 | ×2.00 |
-| 攻撃の基本 <br><small>enhancer_basic_attack</small> | 初期・コモン（enhancer_lyra専用） | アタック | 1 | 単体 攻撃力×1 | 7 / 7 | +0% |  | ×1.25 |
-| 防御の基本† <br><small>enhancer_basic_defense</small> | 初期・コモン（enhancer_lyra専用） | スキル | 1 | ブロック 守備力×1 | 7 / 7 | +0% |  | ×1.25 |
+| 攻撃の基本 <br><small>enhancer_basic_attack</small> | 初期・コモン（enhancer_lyra専用） | アタック | 1 | 単体 攻撃力×1 | 7 / 7 | +0% |  | ×1.30 |
+| 防御の基本† <br><small>enhancer_basic_defense</small> | 初期・コモン（enhancer_lyra専用） | スキル | 1 | ブロック 守備力×1 | 7 / 7 | +0% |  | ×1.30 |
 | 自己調律 <br><small>enhancer_basic_self_attunement</small> | 初期・コモン（enhancer_lyra専用） | パワー | 2 | — | 0 / 14 | （パワー） | 自身に元気1・自身に筋力1 | — |
 | 余韻の賛歌 <br><small>enhancer_basic_afterglow_hymn</small> | 初期・コモン（enhancer_lyra専用） | スキル | 3 | ワイルド | 2 / 21 | -90% ▲ | 自身にafterglow1 | ×0.00 |
 | 調律 <br><small>enhancer_common_tuning</small> | 報酬・コモン（enhancer_lyra専用） | スキル | 0 | ブロック3 | 3.5 / 4 | -12% △ | 自身にresonance1 | ×1.67 |
@@ -144,7 +144,7 @@
 | 構え直し <br><small>universal_common_rebrace</small> | 報酬・コモン | スキル | 1 | ブロック6 | 7 / 7 | +0% |  | ×1.33 |
 | 重い一撃 <br><small>universal_common_heavy_strike</small> | 報酬・コモン | アタック | 2 | 単体14 | 14 / 14 | +0% |  | ×1.29 |
 | 踏ん張り <br><small>universal_common_hold_ground</small> | 報酬・コモン | スキル | 2 | ブロック 守備力×2 | 14 / 14 | +0% |  | ×1.25 |
-| 力任せ <br><small>universal_common_full_force</small> | 報酬・コモン | アタック | 3 | 単体 攻撃力×3 | 21 / 21 | +0% |  | ×1.25 |
+| 力任せ <br><small>universal_common_full_force</small> | 報酬・コモン | アタック | 3 | 単体 攻撃力×3 | 21 / 21 | +0% |  | ×1.33 |
 | 牽制 <br><small>universal_rare_deterrence</small> | 報酬・レア | アタック | 1 | 単体6、脱力1 | 8 / 8.8 | -9% |  | ×1.63 |
 | 装備点検 <br><small>universal_rare_equipment_check</small> | 報酬・レア | スキル | 1 | ブロック3 | 3.5 / 8.8 | -60% ▲ | コスト変更-1 | ×2.00 |
 | 予備動作 <br><small>universal_rare_preparatory_motion</small> | 報酬・レア | スキル | 1 | 2枚引く、ブロック3 | 9.5 / 8.8 | +9% |  | ×1.37 |
@@ -156,10 +156,10 @@
 | 自由連結 <br><small>universal_epic_free_link</small> | 報酬・エピック | スキル | 1 | ブロック6 | 7 / 10.5 | -33% ▲ | キーワード superwild | ×1.67 |
 | 一息 <br><small>universal_epic_second_wind</small> | 報酬・エピック | スキル | 1 | エナジー+2、喪失 | 12 / 10.5 | +14% △ |  | ×1.25 |
 | 突破口 <br><small>universal_epic_breakthrough</small> | 報酬・エピック | アタック | 2 | 単体15、脆弱3 | 21 / 21 | +0% |  | ×1.29 |
-| 要塞の構え <br><small>universal_epic_fortress_stance</small> | 報酬・エピック | スキル | 2 | ブロック 守備力×3 | 21 / 21 | +0% |  | ×1.25 |
+| 要塞の構え <br><small>universal_epic_fortress_stance</small> | 報酬・エピック | スキル | 2 | ブロック 守備力×3 | 21 / 21 | +0% |  | ×1.33 |
 | 再構成 <br><small>universal_epic_reconstruction</small> | 報酬・エピック | スキル | 2 | 喪失 | -2 / 21 | -110% ▲ | 捨札から回収 | — |
 | 旋風斬 <br><small>universal_epic_whirlwind</small> | 報酬・エピック | アタック | 2 | 全体15 | 20 / 21 | -5% |  | ×1.27 |
-| 渾身の一撃 <br><small>universal_epic_all_in</small> | 報酬・エピック | アタック | 3 | 単体 攻撃力×4.5 | 31.5 / 31.5 | +0% |  | ×1.24 |
+| 渾身の一撃 <br><small>universal_epic_all_in</small> | 報酬・エピック | アタック | 3 | 単体 攻撃力×4.5 | 31.5 / 31.5 | +0% |  | ×1.33 |
 | 総力防御 <br><small>universal_epic_total_defense</small> | 報酬・エピック | スキル | 3 | ブロック18、喪失 | 19 / 31.5 | -40% ▲ | 自身にresistance1 | ×1.37 |
 
 ## 大きくずれているカード（要判断の効果なし・±25% 超）

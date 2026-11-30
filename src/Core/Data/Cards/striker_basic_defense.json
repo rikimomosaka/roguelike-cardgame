@@ -34,7 +34,7 @@
             "scope": "self",
             "amount": 0,
             "amountSource": "selfDefense",
-            "amountScalePercent": 125
+            "amountScalePercent": 130
           }
         ]
       }

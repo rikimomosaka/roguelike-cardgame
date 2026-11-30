@@ -26,7 +26,7 @@ public sealed record StatusChange(string Name, int Amount);
 /// <param name="CostDuration">modifyCardCost 専用。"untilPlayed" | "untilTurnEnd"。</param>
 /// <param name="CardCount">modifyCardCost で random/choose するカード枚数。Select=all では未使用。</param>
 /// <param name="MaxComboMin">乗勢X。効果実行時の自身のターン内最大コンボがX以上の場合だけ適用。</param>
-/// <param name="AmountScalePercent">AmountSource の評価値に掛ける倍率（%）。例: 150 = 1.5 倍（切り捨て）。null は 100%。</param>
+/// <param name="AmountScalePercent">AmountSource の評価値に掛ける倍率（%）。例: 150 = 1.5 倍（切り上げ）。null は 100%。10 の倍数に限る（小数第 2 位の倍率は使わない）。</param>
 public sealed record CardEffect(
     string Action,
     EffectScope Scope,
