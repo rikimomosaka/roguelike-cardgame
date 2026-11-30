@@ -38,11 +38,16 @@ internal static class AmountSourceEvaluator
         };
     }
 
-    /// <summary>倍率（%）を掛けて切り捨てる。null は等倍。int 範囲で飽和する。</summary>
+    /// <summary>
+    /// 倍率（%）を掛けて切り上げる（カードの値を決める計算は切り上げ、2026-11-30〜。docs/current-card-value-baseline.md）。
+    /// null は等倍。int 範囲で飽和する。
+    /// </summary>
     public static int Scale(int value, int? scalePercent)
     {
         if (scalePercent is not { } pct || pct == 100) return value;
-        long scaled = (long)value * pct / 100;
+        long product = (long)value * pct;
+        // 正の値は切り上げ、負の値は 0 に近い方へ（絶対値を切り上げ）。
+        long scaled = product >= 0 ? (product + 99) / 100 : -((-product + 99) / 100);
         return (int)Math.Clamp(scaled, int.MinValue, int.MaxValue);
     }
 

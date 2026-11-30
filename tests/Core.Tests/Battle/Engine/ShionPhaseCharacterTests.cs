@@ -217,9 +217,9 @@ public sealed class ShionPhaseCharacterTests
 
         Assert.Equal("転相拳士シオン", shion.Name);
         Assert.Equal(CharacterClass.Striker, shion.CharacterClass);
-        Assert.Equal(76, shion.MaxHp);
-        Assert.Equal(6, shion.Attack);
-        Assert.Equal(5, shion.Defense);
+        Assert.Equal(80, shion.MaxHp);
+        Assert.Equal(5, shion.Attack);
+        Assert.Equal(4, shion.Defense);
         var tactical = shion.EffectiveSkills.Single(s => s.Id == "tactical");
         Assert.Equal(2, tactical.Cost.ComboGauge);
         Assert.True(tactical.RequiresPhase);

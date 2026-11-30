@@ -1162,7 +1162,7 @@ public class BattleStateDtoMapperTests : IClassFixture<TempDataFactory>
 
             var strike = allCards.FirstOrDefault(c => c.CardDefinitionId == "striker_basic_attack");
             Assert.NotNull(strike);
-            Assert.Equal("敵単体に[R:6|:自身の攻撃力]アタック。", strike!.AdjustedDescription);
+            Assert.Equal("敵単体に[R:5|:自身の攻撃力]アタック。", strike!.AdjustedDescription);
             // 待機等を持たない札はターン終了で手札に残らない（ドロー演出の引き直し判定用）。
             Assert.False(strike.RetainsAtTurnEnd);
         }
@@ -1198,7 +1198,7 @@ public class BattleStateDtoMapperTests : IClassFixture<TempDataFactory>
             Assert.NotNull(strike);
             // 6 + 2 = 8、base 6 と異なるので up 修飾。
             // Phase 10.5.M6.4: 数字 marker 前後 space 全削除
-            Assert.Equal("敵単体に[R:8|up:自身の攻撃力]アタック。", strike!.AdjustedDescription);
+            Assert.Equal("敵単体に[R:7|up:自身の攻撃力]アタック。", strike!.AdjustedDescription);
         }
         finally
         {
@@ -1229,7 +1229,7 @@ public class BattleStateDtoMapperTests : IClassFixture<TempDataFactory>
             Assert.NotNull(strike);
             // 6 * 0.75 = 4.5 → floor 4、base 6 と異なるので down 修飾。
             // Phase 10.5.M6.4: 数字 marker 前後 space 全削除
-            Assert.Equal("敵単体に[R:4|down:自身の攻撃力]アタック。", strike!.AdjustedDescription);
+            Assert.Equal("敵単体に[R:3|down:自身の攻撃力]アタック。", strike!.AdjustedDescription);
         }
         finally
         {
@@ -1559,7 +1559,7 @@ public class BattleStateDtoMapperTests : IClassFixture<TempDataFactory>
             var strike = allCards.FirstOrDefault(c => c.CardDefinitionId == "striker_basic_attack");
             Assert.NotNull(strike);
             Assert.NotNull(strike!.AdjustedUpgradedDescription);
-            Assert.Equal("敵単体に[R:9|:自身の攻撃力×1.5]アタック。", strike.AdjustedUpgradedDescription);
+            Assert.Equal("敵単体に[R:8|:自身の攻撃力×1.5]アタック。", strike.AdjustedUpgradedDescription);
         }
         finally
         {

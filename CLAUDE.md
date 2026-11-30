@@ -84,6 +84,8 @@ roguelike-cardgame/
 - **エナジー**: ターン開始時は規定値まで回復（足し算ではない、2026-11-27〜）。[docs/current-energy-spec.md](docs/current-energy-spec.md)。
 - **イベント**（2026-11-29 拡張）: 効果・条件・保留選択・多段・確率・戦闘開始は [docs/current-events.md](docs/current-events.md)。
   ラン中の能力値補正（`RunState.StatBonuses`）と次の戦闘への持ち越し（`PendingBattleEffects`）は戦闘開始時に適用する。
+- **カードの数値の基準**（2026-11-30 決定）: 標準キャラは攻撃力5・守備力4・ドロー5・エナジー3・HP80。固定はアタック7×コスト／ブロック6×コスト（0コストは4／3）、可変はコスト倍（0コストは×0.5）。カードの値の倍率計算は切り上げ。
+  [docs/current-card-value-baseline.md](docs/current-card-value-baseline.md)。査定一覧は `node tools/card-value-audit.mjs > docs/card-value-audit.md`。
 - `docs/current-*.md` が現行仕様の正本。`proposed-*.md` は未承認・未実装の提案。
   初期設計や実装済みの提案は `docs/archive/` に移してある（経緯の記録。現行仕様としては読まない）。
 

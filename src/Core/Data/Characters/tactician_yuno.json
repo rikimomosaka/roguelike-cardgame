@@ -4,7 +4,7 @@
   "characterClass": "Tactician",
   "description": "戦場の先を読む若き参謀。冷静で少し不敵な策士で、敵の動きに合わせて仕掛けておいた策で戦況をひっくり返す。重ねた策の連なりは、やがて敵をじわじわと蝕む毒となる。",
   "traitDescription": "策応：自身の除外状態の伏策が発動した時、エナジー+1、コンボゲージ+1。",
-  "maxHp": 72,
+  "maxHp": 80,
   "startingGold": 99,
   "potionSlotCount": 3,
   "heightTier": 5,
@@ -82,5 +82,5 @@
     "tactician_basic_recursive_plan"
   ],
   "attack": 5,
-  "defense": 5
+  "defense": 4
 }

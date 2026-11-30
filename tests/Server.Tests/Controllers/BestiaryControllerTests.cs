@@ -74,8 +74,8 @@ public class BestiaryControllerTests : IClassFixture<TempDataFactory>
         // 能力値（体力以外）と、キーワード補足用の書式付き特性文が図鑑にも渡る。
         Assert.Equal(3, player.EnergyPerTurn);
         Assert.Equal(5, player.DrawPerTurn);
-        Assert.Equal(6, player.Attack);
-        Assert.Equal(5, player.Defense);
+        Assert.Equal(5, player.Attack);
+        Assert.Equal(4, player.Defense);
         Assert.Equal("残光の軌跡", player.TraitName);
         Assert.Contains("[S:afterimage]", player.TraitEffects);
         Assert.Equal(10, player.Deck!.Count);

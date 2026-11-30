@@ -22,9 +22,9 @@ public class ActorStatAmountTests
     [InlineData(6, null, 6)]
     [InlineData(6, 150, 9)]
     [InlineData(5, 160, 8)]
-    [InlineData(7, 150, 10)] // 10.5 → 切り捨て
+    [InlineData(7, 150, 11)] // 10.5 → 切り上げ（2026-11-30〜）
     [InlineData(0, 150, 0)]
-    public void Scale_floors_the_percentage(int value, int? percent, int expected)
+    public void Scale_rounds_the_percentage_up(int value, int? percent, int expected)
         => Assert.Equal(expected, AmountSourceEvaluator.Scale(value, percent));
 
     [Fact]

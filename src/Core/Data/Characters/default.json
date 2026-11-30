@@ -80,6 +80,6 @@
     "striker_basic_kesa_slash",
     "striker_basic_finishing_slash"
   ],
-  "attack": 6,
-  "defense": 5
+  "attack": 5,
+  "defense": 4
 }

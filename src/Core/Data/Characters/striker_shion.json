@@ -4,7 +4,7 @@
   "characterClass": "Striker",
   "description": "凪のように静かな構えと、嵐のような連撃を自在に切り替える拳法家の少年。静の構えで攻撃を受け流しながら力を溜め、動に転じた瞬間、溜め込んだ技を一気に解き放つ。",
   "traitDescription": "呼吸転換：自身の位相が静の状態でターンを終えた時、手札の全アタックに刻印【双究】する。自身の位相が動になった時、コンボゲージ+1。",
-  "maxHp": 76,
+  "maxHp": 80,
   "startingGold": 99,
   "potionSlotCount": 3,
   "heightTier": 5,
@@ -100,6 +100,6 @@
     "striker_basic_crushing_fist",
     "striker_basic_twin_palm"
   ],
-  "attack": 6,
-  "defense": 5
+  "attack": 5,
+  "defense": 4
 }
