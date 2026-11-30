@@ -127,9 +127,16 @@ public static partial class BattleEngine
                 catalog);
         }
 
-        var effects = (card.IsUpgraded && def.UpgradedEffects is not null)
+        var baseEffects = (card.IsUpgraded && def.UpgradedEffects is not null)
             ? def.UpgradedEffects
             : def.Effects;
+        // 使用時に控えた刻印効果を、カードの効果の後ろに続ける（PlayCard と同じ並び）。
+        var augmentEffects = pending.AugmentEffects.IsDefault
+            ? ImmutableArray<CardEffect>.Empty
+            : pending.AugmentEffects;
+        IReadOnlyList<CardEffect> effects = augmentEffects.IsEmpty
+            ? baseEffects
+            : baseEffects.Concat(augmentEffects).ToArray();
         var pendingEffect = effects[pending.EffectIndex];
 
         // pending クリア + choose effect 適用
@@ -177,7 +184,7 @@ public static partial class BattleEngine
 
         // 再 pause していたら早期返却 (新 PendingCardPlay は ApplyEffectsFrom 内で書かれている)
         if (s.PendingCardPlay is not null)
-            return (s, events);
+            return (CarryAugmentEffectsIntoPending(s, augmentEffects), events);
 
         var (afterReprise, repriseEvents, reprisePaused) = ExecuteRepriseIfPresent(
             s,

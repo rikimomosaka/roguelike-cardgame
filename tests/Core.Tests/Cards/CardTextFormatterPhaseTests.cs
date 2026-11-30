@@ -50,7 +50,7 @@ public sealed class CardTextFormatterPhaseTests
     [Fact]
     public void Keywords_EnhanceAndInvert_HaveDescriptions()
     {
-        Assert.Equal("【 】内の能力をカードに刻む。", CardKeywords.Get("enhance")!.Description);
+        Assert.Equal("【 】内の効果をカードに付与する。刻印した効果は発動後に消滅する。", CardKeywords.Get("enhance")!.Description);
         Assert.Equal("刻印", CardKeywords.Get("enhance")!.Name);
         Assert.Equal("位相を持つ場合、対となる位相に変更する。", CardKeywords.Get("invert")!.Description);
         Assert.Equal("反転", CardKeywords.Get("invert")!.Name);

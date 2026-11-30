@@ -175,6 +175,7 @@ public static class EventJsonLoader
                 "upgradeCard" => ParseDeckOperation(e, EventDeckOperation.Upgrade, eventId),
                 "duplicateCard" => ParseDeckOperation(e, EventDeckOperation.Duplicate, eventId),
                 "transformCard" => ParseDeckOperation(e, EventDeckOperation.Transform, eventId),
+                "engraveCard" => ParseEngrave(e, eventId),
                 "gainPotion" => new EventEffect.GainPotion(
                     ParseMode(e, eventId, EventPickMode.Random),
                     OptString(e, "potionId") is { Length: > 0 } gpid ? gpid : null,
@@ -214,6 +215,38 @@ public static class EventJsonLoader
             ParseMode(e, eventId, EventPickMode.Choose),
             OptInt(e, "count") ?? 1,
             ParseFilter(e, eventId));
+
+    /// <summary>
+    /// デッキのカードに刻印する（2026-11-30〜）。"keyword"（例: bipolar）か "effect"（カード効果の JSON）のどちらか。
+    /// 効果は読み込み時に一度カード効果として読めるか確かめ、元の JSON のまま持つ（デッキの保存データに入れるため）。
+    /// </summary>
+    private static EventEffect ParseEngrave(JsonElement e, string eventId)
+    {
+        string? keyword = OptString(e, "keyword") is { Length: > 0 } kw ? kw : null;
+        string? effectJson = null;
+        if (e.TryGetProperty("effect", out var effectEl) && effectEl.ValueKind == JsonValueKind.Object)
+        {
+            effectJson = effectEl.GetRawText();
+            var parsed = CardEffectParser.ParseEffect(effectEl, message => new EventJsonException($"event \"{eventId}\": engraveCard effect: {message}"));
+            if (parsed.Action == "augmentCards")
+                throw new EventJsonException($"event \"{eventId}\": engraveCard cannot engrave augmentCards.");
+        }
+        // 効果があれば効果を刻む（作業台でキーワードが残っていても読めるように、キーワードは無視する）。
+        if (effectJson is not null) keyword = null;
+        if (keyword is null && effectJson is null)
+            throw new EventJsonException($"event \"{eventId}\": engraveCard requires either keyword or effect.");
+        if (keyword is not null && CardKeywords.Get(keyword) is null)
+            throw new EventJsonException($"event \"{eventId}\": engraveCard keyword \"{keyword}\" is unknown.");
+        var engrave = keyword is not null
+            ? new DeckCardAugment(DeckCardAugment.KeywordKind, KeywordId: keyword)
+            : new DeckCardAugment(DeckCardAugment.EffectKind, EffectJson: effectJson);
+        return new EventEffect.ModifyDeck(
+            EventDeckOperation.Engrave,
+            ParseMode(e, eventId, EventPickMode.Choose),
+            OptInt(e, "count") ?? 1,
+            ParseFilter(e, eventId),
+            engrave);
+    }
 
     private static EventPickMode ParseMode(JsonElement e, string eventId, EventPickMode fallback) =>
         OptString(e, "mode") is { Length: > 0 } mode ? ParseEnum<EventPickMode>(mode, eventId, "mode") : fallback;

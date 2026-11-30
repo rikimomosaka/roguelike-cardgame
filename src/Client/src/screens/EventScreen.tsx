@@ -146,6 +146,7 @@ const OPERATION_LABEL: Record<EventCardSelectionDto['operation'], string> = {
   upgrade: '強化',
   duplicate: '複製',
   transform: '変化',
+  engrave: '刻印',
 }
 
 /** イベントの「カードを選ぶ」画面。count 枚選んで決定する（休憩所の強化と同じカードの並べ方）。 */
@@ -200,7 +201,7 @@ function EventCardPicker({ selection, onConfirm }: {
       <ul className="rs-picker-body">
         {selection.candidates.map(candidate => {
           const name = names[candidate.cardId] ?? candidate.cardId
-          const disp = cardDisplay(candidate.cardId, catalog, name)
+          const disp = cardDisplay(candidate.cardId, catalog, name, candidate)
           const isPicked = picked.includes(candidate.deckIndex)
           return (
             <li key={candidate.deckIndex} className="rs-picker-item" data-picked={isPicked ? 'true' : 'false'}>

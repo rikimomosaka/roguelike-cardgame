@@ -6,6 +6,9 @@ export type AccountDto = {
 export type CardInstanceDto = {
   id: string
   upgraded: boolean
+  /** 刻印されたカードだけ付く、刻印込みの説明文（無ければカード図鑑の説明文を使う）。 */
+  description?: string | null
+  upgradedDescription?: string | null
 }
 
 export type MerchantOfferDto = {
@@ -34,10 +37,16 @@ export type EventChoiceSnapshotDto = {
 
 /** デッキから選ぶ保留（削除・強化・複製・変化）。 */
 export type EventCardSelectionDto = {
-  operation: 'remove' | 'upgrade' | 'duplicate' | 'transform'
+  operation: 'remove' | 'upgrade' | 'duplicate' | 'transform' | 'engrave'
   count: number
   prompt: string
-  candidates: { deckIndex: number; cardId: string; upgraded: boolean }[]
+  candidates: {
+    deckIndex: number
+    cardId: string
+    upgraded: boolean
+    description?: string | null
+    upgradedDescription?: string | null
+  }[]
 }
 
 /** レリックを選ぶ保留（lose=true なら手放すもの）。 */

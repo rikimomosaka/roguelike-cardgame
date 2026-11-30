@@ -45,6 +45,11 @@ export const EVENT_EFFECT_SCHEMAS: Record<string, EventFieldSchema> = {
   upgradeCard: DECK_OPERATION,
   duplicateCard: DECK_OPERATION,
   transformCard: DECK_OPERATION,
+  // 刻印（2026-11-30〜）: keyword か effect のどちらか（effect を使うなら keyword を消す）。
+  engraveCard: {
+    required: { mode: 'choose', count: 1, keyword: 'bipolar' },
+    optional: { effect: { action: 'draw', scope: 'self', amount: 1 }, filter: CARD_FILTER },
+  },
   gainPotion: { required: { mode: 'random' }, optional: { count: 1, potionId: firstId('potions') } },
   losePotion: { required: { mode: 'random' } },
   modifyPotionSlots: { required: { amount: 1 } },
@@ -108,6 +113,7 @@ export const EVENT_MODES_BY_TYPE: Record<string, string[]> = {
   upgradeCard: ['choose', 'random', 'all'],
   duplicateCard: ['choose', 'random', 'all'],
   transformCard: ['choose', 'random', 'all'],
+  engraveCard: ['choose', 'random', 'all'],
   gainPotion: ['random', 'specific'],
   losePotion: ['random', 'all'],
 }

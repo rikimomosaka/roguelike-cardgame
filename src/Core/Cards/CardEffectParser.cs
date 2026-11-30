@@ -78,12 +78,26 @@ public static class CardEffectParser
             throw makeException(
                 "usesPerTurn は個々のeffectではなく、カード・ポーション・キャラクタースキル本体に設定してください。");
 
+        // 刻印する効果（augmentCards 専用）。キーワード（name）の代わりに効果そのものをカードに刻む。
+        CardEffect? augmentEffect = null;
+        if (el.TryGetProperty("effect", out var augmentEl) && augmentEl.ValueKind != JsonValueKind.Null)
+        {
+            if (action != "augmentCards")
+                throw makeException("effect is supported only by augmentCards.");
+            if (augmentEl.ValueKind != JsonValueKind.Object)
+                throw makeException("augmentCards effect must be an object.");
+            augmentEffect = ParseEffect(augmentEl, makeException);
+            if (augmentEffect.Action == "augmentCards")
+                throw makeException("augmentCards cannot engrave another augmentCards effect.");
+        }
+
         var raw = new CardEffect(action, scope, side, amount,
             Name: name, UnitId: unitId, ComboMin: comboMin, Pile: pile, BattleOnly: battleOnly,
             CardRefId: cardRefId, Select: select, AmountSource: amountSource, Trigger: trigger,
             ChancePercent: chancePercent, CostDuration: costDuration, CardCount: cardCount,
             StatusChanges: statusChanges, MaxComboMin: maxComboMin,
-            AmountScalePercent: amountScalePercent, CardTypeFilter: cardTypeFilter);
+            AmountScalePercent: amountScalePercent, CardTypeFilter: cardTypeFilter,
+            AugmentEffect: augmentEffect);
         return raw.Normalize();
     }
 

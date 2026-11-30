@@ -305,7 +305,7 @@ export function TopBar({
               ) : (
                 <ul className="topbar__deck-list">
                   {sortedDeck.map((card, i) => {
-                    const disp = cardDisplay(card.id, catalog, deckLabel(card.id))
+                    const disp = cardDisplay(card.id, catalog, deckLabel(card.id), card)
                     return (
                       <li key={`${card.id}-${i}`} className="topbar__deck-item">
                         <Card

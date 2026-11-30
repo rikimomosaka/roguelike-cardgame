@@ -44,11 +44,13 @@ internal static class CardContentPolicyValidator
     {
         string location = $"card '{card.Id}' {version}";
         if (card.CardType is CardType.Attack or CardType.Skill &&
-            effects.Any(effect => effect.Action is "draw" or "drawCards") &&
+            // ドローを刻印するカードも同じ扱い（刻印されたカードの側は制限しない。2026-11-30）。
+            effects.Any(effect => effect.Action is "draw" or "drawCards"
+                || effect.AugmentEffect?.Action is "draw" or "drawCards") &&
             usesPerTurn != 1)
         {
             fail(location,
-                "ドロー効果のあるアタック・スキルは 1 ターン 1 回（usesPerTurn = 1、強化版は upgradedUsesPerTurn = 1）が必要です。Attack/Skill cards with an immediate draw effect require usesPerTurn = 1.");
+                "ドロー効果（ドローの刻印を含む）のあるアタック・スキルは 1 ターン 1 回（usesPerTurn = 1、強化版は upgradedUsesPerTurn = 1）が必要です。Attack/Skill cards with an immediate draw effect require usesPerTurn = 1.");
         }
 
         bool grantsDurableDefense = effects

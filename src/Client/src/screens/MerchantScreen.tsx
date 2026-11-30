@@ -94,7 +94,7 @@ export function MerchantScreen(p: Props) {
           <ul className="mc-picker-body">
             {p.deck.map((c, i) => {
               const name = cardNames[c.id] ?? c.id
-              const disp = cardDisplay(c.id, cardCatalog, name)
+              const disp = cardDisplay(c.id, cardCatalog, name, c)
               // 固着のカードはデッキから削除できない。
               const permanent = cardCatalog?.[c.id]?.permanent === true
               return (

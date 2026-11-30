@@ -78,6 +78,7 @@ roguelike-cardgame/
 - **位相（静・動）・双究・カードの後付け能力**（2026-11-26 実装）: [docs/current-phase-spec.md](docs/current-phase-spec.md)。
   位相のダメージ（2026-11-29〜）: 静はアタックで与える・受けるとも 0.5 倍、動は 1.5 倍。位相が無くなることは「解除」と書く。静のターン終了の双究付与は転相拳士シオン（`striker_shion`）の特性。
   位相を踏み倒す効果（動のまま非アタックを使える等）は作らない。
+  刻印（2026-11-30 改訂）: 刻印したキーワード・効果はカードの発動後に消える（双究そのものは消えない。元から双究を持つカードも作れる）。効果の刻印はカードの効果の後に実行。ドローを刻印する側のカードは 1 ターン 1 回。ラン中の刻印はデッキに残り毎バトル最初から付く（イベント効果 `engraveCard`）。
 - **キャラクター・カードの現行一覧**: [docs/current-characters-and-class-cards.md](docs/current-characters-and-class-cards.md)（組込データから作成）。
   キーワード能力（乗勢・終撃・再演・伏策など）は [docs/current-class-card-abilities-spec.md](docs/current-class-card-abilities-spec.md)。
 - **ストライカーのキャラ構成・カードプール**（2026-11-27 相談開始、未承認）: [docs/proposed-striker-roster.md](docs/proposed-striker-roster.md)。カードは当面設計だけ。

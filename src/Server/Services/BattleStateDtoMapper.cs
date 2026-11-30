@@ -449,12 +449,13 @@ internal static class BattleStateDtoMapper
                 : null;
 
             var augmentedKeywords = card.AugmentedKeywords();
+            var augmentedEffects = card.AugmentedEffects();
             adjustedDescription = CardTextFormatter.FormatWithUsageCount(
-                definition, upgraded: false, heroContext, usageCount, augmentedKeywords);
+                definition, upgraded: false, heroContext, usageCount, augmentedKeywords, augmentedEffects);
             if (definition.IsUpgradable)
             {
                 adjustedUpgradedDescription = CardTextFormatter.FormatWithUsageCount(
-                    definition, upgraded: true, heroContext, usageCount, augmentedKeywords);
+                    definition, upgraded: true, heroContext, usageCount, augmentedKeywords, augmentedEffects);
             }
 
             var cost = isInHand && owner is not null

@@ -55,7 +55,7 @@ public static class EventResolver
         var inst = s.ActiveEvent ?? throw new InvalidOperationException("No active event");
         var pending = inst.PendingCardSelection
             ?? throw new InvalidOperationException("No pending card selection");
-        var eligible = EligibleDeckIndices(s, pending.Operation, pending.Filter, catalog);
+        var eligible = EligibleDeckIndices(s, pending.Operation, pending.Filter, catalog, pending.Engrave);
         int required = Math.Min(pending.Count, eligible.Length);
         var picked = deckIndices.Distinct().ToArray();
         if (picked.Length != deckIndices.Count)
@@ -68,7 +68,7 @@ public static class EventResolver
                 throw new ArgumentOutOfRangeException(nameof(deckIndices), $"deck[{index}] cannot be selected");
         }
 
-        s = ApplyDeckOperation(s, pending.Operation, picked, catalog, rng);
+        s = ApplyDeckOperation(s, pending.Operation, picked, catalog, rng, pending.Engrave);
         var remaining = inst.PendingEffects;
         s = s with
         {
@@ -106,9 +106,10 @@ public static class EventResolver
 
     /// <summary>デッキ操作の対象にできるカードの位置。</summary>
     public static ImmutableArray<int> EligibleDeckIndices(
-        RunState s, EventDeckOperation operation, EventCardFilter? filter, DataCatalog catalog) =>
+        RunState s, EventDeckOperation operation, EventCardFilter? filter, DataCatalog catalog,
+        DeckCardAugment? engrave = null) =>
         Enumerable.Range(0, s.Deck.Length)
-            .Where(i => EventCardFilters.IsEligible(s.Deck[i], operation, filter, catalog))
+            .Where(i => EventCardFilters.IsEligible(s.Deck[i], operation, filter, catalog, engrave))
             .ToImmutableArray();
 
     // ---------------------------------------------------------------- 効果の列
@@ -382,7 +383,7 @@ public static class EventResolver
 
     private static RunState ModifyDeck(RunState s, EventEffect.ModifyDeck deck, DataCatalog catalog, IRng rng)
     {
-        var eligible = EligibleDeckIndices(s, deck.Operation, deck.Filter, catalog);
+        var eligible = EligibleDeckIndices(s, deck.Operation, deck.Filter, catalog, deck.Engrave);
         if (eligible.IsEmpty) return s;
         int count = Math.Max(1, deck.Count);
         switch (deck.Mode)
@@ -392,11 +393,11 @@ public static class EventResolver
                 {
                     ActiveEvent = s.ActiveEvent! with
                     {
-                        PendingCardSelection = new EventPendingCardSelection(deck.Operation, count, deck.Filter),
+                        PendingCardSelection = new EventPendingCardSelection(deck.Operation, count, deck.Filter, deck.Engrave),
                     },
                 };
             case EventPickMode.All:
-                return ApplyDeckOperation(s, deck.Operation, eligible, catalog, rng);
+                return ApplyDeckOperation(s, deck.Operation, eligible, catalog, rng, deck.Engrave);
             default:
             {
                 var pool = eligible.ToList();
@@ -407,16 +408,28 @@ public static class EventResolver
                     picked.Add(pool[i]);
                     pool.RemoveAt(i);
                 }
-                return ApplyDeckOperation(s, deck.Operation, picked, catalog, rng);
+                return ApplyDeckOperation(s, deck.Operation, picked, catalog, rng, deck.Engrave);
             }
         }
     }
 
     private static RunState ApplyDeckOperation(
-        RunState s, EventDeckOperation operation, IReadOnlyCollection<int> indices, DataCatalog catalog, IRng rng)
+        RunState s, EventDeckOperation operation, IReadOnlyCollection<int> indices, DataCatalog catalog, IRng rng,
+        DeckCardAugment? engrave = null)
     {
         switch (operation)
         {
+            case EventDeckOperation.Engrave:
+            {
+                if (engrave is null) return s;
+                var deck = s.Deck;
+                foreach (int index in indices)
+                {
+                    if (EventCardFilters.CanEngrave(deck[index], engrave, catalog))
+                        deck = deck.SetItem(index, deck[index].AddAugment(engrave));
+                }
+                return s with { Deck = deck };
+            }
             case EventDeckOperation.Remove:
             {
                 var deck = s.Deck;

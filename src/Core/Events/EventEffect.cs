@@ -91,14 +91,16 @@ public abstract record EventEffect
     public sealed record GainCard(string CardId, int Count = 1, bool Upgraded = false) : EventEffect;
 
     /// <summary>
-    /// デッキのカードへの操作（削除・強化・複製・変化）。
+    /// デッキのカードへの操作（削除・強化・複製・変化・刻印）。
     /// Mode: choose（プレイヤーが Count 枚選ぶ）/ random（Count 枚）/ all（条件に合う全て）。
+    /// Engrave は刻印するもの（キーワードか効果）。Operation = Engrave のときだけ使う。
     /// </summary>
     public sealed record ModifyDeck(
         EventDeckOperation Operation,
         EventPickMode Mode,
         int Count = 1,
-        EventCardFilter? Filter = null) : EventEffect;
+        EventCardFilter? Filter = null,
+        Cards.DeckCardAugment? Engrave = null) : EventEffect;
 
     /// <summary>ポーション入手。Mode: random / specific（PotionId）。空き枠がなければ入手しない。</summary>
     public sealed record GainPotion(EventPickMode Mode, string? PotionId = null, int Count = 1) : EventEffect;
@@ -151,6 +153,8 @@ public enum EventDeckOperation
     Upgrade,
     Duplicate,
     Transform,
+    /// <summary>刻印（2026-11-30〜）。刻印はデッキに残り、毎バトル最初から付いている。</summary>
+    Engrave,
 }
 
 public enum EventCardPool

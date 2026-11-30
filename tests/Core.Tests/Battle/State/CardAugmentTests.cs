@@ -93,7 +93,7 @@ public sealed class CardAugmentTests
         Assert.NotNull(meta);
         Assert.Equal("双究", meta!.Name);
         Assert.Equal(
-            "位相が[P:calm]の時、手札にある限り、次のターンに持ち越される。\n位相が[P:motion]の時、発動時にエナジーを+[N:X]する。\nこのカードの発動後、双究が消滅する。",
+            "位相が[P:calm]の時、手札にある限り、次のターンに持ち越される。\n位相が[P:motion]の時、発動時にエナジーを+[N:X]する。",
             meta.Description);
     }
 }

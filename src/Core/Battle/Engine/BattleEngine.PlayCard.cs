@@ -109,9 +109,18 @@ public static partial class BattleEngine
             actingActor = FindLivingParticipantCaster(
                 state, casterActorInstanceId, allowEnemy: planEnemyEffects);
         }
-        var effects = (card.IsUpgraded && def.UpgradedEffects is not null)
+        var baseEffects = (card.IsUpgraded && def.UpgradedEffects is not null)
             ? def.UpgradedEffects
             : def.Effects;
+        // 刻印された効果は、カードの効果の後に続けて実行する（使えば刻印は消える）。
+        // 伏策のカードは使用時に効果を実行しないので、刻印した効果もカードに残し、伏策の発動時に実行する。
+        bool isContingencyCard = FindAbility<ContingencyAbilityDefinition>(def, card.IsUpgraded) is not null;
+        var augmentEffects = isContingencyCard
+            ? ImmutableArray<CardEffect>.Empty
+            : card.AugmentedEffects().ToImmutableArray();
+        IReadOnlyList<CardEffect> effects = augmentEffects.IsEmpty
+            ? baseEffects
+            : baseEffects.Concat(augmentEffects).ToArray();
         var usesPerTurn = def.EffectiveUsesPerTurn(card.IsUpgraded);
         if (CardUsageTracker.HasReachedLimit(state, def.Id, usesPerTurn))
             throw new InvalidOperationException(
@@ -239,8 +248,9 @@ public static partial class BattleEngine
         s = ReplaceParticipantCaster(s, updatedActor);
         s = CardUsageTracker.MarkUsed(s, def.Id, usesPerTurn);
 
+        // 再演・残光で再実行するのはカード本来の効果だけ（刻印した効果は発動後に消えている）。
         var playedSnapshot = CreatePlayedCardSnapshot(
-            s, playedCard, def, updatedActor, effects,
+            s, playedCard, def, updatedActor, baseEffects,
             originalCost: actualCost, paidCost: payCost);
         s = RecordActualCardPlay(s, playedSnapshot, isContinuing);
 
@@ -283,11 +293,15 @@ public static partial class BattleEngine
         {
             var phaseActor = FindParticipantCaster(s, actingActor.InstanceId) ?? updatedActor;
             var usedPhase = phaseActor.Phase;
-            // 双究は使えば位相に関係なく消える。エナジーを得るのは動で使ったときだけ。
-            int bipolar = playedCard.KeywordCount(CardKeywords.Bipolar);
-            if (bipolar > 0)
+            // 双究: 動で使ったときにエナジーを得る（元から持つ双究も数える）。
+            // 刻印したもの（双究・効果）は使えば消える（2026-11-30〜。元から持つ双究は消えない）。
+            int bipolar = playedCard.KeywordCountWithDefinition(CardKeywords.Bipolar, keywords);
+            var consumed = isContingencyCard
+                ? playedCard.ClearKeywordAugments()
+                : playedCard.ClearAugments();
+            if (!ReferenceEquals(consumed, playedCard))
             {
-                playedCard = playedCard.RemoveKeyword(CardKeywords.Bipolar);
+                playedCard = consumed;
                 s = s with { Hand = s.Hand.SetItem(handIndex, playedCard) };
             }
             if (usedPhase == ActorPhase.Motion && bipolar > 0)
@@ -372,7 +386,7 @@ public static partial class BattleEngine
 
         // Phase 10.5.M2-Choose: pause 中は OnPlayCard / カード移動 / Power トリガを発火せず即返却
         if (s.PendingCardPlay is not null)
-            return (s, events);
+            return (CarryAugmentEffectsIntoPending(s, augmentEffects), events);
 
         var (afterReprise, repriseEvents, reprisePaused) = ExecuteRepriseIfPresent(
             s,
@@ -394,6 +408,19 @@ public static partial class BattleEngine
         return FinalizeCardPlay(
             s, actingActor.InstanceId, playedCard, def, summonedActorInstanceIds,
             events, ref order, rng, catalog);
+    }
+
+    /// <summary>
+    /// 選択待ちで止まったプレイに、このプレイで実行する刻印効果を控えておく（再開時に続きを実行するため）。
+    /// 効果だけの実行（再演・伏策・残光）の選択待ちには付けない。
+    /// </summary>
+    private static BattleState CarryAugmentEffectsIntoPending(
+        BattleState state, ImmutableArray<CardEffect> augmentEffects)
+    {
+        if (augmentEffects.IsDefaultOrEmpty
+            || state.PendingCardPlay is not { EffectExecution: null } pending)
+            return state;
+        return state with { PendingCardPlay = pending with { AugmentEffects = augmentEffects } };
     }
 
     /// <summary>

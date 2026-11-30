@@ -158,3 +158,15 @@
     0 -1px 0 #9b4dff,
     0 1px 0 #9b4dff;
 }
+
+/* 刻印で付いた効果の行（行頭の [E:+]）: 刻印したキーワードと同じく、文字のフチを紫にする。 */
+.card-desc-engraved,
+.card-desc-engraved .card-desc-num,
+.card-desc-engraved .card-desc-keyword,
+.card-desc-engraved .card-desc-status {
+  text-shadow:
+    -1px 0 0 #9b4dff,
+    1px 0 0 #9b4dff,
+    0 -1px 0 #9b4dff,
+    0 1px 0 #9b4dff;
+}

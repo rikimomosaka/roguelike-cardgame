@@ -76,5 +76,5 @@
 |---|---|---|
 | 召喚 | `summon` | 指定されたユニットを味方として呼び出す。 |
 | 双究 | `bipolar` | [current-phase-spec.md](current-phase-spec.md) |
-| 刻印 | `enhance` | 【 】内の能力をカードに刻む。2026-11-28 に エンハンス から改名（[current-phase-spec.md](current-phase-spec.md)） |
+| 刻印 | `enhance` | 【 】内の効果をカードに付与する。刻印した効果は発動後に消滅する（2026-11-30 改訂）。2026-11-28 に エンハンス から改名（[current-phase-spec.md](current-phase-spec.md)） |
 | 反転 | `invert` | 位相を持つ場合、対となる位相に変更する。（[current-phase-spec.md](current-phase-spec.md)） |

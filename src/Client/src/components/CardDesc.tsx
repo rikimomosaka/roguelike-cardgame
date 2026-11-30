@@ -11,12 +11,12 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
   bipolar: {
     name: '双究',
     // X は表示する双究の数に置き換える（keywordDesc）。
-    desc: '位相が[P:calm]の時、手札にある限り、次のターンに持ち越される。\n位相が[P:motion]の時、発動時にエナジーを+[N:X]する。\nこのカードの発動後、双究が消滅する。',
+    desc: '位相が[P:calm]の時、手札にある限り、次のターンに持ち越される。\n位相が[P:motion]の時、発動時にエナジーを+[N:X]する。',
   },
   // 表示名は「刻印」（2026-11-28 に エンハンス から改名）。ID は enhance のまま。
   enhance: {
     name: '刻印',
-    desc: '【 】内の能力をカードに刻む。',
+    desc: '【 】内の効果をカードに付与する。刻印した効果は発動後に消滅する。',
   },
   // 先制行動として使ったカードの説明の一行目に付く（サーバーが付ける）。
   opening: {
@@ -261,7 +261,9 @@ type Props = {
 // [N:5] / [K:wild] / [S:strength] / [T:OnTurnStart] / [V:X|手札の数] / [C:strike] / [U:wisp]
 // [R:6|up:自身の攻撃力] = 戦闘中に解決済みの能力値参照（値|上振れ下振れ:参照ラベル）
 // [P:calm] / [P:motion] = 位相の名前（静 = 青、動 = 赤）
-const MARKER_RE = /\[(N|K|S|T|V|C|U|R|P):([^\]|]+)(?:\|([^\]]+))?\]/g
+// [E:+] = 行頭に付く「刻印で付いた効果」の印（行ごと紫のフチ。印そのものは表示しない）
+const MARKER_RE = /\[(N|K|S|T|V|C|U|R|P|E):([^\]|]+)(?:\|([^\]]+))?\]/g
+const ENGRAVED_LINE_PREFIX = '[E:+]'
 
 /**
  * カード description のリッチテキスト描画。
@@ -435,6 +437,14 @@ function renderLine(
   renderTerm?: (term: CardDescTerm, rendered: ReactNode, key: number) => ReactNode,
   revealStatRefs = false,
 ): ReactNode[] {
+  // 刻印で付いた効果の行: 印を外して、行ごと刻印の色（紫のフチ）で描く。
+  if (line.startsWith(ENGRAVED_LINE_PREFIX)) {
+    return [
+      <span key="engraved" className="card-desc-engraved">
+        {renderLine(line.slice(ENGRAVED_LINE_PREFIX.length), cardNames, unitNames, disabledKeywords, renderTerm, revealStatRefs)}
+      </span>,
+    ]
+  }
   const parts: ReactNode[] = []
   let lastIndex = 0
   let key = 0

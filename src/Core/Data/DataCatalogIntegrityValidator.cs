@@ -312,8 +312,12 @@ public static class DataCatalogIntegrityValidator
         if (effect.Action == "setPhase" && effect.Name is not ("none" or "calm" or "motion"))
             return $"setPhase requires phase name none|calm|motion, got '{effect.Name}'.";
         if (effect.Action != "augmentCards") return null;
-        if (string.IsNullOrEmpty(effect.Name) || CardKeywords.Get(effect.Name) is null)
-            return $"augmentCards requires a known keyword name, got '{effect.Name}'.";
+        // 刻印するのはキーワード（name）か効果（effect）のどちらか。
+        if (effect.AugmentEffect is null
+            && (string.IsNullOrEmpty(effect.Name) || CardKeywords.Get(effect.Name) is null))
+            return $"augmentCards requires a known keyword name or an effect, got '{effect.Name}'.";
+        if (effect.AugmentEffect is not null && !string.IsNullOrEmpty(effect.Name))
+            return "augmentCards takes either a keyword name or an effect, not both.";
         if (effect.Amount <= 0)
             return "augmentCards amount must be positive.";
         if (effect.Scope != EffectScope.Self)
@@ -357,6 +361,9 @@ public static class DataCatalogIntegrityValidator
                     "amountSource 'currentCost' is supported only by action 'modifyCardCost'.");
             }
             ValidatePhaseAndAugment(effectLocation, effect);
+            // 刻印する効果も、カードの効果と同じ規則で確かめる。
+            if (effect.AugmentEffect is { } engraved)
+                ValidateEffects(catalog, $"{effectLocation} effect", new[] { engraved });
             if (effect.Action is "buff" or "debuff")
             {
                 var changes = effect.EffectiveStatusChanges();

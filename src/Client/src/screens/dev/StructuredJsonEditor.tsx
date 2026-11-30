@@ -280,7 +280,12 @@ export function StructuredJsonEditor({
               value=""
               onChange={(event) => {
                 const selected = addableProperties.find(property => property.key === event.target.value)
-                if (selected) onChange({ ...value, [selected.key]: structuredClone(selected.value) })
+                if (!selected) return
+                const next: Record<string, unknown> = { ...value, [selected.key]: structuredClone(selected.value) }
+                // 刻印はキーワードか効果のどちらか一方。効果を足したらキーワードを外す。
+                if (selected.key === 'effect' && value.action === 'augmentCards') delete next.name
+                const isCardSpecValue = contentKind === 'cards' && isCardSpec(value, path)
+                onChange(isCardSpecValue ? ensureDrawUsesPerTurn(next) : next)
               }}
             >
               <option value="">設定を選んで追加…</option>
@@ -514,7 +519,7 @@ type EffectField =
   | 'scope' | 'side' | 'amount' | 'name' | 'unitId' | 'comboMin' | 'maxComboMin' | 'pile'
   | 'battleOnly' | 'cardRefId' | 'select' | 'amountSource' | 'trigger'
   | 'chancePercent' | 'costDuration' | 'cardCount' | 'statusChanges'
-  | 'amountScalePercent' | 'cardTypeFilter'
+  | 'amountScalePercent' | 'cardTypeFilter' | 'effect'
 
 type EffectSchema = {
   required: EffectField[]
@@ -564,14 +569,15 @@ const effectSchemas: Record<string, EffectSchema> = {
   // 位相（静・動）・カードへの刻印・終撃のコンボ保存（2026-11-26〜29）。
   setPhase: { required: ['scope', 'name'], optional: ['side', 'comboMin', 'maxComboMin', 'trigger', 'battleOnly'] },
   invertPhase: { required: ['scope'], optional: ['side', 'comboMin', 'maxComboMin', 'trigger', 'battleOnly'] },
-  augmentCards: { required: ['scope', 'name', 'amount', 'pile', 'select'], optional: ['cardCount', 'cardTypeFilter', 'comboMin', 'maxComboMin', 'trigger'] },
+  // 刻印: キーワード（name）か効果（effect）のどちらか。effect を足すと name は外れる（2026-11-30〜）。
+  augmentCards: { required: ['scope', 'name', 'amount', 'pile', 'select'], optional: ['effect', 'cardCount', 'cardTypeFilter', 'comboMin', 'maxComboMin', 'trigger'] },
   saveComboAttacks: { required: ['scope'] },
 }
 
 const knownEffectFields = new Set<EffectField>([
   'scope', 'side', 'amount', 'name', 'unitId', 'comboMin', 'maxComboMin', 'pile', 'battleOnly',
   'cardRefId', 'select', 'amountSource', 'trigger', 'chancePercent',
-  'costDuration', 'cardCount', 'statusChanges', 'amountScalePercent', 'cardTypeFilter',
+  'costDuration', 'cardCount', 'statusChanges', 'amountScalePercent', 'cardTypeFilter', 'effect',
 ])
 
 const passiveActions = new Set([
@@ -684,6 +690,7 @@ function defaultEffectField(
     case 'battleOnly': return false
     case 'amountScalePercent': return 150
     case 'cardTypeFilter': return 'Attack'
+    case 'effect': return { action: 'draw', scope: 'self', amount: 1 }
   }
 }
 
@@ -765,8 +772,10 @@ function move<T>(values: T[], from: number, to: number): T[] {
  */
 function ensureDrawUsesPerTurn(spec: Record<string, unknown>): Record<string, unknown> {
   if (spec.cardType !== 'Attack' && spec.cardType !== 'Skill') return spec
+  const isDraw = (effect: unknown) => isObject(effect) && (effect.action === 'draw' || effect.action === 'drawCards')
+  // ドローを刻印するカードも 1 ターン 1 回（刻印されたカードの側は制限しない）。
   const hasDraw = (effects: unknown) => Array.isArray(effects)
-    && effects.some(effect => isObject(effect) && (effect.action === 'draw' || effect.action === 'drawCards'))
+    && effects.some(effect => isDraw(effect) || (isObject(effect) && isDraw(effect.effect)))
   const next = { ...spec }
   if (hasDraw(spec.effects) && next.usesPerTurn !== 1) next.usesPerTurn = 1
   const upgradedDraws = Array.isArray(spec.upgradedEffects) ? hasDraw(spec.upgradedEffects) : hasDraw(spec.effects)
@@ -1339,6 +1348,9 @@ function contextualFieldLabel(
     return 'ステータス'
   if (key === 'name' && parent.action === 'setPhase') return '位相'
   if (key === 'name' && parent.action === 'augmentCards') return '刻むキーワード'
+  if (key === 'effect' && parent.action === 'augmentCards') return '刻む効果（キーワードの代わり）'
+  if (key === 'keyword' && parent.type === 'engraveCard') return '刻むキーワード'
+  if (key === 'effect' && parent.type === 'engraveCard') return '刻む効果（キーワードの代わり）'
   // 敵の行動デッキは「初期デッキ」ではない。
   if (key === 'deck' && typeof parent.tier === 'string') return '行動デッキ'
   if (key === 'act' && typeof parent.tier === 'string') return '生息地（層）'

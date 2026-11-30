@@ -35,7 +35,9 @@ public static class BattleCardRetention
         var effects = card.IsUpgraded && definition.UpgradedEffects is not null
             ? definition.UpgradedEffects
             : definition.Effects;
-        if (ownerPhase == ActorPhase.Calm && card.KeywordCount(CardKeywords.Bipolar) > 0)
+        if (ownerPhase == ActorPhase.Calm
+            && card.KeywordCountWithDefinition(
+                CardKeywords.Bipolar, definition.EffectiveKeywords(card.IsUpgraded)) > 0)
             return true;
         return effects.Any(effect => effect.Action == "retainSelf")
             || (definition.EffectiveKeywords(card.IsUpgraded)?.Contains("wait") ?? false);

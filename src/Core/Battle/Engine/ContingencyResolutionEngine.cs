@@ -406,7 +406,7 @@ internal static class ContingencyResolutionEngine
             BattleEngine.PruneArmedContingencies(state with
             {
                 ExhaustPile = state.ExhaustPile.RemoveAt(exhaustIndex),
-                DiscardPile = state.DiscardPile.Add(card),
+                DiscardPile = state.DiscardPile.Add(card.ClearAugments()),
             }),
             "discard");
     }
@@ -430,9 +430,11 @@ internal static class ContingencyResolutionEngine
         BattleCardInstance card,
         CardDefinition definition)
     {
-        var effects = card.IsUpgraded && definition.UpgradedEffects is not null
+        IReadOnlyList<CardEffect> effects = card.IsUpgraded && definition.UpgradedEffects is not null
             ? definition.UpgradedEffects
             : definition.Effects;
+        // 伏策のカードに刻印された効果は、伏策の発動時にカードの効果の後で実行する。
+        effects = effects.Concat(card.AugmentedEffects()).ToArray();
         int originalCost = card.IsUpgraded
             ? definition.UpgradedCost ?? definition.Cost ?? 0
             : definition.Cost ?? 0;

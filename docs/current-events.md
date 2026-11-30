@@ -32,6 +32,7 @@
 | grantCardReward | カード報酬（3 枚から 1 枚） | pool（universal 共通／class 自クラス／any 両方）、rarity・cardType・keyword（任意。指定すると条件に合うカードだけ） |
 | gainCard | 指定のカードを得る | cardId、count、upgraded |
 | removeCard / upgradeCard / duplicateCard / transformCard | デッキのカードを削除／強化／複製／変化 | mode（choose＝プレイヤーが選ぶ／random／all）、count、filter（任意） |
+| engraveCard | デッキのカードに刻印する（2026-11-30〜）。刻印はデッキに残り、毎バトル最初から付いている（使えばそのバトルの間だけ消える） | mode・count・filter（上と同じ）、keyword（例 `bipolar`）か effect（カード効果。例 `{"action":"draw","scope":"self","amount":1}`）のどちらか。effect があれば keyword は無視。双究は元から持つ・刻印済みのカードには刻めない（対象外） |
 | gainPotion | ポーション入手（空き枠の分だけ） | mode（random／specific＝potionId）、count |
 | losePotion | ポーションを失う | mode（random＝1 つ／all） |
 | modifyPotionSlots | ポーション枠の増減（減らす時は空き枠から） | amount |

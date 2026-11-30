@@ -21,10 +21,17 @@ const TYPE_MAP: Record<string, CardType> = {
   unit: 'unit',
 }
 
+/** デッキのカード個体の説明文（刻印されたカードだけサーバーが付ける）。 */
+export type CardInstanceText = {
+  description?: string | null
+  upgradedDescription?: string | null
+}
+
 export function cardDisplay(
   id: string,
   catalog: CardCatalog | null,
   nameFallback?: string,
+  instance?: CardInstanceText,
 ): CardDisplay {
   const entry = catalog?.[id]
   if (!entry) {
@@ -45,7 +52,8 @@ export function cardDisplay(
     type: TYPE_MAP[entry.cardType.toLowerCase()] ?? 'skill',
     rarity: rarityCodeFromNumber(entry.rarity),
     poolClass: entry.poolClass ?? null,
-    description: entry.description ?? '',
-    upgradedDescription: entry.upgradedDescription ?? null,
+    // 刻印されたカードは、刻印込みの説明文を使う。
+    description: instance?.description ?? entry.description ?? '',
+    upgradedDescription: instance?.upgradedDescription ?? entry.upgradedDescription ?? null,
   }
 }

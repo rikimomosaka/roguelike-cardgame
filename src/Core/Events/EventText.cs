@@ -83,6 +83,7 @@ public static class EventText
             EventDeckOperation.Remove => "削除",
             EventDeckOperation.Upgrade => "強化",
             EventDeckOperation.Duplicate => "複製",
+            EventDeckOperation.Engrave => $"刻印【{EngraveLabel(e.Engrave)}】",
             _ => "変化",
         };
         string what = DescribeFilter(e.Filter, catalog);
@@ -157,6 +158,36 @@ public static class EventText
 
     private static string Label(string category, string id) =>
         ContentAuthoringCatalog.DisplayNames.TryGetValue($"{category}:{id}", out var name) ? name : id;
+
+    /// <summary>刻印するものの名前（【 】の中身）。キーワードは「双究」、効果は「1枚引く」のような文。</summary>
+    public static string EngraveLabel(DeckCardAugment? engrave)
+    {
+        if (engrave is null) return "?";
+        if (engrave.Kind == DeckCardAugment.KeywordKind)
+            return CardKeywords.Get(engrave.KeywordId ?? "")?.Name ?? engrave.KeywordId ?? "?";
+        if (engrave.EffectJson is not { } json) return "?";
+        try
+        {
+            var effect = Battle.Engine.DeckCardAugments.ParseEffect(json);
+            return PlainText(CardTextFormatter.FormatEffects(new[] { effect })).TrimEnd('。');
+        }
+        catch (System.Exception) { return "?"; }
+    }
+
+    /// <summary>カード文の印（[N:1]・[K:wild] など）を、画面に出る文字に置き換える。</summary>
+    private static string PlainText(string marked) =>
+        System.Text.RegularExpressions.Regex.Replace(
+            marked.Replace("\n", ""),
+            @"\[([A-Z]):([^\]|]+)(?:\|[^\]]*)?\]",
+            m => m.Groups[1].Value switch
+            {
+                "K" => CardKeywords.Get(m.Groups[2].Value)?.Name ?? m.Groups[2].Value,
+                "S" => Battle.Statuses.BattleStatusTextCatalog.All.TryGetValue(m.Groups[2].Value, out var status)
+                    ? status.Name
+                    : m.Groups[2].Value,
+                "P" => m.Groups[2].Value == "calm" ? "静" : m.Groups[2].Value == "motion" ? "動" : m.Groups[2].Value,
+                _ => m.Groups[2].Value,
+            });
 
     private static string RelicName(string id, DataCatalog? catalog) =>
         catalog is not null && catalog.Relics.TryGetValue(id, out var relic) ? relic.Name : id;

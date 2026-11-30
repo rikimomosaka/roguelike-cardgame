@@ -45,20 +45,25 @@ public static class EventInstanceDtoFactory
     private static EventCardSelectionDto? ToCardSelection(EventInstance inst, RunState s, DataCatalog catalog)
     {
         if (inst.PendingCardSelection is not { } pending) return null;
-        var eligible = EventResolver.EligibleDeckIndices(s, pending.Operation, pending.Filter, catalog);
+        var eligible = EventResolver.EligibleDeckIndices(s, pending.Operation, pending.Filter, catalog, pending.Engrave);
         int count = System.Math.Min(pending.Count, eligible.Length);
         string verb = pending.Operation switch
         {
             EventDeckOperation.Remove => "削除する",
             EventDeckOperation.Upgrade => "強化する",
             EventDeckOperation.Duplicate => "複製する",
+            EventDeckOperation.Engrave => $"刻印【{EventText.EngraveLabel(pending.Engrave)}】する",
             _ => "変化させる",
         };
         return new EventCardSelectionDto(
             pending.Operation.ToString().ToLowerInvariant(),
             count,
             $"{verb}カードを{count}枚選んでください",
-            eligible.Select(i => new EventDeckCandidateDto(i, s.Deck[i].Id, s.Deck[i].Upgraded)).ToList());
+            eligible.Select(i =>
+            {
+                var card = CardInstanceDto.From(s.Deck[i], catalog);
+                return new EventDeckCandidateDto(i, card.Id, card.Upgraded, card.Description, card.UpgradedDescription);
+            }).ToList());
     }
 
     private static EventRelicSelectionDto? ToRelicSelection(EventInstance inst)

@@ -18,6 +18,13 @@ public sealed record PendingCardPlay(
     /// than the normal effect list of <see cref="CardInstanceId"/>.
     /// </summary>
     public PendingEffectExecution? EffectExecution { get; init; }
+
+    /// <summary>
+    /// このプレイでカードの効果の後に続けて実行する、刻印された効果。
+    /// 刻印はプレイ開始時にカードから消すので、選択待ちから再開する時のためにここへ控えておく。
+    /// </summary>
+    public ImmutableArray<RoguelikeCardGame.Core.Cards.CardEffect> AugmentEffects { get; init; } =
+        ImmutableArray<RoguelikeCardGame.Core.Cards.CardEffect>.Empty;
 }
 
 public enum EffectExecutionKind

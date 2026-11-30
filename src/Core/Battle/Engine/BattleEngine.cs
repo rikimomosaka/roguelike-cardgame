@@ -90,7 +90,11 @@ public static partial class BattleEngine
 
         // 3. Deck コピー & シャッフル → 山札
         var deckCards = run.Deck
-            .Select((c, idx) => new BattleCardInstance($"card_inst_{idx}", c.Id, c.Upgraded, null))
+            .Select((c, idx) => new BattleCardInstance($"card_inst_{idx}", c.Id, c.Upgraded, null)
+            {
+                // ラン中に刻印されたカードは、毎バトル刻印された状態で始まる。
+                Augments = DeckCardAugments.ToBattle(c),
+            })
             .ToArray();
         ShuffleInPlace(deckCards, rng);
         var drawPile = deckCards.ToImmutableArray();

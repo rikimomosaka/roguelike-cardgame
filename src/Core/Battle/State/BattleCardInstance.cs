@@ -104,6 +104,40 @@ public sealed record BattleCardInstance(
         };
     }
 
+    /// <summary>
+    /// カード定義に元から書かれたキーワードも含めた数（上限まで）。元から持つキーワードは 1 と数える。
+    /// 元から双究を持つカードは、使っても双究が消えない（刻印した分だけが消える）。
+    /// </summary>
+    public int KeywordCountWithDefinition(string keywordId, IReadOnlyList<string>? definitionKeywords) =>
+        Cap(KeywordCount(keywordId) + (definitionKeywords?.Contains(keywordId) == true ? 1 : 0),
+            CardKeywords.MaxCount(keywordId));
+
+    /// <summary>効果を刻印する（同じ効果を重ねて刻印した場合は、その数だけ実行される）。</summary>
+    public BattleCardInstance AddEffect(CardEffect effect) =>
+        this with { Augments = EffectiveAugments.Add(CardAugment.ForEffect(effect)) };
+
+    /// <summary>刻印された効果（刻印した順）。</summary>
+    public IReadOnlyList<CardEffect> AugmentedEffects() =>
+        EffectiveAugments
+            .Where(augment => augment.Kind == CardAugment.EffectKind && augment.Effect is not null)
+            .Select(augment => augment.Effect!)
+            .ToArray();
+
+    /// <summary>刻印したものを全て消す（カードを使った時）。</summary>
+    public BattleCardInstance ClearAugments() =>
+        EffectiveAugments.IsEmpty ? this : this with { Augments = ImmutableArray<CardAugment>.Empty };
+
+    /// <summary>刻印したキーワードだけを消す（効果の刻印は残す）。</summary>
+    public BattleCardInstance ClearKeywordAugments() =>
+        EffectiveAugments.Any(augment => augment.Kind == CardAugment.KeywordKind)
+            ? this with
+            {
+                Augments = EffectiveAugments
+                    .Where(augment => augment.Kind != CardAugment.KeywordKind)
+                    .ToImmutableArray(),
+            }
+            : this;
+
     /// <summary>後から足されたキーワードと数（足した順）。</summary>
     public IReadOnlyList<(string Id, int Count)> AugmentedKeywords() =>
         EffectiveAugments

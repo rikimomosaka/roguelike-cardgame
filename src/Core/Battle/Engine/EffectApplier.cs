@@ -1863,7 +1863,7 @@ internal static class EffectApplier
         if (pile == "self")
         {
             if (playingCardInstanceId is null) return (state, Array.Empty<BattleEvent>());
-            return AugmentSelected(state, caster, effect, FindPileOf(state, playingCardInstanceId),
+            return AugmentSelected(state, caster, effect, catalog, FindPileOf(state, playingCardInstanceId),
                 new[] { playingCardInstanceId });
         }
 
@@ -1880,15 +1880,17 @@ internal static class EffectApplier
             _ => throw new InvalidOperationException(
                 $"augmentCards invalid Select '{effect.Select}', expected all|random|choose"),
         };
-        return AugmentSelected(state, caster, effect, pile, selected);
+        return AugmentSelected(state, caster, effect, catalog, pile, selected);
     }
 
     private static void ValidateAugmentCards(CardEffect effect)
     {
         if (effect.Scope != EffectScope.Self)
             throw new InvalidOperationException("augmentCards only supports Scope=Self");
-        if (string.IsNullOrEmpty(effect.Name) || CardKeywords.Get(effect.Name) is null)
-            throw new InvalidOperationException($"augmentCards requires a known keyword Name, got '{effect.Name}'");
+        // 刻印するのはキーワード（Name）か効果（AugmentEffect）のどちらか。
+        if (effect.AugmentEffect is null
+            && (string.IsNullOrEmpty(effect.Name) || CardKeywords.Get(effect.Name) is null))
+            throw new InvalidOperationException($"augmentCards requires a known keyword Name or an effect, got '{effect.Name}'");
         if (effect.Amount <= 0)
             throw new InvalidOperationException($"augmentCards Amount must be positive, got {effect.Amount}");
     }
@@ -1918,8 +1920,9 @@ internal static class EffectApplier
             if (filter is { } type
                 && (!catalog.TryGetCard(card.CardDefinitionId, out var def) || def.CardType != type))
                 continue;
-            // これ以上刻印できない（刻印済みで重ねられない）カードは候補から外す。random / choose が空振りしないように。
-            if (card.AddKeyword(effect.Name!, effect.Amount).KeywordCount(effect.Name!) <= card.KeywordCount(effect.Name!))
+            // これ以上刻印できない（刻印済み・元から持っていて重ねられない）カードは候補から外す。
+            // random / choose が空振りしないように。効果の刻印は重ねられるので外さない。
+            if (effect.AugmentEffect is null && !CanAddKeyword(card, effect.Name!, effect.Amount, catalog))
                 continue;
             ids.Add(card.InstanceId);
         }
@@ -1934,8 +1937,19 @@ internal static class EffectApplier
         return "exhaust";
     }
 
+    /// <summary>キーワードをこのカードにさらに刻めるか（元から持つ分も含めて上限を超えないか）。</summary>
+    private static bool CanAddKeyword(BattleCardInstance card, string keywordId, int amount, DataCatalog catalog)
+    {
+        var definitionKeywords = catalog.TryGetCard(card.CardDefinitionId, out var def)
+            ? def.EffectiveKeywords(card.IsUpgraded)
+            : null;
+        int before = card.KeywordCountWithDefinition(keywordId, definitionKeywords);
+        int after = card.AddKeyword(keywordId, amount).KeywordCountWithDefinition(keywordId, definitionKeywords);
+        return after > before;
+    }
+
     private static (BattleState, IReadOnlyList<BattleEvent>) AugmentSelected(
-        BattleState state, CombatActor caster, CardEffect effect, string pile,
+        BattleState state, CombatActor caster, CardEffect effect, DataCatalog catalog, string pile,
         IReadOnlyList<string> selectedInstanceIds)
     {
         if (selectedInstanceIds.Count == 0) return (state, Array.Empty<BattleEvent>());
@@ -1948,6 +1962,21 @@ internal static class EffectApplier
                 if (builder[i].InstanceId == id) { index = i; break; }
             if (index < 0) continue;
             var before = builder[index];
+            if (effect.AugmentEffect is { } engraved)
+            {
+                // 効果の刻印: 数だけ同じ効果を刻む（使えばカードの効果の後に実行して消える）。
+                var withEffect = before;
+                for (int n = 0; n < effect.Amount; n++) withEffect = withEffect.AddEffect(engraved);
+                builder[index] = withEffect;
+                events.Add(new BattleEvent(
+                    BattleEventKind.CardAugmented, events.Count,
+                    CasterInstanceId: caster.InstanceId,
+                    TargetInstanceId: id,
+                    Amount: effect.Amount,
+                    Note: $"effect:{engraved.Action}"));
+                continue;
+            }
+            if (!CanAddKeyword(before, effect.Name!, effect.Amount, catalog)) continue;
             var augmented = before.AddKeyword(effect.Name!, effect.Amount);
             int added = augmented.KeywordCount(effect.Name!) - before.KeywordCount(effect.Name!);
             if (added <= 0) continue;
@@ -2454,7 +2483,7 @@ internal static class EffectApplier
             "modifyCardCost" => ApplyModifyCardCostChosen(
                 state, caster, effect, selectedInstanceIds, catalog, source),
             "augmentCards" => AugmentSelected(
-                state, caster, effect, effect.Pile ?? "hand", selectedInstanceIds),
+                state, caster, effect, catalog, effect.Pile ?? "hand", selectedInstanceIds),
             _ => throw new InvalidOperationException(
                 $"ApplyChoseEffect: action '{effect.Action}' does not support choose"),
         };

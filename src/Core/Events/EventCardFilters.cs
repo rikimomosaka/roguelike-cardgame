@@ -33,10 +33,27 @@ public static class EventCardFilters
 
     /// <summary>その操作の対象にできるか（強化は未強化かつ強化できるものだけ）。</summary>
     public static bool IsEligible(
-        CardInstance card, EventDeckOperation operation, EventCardFilter? filter, DataCatalog catalog) =>
+        CardInstance card, EventDeckOperation operation, EventCardFilter? filter, DataCatalog catalog,
+        DeckCardAugment? engrave = null) =>
         Matches(card, filter, catalog)
         && (operation != EventDeckOperation.Upgrade || CardUpgrade.CanUpgrade(card, catalog))
+        // 刻印: 上限のあるキーワード（双究）は、元から持つ・刻印済みのカードには刻めない。
+        && (operation != EventDeckOperation.Engrave || CanEngrave(card, engrave, catalog))
         // 固着のカードは削除・変化の対象にならない（強化・複製はできる）。
         && !(operation is EventDeckOperation.Remove or EventDeckOperation.Transform
             && catalog.TryGetCard(card.Id, out var def) && CardKeywords.IsPermanent(def));
+
+    /// <summary>このカードに刻印できるか。効果の刻印は重ねられる。キーワードは上限まで。</summary>
+    public static bool CanEngrave(CardInstance card, DeckCardAugment? engrave, DataCatalog catalog)
+    {
+        if (engrave is null) return false;
+        if (engrave.Kind != DeckCardAugment.KeywordKind || string.IsNullOrEmpty(engrave.KeywordId)) return true;
+        if (CardKeywords.MaxCount(engrave.KeywordId) is not { } max) return true;
+        int native = catalog.TryGetCard(card.Id, out var def)
+            && def.EffectiveKeywords(card.Upgraded)?.Contains(engrave.KeywordId) == true ? 1 : 0;
+        int engraved = card.EffectiveAugments
+            .Where(a => a.Kind == DeckCardAugment.KeywordKind && a.KeywordId == engrave.KeywordId)
+            .Sum(a => a.Count);
+        return native + engraved < max;
+    }
 }

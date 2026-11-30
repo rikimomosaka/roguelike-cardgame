@@ -46,12 +46,12 @@ describe('CardDesc', () => {
     const refs = extractCardDescRefs('[K:bipolar|+2]\n位相を[P:calm]にする。[K:enhance]【[K:bipolar]】[K:invert]')
     const bipolar = refs.find(r => r.kind === 'keyword' && r.id === 'bipolar')
     expect(bipolar && 'desc' in bipolar ? bipolar.desc : '').toBe(
-      '位相が[P:calm]の時、手札にある限り、次のターンに持ち越される。\n位相が[P:motion]の時、発動時にエナジーを+[N:2]する。\nこのカードの発動後、双究が消滅する。')
+      '位相が[P:calm]の時、手札にある限り、次のターンに持ち越される。\n位相が[P:motion]の時、発動時にエナジーを+[N:2]する。')
     // 双究の説明に出てくる静・動も続けて補足する。
     expect(refs.map(r => r.id)).toEqual(['bipolar', 'phase:calm', 'enhance', 'invert', 'phase:motion'])
     const calm = refs.find(r => r.id === 'phase:calm')
     expect(calm?.name).toBe('静')
-    expect(refs.find(r => r.id === 'enhance')).toMatchObject({ name: '刻印', desc: '【 】内の能力をカードに刻む。' })
+    expect(refs.find(r => r.id === 'enhance')).toMatchObject({ name: '刻印', desc: '【 】内の効果をカードに付与する。刻印した効果は発動後に消滅する。' })
     expect(refs.find(r => r.id === 'invert')).toMatchObject({ name: '反転', desc: '位相を持つ場合、対となる位相に変更する。' })
   })
 
@@ -78,7 +78,7 @@ describe('CardDesc', () => {
   it('renders a single keyword without a count', () => {
     const { container } = render(<CardDesc text="[K:bipolar]" />)
     expect(container.querySelector('.card-desc-keyword')?.textContent).toBe('双究')
-    expect(KEYWORD_DEFS.bipolar.desc).toBe('位相が[P:calm]の時、手札にある限り、次のターンに持ち越される。\n位相が[P:motion]の時、発動時にエナジーを+[N:X]する。\nこのカードの発動後、双究が消滅する。')
+    expect(KEYWORD_DEFS.bipolar.desc).toBe('位相が[P:calm]の時、手札にある限り、次のターンに持ち越される。\n位相が[P:motion]の時、発動時にエナジーを+[N:X]する。')
   })
 
   it('marks a disabled Wild keyword with a strike-through label and red suffix', () => {
@@ -402,5 +402,12 @@ describe('先制行動のキーワード', () => {
     expect(refs[0]).toMatchObject({ kind: 'keyword', id: 'opening', name: '先制行動' })
     expect(KEYWORD_DEFS.opening.desc)
       .toBe('山札に含まれず、バトル開始時にコストを支払わず自動的に実行される。使用後は消滅する。')
+  })
+
+  it('draws an engraved effect line ([E:+]) with the engrave outline and hides the marker', () => {
+    const { container } = render(<CardDesc text={'敵単体に[N:6]アタック。\n[E:+][N:1]枚引く。'} compress={false} />)
+    const engraved = container.querySelector('.card-desc-engraved')
+    expect(engraved?.textContent).toBe('1枚引く。')
+    expect(container.textContent).not.toContain('[E:+]')
   })
 })

@@ -36,7 +36,8 @@ public sealed record EventInstance(
 public sealed record EventPendingCardSelection(
     EventDeckOperation Operation,
     int Count,
-    EventCardFilter? Filter = null);
+    EventCardFilter? Filter = null,
+    Cards.DeckCardAugment? Engrave = null);
 
 /// <summary>レリックを 1 つ選ぶ保留（Lose=true なら手放すものを選ぶ）。</summary>
 public sealed record EventPendingRelicSelection(

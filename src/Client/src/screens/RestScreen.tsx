@@ -62,7 +62,7 @@ export function RestScreen({ deck, completed, healPreview, onHeal, onUpgrade, on
             <ul className="rs-picker-body">
               {cards.map(e => {
                 const name = names[e.card.id] ?? e.card.id
-                const disp = cardDisplay(e.card.id, catalog, name)
+                const disp = cardDisplay(e.card.id, catalog, name, e.card)
                 return (
                   <li
                     key={e.index}
@@ -99,7 +99,7 @@ export function RestScreen({ deck, completed, healPreview, onHeal, onUpgrade, on
         </Popup>
         {confirming && (() => {
           const target = deck[confirming.index]
-          const disp = target ? cardDisplay(target.id, catalog, confirming.name) : null
+          const disp = target ? cardDisplay(target.id, catalog, confirming.name, target) : null
           return (
             <Popup
               open

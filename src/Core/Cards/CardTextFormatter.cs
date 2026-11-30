@@ -39,7 +39,8 @@ public static class CardTextFormatter
         CardDefinition def,
         bool upgraded,
         CardActorContext context,
-        IReadOnlyList<(string Id, int Count)>? augmentedKeywords = null)
+        IReadOnlyList<(string Id, int Count)>? augmentedKeywords = null,
+        IReadOnlyList<CardEffect>? augmentedEffects = null)
     {
         string? manual = upgraded ? def.UpgradedDescription : def.Description;
         var keywords = MergeAugmentedKeywords(def.EffectiveKeywords(upgraded), augmentedKeywords);
@@ -64,11 +65,13 @@ public static class CardTextFormatter
                 context);
         }
 
-        var body = FormatCardAbilities(
-            mainBody,
-            conditionalBody,
-            keywords,
-            def.EffectiveAbilities(upgraded));
+        var body = AppendAugmentedEffects(
+            FormatCardAbilities(
+                mainBody,
+                conditionalBody,
+                keywords,
+                def.EffectiveAbilities(upgraded)),
+            augmentedEffects);
 
         var limit = def.EffectiveUsesPerTurn(upgraded);
         var usageLine = limit > 0
@@ -88,9 +91,10 @@ public static class CardTextFormatter
         bool upgraded,
         CardActorContext context,
         int usageCount,
-        IReadOnlyList<(string Id, int Count)>? augmentedKeywords = null)
+        IReadOnlyList<(string Id, int Count)>? augmentedKeywords = null,
+        IReadOnlyList<CardEffect>? augmentedEffects = null)
     {
-        var text = Format(def, upgraded, context, augmentedKeywords);
+        var text = Format(def, upgraded, context, augmentedKeywords, augmentedEffects);
         var limit = def.EffectiveUsesPerTurn(upgraded);
         if (limit <= 0) return text;
 
@@ -218,6 +222,7 @@ public static class CardTextFormatter
         && a.CostDuration == b.CostDuration
         && a.CardCount == b.CardCount
         && a.CardTypeFilter == b.CardTypeFilter
+        && Equals(a.AugmentEffect, b.AugmentEffect)
         && StatusChangesEqual(a.StatusChanges, b.StatusChanges);
 
     private static bool StatusChangesEqual(
@@ -628,7 +633,10 @@ public static class CardTextFormatter
     {
         // 上限のあるキーワード（双究は 1）は、上限を超える数を書かない。
         int shown = CardKeywords.MaxCount(e.Name ?? "") is { } max ? System.Math.Min(e.Amount, max) : e.Amount;
-        string keyword = shown >= 2 ? $"[K:{e.Name ?? "?"}|{shown}]" : $"[K:{e.Name ?? "?"}]";
+        string keyword = e.AugmentEffect is { } engraved
+            // 効果の刻印は【1枚引く】のように効果の文を入れる（文末の「。」は付けない）。
+            ? EngravedEffectText(engraved) + (e.Amount >= 2 ? $"×[N:{e.Amount}]" : "")
+            : shown >= 2 ? $"[K:{e.Name ?? "?"}|{shown}]" : $"[K:{e.Name ?? "?"}]";
         string enhance = $"[K:enhance]【{keyword}】する";
         if (e.Pile == "self") return $"このカードに{enhance}";
         string zone = ZoneJp(e.Pile ?? "hand");
@@ -644,6 +652,22 @@ public static class CardTextFormatter
             _ => $"{zone}の選んだ{kind}[N:{count}]枚",
         };
         return $"{targets}に{enhance}";
+    }
+
+    /// <summary>刻印する効果の文（例: 「[N:1]枚引く」）。複数行・文末の「。」は付けない。</summary>
+    private static string EngravedEffectText(CardEffect effect) =>
+        FormatEffects(new[] { effect }).Replace("\n", "").TrimEnd('。');
+
+    /// <summary>
+    /// カードに刻印された効果の行。行頭の [E:+] は「刻印で付いた」印（表示側で紫のフチにする）。
+    /// 刻印された効果はカードの効果の後に実行するので、本文の最後に並べる。
+    /// </summary>
+    private static string AppendAugmentedEffects(string body, IReadOnlyList<CardEffect>? augmentedEffects)
+    {
+        if (augmentedEffects is null || augmentedEffects.Count == 0) return body;
+        var lines = augmentedEffects.Select(effect => "[E:+]" + EngravedEffectText(effect) + "。");
+        var appended = string.Join("\n", lines);
+        return string.IsNullOrEmpty(body) ? appended : $"{body}\n{appended}";
     }
 
     private static string DescribeModifyCardCost(CardEffect e)

@@ -14,7 +14,32 @@ namespace RoguelikeCardGame.Server.Dtos;
 
 public sealed record RunSnapshotDto(RunStateDto Run, MapDto Map);
 
-public sealed record CardInstanceDto(string Id, bool Upgraded);
+/// <summary>
+/// デッキのカード。刻印されたカードだけ、刻印込みの説明文（Description / UpgradedDescription）を付ける。
+/// null の場合、画面はカード図鑑の説明文を使う。
+/// </summary>
+public sealed record CardInstanceDto(
+    string Id,
+    bool Upgraded,
+    string? Description = null,
+    string? UpgradedDescription = null)
+{
+    public static CardInstanceDto From(RoguelikeCardGame.Core.Cards.CardInstance card, DataCatalog data)
+    {
+        if (card.Augments is not { Count: > 0 } || !data.TryGetCard(card.Id, out var def))
+            return new CardInstanceDto(card.Id, card.Upgraded);
+        var (keywords, effects) = RoguelikeCardGame.Core.Battle.Engine.DeckCardAugments.ForText(card);
+        return new CardInstanceDto(
+            card.Id,
+            card.Upgraded,
+            RoguelikeCardGame.Core.Cards.CardTextFormatter.Format(
+                def, upgraded: false, RoguelikeCardGame.Core.Cards.CardActorContext.Empty, keywords, effects),
+            def.IsUpgradable
+                ? RoguelikeCardGame.Core.Cards.CardTextFormatter.Format(
+                    def, upgraded: true, RoguelikeCardGame.Core.Cards.CardActorContext.Empty, keywords, effects)
+                : null);
+    }
+}
 
 public sealed record RunStateDto(
     int SchemaVersion,
@@ -117,7 +142,12 @@ public sealed record EventCardSelectionDto(
     string Prompt,
     IReadOnlyList<EventDeckCandidateDto> Candidates);
 
-public sealed record EventDeckCandidateDto(int DeckIndex, string CardId, bool Upgraded);
+public sealed record EventDeckCandidateDto(
+    int DeckIndex,
+    string CardId,
+    bool Upgraded,
+    string? Description = null,
+    string? UpgradedDescription = null);
 
 /// <summary>レリックを選ぶ保留（Lose=true なら手放すもの）。</summary>
 public sealed record EventRelicSelectionDto(bool Lose, string Prompt, IReadOnlyList<string> RelicIds);
@@ -162,7 +192,7 @@ public static class RunSnapshotDtoMapper
         var run = new RunStateDto(
             s.SchemaVersion, s.CurrentAct, s.CurrentNodeId, s.VisitedNodeIds, resolutions,
             s.CharacterId, s.CurrentHp, s.MaxHp, s.Gold,
-            s.Deck.Select(c => new CardInstanceDto(c.Id, c.Upgraded)).ToArray(),
+            s.Deck.Select(c => CardInstanceDto.From(c, data)).ToArray(),
             s.Potions, s.PotionSlotCount,
             battle, reward, merchant, s.Relics, s.PlaySeconds, s.Progress.ToString(),
             activeEvent, s.ActiveRestPending, s.ActiveRestCompleted,
@@ -198,7 +228,7 @@ public static class RunSnapshotDtoMapper
             member.CurrentHp,
             member.MaxHp,
             member.Gold,
-            member.Deck.Select(card => new CardInstanceDto(card.Id, card.Upgraded)).ToArray(),
+            member.Deck.Select(card => CardInstanceDto.From(card, data)).ToArray(),
             member.Potions,
             member.PotionSlotCount,
             member.Relics,
