@@ -219,6 +219,11 @@ export function StructuredJsonEditor({
                   onChange(next)
                   return
                 }
+                if (contentKind === 'cards' && isCardSpec(value, path)
+                  && (key === 'effects' || key === 'upgradedEffects')) {
+                  onChange(ensureDrawUsesPerTurn({ ...value, [key]: nextChild }))
+                  return
+                }
                 onChange({ ...value, [key]: nextChild })
               }}
               meta={meta}
@@ -754,6 +759,21 @@ function move<T>(values: T[], from: number, to: number): T[] {
   return result
 }
 
+/**
+ * ドロー効果のあるアタック・スキルは 1 ターン 1 回が必須（CardContentPolicyValidator）。
+ * 効果をドローにした時点で、未設定の使用回数を 1 にしておく（保存時に検証エラーにならないように）。
+ */
+function ensureDrawUsesPerTurn(spec: Record<string, unknown>): Record<string, unknown> {
+  if (spec.cardType !== 'Attack' && spec.cardType !== 'Skill') return spec
+  const hasDraw = (effects: unknown) => Array.isArray(effects)
+    && effects.some(effect => isObject(effect) && (effect.action === 'draw' || effect.action === 'drawCards'))
+  const next = { ...spec }
+  if (hasDraw(spec.effects) && next.usesPerTurn !== 1) next.usesPerTurn = 1
+  const upgradedDraws = Array.isArray(spec.upgradedEffects) ? hasDraw(spec.upgradedEffects) : hasDraw(spec.effects)
+  if (upgradedDraws && next.upgradedUsesPerTurn !== 1) next.upgradedUsesPerTurn = 1
+  return next
+}
+
 function newArrayItem(
   propertyName: string,
   path: string,
@@ -766,6 +786,8 @@ function newArrayItem(
     case 'effects': return path.includes('.choices[')
       ? { type: 'heal', amount: 1 }
       : { action: 'block', scope: 'self', amount: 1 }
+    // 強化後の効果も通常の効果と同じ形で足す（以前は空文字が入り、中身のない項目になっていた）。
+    case 'upgradedEffects': return { action: 'block', scope: 'self', amount: 1 }
     case 'abilities': case 'upgradedAbilities': return { type: 'finisher' }
     case 'moves': return { id: 'new_move', kind: 'Attack', nextMoveId: 'new_move', effects: [] }
     case 'choices': return { label: '新しい選択肢', effects: [], resultMessage: '' }

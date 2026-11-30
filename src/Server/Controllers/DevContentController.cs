@@ -114,7 +114,7 @@ public sealed class DevContentController : ControllerBase
         if (!IsAuthoringEnvironment()) return NotFound();
         try { return Ok(_content.Get(kind, id)); }
         catch (KeyNotFoundException ex) { return NotFound(new { error = ex.Message }); }
-        catch (Exception ex) when (ex is InvalidDataException or JsonException)
+        catch (Exception ex) when (IsContentError(ex))
         { return BadRequest(new { error = ex.Message }); }
     }
 
@@ -127,7 +127,7 @@ public sealed class DevContentController : ControllerBase
             _content.Validate(kind, id, body.Document);
             return Ok(new { valid = true });
         }
-        catch (Exception ex) when (ex is InvalidDataException or JsonException or ArgumentException)
+        catch (Exception ex) when (IsContentError(ex))
         { return BadRequest(new { valid = false, error = ex.Message }); }
     }
 
@@ -137,7 +137,7 @@ public sealed class DevContentController : ControllerBase
         if (!_env.IsDevelopment()) return NotFound();
         try { return Ok(_content.Save(kind, id, body.Document, body.Revision)); }
         catch (DevContentConflictException ex) { return Conflict(new { error = ex.Message }); }
-        catch (Exception ex) when (ex is InvalidDataException or JsonException or ArgumentException or InvalidOperationException)
+        catch (Exception ex) when (IsContentError(ex))
         { return BadRequest(new { error = ex.Message }); }
     }
 
@@ -147,7 +147,7 @@ public sealed class DevContentController : ControllerBase
         if (!_env.IsDevelopment()) return NotFound();
         try { return Ok(_content.SaveActiveVersionAsStandardV1(kind, id, body.Document, body.Revision)); }
         catch (DevContentConflictException ex) { return Conflict(new { error = ex.Message }); }
-        catch (Exception ex) when (ex is InvalidDataException or JsonException or ArgumentException or InvalidOperationException)
+        catch (Exception ex) when (IsContentError(ex))
         { return BadRequest(new { error = ex.Message }); }
     }
 
@@ -162,7 +162,7 @@ public sealed class DevContentController : ControllerBase
         }
         catch (DevContentConflictException ex) { return Conflict(new { error = ex.Message }); }
         catch (KeyNotFoundException ex) { return NotFound(new { error = ex.Message }); }
-        catch (Exception ex) when (ex is InvalidDataException or ArgumentException or InvalidOperationException)
+        catch (Exception ex) when (IsContentError(ex))
         { return BadRequest(new { error = ex.Message }); }
     }
 
@@ -181,7 +181,7 @@ public sealed class DevContentController : ControllerBase
                 .ToArray();
             return Ok(new { description = CardTextFormatter.FormatEffects(effects) });
         }
-        catch (Exception ex) when (ex is InvalidDataException or JsonException or ArgumentException)
+        catch (Exception ex) when (IsContentError(ex))
         { return BadRequest(new { error = ex.Message }); }
     }
 
@@ -207,7 +207,7 @@ public sealed class DevContentController : ControllerBase
             };
             return Ok(result);
         }
-        catch (Exception ex) when (ex is InvalidDataException or JsonException or ArgumentException or InvalidOperationException)
+        catch (Exception ex) when (IsContentError(ex))
         { return BadRequest(new { error = ex.Message }); }
     }
 
@@ -362,5 +362,12 @@ public sealed class DevContentController : ControllerBase
             upgradedDescription = (string?)null,
         };
     }
+
+    /// <summary>データの中身が原因のエラー（形式違い・検証ルール違反）。500 ではなく 400 と説明文で返す。</summary>
+    private static bool IsContentError(Exception ex) =>
+        ex is InvalidDataException or JsonException or ArgumentException or InvalidOperationException
+            or DataCatalogException or MapGenerationConfigException
+        || ex.GetType().Name.EndsWith("JsonException", StringComparison.Ordinal);
+
 
 }

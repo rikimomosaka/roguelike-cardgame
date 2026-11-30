@@ -204,6 +204,45 @@ describe('StructuredJsonEditor', () => {
     })
   })
 
+  it('adds a complete effect to upgraded effects, not an empty string', () => {
+    const onChange = vi.fn()
+    const spec = {
+      cardType: 'Skill',
+      effects: [{ action: 'block', scope: 'self', amount: 6 }],
+      upgradedEffects: [{ action: 'block', scope: 'self', amount: 10 }],
+    }
+    const view = render(
+      <StructuredJsonEditor value={{ activeVersion: 'v1', versions: [{ version: 'v1', spec }] }}
+        onChange={onChange} meta={meta} references={{}} contentKind="cards" />,
+    )
+    const upgraded = view.container.querySelector('[data-path="$.versions[0].spec.upgradedEffects"]') as HTMLElement
+    fireEvent.click(within(upgraded).getAllByRole('button', { name: '＋ 項目を追加' }).at(-1)!)
+
+    const saved = onChange.mock.calls.at(-1)![0].versions[0].spec
+    expect(saved.upgradedEffects[1]).toEqual({ action: 'block', scope: 'self', amount: 1 })
+  })
+
+  it('sets one use per turn when a skill effect becomes a draw', () => {
+    const onChange = vi.fn()
+    const spec = {
+      cardType: 'Skill',
+      effects: [{ action: 'block', scope: 'self', amount: 6 }],
+      upgradedEffects: [{ action: 'block', scope: 'self', amount: 10 }],
+    }
+    const view = render(
+      <StructuredJsonEditor value={{ activeVersion: 'v1', versions: [{ version: 'v1', spec }] }}
+        onChange={onChange} meta={meta} references={{}} contentKind="cards" />,
+    )
+    const normal = view.container.querySelector('[data-path="$.versions[0].spec.effects[0]"]') as HTMLElement
+    fireEvent.change(within(normal).getByLabelText('効果種別'), { target: { value: 'draw' } })
+
+    const saved = onChange.mock.calls.at(-1)![0].versions[0].spec
+    expect(saved.effects[0].action).toBe('draw')
+    expect(saved.usesPerTurn).toBe(1)
+    // 強化後の効果はブロックのままなので、強化版の回数は付けない。
+    expect(saved.upgradedUsesPerTurn).toBeUndefined()
+  })
+
   it('explains null as an unset optional value before selecting its input format', () => {
     const onChange = vi.fn()
     const { getByText, getByRole } = render(

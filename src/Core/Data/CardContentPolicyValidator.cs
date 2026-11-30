@@ -48,7 +48,7 @@ internal static class CardContentPolicyValidator
             usesPerTurn != 1)
         {
             fail(location,
-                "Attack/Skill cards with an immediate draw effect require usesPerTurn = 1.");
+                "ドロー効果のあるアタック・スキルは 1 ターン 1 回（usesPerTurn = 1、強化版は upgradedUsesPerTurn = 1）が必要です。Attack/Skill cards with an immediate draw effect require usesPerTurn = 1.");
         }
 
         bool grantsDurableDefense = effects
