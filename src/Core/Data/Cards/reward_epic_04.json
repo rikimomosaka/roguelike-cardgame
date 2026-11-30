@@ -23,15 +23,41 @@
         "upgradedUsesPerTurn": 1,
         "effects": [
           {
-            "action": "block",
-            "scope": "self",
-            "amount": 4
+            "action": "attack",
+            "scope": "random",
+            "side": "enemy",
+            "amount": 5
+          },
+          {
+            "action": "attack",
+            "scope": "random",
+            "side": "enemy",
+            "amount": 5
+          },
+          {
+            "action": "attack",
+            "scope": "random",
+            "side": "enemy",
+            "amount": 5
           }
         ],
         "upgradedEffects": [
           {
-            "action": "block",
-            "scope": "self",
+            "action": "attack",
+            "scope": "random",
+            "side": "enemy",
+            "amount": 6
+          },
+          {
+            "action": "attack",
+            "scope": "random",
+            "side": "enemy",
+            "amount": 6
+          },
+          {
+            "action": "attack",
+            "scope": "random",
+            "side": "enemy",
             "amount": 6
           }
         ],

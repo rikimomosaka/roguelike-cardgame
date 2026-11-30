@@ -22,6 +22,27 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
+            "amount": 3
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 3
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 3,
+            "maxComboMin": 4
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
             "amount": 4
           },
           {
@@ -35,27 +56,6 @@
             "scope": "single",
             "side": "enemy",
             "amount": 4,
-            "maxComboMin": 4
-          }
-        ],
-        "upgradedEffects": [
-          {
-            "action": "attack",
-            "scope": "single",
-            "side": "enemy",
-            "amount": 5
-          },
-          {
-            "action": "attack",
-            "scope": "single",
-            "side": "enemy",
-            "amount": 5
-          },
-          {
-            "action": "attack",
-            "scope": "single",
-            "side": "enemy",
-            "amount": 5,
             "maxComboMin": 4
           }
         ]

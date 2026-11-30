@@ -21,28 +21,52 @@
         "cost": 1,
         "effects": [
           {
-            "action": "block",
-            "scope": "self",
-            "amount": 5
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 2
           },
           {
-            "action": "buff",
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 2
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 2
+          },
+          {
+            "action": "block",
             "scope": "self",
-            "name": "afterimage",
-            "amount": 1
+            "amount": 2
           }
         ],
         "upgradedEffects": [
           {
-            "action": "block",
-            "scope": "self",
-            "amount": 8
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 2
           },
           {
-            "action": "buff",
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 2
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 2
+          },
+          {
+            "action": "block",
             "scope": "self",
-            "name": "afterimage",
-            "amount": 1
+            "amount": 4
           }
         ],
         "keywords": [

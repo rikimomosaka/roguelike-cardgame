@@ -65,7 +65,17 @@ public sealed class ExpandedRewardCardCatalogTests
         "striker_shion_twin_qi_palm", "striker_shion_still_motion", "striker_shion_heaven_earth",
     ];
 
-    private static readonly string[] ExtraStrikerRewardIds = PhaseRewardIds.Concat(CharacterPoolRewardIds).ToArray();
+    // 2026-11-30 追加: ユニバーサル 12 枚・ストライカー共有 6 枚（不足していたコスト帯を埋める）。
+    private static readonly string[] AddedRewardIds =
+    [
+        "universal_common_jab", "universal_common_brace", "universal_common_full_force", "universal_common_hold_ground",
+        "universal_rare_sweeping_cut", "universal_rare_iron_wall", "universal_rare_triple_thrust", "universal_rare_readiness",
+        "universal_epic_all_in", "universal_epic_fortress_stance", "universal_epic_whirlwind", "universal_epic_second_wind",
+        "striker_common_ukemi", "striker_common_guard_form", "striker_rare_meet_head_on", "striker_rare_spinning_slash",
+        "striker_epic_immovable", "striker_epic_hundred_blows",
+    ];
+
+    private static readonly string[] ExtraStrikerRewardIds = PhaseRewardIds.Concat(CharacterPoolRewardIds).Concat(AddedRewardIds).ToArray();
 
     private static readonly string[] ApprovedRewardIds =
     [
@@ -154,10 +164,10 @@ public sealed class ExpandedRewardCardCatalogTests
         var approved = ApprovedBasicIds.Concat(ApprovedRewardIds).Concat(ExtraStrikerRewardIds)
             .Select(id => catalog.Cards[id])
             .ToArray();
-        Assert.Equal(107, approved.Length);
-        Assert.Equal(107, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(125, approved.Length);
+        Assert.Equal(125, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
         // 攻撃の基本・防御の基本はクラスごとに同名のカードがある（4 クラス × 2 種）。それ以外は名前が重複しない。
-        Assert.Equal(107 - 6, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(125 - 6, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
         Assert.All(approved, card =>
         {
             Assert.NotNull(card.UpgradedEffects);

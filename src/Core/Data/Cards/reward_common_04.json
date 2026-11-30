@@ -25,13 +25,7 @@
           {
             "action": "draw",
             "scope": "self",
-            "amount": 1
-          },
-          {
-            "action": "buff",
-            "scope": "self",
-            "name": "vigor",
-            "amount": 1
+            "amount": 2
           }
         ],
         "upgradedEffects": [
@@ -39,14 +33,12 @@
             "action": "draw",
             "scope": "self",
             "amount": 2
-          },
-          {
-            "action": "buff",
-            "scope": "self",
-            "name": "vigor",
-            "amount": 1
           }
-        ]
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": []
       }
     }
   ]

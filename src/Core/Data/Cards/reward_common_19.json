@@ -21,14 +21,14 @@
           {
             "action": "block",
             "scope": "self",
-            "amount": 3
+            "amount": 2
           }
         ],
         "upgradedEffects": [
           {
             "action": "block",
             "scope": "self",
-            "amount": 5
+            "amount": 3
           }
         ],
         "keywords": [

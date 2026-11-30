@@ -19,32 +19,16 @@
         "cost": 2,
         "effects": [
           {
-            "action": "attack",
-            "scope": "single",
-            "side": "enemy",
-            "amount": 8
-          },
-          {
-            "action": "attack",
-            "scope": "single",
-            "side": "enemy",
-            "amount": 6,
-            "maxComboMin": 3
+            "action": "block",
+            "scope": "self",
+            "amount": 6
           }
         ],
         "upgradedEffects": [
           {
-            "action": "attack",
-            "scope": "single",
-            "side": "enemy",
-            "amount": 10
-          },
-          {
-            "action": "attack",
-            "scope": "single",
-            "side": "enemy",
-            "amount": 8,
-            "maxComboMin": 3
+            "action": "block",
+            "scope": "self",
+            "amount": 8
           }
         ]
       }

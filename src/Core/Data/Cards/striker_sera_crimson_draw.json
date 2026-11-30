@@ -19,9 +19,7 @@
         "rarity": 1,
         "cardType": "Attack",
         "cost": 0,
-        "keywords": [
-          "wild"
-        ],
+        "keywords": [],
         "usesPerTurn": 1,
         "upgradedUsesPerTurn": 1,
         "effects": [
@@ -43,7 +41,7 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 5
+            "amount": 4
           },
           {
             "action": "draw",

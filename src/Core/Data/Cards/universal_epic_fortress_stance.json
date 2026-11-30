@@ -1,0 +1,41 @@
+{
+  "id": "universal_epic_fortress_stance",
+  "name": "要塞の構え",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Universal",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-11-30T00:00:00Z",
+      "label": "ユニバーサル追加",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 0,
+            "amountSource": "selfDefense",
+            "amountScalePercent": 300
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 0,
+            "amountSource": "selfDefense",
+            "amountScalePercent": 375
+          }
+        ]
+      }
+    }
+  ]
+}

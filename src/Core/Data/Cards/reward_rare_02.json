@@ -19,34 +19,16 @@
         "cost": 2,
         "effects": [
           {
-            "action": "attack",
-            "scope": "single",
-            "side": "enemy",
-            "amount": 13
-          },
-          {
-            "action": "debuff",
-            "scope": "single",
-            "side": "enemy",
-            "name": "vulnerable",
-            "amount": 2,
-            "maxComboMin": 3
+            "action": "block",
+            "scope": "self",
+            "amount": 8
           }
         ],
         "upgradedEffects": [
           {
-            "action": "attack",
-            "scope": "single",
-            "side": "enemy",
-            "amount": 17
-          },
-          {
-            "action": "debuff",
-            "scope": "single",
-            "side": "enemy",
-            "name": "vulnerable",
-            "amount": 2,
-            "maxComboMin": 3
+            "action": "block",
+            "scope": "self",
+            "amount": 10
           }
         ]
       }

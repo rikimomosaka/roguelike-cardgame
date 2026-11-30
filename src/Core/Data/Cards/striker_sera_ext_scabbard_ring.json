@@ -20,13 +20,11 @@
         "keywords": [
           "wild"
         ],
-        "usesPerTurn": 1,
-        "upgradedUsesPerTurn": 1,
         "effects": [
           {
-            "action": "draw",
+            "action": "block",
             "scope": "self",
-            "amount": 1
+            "amount": 2
           }
         ],
         "upgradedEffects": [
@@ -34,11 +32,6 @@
             "action": "block",
             "scope": "self",
             "amount": 3
-          },
-          {
-            "action": "draw",
-            "scope": "self",
-            "amount": 1
           }
         ]
       }

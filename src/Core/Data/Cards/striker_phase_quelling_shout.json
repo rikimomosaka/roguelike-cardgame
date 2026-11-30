@@ -19,25 +19,33 @@
         "cost": 1,
         "effects": [
           {
-            "action": "setPhase",
+            "action": "debuff",
             "scope": "single",
             "side": "enemy",
-            "amount": 0,
-            "name": "none"
+            "statusChanges": [
+              {
+                "name": "weak",
+                "amount": 1
+              }
+            ]
           },
           {
             "action": "block",
             "scope": "self",
-            "amount": 2
+            "amount": 4
           }
         ],
         "upgradedEffects": [
           {
-            "action": "setPhase",
+            "action": "debuff",
             "scope": "single",
             "side": "enemy",
-            "amount": 0,
-            "name": "none"
+            "statusChanges": [
+              {
+                "name": "weak",
+                "amount": 1
+              }
+            ]
           },
           {
             "action": "block",

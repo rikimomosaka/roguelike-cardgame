@@ -22,22 +22,7 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 12
-          },
-          {
-            "action": "debuff",
-            "scope": "single",
-            "side": "enemy",
-            "name": "vulnerable",
-            "amount": 2
-          }
-        ],
-        "upgradedEffects": [
-          {
-            "action": "attack",
-            "scope": "single",
-            "side": "enemy",
-            "amount": 16
+            "amount": 15
           },
           {
             "action": "debuff",
@@ -45,6 +30,21 @@
             "side": "enemy",
             "name": "vulnerable",
             "amount": 3
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 19
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "side": "enemy",
+            "name": "vulnerable",
+            "amount": 4
           }
         ]
       }

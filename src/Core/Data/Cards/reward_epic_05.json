@@ -20,29 +20,15 @@
         "effects": [
           {
             "action": "block",
-            "scope": "all",
-            "side": "ally",
-            "amount": 10
-          },
-          {
-            "action": "buff",
             "scope": "self",
-            "name": "cover",
-            "amount": 2
+            "amount": 9
           }
         ],
         "upgradedEffects": [
           {
             "action": "block",
-            "scope": "all",
-            "side": "ally",
-            "amount": 13
-          },
-          {
-            "action": "buff",
             "scope": "self",
-            "name": "cover",
-            "amount": 2
+            "amount": 11
           }
         ],
         "keywords": [

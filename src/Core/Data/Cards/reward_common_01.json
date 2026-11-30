@@ -22,7 +22,7 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 3
+            "amount": 4
           }
         ],
         "upgradedEffects": [

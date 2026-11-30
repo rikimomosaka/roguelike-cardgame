@@ -21,30 +21,28 @@
           {
             "action": "block",
             "scope": "self",
-            "amount": 5
+            "amount": 3
           },
           {
-            "action": "attack",
-            "scope": "single",
-            "side": "enemy",
-            "amount": 0,
-            "amountSource": "selfBlock"
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
           }
         ],
         "upgradedEffects": [
           {
             "action": "block",
             "scope": "self",
-            "amount": 8
+            "amount": 4
           },
           {
-            "action": "attack",
-            "scope": "single",
-            "side": "enemy",
-            "amount": 0,
-            "amountSource": "selfBlock"
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
           }
-        ]
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
       }
     }
   ]

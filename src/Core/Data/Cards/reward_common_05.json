@@ -19,16 +19,18 @@
         "cost": 0,
         "effects": [
           {
-            "action": "block",
-            "scope": "self",
-            "amount": 3
+            "action": "attack",
+            "scope": "random",
+            "side": "enemy",
+            "amount": 13
           }
         ],
         "upgradedEffects": [
           {
-            "action": "block",
-            "scope": "self",
-            "amount": 5
+            "action": "attack",
+            "scope": "random",
+            "side": "enemy",
+            "amount": 16
           }
         ]
       }

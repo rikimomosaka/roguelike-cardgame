@@ -1559,7 +1559,7 @@ public class BattleStateDtoMapperTests : IClassFixture<TempDataFactory>
             var strike = allCards.FirstOrDefault(c => c.CardDefinitionId == "striker_basic_attack");
             Assert.NotNull(strike);
             Assert.NotNull(strike!.AdjustedUpgradedDescription);
-            Assert.Equal("敵単体に[R:8|:自身の攻撃力×1.5]アタック。", strike.AdjustedUpgradedDescription);
+            Assert.Equal("敵単体に[R:7|:自身の攻撃力×1.25]アタック。", strike.AdjustedUpgradedDescription);
         }
         finally
         {

@@ -22,7 +22,13 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 7
+            "amount": 3
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 3
           }
         ],
         "upgradedEffects": [
@@ -30,7 +36,13 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 10
+            "amount": 4
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 4
           }
         ]
       }

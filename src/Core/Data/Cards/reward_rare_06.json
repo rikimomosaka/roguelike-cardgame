@@ -19,32 +19,32 @@
         "cost": 2,
         "effects": [
           {
-            "action": "block",
-            "scope": "all",
-            "side": "ally",
-            "amount": 5
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 6
           },
           {
-            "action": "buff",
+            "action": "draw",
             "scope": "self",
-            "name": "cover",
             "amount": 1
           }
         ],
         "upgradedEffects": [
           {
-            "action": "block",
-            "scope": "all",
-            "side": "ally",
-            "amount": 7
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 8
           },
           {
-            "action": "buff",
+            "action": "draw",
             "scope": "self",
-            "name": "cover",
             "amount": 1
           }
-        ]
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
       }
     }
   ]

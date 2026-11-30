@@ -24,13 +24,13 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 4
+            "amount": 3
           },
           {
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 4
+            "amount": 3
           },
           {
             "action": "invertPhase",
@@ -43,13 +43,13 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 5
+            "amount": 4
           },
           {
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 5
+            "amount": 4
           },
           {
             "action": "invertPhase",

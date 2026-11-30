@@ -20,8 +20,9 @@ public class EmbeddedDataLoaderTests
         Assert.Equal(CharacterClass.Tactician, catalog.Characters["tactician_yuno"].CharacterClass);
         Assert.Equal(CharacterClass.Enhancer, catalog.Characters["enhancer_lyra"].CharacterClass);
         // 60 枚 + 位相カード 8 枚 + ストライカーのキャラ別カード 12 枚。
-        Assert.Equal(80, catalog.Cards.Values.Count(CardPoolRules.IsReward));
-        Assert.Equal(12, catalog.Cards.Values.Count(card =>
+        Assert.Equal(98, catalog.Cards.Values.Count(CardPoolRules.IsReward));
+        // 2026-11-30 にユニバーサル 12 枚を追加。
+        Assert.Equal(24, catalog.Cards.Values.Count(card =>
             CardPoolRules.IsReward(card) && card.PoolClass == CardPoolClass.Universal));
         foreach (var poolClass in new[]
                  {
@@ -31,8 +32,8 @@ public class EmbeddedDataLoaderTests
                      CardPoolClass.Enhancer,
                  })
         {
-            // ストライカーは位相カード 8 枚とキャラ別カード 12 枚を足している。
-            Assert.Equal(poolClass == CardPoolClass.Striker ? 32 : 12, catalog.Cards.Values.Count(card =>
+            // ストライカーは位相カード 8 枚・キャラ別カード 12 枚・共有の追加 6 枚を足している。
+            Assert.Equal(poolClass == CardPoolClass.Striker ? 38 : 12, catalog.Cards.Values.Count(card =>
                 CardPoolRules.IsReward(card) && card.PoolClass == poolClass));
         }
         Assert.Equal(27, catalog.Cards.Values.Count(CardPoolRules.IsBasic));

@@ -21,23 +21,9 @@
         "cost": 2,
         "effects": [
           {
-            "action": "block",
+            "action": "gainEnergy",
             "scope": "self",
-            "amount": 14
-          },
-          {
-            "action": "buff",
-            "scope": "self",
-            "statusChanges": [
-              {
-                "name": "steadfast",
-                "amount": 2
-              },
-              {
-                "name": "defensiveStance",
-                "amount": 2
-              }
-            ]
+            "amount": 3
           }
         ],
         "upgradedEffects": [

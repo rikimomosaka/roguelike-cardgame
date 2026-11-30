@@ -19,28 +19,26 @@
         "cost": 2,
         "effects": [
           {
-            "action": "block",
+            "action": "gainEnergy",
             "scope": "self",
-            "amount": 12
+            "amount": 1
           },
           {
-            "action": "buff",
+            "action": "block",
             "scope": "self",
-            "name": "steadfast",
-            "amount": 1
+            "amount": 2
           }
         ],
         "upgradedEffects": [
           {
-            "action": "block",
+            "action": "gainEnergy",
             "scope": "self",
-            "amount": 16
+            "amount": 1
           },
           {
-            "action": "buff",
+            "action": "block",
             "scope": "self",
-            "name": "steadfast",
-            "amount": 1
+            "amount": 4
           }
         ]
       }
