@@ -85,4 +85,9 @@ public enum BattleEventKind
     /// この後にそのカードの効果のイベントが続く。画面では中央にカードを出す。
     /// </summary>
     OpeningAction = 42,
+    /// <summary>
+    /// ターン終了時の手札整理（待機・双究などで残る札以外を捨札へ）。CasterInstanceId = 手札の持ち主。
+    /// Piles に整理後の手札・山札・捨札・除外が付く（画面で捨てる動きを見せるため）。
+    /// </summary>
+    HandDiscarded = 43,
 }

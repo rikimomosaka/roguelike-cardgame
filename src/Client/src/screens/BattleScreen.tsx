@@ -44,6 +44,7 @@ import type {
   ActorSide,
   BattleActionResponseDto,
   BattleCardInstanceDto,
+  BattlePileSnapshotDto,
   BattleParticipantDto,
   EnemyParticipantSummaryDto,
   BattleReplayCardDto,
@@ -421,6 +422,8 @@ const REENACT_HOLD_MS = 260
 const REENACT_LEAVE_MS = 160
 /** 残光による再実行は、演出（残像・斬撃・札）が読めるように少し長く見せる。 */
 const AFTERIMAGE_EXTRA_HOLD_MS = 320
+/** ターン終了後の再生で、手札から札が捨札・除外へ消える動き（is-leaving）を見せる間。 */
+const HAND_LEAVE_READ_MS = 420
 // Why: 死亡アニメーションは廃止 (ユーザ要望)。HP=0 で alive filter から外れて
 // 自然消滅するため、後追い blink は入れない。
 // 例外: down シートを持つキャラ（新規格で作ったキャラ）は HP 0 でも残り、倒れる姿勢で止まる。
@@ -3094,6 +3097,79 @@ export function BattleScreen({
         })
       }
 
+      // ターン終了後の再生（攻撃の解決・残光・伏策・ターン終了の手札整理）では、応答の最終状態が
+      // 次のターンの状態になる。途中の手札の動きは、記録に添えられた手札などで 1 つずつ見せる。
+      // pileBase は「今画面に出している」手札・山札・捨札・除外（最後のドロー演出の起点にもなる）。
+      // 通常のカード使用（再演など）では使ったカードがまだ手札に残った時点の記録になるので使わない。
+      const pileTracking = !presentationOnly && !!state && !inlineDraw
+        && steps.some(step => step.event.kind === 'EndTurn'
+          || step.event.kind === 'TurnStart'
+          || step.event.kind === 'HandDiscarded')
+      const pileOwnerId = inlineDrawActorId
+      let pileBase = state
+        ? { hand: state.hand, drawPile: state.drawPile, discardPile: state.discardPile, exhaustPile: state.exhaustPile }
+        : null
+      let turnEndDiscardShown = false
+      const commitTrackedPiles = (piles: NonNullable<typeof pileBase>) => {
+        const base = state
+        if (!base) return
+        pileBase = piles
+        // 再生中は選択待ちを出さない（確定した選択の画面が開き直さないように。次の選択は再生の最後に最終状態で出る）。
+        setState({
+          ...base,
+          pendingCardPlay: null,
+          hand: piles.hand,
+          drawPile: piles.drawPile,
+          discardPile: piles.discardPile,
+          exhaustPile: piles.exhaustPile,
+          participants: base.participants?.map(participant =>
+            participant.actorInstanceId === pileOwnerId
+              ? {
+                  ...participant,
+                  pendingCardPlay: null,
+                  hand: piles.hand,
+                  drawPile: piles.drawPile,
+                  discardPile: piles.discardPile,
+                  exhaustPile: piles.exhaustPile,
+                }
+              : { ...participant, pendingCardPlay: null }),
+        })
+      }
+      const applyEventPiles = async (snapshot: BattlePileSnapshotDto) => {
+        if (!pileTracking || !pileBase || snapshot.ownerInstanceId !== pileOwnerId) return
+        const before = pileBase
+        const beforeHandIds = new Set(before.hand.map(card => card.instanceId))
+        const arrived = snapshot.hand.filter(card => !beforeHandIds.has(card.instanceId))
+        const handShrank = before.hand.some(card =>
+          !snapshot.hand.some(next => next.instanceId === card.instanceId))
+        if (arrived.length === 0) {
+          // 捨てる・除外など: 手札から消えた札は捨札・除外の方向へ消える（手札の退場演出）。
+          commitTrackedPiles(snapshot)
+          if (handShrank) await sleep(HAND_LEAVE_READ_MS)
+          return
+        }
+        // 引いた札: 山札から 1 枚ずつ手札へ飛ばす（効果の途中のドローと同じ見せ方）。
+        const arrivedIds = new Set(arrived.map(card => card.instanceId))
+        const staying = snapshot.hand.filter(card => !arrivedIds.has(card.instanceId))
+        commitTrackedPiles({ ...snapshot, hand: staying })
+        await sleep(60)
+        await new Promise<void>(resolveAll => {
+          let remaining = arrived.length
+          arrived.forEach((card, index) => {
+            window.setTimeout(() => {
+              const handAfter = [...staying, ...arrived.slice(0, index + 1)]
+              triggerDrawAnim(card, handAfter.length - 1, handAfter.length)
+              window.setTimeout(() => {
+                commitTrackedPiles({ ...snapshot, hand: handAfter })
+                remaining -= 1
+                if (remaining === 0) resolveAll()
+              }, DRAW_FLIGHT_MS)
+            }, index * 90)
+          })
+        })
+        commitTrackedPiles(snapshot)
+      }
+
       // Why: 「敵のターン」 banner は 1 turn につき 1 回 (味方攻撃終了 → 初の
       // 敵 caster AttackFire の前) で出す。表示済フラグでガードする。
       // 戦闘開始時の敵の先制行動（BattleStart と同じ応答で届く）は、「敵のターン」の帯を出さずに見せる。
@@ -3176,6 +3252,18 @@ export function BattleScreen({
             } else {
               for (const cue of battleAudioCuesForEvent(ev)) playBattleCue(cue, seed)
             }
+          }
+        }
+        if (ev.piles) {
+          await applyEventPiles(ev.piles)
+          if (isCancelled()) {
+            clearTransientPresentation()
+            return
+          }
+          if (ev.kind === 'HandDiscarded') {
+            turnEndDiscardShown = true
+            i++
+            continue
           }
         }
         const inlineActions = inlineDraw?.plan.actionsByStepIndex.get(i)
@@ -3923,18 +4011,20 @@ export function BattleScreen({
         //  「引いたカード」として扱い、着地するまで手札に出さない。
         //  （retainsAtTurnEnd を持たない古いサーバーでは従来どおり）
         const crossesTurnBoundary = steps.some(step => step.event.kind === 'TurnStart')
-        const oldHandIds = new Set(state.hand
-          .filter(card => !crossesTurnBoundary || card.retainsAtTurnEnd !== false)
+        // 途中の手札の動き（残光のドロー・ターン終了の手札整理など）を見せた後は、その時点の手札・山札・捨札が起点。
+        const basePiles = pileBase ?? state
+        const oldHandIds = new Set(basePiles.hand
+          .filter(card => turnEndDiscardShown || !crossesTurnBoundary || card.retainsAtTurnEnd !== false)
           .map(c => c.instanceId))
         const newlyDrawn = resp.state.hand.filter(c => !oldHandIds.has(c.instanceId))
-        const preDrawIds = new Set(state.drawPile.map(c => c.instanceId))
+        const preDrawIds = new Set(basePiles.drawPile.map(c => c.instanceId))
         const postReshuffleDrawn = newlyDrawn.filter(c => !preDrawIds.has(c.instanceId))
         const preReshuffleDrawn = newlyDrawn.filter(c => preDrawIds.has(c.instanceId))
         // reshuffle が起きた = pre.discard が消えて draw に補充された
         const reshuffleHappened = hasShuffleTrigger
           &&
-          state.discardPile.length > 0
-          && resp.state.discardPile.length < state.discardPile.length
+          basePiles.discardPile.length > 0
+          && resp.state.discardPile.length < basePiles.discardPile.length
           && postReshuffleDrawn.length + resp.state.drawPile.length > 0
 
         const shouldStage = reshuffleHappened || (hasDrawTrigger && newlyDrawn.length >= 1)
@@ -3979,7 +4069,7 @@ export function BattleScreen({
           }
           setState(stagePiles({
             hand: survivingHand,
-            drawPile: state.drawPile,
+            drawPile: basePiles.drawPile,
             discardPile: reshuffleCards ?? resp.state.discardPile,
           }))
           await sleep(80)
@@ -4024,7 +4114,7 @@ export function BattleScreen({
             const phase1HandAfters = preReshuffleDrawn.map((_, i) =>
               [...survivingHand, ...preReshuffleDrawn.slice(0, i + 1)])
             const phase1DrawAfters = preReshuffleDrawn.map((_, i) =>
-              state.drawPile.slice(i + 1))
+              basePiles.drawPile.slice(i + 1))
             await runStaggered(preReshuffleDrawn, phase1HandAfters, phase1DrawAfters, reshuffleCards)
 
             // Phase 2: reshuffle 演出 (sprite が 1 枚ずつ弧で飛ぶ)
@@ -4043,7 +4133,7 @@ export function BattleScreen({
             // reshuffle なし: parallel stagger で flight + commit。
             const handAfters = newlyDrawn.map((_, i) =>
               [...survivingHand, ...newlyDrawn.slice(0, i + 1)])
-            const drawAfters = newlyDrawn.map((_, i) => state.drawPile.slice(i + 1))
+            const drawAfters = newlyDrawn.map((_, i) => basePiles.drawPile.slice(i + 1))
             await runStaggered(newlyDrawn, handAfters, drawAfters, null)
           }
         }
@@ -5635,6 +5725,17 @@ export function BattleScreen({
                     commandParticipant?.pendingCardPlay?.cardInstanceId,
                   ...commandContext('resolve-card-choice', commandParticipant),
                 })
+                // 確定したら選択画面はすぐ閉じる（続きの再生、例えば残光の後の敵のターンが終わるまで開いたままにしない）。
+                setState(current => current
+                  ? {
+                      ...current,
+                      pendingCardPlay: null,
+                      participants: current.participants?.map(participant => ({
+                        ...participant,
+                        pendingCardPlay: null,
+                      })),
+                    }
+                  : current)
                 await playSteps(resp)
                 return true
               })

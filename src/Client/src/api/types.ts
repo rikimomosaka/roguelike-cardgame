@@ -345,6 +345,8 @@ export type BattleEventKind =
   | 'ActionFailed'
   /** 先制行動のカードを使った（casterInstanceId、card = 表示用の写し。説明の一行目に [K:opening]）。 */
   | 'OpeningAction'
+  // ターン終了時の手札整理（piles に整理後の手札などが付く）。
+  | 'HandDiscarded'
 
 export type IntentDto = {
   /** 通常攻撃 (single) の予定ダメージ。 */
@@ -451,6 +453,8 @@ export type BattleEventDto = {
   note: string | null
   /** Combo count immediately after this card play, before a Finisher resets it. */
   comboCountAfter?: number | null
+  /** この記録の直後の手札など（残光・伏策の途中やターン終了の手札整理で、手札が動いた時だけ付く）。 */
+  piles?: BattlePileSnapshotDto | null
   /** DealDamage の対象自身がBlockで吸収した量。護衛者分はCoverBlockSpent。 */
   blockedAmount: number | null
   /** 同じ論理ヒットを共有するイベントの 0 始まり番号。 */
@@ -768,6 +772,15 @@ export type BattleReplayFeedChangeDto = {
   participantId: string
   isReady: boolean | null
   isComplete: boolean | null
+}
+
+/** 記録の直後の手札・山札・捨札・除外（ターン終了後の再生で途中の手札の動きを見せるため）。 */
+export type BattlePileSnapshotDto = {
+  ownerInstanceId: string
+  hand: BattleCardInstanceDto[]
+  drawPile: BattleCardInstanceDto[]
+  discardPile: BattleCardInstanceDto[]
+  exhaustPile: BattleCardInstanceDto[]
 }
 
 export type BattleEventStepDto = {

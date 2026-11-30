@@ -81,6 +81,56 @@ public sealed class QueuedTurnChoiceContinuationTests
             battleEvent.Kind == BattleEventKind.TurnStart);
     }
 
+    /// <summary>
+    /// サーバーと同じ参加者つきの経路（participantId 指定）でも、残光中の選択を確定すると
+    /// 捨てた札が捨札へ移り、選択待ちが消えてターンが先へ進む（2026-12-01 の不具合の再現）。
+    /// </summary>
+    [Fact]
+    public void Afterimage_choice_resolved_through_the_participant_path_applies_and_continues()
+    {
+        var copied = Card(
+            "afterimage-choice",
+            new CardEffect("attack", EffectScope.Single, EffectSide.Enemy, 5),
+            new CardEffect(
+                "discard", EffectScope.Self, null, 1,
+                Pile: "hand", Select: "choose"));
+        var filler = BattleFixtures.Defend();
+        var hero = BattleFixtures.Hero() with
+        {
+            AttackSingle = AttackPool.Empty.Add(3),
+            Statuses = BattleFixtures.Hero().Statuses.SetItem(
+                BattleStatusIds.Afterimage, 1),
+        };
+        var snapshot = Snapshot(copied, hero.InstanceId, "copied-used", 1);
+        var state = BattleParticipantAccess.InitializePrimary(BattleFixtures.MinimalState(
+            allies: [hero],
+            enemies: [BattleFixtures.Goblin(0, 50)],
+            hand:
+            [
+                Instance(filler, "choice-a"),
+                Instance(filler, "choice-b"),
+            ]) with
+        {
+            LastFinisherRecord = [snapshot],
+            DrawPerTurn = 0,
+        });
+        var catalog = BattleFixtures.MinimalCatalog(cards: [copied, filler]);
+        string participantId = state.Participants[0].ParticipantId;
+
+        var (paused, _) = BattleEngine.SetParticipantReady(
+            state, participantId, true, Rng(), catalog);
+        Assert.Equal(BattlePhase.PlayerAttacking, paused.Phase);
+        Assert.NotNull(BattleParticipantAccess.GetPrimary(paused).PendingCardPlay);
+
+        var (resumed, resumedEvents) = BattleEngine.ResolveCardChoice(
+            paused, participantId, ImmutableArray.Create("choice-a"), Rng(), catalog);
+
+        Assert.Null(BattleParticipantAccess.GetPrimary(resumed).PendingCardPlay);
+        Assert.Equal(2, resumed.Turn);
+        Assert.Contains(resumedEvents, e => e.Kind == BattleEventKind.Discard);
+        Assert.Contains(resumedEvents, e => e.Kind == BattleEventKind.TurnStart);
+    }
+
     [Fact]
     public void Afterimage_choice_does_not_run_later_saved_cards_after_a_lethal_attack()
     {

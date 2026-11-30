@@ -619,7 +619,8 @@ internal static class BattleStateDtoMapper
 
     public static BattleEventDto ToEventDto(
         BattleEvent battleEvent,
-        BattleReplayCardDto? card = null) =>
+        BattleReplayCardDto? card = null,
+        BattlePileSnapshotDto? piles = null) =>
         new(
             Kind: battleEvent.Kind.ToString(),
             Order: battleEvent.Order,
@@ -641,7 +642,28 @@ internal static class BattleStateDtoMapper
             Overkill: battleEvent.Overkill,
             HitLanded: battleEvent.HitLanded,
             Card: card,
-            ComboCountAfter: battleEvent.ComboCountAfter);
+            ComboCountAfter: battleEvent.ComboCountAfter,
+            Piles: piles);
+
+    /// <summary>記録に添えた手札などを画面用に変える（説明文・コストは応答の最終状態を基準にする）。</summary>
+    private static BattlePileSnapshotDto? ToPileSnapshotDto(
+        BattlePileSnapshot? piles, BattleState finalState, DataCatalog data)
+    {
+        if (piles is null) return null;
+        var owner = finalState.Allies.FirstOrDefault(actor => string.Equals(
+            actor.InstanceId, piles.OwnerInstanceId, System.StringComparison.Ordinal));
+        var context = BuildHeroContext(owner);
+        List<BattleCardInstanceDto> Map(
+            System.Collections.Immutable.ImmutableArray<BattleCardInstance> cards, bool inHand, bool inExhaust = false) =>
+            cards.Select(card => ToCardDto(
+                card, data, context, owner, finalState, isInHand: inHand, isInExhaust: inExhaust)).ToList();
+        return new BattlePileSnapshotDto(
+            piles.OwnerInstanceId,
+            Map(piles.Hand, inHand: true),
+            Map(piles.DrawPile, inHand: false),
+            Map(piles.DiscardPile, inHand: false),
+            Map(piles.ExhaustPile, inHand: false, inExhaust: true));
+    }
 
     private static CombatSourceDto ToCombatSourceDto(CombatSource source) =>
         new(
@@ -675,7 +697,8 @@ internal static class BattleStateDtoMapper
                     battleEvent,
                     BattleReplayDtoMapper.ToCardDto(
                         BattleActionJournalComposer.SnapshotReenactedCard(
-                            battleEvent, data))),
+                            battleEvent, data)),
+                    ToPileSnapshotDto(battleEvent.Piles, finalState, data)),
                 stateDto))
             .ToList();
         return new BattleActionResponseDto(stateDto, steps);

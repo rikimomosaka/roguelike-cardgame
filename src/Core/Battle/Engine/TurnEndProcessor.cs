@@ -75,11 +75,22 @@ internal static class TurnEndProcessor
                 newDiscard.Add(card);
         }
 
+        bool handChanged = keepInHand.Count != s.Hand.Length;
         s = s with
         {
             Hand = keepInHand.ToImmutable(),
             DiscardPile = newDiscard.ToImmutable(),
         };
+        // 画面で手札を捨てる動きを見せるための記録（整理後の手札などを添える）。
+        if (handChanged && phaseOwner is not null)
+        {
+            events.Add(new BattleEvent(
+                BattleEventKind.HandDiscarded, order++,
+                CasterInstanceId: phaseOwner.InstanceId)
+            {
+                Piles = BattlePileSnapshot.Of(s, phaseOwner.InstanceId),
+            });
+        }
         s = BattleParticipantTurnLifecycle
             .ResetCpuPlayCountsForAllParticipants(s);
 

@@ -30,4 +30,43 @@ public sealed record BattleEvent(
     /// joins (or restarts) the combo. This is captured before a Finisher can
     /// reset the state back to zero and is null on non-card events.
     /// </summary>
-    int? ComboCountAfter = null);
+    int? ComboCountAfter = null)
+{
+    /// <summary>
+    /// この記録の直後の、CasterInstanceId のキャラの手札・山札・捨札・除外（2026-12-01〜）。
+    /// ターン終了後の再生（攻撃の解決・残光・伏策・ターン終了の手札整理）では、応答の最終状態が次のターンの状態になるため、
+    /// 途中の手札の動き（ドロー・捨てる・除外など）を画面で正しく見せるためにここで渡す。手札が動いた時だけ付く。
+    /// </summary>
+    public BattlePileSnapshot? Piles { get; init; }
+}
+
+/// <summary>ある時点の手札・山札・捨札・除外。</summary>
+public sealed record BattlePileSnapshot(
+    string OwnerInstanceId,
+    System.Collections.Immutable.ImmutableArray<BattleCardInstance> Hand,
+    System.Collections.Immutable.ImmutableArray<BattleCardInstance> DrawPile,
+    System.Collections.Immutable.ImmutableArray<BattleCardInstance> DiscardPile,
+    System.Collections.Immutable.ImmutableArray<BattleCardInstance> ExhaustPile)
+{
+    public static BattlePileSnapshot Of(BattleState state, string ownerInstanceId) =>
+        new(ownerInstanceId, state.Hand, state.DrawPile, state.DiscardPile, state.ExhaustPile);
+
+    /// <summary>中身（カードの並び）で比べる（同じ入力なら同じ記録になるように）。</summary>
+    public bool Equals(BattlePileSnapshot? other) =>
+        other is not null && OwnerInstanceId == other.OwnerInstanceId
+        && Same(Hand, other.Hand) && Same(DrawPile, other.DrawPile)
+        && Same(DiscardPile, other.DiscardPile) && Same(ExhaustPile, other.ExhaustPile);
+
+    public override int GetHashCode() =>
+        System.HashCode.Combine(OwnerInstanceId, Hand.Length, DrawPile.Length, DiscardPile.Length, ExhaustPile.Length);
+
+    /// <summary>手札・山札・捨札・除外のどれかが変わったか（カード個体の並びで比べる）。</summary>
+    public static bool Changed(BattleState before, BattleState after) =>
+        !Same(before.Hand, after.Hand) || !Same(before.DrawPile, after.DrawPile)
+        || !Same(before.DiscardPile, after.DiscardPile) || !Same(before.ExhaustPile, after.ExhaustPile);
+
+    private static bool Same(
+        System.Collections.Immutable.ImmutableArray<BattleCardInstance> a,
+        System.Collections.Immutable.ImmutableArray<BattleCardInstance> b) =>
+        a.Length == b.Length && System.Linq.Enumerable.SequenceEqual(a, b);
+}

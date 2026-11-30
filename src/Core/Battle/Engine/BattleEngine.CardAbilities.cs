@@ -358,9 +358,12 @@ public static partial class BattleEngine
                             catalog,
                             cpuSource,
                             playingCardInstanceId: excludedHandCardInstanceId);
+                    var beforeChoice = s;
                     s = PruneArmedContingencies(afterChoice);
                     foreach (var battleEvent in choiceEvents)
                         events.Add(battleEvent with { Order = order++ });
+                    if (choiceEvents.Count > 0)
+                        StampPiles(events, beforeChoice, PruneArmedContingencies(afterChoice), caster.InstanceId);
                     caster = FindParticipantCaster(s, caster.InstanceId) ?? caster;
                     continue;
                 }
@@ -392,6 +395,7 @@ public static partial class BattleEngine
                 InstanceId: snapshot.CardInstanceId,
                 EffectIndex: effectIndex,
                 Scope: effect.Scope.ToString().ToLowerInvariant());
+            var beforeEffect = s;
             var (afterEffect, effectEvents) = EffectApplier.Apply(
                 s,
                 caster,
@@ -404,11 +408,37 @@ public static partial class BattleEngine
             s = PruneArmedContingencies(afterEffect);
             foreach (var battleEvent in effectEvents)
                 events.Add(battleEvent with { Order = order++ });
+            if (effectEvents.Count > 0) StampPiles(events, beforeEffect, s, caster.InstanceId);
             caster = FindParticipantCaster(s, caster.InstanceId) ?? caster;
         }
 
         return (s, events, false);
     }
+
+    /// <summary>
+    /// 効果だけの実行（残光・再演・伏策）で手札などが動いたら、その効果の最後の記録に、その時点の手札・山札・捨札・除外を添える。
+    /// ターン終了後の再生では応答の最終状態が次のターンの状態なので、途中の手札の動きを画面で見せるために使う。
+    /// </summary>
+    internal static void StampPiles(
+        List<BattleEvent> events, BattleState before, BattleState after, string ownerInstanceId)
+    {
+        if (events.Count == 0 || !BattlePileSnapshot.Changed(before, after)) return;
+        events[^1] = events[^1] with { Piles = BattlePileSnapshot.Of(after, ownerInstanceId) };
+    }
+
+    /// <summary>root の資源（手札・選択待ちなど）を、そのキャラの参加者へ書き戻す（参加者が無ければそのまま）。</summary>
+    private static BattleState CommitCasterRoot(BattleState state, string actorInstanceId) =>
+        !state.Participants.IsDefaultOrEmpty
+        && BattleParticipantAccess.TryGetByActor(state, actorInstanceId, out var participant)
+            ? BattleParticipantAccess.CommitRootToParticipant(state, participant.ParticipantId)
+            : state;
+
+    /// <summary>そのキャラの参加者の資源を root へ投影する（参加者が無ければそのまま）。</summary>
+    private static BattleState ProjectCasterRoot(BattleState state, string actorInstanceId) =>
+        !state.Participants.IsDefaultOrEmpty
+        && BattleParticipantAccess.TryGetByActor(state, actorInstanceId, out var participant)
+            ? BattleParticipantAccess.ProjectToRoot(state, participant.ParticipantId)
+            : state;
 
     internal static (
         BattleState State,
@@ -615,9 +645,11 @@ public static partial class BattleEngine
             catalog,
             source,
             playingCardInstanceId: null);
+        var beforeChoice = s;
         s = PruneArmedContingencies(afterChoice);
         foreach (var battleEvent in choiceEvents)
             events.Add(battleEvent with { Order = order++ });
+        if (choiceEvents.Count > 0) StampPiles(events, beforeChoice, s, caster.InstanceId);
 
         if (BattleOutcomeResolver.Evaluate(s)
             != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
@@ -658,6 +690,9 @@ public static partial class BattleEngine
             return (s, events);
         }
 
+        // 攻撃の解決ではレリック等の発動で参加者の資源を root へ投影し直すので、先に root の変更（選択の結果など）を書き戻す。
+        // 通常の残光（ResolveAfterimageAtActorEnd）と同じ手順。これが無いと、捨てた札・選択待ちが元に戻っていた（2026-12-01）。
+        s = CommitCasterRoot(s, caster.InstanceId);
         var (afterCurrentAttacks, currentAttackEvents) =
             PlayerAttackingResolver.ResolveAddedAttacks(
                 s,
@@ -697,6 +732,7 @@ public static partial class BattleEngine
                 Note: "afterimage:continued",
                 Source: CreateReenactSource(caster, sourceCard),
                 ReenactedCard: sourceCard));
+            s = ProjectCasterRoot(s, caster.InstanceId);
             var (afterEffects, effectEvents, nextPaused) = ApplyEffectSnapshotFrom(
                 s,
                 caster,
@@ -732,6 +768,7 @@ public static partial class BattleEngine
                 return (s, events);
             }
 
+            s = CommitCasterRoot(s, caster.InstanceId);
             var (afterAttacks, attackEvents) =
                 PlayerAttackingResolver.ResolveAddedAttacks(
                     s,
@@ -796,9 +833,11 @@ public static partial class BattleEngine
             catalog,
             source,
             playingCardInstanceId: null);
+        var beforeChoice = s;
         s = PruneArmedContingencies(afterChoice);
         foreach (var battleEvent in choiceEvents)
             events.Add(battleEvent with { Order = order++ });
+        if (choiceEvents.Count > 0) StampPiles(events, beforeChoice, s, caster.InstanceId);
 
         caster = FindParticipantCaster(s, caster.InstanceId) ?? caster;
         var (afterRemaining, remainingEvents, paused) = ApplyEffectSnapshotFrom(
@@ -855,6 +894,8 @@ public static partial class BattleEngine
             Note: completion.Destination,
             ReenactedCard: continuation.SourceCard));
         s = RecordRepriseEligibleResolution(s, continuation.SourceCard);
+        // 特性・攻撃の解決は参加者の資源を root へ投影し直すので、先に選択の結果などを書き戻す（残光の選択と同じ）。
+        s = CommitCasterRoot(s, caster.InstanceId);
         var traitResult = CharacterTraitRuntime.TryTrigger(
             s,
             caster.InstanceId,
@@ -1007,9 +1048,11 @@ public static partial class BattleEngine
             catalog,
             source,
             playingCardInstanceId: playingCard.InstanceId);
+        var beforeChoice = s;
         s = PruneArmedContingencies(afterChoice);
         foreach (var battleEvent in choiceEvents)
             events.Add(battleEvent with { Order = order++ });
+        if (choiceEvents.Count > 0) StampPiles(events, beforeChoice, s, caster.InstanceId);
 
         caster = FindParticipantCaster(s, caster.InstanceId) ?? caster;
         var (afterRemaining, remainingEvents, paused) = ApplyEffectSnapshotFrom(
