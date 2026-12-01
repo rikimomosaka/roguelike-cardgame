@@ -1,0 +1,49 @@
+/* バトルのチュートリアル（TutorialBattleScreen）。 */
+.tutorial-battle {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+/* 戦闘を始める前（はじまりの会話の間）の背景。 */
+.tutorial-battle__backdrop {
+  position: absolute;
+  inset: 0;
+  background: url('/assets/backgrounds/battle/battle_forest.png') center / cover no-repeat;
+  image-rendering: pixelated;
+}
+.tutorial-battle--error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #f4ead8;
+  background: #120b06;
+}
+.tutorial-battle__detail { color: #bfa98a; font-size: 13px; }
+
+/* ---- 注目表示 ---- */
+/* 指定の部品を金の枠で囲む。クリックは素通りさせる（下の部品をそのまま押せる）。 */
+.tutorial-spotlight {
+  position: absolute;
+  border: 2px solid #ffe2a6;
+  border-radius: 8px;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, .6), 0 0 18px 4px rgba(255, 214, 140, .65);
+  animation: tutorial-spotlight-pulse 1.2s ease-in-out infinite;
+  transition: left .12s ease-out, top .12s ease-out, width .12s ease-out, height .12s ease-out;
+}
+/* 説明中: 会話ウインドウ（9000）の上に枠だけ出す（暗さは会話の層が出している）。 */
+.tutorial-spotlight--talk { z-index: 9050; }
+/* 操作待ち: 周りを暗くして、押す所を目立たせる。帯（8900）より下。 */
+.tutorial-spotlight--wait { z-index: 8800; }
+.tutorial-spotlight-dim > div {
+  position: absolute;
+  z-index: 8790;
+  background: rgba(0, 0, 0, .42);
+  pointer-events: none;
+}
+@keyframes tutorial-spotlight-pulse {
+  0%, 100% { border-color: #ffe2a6; }
+  50% { border-color: #fff6dc; }
+}

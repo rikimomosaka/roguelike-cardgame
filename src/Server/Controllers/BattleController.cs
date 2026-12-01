@@ -15,6 +15,7 @@ using RoguelikeCardGame.Core.History;
 using RoguelikeCardGame.Core.Random;
 using RoguelikeCardGame.Core.Rewards;
 using RoguelikeCardGame.Core.Run;
+using RoguelikeCardGame.Core.Tutorial;
 using RoguelikeCardGame.Server.Abstractions;
 using RoguelikeCardGame.Server.Dtos;
 using RoguelikeCardGame.Server.Services;
@@ -79,8 +80,10 @@ public sealed class BattleController : ControllerBase
         }
 
         var rng = MakeBattleRng(run);
+        // チュートリアルは手札と敵の行動の引く順番を台本どおりにする。
+        var startOptions = IsTutorialSlot() ? TutorialBattle.StartOptions : null;
         var (startedState, startEvents) = BattleEngine.Start(
-            run, run.ActiveBattle.EncounterId, rng, _data, out var preOpeningState);
+            run, run.ActiveBattle.EncounterId, rng, _data, out var preOpeningState, startOptions);
         var initialCpu = BattleCpuPlanningCoordinator.PlanUntilReady(
             startedState, rng, _data);
         var state = initialCpu.State;
@@ -797,6 +800,10 @@ public sealed class BattleController : ControllerBase
     {
         var (accountId, err) = await ResolveAccountAsync(ct);
         if (err is not null) return err;
+        // チュートリアルの戦闘は報酬・履歴を作らない（終わったら /tutorial/finish で片付ける）。
+        if (IsTutorialSlot())
+            return Problem(statusCode: StatusCodes.Status409Conflict,
+                title: "チュートリアルの戦闘は finalize しません。");
 
         if (!_sessions.TryGet(accountId, out var session))
             return Problem(statusCode: StatusCodes.Status409Conflict,
@@ -919,8 +926,15 @@ public sealed class BattleController : ControllerBase
         if (!await _accounts.ExistsAsync(accountId, ct))
             return (string.Empty, Problem(statusCode: StatusCodes.Status404NotFound,
                 title: $"アカウントが見つかりません: {accountId}"));
-        return (accountId, null);
+        // チュートリアル中は別の保存先（セーブ・戦闘セッションとも）を使う。
+        if (!RunSlots.TryResolve(accountId, Request.Headers[RunSlots.Header].ToString(), out var key))
+            return (string.Empty, Problem(statusCode: StatusCodes.Status400BadRequest,
+                title: $"ヘッダ {RunSlots.Header} の値が不正です。"));
+        return (key, null);
     }
+
+    private bool IsTutorialSlot() =>
+        string.Equals(Request.Headers[RunSlots.Header].ToString(), RunSlots.Tutorial, StringComparison.Ordinal);
 
     private bool TryGetAccountId(out string accountId, out IActionResult? err)
     {

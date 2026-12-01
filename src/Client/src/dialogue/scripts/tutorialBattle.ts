@@ -39,7 +39,7 @@ export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
   { id: "1-16", focus: "敵の HP", expression: "smile", text: "やった！予約したアタックがまとめて当たったね！", band: null },
   { id: "1-17", focus: "自分の HP", expression: "wink", text: "ふふん！相手の攻撃もブロックでノーダメージ。ブロックはターンをまたぐと消えるから、毎ターン張り直してね。", band: null },
   { id: "1-18", focus: "敵のブロック", expression: "trouble", text: "相手もブロックを張ったね。相手のブロックは次に行動するまで残るから、こっちのアタックが先に削られちゃうよ。", band: null },
-  { id: "2-1", focus: "コンボゲージ", expression: "normal", text: "ターン開始！わたしの特性「声援」で、ターンの最初にコンボゲージが 1 増えるんだ。これでゲージは 4！", band: null },
+  { id: "2-1", focus: "コンボゲージ", expression: "normal", text: "ターン開始！わたしの特性「声援」で、ターンの最初にコンボゲージが 1 増えるんだ。これでゲージは 5！", band: null },
   { id: "2-2", focus: "敵の行動予告", expression: "surprise", text: "わっ、14 の突進と 6 の攻撃、合わせて 20 ダメージ！ 気合いを入れていこう。", band: null },
   { id: "2-3", focus: "戦技ボタン", expression: "smile", text: "ゲージが 3 たまったから「戦技」が使えるよ。わたしの戦技「エール」は、1 枚引いて筋力が 1 つくの。", band: "「戦技」を使ってみよう" },
   { id: "2-4", focus: "自分の筋力", expression: "gentle", text: "筋力があると、アタック 1 回ごとのダメージが増えるよ。カードも 1 枚増えたね。", band: null },
@@ -104,4 +104,73 @@ export const TUTORIAL_LATER_SCENE: DialogueScene = {
   id: 'tutorial-later',
   cast: { center: TSUKASA },
   lines: [{ side: 'center', expression: 'gentle', text: 'わかった！ メインメニューの「チュートリアル」からいつでも呼んでね。' }],
+}
+
+/** 帯で待つ操作（台本の帯がある行ごと）。label は反応の台詞の「○○」に入れる名前。 */
+export type TutorialWait =
+  | { kind: 'play-card'; cardId: string; label: string }
+  | { kind: 'ready'; label: string }
+  | { kind: 'tactical'; label: string }
+  | { kind: 'ultimate'; label: string }
+
+const card = (cardId: string, label: string): TutorialWait => ({ kind: 'play-card', cardId, label })
+const READY: TutorialWait = { kind: 'ready', label: 'READY' }
+
+export const TUTORIAL_WAITS: Readonly<Record<string, TutorialWait>> = {
+  '1-5': card('universal_common_jab', '小突き'),
+  '1-8': card('striker_basic_attack', '攻撃の基本'),
+  '1-10': card('universal_common_heavy_strike', '重い一撃'),
+  '1-13': card('striker_basic_defense', '防御の基本'),
+  '1-14': card('striker_basic_defense', '防御の基本'),
+  '1-15': READY,
+  '2-3': { kind: 'tactical', label: '戦技' },
+  '2-5': card('universal_rare_deterrence', '牽制'),
+  '2-7': card('universal_epic_breakthrough', '突破口'),
+  '2-10': card('striker_basic_quickdraw', '抜き打ち'),
+  '2-11': card('striker_basic_attack', '攻撃の基本'),
+  '2-13': card('striker_basic_defense', '防御の基本'),
+  '2-14': card('universal_common_brace', '身構え'),
+  '2-16': READY,
+  '3-2': { kind: 'ultimate', label: '奥義' },
+  '3-4': card('universal_common_jab', '小突き'),
+  '3-5': card('striker_basic_attack', '攻撃の基本'),
+  '3-6': card('universal_common_heavy_strike', '重い一撃'),
+  '3-7': READY,
+}
+
+/** 指示以外の操作への反応（§6.5）。帯の文を一時的にこの台詞に替える。 */
+export function tutorialReaction(
+  wait: TutorialWait,
+  attempted: 'card' | 'ready' | 'skill',
+  repeated: boolean,
+): string {
+  if (attempted === 'skill') return 'それはもうちょっと後で使うよ。'
+  if (attempted === 'ready') return `まだ終わらないで〜！ 先に「${wait.label}」を使おう。`
+  if (repeated) return `もうっ、「${wait.label}」だってば〜！`
+  return wait.kind === 'ready'
+    ? 'そのカードはまた今度！ 今は「READY」を押してね。'
+    : `そのカードはまた今度！ 今は「${wait.label}」を使ってみて。`
+}
+
+/** 台本の流れ: 説明の行をまとめたシーンと、その後に待つ操作（最後の区切りは待たない）。 */
+export type TutorialSegment = { rows: TutorialRow[]; wait: TutorialWait | null; band: string | null }
+
+/** fromId〜toId の行を、帯のある行ごとに区切る（帯のある行はシーンの最後の行）。 */
+export function tutorialSegments(fromId: string, toId: string): TutorialSegment[] {
+  const from = TUTORIAL_BATTLE_ROWS.findIndex(row => row.id === fromId)
+  const to = TUTORIAL_BATTLE_ROWS.findIndex(row => row.id === toId)
+  if (from < 0 || to < from) throw new Error(`unknown tutorial rows ${fromId}..${toId}`)
+  const segments: TutorialSegment[] = []
+  let rows: TutorialRow[] = []
+  for (const row of TUTORIAL_BATTLE_ROWS.slice(from, to + 1)) {
+    rows.push(row)
+    if (row.band) {
+      const wait = TUTORIAL_WAITS[row.id]
+      if (!wait) throw new Error(`tutorial row ${row.id} has a band but no wait`)
+      segments.push({ rows, wait, band: row.band })
+      rows = []
+    }
+  }
+  if (rows.length > 0) segments.push({ rows, wait: null, band: null })
+  return segments
 }

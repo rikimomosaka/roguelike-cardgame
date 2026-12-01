@@ -23,6 +23,7 @@ import { MapScreen } from './screens/MapScreen'
 import { RunResultScreen } from './screens/RunResultScreen'
 import { CardArtHeroProvider } from './components/CardArtOwner'
 import { SettingsScreen } from './screens/SettingsScreen'
+import { TutorialBattleScreen } from './screens/TutorialBattleScreen'
 
 type Screen =
   | { kind: 'bootstrapping' }
@@ -31,6 +32,7 @@ type Screen =
   | { kind: 'character-pick'; force: boolean }
   | { kind: 'settings' }
   | { kind: 'achievements' }
+  | { kind: 'tutorial' }
   | { kind: 'map'; snapshot: RunSnapshotDto }
   | { kind: 'run-result'; result: RunResultDto; snapshot?: RunSnapshotDto }
   | { kind: 'bootstrap-error'; message: string }
@@ -172,6 +174,14 @@ export default function App() {
         onStartRun={(snap) => setScreen({ kind: 'map', snapshot: snap })}
         onPickCharacter={(force) => setScreen({ kind: 'character-pick', force })}
         onAchievements={() => setScreen({ kind: 'achievements' })}
+        onTutorial={() => setScreen({ kind: 'tutorial' })}
+      />
+    )
+  } else if (screen.kind === 'tutorial') {
+    content = (
+      <TutorialBattleScreen
+        accountId={accountId!}
+        onExit={() => setScreen({ kind: 'main-menu' })}
       />
     )
   } else if (screen.kind === 'character-pick') {

@@ -60,7 +60,8 @@ export function DialogueLayer({ scene, log, onLine, onFinish }: Props) {
     if (!line || loggedRef.current === index) return
     loggedRef.current = index
     onLine({ name, side: line.side, text: line.text })
-  }, [index, line, name, onLine])
+    scene.onLineStart?.(index)
+  }, [index, line, name, onLine, scene])
 
   const advance = useCallback(() => {
     if (finishedRef.current || !line) return

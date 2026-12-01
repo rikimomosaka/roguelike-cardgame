@@ -28,7 +28,8 @@ public static partial class BattleEngine
     /// 先制行動を誰も使わなかった時は null。画面はこの状態を先に出し、先制行動の演出の後で最終状態に切り替える。
     /// </summary>
     public static (BattleState, IReadOnlyList<BattleEvent>) Start(
-        RunState run, string encounterId, IRng rng, DataCatalog catalog, out BattleState? preOpeningState)
+        RunState run, string encounterId, IRng rng, DataCatalog catalog, out BattleState? preOpeningState,
+        BattleStartOptions? options = null)
     {
         preOpeningState = null;
         if (!catalog.TryGetEncounter(encounterId, out var encounter))
@@ -96,7 +97,9 @@ public static partial class BattleEngine
                 Augments = DeckCardAugments.ToBattle(c),
             })
             .ToArray();
-        ShuffleInPlace(deckCards, rng);
+        // チュートリアルなど、引く順番を決めた戦闘ではデッキの並び順のまま引く。
+        if (options?.KeepDeckOrder != true)
+            ShuffleInPlace(deckCards, rng);
         var drawPile = deckCards.ToImmutableArray();
 
         // 4. 初期 BattleState（Turn=0、TurnStartProcessor で +1 して Turn=1 へ）
@@ -217,6 +220,10 @@ public static partial class BattleEngine
         {
             // カード制御の敵は第 1 ターン開始処理の後、プレイヤー行動前に行動を予約する。
             // 敵の計画は予測のみなので、ライブのイベント列には流さない（演出は行動再生で確認する）。
+            // 敵の山札の並びを決めた戦闘では、計画（最初のドロー）の前に参加者を作って並べ替えておく。
+            if (options?.EnemyDrawOrder is { Count: > 0 } enemyDrawOrder)
+                withPrimaryParticipant = EnemyCardPlanner.EnsureEnemyParticipants(
+                    withPrimaryParticipant, rng, catalog, enemyDrawOrder);
             var (afterEnemyPlan, _) = EnemyCardPlanner.StartTurnAndPlan(
                 withPrimaryParticipant, rng, catalog);
             withPrimaryParticipant = afterEnemyPlan;

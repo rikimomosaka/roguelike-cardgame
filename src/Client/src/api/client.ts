@@ -48,6 +48,15 @@ function problemDetailsMessage(status: number, body: string): string {
   }
 }
 
+/**
+ * 戦闘 API の保存先（チュートリアル中だけ 'tutorial'）。チュートリアルの戦闘は通常のランとは別の保存先で、
+ * 既存の戦闘 API をそのまま使う（サーバーは X-Run-Slot ヘッダで切り替える）。
+ */
+let battleRunSlot: string | null = null
+export function setBattleRunSlot(slot: string | null): void {
+  battleRunSlot = slot
+}
+
 export type ApiRequestOptions = {
   accountId?: string
   body?: unknown
@@ -64,6 +73,9 @@ export async function apiRequest<T>(
   }
   if (opts?.accountId) {
     headers['X-Account-Id'] = opts.accountId
+  }
+  if (battleRunSlot && path.startsWith('/runs/current/battle')) {
+    headers['X-Run-Slot'] = battleRunSlot
   }
 
   const response = await fetch(`/api/v1${path}`, {

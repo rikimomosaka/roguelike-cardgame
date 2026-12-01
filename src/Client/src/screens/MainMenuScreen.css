@@ -294,6 +294,11 @@
   padding: 0;
 }
 
+.main-menu__footer-actions {
+  display: flex;
+  gap: 28px;
+}
+
 .main-menu__logout:hover {
   color: var(--gold-deep);
 }

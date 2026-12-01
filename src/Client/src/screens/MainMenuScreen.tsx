@@ -12,6 +12,8 @@ type Props = {
   onPickCharacter?: (force: boolean) => void
   hasCurrentRun?: boolean
   onAchievements: () => void
+  /** メインメニューの端の「チュートリアル」。 */
+  onTutorial?: () => void
 }
 
 type ComingSoonKind = 'multi' | null
@@ -23,6 +25,7 @@ export function MainMenuScreen({
   onPickCharacter,
   hasCurrentRun,
   onAchievements,
+  onTutorial,
 }: Props) {
   const { accountId } = useAccount()
   const [snapshot, setSnapshot] = useState<RunSnapshotDto | null>(null)
@@ -167,9 +170,16 @@ export function MainMenuScreen({
 
       <div className="main-menu__footer">
         <span className="main-menu__footer-version">v0.8.0 · PHASE 08</span>
-        <button type="button" className="main-menu__logout" onClick={onLogout}>
-          ログアウト<span aria-hidden="true"> ▸</span>
-        </button>
+        <span className="main-menu__footer-actions">
+          {onTutorial && (
+            <button type="button" className="main-menu__logout" onClick={onTutorial}>
+              チュートリアル<span aria-hidden="true"> ▸</span>
+            </button>
+          )}
+          <button type="button" className="main-menu__logout" onClick={onLogout}>
+            ログアウト<span aria-hidden="true"> ▸</span>
+          </button>
+        </span>
       </div>
 
       {dialog && (

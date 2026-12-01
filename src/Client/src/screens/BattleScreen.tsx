@@ -189,6 +189,7 @@ import {
 } from './battleScreen/statusFeedback'
 import { attackGainFeedbackText } from './battleScreen/attackGainFeedback'
 import { HEROES_WITH_OWN_UI, battleIcon, heroUi, intentIcon, statusIcon, type HeroUiPart } from '../presentation/assets'
+import type { BattleTutorialControl } from './battleScreen/tutorialControl'
 import './BattleScreen.css'
 
 // -------------------- Exported intermediate types --------------------
@@ -383,6 +384,8 @@ type Props = {
    *  state は MapScreen が保持する (戦闘中 abandon/exit のフローを共有するため)。 */
   menuOpen?: boolean
   onOpenMenu?: () => void
+  /** チュートリアルとして動かす（操作の許可・操作待ちの通知・決着の通知。finalize はしない）。 */
+  tutorial?: BattleTutorialControl
 }
 
 // -------------------- Animation timing --------------------
@@ -2283,7 +2286,11 @@ export function BattleScreen({
   onBattleStateChange,
   menuOpen,
   onOpenMenu,
+  tutorial,
 }: Props) {
+  // チュートリアルのつなぎは毎回作り直されても操作の関数を作り直さないよう、ref で持つ。
+  const tutorialRef = useRef(tutorial)
+  useEffect(() => { tutorialRef.current = tutorial }, [tutorial])
   const { playComboTone, playSe, playLayeredSe, duckBgm } = useAudio()
   const { effectiveMotionLevel } = usePresentationSettings()
   const playBattleCue = useCallback((cue: BattleAudioCue, seed: string | number = 0) => {
@@ -2311,6 +2318,13 @@ export function BattleScreen({
   const readyIntentRef = useRef<{ turn: number; participantId: string } | null>(null)
   const [animating, setAnimating] = useState(false)
   const [busy, setBusy] = useState(false)
+  // チュートリアル: 操作も演出も終わってプレイヤーの操作待ちになったら知らせる（次の説明へ進む合図）。
+  useEffect(() => {
+    const control = tutorialRef.current
+    if (!control || !state || busy || animating) return
+    if (state.outcome !== 'Pending') return
+    control.onIdle(state)
+  }, [state, busy, animating])
   // React state is committed asynchronously, so two clicks in the same render can both
   // observe busy=false. Keep an immediate guard for every mutating battle command.
   const busyRef = useRef(false)
@@ -4202,7 +4216,9 @@ export function BattleScreen({
 
       if (!presentationOnly
         && (resp.state.outcome === 'Victory' || resp.state.outcome === 'Defeat')) {
-        await handleFinalize()
+        // チュートリアルは報酬（finalize）へ進まず、決着をチュートリアル側へ知らせる。
+        if (tutorialRef.current) tutorialRef.current.onOutcome(resp.state.outcome)
+        else await handleFinalize()
       }
     },
     [
@@ -4532,6 +4548,7 @@ export function BattleScreen({
     // engine ロジックで無効化されるが、わざわざ呼ばないのが望ましい。
     const card = state?.hand[handIndex]
     if (!card) return
+    if (tutorialRef.current && !tutorialRef.current.allow({ kind: 'play-card', cardId: card.cardDefinitionId })) return
     const commandParticipant = state ? findPrimaryParticipant(state) : null
     const playCommand = commandContext('play-card', commandParticipant)
     // Server/Coreが投影した現在支払コストを使用し、Clientではルールを再計算しない。
@@ -4740,6 +4757,7 @@ export function BattleScreen({
   }
 
   async function handleEndTurn() {
+    if (tutorialRef.current && !tutorialRef.current.allow({ kind: 'ready' })) return
     const participant = state ? findPrimaryParticipant(state) : null
     const requestingReady = !!participant && !participant.isReady
     if (participant?.isReady) {
@@ -4789,6 +4807,7 @@ export function BattleScreen({
   }
 
   async function handleUseTacticalSkill() {
+    if (tutorialRef.current && !tutorialRef.current.allow({ kind: 'tactical' })) return
     await withBusy(async () => {
       const resp = await activateTacticalSkill(
         accountId,
@@ -4800,6 +4819,7 @@ export function BattleScreen({
   }
 
   async function handleUseUltimateSkill() {
+    if (tutorialRef.current && !tutorialRef.current.allow({ kind: 'ultimate' })) return
     await withBusy(async () => {
       const resp = await activateUltimateSkill(
         accountId,
@@ -5636,6 +5656,8 @@ export function BattleScreen({
                     onCardElement={(el) => {
                       if (!inst) return
                       if (el) {
+                        // チュートリアルの注目表示が手札のカードを見つけるための印。
+                        el.dataset.cardDef = inst.cardDefinitionId
                         handCardRefs.current.set(inst.instanceId, el)
                         const rect = el.getBoundingClientRect()
                         handCardVisuals.current.set(inst.instanceId, {

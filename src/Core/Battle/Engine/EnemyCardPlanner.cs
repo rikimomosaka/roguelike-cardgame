@@ -43,7 +43,8 @@ internal static class EnemyCardPlanner
     /// ターン開始処理で行う）。既存参加者はリセットしない。
     /// </summary>
     public static BattleState EnsureEnemyParticipants(
-        BattleState state, IRng rng, DataCatalog catalog)
+        BattleState state, IRng rng, DataCatalog catalog,
+        IReadOnlyDictionary<string, IReadOnlyList<string>>? drawOrder = null)
     {
         var result = state;
         foreach (var enemy in state.Enemies.OrderBy(actor => actor.SlotIndex))
@@ -73,6 +74,8 @@ internal static class EnemyCardPlanner
                 int j = rng.NextInt(0, i + 1);
                 (deck[i], deck[j]) = (deck[j], deck[i]);
             }
+            if (drawOrder is not null && drawOrder.TryGetValue(def.Id, out var order))
+                deck = ArrangeDrawOrder(deck, order, def.Id);
 
             var participant = new BattleParticipantState(
                 ParticipantId: ParticipantIdPrefix + enemy.InstanceId,
@@ -114,6 +117,28 @@ internal static class EnemyCardPlanner
             };
         }
         return result;
+    }
+
+    /// <summary>
+    /// 山札の上（先に引く側）を order のカード ID の順に並べる（チュートリアル用。デッキの中身は変えない）。
+    /// order に無いカードはその後ろに、元の並びのまま続ける。
+    /// </summary>
+    private static BattleCardInstance[] ArrangeDrawOrder(
+        BattleCardInstance[] deck, IReadOnlyList<string> order, string enemyId)
+    {
+        var rest = deck.ToList();
+        var arranged = new List<BattleCardInstance>(deck.Length);
+        foreach (var cardId in order)
+        {
+            int index = rest.FindIndex(card => card.CardDefinitionId == cardId);
+            if (index < 0)
+                throw new InvalidOperationException(
+                    $"enemy '{enemyId}' のデッキに、並べる指定のカード '{cardId}' が足りません");
+            arranged.Add(rest[index]);
+            rest.RemoveAt(index);
+        }
+        arranged.AddRange(rest);
+        return arranged.ToArray();
     }
 
     /// <summary>
