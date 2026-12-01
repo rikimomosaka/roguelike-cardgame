@@ -23,9 +23,15 @@ document.addEventListener('contextmenu', (e) => {
 // Entry-point-only component; this module is intentionally not a refresh boundary.
 // eslint-disable-next-line react-refresh/only-export-components
 function AppStage({ children }: { children: ReactNode }) {
+  // データ管理画面（?dev=cards など）はブラウザの幅いっぱいに出す。
+  // ゲーム画面の確認用（?dev=dialogue）はゲームと同じく 1280×720 の画面を丸ごと拡大縮小する
+  // （ウインドウの大きさで配置が変わらないように）。
+  const devParam = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('dev')
+    : null
   const isContentWorkbench = import.meta.env.DEV
-    && typeof window !== 'undefined'
-    && new URLSearchParams(window.location.search).has('dev')
+    && devParam !== null
+    && devParam !== 'dialogue'
   useEffect(() => {
     if (isContentWorkbench) {
       document.documentElement.style.setProperty('--app-scale', '1')
