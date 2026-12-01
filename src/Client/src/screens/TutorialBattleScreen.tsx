@@ -266,13 +266,25 @@ function findTargets(selector: string): HTMLElement[] {
 function TutorialSpotlight({ selector, mode }: { selector: string; mode: 'talk' | 'wait' }) {
   const dialogue = useDialogue()
   const [rect, setRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
+  // 使ってほしい手札のカードは、四角い枠と暗さの代わりに、カードの縁に沿って光を脈打たせる。
+  const pulseCard = mode === 'wait' && selector.startsWith('.hand ')
   const stage = typeof document !== 'undefined' ? document.querySelector<HTMLElement>('.app-stage') : null
 
   useEffect(() => {
     if (!stage) return
     let frame = 0
+    let pulsed: HTMLElement | null = null
     const measure = () => {
       const targets = findTargets(selector)
+      if (pulseCard) {
+        // カードは引き直し・並べ直しで要素が替わるので、毎回付け直す。
+        const next = targets[0] ?? null
+        if (pulsed !== next) {
+          pulsed?.removeAttribute('data-tutorial-pulse')
+          next?.setAttribute('data-tutorial-pulse', '')
+          pulsed = next
+        }
+      }
       if (targets.length === 0) {
         setRect(null)
       } else {
@@ -294,8 +306,11 @@ function TutorialSpotlight({ selector, mode }: { selector: string; mode: 'talk' 
       frame = window.requestAnimationFrame(measure)
     }
     measure()
-    return () => window.cancelAnimationFrame(frame)
-  }, [selector, stage])
+    return () => {
+      window.cancelAnimationFrame(frame)
+      pulsed?.removeAttribute('data-tutorial-pulse')
+    }
+  }, [selector, stage, pulseCard])
 
   const pad = 6
   const box = rect ? { left: rect.x - pad, top: rect.y - pad, width: rect.w + pad * 2, height: rect.h + pad * 2 } : null
@@ -307,7 +322,7 @@ function TutorialSpotlight({ selector, mode }: { selector: string; mode: 'talk' 
   }, [dialogue, talkBox?.left, talkBox?.top, talkBox?.width, talkBox?.height]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => dialogue.setFocus(null), [dialogue])
 
-  if (!stage || !box || mode === 'talk') return null
+  if (!stage || !box || mode === 'talk' || pulseCard) return null
   const stageW = stage.offsetWidth
   const stageH = stage.offsetHeight
   return createPortal(

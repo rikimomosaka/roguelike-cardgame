@@ -20,6 +20,9 @@ export const CARD_ART = {
   // キャラごとの絵違い（<カード ID>__<キャラ ID>）。同じクラスの共通の基本カードを、そのキャラで遊ぶ時だけ差し替える。
   striker_basic_attack__striker_shion: { kind: 'backdrop', desc: `misty mountain stone stairway at dawn, old torii-like wooden gate, pale golden light, ${BACKDROP}` },
   striker_basic_defense__striker_shion: { kind: 'backdrop', desc: `inside a wooden martial arts dojo hall, paper lanterns, wooden floor, warm dim light, ${BACKDROP}` },
+  // チュートリアル役の歌言つかさ（明るいアイドル風の舞台）。
+  striker_basic_attack__tutorial_tsukasa: { kind: 'backdrop', desc: `small outdoor festival stage at sunset, pink ribbons and string lights, wooden stage floor, cheerful warm pink and orange light, ${BACKDROP}` },
+  striker_basic_defense__tutorial_tsukasa: { kind: 'backdrop', desc: `sunny flower garden with a white arch covered in pink roses, light blue sky, soft pastel light, ${BACKDROP}` },
   // 転相拳士シオンの初期カード（静の型 = 静かな青、動の型 = 激しい赤）。
   striker_basic_calm_form: { kind: 'backdrop', desc: `tranquil mountain dojo veranda at dawn, perfectly still pond reflecting a pale blue sky, soft mist, calm blue light, ${BACKDROP}` },
   striker_basic_motion_form: { kind: 'backdrop', desc: `stone training ground at sunset, red maple leaves swirling in a strong wind, blazing orange and crimson sky, ${BACKDROP}` },
@@ -65,6 +68,8 @@ export const CARD_ART_ACTORS = {
   enhancer_basic_defense: { hero: 'enhancer_lyra', sheet: 'guard', frame: 3 },
   striker_basic_attack__striker_shion: { hero: 'striker_shion', sheet: 'attack', frame: 2 },
   striker_basic_defense__striker_shion: { hero: 'striker_shion', sheet: 'guard', frame: 3 },
+  striker_basic_attack__tutorial_tsukasa: { hero: 'tutorial_tsukasa', sheet: 'attack', frame: 2 },
+  striker_basic_defense__tutorial_tsukasa: { hero: 'tutorial_tsukasa', sheet: 'guard', frame: 3 },
   striker_basic_calm_form: { hero: 'striker_shion', sheet: 'cast', frame: 3 },
   striker_basic_motion_form: { hero: 'striker_shion', sheet: 'attack', frame: 3 },
   striker_basic_inch_strike: { hero: 'striker_shion', sheet: 'attack', frame: 2 },
