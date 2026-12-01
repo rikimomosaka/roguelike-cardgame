@@ -47,43 +47,127 @@
 }
 
 /* ---- はじまりの会話 → 戦闘画面の画面転換 ---- */
-/* 左右からシャッターが閉じ、裏で戦闘画面に切り替えてから開く。 */
+/*
+ * 左右から重い扉（シャッター）が勢いよく閉じ、合わさった瞬間に継ぎ目が光って少し揺れる。
+ * 閉じている間に中央へ「BATTLE」の紋章が出て、裏で戦闘画面に切り替えてから、紋章が消えて扉が開く。
+ * 閉じる 900ms（うち合わさるまで 680ms）＋ 止め 900ms ＋ 開く 800ms（TutorialBattleScreen.tsx の SHUTTER_* と合わせる）。
+ */
 .tutorial-shutter {
   position: absolute;
   inset: 0;
   z-index: 8950;
+  overflow: hidden;
   pointer-events: none;
 }
+.tutorial-shutter--closing { animation: tutorial-shutter-impact 240ms linear 680ms both; }
 .tutorial-shutter__half {
   position: absolute;
   top: 0;
   bottom: 0;
   width: 50.5%;
   background:
+    linear-gradient(180deg, rgba(255, 220, 160, .08) 0 2px, transparent 2px calc(100% - 2px), rgba(0, 0, 0, .5) calc(100% - 2px)),
+    repeating-linear-gradient(180deg, transparent 0 58px, rgba(0, 0, 0, .35) 58px 61px, rgba(224, 181, 106, .14) 61px 62px),
     repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 6px),
-    linear-gradient(180deg, #24160b, #0d0805);
+    linear-gradient(180deg, #2c1b0d, #0d0805);
 }
 .tutorial-shutter__half--left {
   left: 0;
-  border-right: 3px solid #e0b56a;
-  box-shadow: 6px 0 18px rgba(224, 181, 106, .45);
+  border-right: 4px solid #e0b56a;
+  box-shadow: inset -10px 0 18px rgba(0, 0, 0, .6), 8px 0 22px rgba(224, 181, 106, .5);
 }
 .tutorial-shutter__half--right {
   right: 0;
-  border-left: 3px solid #e0b56a;
-  box-shadow: -6px 0 18px rgba(224, 181, 106, .45);
+  border-left: 4px solid #e0b56a;
+  box-shadow: inset 10px 0 18px rgba(0, 0, 0, .6), -8px 0 22px rgba(224, 181, 106, .5);
 }
-.tutorial-shutter--closing .tutorial-shutter__half--left { animation: tutorial-shutter-left 420ms cubic-bezier(.55, 0, .9, .5) both; }
-.tutorial-shutter--closing .tutorial-shutter__half--right { animation: tutorial-shutter-right 420ms cubic-bezier(.55, 0, .9, .5) both; }
-.tutorial-shutter--opening .tutorial-shutter__half--left { animation: tutorial-shutter-left 420ms cubic-bezier(.1, .5, .45, 1) reverse both; }
-.tutorial-shutter--opening .tutorial-shutter__half--right { animation: tutorial-shutter-right 420ms cubic-bezier(.1, .5, .45, 1) reverse both; }
-@keyframes tutorial-shutter-left {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(0); }
+/* 閉じる: 加速して合わさり、少し跳ね返って止まる。 */
+.tutorial-shutter--closing .tutorial-shutter__half--left { animation: tutorial-shutter-close-left 900ms cubic-bezier(.5, 0, .75, .3) both; }
+.tutorial-shutter--closing .tutorial-shutter__half--right { animation: tutorial-shutter-close-right 900ms cubic-bezier(.5, 0, .75, .3) both; }
+/* 開く: 紋章が消えてから、勢いよく開いてゆっくり止まる。 */
+.tutorial-shutter--opening .tutorial-shutter__half--left { animation: tutorial-shutter-open-left 680ms cubic-bezier(.3, .6, .2, 1) 120ms both; }
+.tutorial-shutter--opening .tutorial-shutter__half--right { animation: tutorial-shutter-open-right 680ms cubic-bezier(.3, .6, .2, 1) 120ms both; }
+@keyframes tutorial-shutter-close-left {
+  0% { transform: translateX(-100%); }
+  75% { transform: translateX(0); animation-timing-function: ease-out; }
+  85% { transform: translateX(-1.6%); animation-timing-function: ease-in; }
+  100% { transform: translateX(0); }
 }
-@keyframes tutorial-shutter-right {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
+@keyframes tutorial-shutter-close-right {
+  0% { transform: translateX(100%); }
+  75% { transform: translateX(0); animation-timing-function: ease-out; }
+  85% { transform: translateX(1.6%); animation-timing-function: ease-in; }
+  100% { transform: translateX(0); }
+}
+@keyframes tutorial-shutter-open-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+@keyframes tutorial-shutter-open-right {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+@keyframes tutorial-shutter-impact {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(0, 5px); }
+  45% { transform: translate(0, -3px); }
+  70% { transform: translate(0, 2px); }
+}
+/* 合わさった継ぎ目の光。 */
+.tutorial-shutter__seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 6px;
+  margin-left: -3px;
+  background: linear-gradient(180deg, transparent, #fff6dc 30%, #fff6dc 70%, transparent);
+  box-shadow: 0 0 22px 8px rgba(255, 214, 140, .8), 0 0 60px 20px rgba(255, 190, 80, .35);
+  opacity: 0;
+}
+.tutorial-shutter--closing .tutorial-shutter__seam { animation: tutorial-shutter-seam 1000ms ease-out 660ms both; }
+.tutorial-shutter--opening .tutorial-shutter__seam { opacity: 0; }
+@keyframes tutorial-shutter-seam {
+  0% { opacity: 0; transform: scaleY(.2); }
+  12% { opacity: 1; transform: scaleY(1); }
+  100% { opacity: .35; transform: scaleY(1); }
+}
+/* 中央の紋章。 */
+.tutorial-shutter__emblem {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 34px;
+  transform: translate(-50%, -50%);
+  border-top: 2px solid #e0b56a;
+  border-bottom: 2px solid #e0b56a;
+  background: linear-gradient(90deg, rgba(10, 6, 3, 0), rgba(10, 6, 3, .92) 18%, rgba(10, 6, 3, .92) 82%, rgba(10, 6, 3, 0));
+  color: #ffe2a6;
+  font-family: var(--font-label, var(--font-body));
+  font-size: 46px;
+  letter-spacing: 14px;
+  text-shadow: 0 2px 0 #000, 0 0 18px rgba(255, 214, 140, .7);
+  white-space: nowrap;
+  opacity: 0;
+}
+.tutorial-shutter__emblem i {
+  font-style: normal;
+  font-size: 22px;
+  color: #e0b56a;
+  letter-spacing: 0;
+}
+.tutorial-shutter--closing .tutorial-shutter__emblem { animation: tutorial-shutter-emblem-in 380ms cubic-bezier(.2, 1.4, .4, 1) 900ms both; }
+.tutorial-shutter--opening .tutorial-shutter__emblem { animation: tutorial-shutter-emblem-out 180ms ease-in both; }
+@keyframes tutorial-shutter-emblem-in {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(1.8); letter-spacing: 40px; }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); letter-spacing: 14px; }
+}
+@keyframes tutorial-shutter-emblem-out {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(.85); }
 }
 
 /* ---- 使ってほしい手札のカード ---- */
@@ -108,4 +192,18 @@
 @keyframes tutorial-card-pulse-edge {
   0%, 100% { border-color: rgba(255, 233, 176, .65); }
   50% { border-color: #fffaf0; }
+}
+
+/* ---- 押してほしいボタン（戦技・奥義・READY） ---- */
+/* ドット絵の枠の形に沿うよう、drop-shadow で光を脈打たせる。 */
+[data-tutorial-pulse]:not(.card) {
+  animation: tutorial-button-pulse 1.1s ease-in-out infinite;
+}
+@keyframes tutorial-button-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 2px rgba(255, 226, 150, .9)) drop-shadow(0 0 6px rgba(255, 190, 80, .5));
+  }
+  50% {
+    filter: brightness(1.25) drop-shadow(0 0 4px #fff3d0) drop-shadow(0 0 14px rgba(255, 214, 120, 1)) drop-shadow(0 0 26px rgba(255, 190, 80, .7));
+  }
 }

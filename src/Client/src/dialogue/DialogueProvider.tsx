@@ -17,7 +17,7 @@ type Playing = { key: number; scene: DialogueScene; resolve: (result: DialogueRe
  */
 export function DialogueProvider({ children }: { children: ReactNode }) {
   const [playing, setPlaying] = useState<Playing | null>(null)
-  const [band, setBand] = useState<string | null>(null)
+  const [band, setBand] = useState<{ text: string; shout: boolean } | null>(null)
   const [focus, setFocus] = useState<DialogueFocusRect | null>(null)
   const [log, setLog] = useState<DialogueLogEntry[]>([])
   const queueRef = useRef<Playing[]>([])
@@ -48,7 +48,8 @@ export function DialogueProvider({ children }: { children: ReactNode }) {
 
   const api = useMemo<DialogueApi>(() => ({
     play,
-    showBand: (text: string | null) => setBand(text),
+    showBand: (text: string | null, options?: { shout?: boolean }) =>
+      setBand(text === null ? null : { text, shout: options?.shout === true }),
     setFocus,
     playing: playing !== null,
   }), [play, playing])
@@ -57,8 +58,8 @@ export function DialogueProvider({ children }: { children: ReactNode }) {
     <DialogueContext.Provider value={api}>
       {children}
       {band && !playing && (
-        <div className="dlg-band" role="status" data-testid="dialogue-band">
-          <div className="dlg-band__inner">{band}</div>
+        <div className={`dlg-band${band.shout ? ' dlg-band--shout' : ''}`} role="status" data-testid="dialogue-band">
+          <div className="dlg-band__inner" key={band.text}>{band.text}</div>
         </div>
       )}
       {playing && (

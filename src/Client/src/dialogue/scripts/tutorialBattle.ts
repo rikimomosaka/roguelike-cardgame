@@ -19,9 +19,9 @@ export type TutorialRow = {
 
 export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
   { id: "0-1", focus: null, expression: "normal", text: "つかさだよ～！", band: null },
-  { id: "0-2", focus: null, expression: "normal", text: "はじめまして！作者の歌言つかさだよ！", band: null },
-  { id: "0-3", focus: null, expression: "smile", text: "これから一回、いっしょに戦ってみよ～！わからないことは教えてあげるから安心して！カードは得意なの！", band: null },
-  { id: "0-4", focus: null, expression: "wink", text: "今回はわたしが戦ってみるから、操作してみてね～！\nじゃあ、始まるよ～！！", band: null },
+  { id: "0-2", focus: null, expression: "normal", text: "はじめまして！作者の歌言つかさです！", band: null },
+  { id: "0-3", focus: null, expression: "smile", text: "いきなりだけど、これから一緒にバトルしてみよ～！\nわからないことは教えてあげるから安心して！\nカードを使うのは得意なんだよ～！！", band: null },
+  { id: "0-4", focus: null, expression: "wink", text: "今回はわたしが戦ってみるから、あなたが操作してみてね～！\nじゃあ、始まるよ～！！", band: null },
   { id: "1-1", focus: "敵", expression: "gentle", text: "相手はホブゴブリンだね～！\n頭の上に出ているのが、このターンにしてくる行動だよ。", band: null },
   { id: "1-2", focus: "敵の行動予告", expression: "gentle", text: "剣のマークはアタック予定値で、盾のマークはブロック予定値だよ！\nつまり、このターン敵は６アタックと、３ブロックをしてくるみたいだね～。", band: null },
   { id: "1-3", focus: "自分の HP", expression: "normal", text: "こっちがわたし(プレイヤー)のHP。\n0になったらゲームオーバーだから気を付けてね。\n原則、バトルが終わっても回復しないんだよ～。", band: null },
@@ -30,7 +30,7 @@ export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
   { id: "1-6", focus: "自分の上の予約表示", expression: "surprise", text: "いけー！「小突き」！ ……あれ、まだ当たってない？\nなーんて、実はアタックは\n「予約されて、最後にまとめて実行される」の。", band: null },
   { id: "1-7", focus: "コンボの表示", expression: "gentle", text: "次はコンボ！ 前に使ったカードより元のコストが 1 大きいカードを使うと、コンボがつながるよ。", band: null },
   { id: "1-8", focus: "手札の攻撃の基本", expression: "normal", text: "さっき使った「小突き」はコスト 0、だから次はコスト 1 の「攻撃の基本」。光っているカードがコンボをつなげられるカードだよ。", band: "「攻撃の基本」でコンボをつなげよう" },
-  { id: "1-9", focus: "エナジー", expression: "smile", text: "みてみて！エナジーが減ってない！ コンボがつながると、コストが 1 安くなるんだ～。", band: null },
+  { id: "1-9", focus: "エナジー", expression: "smile", text: "みてみて！エナジーが減ってない！ コンボがつながると、コストが 1 軽くなるんだ～。", band: null },
   { id: "1-10", focus: "手札の重い一撃", expression: "normal", text: "0、1 と来たから、次は 2！ 「重い一撃」で 3 コンボだよ。", band: "「重い一撃」で 3 コンボ！" },
   { id: "1-11", focus: "コンボゲージ", expression: "surprise", text: "3コンボ！下のゲージを見てみて！ターン中の最大コンボが伸びるたびに、コンボゲージがたまっていくの。\nできるだけコンボを続けた方がお得ってことだね！コンボゲージは後で使うから覚えておいてね。", band: null },
   { id: "1-12", focus: "敵の行動予告", expression: "trouble", text: "うーん、このままだと 6 ダメージ受けちゃう……。そんなときは「ブロック」！", band: null },
@@ -50,7 +50,7 @@ export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
   { id: "2-8", focus: "敵の状態", expression: "wink", text: "脆弱がついた相手は、アタックで受けるダメージが 1.5 倍。\n予約したアタックは全部ターンの終わりに当たるから、今まで予約した分も強くなるんだよ。", band: null },
   { id: "2-9", focus: "手札の抜き打ち", expression: "trouble", text: "次はコスト 3 のカードがほしいけど……ないね……。", band: null },
   { id: "2-10", focus: "手札の抜き打ち", expression: "smile", text: "そんな時は「ワイルド」！ ワイルドのカードは、コストに関係なくコンボをつないで、ワイルドの次の 1 枚もつないでくれるの。", band: "「抜き打ち」でコンボをつなげよう" },
-  { id: "2-11", focus: "手札の攻撃の基本", expression: "normal", text: "だから次の「攻撃の基本」もコンボがつながって、コストも 1 安くなるよ。", band: "「攻撃の基本」で 4 コンボ！" },
+  { id: "2-11", focus: "手札の攻撃の基本", expression: "normal", text: "だから次の「攻撃の基本」もコンボがつながって、コストも 1 軽くなるよ。", band: "「攻撃の基本」で 4 コンボ！" },
   { id: "2-12", focus: "コンボの表示", expression: "surprise", text: "すごい！ 4 コンボ！ コンボゲージもたくさんたまったね！", band: null },
   { id: "2-13", focus: "手札の防御の基本", expression: "gentle", text: "残りのエナジーで守りを固めよう。", band: "「防御の基本」でブロックしよう" },
   { id: "2-14", focus: "手札の身構え", expression: "normal", text: "「身構え」はコスト 0 のブロック。これで 7 ブロック。", band: "「身構え」でブロックを重ねよう" },
@@ -139,25 +139,50 @@ export const TUTORIAL_WAITS: Readonly<Record<string, TutorialWait>> = {
   '3-7': READY,
 }
 
-/** 指示以外の操作への反応（§6.5）。帯の文を一時的にこの台詞に替える。 */
 /** 同じ所で間違えた 2 回目以降の、怒る台詞（交互に使う）。 */
 const ANGRY_REACTIONS: readonly ((label: string) => string)[] = [
   label => `もうっ、「${label}」だってば〜！`,
   label => `ちがうちがう〜！ 「${label}」を使ってってば！`,
 ]
+/** 間違いがこの回数を超えたら（5 回目から）、大きな「こら～！！！」を混ぜる（2 種類の怒る台詞と合わせて 3 種類で回す）。 */
+const SHOUT_FROM_TOTAL = 4
+export const TUTORIAL_SHOUT = 'こら～！！！'
 
-/** mistakes: 同じ操作待ちでそれまでに間違えた回数（0 なら最初）。 */
+export type TutorialAttempt = 'card' | 'ready' | 'tactical' | 'ultimate'
+export type TutorialReactionText = { text: string; shout?: boolean }
+
+const SKILL_NAMES: Record<'tactical' | 'ultimate', string> = { tactical: '戦技', ultimate: '奥義' }
+
+/** その操作（戦技・奥義）を、今の行より後で使わせるか。 */
+export function usedLaterInScript(currentRowId: string, kind: TutorialWait['kind']): boolean {
+  const index = TUTORIAL_BATTLE_ROWS.findIndex(row => row.id === currentRowId)
+  return TUTORIAL_BATTLE_ROWS.slice(index + 1).some(row => TUTORIAL_WAITS[row.id]?.kind === kind)
+}
+
+/**
+ * 指示以外の操作への反応（§6.5）。帯の文を一時的にこの台詞に替える。
+ * mistakesHere: この操作待ちでそれまでにカードを間違えた回数。mistakesTotal: チュートリアル全体でそれまでに間違えた回数。
+ * skillLater: 押した戦技・奥義を、この後の台本で使わせるか（使わせないのに「後で使う」とは言わない）。
+ */
 export function tutorialReaction(
   wait: TutorialWait,
-  attempted: 'card' | 'ready' | 'skill',
-  mistakes: number,
-): string {
-  if (attempted === 'skill') return 'それはもうちょっと後で使うよ。'
-  if (attempted === 'ready') return `まだ終わらないで〜！ 先に「${wait.label}」を使おう。`
-  if (mistakes > 0) return ANGRY_REACTIONS[(mistakes - 1) % ANGRY_REACTIONS.length](wait.label)
-  return wait.kind === 'ready'
-    ? 'そのカードはまた今度！ 今は「READY」を押してね。'
-    : `そのカードはまた今度！ 今は「${wait.label}」を使ってみて。`
+  attempted: TutorialAttempt,
+  { mistakesHere, mistakesTotal, skillLater }: { mistakesHere: number; mistakesTotal: number; skillLater: boolean },
+): TutorialReactionText {
+  const verb = wait.kind === 'ready' ? '押してね' : '使ってみて'
+  if (mistakesTotal >= SHOUT_FROM_TOTAL) {
+    const turn = (mistakesTotal - SHOUT_FROM_TOTAL) % 3
+    if (turn === 0) return { text: TUTORIAL_SHOUT, shout: true }
+    if (attempted === 'card') return { text: ANGRY_REACTIONS[turn - 1](wait.label) }
+  }
+  if (attempted === 'tactical' || attempted === 'ultimate') {
+    return skillLater
+      ? { text: 'それはもうちょっと後で使うよ。' }
+      : { text: `今回は${SKILL_NAMES[attempted]}の出番はもう終わり！ 今は「${wait.label}」を${verb}。` }
+  }
+  if (attempted === 'ready') return { text: `まだ終わらないで〜！ 先に「${wait.label}」を使おう。` }
+  if (mistakesHere > 0) return { text: ANGRY_REACTIONS[(mistakesHere - 1) % ANGRY_REACTIONS.length](wait.label) }
+  return { text: `そのカードはまた今度！ 今は「${wait.label}」を${verb}。` }
 }
 
 /** 台本の流れ: 説明の行をまとめたシーンと、その後に待つ操作（最後の区切りは待たない）。 */

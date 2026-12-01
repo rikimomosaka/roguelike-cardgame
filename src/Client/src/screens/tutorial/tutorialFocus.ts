@@ -24,8 +24,8 @@ const FOCUS_SELECTORS: Record<string, string> = {
   'READY ボタン': '.end-turn',
   '敵の HP': '.battle__side--enemy .status-hp',
   敵のブロック: '.battle__side--enemy .status-block',
-  戦技ボタン: '.combo-skill-button[aria-label^="戦技"]',
-  奥義ボタン: '.combo-skill-button[aria-label^="奥義"]',
+  戦技ボタン: '.combo-skill-control--tactical',
+  奥義ボタン: '.combo-skill-control--ultimate',
   自分の筋力: '.battle__side--player .status-buffs',
   敵の状態: '.battle__side--enemy .status-buffs',
 }

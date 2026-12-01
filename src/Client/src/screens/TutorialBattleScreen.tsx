@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { setBattleRunSlot } from '../api/client'
 import { finishTutorial, startTutorial } from '../api/tutorial'
 import type { BattleStateDto, RunSnapshotDto } from '../api/types'
@@ -10,6 +9,7 @@ import {
   TUTORIAL_SKIP_CONFIRM,
   tutorialReaction,
   tutorialSegments,
+  usedLaterInScript,
   type TutorialRow,
   type TutorialWait,
 } from '../dialogue/scripts/tutorialBattle'
@@ -28,8 +28,11 @@ import './TutorialBattleScreen.css'
 /** 反応の台詞を帯に出しておく時間（ms）。 */
 const REACTION_MS = 2600
 /** はじまりの会話から戦闘画面へ切り替える演出（シャッターが閉じる・開く）の長さ（ms）。 */
-const SHUTTER_MS = 420
-const SHUTTER_HOLD_MS = 260
+const SHUTTER_CLOSE_MS = 900
+const SHUTTER_HOLD_MS = 900
+const SHUTTER_OPEN_MS = 800
+/** 戦闘画面の上に開く一覧などのウインドウ（会話の層は除く）。開いている間は帯と注目表示を隠す。 */
+const LIST_WINDOW_SELECTOR = '[role="dialog"]:not(.dlg)'
 const sleep = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms))
 
 type Props = {
@@ -38,6 +41,8 @@ type Props = {
 }
 
 type Waiting = {
+  /** 帯のある台本の行（この行の後で操作を待つ）。 */
+  rowId: string
   wait: TutorialWait
   band: string
   acted: boolean
@@ -62,12 +67,18 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
   const [focus, setFocus] = useState<{ selector: string; mode: 'talk' | 'wait' } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [shutter, setShutter] = useState<'closing' | 'opening' | null>(null)
+  const [listWindowOpen, setListWindowOpen] = useState(false)
 
   const waitingRef = useRef<Waiting | null>(null)
   const lastIdleRef = useRef<BattleStateDto | null>(null)
   const idleWaitersRef = useRef<IdleWaiter[]>([])
   const outcomeRef = useRef<{ promise: Promise<'Victory' | 'Defeat'>; resolve: (o: 'Victory' | 'Defeat') => void } | null>(null)
   const reactionTimerRef = useRef<number | null>(null)
+  /** チュートリアル全体で指示以外の操作をした回数（5 回目から大きな「こら～！！！」が混ざる）。 */
+  const mistakesTotalRef = useRef(0)
+  /** 今出したい帯（一覧のウインドウが開いている間は隠し、閉じたら戻す）。 */
+  const bandRef = useRef<{ text: string; shout?: boolean } | null>(null)
+  const listWindowOpenRef = useRef(false)
   const exitedRef = useRef(false)
   if (outcomeRef.current === null) {
     let resolve: (o: 'Victory' | 'Defeat') => void = () => undefined
@@ -75,14 +86,33 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
     outcomeRef.current = { promise, resolve }
   }
 
+  const setBand = useCallback((text: string | null, options?: { shout?: boolean }) => {
+    bandRef.current = text === null ? null : { text, shout: options?.shout }
+    if (!listWindowOpenRef.current) dialogue.showBand(text, options)
+  }, [dialogue])
+
+  // デッキの一覧などのウインドウが開いたら、帯と注目表示を隠す（ウインドウが手前に見えるように）。閉じたら戻す。
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const open = document.querySelector(LIST_WINDOW_SELECTOR) !== null
+      if (open === listWindowOpenRef.current) return
+      listWindowOpenRef.current = open
+      setListWindowOpen(open)
+      const band = bandRef.current
+      if (open) dialogue.showBand(null)
+      else if (band) dialogue.showBand(band.text, { shout: band.shout })
+    }, 120)
+    return () => window.clearInterval(timer)
+  }, [dialogue])
+
   const exit = useCallback(async () => {
     if (exitedRef.current) return
     exitedRef.current = true
-    dialogue.showBand(null)
+    setBand(null)
     try { await finishTutorial(accountId) } catch { /* 片付けに失敗しても戻る（次の開始で作り直す） */ }
     setBattleRunSlot(null)
     onExit()
-  }, [accountId, dialogue, onExit])
+  }, [accountId, onExit, setBand])
 
   // 戦闘の操作待ちを待つ（accept を満たす状態が来るまで）。
   const waitIdle = useCallback((accept: (state: BattleStateDto) => boolean) =>
@@ -101,20 +131,27 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
         waiting.acted = true
         waiting.revision = lastIdleRef.current?.actionRevision ?? -1
         if (reactionTimerRef.current !== null) window.clearTimeout(reactionTimerRef.current)
-        dialogue.showBand(null)
+        setBand(null)
         setFocus(null)
         waiting.resolve()
         return true
       }
       // 指示以外の操作: 使わせずに一言返す（帯の文を一時的に替える）。
-      const attempted = action.kind === 'play-card' ? 'card' : action.kind === 'ready' ? 'ready' : 'skill'
-      const text = tutorialReaction(waiting.wait, attempted, attempted === 'card' ? waiting.mistakes : 0)
+      const attempted = action.kind === 'play-card' ? 'card' : action.kind
+      const reaction = tutorialReaction(waiting.wait, attempted, {
+        mistakesHere: waiting.mistakes,
+        mistakesTotal: mistakesTotalRef.current,
+        skillLater: attempted === 'tactical' || attempted === 'ultimate'
+          ? usedLaterInScript(waiting.rowId, attempted)
+          : false,
+      })
       if (attempted === 'card') waiting.mistakes += 1
-      dialogue.showBand(`${TSUKASA.name}：${text}`)
+      mistakesTotalRef.current += 1
+      setBand(reaction.shout ? reaction.text : `${TSUKASA.name}：${reaction.text}`, { shout: reaction.shout })
       if (reactionTimerRef.current !== null) window.clearTimeout(reactionTimerRef.current)
       reactionTimerRef.current = window.setTimeout(() => {
         reactionTimerRef.current = null
-        if (waitingRef.current === waiting && !waiting.acted) dialogue.showBand(waiting.band)
+        if (waitingRef.current === waiting && !waiting.acted) setBand(waiting.band)
       }, REACTION_MS)
       return false
     },
@@ -128,7 +165,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       }
     },
     onOutcome: (outcome) => outcomeRef.current?.resolve(outcome),
-  }), [dialogue])
+  }), [setBand])
 
   // 台本の行をシーンにして出す（行ごとに注目する部品を替える）。SKIP されたら中断する。
   const talk = useCallback(async (rows: TutorialRow[]) => {
@@ -148,17 +185,17 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
   }, [dialogue])
 
   // 帯で操作を待つ。指示どおりの操作が始まったら解決する。
-  const awaitAction = useCallback((wait: TutorialWait, band: string, focusName: string | null) =>
+  const awaitAction = useCallback((rowId: string, wait: TutorialWait, band: string, focusName: string | null) =>
     new Promise<number>(resolve => {
       const waiting: Waiting = {
-        wait, band, acted: false, revision: -1, mistakes: 0,
+        rowId, wait, band, acted: false, revision: -1, mistakes: 0,
         resolve: () => resolve(waiting.revision),
       }
       waitingRef.current = waiting
-      dialogue.showBand(band)
+      setBand(band)
       const selector = focusSelector(focusName)
       setFocus(selector ? { selector, mode: 'wait' } : null)
-    }), [dialogue])
+    }), [setBand])
 
   // 台本の進行。
   useEffect(() => {
@@ -171,18 +208,19 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       await talk(tutorialRows('0-1', '0-4'))
       // 画面転換: シャッターを閉じ、裏で戦闘画面に切り替えてから開く。
       setShutter('closing')
-      await sleep(SHUTTER_MS)
+      await sleep(SHUTTER_CLOSE_MS)
       setBattleShown(true)
       await sleep(SHUTTER_HOLD_MS)
       setShutter('opening')
-      await sleep(SHUTTER_MS)
+      await sleep(SHUTTER_OPEN_MS)
       setShutter(null)
       await waitIdle(() => true)
       for (const segment of tutorialSegments('1-1', '3-7')) {
         if (cancelled) return
         await talk(segment.rows)
         if (!segment.wait || !segment.band) continue
-        const before = await awaitAction(segment.wait, segment.band, segment.rows[segment.rows.length - 1].focus)
+        const last = segment.rows[segment.rows.length - 1]
+        const before = await awaitAction(last.id, segment.wait, segment.band, last.focus)
         waitingRef.current = null
         // 操作の処理と演出が終わるまで待つ（最後の READY は決着で終わる）。
         await Promise.race([
@@ -238,9 +276,11 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
         <div className={`tutorial-shutter tutorial-shutter--${shutter}`} aria-hidden="true">
           <div className="tutorial-shutter__half tutorial-shutter__half--left" />
           <div className="tutorial-shutter__half tutorial-shutter__half--right" />
+          <div className="tutorial-shutter__seam" />
+          <div className="tutorial-shutter__emblem"><i>◆</i>BATTLE<i>◆</i></div>
         </div>
       )}
-      {focus && <TutorialSpotlight selector={focus.selector} mode={focus.mode} />}
+      {focus && !listWindowOpen && <TutorialSpotlight selector={focus.selector} mode={focus.mode} />}
     </div>
   )
 }
@@ -259,15 +299,15 @@ function findTargets(selector: string): HTMLElement[] {
 }
 
 /**
- * 注目表示。指定した要素を枠で囲む。要素は動く（手札の扇・演出）ので、表示中は位置を測り直し続ける。
+ * 注目表示。要素は動く（手札の扇・演出）ので、表示中は位置を測り直し続ける。
  * - 説明中（talk）: 位置を会話の層へ渡し、会話の層が暗さに穴を開けて枠を出す（立ち絵・ウインドウより奥）。
- * - 操作待ち（wait）: 枠の外を暗くし、枠を出す（クリックは素通り）。
+ * - 操作待ち（wait）: 押してほしい要素に data-tutorial-pulse を付け、その縁に沿って光を脈打たせる（CSS）。
  */
 function TutorialSpotlight({ selector, mode }: { selector: string; mode: 'talk' | 'wait' }) {
   const dialogue = useDialogue()
   const [rect, setRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
-  // 使ってほしい手札のカードは、四角い枠と暗さの代わりに、カードの縁に沿って光を脈打たせる。
-  const pulseCard = mode === 'wait' && selector.startsWith('.hand ')
+  // 押してほしい物（手札のカード・戦技・奥義・READY）は、四角い枠と暗さの代わりに、その縁に沿って光を脈打たせる。
+  const pulse = mode === 'wait'
   const stage = typeof document !== 'undefined' ? document.querySelector<HTMLElement>('.app-stage') : null
 
   useEffect(() => {
@@ -276,8 +316,8 @@ function TutorialSpotlight({ selector, mode }: { selector: string; mode: 'talk' 
     let pulsed: HTMLElement | null = null
     const measure = () => {
       const targets = findTargets(selector)
-      if (pulseCard) {
-        // カードは引き直し・並べ直しで要素が替わるので、毎回付け直す。
+      if (pulse) {
+        // カードやボタンは描き直しで要素が替わるので、毎回付け直す。
         const next = targets[0] ?? null
         if (pulsed !== next) {
           pulsed?.removeAttribute('data-tutorial-pulse')
@@ -310,7 +350,7 @@ function TutorialSpotlight({ selector, mode }: { selector: string; mode: 'talk' 
       window.cancelAnimationFrame(frame)
       pulsed?.removeAttribute('data-tutorial-pulse')
     }
-  }, [selector, stage, pulseCard])
+  }, [selector, stage, pulse])
 
   const pad = 6
   const box = rect ? { left: rect.x - pad, top: rect.y - pad, width: rect.w + pad * 2, height: rect.h + pad * 2 } : null
@@ -322,20 +362,5 @@ function TutorialSpotlight({ selector, mode }: { selector: string; mode: 'talk' 
   }, [dialogue, talkBox?.left, talkBox?.top, talkBox?.width, talkBox?.height]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => dialogue.setFocus(null), [dialogue])
 
-  if (!stage || !box || mode === 'talk' || pulseCard) return null
-  const stageW = stage.offsetWidth
-  const stageH = stage.offsetHeight
-  return createPortal(
-    <>
-      {/* 操作待ちの間は、枠の外を 4 枚の板で暗くする（クリックは素通り）。 */}
-      <div className="tutorial-spotlight-dim" aria-hidden="true">
-        <div style={{ left: 0, top: 0, width: stageW, height: Math.max(0, box.top) }} />
-        <div style={{ left: 0, top: box.top + box.height, width: stageW, height: Math.max(0, stageH - box.top - box.height) }} />
-        <div style={{ left: 0, top: box.top, width: Math.max(0, box.left), height: box.height }} />
-        <div style={{ left: box.left + box.width, top: box.top, width: Math.max(0, stageW - box.left - box.width), height: box.height }} />
-      </div>
-      <div className="tutorial-spotlight" data-testid="tutorial-spotlight" style={box} aria-hidden="true" />
-    </>,
-    stage,
-  )
+  return null
 }

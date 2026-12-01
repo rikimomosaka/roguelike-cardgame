@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   TUTORIAL_BATTLE_ROWS,
   TUTORIAL_WAITS,
+  TUTORIAL_SHOUT,
   tutorialReaction,
   tutorialSegments,
+  usedLaterInScript,
 } from '../../dialogue/scripts/tutorialBattle'
 import { focusSelector } from './tutorialFocus'
 
@@ -31,13 +33,38 @@ describe('チュートリアルの台本と操作待ち', () => {
 
   it('指示以外の操作への反応（§6.5）', () => {
     const jab = TUTORIAL_WAITS['1-5']
-    expect(tutorialReaction(jab, 'card', 0)).toBe('そのカードはまた今度！ 今は「小突き」を使ってみて。')
+    const at = (mistakesHere: number, mistakesTotal = mistakesHere, skillLater = false) => ({ mistakesHere, mistakesTotal, skillLater })
+    expect(tutorialReaction(jab, 'card', at(0)).text).toBe('そのカードはまた今度！ 今は「小突き」を使ってみて。')
     // 2 回目以降は 2 種類の怒る台詞を交互に。
-    expect(tutorialReaction(jab, 'card', 1)).toBe('もうっ、「小突き」だってば〜！')
-    expect(tutorialReaction(jab, 'card', 2)).toBe('ちがうちがう〜！ 「小突き」を使ってってば！')
-    expect(tutorialReaction(jab, 'card', 3)).toBe('もうっ、「小突き」だってば〜！')
-    expect(tutorialReaction(jab, 'ready', 0)).toBe('まだ終わらないで〜！ 先に「小突き」を使おう。')
-    expect(tutorialReaction(jab, 'skill', 0)).toBe('それはもうちょっと後で使うよ。')
-    expect(tutorialReaction(TUTORIAL_WAITS['1-15'], 'card', 0)).toBe('そのカードはまた今度！ 今は「READY」を押してね。')
+    expect(tutorialReaction(jab, 'card', at(1)).text).toBe('もうっ、「小突き」だってば〜！')
+    expect(tutorialReaction(jab, 'card', at(2)).text).toBe('ちがうちがう〜！ 「小突き」を使ってってば！')
+    expect(tutorialReaction(jab, 'card', at(3)).text).toBe('もうっ、「小突き」だってば〜！')
+    expect(tutorialReaction(jab, 'ready', at(0)).text).toBe('まだ終わらないで〜！ 先に「小突き」を使おう。')
+    expect(tutorialReaction(TUTORIAL_WAITS['1-15'], 'card', at(0)).text).toBe('そのカードはまた今度！ 今は「READY」を押してね。')
+  })
+
+  it('5 回目の間違いから、大きな「こら～！！！」を含む 3 種類で回す', () => {
+    const jab = TUTORIAL_WAITS['1-5']
+    const texts = [4, 5, 6, 7].map(n => tutorialReaction(jab, 'card', { mistakesHere: n, mistakesTotal: n, skillLater: false }))
+    expect(texts.map(r => r.text)).toEqual([
+      TUTORIAL_SHOUT,
+      'もうっ、「小突き」だってば〜！',
+      'ちがうちがう〜！ 「小突き」を使ってってば！',
+      TUTORIAL_SHOUT,
+    ])
+    expect(texts[0].shout).toBe(true)
+  })
+
+  it('戦技・奥義を早く押した時は、この後で使う時だけ「後で使う」と言う', () => {
+    // 1 ターン目: 戦技は 2 ターン目、奥義は 3 ターン目に使う。
+    expect(usedLaterInScript('1-5', 'tactical')).toBe(true)
+    expect(usedLaterInScript('1-5', 'ultimate')).toBe(true)
+    // 3 ターン目: 戦技はもう使わない。
+    expect(usedLaterInScript('3-4', 'tactical')).toBe(false)
+    const jab3 = TUTORIAL_WAITS['3-4']
+    expect(tutorialReaction(jab3, 'tactical', { mistakesHere: 0, mistakesTotal: 0, skillLater: false }).text)
+      .toBe('今回は戦技の出番はもう終わり！ 今は「小突き」を使ってみて。')
+    expect(tutorialReaction(jab3, 'ultimate', { mistakesHere: 0, mistakesTotal: 0, skillLater: true }).text)
+      .toBe('それはもうちょっと後で使うよ。')
   })
 })
