@@ -5,7 +5,7 @@ import './DialogueLabScreen.css'
  * 会話ウインドウの配置イメージ（開発用 ?dev=dialogue、2026-12-01）。
  * 掛け合い・ストーリー語り・チュートリアルで使う会話ウインドウの見た目だけを確かめる画面。
  * 本実装（どの画面からでも呼び出せる会話レイヤー・台本データ・送り/早送り/スキップ/ログの動作）は、配置が決まってから行う。
- * 立ち絵は仮に顔絵（portraits、120×160 のドット絵）を拡大して使う。
+ * 立ち絵は原画から作った全身のドット絵（assets/standing、200×290）を 2 倍で使う。
  */
 type Layout = 'single' | 'duo' | 'tutorial' | 'log'
 
@@ -66,17 +66,17 @@ export function DialogueLabScreen({ onBack }: { onBack: () => void }) {
         {/* 立ち絵: 左（右向き）・右（左右反転で左向き）・中央（正面の描きおろし） */}
         {left && (
           <div className={`dlg__actor dlg__actor--left${speaking.side !== 'left' && right ? ' is-listening' : ''}`}>
-            <img src={`/assets/portraits/${left.id}.png`} alt="" draggable={false} />
+            <img src={`/assets/standing/${left.id}.png`} alt="" draggable={false} />
           </div>
         )}
         {right && (
           <div className={`dlg__actor dlg__actor--right${speaking.side !== 'right' ? ' is-listening' : ''}`}>
-            <img src={`/assets/portraits/${right.id}.png`} alt="" draggable={false} />
+            <img src={`/assets/standing/${right.id}.png`} alt="" draggable={false} />
           </div>
         )}
         {center && (
           <div className="dlg__actor dlg__actor--center">
-            <img src={`/assets/portraits/${center.id}.png`} alt="" draggable={false} />
+            <img src={`/assets/standing/${center.id}.png`} alt="" draggable={false} />
             <span className="dlg__note">※ 正面向きの描きおろし（表情差分あり）を想定</span>
           </div>
         )}
