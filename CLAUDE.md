@@ -82,6 +82,8 @@ roguelike-cardgame/
 - **キャラクター・カードの現行一覧**: [docs/current-characters-and-class-cards.md](docs/current-characters-and-class-cards.md)（組込データから作成）。
   キーワード能力（乗勢・終撃・再演・伏策など）は [docs/current-class-card-abilities-spec.md](docs/current-class-card-abilities-spec.md)。
 - **ストライカーのキャラ構成・カードプール**（2026-11-27 相談開始、未承認）: [docs/proposed-striker-roster.md](docs/proposed-striker-roster.md)。カードは当面設計だけ。
+- **チュートリアル・会話ウインドウ**（2026-12-01 相談開始、未承認）: 台本 [docs/proposed-tutorial-script.md](docs/proposed-tutorial-script.md)。案内役は歌言つかさ（チュートリアル専用ストライカー）。
+  会話ウインドウの配置イメージは開発用画面 `?dev=dialogue`。立ち絵は `art/source/standing/`（表情差分は仮置き）。
 - **エナジー**: ターン開始時は規定値まで回復（足し算ではない、2026-11-27〜）。[docs/current-energy-spec.md](docs/current-energy-spec.md)。
 - **イベント**（2026-11-29 拡張）: 効果・条件・保留選択・多段・確率・戦闘開始は [docs/current-events.md](docs/current-events.md)。
   ラン中の能力値補正（`RunState.StatBonuses`）と次の戦闘への持ち越し（`PendingBattleEffects`）は戦闘開始時に適用する。
