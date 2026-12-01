@@ -26,6 +26,17 @@ const LOG_LINES: Line[] = [
 const ACTOR_LIFT: Record<string, number> = { default: 0, striker_shion: 84 }
 const liftStyle = (id: string) => ({ bottom: `${-190 + (ACTOR_LIFT[id] ?? 0)}px` })
 
+/** チュートリアル役・歌言つかさの表情差分（assets/standing/tsukasa_<表情>.png）と、確認用の台詞。 */
+const TSUKASA_EXPRESSIONS: { id: string; label: string; text: string }[] = [
+  { id: 'normal', label: '通常', text: 'はじめまして！ 案内役の歌言つかさだよ。\nいっしょに戦い方を覚えていこうね！' },
+  { id: 'smile', label: 'にっこり', text: 'その調子！ 上手上手〜♪' },
+  { id: 'gentle', label: '微笑み', text: 'カードを選んで、敵に使ってみよう。\n使えるカードは手札の中で光っているよ。' },
+  { id: 'surprise', label: '驚き', text: 'えっ、もう倒しちゃったの！？' },
+  { id: 'trouble', label: '困り', text: 'うーん……エナジーが足りないみたい。' },
+  { id: 'angry', label: 'ぷんすか', text: 'もうっ、ちゃんと説明を聞いてよね！' },
+  { id: 'wink', label: 'ウインク', text: 'ここだけの話、強いカードは早めに集めるのがコツだよ☆' },
+]
+
 const LAYOUTS: { id: Layout; label: string }[] = [
   { id: 'single', label: '1人（左）' },
   { id: 'duo', label: '掛け合い（左右）' },
@@ -35,17 +46,19 @@ const LAYOUTS: { id: Layout; label: string }[] = [
 
 export function DialogueLabScreen({ onBack }: { onBack: () => void }) {
   const [layout, setLayout] = useState<Layout>('duo')
+  const [expression, setExpression] = useState('normal')
   const showLog = layout === 'log'
   const scene: Layout = showLog ? 'duo' : layout
+  const tsukasa = TSUKASA_EXPRESSIONS.find(item => item.id === expression) ?? TSUKASA_EXPRESSIONS[0]
 
   // 場面ごとの立ち絵と、今話している人。
   const left = scene === 'tutorial' ? null : { id: 'default', name: 'セラ' }
   const right = scene === 'duo' ? { id: 'striker_shion', name: 'シオン' } : null
-  const center = scene === 'tutorial' ? { id: 'default', name: 'セラ' } : null
+  const center = scene === 'tutorial' ? { id: `tsukasa_${tsukasa.id}`, name: 'つかさ' } : null
   const speaking: Line = scene === 'duo'
     ? LOG_LINES[1]
     : scene === 'tutorial'
-      ? { speaker: 'セラ', side: 'center', text: 'カードを選んで、敵に使ってみよう。\n使えるカードは手札の中で光っているよ。' }
+      ? { speaker: 'つかさ', side: 'center', text: tsukasa.text }
       : { speaker: 'セラ', side: 'left', text: '光を刻む剣、ちゃんと受け継いだよ。……見ててね、師匠。' }
 
   return (
@@ -84,7 +97,6 @@ export function DialogueLabScreen({ onBack }: { onBack: () => void }) {
         {center && (
           <div className="dlg__actor dlg__actor--center" style={liftStyle(center.id)}>
             <img src={`/assets/standing/${center.id}.png`} alt="" draggable={false} />
-            <span className="dlg__note">※ 正面向きの描きおろし（表情差分あり）を想定</span>
           </div>
         )}
 
@@ -122,6 +134,16 @@ export function DialogueLabScreen({ onBack }: { onBack: () => void }) {
             type="button"
             className={item.id === layout ? 'is-on' : ''}
             onClick={() => setLayout(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+        {layout === 'tutorial' && TSUKASA_EXPRESSIONS.map(item => (
+          <button
+            key={item.id}
+            type="button"
+            className={item.id === expression ? 'is-on' : ''}
+            onClick={() => setExpression(item.id)}
           >
             {item.label}
           </button>
