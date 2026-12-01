@@ -11,6 +11,13 @@
   background: url('/assets/backgrounds/battle/battle_forest.png') center / cover no-repeat;
   image-rendering: pixelated;
 }
+/* 画面転換中は戦闘画面へのカーソル（ホバーの説明）やクリックを受け止める。 */
+.tutorial-battle__blocker {
+  position: absolute;
+  inset: 0;
+  z-index: 8940;
+  cursor: default;
+}
 .tutorial-battle--error {
   display: flex;
   flex-direction: column;

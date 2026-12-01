@@ -88,6 +88,10 @@
 }
 /* 話していない方は暗くする（位置や大きさは変えない。二人の大きさの差に見えないように）。 */
 .dlg__actor.is-listening { filter: brightness(.5) saturate(.7); }
+/* まだ名乗っていない人は真っ黒の影（暗い背景でも形が分かるよう、ふちだけうっすら明るくする）。 */
+.dlg__actor.is-silhouette img {
+  filter: brightness(0) drop-shadow(0 0 2px rgba(255, 255, 255, .35)) drop-shadow(0 6px 14px rgba(0, 0, 0, .55));
+}
 
 
 /* ---- 会話ウインドウ ---- */

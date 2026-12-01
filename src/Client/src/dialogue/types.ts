@@ -14,6 +14,8 @@ export type DialogueActor = {
   name: string
   /** 最初の表情（表情差分しか無い素材用。例: つかさは normal）。 */
   expression?: string
+  /** 真っ黒の影で出す（まだ名乗っていない人。名前は「？？？」などにする）。 */
+  silhouette?: boolean
 }
 
 export type DialogueLine = {

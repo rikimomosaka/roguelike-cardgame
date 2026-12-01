@@ -42,7 +42,7 @@ export function MainMenuScreen({
   const dialogue = useDialogue()
 
   // 初回ログイン: まだ答えていないアカウントには「戦い方を教えようか？」と聞く（docs/proposed-tutorial-script.md §6.6）。
-  // 「教えて！」→ チュートリアルへ、「大丈夫」→ もう聞かない（メインメニューの「チュートリアル」からいつでも始められる）。
+  // 「やる！」→ チュートリアルへ、「大丈夫」→ もう聞かない（メインメニューの「チュートリアル」からいつでも始められる）。
   useEffect(() => {
     if (!accountId || !onTutorial || tutorialOfferChecked.has(accountId)) return
     tutorialOfferChecked.add(accountId)

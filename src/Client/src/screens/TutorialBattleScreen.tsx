@@ -67,6 +67,8 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
   const [focus, setFocus] = useState<{ selector: string; mode: 'talk' | 'wait' } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [shutter, setShutter] = useState<'closing' | 'opening' | null>(null)
+  // 画面転換から最初の説明が出るまでは、戦闘画面にカーソルを当てても説明（能力など）を出さない。
+  const [inputBlocked, setInputBlocked] = useState(false)
   const [listWindowOpen, setListWindowOpen] = useState(false)
 
   const waitingRef = useRef<Waiting | null>(null)
@@ -208,6 +210,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       setSnapshot(started)
       await talk(tutorialRows('0-1', '0-4'))
       // 画面転換: シャッターを閉じ、裏で戦闘画面に切り替えてから開く。
+      setInputBlocked(true)
       setShutter('closing')
       await sleep(SHUTTER_CLOSE_MS)
       setBattleShown(true)
@@ -216,6 +219,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       await sleep(SHUTTER_OPEN_MS)
       setShutter(null)
       await waitIdle(() => true)
+      setInputBlocked(false)
       for (const segment of tutorialSegments('1-1', '3-7')) {
         if (cancelled) return
         await talk(segment.rows)
@@ -231,7 +235,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       }
       await outcomeRef.current!.promise
       if (cancelled) return
-      await talk(tutorialRows('4-1', '4-4'))
+      await talk(tutorialRows('4-1', '4-5'))
       await exit(true)
     }
     run().catch(e => {
@@ -273,6 +277,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       ) : (
         <div className="tutorial-battle__backdrop" aria-hidden="true" />
       )}
+      {inputBlocked && <div className="tutorial-battle__blocker" aria-hidden="true" data-testid="tutorial-blocker" />}
       {shutter && (
         <div className={`tutorial-shutter tutorial-shutter--${shutter}`} aria-hidden="true">
           <div className="tutorial-shutter__half tutorial-shutter__half--left" />

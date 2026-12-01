@@ -6,7 +6,7 @@ import { useDialogue, type DialogueApi } from './DialogueContext'
 import { DIALOGUE_CHAR_MS, DIALOGUE_FAST_HOLD_MS } from './DialogueLayer'
 import { stageAt } from './stage'
 import type { DialogueResult, DialogueScene } from './types'
-import { TUTORIAL_BATTLE_ROWS, tutorialScene } from './scripts/tutorialBattle'
+import { TUTORIAL_BATTLE_ROWS, TUTORIAL_OFFER_SCENE, tutorialScene } from './scripts/tutorialBattle'
 
 const SERA = { id: 'default', name: 'セラ' }
 const SHION = { id: 'striker_shion', name: 'シオン' }
@@ -187,13 +187,20 @@ describe('立ち絵の配置', () => {
 })
 
 describe('チュートリアルの台本', () => {
-  it('台本の表の全行（51 行）と、行の範囲からのシーンを持つ', () => {
-    expect(TUTORIAL_BATTLE_ROWS).toHaveLength(51)
+  it('台本の表の全行（52 行）と、行の範囲からのシーンを持つ', () => {
+    expect(TUTORIAL_BATTLE_ROWS).toHaveLength(52)
     const intro = tutorialScene('0-1', '0-4')
     expect(intro.lines).toHaveLength(4)
     expect(intro.cast.center?.id).toBe('tsukasa')
     expect(intro.skipConfirm).toBeTruthy()
     expect(intro.lines[3].text).toContain('\n')
     expect(() => tutorialScene('9-9')).toThrow()
+  })
+
+  it('初回の声かけでは、まだ名乗っていないので影と「？？？」で出す', () => {
+    setup()
+    startScene(TUTORIAL_OFFER_SCENE)
+    expect(document.querySelector('.dlg__actor--center')?.classList.contains('is-silhouette')).toBe(true)
+    expect(document.querySelector('.dlg__name')?.textContent).toBe('？？？')
   })
 })

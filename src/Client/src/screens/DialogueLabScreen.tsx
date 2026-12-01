@@ -46,7 +46,7 @@ const SCENES: { label: string; scene: () => DialogueScene }[] = [
   { label: '掛け合い（左右）', scene: () => DUO },
   { label: 'チュートリアル はじまり', scene: () => tutorialScene('0-1', '0-4') },
   { label: 'チュートリアル 1ターン目', scene: () => tutorialScene('1-1', '1-5') },
-  { label: 'チュートリアル おわり', scene: () => tutorialScene('4-1', '4-4') },
+  { label: 'チュートリアル おわり', scene: () => tutorialScene('4-1', '4-5') },
   { label: '選択肢（初回）', scene: () => TUTORIAL_OFFER_SCENE },
   { label: '表情', scene: () => EXPRESSIONS },
 ]

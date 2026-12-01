@@ -196,7 +196,7 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
         return (
           <div
             key={side}
-            className={`dlg__actor dlg__actor--${side}${listening ? ' is-listening' : ''}${side === 'center' && centerAside ? ' is-aside' : ''}`}
+            className={`dlg__actor dlg__actor--${side}${listening ? ' is-listening' : ''}${side === 'center' && centerAside ? ' is-aside' : ''}${actor.silhouette ? ' is-silhouette' : ''}`}
             style={{ bottom: `${actorBottom(actor.id)}px` }}
             data-actor={actor.id}
           >

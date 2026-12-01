@@ -25,6 +25,7 @@
 - 二人以上いる時は、話していない方を暗くする（位置・大きさは変えない）。名前の札は話す人の側に寄せる（中央は左）。
 - 顔の高さをそろえるため、キャラごとに持ち上げ量を持つ（シオン 84px、`dialogue/stage.ts`）。
 - 行の `expression` で表情を替え、以降の行に引き継ぐ。行の `actor` でその位置の人を入れ替えられる。
+- 配役の `silhouette: true` は立ち絵を真っ黒の影で出す（まだ名乗っていない人。名前は「？？？」などにする。初回ログインの声かけで使う）。
 
 ## 3.1 注目（チュートリアルの説明）
 
@@ -45,7 +46,7 @@ type DialogueScene = {
   lines: { side: 'left' | 'right' | 'center'; text: string; expression?: string; actor?: Actor; choices?: { id: string; label: string }[] }[]
   skipConfirm?: string
 }
-type Actor = { id: string; name: string; expression?: string }
+type Actor = { id: string; name: string; expression?: string; silhouette?: boolean }
 ```
 
 - 台詞の改行は `\n`。それ以外はウインドウの幅で折り返す。

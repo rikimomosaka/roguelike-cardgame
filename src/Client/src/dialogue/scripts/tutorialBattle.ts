@@ -68,7 +68,8 @@ export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
   { id: "4-1", focus: null, expression: "smile", text: "やったー！ 大勝利だよ！", band: null },
   { id: "4-2", focus: null, expression: "gentle", text: "敵の予告を見て、コンボを繋げて、攻めと守りを両立。これが戦いの基本だよ。", band: null },
   { id: "4-3", focus: null, expression: "wink", text: "本番ではキャラごとに得意なことが違うから、いろいろ試してみてね。", band: null },
-  { id: "4-4", focus: null, expression: "normal", text: "それじゃあ、いってらっしゃい！", band: null },
+  { id: "4-4", focus: null, expression: "gentle", text: "このチュートリアルは、メインメニューの「チュートリアル」からいつでも見返せるよ。\n忘れちゃったら、また呼んでね！", band: null },
+  { id: "4-5", focus: null, expression: "normal", text: "それじゃあ、いってらっしゃい！", band: null },
 ]
 
 export const TUTORIAL_SKIP_CONFIRM = 'チュートリアルを終えて、メインメニューに戻る？'
@@ -87,23 +88,26 @@ export function tutorialScene(fromId: string, toId: string = fromId): DialogueSc
   }
 }
 
-/** 初回ログイン時の確認（§6.6）。choice: 'start' = 教えて！、'later' = 大丈夫。 */
+/** メインメニューで声をかける時のつかさ（まだ名乗っていないので、真っ黒の影で名前は「？？？」）。 */
+export const TSUKASA_UNKNOWN: DialogueActor = { ...TSUKASA, name: '？？？', silhouette: true }
+
+/** 初回ログイン時の確認（§6.6）。choice: 'start' = やる！、'later' = 大丈夫。 */
 export const TUTORIAL_OFFER_SCENE: DialogueScene = {
   id: 'tutorial-offer',
-  cast: { center: TSUKASA },
+  cast: { center: TSUKASA_UNKNOWN },
   lines: [
     {
       side: 'center',
       expression: 'normal',
-      text: 'はじめまして！ 戦い方を教えようか？',
-      choices: [{ id: 'start', label: '教えて！' }, { id: 'later', label: '大丈夫' }],
+      text: 'はじめましてかな？\nもしよかったらチュートリアル、やっていきませんか？',
+      choices: [{ id: 'start', label: 'やる！' }, { id: 'later', label: '大丈夫' }],
     },
   ],
 }
 
 export const TUTORIAL_LATER_SCENE: DialogueScene = {
   id: 'tutorial-later',
-  cast: { center: TSUKASA },
+  cast: { center: TSUKASA_UNKNOWN },
   lines: [{ side: 'center', expression: 'gentle', text: 'わかった！ メインメニューの「チュートリアル」からいつでも呼んでね。' }],
 }
 
