@@ -1,0 +1,107 @@
+/**
+ * バトルのチュートリアルの台本（docs/proposed-tutorial-script.md §6 の表をデータにしたもの、2026-12-01）。
+ * 行ごとに 注目する部品（focus）・表情・台詞・帯（操作待ちの案内）を持つ。言い回しの調整はこのファイルで行う。
+ * 注目の部品と待つ操作の結び付けはチュートリアルの戦闘（手順 3）で行う。
+ */
+import type { DialogueActor, DialogueScene } from '../types'
+
+export const TSUKASA: DialogueActor = { id: 'tsukasa', name: 'つかさ', expression: 'normal' }
+
+export type TutorialRow = {
+  id: string
+  /** 注目する画面の部品（台本の表の「注目」）。null は注目なし。 */
+  focus: string | null
+  expression: string
+  text: string
+  /** 操作待ちの帯。null はクリックで次へ進む行。 */
+  band: string | null
+}
+
+export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
+  { id: "0-1", focus: null, expression: "normal", text: "つかさだよ～！\nはじめまして！ 案内役の歌言つかさだよ。", band: null },
+  { id: "0-2", focus: null, expression: "smile", text: "これから一回、いっしょに戦ってみよ～！わからないことは教えてあげるから安心して！カードは得意なの！", band: null },
+  { id: "0-3", focus: null, expression: "wink", text: "今回はわたしが戦うから、あなたは指示役をお願いねっ！", band: null },
+  { id: "1-1", focus: "敵", expression: "gentle", text: "相手はホブゴブリンだね～！\n頭の上に出ているのが、このターンにしてくる行動だよ。", band: null },
+  { id: "1-2", focus: "敵の行動予告", expression: "gentle", text: "剣のマークは攻撃で、数字が受けるダメージの目安。\n盾のマークはブロック。このターン敵は 6 ダメージの攻撃と、ブロックをしてくるみたい。", band: null },
+  { id: "1-3", focus: "自分の HP", expression: "normal", text: "こっちがわたしの HP。\n0 になったら負けちゃうから気をつけてね。", band: null },
+  { id: "1-4", focus: "エナジー", expression: "normal", text: "左下の数字がエナジー。\nカードを使うとカード左上の使用コストの分だけ減って、ターンの最初に 3 まで戻るよ。", band: null },
+  { id: "1-5", focus: "手札の小突き", expression: "smile", text: "まずはカードを使ってみよう！ 「小突き」はコスト 0 だから、エナジーは減らないよ。", band: "「小突き」を使ってみよう" },
+  { id: "1-6", focus: "自分の上の予約表示", expression: "surprise", text: "いけー！「小突き」！ ……あれ、まだ当たってない？\nなーんて、実はアタックは\n「予約されて、最後にまとめて実行される」の。", band: null },
+  { id: "1-7", focus: "コンボの表示", expression: "gentle", text: "次はコンボ！ 前に使ったカードより元のコストが 1 大きいカードを使うと、コンボがつながるよ。", band: null },
+  { id: "1-8", focus: "手札の攻撃の基本", expression: "normal", text: "さっき使った「小突き」はコスト 0、だから次はコスト 1 の「攻撃の基本」。光っているカードがコンボをつなげられるカードだよ。", band: "「攻撃の基本」でコンボをつなげよう" },
+  { id: "1-9", focus: "エナジー", expression: "smile", text: "みてみて！エナジーが減ってない！ コンボがつながると、コストが 1 安くなるんだ～。", band: null },
+  { id: "1-10", focus: "手札の重い一撃", expression: "normal", text: "0、1 と来たから、次は 2！ 「重い一撃」で 3 コンボだよ。", band: "「重い一撃」で 3 コンボ！" },
+  { id: "1-11", focus: "コンボゲージ", expression: "surprise", text: "3 コンボ！ 下のゲージ、見て。ターン中の最大コンボが伸びるたびに、コンボゲージがたまっていくの。\nできるだけコンボを続けた方がお得ってことだね！コンボゲージは後で使うから覚えておいてね。", band: null },
+  { id: "1-12", focus: "敵の行動予告", expression: "trouble", text: "うーん、このままだと 6 ダメージ受けちゃう……。そんなときは「ブロック」！", band: null },
+  { id: "1-13", focus: "手札の防御の基本（1 枚目）", expression: "normal", text: "「防御の基本」でブロックを張ろう。ブロックの分だけ、受けるダメージを減らせるよ。", band: "「防御の基本」でブロックしよう" },
+  { id: "1-14", focus: "手札の防御の基本（2 枚目）", expression: "gentle", text: "コンボは途切れちゃうけど、守りも大事だからね。もう 1 枚使えば 8 ブロックで、6 ダメージを全部防げるね。", band: "もう 1 枚「防御の基本」を使おう" },
+  { id: "1-15", focus: "READY ボタン", expression: "normal", text: "エナジーを使い切ったね。最後に右下の「READY」でターンを終わらせよう。", band: "「READY」でターンを終えよう" },
+  { id: "1-16", focus: "敵の HP", expression: "smile", text: "やった！予約したアタックがまとめて当たったね！", band: null },
+  { id: "1-17", focus: "自分の HP", expression: "wink", text: "ふふん！相手の攻撃もブロックでノーダメージ。ブロックはターンをまたぐと消えるから、毎ターン張り直してね。", band: null },
+  { id: "1-18", focus: "敵のブロック", expression: "trouble", text: "相手もブロックを張ったね。相手のブロックは次に行動するまで残るから、こっちのアタックが先に削られちゃうよ。", band: null },
+  { id: "2-1", focus: "コンボゲージ", expression: "normal", text: "ターン開始！わたしの特性「声援」で、ターンの最初にコンボゲージが 1 増えるんだ。これでゲージは 4！", band: null },
+  { id: "2-2", focus: "敵の行動予告", expression: "surprise", text: "わっ、14 の突進と 6 の攻撃、合わせて 20 ダメージ！ 気合いを入れていこう。", band: null },
+  { id: "2-3", focus: "戦技ボタン", expression: "smile", text: "ゲージが 3 たまったから「戦技」が使えるよ。わたしの戦技「エール」は、1 枚引いて筋力が 1 つくの。", band: "「戦技」を使ってみよう" },
+  { id: "2-4", focus: "自分の筋力", expression: "gentle", text: "筋力があると、アタック 1 回ごとのダメージが増えるよ。カードも 1 枚増えたね。", band: null },
+  { id: "2-5", focus: "手札の牽制", expression: "normal", text: "まずは「牽制」。相手に「脱力」をつけると、相手のアタックが弱くなるの。", band: "「牽制」で相手を脱力させよう" },
+  { id: "2-6", focus: "敵の行動予告", expression: "smile", text: "見て！予告の数字が減った！ 合わせて 20 が 14 になったよ。", band: null },
+  { id: "2-7", focus: "手札の突破口", expression: "normal", text: "次は 1 の次の 2、「突破口」。これは相手に「脆弱」をつけるよ。", band: "「突破口」でコンボをつなげよう" },
+  { id: "2-8", focus: "敵の状態", expression: "wink", text: "脆弱がついた相手は、アタックで受けるダメージが 1.5 倍。\n予約したアタックは全部ターンの終わりに当たるから、今まで予約した分も強くなるんだよ。", band: null },
+  { id: "2-9", focus: "手札の抜き打ち", expression: "trouble", text: "次はコスト 3 のカードがほしいけど……ないね……。", band: null },
+  { id: "2-10", focus: "手札の抜き打ち", expression: "smile", text: "そんな時は「ワイルド」！ ワイルドのカードは、コストに関係なくコンボをつないで、ワイルドの次の 1 枚もつないでくれるの。", band: "「抜き打ち」でコンボをつなげよう" },
+  { id: "2-11", focus: "手札の攻撃の基本", expression: "normal", text: "だから次の「攻撃の基本」もコンボがつながって、コストも 1 安くなるよ。", band: "「攻撃の基本」で 4 コンボ！" },
+  { id: "2-12", focus: "コンボの表示", expression: "surprise", text: "すごい！ 4 コンボ！ コンボゲージもたくさんたまったね！", band: null },
+  { id: "2-13", focus: "手札の防御の基本", expression: "gentle", text: "残りのエナジーで守りを固めよう。", band: "「防御の基本」でブロックしよう" },
+  { id: "2-14", focus: "手札の身構え", expression: "normal", text: "「身構え」はコスト 0 のブロック。これで 7 ブロック。", band: "「身構え」でブロックを重ねよう" },
+  { id: "2-15", focus: "自分の HP", expression: "trouble", text: "14 ダメージに 7 ブロックだから、7 ダメージは受けちゃう。全部防げない時は、どこまで受けるかを考えるのも大事だよ。", band: null },
+  { id: "2-16", focus: "READY ボタン", expression: "gentle", text: "準備ができたら READY！", band: "「READY」でターンを終えよう" },
+  { id: "2-17", focus: "敵の HP", expression: "surprise", text: "すごいダメージ！ 脆弱の 1.5 倍、効いてるね。", band: null },
+  { id: "2-18", focus: "自分の HP", expression: "trouble", text: "いたた……でもこのくらいなら平気！", band: null },
+  { id: "3-1", focus: "コンボゲージ", expression: "smile", text: "ゲージが 5 を超えたよ！ 「奥義」が使える！", band: null },
+  { id: "3-2", focus: "奥義ボタン", expression: "wink", text: "わたしの奥義「アンコール」、いっくよー！", band: "「奥義」を使おう" },
+  { id: "3-3", focus: "敵の HP", expression: "surprise", text: "あとちょっと！ 最初のターンと同じ、0→1→2 のコンボで決めよう。", band: null },
+  { id: "3-4", focus: "手札の小突き", expression: "normal", text: "まずは小突き。", band: "「小突き」を使おう" },
+  { id: "3-5", focus: "手札の攻撃の基本", expression: "normal", text: "次は攻撃の基本。", band: "「攻撃の基本」でつなげよう" },
+  { id: "3-6", focus: "手札の重い一撃", expression: "smile", text: "最後に重い一撃！", band: "「重い一撃」で 3 コンボ！" },
+  { id: "3-7", focus: "READY ボタン", expression: "wink", text: "READY でフィニッシュ！", band: "「READY」でフィニッシュ！" },
+  { id: "4-1", focus: null, expression: "smile", text: "やったー！ 大勝利だよ！", band: null },
+  { id: "4-2", focus: null, expression: "gentle", text: "敵の予告を見て、コンボを繋げて、攻めと守りを両立。これが戦いの基本だよ。", band: null },
+  { id: "4-3", focus: null, expression: "wink", text: "本番ではキャラごとに得意なことが違うから、いろいろ試してみてね。", band: null },
+  { id: "4-4", focus: null, expression: "normal", text: "それじゃあ、いってらっしゃい！", band: null },
+]
+
+export const TUTORIAL_SKIP_CONFIRM = 'チュートリアルを終えて、メインメニューに戻る？'
+
+/** 台本の行（id の範囲）を、つかさが中央に立つ会話シーンにする。 */
+export function tutorialScene(fromId: string, toId: string = fromId): DialogueScene {
+  const from = TUTORIAL_BATTLE_ROWS.findIndex(row => row.id === fromId)
+  const to = TUTORIAL_BATTLE_ROWS.findIndex(row => row.id === toId)
+  if (from < 0 || to < from) throw new Error(`unknown tutorial rows ${fromId}..${toId}`)
+  return {
+    id: `tutorial-${fromId}-${toId}`,
+    cast: { center: TSUKASA },
+    skipConfirm: TUTORIAL_SKIP_CONFIRM,
+    lines: TUTORIAL_BATTLE_ROWS.slice(from, to + 1)
+      .map(row => ({ side: 'center' as const, expression: row.expression, text: row.text })),
+  }
+}
+
+/** 初回ログイン時の確認（§6.6）。choice: 'start' = 教えて！、'later' = 大丈夫。 */
+export const TUTORIAL_OFFER_SCENE: DialogueScene = {
+  id: 'tutorial-offer',
+  cast: { center: TSUKASA },
+  lines: [
+    {
+      side: 'center',
+      expression: 'normal',
+      text: 'はじめまして！ 戦い方を教えようか？',
+      choices: [{ id: 'start', label: '教えて！' }, { id: 'later', label: '大丈夫' }],
+    },
+  ],
+}
+
+export const TUTORIAL_LATER_SCENE: DialogueScene = {
+  id: 'tutorial-later',
+  cast: { center: TSUKASA },
+  lines: [{ side: 'center', expression: 'gentle', text: 'わかった！ メインメニューの「チュートリアル」からいつでも呼んでね。' }],
+}

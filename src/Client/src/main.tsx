@@ -12,6 +12,7 @@ import { AccountProvider } from './context/AccountContext'
 import { TooltipHost } from './components/Tooltip'
 import { AudioProvider } from './audio'
 import { PresentationProvider } from './presentation'
+import { DialogueProvider } from './dialogue'
 
 const DESIGN_W = 1280
 const DESIGN_H = 720
@@ -55,7 +56,10 @@ createRoot(document.getElementById('root')!).render(
         <PresentationProvider>
           <TooltipHost>
             <AppStage>
-              <App />
+              {/* 会話ウインドウはゲーム画面（舞台）の中に重ねるので、舞台の内側に置く。 */}
+              <DialogueProvider>
+                <App />
+              </DialogueProvider>
             </AppStage>
           </TooltipHost>
         </PresentationProvider>

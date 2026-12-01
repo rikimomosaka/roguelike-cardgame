@@ -1,0 +1,230 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { actorBottom, speakerName, stageAt, standingSrc } from './stage'
+import type { DialogueLogEntry, DialogueResult, DialogueScene } from './types'
+import './Dialogue.css'
+
+/** 1 文字を出す間隔（ms）。 */
+export const DIALOGUE_CHAR_MS = 32
+/** 早送り中、全文が出てから次の行へ進むまで（ms）。 */
+export const DIALOGUE_FAST_HOLD_MS = 280
+
+type Props = {
+  scene: DialogueScene
+  /** これまでの台詞（ログ）。 */
+  log: readonly DialogueLogEntry[]
+  /** 行を表示し始めた時に呼ばれる（ログに足す）。 */
+  onLine: (entry: DialogueLogEntry) => void
+  onFinish: (result: DialogueResult) => void
+}
+
+/**
+ * 会話ウインドウ（ギャルゲー風）。画面全体を覆って下の操作とキー入力を止める。
+ * クリック / Enter / Space: 文字送り（表示中なら全文を出す、出し終えていれば次の行）。
+ * 右上: 早送り（押している間の Ctrl と同じ。全文を即表示して自動で進む）・SKIP（シーンを終える）。左上: LOG。
+ */
+export function DialogueLayer({ scene, log, onLine, onFinish }: Props) {
+  const [index, setIndex] = useState(0)
+  const [shown, setShown] = useState(0)
+  const [fastToggle, setFastToggle] = useState(false)
+  const [ctrlHeld, setCtrlHeld] = useState(false)
+  const [logOpen, setLogOpen] = useState(false)
+  const [confirmingSkip, setConfirmingSkip] = useState(false)
+  const finishedRef = useRef(false)
+  const loggedRef = useRef(-1)
+
+  const line = scene.lines[index]
+  const fullLength = line?.text.length ?? 0
+  const fast = fastToggle || ctrlHeld
+  // 早送り中は全文を出す。
+  const visible = fast ? fullLength : shown
+  const typing = visible < fullLength
+  const staged = useMemo(() => stageAt(scene, index), [scene, index])
+  const name = speakerName(scene, index)
+  const choices = line?.choices?.length ? line.choices : null
+  // 選択肢を選ぶまで（または確認を出している間・ログを開いている間）は文字送り・早送りで進めない。
+  const blocked = logOpen || confirmingSkip || (choices !== null && !typing)
+
+  const finish = useCallback((result: DialogueResult) => {
+    if (finishedRef.current) return
+    finishedRef.current = true
+    onFinish(result)
+  }, [onFinish])
+
+  // 台詞が無いシーンはすぐ終える。
+  useEffect(() => {
+    if (scene.lines.length === 0) finish({ status: 'done' })
+  }, [scene, finish])
+
+  // 行を出し始めたらログに残す（同じ行を二度残さない）。
+  useEffect(() => {
+    if (!line || loggedRef.current === index) return
+    loggedRef.current = index
+    onLine({ name, side: line.side, text: line.text })
+  }, [index, line, name, onLine])
+
+  const advance = useCallback(() => {
+    if (finishedRef.current || !line) return
+    if (visible < line.text.length) {
+      setShown(line.text.length)
+      return
+    }
+    if (blocked) return
+    if (index >= scene.lines.length - 1) {
+      finish({ status: 'done' })
+      return
+    }
+    setIndex(index + 1)
+    setShown(0)
+  }, [blocked, finish, index, line, scene.lines.length, visible])
+
+  const requestSkip = useCallback(() => {
+    if (scene.skipConfirm) setConfirmingSkip(true)
+    else finish({ status: 'skipped' })
+  }, [finish, scene.skipConfirm])
+
+  // 文字送り。
+  useEffect(() => {
+    if (!typing) return
+    const timer = window.setTimeout(() => setShown(value => value + 1), DIALOGUE_CHAR_MS)
+    return () => window.clearTimeout(timer)
+  }, [typing, shown])
+
+  // 早送り中は、出し終えたら自動で次へ。
+  useEffect(() => {
+    if (!fast || typing || blocked) return
+    const timer = window.setTimeout(advance, DIALOGUE_FAST_HOLD_MS)
+    return () => window.clearTimeout(timer)
+  }, [fast, typing, blocked, advance])
+
+  // 会話中のキー入力は会話だけが受け取る（下の画面のショートカットを止める）。
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      event.stopPropagation()
+      if (event.key === 'Control') {
+        setCtrlHeld(true)
+        // 早送りをやめた時に文字送りが途中へ戻らないよう、全文を出したことにする。
+        setShown(fullLength)
+        return
+      }
+      if (logOpen || confirmingSkip) {
+        if (event.key === 'Escape') {
+          setLogOpen(false)
+          setConfirmingSkip(false)
+        }
+        event.preventDefault()
+        return
+      }
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        if (!event.repeat) advance()
+      }
+    }
+    const onKeyUp = (event: KeyboardEvent) => {
+      event.stopPropagation()
+      if (event.key === 'Control') setCtrlHeld(false)
+    }
+    const onBlur = () => setCtrlHeld(false)
+    window.addEventListener('keydown', onKeyDown, true)
+    window.addEventListener('keyup', onKeyUp, true)
+    window.addEventListener('blur', onBlur)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true)
+      window.removeEventListener('keyup', onKeyUp, true)
+      window.removeEventListener('blur', onBlur)
+    }
+  }, [advance, logOpen, confirmingSkip, fullLength])
+
+  if (!line) return null
+  const onStage = Object.values(staged).filter(Boolean).length
+
+  return (
+    <div className="dlg" role="dialog" aria-modal="true" aria-label="会話" data-testid="dialogue-layer">
+      <div className="dlg__dim" />
+      {/* 画面のどこをクリックしても文字送り（ボタン・ログの上は除く）。 */}
+      <button type="button" className="dlg__advance" aria-label="次へ" onClick={advance} />
+
+      <div className="dlg__corner dlg__corner--left">
+        <button type="button" className={`dlg__btn${logOpen ? ' is-on' : ''}`} onClick={() => setLogOpen(open => !open)}>LOG</button>
+      </div>
+      <div className="dlg__corner dlg__corner--right">
+        <button
+          type="button"
+          className={`dlg__btn${fastToggle ? ' is-on' : ''}`}
+          aria-pressed={fastToggle}
+          onClick={() => {
+            setFastToggle(on => !on)
+            setShown(fullLength)
+          }}
+        >
+          ▶▶ 早送り
+        </button>
+        <button type="button" className="dlg__btn" onClick={requestSkip}>SKIP ▶|</button>
+      </div>
+
+      {(['left', 'right', 'center'] as const).map(side => {
+        const actor = staged[side]
+        if (!actor) return null
+        // 二人以上いる時だけ、話していない方を暗くする。
+        const listening = side !== line.side && onStage > 1
+        return (
+          <div
+            key={side}
+            className={`dlg__actor dlg__actor--${side}${listening ? ' is-listening' : ''}`}
+            style={{ bottom: `${actorBottom(actor.id)}px` }}
+            data-actor={actor.id}
+          >
+            <img src={standingSrc(actor.id, actor.expression)} alt="" draggable={false} />
+          </div>
+        )
+      })}
+
+      <div className={`dlg__window dlg__window--${line.side}`}>
+        {name && <div className="dlg__name">{name}</div>}
+        <p className="dlg__text" data-testid="dialogue-text">{line.text.slice(0, visible)}</p>
+        {!typing && !choices && <span className="dlg__next" aria-hidden="true">▼</span>}
+      </div>
+
+      {choices && !typing && (
+        <div className="dlg__choices" role="group" aria-label="選択肢">
+          {choices.map(choice => (
+            <button
+              key={choice.id}
+              type="button"
+              className="dlg__choice"
+              onClick={() => finish({ status: 'done', choice: choice.id })}
+            >
+              {choice.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {confirmingSkip && (
+        <div className="dlg__confirm" role="alertdialog" aria-label="スキップの確認">
+          <p>{scene.skipConfirm}</p>
+          <div className="dlg__confirm-actions">
+            <button type="button" className="dlg__btn" onClick={() => finish({ status: 'skipped' })}>はい</button>
+            <button type="button" className="dlg__btn" onClick={() => setConfirmingSkip(false)}>いいえ</button>
+          </div>
+        </div>
+      )}
+
+      {logOpen && (
+        <div className="dlg__log" role="region" aria-label="会話のログ">
+          <div className="dlg__log-head">
+            <span>LOG</span>
+            <button type="button" className="dlg__btn" onClick={() => setLogOpen(false)}>閉じる ×</button>
+          </div>
+          <ol className="dlg__log-list">
+            {log.map((entry, i) => (
+              <li key={i} className={`dlg__log-line dlg__log-line--${entry.side}`}>
+                <b>{entry.name}</b>
+                <span>{entry.text}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </div>
+  )
+}
