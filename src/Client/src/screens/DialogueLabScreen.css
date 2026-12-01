@@ -72,33 +72,36 @@
 }
 
 /* ---- 立ち絵 ---- */
+/*
+ * 立ち絵（200×290 のドット絵）を 3 倍の 600×870 で出す。どのキャラも同じ縮尺・同じ足元の高さにそろえる
+ * （頭の大きさは素材の段階でそろえてある）。下半身は画面の外へ出してよい。会話ウインドウはその手前に重なる。
+ */
 .dlg__actor {
   position: absolute;
-  /* 足元は会話ウインドウの後ろに隠れる（ギャルゲー風）。 */
-  bottom: 26px;
+  bottom: -190px;
   z-index: 1;
-  transition: filter .2s ease, transform .2s ease;
+  width: 600px;
+  transition: filter .2s ease;
 }
 .dlg__actor img {
   display: block;
-  width: 400px;
+  width: 600px;
   height: auto;
   image-rendering: pixelated;
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .55));
 }
-/* 左: プレイヤー側の向き（右向き）のまま。 */
-.dlg__actor--left { left: 7%; }
+/* 左: プレイヤー側の向き（右向き）のまま。画面の左寄りに立ち、相手の方を向く。 */
+.dlg__actor--left { left: 2%; }
 /* 右: 左右反転して相手（左）の方を向く。反転に耐えないキャラは差分の絵を使う。 */
-.dlg__actor--right { right: 7%; }
+.dlg__actor--right { right: 2%; }
 .dlg__actor--right img { transform: scaleX(-1); }
 /* 中央: チュートリアルなど、こちらを向く描きおろし。 */
 .dlg__actor--center {
   left: 50%;
   transform: translateX(-50%);
 }
-/* 話していない方は少し暗く・小さく下げる。 */
-.dlg__actor.is-listening { filter: brightness(.5) saturate(.7); transform: translateY(8px) scale(.97); }
-.dlg__actor--center.is-listening { transform: translateX(-50%) translateY(8px) scale(.97); }
+/* 話していない方は暗くする（位置や大きさは変えない。二人の大きさの差に見えないように）。 */
+.dlg__actor.is-listening { filter: brightness(.5) saturate(.7); }
 
 .dlg__note {
   position: absolute;

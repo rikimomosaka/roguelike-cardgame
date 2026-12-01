@@ -19,6 +19,13 @@ const LOG_LINES: Line[] = [
   { speaker: 'セラ', side: 'left', text: 'うん、行こう！' },
 ]
 
+/**
+ * 立ち絵の持ち上げ量（px）。会話では顔の高さがそろって見えるように、キャラごとに上下をずらす
+ * （シオンは腰を落とした構えなので、足元でそろえると頭が下がりすぎる）。
+ */
+const ACTOR_LIFT: Record<string, number> = { default: 0, striker_shion: 84 }
+const liftStyle = (id: string) => ({ bottom: `${-190 + (ACTOR_LIFT[id] ?? 0)}px` })
+
 const LAYOUTS: { id: Layout; label: string }[] = [
   { id: 'single', label: '1人（左）' },
   { id: 'duo', label: '掛け合い（左右）' },
@@ -65,17 +72,17 @@ export function DialogueLabScreen({ onBack }: { onBack: () => void }) {
 
         {/* 立ち絵: 左（右向き）・右（左右反転で左向き）・中央（正面の描きおろし） */}
         {left && (
-          <div className={`dlg__actor dlg__actor--left${speaking.side !== 'left' && right ? ' is-listening' : ''}`}>
+          <div className={`dlg__actor dlg__actor--left${speaking.side !== 'left' && right ? ' is-listening' : ''}`} style={liftStyle(left.id)}>
             <img src={`/assets/standing/${left.id}.png`} alt="" draggable={false} />
           </div>
         )}
         {right && (
-          <div className={`dlg__actor dlg__actor--right${speaking.side !== 'right' ? ' is-listening' : ''}`}>
+          <div className={`dlg__actor dlg__actor--right${speaking.side !== 'right' ? ' is-listening' : ''}`} style={liftStyle(right.id)}>
             <img src={`/assets/standing/${right.id}.png`} alt="" draggable={false} />
           </div>
         )}
         {center && (
-          <div className="dlg__actor dlg__actor--center">
+          <div className="dlg__actor dlg__actor--center" style={liftStyle(center.id)}>
             <img src={`/assets/standing/${center.id}.png`} alt="" draggable={false} />
             <span className="dlg__note">※ 正面向きの描きおろし（表情差分あり）を想定</span>
           </div>
