@@ -25,6 +25,7 @@ builder.Services.Configure<DataStorageOptions>(
 
 builder.Services.AddSingleton<IAccountRepository, FileAccountRepository>();
 builder.Services.AddSingleton<IAudioSettingsRepository, FileAudioSettingsRepository>();
+builder.Services.AddSingleton<ITutorialProgressRepository, FileTutorialProgressRepository>();
 builder.Services.AddSingleton<ISaveRepository, FileSaveRepository>();
 builder.Services.AddSingleton<IHistoryRepository, FileHistoryRepository>();
 builder.Services.AddSingleton<IBestiaryRepository, FileBestiaryRepository>();

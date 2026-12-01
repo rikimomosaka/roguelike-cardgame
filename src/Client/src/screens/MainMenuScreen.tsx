@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import { getCurrentRun } from '../api/runs'
+import { declineTutorial, getTutorialStatus } from '../api/tutorial'
 import type { RunSnapshotDto } from '../api/types'
 import { Button } from '../components/Button'
 import { useAccount } from '../context/AccountContext'
+import { useDialogue } from '../dialogue'
+import { TUTORIAL_LATER_SCENE, TUTORIAL_OFFER_SCENE } from '../dialogue/scripts/tutorialBattle'
 import './MainMenuScreen.css'
 
 type Props = {
@@ -17,6 +20,9 @@ type Props = {
 }
 
 type ComingSoonKind = 'multi' | null
+
+/** このアプリの起動中に、初回の「戦い方を教えようか？」を確かめたアカウント（メインメニューに戻るたびに聞かない）。 */
+const tutorialOfferChecked = new Set<string>()
 
 export function MainMenuScreen({
   onOpenSettings,
@@ -33,6 +39,30 @@ export function MainMenuScreen({
   const [singleDialog, setSingleDialog] = useState(false)
   const [runLookup, setRunLookup] = useState<'loading' | 'ready' | 'error'>('loading')
   const [transitioning, setTransitioning] = useState(false)
+  const dialogue = useDialogue()
+
+  // 初回ログイン: まだ答えていないアカウントには「戦い方を教えようか？」と聞く（docs/proposed-tutorial-script.md §6.6）。
+  // 「教えて！」→ チュートリアルへ、「大丈夫」→ もう聞かない（メインメニューの「チュートリアル」からいつでも始められる）。
+  useEffect(() => {
+    if (!accountId || !onTutorial || tutorialOfferChecked.has(accountId)) return
+    tutorialOfferChecked.add(accountId)
+    void (async () => {
+      try {
+        const status = await getTutorialStatus(accountId)
+        if (status.offered || status.completed) return
+        const result = await dialogue.play(TUTORIAL_OFFER_SCENE)
+        if (result.choice === 'start') {
+          onTutorial()
+          return
+        }
+        await declineTutorial(accountId).catch(() => undefined)
+        await dialogue.play(TUTORIAL_LATER_SCENE)
+      } catch {
+        // 確かめられなかった時は聞かない（次に起動した時にまた確かめる）。
+        tutorialOfferChecked.delete(accountId)
+      }
+    })()
+  }, [accountId, onTutorial, dialogue])
 
   useEffect(() => {
     if (!accountId) return

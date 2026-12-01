@@ -105,11 +105,12 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
     return () => window.clearInterval(timer)
   }, [dialogue])
 
-  const exit = useCallback(async () => {
+  // completed: 最後まで終えた（勝って、おわりの会話まで見た）。サーバーが済みとして記録する。
+  const exit = useCallback(async (completed = false) => {
     if (exitedRef.current) return
     exitedRef.current = true
     setBand(null)
-    try { await finishTutorial(accountId) } catch { /* 片付けに失敗しても戻る（次の開始で作り直す） */ }
+    try { await finishTutorial(accountId, completed) } catch { /* 片付けに失敗しても戻る（次の開始で作り直す） */ }
     setBattleRunSlot(null)
     onExit()
   }, [accountId, onExit, setBand])
@@ -231,7 +232,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       await outcomeRef.current!.promise
       if (cancelled) return
       await talk(tutorialRows('4-1', '4-4'))
-      await exit()
+      await exit(true)
     }
     run().catch(e => {
       if (cancelled) return

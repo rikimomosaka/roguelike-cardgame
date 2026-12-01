@@ -80,6 +80,55 @@ public class TutorialControllerTests : IClassFixture<TempDataFactory>
     }
 
     [Fact]
+    public async Task Status_tracks_offer_and_completion_only_after_a_win()
+    {
+        _factory.ResetData();
+        var client = await ClientForAsync("tutorial-c");
+
+        async Task<(bool offered, bool completed)> StatusAsync()
+        {
+            var json = await client.GetFromJsonAsync<JsonElement>("/api/v1/tutorial/status");
+            return (json.GetProperty("offered").GetBoolean(), json.GetProperty("completed").GetBoolean());
+        }
+
+        // 初回: まだ聞いていない。
+        Assert.Equal((false, false), await StatusAsync());
+        // 「大丈夫」と答えたら、もう聞かない（済みではない）。
+        (await client.PostAsync("/api/v1/tutorial/decline", content: null)).EnsureSuccessStatusCode();
+        Assert.Equal((true, false), await StatusAsync());
+
+        // 勝たずに completed を送っても済みにしない（途中でやめた時）。
+        (await client.PostAsync("/api/v1/tutorial/start", content: null)).EnsureSuccessStatusCode();
+        (await client.SendAsync(Tutorial(HttpMethod.Post, "/api/v1/runs/current/battle/start", new { }))).EnsureSuccessStatusCode();
+        (await client.PostAsJsonAsync("/api/v1/tutorial/finish", new { completed = true })).EnsureSuccessStatusCode();
+        Assert.Equal((true, false), await StatusAsync());
+
+        // 勝った後に終えたら済み。
+        (await client.PostAsync("/api/v1/tutorial/start", content: null)).EnsureSuccessStatusCode();
+        (await client.SendAsync(Tutorial(HttpMethod.Post, "/api/v1/runs/current/battle/start", new { }))).EnsureSuccessStatusCode();
+        var sessions = _factory.Services.GetRequiredService<BattleSessionStore>();
+        var key = RunSlots.TutorialKey("tutorial-c");
+        Assert.True(sessions.TryGet(key, out var session));
+        sessions.Set(key, session with
+        {
+            State = session.State with { Outcome = RoguelikeCardGame.Core.Battle.State.BattleOutcome.Victory },
+        });
+        (await client.PostAsJsonAsync("/api/v1/tutorial/finish", new { completed = true })).EnsureSuccessStatusCode();
+        Assert.Equal((true, true), await StatusAsync());
+    }
+
+    [Fact]
+    public async Task Starting_the_tutorial_counts_as_answering_the_offer()
+    {
+        _factory.ResetData();
+        var client = await ClientForAsync("tutorial-d");
+        (await client.PostAsync("/api/v1/tutorial/start", content: null)).EnsureSuccessStatusCode();
+        var json = await client.GetFromJsonAsync<JsonElement>("/api/v1/tutorial/status");
+        Assert.True(json.GetProperty("offered").GetBoolean());
+        Assert.False(json.GetProperty("completed").GetBoolean());
+    }
+
+    [Fact]
     public async Task Unknown_slot_is_rejected()
     {
         _factory.ResetData();
