@@ -1,0 +1,86 @@
+{
+  "id": "tutorial_tsukasa",
+  "name": "歌言つかさ",
+  "characterClass": "Striker",
+  "hidden": true,
+  "description": "チュートリアルの案内役。歌と応援で仲間を元気づけ、自分も素手で前に出て戦う元気な女の子。",
+  "traitDescription": "声援：自身のターン開始時、コンボゲージ+1。",
+  "maxHp": 80,
+  "startingGold": 99,
+  "potionSlotCount": 3,
+  "heightTier": 5,
+  "energyPerTurn": 3,
+  "drawPerTurn": 5,
+  "trait": {
+    "id": "cheer",
+    "name": "声援",
+    "trigger": "OnTurnStart",
+    "description": "自身のターン開始時、コンボゲージ+1。",
+    "effects": [
+      {
+        "action": "gainComboGauge",
+        "scope": "self",
+        "amount": 1
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "tactical",
+      "name": "エール",
+      "comboGaugeCost": 3,
+      "oncePerTurn": true,
+      "usesPerTurn": 1,
+      "description": "1枚引く。自身に筋力1を付与する。",
+      "effects": [
+        {
+          "action": "draw",
+          "scope": "self",
+          "amount": 1
+        },
+        {
+          "action": "buff",
+          "scope": "self",
+          "name": "strength",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ultimate",
+      "name": "アンコール",
+      "comboGaugeCost": 5,
+      "oncePerTurn": true,
+      "usesPerTurn": 1,
+      "description": "敵全体に20アタック。",
+      "effects": [
+        {
+          "action": "attack",
+          "scope": "all",
+          "side": "enemy",
+          "amount": 20
+        }
+      ]
+    }
+  ],
+  "deck": [
+    "universal_common_jab",
+    "striker_basic_attack",
+    "universal_common_heavy_strike",
+    "striker_basic_defense",
+    "striker_basic_defense",
+    "universal_rare_deterrence",
+    "universal_epic_breakthrough",
+    "striker_basic_attack",
+    "striker_basic_defense",
+    "universal_common_brace",
+    "striker_basic_quickdraw",
+    "universal_common_jab",
+    "striker_basic_attack",
+    "universal_common_heavy_strike",
+    "striker_basic_defense",
+    "universal_common_brace"
+  ],
+  "attack": 5,
+  "defense": 4
+}

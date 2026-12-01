@@ -66,7 +66,7 @@ export function CharacterPickScreen({
   }, [reloadKey])
 
   const visibleCharacters = useMemo(() => Object.values(characters ?? {})
-    .filter(character => (character.characterClass ?? 'Striker') === activeClass)
+    .filter(character => !character.hidden && (character.characterClass ?? 'Striker') === activeClass)
     .sort((left, right) => left.name.localeCompare(right.name, 'ja')),
   [activeClass, characters])
 
@@ -127,7 +127,7 @@ export function CharacterPickScreen({
           >
             {characterClass.label}
             <span>{Object.values(characters ?? {}).filter(character =>
-              (character.characterClass ?? 'Striker') === characterClass.id).length}</span>
+              !character.hidden && (character.characterClass ?? 'Striker') === characterClass.id).length}</span>
           </button>
         ))}
       </nav>

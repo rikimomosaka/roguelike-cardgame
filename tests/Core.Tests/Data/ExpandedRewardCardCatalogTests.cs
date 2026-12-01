@@ -305,8 +305,9 @@ public sealed class ExpandedRewardCardCatalogTests
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
 
-        Assert.Equal(5, catalog.Characters.Count);
-        foreach (var character in catalog.Characters.Values)
+        // 選べるキャラだけが対象（チュートリアル専用の非表示キャラは固定の手札で戦うので除く）。
+        Assert.Equal(5, catalog.Characters.Values.Count(character => !character.Hidden));
+        foreach (var character in catalog.Characters.Values.Where(character => !character.Hidden))
         {
             Assert.Equal(3, character.EnergyPerTurn);
             Assert.Equal(5, character.DrawPerTurn);

@@ -178,6 +178,25 @@ public class RunsControllerTests : IClassFixture<TempDataFactory>
     }
 
     [Fact]
+    public async Task PostNew_HiddenTutorialCharacter_IsRejected()
+    {
+        _factory.ResetData();
+        var client = _factory.CreateClient();
+        await EnsureAccountAsync(client, "pick-hidden");
+        WithAccount(client, "pick-hidden");
+
+        // チュートリアル専用の歌言つかさ（hidden）は通常のランでは選べない。
+        var res = await client.PostAsJsonAsync("/api/v1/runs/new", new
+        {
+            characterIds = new[] { "tutorial_tsukasa" },
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        var saves = _factory.Services.GetRequiredService<ISaveRepository>();
+        Assert.Null(await saves.TryLoadAsync("pick-hidden", CancellationToken.None));
+    }
+
+    [Fact]
     public async Task PostNew_ExistingInProgress_Returns409()
     {
         _factory.ResetData();

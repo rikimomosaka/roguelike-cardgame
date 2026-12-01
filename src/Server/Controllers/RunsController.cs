@@ -91,6 +91,12 @@ public sealed class RunsController : ControllerBase
             return Problem(
                 statusCode: StatusCodes.Status400BadRequest,
                 title: $"Character '{unknownCharacterId}' was not found.");
+        // 非表示のキャラ（チュートリアル専用など）は通常のランでは選べない。
+        var hiddenCharacterId = characterIds.FirstOrDefault(id => _data.Characters[id].Hidden);
+        if (hiddenCharacterId is not null)
+            return Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: $"Character '{hiddenCharacterId}' cannot be selected.");
 
         // The persistent party shell supports four picks, but the current battle
         // runtime still creates one playable participant. Never silently discard

@@ -52,6 +52,7 @@ public sealed class BestiaryController : ControllerBase
             .ToHashSet(StringComparer.Ordinal);
 
         var players = _data.Characters.Values
+            .Where(character => !character.Hidden)
             .OrderBy(character => character.Id, StringComparer.Ordinal)
             .Select(character => new BestiaryCharacterDto(
                 character.Id,

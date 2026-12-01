@@ -12,8 +12,9 @@ public class EmbeddedDataLoaderTests
     public void Embedded_cards_and_four_characters_have_approved_acquisition_metadata()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
-
-        Assert.Equal(5, catalog.Characters.Count);
+        // 選べるキャラは 5 人。ほかにチュートリアル専用の歌言つかさ（非表示）がいる。
+        Assert.Equal(5, catalog.Characters.Values.Count(character => !character.Hidden));
+        Assert.True(catalog.Characters["tutorial_tsukasa"].Hidden);
         Assert.Equal(CharacterClass.Striker, catalog.Characters["default"].CharacterClass);
         Assert.Equal(CharacterClass.Striker, catalog.Characters["striker_shion"].CharacterClass);
         Assert.Equal(CharacterClass.Guardian, catalog.Characters["guardian_mireille"].CharacterClass);

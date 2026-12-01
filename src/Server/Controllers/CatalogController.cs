@@ -108,7 +108,8 @@ public sealed class CatalogController : ControllerBase
         string? TraitName = null,
         string? TraitEffects = null,
         int Attack = 0,
-        int Defense = 0);
+        int Defense = 0,
+        bool Hidden = false);
 
     public sealed record CharacterSkillCatalogEntryDto(
         string Id,
@@ -268,7 +269,8 @@ public sealed class CatalogController : ControllerBase
                 def.Trait?.Name,
                 FormatCharacterTraitEffects(def.Trait),
                 def.Attack,
-                def.Defense);
+                def.Defense,
+                def.Hidden);
         }
         return Ok(result);
     }

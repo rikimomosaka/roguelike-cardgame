@@ -62,6 +62,9 @@ public static class CharacterJsonLoader
                 }
             }
 
+            // "hidden": true でキャラ選択・図鑑に出さない（チュートリアル専用キャラ用）。
+            bool hidden = r.TryGetProperty("hidden", out var hiddenEl) && hiddenEl.ValueKind == JsonValueKind.True;
+
             return new CharacterDefinition(id, name, maxHp, gold, slots, deck,
                 HeightTier: heightTier, Skills: skills,
                 Description: description, TraitDescription: traitDescription,
@@ -71,7 +74,8 @@ public static class CharacterJsonLoader
                 Trait: trait,
                 Attack: attack,
                 Defense: defense,
-                OpeningActions: openingActions);
+                OpeningActions: openingActions,
+                Hidden: hidden);
         }
     }
 

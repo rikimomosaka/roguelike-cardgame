@@ -872,6 +872,8 @@ export type CharacterCatalogEntryDto = {
   traitEffects?: string | null
   attack?: number
   defense?: number
+  /** キャラ選択・図鑑に出さない（チュートリアル専用キャラ）。 */
+  hidden?: boolean
 }
 
 export type CharacterSkillCatalogEntryDto = {

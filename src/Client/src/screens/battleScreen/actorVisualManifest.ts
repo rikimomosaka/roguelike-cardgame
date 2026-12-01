@@ -52,6 +52,7 @@ const HERO_IDS = [
   'tactician_yuno',
   'enhancer_lyra',
   'striker_shion',
+  'tutorial_tsukasa',
 ] as const
 
 type HeroId = typeof HERO_IDS[number]
