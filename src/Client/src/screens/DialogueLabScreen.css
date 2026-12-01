@@ -1,0 +1,230 @@
+/* 会話ウインドウの配置イメージ（?dev=dialogue）。 */
+.dlg-lab {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: var(--font-body);
+}
+
+/* ---- 後ろのゲーム画面（代用） ---- */
+.dlg-lab__game {
+  position: absolute;
+  inset: 0;
+  background: url('/assets/backgrounds/battle/battle_forest.png') center / cover no-repeat;
+  image-rendering: pixelated;
+}
+.dlg-lab__fake-topbar,
+.dlg-lab__fake-hand {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  border: 1px solid rgba(201, 152, 90, .5);
+  background: rgba(20, 12, 6, .8);
+  color: #c9b08a;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.dlg-lab__fake-topbar { top: 10px; }
+.dlg-lab__fake-hand { bottom: 14px; }
+
+/* ---- 会話レイヤー ---- */
+.dlg {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+}
+/* 後ろを少し暗くして、ほかのメニューに触れないことを示す（クリックはこの層で止まる）。 */
+.dlg__dim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .35) 0%, rgba(0, 0, 0, .25) 45%, rgba(0, 0, 0, .6) 100%);
+}
+
+.dlg__corner {
+  position: absolute;
+  top: 14px;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+}
+.dlg__corner--left { left: 16px; }
+.dlg__corner--right { right: 16px; }
+
+.dlg__btn {
+  padding: 6px 14px;
+  border: 1px solid var(--border-mid, #6b4c2a);
+  border-radius: 3px;
+  background: rgba(16, 10, 5, .82);
+  color: #e8d6b4;
+  font-family: var(--font-body);
+  font-size: 13px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.dlg__btn:hover,
+.dlg__btn.is-on {
+  border-color: #e0b56a;
+  color: #ffe2a6;
+  box-shadow: 0 0 8px rgba(224, 181, 106, .35);
+}
+
+/* ---- 立ち絵 ---- */
+.dlg__actor {
+  position: absolute;
+  bottom: 96px;
+  z-index: 1;
+  transition: filter .2s ease, transform .2s ease;
+}
+.dlg__actor img {
+  display: block;
+  width: 360px;
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .55));
+}
+/* 左: プレイヤー側の向き（右向き）のまま。 */
+.dlg__actor--left { left: 6%; }
+/* 右: 左右反転して相手（左）の方を向く。反転に耐えないキャラは差分の絵を使う。 */
+.dlg__actor--right { right: 6%; }
+.dlg__actor--right img { transform: scaleX(-1); }
+/* 中央: チュートリアルなど、こちらを向く描きおろし。 */
+.dlg__actor--center {
+  left: 50%;
+  transform: translateX(-50%);
+}
+/* 話していない方は少し暗く・小さく下げる。 */
+.dlg__actor.is-listening { filter: brightness(.5) saturate(.7); transform: translateY(8px) scale(.97); }
+.dlg__actor--center.is-listening { transform: translateX(-50%) translateY(8px) scale(.97); }
+
+.dlg__note {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  background: rgba(0, 0, 0, .7);
+  color: #bfa98a;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* ---- 会話ウインドウ ---- */
+.dlg__window {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  z-index: 3;
+  width: min(1080px, 88%);
+  min-height: 150px;
+  transform: translateX(-50%);
+  padding: 30px 40px 22px;
+  border: 2px solid #b98a4a;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(28, 18, 9, .94), rgba(14, 9, 5, .96));
+  box-shadow: 0 0 0 1px #000, inset 0 0 0 1px rgba(255, 220, 160, .12), 0 8px 28px rgba(0, 0, 0, .6);
+  box-sizing: border-box;
+}
+/* 名前の札: 話す人の側に寄せる（左の人なら左、右の人なら右、中央なら左）。 */
+.dlg__name {
+  position: absolute;
+  top: -18px;
+  left: 28px;
+  padding: 4px 22px;
+  border: 2px solid #b98a4a;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #3a2410, #1f1309);
+  color: #ffe2a6;
+  font-size: 17px;
+  letter-spacing: 3px;
+  text-shadow: 0 1px 0 #000;
+}
+.dlg__window--right .dlg__name { left: auto; right: 28px; }
+.dlg__text {
+  margin: 0;
+  color: #f4ead8;
+  font-size: 21px;
+  line-height: 1.7;
+  letter-spacing: 1px;
+  white-space: pre-line;
+  text-shadow: 0 1px 0 #000;
+}
+/* 送り待ちの印（クリック / キーで次へ）。 */
+.dlg__next {
+  position: absolute;
+  right: 22px;
+  bottom: 12px;
+  color: #e0b56a;
+  font-size: 14px;
+  animation: dlg-next 900ms steps(2, end) infinite;
+}
+@keyframes dlg-next {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(3px); opacity: .6; }
+}
+
+/* ---- ログ ---- */
+.dlg__log {
+  position: absolute;
+  inset: 60px 12% 190px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid #b98a4a;
+  border-radius: 6px;
+  background: rgba(10, 6, 3, .95);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .7);
+}
+.dlg__log-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(185, 138, 74, .5);
+  color: #ffe2a6;
+  letter-spacing: 3px;
+}
+.dlg__log-list {
+  flex: 1;
+  margin: 0;
+  padding: 10px 18px;
+  overflow-y: auto;
+  list-style: none;
+}
+.dlg__log-line {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px dashed rgba(185, 138, 74, .25);
+  color: #e8dcc6;
+  font-size: 16px;
+}
+.dlg__log-line b { color: #e0b56a; font-weight: normal; }
+.dlg__log-line--right b { color: #9fc3ff; }
+
+/* ---- 開発用の切り替え ---- */
+.dlg-lab__switch {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  z-index: 100;
+  display: flex;
+  gap: 6px;
+  transform: translateX(-50%);
+  padding: 6px;
+  border: 1px dashed #6fa0ff;
+  background: rgba(10, 20, 40, .85);
+}
+.dlg-lab__switch button {
+  padding: 4px 10px;
+  border: 1px solid #4d6fa8;
+  background: #13213a;
+  color: #cfe0ff;
+  font-family: var(--font-body);
+  font-size: 12px;
+  cursor: pointer;
+}
+.dlg-lab__switch button.is-on { background: #2b4c86; color: #fff; }

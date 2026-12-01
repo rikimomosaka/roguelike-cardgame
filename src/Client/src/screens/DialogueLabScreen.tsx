@@ -1,0 +1,126 @@
+import { useState } from 'react'
+import './DialogueLabScreen.css'
+
+/**
+ * 会話ウインドウの配置イメージ（開発用 ?dev=dialogue、2026-12-01）。
+ * 掛け合い・ストーリー語り・チュートリアルで使う会話ウインドウの見た目だけを確かめる画面。
+ * 本実装（どの画面からでも呼び出せる会話レイヤー・台本データ・送り/早送り/スキップ/ログの動作）は、配置が決まってから行う。
+ * 立ち絵は仮に顔絵（portraits、120×160 のドット絵）を拡大して使う。
+ */
+type Layout = 'single' | 'duo' | 'tutorial' | 'log'
+
+type Line = { speaker: string; side: 'left' | 'right' | 'center'; text: string }
+
+const LOG_LINES: Line[] = [
+  { speaker: 'セラ', side: 'left', text: 'ここが噂の森……空気が重いね。' },
+  { speaker: 'シオン', side: 'right', text: '静かすぎる。何かが息を潜めている。' },
+  { speaker: 'セラ', side: 'left', text: 'だったら、先に見つけて斬るだけ。' },
+  { speaker: 'シオン', side: 'right', text: '……相変わらずだな。背中は任せろ。' },
+  { speaker: 'セラ', side: 'left', text: 'うん、行こう！' },
+]
+
+const LAYOUTS: { id: Layout; label: string }[] = [
+  { id: 'single', label: '1人（左）' },
+  { id: 'duo', label: '掛け合い（左右）' },
+  { id: 'tutorial', label: 'チュートリアル（中央）' },
+  { id: 'log', label: 'ログを開いた状態' },
+]
+
+export function DialogueLabScreen({ onBack }: { onBack: () => void }) {
+  const [layout, setLayout] = useState<Layout>('duo')
+  const showLog = layout === 'log'
+  const scene: Layout = showLog ? 'duo' : layout
+
+  // 場面ごとの立ち絵と、今話している人。
+  const left = scene === 'tutorial' ? null : { id: 'default', name: 'セラ' }
+  const right = scene === 'duo' ? { id: 'striker_shion', name: 'シオン' } : null
+  const center = scene === 'tutorial' ? { id: 'default', name: 'セラ' } : null
+  const speaking: Line = scene === 'duo'
+    ? LOG_LINES[1]
+    : scene === 'tutorial'
+      ? { speaker: 'セラ', side: 'center', text: 'カードを選んで、敵に使ってみよう。\n使えるカードは手札の中で光っているよ。' }
+      : { speaker: 'セラ', side: 'left', text: '光を刻む剣、ちゃんと受け継いだよ。……見ててね、師匠。' }
+
+  return (
+    <div className="dlg-lab">
+      {/* 後ろのゲーム画面（どの画面の上にも出せる想定。ここでは戦闘の背景で代用）。 */}
+      <div className="dlg-lab__game" aria-hidden="true">
+        <div className="dlg-lab__fake-topbar">HP 80/80 ・ 99 GOLD ・ （ほかのメニュー）</div>
+        <div className="dlg-lab__fake-hand">手札・READY など（会話中は触れない）</div>
+      </div>
+
+      {/* 会話レイヤー: 画面全体を覆い、下の操作を止める。 */}
+      <div className="dlg" role="dialog" aria-label="会話">
+        <div className="dlg__dim" />
+
+        {/* 左上: ログ */}
+        <div className="dlg__corner dlg__corner--left">
+          <button type="button" className={`dlg__btn${showLog ? ' is-on' : ''}`}>LOG</button>
+        </div>
+        {/* 右上: 早送り・スキップ */}
+        <div className="dlg__corner dlg__corner--right">
+          <button type="button" className="dlg__btn">▶▶ 早送り</button>
+          <button type="button" className="dlg__btn">SKIP ▶|</button>
+        </div>
+
+        {/* 立ち絵: 左（右向き）・右（左右反転で左向き）・中央（正面の描きおろし） */}
+        {left && (
+          <div className={`dlg__actor dlg__actor--left${speaking.side !== 'left' && right ? ' is-listening' : ''}`}>
+            <img src={`/assets/portraits/${left.id}.png`} alt="" draggable={false} />
+          </div>
+        )}
+        {right && (
+          <div className={`dlg__actor dlg__actor--right${speaking.side !== 'right' ? ' is-listening' : ''}`}>
+            <img src={`/assets/portraits/${right.id}.png`} alt="" draggable={false} />
+          </div>
+        )}
+        {center && (
+          <div className="dlg__actor dlg__actor--center">
+            <img src={`/assets/portraits/${center.id}.png`} alt="" draggable={false} />
+            <span className="dlg__note">※ 正面向きの描きおろし（表情差分あり）を想定</span>
+          </div>
+        )}
+
+        {/* 会話ウインドウ */}
+        <div className={`dlg__window dlg__window--${speaking.side}`}>
+          <div className="dlg__name">{speaking.speaker}</div>
+          <p className="dlg__text">{speaking.text}</p>
+          <span className="dlg__next" aria-hidden="true">▼</span>
+        </div>
+
+        {/* ログ（左上の LOG で開く。これまでの台詞をさかのぼって読める） */}
+        {showLog && (
+          <div className="dlg__log">
+            <div className="dlg__log-head">
+              <span>LOG</span>
+              <button type="button" className="dlg__btn">閉じる ×</button>
+            </div>
+            <ol className="dlg__log-list">
+              {LOG_LINES.map((line, index) => (
+                <li key={index} className={`dlg__log-line dlg__log-line--${line.side}`}>
+                  <b>{line.speaker}</b>
+                  <span>{line.text}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </div>
+
+      {/* 開発用: 配置の切り替え（本番には出ない） */}
+      <div className="dlg-lab__switch">
+        {LAYOUTS.map(item => (
+          <button
+            key={item.id}
+            type="button"
+            className={item.id === layout ? 'is-on' : ''}
+            onClick={() => setLayout(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+        <button type="button" onClick={onBack}>戻る</button>
+      </div>
+    </div>
+  )
+}

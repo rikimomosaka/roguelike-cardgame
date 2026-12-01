@@ -11,6 +11,7 @@ import { ScreenTransition } from './presentation'
 import { AchievementsScreen } from './screens/AchievementsScreen'
 import { AudioLabScreen } from './screens/AudioLabScreen'
 import { SceneLabScreen } from './screens/SceneLabScreen'
+import { DialogueLabScreen } from './screens/DialogueLabScreen'
 import { DevCardsScreen } from './screens/DevCardsScreen'
 import { DevHomeScreen } from './screens/DevHomeScreen'
 import { DevRelicsScreen } from './screens/DevRelicsScreen'
@@ -39,6 +40,7 @@ type Screen =
   | { kind: 'dev-content'; initialKind?: string }
   | { kind: 'dev-audio' }
   | { kind: 'dev-scenes' }
+  | { kind: 'dev-dialogue' }
 
 // Why: 3 段ゲートのうち UI ゲート。`import.meta.env.DEV` は本番ビルド時に false で
 //   DCE 対象になるため、本番 bundle から DevHome/DevCards のコードが消える。
@@ -111,6 +113,11 @@ export default function App() {
           return
         }
         // 背景と演出の確認（?dev=scenes）。
+        // 会話ウインドウの配置イメージ（?dev=dialogue）。
+        if (devParam === 'dialogue') {
+          setScreen({ kind: 'dev-dialogue' })
+          return
+        }
         if (devParam === 'scenes') {
           setScreen({ kind: 'dev-scenes' })
           return
@@ -228,6 +235,12 @@ export default function App() {
   } else if (import.meta.env.DEV && screen.kind === 'dev-scenes') {
     content = (
       <SceneLabScreen
+        onBack={() => window.location.assign(window.location.pathname)}
+      />
+    )
+  } else if (import.meta.env.DEV && screen.kind === 'dev-dialogue') {
+    content = (
+      <DialogueLabScreen
         onBack={() => window.location.assign(window.location.pathname)}
       />
     )
