@@ -2,7 +2,7 @@
   "id": "hobgoblin",
   "name": "ホブゴブリン",
   "imageId": "hobgoblin",
-  "hp": 84,
+  "hp": 120,
   "act": 1,
   "heightTier": 6,
   "tier": "Elite",

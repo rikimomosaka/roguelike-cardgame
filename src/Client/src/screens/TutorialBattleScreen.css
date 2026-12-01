@@ -33,10 +33,8 @@
   animation: tutorial-spotlight-pulse 1.2s ease-in-out infinite;
   transition: left .12s ease-out, top .12s ease-out, width .12s ease-out, height .12s ease-out;
 }
-/* 説明中: 会話ウインドウ（9000）の上に枠だけ出す（暗さは会話の層が出している）。 */
-.tutorial-spotlight--talk { z-index: 9050; }
-/* 操作待ち: 周りを暗くして、押す所を目立たせる。帯（8900）より下。 */
-.tutorial-spotlight--wait { z-index: 8800; }
+/* 操作待ちの枠と暗さ。帯（8900）より下。 */
+.tutorial-spotlight { z-index: 8800; }
 .tutorial-spotlight-dim > div {
   position: absolute;
   z-index: 8790;
@@ -46,4 +44,44 @@
 @keyframes tutorial-spotlight-pulse {
   0%, 100% { border-color: #ffe2a6; }
   50% { border-color: #fff6dc; }
+}
+
+/* ---- はじまりの会話 → 戦闘画面の画面転換 ---- */
+/* 左右からシャッターが閉じ、裏で戦闘画面に切り替えてから開く。 */
+.tutorial-shutter {
+  position: absolute;
+  inset: 0;
+  z-index: 8950;
+  pointer-events: none;
+}
+.tutorial-shutter__half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, #24160b, #0d0805);
+}
+.tutorial-shutter__half--left {
+  left: 0;
+  border-right: 3px solid #e0b56a;
+  box-shadow: 6px 0 18px rgba(224, 181, 106, .45);
+}
+.tutorial-shutter__half--right {
+  right: 0;
+  border-left: 3px solid #e0b56a;
+  box-shadow: -6px 0 18px rgba(224, 181, 106, .45);
+}
+.tutorial-shutter--closing .tutorial-shutter__half--left { animation: tutorial-shutter-left 420ms cubic-bezier(.55, 0, .9, .5) both; }
+.tutorial-shutter--closing .tutorial-shutter__half--right { animation: tutorial-shutter-right 420ms cubic-bezier(.55, 0, .9, .5) both; }
+.tutorial-shutter--opening .tutorial-shutter__half--left { animation: tutorial-shutter-left 420ms cubic-bezier(.1, .5, .45, 1) reverse both; }
+.tutorial-shutter--opening .tutorial-shutter__half--right { animation: tutorial-shutter-right 420ms cubic-bezier(.1, .5, .45, 1) reverse both; }
+@keyframes tutorial-shutter-left {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+@keyframes tutorial-shutter-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
 }

@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { DialogueContext, type DialogueApi } from './DialogueContext'
 import { DialogueLayer } from './DialogueLayer'
-import type { DialogueLogEntry, DialogueResult, DialogueScene } from './types'
+import type { DialogueFocusRect, DialogueLogEntry, DialogueResult, DialogueScene } from './types'
 import './Dialogue.css'
 
 /** ログに残す行数の上限（古いものから消す）。 */
@@ -18,6 +18,7 @@ type Playing = { key: number; scene: DialogueScene; resolve: (result: DialogueRe
 export function DialogueProvider({ children }: { children: ReactNode }) {
   const [playing, setPlaying] = useState<Playing | null>(null)
   const [band, setBand] = useState<string | null>(null)
+  const [focus, setFocus] = useState<DialogueFocusRect | null>(null)
   const [log, setLog] = useState<DialogueLogEntry[]>([])
   const queueRef = useRef<Playing[]>([])
   const keyRef = useRef(0)
@@ -48,6 +49,7 @@ export function DialogueProvider({ children }: { children: ReactNode }) {
   const api = useMemo<DialogueApi>(() => ({
     play,
     showBand: (text: string | null) => setBand(text),
+    setFocus,
     playing: playing !== null,
   }), [play, playing])
 
@@ -66,6 +68,7 @@ export function DialogueProvider({ children }: { children: ReactNode }) {
           log={log}
           onLine={handleLine}
           onFinish={handleFinish}
+          focus={focus}
         />
       )}
     </DialogueContext.Provider>

@@ -31,10 +31,13 @@ describe('チュートリアルの台本と操作待ち', () => {
 
   it('指示以外の操作への反応（§6.5）', () => {
     const jab = TUTORIAL_WAITS['1-5']
-    expect(tutorialReaction(jab, 'card', false)).toBe('そのカードはまた今度！ 今は「小突き」を使ってみて。')
-    expect(tutorialReaction(jab, 'card', true)).toBe('もうっ、「小突き」だってば〜！')
-    expect(tutorialReaction(jab, 'ready', false)).toBe('まだ終わらないで〜！ 先に「小突き」を使おう。')
-    expect(tutorialReaction(jab, 'skill', false)).toBe('それはもうちょっと後で使うよ。')
-    expect(tutorialReaction(TUTORIAL_WAITS['1-15'], 'card', false)).toBe('そのカードはまた今度！ 今は「READY」を押してね。')
+    expect(tutorialReaction(jab, 'card', 0)).toBe('そのカードはまた今度！ 今は「小突き」を使ってみて。')
+    // 2 回目以降は 2 種類の怒る台詞を交互に。
+    expect(tutorialReaction(jab, 'card', 1)).toBe('もうっ、「小突き」だってば〜！')
+    expect(tutorialReaction(jab, 'card', 2)).toBe('ちがうちがう〜！ 「小突き」を使ってってば！')
+    expect(tutorialReaction(jab, 'card', 3)).toBe('もうっ、「小突き」だってば〜！')
+    expect(tutorialReaction(jab, 'ready', 0)).toBe('まだ終わらないで〜！ 先に「小突き」を使おう。')
+    expect(tutorialReaction(jab, 'skill', 0)).toBe('それはもうちょっと後で使うよ。')
+    expect(tutorialReaction(TUTORIAL_WAITS['1-15'], 'card', 0)).toBe('そのカードはまた今度！ 今は「READY」を押してね。')
   })
 })

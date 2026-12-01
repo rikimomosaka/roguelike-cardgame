@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { actorBottom, speakerName, stageAt, standingSrc } from './stage'
-import type { DialogueLogEntry, DialogueResult, DialogueScene } from './types'
+import type { DialogueFocusRect, DialogueLogEntry, DialogueResult, DialogueScene } from './types'
 import './Dialogue.css'
 
 /** 1 文字を出す間隔（ms）。 */
@@ -15,14 +15,20 @@ type Props = {
   /** 行を表示し始めた時に呼ばれる（ログに足す）。 */
   onLine: (entry: DialogueLogEntry) => void
   onFinish: (result: DialogueResult) => void
+  /** 注目させる部品。後ろの暗さをその部分だけ抜き、枠で囲む（立ち絵・ウインドウより奥）。 */
+  focus?: DialogueFocusRect | null
 }
+
+/** 注目の部品の横の中心がこの範囲（舞台の x）にあれば、中央の立ち絵を左へよける。 */
+const ASIDE_FROM_X = 400
+const ASIDE_TO_X = 880
 
 /**
  * 会話ウインドウ（ギャルゲー風）。画面全体を覆って下の操作とキー入力を止める。
  * クリック / Enter / Space: 文字送り（表示中なら全文を出す、出し終えていれば次の行）。
  * 右上: 早送り（押している間の Ctrl と同じ。全文を即表示して自動で進む）・SKIP（シーンを終える）。左上: LOG。
  */
-export function DialogueLayer({ scene, log, onLine, onFinish }: Props) {
+export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Props) {
   const [index, setIndex] = useState(0)
   const [shown, setShown] = useState(0)
   const [fastToggle, setFastToggle] = useState(false)
@@ -137,10 +143,30 @@ export function DialogueLayer({ scene, log, onLine, onFinish }: Props) {
 
   if (!line) return null
   const onStage = Object.values(staged).filter(Boolean).length
+  const focusCenterX = focus ? focus.left + focus.width / 2 : null
+  // 画面の中央あたり（戦技・奥義のボタンや手札など）を注目させる時は、中央の立ち絵が重ならないよう左へよける。
+  const centerAside = focusCenterX !== null && focusCenterX >= ASIDE_FROM_X && focusCenterX <= ASIDE_TO_X
 
   return (
     <div className="dlg" role="dialog" aria-modal="true" aria-label="会話" data-testid="dialogue-layer">
-      <div className="dlg__dim" />
+      {focus ? (
+        // 注目の部品の所だけ暗くしない（4 枚の板で周りを暗くする）。
+        <div className="dlg__dim dlg__dim--holed">
+          <div style={{ left: 0, right: 0, top: 0, height: Math.max(0, focus.top) }} />
+          <div style={{ left: 0, right: 0, top: focus.top + focus.height, bottom: 0 }} />
+          <div style={{ left: 0, top: focus.top, width: Math.max(0, focus.left), height: focus.height }} />
+          <div style={{ left: focus.left + focus.width, right: 0, top: focus.top, height: focus.height }} />
+        </div>
+      ) : (
+        <div className="dlg__dim" />
+      )}
+      {focus && (
+        <div
+          className="dlg__focus"
+          data-testid="dialogue-focus"
+          style={{ left: focus.left, top: focus.top, width: focus.width, height: focus.height }}
+        />
+      )}
       {/* 画面のどこをクリックしても文字送り（ボタン・ログの上は除く）。 */}
       <button type="button" className="dlg__advance" aria-label="次へ" onClick={advance} />
 
@@ -170,7 +196,7 @@ export function DialogueLayer({ scene, log, onLine, onFinish }: Props) {
         return (
           <div
             key={side}
-            className={`dlg__actor dlg__actor--${side}${listening ? ' is-listening' : ''}`}
+            className={`dlg__actor dlg__actor--${side}${listening ? ' is-listening' : ''}${side === 'center' && centerAside ? ' is-aside' : ''}`}
             style={{ bottom: `${actorBottom(actor.id)}px` }}
             data-actor={actor.id}
           >

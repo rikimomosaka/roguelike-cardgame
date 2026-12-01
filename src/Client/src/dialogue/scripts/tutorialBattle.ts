@@ -5,7 +5,7 @@
  */
 import type { DialogueActor, DialogueScene } from '../types'
 
-export const TSUKASA: DialogueActor = { id: 'tsukasa', name: 'つかさ', expression: 'normal' }
+export const TSUKASA: DialogueActor = { id: 'tsukasa', name: '歌言つかさ', expression: 'normal' }
 
 export type TutorialRow = {
   id: string
@@ -18,12 +18,13 @@ export type TutorialRow = {
 }
 
 export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
-  { id: "0-1", focus: null, expression: "normal", text: "つかさだよ～！\nはじめまして！ 案内役の歌言つかさだよ。", band: null },
-  { id: "0-2", focus: null, expression: "smile", text: "これから一回、いっしょに戦ってみよ～！わからないことは教えてあげるから安心して！カードは得意なの！", band: null },
-  { id: "0-3", focus: null, expression: "wink", text: "今回はわたしが戦うから、あなたは指示役をお願いねっ！", band: null },
+  { id: "0-1", focus: null, expression: "normal", text: "つかさだよ～！", band: null },
+  { id: "0-2", focus: null, expression: "normal", text: "はじめまして！作者の歌言つかさだよ！", band: null },
+  { id: "0-3", focus: null, expression: "smile", text: "これから一回、いっしょに戦ってみよ～！わからないことは教えてあげるから安心して！カードは得意なの！", band: null },
+  { id: "0-4", focus: null, expression: "wink", text: "今回はわたしが戦ってみるから、操作してみてね～！\nじゃあ、始まるよ～！！", band: null },
   { id: "1-1", focus: "敵", expression: "gentle", text: "相手はホブゴブリンだね～！\n頭の上に出ているのが、このターンにしてくる行動だよ。", band: null },
-  { id: "1-2", focus: "敵の行動予告", expression: "gentle", text: "剣のマークは攻撃で、数字が受けるダメージの目安。\n盾のマークはブロック。このターン敵は 6 ダメージの攻撃と、ブロックをしてくるみたい。", band: null },
-  { id: "1-3", focus: "自分の HP", expression: "normal", text: "こっちがわたしの HP。\n0 になったら負けちゃうから気をつけてね。", band: null },
+  { id: "1-2", focus: "敵の行動予告", expression: "gentle", text: "剣のマークはアタック予定値で、盾のマークはブロック予定値だよ！\nつまり、このターン敵は６アタックと、３ブロックをしてくるみたいだね～。", band: null },
+  { id: "1-3", focus: "自分の HP", expression: "normal", text: "こっちがわたし(プレイヤー)のHP。\n0になったらゲームオーバーだから気を付けてね。\n原則、バトルが終わっても回復しないんだよ～。", band: null },
   { id: "1-4", focus: "エナジー", expression: "normal", text: "左下の数字がエナジー。\nカードを使うとカード左上の使用コストの分だけ減って、ターンの最初に 3 まで戻るよ。", band: null },
   { id: "1-5", focus: "手札の小突き", expression: "smile", text: "まずはカードを使ってみよう！ 「小突き」はコスト 0 だから、エナジーは減らないよ。", band: "「小突き」を使ってみよう" },
   { id: "1-6", focus: "自分の上の予約表示", expression: "surprise", text: "いけー！「小突き」！ ……あれ、まだ当たってない？\nなーんて、実はアタックは\n「予約されて、最後にまとめて実行される」の。", band: null },
@@ -31,7 +32,7 @@ export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
   { id: "1-8", focus: "手札の攻撃の基本", expression: "normal", text: "さっき使った「小突き」はコスト 0、だから次はコスト 1 の「攻撃の基本」。光っているカードがコンボをつなげられるカードだよ。", band: "「攻撃の基本」でコンボをつなげよう" },
   { id: "1-9", focus: "エナジー", expression: "smile", text: "みてみて！エナジーが減ってない！ コンボがつながると、コストが 1 安くなるんだ～。", band: null },
   { id: "1-10", focus: "手札の重い一撃", expression: "normal", text: "0、1 と来たから、次は 2！ 「重い一撃」で 3 コンボだよ。", band: "「重い一撃」で 3 コンボ！" },
-  { id: "1-11", focus: "コンボゲージ", expression: "surprise", text: "3 コンボ！ 下のゲージ、見て。ターン中の最大コンボが伸びるたびに、コンボゲージがたまっていくの。\nできるだけコンボを続けた方がお得ってことだね！コンボゲージは後で使うから覚えておいてね。", band: null },
+  { id: "1-11", focus: "コンボゲージ", expression: "surprise", text: "3コンボ！下のゲージを見てみて！ターン中の最大コンボが伸びるたびに、コンボゲージがたまっていくの。\nできるだけコンボを続けた方がお得ってことだね！コンボゲージは後で使うから覚えておいてね。", band: null },
   { id: "1-12", focus: "敵の行動予告", expression: "trouble", text: "うーん、このままだと 6 ダメージ受けちゃう……。そんなときは「ブロック」！", band: null },
   { id: "1-13", focus: "手札の防御の基本（1 枚目）", expression: "normal", text: "「防御の基本」でブロックを張ろう。ブロックの分だけ、受けるダメージを減らせるよ。", band: "「防御の基本」でブロックしよう" },
   { id: "1-14", focus: "手札の防御の基本（2 枚目）", expression: "gentle", text: "コンボは途切れちゃうけど、守りも大事だからね。もう 1 枚使えば 8 ブロックで、6 ダメージを全部防げるね。", band: "もう 1 枚「防御の基本」を使おう" },
@@ -40,8 +41,8 @@ export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
   { id: "1-17", focus: "自分の HP", expression: "wink", text: "ふふん！相手の攻撃もブロックでノーダメージ。ブロックはターンをまたぐと消えるから、毎ターン張り直してね。", band: null },
   { id: "1-18", focus: "敵のブロック", expression: "trouble", text: "相手もブロックを張ったね。相手のブロックは次に行動するまで残るから、こっちのアタックが先に削られちゃうよ。", band: null },
   { id: "2-1", focus: "コンボゲージ", expression: "normal", text: "ターン開始！わたしの特性「声援」で、ターンの最初にコンボゲージが 1 増えるんだ。これでゲージは 5！", band: null },
-  { id: "2-2", focus: "敵の行動予告", expression: "surprise", text: "わっ、14 の突進と 6 の攻撃、合わせて 20 ダメージ！ 気合いを入れていこう。", band: null },
-  { id: "2-3", focus: "戦技ボタン", expression: "smile", text: "ゲージが 3 たまったから「戦技」が使えるよ。わたしの戦技「エール」は、1 枚引いて筋力が 1 つくの。", band: "「戦技」を使ってみよう" },
+  { id: "2-2", focus: "敵の行動予告", expression: "surprise", text: "わっ！次の敵の行動予定、を見て！\nアタックが14と6、合わせて20ダメージも！気合いの入れどころだよ！", band: null },
+  { id: "2-3", focus: "戦技ボタン", expression: "smile", text: "ゲージが３溜まったから「戦技」が使えるようになったよ！\nわたしの戦技「エール」は1枚引いて筋力も1アップする効果だよ～！\n早速つかってみよ～！！", band: "「戦技」を使ってみよう" },
   { id: "2-4", focus: "自分の筋力", expression: "gentle", text: "筋力があると、アタック 1 回ごとのダメージが増えるよ。カードも 1 枚増えたね。", band: null },
   { id: "2-5", focus: "手札の牽制", expression: "normal", text: "まずは「牽制」。相手に「脱力」をつけると、相手のアタックが弱くなるの。", band: "「牽制」で相手を脱力させよう" },
   { id: "2-6", focus: "敵の行動予告", expression: "smile", text: "見て！予告の数字が減った！ 合わせて 20 が 14 になったよ。", band: null },
@@ -139,14 +140,21 @@ export const TUTORIAL_WAITS: Readonly<Record<string, TutorialWait>> = {
 }
 
 /** 指示以外の操作への反応（§6.5）。帯の文を一時的にこの台詞に替える。 */
+/** 同じ所で間違えた 2 回目以降の、怒る台詞（交互に使う）。 */
+const ANGRY_REACTIONS: readonly ((label: string) => string)[] = [
+  label => `もうっ、「${label}」だってば〜！`,
+  label => `ちがうちがう〜！ 「${label}」を使ってってば！`,
+]
+
+/** mistakes: 同じ操作待ちでそれまでに間違えた回数（0 なら最初）。 */
 export function tutorialReaction(
   wait: TutorialWait,
   attempted: 'card' | 'ready' | 'skill',
-  repeated: boolean,
+  mistakes: number,
 ): string {
   if (attempted === 'skill') return 'それはもうちょっと後で使うよ。'
   if (attempted === 'ready') return `まだ終わらないで〜！ 先に「${wait.label}」を使おう。`
-  if (repeated) return `もうっ、「${wait.label}」だってば〜！`
+  if (mistakes > 0) return ANGRY_REACTIONS[(mistakes - 1) % ANGRY_REACTIONS.length](wait.label)
   return wait.kind === 'ready'
     ? 'そのカードはまた今度！ 今は「READY」を押してね。'
     : `そのカードはまた今度！ 今は「${wait.label}」を使ってみて。`

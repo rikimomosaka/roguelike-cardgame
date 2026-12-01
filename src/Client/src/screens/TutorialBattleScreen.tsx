@@ -27,6 +27,10 @@ import './TutorialBattleScreen.css'
 
 /** 反応の台詞を帯に出しておく時間（ms）。 */
 const REACTION_MS = 2600
+/** はじまりの会話から戦闘画面へ切り替える演出（シャッターが閉じる・開く）の長さ（ms）。 */
+const SHUTTER_MS = 420
+const SHUTTER_HOLD_MS = 260
+const sleep = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms))
 
 type Props = {
   accountId: string
@@ -57,6 +61,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
   const [battleShown, setBattleShown] = useState(false)
   const [focus, setFocus] = useState<{ selector: string; mode: 'talk' | 'wait' } | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [shutter, setShutter] = useState<'closing' | 'opening' | null>(null)
 
   const waitingRef = useRef<Waiting | null>(null)
   const lastIdleRef = useRef<BattleStateDto | null>(null)
@@ -103,9 +108,9 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       }
       // 指示以外の操作: 使わせずに一言返す（帯の文を一時的に替える）。
       const attempted = action.kind === 'play-card' ? 'card' : action.kind === 'ready' ? 'ready' : 'skill'
-      const text = tutorialReaction(waiting.wait, attempted, attempted === 'card' && waiting.mistakes > 0)
+      const text = tutorialReaction(waiting.wait, attempted, attempted === 'card' ? waiting.mistakes : 0)
       if (attempted === 'card') waiting.mistakes += 1
-      dialogue.showBand(`つかさ：${text}`)
+      dialogue.showBand(`${TSUKASA.name}：${text}`)
       if (reactionTimerRef.current !== null) window.clearTimeout(reactionTimerRef.current)
       reactionTimerRef.current = window.setTimeout(() => {
         reactionTimerRef.current = null
@@ -163,8 +168,15 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       const started = await startTutorial(accountId)
       if (cancelled) return
       setSnapshot(started)
-      await talk(tutorialRows('0-1', '0-3'))
+      await talk(tutorialRows('0-1', '0-4'))
+      // 画面転換: シャッターを閉じ、裏で戦闘画面に切り替えてから開く。
+      setShutter('closing')
+      await sleep(SHUTTER_MS)
       setBattleShown(true)
+      await sleep(SHUTTER_HOLD_MS)
+      setShutter('opening')
+      await sleep(SHUTTER_MS)
+      setShutter(null)
       await waitIdle(() => true)
       for (const segment of tutorialSegments('1-1', '3-7')) {
         if (cancelled) return
@@ -222,6 +234,12 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       ) : (
         <div className="tutorial-battle__backdrop" aria-hidden="true" />
       )}
+      {shutter && (
+        <div className={`tutorial-shutter tutorial-shutter--${shutter}`} aria-hidden="true">
+          <div className="tutorial-shutter__half tutorial-shutter__half--left" />
+          <div className="tutorial-shutter__half tutorial-shutter__half--right" />
+        </div>
+      )}
       {focus && <TutorialSpotlight selector={focus.selector} mode={focus.mode} />}
     </div>
   )
@@ -231,11 +249,22 @@ function tutorialRows(fromId: string, toId: string): TutorialRow[] {
   return tutorialSegments(fromId, toId).flatMap(segment => segment.rows)
 }
 
+/** 注目の要素を探す。手札は最初の 1 枚だけ、それ以外は当てはまる要素をすべて囲む（敵の体＋頭上の予告など）。 */
+function findTargets(selector: string): HTMLElement[] {
+  if (selector.startsWith('.hand ')) {
+    const first = document.querySelector<HTMLElement>(selector)
+    return first ? [first] : []
+  }
+  return Array.from(document.querySelectorAll<HTMLElement>(selector))
+}
+
 /**
- * 注目表示。指定した要素を枠で囲む。操作待ちの間は周りを暗くする（クリックは素通り）。
- * 要素は動く（手札の扇・演出）ので、表示中は位置を測り直し続ける。
+ * 注目表示。指定した要素を枠で囲む。要素は動く（手札の扇・演出）ので、表示中は位置を測り直し続ける。
+ * - 説明中（talk）: 位置を会話の層へ渡し、会話の層が暗さに穴を開けて枠を出す（立ち絵・ウインドウより奥）。
+ * - 操作待ち（wait）: 枠の外を暗くし、枠を出す（クリックは素通り）。
  */
 function TutorialSpotlight({ selector, mode }: { selector: string; mode: 'talk' | 'wait' }) {
+  const dialogue = useDialogue()
   const [rect, setRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
   const stage = typeof document !== 'undefined' ? document.querySelector<HTMLElement>('.app-stage') : null
 
@@ -243,18 +272,22 @@ function TutorialSpotlight({ selector, mode }: { selector: string; mode: 'talk' 
     if (!stage) return
     let frame = 0
     const measure = () => {
-      const target = document.querySelector<HTMLElement>(selector)
-      if (!target) {
+      const targets = findTargets(selector)
+      if (targets.length === 0) {
         setRect(null)
       } else {
         const stageRect = stage.getBoundingClientRect()
         const scale = stage.offsetWidth > 0 ? stageRect.width / stage.offsetWidth : 1
-        const r = target.getBoundingClientRect()
+        const rects = targets.map(target => target.getBoundingClientRect())
+        const left = Math.min(...rects.map(r => r.left))
+        const top = Math.min(...rects.map(r => r.top))
+        const right = Math.max(...rects.map(r => r.right))
+        const bottom = Math.max(...rects.map(r => r.bottom))
         const next = {
-          x: Math.round((r.left - stageRect.left) / scale),
-          y: Math.round((r.top - stageRect.top) / scale),
-          w: Math.round(r.width / scale),
-          h: Math.round(r.height / scale),
+          x: Math.round((left - stageRect.left) / scale),
+          y: Math.round((top - stageRect.top) / scale),
+          w: Math.round((right - left) / scale),
+          h: Math.round((bottom - top) / scale),
         }
         setRect(prev => prev && prev.x === next.x && prev.y === next.y && prev.w === next.w && prev.h === next.h ? prev : next)
       }
@@ -264,28 +297,29 @@ function TutorialSpotlight({ selector, mode }: { selector: string; mode: 'talk' 
     return () => window.cancelAnimationFrame(frame)
   }, [selector, stage])
 
-  if (!stage || !rect) return null
   const pad = 6
-  const box = { left: rect.x - pad, top: rect.y - pad, width: rect.w + pad * 2, height: rect.h + pad * 2 }
+  const box = rect ? { left: rect.x - pad, top: rect.y - pad, width: rect.w + pad * 2, height: rect.h + pad * 2 } : null
+
+  // 説明中は会話の層に注目の位置を渡す。
+  const talkBox = mode === 'talk' ? box : null
+  useEffect(() => {
+    dialogue.setFocus(talkBox)
+  }, [dialogue, talkBox?.left, talkBox?.top, talkBox?.width, talkBox?.height]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => dialogue.setFocus(null), [dialogue])
+
+  if (!stage || !box || mode === 'talk') return null
   const stageW = stage.offsetWidth
   const stageH = stage.offsetHeight
   return createPortal(
     <>
       {/* 操作待ちの間は、枠の外を 4 枚の板で暗くする（クリックは素通り）。 */}
-      {mode === 'wait' && (
-        <div className="tutorial-spotlight-dim" aria-hidden="true">
-          <div style={{ left: 0, top: 0, width: stageW, height: Math.max(0, box.top) }} />
-          <div style={{ left: 0, top: box.top + box.height, width: stageW, height: Math.max(0, stageH - box.top - box.height) }} />
-          <div style={{ left: 0, top: box.top, width: Math.max(0, box.left), height: box.height }} />
-          <div style={{ left: box.left + box.width, top: box.top, width: Math.max(0, stageW - box.left - box.width), height: box.height }} />
-        </div>
-      )}
-      <div
-        className={`tutorial-spotlight tutorial-spotlight--${mode}`}
-        data-testid="tutorial-spotlight"
-        style={box}
-        aria-hidden="true"
-      />
+      <div className="tutorial-spotlight-dim" aria-hidden="true">
+        <div style={{ left: 0, top: 0, width: stageW, height: Math.max(0, box.top) }} />
+        <div style={{ left: 0, top: box.top + box.height, width: stageW, height: Math.max(0, stageH - box.top - box.height) }} />
+        <div style={{ left: 0, top: box.top, width: Math.max(0, box.left), height: box.height }} />
+        <div style={{ left: box.left + box.width, top: box.top, width: Math.max(0, stageW - box.left - box.width), height: box.height }} />
+      </div>
+      <div className="tutorial-spotlight" data-testid="tutorial-spotlight" style={box} aria-hidden="true" />
     </>,
     stage,
   )

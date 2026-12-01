@@ -13,7 +13,8 @@ const CARD_IDS: Record<string, string> = {
   身構え: 'universal_common_brace',
 }
 const FOCUS_SELECTORS: Record<string, string> = {
-  敵: '.battle__side--enemy .battle__slot[data-occupied="1"]',
+  // 敵の体と、頭の上の行動予告をまとめて囲む。
+  敵: '.battle__side--enemy .battle__slot[data-occupied="1"], .battle__side--enemy .intents',
   敵の行動予告: '.battle__side--enemy .intents',
   '自分の HP': '.battle__side--player .status-hp',
   エナジー: '.energy',

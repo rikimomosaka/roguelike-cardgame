@@ -83,8 +83,13 @@ public sealed class TutorialBattleTests
         Assert.True(state.ComboGauge >= 5, $"奥義にはゲージ 5 が要る（今 {state.ComboGauge}）");
         (state, _) = BattleEngine.UseCharacterSkill(state, BattleEngine.UltimateSkillId, Catalog, rng);
         Log("T3 after ultimate", state);
+        // 奥義だけ・奥義＋小突き＋攻撃の基本では倒しきれない（最後のターンの 3 枚に意味がある）。
+        Assert.NotEqual(BattleOutcome.Victory, BattleEngine.EndTurn(state, new SystemRng(7), Catalog).Item1.Outcome);
         state = Play(state, rng, Jab);
         state = Play(state, rng, Attack);
+        var withoutHeavy = BattleEngine.EndTurn(state, new SystemRng(7), Catalog).Item1;
+        Log("T3 if READY without heavy", withoutHeavy);
+        Assert.NotEqual(BattleOutcome.Victory, withoutHeavy.Outcome);
         state = Play(state, rng, Heavy);
         Log("T3 before READY", state);
         (state, _) = BattleEngine.EndTurn(state, rng, Catalog);

@@ -268,3 +268,28 @@
 }
 .dlg__confirm p { margin: 0 0 16px; white-space: pre-line; }
 .dlg__confirm-actions { display: flex; justify-content: center; gap: 16px; }
+
+/* ---- 注目（チュートリアルの説明） ---- */
+/* 暗さに穴を開け、穴の所を金の枠で囲む。立ち絵・ウインドウより奥に出す。 */
+.dlg__dim--holed { background: none; }
+.dlg__dim--holed > div {
+  position: absolute;
+  background: rgba(0, 0, 0, .45);
+}
+.dlg__focus {
+  position: absolute;
+  z-index: 1;
+  border: 2px solid #ffe2a6;
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, .6), 0 0 18px 4px rgba(255, 214, 140, .65);
+  pointer-events: none;
+  animation: dlg-focus-pulse 1.2s ease-in-out infinite;
+  transition: left .12s ease-out, top .12s ease-out, width .12s ease-out, height .12s ease-out;
+}
+@keyframes dlg-focus-pulse {
+  0%, 100% { border-color: #ffe2a6; }
+  50% { border-color: #fff6dc; }
+}
+/* 中央の立ち絵を左へよける（画面の中央あたりを注目させる時）。 */
+.dlg__actor--center { transition: transform .35s ease-out; }
+.dlg__actor--center.is-aside { transform: translateX(calc(-50% - 400px)); }

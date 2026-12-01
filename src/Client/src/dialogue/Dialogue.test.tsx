@@ -187,13 +187,13 @@ describe('立ち絵の配置', () => {
 })
 
 describe('チュートリアルの台本', () => {
-  it('台本の表の全行（50 行）と、行の範囲からのシーンを持つ', () => {
-    expect(TUTORIAL_BATTLE_ROWS).toHaveLength(50)
-    const intro = tutorialScene('0-1', '0-3')
-    expect(intro.lines).toHaveLength(3)
+  it('台本の表の全行（51 行）と、行の範囲からのシーンを持つ', () => {
+    expect(TUTORIAL_BATTLE_ROWS).toHaveLength(51)
+    const intro = tutorialScene('0-1', '0-4')
+    expect(intro.lines).toHaveLength(4)
     expect(intro.cast.center?.id).toBe('tsukasa')
     expect(intro.skipConfirm).toBeTruthy()
-    expect(intro.lines[0].text).toContain('\n')
+    expect(intro.lines[3].text).toContain('\n')
     expect(() => tutorialScene('9-9')).toThrow()
   })
 })
