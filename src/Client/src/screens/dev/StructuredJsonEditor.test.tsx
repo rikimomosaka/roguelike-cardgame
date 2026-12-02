@@ -477,7 +477,7 @@ describe('StructuredJsonEditor', () => {
     )
     expect(add).toBeDisabled()
 
-    const typeSelectors = view.getAllByLabelText('イベント処理')
+    const typeSelectors = view.getAllByLabelText('固有能力')
     expect(within(typeSelectors[0]).queryByRole('option', { name: '再演（reprise）' })).toBeNull()
     expect(within(typeSelectors[0]).queryByRole('option', { name: '伏策（contingency）' })).toBeNull()
   })
@@ -931,6 +931,50 @@ describe('StructuredJsonEditor', () => {
       )
       fireEvent.click(within(withEffect.container).getByRole('checkbox'))
       expect(onChange.mock.calls.at(-1)![0].effect).toMatchObject({ action: 'attack', maxComboMin: 3 })
+    })
+  })
+
+  it('gives phase changes the amount the card loader requires, without showing it', () => {
+    const onChange = vi.fn()
+    const view = render(
+      <StructuredJsonEditor
+        value={{ action: 'attack', scope: 'single', side: 'enemy', amount: 6 }}
+        onChange={onChange}
+        meta={{ ...meta, actions: [...meta.actions, 'setPhase', 'invertPhase'] }}
+        references={{}}
+        contentKind="cards"
+      />,
+    )
+    fireEvent.change(view.getByLabelText('効果種別'), { target: { value: 'setPhase' } })
+    const phase = onChange.mock.calls.at(-1)![0]
+    // amount が無いとカードの読み込みに失敗して、保存しても反映されなかった（2026-12-02）。
+    expect(phase).toMatchObject({ action: 'setPhase', scope: 'self', name: 'calm', amount: 0 })
+
+    const shown = render(
+      <StructuredJsonEditor value={phase} onChange={() => {}} meta={meta} references={{}} contentKind="cards" />,
+    )
+    expect(shown.container.querySelector('[data-path$=".amount"]')).toBeNull()
+  })
+
+  it('moves reprise chosen as a keyword into the card abilities so its conditions can be entered', () => {
+    const onChange = vi.fn()
+    const spec = { rarity: 1, cardType: 'Skill', cost: 1, effects: [], keywords: ['wild'] }
+    const view = render(
+      <StructuredJsonEditor
+        value={spec}
+        onChange={onChange}
+        meta={{ ...meta, keywords: [...meta.keywords, { id: 'reprise', name: '再演', description: '' }] }}
+        references={{}}
+        contentKind="cards"
+      />,
+    )
+    const select = view.container.querySelector<HTMLSelectElement>('[data-path="$.keywords"] select')
+    expect(select).not.toBeNull()
+    fireEvent.change(select!, { target: { value: 'reprise' } })
+    expect(onChange).toHaveBeenLastCalledWith({
+      ...spec,
+      keywords: [],
+      abilities: [{ type: 'reprise', filter: { cardTypes: ['Skill'], maxOriginalCost: 3 } }],
     })
   })
 })

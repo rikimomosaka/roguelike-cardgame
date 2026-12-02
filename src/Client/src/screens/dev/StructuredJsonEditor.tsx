@@ -122,8 +122,9 @@ export function StructuredJsonEditor({
       <div className={`content-json-object depth-${Math.min(depth, 4)}`} data-path={path}>
         {augment && <AugmentPanel value={value} onChange={onChange} />}
         {Object.entries(value)
-          // キーワードの刻印では数を出さない（キーワードは 1 つ付くだけ）。
-          .filter(([key]) => !(augment && !augmentByEffect && key === 'amount'))
+          // キーワードの刻印では数を出さない（キーワードは 1 つ付くだけ）。位相の変更なども数値を使わない。
+          .filter(([key]) => !(key === 'amount'
+            && ((augment && !augmentByEffect) || (isEffectObject(value) && AMOUNTLESS_ACTIONS.has(String(value.action))))))
           .map(([key, child]) => (
           <div className="content-json-field" key={`${path}.${key}`}>
             <div className="content-json-field__label">
@@ -225,6 +226,11 @@ export function StructuredJsonEditor({
                   const next: Record<string, unknown> = { ...value, poolKinds: [] }
                   delete next.eligibleCharacterIds
                   onChange(next)
+                  return
+                }
+                if (contentKind === 'cards' && isCardSpec(value, path)
+                  && (key === 'keywords' || key === 'upgradedKeywords') && Array.isArray(nextChild)) {
+                  onChange(moveAbilityKeywords(value, key, nextChild))
                   return
                 }
                 if (contentKind === 'cards' && isCardSpec(value, path)
@@ -575,11 +581,11 @@ const effectSchemas: Record<string, EffectSchema> = {
   unknownTileWeightDelta: { required: ['scope', 'name', 'amount', 'trigger'] },
   restHealBonus: { required: ['scope', 'amount', 'trigger'] },
   // 位相（静・動）・カードへの刻印・終撃のコンボ保存（2026-11-26〜29）。
-  setPhase: { required: ['scope', 'name'], optional: ['side', 'comboMin', 'maxComboMin', 'trigger', 'battleOnly'] },
-  invertPhase: { required: ['scope'], optional: ['side', 'comboMin', 'maxComboMin', 'trigger', 'battleOnly'] },
+  setPhase: { required: ['scope', 'name', 'amount'], optional: ['side', 'comboMin', 'maxComboMin', 'trigger', 'battleOnly'] },
+  invertPhase: { required: ['scope', 'amount'], optional: ['side', 'comboMin', 'maxComboMin', 'trigger', 'battleOnly'] },
   // 刻印: キーワード（name）か効果（effect）のどちらか。effect を足すと name は外れる（2026-11-30〜）。
   augmentCards: { required: ['scope', 'name', 'amount', 'pile', 'select'], optional: ['effect', 'cardCount', 'cardTypeFilter', 'comboMin', 'maxComboMin', 'trigger'] },
-  saveComboAttacks: { required: ['scope'] },
+  saveComboAttacks: { required: ['scope', 'amount'] },
 }
 
 const knownEffectFields = new Set<EffectField>([
@@ -738,6 +744,7 @@ function defaultEffectField(
     case 'side': return action === 'attack' || action === 'debuff' ? 'enemy' : 'ally'
     case 'amount':
       if (action === 'modifyCardCost') return -1
+      if (AMOUNTLESS_ACTIONS.has(action)) return 0
       return typeof current.amount === 'number' ? current.amount : 1
     case 'name':
       if (action === 'unknownTileWeightDelta') return 'enemy'
@@ -1306,6 +1313,37 @@ function isEventConditionPath(path: string): boolean {
   return /(?:\.condition|\.conditions\[\d+\])$/.test(path)
 }
 
+/** 数値（amount）を使わない効果。読み込みのために amount: 0 を入れておく。 */
+const AMOUNTLESS_ACTIONS = new Set(['setPhase', 'invertPhase', 'saveComboAttacks'])
+
+/** キーワード欄で選ばれても、実際はカードの固有能力（abilities）として書くもの。 */
+const ABILITY_KEYWORDS = new Set(['finisher', 'reprise', 'contingency'])
+
+/**
+ * キーワード欄に 終撃・再演・伏策 が入ったら、キーワードからは外し、同じ版（通常 / 強化後）の固有能力の欄に足す。
+ * 固有能力の欄では、再演なら再演条件（カードの種類・元のコスト）、伏策なら伏策条件（発動のタイミング）を入力できる。
+ * キーワードのままだと説明に名前が出るだけで、能力は働かない。
+ */
+function moveAbilityKeywords(
+  spec: Record<string, unknown>,
+  key: 'keywords' | 'upgradedKeywords',
+  keywords: unknown[],
+): Record<string, unknown> {
+  const abilityTypes = keywords.filter((id): id is string => typeof id === 'string' && ABILITY_KEYWORDS.has(id))
+  if (abilityTypes.length === 0) return { ...spec, [key]: keywords }
+  const abilitiesKey = key === 'keywords' ? 'abilities' : 'upgradedAbilities'
+  const current = Array.isArray(spec[abilitiesKey]) ? [...spec[abilitiesKey] as unknown[]] : []
+  for (const type of abilityTypes) {
+    if (current.some(ability => isObject(ability) && ability.type === type)) continue
+    current.push(buildCardAbilityForType(type))
+  }
+  return {
+    ...spec,
+    [key]: keywords.filter(id => !(typeof id === 'string' && ABILITY_KEYWORDS.has(id))),
+    [abilitiesKey]: current,
+  }
+}
+
 function buildCardAbilityForType(type: string): Record<string, unknown> {
   if (type === 'reprise') return { type, filter: { cardTypes: ['Skill'], maxOriginalCost: 3 } }
   if (type === 'contingency') return { type, trigger: { timing: 'TurnStart' } }
@@ -1427,6 +1465,8 @@ function contextualFieldLabel(
   if (key === 'name' && (parent.action === 'buff' || parent.action === 'debuff'))
     return 'ステータス'
   if (key === 'name' && parent.action === 'setPhase') return '位相'
+  // カードの固有能力（終撃・再演・伏策）の種類。
+  if (key === 'type' && contentKind === 'cards' && typeof parent.type === 'string' && ABILITY_KEYWORDS.has(parent.type)) return '固有能力'
   if (key === 'name' && parent.action === 'augmentCards') return '刻むキーワード'
   if (key === 'effect' && parent.action === 'augmentCards') return '刻む効果'
   if (key === 'amount' && parent.action === 'augmentCards') return '刻む数（同じ効果を何回分）'

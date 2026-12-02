@@ -36,7 +36,9 @@
             "scope": "self",
             "amount": 1
           }
-        ]
+        ],
+        "keywords": [],
+        "usesPerTurn": 1
       }
     }
   ]

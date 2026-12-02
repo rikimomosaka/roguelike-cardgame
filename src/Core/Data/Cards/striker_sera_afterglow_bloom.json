@@ -1,6 +1,6 @@
 {
   "id": "striker_sera_afterglow_bloom",
-  "name": "残光乱れ咲き",
+  "name": "乱れ咲き",
   "displayName": null,
   "poolKinds": [
     "Reward"
@@ -29,14 +29,13 @@
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 8
+            "amount": 10
           },
           {
-            "action": "attack",
-            "scope": "all",
-            "side": "enemy",
-            "amount": 8,
-            "maxComboMin": 4
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 3,
+            "maxComboMin": 3
           }
         ],
         "upgradedEffects": [
@@ -44,14 +43,18 @@
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 10
+            "amount": 13
           },
           {
-            "action": "attack",
-            "scope": "all",
-            "side": "enemy",
-            "amount": 10,
-            "maxComboMin": 4
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 3,
+            "maxComboMin": 3
+          }
+        ],
+        "upgradedAbilities": [
+          {
+            "type": "finisher"
           }
         ]
       }

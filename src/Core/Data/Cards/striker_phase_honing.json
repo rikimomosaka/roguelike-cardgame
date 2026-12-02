@@ -17,16 +17,16 @@
         "rarity": 1,
         "cardType": "Skill",
         "cost": 1,
-        "upgradedCost": 0,
+        "upgradedCost": 1,
         "effects": [
           {
             "action": "augmentCards",
             "scope": "self",
             "amount": 1,
             "name": "bipolar",
-            "pile": "hand",
-            "select": "choose",
-            "cardCount": 1,
+            "pile": "discard",
+            "select": "random",
+            "cardCount": 2,
             "cardTypeFilter": "Attack"
           }
         ],
@@ -34,11 +34,10 @@
           {
             "action": "augmentCards",
             "scope": "self",
-            "amount": 1,
             "name": "bipolar",
-            "pile": "hand",
-            "select": "choose",
-            "cardCount": 1,
+            "amount": 1,
+            "pile": "discard",
+            "select": "all",
             "cardTypeFilter": "Attack"
           }
         ]
