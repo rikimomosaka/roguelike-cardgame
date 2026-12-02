@@ -99,11 +99,24 @@ export const heroMotions = (heroId: string): Record<string, HeroMotionInfo> | un
 
 // ---- UI ----
 export type HeroUiPart = 'combo' | 'tactical' | 'ultimate' | 'ready' | 'energy' | 'intent_plate'
-/** 主人公ごとの戦闘操作UI。専用の絵が無い主人公は共通の枠（default_frame）。 */
-export const HEROES_WITH_OWN_UI: ReadonlySet<string> = new Set<string>(['default'])
+/**
+ * 主人公ごとの戦闘操作UI（tools/art-pipeline/gen-hero-ui.mjs がキャラの配色・モチーフで描く、2026-12-02）。
+ * 専用の絵が無い主人公（新キャラの試作中・設定抜け）は汎用の枠（default_frame）。
+ */
+export const HEROES_WITH_OWN_UI: ReadonlySet<string> = new Set<string>([
+  'default', 'striker_shion', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa',
+])
 export const heroUi = (heroId: string | null | undefined, part: HeroUiPart) => {
   const id = heroId && HEROES_WITH_OWN_UI.has(heroId) ? heroId : 'default_frame'
   return `${ROOT}/ui/heroes/${id}/${part}.png`
 }
+/** 戦技・奥義の名前の光の色（UI の絵の差し色に合わせる）。無い主人公は汎用の色。 */
+const HERO_UI_GLOW: Readonly<Record<string, string>> = {
+  default: '#ff6a4a', striker_shion: '#6aa8ff', guardian_mireille: '#5fc8ff', tactician_yuno: '#a6e060',
+  enhancer_lyra: '#c99cff', tutorial_tsukasa: '#ff7ab0',
+}
+export const heroUiGlow = (heroId: string | null | undefined): string => (heroId && HERO_UI_GLOW[heroId]) || '#e8c87a'
+/** カードの背面（山札・墓地・デッキのアイコンもこの絵を描いたもの）。 */
+export const cardBack = () => `${ROOT}/cards/back/default.png`
 export type EnemyUiPart = 'intent_plate' | 'action_plate' | 'action_button' | 'energy'
 export const enemyUi = (part: EnemyUiPart) => `${ROOT}/ui/enemy/${part}.png`

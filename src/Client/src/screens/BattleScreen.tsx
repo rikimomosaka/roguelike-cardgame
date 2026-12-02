@@ -188,7 +188,7 @@ import {
   statusFeedbackText,
 } from './battleScreen/statusFeedback'
 import { attackGainFeedbackText } from './battleScreen/attackGainFeedback'
-import { HEROES_WITH_OWN_UI, battleIcon, heroUi, intentIcon, statusIcon, type HeroUiPart } from '../presentation/assets'
+import { HEROES_WITH_OWN_UI, battleIcon, heroUi, heroUiGlow, intentIcon, statusIcon, type HeroUiPart } from '../presentation/assets'
 import type { BattleTutorialControl } from './battleScreen/tutorialControl'
 import './BattleScreen.css'
 
@@ -432,9 +432,11 @@ const HAND_LEAVE_READ_MS = 420
 // 例外: down シートを持つキャラ（新規格で作ったキャラ）は HP 0 でも残り、倒れる姿勢で止まる。
 /** 主人公専用の戦闘操作UIを CSS 変数で渡す（専用UIが無い主人公は共通の枠のまま）。 */
 function heroUiStyle(heroId: string | undefined): CSSProperties | undefined {
-  if (!heroId || !HEROES_WITH_OWN_UI.has(heroId)) return undefined
+  if (!heroId) return undefined
+  const glow = { '--hero-ui-glow': heroUiGlow(heroId) }
+  if (!HEROES_WITH_OWN_UI.has(heroId)) return glow as CSSProperties
   const parts: readonly HeroUiPart[] = ['combo', 'tactical', 'ultimate', 'ready', 'energy']
-  return Object.fromEntries(parts.map(part => [`--hero-ui-${part}`, `url('${heroUi(heroId, part)}')`])) as CSSProperties
+  return { ...glow, ...Object.fromEntries(parts.map(part => [`--hero-ui-${part}`, `url('${heroUi(heroId, part)}')`])) } as CSSProperties
 }
 
 /**
