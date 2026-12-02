@@ -217,6 +217,23 @@
   white-space: pre-line;
   text-shadow: 0 1px 0 #000;
 }
+/* 叫ぶ行（line.shout）: ウインドウいっぱいの大きな桃色の文字で、弾んで出て少し揺れる（つかさの元気な登場など）。 */
+.dlg__text--shout {
+  font-size: 76px;
+  line-height: 1.15;
+  letter-spacing: 6px;
+  text-align: center;
+  color: #ff9ccc;
+  font-weight: bold;
+  text-shadow:
+    3px 0 0 #4a0f2e, -3px 0 0 #4a0f2e, 0 3px 0 #4a0f2e, 0 -3px 0 #4a0f2e,
+    3px 3px 0 #4a0f2e, -3px 3px 0 #4a0f2e, 3px -3px 0 #4a0f2e, -3px -3px 0 #4a0f2e,
+    0 7px 0 #2a0618, 0 0 26px rgba(255, 120, 190, .8);
+}
+/* 登場の演出が終わってから弾ませる（演出中に始まると見えないので）。 */
+.dlg:not(.dlg--entrance) .dlg__text--shout {
+  animation: dlg-shout 420ms cubic-bezier(.2, 1.6, .4, 1) both, dlg-shout-shake 90ms steps(2, end) 420ms 5;
+}
 /* 送り待ちの印（クリック / キーで次へ）。 */
 .dlg__next {
   position: absolute;

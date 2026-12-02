@@ -27,6 +27,8 @@ export type DialogueLine = {
   expression?: string
   /** この行からその位置の人を入れ替える（省略時はシーンの配役のまま）。 */
   actor?: DialogueActor
+  /** 大きな文字で叫ぶ（元気な登場など）。ウインドウいっぱいの大きさで、弾んで出る。 */
+  shout?: boolean
   /** 選択肢。台詞を出し終えたら選択肢を出し、選んだらシーンを終える（選んだ id を返す）。 */
   choices?: DialogueChoice[]
 }

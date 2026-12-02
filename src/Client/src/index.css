@@ -97,6 +97,9 @@ textarea {
   transform: none;
 }
 
+/* きれいな絵（原画をなめらかに縮めた顔絵・立ち絵）は、ドット絵用の画素のままの拡大をしない。 */
+img[data-hd] { image-rendering: auto !important; }
+
 /* Explicit motion-off is an accessibility guarantee for every screen,
    including older animations that have not migrated to motion tokens yet. */
 html[data-motion='off'] .app-stage *,

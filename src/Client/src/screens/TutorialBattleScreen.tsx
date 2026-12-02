@@ -6,6 +6,7 @@ import { CardArtHeroProvider } from '../components/CardArtOwner'
 import { useDialogue, type DialogueScene } from '../dialogue'
 import {
   TSUKASA,
+  TUTORIAL_BATTLE_ROWS,
   TUTORIAL_SKIP_CONFIRM,
   tutorialReaction,
   tutorialSegments,
@@ -180,7 +181,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       cast: { center: TSUKASA },
       skipConfirm: TUTORIAL_SKIP_CONFIRM,
       entrance: options.entrance,
-      lines: rows.map(row => ({ side: 'center' as const, expression: row.expression, text: row.text })),
+      lines: rows.map(row => ({ side: 'center' as const, expression: row.expression, text: row.text, shout: row.shout })),
       onLineStart: (index) => {
         const selector = focusSelector(rows[index]?.focus ?? null)
         setFocus(selector ? { selector, mode: 'talk' } : null)
@@ -209,7 +210,9 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
     let cancelled = false
     const run = async () => {
       // 登場の演出で出す立ち絵（きれいな絵は大きい）を、背景が出ている間に読み込んでおく。
-      new Image().src = standingImage('tsukasa', 'normal').src
+      for (const expression of new Set(TUTORIAL_BATTLE_ROWS.map(row => row.expression))) {
+        new Image().src = standingImage('tsukasa', expression).src
+      }
       setBattleRunSlot('tutorial')
       const started = await startTutorial(accountId)
       if (cancelled) return

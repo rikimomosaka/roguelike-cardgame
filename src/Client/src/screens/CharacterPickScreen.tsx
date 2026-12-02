@@ -10,6 +10,7 @@ import {
   DEFAULT_CHARACTER_PORTRAIT,
   resolveCharacterPortrait,
 } from '../presentation/playableCharacterVisuals'
+import { portraitHd } from '../presentation/assets'
 import { CharacterTile } from './AchievementsScreen'
 import type { BestiaryCharacterDto } from '../api/types'
 import './AchievementsScreen.css'
@@ -202,12 +203,14 @@ export function CharacterPickScreen({
               {selectedIds.map(id => (
                 <span key={id} className="character-pick__party-member">
                   <img
-                    src={resolveCharacterPortrait(id)}
+                    src={portraitHd(id).src}
+                    data-hd={portraitHd(id).hd ? '' : undefined}
                     alt=""
                     draggable={false}
                     onError={(event) => {
                       event.currentTarget.onerror = null
-                      event.currentTarget.src = DEFAULT_CHARACTER_PORTRAIT
+                      event.currentTarget.removeAttribute('data-hd')
+                      event.currentTarget.src = resolveCharacterPortrait(id) ?? DEFAULT_CHARACTER_PORTRAIT
                     }}
                   />
                   {characters[id]?.name ?? id}

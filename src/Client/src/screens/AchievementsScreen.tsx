@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, memo, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { CardArtHeroProvider, CardArtOwnerProvider } from '../components/CardArtOwner'
 import { CornerBackButton } from '../components/CornerBackButton'
 import { FitText } from '../components/FitText'
@@ -22,7 +22,7 @@ import {
   DEFAULT_CHARACTER_PORTRAIT,
   resolveCharacterPortrait,
 } from '../presentation/playableCharacterVisuals'
-import { actorMetrics, actorSheet, potionIcon, relicIcon } from '../presentation/assets'
+import { actorMetrics, actorSheet, portraitHd, potionIcon, relicIcon } from '../presentation/assets'
 import './AchievementsScreen.css'
 
 // Why: Token rarity (Phase 10.5.G) は achievements (図鑑) の通常コレクション
@@ -237,6 +237,59 @@ function TabButton({ label, count, active, onClick }: {
   )
 }
 
+/**
+ * 一覧の 1 枚。少しずつ描く間に描き済みのカードを描き直さないよう、カード ID・発見済みか・表示内容が同じなら描き直さない。
+ */
+const ArchiveCardCell = memo(function ArchiveCardCell({ id, disp, isDiscovered }: {
+  id: string
+  disp: ReturnType<typeof cardDisplay>
+  isDiscovered: boolean
+}) {
+  return (
+    <div
+      className={'achievements__card-cell'
+        + (isDiscovered ? '' : ' is-undiscovered')}
+      role={isDiscovered ? undefined : 'img'}
+      aria-label={isDiscovered ? undefined : '未発見カード'}
+    >
+      <Card
+        cardId={id}
+        name={disp.name}
+        cost={disp.cost}
+        type={disp.type}
+        rarity={disp.rarity}
+        poolClass={disp.poolClass}
+        description={disp.description}
+        upgradedDescription={disp.upgradedDescription}
+        detailsDisabled={!isDiscovered}
+        ariaHidden={!isDiscovered}
+      />
+    </div>
+  )
+}, (a, b) => a.id === b.id && a.isDiscovered === b.isDiscovered
+  && a.disp.name === b.disp.name && a.disp.cost === b.disp.cost && a.disp.type === b.disp.type
+  && a.disp.rarity === b.disp.rarity && a.disp.poolClass === b.disp.poolClass
+  && a.disp.description === b.disp.description && a.disp.upgradedDescription === b.disp.upgradedDescription)
+
+/**
+ * 一覧を少しずつ描く（2026-12-02）。カードは 1 枚ごとに絵の層が多く、200 枚近くを一度に描くとタブを開いた時に
+ * 1 秒以上固まるので、最初の first 枚をすぐ描き、残りは step 枚ずつ少し間を空けて足していく。
+ * reset が変わったら（絞り込みを変えた時など）最初から描き直す。
+ */
+function useProgressiveCount(total: number, reset: unknown, first = 24, step = 24): number {
+  const [count, setCount] = useState(first)
+  useEffect(() => {
+    setCount(first)
+  }, [reset, first])
+  useEffect(() => {
+    if (count >= total) return
+    // 一度ブラウザに描かせてから次を足す（requestAnimationFrame は裏のタブで止まるので使わない）。
+    const timer = window.setTimeout(() => setCount(current => Math.min(total, current + step)), 16)
+    return () => window.clearTimeout(timer)
+  }, [count, total, step])
+  return Math.min(count, total)
+}
+
 function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<string> }) {
   const { catalog: cardCatalog } = useCardCatalog()
   const [typeFilter, setTypeFilter] = useState<CardTypeFilter>('all')
@@ -270,6 +323,10 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
     () => groupByRarity(filtered, item => item.disp.rarity),
     [filtered],
   )
+  // 絞り込みを変えた時だけ最初から描き直す（一覧の配列は描くたびに作り直されるので、条件の文字列で見る）。
+  const visibleCount = useProgressiveCount(filtered.length, `${typeFilter}|${poolFilter}|${discoveryFilter}|${query}|${filtered.length}`)
+  // レア度の並び順で何枚目か（少しずつ描く時の順番）。
+  let drawn = 0
 
   return (
     <div className="achievements__panel">
@@ -317,35 +374,18 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
       <div className="achievements__scroll">
         {filtered.length === 0 && <p className="achievements__empty">該当するカードはありません。</p>}
         {RARITY_ORDER.map(rarity => {
-          const list = groups.get(rarity) ?? []
+          const all = groups.get(rarity) ?? []
+          const list = all.slice(0, Math.max(0, visibleCount - drawn))
+          drawn += all.length
           if (list.length === 0) return null
           return (
             <section key={rarity} className="achievements__rarity-group">
               <h3 className={`achievements__rarity-heading achievements__rarity-heading--${rarity}`}>
-                {RARITY_LABEL[rarity]} <span className="achievements__rarity-count">({list.length})</span>
+                {RARITY_LABEL[rarity]} <span className="achievements__rarity-count">({all.length})</span>
               </h3>
               <div className="achievements__card-grid">
                 {list.map(({ id, disp, isDiscovered }) => (
-                  <div
-                    key={id}
-                    className={'achievements__card-cell'
-                      + (isDiscovered ? '' : ' is-undiscovered')}
-                    role={isDiscovered ? undefined : 'img'}
-                    aria-label={isDiscovered ? undefined : '未発見カード'}
-                  >
-                    <Card
-                      cardId={id}
-                      name={disp.name}
-                      cost={disp.cost}
-                      type={disp.type}
-                      rarity={disp.rarity}
-                      poolClass={disp.poolClass}
-                      description={disp.description}
-                      upgradedDescription={disp.upgradedDescription}
-                      detailsDisabled={!isDiscovered}
-                      ariaHidden={!isDiscovered}
-                    />
-                  </div>
+                  <ArchiveCardCell key={id} id={id} disp={disp} isDiscovered={isDiscovered} />
                 ))}
               </div>
             </section>
@@ -471,8 +511,10 @@ export function CharacterTile({ character, cardNames, onOpenDeck }: {
 }) {
   const deck = aggregateDeck(character.deck ?? [], cardNames)
   const characterClass = character.characterClass ?? null
-  const image = character.kind === 'player'
-    ? resolveCharacterPortrait(character.id)
+  // プレイヤーの顔絵は原画をなめらかに縮めたきれいな版（無ければドット絵の顔絵）。
+  const playerPortrait = character.kind === 'player' ? portraitHd(character.id) : null
+  const image = playerPortrait
+    ? playerPortrait.src
     : character.imageId
       ? actorSheet('units', character.imageId)
       : null
@@ -492,10 +534,18 @@ export function CharacterTile({ character, cardNames, onOpenDeck }: {
                   src={image}
                   alt=""
                   draggable={false}
+                  data-hd={playerPortrait?.hd ? '' : undefined}
                   onError={event => {
+                    const img = event.currentTarget
+                    // きれいな版が読めなければドット絵の顔絵、それも読めなければ既定の顔絵。
+                    if (character.kind === 'player' && img.hasAttribute('data-hd')) {
+                      img.removeAttribute('data-hd')
+                      img.src = resolveCharacterPortrait(character.id)
+                      return
+                    }
                     if (character.kind === 'player'
-                      && event.currentTarget.getAttribute('src') !== DEFAULT_CHARACTER_PORTRAIT) {
-                      event.currentTarget.src = DEFAULT_CHARACTER_PORTRAIT
+                      && img.getAttribute('src') !== DEFAULT_CHARACTER_PORTRAIT) {
+                      img.src = DEFAULT_CHARACTER_PORTRAIT
                       return
                     }
                     event.currentTarget.hidden = true

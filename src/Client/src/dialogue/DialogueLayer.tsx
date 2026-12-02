@@ -254,7 +254,7 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
 
       <div className={`dlg__window dlg__window--${line.side}`}>
         {name && <div className="dlg__name">{name}</div>}
-        <p className="dlg__text" data-testid="dialogue-text">{line.text.slice(0, visible)}</p>
+        <p className={`dlg__text${line.shout ? ' dlg__text--shout' : ''}`} data-testid="dialogue-text">{line.text.slice(0, visible)}</p>
         {!typing && !choices && <span className="dlg__next" aria-hidden="true">▼</span>}
       </div>
 

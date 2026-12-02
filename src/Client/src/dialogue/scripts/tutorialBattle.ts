@@ -15,10 +15,12 @@ export type TutorialRow = {
   text: string
   /** 操作待ちの帯。null はクリックで次へ進む行。 */
   band: string | null
+  /** 大きな文字で叫ぶ（元気な登場など）。 */
+  shout?: boolean
 }
 
 export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
-  { id: "0-1", focus: null, expression: "normal", text: "つかさだよ～！", band: null },
+  { id: "0-1", focus: null, expression: "normal", text: "つかさだよ～！", band: null, shout: true },
   { id: "0-2", focus: null, expression: "normal", text: "はじめまして！作者の歌言つかさです！", band: null },
   { id: "0-3", focus: null, expression: "smile", text: "いきなりだけど、これから一緒にバトルしてみよ～！\nわからないことは教えてあげるから安心して！\nカードを使うのは得意なんだよ～！！", band: null },
   { id: "0-4", focus: null, expression: "wink", text: "今回はわたしが戦ってみるから、あなたが操作してみてね～！\nじゃあ、始まるよ～！！", band: null },
@@ -38,18 +40,18 @@ export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
   { id: "1-14", focus: "手札の防御の基本（2 枚目）", expression: "gentle", text: "コンボは途切れちゃうけど、守りも大事だからね。もう 1 枚使えば 8 ブロックで、6 ダメージを全部防げるね。", band: "もう 1 枚「防御の基本」を使おう" },
   { id: "1-15", focus: "READY ボタン", expression: "normal", text: "エナジーを使い切ったね。最後に右下の「READY」でターンを終わらせよう。", band: "「READY」でターンを終えよう" },
   { id: "1-16", focus: "敵の HP", expression: "smile", text: "やった！予約したアタックがまとめて当たったね！", band: null },
-  { id: "1-17", focus: "自分の HP", expression: "wink", text: "ふふん！相手の攻撃もブロックでノーダメージ。ブロックはターンをまたぐと消えるから、毎ターン張り直してね。", band: null },
+  { id: "1-17", focus: "自分の HP", expression: "wink", text: "ふふん！相手の攻撃をブロックで防ぎ切ったね～！\n余ったブロックは次のターンに持ち越されないから、必要に応じて張りなおしてね！", band: null },
   { id: "1-18", focus: "敵のブロック", expression: "trouble", text: "相手もブロックを張ったね。相手のブロックは次に行動するまで残るから、こっちのアタックが先に削られちゃうよ。", band: null },
   { id: "2-1", focus: "コンボゲージ", expression: "normal", text: "ターン開始！わたしの特性「声援」で、ターンの最初にコンボゲージが 1 増えるんだ。これでゲージは 5！", band: null },
-  { id: "2-2", focus: "敵の行動予告", expression: "surprise", text: "わっ！次の敵の行動予定、を見て！\nアタックが14と6、合わせて20ダメージも！気合いの入れどころだよ！", band: null },
-  { id: "2-3", focus: "戦技ボタン", expression: "smile", text: "ゲージが３溜まったから「戦技」が使えるようになったよ！\nわたしの戦技「エール」は1枚引いて筋力も1アップする効果だよ～！\n早速つかってみよ～！！", band: "「戦技」を使ってみよう" },
+  { id: "2-2", focus: "敵の行動予告", expression: "trouble", text: "でもむむむ…敵の行動予定を見て！\nアタックが14と6で、合計20ダメージも！ここが気合いの入れどころだよっ！", band: null },
+  { id: "2-3", focus: "戦技ボタン", expression: "smile", text: "貯めたゲージの使い方を教えるよ！まずは「戦技」を発動してみよう！\nわたしの戦技「エール」は、カードを引いて、さらに筋力がアップする効果だよ！\n早速つかってみよ～！！", band: "「戦技」を使ってみよう" },
   { id: "2-4", focus: "自分の筋力", expression: "gentle", text: "筋力があると、アタック 1 回ごとのダメージが増えるよ。カードも 1 枚増えたね。", band: null },
   { id: "2-5", focus: "手札の牽制", expression: "normal", text: "まずは「牽制」。相手に「脱力」をつけると、相手のアタックが弱くなるの。", band: "「牽制」で相手を脱力させよう" },
   { id: "2-6", focus: "敵の行動予告", expression: "smile", text: "見て！予告の数字が減った！ 合わせて 20 が 14 になったよ。", band: null },
   { id: "2-7", focus: "手札の突破口", expression: "normal", text: "次は 1 の次の 2、「突破口」。これは相手に「脆弱」をつけるよ。", band: "「突破口」でコンボをつなげよう" },
   { id: "2-8", focus: "敵の状態", expression: "wink", text: "脆弱がついた相手は、アタックで受けるダメージが 1.5 倍。\n予約したアタックは全部ターンの終わりに当たるから、今まで予約した分も強くなるんだよ。", band: null },
   { id: "2-9", focus: "手札の抜き打ち", expression: "trouble", text: "次はコスト 3 のカードがほしいけど……ないね……。", band: null },
-  { id: "2-10", focus: "手札の抜き打ち", expression: "smile", text: "そんな時は「ワイルド」！ ワイルドのカードは、コストに関係なくコンボをつないで、ワイルドの次の 1 枚もつないでくれるの。", band: "「抜き打ち」でコンボをつなげよう" },
+  { id: "2-10", focus: "手札の抜き打ち", expression: "smile", text: "そんな時は「ワイルド」！\nワイルドのカードは、コストに関係なくコンボをつないで、ワイルドの次の 1 枚もつないでくれるの。", band: "「抜き打ち」でコンボをつなげよう" },
   { id: "2-11", focus: "手札の攻撃の基本", expression: "normal", text: "だから次の「攻撃の基本」もコンボがつながって、コストも 1 軽くなるよ。", band: "「攻撃の基本」で 4 コンボ！" },
   { id: "2-12", focus: "コンボの表示", expression: "surprise", text: "すごい！ 4 コンボ！ コンボゲージもたくさんたまったね！", band: null },
   { id: "2-13", focus: "手札の防御の基本", expression: "gentle", text: "残りのエナジーで守りを固めよう。", band: "「防御の基本」でブロックしよう" },
@@ -84,7 +86,7 @@ export function tutorialScene(fromId: string, toId: string = fromId): DialogueSc
     cast: { center: TSUKASA },
     skipConfirm: TUTORIAL_SKIP_CONFIRM,
     lines: TUTORIAL_BATTLE_ROWS.slice(from, to + 1)
-      .map(row => ({ side: 'center' as const, expression: row.expression, text: row.text })),
+      .map(row => ({ side: 'center' as const, expression: row.expression, text: row.text, shout: row.shout })),
   }
 }
 

@@ -283,7 +283,12 @@ describe('AchievementsScreen', () => {
       expect(image).not.toBeNull()
       return image!
     })
+    // 顔絵は原画をなめらかに縮めたきれいな版。読めなければドット絵の顔絵に戻す。
+    expect(playerPortrait).toHaveAttribute('src', '/assets/portraits_hd/default.png')
+    expect(playerPortrait).toHaveAttribute('data-hd')
+    fireEvent.error(playerPortrait)
     expect(playerPortrait).toHaveAttribute('src', '/assets/portraits/default.png')
+    expect(playerPortrait).not.toHaveAttribute('data-hd')
 
     fireEvent.click(screen.getByRole('tab', { name: /^モンスター/ }))
     expect(await screen.findByText('アギトムシ')).toBeInTheDocument()

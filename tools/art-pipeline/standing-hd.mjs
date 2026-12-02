@@ -23,20 +23,26 @@ const SOURCES = {
   tsukasa: { src: 'art-work/standing/tsukasa_keyed.png', maxH: 270 * 3 },
 }
 
-function fitSmooth(src, maxH) {
+/** 置き方（縮尺と、原画の内容の左上 → 出力の位置）を元の絵の内容の範囲から決める。 */
+function placement(src, maxH) {
   const b = stats(src).bounds
   const cw = b.maxX - b.minX + 1, ch = b.maxY - b.minY + 1
   const scale = Math.min((maxH ?? H - MARGIN * 2) / ch, (W - 6) / cw, 1)
   const tw = Math.round(cw * scale), th = Math.round(ch * scale)
+  return { scale, bx: b.minX, by: b.minY, ox: Math.floor((W - tw) / 2), oy: H - MARGIN - th }
+}
+
+/** 決めた置き方で、出力のキャンバス全体を面積平均で塗る（差分の絵は元の絵と同じ置き方を使う）。 */
+function render(src, { scale, bx, by, ox, oy }) {
   const dst = createImage(W, H)
-  const ox = Math.floor((W - tw) / 2), oy = H - MARGIN - th
-  for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
-    const sx0 = b.minX + x / scale, sx1 = b.minX + (x + 1) / scale
-    const sy0 = b.minY + y / scale, sy1 = b.minY + (y + 1) / scale
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const sx0 = bx + (x - ox) / scale, sx1 = bx + (x - ox + 1) / scale
+    const sy0 = by + (y - oy) / scale, sy1 = by + (y - oy + 1) / scale
+    if (sx1 <= 0 || sy1 <= 0 || sx0 >= src.width || sy0 >= src.height) continue
     let r = 0, g = 0, bl = 0, al = 0, area = 0
-    for (let sy = Math.floor(sy0); sy < Math.min(Math.ceil(sy1), b.maxY + 1); sy++) {
+    for (let sy = Math.max(0, Math.floor(sy0)); sy < Math.min(Math.ceil(sy1), src.height); sy++) {
       const wy = Math.min(sy + 1, sy1) - Math.max(sy, sy0)
-      for (let sx = Math.floor(sx0); sx < Math.min(Math.ceil(sx1), b.maxX + 1); sx++) {
+      for (let sx = Math.max(0, Math.floor(sx0)); sx < Math.min(Math.ceil(sx1), src.width); sx++) {
         const w = (Math.min(sx + 1, sx1) - Math.max(sx, sx0)) * wy
         const i = (sy * src.width + sx) * 4
         const a = (src.data[i + 3] / 255) * w
@@ -45,21 +51,44 @@ function fitSmooth(src, maxH) {
       }
     }
     if (!area || al <= 0) continue
-    const o = ((oy + y) * W + ox + x) * 4
+    const o = (y * W + x) * 4
     dst.data[o] = Math.round(r / al); dst.data[o + 1] = Math.round(g / al); dst.data[o + 2] = Math.round(bl / al)
     dst.data[o + 3] = Math.round((al / area) * 255)
   }
-  return { dst, scale }
+  return dst
+}
+
+/**
+ * 表情差分（元の絵に顔の位置を合わせ済みの原画。tools/art-pipeline/align-to.mjs）。
+ * 元の絵と同じ置き方で描くので、表情を切り替えても顔が動かない。
+ */
+const VARIANTS = {
+  tsukasa: {
+    smile: 'art-work/tsukasa/expr/cheer_aligned.png',
+    gentle: 'art-work/tsukasa/expr/peace_aligned.png',
+    wink: 'art-work/tsukasa/expr/wink_aligned.png',
+    surprise: 'art-work/tsukasa/expr/surprise_aligned.png',
+    trouble: 'art-work/tsukasa/expr/trouble_aligned.png',
+  },
+}
+
+const write = (name, img) => {
+  for (const dir of ['art/source/standing_hd', 'src/Client/public/assets/standing_hd']) {
+    fs.mkdirSync(dir, { recursive: true })
+    writePng(path.join(dir, `${name}.png`), img)
+  }
 }
 
 const only = process.argv[2]
 for (const [id, { src, maxH }] of Object.entries(SOURCES)) {
   if (only && id !== only) continue
   if (!fs.existsSync(src)) { console.warn(`skip ${id}: ${src} がありません`); continue }
-  const { dst, scale } = fitSmooth(readPng(src), maxH)
-  for (const dir of ['art/source/standing_hd', 'src/Client/public/assets/standing_hd']) {
-    fs.mkdirSync(dir, { recursive: true })
-    writePng(path.join(dir, `${id}.png`), dst)
+  const place = placement(readPng(src), maxH)
+  write(id, render(readPng(src), place))
+  console.log(`${id}: scale ${place.scale.toFixed(3)}`)
+  for (const [expression, file] of Object.entries(VARIANTS[id] ?? {})) {
+    if (!fs.existsSync(file)) { console.warn(`skip ${id}_${expression}: ${file} がありません`); continue }
+    write(`${id}_${expression}`, render(readPng(file), place))
+    console.log(`  ${id}_${expression}`)
   }
-  console.log(`${id}: scale ${scale.toFixed(3)}`)
 }

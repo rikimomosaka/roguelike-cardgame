@@ -387,6 +387,12 @@
   8% { opacity: 0; }
   100% { opacity: 0; }
 }
+@keyframes skill-cutin-flash-soft {
+  0% { opacity: .5; }
+  5% { opacity: 0; }
+  100% { opacity: 0; }
+}
+.character-skill-burst--tactical .character-skill-burst__flash { animation-name: skill-cutin-flash-soft; }
 
 .character-skill-burst__copy {
   position: relative;
@@ -544,11 +550,10 @@
   100% { transform: rotate(-4.5deg) translateX(110%); opacity: 0; }
 }
 @keyframes skill-cutin-band {
-  0% { clip-path: polygon(0 56%, 100% 44%, 100% 46%, 0 58%); filter: brightness(3); }
-  9% { clip-path: polygon(0 16%, 100% 0, 100% 84%, 0 100%); filter: brightness(1.6); }
-  16% { filter: brightness(1); }
+  0% { clip-path: polygon(0 56%, 100% 44%, 100% 46%, 0 58%); }
+  9% { clip-path: polygon(0 16%, 100% 0, 100% 84%, 0 100%); }
   84% { clip-path: polygon(0 16%, 100% 0, 100% 84%, 0 100%); opacity: 1; }
-  100% { clip-path: polygon(0 52%, 100% 40%, 100% 42%, 0 54%); opacity: .6; filter: brightness(2); }
+  100% { clip-path: polygon(0 52%, 100% 40%, 100% 42%, 0 54%); opacity: .6; }
 }
 .character-skill-burst--tactical .character-skill-burst__portrait-wrap {
   position: relative;
@@ -568,7 +573,7 @@
   object-fit: contain;
   object-position: center bottom;
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 3px #000) drop-shadow(0 0 14px var(--skill-glow));
+  filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 6px color-mix(in srgb, var(--skill-glow) 55%, transparent));
   animation: skill-cutin-portrait var(--skill-burst-duration, 1900ms) cubic-bezier(.2, .9, .2, 1) forwards;
 }
 @keyframes skill-cutin-portrait {
@@ -699,9 +704,9 @@
   margin: 0 0 230px 120px;
 }
 @keyframes skill-cutin-standing {
-  0%, 3% { opacity: 0; transform: translateX(-110%); filter: brightness(3) drop-shadow(0 0 26px var(--skill-glow)); }
+  0%, 3% { opacity: 0; transform: translateX(-110%); }
   16% { opacity: 1; transform: translateX(3%); }
-  22% { transform: translateX(0); filter: drop-shadow(0 0 4px #000) drop-shadow(0 0 26px var(--skill-glow)); }
+  22% { transform: translateX(0); }
   88% { opacity: 1; transform: translateX(14px) scale(1.01); }
   100% { opacity: 0; transform: translateX(-60px); }
 }

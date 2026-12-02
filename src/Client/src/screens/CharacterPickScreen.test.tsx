@@ -140,7 +140,7 @@ describe('CharacterPickScreen', () => {
     expect(screen.getByText('×2')).toBeInTheDocument()
     expect(screen.getByText('防御')).toBeInTheDocument()
     expect(container.querySelector('.achievements__character-portrait img')).toHaveAttribute(
-      'src', '/assets/portraits/default.png',
+      'src', '/assets/portraits_hd/default.png',
     )
     expect(screen.getByRole('button', { name: '冒険者を選択' })).toHaveClass(
       'character-pick__tile',

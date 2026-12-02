@@ -68,6 +68,15 @@ export const DEFAULT_HERO_ID = 'default'
 /** バストアップの立ち絵（キャラ選択・カットインなど）。 */
 export const portrait = (characterId: string | null | undefined) =>
   `${ROOT}/portraits/${safe(characterId, DEFAULT_HERO_ID)}.png`
+/** 顔絵のきれいな版（原画をなめらかに縮めたもの、480×640。tools/art-pipeline/portrait-hd.mjs、2026-12-02）がある主人公。 */
+const HD_PORTRAITS: ReadonlySet<string> = new Set([
+  'default', 'striker_shion', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa',
+])
+/** キャラ選択・実績で出す顔絵。きれいな版が無いキャラはドット絵の顔絵（hd: false）。 */
+export const portraitHd = (characterId: string | null | undefined): { src: string; hd: boolean } =>
+  characterId && HD_PORTRAITS.has(characterId)
+    ? { src: `${ROOT}/portraits_hd/${characterId}.png`, hd: true }
+    : { src: portrait(characterId), hd: false }
 
 export type ActorKind = 'heroes' | 'units' | 'enemies'
 /** 戦闘キャラのモーション（128×128 のコマを横に並べたシート）。 */
@@ -118,16 +127,20 @@ const HERO_UI_GLOW: Readonly<Record<string, string>> = {
 export const heroUiGlow = (heroId: string | null | undefined): string => (heroId && HERO_UI_GLOW[heroId]) || '#e8c87a'
 /**
  * きれいな立ち絵（ドット絵にしない版、tools/art-pipeline/standing-hd.mjs、2026-12-02）がある立ち絵 ID と、その絵で出せる表情。
- * null は表情の指定なし（元の絵）だけ。表情差分がドット絵しか無いキャラは、その表情だけドット絵のまま出す。
+ * null は表情の指定なし（元の絵）だけ。normal は元の絵、それ以外の表情は `<id>_<表情>.png`（元の絵と顔の位置をそろえてある）。
+ * きれいな絵が無い表情（つかさの angry など）は、その表情だけドット絵のまま出す。
  */
 const HD_STANDING: Readonly<Record<string, readonly string[] | null>> = {
   default: null, striker_shion: null, guardian_mireille: null, tactician_yuno: null, enhancer_lyra: null,
-  tsukasa: ['normal'],
+  tsukasa: ['normal', 'smile', 'gentle', 'wink', 'surprise', 'trouble'],
 }
 /** 会話・カットインの立ち絵。hd はきれいな絵（ぼかして拡大してよい）、それ以外はドット絵。 */
 export function standingImage(actorId: string, expression?: string): { src: string; hd: boolean } {
   const hd = HD_STANDING[actorId]
-  if (hd !== undefined && (!expression || (hd ?? []).includes(expression))) return { src: `${ROOT}/standing_hd/${actorId}.png`, hd: true }
+  if (hd !== undefined && (!expression || (hd ?? []).includes(expression))) {
+    const name = !expression || expression === 'normal' ? actorId : `${actorId}_${expression}`
+    return { src: `${ROOT}/standing_hd/${name}.png`, hd: true }
+  }
   return { src: `${ROOT}/standing/${expression ? `${actorId}_${expression}` : actorId}.png`, hd: false }
 }
 /** 主人公 ID → 立ち絵 ID（チュートリアルのつかさだけ違う）。 */
