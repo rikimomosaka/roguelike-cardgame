@@ -135,13 +135,21 @@ save('art/source/cards/back', 'default', bigBack(VIVID))
   save('art/source/icons/battle', 'pile_draw', cv)
 }
 
-// 墓地: 使い終えて色あせた背面が、向きばらばらに散らばった山。
+// 墓地: 鉄のごみ箱に、使い終えて色あせた背面が扇のように突っ込まれている（元の絵の構図）。
 {
   const cv = new Canvas(32, 32)
-  const card = miniBack(FADED, 17, 24)
-  pasteRotated(cv, card, 10, 18, -30)
-  pasteRotated(cv, card, 22, 18, 26)
-  pasteRotated(cv, card, 16, 15, -6)
+  const card = miniBack(FADED, 12, 17)
+  pasteRotated(cv, card, 10, 11, -24)
+  pasteRotated(cv, card, 22, 11, 22)
+  pasteRotated(cv, card, 16, 9, -2)
+  const steel = { light: '#d8dde6', mid: '#9aa2b2', dark: '#4e5566' }
+  // 箱の本体（上が広い台形）、縦の筋、上の縁。
+  const body = paintShape(cv, polygonMask([[4.5, 17], [27.5, 17], [25, 31.5], [7, 31.5]]), {
+    rings: [VIVID.o, steel],
+    fill: (x, y, t) => ([10, 16, 22].includes(x) ? '#3c4252' : [11, 17, 23].includes(x) ? '#8890a2' : t < 0.15 ? '#7a8294' : t < 0.6 ? '#636b7c' : '#4a5160'),
+  })
+  void body
+  paintShape(cv, roundMask(3, 15, 28, 18, 1), { rings: [VIVID.o], fill: (x, y) => (y === 16 ? steel.light : steel.mid) })
   save('art/source/icons/battle', 'pile_discard', cv)
 }
 

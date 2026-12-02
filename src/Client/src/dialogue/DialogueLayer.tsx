@@ -225,7 +225,7 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
             style={{ bottom: `${actorBottom(actor.id)}px` }}
             data-actor={actor.id}
           >
-            <img src={standingSrc(actor.id, actor.expression)} alt="" draggable={false} />
+            <ActorImage id={actor.id} expression={actor.expression} />
           </div>
         )
       })}
@@ -301,4 +301,10 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
       )}
     </div>
   )
+}
+
+/** 立ち絵。きれいな絵はなめらかに、ドット絵は画素のまま拡大する。 */
+function ActorImage({ id, expression }: { id: string; expression?: string }) {
+  const { src, hd } = standingSrc(id, expression)
+  return <img src={src} className={hd ? 'is-hd' : undefined} alt="" draggable={false} />
 }

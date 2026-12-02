@@ -76,6 +76,8 @@
   image-rendering: pixelated;
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .55));
 }
+/* きれいな立ち絵（ドット絵にしない版）は、なめらかに出す。 */
+.dlg__actor img.is-hd { image-rendering: auto; }
 /* 左: プレイヤー側の向き（右向き）のまま。画面の左寄りに立ち、相手の方を向く。 */
 .dlg__actor--left { left: 2%; }
 /* 右: 左右反転して相手（左）の方を向く。反転に耐えないキャラは差分の絵を使う。 */

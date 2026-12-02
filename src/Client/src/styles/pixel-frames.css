@@ -318,7 +318,8 @@
    （image だけ替えると size/repeat が初期値に戻り、画像が 2×2 に並ぶ）。 */
 :root .battle[data-ui-owner='enemy'] .energy {
   border-color: transparent;
-  background: url('/assets/ui/enemy/energy.png') center / 100% 100% no-repeat;
+  /* 敵の枠は 32×32 のまま。整数倍（×2 = 64px）で真ん中に置く。 */
+  background: url('/assets/ui/enemy/energy.png') center / 64px 64px no-repeat;
 }
 
 /* ゲージの中身は溝の枠（2px）の内側に収める。 */

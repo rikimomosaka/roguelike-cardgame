@@ -1,5 +1,8 @@
 # 会話の立ち絵（全身）
 
+> 2026-12-02〜、会話と奥義のカットインは原画をなめらかに縮小した `art/source/standing_hd/`（`tools/art-pipeline/standing-hd.mjs`）を優先して出す。
+> このフォルダのドット絵は、きれいな絵が無い表情（つかさの表情差分）で使う。
+
 会話ウインドウ（`?dev=dialogue` の配置イメージ）で使う全身の立ち絵。ファイル名はキャラ ID。
 戦闘スプライト・顔絵と同じ ChatGPT 原画（セラ `art-work/sera/concept/concept_02.png`、シオン `art-work/shion/concept_02.png`、1024×1536）から作った。
 

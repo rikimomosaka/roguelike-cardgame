@@ -42,7 +42,7 @@ export const RULES = [
     key: 'ui/heroes', nested: true, mode: 'pixelize', colors: 32, fit: 'stretch',
     files: {
       combo: { w: 56, h: 28 }, tactical: { w: 44, h: 28 }, ultimate: { w: 44, h: 28 }, ready: { w: 76, h: 32 },
-      energy: { w: 32, h: 32 }, intent_plate: { w: 48, h: 16 },
+      energy: { w: 36, h: 36 }, intent_plate: { w: 48, h: 16 },
     },
   },
   // 共通UIの枠（9 分割）。tools/art-pipeline/gen-ui-frames.mjs がコードで描く。

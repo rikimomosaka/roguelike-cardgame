@@ -116,6 +116,25 @@ const HERO_UI_GLOW: Readonly<Record<string, string>> = {
   enhancer_lyra: '#c99cff', tutorial_tsukasa: '#ff7ab0',
 }
 export const heroUiGlow = (heroId: string | null | undefined): string => (heroId && HERO_UI_GLOW[heroId]) || '#e8c87a'
+/**
+ * きれいな立ち絵（ドット絵にしない版、tools/art-pipeline/standing-hd.mjs、2026-12-02）がある立ち絵 ID と、その絵で出せる表情。
+ * null は表情の指定なし（元の絵）だけ。表情差分がドット絵しか無いキャラは、その表情だけドット絵のまま出す。
+ */
+const HD_STANDING: Readonly<Record<string, readonly string[] | null>> = {
+  default: null, striker_shion: null, guardian_mireille: null, tactician_yuno: null, enhancer_lyra: null,
+  tsukasa: ['normal'],
+}
+/** 会話・カットインの立ち絵。hd はきれいな絵（ぼかして拡大してよい）、それ以外はドット絵。 */
+export function standingImage(actorId: string, expression?: string): { src: string; hd: boolean } {
+  const hd = HD_STANDING[actorId]
+  if (hd !== undefined && (!expression || (hd ?? []).includes(expression))) return { src: `${ROOT}/standing_hd/${actorId}.png`, hd: true }
+  return { src: `${ROOT}/standing/${expression ? `${actorId}_${expression}` : actorId}.png`, hd: false }
+}
+/** 主人公 ID → 立ち絵 ID（チュートリアルのつかさだけ違う）。 */
+export const heroStandingId = (heroId: string): string => (heroId === 'tutorial_tsukasa' ? 'tsukasa' : heroId)
+/** 主人公のきれいな立ち絵（奥義のカットイン用）。無ければ null。 */
+export const heroStandingHd = (heroId: string | null | undefined): string | null =>
+  heroId && HD_STANDING[heroStandingId(heroId)] !== undefined ? `${ROOT}/standing_hd/${heroStandingId(heroId)}.png` : null
 /** カードの背面（山札・墓地・デッキのアイコンもこの絵を描いたもの）。 */
 export const cardBack = () => `${ROOT}/cards/back/default.png`
 export type EnemyUiPart = 'intent_plate' | 'action_plate' | 'action_button' | 'energy'

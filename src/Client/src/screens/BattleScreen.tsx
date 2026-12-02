@@ -188,7 +188,8 @@ import {
   statusFeedbackText,
 } from './battleScreen/statusFeedback'
 import { attackGainFeedbackText } from './battleScreen/attackGainFeedback'
-import { HEROES_WITH_OWN_UI, battleIcon, heroUi, heroUiGlow, intentIcon, statusIcon, type HeroUiPart } from '../presentation/assets'
+import { HEROES_WITH_OWN_UI, battleIcon, heroStandingHd, heroStandingId, heroUi, heroUiGlow, intentIcon, statusIcon, type HeroUiPart } from '../presentation/assets'
+import { actorBottom } from '../dialogue/stage'
 import type { BattleTutorialControl } from './battleScreen/tutorialControl'
 import './BattleScreen.css'
 
@@ -5793,46 +5794,7 @@ export function BattleScreen({
         </div>
       )}
       {characterSkillBurst ? (
-        <div
-          key={characterSkillBurst.id}
-          className={[
-            'character-skill-burst',
-            `character-skill-burst--${characterSkillBurst.kind}`,
-            `character-skill-burst--${characterSkillBurst.characterClass.toLowerCase()}`,
-          ].join(' ')}
-          data-character-id={characterSkillBurst.characterId}
-          data-skill-kind={characterSkillBurst.kind}
-          style={{
-            '--skill-burst-duration': `${characterSkillBurst.durationMs}ms`,
-          } as CSSProperties}
-          role="status"
-          aria-live="polite"
-        >
-          <span className="character-skill-burst__portrait-wrap" aria-hidden="true">
-            <img
-              className="character-skill-burst__portrait"
-              src={characterSkillBurst.portrait}
-              alt=""
-              draggable={false}
-              onError={(event) => {
-                if (!event.currentTarget.src.endsWith(DEFAULT_CHARACTER_PORTRAIT)) {
-                  event.currentTarget.src = DEFAULT_CHARACTER_PORTRAIT
-                }
-              }}
-            />
-          </span>
-          <span className="character-skill-burst__copy">
-            <span className="character-skill-burst__kind">
-              {characterSkillBurst.kind === 'ultimate' ? '奥義' : '戦技'}
-            </span>
-            <span className="character-skill-burst__name">{characterSkillBurst.name}</span>
-          </span>
-          <span className="character-skill-burst__sigil" aria-hidden="true">
-            {characterSkillBurst.characterClass === 'Guardian' ? '◆'
-              : characterSkillBurst.characterClass === 'Tactician' ? '⌖'
-                : characterSkillBurst.characterClass === 'Enhancer' ? '♪' : '✦'}
-          </span>
-        </div>
+        <CharacterSkillCutin burst={characterSkillBurst} />
       ) : null}
       {/* Cards moved to exhaust by random/all/choose effects share one fixed,
           viewport-centred animation. Their source position no longer depends
@@ -6012,3 +5974,61 @@ export function BattleScreen({
   )
 }
 
+/**
+ * 戦技・奥義のカットイン（2026-12-02 作り直し）。
+ * 戦技: 斜めの帯が閃光とともに開き、流れる疾風線の上を顔絵が滑り込む。技名は打ち付けるように出る。
+ * 奥義: 画面全体を暗くし、光の筋を背に、きれいな立ち絵が会話と同じ左の位置へ滑り込む。右に奥義名。
+ */
+function CharacterSkillCutin({ burst }: { burst: CharacterSkillBurst }) {
+  const ultimate = burst.kind === 'ultimate'
+  const standing = ultimate ? heroStandingHd(burst.characterId) : null
+  const sigil = burst.characterClass === 'Guardian' ? '◆'
+    : burst.characterClass === 'Tactician' ? '⌖'
+      : burst.characterClass === 'Enhancer' ? '♪' : '✦'
+  return (
+    <div
+      className={[
+        'character-skill-burst',
+        `character-skill-burst--${burst.kind}`,
+        `character-skill-burst--${burst.characterClass.toLowerCase()}`,
+      ].join(' ')}
+      data-character-id={burst.characterId}
+      data-skill-kind={burst.kind}
+      style={{
+        '--skill-burst-duration': `${burst.durationMs}ms`,
+        '--skill-glow': heroUiGlow(burst.characterId),
+      } as CSSProperties}
+      role="status"
+      aria-live="polite"
+    >
+      {ultimate ? <span className="character-skill-burst__rays" aria-hidden="true" /> : (
+        <span className="character-skill-burst__slashes" aria-hidden="true"><i /><i /><i /></span>
+      )}
+      <span className="character-skill-burst__flash" aria-hidden="true" />
+      <span
+        className="character-skill-burst__portrait-wrap"
+        aria-hidden="true"
+        style={standing ? { bottom: `${actorBottom(heroStandingId(burst.characterId))}px` } : undefined}
+      >
+        <img
+          className={`character-skill-burst__portrait${standing ? ' is-standing' : ''}`}
+          src={standing ?? burst.portrait}
+          alt=""
+          draggable={false}
+          onError={(event) => {
+            const img = event.currentTarget
+            // きれいな立ち絵が読めなければ顔絵、顔絵も読めなければ既定の顔絵。
+            if (standing && img.src.endsWith(standing)) { img.src = burst.portrait; img.classList.remove('is-standing'); return }
+            if (!img.src.endsWith(DEFAULT_CHARACTER_PORTRAIT)) img.src = DEFAULT_CHARACTER_PORTRAIT
+          }}
+        />
+      </span>
+      <span className="character-skill-burst__copy">
+        <span className="character-skill-burst__kind">{ultimate ? '奥義' : '戦技'}</span>
+        <span className="character-skill-burst__name">{burst.name}</span>
+        <span className="character-skill-burst__bar" aria-hidden="true" />
+      </span>
+      <span className="character-skill-burst__sigil" aria-hidden="true">{sigil}</span>
+    </div>
+  )
+}

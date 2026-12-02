@@ -1,3 +1,4 @@
+import { standingImage } from '../presentation/assets'
 import type { DialogueActor, DialogueScene, DialogueSide } from './types'
 
 /**
@@ -11,8 +12,9 @@ export function actorBottom(actorId: string): number {
   return -190 + (ACTOR_LIFT[actorId] ?? 0)
 }
 
-export function standingSrc(actorId: string, expression: string | undefined): string {
-  return `/assets/standing/${expression ? `${actorId}_${expression}` : actorId}.png`
+/** 立ち絵の画像（きれいな絵があればそれ。表情差分がドット絵しか無い表情はドット絵）。 */
+export function standingSrc(actorId: string, expression: string | undefined): { src: string; hd: boolean } {
+  return standingImage(actorId, expression)
 }
 
 export type StagedActor = DialogueActor & { side: DialogueSide; expression?: string }

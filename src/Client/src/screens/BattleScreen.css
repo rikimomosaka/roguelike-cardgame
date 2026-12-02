@@ -357,190 +357,419 @@
   100% { opacity: 0; transform: translateY(-50%) scale(1.02); }
 }
 
+/* ===== 戦技・奥義のカットイン（2026-12-02 作り直し。CharacterSkillCutin） =====
+ * 戦技: 斜めの帯が閃光とともに一本の線から開き、流れる疾風線の上を顔絵が滑り込む。技名は打ち付けるように出る。
+ * 奥義: 画面全体を暗くし、回る光の筋を背に、きれいな立ち絵が会話と同じ左の位置へ滑り込む。右に奥義名。
+ * 長さは --skill-burst-duration（戦技 1900ms・奥義 2400ms が基準）。各キーフレームは割合で書く。 */
 .character-skill-burst {
   --skill-accent: #e2634c;
   --skill-deep: #4b1615;
+  --skill-glow: var(--skill-accent);
   position: absolute;
   z-index: 92;
-  top: 34%;
-  left: 0;
-  right: 0;
-  height: 180px;
-  display: grid;
-  grid-template-columns: clamp(132px, 18vw, 220px) minmax(0, 1fr) clamp(58px, 7vw, 92px);
-  align-items: center;
-  gap: clamp(14px, 2vw, 28px);
-  padding: 0 clamp(26px, 9vw, 150px);
-  overflow: hidden;
-  border-top: 2px solid var(--skill-accent);
-  border-bottom: 2px solid var(--skill-accent);
-  background:
-    repeating-linear-gradient(90deg, transparent 0 11px, color-mix(in srgb, var(--skill-accent) 20%, transparent) 11px 13px),
-    linear-gradient(90deg, rgba(4, 4, 5, .98), color-mix(in srgb, var(--skill-deep) 64%, #09080a) 42%, rgba(5, 5, 7, .98));
-  box-shadow:
-    0 0 30px color-mix(in srgb, var(--skill-accent) 38%, transparent),
-    inset 0 0 34px rgba(0, 0, 0, .68);
   color: #fff;
   pointer-events: none;
-  animation: character-skill-burst var(--skill-burst-duration, 1900ms) linear forwards;
 }
-
-.character-skill-burst::before {
-  content: '';
-  position: absolute;
-  inset: 6px 0;
-  background: linear-gradient(
-    105deg,
-    transparent 0 38%,
-    color-mix(in srgb, var(--skill-accent) 42%, transparent) 46%,
-    transparent 54% 100%
-  );
-  opacity: .72;
-  transform: translateX(-70%);
-  animation: character-skill-sweep var(--skill-burst-duration, 1900ms) linear forwards;
-}
-
-.character-skill-burst--ultimate {
-  top: 30%;
-  height: 220px;
-  border-top: 4px double #f7d87a;
-  border-bottom: 4px double #f7d87a;
-  background:
-    repeating-linear-gradient(135deg, transparent 0 13px, rgba(255, 221, 125, .12) 13px 15px),
-    linear-gradient(90deg, rgba(2, 3, 7, .99), color-mix(in srgb, var(--skill-deep) 72%, #120d0a) 42%, rgba(3, 3, 7, .99));
-  box-shadow:
-    0 0 46px color-mix(in srgb, var(--skill-accent) 52%, transparent),
-    0 0 16px rgba(255, 220, 119, .48),
-    inset 0 0 44px rgba(0, 0, 0, .72);
-  animation-duration: var(--skill-burst-duration, 2400ms);
-}
-
-.character-skill-burst--ultimate::before {
-  background: linear-gradient(
-    105deg,
-    transparent 0 32%,
-    rgba(255, 244, 190, .72) 45%,
-    color-mix(in srgb, var(--skill-accent) 72%, transparent) 50%,
-    transparent 62% 100%
-  );
-  animation-duration: var(--skill-burst-duration, 2400ms);
-}
-
 .character-skill-burst--guardian { --skill-accent: #70b9f2; --skill-deep: #123452; }
 .character-skill-burst--tactician { --skill-accent: #7acf7d; --skill-deep: #173c23; }
 .character-skill-burst--enhancer { --skill-accent: #c28af2; --skill-deep: #3b1d50; }
 
-.character-skill-burst__portrait-wrap {
-  position: relative;
-  align-self: end;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
+.character-skill-burst__flash {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: radial-gradient(ellipse at 40% 50%, #fff 0%, color-mix(in srgb, var(--skill-glow) 70%, #fff) 35%, transparent 75%);
+  opacity: 0;
+  animation: skill-cutin-flash var(--skill-burst-duration, 1900ms) linear forwards;
+}
+@keyframes skill-cutin-flash {
+  0% { opacity: .95; }
+  8% { opacity: 0; }
+  100% { opacity: 0; }
 }
 
-.character-skill-burst__portrait {
+.character-skill-burst__copy {
+  position: relative;
+  z-index: 3;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+.character-skill-burst__kind {
+  color: var(--skill-glow);
+  font: 17px/1 var(--font-body);
+  letter-spacing: .3em;
+  text-shadow: 2px 2px #000, 0 0 8px var(--skill-glow);
+}
+.character-skill-burst__name {
+  overflow: hidden;
+  font: 32px/1.2 var(--font-body);
+  letter-spacing: .09em;
+  text-overflow: ellipsis;
+  text-shadow: 2px 2px #000, 0 0 12px color-mix(in srgb, var(--skill-glow) 70%, transparent);
+  white-space: nowrap;
+}
+.character-skill-burst__bar {
+  display: block;
+  height: 3px;
+  background: linear-gradient(90deg, #fff, var(--skill-glow) 30%, transparent);
+  box-shadow: 0 0 8px var(--skill-glow);
+  transform-origin: left center;
+}
+.character-skill-burst__sigil {
+  position: relative;
+  z-index: 3;
+  color: var(--skill-glow);
+  font: 56px/1 var(--font-label);
+  text-align: center;
+  text-shadow: 0 0 14px var(--skill-glow), 2px 2px #000;
+}
+
+/* ---------- 戦技 ---------- */
+.character-skill-burst--tactical {
+  top: 29%;
+  left: 0;
+  right: 0;
+  height: 200px;
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr) 100px;
+  align-items: center;
+  gap: 24px;
+  padding: 0 140px 0 120px;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, rgba(4, 4, 6, .97), color-mix(in srgb, var(--skill-deep) 70%, #09080a) 45%, rgba(5, 5, 8, .97));
+  clip-path: polygon(0 16%, 100% 0, 100% 84%, 0 100%);
+  animation: skill-cutin-band var(--skill-burst-duration, 1900ms) cubic-bezier(.2, .8, .2, 1) forwards;
+}
+/* 流れる疾風線: 長さ・太さの違う光の筋を、帯の上を右から左へ流し続ける。 */
+.character-skill-burst--tactical::before {
+  content: '';
   position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% + 1280px);
+  z-index: 1;
+  background-image:
+    linear-gradient(90deg, transparent 0 56%, color-mix(in srgb, var(--skill-glow) 40%, transparent) 76%, rgba(255, 255, 255, 0.4) 95%, transparent 100%),
+    linear-gradient(90deg, transparent 0 59%, color-mix(in srgb, var(--skill-glow) 55%, transparent) 77%, rgba(255, 255, 255, 0.55) 95%, transparent 100%),
+    linear-gradient(90deg, transparent 0 65%, color-mix(in srgb, var(--skill-glow) 30%, transparent) 81%, rgba(255, 255, 255, 0.3) 96%, transparent 100%),
+    linear-gradient(90deg, transparent 0 53%, color-mix(in srgb, var(--skill-glow) 60%, transparent) 74%, rgba(255, 255, 255, 0.6) 94%, transparent 100%),
+    linear-gradient(90deg, transparent 0 50%, color-mix(in srgb, var(--skill-glow) 40%, transparent) 73%, rgba(255, 255, 255, 0.4) 94%, transparent 100%),
+    linear-gradient(90deg, transparent 0 57%, color-mix(in srgb, var(--skill-glow) 35%, transparent) 76%, rgba(255, 255, 255, 0.35) 95%, transparent 100%),
+    linear-gradient(90deg, transparent 0 66%, color-mix(in srgb, var(--skill-glow) 30%, transparent) 81%, rgba(255, 255, 255, 0.3) 96%, transparent 100%);
+  background-size:
+    320px 2px,
+    640px 3px,
+    256px 2px,
+    640px 3px,
+    320px 2px,
+    256px 2px,
+    640px 2px;
+  background-position:
+    0px 18%,
+    97px 31%,
+    194px 44%,
+    291px 58%,
+    68px 70%,
+    229px 83%,
+    582px 92%;
+  background-repeat: repeat-x;
+  animation: skill-cutin-speed calc(var(--skill-burst-duration, 1900ms) * .55) linear infinite;
+}
+.character-skill-burst--tactical::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% + 1280px);
+  z-index: 0;
+  background-image:
+    linear-gradient(90deg, transparent 0 74%, color-mix(in srgb, var(--skill-glow) 20%, transparent) 86%, rgba(255, 255, 255, 0.2) 97%, transparent 100%),
+    linear-gradient(90deg, transparent 0 76%, color-mix(in srgb, var(--skill-glow) 28%, transparent) 87%, rgba(255, 255, 255, 0.28) 97%, transparent 100%),
+    linear-gradient(90deg, transparent 0 79%, color-mix(in srgb, var(--skill-glow) 15%, transparent) 88%, rgba(255, 255, 255, 0.15) 97%, transparent 100%),
+    linear-gradient(90deg, transparent 0 72%, color-mix(in srgb, var(--skill-glow) 30%, transparent) 85%, rgba(255, 255, 255, 0.3) 97%, transparent 100%),
+    linear-gradient(90deg, transparent 0 70%, color-mix(in srgb, var(--skill-glow) 20%, transparent) 84%, rgba(255, 255, 255, 0.2) 96%, transparent 100%),
+    linear-gradient(90deg, transparent 0 74%, color-mix(in srgb, var(--skill-glow) 18%, transparent) 86%, rgba(255, 255, 255, 0.18) 97%, transparent 100%),
+    linear-gradient(90deg, transparent 0 79%, color-mix(in srgb, var(--skill-glow) 15%, transparent) 88%, rgba(255, 255, 255, 0.15) 97%, transparent 100%);
+  background-size:
+    320px 1px,
+    640px 1px,
+    256px 1px,
+    640px 1px,
+    320px 1px,
+    256px 1px,
+    640px 1px;
+  background-position:
+    0px calc(18% + 9px),
+    211px calc(31% + 9px),
+    166px calc(44% + 9px),
+    633px calc(58% + 9px),
+    204px calc(70% + 9px),
+    31px calc(83% + 9px),
+    626px calc(92% + 9px);
+  background-repeat: repeat-x;
+  animation: skill-cutin-speed calc(var(--skill-burst-duration, 1900ms) * .9) linear infinite;
+}
+@keyframes skill-cutin-speed {
+  from { transform: translateX(0); }
+  to { transform: translateX(-1280px); }
+}
+/* 帯を横切る三筋の閃光（帯と同じ傾き）。 */
+.character-skill-burst--tactical .character-skill-burst__slashes {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+.character-skill-burst--tactical .character-skill-burst__slashes i {
+  position: absolute;
+  left: -10%;
+  width: 120%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #fff 40%, var(--skill-glow) 70%, transparent);
+  box-shadow: 0 0 10px var(--skill-glow);
+  transform: rotate(-4.5deg) translateX(-110%);
+  animation: skill-cutin-slash calc(var(--skill-burst-duration, 1900ms) * .3) cubic-bezier(.3, .7, .2, 1) forwards;
+}
+.character-skill-burst--tactical .character-skill-burst__slashes i:nth-child(1) { top: 22%; }
+.character-skill-burst--tactical .character-skill-burst__slashes i:nth-child(2) { top: 52%; height: 2px; animation-delay: calc(var(--skill-burst-duration, 1900ms) * .03); }
+.character-skill-burst--tactical .character-skill-burst__slashes i:nth-child(3) { top: 80%; animation-delay: calc(var(--skill-burst-duration, 1900ms) * .06); }
+@keyframes skill-cutin-slash {
+  0% { transform: rotate(-4.5deg) translateX(-110%); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: rotate(-4.5deg) translateX(110%); opacity: 0; }
+}
+@keyframes skill-cutin-band {
+  0% { clip-path: polygon(0 56%, 100% 44%, 100% 46%, 0 58%); filter: brightness(3); }
+  9% { clip-path: polygon(0 16%, 100% 0, 100% 84%, 0 100%); filter: brightness(1.6); }
+  16% { filter: brightness(1); }
+  84% { clip-path: polygon(0 16%, 100% 0, 100% 84%, 0 100%); opacity: 1; }
+  100% { clip-path: polygon(0 52%, 100% 40%, 100% 42%, 0 54%); opacity: .6; filter: brightness(2); }
+}
+.character-skill-burst--tactical .character-skill-burst__portrait-wrap {
+  position: relative;
+  z-index: 2;
+  align-self: end;
+  height: 100%;
+  min-width: 0;
+  overflow: visible;
+}
+.character-skill-burst--tactical .character-skill-burst__portrait {
+  position: absolute;
+  left: 0;
   right: 0;
   bottom: -6px;
-  left: 0;
-  display: block;
   width: 100%;
   height: calc(100% + 6px);
   object-fit: contain;
   object-position: center bottom;
   image-rendering: pixelated;
-  filter:
-    drop-shadow(0 0 3px #000)
-    drop-shadow(0 0 12px color-mix(in srgb, var(--skill-accent) 52%, transparent));
+  filter: drop-shadow(0 0 3px #000) drop-shadow(0 0 14px var(--skill-glow));
+  animation: skill-cutin-portrait var(--skill-burst-duration, 1900ms) cubic-bezier(.2, .9, .2, 1) forwards;
+}
+@keyframes skill-cutin-portrait {
+  0%, 4% { opacity: 0; transform: translateX(-160%) skewX(-14deg); }
+  14% { opacity: 1; transform: translateX(10%) skewX(4deg); }
+  20% { transform: translateX(0) skewX(0); }
+  84% { opacity: 1; transform: translateX(6%); }
+  100% { opacity: 0; transform: translateX(60%) skewX(-10deg); }
+}
+.character-skill-burst--tactical .character-skill-burst__kind {
+  animation: skill-cutin-kind var(--skill-burst-duration, 1900ms) cubic-bezier(.2, .9, .2, 1) forwards;
+}
+@keyframes skill-cutin-kind {
+  0%, 8% { opacity: 0; transform: translateX(120px); }
+  16% { opacity: 1; transform: translateX(0); }
+  86% { opacity: 1; transform: translateX(-8px); }
+  100% { opacity: 0; transform: translateX(-80px); }
+}
+.character-skill-burst--tactical .character-skill-burst__name {
+  animation: skill-cutin-name var(--skill-burst-duration, 1900ms) cubic-bezier(.2, .9, .2, 1) forwards;
+}
+@keyframes skill-cutin-name {
+  0%, 11% { opacity: 0; transform: scale(1.9); letter-spacing: .5em; filter: blur(2px) brightness(2); }
+  19% { opacity: 1; transform: scale(.96); letter-spacing: .09em; filter: none; }
+  23% { transform: scale(1); }
+  86% { opacity: 1; transform: translateX(-6px); }
+  100% { opacity: 0; transform: translateX(-90px); }
+}
+.character-skill-burst--tactical .character-skill-burst__bar {
+  animation: skill-cutin-bar var(--skill-burst-duration, 1900ms) cubic-bezier(.2, .9, .2, 1) forwards;
+}
+@keyframes skill-cutin-bar {
+  0%, 16% { transform: scaleX(0); }
+  30% { transform: scaleX(1); }
+  86% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1.2); opacity: 0; }
+}
+.character-skill-burst--tactical .character-skill-burst__sigil {
+  animation: skill-cutin-sigil var(--skill-burst-duration, 1900ms) linear forwards;
+}
+@keyframes skill-cutin-sigil {
+  0%, 12% { opacity: 0; transform: scale(.2) rotate(-180deg); }
+  22% { opacity: 1; transform: scale(1.25) rotate(10deg); }
+  28% { transform: scale(1) rotate(0); }
+  86% { opacity: 1; transform: rotate(60deg); }
+  100% { opacity: 0; transform: scale(1.6) rotate(90deg); }
 }
 
-.character-skill-burst--ultimate .character-skill-burst__portrait {
-  filter:
-    drop-shadow(0 0 3px #000)
-    drop-shadow(0 0 18px color-mix(in srgb, var(--skill-accent) 72%, transparent));
-}
-
-.character-skill-burst__copy {
-  position: relative;
-  z-index: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 9px;
-}
-
-.character-skill-burst__sigil {
-  position: relative;
-  z-index: 1;
-  color: var(--skill-accent);
-  font: 52px/1 var(--font-pixel-ui);
-  text-align: center;
-  text-shadow: 0 0 14px var(--skill-accent), 2px 2px #000;
-  animation: character-skill-sigil 420ms steps(5, end);
-}
-
-.character-skill-burst--ultimate .character-skill-burst__sigil {
-  color: #ffe7a0;
-  font-size: 68px;
-  text-shadow: 0 0 10px #fff2bc, 0 0 26px var(--skill-accent), 3px 3px #000;
-}
-
-.character-skill-burst__kind {
-  color: var(--skill-accent);
-  font: 17px/1 var(--font-pixel-jp);
-  letter-spacing: .24em;
-  text-shadow: 2px 2px #000, 0 0 8px var(--skill-accent);
-}
-
-.character-skill-burst__name {
+/* ---------- 奥義 ---------- */
+.character-skill-burst--ultimate {
+  inset: 0;
   overflow: hidden;
-  font: 30px/1.2 var(--font-pixel-jp);
-  letter-spacing: .09em;
-  text-overflow: ellipsis;
-  text-shadow: 2px 2px #000, 0 0 10px color-mix(in srgb, var(--skill-accent) 60%, transparent);
-  white-space: nowrap;
+  background:
+    radial-gradient(ellipse 55% 70% at 26% 62%, color-mix(in srgb, var(--skill-glow) 34%, transparent), transparent 70%),
+    linear-gradient(90deg, rgba(2, 2, 6, .92), rgba(6, 4, 10, .78) 55%, rgba(2, 2, 6, .9));
+  animation: skill-cutin-ultimate var(--skill-burst-duration, 2400ms) linear forwards;
 }
-
+@keyframes skill-cutin-ultimate {
+  0% { opacity: 0; }
+  5% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* 背の光の筋（ゆっくり回る）。 */
+.character-skill-burst--ultimate .character-skill-burst__rays {
+  position: absolute;
+  left: 26%;
+  top: 60%;
+  width: 1600px;
+  height: 1600px;
+  margin: -800px 0 0 -800px;
+  z-index: 0;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--skill-glow) 30%, transparent) 0 6deg, transparent 6deg 18deg);
+  mask-image: radial-gradient(circle, #000 0 12%, rgba(0, 0, 0, .5) 30%, transparent 55%);
+  animation: skill-cutin-rays var(--skill-burst-duration, 2400ms) linear forwards;
+}
+@keyframes skill-cutin-rays {
+  0% { opacity: 0; transform: rotate(0deg) scale(.6); }
+  12% { opacity: 1; transform: rotate(8deg) scale(1); }
+  100% { opacity: .8; transform: rotate(40deg) scale(1.05); }
+}
+/* 上下の金の線（斜め、左右から差し込む）。 */
+.character-skill-burst--ultimate::before,
+.character-skill-burst--ultimate::after {
+  content: '';
+  position: absolute;
+  left: -10%;
+  width: 120%;
+  height: 4px;
+  z-index: 1;
+  background: linear-gradient(90deg, transparent, #f7d87a 20%, #fff6d0 50%, #f7d87a 80%, transparent);
+  box-shadow: 0 0 14px rgba(255, 220, 120, .8);
+  transform: rotate(-6deg);
+  animation: skill-cutin-gold var(--skill-burst-duration, 2400ms) cubic-bezier(.2, .9, .2, 1) forwards;
+}
+.character-skill-burst--ultimate::before { top: 22%; }
+.character-skill-burst--ultimate::after { top: 78%; animation-name: skill-cutin-gold-reverse; }
+@keyframes skill-cutin-gold {
+  0%, 6% { transform: rotate(-6deg) translateX(-100%); }
+  20% { transform: rotate(-6deg) translateX(0); }
+  100% { transform: rotate(-6deg) translateX(4%); }
+}
+@keyframes skill-cutin-gold-reverse {
+  0%, 6% { transform: rotate(-6deg) translateX(100%); }
+  20% { transform: rotate(-6deg) translateX(0); }
+  100% { transform: rotate(-6deg) translateX(-4%); }
+}
+/* 立ち絵: 会話と同じ左の位置（足元の高さも同じ）へ、左から滑り込む。 */
+.character-skill-burst--ultimate .character-skill-burst__portrait-wrap {
+  position: absolute;
+  left: 2%;
+  bottom: -190px;
+  z-index: 2;
+  width: 600px;
+}
+.character-skill-burst--ultimate .character-skill-burst__portrait {
+  display: block;
+  width: 600px;
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 4px #000) drop-shadow(0 0 26px var(--skill-glow));
+  animation: skill-cutin-standing var(--skill-burst-duration, 2400ms) cubic-bezier(.16, .9, .2, 1) forwards;
+}
+.character-skill-burst--ultimate .character-skill-burst__portrait.is-standing { image-rendering: auto; }
+/* きれいな立ち絵が無いキャラは、顔絵を同じ辺りに大きく出す。 */
+.character-skill-burst--ultimate .character-skill-burst__portrait:not(.is-standing) {
+  width: 360px;
+  margin: 0 0 230px 120px;
+}
+@keyframes skill-cutin-standing {
+  0%, 3% { opacity: 0; transform: translateX(-110%); filter: brightness(3) drop-shadow(0 0 26px var(--skill-glow)); }
+  16% { opacity: 1; transform: translateX(3%); }
+  22% { transform: translateX(0); filter: drop-shadow(0 0 4px #000) drop-shadow(0 0 26px var(--skill-glow)); }
+  88% { opacity: 1; transform: translateX(14px) scale(1.01); }
+  100% { opacity: 0; transform: translateX(-60px); }
+}
+/* 奥義名: 右側の斜めの帯の上に、大きく。 */
+.character-skill-burst--ultimate .character-skill-burst__copy {
+  position: absolute;
+  right: 6%;
+  top: 36%;
+  width: 600px;
+  align-items: flex-end;
+  padding: 22px 30px 26px 80px;
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .7) 30%, rgba(0, 0, 0, .78));
+  clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
+  animation: skill-cutin-copy var(--skill-burst-duration, 2400ms) cubic-bezier(.2, .9, .2, 1) forwards;
+}
+@keyframes skill-cutin-copy {
+  0%, 12% { opacity: 0; transform: translateX(160px); }
+  24% { opacity: 1; transform: translateX(0); }
+  88% { opacity: 1; transform: translateX(-10px); }
+  100% { opacity: 0; transform: translateX(-40px); }
+}
 .character-skill-burst--ultimate .character-skill-burst__kind {
   color: #ffe39a;
-  font-size: 20px;
+  font-size: 22px;
+  letter-spacing: .5em;
+  text-shadow: 2px 2px #000, 0 0 10px var(--skill-glow);
 }
-
 .character-skill-burst--ultimate .character-skill-burst__name {
-  font-size: 38px;
-  text-shadow: 3px 3px #000, 0 0 16px var(--skill-accent), 0 0 6px #fff2bc;
+  font-size: 54px;
+  letter-spacing: .12em;
+  color: #fff8e0;
+  text-shadow: 3px 3px #000, 0 0 18px var(--skill-glow), 0 0 6px #fff2bc;
+  animation: skill-cutin-ultimate-name var(--skill-burst-duration, 2400ms) cubic-bezier(.2, .9, .2, 1) forwards;
 }
+@keyframes skill-cutin-ultimate-name {
+  0%, 18% { opacity: 0; transform: scale(1.6); filter: blur(3px) brightness(2); }
+  28% { opacity: 1; transform: scale(.97); filter: none; }
+  32% { transform: scale(1); }
+  100% { transform: scale(1.02); }
+}
+.character-skill-burst--ultimate .character-skill-burst__bar {
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(270deg, #fff6d0, #f7d87a 30%, var(--skill-glow) 70%, transparent);
+  transform-origin: right center;
+  animation: skill-cutin-bar var(--skill-burst-duration, 2400ms) cubic-bezier(.2, .9, .2, 1) forwards;
+}
+.character-skill-burst--ultimate .character-skill-burst__sigil {
+  position: absolute;
+  right: 7%;
+  top: 20%;
+  color: #ffe7a0;
+  font-size: 84px;
+  text-shadow: 0 0 10px #fff2bc, 0 0 30px var(--skill-glow), 3px 3px #000;
+  animation: skill-cutin-sigil var(--skill-burst-duration, 2400ms) linear forwards;
+}
+.character-skill-burst--ultimate .character-skill-burst__flash { animation-duration: calc(var(--skill-burst-duration, 2400ms) * 1.4); }
 
-@keyframes character-skill-burst {
-  0% { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateX(-72px); }
-  18% { opacity: 1; clip-path: inset(0 0 0 0); transform: translateX(0); }
-  82% { opacity: 1; clip-path: inset(0 0 0 0); transform: translateX(0); }
-  100% { opacity: 0; clip-path: inset(0 0 0 100%); transform: translateX(72px); }
-}
-
-@keyframes character-skill-sigil {
-  0% { opacity: 0; transform: scale(.35) rotate(-35deg); }
-  100% { opacity: 1; transform: scale(1) rotate(0); }
-}
-
-@keyframes character-skill-sweep {
-  0%, 14% { opacity: 0; transform: translateX(-70%); }
-  24% { opacity: .72; }
-  76% { opacity: .72; transform: translateX(70%); }
-  100% { opacity: 0; transform: translateX(110%); }
-}
-
-html[data-motion='reduced'] .character-skill-burst {
-  animation-name: character-skill-burst-reduced;
-}
+/* ---------- 動きを減らす設定 ---------- */
+html[data-motion='reduced'] .character-skill-burst *,
 html[data-motion='reduced'] .character-skill-burst::before,
-html[data-motion='reduced'] .character-skill-burst__sigil {
-  animation: none;
+html[data-motion='reduced'] .character-skill-burst::after {
+  animation: none !important;
 }
-
+html[data-motion='reduced'] .character-skill-burst {
+  animation: character-skill-burst-reduced var(--skill-burst-duration) linear forwards;
+  clip-path: none;
+}
 /* Motion-off still keeps the activation information readable. The global
    accessibility rule collapses animations to 1ms, so this focused override
    retains the cut-in's minimum semantic display time as a static fade. */
@@ -548,48 +777,23 @@ html[data-motion='off'] .app-stage .character-skill-burst {
   animation-name: character-skill-burst-reduced !important;
   animation-duration: var(--skill-burst-duration) !important;
   animation-timing-function: linear !important;
+  clip-path: none !important;
 }
+html[data-motion='off'] .app-stage .character-skill-burst *,
 html[data-motion='off'] .app-stage .character-skill-burst::before,
-html[data-motion='off'] .app-stage .character-skill-burst__sigil {
+html[data-motion='off'] .app-stage .character-skill-burst::after {
   animation: none !important;
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .character-skill-burst {
-    animation-name: character-skill-burst-reduced;
-  }
+  .character-skill-burst { animation-name: character-skill-burst-reduced; clip-path: none; }
+  .character-skill-burst *,
   .character-skill-burst::before,
-  .character-skill-burst__sigil {
-    animation: none;
-  }
+  .character-skill-burst::after { animation: none; }
 }
-
 @keyframes character-skill-burst-reduced {
   0% { opacity: 0; }
   18%, 82% { opacity: 1; }
   100% { opacity: 0; }
-}
-
-@media (max-width: 860px), (max-height: 560px) {
-  .character-skill-burst {
-    top: 31%;
-    height: clamp(150px, 30vh, 180px);
-    grid-template-columns: clamp(108px, 23vw, 152px) minmax(0, 1fr) 52px;
-    gap: 12px;
-    padding-inline: clamp(16px, 5vw, 42px);
-  }
-
-  .character-skill-burst--ultimate {
-    top: 26%;
-    height: clamp(180px, 38vh, 220px);
-  }
-
-  .character-skill-burst__name { font-size: clamp(22px, 5vw, 30px); }
-  .character-skill-burst--ultimate .character-skill-burst__name {
-    font-size: clamp(27px, 6vw, 38px);
-  }
-  .character-skill-burst__sigil { font-size: 42px; }
-  .character-skill-burst--ultimate .character-skill-burst__sigil { font-size: 52px; }
 }
 
 /* Pile modal: 山札/捨札/除外 をクリックで開くカードリストポップアップ。 */
@@ -1627,16 +1831,17 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
 
 /* ================= Energy orb ================= */
 .energy {
-  position: absolute; left: 40px; bottom: 140px;
+  /* 36×36 の絵を ×2（2026-12-02 に 32→36 へ少し大きくした。中心の位置は前と同じ）。 */
+  position: absolute; left: 36px; bottom: 136px;
   z-index: var(--z-hud);
-  width: 64px; height: 64px;
+  width: 72px; height: 72px;
   display: flex; align-items: center; justify-content: center;
   background:
     radial-gradient(circle at 50% 38%, rgba(255, 213, 79, 0.35) 0%, rgba(168, 85, 42, 0.4) 45%, transparent 72%),
     radial-gradient(circle at 50% 50%, var(--bg-3) 0%, var(--bg-0) 100%);
   border: 2px solid var(--fg-muted);
-  border-radius: 50%;
-  box-shadow: var(--glow-gold-strong);
+  /* 枠の絵の外に丸い光は出さない。 */
+  box-shadow: none;
   font-family: var(--font-body);
   color: var(--gold);
   text-shadow: 0 0 6px rgba(255, 213, 79, 0.6), 0 2px 0 #000;
@@ -1644,7 +1849,7 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
 }
 
 .energy__val { display: flex; align-items: baseline; gap: 1px; line-height: 1; white-space: nowrap; }
-.energy__cur { font-size: 28px; color: var(--gold); font-variant-numeric: tabular-nums; line-height: 1; }
+.energy__cur { font-size: 30px; color: var(--gold); font-variant-numeric: tabular-nums; line-height: 1; }
 .energy__cur.is-capped { font-size: 18px; letter-spacing: -0.5px; }
 .energy__recovery { font-size: 10px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
 
@@ -2798,9 +3003,7 @@ html[data-motion='reduced'] .playing-card {
     radial-gradient(circle at 50% 38%, rgba(255, 70, 90, 0.42) 0%, rgba(110, 10, 60, 0.55) 45%, transparent 72%),
     radial-gradient(circle at 50% 50%, #2a0612 0%, #090006 100%);
   border-color: #a3213a;
-  box-shadow:
-    0 0 10px rgba(220, 30, 60, 0.75),
-    0 0 22px rgba(120, 0, 80, 0.6);
+  box-shadow: none;
   color: #ff8a8a;
   text-shadow: 0 0 6px rgba(255, 40, 70, 0.8), 0 2px 0 #000;
 }
