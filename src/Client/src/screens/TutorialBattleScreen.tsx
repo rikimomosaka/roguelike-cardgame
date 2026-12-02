@@ -31,6 +31,8 @@ const REACTION_MS = 2600
 const SHUTTER_CLOSE_MS = 900
 const SHUTTER_HOLD_MS = 900
 const SHUTTER_OPEN_MS = 800
+/** 始めた時、背景が暗がりから浮かび上がってからつかさが登場するまで（ms。CSS の tutorial-backdrop-in と合わせる）。 */
+const BACKDROP_FADE_MS = 1100
 /** 戦闘画面の上に開く一覧などのウインドウ（会話の層は除く）。開いている間は帯と注目表示を隠す。 */
 const LIST_WINDOW_SELECTOR = '[role="dialog"]:not(.dlg)'
 const sleep = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms))
@@ -171,11 +173,12 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
   }), [setBand])
 
   // 台本の行をシーンにして出す（行ごとに注目する部品を替える）。SKIP されたら中断する。
-  const talk = useCallback(async (rows: TutorialRow[]) => {
+  const talk = useCallback(async (rows: TutorialRow[], options: { entrance?: boolean } = {}) => {
     const scene: DialogueScene = {
       id: `tutorial-${rows[0].id}`,
       cast: { center: TSUKASA },
       skipConfirm: TUTORIAL_SKIP_CONFIRM,
+      entrance: options.entrance,
       lines: rows.map(row => ({ side: 'center' as const, expression: row.expression, text: row.text })),
       onLineStart: (index) => {
         const selector = focusSelector(rows[index]?.focus ?? null)
@@ -208,7 +211,10 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       const started = await startTutorial(accountId)
       if (cancelled) return
       setSnapshot(started)
-      await talk(tutorialRows('0-1', '0-4'))
+      // 背景が暗がりから浮かび上がるのを待ってから、つかさが光と一緒に登場する。
+      await sleep(BACKDROP_FADE_MS)
+      if (cancelled) return
+      await talk(tutorialRows('0-1', '0-4'), { entrance: true })
       // 画面転換: シャッターを閉じ、裏で戦闘画面に切り替えてから開く。
       setInputBlocked(true)
       setShutter('closing')

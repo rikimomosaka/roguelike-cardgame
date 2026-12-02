@@ -3,6 +3,7 @@
   position: relative;
   width: 100%;
   height: 100%;
+  background: #000;
 }
 /* 戦闘を始める前（はじまりの会話の間）の背景。 */
 .tutorial-battle__backdrop {
@@ -10,7 +11,14 @@
   inset: 0;
   background: url('/assets/backgrounds/battle/battle_forest.png') center / cover no-repeat;
   image-rendering: pixelated;
+  /* 始めた時は暗がりから浮かび上がる（少し寄った所から引いていく）。 */
+  animation: tutorial-backdrop-in 1000ms ease-out both;
 }
+@keyframes tutorial-backdrop-in {
+  from { opacity: 0; filter: brightness(.3); transform: scale(1.06); }
+  to { opacity: 1; filter: none; transform: none; }
+}
+html[data-motion='reduced'] .tutorial-battle__backdrop { animation: none; }
 /* 画面転換中は戦闘画面へのカーソル（ホバーの説明）やクリックを受け止める。 */
 .tutorial-battle__blocker {
   position: absolute;

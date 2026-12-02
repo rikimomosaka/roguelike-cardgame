@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DialogueProvider } from './DialogueProvider'
 import { useDialogue, type DialogueApi } from './DialogueContext'
-import { DIALOGUE_CHAR_MS, DIALOGUE_FAST_HOLD_MS } from './DialogueLayer'
+import { DIALOGUE_CHAR_MS, DIALOGUE_ENTRANCE_MS, DIALOGUE_FAST_HOLD_MS } from './DialogueLayer'
 import { stageAt } from './stage'
 import type { DialogueResult, DialogueScene } from './types'
 import { TUTORIAL_BATTLE_ROWS, TUTORIAL_OFFER_SCENE, tutorialScene } from './scripts/tutorialBattle'
@@ -202,5 +202,37 @@ describe('チュートリアルの台本', () => {
     startScene(TUTORIAL_OFFER_SCENE)
     expect(document.querySelector('.dlg__actor--center')?.classList.contains('is-silhouette')).toBe(true)
     expect(document.querySelector('.dlg__name')?.textContent).toBe('？？？')
+  })
+})
+
+describe('登場の演出', () => {
+  beforeEach(() => { vi.useFakeTimers() })
+  afterEach(() => { vi.useRealTimers() })
+  const ENTRANCE: DialogueScene = {
+    id: 'e',
+    entrance: true,
+    cast: { center: { id: 'tsukasa', name: 'つかさ', expression: 'normal' } },
+    lines: [{ side: 'center', text: 'やあ' }],
+  }
+
+  it('演出が終わってから台詞を出し始める', () => {
+    setup()
+    startScene(ENTRANCE)
+    expect(document.querySelector('.dlg--entrance')).not.toBeNull()
+    typeChars(5)
+    expect(text()).toBe('')
+    act(() => { vi.advanceTimersByTime(DIALOGUE_ENTRANCE_MS) })
+    expect(document.querySelector('.dlg--entrance')).toBeNull()
+    typeChars(2)
+    expect(text()).toBe('やあ')
+  })
+
+  it('クリックで演出を飛ばす（台詞は飛ばさない）', () => {
+    setup()
+    const result = startScene(ENTRANCE)
+    fireEvent.click(advanceArea())
+    expect(document.querySelector('.dlg--entrance')).toBeNull()
+    expect(text()).toBe('')
+    expect(result()).toBeUndefined()
   })
 })

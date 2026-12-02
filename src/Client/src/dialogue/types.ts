@@ -40,6 +40,8 @@ export type DialogueScene = {
   lines: DialogueLine[]
   /** SKIP を押した時の確認の文（チュートリアル自体を終える時など）。省略時は確認せずに終える。 */
   skipConfirm?: string
+  /** 最初の行の前に、中央の人が光と一緒に飛び込んで登場する（チュートリアルの始まり）。クリックで飛ばせる。 */
+  entrance?: boolean
   /** 行を出し始めた時に呼ぶ（チュートリアルの注目表示を行に合わせて替えるため）。 */
   onLineStart?: (index: number) => void
 }

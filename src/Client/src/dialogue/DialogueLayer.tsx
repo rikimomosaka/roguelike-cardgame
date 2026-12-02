@@ -7,6 +7,13 @@ import './Dialogue.css'
 export const DIALOGUE_CHAR_MS = 32
 /** 早送り中、全文が出てから次の行へ進むまで（ms）。 */
 export const DIALOGUE_FAST_HOLD_MS = 280
+/** 登場の演出（scene.entrance）の長さ（ms）。終わってから最初の台詞を出し始める。 */
+export const DIALOGUE_ENTRANCE_MS = 1300
+/** 登場の時に飛び散る光の粒（角度°・距離 px・遅れ ms）。 */
+const ENTRANCE_SPARKS = [
+  [-80, 330, 420], [-35, 360, 480], [10, 300, 440], [55, 350, 500], [100, 320, 460],
+  [145, 280, 520], [190, 300, 470], [235, 340, 540], [280, 290, 500], [325, 330, 450],
+] as const
 
 type Props = {
   scene: DialogueScene
@@ -35,6 +42,8 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
   const [ctrlHeld, setCtrlHeld] = useState(false)
   const [logOpen, setLogOpen] = useState(false)
   const [confirmingSkip, setConfirmingSkip] = useState(false)
+  // 登場の演出中は台詞を出さない（クリックで飛ばせる）。
+  const [entering, setEntering] = useState(!!scene.entrance)
   const finishedRef = useRef(false)
   const loggedRef = useRef(-1)
 
@@ -42,7 +51,7 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
   const fullLength = line?.text.length ?? 0
   const fast = fastToggle || ctrlHeld
   // 早送り中は全文を出す。
-  const visible = fast ? fullLength : shown
+  const visible = entering ? 0 : fast ? fullLength : shown
   const typing = visible < fullLength
   const staged = useMemo(() => stageAt(scene, index), [scene, index])
   const name = speakerName(scene, index)
@@ -69,8 +78,18 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
     scene.onLineStart?.(index)
   }, [index, line, name, onLine, scene])
 
+  useEffect(() => {
+    if (!entering) return
+    const timer = window.setTimeout(() => setEntering(false), DIALOGUE_ENTRANCE_MS)
+    return () => window.clearTimeout(timer)
+  }, [entering])
+
   const advance = useCallback(() => {
     if (finishedRef.current || !line) return
+    if (entering) {
+      setEntering(false)
+      return
+    }
     if (visible < line.text.length) {
       setShown(line.text.length)
       return
@@ -82,7 +101,7 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
     }
     setIndex(index + 1)
     setShown(0)
-  }, [blocked, finish, index, line, scene.lines.length, visible])
+  }, [blocked, entering, finish, index, line, scene.lines.length, visible])
 
   const requestSkip = useCallback(() => {
     if (scene.skipConfirm) setConfirmingSkip(true)
@@ -148,7 +167,13 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
   const centerAside = focusCenterX !== null && focusCenterX >= ASIDE_FROM_X && focusCenterX <= ASIDE_TO_X
 
   return (
-    <div className="dlg" role="dialog" aria-modal="true" aria-label="会話" data-testid="dialogue-layer">
+    <div
+      className={`dlg${entering ? ' dlg--entrance' : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="会話"
+      data-testid="dialogue-layer"
+    >
       {focus ? (
         // 注目の部品の所だけ暗くしない（4 枚の板で周りを暗くする）。
         <div className="dlg__dim dlg__dim--holed">
@@ -204,6 +229,28 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
           </div>
         )
       })}
+
+      {entering && (
+        // 登場の光: 足元から立ちのぼる光の柱・広がる輪・飛び散る粒。
+        <div className="dlg__entrance" aria-hidden="true">
+          <div className="dlg__entrance-pillar" />
+          <div className="dlg__entrance-ring" />
+          <div className="dlg__entrance-ring dlg__entrance-ring--late" />
+          {ENTRANCE_SPARKS.map(([angle, distance, delay], i) => (
+            <i
+              key={i}
+              className="dlg__entrance-spark"
+              style={{
+                ['--spark-angle' as string]: `${angle}deg`,
+                ['--spark-distance' as string]: `${distance}px`,
+                animationDelay: `${delay}ms`,
+              }}
+            >
+              {i % 2 ? '✦' : '◆'}
+            </i>
+          ))}
+        </div>
+      )}
 
       <div className={`dlg__window dlg__window--${line.side}`}>
         {name && <div className="dlg__name">{name}</div>}
