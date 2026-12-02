@@ -1,0 +1,27 @@
+{
+  "id": "act1_start_11",
+  "name": "研ぎ澄ました短剣",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-02T00:00:00Z",
+      "label": "第1層の開始レリック（能力値）",
+      "spec": {
+        "rarity": 2,
+        "description": "手入れを欠かさない刃は、ほんの少しだけ深く届く。",
+        "effects": [
+          {
+            "action": "attackPowerBonus",
+            "scope": "self",
+            "target": null,
+            "amount": 1,
+            "trigger": "Passive"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
+}

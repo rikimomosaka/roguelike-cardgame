@@ -42,7 +42,8 @@ public class ActStartActionsTests
     {
         var cat = EmbeddedDataLoader.LoadCatalog();
         var pool = cat.ActStartRelicPools![2];
-        var owned = pool.Take(4).ToArray();
+        // 1 つを残して全部持っている古いセーブ（第2層の候補は 2026-12-02 に 9 種へ増えた）。
+        var owned = pool.Take(pool.Length - 1).ToArray();
         var s = TestRunStates.FreshDefault(cat) with
         {
             CurrentAct = 2,
@@ -53,7 +54,7 @@ public class ActStartActionsTests
 
         Assert.Equal(3, choice.RelicIds.Length);
         Assert.Equal(3, choice.RelicIds.Distinct().Count());
-        Assert.Contains(pool[4], choice.RelicIds);
+        Assert.Contains(pool[^1], choice.RelicIds);
         Assert.DoesNotContain(choice.RelicIds, id => owned.Contains(id));
         var normal = RelicPoolHelper.GetNormalAcquisitionRelics(cat)
             .Select(relic => relic.Id)

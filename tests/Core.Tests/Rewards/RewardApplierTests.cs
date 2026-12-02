@@ -218,17 +218,17 @@ public class RewardApplierTests
             id: "card_collector",
             effects: new[] { new CardEffect(
                 "gainGold", EffectScope.Self, null, 3, Trigger: "OnCardAddedToDeck") });
-        var choices = ImmutableArray.Create("strike", "defend", "bash");
+        var choices = ImmutableArray.Create("striker_basic_attack", "striker_basic_defense", "bash");
         var s0 = StateWithReward(new RewardState(0, true, null, true, choices, CardRewardStatus.Pending)) with
         {
             Gold = 50,
             Relics = new List<string> { "card_collector" }
         };
 
-        var s1 = RewardApplier.PickCard(s0, "strike", fake);
+        var s1 = RewardApplier.PickCard(s0, "striker_basic_attack", fake);
 
         Assert.Equal(53, s1.Gold);  // 50 + 3 (relic gainGold on card added)
-        Assert.Contains(s1.Deck, c => c.Id == "strike");
+        Assert.Contains(s1.Deck, c => c.Id == "striker_basic_attack");
         Assert.Equal(CardRewardStatus.Claimed, s1.ActiveReward!.CardStatus);
     }
 }

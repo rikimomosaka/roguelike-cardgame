@@ -41,9 +41,9 @@ public class DevCardsControllerMutationTests : IDisposable
         Directory.CreateDirectory(_backupRoot);
         Directory.CreateDirectory(_dataRoot);
 
-        // promote テスト用に temp baseDir に strike.json を用意 (manifest の base と同等)
-        File.WriteAllText(Path.Combine(_baseDir, "strike.json"),
-            """{ "id": "strike", "name": "ストライク", "activeVersion": "v1", "versions": [ { "version": "v1", "createdAt": "2026-05-01T00:00:00Z", "label": "original", "spec": { "rarity": 1, "cardType": "Attack", "cost": 1, "effects": [] } } ] }""");
+        // promote テスト用に temp baseDir に enemy_cave_bat_b_dive.json を用意 (manifest の base と同等)
+        File.WriteAllText(Path.Combine(_baseDir, "enemy_cave_bat_b_dive.json"),
+            """{ "id": "enemy_cave_bat_b_dive", "name": "ストライク", "activeVersion": "v1", "versions": [ { "version": "v1", "createdAt": "2026-05-01T00:00:00Z", "label": "original", "spec": { "rarity": 1, "cardType": "Attack", "cost": 1, "effects": [] } } ] }""");
 
         var dataRoot = _dataRoot;
         var overrideRoot = _overrideRoot;
@@ -89,20 +89,20 @@ public class DevCardsControllerMutationTests : IDisposable
             label = "tweaked",
             spec = new { rarity = 1, cardType = "Attack", cost = 1, effects = Array.Empty<object>() },
         };
-        var resp = await _client.PostAsJsonAsync("/api/dev/cards/strike/versions", body);
+        var resp = await _client.PostAsJsonAsync("/api/dev/cards/enemy_cave_bat_b_dive/versions", body);
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
         var payload = await resp.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("v2", payload.GetProperty("newVersion").GetString());
 
         // override file が出来ている
-        var overridePath = Path.Combine(_overrideRoot, "cards", "strike.json");
+        var overridePath = Path.Combine(_overrideRoot, "cards", "enemy_cave_bat_b_dive.json");
         Assert.True(File.Exists(overridePath));
 
         // GET でも v2 が見える + activeVersion=v2
         var listResp = await _client.GetAsync("/api/dev/cards");
         listResp.EnsureSuccessStatusCode();
         var list = await listResp.Content.ReadFromJsonAsync<JsonElement>();
-        var strike = FindCard(list, "strike");
+        var strike = FindCard(list, "enemy_cave_bat_b_dive");
         Assert.Equal("v2", strike.GetProperty("activeVersion").GetString());
         var versions = strike.GetProperty("versions");
         Assert.True(versions.GetArrayLength() >= 2);
@@ -112,9 +112,9 @@ public class DevCardsControllerMutationTests : IDisposable
     public async Task SaveVersion_increments_to_v3_when_v2_already_in_override()
     {
         // 1回目 → v2
-        await _client.PostAsJsonAsync("/api/dev/cards/strike/versions", new { label = "first", spec = new { } });
+        await _client.PostAsJsonAsync("/api/dev/cards/enemy_cave_bat_b_dive/versions", new { label = "first", spec = new { } });
         // 2回目 → v3
-        var resp = await _client.PostAsJsonAsync("/api/dev/cards/strike/versions", new { label = "second", spec = new { } });
+        var resp = await _client.PostAsJsonAsync("/api/dev/cards/enemy_cave_bat_b_dive/versions", new { label = "second", spec = new { } });
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
         var payload = await resp.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("v3", payload.GetProperty("newVersion").GetString());
@@ -132,21 +132,21 @@ public class DevCardsControllerMutationTests : IDisposable
     public async Task SwitchActive_updates_activeVersion()
     {
         // v2 を作る
-        await _client.PostAsJsonAsync("/api/dev/cards/strike/versions", new { label = "v2", spec = new { } });
+        await _client.PostAsJsonAsync("/api/dev/cards/enemy_cave_bat_b_dive/versions", new { label = "v2", spec = new { } });
         // active を v1 に戻す
-        var resp = await _client.PatchAsJsonAsync("/api/dev/cards/strike/active", new { version = "v1" });
+        var resp = await _client.PatchAsJsonAsync("/api/dev/cards/enemy_cave_bat_b_dive/active", new { version = "v1" });
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
 
         var listResp = await _client.GetAsync("/api/dev/cards");
         var list = await listResp.Content.ReadFromJsonAsync<JsonElement>();
-        var strike = FindCard(list, "strike");
+        var strike = FindCard(list, "enemy_cave_bat_b_dive");
         Assert.Equal("v1", strike.GetProperty("activeVersion").GetString());
     }
 
     [Fact]
     public async Task SwitchActive_returns_400_for_unknown_version()
     {
-        var resp = await _client.PatchAsJsonAsync("/api/dev/cards/strike/active", new { version = "v99" });
+        var resp = await _client.PatchAsJsonAsync("/api/dev/cards/enemy_cave_bat_b_dive/active", new { version = "v99" });
         Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
     }
 
@@ -154,16 +154,16 @@ public class DevCardsControllerMutationTests : IDisposable
     public async Task DeleteVersion_removes_from_override()
     {
         // v2 を作る (active=v2)
-        await _client.PostAsJsonAsync("/api/dev/cards/strike/versions", new { label = "v2", spec = new { } });
+        await _client.PostAsJsonAsync("/api/dev/cards/enemy_cave_bat_b_dive/versions", new { label = "v2", spec = new { } });
         // active を v1 に
-        await _client.PatchAsJsonAsync("/api/dev/cards/strike/active", new { version = "v1" });
+        await _client.PatchAsJsonAsync("/api/dev/cards/enemy_cave_bat_b_dive/active", new { version = "v1" });
         // v2 を削除
-        var resp = await _client.DeleteAsync("/api/dev/cards/strike/versions/v2");
+        var resp = await _client.DeleteAsync("/api/dev/cards/enemy_cave_bat_b_dive/versions/v2");
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
 
         var listResp = await _client.GetAsync("/api/dev/cards");
         var list = await listResp.Content.ReadFromJsonAsync<JsonElement>();
-        var strike = FindCard(list, "strike");
+        var strike = FindCard(list, "enemy_cave_bat_b_dive");
         var versions = strike.GetProperty("versions");
         foreach (var v in versions.EnumerateArray())
         {
@@ -175,9 +175,9 @@ public class DevCardsControllerMutationTests : IDisposable
     public async Task DeleteVersion_active_returns_400()
     {
         // v2 作成 → active=v2
-        await _client.PostAsJsonAsync("/api/dev/cards/strike/versions", new { label = "v2", spec = new { } });
+        await _client.PostAsJsonAsync("/api/dev/cards/enemy_cave_bat_b_dive/versions", new { label = "v2", spec = new { } });
         // active な v2 を削除しようとすると 400
-        var resp = await _client.DeleteAsync("/api/dev/cards/strike/versions/v2");
+        var resp = await _client.DeleteAsync("/api/dev/cards/enemy_cave_bat_b_dive/versions/v2");
         Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
     }
 
@@ -185,7 +185,7 @@ public class DevCardsControllerMutationTests : IDisposable
     public async Task Promote_writes_to_base_and_removes_from_override()
     {
         // v2 を override に作成
-        var saveResp = await _client.PostAsJsonAsync("/api/dev/cards/strike/versions", new
+        var saveResp = await _client.PostAsJsonAsync("/api/dev/cards/enemy_cave_bat_b_dive/versions", new
         {
             label = "promote-me",
             spec = new { rarity = 1, cardType = "Attack", cost = 1, effects = Array.Empty<object>() },
@@ -193,26 +193,26 @@ public class DevCardsControllerMutationTests : IDisposable
         saveResp.EnsureSuccessStatusCode();
         // active を v1 に戻して promote しても問題ない状態にする (promote は active 関係ないが、
         // override file が残った場合の挙動確認のため)
-        await _client.PatchAsJsonAsync("/api/dev/cards/strike/active", new { version = "v1" });
+        await _client.PatchAsJsonAsync("/api/dev/cards/enemy_cave_bat_b_dive/active", new { version = "v1" });
 
         // promote
-        var resp = await _client.PostAsJsonAsync("/api/dev/cards/strike/promote",
+        var resp = await _client.PostAsJsonAsync("/api/dev/cards/enemy_cave_bat_b_dive/promote",
             new { version = "v2", makeActiveOnBase = false });
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
 
         // base file に v2 が転記されている
-        var baseJson = File.ReadAllText(Path.Combine(_baseDir, "strike.json"));
+        var baseJson = File.ReadAllText(Path.Combine(_baseDir, "enemy_cave_bat_b_dive.json"));
         Assert.Contains("\"v2\"", baseJson);
         Assert.Contains("promote-me", baseJson);
 
         // backup が取られている
         var backupCardsDir = Path.Combine(_backupRoot, "cards");
         Assert.True(Directory.Exists(backupCardsDir));
-        var backups = Directory.GetFiles(backupCardsDir, "strike-*.json");
+        var backups = Directory.GetFiles(backupCardsDir, "enemy_cave_bat_b_dive-*.json");
         Assert.NotEmpty(backups);
 
         // override から v2 が消えた (file は残るが versions[] に v2 なし)
-        var overridePath = Path.Combine(_overrideRoot, "cards", "strike.json");
+        var overridePath = Path.Combine(_overrideRoot, "cards", "enemy_cave_bat_b_dive.json");
         if (File.Exists(overridePath))
         {
             var ovr = File.ReadAllText(overridePath);
@@ -229,23 +229,23 @@ public class DevCardsControllerMutationTests : IDisposable
     public async Task Promote_deletes_override_file_when_versions_empty_and_no_active()
     {
         // override に v2 を作成 → active を v1 に戻す
-        await _client.PostAsJsonAsync("/api/dev/cards/strike/versions", new { label = "x", spec = new { } });
-        await _client.PatchAsJsonAsync("/api/dev/cards/strike/active", new { version = "v1" });
+        await _client.PostAsJsonAsync("/api/dev/cards/enemy_cave_bat_b_dive/versions", new { label = "x", spec = new { } });
+        await _client.PatchAsJsonAsync("/api/dev/cards/enemy_cave_bat_b_dive/active", new { version = "v1" });
 
         // override の activeVersion を unset するため versions だけ残す形を作る
         // (現状 SwitchActive で v1 をセットしたので activeVersion は残る → file は残る想定でテスト)
-        var resp = await _client.PostAsJsonAsync("/api/dev/cards/strike/promote",
+        var resp = await _client.PostAsJsonAsync("/api/dev/cards/enemy_cave_bat_b_dive/promote",
             new { version = "v2", makeActiveOnBase = false });
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
         // activeVersion=v1 が残るので override file は残る
-        var overridePath = Path.Combine(_overrideRoot, "cards", "strike.json");
+        var overridePath = Path.Combine(_overrideRoot, "cards", "enemy_cave_bat_b_dive.json");
         Assert.True(File.Exists(overridePath));
     }
 
     [Fact]
     public async Task Promote_returns_404_when_version_not_in_override()
     {
-        var resp = await _client.PostAsJsonAsync("/api/dev/cards/strike/promote",
+        var resp = await _client.PostAsJsonAsync("/api/dev/cards/enemy_cave_bat_b_dive/promote",
             new { version = "v99", makeActiveOnBase = false });
         Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
     }
@@ -273,7 +273,7 @@ public class DevCardsControllerMutationProdTests : IClassFixture<ProductionWebAp
     public async Task SaveVersion_returns_404_in_production()
     {
         var client = _factory.CreateClient();
-        var resp = await client.PostAsJsonAsync("/api/dev/cards/strike/versions",
+        var resp = await client.PostAsJsonAsync("/api/dev/cards/enemy_cave_bat_b_dive/versions",
             new { label = "x", spec = new { } });
         Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
     }
@@ -282,7 +282,7 @@ public class DevCardsControllerMutationProdTests : IClassFixture<ProductionWebAp
     public async Task SwitchActive_returns_404_in_production()
     {
         var client = _factory.CreateClient();
-        var resp = await client.PatchAsJsonAsync("/api/dev/cards/strike/active",
+        var resp = await client.PatchAsJsonAsync("/api/dev/cards/enemy_cave_bat_b_dive/active",
             new { version = "v1" });
         Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
     }
@@ -291,7 +291,7 @@ public class DevCardsControllerMutationProdTests : IClassFixture<ProductionWebAp
     public async Task DeleteVersion_returns_404_in_production()
     {
         var client = _factory.CreateClient();
-        var resp = await client.DeleteAsync("/api/dev/cards/strike/versions/v1");
+        var resp = await client.DeleteAsync("/api/dev/cards/enemy_cave_bat_b_dive/versions/v1");
         Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
     }
 
@@ -299,7 +299,7 @@ public class DevCardsControllerMutationProdTests : IClassFixture<ProductionWebAp
     public async Task Promote_returns_404_in_production()
     {
         var client = _factory.CreateClient();
-        var resp = await client.PostAsJsonAsync("/api/dev/cards/strike/promote",
+        var resp = await client.PostAsJsonAsync("/api/dev/cards/enemy_cave_bat_b_dive/promote",
             new { version = "v1", makeActiveOnBase = false });
         Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
     }

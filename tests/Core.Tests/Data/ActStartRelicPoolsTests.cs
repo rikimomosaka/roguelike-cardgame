@@ -1,3 +1,4 @@
+using System.Linq;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Tests.Fixtures;
 using Xunit;
@@ -11,9 +12,9 @@ public class ActStartRelicPoolsTests
     {
         var cat = EmbeddedDataLoader.LoadCatalog();
         Assert.NotNull(cat.ActStartRelicPools);
-        // 第1層は能力値のレリック 7 種（2026-11-29〜）。
-        Assert.Equal(7, cat.ActStartRelicPools![1].Length);
-        Assert.Equal(5, cat.ActStartRelicPools[2].Length);
+        // 第1層は攻撃・防御・最大HP のレリック 5 種、エナジー・ドローの 4 種は第2層（2026-12-02〜）。
+        Assert.Equal(5, cat.ActStartRelicPools![1].Length);
+        Assert.Equal(9, cat.ActStartRelicPools[2].Length);
         Assert.Equal(5, cat.ActStartRelicPools[3].Length);
     }
 
@@ -21,13 +22,31 @@ public class ActStartRelicPoolsTests
     public void Act1_start_relics_are_rare_and_change_stats()
     {
         var cat = EmbeddedDataLoader.LoadCatalog();
-        var statActions = new[] { "attackPowerBonus", "defensePowerBonus", "energyPerTurnBonus", "cardsDrawnPerTurnBonus", "gainMaxHp" };
+        // 第1層はエナジー・ドローを変えない（極端で序盤が遊びづらいので第2層へ回した）。
+        var statActions = new[] { "attackPowerBonus", "defensePowerBonus", "gainMaxHp" };
         foreach (var id in cat.ActStartRelicPools![1])
         {
             var relic = cat.Relics[id];
             Assert.Equal(RoguelikeCardGame.Core.Cards.CardRarity.Rare, relic.Rarity);
             Assert.All(relic.Effects, effect => Assert.Contains(effect.Action, statActions));
         }
+    }
+
+    [Fact]
+    public void Act1_start_relics_are_small_stat_changes_and_energy_draw_relics_move_to_act2()
+    {
+        var cat = EmbeddedDataLoader.LoadCatalog();
+        string Describe(string id) => string.Join(",", cat.Relics[id].Effects.Select(e => $"{e.Action}{e.Amount:+0;-0}"));
+        Assert.Equal(new[]
+        {
+            "gainMaxHp+10",
+            "attackPowerBonus+2,defensePowerBonus-1",
+            "defensePowerBonus+2,attackPowerBonus-1",
+            "attackPowerBonus+1",
+            "defensePowerBonus+1",
+        }, cat.ActStartRelicPools![1].Select(Describe).ToArray());
+        foreach (var id in new[] { "act1_start_03", "act1_start_04", "act1_start_06", "act1_start_07" })
+            Assert.Contains(id, cat.ActStartRelicPools[2]);
     }
 
     [Fact]

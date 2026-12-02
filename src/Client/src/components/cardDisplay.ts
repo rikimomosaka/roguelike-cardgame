@@ -27,6 +27,9 @@ export type CardInstanceText = {
   upgradedDescription?: string | null
 }
 
+/** 削除したカード（2026-12-02）。昔の履歴・図鑑に ID が残っていても、名前で出す。 */
+const RETIRED_CARD_NAMES: Readonly<Record<string, string>> = { strike: 'ストライク', defend: '防御' }
+
 export function cardDisplay(
   id: string,
   catalog: CardCatalog | null,
@@ -36,7 +39,7 @@ export function cardDisplay(
   const entry = catalog?.[id]
   if (!entry) {
     return {
-      name: nameFallback ?? id,
+      name: nameFallback ?? RETIRED_CARD_NAMES[id] ?? id,
       cost: 1,
       type: 'skill',
       rarity: 'c',

@@ -84,12 +84,30 @@ public class RunStateSerializerTests
         var loaded = RunStateSerializer.Deserialize(v3);
         Assert.Equal(RunState.CurrentSchemaVersion, loaded.SchemaVersion);
         Assert.Equal(2, loaded.Deck.Length);
-        Assert.Equal("strike", loaded.Deck[0].Id);
+        // 削除したストライク・防御（2026-12-02）は、キャラのクラスの基本カードに置き換わる（セーブは壊れない）。
+        Assert.Equal("striker_basic_attack", loaded.Deck[0].Id);
         Assert.False(loaded.Deck[0].Upgraded);
-        Assert.Equal("defend", loaded.Deck[1].Id);
+        Assert.Equal("striker_basic_defense", loaded.Deck[1].Id);
+        Assert.All(loaded.PartyMembers, member => Assert.DoesNotContain(member.Deck, card => card.Id is "strike" or "defend"));
         Assert.Null(loaded.ActiveMerchant);
         Assert.Null(loaded.ActiveEvent);
         Assert.False(loaded.ActiveRestPending);
+    }
+
+    [Fact]
+    public void Deserialize_replaces_retired_cards_with_the_class_basics_of_the_character()
+    {
+        var json = RunStateSerializer.Serialize(TestRunStates.FreshDefault(EmbeddedDataLoader.LoadCatalog()) with
+        {
+            CharacterId = "guardian_mireille",
+            Deck = System.Collections.Immutable.ImmutableArray.Create(
+                new RoguelikeCardGame.Core.Cards.CardInstance("strike", Upgraded: true),
+                new RoguelikeCardGame.Core.Cards.CardInstance("defend", Upgraded: false)),
+        });
+        var loaded = RunStateSerializer.Deserialize(json);
+        Assert.Equal("guardian_basic_attack", loaded.Deck[0].Id);
+        Assert.True(loaded.Deck[0].Upgraded);
+        Assert.Equal("guardian_basic_defense", loaded.Deck[1].Id);
     }
 
     [Fact]

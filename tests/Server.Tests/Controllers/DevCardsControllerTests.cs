@@ -90,14 +90,14 @@ public class DevCardsControllerTests : IClassFixture<DevWebApplicationFactory>
         var body = await resp.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(JsonValueKind.Array, body.ValueKind);
 
-        // 少なくとも strike と defend が含まれる。
+        // 少なくとも攻撃の基本と防御の基本が含まれる。
         bool foundStrike = false;
         bool foundDefend = false;
         foreach (var entry in body.EnumerateArray())
         {
             var id = entry.GetProperty("id").GetString();
-            if (id == "strike") foundStrike = true;
-            if (id == "defend") foundDefend = true;
+            if (id == "striker_basic_attack") foundStrike = true;
+            if (id == "striker_basic_defense") foundDefend = true;
 
             // 各 entry が activeVersion / versions[] を持つこと。
             Assert.True(entry.TryGetProperty("activeVersion", out _));
@@ -105,7 +105,7 @@ public class DevCardsControllerTests : IClassFixture<DevWebApplicationFactory>
             Assert.Equal(JsonValueKind.Array, versions.ValueKind);
             Assert.True(versions.GetArrayLength() >= 1);
         }
-        Assert.True(foundStrike, "strike not found in /api/dev/cards");
+        Assert.True(foundStrike, "striker_basic_attack not found in /api/dev/cards");
         Assert.True(foundDefend, "defend not found in /api/dev/cards");
     }
 
@@ -120,7 +120,7 @@ public class DevCardsControllerTests : IClassFixture<DevWebApplicationFactory>
         JsonElement? strike = null;
         foreach (var entry in body.EnumerateArray())
         {
-            if (entry.GetProperty("id").GetString() == "strike")
+            if (entry.GetProperty("id").GetString() == "enemy_cave_bat_b_dive")
             {
                 strike = entry;
                 break;

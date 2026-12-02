@@ -111,8 +111,8 @@ public class DevCardsControllerNewCardTests : IDisposable
     [Fact]
     public async Task NewCard_clones_template_spec()
     {
-        // strike は manifest 経由の base に存在 (effects[0].amount=6)
-        var body = new { id = "strike_clone", name = "ストライククローン", templateCardId = "strike" };
+        // enemy_cave_bat_b_dive は manifest 経由の base に存在 (effects[0].amount=6)
+        var body = new { id = "strike_clone", name = "ストライククローン", templateCardId = "enemy_cave_bat_b_dive" };
         var resp = await _client.PostAsJsonAsync("/api/dev/cards", body);
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
 
@@ -126,15 +126,15 @@ public class DevCardsControllerNewCardTests : IDisposable
         Assert.NotNull(specStr);
         using var doc = JsonDocument.Parse(specStr!);
         var spec = doc.RootElement;
-        // strike の amount=6 が反映されている
+        // enemy_cave_bat_b_dive の amount=6 が反映されている
         Assert.Equal(6, spec.GetProperty("effects")[0].GetProperty("amount").GetInt32());
     }
 
     [Fact]
     public async Task NewCard_id_collision_returns_409()
     {
-        // strike は manifest base に存在
-        var body = new { id = "strike", name = "重複", templateCardId = (string?)null };
+        // striker_basic_attack は manifest base に存在
+        var body = new { id = "striker_basic_attack", name = "重複", templateCardId = (string?)null };
         var resp = await _client.PostAsJsonAsync("/api/dev/cards", body);
         Assert.Equal(HttpStatusCode.Conflict, resp.StatusCode);
     }

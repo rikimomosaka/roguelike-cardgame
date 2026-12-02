@@ -53,4 +53,18 @@ describe('SettingsScreen presentation controls', () => {
     expect(document.documentElement.dataset.flash).toBe('off')
     expect(document.documentElement.dataset.uiScale).toBe('110')
   })
+
+  it('opens the dev screen only after tapping the title 7 times quickly (hidden command)', () => {
+    const onOpenDev = vi.fn()
+    render(
+      <PresentationProvider>
+        <SettingsScreen onBack={() => undefined} onOpenDev={onOpenDev} />
+      </PresentationProvider>,
+    )
+    const title = screen.getByRole('heading', { name: '❖ SETTINGS ❖' })
+    for (let i = 0; i < 6; i++) fireEvent.click(title)
+    expect(onOpenDev).not.toHaveBeenCalled()
+    fireEvent.click(title)
+    expect(onOpenDev).toHaveBeenCalledTimes(1)
+  })
 })

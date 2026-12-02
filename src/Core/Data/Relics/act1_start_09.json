@@ -2,7 +2,7 @@
   "id": "act1_start_09",
   "name": "鋸刃の籠手",
   "displayName": null,
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -24,6 +24,32 @@
             "scope": "self",
             "target": null,
             "amount": -2,
+            "trigger": "Passive"
+          }
+        ],
+        "implemented": true
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-12-02T00:00:00Z",
+      "label": "下げる能力値を 2 → 1（第1層を遊びやすく）",
+      "spec": {
+        "rarity": 2,
+        "description": "守りを捨てた者だけが振るえる、荒々しい刃。",
+        "effects": [
+          {
+            "action": "attackPowerBonus",
+            "scope": "self",
+            "target": null,
+            "amount": 2,
+            "trigger": "Passive"
+          },
+          {
+            "action": "defensePowerBonus",
+            "scope": "self",
+            "target": null,
+            "amount": -1,
             "trigger": "Passive"
           }
         ],

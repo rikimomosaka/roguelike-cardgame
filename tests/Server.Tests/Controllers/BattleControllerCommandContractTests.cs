@@ -39,7 +39,7 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
         {
             var rng = new CountingRng();
             var original = SetPrimaryHand(accountId, rng,
-                Card("stale-defend", "defend"));
+                Card("stale-defend", "striker_basic_defense"));
             var participant = BattleParticipantAccess.GetPrimary(original.State);
 
             using var response = await client.PostAsJsonAsync(
@@ -67,7 +67,7 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
         {
             var rng = new CountingRng();
             var original = SetPrimaryHand(accountId, rng,
-                Card("identity-defend", "defend"));
+                Card("identity-defend", "striker_basic_defense"));
             var participant = BattleParticipantAccess.GetPrimary(original.State);
 
             using var wrongActor = await client.PostAsJsonAsync(
@@ -104,7 +104,7 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
         {
             var rng = new CountingRng();
             var original = SetPrimaryHand(accountId, rng,
-                Card("retry-defend", "defend"));
+                Card("retry-defend", "striker_basic_defense"));
             var participant = BattleParticipantAccess.GetPrimary(original.State);
             var request = PlayRequest(
                 participant,
@@ -148,8 +148,8 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
         using (client)
         {
             var original = SetPrimaryHand(accountId, null,
-                Card("first-defend", "defend"),
-                Card("second-defend", "defend"));
+                Card("first-defend", "striker_basic_defense"),
+                Card("second-defend", "striker_basic_defense"));
             var participant = BattleParticipantAccess.GetPrimary(original.State);
 
             using var first = await client.PostAsJsonAsync(
@@ -350,7 +350,7 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
         var (client, accountId) = await StartBattleAsync("command-resource-identities");
         using (client)
         {
-            var candidate = Card("choice-candidate", "defend");
+            var candidate = Card("choice-candidate", "striker_basic_defense");
             var pending = new PendingCardPlay(
                 CardInstanceId: "actual-pending-card",
                 EffectIndex: 0,
@@ -408,7 +408,7 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
         {
             var rng = new CountingRng();
             var original = SetPrimaryHand(accountId, rng,
-                Card("full-payload-defend", "defend"));
+                Card("full-payload-defend", "striker_basic_defense"));
             var participant = BattleParticipantAccess.GetPrimary(original.State);
             const string commandId = "play-full-payload";
             var request = PlayRequest(
@@ -493,8 +493,8 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
             InjectChooseCard(definitionId);
             var rng = new CountingRng();
             var choose = Card("choose-card", definitionId);
-            var first = Card("choose-first", "defend");
-            var second = Card("choose-second", "defend");
+            var first = Card("choose-first", "striker_basic_defense");
+            var second = Card("choose-second", "striker_basic_defense");
             var pending = new PendingCardPlay(
                 CardInstanceId: choose.InstanceId,
                 EffectIndex: 0,
@@ -640,7 +640,7 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
                 ControllerKind = BattleParticipantControllerKind.Human,
                 OwnerPlayerSlot = 1,
                 Energy = 0,
-                Hand = [Card("secondary-defend", "defend")],
+                Hand = [Card("secondary-defend", "striker_basic_defense")],
                 CardUsesThisTurn = ImmutableDictionary<string, int>.Empty,
                 IsReady = true,
             };

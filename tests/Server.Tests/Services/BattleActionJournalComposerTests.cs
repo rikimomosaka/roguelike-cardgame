@@ -17,7 +17,7 @@ public sealed class BattleActionJournalComposerTests
     [Fact]
     public void CardPlay_uses_post_command_explicit_target_and_only_new_intent()
     {
-        var card = new BattleCardInstance("card-1", "strike", false, null);
+        var card = new BattleCardInstance("card-1", "striker_basic_attack", false, null);
         var beforeActor = Actor("hero-1", ActorSide.Ally, 0) with
         {
             AttackSingle = AttackPool.Empty.Add(2),
@@ -84,7 +84,7 @@ public sealed class BattleActionJournalComposerTests
         {
             ActionRevision = 8,
         };
-        var card = new BattleCardInstance("cpu-card", "strike", true, null);
+        var card = new BattleCardInstance("cpu-card", "striker_basic_attack", true, null);
         var breakdown = new CardCostBreakdown(1, 0, 0, false)
         {
             Changes =
@@ -120,13 +120,13 @@ public sealed class BattleActionJournalComposerTests
             ActionRevision = 7,
         };
         var action = new CpuCommittedAction(
-            "cpu", "cpu-actor", "cpu-card", "strike", 0,
+            "cpu", "cpu-actor", "cpu-card", "striker_basic_attack", 0,
             0, null, "test",
             [new BattleEvent(
                 BattleEventKind.PlayCard,
                 Order: 0,
                 CasterInstanceId: "cpu-actor",
-                CardId: "strike",
+                CardId: "striker_basic_attack",
                 ComboCountAfter: 7)])
         {
             CardSnapshot = card,
@@ -222,11 +222,11 @@ public sealed class BattleActionJournalComposerTests
             human with { IsReady = false, Energy = 4 });
         var action = new CpuCommittedAction(
             cpu.ParticipantId, cpu.ActorInstanceId,
-            "cpu-card", "strike", 0,
+            "cpu-card", "striker_basic_attack", 0,
             TargetEnemyIndex: 0, TargetAllyIndex: 1,
             DebugReason: "test", Events: [])
         {
-            CardSnapshot = new BattleCardInstance("cpu-card", "strike", false, null),
+            CardSnapshot = new BattleCardInstance("cpu-card", "striker_basic_attack", false, null),
             RevisionBefore = 0,
             RevisionAfter = 1,
             StateBefore = before,
@@ -253,7 +253,7 @@ public sealed class BattleActionJournalComposerTests
         var firstCpu = Participant(
             "cpu:first", "cpu-first-actor", handCard: null, targetEnemyIndex: 0,
             controller: BattleParticipantControllerKind.Cpu);
-        var card = new BattleCardInstance("cpu-card", "strike", false, null);
+        var card = new BattleCardInstance("cpu-card", "striker_basic_attack", false, null);
         var secondCpu = Participant(
             "cpu:second", "cpu-second-actor", card, targetEnemyIndex: 0,
             controller: BattleParticipantControllerKind.Cpu);
@@ -638,12 +638,12 @@ public sealed class BattleActionJournalComposerTests
             [Participant("p1", "hero-1", handCard: null, targetEnemyIndex: 0)])
             with { Turn = planTurn, ActionRevision = planRevision };
         var action = new CpuCommittedAction(
-            "enemy:enemy-1", "enemy-1", "enemy-card", "strike", 0,
+            "enemy:enemy-1", "enemy-1", "enemy-card", "striker_basic_attack", 0,
             null, 0, "enemy plan",
-            [new BattleEvent(BattleEventKind.PlayCard, 0, "enemy-1", CardId: "strike", ComboCountAfter: 1)])
+            [new BattleEvent(BattleEventKind.PlayCard, 0, "enemy-1", CardId: "striker_basic_attack", ComboCountAfter: 1)])
         {
             Turn = planTurn,
-            CardSnapshot = new BattleCardInstance("enemy-card", "strike", false, null),
+            CardSnapshot = new BattleCardInstance("enemy-card", "striker_basic_attack", false, null),
             RevisionBefore = planRevision,
             RevisionAfter = planRevision,
             StateBefore = planBefore,

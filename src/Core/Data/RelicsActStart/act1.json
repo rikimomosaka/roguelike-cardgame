@@ -1,1 +1,10 @@
-{"act":1,"relicIds":["act1_start_03","act1_start_04","act1_start_06","act1_start_07","act1_start_08","act1_start_09","act1_start_10"]}
+{
+  "act": 1,
+  "relicIds": [
+    "act1_start_08",
+    "act1_start_09",
+    "act1_start_10",
+    "act1_start_11",
+    "act1_start_12"
+  ]
+}

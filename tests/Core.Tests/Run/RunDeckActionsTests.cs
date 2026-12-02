@@ -34,10 +34,10 @@ public class RunDeckActionsTests
         var s0 = Sample();
         int origDeckLen = s0.Deck.Length;
 
-        var s1 = RunDeckActions.AddCardToDeck(s0, "strike", BaseCatalog);
+        var s1 = RunDeckActions.AddCardToDeck(s0, "striker_basic_attack", BaseCatalog);
 
         Assert.Equal(origDeckLen + 1, s1.Deck.Length);
-        Assert.Equal("strike", s1.Deck[^1].Id);
+        Assert.Equal("striker_basic_attack", s1.Deck[^1].Id);
         Assert.False(s1.Deck[^1].Upgraded);
     }
 
@@ -53,7 +53,7 @@ public class RunDeckActionsTests
             Relics = new List<string> { "card_collector" }
         };
 
-        var s1 = RunDeckActions.AddCardToDeck(s0, "strike", fake);
+        var s1 = RunDeckActions.AddCardToDeck(s0, "striker_basic_attack", fake);
 
         Assert.Equal(15, s1.Gold);
     }
@@ -70,7 +70,7 @@ public class RunDeckActionsTests
     public void AddCardToDeck_NullState_Throws()
     {
         Assert.Throws<System.ArgumentNullException>(() =>
-            RunDeckActions.AddCardToDeck(null!, "strike", BaseCatalog));
+            RunDeckActions.AddCardToDeck(null!, "striker_basic_attack", BaseCatalog));
     }
 
     [Fact]
@@ -86,6 +86,6 @@ public class RunDeckActionsTests
     {
         var s0 = Sample();
         Assert.Throws<System.ArgumentNullException>(() =>
-            RunDeckActions.AddCardToDeck(s0, "strike", null!));
+            RunDeckActions.AddCardToDeck(s0, "striker_basic_attack", null!));
     }
 }

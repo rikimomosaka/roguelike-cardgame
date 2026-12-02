@@ -1,0 +1,27 @@
+{
+  "id": "act1_start_12",
+  "name": "鋲打ちの小盾",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-02T00:00:00Z",
+      "label": "第1層の開始レリック（能力値）",
+      "spec": {
+        "rarity": 2,
+        "description": "小さくとも、構えた腕に確かな重みを返してくれる。",
+        "effects": [
+          {
+            "action": "defensePowerBonus",
+            "scope": "self",
+            "target": null,
+            "amount": 1,
+            "trigger": "Passive"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
+}

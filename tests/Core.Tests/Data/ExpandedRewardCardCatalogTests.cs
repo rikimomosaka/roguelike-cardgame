@@ -338,8 +338,6 @@ public sealed class ExpandedRewardCardCatalogTests
 
         foreach (var id in new[]
                  {
-                     "strike",
-                     "defend",
                      "starter_summon_3",
                      "wisp_spark",
                      "wisp_aegis",

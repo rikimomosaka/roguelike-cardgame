@@ -72,6 +72,8 @@ public static class RunStateSerializer
         if (obj["partyMembers"] is not JsonArray { Count: > 0 })
             throw new RunStateSerializerException(
                 "RunState schema v8 requires a non-empty partyMembers array.");
+        // 削除したカード（ストライク・防御など）が古いセーブに残っていたら、クラスの基本カードに置き換える・取り除く。
+        Cards.RetiredCards.SanitizeRunJson(obj);
 
         RunState? state;
         try { state = JsonSerializer.Deserialize<RunState>(obj.ToJsonString(), JsonOptions.Default); }

@@ -9,6 +9,10 @@ import './SettingsScreen.css'
 
 type Props = {
   onBack: () => void
+  /**
+   * 開発画面を開く（開発用のビルドの時だけ App が渡す）。隠し操作: 見出し「❖ SETTINGS ❖」を 2 秒以内に 7 回押す。
+   */
+  onOpenDev?: () => void
   embedded?: boolean
 }
 
@@ -91,7 +95,7 @@ function ChoiceRow<T extends string | number>({
   )
 }
 
-export function SettingsScreen({ onBack, embedded }: Props) {
+export function SettingsScreen({ onBack, embedded, onOpenDev }: Props) {
   const { accountId } = useAccount()
 
   if (!accountId) {
@@ -112,15 +116,16 @@ export function SettingsScreen({ onBack, embedded }: Props) {
     )
   }
 
-  return <SettingsScreenInner onBack={onBack} embedded={embedded} />
+  return <SettingsScreenInner onBack={onBack} embedded={embedded} onOpenDev={onOpenDev} />
 }
 
 type InnerProps = {
   onBack: () => void
   embedded?: boolean
+  onOpenDev?: () => void
 }
 
-function SettingsScreenInner({ onBack, embedded }: InnerProps) {
+function SettingsScreenInner({ onBack, embedded, onOpenDev }: InnerProps) {
   const {
     settings,
     settingsLoaded,
@@ -139,6 +144,19 @@ function SettingsScreenInner({ onBack, embedded }: InnerProps) {
     if (taps.length >= 7) {
       audioTitleTapsRef.current = []
       setSoundSwitchVisible(true)
+    }
+  }
+  // 開発画面への隠し操作: 見出し「❖ SETTINGS ❖」を 2 秒以内に 7 回押す（開発用のビルドの時だけ）。
+  const titleTapsRef = useRef<number[]>([])
+  function handleTitleTap() {
+    if (!onOpenDev) return
+    const now = Date.now()
+    const taps = [...titleTapsRef.current.filter(time => now - time < 2000), now]
+    titleTapsRef.current = taps
+    if (taps.length >= 7) {
+      titleTapsRef.current = []
+      void flushSettings()
+      onOpenDev()
     }
   }
   const {
@@ -181,7 +199,7 @@ function SettingsScreenInner({ onBack, embedded }: InnerProps) {
       <div className="settings-screen__content">
         {!embedded && (
           <header className="settings-screen__header">
-            <h2 className="settings-screen__title">❖ SETTINGS ❖</h2>
+            <h2 className="settings-screen__title" onClick={handleTitleTap}>❖ SETTINGS ❖</h2>
             <div className="settings-screen__ornament" aria-hidden="true">✦ ✦ ✦</div>
           </header>
         )}

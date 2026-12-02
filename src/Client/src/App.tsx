@@ -261,7 +261,13 @@ export default function App() {
       />
     )
   } else {
-    content = <SettingsScreen onBack={() => setScreen({ kind: 'main-menu' })} />
+    content = (
+      <SettingsScreen
+        onBack={() => setScreen({ kind: 'main-menu' })}
+        // 開発用のビルドの時だけ、設定画面の隠し操作で開発画面（コンテンツの作業台）を開ける。
+        onOpenDev={import.meta.env.DEV ? () => setScreen({ kind: 'dev-content' }) : undefined}
+      />
+    )
   }
 
   return (

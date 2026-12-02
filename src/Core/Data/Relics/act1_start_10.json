@@ -2,7 +2,7 @@
   "id": "act1_start_10",
   "name": "分厚い盾革",
   "displayName": null,
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -24,6 +24,32 @@
             "scope": "self",
             "target": null,
             "amount": -2,
+            "trigger": "Passive"
+          }
+        ],
+        "implemented": true
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-12-02T00:00:00Z",
+      "label": "下げる能力値を 2 → 1（第1層を遊びやすく）",
+      "spec": {
+        "rarity": 2,
+        "description": "重すぎて振り回せないが、何でも受け止める。",
+        "effects": [
+          {
+            "action": "defensePowerBonus",
+            "scope": "self",
+            "target": null,
+            "amount": 2,
+            "trigger": "Passive"
+          },
+          {
+            "action": "attackPowerBonus",
+            "scope": "self",
+            "target": null,
+            "amount": -1,
             "trigger": "Passive"
           }
         ],

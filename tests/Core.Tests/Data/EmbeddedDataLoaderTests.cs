@@ -38,8 +38,8 @@ public class EmbeddedDataLoaderTests
                 CardPoolRules.IsReward(card) && card.PoolClass == poolClass));
         }
         Assert.Equal(27, catalog.Cards.Values.Count(CardPoolRules.IsBasic));
-        // 呪い 3 枚（後悔・重荷・烙印）・旧ストライク／防御・ウィスプとその召喚カード。
-        Assert.Equal(10, catalog.Cards.Values.Count(card =>
+        // 呪い 3 枚（後悔・重荷・烙印）・ウィスプとその召喚カード（旧ストライク／防御は 2026-12-02 に削除）。
+        Assert.Equal(8, catalog.Cards.Values.Count(card =>
             card.EffectivePoolKinds.Count == 0 && !card.Id.StartsWith("enemy_", System.StringComparison.Ordinal)));
         // 敵の行動カードはトークンで、報酬・収集の対象外。
         foreach (var enemyCard in catalog.Cards.Values.Where(card =>
@@ -58,7 +58,6 @@ public class EmbeddedDataLoaderTests
 
         Assert.Equal(CardPoolClass.Striker, catalog.Cards["striker_basic_attack"].PoolClass);
         Assert.Equal(CardPoolClass.Striker, catalog.Cards["striker_basic_quickdraw"].PoolClass);
-        Assert.Empty(catalog.Cards["strike"].EffectivePoolKinds);
         Assert.Empty(catalog.Cards["starter_summon_3"].EffectivePoolKinds);
         Assert.Empty(catalog.Cards["wisp_spark"].EffectivePoolKinds);
     }
@@ -105,17 +104,17 @@ public class EmbeddedDataLoaderTests
     }
 
     [Fact]
-    public void LoadEmbeddedCatalog_ContainsStrikeAndDefend()
+    public void Retired_strike_and_defend_are_gone_and_class_basics_remain()
     {
+        // ストライク・防御は 2026-12-02 に削除した（古いセーブは読み込み時にクラスの基本カードへ置き換える）。
         var catalog = EmbeddedDataLoader.LoadCatalog();
-        Assert.Contains("strike", catalog.Cards.Keys);
-        Assert.Contains("defend", catalog.Cards.Keys);
-        var strikeEff = catalog.Cards["strike"].Effects[0];
-        Assert.Equal("attack", strikeEff.Action);
-        Assert.Equal(6, strikeEff.Amount);
-        var strikeUpgEff = catalog.Cards["strike"].UpgradedEffects![0];
-        Assert.Equal("attack", strikeUpgEff.Action);
-        Assert.Equal(9, strikeUpgEff.Amount);
+        Assert.DoesNotContain("strike", catalog.Cards.Keys);
+        Assert.DoesNotContain("defend", catalog.Cards.Keys);
+        foreach (var prefix in new[] { "striker", "guardian", "tactician", "enhancer" })
+        {
+            Assert.Contains($"{prefix}_basic_attack", catalog.Cards.Keys);
+            Assert.Contains($"{prefix}_basic_defense", catalog.Cards.Keys);
+        }
     }
 
     [Fact]
@@ -220,12 +219,12 @@ public class EmbeddedDataLoaderTests
     public void All_relic_JSONs_load_with_implemented_field()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
-        Assert.Equal(49, catalog.Relics.Count);
+        Assert.Equal(51, catalog.Relics.Count); // 2026-12-02 に第1層の開始レリックを 2 種追加。
         // Every embedded relic is now usable; placeholders are rejected by the
         // production-data validator before the catalog reaches reward pools.
         var trueCount = catalog.Relics.Values.Count(r => r.Implemented);
         var falseCount = catalog.Relics.Values.Count(r => !r.Implemented);
-        Assert.Equal(49, trueCount);
+        Assert.Equal(51, trueCount);
         Assert.Equal(0, falseCount);
     }
 
