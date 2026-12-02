@@ -58,6 +58,12 @@
             "side": "enemy",
             "amount": 21
           }
+        ],
+        "keywords": [
+          "wait"
+        ],
+        "upgradedKeywords": [
+          "wait"
         ]
       }
     }

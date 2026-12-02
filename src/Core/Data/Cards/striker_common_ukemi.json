@@ -21,7 +21,7 @@
           "wild"
         ],
         "upgradedKeywords": [
-          "wild"
+          "superwild"
         ],
         "effects": [
           {
@@ -34,7 +34,7 @@
           {
             "action": "block",
             "scope": "self",
-            "amount": 3
+            "amount": 4
           }
         ]
       }

@@ -53,8 +53,18 @@
             "action": "block",
             "scope": "self",
             "amount": 8
+          },
+          {
+            "action": "augmentCards",
+            "scope": "self",
+            "name": "bipolar",
+            "amount": 1,
+            "pile": "draw",
+            "select": "random",
+            "cardTypeFilter": "Attack"
           }
-        ]
+        ],
+        "upgradedKeywords": []
       }
     }
   ]

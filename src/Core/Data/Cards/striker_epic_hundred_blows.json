@@ -47,12 +47,6 @@
             "scope": "single",
             "side": "enemy",
             "amount": 4
-          },
-          {
-            "action": "attack",
-            "scope": "single",
-            "side": "enemy",
-            "amount": 4
           }
         ],
         "upgradedEffects": [

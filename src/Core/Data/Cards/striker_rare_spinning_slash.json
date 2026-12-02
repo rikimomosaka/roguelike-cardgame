@@ -22,7 +22,7 @@
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 6
+            "amount": 7
           }
         ],
         "upgradedEffects": [
@@ -30,7 +30,7 @@
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 8
+            "amount": 9
           }
         ]
       }

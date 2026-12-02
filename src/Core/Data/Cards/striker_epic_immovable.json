@@ -22,6 +22,16 @@
             "action": "block",
             "scope": "self",
             "amount": 27
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "statusChanges": [
+              {
+                "name": "resistance",
+                "amount": 1
+              }
+            ]
           }
         ],
         "upgradedEffects": [
@@ -29,6 +39,16 @@
             "action": "block",
             "scope": "self",
             "amount": 34
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "statusChanges": [
+              {
+                "name": "resistance",
+                "amount": 1
+              }
+            ]
           }
         ],
         "keywords": [

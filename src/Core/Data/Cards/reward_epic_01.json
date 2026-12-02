@@ -79,6 +79,12 @@
             "amount": 32,
             "scope": "single",
             "side": "enemy"
+          },
+          {
+            "action": "setPhase",
+            "scope": "self",
+            "name": "motion",
+            "amount": 0
           }
         ],
         "upgradedEffects": [
@@ -87,6 +93,24 @@
             "amount": 36,
             "scope": "single",
             "side": "enemy"
+          },
+          {
+            "action": "setPhase",
+            "scope": "self",
+            "name": "motion",
+            "amount": 0
+          }
+        ],
+        "keywords": [],
+        "abilities": [
+          {
+            "type": "finisher"
+          }
+        ],
+        "upgradedKeywords": [],
+        "upgradedAbilities": [
+          {
+            "type": "finisher"
           }
         ]
       }

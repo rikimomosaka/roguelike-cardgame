@@ -30,7 +30,7 @@
             "scope": "self",
             "name": "afterimage",
             "amount": 1,
-            "maxComboMin": 4
+            "maxComboMin": 3
           }
         ],
         "upgradedEffects": [
@@ -45,7 +45,7 @@
             "scope": "self",
             "name": "afterimage",
             "amount": 1,
-            "maxComboMin": 3
+            "maxComboMin": 2
           }
         ],
         "upgradedKeywords": []

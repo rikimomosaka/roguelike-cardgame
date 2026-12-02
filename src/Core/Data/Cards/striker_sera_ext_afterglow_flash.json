@@ -37,14 +37,14 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 7
+            "amount": 5
           },
           {
             "action": "buff",
             "scope": "self",
             "name": "afterimage",
             "amount": 1,
-            "maxComboMin": 3
+            "maxComboMin": 2
           }
         ]
       }

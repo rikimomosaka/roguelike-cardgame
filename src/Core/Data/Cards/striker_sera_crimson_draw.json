@@ -32,7 +32,7 @@
           {
             "action": "draw",
             "scope": "self",
-            "amount": 1,
+            "amount": 2,
             "maxComboMin": 2
           }
         ],
@@ -46,7 +46,7 @@
           {
             "action": "draw",
             "scope": "self",
-            "amount": 1,
+            "amount": 2,
             "maxComboMin": 2
           }
         ]

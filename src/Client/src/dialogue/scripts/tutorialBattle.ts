@@ -21,8 +21,8 @@ export type TutorialRow = {
 
 export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
   { id: "0-1", focus: null, expression: "normal", text: "つかさだよ～！", band: null, shout: true },
-  { id: "0-2", focus: null, expression: "normal", text: "はじめまして！作者の歌言つかさです！", band: null },
-  { id: "0-3", focus: null, expression: "smile", text: "いきなりだけど、これから一緒にバトルしてみよ～！\nわからないことは教えてあげるから安心して！\nカードを使うのは得意なんだよ～！！", band: null },
+  { id: "0-2", focus: null, expression: "normal", text: "はじめまして！案内人の歌言つかさです！", band: null },
+  { id: "0-3", focus: null, expression: "smile", text: "ここでは、敵との戦い方を教えちゃうよ！\n丁寧に教えてあげるから安心してね！\nカードの使い方はわたしに任せて～！", band: null },
   { id: "0-4", focus: null, expression: "wink", text: "今回はわたしが戦ってみるから、あなたが操作してみてね～！\nじゃあ、始まるよ～！！", band: null },
   { id: "1-1", focus: "敵", expression: "gentle", text: "相手はホブゴブリンだね～！\n頭の上に出ているのが、このターンにしてくる行動だよ。", band: null },
   { id: "1-2", focus: "敵の行動予告", expression: "gentle", text: "剣のマークはアタック予定値で、盾のマークはブロック予定値だよ！\nつまり、このターン敵は６アタックと、３ブロックをしてくるみたいだね～。", band: null },

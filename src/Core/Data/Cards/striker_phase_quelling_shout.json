@@ -51,6 +51,12 @@
             "action": "block",
             "scope": "self",
             "amount": 5
+          },
+          {
+            "action": "setPhase",
+            "scope": "self",
+            "name": "calm",
+            "amount": 0
           }
         ]
       }

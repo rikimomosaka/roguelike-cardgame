@@ -21,36 +21,46 @@
         "cost": 1,
         "effects": [
           {
-            "action": "block",
-            "scope": "self",
-            "amount": 6
-          },
-          {
             "action": "augmentCards",
             "scope": "self",
             "amount": 1,
-            "name": "bipolar",
             "pile": "hand",
-            "select": "choose",
+            "select": "random",
             "cardCount": 1,
-            "cardTypeFilter": "Attack"
+            "effect": {
+              "action": "setPhase",
+              "scope": "self",
+              "name": "motion",
+              "amount": 0
+            }
+          },
+          {
+            "action": "setPhase",
+            "scope": "self",
+            "name": "calm",
+            "amount": 0
           }
         ],
         "upgradedEffects": [
           {
-            "action": "block",
-            "scope": "self",
-            "amount": 9
-          },
-          {
             "action": "augmentCards",
             "scope": "self",
             "amount": 1,
-            "name": "bipolar",
             "pile": "hand",
             "select": "choose",
             "cardCount": 1,
-            "cardTypeFilter": "Attack"
+            "effect": {
+              "action": "setPhase",
+              "scope": "self",
+              "name": "motion",
+              "amount": 0
+            }
+          },
+          {
+            "action": "setPhase",
+            "scope": "self",
+            "name": "calm",
+            "amount": 0
           }
         ]
       }

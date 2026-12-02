@@ -22,17 +22,30 @@
         ],
         "effects": [
           {
-            "action": "block",
+            "action": "buff",
             "scope": "self",
-            "amount": 2
+            "statusChanges": [
+              {
+                "name": "handCostReduction",
+                "amount": 1
+              }
+            ]
           }
         ],
         "upgradedEffects": [
           {
-            "action": "block",
+            "action": "buff",
             "scope": "self",
-            "amount": 3
+            "statusChanges": [
+              {
+                "name": "handCostReduction",
+                "amount": 1
+              }
+            ]
           }
+        ],
+        "upgradedKeywords": [
+          "superwild"
         ]
       }
     }
