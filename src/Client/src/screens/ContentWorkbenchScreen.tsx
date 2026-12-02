@@ -47,6 +47,27 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
   const [classFilter, setClassFilter] = useState('all')
   const [typeFilter, setTypeFilter] = useState('all')
   const [rarityFilter, setRarityFilter] = useState('all')
+  // カードの並び順（既定は クラス別 → 共通 → それ以外 → 敵のカード）。ブラウザに覚えておく。
+  const [sortMode, setSortMode] = useState<CardSortMode>(() => {
+    try {
+      const saved = localStorage.getItem('workbench.cardSort')
+      return CARD_SORT_MODES.some(mode => mode.value === saved) ? saved as CardSortMode : 'standard'
+    } catch { return 'standard' }
+  })
+  const changeSortMode = (next: CardSortMode) => {
+    setSortMode(next)
+    try { localStorage.setItem('workbench.cardSort', next) } catch { /* 保存できなくても並びは変わる */ }
+  }
+  // 絞り込み・並び替えの欄の開閉（閉じるとカードを広く並べられる）。
+  const [filtersOpen, setFiltersOpen] = useState(() => {
+    try { return localStorage.getItem('workbench.filtersOpen') !== 'false' } catch { return true }
+  })
+  const toggleFilters = () => {
+    setFiltersOpen(open => {
+      try { localStorage.setItem('workbench.filtersOpen', String(!open)) } catch { /* 保存できなくても開閉はする */ }
+      return !open
+    })
+  }
   // 一覧の表示形式（文字の一覧 / ゲームと同じカードの並び）。ブラウザに覚えておく。
   const [listView, setListView] = useState<'list' | 'cards'>(() => {
     try { return localStorage.getItem('workbench.cardListView') === 'cards' ? 'cards' : 'list' } catch { return 'list' }
@@ -329,6 +350,10 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
     const matchesRarity = kind !== 'cards' || rarityFilter === 'all' || String(item.rarity ?? '') === rarityFilter
     return matchesSearch && matchesClass && matchesType && matchesRarity
   })
+  const sortedItems = kind === 'cards'
+    ? sortCards(filteredItems, sortMode, id => cardCatalog?.[id]?.cost ?? null)
+    : filteredItems
+  const activeFilterCount = [classFilter, typeFilter, rarityFilter].filter(value => value !== 'all').length
   const galleryMode = kind === 'cards' && listView === 'cards'
   const groupedKinds = groupKinds(meta?.kinds ?? [])
   const classFilterOptions = kind === 'cards'
@@ -381,6 +406,19 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
             {activeKind?.canCreate && !readOnly && <button type="button" onClick={() => void clone()} disabled={!draft || busy}>複製して新規</button>}
           </div>
           <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="名前 / IDを検索" />
+          {(classFilterOptions.length > 0 || kind === 'cards') && (
+            <button
+              type="button"
+              className={`content-browser__filters-toggle${filtersOpen ? ' is-open' : ''}`}
+              aria-expanded={filtersOpen}
+              onClick={toggleFilters}
+            >
+              <span>{filtersOpen ? '▾' : '▸'} {kind === 'cards' ? '絞り込み・並び替え' : '絞り込み'}</span>
+              {!filtersOpen && activeFilterCount > 0 && <em>{activeFilterCount}件の条件</em>}
+            </button>
+          )}
+          {filtersOpen && (
+          <div className="content-browser__filters">
           {classFilterOptions.length > 0 && (
             <label className="content-browser__class-filter">
               <span>{kind === 'cards' ? 'カード所属' : 'キャラクタークラス'}</span>
@@ -416,6 +454,18 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
                   ))}
                 </select>
               </label>
+              <label className="content-browser__class-filter">
+                <span>並び順</span>
+                <select aria-label="カードの並び順" value={sortMode} onChange={event => changeSortMode(event.target.value as CardSortMode)}>
+                  {CARD_SORT_MODES.map(mode => <option value={mode.value} key={mode.value}>{mode.label}</option>)}
+                </select>
+              </label>
+            </>
+          )}
+          </div>
+          )}
+          {kind === 'cards' && meta && (
+            <>
               <div className="content-browser__view" role="group" aria-label="一覧の表示形式">
                 <button type="button" className={listView === 'list' ? 'is-active' : ''} onClick={() => changeListView('list')}>文字で一覧</button>
                 <button type="button" className={listView === 'cards' ? 'is-active' : ''} onClick={() => changeListView('cards')}>カードで一覧</button>
@@ -426,7 +476,7 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
             <div className="content-browser__gallery">
               <p className="content-browser__gallery-hint">クリックでプレビュー、ダブルクリックで編集画面を開きます。</p>
               <div className="content-browser__gallery-grid">
-                {filteredItems.map(item => {
+                {sortedItems.map(item => {
                   const disp = cardDisplay(item.id, cardCatalog, catalogCardNames[item.id] ?? item.name)
                   return (
                     <button
@@ -459,7 +509,7 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
             </div>
           ) : (
           <div className="content-browser__list">
-            {filteredItems.map(item => (
+            {sortedItems.map(item => (
               <button type="button" data-content-id={item.id} className={item.id === selectedId ? 'is-active' : ''} onClick={() => selectDocument(item.id)} key={item.id}>
                 <span>{item.name}</span><code>{item.id}</code>
                 {item.hasOverride && <i>変更あり</i>}
@@ -798,6 +848,39 @@ function groupKinds(kinds: DevContentKind[]): Array<{ name: string; items: DevCo
 }
 
 function pretty(value: unknown): string { return JSON.stringify(value, null, 2) }
+
+type CardSortMode = 'standard' | 'rarity' | 'cost' | 'name' | 'id'
+const CARD_SORT_MODES: ReadonlyArray<{ value: CardSortMode; label: string }> = [
+  { value: 'standard', label: '標準（クラス別 → 共通 → その他）' },
+  { value: 'rarity', label: 'レアリティ順' },
+  { value: 'cost', label: 'コスト順' },
+  { value: 'name', label: '名前順' },
+  { value: 'id', label: 'ID順' },
+]
+/** 標準の並び: 編集することの多いクラスのカード・共通カードを先に、呪いなどのプール外、最後に敵のカード。 */
+const CARD_GROUP_ORDER = ['Striker', 'Guardian', 'Tactician', 'Enhancer', 'Universal']
+function cardGroupRank(item: DevContentSummary): number {
+  if (item.id.startsWith('enemy_')) return CARD_GROUP_ORDER.length + 1
+  const index = item.poolClass ? CARD_GROUP_ORDER.indexOf(item.poolClass) : -1
+  return index >= 0 ? index : CARD_GROUP_ORDER.length
+}
+function sortCards(
+  items: DevContentSummary[],
+  mode: CardSortMode,
+  costOf: (id: string) => number | null,
+): DevContentSummary[] {
+  const byName = (a: DevContentSummary, b: DevContentSummary) => a.name.localeCompare(b.name, 'ja')
+  const rarity = (item: DevContentSummary) => number(item.rarity ?? 0)
+  const cost = (item: DevContentSummary) => costOf(item.id) ?? 99
+  const compare: Record<CardSortMode, (a: DevContentSummary, b: DevContentSummary) => number> = {
+    standard: (a, b) => cardGroupRank(a) - cardGroupRank(b) || rarity(a) - rarity(b) || cost(a) - cost(b) || byName(a, b),
+    rarity: (a, b) => rarity(a) - rarity(b) || cardGroupRank(a) - cardGroupRank(b) || byName(a, b),
+    cost: (a, b) => cost(a) - cost(b) || cardGroupRank(a) - cardGroupRank(b) || byName(a, b),
+    name: byName,
+    id: (a, b) => a.id.localeCompare(b.id),
+  }
+  return [...items].sort(compare[mode])
+}
 function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value) }
 function errorText(error: unknown): string { return error instanceof Error ? error.message : String(error) }
 function number(value: unknown): number { return typeof value === 'number' ? value : Number(value ?? 0) }

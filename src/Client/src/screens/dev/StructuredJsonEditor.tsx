@@ -104,6 +104,8 @@ export function StructuredJsonEditor({
 
   if (isObject(value)) {
     const addableProperties = knownPropertiesFor(contentKind, value, path, meta, references)
+      // 刻印のキーワード / 効果は、刻印の設定欄で切り替える（両方を持たせない）。
+      .filter(property => !(isEffectObject(value) && value.action === 'augmentCards' && (property.key === 'name' || property.key === 'effect')))
     const childContext = propertyName === 'statusChanges' && typeof context?.action === 'string'
       ? { ...value, action: context.action }
       : (propertyName === 'abilities' || propertyName === 'upgradedAbilities')
@@ -114,9 +116,15 @@ export function StructuredJsonEditor({
             __abilityIndex: context.__abilityIndex,
           }
         : value
+    const augment = isEffectObject(value) && value.action === 'augmentCards'
+    const augmentByEffect = augment && isObject(value.effect)
     return (
       <div className={`content-json-object depth-${Math.min(depth, 4)}`} data-path={path}>
-        {Object.entries(value).map(([key, child]) => (
+        {augment && <AugmentPanel value={value} onChange={onChange} />}
+        {Object.entries(value)
+          // キーワードの刻印では数を出さない（キーワードは 1 つ付くだけ）。
+          .filter(([key]) => !(augment && !augmentByEffect && key === 'amount'))
+          .map(([key, child]) => (
           <div className="content-json-field" key={`${path}.${key}`}>
             <div className="content-json-field__label">
               <label htmlFor={fieldId(`${path}.${key}`, key)}>{contextualFieldLabel(key, childContext, meta, contentKind)}</label>
@@ -607,6 +615,76 @@ const pilesByAction: Record<string, readonly string[]> = {
   addCard: ['hand', 'draw', 'discard', 'exhaust'],
   modifyCardCost: ['hand', 'draw', 'discard', 'exhaust'],
   augmentCards: ['hand', 'draw', 'discard', 'exhaust', 'self'],
+}
+
+/**
+ * 刻印（augmentCards）で刻めるキーワード。カードに付いているだけで働くものに限る。
+ * 乗勢は効果ごとの条件、終撃・再演・伏策はカードの固有能力（abilities）なので、キーワードとしては刻めない。
+ * 召喚・刻印・固着・先制行動は説明文用の語なので刻んでも働かない。
+ */
+const ENGRAVABLE_KEYWORDS = new Set(['wild', 'superwild', 'wait', 'exhaust', 'bipolar', 'invert'])
+
+/**
+ * 刻印の設定欄: 何を刻むか（キーワード / 効果）の切り替えと、刻む効果に付ける乗勢の条件。
+ * 切り替えると、使わない方の項目は外す（エンジンはどちらか一方だけを受け付ける）。
+ */
+function AugmentPanel({ value, onChange }: { value: Record<string, unknown>; onChange: (next: Record<string, unknown>) => void }) {
+  const byEffect = isObject(value.effect)
+  const engraved = byEffect ? value.effect as Record<string, unknown> : null
+  const momentum = typeof engraved?.maxComboMin === 'number' ? engraved.maxComboMin : null
+  const switchTo = (mode: 'keyword' | 'effect') => {
+    const next: Record<string, unknown> = { ...value }
+    if (mode === 'keyword') {
+      delete next.effect
+      next.name = typeof value.name === 'string' && ENGRAVABLE_KEYWORDS.has(value.name) ? value.name : 'bipolar'
+      next.amount = 1
+    } else {
+      delete next.name
+      next.effect = { action: 'attack', scope: 'single', side: 'enemy', amount: 6 }
+      next.amount = 1
+    }
+    onChange(next)
+  }
+  const setMomentum = (min: number | null) => {
+    if (!engraved) return
+    const effect: Record<string, unknown> = { ...engraved }
+    if (min === null) delete effect.maxComboMin
+    else effect.maxComboMin = min
+    onChange({ ...value, effect })
+  }
+  return (
+    <div className="content-json-augment" role="group" aria-label="刻印の設定">
+      <div className="content-json-augment__modes">
+        <span>刻むもの</span>
+        <label><input type="radio" checked={!byEffect} onChange={() => switchTo('keyword')} /> キーワード（双究・喪失など）</label>
+        <label><input type="radio" checked={byEffect} onChange={() => switchTo('effect')} /> 効果（アタック・ブロック・ドローなど）</label>
+      </div>
+      {byEffect && (
+        <label className="content-json-augment__momentum">
+          <input
+            type="checkbox"
+            checked={momentum !== null}
+            onChange={event => setMomentum(event.target.checked ? 3 : null)}
+          />
+          乗勢（このターンの最大コンボが
+          <input
+            type="number"
+            min={1}
+            value={momentum ?? 3}
+            disabled={momentum === null}
+            aria-label="乗勢の数"
+            onChange={event => setMomentum(Math.max(1, Number(event.target.value) || 1))}
+          />
+          以上の時だけ、刻んだ効果を発動）
+        </label>
+      )}
+      <small>
+        {byEffect
+          ? '下の「刻む効果」で効果の種類・対象・数値を選びます。刻んだ効果は、そのカードの効果の後に実行して消えます。'
+          : '刻んだキーワードは、そのカードを使うと消えます。乗勢・終撃・再演・伏策はカードの固有能力なので、刻印では付けられません（乗勢の効果を刻む時は「効果」を選び、乗勢にチェック）。'}
+      </small>
+    </div>
+  )
 }
 
 function isEffectObject(value: Record<string, unknown>): boolean {
@@ -1164,7 +1242,9 @@ function optionsFor(
         { value: 'calm', label: '静' }, { value: 'motion', label: '動' }, { value: 'none', label: '位相なし（解除）' },
       ]
       if (context?.action === 'augmentCards')
-        return meta.keywords.map(keyword => ({ value: keyword.id, label: `${keyword.name}（${keyword.id}）` }))
+        return meta.keywords
+          .filter(keyword => ENGRAVABLE_KEYWORDS.has(keyword.id))
+          .map(keyword => ({ value: keyword.id, label: `${keyword.name}（${keyword.id}）` }))
       if (context?.action === 'unknownTileWeightDelta') {
         return meta.tileKinds
           .filter(kind => ['Enemy', 'Elite', 'Merchant', 'Rest', 'Treasure', 'Event'].includes(kind))
@@ -1348,7 +1428,9 @@ function contextualFieldLabel(
     return 'ステータス'
   if (key === 'name' && parent.action === 'setPhase') return '位相'
   if (key === 'name' && parent.action === 'augmentCards') return '刻むキーワード'
-  if (key === 'effect' && parent.action === 'augmentCards') return '刻む効果（キーワードの代わり）'
+  if (key === 'effect' && parent.action === 'augmentCards') return '刻む効果'
+  if (key === 'amount' && parent.action === 'augmentCards') return '刻む数（同じ効果を何回分）'
+  if (key === 'maxComboMin' && parent.action === 'augmentCards') return 'この刻印を行う条件: 乗勢（最大コンボ）'
   if (key === 'keyword' && parent.type === 'engraveCard') return '刻むキーワード'
   if (key === 'effect' && parent.type === 'engraveCard') return '刻む効果（キーワードの代わり）'
   // 敵の行動デッキは「初期デッキ」ではない。

@@ -186,7 +186,8 @@ public sealed class BattleControllerComboSkillTests : IClassFixture<TempDataFact
             Assert.True(store.TryGet(accountId, out var updatedSession));
             Assert.Same(originalRng, updatedSession.Rng);
             var hero = updatedSession.State.Allies.Single(actor => actor.DefinitionId == "hero");
-            Assert.Equal(1, hero.GetStatus("vigor"));
+            // 2026-12-02: 奥義（残光乱舞）は元気を付けない（残光 1 だけ）。
+            Assert.Equal(0, hero.GetStatus("vigor"));
             Assert.Equal(1, hero.GetStatus("afterimage"));
 
             var restored = await client.GetFromJsonAsync<BattleStateDto>(

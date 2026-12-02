@@ -887,4 +887,50 @@ describe('StructuredJsonEditor', () => {
     expect(within(pile).queryByRole('option', { name: '山札（draw）' })).toBeNull()
     expect(within(pile).queryByRole('option', { name: '捨札（discard）' })).toBeNull()
   })
+
+  describe('刻印（augmentCards）の設定', () => {
+    const keywordMeta: DevContentEnums = {
+      ...meta,
+      keywords: [
+        { id: 'bipolar', name: '双究', description: '' },
+        { id: 'exhaust', name: '喪失', description: '' },
+        { id: 'momentum', name: '乗勢', description: '' },
+        { id: 'reprise', name: '再演', description: '' },
+        { id: 'contingency', name: '伏策', description: '' },
+      ],
+    }
+    const keywordEngrave = { action: 'augmentCards', scope: 'self', name: 'exhaust', amount: 1, pile: 'hand', select: 'choose' }
+
+    it('offers only keywords that work when engraved, without a count', () => {
+      const view = render(
+        <StructuredJsonEditor value={keywordEngrave} onChange={() => {}} meta={keywordMeta} references={{}} contentKind="cards" />,
+      )
+      const keyword = view.getByLabelText('刻むキーワード')
+      expect(within(keyword).getByRole('option', { name: '喪失（exhaust）' })).toBeTruthy()
+      expect(within(keyword).getByRole('option', { name: '双究（bipolar）' })).toBeTruthy()
+      // 乗勢・再演・伏策はカードの固有能力なので、キーワードとしては刻めない。
+      expect(within(keyword).queryByRole('option', { name: '乗勢（momentum）' })).toBeNull()
+      expect(within(keyword).queryByRole('option', { name: '再演（reprise）' })).toBeNull()
+      expect(within(keyword).queryByRole('option', { name: '伏策（contingency）' })).toBeNull()
+      // 「喪失3」のような数は付けない。
+      expect(view.queryByLabelText('刻む数（同じ効果を何回分）')).toBeNull()
+    })
+
+    it('switches to engraving an ordinary effect and adds a momentum condition to it', () => {
+      const onChange = vi.fn()
+      const view = render(
+        <StructuredJsonEditor value={keywordEngrave} onChange={onChange} meta={keywordMeta} references={{}} contentKind="cards" />,
+      )
+      fireEvent.click(view.getByLabelText(/効果（アタック/))
+      const switched = onChange.mock.calls.at(-1)![0]
+      expect(switched.name).toBeUndefined()
+      expect(switched.effect).toEqual({ action: 'attack', scope: 'single', side: 'enemy', amount: 6 })
+
+      const withEffect = render(
+        <StructuredJsonEditor value={switched} onChange={onChange} meta={keywordMeta} references={{}} contentKind="cards" />,
+      )
+      fireEvent.click(within(withEffect.container).getByRole('checkbox'))
+      expect(onChange.mock.calls.at(-1)![0].effect).toMatchObject({ action: 'attack', maxComboMin: 3 })
+    })
+  })
 })

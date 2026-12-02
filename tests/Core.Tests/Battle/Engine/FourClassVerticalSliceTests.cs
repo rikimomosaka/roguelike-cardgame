@@ -81,8 +81,10 @@ public sealed class FourClassVerticalSliceTests
 
         Assert.Equal(3, state.Energy);
         Assert.Equal(3, state.EnergyMax);
-        Assert.Equal(5, state.DrawPerTurn);
-        Assert.Equal(5, state.Hand.Length);
+        // ドローはユノだけ 6（2026-12-02〜）。ほかは 5。
+        var draw = characterId == "tactician_yuno" ? 6 : 5;
+        Assert.Equal(draw, state.DrawPerTurn);
+        Assert.Equal(draw, state.Hand.Length);
         Assert.Equal(10, actualDeck.Length);
         Assert.Equal(
             expectedDeck.OrderBy(id => id, StringComparer.Ordinal),
@@ -91,8 +93,8 @@ public sealed class FourClassVerticalSliceTests
         var participant = Assert.Single(state.Participants);
         Assert.Equal(characterId, participant.CharacterId);
         Assert.Equal(3, participant.EnergyPerTurn);
-        Assert.Equal(5, participant.DrawPerTurn);
-        Assert.Equal(5, participant.Hand.Length);
+        Assert.Equal(draw, participant.DrawPerTurn);
+        Assert.Equal(draw, participant.Hand.Length);
         Assert.Equal(BattlePhase.PlayerInput, state.Phase);
         Assert.Equal(BattleOutcome.Pending, state.Outcome);
         if (characterId == "guardian_mireille")
@@ -117,12 +119,13 @@ public sealed class FourClassVerticalSliceTests
         var (afterUltimate, _) = BattleEngine.UseCharacterSkill(
             ultimateReady, "ultimate", Catalog, Rng());
 
-        Assert.Equal(1, afterUltimate.Allies[0].GetStatus(BattleStatusIds.Vigor));
+        // 2026-12-02: 奥義（残光乱舞）は元気を付けない（残光 1 だけ）。
+        Assert.Equal(0, afterUltimate.Allies[0].GetStatus(BattleStatusIds.Vigor));
         Assert.Equal(1, afterUltimate.Allies[0].GetStatus(BattleStatusIds.Afterimage));
         Assert.Equal(5, afterUltimate.ComboGauge);
         // 1 ターンに何度でも使える（ゲージが足りる限り）。
         var (afterSecond, _) = BattleEngine.UseCharacterSkill(afterUltimate, "ultimate", Catalog, Rng());
-        Assert.Equal(2, afterSecond.Allies[0].GetStatus(BattleStatusIds.Vigor));
+        Assert.Equal(2, afterSecond.Allies[0].GetStatus(BattleStatusIds.Afterimage));
         Assert.Equal(0, afterSecond.ComboGauge);
     }
 
@@ -154,7 +157,7 @@ public sealed class FourClassVerticalSliceTests
         var (afterTactical, _) = BattleEngine.UseCharacterSkill(
             tacticalReady, "tactical", Catalog, Rng());
 
-        Assert.Equal(7, afterTactical.Hand.Length);
+        Assert.Equal(8, afterTactical.Hand.Length); // ドロー 6 + 戦技で 2 枚
         Assert.Equal(1, afterTactical.Allies[0].GetStatus(BattleStatusIds.ComboCarryover));
 
         var ultimateReady = StartBattle("tactician_yuno") with

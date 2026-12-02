@@ -68,7 +68,7 @@ public class BestiaryControllerTests : IClassFixture<TempDataFactory>
         var player = Assert.Single(dto.PlayerCharacters, character =>
             character.Id == "default" && character.Kind == "player"
             && character.IsDiscovered && !string.IsNullOrWhiteSpace(character.Name));
-        Assert.Equal(80, player.MaxHp);
+        Assert.Equal(70, player.MaxHp); // セラの最大HP（2026-12-02〜）
         Assert.Equal("Striker", player.CharacterClass);
         Assert.Contains("残光の軌跡", player.TraitDescription);
         // 能力値（体力以外）と、キーワード補足用の書式付き特性文が図鑑にも渡る。

@@ -310,7 +310,7 @@ public sealed class ExpandedRewardCardCatalogTests
         foreach (var character in catalog.Characters.Values.Where(character => !character.Hidden))
         {
             Assert.Equal(3, character.EnergyPerTurn);
-            Assert.Equal(5, character.DrawPerTurn);
+            Assert.Equal(character.Id == "tactician_yuno" ? 6 : 5, character.DrawPerTurn); // ユノだけ 6（2026-12-02〜）
             Assert.Equal(10, character.Deck.Count);
             Assert.NotNull(character.Trait);
 

@@ -33,8 +33,9 @@ public class RunStateFactoryTests
         Assert.Empty(state.VisitedNodeIds);
         Assert.Empty(state.UnknownResolutions);
         Assert.Equal("default", state.CharacterId);
-        Assert.Equal(80, state.CurrentHp);
-        Assert.Equal(80, state.MaxHp);
+        // セラの最大HP は 2026-12-02 に 80 → 70。
+        Assert.Equal(70, state.CurrentHp);
+        Assert.Equal(70, state.MaxHp);
         Assert.Equal(99, state.Gold);
         Assert.Equal(10, state.Deck.Length);
         Assert.Equal(2, state.Deck.Count(ci => ci.Id == "striker_basic_attack"));

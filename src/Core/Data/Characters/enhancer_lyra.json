@@ -4,7 +4,7 @@
   "characterClass": "Enhancer",
   "description": "音の魔法で仲間を支える調律師の少女。やわらかく包み込むような旋律で自らに宿した力を響かせ、仲間へと伝えていく。傷を癒やし、倒れた者さえもう一度立ち上がらせる。",
   "traitDescription": "調和：自身の共鳴が発動した時、味方全体に3ブロックを付与する。",
-  "maxHp": 80,
+  "maxHp": 70,
   "startingGold": 99,
   "potionSlotCount": 3,
   "heightTier": 5,
@@ -85,6 +85,6 @@
     "enhancer_basic_afterglow_hymn",
     "enhancer_basic_afterglow_hymn"
   ],
-  "attack": 5,
-  "defense": 4
+  "attack": 4,
+  "defense": 5
 }

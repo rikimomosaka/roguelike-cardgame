@@ -19,16 +19,16 @@
         "cost": 1,
         "effects": [
           {
-            "action": "block",
+            "action": "draw",
             "scope": "self",
-            "amount": 6
+            "amount": 1
           }
         ],
         "upgradedEffects": [
           {
-            "action": "block",
+            "action": "draw",
             "scope": "self",
-            "amount": 10
+            "amount": 2
           }
         ],
         "keywords": [
@@ -36,7 +36,9 @@
         ],
         "upgradedKeywords": [
           "superwild"
-        ]
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
       }
     }
   ]

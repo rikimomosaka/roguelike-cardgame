@@ -16,7 +16,7 @@
       "spec": {
         "rarity": 3,
         "cardType": "Skill",
-        "cost": 2,
+        "cost": 0,
         "usesPerTurn": 1,
         "upgradedUsesPerTurn": 1,
         "effects": [
@@ -35,19 +35,12 @@
             "amount": 1,
             "pile": "hand",
             "select": "choose"
-          },
-          {
-            "action": "block",
-            "scope": "self",
-            "amount": 6
           }
         ],
         "keywords": [
           "exhaust"
         ],
-        "upgradedKeywords": [
-          "exhaust"
-        ]
+        "upgradedKeywords": []
       }
     }
   ]

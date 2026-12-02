@@ -21,23 +21,27 @@
         "cost": 0,
         "effects": [
           {
-            "action": "draw",
+            "action": "augmentCards",
             "scope": "self",
-            "amount": 2
+            "name": "bipolar",
+            "amount": 2,
+            "pile": "hand",
+            "select": "random",
+            "cardTypeFilter": "Attack"
           }
         ],
-        "usesPerTurn": 1,
         "upgradedEffects": [
           {
-            "action": "draw",
+            "action": "augmentCards",
             "scope": "self",
-            "amount": 2
+            "name": "bipolar",
+            "amount": 1,
+            "pile": "hand",
+            "select": "choose",
+            "cardTypeFilter": "Attack"
           }
         ],
-        "upgradedUsesPerTurn": 1,
-        "keywords": [
-          "exhaust"
-        ],
+        "keywords": [],
         "upgradedKeywords": []
       }
     }

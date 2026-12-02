@@ -255,6 +255,24 @@
 
 /* カード一覧の表示形式の切り替えと、カードで並べる一覧（ゲームと同じ見た目）。 */
 .content-browser__view { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 9px; }
+/* 刻印（augmentCards）の設定欄。 */
+.content-json-augment { display: grid; gap: 6px; margin: 2px 0 8px; padding: 8px 10px; border: 1px solid #6a4a24; border-radius: 4px; background: #1c140b; }
+.content-json-augment__modes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: #e8d6b4; font-size: 12px; }
+.content-json-augment__modes > span { color: #efc96e; font-weight: bold; }
+.content-json-augment__momentum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: #e8d6b4; font-size: 12px; }
+.content-json-augment__momentum input[type='number'] { width: 52px; }
+.content-json-augment small { color: #a88e62; font-size: 11px; line-height: 1.5; }
+/* 画面共通の入力欄の幅（100%）を、刻印の欄のラジオ・チェックだけ戻す。 */
+.content-json-augment label { display: inline-flex; align-items: center; gap: 6px; }
+.content-workbench .content-json-augment input[type='radio'],
+.content-workbench .content-json-augment input[type='checkbox'] { width: auto; min-width: 0; height: auto; margin: 0; padding: 0; flex: none; accent-color: #d69b34; }
+.content-workbench .content-json-augment input[type='number'] { width: 56px; flex: none; padding: 3px 6px; }
+/* 絞り込み・並び替えの欄（開閉できる）。カードで一覧の時は横に並べて、カードを広く見せる。 */
+.content-browser__filters-toggle { display: flex; justify-content: space-between; align-items: center; margin-top: 9px; padding: 5px 8px; font-size: 11px; text-align: left; }
+.content-browser__filters-toggle em { color: #e0a542; font-size: 10px; font-style: normal; }
+.content-browser__filters-toggle.is-open { border-color: #6a4a24; }
+.content-browser__filters { display: grid; gap: 0 10px; }
+.content-workbench__body.is-gallery .content-browser__filters { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 .content-browser__view button { font-size: 11px; padding: 5px 4px; }
 .content-browser__view button.is-active { border-color: #d69b34; color: #f3d79a; background: #2a1c0e; }
 .content-workbench__body.is-gallery { grid-template-columns: minmax(0, 1fr) clamp(310px, 24vw, 460px); }

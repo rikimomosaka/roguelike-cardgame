@@ -4,7 +4,7 @@
   "characterClass": "Guardian",
   "description": "仲間の盾となることを誓った鉄衛の騎士。穏やかで面倒見がよいが、決して退かない芯の強さを持つ。積み上げた守りで味方をかばい、耐え抜いた末にその守りを反撃の一撃へと変える。",
   "traitDescription": "積層装甲：自身のターン開始時、自身に堅持1を付与する。",
-  "maxHp": 80,
+  "maxHp": 90,
   "startingGold": 99,
   "potionSlotCount": 3,
   "heightTier": 5,
@@ -82,6 +82,6 @@
     "guardian_basic_cover_line",
     "guardian_basic_cover_line"
   ],
-  "attack": 5,
-  "defense": 4
+  "attack": 3,
+  "defense": 6
 }

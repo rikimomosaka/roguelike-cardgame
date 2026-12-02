@@ -91,8 +91,9 @@ public class ActorStatAmountTests
         var catalog = EmbeddedDataLoader.LoadCatalog();
         foreach (var character in catalog.Characters.Values)
         {
-            Assert.InRange(character.Attack, 4, 7);
-            Assert.InRange(character.Defense, 4, 7);
+            // キャラごとの個性づけ（2026-12-02〜）: ミレイユは攻撃 3・守備 6 など。
+            Assert.InRange(character.Attack, 3, 7);
+            Assert.InRange(character.Defense, 3, 7);
         }
         Assert.Equal("selfAttack", catalog.Cards["striker_basic_attack"].Effects[0].AmountSource);
         Assert.Equal("selfDefense", catalog.Cards["striker_basic_defense"].Effects[0].AmountSource);

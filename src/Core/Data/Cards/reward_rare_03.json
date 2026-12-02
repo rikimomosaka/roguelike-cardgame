@@ -29,7 +29,7 @@
             "scope": "single",
             "side": "enemy",
             "amount": 10,
-            "maxComboMin": 4
+            "maxComboMin": 3
           }
         ],
         "upgradedEffects": [
@@ -44,7 +44,7 @@
             "scope": "single",
             "side": "enemy",
             "amount": 13,
-            "maxComboMin": 4
+            "maxComboMin": 3
           }
         ],
         "abilities": [
