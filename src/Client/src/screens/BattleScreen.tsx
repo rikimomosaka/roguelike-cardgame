@@ -2407,6 +2407,12 @@ export function BattleScreen({
   // Map screen の ACT START と同じ 2 秒帯フォーマットで画面中央にオーバーレイ。
   // banner 表示中は他のアニメーション/入力を遅延させる (await showBanner)。
   const [phaseBanner, setPhaseBanner] = useState<string | null>(null)
+  // 奥義のカットインで出すきれいな立ち絵は大きいので、戦闘を開いた時に先に読み込んでおく（出だしで絵が遅れないように）。
+  const heroIdForPreload = snapshot.run.characterId
+  useEffect(() => {
+    const src = heroStandingHd(heroIdForPreload)
+    if (src) new Image().src = src
+  }, [heroIdForPreload])
   const [characterSkillBurst, setCharacterSkillBurst] = useState<CharacterSkillBurst | null>(null)
   const skillBurstSequenceRef = useRef(0)
   const skillBurstTimerRef = useRef<number | null>(null)
@@ -6004,7 +6010,7 @@ function CharacterSkillCutin({ burst }: { burst: CharacterSkillBurst }) {
       {ultimate ? <span className="character-skill-burst__rays" aria-hidden="true" /> : (
         <span className="character-skill-burst__slashes" aria-hidden="true"><i /><i /><i /></span>
       )}
-      <span className="character-skill-burst__flash" aria-hidden="true" />
+      <span className="character-skill-burst__flash" data-presentation="flash" aria-hidden="true" />
       <span
         className="character-skill-burst__portrait-wrap"
         aria-hidden="true"

@@ -16,6 +16,7 @@ import {
 import { BattleScreen } from './BattleScreen'
 import type { BattleTutorialControl, TutorialBattleAction } from './battleScreen/tutorialControl'
 import { focusSelector } from './tutorial/tutorialFocus'
+import { standingImage } from '../presentation/assets'
 import './TutorialBattleScreen.css'
 
 /**
@@ -207,6 +208,8 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
   useEffect(() => {
     let cancelled = false
     const run = async () => {
+      // 登場の演出で出す立ち絵（きれいな絵は大きい）を、背景が出ている間に読み込んでおく。
+      new Image().src = standingImage('tsukasa', 'normal').src
       setBattleRunSlot('tutorial')
       const started = await startTutorial(accountId)
       if (cancelled) return

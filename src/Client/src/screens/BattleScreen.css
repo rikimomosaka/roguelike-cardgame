@@ -760,16 +760,9 @@
 }
 .character-skill-burst--ultimate .character-skill-burst__flash { animation-duration: calc(var(--skill-burst-duration, 2400ms) * 1.4); }
 
-/* ---------- 動きを減らす設定 ---------- */
-html[data-motion='reduced'] .character-skill-burst *,
-html[data-motion='reduced'] .character-skill-burst::before,
-html[data-motion='reduced'] .character-skill-burst::after {
-  animation: none !important;
-}
-html[data-motion='reduced'] .character-skill-burst {
-  animation: character-skill-burst-reduced var(--skill-burst-duration) linear forwards;
-  clip-path: none;
-}
+/* ---------- 動きの設定 ----------
+ * 「動きを減らす」（OS のアニメーション設定がオフの時もこれになる）でも動かす。白い閃光は「フラッシュ」の設定に従う。
+ * 止めるのは「動きなし」だけ（その時も情報が読めるよう、全体を静かにフェードさせる）。 */
 /* Motion-off still keeps the activation information readable. The global
    accessibility rule collapses animations to 1ms, so this focused override
    retains the cut-in's minimum semantic display time as a static fade. */
@@ -783,12 +776,6 @@ html[data-motion='off'] .app-stage .character-skill-burst *,
 html[data-motion='off'] .app-stage .character-skill-burst::before,
 html[data-motion='off'] .app-stage .character-skill-burst::after {
   animation: none !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  .character-skill-burst { animation-name: character-skill-burst-reduced; clip-path: none; }
-  .character-skill-burst *,
-  .character-skill-burst::before,
-  .character-skill-burst::after { animation: none; }
 }
 @keyframes character-skill-burst-reduced {
   0% { opacity: 0; }

@@ -18,7 +18,6 @@
   from { opacity: 0; filter: brightness(.3); transform: scale(1.06); }
   to { opacity: 1; filter: none; transform: none; }
 }
-html[data-motion='reduced'] .tutorial-battle__backdrop { animation: none; }
 /* 画面転換中は戦闘画面へのカーソル（ホバーの説明）やクリックを受け止める。 */
 .tutorial-battle__blocker {
   position: absolute;
