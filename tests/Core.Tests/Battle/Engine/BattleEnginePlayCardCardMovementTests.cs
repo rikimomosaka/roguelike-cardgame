@@ -273,6 +273,29 @@ public class BattleEnginePlayCardCardMovementTests
         Assert.Empty(next.ExhaustPile);
     }
 
+    [Fact] public void Wait_keyword_card_goes_to_discard_when_played()
+    {
+        // 待機は「手札にある限り次のターンに持ち越される」だけ。使ったら普通に捨札へ行く
+        // （2026-12-03 まで手札に戻り、コストを払えば同じターンに何度でも使えた）。
+        var waitCard = new CardDefinition(
+            "wait_skill", "Wait Skill", null, CardRarity.Common, CardType.Skill,
+            Cost: 1, UpgradedCost: null,
+            Effects: new[] { new CardEffect("block", EffectScope.Self, null, 5) },
+            UpgradedEffects: null, Keywords: new[] { "wait" });
+
+        var hand = ImmutableArray.Create(
+            BattleFixtures.MakeBattleCard("strike", "c0"),
+            BattleFixtures.MakeBattleCard("wait_skill", "c1"));
+        var s = MakeState(hand);
+        var cat = BattleFixtures.MinimalCatalog(cards: new[] { BattleFixtures.Strike(), waitCard });
+        var (next, _) = BattleEngine.PlayCard(s, 1, 0, 0, Rng(), cat);
+
+        Assert.Single(next.Hand);
+        Assert.Equal("c0", next.Hand[0].InstanceId);
+        Assert.Single(next.DiscardPile);
+        Assert.Equal("c1", next.DiscardPile[0].InstanceId);
+    }
+
     [Fact] public void ExhaustSelf_overrides_retainSelf()
     {
         // 両方の効果 → ExhaustPile が優先 (priority order)

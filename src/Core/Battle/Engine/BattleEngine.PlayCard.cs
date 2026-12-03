@@ -721,8 +721,10 @@ public static partial class BattleEngine
             : def.Effects;
         bool hasExhaustSelf = effects.Any(e => e.Action == "exhaustSelf")
             || (def.EffectiveKeywords(card.IsUpgraded)?.Contains("exhaust") ?? false);
-        bool hasRetainSelf = effects.Any(e => e.Action == "retainSelf")
-            || (def.EffectiveKeywords(card.IsUpgraded)?.Contains("wait") ?? false);
+        // 古い効果 retainSelf だけが「使った後も手札に戻る」。キーワードの待機（wait）は
+        // 「手札にある限り次のターンに持ち越される」（ターン終了時に捨てない。BattleCardRetention）だけで、
+        // 使ったカードは普通に捨札へ行く（2026-12-03 修正。以前は手札に戻り、コストを払えば何度でも使えた）。
+        bool hasRetainSelf = effects.Any(e => e.Action == "retainSelf");
         bool isPower = def.CardType == CardType.Power;
         bool isUnit = def.CardType == CardType.Unit;
 
