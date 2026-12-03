@@ -85,9 +85,6 @@ export function BattleReplayControls({
                     : actionDisplayName}
               </div>
             )}
-            <div className="battle-replay__page-label" aria-label={`表示中の行動 ${(viewIndex ?? 0) + 1}/${entries.length}`}>
-              {(viewIndex ?? 0) + 1} / {entries.length}
-            </div>
           </div>
           <button
             type="button"
@@ -135,6 +132,12 @@ export function BattleReplayControls({
           ▶
         </button>
       </div>
+      {/* ページ数は再生ボタンの下（2026-12-03〜）。 */}
+      {current && (
+        <div className="battle-replay__page-label" aria-label={`表示中の行動 ${(viewIndex ?? 0) + 1}/${entries.length}`}>
+          {(viewIndex ?? 0) + 1} / {entries.length}
+        </div>
+      )}
     </section>
   )
 }

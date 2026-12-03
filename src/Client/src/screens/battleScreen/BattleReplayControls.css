@@ -1,7 +1,9 @@
 /* 行動の確認（BattleReplayControls、2026-12-03 作り直し）。
  * 枠や帯は置かず、戦闘画面の上に直接並べる:
- *   上: 使ったカード（左右に ◀ ▶ のページ送り、下にページ数）
- *   下: ひとつ前（小）・再生／停止（大きな丸）・ひとつ後（小）
+ *   上: 使ったカード（左右に ◀ ▶ のページ送り）
+ *   中: ひとつ前（小）・再生／停止（丸）・ひとつ後（小）
+ *   下: ページ数
+ * 押せないボタンは薄くせず暗くする（薄いと背景に溶けて見えなくなる）。
  * 閉じるのは画面右上の ✕（.battle-replay-close）。 */
 .battle-replay {
   position: absolute;
@@ -67,7 +69,12 @@
   cursor: pointer;
 }
 .battle-replay__page:hover:not(:disabled) { border-color: var(--gold); color: #fff3c8; }
-.battle-replay__page:disabled { opacity: 0.3; cursor: default; }
+.battle-replay__page:disabled {
+  border-color: #3a2a1c;
+  background: #0d0805;
+  color: #4a3a28;
+  cursor: default;
+}
 
 /* ---- 再生の操作（背景の帯なし） ---- */
 .battle-replay__toolbar {
@@ -96,13 +103,18 @@
   border-color: var(--gold-soft);
   color: var(--gold-soft);
 }
-.battle-replay__button:disabled { opacity: 0.3; cursor: default; }
+.battle-replay__button:disabled {
+  border-color: #3a2a1c;
+  background: #0d0805;
+  color: #4a3a28;
+  cursor: default;
+}
 
 /* 再生・停止: 大きな丸。暗い地に明るい金の印で、印がはっきり見えるように。 */
 .battle-replay__button--play {
-  width: 60px;
-  height: 60px;
-  border: 3px solid #f3d79a;
+  width: 46px;
+  height: 46px;
+  border: 2px solid #f3d79a;
   background: radial-gradient(circle at 50% 35%, #5a3a1c 0%, #2a170a 70%, #170c05 100%);
   box-shadow: 0 0 14px rgba(255, 210, 120, 0.55), 0 4px 10px rgba(0, 0, 0, 0.7);
 }
@@ -111,22 +123,22 @@
   border-color: #fff0b8;
   box-shadow: 0 0 20px rgba(255, 220, 140, 0.85), 0 4px 10px rgba(0, 0, 0, 0.7);
 }
-.battle-replay__button--play:disabled { box-shadow: none; }
+.battle-replay__button--play:disabled { box-shadow: none; filter: brightness(0.45) saturate(0.5); }
 /* 再生の三角・停止の二本線は図形で描く（文字だと太さや位置がそろわない）。 */
 .battle-replay__glyph { display: block; }
 .battle-replay__glyph--play {
   width: 0;
   height: 0;
-  margin-left: 5px;
-  border-top: 13px solid transparent;
-  border-bottom: 13px solid transparent;
-  border-left: 21px solid #ffe7a0;
+  margin-left: 4px;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-left: 16px solid #ffe7a0;
   filter: drop-shadow(0 0 4px rgba(255, 220, 140, 0.8));
 }
 .battle-replay__glyph--pause {
-  width: 18px;
-  height: 22px;
-  background: linear-gradient(90deg, #ffe7a0 0 6px, transparent 6px 12px, #ffe7a0 12px 18px);
+  width: 14px;
+  height: 17px;
+  background: linear-gradient(90deg, #ffe7a0 0 5px, transparent 5px 9px, #ffe7a0 9px 14px);
   filter: drop-shadow(0 0 4px rgba(255, 220, 140, 0.8));
 }
 
