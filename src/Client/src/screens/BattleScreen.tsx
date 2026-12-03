@@ -5100,6 +5100,22 @@ export function BattleScreen({
   // ターゲティング三角形 + sprite glow は描かない (ユーザ要望)。
   const playerOccupiedCount = playerSlots.filter(c => c.occupied).length
   const enemyOccupiedCount = enemySlots.filter(c => c.occupied).length
+  // 敵の行動を見ている間、左上の ◀ ▶ で隣の敵の行動に切り替える（敵の並び順。2026-12-03〜）。
+  const enemyReplayTargets = enemySlots
+    .map((slot, index) => ({ name: slot.name, actor: enemyActorsBySlot[index] }))
+    .filter((target): target is { name: string; actor: CombatActorDto } => !!target.actor
+      && !!state?.enemyParticipants?.some(candidate => candidate.actorInstanceId === target.actor!.instanceId))
+  const viewingEnemyIndex = replayView?.actor.side === 'Enemy'
+    ? enemyReplayTargets.findIndex(target => target.actor.instanceId === replayView.actor.instanceId)
+    : -1
+  const openEnemyReplayAt = (index: number) => {
+    const target = enemyReplayTargets[index]
+    const participant = target
+      ? state?.enemyParticipants?.find(candidate => candidate.actorInstanceId === target.actor.instanceId)
+      : undefined
+    if (!target || !participant) return
+    void handleOpenReplay(enemyReplayParticipant(participant), target.actor, target.name)
+  }
   const showTransientBattleAnimation = !viewingReplay || replayActionInProgress
 
   const handDemos = displayedState.hand.map((c) =>
@@ -5287,7 +5303,25 @@ export function BattleScreen({
           </div>
           {replayView?.actor.side === 'Enemy' ? (
             <div className="battle-enemy-view-badge" role="status">
-              敵の行動 ― {replayView.subjectName}
+              <button
+                type="button"
+                className="battle-enemy-view-badge__switch"
+                onClick={() => openEnemyReplayAt(viewingEnemyIndex - 1)}
+                disabled={viewingEnemyIndex <= 0}
+                aria-label="前の敵の行動を見る"
+              >
+                ◀
+              </button>
+              <span>敵の行動 ― {replayView.subjectName}</span>
+              <button
+                type="button"
+                className="battle-enemy-view-badge__switch"
+                onClick={() => openEnemyReplayAt(viewingEnemyIndex + 1)}
+                disabled={viewingEnemyIndex < 0 || viewingEnemyIndex >= enemyReplayTargets.length - 1}
+                aria-label="次の敵の行動を見る"
+              >
+                ▶
+              </button>
             </div>
           ) : null}
           <div className="battle__chars">
@@ -5457,9 +5491,7 @@ export function BattleScreen({
               onClick={closeReplay}
               aria-label="行動再生を閉じる"
               title="閉じる"
-            >
-              ×
-            </button>
+            />
           ) : null}
           <button
             ref={drawPileRef}

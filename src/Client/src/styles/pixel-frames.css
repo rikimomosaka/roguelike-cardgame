@@ -54,8 +54,7 @@
   .character-pick,
   .mc-shopkeeper,
   .ev-narrative-wrap,
-  .map-screen__key,
-  .battle-replay__toolbar
+  .map-screen__key
 ) {
   border-color: transparent;
   border-image: var(--px-panel);
@@ -121,7 +120,6 @@
   .ar-icon,
   .rr__item,
   .rr__item-icon,
-  .battle-replay__entry,
   .ccm-list__row,
   .login-screen__input,
   .settings-screen__choice,
@@ -168,9 +166,6 @@
   .rr__btn,
   .rw-picker__skip,
   .im-confirm-btn--cancel,
-  .battle-replay__button,
-  .battle-replay__page-button,
-  .battle-replay__speed select,
   .map-screen__controls button,
   .map-screen__controls output,
   .finisher-record__header button,
@@ -196,9 +191,6 @@
   .rr__btn:hover:not(:disabled),
   .rw-picker__skip:hover,
   .im-confirm-btn--cancel:hover:not(:disabled),
-  .battle-replay__button:hover:not(:disabled),
-  .battle-replay__page-button:hover:not(:disabled),
-  .battle-replay__speed select:hover,
   .map-screen__controls button:hover,
   .map-screen__controls button:focus-visible,
   .potion-slot__menu button:hover,

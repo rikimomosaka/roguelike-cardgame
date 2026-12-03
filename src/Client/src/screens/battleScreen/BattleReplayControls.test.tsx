@@ -119,7 +119,7 @@ describe('BattleReplayControls', () => {
     expect(onStepForward).toHaveBeenCalledTimes(1)
   })
 
-  it('shows ability names and human-readable compact external sources', () => {
+  it('shows only the name for card-less entries (no description text)', () => {
     const ability = entry({
       kind: 'useCharacterSkill',
       ability: {
@@ -172,14 +172,15 @@ describe('BattleReplayControls', () => {
     const { rerender } = render(<BattleReplayControls {...props} position={1} />)
 
     expect(screen.getByText('燐光集中')).toBeInTheDocument()
-    expect(screen.getByText('自身に筋力1を付与。')).toBeInTheDocument()
+    // 説明文はカードの横に出さない（2026-12-03〜）。
+    expect(screen.queryByText('自身に筋力1を付与。')).not.toBeInTheDocument()
 
     rerender(<BattleReplayControls {...props} position={2} />)
     expect(screen.getByText('活力ポーションから受けた効果')).toBeInTheDocument()
-    expect(screen.getByText('発生元: 冒険者（活力ポーション）')).toBeInTheDocument()
+    expect(screen.getByLabelText('表示中の行動 2/2')).toBeInTheDocument()
   })
 
-  it('shows the card at the current position and explains combo gauge notes', () => {
+  it('shows the card at the current position and pages through cards', () => {
     const play = (sequence: number, name: string) => entry({
       sequence,
       commandId: `command-${sequence}`,
@@ -215,7 +216,6 @@ describe('BattleReplayControls', () => {
     const { rerender } = render(<BattleReplayControls {...props} position={2} />)
 
     expect(screen.getByText('硬化')).toBeInTheDocument()
-    expect(screen.getByText('コンボゲージ+1（合計 2）')).toBeInTheDocument()
     expect(screen.queryByText(/remaining=/)).not.toBeInTheDocument()
     expect(screen.getByLabelText('再生位置 2/2')).toBeInTheDocument()
 

@@ -1,34 +1,81 @@
 /* 行動の確認（BattleReplayControls、2026-12-03 作り直し）。
- * 中央に大きな丸い「再生／停止」。最初に戻る・ひとつ前・ひとつ後は小さく控えめに左右へ。
+ * 枠や帯は置かず、戦闘画面の上に直接並べる:
+ *   上: 使ったカード（左右に ◀ ▶ のページ送り、下にページ数）
+ *   下: ひとつ前（小）・再生／停止（大きな丸）・ひとつ後（小）
  * 閉じるのは画面右上の ✕（.battle-replay-close）。 */
 .battle-replay {
   position: absolute;
   left: 50%;
-  bottom: 274px;
-  /* 戦技と奥義のボタンの間に収める。 */
-  width: min(294px, calc(100% - 320px));
+  bottom: 252px;
   transform: translateX(-50%);
   z-index: 28;
-  color: var(--fg);
-  pointer-events: auto;
-}
-
-.battle-replay__toolbar {
-  position: relative;
-  box-sizing: border-box;
-  padding: 8px 12px 6px;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg);
+  pointer-events: none;
+}
+.battle-replay > * { pointer-events: auto; }
+
+/* ---- 使ったカード ---- */
+.battle-replay__entry {
+  display: flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid rgba(201, 152, 90, 0.55);
-  border-radius: 999px;
-  background: rgba(16, 9, 6, 0.9);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
-  white-space: nowrap;
 }
+.battle-replay__entry--empty {
+  padding: 6px 12px;
+  color: var(--fg-muted);
+  font-size: 12px;
+  text-shadow: 0 1px 0 #000;
+}
+.battle-replay__shown {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.battle-replay__card {
+  width: var(--card-width);
+  height: var(--card-height);
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+}
+.battle-replay__entry-title {
+  padding: 6px 14px;
+  border-radius: 4px;
+  background: rgba(10, 6, 4, 0.7);
+  color: var(--gold-soft);
+  font-size: 14px;
+  text-shadow: 0 1px 0 #000;
+}
+.battle-replay__page-label {
+  color: var(--fg-muted);
+  font: 11px var(--font-digit);
+  text-shadow: 0 1px 0 #000, 0 0 4px #000;
+}
+/* カードのページ送り。端・1 枚の時はグレーアウトで残す。 */
+.battle-replay__page {
+  width: 26px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(201, 152, 90, 0.55);
+  border-radius: 4px;
+  background: rgba(30, 18, 10, 0.8);
+  color: var(--gold-soft);
+  font-size: 12px;
+  cursor: pointer;
+}
+.battle-replay__page:hover:not(:disabled) { border-color: var(--gold); color: #fff3c8; }
+.battle-replay__page:disabled { opacity: 0.3; cursor: default; }
 
-/* 控えめな操作（最初に戻る・ひとつ前・ひとつ後）: 枠なし、薄い色。 */
+/* ---- 再生の操作（背景の帯なし） ---- */
+.battle-replay__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+/* ひとつ前・ひとつ後: 小さく控えめに。 */
 .battle-replay__button {
   width: 30px;
   height: 30px;
@@ -36,204 +83,53 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 0;
+  border: 1px solid rgba(201, 152, 90, 0.35);
   border-radius: 50%;
-  background: transparent;
+  background: rgba(16, 9, 6, 0.65);
   color: var(--fg-muted);
-  font: 13px var(--font-body);
+  font: 11px var(--font-body);
   cursor: pointer;
-  transition: color 0.12s ease, background 0.12s ease;
 }
 .battle-replay__button:hover:not(:disabled),
 .battle-replay__button:focus-visible {
   outline: none;
+  border-color: var(--gold-soft);
   color: var(--gold-soft);
-  background: rgba(201, 152, 90, 0.14);
 }
-.battle-replay__button:disabled {
-  cursor: default;
-  opacity: 0.3;
-}
+.battle-replay__button:disabled { opacity: 0.3; cursor: default; }
 
-/* 主役の再生・停止: 金色の大きな丸。 */
+/* 再生・停止: 大きな丸。暗い地に明るい金の印で、印がはっきり見えるように。 */
 .battle-replay__button--play {
-  width: 54px;
-  height: 54px;
-  margin: 0 4px;
-  border: 2px solid #f3d79a;
-  background: radial-gradient(circle at 50% 35%, #ffe39a 0%, #d9a44a 55%, #8a5a1c 100%);
-  color: #2a1606;
-  font-size: 20px;
-  box-shadow: 0 0 12px rgba(255, 210, 120, 0.55), inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+  width: 60px;
+  height: 60px;
+  border: 3px solid #f3d79a;
+  background: radial-gradient(circle at 50% 35%, #5a3a1c 0%, #2a170a 70%, #170c05 100%);
+  box-shadow: 0 0 14px rgba(255, 210, 120, 0.55), 0 4px 10px rgba(0, 0, 0, 0.7);
 }
 .battle-replay__button--play:hover:not(:disabled),
 .battle-replay__button--play:focus-visible {
-  color: #2a1606;
-  background: radial-gradient(circle at 50% 35%, #fff0b8 0%, #e8b65a 55%, #9a6a24 100%);
-  box-shadow: 0 0 18px rgba(255, 220, 140, 0.8), inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+  border-color: #fff0b8;
+  box-shadow: 0 0 20px rgba(255, 220, 140, 0.85), 0 4px 10px rgba(0, 0, 0, 0.7);
 }
-.battle-replay__button--play.is-playing {
-  font-size: 16px;
+.battle-replay__button--play:disabled { box-shadow: none; }
+/* 再生の三角・停止の二本線は図形で描く（文字だと太さや位置がそろわない）。 */
+.battle-replay__glyph { display: block; }
+.battle-replay__glyph--play {
+  width: 0;
+  height: 0;
+  margin-left: 5px;
+  border-top: 13px solid transparent;
+  border-bottom: 13px solid transparent;
+  border-left: 21px solid #ffe7a0;
+  filter: drop-shadow(0 0 4px rgba(255, 220, 140, 0.8));
 }
-.battle-replay__button--play:disabled {
-  opacity: 0.45;
-  box-shadow: none;
-}
-
-/* 位置（何番目の行動か）: 再生ボタンの下に小さく。 */
-.battle-replay__progress {
-  position: absolute;
-  left: 50%;
-  bottom: -16px;
-  transform: translateX(-50%);
-  padding: 0 6px;
-  border-radius: 999px;
-  background: rgba(16, 9, 6, 0.9);
-  color: var(--fg-muted);
-  font: 10px var(--font-digit);
-  font-variant-numeric: tabular-nums;
+.battle-replay__glyph--pause {
+  width: 18px;
+  height: 22px;
+  background: linear-gradient(90deg, #ffe7a0 0 6px, transparent 6px 12px, #ffe7a0 12px 18px);
+  filter: drop-shadow(0 0 4px rgba(255, 220, 140, 0.8));
 }
 
-.battle-replay__entry {
-  /* Why: 以前は absolute + 固定 bottom だったため、操作ボタンが複数行に
-     折り返すと行動表示（カード画像）が「戻る」等のボタン行を覆い、再生後に
-     戦闘へ戻れなくなっていた。通常フローで操作ボタンの真上に積む。 */
-  position: relative;
-  margin-bottom: 6px;
-  width: 100%;
-  min-height: 54px;
-  box-sizing: border-box;
-  padding: 9px 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  border: 1px solid rgba(201, 152, 90, 0.72);
-  border-radius: 5px;
-  background: rgba(16, 9, 6, 0.94);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
-  text-align: center;
-}
-
-/* カード（左）と説明（右）を横並びにし、ページ送りは下段に全幅で置く。 */
-.battle-replay__entry:has(.battle-replay__pager) {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 14px;
-  row-gap: 6px;
-}
-
-.battle-replay__entry:has(.battle-replay__pager):not(:has(.battle-replay__card)) {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-/* 予定行動のページ送り（◀ n/N ▶）。 */
-.battle-replay__pager {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
-.battle-replay__page-button {
-  min-width: 34px;
-  min-height: 22px;
-  padding: 0 6px;
-  border: 1px solid var(--fg-muted);
-  border-radius: 3px;
-  background: linear-gradient(180deg, rgba(119, 68, 33, 0.55), rgba(39, 21, 13, 0.96));
-  color: var(--gold-soft);
-  font: 11px var(--font-body);
-  cursor: pointer;
-}
-
-.battle-replay__page-button:hover:not(:disabled) {
-  border-color: var(--gold);
-}
-
-.battle-replay__page-button:disabled {
-  cursor: default;
-  opacity: 0.38;
-}
-
-.battle-replay__page-label {
-  min-width: 40px;
-  color: #fff;
-  text-align: center;
-  font: 12px var(--font-digit);
-  font-variant-numeric: tabular-nums;
-}
-
-.battle-replay__entry--externalEffect {
-  border-color: rgba(105, 190, 238, 0.75);
-  background: rgba(12, 24, 32, 0.94);
-}
-
-.battle-replay__entry--empty {
-  color: var(--fg-muted);
-}
-
-.battle-replay__card {
-  flex: 0 0 var(--card-width);
-  height: var(--card-height);
-}
-
-.battle-replay__card > .card {
-  transform: scale(1.12);
-  transform-origin: 50% 50%;
-}
-
-.battle-replay__entry-body {
-  min-width: 0;
-  max-width: 280px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.battle-replay__entry-title {
-  color: var(--gold-soft);
-  font-size: 15px;
-}
-
-.battle-replay__source,
-.battle-replay__note {
-  color: var(--fg-muted);
-  font-size: 10px;
-}
-
-.battle-replay__effect,
-.battle-replay__intent {
-  font-size: 12px;
-}
-
-.battle-replay__intent { color: #ffb16d; }
-
-
-/* 上に出る使ったカードのページ送り（端・1 枚の時はグレーアウトで残す）。 */
-.battle-replay__entry {
-  padding-inline: 34px;
-}
-.battle-replay__page {
-  position: absolute;
-  top: 50%;
-  width: 26px;
-  height: 40px;
-  padding: 0;
-  transform: translateY(-50%);
-  border: 1px solid rgba(201, 152, 90, 0.5);
-  border-radius: 4px;
-  background: rgba(40, 24, 12, 0.85);
-  color: var(--gold-soft);
-  font-size: 12px;
-  cursor: pointer;
-}
-.battle-replay__page--prev { left: 4px; }
-.battle-replay__page--next { right: 4px; }
-.battle-replay__page:hover:not(:disabled) { border-color: var(--gold); color: #fff3c8; }
-.battle-replay__page:disabled { opacity: 0.3; cursor: default; }
-.battle-replay__page-label {
-  color: var(--fg-muted);
-  font: 10px var(--font-digit);
+@media (max-width: 860px) {
+  .battle-replay { bottom: 230px; }
 }

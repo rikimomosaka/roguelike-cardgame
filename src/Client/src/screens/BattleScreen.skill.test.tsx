@@ -1401,7 +1401,7 @@ describe('BattleScreen participant Ready and replay integration', () => {
       '.battle__side--enemy .battle__slot[data-occupied="1"]',
     )).toHaveLength(0)
     expect(container.querySelector('[data-replay-view="source-card"]')).not.toBeNull()
-    expect(screen.getAllByText('火花')).toHaveLength(2)
+    expect(screen.getAllByText('火花')).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: '行動再生を閉じる' }))
     await waitFor(() => expect(screen.queryByLabelText('ウィスプの行動再生')).not.toBeInTheDocument())
   })
