@@ -60,7 +60,11 @@ export const RULES = [
   },
   {
     key: 'ui/enemy', mode: 'pixelize', colors: 32, fit: 'stretch',
-    files: { intent_plate: { w: 48, h: 16 }, action_plate: { w: 64, h: 16 }, action_button: { w: 24, h: 12 }, energy: { w: 32, h: 32 } },
+    files: {
+      intent_plate: { w: 48, h: 16 }, action_plate: { w: 64, h: 16 }, action_button: { w: 24, h: 12 }, energy: { w: 32, h: 32 },
+      // 敵の行動を見ている間のコンボ・戦技・奥義（gen-hero-ui.mjs の ENEMY、2026-12-03）。
+      combo: { w: 56, h: 28 }, tactical: { w: 44, h: 28 }, ultimate: { w: 44, h: 28 },
+    },
   },
 ]
 

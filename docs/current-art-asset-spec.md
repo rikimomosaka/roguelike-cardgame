@@ -140,6 +140,7 @@
 | `action_plate.png` | 64×16 | 行動時のカード名の札 |
 | `action_button.png` | 24×12 | 「行動」（再生）ボタン |
 | `energy.png` | 32×32 | 敵の行動再生中のエナジーの枠 |
+| `combo.png` / `tactical.png` / `ultimate.png` | 56×28 / 44×28 / 44×28 | 敵の行動を見ている間のコンボ・戦技・奥義の枠（黒い石に深紅の縁と棘、上に角。`gen-hero-ui.mjs` の ENEMY、2026-12-03） |
 
 ### 4.5 カードイラスト
 

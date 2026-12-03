@@ -86,6 +86,24 @@ public class ActorStatAmountTests
     }
 
     [Fact]
+    public void Card_text_includes_phase_and_vigor_like_the_overhead_attack()
+    {
+        // カードに書く数は、頭上の予定アタックと同じ（筋力・位相・脱力・元気）。2026-12-03〜。
+        var card = new CardDefinition("c", "c", null, CardRarity.Common, CardType.Attack,
+            Cost: 1, UpgradedCost: null,
+            Effects: new[] { new CardEffect("attack", EffectScope.Single, EffectSide.Enemy, 10) },
+            UpgradedEffects: null, Keywords: null);
+        string Text(CardActorContext context) => CardTextFormatter.Format(card, upgraded: false, context);
+
+        // 動: (10 + 筋力2) × 1.5 = 18。
+        Assert.Contains("[N:18|up]", Text(new CardActorContext(2, 0, 0) { Phase = ActorPhase.Motion }));
+        // 静: 10 × 0.5 = 5。
+        Assert.Contains("[N:5|down]", Text(new CardActorContext(0, 0, 0) { Phase = ActorPhase.Calm }));
+        // 元気: 10 × 1.5 = 15。
+        Assert.Contains("[N:15|up]", Text(new CardActorContext(0, 0, 0) { Vigor = 1 }));
+    }
+
+    [Fact]
     public void Embedded_characters_and_starter_cards_use_attack_and_defense()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();

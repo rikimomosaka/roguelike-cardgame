@@ -438,6 +438,8 @@ public static class BattleCpuPlanningCoordinator
                 {
                     AttackPower = actorBefore.AttackPower,
                     DefensePower = actorBefore.DefensePower,
+                    Vigor = actorBefore.GetStatus(BattleStatusIds.Vigor),
+                    Phase = actorBefore.Phase,
                 },
                 Turn = decisionState.Turn,
                 StateBefore = decisionState,
@@ -1075,6 +1077,8 @@ public sealed record CpuCommittedActorContext(
 {
     public int AttackPower { get; init; }
     public int DefensePower { get; init; }
+    public int Vigor { get; init; }
+    public ActorPhase Phase { get; init; }
 }
 
 public sealed record CpuPlanningStop(

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { BattleReplayEntryDto } from '../../api/types'
 import './BattleReplayControls.css'
@@ -10,8 +11,10 @@ type Props = {
   position: number
   playing: boolean
   loading?: boolean
-  onBack: () => void
-  onRestart: () => void
+  /** 閉じる（画面右上の ✕ が呼ぶ。パネルには出さない）。 */
+  onBack?: () => void
+  /** 最初に戻る（ボタンは出さない。再生し終えた後の「再生」が最初からになる）。 */
+  onRestart?: () => void
   onTogglePlaying: () => void
   onStepBack?: () => void
   onStepForward?: () => void
@@ -62,9 +65,9 @@ function describeIntent(entry: BattleReplayEntryDto): string[] {
 
 /**
  * 行動の確認（敵・味方がこのターンに行った・行う行動の再生、2026-12-03 作り直し）。
- * 開いた時はカードを使う前（位置 0）で止まっていて、「再生」で順に再生する。
- * 操作は 最初に戻る / ひとつ前 / 再生・停止 / ひとつ後 の 4 つだけ。
- * ひとつ前・後は止まったまま 1 行動ずつ動かす（再生中に押したら止めてから動かす）。
+ * 開いた時はカードを使う前（位置 0）で止まっていて、「再生」で順に再生する。再生し終えた後に「再生」を押すと最初から。
+ * 下の操作は ひとつ前（控えめ） / 再生・停止（大きく） / ひとつ後（控えめ）。閉じるのは画面右上の ✕。
+ * 上に出る使ったカードは、◀ ▶ でほかのカードを見られる（再生の位置は変えない。端・1 枚の時はボタンをグレーアウト）。
  */
 export function BattleReplayControls({
   subjectName,
@@ -72,16 +75,18 @@ export function BattleReplayControls({
   position,
   playing,
   loading,
-  onBack,
-  onRestart,
   onTogglePlaying,
   onStepBack,
   onStepForward,
   renderCard,
 }: Props) {
   const clampedPosition = Math.max(0, Math.min(position, entries.length))
-  // 表示するのは、直前に再生し終えた行動（位置 0 はカードを使う前）。
-  const current = clampedPosition > 0 ? entries[clampedPosition - 1] ?? null : null
+  // 上に出すカード: ふだんは直前に再生し終えた行動。◀ ▶ でほかの行動を見ている間はそれ。
+  const [browseIndex, setBrowseIndex] = useState<number | null>(null)
+  useEffect(() => { setBrowseIndex(null) }, [clampedPosition])
+  const followIndex = clampedPosition > 0 ? clampedPosition - 1 : null
+  const viewIndex = browseIndex ?? followIndex
+  const current = viewIndex !== null ? entries[viewIndex] ?? null : null
   const atEnd = clampedPosition >= entries.length
   const effectLines = current ? describeEffect(current) : []
   const intentLines = current ? describeIntent(current) : []
@@ -91,6 +96,7 @@ export function BattleReplayControls({
       ?? current.source?.actionDisplayName
       ?? current.kind
     : ''
+  const pageTo = (index: number) => setBrowseIndex(Math.max(0, Math.min(entries.length - 1, index)))
 
   return (
     <section className="battle-replay" aria-label={`${subjectName}の行動再生`}>
@@ -99,6 +105,15 @@ export function BattleReplayControls({
           className={`battle-replay__entry battle-replay__entry--${current.viewKind}`}
           aria-live="polite"
         >
+          <button
+            type="button"
+            className="battle-replay__page battle-replay__page--prev"
+            onClick={() => pageTo((viewIndex ?? 0) - 1)}
+            disabled={viewIndex === null || viewIndex <= 0}
+            aria-label="前のカードを見る"
+          >
+            ◀
+          </button>
           {current.card && renderCard ? (
             <div className="battle-replay__card" data-replay-view="source-card">
               {renderCard(current)}
@@ -132,29 +147,25 @@ export function BattleReplayControls({
               <div className="battle-replay__intent" key={`intent-${index}`}>予定: {line}</div>
             ))}
             {current.note ? <div className="battle-replay__note">{current.note}</div> : null}
+            <div className="battle-replay__page-label" aria-label={`表示中の行動 ${(viewIndex ?? 0) + 1}/${entries.length}`}>
+              {(viewIndex ?? 0) + 1} / {entries.length}
+            </div>
           </div>
+          <button
+            type="button"
+            className="battle-replay__page battle-replay__page--next"
+            onClick={() => pageTo((viewIndex ?? -1) + 1)}
+            disabled={viewIndex === null || viewIndex >= entries.length - 1}
+            aria-label="次のカードを見る"
+          >
+            ▶
+          </button>
         </div>
-      ) : (
-        <div className="battle-replay__entry battle-replay__entry--empty" aria-live="polite">
-          {loading
-            ? '行動を読み込み中…'
-            : entries.length === 0
-              ? 'このターンの行動はまだありません。'
-              : 'カードを使う前の状態です。「再生」で行動を順に再生します。'}
-        </div>
-      )}
+      ) : loading ? (
+        <div className="battle-replay__entry battle-replay__entry--empty" aria-live="polite">行動を読み込み中…</div>
+      ) : null}
 
       <div className="battle-replay__toolbar">
-        <button
-          type="button"
-          className="battle-replay__button battle-replay__button--icon"
-          onClick={onRestart}
-          disabled={entries.length === 0 || (clampedPosition === 0 && !playing)}
-          aria-label="最初に戻る"
-          title="最初に戻る"
-        >
-          ⏮
-        </button>
         <button
           type="button"
           className="battle-replay__button battle-replay__button--icon"
@@ -167,12 +178,13 @@ export function BattleReplayControls({
         </button>
         <button
           type="button"
-          className="battle-replay__button battle-replay__button--play"
+          className={`battle-replay__button battle-replay__button--play${playing ? ' is-playing' : ''}`}
           onClick={onTogglePlaying}
-          disabled={entries.length === 0 || (atEnd && !playing)}
+          disabled={entries.length === 0}
           aria-label={playing ? '停止' : '再生'}
+          title={!playing && atEnd ? '最初から再生' : undefined}
         >
-          {playing ? '❚❚ 停止' : '▶ 再生'}
+          {playing ? '❚❚' : '▶'}
         </button>
         <button
           type="button"
@@ -187,7 +199,6 @@ export function BattleReplayControls({
         <span className="battle-replay__progress" aria-label={`再生位置 ${clampedPosition}/${entries.length}`}>
           {clampedPosition}/{entries.length}
         </span>
-        <button type="button" className="battle-replay__button battle-replay__back" onClick={onBack}>戻る</button>
       </div>
     </section>
   )

@@ -1079,11 +1079,11 @@
   .character-pick__tab { padding-inline: 5px; font-size: var(--fs-xs); letter-spacing: 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .character-pick__loading-mark,
-  .character-pick__character,
-  .character-pick__tab { animation: none; transition: none; }
-}
+/* 動きの量はゲーム内の設定「モーション量: 軽減」で減らす（OS の設定では止めない。2026-12-03〜）。 */
+  html[data-motion='reduced'] .character-pick__loading-mark,
+  html[data-motion='reduced'] .character-pick__character,
+  html[data-motion='reduced'] .character-pick__tab { animation: none; transition: none; }
+
 
 /* 1 画面に左右 2 体がちょうど収まる高さ（本文領域の高さに合わせる）。 */
 .character-pick__body {

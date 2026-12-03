@@ -262,17 +262,17 @@ main.map-screen {
   box-shadow: 0 0 16px rgba(201, 152, 90, 0.25);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .map-screen__edge,
-  .map-screen__node,
-  .map-screen__act-banner,
-  .map-screen__gameover {
+/* 動きの量はゲーム内の設定「モーション量: 軽減」で減らす（OS の設定では止めない。2026-12-03〜）。 */
+  html[data-motion='reduced'] .map-screen__edge,
+  html[data-motion='reduced'] .map-screen__node,
+  html[data-motion='reduced'] .map-screen__act-banner,
+  html[data-motion='reduced'] .map-screen__gameover {
     animation: none !important;
     transition: none !important;
   }
 
-  .map-screen__travel-dot { display: none; }
-}
+  html[data-motion='reduced'] .map-screen__travel-dot { display: none; }
+
 
 /* 現在地は「次に行けるマス」の金色パルスと混同しないよう、
    静止した水色タグ + 段階的なドット矢印で明示する。 */

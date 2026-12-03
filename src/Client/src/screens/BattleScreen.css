@@ -1117,35 +1117,35 @@ html[data-motion='reduced'] .battle-block-spark {
   75% { transform: translate(-1px, 1px); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .battle.is-impacting .battle__content {
+/* 動きの量はゲーム内の設定「モーション量: 軽減」で減らす（OS の設定では止めない。2026-12-03〜）。 */
+  html[data-motion='reduced'] .battle.is-impacting .battle__content {
     animation: none;
   }
 
   /* Attack direction, authored hurt poses and the red damage signal are
      gameplay-readable state. Keep them, but shorten their travel and time. */
-  .battle__slot.is-attacking-enemy {
+  html[data-motion='reduced'] .battle__slot.is-attacking-enemy {
     --attack-lunge-x: 34px;
     --attack-anticipation-x: -3px;
     --attack-settle-x: 29px;
     --attack-tail-x: 6px;
     animation-duration: var(--slot-attack-duration-reduced, 211ms);
   }
-  .battle__slot.is-attacking-ally {
+  html[data-motion='reduced'] .battle__slot.is-attacking-ally {
     --attack-lunge-x: -34px;
     --attack-anticipation-x: 3px;
     --attack-settle-x: -29px;
     --attack-tail-x: -6px;
     animation-duration: var(--slot-attack-duration-reduced, 211ms);
   }
-  .battle__slot.is-hit,
-  .battle__slot.is-hit::before,
-  .battle__slot.is-blocked::before,
-  .battle-hit-flash,
-  .battle-block-spark {
+  html[data-motion='reduced'] .battle__slot.is-hit,
+  html[data-motion='reduced'] .battle__slot.is-hit::before,
+  html[data-motion='reduced'] .battle__slot.is-blocked::before,
+  html[data-motion='reduced'] .battle-hit-flash,
+  html[data-motion='reduced'] .battle-block-spark {
     animation-duration: var(--slot-hit-duration-reduced, 202ms);
   }
-}
+
 
 html[data-flash='off'] .battle-hit-flash,
 html[data-flash='off'] .battle-block-spark,
@@ -1572,14 +1572,14 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
   to { transform: translate3d(var(--sprite-end-x, -100%), 0, 0); }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* 動きの量はゲーム内の設定「モーション量: 軽減」で減らす（OS の設定では止めない。2026-12-03〜）。 */
   /* OS設定で位置移動は止める。ただしゲーム内の状態が静止画に見えないよう、
      瞬き・衣装差分のフレーム送りだけを低速で残す。 */
-  .sprite[data-motion="idle"] .sprite-sheet__frame {
+  html[data-motion='reduced'] .sprite[data-motion="idle"] .sprite-sheet__frame {
     animation: none !important;
   }
 
-  .sprite[data-motion="idle"] > .sprite__static-image {
+  html[data-motion='reduced'] .sprite[data-motion="idle"] > .sprite__static-image {
     /* Preserve a restrained loop for static enemies. Later attack/hurt
        selectors still replace it while a one-shot motion is active. */
     animation: character-idle-presence-reduced 4400ms ease-in-out infinite;
@@ -1587,36 +1587,36 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
 
   /* One-shot poses convey who acted and who was hurt, so OS reduced motion
      shortens them instead of freezing every sheet on frame one. */
-  .sprite[data-motion="attack"] img.sprite-sheet__image,
-  .sprite[data-motion="attackAlt"] img.sprite-sheet__image,
-  .sprite[data-motion="skill"] img.sprite-sheet__image,
-  .sprite[data-motion="guard"] img.sprite-sheet__image,
-  .sprite[data-motion="cast"] img.sprite-sheet__image,
-  .sprite[data-motion="down"] img.sprite-sheet__image,
-  .sprite[data-motion="hurt"] img.sprite-sheet__image {
+  html[data-motion='reduced'] .sprite[data-motion="attack"] img.sprite-sheet__image,
+  html[data-motion='reduced'] .sprite[data-motion="attackAlt"] img.sprite-sheet__image,
+  html[data-motion='reduced'] .sprite[data-motion="skill"] img.sprite-sheet__image,
+  html[data-motion='reduced'] .sprite[data-motion="guard"] img.sprite-sheet__image,
+  html[data-motion='reduced'] .sprite[data-motion="cast"] img.sprite-sheet__image,
+  html[data-motion='reduced'] .sprite[data-motion="down"] img.sprite-sheet__image,
+  html[data-motion='reduced'] .sprite[data-motion="hurt"] img.sprite-sheet__image {
     animation-duration: var(--sprite-duration-reduced, var(--sprite-duration, 1000ms));
   }
 
-  .battle__slot.is-attacking-enemy .sprite__static-image,
-  .battle__slot.is-attacking-ally .sprite__static-image {
+  html[data-motion='reduced'] .battle__slot.is-attacking-enemy .sprite__static-image,
+  html[data-motion='reduced'] .battle__slot.is-attacking-ally .sprite__static-image {
     animation-name: static-actor-attack;
     animation-duration: var(--slot-attack-duration-reduced, 211ms);
     animation-timing-function: steps(1, end);
     animation-fill-mode: forwards;
   }
 
-  .battle__slot.is-hit .sprite__static-image {
+  html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
     animation-name: static-actor-hurt;
     animation-duration: var(--slot-hit-duration-reduced, 202ms);
     animation-timing-function: steps(1, end);
     animation-fill-mode: forwards;
   }
 
-  .sprite[data-motion="idle"] img.sprite-sheet__image {
+  html[data-motion='reduced'] .sprite[data-motion="idle"] img.sprite-sheet__image {
     animation-duration: 2400ms;
     will-change: auto;
   }
-}
+
 
 /* 複数の攻撃範囲・防御・補助を縦積みする外枠。位置は単一 .intent と揃える。 */
 .intents {
@@ -2362,9 +2362,9 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
   50% { opacity: 1; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .pile--exhaust.has-armed-contingency::after { animation: none; }
-}
+/* 動きの量はゲーム内の設定「モーション量: 軽減」で減らす（OS の設定では止めない。2026-12-03〜）。 */
+  html[data-motion='reduced'] .pile--exhaust.has-armed-contingency::after { animation: none; }
+
 
 /* ================= Hand (fanned) ================= */
 .hand-wrap {
@@ -2749,12 +2749,12 @@ html[data-motion='reduced'] .playing-card {
     transform 160ms ease-in, opacity 160ms ease-in;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .reenact-card {
+/* 動きの量はゲーム内の設定「モーション量: 軽減」で減らす（OS の設定では止めない。2026-12-03〜）。 */
+  html[data-motion='reduced'] .reenact-card {
     transition-property: opacity;
     transform: translate(-50%, -50%) scale(1.6);
   }
-}
+
 
 /* hand 内で再生中のカードは visibility: hidden で fan layout を維持しつつ
    非表示。<PlayingCard> overlay と二重表示にしない。 */
@@ -3015,8 +3015,13 @@ html[data-motion='reduced'] .playing-card {
   filter: drop-shadow(0 0 7px rgba(190, 0, 35, 0.75));
 }
 
-.battle[data-ui-owner="enemy"] .battle__combo-column {
-  filter: hue-rotate(-35deg) saturate(1.4);
+/* 敵の行動を見ている間は、コンボ・戦技・奥義の枠も敵用の絵にする（黒い石に深紅の縁と角。2026-12-03〜）。
+   主人公の絵は .battle のインライン style（--hero-ui-*）で渡しているので、!important で上書きする。 */
+.battle[data-ui-owner="enemy"] {
+  --hero-ui-combo: url('/assets/ui/enemy/combo.png') !important;
+  --hero-ui-tactical: url('/assets/ui/enemy/tactical.png') !important;
+  --hero-ui-ultimate: url('/assets/ui/enemy/ultimate.png') !important;
+  --hero-ui-glow: #ff5a6a !important;
 }
 
 /* READY はプレイヤーの操作なので、敵表示中は出さない。 */
@@ -3497,10 +3502,10 @@ html[data-motion='reduced'] .slot-disruption-halo { --halo-period: 3.2s; }
   0%   { opacity: 0; transform: translateX(-50%) scale(2.2) rotate(-5deg); }
   100% { opacity: 1; transform: translateX(-50%) scale(1) rotate(-5deg); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .reenact-card__burst { display: none; }
-  .reenact-card[data-reenact-stage="holding"] > .reenact-card__stamp { animation: none; opacity: 1; transform: translateX(-50%) rotate(-5deg); }
-}
+/* 動きの量はゲーム内の設定「モーション量: 軽減」で減らす（OS の設定では止めない。2026-12-03〜）。 */
+  html[data-motion='reduced'] .reenact-card__burst { display: none; }
+  html[data-motion='reduced'] .reenact-card[data-reenact-stage="holding"] > .reenact-card__stamp { animation: none; opacity: 1; transform: translateX(-50%) rotate(-5deg); }
+
 
 /* 伏策の判子に転記した、発動した効果の説明文。カードの本文が判子で隠れるので、判子の中で読ませる。 */
 .reenact-card__stamp-effect {
@@ -3627,15 +3632,15 @@ html[data-motion='reduced'] .slot-disruption-halo { --halo-period: 3.2s; }
   0%   { opacity: 0; transform: translateX(-50%) translateY(4px); filter: blur(2px); }
   100% { opacity: 1; transform: translateX(-50%) translateY(0); filter: blur(0); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .reenact-card__ghost,
-  .reenact-card__slash { display: none; }
-  .reenact-card[data-reenact-kind="afterimage"][data-reenact-stage="holding"] > .battle-card-visual { animation: none; }
-  .reenact-card[data-reenact-kind="afterimage"][data-reenact-stage="holding"] > .reenact-card__afterimage-label {
+/* 動きの量はゲーム内の設定「モーション量: 軽減」で減らす（OS の設定では止めない。2026-12-03〜）。 */
+  html[data-motion='reduced'] .reenact-card__ghost,
+  html[data-motion='reduced'] .reenact-card__slash { display: none; }
+  html[data-motion='reduced'] .reenact-card[data-reenact-kind="afterimage"][data-reenact-stage="holding"] > .battle-card-visual { animation: none; }
+  html[data-motion='reduced'] .reenact-card[data-reenact-kind="afterimage"][data-reenact-stage="holding"] > .reenact-card__afterimage-label {
     animation: none;
     opacity: 1;
     transform: translateX(-50%);
   }
-}
+
 html[data-motion='off'] .reenact-card__ghost,
 html[data-motion='off'] .reenact-card__slash { display: none; }

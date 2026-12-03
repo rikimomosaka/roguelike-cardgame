@@ -75,14 +75,13 @@ describe('PresentationProvider', () => {
       .toMatchObject({ motionLevel: 'off', screenShake: false, uiScale: 110 })
   })
 
-  it('forces effective reduced motion and disables shake when requested by the OS', async () => {
+  it('keeps the in-game motion setting even when the OS asks for reduced motion', async () => {
+    // OS のアニメーション効果オフでは動きを止めない。ゲーム内の「モーション量」で決める（2026-12-03〜）。
     mockReducedMotion(true)
     render(<PresentationProvider><Probe /></PresentationProvider>)
 
     expect(screen.getByLabelText('requested motion')).toHaveTextContent('full')
-    expect(screen.getByLabelText('effective motion')).toHaveTextContent('reduced')
-    expect(screen.getByLabelText('effective shake')).toHaveTextContent('false')
-    await waitFor(() => expect(document.documentElement.dataset.motion).toBe('reduced'))
-    expect(document.documentElement.dataset.shake).toBe('off')
+    expect(screen.getByLabelText('effective motion')).toHaveTextContent('full')
+    await waitFor(() => expect(document.documentElement.dataset.motion).toBe('full'))
   })
 })

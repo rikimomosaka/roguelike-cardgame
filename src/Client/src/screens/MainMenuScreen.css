@@ -177,15 +177,15 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .main-menu__title-block,
-  .main-menu__divider,
-  .main-menu__buttons,
-  .main-menu__run-card {
+/* 動きの量はゲーム内の設定「モーション量: 軽減」で減らす（OS の設定では止めない。2026-12-03〜）。 */
+  html[data-motion='reduced'] .main-menu__title-block,
+  html[data-motion='reduced'] .main-menu__divider,
+  html[data-motion='reduced'] .main-menu__buttons,
+  html[data-motion='reduced'] .main-menu__run-card {
     animation: none;
     transition: none;
   }
-}
+
 
 /* ---------- Buttons ---------- */
 .main-menu__buttons {

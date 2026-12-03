@@ -42,10 +42,14 @@ export function sanitizePresentationSettings(value: unknown): PresentationSettin
   }
 }
 
+/**
+ * 実際に使うモーション量。ゲーム内の設定（標準・軽減・停止）だけで決める（2026-12-03〜）。
+ * 以前は OS の「アニメーション効果オフ」で常に軽減になり、マップの脈動・キャラの待機などが止まって見えていた。
+ * OS の設定は、設定画面での案内にだけ使う（systemReducedMotion）。
+ */
 export function getEffectiveMotionLevel(
   requested: MotionLevel,
-  systemReducedMotion: boolean,
+  _systemReducedMotion: boolean,
 ): MotionLevel {
-  if (requested === 'off') return 'off'
-  return systemReducedMotion ? 'reduced' : requested
+  return requested
 }

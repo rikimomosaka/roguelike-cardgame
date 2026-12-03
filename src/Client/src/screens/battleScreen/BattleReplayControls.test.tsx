@@ -63,12 +63,16 @@ describe('BattleReplayControls', () => {
 
     expect(screen.getByLabelText('ウィスプの行動再生')).toBeInTheDocument()
     expect(screen.getByText('完全なカード表示')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '戻る' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '最初に戻る' })).toBeEnabled()
+    // 最初に戻るボタンは無い（再生し終えた後の「再生」で最初から）。
+    expect(screen.queryByRole('button', { name: '最初に戻る' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'ひとつ前' })).toBeEnabled()
-    // 最後まで再生し終えているので、ひとつ後・再生は押せない。
     expect(screen.getByRole('button', { name: 'ひとつ後' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: '再生' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '再生' })).toBeEnabled()
+    // 閉じるのは画面右上の ✕（パネルに「戻る」は出さない）。
+    expect(screen.queryByRole('button', { name: '戻る' })).not.toBeInTheDocument()
+    // カードが 1 枚だけなので、カードのページ送りはどちらもグレーアウト（消さない）。
+    expect(screen.getByRole('button', { name: '前のカードを見る' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '次のカードを見る' })).toBeDisabled()
     // 速度・スキップ・つまみはもう無い。
     expect(screen.queryByLabelText('再生速度')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'スキップ' })).not.toBeInTheDocument()
@@ -105,13 +109,12 @@ describe('BattleReplayControls', () => {
       />,
     )
 
-    expect(screen.getByText(/カードを使う前の状態です/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '最初に戻る' })).toBeDisabled()
+    // 開いた直後（カードを使う前）は案内の文言を出さない。
+    expect(screen.queryByText(/カードを使う前/)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'ひとつ前' })).toBeDisabled()
-    fireEvent.click(screen.getByRole('button', { name: '戻る' }))
     fireEvent.click(screen.getByRole('button', { name: '再生' }))
     fireEvent.click(screen.getByRole('button', { name: 'ひとつ後' }))
-    expect(onBack).toHaveBeenCalledTimes(1)
+    expect(onBack).not.toHaveBeenCalled()
     expect(onTogglePlaying).toHaveBeenCalledTimes(1)
     expect(onStepForward).toHaveBeenCalledTimes(1)
   })
@@ -214,6 +217,14 @@ describe('BattleReplayControls', () => {
     expect(screen.getByText('硬化')).toBeInTheDocument()
     expect(screen.getByText('コンボゲージ+1（合計 2）')).toBeInTheDocument()
     expect(screen.queryByText(/remaining=/)).not.toBeInTheDocument()
+    expect(screen.getByLabelText('再生位置 2/2')).toBeInTheDocument()
+
+    expect(screen.getByRole('button', { name: '次のカードを見る' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: '前のカードを見る' }))
+    expect(screen.getByText('通常攻撃')).toBeInTheDocument()
+    expect(screen.getByLabelText('表示中の行動 1/2')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '前のカードを見る' })).toBeDisabled()
+    // カードを見ているだけなので、再生の位置は変わらない。
     expect(screen.getByLabelText('再生位置 2/2')).toBeInTheDocument()
 
     rerender(<BattleReplayControls {...props} position={1} />)

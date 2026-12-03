@@ -303,6 +303,8 @@ internal static class EnemyCardPlanner
                 {
                     AttackPower = actor.AttackPower,
                     DefensePower = actor.DefensePower,
+                    Vigor = actor.GetStatus("vigor"),
+                    Phase = actor.Phase,
                 },
                 StateBefore = stateBefore,
                 StateAfter = result,

@@ -555,6 +555,8 @@ internal static class BattleActionJournalComposer
             {
                 AttackPower = owner.AttackPower,
                 DefensePower = owner.DefensePower,
+                Vigor = owner.GetStatus("vigor"),
+                Phase = owner.Phase,
             };
         int uses = CardUsageTracker.Count(projected, definition.Id);
 
@@ -602,6 +604,8 @@ internal static class BattleActionJournalComposer
         {
             AttackPower = action.ActorContext.AttackPower,
             DefensePower = action.ActorContext.DefensePower,
+            Vigor = action.ActorContext.Vigor,
+            Phase = action.ActorContext.Phase,
         };
         return new BattleCardDecisionSnapshot(
             CardInstanceId: card.InstanceId,
@@ -881,6 +885,8 @@ internal static class BattleActionJournalComposer
             {
                 AttackPower = actor.AttackPower,
                 DefensePower = actor.DefensePower,
+                Vigor = actor.GetStatus("vigor"),
+                Phase = actor.Phase,
             };
     }
 

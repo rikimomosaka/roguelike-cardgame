@@ -113,6 +113,12 @@ function ringMark(cv, cx, cy, r0, r1, degs, width, color) {
   }
 }
 
+function saveTo(dir, part, cv) {
+  fs.mkdirSync(dir, { recursive: true })
+  writePng(path.join(dir, `${part}.png`), cv.img, { palette: true })
+  fs.writeFileSync(path.join(dir, `${part}.json`), JSON.stringify({ mode: 'native' }) + '\n')
+}
+
 function save(id, part, cv) {
   const dir = path.join(OUT, id)
   fs.mkdirSync(dir, { recursive: true })
@@ -624,7 +630,50 @@ const TSUKASA = {
   },
 }
 
+/**
+ * 敵の行動を見ている間の操作UI（コンボ・戦技・奥義。2026-12-03）。既存の敵の汎用UI（ui/enemy/ の行動予告の下地・エナジー）と同じ、
+ * 黒い石に深紅の縁と棘。上には角（つの）の紋章。READY は敵の表示では出さないので作らない。
+ */
+const ENEMY = {
+  glow: '#ff5a6a',
+  parts: ['combo', 'tactical', 'ultimate'],
+  outDir: 'art/source/ui/enemy',
+  pal: {
+    o: '#07050a', stone: { light: '#6a6478', mid: '#3e3a4a', dark: '#1e1b26' }, groove: '#050307',
+    red: { light: '#ff7a86', mid: '#d0283e', dark: '#6a0a1c' }, horn: { light: '#e8dcc8', mid: '#a8987e', dark: '#5a4c3a' },
+  },
+  fillFor(rings) {
+    return fillOf([[0, '#2a1622'], [0.1, '#1c0e16'], [0.6, '#140a10'], [0.88, '#0c060a']], {
+      rings, shadow: '#08040a',
+      // 地に、ひび割れのような細い深紅の筋。
+      pattern: (x, y, t) => (t > 0.2 && t < 0.85 && ((x * 7 + y * 13) % 41 === 0 || (x * 5 - y * 3 + 400) % 53 === 0) ? '#3a0c18' : null),
+    })
+  },
+  plate(part) {
+    const p = this.pal
+    const rings = [p.o, p.stone, p.groove, p.red]
+    return { mask: chamferMask(...BOX[part], 3), rings, fill: this.fillFor(rings.length) }
+  },
+  decorate(cv, part, info, box) {
+    const p = this.pal
+    const cx = cv.w / 2
+    // 四隅の深紅の棘（外へ向かって尖る）。
+    corners(cv, box, ['R...', '.Rr.', '.rD.', '....'], { R: p.red.light, r: p.red.mid, D: p.red.dark }, p.o, -1)
+    // 左右の小さな棘。
+    sides(cv, box, ['..rr', 'RrrD', '..rr'], { R: p.red.light, r: p.red.mid, D: p.red.dark }, p.o)
+    // 上の紋章: 角（つの）。奥義は大きく、間に赤い宝石。
+    const horns = part === 'ultimate'
+      ? ['H........H', 'Hh......hH', '.Hh....hH.', '..HhhhhH..']
+      : ['H......H', '.Hh..hH.', '..HhhH..']
+    const w = horns[0].length
+    stamp(cv, Math.round(cx - w / 2), 0, horns, { H: p.horn.light, h: p.horn.mid }, p.o)
+    if (part === 'ultimate') gem(cv, cx, 3, { o: p.o, ...p.red })
+    if (part === 'tactical') cv.set(Math.floor(cx), 2, p.red.light)
+  },
+}
+
 const THEMES = {
+  enemy: ENEMY,
   default_frame: GENERIC,
   default: SERA,
   striker_shion: SHION,
@@ -637,16 +686,17 @@ const THEMES = {
 const only = process.argv[2]
 for (const [id, theme] of Object.entries(THEMES)) {
   if (only && id !== only) continue
-  for (const part of PARTS) {
+  for (const part of theme.parts ?? PARTS) {
     const [W, H] = SIZE[part]
     const cv = new Canvas(W, H)
     theme.under?.(cv, part)
     const { mask, rings, fill } = theme.plate(part, W, H)
     const info = paintShape(cv, mask, { rings, fill: fill ?? theme.fill })
     theme.decorate?.(cv, part, info, BOX[part])
-    save(id, part, cv)
+    if (theme.outDir) saveTo(theme.outDir, part, cv)
+    else save(id, part, cv)
     const n = cv.colors()
     if (n > 32) console.warn(`${id}/${part}: ${n} colors`)
   }
-  console.log(`${id}: ${PARTS.length} parts`)
+  console.log(`${id}: ${(theme.parts ?? PARTS).length} parts`)
 }

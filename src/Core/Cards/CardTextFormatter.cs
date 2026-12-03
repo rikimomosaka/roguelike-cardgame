@@ -749,8 +749,9 @@ public static class CardTextFormatter
     {
         if (e.Action == "attack")
         {
-            int withStr = e.Amount + ctx.Strength;
-            return ctx.Weak > 0 ? (int)(withStr * 0.75) : withStr;
+            // 頭上の予定アタックと同じ計算（筋力・位相・脱力・元気）。カードに書く数＝自分が出すアタックの値。
+            return Battle.Engine.AttackDamageMath.AdjustForAttacker(
+                e.Amount, ctx.Strength, ctx.Weak, ctx.Vigor, ctx.Phase);
         }
         if (e.Action == "block")
         {

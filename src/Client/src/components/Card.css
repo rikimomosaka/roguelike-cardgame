@@ -273,15 +273,15 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .card__contingency-ring { animation: none; }
-  .card__combo-pulse {
+/* 動きの量はゲーム内の設定「モーション量: 軽減」で減らす（OS の設定では止めない。2026-12-03〜）。 */
+  html[data-motion='reduced'] .card__contingency-ring { animation: none; }
+  html[data-motion='reduced'] .card__combo-pulse {
     opacity: 0.58;
     transform: none;
     filter: none;
     animation: none;
   }
-}
+
 
 /* ---------- Top strip (cost + name) ---------- */
 .card__top {

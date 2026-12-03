@@ -244,9 +244,9 @@
   to { opacity: 0; box-shadow: inset 0 0 0 0 var(--gold-soft); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .rw-row.is-claimed-now,
-  .rw-row.is-claimed-now::after {
+/* 動きの量はゲーム内の設定「モーション量: 軽減」で減らす（OS の設定では止めない。2026-12-03〜）。 */
+  html[data-motion='reduced'] .rw-row.is-claimed-now,
+  html[data-motion='reduced'] .rw-row.is-claimed-now::after {
     animation: none;
   }
-}
+

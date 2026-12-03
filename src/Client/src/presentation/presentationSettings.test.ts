@@ -33,7 +33,8 @@ describe('presentation settings', () => {
   })
 
   it('gives the operating-system reduced-motion request priority', () => {
-    expect(getEffectiveMotionLevel('full', true)).toBe('reduced')
+    // OS の設定では変えない。ゲーム内の設定がそのまま使われる（2026-12-03〜）。
+    expect(getEffectiveMotionLevel('full', true)).toBe('full')
     expect(getEffectiveMotionLevel('reduced', false)).toBe('reduced')
     expect(getEffectiveMotionLevel('off', true)).toBe('off')
   })

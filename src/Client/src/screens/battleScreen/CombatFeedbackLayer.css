@@ -81,9 +81,9 @@
   80%  { opacity: 1; transform: translate(-50%, -8px) scale(1) rotate(0deg); }
   100% { opacity: 0; transform: translate(-50%, 6px) scale(.96) rotate(0deg); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .combat-feedback__item--fail { animation-duration: 1300ms; animation-name: combat-feedback-status; }
-}
+/* 動きの量はゲーム内の設定「モーション量: 軽減」で減らす（OS の設定では止めない。2026-12-03〜）。 */
+  html[data-motion='reduced'] .combat-feedback__item--fail { animation-duration: 1300ms; animation-name: combat-feedback-status; }
+
 
 @keyframes combat-feedback-rise {
   0%   { opacity: 0; transform: translate(-50%, 10px) scale(.78); }
@@ -107,16 +107,16 @@
   100% { opacity: 0; transform: translate(-50%, -25px) scale(.96); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .combat-feedback__item {
+/* 動きの量はゲーム内の設定「モーション量: 軽減」で減らす（OS の設定では止めない。2026-12-03〜）。 */
+  html[data-motion='reduced'] .combat-feedback__item {
     animation: combat-feedback-fade 520ms linear forwards;
   }
-  .combat-feedback__item--buff,
-  .combat-feedback__item--debuff {
+  html[data-motion='reduced'] .combat-feedback__item--buff,
+  html[data-motion='reduced'] .combat-feedback__item--debuff {
     animation: combat-feedback-status-reduced 1500ms linear forwards;
   }
-  .combat-feedback__item::after { display: none; }
-}
+  html[data-motion='reduced'] .combat-feedback__item::after { display: none; }
+
 
 @keyframes combat-feedback-fade {
   0% { opacity: 0; }

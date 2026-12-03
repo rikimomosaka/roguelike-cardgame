@@ -13,9 +13,9 @@
   --ambient-slow: 1;
 }
 html[data-motion='reduced'] .ambient { --ambient-slow: 2; }
-@media (prefers-reduced-motion: reduce) {
-  .ambient { --ambient-slow: 2; }
-}
+/* 動きの量はゲーム内の設定「モーション量: 軽減」で減らす（OS の設定では止めない。2026-12-03〜）。 */
+  html[data-motion='reduced'] .ambient { --ambient-slow: 2; }
+
 
 .ambient__stage {
   position: absolute;

@@ -103,17 +103,17 @@
   75%      { opacity: 0.9; transform: scale(1.01); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .rs-fire::before {
+/* 動きの量はゲーム内の設定「モーション量: 軽減」で減らす（OS の設定では止めない。2026-12-03〜）。 */
+  html[data-motion='reduced'] .rs-fire::before {
     animation: none;
   }
 
-  .rs-fire__flame {
+  html[data-motion='reduced'] .rs-fire__flame {
     /* Keep the requested frame animation visible even when Windows reports
        reduced motion; only slow it down and remove the surrounding pulse. */
     animation-duration: 1440ms;
   }
-}
+
 
 /* ---- Actions row (choices + inline close button) ---- */
 .rs-actions {

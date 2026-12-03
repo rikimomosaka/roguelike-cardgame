@@ -297,7 +297,7 @@ function SettingsScreenInner({ onBack, embedded, onOpenDev }: InnerProps) {
             />
             <div className="settings-screen__presentation-note" aria-live="polite">
               {systemReducedMotion
-                ? `OSの「視差効果を減らす」を優先中（現在：${effectiveMotionLevel === 'off' ? '停止' : '軽減'}）`
+                ? `OS のアニメーション効果がオフです。動きを減らしたい時は「モーション量」で軽減を選んでください（現在：${effectiveMotionLevel === 'off' ? '停止' : effectiveMotionLevel === 'reduced' ? '軽減' : '標準'}）。`
                 : '演出設定はこの端末に自動保存されます。'}
               <button
                 type="button"

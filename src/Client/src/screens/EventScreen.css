@@ -209,14 +209,14 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ev-choice,
-  .ev-choice--pending,
-  .ev-frame[data-state='resolved'] .ev-narrative-wrap {
+/* 動きの量はゲーム内の設定「モーション量: 軽減」で減らす（OS の設定では止めない。2026-12-03〜）。 */
+  html[data-motion='reduced'] .ev-choice,
+  html[data-motion='reduced'] .ev-choice--pending,
+  html[data-motion='reduced'] .ev-frame[data-state='resolved'] .ev-narrative-wrap {
     animation: none;
     transition: none;
   }
-}
+
 
 .ev-choice__label::before {
   content: '▸';

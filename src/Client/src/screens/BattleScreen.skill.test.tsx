@@ -1402,7 +1402,7 @@ describe('BattleScreen participant Ready and replay integration', () => {
     )).toHaveLength(0)
     expect(container.querySelector('[data-replay-view="source-card"]')).not.toBeNull()
     expect(screen.getAllByText('火花')).toHaveLength(2)
-    fireEvent.click(screen.getByRole('button', { name: '戻る' }))
+    fireEvent.click(screen.getByRole('button', { name: '行動再生を閉じる' }))
     await waitFor(() => expect(screen.queryByLabelText('ウィスプの行動再生')).not.toBeInTheDocument())
   })
 
@@ -2031,7 +2031,7 @@ describe('BattleScreen participant Ready and replay integration', () => {
       '.playing-card[data-replay-action="card"]',
     )).not.toBeNull()
 
-    fireEvent.click(screen.getByRole('button', { name: '戻る' }))
+    fireEvent.click(screen.getByRole('button', { name: '行動再生を閉じる' }))
   })
 
   it('auto-plays appended COMPLETE resolution and stages multi-hit hero HP in the TopBar', async () => {
@@ -2194,7 +2194,7 @@ describe('BattleScreen participant Ready and replay integration', () => {
     })
     expect(container.querySelector('.topbar__hp-label')).toHaveTextContent('HP 70/80')
 
-    fireEvent.click(screen.getByRole('button', { name: '戻る' }))
+    fireEvent.click(screen.getByRole('button', { name: '行動再生を閉じる' }))
   })
 
   it('keeps the opened summon resources and skills after resolution removes its participant', async () => {

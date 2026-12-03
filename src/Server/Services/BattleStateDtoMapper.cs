@@ -342,6 +342,8 @@ internal static class BattleStateDtoMapper
             {
                 AttackPower = hero.AttackPower,
                 DefensePower = hero.DefensePower,
+                Vigor = hero.GetStatus("vigor"),
+                Phase = hero.Phase,
             };
     }
 

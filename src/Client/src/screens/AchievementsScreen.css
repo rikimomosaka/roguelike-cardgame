@@ -1033,15 +1033,15 @@
   .achievements__search { min-width: 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .achievements *,
-  .achievements *::before,
-  .achievements *::after {
+/* 動きの量はゲーム内の設定「モーション量: 軽減」で減らす（OS の設定では止めない。2026-12-03〜）。 */
+  html[data-motion='reduced'] .achievements *,
+  html[data-motion='reduced'] .achievements *::before,
+  html[data-motion='reduced'] .achievements *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
-}
+
 
 /* ---------- デッキ欄の見出しボタン（押すとカード一覧モーダル） ---------- */
 .achievements__deck-open {
