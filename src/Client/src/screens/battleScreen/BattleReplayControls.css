@@ -1,14 +1,14 @@
 /* 行動の確認（BattleReplayControls、2026-12-03 作り直し）。
  * 枠や帯は置かず、戦闘画面の上に直接並べる:
- *   上: 使ったカード（左右に ◀ ▶ のページ送り）
- *   中: ひとつ前（小）・再生／停止（丸）・ひとつ後（小）
- *   下: ページ数
+ *   上: 使ったカード（左右に ◀ ▶ のページ送り。高さ固定の場所に置き、有無で位置が動かない）
+ *   下: ひとつ前（小）・再生／停止（丸）・ひとつ後（小）
+ * ページ数は出さない。コンボ表示に重ならないよう、全体をコンボより上に置く。
  * 押せないボタンは薄くせず暗くする（薄いと背景に溶けて見えなくなる）。
  * 閉じるのは画面右上の ✕（.battle-replay-close）。 */
 .battle-replay {
   position: absolute;
   left: 50%;
-  bottom: 252px;
+  bottom: 290px;
   transform: translateX(-50%);
   z-index: 28;
   display: flex;
@@ -21,6 +21,12 @@
 .battle-replay > * { pointer-events: auto; }
 
 /* ---- 使ったカード ---- */
+.battle-replay__stage {
+  height: var(--card-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .battle-replay__entry {
   display: flex;
   align-items: center;
@@ -50,11 +56,6 @@
   color: var(--gold-soft);
   font-size: 14px;
   text-shadow: 0 1px 0 #000;
-}
-.battle-replay__page-label {
-  color: var(--fg-muted);
-  font: 11px var(--font-digit);
-  text-shadow: 0 1px 0 #000, 0 0 4px #000;
 }
 /* カードのページ送り。端・1 枚の時はグレーアウトで残す。 */
 .battle-replay__page {
@@ -143,5 +144,5 @@
 }
 
 @media (max-width: 860px) {
-  .battle-replay { bottom: 230px; }
+  .battle-replay { bottom: 268px; }
 }

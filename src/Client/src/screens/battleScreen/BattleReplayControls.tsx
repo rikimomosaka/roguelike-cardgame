@@ -56,6 +56,9 @@ export function BattleReplayControls({
 
   return (
     <section className="battle-replay" aria-label={`${subjectName}の行動再生`}>
+      {/* カードの場所は高さ固定。カードの有無・再生の開始で再生ボタンの位置が動かないようにする。
+          ページ数は画面に出さない（2026-12-03〜。読み上げ用のラベルだけ残す）。 */}
+      <div className="battle-replay__stage">
       {current ? (
         <div
           className={`battle-replay__entry battle-replay__entry--${current.viewKind}`}
@@ -70,7 +73,10 @@ export function BattleReplayControls({
           >
             ◀
           </button>
-          <div className="battle-replay__shown">
+          <div
+            className="battle-replay__shown"
+            aria-label={`表示中の行動 ${(viewIndex ?? 0) + 1}/${entries.length}`}
+          >
             {current.card && renderCard ? (
               <div className="battle-replay__card" data-replay-view="source-card">
                 {renderCard(current)}
@@ -99,6 +105,7 @@ export function BattleReplayControls({
       ) : loading ? (
         <div className="battle-replay__entry battle-replay__entry--empty" aria-live="polite">行動を読み込み中…</div>
       ) : null}
+      </div>
 
       <div className="battle-replay__toolbar" aria-label={`再生位置 ${clampedPosition}/${entries.length}`}>
         <button
@@ -132,12 +139,6 @@ export function BattleReplayControls({
           ▶
         </button>
       </div>
-      {/* ページ数は再生ボタンの下（2026-12-03〜）。 */}
-      {current && (
-        <div className="battle-replay__page-label" aria-label={`表示中の行動 ${(viewIndex ?? 0) + 1}/${entries.length}`}>
-          {(viewIndex ?? 0) + 1} / {entries.length}
-        </div>
-      )}
     </section>
   )
 }
