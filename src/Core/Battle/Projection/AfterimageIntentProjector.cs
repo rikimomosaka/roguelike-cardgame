@@ -188,12 +188,17 @@ public static class AfterimageIntentProjector
             HasHeal: false));
     }
 
+    // 実行時（EffectApplier.ResolveAmount）と同じく、参照元の値に倍率（amountScalePercent、切り上げ）を掛ける。
+    // 2026-12-03 まで倍率を掛け忘れていて、攻撃力×倍率のカードを終撃で保存すると、残光の予定値が
+    // 「攻撃力＋筋力」程度に小さく出ていた（実際の処理では倍率が掛かる）。
     private static int ResolveAmount(
         CardEffect effect,
         BattleState state,
         CombatActor actor) => string.IsNullOrEmpty(effect.AmountSource)
             ? effect.Amount
-            : AmountSourceEvaluator.Evaluate(effect.AmountSource, state, actor);
+            : AmountSourceEvaluator.Scale(
+                AmountSourceEvaluator.Evaluate(effect.AmountSource, state, actor),
+                effect.AmountScalePercent);
 
     private static bool TryApplyDeterministicSelfEffect(
         BattleState state,

@@ -238,3 +238,16 @@
     padding-inline: 5px;
   }
 }
+
+/* 2026-12-03: 操作は 最初に戻る / ひとつ前 / 再生・停止 / ひとつ後 の 4 つ。再生・停止を一番大きく。 */
+.battle-replay__button--icon {
+  min-width: 34px;
+  padding-inline: 8px;
+  font-size: 13px;
+}
+.battle-replay__button--play {
+  min-width: 96px;
+}
+.battle-replay__back {
+  margin-left: auto;
+}

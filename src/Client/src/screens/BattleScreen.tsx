@@ -4712,12 +4712,12 @@ export function BattleScreen({
       feedState: participant.isReady ? 'ready' : 'live',
       latestSequence: 0,
       position: 0,
-      // Show the participant's initial hand before the first card begins.
+      // 開いた時はカードを使う前の状態で止めておき、「再生」で再生する（2026-12-03〜）。
       playing: false,
       speed: 1,
       loading: true,
       playbackEpoch: 0,
-      followTail: true,
+      followTail: false,
     })
     try {
       const replay = await getBattleReplay(accountId, {
@@ -4739,15 +4739,6 @@ export function BattleScreen({
           loading: false,
         }
       })
-      if (replayStartTimerRef.current !== null) {
-        window.clearTimeout(replayStartTimerRef.current)
-      }
-      replayStartTimerRef.current = window.setTimeout(() => {
-        replayStartTimerRef.current = null
-        setReplayView(previous => previous
-          ? { ...previous, playing: true, followTail: true }
-          : null)
-      }, 1000)
     } catch (e) {
       setReplayView(previous => previous
         ? { ...previous, loading: false, playing: false, followTail: false }
@@ -5521,54 +5512,46 @@ export function BattleScreen({
           {replayView ? (
             <BattleReplayControls
               subjectName={replayView.subjectName}
-              feedState={replayView.feedState}
               entries={replayView.entries}
               position={replayView.position}
               playing={replayView.playing}
               loading={replayView.loading}
-              speed={replayView.speed}
               onBack={closeReplay}
               onRestart={() => {
                 if (replayStartTimerRef.current !== null) {
                   window.clearTimeout(replayStartTimerRef.current)
+                  replayStartTimerRef.current = null
                 }
                 setReplayView(previous => previous
                   ? {
                       ...previous,
                       position: 0,
                       playing: false,
-                      followTail: true,
+                      followTail: false,
                       playbackEpoch: previous.playbackEpoch + 1,
                     }
                   : null)
-                replayStartTimerRef.current = window.setTimeout(() => {
-                  replayStartTimerRef.current = null
-                  setReplayView(previous => previous
-                    ? { ...previous, playing: true, followTail: true }
-                    : null)
-                }, 1000)
               }}
-              onTogglePlaying={() => setReplayView(previous => previous
-                ? {
-                    ...previous,
-                    playing: !previous.playing,
-                    followTail: previous.playing ? false : true,
-                  }
-                : null)}
-              onSkip={() => setReplayView(previous => previous
-                ? {
-                    ...previous,
-                    position: previous.entries.length,
-                    playing: false,
-                    followTail: false,
-                  }
-                  : null)}
+              onTogglePlaying={() => setReplayView(previous => {
+                if (!previous) return null
+                if (previous.playing) return { ...previous, playing: false, followTail: false }
+                // 最後まで再生し終えていたら、最初から再生し直す。
+                const position = previous.position >= previous.entries.length ? 0 : previous.position
+                return {
+                  ...previous,
+                  position,
+                  playing: true,
+                  followTail: true,
+                  playbackEpoch: position === previous.position ? previous.playbackEpoch : previous.playbackEpoch + 1,
+                }
+              })}
               onStepBack={() => setReplayView(previous => previous
                 ? {
                     ...previous,
                     position: Math.max(0, previous.position - 1),
                     playing: false,
                     followTail: false,
+                    playbackEpoch: previous.playbackEpoch + 1,
                   }
                 : null)}
               onStepForward={() => setReplayView(previous => previous
@@ -5577,18 +5560,8 @@ export function BattleScreen({
                     position: Math.min(previous.entries.length, previous.position + 1),
                     playing: false,
                     followTail: false,
+                    playbackEpoch: previous.playbackEpoch + 1,
                   }
-                : null)}
-              onSeek={position => setReplayView(previous => previous
-                ? {
-                    ...previous,
-                    position: Math.max(0, Math.min(previous.entries.length, position)),
-                    playing: false,
-                    followTail: false,
-                  }
-                : null)}
-              onSpeedChange={speed => setReplayView(previous => previous
-                ? { ...previous, speed }
                 : null)}
               renderCard={entry => entry.card
                 ? <BattleCardVisual card={toReplayCardDemo(entry.card, cardCatalog)} detailsDisabled />

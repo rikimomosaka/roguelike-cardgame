@@ -328,6 +328,49 @@ public sealed class CombatIntentProjectorTests
     }
 
     [Fact]
+    public void Afterimage_projection_scales_attack_stat_cards_like_the_runtime()
+    {
+        // 攻撃力×倍率のカード（amountScalePercent）を終撃で保存した時、残光の予定値にも倍率が掛かる。
+        // 2026-12-03 まで予定値は倍率を掛けず「攻撃力＋筋力」程度に小さく出ていた。
+        var hero = BattleFixtures.WithStatus(
+            BattleFixtures.WithStatus(BattleFixtures.Hero() with { AttackPower = 5 }, BattleStatusIds.Afterimage, 1),
+            BattleStatusIds.Strength,
+            4);
+        var enemy = BattleFixtures.Goblin(hp: 500);
+        var state = BattleFixtures.MinimalState(
+            allies: [hero],
+            enemies: [enemy],
+            phase: BattlePhase.PlayerAttacking) with
+        {
+            LastFinisherRecord =
+            [
+                new PlayedCardEffectSnapshot(
+                    "saved-scaled", "saved-scaled-used", hero.InstanceId, CardType.Attack,
+                    OriginalCost: 3, PaidCost: 3, IsUpgraded: false, Keywords: [],
+                    Effects:
+                    [
+                        new CardEffect(
+                            "attack", EffectScope.Single, EffectSide.Enemy, 0,
+                            AmountSource: "selfAttack", AmountScalePercent: 700),
+                    ],
+                    PlaySequence: 1),
+            ],
+        };
+
+        var planned = AfterimageIntentProjector.Project(state, hero);
+        var (_, events, _) = BattleEngine.ResolveAfterimageAtActorEnd(
+            state, hero.InstanceId, new FakeRng([], []), BattleFixtures.MinimalCatalog(), orderStart: 0);
+        int actual = events
+            .Where(e => e.Kind == BattleEventKind.DealDamage && e.TargetInstanceId == enemy.InstanceId)
+            .Sum(e => e.Amount ?? 0);
+
+        Assert.NotNull(planned);
+        Assert.Equal(actual, planned!.AttackSingle);
+        // 攻撃力 5 × 700% = 35、筋力 4 を足して 39（倍率を掛け忘れると 9）。
+        Assert.Equal(39, actual);
+    }
+
+    [Fact]
     public void Afterimage_dry_run_matches_runtime_after_deterministic_hp_energy_and_resistance_changes()
     {
         var hero = BattleFixtures.WithStatus(

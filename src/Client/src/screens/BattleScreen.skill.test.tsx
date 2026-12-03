@@ -1372,11 +1372,8 @@ describe('BattleScreen participant Ready and replay integration', () => {
     const { container } = renderBattle()
     fireEvent.click(await screen.findByRole('button', { name: 'ウィスプの行動を見る' }))
     await screen.findByLabelText('ウィスプの行動再生')
-    await waitFor(() => expect(screen.getByLabelText('行動状態 READY')).toBeInTheDocument())
-    await waitFor(() => expect(screen.getByRole('button', { name: '停止' })).toBeInTheDocument(), {
-      timeout: 2_500,
-    })
-    fireEvent.click(screen.getByRole('button', { name: '停止' }))
+    // 開いた時は再生せず、カードを使う前の状態で止まっている（2026-12-03〜）。
+    await waitFor(() => expect(screen.getByRole('button', { name: '再生' })).toBeEnabled())
 
     expect(screen.getByRole('button', {
       name: '戦技：燐火の構え（コンボゲージ2消費）',
@@ -1392,7 +1389,10 @@ describe('BattleScreen participant Ready and replay integration', () => {
       '.battle__side--enemy .battle__slot[data-occupied="1"]',
     )).toHaveLength(1)
 
-    fireEvent.click(screen.getByRole('button', { name: 'スキップ' }))
+    // 止まったまま「ひとつ後」で最後の行動まで進める。
+    for (let i = 0; i < 10 && screen.getByRole('button', { name: 'ひとつ後' }).hasAttribute('disabled') === false; i++) {
+      fireEvent.click(screen.getByRole('button', { name: 'ひとつ後' }))
+    }
 
     expect(container.querySelector('.energy__cur')).toHaveTextContent('1')
     expect(container.querySelector('.battle__combo-current')).toHaveTextContent('1')
@@ -1518,6 +1518,9 @@ describe('BattleScreen participant Ready and replay integration', () => {
     observer.observe(container, { childList: true, subtree: true })
 
     fireEvent.click(await screen.findByRole('button', { name: /行動を見る/ }))
+    // 行動の確認は、開いた時はカードを使う前の状態で止まっている。「再生」で再生する（2026-12-03〜）。
+    await waitFor(() => expect(screen.getByRole('button', { name: '再生' })).toBeEnabled())
+    fireEvent.click(screen.getByRole('button', { name: '再生' }))
     const reenact = await waitFor(() => {
       const element = container.querySelector<HTMLElement>(
         '[data-reenact-card="source-stays-in-hand"]',
@@ -1698,6 +1701,9 @@ describe('BattleScreen participant Ready and replay integration', () => {
 
     const { container } = renderBattle()
     fireEvent.click(await screen.findByRole('button', { name: 'ウィスプの行動を見る' }))
+    // 行動の確認は、開いた時はカードを使う前の状態で止まっている。「再生」で再生する（2026-12-03〜）。
+    await waitFor(() => expect(screen.getByRole('button', { name: '再生' })).toBeEnabled())
+    fireEvent.click(screen.getByRole('button', { name: '再生' }))
 
     const replayCard = await waitFor(() => {
       const element = container.querySelector<HTMLElement>(
@@ -2014,6 +2020,12 @@ describe('BattleScreen participant Ready and replay integration', () => {
       await Promise.resolve()
     })
     expect(replayRequests).toBeGreaterThanOrEqual(2)
+    // 届いた行動は勝手に再生しない（開いた時の状態で止まったまま）。「再生」で再生する。
+    expect(screen.getByRole('button', { name: '再生' })).toBeEnabled()
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '再生' }))
+      await Promise.resolve()
+    })
     expect(screen.getByRole('button', { name: '停止' })).toBeInTheDocument()
     expect(container.querySelector(
       '.playing-card[data-replay-action="card"]',
@@ -2146,7 +2158,11 @@ describe('BattleScreen participant Ready and replay integration', () => {
       await vi.advanceTimersByTimeAsync(900)
       await Promise.resolve()
     })
-    expect(screen.getByLabelText('行動状態 COMPLETE')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '再生' })).toBeEnabled()
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '再生' }))
+      await Promise.resolve()
+    })
     expect(screen.getByRole('button', { name: '停止' })).toBeInTheDocument()
     expect(container.querySelector(
       '.battle__side--enemy .battle__slot.is-attacking-ally',
@@ -2266,7 +2282,7 @@ describe('BattleScreen participant Ready and replay integration', () => {
 
     const { container } = renderBattle()
     fireEvent.click(await screen.findByRole('button', { name: 'ウィスプの行動を見る' }))
-    await waitFor(() => expect(screen.getByLabelText('行動状態 READY')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByRole('button', { name: '再生' })).toBeEnabled())
 
     expect(container.querySelector('.energy__cur')).toHaveTextContent('8')
     expect(screen.getByText('高コストB')).toBeInTheDocument()
@@ -2279,6 +2295,7 @@ describe('BattleScreen participant Ready and replay integration', () => {
     const tacticalTooltip = screen.getByRole('tooltip')
     expect(tacticalTooltip).toHaveTextContent('自身に筋力1を付与。')
     expect(tacticalTooltip.textContent?.match(/ターン中1度だけ使用可能\(0\/1\)。/g)).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: '再生' }))
     await waitFor(() => expect(container.querySelectorAll(
       '.battle__side--player .battle__slot[data-occupied="1"]',
     )).toHaveLength(1), { timeout: 4_000 })
