@@ -165,8 +165,6 @@ main.map-screen {
   height: 100%;
   pointer-events: none;
   z-index: 2;
-  /* 次の道の点線は動き続けるので、背景とは別の層で描く（Firefox の白い線のチラつき対策）。 */
-  will-change: transform;
 }
 
 .map-screen__edge.is-traced {
@@ -358,30 +356,44 @@ main.map-screen {
   animation: map-next-pulse 1.4s ease-in-out infinite;
 }
 
-/* 鼓動するマスは独立した描画の層にする（2026-12-04）。
- * Firefox では、拡大縮小するマスの周りで背景（ドット絵の森）が描き直され、
- * 描き直しの区切りが白い十字の線になってチラつくことがあった。
- * マスだけを別の層で動かし、背景を描き直さないようにする。 */
-.map-screen__node.is-next,
-.map-screen__node.is-pulse,
-.map-screen__node.is-current {
-  will-change: transform;
-  backface-visibility: hidden;
-}
-
 .map-screen__node.is-pulse:hover {
   animation: none;
 }
 
+/* 鼓動は「光の強弱」と「外へ広がる輪」で表す（2026-12-04〜）。
+ * マス自体は拡大縮小しない。マスの円は 28px のドット絵を 2 倍に引き伸ばした背景で、
+ * 半端な倍率（1.1 倍 = 61.6px）で描くと Firefox が絵の中央で継ぎ目を作り、
+ * 円の中心を通る白い十字が一瞬チラついた（録画のコマで確認）。
+ * 輪は画像も角丸も使わないグラデーションなので、拡大しても継ぎ目は出ない。 */
 @keyframes map-next-pulse {
-  0%, 100% {
-    transform: translate(-50%, -50%) scale(1);
-    box-shadow: 0 0 10px rgba(201, 152, 90, 0.4);
-  }
-  50% {
-    transform: translate(-50%, -50%) scale(1.1);
-    box-shadow: 0 0 18px rgba(255, 213, 79, 0.7);
-  }
+  0%, 100% { box-shadow: 0 0 10px rgba(201, 152, 90, 0.4); }
+  50% { box-shadow: 0 0 18px rgba(255, 213, 79, 0.7); }
+}
+
+.map-screen__node.is-next::after,
+.map-screen__node.is-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle closest-side,
+    transparent 76%,
+    rgba(255, 213, 79, 0.85) 84%,
+    rgba(255, 213, 79, 0.35) 92%,
+    transparent 100%
+  );
+  animation: map-next-ring 1.4s ease-out infinite;
+}
+.map-screen__node.is-next:hover::after,
+.map-screen__node.is-pulse:hover::after,
+html[data-motion='reduced'] .map-screen__node::after {
+  display: none;
+}
+
+@keyframes map-next-ring {
+  0% { transform: scale(0.92); opacity: 0.9; }
+  100% { transform: scale(1.3); opacity: 0; }
 }
 
 .map-screen__node.is-far {
