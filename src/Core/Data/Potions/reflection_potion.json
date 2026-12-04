@@ -3,6 +3,13 @@
   "name": "反射ポーション",
   "rarity": 2,
   "effects": [
-    { "action": "buff", "scope": "self", "name": "reflect", "amount": 4, "battleOnly": true }
+    {
+      "action": "buff",
+      "scope": "single",
+      "side": "ally",
+      "name": "reflect",
+      "amount": 4,
+      "battleOnly": true
+    }
   ]
 }

@@ -3,6 +3,13 @@
   "name": "再生ポーション",
   "rarity": 1,
   "effects": [
-    { "action": "buff", "scope": "self", "name": "regeneration", "amount": 5, "battleOnly": true }
+    {
+      "action": "buff",
+      "scope": "single",
+      "side": "ally",
+      "name": "regeneration",
+      "amount": 5,
+      "battleOnly": true
+    }
   ]
 }

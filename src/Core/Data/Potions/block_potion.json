@@ -2,5 +2,13 @@
   "id": "block_potion",
   "name": "ブロックポーション",
   "rarity": 1,
-  "effects": [{ "action": "block", "scope": "self", "amount": 12, "battleOnly": true }]
+  "effects": [
+    {
+      "action": "block",
+      "scope": "single",
+      "side": "ally",
+      "amount": 12,
+      "battleOnly": true
+    }
+  ]
 }

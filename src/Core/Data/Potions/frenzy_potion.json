@@ -5,10 +5,17 @@
   "effects": [
     {
       "action": "buff",
-      "scope": "self",
+      "scope": "single",
+      "side": "ally",
       "statusChanges": [
-        { "name": "strength", "amount": 2 },
-        { "name": "vigor", "amount": 1 }
+        {
+          "name": "strength",
+          "amount": 2
+        },
+        {
+          "name": "vigor",
+          "amount": 1
+        }
       ],
       "battleOnly": true
     }

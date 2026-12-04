@@ -3,6 +3,13 @@
   "name": "バリアポーション",
   "rarity": 2,
   "effects": [
-    { "action": "buff", "scope": "self", "name": "barrier", "amount": 1, "battleOnly": true }
+    {
+      "action": "buff",
+      "scope": "single",
+      "side": "ally",
+      "name": "barrier",
+      "amount": 1,
+      "battleOnly": true
+    }
   ]
 }

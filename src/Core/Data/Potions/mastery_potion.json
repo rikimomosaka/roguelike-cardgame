@@ -3,6 +3,13 @@
   "name": "熟練ポーション",
   "rarity": 2,
   "effects": [
-    { "action": "buff", "scope": "self", "name": "mastery", "amount": 2, "battleOnly": true }
+    {
+      "action": "buff",
+      "scope": "single",
+      "side": "ally",
+      "name": "mastery",
+      "amount": 2,
+      "battleOnly": true
+    }
   ]
 }

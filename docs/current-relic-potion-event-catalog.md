@@ -7,17 +7,17 @@
 
 | ID | 発動条件 | 効果 |
 |---|---|---|
-| `bell_earring` | ターン開始時 | 自身にブロック4 |
+| `bell_earring` | ターン開始時 | 味方1体にブロック4 |
 | `big_bag` | 常時 | ターン開始時の手札枚数+1 |
-| `bone_earring` | 戦闘開始時 | 自身にバリア1 |
-| `burning_blood` | 戦闘開始時 | 自身に再生2 |
-| `gauntlet` | 戦闘開始時 | 自身に筋力2 |
+| `bone_earring` | 戦闘開始時 | 味方1体にバリア1 |
+| `burning_blood` | 戦闘開始時 | 味方1体に再生2 |
+| `gauntlet` | 戦闘開始時 | 味方1体に筋力2 |
 | `magic_pouch` | 常時 | カード報酬のリロール回数+1 |
 | `mana_tarot` | 常時 | ターン開始時のエナジー回復量+1。 |
 | `nice_acorn` | 取得時 | 最大HP+4 |
 | `nyango_bell` | アタック命中時 | 20%の確率で脆弱1 |
 | `ritual_chalice` | 敵撃破時 | HP3回復 |
-| `skull_fish` | 戦闘開始時 | 自身に元気1 |
+| `skull_fish` | 戦闘開始時 | 味方1体に元気1 |
 | `skull_mushroom` | 戦闘開始時 | 敵全体に毒2 |
 
 `honeycomb_stone` は説明と実効果を一致させ、戦闘開始時のバリアを2に修正した。
@@ -37,16 +37,19 @@
 
 ## 新規ポーション
 
+ポーションは原則すべて対象を取る（2026-12-04〜）。味方向けは使う味方（自分を含む）を、敵向けは使う敵を選ぶ。
+例外はエナジー・ドローなど手札とエナジーに効くもの（エナジーポーション・スウィフトポーション）で、使った本人に効く。
+
 | ID | レア度 | 効果 |
 |---|---|---|
-| `barrier_potion` | Rare | 自身にバリア1 |
-| `regeneration_potion` | Common | 自身に再生5 |
-| `resistance_potion` | Common | 自身に耐性2 |
-| `reflection_potion` | Rare | 自身に反射4 |
-| `frenzy_potion` | Rare | 自身に筋力2・元気1 |
-| `insight_potion` | Common | 自身に洞察2 |
-| `mastery_potion` | Rare | 自身に熟練2 |
-| `revival_potion` | Epic | 自身に復活25 |
+| `barrier_potion` | Rare | 味方1体にバリア1 |
+| `regeneration_potion` | Common | 味方1体に再生5 |
+| `resistance_potion` | Common | 味方1体に耐性2 |
+| `reflection_potion` | Rare | 味方1体に反射4 |
+| `frenzy_potion` | Rare | 味方1体に筋力2・元気1 |
+| `insight_potion` | Common | 味方1体に洞察2 |
+| `mastery_potion` | Rare | 味方1体に熟練2 |
+| `revival_potion` | Epic | 味方1体に復活25 |
 
 ## 新規ランダムイベント
 

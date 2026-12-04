@@ -3,6 +3,13 @@
   "name": "耐性ポーション",
   "rarity": 1,
   "effects": [
-    { "action": "buff", "scope": "self", "name": "resistance", "amount": 2, "battleOnly": true }
+    {
+      "action": "buff",
+      "scope": "single",
+      "side": "ally",
+      "name": "resistance",
+      "amount": 2,
+      "battleOnly": true
+    }
   ]
 }
