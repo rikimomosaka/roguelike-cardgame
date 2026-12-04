@@ -2059,6 +2059,71 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
   box-shadow: inset 0 -2px 0 var(--gold-deep);
 }
 
+/* ゲージの増減（ComboGauge の is-gained / is-drained、COMBO_GAUGE_CHANGE_MS = 900ms に収める）。
+   増えたマスは白く光って伸び、金に落ち着く。減ったマスは白く光ってから空になる。 */
+.combo-gauge.is-gaining {
+  animation: combo-gauge-frame-gain 700ms ease-out;
+}
+.combo-gauge.is-spending {
+  animation: combo-gauge-frame-spend 700ms ease-out;
+}
+@keyframes combo-gauge-frame-gain {
+  0%, 100% { box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65); }
+  25% { box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65), 0 0 10px 2px rgba(255, 213, 79, 0.85); }
+}
+@keyframes combo-gauge-frame-spend {
+  0%, 100% { box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65); }
+  25% { box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65), 0 0 10px 2px rgba(150, 220, 255, 0.85); }
+}
+.combo-gauge__segment.is-gained {
+  transform-origin: 50% 100%;
+  animation: combo-gauge-gain 600ms ease-out;
+}
+@keyframes combo-gauge-gain {
+  0% { transform: scaleY(.3); background: #fff; box-shadow: 0 0 6px 2px rgba(255, 245, 200, 1); }
+  35% { transform: scaleY(1.25); background: #fff6d0; box-shadow: 0 0 6px 2px rgba(255, 213, 79, .9); }
+  100% { transform: scaleY(1); }
+}
+.combo-gauge__segment.is-drained {
+  animation: combo-gauge-drain 700ms ease-in;
+}
+@keyframes combo-gauge-drain {
+  0% { background: #fff; border-color: #fff; box-shadow: 0 0 6px 2px rgba(190, 235, 255, 1); }
+  30% { background: #bfe8ff; border-color: #e6f7ff; box-shadow: 0 0 5px 1px rgba(150, 220, 255, .8); transform: scaleY(1); }
+  100% { transform: scaleY(.85); }
+}
+/* 増減の数（+1 / −3）。ゲージの右上に浮かんで消える。 */
+.combo-gauge__delta {
+  position: absolute;
+  z-index: 3;
+  right: -6px;
+  top: -15px;
+  font-family: var(--font-digit);
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+  pointer-events: none;
+  opacity: 0;
+  animation: combo-gauge-delta 900ms ease-out;
+}
+.combo-gauge__delta--gain { color: var(--gold); }
+.combo-gauge__delta--spend { color: #9fdcff; }
+@keyframes combo-gauge-delta {
+  0% { opacity: 0; transform: translateY(4px) scale(.8); }
+  15% { opacity: 1; transform: translateY(0) scale(1.15); }
+  70% { opacity: 1; transform: translateY(-3px) scale(1); }
+  100% { opacity: 0; transform: translateY(-6px) scale(1); }
+}
+html[data-motion='off'] .combo-gauge,
+html[data-motion='off'] .combo-gauge__segment.is-gained,
+html[data-motion='off'] .combo-gauge__segment.is-drained {
+  animation: none;
+}
+html[data-motion='off'] .combo-gauge__delta {
+  display: none;
+}
+
 .finisher-record-button {
   position: absolute;
   top: calc(100% + 4px);

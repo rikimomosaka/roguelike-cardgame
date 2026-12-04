@@ -2059,8 +2059,27 @@ export function ComboChip({
   )
 }
 
+/** コンボゲージの増減を見せる時間（マスの光・増減の数）。 */
+const COMBO_GAUGE_CHANGE_MS = 900
+
 export function ComboGauge({ value }: { value: number }) {
   const clampedValue = clampComboGauge(value)
+  // 増減を見せる: 増えたマスは光って満ち、減ったマスは白く光ってから消える。増減の数も浮かべる。
+  const [trackedValue, setTrackedValue] = useState(clampedValue)
+  const [change, setChange] = useState<{ id: number; from: number; to: number } | null>(null)
+  if (trackedValue !== clampedValue) {
+    setTrackedValue(clampedValue)
+    setChange({ id: (change?.id ?? 0) + 1, from: trackedValue, to: clampedValue })
+  }
+  useEffect(() => {
+    if (!change) return
+    const timer = window.setTimeout(() => {
+      setChange(current => current?.id === change.id ? null : current)
+    }, COMBO_GAUGE_CHANGE_MS)
+    return () => window.clearTimeout(timer)
+  }, [change])
+  const gaining = change !== null && change.to > change.from
+  const spending = change !== null && change.to < change.from
   const accessibleName = `コンボゲージ ${clampedValue}/${COMBO_GAUGE_MAX}`
   const tip = useTip({
     name: 'コンボゲージ',
@@ -2069,7 +2088,7 @@ export function ComboGauge({ value }: { value: number }) {
   })
   return (
     <div
-      className="combo-gauge"
+      className={`combo-gauge${gaining ? ' is-gaining' : ''}${spending ? ' is-spending' : ''}`}
       role="meter"
       aria-label={accessibleName}
       aria-valuemin={0}
@@ -2078,16 +2097,32 @@ export function ComboGauge({ value }: { value: number }) {
       tabIndex={0}
       {...tip}
     >
-      {Array.from({ length: COMBO_GAUGE_MAX }, (_, index) => (
-        <span
-          className={`combo-gauge__segment${index < clampedValue ? ' is-filled' : ''}`}
-          aria-hidden="true"
-          key={index}
-        />
-      ))}
+      {Array.from({ length: COMBO_GAUGE_MAX }, (_, index) => {
+        const filled = index < clampedValue
+        const gained = !!change && gaining && index >= change.from && index < change.to
+        const drained = !!change && spending && index >= change.to && index < change.from
+        return (
+          <span
+            className={`combo-gauge__segment${filled ? ' is-filled' : ''}${gained ? ' is-gained' : ''}${drained ? ' is-drained' : ''}`}
+            aria-hidden="true"
+            // 増減のたびに付け直して、光る動きを最初から再生する。
+            key={change && (gained || drained) ? `${index}:${change.id}` : index}
+          />
+        )
+      })}
       <span className="combo-gauge__value" aria-hidden="true">
         {clampedValue}/{COMBO_GAUGE_MAX}
       </span>
+      {change ? (
+        <span
+          key={change.id}
+          className={`combo-gauge__delta combo-gauge__delta--${gaining ? 'gain' : 'spend'}`}
+          aria-hidden="true"
+          data-motion="decorative"
+        >
+          {gaining ? `+${change.to - change.from}` : `−${change.from - change.to}`}
+        </span>
+      ) : null}
     </div>
   )
 }
@@ -2433,6 +2468,10 @@ export function BattleScreen({
   // AttackFire.Amount (= totalAttack) と DealDamage.Amount (= damage) の差分を
   // block 消費量として累積する。
   const [blockOverlay, setBlockOverlay] = useState<Record<string, number>>({})
+  // 再生中のコンボゲージ（参加者の actorInstanceId → 値。参加者のいない古い状態は ''）。
+  // ゲージの増減（ComboGaugeChanged）が来た時点で動かし、最後の setState(finalState) で外す。
+  // 戦技・奥義の消費も、効果の後ではなく発動と同時に減って見える。
+  const [comboGaugeOverlay, setComboGaugeOverlay] = useState<Record<string, number> | null>(null)
   const [combatFeedback, setCombatFeedback] = useState<CombatFeedbackItem[]>([])
   // 敵が使ったカード名の札と、バフ等の発光エフェクト（キャラ単位・時間で消える）。
   const [actionLabels, setActionLabels] = useState<Record<string, { id: number; text: string }>>({})
@@ -3024,6 +3063,7 @@ export function BattleScreen({
         setSlotAnim({})
         setDamageOverlay({})
         setBlockOverlay({})
+        setComboGaugeOverlay(null)
         setReenactCard(null)
         setEngraveShow(null)
         clearCombatFeedback()
@@ -3047,6 +3087,7 @@ export function BattleScreen({
       // を回避できる。block も同じ仕組みで progressive に減らす。
       const dmg: Record<string, number> = {}
       const blk: Record<string, number> = {}
+      const liveComboGauge: Record<string, number> = {}
       const blockStateByActor: Record<string, AnimatedBlockState> = {}
       const baselineActor = (actorInstanceId: string) => baselineState
         ? [...baselineState.allies, ...baselineState.enemies]
@@ -3399,6 +3440,20 @@ export function BattleScreen({
           }
           i++
           continue
+        }
+
+        // コンボゲージの増減は、届いた時点で表示を動かす（演出の待ちは入れない。後の効果と同時に見える）。
+        if (!presentationOnly && ev.kind === 'ComboGaugeChanged' && baselineState) {
+          const gaugeActorId = ev.targetInstanceId ?? ev.casterInstanceId ?? ''
+          const owner = baselineState.participants?.length
+            ? findParticipantForActor(baselineState, gaugeActorId)
+            : null
+          if (owner || !baselineState.participants?.length) {
+            const key = owner?.actorInstanceId ?? ''
+            const before = liveComboGauge[key] ?? owner?.comboGauge ?? baselineState.comboGauge
+            liveComboGauge[key] = clampComboGauge(before + (ev.amount ?? 0))
+            setComboGaugeOverlay({ ...liveComboGauge })
+          }
         }
 
         if (ev.kind === 'PlayCard') {
@@ -4228,6 +4283,7 @@ export function BattleScreen({
           setSlotAnim({})
           setDamageOverlay({})
           setBlockOverlay({})
+          setComboGaugeOverlay(null)
 
           // 既存手札 (resp.state.hand から newlyDrawn を除外) = 残存 hand。
           // EndTurn では空、カードプレイ + draw 効果では残った手札。
@@ -4337,6 +4393,7 @@ export function BattleScreen({
       setSlotAnim({})
       setDamageOverlay({})
       setBlockOverlay({})
+      setComboGaugeOverlay(null)
       const pendingContingency = presentationOnly
         ? null
         : findPendingContingencyCard(resp.state, cardCatalog)
@@ -5219,6 +5276,10 @@ export function BattleScreen({
         hand: projectedDisplayedState.hand.filter(card => card.instanceId !== replayPlayingInstanceId),
       }
     : projectedDisplayedState
+  // 再生中はゲージの増減が届いた時点の値を出す（記録の再生中は記録側の値のまま）。
+  const shownComboGauge = !replayPresentation && comboGaugeOverlay
+    ? comboGaugeOverlay[displayedParticipant?.actorInstanceId ?? ''] ?? displayedState.comboGauge
+    : displayedState.comboGauge
   // 表示中のカードにカタログに無いもの（ページを開いた後にサーバーで増えたカード）があれば、カタログを 1 回取り直す。
   // 取り直しは非同期で、届いたら useCardCatalog が描き直す。
   refreshCardCatalogIfMissing(cardCatalog, [
@@ -5894,7 +5955,7 @@ export function BattleScreen({
             lastPlayedOrigCost={displayedState.lastPlayedOrigCost}
             nextCardComboFreePass={displayedState.nextCardComboFreePass}
             comboCarryoverPending={displayedState.comboCarryoverPending ?? false}
-            comboGauge={displayedState.comboGauge}
+            comboGauge={shownComboGauge}
             tacticalDisabled={comboSkillAvailability.tacticalDisabled || viewingReplay}
             ultimateDisabled={comboSkillAvailability.ultimateDisabled || viewingReplay}
             onUseTactical={() => void handleUseTacticalSkill()}

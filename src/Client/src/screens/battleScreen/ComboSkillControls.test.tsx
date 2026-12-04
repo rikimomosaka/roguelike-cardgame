@@ -61,6 +61,27 @@ describe('ComboGauge', () => {
     expect(container.querySelector('.combo-gauge__value')).toHaveTextContent('7/10')
   })
 
+  it('lights the gained segments and floats +N when the gauge rises', () => {
+    const { container, rerender } = render(<ComboGauge value={2} />)
+    expect(container.querySelector('.combo-gauge__delta')).toBeNull()
+
+    rerender(<ComboGauge value={4} />)
+    expect(container.querySelector('.combo-gauge')).toHaveClass('is-gaining')
+    expect(container.querySelectorAll('.combo-gauge__segment.is-gained')).toHaveLength(2)
+    expect(container.querySelector('.combo-gauge__delta--gain')).toHaveTextContent('+2')
+  })
+
+  it('flashes the spent segments before they empty and floats −N when the gauge is spent', () => {
+    const { container, rerender } = render(<ComboGauge value={7} />)
+    rerender(<ComboGauge value={4} />)
+
+    expect(container.querySelector('.combo-gauge')).toHaveClass('is-spending')
+    const drained = container.querySelectorAll('.combo-gauge__segment.is-drained')
+    expect(drained).toHaveLength(3)
+    for (const segment of drained) expect(segment).not.toHaveClass('is-filled')
+    expect(container.querySelector('.combo-gauge__delta--spend')).toHaveTextContent('−3')
+  })
+
   it('clamps the accessible and visual value to the gauge maximum', () => {
     const { container } = render(<ComboGauge value={15} />)
     expect(screen.getByRole('meter', { name: 'コンボゲージ 10/10' })).toBeInTheDocument()
