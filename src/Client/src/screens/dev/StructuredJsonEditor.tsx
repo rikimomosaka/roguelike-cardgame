@@ -1035,6 +1035,7 @@ function knownPropertiesFor(
 
   if (contentKind === 'characters' && path === '$') {
     add('characterClass', meta.characterClasses[0] ?? 'Striker')
+    add('releaseWave', 1)
     add('heightTier', 5)
     add('energyPerTurn', 3)
     add('drawPerTurn', 5)
@@ -1396,7 +1397,7 @@ const LABELS: Record<string, string> = {
   initialEnergy: '初期エナジー', energyPerTurn: 'ターン開始時エナジー回復量', drawPerTurn: 'ターン開始時ドロー枚数', handLimit: '手札上限',
   aiProfileId: 'CPU行動方針', traitDescription: '特性説明',
   implemented: '実装済み', condition: '選択条件', imageId: '画像ID', startingGold: '初期ゴールド',
-  potionSlotCount: 'ポーション枠数', createdAt: '作成日時', version: 'バージョンID', label: '管理ラベル',
+  potionSlotCount: 'ポーション枠数', releaseWave: '実装の陣（並び順）', createdAt: '作成日時', version: 'バージョンID', label: '管理ラベル',
   attack: '攻撃力', defense: '守備力', openingActions: '先制行動', clauses: '追加の発動条件',
   // イベント
   percent: '割合（%）', stat: '能力値', mode: '選び方',

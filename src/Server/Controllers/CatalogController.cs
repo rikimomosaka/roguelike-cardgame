@@ -109,7 +109,8 @@ public sealed class CatalogController : ControllerBase
         string? TraitEffects = null,
         int Attack = 0,
         int Defense = 0,
-        bool Hidden = false);
+        bool Hidden = false,
+        int ReleaseWave = 1);
 
     public sealed record CharacterSkillCatalogEntryDto(
         string Id,
@@ -246,8 +247,10 @@ public sealed class CatalogController : ControllerBase
     public IActionResult GetCharacters()
     {
         var result = new Dictionary<string, CharacterCatalogEntryDto>(_data.Characters.Count);
-        foreach (var (id, def) in _data.Characters)
+        // 辞書の並びも表示順（実装の陣 → クラス）にしておく。
+        foreach (var def in CharacterDefinition.InDisplayOrder(_data.Characters.Values))
         {
+            var id = def.Id;
             result[id] = new CharacterCatalogEntryDto(
                 def.Id, def.Name, def.MaxHp, def.StartingGold, def.PotionSlotCount, def.HeightTier,
                 def.EffectiveSkills.Select(skill => new CharacterSkillCatalogEntryDto(
@@ -270,7 +273,8 @@ public sealed class CatalogController : ControllerBase
                 FormatCharacterTraitEffects(def.Trait),
                 def.Attack,
                 def.Defense,
-                def.Hidden);
+                def.Hidden,
+                def.ReleaseWave);
         }
         return Ok(result);
     }

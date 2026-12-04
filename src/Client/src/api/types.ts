@@ -874,6 +874,8 @@ export type CharacterCatalogEntryDto = {
   defense?: number
   /** キャラ選択・図鑑に出さない（チュートリアル専用キャラ）。 */
   hidden?: boolean
+  /** 実装の陣（1 = 初期の 4 人）。並び順に使う。 */
+  releaseWave?: number
 }
 
 export type CharacterSkillCatalogEntryDto = {

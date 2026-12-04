@@ -68,7 +68,8 @@ export function CharacterPickScreen({
 
   const visibleCharacters = useMemo(() => Object.values(characters ?? {})
     .filter(character => !character.hidden && (character.characterClass ?? 'Striker') === activeClass)
-    .sort((left, right) => left.name.localeCompare(right.name, 'ja')),
+    // 並びは実装の陣の順（同じ陣の中はサーバーが返す順 = ID 順）。2026-12-04〜。
+    .sort((left, right) => (left.releaseWave ?? 1) - (right.releaseWave ?? 1)),
   [activeClass, characters])
 
   function toggleCharacter(id: string) {

@@ -1,3 +1,4 @@
+using System.Linq;
 using RoguelikeCardGame.Core.Data;
 using Xunit;
 
@@ -83,5 +84,19 @@ public sealed class CharacterFoundationJsonTests
         """;
 
         Assert.Throws<CharacterJsonException>(() => CharacterJsonLoader.Parse(json));
+    }
+
+    [Fact]
+    public void Characters_are_listed_by_release_wave_then_class()
+    {
+        // 並び順（2026-12-04〜）: 実装の陣 → ストライカー・ガーディアン・タクティシャン・エンハンサー。
+        // 初期の 4 人（セラ・ミレイユ・ユノ・リラ）の後に、第二陣のシオン。
+        var catalog = EmbeddedDataLoader.LoadCatalog();
+        var ids = CharacterDefinition.InDisplayOrder(catalog.Characters.Values)
+            .Where(c => !c.Hidden).Select(c => c.Id).ToArray();
+        Assert.Equal(new[] { "default", "guardian_mireille", "tactician_yuno", "enhancer_lyra", "striker_shion" }, ids);
+        Assert.Equal(2, catalog.Characters["striker_shion"].ReleaseWave);
+        Assert.Equal(1, CharacterJsonLoader.Parse(
+            """{"id":"c","name":"c","maxHp":50,"startingGold":0,"potionSlotCount":3,"deck":["strike"]}""").ReleaseWave);
     }
 }

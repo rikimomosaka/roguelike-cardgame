@@ -1094,6 +1094,13 @@
   container-type: size;
 }
 
+/* 1 行に収まる時（ストライカーだけ等）も、わずかにスクロールできる状態にしておく。
+ * ブラウザはスクロールできる枠を別の描き方にするため、スクロールの有無で中身が
+ * 1 ピクセル弱ずれて見える（拡大率 125% などで目立つ）。常に同じ描き方にしてずれを防ぐ（2026-12-04）。 */
+.achievements__character-grid {
+  padding-bottom: 2px;
+}
+
 .achievements__character-grid .achievements__character-cell {
   height: 100cqh;
   min-height: 0;

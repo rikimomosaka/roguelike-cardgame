@@ -64,6 +64,8 @@ public static class CharacterJsonLoader
 
             // "hidden": true でキャラ選択・図鑑に出さない（チュートリアル専用キャラ用）。
             bool hidden = r.TryGetProperty("hidden", out var hiddenEl) && hiddenEl.ValueKind == JsonValueKind.True;
+            // "releaseWave": 実装の陣（省略時 1）。並び順に使う。
+            int releaseWave = ParseOptionalIntInRange(r, "releaseWave", 1, 1, int.MaxValue, id);
 
             return new CharacterDefinition(id, name, maxHp, gold, slots, deck,
                 HeightTier: heightTier, Skills: skills,
@@ -75,7 +77,8 @@ public static class CharacterJsonLoader
                 Attack: attack,
                 Defense: defense,
                 OpeningActions: openingActions,
-                Hidden: hidden);
+                Hidden: hidden,
+                ReleaseWave: releaseWave);
         }
     }
 

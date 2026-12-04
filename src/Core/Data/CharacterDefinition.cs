@@ -22,7 +22,9 @@ public sealed record CharacterDefinition(
     int Defense = 0,
     IReadOnlyList<string>? OpeningActions = null,
     // キャラ選択・図鑑に出さない（チュートリアル専用の歌言つかさなど）。戦闘では普通のキャラと同じに扱う。
-    bool Hidden = false)
+    bool Hidden = false,
+    // 実装の陣（1 = 初期の 4 人、2 = 第二陣…）。図鑑・キャラ選択の並び順に使う（2026-12-04〜）。
+    int ReleaseWave = 1)
 {
     /// <summary>
     /// 先制行動（戦闘開始時、敵の先制行動の後・プレイヤーの操作の前に使うカード ID。記載順）。
@@ -33,4 +35,15 @@ public sealed record CharacterDefinition(
 
     public IReadOnlyList<CharacterSkillDefinition> EffectiveSkills =>
         Skills ?? System.Array.Empty<CharacterSkillDefinition>();
+
+    /// <summary>
+    /// 表示の並び順: 実装の陣 → クラス（ストライカー → ガーディアン → タクティシャン → エンハンサー）→ ID。
+    /// 図鑑やキャラ選択など、キャラを並べる所はすべてこの順にする。
+    /// </summary>
+    public static IEnumerable<CharacterDefinition> InDisplayOrder(IEnumerable<CharacterDefinition> characters) =>
+        System.Linq.Enumerable.ThenBy(
+            System.Linq.Enumerable.ThenBy(
+                System.Linq.Enumerable.OrderBy(characters, c => c.ReleaseWave),
+                c => (int)c.CharacterClass),
+            c => c.Id, System.StringComparer.Ordinal);
 }
