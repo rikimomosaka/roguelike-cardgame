@@ -15,16 +15,12 @@ export type PotionAimPoint = { x: number; y: number }
 
 type Props = {
   potionId: string
-  /** 投げ始め（ポーションの枠の中心）。 */
+  /** 投げ始め（ポーションの枠の中心）。枠そのものの発光は BattleScreen が枠に is-aiming を付けて出す。 */
   from: PotionAimPoint
-  /** ポーションの枠の円の半径。投げ始めの光る輪をこの大きさに合わせる。 */
-  fromRadius: number
   /** カーソルの位置。 */
   to: PotionAimPoint
   /** 今カーソルが使える相手の上にあるか。 */
   overTarget: boolean
-  /** 対象の側（案内の文に使う）。 */
-  side: 'Enemy' | 'Ally'
   onMove: (clientX: number, clientY: number, local: PotionAimPoint) => void
   onPick: (clientX: number, clientY: number) => void
   onCancel: () => void
@@ -70,7 +66,7 @@ export function aimCurve(from: PotionAimPoint, to: PotionAimPoint) {
 }
 
 
-export function PotionAimOverlay({ potionId, from, fromRadius, to, overTarget, side, onMove, onPick, onCancel }: Props) {
+export function PotionAimOverlay({ potionId, from, to, overTarget, onMove, onPick, onCancel }: Props) {
   const rootRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -121,7 +117,6 @@ export function PotionAimOverlay({ potionId, from, fromRadius, to, overTarget, s
             />
           </>
         ) : null}
-        <circle className="potion-aim__origin" cx={from.x} cy={from.y} r={fromRadius} />
       </svg>
       <img
         className="potion-aim__potion"
@@ -130,9 +125,6 @@ export function PotionAimOverlay({ potionId, from, fromRadius, to, overTarget, s
         draggable={false}
         style={{ left: to.x, top: to.y }}
       />
-      <div className="potion-aim__hint">
-        {side === 'Enemy' ? '使う敵' : '使う味方'}をクリック（右クリック・Esc でやめる）
-      </div>
     </div>
   )
 }

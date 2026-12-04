@@ -49,15 +49,6 @@
   filter: drop-shadow(0 0 6px rgba(255, 210, 90, 0.9));
 }
 
-/* 投げ始めのポーション枠を光の輪で示す。 */
-.potion-aim__origin {
-  fill: none;
-  stroke: #ffd96a;
-  stroke-width: 3;
-  opacity: 0.85;
-  animation: potion-aim-origin 1.1s ease-in-out infinite;
-}
-
 /* カーソルに付いてくるポーション。 */
 .potion-aim__potion {
   position: absolute;
@@ -99,27 +90,8 @@ html[data-motion='reduced'] .potion-aim--on-target .potion-aim__potion {
     drop-shadow(0 3px 4px rgba(0, 0, 0, 0.8));
 }
 
-.potion-aim__hint {
-  position: absolute;
-  left: 50%;
-  bottom: 200px;
-  transform: translateX(-50%);
-  padding: 6px 16px;
-  border: 1px solid rgba(201, 152, 90, 0.6);
-  border-radius: 4px;
-  background: rgba(16, 9, 6, 0.85);
-  color: var(--gold-soft, #f3d79a);
-  font: 14px var(--font-body);
-  white-space: nowrap;
-  pointer-events: none;
-}
-
 @keyframes potion-aim-flow {
   to { stroke-dashoffset: -24; }
-}
-@keyframes potion-aim-origin {
-  0%, 100% { opacity: 0.35; }
-  50% { opacity: 0.95; }
 }
 @keyframes potion-aim-bob {
   0%, 100% { transform: translate(-50%, -50%) translate(16px, 18px) rotate(-8deg); }
@@ -128,6 +100,25 @@ html[data-motion='reduced'] .potion-aim--on-target .potion-aim__potion {
 
 html[data-motion='reduced'] .potion-aim__line,
 html[data-motion='reduced'] .potion-aim__potion,
-html[data-motion='reduced'] .potion-aim__origin {
+html[data-motion='reduced'] .potion-slot.is-aiming::after {
   animation: none;
+}
+
+/* 投げ始めのポーション枠: 枠のドットの輪の位置が金色に光って脈打つ（線は引かず、元の輪の絵は隠さない）。
+   BattleScreen が狙っている間だけ枠に is-aiming を付ける。 */
+.potion-slot.is-aiming::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    0 0 4px 1px rgba(255, 217, 106, 0.95),
+    0 0 12px 3px rgba(255, 190, 80, 0.6),
+    inset 0 0 4px 1px rgba(255, 217, 106, 0.75);
+  animation: potion-aim-slot-glow 1.1s ease-in-out infinite;
+}
+@keyframes potion-aim-slot-glow {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
 }
