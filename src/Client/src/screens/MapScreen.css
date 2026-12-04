@@ -165,6 +165,8 @@ main.map-screen {
   height: 100%;
   pointer-events: none;
   z-index: 2;
+  /* 次の道の点線は動き続けるので、背景とは別の層で描く（Firefox の白い線のチラつき対策）。 */
+  will-change: transform;
 }
 
 .map-screen__edge.is-traced {
@@ -354,6 +356,17 @@ main.map-screen {
 .map-screen__node.is-pulse {
   cursor: pointer;
   animation: map-next-pulse 1.4s ease-in-out infinite;
+}
+
+/* 鼓動するマスは独立した描画の層にする（2026-12-04）。
+ * Firefox では、拡大縮小するマスの周りで背景（ドット絵の森）が描き直され、
+ * 描き直しの区切りが白い十字の線になってチラつくことがあった。
+ * マスだけを別の層で動かし、背景を描き直さないようにする。 */
+.map-screen__node.is-next,
+.map-screen__node.is-pulse,
+.map-screen__node.is-current {
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 .map-screen__node.is-pulse:hover {
