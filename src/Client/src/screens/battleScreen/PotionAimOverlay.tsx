@@ -17,6 +17,8 @@ type Props = {
   potionId: string
   /** 投げ始め（ポーションの枠の中心）。 */
   from: PotionAimPoint
+  /** ポーションの枠の円の半径。投げ始めの光る輪をこの大きさに合わせる。 */
+  fromRadius: number
   /** カーソルの位置。 */
   to: PotionAimPoint
   /** 今カーソルが使える相手の上にあるか。 */
@@ -27,6 +29,11 @@ type Props = {
   onPick: (clientX: number, clientY: number) => void
   onCancel: () => void
 }
+
+/** 矢じりの長さ（先端 → 根元）。矢じりの先はちょうどカーソルの位置。 */
+const AIM_HEAD_LENGTH = 22
+/** 線の終わりを、カーソルからどれだけ手前にするか（太い影の丸い端まで矢じりの中に収まる長さ）。 */
+const AIM_LINE_END_BACK = 16
 
 /** 画面の位置を、要素のローカル座標（拡大縮小を戻した値）に直す。 */
 // eslint-disable-next-line react-refresh/only-export-components
@@ -54,11 +61,16 @@ export function aimCurve(from: PotionAimPoint, to: PotionAimPoint) {
   const bend = Math.min(160, length * 0.28)
   const control = { x: mid.x + nx * bend, y: mid.y + ny * bend }
   // 終点での向き（矢じりの回転）。
-  const angle = Math.atan2(to.y - control.y, to.x - control.x) * 180 / Math.PI
-  return { control, angle, length }
+  const radians = Math.atan2(to.y - control.y, to.x - control.x)
+  const angle = radians * 180 / Math.PI
+  // 線は矢じりの根元で止める（矢じりの先がいちばん前。線の丸い端が矢じりの先からはみ出さない）。
+  const back = Math.min(AIM_LINE_END_BACK, length)
+  const lineEnd = { x: to.x - Math.cos(radians) * back, y: to.y - Math.sin(radians) * back }
+  return { control, angle, length, lineEnd }
 }
 
-export function PotionAimOverlay({ potionId, from, to, overTarget, side, onMove, onPick, onCancel }: Props) {
+
+export function PotionAimOverlay({ potionId, from, fromRadius, to, overTarget, side, onMove, onPick, onCancel }: Props) {
   const rootRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -74,8 +86,8 @@ export function PotionAimOverlay({ potionId, from, to, overTarget, side, onMove,
     onMove(event.clientX, event.clientY, toLocalPoint(rootRef.current, event.clientX, event.clientY))
   }
 
-  const { control, angle, length } = aimCurve(from, to)
-  const path = `M ${from.x} ${from.y} Q ${control.x} ${control.y} ${to.x} ${to.y}`
+  const { control, angle, length, lineEnd } = aimCurve(from, to)
+  const path = `M ${from.x} ${from.y} Q ${control.x} ${control.y} ${lineEnd.x} ${lineEnd.y}`
 
   return (
     <div
@@ -104,12 +116,12 @@ export function PotionAimOverlay({ potionId, from, to, overTarget, side, onMove,
             <path className="potion-aim__line" d={path} />
             <polygon
               className="potion-aim__head"
-              points="0,-11 22,0 0,11 5,0"
-              transform={`translate(${to.x} ${to.y}) rotate(${angle}) translate(-20 0)`}
+              points={`0,-11 ${AIM_HEAD_LENGTH},0 0,11 5,0`}
+              transform={`translate(${to.x} ${to.y}) rotate(${angle}) translate(${-AIM_HEAD_LENGTH} 0)`}
             />
           </>
         ) : null}
-        <circle className="potion-aim__origin" cx={from.x} cy={from.y} r={24} />
+        <circle className="potion-aim__origin" cx={from.x} cy={from.y} r={fromRadius} />
       </svg>
       <img
         className="potion-aim__potion"

@@ -2589,6 +2589,8 @@ export function BattleScreen({
     side: ActorSide
     /** 投げ始めの位置（舞台の座標。ポーションの枠の中心）。 */
     from: { x: number; y: number }
+    /** ポーションの枠の円の半径（舞台の座標）。投げ始めの光る輪をこの大きさに合わせる。 */
+    fromRadius: number
     /** カーソルの位置（舞台の座標）。 */
     to: { x: number; y: number }
   } | null>(null)
@@ -5088,7 +5090,8 @@ export function BattleScreen({
       ? toLocalPoint(root, slotRect.left + slotRect.width / 2, slotRect.top + slotRect.height / 2)
       : { x: 0, y: 0 }
     updateAimTarget(null)
-    setPotionAim({ potionIndex, potionId, side, from, to: { x: from.x + 40, y: from.y + 60 } })
+    const fromRadius = slotEl && slotEl.offsetWidth > 0 ? slotEl.offsetWidth / 2 : 18
+    setPotionAim({ potionIndex, potionId, side, from, fromRadius, to: { x: from.x + 40, y: from.y + 60 } })
   }
 
   function cancelPotionAim() {
@@ -6286,6 +6289,7 @@ export function BattleScreen({
           potionId={potionAim.potionId}
           side={potionAim.side === 'Enemy' ? 'Enemy' : 'Ally'}
           from={potionAim.from}
+          fromRadius={potionAim.fromRadius}
           to={potionAim.to}
           overTarget={aimTarget !== null}
           onMove={handlePotionAimMove}
