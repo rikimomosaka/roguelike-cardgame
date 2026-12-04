@@ -5,13 +5,15 @@
   "effects": [
     {
       "action": "draw",
-      "scope": "self",
+      "scope": "single",
+      "side": "ally",
       "amount": 2,
       "battleOnly": true
     },
     {
       "action": "buff",
-      "scope": "self",
+      "scope": "single",
+      "side": "ally",
       "name": "handCostReduction",
       "amount": 1,
       "battleOnly": true
