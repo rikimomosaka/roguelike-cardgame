@@ -192,6 +192,7 @@ import { HEROES_WITH_OWN_UI, battleIcon, heroStandingHd, heroStandingId, heroUi,
 import { actorBottom } from '../dialogue/stage'
 import type { BattleTutorialControl } from './battleScreen/tutorialControl'
 import './BattleScreen.css'
+import { stageSize } from '../stage'
 
 // -------------------- Exported intermediate types --------------------
 
@@ -2710,8 +2711,8 @@ export function BattleScreen({
     if (newlyExhaustedIds.size > 0) {
       const appStageEl = document.querySelector('.app-stage') as HTMLElement | null
       const appRect = appStageEl?.getBoundingClientRect()
-      const appScaleX = appRect && appRect.width > 0 ? appRect.width / 1280 : 1
-      const appScaleY = appRect && appRect.height > 0 ? appRect.height / 720 : 1
+      const appScaleX = appRect && appRect.width > 0 ? appRect.width / stageSize().width : 1
+      const appScaleY = appRect && appRect.height > 0 ? appRect.height / stageSize().height : 1
       const appLeft = appRect?.left ?? 0
       const appTop = appRect?.top ?? 0
       const createdAt = Date.now()
@@ -2778,8 +2779,8 @@ export function BattleScreen({
     //  寄り添うため、screen 座標をそのまま渡すと sprite が画面外に飛んでいた。
     const appStageEl = document.querySelector('.app-stage') as HTMLElement | null
     const appRect = appStageEl?.getBoundingClientRect()
-    const appScaleX = appRect ? appRect.width / 1280 : 1
-    const appScaleY = appRect ? appRect.height / 720 : 1
+    const appScaleX = appRect ? appRect.width / stageSize().width : 1
+    const appScaleY = appRect ? appRect.height / stageSize().height : 1
     const appLeft = appRect ? appRect.left : 0
     const appTop = appRect ? appRect.top : 0
     const fromScreenX = er.left + er.width / 2
@@ -2828,8 +2829,8 @@ export function BattleScreen({
     const hr = handEl.getBoundingClientRect()
     const appStageEl = document.querySelector('.app-stage') as HTMLElement | null
     const appRect = appStageEl?.getBoundingClientRect()
-    const appScaleX = appRect ? appRect.width / 1280 : 1
-    const appScaleY = appRect ? appRect.height / 720 : 1
+    const appScaleX = appRect ? appRect.width / stageSize().width : 1
+    const appScaleY = appRect ? appRect.height / stageSize().height : 1
     const appLeft = appRect ? appRect.left : 0
     const appTop = appRect ? appRect.top : 0
     const fromX = (dr.left + dr.width / 2 - appLeft) / appScaleX
@@ -4488,8 +4489,8 @@ export function BattleScreen({
     const appRect = (document.querySelector('.app-stage') as HTMLElement | null)
       ?.getBoundingClientRect()
     const toLocal = (rect: DOMRect) => ({
-      x: appRect ? (rect.left + rect.width / 2 - appRect.left) / (appRect.width / 1280) : rect.left + rect.width / 2,
-      y: appRect ? (rect.top + rect.height / 2 - appRect.top) / (appRect.height / 720) : rect.top + rect.height / 2,
+      x: appRect ? (rect.left + rect.width / 2 - appRect.left) / (appRect.width / stageSize().width) : rect.left + rect.width / 2,
+      y: appRect ? (rect.top + rect.height / 2 - appRect.top) / (appRect.height / stageSize().height) : rect.top + rect.height / 2,
     })
     const handEl = cardInstanceId ? handCardRefs.current.get(cardInstanceId) : undefined
     const start = handEl ? toLocal(handEl.getBoundingClientRect()) : { x: 640, y: 620 }
@@ -4596,8 +4597,8 @@ export function BattleScreen({
     //  screen → .app-stage local の変換を介して 1280×720 空間で扱う。
     const appStageEl = document.querySelector('.app-stage') as HTMLElement | null
     const appRect = appStageEl?.getBoundingClientRect()
-    const appScaleX = appRect ? appRect.width / 1280 : 1
-    const appScaleY = appRect ? appRect.height / 720 : 1
+    const appScaleX = appRect ? appRect.width / stageSize().width : 1
+    const appScaleY = appRect ? appRect.height / stageSize().height : 1
     const appLeft = appRect ? appRect.left : 0
     const appTop = appRect ? appRect.top : 0
     const screenToLocal = (sx: number, sy: number) => ({
@@ -4613,8 +4614,8 @@ export function BattleScreen({
     const startY = startLocal.y
 
     // .app-stage 内中央 (1280/2, 720/2)
-    const centerX = 640
-    const centerY = 360
+    const centerX = stageSize().width / 2
+    const centerY = stageSize().height / 2
 
     const dest = destinationFor(card)
     const destEl = dest === 'exhaust' ? exhaustPileRef.current : discardPileRef.current

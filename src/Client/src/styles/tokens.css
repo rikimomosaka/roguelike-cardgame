@@ -164,7 +164,8 @@
   /* ---------- Stage dimensions ---------- */
   --stage-width: 1280px;
   --stage-height: 720px;
-  --stage-max-width: 1280px;
+  /* 舞台はウインドウに合わせて伸びる（main.tsx・stage.ts）。画面の最大幅も舞台の幅に合わせる。 */
+  --stage-max-width: var(--stage-width);
   --stage-aspect: 16 / 9;
 }
 

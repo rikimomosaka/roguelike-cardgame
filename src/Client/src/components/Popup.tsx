@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { usePresentationSettings } from '../presentation'
 import './Popup.css'
+import { stageSize } from '../stage'
 
 export type PopupVariant = 'modal' | 'picker' | 'confirm'
 export type PopupFooterAlign = 'start' | 'center' | 'end'
@@ -112,10 +113,10 @@ export function Popup({
       if (!drag || event.pointerId !== drag.pointerId) return
       const stage = panelRef.current?.closest('.app-stage') as HTMLElement | null
       const stageRect = stage?.getBoundingClientRect()
-      const scale = stageRect && stageRect.width > 0 ? stageRect.width / 1280 : 1
+      const scale = stageRect && stageRect.width > 0 ? stageRect.width / stageSize().width : 1
       const panel = panelRef.current
-      const maxX = panel ? Math.max(0, (1280 - panel.offsetWidth) / 2) : 320
-      const maxY = panel ? Math.max(0, (720 - panel.offsetHeight) / 2) : 240
+      const maxX = panel ? Math.max(0, (stageSize().width - panel.offsetWidth) / 2) : 320
+      const maxY = panel ? Math.max(0, (stageSize().height - panel.offsetHeight) / 2) : 240
       setOffset({
         x: Math.max(-maxX, Math.min(maxX, drag.x + (event.clientX - drag.startX) / scale)),
         y: Math.max(-maxY, Math.min(maxY, drag.y + (event.clientY - drag.startY) / scale)),

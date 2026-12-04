@@ -14,8 +14,7 @@ import { AudioProvider } from './audio'
 import { PresentationProvider } from './presentation'
 import { DialogueProvider } from './dialogue'
 
-const DESIGN_W = 1280
-const DESIGN_H = 720
+import { computeStageLayout, setStageLayout, STAGE_BASE_HEIGHT, STAGE_BASE_WIDTH } from './stage'
 
 document.addEventListener('contextmenu', (e) => {
   e.preventDefault()
@@ -34,13 +33,20 @@ function AppStage({ children }: { children: ReactNode }) {
     && devParam !== null
     && devParam !== 'dialogue'
   useEffect(() => {
+    const root = document.documentElement.style
     if (isContentWorkbench) {
-      document.documentElement.style.setProperty('--app-scale', '1')
+      root.setProperty('--app-scale', '1')
+      setStageLayout({ width: STAGE_BASE_WIDTH, height: STAGE_BASE_HEIGHT, scale: 1 })
       return
     }
+    // ウインドウに合わせて舞台を伸ばし、見切れ・黒帯を出さない（2026-12-04〜。stage.ts）。
     function update() {
-      const scale = Math.min(window.innerWidth / DESIGN_W, window.innerHeight / DESIGN_H)
-      document.documentElement.style.setProperty('--app-scale', String(scale))
+      const layout = computeStageLayout(window.innerWidth, window.innerHeight)
+      setStageLayout(layout)
+      root.setProperty('--stage-width', `${layout.width}px`)
+      root.setProperty('--stage-height', `${layout.height}px`)
+      root.setProperty('--stage-aspect', `${layout.width} / ${layout.height}`)
+      root.setProperty('--app-scale', String(layout.scale))
     }
     update()
     window.addEventListener('resize', update)

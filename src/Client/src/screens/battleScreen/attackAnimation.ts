@@ -1,4 +1,5 @@
 import type { BattleEventStepDto } from '../../api/types'
+import { stageSize } from '../../stage'
 
 export type AttackAnimationTarget = {
   targetId: string
@@ -79,7 +80,7 @@ export function consumeAnimatedBlock(
 
 type RectLike = Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>
 
-/** Convert a measured viewport rect to the canonical 1280x720 battle space. */
+/** Convert a measured viewport rect to the stage's local space (1280×720 base, stretched to the window). */
 export function resolveBattleElementCenter(
   elementRect: RectLike | null | undefined,
   appRect: RectLike | null | undefined,
@@ -90,8 +91,8 @@ export function resolveBattleElementCenter(
     return fallback
   }
   return {
-    x: (elementRect.left + elementRect.width / 2 - appRect.left) / (appRect.width / 1280),
-    y: (elementRect.top + elementRect.height / 2 - appRect.top) / (appRect.height / 720),
+    x: (elementRect.left + elementRect.width / 2 - appRect.left) / (appRect.width / stageSize().width),
+    y: (elementRect.top + elementRect.height / 2 - appRect.top) / (appRect.height / stageSize().height),
   }
 }
 

@@ -51,7 +51,7 @@ export type DialogueScene = {
 /** シーンの終わり方。skipped = SKIP で飛ばした。choice = 選んだ選択肢の id。 */
 export type DialogueResult = { status: 'done' | 'skipped'; choice?: string }
 
-/** 会話中に注目させる画面の部品の位置（舞台 1280×720 の座標）。 */
+/** 会話中に注目させる画面の部品の位置（舞台のローカル座標。基準 1280×720、ウインドウに合わせて伸びる）。 */
 export type DialogueFocusRect = { left: number; top: number; width: number; height: number }
 
 /** ログに残す 1 行。 */

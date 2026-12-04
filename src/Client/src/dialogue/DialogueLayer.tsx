@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { actorBottom, speakerName, stageAt, standingSrc } from './stage'
+import { stageSize } from '../stage'
 import type { DialogueFocusRect, DialogueLogEntry, DialogueResult, DialogueScene } from './types'
 import './Dialogue.css'
 
@@ -26,9 +27,8 @@ type Props = {
   focus?: DialogueFocusRect | null
 }
 
-/** 注目の部品の横の中心がこの範囲（舞台の x）にあれば、中央の立ち絵を左へよける。 */
-const ASIDE_FROM_X = 400
-const ASIDE_TO_X = 880
+/** 注目の部品の横の中心が、舞台の中央からこの距離以内にあれば、中央の立ち絵を左へよける（舞台の幅は可変）。 */
+const ASIDE_HALF_RANGE = 240
 
 /**
  * 会話ウインドウ（ギャルゲー風）。画面全体を覆って下の操作とキー入力を止める。
@@ -164,7 +164,7 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
   const onStage = Object.values(staged).filter(Boolean).length
   const focusCenterX = focus ? focus.left + focus.width / 2 : null
   // 画面の中央あたり（戦技・奥義のボタンや手札など）を注目させる時は、中央の立ち絵が重ならないよう左へよける。
-  const centerAside = focusCenterX !== null && focusCenterX >= ASIDE_FROM_X && focusCenterX <= ASIDE_TO_X
+  const centerAside = focusCenterX !== null && Math.abs(focusCenterX - stageSize().width / 2) <= ASIDE_HALF_RANGE
 
   return (
     <div
