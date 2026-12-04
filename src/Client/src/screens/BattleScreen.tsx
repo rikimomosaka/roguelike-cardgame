@@ -97,6 +97,7 @@ import {
   toAttackIntentSummarySegments,
 } from './battleScreen/intentSummary'
 import { CardChoiceModal } from './battleScreen/CardChoiceModal'
+import { idlePhaseFor } from './battleScreen/idlePhase'
 import { PlayHistoryModal } from './battleScreen/FinisherRecordModal'
 import { pickTargetAtPoint, readTargetRegions } from './battleScreen/targetHitTest'
 import {
@@ -744,6 +745,8 @@ export function IntentChipRow({ intents }: { intents: IntentDemo[] }) {
 
 type SlotProps = {
   char: CharacterDemo
+  /** 待機中の上下の動きを枠ごとにずらす割合（0〜1、idlePhaseFor）。 */
+  idlePhase?: number
   isTargeted?: boolean
   /** Why: 同サイドの occupied slot が 1 だけ (= 選択肢が無い) のとき、
    *  ターゲティング三角形 + sprite glow を描かない。内部の isTargeted
@@ -1137,6 +1140,7 @@ function selectCharacterAnimation(
 
 function Slot({
   char,
+  idlePhase,
   isTargeted,
   showTargetVisual,
   attackingDir,
@@ -1283,6 +1287,7 @@ function Slot({
   const slotMotionStyle = {
     // 頭上の行動予告の下地（主人公ごとのデザイン。主人公以外は CSS 側の共通の枠）。
     ...(char.uiHeroId ? { '--slot-intent-plate': `url('${heroUi(char.uiHeroId, 'intent_plate')}')` } : {}),
+    '--idle-phase': idlePhase ?? 0,
     '--slot-attack-duration': `${attackMotionDuration}ms`,
     '--slot-hit-duration': `${hitMotionDuration}ms`,
     '--slot-attack-duration-reduced': `${Math.max(1, Math.round(attackMotionDuration * 0.48))}ms`,
@@ -5646,6 +5651,7 @@ export function BattleScreen({
                   <Slot
                     key={`p-${i}`}
                     char={c}
+                    idlePhase={idlePhaseFor('player', i)}
                     isTargeted={isTargeted}
                     showTargetVisual={playerOccupiedCount > 1}
                     attackingDir={attackingDir}
@@ -5719,6 +5725,7 @@ export function BattleScreen({
                   <Slot
                     key={`e-${i}`}
                     char={c}
+                    idlePhase={idlePhaseFor('enemy', i)}
                     isTargeted={isTargeted}
                     showTargetVisual={enemyOccupiedCount > 1}
                     attackingDir={attackingDir}

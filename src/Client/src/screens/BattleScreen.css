@@ -1455,11 +1455,17 @@ html[data-flash='off'] .battle__slot.is-blocked::before {
   transform-origin: 50% 100%;
 }
 
+/* 待機のシートも枠ごとに周期をずらす（攻撃などの一回きりの動きは最初から再生する）。 */
+.sprite[data-motion="idle"] img.sprite-sheet__image {
+  animation-delay: calc(var(--idle-phase, 0) * var(--sprite-duration, 1000ms) * -1);
+}
+
 /* Static enemies/summons do not have authored sheets, so give them a slow,
    continuous presence motion.  Explicit motion-off remains the sole stop. */
 .sprite[data-motion="idle"] > .sprite__static-image {
   transform-origin: 50% 100%;
-  animation: character-idle-presence 3600ms ease-in-out infinite;
+  /* 枠ごとに --idle-phase（0〜1）だけ周期をずらし、並んだ敵・味方が揃って上下しないようにする。 */
+  animation: character-idle-presence 3600ms ease-in-out calc(var(--idle-phase, 0) * -3600ms) infinite;
 }
 
 @keyframes character-idle-presence {
@@ -1475,7 +1481,7 @@ html[data-flash='off'] .battle__slot.is-blocked::before {
 }
 
 html[data-motion='reduced'] .sprite[data-motion="idle"] > .sprite__static-image {
-  animation: character-idle-presence-reduced 4400ms ease-in-out infinite;
+  animation: character-idle-presence-reduced 4400ms ease-in-out calc(var(--idle-phase, 0) * -4400ms) infinite;
 }
 
 html[data-motion='reduced'] .sprite[data-motion="idle"] img.sprite-sheet__image {
@@ -1546,6 +1552,7 @@ html[data-motion='reduced'] .sprite[data-motion="hurt"] img.sprite-sheet__image 
 html[data-motion='reduced'] .battle__slot.is-attacking-enemy .sprite__static-image,
 html[data-motion='reduced'] .battle__slot.is-attacking-ally .sprite__static-image {
   animation-name: static-actor-attack;
+  animation-delay: 0s;
   animation-duration: var(--slot-attack-duration-reduced, 211ms);
   animation-timing-function: steps(1, end);
   animation-fill-mode: forwards;
@@ -1553,6 +1560,7 @@ html[data-motion='reduced'] .battle__slot.is-attacking-ally .sprite__static-imag
 
 html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
   animation-name: static-actor-hurt;
+  animation-delay: 0s;
   animation-duration: var(--slot-hit-duration-reduced, 202ms);
   animation-timing-function: steps(1, end);
   animation-fill-mode: forwards;
@@ -1591,7 +1599,7 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
   html[data-motion='reduced'] .sprite[data-motion="idle"] > .sprite__static-image {
     /* Preserve a restrained loop for static enemies. Later attack/hurt
        selectors still replace it while a one-shot motion is active. */
-    animation: character-idle-presence-reduced 4400ms ease-in-out infinite;
+    animation: character-idle-presence-reduced 4400ms ease-in-out calc(var(--idle-phase, 0) * -4400ms) infinite;
   }
 
   /* One-shot poses convey who acted and who was hurt, so OS reduced motion
@@ -1609,6 +1617,7 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
   html[data-motion='reduced'] .battle__slot.is-attacking-enemy .sprite__static-image,
   html[data-motion='reduced'] .battle__slot.is-attacking-ally .sprite__static-image {
     animation-name: static-actor-attack;
+    animation-delay: 0s;
     animation-duration: var(--slot-attack-duration-reduced, 211ms);
     animation-timing-function: steps(1, end);
     animation-fill-mode: forwards;
@@ -1616,6 +1625,7 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
 
   html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
     animation-name: static-actor-hurt;
+    animation-delay: 0s;
     animation-duration: var(--slot-hit-duration-reduced, 202ms);
     animation-timing-function: steps(1, end);
     animation-fill-mode: forwards;
