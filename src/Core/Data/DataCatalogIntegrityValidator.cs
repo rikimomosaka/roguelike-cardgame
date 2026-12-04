@@ -188,19 +188,10 @@ public static class DataCatalogIntegrityValidator
     private static void ValidateUnit(DataCatalog catalog, UnitDefinition unit)
     {
         var location = $"unit '{unit.Id}'";
+        // 呼び出すモンスター・キャラクターも、敵や使用キャラと同じく能力値とデッキを持つ（2026-12-04 決定）。
+        // デッキの無い（旧 Move 方式の）ユニットは手札・エナジーを持たず、味方を対象にする効果が効かないので作らせない。
         if (!unit.IsCardControlled)
-        {
-            if (unit.Deck is not null)
-                Fail(location, "deck must contain at least one entry.");
-            if (!string.IsNullOrWhiteSpace(unit.AiProfileId))
-                Fail(location, "aiProfileId requires a card-controlled deck.");
-            if (unit.EffectiveSkills.Count > 0
-                || unit.EffectiveOwnedRelicIds.Count > 0
-                || unit.EffectivePotions.Count > 0)
-                Fail(location, "skills, ownedRelicIds, and potions require a card-controlled deck.");
-            ValidateMoves(catalog, location, unit.Moves);
-            return;
-        }
+            Fail(location, "a summoned unit requires a deck (summons are card-controlled like enemies and playable characters).");
 
         if (unit.Moves.Count > 0 || !string.IsNullOrEmpty(unit.InitialMoveId))
             Fail(location, "deck and moves/initialMoveId cannot be configured together.");

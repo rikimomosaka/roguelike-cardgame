@@ -439,8 +439,10 @@ public sealed class DataCatalogIntegrityValidatorTests
     }
 
     [Fact]
-    public void Move_controlled_unit_rejects_participant_loadout_that_would_be_unused()
+    public void Summoned_unit_without_a_deck_is_rejected()
     {
+        // 呼び出すユニットも敵・使用キャラと同じく能力値とデッキを持つ（2026-12-04 決定）。
+        // 旧 Move 方式（デッキ無し）のユニットは、行動が設定されていても作れない。
         var catalog = EmbeddedDataLoader.LoadCatalog();
         var move = new MoveDefinition(
             "wait", MoveKind.Defend,
@@ -449,8 +451,7 @@ public sealed class DataCatalogIntegrityValidatorTests
         var moveUnit = new UnitDefinition(
             "legacy_unit", "legacy", "legacy", 10,
             InitialMoveId: move.Id,
-            Moves: new[] { move },
-            Potions: new[] { catalog.Potions.Keys.First() });
+            Moves: new[] { move });
         var candidate = catalog with
         {
             Units = Replace(catalog.Units!, moveUnit.Id, moveUnit),
