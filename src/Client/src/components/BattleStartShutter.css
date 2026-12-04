@@ -10,8 +10,13 @@
   inset: 0;
   z-index: 8950;
   overflow: hidden;
-  pointer-events: none;
+  /* 出ている間は下の画面にカーソルを届かせない（閉じている裏で戦闘画面に替わった時、
+     敵・味方にカーソルが乗って説明のポップが扉の上に出ないように。開き切って消えたら元どおり）。 */
+  pointer-events: auto;
+  cursor: default;
 }
+/* 出ている間は、出たままの説明のポップも隠す（BattleStartShutter が html に data-battle-shutter を付ける）。 */
+html[data-battle-shutter] .tip { display: none; }
 .battle-shutter--closing { animation: battle-shutter-impact 240ms linear 680ms both; }
 .battle-shutter__half {
   position: absolute;

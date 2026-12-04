@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import './BattleStartShutter.css'
 
 /**
@@ -20,6 +21,13 @@ export const BATTLE_SHUTTER_HOLD_MS = 900
 export const BATTLE_SHUTTER_OPEN_MS = 800
 
 export function BattleStartShutter({ phase }: { phase: BattleShutterPhase }) {
+  // 出ている間は説明のポップを隠す（CSS の html[data-battle-shutter] .tip）。
+  // マップ → 戦闘の切り替えで作り直されても、付け外しが続くので途切れない。
+  useEffect(() => {
+    const root = document.documentElement
+    root.dataset.battleShutter = '1'
+    return () => { delete root.dataset.battleShutter }
+  }, [])
   return (
     <div className={`battle-shutter battle-shutter--${phase}`} aria-hidden="true" data-testid="battle-shutter">
       <div className="battle-shutter__half battle-shutter__half--left" />

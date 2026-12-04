@@ -187,6 +187,8 @@ describe('MapScreen', () => {
       // 移動の応答を待たずに閉じ始める。この時点ではまだマップ。
       expect(screen.getByTestId('battle-shutter')).toHaveClass('battle-shutter--closing')
       expect(screen.getByTestId('battle-shutter')).toHaveTextContent('BATTLE START')
+      // 出ている間は説明のポップを隠す印が付く（下の画面へのカーソルはシャッターが受け止める）。
+      expect(document.documentElement.dataset.battleShutter).toBe('1')
       await waitFor(() => expect(fetchMock.mock.calls.some(args => String(args[0]).includes('/runs/current/move'))).toBe(true))
       expect(screen.queryByTestId('battle-screen-stub')).toBeNull()
       // 閉じ切ったら、閉じたまま戦闘画面に替わる。
@@ -194,6 +196,7 @@ describe('MapScreen', () => {
       expect(screen.getByTestId('battle-shutter')).toHaveClass('battle-shutter--closed')
       // 読み込めているので、紋章を見せてから開いて消える。
       await waitFor(() => expect(screen.queryByTestId('battle-shutter')).toBeNull(), { timeout: 3000 })
+      expect(document.documentElement.dataset.battleShutter).toBeUndefined()
       expect(screen.getByTestId('battle-screen-stub')).toBeInTheDocument()
     } finally {
       battleStub.reportLoaded = false
