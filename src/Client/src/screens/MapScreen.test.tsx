@@ -6,11 +6,24 @@ import { MapScreen } from './MapScreen'
 
 // BattleScreen は本番 API (Catalog 等) を叩くので、MapScreen 単体テストでは
 // プレースホルダにモックして「フルスクリーン置換が起きる」ことだけ確認する。
-vi.mock('./BattleScreen', () => ({
-  BattleScreen: ({ accountId }: { accountId: string }) => (
-    <div data-testid="battle-screen-stub">battle:{accountId}</div>
-  ),
-}))
+// battleStub.reportLoaded を立てると、戦闘を読み込めた（state が届いた）ことを親へ知らせる。
+const battleStub = vi.hoisted(() => ({ reportLoaded: false }))
+vi.mock('./BattleScreen', async () => {
+  const { useEffect } = await import('react')
+  return {
+    BattleScreen: ({ accountId, onBattleStateChange }: {
+      accountId: string
+      onBattleStateChange?: (state: unknown) => void
+    }) => {
+      useEffect(() => {
+        if (battleStub.reportLoaded) {
+          onBattleStateChange?.({ allies: [], potions: ['', '', ''], ownedRelicIds: [] })
+        }
+      }, [onBattleStateChange])
+      return <div data-testid="battle-screen-stub">battle:{accountId}</div>
+    },
+  }
+})
 
 function sampleSnapshot(
   overrides: Partial<RunSnapshotDto['run']> = {},
@@ -155,6 +168,46 @@ describe('MapScreen', () => {
       String(args[0]).includes('/runs/current/move'),
     )!
     expect((moveCall[1] as RequestInit).body).toContain('"nodeId":1')
+  })
+
+  it('戦闘のマスを選ぶとすぐシャッターが閉じ始め、閉じ切ってから戦闘画面に替わり、読み込めたら開く', async () => {
+    battleStub.reportLoaded = true
+    try {
+      const afterMove = sampleSnapshot({ currentNodeId: 1, visitedNodeIds: [0, 1], activeBattle: sampleBattle() })
+      fetchMock.mockImplementation(async (url: unknown, init?: RequestInit) =>
+        String(url).endsWith('/runs/current') && (init?.method ?? 'GET') === 'GET'
+          ? new Response(JSON.stringify(afterMove), { status: 200, headers: { 'Content-Type': 'application/json' } })
+          : new Response(null, { status: 204 }))
+      render(
+        <AccountProvider>
+          <MapScreen snapshot={sampleSnapshot()} onExitToMenu={() => {}} onAbandon={() => {}} />
+        </AccountProvider>,
+      )
+      fireEvent.click(screen.getByTestId('map-node-1'))
+      // 移動の応答を待たずに閉じ始める。この時点ではまだマップ。
+      expect(screen.getByTestId('battle-shutter')).toHaveClass('battle-shutter--closing')
+      expect(screen.getByTestId('battle-shutter')).toHaveTextContent('BATTLE START')
+      await waitFor(() => expect(fetchMock.mock.calls.some(args => String(args[0]).includes('/runs/current/move'))).toBe(true))
+      expect(screen.queryByTestId('battle-screen-stub')).toBeNull()
+      // 閉じ切ったら、閉じたまま戦闘画面に替わる。
+      await waitFor(() => expect(screen.getByTestId('battle-screen-stub')).toBeInTheDocument(), { timeout: 2000 })
+      expect(screen.getByTestId('battle-shutter')).toHaveClass('battle-shutter--closed')
+      // 読み込めているので、紋章を見せてから開いて消える。
+      await waitFor(() => expect(screen.queryByTestId('battle-shutter')).toBeNull(), { timeout: 3000 })
+      expect(screen.getByTestId('battle-screen-stub')).toBeInTheDocument()
+    } finally {
+      battleStub.reportLoaded = false
+    }
+  }, 8000)
+
+  it('続きから（既に戦闘中で開いた時）はシャッターなしで戦闘画面を出す', () => {
+    render(
+      <AccountProvider>
+        <MapScreen snapshot={sampleSnapshot({ activeBattle: sampleBattle() })} onExitToMenu={() => {}} onAbandon={() => {}} />
+      </AccountProvider>,
+    )
+    expect(screen.getByTestId('battle-screen-stub')).toBeInTheDocument()
+    expect(screen.queryByTestId('battle-shutter')).toBeNull()
   })
 
   it('opens in-game menu when gear icon is clicked', () => {

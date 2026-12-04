@@ -1,0 +1,129 @@
+/* 戦闘開始の画面転換（BattleStartShutter）。チュートリアルと通常の戦闘で共通（2026-12-04〜）。 */
+/*
+ * 左右から重い扉（シャッター）が勢いよく閉じ、合わさった瞬間に継ぎ目が光って少し揺れる。
+ * 閉じている間に中央へ「BATTLE START」の紋章が出て、裏で戦闘画面に切り替え（読み込みもこの間に済ませ）てから、紋章が消えて扉が開く。
+ * 閉じる 900ms（うち合わさるまで 680ms）＋ 止め 900ms ＋ 開く 800ms（BattleStartShutter.tsx の BATTLE_SHUTTER_* と合わせる）。
+ */
+.battle-shutter {
+  /* 画面（.app-stage）全体を覆う。マップ → 戦闘のように画面が切り替わっても同じ範囲に出る。 */
+  position: fixed;
+  inset: 0;
+  z-index: 8950;
+  overflow: hidden;
+  pointer-events: none;
+}
+.battle-shutter--closing { animation: battle-shutter-impact 240ms linear 680ms both; }
+.battle-shutter__half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  background:
+    linear-gradient(180deg, rgba(255, 220, 160, .08) 0 2px, transparent 2px calc(100% - 2px), rgba(0, 0, 0, .5) calc(100% - 2px)),
+    repeating-linear-gradient(180deg, transparent 0 58px, rgba(0, 0, 0, .35) 58px 61px, rgba(224, 181, 106, .14) 61px 62px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, #2c1b0d, #0d0805);
+}
+.battle-shutter__half--left {
+  left: 0;
+  border-right: 4px solid #e0b56a;
+  box-shadow: inset -10px 0 18px rgba(0, 0, 0, .6), 8px 0 22px rgba(224, 181, 106, .5);
+}
+.battle-shutter__half--right {
+  right: 0;
+  border-left: 4px solid #e0b56a;
+  box-shadow: inset 10px 0 18px rgba(0, 0, 0, .6), -8px 0 22px rgba(224, 181, 106, .5);
+}
+/* 閉じる: 加速して合わさり、少し跳ね返って止まる。 */
+.battle-shutter--closing .battle-shutter__half--left { animation: battle-shutter-close-left 900ms cubic-bezier(.5, 0, .75, .3) both; }
+.battle-shutter--closing .battle-shutter__half--right { animation: battle-shutter-close-right 900ms cubic-bezier(.5, 0, .75, .3) both; }
+/* 開く: 紋章が消えてから、勢いよく開いてゆっくり止まる。 */
+.battle-shutter--opening .battle-shutter__half--left { animation: battle-shutter-open-left 680ms cubic-bezier(.3, .6, .2, 1) 120ms both; }
+.battle-shutter--opening .battle-shutter__half--right { animation: battle-shutter-open-right 680ms cubic-bezier(.3, .6, .2, 1) 120ms both; }
+@keyframes battle-shutter-close-left {
+  0% { transform: translateX(-100%); }
+  75% { transform: translateX(0); animation-timing-function: ease-out; }
+  85% { transform: translateX(-1.6%); animation-timing-function: ease-in; }
+  100% { transform: translateX(0); }
+}
+@keyframes battle-shutter-close-right {
+  0% { transform: translateX(100%); }
+  75% { transform: translateX(0); animation-timing-function: ease-out; }
+  85% { transform: translateX(1.6%); animation-timing-function: ease-in; }
+  100% { transform: translateX(0); }
+}
+@keyframes battle-shutter-open-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+@keyframes battle-shutter-open-right {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+@keyframes battle-shutter-impact {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(0, 5px); }
+  45% { transform: translate(0, -3px); }
+  70% { transform: translate(0, 2px); }
+}
+/* 合わさった継ぎ目の光。 */
+.battle-shutter__seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 6px;
+  margin-left: -3px;
+  background: linear-gradient(180deg, transparent, #fff6dc 30%, #fff6dc 70%, transparent);
+  box-shadow: 0 0 22px 8px rgba(255, 214, 140, .8), 0 0 60px 20px rgba(255, 190, 80, .35);
+  opacity: 0;
+}
+.battle-shutter--closing .battle-shutter__seam { animation: battle-shutter-seam 1000ms ease-out 660ms both; }
+.battle-shutter--opening .battle-shutter__seam { opacity: 0; }
+@keyframes battle-shutter-seam {
+  0% { opacity: 0; transform: scaleY(.2); }
+  12% { opacity: 1; transform: scaleY(1); }
+  100% { opacity: .35; transform: scaleY(1); }
+}
+/* 中央の紋章。 */
+.battle-shutter__emblem {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 34px;
+  transform: translate(-50%, -50%);
+  border-top: 2px solid #e0b56a;
+  border-bottom: 2px solid #e0b56a;
+  background: linear-gradient(90deg, rgba(10, 6, 3, 0), rgba(10, 6, 3, .92) 18%, rgba(10, 6, 3, .92) 82%, rgba(10, 6, 3, 0));
+  color: #ffe2a6;
+  font-family: var(--font-label, var(--font-body));
+  font-size: 46px;
+  letter-spacing: 14px;
+  text-shadow: 0 2px 0 #000, 0 0 18px rgba(255, 214, 140, .7);
+  white-space: nowrap;
+  opacity: 0;
+}
+.battle-shutter__emblem i {
+  font-style: normal;
+  font-size: 22px;
+  color: #e0b56a;
+  letter-spacing: 0;
+}
+.battle-shutter--closing .battle-shutter__emblem { animation: battle-shutter-emblem-in 380ms cubic-bezier(.2, 1.4, .4, 1) 900ms both; }
+.battle-shutter--opening .battle-shutter__emblem { animation: battle-shutter-emblem-out 180ms ease-in both; }
+@keyframes battle-shutter-emblem-in {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(1.8); letter-spacing: 40px; }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); letter-spacing: 14px; }
+}
+@keyframes battle-shutter-emblem-out {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(.85); }
+}
+
+/* 閉じたまま（マップから戦闘画面へ切り替わって作り直された時など）。閉じる動きをやり直さず、閉じ切った形で出す。 */
+.battle-shutter--closed .battle-shutter__half { transform: translateX(0); }
+.battle-shutter--closed .battle-shutter__seam { opacity: .35; }
+.battle-shutter--closed .battle-shutter__emblem { opacity: 1; }

@@ -26,6 +26,14 @@ import { useAccount } from '../context/AccountContext'
 import { useRelicCatalog } from '../hooks/useRelicCatalog'
 import { Button } from '../components/Button'
 import { TopBar } from '../components/TopBar'
+import {
+  BATTLE_SHUTTER_CLOSE_MS,
+  BATTLE_SHUTTER_HOLD_MS,
+  BATTLE_SHUTTER_OPEN_MS,
+  BattleStartShutter,
+  type BattleShutterPhase,
+} from '../components/BattleStartShutter'
+import { usePresentationSettings } from '../presentation'
 import { BattleScreen } from './BattleScreen'
 import { RewardPopup } from './RewardPopup'
 import { InGameMenuScreen } from './InGameMenuScreen'
@@ -45,6 +53,8 @@ type Props = {
 }
 
 const SHOP_MESSAGE_MS = 2500
+/** 戦闘開始のシャッターを閉じたまま、読み込みを待つ最長の時間。これを過ぎたら開く。 */
+const BATTLE_SHUTTER_GIVE_UP_MS = 10000
 const MAX_ROW = 16
 
 const TILE_IMG_SRC: Record<TileKind, string> = {
@@ -137,6 +147,9 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   const [actStartRelicDismissed, setActStartRelicDismissed] = useState(false)
   const [travel, setTravel] = useState<{ fromId: number; toId: number } | null>(null)
   const [busyLabel, setBusyLabel] = useState<string | null>(null)
+  // 戦闘開始の画面転換（シャッター）。閉じている間に戦闘の読み込みを済ませ、読み込めたら開く（2026-12-04〜）。
+  // closedAt は閉じ切った時刻（紋章を読ませる最短の時間を数える起点）。
+  const [battleIntro, setBattleIntro] = useState<{ phase: BattleShutterPhase; closedAt: number } | null>(null)
   const [pendingFinish, setPendingFinish] = useState<
     | { kind: 'gameover'; result: RunResultDto; cause: 'hp' }
     | { kind: 'abandon'; result: RunResultDto | null }
@@ -367,6 +380,64 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     }, 1000)
     return () => window.clearInterval(id)
   }, [activeBattleKey])
+
+  // ---- 戦闘開始の画面転換（シャッター） ----
+  // 新しく始まった戦闘は、シャッターが閉じ切ってから戦闘画面に切り替え、裏で読み込みを済ませて開く。
+  // 開いた画面（続きから・マップの覗き見から戻る）で既に戦闘中なら、シャッターなしでそのまま出す。
+  const { effectiveMotionLevel } = usePresentationSettings()
+  const shutterEnabled = effectiveMotionLevel !== 'off'
+  const [shownBattleKey, setShownBattleKey] = useState<string | null>(activeBattleKey)
+  const startBattleIntro = useCallback(() => {
+    setBattleIntro(current => current ?? { phase: 'closing', closedAt: 0 })
+  }, [])
+  // 新しい戦闘が始まった（マスへの移動・イベントの戦闘など）: まだ閉じていなければ閉じ始める。
+  useEffect(() => {
+    if (activeBattleKey === null || activeBattleKey === shownBattleKey) return
+    if (!shutterEnabled) {
+      setShownBattleKey(activeBattleKey)
+      return
+    }
+    startBattleIntro()
+  }, [activeBattleKey, shownBattleKey, shutterEnabled, startBattleIntro])
+  // 閉じる動きが終わったら「閉じた」にする。
+  const introPhase = battleIntro?.phase ?? null
+  useEffect(() => {
+    if (introPhase !== 'closing') return
+    const t = window.setTimeout(() => {
+      setBattleIntro(current => current?.phase === 'closing'
+        ? { phase: 'closed', closedAt: performance.now() }
+        : current)
+    }, BATTLE_SHUTTER_CLOSE_MS)
+    return () => window.clearTimeout(t)
+  }, [introPhase])
+  // 閉じている間に戦闘画面へ切り替える。
+  useEffect(() => {
+    if (introPhase !== 'closed') return
+    if (activeBattleKey !== null && activeBattleKey !== shownBattleKey) setShownBattleKey(activeBattleKey)
+  }, [introPhase, activeBattleKey, shownBattleKey])
+  // 戦闘を読み込めたら（または戦闘にならなかったら）、紋章を読める間を取ってから開く。
+  // 読み込みが返ってこない時も、閉じたままにならないよう一定時間で開く（戦闘画面の「準備中」と失敗の文が見える）。
+  const battleLoaded = activeBattleKey !== null && activeBattleKey === shownBattleKey && livefBattleState !== null
+  const noBattleAfterMove = activeBattleKey === null && !busy
+  useEffect(() => {
+    if (introPhase !== 'closed' || !battleIntro) return
+    const elapsed = performance.now() - battleIntro.closedAt
+    const ready = battleLoaded || noBattleAfterMove
+    const waitMs = ready
+      ? Math.max(0, BATTLE_SHUTTER_HOLD_MS - elapsed)
+      : Math.max(0, BATTLE_SHUTTER_GIVE_UP_MS - elapsed)
+    const t = window.setTimeout(() => {
+      setBattleIntro(current => current?.phase === 'closed' ? { ...current, phase: 'opening' } : current)
+    }, waitMs)
+    return () => window.clearTimeout(t)
+  }, [introPhase, battleIntro, battleLoaded, noBattleAfterMove])
+  useEffect(() => {
+    if (introPhase !== 'opening') return
+    const t = window.setTimeout(() => setBattleIntro(null), BATTLE_SHUTTER_OPEN_MS)
+    return () => window.clearTimeout(t)
+  }, [introPhase])
+  const battleShutter = battleIntro ? <BattleStartShutter phase={battleIntro.phase} /> : null
+
   const activeReward = snap.run.activeReward
   const activeMerchant = snap.run.activeMerchant
   const activeEvent = snap.run.activeEvent
@@ -483,6 +554,9 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     setBusy(true)
     setBusyLabel(`${nodeTooltipFor(n.kind, null)}へ移動中…`)
     setTravel({ fromId: currentNode.id, toId: n.id })
+    // 戦闘のマスは、移動の応答を待たずにシャッターを閉じ始める（移動と戦闘の読み込みを演出の裏で済ませる）。
+    // 不明のマスは戦闘になると分かった時点で閉じ始める。
+    if (shutterEnabled && (n.kind === 'Enemy' || n.kind === 'Elite' || n.kind === 'Boss')) startBattleIntro()
     try {
       if (activeReward) {
         await proceedReward(accountId, elapsedSeconds())
@@ -676,7 +750,8 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   // peekMap=true のときは戦闘中でもマップ表示にスイッチ (BattleScreen の MAP
   // ボタンから peek 切替で再帰的に来る)。Server 側の戦闘 session は維持される
   // ので peek 解除で BattleScreen に戻ると getBattle で復元される。
-  if (activeBattle && accountId && !peekMap) {
+  // 新しく始まった戦闘は、シャッターが閉じ切るまでマップのまま（shownBattleKey が追いつくまで）。
+  if (activeBattle && accountId && !peekMap && activeBattleKey === shownBattleKey) {
     // playSeconds に battleTicks を加算した snapshot を渡し、TopBar timer が
     // 切替で reset しないようにする (ユーザ要望)。
     const snapWithTickedTime = {
@@ -704,6 +779,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
           onOpenMenu={toggleMenu}
         />
         {menuNode}
+        {battleShutter}
       </>
     )
   }
@@ -717,6 +793,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   const liveRelics = livefBattleState?.ownedRelicIds ?? snap.run.relics
   return (
       <main className="map-screen">
+        {battleShutter}
         <TopBar
           currentHp={liveHp}
           maxHp={liveMaxHp}

@@ -2,6 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { setBattleRunSlot } from '../api/client'
 import { finishTutorial, startTutorial } from '../api/tutorial'
 import type { BattleStateDto, RunSnapshotDto } from '../api/types'
+import {
+  BATTLE_SHUTTER_CLOSE_MS,
+  BATTLE_SHUTTER_HOLD_MS,
+  BATTLE_SHUTTER_OPEN_MS,
+  BattleStartShutter,
+} from '../components/BattleStartShutter'
 import { CardArtHeroProvider } from '../components/CardArtOwner'
 import { useDialogue, type DialogueScene } from '../dialogue'
 import {
@@ -29,10 +35,6 @@ import './TutorialBattleScreen.css'
 
 /** 反応の台詞を帯に出しておく時間（ms）。 */
 const REACTION_MS = 2600
-/** はじまりの会話から戦闘画面へ切り替える演出（シャッターが閉じる・開く）の長さ（ms）。 */
-const SHUTTER_CLOSE_MS = 900
-const SHUTTER_HOLD_MS = 900
-const SHUTTER_OPEN_MS = 800
 /** 始めた時、背景が暗がりから浮かび上がってからつかさが登場するまで（ms。CSS の tutorial-backdrop-in と合わせる）。 */
 const BACKDROP_FADE_MS = 1100
 /** 戦闘画面の上に開く一覧などのウインドウ（会話の層は除く）。開いている間は帯と注目表示を隠す。 */
@@ -224,11 +226,11 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       // 画面転換: シャッターを閉じ、裏で戦闘画面に切り替えてから開く。
       setInputBlocked(true)
       setShutter('closing')
-      await sleep(SHUTTER_CLOSE_MS)
+      await sleep(BATTLE_SHUTTER_CLOSE_MS)
       setBattleShown(true)
-      await sleep(SHUTTER_HOLD_MS)
+      await sleep(BATTLE_SHUTTER_HOLD_MS)
       setShutter('opening')
-      await sleep(SHUTTER_OPEN_MS)
+      await sleep(BATTLE_SHUTTER_OPEN_MS)
       setShutter(null)
       await waitIdle(() => true)
       setInputBlocked(false)
@@ -290,14 +292,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
         <div className="tutorial-battle__backdrop" aria-hidden="true" />
       )}
       {inputBlocked && <div className="tutorial-battle__blocker" aria-hidden="true" data-testid="tutorial-blocker" />}
-      {shutter && (
-        <div className={`tutorial-shutter tutorial-shutter--${shutter}`} aria-hidden="true">
-          <div className="tutorial-shutter__half tutorial-shutter__half--left" />
-          <div className="tutorial-shutter__half tutorial-shutter__half--right" />
-          <div className="tutorial-shutter__seam" />
-          <div className="tutorial-shutter__emblem"><i>◆</i>BATTLE<i>◆</i></div>
-        </div>
-      )}
+      {shutter && <BattleStartShutter phase={shutter} />}
       {focus && !listWindowOpen && <TutorialSpotlight selector={focus.selector} mode={focus.mode} />}
     </div>
   )
