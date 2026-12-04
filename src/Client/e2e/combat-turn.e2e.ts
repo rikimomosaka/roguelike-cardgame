@@ -682,7 +682,7 @@ test('two queued card attacks display and resolve as two real browser hits', asy
 
   const heroIntent = page.locator('.battle__side--player .intent__seg--attack')
   await expect(heroIntent.locator('.intent__scope-label')).toHaveText('SINGLE')
-  await expect(heroIntent.locator('.intent__hit-count')).toHaveText('(2HIT)')
+  await expect(heroIntent.locator('.intent__hit-count')).toHaveText('2HIT')
   const displayedTotal = Number(await heroIntent.locator('.intent__num').innerText())
   // The rebuilt starter pool's cheapest pair is 攻撃の基本6 + 抜き打ち4.
   expect(displayedTotal).toBeGreaterThanOrEqual(10)

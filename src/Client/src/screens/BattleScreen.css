@@ -1253,6 +1253,9 @@ html[data-flash='off'] .battle__slot.is-blocked::before {
   font-family: var(--font-body);
   font-size: 26px;
   font-variant-numeric: tabular-nums;
+  /* 数字には .intent の字間を付けない（隣の敵の枠と重ならないよう幅を詰める）。 */
+  letter-spacing: 0;
+  line-height: 1;
 }
 
 /* Why: 攻撃 chip 内で 通常/ランダム/全体 を色分ける。 */
@@ -1263,7 +1266,7 @@ html[data-flash='off'] .battle__slot.is-blocked::before {
 .intent__nums {
   display: inline-flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 2px;
   font-family: var(--font-body);
   font-size: 26px;
@@ -1272,7 +1275,10 @@ html[data-flash='off'] .battle__slot.is-blocked::before {
 .intent__scope-row {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  /* アイコンの絵に余白があるので、数字との間は詰める（2 桁でも隣の敵の枠と重ならない幅に収める）。 */
+  gap: 0;
+  /* 1 行の高さはアイコン（32px）に固定。行数が同じなら枠の高さも同じになる。 */
+  height: 32px;
 }
 .intent__scope-meta {
   width: max-content;
@@ -1305,21 +1311,24 @@ html[data-flash='off'] .battle__slot.is-blocked::before {
 .intent__scope-summary {
   display: inline-flex;
   align-items: center;
-  gap: 1px;
+  gap: 2px;
 }
 .intent__scope-summary > .intent__num {
   line-height: 1;
 }
 .intent__seg {
-  display: inline-flex; align-items: center; gap: 4px;
+  display: inline-flex; align-items: center; gap: 2px;
   cursor: help;
 }
+/* 攻撃範囲ごとの行（.intent__scope-row）以外の 1 行も、アイコンの高さに固定する。 */
+.intent__seg:not(.intent__seg--attack-scopes) { height: 32px; }
 
 /* Why: 複数 intent を & なしで連続表示する。隣接 segment 間に少しだけ余白。
    ボックス撤廃に伴い padding も削除。 */
 .intent--row {
   flex-direction: column;
-  align-items: flex-start;
+  /* 文字の少ない行（補助のアイコンだけ等）も枠の中央に置く。 */
+  align-items: center;
   gap: 2px;
 }
 
@@ -3285,7 +3294,7 @@ html[data-motion='off'] .slot-aura::after {
 .battle__side--enemy .intent {
   border: 10px solid transparent;
   border-image: url('/assets/ui/enemy/intent_plate.png') 5 fill / 10px / 0 stretch;
-  padding: 0 4px;
+  padding: 0;
   image-rendering: pixelated;
 }
 
@@ -3315,7 +3324,7 @@ html[data-motion='off'] .slot-aura::after {
   border-image-slice: 5 fill;
   border-image-width: 10px;
   border-image-repeat: stretch;
-  padding: 0 4px;
+  padding: 0;
   image-rendering: pixelated;
 }
 

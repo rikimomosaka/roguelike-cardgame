@@ -694,7 +694,7 @@ function IntentSegment({
                   >
                     {formatAttackScopeLabel(segment.scope)}
                   </span>
-                  <span className="intent__hit-count">({segment.hits}HIT)</span>
+                  <span className="intent__hit-count">{segment.hits}HIT</span>
                 </span>
               </span>
             </span>
