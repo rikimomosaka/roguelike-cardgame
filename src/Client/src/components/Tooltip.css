@@ -257,3 +257,6 @@
   display: block;
   margin-top: 8px;
 }
+
+/* 手札のカードをドラッグしている間は説明を出さない（カードや相手に重なって邪魔になる）。2026-12-04〜。 */
+html[data-card-dragging] .tip { display: none; }

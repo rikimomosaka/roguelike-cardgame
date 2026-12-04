@@ -38,6 +38,8 @@ export type PotionCatalogEntry = {
   usableOutsideBattle: boolean
   description: string
   usesPerTurn?: number
+  /** 対象を選んで使うポーションの側。対象を取らなければ null。 */
+  targetSide?: 'Enemy' | 'Ally' | null
 }
 
 export type CardCatalog = Record<string, CardCatalogEntry>

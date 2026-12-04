@@ -55,7 +55,8 @@ import type {
   RunResultDto,
   RunSnapshotDto,
 } from '../api/types'
-import { useCardCatalog } from '../hooks/useCardCatalog'
+import { useCardCatalog, usePotionCatalog } from '../hooks/useCardCatalog'
+import { PotionAimOverlay, toLocalPoint } from './battleScreen/PotionAimOverlay'
 import { refreshCardCatalogIfMissing, resolveCardName } from '../api/catalog'
 import { useCharacterCatalog } from '../hooks/useCharacterCatalog'
 import { useEnemyCatalog } from '../hooks/useEnemyCatalog'
@@ -1508,6 +1509,16 @@ type HandCardProps = {
   leavingMode?: 'discard' | 'exhaust'
   /** 親が DOM 要素を識別 (rect 計測) するための callback。 */
   onCardElement?: (el: HTMLDivElement | null) => void
+  /**
+   * ドラッグ中の位置（画面座標）。親はその位置のキャラを対象にする（2026-12-04〜）。
+   * キャラの上にいれば true を返す（カードを小さくして相手を見えるようにする）。
+   */
+  onDragMove?: (clientX: number, clientY: number) => boolean
+  /**
+   * ドラッグを離した時。inPlayZone = 使う位置まで持ち上げた。playable = 今使える。
+   * 親は通ったキャラを対象に確定し、使える時はカードを使う。
+   */
+  onDragDrop?: (inPlayZone: boolean, playable: boolean) => void
   /** Why: 同じカードが <PlayingCard> overlay で表示されている間は手札側を
    *  非表示にする (visibility: hidden で fan layout 維持)。重複表示防止。 */
   hidden?: boolean
@@ -1612,6 +1623,8 @@ function HandCard({
   leaveDy,
   leavingMode,
   onCardElement,
+  onDragMove,
+  onDragDrop,
   hidden,
   interactionLocked = false,
 }: HandCardProps) {
@@ -1626,6 +1639,8 @@ function HandCard({
     pointerId: number
     startX: number
     startY: number
+    /** 舞台の拡大率（画面の px → 舞台の px）。 */
+    scale: number
     moved: boolean
   } | null>(null)
   const suppressNextClickRef = useRef(false)
@@ -1722,19 +1737,30 @@ function HandCard({
     return () => onCardElement(null)
   }, [cardEl, onCardElement])
 
+  // ドラッグ中に親が再描画しても（対象の表示など）ドラッグが切れないよう、最新の処理は ref から呼ぶ。
+  const latestRef = useRef({ activateCard, showFailedAttempt, onDragMove, onDragDrop, playable: !!onClick })
+  useLayoutEffect(() => {
+    latestRef.current = { activateCard, showFailedAttempt, onDragMove, onDragDrop, playable: !!onClick }
+  })
+  const draggable = !!onClick || (!!card.unavailableReason && !interactionLocked)
+
   useEffect(() => {
-    if (!cardEl || (!onClick && (!card.unavailableReason || interactionLocked)) || leaving || hidden) return
+    if (!cardEl || !draggable || leaving || hidden) return
     const resetDragVisual = () => {
       cardEl.classList.remove('is-dragging')
+      cardEl.classList.remove('is-over-target')
+      delete document.documentElement.dataset.cardDragging
       cardEl.style.removeProperty('--drag-x')
       cardEl.style.removeProperty('--drag-y')
     }
     const onPointerDown = (event: PointerEvent) => {
       if (event.button !== 0) return
+      const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-scale')) || 1
       dragRef.current = {
         pointerId: event.pointerId,
         startX: event.clientX,
         startY: event.clientY,
+        scale,
         moved: false,
       }
       // Synthetic accessibility/E2E PointerEvents do not have an active
@@ -1752,18 +1778,24 @@ function HandCard({
     const onPointerMove = (event: PointerEvent) => {
       const drag = dragRef.current
       if (!drag || drag.pointerId !== event.pointerId) return
-      const dx = Math.max(-180, Math.min(180, event.clientX - drag.startX))
-      const dy = Math.max(-220, Math.min(34, event.clientY - drag.startY))
+      // 画面のどこへでも動かせる（2026-12-04〜。以前は中央付近に制限していた）。
+      // カーソルにぴったり付いてくるよう、画面の px を舞台の px に直す。
+      const dx = (event.clientX - drag.startX) / drag.scale
+      const dy = (event.clientY - drag.startY) / drag.scale
       if (Math.abs(dx) + Math.abs(dy) > 8) drag.moved = true
       cardEl.style.setProperty('--drag-x', `${dx}px`)
       cardEl.style.setProperty('--drag-y', `${dy}px`)
-      if (Math.abs(dx) + Math.abs(dy) > 8) event.preventDefault()
+      if (drag.moved) {
+        document.documentElement.dataset.cardDragging = '1'
+        const overTarget = latestRef.current.onDragMove?.(event.clientX, event.clientY) ?? false
+        cardEl.classList.toggle('is-over-target', overTarget)
+        event.preventDefault()
+      }
     }
     const finishPointer = (event: PointerEvent) => {
       const drag = dragRef.current
       if (!drag || drag.pointerId !== event.pointerId) return
-      const dx = event.clientX - drag.startX
-      const dy = event.clientY - drag.startY
+      const dy = (event.clientY - drag.startY) / drag.scale
       dragRef.current = null
       resetDragVisual()
       if (drag.moved) {
@@ -1772,8 +1804,14 @@ function HandCard({
         suppressNextClickRef.current = true
         window.setTimeout(() => { suppressNextClickRef.current = false }, 0)
       }
-      if (dy <= -82 && Math.abs(dx) <= 210) {
-        activateCard()
+      // 手札から上へ持ち上げて離したら使う（左右はどこでもよい）。
+      const inPlayZone = drag.moved && dy <= -82
+      const latest = latestRef.current
+      if (latest.onDragDrop && drag.moved) {
+        latest.onDragDrop(inPlayZone, latest.playable)
+        if (inPlayZone && !latest.playable) latest.showFailedAttempt()
+      } else if (inPlayZone) {
+        latest.activateCard()
       }
     }
     const cancelPointer = (event: PointerEvent) => {
@@ -1793,7 +1831,7 @@ function HandCard({
       cardEl.removeEventListener('pointerup', finishPointer)
       cardEl.removeEventListener('pointercancel', cancelPointer)
     }
-  }, [activateCard, card.unavailableReason, cardEl, hidden, interactionLocked, leaving, onClick])
+  }, [cardEl, draggable, hidden, leaving])
 
   const handleCardClick: MouseEventHandler<HTMLDivElement> | undefined =
     (onClick || (card.unavailableReason && !interactionLocked))
@@ -2301,6 +2339,10 @@ export function BattleScreen({
     void playSe(selectSe(cue, seed))
   }, [playSe])
   const [state, setState] = useState<BattleStateDto | null>(null)
+  // 直前のコマンドで受け取った最新の状態。対象を決めてすぐカード・ポーションを使う時（ドラッグ・狙い）は、
+  // 再描画を待たずに次のコマンドを送るので、行動の番号（actionRevision）はここから読む。
+  const latestStateRef = useRef<BattleStateDto | null>(null)
+  useLayoutEffect(() => { latestStateRef.current = state }, [state])
   const [replayView, setReplayView] = useState<BattleReplayViewState | null>(null)
   const [replayActionCard, setReplayActionCard] = useState<ReplayActionCardState | null>(null)
   const [reenactCard, setReenactCard] = useState<ReenactCardState | null>(null)
@@ -2500,6 +2542,24 @@ export function BattleScreen({
   const discardPileRef = useRef<HTMLButtonElement | null>(null)
   const exhaustPileRef = useRef<HTMLButtonElement | null>(null)
   const handWrapRef = useRef<HTMLDivElement | null>(null)
+  // 対象の当たり判定（ドラッグ・ポーションの狙い）に使う、味方・敵の側の枠。
+  const battleScreenRef = useRef<HTMLDivElement | null>(null)
+  const { catalog: potionCatalog } = usePotionCatalog()
+  const allySideRef = useRef<HTMLDivElement | null>(null)
+  const enemySideRef = useRef<HTMLDivElement | null>(null)
+  // ドラッグ中・ポーションで狙っている間に「通った」キャラ。離した時・使った時にサーバーの対象へ確定する。
+  const [aimTarget, setAimTarget] = useState<{ side: ActorSide; index: number } | null>(null)
+  const aimTargetRef = useRef<{ side: ActorSide; index: number } | null>(null)
+  // 対象を取るポーションを「使う」にした後、相手をクリックするまでの狙い（2026-12-04〜）。
+  const [potionAim, setPotionAim] = useState<{
+    potionIndex: number
+    potionId: string
+    side: ActorSide
+    /** 投げ始めの位置（舞台の座標。ポーションの枠の中心）。 */
+    from: { x: number; y: number }
+    /** カーソルの位置（舞台の座標）。 */
+    to: { x: number; y: number }
+  } | null>(null)
 
   // Why: 多段階 play アニメ (centering → holding → leaving) の transient state。
   //  state.hand から消えても LeavingHand とは別ルートで管理し、Stage 1/2/3 を
@@ -4537,8 +4597,8 @@ export function BattleScreen({
             actorInstanceId: participant.actorInstanceId,
           }
         : {}),
-      ...(state?.actionRevision !== undefined
-        ? { expectedRevision: state.actionRevision }
+      ...((latestStateRef.current ?? state)?.actionRevision !== undefined
+        ? { expectedRevision: (latestStateRef.current ?? state)!.actionRevision }
         : {}),
     }
   }
@@ -4856,6 +4916,103 @@ export function BattleScreen({
     void handleSetTarget(side, index)
   }
 
+  /** 画面の位置にいるキャラ（対象にできるもの）。sides で側を絞る。 */
+  function hitTestTarget(
+    clientX: number,
+    clientY: number,
+    sides: ReadonlyArray<ActorSide> = ['Enemy', 'Ally'],
+  ): { side: ActorSide; index: number } | null {
+    for (const side of sides) {
+      const container = side === 'Enemy' ? enemySideRef.current : allySideRef.current
+      if (!container) continue
+      const actors = side === 'Enemy' ? displayedState.enemies : displayedState.allies
+      const currentIndex = side === 'Enemy' ? displayedState.targetEnemyIndex : displayedState.targetAllyIndex
+      const currentId = currentIndex !== null && currentIndex !== undefined
+        ? actors[currentIndex]?.instanceId ?? null
+        : null
+      const picked = pickTargetAtPoint(readTargetRegions(container), clientX, clientY, currentId)
+      if (!picked) continue
+      const index = actors.findIndex(actor => actor.instanceId === picked)
+      if (index >= 0) return { side, index }
+    }
+    return null
+  }
+
+  function updateAimTarget(next: { side: ActorSide; index: number } | null) {
+    const prev = aimTargetRef.current
+    if (prev?.side === next?.side && prev?.index === next?.index) return
+    aimTargetRef.current = next
+    setAimTarget(next)
+  }
+
+  /** 狙っていたキャラをサーバーの対象に確定する（今の対象と同じなら何もしない）。 */
+  async function commitAimTarget(target: { side: ActorSide; index: number } | null) {
+    if (!target) return
+    const currentIndex = target.side === 'Enemy' ? displayedState.targetEnemyIndex : displayedState.targetAllyIndex
+    if (currentIndex === target.index) return
+    await handleSetTarget(target.side, target.index)
+  }
+
+  /** 手札のカードをドラッグ中。通ったキャラを対象として表示する（クリックで選ぶのと同じ）。 */
+  function handleCardDragMove(clientX: number, clientY: number): boolean {
+    const hit = hitTestTarget(clientX, clientY)
+    // 通ったキャラは、離れても対象のまま（最後に通ったキャラ）。
+    if (hit) updateAimTarget(hit)
+    return hit !== null
+  }
+
+  /** 手札のカードを離した。通ったキャラを対象に確定し、持ち上げていれば使う。 */
+  async function handleCardDragDrop(handIndex: number, inPlayZone: boolean, playable: boolean) {
+    const target = aimTargetRef.current
+    await commitAimTarget(target)
+    updateAimTarget(null)
+    if (inPlayZone && playable) await handlePlayCard(handIndex)
+  }
+
+  /** ポーションの「使う」。対象を取るものは、相手をクリックするまで狙う。 */
+  function handleRequestPotion(potionIndex: number) {
+    const potionId = displayedState.potions[potionIndex]
+    const side = potionId ? potionCatalog?.[potionId]?.targetSide ?? null : null
+    if (!potionId || !side) {
+      void handleUsePotion(potionIndex)
+      return
+    }
+    const root = battleScreenRef.current
+    const slotEl = root?.querySelectorAll<HTMLElement>('.topbar__potions .potion-slot')[potionIndex] ?? null
+    const slotRect = slotEl?.getBoundingClientRect()
+    const from = root && slotRect
+      ? toLocalPoint(root, slotRect.left + slotRect.width / 2, slotRect.top + slotRect.height / 2)
+      : { x: 0, y: 0 }
+    updateAimTarget(null)
+    setPotionAim({ potionIndex, potionId, side, from, to: { x: from.x + 40, y: from.y + 60 } })
+  }
+
+  function cancelPotionAim() {
+    setPotionAim(null)
+    updateAimTarget(null)
+  }
+
+  function handlePotionAimMove(clientX: number, clientY: number, local: { x: number; y: number }) {
+    if (!potionAim) return
+    setPotionAim({ ...potionAim, to: local })
+    // ポーションは対象の側のキャラだけを狙える。カーソルの下にいる間だけ対象として表示する。
+    updateAimTarget(hitTestTarget(clientX, clientY, [potionAim.side]))
+  }
+
+  async function handlePotionAimPick(clientX: number, clientY: number) {
+    if (!potionAim) return
+    const aim = potionAim
+    const hit = hitTestTarget(clientX, clientY, [aim.side])
+    setPotionAim(null)
+    if (!hit) {
+      updateAimTarget(null)
+      return
+    }
+    await commitAimTarget(hit)
+    updateAimTarget(null)
+    await handleUsePotion(aim.potionIndex)
+  }
+
   async function handleSetTarget(side: ActorSide, slotIndex: number) {
     const commandParticipant = state ? findPrimaryParticipant(state) : null
     const newState = await withBusy(() =>
@@ -4865,7 +5022,10 @@ export function BattleScreen({
         ...commandContext('set-target', commandParticipant),
       }),
     )
-    if (newState) setState(newState)
+    if (newState) {
+      latestStateRef.current = newState
+      setState(newState)
+    }
   }
 
   // 撃破の点滅: 表示上の HP が 0 になったキャラを、消える前に DEATH_BLINK_MS だけ点滅させる。
@@ -5245,7 +5405,7 @@ export function BattleScreen({
   return (
     // 敵の行動を再生している間は、敵カード（専用イラスト無し）にその敵のドット絵を出す。
     <CardArtOwnerProvider owner={enemyCardArtOwner}>
-    <div className="battle-screen">
+    <div className="battle-screen" ref={battleScreenRef}>
       {/* Why: ユーザ要望「上のバーは map 画面のものをそのまま」。
           HP は live battle override (heroHp.cur)、potion 操作は battle 内で
           discard 不可なので onDiscardPotion は no-op。
@@ -5264,7 +5424,7 @@ export function BattleScreen({
         onUsePotion={
           interactionsDisabled
             ? () => { /* lockdown: pendingCardPlay / busy / animating 中は無視 */ }
-            : (i) => void handleUsePotion(i)
+            : (i) => handleRequestPotion(i)
         }
         onOpenMenu={onOpenMenu ?? (() => {})}
         menuActive={menuOpen ?? false}
@@ -5327,6 +5487,7 @@ export function BattleScreen({
           ) : null}
           <div className="battle__chars">
             <div
+              ref={allySideRef}
               className="battle__side battle__side--player"
               onClick={event => handleSideTargetClick('Ally', event)}
             >
@@ -5343,7 +5504,8 @@ export function BattleScreen({
                   : -1
                 const isTargeted =
                   actorArrayIndex >= 0 &&
-                  displayedState.targetAllyIndex === actorArrayIndex
+                  (aimTarget ? aimTarget.side === 'Ally' && aimTarget.index === actorArrayIndex
+                    : displayedState.targetAllyIndex === actorArrayIndex)
                 // Why: hero クリックは「targetAllyIndex を hero (slot 0) に
                 // 戻す」操作として有効化する。召喚 ally を選択した後に hero へ
                 // 戻せない不具合への対応。targetEnemyIndex も同時にクリアして
@@ -5410,6 +5572,7 @@ export function BattleScreen({
               })}
             </div>
             <div
+              ref={enemySideRef}
               className="battle__side battle__side--enemy"
               onClick={event => handleSideTargetClick('Enemy', event)}
             >
@@ -5421,7 +5584,8 @@ export function BattleScreen({
                   : -1
                 const isTargeted =
                   actorArrayIndex >= 0 &&
-                  displayedState.targetEnemyIndex === actorArrayIndex
+                  (aimTarget ? aimTarget.side === 'Enemy' && aimTarget.index === actorArrayIndex
+                    : displayedState.targetEnemyIndex === actorArrayIndex)
                 const onClick =
                   c.occupied && actorArrayIndex >= 0 && !interactionsDisabled
                     ? () => void handleSetTarget('Enemy', actorArrayIndex)
@@ -5668,6 +5832,10 @@ export function BattleScreen({
                         : () => void handlePlayCard(i)
                     }
                     interactionLocked={interactionsDisabled}
+                    onDragMove={interactionsDisabled ? undefined : handleCardDragMove}
+                    onDragDrop={interactionsDisabled
+                      ? undefined
+                      : (inPlayZone, playable) => void handleCardDragDrop(i, inPlayZone, playable)}
                     onCardElement={(el) => {
                       if (!inst) return
                       if (el) {
@@ -5981,6 +6149,18 @@ export function BattleScreen({
           })}
         </div>
       )}
+      {potionAim && !interactionsDisabled ? (
+        <PotionAimOverlay
+          potionId={potionAim.potionId}
+          side={potionAim.side === 'Enemy' ? 'Enemy' : 'Ally'}
+          from={potionAim.from}
+          to={potionAim.to}
+          overTarget={aimTarget !== null}
+          onMove={handlePotionAimMove}
+          onPick={(x, y) => void handlePotionAimPick(x, y)}
+          onCancel={cancelPotionAim}
+        />
+      ) : null}
       </div>
     </CardArtOwnerProvider>
   )

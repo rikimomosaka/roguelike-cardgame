@@ -42,7 +42,9 @@ public sealed class CatalogController : ControllerBase
         int Rarity,
         bool UsableOutsideBattle,
         string Description,
-        int UsesPerTurn = 0);
+        int UsesPerTurn = 0,
+        // 対象を選んで使うポーションの側（"Enemy" / "Ally"）。対象を取らなければ null。
+        string? TargetSide = null);
 
     public sealed record EnemyCatalogEntryDto(
         string Id,
@@ -163,7 +165,8 @@ public sealed class CatalogController : ControllerBase
                 (int)def.Rarity,
                 def.IsUsableOutsideBattle,
                 DescribePotionEffects(def),
-                def.UsesPerTurn);
+                def.UsesPerTurn,
+                def.TargetSide?.ToString());
         }
         return Ok(result);
     }

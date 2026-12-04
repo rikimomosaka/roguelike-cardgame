@@ -2422,6 +2422,19 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
   box-shadow: 0 0 24px rgba(255, 213, 79, .68), 0 14px 22px rgba(0,0,0,.62);
 }
 
+/* ドラッグ中にキャラの上を通っている時は、カードを小さく・少し透かして相手（対象の印）を見せる。 */
+.hand > .card.is-dragging.is-over-target,
+.hand > .card.is-dragging.is-over-target:hover {
+  transform:
+    translate(
+      calc(var(--fan-x, 0px) + var(--drag-x, 0px)),
+      calc(var(--fan-y, 0px) + var(--drag-y, 0px))
+    )
+    rotate(0deg)
+    scale(0.62);
+  opacity: 0.82;
+}
+
 .hand-card-unavailable {
   position: absolute;
   z-index: 150;
