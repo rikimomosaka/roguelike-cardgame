@@ -3441,6 +3441,57 @@ html[data-motion='off'] .battle__slot.has-phase:not(.has-aura):not(.is-targeted)
 
 html[data-motion='reduced'] .hand > .card.is-augmenting { animation-duration: 500ms; }
 
+/* 山札・捨札・除外のカードへの刻印（BattleScreen の EngraveShowState、2026-12-04〜）。
+   その山から中央へ出て、手札と同じ光り方（card-augment-glow）で刻印され、元の山へ戻る。
+   複数枚は横に並べて同時に見せる。 */
+.engrave-show {
+  position: fixed;
+  top: var(--engrave-from-y, 656px);
+  left: var(--engrave-from-x, 1216px);
+  z-index: 210;
+  display: flex;
+  gap: 14px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(-12deg) scale(0.3);
+  transition:
+    top 320ms cubic-bezier(0.2, 0.8, 0.3, 1.05),
+    left 320ms cubic-bezier(0.2, 0.8, 0.3, 1.05),
+    transform 320ms cubic-bezier(0.2, 0.8, 0.3, 1.05),
+    opacity 200ms ease-out;
+  will-change: transform, opacity;
+}
+.engrave-show[data-engrave-stage="holding"] {
+  top: 50%;
+  left: 50%;
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(var(--engrave-scale, 1.6));
+}
+.engrave-show[data-engrave-stage="leaving"] {
+  top: var(--engrave-from-y, 656px);
+  left: var(--engrave-from-x, 1216px);
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(12deg) scale(0.3);
+  transition:
+    top 300ms cubic-bezier(.55, .02, .8, .38),
+    left 300ms cubic-bezier(.55, .02, .8, .38),
+    transform 300ms cubic-bezier(.55, .02, .8, .38),
+    opacity 300ms ease-in;
+}
+/* 除外は除外の山で小さくなって消える（使ったカードの除外と同じ向きの回転）。 */
+.engrave-show[data-engrave-pile="exhaust"][data-engrave-stage="leaving"] {
+  transform: translate(-50%, -50%) rotate(360deg) scale(0.12);
+}
+.engrave-show__card.is-augmenting {
+  animation: card-augment-glow 1000ms ease-in-out;
+}
+html[data-motion='reduced'] .engrave-show {
+  transition-property: opacity;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(var(--engrave-scale, 1.6));
+}
+
 /* 攪乱: 頭上で回る混乱の輪。輪（楕円の線）の上を星が 3 つ回る。位置と大きさは disruptionHaloStyle。
    星は「横の往復」と「縦の往復」を半周期ずらして重ねて楕円を描く（i が横、b が縦）。 */
 .slot-disruption-halo {

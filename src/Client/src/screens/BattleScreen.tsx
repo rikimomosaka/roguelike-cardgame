@@ -453,6 +453,10 @@ const SKILL_RELEASE_RATIO = 5 / 8
 /** カードに能力（双究など）が付くときの光の長さ。半分の時点で付与後の見た目に差し替える。 */
 /** カードに能力が付く光の長さ。CSS の card-augment-glow と同じ。 */
 const CARD_AUGMENT_GLOW_MS = 1000
+/** 山札・捨札・除外への刻印: 山から中央へ出る・刻印後に読ませる・山へ戻るまでの長さ。 */
+const ENGRAVE_SHOW_ARRIVE_MS = 320
+const ENGRAVE_SHOW_READ_MS = 420
+const ENGRAVE_SHOW_LEAVE_MS = 300
 /** 光が最大（文字が読めない）の間に見た目を差し替える時点（全体に対する割合）。 */
 const CARD_AUGMENT_SWAP_RATIO = 0.45
 /**
@@ -867,6 +871,33 @@ type ReenactCardState = {
   contingencyEffect?: string
   /** 残光による再実行（残像・光の斬撃・「残光」の札で見せる）。count は「1/3」のような何回目か（無ければ空）。 */
   afterimage?: { count: string }
+}
+
+/**
+ * 手札以外（山札・捨札・除外）のカードへの刻印の演出（2026-12-04〜）。
+ * その山から画面中央へカードが出て、手札への刻印と同じ光り方で刻印され、元の山へ戻る。
+ * 何枚もまとめて刻印された時は横に並べて同時に見せる。
+ */
+type EngraveShowState = {
+  id: string
+  pile: 'draw' | 'discard' | 'exhaust'
+  cards: { key: string; before: HandCardDemo; after: HandCardDemo }[]
+  stage: 'appearing' | 'holding' | 'leaving'
+  /** 光っている間（手札の is-augmenting と同じ光）。 */
+  glowMs: number | null
+  /** 光が最大になって、付与後の見た目に差し替えたか。 */
+  swapped: boolean
+  fromX: number
+  fromY: number
+}
+
+/** 刻印の演出で中央に並べるカードの拡大率（枚数が多いほど小さくして画面に収める）。 */
+function engraveShowScale(count: number): number {
+  if (count <= 1) return 1.6
+  if (count === 2) return 1.4
+  if (count <= 4) return 1.1
+  if (count <= 6) return 0.85
+  return 0.7
 }
 
 /** 再実行の印（"afterimage:1/3" / "afterimage:continued"）から、残光の演出に出す回数を取り出す。残光でなければ null。 */
@@ -2346,6 +2377,7 @@ export function BattleScreen({
   const [replayView, setReplayView] = useState<BattleReplayViewState | null>(null)
   const [replayActionCard, setReplayActionCard] = useState<ReplayActionCardState | null>(null)
   const [reenactCard, setReenactCard] = useState<ReenactCardState | null>(null)
+  const [engraveShow, setEngraveShow] = useState<EngraveShowState | null>(null)
   const [replayActionInProgress, setReplayActionInProgress] = useState(false)
   const [replayActionBaseline, setReplayActionBaseline] = useState<BattleStateDto | null>(null)
   const replayAnimationTokenRef = useRef(0)
@@ -2988,6 +3020,7 @@ export function BattleScreen({
         setDamageOverlay({})
         setBlockOverlay({})
         setReenactCard(null)
+        setEngraveShow(null)
         clearCombatFeedback()
         setAnimating(false)
       }
@@ -3952,6 +3985,77 @@ export function BattleScreen({
                 clearTransientPresentation()
                 return
               }
+            }
+          }
+          // 山札・捨札・除外のカードへの刻印: その山から中央へ出して、光らせて刻印し、元の山へ戻す。
+          const shownPiles = pileBase
+          if (shownPiles && !presentationOnly && effectiveMotionLevel !== 'off') {
+            const finalCards = new Map<string, BattleCardInstanceDto>()
+            const collect = (cards: BattleCardInstanceDto[] | undefined) => {
+              for (const card of cards ?? []) finalCards.set(card.instanceId, card)
+            }
+            collect(resp.state.hand)
+            collect(resp.state.drawPile)
+            collect(resp.state.discardPile)
+            collect(resp.state.exhaustPile)
+            for (const participant of resp.state.participants ?? []) {
+              collect(participant.hand)
+              collect(participant.drawPile)
+              collect(participant.discardPile)
+              collect(participant.exhaustPile)
+            }
+            const pileOrder = [
+              ['discard', shownPiles.discardPile],
+              ['draw', shownPiles.drawPile],
+              ['exhaust', shownPiles.exhaustPile],
+            ] as const
+            for (const [pile, cards] of pileOrder) {
+              const targets = cards.filter(card =>
+                augmentedIds.includes(card.instanceId) && !handCardRefs.current.has(card.instanceId))
+              if (targets.length === 0) continue
+              const demo = (card: BattleCardInstanceDto) => toHandCardDemo(card, cardCatalog, 99)
+              const showId = `engrave:${pile}:${steps[i].event.order}`
+              const origin = pile === 'draw'
+                ? pileCenter(drawPileRef.current, { x: 64, y: 656 })
+                : pile === 'exhaust'
+                  ? pileCenter(exhaustPileRef.current, { x: 1216, y: 558 })
+                  : pileCenter(discardPileRef.current, { x: 1216, y: 656 })
+              const glowMs = Math.max(1, Math.round(CARD_AUGMENT_GLOW_MS * motionScale / playbackSpeed))
+              setEngraveShow({
+                id: showId,
+                pile,
+                cards: targets.map(card => ({
+                  key: card.instanceId,
+                  before: demo(card),
+                  after: demo(finalCards.get(card.instanceId) ?? card),
+                })),
+                stage: 'appearing',
+                glowMs: null,
+                swapped: false,
+                fromX: origin.x,
+                fromY: origin.y,
+              })
+              const update = (patch: Partial<EngraveShowState>) =>
+                setEngraveShow(current => current?.id === showId ? { ...current, ...patch } : current)
+              // 山から中央へ → 光って刻印（光が最大の間に差し替え）→ 少し読ませる → 元の山へ。
+              if (!await waitForPresentation(16)) { clearTransientPresentation(); return }
+              update({ stage: 'holding' })
+              if (!await waitForPresentation(ENGRAVE_SHOW_ARRIVE_MS)) { clearTransientPresentation(); return }
+              update({ glowMs })
+              if (!await waitForPresentation(CARD_AUGMENT_GLOW_MS * CARD_AUGMENT_SWAP_RATIO)) {
+                clearTransientPresentation()
+                return
+              }
+              update({ swapped: true })
+              if (!await waitForPresentation(CARD_AUGMENT_GLOW_MS * (1 - CARD_AUGMENT_SWAP_RATIO))) {
+                clearTransientPresentation()
+                return
+              }
+              update({ glowMs: null })
+              if (!await waitForPresentation(ENGRAVE_SHOW_READ_MS)) { clearTransientPresentation(); return }
+              update({ stage: 'leaving' })
+              if (!await waitForPresentation(ENGRAVE_SHOW_LEAVE_MS)) { clearTransientPresentation(); return }
+              setEngraveShow(current => current?.id === showId ? null : current)
             }
           }
           i = j
@@ -6088,6 +6192,34 @@ export function BattleScreen({
               </span>
             </>
           ) : null}
+        </div>
+      )}
+      {engraveShow && (
+        <div
+          key={engraveShow.id}
+          className="engrave-show"
+          data-engrave-pile={engraveShow.pile}
+          data-engrave-stage={engraveShow.stage}
+          style={{
+            '--engrave-from-x': `${engraveShow.fromX}px`,
+            '--engrave-from-y': `${engraveShow.fromY}px`,
+            '--engrave-scale': engraveShowScale(engraveShow.cards.length),
+          } as CSSProperties}
+          aria-hidden="true"
+        >
+          {engraveShow.cards.map(card => (
+            <div
+              key={card.key}
+              className={`engrave-show__card${engraveShow.glowMs !== null ? ' is-augmenting' : ''}`}
+              style={engraveShow.glowMs !== null ? { animationDuration: `${engraveShow.glowMs}ms` } : undefined}
+            >
+              <BattleCardVisual
+                card={engraveShow.swapped ? card.after : card.before}
+                detailsDisabled
+                ariaHidden
+              />
+            </div>
+          ))}
         </div>
       )}
       {/* Why: 山札補充 (discard → draw) の弧アーチ演出。fixed overlay で
