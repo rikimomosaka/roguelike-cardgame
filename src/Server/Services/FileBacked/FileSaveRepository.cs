@@ -119,7 +119,7 @@ public sealed class FileSaveRepository : ISaveRepository
         {
             var path = PathFor(accountId);
             var backup = BackupPathFor(accountId);
-            await RetryOnSharingConflictAsync(() =>
+            await FileSharing.RetryOnConflictAsync(() =>
             {
                 if (File.Exists(path)) File.Delete(path);
                 if (File.Exists(backup)) File.Delete(backup);
@@ -138,7 +138,7 @@ public sealed class FileSaveRepository : ISaveRepository
     private static async Task<RunState?> TryReadValidAsync(string path, CancellationToken ct)
     {
         if (!File.Exists(path)) return null;
-        var json = await ReadSharedAsync(path, ct);
+        var json = await FileSharing.ReadAllTextOrNullAsync(path, ct);
         if (json is null) return null;
         try
         {
@@ -160,7 +160,7 @@ public sealed class FileSaveRepository : ISaveRepository
         try
         {
             await WriteDurableUtf8Async(tempPath, json, ct);
-            await RetryOnSharingConflictAsync(() =>
+            await FileSharing.RetryOnConflictAsync(() =>
             {
                 if (File.Exists(finalPath))
                     File.Replace(tempPath, finalPath, backupPath, ignoreMetadataErrors: true);
@@ -183,7 +183,7 @@ public sealed class FileSaveRepository : ISaveRepository
         try
         {
             await WriteDurableUtf8Async(tempPath, json, ct);
-            await RetryOnSharingConflictAsync(() =>
+            await FileSharing.RetryOnConflictAsync(() =>
             {
                 if (File.Exists(finalPath))
                     File.Replace(tempPath, finalPath, destinationBackupFileName: null, ignoreMetadataErrors: true);
@@ -194,64 +194,6 @@ public sealed class FileSaveRepository : ISaveRepository
         finally
         {
             TryDeleteTemp(tempPath);
-        }
-    }
-
-    /// <summary>やり直しの待ち時間（ミリ秒）。合わせて 0.6 秒ほど。</summary>
-    private static readonly int[] RetryDelaysMs = { 10, 20, 40, 80, 150, 300 };
-
-    /// <summary>
-    /// ファイルの置き換えを、ほかの処理とぶつかった時（共有違反）だけ少し待ってやり直す。
-    /// Windows では、同じファイルを誰かが開いている間は置き換えが失敗する。画面の読み直しと戦闘終了の確定が
-    /// 同時に来た時や、ウイルス対策・索引作成がファイルを一瞬開いた時に起き、やり直さないとそのまま 500 になっていた
-    /// （戦闘終了の確定で起きると、戦闘画面から先へ進めなくなる。2026-12-06）。
-    /// </summary>
-    private static async Task RetryOnSharingConflictAsync(Action action, CancellationToken ct)
-    {
-        for (int attempt = 0; ; attempt++)
-        {
-            try
-            {
-                action();
-                return;
-            }
-            catch (Exception ex) when (
-                (ex is IOException or UnauthorizedAccessException) && attempt < RetryDelaysMs.Length)
-            {
-                await Task.Delay(RetryDelaysMs[attempt], ct);
-            }
-        }
-    }
-
-    /// <summary>
-    /// 読み込み。開いている間もほかの処理が置き換え・削除できる開き方にする（読み込みが書き込みを失敗させない）。
-    /// 置き換えの最中で一瞬開けない・見つからない時は、少し待ってやり直す。無くなっていたら null。
-    /// </summary>
-    private static async Task<string?> ReadSharedAsync(string path, CancellationToken ct)
-    {
-        for (int attempt = 0; ; attempt++)
-        {
-            try
-            {
-                await using var stream = new FileStream(
-                    path,
-                    FileMode.Open,
-                    FileAccess.Read,
-                    FileShare.ReadWrite | FileShare.Delete,
-                    bufferSize: 4096,
-                    options: FileOptions.Asynchronous | FileOptions.SequentialScan);
-                using var reader = new StreamReader(stream, Encoding.UTF8);
-                return await reader.ReadToEndAsync(ct);
-            }
-            catch (FileNotFoundException)
-            {
-                return null;
-            }
-            catch (Exception ex) when (
-                (ex is IOException or UnauthorizedAccessException) && attempt < RetryDelaysMs.Length)
-            {
-                await Task.Delay(RetryDelaysMs[attempt], ct);
-            }
         }
     }
 

@@ -31,9 +31,9 @@ public sealed class FileBestiaryRepository : IBestiaryRepository
     {
         AccountIdValidator.Validate(accountId);
         var path = PathFor(accountId);
-        if (!File.Exists(path)) return BestiaryState.Empty;
-        var json = await File.ReadAllTextAsync(path, Encoding.UTF8, ct);
-        return BestiaryStateSerializer.Deserialize(json);
+        // 読み込みは、同じ時に走る保存（置き換え）を失敗させない開き方にする。
+        var json = await FileSharing.ReadAllTextOrNullAsync(path, ct);
+        return json is null ? BestiaryState.Empty : BestiaryStateSerializer.Deserialize(json);
     }
 
     public async Task SaveAsync(string accountId, BestiaryState state, CancellationToken ct)
@@ -91,11 +91,14 @@ public sealed class FileBestiaryRepository : IBestiaryRepository
                 stream.Flush(flushToDisk: true);
             }
 
-            if (File.Exists(finalPath))
-                File.Replace(tempPath, finalPath, destinationBackupFileName: null,
-                    ignoreMetadataErrors: true);
-            else
-                File.Move(tempPath, finalPath);
+            await FileSharing.RetryOnConflictAsync(() =>
+            {
+                if (File.Exists(finalPath))
+                    File.Replace(tempPath, finalPath, destinationBackupFileName: null,
+                        ignoreMetadataErrors: true);
+                else
+                    File.Move(tempPath, finalPath);
+            }, ct);
         }
         finally
         {
