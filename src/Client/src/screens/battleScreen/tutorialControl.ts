@@ -7,6 +7,8 @@ export type TutorialBattleAction =
   | { kind: 'tactical' }
   | { kind: 'ultimate' }
   | { kind: 'potion'; potionId: string }
+  /** ポーションのメニューで「捨てる」を選んだ（戦闘中は捨てられない。チュートリアルでは一言返す）。 */
+  | { kind: 'discard-potion' }
 
 /**
  * 戦闘画面をチュートリアルとして動かすためのつなぎ（2026-12-01）。

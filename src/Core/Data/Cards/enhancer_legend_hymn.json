@@ -20,28 +20,32 @@
           {
             "action": "buff",
             "scope": "self",
-            "name": "strength",
-            "amount": 2
-          },
-          {
-            "action": "buff",
-            "scope": "self",
-            "name": "dexterity",
-            "amount": 2
+            "statusChanges": [
+              {
+                "name": "strength",
+                "amount": 2
+              },
+              {
+                "name": "dexterity",
+                "amount": 2
+              }
+            ]
           }
         ],
         "upgradedEffects": [
           {
             "action": "buff",
             "scope": "self",
-            "name": "strength",
-            "amount": 3
-          },
-          {
-            "action": "buff",
-            "scope": "self",
-            "name": "dexterity",
-            "amount": 3
+            "statusChanges": [
+              {
+                "name": "strength",
+                "amount": 3
+              },
+              {
+                "name": "dexterity",
+                "amount": 3
+              }
+            ]
           }
         ]
       }

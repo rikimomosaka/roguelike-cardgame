@@ -76,4 +76,17 @@ describe('チュートリアルの台本と操作待ち', () => {
     expect(focusSelector('ポーション')).toBe('.topbar__potions .potion-slot:not(.potion-slot--empty)')
     expect(focusSelector('手札の即応')).toBe('.hand [data-card-def="universal_common_immediate_response"]')
   })
+  it('ポーションを捨てようとすると、注意 → 別の言い方の注意 →「こら～！！！」の順で返す', () => {
+    const wait = TUTORIAL_WAITS['3-0b']
+    const at = (discardAttempts: number) => ({ mistakesHere: 0, mistakesTotal: 0, skillLater: false, discardAttempts })
+    const first = tutorialReaction(wait, 'discard-potion', at(0))
+    const second = tutorialReaction(wait, 'discard-potion', at(1))
+    const third = tutorialReaction(wait, 'discard-potion', at(2))
+    expect(first.text).toContain('捨てちゃだめ')
+    expect(second.text).toContain('捨てないでってば')
+    expect(second.text).not.toBe(first.text)
+    expect(third).toEqual({ text: TUTORIAL_SHOUT, shout: true })
+    // 4 回目からはまた最初から回す。ほかの操作待ちの時（カードを使う所）でも同じ台詞。
+    expect(tutorialReaction(TUTORIAL_WAITS['1-5'], 'discard-potion', at(3))).toEqual(first)
+  })
 })

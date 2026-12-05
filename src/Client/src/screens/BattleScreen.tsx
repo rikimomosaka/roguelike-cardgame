@@ -5752,7 +5752,10 @@ export function BattleScreen({
         potionUsesThisTurn={displayedState.potionUsesThisTurn}
         deck={snapshot.run.deck}
         relics={displayedState.ownedRelicIds}
-        onDiscardPotion={() => { /* battle 中は discard 不可 */ }}
+        onDiscardPotion={() => {
+          // battle 中は discard 不可。チュートリアルでは、つかさが止める。
+          tutorialRef.current?.allow({ kind: 'discard-potion' })
+        }}
         onUsePotion={
           interactionsDisabled
             ? () => { /* lockdown: pendingCardPlay / busy / animating 中は無視 */ }

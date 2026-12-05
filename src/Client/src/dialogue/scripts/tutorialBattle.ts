@@ -159,7 +159,14 @@ const ANGRY_REACTIONS: readonly ((label: string) => string)[] = [
 const SHOUT_FROM_TOTAL = 4
 export const TUTORIAL_SHOUT = 'こら～！！！'
 
-export type TutorialAttempt = 'card' | 'ready' | 'tactical' | 'ultimate' | 'potion'
+export type TutorialAttempt = 'card' | 'ready' | 'tactical' | 'ultimate' | 'potion' | 'discard-potion'
+
+/** ポーションを捨てようとした時の台詞（注意 → 別の言い方の注意 →「こら～！！！」の順で回す）。 */
+const DISCARD_POTION_REACTIONS: readonly TutorialReactionText[] = [
+  { text: 'わわっ、捨てちゃだめ〜！ ポーションは大事な回復なんだよ。' },
+  { text: 'もうっ、捨てないでってば〜！ もったいないでしょ！' },
+  { text: TUTORIAL_SHOUT, shout: true },
+]
 export type TutorialReactionText = { text: string; shout?: boolean }
 
 const SKILL_NAMES: Record<'tactical' | 'ultimate', string> = { tactical: '戦技', ultimate: '奥義' }
@@ -178,8 +185,13 @@ export function usedLaterInScript(currentRowId: string, kind: TutorialWait['kind
 export function tutorialReaction(
   wait: TutorialWait,
   attempted: TutorialAttempt,
-  { mistakesHere, mistakesTotal, skillLater }: { mistakesHere: number; mistakesTotal: number; skillLater: boolean },
+  { mistakesHere, mistakesTotal, skillLater, discardAttempts = 0 }: {
+    mistakesHere: number; mistakesTotal: number; skillLater: boolean
+    /** それまでにポーションを捨てようとした回数（チュートリアル全体）。 */
+    discardAttempts?: number
+  },
 ): TutorialReactionText {
+  if (attempted === 'discard-potion') return DISCARD_POTION_REACTIONS[discardAttempts % DISCARD_POTION_REACTIONS.length]
   const verb = wait.kind === 'ready' ? '押してね' : '使ってみて'
   if (mistakesTotal >= SHOUT_FROM_TOTAL) {
     const turn = (mistakesTotal - SHOUT_FROM_TOTAL) % 3

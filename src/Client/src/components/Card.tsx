@@ -10,7 +10,9 @@ import type { CardPoolClass } from '../api/catalog'
 import { cardArt, cardArtFull, cardFrame } from '../presentation/assets'
 import { AmbientScene } from './ambient/AmbientScene'
 import { legendaryCardScene } from './ambient/legendaryCardScenes'
-import { isEnemyCardId, OwnerCardArt, ownerArtTone, useCardArtHero, useCardArtOwner } from './CardArtOwner'
+import {
+  isEnemyCardId, isSharedBasicCardId, OwnerCardArt, ownerArtTone, useBasicCardFrameClass, useCardArtHero, useCardArtOwner,
+} from './CardArtOwner'
 import './Card.css'
 
 export type CardType = 'attack' | 'skill' | 'power' | 'curse' | 'status' | 'unit'
@@ -125,7 +127,10 @@ export function Card({
   onMouseEnter,
   onMouseLeave,
 }: Props) {
-  const frameAffiliation = resolveFrameAffiliation(type, poolClass, cardId)
+  // 全クラス共通の基本カードは、遊んでいるキャラのクラスの枠で出す（初期デッキの一覧でも、ラン中でも）。
+  const basicFrameClass = useBasicCardFrameClass()
+  const frameAffiliation = resolveFrameAffiliation(
+    type, isSharedBasicCardId(cardId) && basicFrameClass ? basicFrameClass : poolClass, cardId)
   const frameAffiliationLabel = FRAME_AFFILIATION_LABELS[frameAffiliation]
   const affiliationFrameSrc = cardFrame('affiliations', frameAffiliation)
   const typeFrameSrc = cardFrame('types', type)

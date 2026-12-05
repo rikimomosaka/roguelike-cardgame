@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
+import { peekCharacterCatalog, type CardPoolClass } from '../api/catalog'
 import { actorMetrics, actorSheet, type ActorKind } from '../presentation/assets'
 
 /**
@@ -25,9 +26,52 @@ export function useCardArtOwner(): CardArtOwner | null {
  * ラン中の画面（マップ・戦闘・報酬・結果）とキャラ選択・図鑑のデッキ一覧で Provider を置く。
  */
 const CardArtHeroContext = createContext<string | null>(null)
+/** 基本カード（攻撃の基本・防御の基本）の枠に使う、遊んでいるキャラのクラス。null はカード本来の枠（ユニバーサル）。 */
+const BasicCardFrameClassContext = createContext<CardPoolClass | null>(null)
 
-export function CardArtHeroProvider({ heroId, children }: { heroId: string | null | undefined; children: ReactNode }) {
-  return <CardArtHeroContext.Provider value={heroId ?? null}>{children}</CardArtHeroContext.Provider>
+/**
+ * frameBasics: 全クラス共通の基本カードを、このキャラのクラスの枠で出すか（2026-12-05〜。既定は出す）。
+ * 図鑑のカード一覧のように「誰のカードでもない」形で見せる所では false にして、ユニバーサルの枠のままにする。
+ */
+export function CardArtHeroProvider({ heroId, frameBasics = true, children }: {
+  heroId: string | null | undefined
+  frameBasics?: boolean
+  children: ReactNode
+}) {
+  const frameClass = frameBasics ? heroCardClass(heroId) : null
+  return (
+    <CardArtHeroContext.Provider value={heroId ?? null}>
+      <BasicCardFrameClassContext.Provider value={frameClass}>{children}</BasicCardFrameClassContext.Provider>
+    </CardArtHeroContext.Provider>
+  )
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useBasicCardFrameClass(): CardPoolClass | null {
+  return useContext(BasicCardFrameClassContext)
+}
+
+/** 全クラス共通の基本カード（攻撃の基本・防御の基本）か。 */
+// eslint-disable-next-line react-refresh/only-export-components
+export function isSharedBasicCardId(cardId: string | null | undefined): boolean {
+  return cardId === 'universal_basic_attack' || cardId === 'universal_basic_defense'
+}
+
+const HERO_CLASS_BY_PREFIX: Readonly<Record<string, CardPoolClass>> = {
+  striker: 'Striker', guardian: 'Guardian', tactician: 'Tactician', enhancer: 'Enhancer',
+}
+
+/**
+ * キャラ ID からクラス。読み込み済みのキャラ一覧にあればそれを使い、無ければ ID の頭（striker_ など）から決める
+ * （default = セラ、tutorial_tsukasa はストライカー）。
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function heroCardClass(heroId: string | null | undefined): CardPoolClass | null {
+  if (!heroId) return null
+  const fromCatalog = peekCharacterCatalog()?.[heroId]?.characterClass
+  if (fromCatalog) return fromCatalog
+  const prefix = heroId.split('_')[0]
+  return HERO_CLASS_BY_PREFIX[prefix] ?? 'Striker'
 }
 
 // eslint-disable-next-line react-refresh/only-export-components

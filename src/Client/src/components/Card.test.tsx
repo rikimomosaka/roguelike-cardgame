@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
+import { CardArtHeroProvider } from './CardArtOwner'
 import { Card } from './Card'
 import type { CardType } from './Card'
 import { TooltipHost } from './Tooltip'
@@ -84,6 +85,25 @@ describe('Card', () => {
         'src', '/assets/cards/frames/costs/universal.png',
       )
     }
+  })
+
+  it('全クラス共通の基本カードは、遊んでいるキャラのクラスの枠で出す（図鑑のようにキャラを決めない所ではユニバーサル）', () => {
+    const frameOf = (container: HTMLElement) => container.querySelector('.card')?.getAttribute('data-card-affiliation')
+    const basic = <Card {...baseProps} poolClass="Universal" cardId="universal_basic_attack" />
+
+    expect(frameOf(render(basic).container)).toBe('universal')
+    expect(frameOf(render(<CardArtHeroProvider heroId="default">{basic}</CardArtHeroProvider>).container)).toBe('striker')
+    expect(frameOf(render(<CardArtHeroProvider heroId="guardian_mireille">{basic}</CardArtHeroProvider>).container)).toBe('guardian')
+    expect(frameOf(render(<CardArtHeroProvider heroId="tutorial_tsukasa">{basic}</CardArtHeroProvider>).container)).toBe('striker')
+    expect(frameOf(render(
+      <CardArtHeroProvider heroId="tutorial_tsukasa" frameBasics={false}>{basic}</CardArtHeroProvider>,
+    ).container)).toBe('universal')
+    // ほかのユニバーサルのカードは、誰が使ってもユニバーサルの枠のまま。
+    expect(frameOf(render(
+      <CardArtHeroProvider heroId="guardian_mireille">
+        <Card {...baseProps} poolClass="Universal" cardId="universal_common_jab" />
+      </CardArtHeroProvider>,
+    ).container)).toBe('universal')
   })
 
   it('gives Curse its dedicated affiliation and type frames before pool resolution', () => {

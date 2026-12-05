@@ -86,6 +86,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
   const reactionTimerRef = useRef<number | null>(null)
   /** チュートリアル全体で指示以外の操作をした回数（5 回目から大きな「こら～！！！」が混ざる）。 */
   const mistakesTotalRef = useRef(0)
+  const discardAttemptsRef = useRef(0)
   /** 今出したい帯（一覧のウインドウが開いている間は隠し、閉じたら戻す）。 */
   const bandRef = useRef<{ text: string; shout?: boolean } | null>(null)
   const listWindowOpenRef = useRef(false)
@@ -151,6 +152,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       // 指示以外の操作: 使わせずに一言返す（帯の文を一時的に替える）。
       const attempted = action.kind === 'play-card' ? 'card' : action.kind
       const reaction = tutorialReaction(waiting.wait, attempted, {
+        discardAttempts: discardAttemptsRef.current,
         mistakesHere: waiting.mistakes,
         mistakesTotal: mistakesTotalRef.current,
         skillLater: attempted === 'tactical' || attempted === 'ultimate'
@@ -158,7 +160,9 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
           : false,
       })
       if (attempted === 'card') waiting.mistakes += 1
-      mistakesTotalRef.current += 1
+      // ポーションを捨てようとした回数は、ほかの間違いとは別に数える（専用の台詞を順番に出すため）。
+      if (attempted === 'discard-potion') discardAttemptsRef.current += 1
+      else mistakesTotalRef.current += 1
       setBand(reaction.shout ? reaction.text : `${TSUKASA.name}：${reaction.text}`, { shout: reaction.shout })
       if (reactionTimerRef.current !== null) window.clearTimeout(reactionTimerRef.current)
       reactionTimerRef.current = window.setTimeout(() => {

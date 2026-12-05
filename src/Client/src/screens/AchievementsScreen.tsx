@@ -308,7 +308,7 @@ const ArchiveCardCell = memo(function ArchiveCardCell({ id, code, disp, isDiscov
   artHero: string | null
 }) {
   return (
-    <CardArtHeroProvider heroId={artHero}>
+    <CardArtHeroProvider heroId={artHero} frameBasics={false}>
     <div
       className={'achievements__card-cell'
         + (isDiscovered ? '' : ' is-undiscovered')}
