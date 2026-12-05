@@ -10,7 +10,8 @@ test('account creation unlocks the first route after choosing an act-start relic
   await page.getByRole('button', { name: 'はじめから' }).click()
 
   await expect(page.getByRole('heading', { name: 'キャラクター選択' })).toBeVisible()
-  await page.locator('.character-pick__select').filter({ hasText: '残光剣士セラ' }).click()
+  // キャラの枠そのものが選択ボタン（押すと選択、もう一度で解除）。
+  await page.getByRole('button', { name: '残光剣士セラを選択', exact: true }).click()
   await page.getByRole('button', { name: 'このキャラクターで開始' }).click()
 
   const startNode = page.locator('[data-start-entry="true"]')

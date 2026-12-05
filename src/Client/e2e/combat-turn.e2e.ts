@@ -81,9 +81,8 @@ async function createRunAndEnterFirstBattle(
 
   await expect(page.getByRole('heading', { name: 'キャラクター選択' })).toBeVisible()
   await page.getByRole('tab', { name: new RegExp(`^${character.className}`) }).click()
-  await page.locator('.character-pick__select')
-    .filter({ hasText: character.characterName })
-    .click()
+  // キャラの枠そのものが選択ボタン（押すと選択、もう一度で解除）。
+  await page.getByRole('button', { name: `${character.characterName}を選択`, exact: true }).click()
   await page.getByRole('button', { name: 'このキャラクターで開始' }).click()
 
   // The current-location marker intentionally pulses, so Playwright's
