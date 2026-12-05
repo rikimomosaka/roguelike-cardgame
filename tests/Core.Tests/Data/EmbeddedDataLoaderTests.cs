@@ -38,8 +38,9 @@ public class EmbeddedDataLoaderTests
                 CardPoolRules.IsReward(card) && card.PoolClass == poolClass));
         }
         Assert.Equal(27, catalog.Cards.Values.Count(CardPoolRules.IsBasic));
-        // 呪い 3 枚（後悔・重荷・烙印）・ウィスプとその召喚カード（旧ストライク／防御は 2026-12-02 に削除）。
-        Assert.Equal(8, catalog.Cards.Values.Count(card =>
+        // 呪い 3 枚（後悔・重荷・烙印）・ウィスプとその召喚カード（旧ストライク／防御は 2026-12-02 に削除）、
+        // レジェンダリーのたたき台 5 枚（入手方法なし、2026-12-05）。
+        Assert.Equal(13, catalog.Cards.Values.Count(card =>
             card.EffectivePoolKinds.Count == 0 && !card.Id.StartsWith("enemy_", System.StringComparison.Ordinal)));
         // 敵の行動カードはトークンで、報酬・収集の対象外。
         foreach (var enemyCard in catalog.Cards.Values.Where(card =>

@@ -1,0 +1,50 @@
+{
+  "id": "striker_legend_peerless",
+  "code": "SXVLA01",
+  "name": "天下無双",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-05T00:00:00Z",
+      "label": "レジェンダリーのたたき台（入手方法なし）",
+      "spec": {
+        "rarity": 4,
+        "cardType": "Attack",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 20
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "strength",
+            "amount": 2
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 26
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "strength",
+            "amount": 2
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -26,6 +26,10 @@ export const RULES = [
   // 種類の枠とイラストの窓は tools/art-pipeline/gen-card-type-frames.mjs がコードで描く（原寸）。
   { key: 'cards/frames/types', mode: 'native', w: 112, h: 157, colors: 48 },
   { key: 'cards/frames/masks', mode: 'native', w: 112, h: 157, colors: 4 },
+  // レジェンダリーカードの枠（外の縁だけ。tools/art-pipeline/gen-legend-frames.mjs がコードで描く）。
+  { key: 'cards/frames/legend', mode: 'native', w: 112, h: 157, colors: 16 },
+  // レジェンダリーカードの全面の絵（カードと同じ 112×157。名前・説明文の下にも絵が続く）。
+  { key: 'cards/art-full', mode: 'native', w: 112, h: 157, colors: 64 },
   // カードイラスト（カードの絵の枠いっぱい。種類ごとの窓で見える範囲はいちばん広い所で x11–94, y12–68。どの種類でも見えるのは中央の x28–77, y19–63）。
   { key: 'cards/art', mode: 'pixelize', w: 106, h: 80, colors: 64, fit: 'cover' },
   // カードの背面（112×157。tools/art-pipeline/gen-card-back.mjs がコードで描く）。

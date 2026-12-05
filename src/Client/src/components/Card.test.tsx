@@ -586,4 +586,39 @@ describe('card description on touch devices', () => {
     walk(root)
     expect(missing).toEqual([])
   })
+
+  it('レジェンダリーで全面の絵があるカードは、全面の絵・外の縁だけの枠・光の演出で出す', () => {
+    const { container } = render(
+      <Card cardId="striker_legend_peerless" name="天下無双" cost={3} type="attack" rarity="l" poolClass="Striker" />,
+    )
+    const card = container.querySelector('.card')!
+    expect(card).toHaveClass('card--legendary')
+    expect(card.querySelector('.card__full-art > img')).toHaveAttribute('src', '/assets/cards/art-full/striker_legend_peerless.png')
+    // 枠はクラスの色の外の縁だけ。今までの所属の枠・窓の中だけの絵は使わない。
+    expect(card.querySelector('.card__legend-frame')).toHaveAttribute('src', '/assets/cards/frames/legend/striker.png')
+    expect(card.querySelector('.card__affiliation-frame')).toBeNull()
+    expect(card.querySelector('.card__illust')).toBeNull()
+    // 種類の見分けは今までの絵の枠のまま。
+    expect(card.querySelector('.card__type-frame')).toHaveAttribute('src', '/assets/cards/frames/types/attack.png')
+    // 絵の上に光・粒の演出（背景と同じ仕組み）と、走る光が重なる。
+    expect(card.querySelector('.card__full-art .ambient .ambient__glow')).not.toBeNull()
+    expect(card.querySelectorAll('.card__full-art .ambient__particle').length).toBeGreaterThan(0)
+    expect(card.querySelector('.card__legend-sheen')).not.toBeNull()
+  })
+
+  it('全面の絵が無いレジェンダリーと、レジェンダリー以外は、今までの見た目のまま', () => {
+    const { container } = render(
+      <>
+        <Card cardId="no_such_legend" name="仮" cost={1} type="skill" rarity="l" poolClass="Guardian" />
+        <Card cardId="striker_legend_peerless" name="仮" cost={1} type="attack" rarity="e" poolClass="Striker" />
+      </>,
+    )
+    expect(container.querySelector('.card--legendary')).toBeNull()
+    expect(container.querySelectorAll('.card__affiliation-frame')).toHaveLength(2)
+  })
+
+  it('レジェンダリーの名前は金色で、演出はゲーム内のモーション設定で止められる', () => {
+    expect(cardCss).toContain('.card--legendary .card__name {\n  color: var(--rarity-l);')
+    expect(cardCss).toContain("html[data-motion='off'] .card__legend-sheen { display: none; }")
+  })
 })

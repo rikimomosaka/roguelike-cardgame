@@ -49,7 +49,7 @@ export type SceneArtId = 'rest_fire' | 'rest_flame' | 'rest_heal' | 'rest_logs'
 export const sceneArt = (id: SceneArtId) => `${ROOT}/icons/scene/${id}.png`
 
 // ---- カード ----
-export type CardFramePart = 'affiliations' | 'types' | 'costs' | 'masks'
+export type CardFramePart = 'affiliations' | 'types' | 'costs' | 'masks' | 'legend'
 export const cardFrame = (part: CardFramePart, id: string) => `${ROOT}/cards/frames/${part}/${id}.png`
 
 // カードイラスト（106×80）。イラストの無いカードは null（仮表示のまま）。
@@ -64,6 +64,12 @@ export const cardArt = (cardId: string | null | undefined, heroId?: string | nul
   if (variant && CARD_ART_IDS.has(variant)) return `${ROOT}/cards/art/${variant}.png`
   return CARD_ART_IDS.has(cardId) ? `${ROOT}/cards/art/${cardId}.png` : null
 }
+
+/** レジェンダリーカードの全面の絵（112×157）がある ID。 */
+const CARD_ART_FULL_IDS: ReadonlySet<string> = new Set((actorAssets as { cardArtFull?: string[] }).cardArtFull ?? [])
+/** カード全面の絵（レジェンダリー）。無いカードは null（ふつうのカードの見た目で出す）。 */
+export const cardArtFull = (cardId: string | null | undefined): string | null =>
+  cardId && CARD_ART_FULL_IDS.has(cardId) ? `${ROOT}/cards/art-full/${cardId}.png` : null
 
 // ---- キャラクター ----
 export const DEFAULT_HERO_ID = 'default'

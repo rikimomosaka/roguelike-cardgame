@@ -1,0 +1,48 @@
+{
+  "id": "guardian_legend_bastion",
+  "code": "GXVLS01",
+  "name": "不落の城塞",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Guardian",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-05T00:00:00Z",
+      "label": "レジェンダリーのたたき台（入手方法なし）",
+      "spec": {
+        "rarity": 4,
+        "cardType": "Skill",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 30
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "fortify",
+            "amount": 10
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 38
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "fortify",
+            "amount": 14
+          }
+        ]
+      }
+    }
+  ]
+}

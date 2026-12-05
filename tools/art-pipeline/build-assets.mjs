@@ -186,7 +186,11 @@ fs.mkdirSync(path.dirname(GENERATED), { recursive: true })
 const sortKeys = (o) => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]]))
 // イラストのあるカード ID（無いカードは画像を読みに行かず、仮の表示にする）。
 const cardArt = pngs(path.join(OUT, 'cards/art')).map(f => f.replace(/\.png$/, ''))
-fs.writeFileSync(GENERATED, JSON.stringify({ actors: sortKeys(generated.actors), heroes: sortKeys(generated.heroes), cardArt }, null, 2) + '\n')
+// 全面の絵のあるカード ID（レジェンダリー）。
+const cardArtFull = fs.existsSync(path.join(OUT, 'cards/art-full'))
+  ? pngs(path.join(OUT, 'cards/art-full')).map(f => f.replace(/\.png$/, ''))
+  : []
+fs.writeFileSync(GENERATED, JSON.stringify({ actors: sortKeys(generated.actors), heroes: sortKeys(generated.heroes), cardArt, cardArtFull }, null, 2) + '\n')
 
 console.log(`built ${built} files`)
 if (failures.length) {

@@ -695,5 +695,12 @@
     "universal_rare_sweep",
     "universal_rare_sweeping_cut",
     "universal_rare_triple_thrust"
+  ],
+  "cardArtFull": [
+    "enhancer_legend_hymn",
+    "guardian_legend_bastion",
+    "striker_legend_peerless",
+    "tactician_legend_stratagem",
+    "universal_legend_golden_dawn"
   ]
 }

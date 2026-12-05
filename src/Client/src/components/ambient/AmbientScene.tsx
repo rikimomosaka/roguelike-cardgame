@@ -8,9 +8,14 @@ import './AmbientScene.css'
  * 元の絵のドット単位で光・粒・霧を置く（絵そのものは動かさない）。操作は受けない（pointer-events: none）。
  * モーション設定 off で停止（粒は消す）、reduced で周期 2 倍（AmbientScene.css）。
  */
-export function AmbientScene({ scene, className }: { scene: string | null | undefined; className?: string }) {
-  const def = scene ? AMBIENT_SCENES[scene] : undefined
-  const particles = useMemo(() => (def ? layoutParticles(scene!, def) : []), [scene, def])
+export function AmbientScene({ scene, definition, className }: {
+  scene: string | null | undefined
+  /** 場面の定義を直接渡す時（カードの絵の演出など、背景の一覧に無い物）。scene は粒の並びを決める名前として使う。 */
+  definition?: SceneDef
+  className?: string
+}) {
+  const def = definition ?? (scene ? AMBIENT_SCENES[scene] : undefined)
+  const particles = useMemo(() => (def ? layoutParticles(scene ?? '', def) : []), [scene, def])
   if (!def) return null
   const stageStyle = {
     '--w': def.width,

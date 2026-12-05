@@ -43,6 +43,8 @@
 | カードの背面 | `cards/back/` | 112×157 | ×1 | 32 | `default.png`。山札・墓地・デッキのアイコンはこの絵を小さく描き直したもの（§4.6） |
 | カード枠 | `cards/frames/<部位>/` | 112×157 | ×1 | 48 | カードの表示幅 112px に一致。マスクは 4 色、コスト台座は 28×28・16 色。種類の枠（`types`）とイラストの窓（`masks`）は `gen-card-type-frames.mjs` がコードで描く（[current-card-frame-system.md](current-card-frame-system.md)） |
 | カードイラスト | `cards/art/` | 106×80 | ×1 | 64 | ファイル名はカード ID。見える範囲は種類ごとの窓で変わる。いちばん広い所で x11–94・y12–68（§4.5） |
+| レジェンダリーの全面の絵 | `cards/art-full/` | 112×157 | ×1 | 64 | ファイル名はカード ID。カード全面に出す縦長の絵（§4.5.2） |
+| レジェンダリーの枠 | `cards/frames/legend/` | 112×157 | ×1 | 16 | クラス 4 種 + ユニバーサル。外の縁だけ（内側は透明）。`gen-legend-frames.mjs` がコードで描く（§4.5.2） |
 | キャラ専用UI | `ui/heroes/<id>/` | §4 | ×2 | 32 | |
 | 敵の汎用UI | `ui/enemy/` | §4 | ×2 | 32 | |
 | 共通UI | `ui/common/` | 部品ごと | ×2 | 32 | |
@@ -163,6 +165,26 @@
   2. `node tools/art-pipeline/card-art-preview.mjs --out art-work/review/x.png <id>:<種類>:<所属>:<候補のパス> ...` で実際の枠に重ねて比べる。
   3. `node tools/art-pipeline/compose-card-art.mjs <id>=<seed> ...` で採用した候補を `art/source/cards/art/` に置く（背景のカードはここで合成。横の `<id>.json` に採用した seed を記録）。
   4. `node tools/art-pipeline/build-assets.mjs cards/art`。
+
+### 4.5.2 レジェンダリーカードの見た目（2026-12-05〜、たたき台）
+
+- レジェンダリー（レア度 4）で全面の絵があるカードは、ふつうのカードと違う作りで出す（`Card` コンポーネントが自動で切り替える。全面の絵が無ければ今までの見た目）。
+  - **絵**: `art/source/cards/art-full/<カードID>.png`（112×157、カードと同じ大きさの縦長）。名前・説明文の下にも絵が続く。
+    文字を読めるように、名前の下と説明文の下だけ絵を少し暗くする（画面側で重ねる。絵には描き込まない）。
+  - **枠**: 今までの所属の枠は使わない。`cards/frames/legend/<所属>.png`（クラス 4 種 + ユニバーサル）の、いちばん外の縁だけ。
+    縁はクラスの色の帯と金の線、四隅に金の飾り。`node tools/art-pipeline/gen-legend-frames.mjs` がコードで描く。
+  - **種類の見分け**: 絵の枠（`cards/frames/types`）は今までの物をそのまま重ねる。絵は枠の外へはみ出してカード全体に広がる。
+  - **名前**: 金色（`--rarity-l`）。コストの台座は今までの物。
+- **動き**: 絵そのものは動かさず、光と粒を重ねて動いているように見せる（絵を何枚も描かない）。
+  - 背景（マップ・イベント・戦闘）と同じ仕組み（`AmbientScene`: 差し込む光・光のゆらぎ・漂う粒）を絵の上に重ねる。
+    カードごとの定義は `src/Client/src/components/ambient/legendaryCardScenes.ts`（座標は絵のドット単位。絵の光っている所に合わせる）。
+    定義の無いカードは、所属の色の既定の演出になる。背景と違って主役なので、光は背景より強くしてよい。
+  - ほかに、カードの上を斜めに走る光（数秒に一度）と、金の縁の明滅。
+  - ゲーム内の設定「モーション量」に従う（軽減でゆっくり、オフで停止）。
+- 絵の作り方: `node tools/art-pipeline/gen-legendary-art.mjs [カードID]`（PixelLab で 1 枚につき 4 案、`art-work/cardart/full_<ID>/`）→
+  選んだ物を `art/source/cards/art-full/<ID>.png` に置く → `node tools/art-pipeline/build-assets.mjs cards/art-full`。
+  主役は絵の枠の窓（x14–98・y33–90）に入るように、上寄りの中央に置く。誰を描くかの決まりは §4.5 と同じ。
+- 今あるレジェンダリーは、見た目を確かめるためのたたき台 5 枚（各クラス 1 枚 + ユニバーサル 1 枚）。入手方法はまだ無く、数値も仮。
 
 ### 4.5.1 敵カードの枠とイラスト（2026-11-28）
 

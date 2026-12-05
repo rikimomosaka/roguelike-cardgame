@@ -7,7 +7,9 @@ import { CardDesc } from './CardDesc'
 import { useCardCatalog } from '../hooks/useCardCatalog'
 import { useUnitCatalog } from '../hooks/useUnitCatalog'
 import type { CardPoolClass } from '../api/catalog'
-import { cardArt, cardFrame } from '../presentation/assets'
+import { cardArt, cardArtFull, cardFrame } from '../presentation/assets'
+import { AmbientScene } from './ambient/AmbientScene'
+import { legendaryCardScene } from './ambient/legendaryCardScenes'
 import { isEnemyCardId, OwnerCardArt, ownerArtTone, useCardArtHero, useCardArtOwner } from './CardArtOwner'
 import './Card.css'
 
@@ -128,6 +130,10 @@ export function Card({
   const affiliationFrameSrc = cardFrame('affiliations', frameAffiliation)
   const typeFrameSrc = cardFrame('types', type)
   const costFrameSrc = cardFrame('costs', frameAffiliation)
+  // レジェンダリーで全面の絵があるカードは、所属の枠・窓の絵の代わりに、全面の絵と外の縁だけの枠で出す。
+  const fullArtSrc = rarity === 'l' && frameAffiliation !== 'curse' && frameAffiliation !== 'enemy' && !art
+    ? cardArtFull(cardId)
+    : null
   const artSrc = cardArt(cardId, useCardArtHero())
   // 敵カードで専用のイラストが無い時は、持ち主の敵のドット絵を色付きの背景で出す。
   const artOwner = useCardArtOwner()
@@ -142,6 +148,7 @@ export function Card({
     `card--pool-${frameAffiliation}`,
     comboAuraActive && 'is-combo-continuing',
     selected && 'is-selected',
+    fullArtSrc && 'card--legendary',
     locked && 'is-locked',
     contingencyArmed && 'is-contingency-armed',
     className,
@@ -292,16 +299,27 @@ export function Card({
       onContextMenu={handleContextMenu}
       {...interactiveProps}
     >
-      <img
-        className="card__affiliation-frame"
-        src={affiliationFrameSrc}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-      />
-      <div className="card__illust" aria-hidden="true">
-        <div className="card__art-content">{art ?? ownerArt ?? (artSrc ? <img src={artSrc} alt="" draggable={false} /> : 'ILLUST')}</div>
-      </div>
+      {fullArtSrc ? (
+        // レジェンダリー: カード全面が絵。その上に光・粒の演出を重ね、名前と説明文の下だけ少し暗くする。
+        <div className="card__full-art" aria-hidden="true">
+          <img src={fullArtSrc} alt="" draggable={false} />
+          <AmbientScene scene={`card:${cardId}`} definition={legendaryCardScene(cardId, frameAffiliation, fullArtSrc)} />
+          <span className="card__full-art-shade" />
+        </div>
+      ) : (
+        <>
+          <img
+            className="card__affiliation-frame"
+            src={affiliationFrameSrc}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+          />
+          <div className="card__illust" aria-hidden="true">
+            <div className="card__art-content">{art ?? ownerArt ?? (artSrc ? <img src={artSrc} alt="" draggable={false} /> : 'ILLUST')}</div>
+          </div>
+        </>
+      )}
       <img
         className="card__type-frame"
         src={typeFrameSrc}
@@ -309,6 +327,18 @@ export function Card({
         aria-hidden="true"
         draggable={false}
       />
+      {fullArtSrc ? (
+        <>
+          <img
+            className="card__legend-frame"
+            src={cardFrame('legend', frameAffiliation)}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+          />
+          <span className="card__legend-sheen" aria-hidden="true"><i /></span>
+        </>
+      ) : null}
       {comboAuraActive ? (
         <span className="card__combo-aura" aria-hidden="true">
           <span className="card__combo-pulse" />
