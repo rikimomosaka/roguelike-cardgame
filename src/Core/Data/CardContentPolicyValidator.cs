@@ -43,7 +43,11 @@ internal static class CardContentPolicyValidator
         Action<string, string> fail)
     {
         string location = $"card '{card.Id}' {version}";
-        if (card.CardType is CardType.Attack or CardType.Skill &&
+        // レジェンダリーは型破りでよい（2026-12-05 決定）: 強さの歯止めの決まり（ドローは 1 ターン 1 回、バリア・復活は喪失つき）を掛けない。
+        // エンジンが動かせない書き方を弾く検査（下の能力の検査など）は、レジェンダリーにも掛ける。
+        bool exemptFromBalanceRules = card.Rarity == CardRarity.Legendary;
+        if (!exemptFromBalanceRules &&
+            card.CardType is CardType.Attack or CardType.Skill &&
             // ドローを刻印するカードも同じ扱い（刻印されたカードの側は制限しない。2026-11-30）。
             effects.Any(effect => effect.Action is "draw" or "drawCards"
                 || effect.AugmentEffect?.Action is "draw" or "drawCards") &&
@@ -57,7 +61,8 @@ internal static class CardContentPolicyValidator
             .Where(effect => effect.Action == "buff")
             .SelectMany(effect => effect.EffectiveStatusChanges())
             .Any(change => change.Name is "barrier" or "revive" && change.Amount > 0);
-        if (card.CardType is CardType.Attack or CardType.Skill &&
+        if (!exemptFromBalanceRules &&
+            card.CardType is CardType.Attack or CardType.Skill &&
             grantsDurableDefense &&
             !(keywords?.Contains("exhaust", StringComparer.Ordinal) ?? false))
         {

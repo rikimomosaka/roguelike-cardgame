@@ -136,6 +136,26 @@ public sealed class CardAbilityContentPolicyTests
         Assert.Contains("upgraded", errors[0], StringComparison.Ordinal);
     }
 
+    /// <summary>レジェンダリーは型破りでよい: 強さの歯止めの決まりを掛けない（同じ内容でもレアなら弾く）。</summary>
+    [Theory]
+    [InlineData(CardRarity.Rare, 2)]
+    [InlineData(CardRarity.Legendary, 0)]
+    public void Balance_rules_do_not_apply_to_legendary_cards(CardRarity rarity, int expectedErrors)
+    {
+        var card = Card(
+            CardType.Skill,
+            Array.Empty<CardAbilityDefinition>(),
+            new[]
+            {
+                new CardEffect("buff", EffectScope.Self, null, 1, Name: "barrier"),
+                new CardEffect("drawCards", EffectScope.Self, null, 2),
+            }) with { Rarity = rarity, UpgradedEffects = null };
+
+        var errors = Validate(card);
+
+        Assert.Equal(expectedErrors, errors.Count(e => e.Contains("normal", StringComparison.Ordinal)));
+    }
+
     private static IReadOnlyList<string> Validate(CardDefinition card)
     {
         var errors = new List<string>();

@@ -111,6 +111,7 @@ roguelike-cardgame/
   [docs/current-card-value-baseline.md](docs/current-card-value-baseline.md)。査定一覧は `node tools/card-value-audit.mjs > docs/card-value-audit.md`。
 - **レジェンダリーカード**（2026-12-05〜）: 全面の絵・外の縁だけの枠・光の演出・使った時のカットイン。[docs/current-art-asset-spec.md](docs/current-art-asset-spec.md) §4.5.2。
   今ある 7 枚は入手方法なし。効果はユーザーがゲームデータ管理画面で調整したものを正式版にする。
+  レジェンダリーは型破りでよい: 強さの歯止めの決まり（ドローは 1 ターン 1 回、バリア・復活は喪失つき）を掛けない（`CardContentPolicyValidator`。エンジンが動かせない書き方を弾く検査は掛かる）。
 - `docs/current-*.md` が現行仕様の正本。`proposed-*.md` は未承認・未実装の提案。
   初期設計や実装済みの提案は `docs/archive/` に移してある（経緯の記録。現行仕様としては読まない）。
 
