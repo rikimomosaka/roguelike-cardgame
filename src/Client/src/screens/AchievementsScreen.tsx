@@ -659,6 +659,13 @@ export function CharacterTile({ character, cardNames, onOpenDeck }: {
               <CharacterAbilityDescription text={action.description} />
             </CharacterTextSection>
           ))}
+          {character.playable === false ? (
+            // 準備中のキャラ: 初期デッキは非公開（データも届かない）。
+            <section className="achievements__character-section achievements__character-deck">
+              <h3>初期デッキ</h3>
+              <p>準備中のため非公開です。</p>
+            </section>
+          ) : (
           <section className="achievements__character-section achievements__character-deck">
             <DeckHeading
               label={`初期デッキ ${character.deck?.length ?? 0}枚`}
@@ -676,6 +683,7 @@ export function CharacterTile({ character, cardNames, onOpenDeck }: {
               </ul>
             ) : <p>初期デッキは空です。</p>}
           </section>
+          )}
         </div>
       )}
       {character.isDiscovered && character.kind === 'ally' && (

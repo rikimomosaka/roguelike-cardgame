@@ -187,6 +187,27 @@ describe('CharacterPickScreen', () => {
     expect(screen.getByText('このクラスのキャラクターはまだ実装されていません。')).toBeInTheDocument()
   })
 
+  it('準備中のキャラは見せるが、選べず、初期デッキも見せない', async () => {
+    vi.mocked(fetchCharacterCatalog).mockResolvedValue({
+      ...characters,
+      guardian_mireille: {
+        ...characters.default, id: 'guardian_mireille', name: '鉄衛騎士ミレイユ',
+        characterClass: 'Guardian' as const, deck: [], playable: false,
+      },
+    })
+    renderPicker()
+    await screen.findByRole('button', { name: '冒険者を選択' })
+    fireEvent.click(screen.getByRole('tab', { name: /ガーディアン/ }))
+
+    const tile = screen.getByLabelText('鉄衛騎士ミレイユ（準備中・選択できません）')
+    expect(within(tile).getByText('準備中')).toBeInTheDocument()
+    expect(within(tile).getByText('準備中のため非公開です。')).toBeInTheDocument()
+    expect(within(tile).queryByRole('button', { name: /初期デッキ/ })).toBeNull()
+    // 押しても選ばれない。
+    fireEvent.click(tile)
+    expect(screen.getByRole('button', { name: 'このキャラクターで開始' })).toBeDisabled()
+  })
+
   it('starts the selected character with the preserved overwrite flag', async () => {
     const onStarted = vi.fn()
     renderPicker({ force: true, onStarted })

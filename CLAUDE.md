@@ -32,9 +32,12 @@ dotnet test
   E2E で動きの量を変える時は `src/Client/e2e/motion.ts` を使う（動きの量はゲーム内の設定だけで決まり、`page.emulateMedia({ reducedMotion })` では変わらない）。
 - テストがソースファイルや CSS を読む時は、改行を LF にそろえてから比べる（Windows の新しい checkout では CRLF になり、手元だけ通るテストになる）。
 - 開発サーバーでは、`test` アカウントの図鑑だけ最初から全部開いて見える（全カードを実物で確認するため。`src/Server/appsettings.Development.json` の `Bestiary:FullyUnlockedAccountIds`。保存してある記録は書き換えない。友達に遊んでもらう共有用のサーバーには効かない。2026-12-05〜）。
-- カードのテストプレイ（2026-12-05〜）: 開発サーバーのメインメニュー右下に「テストプレイ」が出る。押すと、設定 `Playtest`（`src/Server/appsettings.Development.json`）の
+- カードのテストプレイ（2026-12-05〜）: 開発サーバーの `test` アカウントだけ、メインメニュー右下に「テストプレイ」が出る（設定 `Playtest:AccountIds`。`*` で全員）。押すと、設定 `Playtest`（`src/Server/appsettings.Development.json`）の
   キャラクターと初期デッキでランを最初から始める（今は歌言つかさ + つかさの初期デッキ + レジェンダリー全部。進行中のランは上書き）。
   `Deck` にはカード ID のほか `@character`（そのキャラの初期デッキ）・`@legendary`（レジェンダリー全部）を書ける。試したいカードが変わったらここを書き換える。共有用のサーバーには出ない。
+- 遊べるクラスは設定 `Characters:PlayableClasses`（`src/Server/appsettings.json`。今はストライカーだけ。2026-12-05〜）。ほかのクラスのキャラは「準備中」で、
+  キャラ選択と図鑑に姿と説明は出るが、選べず、初期デッキは非公開（サーバーが渡さない）。遊べるようにする時はこの設定にクラスを足す。E2E 用のサーバーは全クラスを開けてある。
+- vite の開発サーバーで画面が真っ白になり、コンソールに「does not provide an export named …」と出る時は、ファイルを書き換えている途中を読んだ古い変換結果が残っている。vite を再起動すれば直る（コードの問題ではない）。
 - 開発サーバーと Server.Tests は `data-local/dev-overrides/`（git 管理外）の上書きデータを読み込む。
   上書きはエントリ全体を置き換えるので、定義に項目を追加したら上書きファイル側も更新する。
 

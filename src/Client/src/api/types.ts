@@ -294,6 +294,8 @@ export type BestiaryCharacterDto = {
   drawPerTurn?: number
   attack?: number
   defense?: number
+  /** false = 準備中の操作キャラ（まだ遊べない。初期デッキは非公開で、空で届く）。 */
+  playable?: boolean
 }
 
 export type BestiaryCharacterActionDto = {
@@ -879,6 +881,8 @@ export type CharacterCatalogEntryDto = {
   hidden?: boolean
   /** 実装の陣（1 = 初期の 4 人）。並び順に使う。 */
   releaseWave?: number
+  /** false = 準備中（表示はするが選べない。初期デッキも届かない）。 */
+  playable?: boolean
 }
 
 export type CharacterSkillCatalogEntryDto = {

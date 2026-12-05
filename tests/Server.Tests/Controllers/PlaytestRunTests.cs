@@ -44,6 +44,7 @@ public class PlaytestRunTests : IClassFixture<TempDataFactory>
         _factory.ResetData();
         using var factory = _factory.WithWebHostBuilder(builder => builder
             .UseSetting("Playtest:Enabled", "true")
+            .UseSetting("Playtest:AccountIds:0", "playtest-on")
             .UseSetting("Playtest:CharacterId", "tutorial_tsukasa")
             .UseSetting("Playtest:Deck:0", "@character")
             .UseSetting("Playtest:Deck:1", "@legendary"));
@@ -73,5 +74,53 @@ public class PlaytestRunTests : IClassFixture<TempDataFactory>
         var current = await client.GetFromJsonAsync<JsonElement>("/api/v1/runs/current");
         Assert.Equal(deck.Count, current.GetProperty("run").GetProperty("deck").GetArrayLength());
         (await client.PostAsync("/api/v1/runs/playtest", null)).EnsureSuccessStatusCode();
+    }
+
+    [Fact]
+    public async Task Playtest_Enabled_IsOnlyForTheListedAccounts()
+    {
+        _factory.ResetData();
+        using var factory = _factory.WithWebHostBuilder(builder => builder
+            .UseSetting("Playtest:Enabled", "true")
+            .UseSetting("Playtest:AccountIds:0", "playtest-owner"));
+        // 設定に載っていないアカウントには入口を出さず、始めることもできない。
+        var other = await ClientForAsync(factory.CreateClient(), "playtest-friend");
+        var info = await other.GetFromJsonAsync<JsonElement>("/api/v1/runs/playtest");
+        Assert.False(info.GetProperty("enabled").GetBoolean());
+        Assert.Equal(HttpStatusCode.NotFound, (await other.PostAsync("/api/v1/runs/playtest", null)).StatusCode);
+
+        // 載っているアカウント（大文字小文字は区別しない）は使える。
+        var owner = await ClientForAsync(factory.CreateClient(), "Playtest-Owner");
+        var ownerInfo = await owner.GetFromJsonAsync<JsonElement>("/api/v1/runs/playtest");
+        Assert.True(ownerInfo.GetProperty("enabled").GetBoolean());
+    }
+
+    // 準備中のキャラ（設定 Characters:PlayableClasses に無いクラス）: 一覧には出るが、選べず、初期デッキも渡さない。
+    [Fact]
+    public async Task UnreleasedClassCharacters_AreListedButCannotBePickedAndHideTheirDeck()
+    {
+        _factory.ResetData();
+        using var factory = _factory.WithWebHostBuilder(builder => builder
+            .UseSetting("Characters:PlayableClasses:0", "Striker"));
+        var client = await ClientForAsync(factory.CreateClient(), "unreleased-pick");
+
+        var characters = await client.GetFromJsonAsync<JsonElement>("/api/v1/catalog/characters");
+        var guardian = characters.GetProperty("guardian_mireille");
+        Assert.False(guardian.GetProperty("playable").GetBoolean());
+        Assert.Equal(0, guardian.GetProperty("deck").GetArrayLength());
+        var striker = characters.GetProperty("striker_shion");
+        Assert.True(striker.GetProperty("playable").GetBoolean());
+        Assert.NotEqual(0, striker.GetProperty("deck").GetArrayLength());
+
+        var bestiary = await client.GetFromJsonAsync<JsonElement>("/api/v1/bestiary");
+        var listed = bestiary.GetProperty("playerCharacters").EnumerateArray()
+            .Single(character => character.GetProperty("id").GetString() == "guardian_mireille");
+        Assert.False(listed.GetProperty("playable").GetBoolean());
+        Assert.Equal(0, listed.GetProperty("deck").GetArrayLength());
+
+        var blocked = await client.PostAsJsonAsync("/api/v1/runs/new", new { characterIds = new[] { "guardian_mireille" } });
+        Assert.Equal(HttpStatusCode.BadRequest, blocked.StatusCode);
+        var allowed = await client.PostAsJsonAsync("/api/v1/runs/new", new { characterIds = new[] { "striker_shion" } });
+        allowed.EnsureSuccessStatusCode();
     }
 }

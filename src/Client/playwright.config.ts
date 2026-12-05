@@ -48,6 +48,12 @@ export default defineConfig({
         DataStorage__RootDirectory: e2eDataDirectory,
         // カードのテストプレイ（開発用の入口）を E2E でも使えるようにする（既定は無効）。
         Playtest__Enabled: 'true',
+        Playtest__AccountIds__0: '*',
+        // 本番の設定はストライカーだけ遊べる（ほかは準備中）。E2E は全クラスの戦闘を確かめるので全部開ける。
+        Characters__PlayableClasses__0: 'Striker',
+        Characters__PlayableClasses__1: 'Guardian',
+        Characters__PlayableClasses__2: 'Tactician',
+        Characters__PlayableClasses__3: 'Enhancer',
       },
     },
     {

@@ -74,6 +74,7 @@ export function CharacterPickScreen({
 
   function toggleCharacter(id: string) {
     if (startingRef.current) return
+    if (characters?.[id]?.playable === false) return
     setStartError(null)
     setSelectedIds(previous => {
       if (previous.includes(id)) return previous.filter(selectedId => selectedId !== id)
@@ -160,6 +161,25 @@ export function CharacterPickScreen({
             <div className="achievements__character-grid">
               {visibleCharacters.map(character => {
                 const selected = selectedIds.includes(character.id)
+                // 準備中のキャラ（まだ遊べないクラス）: 見せるだけで、選べない。
+                const playable = character.playable !== false
+                if (!playable) {
+                  return (
+                    <div
+                      key={character.id}
+                      className="character-pick__tile is-unavailable"
+                      aria-disabled="true"
+                      aria-label={`${character.name}（準備中・選択できません）`}
+                    >
+                      <CharacterTile
+                        character={toArchiveCharacter(character)}
+                        cardNames={cardNames(cards)}
+                        onOpenDeck={() => {}}
+                      />
+                      <span className="character-pick__tile-mark" aria-hidden="true">準備中</span>
+                    </div>
+                  )
+                }
                 return (
                   <div
                     key={character.id}
@@ -278,6 +298,7 @@ function toArchiveCharacter(character: CharacterCatalog[string]): BestiaryCharac
     drawPerTurn: character.drawPerTurn,
     attack: character.attack,
     defense: character.defense,
+    playable: character.playable !== false,
   }
 }
 

@@ -26,6 +26,7 @@ public sealed class BestiaryController : ControllerBase
     // 図鑑を最初から全部開けて見せるアカウント（確認用。設定 Bestiary:FullyUnlockedAccountIds）。
     // 保存してある図鑑の記録は書き換えない（見せる時だけ全部開いた扱いにする）。
     private readonly HashSet<string> _fullyUnlockedAccountIds;
+    private readonly CharacterAvailability _availability;
 
     public BestiaryController(
         IAccountRepository accounts, IBestiaryRepository bestiary, DataCatalog data, IConfiguration configuration)
@@ -33,6 +34,7 @@ public sealed class BestiaryController : ControllerBase
         _accounts = accounts;
         _bestiary = bestiary;
         _data = data;
+        _availability = CharacterAvailability.FromConfiguration(configuration);
         _fullyUnlockedAccountIds = new HashSet<string>(
             configuration.GetSection("Bestiary:FullyUnlockedAccountIds").Get<string[]>() ?? Array.Empty<string>(),
             StringComparer.OrdinalIgnoreCase);
@@ -107,7 +109,9 @@ public sealed class BestiaryController : ControllerBase
                 Defense: character.Defense,
                 TraitName: character.Trait?.Name,
                 TraitEffects: CatalogController.FormatCharacterTraitEffects(character.Trait),
-                Deck: character.Deck.ToArray()))
+                // 準備中のキャラ（まだ遊べないクラス）の初期デッキは見せない。
+                Deck: _availability.IsPlayable(character) ? character.Deck.ToArray() : Array.Empty<string>(),
+                Playable: _availability.IsPlayable(character)))
             .ToArray();
 
         var allies = (_data.Units?.Values ?? Array.Empty<UnitDefinition>())

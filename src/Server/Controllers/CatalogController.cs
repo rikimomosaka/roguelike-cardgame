@@ -15,7 +15,16 @@ public sealed class CatalogController : ControllerBase
 {
     private readonly DataCatalog _data;
 
-    public CatalogController(DataCatalog data) => _data = data;
+    private readonly Services.CharacterAvailability _availability;
+
+    public CatalogController(DataCatalog data, Microsoft.Extensions.Configuration.IConfiguration? configuration = null)
+    {
+        _data = data;
+        // 設定が無い時（テストで直接作る時など）は全員遊べる扱い。
+        _availability = configuration is null
+            ? new Services.CharacterAvailability(System.Array.Empty<string>())
+            : Services.CharacterAvailability.FromConfiguration(configuration);
+    }
 
     public sealed record CardCatalogEntryDto(
         string Id,
@@ -112,7 +121,9 @@ public sealed class CatalogController : ControllerBase
         int Attack = 0,
         int Defense = 0,
         bool Hidden = false,
-        int ReleaseWave = 1);
+        int ReleaseWave = 1,
+        // false = 準備中（表示はするが選べない。初期デッキも渡さない）。
+        bool Playable = true);
 
     public sealed record CharacterSkillCatalogEntryDto(
         string Id,
@@ -258,6 +269,7 @@ public sealed class CatalogController : ControllerBase
         foreach (var def in CharacterDefinition.InDisplayOrder(_data.Characters.Values))
         {
             var id = def.Id;
+            var playable = _availability.IsPlayable(def);
             result[id] = new CharacterCatalogEntryDto(
                 def.Id, def.Name, def.MaxHp, def.StartingGold, def.PotionSlotCount, def.HeightTier,
                 def.EffectiveSkills.Select(skill => new CharacterSkillCatalogEntryDto(
@@ -271,7 +283,7 @@ public sealed class CatalogController : ControllerBase
                     skill.EffectiveUsesPerTurn,
                     skill.RequiresPhase)).ToList(),
                 def.CharacterClass.ToString(),
-                def.Deck.ToArray(),
+                playable ? def.Deck.ToArray() : Array.Empty<string>(),
                 def.Description,
                 def.TraitDescription,
                 def.EnergyPerTurn,
@@ -281,7 +293,8 @@ public sealed class CatalogController : ControllerBase
                 def.Attack,
                 def.Defense,
                 def.Hidden,
-                def.ReleaseWave);
+                def.ReleaseWave,
+                playable);
         }
         return Ok(result);
     }

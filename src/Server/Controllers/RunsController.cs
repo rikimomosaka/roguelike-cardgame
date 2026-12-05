@@ -35,10 +35,12 @@ public sealed class RunsController : ControllerBase
     private readonly IBestiaryRepository _bestiary;
     private readonly BattleSessionStore _sessions;
     private readonly PlaytestRun _playtest;
+    private readonly CharacterAvailability _availability;
 
     public RunsController(IAccountRepository accounts, ISaveRepository saves, RunStartService runStart, DataCatalog data, IHistoryRepository history, IBestiaryRepository bestiary, BattleSessionStore sessions, Microsoft.Extensions.Configuration.IConfiguration configuration)
     {
         _playtest = PlaytestRun.FromConfiguration(configuration);
+        _availability = CharacterAvailability.FromConfiguration(configuration);
         _accounts = accounts;
         _saves = saves;
         _runStart = runStart;
@@ -99,6 +101,12 @@ public sealed class RunsController : ControllerBase
             return Problem(
                 statusCode: StatusCodes.Status400BadRequest,
                 title: $"Character '{hiddenCharacterId}' cannot be selected.");
+        // 準備中のキャラ（まだ遊べないクラス）も選べない。
+        var unreleasedCharacterId = characterIds.FirstOrDefault(id => !_availability.IsPlayable(_data.Characters[id]));
+        if (unreleasedCharacterId is not null)
+            return Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: $"Character '{unreleasedCharacterId}' is not playable yet.");
 
         // The persistent party shell supports four picks, but the current battle
         // runtime still creates one playable participant. Never silently discard
@@ -118,23 +126,27 @@ public sealed class RunsController : ControllerBase
         return Ok(RunSnapshotDtoMapper.From(state, map, _data));
     }
 
-    /// <summary>カードのテストプレイ（開発用）が使えるか、何で始まるか。使えない環境でも 200 で enabled: false を返す。</summary>
+    /// <summary>
+    /// カードのテストプレイ（開発用）が使えるか、何で始まるか。使えない環境・使えないアカウントでも 200 で enabled: false を返す。
+    /// </summary>
     [HttpGet("playtest")]
     public IActionResult GetPlaytest()
     {
-        if (!_playtest.Enabled) return Ok(new PlaytestInfoDto(false, null, Array.Empty<string>()));
+        if (!TryGetAccountId(out var accountId, out _) || !_playtest.IsAvailableTo(accountId))
+            return Ok(new PlaytestInfoDto(false, null, Array.Empty<string>()));
         return Ok(new PlaytestInfoDto(true, _playtest.CharacterId, _playtest.ResolveDeck(_data)));
     }
 
     /// <summary>
     /// カードのテストプレイを始める（開発用）。設定 Playtest のキャラクターと初期デッキで、通常のランを最初から始める
-    /// （進行中のランは上書きする）。設定で有効にしていない環境では 404。
+    /// （進行中のランは上書きする）。設定で有効にしていない環境・許可していないアカウントでは 404。
     /// </summary>
     [HttpPost("playtest")]
     public async Task<IActionResult> PostPlaytest(CancellationToken ct)
     {
         if (!_playtest.Enabled) return NotFound();
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
+        if (!_playtest.IsAvailableTo(accountId)) return NotFound();
         if (!await _accounts.ExistsAsync(accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
         if (!_data.Characters.ContainsKey(_playtest.CharacterId))

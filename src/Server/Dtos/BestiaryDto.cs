@@ -42,7 +42,9 @@ public sealed record BestiaryCharacterDto(
     string? TraitName = null,
     string? TraitEffects = null,
     // 操作キャラの初期デッキ（カード ID の並び。重複あり）。
-    IReadOnlyList<string>? Deck = null);
+    IReadOnlyList<string>? Deck = null,
+    // false = 準備中の操作キャラ（初期デッキは空で返す）。
+    bool Playable = true);
 
 public sealed record BestiaryCharacterActionDto(
     string Category,

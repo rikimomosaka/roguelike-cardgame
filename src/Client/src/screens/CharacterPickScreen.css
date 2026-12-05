@@ -1199,6 +1199,12 @@
 .character-pick__tile.is-selected .achievements__character-cell {
   box-shadow: 0 0 0 2px #f3d79a, 0 0 22px rgba(243, 215, 154, 0.55);
 }
+/* 準備中のキャラ: 見せるが選べない。 */
+.character-pick__tile.is-unavailable { cursor: not-allowed; }
+.character-pick__tile.is-unavailable .achievements__character-cell { filter: saturate(.45) brightness(.8); }
+.character-pick__tile.is-unavailable:hover .achievements__character-cell { transform: none; }
+.character-pick__tile.is-unavailable .character-pick__tile-mark { opacity: 1; color: #c9c2b0; border-color: #6d675a; background: rgba(20, 18, 14, .88); }
+
 .character-pick__tile-mark {
   position: absolute;
   /* 左の列（立ち絵・能力値）の下の空き。 */
