@@ -1262,6 +1262,15 @@
 .achievements__nameplate[data-tier='Boss'] .achievements__character-name {
   text-shadow: var(--text-shadow-pixel), 0 0 7px color-mix(in srgb, var(--name-color) 45%, transparent);
 }
+/* カインは仮面の骨の白から、外套の裏地の深紅へ。 */
+.achievements__nameplate[data-hero='striker_cain'] .achievements__character-name {
+  background: linear-gradient(90deg, #e8dfe6 0%, #e8dfe6 30%, #d2364c 75%, #d2364c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.9));
+}
 /* シオンは静（青）と動（赤）の二色。 */
 .achievements__nameplate[data-hero='striker_shion'] .achievements__character-name {
   background: linear-gradient(90deg, #ff6f6f 0%, #ff6f6f 35%, #7fb4ff 65%, #7fb4ff 100%);
