@@ -197,6 +197,10 @@ function RelicListItem({ relic, isActive, onClick }: RelicListItemProps) {
       onMouseEnter={tip.onMouseEnter}
       onMouseMove={tip.onMouseMove}
       onMouseLeave={tip.onMouseLeave}
+      onTouchStart={tip.onTouchStart}
+      onTouchMove={tip.onTouchMove}
+      onTouchEnd={tip.onTouchEnd}
+      onTouchCancel={tip.onTouchCancel}
     >
       <span className="dev-cards__list-name">{displayName}</span>
       <span className="dev-cards__list-id">({relic.id})</span>

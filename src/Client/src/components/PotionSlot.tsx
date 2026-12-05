@@ -121,6 +121,10 @@ export function PotionSlot({
         onMouseEnter={tip.onMouseEnter}
         onMouseMove={tip.onMouseMove}
         onMouseLeave={tip.onMouseLeave}
+        onTouchStart={tip.onTouchStart}
+        onTouchMove={tip.onTouchMove}
+        onTouchEnd={tip.onTouchEnd}
+        onTouchCancel={tip.onTouchCancel}
         aria-label={`ポーション: ${potionId}`}
       >
         <img src={potionIcon(potionId)} alt="" draggable={false} />

@@ -129,6 +129,10 @@ function RelicChoice({ id, name, desc, flavor, disabled, isSelected, onClick }: 
       onMouseEnter={tip.onMouseEnter}
       onMouseMove={tip.onMouseMove}
       onMouseLeave={tip.onMouseLeave}
+      onTouchStart={tip.onTouchStart}
+      onTouchMove={tip.onTouchMove}
+      onTouchEnd={tip.onTouchEnd}
+      onTouchCancel={tip.onTouchCancel}
     >
       <span className="ar-icon" aria-hidden="true">
         <img src={relicIcon(id)} alt="" draggable={false} />

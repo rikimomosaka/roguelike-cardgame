@@ -53,7 +53,11 @@ export type TooltipCostBreakdown = {
 }
 
 /** touch: 指で長押しして出した説明（指に隠れないよう、指の上に出す）。 */
-type Position = { x: number; y: number; touch?: boolean }
+/**
+ * beside: 動かしている手札のカードの横に出す説明。x はカードの右端、y は上端、beside.left はカードの左端
+ * （右に入らない時はカードの左に出す）。
+ */
+type Position = { x: number; y: number; touch?: boolean; beside?: { left: number } }
 
 type Ctx = {
   show: (content: TooltipContent, pos: Position, id: string) => void
@@ -252,8 +256,27 @@ function formatSigned(value: number): string {
 // 指で触った直後は、ブラウザが「マウスの代わり」のイベント（mouseenter など）を出す。
 // それで説明が出たままにならないよう、最後に触った時刻を覚えておいて無視する。
 let lastTouchAt = Number.NEGATIVE_INFINITY
+// 説明を付けた部品が指の操作を受け取っていなくても時刻が残るよう、画面全体でも見ておく
+// （これが無いと、指を離した後の「マウスの代わり」のイベントで説明が出てしまう）。
+if (typeof window !== 'undefined') {
+  const markTouch = () => { lastTouchAt = performance.now() }
+  for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) {
+    window.addEventListener(type, markTouch, { capture: true, passive: true })
+  }
+}
 function isTouchEmulatedMouse(): boolean {
   return performance.now() - lastTouchAt < TOUCH_MOUSE_GUARD_MS
+}
+
+/** 手札のカードを動かしている最中か（BattleScreen の HandCard が html に data-card-dragging を付ける）。 */
+function isHandCardDragging(): boolean {
+  return typeof document !== 'undefined' && document.documentElement.dataset.cardDragging === '1'
+}
+
+/** 動かしているカードの横（右上の角）を説明の位置にする。 */
+function besideElement(element: Element): Position {
+  const rect = element.getBoundingClientRect()
+  return { x: rect.right, y: rect.top, beside: { left: rect.left } }
 }
 
 // 長押しで説明を出した後に指を離した時の click を 1 回だけ捨てる（ボタンやカードを押したことにしない）。
@@ -297,6 +320,7 @@ export function useTooltipTarget(content: TooltipContent | null) {
   }, [ctx])
   // 指で操作する端末: カーソルを乗せることができないので、長押ししている間だけ説明を出す（2026-12-05〜）。
   const pressRef = useRef<{ timer: number; x: number; y: number } | null>(null)
+  const shownByDragRef = useRef(false)
   const cancelPress = () => {
     if (pressRef.current) window.clearTimeout(pressRef.current.timer)
     pressRef.current = null
@@ -316,9 +340,16 @@ export function useTooltipTarget(content: TooltipContent | null) {
       },
       onMouseMove: (e: MouseEvent) => {
         if (!ctx || !content || isTouchEmulatedMouse()) return
-        const pos = { x: e.clientX, y: e.clientY }
+        // 手札のカードを動かしている間は、カードの横に付いて動く（ポーションと同じ。2026-12-05〜）。
+        const pos = isHandCardDragging()
+          ? besideElement(e.currentTarget)
+          : { x: e.clientX, y: e.clientY }
         lastPosRef.current = pos
-        ctx.move(pos)
+        if (showingRef.current) ctx.move(pos)
+        else {
+          ctx.show(content, pos, tooltipId)
+          showingRef.current = true
+        }
       },
       onMouseLeave: () => {
         if (isTouchEmulatedMouse()) return
@@ -343,6 +374,17 @@ export function useTooltipTarget(content: TooltipContent | null) {
         lastTouchAt = performance.now()
         const touch = e.touches[0]
         const press = pressRef.current
+        // 手札のカードを指で動かしている間は、長押しを待たずにカードの横へ説明を出して付いて動かす。
+        if (ctx && content && isHandCardDragging()) {
+          cancelPress()
+          const pos = besideElement(e.currentTarget)
+          lastPosRef.current = pos
+          if (showingRef.current) ctx.move(pos)
+          else ctx.show(content, pos, tooltipId)
+          showingRef.current = true
+          shownByDragRef.current = true
+          return
+        }
         // 説明が出る前に動いたら、ドラッグ・スクロールなので出さない。
         if (press && touch
           && Math.abs(touch.clientX - press.x) + Math.abs(touch.clientY - press.y) > LONG_PRESS_MOVE_TOLERANCE) {
@@ -353,14 +395,16 @@ export function useTooltipTarget(content: TooltipContent | null) {
         lastTouchAt = performance.now()
         cancelPress()
         if (!showingRef.current) return
-        // 説明を読むための長押しだったので、離した時に押した扱い（クリック）にしない。
-        suppressClickUntil = performance.now() + 400
+        // 説明を読むための長押しだったので、離した時に押した扱い（クリック）にしない（カードを動かして出した時は別）。
+        if (!shownByDragRef.current) suppressClickUntil = performance.now() + 400
+        shownByDragRef.current = false
         ctx?.hide()
         showingRef.current = false
       },
       onTouchCancel: () => {
         lastTouchAt = performance.now()
         cancelPress()
+        shownByDragRef.current = false
         if (!showingRef.current) return
         ctx?.hide()
         showingRef.current = false
@@ -507,7 +551,7 @@ function preferredCostPanelSide(
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function computePlacement(
-  { x, y, touch }: Position,
+  { x, y, touch, beside }: Position,
   hasCostBreakdown = false,
   measured?: TooltipMeasurement,
   /** 説明の拡大率（舞台と同じ）。measured は拡大前の大きさで渡す。返す left / top は画面の px。 */
@@ -533,6 +577,15 @@ export function computePlacement(
     ? baseHeight + gap + panelHeight
     : baseHeight
   const maxBaseLeft = Math.max(8, vw - 8 - baseWidth)
+  if (beside) {
+    // 動かしているカードの右隣（入らなければ左隣）。カードに重ねない。
+    const fitsRight = x + gap + baseWidth <= vw - 8
+    return {
+      left: Math.min(maxBaseLeft, Math.max(8, fitsRight ? x + gap : beside.left - gap - baseWidth)),
+      top: Math.max(8, Math.min(vh - 8 - estimatedHeight, y)),
+      costPanelSide,
+    }
+  }
   if (touch) {
     // 指で長押し: 指に隠れないよう、指の上に出す。上に入らない時は指の横（空いている方）に出す。
     const aboveTop = y - TOUCH_CLEARANCE - estimatedHeight

@@ -362,6 +362,10 @@ function RelicRow({
       onMouseEnter={tip.onMouseEnter}
       onMouseMove={tip.onMouseMove}
       onMouseLeave={tip.onMouseLeave}
+      onTouchStart={tip.onTouchStart}
+      onTouchMove={tip.onTouchMove}
+      onTouchEnd={tip.onTouchEnd}
+      onTouchCancel={tip.onTouchCancel}
     >
       <div className="rr__item-icon" aria-hidden="true">
         <img src={relicIcon(id)} alt="" draggable={false} />
@@ -395,6 +399,10 @@ function PotionRow({
       onMouseEnter={tip.onMouseEnter}
       onMouseMove={tip.onMouseMove}
       onMouseLeave={tip.onMouseLeave}
+      onTouchStart={tip.onTouchStart}
+      onTouchMove={tip.onTouchMove}
+      onTouchEnd={tip.onTouchEnd}
+      onTouchCancel={tip.onTouchCancel}
     >
       <div className="rr__item-icon" aria-hidden="true">
         <img src={potionIcon(id)} alt="" draggable={false} />
@@ -432,6 +440,10 @@ function CardRow({
       onMouseEnter={tip.onMouseEnter}
       onMouseMove={tip.onMouseMove}
       onMouseLeave={tip.onMouseLeave}
+      onTouchStart={tip.onTouchStart}
+      onTouchMove={tip.onTouchMove}
+      onTouchEnd={tip.onTouchEnd}
+      onTouchCancel={tip.onTouchCancel}
     >
       {artSrc ? (
         <div className="rr__item-icon" aria-hidden="true">

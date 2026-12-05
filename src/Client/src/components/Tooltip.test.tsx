@@ -196,6 +196,45 @@ describe('tooltip scale (follows the stage scale)', () => {
   })
 })
 
+describe('tooltip while dragging a hand card', () => {
+  it('sits beside the dragged card and follows it, for mouse and for touch', () => {
+    function Trigger() {
+      const tip = useTooltipTarget({ name: '強打', desc: '敵単体に8アタック。' })
+      return <button {...tip}>カード</button>
+    }
+    render(<TooltipHost><Trigger /></TooltipHost>)
+    const trigger = screen.getByRole('button', { name: 'カード' })
+    let rect = { left: 400, right: 512, top: 300, bottom: 457 }
+    trigger.getBoundingClientRect = () => ({ ...rect, width: 112, height: 157, x: rect.left, y: rect.top, toJSON: () => ({}) })
+    document.documentElement.dataset.cardDragging = '1'
+    try {
+      // 指: 長押しを待たずに出る。
+      fireEvent.touchStart(trigger, { touches: [{ clientX: 450, clientY: 380 }] })
+      fireEvent.touchMove(trigger, { touches: [{ clientX: 470, clientY: 360 }] })
+      const tooltip = screen.getByRole('tooltip')
+      expect(tooltip.style.getPropertyValue('--tip-left')).toBe('520px')
+      expect(tooltip.style.getPropertyValue('--tip-top')).toBe('300px')
+      // カードが動けば付いて動く。
+      rect = { left: 300, right: 412, top: 200, bottom: 357 }
+      fireEvent.touchMove(trigger, { touches: [{ clientX: 370, clientY: 260 }] })
+      expect(tooltip.style.getPropertyValue('--tip-left')).toBe('420px')
+      expect(tooltip.style.getPropertyValue('--tip-top')).toBe('200px')
+      fireEvent.touchEnd(trigger)
+      expect(screen.queryByRole('tooltip')).toBeNull()
+    } finally {
+      delete document.documentElement.dataset.cardDragging
+    }
+  })
+
+  it('moves to the left of the card when there is no room on the right', () => {
+    const measured = { baseWidth: 300, baseHeight: 100, panelWidth: 270, panelHeight: 0 }
+    // jsdom の窓は幅 1024。カードの右端が 900 なら右には入らないので、左端 788 の左に出す。
+    const placed = computePlacement({ x: 900, y: 300, beside: { left: 788 } }, false, measured, 1)
+    expect(placed.left).toBe(788 - 8 - 300)
+    expect(placed.top).toBe(300)
+  })
+})
+
 describe('tooltip long press (touch devices)', () => {
   it('puts a long-press description above the finger', () => {
     const measured = { baseWidth: 300, baseHeight: 100, panelWidth: 270, panelHeight: 0 }
@@ -260,5 +299,20 @@ describe('tooltip long press (touch devices)', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe('tooltip and touches on parts that do not receive touch handlers', () => {
+  it('ignores the mouse events a browser sends after a touch anywhere on the page', () => {
+    function MouseOnly() {
+      const tip = useTooltipTarget({ name: '説明', desc: '本文' })
+      return <button type="button" onMouseEnter={tip.onMouseEnter} onMouseMove={tip.onMouseMove}>target</button>
+    }
+    render(<TooltipHost><MouseOnly /></TooltipHost>)
+    const trigger = screen.getByRole('button', { name: 'target' })
+    fireEvent.touchStart(trigger, { touches: [{ clientX: 10, clientY: 10 }] })
+    fireEvent.touchEnd(trigger)
+    fireEvent.mouseEnter(trigger, { clientX: 10, clientY: 10 })
+    expect(screen.queryByRole('tooltip')).toBeNull()
   })
 })

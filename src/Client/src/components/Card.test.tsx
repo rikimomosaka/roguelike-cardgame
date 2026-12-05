@@ -1,6 +1,6 @@
 /// <reference types="node" />
 
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
@@ -535,5 +535,55 @@ describe('Card', () => {
     }
 
     expect(violations).toEqual([])
+  })
+})
+
+describe('card description on touch devices', () => {
+  it('shows the description while the finger is held on the card, and removes it on release', () => {
+    vi.useFakeTimers()
+    try {
+      const onClick = vi.fn()
+      const { container } = render(
+        <TooltipHost>
+          <Card {...baseProps} description="テスト効果。" onClick={onClick} />
+        </TooltipHost>,
+      )
+      const card = container.querySelector('.card') as HTMLElement
+
+      fireEvent.touchStart(card, { touches: [{ clientX: 100, clientY: 200 }] })
+      expect(screen.queryByRole('tooltip')).toBeNull()
+      act(() => { vi.advanceTimersByTime(400) })
+      // 指を置いている間に出る。
+      expect(screen.getByRole('tooltip')).toBeTruthy()
+
+      fireEvent.touchEnd(card)
+      expect(screen.queryByRole('tooltip')).toBeNull()
+      // 離した後にブラウザが出す「マウスの代わり」のイベントでは出し直さない。
+      fireEvent.mouseEnter(card, { clientX: 100, clientY: 200 })
+      fireEvent.mouseMove(card, { clientX: 100, clientY: 200 })
+      expect(screen.queryByRole('tooltip')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('every part that wires description handlers one by one also wires the touch handlers', () => {
+    // {...tip} でまとめて渡さない部品は、指の操作を渡し忘れると
+    // 「長押し中は出ず、離した後に出る」になる（2026-12-05 に実機で起きた）。
+    const root = resolve(process.cwd(), 'src')
+    const missing: string[] = []
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = resolve(dir, entry.name)
+        if (entry.isDirectory()) { walk(path); continue }
+        if (!entry.name.endsWith('.tsx') || entry.name.endsWith('.test.tsx')) continue
+        const source = readFileSync(path, 'utf8').replace(/\r\n/g, '\n')
+        const mouse = source.match(/onMouseMove=\{\w*[tT]ip\w*\.onMouseMove\}/g)?.length ?? 0
+        const touch = source.match(/onTouchStart=\{\w*[tT]ip\w*\.onTouchStart\}/g)?.length ?? 0
+        if (mouse !== touch) missing.push(`${entry.name}: mouse ${mouse} / touch ${touch}`)
+      }
+    }
+    walk(root)
+    expect(missing).toEqual([])
   })
 })

@@ -615,6 +615,23 @@ test('moving a hand card does not replay the hand-entry draw animation later', a
   await page.mouse.down()
   await page.mouse.move(startX + 34, startY - 38, { steps: 4 })
   await expect(card).toHaveClass(/is-dragging/)
+  // 動かしている間は、カードの説明がカードのすぐ横に出て付いてくる（カードには重ならない）。
+  const tip = page.getByRole('tooltip')
+  await expect(tip).toBeVisible()
+  const beside = async () => {
+    const [cardBox, tipBox] = await Promise.all([card.boundingBox(), tip.boundingBox()])
+    if (!cardBox || !tipBox) throw new Error('drag tooltip geometry was unavailable')
+    const right = tipBox.x - (cardBox.x + cardBox.width)
+    const left = cardBox.x - (tipBox.x + tipBox.width)
+    return { gap: Math.max(right, left), tipX: tipBox.x }
+  }
+  const first = await beside()
+  expect(first.gap).toBeGreaterThanOrEqual(0)
+  expect(first.gap).toBeLessThanOrEqual(16)
+  await page.mouse.move(startX - 120, startY - 90, { steps: 4 })
+  await expect.poll(async () => (await beside()).tipX).toBeLessThan(first.tipX - 60)
+  expect((await beside()).gap).toBeLessThanOrEqual(16)
+  if (process.env.PROBE_OUT) await page.screenshot({ path: process.env.PROBE_OUT + '/drag-tip.png' })
   await page.mouse.up()
   await expect(card).not.toHaveClass(/is-dragging/)
 
@@ -1026,4 +1043,47 @@ test('generated combat status PNGs are crisp pixel art in a real browser', async
     expect(image.binaryAlpha, image.source).toBe(true)
     expect(image.opaqueColorCount, image.source).toBeLessThanOrEqual(16)
   }
+})
+
+test('holding a finger on a hand card shows its description during the hold, and it is gone after release', async ({ page }) => {
+  await createRunAndEnterFirstBattle(page)
+  const card = page.locator('.hand > .card:not(.is-leaving)').last()
+  await expect(card).toBeVisible()
+  await page.waitForTimeout(340)
+  const box = await card.boundingBox()
+  if (!box) throw new Error('hand card geometry was unavailable')
+  const point = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 3) }
+  const handCount = await page.locator('.hand > .card:not(.is-leaving)').count()
+
+  // 本物の指と同じ入力（タッチ）をブラウザに送る。
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 })
+  const tip = page.getByRole('tooltip')
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+  // 指を置いたまま 0.35 秒で出る（離すのを待たない）。
+  await expect(tip).toBeVisible({ timeout: 2_000 })
+  await page.waitForTimeout(600)
+  await expect(tip).toBeVisible()
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(tip).toBeHidden()
+  // 離した後に出直さない。読むための長押しなので、カードも使われない。
+  await page.waitForTimeout(1_000)
+  await expect(tip).toBeHidden()
+  await expect(page.locator('.hand > .card:not(.is-leaving)')).toHaveCount(handCount)
+
+  // 指で動かしている間は、カードの横に付いて動く。
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+  for (let step = 1; step <= 4; step++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x - step * 12, y: point.y - step * 6 }] })
+  }
+  await expect(card).toHaveClass(/is-dragging/)
+  await expect(tip).toBeVisible()
+  const [cardBox, tipBox] = await Promise.all([card.boundingBox(), tip.boundingBox()])
+  if (!cardBox || !tipBox) throw new Error('drag tooltip geometry was unavailable')
+  const gap = Math.max(tipBox.x - (cardBox.x + cardBox.width), cardBox.x - (tipBox.x + tipBox.width))
+  expect(gap).toBeGreaterThanOrEqual(0)
+  expect(gap).toBeLessThanOrEqual(16)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(tip).toBeHidden()
+  await expect(card).not.toHaveClass(/is-dragging/)
 })

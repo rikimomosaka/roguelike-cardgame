@@ -441,6 +441,10 @@ function RelicPotionTile({ kind, offer, name, description, rarity, relicTooltipC
       onMouseEnter={tip.onMouseEnter}
       onMouseMove={tip.onMouseMove}
       onMouseLeave={tip.onMouseLeave}
+      onTouchStart={tip.onTouchStart}
+      onTouchMove={tip.onTouchMove}
+      onTouchEnd={tip.onTouchEnd}
+      onTouchCancel={tip.onTouchCancel}
     >
       <button
         type="button"

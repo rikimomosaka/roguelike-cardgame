@@ -284,6 +284,10 @@ export function Card({
       onMouseEnter={combinedEnter}
       onMouseMove={tip.onMouseMove}
       onMouseLeave={combinedLeave}
+      onTouchStart={tip.onTouchStart}
+      onTouchMove={tip.onTouchMove}
+      onTouchEnd={tip.onTouchEnd}
+      onTouchCancel={tip.onTouchCancel}
       onMouseDown={handleMouseDown}
       onContextMenu={handleContextMenu}
       {...interactiveProps}
