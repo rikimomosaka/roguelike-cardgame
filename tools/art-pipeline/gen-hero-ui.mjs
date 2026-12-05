@@ -672,11 +672,49 @@ const ENEMY = {
   },
 }
 
+// 断絶鎌魔カイン: 錆びた鉄の枠に深紅の線。上に大鎌の刃（三日月）、四隅にちぎれた布のような棘。
+const CAIN = {
+  glow: '#e0344a',
+  pal: {
+    o: '#07050a', iron: { light: '#9a94a4', mid: '#5c5766', dark: '#2a2732' }, groove: '#050307',
+    red: { light: '#ff6a70', mid: '#c8203a', dark: '#5e0a1a' }, bone: { light: '#f0e8dc', mid: '#b4a898', dark: '#6a5e52' },
+    gold: { light: '#fff0b0', mid: '#ffd36b', dark: '#a8781e' },
+  },
+  fillFor(rings) {
+    return fillOf([[0, '#2c2230'], [0.1, '#1e1722'], [0.6, '#15101a'], [0.88, '#0d0a10']], {
+      rings, shadow: '#08060a',
+      // 地に、裂け目のような斜めの深紅の筋。
+      pattern: (x, y, t) => (t > 0.2 && t < 0.85 && (x * 3 + y * 11) % 47 === 0 ? '#3a0e1c' : null),
+    })
+  },
+  plate(part, W, H) {
+    const p = this.pal
+    if (part === 'energy') return { mask: circleMask(18, 18, 16.5), rings: [p.o, p.iron, p.iron, p.groove, p.red], fill: this.fillFor(5) }
+    if (part === 'intent_plate') return { mask: chamferMask(0, 0, W - 1, H - 1, 3), rings: [p.o, p.iron, p.groove], fill: this.fillFor(3) }
+    const rings = [p.o, p.iron, part === 'ultimate' ? p.gold : p.groove, p.red]
+    return { mask: chamferMask(...BOX[part], 3), rings, fill: this.fillFor(rings.length) }
+  },
+  decorate(cv, part, info, box) {
+    const p = this.pal
+    if (part === 'energy' || part === 'intent_plate' || !box) return
+    const cx = cv.w / 2
+    corners(cv, box, ['R...', '.Rr.', '.rD.', '....'], { R: p.red.light, r: p.red.mid, D: p.red.dark }, p.o, -1)
+    // 上の紋章: 大鎌の刃（左へ反った三日月）。奥義は大きく、根元に赤い宝石。
+    const blade = part === 'ultimate'
+      ? ['..BBBBBBBB..', '.BbrrrrrrbB.', 'Bb........bB', 'B..........B']
+      : ['.BBBBBB.', 'Bbrrrr bB'.replace(' ', ''), 'B......B']
+    const w = blade[0].length
+    stamp(cv, Math.round(cx - w / 2), 0, blade, { B: p.bone.light, b: p.bone.mid, r: p.red.mid }, p.o)
+    if (part === 'ultimate') gem(cv, cx, 3, { o: p.o, ...p.red })
+  },
+}
+
 const THEMES = {
   enemy: ENEMY,
   default_frame: GENERIC,
   default: SERA,
   striker_shion: SHION,
+  striker_cain: CAIN,
   guardian_mireille: MIREILLE,
   tactician_yuno: YUNO,
   enhancer_lyra: LYRA,

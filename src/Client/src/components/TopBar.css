@@ -411,5 +411,6 @@
 .topbar__hero[data-hero='enhancer_lyra'] img { --hero-icon-x0: 38; --hero-icon-y0: 22; }
 .topbar__hero[data-hero='guardian_mireille'] img { --hero-icon-x0: 36; --hero-icon-y0: 24; }
 .topbar__hero[data-hero='striker_shion'] img { --hero-icon-x0: 20; --hero-icon-y0: 22; } /* 顔が絵の左寄り（突き出した手が右）なので左から切る */
+.topbar__hero[data-hero='striker_cain'] img { --hero-icon-x0: 26; --hero-icon-y0: 20; } /* 仮面が絵の中央より少し上・左 */
 .topbar__hero[data-hero='tactician_yuno'] img { --hero-icon-x0: 38; --hero-icon-y0: 22; }
 .topbar__hero[data-hero='tutorial_tsukasa'] img { --hero-icon-x0: 42; --hero-icon-y0: 14; }

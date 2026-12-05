@@ -57,6 +57,7 @@ const HERO_IDS = [
   'tactician_yuno',
   'enhancer_lyra',
   'striker_shion',
+  'striker_cain',
   'tutorial_tsukasa',
 ] as const
 

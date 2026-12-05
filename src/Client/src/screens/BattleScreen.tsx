@@ -1669,7 +1669,7 @@ function toReplayCardDemo(
   ) ? rawType : 'skill'
   const costChanges: NonNullable<BattleCardInstanceDto['costChanges']> = card.costChanges.map(change => ({
     kind: change.kind === 'fixed' || change.kind === 'modifier' || change.kind === 'status'
-      || change.kind === 'combo' || change.kind === 'unknown'
+      || change.kind === 'combo' || change.kind === 'trait' || change.kind === 'unknown'
       ? change.kind
       : 'unknown',
     value: change.value,

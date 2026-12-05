@@ -30,7 +30,7 @@ internal static class BattleStateDtoMapper
                 primary.ActorInstanceId,
                 System.StringComparison.Ordinal))
             ?? ProvisionalSoloHeroOwnerResolver.Resolve(state)?.Hero;
-        var heroContext = BuildHeroContext(hero);
+        var heroContext = BuildHeroContext(hero, primary.ExhaustPile.IsDefault ? 0 : primary.ExhaustPile.Length);
         return new BattleStateDto(
             Turn: state.Turn,
             Phase: state.Phase.ToString(),
@@ -131,7 +131,7 @@ internal static class BattleStateDtoMapper
     {
         if (participant.PlayedCardHistoryThisTurn.IsDefaultOrEmpty)
             return Array.Empty<FinisherRecordCardDto>();
-        var context = BuildHeroContext(owner);
+        var context = BuildHeroContext(owner, ExhaustCountOf(participant));
         return participant.PlayedCardHistoryThisTurn
             .OrderBy(snapshot => snapshot.PlaySequence)
             .Select(snapshot => new FinisherRecordCardDto(
@@ -174,7 +174,7 @@ internal static class BattleStateDtoMapper
                 actor.InstanceId,
                 participant.ActorInstanceId,
                 System.StringComparison.Ordinal));
-        var context = BuildHeroContext(owner);
+        var context = BuildHeroContext(owner, ExhaustCountOf(participant));
 
         IReadOnlyList<BattleCardInstanceDto> Cards(
             System.Collections.Immutable.ImmutableArray<BattleCardInstance> cards,
@@ -255,7 +255,7 @@ internal static class BattleStateDtoMapper
         if (participant.LastFinisherRecord.IsDefaultOrEmpty)
             return null;
 
-        var context = BuildHeroContext(owner);
+        var context = BuildHeroContext(owner, ExhaustCountOf(participant));
         var cards = participant.LastFinisherRecord
             .OrderBy(snapshot => snapshot.PlaySequence)
             .Select(snapshot => new FinisherRecordCardDto(
@@ -331,7 +331,11 @@ internal static class BattleStateDtoMapper
                     Count: pending.Choice.Count,
                     CandidateInstanceIds: pending.Choice.CandidateInstanceIds.ToArray()));
 
-    private static CardActorContext BuildHeroContext(CombatActor? hero)
+    /// <summary>除外にあるカードの枚数（「攻撃力×除外の数」の今の値を説明に出すため）。</summary>
+    private static int ExhaustCountOf(BattleParticipantState participant) =>
+        participant.ExhaustPile.IsDefault ? 0 : participant.ExhaustPile.Length;
+
+    private static CardActorContext BuildHeroContext(CombatActor? hero, int? exhaustCount = null)
     {
         return hero is null
             ? CardActorContext.Empty
@@ -342,6 +346,7 @@ internal static class BattleStateDtoMapper
             {
                 AttackPower = hero.AttackPower,
                 DefensePower = hero.DefensePower,
+                ExhaustCount = exhaustCount,
                 Vigor = hero.GetStatus("vigor"),
                 Phase = hero.Phase,
             };

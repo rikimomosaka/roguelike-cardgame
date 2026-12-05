@@ -59,6 +59,10 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
     name: '終撃',
     desc: '効果の適用後、コンボゲージ+1し、現在コンボを0にする。',
   },
+  sacrifice: {
+    name: '代償',
+    desc: '手札のカードをランダムに1枚除外する。カースがあればカースから除外する。',
+  },
   reprise: {
     name: '再演',
     desc: '再演条件を満たし、この戦闘中に最後に効果の解決を完了した自身のカード1枚の効果を再実行する。',

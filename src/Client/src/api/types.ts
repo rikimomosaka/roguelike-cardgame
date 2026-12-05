@@ -352,6 +352,10 @@ export type BattleEventKind =
   | 'OpeningAction'
   // ターン終了時の手札整理（piles に整理後の手札などが付く）。
   | 'HandDiscarded'
+  /** 現在コンボが 0 に戻された（カース「断絶」など。targetInstanceId = 戻されたキャラ）。 */
+  | 'ComboReset'
+  /** 代償で手札を 1 枚除外した（cardId = 除外したカード、note = curse ならカースから）。 */
+  | 'SacrificePaid'
 
 export type IntentDto = {
   /** 通常攻撃 (single) の予定ダメージ。 */
@@ -481,7 +485,7 @@ export type BattleEventDto = {
 }
 
 export type CardCostChangeDto = {
-  kind: 'fixed' | 'modifier' | 'status' | 'combo' | 'unknown'
+  kind: 'fixed' | 'modifier' | 'status' | 'combo' | 'trait' | 'unknown'
   /** Replacement cost for fixed; signed delta for every other kind. */
   value: number
   sourceId: string | null

@@ -1,0 +1,19 @@
+{
+  "id": "striker_cain",
+  "name": "断絶鎌魔カイン",
+  "brief": "docs/art/characters/striker_cain.md",
+  "mode": "native",
+  "note": "原寸のドット絵。ほかの主人公（80×80）より大きい 96×96 の枠で、体の背丈はそろえ、大鎌が上にはみ出す。footRow は足元の行、anchorX は体の横中心。",
+  "motions": {
+    "idle": {"file": "idle.png", "frameWidth": 96, "frameHeight": 96, "frames": 8, "footRow": 92, "anchorX": 52.5},
+    "attack": {"file": "attack_a.png", "frameWidth": 128, "frameHeight": 96, "frames": 6, "footRow": 92, "anchorX": 68.5, "colors": 48},
+    "attack_alt": {"file": "attack_b.png", "frameWidth": 128, "frameHeight": 96, "frames": 6, "footRow": 92, "anchorX": 68.5, "colors": 48},
+    "skill": {"file": "skill.png", "frameWidth": 128, "frameHeight": 96, "frames": 8, "footRow": 92, "anchorX": 68.5, "colors": 48},
+    "guard": {"file": "guard.png", "frameWidth": 128, "frameHeight": 96, "frames": 6, "footRow": 92, "anchorX": 68.5, "colors": 48},
+    "cast": {"file": "cast.png", "frameWidth": 128, "frameHeight": 96, "frames": 6, "footRow": 92, "anchorX": 68.5, "colors": 48},
+    "still": {"file": "blink.png", "frameWidth": 96, "frameHeight": 96, "frames": 1, "footRow": 92, "anchorX": 52.5},
+    "hurt": {"file": "hurt.png", "frameWidth": 128, "frameHeight": 96, "frames": 4, "footRow": 92, "anchorX": 68.5, "colors": 48},
+    "down": {"file": "down.png", "frameWidth": 128, "frameHeight": 96, "frames": 6, "footRow": 92, "anchorX": 68.5, "colors": 48}
+  },
+  "base": { "file": "base.png", "blink": "blink.png", "colors": 24 }
+}

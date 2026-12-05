@@ -259,6 +259,13 @@
       "top": 48,
       "bottom": 123
     },
+    "heroes/striker_cain": {
+      "centerY": 0.617,
+      "footprint": 67,
+      "left": 26,
+      "top": 34,
+      "bottom": 123
+    },
     "heroes/striker_shion": {
       "centerY": 0.672,
       "footprint": 50,
@@ -394,6 +401,58 @@
       }
     },
     "guardian_mireille": {
+      "idle": {
+        "frames": 8,
+        "durationMs": 1200,
+        "loop": true
+      },
+      "attack": {
+        "frames": 6,
+        "durationMs": 600,
+        "loop": false
+      },
+      "attack_alt": {
+        "frames": 6,
+        "durationMs": 600,
+        "loop": false
+      },
+      "skill": {
+        "frames": 8,
+        "durationMs": 800,
+        "loop": false
+      },
+      "guard": {
+        "frames": 6,
+        "durationMs": 720,
+        "loop": false
+      },
+      "cast": {
+        "frames": 6,
+        "durationMs": 720,
+        "loop": false
+      },
+      "still": {
+        "frames": 1,
+        "durationMs": 1000,
+        "loop": true
+      },
+      "hurt": {
+        "frames": 4,
+        "durationMs": 400,
+        "loop": false
+      },
+      "down": {
+        "frames": 6,
+        "durationMs": 720,
+        "loop": false
+      },
+      "stand": {
+        "frames": 1,
+        "durationMs": 0,
+        "loop": false
+      }
+    },
+    "striker_cain": {
       "idle": {
         "frames": 8,
         "durationMs": 1200,
@@ -610,17 +669,35 @@
     "curse_dread",
     "curse_oblivion",
     "curse_regret",
+    "curse_severance",
     "curse_vertigo",
+    "striker_basic_beheading",
+    "striker_basic_blade_of_guilt",
     "striker_basic_calm_form",
     "striker_basic_crushing_fist",
+    "striker_basic_deathly_stance",
     "striker_basic_finishing_slash",
+    "striker_basic_grudge_veil",
     "striker_basic_inch_strike",
     "striker_basic_kesa_slash",
     "striker_basic_motion_form",
     "striker_basic_parry",
     "striker_basic_quickdraw",
+    "striker_basic_reaping_sweep",
     "striker_basic_step",
     "striker_basic_twin_palm",
+    "striker_cain_condemnation",
+    "striker_cain_curse_ward",
+    "striker_cain_ext_blood_edge",
+    "striker_cain_ext_funeral_march",
+    "striker_cain_ext_gravestone",
+    "striker_cain_ext_karma_guard",
+    "striker_cain_ext_offering_slash",
+    "striker_cain_ext_sinners_prayer",
+    "striker_cain_grudge_chains",
+    "striker_cain_headhunt",
+    "striker_cain_joint_guilt",
+    "striker_cain_netherworld",
     "striker_common_chain_fang",
     "striker_common_guard_form",
     "striker_common_offensive_breath",
@@ -671,6 +748,7 @@
     "universal_basic_attack__default",
     "universal_basic_attack__enhancer_lyra",
     "universal_basic_attack__guardian_mireille",
+    "universal_basic_attack__striker_cain",
     "universal_basic_attack__striker_shion",
     "universal_basic_attack__tactician_yuno",
     "universal_basic_attack__tutorial_tsukasa",
@@ -678,6 +756,7 @@
     "universal_basic_defense__default",
     "universal_basic_defense__enhancer_lyra",
     "universal_basic_defense__guardian_mireille",
+    "universal_basic_defense__striker_cain",
     "universal_basic_defense__striker_shion",
     "universal_basic_defense__tactician_yuno",
     "universal_basic_defense__tutorial_tsukasa",

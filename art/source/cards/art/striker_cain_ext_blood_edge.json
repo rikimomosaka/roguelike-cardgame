@@ -1,0 +1,11 @@
+{
+  "note": "tools/art-pipeline/gen-cain-card-art.mjs が生成（仮の絵。背景はコードで描き、題材はキャラの原画から切り出した）",
+  "kind": "composed",
+  "background": "crimsonMist",
+  "source": "C1",
+  "crop": {
+    "x": 560,
+    "y": 60,
+    "w": 450
+  }
+}

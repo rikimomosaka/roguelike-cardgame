@@ -15,6 +15,7 @@ const SOURCES = {
   guardian_mireille: 'art-work/heroes3/mireille_keyed.png',
   tactician_yuno: 'art-work/heroes3/yuno_keyed.png',
   enhancer_lyra: 'art-work/heroes3/lyra_keyed.png',
+  striker_cain: 'art-work/reaper/work/keyed.png',
   tutorial_tsukasa: 'art-work/tsukasa/concept_2_keyed.png',
 }
 

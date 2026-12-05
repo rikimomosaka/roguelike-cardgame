@@ -78,7 +78,7 @@ export const portrait = (characterId: string | null | undefined) =>
   `${ROOT}/portraits/${safe(characterId, DEFAULT_HERO_ID)}.png`
 /** 顔絵のきれいな版（原画をなめらかに縮めたもの、480×640。tools/art-pipeline/portrait-hd.mjs、2026-12-02）がある主人公。 */
 const HD_PORTRAITS: ReadonlySet<string> = new Set([
-  'default', 'striker_shion', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa',
+  'default', 'striker_shion', 'striker_cain', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa',
 ])
 /** キャラ選択・図鑑で出す顔絵。きれいな版が無いキャラはドット絵の顔絵（hd: false）。 */
 export const portraitHd = (characterId: string | null | undefined): { src: string; hd: boolean } =>
@@ -121,7 +121,7 @@ export type HeroUiPart = 'combo' | 'tactical' | 'ultimate' | 'ready' | 'energy' 
  * 専用の絵が無い主人公（新キャラの試作中・設定抜け）は汎用の枠（default_frame）。
  */
 export const HEROES_WITH_OWN_UI: ReadonlySet<string> = new Set<string>([
-  'default', 'striker_shion', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa',
+  'default', 'striker_shion', 'striker_cain', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa',
 ])
 export const heroUi = (heroId: string | null | undefined, part: HeroUiPart) => {
   const id = heroId && HEROES_WITH_OWN_UI.has(heroId) ? heroId : 'default_frame'
@@ -129,7 +129,7 @@ export const heroUi = (heroId: string | null | undefined, part: HeroUiPart) => {
 }
 /** 戦技・奥義の名前の光の色（UI の絵の差し色に合わせる）。無い主人公は汎用の色。 */
 const HERO_UI_GLOW: Readonly<Record<string, string>> = {
-  default: '#ff6a4a', striker_shion: '#6aa8ff', guardian_mireille: '#5fc8ff', tactician_yuno: '#a6e060',
+  default: '#ff6a4a', striker_shion: '#6aa8ff', striker_cain: '#e0344a', guardian_mireille: '#5fc8ff', tactician_yuno: '#a6e060',
   enhancer_lyra: '#c99cff', tutorial_tsukasa: '#ff7ab0',
 }
 export const heroUiGlow = (heroId: string | null | undefined): string => (heroId && HERO_UI_GLOW[heroId]) || '#e8c87a'
@@ -139,7 +139,7 @@ export const heroUiGlow = (heroId: string | null | undefined): string => (heroId
  * きれいな絵が無い表情（つかさの angry など）は、その表情だけドット絵のまま出す。
  */
 const HD_STANDING: Readonly<Record<string, readonly string[] | null>> = {
-  default: null, striker_shion: null, guardian_mireille: null, tactician_yuno: null, enhancer_lyra: null,
+  default: null, striker_shion: null, striker_cain: null, guardian_mireille: null, tactician_yuno: null, enhancer_lyra: null,
   tsukasa: ['normal', 'smile', 'gentle', 'wink', 'surprise', 'trouble'],
 }
 /** 会話・カットインの立ち絵。hd はきれいな絵（ぼかして拡大してよい）、それ以外はドット絵。 */

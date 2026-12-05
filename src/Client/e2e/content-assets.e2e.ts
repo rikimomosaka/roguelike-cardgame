@@ -113,7 +113,7 @@ test('added content is catalogued and every pixel-art PNG decodes at its spec si
 test('all playable-character motion sheets use 128x128 frames that are genuinely animated', async ({ page }) => {
   await page.goto('/')
   const heroIds = [
-    'default', 'striker_shion', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa',
+    'default', 'striker_shion', 'striker_cain', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa',
   ]
   // 待機は、基本・呼吸・まばたきの 3 種類のコマがあれば動いて見える（tools/art-pipeline/idle.mjs）。
   // 髪の揺れが入っているキャラは 4 種類になる（2026-12-05 時点でユノだけ揺れが無く 3 種類）。

@@ -555,6 +555,7 @@ internal static class BattleActionJournalComposer
             {
                 AttackPower = owner.AttackPower,
                 DefensePower = owner.DefensePower,
+                ExhaustCount = participant.ExhaustPile.IsDefault ? 0 : participant.ExhaustPile.Length,
                 Vigor = owner.GetStatus("vigor"),
                 Phase = owner.Phase,
             };
@@ -870,6 +871,19 @@ internal static class BattleActionJournalComposer
         return common;
     }
 
+    private static int ExhaustCountOf(BattleState state, string actorInstanceId)
+    {
+        if (!state.Participants.IsDefaultOrEmpty)
+        {
+            foreach (var participant in state.Participants)
+            {
+                if (string.Equals(participant.ActorInstanceId, actorInstanceId, StringComparison.Ordinal))
+                    return participant.ExhaustPile.IsDefault ? 0 : participant.ExhaustPile.Length;
+            }
+        }
+        return state.ExhaustPile.IsDefault ? 0 : state.ExhaustPile.Length;
+    }
+
     private static CardActorContext ActorContext(
         BattleState state,
         string actorInstanceId)
@@ -885,6 +899,7 @@ internal static class BattleActionJournalComposer
             {
                 AttackPower = actor.AttackPower,
                 DefensePower = actor.DefensePower,
+                ExhaustCount = ExhaustCountOf(state, actorInstanceId),
                 Vigor = actor.GetStatus("vigor"),
                 Phase = actor.Phase,
             };

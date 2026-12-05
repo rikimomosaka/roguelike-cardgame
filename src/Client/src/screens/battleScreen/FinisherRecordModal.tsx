@@ -142,10 +142,11 @@ function cardType(value: string): CardType {
 
 function isCostChangeKind(
   value: string,
-): value is 'fixed' | 'modifier' | 'status' | 'combo' | 'unknown' {
+): value is 'fixed' | 'modifier' | 'status' | 'combo' | 'trait' | 'unknown' {
   return value === 'fixed'
     || value === 'modifier'
     || value === 'status'
     || value === 'combo'
+    || value === 'trait'
     || value === 'unknown'
 }

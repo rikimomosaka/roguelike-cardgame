@@ -40,7 +40,7 @@ export type TooltipContent = {
 }
 
 export type TooltipCostChange = {
-  kind: 'fixed' | 'modifier' | 'status' | 'combo' | 'unknown'
+  kind: 'fixed' | 'modifier' | 'status' | 'combo' | 'trait' | 'unknown'
   value: number
   sourceId: string | null
   sourceName: string | null
