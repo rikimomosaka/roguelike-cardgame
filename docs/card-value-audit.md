@@ -40,7 +40,7 @@
 | 静の太刀 <br><small>striker_phase_calm_blade</small> | 報酬・コモン | アタック | 1 | 単体7 | 7 / 7 | +0% | 位相を静に | ×1.43 |
 | 静水の構え <br><small>striker_phase_calm_form</small> | 報酬・コモン | スキル | 1 | ブロック5 | 5.8 / 7 | -17% △ | 位相を静に | ×1.60 |
 | 研ぎ澄まし <br><small>striker_phase_honing</small> | 報酬・コモン | スキル | 1 | — | 0 / 7 | -100% ▲ | 手札のAttack2枚に双究 | — |
-| 奔流の構え <br><small>striker_phase_motion_form</small> | 報酬・コモン | スキル | 1 | 1枚引く | 3 / 7 | -57% ▲ | 位相を動に | ×1.75 |
+| 奔流の構え <br><small>striker_phase_motion_form</small> | 報酬・コモン | スキル | 1 | 1枚引く | 3 / 7 | -57% ▲ | 位相を動に | ×3.33 |
 | 鎮めの一喝 <br><small>striker_phase_quelling_shout</small> | 報酬・コモン | スキル | 1 | 脱力1、ブロック4 | 6.7 / 7 | -5% |  | ×1.18 |
 | 返し刃 <br><small>striker_phase_return_edge</small> | 報酬・コモン | アタック | 1 | 単体6 | 6 / 7 | -14% △ | 位相を反転 | ×1.50 |
 | 残光閃 <br><small>striker_sera_ext_afterglow_flash</small> | 報酬・コモン | アタック | 1 | 単体5 | 5 / 7 | -29% ▲ | 乗勢3: 自身に残光1 | ×1.00 |

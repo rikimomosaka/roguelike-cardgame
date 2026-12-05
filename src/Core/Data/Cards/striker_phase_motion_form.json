@@ -18,7 +18,6 @@
         "rarity": 1,
         "cardType": "Skill",
         "cost": 1,
-        "upgradedCost": 0,
         "usesPerTurn": 1,
         "upgradedUsesPerTurn": 1,
         "effects": [
@@ -45,6 +44,11 @@
             "scope": "self",
             "amount": 0,
             "name": "motion"
+          },
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 1
           }
         ]
       }

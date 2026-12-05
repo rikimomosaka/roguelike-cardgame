@@ -32,10 +32,12 @@ public sealed class StrikerPhaseCardsTests
     }
 
     [Fact]
-    public void MotionForm_UpgradeCostsZero()
+    public void MotionForm_UpgradeKeepsItsCostAndGivesEnergy()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
 
-        Assert.Equal(0, catalog.Cards["striker_phase_motion_form"].UpgradedCost);
+        // 強化でコストは下げない（コンボに響くため）。代わりに強化後はエナジー +1 が付く（2026-12-05〜）。
+        Assert.Null(catalog.Cards["striker_phase_motion_form"].UpgradedCost);
+        Assert.Contains(catalog.Cards["striker_phase_motion_form"].UpgradedEffects!, e => e.Action == "gainEnergy");
     }
 }

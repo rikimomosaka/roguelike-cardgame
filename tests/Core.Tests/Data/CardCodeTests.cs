@@ -146,19 +146,31 @@ public class CardUpgradeRulesTests
     }
 
     [Fact]
-    public void An_upgrade_always_changes_the_text_or_the_cost()
+    public void An_upgrade_always_changes_the_text()
     {
         var unchanged = PlayerCards()
             .Where(card => card.IsUpgradable)
             .Where(card =>
                 CardTextFormatter.Format(card, upgraded: false, CardActorContext.Empty)
-                    == CardTextFormatter.Format(card, upgraded: true, CardActorContext.Empty)
-                && (card.UpgradedCost ?? card.Cost) == card.Cost)
+                    == CardTextFormatter.Format(card, upgraded: true, CardActorContext.Empty))
             .Select(card => card.Id)
             .OrderBy(id => id)
             .ToList();
 
         Assert.Empty(unchanged);
+    }
+
+    // コストが変わると、コスト順で続けるコンボの組み方が変わってしまう。軽くしたい時は強化後にエナジー +1 を付ける。
+    [Fact]
+    public void An_upgrade_never_changes_the_cost()
+    {
+        var changed = PlayerCards()
+            .Where(card => card.UpgradedCost is not null && card.UpgradedCost != card.Cost)
+            .Select(card => card.Id)
+            .OrderBy(id => id)
+            .ToList();
+
+        Assert.Empty(changed);
     }
 
     [Fact]

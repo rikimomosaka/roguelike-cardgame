@@ -18,7 +18,6 @@
         "rarity": 2,
         "cardType": "Skill",
         "cost": 1,
-        "upgradedCost": 0,
         "effects": [
           {
             "action": "invertPhase",
@@ -51,6 +50,11 @@
             "select": "choose",
             "cardCount": 1,
             "cardTypeFilter": "Attack"
+          },
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 1
           }
         ]
       }

@@ -27,7 +27,6 @@
             "trigger": "OnTurnStart"
           }
         ],
-        "upgradedCost": 2,
         "upgradedEffects": [
           {
             "action": "buff",
@@ -35,6 +34,11 @@
             "name": "afterimage",
             "amount": 1,
             "trigger": "OnTurnStart"
+          },
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 1
           }
         ]
       }
