@@ -129,3 +129,51 @@ public class CardTextIsGeneratedTests
         Assert.Contains(CardTextFormatter.UnplayableText, text);
     }
 }
+
+/// <summary>強化の決まり（2026-12-05〜）: 強化すると必ず何かが変わる。終撃は強化しても消えない。</summary>
+public class CardUpgradeRulesTests
+{
+    private static IEnumerable<CardDefinition> PlayerCards() =>
+        EmbeddedDataLoader.LoadCatalog().Cards.Values
+            .Where(card => !card.IsEnemyCard && card.CardType != CardType.Curse);
+
+    [Fact]
+    public void Every_player_card_can_be_upgraded()
+    {
+        var notUpgradable = PlayerCards().Where(card => !card.IsUpgradable).Select(card => card.Id).OrderBy(id => id).ToList();
+
+        Assert.Empty(notUpgradable);
+    }
+
+    [Fact]
+    public void An_upgrade_always_changes_the_text_or_the_cost()
+    {
+        var unchanged = PlayerCards()
+            .Where(card => card.IsUpgradable)
+            .Where(card =>
+                CardTextFormatter.Format(card, upgraded: false, CardActorContext.Empty)
+                    == CardTextFormatter.Format(card, upgraded: true, CardActorContext.Empty)
+                && (card.UpgradedCost ?? card.Cost) == card.Cost)
+            .Select(card => card.Id)
+            .OrderBy(id => id)
+            .ToList();
+
+        Assert.Empty(unchanged);
+    }
+
+    [Fact]
+    public void An_upgrade_never_removes_the_finisher_ability()
+    {
+        const string finisher = "[K:finisher]";
+        var lost = PlayerCards()
+            .Where(card => card.IsUpgradable)
+            .Where(card =>
+                CardTextFormatter.Format(card, upgraded: false, CardActorContext.Empty).Contains(finisher)
+                && !CardTextFormatter.Format(card, upgraded: true, CardActorContext.Empty).Contains(finisher))
+            .Select(card => card.Id)
+            .OrderBy(id => id)
+            .ToList();
+
+        Assert.Empty(lost);
+    }
+}

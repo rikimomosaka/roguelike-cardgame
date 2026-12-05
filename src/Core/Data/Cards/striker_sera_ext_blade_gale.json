@@ -38,6 +38,11 @@
             "side": "enemy",
             "amount": 10
           }
+        ],
+        "upgradedAbilities": [
+          {
+            "type": "finisher"
+          }
         ]
       }
     }
