@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { createAccountAndOpenMenu } from './account'
 import type { Locator, Page, Response } from '@playwright/test'
 
 type CombatSource = {
@@ -75,9 +76,7 @@ async function createRunAndEnterFirstBattle(
 ): Promise<BattleActionResponse> {
   await page.goto('/')
 
-  await page.getByLabel('アカウント ID').fill(`combat-e2e-${Date.now()}`)
-  await page.getByLabel('パスワード').fill('e2e-password')
-  await page.getByRole('button', { name: 'アカウント作成' }).click()
+  await createAccountAndOpenMenu(page, 'combat-e2e')
   await page.getByRole('button', { name: 'はじめから' }).click()
 
   await expect(page.getByRole('heading', { name: 'キャラクター選択' })).toBeVisible()

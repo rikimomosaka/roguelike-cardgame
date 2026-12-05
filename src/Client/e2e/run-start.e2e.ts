@@ -1,11 +1,10 @@
 import { expect, test } from '@playwright/test'
+import { createAccountAndOpenMenu } from './account'
 
 test('account creation unlocks the first route after choosing an act-start relic', async ({ page }) => {
   await page.goto('/')
 
-  await page.getByLabel('アカウント ID').fill(`e2e-${Date.now()}`)
-  await page.getByLabel('パスワード').fill('e2e-password')
-  await page.getByRole('button', { name: 'アカウント作成' }).click()
+  await createAccountAndOpenMenu(page, 'e2e')
 
   await expect(page.getByRole('button', { name: 'はじめから' })).toBeVisible()
   await page.getByRole('button', { name: 'はじめから' }).click()

@@ -1,10 +1,9 @@
 import { expect, test } from '@playwright/test'
+import { createAccountAndOpenMenu } from './account'
 
 test('archive obscures undiscovered art and keeps real keyword lines inside their text frame', async ({ page }) => {
   await page.goto('/')
-  await page.getByLabel('アカウント ID').fill(`archive-${Date.now()}`)
-  await page.getByLabel('パスワード').fill('e2e-password')
-  await page.getByRole('button', { name: 'アカウント作成' }).click()
+  await createAccountAndOpenMenu(page, 'archive')
   await page.getByRole('button', { name: '図鑑' }).click()
 
   await page.getByRole('tab', { name: /^カード/ }).click()
