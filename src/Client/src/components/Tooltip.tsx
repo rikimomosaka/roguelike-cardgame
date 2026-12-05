@@ -10,7 +10,7 @@ import {
 import type { FocusEvent, MouseEvent, ReactNode, TouchEvent } from 'react'
 import type { CardRarity } from './Card'
 import { CardDesc, extractCardDescRefs } from './CardDesc'
-import type { CardDescRef } from './CardDesc'
+import type { CardDescCardDetail, CardDescRef } from './CardDesc'
 import { useCardCatalog } from '../hooks/useCardCatalog'
 import { useUnitCatalog } from '../hooks/useUnitCatalog'
 import { stageScale } from '../stage'
@@ -88,11 +88,20 @@ export function TooltipHost({ children }: { children: ReactNode }) {
   const { content } = state
   // Why: marker (e.g. [C:strike] / [U:wisp]) を表示名へ解決するため catalog を引く。
   //   未ロード時は空オブジェクトで CardDesc が ID フォールバック表示する。
-  const { names: cardNames } = useCardCatalog()
+  const { names: cardNames, catalog: cardCatalog } = useCardCatalog()
+  // 本文に出てくるカード（「断絶を手札に加える」など）は、補足にそのカードの種類・コスト・効果も出す。
+  const cardDetails = useMemo(() => {
+    const details: Record<string, CardDescCardDetail> = {}
+    for (const [id, entry] of Object.entries(cardCatalog ?? {})) {
+      const type = CARD_TYPE_LABEL[entry.cardType] ?? entry.cardType
+      details[id] = { desc: entry.description, meta: `${type}・コスト${entry.cost ?? 'X'}` }
+    }
+    return details
+  }, [cardCatalog])
   const { names: unitNames } = useUnitCatalog()
   // 本文中のキーワード・状態の説明。本文の下ではなく、横の別枠（tip__side）に並べる。
   const refs = content && typeof content.desc === 'string' && !content.suppressRefs
-    ? extractCardDescRefs(content.desc, cardNames).filter(
+    ? extractCardDescRefs(content.desc, cardNames, cardDetails).filter(
         ref => ref.kind !== content.selfReference?.kind || ref.id !== content.selfReference.id,
       )
     : []
@@ -191,7 +200,7 @@ export function TooltipHost({ children }: { children: ReactNode }) {
           {hasSide ? (
             <div className="tip__side">
               <aside className="tip__refs-panel" aria-label="用語の説明">
-                <TipRefs refs={refs} />
+                <TipRefs refs={refs} cardNames={cardNames} />
               </aside>
             </div>
           ) : null}
@@ -433,7 +442,7 @@ export function useTooltipTarget(content: TooltipContent | null) {
  * Tooltip 二段目: description 内の keyword / status / cardref の詳細定義を並べる。
  * 1 個も無ければ何も描画しない。
  */
-function TipRefs({ refs }: { refs: CardDescRef[] }) {
+function TipRefs({ refs, cardNames }: { refs: CardDescRef[]; cardNames: Record<string, string> }) {
   if (refs.length === 0) return null
   return (
     <div className="tip__refs">
@@ -446,16 +455,18 @@ function TipRefs({ refs }: { refs: CardDescRef[] }) {
               <span className="tip__ref-name-kind">(位相)</span>
             </div>
           ) : (
-            <div className="tip__ref-name">{r.name}</div>
+            <div className="tip__ref-name">
+              {r.name}
+              {r.kind === 'card' && r.meta ? <span className="tip__ref-name-kind">（{r.meta}）</span> : null}
+            </div>
           )}
-          {/* card は名前のみ (cardref として識別補助)。
-              keyword / status は desc を併記。
+          {/* keyword / status は説明、card はそのカードの効果（カタログにあれば）を併記。
               unit は extractCardDescRefs 側で除外済 (M6.9)。 */}
-          {r.kind === 'card' ? null : (
+          {!r.desc ? null : (
             <div className="tip__ref-desc">
               <CardDesc
                 text={r.desc}
-                cardNames={{}}
+                cardNames={cardNames}
                 unitNames={{}}
                 compress={false}
               />
@@ -465,6 +476,16 @@ function TipRefs({ refs }: { refs: CardDescRef[] }) {
       ))}
     </div>
   )
+}
+
+/** 補足に出すカードの種類の名前。 */
+const CARD_TYPE_LABEL: Record<string, string> = {
+  Attack: 'アタック',
+  Skill: 'スキル',
+  Power: 'パワー',
+  Unit: 'ユニット',
+  Status: 'ステータス',
+  Curse: 'カース',
 }
 
 function defaultRarityLabel(r: CardRarity): string {

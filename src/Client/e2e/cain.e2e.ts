@@ -70,6 +70,15 @@ test('Cain starts a battle with the zero-combo cost reduction, and it ends after
   await expect(heroSprite).toHaveAttribute('src', /actors\/heroes\/striker_cain\//)
   await page.screenshot({ path: 'test-results/cain-battle.png' })
 
+  // 戦技の説明: 「断絶」がどんなカードか（種類・コスト・効果）も補足に出る。
+  await page.getByRole('button', { name: /^戦技：業招き/ }).hover({ force: true })
+  const severanceNote = page.getByRole('tooltip').locator('.tip__ref--card')
+  await expect(severanceNote).toContainText('断絶')
+  await expect(severanceNote).toContainText('カース・コスト1')
+  await expect(severanceNote).toContainText('現在コンボを0にする')
+  await page.screenshot({ path: 'test-results/cain-tactical-tip.png' })
+  await page.mouse.move(640, 120)
+
   // 1 枚使うと現在コンボが 1 になり、特性の軽減は消える。
   // 手札に代償のカード（罪科の刃）があればそれを使い、手札がもう 1 枚除外されることも確かめる。
   const playable = page.locator('.hand > .card.is-playable:not(.is-playing-hidden):not(.is-leaving)')

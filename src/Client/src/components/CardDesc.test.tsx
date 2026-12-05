@@ -411,3 +411,23 @@ describe('先制行動のキーワード', () => {
     expect(container.textContent).not.toContain('[E:+]')
   })
 })
+
+describe('本文に出てくるカードの補足', () => {
+  it('カードの中身を渡すと、種類・コスト・効果と、その効果の中のキーワードも補足する', () => {
+    const refs = extractCardDescRefs(
+      '[C:curse_severance]を手札に[N:1]枚加える。',
+      { curse_severance: '断絶' },
+      { curse_severance: { desc: '[K:exhaust]\n現在コンボを[N:0]にする。', meta: 'カース・コスト1' } },
+    )
+    expect(refs[0]).toEqual({
+      kind: 'card', id: 'curse_severance', name: '断絶',
+      desc: '[K:exhaust]\n現在コンボを[N:0]にする。', meta: 'カース・コスト1',
+    })
+    expect(refs[1]).toMatchObject({ kind: 'keyword', id: 'exhaust' })
+  })
+
+  it('中身を渡さない時は名前だけ', () => {
+    expect(extractCardDescRefs('[C:strike]を加える。', { strike: 'ストライク' }))
+      .toEqual([{ kind: 'card', id: 'strike', name: 'ストライク' }])
+  })
+})

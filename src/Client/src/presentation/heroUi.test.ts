@@ -8,7 +8,7 @@ const PARTS: HeroUiPart[] = ['combo', 'tactical', 'ultimate', 'ready', 'energy',
 
 describe('主人公ごとの戦闘操作UI', () => {
   it('選べるキャラとチュートリアルのつかさは、全員が専用UIを持つ（全部品の絵がある）', () => {
-    for (const id of ['default', 'striker_shion', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa']) {
+    for (const id of ['default', 'striker_shion', 'striker_cain', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa']) {
       expect(HEROES_WITH_OWN_UI.has(id)).toBe(true)
       for (const part of PARTS) expect(fs.existsSync(path.join(PUBLIC, heroUi(id, part)))).toBe(true)
     }

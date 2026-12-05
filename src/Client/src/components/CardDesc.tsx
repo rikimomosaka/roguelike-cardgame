@@ -167,7 +167,10 @@ const TRIGGER_JP: Record<string, string> = {
 export type CardDescRef =
   | { kind: 'keyword'; id: string; name: string; desc: string }
   | { kind: 'status'; id: string; name: string; desc: string }
-  | { kind: 'card'; id: string; name: string }
+  | { kind: 'card'; id: string; name: string; desc?: string; meta?: string }
+
+/** 本文に出てくるカード（「断絶を手札に加える」など）の中身。補足にそのカードの効果を出すために渡す。 */
+export type CardDescCardDetail = { desc: string; meta?: string }
 
 export type CardDescTerm = Extract<CardDescRef, { kind: 'keyword' | 'status' }>
 
@@ -204,6 +207,7 @@ function keywordDesc(desc: string, count: number | null): string {
 export function extractCardDescRefs(
   text: string,
   cardNames: Record<string, string> = {},
+  cardDetails: Record<string, CardDescCardDetail> = {},
 ): CardDescRef[] {
   const seen = new Set<string>()
   const refs: CardDescRef[] = []
@@ -231,12 +235,13 @@ export function extractCardDescRefs(
       if (def) refs.push({ kind: 'status', id: value, name: def.name, desc: def.desc })
     } else if (kind === 'C') {
       const name = cardNames[value] ?? value
-      refs.push({ kind: 'card', id: value, name })
+      const detail = cardDetails[value]
+      refs.push(detail ? { kind: 'card', id: value, name, desc: detail.desc, meta: detail.meta } : { kind: 'card', id: value, name })
     }
     // Phase 10.5.M6.9: unit ([U:..]) は intentional に補足対象から除外。
   }
   for (const ref of refs.slice(before)) {
-    if ('desc' in ref) pending.push(ref.desc)
+    if ('desc' in ref && ref.desc) pending.push(ref.desc)
   }
   }
   // 先制行動は、そのカードがどう使われるかの説明なので、補足の一番上に出す。
