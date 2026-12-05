@@ -177,6 +177,23 @@ async function observeHeroAttackSlides(page: Page) {
     const sprite = hero.querySelector('.sprite[data-motion]')
     if (!sprite) throw new Error('hero animated sprite was not found')
 
+    // コマが進んだかどうか: 動きが始まった時の位置から変わるまで、描画のたびに見る。
+    // 決まった時刻に 1 回だけ見ると、短い動き（軽減では 1 コマ 50ms ほど）で描画の開始が少し遅れただけで見逃す。
+    const watchFrameChange = (image: Element, onChanged: () => void) => {
+      const firstTransform = getComputedStyle(image).transform
+      const durationMs = Number.parseFloat(getComputedStyle(image).animationDuration) * 1_000
+      const deadline = performance.now() + durationMs + 250
+      const sample = () => {
+        if (!image.isConnected) return
+        if (getComputedStyle(image).transform !== firstTransform) {
+          onChanged()
+          return
+        }
+        if (performance.now() < deadline) requestAnimationFrame(sample)
+      }
+      requestAnimationFrame(sample)
+    }
+
     let wasAttacking = hero.classList.contains('is-attacking-enemy')
     observedWindow.__rcgHeroAttackObserver?.disconnect()
     observedWindow.__rcgHeroAttackObserver = new MutationObserver(() => {
@@ -207,21 +224,7 @@ async function observeHeroAttackSlides(page: Page) {
             image ? getComputedStyle(image).animationDuration : '',
           )
           if (image) {
-            const computed = getComputedStyle(image)
-            const durationMs = Number.parseFloat(computed.animationDuration) * 1_000
-            const frameCount = Math.max(
-              1,
-              Number.parseInt(computed.getPropertyValue('--sprite-step-count'), 10) || 1,
-            )
-            const firstTransform = getComputedStyle(image).transform
-            window.setTimeout(() => {
-              if (image.isConnected && getComputedStyle(image).transform !== firstTransform) {
-                observedWindow.__rcgHeroAttackFrameChanges!++
-              }
-            }, Math.min(
-              Math.max(40, durationMs - 20),
-              Math.max(50, Math.round(durationMs / frameCount * 1.35)),
-            ))
+            watchFrameChange(image, () => { observedWindow.__rcgHeroAttackFrameChanges!++ })
           }
         }
         if (motion === 'hurt') {
@@ -232,21 +235,7 @@ async function observeHeroAttackSlides(page: Page) {
             image ? getComputedStyle(image).animationDuration : '',
           )
           if (image) {
-            const computed = getComputedStyle(image)
-            const durationMs = Number.parseFloat(computed.animationDuration) * 1_000
-            const frameCount = Math.max(
-              1,
-              Number.parseInt(computed.getPropertyValue('--sprite-step-count'), 10) || 1,
-            )
-            const firstTransform = getComputedStyle(image).transform
-            window.setTimeout(() => {
-              if (image.isConnected && getComputedStyle(image).transform !== firstTransform) {
-                observedWindow.__rcgHeroHurtFrameChanges!++
-              }
-            }, Math.min(
-              Math.max(40, durationMs - 20),
-              Math.max(50, Math.round(durationMs / frameCount * 1.35)),
-            ))
+            watchFrameChange(image, () => { observedWindow.__rcgHeroHurtFrameChanges!++ })
           }
         }
         previousMotion = motion
@@ -834,8 +823,11 @@ test('two queued card attacks display and resolve as two real browser hits', asy
       .__rcgHeroAttackMotions ?? 0),
     { timeout: 20_000 },
   ).toBe(2)
-  expect(await page.evaluate(() => (window as Window & { __rcgHeroAttackFrameChanges?: number })
-    .__rcgHeroAttackFrameChanges ?? 0)).toBeGreaterThanOrEqual(1)
+  await expect.poll(
+    () => page.evaluate(() => (window as Window & { __rcgHeroAttackFrameChanges?: number })
+      .__rcgHeroAttackFrameChanges ?? 0),
+    { timeout: 5_000 },
+  ).toBeGreaterThanOrEqual(1)
 
   const heroTookAttackDamage = resolved.steps.some(step => step.event.kind === 'DealDamage'
     && step.event.targetInstanceId === heroId
