@@ -1,4 +1,4 @@
-import { createContext, memo, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { memo, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { CardArtHeroProvider, CardArtOwnerProvider } from '../components/CardArtOwner'
 import { CornerBackButton } from '../components/CornerBackButton'
 import { FitText } from '../components/FitText'
@@ -7,7 +7,7 @@ import { getHistory } from '../api/history'
 import type { BestiaryCharacterDto, BestiaryDto, EnemyCatalogEntryDto, EnemyTier, RunResultDto } from '../api/types'
 import { Card, type CardRarity, type CardType } from '../components/Card'
 import { ActorStats, formatActorStats } from '../components/ActorStats'
-import { CardDesc, type CardDescTerm } from '../components/CardDesc'
+import { CardDesc, cardDescPlainText, type CardDescTerm } from '../components/CardDesc'
 import { DeckListModal } from '../components/DeckListModal'
 import { cardDisplay } from '../components/cardDisplay'
 import { bestiaryCardEntries, isBasicCard, isUnpooledCard, SHARED_BASIC_ART_HERO } from './bestiaryCardList'
@@ -41,13 +41,15 @@ const RARITY_LABEL: Record<CardRarity, string> = {
   t: 'NO RARITY',
 }
 
-type CardTypeFilter = 'all' | 'attack' | 'skill' | 'power' | 'unit' | 'curse'
-type CardPoolFilter = 'all' | CardPoolClass | 'unpooled'
+// カード一覧の絞り込み（タイプ・所属・レアリティ）は複数選べる（2026-12-05〜）。最初は全部選んだ状態。
+// 「全て」は、全部選んでいなければ全部選び、全部選んであれば全部外す。
+// 全部選んである時に選択肢を 1 つ押すと、それだけに絞る。それ以外の時は、押した選択肢を入れたり外したりする。
+type CardTypeFilter = 'attack' | 'skill' | 'power' | 'unit' | 'curse'
+type CardPoolFilter = Exclude<CardPoolClass, 'Enemy'> | 'unpooled'
 type CharacterClassFilter = 'all' | CharacterClass
 type DiscoveryFilter = 'all' | 'discovered' | 'undiscovered'
 
 const CARD_TYPE_FILTERS: { value: CardTypeFilter; label: string }[] = [
-  { value: 'all', label: '全て' },
   { value: 'attack', label: 'アタック' },
   { value: 'skill', label: 'スキル' },
   { value: 'power', label: 'パワー' },
@@ -56,7 +58,6 @@ const CARD_TYPE_FILTERS: { value: CardTypeFilter; label: string }[] = [
 ]
 
 const CARD_POOL_FILTERS: { value: CardPoolFilter; label: string }[] = [
-  { value: 'all', label: 'すべて' },
   { value: 'Striker', label: 'ストライカー' },
   { value: 'Guardian', label: 'ガーディアン' },
   { value: 'Tactician', label: 'タクティシャン' },
@@ -65,8 +66,64 @@ const CARD_POOL_FILTERS: { value: CardPoolFilter; label: string }[] = [
   { value: 'unpooled', label: 'プール外' },
 ]
 
+const CARD_RARITY_FILTERS: { value: CardRarity; label: string }[] = [
+  { value: 'c', label: 'コモン' },
+  { value: 'r', label: 'レア' },
+  { value: 'e', label: 'エピック' },
+  { value: 'l', label: 'レジェンダリー' },
+  { value: 't', label: 'レアリティなし' },
+]
+
+/** 複数選べる絞り込みの 1 行。「全て」+ 選択肢。 */
+function MultiFilterRow<T extends string>({ label, ariaLabel, options, selected, onChange, children }: {
+  label: string
+  ariaLabel: string
+  options: readonly { value: T; label: string }[]
+  selected: ReadonlySet<T>
+  onChange: (next: Set<T>) => void
+  children?: ReactNode
+}) {
+  const allSelected = options.every(option => selected.has(option.value))
+  return (
+    <div className="achievements__filter-row" role="group" aria-label={ariaLabel}>
+      <span className="achievements__filter-label">{label}</span>
+      <button
+        type="button"
+        aria-pressed={allSelected}
+        className={'achievements__filter-chip' + (allSelected ? ' achievements__filter-chip--active' : '')}
+        onClick={() => onChange(allSelected ? new Set() : new Set(options.map(option => option.value)))}
+      >
+        全て
+      </button>
+      {options.map(option => {
+        const on = selected.has(option.value)
+        return (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={on}
+            className={'achievements__filter-chip' + (on ? ' achievements__filter-chip--active' : '')}
+            onClick={() => {
+              // 全部選んである時に 1 つ押したら、それだけに絞る（「ストライカーだけ見たい」が 1 回で済む）。
+              // それ以外の時は、押した項目を入れたり外したりする。
+              if (allSelected) { onChange(new Set([option.value])); return }
+              const next = new Set(selected)
+              if (on) next.delete(option.value)
+              else next.add(option.value)
+              onChange(next)
+            }}
+          >
+            {option.label}
+          </button>
+        )
+      })}
+      {children}
+    </div>
+  )
+}
+
 const CHARACTER_CLASS_FILTERS: { value: CharacterClassFilter; label: string }[] = [
-  { value: 'all', label: 'すべて' },
+  { value: 'all', label: '全て' },
   { value: 'Striker', label: 'ストライカー' },
   { value: 'Guardian', label: 'ガーディアン' },
   { value: 'Tactician', label: 'タクティシャン' },
@@ -86,11 +143,12 @@ function groupByRarity<T>(
   return groups
 }
 
-function BackButton({ onBack, compact = false }: { onBack: () => void; compact?: boolean }) {
+// 読み込みに失敗した時だけ出す（ふだんは画面右上の「戻る」で戻る。各タブの「メニューへ戻る」は 2026-12-05 に外した）。
+function BackButton({ onBack }: { onBack: () => void }) {
   return (
     <button
       type="button"
-      className={`achievements__back${compact ? ' achievements__back--compact' : ''}`}
+      className="achievements__back"
       onClick={onBack}
     >
       <span className="achievements__back-mark" aria-hidden="true">◂</span>
@@ -99,13 +157,6 @@ function BackButton({ onBack, compact = false }: { onBack: () => void; compact?:
   )
 }
 
-/** 各図鑑の絞り込み行に「メニューへ戻る」を置くための受け渡し。 */
-const ArchiveBackContext = createContext<(() => void) | null>(null)
-
-function ArchiveBackButton() {
-  const onBack = useContext(ArchiveBackContext)
-  return onBack ? <BackButton onBack={onBack} compact /> : null
-}
 
 type Tab = 'characters' | 'cards' | 'relics' | 'potions' | 'enemies' | 'history'
 
@@ -193,7 +244,6 @@ export function AchievementsScreen({ accountId, onBack }: Props) {
             active={tab === 'history'} onClick={() => setTab('history')} />
         </div>
 
-        <ArchiveBackContext.Provider value={onBack}>
         <section className="achievements__content">
           {tab === 'characters' && (
             <CharactersTab
@@ -226,7 +276,6 @@ export function AchievementsScreen({ accountId, onBack }: Props) {
           )}
           {tab === 'history' && <HistoryList history={history} />}
         </section>
-        </ArchiveBackContext.Provider>
       </div>
     </main>
   )
@@ -251,8 +300,10 @@ function TabButton({ label, count, active, onClick }: {
 /**
  * 一覧の 1 枚。少しずつ描く間に描き済みのカードを描き直さないよう、カード ID・発見済みか・表示内容が同じなら描き直さない。
  */
-const ArchiveCardCell = memo(function ArchiveCardCell({ id, disp, isDiscovered, artHero }: {
+const ArchiveCardCell = memo(function ArchiveCardCell({ id, code, disp, isDiscovered, artHero }: {
   id: string
+  /** 管理番号（例 SXWCA01）。カードの下に出す。未発見のカードには出さない。 */
+  code: string | null
   disp: ReturnType<typeof cardDisplay>
   isDiscovered: boolean
   /** 絵に使うキャラ（全クラス共通の基本カードは歌言つかさ版の絵で出す）。 */
@@ -278,10 +329,11 @@ const ArchiveCardCell = memo(function ArchiveCardCell({ id, disp, isDiscovered, 
         detailsDisabled={!isDiscovered}
         ariaHidden={!isDiscovered}
       />
+      <span className="achievements__card-code">{isDiscovered && code ? code : '\u00a0'}</span>
     </div>
     </CardArtHeroProvider>
   )
-}, (a, b) => a.id === b.id && a.isDiscovered === b.isDiscovered && a.artHero === b.artHero
+}, (a, b) => a.id === b.id && a.code === b.code && a.isDiscovered === b.isDiscovered && a.artHero === b.artHero
   && a.disp.name === b.disp.name && a.disp.cost === b.disp.cost && a.disp.type === b.disp.type
   && a.disp.rarity === b.disp.rarity && a.disp.poolClass === b.disp.poolClass
   && a.disp.description === b.disp.description && a.disp.upgradedDescription === b.disp.upgradedDescription)
@@ -311,20 +363,42 @@ function useProgressiveCount(total: number, reset: unknown, first = 24, step = 2
   return Math.min(count, total)
 }
 
+const CARD_FILTERS_OPEN_KEY = 'achievements.cardFiltersOpen'
+function readCardFiltersOpen(): boolean {
+  try { return window.localStorage.getItem(CARD_FILTERS_OPEN_KEY) !== '0' } catch { return true }
+}
+
 function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<string> }) {
   const { catalog: cardCatalog } = useCardCatalog()
-  const [typeFilter, setTypeFilter] = useState<CardTypeFilter>('all')
-  const [poolFilter, setPoolFilter] = useState<CardPoolFilter>('all')
+  const [typeFilter, setTypeFilter] = useState<ReadonlySet<CardTypeFilter>>(() => new Set(CARD_TYPE_FILTERS.map(f => f.value)))
+  const [poolFilter, setPoolFilter] = useState<ReadonlySet<CardPoolFilter>>(() => new Set(CARD_POOL_FILTERS.map(f => f.value)))
+  const [rarityFilter, setRarityFilter] = useState<ReadonlySet<CardRarity>>(() => new Set(CARD_RARITY_FILTERS.map(f => f.value)))
   const [query, setQuery] = useState('')
   const [discoveryFilter, setDiscoveryFilter] = useState<DiscoveryFilter>('all')
   // 基本カード（初期デッキ用）は、チェックを入れた時だけ並べる。
   const [showBasic, setShowBasic] = useState(false)
+  // 絞り込みの行は、たためる（たたんだかどうかは端末に覚える）。
+  const [filtersOpen, setFiltersOpen] = useState(() => readCardFiltersOpen())
+  const toggleFilters = () => setFiltersOpen(open => {
+    try { window.localStorage.setItem(CARD_FILTERS_OPEN_KEY, open ? '0' : '1') } catch { /* 保存できなくても動かす */ }
+    return !open
+  })
+  // たたんでいる間も、絞り込みが効いていることが分かるようにする。
+  const narrowed = typeFilter.size !== CARD_TYPE_FILTERS.length
+    || poolFilter.size !== CARD_POOL_FILTERS.length
+    || rarityFilter.size !== CARD_RARITY_FILTERS.length
+    || showBasic
+    || discoveryFilter !== 'all'
+    || query.trim().length > 0
 
+  const searchCardNames = useMemo(() => Object.fromEntries(
+    Object.entries(cardCatalog ?? {}).map(([id, entry]) => [id, entry.displayName ?? entry.name])), [cardCatalog])
   const items = useMemo(() => bestiaryCardEntries(allIds, cardCatalog).map(entry => {
     const catalogEntry = cardCatalog?.[entry.id]
     const disp = cardDisplay(entry.id, cardCatalog)
     return {
       id: entry.id,
+      code: catalogEntry?.code ?? null,
       // 全クラス共通の基本カードは、ユニバーサルの枠・歌言つかさ版の絵で 1 枚だけ出す。
       disp: entry.sharedBasic ? { ...disp, poolClass: 'Universal' as const } : disp,
       artHero: entry.sharedBasic ? SHARED_BASIC_ART_HERO : null,
@@ -333,32 +407,38 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
       // カタログを読み込むまでは、どのカードもプール外とは決めない。
       isUnpooled: cardCatalog !== null && isUnpooledCard(catalogEntry),
       isDiscovered: entry.memberIds.some(id => discovered.has(id)),
+      // 検索に使う文字: 名前と、一覧のカードに見えている説明文（強化後の文は見えていないので含めない）。
+      searchText: (disp.name + ' ' + cardDescPlainText(disp.description, searchCardNames)).toLocaleLowerCase('ja'),
     }
-  }), [allIds, cardCatalog, discovered])
+  }), [allIds, cardCatalog, discovered, searchCardNames])
 
   const filtered = useMemo(() => items.filter(item => {
     if (item.isBasic && !showBasic) return false
-    const matchesType = typeFilter === 'all' || item.disp.type === typeFilter
+    // どの行も、全部選んである時は絞り込まない（選択肢に当てはまらないカードも落とさない）。
+    const matchesType = typeFilter.size === CARD_TYPE_FILTERS.length
+      || typeFilter.has(item.disp.type as CardTypeFilter)
     // プール外（イベント限定・入手方法の無いカード・呪い）は、クラスの枠を持っていても「プール外」にだけ入れる。
-    const matchesPool = poolFilter === 'all'
-      || (poolFilter === 'unpooled'
-        ? item.isUnpooled
-        : !item.isUnpooled && item.poolClass === poolFilter)
+    const matchesPool = poolFilter.size === CARD_POOL_FILTERS.length
+      || (item.isUnpooled
+        ? poolFilter.has('unpooled')
+        : item.poolClass !== null && poolFilter.has(item.poolClass as CardPoolFilter))
+    const matchesRarity = rarityFilter.size === CARD_RARITY_FILTERS.length
+      || (item.disp.rarity !== undefined && rarityFilter.has(item.disp.rarity))
     const matchesDiscovery = discoveryFilter === 'all'
       || (discoveryFilter === 'discovered' ? item.isDiscovered : !item.isDiscovered)
     const normalizedQuery = query.trim().toLocaleLowerCase('ja')
     // Locked entries never expose their internal id through search.
     const matchesQuery = normalizedQuery.length === 0
-      || (item.isDiscovered && item.disp.name.toLocaleLowerCase('ja').includes(normalizedQuery))
-    return matchesType && matchesPool && matchesDiscovery && matchesQuery
-  }), [discoveryFilter, items, poolFilter, query, showBasic, typeFilter])
+      || (item.isDiscovered && item.searchText.includes(normalizedQuery))
+    return matchesType && matchesPool && matchesRarity && matchesDiscovery && matchesQuery
+  }), [discoveryFilter, items, poolFilter, query, rarityFilter, showBasic, typeFilter])
   const discoveredCount = filtered.filter(item => item.isDiscovered).length
   const groups = useMemo(
     () => groupByRarity(filtered, item => item.disp.rarity),
     [filtered],
   )
   // 絞り込みを変えた時だけ最初から描き直す（一覧の配列は描くたびに作り直されるので、条件の文字列で見る）。
-  const visibleCount = useProgressiveCount(filtered.length, `${typeFilter}|${poolFilter}|${discoveryFilter}|${showBasic}|${query}|${filtered.length}`)
+  const visibleCount = useProgressiveCount(filtered.length, `${[...typeFilter]}|${[...poolFilter]}|${[...rarityFilter]}|${discoveryFilter}|${showBasic}|${query}|${filtered.length}`)
   // レア度の並び順に、少しずつ描く枚数（visibleCount）を上から割り当てる。
   const sections: { rarity: (typeof RARITY_ORDER)[number]; all: typeof filtered; list: typeof filtered }[] = []
   let drawn = 0
@@ -373,7 +453,17 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
       <div className="achievements__panel-title-row">
         <div className="achievements__panel-title">▸ CARDS</div>
         <p className="achievements__count">{discoveredCount} / {filtered.length} 発見</p>
+        <button
+          type="button"
+          className={'achievements__filter-toggle' + (narrowed ? ' is-narrowed' : '')}
+          aria-expanded={filtersOpen}
+          onClick={toggleFilters}
+        >
+          絞り込み{narrowed ? '（設定中）' : ''} {filtersOpen ? '▲' : '▼'}
+        </button>
       </div>
+      {/* 検索・発見状態・絞り込み（上から 所属 → タイプ → レアリティ）は、まとめてたためる。たたむと、その分カードを多く並べられる。 */}
+      {filtersOpen && (<>
       <ArchiveTools
         label="カード"
         query={query}
@@ -381,35 +471,10 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
         discovery={discoveryFilter}
         onDiscovery={setDiscoveryFilter}
       />
-      <div className="achievements__filter-row" role="group" aria-label="カードタイプで絞り込み">
-        <span className="achievements__filter-label">タイプ</span>
-        {CARD_TYPE_FILTERS.map(filter => (
-          <button
-            key={filter.value}
-            type="button"
-            aria-pressed={typeFilter === filter.value}
-            className={'achievements__filter-chip'
-              + (typeFilter === filter.value ? ' achievements__filter-chip--active' : '')}
-            onClick={() => setTypeFilter(filter.value)}
-          >
-            {filter.label}
-          </button>
-        ))}
-      </div>
-      <div className="achievements__filter-row" role="group" aria-label="カード所属で絞り込み">
-        <span className="achievements__filter-label">所属</span>
-        {CARD_POOL_FILTERS.map(filter => (
-          <button
-            key={filter.value}
-            type="button"
-            aria-pressed={poolFilter === filter.value}
-            className={'achievements__filter-chip'
-              + (poolFilter === filter.value ? ' achievements__filter-chip--active' : '')}
-            onClick={() => setPoolFilter(filter.value)}
-          >
-            {filter.label}
-          </button>
-        ))}
+      <MultiFilterRow
+        label="所属" ariaLabel="カード所属で絞り込み"
+        options={CARD_POOL_FILTERS} selected={poolFilter} onChange={setPoolFilter}
+      >
         <label className="achievements__filter-check">
           <input
             type="checkbox"
@@ -418,7 +483,16 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
           />
           基本カードを表示
         </label>
-      </div>
+      </MultiFilterRow>
+      <MultiFilterRow
+        label="タイプ" ariaLabel="カードタイプで絞り込み"
+        options={CARD_TYPE_FILTERS} selected={typeFilter} onChange={setTypeFilter}
+      />
+      <MultiFilterRow
+        label="レアリティ" ariaLabel="カードのレアリティで絞り込み"
+        options={CARD_RARITY_FILTERS} selected={rarityFilter} onChange={setRarityFilter}
+      />
+      </>)}
       <div className="achievements__scroll">
         {filtered.length === 0 && <p className="achievements__empty">該当するカードはありません。</p>}
         {sections.map(({ rarity, all, list }) => {
@@ -429,8 +503,8 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
                 {RARITY_LABEL[rarity]} <span className="achievements__rarity-count">({all.length})</span>
               </h3>
               <div className="achievements__card-grid">
-                {list.map(({ id, disp, isDiscovered, artHero }) => (
-                  <ArchiveCardCell key={id} id={id} disp={disp} isDiscovered={isDiscovered} artHero={artHero} />
+                {list.map(({ id, code, disp, isDiscovered, artHero }) => (
+                  <ArchiveCardCell key={id} id={id} code={code} disp={disp} isDiscovered={isDiscovered} artHero={artHero} />
                 ))}
               </div>
             </section>
@@ -1031,7 +1105,7 @@ const ENEMY_TIER_LABEL: Record<EnemyTier, string> = {
 }
 
 const ENEMY_TIER_FILTERS: { value: EnemyTierFilter; label: string }[] = [
-  { value: 'all', label: 'すべて' },
+  { value: 'all', label: '全て' },
   { value: 'Weak', label: ENEMY_TIER_LABEL.Weak },
   { value: 'Strong', label: ENEMY_TIER_LABEL.Strong },
   { value: 'Elite', label: ENEMY_TIER_LABEL.Elite },
@@ -1300,7 +1374,7 @@ function ArchiveTools({ label, query, onQuery, discovery, onDiscovery }: {
       <div className="achievements__tools-end">
       <div className="achievements__discovery-filter" role="group" aria-label="発見状態で絞り込み">
         {([
-          ['all', 'すべて'],
+          ['all', '全て'],
           ['discovered', '発見済み'],
           ['undiscovered', '未発見'],
         ] as const).map(([value, text]) => (
@@ -1314,7 +1388,6 @@ function ArchiveTools({ label, query, onQuery, discovery, onDiscovery }: {
           </button>
         ))}
       </div>
-      <ArchiveBackButton />
       </div>
     </div>
   )
@@ -1332,7 +1405,6 @@ function HistoryList({ history }: { history: RunResultDto[] }) {
           <div className="achievements__panel-title">▸ RUN HISTORY</div>
           <p className="achievements__count">0 件</p>
         </div>
-        <div className="achievements__tools achievements__tools--back-only"><ArchiveBackButton /></div>
         <p className="achievements__history-empty">履歴なし</p>
       </div>
     )
@@ -1343,7 +1415,6 @@ function HistoryList({ history }: { history: RunResultDto[] }) {
         <div className="achievements__panel-title">▸ RUN HISTORY</div>
         <p className="achievements__count">{history.length} 件</p>
       </div>
-      <div className="achievements__tools achievements__tools--back-only"><ArchiveBackButton /></div>
       <div className="achievements__scroll">
         <ul className="achievements__history">
           {history.map(run => {

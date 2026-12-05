@@ -54,6 +54,14 @@ const oneRun: RunResultDto = {
   journeyLog: [],
 }
 
+const only = (group: HTMLElement, name: string) => {
+  // 絞り込みは複数選べる。全部選んである時に 1 つ押すと、それだけに絞られる。
+  const all = within(group).getByRole('button', { name: '全て' })
+  if (all.getAttribute('aria-pressed') !== 'true') fireEvent.click(all)
+  fireEvent.click(within(group).getByRole('button', { name }))
+  expect(within(group).getAllByRole('button', { pressed: true }).map(button => button.textContent)).toEqual([name])
+}
+
 describe('AchievementsScreen', () => {
   beforeEach(() => {
     vi.spyOn(bestiaryApi, 'getBestiary').mockResolvedValue(emptyBestiary)
@@ -70,7 +78,7 @@ describe('AchievementsScreen', () => {
       strike: {
         id: 'strike', name: 'ストライク', displayName: null, rarity: 1, cardType: 'Attack',
         cost: 1, upgradedCost: 1, upgradable: true, description: '敵単体にアタック。',
-        upgradedDescription: null, poolClass: 'Striker', poolKinds: ['Reward'],
+        upgradedDescription: null, poolClass: 'Striker', poolKinds: ['Reward'], code: 'SXWCA01',
       },
       zap: {
         id: 'zap', name: '気合溜め', displayName: null, rarity: 1, cardType: 'Power',
@@ -172,7 +180,7 @@ describe('AchievementsScreen', () => {
     expect(topLabels[2]).toMatch(/^レリック/)
 
     fireEvent.click(screen.getByRole('tab', { name: /^カード/ }))
-    fireEvent.click(await screen.findByRole('button', { name: 'サモン' }))
+    only(await screen.findByRole('group', { name: 'カードタイプで絞り込み' }), 'サモン')
     expect(await screen.findByText('ウィスプ召喚')).toBeInTheDocument()
     expect(screen.queryByText(/starter_summon_3/)).not.toBeInTheDocument()
   })
@@ -183,43 +191,118 @@ describe('AchievementsScreen', () => {
     await screen.findByText('ストライク')
 
     const poolFilters = screen.getByRole('group', { name: 'カード所属で絞り込み' })
-    fireEvent.click(within(poolFilters).getByRole('button', { name: 'ストライカー' }))
+    only(poolFilters, 'ストライカー')
     expect(screen.getByText('ストライク')).toBeInTheDocument()
     expect(screen.queryByText('防御')).not.toBeInTheDocument()
 
+    // 複数選べる: ユニバーサルを足すと、両方が並ぶ。ストライカーを外すとユニバーサルだけになる。
     fireEvent.click(within(poolFilters).getByRole('button', { name: 'ユニバーサル' }))
+    expect(screen.getByText('防御')).toBeInTheDocument()
+    expect(screen.getByText('ストライク')).toBeInTheDocument()
+    fireEvent.click(within(poolFilters).getByRole('button', { name: 'ストライカー' }))
     expect(screen.getByText('防御')).toBeInTheDocument()
     expect(screen.queryByText('ストライク')).not.toBeInTheDocument()
 
-    fireEvent.click(within(poolFilters).getByRole('button', { name: 'プール外' }))
+    only(poolFilters, 'プール外')
     expect(screen.getByText('ウィスプ召喚')).toBeInTheDocument()
     const typeFilters = screen.getByRole('group', { name: 'カードタイプで絞り込み' })
-    fireEvent.click(within(typeFilters).getByRole('button', { name: 'スキル' }))
+    only(typeFilters, 'スキル')
     expect(screen.getByText('該当するカードはありません。')).toBeInTheDocument()
+  })
+
+  it('「全て」は全部選び、もう一度押すと全部外す。レアリティでも絞れて、カードの下に管理番号が出る', async () => {
+    const { container } = render(<AchievementsScreen accountId="a" onBack={() => { }} />)
+    fireEvent.click(await screen.findByRole('tab', { name: /^カード/ }))
+    await screen.findByText('ストライク')
+    const cells = () => container.querySelectorAll('.achievements__card-cell').length
+    const total = cells()
+    // 発見済みのカードの下に管理番号。未発見のカードには出さない。
+    expect(screen.getByText('ストライク').closest('.achievements__card-cell')!.querySelector('.achievements__card-code'))
+      .toHaveTextContent('SXWCA01')
+    for (const hidden of container.querySelectorAll('.achievements__card-cell.is-undiscovered .achievements__card-code'))
+      expect(hidden.textContent?.trim()).toBe('')
+
+    for (const name of ['カードタイプで絞り込み', 'カード所属で絞り込み', 'カードのレアリティで絞り込み']) {
+      const group = screen.getByRole('group', { name })
+      const all = within(group).getByRole('button', { name: '全て' })
+      // 最初は全部選んである。
+      for (const button of within(group).getAllByRole('button')) expect(button).toHaveAttribute('aria-pressed', 'true')
+      fireEvent.click(all)
+      for (const button of within(group).getAllByRole('button')) expect(button).toHaveAttribute('aria-pressed', 'false')
+      expect(cells()).toBe(0)
+      fireEvent.click(all)
+      for (const button of within(group).getAllByRole('button')) expect(button).toHaveAttribute('aria-pressed', 'true')
+      expect(cells()).toBe(total)
+    }
+
+    // レアリティ: 全部選んである時に 1 つ押すと、それだけに絞る。その後は、押した物を足したり外したりする。
+    const rarity = screen.getByRole('group', { name: 'カードのレアリティで絞り込み' })
+    expect(within(rarity).getAllByRole('button').map(button => button.textContent))
+      .toEqual(['全て', 'コモン', 'レア', 'エピック', 'レジェンダリー', 'レアリティなし'])
+    const pressed = () => within(rarity).getAllByRole('button', { pressed: true }).map(button => button.textContent)
+    fireEvent.click(within(rarity).getByRole('button', { name: 'コモン' }))
+    expect(pressed()).toEqual(['コモン'])
+    expect(cells()).toBeLessThan(total)
+    expect(container.querySelector('.achievements__rarity-heading--c')).not.toBeNull()
+    expect(container.querySelector('.achievements__rarity-heading--r')).toBeNull()
+    fireEvent.click(within(rarity).getByRole('button', { name: 'レア' }))
+    expect(pressed()).toEqual(['コモン', 'レア'])
+    fireEvent.click(within(rarity).getByRole('button', { name: 'コモン' }))
+    expect(pressed()).toEqual(['レア'])
+    expect(container.querySelector('.achievements__rarity-heading--c')).toBeNull()
+  })
+
+  it('絞り込みは 所属 → タイプ → レアリティ の順に並び、たたむと消えて、絞り込んだ内容はそのまま残る', async () => {
+    window.localStorage.removeItem('achievements.cardFiltersOpen')
+    const { container } = render(<AchievementsScreen accountId="a" onBack={() => { }} />)
+    fireEvent.click(await screen.findByRole('tab', { name: /^カード/ }))
+    await screen.findByText('ストライク')
+    const rows = () => [...container.querySelectorAll('.achievements__filter-row[role="group"]')]
+      .map(row => row.getAttribute('aria-label'))
+    expect(rows().filter(label => label?.startsWith('カード')))
+      .toEqual(['カード所属で絞り込み', 'カードタイプで絞り込み', 'カードのレアリティで絞り込み'])
+
+    only(screen.getByRole('group', { name: 'カード所属で絞り込み' }), 'ストライカー')
+    const count = container.querySelectorAll('.achievements__card-cell').length
+    const toggle = screen.getByRole('button', { name: /^絞り込み/ })
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('group', { name: 'カード所属で絞り込み' })).toBeNull()
+    // 検索と発見状態の絞り込みも一緒にたたむ。各タブの「メニューへ戻る」は無い（右上の「戻る」を使う）。
+    expect(screen.queryByRole('searchbox', { name: 'カードを検索' })).toBeNull()
+    expect(screen.queryByRole('group', { name: '発見状態で絞り込み' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /メニューへ戻る/ })).toBeNull()
+    // たたんでも絞り込みは効いたまま。ボタンで分かる。
+    expect(container.querySelectorAll('.achievements__card-cell').length).toBe(count)
+    expect(toggle).toHaveTextContent('設定中')
+    fireEvent.click(toggle)
+    expect(screen.getByRole('group', { name: 'カード所属で絞り込み' })).toBeInTheDocument()
+    window.localStorage.removeItem('achievements.cardFiltersOpen')
   })
 
   it('プール外には呪いとイベント限定のカードが入り、カースで呪いだけに絞れる。敵専用のカードは並ばない', async () => {
     const { container } = render(<AchievementsScreen accountId="a" onBack={() => { }} />)
     fireEvent.click(await screen.findByRole('tab', { name: /^カード/ }))
     await screen.findByText('ストライク')
-    // 敵専用のカードは、所属が「すべて」でも並ばない。
+    // 敵専用のカードは、所属が「全て」でも並ばない。
     expect(screen.queryByText('噛みつき')).toBeNull()
 
     const poolFilters = screen.getByRole('group', { name: 'カード所属で絞り込み' })
     const cells = () => container.querySelectorAll('.achievements__card-cell').length
-    fireEvent.click(within(poolFilters).getByRole('button', { name: 'プール外' }))
+    only(poolFilters, 'プール外')
     // 烙印（呪い・未発見）とウィスプ召喚（イベント限定）の 2 枚。
     expect(cells()).toBe(2)
     expect(screen.getByText('ウィスプ召喚')).toBeInTheDocument()
     // プール外のカードは、枠がユニバーサルでも「ユニバーサル」には入れない。
-    fireEvent.click(within(poolFilters).getByRole('button', { name: 'ユニバーサル' }))
+    only(poolFilters, 'ユニバーサル')
     expect(screen.queryByText('ウィスプ召喚')).toBeNull()
 
-    fireEvent.click(within(poolFilters).getByRole('button', { name: 'すべて' }))
+    fireEvent.click(within(poolFilters).getByRole('button', { name: '全て' }))
     const typeFilters = screen.getByRole('group', { name: 'カードタイプで絞り込み' })
     const labels = within(typeFilters).getAllByRole('button').map(button => button.textContent)
     expect(labels.slice(-2)).toEqual(['サモン', 'カース'])
-    fireEvent.click(within(typeFilters).getByRole('button', { name: 'カース' }))
+    only(typeFilters, 'カース')
     expect(cells()).toBe(1)
   })
 
@@ -236,13 +319,13 @@ describe('AchievementsScreen', () => {
     // 攻撃の基本（2 クラス分を 1 枚に）と足固めが増える。
     expect(cells()).toBe(7)
     const poolFilters = screen.getByRole('group', { name: 'カード所属で絞り込み' })
-    fireEvent.click(within(poolFilters).getByRole('button', { name: 'ユニバーサル' }))
+    only(poolFilters, 'ユニバーサル')
     // 防御（ユニバーサル）と、まとめた攻撃の基本。
     expect(cells()).toBe(2)
     // それ以外の初期デッキ用カードは、キャラクターの所属の枠のまま。
-    fireEvent.click(within(poolFilters).getByRole('button', { name: 'ガーディアン' }))
+    only(poolFilters, 'ガーディアン')
     expect(cells()).toBe(2)
-    fireEvent.click(within(poolFilters).getByRole('button', { name: 'ストライカー' }))
+    only(poolFilters, 'ストライカー')
     expect(cells()).toBe(1)
   })
 
@@ -253,6 +336,23 @@ describe('AchievementsScreen', () => {
     fireEvent.change(screen.getByRole('searchbox', { name: 'カードを検索' }), { target: { value: 'ストライク' } })
     expect(screen.getByText('ストライク')).toBeInTheDocument()
     expect(screen.queryByText('ウィスプ召喚')).toBeNull()
+    const search = (value: string) =>
+      fireEvent.change(screen.getByRole('searchbox', { name: 'カードを検索' }), { target: { value } })
+    // 名前の途中からでも当たる。
+    search('ライク')
+    expect(screen.getByText('ストライク')).toBeInTheDocument()
+    expect(screen.queryByText('ウィスプ召喚')).toBeNull()
+    // カードに見えている説明文でも当たる（印はカードの上の言葉に直してから探す）。
+    search('を召喚')
+    expect(screen.getByText('ウィスプ召喚')).toBeInTheDocument()
+    expect(screen.queryByText('ストライク')).toBeNull()
+    search('ワイルド')
+    expect(screen.getByText('ウィスプ召喚')).toBeInTheDocument()
+    expect(screen.queryByText('ストライク')).toBeNull()
+    // 印の中身（内部の名前）では当たらない。
+    search('wild')
+    expect(screen.getByText('該当するカードはありません。')).toBeInTheDocument()
+    search('ストライク')
     fireEvent.click(screen.getByRole('button', { name: '未発見' }))
     expect(screen.getByText('該当するカードはありません。')).toBeInTheDocument()
   })
@@ -451,7 +551,7 @@ describe('AchievementsScreen', () => {
   it('back button fires onBack', async () => {
     const onBack = vi.fn()
     render(<AchievementsScreen accountId="a" onBack={onBack} />)
-    const back = await screen.findByRole('button', { name: /メニューへ戻る/ })
+    const back = await screen.findByRole('button', { name: '戻る' })
     fireEvent.click(back)
     expect(onBack).toHaveBeenCalled()
   })

@@ -268,6 +268,32 @@ const MARKER_RE = /\[(N|K|S|T|V|C|U|R|P|E):([^\]|]+)(?:\|([^\]]+))?\]/g
 const ENGRAVED_LINE_PREFIX = '[E:+]'
 
 /**
+ * カードの説明文を、カードの上に見えている文字だけにする（印を日本語の名前・数字に置き換える）。検索用。
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function cardDescPlainText(
+  text: string,
+  cardNames: Record<string, string> = {},
+  unitNames: Record<string, string> = {},
+): string {
+  return text.replace(/\\n/g, '\n').replace(MARKER_RE, (_all, kind: string, value: string, extra?: string) => {
+    switch (kind) {
+      case 'K': {
+        const { count } = parseKeywordExtra(extra)
+        return (KEYWORD_DEFS[value]?.name ?? value) + (count !== null ? String(count) : '')
+      }
+      case 'S': return STATUS_DEFS[value]?.name ?? value
+      case 'T': return TRIGGER_JP[value] ?? value
+      case 'C': return cardNames[value] ?? value
+      case 'U': return unitNames[value] ?? value
+      case 'P': return value === 'calm' ? '静' : value === 'motion' ? '動' : value
+      case 'E': return ''
+      default: return value // N / V / R は値そのもの
+    }
+  })
+}
+
+/**
  * カード description のリッチテキスト描画。
  * formatter 出力の marker syntax を解析し、span に変換して色分け表示する。
  *

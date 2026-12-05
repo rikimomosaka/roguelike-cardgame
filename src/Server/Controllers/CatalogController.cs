@@ -43,7 +43,9 @@ public sealed class CatalogController : ControllerBase
         IReadOnlyList<string>? PoolKinds = null,
         string? PoolClass = null,
         IReadOnlyList<string>? EligibleCharacterIds = null,
-        bool Permanent = false);
+        bool Permanent = false,
+        // 管理番号（例 SXWCA01。docs/current-card-code-spec.md）。図鑑のカード一覧に出す。
+        string? Code = null);
 
     public sealed record PotionCatalogEntryDto(
         string Id,
@@ -159,7 +161,8 @@ public sealed class CatalogController : ControllerBase
                 def.EffectivePoolKinds.Select(kind => kind.ToString()).ToArray(),
                 def.PoolClass?.ToString(),
                 def.EffectiveEligibleCharacterIds.ToArray(),
-                CardKeywords.IsPermanent(def));
+                CardKeywords.IsPermanent(def),
+                def.Code);
         }
         return Ok(result);
     }
