@@ -22,6 +22,7 @@ import { AmbientScene } from '../components/ambient/AmbientScene'
 import type { CardRarity, CardType } from '../components/Card'
 import { rarityCodeFromName, rarityCodeFromNumber } from '../components/rarity'
 import { useTooltipTarget } from '../components/Tooltip'
+import { isImageReady, preloadImages, useImageReadyVersion } from '../presentation/imagePreload'
 import type { TooltipContent } from '../components/Tooltip'
 import { potionTooltipContent } from '../components/potionTooltip'
 import {
@@ -1192,6 +1193,25 @@ function Slot({
   const [failedAnimationSources, setFailedAnimationSources] = useState<ReadonlySet<string>>(
     () => new Set<string>(),
   )
+  // モーションの画像は、出てきた時点でまとめて先に読み込む。初めて攻撃・被弾した時に画像を取りに行くと、
+  // 届くまでキャラが一瞬消えて見えるため（2026-12-05 修正。presentation/imagePreload.ts）。
+  const animationSourcesKey = Object.values(char.animations ?? {})
+    .map(sheet => sheet?.src ?? '')
+    .join('|')
+  useEffect(() => {
+    preloadImages(animationSourcesKey.split('|'))
+  }, [animationSourcesKey])
+  const imageReadyVersion = useImageReadyVersion()
+  // 待機の絵が出せるようになった後は、まだ届いていない動きの画像は使わず、届くまで今の絵（待機など）のままにする。
+  const unavailableAnimationSources = useMemo(() => {
+    if (!isImageReady(char.animations?.idle?.src)) return failedAnimationSources
+    const pending = Object.values(char.animations ?? {})
+      .map(sheet => sheet?.src)
+      .filter((src): src is string => !!src && !isImageReady(src))
+    return pending.length === 0 ? failedAnimationSources : new Set([...failedAnimationSources, ...pending])
+    // imageReadyVersion: 先読みが済むたびに作り直す。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [failedAnimationSources, char.animations, imageReadyVersion])
   // 静の位相・休眠の間は、目を閉じたコマ（still）で止まる。コマの無いキャラは待機の揺れを止める。
   const isStill = char.phase === 'calm' || (char.sleep ?? 0) > 0
   const activeAnimation = selectCharacterAnimation(
@@ -1204,7 +1224,7 @@ function Slot({
       isStill,
       isDown: char.hpCur <= 0,
     },
-    failedAnimationSources,
+    unavailableAnimationSources,
   )
   const imageAspect = imageMeasurement !== null
     && imageMeasurement.source === char.image
@@ -1468,6 +1488,8 @@ function Slot({
                   src={activeAnimation.sheet.src}
                   alt={char.name}
                   draggable={false}
+                  // 切り替えた最初のコマで絵が抜けないよう、描く時にその場で展開させる。
+                  decoding="sync"
                   onError={() => handleAnimationError(activeAnimation.sheet.src)}
                 />
               </div>

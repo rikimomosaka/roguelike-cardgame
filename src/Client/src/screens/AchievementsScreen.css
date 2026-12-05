@@ -563,21 +563,6 @@
   color: var(--fg-dim);
 }
 
-@media (max-width: 720px) {
-  .achievements__character-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .achievements__character-cell {
-    grid-template-columns: 1fr;
-  }
-
-  .achievements__character-summary {
-    border-right: 0;
-    border-bottom: 1px dashed var(--border-dark);
-  }
-}
-
 /* ---------- Tile grid (relics / potions / enemies) ---------- */
 .achievements__tile-grid {
   display: grid;
@@ -1026,11 +1011,6 @@
 .achievements__tile-cell[role='button']:focus-visible {
   outline: 2px solid var(--gold-soft);
   outline-offset: 3px;
-}
-
-@media (max-width: 760px) {
-  .achievements__tools { align-items: stretch; flex-direction: column; }
-  .achievements__search { min-width: 0; }
 }
 
 /* 動きの量はゲーム内の設定「モーション量: 軽減」で減らす（OS の設定では止めない。2026-12-03〜）。 */

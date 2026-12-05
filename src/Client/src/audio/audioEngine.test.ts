@@ -13,6 +13,7 @@ class FakeMedia implements BgmMediaElement {
   preload = ''
   currentTime = 0
   volume = 0
+  muted = false
   readonly play = vi.fn(async (): Promise<void> => undefined)
   readonly pause = vi.fn()
   readonly removeAttribute = vi.fn(() => { this.src = '' })
@@ -42,6 +43,25 @@ describe('BrowserAudioEngine BGM', () => {
     expect(media[0].play).toHaveBeenCalledOnce()
     expect(media[0].src).toBe('/audio/menu.ogg')
     expect(media[0].volume).toBeCloseTo(0.2)
+  })
+
+  it('mutes the player when the volume is zero, because iPhone Safari ignores the volume value', async () => {
+    const { engine, media } = createBgmEngine()
+    // 音の全体スイッチがオフの時は master が 0 で渡ってくる。
+    engine.setSettings({ schemaVersion: 2, master: 0, bgm: 70, se: 80, voice: 80 })
+    engine.playBgm({ id: 'menu', src: '/audio/menu.ogg' }, { fadeMs: 0 })
+    await engine.unlock()
+
+    expect(media[0].volume).toBe(0)
+    expect(media[0].muted).toBe(true)
+
+    engine.setSettings({ schemaVersion: 2, master: 50, bgm: 40, se: 80, voice: 80 })
+    expect(media[0].muted).toBe(false)
+    expect(media[0].volume).toBeCloseTo(0.2)
+
+    // 設定画面で BGM だけ 0 にしても消える。
+    engine.setSettings({ schemaVersion: 2, master: 50, bgm: 0, se: 80, voice: 80 })
+    expect(media[0].muted).toBe(true)
   })
 
   it('does not restart a BGM with the same id', async () => {

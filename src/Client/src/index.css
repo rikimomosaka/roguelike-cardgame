@@ -76,6 +76,15 @@ textarea {
   overflow: hidden;
 }
 
+/* 舞台の中では vw / vh を使わない（ブラウザの窓の大きさで決まり、舞台を縮めて出すスマホでは小さくなりすぎる）。
+   「舞台の幅・高さの 1%」はこの 2 つを使う。画面幅の @media で配置を切り替えるのも同じ理由で不可（2026-12-05）。
+   舞台の大きさ（--stage-width / --stage-height）は main.tsx が html に付けるので、ここも html で定義する
+   （舞台の外に置いた部品や確認用の画面でも未定義にならない）。 */
+html {
+  --stage-vw: calc(var(--stage-width, 1280px) / 100);
+  --stage-vh: calc(var(--stage-height, 720px) / 100);
+}
+
 .app-stage {
   position: relative;
   isolation: isolate;
@@ -94,6 +103,8 @@ textarea {
   width: 100vw;
   height: 100vh;
   --app-stage-height: 100vh;
+  --stage-vw: 1vw;
+  --stage-vh: 1vh;
   transform: none;
 }
 

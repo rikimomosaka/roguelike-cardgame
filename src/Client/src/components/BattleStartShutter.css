@@ -90,16 +90,22 @@ html[data-battle-shutter] .tip { display: none; }
   12% { opacity: 1; transform: scaleY(1); }
   100% { opacity: .35; transform: scaleY(1); }
 }
-/* 中央の紋章。 */
+/* 中央の紋章。
+   横の中央寄せは transform（translateX(-50%)）ではなく、左右 0 ＋ margin auto で行う。出る時に字間を縮めるので幅が変わり、
+   iPhone の Safari では transform の % が動きの最初の幅のまま計算されて、出てくる間だけ左へずれて見えた（2026-12-05 修正）。
+   高さは変わらないので、縦は translateY(-50%) のまま。 */
 .battle-shutter__emblem {
   position: absolute;
   top: 50%;
-  left: 50%;
+  left: 0;
+  right: 0;
+  width: max-content;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   gap: 18px;
   padding: 14px 34px;
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
   border-top: 2px solid #e0b56a;
   border-bottom: 2px solid #e0b56a;
   background: linear-gradient(90deg, rgba(10, 6, 3, 0), rgba(10, 6, 3, .92) 18%, rgba(10, 6, 3, .92) 82%, rgba(10, 6, 3, 0));
@@ -120,12 +126,12 @@ html[data-battle-shutter] .tip { display: none; }
 .battle-shutter--closing .battle-shutter__emblem { animation: battle-shutter-emblem-in 380ms cubic-bezier(.2, 1.4, .4, 1) 900ms both; }
 .battle-shutter--opening .battle-shutter__emblem { animation: battle-shutter-emblem-out 180ms ease-in both; }
 @keyframes battle-shutter-emblem-in {
-  from { opacity: 0; transform: translate(-50%, -50%) scale(1.8); letter-spacing: 40px; }
-  to { opacity: 1; transform: translate(-50%, -50%) scale(1); letter-spacing: 14px; }
+  from { opacity: 0; transform: translateY(-50%) scale(1.8); letter-spacing: 40px; }
+  to { opacity: 1; transform: translateY(-50%) scale(1); letter-spacing: 14px; }
 }
 @keyframes battle-shutter-emblem-out {
-  from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  to { opacity: 0; transform: translate(-50%, -50%) scale(.85); }
+  from { opacity: 1; transform: translateY(-50%) scale(1); }
+  to { opacity: 0; transform: translateY(-50%) scale(.85); }
 }
 
 /* 閉じたまま（マップから戦闘画面へ切り替わって作り直された時など）。閉じる動きをやり直さず、閉じ切った形で出す。 */

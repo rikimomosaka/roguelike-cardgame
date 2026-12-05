@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { TooltipHost, alignSidePanelTop, computePlacement, costPanelPosition, useTooltipTarget } from './Tooltip'
 
@@ -173,5 +173,92 @@ describe('tooltip side panels', () => {
     const withSide = computePlacement({ x: 20, y: 600 }, true, measured)
     expect(withSide.top).toBe(plain.top)
     expect(withSide.top).toBe(614)
+  })
+})
+
+describe('tooltip scale (follows the stage scale)', () => {
+  it('sizes the description by the stage scale when choosing where to put it', () => {
+    const measured = { baseWidth: 300, baseHeight: 100, panelWidth: 270, panelHeight: 0 }
+    // jsdom の窓は 1024×768。拡大前 300px の説明は、等倍だと右端に入らず左へ返る。
+    expect(computePlacement({ x: 800, y: 100 }, false, measured, 1).left).toBe(800 - 14 - 300)
+    // 半分に縮めて出す時は 150px なので、カーソルの右にそのまま入る（カーソルからの距離も半分）。
+    expect(computePlacement({ x: 800, y: 100 }, false, measured, 0.5).left).toBe(800 + 7)
+  })
+
+  it('converts the screen margin into unscaled pixels for the side panel', () => {
+    // 本文の上端が画面の 50px。半分に縮めている時、画面の上端 8px までは拡大前で 84px ぶん上へ出せる。
+    expect(alignSidePanelTop({ mainTop: 50, mainHeight: 100, sideHeight: 300, scale: 0.5 })).toBe(-84)
+  })
+
+  it('measures the cost panel in screen pixels', () => {
+    // 150px の内訳は、半分に縮めると 75px。上に 100px あれば入る。
+    expect(costPanelPosition({ mainTop: 100, costHeight: 150, scale: 0.5 })).toBe('above')
+  })
+})
+
+describe('tooltip long press (touch devices)', () => {
+  it('puts a long-press description above the finger', () => {
+    const measured = { baseWidth: 300, baseHeight: 100, panelWidth: 270, panelHeight: 0 }
+    const placed = computePlacement({ x: 500, y: 400, touch: true }, false, measured, 1)
+    expect(placed.top).toBe(400 - 40 - 100)
+    expect(placed.left).toBe(500 - 150)
+  })
+
+  it('shows the description only while the finger is held down, and swallows the click on release', () => {
+    vi.useFakeTimers()
+    try {
+      const onClick = vi.fn()
+      function Trigger() {
+        const tip = useTooltipTarget({ name: '強打', desc: '敵単体に8アタック。' })
+        return <button {...tip} onClick={onClick}>カード</button>
+      }
+      render(<TooltipHost><Trigger /></TooltipHost>)
+      const trigger = screen.getByRole('button', { name: 'カード' })
+
+      fireEvent.touchStart(trigger, { touches: [{ clientX: 100, clientY: 200 }] })
+      expect(screen.queryByRole('tooltip')).toBeNull()
+      act(() => { vi.advanceTimersByTime(400) })
+      expect(screen.getByRole('tooltip')).toHaveTextContent('強打')
+
+      fireEvent.touchEnd(trigger)
+      expect(screen.queryByRole('tooltip')).toBeNull()
+      // 説明を読むための長押しなので、離した時の click は押した扱いにしない。
+      fireEvent.click(trigger)
+      expect(onClick).not.toHaveBeenCalled()
+      // その後の普通のタップは通る。
+      fireEvent.click(trigger)
+      expect(onClick).toHaveBeenCalledOnce()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('does not show a description for a quick tap or a drag, nor for the mouse events a browser fakes after a touch', () => {
+    vi.useFakeTimers()
+    try {
+      function Trigger() {
+        const tip = useTooltipTarget({ name: '強打', desc: '敵単体に8アタック。' })
+        return <button {...tip}>カード</button>
+      }
+      render(<TooltipHost><Trigger /></TooltipHost>)
+      const trigger = screen.getByRole('button', { name: 'カード' })
+
+      // すぐ離す（タップ）
+      fireEvent.touchStart(trigger, { touches: [{ clientX: 100, clientY: 200 }] })
+      act(() => { vi.advanceTimersByTime(100) })
+      fireEvent.touchEnd(trigger)
+      // タップの後にブラウザが出すマウスのイベント
+      fireEvent.mouseEnter(trigger, { clientX: 100, clientY: 200 })
+      act(() => { vi.advanceTimersByTime(600) })
+      expect(screen.queryByRole('tooltip')).toBeNull()
+
+      // 押したまま動かす（ドラッグ・スクロール）
+      fireEvent.touchStart(trigger, { touches: [{ clientX: 100, clientY: 200 }] })
+      fireEvent.touchMove(trigger, { touches: [{ clientX: 140, clientY: 200 }] })
+      act(() => { vi.advanceTimersByTime(600) })
+      expect(screen.queryByRole('tooltip')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

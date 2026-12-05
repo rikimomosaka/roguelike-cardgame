@@ -7,12 +7,13 @@ import {
   useRef,
   useState,
 } from 'react'
-import type { FocusEvent, MouseEvent, ReactNode } from 'react'
+import type { FocusEvent, MouseEvent, ReactNode, TouchEvent } from 'react'
 import type { CardRarity } from './Card'
 import { CardDesc, extractCardDescRefs } from './CardDesc'
 import type { CardDescRef } from './CardDesc'
 import { useCardCatalog } from '../hooks/useCardCatalog'
 import { useUnitCatalog } from '../hooks/useUnitCatalog'
+import { stageScale } from '../stage'
 import './Tooltip.css'
 
 export type TooltipContent = {
@@ -51,7 +52,8 @@ export type TooltipCostBreakdown = {
   changes: readonly TooltipCostChange[]
 }
 
-type Position = { x: number; y: number }
+/** touch: 指で長押しして出した説明（指に隠れないよう、指の上に出す）。 */
+type Position = { x: number; y: number; touch?: boolean }
 
 type Ctx = {
   show: (content: TooltipContent, pos: Position, id: string) => void
@@ -98,6 +100,12 @@ export function TooltipHost({ children }: { children: ReactNode }) {
     if (!el || !state.content) return
     const side = el.querySelector<HTMLElement>('.tip__side')
     const cost = el.querySelector<HTMLElement>('.tip__cost-panel')
+    // 説明はゲーム画面（舞台）と同じ拡大率で出す（スマホのように舞台を縮めて出す時に、説明だけ大きくならないように）。
+    // offsetWidth などは拡大前の大きさなので、画面上の大きさは拡大率を掛けて求める。
+    const scale = stageScale()
+    const stacked = isStackedLayout(scale)
+    if (stacked) el.dataset.stacked = '1'
+    else delete el.dataset.stacked
     // 本文（.tip 自身。別枠は absolute なので高さに含まれない）を常にカーソル近くに置く。
     const { left, top, costPanelSide } = computePlacement(
       state.pos,
@@ -109,6 +117,7 @@ export function TooltipHost({ children }: { children: ReactNode }) {
         // 横に並べるときは使わない（狭い画面で本文の下に積むときだけ使う）。
         panelHeight: side?.offsetHeight ?? 0,
       },
+      scale,
     )
     if (costPanelSide) el.dataset.side = costPanelSide
     else delete el.dataset.side
@@ -117,11 +126,11 @@ export function TooltipHost({ children }: { children: ReactNode }) {
     // 用語の別枠は本文の下端にそろえる（画面の上にはみ出す場合だけ下げる）。
     if (side) {
       el.style.setProperty('--side-top', `${alignSidePanelTop({
-        mainTop: top, mainHeight: el.offsetHeight, sideHeight: side.offsetHeight,
+        mainTop: top, mainHeight: el.offsetHeight, sideHeight: side.offsetHeight, scale,
       })}px`)
     }
     // コスト変更の内訳は本文の上。上に入らなければ下。
-    if (cost) el.dataset.costPos = costPanelPosition({ mainTop: top, costHeight: cost.offsetHeight })
+    if (cost) el.dataset.costPos = costPanelPosition({ mainTop: top, costHeight: cost.offsetHeight, scale })
     else delete el.dataset.costPos
   }, [state])
 
@@ -134,7 +143,7 @@ export function TooltipHost({ children }: { children: ReactNode }) {
           ref={tipRef}
           className="tip is-on"
           role="tooltip"
-          data-side={preferredCostPanelSide(state.pos, hasSide) ?? undefined}
+          data-side={preferredCostPanelSide(state.pos, hasSide, TIP_W, COST_PANEL_W, stageScale()) ?? undefined}
         >
           <div className="tip__head">
             <div className={`tip__name${content.rarity ? ` tip__name--${content.rarity}` : ''}`}>
@@ -240,6 +249,24 @@ function formatSigned(value: number): string {
   return value > 0 ? `+${value}` : String(value)
 }
 
+// 指で触った直後は、ブラウザが「マウスの代わり」のイベント（mouseenter など）を出す。
+// それで説明が出たままにならないよう、最後に触った時刻を覚えておいて無視する。
+let lastTouchAt = Number.NEGATIVE_INFINITY
+function isTouchEmulatedMouse(): boolean {
+  return performance.now() - lastTouchAt < TOUCH_MOUSE_GUARD_MS
+}
+
+// 長押しで説明を出した後に指を離した時の click を 1 回だけ捨てる（ボタンやカードを押したことにしない）。
+let suppressClickUntil = Number.NEGATIVE_INFINITY
+if (typeof window !== 'undefined') {
+  window.addEventListener('click', (event) => {
+    if (performance.now() >= suppressClickUntil) return
+    suppressClickUntil = Number.NEGATIVE_INFINITY
+    event.stopPropagation()
+    event.preventDefault()
+  }, true)
+}
+
 // The hook must share TooltipContext's private instance with TooltipHost.
 // eslint-disable-next-line react-refresh/only-export-components
 export function useTooltipTarget(content: TooltipContent | null) {
@@ -268,27 +295,79 @@ export function useTooltipTarget(content: TooltipContent | null) {
       }
     }
   }, [ctx])
+  // 指で操作する端末: カーソルを乗せることができないので、長押ししている間だけ説明を出す（2026-12-05〜）。
+  const pressRef = useRef<{ timer: number; x: number; y: number } | null>(null)
+  const cancelPress = () => {
+    if (pressRef.current) window.clearTimeout(pressRef.current.timer)
+    pressRef.current = null
+  }
+  useEffect(() => () => {
+    if (pressRef.current) window.clearTimeout(pressRef.current.timer)
+    pressRef.current = null
+  }, [])
   return useMemo(
     () => ({
       onMouseEnter: (e: MouseEvent) => {
-        if (!ctx || !content) return
+        if (!ctx || !content || isTouchEmulatedMouse()) return
         const pos = { x: e.clientX, y: e.clientY }
         lastPosRef.current = pos
         ctx.show(content, pos, tooltipId)
         showingRef.current = true
       },
       onMouseMove: (e: MouseEvent) => {
-        if (!ctx || !content) return
+        if (!ctx || !content || isTouchEmulatedMouse()) return
         const pos = { x: e.clientX, y: e.clientY }
         lastPosRef.current = pos
         ctx.move(pos)
       },
       onMouseLeave: () => {
+        if (isTouchEmulatedMouse()) return
+        ctx?.hide()
+        showingRef.current = false
+      },
+      onTouchStart: (e: TouchEvent) => {
+        lastTouchAt = performance.now()
+        cancelPress()
+        if (!ctx || !content || e.touches.length !== 1) return
+        const { clientX: x, clientY: y } = e.touches[0]
+        const timer = window.setTimeout(() => {
+          pressRef.current = null
+          const pos = { x, y, touch: true }
+          lastPosRef.current = pos
+          ctx.show(content, pos, tooltipId)
+          showingRef.current = true
+        }, LONG_PRESS_MS)
+        pressRef.current = { timer, x, y }
+      },
+      onTouchMove: (e: TouchEvent) => {
+        lastTouchAt = performance.now()
+        const touch = e.touches[0]
+        const press = pressRef.current
+        // 説明が出る前に動いたら、ドラッグ・スクロールなので出さない。
+        if (press && touch
+          && Math.abs(touch.clientX - press.x) + Math.abs(touch.clientY - press.y) > LONG_PRESS_MOVE_TOLERANCE) {
+          cancelPress()
+        }
+      },
+      onTouchEnd: () => {
+        lastTouchAt = performance.now()
+        cancelPress()
+        if (!showingRef.current) return
+        // 説明を読むための長押しだったので、離した時に押した扱い（クリック）にしない。
+        suppressClickUntil = performance.now() + 400
+        ctx?.hide()
+        showingRef.current = false
+      },
+      onTouchCancel: () => {
+        lastTouchAt = performance.now()
+        cancelPress()
+        if (!showingRef.current) return
         ctx?.hide()
         showingRef.current = false
       },
       onFocus: (e: FocusEvent<HTMLElement>) => {
-        if (!ctx || !content) return
+        // 指で触ってフォーカスが移っただけの時は出さない（指では長押しで出す）。
+        if (!ctx || !content || isTouchEmulatedMouse()) return
         const rect = e.currentTarget.getBoundingClientRect()
         const pos = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
         lastPosRef.current = pos
@@ -361,27 +440,44 @@ const COST_PANEL_W = 270
 const COST_PANEL_GAP = 8
 
 const SCREEN_MARGIN = 8
+/** 長押しの説明を指からどれだけ離すか（画面の px。指の太さは画面の拡大率と関係ない）。 */
+const TOUCH_CLEARANCE = 40
+/** この時間押し続けたら説明を出す。 */
+const LONG_PRESS_MS = 350
+/** 押している間にこれ以上動いたら、長押しではなくドラッグ・スクロールとして扱う（画面の px）。 */
+const LONG_PRESS_MOVE_TOLERANCE = 10
+/** 指を離した直後にブラウザが出す「マウスの代わり」のイベントを無視する時間。 */
+const TOUCH_MOUSE_GUARD_MS = 800
 
 /**
  * 用語の別枠の top（本文の上端からの相対 px）。別枠の下端を本文の下端にそろえ、
  * 画面の上端（8px）より上にはみ出す場合だけ下げる。
  */
 // eslint-disable-next-line react-refresh/only-export-components
-export function alignSidePanelTop({ mainTop, mainHeight, sideHeight }: {
+export function alignSidePanelTop({ mainTop, mainHeight, sideHeight, scale = 1 }: {
+  /** 本文の上端（画面の px）。 */
   mainTop: number
+  /** 本文・別枠の高さ（拡大前の px）。 */
   mainHeight: number
   sideHeight: number
+  scale?: number
 }): number {
-  return Math.max(SCREEN_MARGIN - mainTop, mainHeight - sideHeight)
+  return Math.max((SCREEN_MARGIN - mainTop) / scale, mainHeight - sideHeight)
 }
 
 /** コスト変更の内訳を本文の上に置けるか（入らなければ下）。 */
 // eslint-disable-next-line react-refresh/only-export-components
-export function costPanelPosition({ mainTop, costHeight }: {
+export function costPanelPosition({ mainTop, costHeight, scale = 1 }: {
   mainTop: number
   costHeight: number
+  scale?: number
 }): 'above' | 'below' {
-  return mainTop - COST_PANEL_GAP - costHeight >= SCREEN_MARGIN ? 'above' : 'below'
+  return mainTop - (COST_PANEL_GAP + costHeight) * scale >= SCREEN_MARGIN ? 'above' : 'below'
+}
+
+/** 別枠を本文の横に並べる幅が無い時（拡大前の幅で 700px 未満。データ管理画面を狭い窓で開いた時など）は、本文の下に積む。 */
+function isStackedLayout(scale: number): boolean {
+  return typeof window !== 'undefined' && window.innerWidth / scale < 700
 }
 
 type TooltipMeasurement = {
@@ -398,11 +494,12 @@ function preferredCostPanelSide(
   hasCostBreakdown: boolean,
   baseWidth = TIP_W,
   panelWidth = COST_PANEL_W,
+  scale = 1,
 ): CostPanelSide | null {
-  if (!hasCostBreakdown || typeof window === 'undefined' || window.innerWidth < 700) return null
-  const rightSpace = window.innerWidth - x - OFFSET - 8
-  const leftSpace = x - OFFSET - 8
-  const totalWidth = baseWidth + COST_PANEL_GAP + panelWidth
+  if (!hasCostBreakdown || typeof window === 'undefined' || isStackedLayout(scale)) return null
+  const rightSpace = window.innerWidth - x - OFFSET * scale - 8
+  const leftSpace = x - OFFSET * scale - 8
+  const totalWidth = (baseWidth + COST_PANEL_GAP + panelWidth) * scale
   if (rightSpace >= totalWidth) return 'right'
   if (leftSpace >= totalWidth) return 'left'
   return rightSpace >= leftSpace ? 'right' : 'left'
@@ -410,37 +507,58 @@ function preferredCostPanelSide(
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function computePlacement(
-  { x, y }: Position,
+  { x, y, touch }: Position,
   hasCostBreakdown = false,
   measured?: TooltipMeasurement,
+  /** 説明の拡大率（舞台と同じ）。measured は拡大前の大きさで渡す。返す left / top は画面の px。 */
+  scale = 1,
 ): { left: number; top: number; costPanelSide: CostPanelSide | null } {
   if (typeof window === 'undefined') {
     return { left: x + OFFSET, top: y + OFFSET, costPanelSide: null }
   }
   const vw = window.innerWidth
   const vh = window.innerHeight
-  const stacked = hasCostBreakdown && vw < 700
-  const baseWidth = measured?.baseWidth || TIP_W
-  const baseHeight = measured?.baseHeight || TIP_H_EST
-  const panelWidth = measured?.panelWidth || COST_PANEL_W
-  const panelHeight = measured?.panelHeight ?? 0
+  const stacked = hasCostBreakdown && isStackedLayout(scale)
+  const baseWidth = (measured?.baseWidth || TIP_W) * scale
+  const baseHeight = (measured?.baseHeight || TIP_H_EST) * scale
+  const panelHeight = (measured?.panelHeight ?? 0) * scale
   const costPanelSide = preferredCostPanelSide(
-    { x, y }, hasCostBreakdown, baseWidth, panelWidth,
+    { x, y }, hasCostBreakdown, measured?.baseWidth || TIP_W, measured?.panelWidth || COST_PANEL_W, scale,
   )
+  const offset = OFFSET * scale
+  const gap = COST_PANEL_GAP * scale
   // 別枠（用語の説明・コスト変更）は本文に対して置くので、本文の位置は本文の高さだけで決める。
   // 狭い画面で別枠を本文の下に積む場合だけ、その高さも足す。
   const estimatedHeight = stacked
-    ? baseHeight + COST_PANEL_GAP + panelHeight
+    ? baseHeight + gap + panelHeight
     : baseHeight
-  const regularFlipX = x + OFFSET + baseWidth > vw - 8
-  const rawLeft = costPanelSide === 'left' || (!costPanelSide && regularFlipX)
-    ? x - OFFSET - baseWidth
-    : x + OFFSET
   const maxBaseLeft = Math.max(8, vw - 8 - baseWidth)
-  const flipY = y + OFFSET + estimatedHeight > vh - 8
+  if (touch) {
+    // 指で長押し: 指に隠れないよう、指の上に出す。上に入らない時は指の横（空いている方）に出す。
+    const aboveTop = y - TOUCH_CLEARANCE - estimatedHeight
+    if (aboveTop >= 8) {
+      return {
+        left: Math.min(maxBaseLeft, Math.max(8, x - baseWidth / 2)),
+        top: aboveTop,
+        costPanelSide,
+      }
+    }
+    const fitsRight = x + TOUCH_CLEARANCE + baseWidth <= vw - 8
+    const besideLeft = fitsRight || x < vw / 2 ? x + TOUCH_CLEARANCE : x - TOUCH_CLEARANCE - baseWidth
+    return {
+      left: Math.min(maxBaseLeft, Math.max(8, besideLeft)),
+      top: Math.max(8, Math.min(vh - 8 - estimatedHeight, y - estimatedHeight / 2)),
+      costPanelSide,
+    }
+  }
+  const regularFlipX = x + offset + baseWidth > vw - 8
+  const rawLeft = costPanelSide === 'left' || (!costPanelSide && regularFlipX)
+    ? x - offset - baseWidth
+    : x + offset
+  const flipY = y + offset + estimatedHeight > vh - 8
   return {
     left: Math.min(maxBaseLeft, Math.max(8, rawLeft)),
-    top: flipY ? Math.max(8, y - OFFSET - estimatedHeight) : y + OFFSET,
+    top: flipY ? Math.max(8, y - offset - estimatedHeight) : y + offset,
     costPanelSide,
   }
 }

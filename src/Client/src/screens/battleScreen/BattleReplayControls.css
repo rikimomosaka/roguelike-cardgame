@@ -142,7 +142,3 @@
   background: linear-gradient(90deg, #ffe7a0 0 5px, transparent 5px 9px, #ffe7a0 9px 14px);
   filter: drop-shadow(0 0 4px rgba(255, 220, 140, 0.8));
 }
-
-@media (max-width: 860px) {
-  .battle-replay { bottom: 268px; }
-}

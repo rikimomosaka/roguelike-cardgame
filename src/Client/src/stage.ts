@@ -33,6 +33,11 @@ export function setStageLayout(layout: { width: number; height: number; scale: n
   current = layout
 }
 
+/** 今の舞台の拡大率（舞台の 1px が画面の何 px か）。データ管理画面では 1。 */
+export function stageScale(): number {
+  return current.scale > 0 ? current.scale : 1
+}
+
 /** 今の舞台の大きさ（ローカル座標）。 */
 export function stageSize(): { width: number; height: number } {
   return { width: current.width, height: current.height }

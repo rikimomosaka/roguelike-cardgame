@@ -968,8 +968,8 @@
 }
 
 .character-pick__deck-modal {
-  width: min(calc(var(--card-width) * 5 + 84px), 88vw);
-  max-height: 82vh;
+  width: min(calc(var(--card-width) * 5 + 84px), calc(var(--stage-vw, 12.8px) * 88));
+  max-height: calc(var(--stage-vh, 7.2px) * 82);
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -1070,14 +1070,6 @@
 }
 .character-pick__start-area { display: flex; align-items: center; gap: 12px; }
 .character-pick__start-area p { max-width: 360px; margin: 0; color: var(--state-danger-soft); font-size: var(--fs-xs); }
-
-@media (max-width: 900px) {
-  .character-pick__grid { grid-template-columns: minmax(0, 1fr); }
-  .character-pick__header { padding-inline: 24px; }
-  .character-pick__tabs,
-  .character-pick__body { margin-inline: 20px; }
-  .character-pick__tab { padding-inline: 5px; font-size: var(--fs-xs); letter-spacing: 0; }
-}
 
 /* 動きの量はゲーム内の設定「モーション量: 軽減」で減らす（OS の設定では止めない。2026-12-03〜）。 */
   html[data-motion='reduced'] .character-pick__loading-mark,

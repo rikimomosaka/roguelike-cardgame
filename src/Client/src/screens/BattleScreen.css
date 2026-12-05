@@ -803,8 +803,8 @@ html[data-motion='off'] .app-stage .character-skill-burst::after {
   border: 1px solid #6a4a2a;
   border-radius: 6px;
   padding: 12px;
-  max-width: 80vw;
-  max-height: 80vh;
+  max-width: calc(var(--stage-vw, 12.8px) * 80);
+  max-height: calc(var(--stage-vh, 7.2px) * 80);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -849,7 +849,7 @@ html[data-motion='off'] .app-stage .character-skill-burst::after {
   flex-wrap: wrap;
   gap: 8px;
   overflow-y: auto;
-  max-height: calc(80vh - 60px);
+  max-height: calc(var(--stage-vh, 7.2px) * 80 - 60px);
 }
 .pile-modal__item { display: block; }
 

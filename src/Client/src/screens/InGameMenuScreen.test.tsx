@@ -97,7 +97,14 @@ describe('InGameMenuScreen', () => {
   it('S キーで設定画面へ遷移する', () => {
     render(<Wrapper onExitToMenu={() => {}} onAbandon={() => {}} onClose={() => {}} />)
     fireEvent.keyDown(window, { key: 's' })
-    expect(screen.getByText('設 定')).toBeInTheDocument()
+    expect(screen.getByText('ゲーム設定')).toBeInTheDocument()
+  })
+
+  it('ゲーム設定は右上の × で閉じてメニューに戻れる', () => {
+    render(<Wrapper onExitToMenu={() => {}} onAbandon={() => {}} onClose={() => {}} />)
+    fireEvent.click(screen.getByRole('button', { name: 'ゲーム設定' }))
+    fireEvent.click(screen.getByRole('button', { name: 'ゲーム設定を閉じる' }))
+    expect(screen.getByRole('button', { name: '続ける' })).toBeInTheDocument()
   })
 
   it('Q キーで exit を呼ぶ', async () => {

@@ -10,7 +10,12 @@
   z-index: var(--z-tooltip);
   pointer-events: none;
   box-sizing: border-box;
-  width: min(300px, calc(100vw - 16px));
+  /* ゲーム画面（舞台）と同じ拡大率で出す（2026-12-05〜）。スマホのように舞台を縮めて出す時に、説明だけ画面に対して
+     大きくならないように。位置（--tip-left / --tip-top）は画面の px のままなので、左上を基準に拡大する。
+     大きさ・位置の計算は Tooltip.tsx（拡大率は stage.ts の stageScale）。 */
+  --tip-scale: var(--app-scale, 1);
+  transform-origin: 0 0;
+  width: min(300px, calc((100vw - 16px) / var(--tip-scale)));
   max-width: 300px;
   padding: 10px 12px;
   background: rgba(10, 6, 4, 0.96);
@@ -21,13 +26,13 @@
   color: var(--fg);
   font-size: 14px;
   opacity: 0;
-  transform: translateY(-4px);
+  transform: translateY(-4px) scale(var(--tip-scale));
   transition: opacity 0.1s ease, transform 0.1s ease;
 }
 
 .tip.is-on {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateY(0) scale(var(--tip-scale));
 }
 
 .tip__head {
@@ -235,14 +240,13 @@
   font-size: 15px;
 }
 
-@media (max-width: 699px) {
-  .tip__side,
-  .tip[data-side='left'] .tip__side {
-    right: auto;
-    left: 0;
-    top: calc(100% + 8px);
-    width: min(270px, calc(100vw - 16px));
-  }
+/* 横に並べる幅が無い時（Tooltip.tsx が data-stacked を付ける）は、別枠を本文の下に積む。 */
+.tip[data-stacked] .tip__side,
+.tip[data-stacked][data-side='left'] .tip__side {
+  right: auto;
+  left: 0;
+  top: calc(100% + 8px);
+  width: min(270px, calc((100vw - 16px) / var(--tip-scale)));
 }
 
 /* キャラのツールチップ: 見出しの下の能力値（本文と同じ大きさ・色、数字は黄色）と特性名（戦技・奥義の名前と同じ見出し）。 */

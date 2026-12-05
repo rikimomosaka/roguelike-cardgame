@@ -9,10 +9,10 @@
 }
 
 .finisher-record__modal {
-  width: min(940px, 90vw);
+  width: min(940px, calc(var(--stage-vw, 12.8px) * 90));
   /* A fixed-position descendant of the scaled app stage is clipped by its
      720px stage, even on a tall desktop viewport. Cap against both spaces. */
-  max-height: min(82vh, calc(var(--app-stage-height, 720px) - 48px));
+  max-height: calc(var(--app-stage-height, 720px) - 48px);
   box-sizing: border-box;
   padding: 12px;
   overflow: auto;
@@ -144,19 +144,6 @@
   font-family: var(--font-digit);
   font-size: 10px;
   line-height: 1;
-}
-
-@media (max-width: 720px) {
-  .finisher-record__modal {
-    width: 94vw;
-    max-height: min(88vh, calc(var(--app-stage-height, 720px) - 32px));
-  }
-
-  .finisher-record__cards {
-    /* 8px order-badge projection + 6px neighbouring cost projection + the
-       badge's 2px shadow require more than the former 14px gap. */
-    gap: 18px;
-  }
 }
 
 /* プレイ履歴: 残光で再実行される（保存中の）カードだけを強調する。 */

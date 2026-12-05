@@ -3,6 +3,7 @@ import { abandonRun, heartbeat } from '../api/runs'
 import type { RunResultDto } from '../api/types'
 import { Popup } from '../components/Popup'
 import { useAccount } from '../context/AccountContext'
+import { useAudio } from '../audio'
 import { SettingsScreen } from './SettingsScreen'
 import { systemIcon } from '../presentation/assets'
 import './InGameMenuScreen.css'
@@ -22,6 +23,12 @@ export function InGameMenuScreen({ onClose, onExitToMenu, onAbandon, elapsedSeco
   const { accountId } = useAccount()
   const [mode, setMode] = useState<Mode>('main')
   const [busy, setBusy] = useState(false)
+  const { flushSettings } = useAudio()
+  // ゲーム設定を右上の × で閉じる（下の「メニューに戻る」と同じく、変えた設定を保存してから戻る）。
+  const closeSettings = () => {
+    void flushSettings()
+    setMode('main')
+  }
 
   function currentElapsed(): number {
     const now = performance.now()
@@ -106,9 +113,16 @@ export function InGameMenuScreen({ onClose, onExitToMenu, onAbandon, elapsedSeco
         open
         variant="modal"
         popupClassName="popup--game-menu"
-        title="設 定"
+        title="ゲーム設定"
         width={560}
+        onClose={closeSettings}
         closeOnEsc={false}
+        headRight={
+          // 下までスクロールして「メニューに戻る」を押さなくても閉じられるように（他の窓と同じ右上の ×）。
+          <button type="button" className="im-close" onClick={closeSettings} aria-label="ゲーム設定を閉じる">
+            ×
+          </button>
+        }
       >
         <div className="im-settings-wrap">
           <SettingsScreen onBack={() => setMode('main')} embedded />
@@ -233,13 +247,13 @@ export function InGameMenuScreen({ onClose, onExitToMenu, onAbandon, elapsedSeco
             type="button"
             className="im-item im-item--settings"
             onClick={() => setMode('settings')}
-            aria-label="音量設定"
+            aria-label="ゲーム設定"
           >
             <span className="im-item-icon" aria-hidden="true">
               <img src={systemIcon('settings')} alt="" draggable={false} />
             </span>
             <span className="im-item-body">
-              <span className="im-item-name">音量設定</span>
+              <span className="im-item-name">ゲーム設定</span>
               <span className="im-item-desc">音量 / 表示 / 操作ヒント</span>
             </span>
             <span className="im-item-hotkey" aria-hidden="true">S</span>

@@ -699,17 +699,3 @@
 .mc-card-slot.is-selected,
 .mc-tile.is-selected { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
 
-@media (max-width: 760px) {
-  .mc-shopkeeper__line {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .mc-shopkeeper__purchase {
-    justify-content: flex-end;
-    padding-top: 7px;
-    padding-left: 0;
-    border-top: 1px solid rgba(201, 152, 90, 0.42);
-    border-left: 0;
-  }
-}

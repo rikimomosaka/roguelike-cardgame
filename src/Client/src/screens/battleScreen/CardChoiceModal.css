@@ -162,7 +162,7 @@
   flex-direction: column;
   gap: 4px;
   padding: 16px;
-  max-height: 60vh;
+  max-height: calc(var(--stage-vh, 7.2px) * 60);
   overflow-y: auto;
 }
 

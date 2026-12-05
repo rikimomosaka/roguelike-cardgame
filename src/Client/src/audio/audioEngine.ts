@@ -54,6 +54,7 @@ export type BgmMediaElement = {
   preload: string
   currentTime: number
   volume: number
+  muted?: boolean
   play: () => Promise<void> | void
   pause: () => void
   removeAttribute?: (name: string) => void
@@ -85,6 +86,9 @@ type BgmSlot = {
   media: BgmMediaElement | null
   track: BgmTrack | null
   fadeGain: number
+  /** 音量を指定できない端末で、この曲の音量を決めるノード（routeSlotThroughContext）。 */
+  gain?: GainNode
+  routeFailed?: boolean
 }
 
 type PendingBgm = {
@@ -151,6 +155,11 @@ export class BrowserAudioEngine implements AudioEngine {
   private unlocked = false
   private destroyed = false
   private bgmDuck = 1
+  /**
+   * 音量を指定できない端末か（iPhone / iPad の Safari は audio 要素の volume を無視し、常に最大で鳴らす）。
+   * その場合は BGM も Web Audio の音量ノードを通して鳴らす。
+   */
+  private mediaVolumeLocked = false
   private bgmFadeTimer: ReturnType<typeof setInterval> | null = null
   private duckTimer: ReturnType<typeof setInterval> | null = null
   private duckReleaseTimer: ReturnType<typeof setTimeout> | null = null
@@ -344,7 +353,8 @@ export class BrowserAudioEngine implements AudioEngine {
     // Invoke both playback APIs before the first await. Some browsers consume
     // transient user activation after an async boundary, even when unlock was
     // entered directly from pointerdown/keydown.
-    const resume = context?.state === 'suspended'
+    // iPhone では着信や画面の切り替えの後に 'interrupted' で止まることがあるので、動いていなければ再開する。
+    const resume = context && context.state !== 'running' && context.state !== 'closed'
       ? context.resume().catch(() => undefined)
       : Promise.resolve()
     const bgmStart = this.pendingBgm
@@ -471,14 +481,54 @@ export class BrowserAudioEngine implements AudioEngine {
     for (const slot of this.slots) {
       if (!slot.media) continue
       const trackVolume = clamp(slot.track?.volume ?? 1, 0, 1)
-      slot.media.volume = clamp(bus * trackVolume * slot.fadeGain, 0, 1)
+      this.setSlotVolume(slot, clamp(bus * trackVolume * slot.fadeGain, 0, 1))
+    }
+  }
+
+  private setSlotVolume(slot: BgmSlot, volume: number): void {
+    const media = slot.media
+    if (!media) return
+    // 音量 0 は消音として伝える。iPhone / iPad の Safari は volume を無視するので、
+    // これが無いと「音を鳴らさない設定」でも BGM だけ最大の音量で鳴り続ける（2026-12-05 修正）。
+    media.muted = volume <= 0.0001
+    if (slot.gain) {
+      slot.gain.gain.value = volume
+      return
+    }
+    media.volume = volume
+    if (!this.mediaVolumeLocked && Math.abs(media.volume - volume) > 0.01) {
+      this.mediaVolumeLocked = true
+    }
+    if (this.mediaVolumeLocked) this.routeSlotThroughContext(slot, volume)
+  }
+
+  /**
+   * 音量を指定できない端末では、BGM を Web Audio の音量ノードにつないで音量を決める
+   * （0 より大きい音量・フェード・ダッキングを効かせるため。0 の時は muted で確実に消える）。
+   * つなげなかった時は、そのまま（最大の音量か消音かの 2 通り）で鳴らす。
+   */
+  private routeSlotThroughContext(slot: BgmSlot, volume: number): void {
+    if (slot.gain || slot.routeFailed) return
+    const context = this.context
+    if (!context || typeof HTMLMediaElement === 'undefined' || !(slot.media instanceof HTMLMediaElement)) return
+    try {
+      const source = context.createMediaElementSource(slot.media)
+      const gain = context.createGain()
+      gain.gain.value = volume
+      source.connect(gain)
+      gain.connect(context.destination)
+      slot.gain = gain
+    } catch {
+      slot.routeFailed = true
     }
   }
 
   private stopSlot(slot: BgmSlot): void {
     if (slot.media) {
       slot.media.pause()
-      slot.media.volume = 0
+      slot.media.muted = true
+      if (slot.gain) slot.gain.gain.value = 0
+      else slot.media.volume = 0
       try {
         slot.media.currentTime = 0
       } catch {
@@ -507,6 +557,8 @@ export class BrowserAudioEngine implements AudioEngine {
     this.voiceGain.connect(this.masterGain)
     this.masterGain.connect(this.context.destination)
     this.applyBusVolumes()
+    // 音量を指定できない端末では、ここで BGM を音量ノードにつなぐ。
+    this.applyBgmVolumes()
     return this.context
   }
 

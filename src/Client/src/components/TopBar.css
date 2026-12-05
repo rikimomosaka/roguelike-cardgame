@@ -306,7 +306,7 @@
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  width: min(640px, 90vw);
+  width: min(640px, calc(var(--stage-vw, 12.8px) * 90));
   /* Keep the popup wholly inside the viewport. The topbar already consumes
      part of the viewport, so a fixed 80vh popup could push its bottom rows
      below the browser edge on shorter or scaled viewports. */
