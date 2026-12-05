@@ -1,0 +1,43 @@
+{
+  "id": "whispering_chest",
+  "name": "囁く宝箱",
+  "backgroundId": "catacombs",
+  "tiers": [
+    1,
+    2,
+    3
+  ],
+  "rarity": "uncommon",
+  "startMessage": "通路の奥に、鍵のかかっていない宝箱がある。蓋の隙間から金色の光と、「もっと、もっと」という小さな囁きが漏れている。",
+  "choices": [
+    {
+      "label": "蓋を開けて全部いただく（ゴールド +130、呪い「強欲」を得る）",
+      "effects": [
+        {
+          "type": "gainGold",
+          "amount": 130
+        },
+        {
+          "type": "gainCard",
+          "cardId": "curse_avarice"
+        }
+      ],
+      "resultMessage": "金貨を両手ですくい上げた。囁きは箱からではなく、いつの間にか自分の胸の内から聞こえている。"
+    },
+    {
+      "label": "隙間からこぼれた分だけ拾う（ゴールド +45）",
+      "effects": [
+        {
+          "type": "gainGold",
+          "amount": 45
+        }
+      ],
+      "resultMessage": "床に落ちていた金貨だけを拾った。箱は不満そうに、かたりと蓋を鳴らした。"
+    },
+    {
+      "label": "触れずに立ち去る",
+      "effects": [],
+      "resultMessage": "囁きは角を曲がるまで追いかけてきたが、やがて聞こえなくなった。"
+    }
+  ]
+}

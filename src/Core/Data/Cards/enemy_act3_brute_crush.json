@@ -20,6 +20,14 @@
             "scope": "all",
             "side": "enemy",
             "amount": 21
+          },
+          {
+            "action": "addCard",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 1,
+            "cardRefId": "curse_ache",
+            "pile": "discard"
           }
         ]
       }

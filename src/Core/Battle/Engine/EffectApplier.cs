@@ -365,6 +365,10 @@ internal static class EffectApplier
             throw new InvalidOperationException(
                 "addCard requires non-null Pile (hand/draw/discard/exhaust)");
         if (effect.Amount <= 0) return (state, Array.Empty<BattleEvent>());
+        // 相手のデッキへ混ぜる形（side: enemy）は敵の行動専用。敵の行動時は、手札・山札・捨札がプレイヤーのものなので
+        // そのままプレイヤーの山に入る。プレイヤー側が使っても何も起きない（敵のデッキには混ぜない）。
+        bool toOpponent = EnemyCardPlanner.IsAddCardToOpponent(effect);
+        if (toOpponent && caster.Side != ActorSide.Enemy) return (state, Array.Empty<BattleEvent>());
 
         var s = state;
         int added = 0;
@@ -379,7 +383,8 @@ internal static class EffectApplier
                 IsUpgraded: false,
                 CostOverride: null)
             {
-                PoolClassOverride = sourcePoolClass,
+                // 押し付けたカードは、作った側（敵）の所属にしない（カードそのものの所属のまま）。
+                PoolClassOverride = toOpponent ? null : sourcePoolClass,
             };
             s = AddInstanceToPile(
                 s, instance, effect.Pile!, rng, caster, catalog);

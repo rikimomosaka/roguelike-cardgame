@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using RoguelikeCardGame.Core.Battle.Engine;
@@ -82,4 +83,66 @@ public class CurseCardTests
         Assert.Contains(after.Deck, c => c.Id == "curse_brand");
         Assert.DoesNotContain(after.Deck, c => c.Id == "curse_regret");
     }
+
+    /// <summary>敵の行動で戦闘中だけ混ざる呪い（先制行動は山札へ、通常行動は捨札へ）。</summary>
+    [Theory]
+    [InlineData("enemy_bandit_pickpocket", "curse_avarice", "draw", 1)]
+    [InlineData("enemy_six_ghost_grudge", "curse_oblivion", "draw", 1)]
+    [InlineData("enemy_act3_elite_verdict", "curse_regret", "draw", 2)]
+    [InlineData("enemy_slime_acid_s_lick", "curse_burden", "discard", 1)]
+    [InlineData("enemy_cave_bat_a_screech", "curse_vertigo", "discard", 1)]
+    [InlineData("enemy_dire_wolf_howl", "curse_dread", "discard", 1)]
+    [InlineData("enemy_act3_brute_crush", "curse_ache", "discard", 1)]
+    public void Enemy_cards_mix_curses_into_the_players_piles(string cardId, string curseId, string pile, int amount)
+    {
+        var catalog = EmbeddedDataLoader.LoadCatalog();
+
+        var effect = Assert.Single(catalog.Cards[cardId].Effects, e => e.Action == "addCard");
+
+        Assert.Equal(EffectScope.All, effect.Scope);
+        Assert.Equal(EffectSide.Enemy, effect.Side);
+        Assert.Equal(curseId, effect.CardRefId);
+        Assert.Equal(pile, effect.Pile);
+        Assert.Equal(amount, effect.Amount);
+    }
+
+    [Theory]
+    [InlineData("bandit", "enemy_bandit_pickpocket")]
+    [InlineData("six_ghost", "enemy_six_ghost_grudge")]
+    [InlineData("act3_elite", "enemy_act3_elite_verdict")]
+    public void Enemies_open_the_battle_with_a_curse(string enemyId, string cardId)
+    {
+        var catalog = EmbeddedDataLoader.LoadCatalog();
+
+        Assert.Contains(cardId, catalog.Enemies[enemyId].OpeningActions ?? Array.Empty<string>());
+    }
+
+    /// <summary>呪いが出るイベントには、呪いを受けずに済む選択肢が必ずある（損しかないイベントは作らない）。</summary>
+    [Theory]
+    [InlineData("whispering_chest", "curse_avarice")]
+    [InlineData("forbidden_archive", "curse_oblivion")]
+    [InlineData("nightmare_bed", "curse_dread")]
+    [InlineData("fallen_porter", "curse_burden")]
+    [InlineData("thorn_chalice", "curse_ache")]
+    public void Curse_events_pair_the_curse_with_a_benefit_and_offer_a_safe_choice(string eventId, string curseId)
+    {
+        var catalog = EmbeddedDataLoader.LoadCatalog();
+        var ev = catalog.Events[eventId];
+
+        var cursed = ev.Choices.Where(c => GainsCard(c.Effects, curseId)).ToList();
+        var choice = Assert.Single(cursed);
+        Assert.True(choice.Effects.Length >= 2, "the curse must come with a benefit");
+        Assert.Contains(ev.Choices, c => c.Condition is null && !GainsAnyCurse(c.Effects) && c.Effects.Length > 0);
+    }
+
+    private static bool GainsCard(IReadOnlyList<EventEffect> effects, string cardId) =>
+        Flatten(effects).OfType<EventEffect.GainCard>().Any(g => g.CardId == cardId);
+
+    private static bool GainsAnyCurse(IReadOnlyList<EventEffect> effects) =>
+        Flatten(effects).OfType<EventEffect.GainCard>().Any(g => g.CardId.StartsWith("curse_", StringComparison.Ordinal));
+
+    private static IEnumerable<EventEffect> Flatten(IReadOnlyList<EventEffect> effects) =>
+        effects.SelectMany(e => e is EventEffect.Chance chance
+            ? chance.Outcomes.SelectMany(o => Flatten(o.Effects)).Prepend(e)
+            : new[] { e });
 }

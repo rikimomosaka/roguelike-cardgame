@@ -53,10 +53,10 @@ test('the playtest run starts with every legendary card, and playing one shows t
   // 効果の前に、使ったカードが金の光を背に弾む短い演出が入る（画面は暗くならず、文字も出ない）。
   const cutin = page.locator('.legend-cutin')
   await expect(cutin.locator('.legend-cutin__card .card--legendary')).toBeVisible()
-  await page.waitForTimeout(120)
-  await page.screenshot({ path: 'test-results/legend-cutin.png' })
+  // 演出は 1 秒足らずで消えるので、中身の確認を先に済ませる（撮影を先にすると、重い時に消えた後を見てしまう）。
   await expect(cutin).toHaveAttribute('data-card-id', /legend/)
   await expect(cutin.locator('.legend-cutin__card .card__name')).toContainText(name)
+  await page.screenshot({ path: 'test-results/legend-cutin.png' })
   await expect(page.getByText('LEGENDARY')).toHaveCount(0)
   // すぐ終わって、戦闘が続く。
   await expect(cutin).toHaveCount(0, { timeout: 3_000 })

@@ -38,5 +38,8 @@
       "cardId": "enemy_common_weaken",
       "count": 1
     }
+  ],
+  "openingActions": [
+    "enemy_six_ghost_grudge"
   ]
 }

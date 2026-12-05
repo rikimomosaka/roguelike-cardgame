@@ -1,0 +1,43 @@
+{
+  "id": "fallen_porter",
+  "name": "行き倒れの荷運び",
+  "backgroundId": "lost_caravan",
+  "tiers": [
+    1,
+    2
+  ],
+  "rarity": "common",
+  "startMessage": "道端に荷運びが座り込んでいる。背の大きな荷は、鎖で体に括り付けられている。「これを代わりに運んでくれるなら、中の品を一つやる。……ただ、下ろし方は俺も知らない」",
+  "choices": [
+    {
+      "label": "荷を引き受ける（ランダムなレリック、呪い「重荷」を得る）",
+      "effects": [
+        {
+          "type": "gainRelic",
+          "mode": "random",
+          "rarity": 1
+        },
+        {
+          "type": "gainCard",
+          "cardId": "curse_burden"
+        }
+      ],
+      "resultMessage": "鎖がひとりでにこちらの肩へ巻き付いた。荷運びは礼を言い、荷の中から品を一つ渡してくれた。"
+    },
+    {
+      "label": "水を分けて話だけ聞く（ゴールド +30）",
+      "effects": [
+        {
+          "type": "gainGold",
+          "amount": 30
+        }
+      ],
+      "resultMessage": "荷運びは水の礼にと、小銭の袋を押し付けてきた。"
+    },
+    {
+      "label": "関わらずに通り過ぎる",
+      "effects": [],
+      "resultMessage": "荷運びは何も言わず、また荷にもたれて目を閉じた。"
+    }
+  ]
+}

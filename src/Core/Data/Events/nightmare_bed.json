@@ -1,0 +1,59 @@
+{
+  "id": "nightmare_bed",
+  "name": "悪夢の寝台",
+  "backgroundId": "woodcutter_hut",
+  "tiers": [
+    1,
+    2,
+    3
+  ],
+  "rarity": "common",
+  "startMessage": "打ち捨てられた小屋に、不自然なほど整えられた寝台が一つ。枕元には「よい夢を」と彫られている。疲れた体には抗いがたい。",
+  "choices": [
+    {
+      "label": "横になって眠る（HPを最大の30%回復。悪夢を見て呪い「恐怖」を得ることがある）",
+      "effects": [
+        {
+          "type": "healPercent",
+          "percent": 30
+        },
+        {
+          "type": "chance",
+          "outcomes": [
+            {
+              "weight": 3,
+              "effects": [],
+              "resultMessage": "夢も見ずにぐっすり眠った。体が軽い。"
+            },
+            {
+              "weight": 2,
+              "effects": [
+                {
+                  "type": "gainCard",
+                  "cardId": "curse_dread"
+                }
+              ],
+              "resultMessage": "体は休まったが、無数の目に見つめられる夢を見た。目を覚ましても、視線だけが消えない。"
+            }
+          ]
+        }
+      ],
+      "resultMessage": ""
+    },
+    {
+      "label": "壁にもたれて少しだけ休む（HP +8）",
+      "effects": [
+        {
+          "type": "heal",
+          "amount": 8
+        }
+      ],
+      "resultMessage": "寝台には近づかず、壁際で息を整えた。"
+    },
+    {
+      "label": "休まずに先へ進む",
+      "effects": [],
+      "resultMessage": "寝台の上で、誰もいないはずの毛布がゆっくり沈んだ。"
+    }
+  ]
+}

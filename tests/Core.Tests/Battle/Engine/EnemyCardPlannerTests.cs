@@ -560,7 +560,7 @@ public class EnemyCardPlannerTests
         Assert.Equal("swing", started.Enemies[0].CurrentMoveId);
     }
 
-    private static RunState MakeRun(params string[] deck) => new(
+    internal static RunState MakeRun(params string[] deck) => new(
         SchemaVersion: RunState.CurrentSchemaVersion,
         CurrentAct: 1, CurrentNodeId: 0,
         VisitedNodeIds: ImmutableArray<int>.Empty,

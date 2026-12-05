@@ -175,6 +175,9 @@ public sealed class EmbeddedDataCatalogValidatorTests
         "{\"action\":\"addCard\",\"scope\":\"self\",\"amount\":1,\"pile\":\"hand\",\"trigger\":\"OnBattleStart\"}",
         "cardRefId")]
     [InlineData(
+        "{\"action\":\"addCard\",\"scope\":\"all\",\"side\":\"enemy\",\"amount\":1,\"pile\":\"hand\",\"cardRefId\":\"curse_regret\",\"trigger\":\"OnBattleStart\"}",
+        "opponent")]
+    [InlineData(
         "{\"action\":\"upgrade\",\"scope\":\"self\",\"amount\":1,\"trigger\":\"OnBattleStart\"}",
         "pile")]
     [InlineData(

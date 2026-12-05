@@ -1,0 +1,30 @@
+{
+  "id": "enemy_bandit_pickpocket",
+  "code": "M1ZXS13",
+  "name": "すり取り",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy bandit opening action (curse)",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "addCard",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 1,
+            "cardRefId": "curse_avarice",
+            "pile": "draw"
+          }
+        ]
+      }
+    }
+  ]
+}

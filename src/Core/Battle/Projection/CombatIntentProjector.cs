@@ -275,6 +275,11 @@ public static class CombatIntentProjector
                 case "heal":
                     hasHeal = true;
                     break;
+
+                case "addCard":
+                    // 相手のデッキへカードを混ぜる行動は、妨害（デバフ）として予告する。
+                    if (EnemyCardPlanner.IsAddCardToOpponent(effect)) hasDebuff = true;
+                    break;
             }
         }
 

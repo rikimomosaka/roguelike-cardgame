@@ -1,0 +1,30 @@
+{
+  "id": "enemy_act3_elite_verdict",
+  "code": "M3FXS02",
+  "name": "宣告",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy act3_elite opening action (curse)",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "addCard",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 2,
+            "cardRefId": "curse_regret",
+            "pile": "draw"
+          }
+        ]
+      }
+    }
+  ]
+}

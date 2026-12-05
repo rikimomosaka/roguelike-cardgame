@@ -1,0 +1,43 @@
+{
+  "id": "forbidden_archive",
+  "name": "禁じられた書架",
+  "backgroundId": "old_library",
+  "tiers": [
+    2,
+    3
+  ],
+  "rarity": "uncommon",
+  "startMessage": "鎖で封じられた書架の前に出た。一冊だけ鎖の外れた黒い本が、読まれるのを待つように開いている。隣の棚には、ごく普通の写本が並んでいる。",
+  "choices": [
+    {
+      "label": "黒い本を読みふける（ランダムなカード2枚を強化、呪い「忘却」を得る）",
+      "effects": [
+        {
+          "type": "upgradeCard",
+          "mode": "random",
+          "count": 2
+        },
+        {
+          "type": "gainCard",
+          "cardId": "curse_oblivion"
+        }
+      ],
+      "resultMessage": "頁をめくるたびに技が冴えていく。その代わりに、何か大事なことを一つずつ忘れていく気がした。"
+    },
+    {
+      "label": "普通の写本を一冊持ち帰る（カード報酬）",
+      "effects": [
+        {
+          "type": "grantCardReward",
+          "pool": "any"
+        }
+      ],
+      "resultMessage": "手頃な写本を選んで懐に入れた。黒い本は、ぱたりとひとりでに閉じた。"
+    },
+    {
+      "label": "何も読まずに立ち去る",
+      "effects": [],
+      "resultMessage": "背後で鎖が、じゃらりと鳴った。"
+    }
+  ]
+}

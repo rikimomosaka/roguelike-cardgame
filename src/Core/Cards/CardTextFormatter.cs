@@ -582,6 +582,8 @@ public static class CardTextFormatter
     {
         var cardRef = !string.IsNullOrEmpty(e.CardRefId) ? $"[C:{e.CardRefId}]" : "[C:?]";
         var zone = ZoneJp(e.Pile);
+        // 相手のデッキへ混ぜる形（敵の行動）。
+        if (e.Side == EffectSide.Enemy) zone = $"敵の{zone}";
         return $"{cardRef}を{zone}に{AmountToken(e, context)}枚加える";
     }
 

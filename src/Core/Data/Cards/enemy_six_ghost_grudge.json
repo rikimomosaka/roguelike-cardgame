@@ -1,0 +1,30 @@
+{
+  "id": "enemy_six_ghost_grudge",
+  "code": "M1BXS05",
+  "name": "怨嗟",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy six_ghost opening action (curse)",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "addCard",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 1,
+            "cardRefId": "curse_oblivion",
+            "pile": "draw"
+          }
+        ]
+      }
+    }
+  ]
+}

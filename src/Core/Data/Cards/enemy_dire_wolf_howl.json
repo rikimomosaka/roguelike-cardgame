@@ -20,6 +20,14 @@
             "scope": "self",
             "name": "strength",
             "amount": 2
+          },
+          {
+            "action": "addCard",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 1,
+            "cardRefId": "curse_dread",
+            "pile": "discard"
           }
         ]
       }

@@ -21,6 +21,14 @@
             "side": "enemy",
             "name": "weak",
             "amount": 1
+          },
+          {
+            "action": "addCard",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 1,
+            "cardRefId": "curse_burden",
+            "pile": "discard"
           }
         ]
       }

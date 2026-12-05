@@ -33,6 +33,17 @@ internal static class EnemyCardPlanner
     public static bool IsDeferredBattlefieldAction(string action) => action is
         "attack" or "block" or "buff" or "debuff" or "heal" or "selfDamage" or "summon";
 
+    /// <summary>
+    /// 相手のデッキへカードを混ぜる addCard（scope: all / side: enemy。呪いを押し付ける行動、2026-12-05〜）。
+    /// 敵が使うと、行動時にプレイヤーの山札・捨札へ入る（そのバトルの間だけ）。
+    /// </summary>
+    public static bool IsAddCardToOpponent(Cards.CardEffect effect) =>
+        effect.Action == "addCard" && effect.Side == Cards.EffectSide.Enemy;
+
+    /// <summary>効果単位の判定。相手に混ぜる addCard は戦場効果として予約する（自分の山に足す addCard は即時）。</summary>
+    public static bool IsDeferredBattlefieldEffect(Cards.CardEffect effect) =>
+        IsDeferredBattlefieldAction(effect.Action) || IsAddCardToOpponent(effect);
+
     public static bool IsCardControlled(CombatActor actor, DataCatalog catalog) =>
         actor.Side == ActorSide.Enemy
         && catalog.TryGetEnemy(actor.DefinitionId, out var def)

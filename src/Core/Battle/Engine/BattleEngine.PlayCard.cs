@@ -618,7 +618,7 @@ public static partial class BattleEngine
                 InstanceId: card.InstanceId,
                 EffectIndex: i,
                 Scope: eff.Scope.ToString().ToLowerInvariant());
-            if (planEnemyEffects && EnemyCardPlanner.IsDeferredBattlefieldAction(eff.Action))
+            if (planEnemyEffects && EnemyCardPlanner.IsDeferredBattlefieldEffect(eff))
             {
                 // 敵の戦場効果は予測のみ。使用時に確定する値（AmountSource）だけ解決して予約する。
                 var plannedEffect = EffectApplier.ResolveAmountAtUse(eff, s, caster);

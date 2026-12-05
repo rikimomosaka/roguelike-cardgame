@@ -250,7 +250,6 @@ internal static class EmbeddedDataCatalogValidator
             case "augmentCards":
             case "selfDamage":
             case "summon":
-            case "addCard":
             case "exhaustCard":
             case "upgrade":
             case "recoverFromDiscard":
@@ -267,6 +266,11 @@ internal static class EmbeddedDataCatalogValidator
 
         if (effect.Action == "addCard")
         {
+            // 自分の山に足す（scope: self）か、相手の山に混ぜる（scope: all + side: enemy。敵の行動用）。
+            bool toOpponent = effect.Scope == EffectScope.All && effect.Side == EffectSide.Enemy;
+            if (!toOpponent) RequireSelfOnly(location, effect);
+            else if (effect.Pile is not ("draw" or "discard"))
+                Fail(location, "addCard to the opponent requires pile draw|discard.");
             if (string.IsNullOrWhiteSpace(effect.CardRefId))
                 Fail(location, "addCard requires cardRefId.");
             if (effect.Pile is not ("hand" or "draw" or "discard" or "exhaust"))

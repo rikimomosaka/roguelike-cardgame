@@ -1,0 +1,42 @@
+{
+  "id": "thorn_chalice",
+  "name": "茨の聖杯",
+  "backgroundId": "forest_shrine",
+  "tiers": [
+    2,
+    3
+  ],
+  "rarity": "uncommon",
+  "startMessage": "茨に覆われた祠の台座に、赤い液体をたたえた杯が置かれている。茨は杯に手を伸ばす者を待つように、ゆっくりと蠢いている。",
+  "choices": [
+    {
+      "label": "茨ごと掴んで飲み干す（最大HP +10、呪い「鈍痛」を得る）",
+      "effects": [
+        {
+          "type": "gainMaxHp",
+          "amount": 10
+        },
+        {
+          "type": "gainCard",
+          "cardId": "curse_ache"
+        }
+      ],
+      "resultMessage": "力が体の底から湧いてくる。だが掌に刺さった棘は抜けず、鈍い痛みが脈を打ち続けている。"
+    },
+    {
+      "label": "茨を避けて一口だけすくう（HP +12）",
+      "effects": [
+        {
+          "type": "heal",
+          "amount": 12
+        }
+      ],
+      "resultMessage": "指先ですくった一口が、傷をいくらか塞いでくれた。"
+    },
+    {
+      "label": "杯には触れない",
+      "effects": [],
+      "resultMessage": "茨は名残惜しそうに、杯のふちを撫でていた。"
+    }
+  ]
+}
