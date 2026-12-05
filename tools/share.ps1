@@ -99,22 +99,48 @@ try {
   # --- トンネル ---
   Write-Step 'Cloudflare のトンネルを開いています'
   $tunnelLog = Join-Path $Work 'tunnel.log'
-  if (Test-Path $tunnelLog) { Remove-Item $tunnelLog -Force }
-  $procs += Start-Process -FilePath $Cloudflared -PassThru -WindowStyle Hidden `
-    -RedirectStandardError $tunnelLog -RedirectStandardOutput (Join-Path $Work 'tunnel.out.log') `
-    -ArgumentList @('tunnel', '--no-autoupdate', '--url', "http://127.0.0.1:$ClientPort")
-
+  # アカウント無しのトンネルは、Cloudflare 側が混んでいる・短い間に何度も開いた時に断られることがある
+  # （ログに「status 429」）。少し待てば通るので、間を空けて何度かやり直す。サーバーとクライアントは動かしたまま。
   $publicUrl = $null
-  $deadline = (Get-Date).AddSeconds(60)
-  while (-not $publicUrl -and (Get-Date) -lt $deadline) {
-    Start-Sleep -Milliseconds 700
-    if (Test-Path $tunnelLog) {
-      $m = Select-String -Path $tunnelLog -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' -AllMatches -ErrorAction SilentlyContinue |
-        Select-Object -First 1
-      if ($m) { $publicUrl = $m.Matches[0].Value }
+  $lastReason = ''
+  $waitSeconds = @(0, 20, 40, 60)
+  for ($attempt = 0; $attempt -lt $waitSeconds.Count -and -not $publicUrl; $attempt++) {
+    if ($waitSeconds[$attempt] -gt 0) {
+      Write-Host "トンネルを開けませんでした（$lastReason）。$($waitSeconds[$attempt]) 秒待ってやり直します（$($attempt + 1)/$($waitSeconds.Count) 回目）。" -ForegroundColor Yellow
+      Start-Sleep -Seconds $waitSeconds[$attempt]
+    }
+    if (Test-Path $tunnelLog) { Remove-Item $tunnelLog -Force }
+    $tunnel = Start-Process -FilePath $Cloudflared -PassThru -WindowStyle Hidden `
+      -RedirectStandardError $tunnelLog -RedirectStandardOutput (Join-Path $Work 'tunnel.out.log') `
+      -ArgumentList @('tunnel', '--no-autoupdate', '--url', "http://127.0.0.1:$ClientPort")
+    $procs += $tunnel
+
+    $deadline = (Get-Date).AddSeconds(60)
+    while (-not $publicUrl -and (Get-Date) -lt $deadline) {
+      Start-Sleep -Milliseconds 700
+      if (Test-Path $tunnelLog) {
+        $m = Select-String -Path $tunnelLog -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' -AllMatches -ErrorAction SilentlyContinue |
+          Select-Object -First 1
+        if ($m) { $publicUrl = $m.Matches[0].Value }
+      }
+      # URL が出る前に cloudflared が終わっていたら、60 秒待たずにやり直しへ進む。
+      if (-not $publicUrl -and $tunnel.HasExited) { break }
+    }
+    if (-not $publicUrl) {
+      if (-not $tunnel.HasExited) { & taskkill /PID $tunnel.Id /T /F 2>$null | Out-Null }
+      $logText = if (Test-Path $tunnelLog) { Get-Content $tunnelLog -Raw -ErrorAction SilentlyContinue } else { '' }
+      $lastReason = if ($logText -match 'status 429') {
+        'Cloudflare 側の回数制限・混雑（429）'
+      } elseif ($logText) {
+        ($logText.Trim() -split "`r?`n")[-1]
+      } else {
+        '応答なし'
+      }
     }
   }
-  if (-not $publicUrl) { throw "トンネルの URL を取得できませんでした。$tunnelLog を確認してください。" }
+  if (-not $publicUrl) {
+    throw "トンネルの URL を取得できませんでした（$lastReason）。Cloudflare 側の一時的な制限のことが多いので、数分おいてからもう一度実行してください。ログ: $tunnelLog"
+  }
   Set-Content -Path (Join-Path $Work 'url.txt') -Value $publicUrl -Encoding UTF8
 
   Write-Host "`n===============================================" -ForegroundColor Green
