@@ -174,3 +174,27 @@ export function PhaseAura({ phase, style }: { phase?: ActorPhaseDemo; style?: CS
     </>
   )
 }
+
+/**
+ * 休眠の「ｚｚｚ」の位置（2026-12-05〜）。頭頂の少し上、体の中心より右寄りに置く。
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function sleepZzzStyle(
+  stage: { bodyWidth: number; displayHeight: number; headTop: number },
+): CSSProperties {
+  const headY = STAGE_CANVAS_BOTTOM_Y - stage.displayHeight + stage.headTop
+  return {
+    top: `${Math.round(headY - 6)}px`,
+    left: `calc(50% + ${Math.round(Math.max(10, stage.bodyWidth * 0.22))}px)`,
+  }
+}
+
+/** 休眠している間、頭の上から「ｚ」が 3 つ順に浮かんで消える（静と違い青いオーラは付けない）。 */
+export function SleepZzz({ stacks, style }: { stacks?: number; style?: CSSProperties }) {
+  if (!stacks || stacks <= 0) return null
+  return (
+    <span className="slot-sleep-zzz" style={style} aria-hidden="true">
+      <i>z</i><i>z</i><i>Z</i>
+    </span>
+  )
+}

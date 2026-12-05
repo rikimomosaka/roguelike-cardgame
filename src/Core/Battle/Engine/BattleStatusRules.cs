@@ -37,6 +37,16 @@ internal static class BattleStatusRules
             : actor with { Statuses = actor.Statuses.SetItem(id, remaining) };
     }
 
+    /// <summary>
+    /// 休眠（2026-12-05〜）: ダメージを受けた時、1 撃につき休眠が 1 減る（0 で起きる）。
+    /// アタックの各ヒット・効果ダメージ・毒・火傷・反射・自傷など、どのダメージも 1 回ずつ数える。
+    /// アタックはブロック・バリアで防いでも「受けた」として数え、それ以外は 1 以上のダメージの時だけ数える。
+    /// </summary>
+    public static CombatActor WakeOnHit(CombatActor actor, bool hit) =>
+        hit && actor.GetStatus(BattleStatusIds.Sleep) > 0
+            ? Decrement(actor, BattleStatusIds.Sleep)
+            : actor;
+
     public static CombatActor Clear(CombatActor actor, string id) => actor with
     {
         Statuses = actor.Statuses.Remove(id),

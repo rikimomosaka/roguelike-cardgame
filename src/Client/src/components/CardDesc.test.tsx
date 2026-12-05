@@ -217,7 +217,7 @@ describe('CardDesc', () => {
   })
 
   it('defines every expanded status with the canonical Japanese wording', () => {
-    expect(Object.keys(STATUS_DEFS)).toHaveLength(41)
+    expect(Object.keys(STATUS_DEFS)).toHaveLength(42)
     expect(STATUS_DEFS.poison.desc).toBe('ターン開始時に[N:X]ダメージを受け、[S:poison]が1減少する。')
     expect(STATUS_DEFS.reflect.desc).toBe(
       'アタックを受けた時、攻撃元にアタックの回数分だけ[N:X]ダメージを返す(この際ブロックを無視する)。',

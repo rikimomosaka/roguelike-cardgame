@@ -69,6 +69,8 @@ public sealed record StatusDefinition(
         new StatusDefinition("exhaustion",     StatusKind.Debuff, IsPermanent: false, StatusTickDirection.None),
         new StatusDefinition("distress",       StatusKind.Debuff, IsPermanent: false, StatusTickDirection.Decrement),
         new StatusDefinition("disruption",     StatusKind.Debuff, IsPermanent: false, StatusTickDirection.Decrement),
+        // 休眠（2026-12-05〜）: ターン終了時に 1 減るほか、ダメージを受けるたびに 1 撃につき 1 減る（BattleStatusRules.WakeOnHit）。
+        new StatusDefinition("sleep",          StatusKind.Debuff, IsPermanent: false, StatusTickDirection.Decrement),
     };
 
     public static StatusDefinition Get(string id) =>

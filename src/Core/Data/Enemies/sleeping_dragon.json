@@ -34,5 +34,8 @@
       "cardId": "enemy_common_heavy_attack",
       "count": 2
     }
+  ],
+  "openingActions": [
+    "enemy_sleeping_dragon_slumber"
   ]
 }

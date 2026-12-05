@@ -588,7 +588,8 @@ internal static class EnemyAttackingResolver
             int hpBefore = attacker.CurrentHp;
             int actual = System.Math.Min(hpBefore, reflect);
             int overkill = System.Math.Max(0, reflect - hpBefore);
-            var updated = attacker with { CurrentHp = System.Math.Max(0, hpBefore - reflect) };
+            var updated = BattleStatusRules.WakeOnHit(
+                attacker with { CurrentHp = System.Math.Max(0, hpBefore - reflect) }, reflect > 0);
             bool revived = BattleStatusRules.TryRevive(updated, out var afterRevive);
             updated = afterRevive;
             state = ReplaceActor(state, attackerId, updated);

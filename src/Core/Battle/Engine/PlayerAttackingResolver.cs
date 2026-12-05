@@ -904,7 +904,8 @@ internal static class PlayerAttackingResolver
             int hpBefore = attacker.CurrentHp;
             int actual = System.Math.Min(hpBefore, reflectAmount);
             int overkill = System.Math.Max(0, reflectAmount - hpBefore);
-            var reflected = attacker with { CurrentHp = System.Math.Max(0, hpBefore - reflectAmount) };
+            var reflected = BattleStatusRules.WakeOnHit(
+                attacker with { CurrentHp = System.Math.Max(0, hpBefore - reflectAmount) }, reflectAmount > 0);
             bool revived = BattleStatusRules.TryRevive(reflected, out var afterRevive);
             reflected = afterRevive;
             state = ReplaceActor(state, attackerId, reflected);

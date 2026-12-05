@@ -1,0 +1,27 @@
+{
+  "id": "enemy_sleeping_dragon_slumber",
+  "name": "まどろみ",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy sleeping_dragon opening action (sleep self)",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "self",
+            "name": "sleep",
+            "amount": 5
+          }
+        ]
+      }
+    }
+  ]
+}

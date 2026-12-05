@@ -384,6 +384,38 @@ public class EnemyCardPlannerTests
     }
 
     [Fact]
+    public void Sleep_from_the_opening_action_stops_the_enemy_from_planning_and_wakes_by_hits()
+    {
+        // 眠れる竜の先制行動のように、戦闘開始時に自分へ休眠を付ける（2026-12-05〜）。
+        var slumber = Card("e_open_sleep", 1,
+            new CardEffect("debuff", EffectScope.Self, null, 3, Name: "sleep"));
+        var enemy = CardGoblin() with { OpeningActions = new[] { "e_open_sleep" } };
+        var catalog = BattleFixtures.MinimalCatalog(
+            cards: new[] { BattleFixtures.Strike(), BattleFixtures.Defend(), Strike, Guard, slumber },
+            enemies: new[] { enemy },
+            encounters: new[] { new EncounterDefinition("enc_card", new EnemyPool(1, EnemyTier.Weak), new[] { EnemyId }) });
+
+        var (started, _) = BattleEngine.Start(
+            MakeRun("strike", "strike", "strike", "defend", "defend"), "enc_card", Rng(), catalog);
+
+        var dragon = started.Enemies[0];
+        Assert.Equal(3, dragon.GetStatus("sleep"));
+        // 休眠中はカードを使えないので、1 ターン目の行動を予約しない。
+        Assert.Empty(dragon.PlannedEffects);
+        Assert.Equal("sleep", BattleCardCostCalculator.GetPlayRestrictionReason(started, dragon, Strike));
+
+        // ダメージを受けるたびに 1 撃につき 1 減る（ブロックで防いでも数える）。
+        var hero = started.Allies[0];
+        var (hit1, _, _) = DealDamageHelper.Apply(hero, dragon with { Block = dragon.Block.Add(99) }, 5, "single", 0);
+        Assert.Equal(2, hit1.GetStatus("sleep"));
+        var (hit2, _, _) = DealDamageHelper.Apply(hero, hit1, 5, "single", 0);
+        var (hit3, _, _) = DealDamageHelper.Apply(hero, hit2, 5, "single", 0);
+        Assert.Equal(0, hit3.GetStatus("sleep"));
+        Assert.False(hit3.Statuses.ContainsKey("sleep"));
+        Assert.Null(BattleCardCostCalculator.GetPlayRestrictionReason(started, hit3, Strike));
+    }
+
+    [Fact]
     public void Zero_cost_draw_two_gives_one_energy_enemy_two_actions_through_the_combo_discount()
     {
         // 臨戦態勢（0 コスト・2 枚引く）→ 1 コスト（コンボで 0 支払い）→ 1 コスト（残りのエナジー 1）。

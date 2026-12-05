@@ -260,6 +260,9 @@ public static class BattleCardCostCalculator
     {
         if (state.CardUseLockedThisTurn)
             return BattleStatusIds.Curse;
+        // 休眠中はカードを一切使えない（2026-12-05〜）。敵・味方 CPU の予約も同じ判定で止まる。
+        if (owner.GetStatus(BattleStatusIds.Sleep) > 0)
+            return BattleStatusIds.Sleep;
         if (owner.GetStatus(BattleStatusIds.Bind) > 0
             && definition.CardType == CardType.Attack)
             return BattleStatusIds.Bind;

@@ -427,10 +427,10 @@ internal static class TurnStartProcessor
                 var afterBurnStatus = scorch > 0
                     ? BattleStatusRules.Decrement(actor, BattleStatusIds.Scorch)
                     : BattleStatusRules.Clear(actor, BattleStatusIds.Burn);
-                var damaged = afterBurnStatus with
+                var damaged = BattleStatusRules.WakeOnHit(afterBurnStatus with
                 {
                     CurrentHp = System.Math.Max(0, actor.CurrentHp - damage),
-                };
+                }, damage > 0);
                 bool revived = BattleStatusRules.TryRevive(damaged, out var afterRevive);
                 s = ReplaceActor(s, actorId, afterRevive);
                 events.Add(new BattleEvent(
@@ -646,6 +646,7 @@ internal static class TurnStartProcessor
                 Statuses = newStatuses,
                 StatusSources = newStatusSources,
             };
+            updated = BattleStatusRules.WakeOnHit(updated, poisonDamage > 0);
             bool revived = BattleStatusRules.TryRevive(updated, out var afterRevive);
             updated = afterRevive;
             s = ReplaceActor(s, aid, updated);

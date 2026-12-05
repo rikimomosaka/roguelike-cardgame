@@ -308,6 +308,13 @@ describe('toBuffs', () => {
     expect(buffs[0].desc).toContain('このターン最後のアタックカードを[N:2]回再実行')
     expect(buffs[7].desc).toContain('[S:disruption]が1減少')
   })
+
+  it('maps sleep to a debuff with its icon and a readable restriction reason', () => {
+    const actor = { ...heroActor(), statuses: { sleep: 5 } }
+    const [sleep] = toBuffs(actor)
+    expect(sleep).toMatchObject({ name: '休眠', kind: 'debuff', icon: '/assets/icons/status/sleep.png' })
+    expect(sleep.desc).toContain('1撃につき[S:sleep]が1減少')
+  })
 })
 
 describe('toIntentDemos', () => {
@@ -527,6 +534,7 @@ describe('combo cost presentation', () => {
     expect(toHandCardDemo(card, comboCatalog, 99)).toMatchObject({
       costUnavailable: true,
       playable: false,
+      unavailableReason: '束縛中のため使用できません',
     })
   })
 

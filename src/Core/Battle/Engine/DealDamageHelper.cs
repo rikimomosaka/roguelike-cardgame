@@ -119,6 +119,8 @@ internal static class DealDamageHelper
             Statuses = statuses,
             StatusSources = statusSources,
         };
+        // 休眠: 当たった 1 撃ごとに 1 減る（ブロック・バリアで防いでも数える）。
+        updated = BattleStatusRules.WakeOnHit(updated, totalAttack > 0);
         bool revived = BattleStatusRules.TryRevive(updated, out var afterRevive);
         updated = afterRevive;
         bool diedNow = wasAlive && !updated.IsAlive;

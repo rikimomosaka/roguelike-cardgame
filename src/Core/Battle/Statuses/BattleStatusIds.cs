@@ -51,4 +51,5 @@ public static class BattleStatusIds
     public const string Exhaustion = "exhaustion";
     public const string Distress = "distress";
     public const string Disruption = "disruption";
+    public const string Sleep = "sleep";
 }

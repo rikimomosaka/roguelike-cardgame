@@ -8,7 +8,8 @@ public class StatusDefinitionTests
 {
     [Fact] public void All_contains_supported_statuses()
     {
-        Assert.Equal(41, StatusDefinition.All.Count);
+        Assert.Equal(42, StatusDefinition.All.Count);
+        Assert.Contains(BattleStatusIds.Sleep, StatusDefinition.All.Select(s => s.Id));
         var ids = StatusDefinition.All.Select(s => s.Id).ToHashSet();
         Assert.Contains("strength",   ids);
         Assert.Contains("dexterity",  ids);

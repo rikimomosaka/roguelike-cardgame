@@ -105,6 +105,8 @@ import {
   bodyHitAreaStyle,
   DisruptionHalo,
   disruptionHaloStyle,
+  SleepZzz,
+  sleepZzzStyle,
   PhaseAura,
   phaseRingStyle,
   slotTooltipContent,
@@ -291,6 +293,8 @@ export type CharacterDemo = {
   phase?: ActorPhaseDemo
   /** 攪乱の数（0 = なし）。頭上の混乱の輪と、行動失敗の表示に使う。 */
   disruption?: number
+  /** 休眠の数（0 = なし）。目を閉じたコマで止め、頭の上に「ｚｚｚ」を出す（2026-12-05〜）。 */
+  sleep?: number
   /** ツールチップの見出しに使うキャラ名（主人公はキャラクター名。頭上の名前とは別）。 */
   charName?: string
   /** 操作しているアカウント（人が操作する主人公だけ）。ツールチップの見出しの括弧に出す。 */
@@ -1181,6 +1185,8 @@ function Slot({
   const [failedAnimationSources, setFailedAnimationSources] = useState<ReadonlySet<string>>(
     () => new Set<string>(),
   )
+  // 静の位相・休眠の間は、目を閉じたコマ（still）で止まる。コマの無いキャラは待機の揺れを止める。
+  const isStill = char.phase === 'calm' || (char.sleep ?? 0) > 0
   const activeAnimation = selectCharacterAnimation(
     char.animations,
     {
@@ -1188,7 +1194,7 @@ function Slot({
       isHit: isHit === true,
       isSkill,
       cardMotion,
-      isStill: char.phase === 'calm',
+      isStill,
       isDown: char.hpCur <= 0,
     },
     failedAnimationSources,
@@ -1314,7 +1320,7 @@ function Slot({
     isDying ? 'is-dying' : '',
     aura ? `has-aura has-aura--${aura.kind}` : '',
     char.phase ? `has-phase has-phase--${char.phase}` : '',
-    char.phase === 'calm' ? 'is-still' : '',
+    isStill ? 'is-still' : '',
   ].filter(Boolean).join(' ')
   // Why: スプレッドにすることで onClick が undefined のとき role/tabIndex 属性自体が
   // JSX に出ない。axe/aria リンターの "role must be valid ARIA role: {expression}"
@@ -1363,6 +1369,11 @@ function Slot({
           {...traitTip}
         />
       ) : null}
+      <SleepZzz
+        stacks={char.sleep}
+        style={sleepZzzStyle(char.stage
+          ?? { bodyWidth: (shadowWidth ?? 78) / 0.8, displayHeight, headTop: 40 })}
+      />
       <DisruptionHalo
         stacks={char.disruption}
         style={disruptionHaloStyle(char.stage
@@ -1412,7 +1423,8 @@ function Slot({
       {activeAnimation || char.image ? (
         <div
           className={`sprite sprite--image sprite--${char.spriteKind}${char.stage ? ' sprite--stage' : ''}`}
-          data-motion={activeAnimation?.motion ?? 'idle'}
+          // 静・休眠で止まる時は、コマの無いキャラ（敵・召喚）も揺らさない（still は待機の揺れの対象外）。
+          data-motion={activeAnimation?.motion ?? (isStill ? 'still' : 'idle')}
           {...(char.stage ? {} : {
             tabIndex: char.traitDescription ? 0 : undefined,
             'aria-label': char.traitDescription

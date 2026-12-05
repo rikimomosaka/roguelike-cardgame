@@ -54,6 +54,7 @@ const DEBUFF_STATUS_IDS = new Set([
   'exhaustion',
   'distress',
   'disruption',
+  'sleep',
 ])
 
 export function statusAudioCue(statusId: string | null, amount: number | null): 'buff' | 'debuff' {

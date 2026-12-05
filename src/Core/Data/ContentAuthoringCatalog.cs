@@ -157,7 +157,7 @@ public static class ContentAuthoringCatalog
             ["statuses:scorch"] = "灼痕",
             ["statuses:confusion"] = "混乱", ["statuses:curse"] = "呪縛", ["statuses:bind"] = "束縛",
             ["statuses:silence"] = "沈黙", ["statuses:seal"] = "封印", ["statuses:exhaustion"] = "消耗",
-            ["statuses:distress"] = "動揺", ["statuses:disruption"] = "攪乱",
+            ["statuses:distress"] = "動揺", ["statuses:disruption"] = "攪乱", ["statuses:sleep"] = "休眠",
         });
 
     public static IReadOnlyList<string> EffectActions { get; } = Array.AsReadOnly(new[]

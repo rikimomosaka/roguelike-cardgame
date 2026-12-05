@@ -16,7 +16,7 @@ const STATUS = new Set([
   'curse', 'defensive_stance', 'dexterity', 'disruption', 'distress', 'exhaustion', 'fortify', 'growth',
   'hand_cost_increase', 'hand_cost_reduction', 'haste', 'insight', 'lifesteal', 'mastery', 'omnistrike',
   'on_hit', 'poison', 'pursuit', 'reflect', 'regeneration', 'resistance', 'resonance', 'revive', 'scorch',
-  'seal', 'silence', 'stagnation', 'status_unknown', 'steadfast', 'strength', 'vigor', 'virulent_poison',
+  'seal', 'silence', 'sleep', 'stagnation', 'status_unknown', 'steadfast', 'strength', 'vigor', 'virulent_poison',
   'vulnerable', 'weak',
 ])
 const INTENT = { attack: 'attack', attack_all: 'attack_all', attack_random: 'attack_random', block: 'block',

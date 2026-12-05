@@ -201,6 +201,7 @@ export function toCharacterDemo(
     buffs: toBuffs(actor),
     phase: actor.phase === 'calm' || actor.phase === 'motion' ? actor.phase : undefined,
     disruption: Math.max(0, actor.statuses?.disruption ?? 0),
+    sleep: Math.max(0, actor.statuses?.sleep ?? 0),
     charName: isHero ? characterDef?.name ?? name : name,
     controllerLabel: resources?.controllerLabel,
     stats: {
@@ -350,6 +351,16 @@ export function toBuffs(actor: CombatActorDto): BuffDemo[] {
 /** 攪乱の失敗率（%）。Core の DisruptionRules.FailurePercent と同じ（数×10、最大50）。 */
 export function disruptionFailurePercent(disruption: number): number {
   return disruption <= 0 ? 0 : Math.min(50, disruption * 10)
+}
+
+/**
+ * 手札のカードが状態で使えない理由（Core は状態の ID を返す）を表示の文にする。
+ * 例: 'sleep' →「休眠中のため使用できません」。知らない理由はそのまま出す。
+ */
+function restrictionReasonText(reason: string | null | undefined): string | null | undefined {
+  if (!reason) return reason
+  const name = STATUS_DEFS[reason]?.name
+  return name ? `${name}中のため使用できません` : reason
 }
 
 function formatStatusDescription(id: string, amount: number, fallback: string): string {
@@ -507,6 +518,9 @@ function statusMeta(id: string, amount: number): {
     case 'disruption':
       return { kind: 'debuff', icon: statusIcon('disruption'), name: '攪乱',
                desc: STATUS_DEFS.disruption.desc }
+    case 'sleep':
+      return { kind: 'debuff', icon: statusIcon('sleep'), name: '休眠',
+               desc: STATUS_DEFS.sleep.desc }
     default:
       return { kind: 'buff', icon: statusIcon('status_unknown'), name: id, desc: '' }
   }
@@ -531,7 +545,7 @@ export function toHandCardDemo(
     && !(card.cardPlayRestricted ?? false)
   const unavailableReason = playable
     ? undefined
-    : card.cardPlayRestrictionReason
+    : restrictionReasonText(card.cardPlayRestrictionReason)
       ?? (cardUsageLimitReached
         ? 'このターンの使用回数に到達'
         : currentCost === null

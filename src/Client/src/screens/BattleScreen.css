@@ -3824,3 +3824,43 @@ html[data-motion='reduced'] .slot-disruption-halo { --halo-period: 3.2s; }
 
 html[data-motion='off'] .reenact-card__ghost,
 html[data-motion='off'] .reenact-card__slash { display: none; }
+
+/* 休眠（2026-12-05〜）: 頭の上から「ｚ」が 3 つ、右上へ大きくなりながら浮かんで消える。位置は sleepZzzStyle。
+   静と違い青いオーラは付けない（体は目を閉じたコマ・揺れなしで止まる）。 */
+.slot-sleep-zzz {
+  position: absolute;
+  z-index: 11;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  --zzz-period: 2.4s;
+}
+.slot-sleep-zzz > i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  color: #dfe6ff;
+  font-family: var(--font-pixel, var(--font-body));
+  font-style: normal;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1;
+  text-shadow:
+    1px 0 0 #2a2050, -1px 0 0 #2a2050, 0 1px 0 #2a2050, 0 -1px 0 #2a2050,
+    0 0 4px rgba(150, 165, 255, .7);
+  opacity: 0;
+  animation: sleep-zzz-float var(--zzz-period) ease-out infinite;
+}
+.slot-sleep-zzz > i:nth-child(2) { animation-delay: calc(var(--zzz-period) / -3 * 2); font-size: 15px; }
+.slot-sleep-zzz > i:nth-child(3) { animation-delay: calc(var(--zzz-period) / -3); font-size: 18px; }
+@keyframes sleep-zzz-float {
+  0%   { opacity: 0; transform: translate(0, 0) scale(.6); }
+  15%  { opacity: 1; }
+  70%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(22px, -30px) scale(1.1); }
+}
+html[data-motion='reduced'] .slot-sleep-zzz { --zzz-period: 4s; }
+/* 動きなし: 3 つを斜めに並べて止める。 */
+html[data-motion='off'] .slot-sleep-zzz > i { animation: none; opacity: 1; }
+html[data-motion='off'] .slot-sleep-zzz > i:nth-child(2) { transform: translate(9px, -10px); }
+html[data-motion='off'] .slot-sleep-zzz > i:nth-child(3) { transform: translate(19px, -22px); }

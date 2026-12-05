@@ -286,7 +286,7 @@ internal static class EffectApplier
         int actualHpLoss = Math.Min(hpBefore, damage);
         int overkill = Math.Max(0, damage - hpBefore);
         int newHp = Math.Max(0, current.CurrentHp - damage);
-        var updated = current with { CurrentHp = newHp };
+        var updated = BattleStatusRules.WakeOnHit(current with { CurrentHp = newHp }, damage > 0);
         bool revived = BattleStatusRules.TryRevive(updated, out var afterRevive);
         updated = afterRevive;
         var next = ReplaceActor(state, caster.InstanceId, updated);
