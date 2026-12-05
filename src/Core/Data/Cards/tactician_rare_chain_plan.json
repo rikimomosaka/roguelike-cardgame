@@ -1,0 +1,76 @@
+{
+  "id": "tactician_rare_chain_plan",
+  "code": "TXWRS01",
+  "name": "連環の計",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v2",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-08-21T00:00:00Z",
+      "label": "approved-v2",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 6
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "comboCarryover",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 9
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "comboCarryover",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-05-01T12:21:20Z",
+      "label": null,
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "block",
+            "amount": 12,
+            "scope": "all",
+            "side": "ally"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "amount": 15,
+            "scope": "all",
+            "side": "ally"
+          }
+        ]
+      }
+    }
+  ]
+}

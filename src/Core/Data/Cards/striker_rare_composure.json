@@ -1,0 +1,142 @@
+{
+  "id": "striker_rare_composure",
+  "code": "S1PRA01",
+  "name": "残心",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [
+    "default"
+  ],
+  "activeVersion": "v2",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-08-21T00:00:00Z",
+      "label": "approved-v2",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 2
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 2
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 2
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 2
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 2
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 2
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 2
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 4
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-05-01T12:22:02Z",
+      "label": null,
+      "spec": {
+        "rarity": 2,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 2
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 2
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 2
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 2
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 2
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 2
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 2
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 4
+          }
+        ]
+      }
+    }
+  ]
+}

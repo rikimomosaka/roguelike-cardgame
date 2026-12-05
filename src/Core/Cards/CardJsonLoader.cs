@@ -32,17 +32,19 @@ public static class CardJsonLoader
                 string? displayName = root.TryGetProperty("displayName", out var dn) && dn.ValueKind == JsonValueKind.String
                     ? dn.GetString() : null;
                 var poolMetadata = ParsePoolMetadata(root, id);
+                string? code = root.TryGetProperty("code", out var codeEl) && codeEl.ValueKind == JsonValueKind.String
+                    ? codeEl.GetString() : null;
 
                 // Phase 10.5.H: versioned 検出 — versions プロパティが配列なら versioned、それ以外は flat (legacy)。
                 if (root.TryGetProperty("versions", out var versionsEl) &&
                     versionsEl.ValueKind == JsonValueKind.Array)
                 {
                     var activeSpec = ResolveActiveSpec(root, versionsEl, id);
-                    return ParseSpec(id, name, displayName, activeSpec, poolMetadata);
+                    return ParseSpec(id, name, displayName, activeSpec, poolMetadata) with { Code = code };
                 }
 
                 // flat (legacy): root 自体を spec として扱う。
-                return ParseSpec(id, name, displayName, root, poolMetadata);
+                return ParseSpec(id, name, displayName, root, poolMetadata) with { Code = code };
             }
             catch (CardJsonException) { throw; }
             catch (Exception ex)

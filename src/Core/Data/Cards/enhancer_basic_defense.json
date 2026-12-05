@@ -1,5 +1,6 @@
 {
   "id": "enhancer_basic_defense",
+  "code": "EXDCS01",
   "name": "防御の基本",
   "displayName": null,
   "poolKinds": [

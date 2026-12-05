@@ -1,5 +1,7 @@
 {
   "id": "starter_summon_3",
+  "code": "UXVCU01",
+  "poolClass": "Universal",
   "name": "ウィスプ",
   "displayName": null,
     "poolKinds":  [],

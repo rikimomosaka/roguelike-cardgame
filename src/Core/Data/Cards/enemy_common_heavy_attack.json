@@ -1,5 +1,6 @@
 {
   "id": "enemy_common_heavy_attack",
+  "code": "MXWXA03",
   "name": "強攻撃",
   "displayName": null,
   "poolKinds": [],

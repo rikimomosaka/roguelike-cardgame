@@ -1,5 +1,6 @@
 {
   "id": "striker_basic_defense",
+  "code": "SXDCS01",
   "name": "防御の基本",
   "displayName": null,
   "poolKinds": [

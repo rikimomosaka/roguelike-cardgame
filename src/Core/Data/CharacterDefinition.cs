@@ -24,7 +24,9 @@ public sealed record CharacterDefinition(
     // キャラ選択・図鑑に出さない（チュートリアル専用の歌言つかさなど）。戦闘では普通のキャラと同じに扱う。
     bool Hidden = false,
     // 実装の陣（1 = 初期の 4 人、2 = 第二陣…）。図鑑・キャラ選択の並び順に使う（2026-12-04〜）。
-    int ReleaseWave = 1)
+    int ReleaseWave = 1,
+    // カードの管理番号に使う、クラスの中での番号（セラ = 1 → "S1"）。0 は番号だけ確保（専用カード無し）。
+    int CardCodeNumber = 0)
 {
     /// <summary>
     /// 先制行動（戦闘開始時、敵の先制行動の後・プレイヤーの操作の前に使うカード ID。記載順）。

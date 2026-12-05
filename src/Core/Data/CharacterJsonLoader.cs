@@ -67,6 +67,8 @@ public static class CharacterJsonLoader
             // "releaseWave": 実装の陣（省略時 1）。並び順に使う。
             int releaseWave = ParseOptionalIntInRange(r, "releaseWave", 1, 1, int.MaxValue, id);
 
+            int cardCodeNumber = ParseOptionalIntInRange(r, "cardCodeNumber", 0, 0, 9, id);
+
             return new CharacterDefinition(id, name, maxHp, gold, slots, deck,
                 HeightTier: heightTier, Skills: skills,
                 Description: description, TraitDescription: traitDescription,
@@ -78,7 +80,8 @@ public static class CharacterJsonLoader
                 Defense: defense,
                 OpeningActions: openingActions,
                 Hidden: hidden,
-                ReleaseWave: releaseWave);
+                ReleaseWave: releaseWave,
+                CardCodeNumber: cardCodeNumber);
         }
     }
 

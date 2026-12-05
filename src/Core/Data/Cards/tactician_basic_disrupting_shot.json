@@ -1,5 +1,6 @@
 {
   "id": "tactician_basic_disrupting_shot",
+  "code": "T1DCA01",
   "name": "攪乱射撃",
   "displayName": null,
   "poolKinds": [

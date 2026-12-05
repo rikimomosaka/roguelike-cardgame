@@ -1,0 +1,50 @@
+{
+  "id": "striker_common_offensive_breath",
+  "code": "S1PCS01",
+  "name": "攻めの呼吸",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [
+    "default"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-05-01T03:54:50Z",
+      "label": "original",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 0,
+        "effects": [
+          {
+            "action": "augmentCards",
+            "scope": "self",
+            "name": "bipolar",
+            "amount": 2,
+            "pile": "hand",
+            "select": "random",
+            "cardTypeFilter": "Attack"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "augmentCards",
+            "scope": "self",
+            "name": "bipolar",
+            "amount": 1,
+            "pile": "hand",
+            "select": "choose",
+            "cardTypeFilter": "Attack"
+          }
+        ],
+        "keywords": [],
+        "upgradedKeywords": []
+      }
+    }
+  ]
+}

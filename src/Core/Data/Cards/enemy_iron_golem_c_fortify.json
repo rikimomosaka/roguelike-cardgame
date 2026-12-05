@@ -1,5 +1,6 @@
 {
   "id": "enemy_iron_golem_c_fortify",
+  "code": "M1FXA04",
   "name": "要塞化",
   "displayName": null,
   "poolKinds": [],

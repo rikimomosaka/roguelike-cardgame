@@ -41,7 +41,9 @@ public sealed record CardDefinition(
     IReadOnlyList<RoguelikeCardGame.Core.Data.CardPoolKind>? PoolKinds = null,
     IReadOnlyList<string>? EligibleCharacterIds = null,
     IReadOnlyList<CardAbilityDefinition>? Abilities = null,
-    IReadOnlyList<CardAbilityDefinition>? UpgradedAbilities = null)
+    IReadOnlyList<CardAbilityDefinition>? UpgradedAbilities = null,
+    // 管理番号（例: SXWCA01）。並べる・数えるための番号で、tools/card-codes.mjs が振る。カードを指すのには使わない（指すのは Id）。
+    string? Code = null)
 {
     /// <summary>通常プール外のカードでは空。JSON 欠落時も空として後方互換に扱う。</summary>
     /// <summary>

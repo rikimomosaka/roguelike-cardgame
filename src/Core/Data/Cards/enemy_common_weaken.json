@@ -1,5 +1,6 @@
 {
   "id": "enemy_common_weaken",
+  "code": "MXWXS05",
   "name": "脱力付与",
   "displayName": null,
   "poolKinds": [],

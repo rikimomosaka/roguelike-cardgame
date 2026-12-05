@@ -1,5 +1,6 @@
 {
   "id": "tactician_basic_counterplan",
+  "code": "T1DCS01",
   "name": "迎撃伏策",
   "displayName": null,
   "poolKinds": [

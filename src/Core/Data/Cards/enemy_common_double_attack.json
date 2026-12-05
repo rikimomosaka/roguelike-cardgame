@@ -1,5 +1,6 @@
 {
   "id": "enemy_common_double_attack",
+  "code": "MXWXA02",
   "name": "連続攻撃",
   "displayName": null,
   "poolKinds": [],

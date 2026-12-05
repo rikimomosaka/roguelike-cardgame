@@ -1,0 +1,148 @@
+{
+  "id": "tactician_epic_venomous_finale",
+  "code": "TXWES01",
+  "name": "毒計終幕",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v3",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-08-21T00:00:00Z",
+      "label": "approved-v2",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 6
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "side": "enemy",
+            "name": "poison",
+            "amount": 0,
+            "amountSource": "maxComboThisTurn"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 9
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "side": "enemy",
+            "name": "poison",
+            "amount": 0,
+            "amountSource": "maxComboThisTurn"
+          }
+        ],
+        "abilities": [
+          {
+            "type": "finisher"
+          }
+        ],
+        "upgradedAbilities": [
+          {
+            "type": "finisher"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-05-01T12:24:53Z",
+      "label": null,
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1,
+        "effects": [
+          {
+            "action": "draw",
+            "amount": 1,
+            "scope": "self",
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "amount": 8,
+            "scope": "self",
+            "side": "enemy"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "draw",
+            "amount": 1,
+            "scope": "self",
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "amount": 12,
+            "scope": "self",
+            "side": "enemy"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v3",
+      "createdAt": "2026-05-07T12:35:17Z",
+      "label": null,
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1,
+        "effects": [
+          {
+            "action": "draw",
+            "amount": 2,
+            "scope": "self",
+            "side": "enemy"
+          },
+          {
+            "action": "exhaustCard",
+            "amount": 1,
+            "scope": "self",
+            "pile": "hand",
+            "select": "choose"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "draw",
+            "amount": 3,
+            "scope": "self",
+            "side": "enemy"
+          },
+          {
+            "action": "exhaustCard",
+            "amount": 1,
+            "scope": "self",
+            "pile": "hand",
+            "select": "choose"
+          }
+        ]
+      }
+    }
+  ]
+}

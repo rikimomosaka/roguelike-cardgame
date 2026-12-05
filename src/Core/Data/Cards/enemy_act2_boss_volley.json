@@ -1,5 +1,6 @@
 {
   "id": "enemy_act2_boss_volley",
+  "code": "M2BXA02",
   "name": "一斉射撃",
   "displayName": null,
   "poolKinds": [],

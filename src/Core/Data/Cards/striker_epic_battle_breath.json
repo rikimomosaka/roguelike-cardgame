@@ -1,0 +1,91 @@
+{
+  "id": "striker_epic_battle_breath",
+  "code": "S1KES01",
+  "name": "闘気循環",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v2",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-08-21T00:00:00Z",
+      "label": "approved-v2",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Power",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "vigor",
+            "amount": 1,
+            "trigger": "OnTurnStart"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 4,
+            "trigger": "OnTurnStart"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "vigor",
+            "amount": 1,
+            "trigger": "OnTurnStart"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-05-01T14:09:40Z",
+      "label": null,
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 0,
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1,
+        "effects": [
+          {
+            "action": "draw",
+            "amount": 3,
+            "scope": "self",
+            "side": "enemy"
+          },
+          {
+            "action": "exhaustCard",
+            "amount": 1,
+            "scope": "single",
+            "side": "enemy",
+            "select": "random"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "draw",
+            "amount": 3,
+            "scope": "self",
+            "side": "enemy"
+          },
+          {
+            "action": "exhaustCard",
+            "amount": 1,
+            "scope": "single",
+            "side": "enemy",
+            "select": "choose"
+          }
+        ],
+        "keywords": []
+      }
+    }
+  ]
+}

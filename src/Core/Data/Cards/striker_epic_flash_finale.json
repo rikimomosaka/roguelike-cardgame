@@ -1,0 +1,120 @@
+{
+  "id": "striker_epic_flash_finale",
+  "code": "SXWEA01",
+  "name": "一閃終幕",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v2",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-08-21T00:00:00Z",
+      "label": "approved-v2",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 6
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 10,
+            "maxComboMin": 2
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 8
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 13,
+            "maxComboMin": 2
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ],
+        "abilities": [
+          {
+            "type": "finisher"
+          }
+        ],
+        "upgradedAbilities": [
+          {
+            "type": "finisher"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-05-06T11:51:42Z",
+      "label": null,
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "attack",
+            "amount": 32,
+            "scope": "single",
+            "side": "enemy"
+          },
+          {
+            "action": "setPhase",
+            "scope": "self",
+            "name": "motion",
+            "amount": 0
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "amount": 36,
+            "scope": "single",
+            "side": "enemy"
+          },
+          {
+            "action": "setPhase",
+            "scope": "self",
+            "name": "motion",
+            "amount": 0
+          }
+        ],
+        "keywords": [],
+        "abilities": [
+          {
+            "type": "finisher"
+          }
+        ],
+        "upgradedKeywords": [],
+        "upgradedAbilities": [
+          {
+            "type": "finisher"
+          }
+        ]
+      }
+    }
+  ]
+}

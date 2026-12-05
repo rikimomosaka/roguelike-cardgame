@@ -1,5 +1,6 @@
 {
   "id": "tactician_basic_defense",
+  "code": "TXDCS01",
   "name": "防御の基本",
   "displayName": null,
   "poolKinds": [

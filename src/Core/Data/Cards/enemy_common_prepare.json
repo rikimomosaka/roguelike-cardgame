@@ -1,5 +1,6 @@
 {
   "id": "enemy_common_prepare",
+  "code": "MXWXS01",
   "name": "臨戦態勢",
   "displayName": null,
   "poolKinds": [],

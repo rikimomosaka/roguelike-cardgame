@@ -1,5 +1,6 @@
 {
   "id": "tactician_basic_recursive_plan",
+  "code": "T1DCS02",
   "name": "反復計画",
   "displayName": null,
   "poolKinds": [

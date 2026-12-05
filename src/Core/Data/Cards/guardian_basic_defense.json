@@ -1,5 +1,6 @@
 {
   "id": "guardian_basic_defense",
+  "code": "GXDCS01",
   "name": "防御の基本",
   "displayName": null,
   "poolKinds": [

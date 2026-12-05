@@ -1,5 +1,6 @@
 {
   "id": "enemy_common_attack",
+  "code": "MXWXA01",
   "name": "通常攻撃",
   "displayName": null,
   "poolKinds": [],

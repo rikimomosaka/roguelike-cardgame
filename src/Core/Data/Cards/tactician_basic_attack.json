@@ -1,5 +1,6 @@
 {
   "id": "tactician_basic_attack",
+  "code": "TXDCA01",
   "name": "攻撃の基本",
   "displayName": null,
   "poolKinds": [

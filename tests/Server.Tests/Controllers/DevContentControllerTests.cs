@@ -106,7 +106,7 @@ public sealed class DevContentControllerTests : IClassFixture<DevWebApplicationF
         Assert.Equal("Striker", basicAttack.GetProperty("poolClass").GetString());
 
         var poolless = cards.EnumerateArray()
-            .Single(item => item.GetProperty("id").GetString() == "starter_summon_3");
+            .Single(item => item.GetProperty("id").GetString() == "curse_brand");
         Assert.Equal(JsonValueKind.Null, poolless.GetProperty("poolClass").ValueKind);
 
         var characters = await client.GetFromJsonAsync<JsonElement>("/api/dev/content/characters");

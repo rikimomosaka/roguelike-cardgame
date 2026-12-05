@@ -1,0 +1,411 @@
+# カードプール一覧（管理番号順）
+
+`node tools/card-codes.mjs` が組込データから作る。**手で直さない。** 管理番号の決まりは [current-card-code-spec.md](current-card-code-spec.md)。
+
+## 枠ごとの枚数と定数
+
+A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い。「差」は定数に対する過不足（+ は多い、− は足りない）。
+
+| 所属 | 枠 | 枚数 | 定数 | 差 |
+|---|---|---|---|---|
+| `S1D` | 残光剣士セラ 初期デッキ | 5 | 5 種 | 一致 |
+| `S2D` | 転相拳士シオン 初期デッキ | 5 | 5 種 | 一致 |
+| `SXD` | ストライカー クラスの基本 | 2 | 2 種 | 一致 |
+| `SXW` | ストライカー 汎用 | 21 | 18 | コモンS +3、レアA +1、レアP −1 |
+| `S1K` | 残光剣士セラ 共有 | 5 | 6 | レアS −1 |
+| `S2K` | 転相拳士シオン 共有 | 3 | 6 | レアA −1、レアS −1、エピックS −1 |
+| `S1P` | 残光剣士セラ 専用 | 6 | 6 | 一致 |
+| `S2P` | 転相拳士シオン 専用 | 3 | 6 | コモンS −1、レアA −1、エピックS −1 |
+| `G1D` | 鉄衛騎士ミレイユ 初期デッキ | 3 | 5 種 | −2 種 |
+| `GXD` | ガーディアン クラスの基本 | 2 | 2 種 | 一致 |
+| `GXW` | ガーディアン 汎用 | 9 | 18 | コモンA −2、コモンS −3、レアA −2、レアP −1、エピックP −1 |
+| `G1P` | 鉄衛騎士ミレイユ 専用 | 3 | 6 | コモンA −1、レアA −1、エピックA −1 |
+| `T1D` | 作戦参謀ユノ 初期デッキ | 3 | 5 種 | −2 種 |
+| `TXD` | タクティシャン クラスの基本 | 2 | 2 種 | 一致 |
+| `TXW` | タクティシャン 汎用 | 9 | 18 | コモンA −4、コモンS −1、レアA −2、レアS −1、エピックS +1、エピックP −2 |
+| `T1P` | 作戦参謀ユノ 専用 | 3 | 6 | コモンA −1、レアA −1、エピックA −1 |
+| `E1D` | 調律師リラ 初期デッキ | 3 | 5 種 | −2 種 |
+| `EXD` | エンハンサー クラスの基本 | 2 | 2 種 | 一致 |
+| `EXW` | エンハンサー 汎用 | 9 | 18 | コモンA −4、コモンS −1、レアA −3、レアS +1、レアP −1、エピックA −1、エピックS +1、エピックP −1 |
+| `E1P` | 調律師リラ 専用 | 3 | 6 | コモンA −1、レアA −1、エピックA −1 |
+| `UXW` | ユニバーサル 汎用 | 24 | 24 | エピックA −1、エピックS +1 |
+| `UXV` | ユニバーサル イベント限定 | 1 | – | – |
+| `XXH` | 呪い | 3 | – | – |
+| `M1B` | 階層 1 のボスの固有行動 | 9 | – | – |
+| `M1F` | 階層 1 の強敵の固有行動 | 11 | – | – |
+| `M1Z` | 階層 1 の雑魚・ユニットの固有行動 | 19 | – | – |
+| `M2B` | 階層 2 のボスの固有行動 | 3 | – | – |
+| `M2F` | 階層 2 の強敵の固有行動 | 2 | – | – |
+| `M2Z` | 階層 2 の雑魚・ユニットの固有行動 | 2 | – | – |
+| `M3B` | 階層 3 のボスの固有行動 | 3 | – | – |
+| `M3F` | 階層 3 の強敵の固有行動 | 2 | – | – |
+| `M3Z` | 階層 3 の雑魚・ユニットの固有行動 | 2 | – | – |
+| `MXW` | 全ての敵が共通で使う行動 | 8 | – | – |
+| `MXZ` | 雑魚・ユニットの固有行動 | 4 | – | – |
+| `E1K` | 調律師リラ 共有 | 0 | 6 | 全部足りない |
+| `G1K` | 鉄衛騎士ミレイユ 共有 | 0 | 6 | 全部足りない |
+| `T1K` | 作戦参謀ユノ 共有 | 0 | 6 | 全部足りない |
+
+## `S1D` 残光剣士セラ 初期デッキ（5）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `S1DCA01` | 抜き打ち | 0 | `striker_basic_quickdraw` |
+| `S1DCA02` | 袈裟斬り | 2 | `striker_basic_kesa_slash` |
+| `S1DCA03` | 決着斬り | 3 | `striker_basic_finishing_slash` |
+| `S1DCS01` | 見切り | 1 | `striker_basic_parry` |
+| `S1DCS02` | 踏み込み | 2 | `striker_basic_step` |
+
+## `S2D` 転相拳士シオン 初期デッキ（5）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `S2DCA01` | 寸勁 | 0 | `striker_basic_inch_strike` |
+| `S2DCA02` | 動の型 | 1 | `striker_basic_motion_form` |
+| `S2DCA03` | 崩拳 | 2 | `striker_basic_crushing_fist` |
+| `S2DCA04` | 双掌打 | 3 | `striker_basic_twin_palm` |
+| `S2DCS01` | 静の型 | 1 | `striker_basic_calm_form` |
+
+## `SXD` ストライカー クラスの基本（2）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `SXDCA01` | 攻撃の基本 | 1 | `striker_basic_attack` |
+| `SXDCS01` | 防御の基本 | 1 | `striker_basic_defense` |
+
+## `SXW` ストライカー 汎用（21）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `SXWCA01` | 先駆け | 0 | `striker_common_step_in` |
+| `SXWCA02` | 連牙 | 1 | `striker_common_chain_fang` |
+| `SXWCA03` | 静の太刀 | 1 | `striker_phase_calm_blade` |
+| `SXWCA04` | 返し刃 | 1 | `striker_phase_return_edge` |
+| `SXWCS01` | 受け身 | 0 | `striker_common_ukemi` |
+| `SXWCS02` | 流転の構え | 0 | `striker_phase_flowing_stance` |
+| `SXWCS03` | 昇破 | 1 | `striker_common_rising_break` |
+| `SXWCS04` | 研ぎ澄まし | 1 | `striker_phase_honing` |
+| `SXWCS05` | 奔流の構え | 1 | `striker_phase_motion_form` |
+| `SXWCS06` | 鎮めの一喝 | 1 | `striker_phase_quelling_shout` |
+| `SXWCS07` | 備えの型 | 2 | `striker_common_guard_form` |
+| `SXWRA01` | 回転斬り | 1 | `striker_rare_spinning_slash` |
+| `SXWRA02` | 刻み上げ | 2 | `striker_rare_rising_flurry` |
+| `SXWRA03` | 刃風 | 2 | `striker_sera_ext_blade_gale` |
+| `SXWRA04` | 収束斬 | 3 | `striker_rare_converging_slash` |
+| `SXWRS01` | 断ち割り | 1 | `striker_rare_sunder` |
+| `SXWRS02` | 迎え撃ち | 2 | `striker_rare_meet_head_on` |
+| `SXWEA01` | 一閃終幕 | 3 | `striker_epic_flash_finale` |
+| `SXWES01` | 不動の構え | 3 | `striker_epic_immovable` |
+| `SXWEP01` | 乱舞終式 | 2 | `striker_epic_dance_finale` |
+| `SXWEP02` | 残光の舞 | 3 | `striker_sera_ext_afterglow_dance` |
+
+## `S1K` 残光剣士セラ 共有（5）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `S1KCA01` | 残光閃 | 1 | `striker_sera_ext_afterglow_flash` |
+| `S1KCS01` | 鞘鳴り | 0 | `striker_sera_ext_scabbard_ring` |
+| `S1KRA01` | 燕返し | 1 | `striker_sera_ext_swallow_return` |
+| `S1KEA01` | 光芒一閃 | 2 | `striker_sera_ext_radiant_flash` |
+| `S1KES01` | 闘気循環 | 0 | `striker_epic_battle_breath` |
+
+## `S2K` 転相拳士シオン 共有（3）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `S2KCA01` | 烈火の踏み込み | 1 | `striker_phase_blazing_step` |
+| `S2KCS01` | 静水の構え | 1 | `striker_phase_calm_form` |
+| `S2KEA01` | 百裂打ち | 3 | `striker_epic_hundred_blows` |
+
+## `S1P` 残光剣士セラ 専用（6）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `S1PCA01` | 紅蓮抜刀 | 0 | `striker_sera_crimson_draw` |
+| `S1PCS01` | 攻めの呼吸 | 0 | `striker_common_offensive_breath` |
+| `S1PRA01` | 残心 | 1 | `striker_rare_composure` |
+| `S1PRS01` | 朧残光 | 1 | `striker_sera_hazy_afterglow` |
+| `S1PEA01` | 乱れ咲き | 3 | `striker_sera_afterglow_bloom` |
+| `S1PES01` | 型写し | 2 | `striker_epic_form_copy` |
+
+## `S2P` 転相拳士シオン 専用（3）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `S2PCA01` | 双気掌 | 1 | `striker_shion_twin_qi_palm` |
+| `S2PRS01` | 静動一如 | 1 | `striker_shion_still_motion` |
+| `S2PEA01` | 天地返し | 2 | `striker_shion_heaven_earth` |
+
+## `G1D` 鉄衛騎士ミレイユ 初期デッキ（3）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `G1DCS01` | 足固め | 0 | `guardian_basic_foothold` |
+| `G1DCS02` | 守勢構え | 2 | `guardian_basic_defensive_form` |
+| `G1DCS03` | 護衛線 | 3 | `guardian_basic_cover_line` |
+
+## `GXD` ガーディアン クラスの基本（2）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `GXDCA01` | 攻撃の基本 | 1 | `guardian_basic_attack` |
+| `GXDCS01` | 防御の基本 | 1 | `guardian_basic_defense` |
+
+## `GXW` ガーディアン 汎用（9）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `GXWCA01` | 盾撃 | 1 | `guardian_common_shield_bash` |
+| `GXWCA02` | 受け流し | 2 | `guardian_common_parry` |
+| `GXWCS01` | 受けの型 | 1 | `guardian_common_defensive_stance` |
+| `GXWRA01` | 横陣 | 1 | `guardian_rare_shield_line` |
+| `GXWRS01` | 反攻 | 0 | `guardian_rare_counteroffensive` |
+| `GXWRS02` | 持ち堪え | 1 | `guardian_rare_endure` |
+| `GXWEA01` | 城塞砕き | 1 | `guardian_epic_fortress_breaker` |
+| `GXWES01` | 守護圏 | 1 | `guardian_epic_guarding_zone` |
+| `GXWEP01` | 要塞化 | 2 | `guardian_epic_fortification` |
+
+## `G1P` 鉄衛騎士ミレイユ 専用（3）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `G1PCS01` | 援護姿勢 | 0 | `guardian_common_support_posture` |
+| `G1PRS01` | かばい手 | 1 | `guardian_rare_covering_hand` |
+| `G1PES01` | 不落 | 2 | `guardian_epic_unfallen` |
+
+## `T1D` 作戦参謀ユノ 初期デッキ（3）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `T1DCA01` | 攪乱射撃 | 0 | `tactician_basic_disrupting_shot` |
+| `T1DCS01` | 迎撃伏策 | 2 | `tactician_basic_counterplan` |
+| `T1DCS02` | 反復計画 | 3 | `tactician_basic_recursive_plan` |
+
+## `TXD` タクティシャン クラスの基本（2）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `TXDCA01` | 攻撃の基本 | 1 | `tactician_basic_attack` |
+| `TXDCS01` | 防御の基本 | 1 | `tactician_basic_defense` |
+
+## `TXW` タクティシャン 汎用（9）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `TXWCS01` | 先読み | 1 | `tactician_common_foresight` |
+| `TXWCS02` | 仕込み盾 | 1 | `tactician_common_prepared_shield` |
+| `TXWCS03` | 煙幕 | 1 | `tactician_common_smokescreen` |
+| `TXWRA01` | 猛毒射撃 | 3 | `tactician_rare_virulent_shot` |
+| `TXWRS01` | 連環の計 | 2 | `tactician_rare_chain_plan` |
+| `TXWRP01` | 合図 | 1 | `tactician_rare_signal` |
+| `TXWEA01` | 重層防衛 | 2 | `tactician_epic_layered_defense` |
+| `TXWES01` | 毒計終幕 | 1 | `tactician_epic_venomous_finale` |
+| `TXWES02` | 時を束ねる | 2 | `tactician_epic_bind_time` |
+
+## `T1P` 作戦参謀ユノ 専用（3）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `T1PCS01` | 伏刃 | 2 | `tactician_common_hidden_blade` |
+| `T1PRS01` | 夜明けの策 | 1 | `tactician_rare_dawn_scheme` |
+| `T1PES01` | 計略回収 | 3 | `tactician_epic_recover_scheme` |
+
+## `E1D` 調律師リラ 初期デッキ（3）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `E1DCS01` | 予備調律 | 0 | `enhancer_basic_preparation` |
+| `E1DCS02` | 余韻の賛歌 | 3 | `enhancer_basic_afterglow_hymn` |
+| `E1DCP01` | 自己調律 | 2 | `enhancer_basic_self_attunement` |
+
+## `EXD` エンハンサー クラスの基本（2）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `EXDCA01` | 攻撃の基本 | 1 | `enhancer_basic_attack` |
+| `EXDCS01` | 防御の基本 | 1 | `enhancer_basic_defense` |
+
+## `EXW` エンハンサー 汎用（9）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `EXWCS01` | 余韻の護り | 1 | `enhancer_common_afterglow_guard` |
+| `EXWCS02` | 応急処置 | 1 | `enhancer_common_first_aid` |
+| `EXWCS03` | 活力注入 | 1 | `enhancer_common_vitality_infusion` |
+| `EXWRS01` | 再生処置 | 1 | `enhancer_rare_regeneration_treatment` |
+| `EXWRS02` | 残響結界 | 2 | `enhancer_rare_afterglow_barrier` |
+| `EXWRS03` | 励起波 | 2 | `enhancer_rare_excitation_wave` |
+| `EXWES01` | 不滅の余韻 | 2 | `enhancer_epic_immortal_afterglow` |
+| `EXWES02` | 命綱 | 2 | `enhancer_epic_lifeline` |
+| `EXWEP01` | 共鳴槽 | 3 | `enhancer_epic_resonance_chamber` |
+
+## `E1P` 調律師リラ 専用（3）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `E1PCS01` | 調律 | 0 | `enhancer_common_tuning` |
+| `E1PRS01` | 共振 | 1 | `enhancer_rare_resonation` |
+| `E1PES01` | 大共鳴 | 2 | `enhancer_epic_grand_resonance` |
+
+## `UXW` ユニバーサル 汎用（24）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `UXWCA01` | 小突き | 0 | `universal_common_jab` |
+| `UXWCA02` | 正確な一撃 | 1 | `universal_common_precise_strike` |
+| `UXWCA03` | 重い一撃 | 2 | `universal_common_heavy_strike` |
+| `UXWCA04` | 力任せ | 3 | `universal_common_full_force` |
+| `UXWCS01` | 身構え | 0 | `universal_common_brace` |
+| `UXWCS02` | 即応 | 0 | `universal_common_immediate_response` |
+| `UXWCS03` | 構え直し | 1 | `universal_common_rebrace` |
+| `UXWCS04` | 踏ん張り | 2 | `universal_common_hold_ground` |
+| `UXWRA01` | 牽制 | 1 | `universal_rare_deterrence` |
+| `UXWRA02` | なぎ払い | 1 | `universal_rare_sweeping_cut` |
+| `UXWRA03` | 露払い | 2 | `universal_rare_sweep` |
+| `UXWRA04` | 三段突き | 2 | `universal_rare_triple_thrust` |
+| `UXWRS01` | 装備点検 | 1 | `universal_rare_equipment_check` |
+| `UXWRS02` | 予備動作 | 1 | `universal_rare_preparatory_motion` |
+| `UXWRS03` | 備え | 1 | `universal_rare_readiness` |
+| `UXWRS04` | 鉄壁 | 3 | `universal_rare_iron_wall` |
+| `UXWEA01` | 突破口 | 2 | `universal_epic_breakthrough` |
+| `UXWEA02` | 旋風斬 | 2 | `universal_epic_whirlwind` |
+| `UXWEA03` | 渾身の一撃 | 3 | `universal_epic_all_in` |
+| `UXWES01` | 再構成 | 0 | `universal_epic_reconstruction` |
+| `UXWES02` | 自由連結 | 1 | `universal_epic_free_link` |
+| `UXWES03` | 一息 | 1 | `universal_epic_second_wind` |
+| `UXWES04` | 要塞の構え | 2 | `universal_epic_fortress_stance` |
+| `UXWES05` | 総力防御 | 3 | `universal_epic_total_defense` |
+
+## `UXV` ユニバーサル イベント限定（1）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `UXVCU01` | ウィスプ | 3 | `starter_summon_3` |
+
+## `XXH` 呪い（3）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `XXHXH01` | 烙印 | – | `curse_brand` |
+| `XXHXH02` | 後悔 | – | `curse_regret` |
+| `XXHXH03` | 重荷 | 2 | `curse_burden` |
+
+## `M1B` 階層 1 のボスの固有行動（9）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `M1BXA01` | 猛撃 | 1 | `enemy_guardian_golem_fierce_bash` |
+| `M1BXA02` | 双撃 | 1 | `enemy_guardian_golem_twin_slam` |
+| `M1BXA03` | 分裂 | 1 | `enemy_six_ghost_divider` |
+| `M1BXA04` | 業火 | 1 | `enemy_six_ghost_inferno` |
+| `M1BXA05` | 叩き潰し | 1 | `enemy_slime_king_slam` |
+| `M1BXS01` | 防御形態 | 1 | `enemy_guardian_golem_defensive_mode` |
+| `M1BXS02` | 鼓舞 | 1 | `enemy_six_ghost_embolden` |
+| `M1BXS03` | 分裂 | 1 | `enemy_slime_king_divide` |
+| `M1BXS04` | 咆哮 | 1 | `enemy_slime_king_roar` |
+
+## `M1F` 階層 1 の強敵の固有行動（11）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `M1FXA01` | 突進 | 1 | `enemy_hobgoblin_rush` |
+| `M1FXA02` | 鉄拳 | 1 | `enemy_iron_golem_a_iron_fist` |
+| `M1FXA03` | 鉄槌 | 1 | `enemy_iron_golem_b_hammer_swing` |
+| `M1FXA04` | 要塞化 | 1 | `enemy_iron_golem_c_fortify` |
+| `M1FXA05` | 地鳴らし | 1 | `enemy_iron_golem_c_ground_pound` |
+| `M1FXA06` | 火炎の息 | 1 | `enemy_sleeping_dragon_fire_breath` |
+| `M1FXA07` | 尾の一撃 | 1 | `enemy_sleeping_dragon_tail_swipe` |
+| `M1FXS01` | 咆哮 | 1 | `enemy_hobgoblin_bellow` |
+| `M1FXS02` | 装甲 | 1 | `enemy_iron_golem_a_plating` |
+| `M1FXS03` | 過熱 | 1 | `enemy_iron_golem_b_overheat` |
+| `M1FXS04` | まどろみ | 1 | `enemy_sleeping_dragon_slumber` |
+
+## `M1Z` 階層 1 の雑魚・ユニットの固有行動（19）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `M1ZXA01` | 背刺し | 1 | `enemy_bandit_backstab` |
+| `M1ZXA02` | 跳ね回り | 1 | `enemy_big_slime_bounce` |
+| `M1ZXA03` | 急降下 | 1 | `enemy_cave_bat_b_dive` |
+| `M1ZXA04` | 闇の一撃 | 1 | `enemy_dark_cultist_dark_strike` |
+| `M1ZXA05` | 投げナイフ | 1 | `enemy_goblin_c_throw_knife` |
+| `M1ZXA06` | 棍棒打ち | 1 | `enemy_ogre_club_smash` |
+| `M1ZXA07` | 火炎体当たり | 1 | `enemy_slime_spike_s_flame_tackle` |
+| `M1ZXS01` | 雄叫び | 1 | `enemy_blue_orc_war_cry` |
+| `M1ZXS02` | 金切り声 | 1 | `enemy_cave_bat_a_screech` |
+| `M1ZXS03` | 詠唱 | 1 | `enemy_dark_cultist_incantation` |
+| `M1ZXS04` | 遠吠え | 1 | `enemy_dire_wolf_howl` |
+| `M1ZXS05` | 挑発 | 1 | `enemy_goblin_a_taunt` |
+| `M1ZXS06` | 隠れる | 1 | `enemy_goblin_b_hide` |
+| `M1ZXS07` | 咆哮 | 1 | `enemy_jaw_worm_bellow` |
+| `M1ZXS08` | 丸まる | 1 | `enemy_louse_red_curl` |
+| `M1ZXS09` | 胞子雲 | 1 | `enemy_mushroom_a_spore_cloud` |
+| `M1ZXS10` | 胞子の衣 | 1 | `enemy_mushroom_b_sporecoat` |
+| `M1ZXS11` | 激昂 | 1 | `enemy_red_orc_rage` |
+| `M1ZXS12` | 舐める | 1 | `enemy_slime_acid_s_lick` |
+
+## `M2B` 階層 2 のボスの固有行動（3）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `M2BXA01` | 突撃 | 1 | `enemy_act2_boss_charge` |
+| `M2BXA02` | 一斉射撃 | 1 | `enemy_act2_boss_volley` |
+| `M2BXS01` | 要塞化 | 1 | `enemy_act2_boss_fortify` |
+
+## `M2F` 階層 2 の強敵の固有行動（2）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `M2FXA01` | 重撃 | 1 | `enemy_act2_elite_heavy` |
+| `M2FXS01` | 構え | 1 | `enemy_act2_elite_stance` |
+
+## `M2Z` 階層 2 の雑魚・ユニットの固有行動（2）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `M2ZXA01` | 叩きつけ | 1 | `enemy_act2_brute_smash` |
+| `M2ZXA02` | 斬撃 | 1 | `enemy_act2_grunt_slash` |
+
+## `M3B` 階層 3 のボスの固有行動（3）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `M3BXA01` | 嵐撃 | 1 | `enemy_act3_boss_storm` |
+| `M3BXA02` | 憤怒 | 1 | `enemy_act3_boss_wrath` |
+| `M3BXS01` | 防壁 | 1 | `enemy_act3_boss_bulwark` |
+
+## `M3F` 階層 3 の強敵の固有行動（2）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `M3FXA01` | 処刑 | 1 | `enemy_act3_elite_execute` |
+| `M3FXS01` | 城壁 | 1 | `enemy_act3_elite_rampart` |
+
+## `M3Z` 階層 3 の雑魚・ユニットの固有行動（2）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `M3ZXA01` | 粉砕 | 1 | `enemy_act3_brute_crush` |
+| `M3ZXA02` | 刺突 | 1 | `enemy_act3_grunt_pierce` |
+
+## `MXW` 全ての敵が共通で使う行動（8）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `MXWXA01` | 通常攻撃 | 1 | `enemy_common_attack` |
+| `MXWXA02` | 連続攻撃 | 1 | `enemy_common_double_attack` |
+| `MXWXA03` | 強攻撃 | 1 | `enemy_common_heavy_attack` |
+| `MXWXS01` | 臨戦態勢 | 0 | `enemy_common_prepare` |
+| `MXWXS02` | 通常防御 | 1 | `enemy_common_defend` |
+| `MXWXS03` | 強防御 | 1 | `enemy_common_heavy_defend` |
+| `MXWXS04` | 筋力強化 | 1 | `enemy_common_strengthen` |
+| `MXWXS05` | 脱力付与 | 1 | `enemy_common_weaken` |
+
+## `MXZ` 雑魚・ユニットの固有行動（4）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `MXZXA01` | 鬼火 | 0 | `wisp_will_o_wisp` |
+| `MXZXA02` | 火花 | 1 | `wisp_spark` |
+| `MXZXA03` | 散火 | 2 | `wisp_scatterflame` |
+| `MXZXS01` | 燐盾 | 1 | `wisp_aegis` |

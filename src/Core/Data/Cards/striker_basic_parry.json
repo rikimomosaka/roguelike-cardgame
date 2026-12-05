@@ -1,5 +1,6 @@
 {
   "id": "striker_basic_parry",
+  "code": "S1DCS01",
   "name": "見切り",
   "displayName": null,
   "poolKinds": [

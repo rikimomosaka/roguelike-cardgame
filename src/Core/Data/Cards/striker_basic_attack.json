@@ -1,5 +1,6 @@
 {
   "id": "striker_basic_attack",
+  "code": "SXDCA01",
   "name": "攻撃の基本",
   "displayName": null,
   "poolKinds": [

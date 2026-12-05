@@ -1,5 +1,6 @@
 {
   "id": "enhancer_basic_attack",
+  "code": "EXDCA01",
   "name": "攻撃の基本",
   "displayName": null,
   "poolKinds": [

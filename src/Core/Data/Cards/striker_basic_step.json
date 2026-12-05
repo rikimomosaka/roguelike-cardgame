@@ -1,5 +1,6 @@
 {
   "id": "striker_basic_step",
+  "code": "S1DCS02",
   "name": "踏み込み",
   "displayName": null,
   "poolKinds": [
