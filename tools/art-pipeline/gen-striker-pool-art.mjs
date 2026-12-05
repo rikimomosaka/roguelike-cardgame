@@ -46,12 +46,28 @@ const jobs = {
   striker_shion_twin_qi_palm: { desc: 'a boy martial artist with black hair with red and blue streaks in a white and blue outfit thrusting both palms forward, red energy from one palm and blue from the other', ref: SHION_REF },
   striker_shion_still_motion: { desc: 'a boy martial artist with black hair with red and blue streaks meditating, half of him in a calm blue aura and half in a fiery red aura', ref: SHION_REF },
   striker_shion_heaven_earth: { desc: 'a boy martial artist with black hair with red and blue streaks smashing the ground so the earth flips upward with a massive red and blue shockwave', ref: SHION_REF },
+  // ---- 2026-12-05: 枠の定数の不足分 8 枚と、効果を変えて名前・絵の題材が変わった 2 枚 ----
+  // 汎用（キャラに依存しない）
+  striker_rare_fighting_spirit: `a clenched steel gauntlet raised on a training ground, a burning red fighting aura flaring up around it, rising embers, ${NO_PEOPLE}`,
+  striker_rare_sunder: { fresh: 'v2', desc: `a roaring pillar of orange spirit flame bursting upward from a battlefield at dusk, heat haze and sparks, ${NO_PEOPLE}` },
+  universal_common_precise_strike: { fresh: 'v2', desc: `a plain iron gauntlet punch bursting with a yellow shockwave of fighting spirit, speed lines, simple training yard, ${NO_PEOPLE}` },
+  // セラ共有（刀・紅い残光・リボン。顔は出さない）
+  striker_sera_ext_sheathing: `a katana sliding back into a black scabbard with a red tassel, a thin crimson afterglow line fading in the air, a red ribbon drifting, quiet dusk, ${NO_PEOPLE}`,
+  // シオン共有（赤と青・静と動・拳法。顔は出さない）
+  striker_phase_surge: `a huge surging tidal wave of red and blue energy crashing forward over a stone courtyard, raging torrent, ${NO_PEOPLE}`,
+  striker_phase_principle: `a round emblem floating above a temple floor, one half still blue water and the other half blazing red flame, balance of stillness and motion, ${NO_PEOPLE}`,
+  striker_phase_yin_yang: `two streams, one of red fire and one of blue water, chasing each other in a circle like two koi in a starry night sky, ${NO_PEOPLE}`,
+  // シオン固有（シオンを描く）
+  striker_shion_breath_shift: { desc: 'a boy martial artist with black hair with red and blue streaks in a white and blue outfit exhaling slowly in a breathing stance, his aura shifting from red to blue', ref: SHION_REF },
+  striker_shion_whirlwind_kick: { desc: 'a boy martial artist with black hair with red and blue streaks in a white and blue outfit performing a spinning whirlwind kick, a ring of red wind around him', ref: SHION_REF },
+  striker_shion_clear_mirror: { desc: 'a boy martial artist with black hair with red and blue streaks in a white and blue outfit standing calm on a mirror-like still water surface, blue aura, clear reflection', ref: SHION_REF },
 }
 
 const only = process.argv.slice(2)
 for (const [id, job] of Object.entries(jobs)) {
   if (only.length && !only.includes(id)) continue
-  const dir = `art-work/cardart/c_${id}`
+  // fresh: 題材を変えて描き直す時の印（前の候補のフォルダと分ける）。
+  const dir = `art-work/cardart/c_${id}${typeof job !== 'string' && job.fresh ? `_${job.fresh}` : ''}`
   if (fs.existsSync(dir) && fs.readdirSync(dir).length >= 4) { console.log('skip', id); continue }
   fs.mkdirSync(dir, { recursive: true })
   const desc = typeof job === 'string' ? job : job.desc
