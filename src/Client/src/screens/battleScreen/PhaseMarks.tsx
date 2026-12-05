@@ -14,6 +14,7 @@ const PHASE_INFO: Readonly<Record<ActorPhaseDemo, { name: string; effect: string
 const statText = (value: number | undefined) => typeof value === 'number' ? `[N:${value}]` : '—'
 
 /** ツールチップに出す能力値の行（HP は上限、エナジーはターン開始時に回復する数）。 */
+// eslint-disable-next-line react-refresh/only-export-components
 export function actorStatLines(char: {
   hpMax: number
   stats?: { attack?: number; defense?: number; drawPerTurn?: number; energyPerTurn?: number }
@@ -32,6 +33,7 @@ export function actorStatLines(char: {
  * 見出しは「キャラ名(操作アカウント)」。見出しの下に能力値（HP・攻撃力/守備力・ドロー/エナジー）と、
  * 特性名（戦技・奥義の名前と同じ見出しの書式）。本文は特性の効果・先制行動・位相（あれば）。
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function slotTooltipContent(char: {
   name: string
   charName?: string
@@ -94,6 +96,7 @@ const RING_ASPECT = 0.2
  * 足元の輪の位置と大きさ。幅はドットの左右幅、下端はドットの下端に揃える
  * （輪の 2 割だけ下にはみ出させて足を囲む）。
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function phaseRingStyle(stage: { bodyWidth: number; footGap: number }): CSSProperties {
   const width = Math.round(stage.bodyWidth)
   const height = Math.max(8, Math.round(width * RING_ASPECT))
@@ -113,6 +116,7 @@ export function phaseRingStyle(stage: { bodyWidth: number; footGap: number }): C
 const HIT_AREA_PAD = 4
 const HIT_AREA_MIN = 56
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function bodyHitAreaStyle(
   stage: { bodyWidth: number; bodyLeft: number; displayHeight: number; headTop: number; footGap: number },
 ): CSSProperties {
@@ -135,6 +139,7 @@ export function bodyHitAreaStyle(
 /**
  * 攪乱の混乱の輪（頭上で回る星と輪）の位置。頭頂より少し上に、体の幅より狭く置く。
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function disruptionHaloStyle(
   stage: { bodyWidth: number; displayHeight: number; headTop: number },
 ): CSSProperties {

@@ -718,7 +718,7 @@ function ContentPreview({ kind, id, displayName, document, meta, references }: {
       {kind === 'enemies' && (
         <p className="content-preview-generic__stat">
           {typeof document.tier === 'string' ? tierLabel[document.tier] ?? document.tier : ''}
-          {typeof document.act === 'number' ? `　生息地 Act ${document.act}` : ''}
+          {typeof document.act === 'number' ? '　生息地 Act ' + document.act : ''}
         </p>
       )}
       {isActor ? (

@@ -277,14 +277,20 @@ const ArchiveCardCell = memo(function ArchiveCardCell({ id, disp, isDiscovered }
  * reset が変わったら（絞り込みを変えた時など）最初から描き直す。
  */
 function useProgressiveCount(total: number, reset: unknown, first = 24, step = 24): number {
-  const [count, setCount] = useState(first)
-  useEffect(() => {
-    setCount(first)
-  }, [reset, first])
+  const [progress, setProgress] = useState({ reset, first, count: first })
+  // reset が変わったら、その描画のうちに最初の枚数へ戻す（effect で戻すと、古い枚数で一度描いてしまう）。
+  let count = progress.count
+  if (progress.reset !== reset || progress.first !== first) {
+    count = first
+    setProgress({ reset, first, count: first })
+  }
   useEffect(() => {
     if (count >= total) return
     // 一度ブラウザに描かせてから次を足す（requestAnimationFrame は裏のタブで止まるので使わない）。
-    const timer = window.setTimeout(() => setCount(current => Math.min(total, current + step)), 16)
+    const timer = window.setTimeout(
+      () => setProgress(current => ({ ...current, count: Math.min(total, current.count + step) })),
+      16,
+    )
     return () => window.clearTimeout(timer)
   }, [count, total, step])
   return Math.min(count, total)
@@ -325,8 +331,14 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
   )
   // 絞り込みを変えた時だけ最初から描き直す（一覧の配列は描くたびに作り直されるので、条件の文字列で見る）。
   const visibleCount = useProgressiveCount(filtered.length, `${typeFilter}|${poolFilter}|${discoveryFilter}|${query}|${filtered.length}`)
-  // レア度の並び順で何枚目か（少しずつ描く時の順番）。
+  // レア度の並び順に、少しずつ描く枚数（visibleCount）を上から割り当てる。
+  const sections: { rarity: (typeof RARITY_ORDER)[number]; all: typeof filtered; list: typeof filtered }[] = []
   let drawn = 0
+  for (const rarity of RARITY_ORDER) {
+    const all = groups.get(rarity) ?? []
+    sections.push({ rarity, all, list: all.slice(0, Math.max(0, visibleCount - drawn)) })
+    drawn += all.length
+  }
 
   return (
     <div className="achievements__panel">
@@ -373,10 +385,7 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
       </div>
       <div className="achievements__scroll">
         {filtered.length === 0 && <p className="achievements__empty">該当するカードはありません。</p>}
-        {RARITY_ORDER.map(rarity => {
-          const all = groups.get(rarity) ?? []
-          const list = all.slice(0, Math.max(0, visibleCount - drawn))
-          drawn += all.length
+        {sections.map(({ rarity, all, list }) => {
           if (list.length === 0) return null
           return (
             <section key={rarity} className="achievements__rarity-group">
@@ -503,7 +512,6 @@ function CharactersTab({ players, allies }: {
 }
 
 /** キャラクターの枠（立ち絵・名札・能力値・説明・特性・戦技・奥義・初期デッキ）。キャラクター選択画面でも使う。 */
-// eslint-disable-next-line react-refresh/only-export-components
 export function CharacterTile({ character, cardNames, onOpenDeck }: {
   character: BestiaryCharacterDto
   cardNames: Record<string, string>

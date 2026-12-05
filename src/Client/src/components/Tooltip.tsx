@@ -366,6 +366,7 @@ const SCREEN_MARGIN = 8
  * 用語の別枠の top（本文の上端からの相対 px）。別枠の下端を本文の下端にそろえ、
  * 画面の上端（8px）より上にはみ出す場合だけ下げる。
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function alignSidePanelTop({ mainTop, mainHeight, sideHeight }: {
   mainTop: number
   mainHeight: number
@@ -375,6 +376,7 @@ export function alignSidePanelTop({ mainTop, mainHeight, sideHeight }: {
 }
 
 /** コスト変更の内訳を本文の上に置けるか（入らなければ下）。 */
+// eslint-disable-next-line react-refresh/only-export-components
 export function costPanelPosition({ mainTop, costHeight }: {
   mainTop: number
   costHeight: number
@@ -406,6 +408,7 @@ function preferredCostPanelSide(
   return rightSpace >= leftSpace ? 'right' : 'left'
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function computePlacement(
   { x, y }: Position,
   hasCostBreakdown = false,

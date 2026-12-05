@@ -49,6 +49,8 @@ export function sanitizePresentationSettings(value: unknown): PresentationSettin
  */
 export function getEffectiveMotionLevel(
   requested: MotionLevel,
+  // 呼び出し側の形を変えないために受け取るだけ（上の説明のとおり、量の決定には使わない）。
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _systemReducedMotion: boolean,
 ): MotionLevel {
   return requested

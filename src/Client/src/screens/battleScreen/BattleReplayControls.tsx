@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import type { BattleReplayEntryDto } from '../../api/types'
 import './BattleReplayControls.css'
@@ -40,8 +40,10 @@ export function BattleReplayControls({
 }: Props) {
   const clampedPosition = Math.max(0, Math.min(position, entries.length))
   // 上に出すカード: ふだんは直前に再生し終えた行動。◀ ▶ でほかの行動を見ている間はそれ。
-  const [browseIndex, setBrowseIndex] = useState<number | null>(null)
-  useEffect(() => { setBrowseIndex(null) }, [clampedPosition])
+  // 再生の位置が進んだら、見ていた行動は忘れて直前の行動に戻る（どの位置で選んだかを一緒に覚えておく）。
+  const [browse, setBrowse] = useState<{ position: number; index: number } | null>(null)
+  const browseIndex = browse !== null && browse.position === clampedPosition ? browse.index : null
+  const setBrowseIndex = (index: number) => setBrowse({ position: clampedPosition, index })
   const followIndex = clampedPosition > 0 ? clampedPosition - 1 : null
   const viewIndex = browseIndex ?? followIndex
   const current = viewIndex !== null ? entries[viewIndex] ?? null : null

@@ -909,6 +909,7 @@ function engraveShowScale(count: number): number {
 }
 
 /** 再実行の印（"afterimage:1/3" / "afterimage:continued"）から、残光の演出に出す回数を取り出す。残光でなければ null。 */
+// eslint-disable-next-line react-refresh/only-export-components
 export function afterimageCountFromNote(note: string | null | undefined): string | null {
   if (!note || !note.startsWith('afterimage')) return null
   const count = note.slice('afterimage:'.length)
@@ -916,6 +917,7 @@ export function afterimageCountFromNote(note: string | null | undefined): string
 }
 
 /** カードの説明文から、伏策条件の行より後（発動した時に実行される効果）を取り出す。 */
+// eslint-disable-next-line react-refresh/only-export-components
 export function contingencyEffectText(description: string | null | undefined): string {
   const lines = (description ?? '').replace(/\\n/g, '\n').split('\n')
   const at = lines.findIndex(line => line.includes('[K:contingency]'))
@@ -1014,6 +1016,7 @@ export type SkillCardMotion = 'guard' | 'cast'
 export type CardMotion = SkillCardMotion | 'attack'
 
 /** このカード使用（次のカード使用まで）で、使ったキャラが伏策を仕込んだか。 */
+// eslint-disable-next-line react-refresh/only-export-components
 export function playedCardArmsContingency(
   steps: ReadonlyArray<{ event: { kind: string; casterInstanceId: string | null } }>,
   playCardIndex: number,
@@ -1034,6 +1037,7 @@ export function playedCardArmsContingency(
  * - ブロックを得る: guard
  * - それ以外: cast
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function contingencyEffectMotion(
   steps: ReadonlyArray<{ event: { kind: string; casterInstanceId: string | null; amount: number | null } }>,
   triggerIndex: number,
@@ -1057,6 +1061,7 @@ export function contingencyEffectMotion(
  * - 使ったキャラがブロックを付与する: guard（防御モーション）
  * - それ以外: cast（発動モーション）
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function skillCardMotion(
   steps: ReadonlyArray<{ event: { kind: string; casterInstanceId: string | null; amount: number | null } }>,
   playCardIndex: number,
@@ -1093,6 +1098,7 @@ function readableMotionDuration(
  * 静の位相では被弾・奥義・待機の動きをせず、目を閉じたコマ（still）で止まる。
  * 攻撃の実行・ダウン・静を解くカードのモーション（cardMotion は呼び出し側で絞り込み済み）は再生する。
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function characterMotionCandidates(flags: CharacterMotionFlags): CharacterMotion[] {
   const candidates: CharacterMotion[] = []
   if (flags.isDown) candidates.push('down')
@@ -1105,6 +1111,7 @@ export function characterMotionCandidates(flags: CharacterMotionFlags): Characte
 }
 
 /** 使ったカードの解決中（次のカード使用まで）に、使ったキャラの静が解けるか。 */
+// eslint-disable-next-line react-refresh/only-export-components
 export function playedCardReleasesCalm(
   steps: ReadonlyArray<{ event: { kind: string; targetInstanceId: string | null; note: string | null } }>,
   playCardIndex: number,
@@ -4491,7 +4498,9 @@ export function BattleScreen({
       playLayeredSe,
       pushCombatFeedback,
       snapshot.run.characterId,
+      showActionLabel,
       showCharacterSkillBurst,
+      showSlotAura,
       state,
       showBanner,
       triggerDrawAnim,

@@ -168,6 +168,7 @@ export type CardDescRef =
 export type CardDescTerm = Extract<CardDescRef, { kind: 'keyword' | 'status' }>
 
 /** 位相（静・動）の名前と効果。カード本文に静・動が出たときの補足説明と、キャラの説明に使う。 */
+// eslint-disable-next-line react-refresh/only-export-components
 export const PHASE_DEFS: Record<'calm' | 'motion', { name: string; desc: string }> = {
   calm: {
     name: '静',
