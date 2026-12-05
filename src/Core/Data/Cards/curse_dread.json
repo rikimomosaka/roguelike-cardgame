@@ -1,0 +1,29 @@
+{
+  "id": "curse_dread",
+  "code": "XXHXH05",
+  "name": "恐怖",
+  "displayName": "恐怖",
+  "poolKinds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "spec": {
+        "rarity": 5,
+        "cardType": "Curse",
+        "cost": 0,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "self",
+            "name": "vulnerable",
+            "amount": 2
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

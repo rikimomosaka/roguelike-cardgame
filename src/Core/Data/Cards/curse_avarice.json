@@ -1,0 +1,29 @@
+{
+  "id": "curse_avarice",
+  "code": "XXHXH04",
+  "name": "強欲",
+  "displayName": "強欲",
+  "poolKinds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "spec": {
+        "rarity": 5,
+        "cardType": "Curse",
+        "cost": 0,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "self",
+            "name": "handCostIncrease",
+            "amount": 1
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

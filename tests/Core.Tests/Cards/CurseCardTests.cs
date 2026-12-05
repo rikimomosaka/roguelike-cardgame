@@ -36,6 +36,28 @@ public class CurseCardTests
         Assert.False(CardKeywords.IsPermanent(Catalog.Cards["curse_regret"]));
     }
 
+    // 2026-12-05 に足した 5 枚: どれもエナジーを払えば使えて、使うと喪失する（そのバトルから消える）代わりに、悪い効果を受ける。
+    [Theory]
+    [InlineData("curse_ache", 1, "ダメージ")]
+    [InlineData("curse_vertigo", 0, "[S:weak]")]
+    [InlineData("curse_dread", 0, "[S:vulnerable]")]
+    [InlineData("curse_oblivion", 1, "捨て")]
+    [InlineData("curse_avarice", 0, "[S:handCostIncrease]")]
+    public void Playable_curses_cost_energy_exhaust_and_hurt_the_player(string id, int cost, string textPart)
+    {
+        var card = Catalog.Cards[id];
+        Assert.Equal(CardType.Curse, card.CardType);
+        Assert.Equal(cost, card.Cost);
+        Assert.Contains("exhaust", card.Keywords ?? Array.Empty<string>());
+        Assert.False(card.IsUpgradable);
+        Assert.Empty(card.EffectivePoolKinds);
+        Assert.NotEmpty(card.Effects);
+        // 文は効果から自動で作る。
+        var text = CardTextFormatter.Format(card, upgraded: false);
+        Assert.DoesNotContain(CardTextFormatter.UnplayableText, text);
+        Assert.Contains(textPart, text);
+    }
+
     [Fact]
     public void Permanent_cards_are_never_removed_or_transformed_by_events()
     {

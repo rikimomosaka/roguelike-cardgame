@@ -603,6 +603,14 @@
     }
   },
   "cardArt": [
+    "curse_ache",
+    "curse_avarice",
+    "curse_brand",
+    "curse_burden",
+    "curse_dread",
+    "curse_oblivion",
+    "curse_regret",
+    "curse_vertigo",
     "enhancer_basic_attack",
     "enhancer_basic_defense",
     "guardian_basic_attack",

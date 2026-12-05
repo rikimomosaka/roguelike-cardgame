@@ -1,0 +1,28 @@
+{
+  "id": "curse_ache",
+  "code": "XXHXH07",
+  "name": "鈍痛",
+  "displayName": "鈍痛",
+  "poolKinds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "spec": {
+        "rarity": 5,
+        "cardType": "Curse",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "selfDamage",
+            "scope": "self",
+            "amount": 3
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "curse_vertigo",
+  "code": "XXHXH06",
+  "name": "眩暈",
+  "displayName": "眩暈",
+  "poolKinds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "spec": {
+        "rarity": 5,
+        "cardType": "Curse",
+        "cost": 0,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "self",
+            "name": "weak",
+            "amount": 2
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

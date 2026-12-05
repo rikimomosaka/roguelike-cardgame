@@ -242,6 +242,8 @@ describe('AchievementsScreen', () => {
     fireEvent.click(await screen.findByRole('tab', { name: /^カード/ }))
     await screen.findByText('ストライク')
     const cells = () => container.querySelectorAll('.achievements__card-cell').length
+    // カタログを読み込み終えた状態（基本カードを除いた 5 枚）から数える。
+    await waitFor(() => expect(cells()).toBe(5))
     const total = cells()
     // 発見済みのカードの下に管理番号。未発見のカードには出さない。
     expect(screen.getByText('ストライク').closest('.achievements__card-cell')!.querySelector('.achievements__card-code'))
@@ -340,7 +342,8 @@ describe('AchievementsScreen', () => {
     fireEvent.click(screen.getByRole('tab', { name: /^カード/ }))
     await screen.findByText('ストライク')
     const cells = () => container.querySelectorAll('.achievements__card-cell').length
-    expect(cells()).toBe(5)
+    // カードのカタログを読み込むまでは基本カードかどうか分からない（一瞬 7 枚並ぶ）ので、読み込みを待つ。
+    await waitFor(() => expect(cells()).toBe(5))
 
     fireEvent.click(screen.getByRole('checkbox', { name: '基本カードを表示' }))
     // 攻撃の基本（2 クラス分を 1 枚に）と足固めが増える。

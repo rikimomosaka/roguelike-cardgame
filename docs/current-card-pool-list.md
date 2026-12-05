@@ -34,7 +34,7 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `EXV` | エンハンサー イベント限定 | 1 | – | – |
 | `UXW` | ユニバーサル 汎用 | 24 | 24 | エピックA −1、エピックS +1 |
 | `UXV` | ユニバーサル イベント限定 | 2 | – | – |
-| `XXH` | 呪い | 3 | – | – |
+| `XXH` | 呪い | 8 | – | – |
 | `M1B` | 階層 1 のボスの固有行動 | 9 | – | – |
 | `M1F` | 階層 1 の強敵の固有行動 | 11 | – | – |
 | `M1Z` | 階層 1 の雑魚・ユニットの固有行動 | 19 | – | – |
@@ -321,13 +321,18 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `UXVCU01` | ウィスプ | 3 | `starter_summon_3` |
 | `UXVLA01` | 黄金の夜明け | 2 | `universal_legend_golden_dawn` |
 
-## `XXH` 呪い（3）
+## `XXH` 呪い（8）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `XXHXH01` | 烙印 | – | `curse_brand` |
 | `XXHXH02` | 後悔 | – | `curse_regret` |
 | `XXHXH03` | 重荷 | 2 | `curse_burden` |
+| `XXHXH04` | 強欲 | 0 | `curse_avarice` |
+| `XXHXH05` | 恐怖 | 0 | `curse_dread` |
+| `XXHXH06` | 眩暈 | 0 | `curse_vertigo` |
+| `XXHXH07` | 鈍痛 | 1 | `curse_ache` |
+| `XXHXH08` | 忘却 | 1 | `curse_oblivion` |
 
 ## `M1B` 階層 1 のボスの固有行動（9）
 

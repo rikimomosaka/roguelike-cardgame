@@ -38,9 +38,9 @@ public class EmbeddedDataLoaderTests
                 CardPoolRules.IsReward(card) && card.PoolClass == poolClass));
         }
         Assert.Equal(27, catalog.Cards.Values.Count(CardPoolRules.IsBasic));
-        // 呪い 3 枚（後悔・重荷・烙印）・ウィスプとその召喚カード（旧ストライク／防御は 2026-12-02 に削除）、
+        // 呪い 8 枚（後悔・重荷・烙印 + 2026-12-05 に足した鈍痛・眩暈・恐怖・忘却・強欲）・ウィスプとその召喚カード（旧ストライク／防御は 2026-12-02 に削除）、
         // レジェンダリーのたたき台 7 枚（うち 2 枚はセラ・シオンの専用）（入手方法なし、2026-12-05）。
-        Assert.Equal(15, catalog.Cards.Values.Count(card =>
+        Assert.Equal(20, catalog.Cards.Values.Count(card =>
             card.EffectivePoolKinds.Count == 0 && !card.Id.StartsWith("enemy_", System.StringComparison.Ordinal)));
         // 敵の行動カードはトークンで、報酬・収集の対象外。
         foreach (var enemyCard in catalog.Cards.Values.Where(card =>

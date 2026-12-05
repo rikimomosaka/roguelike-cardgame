@@ -1,0 +1,29 @@
+{
+  "id": "curse_oblivion",
+  "code": "XXHXH08",
+  "name": "忘却",
+  "displayName": "忘却",
+  "poolKinds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "spec": {
+        "rarity": 5,
+        "cardType": "Curse",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "discard",
+            "scope": "self",
+            "amount": 1,
+            "select": "random"
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}
