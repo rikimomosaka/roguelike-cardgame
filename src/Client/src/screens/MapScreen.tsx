@@ -43,6 +43,8 @@ import { RestScreen } from './RestScreen'
 import { ActStartRelicScreen } from './ActStartRelicScreen'
 import { mapIcon } from '../presentation/assets'
 import './MapScreen.css'
+import { CardTransformReveal } from '../components/CardTransformReveal'
+import { findTransformedCards, type CardTransformChange } from '../components/cardTransformChanges'
 
 type Props = {
   snapshot: RunSnapshotDto
@@ -130,6 +132,8 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   const [rewardDismissed, setRewardDismissed] = useState(false)
   const [merchantDismissed, setMerchantDismissed] = useState(false)
   const [eventDismissed, setEventDismissed] = useState(false)
+  // イベントでカードが変化した時の演出（変化元 → 変化先）。
+  const [transformReveal, setTransformReveal] = useState<CardTransformChange[] | null>(null)
   const [restDismissed, setRestDismissed] = useState(false)
   const [peekMap, setPeekMap] = useState(false)
   // Why: バトル中は live battle state (HP / potions) を TopBar に表示する。
@@ -697,6 +701,9 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     if ('outcome' in result) {
       onRunFinished?.(result, snapRef.current)
     } else {
+      // 変化したカードがあれば、変化元 → 変化先を画面中央で見せる（選んで変化・ランダムに変化のどちらも）。
+      const changes = findTransformedCards(snapRef.current.run.deck, result.run.deck)
+      if (changes.length > 0) setTransformReveal(changes)
       setSnap(result)
     }
   }
@@ -1107,6 +1114,10 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
             onDiscard={handleDiscardAtMerchant}
             onLeave={handleLeaveMerchant}
           />
+        )}
+
+        {transformReveal && (
+          <CardTransformReveal changes={transformReveal} onDone={() => setTransformReveal(null)} />
         )}
 
         {eventVisible && activeEvent && (
