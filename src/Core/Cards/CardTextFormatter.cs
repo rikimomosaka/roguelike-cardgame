@@ -35,6 +35,9 @@ public static class CardTextFormatter
     /// context が <see cref="CardActorContext.Empty"/> でない場合、attack / block の
     /// amount は context により調整され、base と異なれば |up / |down マーカーを emit する。
     /// </summary>
+    /// <summary>コストの無い（使えない）カードの説明文。</summary>
+    public const string UnplayableText = "使用できない。";
+
     public static string Format(
         CardDefinition def,
         bool upgraded,
@@ -63,6 +66,9 @@ public static class CardTextFormatter
             conditionalBody = FormatEffects(
                 effects.Where(effect => effect.MaxComboMin is not null).ToArray(),
                 context);
+            // コストの無いカード（呪いなど）は使えない。手書きの説明に頼らず、ここで文にする（2026-12-05〜）。
+            if (def.Cost is null)
+                mainBody = string.IsNullOrEmpty(mainBody) ? UnplayableText : $"{UnplayableText}\n{mainBody}";
         }
 
         var body = AppendAugmentedEffects(

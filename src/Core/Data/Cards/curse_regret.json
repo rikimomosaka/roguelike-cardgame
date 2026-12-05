@@ -11,7 +11,6 @@
       "spec": {
         "rarity": 5,
         "cardType": "Curse",
-        "description": "このカードは使用できない。",
         "effects": []
       }
     }

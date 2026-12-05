@@ -84,3 +84,48 @@ public class CardCodeTests
         Assert.Contains(shared, c => c.Code!.StartsWith("S2K"));
     }
 }
+
+/// <summary>カードの説明文は、全て効果のデータから自動で作る（手書きの説明に頼らない。2026-12-05〜）。</summary>
+public class CardTextIsGeneratedTests
+{
+    [Fact]
+    public void No_embedded_card_uses_a_hand_written_description()
+    {
+        var catalog = EmbeddedDataLoader.LoadCatalog();
+
+        var handWritten = catalog.Cards.Values
+            .Where(card => !string.IsNullOrWhiteSpace(card.Description)
+                || !string.IsNullOrWhiteSpace(card.UpgradedDescription))
+            .Select(card => card.Id)
+            .OrderBy(id => id)
+            .ToList();
+
+        Assert.Empty(handWritten);
+    }
+
+    [Fact]
+    public void Every_embedded_card_gets_a_non_empty_generated_text()
+    {
+        var catalog = EmbeddedDataLoader.LoadCatalog();
+
+        var empty = catalog.Cards.Values
+            .Where(card => string.IsNullOrWhiteSpace(CardTextFormatter.Format(card, upgraded: false, CardActorContext.Empty)))
+            .Select(card => card.Id)
+            .OrderBy(id => id)
+            .ToList();
+
+        Assert.Empty(empty);
+    }
+
+    [Theory]
+    [InlineData("curse_brand")]
+    [InlineData("curse_regret")]
+    public void A_card_without_a_cost_says_it_cannot_be_played(string cardId)
+    {
+        var card = EmbeddedDataLoader.LoadCatalog().Cards[cardId];
+
+        var text = CardTextFormatter.Format(card, upgraded: false, CardActorContext.Empty);
+
+        Assert.Contains(CardTextFormatter.UnplayableText, text);
+    }
+}
