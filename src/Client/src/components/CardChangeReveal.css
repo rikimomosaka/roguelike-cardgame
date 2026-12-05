@@ -1,6 +1,6 @@
-/* カードの変化（CardTransformReveal）。画面中央に変化元が出て、光の中で変化先に替わる。
-   光り方は戦闘の刻印（card-augment-glow）と同じ系統で、変化は紫がかった光にする。 */
-.card-transform-reveal {
+/* マップ側のデッキの変更（CardChangeReveal）。画面中央に元のカードを出し、種類ごとの動きで変える。
+   時間は CardChangeReveal.tsx の段階と合わせる（--ccr-act = 変わる動き全体、--ccr-swap = 結果に替わるまで）。 */
+.card-change-reveal {
   position: fixed;
   inset: 0;
   /* イベントの画面・カード選択（--z-picker）より上。 */
@@ -10,27 +10,33 @@
   align-items: center;
   justify-content: center;
   gap: 18px;
-  background: radial-gradient(ellipse at center, rgba(20, 10, 30, 0.72), rgba(5, 3, 8, 0.86));
+  background: radial-gradient(ellipse at center, rgba(20, 12, 24, 0.72), rgba(5, 3, 8, 0.86));
   cursor: pointer;
   opacity: 1;
   transition: opacity 320ms ease;
+  --ccr-accent: #e6d2ff;
+  --ccr-glow: rgba(190, 140, 255, 0.7);
 }
-.card-transform-reveal--appearing { animation: card-transform-backdrop-in 320ms ease-out both; }
-.card-transform-reveal--leaving { opacity: 0; }
-@keyframes card-transform-backdrop-in {
+.card-change-reveal--upgrade { --ccr-accent: #ffe6a6; --ccr-glow: rgba(255, 200, 90, 0.75); }
+.card-change-reveal--remove { --ccr-accent: #ffc2b0; --ccr-glow: rgba(255, 110, 70, 0.7); }
+.card-change-reveal--duplicate { --ccr-accent: #c8f2ff; --ccr-glow: rgba(110, 215, 255, 0.7); }
+
+.card-change-reveal--appearing { animation: ccr-backdrop-in 320ms ease-out both; }
+.card-change-reveal--leaving { opacity: 0; }
+@keyframes ccr-backdrop-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
-.card-transform-reveal__title {
-  color: #e6d2ff;
+.card-change-reveal__title {
+  color: var(--ccr-accent);
   font-family: var(--font-label, var(--font-body));
   font-size: 20px;
   letter-spacing: 4px;
-  text-shadow: 0 2px 0 #000, 0 0 12px rgba(190, 140, 255, 0.7);
+  text-shadow: 0 2px 0 #000, 0 0 12px var(--ccr-glow);
 }
 
-.card-transform-reveal__cards {
+.card-change-reveal__cards {
   display: flex;
   gap: 28px;
   /* カードは 1.5 倍で見せる（読めるように）。 */
@@ -38,25 +44,43 @@
   transform-origin: 50% 50%;
   margin: 60px 0;
 }
-
-.card-transform-reveal__card {
+.card-change-reveal__slot {
+  position: relative;
+  display: flex;
+  gap: 16px;
+}
+.card-change-reveal__card {
   position: relative;
 }
-.card-transform-reveal--appearing .card-transform-reveal__card {
-  animation: card-transform-card-in 320ms cubic-bezier(.2, 1.3, .4, 1) both;
+.card-change-reveal--appearing .card-change-reveal__card {
+  animation: ccr-card-in 320ms cubic-bezier(.2, 1.3, .4, 1) both;
 }
-@keyframes card-transform-card-in {
+@keyframes ccr-card-in {
   from { opacity: 0; transform: translateY(24px) scale(0.6); }
   to { opacity: 1; transform: none; }
 }
-/* 光る: 変化元が白く光に包まれ、一番強い所で変化先に替わり（is-after に付け替わる）、光が引いていく。 */
-.card-transform-reveal--glowing .card-transform-reveal__card.is-before {
-  animation: card-transform-glow-in var(--ctr-glow-in, 450ms) ease-in both;
+/* 結果を読ませている間は、うっすら色の光をまとわせる（削除は消えているので無し）。 */
+.card-change-reveal--revealed .card-change-reveal__card {
+  filter: drop-shadow(0 0 10px var(--ccr-glow));
 }
-.card-transform-reveal--glowing .card-transform-reveal__card.is-after {
-  animation: card-transform-glow-out var(--ctr-glow-out, 550ms) ease-out both;
+
+/* ===== 変化: 紫の光に包まれ、一番強い所で変化先に替わり、光が引く ===== */
+.card-change-reveal--transform.card-change-reveal--acting .card-change-reveal__card.is-before {
+  animation: ccr-transform-in var(--ccr-swap) ease-in both;
 }
-@keyframes card-transform-glow-in {
+.card-change-reveal--transform.card-change-reveal--acting .card-change-reveal__card.is-after {
+  animation: ccr-white-out var(--ccr-after-swap) ease-out both;
+}
+.card-change-reveal--transform.card-change-reveal--acting .card-change-reveal__card.is-after::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 10px;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px rgba(230, 210, 255, 0.9), 0 0 24px 8px var(--ccr-glow);
+  animation: ccr-ring var(--ccr-after-swap) ease-out both;
+}
+@keyframes ccr-transform-in {
   0% { filter: none; transform: scale(1); }
   70% { transform: scale(1.04) rotate(-1deg); }
   100% {
@@ -64,33 +88,158 @@
     transform: scale(1.06);
   }
 }
-@keyframes card-transform-glow-out {
+@keyframes ccr-white-out {
   0% {
-    filter: contrast(0.15) brightness(3.2) drop-shadow(0 0 14px rgba(210, 170, 255, 1)) drop-shadow(0 0 28px rgba(255, 255, 255, 0.95));
+    filter: contrast(0.15) brightness(3.2) drop-shadow(0 0 14px var(--ccr-glow)) drop-shadow(0 0 28px rgba(255, 255, 255, 0.95));
     transform: scale(1.06);
   }
   100% { filter: none; transform: scale(1); }
 }
-/* 替わった瞬間の光の輪。 */
-.card-transform-reveal--glowing .card-transform-reveal__card.is-after::after {
-  content: '';
-  position: absolute;
-  inset: -10px;
-  border-radius: 10px;
-  pointer-events: none;
-  box-shadow: 0 0 0 2px rgba(230, 210, 255, 0.9), 0 0 24px 8px rgba(190, 140, 255, 0.7);
-  animation: card-transform-ring var(--ctr-glow-out, 550ms) ease-out both;
-}
-@keyframes card-transform-ring {
+@keyframes ccr-ring {
   from { opacity: 1; transform: scale(0.92); }
   to { opacity: 0; transform: scale(1.18); }
 }
-/* 変化先を読ませている間は、うっすら光らせておく。 */
-.card-transform-reveal--revealed .card-transform-reveal__card.is-after {
-  filter: drop-shadow(0 0 10px rgba(190, 140, 255, 0.55));
+
+/* ===== 強化: 金の光の帯が下から上へ走り、強化後に替わって金の粒が立ちのぼる ===== */
+.card-change-reveal--upgrade.card-change-reveal--acting .card-change-reveal__card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: 6px;
+  background: linear-gradient(0deg,
+    transparent 0%, transparent 35%,
+    rgba(255, 236, 170, 0.0) 40%, rgba(255, 240, 190, 0.95) 50%, rgba(255, 236, 170, 0.0) 60%,
+    transparent 65%, transparent 100%);
+  background-size: 100% 300%;
+  mix-blend-mode: screen;
+  animation: ccr-upgrade-sweep var(--ccr-act) linear both;
+}
+@keyframes ccr-upgrade-sweep {
+  from { background-position: 0 0%; }
+  to { background-position: 0 100%; }
+}
+.card-change-reveal--upgrade.card-change-reveal--acting .card-change-reveal__card.is-before {
+  animation: ccr-upgrade-charge var(--ccr-swap) ease-in both;
+}
+.card-change-reveal--upgrade.card-change-reveal--acting .card-change-reveal__card.is-after {
+  animation: ccr-upgrade-burst var(--ccr-after-swap) ease-out both;
+}
+@keyframes ccr-upgrade-charge {
+  from { filter: none; transform: translateY(0); }
+  to { filter: brightness(1.8) sepia(0.6) drop-shadow(0 0 14px rgba(255, 210, 100, 1)); transform: translateY(-4px); }
+}
+@keyframes ccr-upgrade-burst {
+  0% { filter: brightness(2.2) sepia(0.5) drop-shadow(0 0 18px rgba(255, 220, 120, 1)); transform: translateY(-4px) scale(1.08); }
+  100% { filter: drop-shadow(0 0 10px var(--ccr-glow)); transform: none; }
+}
+/* 立ちのぼる金の粒（強化後のカードの上に）。 */
+.card-change-reveal--upgrade.is-swapped .card-change-reveal__card.is-after::after {
+  content: '';
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  top: -10px;
+  bottom: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #fff4c4 0 2px, transparent 3px) 10% 90% / 40px 40px no-repeat,
+    radial-gradient(circle, #ffd76a 0 2px, transparent 3px) 30% 80% / 40px 40px no-repeat,
+    radial-gradient(circle, #fff4c4 0 1.5px, transparent 2.5px) 55% 95% / 40px 40px no-repeat,
+    radial-gradient(circle, #ffd76a 0 2px, transparent 3px) 75% 85% / 40px 40px no-repeat,
+    radial-gradient(circle, #fff4c4 0 1.5px, transparent 2.5px) 92% 92% / 40px 40px no-repeat;
+  animation: ccr-upgrade-sparks 1200ms ease-out both;
+}
+@keyframes ccr-upgrade-sparks {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-70px); }
 }
 
-.card-transform-reveal__names {
+/* ===== 削除: 赤く焦げて震え、灰になって崩れながら上へ消える ===== */
+.card-change-reveal--remove.card-change-reveal--acting .card-change-reveal__card {
+  animation: ccr-remove-burn var(--ccr-act) ease-in both;
+}
+@keyframes ccr-remove-burn {
+  0% { filter: none; transform: none; opacity: 1; clip-path: inset(0 0 0 0); }
+  12% { transform: translateX(-2px) rotate(-0.6deg); }
+  20% { transform: translateX(2px) rotate(0.6deg); }
+  28% { transform: translateX(-2px); filter: sepia(0.8) saturate(2.2) hue-rotate(-25deg) brightness(1.1) drop-shadow(0 0 12px rgba(255, 90, 40, 0.9)); }
+  36% { transform: translateX(1px); }
+  45% {
+    transform: none;
+    filter: grayscale(0.7) brightness(0.55) drop-shadow(0 0 16px rgba(255, 80, 30, 0.85));
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-26px) scale(0.94);
+    filter: grayscale(1) brightness(0.3) blur(2px) drop-shadow(0 0 4px rgba(255, 80, 30, 0.4));
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
+}
+/* 崩れていく灰と火の粉。 */
+.card-change-reveal--remove.card-change-reveal--acting .card-change-reveal__slot::after {
+  content: '';
+  position: absolute;
+  left: -16px;
+  right: -16px;
+  top: -20px;
+  bottom: -10px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #ff9a5a 0 2px, transparent 3px) 15% 70% / 44px 44px no-repeat,
+    radial-gradient(circle, #8a7a70 0 2px, transparent 3px) 35% 55% / 44px 44px no-repeat,
+    radial-gradient(circle, #ffcf8a 0 1.5px, transparent 2.5px) 60% 75% / 44px 44px no-repeat,
+    radial-gradient(circle, #6a5e58 0 2px, transparent 3px) 80% 60% / 44px 44px no-repeat,
+    radial-gradient(circle, #ff7a3a 0 1.5px, transparent 2.5px) 48% 40% / 44px 44px no-repeat;
+  opacity: 0;
+  animation: ccr-remove-ash var(--ccr-act) ease-out both;
+}
+@keyframes ccr-remove-ash {
+  0%, 40% { opacity: 0; transform: translateY(0); }
+  55% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-80px); }
+}
+.card-change-reveal--remove.card-change-reveal--revealed .card-change-reveal__card,
+.card-change-reveal--remove.card-change-reveal--leaving .card-change-reveal__card {
+  opacity: 0;
+}
+
+/* ===== 複製: 水色に光り、後ろから写しが横へ滑り出て 2 枚になる ===== */
+.card-change-reveal--duplicate.card-change-reveal--acting .card-change-reveal__card.is-before {
+  animation: ccr-duplicate-pulse var(--ccr-act) ease-out both;
+}
+@keyframes ccr-duplicate-pulse {
+  0% { filter: none; }
+  30% { filter: brightness(1.6) drop-shadow(0 0 16px rgba(120, 220, 255, 1)); }
+  100% { filter: drop-shadow(0 0 10px var(--ccr-glow)); }
+}
+/* 写しが出た瞬間、元のカードは中央から左へ、写しは元のカードの裏から右へ滑り出る。 */
+.card-change-reveal--duplicate.is-swapped .card-change-reveal__slot > .card-change-reveal__card.is-before {
+  animation: ccr-duplicate-shift-left var(--ccr-after-swap) cubic-bezier(.2, .9, .3, 1) both;
+}
+.card-change-reveal--duplicate .card-change-reveal__copy {
+  z-index: -1;
+  animation: ccr-duplicate-slide var(--ccr-after-swap) cubic-bezier(.2, .9, .3, 1) both;
+}
+@keyframes ccr-duplicate-shift-left {
+  from { transform: translateX(calc((var(--card-width, 120px) + 16px) / 2)); filter: brightness(1.6) drop-shadow(0 0 16px rgba(120, 220, 255, 1)); }
+  to { transform: none; filter: drop-shadow(0 0 10px var(--ccr-glow)); }
+}
+@keyframes ccr-duplicate-slide {
+  from {
+    transform: translateX(calc((var(--card-width, 120px) + 16px) / -2));
+    opacity: 0.2;
+    filter: brightness(2.4) contrast(0.3) drop-shadow(0 0 18px rgba(150, 230, 255, 1));
+  }
+  60% { opacity: 1; }
+  to { transform: none; opacity: 1; filter: drop-shadow(0 0 10px var(--ccr-glow)); }
+}
+
+.card-change-reveal__names {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -100,15 +249,23 @@
   font-size: 16px;
   text-shadow: 0 2px 0 #000;
 }
-.card-transform-reveal__names b {
-  color: #e6d2ff;
+.card-change-reveal__names b {
+  color: var(--ccr-accent);
   font-weight: 700;
 }
-.card-transform-reveal__arrow { color: #b99be6; }
+.card-change-reveal__arrow,
+.card-change-reveal__verb { color: var(--ccr-accent); opacity: 0.85; }
 
-html[data-motion='reduced'] .card-transform-reveal--appearing .card-transform-reveal__card { animation-duration: 160ms; }
-html[data-motion='off'] .card-transform-reveal,
-html[data-motion='off'] .card-transform-reveal * {
+html[data-motion='reduced'] .card-change-reveal--appearing .card-change-reveal__card { animation-duration: 160ms; }
+html[data-motion='off'] .card-change-reveal,
+html[data-motion='off'] .card-change-reveal *,
+html[data-motion='off'] .card-change-reveal *::before,
+html[data-motion='off'] .card-change-reveal *::after {
   animation: none !important;
   transition: none !important;
+}
+/* 動きを切っている時の削除は、消えたカードを色を抜いて残して見せる。 */
+html[data-motion='off'] .card-change-reveal--remove .card-change-reveal__card {
+  opacity: 0.45;
+  filter: grayscale(1) brightness(0.7);
 }

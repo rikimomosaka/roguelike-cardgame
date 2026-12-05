@@ -1,37 +1,78 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { CardTransformReveal } from './CardTransformReveal'
+import { CardChangeReveal } from './CardChangeReveal'
+import type { CardChangeSet } from './cardChanges'
 
 vi.mock('../hooks/useCardCatalog', () => ({
   useCardCatalog: () => ({ catalog: null, names: { defend: '防御', cleave: '薙ぎ払い' } }),
 }))
 
-describe('CardTransformReveal', () => {
+const defend = { id: 'defend', upgraded: false }
+
+describe('CardChangeReveal', () => {
   beforeEach(() => { vi.useFakeTimers() })
   afterEach(() => { vi.useRealTimers() })
 
-  const changes = [{ deckIndex: 1, before: { id: 'defend', upgraded: false }, after: { id: 'cleave', upgraded: false } }]
+  function cards(container: HTMLElement) {
+    return [...container.querySelectorAll('.card-change-reveal__card')]
+  }
 
-  it('shows the original card first, then turns it into the new card, then finishes', () => {
+  it('transform: shows the original card, then turns it into the new card, then finishes', () => {
     const onDone = vi.fn()
-    const { container } = render(<CardTransformReveal changes={changes} onDone={onDone} />)
+    const set: CardChangeSet = { kind: 'transform', changes: [{ key: '1', before: defend, after: { id: 'cleave', upgraded: false } }] }
+    const { container } = render(<CardChangeReveal set={set} onDone={onDone} />)
 
-    expect(container.querySelector('.card-transform-reveal__card')).toHaveAttribute('data-card-id', 'defend')
-    expect(screen.getByLabelText('変化の内容')).toHaveTextContent('防御 → ？')
+    expect(screen.getByText('カードが変化した')).toBeInTheDocument()
+    expect(cards(container)[0]).toHaveAttribute('data-card-id', 'defend')
+    expect(screen.getByLabelText('変更の内容')).toHaveTextContent('防御 → ？')
 
     act(() => { vi.advanceTimersByTime(2000) })
-    expect(container.querySelector('.card-transform-reveal__card')).toHaveAttribute('data-card-id', 'cleave')
-    expect(screen.getByLabelText('変化の内容')).toHaveTextContent('防御 → 薙ぎ払い')
+    expect(cards(container)[0]).toHaveAttribute('data-card-id', 'cleave')
+    expect(screen.getByLabelText('変更の内容')).toHaveTextContent('防御 → 薙ぎ払い')
     expect(onDone).not.toHaveBeenCalled()
 
     act(() => { vi.advanceTimersByTime(3000) })
     expect(onDone).toHaveBeenCalled()
   })
 
+  it('upgrade: the card becomes its upgraded version', () => {
+    const set: CardChangeSet = { kind: 'upgrade', changes: [{ key: '0', before: defend, after: { id: 'defend', upgraded: true } }] }
+    const { container } = render(<CardChangeReveal set={set} onDone={vi.fn()} />)
+    expect(screen.getByText('カードを強化した')).toBeInTheDocument()
+    expect(cards(container)[0]).toHaveAttribute('data-upgraded', 'false')
+
+    act(() => { vi.advanceTimersByTime(2000) })
+    expect(cards(container)[0]).toHaveAttribute('data-upgraded', 'true')
+    expect(screen.getByLabelText('変更の内容')).toHaveTextContent('防御 → 防御+')
+  })
+
+  it('remove: the card burns away and the reveal names what was removed', () => {
+    const set: CardChangeSet = { kind: 'remove', changes: [{ key: '0', before: defend, after: null }] }
+    const { container } = render(<CardChangeReveal set={set} onDone={vi.fn()} />)
+    expect(screen.getByText('カードを削除した')).toBeInTheDocument()
+    expect(screen.getByLabelText('変更の内容')).toHaveTextContent('防御を削除')
+
+    act(() => { vi.advanceTimersByTime(2500) })
+    expect(container.querySelector('.card-change-reveal')).toHaveClass('card-change-reveal--revealed')
+    expect(cards(container)).toHaveLength(1)
+  })
+
+  it('duplicate: a copy slides out so two cards are shown', () => {
+    const set: CardChangeSet = { kind: 'duplicate', changes: [{ key: '0', before: defend, after: defend }] }
+    const { container } = render(<CardChangeReveal set={set} onDone={vi.fn()} />)
+    expect(screen.getByText('カードを複製した')).toBeInTheDocument()
+    expect(cards(container)).toHaveLength(1)
+
+    act(() => { vi.advanceTimersByTime(2000) })
+    expect(cards(container)).toHaveLength(2)
+    expect(container.querySelector('.card-change-reveal__copy')).toHaveAttribute('data-card-id', 'defend')
+    expect(screen.getByLabelText('変更の内容')).toHaveTextContent('防御 ×2')
+  })
+
   it('can be dismissed early with a click', () => {
     const onDone = vi.fn()
-    render(<CardTransformReveal changes={changes} onDone={onDone} />)
-    fireEvent.click(screen.getByTestId('card-transform-reveal'))
+    render(<CardChangeReveal set={{ kind: 'remove', changes: [{ key: '0', before: defend, after: null }] }} onDone={onDone} />)
+    fireEvent.click(screen.getByTestId('card-change-reveal'))
     expect(onDone).toHaveBeenCalled()
   })
 })

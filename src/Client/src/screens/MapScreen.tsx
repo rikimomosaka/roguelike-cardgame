@@ -43,8 +43,13 @@ import { RestScreen } from './RestScreen'
 import { ActStartRelicScreen } from './ActStartRelicScreen'
 import { mapIcon } from '../presentation/assets'
 import './MapScreen.css'
-import { CardTransformReveal } from '../components/CardTransformReveal'
-import { findTransformedCards, type CardTransformChange } from '../components/cardTransformChanges'
+import { CardChangeReveal } from '../components/CardChangeReveal'
+import {
+  cardChangesForOperation,
+  inferCardChanges,
+  type CardChangeKind,
+  type CardChangeSet,
+} from '../components/cardChanges'
 
 type Props = {
   snapshot: RunSnapshotDto
@@ -132,8 +137,8 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   const [rewardDismissed, setRewardDismissed] = useState(false)
   const [merchantDismissed, setMerchantDismissed] = useState(false)
   const [eventDismissed, setEventDismissed] = useState(false)
-  // イベントでカードが変化した時の演出（変化元 → 変化先）。
-  const [transformReveal, setTransformReveal] = useState<CardTransformChange[] | null>(null)
+  // デッキのカードの変化・強化・削除・複製を画面中央で見せる演出（イベント・休憩所・商人）。
+  const [cardChangeReveal, setCardChangeReveal] = useState<CardChangeSet | null>(null)
   const [restDismissed, setRestDismissed] = useState(false)
   const [peekMap, setPeekMap] = useState(false)
   // Why: バトル中は live battle state (HP / potions) を TopBar に表示する。
@@ -669,11 +674,14 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
 
   async function handleDiscardAtMerchant(deckIndex: number) {
     if (!accountId) return
+    const before = snapRef.current.run.deck
     const next = await discardAtMerchant(accountId, deckIndex)
     void playSe(selectSe('cardDiscard', deckIndex))
     // 応答の状態をそのまま使う（取り直しの 1 往復を省く）。
-    if (next) setSnap(next)
-    else await refresh()
+    if (next) {
+      showCardChanges(cardChangesForOperation('remove', [deckIndex], before, next.run.deck))
+      setSnap(next)
+    } else await refresh()
   }
 
   async function handleLeaveMerchant() {
@@ -689,7 +697,12 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
 
   async function handleSelectEventCards(deckIndices: number[]) {
     if (!accountId) return
-    applyEventResult(await selectEventCards(accountId, deckIndices))
+    // 選んだカードに何をしたか（削除・強化・複製・変化）が分かっているので、選んだカードだけを見せる。刻印は別の演出。
+    const operation = snapRef.current.run.activeEvent?.pendingCardSelection?.operation
+    applyEventResult(
+      await selectEventCards(accountId, deckIndices),
+      operation && operation !== 'engrave' ? { kind: operation, deckIndices } : undefined,
+    )
   }
 
   async function handleChooseEventRelic(relicId: string) {
@@ -697,15 +710,25 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     applyEventResult(await chooseEventRelic(accountId, relicId))
   }
 
-  function applyEventResult(result: RunSnapshotDto | RunResultDto) {
+  function applyEventResult(
+    result: RunSnapshotDto | RunResultDto,
+    selected?: { kind: CardChangeKind; deckIndices: number[] },
+  ) {
     if ('outcome' in result) {
       onRunFinished?.(result, snapRef.current)
     } else {
-      // 変化したカードがあれば、変化元 → 変化先を画面中央で見せる（選んで変化・ランダムに変化のどちらも）。
-      const changes = findTransformedCards(snapRef.current.run.deck, result.run.deck)
-      if (changes.length > 0) setTransformReveal(changes)
+      // デッキのカードが変わったら画面中央で見せる。選んだ操作なら選んだカード、
+      // 選択肢だけで起きた変更（ランダム・全部が対象）なら前後のデッキを比べて推し量る。
+      const before = snapRef.current.run.deck
+      showCardChanges(selected
+        ? cardChangesForOperation(selected.kind, selected.deckIndices, before, result.run.deck)
+        : inferCardChanges(before, result.run.deck))
       setSnap(result)
     }
+  }
+
+  function showCardChanges(set: CardChangeSet | null) {
+    if (set) setCardChangeReveal(set)
   }
 
   async function handleRestHeal() {
@@ -719,11 +742,14 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
 
   async function handleRestUpgrade(deckIndex: number) {
     if (!accountId) return
+    const before = snapRef.current.run.deck
     const next = await restUpgrade(accountId, deckIndex)
     void playSe(selectSe('cardUpgrade', deckIndex))
     // 応答の状態をそのまま使う（取り直しの 1 往復を省く）。
-    if (next) setSnap(next)
-    else await refresh()
+    if (next) {
+      showCardChanges(cardChangesForOperation('upgrade', [deckIndex], before, next.run.deck))
+      setSnap(next)
+    } else await refresh()
   }
 
   function handleCloseEvent() { setEventDismissed(true) }
@@ -1116,8 +1142,8 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
           />
         )}
 
-        {transformReveal && (
-          <CardTransformReveal changes={transformReveal} onDone={() => setTransformReveal(null)} />
+        {cardChangeReveal && (
+          <CardChangeReveal set={cardChangeReveal} onDone={() => setCardChangeReveal(null)} />
         )}
 
         {eventVisible && activeEvent && (
