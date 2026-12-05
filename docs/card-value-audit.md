@@ -12,19 +12,22 @@
 - **強化率**: 強化後の点数÷予算 を通常の点数÷予算 で割った値（基準 ×1.25）。効果を足す強化は数値を上げない方針なので、要判断が増える強化は 1.0 付近でよい。
 - パワーは別査定（ずれは出さない）。†はローカル上書きで調整済みのカード。
 
-## ストライカー（58 枚）
+## ストライカー（73 枚）
 
 | カード | 区分 | 種別 | コスト | 数値効果 | 点数 / 予算 | ずれ | 要判断の効果 | 強化率 |
 |---|---|---|---|---|---|---|---|---|
 | 寸勁 <br><small>striker_basic_inch_strike</small> | 初期・コモン（striker_shion専用） | アタック | 0 | 単体2、ワイルド | 4 / 4 | +0% |  | ×0.50 |
 | 抜き打ち <br><small>striker_basic_quickdraw</small> | 初期・コモン（default専用） | アタック | 0 | 単体2、ワイルド | 4 / 4 | +0% |  | ×0.50 |
-| 攻撃の基本 <br><small>universal_basic_attack</small> | 初期・コモン（default・striker_shion専用） | アタック | 1 | 単体 攻撃力×1 | 7 / 7 | +0% |  | ×1.30 |
+| 罪科の刃 <br><small>striker_basic_blade_of_guilt</small> | 初期・コモン（striker_cain専用） | アタック | 1 | 単体10 | 10 / 7 | +43% ▲ | キーワード sacrifice | ×1.30 |
 | 静の型 <br><small>striker_basic_calm_form</small> | 初期・コモン（striker_shion専用） | スキル | 1 | ブロック4 | 4.7 / 7 | -33% ▲ | 位相を静に | ×1.50 |
-| 防御の基本 <br><small>universal_basic_defense</small> | 初期・コモン（default・striker_shion専用） | スキル | 1 | ブロック 守備力×1 | 7 / 7 | +0% |  | ×1.30 |
+| 死出の構え <br><small>striker_basic_deathly_stance</small> | 初期・コモン（striker_cain専用） | スキル | 1 | ブロック5、1枚引く | 8.8 / 7 | +26% ▲ |  | ×1.40 |
+| 怨嗟の帳 <br><small>striker_basic_grudge_veil</small> | 初期・コモン（striker_cain専用） | スキル | 1 | ブロック8 | 9.3 / 7 | +33% ▲ | カード追加（curse_severance） | ×1.38 |
 | 動の型 <br><small>striker_basic_motion_form</small> | 初期・コモン（striker_shion専用） | アタック | 1 | 単体4 | 4 / 7 | -43% ▲ | 位相を動に | ×1.50 |
 | 見切り <br><small>striker_basic_parry</small> | 初期・コモン（default専用） | スキル | 1 | ブロック4、1枚引く | 7.7 / 7 | +10% |  | ×1.30 |
+| 断頭 <br><small>striker_basic_beheading</small> | 初期・コモン（striker_cain専用） | アタック | 2 | 単体12 | 12 / 14 | -14% △ | 終撃 | ×1.33 |
 | 崩拳 <br><small>striker_basic_crushing_fist</small> | 初期・コモン（striker_shion専用） | アタック | 2 | 単体13 | 13 / 14 | -7% |  | ×1.23 |
 | 袈裟斬り <br><small>striker_basic_kesa_slash</small> | 初期・コモン（default専用） | アタック | 2 | 単体13 | 13 / 14 | -7% |  | ×1.23 |
+| 刈り払い <br><small>striker_basic_reaping_sweep</small> | 初期・コモン（striker_cain専用） | アタック | 2 | 全体7 | 9.3 / 14 | -33% ▲ | カード追加（curse_severance） | ×1.43 |
 | 踏み込み <br><small>striker_basic_step</small> | 初期・コモン（default専用） | スキル | 2 | ブロック6、エナジー+1 | 14 / 14 | +0% |  | ×1.25 |
 | 決着斬り <br><small>striker_basic_finishing_slash</small> | 初期・コモン（default専用） | アタック | 3 | 単体7、乗勢4: 単体7 | 10.5 / 21 | -50% ▲ | 終撃 | ×1.43 |
 | 双掌打 <br><small>striker_basic_twin_palm</small> | 初期・コモン（striker_shion専用） | アタック | 3 | 単体6×2 | 13.3 / 21 | -37% ▲ | 終撃 | ×1.33 |
@@ -34,6 +37,10 @@
 | 流転の構え <br><small>striker_phase_flowing_stance</small> | 報酬・コモン | スキル | 0 | — | 0 / 4 | -100% ▲ | 位相を反転 | — |
 | 紅蓮抜刀 <br><small>striker_sera_crimson_draw</small> | 報酬・コモン（default専用） | アタック | 0 | 単体3、乗勢2: 2枚引く | 6 / 4 | +50% ▲ |  | ×1.17 |
 | 鞘鳴り <br><small>striker_sera_ext_scabbard_ring</small> | 報酬・コモン | スキル | 0 | ワイルド | 2 / 4 | -50% ▲ | 自身にhandCostReduction1 | ×0.00 |
+| 呪詛の護り <br><small>striker_cain_curse_ward</small> | 報酬・コモン（striker_cain専用） | スキル | 1 | ブロック9 | 10.5 / 7 | +50% ▲ | キーワード sacrifice | ×1.33 |
+| 血刃 <br><small>striker_cain_ext_blood_edge</small> | 報酬・コモン | アタック | 1 | 単体9 | 9 / 7 | +29% ▲ | カード追加（curse_severance） | ×1.33 |
+| 業の盾 <br><small>striker_cain_ext_karma_guard</small> | 報酬・コモン | スキル | 1 | ブロック9 | 10.5 / 7 | +50% ▲ | カード追加（curse_severance） | ×1.33 |
+| 首狩り <br><small>striker_cain_headhunt</small> | 報酬・コモン（striker_cain専用） | アタック | 1 | 単体7 | 7 / 7 | +0% | カード追加（curse_severance） | ×1.43 |
 | 連牙 <br><small>striker_common_chain_fang</small> | 報酬・コモン | アタック | 1 | 単体3×2 | 6.7 / 7 | -5% |  | ×1.33 |
 | 昇破 <br><small>striker_common_rising_break</small> | 報酬・コモン | スキル | 1 | ブロック6 | 7 / 7 | +0% |  | ×1.33 |
 | 烈火の踏み込み <br><small>striker_phase_blazing_step</small> | 報酬・コモン | アタック | 1 | 単体5 | 5 / 7 | -29% ▲ | 位相を動に | ×1.60 |
@@ -47,6 +54,9 @@
 | 転息 <br><small>striker_shion_breath_shift</small> | 報酬・コモン（striker_shion専用） | スキル | 1 | ブロック6 | 7 / 7 | +0% | 位相を反転 | ×1.33 |
 | 双気掌 <br><small>striker_shion_twin_qi_palm</small> | 報酬・コモン（striker_shion専用） | アタック | 1 | 単体3×2 | 6.7 / 7 | -5% | 位相を反転 | ×1.33 |
 | 備えの型 <br><small>striker_common_guard_form</small> | 報酬・コモン | スキル | 2 | ブロック 守備力×1 | 7 / 14 | -50% ▲ | 自身に敏捷1 | ×1.50 |
+| 墓標 <br><small>striker_cain_ext_gravestone</small> | 報酬・レア | スキル | 1 | ブロック5 | 5.8 / 8.8 | -33% ▲ | ブロック（exhaustPileCount 参照） | ×1.60 |
+| 怨念の鎖 <br><small>striker_cain_grudge_chains</small> | 報酬・レア（striker_cain専用） | スキル | 1 | 喪失 | -2 / 8.8 | -123% ▲ | カード追加（curse_severance） | — |
+| 連座 <br><small>striker_cain_joint_guilt</small> | 報酬・レア（striker_cain専用） | アタック | 1 | 単体6×2 | 13.3 / 8.8 | +52% ▲ | キーワード sacrifice | ×1.33 |
 | 静動の理 <br><small>striker_phase_principle</small> | 報酬・レア | スキル | 1 | — | 0 / 8.8 | -100% ▲ | 位相を反転、手札のAttack1枚に双究 | — |
 | 残心 <br><small>striker_rare_composure</small> | 報酬・レア（default専用） | アタック | 1 | 単体2×3、ブロック2 | 9.4 / 8.8 | +7% |  | ×1.25 |
 | 闘志 <br><small>striker_rare_fighting_spirit</small> | 報酬・レア | パワー | 1 | — | 0 / 8.8 | （パワー） | 自身に筋力1 | — |
@@ -57,31 +67,34 @@
 | 朧残光 <br><small>striker_sera_hazy_afterglow</small> | 報酬・レア（default専用） | スキル | 1 | 喪失 | -2 / 8.8 | -123% ▲ | 自身に残光1 | — |
 | 静動一如 <br><small>striker_shion_still_motion</small> | 報酬・レア（striker_shion専用） | スキル | 1 | — | 0 / 8.8 | -100% ▲ | 手札の1枚にundefined、位相を静に | — |
 | 旋風脚 <br><small>striker_shion_whirlwind_kick</small> | 報酬・レア（striker_shion専用） | アタック | 1 | 全体6 | 8 / 8.8 | -9% | 位相を動に | ×1.33 |
+| 贄斬り <br><small>striker_cain_ext_offering_slash</small> | 報酬・レア | アタック | 2 | 単体20 | 20 / 17.5 | +14% △ | キーワード sacrifice | ×1.25 |
 | 怒涛 <br><small>striker_phase_surge</small> | 報酬・レア | アタック | 2 | 単体14 | 14 / 17.5 | -20% △ | キーワード bipolar | ×1.29 |
 | 迎え撃ち <br><small>striker_rare_meet_head_on</small> | 報酬・レア | スキル | 2 | 単体5、ブロック10 | 16.7 / 17.5 | -5% |  | ×1.27 |
 | 刻み上げ <br><small>striker_rare_rising_flurry</small> | 報酬・レア | アタック | 2 | 単体8 | 8 / 17.5 | -54% ▲ | 自身に筋力1、キーワード wait | ×1.38 |
 | 刃風 <br><small>striker_sera_ext_blade_gale</small> | 報酬・レア | アタック | 2 | 全体7 | 9.3 / 17.5 | -47% ▲ | 終撃 | ×1.43 |
 | 収束斬 <br><small>striker_rare_converging_slash</small> | 報酬・レア | アタック | 3 | 単体16、乗勢3: 単体10 | 21 / 26.3 | -20% △ | 終撃 | ×1.26 |
 | 闘気循環 <br><small>striker_epic_battle_breath</small> | 報酬・エピック | スキル | 0 | 3枚引く | 9 / 6 | +50% ▲ | 1枚除外 | ×1.00 |
+| 咎人の祈り <br><small>striker_cain_ext_sinners_prayer</small> | 報酬・エピック | スキル | 1 | エナジー+1、2枚引く | 13 / 10.5 | +24% △ | カード追加（curse_severance） | ×1.23 |
+| 冥府送り <br><small>striker_cain_netherworld</small> | 報酬・エピック（striker_cain専用） | スキル | 1 | 3枚引く、エナジー+1 | 16 / 10.5 | +52% ▲ | 0枚除外 | ×1.19 |
 | 陰陽流転 <br><small>striker_phase_yin_yang</small> | 報酬・エピック | スキル | 1 | エナジー+1、1枚引く | 10 / 10.5 | -5% | 位相を反転 | ×1.30 |
+| 葬送 <br><small>striker_cain_ext_funeral_march</small> | 報酬・エピック | アタック | 2 | 全体6 | 8 / 21 | -62% ▲ | 全体（exhaustPileCount 参照） | ×1.50 |
 | 乱舞終式 <br><small>striker_epic_dance_finale</small> | 報酬・エピック | パワー | 2 | — | 0 / 21 | （パワー） | 自身に筋力2 | — |
 | 型写し <br><small>striker_epic_form_copy</small> | 報酬・エピック（default専用） | スキル | 2 | 2枚引く | 6 / 21 | -71% ▲ | 再演 | ×1.50 |
 | 光芒一閃 <br><small>striker_sera_ext_radiant_flash</small> | 報酬・エピック | アタック | 2 | 単体14 | 14 / 21 | -33% ▲ | 乗勢3: 自身に残光1 | ×1.29 |
 | 明鏡止水 <br><small>striker_shion_clear_mirror</small> | 報酬・エピック（striker_shion専用） | スキル | 2 | ブロック14 | 16.3 / 21 | -22% △ | 位相を静に、手札のAttack1枚に双究 | ×1.29 |
 | 天地返し <br><small>striker_shion_heaven_earth</small> | 報酬・エピック（striker_shion専用） | アタック | 2 | 全体10 | 13.3 / 21 | -37% ▲ | 位相を動に、キーワード superwild | ×2.00 |
+| 断罪 <br><small>striker_cain_condemnation</small> | 報酬・エピック（striker_cain専用） | アタック | 3 | 単体20 | 20 / 31.5 | -37% ▲ | 単体（exhaustPileCount 参照）、終撃 | ×1.30 |
 | 一閃終幕 <br><small>striker_epic_flash_finale</small> | 報酬・エピック | アタック | 3 | 単体32 | 32 / 31.5 | +2% | 位相を動に、終撃 | ×1.13 |
 | 百裂打ち <br><small>striker_epic_hundred_blows</small> | 報酬・エピック | アタック | 3 | 単体4×5 | 25 / 31.5 | -21% △ |  | ×1.50 |
 | 不動の構え <br><small>striker_epic_immovable</small> | 報酬・エピック | スキル | 3 | ブロック27 | 31.5 / 31.5 | +0% | 自身にresistance1、キーワード wait | ×1.26 |
 | 乱れ咲き <br><small>striker_sera_afterglow_bloom</small> | 報酬・エピック（default専用） | アタック | 3 | 全体10、乗勢3: エナジー+3 | 23.8 / 31.5 | -24% △ | 終撃 | ×1.17 |
 | 残光の舞 <br><small>striker_sera_ext_afterglow_dance</small> | 報酬・エピック | パワー | 3 | — | 0 / 31.5 | （パワー） | [OnTurnStart] 自身に残光1 | — |
 
-## ガーディアン（17 枚）
+## ガーディアン（15 枚）
 
 | カード | 区分 | 種別 | コスト | 数値効果 | 点数 / 予算 | ずれ | 要判断の効果 | 強化率 |
 |---|---|---|---|---|---|---|---|---|
 | 足固め <br><small>guardian_basic_foothold</small> | 初期・コモン（guardian_mireille専用） | スキル | 0 | ブロック3 | 3.5 / 4 | -12% △ |  | ×1.67 |
-| 攻撃の基本 <br><small>universal_basic_attack</small> | 初期・コモン（guardian_mireille専用） | アタック | 1 | 単体 攻撃力×1 | 7 / 7 | +0% |  | ×1.30 |
-| 防御の基本 <br><small>universal_basic_defense</small> | 初期・コモン（guardian_mireille専用） | スキル | 1 | ブロック 守備力×1 | 7 / 7 | +0% |  | ×1.30 |
 | 守勢構え <br><small>guardian_basic_defensive_form</small> | 初期・コモン（guardian_mireille専用） | スキル | 2 | ブロック7、ワイルド | 10.2 / 14 | -27% ▲ | 自身に守勢1 | ×1.15 |
 | 護衛線 <br><small>guardian_basic_cover_line</small> | 初期・コモン（guardian_mireille専用） | スキル | 3 | ブロック9 | 10.5 / 21 | -50% ▲ | 自身に護衛1 | ×1.44 |
 | 援護姿勢 <br><small>guardian_common_support_posture</small> | 報酬・コモン（guardian_mireille専用） | スキル | 0 | ブロック3 | 3.5 / 4 | -12% △ |  | ×1.67 |
@@ -97,13 +110,11 @@
 | 要塞化 <br><small>guardian_epic_fortification</small> | 報酬・エピック | パワー | 2 | — | 0 / 21 | （パワー） | 自身に敏捷2 | — |
 | 不落 <br><small>guardian_epic_unfallen</small> | 報酬・エピック（guardian_mireille専用） | スキル | 2 | エナジー+3 | 21 / 21 | +0% |  | ×0.67 |
 
-## タクティシャン（17 枚）
+## タクティシャン（15 枚）
 
 | カード | 区分 | 種別 | コスト | 数値効果 | 点数 / 予算 | ずれ | 要判断の効果 | 強化率 |
 |---|---|---|---|---|---|---|---|---|
 | 攪乱射撃 <br><small>tactician_basic_disrupting_shot</small> | 初期・コモン（tactician_yuno専用） | アタック | 0 | 単体3 | 3 / 4 | -25% △ | disruption1 | ×2.00 |
-| 攻撃の基本 <br><small>universal_basic_attack</small> | 初期・コモン（tactician_yuno専用） | アタック | 1 | 単体 攻撃力×1 | 7 / 7 | +0% |  | ×1.30 |
-| 防御の基本 <br><small>universal_basic_defense</small> | 初期・コモン（tactician_yuno専用） | スキル | 1 | ブロック 守備力×1 | 7 / 7 | +0% |  | ×1.30 |
 | 迎撃伏策 <br><small>tactician_basic_counterplan</small> | 初期・コモン（tactician_yuno専用） | スキル | 2 | ブロック8、ワイルド | 11.3 / 14 | -19% △ | 伏策 | ×1.13 |
 | 反復計画 <br><small>tactician_basic_recursive_plan</small> | 初期・コモン（tactician_yuno専用） | スキル | 3 | — | 0 / 21 | -100% ▲ | 自身にinsight1・自身にcomboCarryover1、再演 | — |
 | 先読み <br><small>tactician_common_foresight</small> | 報酬・コモン | スキル | 1 | エナジー+1 | 7 / 7 | +0% |  | ×2.00 |
@@ -119,13 +130,11 @@
 | 重層防衛 <br><small>tactician_epic_layered_defense</small> | 報酬・エピック | アタック | 2 | 単体10、ブロック10 | 21.7 / 21 | +3% |  | ×1.30 |
 | 計略回収 <br><small>tactician_epic_recover_scheme</small> | 報酬・エピック（tactician_yuno専用） | スキル | 3 | ブロック5、喪失 | 3.8 / 31.5 | -88% ▲ | 除外から回収 | ×1.91 |
 
-## エンハンサー（17 枚）
+## エンハンサー（15 枚）
 
 | カード | 区分 | 種別 | コスト | 数値効果 | 点数 / 予算 | ずれ | 要判断の効果 | 強化率 |
 |---|---|---|---|---|---|---|---|---|
 | 予備調律 <br><small>enhancer_basic_preparation</small> | 初期・コモン（enhancer_lyra専用） | スキル | 0 | ブロック2 | 2.3 / 4 | -42% ▲ | 自身にinsight1 | ×2.00 |
-| 攻撃の基本 <br><small>universal_basic_attack</small> | 初期・コモン（enhancer_lyra専用） | アタック | 1 | 単体 攻撃力×1 | 7 / 7 | +0% |  | ×1.30 |
-| 防御の基本 <br><small>universal_basic_defense</small> | 初期・コモン（enhancer_lyra専用） | スキル | 1 | ブロック 守備力×1 | 7 / 7 | +0% |  | ×1.30 |
 | 自己調律 <br><small>enhancer_basic_self_attunement</small> | 初期・コモン（enhancer_lyra専用） | パワー | 2 | — | 0 / 14 | （パワー） | 自身に元気1・自身に筋力1 | — |
 | 余韻の賛歌 <br><small>enhancer_basic_afterglow_hymn</small> | 初期・コモン（enhancer_lyra専用） | スキル | 3 | ワイルド | 2 / 21 | -90% ▲ | 自身にafterglow1 | ×0.00 |
 | 調律 <br><small>enhancer_common_tuning</small> | 報酬・コモン（enhancer_lyra専用） | スキル | 0 | ブロック3 | 3.5 / 4 | -12% △ | 自身にresonance1 | ×1.67 |
@@ -141,10 +150,12 @@
 | 命綱 <br><small>enhancer_epic_lifeline</small> | 報酬・エピック | スキル | 2 | 喪失 | -2 / 21 | -110% ▲ | 自身にrevive1 | — |
 | 共鳴槽 <br><small>enhancer_epic_resonance_chamber</small> | 報酬・エピック | パワー | 3 | — | 4.7 / 31.5 | （パワー） | [OnTurnStart] ブロック4、[OnTurnStart] 自身にresonance1 | ×1.75 |
 
-## ユニバーサル（24 枚）
+## ユニバーサル（26 枚）
 
 | カード | 区分 | 種別 | コスト | 数値効果 | 点数 / 予算 | ずれ | 要判断の効果 | 強化率 |
 |---|---|---|---|---|---|---|---|---|
+| 攻撃の基本 <br><small>universal_basic_attack</small> | 初期・コモン | アタック | 1 | 単体 攻撃力×1 | 7 / 7 | +0% |  | ×1.30 |
+| 防御の基本 <br><small>universal_basic_defense</small> | 初期・コモン | スキル | 1 | ブロック 守備力×1 | 7 / 7 | +0% |  | ×1.30 |
 | 身構え <br><small>universal_common_brace</small> | 報酬・コモン | スキル | 0 | ブロック3 | 3.5 / 4 | -12% △ |  | ×1.33 |
 | 即応 <br><small>universal_common_immediate_response</small> | 報酬・コモン | スキル | 0 | ブロック2、ワイルド | 4.3 / 4 | +8% |  | ×1.27 |
 | 小突き <br><small>universal_common_jab</small> | 報酬・コモン | アタック | 0 | 単体4 | 4 / 4 | +0% |  | ×1.25 |
@@ -177,6 +188,7 @@
 | カード | クラス | レア度 | コスト | 数値効果 | ずれ |
 |---|---|---|---|---|---|
 | 紅蓮抜刀 | ストライカー | コモン | 0 | 単体3、乗勢2: 2枚引く | +50% |
+| 死出の構え | ストライカー | コモン | 1 | ブロック5、1枚引く | +26% |
 
 ## コスト帯の傾向（アタック・ブロックのカード数）
 
@@ -186,19 +198,19 @@
 
 | クラス | 0 コスト | 1 コスト | 2 コスト | 3 コスト | 4 以上 |
 |---|---|---|---|---|---|
-| ストライカー | 4 | 12 | 8 | 6 | 0 |
-| ガーディアン | 0 | 4 | 1 | 0 | 0 |
-| タクティシャン | 1 | 1 | 2 | 1 | 0 |
-| エンハンサー | 0 | 1 | 0 | 0 | 0 |
-| ユニバーサル | 1 | 3 | 5 | 2 | 0 |
+| ストライカー | 4 | 15 | 12 | 7 | 0 |
+| ガーディアン | 0 | 3 | 1 | 0 | 0 |
+| タクティシャン | 1 | 0 | 2 | 1 | 0 |
+| エンハンサー | 0 | 0 | 0 | 0 | 0 |
+| ユニバーサル | 1 | 4 | 5 | 2 | 0 |
 
 ### ブロック
 
 | クラス | 0 コスト | 1 コスト | 2 コスト | 3 コスト | 4 以上 |
 |---|---|---|---|---|---|
-| ストライカー | 1 | 10 | 4 | 1 | 0 |
-| ガーディアン | 3 | 6 | 1 | 1 | 0 |
-| タクティシャン | 0 | 2 | 3 | 1 | 0 |
-| エンハンサー | 2 | 3 | 1 | 0 | 0 |
-| ユニバーサル | 2 | 4 | 2 | 2 | 0 |
+| ストライカー | 1 | 14 | 4 | 1 | 0 |
+| ガーディアン | 3 | 5 | 1 | 1 | 0 |
+| タクティシャン | 0 | 1 | 3 | 1 | 0 |
+| エンハンサー | 2 | 2 | 1 | 0 | 0 |
+| ユニバーサル | 2 | 5 | 2 | 2 | 0 |
 

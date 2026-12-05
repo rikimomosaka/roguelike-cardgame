@@ -840,7 +840,9 @@ function CharacterTextSection({ label, children }: {
 }
 
 function CharacterAbilityDescription({ text }: { text: string }) {
-  return <CardDesc text={text} compress={false} renderTerm={renderCharacterTerm} />
+  // 戦技などが名前で呼ぶカード（例: 手札に「断絶」を加える）を、ID ではなくカード名で出す。
+  const { names: cardNames } = useCardCatalog()
+  return <CardDesc text={text} cardNames={cardNames} compress={false} renderTerm={renderCharacterTerm} />
 }
 
 function CharacterTermTooltip({ term, children }: {

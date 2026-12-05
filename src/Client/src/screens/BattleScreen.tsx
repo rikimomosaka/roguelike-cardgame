@@ -4079,6 +4079,18 @@ export function BattleScreen({
           continue
         }
 
+        // 代償を払った・現在コンボを 0 に戻された（カース「断絶」）: 頭上に短い文字を出す。演出は待たない。
+        if (ev.kind === 'SacrificePaid' && ev.casterInstanceId) {
+          pushCombatFeedback(ev.casterInstanceId, 'debuff', '代償')
+          i++
+          continue
+        }
+        if (ev.kind === 'ComboReset' && ev.casterInstanceId) {
+          pushCombatFeedback(ev.casterInstanceId, 'debuff', '断絶')
+          i++
+          continue
+        }
+
         // 位相が変わった瞬間は一時的な光を出す（続く間のオーラは state の phase で描く）。
         // カードに能力（双究・刻印など）が付いた: 連続する付与をまとめて手札のカードを白く光らせ、
         // 光が最大（文字が読めない）の間に付与後の見た目（説明文）へ差し替える。
