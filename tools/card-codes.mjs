@@ -87,7 +87,7 @@ function defaultPrefix(json) {
     if (deckUsers(units, json.id).length > 0) return 'MXZ'
     return 'XXN'
   }
-  if (json.poolClass === 'Universal') return kinds.includes('Reward') ? 'UXW' : 'UXV'
+  if (json.poolClass === 'Universal') return kinds.includes('Basic') ? 'UXD' : kinds.includes('Reward') ? 'UXW' : 'UXV'
   const letter = CLASS_LETTER[json.poolClass]
   const owner = eligible.length === 1 ? characterPrefix.get(eligible[0]) : null
   if (kinds.includes('Basic')) return owner ? `${owner}D` : `${letter}XD`
@@ -189,7 +189,8 @@ function prefixLabel(prefix) {
   }
   if (group === 'X') return { H: '呪い', J: '状態異常のカード', N: '持ち主の無い生成カード' }[scope] ?? scope
   const owner = who === 'X' ? CLASS_NAME[group] : (characterName.get(`${group}${who}`) ?? `${group}${who}`)
-  const scopeName = scope === 'D' && who === 'X' ? 'クラスの基本' : SCOPE_NAME[scope] ?? scope
+  // 基本カード（攻撃の基本・防御の基本）は全クラス共通のユニバーサル（UXD、2026-12-05〜）。
+  const scopeName = scope === 'D' && who === 'X' ? (group === 'U' ? '基本（全クラス共通）' : 'クラスの基本') : SCOPE_NAME[scope] ?? scope
   return `${owner} ${scopeName}`
 }
 function quotaFor(prefix) {
@@ -244,7 +245,7 @@ for (const prefix of prefixes) {
     quotaText = String(total)
     diffText = diffs.length ? diffs.join('、') : '一致'
     if (diffs.length) problems.push(`${prefix}: ${diffs.join(', ')}`)
-  } else if ('SGTE'.includes(prefix[0]) && prefix[2] === 'D') {
+  } else if ('SGTEU'.includes(prefix[0]) && prefix[2] === 'D') {
     const want = prefix[1] === 'X' ? BASIC_KINDS : STARTER_KINDS
     quotaText = `${want} 種`
     diffText = list.length === want ? '一致' : `${list.length > want ? '+' : '−'}${Math.abs(list.length - want)} 種`

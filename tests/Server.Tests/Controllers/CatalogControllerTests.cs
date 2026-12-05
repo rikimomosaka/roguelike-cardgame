@@ -28,8 +28,8 @@ public class CatalogControllerTests : IClassFixture<TempDataFactory>
         Assert.Equal(JsonValueKind.Object, body.ValueKind);
 
         // The rebuilt universal basic defense is shared by every character.
-        Assert.True(body.TryGetProperty("striker_basic_defense", out var defend));
-        Assert.Equal("striker_basic_defense", defend.GetProperty("id").GetString());
+        Assert.True(body.TryGetProperty("universal_basic_defense", out var defend));
+        Assert.Equal("universal_basic_defense", defend.GetProperty("id").GetString());
         Assert.Equal("防御の基本", defend.GetProperty("name").GetString());
         Assert.Equal("Skill", defend.GetProperty("cardType").GetString());
         Assert.Equal(0, defend.GetProperty("usesPerTurn").GetInt32());
@@ -48,7 +48,7 @@ public class CatalogControllerTests : IClassFixture<TempDataFactory>
         var res = await client.GetAsync("/api/v1/catalog/cards");
         res.EnsureSuccessStatusCode();
         var body = await res.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.True(body.TryGetProperty("striker_basic_attack", out var strike));
+        Assert.True(body.TryGetProperty("universal_basic_attack", out var strike));
         // 攻撃の基本は使用者の攻撃力を参照する（戦闘外は使用者不明のため変数表示）。
         Assert.Equal("敵単体に[V:X|自身の攻撃力]アタック。", strike.GetProperty("description").GetString());
         // upgraded: 攻撃力の 1.5 倍
@@ -63,7 +63,7 @@ public class CatalogControllerTests : IClassFixture<TempDataFactory>
         var res = await client.GetAsync("/api/v1/catalog/cards");
         res.EnsureSuccessStatusCode();
         var body = await res.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.True(body.TryGetProperty("striker_basic_defense", out var defend));
+        Assert.True(body.TryGetProperty("universal_basic_defense", out var defend));
         Assert.Equal("自身に[V:X|自身の守備力]ブロック。", defend.GetProperty("description").GetString());
     }
 

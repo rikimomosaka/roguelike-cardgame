@@ -38,8 +38,8 @@ public class RunStateFactoryTests
         Assert.Equal(70, state.MaxHp);
         Assert.Equal(99, state.Gold);
         Assert.Equal(10, state.Deck.Length);
-        Assert.Equal(2, state.Deck.Count(ci => ci.Id == "striker_basic_attack"));
-        Assert.Equal(2, state.Deck.Count(ci => ci.Id == "striker_basic_defense"));
+        Assert.Equal(2, state.Deck.Count(ci => ci.Id == "universal_basic_attack"));
+        Assert.Equal(2, state.Deck.Count(ci => ci.Id == "universal_basic_defense"));
         // 2026-11-29: セラの初期デッキ（0→1→2→3 コストの攻撃列と、防御の基本とは別の防御 1 枚）。
         Assert.Equal(1, state.Deck.Count(ci => ci.Id == "striker_basic_quickdraw"));
         Assert.Equal(1, state.Deck.Count(ci => ci.Id == "striker_basic_parry"));

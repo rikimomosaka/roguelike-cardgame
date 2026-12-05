@@ -48,7 +48,7 @@
     {
       "id": "ultimate",
       "name": "残光乱舞",
-      "comboGaugeCost": 5,
+      "comboGaugeCost": 6,
       "oncePerTurn": false,
       "description": "自身に残光1を付与する。",
       "effects": [
@@ -67,10 +67,10 @@
   ],
   "deck": [
     "striker_basic_quickdraw",
-    "striker_basic_attack",
-    "striker_basic_attack",
-    "striker_basic_defense",
-    "striker_basic_defense",
+    "universal_basic_attack",
+    "universal_basic_attack",
+    "universal_basic_defense",
+    "universal_basic_defense",
     "striker_basic_parry",
     "striker_basic_step",
     "striker_basic_kesa_slash",

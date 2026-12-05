@@ -61,7 +61,7 @@ public class TutorialControllerTests : IClassFixture<TempDataFactory>
             .Select(card => card.GetProperty("cardDefinitionId").GetString())
             .ToArray();
         Assert.Equal(
-            new[] { "universal_common_jab", "striker_basic_attack", "universal_common_heavy_strike", "striker_basic_defense", "striker_basic_defense" },
+            new[] { "universal_common_jab", "universal_basic_attack", "universal_common_heavy_strike", "universal_basic_defense", "universal_basic_defense" },
             hand);
 
         // チュートリアルの戦闘は finalize しない。

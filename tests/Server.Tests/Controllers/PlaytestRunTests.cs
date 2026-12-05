@@ -61,7 +61,7 @@ public class PlaytestRunTests : IClassFixture<TempDataFactory>
         Assert.Equal("tutorial_tsukasa", run.GetProperty("characterId").GetString());
         var deck = run.GetProperty("deck").EnumerateArray().Select(card => card.GetProperty("id").GetString()).ToList();
         // つかさの初期デッキ（攻撃の基本など）に、レジェンダリーが 1 枚ずつ全部入る（専用の 2 枚も）。
-        Assert.Contains("striker_basic_attack", deck);
+        Assert.Contains("universal_basic_attack", deck);
         foreach (var legendary in new[]
                  {
                      "striker_legend_peerless", "guardian_legend_bastion", "tactician_legend_stratagem",

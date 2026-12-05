@@ -100,9 +100,10 @@ roguelike-cardgame/
 - **ストライカーのキャラ構成・カードプール**（2026-11-27 相談開始、未承認）: [docs/proposed-striker-roster.md](docs/proposed-striker-roster.md)。カードは当面設計だけ。
 - **カードの管理番号と枠の定数**（2026-12-05〜）: [docs/current-card-code-spec.md](docs/current-card-code-spec.md)。カードは内部の ID（今までどおり）のほかに管理番号（例 `SXWCA01` = 所属 3 文字 + レアリティ + タイプ + 連番 2 桁）を持つ。
   カードを足した・消した・レアリティやタイプを変えた後は `node tools/card-codes.mjs` を実行する（番号と一覧表 [docs/current-card-pool-list.md](docs/current-card-pool-list.md) を作り直す。しないと Core のテストが落ちる）。
-  枠の定数は全クラス共通（汎用 18・共有 6・専用 6、初期デッキは基本 2 種 + 固有 5 種）。足りないカードはストライカーから作り、その後に 3 人目のストライカーを作る。
+  枠の定数は全クラス共通（汎用 18・共有 6・専用 6、初期デッキは基本 2 種 + 固有 5 種）。
+  「攻撃の基本」「防御の基本」は全クラス共通のユニバーサルの 2 枚（`universal_basic_attack`・`universal_basic_defense`、番号 `UXD`。2026-12-05 にクラスごとの 8 枚をまとめた。絵は遊ぶキャラごとの絵違い。古いセーブの ID は読み込む時に読み替える）。足りないカードはストライカーから作り、その後に 3 人目のストライカーを作る。
 - **チュートリアル**（2026-12-01〜、実装中）: 台本 [docs/proposed-tutorial-script.md](docs/proposed-tutorial-script.md)（データは `src/Client/src/dialogue/scripts/tutorialBattle.ts`）。
-  案内役は歌言つかさ（`tutorial_tsukasa`、非表示のチュートリアル専用ストライカー）。実装順: ①戦闘キャラ（済）②会話ウインドウ（済）③チュートリアルの戦闘 ④入口・済みの記録（どちらも済、[docs/current-tutorial-spec.md](docs/current-tutorial-spec.md)）。
+  案内役は歌言つかさ（`tutorial_tsukasa`、非表示のチュートリアル専用ストライカー）。デッキはユニバーサルのカードだけで組む（特定のキャラのカードを使わない）。ポーションの使い方も教える（2026-12-05〜）。実装順: ①戦闘キャラ（済）②会話ウインドウ（済）③チュートリアルの戦闘 ④入口・済みの記録（どちらも済、[docs/current-tutorial-spec.md](docs/current-tutorial-spec.md)）。
   会話ウインドウは [docs/current-dialogue-spec.md](docs/current-dialogue-spec.md)（`useDialogue().play` でどの画面からでも出す。確認は `?dev=dialogue`）。立ち絵は `art/source/standing/`（表情差分は仮置き）。
 - **エナジー**: ターン開始時は規定値まで回復（足し算ではない、2026-11-27〜）。[docs/current-energy-spec.md](docs/current-energy-spec.md)。
 - **イベント**（2026-11-29 拡張）: 効果・条件・保留選択・多段・確率・戦闘開始は [docs/current-events.md](docs/current-events.md)。

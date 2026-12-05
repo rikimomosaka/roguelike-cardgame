@@ -96,8 +96,8 @@ public class DevCardsControllerTests : IClassFixture<DevWebApplicationFactory>
         foreach (var entry in body.EnumerateArray())
         {
             var id = entry.GetProperty("id").GetString();
-            if (id == "striker_basic_attack") foundStrike = true;
-            if (id == "striker_basic_defense") foundDefend = true;
+            if (id == "universal_basic_attack") foundStrike = true;
+            if (id == "universal_basic_defense") foundDefend = true;
 
             // 各 entry が activeVersion / versions[] を持つこと。
             Assert.True(entry.TryGetProperty("activeVersion", out _));
@@ -105,7 +105,7 @@ public class DevCardsControllerTests : IClassFixture<DevWebApplicationFactory>
             Assert.Equal(JsonValueKind.Array, versions.ValueKind);
             Assert.True(versions.GetArrayLength() >= 1);
         }
-        Assert.True(foundStrike, "striker_basic_attack not found in /api/dev/cards");
+        Assert.True(foundStrike, "universal_basic_attack not found in /api/dev/cards");
         Assert.True(foundDefend, "defend not found in /api/dev/cards");
     }
 

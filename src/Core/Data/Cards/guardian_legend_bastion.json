@@ -15,7 +15,7 @@
       "spec": {
         "rarity": 4,
         "cardType": "Skill",
-        "cost": 3,
+        "cost": 2,
         "effects": [
           {
             "action": "block",
@@ -25,22 +25,44 @@
           {
             "action": "buff",
             "scope": "self",
-            "name": "fortify",
-            "amount": 10
+            "statusChanges": [
+              {
+                "name": "fortify",
+                "amount": 15
+              },
+              {
+                "name": "resistance",
+                "amount": 1
+              }
+            ]
           }
         ],
         "upgradedEffects": [
           {
             "action": "block",
             "scope": "self",
-            "amount": 38
+            "amount": 40
           },
           {
             "action": "buff",
             "scope": "self",
-            "name": "fortify",
-            "amount": 14
+            "statusChanges": [
+              {
+                "name": "fortify",
+                "amount": 20
+              },
+              {
+                "name": "resistance",
+                "amount": 1
+              }
+            ]
           }
+        ],
+        "keywords": [
+          "wait"
+        ],
+        "upgradedKeywords": [
+          "wait"
         ]
       }
     }

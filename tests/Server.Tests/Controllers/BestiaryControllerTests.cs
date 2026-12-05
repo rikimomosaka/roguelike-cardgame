@@ -103,7 +103,7 @@ public class BestiaryControllerTests : IClassFixture<TempDataFactory>
         Assert.Equal("残光の軌跡", player.TraitName);
         Assert.Contains("[S:afterimage]", player.TraitEffects);
         Assert.Equal(10, player.Deck!.Count);
-        Assert.Contains("striker_basic_attack", player.Deck);
+        Assert.Contains("universal_basic_attack", player.Deck);
         Assert.Contains(player.Actions, action => action.Category == "戦技");
         Assert.Contains(player.Actions, action => action.Category == "奥義");
         Assert.False(string.IsNullOrWhiteSpace(player.Description));
@@ -130,7 +130,7 @@ public class BestiaryControllerTests : IClassFixture<TempDataFactory>
         // 敵専用のカードはカードの一覧に並べない。呪い・基本カードは並べる（画面側で絞り込む）。
         Assert.DoesNotContain(dto.AllKnownCardBaseIds, id => id.StartsWith("enemy_", StringComparison.Ordinal));
         Assert.Contains("curse_brand", dto.AllKnownCardBaseIds);
-        Assert.Contains("guardian_basic_attack", dto.AllKnownCardBaseIds);
+        Assert.Contains("universal_basic_attack", dto.AllKnownCardBaseIds);
         for (int i = 1; i < dto.AllKnownCardBaseIds.Count; i++)
             Assert.True(string.CompareOrdinal(dto.AllKnownCardBaseIds[i - 1], dto.AllKnownCardBaseIds[i]) <= 0);
     }

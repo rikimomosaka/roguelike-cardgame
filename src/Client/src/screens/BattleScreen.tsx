@@ -5125,6 +5125,8 @@ export function BattleScreen({
   }
 
   async function handleUsePotion(potionIndex: number) {
+    const usedPotionId = state?.potions[potionIndex] ?? ''
+    if (tutorialRef.current && !tutorialRef.current.allow({ kind: 'potion', potionId: usedPotionId })) return
     await withBusy(async () => {
       const commandParticipant = state ? findPrimaryParticipant(state) : null
       const resp = await consumeBattlePotion(accountId, {
@@ -5242,6 +5244,8 @@ export function BattleScreen({
   /** ポーションの「使う」。対象を取るものは、相手をクリックするまで狙う。 */
   function handleRequestPotion(potionIndex: number) {
     const potionId = displayedState.potions[potionIndex]
+    // チュートリアル: 今使うポーションでなければ、狙い始める前に止める（合っていても、まだ「操作した」ことにはしない）。
+    if (potionId && tutorialRef.current && !tutorialRef.current.allow({ kind: 'potion', potionId }, true)) return
     const side = potionId ? potionCatalog?.[potionId]?.targetSide ?? null : null
     if (!potionId || !side) {
       void handleUsePotion(potionIndex)
@@ -5273,6 +5277,7 @@ export function BattleScreen({
     const potionId = displayedState.potions[potionIndex]
     const root = battleScreenRef.current
     if (!potionId || !root) return
+    if (tutorialRef.current && !tutorialRef.current.allow({ kind: 'potion', potionId }, true)) return
     const side = potionCatalog?.[potionId]?.targetSide ?? null
     const slotEl = root.querySelectorAll<HTMLElement>('.topbar__potions .potion-slot')[potionIndex] ?? null
     const slotRect = slotEl?.getBoundingClientRect()

@@ -153,8 +153,8 @@ public sealed class ShionPhaseCharacterTests
     public void Calm_turn_end_augments_only_one_attack_in_hand()
     {
         var state = ShionState(ActorPhase.Calm, 0,
-            Card("striker_basic_attack", "a1"), Card("striker_basic_attack", "a2"),
-            Card("striker_basic_attack", "a3"), Card("striker_basic_defense", "d1"));
+            Card("universal_basic_attack", "a1"), Card("universal_basic_attack", "a2"),
+            Card("universal_basic_attack", "a3"), Card("universal_basic_defense", "d1"));
 
         var (_, events) = TurnEndProcessor.Process(state, Rng(), Catalog);
 
@@ -164,8 +164,8 @@ public sealed class ShionPhaseCharacterTests
     [Fact]
     public void Calm_turn_end_skips_attacks_that_already_have_bipolar()
     {
-        var marked = Card("striker_basic_attack", "a1").AddKeyword("bipolar", 1);
-        var state = ShionState(ActorPhase.Calm, 0, marked, Card("striker_basic_attack", "a2"));
+        var marked = Card("universal_basic_attack", "a1").AddKeyword("bipolar", 1);
+        var state = ShionState(ActorPhase.Calm, 0, marked, Card("universal_basic_attack", "a2"));
 
         var (after, events) = TurnEndProcessor.Process(state, Rng(), Catalog);
 
@@ -194,7 +194,7 @@ public sealed class ShionPhaseCharacterTests
     // ---- 奥義「両極拳」: ゲージ 7。どの位相でも 10 ブロック、静・動なら追加の効果 ----
 
     private static readonly ImmutableArray<BattleCardInstance> FiveDraws =
-        Enumerable.Range(0, 5).Select(i => Card("striker_basic_attack", $"p{i}")).ToImmutableArray();
+        Enumerable.Range(0, 5).Select(i => Card("universal_basic_attack", $"p{i}")).ToImmutableArray();
 
     [Fact]
     public void Ultimate_without_phase_only_blocks()

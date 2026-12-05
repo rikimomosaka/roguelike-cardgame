@@ -165,8 +165,8 @@ public sealed class BattleControllerComboSkillTests : IClassFixture<TempDataFact
             {
                 State = session.State with
                 {
-                    // セラの奥義（残光乱舞）はゲージ 5（2026-11-29）。
-                    ComboGauge = 5,
+                    // セラの奥義（残光乱舞）はゲージ 6（2026-12-05）。
+                    ComboGauge = 6,
                 },
             });
 
@@ -180,7 +180,7 @@ public sealed class BattleControllerComboSkillTests : IClassFixture<TempDataFact
             Assert.Equal(handBefore, body.State.Hand.Count);
             Assert.Contains(body.Steps, step =>
                 step.Event.Kind == "UseCharacterSkill" &&
-                step.Event.Amount == 5 &&
+                step.Event.Amount == 6 &&
                 step.Event.Note == "ultimate");
 
             Assert.True(store.TryGet(accountId, out var updatedSession));

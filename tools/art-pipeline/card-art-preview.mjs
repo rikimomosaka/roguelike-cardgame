@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // カードイラストを実際の枠（所属の枠 → マスクで切った絵 → 種類の枠）に重ねた確認画像を作る。
 //   node tools/art-pipeline/card-art-preview.mjs --out art-work/review/cards.png [--scale 2] [--cols 6] id:type:affiliation:file ...
-//   例: striker_basic_attack:attack:striker:art-work/cards/striker_basic_attack_1.png
+//   例: universal_basic_attack__default:attack:striker:art-work/cards/universal_basic_attack__default_1.png
 // file を省くと src/Client/public/assets/cards/art/<id>.png を使う。
 import { readPng, writePng, createImage, checker, blit } from './png.mjs'
 

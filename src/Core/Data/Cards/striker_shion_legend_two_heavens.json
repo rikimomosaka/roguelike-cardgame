@@ -18,18 +18,63 @@
         "cost": 3,
         "effects": [
           {
+            "action": "setPhase",
+            "scope": "self",
+            "name": "motion",
+            "amount": 0
+          },
+          {
             "action": "attack",
-            "scope": "all",
+            "scope": "single",
             "side": "enemy",
             "amount": 22
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "statusChanges": [
+              {
+                "name": "barrier",
+                "amount": 1
+              }
+            ]
           }
         ],
         "upgradedEffects": [
           {
+            "action": "setPhase",
+            "scope": "self",
+            "name": "motion",
+            "amount": 0
+          },
+          {
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 29
+            "amount": 22
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "statusChanges": [
+              {
+                "name": "barrier",
+                "amount": 1
+              }
+            ]
+          }
+        ],
+        "upgradedKeywords": [
+          "bipolar"
+        ],
+        "upgradedAbilities": [
+          {
+            "type": "finisher"
+          }
+        ],
+        "abilities": [
+          {
+            "type": "finisher"
           }
         ]
       }

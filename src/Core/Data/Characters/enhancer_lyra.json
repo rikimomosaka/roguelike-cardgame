@@ -75,10 +75,10 @@
     }
   ],
   "deck": [
-    "enhancer_basic_attack",
-    "enhancer_basic_attack",
-    "enhancer_basic_defense",
-    "enhancer_basic_defense",
+    "universal_basic_attack",
+    "universal_basic_attack",
+    "universal_basic_defense",
+    "universal_basic_defense",
     "enhancer_basic_preparation",
     "enhancer_basic_preparation",
     "enhancer_basic_self_attunement",

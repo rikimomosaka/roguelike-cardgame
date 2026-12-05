@@ -10,7 +10,6 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 |---|---|---|---|---|
 | `S1D` | 残光剣士セラ 初期デッキ | 5 | 5 種 | 一致 |
 | `S2D` | 転相拳士シオン 初期デッキ | 5 | 5 種 | 一致 |
-| `SXD` | ストライカー クラスの基本 | 2 | 2 種 | 一致 |
 | `SXW` | ストライカー 汎用 | 22 | 18 | コモンS +3、レアA +1 |
 | `S1K` | 残光剣士セラ 共有 | 6 | 6 | 一致 |
 | `S2K` | 転相拳士シオン 共有 | 6 | 6 | 一致 |
@@ -18,20 +17,18 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `S2P` | 転相拳士シオン 専用 | 6 | 6 | 一致 |
 | `SXV` | ストライカー イベント限定 | 3 | – | – |
 | `G1D` | 鉄衛騎士ミレイユ 初期デッキ | 3 | 5 種 | −2 種 |
-| `GXD` | ガーディアン クラスの基本 | 2 | 2 種 | 一致 |
 | `GXW` | ガーディアン 汎用 | 9 | 18 | コモンA −2、コモンS −3、レアA −2、レアP −1、エピックP −1 |
 | `G1P` | 鉄衛騎士ミレイユ 専用 | 3 | 6 | コモンA −1、レアA −1、エピックA −1 |
 | `GXV` | ガーディアン イベント限定 | 1 | – | – |
 | `T1D` | 作戦参謀ユノ 初期デッキ | 3 | 5 種 | −2 種 |
-| `TXD` | タクティシャン クラスの基本 | 2 | 2 種 | 一致 |
 | `TXW` | タクティシャン 汎用 | 9 | 18 | コモンA −4、コモンS −1、レアA −2、レアS −1、エピックS +1、エピックP −2 |
 | `T1P` | 作戦参謀ユノ 専用 | 3 | 6 | コモンA −1、レアA −1、エピックA −1 |
 | `TXV` | タクティシャン イベント限定 | 1 | – | – |
 | `E1D` | 調律師リラ 初期デッキ | 3 | 5 種 | −2 種 |
-| `EXD` | エンハンサー クラスの基本 | 2 | 2 種 | 一致 |
 | `EXW` | エンハンサー 汎用 | 9 | 18 | コモンA −4、コモンS −1、レアA −3、レアS +1、レアP −1、エピックA −1、エピックS +1、エピックP −1 |
 | `E1P` | 調律師リラ 専用 | 3 | 6 | コモンA −1、レアA −1、エピックA −1 |
 | `EXV` | エンハンサー イベント限定 | 1 | – | – |
+| `UXD` | ユニバーサル 基本（全クラス共通） | 2 | 2 種 | 一致 |
 | `UXW` | ユニバーサル 汎用 | 24 | 24 | エピックA −1、エピックS +1 |
 | `UXV` | ユニバーサル イベント限定 | 2 | – | – |
 | `XXH` | 呪い | 8 | – | – |
@@ -69,13 +66,6 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `S2DCA03` | 崩拳 | 2 | `striker_basic_crushing_fist` |
 | `S2DCA04` | 双掌打 | 3 | `striker_basic_twin_palm` |
 | `S2DCS01` | 静の型 | 1 | `striker_basic_calm_form` |
-
-## `SXD` ストライカー クラスの基本（2）
-
-| 管理番号 | 名前 | コスト | 内部の ID |
-|---|---|---|---|
-| `SXDCA01` | 攻撃の基本 | 1 | `striker_basic_attack` |
-| `SXDCS01` | 防御の基本 | 1 | `striker_basic_defense` |
 
 ## `SXW` ストライカー 汎用（22）
 
@@ -152,7 +142,7 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
-| `SXVLA01` | 天下無双 | 3 | `striker_legend_peerless` |
+| `SXVLA01` | 天下無双 | 2 | `striker_legend_peerless` |
 | `SXVLA02` | 緋天一閃 | 3 | `striker_sera_legend_crimson_heaven` |
 | `SXVLA03` | 双龍天翔 | 3 | `striker_shion_legend_two_heavens` |
 
@@ -163,13 +153,6 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `G1DCS01` | 足固め | 0 | `guardian_basic_foothold` |
 | `G1DCS02` | 守勢構え | 2 | `guardian_basic_defensive_form` |
 | `G1DCS03` | 護衛線 | 3 | `guardian_basic_cover_line` |
-
-## `GXD` ガーディアン クラスの基本（2）
-
-| 管理番号 | 名前 | コスト | 内部の ID |
-|---|---|---|---|
-| `GXDCA01` | 攻撃の基本 | 1 | `guardian_basic_attack` |
-| `GXDCS01` | 防御の基本 | 1 | `guardian_basic_defense` |
 
 ## `GXW` ガーディアン 汎用（9）
 
@@ -197,7 +180,7 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
-| `GXVLS01` | 不落の城塞 | 3 | `guardian_legend_bastion` |
+| `GXVLS01` | 不落の城塞 | 2 | `guardian_legend_bastion` |
 
 ## `T1D` 作戦参謀ユノ 初期デッキ（3）
 
@@ -206,13 +189,6 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `T1DCA01` | 攪乱射撃 | 0 | `tactician_basic_disrupting_shot` |
 | `T1DCS01` | 迎撃伏策 | 2 | `tactician_basic_counterplan` |
 | `T1DCS02` | 反復計画 | 3 | `tactician_basic_recursive_plan` |
-
-## `TXD` タクティシャン クラスの基本（2）
-
-| 管理番号 | 名前 | コスト | 内部の ID |
-|---|---|---|---|
-| `TXDCA01` | 攻撃の基本 | 1 | `tactician_basic_attack` |
-| `TXDCS01` | 防御の基本 | 1 | `tactician_basic_defense` |
 
 ## `TXW` タクティシャン 汎用（9）
 
@@ -240,7 +216,7 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
-| `TXVLS01` | 神算鬼謀 | 1 | `tactician_legend_stratagem` |
+| `TXVLS01` | 神算鬼謀 | 0 | `tactician_legend_stratagem` |
 
 ## `E1D` 調律師リラ 初期デッキ（3）
 
@@ -249,13 +225,6 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `E1DCS01` | 予備調律 | 0 | `enhancer_basic_preparation` |
 | `E1DCS02` | 余韻の賛歌 | 3 | `enhancer_basic_afterglow_hymn` |
 | `E1DCP01` | 自己調律 | 2 | `enhancer_basic_self_attunement` |
-
-## `EXD` エンハンサー クラスの基本（2）
-
-| 管理番号 | 名前 | コスト | 内部の ID |
-|---|---|---|---|
-| `EXDCA01` | 攻撃の基本 | 1 | `enhancer_basic_attack` |
-| `EXDCS01` | 防御の基本 | 1 | `enhancer_basic_defense` |
 
 ## `EXW` エンハンサー 汎用（9）
 
@@ -283,7 +252,14 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
-| `EXVLP01` | 天上の讃歌 | 3 | `enhancer_legend_hymn` |
+| `EXVLP01` | 天上の讃歌 | 1 | `enhancer_legend_hymn` |
+
+## `UXD` ユニバーサル 基本（全クラス共通）（2）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `UXDCA01` | 攻撃の基本 | 1 | `universal_basic_attack` |
+| `UXDCS01` | 防御の基本 | 1 | `universal_basic_defense` |
 
 ## `UXW` ユニバーサル 汎用（24）
 
@@ -319,7 +295,7 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `UXVCU01` | ウィスプ | 3 | `starter_summon_3` |
-| `UXVLA01` | 黄金の夜明け | 2 | `universal_legend_golden_dawn` |
+| `UXVLS01` | 黄金の夜明け | 1 | `universal_legend_golden_dawn` |
 
 ## `XXH` 呪い（8）
 

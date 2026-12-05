@@ -187,8 +187,8 @@ describe('立ち絵の配置', () => {
 })
 
 describe('チュートリアルの台本', () => {
-  it('台本の表の全行（52 行）と、行の範囲からのシーンを持つ', () => {
-    expect(TUTORIAL_BATTLE_ROWS).toHaveLength(52)
+  it('台本の表の全行（55 行）と、行の範囲からのシーンを持つ', () => {
+    expect(TUTORIAL_BATTLE_ROWS).toHaveLength(55)
     const intro = tutorialScene('0-1', '0-4')
     expect(intro.lines).toHaveLength(4)
     expect(intro.cast.center?.id).toBe('tsukasa')

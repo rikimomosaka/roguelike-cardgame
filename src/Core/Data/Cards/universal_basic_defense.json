@@ -1,16 +1,13 @@
 {
-  "id": "striker_basic_attack",
-  "code": "SXDCA01",
-  "name": "攻撃の基本",
+  "id": "universal_basic_defense",
+  "code": "UXDCS01",
+  "name": "防御の基本",
   "displayName": null,
   "poolKinds": [
     "Basic"
   ],
-  "poolClass": "Striker",
-  "eligibleCharacterIds": [
-    "default",
-    "striker_shion"
-  ],
+  "poolClass": "Universal",
+  "eligibleCharacterIds": [],
   "activeVersion": "v1",
   "versions": [
     {
@@ -19,24 +16,22 @@
       "label": "approved-v2",
       "spec": {
         "rarity": 1,
-        "cardType": "Attack",
+        "cardType": "Skill",
         "cost": 1,
         "effects": [
           {
-            "action": "attack",
-            "scope": "single",
-            "side": "enemy",
+            "action": "block",
+            "scope": "self",
             "amount": 0,
-            "amountSource": "selfAttack"
+            "amountSource": "selfDefense"
           }
         ],
         "upgradedEffects": [
           {
-            "action": "attack",
-            "scope": "single",
-            "side": "enemy",
+            "action": "block",
+            "scope": "self",
             "amount": 0,
-            "amountSource": "selfAttack",
+            "amountSource": "selfDefense",
             "amountScalePercent": 130
           }
         ]

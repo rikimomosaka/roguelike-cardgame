@@ -17,25 +17,62 @@ public static class RetiredCards
         KeyValuePair.Create("defend", "防御"),
     });
 
+    /// <summary>
+    /// ID を付け替えたカード（2026-12-05）。「攻撃の基本」「防御の基本」はクラスごとに同じ内容の 4 枚があったのを、
+    /// ユニバーサルの 1 枚ずつにまとめた。古いセーブでは、どこに出てきても新しい ID に読み替える。
+    /// </summary>
+    public static readonly ImmutableDictionary<string, string> Renamed = ImmutableDictionary.CreateRange(
+        new[] { "striker", "guardian", "tactician", "enhancer" }.SelectMany(prefix => new[]
+        {
+            KeyValuePair.Create($"{prefix}_basic_attack", BasicAttackId),
+            KeyValuePair.Create($"{prefix}_basic_defense", BasicDefenseId),
+        }));
+
+    public const string BasicAttackId = "universal_basic_attack";
+    public const string BasicDefenseId = "universal_basic_defense";
+
     public static bool IsRetired(string cardId) => Names.ContainsKey(cardId);
 
     /// <summary>
-    /// 置き換え先のカード ID（null は取り除く）。ストライク・防御は、そのキャラのクラスの「攻撃の基本」「防御の基本」にする。
+    /// 置き換え先のカード ID（null は取り除く）。ストライク・防御は「攻撃の基本」「防御の基本」にする。
     /// </summary>
     public static string? Replacement(string cardId, string? characterId) => cardId switch
     {
-        "strike" => $"{ClassPrefix(characterId)}_basic_attack",
-        "defend" => $"{ClassPrefix(characterId)}_basic_defense",
-        _ => null,
+        "strike" => BasicAttackId,
+        "defend" => BasicDefenseId,
+        _ => Renamed.GetValueOrDefault(cardId),
     };
 
-    /// <summary>キャラ ID からクラスの接頭辞（striker / guardian / tactician / enhancer）。分からなければ striker。</summary>
-    private static string ClassPrefix(string? characterId)
+    /// <summary>付け替えた ID を、JSON のどこにあっても（デッキ・進行中の戦闘の山・報酬の候補など）新しい ID にする。</summary>
+    private static bool RenameEverywhere(JsonNode? node)
     {
-        if (string.IsNullOrEmpty(characterId)) return "striker";
-        foreach (var prefix in new[] { "striker", "guardian", "tactician", "enhancer" })
-            if (characterId.StartsWith(prefix + "_", StringComparison.Ordinal)) return prefix;
-        return "striker";
+        bool changed = false;
+        switch (node)
+        {
+            case JsonObject obj:
+                foreach (var key in obj.Select(pair => pair.Key).ToList())
+                {
+                    if (obj[key] is JsonValue value && value.TryGetValue<string>(out var text) && Renamed.TryGetValue(text, out var renamed))
+                    {
+                        obj[key] = renamed;
+                        changed = true;
+                    }
+                    else changed |= RenameEverywhere(obj[key]);
+                }
+                break;
+            case JsonArray array:
+                for (int i = 0; i < array.Count; i++)
+                {
+                    if (array[i] is JsonValue value && value.TryGetValue<string>(out var text) && Renamed.TryGetValue(text, out var renamed))
+                    {
+                        array[i] = renamed;
+                        changed = true;
+                    }
+                    else changed |= RenameEverywhere(array[i]);
+                }
+                break;
+        }
+        return changed;
     }
 
     /// <summary>
@@ -44,7 +81,7 @@ public static class RetiredCards
     /// </summary>
     public static bool SanitizeRunJson(JsonObject run)
     {
-        bool changed = false;
+        bool changed = RenameEverywhere(run);
         string? hostCharacter = run["characterId"]?.GetValue<string>();
         changed |= SanitizeDeck(run["deck"] as JsonArray, hostCharacter);
         changed |= RemoveIds(run["seenCardBaseIds"] as JsonArray);
@@ -62,7 +99,7 @@ public static class RetiredCards
             for (int i = 0; i < choices.Count; i++)
             {
                 if (choices[i]?.GetValue<string>() is not { } id || !IsRetired(id)) continue;
-                choices[i] = Replacement(id, hostCharacter) ?? $"{ClassPrefix(hostCharacter)}_basic_attack";
+                choices[i] = Replacement(id, hostCharacter) ?? BasicAttackId;
                 changed = true;
             }
         }

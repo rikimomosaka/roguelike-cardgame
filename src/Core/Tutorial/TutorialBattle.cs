@@ -19,6 +19,8 @@ public static class TutorialBattle
     public const string CharacterId = "tutorial_tsukasa";
     public const string EncounterId = "enc_e_hobgoblin";
     public const string EnemyId = "hobgoblin";
+    /// <summary>最初から 1 つ持っているポーション（3 ターン目に使い方を教える。2026-12-05）。</summary>
+    public const string PotionId = "health_potion";
 
     /// <summary>
     /// ホブゴブリンが引く順番（1 ターン 2 枚）。
@@ -54,6 +56,7 @@ public static class TutorialBattle
             nowUtc,
             characterId: CharacterId,
             runId: "tutorial");
+        if (run.Potions.Length > 0) run = run with { Potions = run.Potions.SetItem(0, PotionId) };
         return BattlePlaceholder.StartEncounter(run, EncounterId, catalog);
     }
 }

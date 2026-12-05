@@ -17,7 +17,7 @@ describe('チュートリアルの台本と操作待ち', () => {
 
   it('戦闘の部分（1-1〜3-7）は帯のある行で区切られ、最後は READY で終わる', () => {
     const segments = tutorialSegments('1-1', '3-7')
-    expect(segments).toHaveLength(19)
+    expect(segments).toHaveLength(20)
     expect(segments.every(segment => segment.wait !== null)).toBe(true)
     expect(segments[segments.length - 1].wait?.kind).toBe('ready')
     expect(segments[0].rows.map(row => row.id)).toEqual(['1-1', '1-2', '1-3', '1-4', '1-5'])
@@ -28,7 +28,7 @@ describe('チュートリアルの台本と操作待ち', () => {
       .filter(row => row.focus && !focusSelector(row.focus))
       .map(row => `${row.id}: ${row.focus}`)
     expect(missing).toEqual([])
-    expect(focusSelector('手札の防御の基本（2 枚目）')).toBe('.hand [data-card-def="striker_basic_defense"]')
+    expect(focusSelector('手札の防御の基本（2 枚目）')).toBe('.hand [data-card-def="universal_basic_defense"]')
   })
 
   it('指示以外の操作への反応（§6.5）', () => {
@@ -66,5 +66,14 @@ describe('チュートリアルの台本と操作待ち', () => {
       .toBe('今回は戦技の出番はもう終わり！ 今は「小突き」を使ってみて。')
     expect(tutorialReaction(jab3, 'ultimate', { mistakesHere: 0, mistakesTotal: 0, skillLater: true }).text)
       .toBe('それはもうちょっと後で使うよ。')
+  })
+  it('ポーションの使い方（3-0b）: ヘルスポーションを待ち、ほかの操作には一言返す。ポーションの枠に注目する', () => {
+    const wait = TUTORIAL_WAITS['3-0b']
+    expect(wait).toEqual({ kind: 'potion', potionId: 'health_potion', label: 'ヘルスポーション' })
+    const first = { mistakesHere: 0, mistakesTotal: 0, skillLater: true }
+    expect(tutorialReaction(wait, 'card', first).text).toContain('画面の上のポーション')
+    expect(tutorialReaction(TUTORIAL_WAITS['1-5'], 'potion', first).text).toBe('ポーションはまだ取っておこう！ 今は「小突き」を使ってみて。')
+    expect(focusSelector('ポーション')).toBe('.topbar__potions .potion-slot:not(.potion-slot--empty)')
+    expect(focusSelector('手札の即応')).toBe('.hand [data-card-def="universal_common_immediate_response"]')
   })
 })

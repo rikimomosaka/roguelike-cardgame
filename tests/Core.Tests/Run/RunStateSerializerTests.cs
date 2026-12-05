@@ -85,9 +85,9 @@ public class RunStateSerializerTests
         Assert.Equal(RunState.CurrentSchemaVersion, loaded.SchemaVersion);
         Assert.Equal(2, loaded.Deck.Length);
         // 削除したストライク・防御（2026-12-02）は、キャラのクラスの基本カードに置き換わる（セーブは壊れない）。
-        Assert.Equal("striker_basic_attack", loaded.Deck[0].Id);
+        Assert.Equal("universal_basic_attack", loaded.Deck[0].Id);
         Assert.False(loaded.Deck[0].Upgraded);
-        Assert.Equal("striker_basic_defense", loaded.Deck[1].Id);
+        Assert.Equal("universal_basic_defense", loaded.Deck[1].Id);
         Assert.All(loaded.PartyMembers, member => Assert.DoesNotContain(member.Deck, card => card.Id is "strike" or "defend"));
         Assert.Null(loaded.ActiveMerchant);
         Assert.Null(loaded.ActiveEvent);
@@ -105,9 +105,9 @@ public class RunStateSerializerTests
                 new RoguelikeCardGame.Core.Cards.CardInstance("defend", Upgraded: false)),
         });
         var loaded = RunStateSerializer.Deserialize(json);
-        Assert.Equal("guardian_basic_attack", loaded.Deck[0].Id);
+        Assert.Equal("universal_basic_attack", loaded.Deck[0].Id);
         Assert.True(loaded.Deck[0].Upgraded);
-        Assert.Equal("guardian_basic_defense", loaded.Deck[1].Id);
+        Assert.Equal("universal_basic_defense", loaded.Deck[1].Id);
     }
 
     [Fact]

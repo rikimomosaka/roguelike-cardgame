@@ -11,31 +11,31 @@ public class CardUpgradeTests
     [Fact]
     public void CanUpgrade_UnupgradedCardWithUpgradedEffects_ReturnsTrue()
     {
-        // "striker_basic_attack" は upgradedEffects を持つ
-        var ci = new CardInstance("striker_basic_attack", Upgraded: false);
+        // "universal_basic_attack" は upgradedEffects を持つ
+        var ci = new CardInstance("universal_basic_attack", Upgraded: false);
         Assert.True(CardUpgrade.CanUpgrade(ci, Catalog));
     }
 
     [Fact]
     public void CanUpgrade_AlreadyUpgraded_ReturnsFalse()
     {
-        var ci = new CardInstance("striker_basic_attack", Upgraded: true);
+        var ci = new CardInstance("universal_basic_attack", Upgraded: true);
         Assert.False(CardUpgrade.CanUpgrade(ci, Catalog));
     }
 
     [Fact]
     public void Upgrade_TogglesFlag()
     {
-        var ci = new CardInstance("striker_basic_attack", Upgraded: false);
+        var ci = new CardInstance("universal_basic_attack", Upgraded: false);
         var upgraded = CardUpgrade.Upgrade(ci);
         Assert.True(upgraded.Upgraded);
-        Assert.Equal("striker_basic_attack", upgraded.Id);
+        Assert.Equal("universal_basic_attack", upgraded.Id);
     }
 
     [Fact]
     public void Upgrade_AlreadyUpgraded_Throws()
     {
-        var ci = new CardInstance("striker_basic_attack", Upgraded: true);
+        var ci = new CardInstance("universal_basic_attack", Upgraded: true);
         Assert.Throws<System.InvalidOperationException>(() => CardUpgrade.Upgrade(ci));
     }
 

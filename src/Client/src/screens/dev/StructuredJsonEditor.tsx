@@ -21,7 +21,7 @@ type Props = {
 }
 
 export function StructuredJsonEditor({
-  value,
+  value: rawValue,
   onChange,
   meta,
   references,
@@ -31,6 +31,9 @@ export function StructuredJsonEditor({
   context,
   depth = 0,
 }: Props) {
+  // 状態変化を 1 つだけ持つ古い書き方（name + amount）は、一覧の形で見せる。
+  // こうすると、同じ効果の中に 2 つ目以降を足せる（文は「堅牢15・耐性1を付与」のようにまとまる）。
+  const value = groupSingleStatus(rawValue)
   if (Array.isArray(value)) {
     if (propertyName === 'versions') {
       return (
@@ -96,7 +99,7 @@ export function StructuredJsonEditor({
               : newArrayItem(propertyName, path, meta, references, context, contentKind),
           ])}
         >
-          ＋ 項目を追加
+          {propertyName === 'statusChanges' ? '＋ 状態変化を追加（同じ効果にまとめる）' : '＋ 項目を追加'}
         </button>
       </div>
     )
@@ -691,6 +694,16 @@ function AugmentPanel({ value, onChange }: { value: Record<string, unknown>; onC
       </small>
     </div>
   )
+}
+
+/** 状態変化を name + amount で 1 つだけ持つバフ・デバフを、一覧（statusChanges）の形にする。それ以外はそのまま返す。 */
+function groupSingleStatus(value: unknown): unknown {
+  if (!isObject(value)) return value
+  if (value.action !== 'buff' && value.action !== 'debuff') return value
+  if (Array.isArray(value.statusChanges)) return value
+  if (typeof value.name !== 'string' || typeof value.amount !== 'number' || value.amountSource != null) return value
+  const { name, amount, ...rest } = value
+  return { ...rest, statusChanges: [{ name, amount }] }
 }
 
 function isEffectObject(value: Record<string, unknown>): boolean {

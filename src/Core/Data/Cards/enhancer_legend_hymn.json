@@ -15,7 +15,7 @@
       "spec": {
         "rarity": 4,
         "cardType": "Power",
-        "cost": 3,
+        "cost": 1,
         "effects": [
           {
             "action": "buff",

@@ -21,7 +21,7 @@ public sealed class GeneratedCardPoolProjectionTests
         var cards = Enumerable.Range(0, 6)
             .Select(index => new BattleCardInstance(
                 $"generated-{index}",
-                "striker_basic_attack",
+                "universal_basic_attack",
                 IsUpgraded: false,
                 CostOverride: null)
             {
@@ -97,7 +97,7 @@ public sealed class GeneratedCardPoolProjectionTests
         var catalog = CatalogWithPool(CardPoolClass.Guardian);
         var playedCard = new BattleCardInstance(
             "journal-card",
-            "striker_basic_attack",
+            "universal_basic_attack",
             IsUpgraded: false,
             CostOverride: null)
         {
@@ -160,7 +160,7 @@ public sealed class GeneratedCardPoolProjectionTests
 
     private static DataCatalog CatalogWithPool(CardPoolClass poolClass)
     {
-        var definition = BaseCatalog.Cards["striker_basic_attack"] with
+        var definition = BaseCatalog.Cards["universal_basic_attack"] with
         {
             PoolClass = poolClass,
         };
@@ -175,7 +175,7 @@ public sealed class GeneratedCardPoolProjectionTests
 
     private static PlayedCardEffectSnapshot Snapshot(CardPoolClass poolClass) =>
         new(
-            CardDefinitionId: "striker_basic_attack",
+            CardDefinitionId: "universal_basic_attack",
             CardInstanceId: "snapshot-basic-attack",
             ActorInstanceId: "hero-1",
             CardType: CardType.Attack,
@@ -183,7 +183,7 @@ public sealed class GeneratedCardPoolProjectionTests
             PaidCost: 0,
             IsUpgraded: false,
             Keywords: [],
-            Effects: BaseCatalog.Cards["striker_basic_attack"].Effects.ToImmutableArray(),
+            Effects: BaseCatalog.Cards["universal_basic_attack"].Effects.ToImmutableArray(),
             PlaySequence: 1)
         {
             PoolClass = poolClass,

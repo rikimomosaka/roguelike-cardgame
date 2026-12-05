@@ -26,8 +26,8 @@ public sealed class FourClassVerticalSliceTests
             "default",
             [
                 "striker_basic_quickdraw",
-                "striker_basic_attack", "striker_basic_attack",
-                "striker_basic_defense", "striker_basic_defense",
+                "universal_basic_attack", "universal_basic_attack",
+                "universal_basic_defense", "universal_basic_defense",
                 "striker_basic_parry", "striker_basic_step",
                 "striker_basic_kesa_slash", "striker_basic_kesa_slash",
                 "striker_basic_finishing_slash",
@@ -36,8 +36,8 @@ public sealed class FourClassVerticalSliceTests
         {
             "guardian_mireille",
             [
-                "guardian_basic_attack", "guardian_basic_attack",
-                "guardian_basic_defense", "guardian_basic_defense",
+                "universal_basic_attack", "universal_basic_attack",
+                "universal_basic_defense", "universal_basic_defense",
                 "guardian_basic_foothold", "guardian_basic_foothold",
                 "guardian_basic_defensive_form", "guardian_basic_defensive_form",
                 "guardian_basic_cover_line", "guardian_basic_cover_line",
@@ -46,8 +46,8 @@ public sealed class FourClassVerticalSliceTests
         {
             "tactician_yuno",
             [
-                "tactician_basic_attack", "tactician_basic_attack",
-                "tactician_basic_defense", "tactician_basic_defense",
+                "universal_basic_attack", "universal_basic_attack",
+                "universal_basic_defense", "universal_basic_defense",
                 "tactician_basic_disrupting_shot", "tactician_basic_disrupting_shot",
                 "tactician_basic_counterplan", "tactician_basic_counterplan",
                 "tactician_basic_recursive_plan", "tactician_basic_recursive_plan",
@@ -56,8 +56,8 @@ public sealed class FourClassVerticalSliceTests
         {
             "enhancer_lyra",
             [
-                "enhancer_basic_attack", "enhancer_basic_attack",
-                "enhancer_basic_defense", "enhancer_basic_defense",
+                "universal_basic_attack", "universal_basic_attack",
+                "universal_basic_defense", "universal_basic_defense",
                 "enhancer_basic_preparation", "enhancer_basic_preparation",
                 "enhancer_basic_self_attunement", "enhancer_basic_self_attunement",
                 "enhancer_basic_afterglow_hymn", "enhancer_basic_afterglow_hymn",
@@ -115,6 +115,7 @@ public sealed class FourClassVerticalSliceTests
         // 2026-11-29: 戦技（瞬歩）は拡散を付与しない。奥義（残光乱舞）はゲージ 5・回数制限なし。
         Assert.Equal(0, afterTactical.Allies[0].GetStatus(BattleStatusIds.Omnistrike));
 
+        // 奥義（残光乱舞）はゲージ 6（2026-12-05 に 5 → 6）。
         var ultimateReady = StartBattle("default") with { ComboGauge = 10 };
         var (afterUltimate, _) = BattleEngine.UseCharacterSkill(
             ultimateReady, "ultimate", Catalog, Rng());
@@ -122,9 +123,9 @@ public sealed class FourClassVerticalSliceTests
         // 2026-12-02: 奥義（残光乱舞）は元気を付けない（残光 1 だけ）。
         Assert.Equal(0, afterUltimate.Allies[0].GetStatus(BattleStatusIds.Vigor));
         Assert.Equal(1, afterUltimate.Allies[0].GetStatus(BattleStatusIds.Afterimage));
-        Assert.Equal(5, afterUltimate.ComboGauge);
+        Assert.Equal(4, afterUltimate.ComboGauge);
         // 1 ターンに何度でも使える（ゲージが足りる限り）。
-        var (afterSecond, _) = BattleEngine.UseCharacterSkill(afterUltimate, "ultimate", Catalog, Rng());
+        var (afterSecond, _) = BattleEngine.UseCharacterSkill(afterUltimate with { ComboGauge = 6 }, "ultimate", Catalog, Rng());
         Assert.Equal(2, afterSecond.Allies[0].GetStatus(BattleStatusIds.Afterimage));
         Assert.Equal(0, afterSecond.ComboGauge);
     }

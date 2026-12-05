@@ -15,7 +15,7 @@
       "spec": {
         "rarity": 4,
         "cardType": "Attack",
-        "cost": 3,
+        "cost": 2,
         "effects": [
           {
             "action": "attack",
@@ -27,7 +27,7 @@
             "action": "buff",
             "scope": "self",
             "name": "strength",
-            "amount": 2
+            "amount": 1
           }
         ],
         "upgradedEffects": [
@@ -43,6 +43,12 @@
             "name": "strength",
             "amount": 2
           }
+        ],
+        "keywords": [
+          "wait"
+        ],
+        "upgradedKeywords": [
+          "wait"
         ]
       }
     }

@@ -793,7 +793,7 @@ test('two queued card attacks display and resolve as two real browser hits', asy
     expect(event.actualHpLoss).toBeGreaterThanOrEqual(0)
     expect(event.source?.ownerSlot).toBe(0)
     expect([
-      'striker_basic_attack',
+      'universal_basic_attack',
       'striker_basic_quickdraw',
       'striker_basic_kesa_slash',
       'striker_basic_finishing_slash',

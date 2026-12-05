@@ -14,8 +14,9 @@ const emptyBestiary: BestiaryDto = {
   discoveredPotionIds: [],
   encounteredEnemyIds: [],
   allKnownCardBaseIds: [
-    'curse_brand', 'defend', 'enemy_bite', 'guardian_basic_attack', 'guardian_basic_foothold',
-    'starter_summon_3', 'strike', 'striker_basic_attack', 'zap',
+    // striker_basic_attack は、基本カードをユニバーサルにまとめる前（〜2026-12-05）の ID。古い記録に残っていても 1 枚にまとめる。
+    'curse_brand', 'defend', 'enemy_bite', 'guardian_basic_foothold',
+    'starter_summon_3', 'strike', 'striker_basic_attack', 'universal_basic_attack', 'zap',
   ],
   allKnownRelicIds: ['burning_blood'],
   allKnownPotionIds: ['fire_potion'],
@@ -101,15 +102,10 @@ describe('AchievementsScreen', () => {
         cost: 1, upgradedCost: 1, upgradable: false, description: '敵単体にアタック。',
         upgradedDescription: null, poolClass: 'Enemy', poolKinds: [],
       },
-      striker_basic_attack: {
-        id: 'striker_basic_attack', name: '攻撃の基本', displayName: null, rarity: 1, cardType: 'Attack',
+      universal_basic_attack: {
+        id: 'universal_basic_attack', name: '攻撃の基本', displayName: null, rarity: 1, cardType: 'Attack',
         cost: 1, upgradedCost: 1, upgradable: true, description: '敵単体にアタック。',
-        upgradedDescription: null, poolClass: 'Striker', poolKinds: ['Basic'],
-      },
-      guardian_basic_attack: {
-        id: 'guardian_basic_attack', name: '攻撃の基本', displayName: null, rarity: 1, cardType: 'Attack',
-        cost: 1, upgradedCost: 1, upgradable: true, description: '敵単体にアタック。',
-        upgradedDescription: null, poolClass: 'Guardian', poolKinds: ['Basic'],
+        upgradedDescription: null, poolClass: 'Universal', poolKinds: ['Basic'],
       },
       guardian_basic_foothold: {
         id: 'guardian_basic_foothold', name: '足固め', displayName: null, rarity: 1, cardType: 'Skill',
@@ -335,7 +331,7 @@ describe('AchievementsScreen', () => {
     expect(cells()).toBe(1)
   })
 
-  it('基本カードはチェックを入れた時だけ並び、攻撃の基本は 1 枚にまとめてユニバーサルの枠で出す', async () => {
+  it('基本カードはチェックを入れた時だけ並び、攻撃の基本は古い ID の分もまとめて 1 枚、ユニバーサルの枠で出す', async () => {
     const { container } = render(<AchievementsScreen accountId="a" onBack={() => { }} />)
     // タブの枚数は、敵専用を除き・攻撃の基本を 1 枚にまとめた数（9 種のうち 7 枚）。
     expect(await screen.findByRole('tab', { name: /^カード/ })).toHaveTextContent('2 / 7')
@@ -346,7 +342,7 @@ describe('AchievementsScreen', () => {
     await waitFor(() => expect(cells()).toBe(5))
 
     fireEvent.click(screen.getByRole('checkbox', { name: '基本カードを表示' }))
-    // 攻撃の基本（2 クラス分を 1 枚に）と足固めが増える。
+    // 攻撃の基本（古い ID の分も 1 枚に）と足固めが増える。
     expect(cells()).toBe(7)
     const poolFilters = screen.getByRole('group', { name: 'カード所属で絞り込み' })
     only(poolFilters, 'ユニバーサル')

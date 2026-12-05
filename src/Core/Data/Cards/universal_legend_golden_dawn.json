@@ -1,6 +1,6 @@
 {
   "id": "universal_legend_golden_dawn",
-  "code": "UXVLA01",
+  "code": "UXVLS01",
   "name": "黄金の夜明け",
   "displayName": null,
   "poolKinds": [],
@@ -14,33 +14,33 @@
       "label": "レジェンダリーのたたき台（入手方法なし）",
       "spec": {
         "rarity": 4,
-        "cardType": "Attack",
-        "cost": 2,
+        "cardType": "Skill",
+        "cost": 1,
         "effects": [
           {
-            "action": "attack",
-            "scope": "all",
-            "side": "enemy",
-            "amount": 12
+            "action": "upgrade",
+            "scope": "self",
+            "amount": 1,
+            "pile": "hand",
+            "select": "all"
           },
           {
-            "action": "block",
+            "action": "buff",
             "scope": "self",
-            "amount": 12
+            "statusChanges": [
+              {
+                "name": "barrier",
+                "amount": 1
+              }
+            ]
           }
         ],
-        "upgradedEffects": [
-          {
-            "action": "attack",
-            "scope": "all",
-            "side": "enemy",
-            "amount": 16
-          },
-          {
-            "action": "block",
-            "scope": "self",
-            "amount": 16
-          }
+        "keywords": [
+          "wait",
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "wait"
         ]
       }
     }

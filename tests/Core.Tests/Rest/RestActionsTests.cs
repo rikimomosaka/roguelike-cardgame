@@ -81,7 +81,7 @@ public class RestActionsTests
     [Fact]
     public void Heal_ThenUpgrade_Throws()
     {
-        var deck = ImmutableArray.Create(new CardInstance("striker_basic_attack", Upgraded: false));
+        var deck = ImmutableArray.Create(new CardInstance("universal_basic_attack", Upgraded: false));
         var s = PendingRunAt(30, 80, deck: deck);
         var s1 = RestActions.Heal(s, Catalog());
         Assert.Throws<InvalidOperationException>(() =>
@@ -127,10 +127,10 @@ public class RestActionsTests
     public void UpgradeCard_UpgradesDeckIndex_AndSetsCompleted()
     {
         var catalog = Catalog();
-        // 強化可能なカード (例: "striker_basic_attack") を 1 枚持つデッキを作る
+        // 強化可能なカード (例: "universal_basic_attack") を 1 枚持つデッキを作る
         var deck = ImmutableArray.Create(
-            new CardInstance("striker_basic_attack", Upgraded: false),
-            new CardInstance("striker_basic_defense", Upgraded: false));
+            new CardInstance("universal_basic_attack", Upgraded: false),
+            new CardInstance("universal_basic_defense", Upgraded: false));
         var s = PendingRunAt(80, 80, deck: deck);
         var s1 = RestActions.UpgradeCard(s, deckIndex: 0, catalog);
         Assert.True(s1.Deck[0].Upgraded);
@@ -142,7 +142,7 @@ public class RestActionsTests
     [Fact]
     public void UpgradeCard_AlreadyUpgraded_Throws()
     {
-        var deck = ImmutableArray.Create(new CardInstance("striker_basic_attack", Upgraded: true));
+        var deck = ImmutableArray.Create(new CardInstance("universal_basic_attack", Upgraded: true));
         var s = PendingRunAt(80, 80, deck: deck);
         Assert.Throws<InvalidOperationException>(() =>
             RestActions.UpgradeCard(s, 0, Catalog()));
@@ -151,7 +151,7 @@ public class RestActionsTests
     [Fact]
     public void UpgradeCard_IndexOutOfRange_Throws()
     {
-        var deck = ImmutableArray.Create(new CardInstance("striker_basic_attack", Upgraded: false));
+        var deck = ImmutableArray.Create(new CardInstance("universal_basic_attack", Upgraded: false));
         var s = PendingRunAt(80, 80, deck: deck);
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             RestActions.UpgradeCard(s, 5, Catalog()));
@@ -160,7 +160,7 @@ public class RestActionsTests
     [Fact]
     public void UpgradeCard_WithoutPending_Throws()
     {
-        var deck = ImmutableArray.Create(new CardInstance("striker_basic_attack", Upgraded: false));
+        var deck = ImmutableArray.Create(new CardInstance("universal_basic_attack", Upgraded: false));
         var s = PendingRunAt(80, 80, deck: deck) with { ActiveRestPending = false };
         Assert.Throws<InvalidOperationException>(() =>
             RestActions.UpgradeCard(s, 0, Catalog()));
@@ -194,7 +194,7 @@ public class RestActionsTests
             id: "rest_grower_upgrade",
             effects: new[] { new CardEffect(
                 "gainMaxHp", EffectScope.Self, null, 99, Trigger: "OnRest") });
-        var deck = ImmutableArray.Create(new CardInstance("striker_basic_attack", Upgraded: false));
+        var deck = ImmutableArray.Create(new CardInstance("universal_basic_attack", Upgraded: false));
         var s0 = PendingRunAt(80, 80, deck: deck,
             relics: ImmutableArray.Create("rest_grower_upgrade"));
         int origMaxHp = s0.MaxHp;

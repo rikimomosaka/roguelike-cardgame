@@ -61,7 +61,9 @@ type IdleWaiter = { accept: (state: BattleStateDto) => boolean; resolve: (state:
 
 function matches(wait: TutorialWait, action: TutorialBattleAction): boolean {
   if (wait.kind !== action.kind) return false
-  return wait.kind !== 'play-card' || (action.kind === 'play-card' && action.cardId === wait.cardId)
+  if (wait.kind === 'play-card') return action.kind === 'play-card' && action.cardId === wait.cardId
+  if (wait.kind === 'potion') return action.kind === 'potion' && action.potionId === wait.potionId
+  return true
 }
 
 class TutorialAborted extends Error {}
@@ -132,11 +134,12 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
     }), [])
 
   const control = useMemo<BattleTutorialControl>(() => ({
-    allow: (action) => {
+    allow: (action, preview = false) => {
       const waiting = waitingRef.current
       // 説明の途中・演出の途中は何もしない（会話の層が操作を止めているので、普通はここに来ない）。
       if (!waiting || waiting.acted) return false
       if (matches(waiting.wait, action)) {
+        if (preview) return true
         waiting.acted = true
         waiting.revision = lastIdleRef.current?.actionRevision ?? -1
         if (reactionTimerRef.current !== null) window.clearTimeout(reactionTimerRef.current)

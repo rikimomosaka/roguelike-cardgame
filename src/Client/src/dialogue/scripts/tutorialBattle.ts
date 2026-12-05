@@ -50,16 +50,19 @@ export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
   { id: "2-6", focus: "敵の行動予告", expression: "smile", text: "見て！予告の数字が減った！ 合わせて 20 が 14 になったよ。", band: null },
   { id: "2-7", focus: "手札の突破口", expression: "normal", text: "次は 1 の次の 2、「突破口」。これは相手に「脆弱」をつけるよ。", band: "「突破口」でコンボをつなげよう" },
   { id: "2-8", focus: "敵の状態", expression: "wink", text: "脆弱がついた相手は、アタックで受けるダメージが 1.5 倍。\n予約したアタックは全部ターンの終わりに当たるから、今まで予約した分も強くなるんだよ。", band: null },
-  { id: "2-9", focus: "手札の抜き打ち", expression: "trouble", text: "次はコスト 3 のカードがほしいけど……ないね……。", band: null },
-  { id: "2-10", focus: "手札の抜き打ち", expression: "smile", text: "そんな時は「ワイルド」！\nワイルドのカードは、コストに関係なくコンボをつないで、ワイルドの次の 1 枚もつないでくれるの。", band: "「抜き打ち」でコンボをつなげよう" },
+  { id: "2-9", focus: "手札の即応", expression: "trouble", text: "次はコスト 3 のカードがほしいけど……ないね……。", band: null },
+  { id: "2-10", focus: "手札の即応", expression: "smile", text: "そんな時は「ワイルド」！\nワイルドのカードは、コストに関係なくコンボをつないで、ワイルドの次の 1 枚もつないでくれるの。\n「即応」はコスト 0 で、ちょっとだけブロックも張れるよ。", band: "「即応」でコンボをつなげよう" },
   { id: "2-11", focus: "手札の攻撃の基本", expression: "normal", text: "だから次の「攻撃の基本」もコンボがつながって、コストも 1 軽くなるよ。", band: "「攻撃の基本」で 4 コンボ！" },
   { id: "2-12", focus: "コンボの表示", expression: "surprise", text: "すごい！ 4 コンボ！ コンボゲージもたくさんたまったね！", band: null },
   { id: "2-13", focus: "手札の防御の基本", expression: "gentle", text: "残りのエナジーで守りを固めよう。", band: "「防御の基本」でブロックしよう" },
-  { id: "2-14", focus: "手札の身構え", expression: "normal", text: "「身構え」はコスト 0 のブロック。これで 7 ブロック。", band: "「身構え」でブロックを重ねよう" },
-  { id: "2-15", focus: "自分の HP", expression: "trouble", text: "14 ダメージに 7 ブロックだから、7 ダメージは受けちゃう。全部防げない時は、どこまで受けるかを考えるのも大事だよ。", band: null },
+  { id: "2-14", focus: "手札の身構え", expression: "normal", text: "「身構え」はコスト 0 のブロック。「即応」の分も合わせて、これで 9 ブロック。", band: "「身構え」でブロックを重ねよう" },
+  { id: "2-15", focus: "自分の HP", expression: "trouble", text: "14 ダメージに 9 ブロックだから、5 ダメージは受けちゃう。全部防げない時は、どこまで受けるかを考えるのも大事だよ。", band: null },
   { id: "2-16", focus: "READY ボタン", expression: "gentle", text: "準備ができたら READY！", band: "「READY」でターンを終えよう" },
   { id: "2-17", focus: "敵の HP", expression: "surprise", text: "すごいダメージ！ 脆弱の 1.5 倍、効いてるね。", band: null },
   { id: "2-18", focus: "自分の HP", expression: "trouble", text: "いたた……でもこのくらいなら平気！", band: null },
+  { id: "3-0a", focus: "ポーション", expression: "surprise", text: "あっ、そうだ！ ポーションを持ってたんだった。\n画面の上に並んでいるのがポーションだよ。エナジーを使わないで、自分のターンならいつでも使えるの。", band: null },
+  { id: "3-0b", focus: "ポーション", expression: "smile", text: "「ヘルスポーション」は HP を 15 回復するよ。\nポーションを押して「使う」を選んだら、使う相手を押してね。さっきのダメージを治しちゃおう！", band: "「ヘルスポーション」をつかさに使おう" },
+  { id: "3-0c", focus: "自分の HP", expression: "wink", text: "ふぅ、元気いっぱい！\nポーションは使うとなくなっちゃうから、ここぞという時に使ってね。", band: null },
   { id: "3-1", focus: "コンボゲージ", expression: "smile", text: "ゲージが 5 を超えたよ！ 「奥義」が使える！", band: null },
   { id: "3-2", focus: "奥義ボタン", expression: "wink", text: "わたしの奥義「アンコール」、いっくよー！", band: "「奥義」を使おう" },
   { id: "3-3", focus: "敵の HP", expression: "surprise", text: "あとちょっと！ 最初のターンと同じ、0→1→2 のコンボで決めよう。", band: null },
@@ -119,28 +122,30 @@ export type TutorialWait =
   | { kind: 'ready'; label: string }
   | { kind: 'tactical'; label: string }
   | { kind: 'ultimate'; label: string }
+  | { kind: 'potion'; potionId: string; label: string }
 
 const card = (cardId: string, label: string): TutorialWait => ({ kind: 'play-card', cardId, label })
 const READY: TutorialWait = { kind: 'ready', label: 'READY' }
 
 export const TUTORIAL_WAITS: Readonly<Record<string, TutorialWait>> = {
   '1-5': card('universal_common_jab', '小突き'),
-  '1-8': card('striker_basic_attack', '攻撃の基本'),
+  '1-8': card('universal_basic_attack', '攻撃の基本'),
   '1-10': card('universal_common_heavy_strike', '重い一撃'),
-  '1-13': card('striker_basic_defense', '防御の基本'),
-  '1-14': card('striker_basic_defense', '防御の基本'),
+  '1-13': card('universal_basic_defense', '防御の基本'),
+  '1-14': card('universal_basic_defense', '防御の基本'),
   '1-15': READY,
   '2-3': { kind: 'tactical', label: '戦技' },
   '2-5': card('universal_rare_deterrence', '牽制'),
   '2-7': card('universal_epic_breakthrough', '突破口'),
-  '2-10': card('striker_basic_quickdraw', '抜き打ち'),
-  '2-11': card('striker_basic_attack', '攻撃の基本'),
-  '2-13': card('striker_basic_defense', '防御の基本'),
+  '2-10': card('universal_common_immediate_response', '即応'),
+  '2-11': card('universal_basic_attack', '攻撃の基本'),
+  '2-13': card('universal_basic_defense', '防御の基本'),
   '2-14': card('universal_common_brace', '身構え'),
   '2-16': READY,
+  '3-0b': { kind: 'potion', potionId: 'health_potion', label: 'ヘルスポーション' },
   '3-2': { kind: 'ultimate', label: '奥義' },
   '3-4': card('universal_common_jab', '小突き'),
-  '3-5': card('striker_basic_attack', '攻撃の基本'),
+  '3-5': card('universal_basic_attack', '攻撃の基本'),
   '3-6': card('universal_common_heavy_strike', '重い一撃'),
   '3-7': READY,
 }
@@ -154,7 +159,7 @@ const ANGRY_REACTIONS: readonly ((label: string) => string)[] = [
 const SHOUT_FROM_TOTAL = 4
 export const TUTORIAL_SHOUT = 'こら～！！！'
 
-export type TutorialAttempt = 'card' | 'ready' | 'tactical' | 'ultimate'
+export type TutorialAttempt = 'card' | 'ready' | 'tactical' | 'ultimate' | 'potion'
 export type TutorialReactionText = { text: string; shout?: boolean }
 
 const SKILL_NAMES: Record<'tactical' | 'ultimate', string> = { tactical: '戦技', ultimate: '奥義' }
@@ -187,6 +192,8 @@ export function tutorialReaction(
       : { text: `今回は${SKILL_NAMES[attempted]}の出番はもう終わり！ 今は「${wait.label}」を${verb}。` }
   }
   if (attempted === 'ready') return { text: `まだ終わらないで〜！ 先に「${wait.label}」を使おう。` }
+  if (attempted === 'potion') return { text: `ポーションはまだ取っておこう！ 今は「${wait.label}」を${verb}。` }
+  if (wait.kind === 'potion') return { text: `その前に「${wait.label}」！ 画面の上のポーションを押してみて。` }
   if (mistakesHere > 0) return { text: ANGRY_REACTIONS[(mistakesHere - 1) % ANGRY_REACTIONS.length](wait.label) }
   return { text: `そのカードはまた今度！ 今は「${wait.label}」を${verb}。` }
 }

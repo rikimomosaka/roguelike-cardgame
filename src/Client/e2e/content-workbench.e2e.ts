@@ -18,8 +18,8 @@ test('all game data layers open in the full-viewport content workbench', async (
   )
   expect(navOverflows).toBe(false)
 
-  await expect(page.locator('[data-content-id="striker_basic_attack"]')).toBeVisible()
-  await page.locator('[data-content-id="striker_basic_attack"]').click()
+  await expect(page.locator('[data-content-id="universal_basic_attack"]')).toBeVisible()
+  await page.locator('[data-content-id="universal_basic_attack"]').click()
   await expect(page.locator('.content-json-field input').first()).toBeVisible()
   await expect(page.locator('.content-preview-card .card').first()).toBeVisible()
   await expect(page.locator('.content-preview-rich-text')).not.toContainText('[N:')

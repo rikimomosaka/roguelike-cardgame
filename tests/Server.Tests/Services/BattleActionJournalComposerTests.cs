@@ -17,7 +17,7 @@ public sealed class BattleActionJournalComposerTests
     [Fact]
     public void CardPlay_uses_post_command_explicit_target_and_only_new_intent()
     {
-        var card = new BattleCardInstance("card-1", "striker_basic_attack", false, null);
+        var card = new BattleCardInstance("card-1", "universal_basic_attack", false, null);
         var beforeActor = Actor("hero-1", ActorSide.Ally, 0) with
         {
             AttackSingle = AttackPool.Empty.Add(2),
@@ -84,7 +84,7 @@ public sealed class BattleActionJournalComposerTests
         {
             ActionRevision = 8,
         };
-        var card = new BattleCardInstance("cpu-card", "striker_basic_attack", true, null);
+        var card = new BattleCardInstance("cpu-card", "universal_basic_attack", true, null);
         var breakdown = new CardCostBreakdown(1, 0, 0, false)
         {
             Changes =
@@ -120,13 +120,13 @@ public sealed class BattleActionJournalComposerTests
             ActionRevision = 7,
         };
         var action = new CpuCommittedAction(
-            "cpu", "cpu-actor", "cpu-card", "striker_basic_attack", 0,
+            "cpu", "cpu-actor", "cpu-card", "universal_basic_attack", 0,
             0, null, "test",
             [new BattleEvent(
                 BattleEventKind.PlayCard,
                 Order: 0,
                 CasterInstanceId: "cpu-actor",
-                CardId: "striker_basic_attack",
+                CardId: "universal_basic_attack",
                 ComboCountAfter: 7)])
         {
             CardSnapshot = card,
@@ -222,11 +222,11 @@ public sealed class BattleActionJournalComposerTests
             human with { IsReady = false, Energy = 4 });
         var action = new CpuCommittedAction(
             cpu.ParticipantId, cpu.ActorInstanceId,
-            "cpu-card", "striker_basic_attack", 0,
+            "cpu-card", "universal_basic_attack", 0,
             TargetEnemyIndex: 0, TargetAllyIndex: 1,
             DebugReason: "test", Events: [])
         {
-            CardSnapshot = new BattleCardInstance("cpu-card", "striker_basic_attack", false, null),
+            CardSnapshot = new BattleCardInstance("cpu-card", "universal_basic_attack", false, null),
             RevisionBefore = 0,
             RevisionAfter = 1,
             StateBefore = before,
@@ -253,7 +253,7 @@ public sealed class BattleActionJournalComposerTests
         var firstCpu = Participant(
             "cpu:first", "cpu-first-actor", handCard: null, targetEnemyIndex: 0,
             controller: BattleParticipantControllerKind.Cpu);
-        var card = new BattleCardInstance("cpu-card", "striker_basic_attack", false, null);
+        var card = new BattleCardInstance("cpu-card", "universal_basic_attack", false, null);
         var secondCpu = Participant(
             "cpu:second", "cpu-second-actor", card, targetEnemyIndex: 0,
             controller: BattleParticipantControllerKind.Cpu);
@@ -414,7 +414,7 @@ public sealed class BattleActionJournalComposerTests
     public void Reenact_effect_uses_played_snapshot_even_when_physical_card_changed_or_disappeared()
     {
         var exactCard = new BattleCardInstance(
-            "reenacted-basic-attack", "striker_basic_attack", IsUpgraded: true, CostOverride: null);
+            "reenacted-basic-attack", "universal_basic_attack", IsUpgraded: true, CostOverride: null);
         var participant = Participant(
             "p1", "hero-1", handCard: null, targetEnemyIndex: 0) with
         {
@@ -429,11 +429,11 @@ public sealed class BattleActionJournalComposerTests
             OwnerSlot: 0,
             OwnerInstanceId: "hero-1",
             ActorInstanceId: "hero-1",
-            DefinitionId: "striker_basic_attack",
+            DefinitionId: "universal_basic_attack",
             InstanceId: instanceId,
             Scope: "reenact");
         PlayedCardEffectSnapshot Snapshot(string instanceId, bool upgraded) => new(
-            CardDefinitionId: "striker_basic_attack",
+            CardDefinitionId: "universal_basic_attack",
             CardInstanceId: instanceId,
             ActorInstanceId: "hero-1",
             CardType: CardType.Attack,
@@ -442,9 +442,9 @@ public sealed class BattleActionJournalComposerTests
             IsUpgraded: upgraded,
             Keywords: ImmutableArray<string>.Empty,
             Effects: (upgraded
-                    && Catalog.Cards["striker_basic_attack"].UpgradedEffects is { } upgradedEffects
+                    && Catalog.Cards["universal_basic_attack"].UpgradedEffects is { } upgradedEffects
                         ? upgradedEffects
-                        : Catalog.Cards["striker_basic_attack"].Effects)
+                        : Catalog.Cards["universal_basic_attack"].Effects)
                 .ToImmutableArray(),
             PlaySequence: upgraded ? 2 : 1);
         var events = new[]
@@ -455,7 +455,7 @@ public sealed class BattleActionJournalComposerTests
                 BattleEventKind.ReenactCardEffects,
                 Order: 0,
                 CasterInstanceId: "hero-1",
-                CardId: "striker_basic_attack",
+                CardId: "universal_basic_attack",
                 Source: Source(exactCard.InstanceId),
                 ReenactedCard: Snapshot(exactCard.InstanceId, upgraded: false)),
             // The actual play was upgraded. Its physical instance may disappear
@@ -464,7 +464,7 @@ public sealed class BattleActionJournalComposerTests
                 BattleEventKind.ReenactCardEffects,
                 Order: 1,
                 CasterInstanceId: "hero-1",
-                CardId: "striker_basic_attack",
+                CardId: "universal_basic_attack",
                 Source: Source("missing-reenacted-basic-attack"),
                 ReenactedCard: Snapshot(
                     "missing-reenacted-basic-attack", upgraded: true)),
@@ -483,20 +483,20 @@ public sealed class BattleActionJournalComposerTests
             draft.Effects!,
             exact =>
             {
-                Assert.Equal("striker_basic_attack", exact.CardDefinitionId);
+                Assert.Equal("universal_basic_attack", exact.CardDefinitionId);
                 Assert.Equal(exactCard.InstanceId, exact.CardInstanceId);
                 Assert.Equal(exactCard.InstanceId, exact.Card!.CardInstanceId);
                 Assert.False(exact.Card.IsUpgraded);
-                Assert.Equal("Striker", exact.Card.PoolClass);
+                Assert.Equal("Universal", exact.Card.PoolClass);
                 Assert.Equal(0, exact.Card.PaidCost);
             },
             fallback =>
             {
-                Assert.Equal("striker_basic_attack", fallback.CardDefinitionId);
+                Assert.Equal("universal_basic_attack", fallback.CardDefinitionId);
                 Assert.Equal("missing-reenacted-basic-attack", fallback.CardInstanceId);
                 Assert.Equal("missing-reenacted-basic-attack", fallback.Card!.CardInstanceId);
                 Assert.True(fallback.Card.IsUpgraded);
-                Assert.Equal("Striker", fallback.Card.PoolClass);
+                Assert.Equal("Universal", fallback.Card.PoolClass);
             });
     }
 
@@ -513,7 +513,7 @@ public sealed class BattleActionJournalComposerTests
             [Actor("enemy-1", ActorSide.Enemy, 0)],
             [participant]);
         var snapshot = new PlayedCardEffectSnapshot(
-            CardDefinitionId: "striker_basic_attack",
+            CardDefinitionId: "universal_basic_attack",
             CardInstanceId: "armed-basic-attack",
             ActorInstanceId: "hero-1",
             CardType: CardType.Attack,
@@ -521,14 +521,14 @@ public sealed class BattleActionJournalComposerTests
             PaidCost: 0,
             IsUpgraded: true,
             Keywords: ImmutableArray<string>.Empty,
-            Effects: Catalog.Cards["striker_basic_attack"].UpgradedEffects!
+            Effects: Catalog.Cards["universal_basic_attack"].UpgradedEffects!
                 .ToImmutableArray(),
             PlaySequence: 7);
         var battleEvent = new BattleEvent(
             eventKind,
             Order: 0,
             CasterInstanceId: "hero-1",
-            CardId: "striker_basic_attack",
+            CardId: "universal_basic_attack",
             ReenactedCard: snapshot);
 
         var draft = BattleActionJournalComposer.Command(
@@ -638,12 +638,12 @@ public sealed class BattleActionJournalComposerTests
             [Participant("p1", "hero-1", handCard: null, targetEnemyIndex: 0)])
             with { Turn = planTurn, ActionRevision = planRevision };
         var action = new CpuCommittedAction(
-            "enemy:enemy-1", "enemy-1", "enemy-card", "striker_basic_attack", 0,
+            "enemy:enemy-1", "enemy-1", "enemy-card", "universal_basic_attack", 0,
             null, 0, "enemy plan",
-            [new BattleEvent(BattleEventKind.PlayCard, 0, "enemy-1", CardId: "striker_basic_attack", ComboCountAfter: 1)])
+            [new BattleEvent(BattleEventKind.PlayCard, 0, "enemy-1", CardId: "universal_basic_attack", ComboCountAfter: 1)])
         {
             Turn = planTurn,
-            CardSnapshot = new BattleCardInstance("enemy-card", "striker_basic_attack", false, null),
+            CardSnapshot = new BattleCardInstance("enemy-card", "universal_basic_attack", false, null),
             RevisionBefore = planRevision,
             RevisionAfter = planRevision,
             StateBefore = planBefore,

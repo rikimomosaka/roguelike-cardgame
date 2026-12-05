@@ -12,14 +12,8 @@ public sealed class ExpandedRewardCardCatalogTests
 {
     private static readonly string[] ApprovedBasicIds =
     [
-        "striker_basic_attack",
-        "striker_basic_defense",
-        "guardian_basic_attack",
-        "guardian_basic_defense",
-        "tactician_basic_attack",
-        "tactician_basic_defense",
-        "enhancer_basic_attack",
-        "enhancer_basic_defense",
+        "universal_basic_attack",
+        "universal_basic_defense",
         "striker_basic_quickdraw",
         "striker_basic_step",
         "striker_basic_finishing_slash",
@@ -172,10 +166,10 @@ public sealed class ExpandedRewardCardCatalogTests
         var approved = ApprovedBasicIds.Concat(ApprovedRewardIds).Concat(ExtraStrikerRewardIds)
             .Select(id => catalog.Cards[id])
             .ToArray();
-        Assert.Equal(133, approved.Length);
-        Assert.Equal(133, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
-        // 攻撃の基本・防御の基本はクラスごとに同名のカードがある（4 クラス × 2 種）。それ以外は名前が重複しない。
-        Assert.Equal(133 - 6, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
+        // 攻撃の基本・防御の基本はユニバーサルの 1 枚ずつ（2026-12-05 にクラスごとの 8 枚をまとめた）。名前は重複しない。
+        Assert.Equal(127, approved.Length);
+        Assert.Equal(127, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(127, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
         Assert.All(approved, card =>
         {
             Assert.NotNull(card.UpgradedEffects);

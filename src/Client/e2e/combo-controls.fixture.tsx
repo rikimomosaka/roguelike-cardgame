@@ -49,7 +49,7 @@ export async function mountComboControlsFixture(options: ComboControlsFixtureOpt
               playSequence: 1,
               card: {
                 cardInstanceId: 'saved-card-1',
-                definitionId: 'striker_basic_attack',
+                definitionId: 'universal_basic_attack',
                 displayName: '攻撃の基本',
                 cardType: 'Attack',
                 rarity: 'Basic',

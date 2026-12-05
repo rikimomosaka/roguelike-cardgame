@@ -113,8 +113,8 @@ public class ActorStatAmountTests
             Assert.InRange(character.Attack, 3, 7);
             Assert.InRange(character.Defense, 3, 7);
         }
-        Assert.Equal("selfAttack", catalog.Cards["striker_basic_attack"].Effects[0].AmountSource);
-        Assert.Equal("selfDefense", catalog.Cards["striker_basic_defense"].Effects[0].AmountSource);
+        Assert.Equal("selfAttack", catalog.Cards["universal_basic_attack"].Effects[0].AmountSource);
+        Assert.Equal("selfDefense", catalog.Cards["universal_basic_defense"].Effects[0].AmountSource);
         Assert.Equal(150, catalog.Cards["enemy_common_heavy_attack"].Effects[0].AmountScalePercent);
         // 敵の行動カードは原則 1 コスト（2026-11-28）。
         Assert.Equal(1, catalog.Cards["enemy_common_heavy_attack"].Cost);

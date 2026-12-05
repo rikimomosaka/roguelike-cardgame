@@ -4,12 +4,12 @@
 /** 注目する部品（台本の「注目」）→ 戦闘画面の要素。 */
 const CARD_IDS: Record<string, string> = {
   小突き: 'universal_common_jab',
-  攻撃の基本: 'striker_basic_attack',
+  攻撃の基本: 'universal_basic_attack',
   重い一撃: 'universal_common_heavy_strike',
-  防御の基本: 'striker_basic_defense',
+  防御の基本: 'universal_basic_defense',
   牽制: 'universal_rare_deterrence',
   突破口: 'universal_epic_breakthrough',
-  抜き打ち: 'striker_basic_quickdraw',
+  即応: 'universal_common_immediate_response',
   身構え: 'universal_common_brace',
 }
 const FOCUS_SELECTORS: Record<string, string> = {
@@ -28,6 +28,8 @@ const FOCUS_SELECTORS: Record<string, string> = {
   奥義ボタン: '.combo-skill-control--ultimate',
   自分の筋力: '.battle__side--player .status-buffs',
   敵の状態: '.battle__side--enemy .status-buffs',
+  // 持っているポーション（空の枠は囲まない）。
+  ポーション: '.topbar__potions .potion-slot:not(.potion-slot--empty)',
 }
 
 export function focusSelector(focus: string | null): string | null {

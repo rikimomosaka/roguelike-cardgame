@@ -15,9 +15,9 @@
       "spec": {
         "rarity": 4,
         "cardType": "Skill",
-        "cost": 1,
-        "usesPerTurn": 1,
-        "upgradedUsesPerTurn": 1,
+        "cost": 0,
+        "usesPerTurn": 3,
+        "upgradedUsesPerTurn": 3,
         "effects": [
           {
             "action": "draw",
@@ -27,20 +27,27 @@
           {
             "action": "gainEnergy",
             "scope": "self",
-            "amount": 2
+            "amount": 3
           }
         ],
         "upgradedEffects": [
           {
             "action": "draw",
             "scope": "self",
-            "amount": 4
+            "amount": 3
           },
           {
             "action": "gainEnergy",
             "scope": "self",
-            "amount": 2
+            "amount": 3
           }
+        ],
+        "keywords": [
+          "exhaust",
+          "superwild"
+        ],
+        "upgradedKeywords": [
+          "superwild"
         ]
       }
     }

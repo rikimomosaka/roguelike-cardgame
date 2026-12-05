@@ -66,7 +66,7 @@ public class EventEngraveTests
     [Fact]
     public void Engraving_survives_upgrade()
     {
-        var engraved = new CardInstance("striker_basic_attack").AddAugment(DrawOne);
+        var engraved = new CardInstance("universal_basic_attack").AddAugment(DrawOne);
         var upgraded = CardUpgrade.Upgrade(engraved);
         Assert.True(upgraded.Upgraded);
         Assert.Single(upgraded.EffectiveAugments);
@@ -116,7 +116,7 @@ public class EventEngraveTests
     [Fact]
     public void Battle_starts_with_the_deck_engraving()
     {
-        var card = new CardInstance("striker_basic_attack").AddAugment(Bipolar);
+        var card = new CardInstance("universal_basic_attack").AddAugment(Bipolar);
         var battleAugments = DeckCardAugments.ToBattle(card);
         Assert.NotNull(battleAugments);
         Assert.Single(battleAugments!.Value);

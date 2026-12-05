@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 選んだ候補（art-work/cards/<id>_<seed>.png）から、カードイラストの元画像 art/source/cards/art/<id>.png を作る。
-//   node tools/art-pipeline/compose-card-art.mjs striker_basic_attack=2 striker_basic_quickdraw=1 ...
+//   node tools/art-pipeline/compose-card-art.mjs universal_basic_attack__default=2 striker_basic_quickdraw=1 ...
 // backdrop のカードは、背景を少し暗くして主人公のモーションの 1 コマを等倍で重ねる（膝上の構図）。
 // 作ったあとは node tools/art-pipeline/build-assets.mjs cards/art で表示用に変換する。
 import fs from 'node:fs'

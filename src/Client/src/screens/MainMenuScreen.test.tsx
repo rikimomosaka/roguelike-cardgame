@@ -130,7 +130,7 @@ describe('MainMenuScreen', () => {
       run: {
         schemaVersion: 8, progress: 'InProgress', currentAct: 2, currentNodeId: 7,
         characterId: 'guardian_mireille', currentHp: 34, maxHp: 72, gold: 123,
-        deck: [{ id: 'striker_basic_attack', upgraded: false }], playSeconds: 125,
+        deck: [{ id: 'universal_basic_attack', upgraded: false }], playSeconds: 125,
       },
       map: { startNodeId: 0, bossNodeId: 9, nodes: [{ id: 7, row: 6, column: 0, kind: 'Rest', outgoingNodeIds: [] }] },
     }), { status: 200, headers: { 'Content-Type': 'application/json' } }))

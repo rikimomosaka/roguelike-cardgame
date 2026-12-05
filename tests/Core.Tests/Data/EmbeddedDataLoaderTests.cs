@@ -37,7 +37,8 @@ public class EmbeddedDataLoaderTests
             Assert.Equal(poolClass == CardPoolClass.Striker ? 46 : 12, catalog.Cards.Values.Count(card =>
                 CardPoolRules.IsReward(card) && card.PoolClass == poolClass));
         }
-        Assert.Equal(27, catalog.Cards.Values.Count(CardPoolRules.IsBasic));
+        // 攻撃の基本・防御の基本はユニバーサルの 2 枚（クラスごとの 8 枚をまとめた。2026-12-05）。
+        Assert.Equal(21, catalog.Cards.Values.Count(CardPoolRules.IsBasic));
         // 呪い 8 枚（後悔・重荷・烙印 + 2026-12-05 に足した鈍痛・眩暈・恐怖・忘却・強欲）・ウィスプとその召喚カード（旧ストライク／防御は 2026-12-02 に削除）、
         // レジェンダリーのたたき台 7 枚（うち 2 枚はセラ・シオンの専用）（入手方法なし、2026-12-05）。
         Assert.Equal(20, catalog.Cards.Values.Count(card =>
@@ -57,7 +58,7 @@ public class EmbeddedDataLoaderTests
             Assert.Empty(enemyCard.EffectivePoolKinds);
         }
 
-        Assert.Equal(CardPoolClass.Striker, catalog.Cards["striker_basic_attack"].PoolClass);
+        Assert.Equal(CardPoolClass.Universal, catalog.Cards["universal_basic_attack"].PoolClass);
         Assert.Equal(CardPoolClass.Striker, catalog.Cards["striker_basic_quickdraw"].PoolClass);
         Assert.Empty(catalog.Cards["starter_summon_3"].EffectivePoolKinds);
         Assert.Empty(catalog.Cards["wisp_spark"].EffectivePoolKinds);
@@ -105,16 +106,20 @@ public class EmbeddedDataLoaderTests
     }
 
     [Fact]
-    public void Retired_strike_and_defend_are_gone_and_class_basics_remain()
+    public void Retired_strike_and_defend_are_gone_and_the_universal_basics_remain()
     {
-        // ストライク・防御は 2026-12-02 に削除した（古いセーブは読み込み時にクラスの基本カードへ置き換える）。
+        // ストライク・防御は 2026-12-02 に削除した（古いセーブは読み込み時に基本カードへ置き換える）。
+        // クラスごとの基本カードは 2026-12-05 にユニバーサルの 2 枚へまとめた。
         var catalog = EmbeddedDataLoader.LoadCatalog();
         Assert.DoesNotContain("strike", catalog.Cards.Keys);
         Assert.DoesNotContain("defend", catalog.Cards.Keys);
+        Assert.Equal(CardPoolClass.Universal, catalog.Cards["universal_basic_attack"].PoolClass);
+        Assert.Equal(CardPoolClass.Universal, catalog.Cards["universal_basic_defense"].PoolClass);
         foreach (var prefix in new[] { "striker", "guardian", "tactician", "enhancer" })
         {
-            Assert.Contains($"{prefix}_basic_attack", catalog.Cards.Keys);
-            Assert.Contains($"{prefix}_basic_defense", catalog.Cards.Keys);
+            Assert.DoesNotContain($"{prefix}_basic_attack", catalog.Cards.Keys);
+            Assert.Equal("universal_basic_attack", RoguelikeCardGame.Core.Cards.RetiredCards.Renamed[$"{prefix}_basic_attack"]);
+            Assert.Equal("universal_basic_defense", RoguelikeCardGame.Core.Cards.RetiredCards.Renamed[$"{prefix}_basic_defense"]);
         }
     }
 

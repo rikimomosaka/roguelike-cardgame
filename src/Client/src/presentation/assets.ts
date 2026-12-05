@@ -56,7 +56,7 @@ export const cardFrame = (part: CardFramePart, id: string) => `${ROOT}/cards/fra
 const CARD_ART_IDS: ReadonlySet<string> = new Set((actorAssets as { cardArt?: string[] }).cardArt ?? [])
 /**
  * カードのイラスト。heroId を渡すと、そのキャラ用の絵違い（<カード ID>__<キャラ ID>）があればそちらを使う
- * （同じクラスの共通の基本カード「攻撃の基本」等を、遊んでいるキャラの絵にする）。
+ * （全クラス共通の基本カード「攻撃の基本」等を、遊んでいるキャラの絵にする）。
  */
 export const cardArt = (cardId: string | null | undefined, heroId?: string | null): string | null => {
   if (!cardId) return null

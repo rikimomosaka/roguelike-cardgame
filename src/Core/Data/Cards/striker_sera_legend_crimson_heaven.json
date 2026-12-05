@@ -21,7 +21,17 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 32
+            "amount": 20
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "statusChanges": [
+              {
+                "name": "afterimage",
+                "amount": 1
+              }
+            ]
           }
         ],
         "upgradedEffects": [
@@ -29,7 +39,29 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 42
+            "amount": 20
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "statusChanges": [
+              {
+                "name": "afterimage",
+                "amount": 2
+              }
+            ]
+          }
+        ],
+        "keywords": [],
+        "upgradedKeywords": [],
+        "abilities": [
+          {
+            "type": "finisher"
+          }
+        ],
+        "upgradedAbilities": [
+          {
+            "type": "finisher"
           }
         ]
       }

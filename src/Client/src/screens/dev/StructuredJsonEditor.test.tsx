@@ -306,6 +306,29 @@ describe('StructuredJsonEditor', () => {
     expect(view.getByLabelText('対象側')).toHaveDisplayValue('敵（enemy）')
   })
 
+  it('状態変化を 1 つだけ持つ古い書き方のバフも一覧で出て、同じ効果に 2 つ目を足せる', () => {
+    const onChange = vi.fn()
+    const view = render(
+      <StructuredJsonEditor
+        value={{ action: 'buff', scope: 'self', name: 'strength', amount: 15 }}
+        onChange={onChange}
+        meta={meta}
+        references={{}}
+        contentKind="cards"
+      />,
+    )
+
+    // name + amount の形でも、ステータスと数値の一覧として見える。
+    expect(view.getByLabelText('数値')).toHaveValue(15)
+    fireEvent.click(view.getByRole('button', { name: '＋ 状態変化を追加（同じ効果にまとめる）' }))
+
+    const next = onChange.mock.calls.at(-1)![0] as { name?: string; amount?: number; statusChanges: { name: string; amount: number }[] }
+    expect(next.name).toBeUndefined()
+    expect(next.amount).toBeUndefined()
+    expect(next.statusChanges).toHaveLength(2)
+    expect(next.statusChanges[0]).toEqual({ name: 'strength', amount: 15 })
+  })
+
   it('opens only the active version initially and lets older versions expand on demand', () => {
     const value = {
       id: 'versioned_card',

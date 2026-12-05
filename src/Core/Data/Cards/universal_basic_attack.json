@@ -1,15 +1,13 @@
 {
-  "id": "enhancer_basic_defense",
-  "code": "EXDCS01",
-  "name": "防御の基本",
+  "id": "universal_basic_attack",
+  "code": "UXDCA01",
+  "name": "攻撃の基本",
   "displayName": null,
   "poolKinds": [
     "Basic"
   ],
-  "poolClass": "Enhancer",
-  "eligibleCharacterIds": [
-    "enhancer_lyra"
-  ],
+  "poolClass": "Universal",
+  "eligibleCharacterIds": [],
   "activeVersion": "v1",
   "versions": [
     {
@@ -18,22 +16,24 @@
       "label": "approved-v2",
       "spec": {
         "rarity": 1,
-        "cardType": "Skill",
+        "cardType": "Attack",
         "cost": 1,
         "effects": [
           {
-            "action": "block",
-            "scope": "self",
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
             "amount": 0,
-            "amountSource": "selfDefense"
+            "amountSource": "selfAttack"
           }
         ],
         "upgradedEffects": [
           {
-            "action": "block",
-            "scope": "self",
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
             "amount": 0,
-            "amountSource": "selfDefense",
+            "amountSource": "selfAttack",
             "amountScalePercent": 130
           }
         ]

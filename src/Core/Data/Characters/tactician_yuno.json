@@ -71,10 +71,10 @@
     }
   ],
   "deck": [
-    "tactician_basic_attack",
-    "tactician_basic_attack",
-    "tactician_basic_defense",
-    "tactician_basic_defense",
+    "universal_basic_attack",
+    "universal_basic_attack",
+    "universal_basic_defense",
+    "universal_basic_defense",
     "tactician_basic_disrupting_shot",
     "tactician_basic_disrupting_shot",
     "tactician_basic_counterplan",

@@ -121,7 +121,7 @@ src/Client/public/assets/cards/frames/
 ```bash
 node tools/art-pipeline/gen-card-type-frames.mjs                              # art/source/cards/frames/{types,masks}/ を描き直す
 node tools/art-pipeline/build-assets.mjs cards/frames/types cards/frames/masks # 表示用（src/Client/public/assets/）へ反映
-node tools/art-pipeline/card-art-preview.mjs --out <確認画像.png> --scale 3 striker_basic_attack:attack:striker ...  # 実際の絵に重ねて確認
+node tools/art-pipeline/card-art-preview.mjs --out <確認画像.png> --scale 3 universal_basic_attack:attack:striker ...  # 実際の絵に重ねて確認
 ```
 
 形を変える時は `SHAPES` の頂点を直して上の 3 つを流す。変えた後は、全 mask 共通の重要被写体（上の表）と、

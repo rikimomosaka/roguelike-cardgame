@@ -35,7 +35,7 @@ public sealed class BattleControllerConcurrencyTests : IClassFixture<TempDataFac
             Assert.True(store.TryGet(accountId, out var session));
             var card = new BattleCardInstance(
                 InstanceId: "concurrent-defend",
-                CardDefinitionId: "striker_basic_defense",
+                CardDefinitionId: "universal_basic_defense",
                 IsUpgraded: false,
                 CostOverride: null);
             store.Set(accountId, session with

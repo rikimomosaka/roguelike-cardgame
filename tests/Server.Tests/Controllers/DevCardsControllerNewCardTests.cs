@@ -133,8 +133,8 @@ public class DevCardsControllerNewCardTests : IDisposable
     [Fact]
     public async Task NewCard_id_collision_returns_409()
     {
-        // striker_basic_attack は manifest base に存在
-        var body = new { id = "striker_basic_attack", name = "重複", templateCardId = (string?)null };
+        // universal_basic_attack は manifest base に存在
+        var body = new { id = "universal_basic_attack", name = "重複", templateCardId = (string?)null };
         var resp = await _client.PostAsJsonAsync("/api/dev/cards", body);
         Assert.Equal(HttpStatusCode.Conflict, resp.StatusCode);
     }
