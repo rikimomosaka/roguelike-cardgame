@@ -7,7 +7,7 @@ import { getHistory } from '../api/history'
 import type { BestiaryCharacterDto, BestiaryDto, EnemyCatalogEntryDto, EnemyTier, RunResultDto } from '../api/types'
 import { Card, type CardRarity, type CardType } from '../components/Card'
 import { ActorStats, formatActorStats } from '../components/ActorStats'
-import { CardDesc, cardDescPlainText, type CardDescTerm } from '../components/CardDesc'
+import { CardDesc, cardDescPlainText, type CardDescCardRef, type CardDescTerm } from '../components/CardDesc'
 import { DeckListModal } from '../components/DeckListModal'
 import { cardDisplay } from '../components/cardDisplay'
 import { bestiaryCardEntries, isBasicCard, isUnpooledCard, SHARED_BASIC_ART_HERO } from './bestiaryCardList'
@@ -842,7 +842,34 @@ function CharacterTextSection({ label, children }: {
 function CharacterAbilityDescription({ text }: { text: string }) {
   // 戦技などが名前で呼ぶカード（例: 手札に「断絶」を加える）を、ID ではなくカード名で出す。
   const { names: cardNames } = useCardCatalog()
-  return <CardDesc text={text} cardNames={cardNames} compress={false} renderTerm={renderCharacterTerm} />
+  return <CardDesc text={text} cardNames={cardNames} compress={false} renderTerm={renderCharacterTerm} renderCardRef={renderCharacterCardRef} />
+}
+
+/** 文の中のカード名（例: 戦技の「断絶」）。カーソルを合わせると、そのカードの絵柄が出る。 */
+function CharacterCardRefTooltip({ card, children }: {
+  card: CardDescCardRef
+  children: ReactNode
+}) {
+  const content = useMemo(() => ({ name: card.name, desc: '', card: card.id }), [card.id, card.name])
+  const tip = useTooltipTarget(content)
+  return (
+    <span
+      className="achievements__character-term"
+      tabIndex={0}
+      data-card-ref={card.id}
+      {...tip}
+    >
+      {children}
+    </span>
+  )
+}
+
+function renderCharacterCardRef(card: CardDescCardRef, rendered: ReactNode, key: number): ReactNode {
+  return (
+    <CharacterCardRefTooltip card={card} key={`card:${card.id}:${key}`}>
+      {rendered}
+    </CharacterCardRefTooltip>
+  )
 }
 
 function CharacterTermTooltip({ term, children }: {

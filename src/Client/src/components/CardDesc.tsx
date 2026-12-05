@@ -174,6 +174,9 @@ export type CardDescCardDetail = { desc: string; meta?: string }
 
 export type CardDescTerm = Extract<CardDescRef, { kind: 'keyword' | 'status' }>
 
+/** 本文に出てくるカード名（[C:id]）。 */
+export type CardDescCardRef = { id: string; name: string }
+
 /** 位相（静・動）の名前と効果。カード本文に静・動が出たときの補足説明と、キャラの説明に使う。 */
 // eslint-disable-next-line react-refresh/only-export-components
 export const PHASE_DEFS: Record<'calm' | 'motion', { name: string; desc: string }> = {
@@ -260,6 +263,8 @@ type Props = {
   disabledKeywords?: readonly string[]
   /** Optional renderer used by authoring previews to make known terms independently focusable. */
   renderTerm?: (term: CardDescTerm, rendered: ReactNode, key: number) => ReactNode
+  /** 本文のカード名（[C:id]）を包む描き方。カーソルを合わせた時にそのカードを見せる所で使う。 */
+  renderCardRef?: (card: CardDescCardRef, rendered: ReactNode, key: number) => ReactNode
   /**
    * 自動文字幅圧縮の有効/無効。default true。
    * Why: カード本体は固定狭幅枠で 1 行に収めるため圧縮が必要だが、tooltip / dev preview
@@ -315,6 +320,7 @@ export function CardDesc({
   unitNames = {},
   disabledKeywords = [],
   renderTerm,
+  renderCardRef,
   compress = true,
 }: Props) {
   // Why: テスト固定値や JSON 由来の "\n" (2 文字 escape) も実改行として扱う。
@@ -329,7 +335,7 @@ export function CardDesc({
             key={lineIdx}
             className={`card-desc-line-plain${isUsageLimitReachedLine(line) ? ' card-desc-line--usage-limit-reached' : ''}`}
           >
-            {renderLine(line, cardNames, unitNames, disabledKeywords, renderTerm, true)}
+            {renderLine(line, cardNames, unitNames, disabledKeywords, renderTerm, true, renderCardRef)}
             {lineIdx < lines.length - 1 ? '\n' : null}
           </span>
         ))}
@@ -473,12 +479,13 @@ function renderLine(
   disabledKeywords: readonly string[],
   renderTerm?: (term: CardDescTerm, rendered: ReactNode, key: number) => ReactNode,
   revealStatRefs = false,
+  renderCardRef?: (card: CardDescCardRef, rendered: ReactNode, key: number) => ReactNode,
 ): ReactNode[] {
   // 刻印で付いた効果の行: 印を外して、行ごと刻印の色（紫のフチ）で描く。
   if (line.startsWith(ENGRAVED_LINE_PREFIX)) {
     return [
       <span key="engraved" className="card-desc-engraved">
-        {renderLine(line.slice(ENGRAVED_LINE_PREFIX.length), cardNames, unitNames, disabledKeywords, renderTerm, revealStatRefs)}
+        {renderLine(line.slice(ENGRAVED_LINE_PREFIX.length), cardNames, unitNames, disabledKeywords, renderTerm, revealStatRefs, renderCardRef)}
       </span>,
     ]
   }
@@ -490,7 +497,7 @@ function renderLine(
     const idx = m.index ?? 0
     if (idx > lastIndex) parts.push(line.slice(lastIndex, idx))
     const [, kind, value, extra] = m
-    parts.push(renderMarker(kind, value, extra, cardNames, unitNames, disabledKeywords, key++, renderTerm, revealStatRefs))
+    parts.push(renderMarker(kind, value, extra, cardNames, unitNames, disabledKeywords, key++, renderTerm, revealStatRefs, renderCardRef))
     lastIndex = idx + m[0].length
   }
   if (lastIndex < line.length) parts.push(line.slice(lastIndex))
@@ -507,6 +514,7 @@ function renderMarker(
   key: number,
   renderTerm?: (term: CardDescTerm, rendered: ReactNode, key: number) => ReactNode,
   revealStatRefs = false,
+  renderCardRef?: (card: CardDescCardRef, rendered: ReactNode, key: number) => ReactNode,
 ): ReactNode {
   switch (kind) {
     case 'N': {
@@ -615,11 +623,12 @@ function renderMarker(
     }
     case 'C': {
       const name = cardNames[value] ?? value
-      return (
+      const rendered = (
         <span key={key} className="card-desc-cardref">
           {name}
         </span>
       )
+      return renderCardRef ? renderCardRef({ id: value, name }, rendered, key) : rendered
     }
     case 'U': {
       // Phase 10.5.M6.7: unit ID → JP 名 (catalog 経由)。catalog 未ロード or

@@ -39,6 +39,12 @@ test('Cain starts a battle with the zero-combo cost reduction, and it ends after
   await page.getByRole('tab', { name: /^ストライカー/ }).click()
   await page.getByRole('button', { name: '断絶鎌魔カインを選択', exact: true }).click()
   await page.screenshot({ path: 'test-results/cain-select.png' })
+  // キャラクターの戦技の欄: 「断絶」にカーソルを合わせると、そのカードの絵柄が出る。
+  await page.locator('[data-card-ref="curse_severance"]').first().hover()
+  const selectTip = page.getByRole('tooltip')
+  await expect(selectTip.locator(':scope > .tip__card .card')).toContainText('断絶')
+  await page.screenshot({ path: 'test-results/cain-select-card-tip.png' })
+  await page.mouse.move(5, 5)
   await page.getByRole('button', { name: 'このキャラクターで開始' }).click()
 
   await page.locator('[data-start-entry="true"]').click({ force: true })
@@ -70,12 +76,12 @@ test('Cain starts a battle with the zero-combo cost reduction, and it ends after
   await expect(heroSprite).toHaveAttribute('src', /actors\/heroes\/striker_cain\//)
   await page.screenshot({ path: 'test-results/cain-battle.png' })
 
-  // 戦技の説明: 「断絶」がどんなカードか（種類・コスト・効果）も補足に出る。
+  // 戦技の説明: 「断絶」は文章ではなく、カードの絵柄で横に出る。
   await page.getByRole('button', { name: /^戦技：業招き/ }).hover({ force: true })
-  const severanceNote = page.getByRole('tooltip').locator('.tip__ref--card')
-  await expect(severanceNote).toContainText('断絶')
-  await expect(severanceNote).toContainText('カース・コスト1')
-  await expect(severanceNote).toContainText('現在コンボを0にする')
+  const severanceCard = page.getByRole('tooltip').locator('.tip__side .tip__card[data-card-id="curse_severance"] .card')
+  await expect(severanceCard).toBeVisible()
+  await expect(severanceCard).toContainText('断絶')
+  await expect(page.getByRole('tooltip').locator('.tip__ref--card')).toHaveCount(0)
   await page.screenshot({ path: 'test-results/cain-tactical-tip.png' })
   await page.mouse.move(640, 120)
 

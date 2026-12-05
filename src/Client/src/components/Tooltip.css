@@ -123,6 +123,28 @@
   left: auto;
 }
 
+/* 本文に出てくるカード（トークンを作る効果など）は、カードの絵柄で見せる（2026-12-06〜）。 */
+.tip__cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 図鑑で見るのと同じカードを、読みやすいよう少し大きく出す。 */
+.tip__card {
+  zoom: 1.5;
+  filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.8));
+}
+
+/* カードそのものを本体にする説明: 文章の枠（幅・地・縁）を外してカードだけにする。 */
+.tip.tip--card {
+  width: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
 .tip__refs-panel {
   box-sizing: border-box;
   padding: 10px 12px;

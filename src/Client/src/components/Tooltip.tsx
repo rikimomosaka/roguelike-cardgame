@@ -8,7 +8,10 @@ import {
   useState,
 } from 'react'
 import type { FocusEvent, MouseEvent, ReactNode, TouchEvent } from 'react'
+import { Card } from './Card'
 import type { CardRarity } from './Card'
+import { cardDisplay } from './cardDisplay'
+import type { CardCatalog } from '../api/catalog'
 import { CardDesc, extractCardDescRefs } from './CardDesc'
 import type { CardDescCardDetail, CardDescRef } from './CardDesc'
 import { useCardCatalog } from '../hooks/useCardCatalog'
@@ -35,6 +38,11 @@ export type TooltipContent = {
    * Phase 10.5.M6.3。
    */
   flavor?: string
+  /**
+   * カードの ID。指定すると、文章の枠の代わりにそのカードの絵柄を本体として出す
+   * （説明文の中のカード名にカーソルを合わせた時など。2026-12-06〜）。name / desc は読み上げ用に残す。
+   */
+  card?: string
   /** A separate panel rendered to the right of a card's normal description. */
   costBreakdown?: TooltipCostBreakdown
 }
@@ -100,12 +108,21 @@ export function TooltipHost({ children }: { children: ReactNode }) {
   }, [cardCatalog])
   const { names: unitNames } = useUnitCatalog()
   // 本文中のキーワード・状態の説明。本文の下ではなく、横の別枠（tip__side）に並べる。
-  const refs = content && typeof content.desc === 'string' && !content.suppressRefs
-    ? extractCardDescRefs(content.desc, cardNames, cardDetails).filter(
-        ref => ref.kind !== content.selfReference?.kind || ref.id !== content.selfReference.id,
+  // カードを本体にする説明では、そのカードの効果に出てくる用語を補足する。
+  const refSource = content?.card
+    ? cardCatalog?.[content.card]?.description ?? ''
+    : content && typeof content.desc === 'string' && !content.suppressRefs ? content.desc : null
+  const refs = content && refSource !== null
+    ? extractCardDescRefs(refSource, cardNames, cardDetails).filter(
+        ref => (ref.kind !== content.selfReference?.kind || ref.id !== content.selfReference.id)
+          && !(ref.kind === 'card' && ref.id === content.card),
       )
     : []
-  // 横の別枠は用語の説明だけ。コスト変更の内訳は本文の上（.tip__cost-panel）に出す。
+  // 本文に出てくるカード（トークンを作る効果など）は、文章ではなくカードの絵柄で見せる（2026-12-06〜）。
+  // カタログに無いカードだけ、今までどおり名前を用語の枠に出す。
+  const cardRefs = refs.filter(ref => ref.kind === 'card' && cardCatalog?.[ref.id])
+  const termRefs = refs.filter(ref => !cardRefs.includes(ref))
+  // 横の別枠は用語の説明とカード。コスト変更の内訳は本文の上（.tip__cost-panel）に出す。
   const hasSide = refs.length > 0
 
   useEffect(() => {
@@ -154,10 +171,14 @@ export function TooltipHost({ children }: { children: ReactNode }) {
         <div
           id={state.id ?? undefined}
           ref={tipRef}
-          className="tip is-on"
+          className={`tip is-on${content.card ? ' tip--card' : ''}`}
           role="tooltip"
           data-side={preferredCostPanelSide(state.pos, hasSide, TIP_W, COST_PANEL_W, stageScale()) ?? undefined}
         >
+          {content.card ? (
+            <TipCard id={content.card} catalog={cardCatalog} />
+          ) : (
+          <>
           <div className="tip__head">
             <div className={`tip__name${content.rarity ? ` tip__name--${content.rarity}` : ''}`}>
               {content.name}
@@ -192,6 +213,8 @@ export function TooltipHost({ children }: { children: ReactNode }) {
               <div className="tip__flavor">{content.flavor}</div>
             </>
           ) : null}
+          </>
+          )}
           {/* コスト変更の内訳と、本文中の keyword / status / cardref の説明は、本文の横の別枠に並べる。
               本文がカーソルの右に出るときはさらに右、左に出るときはさらに左（data-side）。 */}
           {content.costBreakdown ? (
@@ -199,9 +222,16 @@ export function TooltipHost({ children }: { children: ReactNode }) {
           ) : null}
           {hasSide ? (
             <div className="tip__side">
-              <aside className="tip__refs-panel" aria-label="用語の説明">
-                <TipRefs refs={refs} cardNames={cardNames} />
-              </aside>
+              {cardRefs.length > 0 ? (
+                <div className="tip__cards" aria-label="カード">
+                  {cardRefs.map(ref => <TipCard key={ref.id} id={ref.id} catalog={cardCatalog} />)}
+                </div>
+              ) : null}
+              {termRefs.length > 0 ? (
+                <aside className="tip__refs-panel" aria-label="用語の説明">
+                  <TipRefs refs={termRefs} cardNames={cardNames} />
+                </aside>
+              ) : null}
             </div>
           ) : null}
         </div>
@@ -435,6 +465,26 @@ export function useTooltipTarget(content: TooltipContent | null) {
       'aria-describedby': content ? tooltipId : undefined,
     }),
     [ctx, content, tooltipId],
+  )
+}
+
+/** 説明の中に出すカードの絵柄（図鑑と同じ見た目。カーソルを合わせた時の説明は付けない）。 */
+function TipCard({ id, catalog }: { id: string; catalog: CardCatalog | null }) {
+  const display = cardDisplay(id, catalog)
+  return (
+    <div className="tip__card" data-card-id={id}>
+      <Card
+        cardId={id}
+        name={display.name}
+        cost={display.cost}
+        type={display.type}
+        rarity={display.rarity}
+        poolClass={display.poolClass}
+        description={display.description}
+        upgradedDescription={display.upgradedDescription}
+        detailsDisabled
+      />
+    </div>
   )
 }
 
