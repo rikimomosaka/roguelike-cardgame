@@ -14,6 +14,8 @@ public static class BattleCardCostCalculator
 {
     public const string HandCostIncreaseStatusId = "handCostIncrease";
     public const string HandCostReductionStatusId = "handCostReduction";
+    /// <summary>コスト変化の内訳で、特性「コンボ 0 の軽減」を指す印。</summary>
+    public const string ZeroComboTraitSourceId = "zeroComboTrait";
 
     public static int? GetOriginalCost(
         BattleCardInstance card, CardDefinition definition) =>
@@ -67,10 +69,14 @@ public static class BattleCardCostCalculator
         CardDefinition definition,
         CombatActor? owner,
         bool isInHand,
-        bool comboReductionEligible)
+        bool comboReductionEligible,
+        int traitReduction = 0)
     {
         int? original = GetOriginalCost(card, definition);
         long? rawBeforeCombo = GetRawCostBeforeCombo(card, definition, owner, isInHand);
+        // 特性の軽減（現在コンボ 0 の時）は、状態による増減の後・コンボ軽減の前に引く。
+        if (rawBeforeCombo is not null && traitReduction > 0)
+            rawBeforeCombo = AddSaturating(rawBeforeCombo.Value, -(long)traitReduction);
         int? beforeCombo = rawBeforeCombo is null
             ? null
             : ClampCost(rawBeforeCombo.Value);
@@ -117,6 +123,14 @@ public static class BattleCardCostCalculator
                         -(long)reduction,
                         HandCostReductionStatusId));
                 }
+            }
+
+            if (traitReduction > 0)
+            {
+                changes.Add(new CardCostChangeStep(
+                    CardCostChangeKind.Trait,
+                    -(long)traitReduction,
+                    ZeroComboTraitSourceId));
             }
 
             if (comboReductionEligible)
@@ -285,7 +299,8 @@ public static class BattleCardCostCalculator
             owner,
             isInHand: true,
             comboReductionEligible: IsComboReductionEligible(
-                state, card, definition, owner));
+                state, card, definition, owner),
+            traitReduction: ZeroComboTraitReduction(state, owner));
         return result with
         {
             ComboContinues = IsComboContinuation(
@@ -294,6 +309,15 @@ public static class BattleCardCostCalculator
                 state, card, definition),
         };
     }
+
+    /// <summary>
+    /// 特性「現在コンボが 0 の時、手札のカードのコスト −N」の今の軽減量。
+    /// 現在コンボが 0 なのは、ターンの最初の 1 枚と、終撃・断絶でコンボを戻した直後だけ。
+    /// </summary>
+    public static int ZeroComboTraitReduction(BattleState state, CombatActor? owner) =>
+        owner is { ZeroComboCostReduction: > 0 } && state.ComboCount == 0
+            ? owner.ZeroComboCostReduction
+            : 0;
 
     private static int ClampCost(long value) =>
         (int)Math.Clamp(value, 0L, int.MaxValue);
@@ -333,4 +357,5 @@ public enum CardCostChangeKind
     Modifier = 1,
     Status = 2,
     Combo = 3,
+    Trait = 4,
 }

@@ -1,0 +1,56 @@
+{
+  "id": "striker_cain_ext_funeral_march",
+  "code": "S3KEA01",
+  "name": "葬送",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-06T00:00:00Z",
+      "label": "カインの共有",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 6
+          },
+          {
+            "action": "attack",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 0,
+            "amountSource": "exhaustPileCount",
+            "amountScalePercent": 200
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 9
+          },
+          {
+            "action": "attack",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 0,
+            "amountSource": "exhaustPileCount",
+            "amountScalePercent": 200
+          }
+        ]
+      }
+    }
+  ]
+}

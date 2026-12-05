@@ -589,6 +589,8 @@ const effectSchemas: Record<string, EffectSchema> = {
   // 刻印: キーワード（name）か効果（effect）のどちらか。effect を足すと name は外れる（2026-11-30〜）。
   augmentCards: { required: ['scope', 'name', 'amount', 'pile', 'select'], optional: ['effect', 'cardCount', 'cardTypeFilter', 'comboMin', 'maxComboMin', 'trigger'] },
   saveComboAttacks: { required: ['scope', 'amount'] },
+  // 現在コンボを 0 に戻す（カース「断絶」、2026-12-06〜）。
+  resetCombo: { required: ['scope', 'amount'] },
 }
 
 const knownEffectFields = new Set<EffectField>([
@@ -607,7 +609,7 @@ const nonBattleActions = new Set(['gainMaxHp', 'gainGold', 'healHp'])
 
 const selfOnlyActions = new Set([
   'exhaustCard', 'upgrade', 'summon', 'selfDamage', 'addCard', 'recoverFromDiscard', 'recoverFromExhaust',
-  'augmentCards', 'saveComboAttacks',
+  'augmentCards', 'saveComboAttacks', 'resetCombo',
   ...nonBattleActions,
   ...passiveActions,
 ])
@@ -1328,7 +1330,7 @@ function isEventConditionPath(path: string): boolean {
 }
 
 /** 数値（amount）を使わない効果。読み込みのために amount: 0 を入れておく。 */
-const AMOUNTLESS_ACTIONS = new Set(['setPhase', 'invertPhase', 'saveComboAttacks'])
+const AMOUNTLESS_ACTIONS = new Set(['setPhase', 'invertPhase', 'saveComboAttacks', 'resetCombo'])
 
 /** キーワード欄で選ばれても、実際はカードの固有能力（abilities）として書くもの。 */
 const ABILITY_KEYWORDS = new Set(['finisher', 'reprise', 'contingency'])

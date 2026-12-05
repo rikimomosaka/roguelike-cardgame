@@ -26,6 +26,12 @@ public sealed class ExpandedRewardCardCatalogTests
         // 2026-11-29: セラの初期カード（受け流し・袈裟斬り）。
         "striker_basic_parry",
         "striker_basic_kesa_slash",
+        // 2026-12-06: 断絶鎌魔カインの初期カード。
+        "striker_basic_beheading",
+        "striker_basic_reaping_sweep",
+        "striker_basic_blade_of_guilt",
+        "striker_basic_grudge_veil",
+        "striker_basic_deathly_stance",
         "guardian_basic_foothold",
         "guardian_basic_defensive_form",
         "guardian_basic_cover_line",
@@ -77,7 +83,16 @@ public sealed class ExpandedRewardCardCatalogTests
         "striker_shion_breath_shift", "striker_shion_whirlwind_kick", "striker_shion_clear_mirror",
     ];
 
-    private static readonly string[] ExtraStrikerRewardIds = PhaseRewardIds.Concat(CharacterPoolRewardIds).Concat(AddedRewardIds).Concat(QuotaFillRewardIds).ToArray();
+    // 断絶鎌魔カインの共有 6 枚・専用 6 枚（2026-12-06）。
+    private static readonly string[] CainRewardIds =
+    [
+        "striker_cain_ext_blood_edge", "striker_cain_ext_karma_guard", "striker_cain_ext_offering_slash",
+        "striker_cain_ext_gravestone", "striker_cain_ext_funeral_march", "striker_cain_ext_sinners_prayer",
+        "striker_cain_headhunt", "striker_cain_curse_ward", "striker_cain_joint_guilt",
+        "striker_cain_grudge_chains", "striker_cain_condemnation", "striker_cain_netherworld",
+    ];
+
+    private static readonly string[] ExtraStrikerRewardIds = PhaseRewardIds.Concat(CharacterPoolRewardIds).Concat(AddedRewardIds).Concat(QuotaFillRewardIds).Concat(CainRewardIds).ToArray();
 
     private static readonly string[] ApprovedRewardIds =
     [
@@ -167,9 +182,9 @@ public sealed class ExpandedRewardCardCatalogTests
             .Select(id => catalog.Cards[id])
             .ToArray();
         // 攻撃の基本・防御の基本はユニバーサルの 1 枚ずつ（2026-12-05 にクラスごとの 8 枚をまとめた）。名前は重複しない。
-        Assert.Equal(127, approved.Length);
-        Assert.Equal(127, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
-        Assert.Equal(127, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(144, approved.Length);
+        Assert.Equal(144, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(144, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
         Assert.All(approved, card =>
         {
             Assert.NotNull(card.UpgradedEffects);
@@ -208,8 +223,8 @@ public sealed class ExpandedRewardCardCatalogTests
                      CardPoolClass.Enhancer,
                  })
         {
-            // ストライカーはセラ固有 6 枚・シオン固有 6 枚。
-            Assert.Equal(poolClass == CardPoolClass.Striker ? 12 : 3, rewardCards.Count(card =>
+            // ストライカーはセラ固有 6 枚・シオン固有 6 枚・カイン固有 6 枚。
+            Assert.Equal(poolClass == CardPoolClass.Striker ? 18 : 3, rewardCards.Count(card =>
                 card.PoolClass == poolClass &&
                 card.EffectiveEligibleCharacterIds.Count == 1));
         }
@@ -308,7 +323,7 @@ public sealed class ExpandedRewardCardCatalogTests
         var catalog = EmbeddedDataLoader.LoadCatalog();
 
         // 選べるキャラだけが対象（チュートリアル専用の非表示キャラは固定の手札で戦うので除く）。
-        Assert.Equal(5, catalog.Characters.Values.Count(character => !character.Hidden));
+        Assert.Equal(6, catalog.Characters.Values.Count(character => !character.Hidden));
         foreach (var character in catalog.Characters.Values.Where(character => !character.Hidden))
         {
             Assert.Equal(3, character.EnergyPerTurn);
@@ -317,6 +332,8 @@ public sealed class ExpandedRewardCardCatalogTests
             Assert.NotNull(character.Trait);
 
             var ownedCards = character.Deck.Select(id => catalog.Cards[id]).ToArray();
+            // 断絶鎌魔カインはコンボを繋がないキャラなので、初期デッキにワイルドを持たない（2026-12-06）。
+            if (character.Id == "striker_cain") continue;
             Assert.Contains(ownedCards, card =>
                 card.EffectiveKeywords(upgraded: false)?.Contains("wild") == true &&
                 card.EffectiveKeywords(upgraded: true)?.Contains("superwild") == true);

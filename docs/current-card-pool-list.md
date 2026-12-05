@@ -10,11 +10,14 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 |---|---|---|---|---|
 | `S1D` | 残光剣士セラ 初期デッキ | 5 | 5 種 | 一致 |
 | `S2D` | 転相拳士シオン 初期デッキ | 5 | 5 種 | 一致 |
+| `S3D` | 断絶鎌魔カイン 初期デッキ | 5 | 5 種 | 一致 |
 | `SXW` | ストライカー 汎用 | 22 | 18 | コモンS +3、レアA +1 |
 | `S1K` | 残光剣士セラ 共有 | 6 | 6 | 一致 |
 | `S2K` | 転相拳士シオン 共有 | 6 | 6 | 一致 |
+| `S3K` | 断絶鎌魔カイン 共有 | 6 | 6 | 一致 |
 | `S1P` | 残光剣士セラ 専用 | 6 | 6 | 一致 |
 | `S2P` | 転相拳士シオン 専用 | 6 | 6 | 一致 |
+| `S3P` | 断絶鎌魔カイン 専用 | 6 | 6 | 一致 |
 | `SXV` | ストライカー イベント限定 | 3 | – | – |
 | `G1D` | 鉄衛騎士ミレイユ 初期デッキ | 3 | 5 種 | −2 種 |
 | `GXW` | ガーディアン 汎用 | 9 | 18 | コモンA −2、コモンS −3、レアA −2、レアP −1、エピックP −1 |
@@ -31,7 +34,7 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `UXD` | ユニバーサル 基本（全クラス共通） | 2 | 2 種 | 一致 |
 | `UXW` | ユニバーサル 汎用 | 24 | 24 | エピックA −1、エピックS +1 |
 | `UXV` | ユニバーサル イベント限定 | 2 | – | – |
-| `XXH` | 呪い | 8 | – | – |
+| `XXH` | 呪い | 9 | – | – |
 | `M1B` | 階層 1 のボスの固有行動 | 10 | – | – |
 | `M1F` | 階層 1 の強敵の固有行動 | 11 | – | – |
 | `M1Z` | 階層 1 の雑魚・ユニットの固有行動 | 20 | – | – |
@@ -66,6 +69,16 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `S2DCA03` | 崩拳 | 2 | `striker_basic_crushing_fist` |
 | `S2DCA04` | 双掌打 | 3 | `striker_basic_twin_palm` |
 | `S2DCS01` | 静の型 | 1 | `striker_basic_calm_form` |
+
+## `S3D` 断絶鎌魔カイン 初期デッキ（5）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `S3DCA01` | 罪科の刃 | 1 | `striker_basic_blade_of_guilt` |
+| `S3DCA02` | 断頭 | 2 | `striker_basic_beheading` |
+| `S3DCA03` | 刈り払い | 2 | `striker_basic_reaping_sweep` |
+| `S3DCS01` | 死出の構え | 1 | `striker_basic_deathly_stance` |
+| `S3DCS02` | 怨嗟の帳 | 1 | `striker_basic_grudge_veil` |
 
 ## `SXW` ストライカー 汎用（22）
 
@@ -116,6 +129,17 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `S2KEA01` | 百裂打ち | 3 | `striker_epic_hundred_blows` |
 | `S2KES01` | 陰陽流転 | 1 | `striker_phase_yin_yang` |
 
+## `S3K` 断絶鎌魔カイン 共有（6）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `S3KCA01` | 血刃 | 1 | `striker_cain_ext_blood_edge` |
+| `S3KCS01` | 業の盾 | 1 | `striker_cain_ext_karma_guard` |
+| `S3KRA01` | 贄斬り | 2 | `striker_cain_ext_offering_slash` |
+| `S3KRS01` | 墓標 | 1 | `striker_cain_ext_gravestone` |
+| `S3KEA01` | 葬送 | 2 | `striker_cain_ext_funeral_march` |
+| `S3KES01` | 咎人の祈り | 1 | `striker_cain_ext_sinners_prayer` |
+
 ## `S1P` 残光剣士セラ 専用（6）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
@@ -137,6 +161,17 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `S2PRS01` | 静動一如 | 1 | `striker_shion_still_motion` |
 | `S2PEA01` | 天地返し | 2 | `striker_shion_heaven_earth` |
 | `S2PES01` | 明鏡止水 | 2 | `striker_shion_clear_mirror` |
+
+## `S3P` 断絶鎌魔カイン 専用（6）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `S3PCA01` | 首狩り | 1 | `striker_cain_headhunt` |
+| `S3PCS01` | 呪詛の護り | 1 | `striker_cain_curse_ward` |
+| `S3PRA01` | 連座 | 1 | `striker_cain_joint_guilt` |
+| `S3PRS01` | 怨念の鎖 | 1 | `striker_cain_grudge_chains` |
+| `S3PEA01` | 断罪 | 3 | `striker_cain_condemnation` |
+| `S3PES01` | 冥府送り | 1 | `striker_cain_netherworld` |
 
 ## `SXV` ストライカー イベント限定（3）
 
@@ -297,7 +332,7 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `UXVCU01` | ウィスプ | 3 | `starter_summon_3` |
 | `UXVLS01` | 黄金の夜明け | 1 | `universal_legend_golden_dawn` |
 
-## `XXH` 呪い（8）
+## `XXH` 呪い（9）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
@@ -309,6 +344,7 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `XXHXH06` | 眩暈 | 0 | `curse_vertigo` |
 | `XXHXH07` | 鈍痛 | 1 | `curse_ache` |
 | `XXHXH08` | 忘却 | 1 | `curse_oblivion` |
+| `XXHXH09` | 断絶 | 1 | `curse_severance` |
 
 ## `M1B` 階層 1 のボスの固有行動（10）
 

@@ -1,0 +1,52 @@
+{
+  "id": "striker_cain_ext_karma_guard",
+  "code": "S3KCS01",
+  "name": "業の盾",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-06T00:00:00Z",
+      "label": "カインの共有",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 9
+          },
+          {
+            "action": "addCard",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "curse_severance",
+            "pile": "discard"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 12
+          },
+          {
+            "action": "addCard",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "curse_severance",
+            "pile": "discard"
+          }
+        ]
+      }
+    }
+  ]
+}

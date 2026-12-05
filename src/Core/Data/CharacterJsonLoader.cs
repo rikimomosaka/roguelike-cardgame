@@ -182,8 +182,12 @@ public static class CharacterJsonLoader
             }
         }
 
+        int zeroComboCostReduction = ParseOptionalIntInRange(
+            traitEl, "zeroComboCostReduction", 0, 0, int.MaxValue, characterId);
+
         return new CharacterTraitDefinition(
-            id, name, trigger, effects, threshold, usesPerTurn, description, clauses);
+            id, name, trigger, effects, threshold, usesPerTurn, description, clauses,
+            ZeroComboCostReduction: zeroComboCostReduction);
     }
 
     private static CharacterClass ParseCharacterClass(JsonElement root, string characterId)

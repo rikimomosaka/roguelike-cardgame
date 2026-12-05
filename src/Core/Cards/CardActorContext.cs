@@ -29,6 +29,9 @@ public sealed record CardActorContext(
     /// <summary>使用者の守備力（分かる場合）。"selfDefense" 参照の効果量を具体値で表示する。</summary>
     public int? DefensePower { get; init; }
 
+    /// <summary>使用者の除外にあるカードの枚数（分かる場合）。"selfAttackTimesExhaustCount" の今の値を出す。</summary>
+    public int? ExhaustCount { get; init; }
+
     /// <summary>使用者の元気（アタック 1.5 倍）。2026-12-03〜、カードの数値にも反映する。</summary>
     public int Vigor { get; init; }
 

@@ -146,6 +146,7 @@ function describeOther(e) {
     recoverFromDiscard: () => `捨札から回収`,
     recoverFromExhaust: () => `除外から回収`,
     saveComboAttacks: () => `コンボ中のアタックを保存`,
+    resetCombo: () => `現在コンボを0に`,
   }
   return (map[e.action] ?? (() => e.action))()
 }

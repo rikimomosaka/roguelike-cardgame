@@ -1,0 +1,28 @@
+{
+  "id": "curse_severance",
+  "code": "XXHXH09",
+  "name": "断絶",
+  "displayName": "断絶",
+  "poolKinds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "spec": {
+        "rarity": 5,
+        "cardType": "Curse",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "resetCombo",
+            "scope": "self",
+            "amount": 0
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

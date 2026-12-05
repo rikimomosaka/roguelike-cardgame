@@ -352,6 +352,11 @@ public static partial class BattleEngine
         foreach (var battleEvent in traitResult.Events)
             events.Add(battleEvent with { Order = order++ });
 
+        // 代償: 使う時に、手札のほかのカードをランダムに 1 枚除外する（カースがあればカースから）。
+        // コストと同じ扱いなので、攪乱で効果が出なくても払う。再演・残光の再実行では払わない。
+        if (keywords?.Contains(CardKeywords.Sacrifice) == true)
+            s = PaySacrifice(s, actingActor.InstanceId, playedCard, events, ref order, rng, catalog);
+
         var caster = FindParticipantCaster(s, actingActor.InstanceId)
             ?? updatedActor;
 
@@ -408,6 +413,61 @@ public static partial class BattleEngine
         return FinalizeCardPlay(
             s, actingActor.InstanceId, playedCard, def, summonedActorInstanceIds,
             events, ref order, rng, catalog);
+    }
+
+    /// <summary>
+    /// 代償を払う: 使ったカード以外の手札からランダムに 1 枚を除外する。カースがあればカースの中から選ぶ。
+    /// 手札が使ったカードだけの時は何も除外しない（そのまま使える）。
+    /// </summary>
+    private static BattleState PaySacrifice(
+        BattleState state, string casterActorInstanceId, BattleCardInstance playedCard,
+        List<BattleEvent> events, ref int order, IRng rng, DataCatalog catalog)
+    {
+        var others = state.Hand
+            .Where(candidate => candidate.InstanceId != playedCard.InstanceId)
+            .ToList();
+        if (others.Count == 0) return state;
+
+        var curses = others
+            .Where(candidate => catalog.TryGetCard(candidate.CardDefinitionId, out var candidateDef)
+                && candidateDef.CardType == CardType.Curse)
+            .ToList();
+        var pool = curses.Count > 0 ? curses : others;
+        var picked = pool[rng.NextInt(0, pool.Count)];
+
+        var s = state with
+        {
+            Hand = state.Hand.Remove(picked),
+            ExhaustPile = state.ExhaustPile.Add(picked),
+        };
+        events.Add(new BattleEvent(
+            BattleEventKind.SacrificePaid, Order: order++,
+            CasterInstanceId: casterActorInstanceId,
+            TargetInstanceId: picked.InstanceId,
+            CardId: picked.CardDefinitionId,
+            Amount: 1,
+            Note: curses.Count > 0 ? "curse" : null));
+        events.Add(new BattleEvent(
+            BattleEventKind.Exhaust, Order: order++,
+            CasterInstanceId: casterActorInstanceId,
+            Amount: 1, Note: "hand"));
+
+        // 除外のレリック・パワー（OnCardExhausted）と、特性「カードが除外された時」。
+        var (afterRelic, relicEvents) = RelicTriggerProcessor.FireFromProjectedOwner(
+            s, casterActorInstanceId, "OnCardExhausted", catalog, rng,
+            orderStart: order, playingCardInstanceId: playedCard.InstanceId);
+        s = afterRelic;
+        foreach (var ev in relicEvents) { events.Add(ev with { Order = order++ }); }
+        var (afterPower, powerEvents) = PowerTriggerProcessor.FireFromProjectedOwner(
+            s, casterActorInstanceId, "OnCardExhausted", catalog, rng,
+            orderStart: order, playingCardInstanceId: playedCard.InstanceId);
+        s = afterPower;
+        foreach (var ev in powerEvents) { events.Add(ev with { Order = order++ }); }
+        var exiled = EffectApplier.FireCardExiledTrait(
+            s, casterActorInstanceId, 1, Array.Empty<BattleEvent>(), rng, catalog);
+        s = exiled.Item1;
+        foreach (var ev in exiled.Item2) { events.Add(ev with { Order = order++ }); }
+        return s;
     }
 
     /// <summary>
@@ -496,7 +556,19 @@ public static partial class BattleEngine
         s = PruneArmedContingencies(s);
 
         if (contingency is null)
+        {
+            int exiledBefore = s.ExhaustPile.Length;
             s = MovePlayedCardToDestination(s, card, def, summonedActorInstanceIds);
+            // 使って喪失したカードも「除外された」に数える（特性「カードが除外された時」）。
+            if (s.ExhaustPile.Length > exiledBefore)
+            {
+                var exiled = EffectApplier.FireCardExiledTrait(
+                    s, casterActorInstanceId, s.ExhaustPile.Length - exiledBefore,
+                    Array.Empty<BattleEvent>(), rng, catalog);
+                s = exiled.Item1;
+                foreach (var ev in exiled.Item2) { events.Add(ev with { Order = order++ }); }
+            }
+        }
 
         // 10.5.E: destination pile 振り分け後の power トリガ発動
         // OnPlayCard はカード移動完了後 (Power カード自身が PowerCards に居る状態で) 発火

@@ -1,0 +1,54 @@
+{
+  "id": "striker_basic_grudge_veil",
+  "code": "S3DCS02",
+  "name": "怨嗟の帳",
+  "displayName": null,
+  "poolKinds": [
+    "Basic"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [
+    "striker_cain"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-06T00:00:00Z",
+      "label": "カインの初期デッキ",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 8
+          },
+          {
+            "action": "addCard",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "curse_severance",
+            "pile": "hand"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 11
+          },
+          {
+            "action": "addCard",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "curse_severance",
+            "pile": "hand"
+          }
+        ]
+      }
+    }
+  ]
+}

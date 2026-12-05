@@ -1,0 +1,56 @@
+{
+  "id": "striker_cain_headhunt",
+  "code": "S3PCA01",
+  "name": "首狩り",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [
+    "striker_cain"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-06T00:00:00Z",
+      "label": "カインの専用",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 7
+          },
+          {
+            "action": "addCard",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "curse_severance",
+            "pile": "hand"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 10
+          },
+          {
+            "action": "addCard",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "curse_severance",
+            "pile": "hand"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -12,8 +12,8 @@ public class EmbeddedDataLoaderTests
     public void Embedded_cards_and_four_characters_have_approved_acquisition_metadata()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
-        // 選べるキャラは 5 人。ほかにチュートリアル専用の歌言つかさ（非表示）がいる。
-        Assert.Equal(5, catalog.Characters.Values.Count(character => !character.Hidden));
+        // 選べるキャラは 6 人（2026-12-06 に断絶鎌魔カインを足した）。ほかにチュートリアル専用の歌言つかさ（非表示）がいる。
+        Assert.Equal(6, catalog.Characters.Values.Count(character => !character.Hidden));
         Assert.True(catalog.Characters["tutorial_tsukasa"].Hidden);
         Assert.Equal(CharacterClass.Striker, catalog.Characters["default"].CharacterClass);
         Assert.Equal(CharacterClass.Striker, catalog.Characters["striker_shion"].CharacterClass);
@@ -21,7 +21,8 @@ public class EmbeddedDataLoaderTests
         Assert.Equal(CharacterClass.Tactician, catalog.Characters["tactician_yuno"].CharacterClass);
         Assert.Equal(CharacterClass.Enhancer, catalog.Characters["enhancer_lyra"].CharacterClass);
         // 60 枚 + 位相カード 8 枚 + ストライカーのキャラ別カード 12 枚。
-        Assert.Equal(106, catalog.Cards.Values.Count(CardPoolRules.IsReward));
+        // 2026-12-06: カインの共有 6 枚・専用 6 枚で 118 枚。
+        Assert.Equal(118, catalog.Cards.Values.Count(CardPoolRules.IsReward));
         // 2026-11-30 にユニバーサル 12 枚を追加。
         Assert.Equal(24, catalog.Cards.Values.Count(card =>
             CardPoolRules.IsReward(card) && card.PoolClass == CardPoolClass.Universal));
@@ -34,14 +35,16 @@ public class EmbeddedDataLoaderTests
                  })
         {
             // ストライカーは位相カード 8 枚・キャラ別カード 12 枚・共有の追加 6 枚を足している。
-            Assert.Equal(poolClass == CardPoolClass.Striker ? 46 : 12, catalog.Cards.Values.Count(card =>
+            Assert.Equal(poolClass == CardPoolClass.Striker ? 58 : 12, catalog.Cards.Values.Count(card =>
                 CardPoolRules.IsReward(card) && card.PoolClass == poolClass));
         }
         // 攻撃の基本・防御の基本はユニバーサルの 2 枚（クラスごとの 8 枚をまとめた。2026-12-05）。
-        Assert.Equal(21, catalog.Cards.Values.Count(CardPoolRules.IsBasic));
+        // 2026-12-06: カインの初期カード 5 種で 26 枚。
+        Assert.Equal(26, catalog.Cards.Values.Count(CardPoolRules.IsBasic));
         // 呪い 8 枚（後悔・重荷・烙印 + 2026-12-05 に足した鈍痛・眩暈・恐怖・忘却・強欲）・ウィスプとその召喚カード（旧ストライク／防御は 2026-12-02 に削除）、
         // レジェンダリーのたたき台 7 枚（うち 2 枚はセラ・シオンの専用）（入手方法なし、2026-12-05）。
-        Assert.Equal(20, catalog.Cards.Values.Count(card =>
+        // 2026-12-06: カース「断絶」（カインのカードが作る）で 21 枚。
+        Assert.Equal(21, catalog.Cards.Values.Count(card =>
             card.EffectivePoolKinds.Count == 0 && !card.Id.StartsWith("enemy_", System.StringComparison.Ordinal)));
         // 敵の行動カードはトークンで、報酬・収集の対象外。
         foreach (var enemyCard in catalog.Cards.Values.Where(card =>

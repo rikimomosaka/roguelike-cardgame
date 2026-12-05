@@ -20,6 +20,9 @@ public static class CardKeywords
         (definition.Keywords?.Contains(Permanent) ?? false)
         || (definition.UpgradedKeywords?.Contains(Permanent) ?? false);
 
+    /// <summary>代償: 使う時に、手札のほかのカードをランダムに 1 枚除外する（カースがあればカースから）。</summary>
+    public const string Sacrifice = "sacrifice";
+
     public sealed record KeywordMeta(string Id, string Name, string Description);
 
     private static readonly Dictionary<string, KeywordMeta> _map = new()
@@ -39,6 +42,9 @@ public static class CardKeywords
         //  色は status と同じオレンジ系で「動詞的な作用」を表現。
         ["summon"] = new("summon", "召喚",
             "指定されたユニットを味方として呼び出す。"),
+        // 2026-12-06〜。手札がこのカードだけの時は何も除外せずに使える。
+        ["sacrifice"] = new("sacrifice", "代償",
+            "手札のカードをランダムに1枚除外する。カースがあればカースから除外する。"),
         ["momentum"] = new("momentum", "乗勢",
             "効果の実行時、自身のこのターンの最大コンボがX以上であれば適用される。"),
         ["finisher"] = new("finisher", "終撃",

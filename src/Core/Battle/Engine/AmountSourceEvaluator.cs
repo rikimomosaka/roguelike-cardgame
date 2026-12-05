@@ -33,6 +33,9 @@ internal static class AmountSourceEvaluator
             // 能力値参照（筋力・敏捷とは別の基礎値）。筋力・敏捷は従来どおり解決時に加算される。
             "selfAttack"       => caster.AttackPower,
             "selfDefense"      => caster.DefensePower,
+            // 攻撃力 × 除外にあるカードの枚数（断絶鎌魔カインの奥義）。
+            "selfAttackTimesExhaustCount" => (int)Math.Min(
+                int.MaxValue, (long)caster.AttackPower * state.ExhaustPile.Length),
             _ => throw new InvalidOperationException(
                 $"Unknown AmountSource: '{source}'"),
         };

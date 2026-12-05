@@ -482,6 +482,7 @@ internal static class BattleStateDtoMapper
                         CardCostChangeKind.Modifier => "modifier",
                         CardCostChangeKind.Status => "status",
                         CardCostChangeKind.Combo => "combo",
+                        CardCostChangeKind.Trait => "trait",
                         _ => "unknown",
                     },
                     Value: change.Value,
@@ -549,6 +550,10 @@ internal static class BattleStateDtoMapper
     {
         if (change.Kind == CardCostChangeKind.Combo)
             return "コンボ";
+        if (change.Kind == CardCostChangeKind.Trait)
+            return data.TryGetCharacter(state.CharacterId, out var traitOwner) && traitOwner.Trait is { } trait
+                ? trait.Name
+                : "特性";
 
         if (change.SourceId is not { Length: > 0 } sourceId)
             return change.Kind == CardCostChangeKind.Fixed ? "固定効果" : "効果";

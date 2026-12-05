@@ -89,6 +89,7 @@ internal static class EffectApplier
             "setPhase"          => ApplySetPhase(state, caster, resolved, rng, catalog),
             "invertPhase"       => ApplyInvertPhase(state, caster, resolved, rng, catalog),
             "saveComboAttacks"  => ApplySaveComboAttacks(state),
+            "resetCombo"        => ApplyResetCombo(state, caster),
             "augmentCards"      => ApplyAugmentCards(
                 state, caster, resolved, rng, catalog, playingCardInstanceId),
             _        => (state, Array.Empty<BattleEvent>()),
@@ -188,6 +189,57 @@ internal static class EffectApplier
         s = afterPower;
         baseEvents.AddRange(evsPower);
         return (s, baseEvents);
+    }
+
+    /// <summary>
+    /// 特性「自分のカードが除外された時」を、除外した枚数だけ発動する（1 枚ごとに 1 回）。
+    /// 呼び出し側は、除外を起こした側の参加者を root に投影した state を渡す。
+    /// その特性を持たないキャラ・敵・呼び出した味方では何も起きない。
+    /// </summary>
+    internal static (BattleState, IReadOnlyList<BattleEvent>) FireCardExiledTrait(
+        BattleState state, string actorInstanceId, int exiledCount,
+        IReadOnlyList<BattleEvent> baseEvents, IRng rng, DataCatalog catalog)
+    {
+        if (exiledCount <= 0) return (state, baseEvents);
+        var events = new List<BattleEvent>(baseEvents);
+        var next = state;
+        for (int i = 0; i < exiledCount; i++)
+        {
+            var result = CharacterTraitRuntime.TryTrigger(
+                next, actorInstanceId, CharacterTraitTrigger.OnCardExiled,
+                catalog, rng, orderStart: events.Count);
+            if (result.Events.Count == 0 && ReferenceEquals(result.State, next))
+                break;
+            next = result.State;
+            events.AddRange(result.Events);
+        }
+        return (next, events);
+    }
+
+    /// <summary>
+    /// 現在コンボを 0 に戻す（カース「断絶」）。終撃と同じく、次に使うカードは新しいコンボの 1 枚目になる。
+    /// 最大コンボとコンボゲージはそのまま。終撃の記録（残光の対象）は作らない。
+    /// </summary>
+    private static (BattleState, IReadOnlyList<BattleEvent>) ApplyResetCombo(
+        BattleState state, CombatActor caster)
+    {
+        // 敵の行動（root はプレイヤーの資源）では、プレイヤーのコンボを触らない。
+        if (caster.Side != ActorSide.Ally) return (state, Array.Empty<BattleEvent>());
+        var next = state with
+        {
+            ComboCount = 0,
+            LastPlayedOrigCost = null,
+            NextCardComboFreePass = false,
+            WildUsedInCurrentCombo = false,
+            ComboCarryoverPending = false,
+            CurrentComboCardHistory = ImmutableArray<PlayedCardEffectSnapshot>.Empty,
+        };
+        var ev = new BattleEvent(
+            BattleEventKind.ComboReset, Order: 0,
+            CasterInstanceId: caster.InstanceId,
+            TargetInstanceId: caster.InstanceId,
+            Amount: Math.Max(0, state.ComboCount));
+        return (next, new[] { ev });
     }
 
     private static (BattleState, IReadOnlyList<BattleEvent>) ApplyGainEnergy(
@@ -549,7 +601,9 @@ internal static class EffectApplier
             CasterInstanceId: caster.InstanceId,
             Amount: picked.Count,
             Note: $"{select}:{effect.Pile}");
-        return (s, new[] { ev });
+        return effect.Pile == "exhaust"
+            ? FireCardExiledTrait(s, caster.InstanceId, picked.Count, new[] { ev }, rng, catalog)
+            : (s, new[] { ev });
     }
 
     /// <summary>
@@ -1587,9 +1641,11 @@ internal static class EffectApplier
                 Amount: target, Note: effect.Pile),
         };
         // Phase 10.5.L1.5: OnCardExhausted relic / power 発火
-        return FireOnCardExhausted(
+        var exhausted = FireOnCardExhausted(
             next, caster.InstanceId, events, rng, catalog,
             excludedHandInstanceId);
+        return FireCardExiledTrait(
+            exhausted.Item1, caster.InstanceId, target, exhausted.Item2, rng, catalog);
     }
 
     /// <summary>
@@ -2568,9 +2624,11 @@ internal static class EffectApplier
                 CasterInstanceId: caster.InstanceId,
                 Amount: moved, Note: effect.Pile),
         };
-        return FireOnCardExhausted(
+        var exhausted = FireOnCardExhausted(
             next, caster.InstanceId, events, rng, catalog,
             playingCardInstanceId);
+        return FireCardExiledTrait(
+            exhausted.Item1, caster.InstanceId, moved, exhausted.Item2, rng, catalog);
     }
 
     /// <summary>
@@ -2660,7 +2718,9 @@ internal static class EffectApplier
             CasterInstanceId: caster.InstanceId,
             Amount: picked.Count,
             Note: $"choose:{effect.Pile}");
-        return (s, new[] { ev });
+        return effect.Pile == "exhaust"
+            ? FireCardExiledTrait(s, caster.InstanceId, picked.Count, new[] { ev }, rng, catalog)
+            : (s, new[] { ev });
     }
 
     private static (BattleState, IReadOnlyList<BattleEvent>) ApplyRecoverFromExhaustChosen(

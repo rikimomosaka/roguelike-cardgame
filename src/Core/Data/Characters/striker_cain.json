@@ -1,0 +1,84 @@
+{
+  "id": "striker_cain",
+  "cardCodeNumber": 3,
+  "name": "断絶鎌魔カイン",
+  "characterClass": "Striker",
+  "releaseWave": 3,
+  "description": "業を背負い、咎人の首を刈る仮面の処刑人。人ならざる身に宿した呪いを「断絶」の鎌に変え、連なりを断ち切るたびに重い一撃を軽々と振るう。葬った札の数だけ、その刃は重くなる。",
+  "traitDescription": "断絶の鎌：現在コンボが0の時、手札のカードのコスト-1。カードが除外された時、コンボゲージ+1。",
+  "maxHp": 75,
+  "startingGold": 99,
+  "potionSlotCount": 3,
+  "heightTier": 6,
+  "energyPerTurn": 3,
+  "drawPerTurn": 5,
+  "trait": {
+    "id": "severing_scythe",
+    "name": "断絶の鎌",
+    "trigger": "OnCardExiled",
+    "zeroComboCostReduction": 1,
+    "description": "現在コンボが0の時、手札のカードのコスト-1。カードが除外された時、コンボゲージ+1。",
+    "effects": [
+      {
+        "action": "gainComboGauge",
+        "scope": "self",
+        "amount": 1
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "tactical",
+      "name": "業招き",
+      "comboGaugeCost": 2,
+      "oncePerTurn": true,
+      "usesPerTurn": 1,
+      "description": "手札に断絶を1枚加える。1枚引く。",
+      "effects": [
+        {
+          "action": "addCard",
+          "scope": "self",
+          "amount": 1,
+          "cardRefId": "curse_severance",
+          "pile": "hand"
+        },
+        {
+          "action": "draw",
+          "scope": "self",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ultimate",
+      "name": "葬送の大鎌",
+      "comboGaugeCost": 6,
+      "oncePerTurn": true,
+      "usesPerTurn": 1,
+      "description": "敵単体にX(Xは自身の攻撃力×除外の枚数)アタック。",
+      "effects": [
+        {
+          "action": "attack",
+          "scope": "single",
+          "side": "enemy",
+          "amount": 0,
+          "amountSource": "selfAttackTimesExhaustCount"
+        }
+      ]
+    }
+  ],
+  "deck": [
+    "striker_basic_beheading",
+    "universal_basic_attack",
+    "universal_basic_attack",
+    "universal_basic_defense",
+    "universal_basic_defense",
+    "striker_basic_reaping_sweep",
+    "striker_basic_blade_of_guilt",
+    "striker_basic_blade_of_guilt",
+    "striker_basic_grudge_veil",
+    "striker_basic_deathly_stance"
+  ],
+  "attack": 5,
+  "defense": 3
+}

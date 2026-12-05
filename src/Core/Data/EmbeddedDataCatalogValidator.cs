@@ -64,6 +64,7 @@ internal static class EmbeddedDataCatalogValidator
         "setPhase",
         "invertPhase",
         "augmentCards",
+        "resetCombo",
     };
 
     // NonBattleRelicEffects handles exactly these actions.

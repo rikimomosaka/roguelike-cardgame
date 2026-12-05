@@ -94,7 +94,9 @@ public sealed class CharacterFoundationJsonTests
         var catalog = EmbeddedDataLoader.LoadCatalog();
         var ids = CharacterDefinition.InDisplayOrder(catalog.Characters.Values)
             .Where(c => !c.Hidden).Select(c => c.Id).ToArray();
-        Assert.Equal(new[] { "default", "guardian_mireille", "tactician_yuno", "enhancer_lyra", "striker_shion" }, ids);
+        // 第三陣は断絶鎌魔カイン（2026-12-06）。
+        Assert.Equal(new[] { "default", "guardian_mireille", "tactician_yuno", "enhancer_lyra", "striker_shion", "striker_cain" }, ids);
+        Assert.Equal(3, catalog.Characters["striker_cain"].ReleaseWave);
         Assert.Equal(2, catalog.Characters["striker_shion"].ReleaseWave);
         Assert.Equal(1, CharacterJsonLoader.Parse(
             """{"id":"c","name":"c","maxHp":50,"startingGold":0,"potionSlotCount":3,"deck":["strike"]}""").ReleaseWave);

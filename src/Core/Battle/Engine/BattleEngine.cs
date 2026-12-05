@@ -61,6 +61,7 @@ public static partial class BattleEngine
                 run, catalog) + startBonuses.Attack),
             DefensePower = Math.Max(0, Relics.PassiveModifiers.ApplyDefensePowerBonus(
                 heroCharacter?.Defense ?? 0, run, catalog) + startBonuses.Defense),
+            ZeroComboCostReduction = Math.Max(0, heroCharacter?.Trait?.ZeroComboCostReduction ?? 0),
         };
 
         // 2. 敵 CombatActor 生成

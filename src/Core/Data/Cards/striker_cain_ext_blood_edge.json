@@ -1,0 +1,54 @@
+{
+  "id": "striker_cain_ext_blood_edge",
+  "code": "S3KCA01",
+  "name": "血刃",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-06T00:00:00Z",
+      "label": "カインの共有",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 9
+          },
+          {
+            "action": "addCard",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "curse_severance",
+            "pile": "discard"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 12
+          },
+          {
+            "action": "addCard",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "curse_severance",
+            "pile": "discard"
+          }
+        ]
+      }
+    }
+  ]
+}

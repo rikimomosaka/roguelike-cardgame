@@ -59,6 +59,7 @@ public static class ContentAuthoringCatalog
             ["characterTraitTriggers:OnCalmTurnEnd"] = "静でターン終了時",
             ["characterTraitTriggers:OnMotionEntered"] = "動になった時",
             ["characterTraitTriggers:OnFinisherUsed"] = "終撃使用時",
+            ["characterTraitTriggers:OnCardExiled"] = "カードが除外された時",
 
             ["actions:attack"] = "攻撃", ["actions:block"] = "ブロック", ["actions:buff"] = "バフ",
             ["actions:debuff"] = "デバフ", ["actions:heal"] = "回復", ["actions:draw"] = "ドロー",
@@ -68,7 +69,7 @@ public static class ContentAuthoringCatalog
             ["actions:upgrade"] = "カード強化", ["actions:summon"] = "召喚", ["actions:selfDamage"] = "自傷",
             ["actions:addCard"] = "カード追加", ["actions:recoverFromDiscard"] = "捨札回収",
             ["actions:recoverFromExhaust"] = "除外回収",
-            ["actions:modifyCardCost"] = "カードコスト変更", ["actions:setPhase"] = "位相変更", ["actions:invertPhase"] = "位相反転", ["actions:augmentCards"] = "カードに能力付与", ["actions:saveComboAttacks"] = "コンボ中のアタックを保存", ["actions:gainMaxHp"] = "最大HP増加",
+            ["actions:modifyCardCost"] = "カードコスト変更", ["actions:setPhase"] = "位相変更", ["actions:invertPhase"] = "位相反転", ["actions:augmentCards"] = "カードに能力付与", ["actions:saveComboAttacks"] = "コンボ中のアタックを保存", ["actions:resetCombo"] = "現在コンボを0にする", ["actions:gainMaxHp"] = "最大HP増加",
             ["actions:gainGold"] = "ゴールド獲得", ["actions:healHp"] = "HP回復",
             ["actions:energyPerTurnBonus"] = "ターン開始エナジー補正",
             ["actions:attackPowerBonus"] = "攻撃力補正", ["actions:defensePowerBonus"] = "守備力補正",
@@ -97,6 +98,7 @@ public static class ContentAuthoringCatalog
             ["amountSources:energy"] = "現在エナジー", ["amountSources:powerCardCount"] = "パワーカード枚数",
             ["amountSources:currentCost"] = "対象カードの現在コスト",
             ["amountSources:selfAttack"] = "自身の攻撃力", ["amountSources:selfDefense"] = "自身の守備力",
+            ["amountSources:selfAttackTimesExhaustCount"] = "自身の攻撃力×除外枚数",
 
             ["eventEffectTypes:gainGold"] = "ゴールド獲得", ["eventEffectTypes:payGold"] = "ゴールド支払い",
             ["eventEffectTypes:payGoldPercent"] = "ゴールドを割合で失う",
@@ -164,7 +166,7 @@ public static class ContentAuthoringCatalog
     {
         "attack", "block", "buff", "debuff", "heal", "draw", "discard",
         "gainEnergy", "gainComboGauge", "gainMaxEnergy", "exhaustCard", "upgrade", "summon",
-        "selfDamage", "addCard", "recoverFromDiscard", "recoverFromExhaust", "modifyCardCost", "setPhase", "invertPhase", "augmentCards", "saveComboAttacks",
+        "selfDamage", "addCard", "recoverFromDiscard", "recoverFromExhaust", "modifyCardCost", "setPhase", "invertPhase", "augmentCards", "saveComboAttacks", "resetCombo",
         "gainMaxHp", "gainGold", "healHp", "energyPerTurnBonus",
         "cardsDrawnPerTurnBonus", "goldRewardMultiplier", "shopPriceMultiplier",
         "rewardCardChoicesBonus", "rewardRerollAvailable", "unknownTileWeightDelta",
@@ -183,7 +185,7 @@ public static class ContentAuthoringCatalog
     {
         "handCount", "drawPileCount", "discardPileCount", "exhaustPileCount",
         "selfHp", "selfHpLost", "selfBlock", "comboCount", "maxComboThisTurn", "energy", "powerCardCount",
-        "selfAttack", "selfDefense",
+        "selfAttack", "selfDefense", "selfAttackTimesExhaustCount",
         // modifyCardCost only: resolve once per selected card so "set cost to zero"
         // remains correct even when the selected cards currently have different costs.
         "currentCost",

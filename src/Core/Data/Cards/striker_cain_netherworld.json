@@ -1,0 +1,66 @@
+{
+  "id": "striker_cain_netherworld",
+  "code": "S3PES01",
+  "name": "冥府送り",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [
+    "striker_cain"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-06T00:00:00Z",
+      "label": "カインの専用",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "exhaustCard",
+            "scope": "self",
+            "amount": 0,
+            "pile": "hand",
+            "select": "all"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 3
+          },
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "exhaustCard",
+            "scope": "self",
+            "amount": 0,
+            "pile": "hand",
+            "select": "all"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 4
+          },
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
+      }
+    }
+  ]
+}

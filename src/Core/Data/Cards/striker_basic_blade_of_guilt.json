@@ -1,0 +1,48 @@
+{
+  "id": "striker_basic_blade_of_guilt",
+  "code": "S3DCA01",
+  "name": "罪科の刃",
+  "displayName": null,
+  "poolKinds": [
+    "Basic"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [
+    "striker_cain"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-06T00:00:00Z",
+      "label": "カインの初期デッキ",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 10
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 13
+          }
+        ],
+        "keywords": [
+          "sacrifice"
+        ],
+        "upgradedKeywords": [
+          "sacrifice"
+        ]
+      }
+    }
+  ]
+}

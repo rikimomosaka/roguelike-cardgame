@@ -66,6 +66,12 @@ public sealed record CombatActor(
     /// <summary>基礎守備力。AmountSource "selfDefense" が参照する。敏捷は従来どおり加わる。</summary>
     public int DefensePower { get; init; }
 
+    /// <summary>
+    /// 特性による常時の軽減: 現在コンボが 0 の時、手札のカードのコストをこの数だけ下げる（0 は無し）。
+    /// 戦闘開始時にキャラクター定義の特性から写す。
+    /// </summary>
+    public int ZeroComboCostReduction { get; init; }
+
     /// <summary>位相（静・動）。バフ・デバフとは別。旧データは None。</summary>
     public ActorPhase Phase { get; init; } = ActorPhase.None;
 

@@ -16,6 +16,8 @@ public enum CharacterTraitTrigger
     OnMotionEntered,
     /// <summary>自身が終撃のカードを使った時（効果の適用後、コンボを 0 に戻す前）。</summary>
     OnFinisherUsed,
+    /// <summary>自分のカードが除外された時（使って喪失した・効果で除外した。1 枚ごとに 1 回。伏策の仕込みは数えない）。</summary>
+    OnCardExiled,
 }
 
 /// <summary>特性の追加の発動条件。1 つの特性が複数の条件でそれぞれ別の効果を出す時に使う。</summary>
@@ -38,7 +40,9 @@ public sealed record CharacterTraitDefinition(
     int Threshold = 0,
     int UsesPerTurn = 0,
     string? Description = null,
-    IReadOnlyList<CharacterTraitClause>? Clauses = null)
+    IReadOnlyList<CharacterTraitClause>? Clauses = null,
+    // 現在コンボが 0 の時、手札のカードのコストをこの数だけ下げる（常時の効果。断絶鎌魔カイン）。0 は無し。
+    int ZeroComboCostReduction = 0)
 {
     /// <summary>Zero means that the trait has no per-turn activation cap.</summary>
     public bool HasPerTurnLimit => UsesPerTurn > 0;

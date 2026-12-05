@@ -366,8 +366,12 @@ public sealed class CatalogController : ControllerBase
     internal static string? FormatCharacterTraitEffects(CharacterTraitDefinition? trait)
     {
         if (trait is null) return null;
-        // 発動条件ごとに 1 行（主の条件 → 追加の条件）。
-        return string.Join("\n", trait.AllClauses().Select(part => FormatTraitClause(part.Clause)));
+        // 発動条件ごとに 1 行（常時の効果 → 主の条件 → 追加の条件）。
+        var lines = new List<string>();
+        if (trait.ZeroComboCostReduction > 0)
+            lines.Add($"現在コンボが[N:0]の時、手札のカードのコスト-[N:{trait.ZeroComboCostReduction}]。");
+        lines.AddRange(trait.AllClauses().Select(part => FormatTraitClause(part.Clause)));
+        return string.Join("\n", lines);
     }
 
     private static string FormatTraitClause(CharacterTraitClause clause)
@@ -387,6 +391,8 @@ public sealed class CatalogController : ControllerBase
                 "自身の位相が[P:motion]になった時、",
             CharacterTraitTrigger.OnFinisherUsed =>
                 "[K:finisher]を使用したターン、",
+            CharacterTraitTrigger.OnCardExiled =>
+                "カードが除外された時、",
             _ => string.Empty,
         };
         var effectText = CardTextFormatter.FormatEffectsWithKeywords(

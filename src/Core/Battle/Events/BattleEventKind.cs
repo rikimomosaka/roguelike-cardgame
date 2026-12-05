@@ -90,4 +90,11 @@ public enum BattleEventKind
     /// Piles に整理後の手札・山札・捨札・除外が付く（画面で捨てる動きを見せるため）。
     /// </summary>
     HandDiscarded = 43,
+    /// <summary>現在コンボが 0 に戻った（カース「断絶」。Amount = 戻る前のコンボ数）。終撃は FinisherResolved。</summary>
+    ComboReset = 44,
+    /// <summary>
+    /// 代償を払った（CasterInstanceId = 使ったキャラ、CardId = 除外されたカードの定義 ID、
+    /// TargetInstanceId = 除外されたカードの個体、Note = "curse" はカースを除外した時）。
+    /// </summary>
+    SacrificePaid = 45,
 }

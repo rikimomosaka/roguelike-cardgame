@@ -654,6 +654,7 @@ function amountSourceJp(s: string): string {
     case 'powerCardCount': return 'パワーカード数'
     case 'selfAttack': return '自身の攻撃力'
     case 'selfDefense': return '自身の守備力'
+    case 'selfAttackTimesExhaustCount': return '自身の攻撃力×除外の数'
     case 'currentCost': return '対象カードの現在コスト（0にする）'
     default: return s
   }

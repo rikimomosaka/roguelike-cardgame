@@ -1,0 +1,46 @@
+{
+  "id": "striker_cain_curse_ward",
+  "code": "S3PCS01",
+  "name": "呪詛の護り",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [
+    "striker_cain"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-06T00:00:00Z",
+      "label": "カインの専用",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 10
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 13
+          }
+        ],
+        "keywords": [
+          "sacrifice"
+        ],
+        "upgradedKeywords": [
+          "sacrifice"
+        ]
+      }
+    }
+  ]
+}

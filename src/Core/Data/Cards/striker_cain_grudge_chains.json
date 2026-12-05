@@ -1,0 +1,55 @@
+{
+  "id": "striker_cain_grudge_chains",
+  "code": "S3PRS01",
+  "name": "怨念の鎖",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [
+    "striker_cain"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-06T00:00:00Z",
+      "label": "カインの専用",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "addCard",
+            "scope": "self",
+            "amount": 2,
+            "cardRefId": "curse_severance",
+            "pile": "hand"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "addCard",
+            "scope": "self",
+            "amount": 2,
+            "cardRefId": "curse_severance",
+            "pile": "hand"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 6
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

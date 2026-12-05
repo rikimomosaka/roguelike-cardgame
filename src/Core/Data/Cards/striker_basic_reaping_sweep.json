@@ -1,0 +1,56 @@
+{
+  "id": "striker_basic_reaping_sweep",
+  "code": "S3DCA03",
+  "name": "刈り払い",
+  "displayName": null,
+  "poolKinds": [
+    "Basic"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [
+    "striker_cain"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-06T00:00:00Z",
+      "label": "カインの初期デッキ",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 7
+          },
+          {
+            "action": "addCard",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "curse_severance",
+            "pile": "discard"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 10
+          },
+          {
+            "action": "addCard",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "curse_severance",
+            "pile": "discard"
+          }
+        ]
+      }
+    }
+  ]
+}

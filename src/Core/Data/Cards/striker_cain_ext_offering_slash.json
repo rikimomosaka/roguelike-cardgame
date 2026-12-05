@@ -1,0 +1,46 @@
+{
+  "id": "striker_cain_ext_offering_slash",
+  "code": "S3KRA01",
+  "name": "贄斬り",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-06T00:00:00Z",
+      "label": "カインの共有",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 20
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 25
+          }
+        ],
+        "keywords": [
+          "sacrifice"
+        ],
+        "upgradedKeywords": [
+          "sacrifice"
+        ]
+      }
+    }
+  ]
+}
