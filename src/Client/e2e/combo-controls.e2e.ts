@@ -129,11 +129,15 @@ test('combo skills flank the combo, gauge sits below, and controls avoid hand an
   })
 })
 
-test('saved afterimage control appears below the gauge without moving tactical, combo, or ultimate controls', async ({ page }) => {
+test('play history button sits below the gauge and marks a saved afterimage without moving tactical, combo, or ultimate controls', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
   await mountFixture(page)
 
+  // プレイ履歴ボタンは、どのクラスでもゲージの下に常に出る。
   const controls = page.locator('.battle__combo-controls')
+  const emptyHistory = controls.getByRole('button', { name: 'このターンのプレイ履歴を表示（0枚）' })
+  await expect(emptyHistory).toBeVisible()
+  await expect(emptyHistory).not.toHaveClass(/is-afterimage-saved/)
   const selectors = [
     '[data-combo-skill="tactical"]',
     '.battle__combo',
@@ -150,7 +154,12 @@ test('saved afterimage control appears below the gauge without moving tactical, 
     expect(geometry.y).toBeCloseTo(before[index].y, 3)
   })
 
-  const record = afterControls.getByRole('button', { name: '保存された残光を表示（1枚）' })
+  // 終撃で残光が保存されている間は、同じボタンが「残光 N」付きの強調表示になる。
+  const record = afterControls.getByRole('button', {
+    name: 'このターンのプレイ履歴を表示（1枚、残光保存1枚）',
+  })
+  await expect(record).toHaveClass(/is-afterimage-saved/)
+  await expect(record.locator('.finisher-record-button__saved')).toHaveText('残光 1')
   const [recordBox, gaugeBox] = await Promise.all([
     box(record),
     box(afterControls.locator('.combo-gauge')),

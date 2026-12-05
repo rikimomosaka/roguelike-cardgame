@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { setCssMotionLevel } from './motion'
 import type { Locator, Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -301,9 +302,10 @@ test('all full-card contexts share exact geometry and scale as one composition',
       originalLocalSize: [originalPlate.offsetWidth, originalPlate.offsetHeight],
     }
   })
+  // コスト台座の絵は 28×28 ドット（docs/current-art-asset-spec.md）。
   expect(transformedCost).toMatchObject({
-    currentNaturalSize: [128, 128],
-    originalNaturalSize: [128, 128],
+    currentNaturalSize: [28, 28],
+    originalNaturalSize: [28, 28],
     currentVisible: true,
     originalVisible: true,
   })
@@ -380,10 +382,11 @@ test('PNG affiliation and type layers stay distinct inside the fixed card box', 
         costPlateCount: element.querySelectorAll('.card__cost-base').length,
       }
     })
+    // カード枠の絵は 112×157 ドット。カードの表示幅 112px と同じ（docs/current-art-asset-spec.md）。
     expect(affiliation).toMatchObject({
       source: `/assets/cards/frames/affiliations/${pool}.png`,
-      naturalWidth: 560,
-      naturalHeight: 784,
+      naturalWidth: 112,
+      naturalHeight: 157,
       zIndex: '0',
       costPlateCount: 1,
     })
@@ -425,10 +428,11 @@ test('PNG affiliation and type layers stay distinct inside the fixed card box', 
         }
       }
       let maskContainsSharedFocusRegion = true
-      // The focus contract uses half-open image coordinates: [120, 445) x
-      // [155, 405). Rounded silhouette pixels may sit on the following edge.
-      for (let y = 155; y < 405 && maskContainsSharedFocusRegion; y++) {
-        for (let x = 120; x < 445; x++) {
+      // The focus contract uses half-open image coordinates on the 112x157
+      // pixel-art canvas: [24, 89) x [31, 81) (the former 560x784 region
+      // [120, 445) x [155, 405) divided by 5).
+      for (let y = 31; y < 81 && maskContainsSharedFocusRegion; y++) {
+        for (let x = 24; x < 89; x++) {
           if (pixels[(y * canvas.width + x) * 4 + 3] !== 0) continue
           maskContainsSharedFocusRegion = false
           break
@@ -484,15 +488,16 @@ test('PNG affiliation and type layers stay distinct inside the fixed card box', 
     expect(layer.maskImage).toContain(`/assets/cards/frames/masks/${type}.png`)
     expect(layer.clipPath).toBe('none')
     expect(layer).toMatchObject({
-      frameNaturalWidth: 560,
-      frameNaturalHeight: 784,
+      frameNaturalWidth: 112,
+      frameNaturalHeight: 157,
       frameZ: '2',
       artZ: '1',
       maskContainsSharedFocusRegion: true,
       artCoversAperture: true,
     })
-    expect(layer.frameAlphaTop, `${type} type frame reaches into the title`).toBeGreaterThanOrEqual(100)
-    expect(layer.frameAlphaBottom, `${type} type frame reaches into body copy`).toBeLessThanOrEqual(505)
+    // 112×157 の座標で、枠はタイトル（y<20）と本文（y>101）に掛からない（560×784 の時の 100・505 を 5 で割った値）。
+    expect(layer.frameAlphaTop, `${type} type frame reaches into the title`).toBeGreaterThanOrEqual(20)
+    expect(layer.frameAlphaBottom, `${type} type frame reaches into body copy`).toBeLessThanOrEqual(101)
     expect(
       layer.typeFrameOpaqueVisualTop,
       `${type} type frame intersects the rendered card name`,
@@ -887,7 +892,8 @@ test('only overflowing text is squeezed and titles remain centered on the card',
   expect(pulseMotion.middle.transform).not.toBe(pulseMotion.start.transform)
   expect(pulseMotion.middle.opacity).not.toBe(pulseMotion.start.opacity)
 
-  await page.emulateMedia({ reducedMotion: 'reduce' })
+  // ゲーム内の設定「モーション量: 軽減」では、脈動を止めて明るさを一定にする。
+  await setCssMotionLevel(page, 'reduced')
   const reducedMotionAura = await cardAt(page, 'combo-aura').evaluate(element => {
     const pulse = getComputedStyle(element.querySelector<HTMLElement>('.card__combo-pulse')!)
     return {
@@ -903,7 +909,7 @@ test('only overflowing text is squeezed and titles remain centered on the card',
     transform: 'none',
     filter: 'none',
   })
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await setCssMotionLevel(page, 'full')
 })
 
 test('renders a reviewable PNG card fixture screenshot', async ({ page }) => {
@@ -997,48 +1003,54 @@ test('renders a reviewable PNG card fixture screenshot', async ({ page }) => {
   await captureAtTripleScale('combo-aura', 'card-combo-pulse-fixture-3x.png', 'allow')
 })
 
-test('cost breakdown stays farther from the cursor than the normal card text', async ({ page }) => {
+test('cost breakdown sits directly above the card text, or below it when there is no room above', async ({ page }) => {
   await mountFixture(page)
 
   const card = cardAt(page, 'cost-breakdown')
-  await card.hover()
   const tooltip = page.getByRole('tooltip')
   const panel = page.getByLabel('コスト変更の内訳')
-  await expect(tooltip).toBeVisible()
-  await expect(panel).toBeVisible()
+  // カードを画面の決まった位置へ動かしてから、カーソルを合わせ直す。
+  const hoverCardAt = async (top: number) => {
+    await page.mouse.move(0, 0)
+    await card.evaluate((element, hostTop) => {
+      const host = element.closest<HTMLElement>('[data-card-context="cost-breakdown"]')
+      if (!host) throw new Error('cost-breakdown fixture host was not found')
+      host.style.position = 'fixed'
+      host.style.left = '480px'
+      host.style.top = `${hostTop}px`
+      host.style.zIndex = '20'
+    }, top)
+    await card.hover({ position: { x: 56, y: 20 } })
+    await expect(tooltip).toBeVisible()
+    await expect(panel).toBeVisible()
+  }
+  const readBoxes = async () => {
+    const [tooltipBox, panelBox] = await Promise.all([tooltip.boundingBox(), panel.boundingBox()])
+    if (!tooltipBox || !panelBox) throw new Error('tooltip geometry was unavailable')
+    return { tooltipBox, panelBox }
+  }
+
+  // 上に余裕がある時: 内訳は本文のすぐ上に、本文と同じ幅で出る。
+  await hoverCardAt(380)
   await expect(panel).toContainText('コスト2')
   await expect(panel).toContainText('[混乱]によりコスト3に変更')
   await expect(panel).toContainText('「手札整備+」によりコスト-1')
   await expect(panel).toContainText('＝2コスト')
   await expect(card.locator('.card__cost-stack')).toHaveCount(0)
+  await expect(tooltip).toHaveAttribute('data-cost-pos', 'above')
+  const above = await readBoxes()
+  expect(above.panelBox.x).toBeCloseTo(above.tooltipBox.x, 0)
+  expect(above.panelBox.width).toBeCloseTo(above.tooltipBox.width, 0)
+  expect(above.panelBox.y + above.panelBox.height).toBeLessThanOrEqual(above.tooltipBox.y)
+  expect(above.tooltipBox.y - (above.panelBox.y + above.panelBox.height)).toBeLessThanOrEqual(12)
 
-  const [tooltipBox, panelBox] = await Promise.all([
-    tooltip.boundingBox(),
-    panel.boundingBox(),
-  ])
-  expect(tooltipBox).not.toBeNull()
-  expect(panelBox).not.toBeNull()
-  expect(panelBox!.x).toBeGreaterThanOrEqual(tooltipBox!.x + tooltipBox!.width)
-  expect(panelBox!.y).toBeCloseTo(tooltipBox!.y, 0)
-
-  await card.hover({ position: { x: 110, y: 20 } })
-  await card.evaluate(element => {
-    const host = element.closest<HTMLElement>('[data-card-context="cost-breakdown"]')
-    if (!host) throw new Error('cost-breakdown fixture host was not found')
-    host.style.position = 'fixed'
-    host.style.right = '8px'
-    host.style.top = '20px'
-    host.style.zIndex = '20'
-  })
-  await card.hover({ position: { x: 110, y: 20 } })
-  await expect(tooltip).toHaveAttribute('data-cost-side', 'left')
-
-  const [leftTooltipBox, leftPanelBox] = await Promise.all([
-    tooltip.boundingBox(),
-    panel.boundingBox(),
-  ])
-  expect(leftTooltipBox).not.toBeNull()
-  expect(leftPanelBox).not.toBeNull()
-  expect(leftPanelBox!.x + leftPanelBox!.width).toBeLessThanOrEqual(leftTooltipBox!.x)
-  expect(leftPanelBox!.y).toBeCloseTo(leftTooltipBox!.y, 0)
+  // 画面の上端近くで上に入らない時: 本文のすぐ下に出る。
+  await hoverCardAt(8)
+  await expect(tooltip).toHaveAttribute('data-cost-pos', 'below')
+  const below = await readBoxes()
+  expect(below.panelBox.x).toBeCloseTo(below.tooltipBox.x, 0)
+  expect(below.panelBox.width).toBeCloseTo(below.tooltipBox.width, 0)
+  expect(below.panelBox.y).toBeGreaterThanOrEqual(below.tooltipBox.y + below.tooltipBox.height)
+  expect(below.panelBox.y - (below.tooltipBox.y + below.tooltipBox.height)).toBeLessThanOrEqual(12)
+  expect(below.panelBox.y).toBeGreaterThanOrEqual(0)
 })

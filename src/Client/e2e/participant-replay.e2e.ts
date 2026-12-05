@@ -117,7 +117,11 @@ test('participant replay presents the card and progressive shared-resolution att
     })
     record()
   })
+  // 行動の確認は、開いた時はカードを使う前（位置 0）で止まっている。「再生」で順に再生する（2026-12-03〜）。
   await page.getByRole('button', { name: 'ウィスプの行動を見る' }).click()
+  const replay = page.getByRole('region', { name: 'ウィスプの行動再生' })
+  await expect(replay.getByLabel('再生位置 0/2')).toBeVisible()
+  await replay.getByRole('button', { name: '再生', exact: true }).click()
   await expect.poll(async () => page.evaluate(() => {
     const observed = (
       window as typeof window & {

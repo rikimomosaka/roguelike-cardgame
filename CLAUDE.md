@@ -26,7 +26,8 @@ dotnet test
   小文字の `c:\...` を作業ディレクトリにすると vitest が二重ロードされ、全ファイルが
   `Cannot read properties of undefined (reading 'config')` で失敗する（コードの問題ではない）。
 - push・pull request のたびに GitHub Actions（`.github/workflows/ci.yml`）が、dotnet の全テストとクライアントの型チェック・lint・vitest・本番ビルドを流す（2026-12-05〜）。
-  lint はエラー 0 を保つ。E2E（`npx playwright test`）は含めていない（キャラ選択・カード寸法などに古い画面前提のテストが残っている）。
+  lint はエラー 0 を保つ。E2E（`npx playwright test`、33 本）は CI に含めていないので、画面を変えたら手元で流す（2026-12-05 に全て通る状態へ直した）。
+  E2E で動きの量を変える時は `src/Client/e2e/motion.ts` を使う（動きの量はゲーム内の設定だけで決まり、`page.emulateMedia({ reducedMotion })` では変わらない）。
 - テストがソースファイルや CSS を読む時は、改行を LF にそろえてから比べる（Windows の新しい checkout では CRLF になり、手元だけ通るテストになる）。
 - 開発サーバーと Server.Tests は `data-local/dev-overrides/`（git 管理外）の上書きデータを読み込む。
   上書きはエントリ全体を置き換えるので、定義に項目を追加したら上書きファイル側も更新する。

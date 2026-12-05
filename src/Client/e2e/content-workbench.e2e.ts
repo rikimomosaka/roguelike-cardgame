@@ -24,8 +24,10 @@ test('all game data layers open in the full-viewport content workbench', async (
   await expect(page.locator('.content-preview-card .card').first()).toBeVisible()
   await expect(page.locator('.content-preview-rich-text')).not.toContainText('[N:')
   await expect(page.locator('.content-preview-rich-text')).not.toContainText('[S:')
-  await expect(page.getByLabel('カード種別')).toHaveText(/Attack\(攻撃\)/)
-  await expect(page.locator('select option').filter({ hasText: 'block(ブロック)' }).first()).toBeAttached()
+  // 一覧の上にも「カード種別で絞り込み」があるので、編集欄の方を名前の完全一致で選ぶ。
+  // 選択肢は「表示名（ID）」の形で並ぶ。
+  await expect(page.getByLabel('カード種別', { exact: true })).toHaveText(/攻撃（Attack）/)
+  await expect(page.locator('select option').filter({ hasText: 'ブロック（block）' }).first()).toBeAttached()
   await expect(page.getByRole('button', { name: '＋ 通常版キーワード欄を追加' })).toBeVisible()
   await expect(page.getByRole('button', { name: '＋ 強化後キーワード欄を追加' })).toBeVisible()
   await expect(page.locator('option').filter({ hasText: 'upgradedCost(強化後コスト)' }).first()).toBeAttached()
@@ -38,7 +40,7 @@ test('all game data layers open in the full-viewport content workbench', async (
   await expect(statusTerm).toBeVisible()
   await statusTerm.hover()
   await expect(page.getByRole('tooltip')).toContainText('残光')
-  await expect(page.getByRole('tooltip')).toContainText('このターン最後の攻撃')
+  await expect(page.getByRole('tooltip')).toContainText('このターン最後のアタックカード')
 
   await page.getByRole('button', { name: 'レリック', exact: true }).click()
   await page.locator('[data-content-id="nyango_bell"]').click()
@@ -49,7 +51,8 @@ test('all game data layers open in the full-viewport content workbench', async (
   expect(onHitIconBox?.width).toBeLessThan(24)
 
   await page.getByRole('button', { name: 'カード', exact: true }).click()
-  await page.locator('[data-content-id="guardian_common_shield_bash"]').click()
+  // 別のカード（ガーディアンの初期カード「護衛線」）を開いても、使用中のバージョンが開いた状態で出る。
+  await page.locator('[data-content-id="guardian_basic_cover_line"]').click()
   await expect(page.getByRole('button', { name: /^v1（使用中）\s*approved-v2/ })).toHaveAttribute('aria-expanded', 'true')
 
   const kinds = [

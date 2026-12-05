@@ -63,7 +63,10 @@ export async function mountComboControlsFixture(options: ComboControlsFixtureOpt
             }],
             plannedAfterimageIntent: null,
             isPlannedAfterimageIntentAvailable: false,
+            // 終撃が保存した記録の時だけ、プレイ履歴ボタンに「残光 N」が付く。
+            savedByFinisher: true,
           } : null}
+          playHistoryCount={options.withFinisherRecord ? 1 : 0}
           onOpenFinisherRecord={() => {}}
         />
         <div className="hand-wrap" data-layout-obstacle="hand" />

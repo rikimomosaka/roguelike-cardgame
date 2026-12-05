@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { presetMotionLevel } from './motion'
 import type { Locator, Page } from '@playwright/test'
 
 async function mountFixture(page: Page) {
@@ -228,8 +229,10 @@ test('rest fire layers a six-frame flame sprite in front of static logs', async 
 })
 
 test('rest fire keeps a slower frame animation when reduced motion is requested', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
+  // ゲーム内の設定「モーション量: 軽減」。炎のコマ送りは止めず、ゆっくりにする。
+  await presetMotionLevel(page, 'reduced')
   await mountFixture(page)
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
 
   const fire = page.locator('.rs-fire')
   const stage = page.locator('.rs-stage')

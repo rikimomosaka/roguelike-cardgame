@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { createAccountAndOpenMenu } from './account'
+import { presetMotionLevel, setCssMotionLevel } from './motion'
 import type { Locator, Page, Response } from '@playwright/test'
 
 type CombatSource = {
@@ -194,7 +195,8 @@ async function observeHeroAttackSlides(page: Page) {
       const motion = sprite.getAttribute('data-motion')
       if (motion !== previousMotion) {
         const source = sprite.querySelector('.sprite-sheet__image')?.getAttribute('src') ?? ''
-        if (motion === 'attack') {
+        // 攻撃モーションは同じキャラの攻撃ごとに A（attack）と B（attackAlt）を交互に使う。
+        if (motion === 'attack' || motion === 'attackAlt') {
           observedWindow.__rcgHeroAttackMotions!++
           observedWindow.__rcgHeroAttackSources!.push(source)
           const image = sprite.querySelector('.sprite-sheet__image')
@@ -263,6 +265,8 @@ async function assertHeroIdleAnimation(page: Page) {
   )
   await expect(sheet).toBeVisible()
 
+  // 前半は標準、後半は軽減の CSS で確かめ、最後に入ってきた時の設定へ戻す。
+  const motionLevelAtEntry = await setCssMotionLevel(page, 'full')
   const result = await sheet.evaluate(async element => {
     const image = element as HTMLImageElement
     await image.decode()
@@ -324,7 +328,7 @@ async function assertHeroIdleAnimation(page: Page) {
   expect(result.naturalSecondTransform).not.toBe(result.naturalFirstTransform)
   expect(result.secondFrameTransform).not.toBe(result.firstFrameTransform)
 
-  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await setCssMotionLevel(page, 'reduced')
   const reducedMotion = await sheet.evaluate(element => {
     const image = element as HTMLImageElement
     const frame = image.closest('.sprite-sheet__frame')
@@ -342,7 +346,7 @@ async function assertHeroIdleAnimation(page: Page) {
     frameAnimationName: 'none',
   })
   expect(Number.parseFloat(reducedMotion.sheetAnimationDuration)).toBeGreaterThan(0)
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await setCssMotionLevel(page, motionLevelAtEntry)
 }
 
 test('card geometry and cost centering stay identical while the completed card scales', async ({ page }) => {
@@ -468,8 +472,13 @@ test('a selected non-default class enters battle with its own starter deck and s
 
   await expect(page.getByRole('button', { name: /戦技：守護配置/ })).toBeVisible()
   await expect(page.getByRole('button', { name: /奥義：鉄壁反攻/ })).toBeVisible()
-  await expect(page.locator('.battle__side--player .status-hp__num')).toHaveText('96/96')
-  const turnEnergy = Number((await page.locator('.energy__recovery').innerText()).replace('/+', ''))
+  // 最大 HP はミレイユの基本値 90 に、最初に選んだレリックの上乗せが乗ることがある（どのレリックが並ぶかは毎回違う）。
+  const hpText = await page.locator('.battle__side--player .status-hp__num').innerText()
+  const [currentHp, maxHp] = hpText.split('/').map(Number)
+  expect(currentHp).toBe(maxHp)
+  expect(maxHp).toBeGreaterThanOrEqual(90)
+  // エナジーは「現在値/ターン開始時に回復する値」と表示する（例: 3/3）。
+  const turnEnergy = Number((await page.locator('.energy__recovery').innerText()).replace('/', ''))
   expect(turnEnergy).toBeGreaterThanOrEqual(3)
 
   const starterNames = new Set<string>()
@@ -530,11 +539,12 @@ test('battle controls use transparent generated artwork without exposing skill-d
     }
   })
 
+  // セラ（キャラ ID は default）専用の絵。専用の絵が無いキャラだけ汎用の枠（default_frame）になる。
   const expectedImages = {
-    tactical: '/assets/ui/heroes/default_frame/tactical.png',
-    ultimate: '/assets/ui/heroes/default_frame/ultimate.png',
-    combo: '/assets/ui/heroes/default_frame/combo.png',
-    ready: '/assets/ui/heroes/default_frame/ready.png',
+    tactical: '/assets/ui/heroes/default/tactical.png',
+    ultimate: '/assets/ui/heroes/default/ultimate.png',
+    combo: '/assets/ui/heroes/default/combo.png',
+    ready: '/assets/ui/heroes/default/ready.png',
   } as const
   for (const [kind, control] of Object.entries(presentation)) {
     expect(control.image).toContain(expectedImages[kind as keyof typeof expectedImages])
@@ -546,11 +556,12 @@ test('battle controls use transparent generated artwork without exposing skill-d
     expect(control.boxShadow).toBe('none')
   }
 
+  // ドット絵の原寸（docs/current-art-asset-spec.md）。画面では 1 ドットを数 px に拡大して出す。
   const rasterSpecs = {
-    tactical: { source: expectedImages.tactical, width: 168, height: 104 },
-    ultimate: { source: expectedImages.ultimate, width: 168, height: 104 },
-    combo: { source: expectedImages.combo, width: 220, height: 104 },
-    ready: { source: expectedImages.ready, width: 304, height: 128 },
+    tactical: { source: expectedImages.tactical, width: 44, height: 28 },
+    ultimate: { source: expectedImages.ultimate, width: 44, height: 28 },
+    combo: { source: expectedImages.combo, width: 56, height: 28 },
+    ready: { source: expectedImages.ready, width: 76, height: 32 },
   }
   const rasterPresentation = await page.evaluate(async specs => Object.fromEntries(
     await Promise.all(Object.entries(specs).map(async ([kind, spec]) => {
@@ -630,8 +641,9 @@ test('static enemies keep a slow idle presence loop in normal and reduced motion
   ).first()
   await expect(enemy).toBeVisible()
 
-  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
-    await page.emulateMedia({ reducedMotion })
+  // ゲーム内の設定「モーション量」の標準と軽減。軽減でも待機の動きは止めず、ゆっくりにする。
+  for (const motionLevel of ['full', 'reduced'] as const) {
+    await setCssMotionLevel(page, motionLevel)
     const presentation = await enemy.evaluate(async element => {
       const animation = element.getAnimations()[0]
       if (!animation) throw new Error('static enemy idle animation was not found')
@@ -645,25 +657,26 @@ test('static enemies keep a slow idle presence loop in normal and reduced motion
       }
     })
     expect(presentation.name).toBe(
-      reducedMotion === 'reduce'
+      motionLevel === 'reduced'
         ? 'character-idle-presence-reduced'
         : 'character-idle-presence',
     )
     expect(presentation.duration).toBeGreaterThanOrEqual(
-      reducedMotion === 'reduce' ? 4_400 : 3_600,
+      motionLevel === 'reduced' ? 4_400 : 3_600,
     )
     expect(presentation.iterations).toBe(Infinity)
     expect(presentation.playState).toBe('running')
   }
+  await setCssMotionLevel(page, 'full')
 })
 
 test('two queued card attacks display and resolve as two real browser hits', async ({ page }) => {
+  // ゲーム内の設定「モーション量: 軽減」で遊ぶ。戦闘の動きは短くなるが、
+  // 意味のある攻撃・被弾のコマは見えたままでなければならない。
+  await presetMotionLevel(page, 'reduced')
   let beforeResolution = (await createRunAndEnterFirstBattle(page)).state
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
   await assertHeroIdleAnimation(page)
-
-  // Reproduce Windows' "Animation effects: Off" setting. Combat motion is
-  // shortened, but its meaningful four-frame attack/hurt state must remain visible.
-  await page.emulateMedia({ reducedMotion: 'reduce' })
 
   // The fixed 10-card starter deck contains six attacks across three kinds.
   // With a five-or-more-card opening hand, a payable pair is guaranteed in
@@ -683,8 +696,9 @@ test('two queued card attacks display and resolve as two real browser hits', asy
   await expect(heroIntent.locator('.intent__scope-label')).toHaveText('SINGLE')
   await expect(heroIntent.locator('.intent__hit-count')).toHaveText('2HIT')
   const displayedTotal = Number(await heroIntent.locator('.intent__num').innerText())
-  // The rebuilt starter pool's cheapest pair is 攻撃の基本6 + 抜き打ち4.
-  expect(displayedTotal).toBeGreaterThanOrEqual(10)
+  // 合計の値は決め打ちしない: 攻撃の基本は攻撃力を参照し、敵から脱力を受けていると下がる
+  // （値の計算は Core のテストで確かめている）。ここでは 2 回分の合計が出ていることを見る。
+  expect(displayedTotal).toBeGreaterThan(0)
   await expect(heroIntent.locator('.intent__scope-summary')).toHaveAttribute(
     'data-attack-summary',
     `${displayedTotal}(2HIT)`,
@@ -774,6 +788,7 @@ test('two queued card attacks display and resolve as two real browser hits', asy
     expect([
       'striker_basic_attack',
       'striker_basic_quickdraw',
+      'striker_basic_kesa_slash',
       'striker_basic_finishing_slash',
     ]).toContain(event.source?.definitionId)
     expect(event.causeChain).toHaveLength(1)
@@ -799,7 +814,7 @@ test('two queued card attacks display and resolve as two real browser hits', asy
   expect(await page.evaluate(() => (window as Window & { __rcgHeroAttackSources?: string[] })
     .__rcgHeroAttackSources ?? [])).toEqual([
     '/assets/actors/heroes/default/attack.png',
-    '/assets/actors/heroes/default/attack.png',
+    '/assets/actors/heroes/default/attack_alt.png',
   ])
   const attackTimings = await page.evaluate(() => (
     window as Window & { __rcgHeroAttackTimings?: string[] }
@@ -838,12 +853,12 @@ test('two queued card attacks display and resolve as two real browser hits', asy
     ).__rcgHeroHurtDurations ?? [])
     expect(hurtDurations.some(duration => Number.parseFloat(duration) > 0)).toBe(true)
   }
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
 })
 
 test('normal motion visibly advances the hero attack sheet during the forward lunge', async ({ page }) => {
   await createRunAndEnterFirstBattle(page)
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  // 何も設定していなければ「モーション量: 標準」。
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'full')
   await page.evaluate(() => {
     const observed = window as Window & { __rcgEnemyStaticHurtAnimations?: string[] }
     observed.__rcgEnemyStaticHurtAnimations = []
@@ -881,9 +896,10 @@ test('normal motion visibly advances the hero attack sheet during the forward lu
 })
 
 test('reduced motion keeps the shortened four-frame hero hurt reaction visible', async ({ page }) => {
+  await presetMotionLevel(page, 'reduced')
   const started = await createRunAndEnterFirstBattle(page)
   const heroId = started.state.allies[0].instanceId
-  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
   await observeHeroAttackSlides(page)
   await page.evaluate(() => {
     const observed = window as Window & { __rcgEnemyStaticAttackAnimations?: string[] }
@@ -921,8 +937,12 @@ test('reduced motion keeps the shortened four-frame hero hurt reaction visible',
   expect((await page.evaluate(() => (
     window as Window & { __rcgHeroHurtDurations?: string[] }
   ).__rcgHeroHurtDurations ?? [])).some(duration => Number.parseFloat(duration) > 0)).toBe(true)
-  expect(await page.evaluate(() => (window as Window & { __rcgHeroHurtFrameChanges?: number })
-    .__rcgHeroHurtFrameChanges ?? 0)).toBeGreaterThanOrEqual(1)
+  // コマが進んだかどうかは、被弾の開始から少し後に測っている。測り終わるまで待つ。
+  await expect.poll(
+    () => page.evaluate(() => (window as Window & { __rcgHeroHurtFrameChanges?: number })
+      .__rcgHeroHurtFrameChanges ?? 0),
+    { timeout: 5_000 },
+  ).toBeGreaterThanOrEqual(1)
   await expect.poll(() => page.evaluate(() => ((
     window as Window & { __rcgEnemyStaticAttackAnimations?: string[] }
   ).__rcgEnemyStaticAttackAnimations ?? []).includes('static-actor-attack'))).toBe(true)
@@ -985,14 +1005,11 @@ test('generated combat status PNGs are crisp pixel art in a real browser', async
         const offset = (y * canvas.width + x) * 4
         return [pixels[offset], pixels[offset + 1], pixels[offset + 2], pixels[offset + 3]]
       }
-      let pixelGrid3x = true
       let binaryAlpha = true
       const opaqueColors = new Set<string>()
       for (let y = 0; y < canvas.height; y++) {
         for (let x = 0; x < canvas.width; x++) {
           const color = colorAt(x, y)
-          const blockColor = colorAt(x - (x % 3), y - (y % 3))
-          if (color.some((channel, index) => channel !== blockColor[index])) pixelGrid3x = false
           if (color[3] !== 0 && color[3] !== 255) binaryAlpha = false
           if (color[3] === 255) opaqueColors.add(color.slice(0, 3).join(','))
         }
@@ -1001,19 +1018,19 @@ test('generated combat status PNGs are crisp pixel art in a real browser', async
         source,
         width: image.naturalWidth,
         height: image.naturalHeight,
-        pixelGrid3x,
         binaryAlpha,
         opaqueColorCount: opaqueColors.size,
       }
     }))
   })
 
+  // 状態アイコンの規格は 16×16 ドット・16 色まで・半透明なし（docs/current-art-asset-spec.md）。
+  // ファイルは原寸のまま置き、拡大は画面側で行う。
   expect(decoded).toHaveLength(37)
   expect(decoded.map(({ width, height }) => ({ width, height })))
-    .toEqual(Array.from({ length: 37 }, () => ({ width: 180, height: 180 })))
+    .toEqual(Array.from({ length: 37 }, () => ({ width: 16, height: 16 })))
   for (const image of decoded) {
-    expect(image.pixelGrid3x).toBe(true)
-    expect(image.binaryAlpha).toBe(true)
-    expect(image.opaqueColorCount).toBeLessThanOrEqual(20)
+    expect(image.binaryAlpha, image.source).toBe(true)
+    expect(image.opaqueColorCount, image.source).toBeLessThanOrEqual(16)
   }
 })

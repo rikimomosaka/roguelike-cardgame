@@ -13,8 +13,9 @@ async function mountFixture(page: import('@playwright/test').Page) {
 test('energy orb keeps one-digit, two-digit, and capped values inside the orb', async ({ page }) => {
   await mountFixture(page)
 
+  // 1 桁の時は「現在値/ターン開始時に回復する値」（足し算ではなく、その値まで回復する）。
   const cases = [
-    { current: 9, text: '9/+3' },
+    { current: 9, text: '9/3' },
     { current: 10, text: '10' },
     { current: 100, text: '99+' },
   ]
@@ -42,7 +43,9 @@ test('energy orb keeps one-digit, two-digit, and capped values inside the orb', 
   await expect(tooltip.locator('.tip__name'))
     .toHaveText('エナジー')
   await expect(tooltip.locator('.tip__status'))
-    .toHaveText('(現在9 ターン開始時に3追加)')
-  await expect(tooltip.locator('.tip__desc')).toContainText('次のターンへ持ち越され')
+    .toHaveText('(現在9 ターン開始時に3まで回復)')
+  // docs/current-energy-spec.md: 規定値に満たなければ規定値まで回復し、多く残っていればそのまま持ち越す。
+  await expect(tooltip.locator('.tip__desc')).toContainText('規定値まで回復')
+  await expect(tooltip.locator('.tip__desc')).toContainText('そのまま持ち越され')
   await expect(tooltip.locator('.tip__desc')).not.toContainText('最大値まで回復')
 })
