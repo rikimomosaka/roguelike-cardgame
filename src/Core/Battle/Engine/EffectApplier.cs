@@ -973,6 +973,9 @@ internal static class EffectApplier
                     StatusSources = statusSources,
                     StatusDisplayOrder = statusDisplayOrder,
                 };
+                // 休眠が付いたら、予約中のアタックを捨てる（寝ているキャラは攻撃しない、2026-12-05〜）。
+                if (string.Equals(change.Name, BattleStatusIds.Sleep, StringComparison.Ordinal) && newAmount > 0)
+                    updated = BattleStatusRules.DropReservedAttacks(updated);
                 s = ReplaceActor(s, tid, updated);
 
                 // signed 系は値変化時に常に ApplyStatus 発火 (負値含む)

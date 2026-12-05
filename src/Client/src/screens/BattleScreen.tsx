@@ -5592,7 +5592,8 @@ export function BattleScreen({
         : displayedState.phase !== 'PlayerInput'
           ? '計画フェーズ外'
           : displayedState.characterSkillsRestricted
-            ? '戦技・奥義が封印中'
+            // 休眠でも戦技・奥義は使えない（2026-12-05〜）。封印と区別して理由を出す。
+            ? ((heroActorRaw?.statuses?.sleep ?? 0) > 0 ? '休眠中のため使用できません' : '戦技・奥義が封印中')
             : undefined
   const skillDisabledReason = (
     kind: ComboSkillKind,

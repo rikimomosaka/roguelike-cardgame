@@ -73,6 +73,8 @@ internal static class PlayerAttackingResolver
             if (ResolutionShouldStop(state)) break;
             var ally = FindAlly(state, allyId);
             if (ally is null || !ally.IsAlive) continue;
+            // 休眠中は攻撃しない（追撃・召喚の技・残光の再実行も行わない、2026-12-05〜）。
+            if (SleepRules.IsAsleep(ally)) continue;
 
             int hitIndex = 0;
             bool isSummon = ally.DefinitionId != "hero" && ally.CurrentMoveId is not null;

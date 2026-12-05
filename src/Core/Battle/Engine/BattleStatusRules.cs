@@ -40,12 +40,26 @@ internal static class BattleStatusRules
     /// <summary>
     /// 休眠（2026-12-05〜）: ダメージを受けた時、1 撃につき休眠が 1 減る（0 で起きる）。
     /// アタックの各ヒット・効果ダメージ・毒・火傷・反射・自傷など、どのダメージも 1 回ずつ数える。
-    /// アタックはブロック・バリアで防いでも「受けた」として数え、それ以外は 1 以上のダメージの時だけ数える。
+    /// 実際にダメージ（1 以上）を受けた時だけ数える。ブロックで防ぎきった・バリアで消したヒットは数えない（2026-12-05 改訂）。
     /// </summary>
-    public static CombatActor WakeOnHit(CombatActor actor, bool hit) =>
-        hit && actor.GetStatus(BattleStatusIds.Sleep) > 0
+    public static CombatActor WakeOnHit(CombatActor actor, bool damaged) =>
+        damaged && actor.GetStatus(BattleStatusIds.Sleep) > 0
             ? Decrement(actor, BattleStatusIds.Sleep)
             : actor;
+
+    /// <summary>
+    /// 休眠が付いた時、予約中のアタックを捨てる（寝ているキャラは攻撃しない）。
+    /// 味方は攻撃の予約（単体・ランダム・全体）を空にし、カード制御の敵は予約した効果のうちアタックだけを外す。
+    /// </summary>
+    public static CombatActor DropReservedAttacks(CombatActor actor) => actor with
+    {
+        AttackSingle = AttackPool.Empty,
+        AttackRandom = AttackPool.Empty,
+        AttackAll = AttackPool.Empty,
+        PlannedEffects = actor.PlannedEffects.IsDefaultOrEmpty
+            ? actor.PlannedEffects
+            : actor.PlannedEffects.Where(planned => planned.Effect.Action != "attack").ToImmutableArray(),
+    };
 
     public static CombatActor Clear(CombatActor actor, string id) => actor with
     {

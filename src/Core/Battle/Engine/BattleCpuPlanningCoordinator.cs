@@ -593,7 +593,7 @@ public static class BattleCpuPlanningCoordinator
                 result.Add($"card:{card.InstanceId}");
         }
 
-        if (actor.GetStatus(BattleStatusIds.Seal) <= 0)
+        if (!SleepRules.CharacterSkillsRestricted(actor))
         {
             IReadOnlyList<CharacterSkillDefinition> skills =
                 catalog.TryGetCharacter(participant.CharacterId, out var character)

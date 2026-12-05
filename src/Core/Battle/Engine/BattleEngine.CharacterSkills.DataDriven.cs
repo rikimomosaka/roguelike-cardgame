@@ -123,9 +123,9 @@ public static partial class BattleEngine
         if (hero is null)
             throw new InvalidOperationException(
                 "Character skill requires a living participant actor");
-        if (hero.GetStatus(BattleStatusIds.Seal) > 0)
+        if (SleepRules.CharacterSkillsRestricted(hero))
             throw new InvalidOperationException(
-                $"Character skill '{skill.Id}' is sealed");
+                $"Character skill '{skill.Id}' is sealed or the caster is asleep");
         if (skill.RequiresPhase && hero.Phase == ActorPhase.None)
             throw new InvalidOperationException(
                 $"Character skill '{skill.Id}' requires a phase (calm or motion)");

@@ -304,9 +304,9 @@ public static partial class BattleEngine
                 state, casterActorInstanceId);
             actor = state.Allies[actorIndex];
         }
-        if (actor.GetStatus(BattleStatusIds.Seal) > 0)
+        if (SleepRules.CharacterSkillsRestricted(actor))
             throw new InvalidOperationException(
-                $"Character skill '{skillId}' is sealed");
+                $"Character skill '{skillId}' is sealed or the caster is asleep");
         return (actor, actorIndex);
     }
 

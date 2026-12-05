@@ -101,7 +101,7 @@ internal static class BattleStateDtoMapper
                         Count: state.PendingCardPlay.Choice.Count,
                         CandidateInstanceIds: state.PendingCardPlay.Choice
                             .CandidateInstanceIds.ToArray())),
-            CharacterSkillsRestricted: hero?.GetStatus(BattleStatusIds.Seal) > 0,
+            CharacterSkillsRestricted: hero is not null && SleepRules.CharacterSkillsRestricted(hero),
             ActionRevision: state.ActionRevision,
             Participants: ParticipantDtos(state, data, replayEnemyParticipantId),
             FinisherRecord: ToFinisherRecordDto(state, primary, hero, data),
@@ -237,7 +237,7 @@ internal static class BattleStateDtoMapper
                     pair => pair.Value,
                     System.StringComparer.Ordinal),
             PendingCardPlay: ToPendingDto(participant.PendingCardPlay),
-            CharacterSkillsRestricted: owner?.GetStatus(BattleStatusIds.Seal) > 0,
+            CharacterSkillsRestricted: owner is not null && SleepRules.CharacterSkillsRestricted(owner),
             CpuCardPlaysThisTurn: participant.CpuCardPlaysThisTurn,
             IsReady: participant.IsReady,
             FinisherRecord: ToFinisherRecordDto(

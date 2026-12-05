@@ -65,10 +65,12 @@ internal static class EnemyAttackingResolver
             IReadOnlyList<CombatSource>? plannedSources = null;
             if (def.IsCardControlled)
             {
+                // 休眠中はアタックを行わない（予約した攻撃を捨てる、2026-12-05〜）。
+                bool asleep = SleepRules.IsAsleep(enemy);
                 var ordered = enemy.PlannedEffects
                     .Where(planned => planned.Effect.Action != "attack")
                     .Concat(enemy.PlannedEffects
-                        .Where(planned => planned.Effect.Action == "attack"))
+                        .Where(planned => planned.Effect.Action == "attack" && !asleep))
                     .ToArray();
                 actionEffects = ordered.Select(planned => planned.Effect).ToArray();
                 plannedSources = ordered.Select(planned => planned.Source).ToArray();

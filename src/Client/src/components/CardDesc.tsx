@@ -124,7 +124,7 @@ export const STATUS_DEFS: Record<string, { name: string; desc: string }> = {
   afterglow: { name: '余韻', desc: 'ターン終了時に減少または消滅する自身の他のバフが[N:1]つ以上ある時、それらを全て維持し、[S:afterglow]が消滅する。' },
   resonance: { name: '共鳴', desc: '自身に[S:resonance]以外のバフが付与された時、自身と全ての味方に再度そのバフを付与し、[S:resonance]が1減少する。' },
   disruption: { name: '攪乱', desc: '自身の全てのアタックをランダム攻撃に変更し、全ての行動がX％の確率で失敗する(Xは攪乱の数×10、最大50％)。ターン終了時に[S:disruption]が1減少する。' },
-  sleep: { name: '休眠', desc: 'カードを使用できない。ダメージを受けた時に1撃につき[S:sleep]が1減少する。ターン終了時に[S:sleep]が1減少する。' },
+  sleep: { name: '休眠', desc: 'カード・戦技・奥義を使用できず、アタックを行わない。ダメージを受けた時に1撃につき[S:sleep]が1減少する。ターン終了時に[S:sleep]が1減少する。' },
 }
 
 // Why: relic / power カード共通の発火タイミング ID → 日本語表示。

@@ -404,15 +404,51 @@ public class EnemyCardPlannerTests
         Assert.Empty(dragon.PlannedEffects);
         Assert.Equal("sleep", BattleCardCostCalculator.GetPlayRestrictionReason(started, dragon, Strike));
 
-        // ダメージを受けるたびに 1 撃につき 1 減る（ブロックで防いでも数える）。
+        // ダメージを受けるたびに 1 撃につき 1 減る。防ぎきったヒット・バリアで消したヒットは数えない。
         var hero = started.Allies[0];
-        var (hit1, _, _) = DealDamageHelper.Apply(hero, dragon with { Block = dragon.Block.Add(99) }, 5, "single", 0);
+        var (blocked, _, _) = DealDamageHelper.Apply(hero, dragon with { Block = dragon.Block.Add(99) }, 5, "single", 0);
+        Assert.Equal(3, blocked.GetStatus("sleep"));
+        var barriered = dragon with { Statuses = dragon.Statuses.SetItem("barrier", 1) };
+        var (afterBarrier, _, _) = DealDamageHelper.Apply(hero, barriered, 5, "single", 0);
+        Assert.Equal(3, afterBarrier.GetStatus("sleep"));
+        var (hit1, _, _) = DealDamageHelper.Apply(hero, dragon, 5, "single", 0);
         Assert.Equal(2, hit1.GetStatus("sleep"));
         var (hit2, _, _) = DealDamageHelper.Apply(hero, hit1, 5, "single", 0);
         var (hit3, _, _) = DealDamageHelper.Apply(hero, hit2, 5, "single", 0);
         Assert.Equal(0, hit3.GetStatus("sleep"));
         Assert.False(hit3.Statuses.ContainsKey("sleep"));
         Assert.Null(BattleCardCostCalculator.GetPlayRestrictionReason(started, hit3, Strike));
+    }
+
+    [Fact]
+    public void Sleep_discards_reserved_attacks_and_blocks_character_skills()
+    {
+        var catalog = StatCatalog(CardGoblin());
+        var (planned, _) = EnemyCardPlanner.StartTurnAndPlan(
+            StateWithEnemyDeck("e_strike", "e_guard", "e_strike"), Rng(), catalog);
+        var enemy = planned.Enemies[0];
+        Assert.Contains(enemy.PlannedEffects, p => p.Effect.Action == "attack");
+        var hero = planned.Allies[0] with { AttackSingle = AttackPool.Empty.Add(6), AttackAll = AttackPool.Empty.Add(4) };
+        var state = planned with { Allies = planned.Allies.SetItem(0, hero) };
+        Assert.False(SleepRules.CharacterSkillsRestricted(hero));
+
+        // 敵が主人公と自分を眠らせる（予約した後に休眠が付く）。
+        var lullaby = new CardEffect("debuff", EffectScope.All, EffectSide.Enemy, 2, Name: "sleep");
+        var (afterAllies, _) = EffectApplier.Apply(state, enemy, lullaby, Rng(), catalog);
+        var selfSleep = new CardEffect("debuff", EffectScope.Self, null, 2, Name: "sleep");
+        var (after, _) = EffectApplier.Apply(afterAllies, afterAllies.Enemies[0], selfSleep, Rng(), catalog);
+
+        var sleptHero = after.Allies[0];
+        Assert.Equal(0, sleptHero.AttackSingle.Sum + sleptHero.AttackAll.Sum);
+        Assert.True(SleepRules.CharacterSkillsRestricted(sleptHero));
+        var sleptEnemy = after.Enemies[0];
+        Assert.DoesNotContain(sleptEnemy.PlannedEffects, p => p.Effect.Action == "attack");
+        Assert.Contains(sleptEnemy.PlannedEffects, p => p.Effect.Action == "block");
+
+        // 敵の行動: 攻撃はせず、残った非攻撃（ブロック）だけを行う。
+        int hpBefore = after.Allies[0].CurrentHp;
+        var (acted, _) = EnemyAttackingResolver.Resolve(after with { Phase = BattlePhase.EnemyAttacking }, Rng(), catalog);
+        Assert.Equal(hpBefore, acted.Allies[0].CurrentHp);
     }
 
     [Fact]
