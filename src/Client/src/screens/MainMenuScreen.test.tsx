@@ -1,9 +1,17 @@
 // src/Client/src/screens/MainMenuScreen.test.tsx
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RunSnapshotDto } from '../api/types'
 import { AccountProvider } from '../context/AccountContext'
 import { MainMenuScreen } from './MainMenuScreen'
+
+vi.mock('../hooks/useCharacterCatalog', () => ({
+  useCharacterCatalog: () => ({
+    catalog: null,
+    names: { default: '残光剣士セラ' },
+    loading: false,
+  }),
+}))
 
 function renderScreen(handlers: {
   onOpenSettings?: () => void
@@ -39,7 +47,7 @@ describe('MainMenuScreen', () => {
   it('renders 5 menu buttons and current account id', async () => {
     renderScreen()
     expect(screen.getByText('alice')).toBeInTheDocument()
-    for (const label of ['はじめから', 'ソロ', 'マルチ', '実績', '設定']) {
+    for (const label of ['はじめから', 'ソロ', 'マルチ', '図鑑', '設定']) {
       expect(screen.getByRole('button', { name: label })).toBeInTheDocument()
     }
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
@@ -80,8 +88,30 @@ describe('MainMenuScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'ソロ' }))
     expect(await screen.findByText(/進行中のランがあります/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '続きから' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '新規で上書き' })).toBeInTheDocument()
+    // メニューのボタンと同じ表記（つづきから）で、確認の窓の中にも出る。
+    const soloDialog = within(screen.getByRole('dialog', { name: 'ソロプレイ' }))
+    expect(soloDialog.getByRole('button', { name: 'つづきから' })).toBeInTheDocument()
+    expect(soloDialog.getByRole('button', { name: '新規で上書き' })).toBeInTheDocument()
+  })
+
+  it('shows the character name, not the internal id, on the saved run', async () => {
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          run: {
+            schemaVersion: 2, progress: 'InProgress', currentNodeId: 0,
+            characterId: 'default', currentHp: 70, maxHp: 70,
+          },
+          map: { startNodeId: 0, bossNodeId: 1, nodes: [] },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    )
+    renderScreen()
+
+    const card = within(await screen.findByRole('region', { name: '進行中のラン' }))
+    expect(card.getByText('残光剣士セラ')).toBeInTheDocument()
+    expect(card.queryByText('default')).not.toBeInTheDocument()
   })
 
   it('opens the character picker without overwriting when no save exists', async () => {
@@ -180,7 +210,7 @@ describe('MainMenuScreen', () => {
   })
 })
 
-describe('MainMenuScreen 実績ボタン', () => {
+describe('MainMenuScreen 図鑑ボタン', () => {
   let fetchMock: ReturnType<typeof vi.fn>
   beforeEach(() => {
     localStorage.clear()
@@ -190,7 +220,7 @@ describe('MainMenuScreen 実績ボタン', () => {
   })
   afterEach(() => vi.unstubAllGlobals())
 
-  it('calls onAchievements when 実績 button clicked', () => {
+  it('calls onAchievements when 図鑑 button clicked', () => {
     const onAchievements = vi.fn()
     render(
       <AccountProvider>
@@ -201,7 +231,7 @@ describe('MainMenuScreen 実績ボタン', () => {
         />
       </AccountProvider>,
     )
-    fireEvent.click(screen.getByRole('button', { name: '実績' }))
+    fireEvent.click(screen.getByRole('button', { name: '図鑑' }))
     expect(onAchievements).toHaveBeenCalled()
   })
 })

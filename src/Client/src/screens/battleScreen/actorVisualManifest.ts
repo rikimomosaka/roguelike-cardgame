@@ -29,6 +29,11 @@ export type ActorStage = {
   headTop: number
   /** キャンバス左端からドットの左端までの距離（px）。カーソルの当たり枠の位置に使う。 */
   bodyLeft: number
+  /**
+   * 頭の位置（キャンバス左上からの px）。頭が絵のいちばん上に無いキャラ（伏せて寝ている竜など）だけ持つ。
+   * 無ければ頭頂（headTop）の中央寄りを頭とみなす。
+   */
+  headAnchor?: { x: number; y: number }
 }
 
 export type ActorVisual = {
@@ -61,9 +66,24 @@ function isHeroId(value: string | undefined): value is HeroId {
   return !!value && (HERO_IDS as readonly string[]).includes(value)
 }
 
+/**
+ * 頭が絵のいちばん上に無いキャラの頭の位置（128×128 キャンバス上のドット座標）。
+ * 「ｚｚｚ」など頭から出す演出の出どころに使う。絵を差し替えたらここも見直す。
+ */
+const HEAD_ANCHORS: Readonly<Record<string, { x: number; y: number }>> = {
+  // 眠れる竜: 体を丸めて、頭を左下の地面に置いている。
+  'enemies/dragon_sleep': { x: 46, y: 98 },
+}
+
 const DISPLAY = ACTOR_CANVAS.size * ACTOR_CANVAS.scale
 /** 影はキャラの横幅より少し狭くする（足元に収まるように）。 */
 const SHADOW_RATIO = 0.8
+
+function scaledHeadAnchor(anchor: { x: number; y: number } | undefined) {
+  return anchor
+    ? { x: anchor.x * ACTOR_CANVAS.scale, y: anchor.y * ACTOR_CANVAS.scale }
+    : undefined
+}
 
 /** ビルドが記録したキャラの寸法から、表示用の値を作る。 */
 function stageFor(kind: ActorKind, id: string): ActorStage | undefined {
@@ -80,6 +100,7 @@ function stageFor(kind: ActorKind, id: string): ActorStage | undefined {
     headTop: m.top * ACTOR_CANVAS.scale,
     // 古い生成物（left 無し）はキャンバス中央に体の幅を置く。
     bodyLeft: (m.left ?? Math.round((ACTOR_CANVAS.size - m.footprint) / 2)) * ACTOR_CANVAS.scale,
+    headAnchor: scaledHeadAnchor(HEAD_ANCHORS[`${kind}/${id}`]),
   }
 }
 

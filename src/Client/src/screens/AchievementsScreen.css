@@ -95,9 +95,9 @@
   padding: 7px 22px 9px;
   cursor: pointer;
   font-family: 'Cinzel', serif;
-  font-size: 13px;
-  letter-spacing: 4px;
-  color: var(--fg-dim);
+  font-size: 15px;
+  letter-spacing: 3px;
+  color: color-mix(in srgb, var(--gold-deep) 78%, transparent);
   background: transparent;
   border: none;
   display: inline-flex;
@@ -126,8 +126,8 @@
 
 .achievements__tab-count {
   font-family: var(--font-label);
-  font-size: var(--fs-xs);
-  color: #6a4a2a;
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
   letter-spacing: 1px;
 }
 

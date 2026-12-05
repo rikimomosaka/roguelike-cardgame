@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { render } from '@testing-library/react'
-import { actorStatLines, PhaseAura, phaseRingStyle, slotTooltipContent } from './PhaseMarks'
+import { actorStatLines, PhaseAura, phaseRingStyle, sleepZzzStyle, slotTooltipContent } from './PhaseMarks'
 
 describe('PhaseMarks', () => {
   it('shows a calm aura ring for 静 and a motion ring for 動', () => {
@@ -31,6 +31,26 @@ describe('phaseRingStyle', () => {
     const grounded = parseFloat(String(phaseRingStyle({ bodyWidth: 90, footGap: 8 }).top))
     const floating = parseFloat(String(phaseRingStyle({ bodyWidth: 90, footGap: 48 }).top))
     expect(grounded - floating).toBe(40)
+  })
+})
+
+describe('sleepZzzStyle', () => {
+  const upright = { bodyWidth: 100, displayHeight: 256, headTop: 40 }
+
+  it('rises from just above the top of an upright actor, right of centre', () => {
+    const style = sleepZzzStyle(upright)
+    expect(style.left).toBe('calc(50% + 22px)')
+    // 頭頂（キャンバス上端から 40px）の 6px 上。
+    const canvasTop = parseInt(String(sleepZzzStyle({ ...upright, headTop: 0 }).top), 10) + 6
+    expect(style.top).toBe(`${canvasTop + 40 - 6}px`)
+  })
+
+  it('rises from the marked head when the head is not at the top of the art', () => {
+    // 伏せて寝ている竜: 頭はキャンバスの左下（表示上 x=92, y=184）。
+    const canvasTop = parseInt(String(sleepZzzStyle({ ...upright, headTop: 0 }).top), 10) + 6
+    const style = sleepZzzStyle({ ...upright, headAnchor: { x: 92, y: 184 } })
+    expect(style.left).toBe('calc(50% + -36px)')
+    expect(style.top).toBe(`${canvasTop + 184}px`)
   })
 })
 

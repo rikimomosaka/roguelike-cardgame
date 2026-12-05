@@ -74,7 +74,7 @@ export const portrait = (characterId: string | null | undefined) =>
 const HD_PORTRAITS: ReadonlySet<string> = new Set([
   'default', 'striker_shion', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa',
 ])
-/** キャラ選択・実績で出す顔絵。きれいな版が無いキャラはドット絵の顔絵（hd: false）。 */
+/** キャラ選択・図鑑で出す顔絵。きれいな版が無いキャラはドット絵の顔絵（hd: false）。 */
 export const portraitHd = (characterId: string | null | undefined): { src: string; hd: boolean } =>
   characterId && HD_PORTRAITS.has(characterId)
     ? { src: `${ROOT}/portraits_hd/${characterId}.png`, hd: true }

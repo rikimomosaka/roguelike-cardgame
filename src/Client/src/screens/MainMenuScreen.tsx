@@ -5,6 +5,7 @@ import type { RunSnapshotDto } from '../api/types'
 import { Button } from '../components/Button'
 import { useAccount } from '../context/AccountContext'
 import { useDialogue } from '../dialogue'
+import { useCharacterCatalog } from '../hooks/useCharacterCatalog'
 import { TUTORIAL_LATER_SCENE, TUTORIAL_OFFER_SCENE } from '../dialogue/scripts/tutorialBattle'
 import './MainMenuScreen.css'
 
@@ -40,6 +41,7 @@ export function MainMenuScreen({
   const [runLookup, setRunLookup] = useState<'loading' | 'ready' | 'error'>('loading')
   const [transitioning, setTransitioning] = useState(false)
   const dialogue = useDialogue()
+  const { names: characterNames } = useCharacterCatalog()
 
   // 初回ログイン: まだ答えていないアカウントには「戦い方を教えようか？」と聞く（docs/proposed-tutorial-script.md §6.6）。
   // 「やる！」→ チュートリアルへ、「大丈夫」→ もう聞かない（メインメニューの「チュートリアル」からいつでも始められる）。
@@ -139,7 +141,8 @@ export function MainMenuScreen({
             <div className="main-menu__run-head">
               <strong>ACT {snapshot.run.currentAct ?? 1}</strong>
               <span>FLOOR {currentNode?.row ?? snapshot.run.currentNodeId ?? 0}</span>
-              <span>{snapshot.run.characterId || 'PARTY'}</span>
+              {/* 内部の ID（default など）ではなくキャラ名を出す。一覧を読み込むまでは空欄。 */}
+              <span>{snapshot.run.characterId ? (characterNames[snapshot.run.characterId] ?? '') : 'PARTY'}</span>
             </div>
             <div className="main-menu__run-stats">
               <span>HP {snapshot.run.currentHp ?? 0}/{snapshot.run.maxHp ?? 0}</span>
@@ -185,7 +188,7 @@ export function MainMenuScreen({
             onClick={onAchievements}
           >
             <span className="main-menu__btn-mark" aria-hidden="true">▸</span>
-            実績
+            図鑑
           </button>
           <button
             type="button"
@@ -222,7 +225,7 @@ export function MainMenuScreen({
       {singleDialog && (
         <div role="dialog" aria-label="ソロプレイ" className="main-menu__dialog">
           <p>進行中のランがあります。どうしますか？</p>
-          <Button onClick={() => void continueRun()} disabled={transitioning}>続きから</Button>
+          <Button onClick={() => void continueRun()} disabled={transitioning}>つづきから</Button>
           <Button variant="danger" onClick={() => openCharacterPick(true)}>新規で上書き</Button>
           <Button variant="secondary" onClick={() => setSingleDialog(false)}>キャンセル</Button>
         </div>

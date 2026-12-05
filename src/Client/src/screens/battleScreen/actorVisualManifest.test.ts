@@ -119,6 +119,17 @@ describe('actorVisualManifest', () => {
     expect(resolveActorStageProfile(image)).toEqual({ airborne: true, liftRatio: 0 })
   })
 
+  it('marks the head of the curled-up sleeping dragon, and leaves upright actors unmarked', () => {
+    const dragon = resolveActorVisual({ isHero: false, imageId: 'dragon_sleep', side: 'Enemy' })
+    const hero = resolveActorVisual({ isHero: true, characterId: 'default', side: 'Ally' })
+
+    // 頭は絵の左下にある（頭頂 headTop は翼の先なので、そこからは出さない）。
+    expect(dragon?.stage?.headAnchor).toEqual({ x: 92, y: 196 })
+    expect(dragon!.stage!.headAnchor!.y).toBeGreaterThan(dragon!.stage!.headTop + 60)
+    expect(dragon!.stage!.headAnchor!.x).toBeLessThan(dragon!.stage!.displayHeight / 2)
+    expect(hero?.stage?.headAnchor).toBeUndefined()
+  })
+
   it('treats grounded and unknown actors as grounded', () => {
     expect(resolveActorStageProfile('/assets/actors/enemies/slime_big/stand.png')).toEqual({ airborne: false, liftRatio: 0 })
     expect(resolveActorStageProfile('/assets/actors/enemies/future_enemy/stand.png')).toEqual({ airborne: false, liftRatio: 0 })

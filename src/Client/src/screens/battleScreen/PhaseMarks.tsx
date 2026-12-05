@@ -177,12 +177,25 @@ export function PhaseAura({ phase, style }: { phase?: ActorPhaseDemo; style?: CS
 
 /**
  * 休眠の「ｚｚｚ」の位置（2026-12-05〜）。頭頂の少し上、体の中心より右寄りに置く。
+ * 頭が絵のいちばん上に無いキャラ（伏せて寝ている竜など）は、決めてある頭の位置から出す。
  */
 // eslint-disable-next-line react-refresh/only-export-components
 export function sleepZzzStyle(
-  stage: { bodyWidth: number; displayHeight: number; headTop: number },
+  stage: {
+    bodyWidth: number
+    displayHeight: number
+    headTop: number
+    headAnchor?: { x: number; y: number }
+  },
 ): CSSProperties {
-  const headY = STAGE_CANVAS_BOTTOM_Y - stage.displayHeight + stage.headTop
+  const canvasTop = STAGE_CANVAS_BOTTOM_Y - stage.displayHeight
+  if (stage.headAnchor) {
+    return {
+      top: `${Math.round(canvasTop + stage.headAnchor.y)}px`,
+      left: `calc(50% + ${Math.round(stage.headAnchor.x - stage.displayHeight / 2)}px)`,
+    }
+  }
+  const headY = canvasTop + stage.headTop
   return {
     top: `${Math.round(headY - 6)}px`,
     left: `calc(50% + ${Math.round(Math.max(10, stage.bodyWidth * 0.22))}px)`,
