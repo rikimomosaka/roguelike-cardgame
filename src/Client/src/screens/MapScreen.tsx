@@ -396,6 +396,28 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   const { effectiveMotionLevel } = usePresentationSettings()
   const shutterEnabled = effectiveMotionLevel !== 'off'
   const [shownBattleKey, setShownBattleKey] = useState<string | null>(activeBattleKey)
+
+  // 現在地が変わったら（マスを進んだ・続きから再開した）、現在地を画面の中央に寄せる。
+  // 寄せないと START が中央のままで、3 マス目から先の「次に進めるマス」が画面の上に隠れる。
+  // 寄せるのは現在地が変わった時の 1 回だけ（その後に手で動かした位置はそのまま）。START にいる時は動かさない。
+  // 戦闘中はマップを描いていないので、マップが戻って来た時に寄せる。
+  const centeredNodeRef = useRef<number | null>(null)
+  const currentNodeId = snap.run.currentNodeId
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage || stage.clientHeight <= 0 || centeredNodeRef.current === currentNodeId) return
+    centeredNodeRef.current = currentNodeId
+    if (currentNodeId === snap.map.startNodeId) return
+    const node = snap.map.nodes.find(n => n.id === currentNodeId)
+    if (!node) return
+    const maxColumn = Math.max(1, ...snap.map.nodes.map(n => n.column))
+    const x = 14 + (node.column / maxColumn) * 72
+    const y = 4 + ((MAX_ROW - node.row) / MAX_ROW) * 94
+    setPan(clampPan({
+      x: (50 - x) / 100 * stage.clientWidth * zoom,
+      y: (50 - (-100 + y * 3)) / 100 * stage.clientHeight * zoom,
+    }))
+  }, [currentNodeId, snap.map, activeBattleKey, peekMap, shownBattleKey, clampPan, zoom])
   const startBattleIntro = useCallback(() => {
     setBattleIntro(current => current ?? { phase: 'closing', closedAt: 0 })
   }, [])

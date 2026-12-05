@@ -272,6 +272,40 @@ describe('MapScreen', () => {
     expect(screen.getByRole('button', { name: '現在地を中央に戻す' })).toBeInTheDocument()
   })
 
+  it('現在地が START でない時は、現在地を画面の中央に寄せて出す（次のマスが画面の外に隠れないように）', () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1280)
+    const height = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(720)
+    try {
+      const translateY = (container: HTMLElement) => {
+        const transform = container.querySelector<HTMLElement>('.map-screen__inner')!.style.transform
+        return Number(/translate\([^,]+,\s*(-?[\d.]+)px\)/.exec(transform)![1])
+      }
+      const atStart = render(
+        <AccountProvider>
+          <MapScreen snapshot={sampleSnapshot()} onExitToMenu={() => {}} onAbandon={() => {}} />
+        </AccountProvider>,
+      )
+      // START にいる時は START が中央（画面の高さの −1.44 倍）。
+      expect(translateY(atStart.container)).toBeCloseTo(-1.44 * 720, 1)
+      atStart.unmount()
+
+      const moved = render(
+        <AccountProvider>
+          <MapScreen
+            snapshot={sampleSnapshot({ currentNodeId: 1, visitedNodeIds: [0, 1] })}
+            onExitToMenu={() => {}}
+            onAbandon={() => {}}
+          />
+        </AccountProvider>,
+      )
+      // 1 行目のマス: 縦の位置は 4 + 15/16 × 94 = 92.125（%）。中央に寄せる移動量は (50 − (−100 + 92.125 × 3)) % × 720。
+      expect(translateY(moved.container)).toBeCloseTo((50 - (-100 + 92.125 * 3)) / 100 * 720, 1)
+    } finally {
+      width.mockRestore()
+      height.mockRestore()
+    }
+  })
+
   it('overlays RewardPopup when run has activeReward', () => {
     render(
       <AccountProvider>
