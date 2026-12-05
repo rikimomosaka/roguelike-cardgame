@@ -249,11 +249,11 @@ test('affiliation artwork backing covers every distinct type aperture', async ({
     return { affiliations, pairDifferences }
   }, { affiliationFrameIds, cardTypeFrameIds })
 
-  // 種類ごとに窓の形が違うこと。112×157 のドット絵では差が小さく出る
-  // （2026-12-05 の実測: 一番近い Power と Curse で 1.9%、その次が 3.6%）。
+  // 種類ごとに窓の輪郭がはっきり違うこと（2026-12-05 に輪郭から作り直した）。
+  // 実測では一番近い Skill（丸角）と Power（四隅の欠け）で 5.4%。作り直す前は一番近い組で 1.9% しかなかった。
   expect(result.pairDifferences).toHaveLength(15)
   for (const comparison of result.pairDifferences) {
-    expect(comparison.ratio, comparison.pair).toBeGreaterThanOrEqual(0.015)
+    expect(comparison.ratio, comparison.pair).toBeGreaterThanOrEqual(0.04)
   }
   for (const affiliation of result.affiliations) {
     expect(affiliation.nonOpaqueAperturePixels, affiliation.id).toBe(0)

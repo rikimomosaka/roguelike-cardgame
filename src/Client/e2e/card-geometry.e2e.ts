@@ -429,10 +429,11 @@ test('PNG affiliation and type layers stay distinct inside the fixed card box', 
       }
       let maskContainsSharedFocusRegion = true
       // The focus contract uses half-open image coordinates on the 112x157
-      // pixel-art canvas: [24, 89) x [31, 81) (the former 560x784 region
-      // [120, 445) x [155, 405) divided by 5).
-      for (let y = 31; y < 81 && maskContainsSharedFocusRegion; y++) {
-        for (let x = 24; x < 89; x++) {
+      // pixel-art canvas: [31, 81) x [40, 85). Every type window, whatever its
+      // outline, must show this region (2026-12-05 redesign: the windows now
+      // differ by outline, so the shared region is the middle of the art).
+      for (let y = 40; y < 85 && maskContainsSharedFocusRegion; y++) {
+        for (let x = 31; x < 81; x++) {
           if (pixels[(y * canvas.width + x) * 4 + 3] !== 0) continue
           maskContainsSharedFocusRegion = false
           break

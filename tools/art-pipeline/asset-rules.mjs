@@ -23,9 +23,10 @@ export const RULES = [
   { key: 'icons/scene', mode: 'pixelize', w: 48, h: 48, colors: 24, fit: 'stretch' },
 
   { key: 'cards/frames/affiliations', mode: 'pixelize', w: 112, h: 157, colors: 48, fit: 'stretch' },
-  { key: 'cards/frames/types', mode: 'pixelize', w: 112, h: 157, colors: 48, fit: 'stretch' },
-  { key: 'cards/frames/masks', mode: 'pixelize', w: 112, h: 157, colors: 4, fit: 'stretch' },
-  // カードイラスト（カードの絵の枠いっぱい。種類ごとのマスクで見える範囲はおよそ x13–93, y10–67）。
+  // 種類の枠とイラストの窓は tools/art-pipeline/gen-card-type-frames.mjs がコードで描く（原寸）。
+  { key: 'cards/frames/types', mode: 'native', w: 112, h: 157, colors: 48 },
+  { key: 'cards/frames/masks', mode: 'native', w: 112, h: 157, colors: 4 },
+  // カードイラスト（カードの絵の枠いっぱい。種類ごとの窓で見える範囲はいちばん広い所で x11–94, y12–68。どの種類でも見えるのは中央の x28–77, y19–63）。
   { key: 'cards/art', mode: 'pixelize', w: 106, h: 80, colors: 64, fit: 'cover' },
   // カードの背面（112×157。tools/art-pipeline/gen-card-back.mjs がコードで描く）。
   { key: 'cards/back', mode: 'native', colors: 32, files: { default: { w: 112, h: 157 } } },
