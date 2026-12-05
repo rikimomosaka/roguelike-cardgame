@@ -30,6 +30,8 @@ dotnet test
 - push・pull request のたびに GitHub Actions（`.github/workflows/ci.yml`）が、dotnet の全テストとクライアントの型チェック・lint・vitest・本番ビルドを流す（2026-12-05〜）。
   lint はエラー 0 を保つ。E2E（`npx playwright test`、39 本）は CI では試験運用中で、落ちても全体は失敗にならない。画面を変えたら手元でも流す（2026-12-05 に全て通る状態へ直した）。
   E2E で動きの量を変える時は `src/Client/e2e/motion.ts` を使う（動きの量はゲーム内の設定だけで決まり、`page.emulateMedia({ reducedMotion })` では変わらない）。
+- ランを最初から結果画面まで自動で歩く確認（2026-12-06〜）: `RCG_WALK=all npx playwright test run-walk`（ストライカー 3 人。名前を書けば 1 人。1 人 10 分ほど掛かるので、ふだんの E2E と CI では飛ばす）。
+  戦闘・報酬・イベント・休憩・商人・マップを通して、画面のエラー・サーバーの 5xx・進めなくなる所を探す。大きな変更の後に流す。
 - テストがソースファイルや CSS を読む時は、改行を LF にそろえてから比べる（Windows の新しい checkout では CRLF になり、手元だけ通るテストになる）。
 - 開発サーバーでは、`test` アカウントの図鑑だけ最初から全部開いて見える（全カードを実物で確認するため。`src/Server/appsettings.Development.json` の `Bestiary:FullyUnlockedAccountIds`。保存してある記録は書き換えない。友達に遊んでもらう共有用のサーバーには効かない。2026-12-05〜）。
 - カードのテストプレイ（2026-12-05〜）: 開発サーバーの `test` アカウントだけ、メインメニュー右下に「テストプレイ」が出る（設定 `Playtest:AccountIds`。`*` で全員）。押すと、設定 `Playtest`（`src/Server/appsettings.Development.json`）の
