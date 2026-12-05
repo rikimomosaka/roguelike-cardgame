@@ -730,6 +730,54 @@ describe('BattleScreen character skill integration', () => {
     await waitFor(() => expect(ultimate).toBeEnabled())
   })
 
+  it('retries the battle finalize after a server error (5xx), but not after a 409', async () => {
+    // 続きから開いた時に、戦闘が既に勝敗ずみなら、すぐ確定（finalize）を呼ぶ。
+    const won = { ...battleState(), outcome: 'Victory' as const }
+    const resolved = vi.fn()
+    let finalizeRequests = 0
+    let finalizeStatuses = [500, 200]
+    fetchMock.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url.endsWith('/runs/current/battle') && init?.method === 'GET') {
+        return new Response(JSON.stringify(won), { status: 200 })
+      }
+      if (url.endsWith('/runs/current/battle/finalize') && init?.method === 'POST') {
+        const status = finalizeStatuses[Math.min(finalizeRequests, finalizeStatuses.length - 1)]
+        finalizeRequests++
+        return status === 200
+          ? new Response(JSON.stringify(snapshot()), { status: 200 })
+          : new Response(JSON.stringify({ title: '保存に失敗しました。', status }), {
+              status,
+              headers: { 'Content-Type': 'application/problem+json' },
+            })
+      }
+      throw new Error(`Unexpected request: ${init?.method} ${url}`)
+    })
+
+    const first = render(
+      <TooltipHost>
+        <BattleScreen accountId="alice" snapshot={snapshot()} onBattleResolved={resolved} />
+      </TooltipHost>,
+    )
+    // 1 回目は 500。少し待ってやり直し、2 回目で通る。
+    await waitFor(() => expect(resolved).toHaveBeenCalledTimes(1), { timeout: 3000 })
+    expect(finalizeRequests).toBe(2)
+    first.unmount()
+
+    // 409（戦闘がもう無い等、やり直しても変わらない返事）は 1 回でやめて、理由を画面に出す。
+    finalizeRequests = 0
+    finalizeStatuses = [409]
+    resolved.mockClear()
+    render(
+      <TooltipHost>
+        <BattleScreen accountId="alice" snapshot={snapshot()} onBattleResolved={resolved} />
+      </TooltipHost>,
+    )
+    expect(await screen.findByText('保存に失敗しました。')).toHaveClass('battle__error')
+    expect(finalizeRequests).toBe(1)
+    expect(resolved).not.toHaveBeenCalled()
+  })
+
   it('sends only one skill command when the button is clicked twice in the same render', async () => {
     const initial = battleState()
     const afterUltimate = battleState({ comboGauge: 0 })

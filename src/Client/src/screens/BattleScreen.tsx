@@ -41,6 +41,7 @@ import {
   useUltimateSkill as activateUltimateSkill,
 } from '../api/battle'
 import type { BattleCommandContext } from '../api/battle'
+import { ApiError } from '../api/client'
 import type { CardCatalog } from '../api/catalog'
 import type {
   ActorSide,
@@ -3073,13 +3074,22 @@ export function BattleScreen({
   const handleFinalize = useCallback(async () => {
     if (resolvedRef.current) return
     resolvedRef.current = true
-    try {
-      const result = await finalizeBattle(accountId)
-      onBattleResolved(result)
-    } catch (e) {
-      resolvedRef.current = false
-      setError((e as Error).message)
+    // サーバーが一時的に失敗した時（5xx。保存がほかの処理とぶつかった等）は、少し待って 2 回までやり直す。
+    // ここで止まると戦闘画面から先へ進めなくなるため。409 などの「やり直しても変わらない」返事はやり直さない。
+    let lastError: unknown = null
+    for (const waitMs of [0, 500, 1500]) {
+      if (waitMs > 0) await sleep(waitMs)
+      try {
+        const result = await finalizeBattle(accountId)
+        onBattleResolved(result)
+        return
+      } catch (e) {
+        lastError = e
+        if (!(e instanceof ApiError) || e.status < 500) break
+      }
     }
+    resolvedRef.current = false
+    setError((lastError as Error).message)
   }, [accountId, onBattleResolved])
 
   // BattleActionResponse を再生する。
