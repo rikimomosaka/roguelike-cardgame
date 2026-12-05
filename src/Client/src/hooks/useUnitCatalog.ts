@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { fetchUnitCatalog, type UnitCatalog } from '../api/catalog'
+import { fetchUnitCatalog, peekUnitCatalog, type UnitCatalog } from '../api/catalog'
 
 export type UnitNameMap = Record<string, string>
 
@@ -8,8 +8,8 @@ export function useUnitCatalog(): {
   names: UnitNameMap
   loading: boolean
 } {
-  const [catalog, setCatalog] = useState<UnitCatalog | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [catalog, setCatalog] = useState<UnitCatalog | null>(peekUnitCatalog)
+  const [loading, setLoading] = useState(() => peekUnitCatalog() === null)
 
   useEffect(() => {
     let cancelled = false

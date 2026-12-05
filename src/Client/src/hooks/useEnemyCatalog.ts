@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { fetchEnemyCatalog, type EnemyCatalog } from '../api/catalog'
+import { fetchEnemyCatalog, peekEnemyCatalog, type EnemyCatalog } from '../api/catalog'
 
 export type EnemyNameMap = Record<string, string>
 
@@ -8,8 +8,8 @@ export function useEnemyCatalog(): {
   names: EnemyNameMap
   loading: boolean
 } {
-  const [catalog, setCatalog] = useState<EnemyCatalog | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [catalog, setCatalog] = useState<EnemyCatalog | null>(peekEnemyCatalog)
+  const [loading, setLoading] = useState(() => peekEnemyCatalog() === null)
 
   useEffect(() => {
     let cancelled = false

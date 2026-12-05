@@ -9,6 +9,9 @@ import { CharacterPickScreen } from './CharacterPickScreen'
 vi.mock('../api/catalog', () => ({
   fetchCharacterCatalog: vi.fn(),
   fetchUnitCatalog: vi.fn().mockResolvedValue({}),
+  peekUnitCatalog: vi.fn(() => null),
+  peekCharacterCatalog: vi.fn(() => null),
+  peekEnemyCatalog: vi.fn(() => null),
   getCardCatalog: vi.fn(),
   subscribeCardCatalog: vi.fn(() => () => {}),
 }))

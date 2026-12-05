@@ -195,16 +195,77 @@ export function resetEventCatalogCacheForTests(): void {
 export type EnemyCatalog = Record<string, EnemyCatalogEntryDto>
 export type UnitCatalog = Record<string, UnitCatalogEntryDto>
 
-export async function fetchEnemyCatalog(): Promise<EnemyCatalog> {
-  return await apiRequest<EnemyCatalog>('GET', '/catalog/enemies', {})
-}
-
-export async function fetchUnitCatalog(): Promise<UnitCatalog> {
-  return await apiRequest<UnitCatalog>('GET', '/catalog/units', {})
-}
-
 export type CharacterCatalog = Record<string, CharacterCatalogEntryDto>
 
-export async function fetchCharacterCatalog(): Promise<CharacterCatalog> {
-  return await apiRequest<CharacterCatalog>('GET', '/catalog/characters', {})
+/**
+ * 一度取ったカタログを使い回す。カード 1 枚ごと・ツールチップごとにフックが呼ばれるので、
+ * キャッシュが無いと戦闘に入るだけで同じ一覧を十数回取りに行ってしまう。
+ * 失敗した時は覚えないので、次の呼び出しで取り直す。
+ */
+type CatalogCache<T> = {
+  get: () => Promise<T>
+  /** 取得済みならその値（フックが最初の描画から使えるように）。まだなら null。 */
+  peek: () => T | null
+  reset: () => void
+}
+
+function cachedCatalog<T>(path: string): CatalogCache<T> {
+  let pending: Promise<T> | null = null
+  let resolved: T | null = null
+  return {
+    get: () => {
+      if (pending === null) {
+        const request = apiRequest<T>('GET', path, {})
+        pending = request
+        request.then(
+          (value) => {
+            if (pending === request) resolved = value
+          },
+          () => {
+            if (pending === request) pending = null
+          },
+        )
+      }
+      return pending
+    },
+    peek: () => resolved,
+    reset: () => {
+      pending = null
+      resolved = null
+    },
+  }
+}
+
+const enemyCatalogCache = cachedCatalog<EnemyCatalog>('/catalog/enemies')
+const unitCatalogCache = cachedCatalog<UnitCatalog>('/catalog/units')
+const characterCatalogCache = cachedCatalog<CharacterCatalog>('/catalog/characters')
+
+export function fetchEnemyCatalog(): Promise<EnemyCatalog> {
+  return enemyCatalogCache.get()
+}
+
+export function fetchUnitCatalog(): Promise<UnitCatalog> {
+  return unitCatalogCache.get()
+}
+
+export function fetchCharacterCatalog(): Promise<CharacterCatalog> {
+  return characterCatalogCache.get()
+}
+
+export function peekEnemyCatalog(): EnemyCatalog | null {
+  return enemyCatalogCache.peek()
+}
+
+export function peekUnitCatalog(): UnitCatalog | null {
+  return unitCatalogCache.peek()
+}
+
+export function peekCharacterCatalog(): CharacterCatalog | null {
+  return characterCatalogCache.peek()
+}
+
+export function resetActorCatalogCachesForTests(): void {
+  enemyCatalogCache.reset()
+  unitCatalogCache.reset()
+  characterCatalogCache.reset()
 }

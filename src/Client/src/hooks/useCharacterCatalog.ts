@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { fetchCharacterCatalog, type CharacterCatalog } from '../api/catalog'
+import { fetchCharacterCatalog, peekCharacterCatalog, type CharacterCatalog } from '../api/catalog'
 
 export type CharacterNameMap = Record<string, string>
 
@@ -8,8 +8,8 @@ export function useCharacterCatalog(): {
   names: CharacterNameMap
   loading: boolean
 } {
-  const [catalog, setCatalog] = useState<CharacterCatalog | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [catalog, setCatalog] = useState<CharacterCatalog | null>(peekCharacterCatalog)
+  const [loading, setLoading] = useState(() => peekCharacterCatalog() === null)
 
   useEffect(() => {
     let cancelled = false
