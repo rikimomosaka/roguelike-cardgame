@@ -1,7 +1,6 @@
 {
   "id": "training_ground",
   "name": "古の修練場",
-  "backgroundId": "woodcutter_hut",
   "tiers": [
     1,
     2

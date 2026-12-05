@@ -377,6 +377,50 @@ export const AMBIENT_SCENES: Readonly<Record<string, AmbientScene>> = {
       { kind: 'sparkle', count: 6, area: { x: 20, y: 10, w: 440, h: 80 }, colors: ['#e6eeff'], duration: 6, opacity: 0.6 },
     ],
   },
+  // 錬金術師の工房: 炉の火と壁の松明がゆらぎ、薬瓶が緑に脈打つ。天井の下を煙が漂う。
+  event_alchemist_workshop: {
+    src: EVENT('alchemist_workshop'), width: 480, height: 320,
+    glows: [
+      { x: 193, y: 186, r: 26, color: '#ff9a3a', min: 0.16, max: 0.32, period: 2.2 },
+      { x: 221, y: 132, r: 12, color: '#ffb44a', min: 0.12, max: 0.26, period: 2.7, delay: -1 },
+      { x: 346, y: 181, r: 20, color: '#5cff8a', min: 0.08, max: 0.26, period: 5, style: 'pulse' },
+      { x: 300, y: 184, r: 12, color: '#5cff8a', min: 0.06, max: 0.2, period: 5.6, delay: -2, style: 'pulse' },
+    ],
+    particles: [
+      { kind: 'mote', count: 12, area: { x: 150, y: 20, w: 230, h: 70 }, colors: ['#9fd8c0', '#c8d0c8'], duration: 11, opacity: 0.5 },
+      { kind: 'ember', count: 6, area: { x: 182, y: 170, w: 24, h: 20 }, colors: ['#ffe6b0', '#ffd08a'], duration: 5, opacity: 0.8 },
+    ],
+  },
+  // 盗賊の待ち伏せ: 道に落ちたランタンだけがゆらぎ、森の奥に霧が流れる。
+  event_bandit_ambush: {
+    src: EVENT('bandit_ambush'), width: 480, height: 320,
+    glows: [
+      { x: 277, y: 226, r: 20, color: '#ffb44a', min: 0.18, max: 0.32, period: 2.3 },
+      { x: 277, y: 240, r: 90, ry: 30, color: '#ff9a3a', min: 0.05, max: 0.12, period: 3, delay: -1 },
+    ],
+    particles: [{ kind: 'mote', count: 10, area: { x: 120, y: 40, w: 280, h: 120 }, colors: ['#b8dcd8'], duration: 13, opacity: 0.4 }],
+    mist: [{ y: 110, h: 70, color: '#7fa8b0', opacity: 0.1, period: 90 }],
+  },
+  // 古の修練場: 木々の切れ間から西日が差し、踏み固めた土の上に埃が舞う。
+  event_training_ground: {
+    src: EVENT('training_ground'), width: 480, height: 320,
+    rays: [
+      { x: 250, y: -10, w: 70, h: 230, angle: 24, color: 'rgba(255, 236, 170, 1)', min: 0.05, max: 0.16, period: 11 },
+      { x: 320, y: -10, w: 40, h: 200, angle: 28, color: 'rgba(255, 226, 150, 1)', min: 0.04, max: 0.12, period: 14, delay: -5 },
+    ],
+    glows: [{ x: 240, y: 205, r: 90, ry: 26, color: '#ffe0a0', min: 0.04, max: 0.12, period: 9, style: 'pulse' }],
+    particles: [{ kind: 'mote', count: 16, area: { x: 120, y: 90, w: 260, h: 130 }, colors: ['#fff0c0', '#e8d8a8'], duration: 12, opacity: 0.55 }],
+  },
+  // 悪夢の寝台: 割れた窓からの月明かりが寝台へ伸び、枕元の紫のろうそくが脈打つ。
+  event_nightmare_bed: {
+    src: EVENT('nightmare_bed'), width: 480, height: 320,
+    rays: [{ x: 150, y: 70, w: 50, h: 170, angle: -58, color: 'rgba(214, 226, 255, 1)', min: 0.05, max: 0.15, period: 12 }],
+    glows: [
+      { x: 292, y: 137, r: 22, color: '#b46cff', min: 0.12, max: 0.32, period: 4.2, style: 'pulse' },
+      { x: 350, y: 115, r: 50, ry: 36, color: '#7a3ad0', min: 0.02, max: 0.1, period: 6.5, delay: -2, style: 'pulse' },
+    ],
+    particles: [{ kind: 'mote', count: 12, area: { x: 110, y: 70, w: 200, h: 130 }, colors: ['#dfe6ff'], duration: 14, opacity: 0.45 }],
+  },
   event_fortune_teller: {
     src: EVENT('fortune_teller'), width: 480, height: 320,
     glows: [

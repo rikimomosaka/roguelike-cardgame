@@ -1,7 +1,6 @@
 {
   "id": "bandit_ambush",
   "name": "盗賊の待ち伏せ",
-  "backgroundId": "lost_caravan",
   "tiers": [
     1
   ],

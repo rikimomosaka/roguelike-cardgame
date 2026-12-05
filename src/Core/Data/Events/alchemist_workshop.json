@@ -1,7 +1,6 @@
 {
   "id": "alchemist_workshop",
   "name": "錬金術師の工房",
-  "backgroundId": "old_library",
   "tiers": [
     1,
     2,
