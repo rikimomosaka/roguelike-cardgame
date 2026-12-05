@@ -98,3 +98,76 @@ test('Cain starts a battle with the zero-combo cost reduction, and it ends after
   await page.screenshot({ path: 'test-results/cain-after-play.png' })
   expect(pageErrors).toEqual([])
 })
+
+/**
+ * 最初の戦闘を最後まで戦う: 戦技（手札に「断絶」）・代償・除外・終撃が混ざっても、画面がエラーなく進むこと。
+ * 手札は毎回違うので、決まった手順（戦技が使えたら使う → 使えるカードを左から使う → READY）で進める。
+ */
+test('Cain fights the first battle to the end with skills, sacrifice and severance', async ({ page }) => {
+  test.setTimeout(240_000)
+  const pageErrors: string[] = []
+  page.on('pageerror', error => pageErrors.push(error.message))
+  await presetMotionLevel(page, 'off')
+  await page.goto('/')
+
+  await createAccountAndOpenMenu(page, 'cain-full-e2e')
+  await page.getByRole('button', { name: 'はじめから' }).click()
+  await page.getByRole('tab', { name: /^ストライカー/ }).click()
+  await page.getByRole('button', { name: '断絶鎌魔カインを選択', exact: true }).click()
+  await page.getByRole('button', { name: 'このキャラクターで開始' }).click()
+  const relicDialog = page.getByRole('dialog', { name: 'レリックを選ぶ' })
+  // マップが出た直後は開始マスがまだ押せないことがあるので、レリックの選択が出るまで押し直す。
+  await expect(async () => {
+    if (!(await relicDialog.isVisible())) await page.locator('[data-start-entry="true"]').click({ force: true, timeout: 1_000 })
+    await expect(relicDialog).toBeVisible({ timeout: 1_500 })
+  }).toPass({ timeout: 20_000 })
+  await relicDialog.locator('button[aria-pressed]').first().click()
+  await relicDialog.getByRole('button', { name: '決定' }).click()
+  await page.locator('[data-selectable="true"]').first().click({ force: true })
+  await expect(page.locator('.battle-screen')).toBeVisible()
+
+  const ready = page.getByRole('button', { name: 'READY' })
+  const reward = page.getByRole('dialog', { name: '報酬' })
+  const playable = page.locator('.hand > .card.is-playable:not(.is-playing-hidden):not(.is-leaving)')
+  const tactical = page.getByRole('button', { name: /^戦技：業招き/ })
+  /** 操作できるようになるか、戦闘が終わるまで待つ。終わったら true。 */
+  const settle = async () => {
+    await expect(async () => {
+      expect(await reward.isVisible() || await ready.isEnabled()).toBe(true)
+    }).toPass({ timeout: 30_000 })
+    return await reward.isVisible()
+  }
+
+  let usedTactical = 0
+  let sawSeverance = false
+  let finished = false
+  for (let turn = 0; turn < 30 && !finished; turn++) {
+    finished = await settle()
+    for (let step = 0; step < 14 && !finished; step++) {
+      if (await tactical.isEnabled().catch(() => false)) {
+        await tactical.click()
+        usedTactical++
+        await page.waitForTimeout(250)
+        finished = await settle()
+        if (!sawSeverance && await page.locator('.hand .card__name', { hasText: '断絶' }).count() > 0) {
+          sawSeverance = true
+          await page.screenshot({ path: 'test-results/cain-severance-in-hand.png' })
+        }
+        continue
+      }
+      if (await playable.count() === 0) break
+      await playable.first().click()
+      await page.waitForTimeout(250)
+      finished = await settle()
+    }
+    if (finished) break
+    await ready.click()
+    await page.waitForTimeout(400)
+  }
+
+  expect(finished, 'the battle should end within 30 turns').toBe(true)
+  expect(usedTactical).toBeGreaterThan(0)
+  expect(sawSeverance).toBe(true)
+  await page.screenshot({ path: 'test-results/cain-victory.png' })
+  expect(pageErrors).toEqual([])
+})
