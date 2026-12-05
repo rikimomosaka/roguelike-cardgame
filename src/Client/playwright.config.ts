@@ -39,7 +39,8 @@ export default defineConfig({
       // cannot lock this run's assemblies while Playwright builds them.
       command: `dotnet run --project ../Server --artifacts-path "${e2eArtifactsDirectory}" --no-launch-profile --urls http://127.0.0.1:5115`,
       url: 'http://127.0.0.1:5115/api/v1/catalog/cards',
-      timeout: 120_000,
+      // CI のまっさらな環境では、パッケージの復元とビルドからになるので長めに待つ。
+      timeout: process.env.CI ? 300_000 : 120_000,
       reuseExistingServer: false,
       env: {
         // A distinct environment keeps local data-local/dev-overrides out of E2E.

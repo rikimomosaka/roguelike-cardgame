@@ -1,8 +1,8 @@
 # push と pull request のたびに、手元で流しているのと同じ確認を自動で行う。
 #   - server: Core / Server のビルドと xUnit（dotnet test）
 #   - client: 型チェック・lint・vitest・本番ビルド
+#   - e2e: 実際のブラウザ（Chrome）で画面を操作する Playwright のテスト（試験運用中。落ちても全体は失敗にしない）
 # 開発環境に合わせて Windows で動かす（パスの区切りや大文字小文字の扱いを手元と同じにするため）。
-# 画面を通しで操作する E2E（npx playwright test）はまだ含めていない。
 name: CI
 
 on:
@@ -57,3 +57,36 @@ jobs:
         run: npm run test:run
       - name: Build
         run: npm run build
+
+  e2e:
+    name: E2E (Playwright / Chrome)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    # 試験運用中: CI の環境で安定して通ると分かるまでは、落ちても全体を失敗にしない。
+    continue-on-error: true
+    defaults:
+      run:
+        working-directory: src/Client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: src/Client/package-lock.json
+      - name: Install
+        run: npm ci
+      # ブラウザは実行環境に入っている Chrome を使う（playwright.config.ts の channel）。
+      # サーバー（5115）と画面（5174）は Playwright が自分で起動する。
+      - name: E2E
+        run: npx playwright test
+      - name: Upload failure traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-results
+          path: src/Client/test-results
+          retention-days: 7
