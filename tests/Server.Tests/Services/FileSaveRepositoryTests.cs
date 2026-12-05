@@ -195,4 +195,47 @@ public class FileSaveRepositoryTests : IDisposable
         await Assert.ThrowsAsync<FileSaveRepositoryException>(() =>
             _repo.TryLoadAsync("both-corrupt", CancellationToken.None));
     }
+
+    // セーブの書き込み（ファイルの置き換え）は、同じ時に誰かがそのファイルを読んでいると Windows では失敗する。
+    // 画面の読み直しと戦闘終了の確定が重なった時などに起きるので、少し待ってやり直す（2026-12-06）。
+    [Fact]
+    public async Task Save_RetriesWhileTheFileIsBrieflyOpenForReading()
+    {
+        await _repo.SaveAsync("busy-read", FreshRun(seed: 1UL), CancellationToken.None);
+        var path = Path.Combine(_tempRoot, "saves", "busy-read.json");
+
+        var reader = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        var release = Task.Run(async () =>
+        {
+            await Task.Delay(60);
+            reader.Dispose();
+        });
+        await _repo.SaveAsync("busy-read", FreshRun(seed: 2UL), CancellationToken.None);
+        await release;
+
+        var loaded = await _repo.TryLoadAsync("busy-read", CancellationToken.None);
+        Assert.Equal(2UL, loaded!.RngSeed);
+    }
+
+    // 読み込み中でも、書き込み（置き換え）を邪魔しない: 読み込みと書き込みを同時に何度も走らせても、どちらも失敗しない。
+    [Fact]
+    public async Task ConcurrentLoadsAndSaves_NeverFail()
+    {
+        await _repo.SaveAsync("busy-both", FreshRun(seed: 1UL), CancellationToken.None);
+
+        var writer = Task.Run(async () =>
+        {
+            for (ulong i = 2; i < 40; i++)
+                await _repo.SaveAsync("busy-both", FreshRun(seed: i), CancellationToken.None);
+        });
+        var readers = Enumerable.Range(0, 4).Select(_ => Task.Run(async () =>
+        {
+            for (int i = 0; i < 60; i++)
+                Assert.NotNull(await _repo.TryLoadAsync("busy-both", CancellationToken.None));
+        })).ToArray();
+
+        await Task.WhenAll(readers.Append(writer));
+        var loaded = await _repo.TryLoadAsync("busy-both", CancellationToken.None);
+        Assert.Equal(39UL, loaded!.RngSeed);
+    }
 }
