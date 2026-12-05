@@ -208,9 +208,9 @@ export function AchievementsScreen({ accountId, onBack }: Props) {
   }
   const counts = {
     characters: {
-      found: [...bestiary.playerCharacters, ...bestiary.allyCharacters]
-        .filter(character => character.isDiscovered).length,
-      total: bestiary.playerCharacters.length + bestiary.allyCharacters.length,
+      // 数えるのは操作キャラだけ（味方専用のキャラは並べない）。
+      found: bestiary.playerCharacters.filter(character => character.isDiscovered).length,
+      total: bestiary.playerCharacters.length,
     },
     cards: cardCounts,
     relics: { found: bestiary.discoveredRelicIds.length, total: bestiary.allKnownRelicIds.length },
@@ -246,9 +246,7 @@ export function AchievementsScreen({ accountId, onBack }: Props) {
 
         <section className="achievements__content">
           {tab === 'characters' && (
-            <CharactersTab
-              players={bestiary.playerCharacters}
-              allies={bestiary.allyCharacters} />
+            <CharactersTab players={bestiary.playerCharacters} />
           )}
           {tab === 'cards' && (
             <CardsTab
@@ -363,9 +361,36 @@ function useProgressiveCount(total: number, reset: unknown, first = 24, step = 2
   return Math.min(count, total)
 }
 
-const CARD_FILTERS_OPEN_KEY = 'achievements.cardFiltersOpen'
-function readCardFiltersOpen(): boolean {
-  try { return window.localStorage.getItem(CARD_FILTERS_OPEN_KEY) !== '0' } catch { return true }
+// 検索・発見状態・絞り込みの行は、どのタブでもたためる（たたんだかどうかは端末に覚える。全タブ共通）。
+const FILTERS_OPEN_KEY = 'achievements.filtersOpen'
+function useFiltersOpen(): [boolean, () => void] {
+  const [open, setOpen] = useState(() => {
+    try { return window.localStorage.getItem(FILTERS_OPEN_KEY) !== '0' } catch { return true }
+  })
+  const toggle = () => setOpen(current => {
+    try { window.localStorage.setItem(FILTERS_OPEN_KEY, current ? '0' : '1') } catch { /* 保存できなくても動かす */ }
+    return !current
+  })
+  return [open, toggle]
+}
+
+/** 題の行の右端の「絞り込み」ボタン。絞り込みが効いている間は「設定中」と出す（たたんでいても分かるように）。 */
+function FilterToggle({ open, narrowed, onToggle }: { open: boolean; narrowed: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      className={'achievements__filter-toggle' + (narrowed ? ' is-narrowed' : '')}
+      aria-expanded={open}
+      onClick={onToggle}
+    >
+      絞り込み{narrowed ? '（設定中）' : ''} {open ? '▲' : '▼'}
+    </button>
+  )
+}
+
+/** 検索に使う文字（小文字にそろえる。説明文は、印をカードの上の言葉に直す）。 */
+function searchTextOf(...parts: (string | null | undefined)[]): string {
+  return parts.filter(Boolean).map(part => cardDescPlainText(part!)).join(' ').toLocaleLowerCase('ja')
 }
 
 function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<string> }) {
@@ -377,12 +402,7 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
   const [discoveryFilter, setDiscoveryFilter] = useState<DiscoveryFilter>('all')
   // 基本カード（初期デッキ用）は、チェックを入れた時だけ並べる。
   const [showBasic, setShowBasic] = useState(false)
-  // 絞り込みの行は、たためる（たたんだかどうかは端末に覚える）。
-  const [filtersOpen, setFiltersOpen] = useState(() => readCardFiltersOpen())
-  const toggleFilters = () => setFiltersOpen(open => {
-    try { window.localStorage.setItem(CARD_FILTERS_OPEN_KEY, open ? '0' : '1') } catch { /* 保存できなくても動かす */ }
-    return !open
-  })
+  const [filtersOpen, toggleFilters] = useFiltersOpen()
   // たたんでいる間も、絞り込みが効いていることが分かるようにする。
   const narrowed = typeFilter.size !== CARD_TYPE_FILTERS.length
     || poolFilter.size !== CARD_POOL_FILTERS.length
@@ -453,14 +473,7 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
       <div className="achievements__panel-title-row">
         <div className="achievements__panel-title">▸ CARDS</div>
         <p className="achievements__count">{discoveredCount} / {filtered.length} 発見</p>
-        <button
-          type="button"
-          className={'achievements__filter-toggle' + (narrowed ? ' is-narrowed' : '')}
-          aria-expanded={filtersOpen}
-          onClick={toggleFilters}
-        >
-          絞り込み{narrowed ? '（設定中）' : ''} {filtersOpen ? '▲' : '▼'}
-        </button>
+        <FilterToggle open={filtersOpen} narrowed={narrowed} onToggle={toggleFilters} />
       </div>
       {/* 検索・発見状態・絞り込み（上から 所属 → タイプ → レアリティ）は、まとめてたためる。たたむと、その分カードを多く並べられる。 */}
       {filtersOpen && (<>
@@ -515,38 +528,43 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
   )
 }
 
-type CharacterFilter = 'player' | 'ally'
-
-function CharactersTab({ players, allies }: {
+// 並べるのは操作キャラだけ（味方専用のキャラは作らない方針。呼び出す相手はモンスターのタブで見る。2026-12-05〜）。
+function CharactersTab({ players }: {
   players: BestiaryCharacterDto[]
-  allies: BestiaryCharacterDto[]
 }) {
-  const [filter, setFilter] = useState<CharacterFilter>('player')
+  const [filtersOpen, toggleFilters] = useFiltersOpen()
   const [classFilter, setClassFilter] = useState<CharacterClassFilter>('all')
   const [query, setQuery] = useState('')
   const [discoveryFilter, setDiscoveryFilter] = useState<DiscoveryFilter>('all')
   const { names: cardNames, catalog: cardCatalog } = useCardCatalog()
   const [deckPreview, setDeckPreview] = useState<BestiaryCharacterDto | null>(null)
-  const sourceCharacters = filter === 'player' ? players : allies
-  const classFiltered = filter === 'player' && classFilter !== 'all'
-    ? sourceCharacters.filter(character => character.characterClass === classFilter)
-    : sourceCharacters
+  const classFiltered = classFilter !== 'all'
+    ? players.filter(character => character.characterClass === classFilter)
+    : players
   const normalizedQuery = query.trim().toLocaleLowerCase('ja')
   const characters = classFiltered.filter(character => {
     const matchesDiscovery = discoveryFilter === 'all'
       || (discoveryFilter === 'discovered' ? character.isDiscovered : !character.isDiscovered)
     const matchesQuery = normalizedQuery.length === 0
-      || (character.isDiscovered && character.name.toLocaleLowerCase('ja').includes(normalizedQuery))
+      // 名前のほか、説明・特性・戦技・奥義の文でも探せる。
+      || (character.isDiscovered && searchTextOf(
+        character.name, character.description, character.traitName,
+        character.traitEffects?.trim() || character.traitDescription,
+        ...character.actions.flatMap(action => [action.name, action.description]),
+      ).includes(normalizedQuery))
     return matchesDiscovery && matchesQuery
   })
   const discoveredCount = characters.filter(character => character.isDiscovered).length
+  const narrowed = classFilter !== 'all' || discoveryFilter !== 'all' || normalizedQuery.length > 0
 
   return (
     <div className="achievements__panel">
       <div className="achievements__panel-title-row">
         <div className="achievements__panel-title">▸ CHARACTERS</div>
         <p className="achievements__count">{discoveredCount} / {characters.length} 発見</p>
+        <FilterToggle open={filtersOpen} narrowed={narrowed} onToggle={toggleFilters} />
       </div>
+      {filtersOpen && (<>
       <ArchiveTools
         label="キャラクター"
         query={query}
@@ -554,30 +572,7 @@ function CharactersTab({ players, allies }: {
         discovery={discoveryFilter}
         onDiscovery={setDiscoveryFilter}
       />
-      <div className="achievements__filter-row" role="tablist" aria-label="キャラクター種別">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={filter === 'player'}
-          className={'achievements__filter-chip'
-            + (filter === 'player' ? ' achievements__filter-chip--active' : '')}
-          onClick={() => setFilter('player')}
-        >
-          プレイヤー
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={filter === 'ally'}
-          className={'achievements__filter-chip'
-            + (filter === 'ally' ? ' achievements__filter-chip--active' : '')}
-          onClick={() => setFilter('ally')}
-        >
-          味方
-        </button>
-      {filter === 'player' && (
-        // 種別とクラスを 1 行にまとめ、キャラクター枠の縦幅を確保する。
-        <div className="achievements__filter-group" role="group" aria-label="キャラクタークラスで絞り込み">
+      <div className="achievements__filter-row" role="group" aria-label="キャラクタークラスで絞り込み">
           <span className="achievements__filter-label">クラス</span>
           {CHARACTER_CLASS_FILTERS.map(option => (
             <button
@@ -591,9 +586,8 @@ function CharactersTab({ players, allies }: {
               {option.label}
             </button>
           ))}
-        </div>
-      )}
       </div>
+      </>)}
       <div className="achievements__scroll">
         {characters.length === 0 && <p className="achievements__empty">該当するキャラクターはいません。</p>}
         <div className="achievements__character-grid">
@@ -909,6 +903,7 @@ function TilesTab({ title, kind, allIds, discovered }: {
   const { catalog: enemyCatalog } = useEnemyCatalog()
   const [query, setQuery] = useState('')
   const [discoveryFilter, setDiscoveryFilter] = useState<DiscoveryFilter>('all')
+  const [filtersOpen, toggleFilters] = useFiltersOpen()
 
   const items = useMemo(() => allIds.map(id => {
     const isDiscovered = discovered.has(id)
@@ -946,9 +941,11 @@ function TilesTab({ title, kind, allIds, discovered }: {
     const matchesDiscovery = discoveryFilter === 'all'
       || (discoveryFilter === 'discovered' ? item.isDiscovered : !item.isDiscovered)
     const matchesQuery = normalizedQuery.length === 0
-      || (item.isDiscovered && item.displayName.toLocaleLowerCase('ja').includes(normalizedQuery))
+      // 名前のほか、効果の文でも探せる。
+      || (item.isDiscovered && searchTextOf(item.displayName, item.description).includes(normalizedQuery))
     return matchesDiscovery && matchesQuery
   })
+  const narrowed = discoveryFilter !== 'all' || normalizedQuery.length > 0
 
   // Enemies have no rarity — render flat. Relics/potions group by rarity.
   const flat = kind === 'enemy'
@@ -958,7 +955,9 @@ function TilesTab({ title, kind, allIds, discovered }: {
       <div className="achievements__panel-title-row">
         <div className="achievements__panel-title">▸ {title.toUpperCase()}</div>
         <p className="achievements__count">{discovered.size} / {allIds.length} 発見</p>
+        <FilterToggle open={filtersOpen} narrowed={narrowed} onToggle={toggleFilters} />
       </div>
+      {filtersOpen && (
       <ArchiveTools
         label={title}
         query={query}
@@ -966,6 +965,7 @@ function TilesTab({ title, kind, allIds, discovered }: {
         discovery={discoveryFilter}
         onDiscovery={setDiscoveryFilter}
       />
+      )}
       <div className="achievements__scroll">
         {filteredItems.length === 0 && <p className="achievements__empty">該当する項目はありません。</p>}
         {flat ? (
@@ -1126,6 +1126,7 @@ function MonstersTab({ allIds, discovered }: { allIds: string[]; discovered: Set
   const [query, setQuery] = useState('')
   const [discoveryFilter, setDiscoveryFilter] = useState<DiscoveryFilter>('all')
   const [tierFilter, setTierFilter] = useState<EnemyTierFilter>('all')
+  const [filtersOpen, toggleFilters] = useFiltersOpen()
   // 行動デッキ・先制行動のどちらをカードで一覧するか。
   const [deckPreview, setDeckPreview] = useState<{ enemy: EnemyCatalogEntryDto; kind: 'deck' | 'opening' } | null>(null)
 
@@ -1140,18 +1141,25 @@ function MonstersTab({ allIds, discovered }: { allIds: string[]; discovered: Set
         || (discoveryFilter === 'discovered' ? entry.isDiscovered : !entry.isDiscovered)
       const matchesTier = tierFilter === 'all' || entry.enemy?.tier === tierFilter
       const matchesQuery = normalizedQuery.length === 0
-        || (entry.isDiscovered
-          && (entry.enemy?.name ?? entry.id).toLocaleLowerCase('ja').includes(normalizedQuery))
+        // 名前のほか、説明と、行動（行動デッキ・先制行動のカードの名前と効果の文）でも探せる。
+        || (entry.isDiscovered && searchTextOf(
+          entry.enemy?.name ?? entry.id, entry.enemy?.description,
+          ...(entry.enemy ? [...expandEnemyDeck(entry.enemy), ...(entry.enemy.openingActions ?? [])] : [])
+            .flatMap(cardId => [cardNames[cardId], cardCatalog?.[cardId]?.description]),
+        ).includes(normalizedQuery))
       return matchesDiscovery && matchesTier && matchesQuery
     })
   const discoveredCount = monsters.filter(entry => entry.isDiscovered).length
+  const narrowed = tierFilter !== 'all' || discoveryFilter !== 'all' || normalizedQuery.length > 0
 
   return (
     <div className="achievements__panel achievements__panel--monsters">
       <div className="achievements__panel-title-row">
         <div className="achievements__panel-title">▸ MONSTERS</div>
         <p className="achievements__count">{discoveredCount} / {monsters.length} 発見</p>
+        <FilterToggle open={filtersOpen} narrowed={narrowed} onToggle={toggleFilters} />
       </div>
+      {filtersOpen && (<>
       <ArchiveTools
         label="モンスター"
         query={query}
@@ -1174,6 +1182,7 @@ function MonstersTab({ allIds, discovered }: { allIds: string[]; discovered: Set
           </button>
         ))}
       </div>
+      </>)}
       <div className="achievements__scroll">
         {monsters.length === 0 && <p className="achievements__empty">該当するモンスターはいません。</p>}
         <div className="achievements__character-grid">

@@ -149,7 +149,7 @@ describe('AchievementsScreen', () => {
     expect(historyApi.getHistory).toHaveBeenCalledWith('a')
   })
 
-  it('characters tab separates player and summoned allies', async () => {
+  it('キャラクターのタブは操作キャラだけを並べる（プレイヤー／味方の切り替えは無い）', async () => {
     render(<AchievementsScreen accountId="a" onBack={() => { }} />)
     expect(await screen.findByRole('tab', { name: /キャラクター/ })).toHaveAttribute(
       'aria-selected', 'true')
@@ -160,11 +160,38 @@ describe('AchievementsScreen', () => {
     expect(screen.getByText('キャラクター説明')).toBeInTheDocument()
     expect(screen.queryByText(/strike|defend/)).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('tab', { name: '味方' }))
-    expect(await screen.findByText('ウィスプ')).toBeInTheDocument()
-    expect(screen.getByText('毎ターンの行動内容')).toBeInTheDocument()
-    expect(screen.getByText('ウィスプ召喚')).toBeInTheDocument()
-    expect(screen.queryByText(/召喚寿命/)).not.toBeInTheDocument()
+    // 味方専用のキャラは並べない。数にも入れない。
+    expect(screen.queryByRole('tab', { name: '味方' })).toBeNull()
+    expect(screen.queryByRole('tab', { name: 'プレイヤー' })).toBeNull()
+    expect(screen.queryByText('ウィスプ')).toBeNull()
+    expect(screen.getByRole('tab', { name: /キャラクター/ })).toHaveTextContent('1 / 1')
+  })
+
+  it('どのタブも検索・絞り込みをたためて、名前のほか効果の文でも探せる', async () => {
+    window.localStorage.removeItem('achievements.filtersOpen')
+    render(<AchievementsScreen accountId="a" onBack={() => { }} />)
+    await screen.findByText('見習い冒険者')
+    const search = (label: string, value: string) =>
+      fireEvent.change(screen.getByRole('searchbox', { name: label + 'を検索' }), { target: { value } })
+
+    // キャラクター: 戦技・奥義の文で当たる（印はカードの上の言葉に直してから探す）。
+    search('キャラクター', '枚引く')
+    expect(screen.getByText('見習い冒険者')).toBeInTheDocument()
+    search('キャラクター', 'どこにも無い言葉')
+    expect(screen.getByText('該当するキャラクターはいません。')).toBeInTheDocument()
+    search('キャラクター', '')
+
+    for (const [tabName, label] of [[/キャラクター/, 'キャラクター'], [/レリック/, 'レリック'], [/ポーション/, 'ポーション'], [/モンスター/, 'モンスター']] as const) {
+      fireEvent.click(screen.getByRole('tab', { name: tabName }))
+      const toggle = await screen.findByRole('button', { name: /^絞り込み/ })
+      expect(toggle).toHaveAttribute('aria-expanded', 'true')
+      expect(screen.getByRole('searchbox', { name: label + 'を検索' })).toBeInTheDocument()
+      fireEvent.click(toggle)
+      expect(screen.queryByRole('searchbox', { name: label + 'を検索' })).toBeNull()
+      expect(screen.queryByRole('group', { name: '発見状態で絞り込み' })).toBeNull()
+      fireEvent.click(screen.getByRole('button', { name: /^絞り込み/ }))
+    }
+    window.localStorage.removeItem('achievements.filtersOpen')
   })
 
   it('places the card archive between characters and relics and filters summon cards', async () => {
@@ -253,7 +280,7 @@ describe('AchievementsScreen', () => {
   })
 
   it('絞り込みは 所属 → タイプ → レアリティ の順に並び、たたむと消えて、絞り込んだ内容はそのまま残る', async () => {
-    window.localStorage.removeItem('achievements.cardFiltersOpen')
+    window.localStorage.removeItem('achievements.filtersOpen')
     const { container } = render(<AchievementsScreen accountId="a" onBack={() => { }} />)
     fireEvent.click(await screen.findByRole('tab', { name: /^カード/ }))
     await screen.findByText('ストライク')
@@ -278,7 +305,7 @@ describe('AchievementsScreen', () => {
     expect(toggle).toHaveTextContent('設定中')
     fireEvent.click(toggle)
     expect(screen.getByRole('group', { name: 'カード所属で絞り込み' })).toBeInTheDocument()
-    window.localStorage.removeItem('achievements.cardFiltersOpen')
+    window.localStorage.removeItem('achievements.filtersOpen')
   })
 
   it('プール外には呪いとイベント限定のカードが入り、カースで呪いだけに絞れる。敵専用のカードは並ばない', async () => {
@@ -357,7 +384,7 @@ describe('AchievementsScreen', () => {
     expect(screen.getByText('該当するカードはありません。')).toBeInTheDocument()
   })
 
-  it('filters player characters by class and hides that filter for allies', async () => {
+  it('filters player characters by class', async () => {
     vi.spyOn(bestiaryApi, 'getBestiary').mockResolvedValueOnce({
       ...emptyBestiary,
       playerCharacters: [...emptyBestiary.playerCharacters, {
@@ -375,10 +402,6 @@ describe('AchievementsScreen', () => {
     fireEvent.click(within(classFilters).getByRole('button', { name: 'ガーディアン' }))
     expect(screen.getByText('鉄衛騎士')).toBeInTheDocument()
     expect(screen.queryByText('見習い冒険者')).not.toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('tab', { name: '味方' }))
-    expect(screen.queryByRole('group', { name: 'キャラクタークラスで絞り込み' })).not.toBeInTheDocument()
-    expect(screen.getByText('ウィスプ')).toBeInTheDocument()
   })
 
   it('obscures undiscovered artwork without replacing it or exposing hover details', async () => {
