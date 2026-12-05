@@ -1,7 +1,7 @@
 {
   "id": "universal_common_precise_strike",
   "code": "UXWCA02",
-  "name": "正確な一撃",
+  "name": "気合い打ち",
   "displayName": null,
   "poolKinds": [
     "Reward"
@@ -23,7 +23,13 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 7
+            "amount": 3
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "vigor",
+            "amount": 1
           }
         ],
         "upgradedEffects": [
@@ -31,7 +37,13 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 9
+            "amount": 5
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "vigor",
+            "amount": 1
           }
         ]
       }

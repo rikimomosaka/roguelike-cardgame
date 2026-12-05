@@ -92,7 +92,7 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `SXWRA02` | 刻み上げ | 2 | `striker_rare_rising_flurry` |
 | `SXWRA03` | 刃風 | 2 | `striker_sera_ext_blade_gale` |
 | `SXWRA04` | 収束斬 | 3 | `striker_rare_converging_slash` |
-| `SXWRS01` | 断ち割り | 1 | `striker_rare_sunder` |
+| `SXWRS01` | 気炎 | 1 | `striker_rare_sunder` |
 | `SXWRS02` | 迎え撃ち | 2 | `striker_rare_meet_head_on` |
 | `SXWRP01` | 闘志 | 1 | `striker_rare_fighting_spirit` |
 | `SXWEA01` | 一閃終幕 | 3 | `striker_epic_flash_finale` |
@@ -260,7 +260,7 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `UXWCA01` | 小突き | 0 | `universal_common_jab` |
-| `UXWCA02` | 正確な一撃 | 1 | `universal_common_precise_strike` |
+| `UXWCA02` | 気合い打ち | 1 | `universal_common_precise_strike` |
 | `UXWCA03` | 重い一撃 | 2 | `universal_common_heavy_strike` |
 | `UXWCA04` | 力任せ | 3 | `universal_common_full_force` |
 | `UXWCS01` | 身構え | 0 | `universal_common_brace` |

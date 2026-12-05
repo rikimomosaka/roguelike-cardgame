@@ -24,7 +24,13 @@
             "scope": "self",
             "amount": 0,
             "amountSource": "selfDefense",
-            "amountScalePercent": 200
+            "amountScalePercent": 100
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "dexterity",
+            "amount": 1
           }
         ],
         "upgradedEffects": [
@@ -33,7 +39,13 @@
             "scope": "self",
             "amount": 0,
             "amountSource": "selfDefense",
-            "amountScalePercent": 250
+            "amountScalePercent": 150
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "dexterity",
+            "amount": 1
           }
         ]
       }

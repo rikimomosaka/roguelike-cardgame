@@ -1,7 +1,7 @@
 {
   "id": "striker_rare_sunder",
   "code": "SXWRS01",
-  "name": "断ち割り",
+  "name": "気炎",
   "displayName": null,
   "poolKinds": [
     "Reward"
@@ -44,16 +44,28 @@
         "cost": 1,
         "effects": [
           {
+            "action": "buff",
+            "scope": "self",
+            "name": "vigor",
+            "amount": 1
+          },
+          {
             "action": "block",
             "scope": "self",
-            "amount": 8
+            "amount": 3
           }
         ],
         "upgradedEffects": [
           {
+            "action": "buff",
+            "scope": "self",
+            "name": "vigor",
+            "amount": 1
+          },
+          {
             "action": "block",
             "scope": "self",
-            "amount": 10
+            "amount": 6
           }
         ]
       }

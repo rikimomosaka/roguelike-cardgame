@@ -49,7 +49,13 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 17
+            "amount": 8
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "strength",
+            "amount": 1
           }
         ],
         "upgradedEffects": [
@@ -57,7 +63,13 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 21
+            "amount": 11
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "strength",
+            "amount": 1
           }
         ],
         "keywords": [

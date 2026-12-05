@@ -22,14 +22,26 @@
           {
             "action": "block",
             "scope": "self",
-            "amount": 22
+            "amount": 16
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "fortify",
+            "amount": 6
           }
         ],
         "upgradedEffects": [
           {
             "action": "block",
             "scope": "self",
-            "amount": 28
+            "amount": 20
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "fortify",
+            "amount": 8
           }
         ]
       }

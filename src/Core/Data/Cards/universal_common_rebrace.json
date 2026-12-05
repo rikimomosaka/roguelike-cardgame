@@ -22,14 +22,26 @@
           {
             "action": "block",
             "scope": "self",
-            "amount": 6
+            "amount": 4
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "steadfast",
+            "amount": 1
           }
         ],
         "upgradedEffects": [
           {
             "action": "block",
             "scope": "self",
-            "amount": 8
+            "amount": 6
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "steadfast",
+            "amount": 1
           }
         ]
       }

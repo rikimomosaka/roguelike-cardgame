@@ -46,12 +46,12 @@
 | 残光閃 <br><small>striker_sera_ext_afterglow_flash</small> | 報酬・コモン | アタック | 1 | 単体5 | 5 / 7 | -29% ▲ | 乗勢3: 自身に残光1 | ×1.00 |
 | 転息 <br><small>striker_shion_breath_shift</small> | 報酬・コモン（striker_shion専用） | スキル | 1 | ブロック6 | 7 / 7 | +0% | 位相を反転 | ×1.33 |
 | 双気掌 <br><small>striker_shion_twin_qi_palm</small> | 報酬・コモン（striker_shion専用） | アタック | 1 | 単体3×2 | 6.7 / 7 | -5% | 位相を反転 | ×1.33 |
-| 備えの型 <br><small>striker_common_guard_form</small> | 報酬・コモン | スキル | 2 | ブロック 守備力×2 | 14 / 14 | +0% |  | ×1.25 |
+| 備えの型 <br><small>striker_common_guard_form</small> | 報酬・コモン | スキル | 2 | ブロック 守備力×1 | 7 / 14 | -50% ▲ | 自身に敏捷1 | ×1.50 |
 | 静動の理 <br><small>striker_phase_principle</small> | 報酬・レア | スキル | 1 | — | 0 / 8.8 | -100% ▲ | 位相を反転、手札のAttack1枚に双究 | — |
 | 残心 <br><small>striker_rare_composure</small> | 報酬・レア（default専用） | アタック | 1 | 単体2×3、ブロック2 | 9.4 / 8.8 | +7% |  | ×1.25 |
 | 闘志 <br><small>striker_rare_fighting_spirit</small> | 報酬・レア | パワー | 1 | — | 0 / 8.8 | （パワー） | 自身に筋力1 | — |
 | 回転斬り <br><small>striker_rare_spinning_slash</small> | 報酬・レア | アタック | 1 | 全体7 | 9.3 / 8.8 | +7% |  | ×1.29 |
-| 断ち割り <br><small>striker_rare_sunder</small> | 報酬・レア | スキル | 1 | ブロック8 | 9.3 / 8.8 | +7% |  | ×1.25 |
+| 気炎 <br><small>striker_rare_sunder</small> | 報酬・レア | スキル | 1 | ブロック3 | 3.5 / 8.8 | -60% ▲ | 自身に元気1 | ×2.00 |
 | 納刀 <br><small>striker_sera_ext_sheathing</small> | 報酬・レア | スキル | 1 | ブロック6、乗勢3: 1枚引く | 8.5 / 8.8 | -3% |  | ×1.27 |
 | 燕返し <br><small>striker_sera_ext_swallow_return</small> | 報酬・レア | アタック | 1 | 単体3×2、乗勢4: 単体3 | 8.2 / 8.8 | -7% |  | ×1.33 |
 | 朧残光 <br><small>striker_sera_hazy_afterglow</small> | 報酬・レア（default専用） | スキル | 1 | 喪失 | -2 / 8.8 | -123% ▲ | 自身に残光1 | — |
@@ -59,7 +59,7 @@
 | 旋風脚 <br><small>striker_shion_whirlwind_kick</small> | 報酬・レア（striker_shion専用） | アタック | 1 | 全体6 | 8 / 8.8 | -9% | 位相を動に | ×1.33 |
 | 怒涛 <br><small>striker_phase_surge</small> | 報酬・レア | アタック | 2 | 単体14 | 14 / 17.5 | -20% △ | キーワード bipolar | ×1.29 |
 | 迎え撃ち <br><small>striker_rare_meet_head_on</small> | 報酬・レア | スキル | 2 | 単体5、ブロック10 | 16.7 / 17.5 | -5% |  | ×1.27 |
-| 刻み上げ <br><small>striker_rare_rising_flurry</small> | 報酬・レア | アタック | 2 | 単体17 | 17 / 17.5 | -3% | キーワード wait | ×1.24 |
+| 刻み上げ <br><small>striker_rare_rising_flurry</small> | 報酬・レア | アタック | 2 | 単体8 | 8 / 17.5 | -54% ▲ | 自身に筋力1、キーワード wait | ×1.38 |
 | 刃風 <br><small>striker_sera_ext_blade_gale</small> | 報酬・レア | アタック | 2 | 全体7 | 9.3 / 17.5 | -47% ▲ | 終撃 | ×1.43 |
 | 収束斬 <br><small>striker_rare_converging_slash</small> | 報酬・レア | アタック | 3 | 単体16、乗勢3: 単体10 | 21 / 26.3 | -20% △ | 終撃 | ×1.26 |
 | 闘気循環 <br><small>striker_epic_battle_breath</small> | 報酬・エピック | スキル | 0 | 3枚引く | 9 / 6 | +50% ▲ | 1枚除外 | ×1.00 |
@@ -148,8 +148,8 @@
 | 身構え <br><small>universal_common_brace</small> | 報酬・コモン | スキル | 0 | ブロック3 | 3.5 / 4 | -12% △ |  | ×1.33 |
 | 即応 <br><small>universal_common_immediate_response</small> | 報酬・コモン | スキル | 0 | ブロック2、ワイルド | 4.3 / 4 | +8% |  | ×1.27 |
 | 小突き <br><small>universal_common_jab</small> | 報酬・コモン | アタック | 0 | 単体4 | 4 / 4 | +0% |  | ×1.25 |
-| 正確な一撃 <br><small>universal_common_precise_strike</small> | 報酬・コモン | アタック | 1 | 単体7 | 7 / 7 | +0% |  | ×1.29 |
-| 構え直し <br><small>universal_common_rebrace</small> | 報酬・コモン | スキル | 1 | ブロック6 | 7 / 7 | +0% |  | ×1.33 |
+| 気合い打ち <br><small>universal_common_precise_strike</small> | 報酬・コモン | アタック | 1 | 単体3 | 3 / 7 | -57% ▲ | 自身に元気1 | ×1.67 |
+| 構え直し <br><small>universal_common_rebrace</small> | 報酬・コモン | スキル | 1 | ブロック4 | 4.7 / 7 | -33% ▲ | 自身に堅持1 | ×1.50 |
 | 重い一撃 <br><small>universal_common_heavy_strike</small> | 報酬・コモン | アタック | 2 | 単体14 | 14 / 14 | +0% |  | ×1.29 |
 | 踏ん張り <br><small>universal_common_hold_ground</small> | 報酬・コモン | スキル | 2 | ブロック 守備力×2 | 14 / 14 | +0% |  | ×1.25 |
 | 力任せ <br><small>universal_common_full_force</small> | 報酬・コモン | アタック | 3 | 単体 攻撃力×3 | 21 / 21 | +0% |  | ×1.33 |
@@ -160,7 +160,7 @@
 | なぎ払い <br><small>universal_rare_sweeping_cut</small> | 報酬・レア | アタック | 1 | 全体6 | 8 / 8.8 | -9% |  | ×1.33 |
 | 露払い <br><small>universal_rare_sweep</small> | 報酬・レア | アタック | 2 | 全体13 | 17.3 / 17.5 | -1% |  | ×1.23 |
 | 三段突き <br><small>universal_rare_triple_thrust</small> | 報酬・レア | アタック | 2 | 単体5×3 | 17.6 / 17.5 | +1% |  | ×1.20 |
-| 鉄壁 <br><small>universal_rare_iron_wall</small> | 報酬・レア | スキル | 3 | ブロック22 | 25.7 / 26.3 | -2% |  | ×1.27 |
+| 鉄壁 <br><small>universal_rare_iron_wall</small> | 報酬・レア | スキル | 3 | ブロック16 | 18.7 / 26.3 | -29% ▲ | 自身に堅牢6 | ×1.25 |
 | 再構成 <br><small>universal_epic_reconstruction</small> | 報酬・エピック | スキル | 0 | 喪失 | -2 / 6 | -133% ▲ | 捨札から回収 | — |
 | 自由連結 <br><small>universal_epic_free_link</small> | 報酬・エピック | スキル | 1 | 1枚引く | 3 / 10.5 | -71% ▲ | キーワード superwild | ×2.00 |
 | 一息 <br><small>universal_epic_second_wind</small> | 報酬・エピック | スキル | 1 | エナジー+2、喪失 | 12 / 10.5 | +14% △ |  | ×1.25 |
