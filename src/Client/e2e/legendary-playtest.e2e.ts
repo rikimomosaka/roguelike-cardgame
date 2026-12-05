@@ -50,14 +50,14 @@ test('the playtest run starts with every legendary card, and playing one shows t
   const name = (await legendary.first().locator('.card__name').innerText()).replace('+', '')
 
   await legendary.first().click()
-  // 効果の前に、カードが主役のカットインが入る（金色の名前と LEGENDARY の文字）。
+  // 効果の前に、使ったカードが金の光を背に弾む短い演出が入る（画面は暗くならず、文字も出ない）。
   const cutin = page.locator('.legend-cutin')
-  await expect(cutin).toBeVisible()
-  await expect(cutin.locator('.legend-cutin__kind')).toHaveText('LEGENDARY')
-  await expect(cutin.locator('.legend-cutin__name')).toHaveText(name)
   await expect(cutin.locator('.legend-cutin__card .card--legendary')).toBeVisible()
-  await page.waitForTimeout(900)
+  await page.waitForTimeout(120)
   await page.screenshot({ path: 'test-results/legend-cutin.png' })
-  // 終わると消えて、戦闘が続く。
-  await expect(cutin).toBeHidden({ timeout: 10_000 })
+  await expect(cutin).toHaveAttribute('data-card-id', /legend/)
+  await expect(cutin.locator('.legend-cutin__card .card__name')).toContainText(name)
+  await expect(page.getByText('LEGENDARY')).toHaveCount(0)
+  // すぐ終わって、戦闘が続く。
+  await expect(cutin).toHaveCount(0, { timeout: 3_000 })
 })

@@ -113,8 +113,10 @@ src/Client/public/assets/cards/frames/
 
 タイプ枠 6 枚と mask 6 枚は `tools/art-pipeline/gen-card-type-frames.mjs` がコードで描く。窓の輪郭を種類ごとの多角形（スクリプト内の `SHAPES`）で持ち、
 それを外へ 7 ドット広げた形との間を金属の枠として塗る（外周と窓の縁に 1 ドットの輪郭線、その内側に光と影の面、中央に溝。頂点の一部に金の鋲）。
-非 Curse は暗い鋼、Curse だけ紫がかった鉄。下中央のラベル台座（`ATTACK` などの文字入り）は `art/source/cards/frames/plaques/<種類>.png` をそのまま重ねる
-（作り直す前のタイプ枠から台座だけを切り出したもの。6 種類とも同じ位置・同じ形）。
+非 Curse は暗い鋼、Curse だけ紫がかった鉄。下中央のラベル台座（`ATTACK` などの文字入り）も同じスクリプトが描く（2026-12-05 に作り直した。
+以前は古いタイプ枠から切り出した画像を重ねていて、文字がつぶれて読みにくかった）。台座は 6 種類とも同じ位置・同じ形（x27–84・y85–97 の角を落とした板）で、
+縁はその種類の枠と同じ金属、中は暗い地。文字はスクリプト内のドット文字（`GLYPHS`、高さ 7 ドットの太字）を金色で 1 ドットずつ置き、右下に 1 ドットの影を付ける。
+文字を増やす・変える時は `GLYPHS` と `LABELS` を直す。
 
 ```bash
 node tools/art-pipeline/gen-card-type-frames.mjs                              # art/source/cards/frames/{types,masks}/ を描き直す

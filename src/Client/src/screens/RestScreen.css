@@ -350,17 +350,6 @@
   transform: translateY(-2px);
 }
 
-.rs-picker-card__overlay-label {
-  font-family: var(--font-label);
-  font-weight: 700;
-  font-size: 26px;
-  letter-spacing: 8px;
-  color: rgba(255, 213, 79, 0.95);
-  text-shadow:
-    0 0 10px rgba(0, 0, 0, 0.9),
-    0 0 4px rgba(0, 0, 0, 0.9),
-    0 1px 0 #000;
-}
 
 /*
  * The upgrade picker is a full-deck browser, not a short selection row.

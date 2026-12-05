@@ -224,9 +224,8 @@ function EventCardPicker({ selection, onConfirm }: {
                   upgradedDescription={disp.upgradedDescription}
                   upgraded={candidate.upgraded}
                 />
-                <span className="rs-picker-card__overlay" aria-hidden="true">
-                  <span className="rs-picker-card__overlay-label">{isPicked ? '選択中' : label}</span>
-                </span>
+                {/* 枠だけを光らせる。文字は出さない（今までも絵の下に隠れて見えていなかったが、全面が絵のレジェンダリーでだけ見えてしまっていた）。 */}
+<span className="rs-picker-card__overlay" aria-hidden="true" />
               </button>
             </li>
           )

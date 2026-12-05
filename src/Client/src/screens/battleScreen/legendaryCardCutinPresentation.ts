@@ -1,8 +1,9 @@
 /** レジェンダリーカードのカットインの長さと、出すかどうかの判定（画面の部品は LegendaryCardCutin.tsx）。 */
-const BASE_MS = 2300
-const MIN_MS = 1500
-/** モーション量「オフ」では動かさず、止めた絵を短く見せる。 */
-const STILL_MS = 1200
+// テンポを止めない長さにする（2026-12-05 に 2.3 秒から短くした）。
+const BASE_MS = 800
+const MIN_MS = 550
+/** モーション量「オフ」では動かさず、光った止め絵を短く見せる。 */
+const STILL_MS = 400
 
 export function legendaryCardCutinDurationMs(playbackSpeed = 1, motionEnabled = true): number {
   if (!motionEnabled) return STILL_MS

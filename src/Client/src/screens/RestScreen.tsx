@@ -87,9 +87,8 @@ export function RestScreen({ deck, completed, healPreview, onHeal, onUpgrade, on
                         upgradedDescription={disp.upgradedDescription}
                         upgraded={e.card.upgraded}
                       />
-                      <span className="rs-picker-card__overlay" aria-hidden="true">
-                        <span className="rs-picker-card__overlay-label">強化</span>
-                      </span>
+                      {/* 枠だけを光らせる。文字は出さない（今までも絵の下に隠れて見えていなかったが、全面が絵のレジェンダリーでだけ見えてしまっていた）。 */}
+<span className="rs-picker-card__overlay" aria-hidden="true" />
                     </button>
                   </li>
                 )

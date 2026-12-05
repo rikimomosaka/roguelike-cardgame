@@ -118,9 +118,8 @@ export function MerchantScreen(p: Props) {
                       upgradedDescription={disp.upgradedDescription}
                       upgraded={c.upgraded}
                     />
-                    <span className="mc-picker-card__overlay" aria-hidden="true">
-                      <span className="mc-picker-card__overlay-label">削除</span>
-                    </span>
+                    {/* 枠だけを光らせる。文字は出さない（今までも絵の下に隠れて見えていなかったが、全面が絵のレジェンダリーでだけ見えてしまっていた）。 */}
+<span className="mc-picker-card__overlay" aria-hidden="true" />
                   </button>
                 </li>
               )

@@ -7,11 +7,12 @@
 // 種類の違いは飾りではなく窓の輪郭そのもので見分けられるようにする（2026-12-05 再設計）:
 //   attack = 左右が尖った六角形 / skill = 角の丸い四角 / power = 四隅を四角く欠いた十字形
 //   unit（SUMMON）= 上が丸い門 / status = 右上を斜めに落とした札 / curse = 左右がぎざぎざに割れた形
-// 下中央のラベル台座（ATTACK などの文字入り）は art/source/cards/frames/plaques/<種類>.png をそのまま重ねる。
+// 下中央のラベル台座（ATTACK などの文字入り）もコードで描く（2026-12-05〜。前は縮小した絵を重ねていて、文字がにじんでいた）。
+// 文字は 1 ドット単位で決めた太字のフォント（GLYPHS）。台座の縁は、その種類の枠と同じ金属の色。
 // 出力は 112×157 の原寸（asset-rules.mjs では native 扱い。ビルドは色数の検査とパレット化だけ行う）。
 import fs from 'node:fs'
 import path from 'node:path'
-import { readPng, writePng, createImage } from './png.mjs'
+import { writePng, createImage } from './png.mjs'
 import { hex, polygonMask } from './lib/draw.mjs'
 
 const W = 112, H = 157
@@ -181,6 +182,73 @@ function limitColors(image, max) {
   }
 }
 
+/** ラベルの文字（高さ 7 ドットの太字。縦の線は 2 ドット、横の線は 1 ドット）。 */
+const GLYPHS = {
+  A: ['.####.', '##..##', '##..##', '######', '##..##', '##..##', '##..##'],
+  C: ['.#####', '##....', '##....', '##....', '##....', '##....', '.#####'],
+  E: ['######', '##....', '##....', '#####.', '##....', '##....', '######'],
+  I: ['####', '.##.', '.##.', '.##.', '.##.', '.##.', '####'],
+  K: ['##..##', '##.##.', '####..', '###...', '####..', '##.##.', '##..##'],
+  L: ['##....', '##....', '##....', '##....', '##....', '##....', '######'],
+  M: ['##....##', '###..###', '########', '##.##.##', '##....##', '##....##', '##....##'],
+  N: ['##...##', '###..##', '####.##', '##.####', '##..###', '##...##', '##...##'],
+  O: ['.####.', '##..##', '##..##', '##..##', '##..##', '##..##', '.####.'],
+  P: ['#####.', '##..##', '##..##', '#####.', '##....', '##....', '##....'],
+  R: ['#####.', '##..##', '##..##', '#####.', '####..', '##.##.', '##..##'],
+  S: ['.#####', '##....', '##....', '.####.', '....##', '....##', '#####.'],
+  T: ['######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'],
+  U: ['##..##', '##..##', '##..##', '##..##', '##..##', '##..##', '.####.'],
+  W: ['##....##', '##....##', '##....##', '##.##.##', '##.##.##', '########', '.##..##.'],
+}
+/** 種類ごとのラベルの文字。 */
+const LABELS = { attack: 'ATTACK', skill: 'SKILL', power: 'POWER', unit: 'SUMMON', status: 'STATUS', curse: 'CURSE' }
+/** 台座の範囲（左上・右下を含む。58×13）。枠の下の辺の中央に掛かる。 */
+const PLAQUE = { x0: 27, y0: 85, x1: 84, y1: 97 }
+/** 文字の色（上から: 明るい金 2 段・金 3 段・暗い金 2 段）と、台座の地の色。 */
+const TEXT_ROWS = ['#fff0b4', '#ffe38a', '#f6cf5c', '#f6cf5c', '#eabd48', '#c9962f', '#b07f24']
+const PLAQUE_FILL = ['#2a1d12', '#22170e', '#1c130b']
+
+/** ラベルの台座: 両端の丸い札。縁はその種類の枠と同じ金属（上が明るく下が暗い）、中は暗い地に金の文字。 */
+function drawPlaque(put, type, pal) {
+  const { x0, y0, x1, y1 } = PLAQUE
+  const r = (y1 - y0) / 2
+  const inside = (x, y) => {
+    if (x < x0 || x > x1 || y < y0 || y > y1) return false
+    const cy = (y0 + y1) / 2
+    const cx = x < x0 + r ? x0 + r : x > x1 - r ? x1 - r : x
+    return (x - cx) ** 2 + (y - cy) ** 2 <= (r + 0.35) ** 2
+  }
+  // 外から何ドット目か（上下左右のどれかが外なら 0）。
+  const ring = (x, y) => {
+    for (let d = 0; d < 3; d++) {
+      if ([[d + 1, 0], [-d - 1, 0], [0, d + 1], [0, -d - 1]].some(([dx, dy]) => !inside(x + dx, y + dy))) return d
+    }
+    return 3
+  }
+  const mid = (y0 + y1) / 2
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    if (!inside(x, y)) continue
+    const d = ring(x, y)
+    const color = d === 0 ? pal.line
+      : d === 1 ? (y < mid - 1 ? pal.light : y > mid + 1 ? pal.dark : pal.mid)
+      : PLAQUE_FILL[y < mid - 1 ? 0 : y > mid + 1 ? 2 : 1]
+    put(x, y, color)
+  }
+  // 文字（中央ぞろえ、字の間は 1 ドット）。右下に 1 ドットの影を先に置く。
+  const glyphs = [...LABELS[type]].map(ch => GLYPHS[ch])
+  const width = glyphs.reduce((sum, g) => sum + g[0].length, 0) + glyphs.length - 1
+  const top = y0 + 3
+  const each = (fn) => {
+    let x = Math.round((x0 + x1 + 1 - width) / 2)
+    for (const g of glyphs) {
+      g.forEach((row, gy) => [...row].forEach((ch, gx) => { if (ch === '#') fn(x + gx, top + gy, gy) }))
+      x += g[0].length + 1
+    }
+  }
+  each((x, y) => put(x + 1, y + 1, '#000000'))
+  each((x, y, gy) => put(x, y, TEXT_ROWS[gy]))
+}
+
 function drawType(type) {
   const shape = SHAPES[type], pal = PALETTES[type]
   const windowMask = polygonMask(shape.points)
@@ -240,10 +308,7 @@ function drawType(type) {
   }
 
   // ラベルの台座を重ねる。
-  const plaque = readPng(path.join(SRC, 'plaques', `${type}.png`))
-  for (let i = 0; i < W * H; i++) {
-    if (plaque.data[i * 4 + 3]) frame.data.set(plaque.data.subarray(i * 4, i * 4 + 4), i * 4)
-  }
+  drawPlaque(put, type, pal)
 
   limitColors(frame, MAX_COLORS)
 

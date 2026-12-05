@@ -1,259 +1,120 @@
-/* ===== レジェンダリーカードのカットイン（LegendaryCardCutin。2026-12-05〜） =====
- * 画面全体を暗くし、カードの絵をにじませた背景 → 金の光の筋を背にカードが中央左へ飛び出す → 右に金のカード名 → 光って弾ける。
- * 長さは --legend-cutin-duration（基準 2300ms）。各キーフレームは割合で書く。 */
+/* ===== レジェンダリーカードを使った時の演出（LegendaryCardCutin。2026-12-05〜） =====
+ * 画面は暗くしない・文字は出さない。使ったカードが出る場所（画面中央、1.6 倍）で、
+ * カードが金の光の輪と筋を背にひと回り大きく弾む。戦場や手札は隠さない。
+ * 長さは --legend-cutin-duration（基準 800ms）。各キーフレームは割合で書く。 */
 .legend-cutin {
   --legend-accent: #ffd866;
   --legend-class: #e2d3a0;
   position: absolute;
-  inset: 0;
-  /* 使ったカードの表示（.playing-card、200）より手前に出す。カットインの間は、カットインのカードだけを見せる。 */
+  left: 50%;
+  top: 50%;
+  /* 使ったカードの表示（.playing-card、200）のすぐ手前。同じ場所・同じ大きさに重なるので、カードは 1 枚に見える。 */
   z-index: 205;
-  overflow: hidden;
-  color: #fff;
+  width: 0;
+  height: 0;
   pointer-events: none;
-  animation: legend-cutin-root var(--legend-cutin-duration, 2300ms) linear forwards;
 }
 .legend-cutin--striker { --legend-class: #d9533f; }
 .legend-cutin--guardian { --legend-class: #38a7b7; }
 .legend-cutin--tactician { --legend-class: #8ebc45; }
 .legend-cutin--enhancer { --legend-class: #9267d3; }
-@keyframes legend-cutin-root {
-  0% { opacity: 0; }
-  4% { opacity: 1; }
-  92% { opacity: 1; }
-  100% { opacity: 0; }
-}
 
-/* 背景: カードの絵を画面いっぱいに引き伸ばし、ぼかして暗くする（ゆっくり寄る）。 */
-.legend-cutin__backdrop {
-  position: absolute;
-  inset: -8%;
-  background-size: cover;
-  background-position: center 34%;
-  image-rendering: pixelated;
-  filter: blur(7px) brightness(.5) saturate(1.25);
-  animation: legend-cutin-backdrop var(--legend-cutin-duration, 2300ms) ease-out forwards;
-}
-@keyframes legend-cutin-backdrop {
-  0% { transform: scale(1.18); }
-  100% { transform: scale(1); }
-}
-.legend-cutin__veil {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 46% 76% at 34% 50%, color-mix(in srgb, var(--legend-accent) 26%, transparent), transparent 72%),
-    linear-gradient(90deg, rgba(4, 3, 2, .5), rgba(6, 4, 2, .62) 50%, rgba(3, 2, 1, .86));
-}
-/* 上下の金の線（映画の帯のように閉じてくる）。 */
-.legend-cutin::before,
-.legend-cutin::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 54px;
-  z-index: 4;
-  background: #050302;
-  animation: legend-cutin-letterbox var(--legend-cutin-duration, 2300ms) cubic-bezier(.2, .9, .2, 1) forwards;
-}
-.legend-cutin::before { top: 0; border-bottom: 3px solid var(--legend-accent); box-shadow: 0 0 18px var(--legend-accent); transform-origin: top; }
-.legend-cutin::after { bottom: 0; border-top: 3px solid var(--legend-accent); box-shadow: 0 0 18px var(--legend-accent); transform-origin: bottom; }
-@keyframes legend-cutin-letterbox {
-  0% { transform: scaleY(0); }
-  12% { transform: scaleY(1); }
-  88% { transform: scaleY(1); }
-  100% { transform: scaleY(0); }
-}
-
-/* カードの背の光の筋（ゆっくり回る）と、広がる輪。 */
+/* カードの背の光の筋（カードの周りだけ。外へ行くほど消える）。 */
 .legend-cutin__rays {
   position: absolute;
-  left: 34%;
-  top: 50%;
-  width: 1500px;
-  height: 1500px;
-  margin: -750px 0 0 -750px;
+  left: -300px;
+  top: -300px;
+  width: 600px;
+  height: 600px;
   background: repeating-conic-gradient(
     from 0deg,
-    color-mix(in srgb, var(--legend-accent) 46%, transparent) 0 5deg,
-    transparent 5deg 13deg,
-    color-mix(in srgb, var(--legend-class) 34%, transparent) 13deg 16deg,
-    transparent 16deg 24deg
+    color-mix(in srgb, var(--legend-accent) 60%, transparent) 0 6deg,
+    transparent 6deg 15deg,
+    color-mix(in srgb, var(--legend-class) 46%, transparent) 15deg 19deg,
+    transparent 19deg 30deg
   );
-  -webkit-mask-image: radial-gradient(circle, #000 0 14%, rgba(0, 0, 0, .55) 30%, transparent 58%);
-  mask-image: radial-gradient(circle, #000 0 14%, rgba(0, 0, 0, .55) 30%, transparent 58%);
+  -webkit-mask-image: radial-gradient(circle, #000 0 30%, rgba(0, 0, 0, .5) 46%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 0 30%, rgba(0, 0, 0, .5) 46%, transparent 68%);
   mix-blend-mode: screen;
-  animation: legend-cutin-rays var(--legend-cutin-duration, 2300ms) linear forwards;
+  opacity: 0;
+  animation: legend-cutin-rays var(--legend-cutin-duration, 800ms) ease-out forwards;
 }
 @keyframes legend-cutin-rays {
-  0%, 6% { opacity: 0; transform: rotate(0) scale(.5); }
-  20% { opacity: 1; transform: rotate(14deg) scale(1); }
-  88% { opacity: 1; transform: rotate(62deg) scale(1.04); }
-  100% { opacity: 0; transform: rotate(72deg) scale(1.3); }
-}
-.legend-cutin__ring {
-  position: absolute;
-  left: 34%;
-  top: 50%;
-  width: 520px;
-  height: 520px;
-  margin: -260px 0 0 -260px;
-  border: 4px solid var(--legend-accent);
-  border-radius: 50%;
-  box-shadow: 0 0 30px var(--legend-accent), inset 0 0 30px var(--legend-accent);
-  opacity: 0;
-  animation: legend-cutin-ring var(--legend-cutin-duration, 2300ms) cubic-bezier(.1, .7, .2, 1) forwards;
-}
-@keyframes legend-cutin-ring {
-  0%, 10% { opacity: 0; transform: scale(.2); }
-  16% { opacity: .95; }
-  44% { opacity: 0; transform: scale(1.9); }
-  100% { opacity: 0; transform: scale(1.9); }
+  0% { opacity: 0; transform: rotate(0) scale(.4); }
+  22% { opacity: 1; transform: rotate(10deg) scale(1); }
+  70% { opacity: .9; transform: rotate(28deg) scale(1.03); }
+  100% { opacity: 0; transform: rotate(38deg) scale(1.12); }
 }
 
-/* カード: 下から回りながら飛び出し、大きく止まり、最後に光って弾ける。 */
-.legend-cutin__card {
+/* 広がる金の輪。 */
+.legend-cutin__ring {
   position: absolute;
-  left: 34%;
-  top: 50%;
-  z-index: 3;
-  width: var(--card-width);
-  height: var(--card-height);
-  margin: calc(var(--card-height) / -2) 0 0 calc(var(--card-width) / -2);
-  filter: drop-shadow(0 0 3px #000) drop-shadow(0 0 22px var(--legend-accent));
-  animation: legend-cutin-card var(--legend-cutin-duration, 2300ms) cubic-bezier(.16, .9, .2, 1) forwards;
+  left: -150px;
+  top: -150px;
+  width: 300px;
+  height: 300px;
+  border: 3px solid var(--legend-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 18px var(--legend-accent), inset 0 0 18px var(--legend-accent);
+  opacity: 0;
+  animation: legend-cutin-ring var(--legend-cutin-duration, 800ms) cubic-bezier(.1, .7, .2, 1) forwards;
 }
-@keyframes legend-cutin-card {
-  0%, 5% { opacity: 0; transform: translateY(420px) rotate(-22deg) scale(.7); }
-  20% { opacity: 1; transform: translateY(-8px) rotate(3deg) scale(3.25); }
-  27% { transform: translateY(0) rotate(0) scale(3.05); }
-  84% { opacity: 1; transform: translateY(-6px) rotate(-.6deg) scale(3.12); filter: drop-shadow(0 0 3px #000) drop-shadow(0 0 22px var(--legend-accent)); }
-  93% { opacity: 1; transform: scale(3.5); filter: brightness(2.4) drop-shadow(0 0 40px #fff6d0); }
-  100% { opacity: 0; transform: scale(4.4); filter: brightness(4) drop-shadow(0 0 60px #fff); }
+@keyframes legend-cutin-ring {
+  0% { opacity: 0; transform: scale(.3); }
+  12% { opacity: .95; }
+  60% { opacity: 0; transform: scale(1.7); }
+  100% { opacity: 0; transform: scale(1.7); }
 }
 
 /* カードの周りから散る金の粒。 */
-.legend-cutin__sparks {
-  position: absolute;
-  left: 34%;
-  top: 50%;
-  z-index: 3;
-  width: 0;
-  height: 0;
-}
 .legend-cutin__sparks > i {
   position: absolute;
-  left: -3px;
-  top: -3px;
-  width: 6px;
-  height: 6px;
+  left: -2px;
+  top: -2px;
+  width: 4px;
+  height: 4px;
   background: #fff6d0;
-  box-shadow: 0 0 8px var(--legend-accent), 0 0 2px #fff;
+  box-shadow: 0 0 6px var(--legend-accent);
   opacity: 0;
-  --angle: calc(var(--i) * 25.7deg);
-  --dist: calc(250px + (var(--i) * 37px) % 150px);
-  animation: legend-cutin-spark calc(var(--legend-cutin-duration, 2300ms) * .5) ease-out calc(var(--legend-cutin-duration, 2300ms) * (.14 + var(--i) * .012)) 2 both;
+  --angle: calc(var(--i) * 36deg + 12deg);
+  --dist: calc(190px + (var(--i) * 37px) % 70px);
+  animation: legend-cutin-spark calc(var(--legend-cutin-duration, 800ms) * .8) ease-out calc(var(--legend-cutin-duration, 800ms) * .08) both;
 }
 @keyframes legend-cutin-spark {
-  0% { opacity: 0; transform: rotate(var(--angle)) translateX(120px) scale(1.4); }
-  12% { opacity: 1; }
+  0% { opacity: 0; transform: rotate(var(--angle)) translateX(90px) scale(1.4); }
+  15% { opacity: 1; }
   100% { opacity: 0; transform: rotate(var(--angle)) translateX(var(--dist)) scale(.3); }
 }
 
-/* カード名: 右に、金色で大きく。 */
-.legend-cutin__copy {
+/* カード: 使ったカードの表示と同じ 1.6 倍を基準に、ひと回り大きく弾んで戻る。最後は元の表示へ受け渡す。 */
+.legend-cutin__card {
   position: absolute;
-  right: 5%;
-  top: 50%;
-  z-index: 3;
-  width: 560px;
-  margin-top: -84px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-  font-family: var(--font-body);
-  animation: legend-cutin-copy var(--legend-cutin-duration, 2300ms) cubic-bezier(.2, .9, .2, 1) forwards;
+  left: calc(var(--card-width) / -2);
+  top: calc(var(--card-height) / -2);
+  width: var(--card-width);
+  height: var(--card-height);
+  filter: drop-shadow(0 0 14px var(--legend-accent));
+  animation: legend-cutin-card var(--legend-cutin-duration, 800ms) cubic-bezier(.2, .9, .2, 1) forwards;
 }
-@keyframes legend-cutin-copy {
-  0%, 16% { opacity: 0; transform: translateX(180px); }
-  28% { opacity: 1; transform: translateX(0); }
-  88% { opacity: 1; transform: translateX(-12px); }
-  100% { opacity: 0; transform: translateX(-50px); }
-}
-.legend-cutin__kind {
-  color: #fff3b8;
-  font-family: var(--font-label);
-  font-size: 22px;
-  letter-spacing: .62em;
-  margin-right: -.62em;
-  text-shadow: 2px 2px #000, 0 0 12px var(--legend-accent);
-}
-.legend-cutin__name {
-  max-width: 100%;
-  font-size: 62px;
-  line-height: 1.15;
-  letter-spacing: .1em;
-  margin-right: -.1em;
-  white-space: nowrap;
-  color: var(--legend-accent);
-  text-shadow: 3px 3px #000, -1px -1px #5a3a08, 0 0 22px rgba(255, 200, 60, .9), 0 0 6px #fff6d0;
-  animation: legend-cutin-name var(--legend-cutin-duration, 2300ms) cubic-bezier(.2, .9, .2, 1) forwards;
-}
-@keyframes legend-cutin-name {
-  0%, 20% { opacity: 0; transform: scale(1.7); filter: blur(3px) brightness(2.4); }
-  31% { opacity: 1; transform: scale(.97); filter: none; }
-  35% { transform: scale(1); }
-  100% { transform: scale(1.03); }
-}
-.legend-cutin__bar {
-  width: 100%;
-  height: 5px;
-  background: linear-gradient(270deg, #fff6d0, var(--legend-accent) 30%, var(--legend-class) 72%, transparent);
-  transform-origin: right center;
-  animation: legend-cutin-bar var(--legend-cutin-duration, 2300ms) cubic-bezier(.2, .9, .2, 1) forwards;
-}
-@keyframes legend-cutin-bar {
-  0%, 24% { transform: scaleX(0); }
-  40% { transform: scaleX(1); }
-  100% { transform: scaleX(1); }
+@keyframes legend-cutin-card {
+  0% { opacity: 0; transform: scale(1.6); filter: brightness(2.2) drop-shadow(0 0 26px #fff6d0); }
+  8% { opacity: 1; }
+  24% { transform: scale(1.92); filter: brightness(1.25) drop-shadow(0 0 18px var(--legend-accent)); }
+  46% { transform: scale(1.78); filter: brightness(1) drop-shadow(0 0 14px var(--legend-accent)); }
+  82% { opacity: 1; transform: scale(1.74); }
+  100% { opacity: 0; transform: scale(1.6); filter: brightness(1) drop-shadow(0 0 0 transparent); }
 }
 
-/* 出だしと締めの閃光。 */
-.legend-cutin__flash {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  background: radial-gradient(ellipse at 34% 50%, #fff 0%, #ffe9a0 30%, transparent 72%);
-  opacity: 0;
-  animation: legend-cutin-flash var(--legend-cutin-duration, 2300ms) linear forwards;
-}
-@keyframes legend-cutin-flash {
-  0% { opacity: 0; }
-  14% { opacity: 0; }
-  18% { opacity: .9; }
-  28% { opacity: 0; }
-  88% { opacity: 0; }
-  95% { opacity: .85; }
-  100% { opacity: 0; }
-}
-
-/* モーション量: 軽減は回転・粒を止める。オフは動かさず、止めた絵を見せる。 */
+/* モーション量: 軽減は回転・粒を止める。オフは動かさず、光った止め絵を短く見せる。 */
 html[data-motion='reduced'] .legend-cutin__sparks { display: none; }
 html[data-motion='reduced'] .legend-cutin__rays { animation-name: legend-cutin-rays-still; }
 @keyframes legend-cutin-rays-still {
-  0%, 6% { opacity: 0; }
-  20%, 88% { opacity: 1; }
+  0% { opacity: 0; }
+  22%, 70% { opacity: 1; }
   100% { opacity: 0; }
 }
-html[data-motion='off'] .app-stage .legend-cutin,
-html[data-motion='off'] .app-stage .legend-cutin *,
-html[data-motion='off'] .app-stage .legend-cutin::before,
-html[data-motion='off'] .app-stage .legend-cutin::after {
-  animation: none !important;
-}
-html[data-motion='off'] .legend-cutin__card { transform: scale(3.05); }
+html[data-motion='off'] .app-stage .legend-cutin * { animation: none !important; }
+html[data-motion='off'] .legend-cutin__rays { opacity: .8; }
+html[data-motion='off'] .legend-cutin__card { transform: scale(1.74); }
 html[data-motion='off'] .legend-cutin__sparks,
-html[data-motion='off'] .legend-cutin__ring,
-html[data-motion='off'] .legend-cutin__flash { display: none; }
+html[data-motion='off'] .legend-cutin__ring { display: none; }

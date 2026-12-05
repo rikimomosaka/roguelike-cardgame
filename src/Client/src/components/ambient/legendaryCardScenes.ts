@@ -94,17 +94,17 @@ const BY_CARD: Readonly<Record<string, CardScene>> = {
       { kind: 'mote', count: 16, area: { x: 8, y: 14, w: 96, h: 120 }, colors: ['#fff2b0', '#ffd866'], duration: 9, opacity: 0.8 },
     ],
   },
-  // 緋天一閃（セラ専用）: 紅い月が脈打ち、三日月の斬撃がゆらめく。紅い花びらが舞い落ちる。
+  // 緋天一閃（セラ専用）: 右上の紅い月が脈打ち、頭上を走る三日月の斬撃がゆらめく。紅い花びらが舞い落ちる。
   striker_sera_legend_crimson_heaven: {
     glows: [
-      { x: 68, y: 24, r: 30, color: '#ff4a5a', min: 0.12, max: 0.42, period: 5, style: 'pulse' },
-      { x: 26, y: 78, r: 22, ry: 56, color: '#ff6a8a', min: 0.14, max: 0.5, period: 2.4 },
-      { x: 60, y: 84, r: 26, color: '#ffd0d8', min: 0.04, max: 0.2, period: 4, delay: -2, style: 'pulse' },
+      { x: 87, y: 20, r: 28, color: '#ff4a5a', min: 0.12, max: 0.42, period: 5, style: 'pulse' },
+      { x: 62, y: 34, r: 48, ry: 16, color: '#ff6a8a', min: 0.14, max: 0.5, period: 2.4 },
+      { x: 62, y: 56, r: 24, color: '#ffd0d8', min: 0.04, max: 0.18, period: 4, delay: -2, style: 'pulse' },
     ],
     particles: [
       { kind: 'leaf', count: 9, area: { x: 30, y: -6, w: 110, h: 60 }, colors: ['#ff5a6a', '#d92a44', '#ff8a9a'], duration: 7, opacity: 0.95 },
-      { kind: 'sparkle', count: 9, area: { x: 12, y: 30, w: 30, h: 100 }, colors: ['#ffe0e6', '#ff9ab0'], duration: 3, opacity: 0.95 },
-      { kind: 'ember', count: 8, area: { x: 10, y: 110, w: 60, h: 36 }, colors: ['#ffd0d8', '#ff7a8a'], duration: 5, opacity: 0.8 },
+      { kind: 'sparkle', count: 10, area: { x: 16, y: 20, w: 90, h: 34 }, colors: ['#ffe0e6', '#ff9ab0'], duration: 3, opacity: 0.95 },
+      { kind: 'mote', count: 8, area: { x: 8, y: 60, w: 96, h: 70 }, colors: ['#ff8a9a'], duration: 8, opacity: 0.6 },
     ],
   },
   // 双龍天翔（シオン専用）: 左の水の龍は静かに脈打ち、右の炎の龍は火のようにゆらぐ。火の粉と水の粒が舞う。
