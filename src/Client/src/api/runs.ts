@@ -23,11 +23,16 @@ export async function startNewRun(
   })
 }
 
-export async function moveToNode(accountId: string, nodeId: number, elapsedSeconds: number): Promise<void> {
-  await apiRequest<void>('POST', '/runs/current/move', {
+/** 移動後のランの状態を返す（古いサーバーで応答が空なら null。その時は呼び出し側で取り直す）。 */
+export async function moveToNode(
+  accountId: string,
+  nodeId: number,
+  elapsedSeconds: number,
+): Promise<RunSnapshotDto | null> {
+  return (await apiRequest<RunSnapshotDto | undefined>('POST', '/runs/current/move', {
     accountId,
     body: { nodeId, elapsedSeconds },
-  })
+  })) ?? null
 }
 
 export async function abandonRun(accountId: string, elapsedSeconds: number): Promise<RunResultDto> {

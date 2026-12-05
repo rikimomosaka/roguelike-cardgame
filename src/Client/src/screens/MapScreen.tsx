@@ -561,11 +561,12 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
       if (activeReward) {
         await proceedReward(accountId, elapsedSeconds())
       }
-      await moveToNode(accountId, n.id, elapsedSeconds())
       // Fetch the new snapshot BEFORE flipping dismissed flags so all state updates
       // batch into a single render. Otherwise the previous tile's popup flashes
       // briefly (old snap still has activeReward, but dismissed is already false).
-      const next = await getCurrentRun(accountId)
+      // 移動の応答に移動後の状態が入っている（入っていない古いサーバーなら取り直す）。
+      const next = await moveToNode(accountId, n.id, elapsedSeconds())
+        ?? await getCurrentRun(accountId)
       if (next) setSnap(next)
       setRewardDismissed(false)
       setMerchantDismissed(false)
@@ -655,16 +656,20 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
 
   async function handleBuy(kind: 'card' | 'relic' | 'potion', id: string) {
     if (!accountId) return
-    await buyFromMerchant(accountId, { kind, id })
+    const next = await buyFromMerchant(accountId, { kind, id })
     void playSe(selectSe('purchase', `${kind}:${id}`))
-    await refresh()
+    // 応答の状態をそのまま使う（取り直しの 1 往復を省く）。
+    if (next) setSnap(next)
+    else await refresh()
   }
 
   async function handleDiscardAtMerchant(deckIndex: number) {
     if (!accountId) return
-    await discardAtMerchant(accountId, deckIndex)
+    const next = await discardAtMerchant(accountId, deckIndex)
     void playSe(selectSe('cardDiscard', deckIndex))
-    await refresh()
+    // 応答の状態をそのまま使う（取り直しの 1 往復を省く）。
+    if (next) setSnap(next)
+    else await refresh()
   }
 
   async function handleLeaveMerchant() {
@@ -698,16 +703,20 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
 
   async function handleRestHeal() {
     if (!accountId) return
-    await restHeal(accountId)
+    const next = await restHeal(accountId)
     void playSe(selectSe('heal', snap.run.currentNodeId))
-    await refresh()
+    // 応答の状態をそのまま使う（取り直しの 1 往復を省く）。
+    if (next) setSnap(next)
+    else await refresh()
   }
 
   async function handleRestUpgrade(deckIndex: number) {
     if (!accountId) return
-    await restUpgrade(accountId, deckIndex)
+    const next = await restUpgrade(accountId, deckIndex)
     void playSe(selectSe('cardUpgrade', deckIndex))
-    await refresh()
+    // 応答の状態をそのまま使う（取り直しの 1 往復を省く）。
+    if (next) setSnap(next)
+    else await refresh()
   }
 
   function handleCloseEvent() { setEventDismissed(true) }

@@ -183,7 +183,8 @@ public sealed class RunsController : ControllerBase
             SavedAtUtc = DateTimeOffset.UtcNow,
         };
         await _saves.SaveAsync(accountId, advanced, ct);
-        return NoContent();
+        // 移動後の状態を返す（画面は取り直さずに使う。通信 1 往復分の待ちを省く）。
+        return Ok(RunSnapshotDtoMapper.From(advanced, map, _data));
     }
 
     [HttpPost("current/battle/win")]

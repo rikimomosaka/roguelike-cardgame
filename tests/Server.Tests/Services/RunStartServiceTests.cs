@@ -164,6 +164,73 @@ public class RunStartServiceTests
         }
     }
 
+    [Fact]
+    public void RehydrateMap_ReusesTheGeneratedMapForTheSameSeedActAndConfig()
+    {
+        var config = MapGenerationConfigLoader.LoadAct1();
+        var gen = new CountingGenerator(new DungeonMapGenerator());
+        var service = new RunStartService(gen, config, new InMemorySaveRepository());
+
+        var first = service.RehydrateMap(49135286UL, 1);
+        var again = service.RehydrateMap(49135286UL, 1);
+
+        Assert.Equal(1, gen.Calls);
+        Assert.Same(first, again);
+        // 作り直したものと同じマップ（使い回しても中身は変わらない）。
+        Assert.Equal(new DungeonMapGenerator().Generate(
+            new SystemRng(unchecked((int)(uint)ActMapSeed.Derive(49135286UL, 1))), config), first);
+
+        // 幕や seed が違えば別に作る。
+        service.RehydrateMap(49135286UL, 2);
+        service.RehydrateMap(12345UL, 1);
+        Assert.Equal(3, gen.Calls);
+    }
+
+    [Fact]
+    public void RehydrateMap_RegeneratesWhenTheMapConfigIsReplaced()
+    {
+        var config = MapGenerationConfigLoader.LoadAct1();
+        var gen = new CountingGenerator(new DungeonMapGenerator());
+        var current = config;
+        var service = new RunStartService(gen, config, new InMemorySaveRepository(),
+            mapConfigSource: () => current);
+
+        service.RehydrateMap(777UL, 1);
+        current = config with { };
+        service.RehydrateMap(777UL, 1);
+
+        Assert.Equal(2, gen.Calls);
+    }
+
+    [Fact]
+    public async Task StartAsync_RemembersTheFirstActMapSoTheNextRehydrateDoesNotRegenerate()
+    {
+        var config = MapGenerationConfigLoader.LoadAct1();
+        var gen = new CountingGenerator(new FlakeyGenerator(failFirst: 0, success: StubMap()));
+        var service = new RunStartService(gen, config, new InMemorySaveRepository(),
+            now: () => FixedNow,
+            seedSource: () => 4242);
+
+        var (state, map) = await service.StartAsync("carol", CancellationToken.None);
+        var rehydrated = service.RehydrateMap(state.RngSeed, 1);
+
+        Assert.Equal(1, gen.Calls);
+        Assert.Same(map, rehydrated);
+    }
+
+    private sealed class CountingGenerator : IDungeonMapGenerator
+    {
+        private readonly IDungeonMapGenerator _inner;
+        public int Calls { get; private set; }
+        public CountingGenerator(IDungeonMapGenerator inner) => _inner = inner;
+
+        public DungeonMap Generate(IRng rng, MapGenerationConfig config)
+        {
+            Calls++;
+            return _inner.Generate(rng, config);
+        }
+    }
+
     private sealed class AlwaysFailingGenerator : IDungeonMapGenerator
     {
         public int Calls { get; private set; }

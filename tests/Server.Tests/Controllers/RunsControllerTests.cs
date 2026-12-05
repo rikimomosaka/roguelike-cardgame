@@ -244,7 +244,10 @@ public class RunsControllerTests : IClassFixture<TempDataFactory>
         Assert.True(targetId >= 0);
         var moveRes = await client.PostAsJsonAsync("/api/v1/runs/current/move",
             new { nodeId = targetId, elapsedSeconds = 5 });
-        Assert.Equal(HttpStatusCode.NoContent, moveRes.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, moveRes.StatusCode);
+        // 移動の応答は、移動後に取り直した状態と同じ。
+        var moveDoc = JsonDocument.Parse(await moveRes.Content.ReadAsStringAsync());
+        Assert.Equal(targetId, moveDoc.RootElement.GetProperty("run").GetProperty("currentNodeId").GetInt32());
 
         var curRes = await client.GetAsync("/api/v1/runs/current");
         var curDoc = JsonDocument.Parse(await curRes.Content.ReadAsStringAsync());

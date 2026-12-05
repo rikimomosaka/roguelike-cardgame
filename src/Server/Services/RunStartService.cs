@@ -74,6 +74,8 @@ public sealed class RunStartService
             try
             {
                 map = _generator.Generate(new SystemRng(act1Seed), mapConfig);
+                // 開始直後の状態取得・移動で作り直さないよう、第 1 幕のマップを記憶しておく。
+                Remember(MapCacheFor(mapConfig), act1Seed, map);
                 break;
             }
             catch (MapGenerationException ex)
@@ -123,7 +125,44 @@ public sealed class RunStartService
     {
         var derived = ActMapSeedHelper.Derive(rngSeed, act);
         int seed = unchecked((int)(uint)derived);
-        return _generator.Generate(new SystemRng(seed), _mapConfigSource());
+        var config = _mapConfigSource();
+        var cache = MapCacheFor(config);
+        if (cache.TryGetValue(seed, out var cached)) return cached;
+        var map = _generator.Generate(new SystemRng(seed), config);
+        Remember(cache, seed, map);
+        return map;
+    }
+
+    // ===== 生成済みマップの使い回し（2026-12-05〜） =====
+    // マップは「幕ごとの seed」と生成設定だけで決まる（同じなら毎回同じマップ）。生成は seed によって
+    // 1 回数百 ms かかることがあり、移動・状態取得・報酬などの要求のたびに作り直すと待ちが目立つので、
+    // 一度作ったマップを記憶して返す。DungeonMap は不変なので共有してよい。
+    // 生成設定が差し替わったら（開発用の再読み込みなど）、記憶を捨てて新しい設定で作り直す。
+
+    /// <summary>記憶しておくマップの上限。超えたら全部捨てて作り直す（1 マップは数 KB）。</summary>
+    private const int MapCacheCapacity = 256;
+    private readonly object _mapCacheLock = new();
+    private MapGenerationConfig? _mapCacheConfig;
+    private System.Collections.Concurrent.ConcurrentDictionary<int, DungeonMap> _mapCache = new();
+
+    private System.Collections.Concurrent.ConcurrentDictionary<int, DungeonMap> MapCacheFor(MapGenerationConfig config)
+    {
+        lock (_mapCacheLock)
+        {
+            if (!ReferenceEquals(_mapCacheConfig, config))
+            {
+                _mapCacheConfig = config;
+                _mapCache = new();
+            }
+            return _mapCache;
+        }
+    }
+
+    private static void Remember(
+        System.Collections.Concurrent.ConcurrentDictionary<int, DungeonMap> cache, int seed, DungeonMap map)
+    {
+        if (cache.Count >= MapCacheCapacity) cache.Clear();
+        cache[seed] = map;
     }
 
     /// <summary>

@@ -121,7 +121,7 @@ public sealed class RunMoveGuardTests : IClassFixture<TempDataFactory>
 
         var response = await MoveAsync(client, targetNodeId);
 
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var after = (await repo.TryLoadAsync(accountId, CancellationToken.None))!;
         Assert.Equal(targetNodeId, after.CurrentNodeId);
     }
@@ -140,7 +140,7 @@ public sealed class RunMoveGuardTests : IClassFixture<TempDataFactory>
 
         var response = await MoveAsync(client, targetNodeId);
 
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var after = (await repo.TryLoadAsync(accountId, CancellationToken.None))!;
         Assert.Equal(targetNodeId, after.CurrentNodeId);
     }
@@ -165,7 +165,7 @@ public sealed class RunMoveGuardTests : IClassFixture<TempDataFactory>
 
         var response = await MoveAsync(client, targetNodeId);
 
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var after = (await repo.TryLoadAsync(accountId, CancellationToken.None))!;
         Assert.Equal(targetNodeId, after.CurrentNodeId);
     }
