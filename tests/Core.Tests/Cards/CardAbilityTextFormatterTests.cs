@@ -159,7 +159,7 @@ public sealed class CardAbilityTextFormatterTests
             [K:contingency]：相手のアタック時。
             自身に[N:5]ブロック。
             [K:momentum][N:4]：敵単体に[N:9]アタック。
-            """,
+            """.ReplaceLineEndings("\n"), // このファイルの改行（CRLF で取り出されることがある）に左右されないように
             CardTextFormatter.Format(card, upgraded: false));
     }
 
