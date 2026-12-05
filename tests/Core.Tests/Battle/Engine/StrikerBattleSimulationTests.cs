@@ -47,10 +47,13 @@ public sealed class StrikerBattleSimulationTests
             nowUtc: DateTimeOffset.UnixEpoch,
             characterId: characterId);
 
-    private static Result Simulate(string characterId, string encounterId, ulong seed)
+    private static Result Simulate(
+        string characterId, string encounterId, ulong seed, IReadOnlyList<string>? extraCards = null)
     {
         var rng = new SequentialRng(seed);
         var run = NewRun(characterId, seed);
+        if (extraCards is { Count: > 0 })
+            run = run with { Deck = run.Deck.AddRange(extraCards.Select(id => new CardInstance(id, false))) };
         var (state, _) = BattleEngine.Start(run, encounterId, rng, Catalog);
         var character = Catalog.Characters[characterId];
         int turns = 0;
@@ -129,7 +132,7 @@ public sealed class StrikerBattleSimulationTests
     private static bool TryUseSkill(
         ref BattleState state, CharacterDefinition character, IRng rng, HashSet<string> refusedSkills)
     {
-        foreach (var skill in character.Skills)
+        foreach (var skill in character.Skills ?? [])
         {
             if (refusedSkills.Contains(skill.Id)) continue;
             if (state.ComboGauge < skill.Cost.ComboGauge) continue;
@@ -211,6 +214,67 @@ public sealed class StrikerBattleSimulationTests
             var total = totals[id];
             return $"**{100.0 * total.wins / total.n:0.0}%・{total.turns / total.n:0.00}・{total.hp / total.n:0.0}%**";
         })) + " |");
+        File.WriteAllText(outPath, text.ToString());
+    }
+
+    /// <summary>そのキャラが報酬で取れるクラスのカード（汎用・共有・専用）。</summary>
+    private static IReadOnlyList<CardDefinition> ClassRewardCards(CharacterDefinition character) =>
+        Catalog.Cards.Values
+            .Where(card => CardPoolRules.IsClassRewardFor(card, character))
+            .OrderBy(card => card.Id, StringComparer.Ordinal)
+            .ToList();
+
+    private static (double winRate, double turns, double hp) Measure(
+        string characterId, IReadOnlyList<string> encounters, int runs, IReadOnlyList<string>? extraCards)
+    {
+        int wins = 0, n = 0; double turns = 0, hp = 0;
+        foreach (var encounterId in encounters)
+        for (ulong seed = 1; seed <= (ulong)runs; seed++)
+        {
+            var result = Simulate(characterId, encounterId, seed * 7919UL + 13UL, extraCards);
+            if (result.Won) wins++;
+            turns += result.Turns;
+            hp += result.Won ? 100.0 * result.HpLeft / result.MaxHp : 0;
+            n++;
+        }
+        return (100.0 * wins / n, turns / n, hp / n);
+    }
+
+    /// <summary>
+    /// 報酬カードを 1 種ずつ、初期デッキに 2 枚足して戦わせ、足す前との差を表にする（数値の調整の目安）。
+    /// 環境変数 RCG_SIM_CARDS_OUT に書き出し先を指定した時だけ動く。ボス以外の最初の層の戦闘を使う。
+    /// 例: RCG_SIM_CARDS_OUT=C:/tmp/cards.md dotnet test --filter StrikerBattleSimulation
+    /// </summary>
+    [Fact]
+    public void Writes_the_per_card_table_when_requested()
+    {
+        var outPath = Environment.GetEnvironmentVariable("RCG_SIM_CARDS_OUT");
+        if (string.IsNullOrWhiteSpace(outPath)) return;
+
+        const int runs = 40;
+        var encounters = FirstActEncounters()
+            .Where(id => !id.StartsWith("enc_b_", StringComparison.Ordinal)).ToList();
+        var text = new StringBuilder();
+        foreach (var characterId in Strikers)
+        {
+            var character = Catalog.Characters[characterId];
+            var baseline = Measure(characterId, encounters, runs, null);
+            text.AppendLine($"### {character.Name}（初期デッキ: 勝率 {baseline.winRate:0.0}%・{baseline.turns:0.00} ターン・残りHP {baseline.hp:0.0}%）");
+            text.AppendLine();
+            text.AppendLine("| カード | レア | コスト | 勝率の差 | ターンの差 | 残りHPの差 |");
+            text.AppendLine("|---|---|---|---|---|---|");
+            var rows = new List<(double key, string line)>();
+            foreach (var card in ClassRewardCards(character))
+            {
+                var measured = Measure(characterId, encounters, runs, new[] { card.Id, card.Id });
+                var owner = card.Code is not { Length: > 2 } code ? "?"
+                    : code[2] == 'P' ? "専用" : code[2] == 'K' ? "共有" : "汎用";
+                rows.Add((measured.hp - baseline.hp,
+                    $"| {card.Name}（{owner}） | {card.Rarity} | {(card.Cost is { } cost ? cost.ToString() : "X")} | {measured.winRate - baseline.winRate:+0.0;-0.0;0.0} | {measured.turns - baseline.turns:+0.00;-0.00;0.00} | {measured.hp - baseline.hp:+0.0;-0.0;0.0} |"));
+            }
+            foreach (var row in rows.OrderByDescending(row => row.key)) text.AppendLine(row.line);
+            text.AppendLine();
+        }
         File.WriteAllText(outPath, text.ToString());
     }
 }
