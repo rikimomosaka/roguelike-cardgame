@@ -233,6 +233,29 @@
   background: rgba(201, 152, 90, 0.18);
 }
 
+/* 「基本カードを表示」のチェック（所属の行の右端）。 */
+.achievements__filter-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 4px 6px;
+  color: var(--fg-muted);
+  font-family: var(--font-label);
+  font-size: 12px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.achievements__filter-check input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--gold-deep);
+  cursor: pointer;
+}
+
 .achievements__empty {
   margin: 24px 8px;
   color: var(--fg-muted);
@@ -260,6 +283,8 @@
 .achievements__rarity-heading--r { color: var(--rarity-r, #6fb8ff); }
 .achievements__rarity-heading--e { color: var(--rarity-e, #c89bff); }
 .achievements__rarity-heading--l { color: var(--rarity-l, #ffd866); }
+/* レアリティの無いカード（呪い）の段。 */
+.achievements__rarity-heading--t { color: #b78bb0; }
 
 .achievements__rarity-count {
   font-size: 11px;

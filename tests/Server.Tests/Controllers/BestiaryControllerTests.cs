@@ -127,6 +127,10 @@ public class BestiaryControllerTests : IClassFixture<TempDataFactory>
         Assert.Contains(ally.SummonCards, card =>
             card.Id == "starter_summon_3" && card.Name == "ウィスプ");
         Assert.DoesNotContain("wisp_will_o_wisp", dto.AllKnownCardBaseIds);
+        // 敵専用のカードはカードの一覧に並べない。呪い・基本カードは並べる（画面側で絞り込む）。
+        Assert.DoesNotContain(dto.AllKnownCardBaseIds, id => id.StartsWith("enemy_", StringComparison.Ordinal));
+        Assert.Contains("curse_brand", dto.AllKnownCardBaseIds);
+        Assert.Contains("guardian_basic_attack", dto.AllKnownCardBaseIds);
         for (int i = 1; i < dto.AllKnownCardBaseIds.Count; i++)
             Assert.True(string.CompareOrdinal(dto.AllKnownCardBaseIds[i - 1], dto.AllKnownCardBaseIds[i]) <= 0);
     }

@@ -10,6 +10,7 @@ import { ActorStats, formatActorStats } from '../components/ActorStats'
 import { CardDesc, type CardDescTerm } from '../components/CardDesc'
 import { DeckListModal } from '../components/DeckListModal'
 import { cardDisplay } from '../components/cardDisplay'
+import { bestiaryCardEntries, isBasicCard, isUnpooledCard, SHARED_BASIC_ART_HERO } from './bestiaryCardList'
 import type { CardCatalog, CardPoolClass, CharacterClass } from '../api/catalog'
 import { optionalRarityCodeFromNumber, rarityCodeFromName, rarityCodeFromNumber } from '../components/rarity'
 import { useTooltipTarget } from '../components/Tooltip'
@@ -30,15 +31,17 @@ import './AchievementsScreen.css'
 //   バリアントを網羅する Record 型なので 't' エントリを置いておく
 //   (ラベル名は他レア同様に大文字スネーク)。
 const RARITY_ORDER: CardRarity[] = ['c', 'r', 'e', 'l']
+// カードの一覧だけ、レアリティの無いカード（呪い）を最後の段に並べる（2026-12-05〜）。
+const CARD_RARITY_ORDER: CardRarity[] = [...RARITY_ORDER, 't']
 const RARITY_LABEL: Record<CardRarity, string> = {
   c: 'COMMON',
   r: 'RARE',
   e: 'EPIC',
   l: 'LEGENDARY',
-  t: 'TOKEN',
+  t: 'NO RARITY',
 }
 
-type CardTypeFilter = 'all' | 'attack' | 'skill' | 'power' | 'unit'
+type CardTypeFilter = 'all' | 'attack' | 'skill' | 'power' | 'unit' | 'curse'
 type CardPoolFilter = 'all' | CardPoolClass | 'unpooled'
 type CharacterClassFilter = 'all' | CharacterClass
 type DiscoveryFilter = 'all' | 'discovered' | 'undiscovered'
@@ -49,6 +52,7 @@ const CARD_TYPE_FILTERS: { value: CardTypeFilter; label: string }[] = [
   { value: 'skill', label: 'スキル' },
   { value: 'power', label: 'パワー' },
   { value: 'unit', label: 'サモン' },
+  { value: 'curse', label: 'カース' },
 ]
 
 const CARD_POOL_FILTERS: { value: CardPoolFilter; label: string }[] = [
@@ -74,7 +78,7 @@ function groupByRarity<T>(
   rarityOf: (item: T) => CardRarity | undefined,
 ): Map<CardRarity | 'unknown', T[]> {
   const groups = new Map<CardRarity | 'unknown', T[]>()
-  for (const rarity of RARITY_ORDER) groups.set(rarity, [])
+  for (const rarity of CARD_RARITY_ORDER) groups.set(rarity, [])
   groups.set('unknown', [])
   for (const item of items) {
     groups.get(rarityOf(item) ?? 'unknown')!.push(item)
@@ -144,13 +148,20 @@ export function AchievementsScreen({ accountId, onBack }: Props) {
     </main>
   )
 
+  // カードの数は、図鑑に並べる物（敵専用を除き、全クラス共通の基本カードを 1 枚にまとめた後）で数える。
+  const discoveredCards = new Set(bestiary.discoveredCardBaseIds)
+  const cardEntries = bestiaryCardEntries(bestiary.allKnownCardBaseIds, null)
+  const cardCounts = {
+    found: cardEntries.filter(entry => entry.memberIds.some(id => discoveredCards.has(id))).length,
+    total: cardEntries.length,
+  }
   const counts = {
     characters: {
       found: [...bestiary.playerCharacters, ...bestiary.allyCharacters]
         .filter(character => character.isDiscovered).length,
       total: bestiary.playerCharacters.length + bestiary.allyCharacters.length,
     },
-    cards: { found: bestiary.discoveredCardBaseIds.length, total: bestiary.allKnownCardBaseIds.length },
+    cards: cardCounts,
     relics: { found: bestiary.discoveredRelicIds.length, total: bestiary.allKnownRelicIds.length },
     potions: { found: bestiary.discoveredPotionIds.length, total: bestiary.allKnownPotionIds.length },
     enemies: { found: bestiary.encounteredEnemyIds.length, total: bestiary.allKnownEnemyIds.length },
@@ -240,12 +251,15 @@ function TabButton({ label, count, active, onClick }: {
 /**
  * 一覧の 1 枚。少しずつ描く間に描き済みのカードを描き直さないよう、カード ID・発見済みか・表示内容が同じなら描き直さない。
  */
-const ArchiveCardCell = memo(function ArchiveCardCell({ id, disp, isDiscovered }: {
+const ArchiveCardCell = memo(function ArchiveCardCell({ id, disp, isDiscovered, artHero }: {
   id: string
   disp: ReturnType<typeof cardDisplay>
   isDiscovered: boolean
+  /** 絵に使うキャラ（全クラス共通の基本カードは歌言つかさ版の絵で出す）。 */
+  artHero: string | null
 }) {
   return (
+    <CardArtHeroProvider heroId={artHero}>
     <div
       className={'achievements__card-cell'
         + (isDiscovered ? '' : ' is-undiscovered')}
@@ -265,8 +279,9 @@ const ArchiveCardCell = memo(function ArchiveCardCell({ id, disp, isDiscovered }
         ariaHidden={!isDiscovered}
       />
     </div>
+    </CardArtHeroProvider>
   )
-}, (a, b) => a.id === b.id && a.isDiscovered === b.isDiscovered
+}, (a, b) => a.id === b.id && a.isDiscovered === b.isDiscovered && a.artHero === b.artHero
   && a.disp.name === b.disp.name && a.disp.cost === b.disp.cost && a.disp.type === b.disp.type
   && a.disp.rarity === b.disp.rarity && a.disp.poolClass === b.disp.poolClass
   && a.disp.description === b.disp.description && a.disp.upgradedDescription === b.disp.upgradedDescription)
@@ -302,20 +317,33 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
   const [poolFilter, setPoolFilter] = useState<CardPoolFilter>('all')
   const [query, setQuery] = useState('')
   const [discoveryFilter, setDiscoveryFilter] = useState<DiscoveryFilter>('all')
+  // 基本カード（初期デッキ用）は、チェックを入れた時だけ並べる。
+  const [showBasic, setShowBasic] = useState(false)
 
-  const items = useMemo(() => allIds.map(id => ({
-    id,
-    disp: cardDisplay(id, cardCatalog),
-    poolClass: cardCatalog === null ? undefined : (cardCatalog[id]?.poolClass ?? null),
-    isDiscovered: discovered.has(id),
-  })), [allIds, cardCatalog, discovered])
+  const items = useMemo(() => bestiaryCardEntries(allIds, cardCatalog).map(entry => {
+    const catalogEntry = cardCatalog?.[entry.id]
+    const disp = cardDisplay(entry.id, cardCatalog)
+    return {
+      id: entry.id,
+      // 全クラス共通の基本カードは、ユニバーサルの枠・歌言つかさ版の絵で 1 枚だけ出す。
+      disp: entry.sharedBasic ? { ...disp, poolClass: 'Universal' as const } : disp,
+      artHero: entry.sharedBasic ? SHARED_BASIC_ART_HERO : null,
+      poolClass: entry.sharedBasic ? 'Universal' as const : (catalogEntry?.poolClass ?? null),
+      isBasic: isBasicCard(catalogEntry),
+      // カタログを読み込むまでは、どのカードもプール外とは決めない。
+      isUnpooled: cardCatalog !== null && isUnpooledCard(catalogEntry),
+      isDiscovered: entry.memberIds.some(id => discovered.has(id)),
+    }
+  }), [allIds, cardCatalog, discovered])
 
   const filtered = useMemo(() => items.filter(item => {
+    if (item.isBasic && !showBasic) return false
     const matchesType = typeFilter === 'all' || item.disp.type === typeFilter
+    // プール外（イベント限定・入手方法の無いカード・呪い）は、クラスの枠を持っていても「プール外」にだけ入れる。
     const matchesPool = poolFilter === 'all'
       || (poolFilter === 'unpooled'
-        ? item.poolClass === null
-        : item.poolClass === poolFilter)
+        ? item.isUnpooled
+        : !item.isUnpooled && item.poolClass === poolFilter)
     const matchesDiscovery = discoveryFilter === 'all'
       || (discoveryFilter === 'discovered' ? item.isDiscovered : !item.isDiscovered)
     const normalizedQuery = query.trim().toLocaleLowerCase('ja')
@@ -323,18 +351,18 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
     const matchesQuery = normalizedQuery.length === 0
       || (item.isDiscovered && item.disp.name.toLocaleLowerCase('ja').includes(normalizedQuery))
     return matchesType && matchesPool && matchesDiscovery && matchesQuery
-  }), [discoveryFilter, items, poolFilter, query, typeFilter])
+  }), [discoveryFilter, items, poolFilter, query, showBasic, typeFilter])
   const discoveredCount = filtered.filter(item => item.isDiscovered).length
   const groups = useMemo(
     () => groupByRarity(filtered, item => item.disp.rarity),
     [filtered],
   )
   // 絞り込みを変えた時だけ最初から描き直す（一覧の配列は描くたびに作り直されるので、条件の文字列で見る）。
-  const visibleCount = useProgressiveCount(filtered.length, `${typeFilter}|${poolFilter}|${discoveryFilter}|${query}|${filtered.length}`)
+  const visibleCount = useProgressiveCount(filtered.length, `${typeFilter}|${poolFilter}|${discoveryFilter}|${showBasic}|${query}|${filtered.length}`)
   // レア度の並び順に、少しずつ描く枚数（visibleCount）を上から割り当てる。
   const sections: { rarity: (typeof RARITY_ORDER)[number]; all: typeof filtered; list: typeof filtered }[] = []
   let drawn = 0
-  for (const rarity of RARITY_ORDER) {
+  for (const rarity of CARD_RARITY_ORDER) {
     const all = groups.get(rarity) ?? []
     sections.push({ rarity, all, list: all.slice(0, Math.max(0, visibleCount - drawn)) })
     drawn += all.length
@@ -382,6 +410,14 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
             {filter.label}
           </button>
         ))}
+        <label className="achievements__filter-check">
+          <input
+            type="checkbox"
+            checked={showBasic}
+            onChange={event => setShowBasic(event.currentTarget.checked)}
+          />
+          基本カードを表示
+        </label>
       </div>
       <div className="achievements__scroll">
         {filtered.length === 0 && <p className="achievements__empty">該当するカードはありません。</p>}
@@ -393,8 +429,8 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
                 {RARITY_LABEL[rarity]} <span className="achievements__rarity-count">({all.length})</span>
               </h3>
               <div className="achievements__card-grid">
-                {list.map(({ id, disp, isDiscovered }) => (
-                  <ArchiveCardCell key={id} id={id} disp={disp} isDiscovered={isDiscovered} />
+                {list.map(({ id, disp, isDiscovered, artHero }) => (
+                  <ArchiveCardCell key={id} id={id} disp={disp} isDiscovered={isDiscovered} artHero={artHero} />
                 ))}
               </div>
             </section>

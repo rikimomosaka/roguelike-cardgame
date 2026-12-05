@@ -13,7 +13,10 @@ const emptyBestiary: BestiaryDto = {
   discoveredRelicIds: [],
   discoveredPotionIds: [],
   encounteredEnemyIds: [],
-  allKnownCardBaseIds: ['defend', 'strike', 'zap', 'starter_summon_3'],
+  allKnownCardBaseIds: [
+    'curse_brand', 'defend', 'enemy_bite', 'guardian_basic_attack', 'guardian_basic_foothold',
+    'starter_summon_3', 'strike', 'striker_basic_attack', 'zap',
+  ],
   allKnownRelicIds: ['burning_blood'],
   allKnownPotionIds: ['fire_potion'],
   allKnownEnemyIds: ['jaw_worm'],
@@ -62,22 +65,48 @@ describe('AchievementsScreen', () => {
       defend: {
         id: 'defend', name: '防御', displayName: null, rarity: 1, cardType: 'Skill',
         cost: 1, upgradedCost: 1, upgradable: true, description: '自身にブロックを得る。',
-        upgradedDescription: null, poolClass: 'Universal',
+        upgradedDescription: null, poolClass: 'Universal', poolKinds: ['Reward'],
       },
       strike: {
         id: 'strike', name: 'ストライク', displayName: null, rarity: 1, cardType: 'Attack',
         cost: 1, upgradedCost: 1, upgradable: true, description: '敵単体にアタック。',
-        upgradedDescription: null, poolClass: 'Striker',
+        upgradedDescription: null, poolClass: 'Striker', poolKinds: ['Reward'],
       },
       zap: {
         id: 'zap', name: '気合溜め', displayName: null, rarity: 1, cardType: 'Power',
         cost: 1, upgradedCost: 1, upgradable: true, description: '自身を強化する。',
-        upgradedDescription: null, poolClass: 'Guardian',
+        upgradedDescription: null, poolClass: 'Guardian', poolKinds: ['Reward'],
       },
       starter_summon_3: {
         id: 'starter_summon_3', name: 'ウィスプ召喚', displayName: null,
         rarity: 1, cardType: 'Unit', cost: 3, upgradedCost: 3, upgradable: true,
         description: '[K:wild]\n[U:wisp]を召喚。', upgradedDescription: null,
+        poolClass: 'Universal', poolKinds: [],
+      },
+      curse_brand: {
+        id: 'curse_brand', name: '烙印', displayName: null, rarity: 5, cardType: 'Curse',
+        cost: null, upgradedCost: null, upgradable: false, description: '使用できない。',
+        upgradedDescription: null, poolClass: null, poolKinds: [],
+      },
+      enemy_bite: {
+        id: 'enemy_bite', name: '噛みつき', displayName: null, rarity: 1, cardType: 'Attack',
+        cost: 1, upgradedCost: 1, upgradable: false, description: '敵単体にアタック。',
+        upgradedDescription: null, poolClass: 'Enemy', poolKinds: [],
+      },
+      striker_basic_attack: {
+        id: 'striker_basic_attack', name: '攻撃の基本', displayName: null, rarity: 1, cardType: 'Attack',
+        cost: 1, upgradedCost: 1, upgradable: true, description: '敵単体にアタック。',
+        upgradedDescription: null, poolClass: 'Striker', poolKinds: ['Basic'],
+      },
+      guardian_basic_attack: {
+        id: 'guardian_basic_attack', name: '攻撃の基本', displayName: null, rarity: 1, cardType: 'Attack',
+        cost: 1, upgradedCost: 1, upgradable: true, description: '敵単体にアタック。',
+        upgradedDescription: null, poolClass: 'Guardian', poolKinds: ['Basic'],
+      },
+      guardian_basic_foothold: {
+        id: 'guardian_basic_foothold', name: '足固め', displayName: null, rarity: 1, cardType: 'Skill',
+        cost: 1, upgradedCost: 1, upgradable: true, description: '自身にブロックを得る。',
+        upgradedDescription: null, poolClass: 'Guardian', poolKinds: ['Basic'],
       },
     })
     vi.spyOn(catalogApi, 'getRelicCatalog').mockResolvedValue({
@@ -169,6 +198,54 @@ describe('AchievementsScreen', () => {
     expect(screen.getByText('該当するカードはありません。')).toBeInTheDocument()
   })
 
+  it('プール外には呪いとイベント限定のカードが入り、カースで呪いだけに絞れる。敵専用のカードは並ばない', async () => {
+    const { container } = render(<AchievementsScreen accountId="a" onBack={() => { }} />)
+    fireEvent.click(await screen.findByRole('tab', { name: /^カード/ }))
+    await screen.findByText('ストライク')
+    // 敵専用のカードは、所属が「すべて」でも並ばない。
+    expect(screen.queryByText('噛みつき')).toBeNull()
+
+    const poolFilters = screen.getByRole('group', { name: 'カード所属で絞り込み' })
+    const cells = () => container.querySelectorAll('.achievements__card-cell').length
+    fireEvent.click(within(poolFilters).getByRole('button', { name: 'プール外' }))
+    // 烙印（呪い・未発見）とウィスプ召喚（イベント限定）の 2 枚。
+    expect(cells()).toBe(2)
+    expect(screen.getByText('ウィスプ召喚')).toBeInTheDocument()
+    // プール外のカードは、枠がユニバーサルでも「ユニバーサル」には入れない。
+    fireEvent.click(within(poolFilters).getByRole('button', { name: 'ユニバーサル' }))
+    expect(screen.queryByText('ウィスプ召喚')).toBeNull()
+
+    fireEvent.click(within(poolFilters).getByRole('button', { name: 'すべて' }))
+    const typeFilters = screen.getByRole('group', { name: 'カードタイプで絞り込み' })
+    const labels = within(typeFilters).getAllByRole('button').map(button => button.textContent)
+    expect(labels.slice(-2)).toEqual(['サモン', 'カース'])
+    fireEvent.click(within(typeFilters).getByRole('button', { name: 'カース' }))
+    expect(cells()).toBe(1)
+  })
+
+  it('基本カードはチェックを入れた時だけ並び、攻撃の基本は 1 枚にまとめてユニバーサルの枠で出す', async () => {
+    const { container } = render(<AchievementsScreen accountId="a" onBack={() => { }} />)
+    // タブの枚数は、敵専用を除き・攻撃の基本を 1 枚にまとめた数（9 種のうち 7 枚）。
+    expect(await screen.findByRole('tab', { name: /^カード/ })).toHaveTextContent('2 / 7')
+    fireEvent.click(screen.getByRole('tab', { name: /^カード/ }))
+    await screen.findByText('ストライク')
+    const cells = () => container.querySelectorAll('.achievements__card-cell').length
+    expect(cells()).toBe(5)
+
+    fireEvent.click(screen.getByRole('checkbox', { name: '基本カードを表示' }))
+    // 攻撃の基本（2 クラス分を 1 枚に）と足固めが増える。
+    expect(cells()).toBe(7)
+    const poolFilters = screen.getByRole('group', { name: 'カード所属で絞り込み' })
+    fireEvent.click(within(poolFilters).getByRole('button', { name: 'ユニバーサル' }))
+    // 防御（ユニバーサル）と、まとめた攻撃の基本。
+    expect(cells()).toBe(2)
+    // それ以外の初期デッキ用カードは、キャラクターの所属の枠のまま。
+    fireEvent.click(within(poolFilters).getByRole('button', { name: 'ガーディアン' }))
+    expect(cells()).toBe(2)
+    fireEvent.click(within(poolFilters).getByRole('button', { name: 'ストライカー' }))
+    expect(cells()).toBe(1)
+  })
+
   it('カードを名称と発見状態で絞り込める', async () => {
     render(<AchievementsScreen accountId="a" onBack={() => { }} />)
     fireEvent.click(await screen.findByRole('tab', { name: /^カード/ }))
@@ -213,10 +290,10 @@ describe('AchievementsScreen', () => {
     fireEvent.click(await screen.findByRole('tab', { name: /^カード/ }))
 
     await waitFor(() => {
-      expect(container.querySelectorAll('.achievements__card-cell.is-undiscovered')).toHaveLength(2)
+      expect(container.querySelectorAll('.achievements__card-cell.is-undiscovered')).toHaveLength(3)
     })
     const hiddenCard = container.querySelector('.achievements__card-cell.is-undiscovered .card')!
-    expect(screen.getAllByRole('img', { name: '未発見カード' })).toHaveLength(2)
+    expect(screen.getAllByRole('img', { name: '未発見カード' })).toHaveLength(3)
     expect(hiddenCard).toHaveAttribute('aria-hidden', 'true')
     expect(hiddenCard).not.toHaveClass('is-locked')
     expect(hiddenCard.querySelector('.card__name')?.textContent).not.toMatch(/^\?/)

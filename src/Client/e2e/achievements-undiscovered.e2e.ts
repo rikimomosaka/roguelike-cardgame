@@ -7,6 +7,8 @@ test('archive obscures undiscovered art and keeps real keyword lines inside thei
   await page.getByRole('button', { name: '図鑑' }).click()
 
   await page.getByRole('tab', { name: /^カード/ }).click()
+  // 確かめる 2 行は初期デッキ用のカードにあるので、基本カードも並べる（既定では並ばない。2026-12-05〜）。
+  await page.getByRole('checkbox', { name: '基本カードを表示' }).check()
 
   // Real catalog regression: keyword-condition lines need one clear pixel
   // between their 1px black outline and the rules-panel edge.
