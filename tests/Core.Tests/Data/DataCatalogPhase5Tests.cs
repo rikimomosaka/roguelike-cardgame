@@ -61,10 +61,10 @@ public class DataCatalogPhase5Tests
             CardPoolRules.IsReward(c) && c.Rarity == RoguelikeCardGame.Core.Cards.CardRarity.Rare);
         int epic = cat.Cards.Values.Count(c =>
             CardPoolRules.IsReward(c) && c.Rarity == RoguelikeCardGame.Core.Cards.CardRarity.Epic);
-        // 位相カード 8 枚（ストライカー・コモン）とストライカーのキャラ別カード 12 枚（各レア度 4 枚）、2026-11-30 追加のユニバーサル 12 枚・ストライカー共有 6 枚（各レア度 6 枚）を含む。
-        Assert.Equal(38, common);
-        Assert.Equal(30, rare);
-        Assert.Equal(30, epic);
+        // 位相カード 8 枚（ストライカー・コモン）とストライカーのキャラ別カード 12 枚（各レア度 4 枚）、2026-11-30 追加のユニバーサル 12 枚・ストライカー共有 6 枚（各レア度 6 枚）、2026-12-05 に枠の定数の不足分として足したストライカー 8 枚（コモン 1・レア 5・エピック 2）を含む。
+        Assert.Equal(39, common);
+        Assert.Equal(35, rare);
+        Assert.Equal(32, epic);
     }
 
     [Fact]

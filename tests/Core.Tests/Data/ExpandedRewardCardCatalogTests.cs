@@ -75,7 +75,15 @@ public sealed class ExpandedRewardCardCatalogTests
         "striker_epic_immovable", "striker_epic_hundred_blows",
     ];
 
-    private static readonly string[] ExtraStrikerRewardIds = PhaseRewardIds.Concat(CharacterPoolRewardIds).Concat(AddedRewardIds).ToArray();
+    // 枠の定数（docs/current-card-code-spec.md）に足りなかった分（2026-12-05）。
+    private static readonly string[] QuotaFillRewardIds =
+    [
+        "striker_rare_fighting_spirit", "striker_sera_ext_sheathing",
+        "striker_phase_surge", "striker_phase_principle", "striker_phase_yin_yang",
+        "striker_shion_breath_shift", "striker_shion_whirlwind_kick", "striker_shion_clear_mirror",
+    ];
+
+    private static readonly string[] ExtraStrikerRewardIds = PhaseRewardIds.Concat(CharacterPoolRewardIds).Concat(AddedRewardIds).Concat(QuotaFillRewardIds).ToArray();
 
     private static readonly string[] ApprovedRewardIds =
     [
@@ -164,10 +172,10 @@ public sealed class ExpandedRewardCardCatalogTests
         var approved = ApprovedBasicIds.Concat(ApprovedRewardIds).Concat(ExtraStrikerRewardIds)
             .Select(id => catalog.Cards[id])
             .ToArray();
-        Assert.Equal(125, approved.Length);
-        Assert.Equal(125, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(133, approved.Length);
+        Assert.Equal(133, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
         // 攻撃の基本・防御の基本はクラスごとに同名のカードがある（4 クラス × 2 種）。それ以外は名前が重複しない。
-        Assert.Equal(125 - 6, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(133 - 6, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
         Assert.All(approved, card =>
         {
             Assert.NotNull(card.UpgradedEffects);
@@ -206,8 +214,8 @@ public sealed class ExpandedRewardCardCatalogTests
                      CardPoolClass.Enhancer,
                  })
         {
-            // ストライカーはセラ固有・シオン固有の 6 枚を足している。
-            Assert.Equal(poolClass == CardPoolClass.Striker ? 9 : 3, rewardCards.Count(card =>
+            // ストライカーはセラ固有 6 枚・シオン固有 6 枚。
+            Assert.Equal(poolClass == CardPoolClass.Striker ? 12 : 3, rewardCards.Count(card =>
                 card.PoolClass == poolClass &&
                 card.EffectiveEligibleCharacterIds.Count == 1));
         }

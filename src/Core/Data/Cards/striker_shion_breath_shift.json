@@ -1,0 +1,50 @@
+{
+  "id": "striker_shion_breath_shift",
+  "code": "S2PCS01",
+  "name": "転息",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [
+    "striker_shion"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-05T00:00:00Z",
+      "label": "シオン固有（定数の不足分）",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 6
+          },
+          {
+            "action": "invertPhase",
+            "scope": "self",
+            "amount": 0
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 8
+          },
+          {
+            "action": "invertPhase",
+            "scope": "self",
+            "amount": 0
+          }
+        ]
+      }
+    }
+  ]
+}

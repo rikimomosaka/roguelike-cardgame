@@ -1,0 +1,60 @@
+{
+  "id": "striker_phase_yin_yang",
+  "code": "S2KES01",
+  "name": "陰陽流転",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-05T00:00:00Z",
+      "label": "シオン拡張（定数の不足分）",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1,
+        "effects": [
+          {
+            "action": "invertPhase",
+            "scope": "self",
+            "amount": 0
+          },
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 1
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "invertPhase",
+            "scope": "self",
+            "amount": 0
+          },
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 1
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 2
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "striker_shion_clear_mirror",
+  "code": "S2PES01",
+  "name": "明鏡止水",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [
+    "striker_shion"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-05T00:00:00Z",
+      "label": "シオン固有（定数の不足分）",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 14
+          },
+          {
+            "action": "setPhase",
+            "scope": "self",
+            "amount": 0,
+            "name": "calm"
+          },
+          {
+            "action": "augmentCards",
+            "scope": "self",
+            "amount": 1,
+            "name": "bipolar",
+            "pile": "hand",
+            "select": "all",
+            "cardTypeFilter": "Attack"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 18
+          },
+          {
+            "action": "setPhase",
+            "scope": "self",
+            "amount": 0,
+            "name": "calm"
+          },
+          {
+            "action": "augmentCards",
+            "scope": "self",
+            "amount": 1,
+            "name": "bipolar",
+            "pile": "hand",
+            "select": "all",
+            "cardTypeFilter": "Attack"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -11,11 +11,11 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `S1D` | 残光剣士セラ 初期デッキ | 5 | 5 種 | 一致 |
 | `S2D` | 転相拳士シオン 初期デッキ | 5 | 5 種 | 一致 |
 | `SXD` | ストライカー クラスの基本 | 2 | 2 種 | 一致 |
-| `SXW` | ストライカー 汎用 | 21 | 18 | コモンS +3、レアA +1、レアP −1 |
-| `S1K` | 残光剣士セラ 共有 | 5 | 6 | レアS −1 |
-| `S2K` | 転相拳士シオン 共有 | 3 | 6 | レアA −1、レアS −1、エピックS −1 |
+| `SXW` | ストライカー 汎用 | 22 | 18 | コモンS +3、レアA +1 |
+| `S1K` | 残光剣士セラ 共有 | 6 | 6 | 一致 |
+| `S2K` | 転相拳士シオン 共有 | 6 | 6 | 一致 |
 | `S1P` | 残光剣士セラ 専用 | 6 | 6 | 一致 |
-| `S2P` | 転相拳士シオン 専用 | 3 | 6 | コモンS −1、レアA −1、エピックS −1 |
+| `S2P` | 転相拳士シオン 専用 | 6 | 6 | 一致 |
 | `G1D` | 鉄衛騎士ミレイユ 初期デッキ | 3 | 5 種 | −2 種 |
 | `GXD` | ガーディアン クラスの基本 | 2 | 2 種 | 一致 |
 | `GXW` | ガーディアン 汎用 | 9 | 18 | コモンA −2、コモンS −3、レアA −2、レアP −1、エピックP −1 |
@@ -73,7 +73,7 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `SXDCA01` | 攻撃の基本 | 1 | `striker_basic_attack` |
 | `SXDCS01` | 防御の基本 | 1 | `striker_basic_defense` |
 
-## `SXW` ストライカー 汎用（21）
+## `SXW` ストライカー 汎用（22）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
@@ -94,28 +94,33 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `SXWRA04` | 収束斬 | 3 | `striker_rare_converging_slash` |
 | `SXWRS01` | 断ち割り | 1 | `striker_rare_sunder` |
 | `SXWRS02` | 迎え撃ち | 2 | `striker_rare_meet_head_on` |
+| `SXWRP01` | 闘志 | 1 | `striker_rare_fighting_spirit` |
 | `SXWEA01` | 一閃終幕 | 3 | `striker_epic_flash_finale` |
 | `SXWES01` | 不動の構え | 3 | `striker_epic_immovable` |
 | `SXWEP01` | 乱舞終式 | 2 | `striker_epic_dance_finale` |
 | `SXWEP02` | 残光の舞 | 3 | `striker_sera_ext_afterglow_dance` |
 
-## `S1K` 残光剣士セラ 共有（5）
+## `S1K` 残光剣士セラ 共有（6）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `S1KCA01` | 残光閃 | 1 | `striker_sera_ext_afterglow_flash` |
 | `S1KCS01` | 鞘鳴り | 0 | `striker_sera_ext_scabbard_ring` |
 | `S1KRA01` | 燕返し | 1 | `striker_sera_ext_swallow_return` |
+| `S1KRS01` | 納刀 | 1 | `striker_sera_ext_sheathing` |
 | `S1KEA01` | 光芒一閃 | 2 | `striker_sera_ext_radiant_flash` |
 | `S1KES01` | 闘気循環 | 0 | `striker_epic_battle_breath` |
 
-## `S2K` 転相拳士シオン 共有（3）
+## `S2K` 転相拳士シオン 共有（6）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `S2KCA01` | 烈火の踏み込み | 1 | `striker_phase_blazing_step` |
 | `S2KCS01` | 静水の構え | 1 | `striker_phase_calm_form` |
+| `S2KRA01` | 怒涛 | 2 | `striker_phase_surge` |
+| `S2KRS01` | 静動の理 | 1 | `striker_phase_principle` |
 | `S2KEA01` | 百裂打ち | 3 | `striker_epic_hundred_blows` |
+| `S2KES01` | 陰陽流転 | 1 | `striker_phase_yin_yang` |
 
 ## `S1P` 残光剣士セラ 専用（6）
 
@@ -128,13 +133,16 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `S1PEA01` | 乱れ咲き | 3 | `striker_sera_afterglow_bloom` |
 | `S1PES01` | 型写し | 2 | `striker_epic_form_copy` |
 
-## `S2P` 転相拳士シオン 専用（3）
+## `S2P` 転相拳士シオン 専用（6）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `S2PCA01` | 双気掌 | 1 | `striker_shion_twin_qi_palm` |
+| `S2PCS01` | 転息 | 1 | `striker_shion_breath_shift` |
+| `S2PRA01` | 旋風脚 | 1 | `striker_shion_whirlwind_kick` |
 | `S2PRS01` | 静動一如 | 1 | `striker_shion_still_motion` |
 | `S2PEA01` | 天地返し | 2 | `striker_shion_heaven_earth` |
+| `S2PES01` | 明鏡止水 | 2 | `striker_shion_clear_mirror` |
 
 ## `G1D` 鉄衛騎士ミレイユ 初期デッキ（3）
 

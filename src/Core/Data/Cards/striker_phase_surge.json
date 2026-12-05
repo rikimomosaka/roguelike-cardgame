@@ -1,0 +1,46 @@
+{
+  "id": "striker_phase_surge",
+  "code": "S2KRA01",
+  "name": "怒涛",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-05T00:00:00Z",
+      "label": "シオン拡張（定数の不足分）",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 14
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 18
+          }
+        ],
+        "keywords": [
+          "bipolar"
+        ],
+        "upgradedKeywords": [
+          "bipolar"
+        ]
+      }
+    }
+  ]
+}

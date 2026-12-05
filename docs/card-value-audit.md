@@ -1,6 +1,6 @@
 # カードの数値査定（基準とのずれ）
 
-> 生成: 2026-11-30（`node tools/card-value-audit.mjs > docs/card-value-audit.md`）
+> 生成: 2026-12-05（`node tools/card-value-audit.mjs > docs/card-value-audit.md`）
 > 基準: [current-card-value-baseline.md](current-card-value-baseline.md)。開発用の上書きを合成した「今ゲームで使われている版」で査定。
 
 ## 見方
@@ -12,7 +12,7 @@
 - **強化率**: 強化後の点数÷予算 を通常の点数÷予算 で割った値（基準 ×1.25）。効果を足す強化は数値を上げない方針なので、要判断が増える強化は 1.0 付近でよい。
 - パワーは別査定（ずれは出さない）。†はローカル上書きで調整済みのカード。
 
-## ストライカー（50 枚）
+## ストライカー（58 枚）
 
 | カード | 区分 | 種別 | コスト | 数値効果 | 点数 / 予算 | ずれ | 要判断の効果 | 強化率 |
 |---|---|---|---|---|---|---|---|---|
@@ -28,43 +28,51 @@
 | 踏み込み <br><small>striker_basic_step</small> | 初期・コモン（default専用） | スキル | 2 | ブロック6、エナジー+1 | 14 / 14 | +0% |  | ×1.25 |
 | 決着斬り <br><small>striker_basic_finishing_slash</small> | 初期・コモン（default専用） | アタック | 3 | 単体7、乗勢4: 単体7 | 10.5 / 21 | -50% ▲ | 終撃 | ×1.43 |
 | 双掌打 <br><small>striker_basic_twin_palm</small> | 初期・コモン（striker_shion専用） | アタック | 3 | 単体6×2 | 13.3 / 21 | -37% ▲ | 終撃 | ×1.33 |
-| 攻めの呼吸 <br><small>striker_common_offensive_breath</small> | 報酬・コモン（default専用） | スキル | 0 | 2枚引く、喪失 | 4 / 4 | +0% |  | ×1.50 |
+| 攻めの呼吸 <br><small>striker_common_offensive_breath</small> | 報酬・コモン（default専用） | スキル | 0 | — | 0 / 4 | -100% ▲ | 手札のAttack1枚に双究 | — |
 | 先駆け <br><small>striker_common_step_in</small> | 報酬・コモン | アタック | 0 | 単体4 | 4 / 4 | +0% |  | ×1.25 |
-| 受け身 <br><small>striker_common_ukemi</small> | 報酬・コモン | スキル | 0 | ブロック2、ワイルド | 4.3 / 4 | +8% |  | ×1.27 |
+| 受け身 <br><small>striker_common_ukemi</small> | 報酬・コモン | スキル | 0 | ブロック2、ワイルド | 4.3 / 4 | +8% |  | ×1.08 |
 | 流転の構え <br><small>striker_phase_flowing_stance</small> | 報酬・コモン | スキル | 0 | — | 0 / 4 | -100% ▲ | 位相を反転 | — |
-| 紅蓮抜刀 <br><small>striker_sera_crimson_draw</small> | 報酬・コモン（default専用） | アタック | 0 | 単体3、乗勢2: 1枚引く | 4.5 / 4 | +13% △ |  | ×1.22 |
-| 鞘鳴り <br><small>striker_sera_ext_scabbard_ring</small> | 報酬・コモン | スキル | 0 | ブロック2、ワイルド | 4.3 / 4 | +8% |  | ×1.27 |
+| 紅蓮抜刀 <br><small>striker_sera_crimson_draw</small> | 報酬・コモン（default専用） | アタック | 0 | 単体3、乗勢2: 2枚引く | 6 / 4 | +50% ▲ |  | ×1.17 |
+| 鞘鳴り <br><small>striker_sera_ext_scabbard_ring</small> | 報酬・コモン | スキル | 0 | ワイルド | 2 / 4 | -50% ▲ | 自身にhandCostReduction1 | ×0.00 |
 | 連牙 <br><small>striker_common_chain_fang</small> | 報酬・コモン | アタック | 1 | 単体3×2 | 6.7 / 7 | -5% |  | ×1.33 |
 | 昇破 <br><small>striker_common_rising_break</small> | 報酬・コモン | スキル | 1 | ブロック6 | 7 / 7 | +0% |  | ×1.33 |
 | 烈火の踏み込み <br><small>striker_phase_blazing_step</small> | 報酬・コモン | アタック | 1 | 単体5 | 5 / 7 | -29% ▲ | 位相を動に | ×1.60 |
 | 静の太刀 <br><small>striker_phase_calm_blade</small> | 報酬・コモン | アタック | 1 | 単体7 | 7 / 7 | +0% | 位相を静に | ×1.43 |
 | 静水の構え <br><small>striker_phase_calm_form</small> | 報酬・コモン | スキル | 1 | ブロック5 | 5.8 / 7 | -17% △ | 位相を静に | ×1.60 |
-| 研ぎ澄まし <br><small>striker_phase_honing</small> | 報酬・コモン | スキル | 1 | — | 0 / 7 | -100% ▲ | 手札のAttack1枚に双究 | — |
+| 研ぎ澄まし <br><small>striker_phase_honing</small> | 報酬・コモン | スキル | 1 | — | 0 / 7 | -100% ▲ | 手札のAttack2枚に双究 | — |
 | 奔流の構え <br><small>striker_phase_motion_form</small> | 報酬・コモン | スキル | 1 | 1枚引く | 3 / 7 | -57% ▲ | 位相を動に | ×1.75 |
 | 鎮めの一喝 <br><small>striker_phase_quelling_shout</small> | 報酬・コモン | スキル | 1 | 脱力1、ブロック4 | 6.7 / 7 | -5% |  | ×1.18 |
 | 返し刃 <br><small>striker_phase_return_edge</small> | 報酬・コモン | アタック | 1 | 単体6 | 6 / 7 | -14% △ | 位相を反転 | ×1.50 |
-| 残光閃 <br><small>striker_sera_ext_afterglow_flash</small> | 報酬・コモン | アタック | 1 | 単体5 | 5 / 7 | -29% ▲ | 乗勢3: 自身に残光1 | ×1.40 |
+| 残光閃 <br><small>striker_sera_ext_afterglow_flash</small> | 報酬・コモン | アタック | 1 | 単体5 | 5 / 7 | -29% ▲ | 乗勢3: 自身に残光1 | ×1.00 |
+| 転息 <br><small>striker_shion_breath_shift</small> | 報酬・コモン（striker_shion専用） | スキル | 1 | ブロック6 | 7 / 7 | +0% | 位相を反転 | ×1.33 |
 | 双気掌 <br><small>striker_shion_twin_qi_palm</small> | 報酬・コモン（striker_shion専用） | アタック | 1 | 単体3×2 | 6.7 / 7 | -5% | 位相を反転 | ×1.33 |
 | 備えの型 <br><small>striker_common_guard_form</small> | 報酬・コモン | スキル | 2 | ブロック 守備力×2 | 14 / 14 | +0% |  | ×1.25 |
+| 静動の理 <br><small>striker_phase_principle</small> | 報酬・レア | スキル | 1 | — | 0 / 8.8 | -100% ▲ | 位相を反転、手札のAttack1枚に双究 | — |
 | 残心 <br><small>striker_rare_composure</small> | 報酬・レア（default専用） | アタック | 1 | 単体2×3、ブロック2 | 9.4 / 8.8 | +7% |  | ×1.25 |
-| 回転斬り <br><small>striker_rare_spinning_slash</small> | 報酬・レア | アタック | 1 | 全体6 | 8 / 8.8 | -9% |  | ×1.33 |
+| 闘志 <br><small>striker_rare_fighting_spirit</small> | 報酬・レア | パワー | 1 | — | 0 / 8.8 | （パワー） | 自身に筋力1 | — |
+| 回転斬り <br><small>striker_rare_spinning_slash</small> | 報酬・レア | アタック | 1 | 全体7 | 9.3 / 8.8 | +7% |  | ×1.29 |
 | 断ち割り <br><small>striker_rare_sunder</small> | 報酬・レア | スキル | 1 | ブロック8 | 9.3 / 8.8 | +7% |  | ×1.25 |
+| 納刀 <br><small>striker_sera_ext_sheathing</small> | 報酬・レア | スキル | 1 | ブロック6、乗勢3: 1枚引く | 8.5 / 8.8 | -3% |  | ×1.27 |
 | 燕返し <br><small>striker_sera_ext_swallow_return</small> | 報酬・レア | アタック | 1 | 単体3×2、乗勢4: 単体3 | 8.2 / 8.8 | -7% |  | ×1.33 |
 | 朧残光 <br><small>striker_sera_hazy_afterglow</small> | 報酬・レア（default専用） | スキル | 1 | 喪失 | -2 / 8.8 | -123% ▲ | 自身に残光1 | — |
-| 静動一如 <br><small>striker_shion_still_motion</small> | 報酬・レア（striker_shion専用） | スキル | 1 | ブロック6 | 7 / 8.8 | -20% △ | 手札のAttack1枚に双究 | ×1.50 |
+| 静動一如 <br><small>striker_shion_still_motion</small> | 報酬・レア（striker_shion専用） | スキル | 1 | — | 0 / 8.8 | -100% ▲ | 手札の1枚にundefined、位相を静に | — |
+| 旋風脚 <br><small>striker_shion_whirlwind_kick</small> | 報酬・レア（striker_shion専用） | アタック | 1 | 全体6 | 8 / 8.8 | -9% | 位相を動に | ×1.33 |
+| 怒涛 <br><small>striker_phase_surge</small> | 報酬・レア | アタック | 2 | 単体14 | 14 / 17.5 | -20% △ | キーワード bipolar | ×1.29 |
 | 迎え撃ち <br><small>striker_rare_meet_head_on</small> | 報酬・レア | スキル | 2 | 単体5、ブロック10 | 16.7 / 17.5 | -5% |  | ×1.27 |
-| 刻み上げ <br><small>striker_rare_rising_flurry</small> | 報酬・レア | アタック | 2 | 単体17 | 17 / 17.5 | -3% |  | ×1.24 |
+| 刻み上げ <br><small>striker_rare_rising_flurry</small> | 報酬・レア | アタック | 2 | 単体17 | 17 / 17.5 | -3% | キーワード wait | ×1.24 |
 | 刃風 <br><small>striker_sera_ext_blade_gale</small> | 報酬・レア | アタック | 2 | 全体7 | 9.3 / 17.5 | -47% ▲ | 終撃 | ×1.43 |
-| 収束斬 <br><small>striker_rare_converging_slash</small> | 報酬・レア | アタック | 3 | 単体16、乗勢4: 単体10 | 21 / 26.3 | -20% △ | 終撃 | ×1.26 |
+| 収束斬 <br><small>striker_rare_converging_slash</small> | 報酬・レア | アタック | 3 | 単体16、乗勢3: 単体10 | 21 / 26.3 | -20% △ | 終撃 | ×1.26 |
 | 闘気循環 <br><small>striker_epic_battle_breath</small> | 報酬・エピック | スキル | 0 | 3枚引く | 9 / 6 | +50% ▲ | 1枚除外 | ×1.00 |
+| 陰陽流転 <br><small>striker_phase_yin_yang</small> | 報酬・エピック | スキル | 1 | エナジー+1、1枚引く | 10 / 10.5 | -5% | 位相を反転 | ×1.30 |
 | 乱舞終式 <br><small>striker_epic_dance_finale</small> | 報酬・エピック | パワー | 2 | — | 0 / 21 | （パワー） | 自身に筋力2 | — |
-| 型写し <br><small>striker_epic_form_copy</small> | 報酬・エピック（default専用） | アタック | 2 | ランダム5×3 | 19.6 / 21 | -7% |  | ×1.20 |
-| 光芒一閃 <br><small>striker_sera_ext_radiant_flash</small> | 報酬・エピック | アタック | 2 | 単体14 | 14 / 21 | -33% ▲ | 乗勢4: 自身に残光1 | ×1.29 |
+| 型写し <br><small>striker_epic_form_copy</small> | 報酬・エピック（default専用） | スキル | 2 | 2枚引く | 6 / 21 | -71% ▲ | 再演 | ×1.50 |
+| 光芒一閃 <br><small>striker_sera_ext_radiant_flash</small> | 報酬・エピック | アタック | 2 | 単体14 | 14 / 21 | -33% ▲ | 乗勢3: 自身に残光1 | ×1.29 |
+| 明鏡止水 <br><small>striker_shion_clear_mirror</small> | 報酬・エピック（striker_shion専用） | スキル | 2 | ブロック14 | 16.3 / 21 | -22% △ | 位相を静に、手札のAttack1枚に双究 | ×1.29 |
 | 天地返し <br><small>striker_shion_heaven_earth</small> | 報酬・エピック（striker_shion専用） | アタック | 2 | 全体10 | 13.3 / 21 | -37% ▲ | 位相を動に、キーワード superwild | ×2.00 |
-| 一閃終幕 <br><small>striker_epic_flash_finale</small> | 報酬・エピック | アタック | 3 | 単体32 | 32 / 31.5 | +2% |  | ×1.13 |
-| 百裂打ち <br><small>striker_epic_hundred_blows</small> | 報酬・エピック | アタック | 3 | 単体4×6 | 30 / 31.5 | -5% |  | ×1.25 |
-| 不動の構え <br><small>striker_epic_immovable</small> | 報酬・エピック | スキル | 3 | ブロック27 | 31.5 / 31.5 | +0% | キーワード wait | ×1.26 |
-| 残光乱れ咲き <br><small>striker_sera_afterglow_bloom</small> | 報酬・エピック（default専用） | アタック | 3 | 全体8、乗勢4: 全体8 | 16 / 31.5 | -49% ▲ | 終撃 | ×1.25 |
+| 一閃終幕 <br><small>striker_epic_flash_finale</small> | 報酬・エピック | アタック | 3 | 単体32 | 32 / 31.5 | +2% | 位相を動に、終撃 | ×1.13 |
+| 百裂打ち <br><small>striker_epic_hundred_blows</small> | 報酬・エピック | アタック | 3 | 単体4×5 | 25 / 31.5 | -21% △ |  | ×1.50 |
+| 不動の構え <br><small>striker_epic_immovable</small> | 報酬・エピック | スキル | 3 | ブロック27 | 31.5 / 31.5 | +0% | 自身にresistance1、キーワード wait | ×1.26 |
+| 乱れ咲き <br><small>striker_sera_afterglow_bloom</small> | 報酬・エピック（default専用） | アタック | 3 | 全体10、乗勢3: エナジー+3 | 23.8 / 31.5 | -24% △ | 終撃 | ×1.17 |
 | 残光の舞 <br><small>striker_sera_ext_afterglow_dance</small> | 報酬・エピック | パワー | 3 | — | 0 / 31.5 | （パワー） | [OnTurnStart] 自身に残光1 | — |
 
 ## ガーディアン（17 枚）
@@ -153,11 +161,11 @@
 | 露払い <br><small>universal_rare_sweep</small> | 報酬・レア | アタック | 2 | 全体13 | 17.3 / 17.5 | -1% |  | ×1.23 |
 | 三段突き <br><small>universal_rare_triple_thrust</small> | 報酬・レア | アタック | 2 | 単体5×3 | 17.6 / 17.5 | +1% |  | ×1.20 |
 | 鉄壁 <br><small>universal_rare_iron_wall</small> | 報酬・レア | スキル | 3 | ブロック22 | 25.7 / 26.3 | -2% |  | ×1.27 |
-| 自由連結 <br><small>universal_epic_free_link</small> | 報酬・エピック | スキル | 1 | ブロック6 | 7 / 10.5 | -33% ▲ | キーワード superwild | ×1.67 |
+| 再構成 <br><small>universal_epic_reconstruction</small> | 報酬・エピック | スキル | 0 | 喪失 | -2 / 6 | -133% ▲ | 捨札から回収 | — |
+| 自由連結 <br><small>universal_epic_free_link</small> | 報酬・エピック | スキル | 1 | 1枚引く | 3 / 10.5 | -71% ▲ | キーワード superwild | ×2.00 |
 | 一息 <br><small>universal_epic_second_wind</small> | 報酬・エピック | スキル | 1 | エナジー+2、喪失 | 12 / 10.5 | +14% △ |  | ×1.25 |
 | 突破口 <br><small>universal_epic_breakthrough</small> | 報酬・エピック | アタック | 2 | 単体15、脆弱3 | 21 / 21 | +0% |  | ×1.29 |
 | 要塞の構え <br><small>universal_epic_fortress_stance</small> | 報酬・エピック | スキル | 2 | ブロック 守備力×3 | 21 / 21 | +0% |  | ×1.33 |
-| 再構成 <br><small>universal_epic_reconstruction</small> | 報酬・エピック | スキル | 2 | 喪失 | -2 / 21 | -110% ▲ | 捨札から回収 | — |
 | 旋風斬 <br><small>universal_epic_whirlwind</small> | 報酬・エピック | アタック | 2 | 全体15 | 20 / 21 | -5% |  | ×1.27 |
 | 渾身の一撃 <br><small>universal_epic_all_in</small> | 報酬・エピック | アタック | 3 | 単体 攻撃力×4.5 | 31.5 / 31.5 | +0% |  | ×1.33 |
 | 総力防御 <br><small>universal_epic_total_defense</small> | 報酬・エピック | スキル | 3 | ブロック18、喪失 | 19 / 31.5 | -40% ▲ | 自身にresistance1 | ×1.37 |
@@ -168,6 +176,7 @@
 
 | カード | クラス | レア度 | コスト | 数値効果 | ずれ |
 |---|---|---|---|---|---|
+| 紅蓮抜刀 | ストライカー | コモン | 0 | 単体3、乗勢2: 2枚引く | +50% |
 
 ## コスト帯の傾向（アタック・ブロックのカード数）
 
@@ -177,7 +186,7 @@
 
 | クラス | 0 コスト | 1 コスト | 2 コスト | 3 コスト | 4 以上 |
 |---|---|---|---|---|---|
-| ストライカー | 4 | 11 | 8 | 6 | 0 |
+| ストライカー | 4 | 12 | 8 | 6 | 0 |
 | ガーディアン | 0 | 4 | 1 | 0 | 0 |
 | タクティシャン | 1 | 1 | 2 | 1 | 0 |
 | エンハンサー | 0 | 1 | 0 | 0 | 0 |
@@ -187,9 +196,9 @@
 
 | クラス | 0 コスト | 1 コスト | 2 コスト | 3 コスト | 4 以上 |
 |---|---|---|---|---|---|
-| ストライカー | 2 | 9 | 3 | 1 | 0 |
+| ストライカー | 1 | 10 | 4 | 1 | 0 |
 | ガーディアン | 3 | 6 | 1 | 1 | 0 |
 | タクティシャン | 0 | 2 | 3 | 1 | 0 |
 | エンハンサー | 2 | 3 | 1 | 0 | 0 |
-| ユニバーサル | 2 | 5 | 2 | 2 | 0 |
+| ユニバーサル | 2 | 4 | 2 | 2 | 0 |
 

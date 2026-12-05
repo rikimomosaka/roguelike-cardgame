@@ -1,0 +1,41 @@
+{
+  "id": "striker_rare_fighting_spirit",
+  "code": "SXWRP01",
+  "name": "闘志",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-05T00:00:00Z",
+      "label": "ストライカー汎用（定数の不足分）",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Power",
+        "cost": 1,
+        "upgradedCost": 0,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "strength",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "strength",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  ]
+}
