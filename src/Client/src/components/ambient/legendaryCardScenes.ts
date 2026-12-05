@@ -94,6 +94,34 @@ const BY_CARD: Readonly<Record<string, CardScene>> = {
       { kind: 'mote', count: 16, area: { x: 8, y: 14, w: 96, h: 120 }, colors: ['#fff2b0', '#ffd866'], duration: 9, opacity: 0.8 },
     ],
   },
+  // 緋天一閃（セラ専用）: 紅い月が脈打ち、三日月の斬撃がゆらめく。紅い花びらが舞い落ちる。
+  striker_sera_legend_crimson_heaven: {
+    glows: [
+      { x: 68, y: 24, r: 30, color: '#ff4a5a', min: 0.12, max: 0.42, period: 5, style: 'pulse' },
+      { x: 26, y: 78, r: 22, ry: 56, color: '#ff6a8a', min: 0.14, max: 0.5, period: 2.4 },
+      { x: 60, y: 84, r: 26, color: '#ffd0d8', min: 0.04, max: 0.2, period: 4, delay: -2, style: 'pulse' },
+    ],
+    particles: [
+      { kind: 'leaf', count: 9, area: { x: 30, y: -6, w: 110, h: 60 }, colors: ['#ff5a6a', '#d92a44', '#ff8a9a'], duration: 7, opacity: 0.95 },
+      { kind: 'sparkle', count: 9, area: { x: 12, y: 30, w: 30, h: 100 }, colors: ['#ffe0e6', '#ff9ab0'], duration: 3, opacity: 0.95 },
+      { kind: 'ember', count: 8, area: { x: 10, y: 110, w: 60, h: 36 }, colors: ['#ffd0d8', '#ff7a8a'], duration: 5, opacity: 0.8 },
+    ],
+  },
+  // 双龍天翔（シオン専用）: 左の水の龍は静かに脈打ち、右の炎の龍は火のようにゆらぐ。火の粉と水の粒が舞う。
+  striker_shion_legend_two_heavens: {
+    glows: [
+      { x: 30, y: 28, r: 32, color: '#6ad0ff', min: 0.12, max: 0.42, period: 5.5, style: 'pulse' },
+      { x: 88, y: 32, r: 30, color: '#ff8a3a', min: 0.14, max: 0.5, period: 2.3 },
+      { x: 40, y: 64, r: 14, color: '#ffb060', min: 0.14, max: 0.5, period: 1.8, delay: -0.7 },
+      { x: 78, y: 122, r: 34, ry: 26, color: '#ff7a3a', min: 0.08, max: 0.34, period: 2.7, delay: -1.3 },
+      { x: 30, y: 120, r: 30, ry: 24, color: '#5ac0ff', min: 0.08, max: 0.3, period: 5.5, delay: -2.5, style: 'pulse' },
+    ],
+    particles: [
+      { kind: 'ember', count: 16, area: { x: 56, y: 60, w: 50, h: 80 }, colors: ['#fff0b0', '#ffc27a', '#ff8a4a'], duration: 4.5, opacity: 0.95 },
+      { kind: 'mote', count: 12, area: { x: 6, y: 20, w: 48, h: 110 }, colors: ['#d6f4ff', '#8adcff'], duration: 7, opacity: 0.85 },
+      { kind: 'sparkle', count: 6, area: { x: 10, y: 8, w: 40, h: 40 }, colors: ['#e6faff'], duration: 4, opacity: 0.9 },
+    ],
+  },
   // 神算鬼謀: 盤が緑に光り、星座がまたたく。盤から光の粒が立ちのぼり、地上の焚き火がゆらぐ。
   tactician_legend_stratagem: {
     glows: [

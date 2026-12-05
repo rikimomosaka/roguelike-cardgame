@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using RoguelikeCardGame.Core.Battle;
@@ -49,9 +51,19 @@ public sealed class RunStartService
         string accountId,
         CancellationToken ct) => StartAsync(accountId, "default", ct);
 
+    public Task<(RunState state, DungeonMap map)> StartAsync(
+        string accountId,
+        string characterId,
+        CancellationToken ct) => StartAsync(accountId, characterId, startingDeck: null, ct);
+
+    /// <summary>
+    /// startingDeck を渡すと、キャラクターの初期デッキの代わりにそのカードで始める
+    /// （カードのテストプレイ用。<see cref="PlaytestRun"/>）。
+    /// </summary>
     public async Task<(RunState state, DungeonMap map)> StartAsync(
         string accountId,
         string characterId,
+        IReadOnlyList<string>? startingDeck,
         CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(characterId))
@@ -108,6 +120,21 @@ public sealed class RunStartService
             encounterQueueElite: queueElite,
             encounterQueueBoss: queueBoss,
             nowUtc: _now());
+        if (startingDeck is not null)
+        {
+            var missing = startingDeck.FirstOrDefault(id => !catalog.TryGetCard(id, out _));
+            if (missing is not null)
+                throw new ArgumentException($"Card '{missing}' was not found.", nameof(startingDeck));
+            var deck = ImmutableArray.CreateRange(startingDeck.Select(id => new RoguelikeCardGame.Core.Cards.CardInstance(id, false)));
+            var seen = ImmutableArray.CreateRange(startingDeck.Distinct());
+            state = state with
+            {
+                Deck = deck,
+                SeenCardBaseIds = seen,
+                PartyMembers = ImmutableArray.CreateRange(state.PartyMembers.Select((member, index) =>
+                    index == 0 ? member with { Deck = deck, SeenCardBaseIds = seen } : member)),
+            };
+        }
 
         // Phase 7: 層開始レリック選択はスタートマスを踏んだ時のイベントとして発動する。
         // ここでは生成せず、ActStartController.Enter が生成を担当する。

@@ -46,6 +46,8 @@ export default defineConfig({
         // A distinct environment keeps local data-local/dev-overrides out of E2E.
         ASPNETCORE_ENVIRONMENT: 'E2E',
         DataStorage__RootDirectory: e2eDataDirectory,
+        // カードのテストプレイ（開発用の入口）を E2E でも使えるようにする（既定は無効）。
+        Playtest__Enabled: 'true',
       },
     },
     {

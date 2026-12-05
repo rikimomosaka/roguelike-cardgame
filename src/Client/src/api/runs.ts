@@ -23,6 +23,18 @@ export async function startNewRun(
   })
 }
 
+/** カードのテストプレイ（開発用）の案内。開発サーバーだけ enabled になる。 */
+export type PlaytestInfo = { enabled: boolean; characterId: string | null; deck: string[] }
+
+export async function getPlaytestInfo(accountId: string): Promise<PlaytestInfo> {
+  return await apiRequest<PlaytestInfo>('GET', '/runs/playtest', { accountId })
+}
+
+/** テストプレイ用のキャラクターと初期デッキで、ランを最初から始める（進行中のランは上書きされる）。 */
+export async function startPlaytestRun(accountId: string): Promise<RunSnapshotDto> {
+  return await apiRequest<RunSnapshotDto>('POST', '/runs/playtest', { accountId })
+}
+
 /** 移動後のランの状態を返す（古いサーバーで応答が空なら null。その時は呼び出し側で取り直す）。 */
 export async function moveToNode(
   accountId: string,

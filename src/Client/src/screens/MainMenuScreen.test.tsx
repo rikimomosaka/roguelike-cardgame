@@ -121,7 +121,8 @@ describe('MainMenuScreen', () => {
     renderScreen({ onPickCharacter })
     fireEvent.click(await screen.findByRole('button', { name: 'ソロ' }))
     expect(onPickCharacter).toHaveBeenCalledWith(false)
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    // ランを始める問い合わせはしない（進行中のランの確認と、テストプレイが使えるかの確認だけ）。
+    expect(fetchMock.mock.calls.every(([, init]) => (init?.method ?? 'GET') === 'GET')).toBe(true)
   })
 
   it('進行中ランのAct・HP・ゴールド・デッキ情報を表示する', async () => {
@@ -233,5 +234,30 @@ describe('MainMenuScreen 図鑑ボタン', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: '図鑑' }))
     expect(onAchievements).toHaveBeenCalled()
+  })
+
+  it('テストプレイの入口は、サーバーが使えると答えた時だけ出て、押すとテスト用のランを始める', async () => {
+    const snapshot = { run: { characterId: 'tutorial_tsukasa' } } as unknown as RunSnapshotDto
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith('/runs/playtest')) {
+        return init?.method === 'POST'
+          ? new Response(JSON.stringify(snapshot), { status: 200, headers: { 'Content-Type': 'application/json' } })
+          : new Response(JSON.stringify({ enabled: true, characterId: 'tutorial_tsukasa', deck: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+      }
+      return new Response(null, { status: 204 })
+    })
+    const onStartRun = vi.fn()
+    renderScreen({ onStartRun })
+    fireEvent.click(await screen.findByRole('button', { name: /テストプレイ/ }))
+    await waitFor(() => expect(onStartRun).toHaveBeenCalledWith(snapshot))
+  })
+
+  it('テストプレイが使えないサーバーでは、入口を出さない', async () => {
+    fetchMock.mockImplementation(async (url: string) => String(url).endsWith('/runs/playtest')
+      ? new Response(JSON.stringify({ enabled: false, characterId: null, deck: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+      : new Response(null, { status: 204 }))
+    renderScreen()
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/runs/playtest'))).toBe(true))
+    expect(screen.queryByRole('button', { name: /テストプレイ/ })).toBeNull()
   })
 })

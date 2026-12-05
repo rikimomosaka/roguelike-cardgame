@@ -1,0 +1,63 @@
+import { expect, test } from '@playwright/test'
+import { createAccountAndOpenMenu } from './account'
+import type { Page, Response } from '@playwright/test'
+
+test.setTimeout(120_000)
+
+function isBattleAction(response: Response, action: 'start' | 'play-card' | 'set-ready' | 'end-turn') {
+  const url = new URL(response.url())
+  return response.request().method() === 'POST' && url.pathname === `/api/v1/runs/current/battle/${action}`
+}
+
+async function waitForPlayerInput(page: Page) {
+  await expect(page.getByRole('button', { name: 'READY' })).toBeEnabled({ timeout: 30_000 })
+}
+
+// テストプレイ（開発用の入口）: 歌言つかさ + レジェンダリー全部入りのデッキでランを始め、
+// 戦闘でレジェンダリーカードを使うと、効果の前にカットインが入る。
+test('the playtest run starts with every legendary card, and playing one shows the legendary cut-in first', async ({ page }) => {
+  await page.goto('/')
+  await createAccountAndOpenMenu(page, 'playtest-e2e')
+  await page.getByRole('button', { name: /テストプレイ/ }).click()
+
+  await page.locator('[data-start-entry="true"]').click({ force: true })
+  const relicDialog = page.getByRole('dialog', { name: 'レリックを選ぶ' })
+  await expect(relicDialog).toBeVisible()
+  await relicDialog.locator('button[aria-pressed]').first().click()
+  await relicDialog.getByRole('button', { name: '決定' }).click()
+
+  const firstFight = page.locator('[data-selectable="true"]').first()
+  await expect(firstFight).toBeVisible()
+  const startResponsePromise = page.waitForResponse(response => isBattleAction(response, 'start'))
+  await firstFight.click({ force: true })
+  const start = await (await startResponsePromise).json() as {
+    state: { hand: { cardDefinitionId?: string }[]; drawPile: unknown[]; discardPile: unknown[] }
+  }
+  await expect(page.locator('.battle-screen')).toBeVisible()
+  await waitForPlayerInput(page)
+  // つかさの初期デッキ 16 枚 + レジェンダリー 7 枚。
+  expect(start.state.hand.length + start.state.drawPile.length + start.state.discardPile.length).toBe(23)
+
+  // レジェンダリーが手札に来て使えるターンまで進める。
+  const legendary = page.locator('.hand > .card.card--legendary.is-playable:not(.is-playing-hidden):not(.is-leaving)')
+  for (let turn = 0; turn < 8 && await legendary.count() === 0; turn++) {
+    const ready = page.waitForResponse(response => isBattleAction(response, 'set-ready') || isBattleAction(response, 'end-turn'))
+    await page.getByRole('button', { name: 'READY' }).click()
+    await ready
+    await waitForPlayerInput(page)
+  }
+  await expect(legendary.first()).toBeVisible()
+  const name = (await legendary.first().locator('.card__name').innerText()).replace('+', '')
+
+  await legendary.first().click()
+  // 効果の前に、カードが主役のカットインが入る（金色の名前と LEGENDARY の文字）。
+  const cutin = page.locator('.legend-cutin')
+  await expect(cutin).toBeVisible()
+  await expect(cutin.locator('.legend-cutin__kind')).toHaveText('LEGENDARY')
+  await expect(cutin.locator('.legend-cutin__name')).toHaveText(name)
+  await expect(cutin.locator('.legend-cutin__card .card--legendary')).toBeVisible()
+  await page.waitForTimeout(900)
+  await page.screenshot({ path: 'test-results/legend-cutin.png' })
+  // 終わると消えて、戦闘が続く。
+  await expect(cutin).toBeHidden({ timeout: 10_000 })
+})

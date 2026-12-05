@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getCurrentRun } from '../api/runs'
+import { getCurrentRun, getPlaytestInfo, startPlaytestRun } from '../api/runs'
 import { declineTutorial, getTutorialStatus } from '../api/tutorial'
 import type { RunSnapshotDto } from '../api/types'
 import { Button } from '../components/Button'
@@ -41,6 +41,20 @@ export function MainMenuScreen({
   const [runLookup, setRunLookup] = useState<'loading' | 'ready' | 'error'>('loading')
   const [transitioning, setTransitioning] = useState(false)
   const dialogue = useDialogue()
+  // カードのテストプレイ（開発サーバーだけ）。使えるサーバーの時だけ、端に入口を出す。
+  const [playtestAvailable, setPlaytestAvailable] = useState(false)
+  async function handlePlaytest() {
+    if (!accountId || transitioning) return
+    if (snapshot && !window.confirm('進行中のランを捨てて、テストプレイ用のデッキで最初から始めます。よろしいですか？')) return
+    setTransitioning(true)
+    try {
+      await onStartRun?.(await startPlaytestRun(accountId))
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : 'テストプレイを始められませんでした。')
+    } finally {
+      setTransitioning(false)
+    }
+  }
   const { names: characterNames } = useCharacterCatalog()
 
   // 初回ログイン: まだ答えていないアカウントには「戦い方を教えようか？」と聞く（docs/proposed-tutorial-script.md §6.6）。
@@ -76,6 +90,10 @@ export function MainMenuScreen({
         setRunLookup('ready')
       })
       .catch(() => { if (!cancelled) setRunLookup('error') })
+      // 進行中のランを確かめた後で、テストプレイが使えるサーバーかを確かめる。
+      .then(() => getPlaytestInfo(accountId))
+      .then(info => { if (!cancelled) setPlaytestAvailable(info.enabled) })
+      .catch(() => { /* 古いサーバー・共有用のサーバーでは入口を出さない */ })
     return () => { cancelled = true }
   }, [accountId])
 
@@ -204,6 +222,11 @@ export function MainMenuScreen({
       <div className="main-menu__footer">
         <span className="main-menu__footer-version">v0.8.0 · PHASE 08</span>
         <span className="main-menu__footer-actions">
+          {playtestAvailable && (
+            <button type="button" className="main-menu__logout" onClick={() => void handlePlaytest()}>
+              テストプレイ<span aria-hidden="true"> ▸</span>
+            </button>
+          )}
           {onTutorial && (
             <button type="button" className="main-menu__logout" onClick={onTutorial}>
               チュートリアル<span aria-hidden="true"> ▸</span>

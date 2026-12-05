@@ -69,6 +69,7 @@ import {
   panForBattleSlot,
   selectBattleSoundRecipe,
   selectCharacterSkillSound,
+  selectLegendaryCardSound,
   useAudio,
   type CharacterSoundClass,
 } from '../audio'
@@ -114,6 +115,9 @@ import {
   type ActorPhaseDemo,
 } from './battleScreen/PhaseMarks'
 import { characterSkillCutinDurationMs } from './battleScreen/characterSkillCutinPresentation'
+import { LegendaryCardCutin, type LegendaryCardBurst } from './battleScreen/LegendaryCardCutin'
+import { legendaryCardCutinDurationMs, shouldShowLegendaryCutin } from './battleScreen/legendaryCardCutinPresentation'
+import { cardDisplay } from '../components/cardDisplay'
 import {
   formatComboDescription,
   formatMaxComboThisTurn,
@@ -2606,6 +2610,29 @@ export function BattleScreen({
   useEffect(() => () => {
     if (skillBurstTimerRef.current !== null) window.clearTimeout(skillBurstTimerRef.current)
   }, [])
+  // レジェンダリーカードのカットイン。戦闘ごと・同じカードごとに最初の 1 回だけ出す（見せたカードを覚えておく）。
+  const [legendaryBurst, setLegendaryBurst] = useState<LegendaryCardBurst | null>(null)
+  const legendaryShownRef = useRef(new Set<string>())
+  const legendaryBurstSequenceRef = useRef(0)
+  const legendaryBurstTimerRef = useRef<number | null>(null)
+  const showLegendaryCardBurst = useCallback((
+    card: Omit<LegendaryCardBurst, 'id' | 'durationMs'>,
+    playbackSpeed = 1,
+    motionEnabled = true,
+  ): number => {
+    if (legendaryBurstTimerRef.current !== null) window.clearTimeout(legendaryBurstTimerRef.current)
+    const id = ++legendaryBurstSequenceRef.current
+    const durationMs = legendaryCardCutinDurationMs(playbackSpeed, motionEnabled)
+    setLegendaryBurst({ ...card, id, durationMs })
+    legendaryBurstTimerRef.current = window.setTimeout(() => {
+      legendaryBurstTimerRef.current = null
+      setLegendaryBurst(current => current?.id === id ? null : current)
+    }, durationMs)
+    return durationMs
+  }, [])
+  useEffect(() => () => {
+    if (legendaryBurstTimerRef.current !== null) window.clearTimeout(legendaryBurstTimerRef.current)
+  }, [])
   // resolvedRef は finalize 後の二重呼び出しを抑止するためのラッチ。
   const resolvedRef = useRef(false)
   // Why: hand から消えたカードを exit アニメーション中だけ残しておくバッファ。
@@ -3505,6 +3532,31 @@ export function BattleScreen({
           }
         }
 
+        // 新しい戦闘が始まったら、レジェンダリーのカットインを「まだ見せていない」に戻す。
+        if (ev.kind === 'BattleStart') legendaryShownRef.current.clear()
+        if (ev.kind === 'PlayCard'
+            && shouldShowLegendaryCutin(legendaryShownRef.current, ev.cardId, ev.cardId ? cardCatalog?.[ev.cardId]?.rarity : undefined)) {
+          // レジェンダリーカードは、効果が出る前にカットインを差し込む（同じカードは戦闘中 1 回だけ）。
+          const legendId = ev.cardId!
+          const disp = cardDisplay(legendId, cardCatalog)
+          const legendDurationMs = showLegendaryCardBurst({
+            cardId: legendId,
+            name: disp.name,
+            cost: disp.cost,
+            type: disp.type,
+            rarity: disp.rarity,
+            poolClass: disp.poolClass,
+            description: disp.description,
+            upgraded: false,
+          }, playbackSpeed, effectiveMotionLevel !== 'off')
+          const legendClass = toCharacterSoundClass(disp.poolClass ?? undefined)
+          void playLayeredSe(selectLegendaryCardSound(legendClass, `legend:${ev.order}`))
+          await sleep(legendDurationMs)
+          if (isCancelled()) {
+            clearTransientPresentation()
+            return
+          }
+        }
         if (ev.kind === 'PlayCard') {
           // Current responses carry the exact reset-before-Finisher value.
           // Legacy responses still receive the required first-tier sound.
@@ -4522,6 +4574,7 @@ export function BattleScreen({
       snapshot.run.characterId,
       showActionLabel,
       showCharacterSkillBurst,
+      showLegendaryCardBurst,
       showSlotAura,
       state,
       showBanner,
@@ -6252,6 +6305,9 @@ export function BattleScreen({
       )}
       {characterSkillBurst ? (
         <CharacterSkillCutin burst={characterSkillBurst} />
+      ) : null}
+      {legendaryBurst ? (
+        <LegendaryCardCutin key={legendaryBurst.id} burst={legendaryBurst} />
       ) : null}
       {/* Cards moved to exhaust by random/all/choose effects share one fixed,
           viewport-centred animation. Their source position no longer depends

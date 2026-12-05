@@ -9,7 +9,13 @@ import fs from 'node:fs'
 const BASE = 'pixel art full-bleed illustration for a legendary fantasy trading card, tall vertical portrait composition, epic scale, the main subject in the upper middle, rich detailed background filling the whole image, dramatic lighting, no text, no border, no frame'
 const NO_PEOPLE = 'no people, no characters, no faces'
 
+// 専用カードは本人を描く（顔絵を参照に渡す）。
+const SERA_REF = 'src/Client/public/assets/portraits/default.png::the swordswoman character design (silver hair, red ribbon ponytail, red and black coat, katana)'
+const SHION_REF = 'src/Client/public/assets/portraits/striker_shion.png::the martial artist character design (black hair with red and blue streaks, white and blue outfit, wrapped fists)'
+
 const jobs = {
+  striker_sera_legend_crimson_heaven: { ref: SERA_REF, desc: 'a heroic silver-haired girl swordswoman with a red ribbon ponytail and a red and black coat, full body dynamic pose seen from a low angle, finishing a huge katana slash that splits the night sky with a giant crimson crescent of light, many crimson afterimages of herself trailing behind her, a huge red moon, storm of red petals, coat and ribbon flying in the wind, epic legendary key art, highly detailed' },
+  striker_shion_legend_two_heavens: { ref: SHION_REF, desc: 'a heroic boy martial artist with black hair with red and blue streaks in a white and blue outfit with wrapped fists, full body dynamic pose seen from a low angle, leaping and striking with both fists, a giant blazing red fire dragon coiling on his right and a giant calm blue water dragon coiling on his left spiraling around him into the sky, shattered temple floor, epic legendary key art, highly detailed' },
   striker_legend_peerless: `a colossal crimson sword slash cleaving a mountain peak and the clouds in two, blazing red and orange aura, flying rock shards and embers, dusk sky, ${NO_PEOPLE}`,
   guardian_legend_bastion: `a towering impregnable stone fortress tower crowned with a huge glowing cyan shield crest, a translucent teal barrier dome around it, stormy dark sky, waves crashing at its base, ${NO_PEOPLE}`,
   tactician_legend_stratagem: `a floating ancient strategy board with glowing green game pieces high above a night battlefield, green constellation lines connecting stars like a plan, scrolls and a compass drifting, ${NO_PEOPLE}`,
@@ -18,13 +24,15 @@ const jobs = {
 }
 
 const only = process.argv.slice(2)
-for (const [id, desc] of Object.entries(jobs)) {
+for (const [id, job] of Object.entries(jobs)) {
+  const desc = typeof job === 'string' ? job : job.desc
   if (only.length && !only.includes(id)) continue
   const dir = `art-work/cardart/full_${id}`
   if (fs.existsSync(dir) && fs.readdirSync(dir).length >= 4) { console.log('skip', id); continue }
   fs.mkdirSync(dir, { recursive: true })
   const args = ['tools/art-pipeline/pixellab.mjs', 'gen2', '--desc', `${BASE}, ${desc}`,
     '--w', '112', '--h', '157', '--colors', '64', '--bg', '--out', `${dir}/${id}.png`]
+  if (typeof job !== 'string' && job.ref) args.push('--ref', job.ref)
   try {
     const out = execFileSync('node', args, { encoding: 'utf8' })
     console.log(id, out.trim().split('\n').pop().slice(0, 80))

@@ -24,6 +24,7 @@ export {
   panFromStageX,
   selectBattleSoundRecipe,
   selectCharacterSkillSound,
+  selectLegendaryCardSound,
 } from './audioRecipes'
 export type {
   BattleSoundRecipeName,

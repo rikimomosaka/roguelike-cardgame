@@ -28,10 +28,13 @@ dotnet test
   小文字の `c:\...` を作業ディレクトリにすると vitest が二重ロードされ、全ファイルが
   `Cannot read properties of undefined (reading 'config')` で失敗する（コードの問題ではない）。
 - push・pull request のたびに GitHub Actions（`.github/workflows/ci.yml`）が、dotnet の全テストとクライアントの型チェック・lint・vitest・本番ビルドを流す（2026-12-05〜）。
-  lint はエラー 0 を保つ。E2E（`npx playwright test`、35 本）は CI では試験運用中で、落ちても全体は失敗にならない。画面を変えたら手元でも流す（2026-12-05 に全て通る状態へ直した）。
+  lint はエラー 0 を保つ。E2E（`npx playwright test`、36 本）は CI では試験運用中で、落ちても全体は失敗にならない。画面を変えたら手元でも流す（2026-12-05 に全て通る状態へ直した）。
   E2E で動きの量を変える時は `src/Client/e2e/motion.ts` を使う（動きの量はゲーム内の設定だけで決まり、`page.emulateMedia({ reducedMotion })` では変わらない）。
 - テストがソースファイルや CSS を読む時は、改行を LF にそろえてから比べる（Windows の新しい checkout では CRLF になり、手元だけ通るテストになる）。
 - 開発サーバーでは、`test` アカウントの図鑑だけ最初から全部開いて見える（全カードを実物で確認するため。`src/Server/appsettings.Development.json` の `Bestiary:FullyUnlockedAccountIds`。保存してある記録は書き換えない。友達に遊んでもらう共有用のサーバーには効かない。2026-12-05〜）。
+- カードのテストプレイ（2026-12-05〜）: 開発サーバーのメインメニュー右下に「テストプレイ」が出る。押すと、設定 `Playtest`（`src/Server/appsettings.Development.json`）の
+  キャラクターと初期デッキでランを最初から始める（今は歌言つかさ + つかさの初期デッキ + レジェンダリー全部。進行中のランは上書き）。
+  `Deck` にはカード ID のほか `@character`（そのキャラの初期デッキ）・`@legendary`（レジェンダリー全部）を書ける。試したいカードが変わったらここを書き換える。共有用のサーバーには出ない。
 - 開発サーバーと Server.Tests は `data-local/dev-overrides/`（git 管理外）の上書きデータを読み込む。
   上書きはエントリ全体を置き換えるので、定義に項目を追加したら上書きファイル側も更新する。
 
@@ -103,6 +106,8 @@ roguelike-cardgame/
   ラン中の能力値補正（`RunState.StatBonuses`）と次の戦闘への持ち越し（`PendingBattleEffects`）は戦闘開始時に適用する。
 - **カードの数値の基準**（2026-11-30 決定）: 標準キャラは攻撃力5・守備力4・ドロー5・エナジー3・HP80。固定はアタック7×コスト／ブロック6×コスト（0コストは4／3）、可変はコスト倍（0コストは×0.5）。カードの値の倍率計算は切り上げ。
   [docs/current-card-value-baseline.md](docs/current-card-value-baseline.md)。査定一覧は `node tools/card-value-audit.mjs > docs/card-value-audit.md`。
+- **レジェンダリーカード**（2026-12-05〜）: 全面の絵・外の縁だけの枠・光の演出・使った時のカットイン。[docs/current-art-asset-spec.md](docs/current-art-asset-spec.md) §4.5.2。
+  今ある 7 枚は入手方法なし。効果はユーザーがゲームデータ管理画面で調整したものを正式版にする。
 - `docs/current-*.md` が現行仕様の正本。`proposed-*.md` は未承認・未実装の提案。
   初期設計や実装済みの提案は `docs/archive/` に移してある（経緯の記録。現行仕様としては読まない）。
 

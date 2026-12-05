@@ -34,9 +34,11 @@ public sealed class RunsController : ControllerBase
     private readonly IHistoryRepository _history;
     private readonly IBestiaryRepository _bestiary;
     private readonly BattleSessionStore _sessions;
+    private readonly PlaytestRun _playtest;
 
-    public RunsController(IAccountRepository accounts, ISaveRepository saves, RunStartService runStart, DataCatalog data, IHistoryRepository history, IBestiaryRepository bestiary, BattleSessionStore sessions)
+    public RunsController(IAccountRepository accounts, ISaveRepository saves, RunStartService runStart, DataCatalog data, IHistoryRepository history, IBestiaryRepository bestiary, BattleSessionStore sessions, Microsoft.Extensions.Configuration.IConfiguration configuration)
     {
+        _playtest = PlaytestRun.FromConfiguration(configuration);
         _accounts = accounts;
         _saves = saves;
         _runStart = runStart;
@@ -112,6 +114,35 @@ public sealed class RunsController : ControllerBase
 
         var (state, map) = await _runStart.StartAsync(accountId, characterIds[0], ct);
         // 新規ランの保存成功後にだけ、旧ランに属する戦闘 session を破棄する。
+        _sessions.Remove(accountId);
+        return Ok(RunSnapshotDtoMapper.From(state, map, _data));
+    }
+
+    /// <summary>カードのテストプレイ（開発用）が使えるか、何で始まるか。使えない環境でも 200 で enabled: false を返す。</summary>
+    [HttpGet("playtest")]
+    public IActionResult GetPlaytest()
+    {
+        if (!_playtest.Enabled) return Ok(new PlaytestInfoDto(false, null, Array.Empty<string>()));
+        return Ok(new PlaytestInfoDto(true, _playtest.CharacterId, _playtest.ResolveDeck(_data)));
+    }
+
+    /// <summary>
+    /// カードのテストプレイを始める（開発用）。設定 Playtest のキャラクターと初期デッキで、通常のランを最初から始める
+    /// （進行中のランは上書きする）。設定で有効にしていない環境では 404。
+    /// </summary>
+    [HttpPost("playtest")]
+    public async Task<IActionResult> PostPlaytest(CancellationToken ct)
+    {
+        if (!_playtest.Enabled) return NotFound();
+        if (!TryGetAccountId(out var accountId, out var err)) return err!;
+        if (!await _accounts.ExistsAsync(accountId, ct))
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
+        if (!_data.Characters.ContainsKey(_playtest.CharacterId))
+            return Problem(
+                statusCode: StatusCodes.Status500InternalServerError,
+                title: $"Playtest character '{_playtest.CharacterId}' was not found.");
+
+        var (state, map) = await _runStart.StartAsync(accountId, _playtest.CharacterId, _playtest.ResolveDeck(_data), ct);
         _sessions.Remove(accountId);
         return Ok(RunSnapshotDtoMapper.From(state, map, _data));
     }

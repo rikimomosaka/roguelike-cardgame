@@ -1,0 +1,38 @@
+{
+  "id": "striker_sera_legend_crimson_heaven",
+  "code": "SXVLA02",
+  "name": "緋天一閃",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-05T00:00:00Z",
+      "label": "セラ専用レジェンダリーのたたき台（効果は仮。入手方法が無い間は、データ上の持ち主は付けない）",
+      "spec": {
+        "rarity": 4,
+        "cardType": "Attack",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 32
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 42
+          }
+        ]
+      }
+    }
+  ]
+}

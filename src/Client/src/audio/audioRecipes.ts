@@ -157,6 +157,26 @@ export function selectBattleSoundRecipe(
   }
 }
 
+/**
+ * レジェンダリーカードのカットインの音（戦技・奥義とは別の組み合わせ）。
+ * カードが輝く音（強化）と報酬のきらめきで始まり、カードが弾ける所でとどめの音とクラスの音を重ねる。
+ */
+export function selectLegendaryCardSound(
+  characterClass: CharacterSoundClass,
+  seed: string | number,
+): LayeredAudioCue {
+  return {
+    id: `legendary-card:${characterClass}`,
+    cooldownMs: 400,
+    layers: [
+      { cue: selectSe('cardUpgrade', `${seed}:shine`) },
+      { cue: scaledCue(selectSe('reward', `${seed}:gold`), 0.8), delayMs: 260 },
+      { cue: scaledCue(selectSe('finisher', `${seed}:burst`), 0.7), delayMs: 1500 },
+      { cue: scaledCue(selectSe(CLASS_ACCENT[characterClass], `${seed}:accent`), 0.6), delayMs: 1560 },
+    ],
+  }
+}
+
 /** A class accent is mixed under the common tactical/ultimate signature. */
 export function selectCharacterSkillSound(
   kind: CharacterSkillSoundKind,
