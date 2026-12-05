@@ -6,6 +6,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using RoguelikeCardGame.Core.Bestiary;
 using RoguelikeCardGame.Server.Abstractions;
@@ -31,6 +32,29 @@ public class BestiaryControllerTests : IClassFixture<TempDataFactory>
         var res = await client.PostAsJsonAsync("/api/v1/accounts", new { accountId = id });
         if (res.StatusCode != HttpStatusCode.Created && res.StatusCode != HttpStatusCode.Conflict)
             res.EnsureSuccessStatusCode();
+    }
+
+    // 確認用: 設定 Bestiary:FullyUnlockedAccountIds に載っているアカウントは、最初から全部開いて見える。
+    [Fact]
+    public async Task Get_AccountListedAsFullyUnlocked_ShowsEverythingDiscovered()
+    {
+        _factory.ResetData();
+        using var factory = _factory.WithWebHostBuilder(builder =>
+            builder.UseSetting("Bestiary:FullyUnlockedAccountIds:0", "open-book"));
+        var client = factory.CreateClient();
+        await EnsureAccountAsync(client, "open-book");
+        await EnsureAccountAsync(client, "closed-book");
+
+        var open = await WithAccount(client, "open-book").GetFromJsonAsync<System.Text.Json.JsonElement>("/api/v1/bestiary");
+        Assert.Equal(open.GetProperty("allKnownRelicIds").GetArrayLength(), open.GetProperty("discoveredRelicIds").GetArrayLength());
+        Assert.Equal(open.GetProperty("allKnownPotionIds").GetArrayLength(), open.GetProperty("discoveredPotionIds").GetArrayLength());
+        Assert.Equal(open.GetProperty("allKnownEnemyIds").GetArrayLength(), open.GetProperty("encounteredEnemyIds").GetArrayLength());
+        var discoveredCards = open.GetProperty("discoveredCardBaseIds").EnumerateArray().Select(e => e.GetString()).ToHashSet();
+        Assert.All(open.GetProperty("allKnownCardBaseIds").EnumerateArray(), id => Assert.Contains(id.GetString(), discoveredCards));
+
+        // 載っていないアカウントは今までどおり。
+        var closed = await WithAccount(client, "closed-book").GetFromJsonAsync<System.Text.Json.JsonElement>("/api/v1/bestiary");
+        Assert.Equal(0, closed.GetProperty("discoveredRelicIds").GetArrayLength());
     }
 
     [Fact]

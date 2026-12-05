@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using RoguelikeCardGame.Core.Battle.Definitions;
 using RoguelikeCardGame.Core.Bestiary;
 using RoguelikeCardGame.Core.Cards;
@@ -22,12 +23,19 @@ public sealed class BestiaryController : ControllerBase
     private readonly IAccountRepository _accounts;
     private readonly IBestiaryRepository _bestiary;
     private readonly DataCatalog _data;
+    // 図鑑を最初から全部開けて見せるアカウント（確認用。設定 Bestiary:FullyUnlockedAccountIds）。
+    // 保存してある図鑑の記録は書き換えない（見せる時だけ全部開いた扱いにする）。
+    private readonly HashSet<string> _fullyUnlockedAccountIds;
 
-    public BestiaryController(IAccountRepository accounts, IBestiaryRepository bestiary, DataCatalog data)
+    public BestiaryController(
+        IAccountRepository accounts, IBestiaryRepository bestiary, DataCatalog data, IConfiguration configuration)
     {
         _accounts = accounts;
         _bestiary = bestiary;
         _data = data;
+        _fullyUnlockedAccountIds = new HashSet<string>(
+            configuration.GetSection("Bestiary:FullyUnlockedAccountIds").Get<string[]>() ?? Array.Empty<string>(),
+            StringComparer.OrdinalIgnoreCase);
     }
 
     [HttpGet("")]
@@ -38,6 +46,16 @@ public sealed class BestiaryController : ControllerBase
             return Problem(statusCode: StatusCodes.Status404NotFound, title: "アカウントなし");
 
         var state = await _bestiary.LoadAsync(acc, ct);
+        if (_fullyUnlockedAccountIds.Contains(acc))
+        {
+            state = state with
+            {
+                DiscoveredCardBaseIds = state.DiscoveredCardBaseIds.Union(_data.Cards.Keys),
+                DiscoveredRelicIds = state.DiscoveredRelicIds.Union(_data.Relics.Keys),
+                DiscoveredPotionIds = state.DiscoveredPotionIds.Union(_data.Potions.Keys),
+                EncounteredEnemyIds = state.EncounteredEnemyIds.Union(_data.Enemies.Keys),
+            };
+        }
         // プレイ可能キャラクターの初期デッキは開始時点から既知。
         // それ以外は図鑑で発見済みになった召喚カードから味方を開示する。
         var knownCardIds = state.DiscoveredCardBaseIds
