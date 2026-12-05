@@ -441,3 +441,25 @@ export function computePlacement(
     costPanelSide,
   }
 }
+
+/**
+ * カーソルに付いて動く説明（ポーションをドラッグ・狙っている間など、2026-12-05〜）。
+ * ホルダーでカーソルを合わせた時と同じ見た目・置き方で出す。at(x, y) で出す・動かす、hide() で消す。
+ * 外れた（アンマウントされた）時は消す。
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function useCursorTooltip(content: TooltipContent | null) {
+  const ctx = useContext(TooltipContext)
+  const tooltipId = useId()
+  useEffect(() => () => ctx?.hide(), [ctx])
+  return useMemo(
+    () => ({
+      at: (clientX: number, clientY: number) => {
+        if (!ctx || !content) return
+        ctx.show(content, { x: clientX, y: clientY }, tooltipId)
+      },
+      hide: () => ctx?.hide(),
+    }),
+    [ctx, content, tooltipId],
+  )
+}

@@ -55,6 +55,33 @@
       "resultMessage": "鞄の内側に、瓶を差し込む革の仕切りが一つ増えた。"
     },
     {
+      "label": "薬を煮詰めてもらう（40 ゴールド、ランダムなポーションを1つ強化）",
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "minGold",
+            "amount": 40
+          },
+          {
+            "type": "hasPotion"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "payGold",
+          "amount": 40
+        },
+        {
+          "type": "upgradePotion",
+          "mode": "random",
+          "count": 1
+        }
+      ],
+      "resultMessage": "錬金術師は瓶の中身を小鍋で煮詰め、濃くなった薬を元の瓶に戻した。"
+    },
+    {
       "label": "手持ちの薬を売る（ポーションを全て失い、ゴールド +60）",
       "condition": {
         "type": "hasPotion"

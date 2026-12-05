@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { usePotionCatalog } from '../hooks/useCardCatalog'
-import type { CardRarity } from './Card'
-import { rarityCodeFromNumber } from './rarity'
+import { potionTooltipContent } from './potionTooltip'
 import { useTooltipTarget } from './Tooltip'
-import type { TooltipContent } from './Tooltip'
 import { potionIcon } from '../presentation/assets'
 import './PotionSlot.css'
 
@@ -16,31 +15,41 @@ type Props = {
   onUse?: () => void
   outsideBattleUseOnly?: boolean
   usesThisTurn?: number
+  /**
+   * 使えるポーションを枠から直接ドラッグし始めた（「使う」を押さずに、2026-12-05〜）。
+   * 押したまま少し動かすと呼ばれ、メニューは開かない。指定しなければドラッグしない。
+   */
+  onDragUse?: (clientX: number, clientY: number) => void
 }
 
-export function PotionSlot({ slotIndex, potionId, onDiscard, onUse, outsideBattleUseOnly = false, usesThisTurn = 0 }: Props) {
+/** 押してからこれだけ動いたらドラッグとみなす（px）。 */
+const DRAG_START_DISTANCE = 6
+
+export function PotionSlot({
+  slotIndex, potionId, onDiscard, onUse, outsideBattleUseOnly = false, usesThisTurn = 0, onDragUse,
+}: Props) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [menuPos, setMenuPos] = useState<{ left: number; top: number } | null>(null)
   const iconRef = useRef<HTMLButtonElement>(null)
+  // ドラッグにした時は、離した後に来るクリックでメニューを開かない。
+  const suppressClickRef = useRef(false)
+  const dragCleanupRef = useRef<(() => void) | null>(null)
   const filled = potionId !== ''
+  // 強化形態（ID の末尾が "+"）。アイコンの右下に + を付ける。
+  const upgraded = filled && potionId.endsWith('+')
   const { catalog: potionCatalog } = usePotionCatalog()
   const usageLimit = potionCatalog?.[potionId]?.usesPerTurn ?? 0
   const usageLimitReached = usageLimit > 0 && usesThisTurn >= usageLimit
   const canUse = onUse !== undefined && !usageLimitReached &&
     (!outsideBattleUseOnly || potionCatalog?.[potionId]?.usableOutsideBattle === true)
-  const tooltipContent = useMemo<TooltipContent | null>(() => {
-    if (!filled) return null
-    const entry = potionCatalog?.[potionId]
-    const name = entry?.name ?? potionId
-    const desc = entry?.description?.replace(
-      `(0/${usageLimit})`,
-      `(${Math.min(Math.max(0, usesThisTurn), usageLimit)}/${usageLimit})`,
-    ) ?? '—'
-    const rarity: CardRarity | undefined =
-      entry !== undefined ? rarityCodeFromNumber(entry.rarity) : undefined
-    return { name, rarity, desc }
-  }, [filled, potionCatalog, potionId, usageLimit, usesThisTurn])
+  const canDrag = canUse && onDragUse !== undefined
+  const tooltipContent = useMemo(
+    () => (filled ? potionTooltipContent(potionId, potionCatalog, usesThisTurn) : null),
+    [filled, potionCatalog, potionId, usesThisTurn],
+  )
   const tip = useTooltipTarget(tooltipContent)
+
+  useEffect(() => () => dragCleanupRef.current?.(), [])
 
   useEffect(() => {
     if (!menuOpen || !iconRef.current) return
@@ -59,6 +68,31 @@ export function PotionSlot({ slotIndex, potionId, onDiscard, onUse, outsideBattl
     return () => window.removeEventListener('mousedown', onDoc)
   }, [menuOpen])
 
+  const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (!canDrag || event.button !== 0) return
+    dragCleanupRef.current?.()
+    const startX = event.clientX
+    const startY = event.clientY
+    const onMove = (move: PointerEvent) => {
+      if (Math.hypot(move.clientX - startX, move.clientY - startY) < DRAG_START_DISTANCE) return
+      cleanup()
+      suppressClickRef.current = true
+      setMenuOpen(false)
+      tip.onMouseLeave()
+      onDragUse?.(move.clientX, move.clientY)
+    }
+    const cleanup = () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', cleanup)
+      window.removeEventListener('pointercancel', cleanup)
+      dragCleanupRef.current = null
+    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', cleanup)
+    window.addEventListener('pointercancel', cleanup)
+    dragCleanupRef.current = cleanup
+  }
+
   if (!filled) {
     return (
       <div
@@ -69,17 +103,28 @@ export function PotionSlot({ slotIndex, potionId, onDiscard, onUse, outsideBattl
   }
 
   return (
-    <div className="potion-slot" aria-label={`スロット ${slotIndex + 1}: ${potionId}`}>
+    <div
+      className={`potion-slot${upgraded ? ' potion-slot--upgraded' : ''}${canDrag ? ' potion-slot--draggable' : ''}`}
+      aria-label={`スロット ${slotIndex + 1}: ${potionId}`}
+    >
       <button
         ref={iconRef}
         className="potion-slot__icon"
-        onClick={() => setMenuOpen(v => !v)}
+        onPointerDown={handlePointerDown}
+        onClick={() => {
+          if (suppressClickRef.current) {
+            suppressClickRef.current = false
+            return
+          }
+          setMenuOpen(v => !v)
+        }}
         onMouseEnter={tip.onMouseEnter}
         onMouseMove={tip.onMouseMove}
         onMouseLeave={tip.onMouseLeave}
         aria-label={`ポーション: ${potionId}`}
       >
         <img src={potionIcon(potionId)} alt="" draggable={false} />
+        {upgraded ? <span className="potion-slot__plus" aria-hidden="true">+</span> : null}
       </button>
       {menuOpen && menuPos && createPortal(
         <div

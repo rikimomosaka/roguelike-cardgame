@@ -8,6 +8,7 @@ using RoguelikeCardGame.Core.Bestiary;
 using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Map;
+using RoguelikeCardGame.Core.Potions;
 using RoguelikeCardGame.Core.Random;
 using RoguelikeCardGame.Core.Relics;
 using RoguelikeCardGame.Core.Rewards;
@@ -233,6 +234,8 @@ public static class EventResolver
                 return GainPotion(s, potion, catalog, rng);
             case EventEffect.LosePotion lose:
                 return LosePotion(s, lose, rng);
+            case EventEffect.UpgradePotion upgrade:
+                return UpgradePotion(s, upgrade, rng);
             case EventEffect.ModifyPotionSlots slots:
                 return ModifyPotionSlots(s, slots.Amount);
             case EventEffect.NextBattle next:
@@ -584,6 +587,32 @@ public static class EventResolver
         if (lose.Mode == EventPickMode.All)
             return s with { Potions = ImmutableArray.CreateRange(Enumerable.Repeat("", s.Potions.Length)) };
         return s with { Potions = s.Potions.SetItem(filled[rng.NextInt(0, filled.Length)], "") };
+    }
+
+    private static RunState UpgradePotion(RunState s, EventEffect.UpgradePotion upgrade, IRng rng)
+    {
+        // まだ強化していないポーションだけが対象。
+        var candidates = Enumerable.Range(0, s.Potions.Length)
+            .Where(i => s.Potions[i] != "" && !PotionDefinition.IsUpgradedId(s.Potions[i]))
+            .ToList();
+        if (candidates.Count == 0) return s;
+        var picked = new List<int>();
+        if (upgrade.Mode == EventPickMode.All)
+        {
+            picked.AddRange(candidates);
+        }
+        else
+        {
+            for (int n = 0; n < Math.Max(1, upgrade.Count) && candidates.Count > 0; n++)
+            {
+                int at = rng.NextInt(0, candidates.Count);
+                picked.Add(candidates[at]);
+                candidates.RemoveAt(at);
+            }
+        }
+        var potions = s.Potions;
+        foreach (int i in picked) potions = potions.SetItem(i, PotionDefinition.UpgradedIdOf(potions[i]));
+        return s with { Potions = potions };
     }
 
     private static RunState ModifyPotionSlots(RunState s, int amount)

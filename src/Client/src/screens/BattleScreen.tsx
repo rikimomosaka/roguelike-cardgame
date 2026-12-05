@@ -23,6 +23,7 @@ import type { CardRarity, CardType } from '../components/Card'
 import { rarityCodeFromName, rarityCodeFromNumber } from '../components/rarity'
 import { useTooltipTarget } from '../components/Tooltip'
 import type { TooltipContent } from '../components/Tooltip'
+import { potionTooltipContent } from '../components/potionTooltip'
 import {
   endTurn,
   createBattleCommandId,
@@ -2630,11 +2631,18 @@ export function BattleScreen({
   const [potionAim, setPotionAim] = useState<{
     potionIndex: number
     potionId: string
-    side: ActorSide
+    /** 対象の側。対象を取らないポーション（枠からドラッグした時だけ狙う）は null。 */
+    side: ActorSide | null
+    /** click: 「使う」の後にクリックで選ぶ。drag: 枠から直接ドラッグし、離して使う（2026-12-05〜）。 */
+    mode: 'click' | 'drag'
     /** 投げ始めの位置（舞台の座標。ポーションの枠の中心）。 */
     from: { x: number; y: number }
     /** カーソルの位置（舞台の座標）。 */
     to: { x: number; y: number }
+    /** 出した時のカーソルの画面座標（説明のウインドウの最初の位置）。 */
+    startClient: { x: number; y: number }
+    /** 対象を取らないポーションで、今離せば使える所（上の帯の外）にいるか。 */
+    overDropZone: boolean
   } | null>(null)
 
   // Why: 多段階 play アニメ (centering → holding → leaving) の transient state。
@@ -5149,8 +5157,39 @@ export function BattleScreen({
     const from = root && slotRect
       ? toLocalPoint(root, slotRect.left + slotRect.width / 2, slotRect.top + slotRect.height / 2)
       : { x: 0, y: 0 }
+    const startClient = slotRect
+      ? { x: slotRect.left + slotRect.width / 2 + 40, y: slotRect.top + slotRect.height / 2 + 60 }
+      : { x: 0, y: 0 }
+    const to = root ? toLocalPoint(root, startClient.x, startClient.y) : { x: from.x + 40, y: from.y + 60 }
     updateAimTarget(null)
-    setPotionAim({ potionIndex, potionId, side, from, to: { x: from.x + 40, y: from.y + 60 } })
+    setPotionAim({ potionIndex, potionId, side, mode: 'click', from, to, startClient, overDropZone: false })
+  }
+
+  /** 上の帯（ポーションの枠がある所）の上か。対象を取らないポーションは、帯の外で離すと使う。 */
+  function isOverTopBar(clientY: number): boolean {
+    const bar = battleScreenRef.current?.querySelector<HTMLElement>('.topbar')
+    if (!bar) return false
+    return clientY <= bar.getBoundingClientRect().bottom
+  }
+
+  /** 使えるポーションを枠から直接ドラッグし始めた（「使う」を押さずに、2026-12-05〜）。 */
+  function handleDragPotion(potionIndex: number, clientX: number, clientY: number) {
+    const potionId = displayedState.potions[potionIndex]
+    const root = battleScreenRef.current
+    if (!potionId || !root) return
+    const side = potionCatalog?.[potionId]?.targetSide ?? null
+    const slotEl = root.querySelectorAll<HTMLElement>('.topbar__potions .potion-slot')[potionIndex] ?? null
+    const slotRect = slotEl?.getBoundingClientRect()
+    const to = toLocalPoint(root, clientX, clientY)
+    const from = slotRect
+      ? toLocalPoint(root, slotRect.left + slotRect.width / 2, slotRect.top + slotRect.height / 2)
+      : to
+    updateAimTarget(side ? hitTestTarget(clientX, clientY, [side]) : null)
+    setPotionAim({
+      potionIndex, potionId, side, mode: 'drag', from, to,
+      startClient: { x: clientX, y: clientY },
+      overDropZone: !side && !isOverTopBar(clientY),
+    })
   }
 
   // 狙っている間は、使うポーションの枠（ドットの輪）を光らせる（PotionAimOverlay.css の .potion-slot.is-aiming）。
@@ -5170,6 +5209,10 @@ export function BattleScreen({
 
   function handlePotionAimMove(clientX: number, clientY: number, local: { x: number; y: number }) {
     if (!potionAim) return
+    if (!potionAim.side) {
+      setPotionAim({ ...potionAim, to: local, overDropZone: !isOverTopBar(clientY) })
+      return
+    }
     setPotionAim({ ...potionAim, to: local })
     // ポーションは対象の側のキャラだけを狙える。カーソルの下にいる間だけ対象として表示する。
     updateAimTarget(hitTestTarget(clientX, clientY, [potionAim.side]))
@@ -5178,6 +5221,13 @@ export function BattleScreen({
   async function handlePotionAimPick(clientX: number, clientY: number) {
     if (!potionAim) return
     const aim = potionAim
+    if (!aim.side) {
+      // 対象を取らないポーション（ドラッグした時だけ）: 上の帯の外で離せば使う。
+      setPotionAim(null)
+      updateAimTarget(null)
+      if (!isOverTopBar(clientY)) await handleUsePotion(aim.potionIndex)
+      return
+    }
     const hit = hitTestTarget(clientX, clientY, [aim.side])
     setPotionAim(null)
     if (!hit) {
@@ -5606,6 +5656,7 @@ export function BattleScreen({
             ? () => { /* lockdown: pendingCardPlay / busy / animating 中は無視 */ }
             : (i) => handleRequestPotion(i)
         }
+        onDragUsePotion={interactionsDisabled ? undefined : handleDragPotion}
         onOpenMenu={onOpenMenu ?? (() => {})}
         menuActive={menuOpen ?? false}
         onTogglePeek={onTogglePeek}
@@ -6364,7 +6415,14 @@ export function BattleScreen({
           potionId={potionAim.potionId}
           from={potionAim.from}
           to={potionAim.to}
-          overTarget={aimTarget !== null}
+          mode={potionAim.mode}
+          tooltip={potionTooltipContent(
+            potionAim.potionId,
+            potionCatalog,
+            displayedState.potionUsesThisTurn?.[potionAim.potionId] ?? 0,
+          )}
+          startClient={potionAim.startClient}
+          overTarget={potionAim.side ? aimTarget !== null : potionAim.overDropZone}
           onMove={handlePotionAimMove}
           onPick={(x, y) => void handlePotionAimPick(x, y)}
           onCancel={cancelPotionAim}

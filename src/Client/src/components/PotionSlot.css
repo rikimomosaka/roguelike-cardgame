@@ -85,3 +85,28 @@
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* 枠から直接ドラッグして使える（2026-12-05〜）。 */
+.potion-slot--draggable .potion-slot__icon {
+  cursor: grab;
+  touch-action: none;
+}
+
+/* 強化形態（ID の末尾が "+"）: 縁を金色にし、右下に + を付ける。 */
+.potion-slot--upgraded {
+  border-color: var(--gold-deep, #b8893d);
+  box-shadow: 0 0 6px rgba(255, 210, 90, 0.35);
+}
+
+.potion-slot__plus {
+  position: absolute;
+  right: -3px;
+  bottom: -4px;
+  color: #ffd96a;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 0 2px #000, 0 1px 2px #000;
+  pointer-events: none;
+}

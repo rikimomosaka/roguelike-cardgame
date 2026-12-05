@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using RoguelikeCardGame.Core.Run;
 
 namespace RoguelikeCardGame.Core.Bestiary;
@@ -14,7 +15,8 @@ public static class BestiaryTracker
         => WithUnion(s, ids, s.AcquiredRelicIds, a => s with { AcquiredRelicIds = a });
 
     public static RunState NotePotionsAcquired(RunState s, IEnumerable<string>? ids)
-        => WithUnion(s, ids, s.AcquiredPotionIds, a => s with { AcquiredPotionIds = a });
+        // 図鑑は強化前の ID で記録する（強化形態 "x+" も "x" として）。
+        => WithUnion(s, ids?.Select(Potions.PotionDefinition.BaseIdOf), s.AcquiredPotionIds, a => s with { AcquiredPotionIds = a });
 
     public static RunState NoteEnemiesEncountered(RunState s, IEnumerable<string>? ids)
         => WithUnion(s, ids, s.EncounteredEnemyIds, a => s with { EncounteredEnemyIds = a });

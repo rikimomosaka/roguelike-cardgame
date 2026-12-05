@@ -176,7 +176,22 @@ public sealed record DataCatalog(
 
     public bool TryGetCard(string id, [MaybeNullWhen(false)] out CardDefinition def) => Cards.TryGetValue(id, out def);
     public bool TryGetRelic(string id, [MaybeNullWhen(false)] out RelicDefinition def) => Relics.TryGetValue(id, out def);
-    public bool TryGetPotion(string id, [MaybeNullWhen(false)] out PotionDefinition def) => Potions.TryGetValue(id, out def);
+    /// <summary>
+    /// ポーションの定義。末尾に "+" の付いた ID（強化形態）は、元の定義から強化形態を作って返す
+    /// （PotionDefinition.AsUpgraded。持ち物の ID をそのまま渡せば、戦闘・マップのどちらでも強化後の効果になる）。
+    /// </summary>
+    public bool TryGetPotion(string id, [MaybeNullWhen(false)] out PotionDefinition def)
+    {
+        if (Potions.TryGetValue(id, out def)) return true;
+        if (PotionDefinition.IsUpgradedId(id)
+            && Potions.TryGetValue(PotionDefinition.BaseIdOf(id), out var baseDef))
+        {
+            def = baseDef.AsUpgraded();
+            return true;
+        }
+        def = null;
+        return false;
+    }
     public bool TryGetEnemy(string id, [MaybeNullWhen(false)] out EnemyDefinition def) => Enemies.TryGetValue(id, out def);
     public bool TryGetEncounter(string id, [MaybeNullWhen(false)] out EncounterDefinition def) => Encounters.TryGetValue(id, out def);
     public bool TryGetRewardTable(string id, [MaybeNullWhen(false)] out RewardTable def) => RewardTables.TryGetValue(id, out def);

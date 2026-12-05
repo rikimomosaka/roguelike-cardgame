@@ -83,3 +83,51 @@ describe('PotionSlot outside-battle use', () => {
     expect(screen.getByRole('menu').querySelectorAll('button').length).toBe(2)
   })
 })
+
+describe('PotionSlot drag to use', () => {
+  it('starts a drag after moving past the threshold and does not open the menu', () => {
+    const onDragUse = vi.fn()
+    render(
+      <PotionSlot slotIndex={0} potionId="fire_potion" onDiscard={vi.fn()} onUse={vi.fn()} onDragUse={onDragUse} />,
+    )
+    const icon = screen.getByRole('button', { name: /fire_potion/ })
+    fireEvent.pointerDown(icon, { button: 0, clientX: 10, clientY: 10 })
+    fireEvent.pointerMove(window, { clientX: 12, clientY: 11 })
+    expect(onDragUse).not.toHaveBeenCalled()
+    fireEvent.pointerMove(window, { clientX: 30, clientY: 40 })
+    expect(onDragUse).toHaveBeenCalledWith(30, 40)
+    fireEvent.pointerUp(window, { clientX: 30, clientY: 40 })
+    fireEvent.click(icon)
+    expect(screen.queryByRole('menu')).toBeNull()
+    // 次のクリックはいつも通りメニューを開く。
+    fireEvent.click(icon)
+    expect(screen.getByRole('menu')).toBeTruthy()
+  })
+
+  it('does not drag a potion that cannot be used now', () => {
+    const onDragUse = vi.fn()
+    render(
+      <PotionSlot
+        slotIndex={0}
+        potionId="limited_potion"
+        onDiscard={vi.fn()}
+        onUse={vi.fn()}
+        usesThisTurn={1}
+        onDragUse={onDragUse}
+      />,
+    )
+    const icon = screen.getByRole('button', { name: /limited_potion/ })
+    fireEvent.pointerDown(icon, { button: 0, clientX: 10, clientY: 10 })
+    fireEvent.pointerMove(window, { clientX: 60, clientY: 60 })
+    expect(onDragUse).not.toHaveBeenCalled()
+  })
+
+  it('marks an upgraded potion and shows the base icon', () => {
+    const { container } = render(
+      <PotionSlot slotIndex={0} potionId="fire_potion+" onDiscard={vi.fn()} />,
+    )
+    expect(container.querySelector('.potion-slot--upgraded')).toBeTruthy()
+    expect(container.querySelector('.potion-slot__plus')?.textContent).toBe('+')
+    expect(container.querySelector('img')?.getAttribute('src')).toMatch(/fire_potion\.png$/)
+  })
+})

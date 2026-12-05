@@ -234,7 +234,7 @@ public static class DataCatalogIntegrityValidator
         {
             if (string.IsNullOrWhiteSpace(potionId))
                 Fail(location, "potions contains an empty potion ID.");
-            if (!catalog.Potions.ContainsKey(potionId))
+            if (!catalog.TryGetPotion(potionId, out _))
                 Fail(location, $"potions references unknown potion '{potionId}'.");
         }
     }

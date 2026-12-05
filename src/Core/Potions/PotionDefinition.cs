@@ -10,8 +10,45 @@ public sealed record PotionDefinition(
     string Name,
     CardRarity Rarity,
     IReadOnlyList<CardEffect> Effects,
-    int UsesPerTurn = 0)
+    int UsesPerTurn = 0,
+    IReadOnlyList<CardEffect>? UpgradedEffects = null)
 {
+    // ===== 強化形態（2026-12-05〜） =====
+    // ポーションもカードと同じく強化形態を持つ。持ち物（RunState.Potions）では ID の末尾に "+" を付けて表す
+    // （例: "energy_potion+"）。名前の末尾にも "+" が付く。
+    // 強化後の効果は upgradedEffects で決められる。決めていなければ、強化前の効果を 2 回繰り返す
+    // （エナジー+2 なら、エナジー+2 をもう一度で結果的に +4）。
+    // 強化する手段（イベントの upgradePotion、今後の配合など）は、持ち物の ID を UpgradedIdOf に替えるだけ。
+
+    public const string UpgradedSuffix = "+";
+
+    /// <summary>持ち物の ID が強化形態か（末尾が "+"）。</summary>
+    public static bool IsUpgradedId(string id) => id.EndsWith(UpgradedSuffix, System.StringComparison.Ordinal);
+
+    /// <summary>強化形態の ID から元の ID を得る（強化していなければそのまま）。</summary>
+    public static string BaseIdOf(string id) => IsUpgradedId(id) ? id[..^UpgradedSuffix.Length] : id;
+
+    /// <summary>その ID の強化形態の ID。</summary>
+    public static string UpgradedIdOf(string id) => BaseIdOf(id) + UpgradedSuffix;
+
+    /// <summary>この定義が強化形態か。</summary>
+    public bool IsUpgraded => IsUpgradedId(Id);
+
+    /// <summary>強化した時の効果（決めていなければ強化前の効果を 2 回繰り返す）。</summary>
+    public IReadOnlyList<CardEffect> EffectsWhenUpgraded =>
+        UpgradedEffects is { Count: > 0 } ? UpgradedEffects : Effects.Concat(Effects).ToArray();
+
+    /// <summary>強化形態の定義（ID・名前の末尾に "+"、効果は強化後のもの）。既に強化形態ならそのまま。</summary>
+    public PotionDefinition AsUpgraded() => IsUpgraded
+        ? this
+        : this with
+        {
+            Id = UpgradedIdOf(Id),
+            Name = Name + UpgradedSuffix,
+            Effects = EffectsWhenUpgraded,
+            UpgradedEffects = null,
+        };
+
     /// <summary>
     /// 戦闘外で使用可能か。effects のいずれかが BattleOnly=false なら true。
     /// 全 effect が BattleOnly=true なら false（マップ画面でグレーアウト）。

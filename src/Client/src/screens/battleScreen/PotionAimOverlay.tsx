@@ -1,5 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
+import { useCursorTooltip } from '../../components/Tooltip'
+import type { TooltipContent } from '../../components/Tooltip'
 import { potionIcon } from '../../presentation/assets'
 import './PotionAimOverlay.css'
 
@@ -8,6 +10,9 @@ import './PotionAimOverlay.css'
  * 「使う」を選んだあと、ポーションの絵がカーソルに付いてきて、ポーションの枠から
  * カーソルまで曲線の矢印が伸びる。相手をクリックするとその相手に使う。
  * 相手のいない所をクリック・右クリック・Esc でやめる。
+ *
+ * 枠から直接ドラッグした時（mode='drag'、2026-12-05〜）は、離した所で使う（相手がいなければやめる）。
+ * どちらの時も、ポーションの絵の隣にホルダーで出すのと同じ説明のウインドウを出す。
  *
  * 座標は戦闘画面（.battle-screen）のローカル座標。
  */
@@ -21,6 +26,12 @@ type Props = {
   to: PotionAimPoint
   /** 今カーソルが使える相手の上にあるか。 */
   overTarget: boolean
+  /** click: 「使う」の後にクリックで選ぶ。drag: 枠から押したままドラッグし、離して使う。 */
+  mode?: 'click' | 'drag'
+  /** ポーションの説明（ホルダーで出すのと同じもの）。絵の隣に出す。 */
+  tooltip?: TooltipContent | null
+  /** 出した時のカーソルの画面座標（説明のウインドウを最初に置く位置）。 */
+  startClient?: { x: number; y: number }
   onMove: (clientX: number, clientY: number, local: PotionAimPoint) => void
   onPick: (clientX: number, clientY: number) => void
   onCancel: () => void
@@ -30,6 +41,12 @@ type Props = {
 const AIM_HEAD_LENGTH = 22
 /** 線の終わりを、カーソルからどれだけ手前にするか（太い影の丸い端まで矢じりの中に収まる長さ）。 */
 const AIM_LINE_END_BACK = 16
+/**
+ * 説明のウインドウをカーソルからどれだけずらすか（画面座標）。ポーションの絵（カーソルの右下に 44px）の
+ * 右隣に並ぶ位置（Tooltip がさらに 14px ずらして置く）。
+ */
+const TOOLTIP_SHIFT_X = 30
+const TOOLTIP_SHIFT_Y = -12
 
 /** 画面の位置を、要素のローカル座標（拡大縮小を戻した値）に直す。 */
 // eslint-disable-next-line react-refresh/only-export-components
@@ -66,8 +83,65 @@ export function aimCurve(from: PotionAimPoint, to: PotionAimPoint) {
 }
 
 
-export function PotionAimOverlay({ potionId, from, to, overTarget, onMove, onPick, onCancel }: Props) {
+export function PotionAimOverlay({
+  potionId, from, to, overTarget, mode = 'click', tooltip = null, startClient, onMove, onPick, onCancel,
+}: Props) {
   const rootRef = useRef<HTMLDivElement | null>(null)
+  // 説明は描くたびに作り直されても同じ中身なら同じもの（ウインドウを出し直さない）。
+  const tipName = tooltip?.name
+  const tipRarity = tooltip?.rarity
+  const tipDesc = tooltip?.desc
+  const stableTooltip = useMemo<TooltipContent | null>(
+    () => (tipName === undefined ? null : { name: tipName, rarity: tipRarity, desc: tipDesc ?? '' }),
+    [tipName, tipRarity, tipDesc],
+  )
+  const tip = useCursorTooltip(stableTooltip)
+  // 説明のウインドウを置いた最後の位置（中身が変わった時もそこに出し直す）。
+  const tipPosRef = useRef<{ x: number; y: number } | null>(
+    startClient ? { x: startClient.x + TOOLTIP_SHIFT_X, y: startClient.y + TOOLTIP_SHIFT_Y } : null,
+  )
+  const placeTip = (clientX: number, clientY: number) => {
+    tipPosRef.current = { x: clientX + TOOLTIP_SHIFT_X, y: clientY + TOOLTIP_SHIFT_Y }
+    tip.at(tipPosRef.current.x, tipPosRef.current.y)
+  }
+  // ウインドウのイベントから最新の関数を呼ぶため。
+  const handlersRef = useRef({ onMove, onPick, onCancel, tip, placeTip })
+  useEffect(() => {
+    handlersRef.current = { onMove, onPick, onCancel, tip, placeTip }
+  })
+
+  // 出した時の位置に説明を出す（以後はカーソルに付いて動く）。
+  useEffect(() => {
+    const pos = tipPosRef.current
+    if (pos) tip.at(pos.x, pos.y)
+  }, [tip])
+
+  // ドラッグ中は、押したままのポインターをウインドウで追う（タッチでは押した枠にイベントが行くため）。
+  useEffect(() => {
+    if (mode !== 'drag') return
+    const move = (event: PointerEvent) => {
+      const root = rootRef.current
+      if (!root) return
+      handlersRef.current.placeTip(event.clientX, event.clientY)
+      handlersRef.current.onMove(event.clientX, event.clientY, toLocalPoint(root, event.clientX, event.clientY))
+    }
+    const up = (event: PointerEvent) => {
+      handlersRef.current.tip.hide()
+      handlersRef.current.onPick(event.clientX, event.clientY)
+    }
+    const cancel = () => {
+      handlersRef.current.tip.hide()
+      handlersRef.current.onCancel()
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', cancel)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', cancel)
+    }
+  }, [mode])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -78,7 +152,8 @@ export function PotionAimOverlay({ potionId, from, to, overTarget, onMove, onPic
   }, [onCancel])
 
   const handleMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!rootRef.current) return
+    if (mode === 'drag' || !rootRef.current) return
+    placeTip(event.clientX, event.clientY)
     onMove(event.clientX, event.clientY, toLocalPoint(rootRef.current, event.clientX, event.clientY))
   }
 
@@ -88,7 +163,7 @@ export function PotionAimOverlay({ potionId, from, to, overTarget, onMove, onPic
   return (
     <div
       ref={rootRef}
-      className={`potion-aim${overTarget ? ' potion-aim--on-target' : ''}`}
+      className={`potion-aim potion-aim--${mode}${overTarget ? ' potion-aim--on-target' : ''}`}
       onPointerMove={handleMove}
       onPointerDown={event => {
         // 右クリックはやめる。左クリックはその位置の相手に使う（相手がいなければやめる）。
@@ -97,8 +172,9 @@ export function PotionAimOverlay({ potionId, from, to, overTarget, onMove, onPic
           onCancel()
           return
         }
-        if (event.button !== 0) return
+        if (event.button !== 0 || mode === 'drag') return
         event.preventDefault()
+        tip.hide()
         onPick(event.clientX, event.clientY)
       }}
       onContextMenu={event => event.preventDefault()}

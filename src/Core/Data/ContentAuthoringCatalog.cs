@@ -114,6 +114,7 @@ public static class ContentAuthoringCatalog
             ["eventEffectTypes:removeCard"] = "カード削除", ["eventEffectTypes:upgradeCard"] = "カード強化",
             ["eventEffectTypes:duplicateCard"] = "カード複製", ["eventEffectTypes:transformCard"] = "カード変化", ["eventEffectTypes:engraveCard"] = "カードに刻印",
             ["eventEffectTypes:gainPotion"] = "ポーション入手", ["eventEffectTypes:losePotion"] = "ポーションを失う",
+            ["eventEffectTypes:upgradePotion"] = "ポーション強化",
             ["eventEffectTypes:modifyPotionSlots"] = "ポーション枠の増減",
             ["eventEffectTypes:nextBattle"] = "次の戦闘への持ち越し効果",
             ["eventEffectTypes:chance"] = "確率で分岐",
@@ -194,7 +195,7 @@ public static class ContentAuthoringCatalog
         "takeDamage", "takeDamagePercent", "gainMaxHp", "loseMaxHp", "modifyStat",
         "gainRelic", "loseRelic", "gainRelicRandom",
         "grantCardReward", "gainCard", "removeCard", "upgradeCard", "duplicateCard", "transformCard", "engraveCard",
-        "gainPotion", "losePotion", "modifyPotionSlots",
+        "gainPotion", "losePotion", "upgradePotion", "modifyPotionSlots",
         "nextBattle", "chance", "continue", "startBattle", "revealMap", "setUnknownRooms",
     });
 

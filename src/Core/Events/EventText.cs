@@ -66,6 +66,9 @@ public static class EventText
             ? $"「{PotionName(e.PotionId ?? "", catalog)}」を入手"
             : $"ランダムなポーションを{(e.Count > 1 ? $"{e.Count}つ" : "")}入手",
         EventEffect.LosePotion e => e.Mode == EventPickMode.All ? "ポーションを全て失う" : "ランダムなポーションを1つ失う",
+        EventEffect.UpgradePotion e => e.Mode == EventPickMode.All
+            ? "ポーションを全て強化"
+            : $"ランダムなポーションを{(e.Count > 1 ? $"{e.Count}つ" : "1つ")}強化",
         EventEffect.ModifyPotionSlots e => $"ポーション枠{Signed(e.Amount)}",
         EventEffect.NextBattle e => DescribeNextBattle(e.Effect),
         EventEffect.Chance e => $"確率で分岐（{e.Outcomes.Length}通り）",
@@ -193,7 +196,7 @@ public static class EventText
         catalog is not null && catalog.Relics.TryGetValue(id, out var relic) ? relic.Name : id;
 
     private static string PotionName(string id, DataCatalog? catalog) =>
-        catalog is not null && catalog.Potions.TryGetValue(id, out var potion) ? potion.Name : id;
+        catalog is not null && catalog.TryGetPotion(id, out var potion) ? potion.Name : id;
 
     private static string CharacterName(string id, DataCatalog? catalog) =>
         catalog is not null && catalog.TryGetCharacter(id, out var character) ? character.Name : id;

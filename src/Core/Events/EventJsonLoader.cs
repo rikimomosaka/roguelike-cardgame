@@ -181,6 +181,9 @@ public static class EventJsonLoader
                     OptString(e, "potionId") is { Length: > 0 } gpid ? gpid : null,
                     OptInt(e, "count") ?? 1),
                 "losePotion" => new EventEffect.LosePotion(ParseMode(e, eventId, EventPickMode.Random)),
+                "upgradePotion" => new EventEffect.UpgradePotion(
+                    ParseMode(e, eventId, EventPickMode.Random),
+                    OptInt(e, "count") ?? 1),
                 "modifyPotionSlots" => new EventEffect.ModifyPotionSlots(GetInt(e, "amount")),
                 "nextBattle" => new EventEffect.NextBattle(new PendingBattleEffect(
                     Battles: OptInt(e, "battles") ?? 1,

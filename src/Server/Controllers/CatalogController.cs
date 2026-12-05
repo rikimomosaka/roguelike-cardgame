@@ -159,14 +159,18 @@ public sealed class CatalogController : ControllerBase
         var result = new Dictionary<string, PotionCatalogEntryDto>(_data.Potions.Count);
         foreach (var (id, def) in _data.Potions)
         {
-            result[id] = new PotionCatalogEntryDto(
-                def.Id,
-                def.Name,
-                (int)def.Rarity,
-                def.IsUsableOutsideBattle,
-                DescribePotionEffects(def),
-                def.UsesPerTurn,
-                def.TargetSide?.ToString());
+            // 強化形態（ID・名前の末尾に "+"）も並べて返す。持ち物の ID でそのまま引ける（2026-12-05〜）。
+            foreach (var entry in new[] { def, def.AsUpgraded() })
+            {
+                result[entry.Id] = new PotionCatalogEntryDto(
+                    entry.Id,
+                    entry.Name,
+                    (int)entry.Rarity,
+                    entry.IsUsableOutsideBattle,
+                    DescribePotionEffects(entry),
+                    entry.UsesPerTurn,
+                    entry.TargetSide?.ToString());
+            }
         }
         return Ok(result);
     }

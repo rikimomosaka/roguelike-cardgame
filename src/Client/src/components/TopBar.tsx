@@ -117,6 +117,8 @@ type Props = {
   onDiscardPotion: (slotIndex: number) => void
   /** 戦闘中の potion 使用ハンドラ。指定されると menu に「使う」が出る。 */
   onUsePotion?: (slotIndex: number) => void
+  /** 使えるポーションを枠から直接ドラッグし始めた（戦闘中）。 */
+  onDragUsePotion?: (slotIndex: number, clientX: number, clientY: number) => void
   outsideBattlePotionUseOnly?: boolean
   potionUsesThisTurn?: Record<string, number>
   onOpenMenu: () => void
@@ -173,6 +175,7 @@ export function TopBar({
   relics,
   onDiscardPotion,
   onUsePotion,
+  onDragUsePotion,
   outsideBattlePotionUseOnly,
   potionUsesThisTurn,
   onOpenMenu,
@@ -269,6 +272,7 @@ export function TopBar({
             potionId={id}
             onDiscard={() => onDiscardPotion(i)}
             onUse={onUsePotion ? () => onUsePotion(i) : undefined}
+            onDragUse={onDragUsePotion ? (x, y) => onDragUsePotion(i, x, y) : undefined}
             outsideBattleUseOnly={outsideBattlePotionUseOnly}
             usesThisTurn={potionUsesThisTurn?.[id] ?? 0}
           />

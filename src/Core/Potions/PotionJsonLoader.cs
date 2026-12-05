@@ -46,7 +46,12 @@ public static class PotionJsonLoader
                 if (usesPerTurn < 0)
                     throw new PotionJsonException($"usesPerTurn must be >= 0 (potion id={id})。");
 
-                return new PotionDefinition(id, name, rarity, effects, usesPerTurn);
+                // 強化後の効果（任意）。無ければ強化前の効果を 2 回繰り返す（PotionDefinition.EffectsWhenUpgraded）。
+                IReadOnlyList<CardEffect>? upgradedEffects = root.TryGetProperty("upgradedEffects", out _)
+                    ? ParseEffects(root, "upgradedEffects", id)
+                    : null;
+
+                return new PotionDefinition(id, name, rarity, effects, usesPerTurn, upgradedEffects);
             }
             catch (PotionJsonException)
             {

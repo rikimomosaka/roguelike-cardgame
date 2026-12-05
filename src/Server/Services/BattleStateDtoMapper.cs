@@ -584,7 +584,7 @@ internal static class BattleStateDtoMapper
         }
 
         if (data.Relics.TryGetValue(sourceId, out var relic)) return relic.Name;
-        if (data.Potions.TryGetValue(sourceId, out var potion)) return potion.Name;
+        if (data.TryGetPotion(sourceId, out var potion)) return potion.Name;
         return sourceId;
     }
 

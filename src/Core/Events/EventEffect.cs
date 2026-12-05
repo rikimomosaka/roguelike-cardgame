@@ -31,6 +31,7 @@ namespace RoguelikeCardGame.Core.Events;
 [JsonDerivedType(typeof(ModifyDeck), typeDiscriminator: "modifyDeck")]
 [JsonDerivedType(typeof(GainPotion), typeDiscriminator: "gainPotion")]
 [JsonDerivedType(typeof(LosePotion), typeDiscriminator: "losePotion")]
+[JsonDerivedType(typeof(UpgradePotion), typeDiscriminator: "upgradePotion")]
 [JsonDerivedType(typeof(ModifyPotionSlots), typeDiscriminator: "modifyPotionSlots")]
 [JsonDerivedType(typeof(NextBattle), typeDiscriminator: "nextBattle")]
 [JsonDerivedType(typeof(Chance), typeDiscriminator: "chance")]
@@ -107,6 +108,12 @@ public abstract record EventEffect
 
     /// <summary>ポーションを失う。Mode: random（1 つ）/ all（全て）。</summary>
     public sealed record LosePotion(EventPickMode Mode) : EventEffect;
+
+    /// <summary>
+    /// 持っているポーションを強化する（強化形態は ID・名前の末尾に "+"、PotionDefinition 参照。2026-12-05〜）。
+    /// Mode: random（まだ強化していないものから Count 個）/ all（全て）。強化できるものが無ければ何もしない。
+    /// </summary>
+    public sealed record UpgradePotion(EventPickMode Mode, int Count = 1) : EventEffect;
 
     public sealed record ModifyPotionSlots(int Amount) : EventEffect;
 

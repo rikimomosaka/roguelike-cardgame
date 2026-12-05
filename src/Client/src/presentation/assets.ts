@@ -39,7 +39,9 @@ export const systemIcon = (id: SystemIconId) => `${ROOT}/icons/system/${id}.png`
 export type BattleIconId = 'pile_draw' | 'pile_discard' | 'pile_exhaust'
 export const battleIcon = (id: BattleIconId) => `${ROOT}/icons/battle/${id}.png`
 export const relicIcon = (relicId: string) => `${ROOT}/icons/relics/${safe(relicId, 'unknown')}.png`
-export const potionIcon = (potionId: string) => `${ROOT}/icons/potions/${safe(potionId, 'unknown')}.png`
+/** ポーションのアイコン。強化形態（ID の末尾が "+"）は元のポーションと同じ絵。 */
+export const potionIcon = (potionId: string) =>
+  `${ROOT}/icons/potions/${safe(potionId.replace(/\+$/, ''), 'unknown')}.png`
 export type MapIconId = 'boss' | 'elite' | 'enemy' | 'event' | 'merchant' | 'rest' | 'start' | 'treasure' | 'unknown'
 export const mapIcon = (id: MapIconId) => `${ROOT}/icons/map/${id}.png`
 /** 休憩画面などの場面の絵。48×48（×4 表示）。 */

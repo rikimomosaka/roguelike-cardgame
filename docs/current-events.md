@@ -35,6 +35,7 @@
 | engraveCard | デッキのカードに刻印する（2026-11-30〜）。刻印はデッキに残り、毎バトル最初から付いている（使えばそのバトルの間だけ消える） | mode・count・filter（上と同じ）、keyword（例 `bipolar`）か effect（カード効果。例 `{"action":"draw","scope":"self","amount":1}`）のどちらか。effect があれば keyword は無視。双究は元から持つ・刻印済みのカードには刻めない（対象外） |
 | gainPotion | ポーション入手（空き枠の分だけ） | mode（random／specific＝potionId）、count |
 | losePotion | ポーションを失う | mode（random＝1 つ／all） |
+| upgradePotion | ポーションを強化形態（ID・名前の末尾に「+」）にする。まだ強化していないものだけが対象（2026-12-05〜。錬金術師の工房「薬を煮詰めてもらう」で使用） | mode（random＝count 個／all）、count（既定 1） |
 | modifyPotionSlots | ポーション枠の増減（減らす時は空き枠から） | amount |
 | nextBattle | 次の戦闘への持ち越し | battles（何回分）、attack・defense・energy・draw（その戦闘の間）、selfStatuses／enemyStatuses（状態 ID: 量。戦闘開始時に付ける）、enemyHpPercent |
 | chance | 重み付きの確率分岐 | outcomes（weight・effects・resultMessage）。選ばれた結果の文で結果文を差し替える |

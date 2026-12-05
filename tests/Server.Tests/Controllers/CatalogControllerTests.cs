@@ -253,4 +253,24 @@ public class CatalogControllerTests : IClassFixture<TempDataFactory>
         var block = doc.RootElement.GetProperty("block_potion");
         Assert.Equal(0, block.GetProperty("usesPerTurn").GetInt32());
     }
+
+    [Fact]
+    public async Task GetPotions_includes_upgraded_forms()
+    {
+        var client = _factory.CreateClient();
+        var resp = await client.GetAsync("/api/v1/catalog/potions");
+        resp.EnsureSuccessStatusCode();
+        using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+
+        var baseEntry = doc.RootElement.GetProperty("energy_potion");
+        var upgraded = doc.RootElement.GetProperty("energy_potion+");
+        Assert.Equal("energy_potion+", upgraded.GetProperty("id").GetString());
+        Assert.Equal(baseEntry.GetProperty("name").GetString() + "+", upgraded.GetProperty("name").GetString());
+        Assert.NotEqual(
+            baseEntry.GetProperty("description").GetString(),
+            upgraded.GetProperty("description").GetString());
+        Assert.Equal(
+            baseEntry.GetProperty("targetSide").GetString(),
+            upgraded.GetProperty("targetSide").GetString());
+    }
 }
