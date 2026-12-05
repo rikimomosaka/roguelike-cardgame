@@ -8,7 +8,9 @@ import { Card } from './Card'
 import type { CardType } from './Card'
 import { TooltipHost } from './Tooltip'
 
+// 改行は LF にそろえる（Windows では CRLF で取り出されることがあり、複数行のセレクタを探せなくなる）。
 const cardCss = readFileSync(resolve(process.cwd(), 'src/components/Card.css'), 'utf8')
+  .replace(/\r\n/g, '\n')
 const cardCssPath = resolve(process.cwd(), 'src/components/Card.css')
 
 function allCssFiles(directory: string): string[] {
