@@ -34,8 +34,9 @@ public sealed class FileAudioSettingsRepository : IAudioSettingsRepository
 
         try
         {
-            var json = await File.ReadAllTextAsync(path, Encoding.UTF8, ct);
-            return AudioSettingsSerializer.Deserialize(json);
+            // 読み込みは、同じ時に走る保存を失敗させない開き方にする。
+            var json = await FileSharing.ReadAllTextOrNullAsync(path, ct);
+            return json is null ? AudioSettings.Default : AudioSettingsSerializer.Deserialize(json);
         }
         catch (AudioSettingsSerializerException)
         {

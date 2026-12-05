@@ -79,8 +79,9 @@ public sealed class FileHistoryRepository : IHistoryRepository
 
             try
             {
-                var json = await File.ReadAllTextAsync(path, Encoding.UTF8, ct);
-                var existing = DeserializeRecord(json);
+                // 読み込みは、同じ時に走る書き込みを失敗させない開き方にする。
+                var json = await FileSharing.ReadAllTextOrNullAsync(path, ct);
+                var existing = json is null ? null : DeserializeRecord(json);
                 if (existing is not null
                     && string.Equals(existing.RunId, runId, StringComparison.Ordinal))
                 {
@@ -116,11 +117,15 @@ public sealed class FileHistoryRepository : IHistoryRepository
                 stream.Flush(flushToDisk: true);
             }
 
-            if (File.Exists(finalPath))
-                File.Replace(tempPath, finalPath, destinationBackupFileName: null,
-                    ignoreMetadataErrors: true);
-            else
-                File.Move(tempPath, finalPath);
+            // ほかの処理が一瞬ファイルを開いていても、少し待ってやり直す。
+            await FileSharing.RetryOnConflictAsync(() =>
+            {
+                if (File.Exists(finalPath))
+                    File.Replace(tempPath, finalPath, destinationBackupFileName: null,
+                        ignoreMetadataErrors: true);
+                else
+                    File.Move(tempPath, finalPath);
+            }, ct);
         }
         finally
         {
@@ -148,7 +153,8 @@ public sealed class FileHistoryRepository : IHistoryRepository
         {
             try
             {
-                var json = await File.ReadAllTextAsync(path, Encoding.UTF8, ct);
+                var json = await FileSharing.ReadAllTextOrNullAsync(path, ct);
+                if (json is null) continue; // 一覧を作っている間に消えたファイル
                 var rec = DeserializeRecord(json);
                 if (rec is not null) list.Add(rec);
                 else _logger.LogWarning("history file {Path} skipped: unknown or unsupported schema", path);

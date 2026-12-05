@@ -60,8 +60,9 @@ public sealed class FileAccountRepository : IAccountRepository
         ct.ThrowIfCancellationRequested();
         var path = FindCaseInsensitivePath(accountId);
         if (path is null) return null;
-        var json = await File.ReadAllTextAsync(path, Encoding.UTF8, ct).ConfigureAwait(false);
-        return JsonSerializer.Deserialize<Account>(json, JsonOptions.Default);
+        // 読み込みは、同じ時に走る書き込み（パスワードの設定）を失敗させない開き方にする。
+        var json = await FileSharing.ReadAllTextOrNullAsync(path, ct).ConfigureAwait(false);
+        return json is null ? null : JsonSerializer.Deserialize<Account>(json, JsonOptions.Default);
     }
 
     public async Task<Account?> SetPasswordHashAsync(
@@ -77,8 +78,8 @@ public sealed class FileAccountRepository : IAccountRepository
         {
             var path = FindCaseInsensitivePath(accountId);
             if (path is null) return null;
-            var json = await File.ReadAllTextAsync(path, Encoding.UTF8, ct).ConfigureAwait(false);
-            var current = JsonSerializer.Deserialize<Account>(json, JsonOptions.Default);
+            var json = await FileSharing.ReadAllTextOrNullAsync(path, ct).ConfigureAwait(false);
+            var current = json is null ? null : JsonSerializer.Deserialize<Account>(json, JsonOptions.Default);
             if (current is null) return null;
 
             var updated = current with { PasswordHash = passwordHash };
@@ -89,7 +90,8 @@ public sealed class FileAccountRepository : IAccountRepository
                         tmp, JsonSerializer.Serialize(updated, JsonOptions.Default),
                         new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), ct)
                     .ConfigureAwait(false);
-                File.Move(tmp, path, overwrite: true);
+                await FileSharing.RetryOnConflictAsync(
+                    () => File.Move(tmp, path, overwrite: true), ct).ConfigureAwait(false);
             }
             finally
             {

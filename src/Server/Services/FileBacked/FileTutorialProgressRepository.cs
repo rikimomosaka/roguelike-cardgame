@@ -34,8 +34,11 @@ public sealed class FileTutorialProgressRepository : ITutorialProgressRepository
         if (!File.Exists(path)) return TutorialProgress.None;
         try
         {
-            var json = await File.ReadAllTextAsync(path, Encoding.UTF8, ct);
-            return JsonSerializer.Deserialize<TutorialProgress>(json, JsonOptions.Default) ?? TutorialProgress.None;
+            // 読み込みは、同じ時に走る保存を失敗させない開き方にする。
+            var json = await FileSharing.ReadAllTextOrNullAsync(path, ct);
+            return json is null
+                ? TutorialProgress.None
+                : JsonSerializer.Deserialize<TutorialProgress>(json, JsonOptions.Default) ?? TutorialProgress.None;
         }
         catch (JsonException)
         {
@@ -57,7 +60,7 @@ public sealed class FileTutorialProgressRepository : ITutorialProgressRepository
         try
         {
             await File.WriteAllTextAsync(tmp, json, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), ct);
-            File.Move(tmp, final, overwrite: true);
+            await FileSharing.RetryOnConflictAsync(() => File.Move(tmp, final, overwrite: true), ct);
         }
         finally
         {
