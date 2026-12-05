@@ -15,6 +15,8 @@ import { PresentationProvider } from './presentation'
 import { DialogueProvider } from './dialogue'
 
 import { computeStageLayout, setStageLayout, STAGE_BASE_HEIGHT, STAGE_BASE_WIDTH } from './stage'
+import { PortraitShell } from './PortraitShell'
+import { shouldUsePortraitShell } from './portraitShellLayout'
 
 document.addEventListener('contextmenu', (e) => {
   e.preventDefault()
@@ -55,7 +57,22 @@ function AppStage({ children }: { children: ReactNode }) {
   return <div className={`app-stage${isContentWorkbench ? ' app-stage--workbench' : ''}`}>{children}</div>
 }
 
+// タッチ端末では、ゲームを同じ URL の iframe に入れて出す外枠だけを描く。
+// スマホを縦に持っている間、その iframe を 90 度回して横向きで遊べるようにするため（portraitShellLayout.ts）。
+// iframe の中（embedded）ではこの判定が偽になり、下のゲーム本体がそのまま描かれる。
+const usePortraitShell = shouldUsePortraitShell({
+  embedded: window.self !== window.top,
+  coarsePointer: window.matchMedia?.('(pointer: coarse)').matches ?? false,
+  maxTouchPoints: navigator.maxTouchPoints ?? 0,
+  search: window.location.search,
+})
+
 createRoot(document.getElementById('root')!).render(
+  usePortraitShell ? (
+    <StrictMode>
+      <PortraitShell />
+    </StrictMode>
+  ) : (
   <StrictMode>
     <AccountProvider>
       <AudioProvider>
@@ -71,5 +88,6 @@ createRoot(document.getElementById('root')!).render(
         </PresentationProvider>
       </AudioProvider>
     </AccountProvider>
-  </StrictMode>,
+  </StrictMode>
+  ),
 )
