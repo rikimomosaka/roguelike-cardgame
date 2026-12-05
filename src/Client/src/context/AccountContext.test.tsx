@@ -35,14 +35,30 @@ describe('AccountContext', () => {
     expect(localStorage.getItem('rcg.accountId')).toBe('bob')
   })
 
-  it('logout() clears state and localStorage', () => {
+  it('login() keeps the token and forgets an old one when none is given', () => {
+    const { result } = renderHook(() => useAccount(), { wrapper })
+    act(() => {
+      result.current.login('bob', 'tok-bob')
+    })
+    expect(localStorage.getItem('rcg.accountToken')).toBe('tok-bob')
+
+    act(() => {
+      result.current.login('legacy')
+    })
+    expect(localStorage.getItem('rcg.accountToken')).toBeNull()
+  })
+
+  it('logout() clears state, id and token but remembers the id for the login form', () => {
     localStorage.setItem('rcg.accountId', 'carol')
+    localStorage.setItem('rcg.accountToken', 'tok-carol')
     const { result } = renderHook(() => useAccount(), { wrapper })
     act(() => {
       result.current.logout()
     })
     expect(result.current.accountId).toBeNull()
     expect(localStorage.getItem('rcg.accountId')).toBeNull()
+    expect(localStorage.getItem('rcg.accountToken')).toBeNull()
+    expect(localStorage.getItem('rcg.lastAccountId')).toBe('carol')
   })
 
   it('throws outside provider', () => {

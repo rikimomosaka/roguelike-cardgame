@@ -1,7 +1,7 @@
 // src/Client/src/App.tsx
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { getAccount } from './api/accounts'
-import { ApiError } from './api/client'
+import { ApiError, UNAUTHORIZED_EVENT, readAccountToken } from './api/client'
 import type { RunResultDto, RunSnapshotDto } from './api/types'
 import { useAudio } from './audio'
 import { BGM_TRACKS, selectSe } from './audio/audioManifest'
@@ -135,12 +135,20 @@ export default function App() {
         if (!cancelled) setScreen({ kind: 'login' })
         return
       }
+      // パスワード照合を入れる前からログインしたままの端末はトークンを持っていない。
+      // 一度ログインし直してもらい、そこでパスワードを決めてもらう（ID は入力欄に残す）。
+      if (!readAccountToken()) {
+        if (cancelled) return
+        logout()
+        setScreen({ kind: 'login' })
+        return
+      }
       try {
         await getAccount(accountId)
         if (!cancelled) setScreen({ kind: 'main-menu' })
       } catch (e) {
         if (cancelled) return
-        if (e instanceof ApiError && e.status === 404) {
+        if (e instanceof ApiError && (e.status === 404 || e.status === 401)) {
           logout()
           setScreen({ kind: 'login' })
         } else {
@@ -151,6 +159,16 @@ export default function App() {
     void bootstrap()
     return () => { cancelled = true }
   }, [accountId, logout])
+
+  // 遊んでいる途中でトークンが無効になったら（パスワードの再設定など）、ログイン画面へ戻す。
+  useEffect(() => {
+    const onUnauthorized = () => {
+      logout()
+      setScreen({ kind: 'login' })
+    }
+    window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
+  }, [logout])
 
   let content: ReactNode
 

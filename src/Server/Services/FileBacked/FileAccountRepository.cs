@@ -32,7 +32,8 @@ public sealed class FileAccountRepository : IAccountRepository
         return Task.FromResult(FindCaseInsensitivePath(accountId) is not null);
     }
 
-    public async Task CreateAsync(string accountId, DateTimeOffset nowUtc, CancellationToken ct)
+    public async Task CreateAsync(
+        string accountId, DateTimeOffset nowUtc, CancellationToken ct, string? passwordHash = null)
     {
         AccountIdValidator.Validate(accountId);
         await _createGate.WaitAsync(ct).ConfigureAwait(false);
@@ -43,7 +44,7 @@ public sealed class FileAccountRepository : IAccountRepository
                 throw new AccountAlreadyExistsException(accountId);
 
             var path = PathFor(accountId);
-            var account = new Account(accountId, nowUtc);
+            var account = new Account(accountId, nowUtc, passwordHash);
             var json = JsonSerializer.Serialize(account, JsonOptions.Default);
             await WriteAtomicCreateAsync(path, json, ct).ConfigureAwait(false);
         }
@@ -61,6 +62,45 @@ public sealed class FileAccountRepository : IAccountRepository
         if (path is null) return null;
         var json = await File.ReadAllTextAsync(path, Encoding.UTF8, ct).ConfigureAwait(false);
         return JsonSerializer.Deserialize<Account>(json, JsonOptions.Default);
+    }
+
+    public async Task<Account?> SetPasswordHashAsync(
+        string accountId, string passwordHash, CancellationToken ct)
+    {
+        AccountIdValidator.Validate(accountId);
+        if (string.IsNullOrEmpty(passwordHash))
+            throw new ArgumentException("passwordHash は空にできません。", nameof(passwordHash));
+
+        // 作成と同じゲートで直列化し、読み込み〜書き戻しの間に別の更新が挟まらないようにする。
+        await _createGate.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            var path = FindCaseInsensitivePath(accountId);
+            if (path is null) return null;
+            var json = await File.ReadAllTextAsync(path, Encoding.UTF8, ct).ConfigureAwait(false);
+            var current = JsonSerializer.Deserialize<Account>(json, JsonOptions.Default);
+            if (current is null) return null;
+
+            var updated = current with { PasswordHash = passwordHash };
+            var tmp = Path.Combine(_dir, $".{Path.GetFileName(path)}.{Guid.NewGuid():N}.tmp");
+            try
+            {
+                await File.WriteAllTextAsync(
+                        tmp, JsonSerializer.Serialize(updated, JsonOptions.Default),
+                        new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), ct)
+                    .ConfigureAwait(false);
+                File.Move(tmp, path, overwrite: true);
+            }
+            finally
+            {
+                if (File.Exists(tmp)) File.Delete(tmp);
+            }
+            return updated;
+        }
+        finally
+        {
+            _createGate.Release();
+        }
     }
 
     private string PathFor(string accountId) => Path.Combine(_dir, accountId + ".json");

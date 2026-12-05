@@ -76,6 +76,7 @@ async function createRunAndEnterFirstBattle(
   await page.goto('/')
 
   await page.getByLabel('アカウント ID').fill(`combat-e2e-${Date.now()}`)
+  await page.getByLabel('パスワード').fill('e2e-password')
   await page.getByRole('button', { name: 'アカウント作成' }).click()
   await page.getByRole('button', { name: 'はじめから' }).click()
 
@@ -707,9 +708,11 @@ test('two queued card attacks display and resolve as two real browser hits', asy
   // Play-card responses update the battle session, so fetch the exact HP
   // baseline immediately before the queued attacks resolve.
   const accountId = await page.evaluate(() => localStorage.getItem('rcg.accountId'))
+  const accountToken = await page.evaluate(() => localStorage.getItem('rcg.accountToken'))
   expect(accountId).not.toBeNull()
+  expect(accountToken).not.toBeNull()
   const stateResponse = await page.request.get('/api/v1/runs/current/battle', {
-    headers: { 'X-Account-Id': accountId! },
+    headers: { 'X-Account-Id': accountId!, 'X-Account-Token': accountToken! },
   })
   expect(stateResponse.ok()).toBeTruthy()
   beforeResolution = await stateResponse.json() as BattleState

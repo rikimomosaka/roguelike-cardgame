@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, apiRequest } from './client'
+import { ApiError, UNAUTHORIZED_EVENT, apiRequest } from './client'
 
 describe('apiRequest', () => {
   let fetchMock: ReturnType<typeof vi.fn>
@@ -26,6 +26,40 @@ describe('apiRequest', () => {
     const init = fetchMock.mock.calls[0][1] as RequestInit
     const headers = new Headers(init.headers)
     expect(headers.get('X-Account-Id')).toBe('alice')
+  })
+
+  it('adds the stored login token next to X-Account-Id', async () => {
+    localStorage.setItem('rcg.accountToken', 'tok-alice')
+    try {
+      fetchMock.mockImplementation(async () => new Response('null', { status: 200 }))
+      await apiRequest('GET', '/whatever', { accountId: 'alice' })
+      await apiRequest('GET', '/catalog/cards')
+      const withAccount = new Headers((fetchMock.mock.calls[0][1] as RequestInit).headers)
+      const withoutAccount = new Headers((fetchMock.mock.calls[1][1] as RequestInit).headers)
+      expect(withAccount.get('X-Account-Token')).toBe('tok-alice')
+      // アカウントに関係しない呼び出しにはトークンを付けない。
+      expect(withoutAccount.get('X-Account-Token')).toBeNull()
+    } finally {
+      localStorage.removeItem('rcg.accountToken')
+    }
+  })
+
+  it('announces a rejected login token so the app can return to the login screen', async () => {
+    const onUnauthorized = vi.fn()
+    window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
+    try {
+      fetchMock.mockImplementation(async () => new Response('{}', { status: 401 }))
+      await expect(apiRequest('GET', '/runs/current', { accountId: 'alice' }))
+        .rejects.toMatchObject({ status: 401 })
+      expect(onUnauthorized).toHaveBeenCalledTimes(1)
+
+      // ログイン画面でのパスワードまちがい（アカウント ID ヘッダなし）は対象外。
+      await expect(apiRequest('POST', '/accounts/login', { body: { accountId: 'alice' } }))
+        .rejects.toMatchObject({ status: 401 })
+      expect(onUnauthorized).toHaveBeenCalledTimes(1)
+    } finally {
+      window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
+    }
   })
 
   it('omits X-Account-Id when not provided', async () => {

@@ -92,6 +92,8 @@ describe('App run-result audio ownership', () => {
     audio.playBgm.mockClear()
     audio.playSe.mockClear()
     audio.stopBgm.mockClear()
+    // ログイン済み（トークンを持っている）端末として起動する。
+    localStorage.setItem('rcg.accountToken', 'tok-alice')
   })
 
   it('plays one game-over stinger for a result even through StrictMode and revisiting it', async () => {

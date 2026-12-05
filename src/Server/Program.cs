@@ -24,6 +24,8 @@ builder.Services.Configure<DataStorageOptions>(
     builder.Configuration.GetSection(DataStorageOptions.SectionName));
 
 builder.Services.AddSingleton<IAccountRepository, FileAccountRepository>();
+builder.Services.AddSingleton<AccountTokenService>();
+builder.Services.AddSingleton<LoginThrottle>(_ => new LoginThrottle());
 builder.Services.AddSingleton<IAudioSettingsRepository, FileAudioSettingsRepository>();
 builder.Services.AddSingleton<ITutorialProgressRepository, FileTutorialProgressRepository>();
 builder.Services.AddSingleton<ISaveRepository, FileSaveRepository>();
@@ -182,6 +184,28 @@ app.Use(async (context, next) =>
         // Reads and account creation keep their endpoint-specific response behavior.
         await next();
         return;
+    }
+
+    // パスワードを設定済みのアカウントは、ログインで受け取ったトークンが無いと操作できない
+    // （ID を知っているだけの他人が遊んだり上書きしたりできないようにする）。
+    // 作成とログインそのものは本人確認の入口なので対象外。パスワード未設定のアカウントは従来どおり通す。
+    bool isAuthEntry = HttpMethods.IsPost(request.Method)
+        && (request.Path.Equals(
+                new PathString("/api/v1/accounts"), StringComparison.OrdinalIgnoreCase)
+            || request.Path.Equals(
+                new PathString("/api/v1/accounts/login"), StringComparison.OrdinalIgnoreCase));
+    if (!isAuthEntry && !string.IsNullOrEmpty(account.PasswordHash))
+    {
+        var tokens = context.RequestServices.GetRequiredService<AccountTokenService>();
+        var token = request.Headers[AccountTokenService.HeaderName].FirstOrDefault();
+        if (!tokens.IsValid(account, token))
+        {
+            await Results.Problem(
+                statusCode: StatusCodes.Status401Unauthorized,
+                title: "ログインし直してください。")
+                .ExecuteAsync(context);
+            return;
+        }
     }
 
     // Downstream repositories use account IDs as filenames. Always give them the exact stored

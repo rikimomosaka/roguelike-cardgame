@@ -1,6 +1,9 @@
 export type AccountDto = {
   id: string
   createdAt: string
+  hasPassword?: boolean
+  /** 作成・ログインの応答にだけ入る。 */
+  token?: string | null
 }
 
 export type CardInstanceDto = {

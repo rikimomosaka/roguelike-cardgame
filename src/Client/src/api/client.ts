@@ -57,6 +57,23 @@ export function setBattleRunSlot(slot: string | null): void {
   battleRunSlot = slot
 }
 
+/**
+ * ログインで受け取ったトークンの保存先。パスワードを設定済みのアカウントは、
+ * これを X-Account-Token ヘッダで付けないとサーバーが 401 を返す。
+ */
+export const ACCOUNT_TOKEN_STORAGE_KEY = 'rcg.accountToken'
+
+/** 保存中のトークンがサーバーに拒否された（別の端末でパスワードを変えた等）ときに window へ流すイベント名。 */
+export const UNAUTHORIZED_EVENT = 'rcg:unauthorized'
+
+export function readAccountToken(): string | null {
+  try {
+    return localStorage.getItem(ACCOUNT_TOKEN_STORAGE_KEY)
+  } catch {
+    return null
+  }
+}
+
 export type ApiRequestOptions = {
   accountId?: string
   body?: unknown
@@ -73,6 +90,8 @@ export async function apiRequest<T>(
   }
   if (opts?.accountId) {
     headers['X-Account-Id'] = opts.accountId
+    const token = readAccountToken()
+    if (token) headers['X-Account-Token'] = token
   }
   if (battleRunSlot && path.startsWith('/runs/current/battle')) {
     headers['X-Run-Slot'] = battleRunSlot
@@ -87,6 +106,10 @@ export async function apiRequest<T>(
 
   if (!response.ok) {
     const text = await response.text()
+    // ログイン中の操作が 401 になったら、画面側でログインへ戻せるように知らせる。
+    if (response.status === 401 && opts?.accountId && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
+    }
     throw new ApiError(response.status, text)
   }
 

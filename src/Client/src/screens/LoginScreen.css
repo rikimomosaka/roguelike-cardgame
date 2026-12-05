@@ -192,6 +192,16 @@
   cursor: not-allowed;
 }
 
+.login-screen__hint {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 1px;
+  color: var(--gold-deep);
+  opacity: 0.85;
+}
+
 .login-screen__error {
   margin: 0;
   padding: 6px 10px;

@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { createAccount, getAccount } from '../api/accounts'
+import { createAccount, loginAccount } from '../api/accounts'
 import { ApiError } from '../api/client'
-import { useAccount } from '../context/AccountContext'
+import { readLastAccountId, useAccount } from '../context/AccountContext'
 import './LoginScreen.css'
 
 type Tab = 'new' | 'existing'
@@ -19,17 +19,28 @@ function validateClientSide(id: string): string | null {
   return null
 }
 
+const PASSWORD_MIN_LENGTH = 4
+
+function validatePassword(password: string): string | null {
+  if (!password) return 'パスワードを入力してください。'
+  if (password.length < PASSWORD_MIN_LENGTH)
+    return `パスワードは ${PASSWORD_MIN_LENGTH} 文字以上で入力してください。`
+  return null
+}
+
 export function LoginScreen({ onLoggedIn }: Props) {
   const { login } = useAccount()
-  const [tab, setTab] = useState<Tab>('new')
-  const [id, setId] = useState('')
+  // 前にログインした ID があれば入力欄に入れ、「既存 ID で続行」から始める。
+  const [lastId] = useState(readLastAccountId)
+  const [tab, setTab] = useState<Tab>(lastId ? 'existing' : 'new')
+  const [id, setId] = useState(lastId)
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
   async function handleSubmit() {
     setError(null)
-    const clientError = validateClientSide(id)
+    const clientError = validateClientSide(id) ?? validatePassword(password)
     if (clientError) {
       setError(clientError)
       return
@@ -37,19 +48,24 @@ export function LoginScreen({ onLoggedIn }: Props) {
 
     setPending(true)
     try {
-      if (tab === 'new') {
-        await createAccount(id)
-      } else {
-        await getAccount(id)
-      }
-      login(id)
-      onLoggedIn(id)
+      const account = tab === 'new'
+        ? await createAccount(id, password)
+        : await loginAccount(id, password)
+      // サーバーに保存されている綴り（大文字小文字）をそのまま使う。
+      const accountId = account.id || id
+      login(accountId, account.token ?? null)
+      onLoggedIn(accountId)
     } catch (e) {
       if (e instanceof ApiError) {
         if (tab === 'new' && e.status === 409)
           setError('その ID はすでに使われています。')
         else if (tab === 'existing' && e.status === 404)
           setError('その ID は登録されていません。')
+        else if (tab === 'existing' && e.status === 401)
+          setError('パスワードが違います。')
+        // 400（文字数など）と 429（まちがえ過ぎ）はサーバーの説明をそのまま出す。
+        else if (e.status === 400 || e.status === 429)
+          setError(e.message)
         else setError(`エラーが発生しました (HTTP ${e.status})`)
       } else {
         setError('ネットワークエラーが発生しました。')
@@ -125,7 +141,13 @@ export function LoginScreen({ onLoggedIn }: Props) {
               maxLength={64}
               disabled={pending}
               autoComplete={tab === 'new' ? 'new-password' : 'current-password'}
+              onKeyDown={(e) => { if (e.key === 'Enter') void handleSubmit() }}
             />
+            <p className="login-screen__hint">
+              {tab === 'new'
+                ? `${PASSWORD_MIN_LENGTH} 文字以上。次回からこの ID とパスワードで続きを遊べます。`
+                : 'まだパスワードを決めていない ID は、ここで入力したものが設定されます。'}
+            </p>
           </div>
 
           {error && (
