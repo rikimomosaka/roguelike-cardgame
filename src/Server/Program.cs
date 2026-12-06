@@ -77,7 +77,11 @@ builder.Services.AddSingleton<RunStartService>(sp =>
 builder.Services.AddSingleton<BattleSessionStore>();
 builder.Services.AddSingleton<RunFinisher>();
 builder.Services.AddSignalR();
-builder.Services.AddSingleton<RoomPresence>(_ => new RoomPresence());
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<RoomPresence>(sp => new RoomPresence(sp.GetRequiredService<TimeProvider>()));
+// 見張り: 席を外した人を CPU へ渡す・戻った人へ返す・ホストが戻らないランを終える（1 秒ごと）。
+builder.Services.AddSingleton<RoomWatchdog>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<RoomWatchdog>());
 builder.Services.AddSingleton<RoomNotifier>();
 
 // ルームで集まる協力プレイ（設定 Rooms）。
@@ -239,8 +243,9 @@ app.Use(async (context, next) =>
         await Results.Problem(statusCode: refusal.Status, title: refusal.Title).ExecuteAsync(context);
         return;
     }
+    // 操作（GET 以外）をした時刻を覚える。画面が自動で取り直す GET は「操作」に数えない。
     var roomAccess = RunAccess.Of(context);
-    if (roomAccess is not null)
+    if (roomAccess is not null && isApiMutation)
         context.RequestServices.GetRequiredService<RoomPresence>().Touch(account.Id);
 
     if (!isApiMutation)

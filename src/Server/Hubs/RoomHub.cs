@@ -103,6 +103,13 @@ public sealed class RoomHub : Hub
             "Pinned", seat.Seat.MemberId, screen, Math.Clamp(x, 0, 1), Math.Clamp(y, 0, 1));
     }
 
+    /// <summary>「戻りました」: CPU に替わっていた人が、操作を自分へ戻してもらう（見張りが次の 1 秒で返す）。</summary>
+    public Task Back()
+    {
+        if (Seat() is { } seat) _presence.Touch(seat.Seat.AccountId);
+        return Task.CompletedTask;
+    }
+
     private (Room Room, RoomSeat Seat)? Seat()
     {
         string accountId = Context.GetHttpContext()?.Request.Query["accountId"].ToString() ?? string.Empty;

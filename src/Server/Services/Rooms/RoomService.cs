@@ -298,6 +298,15 @@ public sealed class RoomService
         }
     }
 
+    /// <summary>1 人の票を消す（CPU へ渡した時）。</summary>
+    public void RemoveDestinationVote(string code, string memberId)
+    {
+        lock (_gate)
+        {
+            if (_votes.TryGetValue(code ?? string.Empty, out var votes)) votes.Remove(memberId);
+        }
+    }
+
     public void ClearDestinationVotes(string code)
     {
         lock (_gate) _votes.Remove(code ?? string.Empty);

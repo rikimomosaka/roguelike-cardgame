@@ -51,6 +51,10 @@ internal sealed class RoomRun
         factory.WithWebHostBuilder(builder =>
         {
             builder.UseSetting("Rooms:Enabled", "true");
+            // 見張り（切断・放置の判定）が、ほかのテストの途中で動かないように待ち時間を長くする。
+            builder.UseSetting("Rooms:DisconnectGraceSeconds", "600");
+            builder.UseSetting("Rooms:HostGraceSeconds", "3600");
+            builder.UseSetting("Rooms:IdleSeconds", "3600");
             more?.Invoke(builder);
         });
 

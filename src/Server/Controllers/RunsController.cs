@@ -204,14 +204,12 @@ public sealed class RunsController : ControllerBase
             return Problem(statusCode: StatusCodes.Status409Conflict,
                 title: "イベントの選択が残っているため移動できません。");
 
-        var map = _runStart.RehydrateMap(state.RngSeed, state.CurrentAct);
+        DungeonMap map;
         RunState advanced;
         try
         {
-            // 不在で CPU が代わっているメンバーの「必ず選ぶ物」は、進む時にランダムで選ぶ（1 人のランでは何も引かない）。
-            var absentRng = new SystemRng(RunRngSeed.Derive(
-                state.RngSeed, state.CurrentAct, state.CurrentNodeId, RunRngPurpose.AbsentMemberChoice));
-            advanced = RunActions.SelectNextNode(state, map, targetNodeId, _data, absentRng);
+            long elapsed = Math.Clamp(body.ElapsedSeconds, 0, MaxElapsedSecondsPerRequest);
+            (advanced, map) = RunMover.Advance(state, targetNodeId, elapsed, _runStart, _data);
         }
         catch (ArgumentException ex)
         {
@@ -221,39 +219,6 @@ public sealed class RunsController : ControllerBase
         {
             return Problem(statusCode: StatusCodes.Status409Conflict, title: ex.Message);
         }
-
-        var node = map.GetNode(targetNodeId);
-        TileKind actualKind;
-        if (advanced.UnknownResolutions.TryGetValue(node.Id, out var cachedKind))
-        {
-            actualKind = cachedKind;
-        }
-        else if (node.Kind == TileKind.Unknown)
-        {
-            // Resolve the tile kind on its own stream. Random draws made by the
-            // concrete tile can therefore change without changing the tile kind.
-            // イベントで種類が指定されていればそれになる（UnknownTileRolls）。
-            actualKind = UnknownTileRolls.Resolve(advanced, node.Id, _data);
-            advanced = advanced with
-            {
-                UnknownResolutions = advanced.UnknownResolutions.SetItem(node.Id, actualKind),
-            };
-        }
-        else
-        {
-            actualKind = node.Kind;
-        }
-
-        var effectRng = new SystemRng(RunRngSeed.Derive(
-            advanced.RngSeed, advanced.CurrentAct, node.Id, RunRngPurpose.NodeContent));
-        advanced = NodeEffectResolver.Resolve(advanced, actualKind, node.Row, _data, effectRng);
-
-        long elapsed = Math.Clamp(body.ElapsedSeconds, 0, MaxElapsedSecondsPerRequest);
-        advanced = advanced with
-        {
-            PlaySeconds = advanced.PlaySeconds + elapsed,
-            SavedAtUtc = DateTimeOffset.UtcNow,
-        };
         await _saves.SaveAsync(accountId, advanced, ct);
         // 移動後の状態を返す（画面は取り直さずに使う。通信 1 往復分の待ちを省く）。
         return Ok(RunSnapshotDtoMapper.From(advanced, map, _data));

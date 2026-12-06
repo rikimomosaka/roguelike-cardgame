@@ -49,7 +49,7 @@ public sealed class RunFinisher
     /// <returns><paramref name="actorAccountId"/> の記録（結果画面に出す物）。</returns>
     public async Task<RunHistoryRecord> FinishAsync(
         string runKey, Room? room, string actorAccountId, RunState finished, DungeonMap map, RunProgress outcome,
-        CancellationToken ct)
+        CancellationToken ct, string closeReason = "finished")
     {
         var accounts = room is null
             ? new[] { actorAccountId }
@@ -69,7 +69,7 @@ public sealed class RunFinisher
         if (room is not null)
         {
             _sessions.Remove(runKey);
-            _rooms.Close(room.Code, "finished");
+            _rooms.Close(room.Code, closeReason);
         }
         return mine!;
     }
