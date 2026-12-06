@@ -9,6 +9,7 @@ import {
   findMember,
   hostMemberId,
   isPartyRun,
+  liveBattleViewOf,
   membersBlockingMove,
   membersNeedingAction,
   membersWaitingForVotes,
@@ -960,11 +961,12 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
 
   // Why: peek 中も TopBar に live battle state を表示する (ユーザ要望)。
   // 直近受け取った livefBattleState の hero HP / potions を優先使用。
-  const heroLive = livefBattleState?.allies.find(a => a.definitionId === 'hero')
-  const liveHp = heroLive?.currentHp ?? snap.run.currentHp
-  const liveMaxHp = heroLive?.maxHp ?? snap.run.maxHp
-  const livePotions = livefBattleState?.potions ?? snap.run.potions
-  const liveRelics = livefBattleState?.ownedRelicIds ?? snap.run.relics
+  // 複数キャラのランでは、見ているメンバーの主人公の物を出す。
+  const live = liveBattleViewOf(livefBattleState, viewedMemberId)
+  const liveHp = live?.hp ?? snap.run.currentHp
+  const liveMaxHp = live?.maxHp ?? snap.run.maxHp
+  const livePotions = live?.potions ?? snap.run.potions
+  const liveRelics = live?.relics ?? snap.run.relics
   const partyTodo = isParty ? membersNeedingAction(rawSnap.run, rewardSeenBy) : []
   return (
       <CardArtHeroProvider heroId={snap.run.characterId} frameBasics={false}>

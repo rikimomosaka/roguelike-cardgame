@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import type { RunPartyMemberStateDto, RunSnapshotDto } from '../api/types'
+import type { BattleStateDto, RunPartyMemberStateDto, RunSnapshotDto } from '../api/types'
 import {
   eventVotesByChoice,
   isPartyRun,
+  liveBattleViewOf,
   membersBlockingMove,
   membersNeedingAction,
   membersWithReward,
@@ -137,5 +138,34 @@ describe('partyView', () => {
       member(2, { activeEvent: event({ sharedDecision: true, voteIndex: 1 }) as never }),
     ]).run
     expect(eventVotesByChoice(run)).toEqual({ 1: ['player:0', 'player:2'] })
+  })
+})
+
+describe('liveBattleViewOf（戦闘中にマップを覗いた時の、上のバーの中身）', () => {
+  const battle = {
+    allies: [
+      { instanceId: 'hero_inst', definitionId: 'hero', currentHp: 31, maxHp: 80 },
+      { instanceId: 'hero_inst_1', definitionId: 'hero', currentHp: 12, maxHp: 70 },
+    ],
+    // 直下は「戦闘で操作していたキャラ」の写しで、見ているメンバーの物とは限らない。
+    potions: ['root_potion'], ownedRelicIds: ['root_relic'],
+    participants: [
+      { participantId: 'player:0', actorInstanceId: 'hero_inst', potions: ['p0'], ownedRelicIds: ['r0'] },
+      { participantId: 'player:1', actorInstanceId: 'hero_inst_1', potions: ['p1'], ownedRelicIds: ['r1'] },
+    ],
+  } as unknown as BattleStateDto
+
+  it('見ているメンバーの主人公の HP・ポーション・レリックを出す', () => {
+    expect(liveBattleViewOf(battle, 'player:1')).toEqual({ hp: 12, maxHp: 70, potions: ['p1'], relics: ['r1'] })
+    expect(liveBattleViewOf(battle, 'player:0')).toEqual({ hp: 31, maxHp: 80, potions: ['p0'], relics: ['r0'] })
+  })
+
+  it('参加者の記録が無い（古い・1 人の戦闘）時は、最初の主人公と直下の物', () => {
+    const solo = { ...battle, participants: undefined } as unknown as BattleStateDto
+    expect(liveBattleViewOf(solo, 'player:0')).toEqual({ hp: 31, maxHp: 80, potions: ['root_potion'], relics: ['root_relic'] })
+  })
+
+  it('戦闘の状態が無ければ null', () => {
+    expect(liveBattleViewOf(null, 'player:0')).toBeNull()
   })
 })

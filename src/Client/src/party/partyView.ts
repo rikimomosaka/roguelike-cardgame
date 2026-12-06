@@ -1,3 +1,4 @@
+import type { BattleStateDto } from '../api/types'
 import type { RunPartyMemberStateDto, RunSnapshotDto } from '../api/types'
 
 type Run = RunSnapshotDto['run']
@@ -125,4 +126,27 @@ export function eventVotesByChoice(run: Run): Record<number, string[]> {
     ;(votes[event.voteIndex] ??= []).push(member.memberId)
   }
   return votes
+}
+
+/**
+ * 戦闘中にマップを覗いた時に上のバーへ出す、見ているメンバーの今の HP・ポーション・レリック。
+ * 戦闘の状態の直下は「戦闘で操作していたキャラ」の写しなので、メンバーの参加者から読む。
+ * 参加者の記録が無い時（古い状態・1 人の戦闘）は、最初の主人公と直下の物。
+ */
+export function liveBattleViewOf(
+  battle: BattleStateDto | null,
+  memberId: string,
+): { hp: number; maxHp: number; potions: string[]; relics: string[] } | null {
+  if (!battle) return null
+  const participant = battle.participants?.find(candidate => candidate.participantId === memberId) ?? null
+  const hero = battle.allies.find(actor => participant
+    ? actor.instanceId === participant.actorInstanceId
+    : actor.definitionId === 'hero')
+  if (!hero) return null
+  return {
+    hp: hero.currentHp,
+    maxHp: hero.maxHp,
+    potions: participant?.potions ?? battle.potions,
+    relics: participant?.ownedRelicIds ?? battle.ownedRelicIds,
+  }
 }
