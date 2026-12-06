@@ -14,8 +14,8 @@ public static class BossRewardFlow
     /// 最終アクトの場合は ActiveReward を設定せずそのまま返す。
     /// </summary>
     public static RunState Resolve(RunState state, DataCatalog catalog, IRng rng) =>
-        // パーティでは、その場にいる各自にボス報酬を 1 つずつ作る（1 人のランは今までどおり 1 回）。
-        PartyNodeFlow.ForEachPresentMember(state, member =>
+        // パーティでは、各自にボス報酬を 1 つずつ作る（1 人のランは今までどおり 1 回）。
+        PartyNodeFlow.ForEachMember(state, member =>
         {
             var (reward, newRng) = GenerateBossReward(member, catalog, rng);
             if (reward is null) return member;

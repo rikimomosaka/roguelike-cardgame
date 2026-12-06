@@ -44,7 +44,7 @@ public static class NodeEffectResolver
 
     /// <summary>
     /// パーティ（2 人以上）のマスの処理。「？」の中身と戦闘は全員で 1 つ、
-    /// 商人・宝箱・休憩・層の最初のレリックはその場にいる各自に 1 つずつ、イベントは同じ物を各自が選ぶ。
+    /// 商人・宝箱・休憩・層の最初のレリックは各自に 1 つずつ、イベントは同じ物を各自が選ぶ。
     /// 乱数はスロット順（ホストが最初）に引く。
     /// </summary>
     private static RunState ResolveParty(
@@ -68,7 +68,7 @@ public static class NodeEffectResolver
             TileKind.Enemy or TileKind.Elite or TileKind.Boss =>
                 ResolveConcreteKind(state, concrete, currentRow, data, rng),
             TileKind.Event => StartPartyEvent(state, data, rng),
-            _ => PartyNodeFlow.ForEachPresentMember(
+            _ => PartyNodeFlow.ForEachMember(
                 state, member => ResolveConcreteKind(member, concrete, currentRow, data, rng)),
         };
 
@@ -76,12 +76,12 @@ public static class NodeEffectResolver
             next, member => NonBattleRelicEffects.ApplyOnMapTileResolved(member, data));
     }
 
-    /// <summary>イベントは 1 回だけ選び（条件はホストで見る）、その場にいる各自に同じイベントを出す。</summary>
+    /// <summary>イベントは 1 回だけ選び（条件はホストで見る）、各自に同じイベントを出す。</summary>
     private static RunState StartPartyEvent(RunState state, DataCatalog data, IRng rng)
     {
         var pool = ImmutableArray.CreateRange(data.Events.Values);
         var def = EventPool.Pick(pool, state.CurrentAct, state, rng, data);
-        return PartyNodeFlow.ForEachPresentMember(
+        return PartyNodeFlow.ForEachMember(
             state, member => member with { ActiveEvent = new EventInstance(def.Id, def.Choices) });
     }
 

@@ -182,19 +182,101 @@ public class PartyNodeFlowTests
     }
 
     [Fact]
-    public void Absent_members_get_no_reward_shop_or_event()
+    public void Absent_members_are_offered_everything_too()
     {
-        // NewPartyRun のままだと、ホスト以外は CPU（不在のゲスト）。
+        // NewPartyRun のままだと、ホスト以外は CPU（不在のゲスト）。不在でも報酬・商人・イベント・休憩は出る（受け取らないだけ）。
         var run = PartyRun(Trio);
 
         var rewarded = PartyNodeFlow.GenerateBattleRewards(
             run, new EnemyPool(1, EnemyTier.Weak), Catalog.RewardTables["act1"], Catalog, new SequentialRng(9UL));
-        Assert.NotNull(Member(rewarded, "player:0").ActiveReward);
-        Assert.Null(Member(rewarded, "player:1").ActiveReward);
+        Assert.All(rewarded.PartyMembers, m => Assert.NotNull(m.ActiveReward));
 
-        Assert.Null(Member(Resolve(run, TileKind.Merchant), "player:1").ActiveMerchant);
-        Assert.Null(Member(Resolve(run, TileKind.Event), "player:2").ActiveEvent);
-        Assert.False(Member(Resolve(run, TileKind.Rest), "player:1").ActiveRestPending);
+        Assert.All(Resolve(run, TileKind.Merchant).PartyMembers, m => Assert.NotNull(m.ActiveMerchant));
+        Assert.All(Resolve(run, TileKind.Event).PartyMembers, m => Assert.NotNull(m.ActiveEvent));
+        Assert.All(Resolve(run, TileKind.Rest).PartyMembers, m => Assert.True(m.ActiveRestPending));
+    }
+
+    [Fact]
+    public void Absent_members_do_not_take_optional_things()
+    {
+        var run = PartyNodeFlow.GenerateBattleRewards(
+            PartyRun(Trio), new EnemyPool(1, EnemyTier.Weak), Catalog.RewardTables["act1"], Catalog, new SequentialRng(9UL));
+        var before = Member(run, "player:1");
+
+        var settled = PartyNodeFlow.SettleAbsentMembers(run, Catalog, new SequentialRng(4UL));
+
+        var after = Member(settled, "player:1");
+        Assert.NotNull(after.ActiveReward); // 受け取らないまま残り、進む時に消える
+        Assert.Equal(before.Gold, after.Gold);
+        Assert.Equal(before.Deck.Length, after.Deck.Length);
+    }
+
+    [Fact]
+    public void Absent_members_get_a_random_act_start_relic()
+    {
+        var run = Resolve(PartyRun(Trio), TileKind.Start);
+        var offered = Member(run, "player:1").ActiveActStartRelicChoice!.RelicIds;
+
+        var settled = PartyNodeFlow.SettleAbsentMembers(run, Catalog, new SequentialRng(4UL));
+
+        var guest = Member(settled, "player:1");
+        Assert.Null(guest.ActiveActStartRelicChoice);
+        Assert.Contains(Assert.Single(guest.Relics), offered);
+        Assert.Null(Member(settled, "player:2").ActiveActStartRelicChoice);
+        // 人間（ホスト）の選択には触らない。
+        Assert.NotNull(Member(settled, "player:0").ActiveActStartRelicChoice);
+        Assert.NotNull(settled.ActiveActStartRelicChoice);
+    }
+
+    [Fact]
+    public void Absent_members_rest_at_random()
+    {
+        var run = Resolve(PartyRun(Trio), TileKind.Rest);
+
+        var settled = PartyNodeFlow.SettleAbsentMembers(run, Catalog, new SequentialRng(4UL));
+
+        Assert.True(Member(settled, "player:1").ActiveRestCompleted);
+        Assert.True(Member(settled, "player:2").ActiveRestCompleted);
+        Assert.False(Member(settled, "player:0").ActiveRestCompleted);
+    }
+
+    [Fact]
+    public void Absent_members_choose_an_event_option_at_random()
+    {
+        for (ulong seed = 1; seed <= SeedsToTry; seed++)
+        {
+            var run = Resolve(PartyRun(Trio), TileKind.Event, seed);
+
+            var settled = PartyNodeFlow.SettleAbsentMembers(run, Catalog, new SequentialRng(seed + 100));
+
+            foreach (var id in new[] { "player:1", "player:2" })
+            {
+                var asMember = RunPartyAccess.ProjectMemberToRoot(run, id);
+                bool couldChoose = asMember.ActiveEvent!.Choices.Any(c =>
+                    (c.Condition?.IsSatisfied(asMember, Catalog) ?? true) && !PartyNodeFlow.CanStartBattle(c.Effects));
+                var ev = Member(settled, id).ActiveEvent!;
+                Assert.Equal(couldChoose, ev.ChosenIndex is not null);
+                Assert.False(ev.HasPendingSelection);
+            }
+            // 人間（ホスト）のイベントは選ぶ前のまま。不在の人の選択で戦闘は始まらない。
+            Assert.Null(Member(settled, "player:0").ActiveEvent!.ChosenIndex);
+            Assert.Null(settled.ActiveBattle);
+        }
+    }
+
+    [Fact]
+    public void Moving_on_settles_absent_members_first()
+    {
+        var (map, run, target) = OnTheMap();
+        run = Resolve(run, TileKind.Start);
+        // ホストは自分で選び終えた。
+        run = ActStartActions.ChooseRelic(run, run.ActiveActStartRelicChoice!.RelicIds[0], Catalog);
+
+        var moved = RunActions.SelectNextNode(run, map, target, Catalog, new SequentialRng(4UL));
+
+        Assert.Equal(target, moved.CurrentNodeId);
+        Assert.Single(Member(moved, "player:1").Relics);
+        Assert.Single(Member(moved, "player:2").Relics);
     }
 
     private static (DungeonMap Map, RunState Run, int Target) OnTheMap()

@@ -15,9 +15,19 @@ public static class RunActions
     /// target は現在ノードの OutgoingNodeIds に含まれる必要がある。違反時 <see cref="ArgumentException"/>。
     /// </summary>
     public static RunState SelectNextNode(RunState state, DungeonMap map, int targetNodeId)
+        => SelectNextNode(state, map, targetNodeId, catalog: null, rng: null);
+
+    /// <summary>
+    /// <paramref name="catalog"/> と <paramref name="rng"/> を渡すと、進む前に、不在で CPU が代わっているメンバーの
+    /// 「必ず選ぶ物」をランダムに選ぶ（<see cref="PartyNodeFlow.SettleAbsentMembers"/>）。1 人のランでは何も変わらない。
+    /// </summary>
+    public static RunState SelectNextNode(
+        RunState state, DungeonMap map, int targetNodeId, Data.DataCatalog? catalog, Random.IRng? rng)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(map);
+        if (catalog is not null && rng is not null)
+            state = PartyNodeFlow.SettleAbsentMembers(state, catalog, rng);
 
         EnsureCurrentNodeIsResolved(state, map);
 
