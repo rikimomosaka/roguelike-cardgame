@@ -122,6 +122,20 @@ const BY_CARD: Readonly<Record<string, CardScene>> = {
       { kind: 'sparkle', count: 6, area: { x: 10, y: 8, w: 40, h: 40 }, colors: ['#e6faff'], duration: 4, opacity: 0.9 },
     ],
   },
+  // 終焉の断頭台（カイン専用）: 頭上の紅い蝕が脈打ち、左の大鎌の刃が赤く光る。燃える札の火がゆらぎ、火の粉が立ちのぼる。
+  striker_cain_legend_final_guillotine: {
+    glows: [
+      { x: 56, y: 27, r: 30, color: '#ff3a3a', min: 0.14, max: 0.46, period: 5.5, style: 'pulse' },
+      { x: 18, y: 46, r: 16, ry: 30, color: '#ff5a5a', min: 0.1, max: 0.4, period: 2.6 },
+      { x: 9, y: 90, r: 10, color: '#ff9a4a', min: 0.14, max: 0.5, period: 1.9 },
+      { x: 102, y: 80, r: 9, color: '#ff9a4a', min: 0.12, max: 0.46, period: 2.2, delay: -0.8 },
+      { x: 100, y: 124, r: 12, color: '#ff8a3a', min: 0.14, max: 0.5, period: 2, delay: -1.3 },
+    ],
+    particles: [
+      { kind: 'ember', count: 16, area: { x: 0, y: 60, w: 112, h: 90 }, colors: ['#ffd9a0', '#ff9a4a', '#ff5a3a'], duration: 4.5, opacity: 0.95 },
+      { kind: 'mote', count: 8, area: { x: 20, y: 4, w: 72, h: 50 }, colors: ['#ff6a6a', '#c0303a'], duration: 8, opacity: 0.6 },
+    ],
+  },
   // 神算鬼謀: 盤が緑に光り、星座がまたたく。盤から光の粒が立ちのぼり、地上の焚き火がゆらぐ。
   tactician_legend_stratagem: {
     glows: [

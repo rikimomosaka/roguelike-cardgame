@@ -3,7 +3,9 @@
   "code": "SXVLA01",
   "name": "天下無双",
   "displayName": null,
-  "poolKinds": [],
+  "poolKinds": [
+    "Legend"
+  ],
   "poolClass": "Striker",
   "eligibleCharacterIds": [],
   "activeVersion": "v1",

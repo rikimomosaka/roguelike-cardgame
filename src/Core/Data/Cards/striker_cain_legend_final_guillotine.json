@@ -1,0 +1,90 @@
+{
+  "id": "striker_cain_legend_final_guillotine",
+  "code": "SXVLA04",
+  "name": "終焉の断頭台",
+  "displayName": null,
+  "poolKinds": [
+    "Legend"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [
+    "striker_cain"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-06T00:00:00Z",
+      "label": "カイン専用レジェンダリーのたたき台（効果は仮。強めに作ってあり、ユーザーが後で調整する）",
+      "spec": {
+        "rarity": 4,
+        "cardType": "Attack",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "statusChanges": [
+              {
+                "name": "execution",
+                "amount": 2
+              }
+            ]
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 16
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 0,
+            "amountSource": "exhaustPileCount",
+            "amountScalePercent": 300
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "statusChanges": [
+              {
+                "name": "execution",
+                "amount": 2
+              }
+            ]
+          },
+          {
+            "action": "attack",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 16
+          },
+          {
+            "action": "attack",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 0,
+            "amountSource": "exhaustPileCount",
+            "amountScalePercent": 300
+          }
+        ],
+        "keywords": [],
+        "upgradedKeywords": [],
+        "abilities": [
+          {
+            "type": "finisher"
+          }
+        ],
+        "upgradedAbilities": [
+          {
+            "type": "finisher"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -3,9 +3,13 @@
   "code": "SXVLA02",
   "name": "緋天一閃",
   "displayName": null,
-  "poolKinds": [],
+  "poolKinds": [
+    "Legend"
+  ],
   "poolClass": "Striker",
-  "eligibleCharacterIds": [],
+  "eligibleCharacterIds": [
+    "default"
+  ],
   "activeVersion": "v1",
   "versions": [
     {

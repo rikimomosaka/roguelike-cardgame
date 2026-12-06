@@ -156,7 +156,8 @@ public static class RewardGenerator
             data,
             rng,
             runState,
-            CardPoolRules.IsClassRewardFor);
+            CardPoolRules.IsClassRewardFor,
+            allowLegendary: true);
 
     /// <summary>
     /// Generates card choices from the shared Universal reward pool. This is used
@@ -182,7 +183,8 @@ public static class RewardGenerator
         ImmutableArray<string> exclusions,
         RewardTable table, DataCatalog data, IRng rng,
         RunState runState,
-        Func<CardDefinition, CharacterDefinition, bool> isEligible)
+        Func<CardDefinition, CharacterDefinition, bool> isEligible,
+        bool allowLegendary = false)
     {
         if (!data.Characters.TryGetValue(runState.CharacterId, out var character))
             throw new InvalidOperationException(
@@ -216,9 +218,30 @@ public static class RewardGenerator
             [CardRarity.Rare] = rareWeight,
             [CardRarity.Epic] = 100 - commonWeight - rareWeight,
         };
+        // レジェンダリー: 枠ごとに LegendaryPercent の確率で、レジェンダリーの候補から 1 枚出す（今はボスだけ）。
+        // 確率が 0 の報酬では乱数を引かないので、ほかの報酬の抽選結果は変わらない。
+        int legendaryPct = allowLegendary ? entry.LegendaryPercent : 0;
+        var legendaries = legendaryPct > 0
+            ? data.Cards.Values
+                .Where(c => c.Rarity == CardRarity.Legendary && !c.IsEnemyCard)
+                .Where(c => CardPoolRules.IsLegendRewardFor(c, character))
+                .Where(c => !exclusions.Contains(c.Id))
+                .OrderBy(c => c.Id, StringComparer.Ordinal)
+                .Select(c => c.Id)
+                .ToList()
+            : new List<string>();
+
         var picks = new List<string>(targetCount);
         while (picks.Count < targetCount)
         {
+            if (legendaries.Count > 0 && rng.NextInt(0, 100) < legendaryPct)
+            {
+                int legendIndex = rng.NextInt(0, legendaries.Count);
+                picks.Add(legendaries[legendIndex]);
+                legendaries.RemoveAt(legendIndex);
+                continue;
+            }
+
             // Only roll among rarities that can still produce a card.  Retrying an
             // empty rarity forever used to hang reward generation when exclusions,
             // a rarity-specific reward, or a choice-count bonus exhausted the pool.

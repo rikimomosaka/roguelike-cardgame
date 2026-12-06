@@ -176,7 +176,7 @@ public class RewardGeneratorTests
             rngState, ImmutableArray<string>.Empty, rt, catalog, rng, Sample());
         foreach (var id in reward.CardChoices)
         {
-            Assert.Equal(CardRarity.Epic, catalog.Cards[id].Rarity);
+            Assert.True(catalog.Cards[id].Rarity is CardRarity.Epic or CardRarity.Legendary);
         }
     }
 

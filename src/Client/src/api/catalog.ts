@@ -31,7 +31,7 @@ export type CardCatalogEntry = {
 
 export type CharacterClass = 'Striker' | 'Guardian' | 'Tactician' | 'Enhancer'
 export type CardPoolClass = 'Universal' | CharacterClass | 'Enemy'
-export type CardPoolKind = 'Basic' | 'Reward'
+export type CardPoolKind = 'Basic' | 'Reward' | 'Legend'
 
 export type PotionCatalogEntry = {
   id: string

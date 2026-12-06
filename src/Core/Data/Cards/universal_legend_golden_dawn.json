@@ -3,7 +3,9 @@
   "code": "UXVLS01",
   "name": "黄金の夜明け",
   "displayName": null,
-  "poolKinds": [],
+  "poolKinds": [
+    "Legend"
+  ],
   "poolClass": "Universal",
   "eligibleCharacterIds": [],
   "activeVersion": "v1",

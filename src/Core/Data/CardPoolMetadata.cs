@@ -31,12 +31,14 @@ public enum CardPoolClass
 
 /// <summary>
 /// カードの用途分類。Basic と Reward は排他的ではなく、明示的な例外カードは両方を持てる。
-/// どちらも持たないカードはメイト固有カードや生成カードなど、通常プール外として扱う。
+/// どれも持たないカードはメイト固有カードや生成カードなど、通常プール外として扱う。
 /// </summary>
 public enum CardPoolKind
 {
     Basic,
     Reward,
+    /// <summary>レジェンダリーの枠。ボスを倒した報酬に低い確率で出る（通常の報酬・商人・イベントの抽選には入らない）。</summary>
+    Legend,
 }
 
 /// <summary>カード取得経路が共有する、クラス・キャラクター制限の権威ルール。</summary>
@@ -71,6 +73,18 @@ public static class CardPoolRules
         CharacterDefinition character) =>
         IsReward(card)
         && card.PoolClass == ToCardPoolClass(character.CharacterClass)
+        && IsEligibleForCharacter(card, character);
+
+    /// <summary>
+    /// そのキャラで遊ぶ時にボス報酬へ出るレジェンダリーか。
+    /// 候補は、クラスのレジェンダリー・ユニバーサルのレジェンダリー・そのキャラ専用のレジェンダリー。
+    /// </summary>
+    public static bool IsLegendRewardFor(
+        CardDefinition card,
+        CharacterDefinition character) =>
+        card.EffectivePoolKinds.Contains(CardPoolKind.Legend)
+        && (card.PoolClass == CardPoolClass.Universal
+            || card.PoolClass == ToCardPoolClass(character.CharacterClass))
         && IsEligibleForCharacter(card, character);
 
     public static bool IsUniversalRewardFor(

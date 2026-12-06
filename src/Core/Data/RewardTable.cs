@@ -17,7 +17,9 @@ public sealed record RewardPoolEntry(
     int PotionBasePercent,      // Elite=100, Boss=0, その他=40
     int CommonPercent,
     int RarePercent,
-    int EpicPercent);           // 合計 100 になる想定
+    int EpicPercent,            // 合計 100 になる想定
+    // カード報酬の 1 枠ごとに、レジェンダリー（CardPoolKind.Legend）へ差し替わる確率。0 なら出ない。
+    int LegendaryPercent = 0);
 
 public sealed record NonBattleEntry(int GoldMin, int GoldMax);
 

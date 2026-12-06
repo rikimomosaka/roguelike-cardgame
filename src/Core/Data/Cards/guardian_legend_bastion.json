@@ -3,7 +3,9 @@
   "code": "GXVLS01",
   "name": "不落の城塞",
   "displayName": null,
-  "poolKinds": [],
+  "poolKinds": [
+    "Legend"
+  ],
   "poolClass": "Guardian",
   "eligibleCharacterIds": [],
   "activeVersion": "v1",

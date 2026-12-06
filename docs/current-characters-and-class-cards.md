@@ -462,3 +462,22 @@
   コスト 1 の時は特性で 0 コストになり、引いた分だけ無料で回り続けたので重くした。エナジーを払わずに切りたい時は代償の餌にする。
 - 0 に戻った時、そのキャラに紫と黒の呪いのエフェクトが掛かる。
 
+## レジェンダリー（8 枚。2026-12-06 からボス報酬に出る）
+
+各層のボスを倒した報酬のカード 1 枠ごとに 5% で出る。候補は、遊んでいるキャラのクラス + ユニバーサル + そのキャラ専用
+（[current-character-class-card-pool-spec.md](current-character-class-card-pool-spec.md) §3.4）。
+効果はたたき台で、ユーザーがゲームデータ管理画面で調整したものを正式版にする（今の効果はカードのデータか図鑑で見る）。
+
+| 名前 | ID | 管理番号 | 候補になるキャラ | タイプ・コスト |
+|---|---|---|---|---|
+| 天上の讃歌 | `enhancer_legend_hymn` | EXVLP01 | エンハンサー | Power 1 |
+| 不落の城塞 | `guardian_legend_bastion` | GXVLS01 | ガーディアン | Skill 2 |
+| 終焉の断頭台 | `striker_cain_legend_final_guillotine` | SXVLA04 | カイン専用 | Attack 3 |
+| 天下無双 | `striker_legend_peerless` | SXVLA01 | ストライカー | Attack 2 |
+| 緋天一閃 | `striker_sera_legend_crimson_heaven` | SXVLA02 | セラ専用 | Attack 3 |
+| 双龍天翔 | `striker_shion_legend_two_heavens` | SXVLA03 | シオン専用 | Attack 3 |
+| 神算鬼謀 | `tactician_legend_stratagem` | TXVLS01 | タクティシャン | Skill 0 |
+| 黄金の夜明け | `universal_legend_golden_dawn` | UXVLS01 | ユニバーサル | Skill 1 |
+
+- 終焉の断頭台（カイン専用、2026-12-06 追加・仮）: 終撃。自身に執行 2 を付与し、敵単体に 16 アタック、さらに除外の数 × 3 アタック。強化で敵全体。
+  強めに作ってあり、ユーザーが後で調整する。

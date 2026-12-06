@@ -18,7 +18,7 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `S1P` | 残光剣士セラ 専用 | 6 | 6 | 一致 |
 | `S2P` | 転相拳士シオン 専用 | 6 | 6 | 一致 |
 | `S3P` | 断絶鎌魔カイン 専用 | 6 | 6 | 一致 |
-| `SXV` | ストライカー イベント限定 | 3 | – | – |
+| `SXV` | ストライカー イベント限定 | 4 | – | – |
 | `G1D` | 鉄衛騎士ミレイユ 初期デッキ | 3 | 5 種 | −2 種 |
 | `GXW` | ガーディアン 汎用 | 9 | 18 | コモンA −2、コモンS −3、レアA −2、レアP −1、エピックP −1 |
 | `G1P` | 鉄衛騎士ミレイユ 専用 | 3 | 6 | コモンA −1、レアA −1、エピックA −1 |
@@ -173,13 +173,14 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `S3PEA01` | 断罪 | 3 | `striker_cain_condemnation` |
 | `S3PES01` | 冥府送り | 1 | `striker_cain_netherworld` |
 
-## `SXV` ストライカー イベント限定（3）
+## `SXV` ストライカー イベント限定（4）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `SXVLA01` | 天下無双 | 2 | `striker_legend_peerless` |
 | `SXVLA02` | 緋天一閃 | 3 | `striker_sera_legend_crimson_heaven` |
 | `SXVLA03` | 双龍天翔 | 3 | `striker_shion_legend_two_heavens` |
+| `SXVLA04` | 終焉の断頭台 | 3 | `striker_cain_legend_final_guillotine` |
 
 ## `G1D` 鉄衛騎士ミレイユ 初期デッキ（3）
 

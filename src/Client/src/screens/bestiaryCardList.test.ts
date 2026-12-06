@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CardCatalog } from '../api/catalog'
-import { cardCodeOwners, isInCharacterPool, singlePoolClass } from './bestiaryCardList'
+import { cardCodeOwners, isInCharacterPool, isUnpooledCard, singlePoolClass } from './bestiaryCardList'
 
 function card(code: string, poolClass: string, eligibleCharacterIds: string[] = []) {
   return { code, poolClass, eligibleCharacterIds } as unknown as CardCatalog[string]
@@ -60,5 +60,24 @@ describe('character card pool', () => {
   it('drops the shared pools of characters that are not released yet or have no owner', () => {
     expect(inPool('hidden_shared', 'default')).toBe(false)
     expect(inPool('future_shared', 'default')).toBe(false)
+  })
+})
+
+describe('legendary cards', () => {
+  const legend = (poolClass: string, eligibleCharacterIds: string[] = []) =>
+    ({ code: 'SXVLA01', poolClass, poolKinds: ['Legend'], eligibleCharacterIds }) as unknown as CardCatalog[string]
+
+  it('are not unpooled: they are boss rewards and line up with their class', () => {
+    expect(isUnpooledCard(legend('Striker'))).toBe(false)
+    expect(isUnpooledCard({ poolClass: 'Striker', poolKinds: [] } as unknown as CardCatalog[string])).toBe(true)
+  })
+
+  it("a character's pool keeps the class, universal and own legendaries and drops other characters'", () => {
+    const owners = new Map<string, string>()
+    const released = new Set(['default', 'striker_shion'])
+    expect(isInCharacterPool(legend('Striker'), 'default', owners, released)).toBe(true)
+    expect(isInCharacterPool(legend('Universal'), 'default', owners, released)).toBe(true)
+    expect(isInCharacterPool(legend('Striker', ['default']), 'default', owners, released)).toBe(true)
+    expect(isInCharacterPool(legend('Striker', ['striker_shion']), 'default', owners, released)).toBe(false)
   })
 })

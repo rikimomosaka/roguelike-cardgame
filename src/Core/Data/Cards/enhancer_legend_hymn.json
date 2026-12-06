@@ -3,7 +3,9 @@
   "code": "EXVLP01",
   "name": "天上の讃歌",
   "displayName": null,
-  "poolKinds": [],
+  "poolKinds": [
+    "Legend"
+  ],
   "poolClass": "Enhancer",
   "eligibleCharacterIds": [],
   "activeVersion": "v1",

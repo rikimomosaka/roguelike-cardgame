@@ -34,6 +34,7 @@ public static class ContentAuthoringCatalog
             ["cardPoolClasses:Enemy"] = "敵専用",
             ["cardPoolKinds:Basic"] = "基本カード",
             ["cardPoolKinds:Reward"] = "報酬カード",
+            ["cardPoolKinds:Legend"] = "レジェンダリー（ボス報酬）",
             ["scopes:self"] = "自身", ["scopes:single"] = "単体",
             ["scopes:random"] = "ランダム", ["scopes:all"] = "全体",
             ["sides:enemy"] = "敵", ["sides:ally"] = "味方",

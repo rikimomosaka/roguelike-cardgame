@@ -64,11 +64,12 @@ export function isBasicCard(entry: CardCatalogEntry | undefined): boolean {
   return entry?.poolKinds?.includes('Basic') ?? false
 }
 
-/** プール外（通常のランの報酬に出ず、初期デッキ用でもない）か。イベント限定・入手方法の無いカード・呪いが入る。 */
+/** プール外（通常のランの報酬に出ず、初期デッキ用でもない）か。イベント限定・入手方法の無いカード・呪いが入る。
+ *  レジェンダリー（Legend。ボス報酬に低い確率で出る）はプール外にせず、所属のクラスの中に並べる。 */
 export function isUnpooledCard(entry: CardCatalogEntry | undefined): boolean {
   if (!entry) return true
   const kinds = entry.poolKinds ?? []
-  return !kinds.includes('Reward') && !kinds.includes('Basic')
+  return !kinds.includes('Reward') && !kinds.includes('Basic') && !kinds.includes('Legend')
 }
 
 // ---- キャラクターごとのカードプール（2026-12-06〜） ----

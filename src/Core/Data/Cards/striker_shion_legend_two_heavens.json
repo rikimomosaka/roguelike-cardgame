@@ -3,9 +3,13 @@
   "code": "SXVLA03",
   "name": "双龍天翔",
   "displayName": null,
-  "poolKinds": [],
+  "poolKinds": [
+    "Legend"
+  ],
   "poolClass": "Striker",
-  "eligibleCharacterIds": [],
+  "eligibleCharacterIds": [
+    "striker_shion"
+  ],
   "activeVersion": "v1",
   "versions": [
     {

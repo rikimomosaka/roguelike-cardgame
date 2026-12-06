@@ -3,7 +3,9 @@
   "code": "TXVLS01",
   "name": "神算鬼謀",
   "displayName": null,
-  "poolKinds": [],
+  "poolKinds": [
+    "Legend"
+  ],
   "poolClass": "Tactician",
   "eligibleCharacterIds": [],
   "activeVersion": "v1",

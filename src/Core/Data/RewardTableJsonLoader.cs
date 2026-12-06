@@ -47,7 +47,12 @@ public static class RewardTableJsonLoader
                 int epic = dist.GetProperty("epic").GetInt32();
                 if (common + rare + epic != 100)
                     throw new RewardTableJsonException($"rarityDist sum != 100 at pools.{kv.Name}");
-                pools[tier] = new RewardPoolEntry(goldMin, goldMax, potBase, common, rare, epic);
+                int legendary = p.TryGetProperty("legendaryPercent", out var legendaryElement)
+                    ? legendaryElement.GetInt32()
+                    : 0;
+                if (legendary is < 0 or > 100)
+                    throw new RewardTableJsonException($"legendaryPercent must be 0..100 at pools.{kv.Name}");
+                pools[tier] = new RewardPoolEntry(goldMin, goldMax, potBase, common, rare, epic, legendary);
             }
 
             var nonBattle = new Dictionary<string, NonBattleEntry>();

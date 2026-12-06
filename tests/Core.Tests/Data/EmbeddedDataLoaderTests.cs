@@ -42,10 +42,12 @@ public class EmbeddedDataLoaderTests
         // 2026-12-06: カインの初期カード 5 種で 26 枚。
         Assert.Equal(26, catalog.Cards.Values.Count(CardPoolRules.IsBasic));
         // 呪い 8 枚（後悔・重荷・烙印 + 2026-12-05 に足した鈍痛・眩暈・恐怖・忘却・強欲）・ウィスプとその召喚カード（旧ストライク／防御は 2026-12-02 に削除）、
-        // レジェンダリーのたたき台 7 枚（うち 2 枚はセラ・シオンの専用）（入手方法なし、2026-12-05）。
-        // 2026-12-06: カース「断絶」（カインのカードが作る）で 21 枚。
-        Assert.Equal(21, catalog.Cards.Values.Count(card =>
+        // 2026-12-06: カース「断絶」（カインのカードが作る）を足した。
+        // レジェンダリーは用途 Legend（ボス報酬）になったので、ここからは外れて 14 枚。
+        Assert.Equal(14, catalog.Cards.Values.Count(card =>
             card.EffectivePoolKinds.Count == 0 && !card.Id.StartsWith("enemy_", System.StringComparison.Ordinal)));
+        // レジェンダリー 8 枚（クラス 4・ユニバーサル 1・セラ／シオン／カインの専用 3）。
+        Assert.Equal(8, catalog.Cards.Values.Count(card => card.EffectivePoolKinds.Contains(CardPoolKind.Legend)));
         // 敵の行動カードはトークンで、報酬・収集の対象外。
         foreach (var enemyCard in catalog.Cards.Values.Where(card =>
                      card.Id.StartsWith("enemy_", System.StringComparison.Ordinal)))
