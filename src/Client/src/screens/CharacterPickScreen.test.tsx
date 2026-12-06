@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchCharacterCatalog, getCardCatalog } from '../api/catalog'
 import { startNewRun } from '../api/runs'
+import { fetchPartyLimit } from '../api/party'
 import type { RunSnapshotDto } from '../api/types'
 import { TooltipHost } from '../components/Tooltip'
 import { CharacterPickScreen } from './CharacterPickScreen'
@@ -18,6 +19,10 @@ vi.mock('../api/catalog', () => ({
 
 vi.mock('../api/runs', () => ({
   startNewRun: vi.fn(),
+}))
+
+vi.mock('../api/party', () => ({
+  fetchPartyLimit: vi.fn(),
 }))
 
 const characters = {
@@ -117,6 +122,79 @@ describe('CharacterPickScreen', () => {
     vi.mocked(fetchCharacterCatalog).mockResolvedValue(characters)
     vi.mocked(getCardCatalog).mockResolvedValue(cards)
     vi.mocked(startNewRun).mockResolvedValue(snapshot)
+    vi.mocked(fetchPartyLimit).mockResolvedValue(1)
+  })
+
+  // 複数キャラのラン（2026-12-06〜）: 押した順がスロット順。
+  describe('複数キャラを選ぶ', () => {
+    const trio = {
+      ...characters,
+      striker_shion: { ...characters.default, id: 'striker_shion', name: 'シオン' },
+      striker_cain: { ...characters.default, id: 'striker_cain', name: 'カイン' },
+    }
+    beforeEach(() => {
+      vi.mocked(fetchCharacterCatalog).mockResolvedValue(trio)
+    })
+
+    it('押した順に番号が付き、その順で characterIds を送る', async () => {
+      renderPicker({ selectionLimit: 4 })
+      await screen.findByRole('button', { name: 'シオンを選択' })
+
+      fireEvent.click(screen.getByRole('button', { name: 'シオンを選択' }))
+      fireEvent.click(screen.getByRole('button', { name: '冒険者を選択' }))
+
+      expect(screen.getByRole('button', { name: 'シオンを選択解除' })).toHaveTextContent('1 人目')
+      expect(screen.getByRole('button', { name: '冒険者を選択解除' })).toHaveTextContent('2 人目')
+      fireEvent.click(screen.getByRole('button', { name: 'この 2 人で開始' }))
+      await waitFor(() => expect(startNewRun).toHaveBeenCalledWith('alice', false, ['striker_shion', 'default']))
+    })
+
+    it('外すと、後ろの人の番号が詰まる', async () => {
+      renderPicker({ selectionLimit: 4 })
+      await screen.findByRole('button', { name: 'シオンを選択' })
+      fireEvent.click(screen.getByRole('button', { name: 'シオンを選択' }))
+      fireEvent.click(screen.getByRole('button', { name: 'カインを選択' }))
+
+      fireEvent.click(screen.getByRole('button', { name: 'シオンを選択解除' }))
+
+      expect(screen.getByRole('button', { name: 'カインを選択解除' })).toHaveTextContent('1 人目')
+      expect(screen.getByRole('button', { name: 'このキャラクターで開始' })).toBeEnabled()
+    })
+
+    it('上限を超えては選べない', async () => {
+      renderPicker({ selectionLimit: 2 })
+      await screen.findByRole('button', { name: 'シオンを選択' })
+      fireEvent.click(screen.getByRole('button', { name: 'シオンを選択' }))
+      fireEvent.click(screen.getByRole('button', { name: 'カインを選択' }))
+
+      fireEvent.click(screen.getByRole('button', { name: '冒険者を選択' }))
+
+      expect(screen.getByRole('button', { name: '冒険者を選択' })).toBeInTheDocument()
+      expect(screen.getByText('2/2')).toBeInTheDocument()
+    })
+
+    it('上限を渡さない時は、サーバーに聞く', async () => {
+      vi.mocked(fetchPartyLimit).mockResolvedValue(3)
+      renderPicker()
+      await screen.findByRole('button', { name: 'シオンを選択' })
+
+      await waitFor(() => expect(screen.getByText('0/3')).toBeInTheDocument())
+      fireEvent.click(screen.getByRole('button', { name: 'シオンを選択' }))
+      fireEvent.click(screen.getByRole('button', { name: 'カインを選択' }))
+      expect(screen.getByRole('button', { name: 'この 2 人で開始' })).toBeEnabled()
+    })
+
+    it('上限が 1 の時は、選び直すと入れ替わる（今までどおり）', async () => {
+      renderPicker()
+      await screen.findByRole('button', { name: 'シオンを選択' })
+      fireEvent.click(screen.getByRole('button', { name: 'シオンを選択' }))
+
+      fireEvent.click(screen.getByRole('button', { name: 'カインを選択' }))
+
+      expect(screen.getByRole('button', { name: 'シオンを選択' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'カインを選択解除' })).toHaveTextContent('選択中')
+      expect(screen.getByText('1/1')).toBeInTheDocument()
+    })
   })
 
   it('shows character identity, class, descriptions, and aggregated starting deck', async () => {

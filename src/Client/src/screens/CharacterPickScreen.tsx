@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { fetchCharacterCatalog, getCardCatalog } from '../api/catalog'
 import type { CardCatalog, CharacterCatalog, CharacterClass } from '../api/catalog'
 import { startNewRun } from '../api/runs'
+import { fetchPartyLimit } from '../api/party'
 import type { RunSnapshotDto } from '../api/types'
 import { Button } from '../components/Button'
 import { DeckListModal } from '../components/DeckListModal'
@@ -26,7 +27,7 @@ const CHARACTER_CLASSES: Array<{ id: CharacterClass; label: string }> = [
 type Props = {
   accountId: string
   force: boolean
-  /** The UI already supports a larger party; current battle integration passes one. */
+  /** 選べる人数（1〜4）。渡さない時はサーバーの設定を聞く（聞けるまでは 1 人）。 */
   selectionLimit?: number
   onStarted: (snapshot: RunSnapshotDto) => void
   onBack: () => void
@@ -35,7 +36,7 @@ type Props = {
 export function CharacterPickScreen({
   accountId,
   force,
-  selectionLimit = 1,
+  selectionLimit: selectionLimitProp,
   onStarted,
   onBack,
 }: Props) {
@@ -49,6 +50,15 @@ export function CharacterPickScreen({
   const [starting, setStarting] = useState(false)
   const [deckPreviewCharacterId, setDeckPreviewCharacterId] = useState<string | null>(null)
   const startingRef = useRef(false)
+  const [serverLimit, setServerLimit] = useState(1)
+  const selectionLimit = selectionLimitProp ?? serverLimit
+
+  useEffect(() => {
+    if (selectionLimitProp !== undefined) return
+    let cancelled = false
+    void fetchPartyLimit().then(limit => { if (!cancelled) setServerLimit(limit) })
+    return () => { cancelled = true }
+  }, [selectionLimitProp])
 
   useEffect(() => {
     let cancelled = false
@@ -160,7 +170,8 @@ export function CharacterPickScreen({
           <div className="achievements__scroll character-pick__scroll">
             <div className="achievements__character-grid">
               {visibleCharacters.map(character => {
-                const selected = selectedIds.includes(character.id)
+                const order = selectedIds.indexOf(character.id)
+                const selected = order >= 0
                 // 準備中のキャラ（まだ遊べないクラス）: 見せるだけで、選べない。
                 const playable = character.playable !== false
                 if (!playable) {
@@ -206,7 +217,7 @@ export function CharacterPickScreen({
                       cardNames={cardNames(cards)}
                       onOpenDeck={() => setDeckPreviewCharacterId(character.id)}
                     />
-                    <span className="character-pick__tile-mark" aria-hidden="true">{selected ? '選択中' : '選択する'}</span>
+                    <span className="character-pick__tile-mark" aria-hidden="true">{selected ? (selectionLimit > 1 ? `${order + 1} 人目` : '選択中') : '選択する'}</span>
                   </div>
                 )
               })}
@@ -246,7 +257,7 @@ export function CharacterPickScreen({
             onClick={() => void handleStart()}
             disabled={selectedIds.length === 0 || starting}
           >
-            {starting ? '冒険を準備中…' : 'このキャラクターで開始'}
+            {starting ? '冒険を準備中…' : selectedIds.length > 1 ? `この ${selectedIds.length} 人で開始` : 'このキャラクターで開始'}
           </Button>
         </div>
       </footer>

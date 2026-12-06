@@ -207,7 +207,6 @@ export default function App() {
       <CharacterPickScreen
         accountId={accountId!}
         force={screen.force}
-        selectionLimit={1}
         onStarted={(snapshot) => setScreen({ kind: 'map', snapshot })}
         onBack={() => setScreen({ kind: 'main-menu' })}
       />
