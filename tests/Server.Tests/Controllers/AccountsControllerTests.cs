@@ -137,6 +137,9 @@ public sealed class TempDataFactory : WebApplicationFactory<Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        // 開発用の設定（複数キャラを選べる）に引きずられないよう、既定の 1 人に固定する。
+        // 複数キャラのテストは WithWebHostBuilder で 4 に上書きする。
+        builder.UseSetting("Party:MaxMembers", "1");
         builder.ConfigureAppConfiguration((_, config) =>
         {
             config.AddInMemoryCollection(new[]
