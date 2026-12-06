@@ -1833,12 +1833,25 @@ internal static class EffectApplier
         if (!catalog.TryGetUnit(effect.UnitId, out var unitDef))
             throw new InvalidOperationException($"summon unknown UnitId '{effect.UnitId}'");
 
-        // 空き slot 検索（hero=0 を除く 1〜3）
         var occupiedSlots = state.Allies.Select(a => a.SlotIndex).ToHashSet();
         int emptySlot = -1;
-        for (int i = 1; i <= 3; i++)
+        if (state.Allies.Count(a => a.DefinitionId == "hero") > 1)
         {
-            if (!occupiedSlots.Contains(i)) { emptySlot = i; break; }
+            // パーティ: 主人公 4 人それぞれが召喚の枠を 1 つ持つ。枠は主人公の枠（0〜3）の後ろで、
+            // 持ち主のスロットごとに 1 つ（4 + 持ち主のスロット）。既に召喚がいる人は出せない。
+            int ownerSlot = source?.OwnerSlot
+                ?? caster.OwnerPlayerSlot
+                ?? (caster.DefinitionId == "hero" ? caster.SlotIndex : 0);
+            int ownSlot = Data.PartyScaling.MaxMembers + Math.Clamp(ownerSlot, 0, Data.PartyScaling.MaxMembers - 1);
+            if (!occupiedSlots.Contains(ownSlot)) emptySlot = ownSlot;
+        }
+        else
+        {
+            // 1 人: 空き slot 検索（hero=0 を除く 1〜3）
+            for (int i = 1; i <= 3; i++)
+            {
+                if (!occupiedSlots.Contains(i)) { emptySlot = i; break; }
+            }
         }
         if (emptySlot == -1)
             return (state, Array.Empty<BattleEvent>());  // 不発、silent skip
