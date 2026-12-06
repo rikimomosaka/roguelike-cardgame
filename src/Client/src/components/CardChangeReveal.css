@@ -20,6 +20,42 @@
 .card-change-reveal--upgrade { --ccr-accent: #ffe6a6; --ccr-glow: rgba(255, 200, 90, 0.75); }
 .card-change-reveal--remove { --ccr-accent: #ffc2b0; --ccr-glow: rgba(255, 110, 70, 0.7); }
 .card-change-reveal--duplicate { --ccr-accent: #c8f2ff; --ccr-glow: rgba(110, 215, 255, 0.7); }
+.card-change-reveal--gain { --ccr-accent: #fff0c2; --ccr-glow: rgba(255, 226, 140, 0.8); }
+
+/* ===== 入手: 光とともに画面中央に生まれ、デッキのボタンへ飛んで吸い込まれる =====
+   上のバー（デッキのボタン）が見えるように、暗幕は薄くする。 */
+.card-change-reveal--gain {
+  background: radial-gradient(ellipse at center, rgba(20, 12, 24, 0.55), rgba(5, 3, 8, 0.35));
+}
+.card-change-reveal--gain.card-change-reveal--appearing .card-change-reveal__card {
+  animation: ccr-gain-in 320ms cubic-bezier(.2, 1.3, .4, 1) both;
+}
+.card-change-reveal--gain.card-change-reveal--holding .card-change-reveal__card {
+  filter: drop-shadow(0 0 12px var(--ccr-glow));
+}
+.card-change-reveal--gain.card-change-reveal--acting .card-change-reveal__slot {
+  animation: ccr-gain-fly var(--ccr-act) cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+.card-change-reveal--gain.card-change-reveal--acting .card-change-reveal__title,
+.card-change-reveal--gain.card-change-reveal--acting .card-change-reveal__names {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.card-change-reveal--gain.card-change-reveal--revealed,
+.card-change-reveal--gain.card-change-reveal--leaving { opacity: 0; }
+.card-change-reveal--gain.card-change-reveal--revealed .card-change-reveal__slot,
+.card-change-reveal--gain.card-change-reveal--leaving .card-change-reveal__slot { visibility: hidden; }
+@keyframes ccr-gain-in {
+  0% { opacity: 0; transform: scale(0.15); filter: brightness(3) drop-shadow(0 0 22px rgba(255, 244, 200, 1)); }
+  60% { opacity: 1; transform: scale(1.12); filter: brightness(1.8) drop-shadow(0 0 24px rgba(255, 236, 170, 1)); }
+  100% { opacity: 1; transform: none; filter: drop-shadow(0 0 12px var(--ccr-glow)); }
+}
+@keyframes ccr-gain-fly {
+  0% { transform: none; opacity: 1; }
+  100% { transform: translate(var(--ccr-fly-x, 0px), var(--ccr-fly-y, -300px)) scale(0.12); opacity: 0.3; }
+}
+html[data-motion='off'] .card-change-reveal--gain,
+html[data-motion='off'] .card-change-reveal--gain .card-change-reveal__slot { opacity: 1; visibility: visible; }
 
 .card-change-reveal--appearing { animation: ccr-backdrop-in 320ms ease-out both; }
 .card-change-reveal--leaving { opacity: 0; }

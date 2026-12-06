@@ -2945,6 +2945,68 @@ html[data-motion='reduced'] .playing-card {
   }
 }
 
+/* カードの生成: 画面中央に光とともに生まれ、一拍止まってから、追加される場所へ飛ぶ。
+   長さは cardSpawnPlan.ts の CARD_SPAWN_MS と同じにする。 */
+.card-spawn-sprite {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin-left: calc(0px - var(--card-half-width));
+  margin-top: calc(0px - var(--card-half-height));
+  opacity: 0;
+  --spawn-to-scale: 1;
+  --spawn-to-opacity: 1;
+  animation: card-spawn 900ms cubic-bezier(0.3, 0.7, 0.2, 1) var(--spawn-delay, 0ms) forwards;
+}
+/* 山札・捨札・除外へは、小さくなって吸い込まれる。 */
+.card-spawn-sprite--draw,
+.card-spawn-sprite--discard,
+.card-spawn-sprite--exhaust {
+  --spawn-to-scale: 0.3;
+  --spawn-to-opacity: 0.35;
+}
+@keyframes card-spawn {
+  0% {
+    opacity: 0;
+    filter: brightness(3) drop-shadow(0 0 22px rgba(255, 244, 200, 1));
+    transform: translate(var(--spawn-from-x), var(--spawn-from-y)) scale(0.15);
+  }
+  16% {
+    opacity: 1;
+    filter: brightness(2) drop-shadow(0 0 26px rgba(255, 236, 170, 1));
+    transform: translate(var(--spawn-from-x), var(--spawn-from-y)) scale(1.22);
+  }
+  26% {
+    opacity: 1;
+    filter: brightness(1.15) drop-shadow(0 0 14px rgba(255, 226, 140, 0.85));
+    transform: translate(var(--spawn-from-x), var(--spawn-from-y)) scale(1.1);
+  }
+  58% {
+    opacity: 1;
+    filter: brightness(1) drop-shadow(0 0 10px rgba(255, 226, 140, 0.6));
+    transform: translate(var(--spawn-from-x), var(--spawn-from-y)) scale(1.1);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+  }
+  100% {
+    opacity: var(--spawn-to-opacity);
+    filter: brightness(1) drop-shadow(0 0 0 rgba(255, 226, 140, 0));
+    transform:
+      translate(var(--spawn-to-x), var(--spawn-to-y))
+      rotate(var(--spawn-rot, 0deg))
+      scale(var(--spawn-to-scale));
+  }
+}
+/* 動きを止める設定: 飛ばさず、中央に出して消すだけ。 */
+html[data-motion='off'] .card-spawn-sprite {
+  animation: card-spawn-still 900ms linear var(--spawn-delay, 0ms) forwards;
+}
+@keyframes card-spawn-still {
+  0%   { opacity: 0; transform: translate(var(--spawn-from-x), var(--spawn-from-y)); }
+  15%  { opacity: 1; transform: translate(var(--spawn-from-x), var(--spawn-from-y)); }
+  80%  { opacity: 1; transform: translate(var(--spawn-from-x), var(--spawn-from-y)); }
+  100% { opacity: 0; transform: translate(var(--spawn-from-x), var(--spawn-from-y)); }
+}
+
 .hand > .card.is-playable {
   border-color: var(--gold-soft);
   box-shadow:

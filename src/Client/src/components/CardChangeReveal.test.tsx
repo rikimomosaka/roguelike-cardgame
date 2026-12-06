@@ -35,6 +35,24 @@ describe('CardChangeReveal', () => {
     expect(onDone).toHaveBeenCalled()
   })
 
+  it('gain: the new card appears in the centre, flies to the deck button, then finishes', () => {
+    const onDone = vi.fn()
+    const set: CardChangeSet = { kind: 'gain', changes: [{ key: '3', before: defend, after: defend }] }
+    const { container } = render(<CardChangeReveal set={set} onDone={onDone} />)
+
+    expect(screen.getByText('カードを得た')).toBeInTheDocument()
+    expect(screen.getByTestId('card-change-reveal')).toHaveAttribute('data-kind', 'gain')
+    expect(cards(container)[0]).toHaveAttribute('data-card-id', 'defend')
+    expect(screen.getByLabelText('変更の内容')).toHaveTextContent('防御を得た')
+
+    act(() => { vi.advanceTimersByTime(1100) })
+    expect(screen.getByTestId('card-change-reveal').className).toContain('card-change-reveal--acting')
+    expect(onDone).not.toHaveBeenCalled()
+
+    act(() => { vi.advanceTimersByTime(1500) })
+    expect(onDone).toHaveBeenCalled()
+  })
+
   it('upgrade: the card becomes its upgraded version', () => {
     const set: CardChangeSet = { kind: 'upgrade', changes: [{ key: '0', before: defend, after: { id: 'defend', upgraded: true } }] }
     const { container } = render(<CardChangeReveal set={set} onDone={vi.fn()} />)

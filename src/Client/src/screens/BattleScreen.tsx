@@ -195,6 +195,14 @@ import {
   type InlineDrawAction,
 } from './battleScreen/inlineDrawPlan'
 import {
+  CARD_SPAWN_MAX_SPRITES,
+  CARD_SPAWN_MS,
+  CARD_SPAWN_STAGGER_MS,
+  parseAddCardNote,
+  planHandSpawns,
+  type CardSpawnPile,
+} from './battleScreen/cardSpawnPlan'
+import {
   resolveFeedbackStatusId,
   statusFeedbackText,
 } from './battleScreen/statusFeedback'
@@ -790,6 +798,8 @@ type SlotProps = {
 }
 
 /** curse = カース「断絶」で現在コンボが 0 に戻された時の、紫と黒の呪い。 */
+const NO_SPAWN_HIDDEN: ReadonlySet<string> = new Set()
+
 type SlotAuraKind = 'buff' | 'debuff' | 'block' | 'heal' | 'poison' | 'burn' | 'curse'
 /** 呪いは、ほかの光より長く見せる。BattleScreen.css の slot-aura-curse と同じ長さ。 */
 const CURSE_AURA_MS = 1100
@@ -2768,6 +2778,21 @@ export function BattleScreen({
     rot: number
   }
   const [drawAnimEntries, setDrawAnimEntries] = useState<DrawAnimEntry[]>([])
+  // カードの生成: 画面中央に生まれ、追加される場所（手札・山札・捨札・除外）へ飛ぶ。
+  type CardSpawnEntry = {
+    id: number
+    card: BattleCardInstanceDto
+    pile: CardSpawnPile
+    fromX: number
+    fromY: number
+    toX: number
+    toY: number
+    rot: number
+    delay: number
+  }
+  const [cardSpawnEntries, setCardSpawnEntries] = useState<CardSpawnEntry[]>([])
+  /** 生成されて、まだ手札に着いていないカード（着くまで手札では見せない）。 */
+  const [spawnHiddenIds, setSpawnHiddenIds] = useState<ReadonlySet<string>>(NO_SPAWN_HIDDEN)
 
   const { catalog: cardCatalog } = useCardCatalog()
   const { catalog: enemyCatalog } = useEnemyCatalog()
@@ -3065,6 +3090,62 @@ export function BattleScreen({
     }, DRAW_FLIGHT_MS + 30)
   }, [playBattleCue])
 
+  // カードの生成の演出を始める。返り値は全部が着くまでの時間（ms）。
+  //  - 舞台の中央（少し上）に現れて一拍止まり、追加される場所へ飛ぶ。何枚もある時は横に並べ、少しずつずらす。
+  //  - 手札へ行くカードは、行動後の手札での並び位置へ飛ぶ。
+  const triggerCardSpawn = useCallback((items: readonly {
+    card: BattleCardInstanceDto
+    pile: CardSpawnPile
+    handIndex?: number
+    handSize?: number
+  }[]) => {
+    const shown = items.slice(0, CARD_SPAWN_MAX_SPRITES)
+    if (shown.length === 0) return 0
+    const appRect = document.querySelector('.app-stage')?.getBoundingClientRect()
+    const stage = stageSize()
+    const center = (element: HTMLElement | null, fallback: { x: number; y: number }) =>
+      resolveBattleElementCenter(element?.getBoundingClientRect(), appRect, fallback)
+    const handCenter = center(handWrapRef.current, { x: stage.width / 2, y: stage.height - 64 })
+    const baseId = Date.now() + Math.random()
+    const entries: CardSpawnEntry[] = shown.map((item, index) => {
+      const spread = Math.min(150, 520 / shown.length)
+      const fromX = stage.width / 2 + (index - (shown.length - 1) / 2) * spread
+      const fromY = stage.height * 0.4
+      let to = handCenter
+      let rot = 0
+      if (item.pile === 'hand') {
+        const fanSlot = fanLayout(item.handSize ?? 1)[item.handIndex ?? 0] ?? { x: 0, y: 0, r: 0 }
+        to = { x: handCenter.x + fanSlot.x, y: handCenter.y + fanSlot.y }
+        rot = fanSlot.r
+      } else if (item.pile === 'draw') {
+        to = center(drawPileRef.current, { x: 64, y: stage.height - 64 })
+      } else if (item.pile === 'discard') {
+        to = center(discardPileRef.current, { x: stage.width - 64, y: stage.height - 64 })
+      } else {
+        to = center(exhaustPileRef.current, { x: stage.width - 64, y: stage.height - 162 })
+      }
+      return {
+        id: baseId + index,
+        card: item.card,
+        pile: item.pile,
+        fromX,
+        fromY,
+        toX: to.x,
+        toY: to.y,
+        rot,
+        delay: index * CARD_SPAWN_STAGGER_MS,
+      }
+    })
+    playBattleCue('cardDraw', `spawn:${shown[0].card.instanceId}`)
+    setCardSpawnEntries(prev => [...prev, ...entries])
+    const total = (entries.length - 1) * CARD_SPAWN_STAGGER_MS + CARD_SPAWN_MS
+    const ids = new Set(entries.map(entry => entry.id))
+    window.setTimeout(() => {
+      setCardSpawnEntries(prev => prev.filter(entry => !ids.has(entry.id)))
+    }, total + 40)
+    return total
+  }, [playBattleCue])
+
   // 戦闘フェーズ banner: text を 2 秒間オーバーレイ表示してから clear。
   // Map の ACT START と同じ 2s フェード仕様 (CSS keyframes 側で 10/88/100% 遷移)。
   const showBanner = useCallback(async (text: string) => {
@@ -3107,7 +3188,7 @@ export function BattleScreen({
   //    反映済 + state 未確定なので alive filter のため killedIds を別管理する。
   //  - その他 event (BattleStart / TurnStart / GainBlock / Draw / etc.):
   //    短い fallback delay。HP に影響しないので state 未確定でも見た目は同等。
-  const playSteps = useCallback(
+  const playStepsInner = useCallback(
     async (resp: BattleActionResponseDto, options: PlayStepsOptions = {}) => {
       const presentationOnly = options.presentationOnly === true
       // 戦闘開始（state === null）で先制行動がある時は、その直前の状態を基準に演出する。
@@ -3268,12 +3349,27 @@ export function BattleScreen({
         ? findPrimaryParticipant(state)?.actorInstanceId
           ?? state.allies.find(actor => actor.definitionId === 'hero')?.instanceId
         : undefined
+      // カードの生成（AddCard）: 手札に生まれたカードは、中央からの演出が着くまで手札では見せない。
+      // 山札から引いたカードではないので、ドローの演出には含めない。
+      const handSpawns = presentationOnly || !state
+        ? new Map<number, BattleCardInstanceDto[]>()
+        : planHandSpawns({
+            steps,
+            previousInstanceIds: new Set([
+              ...state.hand, ...state.drawPile, ...state.discardPile, ...state.exhaustPile,
+            ].map(card => card.instanceId)),
+            handAfter: resp.state.hand,
+          })
+      const handSpawnIds = new Set([...handSpawns.values()].flat().map(card => card.instanceId))
+      if (handSpawnIds.size > 0) setSpawnHiddenIds(handSpawnIds)
+      const spawnPileUsed = new Set<string>()
       const inlineDraw = (() => {
         if (presentationOnly || !state) return null
         if (steps.some(candidate => candidate.event.kind === 'TurnStart')) return null
         if (!hasInlineDrawEvent(steps, inlineDrawActorId)) return null
         const previousHandIds = new Set(state.hand.map(card => card.instanceId))
-        const drawn = resp.state.hand.filter(card => !previousHandIds.has(card.instanceId))
+        const drawn = resp.state.hand.filter(card =>
+          !previousHandIds.has(card.instanceId) && !handSpawnIds.has(card.instanceId))
         const drawnIds = new Set(drawn.map(card => card.instanceId))
         const previousDrawIds = new Set(state.drawPile.map(card => card.instanceId))
         const afterReshuffle = drawn.filter(card => !previousDrawIds.has(card.instanceId))
@@ -4098,6 +4194,67 @@ export function BattleScreen({
           i++
           continue
         }
+        // カードの生成: 画面中央に生まれて、追加される場所へ飛ぶ。
+        if (ev.kind === 'AddCard') {
+          const parsed = parseAddCardNote(ev.note)
+          const amount = ev.amount ?? 0
+          // 見せるのは、表示中の手札・山に入る分（自分の行動と、敵が押し付けてくる分）。
+          const ours = presentationOnly
+            || ev.casterInstanceId === inlineDrawActorId
+            || (!!ev.casterInstanceId && baselineActor(ev.casterInstanceId)?.side === 'Enemy')
+          if (parsed && amount > 0 && ours) {
+            const handCards = handSpawns.get(i) ?? []
+            const finalHand = resp.state.hand
+            const items: Parameters<typeof triggerCardSpawn>[0][number][] = handCards.map(card => ({
+              card,
+              pile: 'hand' as const,
+              handIndex: Math.max(0, finalHand.findIndex(c => c.instanceId === card.instanceId)),
+              handSize: finalHand.length,
+            }))
+            // 手札以外（と、手札がいっぱいで捨札へ流れた分）は、その山へ飛ばす。
+            const restPile = parsed.pile === 'hand' ? 'discard' : parsed.pile
+            const restSource = restPile === 'draw' ? resp.state.drawPile
+              : restPile === 'discard' ? resp.state.discardPile
+              : resp.state.exhaustPile
+            for (let k = items.length; k < amount; k++) {
+              const real = restSource.find(card => card.cardDefinitionId === parsed.cardId
+                && !spawnPileUsed.has(card.instanceId)
+                && !(state && [state.drawPile, state.discardPile, state.exhaustPile, state.hand]
+                  .some(list => list.some(old => old.instanceId === card.instanceId))))
+              if (real) spawnPileUsed.add(real.instanceId)
+              items.push({
+                card: real ?? {
+                  instanceId: `spawn-${i}-${k}`,
+                  cardDefinitionId: parsed.cardId,
+                  isUpgraded: false,
+                  originalCost: null,
+                  currentCost: null,
+                  costOverride: null,
+                  adjustedDescription: null,
+                  adjustedUpgradedDescription: null,
+                },
+                pile: restPile,
+              })
+            }
+            const spawnMs = triggerCardSpawn(items)
+            if (!await waitForPresentation(spawnMs)) {
+              clearTransientPresentation()
+              return
+            }
+            if (handCards.length > 0) {
+              setSpawnHiddenIds(prev => {
+                const next = new Set(prev)
+                for (const card of handCards) next.delete(card.instanceId)
+                return next
+              })
+            }
+          } else if (!await waitForPresentation(STEP_DELAY_MS)) {
+            clearTransientPresentation()
+            return
+          }
+          i++
+          continue
+        }
         if (ev.kind === 'ComboReset' && ev.casterInstanceId) {
           pushCombatFeedback(ev.casterInstanceId, 'debuff', '断絶')
           // 紫と黒の呪いが体にまとわり付く。
@@ -4392,6 +4549,8 @@ export function BattleScreen({
         const oldHandIds = new Set(basePiles.hand
           .filter(card => turnEndDiscardShown || !crossesTurnBoundary || card.retainsAtTurnEnd !== false)
           .map(c => c.instanceId))
+        // 生成されたカードは中央からの演出で手札に着いているので、山札から引いた扱いにしない。
+        for (const spawnedId of handSpawnIds) oldHandIds.add(spawnedId)
         const newlyDrawn = resp.state.hand.filter(c => !oldHandIds.has(c.instanceId))
         const preDrawIds = new Set(basePiles.drawPile.map(c => c.instanceId))
         const postReshuffleDrawn = newlyDrawn.filter(c => !preDrawIds.has(c.instanceId))
@@ -4605,10 +4764,22 @@ export function BattleScreen({
       showSlotAura,
       state,
       showBanner,
+      triggerCardSpawn,
       triggerDrawAnim,
       triggerReshuffleAnim,
       unitCatalog,
     ],
+  )
+  // 再生がどこで終わっても（途中で打ち切られても）、生成の演出のために隠したカードを出し直す。
+  const playSteps = useCallback(
+    async (resp: BattleActionResponseDto, options: PlayStepsOptions = {}) => {
+      try {
+        await playStepsInner(resp, options)
+      } finally {
+        setSpawnHiddenIds(NO_SPAWN_HIDDEN)
+      }
+    },
+    [playStepsInner],
   )
 
   // Keep the replay effect stable while still calling the latest animation
@@ -6219,7 +6390,7 @@ export function BattleScreen({
                         handCardRefs.current.delete(inst.instanceId)
                       }
                     }}
-                    hidden={isPlaying}
+                    hidden={isPlaying || (!!inst && spawnHiddenIds.has(inst.instanceId))}
                   />
                 )
               })}
@@ -6543,6 +6714,32 @@ export function BattleScreen({
               </div>
             )
           })}
+        </div>
+      )}
+      {/* カードの生成: 画面中央に生まれて、追加される場所へ飛ぶ。 */}
+      {cardSpawnEntries.length > 0 && (
+        <div className="draw-overlay card-spawn-overlay">
+          {cardSpawnEntries.map((e) => (
+            <div
+              key={e.id}
+              className={`card-spawn-sprite card-spawn-sprite--${e.pile}`}
+              data-card-spawn={e.card.cardDefinitionId}
+              style={{
+                '--spawn-from-x': `${e.fromX}px`,
+                '--spawn-from-y': `${e.fromY}px`,
+                '--spawn-to-x': `${e.toX}px`,
+                '--spawn-to-y': `${e.toY}px`,
+                '--spawn-rot': `${e.rot}deg`,
+                '--spawn-delay': `${e.delay}ms`,
+              } as CSSProperties}
+            >
+              <BattleCardVisual
+                card={toHandCardDemo(e.card, cardCatalog, state?.energy ?? 0)}
+                detailsDisabled
+                ariaHidden
+              />
+            </div>
+          ))}
         </div>
       )}
       {potionAim && !interactionsDisabled ? (

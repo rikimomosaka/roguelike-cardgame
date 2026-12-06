@@ -163,6 +163,14 @@ test('Cain fights the first battle to the end with skills, sacrifice and severan
       if (await tactical.isEnabled().catch(() => false)) {
         await tactical.click()
         usedTactical++
+        // 戦技で生まれた「断絶」は、画面中央に現れてから手札へ飛ぶ。
+        if (usedTactical === 1) {
+          const spawn = page.locator('.card-spawn-sprite[data-card-spawn="curse_severance"]')
+          await expect(spawn.first()).toBeAttached({ timeout: 8000 })
+          await page.waitForTimeout(350)
+          await page.screenshot({ path: 'test-results/cain-card-spawn.png' })
+          await expect(spawn).toHaveCount(0, { timeout: 8000 })
+        }
         await page.waitForTimeout(250)
         finished = await settle()
         if (!sawSeverance && await page.locator('.hand .card__name', { hasText: '断絶' }).count() > 0) {

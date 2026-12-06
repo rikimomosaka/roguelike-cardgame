@@ -44,8 +44,15 @@ describe('inferCardChanges', () => {
       ] })
   })
 
-  it('does not guess when the deck grew (a gained card looks the same as a copy)', () => {
-    expect(inferCardChanges([c('a')], [c('a'), c('a')])).toBeNull()
+  it('reads the added cards as gained when the deck grew', () => {
+    expect(inferCardChanges([c('a')], [c('a'), c('curse_greed'), c('a')]))
+      .toEqual({ kind: 'gain', changes: [
+        { key: '1', before: c('curse_greed'), after: c('curse_greed') },
+        { key: '2', before: c('a'), after: c('a') },
+      ] })
+  })
+
+  it('returns nothing when the deck did not change', () => {
     expect(inferCardChanges([c('a')], [c('a')])).toBeNull()
   })
 })

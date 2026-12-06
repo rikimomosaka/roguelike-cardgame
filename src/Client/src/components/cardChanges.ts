@@ -4,7 +4,7 @@ import type { CardInstanceDto } from '../api/types'
  * マップ側（イベント・休憩所・商人）でデッキのカードに起きた変更。画面中央の演出（CardChangeReveal）で見せる。
  * 刻印は戦闘と同じ演出が別にあるので、ここでは扱わない。
  */
-export type CardChangeKind = 'transform' | 'upgrade' | 'remove' | 'duplicate'
+export type CardChangeKind = 'transform' | 'upgrade' | 'remove' | 'duplicate' | 'gain'
 
 export type CardChange = {
   /** 並べた時の key（デッキの位置など）。 */
@@ -53,7 +53,7 @@ export function cardChangesForOperation(
  * 操作が分からない時（選択肢を選んだだけで起きた変更）に、前後のデッキを比べて変更を推し量る。
  * 枚数が同じ: 種類が替わった所は変化、強化された所は強化（変化があれば変化を優先して見せる）。
  * 枚数が減った: 消えたカードを削除として見せる。
- * 枚数が増えた: カードを得た時と区別できないので出さない（複製は選んで行うので cardChangesForOperation で扱う）。
+ * 枚数が増えた: 増えたカードを「得た」として見せる（画面中央に現れてデッキへ飛ぶ。複製は選んで行うので cardChangesForOperation で扱う）。
  */
 export function inferCardChanges(
   before: readonly CardInstanceDto[],
@@ -89,5 +89,18 @@ export function inferCardChanges(
     })
     return removed.length > 0 ? { kind: 'remove', changes: removed } : null
   }
-  return null
+  // 前のデッキにあった分を差し引いて、増えたカードを順に拾う。
+  const had = new Map<string, number>()
+  for (const card of before) {
+    const k = `${card.id}|${card.upgraded ? 1 : 0}`
+    had.set(k, (had.get(k) ?? 0) + 1)
+  }
+  const gained: CardChange[] = []
+  after.forEach((card, i) => {
+    const k = `${card.id}|${card.upgraded ? 1 : 0}`
+    const left = had.get(k) ?? 0
+    if (left > 0) had.set(k, left - 1)
+    else gained.push({ key: String(i), before: card, after: card })
+  })
+  return gained.length > 0 ? { kind: 'gain', changes: gained } : null
 }
