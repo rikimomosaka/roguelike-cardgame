@@ -1,11 +1,11 @@
 {
-  "note": "tools/art-pipeline/gen-cain-card-art.mjs が生成（仮の絵。背景はコードで描き、題材はキャラの原画から切り出した）",
-  "kind": "composed",
-  "background": "crimsonMist",
-  "source": "C2",
-  "crop": {
-    "x": 260,
-    "y": 520,
-    "w": 560
+  "note": "tools/art-pipeline/compose-card-art.mjs が生成（指示文は card-art-prompts.mjs）",
+  "kind": "backdrop",
+  "seed": 1,
+  "actor": {
+    "hero": "striker_cain",
+    "sheet": "attack",
+    "frame": 1,
+    "dx": 6
   }
 }

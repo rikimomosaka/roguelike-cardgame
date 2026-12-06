@@ -64,7 +64,7 @@ const jobs = {
   striker_shion_breath_shift: { desc: 'a boy martial artist with black hair with red and blue streaks in a white and blue outfit exhaling slowly in a breathing stance, his aura shifting from red to blue', ref: SHION_REF },
   striker_shion_whirlwind_kick: { desc: 'a boy martial artist with black hair with red and blue streaks in a white and blue outfit performing a spinning whirlwind kick, a ring of red wind around him', ref: SHION_REF },
   striker_shion_clear_mirror: { desc: 'a boy martial artist with black hair with red and blue streaks in a white and blue outfit standing calm on a mirror-like still water surface, blue aura, clear reflection', ref: SHION_REF },
-  // ---- 2026-12-06: 断絶鎌魔カイン（登録だけ。PixelLab の回数が戻ってから生成する。今の絵は gen-cain-card-art.mjs の仮の絵） ----
+  // ---- 2026-12-06: 断絶鎌魔カイン ----
   // カイン共有（大鎌の刃・鎖・枷・墓・深紅と黒。本人は出さない）
   striker_cain_ext_blood_edge: `close-up of a huge guillotine-shaped scythe blade dripping with crimson, a red crescent slash trail in the dark, black feathers drifting, ${NO_PEOPLE}`,
   striker_cain_ext_karma_guard: `a wall of heavy black iron chains crossing in front of a dark stone gate, a broken shackle hanging in the center glowing faint red, ${NO_PEOPLE}`,

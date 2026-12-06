@@ -1,11 +1,4 @@
 {
-  "note": "tools/art-pipeline/gen-cain-card-art.mjs が生成（仮の絵。背景はコードで描き、題材はキャラの原画から切り出した）",
-  "kind": "composed",
-  "background": "bloodMoon",
-  "source": "C1",
-  "crop": {
-    "x": 410,
-    "y": 280,
-    "w": 360
-  }
+  "note": "PixelLab の一枚絵（tools/art-pipeline/gen-striker-pool-art.mjs、候補 3）。106×80 をそのまま使う。",
+  "mode": "native"
 }

@@ -413,7 +413,7 @@
 
 ## カインのカード（2026-12-06 追加。数値は仮）
 
-絵はすべて仮（背景はコードで描き、題材は原画から切り出した。`tools/art-pipeline/gen-cain-card-art.mjs`）。
+絵は PixelLab で作った（2026-12-06 に作り直し。作り方は [art/characters/striker_cain.md](art/characters/striker_cain.md)）。
 
 ### 初期デッキ（`S3D`）
 

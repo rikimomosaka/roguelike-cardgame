@@ -1,11 +1,12 @@
 {
-  "note": "tools/art-pipeline/gen-cain-card-art.mjs が生成（仮の絵。背景はコードで描き、題材はキャラの原画から切り出した）",
-  "kind": "composed",
-  "background": "bloodMoon",
-  "source": "C1",
-  "crop": {
-    "x": 170,
-    "y": 0,
-    "w": 850
+  "note": "tools/art-pipeline/compose-card-art.mjs が生成（指示文は card-art-prompts.mjs）",
+  "kind": "backdrop",
+  "seed": 2,
+  "actor": {
+    "hero": "striker_cain",
+    "sheet": "attack",
+    "frame": 3,
+    "dx": -4,
+    "dy": -6
   }
 }
