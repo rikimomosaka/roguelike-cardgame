@@ -171,6 +171,10 @@ public sealed class RunsController : ControllerBase
         if (state is null || state.Progress != RunProgress.InProgress)
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "進行中のランがありません。");
 
+        if (state.ActiveBattle is null && PartyNodeFlow.IsParty(state)
+            && PartyNodeFlow.UnsettledMemberIds(state) is { IsEmpty: false } unsettled)
+            return Problem(statusCode: StatusCodes.Status409Conflict,
+                title: "まだ選んでいないメンバーがいるため移動できません: " + string.Join(", ", unsettled));
         if (state.ActiveBattle is not null || state.ActiveReward is not null)
             return Problem(statusCode: StatusCodes.Status409Conflict,
                 title: "戦闘中または報酬未受取のため移動できません。");
@@ -182,7 +186,10 @@ public sealed class RunsController : ControllerBase
         RunState advanced;
         try
         {
-            advanced = RunActions.SelectNextNode(state, map, body.NodeId);
+            // 不在で CPU が代わっているメンバーの「必ず選ぶ物」は、進む時にランダムで選ぶ（1 人のランでは何も引かない）。
+            var absentRng = new SystemRng(RunRngSeed.Derive(
+                state.RngSeed, state.CurrentAct, state.CurrentNodeId, RunRngPurpose.AbsentMemberChoice));
+            advanced = RunActions.SelectNextNode(state, map, body.NodeId, _data, absentRng);
         }
         catch (ArgumentException ex)
         {
@@ -317,7 +324,10 @@ public sealed class RunsController : ControllerBase
         if (!await _accounts.ExistsAsync(accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
-        var s = await _saves.TryLoadAsync(accountId, ct);
+        var s = RunMemberScope.Enter(
+            await _saves.TryLoadAsync(accountId, ct), Request, out var memberId, out var scopeError);
+        if (scopeError is not null)
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: scopeError);
         if (s is null || s.Progress != RunProgress.InProgress || s.ActiveReward is null)
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "報酬画面がありません。");
 
@@ -327,6 +337,7 @@ public sealed class RunsController : ControllerBase
         { return Problem(statusCode: StatusCodes.Status409Conflict, title: ex.Message); }
 
         updated = updated with { SavedAtUtc = DateTimeOffset.UtcNow };
+        updated = RunMemberScope.Leave(updated, memberId);
         await _saves.SaveAsync(accountId, updated, ct);
         return NoContent();
     }
@@ -345,7 +356,10 @@ public sealed class RunsController : ControllerBase
         if (!await _accounts.ExistsAsync(accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
-        var s = await _saves.TryLoadAsync(accountId, ct);
+        var s = RunMemberScope.Enter(
+            await _saves.TryLoadAsync(accountId, ct), Request, out var memberId, out var scopeError);
+        if (scopeError is not null)
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: scopeError);
         if (s is null || s.Progress != RunProgress.InProgress || s.ActiveReward is null)
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "報酬画面がありません。");
 
@@ -360,6 +374,7 @@ public sealed class RunsController : ControllerBase
         { return Problem(statusCode: StatusCodes.Status409Conflict, title: ex.Message); }
 
         updated = updated with { SavedAtUtc = DateTimeOffset.UtcNow };
+        updated = RunMemberScope.Leave(updated, memberId);
         await _saves.SaveAsync(accountId, updated, ct);
         return NoContent();
     }
@@ -371,14 +386,36 @@ public sealed class RunsController : ControllerBase
         if (!await _accounts.ExistsAsync(accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
-        var s = await _saves.TryLoadAsync(accountId, ct);
+        var s = RunMemberScope.Enter(
+            await _saves.TryLoadAsync(accountId, ct), Request, out var memberId, out var scopeError);
+        if (scopeError is not null)
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: scopeError);
         if (s is null || s.Progress != RunProgress.InProgress || s.ActiveReward is null)
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "報酬画面がありません。");
 
         long elapsed = body is null ? 0 : Math.Clamp(body.ElapsedSeconds, 0, MaxElapsedSecondsPerRequest);
 
         RunState updated;
-        if (s.ActiveReward.IsBossReward && s.CurrentAct < RunConstants.MaxAct)
+        // パーティのボス報酬: 1 人ずつ自分の報酬を閉じ、最後の 1 人が閉じた時に次の層へ進む。
+        bool othersStillChoosing = false;
+        if (s.ActiveReward.IsBossReward && s.CurrentAct < RunConstants.MaxAct && PartyNodeFlow.IsParty(s))
+        {
+            try { s = RunMemberScope.Leave(RewardApplier.Proceed(s), memberId); }
+            catch (InvalidOperationException ex)
+            { return Problem(statusCode: StatusCodes.Status409Conflict, title: ex.Message); }
+            memberId = RunPartyAccess.EffectiveHostMemberId(s);
+            othersStillChoosing = !PartyNodeFlow.UnsettledMemberIds(s).IsEmpty;
+        }
+
+        if (othersStillChoosing)
+        {
+            updated = s with
+            {
+                PlaySeconds = s.PlaySeconds + elapsed,
+                SavedAtUtc = DateTimeOffset.UtcNow,
+            };
+        }
+        else if ((s.ActiveReward?.IsBossReward ?? PartyNodeFlow.IsParty(s)) && s.CurrentAct < RunConstants.MaxAct)
         {
             // act 遷移: 新マップ生成 → Unknown 解決 → AdvanceAct
             int nextAct = s.CurrentAct + 1;
@@ -407,6 +444,7 @@ public sealed class RunsController : ControllerBase
             };
         }
 
+        updated = RunMemberScope.Leave(updated, memberId);
         await _saves.SaveAsync(accountId, updated, ct);
         var proceedMap = _runStart.RehydrateMap(updated.RngSeed, updated.CurrentAct);
         return Ok(RunSnapshotDtoMapper.From(updated, proceedMap, _data));
@@ -419,7 +457,10 @@ public sealed class RunsController : ControllerBase
         if (!await _accounts.ExistsAsync(accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
-        var s = await _saves.TryLoadAsync(accountId, ct);
+        var s = RunMemberScope.Enter(
+            await _saves.TryLoadAsync(accountId, ct), Request, out var memberId, out var scopeError);
+        if (scopeError is not null)
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: scopeError);
         if (s is null || s.Progress != RunProgress.InProgress || s.ActiveReward is null)
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "報酬画面がありません。");
         if (s.ActiveReward.RelicId is null || s.ActiveReward.RelicClaimed)
@@ -431,6 +472,7 @@ public sealed class RunsController : ControllerBase
         { return Problem(statusCode: StatusCodes.Status409Conflict, title: ex.Message); }
 
         updated = updated with { SavedAtUtc = DateTimeOffset.UtcNow };
+        updated = RunMemberScope.Leave(updated, memberId);
         await _saves.SaveAsync(accountId, updated, ct);
         return NoContent();
     }
@@ -442,7 +484,10 @@ public sealed class RunsController : ControllerBase
         if (!await _accounts.ExistsAsync(accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
-        var s = await _saves.TryLoadAsync(accountId, ct);
+        var s = RunMemberScope.Enter(
+            await _saves.TryLoadAsync(accountId, ct), Request, out var memberId, out var scopeError);
+        if (scopeError is not null)
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: scopeError);
         if (s is null || s.Progress != RunProgress.InProgress || s.ActiveReward is null)
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "報酬画面がありません。");
 
@@ -484,6 +529,7 @@ public sealed class RunsController : ControllerBase
         }
 
         updated = updated with { SavedAtUtc = DateTimeOffset.UtcNow };
+        updated = RunMemberScope.Leave(updated, memberId);
         await _saves.SaveAsync(accountId, updated, ct);
         var rerollMap = _runStart.RehydrateMap(updated.RngSeed, updated.CurrentAct);
         return Ok(RunSnapshotDtoMapper.From(updated, rerollMap, _data));
@@ -497,7 +543,10 @@ public sealed class RunsController : ControllerBase
         if (!await _accounts.ExistsAsync(accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
-        var s = await _saves.TryLoadAsync(accountId, ct);
+        var s = RunMemberScope.Enter(
+            await _saves.TryLoadAsync(accountId, ct), Request, out var memberId, out var scopeError);
+        if (scopeError is not null)
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: scopeError);
         if (s is null || s.Progress != RunProgress.InProgress)
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "進行中のランがありません。");
 
@@ -507,6 +556,7 @@ public sealed class RunsController : ControllerBase
         { return Problem(statusCode: StatusCodes.Status400BadRequest, title: ex.Message); }
 
         updated = updated with { SavedAtUtc = DateTimeOffset.UtcNow };
+        updated = RunMemberScope.Leave(updated, memberId);
         await _saves.SaveAsync(accountId, updated, ct);
         return NoContent();
     }
@@ -521,7 +571,10 @@ public sealed class RunsController : ControllerBase
         if (!await _accounts.ExistsAsync(accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
-        var state = await _saves.TryLoadAsync(accountId, ct);
+        var state = RunMemberScope.Enter(
+            await _saves.TryLoadAsync(accountId, ct), Request, out var memberId, out var scopeError);
+        if (scopeError is not null)
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: scopeError);
         if (state is null || state.Progress != RunProgress.InProgress)
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "進行中のランがありません。");
 
@@ -539,6 +592,7 @@ public sealed class RunsController : ControllerBase
             return Problem(statusCode: StatusCodes.Status409Conflict, title: ex.Message);
         }
 
+        updated = RunMemberScope.Leave(updated, memberId);
         await _saves.SaveAsync(accountId, updated, ct);
         return NoContent();
     }

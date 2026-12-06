@@ -58,12 +58,11 @@ public sealed class ActStartController : ControllerBase
         RunState updated;
         try
         {
-            var choice = ActStartActions.GenerateChoices(s, s.CurrentAct, _data, rng);
-            updated = s with
+            // パーティでは、各自に候補を出す（1 人のランは今までどおり 1 回）。
+            updated = PartyNodeFlow.ForEachMember(s, member => member with
             {
-                ActiveActStartRelicChoice = choice,
-                SavedAtUtc = DateTimeOffset.UtcNow,
-            };
+                ActiveActStartRelicChoice = ActStartActions.GenerateChoices(member, member.CurrentAct, _data, rng),
+            }) with { SavedAtUtc = DateTimeOffset.UtcNow };
         }
         catch (InvalidOperationException ex)
         {
@@ -82,7 +81,10 @@ public sealed class ActStartController : ControllerBase
         if (!await _accounts.ExistsAsync(accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
-        var s = await _saves.TryLoadAsync(accountId, ct);
+        var s = RunMemberScope.Enter(
+            await _saves.TryLoadAsync(accountId, ct), Request, out var memberId, out var scopeError);
+        if (scopeError is not null)
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: scopeError);
         if (s is null || s.Progress != RunProgress.InProgress)
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "進行中のランがありません。");
         if (s.ActiveActStartRelicChoice is null)
@@ -101,6 +103,7 @@ public sealed class ActStartController : ControllerBase
         if (!updated.VisitedNodeIds.Contains(updated.CurrentNodeId))
             updated = updated with { VisitedNodeIds = updated.VisitedNodeIds.Add(updated.CurrentNodeId) };
         updated = updated with { SavedAtUtc = DateTimeOffset.UtcNow };
+        updated = RunMemberScope.Leave(updated, memberId);
         await _saves.SaveAsync(accountId, updated, ct);
 
         var map = _runStart.RehydrateMap(updated.RngSeed, updated.CurrentAct);

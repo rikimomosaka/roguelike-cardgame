@@ -17,6 +17,8 @@ public enum RunRngPurpose : ulong
     ActStartRelic = 7,
     ActTransition = 8,
     EventSelection = 9,
+    /// <summary>不在で CPU が代わっているメンバーの「必ず選ぶ物」をランダムに選ぶ。</summary>
+    AbsentMemberChoice = 10,
 }
 
 /// <summary>

@@ -133,7 +133,10 @@ public sealed record EventInstanceDto(
     string? ResultMessage = null,
     EventCardSelectionDto? PendingCardSelection = null,
     EventRelicSelectionDto? PendingRelicSelection = null,
-    string? BackgroundId = null);
+    string? BackgroundId = null,
+    // パーティで 1 つの答えにそろえるイベントか（戦闘が始まるかもしれない選択肢がある）と、このメンバーが入れた票。
+    bool SharedDecision = false,
+    int? VoteIndex = null);
 
 /// <summary>デッキから選ぶ保留。Operation: remove / upgrade / duplicate / transform。</summary>
 public sealed record EventCardSelectionDto(

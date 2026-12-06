@@ -48,7 +48,10 @@ public sealed class EventController : ControllerBase
         if (!await _accounts.ExistsAsync(accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
-        var s = await _saves.TryLoadAsync(accountId, ct);
+        var s = RunMemberScope.Enter(
+            await _saves.TryLoadAsync(accountId, ct), Request, out var memberId, out var scopeError);
+        if (scopeError is not null)
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: scopeError);
         if (s is null || s.Progress != RunProgress.InProgress)
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "進行中のランがありません。");
         if (s.ActiveEvent is null)
@@ -68,7 +71,7 @@ public sealed class EventController : ControllerBase
             var rng = new SystemRng(RunRngSeed.Derive(
                 s.RngSeed, s.CurrentAct, s.CurrentNodeId, RunRngPurpose.EventChoice, body.ChoiceIndex ^ step));
             return EventResolver.ApplyChoice(s, body.ChoiceIndex, _data, rng);
-        }, ct);
+        }, ct, sharedVoteChoice: body.ChoiceIndex);
     }
 
     /// <summary>保留中のカード選択（削除・強化・複製・変化）に答える。</summary>
@@ -100,13 +103,21 @@ public sealed class EventController : ControllerBase
     }
 
     /// <summary>イベントへの操作を適用し、HP が尽きればゲームオーバー、そうでなければ保存してスナップショットを返す。</summary>
-    private async Task<IActionResult> ApplyAsync(System.Func<RunState, CancellationToken, RunState> apply, CancellationToken ct)
+    /// <remarks>
+    /// <paramref name="sharedVoteChoice"/>: パーティで、戦闘が始まるかもしれないイベントの選択肢を選んだ時の番号。
+    /// その時は各自で確定せず、投票にする（全員の票がそろった時に、全員へ同じ選択肢を適用する）。
+    /// </remarks>
+    private async Task<IActionResult> ApplyAsync(
+        System.Func<RunState, CancellationToken, RunState> apply, CancellationToken ct, int? sharedVoteChoice = null)
     {
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
         if (!await _accounts.ExistsAsync(accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
-        var s = await _saves.TryLoadAsync(accountId, ct);
+        var loaded = await _saves.TryLoadAsync(accountId, ct);
+        var s = RunMemberScope.Enter(loaded, Request, out var memberId, out var scopeError);
+        if (scopeError is not null)
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: scopeError);
         if (s is null || s.Progress != RunProgress.InProgress)
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "進行中のランがありません。");
         if (s.ActiveEvent is null)
@@ -115,7 +126,18 @@ public sealed class EventController : ControllerBase
         RunState updated;
         try
         {
-            updated = apply(s, ct);
+            if (sharedVoteChoice is { } vote && PartyNodeFlow.IsParty(loaded!)
+                && PartyNodeFlow.IsSharedDecision(s.ActiveEvent))
+            {
+                // 全員で 1 つの答えにそろえるイベント: 票を入れる。全員の票がそろったら Core が全員に適用する。
+                var voteRng = new SystemRng(RunRngSeed.Derive(
+                    s.RngSeed, s.CurrentAct, s.CurrentNodeId, RunRngPurpose.EventChoice, vote));
+                updated = PartyNodeFlow.VoteEventChoice(loaded!, memberId, vote, _data, voteRng);
+            }
+            else
+            {
+                updated = RunMemberScope.Leave(apply(s, ct), memberId);
+            }
         }
         catch (ArgumentOutOfRangeException ex)
         {
@@ -125,6 +147,11 @@ public sealed class EventController : ControllerBase
         {
             return Problem(statusCode: StatusCodes.Status409Conflict, title: ex.Message);
         }
+
+        // パーティ: イベントで HP が尽きたメンバーは 1 で残す（戦闘で倒れたメンバーが 1 で戻るのと同じ）。
+        if (PartyNodeFlow.IsParty(updated))
+            updated = PartyNodeFlow.ForEachMember(updated, member =>
+                member.CurrentHp <= 0 ? member with { CurrentHp = 1 } : member);
 
         if (updated.CurrentHp <= 0)
         {

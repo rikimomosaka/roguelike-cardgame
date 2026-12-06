@@ -35,7 +35,10 @@ public sealed class RestController : ControllerBase
         if (!await _accounts.ExistsAsync(accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
-        var s = await _saves.TryLoadAsync(accountId, ct);
+        var s = RunMemberScope.Enter(
+            await _saves.TryLoadAsync(accountId, ct), Request, out var memberId, out var scopeError);
+        if (scopeError is not null)
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: scopeError);
         if (s is null || s.Progress != RunProgress.InProgress)
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "進行中のランがありません。");
         if (!s.ActiveRestPending)
@@ -52,6 +55,7 @@ public sealed class RestController : ControllerBase
         }
 
         updated = updated with { SavedAtUtc = DateTimeOffset.UtcNow };
+        updated = RunMemberScope.Leave(updated, memberId);
         await _saves.SaveAsync(accountId, updated, ct);
         var map = _runStart.RehydrateMap(updated.RngSeed, updated.CurrentAct);
         return Ok(RunSnapshotDtoMapper.From(updated, map, _data));
@@ -65,7 +69,10 @@ public sealed class RestController : ControllerBase
         if (!await _accounts.ExistsAsync(accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
-        var s = await _saves.TryLoadAsync(accountId, ct);
+        var s = RunMemberScope.Enter(
+            await _saves.TryLoadAsync(accountId, ct), Request, out var memberId, out var scopeError);
+        if (scopeError is not null)
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: scopeError);
         if (s is null || s.Progress != RunProgress.InProgress)
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "進行中のランがありません。");
         if (!s.ActiveRestPending)
@@ -86,6 +93,7 @@ public sealed class RestController : ControllerBase
         }
 
         updated = updated with { SavedAtUtc = DateTimeOffset.UtcNow };
+        updated = RunMemberScope.Leave(updated, memberId);
         await _saves.SaveAsync(accountId, updated, ct);
         var map = _runStart.RehydrateMap(updated.RngSeed, updated.CurrentAct);
         return Ok(RunSnapshotDtoMapper.From(updated, map, _data));

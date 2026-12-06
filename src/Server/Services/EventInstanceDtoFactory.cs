@@ -39,7 +39,9 @@ public static class EventInstanceDtoFactory
             resultMessage,
             ToCardSelection(inst, s, catalog),
             ToRelicSelection(inst),
-            def.BackgroundId ?? def.Id);
+            def.BackgroundId ?? def.Id,
+            SharedDecision: PartyNodeFlow.IsParty(s) && PartyNodeFlow.IsSharedDecision(inst),
+            VoteIndex: inst.VoteIndex);
     }
 
     private static EventCardSelectionDto? ToCardSelection(EventInstance inst, RunState s, DataCatalog catalog)
