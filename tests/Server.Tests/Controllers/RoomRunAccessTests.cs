@@ -114,6 +114,19 @@ public sealed class RoomRunAccessTests : IClassFixture<TempDataFactory>
     }
 
     [Fact]
+    public async Task A_battle_command_without_a_body_is_refused_instead_of_acting_as_the_host()
+    {
+        using var app = RoomRun.WithRooms(_factory);
+        var room = await RoomRun.StartAsync(app, "acc-host-9", "acc-guest-9");
+
+        // 中身の無い命令は「最初の主人公（ホスト）」の物として扱われるので、ルームでは受け付けない。
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await room.Guest.PostAsync("/api/v1/runs/current/battle/use-tactical-skill", content: null)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await room.Guest.PostAsync("/api/v1/runs/current/battle/use-ultimate-skill", content: null)).StatusCode);
+    }
+
+    [Fact]
     public async Task Only_the_host_can_abandon_and_tick_the_clock()
     {
         using var app = RoomRun.WithRooms(_factory);

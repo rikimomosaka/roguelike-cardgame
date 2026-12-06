@@ -133,6 +133,22 @@ public sealed class RoomSeatParticipantFilter : IActionFilter, IResultFilter
         var access = RunAccess.Of(context.HttpContext);
         if (access is null) return;
 
+        // 中身の無い命令は、席をそろえられない（サーバーは「最初の主人公」= ホストの物として扱う）ので断る。
+        foreach (var parameter in context.ActionDescriptor.Parameters)
+        {
+            var participantProperty = parameter.ParameterType.GetProperty(
+                "ParticipantId", BindingFlags.Public | BindingFlags.Instance);
+            if (participantProperty is null || participantProperty.PropertyType != typeof(string)) continue;
+            if (context.ActionArguments.TryGetValue(parameter.Name, out var bound) && bound is not null) continue;
+            context.Result = new ObjectResult(new ProblemDetails
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "ルームのランの命令には、中身（participantId）が要ります。",
+            })
+            { StatusCode = StatusCodes.Status400BadRequest };
+            return;
+        }
+
         foreach (var argument in context.ActionArguments.Values.Where(value => value is not null))
         {
             var property = argument!.GetType().GetProperty(
