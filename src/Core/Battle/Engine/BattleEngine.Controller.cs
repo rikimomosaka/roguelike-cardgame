@@ -1,0 +1,103 @@
+using System;
+using System.Collections.Immutable;
+using System.Linq;
+using RoguelikeCardGame.Core.Battle.Events;
+using RoguelikeCardGame.Core.Battle.State;
+using RoguelikeCardGame.Core.Data;
+using RoguelikeCardGame.Core.Random;
+
+namespace RoguelikeCardGame.Core.Battle.Engine;
+
+public static partial class BattleEngine
+{
+    /// <summary>
+    /// 主人公の手動／CPU の切り替えを頼む。次のターンの開始から効く（確定済みの行動は巻き戻さない）。
+    /// 今と同じ種類を頼むと、予約を取り消す。召喚は CPU 固定で、切り替えられない。
+    /// </summary>
+    public static BattleState RequestController(
+        BattleState state, string participantId, BattleParticipantControllerKind kind)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentException.ThrowIfNullOrWhiteSpace(participantId);
+        if (state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
+            throw new InvalidOperationException("Controller changes require a pending battle");
+        if (!BattleParticipantAccess.TryGet(state, participantId, out var participant))
+            throw new InvalidOperationException(
+                $"Battle participant '{participantId}' does not exist.");
+        if (!IsHeroParticipant(state, participant))
+            throw new InvalidOperationException(
+                $"Battle participant '{participantId}' is not a hero; only heroes can be switched.");
+
+        // 持ち主の記録が無い古い状態: 切り替えの前に、今人間が操作している主人公を持ち主として覚える
+        // （でないと、全員を CPU に任せた時に敗北の判定が持ち主を見失う）。
+        var current = state.Participants.Any(p => p.HumanOwned) ? state : RecordHeroOwnership(state);
+        BattleParticipantAccess.TryGet(current, participantId, out participant);
+
+        var updated = participant with
+        {
+            PendingControllerKind = kind == participant.ControllerKind ? null : kind,
+        };
+        return BattleParticipantAccess.Replace(current, updated) with
+        {
+            ActionRevision = IncrementRevision(current.ActionRevision),
+        };
+    }
+
+    /// <summary>
+    /// 生きている主人公が全員 CPU の時に、誰の READY も待たずにターンを進める。
+    /// 人間が操作する主人公が 1 人でも生きていれば <see cref="InvalidOperationException"/>。
+    /// </summary>
+    public static BattleReadyTransitionResult AdvanceCpuOnlyTurn(
+        BattleState state, IRng rng, DataCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(rng);
+        ArgumentNullException.ThrowIfNull(catalog);
+        if (state.Phase != BattlePhase.PlayerInput)
+            throw new InvalidOperationException(
+                $"Advancing requires Phase=PlayerInput, got {state.Phase}");
+        if (state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
+            throw new InvalidOperationException("Advancing requires a pending battle");
+
+        var current = BattleCpuPlanningCoordinator.EnsureParticipants(state, rng, catalog);
+        if (BattleParticipantAccess.EffectiveParticipants(current).Any(participant =>
+                participant.ControllerKind == BattleParticipantControllerKind.Human
+                && IsParticipantActorAlive(current, participant)))
+            throw new InvalidOperationException(
+                "A human-controlled participant is still acting; use Ready instead.");
+
+        var planning = BattleCpuPlanningCoordinator.PlanAfterExternalStateChange(current, rng, catalog);
+        current = planning.State with
+        {
+            ActionRevision = IncrementRevision(planning.State.ActionRevision),
+        };
+        if (!AllActiveParticipantsReady(current))
+            throw new InvalidOperationException("CPU participants could not finish planning.");
+
+        return ResolveReadyBarrier(
+            current, ImmutableArray<BattleEvent>.Empty, planning, rng, catalog);
+    }
+
+    /// <summary>主人公の参加者に、持ち主が人間かを記録する（今人間が操作している = 人間の持ち主）。</summary>
+    private static BattleState RecordHeroOwnership(BattleState state)
+    {
+        if (state.Participants.IsDefaultOrEmpty)
+            return state;
+        return state with
+        {
+            Participants = state.Participants
+                .Select(participant => IsHeroParticipant(state, participant)
+                    ? participant with
+                    {
+                        HumanOwned = participant.ControllerKind == BattleParticipantControllerKind.Human,
+                    }
+                    : participant)
+                .ToImmutableArray(),
+        };
+    }
+
+    private static bool IsHeroParticipant(BattleState state, BattleParticipantState participant) =>
+        state.Allies.Any(actor =>
+            BattleCpuPlanningCoordinator.IsHeroActor(actor)
+            && string.Equals(actor.InstanceId, participant.ActorInstanceId, StringComparison.Ordinal));
+}

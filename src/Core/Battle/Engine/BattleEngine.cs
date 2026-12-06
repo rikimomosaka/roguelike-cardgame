@@ -211,6 +211,7 @@ public static partial class BattleEngine
                 BattleParticipantAccess.DefaultPrimaryParticipantId,
                 BattleParticipantControllerKind.Human)
             : afterBattleStart;
+        withPrimaryParticipant = RecordHeroOwnership(withPrimaryParticipant);
         if (withPrimaryParticipant.Outcome ==
             RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
         {

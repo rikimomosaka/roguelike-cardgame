@@ -115,6 +115,16 @@ public static partial class BattleEngine
             };
         }
 
+        return ResolveReadyBarrier(current, readyEvents, preReadyCpuPlanning, rng, catalog);
+    }
+
+    private static BattleReadyTransitionResult ResolveReadyBarrier(
+        BattleState current,
+        ImmutableArray<BattleEvent> readyEvents,
+        BattleCpuPlanningResult? preReadyCpuPlanning,
+        IRng rng,
+        DataCatalog catalog)
+    {
         var resolution = ResolveQueuedTurnDetailed(
             current, rng, catalog);
         var sharedResolutionEvents = ImmutableArray.CreateBuilder<BattleEvent>(

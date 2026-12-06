@@ -41,6 +41,18 @@ public sealed record BattleParticipantState(
     bool IsReady)
 {
     /// <summary>
+    /// この主人公の持ち主が人間か（戦闘開始時に、メンバーが居る = true、不在で CPU が代わっている = false）。
+    /// 敗北は「持ち主が人間の主人公が 1 人も生きていない」で決まる。自分のキャラを CPU に任せても true のまま。
+    /// 召喚と、この項目が無い古い保存は false。
+    /// </summary>
+    public bool HumanOwned { get; init; }
+
+    /// <summary>
+    /// 手動／CPU の切り替えの予約。次のターンの開始で <see cref="ControllerKind"/> に移す（確定済みの行動は巻き戻さない）。
+    /// </summary>
+    public BattleParticipantControllerKind? PendingControllerKind { get; init; }
+
+    /// <summary>
     /// CPU card plays already committed in the current turn.  This is stored
     /// on the participant rather than in a coordinator invocation so the
     /// safety cap cannot be bypassed by repeatedly reopening CPU planning.

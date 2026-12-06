@@ -207,7 +207,22 @@ internal static class BattleParticipantTurnLifecycle
         }
 
         shuffleEvents = events;
-        return SetAllReady(result, isReady: false);
+        return SetAllReady(ApplyPendingControllers(result), isReady: false);
+    }
+
+    /// <summary>ターン開始: 予約してあった手動／CPU の切り替えを反映する。</summary>
+    private static BattleState ApplyPendingControllers(BattleState state)
+    {
+        if (state.Participants.All(participant => participant.PendingControllerKind is null))
+            return state;
+        return state with
+        {
+            Participants = state.Participants
+                .Select(participant => participant.PendingControllerKind is { } kind
+                    ? participant with { ControllerKind = kind, PendingControllerKind = null }
+                    : participant)
+                .ToImmutableArray(),
+        };
     }
 
     public static BattleState SetAllReady(BattleState state, bool isReady)

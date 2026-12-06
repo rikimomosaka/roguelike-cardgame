@@ -84,18 +84,24 @@ internal static class BattleOutcomeResolver
     }
 
     /// <summary>
-    /// 敗北しない条件: 人間が操作する主人公（参加者の ControllerKind が Human）が 1 人でも生きている。
-    /// CPU の主人公や召喚だけが残っても敗北（操作する人がいない戦闘を続けない）。
-    /// 人間の参加者が 1 人も記録されていない古い状態は、今までどおり先頭の参加者で判定する。
+    /// 敗北しない条件: 持ち主が人間の主人公（参加者の HumanOwned）が 1 人でも生きている。
+    /// 不在のメンバーの主人公や召喚だけが残っても敗北（居る人がいない戦闘を続けない）。
+    /// 自分のキャラを CPU に任せても、持ち主は人間のまま（全員 CPU に任せても敗北にならない）。
+    /// 持ち主の記録が無い古い状態は、人間が操作している参加者、それも無ければ先頭の参加者で判定する。
     /// </summary>
     private static bool IsRequiredPlayerAlive(BattleState state)
     {
         if (!state.Participants.IsDefaultOrEmpty)
         {
             var humans = state.Participants
-                .Where(p => p.ControllerKind == BattleParticipantControllerKind.Human)
+                .Where(p => p.HumanOwned)
                 .Select(p => p.ActorInstanceId)
                 .ToArray();
+            if (humans.Length == 0)
+                humans = state.Participants
+                    .Where(p => p.ControllerKind == BattleParticipantControllerKind.Human)
+                    .Select(p => p.ActorInstanceId)
+                    .ToArray();
             if (humans.Length == 0)
                 humans = new[] { state.Participants[0].ActorInstanceId };
             return state.Allies.Any(actor => actor.IsAlive
