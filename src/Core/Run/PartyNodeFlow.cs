@@ -166,6 +166,59 @@ public static class PartyNodeFlow
         });
     }
 
+    /// <summary>
+    /// 複数人で遊ぶ時のイベントの選び方（ルームのラン）: 各自が仮の選択を入れ、まだ選んでいないイベントを持つ
+    /// 人間のメンバー全員に仮の選択が入った時に、スロット順に 1 人ずつ本人の選択を適用する（一斉に確定）。
+    /// 確定するまでは入れ直せて、ほかの人から <see cref="EventInstance.VoteIndex"/> で見える。
+    /// 全員でそろえるイベント（<see cref="IsSharedDecision"/>）は多数決（<see cref="VoteEventChoice"/>）へ渡す。
+    /// 1 人のランは、そのまま選んだ扱い。不在のメンバーは待たず、ここでは触らない（進む時に <see cref="SettleAbsentMembers"/>）。
+    /// </summary>
+    public static RunState PickEventChoice(
+        RunState run, string memberId, int choiceIndex, DataCatalog data, IRng rng)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        ArgumentException.ThrowIfNullOrWhiteSpace(memberId);
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(rng);
+        if (!IsParty(run))
+            return EventResolver.ApplyChoice(run, choiceIndex, data, rng);
+
+        var picker = RunPartyAccess.ProjectMemberToRoot(RunPartyAccess.CaptureRootIntoHost(run), memberId);
+        var instance = picker.ActiveEvent ?? throw new InvalidOperationException("No active event");
+        if (IsSharedDecision(instance))
+            return VoteEventChoice(run, memberId, choiceIndex, data, rng);
+        if (instance.ChosenIndex is not null)
+            throw new InvalidOperationException("Event already resolved");
+        if (choiceIndex < 0 || choiceIndex >= instance.Choices.Length)
+            throw new ArgumentOutOfRangeException(nameof(choiceIndex));
+        if (instance.Choices[choiceIndex].Condition is { } condition && !condition.IsSatisfied(picker, data))
+            throw new InvalidOperationException($"Condition not met for choice {choiceIndex}");
+
+        var current = RunPartyAccess.CommitRootToMember(
+            picker with { ActiveEvent = instance with { VoteIndex = choiceIndex } }, memberId);
+
+        static bool IsPicking(RunPartyMemberState m) =>
+            m.ControlMode == RunMemberControlMode.Human
+            && m.ActiveEvent is { ChosenIndex: null } e && !IsSharedDecision(e);
+        var pickers = current.PartyMembers.Where(IsPicking).OrderBy(m => m.SlotIndex).ToArray();
+        if (pickers.Any(m => m.ActiveEvent!.VoteIndex is null))
+            return current;
+
+        foreach (var member in pickers)
+        {
+            var scoped = RunPartyAccess.ProjectMemberToRoot(current, member.MemberId);
+            int choice = scoped.ActiveEvent!.VoteIndex!.Value;
+            scoped = scoped with { ActiveEvent = scoped.ActiveEvent with { VoteIndex = null } };
+            // 仮の選択の後に条件を満たさなくなっていたら、効果なしで選んだ扱いにする（止めない）。
+            bool allowed = scoped.ActiveEvent.Choices[choice].Condition?.IsSatisfied(scoped, data) ?? true;
+            scoped = allowed
+                ? EventResolver.ApplyChoice(scoped, choice, data, rng)
+                : scoped with { ActiveEvent = scoped.ActiveEvent with { ChosenIndex = choice } };
+            current = RunPartyAccess.CommitRootToMember(scoped, member.MemberId);
+        }
+        return current;
+    }
+
     /// <summary>効果の中に（確率・次の段も含めて）戦闘開始があるか。</summary>
     public static bool CanStartBattle(ImmutableArray<EventEffect> effects)
     {
