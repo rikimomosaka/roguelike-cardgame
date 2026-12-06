@@ -2,7 +2,7 @@
   "id": "guardian_golem",
   "name": "ガーディアン・ゴーレム",
   "imageId": "guardian_golem",
-  "hp": 160,
+  "hp": 220,
   "act": 1,
   "heightTier": 9,
   "tier": "Boss",

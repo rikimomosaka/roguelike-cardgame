@@ -2,7 +2,7 @@
   "id": "act2_elite",
   "name": "重装機兵",
   "imageId": "act2_elite",
-  "hp": 92,
+  "hp": 190,
   "act": 2,
   "heightTier": 8,
   "tier": "Elite",

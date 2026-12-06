@@ -2,7 +2,7 @@
   "id": "act2_brute",
   "name": "剛拳",
   "imageId": "act2_brute",
-  "hp": 55,
+  "hp": 110,
   "act": 2,
   "heightTier": 7,
   "tier": "Strong",

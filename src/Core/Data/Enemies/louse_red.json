@@ -2,7 +2,7 @@
   "id": "louse_red",
   "name": "レッド・ラウス",
   "imageId": "louse_red",
-  "hp": 13,
+  "hp": 23,
   "act": 1,
   "heightTier": 1,
   "tier": "Weak",

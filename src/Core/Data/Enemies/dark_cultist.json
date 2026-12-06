@@ -2,7 +2,7 @@
   "id": "dark_cultist",
   "name": "ダーク・カルティスト",
   "imageId": "cultist_dark",
-  "hp": 16,
+  "hp": 44,
   "act": 1,
   "heightTier": 5,
   "tier": "Weak",

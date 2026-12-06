@@ -2,7 +2,7 @@
   "id": "act3_boss",
   "name": "終焉の王",
   "imageId": "act3_boss",
-  "hp": 340,
+  "hp": 480,
   "act": 3,
   "heightTier": 10,
   "tier": "Boss",

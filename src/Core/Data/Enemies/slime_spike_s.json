@@ -2,7 +2,7 @@
   "id": "slime_spike_s",
   "name": "スパイク・スライム",
   "imageId": "slime_spike_s",
-  "hp": 12,
+  "hp": 24,
   "act": 1,
   "heightTier": 1,
   "tier": "Weak",

@@ -2,7 +2,7 @@
   "id": "act2_boss",
   "name": "機兵隊長",
   "imageId": "act2_boss",
-  "hp": 220,
+  "hp": 340,
   "act": 2,
   "heightTier": 10,
   "tier": "Boss",

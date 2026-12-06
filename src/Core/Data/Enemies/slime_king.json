@@ -2,7 +2,7 @@
   "id": "slime_king",
   "name": "キング・スライム",
   "imageId": "slime_king",
-  "hp": 140,
+  "hp": 200,
   "act": 1,
   "heightTier": 10,
   "tier": "Boss",

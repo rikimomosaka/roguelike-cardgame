@@ -2,7 +2,7 @@
   "id": "iron_golem_a",
   "name": "アイアン・ゴーレム A",
   "imageId": "iron_golem_a",
-  "hp": 34,
+  "hp": 40,
   "act": 1,
   "heightTier": 8,
   "tier": "Elite",

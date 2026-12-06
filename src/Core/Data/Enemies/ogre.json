@@ -2,7 +2,7 @@
   "id": "ogre",
   "name": "オーガ",
   "imageId": "ogre",
-  "hp": 48,
+  "hp": 50,
   "act": 1,
   "heightTier": 7,
   "tier": "Strong",

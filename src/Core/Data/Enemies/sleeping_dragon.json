@@ -2,7 +2,7 @@
   "id": "sleeping_dragon",
   "name": "眠れる竜",
   "imageId": "dragon_sleep",
-  "hp": 70,
+  "hp": 110,
   "act": 1,
   "heightTier": 9,
   "tier": "Elite",

@@ -2,7 +2,7 @@
   "id": "jaw_worm",
   "name": "ジョウ・ワーム",
   "imageId": "jaw_worm",
-  "hp": 42,
+  "hp": 46,
   "act": 1,
   "heightTier": 4,
   "tier": "Weak",

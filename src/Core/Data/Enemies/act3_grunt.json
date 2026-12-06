@@ -2,7 +2,7 @@
   "id": "act3_grunt",
   "name": "闇兵",
   "imageId": "act3_grunt",
-  "hp": 44,
+  "hp": 80,
   "act": 3,
   "heightTier": 4,
   "tier": "Weak",

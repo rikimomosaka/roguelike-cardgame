@@ -2,7 +2,7 @@
   "id": "act3_brute",
   "name": "闇鎧騎士",
   "imageId": "act3_brute",
-  "hp": 81,
+  "hp": 150,
   "act": 3,
   "heightTier": 7,
   "tier": "Strong",

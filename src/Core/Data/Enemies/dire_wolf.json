@@ -2,7 +2,7 @@
   "id": "dire_wolf",
   "name": "ダイア・ウルフ",
   "imageId": "wolf_dire",
-  "hp": 40,
+  "hp": 44,
   "act": 1,
   "heightTier": 6,
   "tier": "Strong",

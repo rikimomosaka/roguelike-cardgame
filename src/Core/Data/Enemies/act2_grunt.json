@@ -2,7 +2,7 @@
   "id": "act2_grunt",
   "name": "鋼兵",
   "imageId": "act2_grunt",
-  "hp": 30,
+  "hp": 58,
   "act": 2,
   "heightTier": 4,
   "tier": "Weak",

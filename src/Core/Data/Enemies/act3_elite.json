@@ -2,7 +2,7 @@
   "id": "act3_elite",
   "name": "深淵の執行者",
   "imageId": "act3_elite",
-  "hp": 135,
+  "hp": 260,
   "act": 3,
   "heightTier": 8,
   "tier": "Elite",

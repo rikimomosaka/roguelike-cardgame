@@ -2,7 +2,7 @@
   "id": "goblin_b",
   "name": "ゴブリン B",
   "imageId": "goblin_b",
-  "hp": 26,
+  "hp": 30,
   "act": 1,
   "heightTier": 3,
   "tier": "Strong",

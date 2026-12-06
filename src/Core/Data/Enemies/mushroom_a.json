@@ -2,7 +2,7 @@
   "id": "mushroom_a",
   "name": "マッシュルーム A",
   "imageId": "mushroom_a",
-  "hp": 32,
+  "hp": 42,
   "act": 1,
   "heightTier": 3,
   "tier": "Strong",

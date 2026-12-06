@@ -2,7 +2,7 @@
   "id": "slime_acid_s",
   "name": "アシッド・スライム",
   "imageId": "slime_green_s",
-  "hp": 10,
+  "hp": 20,
   "act": 1,
   "heightTier": 1,
   "tier": "Weak",
