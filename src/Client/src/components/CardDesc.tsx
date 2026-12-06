@@ -148,6 +148,8 @@ const TRIGGER_JP: Record<string, string> = {
   OnMapTileResolved: 'マスイベント解決後',
   OnCardDiscarded: 'カード捨て時',
   OnCardExhausted: 'カード除外時',
+  // このカード自身が除外された時（カース「断絶」）。
+  OnSelfExiled: '除外された時',
   OnEnterShop: 'ショップ訪問時',
   OnEnterRestSite: '休憩所訪問時',
   OnRest: '休息時',

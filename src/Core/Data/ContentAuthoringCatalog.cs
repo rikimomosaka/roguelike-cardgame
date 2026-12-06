@@ -85,7 +85,7 @@ public static class ContentAuthoringCatalog
             ["triggers:OnEnemyDeath"] = "敵撃破時", ["triggers:OnDamageReceived"] = "被ダメージ時",
             ["triggers:OnHit"] = "攻撃命中時", ["triggers:OnCombo"] = "コンボ時",
             ["triggers:OnMapTileResolved"] = "マス解決時", ["triggers:OnCardDiscarded"] = "カード破棄時",
-            ["triggers:OnCardExhausted"] = "カード除外時", ["triggers:OnEnterShop"] = "商店入場時",
+            ["triggers:OnCardExhausted"] = "カード除外時", ["triggers:OnSelfExiled"] = "このカードが除外された時（カード専用）", ["triggers:OnEnterShop"] = "商店入場時",
             ["triggers:OnEnterRestSite"] = "休息所入場時", ["triggers:OnRest"] = "休息時",
             ["triggers:OnRewardGenerated"] = "報酬生成時", ["triggers:OnCardAddedToDeck"] = "デッキ追加時",
             ["triggers:Passive"] = "常時",
@@ -177,7 +177,7 @@ public static class ContentAuthoringCatalog
     {
         "OnPickup", "OnBattleStart", "OnBattleEnd", "OnTurnStart", "OnTurnEnd",
         "OnPlayCard", "OnEnemyDeath", "OnDamageReceived", "OnHit", "OnCombo",
-        "OnMapTileResolved", "OnCardDiscarded", "OnCardExhausted", "OnEnterShop",
+        "OnMapTileResolved", "OnCardDiscarded", "OnCardExhausted", "OnSelfExiled", "OnEnterShop",
         "OnEnterRestSite", "OnRest", "OnRewardGenerated", "OnCardAddedToDeck", "Passive",
     });
 

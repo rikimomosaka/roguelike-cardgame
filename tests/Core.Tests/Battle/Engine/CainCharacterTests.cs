@@ -208,6 +208,66 @@ public sealed class CainCharacterTests
         Assert.Equal(1, after.ComboGauge);                    // 最大コンボ 1 の分だけ（除外のゲージは入らない）
     }
 
+    // ---- 断絶は「除外された時」に発動する（使って喪失しても、代償などで除外されても同じ） ----
+
+    [Fact]
+    public void Severance_exiled_by_sacrifice_resets_the_combo()
+    {
+        // 罪科の刃（代償）を使うと、手札のカース「断絶」が先に除外され、その時に現在コンボが 0 に戻る。
+        var state = CainState(hand: new[]
+        {
+            Card("striker_basic_blade_of_guilt", "blade"),
+            Card("curse_severance", "sever"),
+            Card("striker_basic_reaping_sweep", "next"),
+        });
+
+        var (after, events) = BattleEngine.PlayCard(state, 0, 0, null, Rng(), Catalog);
+
+        Assert.Contains(after.ExhaustPile, card => card.InstanceId == "sever");
+        Assert.Equal(0, after.ComboCount);                    // 罪科の刃で 1 になった後、断絶の除外で 0
+        Assert.Null(after.LastPlayedOrigCost);
+        Assert.Equal(1, after.MaxComboThisTurn);              // 最大コンボは残る
+        var reset = Assert.Single(events, e => e.Kind == BattleEventKind.ComboReset);
+        Assert.Contains("exiled:curse_severance", reset.Note);
+        Assert.Equal(2, after.ComboGauge);                    // 最大コンボ 1 の +1 と、除外の +1
+        Assert.Equal(10, after.Allies[0].AttackSingle.Sum);   // アタックは普通に出る
+        // コンボが 0 に戻ったので、次の 1 枚がまた特性で −1。
+        Assert.Equal(1, PayableCost(after, 0));
+    }
+
+    [Fact]
+    public void Severance_exiled_by_an_effect_resets_the_combo_but_other_cards_do_not()
+    {
+        // 冥府送り（手札を全て除外）: 手札の断絶が除外されて、現在コンボが 0 に戻る。
+        var withSeverance = CainState(hand: new[]
+        {
+            Card("striker_cain_netherworld", "nether"),
+            Card("curse_severance", "sever"),
+        });
+        var (afterWith, eventsWith) = BattleEngine.PlayCard(withSeverance, 0, 0, null, Rng(), Catalog);
+        Assert.Contains(afterWith.ExhaustPile, card => card.InstanceId == "sever");
+        Assert.Equal(0, afterWith.ComboCount);
+        Assert.Contains(eventsWith, e => e.Kind == BattleEventKind.ComboReset);
+
+        // 断絶が無ければ、除外してもコンボはそのまま。
+        var without = CainState(hand: new[]
+        {
+            Card("striker_cain_netherworld", "nether"),
+            Card("universal_basic_attack", "plain"),
+        });
+        var (afterWithout, eventsWithout) = BattleEngine.PlayCard(without, 0, 0, null, Rng(), Catalog);
+        Assert.Equal(1, afterWithout.ComboCount);
+        Assert.DoesNotContain(eventsWithout, e => e.Kind == BattleEventKind.ComboReset);
+    }
+
+    [Fact]
+    public void Severance_text_says_when_exiled()
+    {
+        var text = CardTextFormatter.Format(Catalog.Cards["curse_severance"], false);
+        Assert.Contains("[T:OnSelfExiled]、現在コンボを[N:0]にする", text);
+        Assert.Contains("[K:exhaust]", text);
+    }
+
     // ---- 代償 ----
 
     [Fact]

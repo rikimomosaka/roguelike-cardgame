@@ -269,7 +269,9 @@ public static class CardTextFormatter
             }
             : e;
         var head = DescribeOne(displayedEffect, context);
-        var triggerPrefix = !string.IsNullOrEmpty(e.Trigger) ? $"[T:{e.Trigger}]に" : "";
+        // 「除外された時、現在コンボを0にする」のように、このカード自身の発動タイミングは読点でつなぐ。
+        var triggerPrefix = e.Trigger == CardEffectTriggers.OnSelfExiled ? $"[T:{e.Trigger}]、"
+            : !string.IsNullOrEmpty(e.Trigger) ? $"[T:{e.Trigger}]に" : "";
         var chancePrefix = e.ChancePercent is int chance
             ? $"[N:{chance}]%の確率で"
             : "";

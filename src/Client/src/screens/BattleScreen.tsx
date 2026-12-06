@@ -789,7 +789,10 @@ type SlotProps = {
   aura?: { id: number; kind: SlotAuraKind } | null
 }
 
-type SlotAuraKind = 'buff' | 'debuff' | 'block' | 'heal' | 'poison' | 'burn'
+/** curse = カース「断絶」で現在コンボが 0 に戻された時の、紫と黒の呪い。 */
+type SlotAuraKind = 'buff' | 'debuff' | 'block' | 'heal' | 'poison' | 'burn' | 'curse'
+/** 呪いは、ほかの光より長く見せる。BattleScreen.css の slot-aura-curse と同じ長さ。 */
+const CURSE_AURA_MS = 1100
 
 /**
  * 敵の行動再生用の参加者表現。敵の手札の中身は公開しないため、
@@ -2540,7 +2543,7 @@ export function BattleScreen({
       setSlotAuras(current => current[actorId]?.id === id
         ? Object.fromEntries(Object.entries(current).filter(([key]) => key !== actorId))
         : current)
-    }, 760)
+    }, kind === 'curse' ? CURSE_AURA_MS : 760)
   }, [])
   const feedbackSequenceRef = useRef(0)
   const feedbackTimersRef = useRef<Map<number, number>>(new Map())
@@ -4097,6 +4100,8 @@ export function BattleScreen({
         }
         if (ev.kind === 'ComboReset' && ev.casterInstanceId) {
           pushCombatFeedback(ev.casterInstanceId, 'debuff', '断絶')
+          // 紫と黒の呪いが体にまとわり付く。
+          showSlotAura(ev.casterInstanceId, 'curse')
           i++
           continue
         }

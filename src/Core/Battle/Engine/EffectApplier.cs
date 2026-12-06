@@ -196,13 +196,46 @@ internal static class EffectApplier
     /// 呼び出し側は、除外を起こした側の参加者を root に投影した state を渡す。
     /// その特性を持たないキャラ・敵・呼び出した味方では何も起きない。
     /// </summary>
+    /// <remarks>
+    /// その前に、除外されたカード自身の「このカードが除外された時」の効果（trigger = OnSelfExiled。カース「断絶」）を実行する。
+    /// exiledCards を渡さない時は、除外の末尾の exiledCount 枚（今入ったばかりのカード）を見る。
+    /// </remarks>
     internal static (BattleState, IReadOnlyList<BattleEvent>) FireCardExiledTrait(
         BattleState state, string actorInstanceId, int exiledCount,
-        IReadOnlyList<BattleEvent> baseEvents, IRng rng, DataCatalog catalog)
+        IReadOnlyList<BattleEvent> baseEvents, IRng rng, DataCatalog catalog,
+        IReadOnlyList<BattleCardInstance>? exiledCards = null)
     {
         if (exiledCount <= 0) return (state, baseEvents);
         var events = new List<BattleEvent>(baseEvents);
         var next = state;
+        exiledCards ??= state.ExhaustPile
+            .Skip(Math.Max(0, state.ExhaustPile.Length - exiledCount))
+            .ToArray();
+        foreach (var exiledCard in exiledCards)
+        {
+            if (!catalog.TryGetCard(exiledCard.CardDefinitionId, out var exiledDef)) continue;
+            var exiledEffects = exiledCard.IsUpgraded && exiledDef.UpgradedEffects is not null
+                ? exiledDef.UpgradedEffects
+                : exiledDef.Effects;
+            foreach (var exiledEffect in exiledEffects)
+            {
+                if (exiledEffect.Trigger != CardEffectTriggers.OnSelfExiled) continue;
+                var exiledCaster = FindActor(next, actorInstanceId);
+                if (exiledCaster is null || !exiledCaster.IsAlive) break;
+                var (afterEffect, fired) = Apply(next, exiledCaster, exiledEffect, rng, catalog);
+                next = afterEffect;
+                foreach (var battleEvent in fired)
+                {
+                    // どのカードの「除外された時」で起きたかを残す（画面の演出・記録用）。
+                    string prefix = $"exiled:{exiledCard.CardDefinitionId}";
+                    events.Add(battleEvent with
+                    {
+                        Order = events.Count,
+                        Note = string.IsNullOrEmpty(battleEvent.Note) ? prefix : $"{battleEvent.Note};{prefix}",
+                    });
+                }
+            }
+        }
         for (int i = 0; i < exiledCount; i++)
         {
             var result = CharacterTraitRuntime.TryTrigger(
@@ -602,7 +635,7 @@ internal static class EffectApplier
             Amount: picked.Count,
             Note: $"{select}:{effect.Pile}");
         return effect.Pile == "exhaust"
-            ? FireCardExiledTrait(s, caster.InstanceId, picked.Count, new[] { ev }, rng, catalog)
+            ? FireCardExiledTrait(s, caster.InstanceId, picked.Count, new[] { ev }, rng, catalog, picked)
             : (s, new[] { ev });
     }
 
@@ -1633,6 +1666,8 @@ internal static class EffectApplier
             return (state, Array.Empty<BattleEvent>());
 
         var next = applyResult(sourceBuilder, exhaustBuilder);
+        // 今除外したカード（除外の末尾）。この後のレリック・パワーで除外が動いても取り違えないよう、先に控える。
+        var exiledNow = next.ExhaustPile.Skip(Math.Max(0, next.ExhaustPile.Length - target)).ToArray();
         var events = new List<BattleEvent>
         {
             new BattleEvent(
@@ -1645,7 +1680,7 @@ internal static class EffectApplier
             next, caster.InstanceId, events, rng, catalog,
             excludedHandInstanceId);
         return FireCardExiledTrait(
-            exhausted.Item1, caster.InstanceId, target, exhausted.Item2, rng, catalog);
+            exhausted.Item1, caster.InstanceId, target, exhausted.Item2, rng, catalog, exiledNow);
     }
 
     /// <summary>
@@ -2617,6 +2652,7 @@ internal static class EffectApplier
         if (moved == 0) return (state, Array.Empty<BattleEvent>());
 
         var next = applyResult(sourceBuilder, exhaustBuilder);
+        var exiledNow = next.ExhaustPile.Skip(Math.Max(0, next.ExhaustPile.Length - moved)).ToArray();
         var events = new List<BattleEvent>
         {
             new BattleEvent(
@@ -2628,7 +2664,7 @@ internal static class EffectApplier
             next, caster.InstanceId, events, rng, catalog,
             playingCardInstanceId);
         return FireCardExiledTrait(
-            exhausted.Item1, caster.InstanceId, moved, exhausted.Item2, rng, catalog);
+            exhausted.Item1, caster.InstanceId, moved, exhausted.Item2, rng, catalog, exiledNow);
     }
 
     /// <summary>
@@ -2719,7 +2755,7 @@ internal static class EffectApplier
             Amount: picked.Count,
             Note: $"choose:{effect.Pile}");
         return effect.Pile == "exhaust"
-            ? FireCardExiledTrait(s, caster.InstanceId, picked.Count, new[] { ev }, rng, catalog)
+            ? FireCardExiledTrait(s, caster.InstanceId, picked.Count, new[] { ev }, rng, catalog, picked)
             : (s, new[] { ev });
     }
 

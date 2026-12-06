@@ -16,7 +16,8 @@
           {
             "action": "resetCombo",
             "scope": "self",
-            "amount": 0
+            "amount": 0,
+            "trigger": "OnSelfExiled"
           }
         ],
         "keywords": [

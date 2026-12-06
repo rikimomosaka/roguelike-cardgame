@@ -3322,7 +3322,39 @@ html[data-motion='reduced'] .playing-card {
 .slot-aura--poison { --aura-color: rgba(120, 220, 60, 0.9); }
 .slot-aura--burn   { --aura-color: rgba(255, 120, 40, 0.9); }
 
+/* 呪い（カース「断絶」で現在コンボが 0 に戻された時）: 黒い靄が体を包み、紫の筋が上から降りて、足元に黒紫の輪が広がる。
+   ほかの光と違って暗い色なので、重ね方を「明るく足す」にしない。 */
+.slot-aura--curse {
+  --aura-color: rgba(160, 70, 255, 0.95);
+  width: 150px;
+  height: 190px;
+  mix-blend-mode: normal;
+  background: radial-gradient(ellipse at 50% 62%, rgba(10, 0, 18, 0.88) 0%, rgba(70, 14, 120, 0.62) 40%, transparent 68%);
+  animation: slot-aura-curse 1100ms ease-out forwards;
+}
+
+.slot-aura--curse::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg,
+    transparent 0 13px, rgba(190, 110, 255, 0.85) 13px 15px, rgba(20, 0, 34, 0.9) 15px 18px, transparent 18px 29px);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 55%, #000 0%, #000 34%, transparent 66%);
+  mask-image: radial-gradient(ellipse at 50% 55%, #000 0%, #000 34%, transparent 66%);
+  animation: slot-aura-curse-fall 1100ms ease-in forwards;
+}
+
+.slot-aura--curse::after {
+  border-color: rgba(18, 0, 30, 0.95);
+  box-shadow: 0 0 14px rgba(170, 70, 255, 0.95), inset 0 0 8px rgba(170, 70, 255, 0.85);
+  animation-duration: 1100ms;
+}
+
 .battle__slot.has-aura--buff .sprite   { filter: drop-shadow(0 0 8px rgba(255, 214, 92, 0.9)); }
+/* 呪い: 体が暗い紫に染まる。 */
+.battle__slot.has-aura--curse .sprite {
+  filter: drop-shadow(0 0 10px rgba(150, 60, 230, 0.95)) brightness(0.6) sepia(1) hue-rotate(225deg) saturate(3.2);
+}
 .battle__slot.has-aura--debuff .sprite { filter: drop-shadow(0 0 8px rgba(190, 100, 255, 0.9)); }
 .battle__slot.has-aura--block .sprite  { filter: drop-shadow(0 0 8px rgba(110, 200, 255, 0.9)); }
 .battle__slot.has-aura--heal .sprite   { filter: drop-shadow(0 0 8px rgba(110, 240, 160, 0.9)); }
@@ -3341,12 +3373,26 @@ html[data-motion='reduced'] .playing-card {
   100% { opacity: 0; transform: translateX(-50%) scaleY(1.15); }
 }
 
+@keyframes slot-aura-curse {
+  0%   { opacity: 0; transform: translateX(-50%) scale(1.25); }
+  18%  { opacity: 1; transform: translateX(-50%) scale(1); }
+  70%  { opacity: 1; transform: translateX(-50%) scale(0.98); }
+  100% { opacity: 0; transform: translateX(-50%) scale(0.9); }
+}
+
+@keyframes slot-aura-curse-fall {
+  0%   { opacity: 0; transform: translateY(-34px); }
+  30%  { opacity: 0.95; }
+  100% { opacity: 0; transform: translateY(26px); }
+}
+
 @keyframes slot-aura-ring {
   0%   { opacity: 1; transform: translateX(-50%) scale(0.5); }
   100% { opacity: 0; transform: translateX(-50%) scale(1.5); }
 }
 
 html[data-motion='off'] .slot-aura,
+html[data-motion='off'] .slot-aura::before,
 html[data-motion='off'] .slot-aura::after {
   animation-duration: 1ms;
 }

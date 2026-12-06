@@ -77,7 +77,9 @@ const jobs = {
   striker_cain_curse_ward: { desc: `${CAIN}, standing still while dark purple cursed chains swirl around him like a protective barrier, glowing runes on the ground`, ref: CAIN_REF },
   striker_cain_joint_guilt: { desc: `${CAIN}, cutting two crossing crimson slashes at once, two shadowy chained figures linked by one chain behind the slashes`, ref: CAIN_REF },
   striker_cain_grudge_chains: { desc: `${CAIN}, raising one hand as many black chains with red glowing links burst out of the ground around him, graveyard at night`, ref: CAIN_REF },
-  striker_cain_condemnation: { desc: `${CAIN}, standing on a stone execution platform raising the huge scythe high overhead under a giant blood red moon, final judgement, dramatic low angle`, ref: CAIN_REF },
+  // 断罪: 1 回目（処刑台で大鎌を掲げる）は立ち絵とほぼ同じ構えで地味だったので、構図と動きを変えて描き直した（v2・v3）。
+  striker_cain_condemnation: { fresh: 'v2', desc: `dynamic action shot, extreme low angle from below, ${CAIN}, leaping high in the air in front of a gigantic blood red moon, body twisted, bringing the huge scythe down in a massive overhead execution slash, cloak and chains whipping in the wind, a giant crimson crescent slash trail tearing through the sky, shattered stone flying, epic finishing blow`, ref: CAIN_REF },
+  striker_cain_condemnation_v3: { id: 'striker_cain_condemnation', fresh: 'v3', desc: `dramatic diagonal composition, dutch angle, ${CAIN}, lunging forward toward the viewer in a deep low stance with the huge scythe swung in a wide arc, the blade in the foreground huge and glowing crimson, red eyes trailing light, a ring of spectral guillotine blades falling from a blood red sky behind him, ground cracking with red light, epic finishing blow`, ref: CAIN_REF },
   striker_cain_netherworld: { desc: `${CAIN}, standing before a huge opening gate to the underworld with green ghost fire, burning cards being pulled into the gate`, ref: CAIN_REF },
   // カース「断絶」（人物なし）
   curse_severance: `a heavy iron chain being cut in two by a thin red line of light, the broken links flying apart, deep crimson darkness, ${NO_PEOPLE}`,
@@ -87,12 +89,13 @@ const only = process.argv.slice(2)
 for (const [id, job] of Object.entries(jobs)) {
   if (only.length && !only.includes(id)) continue
   // fresh: 題材を変えて描き直す時の印（前の候補のフォルダと分ける）。
-  const dir = `art-work/cardart/c_${id}${typeof job !== 'string' && job.fresh ? `_${job.fresh}` : ''}`
+  const cardId = typeof job !== 'string' && job.id ? job.id : id
+  const dir = `art-work/cardart/c_${cardId}${typeof job !== 'string' && job.fresh ? `_${job.fresh}` : ''}`
   if (fs.existsSync(dir) && fs.readdirSync(dir).length >= 4) { console.log('skip', id); continue }
   fs.mkdirSync(dir, { recursive: true })
   const desc = typeof job === 'string' ? job : job.desc
   const args = ['tools/art-pipeline/pixellab.mjs', 'gen2', '--desc', `${BASE}, ${desc}`,
-    '--w', '106', '--h', '80', '--colors', '64', '--bg', '--out', `${dir}/${id}.png`]
+    '--w', '106', '--h', '80', '--colors', '64', '--bg', '--out', `${dir}/${cardId}.png`]
   if (typeof job !== 'string' && job.ref) args.push('--ref', job.ref)
   try {
     const out = execFileSync('node', args, { encoding: 'utf8' })

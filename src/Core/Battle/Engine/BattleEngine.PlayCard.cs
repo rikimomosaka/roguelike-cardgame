@@ -465,7 +465,7 @@ public static partial class BattleEngine
         s = afterPower;
         foreach (var ev in powerEvents) { events.Add(ev with { Order = order++ }); }
         var exiled = EffectApplier.FireCardExiledTrait(
-            s, casterActorInstanceId, 1, Array.Empty<BattleEvent>(), rng, catalog);
+            s, casterActorInstanceId, 1, Array.Empty<BattleEvent>(), rng, catalog, new[] { picked });
         s = exiled.Item1;
         foreach (var ev in exiled.Item2) { events.Add(ev with { Order = order++ }); }
         return s;
