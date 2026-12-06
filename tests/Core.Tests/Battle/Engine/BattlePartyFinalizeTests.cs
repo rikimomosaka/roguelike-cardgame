@@ -1,0 +1,114 @@
+using System;
+using System.Collections.Immutable;
+using System.Linq;
+using RoguelikeCardGame.Core.Battle.Engine;
+using RoguelikeCardGame.Core.Battle.State;
+using RoguelikeCardGame.Core.Random;
+using RoguelikeCardGame.Core.Run;
+using Xunit;
+using static RoguelikeCardGame.Core.Tests.Battle.Engine.BattlePartyStartTests;
+
+namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
+
+/// <summary>戦闘の終了で、結果を各メンバーへ書き戻す（マルチプレイ段階 1）。</summary>
+public class BattlePartyFinalizeTests
+{
+    private static readonly string PotionId =
+        Catalog.Potions.Keys.OrderBy(k => k, StringComparer.Ordinal).First();
+
+    private static BattleState Resolved(
+        RunState run, RoguelikeCardGame.Core.Battle.State.BattleOutcome outcome, params (string Hero, int Hp)[] hp)
+    {
+        var state = BattleEngine.Start(run, Encounter, new SequentialRng(7UL), Catalog).Item1;
+        return state with
+        {
+            Phase = BattlePhase.Resolved,
+            Outcome = outcome,
+            Allies = state.Allies
+                .Select(a => hp.Any(x => x.Hero == a.InstanceId)
+                    ? a with { CurrentHp = hp.First(x => x.Hero == a.InstanceId).Hp }
+                    : a)
+                .ToImmutableArray(),
+        };
+    }
+
+    private static RunPartyMemberState Member(RunState run, string id) =>
+        run.PartyMembers.Single(m => m.MemberId == id);
+
+    [Fact]
+    public void Victory_writes_hp_and_potions_back_to_each_member()
+    {
+        var run = WithMember(PartyRun(Trio), "player:1", m => m with { Potions = m.Potions.SetItem(0, PotionId) });
+        var state = Resolved(run, RoguelikeCardGame.Core.Battle.State.BattleOutcome.Victory,
+            ("hero_inst", 40), ("hero_inst_1", 25), ("hero_inst_2", 9));
+        // player:1 が戦闘中にポーションを使った。
+        var guest = state.Participants[1];
+        state = BattleParticipantAccess.Replace(state, guest with { Potions = guest.Potions.SetItem(0, "") });
+
+        var (after, summary) = BattleEngine.Finalize(state, run);
+
+        Assert.Equal(40, Member(after, "player:0").CurrentHp);
+        Assert.Equal(25, Member(after, "player:1").CurrentHp);
+        Assert.Equal(9, Member(after, "player:2").CurrentHp);
+        Assert.Equal("", Member(after, "player:1").Potions[0]);
+        Assert.Equal(40, after.CurrentHp); // 直下はホストの写し
+        Assert.Null(after.ActiveBattle);
+        Assert.Equal(RunProgress.InProgress, after.Progress);
+
+        Assert.Equal(new[] { "player:0", "player:1", "player:2" }, summary.Members.Select(m => m.MemberId));
+        Assert.Equal(new[] { 40, 25, 9 }, summary.Members.Select(m => m.FinalHp));
+        Assert.Equal(new[] { PotionId }, summary.Members[1].ConsumedPotionIds);
+        Assert.Empty(summary.Members[0].ConsumedPotionIds);
+        Assert.Equal(40, summary.FinalHeroHp);
+        Assert.Empty(summary.ConsumedPotionIds);
+    }
+
+    [Fact]
+    public void A_member_who_fell_in_a_won_battle_returns_with_1_hp()
+    {
+        var run = PartyRun(Trio);
+        var state = Resolved(run, RoguelikeCardGame.Core.Battle.State.BattleOutcome.Victory,
+            ("hero_inst", 40), ("hero_inst_1", 0), ("hero_inst_2", -5));
+
+        var (after, summary) = BattleEngine.Finalize(state, run);
+
+        Assert.Equal(1, Member(after, "player:1").CurrentHp);
+        Assert.Equal(1, Member(after, "player:2").CurrentHp);
+        Assert.Equal(new[] { false, true, true }, summary.Members.Select(m => m.Fell));
+        Assert.Equal(new[] { 40, 1, 1 }, summary.Members.Select(m => m.FinalHp));
+    }
+
+    [Fact]
+    public void Defeat_ends_the_run_for_everyone()
+    {
+        var run = PartyRun(Trio);
+        var state = Resolved(run, RoguelikeCardGame.Core.Battle.State.BattleOutcome.Defeat,
+            ("hero_inst", 0), ("hero_inst_1", 0), ("hero_inst_2", 12));
+
+        var (after, summary) = BattleEngine.Finalize(state, run);
+
+        Assert.Equal(RunProgress.GameOver, after.Progress);
+        Assert.Equal(0, Member(after, "player:0").CurrentHp);
+        Assert.Equal(0, Member(after, "player:1").CurrentHp);
+        Assert.Equal(12, Member(after, "player:2").CurrentHp);
+        Assert.Equal(0, summary.FinalHeroHp);
+    }
+
+    [Fact]
+    public void Solo_finalize_is_unchanged()
+    {
+        var run = WithMember(PartyRun("default"), "player:0", m => m with { Potions = m.Potions.SetItem(0, PotionId) });
+        run = RunPartyAccess.ProjectMemberToRoot(run, "player:0");
+        var state = Resolved(run, RoguelikeCardGame.Core.Battle.State.BattleOutcome.Victory, ("hero_inst", 31));
+        state = state with { Potions = state.Potions.SetItem(0, "") };
+
+        var (after, summary) = BattleEngine.Finalize(state, run);
+
+        Assert.Equal(31, after.CurrentHp);
+        Assert.Equal("", after.Potions[0]);
+        Assert.Equal(31, summary.FinalHeroHp);
+        Assert.Equal(new[] { PotionId }, summary.ConsumedPotionIds);
+        var only = Assert.Single(summary.Members);
+        Assert.Equal(("player:0", 31, false), (only.MemberId, only.FinalHp, only.Fell));
+    }
+}
