@@ -122,6 +122,10 @@ roguelike-cardgame/
   入手（2026-12-06〜）: 各層のボス報酬で、カード 1 枠ごとに 5% で出る（報酬表の `legendaryPercent`）。候補はクラス + ユニバーサル + そのキャラ専用。
   用途は `Legend`（通常の報酬・商人・イベントには出ない）。決まりは [docs/current-character-class-card-pool-spec.md](docs/current-character-class-card-pool-spec.md) §3.4。
   レジェンダリーは型破りでよい: 強さの歯止めの決まり（ドローは 1 ターン 1 回、バリア・復活は喪失つき）を掛けない（`CardContentPolicyValidator`。エンジンが動かせない書き方を弾く検査は掛かる）。
+- **マルチプレイ**（2026-12-06 相談開始、設計案は未承認）: [docs/proposed-multiplayer.md](docs/proposed-multiplayer.md)。
+  ルーム番号で集まる最大 4 人の協力プレイ。先に通信なしの「1 人で複数キャラを動かすラン」を完成させ、その後に部屋と通信を足す。
+  決定済み（2026-12-06）: 全員が同じ次のマスを押して待機したら進む／イベントは各自が選び一斉に確定／マップに効く物は誰か 1 人が起こせば全員に起きる／
+  ホスト切断は猶予の後ラン終了、ゲスト切断は CPU が代わりいつでも戻れる。
 - **音**（2026-12-06 に入れ替え）: BGM は RandomMind の「Medieval」シリーズ、効果音は rubberduck のパック（どちらも OpenGameArt・CC0）。カードの紙の音だけ Kenney の Casino Audio。
   レトロ・8-bit・電子音（ピコピコした音）は使わない。作者をそろえる。公開リポジトリなので、素材の再配布を禁じる音源は入れない。
   出どころと割り当ては `src/Client/public/audio/THIRD_PARTY_AUDIO.md`、作り直しは `node tools/audio/import-audio.mjs`（元ファイルと ffmpeg が要る）、試聴は `?dev=audio`。
