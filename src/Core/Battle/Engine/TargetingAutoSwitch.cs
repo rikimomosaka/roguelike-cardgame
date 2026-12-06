@@ -17,7 +17,7 @@ internal static class TargetingAutoSwitch
             {
                 TargetEnemyIndex = NormalizeTargetIndex(
                     state.Enemies, state.TargetEnemyIndex),
-                TargetAllyIndex = NormalizeTargetIndex(
+                TargetAllyIndex = NormalizeAllyTargetIndex(
                     state.Allies, state.TargetAllyIndex),
             };
         }
@@ -30,7 +30,7 @@ internal static class TargetingAutoSwitch
             {
                 TargetEnemyIndex = NormalizeTargetIndex(
                     state.Enemies, participant.TargetEnemyIndex),
-                TargetAllyIndex = NormalizeTargetIndex(
+                TargetAllyIndex = NormalizeAllyTargetIndex(
                     state.Allies, participant.TargetAllyIndex),
             });
         }
@@ -67,5 +67,31 @@ internal static class TargetingAutoSwitch
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// 味方の対象が無効になった時の既定: 生きている主人公のうちスロットが一番小さい人。
+    /// 主人公が誰も生きていなければ、今までどおり並びの最初の生きている味方。
+    /// </summary>
+    private static int? NormalizeAllyTargetIndex(
+        ImmutableArray<CombatActor> actors,
+        int? targetIndex)
+    {
+        if (targetIndex is null)
+            return null;
+
+        int index = targetIndex.Value;
+        if (index >= 0 && index < actors.Length && actors[index].IsAlive)
+            return index;
+
+        int best = -1;
+        for (int i = 0; i < actors.Length; i++)
+        {
+            if (!actors[i].IsAlive || actors[i].DefinitionId != "hero")
+                continue;
+            if (best < 0 || actors[i].SlotIndex < actors[best].SlotIndex)
+                best = i;
+        }
+        return best >= 0 ? best : NormalizeTargetIndex(actors, targetIndex);
     }
 }

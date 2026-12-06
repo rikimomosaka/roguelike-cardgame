@@ -47,5 +47,15 @@ public static partial class BattleEngine
             throw new InvalidOperationException(
                 $"{commandName} cannot run while participant " +
                 $"'{participant.ParticipantId}' is Ready; unready first");
+
+        // 倒れた主人公の参加者は、戦闘が続いていても何もできない（パーティでは残りの人が戦い続ける）。
+        foreach (var actor in state.Allies)
+        {
+            if (!actor.IsAlive && string.Equals(
+                    actor.InstanceId, participant.ActorInstanceId, StringComparison.Ordinal))
+                throw new InvalidOperationException(
+                    $"{commandName} cannot run: participant " +
+                    $"'{participant.ParticipantId}' has no living actor.");
+        }
     }
 }
