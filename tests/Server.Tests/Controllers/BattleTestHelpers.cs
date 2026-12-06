@@ -56,9 +56,12 @@ internal static class BattleTestHelpers
     public static async Task StartRunAndMoveToEnemyAsync(
         HttpClient client,
         IServiceProvider services,
-        string accountId)
+        string accountId,
+        string[]? characterIds = null)
     {
-        var newRes = await client.PostAsync("/api/v1/runs/new", content: null);
+        var newRes = characterIds is null
+            ? await client.PostAsync("/api/v1/runs/new", content: null)
+            : await client.PostAsJsonAsync("/api/v1/runs/new", new { characterIds });
         newRes.EnsureSuccessStatusCode();
         var doc = JsonDocument.Parse(await newRes.Content.ReadAsStringAsync());
         await MarkActStartResolvedForTestAsync(services, accountId);

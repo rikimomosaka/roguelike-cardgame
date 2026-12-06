@@ -243,7 +243,9 @@ internal static class BattleStateDtoMapper
             FinisherRecord: ToFinisherRecordDto(
                 state, participant, owner, data),
             ComboCarryoverPending: participant.ComboCarryoverPending,
-            PlayHistoryThisTurn: ToPlayHistoryDto(participant, owner, data));
+            PlayHistoryThisTurn: ToPlayHistoryDto(participant, owner, data),
+            HumanOwned: participant.HumanOwned,
+            PendingControllerKind: participant.PendingControllerKind?.ToString());
     }
 
     private static FinisherRecordDto? ToFinisherRecordDto(

@@ -42,4 +42,8 @@ public sealed record BattleParticipantDto(
     FinisherRecordDto? FinisherRecord = null,
     bool ComboCarryoverPending = false,
     /// <summary>この参加者がこのターンに使用したカード（使用順）。プレイ履歴表示用。</summary>
-    IReadOnlyList<FinisherRecordCardDto>? PlayHistoryThisTurn = null);
+    IReadOnlyList<FinisherRecordCardDto>? PlayHistoryThisTurn = null,
+    /// <summary>この主人公の持ち主が人間か（CPU に任せていても true。不在のメンバーと召喚は false）。</summary>
+    bool HumanOwned = false,
+    /// <summary>手動／CPU の切り替えの予約（"Human" / "Cpu"）。次のターンの開始で ControllerKind に移る。</summary>
+    string? PendingControllerKind = null);

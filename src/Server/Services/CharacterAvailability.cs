@@ -14,13 +14,21 @@ public sealed class CharacterAvailability
 {
     private readonly HashSet<string> _playableClasses;
 
-    public CharacterAvailability(IEnumerable<string> playableClasses)
+    /// <summary>
+    /// 1 つのランで選べるキャラの数（設定 <c>Party:MaxMembers</c>、1〜4。無ければ 1）。
+    /// 2 以上にすると、キャラ選択で複数のキャラを選んで 1 人で動かせる（2026-12-06〜、開発用。共有用のサーバーは 1 のまま）。
+    /// </summary>
+    public int MaxPartyMembers { get; }
+
+    public CharacterAvailability(IEnumerable<string> playableClasses, int maxPartyMembers = 1)
     {
         _playableClasses = new HashSet<string>(playableClasses, StringComparer.OrdinalIgnoreCase);
+        MaxPartyMembers = Math.Clamp(maxPartyMembers, 1, 4);
     }
 
     public static CharacterAvailability FromConfiguration(IConfiguration configuration) =>
-        new(configuration.GetSection("Characters:PlayableClasses").Get<string[]>() ?? Array.Empty<string>());
+        new(configuration.GetSection("Characters:PlayableClasses").Get<string[]>() ?? Array.Empty<string>(),
+            configuration.GetValue<int?>("Party:MaxMembers") ?? 1);
 
     public bool IsPlayable(CharacterDefinition character) =>
         _playableClasses.Count == 0 || _playableClasses.Contains(character.CharacterClass.ToString());

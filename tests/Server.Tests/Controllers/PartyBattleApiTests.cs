@@ -1,0 +1,225 @@
+using System;
+using System.Collections.Immutable;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using RoguelikeCardGame.Core.Run;
+using RoguelikeCardGame.Server.Abstractions;
+using RoguelikeCardGame.Server.Dtos;
+using RoguelikeCardGame.Server.Services;
+using Xunit;
+
+namespace RoguelikeCardGame.Server.Tests.Controllers;
+
+/// <summary>2〜4 人のランの開始と、パーティの戦闘の API（参加者ごとの操作、手動／CPU の切り替え、全員 CPU の時の進行）。</summary>
+public sealed class PartyBattleApiTests : IClassFixture<TempDataFactory>
+{
+    private static readonly string[] Trio = { "default", "striker_shion", "striker_cain" };
+    private const string Battle = "/api/v1/runs/current/battle";
+
+    private readonly TempDataFactory _factory;
+    public PartyBattleApiTests(TempDataFactory factory) => _factory = factory;
+
+    /// <summary>複数キャラを選べる設定（<c>Party:MaxMembers</c> = 4）のサーバー。</summary>
+    private WebApplicationFactory<Program> PartyFactory()
+    {
+        _factory.ResetData();
+        return _factory.WithWebHostBuilder(builder => builder.UseSetting("Party:MaxMembers", "4"));
+    }
+
+    private static async Task<HttpClient> ClientAsync(WebApplicationFactory<Program> factory, string accountId)
+    {
+        var client = factory.CreateClient();
+        await BattleTestHelpers.EnsureAccountAsync(client, accountId);
+        return BattleTestHelpers.WithAccount(client, accountId);
+    }
+
+    private static async Task<BattleStateDto> StartBattleAsync(
+        WebApplicationFactory<Program> factory, HttpClient client, string accountId)
+    {
+        await BattleTestHelpers.StartRunAndMoveToEnemyAsync(client, factory.Services, accountId, Trio);
+        var start = await client.PostAsync($"{Battle}/start", null);
+        start.EnsureSuccessStatusCode();
+        return (await start.Content.ReadFromJsonAsync<BattleActionResponseDto>())!.State;
+    }
+
+    private static async Task<BattleStateDto> ReadyAsync(HttpClient client, string participantId)
+    {
+        var res = await client.PostAsJsonAsync(
+            $"{Battle}/set-ready", new SetBattleParticipantReadyRequestDto(participantId, true));
+        res.EnsureSuccessStatusCode();
+        return (await res.Content.ReadFromJsonAsync<BattleActionResponseDto>())!.State;
+    }
+
+    private static BattleParticipantDto P(BattleStateDto state, string id) =>
+        state.Participants!.Single(p => p.ParticipantId == id);
+
+    [Fact]
+    public async Task A_run_can_start_with_three_characters()
+    {
+        using var factory = PartyFactory();
+        var client = await ClientAsync(factory, "party-start");
+
+        var res = await client.PostAsJsonAsync("/api/v1/runs/new", new { characterIds = Trio });
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+        var members = doc.RootElement.GetProperty("run").GetProperty("partyMembers").EnumerateArray().ToArray();
+        Assert.Equal(Trio, members.Select(m => m.GetProperty("characterId").GetString()));
+        Assert.All(members, m => Assert.Equal("Human", m.GetProperty("controlMode").GetString()));
+        Assert.Equal(new[] { "player:0", "player:1", "player:2" }, members.Select(m => m.GetProperty("memberId").GetString()));
+    }
+
+    [Fact]
+    public async Task More_characters_than_the_server_allows_is_refused()
+    {
+        _factory.ResetData();
+        var client = await ClientAsync(_factory, "party-limit"); // 既定は 1 人まで
+
+        var res = await client.PostAsJsonAsync("/api/v1/runs/new", new { characterIds = Trio });
+
+        Assert.Equal(HttpStatusCode.Conflict, res.StatusCode);
+        var characters = await client.GetFromJsonAsync<JsonElement>("/api/v1/catalog/party");
+        Assert.Equal(1, characters.GetProperty("maxMembers").GetInt32());
+    }
+
+    [Fact]
+    public async Task Each_participant_plays_its_own_cards()
+    {
+        using var factory = PartyFactory();
+        var client = await ClientAsync(factory, "party-battle");
+        var state = await StartBattleAsync(factory, client, "party-battle");
+
+        Assert.Equal(new[] { "player:0", "player:1", "player:2" },
+            state.Participants!.Where(p => p.ParticipantId.StartsWith("player:")).Select(p => p.ParticipantId));
+        Assert.All(state.Participants!, p => Assert.True(p.HumanOwned));
+        Assert.All(state.Participants!, p => Assert.NotEmpty(p.Hand));
+        int turn = state.Turn;
+
+        state = await ReadyAsync(client, "player:1");
+        Assert.True(P(state, "player:1").IsReady);
+        Assert.False(P(state, "player:0").IsReady);
+        Assert.Equal(turn, state.Turn);
+        state = await ReadyAsync(client, "player:0");
+        state = await ReadyAsync(client, "player:2");
+
+        Assert.Equal(turn + 1, state.Turn);
+    }
+
+    [Fact]
+    public async Task A_hero_left_to_the_cpu_acts_from_the_next_turn()
+    {
+        using var factory = PartyFactory();
+        var client = await ClientAsync(factory, "party-cpu");
+        var state = await StartBattleAsync(factory, client, "party-cpu");
+
+        var res = await client.PostAsJsonAsync(
+            $"{Battle}/set-controller", new { participantId = "player:2", controllerKind = "Cpu" });
+        res.EnsureSuccessStatusCode();
+        state = (await res.Content.ReadFromJsonAsync<BattleStateDto>())!;
+        Assert.Equal("Human", P(state, "player:2").ControllerKind);
+        Assert.Equal("Cpu", P(state, "player:2").PendingControllerKind);
+
+        foreach (var id in new[] { "player:0", "player:1", "player:2" })
+            state = await ReadyAsync(client, id);
+
+        Assert.Equal("Cpu", P(state, "player:2").ControllerKind);
+        Assert.Null(P(state, "player:2").PendingControllerKind);
+        Assert.True(P(state, "player:2").HumanOwned);
+        Assert.True(P(state, "player:2").IsReady);
+        // CPU に任せたキャラは、人間の命令を受け付けない。
+        var refused = await client.PostAsJsonAsync(
+            $"{Battle}/set-ready", new SetBattleParticipantReadyRequestDto("player:2", false));
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        // 残りの 2 人が READY にすればターンが進む。
+        int turn = state.Turn;
+        state = await ReadyAsync(client, "player:0");
+        state = await ReadyAsync(client, "player:1");
+        Assert.True(state.Turn > turn || state.Outcome != "Pending");
+    }
+
+    [Fact]
+    public async Task With_every_hero_on_cpu_the_turn_advances_without_ready()
+    {
+        using var factory = PartyFactory();
+        var client = await ClientAsync(factory, "party-allcpu");
+        var state = await StartBattleAsync(factory, client, "party-allcpu");
+
+        var early = await client.PostAsync($"{Battle}/advance", null);
+        Assert.Equal(HttpStatusCode.BadRequest, early.StatusCode); // まだ人間が操作している
+
+        foreach (var id in new[] { "player:0", "player:1", "player:2" })
+            (await client.PostAsJsonAsync(
+                $"{Battle}/set-controller", new { participantId = id, controllerKind = "Cpu" })).EnsureSuccessStatusCode();
+        foreach (var id in new[] { "player:0", "player:1", "player:2" })
+            state = await ReadyAsync(client, id);
+        Assert.Equal("Pending", state.Outcome);
+        int turn = state.Turn;
+
+        var res = await client.PostAsync($"{Battle}/advance", null);
+
+        res.EnsureSuccessStatusCode();
+        state = (await res.Content.ReadFromJsonAsync<BattleActionResponseDto>())!.State;
+        Assert.True(state.Turn > turn || state.Outcome != "Pending");
+    }
+
+    [Fact]
+    public async Task A_party_battle_can_be_resumed_after_reloading()
+    {
+        using var factory = PartyFactory();
+        var client = await ClientAsync(factory, "party-resume");
+        var started = await StartBattleAsync(factory, client, "party-resume");
+        await ReadyAsync(client, "player:1");
+
+        var again = await client.GetFromJsonAsync<BattleStateDto>(Battle);
+
+        Assert.Equal(3, again!.Participants!.Count(p => p.ParticipantId.StartsWith("player:")));
+        Assert.True(P(again, "player:1").IsReady);
+        Assert.Equal(
+            P(started, "player:2").Hand.Select(c => c.InstanceId),
+            P(again, "player:2").Hand.Select(c => c.InstanceId));
+    }
+
+    [Fact]
+    public async Task Winning_gives_every_member_a_reward()
+    {
+        using var factory = PartyFactory();
+        var client = await ClientAsync(factory, "party-win");
+        await StartBattleAsync(factory, client, "party-win");
+        // 戦闘を勝ちにする: 敵を全滅させた状態にして、1 人が READY にする（解決で勝利になる）。
+        var sessions = factory.Services.GetRequiredService<BattleSessionStore>();
+        Assert.True(sessions.TryGet("party-win", out var session));
+        sessions.Set("party-win", session with
+        {
+            State = session.State with
+            {
+                Enemies = session.State.Enemies.Select(e => e with { CurrentHp = 0 }).ToImmutableArray(),
+                Allies = session.State.Allies
+                    .Select(a => a.InstanceId == "hero_inst_2" ? a with { CurrentHp = 0 } : a)
+                    .ToImmutableArray(),
+            },
+        });
+        var state = await ReadyAsync(client, "player:0");
+        state = await ReadyAsync(client, "player:1");
+        Assert.Equal("Victory", state.Outcome);
+
+        var finalize = await client.PostAsync($"{Battle}/finalize", null);
+
+        finalize.EnsureSuccessStatusCode();
+        var saves = factory.Services.GetRequiredService<ISaveRepository>();
+        var run = (await saves.TryLoadAsync("party-win", CancellationToken.None))!;
+        Assert.Equal(3, run.PartyMembers.Length);
+        Assert.All(run.PartyMembers, m => Assert.NotNull(m.ActiveReward));
+        // 倒れていたメンバーは HP 1 で戻る。
+        Assert.Equal(1, run.PartyMembers.Single(m => m.MemberId == "player:2").CurrentHp);
+        using var doc = JsonDocument.Parse(await finalize.Content.ReadAsStringAsync());
+        Assert.Equal(3, doc.RootElement.GetProperty("run").GetProperty("partyMembers").GetArrayLength());
+    }
+}

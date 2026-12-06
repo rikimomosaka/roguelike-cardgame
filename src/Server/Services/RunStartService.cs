@@ -60,20 +60,36 @@ public sealed class RunStartService
     /// startingDeck を渡すと、キャラクターの初期デッキの代わりにそのカードで始める
     /// （カードのテストプレイ用。<see cref="PlaytestRun"/>）。
     /// </summary>
-    public async Task<(RunState state, DungeonMap map)> StartAsync(
+    public Task<(RunState state, DungeonMap map)> StartAsync(
         string accountId,
         string characterId,
         IReadOnlyList<string>? startingDeck,
+        CancellationToken ct) => StartAsync(accountId, new[] { characterId }, startingDeck, ct);
+
+    /// <summary>
+    /// 1〜4 キャラでランを始める（先頭がホスト）。1 つのアカウントで全員を動かすので、全員「その場にいる」（Human）で作る。
+    /// startingDeck はホストのデッキだけを差し替える。
+    /// </summary>
+    public async Task<(RunState state, DungeonMap map)> StartAsync(
+        string accountId,
+        IReadOnlyList<string> characterIds,
+        IReadOnlyList<string>? startingDeck,
         CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(characterId))
-            throw new ArgumentException("Character ID must not be empty.", nameof(characterId));
+        ArgumentNullException.ThrowIfNull(characterIds);
+        if (characterIds.Count is < 1 or > 4)
+            throw new ArgumentException("Between 1 and 4 characters are required.", nameof(characterIds));
 
         // Validate before consuming a seed, generating a map, or touching the save.
         var catalog = _catalogSource();
-        if (!catalog.TryGetCharacter(characterId, out _))
-            throw new ArgumentException(
-                $"Character '{characterId}' was not found.", nameof(characterId));
+        foreach (string characterId in characterIds)
+        {
+            if (string.IsNullOrWhiteSpace(characterId))
+                throw new ArgumentException("Character ID must not be empty.", nameof(characterIds));
+            if (!catalog.TryGetCharacter(characterId, out _))
+                throw new ArgumentException(
+                    $"Character '{characterId}' was not found.", nameof(characterIds));
+        }
 
         var mapConfig = _mapConfigSource();
         int seed = 0;
@@ -111,7 +127,7 @@ public sealed class RunStartService
 
         var state = RunState.NewPartyRun(
             catalog,
-            new[] { characterId },
+            characterIds.ToArray(),
             rngSeed: unchecked((ulong)(uint)seed),
             startNodeId: map.StartNodeId,
             unknownResolutions: resolutions,
@@ -120,6 +136,12 @@ public sealed class RunStartService
             encounterQueueElite: queueElite,
             encounterQueueBoss: queueBoss,
             nowUtc: _now());
+        // NewPartyRun はホスト以外を「不在」で作る。1 つのアカウントで全員を動かすので、全員その場にいる扱いにする。
+        state = state with
+        {
+            PartyMembers = ImmutableArray.CreateRange(state.PartyMembers.Select(member =>
+                member with { ControlMode = RunMemberControlMode.Human })),
+        };
         if (startingDeck is not null)
         {
             var missing = startingDeck.FirstOrDefault(id => !catalog.TryGetCard(id, out _));

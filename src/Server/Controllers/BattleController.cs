@@ -470,6 +470,64 @@ public sealed class BattleController : ControllerBase
         }
     }
 
+    public sealed record SetControllerRequestDto(string ParticipantId, string ControllerKind);
+
+    /// <summary>
+    /// 主人公の手動／CPU の切り替えを頼む（次のターンの開始から効く）。CPU に任せたキャラを手動に戻す時にも使うので、
+    /// 今 CPU が動かしている参加者にも出せる。召喚は切り替えられない。
+    /// </summary>
+    [HttpPost("set-controller")]
+    public async Task<IActionResult> SetController(
+        [FromBody] SetControllerRequestDto body, CancellationToken ct)
+    {
+        if (body is null || string.IsNullOrWhiteSpace(body.ParticipantId))
+            return BadRequest();
+        if (!Enum.TryParse<BattleParticipantControllerKind>(body.ControllerKind, out var kind)
+            || !Enum.IsDefined(kind))
+            return Problem(statusCode: StatusCodes.Status400BadRequest,
+                title: $"不正な ControllerKind: {body.ControllerKind}");
+        var (accountId, err) = await ResolveAccountAsync(ct);
+        if (err is not null) return err;
+        if (!_sessions.TryGet(accountId, out var session))
+            return Problem(statusCode: StatusCodes.Status409Conflict,
+                title: "戦闘セッションが存在しません。");
+        try
+        {
+            var after = BattleEngine.RequestController(session.State, body.ParticipantId, kind);
+            _sessions.Set(accountId, session with { State = after });
+            return Ok(BattleStateDtoMapper.ToDto(after, _data));
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+        {
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// 生きている主人公が全員 CPU の時に、誰の READY も待たずにターンを進める。
+    /// 人間が操作する主人公が残っていれば 400（その時は set-ready を使う）。
+    /// </summary>
+    [HttpPost("advance")]
+    public async Task<IActionResult> Advance(CancellationToken ct)
+    {
+        var (accountId, err) = await ResolveAccountAsync(ct);
+        if (err is not null) return err;
+        if (!_sessions.TryGet(accountId, out var session))
+            return Problem(statusCode: StatusCodes.Status409Conflict,
+                title: "戦闘セッションが存在しません。");
+        if (RejectIfPending(session) is { } pendingResponse) return pendingResponse;
+        try
+        {
+            return ExecuteReadyChange(accountId, session, participantId: null, isReady: true);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException
+                                      or ArgumentException
+                                      or IndexOutOfRangeException)
+        {
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: ex.Message);
+        }
+    }
+
     /// <summary>
     /// コンボゲージを消費してタクティカルスキルを使用する。
     /// 使用可否（ゲージ量、phase、outcome、保留中選択）は Core が検証する。
@@ -1033,7 +1091,7 @@ public sealed class BattleController : ControllerBase
     private IActionResult ExecuteReadyChange(
         string accountId,
         BattleSession session,
-        string participantId,
+        string? participantId,
         bool isReady,
         string? requestedCommandId = null,
         string? commandFingerprint = null)
@@ -1041,8 +1099,11 @@ public sealed class BattleController : ControllerBase
         var before = session.State;
         string commandId = requestedCommandId ?? NewCommandId("ready");
         var journalDrafts = new List<BattleActionDraft>();
-        var transition = BattleEngine.SetParticipantReadyDetailed(
-            before, participantId, isReady, session.Rng, _data);
+        // participantId が無い = 全員 CPU の時の「進める」（誰の READY でもない）。
+        var transition = participantId is null
+            ? BattleEngine.AdvanceCpuOnlyTurn(before, session.Rng, _data)
+            : BattleEngine.SetParticipantReadyDetailed(
+                before, participantId, isReady, session.Rng, _data);
         var readyInput = transition.PreReadyCpuPlanning?.State ?? before;
         var after = transition.State;
         var afterReady = transition.StateAfterReady;
@@ -1060,21 +1121,22 @@ public sealed class BattleController : ControllerBase
             readyInput.ActionRevision >= long.MaxValue
                 ? long.MaxValue
                 : Math.Max(0, readyInput.ActionRevision) + 1);
-        journalDrafts.Add(BattleActionJournalComposer.Command(
-            readyInput,
-            afterReady,
-            "ready",
-            participantId,
-            transition.ReadyEvents,
-            commandId,
-            feedChanges:
-            [
-                new BattleReplayFeedChange(
-                    participantId, IsReady: isReady, IsComplete: null),
-            ],
-            revisionBefore: readyInput.ActionRevision,
-            revisionAfter: readyRevisionAfter,
-            catalog: _data));
+        if (participantId is not null)
+            journalDrafts.Add(BattleActionJournalComposer.Command(
+                readyInput,
+                afterReady,
+                "ready",
+                participantId,
+                transition.ReadyEvents,
+                commandId,
+                feedChanges:
+                [
+                    new BattleReplayFeedChange(
+                        participantId, IsReady: isReady, IsComplete: null),
+                ],
+                revisionBefore: readyInput.ActionRevision,
+                revisionAfter: readyRevisionAfter,
+                catalog: _data));
 
         if (transition.DidResolve)
         {

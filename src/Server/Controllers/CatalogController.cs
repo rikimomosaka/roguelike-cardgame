@@ -26,6 +26,10 @@ public sealed class CatalogController : ControllerBase
             : Services.CharacterAvailability.FromConfiguration(configuration);
     }
 
+    /// <summary>1 つのランで選べるキャラの数（キャラ選択の画面が使う）。</summary>
+    [HttpGet("party")]
+    public IActionResult GetParty() => Ok(new { maxMembers = _availability.MaxPartyMembers });
+
     public sealed record CardCatalogEntryDto(
         string Id,
         string Name,

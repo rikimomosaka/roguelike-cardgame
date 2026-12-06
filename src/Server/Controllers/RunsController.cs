@@ -108,19 +108,17 @@ public sealed class RunsController : ControllerBase
                 statusCode: StatusCodes.Status400BadRequest,
                 title: $"Character '{unreleasedCharacterId}' is not playable yet.");
 
-        // The persistent party shell supports four picks, but the current battle
-        // runtime still creates one playable participant. Never silently discard
-        // additional selections while that integration remains incomplete.
-        if (characterIds.Length > 1)
+        // 複数のキャラを選べるのは、設定 Party:MaxMembers で開けたサーバーだけ（既定は 1 人）。
+        if (characterIds.Length > _availability.MaxPartyMembers)
             return Problem(
                 statusCode: StatusCodes.Status409Conflict,
-                title: "Multiple playable characters are not connected to battle yet.");
+                title: $"このサーバーでは {_availability.MaxPartyMembers} 人までしか選べません。");
 
         var existing = await _saves.TryLoadAsync(accountId, ct);
         if (!force && existing is not null && existing.Progress == RunProgress.InProgress)
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "進行中のランがあります。force=true で上書き可能。");
 
-        var (state, map) = await _runStart.StartAsync(accountId, characterIds[0], ct);
+        var (state, map) = await _runStart.StartAsync(accountId, characterIds, startingDeck: null, ct);
         // 新規ランの保存成功後にだけ、旧ランに属する戦闘 session を破棄する。
         _sessions.Remove(accountId);
         return Ok(RunSnapshotDtoMapper.From(state, map, _data));
