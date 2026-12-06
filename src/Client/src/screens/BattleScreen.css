@@ -4101,8 +4101,9 @@ html[data-motion='off'] .slot-sleep-zzz > i:nth-child(3) { transform: translate(
   white-space: nowrap;
 }
 .battle-party__hp {
-  font-size: 10px;
-  color: var(--fg-muted);
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: #e6d7b4;
   text-align: center;
   text-shadow: 0 1px 0 #000;
   white-space: nowrap;

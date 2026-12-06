@@ -1047,6 +1047,8 @@ type ReceivedNotice = {
   id: string
   received: ReceivedAction
   card: BattleReplayCardDto | null
+  /** 使った人のキャラ（基本カードの絵違いを、その人の物で出す）。 */
+  heroId: string | null
 }
 /** 受けた知らせを出しておく長さと、同時に並べる数。 */
 const RECEIVED_NOTICE_MS = 4500
@@ -2578,11 +2580,20 @@ function BattleScreenInner({
     ownCommandIdsRef.current.add(id)
     return id
   }
-  const remoteSyncRef = useRef({ lastSeen: null as number | null, pending: 0, running: false, disposed: false })
+  const remoteSyncRef = useRef({
+    lastSeen: null as number | null, pending: 0, running: false, disposed: false,
+    /** 知らせが届いたが、まだ状態を合わせていない（行動の記録が増えない変化も含む）。 */
+    stale: false,
+  })
   const runRemoteSyncRef = useRef<() => Promise<void>>(async () => {})
   const [receivedNotices, setReceivedNotices] = useState<ReceivedNotice[]>([])
   // ほかの人のカードを流している間、そのカードの上に出す席の名前。
   const [remoteActionSeat, setRemoteActionSeat] = useState<string | null>(null)
+  const [remoteActionHeroId, setRemoteActionHeroId] = useState<string | null>(null)
+  /** 記録の時点での、その参加者のキャラ。 */
+  const heroIdOf = (entry: BattleReplayEntryDto) =>
+    (entry.stateBefore ?? rawStateRef.current)?.participants
+      ?.find(participant => participant.participantId === entry.participantId)?.characterId ?? null
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     if (error) void playSe(selectSe('uiError', error))
@@ -4923,6 +4934,7 @@ function BattleScreenInner({
     const sync = remoteSyncRef.current
     sync.disposed = false
     const unsubscribe = subscribeRoom('battle', lastSequence => {
+      sync.stale = true
       sync.pending = typeof lastSequence === 'number'
         ? Math.max(sync.pending, lastSequence)
         : Math.max(sync.pending, (sync.lastSeen ?? 0) + 1)
@@ -4941,6 +4953,7 @@ function BattleScreenInner({
     seenRoomConnectionRef.current = roomConnectionState
     if (!roomSelfId || roomConnectionState !== 'connected' || previous === 'connected') return
     const sync = remoteSyncRef.current
+    sync.stale = true
     sync.pending = Math.max(sync.pending, (sync.lastSeen ?? 0) + 1)
     void runRemoteSyncRef.current()
   }, [roomConnectionState, roomSelfId])
@@ -5160,7 +5173,7 @@ function BattleScreenInner({
     const id = String(entry.sequence)
     setReceivedNotices(previous => previous.some(notice => notice.id === id)
       ? previous
-      : [...previous, { id, received, card: entry.card ?? null }].slice(-RECEIVED_NOTICE_MAX))
+      : [...previous, { id, received, card: entry.card ?? null, heroId: heroIdOf(entry) }].slice(-RECEIVED_NOTICE_MAX))
     window.setTimeout(() => {
       setReceivedNotices(previous => previous.filter(notice => notice.id !== id))
     }, RECEIVED_NOTICE_MS)
@@ -5179,6 +5192,7 @@ function BattleScreenInner({
     try {
       if (entry.card) {
         setRemoteActionSeat(entry.participantId ? seatName(snapshot.run, entry.participantId) : '')
+        setRemoteActionHeroId(heroIdOf(entry))
         setReplayActionCard({
           demo: toReplayCardDemo(entry.card, cardCatalog),
           stage: 'idle',
@@ -5205,6 +5219,7 @@ function BattleScreenInner({
     } finally {
       setReplayActionCard(null)
       setRemoteActionSeat(null)
+      setRemoteActionHeroId(null)
       setReenactCard(null)
     }
     acceptRawState(rawAfter)
@@ -5222,13 +5237,18 @@ function BattleScreenInner({
     try {
       while (!sync.disposed && sync.lastSeen !== null) {
         const range = pendingRemoteSequences(sync.lastSeen, sync.pending)
-        if (!range) break
-        const replay = await getBattleReplay(accountId, range)
-        if (sync.disposed) return
-        sync.lastSeen = Math.max(sync.pending, replay.latestSequence)
-        const entries = replay.entries
-          .filter(entry => entry.sequence > range.afterSequence)
-          .sort((a, b) => a.sequence - b.sequence)
+        // 番号が進んでいない知らせ（操作の切り替えなど、行動の記録が増えない変化）は、状態だけ合わせる。
+        if (!range && !sync.stale) break
+        sync.stale = false
+        let entries: BattleReplayEntryDto[] = []
+        if (range) {
+          const replay = await getBattleReplay(accountId, range)
+          if (sync.disposed) return
+          sync.lastSeen = Math.max(sync.pending, replay.latestSequence)
+          entries = replay.entries
+            .filter(entry => entry.sequence > range.afterSequence)
+            .sort((a, b) => a.sequence - b.sequence)
+        }
         const own = ownCommandIdsRef.current
 
         for (const entry of entries) {
@@ -6084,10 +6104,14 @@ function BattleScreenInner({
       .map(actor => actor
         ? (() => {
             const participant = findParticipantForActor(displayedState, actor.instanceId)
+            // ルーム: 主人公の名前は、その席の人の名前（自分の名前を全員に付けない）。
+            const ownerName = roomRun && participant
+              ? seatName(snapshot.run, `player:${participant.ownerPlayerSlot ?? 0}`)
+              : accountId
             const demo = toCharacterDemo(
               actor,
               { enemies: enemyCatalog, units: unitCatalog, characters: characterCatalog },
-              accountId,
+              ownerName,
               participant?.characterId ?? snapshot.run.characterId,
               participant
                 ? {
@@ -6097,8 +6121,8 @@ function BattleScreenInner({
                     // 人が操作するキャラだけ操作アカウントを出す（自分以外の人は P2 などの席番号）。
                     controllerLabel: participant.controllerKind !== 'Human'
                       ? undefined
-                      : participant.participantId === primaryParticipant?.participantId
-                        ? accountId
+                      : roomRun || participant.participantId === primaryParticipant?.participantId
+                        ? ownerName
                         : `P${(participant.ownerPlayerSlot ?? 0) + 1}`,
                   }
                 : undefined,
@@ -6714,7 +6738,11 @@ function BattleScreenInner({
                 <div key={notice.id} className="room-received__item" data-kind={notice.received.kind}>
                   <span className="room-received__art">
                     {notice.card
-                      ? <BattleCardVisual card={toReplayCardDemo(notice.card, cardCatalog)} detailsDisabled ariaHidden />
+                      ? (
+                        <CardArtHeroProvider heroId={notice.heroId ?? snapshot.run.characterId}>
+                          <BattleCardVisual card={toReplayCardDemo(notice.card, cardCatalog)} detailsDisabled ariaHidden />
+                        </CardArtHeroProvider>
+                      )
                       : notice.received.kind === 'potion'
                         ? <img src={potionIcon(notice.received.id)} alt="" draggable={false} />
                         : <span className="room-received__skill">戦技</span>}
@@ -7078,7 +7106,11 @@ function BattleScreenInner({
             '--dest-y': `${replayActionCard.destY}px`,
           } as CSSProperties}
         >
-          <BattleCardVisual card={replayActionCard.demo} detailsDisabled ariaHidden />
+          {remoteActionHeroId ? (
+            <CardArtHeroProvider heroId={remoteActionHeroId}>
+              <BattleCardVisual card={replayActionCard.demo} detailsDisabled ariaHidden />
+            </CardArtHeroProvider>
+          ) : <BattleCardVisual card={replayActionCard.demo} detailsDisabled ariaHidden />}
           {remoteActionSeat ? <span className="replay-playing-card__seat">{remoteActionSeat}</span> : null}
         </div>
       )}

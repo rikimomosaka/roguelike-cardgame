@@ -41,6 +41,10 @@ const cardCatalog: CardCatalog = {
     id: 'host_card', name: 'ホストの札', displayName: 'ホストの札', rarity: 1, cardType: 'attack',
     cost: 1, upgradedCost: 1, upgradable: true, description: '5ダメージ。', upgradedDescription: '7ダメージ。',
   },
+  universal_basic_attack: {
+    id: 'universal_basic_attack', name: '攻撃の基本', displayName: '攻撃の基本', rarity: 0, cardType: 'attack',
+    cost: 1, upgradedCost: 1, upgradable: true, description: '5ダメージ。', upgradedDescription: '7ダメージ。',
+  },
   guest_card: {
     id: 'guest_card', name: 'ゲストの札', displayName: 'ゲストの札', rarity: 1, cardType: 'skill',
     cost: 1, upgradedCost: 1, upgradable: true, description: '4ブロック。', upgradedDescription: '6ブロック。',
@@ -250,6 +254,16 @@ describe('BattleScreen: ルームの戦闘', () => {
     expect(within(strip).getByText('あなた')).toBeInTheDocument()
   })
 
+  it('味方の足元の名前は、それぞれの席の名前で出す（全員を自分の名前にしない）', async () => {
+    serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    const names = Array.from(container.querySelectorAll('.battle__side--player .battle__slot'))
+      .map(slot => slot.textContent ?? '')
+    expect(names.some(text => text.includes('alice'))).toBe(true)
+    expect(names.some(text => text.includes('bob'))).toBe(true)
+  })
+
   it('命令は participantId を自分の席で送る', async () => {
     const server = serve(battleState())
     const { container } = renderBattle()
@@ -302,6 +316,22 @@ describe('BattleScreen: ルームの戦闘', () => {
     expect(replayGets(server)).toHaveLength(before)
   })
 
+  it('行動の記録が増えない変化（操作の切り替えなど）の知らせでも、状態を合わせる', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    const strip = screen.getByRole('group', { name: 'パーティ' })
+    expect(within(strip).queryByText('次のターンから CPU')).toBeNull()
+
+    // alice が「CPU に任せる」を押した（行動の記録は増えない）。
+    server.state = battleState([participant(0, { pendingControllerKind: 'Cpu' }), participant(1)])
+    const replaysBefore = replayGets(server).length
+    await battleChanged(0)
+
+    await waitFor(() => expect(within(strip).getByText('次のターンから CPU')).toBeInTheDocument())
+    expect(replayGets(server)).toHaveLength(replaysBefore)
+  })
+
   it('自分の操作で届いた BattleChanged では、同じ演出を二度流さない', async () => {
     const server = serve(battleState())
     const { container } = renderBattle()
@@ -331,6 +361,25 @@ describe('BattleScreen: ルームの戦闘', () => {
     const notice = await screen.findByText('alice の「ホストの札」を受けた')
     // 使われたカードの絵も一緒に出る。
     expect(notice.closest('.room-received__item')?.querySelector('.room-received__art .card')).not.toBeNull()
+  })
+
+  it('受けたカードの絵は、使った人のキャラの絵違いで出す（自分のキャラの絵にしない）', async () => {
+    const state = battleState([
+      participant(0, { characterId: 'striker_shion' }),
+      participant(1, { characterId: 'default' }),
+    ])
+    const server = serve(state)
+    const { container } = renderBattle()
+    await ready(container)
+
+    const used = replayEntry(1, { targetActorInstanceIds: ['hero_inst_1'], stateBefore: state, stateAfter: state })
+    used.card = { ...used.card!, definitionId: 'universal_basic_attack', displayName: '攻撃の基本' }
+    server.entries = [used]
+    await battleChanged(1)
+
+    const notice = await screen.findByText('alice の「攻撃の基本」を受けた')
+    const art = notice.closest('.room-received__item')?.querySelector<HTMLImageElement>('.card__art-content img')
+    expect(art?.getAttribute('src')).toContain('universal_basic_attack__striker_shion.png')
   })
 
   it('ほかの人のポーションを受けた時も出す', async () => {
