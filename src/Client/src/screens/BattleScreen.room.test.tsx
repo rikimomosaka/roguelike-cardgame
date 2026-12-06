@@ -1,0 +1,435 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { CardCatalog } from '../api/catalog'
+import type {
+  BattleCardInstanceDto,
+  BattleParticipantDto,
+  BattleReplayEntryDto,
+  BattleStateDto,
+  CombatActorDto,
+  RunSnapshotDto,
+} from '../api/types'
+import { TooltipHost } from '../components/Tooltip'
+import type { RoomContextValue } from '../room/RoomContext'
+import { BattleScreen } from './BattleScreen'
+
+// ルームのランの戦闘: 操作するキャラは自分の席に固定。ほかの人の行動は、知らせ（BattleChanged）から
+// 行動の記録を取って流す。自分が受けたカード・ポーションは、誰の何かをすぐ出す。
+
+const roomHub = vi.hoisted(() => ({
+  listeners: { run: new Set<(n?: number) => void>(), battle: new Set<(n?: number) => void>() },
+}))
+
+vi.mock('../room/RoomContext', () => ({
+  useRoom: (): RoomContextValue => ({
+    room: null,
+    connectionState: 'connected',
+    pins: {},
+    refresh: async () => null,
+    setRoom: () => {},
+    sendPin: () => {},
+    back: () => {},
+    subscribe: (signal, listener) => {
+      roomHub.listeners[signal].add(listener as (n?: number) => void)
+      return () => { roomHub.listeners[signal].delete(listener as (n?: number) => void) }
+    },
+  }),
+}))
+
+const cardCatalog: CardCatalog = {
+  host_card: {
+    id: 'host_card', name: 'ホストの札', displayName: 'ホストの札', rarity: 1, cardType: 'attack',
+    cost: 1, upgradedCost: 1, upgradable: true, description: '5ダメージ。', upgradedDescription: '7ダメージ。',
+  },
+  guest_card: {
+    id: 'guest_card', name: 'ゲストの札', displayName: 'ゲストの札', rarity: 1, cardType: 'skill',
+    cost: 1, upgradedCost: 1, upgradable: true, description: '4ブロック。', upgradedDescription: '6ブロック。',
+  },
+}
+
+vi.mock('../hooks/useCardCatalog', () => ({
+  useCardCatalog: () => ({ catalog: cardCatalog, names: { host_card: 'ホストの札', guest_card: 'ゲストの札' } }),
+  usePotionCatalog: () => ({ catalog: null, names: {} }),
+}))
+vi.mock('../hooks/useRelicCatalog', () => ({ useRelicCatalog: () => ({ catalog: null, names: {} }) }))
+vi.mock('../hooks/useCharacterCatalog', () => ({
+  useCharacterCatalog: () => ({
+    catalog: {
+      sera: { id: 'sera', name: 'セラ', skills: [] },
+      shion: { id: 'shion', name: 'シオン', skills: [] },
+    },
+    names: { sera: 'セラ', shion: 'シオン' },
+    loading: false,
+  }),
+}))
+vi.mock('../hooks/useEnemyCatalog', () => ({ useEnemyCatalog: () => ({ catalog: null, names: {}, loading: false }) }))
+vi.mock('../hooks/useUnitCatalog', () => ({ useUnitCatalog: () => ({ catalog: {}, names: {}, loading: false }) }))
+
+function actor(instanceId: string, definitionId: string, side: 'Ally' | 'Enemy', slotIndex: number, hp = 80): CombatActorDto {
+  return {
+    instanceId, definitionId, side, slotIndex, currentHp: hp, maxHp: 80,
+    blockDisplay: 0, attackSingleDisplay: 0, attackRandomDisplay: 0, attackAllDisplay: 0,
+    statuses: {}, currentMoveId: null, remainingLifetimeTurns: null,
+    associatedSummonHeldInstanceId: null, intent: null,
+  }
+}
+
+function card(instanceId: string, cardDefinitionId: string): BattleCardInstanceDto {
+  return {
+    instanceId, cardDefinitionId, isUpgraded: false, originalCost: 1, currentCost: 1,
+    costOverride: null, adjustedDescription: null, adjustedUpgradedDescription: null,
+  }
+}
+
+function participant(slot: number, overrides: Partial<BattleParticipantDto> = {}): BattleParticipantDto {
+  return {
+    participantId: `player:${slot}`,
+    actorInstanceId: slot === 0 ? 'hero_inst' : `hero_inst_${slot}`,
+    controllerKind: 'Human', ownerPlayerSlot: slot, characterId: slot === 0 ? 'sera' : 'shion',
+    targetAllyIndex: slot, targetEnemyIndex: 0, energy: 3, energyPerTurn: 3, drawPerTurn: 5,
+    drawPile: [], hand: [card(`hand_${slot}`, slot === 0 ? 'host_card' : 'guest_card')],
+    discardPile: [], exhaustPile: [], summonHeld: [], powerCards: [],
+    comboCount: 0, maxComboThisTurn: 0, comboGauge: 0, lastPlayedOrigCost: null,
+    nextCardComboFreePass: false, wildUsedInCurrentCombo: false,
+    usedCharacterSkillIdsThisTurn: [], characterSkillUsesThisTurn: {}, cardUsesThisTurn: {},
+    cardUseLockedThisTurn: false, ownedRelicIds: [], potions: [], potionUsesThisTurn: {},
+    pendingCardPlay: null, characterSkillsRestricted: false, cpuCardPlaysThisTurn: 0,
+    isReady: false, humanOwned: true, pendingControllerKind: null,
+    ...overrides,
+  }
+}
+
+function battleState(
+  participants: BattleParticipantDto[] = [participant(0), participant(1)],
+  overrides: Partial<BattleStateDto> = {},
+): BattleStateDto {
+  const host = participants[0]
+  return {
+    turn: 1, phase: 'PlayerInput', outcome: 'Pending',
+    allies: participants.map((p, i) => actor(p.actorInstanceId, 'hero', 'Ally', i)),
+    enemies: [actor('enemy-1', 'slime', 'Enemy', 0, 30)],
+    targetAllyIndex: 0, targetEnemyIndex: 0, energy: host.energy, energyPerTurn: 3,
+    drawPile: [], hand: host.hand, discardPile: [], exhaustPile: [], summonHeld: [], powerCards: [],
+    comboCount: 0, maxComboThisTurn: 0, comboGauge: 0, usedCharacterSkillIdsThisTurn: [],
+    lastPlayedOrigCost: null, nextCardComboFreePass: false, ownedRelicIds: [], potions: [],
+    encounterId: 'test-encounter', pendingCardPlay: null, participants, actionRevision: 1,
+    ...overrides,
+  }
+}
+
+/** ルームのラン。alice がホスト（player:0）、bob がゲスト（player:1）。 */
+function snapshot(myMemberId: string | null = 'player:1'): RunSnapshotDto {
+  return {
+    run: {
+      schemaVersion: 10, currentAct: 1, currentNodeId: 1, visitedNodeIds: [0, 1], unknownResolutions: {},
+      characterId: 'sera', currentHp: 80, maxHp: 80, gold: 99, deck: [], potions: [], potionSlotCount: 0,
+      activeBattle: null, activeReward: null, activeMerchant: null, activeEvent: null,
+      activeRestPending: false, activeRestCompleted: false, relics: [], playSeconds: 0,
+      progress: 'InProgress', savedAtUtc: '2026-12-06T00:00:00Z', activeActStartRelicChoice: null,
+      ...(myMemberId ? {
+        room: {
+          code: '123456', myMemberId, hostAccountId: 'alice',
+          seats: [
+            { memberId: 'player:0', accountId: 'alice', connected: true },
+            { memberId: 'player:1', accountId: 'bob', connected: true },
+          ],
+          destinationVotes: {}, hostGraceEndsAtUtc: null,
+        },
+      } : {}),
+    },
+    map: { startNodeId: 0, bossNodeId: 2, nodes: [] },
+  } as unknown as RunSnapshotDto
+}
+
+function renderBattle(myMemberId: string | null = 'player:1') {
+  return render(
+    <TooltipHost>
+      <BattleScreen accountId={myMemberId === 'player:0' ? 'alice' : 'bob'} snapshot={snapshot(myMemberId)} onBattleResolved={() => {}} />
+    </TooltipHost>,
+  )
+}
+
+type Sent = { url: string; body: Record<string, unknown> }
+type Server = {
+  /** GET /battle が返す状態（書き換えると、次の取り直しから変わる）。 */
+  state: BattleStateDto
+  /** 行動の記録（GET /battle/replay が、afterSequence より後の物を返す）。 */
+  entries: BattleReplayEntryDto[]
+  sent: Sent[]
+  gets: string[]
+  /** POST への返事。Promise を返すと、返事を待たせられる。 */
+  handler: (sent: Sent) => unknown
+}
+
+function serve(initial: BattleStateDto): Server {
+  const server: Server = {
+    state: initial, entries: [], sent: [], gets: [],
+    handler: () => ({ state: server.state, steps: [] }),
+  }
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input)
+    if (init?.method === 'GET') {
+      server.gets.push(url.replace(/^.*\/runs\/current\//, ''))
+      if (url.includes('/battle/replay')) {
+        const after = Number(new URL(url, 'http://x').searchParams.get('afterSequence') ?? 0)
+        const latest = server.entries.reduce((max, e) => Math.max(max, e.sequence), 0)
+        return new Response(JSON.stringify({
+          fromSequenceExclusive: after, latestSequence: latest, returnedThroughSequence: latest,
+          turn: null, participantId: null, actorInstanceId: null, feedState: 'live',
+          isReady: false, isComplete: false, participantFeeds: [],
+          entries: server.entries.filter(e => e.sequence > after),
+        }), { status: 200 })
+      }
+      return new Response(JSON.stringify(server.state), { status: 200 })
+    }
+    const entry = { url: url.replace(/^.*\/runs\/current\/battle\//, ''), body: JSON.parse(String(init?.body ?? '{}')) }
+    server.sent.push(entry)
+    return new Response(JSON.stringify(await server.handler(entry)), { status: 200 })
+  }))
+  return server
+}
+
+function replayEntry(sequence: number, overrides: Partial<BattleReplayEntryDto> = {}): BattleReplayEntryDto {
+  return {
+    sequence, turn: 1, commandId: `cmd-alice-${sequence}`, kind: 'playCard', viewKind: 'action',
+    participantId: 'player:0', actorInstanceId: 'hero_inst', revisionBefore: 1, revisionAfter: 2,
+    card: {
+      cardInstanceId: 'hand_0', definitionId: 'host_card', displayName: 'ホストの札', cardType: 'attack',
+      rarity: 'Common', isUpgraded: false, originalCost: 1, currentCost: 1, paidCost: 1,
+      description: '5ダメージ。', costChanges: [],
+    },
+    targetActorInstanceIds: [], effects: [], intents: [], feedChanges: [], isResolution: false, note: null,
+    ability: null, stateBefore: battleState(), stateAfter: battleState(undefined, { actionRevision: 2 }),
+    ...overrides,
+  }
+}
+
+/** ほかの人が動いた知らせ（BattleChanged）を届ける。 */
+async function battleChanged(lastSequence: number) {
+  await act(async () => { roomHub.listeners.battle.forEach(listener => listener(lastSequence)) })
+}
+
+function handNames(container: HTMLElement): string[] {
+  return Array.from(container.querySelectorAll<HTMLElement>('.hand > .card')).map(el => el.textContent ?? '')
+}
+
+/** 「ほかの人が使ったカード」の演出が一度でも出たかを見張る。 */
+function watchRemoteCard(container: HTMLElement): () => boolean {
+  let seen = false
+  const check = () => { if (container.querySelector('[data-remote-action="card"]')) seen = true }
+  const observer = new MutationObserver(check)
+  observer.observe(container, { childList: true, subtree: true })
+  return () => { check(); return seen }
+}
+
+const replayGets = (server: Server) => server.gets.filter(url => url.startsWith('battle/replay'))
+const battleGets = (server: Server) => server.gets.filter(url => url === 'battle')
+
+async function ready(container: HTMLElement) {
+  await screen.findByRole('group', { name: 'パーティ' })
+  await waitFor(() => expect(handNames(container).length).toBeGreaterThan(0))
+}
+
+describe('BattleScreen: ルームの戦闘', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn())
+    roomHub.listeners.run.clear()
+    roomHub.listeners.battle.clear()
+  })
+  afterEach(() => { vi.unstubAllGlobals() })
+
+  it('自分の席のキャラの手札で始まり、帯のキャラは押せない', async () => {
+    serve(battleState())
+    const { container } = renderBattle()
+    const strip = await screen.findByRole('group', { name: 'パーティ' })
+    await waitFor(() => expect(handNames(container).join()).toContain('ゲストの札'))
+    expect(handNames(container).join()).not.toContain('ホストの札')
+    expect(within(strip).queryByRole('button', { name: /を操作する/ })).toBeNull()
+    // 帯には席の名前と「あなた」の印が出る。
+    expect(within(strip).getByText('alice')).toBeInTheDocument()
+    expect(within(strip).getByText('あなた')).toBeInTheDocument()
+  })
+
+  it('命令は participantId を自分の席で送る', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+
+    fireEvent.click(screen.getByRole('button', { name: 'READY' }))
+
+    await waitFor(() => expect(server.sent).toHaveLength(1))
+    expect(server.sent[0].url).toBe('set-ready')
+    expect(server.sent[0].body).toMatchObject({ participantId: 'player:1', isReady: true, actorInstanceId: 'hero_inst_1' })
+    // ほかの人の操作で版が進むので、「この版の続き」という指定は付けない。
+    expect(server.sent[0].body).not.toHaveProperty('expectedRevision')
+  })
+
+  it('「全員 READY」を出さない。「CPU に任せる」は自分のキャラにだけ出る', async () => {
+    serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    expect(screen.queryByRole('button', { name: '全員 READY' })).toBeNull()
+    const toggles = screen.getAllByRole('button', { name: /CPU に任せる/ })
+    expect(toggles).toHaveLength(1)
+    expect(toggles[0]).toHaveAccessibleName('シオン を CPU に任せる')
+  })
+
+  it('BattleChanged が来たら、ほかの人の行動の記録を取って流し、状態を合わせる', async () => {
+    const server = serve(battleState())
+    server.entries = [replayEntry(1), replayEntry(2), replayEntry(3)]
+    const { container } = renderBattle()
+    await ready(container)
+    const remoteCardSeen = watchRemoteCard(container)
+
+    // alice がカードを使って READY にした。
+    const after = battleState([participant(0, { isReady: true, hand: [] }), participant(1)], { actionRevision: 3 })
+    server.entries.push(replayEntry(4, { revisionBefore: 1, revisionAfter: 3, stateAfter: after }))
+    server.state = after
+    await battleChanged(4)
+
+    // 見た最後の番号（3）より後だけを取りに行く。
+    await waitFor(() => expect(replayGets(server).some(url => url.includes('afterSequence=3'))).toBe(true))
+    await waitFor(() => expect(remoteCardSeen()).toBe(true), { timeout: 4000 })
+    const strip = screen.getByRole('group', { name: 'パーティ' })
+    await waitFor(() => expect(within(strip).getByText('READY')).toBeInTheDocument(), { timeout: 4000 })
+    // 自分の手札はそのまま。
+    expect(handNames(container).join()).toContain('ゲストの札')
+
+    // 見た番号以下の知らせでは、取りに行かない。
+    const before = replayGets(server).length
+    await battleChanged(4)
+    await new Promise(resolve => setTimeout(resolve, 60))
+    expect(replayGets(server)).toHaveLength(before)
+  })
+
+  it('自分の操作で届いた BattleChanged では、同じ演出を二度流さない', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    const remoteCardSeen = watchRemoteCard(container)
+
+    fireEvent.click(screen.getByRole('button', { name: 'READY' }))
+    await waitFor(() => expect(server.sent).toHaveLength(1))
+    // 自分の命令の記録が、知らせで戻ってくる。
+    server.entries = [replayEntry(1, { commandId: String(server.sent[0].body.commandId), participantId: 'player:1' })]
+    const getsBefore = battleGets(server).length
+    await battleChanged(1)
+
+    await waitFor(() => expect(battleGets(server).length).toBeGreaterThan(getsBefore))
+    await new Promise(resolve => setTimeout(resolve, 80))
+    expect(remoteCardSeen()).toBe(false)
+  })
+
+  it('ほかの人のカードが自分のキャラに効いたら、誰の何を受けたかをすぐ出す', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+
+    server.entries = [replayEntry(1, { targetActorInstanceIds: ['hero_inst_1'] })]
+    await battleChanged(1)
+
+    const notice = await screen.findByText('alice の「ホストの札」を受けた')
+    // 使われたカードの絵も一緒に出る。
+    expect(notice.closest('.room-received__item')?.querySelector('.room-received__art .card')).not.toBeNull()
+  })
+
+  it('ほかの人のポーションを受けた時も出す', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+
+    server.entries = [replayEntry(1, {
+      kind: 'usePotion', card: null, targetActorInstanceIds: ['hero_inst_1'],
+      ability: {
+        definitionId: 'heal_potion', displayName: '回復ポーション', kind: 'potion', description: '',
+        energyCost: 0, comboGaugeCost: 0, usesBefore: 0, usesPerTurn: 0,
+      },
+    })]
+    await battleChanged(1)
+
+    const notice = await screen.findByText('alice の「回復ポーション」を受けた')
+    const icon = notice.closest('.room-received__item')?.querySelector<HTMLImageElement>('.room-received__art img')
+    expect(icon?.getAttribute('src')).toContain('heal_potion')
+  })
+
+  it('自分に効いていない、ほかの人の行動では知らせを出さない', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+
+    server.entries = [replayEntry(1, { targetActorInstanceIds: ['enemy-1'] })]
+    const getsBefore = battleGets(server).length
+    await battleChanged(1)
+
+    await waitFor(() => expect(battleGets(server).length).toBeGreaterThan(getsBefore), { timeout: 4000 })
+    expect(screen.queryByText(/を受けた/)).toBeNull()
+  })
+
+  it('自分の演出の途中に届いても、受けた知らせは待たせない', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+
+    // 自分の READY の返事を待たせておく（操作の途中）。
+    let release: (value: unknown) => void = () => {}
+    server.handler = () => new Promise(resolve => { release = resolve })
+    fireEvent.click(screen.getByRole('button', { name: 'READY' }))
+    await waitFor(() => expect(server.sent).toHaveLength(1))
+
+    server.entries = [replayEntry(1, { targetActorInstanceIds: ['hero_inst_1'] })]
+    await battleChanged(1)
+
+    expect(await screen.findByText('alice の「ホストの札」を受けた')).toBeInTheDocument()
+    // 返事はまだ来ていない（= 待たずに出た）。
+    expect(battleGets(server)).toHaveLength(1)
+    await act(async () => { release({ state: server.state, steps: [] }) })
+  })
+
+  it('自分のキャラがダウンしても、ほかのキャラの操作に替わらない', async () => {
+    const down = battleState()
+    down.allies[1] = { ...down.allies[1], currentHp: 0 }
+    serve(down)
+    const { container } = renderBattle()
+    await screen.findByRole('group', { name: 'パーティ' })
+    await screen.findByText('ダウン中')
+    await new Promise(resolve => setTimeout(resolve, 60))
+    expect(handNames(container).join()).not.toContain('ホストの札')
+    expect(screen.getByRole('button', { name: 'READY' })).toBeDisabled()
+  })
+
+  it('自分のキャラを CPU が動かしている間は、その表示を出す', async () => {
+    serve(battleState([participant(0), participant(1, { controllerKind: 'Cpu' })]))
+    renderBattle()
+    await screen.findByRole('group', { name: 'パーティ' })
+    expect(await screen.findByText('CPU が操作中')).toBeInTheDocument()
+  })
+
+  it('全員 CPU の時の「進める」は、ホストにだけ出る', async () => {
+    const allCpu = () => battleState([participant(0, { controllerKind: 'Cpu' }), participant(1, { controllerKind: 'Cpu' })])
+    serve(allCpu())
+    const guest = renderBattle('player:1')
+    await screen.findByRole('group', { name: 'パーティ' })
+    await screen.findByText('CPU が操作中')
+    expect(screen.queryByRole('button', { name: '進める' })).toBeNull()
+    guest.unmount()
+
+    serve(allCpu())
+    renderBattle('player:0')
+    await screen.findByRole('group', { name: 'パーティ' })
+    expect(await screen.findByRole('button', { name: '進める' })).toBeInTheDocument()
+  })
+
+  it('ルームでないパーティの戦闘は、今までどおり帯で切り替えられる', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle(null)
+    const strip = await screen.findByRole('group', { name: 'パーティ' })
+    await waitFor(() => expect(handNames(container).join()).toContain('ホストの札'))
+
+    fireEvent.click(within(strip).getByRole('button', { name: 'シオン を操作する' }))
+
+    await waitFor(() => expect(handNames(container).join()).toContain('ゲストの札'))
+    expect(screen.getByRole('button', { name: '全員 READY' })).toBeInTheDocument()
+    // 行動の記録は取りに行かない。
+    expect(replayGets(server)).toHaveLength(0)
+  })
+})

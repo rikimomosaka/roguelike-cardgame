@@ -58,6 +58,18 @@ import {
   projectStateForParticipant,
   unreadyControllable,
 } from './battleScreen/partyControl'
+import {
+  isOtherPlayersAction,
+  isOwnEntry,
+  mergeRemoteState,
+  myActorIds,
+  pendingRemoteSequences,
+  receivedFrom,
+  shouldPlayRemoteEntry,
+  type ReceivedAction,
+} from './battleScreen/roomBattle'
+import { useRoom } from '../room/RoomContext'
+import { isRoomHost, isRoomRun, myMemberId, seatName } from '../room/roomView'
 import { ApiError } from '../api/client'
 import type { CardCatalog } from '../api/catalog'
 import type {
@@ -224,7 +236,7 @@ import {
   statusFeedbackText,
 } from './battleScreen/statusFeedback'
 import { attackGainFeedbackText } from './battleScreen/attackGainFeedback'
-import { HEROES_WITH_OWN_UI, battleIcon, heroStandingHd, heroStandingId, heroUi, heroUiGlow, intentIcon, statusIcon, type HeroUiPart } from '../presentation/assets'
+import { HEROES_WITH_OWN_UI, battleIcon, heroStandingHd, heroStandingId, heroUi, heroUiGlow, intentIcon, potionIcon, statusIcon, type HeroUiPart } from '../presentation/assets'
 import { actorBottom } from '../dialogue/stage'
 import type { BattleTutorialControl } from './battleScreen/tutorialControl'
 import './BattleScreen.css'
@@ -1029,6 +1041,16 @@ function findPendingContingencyCard(
 
   return null
 }
+
+/** ルームの戦闘で、ほかの人から受けた物の知らせ。 */
+type ReceivedNotice = {
+  id: string
+  received: ReceivedAction
+  card: BattleReplayCardDto | null
+}
+/** 受けた知らせを出しておく長さと、同時に並べる数。 */
+const RECEIVED_NOTICE_MS = 4500
+const RECEIVED_NOTICE_MAX = 4
 
 type PlayStepsOptions = {
   /** Replay uses its immutable before-state instead of the changing live state. */
@@ -2541,6 +2563,26 @@ function BattleScreenInner({
   // React state is committed asynchronously, so two clicks in the same render can both
   // observe busy=false. Keep an immediate guard for every mutating battle command.
   const busyRef = useRef(false)
+  const animatingRef = useRef(false)
+  useLayoutEffect(() => { animatingRef.current = animating }, [animating])
+  // ルームのランの戦闘: 操作するキャラは自分の席に固定。ほかの人の行動は、知らせ（BattleChanged）から
+  // 行動の記録を取って流す（下の runRemoteSync）。
+  const roomHub = useRoom()
+  const roomRun = isRoomRun(snapshot.run)
+  const roomSelfId = roomRun ? myMemberId(snapshot.run) : null
+  const roomHost = roomRun && isRoomHost(snapshot.run)
+  // 自分が送った命令の ID（その記録は応答で演出済みなので、知らせから流し直さない）。
+  const ownCommandIdsRef = useRef(new Set<string>())
+  const newCommandId = (kind: string) => {
+    const id = createBattleCommandId(kind)
+    ownCommandIdsRef.current.add(id)
+    return id
+  }
+  const remoteSyncRef = useRef({ lastSeen: null as number | null, pending: 0, running: false, disposed: false })
+  const runRemoteSyncRef = useRef<() => Promise<void>>(async () => {})
+  const [receivedNotices, setReceivedNotices] = useState<ReceivedNotice[]>([])
+  // ほかの人のカードを流している間、そのカードの上に出す席の名前。
+  const [remoteActionSeat, setRemoteActionSeat] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     if (error) void playSe(selectSe('uiError', error))
@@ -3207,9 +3249,11 @@ function BattleScreenInner({
         if (!(e instanceof ApiError) || e.status < 500) break
       }
     }
+    // ルームのラン: ほかの人が先に戦闘を終わらせていた（409）。結果はランの知らせ（RunChanged）から届く。
+    if (roomRun && lastError instanceof ApiError && lastError.status === 409) return
     resolvedRef.current = false
     setError((lastError as Error).message)
-  }, [accountId, onBattleResolved])
+  }, [accountId, onBattleResolved, roomRun])
 
   // BattleActionResponse を再生する。
   // 設計 (ユーザ要望):
@@ -4835,6 +4879,16 @@ function BattleScreenInner({
     let cancelled = false
     async function init() {
       try {
+        if (roomSelfId) {
+          // ここまでの行動の記録の番号を覚える（これより後に届いた分だけを流す）。
+          try {
+            const head = await getBattleReplay(accountId, { afterSequence: Number.MAX_SAFE_INTEGER })
+            remoteSyncRef.current.lastSeen = head.latestSequence
+          } catch {
+            remoteSyncRef.current.lastSeen = 0
+          }
+          if (cancelled) return
+        }
         const existing = await getBattle(accountId)
         if (cancelled) return
         if (existing) {
@@ -4848,6 +4902,8 @@ function BattleScreenInner({
           if (cancelled) return
           await playSteps(resp)
         }
+        // 読み込みの間に届いていた知らせの分を流す。
+        if (roomSelfId) void runRemoteSyncRef.current()
       } catch (e) {
         if (!cancelled) setError((e as Error).message)
       }
@@ -4858,6 +4914,36 @@ function BattleScreenInner({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accountId])
+
+  // ルームの戦闘: ほかの人が動いた知らせを受けたら、見た番号より後の記録を取りに行く。
+  useEffect(() => { runRemoteSyncRef.current = runRemoteSync })
+  const subscribeRoom = roomHub.subscribe
+  useEffect(() => {
+    if (!roomSelfId) return
+    const sync = remoteSyncRef.current
+    sync.disposed = false
+    const unsubscribe = subscribeRoom('battle', lastSequence => {
+      sync.pending = typeof lastSequence === 'number'
+        ? Math.max(sync.pending, lastSequence)
+        : Math.max(sync.pending, (sync.lastSeen ?? 0) + 1)
+      void runRemoteSyncRef.current()
+    })
+    return () => {
+      unsubscribe()
+      sync.disposed = true
+    }
+  }, [roomSelfId, subscribeRoom])
+  // つなぎ直した時は、切れていた間の分を取りに行く。
+  const roomConnectionState = roomHub.connectionState
+  const seenRoomConnectionRef = useRef(roomConnectionState)
+  useEffect(() => {
+    const previous = seenRoomConnectionRef.current
+    seenRoomConnectionRef.current = roomConnectionState
+    if (!roomSelfId || roomConnectionState !== 'connected' || previous === 'connected') return
+    const sync = remoteSyncRef.current
+    sync.pending = Math.max(sync.pending, (sync.lastSeen ?? 0) + 1)
+    void runRemoteSyncRef.current()
+  }, [roomConnectionState, roomSelfId])
 
   const replayParticipantId = replayView?.participant.participantId
   const replayActorId = replayView?.actor.instanceId
@@ -5069,6 +5155,130 @@ function BattleScreenInner({
     return { startX: start.x, startY: start.y, destX: dest.x, destY: dest.y }
   }
 
+  /** 自分が受けた物の知らせを出す（数秒で消える。続けて届いたら並べる）。 */
+  function pushReceivedNotice(received: ReceivedAction, entry: BattleReplayEntryDto) {
+    const id = String(entry.sequence)
+    setReceivedNotices(previous => previous.some(notice => notice.id === id)
+      ? previous
+      : [...previous, { id, received, card: entry.card ?? null }].slice(-RECEIVED_NOTICE_MAX))
+    window.setTimeout(() => {
+      setReceivedNotices(previous => previous.filter(notice => notice.id !== id))
+    }, RECEIVED_NOTICE_MS)
+  }
+
+  /** ほかの人（か解決）の記録を 1 つ、記録の前の状態から後の状態へ演出つきで進める。 */
+  async function playRemoteEntry(entry: BattleReplayEntryDto, isCancelled: () => boolean) {
+    const rawBefore = entry.stateBefore
+    const rawAfter = entry.stateAfter
+    if (!rawBefore || !rawAfter) return
+    const before = projectStateForParticipant(rawBefore, controlledParticipantId)
+    rawStateRef.current = rawBefore
+    latestStateRef.current = before
+    setState(before)
+    const response = replayEntryToActionResponse(entry, rawBefore, rawAfter)
+    try {
+      if (entry.card) {
+        setRemoteActionSeat(entry.participantId ? seatName(snapshot.run, entry.participantId) : '')
+        setReplayActionCard({
+          demo: toReplayCardDemo(entry.card, cardCatalog),
+          stage: 'idle',
+          ...measureReplayCardPath(undefined),
+        })
+        await sleep(16)
+        if (isCancelled()) return
+        setReplayActionCard(current => current ? { ...current, stage: 'centering' } : null)
+        await sleep(200)
+        if (isCancelled()) return
+        setReplayActionCard(current => current ? { ...current, stage: 'holding' } : null)
+        playBattleCue('cardPlay', `remote:${entry.sequence}`)
+      }
+      await playStepsRef.current(response, { baselineState: before, presentationOnly: true, isCancelled })
+      if (isCancelled()) return
+      if (entry.card) {
+        // 効果がその場で起きないカードも、何を使ったか読める間を置く。
+        await sleep(response.steps.length === 0 ? 420 : 160)
+        if (isCancelled()) return
+        setReplayActionCard(current => current ? { ...current, stage: 'leaving' } : null)
+        await sleep(280)
+        if (isCancelled()) return
+      }
+    } finally {
+      setReplayActionCard(null)
+      setRemoteActionSeat(null)
+      setReenactCard(null)
+    }
+    acceptRawState(rawAfter)
+  }
+
+  /**
+   * ルームの戦闘: 見た番号より後の行動の記録を取り、ほかの人・解決の分を順に流してから、サーバーの状態に合わせる。
+   * 受けた知らせはすぐ出し、演出は自分の操作・演出が終わってから流す。同時に 1 本だけ動く。
+   */
+  async function runRemoteSync() {
+    const sync = remoteSyncRef.current
+    if (!roomSelfId || sync.running) return
+    sync.running = true
+    const isCancelled = () => sync.disposed
+    try {
+      while (!sync.disposed && sync.lastSeen !== null) {
+        const range = pendingRemoteSequences(sync.lastSeen, sync.pending)
+        if (!range) break
+        const replay = await getBattleReplay(accountId, range)
+        if (sync.disposed) return
+        sync.lastSeen = Math.max(sync.pending, replay.latestSequence)
+        const entries = replay.entries
+          .filter(entry => entry.sequence > range.afterSequence)
+          .sort((a, b) => a.sequence - b.sequence)
+        const own = ownCommandIdsRef.current
+
+        for (const entry of entries) {
+          if (isOwnEntry(entry, own) || !isOtherPlayersAction(entry, roomSelfId)) continue
+          const reference = entry.stateBefore ?? rawStateRef.current
+          if (!reference) continue
+          const received = receivedFrom(
+            entry, entry.stateBefore, entry.stateAfter, myActorIds(reference, roomSelfId))
+          if (received) pushReceivedNotice(received, entry)
+        }
+
+        // 自分の操作と演出が終わるまで待つ（その間に届いた分は、終わってから流す）。
+        while (busyRef.current || animatingRef.current) {
+          await sleep(50)
+          if (sync.disposed) return
+        }
+        busyRef.current = true
+        setBusy(true)
+        try {
+          let played = false
+          for (const entry of entries) {
+            if (sync.disposed) return
+            if (!shouldPlayRemoteEntry(entry, roomSelfId, own)) continue
+            // 手元の状態に既に入っている分（自分の命令の返事の方が後だった）は、流し直さない。
+            if (entry.revisionAfter <= (rawStateRef.current?.actionRevision ?? -1)) continue
+            await playRemoteEntry(entry, isCancelled)
+            played = true
+          }
+          if (sync.disposed) return
+          const fetched = await getBattle(accountId)
+          if (sync.disposed) return
+          if (fetched) {
+            const merged = mergeRemoteState(rawStateRef.current, fetched)
+            acceptRawState(merged)
+            if (merged.outcome === 'Victory' || merged.outcome === 'Defeat') {
+              if (played && merged.outcome === 'Victory') await showBanner('勝利')
+              await handleFinalize()
+            }
+          }
+        } finally {
+          endBattleCommand()
+        }
+      }
+    } catch {
+      // 一時的な失敗（通信・戦闘がもう終わっていた）: 次の知らせでやり直す。
+    } finally {
+      sync.running = false
+    }
+  }
+
   function beginBattleCommand(): boolean {
     if (animating || busyRef.current) return false
     busyRef.current = true
@@ -5100,14 +5310,15 @@ function BattleScreenInner({
     participant = state ? findPrimaryParticipant(state) : null,
   ): BattleCommandContext {
     return {
-      commandId: createBattleCommandId(kind),
+      commandId: newCommandId(kind),
       ...(participant
         ? {
             participantId: participant.participantId,
             actorInstanceId: participant.actorInstanceId,
           }
         : {}),
-      ...((latestStateRef.current ?? state)?.actionRevision !== undefined
+      // ルームでは、ほかの人の操作で版が進むので「この版の続き」という指定を付けない。
+      ...(!roomRun && (latestStateRef.current ?? state)?.actionRevision !== undefined
         ? { expectedRevision: (latestStateRef.current ?? state)!.actionRevision }
         : {}),
     }
@@ -5346,13 +5557,13 @@ function BattleScreenInner({
             participantId: participant.participantId,
             isReady: !participant.isReady,
             actorInstanceId: participant.actorInstanceId,
-            commandId: createBattleCommandId('ready'),
-            ...(state?.actionRevision !== undefined
+            commandId: newCommandId('ready'),
+            ...(!roomRun && state?.actionRevision !== undefined
               ? { expectedRevision: state.actionRevision }
               : {}),
           })
         : await endTurn(accountId, {
-            commandId: createBattleCommandId('end-turn'),
+            commandId: newCommandId('end-turn'),
             expectedRevision: state?.actionRevision ?? 0,
           })
       await playSteps(resp)
@@ -5429,7 +5640,7 @@ function BattleScreenInner({
           participantId: id,
           isReady: true,
           actorInstanceId: hero.actorInstanceId,
-          commandId: createBattleCommandId('ready'),
+          commandId: newCommandId('ready'),
           ...(revision !== undefined ? { expectedRevision: revision } : {}),
         })
         revision = resp.state.actionRevision
@@ -6154,6 +6365,49 @@ function BattleScreenInner({
                 const controlled = hero.participantId === primaryParticipant?.participantId
                 const cpu = hero.controllerKind === 'Cpu'
                 const effectiveKind = hero.pendingControllerKind ?? hero.controllerKind
+                if (roomRun) {
+                  // ルーム: 操作するキャラは席で決まるので、帯は表示だけ（切り替えは無い）。
+                  const self = hero.participantId === roomSelfId
+                  const heroActor = state.allies.find(ally => ally.instanceId === hero.actorInstanceId)
+                  const away = snapshot.run.room?.seats
+                    .find(seat => seat.memberId === hero.participantId)?.connected === false
+                  return (
+                    <div
+                      key={hero.participantId}
+                      className={`battle-party__member is-room${self ? ' is-controlled' : ''}${alive ? '' : ' is-down'}${cpu ? ' is-cpu' : ''}`}
+                    >
+                      <div className="battle-party__chip is-static">
+                        <span className="battle-party__name">{name}</span>
+                        <span className="battle-party__seat">{seatName(snapshot.run, hero.participantId)}</span>
+                        {self ? <span className="battle-party__mark is-controlled">あなた</span> : null}
+                        {!alive ? <span className="battle-party__mark is-down">ダウン</span>
+                          : cpu ? <span className="battle-party__mark is-cpu">CPU</span>
+                          : hero.isReady ? <span className="battle-party__mark is-ready">READY</span>
+                          : null}
+                        {away ? <span className="battle-party__mark is-down">切断中</span> : null}
+                      </div>
+                      {heroActor ? (
+                        <span className="battle-party__hp">HP {Math.max(0, heroActor.currentHp)}/{heroActor.maxHp}</span>
+                      ) : null}
+                      {hero.pendingControllerKind ? (
+                        <span className="battle-party__pending">
+                          {hero.pendingControllerKind === 'Cpu' ? '次のターンから CPU' : '次のターンから手動'}
+                        </span>
+                      ) : null}
+                      {self && alive && hero.humanOwned !== false ? (
+                        <button
+                          type="button"
+                          className="battle-party__toggle"
+                          aria-label={effectiveKind === 'Cpu' ? `${name} を手動に戻す` : `${name} を CPU に任せる`}
+                          disabled={!partyIdle}
+                          onClick={() => void handleToggleController(hero)}
+                        >
+                          {effectiveKind === 'Cpu' ? '手動に戻す' : 'CPU に任せる'}
+                        </button>
+                      ) : null}
+                    </div>
+                  )
+                }
                 return (
                   <div
                     key={hero.participantId}
@@ -6193,7 +6447,7 @@ function BattleScreenInner({
                   </div>
                 )
               })}
-              {!cpuOnlyBattle && unreadyControllable(state).length >= 2 ? (
+              {!roomRun && !cpuOnlyBattle && unreadyControllable(state).length >= 2 ? (
                 <button
                   type="button"
                   className="battle-party__ready-all"
@@ -6448,6 +6702,30 @@ function BattleScreenInner({
             <span className="pile__num">{displayedState.discardPile.length}</span>
           </button>
 
+          {roomRun && controlLocked && state.outcome === 'Pending' ? (
+            // ルーム: 自分のキャラを操作できない間も、ほかのキャラへは替えない。理由だけ出す。
+            <div className="battle-room-lock" role="status">
+              {primaryParticipant && isHeroAlive(state, primaryParticipant) ? 'CPU が操作中' : 'ダウン中'}
+            </div>
+          ) : null}
+          {receivedNotices.length > 0 ? (
+            <div className="room-received" role="status" aria-live="polite">
+              {receivedNotices.map(notice => (
+                <div key={notice.id} className="room-received__item" data-kind={notice.received.kind}>
+                  <span className="room-received__art">
+                    {notice.card
+                      ? <BattleCardVisual card={toReplayCardDemo(notice.card, cardCatalog)} detailsDisabled ariaHidden />
+                      : notice.received.kind === 'potion'
+                        ? <img src={potionIcon(notice.received.id)} alt="" draggable={false} />
+                        : <span className="room-received__skill">戦技</span>}
+                  </span>
+                  <span className="room-received__text">
+                    {`${seatName(snapshot.run, notice.received.sourceMemberId)} の「${notice.received.name}」を受けた`}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : null}
           {readyNotice ? (
             <div className="battle-ready-notice" role="status" aria-live="polite">
               {readyNotice}
@@ -6542,8 +6820,8 @@ function BattleScreenInner({
             playHistoryCount={displayedState.playHistoryThisTurn?.length ?? 0}
             onOpenFinisherRecord={() => setPlayHistoryOpen(true)}
           />
-          {cpuOnlyBattle ? (
-            // 全員 CPU: READY を待つ人がいないので、押すたびに 1 ターン進める。
+          {cpuOnlyBattle && (!roomRun || roomHost) ? (
+            // 全員 CPU（ルームではホストだけ）: READY を待つ人がいないので、押すたびに 1 ターン進める。
             <button
               type="button"
               className="end-turn end-turn--advance"
@@ -6782,10 +7060,11 @@ function BattleScreenInner({
           <BattleCardVisual card={playingCard.entry.demo} detailsDisabled ariaHidden />
         </div>
       )}
-      {viewingReplay && replayActionCard && (
+      {(viewingReplay || remoteActionSeat !== null) && replayActionCard && (
         <div
           className="playing-card replay-playing-card"
           data-replay-action="card"
+          data-remote-action={remoteActionSeat !== null ? 'card' : undefined}
           data-play-stage={replayActionCard.stage}
           data-leaving-mode="discard"
           style={{
@@ -6800,6 +7079,7 @@ function BattleScreenInner({
           } as CSSProperties}
         >
           <BattleCardVisual card={replayActionCard.demo} detailsDisabled ariaHidden />
+          {remoteActionSeat ? <span className="replay-playing-card__seat">{remoteActionSeat}</span> : null}
         </div>
       )}
       {reenactCard && (
@@ -7055,12 +7335,15 @@ function CharacterSkillCutin({ burst }: { burst: CharacterSkillBurst }) {
  * 1 人の戦闘では作り直しは起きない。
  */
 export function BattleScreen(props: Props) {
-  const [control, setControl] = useState<{ id: string | null; seed: BattleStateDto | null }>(
-    { id: null, seed: null })
-  const handleControl = useCallback((id: string, rawState: BattleStateDto) => {
-    setControl({ id, seed: rawState })
-  }, [])
   const { snapshot } = props
+  // ルームのラン: 操作するキャラは自分の席に固定する（ダウン・CPU 中も、ほかのキャラへ替えない）。
+  const roomMemberId = isRoomRun(snapshot.run) ? myMemberId(snapshot.run) : null
+  const [control, setControl] = useState<{ id: string | null; seed: BattleStateDto | null }>(
+    { id: roomMemberId, seed: null })
+  const handleControl = useCallback((id: string, rawState: BattleStateDto) => {
+    if (roomMemberId) return
+    setControl({ id, seed: rawState })
+  }, [roomMemberId])
   // 上のバー・絵などは、操作中のキャラ（メンバー ID = 参加者 ID）の中身で出す。
   const memberSnapshot = useMemo(
     () => control.id ? projectSnapshotToMember(snapshot, control.id) : snapshot,

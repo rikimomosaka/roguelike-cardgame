@@ -4090,3 +4090,109 @@ html[data-motion='off'] .slot-sleep-zzz > i:nth-child(3) { transform: translate(
   /* 味方の側は row-reverse なので、後ろの枠ほど左に来る。 */
   margin-right: calc(-1 * var(--party-slot-overlap, 0px));
 }
+
+/* ---- ルームの戦闘: 帯は表示だけ（操作するキャラは席で決まる）。 ---- */
+.battle-party__chip.is-static { cursor: default; flex-wrap: wrap; }
+.battle-party__seat {
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 0;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+.battle-party__hp {
+  font-size: 10px;
+  color: var(--fg-muted);
+  text-align: center;
+  text-shadow: 0 1px 0 #000;
+  white-space: nowrap;
+}
+
+/* 自分のキャラを操作できない理由（ダウン中・CPU が操作中）。手札の上に出す。 */
+.battle-room-lock {
+  position: absolute;
+  left: 50%;
+  bottom: 196px;
+  z-index: 31;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  border: 1px solid rgba(190, 145, 82, .7);
+  border-radius: 4px;
+  background: rgba(12, 9, 7, .92);
+  color: var(--gold-soft);
+  font-size: 13px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ほかの人から受けたカード・ポーションの知らせ。味方の並びの上（左）に重ねて並べる。 */
+.room-received {
+  position: absolute;
+  left: 14px;
+  top: 150px;
+  z-index: 32;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+.room-received__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border: 1px solid #69b9dd;
+  border-radius: 4px;
+  background: rgba(10, 28, 39, .95);
+  color: #d5f4ff;
+  font-size: 12px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .65);
+  animation: room-received-in .22s ease-out both;
+}
+.room-received__art {
+  position: relative;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* カードは実物を縮めて出す（縮めても場所を取らないよう、左上を基準に重ねる）。 */
+.room-received__art .card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: scale(.357);
+  transform-origin: 0 0;
+}
+.room-received__art img { width: 36px; height: 36px; image-rendering: pixelated; }
+.room-received__skill {
+  padding: 2px 5px;
+  border: 1px solid var(--gold);
+  border-radius: 2px;
+  color: var(--gold);
+  font-size: 11px;
+}
+@keyframes room-received-in {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+html[data-motion='off'] .room-received__item { animation: none; }
+
+/* ほかの人が使ったカードの上に、使った人の席の名前を出す。 */
+.replay-playing-card__seat {
+  position: absolute;
+  left: 50%;
+  top: -22px;
+  transform: translateX(-50%);
+  padding: 1px 8px;
+  border-radius: 3px;
+  background: rgba(10, 28, 39, .95);
+  border: 1px solid #69b9dd;
+  color: #d5f4ff;
+  font-size: 12px;
+  white-space: nowrap;
+}
