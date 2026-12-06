@@ -10,7 +10,10 @@ import { ActorStats, formatActorStats } from '../components/ActorStats'
 import { CardDesc, cardDescPlainText, type CardDescCardRef, type CardDescTerm } from '../components/CardDesc'
 import { DeckListModal } from '../components/DeckListModal'
 import { cardDisplay } from '../components/cardDisplay'
-import { bestiaryCardEntries, isBasicCard, isUnpooledCard, SHARED_BASIC_ART_HERO } from './bestiaryCardList'
+import {
+  bestiaryCardEntries, cardCodeOwners, isBasicCard, isInCharacterPool, isUnpooledCard, SHARED_BASIC_ART_HERO, singlePoolClass,
+} from './bestiaryCardList'
+import '../components/TopBar.css'
 import type { CardCatalog, CardPoolClass, CharacterClass } from '../api/catalog'
 import { optionalRarityCodeFromNumber, rarityCodeFromName, rarityCodeFromNumber } from '../components/rarity'
 import { useTooltipTarget } from '../components/Tooltip'
@@ -250,6 +253,7 @@ export function AchievementsScreen({ accountId, onBack }: Props) {
           )}
           {tab === 'cards' && (
             <CardsTab
+              players={bestiary.playerCharacters}
               allIds={bestiary.allKnownCardBaseIds}
               discovered={new Set(bestiary.discoveredCardBaseIds)} />
           )}
@@ -393,7 +397,12 @@ function searchTextOf(...parts: (string | null | undefined)[]): string {
   return parts.filter(Boolean).map(part => cardDescPlainText(part!)).join(' ').toLocaleLowerCase('ja')
 }
 
-function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<string> }) {
+function CardsTab({ allIds, discovered, players = [] }: {
+  allIds: string[]
+  discovered: Set<string>
+  /** 操作キャラ（キャラクターごとのプールを見る行に並べる）。 */
+  players?: BestiaryCharacterDto[]
+}) {
   const { catalog: cardCatalog } = useCardCatalog()
   const [typeFilter, setTypeFilter] = useState<ReadonlySet<CardTypeFilter>>(() => new Set(CARD_TYPE_FILTERS.map(f => f.value)))
   const [poolFilter, setPoolFilter] = useState<ReadonlySet<CardPoolFilter>>(() => new Set(CARD_POOL_FILTERS.map(f => f.value)))
@@ -403,6 +412,17 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
   // 基本カード（初期デッキ用）は、チェックを入れた時だけ並べる。
   const [showBasic, setShowBasic] = useState(false)
   const [filtersOpen, toggleFilters] = useFiltersOpen()
+  // キャラクターごとのプール: クラスを 1 つだけ（+ ユニバーサル）選んでいる時、そのクラスのキャラを 1 人選ぶと、
+  // そのキャラで遊ぶ時に出るカードだけに絞る（まだ登場していないキャラの共有と、ほかのキャラの専用を外す）。
+  const [pickedCharacterId, setPickedCharacterId] = useState<string | null>(null)
+  const poolClass = singlePoolClass(poolFilter)
+  const classCharacters = useMemo(
+    () => (poolClass ? players.filter(player => player.kind === 'player' && player.characterClass === poolClass) : []),
+    [players, poolClass])
+  // クラスの選び方を変えて行が消えた時は、選んだキャラも効かなくなる（覚えてはおく）。
+  const poolCharacterId = classCharacters.some(player => player.id === pickedCharacterId && player.isDiscovered)
+    ? pickedCharacterId
+    : null
   // たたんでいる間も、絞り込みが効いていることが分かるようにする。
   const narrowed = typeFilter.size !== CARD_TYPE_FILTERS.length
     || poolFilter.size !== CARD_POOL_FILTERS.length
@@ -418,6 +438,7 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
     const disp = cardDisplay(entry.id, cardCatalog)
     return {
       id: entry.id,
+      catalogEntry,
       code: catalogEntry?.code ?? null,
       // 全クラス共通の基本カードは、ユニバーサルの枠・歌言つかさ版の絵で 1 枚だけ出す。
       disp: entry.sharedBasic ? { ...disp, poolClass: 'Universal' as const } : disp,
@@ -432,8 +453,14 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
     }
   }), [allIds, cardCatalog, discovered, searchCardNames])
 
+  const codeOwners = useMemo(() => cardCodeOwners(cardCatalog), [cardCatalog])
+  // 登場済み = 遊べるキャラ（準備中のキャラの共有は、まだプールに出ない）。
+  const releasedCharacterIds = useMemo(
+    () => new Set(players.filter(player => player.playable !== false).map(player => player.id)), [players])
   const filtered = useMemo(() => items.filter(item => {
     if (item.isBasic && !showBasic) return false
+    if (poolCharacterId !== null
+      && !isInCharacterPool(item.catalogEntry, poolCharacterId, codeOwners, releasedCharacterIds)) return false
     // どの行も、全部選んである時は絞り込まない（選択肢に当てはまらないカードも落とさない）。
     const matchesType = typeFilter.size === CARD_TYPE_FILTERS.length
       || typeFilter.has(item.disp.type as CardTypeFilter)
@@ -451,14 +478,14 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
     const matchesQuery = normalizedQuery.length === 0
       || (item.isDiscovered && item.searchText.includes(normalizedQuery))
     return matchesType && matchesPool && matchesRarity && matchesDiscovery && matchesQuery
-  }), [discoveryFilter, items, poolFilter, query, rarityFilter, showBasic, typeFilter])
+  }), [codeOwners, discoveryFilter, items, poolCharacterId, poolFilter, query, rarityFilter, releasedCharacterIds, showBasic, typeFilter])
   const discoveredCount = filtered.filter(item => item.isDiscovered).length
   const groups = useMemo(
     () => groupByRarity(filtered, item => item.disp.rarity),
     [filtered],
   )
   // 絞り込みを変えた時だけ最初から描き直す（一覧の配列は描くたびに作り直されるので、条件の文字列で見る）。
-  const visibleCount = useProgressiveCount(filtered.length, `${[...typeFilter]}|${[...poolFilter]}|${[...rarityFilter]}|${discoveryFilter}|${showBasic}|${query}|${filtered.length}`)
+  const visibleCount = useProgressiveCount(filtered.length, `${[...typeFilter]}|${[...poolFilter]}|${poolCharacterId}|${[...rarityFilter]}|${discoveryFilter}|${showBasic}|${query}|${filtered.length}`)
   // レア度の並び順に、少しずつ描く枚数（visibleCount）を上から割り当てる。
   const sections: { rarity: (typeof RARITY_ORDER)[number]; all: typeof filtered; list: typeof filtered }[] = []
   let drawn = 0
@@ -475,7 +502,7 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
         <p className="achievements__count">{discoveredCount} / {filtered.length} 発見</p>
         <FilterToggle open={filtersOpen} narrowed={narrowed} onToggle={toggleFilters} />
       </div>
-      {/* 検索・発見状態・絞り込み（上から 所属 → タイプ → レアリティ）は、まとめてたためる。たたむと、その分カードを多く並べられる。 */}
+      {/* 検索・発見状態・絞り込み（上から クラス →（キャラクター）→ タイプ → レアリティ）は、まとめてたためる。たたむと、その分カードを多く並べられる。 */}
       {filtersOpen && (<>
       <ArchiveTools
         label="カード"
@@ -485,7 +512,7 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
         onDiscovery={setDiscoveryFilter}
       />
       <MultiFilterRow
-        label="所属" ariaLabel="カード所属で絞り込み"
+        label="クラス" ariaLabel="カードのクラスで絞り込み"
         options={CARD_POOL_FILTERS} selected={poolFilter} onChange={setPoolFilter}
       >
         <label className="achievements__filter-check">
@@ -497,6 +524,45 @@ function CardsTab({ allIds, discovered }: { allIds: string[]; discovered: Set<st
           基本カードを表示
         </label>
       </MultiFilterRow>
+      {classCharacters.length > 0 && (
+        <div className="achievements__filter-row" role="group" aria-label="キャラクターのカードプールで絞り込み">
+          <span className="achievements__filter-label">キャラクター</span>
+          {classCharacters.map(player => {
+            const on = poolCharacterId === player.id
+            const name = player.isDiscovered ? player.name : '？？？'
+            return (
+              <button
+                key={player.id}
+                type="button"
+                aria-pressed={on}
+                aria-label={`${name}のカードプール`}
+                title={player.isDiscovered ? `${name}で遊ぶ時に出るカードだけを表示` : undefined}
+                disabled={!player.isDiscovered}
+                className={'achievements__pool-character' + (on ? ' achievements__pool-character--active' : '')}
+                onClick={() => setPickedCharacterId(on ? null : player.id)}
+              >
+                <span className="topbar__hero achievements__pool-character-icon" data-hero={player.id}>
+                  {player.isDiscovered ? (
+                    <img
+                      src={resolveCharacterPortrait(player.id)}
+                      alt=""
+                      draggable={false}
+                      onError={(event) => {
+                        event.currentTarget.onerror = null
+                        event.currentTarget.src = DEFAULT_CHARACTER_PORTRAIT
+                      }}
+                    />
+                  ) : <span className="achievements__pool-character-unknown">？</span>}
+                </span>
+                <span className="achievements__pool-character-name">{name}</span>
+              </button>
+            )
+          })}
+          {poolCharacterId !== null && (
+            <span className="achievements__pool-character-note">このキャラで遊ぶ時に出るカードだけを表示中</span>
+          )}
+        </div>
+      )}
       <MultiFilterRow
         label="タイプ" ariaLabel="カードタイプで絞り込み"
         options={CARD_TYPE_FILTERS} selected={typeFilter} onChange={setTypeFilter}

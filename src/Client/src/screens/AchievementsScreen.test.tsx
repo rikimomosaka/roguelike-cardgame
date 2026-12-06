@@ -208,12 +208,36 @@ describe('AchievementsScreen', () => {
     expect(screen.queryByText(/starter_summon_3/)).not.toBeInTheDocument()
   })
 
+  it('クラスを 1 つだけ選ぶと、クラスの行とタイプの行の間にキャラクターの行が出て、選ぶとそのキャラのプールに絞る', async () => {
+    render(<AchievementsScreen accountId="a" onBack={() => { }} />)
+    fireEvent.click(await screen.findByRole('tab', { name: /^カード/ }))
+    await screen.findByText('ストライク')
+    expect(screen.queryByRole('group', { name: 'キャラクターのカードプールで絞り込み' })).toBeNull()
+
+    const poolFilters = screen.getByRole('group', { name: 'カードのクラスで絞り込み' })
+    only(poolFilters, 'ストライカー')
+    const characterRow = screen.getByRole('group', { name: 'キャラクターのカードプールで絞り込み' })
+    expect(screen.getAllByRole('group').map(group => group.getAttribute('aria-label')).filter(Boolean).slice(1, 4))
+      .toEqual(['カードのクラスで絞り込み', 'キャラクターのカードプールで絞り込み', 'カードタイプで絞り込み'])
+    const pick = within(characterRow).getByRole('button', { name: '見習い冒険者のカードプール' })
+    expect(pick).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(pick)
+    expect(pick).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('ストライク')).toBeInTheDocument()
+
+    // ユニバーサルを足しても行は残る。クラスを 2 つにすると消える。
+    fireEvent.click(within(poolFilters).getByRole('button', { name: 'ユニバーサル' }))
+    expect(screen.getByRole('group', { name: 'キャラクターのカードプールで絞り込み' })).toBeInTheDocument()
+    fireEvent.click(within(poolFilters).getByRole('button', { name: 'ガーディアン' }))
+    expect(screen.queryByRole('group', { name: 'キャラクターのカードプールで絞り込み' })).toBeNull()
+  })
+
   it('filters cards by exact pool membership and combines it with the type filter', async () => {
     render(<AchievementsScreen accountId="a" onBack={() => { }} />)
     fireEvent.click(await screen.findByRole('tab', { name: /^カード/ }))
     await screen.findByText('ストライク')
 
-    const poolFilters = screen.getByRole('group', { name: 'カード所属で絞り込み' })
+    const poolFilters = screen.getByRole('group', { name: 'カードのクラスで絞り込み' })
     only(poolFilters, 'ストライカー')
     expect(screen.getByText('ストライク')).toBeInTheDocument()
     expect(screen.queryByText('防御')).not.toBeInTheDocument()
@@ -247,7 +271,7 @@ describe('AchievementsScreen', () => {
     for (const hidden of container.querySelectorAll('.achievements__card-cell.is-undiscovered .achievements__card-code'))
       expect(hidden.textContent?.trim()).toBe('')
 
-    for (const name of ['カードタイプで絞り込み', 'カード所属で絞り込み', 'カードのレアリティで絞り込み']) {
+    for (const name of ['カードタイプで絞り込み', 'カードのクラスで絞り込み', 'カードのレアリティで絞り込み']) {
       const group = screen.getByRole('group', { name })
       const all = within(group).getByRole('button', { name: '全て' })
       // 最初は全部選んである。
@@ -285,15 +309,15 @@ describe('AchievementsScreen', () => {
     const rows = () => [...container.querySelectorAll('.achievements__filter-row[role="group"]')]
       .map(row => row.getAttribute('aria-label'))
     expect(rows().filter(label => label?.startsWith('カード')))
-      .toEqual(['カード所属で絞り込み', 'カードタイプで絞り込み', 'カードのレアリティで絞り込み'])
+      .toEqual(['カードのクラスで絞り込み', 'カードタイプで絞り込み', 'カードのレアリティで絞り込み'])
 
-    only(screen.getByRole('group', { name: 'カード所属で絞り込み' }), 'ストライカー')
+    only(screen.getByRole('group', { name: 'カードのクラスで絞り込み' }), 'ストライカー')
     const count = container.querySelectorAll('.achievements__card-cell').length
     const toggle = screen.getByRole('button', { name: /^絞り込み/ })
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     fireEvent.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.queryByRole('group', { name: 'カード所属で絞り込み' })).toBeNull()
+    expect(screen.queryByRole('group', { name: 'カードのクラスで絞り込み' })).toBeNull()
     // 検索と発見状態の絞り込みも一緒にたたむ。各タブの「メニューへ戻る」は無い（右上の「戻る」を使う）。
     expect(screen.queryByRole('searchbox', { name: 'カードを検索' })).toBeNull()
     expect(screen.queryByRole('group', { name: '発見状態で絞り込み' })).toBeNull()
@@ -302,7 +326,7 @@ describe('AchievementsScreen', () => {
     expect(container.querySelectorAll('.achievements__card-cell').length).toBe(count)
     expect(toggle).toHaveTextContent('設定中')
     fireEvent.click(toggle)
-    expect(screen.getByRole('group', { name: 'カード所属で絞り込み' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'カードのクラスで絞り込み' })).toBeInTheDocument()
     window.localStorage.removeItem('achievements.filtersOpen')
   })
 
@@ -313,7 +337,7 @@ describe('AchievementsScreen', () => {
     // 敵専用のカードは、所属が「全て」でも並ばない。
     expect(screen.queryByText('噛みつき')).toBeNull()
 
-    const poolFilters = screen.getByRole('group', { name: 'カード所属で絞り込み' })
+    const poolFilters = screen.getByRole('group', { name: 'カードのクラスで絞り込み' })
     const cells = () => container.querySelectorAll('.achievements__card-cell').length
     only(poolFilters, 'プール外')
     // 烙印（呪い・未発見）とウィスプ召喚（イベント限定）の 2 枚。
@@ -344,7 +368,7 @@ describe('AchievementsScreen', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: '基本カードを表示' }))
     // 攻撃の基本（古い ID の分も 1 枚に）と足固めが増える。
     expect(cells()).toBe(7)
-    const poolFilters = screen.getByRole('group', { name: 'カード所属で絞り込み' })
+    const poolFilters = screen.getByRole('group', { name: 'カードのクラスで絞り込み' })
     only(poolFilters, 'ユニバーサル')
     // 防御（ユニバーサル）と、まとめた攻撃の基本。
     expect(cells()).toBe(2)
