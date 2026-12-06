@@ -1904,7 +1904,7 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
   box-shadow: none;
   display: block;
   /* Why: ユーザ要望「COMBO の数字が読みづらい→他のドット font に」。
-     ラベル (COMBO) は --font-label (Pixelify Sans) を維持、数字 (×N) は
+     ラベル (COMBO) は --font-label を維持、数字 (×N) は
      --font-body (DotGothic16) に変えて視認性を上げる。 */
   font-family: var(--font-label);
   color: var(--fg-muted);
@@ -1974,7 +1974,9 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
   top: 8px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 10px;
+  /* ラベルの書体（Silkscreen）は、この小ささで縁取りを付けると C の開きが埋まって O に見えるので、本文の書体で出す。 */
+  font-family: var(--font-body);
+  font-size: 11px;
   line-height: 11px;
   letter-spacing: .7px;
   color: #e9bc61;
@@ -4046,7 +4048,9 @@ html[data-motion='off'] .slot-sleep-zzz > i:nth-child(3) { transform: translate(
 .battle-party__mark {
   padding: 0 4px;
   border-radius: 2px;
-  font-size: 10px;
+  /* 「CPU」「READY」と日本語の印をそろえて読めるよう、本文の書体で出す（小さい Silkscreen は C が O に見える）。 */
+  font-family: var(--font-body);
+  font-size: 11px;
   letter-spacing: 0;
   white-space: nowrap;
   background: rgba(255, 255, 255, .1);

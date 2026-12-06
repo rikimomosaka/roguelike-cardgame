@@ -86,7 +86,8 @@
 
   /* ---------- Typography ---------- */
   --font-body: 'DotGothic16', 'Courier New', monospace;
-  --font-label: 'Pixelify Sans', 'Courier New', monospace;
+  /* ラベル・ボタンの英数字。2026-12-06 に Pixelify Sans から替えた（C と O、2 と 5 が紛らわしかった）。 */
+  --font-label: 'Silkscreen', 'Courier New', monospace;
   --font-digit: 'Silkscreen', 'Courier New', monospace;
 
   /* UI scale intentionally changes interface typography and controls, not the
@@ -102,7 +103,7 @@
   --fs-3xl: calc(32px * var(--ui-scale-factor));
   --fs-hero: calc(44px * var(--ui-scale-factor));
 
-  --ls-label: 2.5px;      /* Pixelify Sans caps */
+  --ls-label: 2.5px;      /* ラベルの大文字 */
   --ls-tight: 0.5px;
   --ls-wide: 3px;
 
@@ -204,7 +205,7 @@ body {
   image-rendering: pixelated;
 }
 
-/* Pixelify Sans numerics should read cleanly */
+/* 数字は本文の書体で、桁をそろえる */
 .num, [data-numeric] {
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;

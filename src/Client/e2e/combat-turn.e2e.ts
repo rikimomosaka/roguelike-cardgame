@@ -385,7 +385,7 @@ test('card geometry and cost centering stay identical while the completed card s
       fontsLoaded: {
         cost: document.fonts.check('20px Silkscreen'),
         name: document.fonts.check('14px DotGothic16'),
-        type: document.fonts.check('8px "Pixelify Sans"'),
+        type: document.fonts.check('8px Silkscreen'),
       },
     }
   })
@@ -406,7 +406,9 @@ test('card geometry and cost centering stay identical while the completed card s
   expect(canonical.cost.centerY - canonical.digit.centerY).toBeCloseTo(2, 4)
   expect(canonical.costFontFamily).toContain('Silkscreen')
   expect(canonical.nameFontFamily).toContain('DotGothic16')
-  expect(canonical.typeFontFamily).toContain('Pixelify Sans')
+  // ラベルの書体は Silkscreen（2026-12-06〜。Pixelify Sans は C と O、2 と 5 が紛らわしかった）。
+  expect(canonical.typeFontFamily).toContain('Silkscreen')
+  expect(canonical.typeFontFamily).not.toContain('Pixelify')
   expect(canonical.costFontSize).toBe('20px')
   expect(canonical.digitTransform).toBe('matrix(1, 0, 0, 1, 0, -2)')
   expect(canonical.fontsLoaded).toEqual({ cost: true, name: true, type: true })
