@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { getAccount } from './api/accounts'
 import { ApiError, UNAUTHORIZED_EVENT, readAccountToken, setRunSlot } from './api/client'
+import { getLastResult } from './api/history'
 import { getCurrentRun } from './api/runs'
 import type { RoomDto, RunResultDto, RunSnapshotDto } from './api/types'
 import { RoomProvider } from './room/RoomContext'
@@ -100,9 +101,32 @@ export default function App() {
     else setScreen({ kind: 'room-lobby' })
   }, [enterRoomRun, setScreen])
 
+  const screenRef = useRef(screen)
+  useEffect(() => { screenRef.current = screen }, [screen])
+
+  /** ルームが閉じた。ランが終わった時は結果を出し、それ以外（ホストが戻らない等）は理由を添えてメニューへ。 */
   const handleRoomClosed = useCallback((reason: string) => {
-    setScreen({ kind: 'main-menu', notice: roomClosedNotice(reason) })
-  }, [setScreen])
+    const current = screenRef.current
+    if (current.kind === 'run-result') return
+    const toMenu = () => setScreen({ kind: 'main-menu', notice: roomClosedNotice(reason) })
+    if (current.kind !== 'map' || !current.room || reason !== 'finished' || !accountId) {
+      toMenu()
+      return
+    }
+    // ランを終わらせた本人は、自分の操作の応答で結果画面へ移る（敗北の演出の後）。それを少し待ってから、
+    // まだマップにいる人（ほかの人の操作で終わった人）へ、記録に残った結果を出す。
+    window.setTimeout(() => {
+      if (screenRef.current.kind !== 'map') return
+      getLastResult(accountId).then(
+        result => {
+          if (screenRef.current.kind !== 'map') return
+          if (result) setScreen({ kind: 'run-result', result, snapshot: current.snapshot })
+          else toMenu()
+        },
+        toMenu,
+      )
+    }, 2500)
+  }, [accountId, setScreen])
   const playedRunResultSoundRef = useRef<string | null>(null)
 
   // App owns top-level music. MapScreen takes over while a run is active,

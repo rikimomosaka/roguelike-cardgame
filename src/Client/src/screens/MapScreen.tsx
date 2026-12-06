@@ -4,6 +4,22 @@ import { fetchCharacterCatalog, peekCharacterCatalog } from '../api/catalog'
 import type { CharacterCatalog } from '../api/catalog'
 import { CardArtHeroProvider } from '../components/CardArtOwner'
 import { PartyBar } from '../party/PartyBar'
+import { useRoom } from '../room/RoomContext'
+import { TapPins, tapFraction } from '../room/TapPins'
+import {
+  destinationVotesByNode,
+  formatSecondsLeft,
+  hostGraceSecondsLeft,
+  isHostConnected,
+  isMyMemberHandedOver,
+  isRoomHost,
+  isRoomRun,
+  myMemberId,
+  roomEventPicksByChoice,
+  seatColor,
+  seatName,
+  waitingOn,
+} from '../room/roomView'
 import {
   eventVotesByChoice,
   findMember,
@@ -17,7 +33,7 @@ import {
   projectSnapshotToMember,
 } from '../party/partyView'
 import { AmbientScene } from '../components/ambient/AmbientScene'
-import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
+import type { PointerEvent as ReactPointerEvent, ReactNode, SetStateAction } from 'react'
 import { getCurrentRun, heartbeat, moveToNode } from '../api/runs'
 import {
   claimGold,
@@ -138,12 +154,24 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   const { playBgm, playSe, setBgmDuck, stopBgm } = useAudio()
   // rawSnap = サーバーの状態（直下はホストの写し）。snap = 今見ているメンバーの中身を直下に写した状態で、
   // この画面の表示と判定はすべて snap を見る（1 人のラン・ホストを見ている時は rawSnap と同じ物）。
-  const [rawSnap, setSnap] = useState<RunSnapshotDto>(snapshot)
+  const [rawSnap, setSnapState] = useState<RunSnapshotDto>(snapshot)
+  // 手元の状態を替えた回数。ルームのランで、知らせを受けて取り直した結果が「取り直しを始めた後の自分の操作」より
+  // 古い時に捨てるために数える。
+  const snapVersionRef = useRef(0)
+  const setSnap = useCallback((value: SetStateAction<RunSnapshotDto>) => {
+    snapVersionRef.current += 1
+    setSnapState(value)
+  }, [])
   const [pickedMemberId, setPickedMemberId] = useState<string>(() => hostMemberId(snapshot.run))
   const isParty = isPartyRun(rawSnap.run)
-  const viewedMemberId = isParty && findMember(rawSnap.run, pickedMemberId)
-    ? pickedMemberId
-    : hostMemberId(rawSnap.run)
+  // ルームのラン（1 人 1 キャラ）: 見るメンバーは自分の席に固定する。API に memberId は付けない（サーバーが席で決める）。
+  const roomHub = useRoom()
+  const roomRun = isRoomRun(rawSnap.run)
+  const viewedMemberId = roomRun
+    ? myMemberId(rawSnap.run)
+    : isParty && findMember(rawSnap.run, pickedMemberId)
+      ? pickedMemberId
+      : hostMemberId(rawSnap.run)
   const snap = useMemo(
     () => projectSnapshotToMember(rawSnap, viewedMemberId), [rawSnap, viewedMemberId])
   // このマスで、報酬の画面を閉じた（見終わった）メンバー。次のマスへ進むと空に戻す。
@@ -160,9 +188,9 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   }, [isParty])
   // メンバーごとの API（報酬・商人・イベント・休憩など）に、見ているメンバーを付ける。
   useEffect(() => {
-    setActiveRunMember(viewedMemberId === hostMemberId(rawSnap.run) ? null : viewedMemberId)
+    setActiveRunMember(roomRun || viewedMemberId === hostMemberId(rawSnap.run) ? null : viewedMemberId)
     return () => setActiveRunMember(null)
-  }, [viewedMemberId, rawSnap.run])
+  }, [roomRun, viewedMemberId, rawSnap.run])
   const { names: relicNames, catalog: relicCatalog } = useRelicCatalog()
   const relicDescriptions = relicCatalog
     ? Object.fromEntries(Object.entries(relicCatalog).map(([k, v]) => [k, v.description]))
@@ -289,7 +317,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     const next = await getCurrentRun(accountId)
     if (next) setSnap(next)
     return next
-  }, [accountId])
+  }, [accountId, setSnap])
 
   const internalDebugDamage = useCallback(async () => {
     if (!accountId) return
@@ -314,7 +342,89 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
       console.error('[DEBUG -10HP] applyDebugDamage failed:', err)
       await refresh()
     }
-  }, [accountId, onRunFinished, refresh])
+  }, [accountId, onRunFinished, refresh, setSnap])
+
+  // ---- ルームのラン: ほかの人の操作で変わった状態を取り込む ----
+  /** サーバーから取り直した状態を入れる。マスが進んでいたら、閉じていた画面を開き直せるように戻す。 */
+  const applyRemoteSnapshot = useCallback((next: RunSnapshotDto) => {
+    const before = rawSnapRef.current.run
+    if (next.run.currentNodeId !== before.currentNodeId || next.run.currentAct !== before.currentAct) {
+      setRewardDismissed(false)
+      setMerchantDismissed(false)
+      setEventDismissed(false)
+      setRestDismissed(false)
+      setActStartRelicDismissed(false)
+      setRewardSeenBy(new Set())
+    }
+    if (before.activeBattle && !next.run.activeBattle) {
+      // ほかの人が戦闘を終わらせた: 戦闘中の表示を片付けて、報酬を出す。
+      setLivefBattleState(null)
+      setPeekMap(false)
+      setRewardDismissed(false)
+    }
+    setSnap(next)
+  }, [setSnap])
+
+  // 取り直しは 1 本にまとめる（途中で次の知らせが来たら、終わってからもう 1 回だけ取る）。
+  const roomRefreshState = useRef({ running: false, dirty: false })
+  const roomRefresh = useCallback(async () => {
+    if (!accountId) return
+    const state = roomRefreshState.current
+    if (state.running) {
+      state.dirty = true
+      return
+    }
+    state.running = true
+    try {
+      do {
+        state.dirty = false
+        const version = snapVersionRef.current
+        const next = await getCurrentRun(accountId).catch(() => null)
+        // ランが終わっていれば何も返らない（終わりの知らせで画面が替わる）。
+        if (!next) break
+        // 取り直している間に自分の操作の応答が入った: この結果は古いかもしれないので、取り直す。
+        if (snapVersionRef.current !== version) {
+          state.dirty = true
+          continue
+        }
+        applyRemoteSnapshot(next)
+      } while (state.dirty)
+    } finally {
+      state.running = false
+    }
+  }, [accountId, applyRemoteSnapshot])
+
+  const subscribeRoom = roomHub.subscribe
+  useEffect(() => {
+    if (!roomRun) return
+    return subscribeRoom('run', () => { void roomRefresh() })
+  }, [roomRun, subscribeRoom, roomRefresh])
+
+  // 席の様子（つながった・切れた）が変わったら、ランも取り直す（切断中の印・ホストの期限が入っている）。
+  const roomSeatsKey = roomHub.room?.seats.map(seat => `${seat.memberId}:${seat.connected ? 1 : 0}`).join(',') ?? ''
+  const seenSeatsKeyRef = useRef(roomSeatsKey)
+  useEffect(() => {
+    if (!roomRun || seenSeatsKeyRef.current === roomSeatsKey) return
+    seenSeatsKeyRef.current = roomSeatsKey
+    void roomRefresh()
+  }, [roomRun, roomSeatsKey, roomRefresh])
+
+  // ホストが切れている間は、数秒おきに取り直す（「ランが終わる期限」は、切れて少し経ってから決まる）。
+  const hostAway = roomRun && !isHostConnected(rawSnap.run)
+  useEffect(() => {
+    if (!hostAway) return
+    const id = window.setInterval(() => { void roomRefresh() }, 3000)
+    return () => window.clearInterval(id)
+  }, [hostAway, roomRefresh])
+
+  // ホストの期限までの残り時間を、1 秒ごとに数える。
+  const hostGraceEndsAt = rawSnap.run.room?.hostGraceEndsAtUtc ?? null
+  const [graceNow, setGraceNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (!hostGraceEndsAt) return
+    const id = window.setInterval(() => setGraceNow(Date.now()), 1000)
+    return () => window.clearInterval(id)
+  }, [hostGraceEndsAt])
 
   useEffect(() => {
     return () => {
@@ -600,7 +710,8 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     run: RunSnapshotDto['run'] = rawSnapRef.current.run,
     seen: ReadonlySet<string> = rewardSeenBy,
   ) {
-    if (!isPartyRun(run)) return
+    // ルームのランは、自分の席だけを見る（切り替えない）。
+    if (!isPartyRun(run) || isRoomRun(run)) return
     const todo = membersNeedingAction(run, seen)
     if (todo.includes(viewedMemberIdRef.current)) return
     if (todo.length > 0) switchMember(todo[0])
@@ -612,7 +723,8 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   }
 
   // 複数キャラのラン: イベント・休憩・層の最初のレリックをまだ選んでいない人がいる間は進めない。
-  const partyBlockers = isParty ? membersBlockingMove(rawSnap.run) : []
+  // ルームのランは、自分の選び残しだけが自分の票を止める（下の requiredChoicePending が見る）。
+  const partyBlockers = isParty && !roomRun ? membersBlockingMove(rawSnap.run) : []
 
   function isSelectable(n: MapNodeDto): boolean {
     if (blockedByModal || requiredChoicePending) return false
@@ -665,6 +777,23 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
       return
     }
     if (!isSelectable(n)) return
+    if (roomRun) {
+      // ルームのラン: マスを押すのは「行き先の票」（同じマスをもう一度押すと取り消し）。
+      // 全員の票がそろうとサーバーが進める（自分の票でそろった時は、この応答が進んだ後の状態）。
+      setBusy(true)
+      try {
+        // 票を入れる前に、自分の報酬を閉じる（受け取らずに進むのは 1 人のランと同じ）。
+        if (activeReward) await proceedReward(accountId, elapsedSeconds())
+        const next = await moveToNode(accountId, n.id, elapsedSeconds())
+          ?? await getCurrentRun(accountId)
+        if (next) applyRemoteSnapshot(next)
+      } catch {
+        setShopMessage('行き先を選べませんでした。もう一度お試しください。')
+      } finally {
+        setBusy(false)
+      }
+      return
+    }
     setBusy(true)
     setBusyLabel(`${nodeTooltipFor(n.kind, null)}へ移動中…`)
     setTravel({ fromId: currentNode.id, toId: n.id })
@@ -914,6 +1043,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
       }}
       elapsedSecondsRef={mountedAt}
       requireExitConfirm={requireExitConfirm}
+      roomRole={roomRun ? (isRoomHost(rawSnap.run) ? 'host' : 'guest') : undefined}
     />
   ) : null
 
@@ -968,6 +1098,35 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   const livePotions = live?.potions ?? snap.run.potions
   const liveRelics = live?.relics ?? snap.run.relics
   const partyTodo = isParty ? membersNeedingAction(rawSnap.run, rewardSeenBy) : []
+  // ---- ルームのランの表示 ----
+  const roomSeats = rawSnap.run.room?.seats ?? []
+  const nameOfSeat = (memberId: string) => seatName(rawSnap.run, memberId)
+  const colorOfSeat = (memberId: string) => seatColor(rawSnap.run, memberId)
+  const nodeVotes = roomRun ? destinationVotesByNode(rawSnap.run) : null
+  const waitedMembers = roomRun ? waitingOn(rawSnap.run).filter(memberId => memberId !== viewedMemberId) : []
+  const graceLeft = roomRun ? hostGraceSecondsLeft(rawSnap.run, graceNow) : null
+  const handedOver = roomRun && isMyMemberHandedOver(rawSnap.run)
+  const roomStatus = roomRun ? (
+    <div className="map-screen__room-status" role="status" aria-live="polite">
+      {roomHub.connectionState === 'reconnecting' || roomHub.connectionState === 'disconnected'
+        ? <p className="is-warning">サーバーへ再接続中…</p> : null}
+      {graceLeft !== null && (
+        <p className="is-warning">ホストの接続を待っています（残り {formatSecondsLeft(graceLeft)}）</p>
+      )}
+      {handedOver && (
+        <p className="is-warning">
+          あなたのキャラは CPU が操作中です。
+          <button type="button" className="map-screen__room-back" onClick={() => roomHub.back()}>操作を戻す</button>
+        </p>
+      )}
+      {!handedOver && requiredChoicePending && (
+        <p>まだ選んでいない物があります。選び終えると行き先を選べます。</p>
+      )}
+      {waitedMembers.length > 0 && (
+        <p>{waitedMembers.map(nameOfSeat).join('・')} を待っています</p>
+      )}
+    </div>
+  ) : null
   return (
       <CardArtHeroProvider heroId={snap.run.characterId}>
       <main className="map-screen">
@@ -981,8 +1140,15 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
             waitingForOthers={membersWaitingForVotes(rawSnap.run)}
             onSelect={switchMember}
             disabled={busy}
+            room={roomRun ? {
+              selfId: viewedMemberId,
+              seatNames: Object.fromEntries(roomSeats.map(seat => [seat.memberId, seat.accountId])),
+              disconnected: roomSeats.filter(seat => !seat.connected).map(seat => seat.memberId),
+              colors: Object.fromEntries(roomSeats.map(seat => [seat.memberId, colorOfSeat(seat.memberId)])),
+            } : undefined}
           />
         )}
+        {roomStatus}
         <TopBar
           currentHp={liveHp}
           maxHp={liveMaxHp}
@@ -1015,6 +1181,12 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
         <div
           className="map-screen__stage"
           ref={stageRef}
+          onPointerDownCapture={roomRun ? (event) => {
+            // 押した位置を、ほかの人へ流す（地図の中の位置。相手の拡大・移動が違っても同じ場所に出る）。
+            const inner = event.currentTarget.querySelector('.map-screen__inner')
+            const point = inner ? tapFraction(inner, event.clientX, event.clientY) : null
+            if (point) roomHub.sendPin('map', point.x, point.y)
+          } : undefined}
           onPointerDown={onStagePointerDown}
           onPointerMove={onStagePointerMove}
           onPointerUp={onStagePointerUp}
@@ -1174,6 +1346,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
               ].filter(Boolean).join(' ')
 
               const label = (isCurrent || selectable) ? nodeLabelFor(n.kind, resolvedKind) : null
+              const voters = nodeVotes?.get(n.id) ?? []
 
               return (
                 <button
@@ -1204,9 +1377,32 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
                   )}
                   <span aria-hidden="true">{iconFor(n.kind, resolvedKind)}</span>
                   {label && <span className="map-screen__node-label">{label}</span>}
+                  {voters.length > 0 && (
+                    <span className="map-screen__votes" aria-label={`票: ${voters.map(nameOfSeat).join('・')}`}>
+                      {voters.map(memberId => (
+                        <span
+                          key={memberId}
+                          className="map-screen__vote"
+                          style={{ background: colorOfSeat(memberId) }}
+                          aria-hidden="true"
+                        >
+                          {nameOfSeat(memberId).slice(0, 1).toUpperCase()}
+                        </span>
+                      ))}
+                    </span>
+                  )}
                 </button>
               )
             })}
+            {roomRun && (
+              <TapPins
+                screen="map"
+                pins={roomHub.pins}
+                selfId={viewedMemberId}
+                nameOf={nameOfSeat}
+                colorOf={colorOfSeat}
+              />
+            )}
           </div>
 
           <div className="map-screen__key" aria-hidden="true">
@@ -1296,7 +1492,24 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
         {eventVisible && activeEvent && (
           <EventScreen
             event={activeEvent}
-            votes={isParty ? votesWithNames(rawSnap.run, characterNames) : undefined}
+            votes={roomRun
+              ? Object.fromEntries(Object.entries(roomEventPicksByChoice(rawSnap.run))
+                .map(([choice, memberIds]) => [
+                  choice, memberIds.filter(memberId => memberId !== viewedMemberId).map(nameOfSeat),
+                ])
+                .filter(([, names]) => (names as string[]).length > 0))
+              : isParty ? votesWithNames(rawSnap.run, characterNames) : undefined}
+            myPick={roomRun && activeEvent.chosenIndex === null ? activeEvent.voteIndex ?? null : undefined}
+            onTap={roomRun ? (x, y) => roomHub.sendPin('event', x, y) : undefined}
+            overlay={roomRun ? (
+              <TapPins
+                screen="event"
+                pins={roomHub.pins}
+                selfId={viewedMemberId}
+                nameOf={nameOfSeat}
+                colorOf={colorOfSeat}
+              />
+            ) : undefined}
             onChoose={handleChooseEvent}
             onClose={handleCloseEvent}
             onSelectCards={handleSelectEventCards}

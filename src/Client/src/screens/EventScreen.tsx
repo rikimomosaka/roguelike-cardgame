@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { AmbientScene } from '../components/ambient/AmbientScene'
 import type { EventCardSelectionDto, EventInstanceDto } from '../api/types'
 import { Button } from '../components/Button'
@@ -16,6 +16,14 @@ type Props = {
   onClose: () => void
   /** 複数キャラのランの投票の様子: 選択肢の番号 → 票を入れた人の名前。 */
   votes?: Record<number, string[]>
+  /**
+   * ルームのラン: 自分が仮に選んでいる選択肢（みんなが選び終えると一斉に確定する。それまでは入れ直せる）。
+   */
+  myPick?: number | null
+  /** ルームのラン: 枠を押した位置（枠の左上からの割合）を知らせる。 */
+  onTap?: (x: number, y: number) => void
+  /** 枠いっぱいに重ねる物（ほかの人のピン）。 */
+  overlay?: ReactNode
   /** 保留中のカード選択に答える（削除・強化・複製・変化）。 */
   onSelectCards?: (deckIndices: number[]) => void | Promise<void>
   /** 保留中のレリック選択に答える。 */
@@ -26,7 +34,8 @@ type Props = {
 }
 
 export function EventScreen({
-  event, onChoose, onClose, votes, onSelectCards, onChooseRelic, relicNames, relicEffectTexts, relicFlavors,
+  event, onChoose, onClose, votes, myPick, onTap, overlay,
+  onSelectCards, onChooseRelic, relicNames, relicEffectTexts, relicFlavors,
 }: Props) {
   const resolved = event.chosenIndex !== null
   const [pendingChoice, setPendingChoice] = useState<number | null>(null)
@@ -67,7 +76,18 @@ export function EventScreen({
         title={event.name}
         width={720}
       >
-        <div className="ev-frame" data-event={event.eventId} data-state={phase} aria-busy={pendingChoice !== null}>
+        <div
+          className="ev-frame"
+          data-event={event.eventId}
+          data-state={phase}
+          aria-busy={pendingChoice !== null}
+          onPointerDownCapture={onTap ? (pointer) => {
+            const rect = pointer.currentTarget.getBoundingClientRect()
+            if (rect.width > 0 && rect.height > 0)
+              onTap((pointer.clientX - rect.left) / rect.width, (pointer.clientY - rect.top) / rect.height)
+          } : undefined}
+        >
+          {overlay}
           {/* 背景はイベント ID から決める（public/assets/backgrounds/events/<id>.png）。CSS の追加は不要。 */}
           <div
             className="ev-bg"
@@ -93,6 +113,7 @@ export function EventScreen({
               {event.choices.map((c, i) => {
                 const index = c.index ?? i
                 const isChosen = event.chosenIndex === index
+                const isMyPick = !resolved && myPick === index
                 const pending = pendingChoice === index
                 const disabled = resolved || pendingChoice !== null || !c.conditionMet
                 return (
@@ -101,7 +122,7 @@ export function EventScreen({
                       type="button"
                       className={
                         'ev-choice'
-                        + (isChosen ? ' ev-choice--chosen' : '')
+                        + (isChosen || isMyPick ? ' ev-choice--chosen' : '')
                         + (pending ? ' ev-choice--pending' : '')
                       }
                       onClick={() => void handleChoose(index)}
@@ -114,6 +135,9 @@ export function EventScreen({
                       {!resolved && votes?.[index]?.length ? (
                         <span className="ev-choice__votes">票: {votes[index].join('・')}</span>
                       ) : null}
+                      {isMyPick && !pending && (
+                        <span className="ev-choice__votes">選んだ（みんなを待っています）</span>
+                      )}
                       {pending && <span className="ev-choice__pending" role="status">処理中…</span>}
                     </button>
                   </li>

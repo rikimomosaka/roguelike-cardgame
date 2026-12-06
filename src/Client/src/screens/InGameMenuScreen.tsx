@@ -15,11 +15,19 @@ type Props = {
   elapsedSecondsRef: RefObject<number>
   /** 戦闘中等で「メニューに戻る」を押した時に確認ダイアログを挟むか */
   requireExitConfirm?: boolean
+  /**
+   * ルームのランでの立場。ゲストは「あきらめる」が無く、「ルームから抜ける」（CPU が代わり、いつでも戻れる）になる。
+   * ホストが抜けると、戻るまで全員が待つ（戻らなければランが終わる）。
+   */
+  roomRole?: 'host' | 'guest'
 }
 
 type Mode = 'main' | 'settings' | 'confirm-abandon' | 'confirm-exit'
 
-export function InGameMenuScreen({ onClose, onExitToMenu, onAbandon, elapsedSecondsRef, requireExitConfirm }: Props) {
+export function InGameMenuScreen({ onClose, onExitToMenu, onAbandon, elapsedSecondsRef, requireExitConfirm: requireExitConfirmProp, roomRole }: Props) {
+  // ルームのランは、抜けても戦闘は続く（CPU が代わる・ホストなら全員が待つ）ので、確認は挟まない。
+  const requireExitConfirm = requireExitConfirmProp && !roomRole
+  const canAbandon = roomRole !== 'guest'
   const { accountId } = useAccount()
   const [mode, setMode] = useState<Mode>('main')
   const [busy, setBusy] = useState(false)
@@ -46,7 +54,8 @@ export function InGameMenuScreen({ onClose, onExitToMenu, onAbandon, elapsedSeco
     setBusy(true)
     const e = currentElapsed()
     try {
-      await heartbeat(accountId, e).catch(() => {})
+      // 経過時間の報告はホストだけ（ゲストの分はサーバーが受け付けない）。
+      if (roomRole !== 'guest') await heartbeat(accountId, e).catch(() => {})
       onExitToMenu()
     } finally {
       setBusy(false)
@@ -79,7 +88,7 @@ export function InGameMenuScreen({ onClose, onExitToMenu, onAbandon, elapsedSeco
         e.preventDefault()
         if (requireExitConfirm) setMode('confirm-exit')
         else void exit()
-      } else if (key === 'x') {
+      } else if (key === 'x' && canAbandon) {
         e.preventDefault()
         setMode('confirm-abandon')
       }
@@ -87,7 +96,7 @@ export function InGameMenuScreen({ onClose, onExitToMenu, onAbandon, elapsedSeco
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, busy, accountId, requireExitConfirm])
+  }, [mode, busy, accountId, requireExitConfirm, canAbandon])
 
   // 右上の歯車（メニュー）ボタンの位置をクリックしても閉じる。
   // メニューの背景が画面を覆っていてボタンにクリックが届かないので、座標で判定する。
@@ -268,19 +277,23 @@ export function InGameMenuScreen({ onClose, onExitToMenu, onAbandon, elapsedSeco
               else void exit()
             }}
             disabled={busy}
-            aria-label="メニューに戻る"
+            aria-label={roomRole === 'guest' ? 'ルームから抜ける' : 'メニューに戻る'}
           >
             <span className="im-item-icon" aria-hidden="true">
               <img src={systemIcon('map')} alt="" draggable={false} />
             </span>
             <span className="im-item-body">
-              <span className="im-item-name">メニューに戻る</span>
-              <span className="im-item-desc">タイトルに戻る（ラン継続保存）</span>
+              <span className="im-item-name">{roomRole === 'guest' ? 'ルームから抜ける' : 'メニューに戻る'}</span>
+              <span className="im-item-desc">
+                {roomRole === 'guest' ? 'タイトルに戻る（CPU が代わります。いつでも戻れます）'
+                  : roomRole === 'host' ? 'タイトルに戻る（戻るまで全員が待ちます。3 分戻らないとランが終わります）'
+                  : 'タイトルに戻る（ラン継続保存）'}
+              </span>
             </span>
             <span className="im-item-hotkey" aria-hidden="true">Q</span>
           </button>
         </li>
-        <li>
+        {canAbandon && <li>
           <button
             type="button"
             className="im-item im-item--danger"
@@ -292,11 +305,15 @@ export function InGameMenuScreen({ onClose, onExitToMenu, onAbandon, elapsedSeco
             </span>
             <span className="im-item-body">
               <span className="im-item-name">あきらめる</span>
-              <span className="im-item-desc">このランを破棄してタイトルへ（履歴に放棄として記録）</span>
+              <span className="im-item-desc">
+                {roomRole === 'host'
+                  ? '全員のランを終えてタイトルへ（履歴に放棄として記録）'
+                  : 'このランを破棄してタイトルへ（履歴に放棄として記録）'}
+              </span>
             </span>
             <span className="im-item-hotkey" aria-hidden="true">X</span>
           </button>
-        </li>
+        </li>}
       </ul>
     </Popup>
   )

@@ -206,6 +206,28 @@ export type RunStateDto = {
   restHealPreview?: RestHealPreviewDto | null
   hostMemberId?: string
   partyMembers?: RunPartyMemberStateDto[]
+  /** ルームのランの時だけ付く（席・行き先の票など）。 */
+  room?: RoomRunDto | null
+}
+
+/** ルームのランの席。 */
+export type RoomRunSeatDto = {
+  memberId: string
+  accountId: string
+  connected: boolean
+}
+
+/**
+ * ルームのランで、ランの状態と一緒に届く物。myMemberId は問い合わせた人の席（その人が操作できる唯一のメンバー）。
+ * destinationVotes はメンバー → 行き先のマス。hostGraceEndsAtUtc はホストが切れている時の、ランが終わる期限。
+ */
+export type RoomRunDto = {
+  code: string
+  myMemberId: string
+  hostAccountId: string
+  seats: RoomRunSeatDto[]
+  destinationVotes: Record<string, number>
+  hostGraceEndsAtUtc: string | null
 }
 
 export type RunPartyMemberStateDto = {
