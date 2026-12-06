@@ -102,6 +102,75 @@ public sealed class RoomWatchdogTests : IClassFixture<TempDataFactory>
         Assert.Equal(target, run.CurrentNodeId);
     }
 
+    private static void Connect(WebApplicationFactory<Program> app, params string[] accountIds)
+    {
+        var presence = app.Services.GetRequiredService<RoomPresence>();
+        foreach (string accountId in accountIds) presence.Connected(accountId, "conn-" + accountId);
+    }
+
+    [Fact]
+    public async Task A_guest_thinking_in_battle_is_not_handed_over_while_the_host_is_still_playing()
+    {
+        var (app, clock) = NewApp();
+        using var _ = app;
+        var room = await RoomRun.StartAsync(app, "dog-host-8", "dog-guest-8");
+        Connect(app, "dog-host-8", "dog-guest-8");
+        await StartBattleAsync(app, room);
+        // 2 人とも考えている（どちらも READY でない）。誰もゲストを待っていない。
+        await TickAsync(app);
+        clock.Advance(120);
+
+        await TickAsync(app);
+
+        Assert.Equal(BattleParticipantControllerKind.Human, P(Session(app, room), "player:1").ControllerKind);
+        Assert.Null(P(Session(app, room), "player:1").PendingControllerKind);
+        Assert.Equal(RunMemberControlMode.Human, RoomRun.Member(await room.LoadAsync(), "player:1").ControlMode);
+    }
+
+    [Fact]
+    public async Task A_guest_who_keeps_a_ready_host_waiting_in_battle_is_handed_over()
+    {
+        var (app, clock) = NewApp();
+        using var _ = app;
+        var room = await RoomRun.StartAsync(app, "dog-host-9", "dog-guest-9");
+        Connect(app, "dog-host-9", "dog-guest-9");
+        await StartBattleAsync(app, room);
+        (await Post(room.Host, "/runs/current/battle/set-ready", new { participantId = "player:0", isReady = true }))
+            .EnsureSuccessStatusCode();
+        // ホストは READY で待っている。ゲストは 91 秒操作していない。
+        await TickAsync(app);
+        clock.Advance(91);
+
+        await TickAsync(app);
+
+        Assert.Equal(RunMemberControlMode.Cpu, RoomRun.Member(await room.LoadAsync(), "player:1").ControlMode);
+        Assert.Equal(2, Session(app, room).State.Turn);
+    }
+
+    [Fact]
+    public async Task A_guest_with_an_open_reward_is_not_handed_over_while_the_host_also_has_one()
+    {
+        var (app, clock) = NewApp();
+        using var _ = app;
+        var room = await RoomRun.StartAsync(app, "dog-host-10", "dog-guest-10");
+        Connect(app, "dog-host-10", "dog-guest-10");
+        // 2 人とも報酬を受け取っていない（2 人とも選び残しがある）。誰もゲストだけを待ってはいない。
+        await room.ChangeAsync(run => RoomRun.ForAll(run, m => m with
+        {
+            ActiveReward = new RoguelikeCardGame.Core.Rewards.RewardState(
+                Gold: 10, GoldClaimed: false, PotionId: null, PotionClaimed: true,
+                CardChoices: System.Collections.Immutable.ImmutableArray<string>.Empty,
+                CardStatus: RoguelikeCardGame.Core.Rewards.CardRewardStatus.Claimed),
+        }));
+        Assert.Equal(2, RoguelikeCardGame.Core.Run.PartyNodeFlow.UnsettledMemberIds(await room.LoadAsync()).Count());
+        await TickAsync(app);
+        clock.Advance(120);
+
+        await TickAsync(app);
+
+        Assert.All((await room.LoadAsync()).PartyMembers, m => Assert.Equal(RunMemberControlMode.Human, m.ControlMode));
+    }
+
     [Fact]
     public async Task A_short_absence_changes_nothing()
     {

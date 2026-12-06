@@ -51,8 +51,11 @@ public static class RoomAbsence
     }
 
     /// <summary>
-    /// みんながその人を待っているか: 戦闘中で生きていて READY でない／戦闘の外で選び残しがある／
+    /// みんながその人を待っているか。どれも「ほかの人間は全員済んでいて、その人だけが残っている」時だけ:
+    /// 戦闘中で生きていて READY でなく、ほかの人間（生きている主人公）は全員 READY／
+    /// 戦闘の外で選び残しがあり、ほかの人間には選び残しが無い／
     /// ほかの人間の全員が同じ行き先に票を入れていて、その人だけ入れていない。
+    /// 全員がまだ考えている間は、誰も待たれていない（長考で CPU に替えない）。
     /// </summary>
     public static bool IsWaitedOn(
         RunState run, BattleState? battle, IReadOnlyDictionary<string, int> votes, string memberId)
@@ -65,13 +68,23 @@ public static class RoomAbsence
                 return false;
             bool alive = battle.Allies.Any(actor =>
                 actor.InstanceId == participant.ActorInstanceId && actor.CurrentHp > 0);
-            return alive && participant.ControllerKind == BattleParticipantControllerKind.Human && !participant.IsReady;
+            if (!alive || participant.ControllerKind != BattleParticipantControllerKind.Human || participant.IsReady)
+                return false;
+            var memberIds = RunPartyAccess.EffectiveMembers(run).Select(member => member.MemberId).ToHashSet();
+            return battle.Participants
+                .Where(other => other.ParticipantId != memberId
+                    && memberIds.Contains(other.ParticipantId)
+                    && other.ControllerKind == BattleParticipantControllerKind.Human
+                    && battle.Allies.Any(actor => actor.InstanceId == other.ActorInstanceId && actor.CurrentHp > 0))
+                .All(other => other.IsReady);
         }
 
-        if (PartyNodeFlow.UnsettledMemberIds(run).Contains(memberId)) return true;
         var others = RunPartyAccess.EffectiveMembers(run)
             .Where(member => member.ControlMode == RunMemberControlMode.Human && member.MemberId != memberId)
             .ToArray();
+        var unsettled = PartyNodeFlow.UnsettledMemberIds(run).ToHashSet();
+        if (unsettled.Contains(memberId))
+            return others.All(member => !unsettled.Contains(member.MemberId));
         if (others.Length == 0 || votes.ContainsKey(memberId)) return false;
         return others.All(member => votes.ContainsKey(member.MemberId))
             && others.Select(member => votes[member.MemberId]).Distinct().Count() == 1;
