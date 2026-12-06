@@ -300,7 +300,19 @@ public sealed class RoomService
         File.WriteAllText(tmp, JsonSerializer.Serialize(room, Json));
         try
         {
-            File.Move(tmp, final, overwrite: true);
+            // Windows では、続けて置き換えると一瞬拒否されることがある（ウイルス対策などが開いている間）。少し待ってやり直す。
+            for (int attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    File.Move(tmp, final, overwrite: true);
+                    break;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && attempt < 20)
+                {
+                    Thread.Sleep(15);
+                }
+            }
         }
         finally
         {
