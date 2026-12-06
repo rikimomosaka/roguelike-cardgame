@@ -36,6 +36,12 @@ public sealed record CombatActor(
     public string? OwnerActorInstanceId { get; init; }
 
     /// <summary>
+    /// 主人公（プレイアブルキャラクター）の actor が、どのキャラクターか。パーティでは主人公が複数いるので actor ごとに持つ。
+    /// 召喚・敵は null（古い保存の主人公も null。その時は <see cref="BattleState.CharacterId"/> を使う）。
+    /// </summary>
+    public string? CharacterId { get; init; }
+
+    /// <summary>
     /// Last positive applier for each status. This init-only optional property keeps
     /// old constructors and saves compatible; absent legacy data is an empty map.
     /// </summary>

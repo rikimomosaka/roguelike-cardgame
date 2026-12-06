@@ -38,31 +38,23 @@ public static partial class BattleEngine
         // イベント等の補正（永続の能力値補正 + 次の戦闘への持ち越し）。
         var startBonuses = BattleStartBonuses.From(run);
 
-        // 1. 主人公 CombatActor 生成
-        var hero = new CombatActor(
-            InstanceId: "hero_inst", DefinitionId: "hero",
-            Side: ActorSide.Ally, SlotIndex: 0,
-            CurrentHp: run.CurrentHp, MaxHp: run.MaxHp,
-            Block: BlockPool.Empty,
-            AttackSingle: AttackPool.Empty,
-            AttackRandom: AttackPool.Empty,
-            AttackAll: AttackPool.Empty,
-            Statuses: PositiveStatuses(startBonuses.SelfStatuses),
-            CurrentMoveId: null,
-            RemainingLifetimeTurns: null,                  // 10.2.D
-            AssociatedSummonHeldInstanceId: null)          // 10.2.D
-        {
-            OwnerPlayerSlot = 0,
-            OwnerActorInstanceId = "hero_inst",
-            // 基礎攻撃力・守備力はキャラクター定義の初期値（永続補正は今後追加）。
-            // 基礎値 + レリックの補正（attackPowerBonus / defensePowerBonus）+ イベント等の補正。
-            AttackPower = Math.Max(0, Relics.PassiveModifiers.ApplyAttackPowerBonus(
-                catalog.TryGetCharacter(run.CharacterId, out var heroCharacter) ? heroCharacter.Attack : 0,
-                run, catalog) + startBonuses.Attack),
-            DefensePower = Math.Max(0, Relics.PassiveModifiers.ApplyDefensePowerBonus(
-                heroCharacter?.Defense ?? 0, run, catalog) + startBonuses.Defense),
-            ZeroComboCostReduction = Math.Max(0, heroCharacter?.Trait?.ZeroComboCostReduction ?? 0),
-        };
+        // 1. 主人公 CombatActor 生成（パーティの全員。直下のランはホストの写しなので、ホストは run をそのまま使う）
+        var members = RunPartyAccess.EffectiveMembers(run);
+        string hostMemberId = RunPartyAccess.EffectiveHostMemberId(run);
+        var hostMember = members.First(member => member.MemberId == hostMemberId);
+        var guestMembers = members
+            .Where(member => member.MemberId != hostMemberId)
+            .OrderBy(member => member.SlotIndex)
+            .ToArray();
+        var guestRuns = guestMembers
+            .Select(member => RunPartyAccess.ProjectMemberToRoot(run, member.MemberId))
+            .ToArray();
+        var hero = BattlePartySetup.CreateHero(run, hostMember.SlotIndex, catalog, startBonuses);
+        var alliesBuilder = ImmutableArray.CreateBuilder<CombatActor>();
+        alliesBuilder.Add(hero);
+        for (int i = 0; i < guestMembers.Length; i++)
+            alliesBuilder.Add(BattlePartySetup.CreateHero(
+                guestRuns[i], guestMembers[i].SlotIndex, catalog, startBonuses));
 
         // 2. 敵 CombatActor 生成
         var enemiesBuilder = ImmutableArray.CreateBuilder<CombatActor>();
@@ -91,40 +83,20 @@ public static partial class BattleEngine
         }
 
         // 3. Deck コピー & シャッフル → 山札
-        var deckCards = run.Deck
-            .Select((c, idx) => new BattleCardInstance($"card_inst_{idx}", c.Id, c.Upgraded, null)
-            {
-                // ラン中に刻印されたカードは、毎バトル刻印された状態で始まる。
-                Augments = DeckCardAugments.ToBattle(c),
-            })
-            .ToArray();
         // チュートリアルなど、引く順番を決めた戦闘ではデッキの並び順のまま引く。
-        if (options?.KeepDeckOrder != true)
-            ShuffleInPlace(deckCards, rng);
-        var drawPile = deckCards.ToImmutableArray();
+        bool keepDeckOrder = options?.KeepDeckOrder == true;
+        var drawPile = BattlePartySetup.CreateDrawPile(run, hostMember.SlotIndex, rng, keepDeckOrder);
 
         // 4. 初期 BattleState（Turn=0、TurnStartProcessor で +1 して Turn=1 へ）
-        // Phase 10.6.B: 所持 relic からターン開始時エナジー追加量 / DrawPerTurn を snapshot。
+        // 所持 relic からターン開始時エナジー追加量 / DrawPerTurn を snapshot。
         // BattleState の EnergyMax は互換名であり、現在は保有上限を意味しない。
-        int baseEnergyPerTurn = InitialEnergy;
-        int baseDrawPerTurn = TurnStartProcessor.BaseDrawPerTurn;
-        if (catalog.TryGetCharacter(run.CharacterId, out var character))
-        {
-            baseEnergyPerTurn = character.EnergyPerTurn;
-            baseDrawPerTurn = character.DrawPerTurn;
-        }
-
-        int energyPerTurnFinal = Relics.PassiveModifiers.ApplyEnergyPerTurnBonus(
-            baseEnergyPerTurn, run, catalog);
-        int drawPerTurnFinal = Relics.PassiveModifiers.ApplyCardsDrawnPerTurnBonus(
-            baseDrawPerTurn, run, catalog);
-        energyPerTurnFinal = Math.Max(0, energyPerTurnFinal + startBonuses.Energy);
-        drawPerTurnFinal = Math.Max(0, drawPerTurnFinal + startBonuses.Draw);
+        var (energyPerTurnFinal, drawPerTurnFinal) =
+            BattlePartySetup.TurnResources(run, catalog, startBonuses);
         var initial = new BattleState(
             Turn: 0,
             Phase: BattlePhase.PlayerInput,
             Outcome: RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending,
-            Allies: ImmutableArray.Create(hero),
+            Allies: alliesBuilder.ToImmutable(),
             Enemies: enemiesBuilder.ToImmutable(),
             TargetAllyIndex: 0,
             TargetEnemyIndex: enemiesBuilder.Count > 0 ? 0 : (int?)null,
@@ -154,6 +126,21 @@ public static partial class BattleEngine
             CharacterId = run.CharacterId,
         };
 
+        // パーティ（2 人以上）: ターン 1 の開始処理の前に全員の参加者を作る。
+        // 開始処理は参加者ごとに手札とエナジーを配るので、ホストもほかの人も同じ道を通る。
+        // 1 人の時は今までどおり、開始処理の後で参加者を作る（乱数の引く順番を変えない）。
+        if (guestMembers.Length > 0)
+        {
+            initial = BattleParticipantAccess.InitializePrimary(
+                initial, hostMemberId, BattlePartySetup.ControllerOf(hostMember));
+            for (int i = 0; i < guestMembers.Length; i++)
+            {
+                initial = BattleParticipantAccess.Add(initial, BattlePartySetup.CreateGuestParticipant(
+                    guestMembers[i], guestRuns[i], initial.Allies[i + 1], allyIndex: i + 1,
+                    initial.TargetEnemyIndex, catalog, startBonuses, rng, keepDeckOrder));
+            }
+        }
+
         var events = new List<BattleEvent>();
         int order = 0;
 
@@ -172,12 +159,28 @@ public static partial class BattleEngine
         if (afterTurnStart.Outcome ==
             RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
         {
-            var (afterRelic, evsBattleStart) = RelicTriggerProcessor.Fire(
-                afterTurnStart, "OnBattleStart",
-                catalog, rng, orderStart: order);
-            afterBattleStart = afterRelic;
-            foreach (var ev in evsBattleStart)
-                events.Add(ev with { Order = order++ });
+            if (guestMembers.Length == 0)
+            {
+                var (afterRelic, evsBattleStart) = RelicTriggerProcessor.Fire(
+                    afterTurnStart, "OnBattleStart",
+                    catalog, rng, orderStart: order);
+                afterBattleStart = afterRelic;
+                foreach (var ev in evsBattleStart)
+                    events.Add(ev with { Order = order++ });
+            }
+            else
+            {
+                // パーティ: 各自のレリックを、スロット順に各自の主人公から発動する。
+                foreach (var participant in BattleParticipantAccess.InActorSlotOrder(afterBattleStart))
+                {
+                    var (afterRelic, evsBattleStart) = RelicTriggerProcessor.FireForActor(
+                        afterBattleStart, participant.ActorInstanceId, "OnBattleStart",
+                        catalog, rng, orderStart: order);
+                    afterBattleStart = afterRelic;
+                    foreach (var ev in evsBattleStart)
+                        events.Add(ev with { Order = order++ });
+                }
+            }
 
             var (afterStartOutcome, battleEndEvents) =
                 BattleOutcomeResolver.ApplyIfTerminal(afterBattleStart, order);
@@ -190,10 +193,12 @@ public static partial class BattleEngine
         // OnBattleStart effects. Until all processors are participant-aware,
         // this guarantees that the explicit primary and its legacy root mirror
         // begin with the same shuffled zones, energy, combo, and statuses.
-        var withPrimaryParticipant = BattleParticipantAccess.InitializePrimary(
-            afterBattleStart,
-            BattleParticipantAccess.DefaultPrimaryParticipantId,
-            BattleParticipantControllerKind.Human);
+        var withPrimaryParticipant = afterBattleStart.Participants.IsDefaultOrEmpty
+            ? BattleParticipantAccess.InitializePrimary(
+                afterBattleStart,
+                BattleParticipantAccess.DefaultPrimaryParticipantId,
+                BattleParticipantControllerKind.Human)
+            : afterBattleStart;
         if (withPrimaryParticipant.Outcome ==
             RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
         {
@@ -236,13 +241,4 @@ public static partial class BattleEngine
     /// <summary>戦闘開始時に付与する状態異常（0 以下は付けない）。</summary>
     private static ImmutableDictionary<string, int> PositiveStatuses(ImmutableDictionary<string, int> statuses) =>
         statuses.Where(pair => pair.Value > 0).ToImmutableDictionary(pair => pair.Key, pair => pair.Value);
-
-    private static void ShuffleInPlace(BattleCardInstance[] arr, IRng rng)
-    {
-        for (int i = arr.Length - 1; i > 0; i--)
-        {
-            int j = rng.NextInt(0, i + 1);
-            (arr[i], arr[j]) = (arr[j], arr[i]);
-        }
-    }
 }
