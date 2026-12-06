@@ -48,8 +48,9 @@ export const BGM_TRACKS = {
   map: bgm('map', 0.4),
   shop: bgm('shop', 0.4),
   battleNormal: bgm('battle-normal', 0.46),
-  battleElite: bgm('battle-elite', 0.48),
-  battleBoss: bgm('battle-boss', 0.5),
+  // 戦闘の曲は 1 曲だけ（同じ作者の戦闘曲が 1 曲しか無い。2026-12-06）。強敵・ボスも同じファイルを鳴らす。
+  battleElite: { ...bgm('battle-elite', 0.48), src: '/audio/bgm/battle-normal.ogg' },
+  battleBoss: { ...bgm('battle-boss', 0.5), src: '/audio/bgm/battle-normal.ogg' },
   victory: bgm('victory', 0.54, false),
   gameOver: bgm('game-over', 0.48, false),
 } as const
@@ -75,7 +76,11 @@ export const SE_CUES = {
   cardRecover: [se('card-recover', 0.5, { cooldownMs: 45, maxVoices: 3 })],
   cardShuffle: [se('card-shuffle', 0.55, { cooldownMs: 250, maxVoices: 1 })],
   cardUpgrade: [se('card-upgrade', 0.65, { cooldownMs: 120, maxVoices: 2 })],
-  attack: [se('attack', 0.53, { cooldownMs: 24, maxVoices: 5 })],
+  attack: [
+    se('attack-1', 0.53, { cooldownMs: 24, maxVoices: 5 }),
+    se('attack-2', 0.53, { cooldownMs: 24, maxVoices: 5 }),
+    se('attack-3', 0.53, { cooldownMs: 24, maxVoices: 5 }),
+  ],
   hurt: [
     se('hurt-1', 0.58, { cooldownMs: 24, maxVoices: 5 }),
     se('hurt-2', 0.58, { cooldownMs: 24, maxVoices: 5 }),

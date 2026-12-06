@@ -122,6 +122,10 @@ roguelike-cardgame/
   入手（2026-12-06〜）: 各層のボス報酬で、カード 1 枠ごとに 5% で出る（報酬表の `legendaryPercent`）。候補はクラス + ユニバーサル + そのキャラ専用。
   用途は `Legend`（通常の報酬・商人・イベントには出ない）。決まりは [docs/current-character-class-card-pool-spec.md](docs/current-character-class-card-pool-spec.md) §3.4。
   レジェンダリーは型破りでよい: 強さの歯止めの決まり（ドローは 1 ターン 1 回、バリア・復活は喪失つき）を掛けない（`CardContentPolicyValidator`。エンジンが動かせない書き方を弾く検査は掛かる）。
+- **音**（2026-12-06 に入れ替え）: BGM は RandomMind の「Medieval」シリーズ、効果音は rubberduck のパック（どちらも OpenGameArt・CC0）。カードの紙の音だけ Kenney の Casino Audio。
+  レトロ・8-bit・電子音（ピコピコした音）は使わない。作者をそろえる。公開リポジトリなので、素材の再配布を禁じる音源は入れない。
+  出どころと割り当ては `src/Client/public/audio/THIRD_PARTY_AUDIO.md`、作り直しは `node tools/audio/import-audio.mjs`（元ファイルと ffmpeg が要る）、試聴は `?dev=audio`。
+  戦闘の曲は 1 曲だけで、強敵・ボスも同じ曲（同じ作者の戦闘曲が 1 曲しか無いため）。
 - `docs/current-*.md` が現行仕様の正本。`proposed-*.md` は未承認・未実装の提案。
   初期設計や実装済みの提案は `docs/archive/` に移してある（経緯の記録。現行仕様としては読まない）。
 
