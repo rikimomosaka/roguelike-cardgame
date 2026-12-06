@@ -165,7 +165,7 @@ public static class CardTextFormatter
     {
         var lines = new List<string>();
         if (keywords is { Count: > 0 })
-            lines.Add(string.Join("/", keywords.Select(k => $"[K:{k}]")));
+            lines.Add(string.Join("/", keywords.Distinct().Select(k => KeywordMarker(k, keywords))));
         var effectText = FormatEffects(effects, context);
         if (effectText.Length > 0)
             lines.AddRange(effectText.Split('\n'));
@@ -313,7 +313,7 @@ public static class CardTextFormatter
                 .Select((id, index) => new { Id = id, Index = index })
                 .OrderBy(entry => CardHeaderKeywordPriority(entry.Id))
                 .ThenBy(entry => entry.Index)
-                .Select(entry => $"[K:{entry.Id}]"));
+                .Select(entry => KeywordMarker(entry.Id, keywords)));
             lines.Add(keywordLine);
         }
 
@@ -331,6 +331,14 @@ public static class CardTextFormatter
         if (!string.IsNullOrEmpty(conditionalBody))
             lines.AddRange(conditionalBody.Split('\n'));
         return string.Join("\n", lines);
+    }
+
+    /// <summary>キーワードの印。数を持つキーワード（代償）を重ねて書いた時は、数を付ける（[K:sacrifice|2] = 代償2）。</summary>
+    private static string KeywordMarker(string id, IReadOnlyList<string>? keywords)
+    {
+        if (!CardKeywords.IsCounted(id) || keywords is null) return $"[K:{id}]";
+        int count = keywords.Count(keyword => keyword == id);
+        return count >= 2 ? $"[K:{id}|{count}]" : $"[K:{id}]";
     }
 
     private static int CardHeaderKeywordPriority(string id) => id switch

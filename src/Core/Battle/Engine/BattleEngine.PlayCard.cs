@@ -352,9 +352,10 @@ public static partial class BattleEngine
         foreach (var battleEvent in traitResult.Events)
             events.Add(battleEvent with { Order = order++ });
 
-        // 代償: 使う時に、手札のほかのカードをランダムに 1 枚除外する（カースがあればカースから）。
+        // 代償: 使う時に、手札のほかのカードをランダムに除外する（カースがあればカースから）。
+        // 枚数は代償の数（代償2 なら 2 枚）。1 枚ずつ選ぶので、カースが足りなければ残りはほかの手札から。
         // コストと同じ扱いなので、攪乱で効果が出なくても払う。再演・残光の再実行では払わない。
-        if (keywords?.Contains(CardKeywords.Sacrifice) == true)
+        for (int paid = 0, sacrificeCount = CardKeywords.SacrificeCount(keywords); paid < sacrificeCount; paid++)
             s = PaySacrifice(s, actingActor.InstanceId, playedCard, events, ref order, rng, catalog);
 
         var caster = FindParticipantCaster(s, actingActor.InstanceId)
@@ -416,8 +417,8 @@ public static partial class BattleEngine
     }
 
     /// <summary>
-    /// 代償を払う: 使ったカード以外の手札からランダムに 1 枚を除外する。カースがあればカースの中から選ぶ。
-    /// 手札が使ったカードだけの時は何も除外しない（そのまま使える）。
+    /// 代償を 1 枚ぶん払う: 使ったカード以外の手札からランダムに 1 枚を除外する。カースがあればカースの中から選ぶ。
+    /// 手札が使ったカードだけの時は何も除外しない（そのまま使える。代償2 で手札が足りない時は、ある分だけ払う）。
     /// </summary>
     private static BattleState PaySacrifice(
         BattleState state, string casterActorInstanceId, BattleCardInstance playedCard,

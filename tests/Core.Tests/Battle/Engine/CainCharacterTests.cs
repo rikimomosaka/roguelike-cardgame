@@ -249,6 +249,71 @@ public sealed class CainCharacterTests
         Assert.Equal(10, after.Allies[0].AttackSingle.Sum);
     }
 
+    // ---- 代償2・代償3（キーワードを重ねた数だけ除外する） ----
+
+    /// <summary>罪科の刃の代償を count 個にしたカタログ。</summary>
+    private static DataCatalog WithSacrifice(int count)
+    {
+        var keywords = Enumerable.Repeat(CardKeywords.Sacrifice, count).ToArray();
+        var blade = Catalog.Cards["striker_basic_blade_of_guilt"] with { Keywords = keywords, UpgradedKeywords = keywords };
+        var cards = Catalog.Cards.ToDictionary(pair => pair.Key, pair => pair.Value);
+        cards[blade.Id] = blade;
+        return Catalog with { Cards = cards };
+    }
+
+    [Fact]
+    public void Sacrifice_two_exiles_two_cards_curses_first()
+    {
+        var catalog = WithSacrifice(2);
+        var state = CainState(hand: new[]
+        {
+            Card("striker_basic_blade_of_guilt", "blade"),
+            Card("universal_basic_attack", "plain1"),
+            Card("curse_regret", "curse"),
+            Card("universal_basic_attack", "plain2"),
+        });
+
+        var (after, events) = BattleEngine.PlayCard(state, 0, 0, null, Rng(), catalog);
+
+        // カース 1 枚と、残りの手札から 1 枚。
+        Assert.Equal(2, after.ExhaustPile.Count());
+        Assert.Contains(after.ExhaustPile, card => card.InstanceId == "curse");
+        Assert.Single(after.Hand);
+        var paid = events.Where(e => e.Kind == BattleEventKind.SacrificePaid).ToList();
+        Assert.Equal(2, paid.Count);
+        Assert.Equal("curse", paid[0].Note);
+        Assert.Null(paid[1].Note);
+        // 除外 2 枚で特性のゲージ +2（最大コンボ 1 の +1 と合わせて 3）。
+        Assert.Equal(3, after.ComboGauge);
+    }
+
+    [Fact]
+    public void Sacrifice_three_pays_only_as_many_cards_as_the_hand_has()
+    {
+        var catalog = WithSacrifice(3);
+        var state = CainState(hand: new[]
+        {
+            Card("striker_basic_blade_of_guilt", "blade"),
+            Card("universal_basic_attack", "plain1"),
+            Card("universal_basic_attack", "plain2"),
+        });
+
+        var (after, events) = BattleEngine.PlayCard(state, 0, 0, null, Rng(), catalog);
+
+        Assert.Equal(2, after.ExhaustPile.Count());
+        Assert.Empty(after.Hand);
+        Assert.Equal(2, events.Count(e => e.Kind == BattleEventKind.SacrificePaid));
+        Assert.Equal(10, after.Allies[0].AttackSingle.Sum);
+    }
+
+    [Fact]
+    public void Card_text_shows_the_sacrifice_number_from_two_up()
+    {
+        Assert.DoesNotContain("[K:sacrifice|", CardTextFormatter.Format(WithSacrifice(1).Cards["striker_basic_blade_of_guilt"], false));
+        Assert.StartsWith("[K:sacrifice|2]", CardTextFormatter.Format(WithSacrifice(2).Cards["striker_basic_blade_of_guilt"], false));
+        Assert.StartsWith("[K:sacrifice|3]", CardTextFormatter.Format(WithSacrifice(3).Cards["striker_basic_blade_of_guilt"], true));
+    }
+
     [Fact]
     public void Sacrifice_costs_nothing_when_it_is_the_only_card_in_hand()
     {

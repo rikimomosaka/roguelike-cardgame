@@ -61,7 +61,8 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
   },
   sacrifice: {
     name: '代償',
-    desc: '手札のカードをランダムに1枚除外する。カースがあればカースから除外する。',
+    // X は代償の数（代償2 なら 2）。数が無ければ 1。
+    desc: '手札のカードをランダムに[N:X]枚除外する。カースがあればカースから除外する。',
   },
   reprise: {
     name: '再演',

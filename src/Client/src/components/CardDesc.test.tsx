@@ -431,3 +431,19 @@ describe('本文に出てくるカードの補足', () => {
       .toEqual([{ kind: 'card', id: 'strike', name: 'ストライク' }])
   })
 })
+
+describe('代償の数', () => {
+  it('代償2 は名前に数が付き、説明の枚数もその数になる', () => {
+    const { container } = render(<CardDesc text="[K:sacrifice|2]" />)
+    expect(container.querySelector('[data-keyword="sacrifice"]')?.textContent).toBe('代償2')
+    expect(extractCardDescRefs('[K:sacrifice|2]')[0]).toMatchObject({
+      kind: 'keyword', id: 'sacrifice', desc: expect.stringContaining('ランダムに[N:2]枚除外する'),
+    })
+  })
+
+  it('数の無い代償は 1 枚', () => {
+    const { container } = render(<CardDesc text="[K:sacrifice]" />)
+    expect(container.querySelector('[data-keyword="sacrifice"]')?.textContent).toBe('代償')
+    expect(extractCardDescRefs('[K:sacrifice]')[0]).toMatchObject({ desc: expect.stringContaining('ランダムに[N:1]枚除外する') })
+  })
+})

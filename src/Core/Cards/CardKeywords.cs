@@ -20,8 +20,27 @@ public static class CardKeywords
         (definition.Keywords?.Contains(Permanent) ?? false)
         || (definition.UpgradedKeywords?.Contains(Permanent) ?? false);
 
-    /// <summary>代償: 使う時に、手札のほかのカードをランダムに 1 枚除外する（カースがあればカースから）。</summary>
+    /// <summary>
+    /// 代償: 使う時に、手札のほかのカードをランダムに除外する（カースがあればカースから）。
+    /// 枚数はキーワードを重ねた数（"sacrifice" を 2 つ書けば代償2 = 2 枚。2026-12-06〜）。
+    /// </summary>
     public const string Sacrifice = "sacrifice";
+
+    /// <summary>代償の数（除外する枚数）。キーワードに "sacrifice" が並んでいる数。無ければ 0。</summary>
+    public static int SacrificeCount(IReadOnlyList<string>? keywords)
+    {
+        if (keywords is null) return 0;
+        int count = 0;
+        foreach (var keyword in keywords)
+            if (keyword == Sacrifice) count++;
+        return count;
+    }
+
+    /// <summary>
+    /// 数を持つキーワード（重ねて書くと数が増える）。表示は「代償2」のように数を付け、説明の X にその数が入る。
+    /// それ以外のキーワードは、重ねて書いても 1 つとして扱う。
+    /// </summary>
+    public static bool IsCounted(string id) => id == Sacrifice;
 
     public sealed record KeywordMeta(string Id, string Name, string Description);
 
@@ -44,7 +63,7 @@ public static class CardKeywords
             "指定されたユニットを味方として呼び出す。"),
         // 2026-12-06〜。手札がこのカードだけの時は何も除外せずに使える。
         ["sacrifice"] = new("sacrifice", "代償",
-            "手札のカードをランダムに1枚除外する。カースがあればカースから除外する。"),
+            "手札のカードをランダムに[N:X]枚除外する。カースがあればカースから除外する。"),
         ["momentum"] = new("momentum", "乗勢",
             "効果の実行時、自身のこのターンの最大コンボがX以上であれば適用される。"),
         ["finisher"] = new("finisher", "終撃",

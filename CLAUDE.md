@@ -100,7 +100,7 @@ roguelike-cardgame/
 - **キャラクター・カードの現行一覧**: [docs/current-characters-and-class-cards.md](docs/current-characters-and-class-cards.md)（組込データから作成）。
   キーワード能力（乗勢・終撃・再演・伏策など）は [docs/current-class-card-abilities-spec.md](docs/current-class-card-abilities-spec.md)。
 - **断絶鎌魔カイン**（`striker_cain`、3 人目のストライカー、2026-12-06 実装）: 特性「現在コンボが 0 の時、手札のコスト −1。カードが除外された時、コンボゲージ +1」。
-  キーワード「代償」（手札をランダムに 1 枚除外。カースがあればそれから。手札がそれ 1 枚ならデメリットなし）、カース「断絶」（コスト 1・現在コンボを 0 にする・喪失）、除外の数で伸びる奥義とカード。
+  キーワード「代償」（手札をランダムに 1 枚除外。カースがあればそれから。手札がそれ 1 枚ならデメリットなし。`sacrifice` を N 個並べると「代償N」= N 枚除外）、カース「断絶」（コスト 1・現在コンボを 0 にする・喪失）、除外の数で伸びる奥義とカード。
   一覧は [docs/current-characters-and-class-cards.md](docs/current-characters-and-class-cards.md)、代償などの決まりは [docs/current-class-card-abilities-spec.md](docs/current-class-card-abilities-spec.md)、絵の作り方は [docs/art/characters/striker_cain.md](docs/art/characters/striker_cain.md)。
   カードの数値・能力値は仮（試遊で調整）。カードの絵と被弾モーションは仮（PixelLab の回数が戻ったら作り直す）。正式名称は「カース」（「呪い」と書かない）。
 - **ストライカーのキャラ構成・カードプール**（2026-11-27 相談開始、未承認）: [docs/proposed-striker-roster.md](docs/proposed-striker-roster.md)。カードは当面設計だけ。
