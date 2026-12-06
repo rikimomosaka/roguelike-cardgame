@@ -1,8 +1,11 @@
 // src/Client/src/App.tsx
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { getAccount } from './api/accounts'
-import { ApiError, UNAUTHORIZED_EVENT, readAccountToken } from './api/client'
-import type { RunResultDto, RunSnapshotDto } from './api/types'
+import { ApiError, UNAUTHORIZED_EVENT, readAccountToken, setRunSlot } from './api/client'
+import { getCurrentRun } from './api/runs'
+import type { RoomDto, RunResultDto, RunSnapshotDto } from './api/types'
+import { RoomProvider } from './room/RoomContext'
+import { RoomLobbyScreen } from './screens/RoomLobbyScreen'
 import { useAudio } from './audio'
 import { BGM_TRACKS, selectSe } from './audio/audioManifest'
 import { Button } from './components/Button'
@@ -28,12 +31,14 @@ import { TutorialBattleScreen } from './screens/TutorialBattleScreen'
 type Screen =
   | { kind: 'bootstrapping' }
   | { kind: 'login' }
-  | { kind: 'main-menu'; hasCurrentRun?: boolean }
+  | { kind: 'main-menu'; hasCurrentRun?: boolean; notice?: string }
+  | { kind: 'room-lobby' }
   | { kind: 'character-pick'; force: boolean }
   | { kind: 'settings' }
   | { kind: 'achievements' }
   | { kind: 'tutorial' }
-  | { kind: 'map'; snapshot: RunSnapshotDto }
+  // room: ルームのラン（席の全員が同じランを遊ぶ。API は保存先 room へ向ける）。
+  | { kind: 'map'; snapshot: RunSnapshotDto; room?: boolean }
   | { kind: 'run-result'; result: RunResultDto; snapshot?: RunSnapshotDto }
   | { kind: 'bootstrap-error'; message: string }
   | { kind: 'dev-home' }
@@ -58,10 +63,46 @@ function readDevParamOnce(): string | null {
   }
 }
 
+/** ルームが閉じた理由を、メニューで出す文にする。 */
+function roomClosedNotice(reason: string): string {
+  if (reason === 'hostLeft') return 'ホストが戻らなかったため、ランを終了しました。'
+  if (reason === 'finished') return 'ルームのランが終わりました。'
+  return 'ルームが閉じられました。'
+}
+
 export default function App() {
   const { accountId, logout } = useAccount()
   const { playBgm, playSe, stopBgm } = useAudio()
-  const [screen, setScreen] = useState<Screen>({ kind: 'bootstrapping' })
+  const [screen, setScreenState] = useState<Screen>({ kind: 'bootstrapping' })
+  // 画面を替える時に、API の保存先も一緒に替える（ルームのランの画面だけ room）。
+  // 画面の中の読み込みより先に効かせたいので、描画の後ではなくここで替える。
+  const setScreen = useCallback((next: Screen) => {
+    setRunSlot(next.kind === 'map' && next.room ? 'room' : null)
+    setScreenState(next)
+  }, [])
+  const inRoom = screen.kind === 'room-lobby' || (screen.kind === 'map' && screen.room === true)
+
+  /** ルームのランの画面へ入る（今の状態を保存先 room から取る）。 */
+  const enterRoomRun = useCallback(async () => {
+    if (!accountId) return
+    setRunSlot('room')
+    try {
+      const snapshot = await getCurrentRun(accountId)
+      if (snapshot) setScreen({ kind: 'map', snapshot, room: true })
+      else setScreen({ kind: 'main-menu', notice: 'ルームのランが見つかりませんでした。' })
+    } catch {
+      setScreen({ kind: 'main-menu', notice: 'ルームのランを読み込めませんでした。' })
+    }
+  }, [accountId, setScreen])
+
+  const openRoom = useCallback((room: RoomDto) => {
+    if (room.phase === 'InRun') void enterRoomRun()
+    else setScreen({ kind: 'room-lobby' })
+  }, [enterRoomRun, setScreen])
+
+  const handleRoomClosed = useCallback((reason: string) => {
+    setScreen({ kind: 'main-menu', notice: roomClosedNotice(reason) })
+  }, [setScreen])
   const playedRunResultSoundRef = useRef<string | null>(null)
 
   // App owns top-level music. MapScreen takes over while a run is active,
@@ -158,7 +199,7 @@ export default function App() {
     }
     void bootstrap()
     return () => { cancelled = true }
-  }, [accountId, logout])
+  }, [accountId, logout, setScreen])
 
   // 遊んでいる途中でトークンが無効になったら（パスワードの再設定など）、ログイン画面へ戻す。
   useEffect(() => {
@@ -168,7 +209,7 @@ export default function App() {
     }
     window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
-  }, [logout])
+  }, [logout, setScreen])
 
   let content: ReactNode
 
@@ -187,12 +228,22 @@ export default function App() {
     content = (
       <MainMenuScreen
         hasCurrentRun={screen.hasCurrentRun}
+        notice={screen.notice}
+        onOpenRoom={openRoom}
         onOpenSettings={() => setScreen({ kind: 'settings' })}
         onLogout={() => { logout(); setScreen({ kind: 'login' }) }}
         onStartRun={(snap) => setScreen({ kind: 'map', snapshot: snap })}
         onPickCharacter={(force) => setScreen({ kind: 'character-pick', force })}
         onAchievements={() => setScreen({ kind: 'achievements' })}
         onTutorial={() => setScreen({ kind: 'tutorial' })}
+      />
+    )
+  } else if (screen.kind === 'room-lobby') {
+    content = (
+      <RoomLobbyScreen
+        accountId={accountId!}
+        onStarted={() => void enterRoomRun()}
+        onLeft={() => setScreen({ kind: 'main-menu' })}
       />
     )
   } else if (screen.kind === 'tutorial') {
@@ -288,8 +339,10 @@ export default function App() {
   }
 
   return (
-    <ScreenTransition transitionKey={screen.kind}>
-      {content}
-    </ScreenTransition>
+    <RoomProvider accountId={accountId} active={inRoom} onClosed={handleRoomClosed}>
+      <ScreenTransition transitionKey={screen.kind}>
+        {content}
+      </ScreenTransition>
+    </RoomProvider>
   )
 }

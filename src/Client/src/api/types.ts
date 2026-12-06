@@ -914,3 +914,22 @@ export type CharacterSkillCatalogEntryDto = {
   /** 使用者が位相（静・動）を持つ時だけ使える。旧サーバーでは省略。 */
   requiresPhase?: boolean
 }
+
+/** ルームの席。名前はアカウント ID。 */
+export type RoomSeatDto = {
+  memberId: string
+  accountId: string
+  characterId: string | null
+  ready: boolean
+  /** ハブにつながっているか。 */
+  connected: boolean
+}
+
+/** ルーム（番号で集まって一緒に遊ぶ）。myMemberId は、問い合わせた人の席。 */
+export type RoomDto = {
+  code: string
+  phase: 'Lobby' | 'InRun'
+  hostAccountId: string
+  myMemberId: string
+  seats: RoomSeatDto[]
+}

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { getCurrentRun, getPlaytestInfo, startPlaytestRun } from '../api/runs'
+import { createRoom, fetchRoomsEnabled, getCurrentRoom, joinRoom } from '../api/rooms'
 import { declineTutorial, getTutorialStatus } from '../api/tutorial'
-import type { RunSnapshotDto } from '../api/types'
+import type { RoomDto, RunSnapshotDto } from '../api/types'
 import { Button } from '../components/Button'
 import { useAccount } from '../context/AccountContext'
 import { useDialogue } from '../dialogue'
@@ -18,7 +19,13 @@ type Props = {
   onAchievements: () => void
   /** メインメニューの端の「チュートリアル」。 */
   onTutorial?: () => void
+  /** ルームを開く（作った・入った・戻る）。Lobby ならロビー、InRun ならランの画面へ。 */
+  onOpenRoom?: (room: RoomDto) => void
+  /** お知らせ（ルームが閉じた理由など）。 */
+  notice?: string | null
 }
+
+const ROOM_CODE_PATTERN = /^\d{6}$/
 
 type ComingSoonKind = 'multi' | null
 
@@ -33,6 +40,8 @@ export function MainMenuScreen({
   hasCurrentRun,
   onAchievements,
   onTutorial,
+  onOpenRoom,
+  notice,
 }: Props) {
   const { accountId } = useAccount()
   const [snapshot, setSnapshot] = useState<RunSnapshotDto | null>(null)
@@ -41,6 +50,43 @@ export function MainMenuScreen({
   const [runLookup, setRunLookup] = useState<'loading' | 'ready' | 'error'>('loading')
   const [transitioning, setTransitioning] = useState(false)
   const dialogue = useDialogue()
+  // ルーム（番号で集まって一緒に遊ぶ）。使えるサーバーの時だけ「マルチ」から入れる。
+  const [roomsEnabled, setRoomsEnabled] = useState(false)
+  const [currentRoom, setCurrentRoom] = useState<RoomDto | null>(null)
+  const [roomDialog, setRoomDialog] = useState(false)
+  const [roomCode, setRoomCode] = useState('')
+  const [roomError, setRoomError] = useState<string | null>(null)
+  const [roomBusy, setRoomBusy] = useState(false)
+  const [noticeText, setNoticeText] = useState<string | null>(notice ?? null)
+
+  async function openRoom(action: () => Promise<RoomDto>) {
+    if (!accountId || roomBusy) return
+    setRoomBusy(true)
+    setRoomError(null)
+    try {
+      const room = await action()
+      setRoomDialog(false)
+      onOpenRoom?.(room)
+    } catch (error) {
+      setRoomError(error instanceof Error ? error.message : 'ルームに入れませんでした。')
+    } finally {
+      setRoomBusy(false)
+    }
+  }
+
+  function handleMulti() {
+    if (!roomsEnabled) {
+      setDialog('multi')
+      return
+    }
+    if (currentRoom) {
+      onOpenRoom?.(currentRoom)
+      return
+    }
+    setRoomError(null)
+    setRoomCode('')
+    setRoomDialog(true)
+  }
   // カードのテストプレイ（開発サーバーだけ）。使えるサーバーの時だけ、端に入口を出す。
   const [playtestAvailable, setPlaytestAvailable] = useState(false)
   async function handlePlaytest() {
@@ -94,6 +140,15 @@ export function MainMenuScreen({
       .then(() => getPlaytestInfo(accountId))
       .then(info => { if (!cancelled) setPlaytestAvailable(info.enabled) })
       .catch(() => { /* 古いサーバー・共有用のサーバーでは入口を出さない */ })
+      // その後で、ルームが使えるサーバーか・自分が席にいるルームがあるかを確かめる。
+      .then(() => fetchRoomsEnabled())
+      .then(enabled => {
+        if (cancelled || !enabled) return null
+        setRoomsEnabled(true)
+        return getCurrentRoom(accountId)
+      })
+      .then(room => { if (!cancelled && room) setCurrentRoom(room) })
+      .catch(() => { /* 確かめられない時は、入口だけ出す（入り直せば席へ戻る） */ })
     return () => { cancelled = true }
   }, [accountId])
 
@@ -195,10 +250,10 @@ export function MainMenuScreen({
           <button
             type="button"
             className="main-menu__btn"
-            onClick={() => setDialog('multi')}
+            onClick={handleMulti}
           >
             <span className="main-menu__btn-mark" aria-hidden="true">▸</span>
-            マルチ
+            {roomsEnabled && currentRoom ? 'ルームに戻る' : 'マルチ'}
           </button>
           <button
             type="button"
@@ -242,6 +297,41 @@ export function MainMenuScreen({
         <div role="dialog" aria-label="準備中" className="main-menu__dialog">
           <p>準備中です。</p>
           <Button variant="secondary" onClick={() => setDialog(null)}>閉じる</Button>
+        </div>
+      )}
+
+      {roomDialog && accountId && (
+        <div role="dialog" aria-label="マルチプレイ" className="main-menu__dialog main-menu__dialog--room">
+          <p>みんなで遊ぶ（最大 4 人）</p>
+          <Button onClick={() => void openRoom(() => createRoom(accountId))} disabled={roomBusy}>ルームを作る</Button>
+          <form
+            className="main-menu__room-join"
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (ROOM_CODE_PATTERN.test(roomCode)) void openRoom(() => joinRoom(accountId, roomCode))
+            }}
+          >
+            <input
+              aria-label="ルーム番号"
+              className="main-menu__room-code"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={6}
+              placeholder="番号 6 桁"
+              value={roomCode}
+              onChange={event => setRoomCode(event.target.value.trim())}
+            />
+            <Button type="submit" variant="secondary" disabled={roomBusy || !ROOM_CODE_PATTERN.test(roomCode)}>入る</Button>
+          </form>
+          {roomError && <p className="main-menu__room-error" role="alert">{roomError}</p>}
+          <Button variant="secondary" onClick={() => setRoomDialog(false)} disabled={roomBusy}>キャンセル</Button>
+        </div>
+      )}
+
+      {noticeText && (
+        <div role="dialog" aria-label="お知らせ" className="main-menu__dialog">
+          <p>{noticeText}</p>
+          <Button variant="secondary" onClick={() => setNoticeText(null)}>閉じる</Button>
         </div>
       )}
 

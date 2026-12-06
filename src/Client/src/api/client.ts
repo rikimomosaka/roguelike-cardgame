@@ -67,6 +67,25 @@ export function setActiveRunMember(memberId: string | null): void {
   activeRunMember = memberId
 }
 
+/**
+ * ランの保存先（ルームのランの間だけ 'room'）。ルームのランは、席の全員が同じ保存先を使う
+ * （サーバーは X-Run-Slot: room の要求を、その人の席のランへ向ける）。ランの API の全部に付ける。
+ */
+let runSlot: string | null = null
+export function setRunSlot(slot: string | null): void {
+  runSlot = slot
+}
+export function currentRunSlot(): string | null {
+  return runSlot
+}
+
+/** ランの API（保存先のヘッダを付ける相手）。ルームの API・図鑑・履歴などには付けない。 */
+const RUN_API_ROOTS = ['/runs', '/event', '/merchant', '/rest', '/act-start', '/debug']
+
+function isRunApi(path: string): boolean {
+  return RUN_API_ROOTS.some(root => path === root || path.startsWith(root + '/') || path.startsWith(root + '?'))
+}
+
 const MEMBER_SCOPED_PATHS = [
   '/runs/current/reward/',
   '/runs/current/potion/',
@@ -120,6 +139,8 @@ export async function apiRequest<T>(
   }
   if (battleRunSlot && path.startsWith('/runs/current/battle')) {
     headers['X-Run-Slot'] = battleRunSlot
+  } else if (runSlot && isRunApi(path)) {
+    headers['X-Run-Slot'] = runSlot
   }
 
   const response = await fetch(`/api/v1${withActiveMember(path)}`, {

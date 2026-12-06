@@ -328,3 +328,27 @@
   margin: 0;
   letter-spacing: 2px;
 }
+
+/* マルチ: ルームを作る／番号で入る。 */
+.main-menu__room-join {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.main-menu__room-code {
+  width: 150px;
+  padding: 6px 10px;
+  color: var(--fg-white);
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--border-mid);
+  font-family: var(--font-digit);
+  font-size: var(--fs-lg);
+  letter-spacing: 4px;
+  text-align: center;
+}
+
+.main-menu__room-error {
+  color: var(--state-danger-soft);
+  font-size: var(--fs-sm);
+}
