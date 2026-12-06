@@ -61,6 +61,8 @@ public static partial class BattleEngine
         // 2. 敵 CombatActor 生成
         int enemyHpScalePercent = catalog.PartyScaling.EnemyHpPercentFor(members.Length);
         int enemyBlockScalePercent = catalog.PartyScaling.EnemyBlockPercentFor(members.Length);
+        // 次の戦闘への持ち越しのうち、敵に掛かる分（敵の HP・敵に付ける状態）は、敵が全員で 1 つなので全員の分を合わせる。
+        var enemyBonuses = BattleStartBonuses.CombineEnemySide(startBonuses, guestBonuses);
         var enemiesBuilder = ImmutableArray.CreateBuilder<CombatActor>();
         for (int i = 0; i < encounter.EnemyIds.Count; i++)
         {
@@ -69,9 +71,9 @@ public static partial class BattleEngine
                 throw new System.InvalidOperationException($"enemy '{eid}' not found in catalog");
             // 1 人の時は今までどおり（イベントの補正だけ・切り捨て）。2 人以上は人数の補正も掛け、最後に 1 回だけ切り上げる。
             int enemyHp = enemyHpScalePercent == 100
-                ? Math.Max(1, def.Hp * startBonuses.EnemyHpPercent / 100)
+                ? Math.Max(1, def.Hp * enemyBonuses.EnemyHpPercent / 100)
                 : (int)Math.Max(1, Math.Min(int.MaxValue,
-                    ((long)def.Hp * startBonuses.EnemyHpPercent * enemyHpScalePercent + 9999) / 10000));
+                    ((long)def.Hp * enemyBonuses.EnemyHpPercent * enemyHpScalePercent + 9999) / 10000));
             enemiesBuilder.Add(new CombatActor(
                 InstanceId: $"enemy_inst_{i}", DefinitionId: eid,
                 Side: ActorSide.Enemy, SlotIndex: i,
@@ -80,7 +82,7 @@ public static partial class BattleEngine
                 AttackSingle: AttackPool.Empty,
                 AttackRandom: AttackPool.Empty,
                 AttackAll: AttackPool.Empty,
-                Statuses: PositiveStatuses(startBonuses.EnemyStatuses),
+                Statuses: PositiveStatuses(enemyBonuses.EnemyStatuses),
                 CurrentMoveId: def.IsCardControlled ? null : def.InitialMoveId,
                 RemainingLifetimeTurns: null,                  // 10.2.D
                 AssociatedSummonHeldInstanceId: null)          // 10.2.D

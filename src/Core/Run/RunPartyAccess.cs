@@ -91,6 +91,9 @@ public static class RunPartyAccess
             AcquiredPotionIds = member.AcquiredPotionIds,
             DiscardUsesSoFar = member.DiscardUsesSoFar,
             StatBonuses = member.StatBonuses ?? RunStatBonuses.None,
+            PendingBattleEffects = member.PendingBattleEffects.IsDefault
+                ? ImmutableArray<PendingBattleEffect>.Empty
+                : member.PendingBattleEffects,
         };
     }
 
@@ -154,6 +157,9 @@ public static class RunPartyAccess
             DiscardUsesSoFar: state.DiscardUsesSoFar)
         {
             StatBonuses = state.StatBonuses ?? RunStatBonuses.None,
+            PendingBattleEffects = state.PendingBattleEffects.IsDefault
+                ? ImmutableArray<PendingBattleEffect>.Empty
+                : state.PendingBattleEffects,
         };
 
     private static RunPartyMemberState FindRequired(

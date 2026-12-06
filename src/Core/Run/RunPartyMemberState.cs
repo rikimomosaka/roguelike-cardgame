@@ -39,6 +39,12 @@ public sealed record RunPartyMemberState(
     /// （直下の <see cref="RunState.StatBonuses"/> はホストの写し）。
     /// </summary>
     public RunStatBonuses StatBonuses { get; init; } = RunStatBonuses.None;
+
+    /// <summary>
+    /// 次の戦闘（何回か）だけに持ち越す効果。得た本人の物（直下の <see cref="RunState.PendingBattleEffects"/> はホストの写し）。
+    /// </summary>
+    public ImmutableArray<PendingBattleEffect> PendingBattleEffects { get; init; } =
+        ImmutableArray<PendingBattleEffect>.Empty;
 }
 
 /// <summary>

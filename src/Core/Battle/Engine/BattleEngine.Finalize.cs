@@ -79,7 +79,15 @@ public static partial class BattleEngine
                             string.Equals(r.MemberId, member.MemberId, StringComparison.Ordinal));
                         return result is null
                             ? member
-                            : member with { CurrentHp = result.FinalHp, Potions = potionsAfter[member.MemberId] };
+                            : member with
+                            {
+                                CurrentHp = result.FinalHp,
+                                Potions = potionsAfter[member.MemberId],
+                                // 次の戦闘への持ち越しは各自の物。ホストの分は直下（上で減らした物）が正。
+                                PendingBattleEffects = string.Equals(member.MemberId, hostMemberId, StringComparison.Ordinal)
+                                    ? after.PendingBattleEffects
+                                    : PendingBattleEffectRules.AfterBattle(member.PendingBattleEffects),
+                            };
                     })
                     .ToImmutableArray(),
             };

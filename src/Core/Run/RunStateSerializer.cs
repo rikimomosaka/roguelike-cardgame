@@ -67,6 +67,7 @@ public static class RunStateSerializer
         if (version == 6) { obj = MigrateV6ToV7(obj); version = 7; }
         if (version == 7) { obj = MigrateV7ToV8(obj); version = 8; }
         if (version == 8) { obj = MigrateV8ToV9(obj); version = 9; }
+        if (version == 9) { obj = MigrateV9ToV10(obj); version = 10; }
         if (version != RunState.CurrentSchemaVersion)
             throw new RunStateSerializerException(
                 $"未対応の schemaVersion: {version} (対応: {RunState.CurrentSchemaVersion})");
@@ -211,26 +212,41 @@ public static class RunStateSerializer
     /// </summary>
     private static JsonObject MigrateV8ToV9(JsonObject obj)
     {
-        if (obj["statBonuses"] is JsonObject rootBonuses
-            && obj["partyMembers"] is JsonArray { Count: > 0 } members)
-        {
-            string? hostId = obj["hostMemberId"]?.GetValue<string>();
-            JsonObject? host = null;
-            foreach (var node in members)
-            {
-                if (node is JsonObject member
-                    && member["memberId"]?.GetValue<string>() == hostId)
-                {
-                    host = member;
-                    break;
-                }
-            }
-            host ??= members[0] as JsonObject;
-            if (host is not null && host["statBonuses"] is null)
-                host["statBonuses"] = rootBonuses.DeepClone();
-        }
+        CopyRootToHostMember(obj, "statBonuses");
         obj["schemaVersion"] = 9;
         return obj;
+    }
+
+    /// <summary>
+    /// v10: 次の戦闘への持ち越し（pendingBattleEffects）をメンバーごとに持つ。v9 までは直下にだけあったので、ホストのメンバーへ写す。
+    /// </summary>
+    private static JsonObject MigrateV9ToV10(JsonObject obj)
+    {
+        CopyRootToHostMember(obj, "pendingBattleEffects");
+        obj["schemaVersion"] = 10;
+        return obj;
+    }
+
+    /// <summary>直下にだけあった項目を、ホストのメンバーへ写す（メンバーに既にあれば触らない）。</summary>
+    private static void CopyRootToHostMember(JsonObject obj, string propertyName)
+    {
+        if (obj[propertyName] is not { } rootValue
+            || obj["partyMembers"] is not JsonArray { Count: > 0 } members)
+            return;
+        string? hostId = obj["hostMemberId"]?.GetValue<string>();
+        JsonObject? host = null;
+        foreach (var node in members)
+        {
+            if (node is JsonObject member
+                && member["memberId"]?.GetValue<string>() == hostId)
+            {
+                host = member;
+                break;
+            }
+        }
+        host ??= members[0] as JsonObject;
+        if (host is not null && host[propertyName] is null)
+            host[propertyName] = rootValue.DeepClone();
     }
 
     private static JsonNode? Clone(JsonObject obj, string propertyName) =>

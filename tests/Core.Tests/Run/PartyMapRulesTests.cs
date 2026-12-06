@@ -83,20 +83,67 @@ public class PartyMapRulesTests
     }
 
     [Fact]
-    public void Next_battle_effect_from_any_member_applies_to_the_shared_battle()
+    public void Next_battle_effect_belongs_to_the_member_who_got_it()
     {
         var run = AllHuman(PartyRun(Trio));
 
         var after = ChooseAs(run, "player:2",
-            new EventEffect.NextBattle(new PendingBattleEffect(Attack: 2, EnemyHpPercent: 50)));
+            new EventEffect.NextBattle(new PendingBattleEffect(Attack: 2, Energy: 1, EnemyHpPercent: 50)));
 
-        Assert.Single(after.PendingBattleEffects);
+        Assert.Single(Member(after, "player:2").PendingBattleEffects);
+        Assert.Empty(Member(after, "player:0").PendingBattleEffects);
+        Assert.Empty(Member(after, "player:1").PendingBattleEffects);
+        Assert.Empty(after.PendingBattleEffects); // 直下はホストの写し
+
         var plain = BattleEngine.Start(run, Encounter, new SequentialRng(7UL), Catalog).Item1;
         var state = BattleEngine.Start(after, Encounter, new SequentialRng(7UL), Catalog).Item1;
-        // 全員の攻撃力が +2、敵の HP は半分（人数の補正と掛け合わせ）。
-        for (int i = 0; i < Trio.Length; i++)
-            Assert.Equal(plain.Allies[i].AttackPower + 2, state.Allies[i].AttackPower);
+        // 自分に掛かる分（攻撃力・エナジー）は、得た本人だけ。
+        Assert.Equal(plain.Allies[2].AttackPower + 2, state.Allies[2].AttackPower);
+        Assert.Equal(plain.Allies[0].AttackPower, state.Allies[0].AttackPower);
+        Assert.Equal(plain.Allies[1].AttackPower, state.Allies[1].AttackPower);
+        Assert.Equal(plain.Participants[2].EnergyPerTurn + 1, state.Participants[2].EnergyPerTurn);
+        Assert.Equal(plain.Participants[0].EnergyPerTurn, state.Participants[0].EnergyPerTurn);
+        // 敵に掛かる分（敵の HP）は、敵が全員で 1 つなので、誰の物でもその戦闘に効く。
         Assert.Equal((plain.Enemies[0].MaxHp + 1) / 2, state.Enemies[0].MaxHp);
+    }
+
+    [Fact]
+    public void Next_battle_effects_are_used_up_per_member()
+    {
+        var run = ChooseAs(AllHuman(PartyRun(Trio)), "player:2",
+            new EventEffect.NextBattle(new PendingBattleEffect(Attack: 2)));
+        run = ChooseAs(run, "player:0",
+            new EventEffect.NextBattle(new PendingBattleEffect(Battles: 2, Defense: 1)));
+        var state = BattleEngine.Start(run, Encounter, new SequentialRng(7UL), Catalog).Item1 with
+        {
+            Phase = RoguelikeCardGame.Core.Battle.State.BattlePhase.Resolved,
+            Outcome = RoguelikeCardGame.Core.Battle.State.BattleOutcome.Victory,
+        };
+
+        var (after, _) = BattleEngine.Finalize(state, run);
+
+        Assert.Empty(Member(after, "player:2").PendingBattleEffects);
+        Assert.Equal(1, Assert.Single(Member(after, "player:0").PendingBattleEffects).Battles);
+        Assert.Equal(1, Assert.Single(after.PendingBattleEffects).Battles);
+    }
+
+    [Fact]
+    public void V9_save_moves_the_next_battle_effects_to_the_host()
+    {
+        var run = PartyRun("default") with
+        {
+            PendingBattleEffects = ImmutableArray.Create(new PendingBattleEffect(Attack: 3)),
+        };
+        var json = JsonNode.Parse(RunStateSerializer.Serialize(run))!.AsObject();
+        json["schemaVersion"] = 9;
+        foreach (var member in json["partyMembers"]!.AsArray())
+            member!.AsObject().Remove("pendingBattleEffects");
+
+        var loaded = RunStateSerializer.Deserialize(json.ToJsonString());
+
+        Assert.Equal(10, RunState.CurrentSchemaVersion);
+        Assert.Equal(3, Assert.Single(Member(loaded, "player:0").PendingBattleEffects).Attack);
+        Assert.Equal(3, Assert.Single(loaded.PendingBattleEffects).Attack);
     }
 
     [Fact]
@@ -148,7 +195,6 @@ public class PartyMapRulesTests
 
         var loaded = RunStateSerializer.Deserialize(json.ToJsonString());
 
-        Assert.Equal(9, RunState.CurrentSchemaVersion);
         Assert.Equal(RunState.CurrentSchemaVersion, loaded.SchemaVersion);
         Assert.Equal(new RunStatBonuses(Attack: 2, Draw: 1), Member(loaded, "player:0").StatBonuses);
         Assert.Equal(new RunStatBonuses(Attack: 2, Draw: 1), loaded.StatBonuses);

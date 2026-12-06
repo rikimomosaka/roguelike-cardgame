@@ -74,6 +74,23 @@ public sealed record BattleStartBonuses(
         return new BattleStartBonuses(attack, defense, energy, draw, self, enemy, System.Math.Max(1, hpPercent));
     }
 
+    /// <summary>
+    /// 敵に掛かる分（敵の HP の倍率・敵に付ける状態）を、ホストとほかのメンバーの分で合わせる。
+    /// ほかのメンバーがいなければ、ホストの分そのまま。
+    /// </summary>
+    public static (int EnemyHpPercent, ImmutableDictionary<string, int> EnemyStatuses) CombineEnemySide(
+        BattleStartBonuses host, System.Collections.Generic.IEnumerable<BattleStartBonuses> others)
+    {
+        int hpPercent = host.EnemyHpPercent;
+        var statuses = host.EnemyStatuses;
+        foreach (var other in others)
+        {
+            hpPercent = hpPercent * System.Math.Max(1, other.EnemyHpPercent) / 100;
+            statuses = Merge(statuses, other.EnemyStatuses);
+        }
+        return (System.Math.Max(1, hpPercent), statuses);
+    }
+
     private static ImmutableDictionary<string, int> Merge(
         ImmutableDictionary<string, int> into, ImmutableDictionary<string, int>? add)
     {
