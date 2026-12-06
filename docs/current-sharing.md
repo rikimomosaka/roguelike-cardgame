@@ -72,3 +72,17 @@ iPhone の Safari で遊んで見つかった不具合を直した時に決め�
 - 確認方法: `src/Client/e2e/mobile-layout.e2e.ts` がスマホの大きさの窓で図鑑の配置と説明のポップの大きさを確かめる。
   Safari と同じ描画エンジンでの確認は `npx playwright install webkit` を入れると手元でできる（CI には入れていない）。
   **音・長押し・シャッターの文字ずれは、iPhone の実機でしか最終確認できない。**
+
+## ルームで一緒に遊ぶ（2026-12-07）
+
+番号で集まって、1 人 1 キャラで同じランを遊ぶ（決まりは [current-multiplayer-room-spec.md](current-multiplayer-room-spec.md)）。
+
+- **共有用のサーバーでは、まだ閉じてある。** 使えるかは設定 `Rooms:Enabled`（既定は false。開発サーバーと E2E 用のサーバーだけ開けてある）。
+  開ける時は `src/Server/appsettings.Share.json` に `"Rooms": { "Enabled": true }` を足す（手元で 2 つのブラウザの試遊が済んでから、ユーザーが決める）。
+- 遊ぶ手順: 全員がそれぞれのアカウントで入る → ホストがメインメニューの「マルチ」→「ルームを作る」→ 出た 6 桁の番号を伝える →
+  ほかの人は「マルチ」→ 番号を入れて「入る」→ 各自がキャラを選んで「準備できた」→ ホストが「開始」。
+- 画面を閉じた・回線が切れた人のキャラは、少し待ってから CPU が代わる。同じアカウントで開き直して「ルームに戻る」を押せば続きから遊べる。
+  ホストが 3 分戻らないと、そのランは終わる。
+- 通信は SignalR（`/hubs/room`）。`vite preview`・開発サーバーの中継は `/api` に加えて `/hubs` を WebSocket で通す（`src/Client/vite.config.ts`）。
+  Cloudflare のトンネルは WebSocket を通すので、追加の設定は要らない。
+- サーバーを再起動しても、ルームと席は残る（`{データ}/rooms/`）。全員がつなぎ直せば続けられる。
