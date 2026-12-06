@@ -58,6 +58,31 @@ export function setBattleRunSlot(slot: string | null): void {
 }
 
 /**
+ * 戦闘の外で「今操作しているメンバー」（複数キャラのラン。ホスト・1 人のランは null）。
+ * メンバーごとの API（報酬・ポーション・商人・イベント・休憩・層の最初のレリック選び）に `?memberId=` を付ける。
+ * サーバーは、付いていなければホストの操作として扱う。
+ */
+let activeRunMember: string | null = null
+export function setActiveRunMember(memberId: string | null): void {
+  activeRunMember = memberId
+}
+
+const MEMBER_SCOPED_PATHS = [
+  '/runs/current/reward/',
+  '/runs/current/potion/',
+  '/runs/current/use-potion',
+  '/merchant/',
+  '/event/',
+  '/rest/',
+  '/act-start/choose',
+]
+
+function withActiveMember(path: string): string {
+  if (!activeRunMember || !MEMBER_SCOPED_PATHS.some(prefix => path.startsWith(prefix))) return path
+  return `${path}${path.includes('?') ? '&' : '?'}memberId=${encodeURIComponent(activeRunMember)}`
+}
+
+/**
  * ログインで受け取ったトークンの保存先。パスワードを設定済みのアカウントは、
  * これを X-Account-Token ヘッダで付けないとサーバーが 401 を返す。
  */
@@ -97,7 +122,7 @@ export async function apiRequest<T>(
     headers['X-Run-Slot'] = battleRunSlot
   }
 
-  const response = await fetch(`/api/v1${path}`, {
+  const response = await fetch(`/api/v1${withActiveMember(path)}`, {
     method,
     headers,
     body: opts?.body !== undefined ? JSON.stringify(opts.body) : undefined,

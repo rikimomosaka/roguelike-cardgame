@@ -274,3 +274,16 @@
 .ev-card-picker .ev-card-picker__card--picked .rs-picker-card__overlay {
   opacity: 1;
 }
+
+/* 複数キャラのランの投票: 誰が入れたかと、決まり方の案内。 */
+.ev-choice__votes {
+  margin-left: 0.8em;
+  font-size: 0.85em;
+  color: #f2d98c;
+}
+
+.ev-vote-note {
+  margin: 0 0 0.6em;
+  font-size: 0.9em;
+  color: #f2d98c;
+}

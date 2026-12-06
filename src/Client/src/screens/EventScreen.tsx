@@ -14,6 +14,8 @@ type Props = {
   event: EventInstanceDto
   onChoose: (choiceIndex: number) => void | Promise<void>
   onClose: () => void
+  /** 複数キャラのランの投票の様子: 選択肢の番号 → 票を入れた人の名前。 */
+  votes?: Record<number, string[]>
   /** 保留中のカード選択に答える（削除・強化・複製・変化）。 */
   onSelectCards?: (deckIndices: number[]) => void | Promise<void>
   /** 保留中のレリック選択に答える。 */
@@ -24,7 +26,7 @@ type Props = {
 }
 
 export function EventScreen({
-  event, onChoose, onClose, onSelectCards, onChooseRelic, relicNames, relicEffectTexts, relicFlavors,
+  event, onChoose, onClose, votes, onSelectCards, onChooseRelic, relicNames, relicEffectTexts, relicFlavors,
 }: Props) {
   const resolved = event.chosenIndex !== null
   const [pendingChoice, setPendingChoice] = useState<number | null>(null)
@@ -84,6 +86,9 @@ export function EventScreen({
             {error && <p className="ev-error" role="alert">{error}</p>}
           </div>
           <div className="ev-actions">
+            {!resolved && event.sharedDecision && (
+              <p className="ev-vote-note">全員で 1 つの答えにそろえます。全員の票がそろうと決まります（同じ数ならホストの票）。</p>
+            )}
             <ul className="ev-choices">
               {event.choices.map((c, i) => {
                 const index = c.index ?? i
@@ -106,6 +111,9 @@ export function EventScreen({
                         {c.label}
                         {!isShadyMerchant && c.conditionSummary ? `（${c.conditionSummary}）` : ''}
                       </span>
+                      {!resolved && votes?.[index]?.length ? (
+                        <span className="ev-choice__votes">票: {votes[index].join('・')}</span>
+                      ) : null}
                       {pending && <span className="ev-choice__pending" role="status">処理中…</span>}
                     </button>
                   </li>

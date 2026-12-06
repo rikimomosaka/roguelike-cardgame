@@ -1,4 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { setActiveRunMember } from '../api/client'
+import { fetchCharacterCatalog, peekCharacterCatalog } from '../api/catalog'
+import type { CharacterCatalog } from '../api/catalog'
+import { CardArtHeroProvider } from '../components/CardArtOwner'
+import { PartyBar } from '../party/PartyBar'
+import {
+  eventVotesByChoice,
+  findMember,
+  hostMemberId,
+  isPartyRun,
+  membersBlockingMove,
+  membersNeedingAction,
+  membersWaitingForVotes,
+  membersWithReward,
+  projectSnapshotToMember,
+} from '../party/partyView'
 import { AmbientScene } from '../components/ambient/AmbientScene'
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { getCurrentRun, heartbeat, moveToNode } from '../api/runs'
@@ -119,7 +135,33 @@ function nodeTooltipFor(kind: TileKind, resolvedKind: TileKind | null): string {
 export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, onRunFinished }: Props) {
   const { accountId } = useAccount()
   const { playBgm, playSe, setBgmDuck, stopBgm } = useAudio()
-  const [snap, setSnap] = useState<RunSnapshotDto>(snapshot)
+  // rawSnap = サーバーの状態（直下はホストの写し）。snap = 今見ているメンバーの中身を直下に写した状態で、
+  // この画面の表示と判定はすべて snap を見る（1 人のラン・ホストを見ている時は rawSnap と同じ物）。
+  const [rawSnap, setSnap] = useState<RunSnapshotDto>(snapshot)
+  const [pickedMemberId, setPickedMemberId] = useState<string>(() => hostMemberId(snapshot.run))
+  const isParty = isPartyRun(rawSnap.run)
+  const viewedMemberId = isParty && findMember(rawSnap.run, pickedMemberId)
+    ? pickedMemberId
+    : hostMemberId(rawSnap.run)
+  const snap = useMemo(
+    () => projectSnapshotToMember(rawSnap, viewedMemberId), [rawSnap, viewedMemberId])
+  // このマスで、報酬の画面を閉じた（見終わった）メンバー。次のマスへ進むと空に戻す。
+  const [rewardSeenBy, setRewardSeenBy] = useState<ReadonlySet<string>>(() => new Set())
+  const [characterNames, setCharacterNames] = useState<Record<string, string>>(
+    () => characterNamesOf(peekCharacterCatalog()))
+  useEffect(() => {
+    if (!isParty) return
+    let cancelled = false
+    fetchCharacterCatalog()
+      .then(catalog => { if (!cancelled) setCharacterNames(characterNamesOf(catalog)) })
+      .catch(() => { /* 名前が取れない時は ID で出す */ })
+    return () => { cancelled = true }
+  }, [isParty])
+  // メンバーごとの API（報酬・商人・イベント・休憩など）に、見ているメンバーを付ける。
+  useEffect(() => {
+    setActiveRunMember(viewedMemberId === hostMemberId(rawSnap.run) ? null : viewedMemberId)
+    return () => setActiveRunMember(null)
+  }, [viewedMemberId, rawSnap.run])
   const { names: relicNames, catalog: relicCatalog } = useRelicCatalog()
   const relicDescriptions = relicCatalog
     ? Object.fromEntries(Object.entries(relicCatalog).map(([k, v]) => [k, v.description]))
@@ -168,6 +210,12 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   const stageRef = useRef<HTMLDivElement | null>(null)
   const mountedAt = useRef<number>(0)
   const snapRef = useRef<RunSnapshotDto>(snap)
+  const rawSnapRef = useRef<RunSnapshotDto>(rawSnap)
+  const viewedMemberIdRef = useRef(viewedMemberId)
+  useEffect(() => {
+    rawSnapRef.current = rawSnap
+    viewedMemberIdRef.current = viewedMemberId
+  }, [rawSnap, viewedMemberId])
   useEffect(() => {
     mountedAt.current = performance.now()
   }, [])
@@ -236,9 +284,10 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   }, [])
 
   const refresh = useCallback(async () => {
-    if (!accountId) return
+    if (!accountId) return null
     const next = await getCurrentRun(accountId)
     if (next) setSnap(next)
+    return next
   }, [accountId])
 
   const internalDebugDamage = useCallback(async () => {
@@ -255,7 +304,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
             setPendingFinish({ kind: 'gameover', result, cause: 'hp' })
           }, 600)
         } else {
-          onRunFinished?.(result, snapRef.current)
+          onRunFinished?.(result, rawSnapRef.current)
         }
       } else {
         setSnap(resp as RunSnapshotDto)
@@ -343,9 +392,9 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     if (!pendingFinish) return
     const t = window.setTimeout(() => {
       if (pendingFinish.kind === 'abandon') {
-        onAbandon(pendingFinish.result, snapRef.current)
+        onAbandon(pendingFinish.result, rawSnapRef.current)
       } else {
-        onRunFinished?.(pendingFinish.result, snapRef.current)
+        onRunFinished?.(pendingFinish.result, rawSnapRef.current)
       }
     }, 2000)
     return () => window.clearTimeout(t)
@@ -532,8 +581,41 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     && !visited.has(n.id)
     && activeActStartRelicChoice === null
 
+  /** メンバーを切り替える（閉じていた画面は、その人の物として開き直す）。 */
+  function switchMember(memberId: string) {
+    setPickedMemberId(memberId)
+    setRewardDismissed(false)
+    setMerchantDismissed(false)
+    setEventDismissed(false)
+    setRestDismissed(false)
+    setActStartRelicDismissed(false)
+  }
+
+  /**
+   * 見ているメンバーが選び終わっていたら、まだ選んでいない次のメンバーへ切り替える。
+   * 選び終わらずに画面を閉じただけの時は、そのまま（自分で開き直せる）。
+   */
+  function advanceToNextMember(
+    run: RunSnapshotDto['run'] = rawSnapRef.current.run,
+    seen: ReadonlySet<string> = rewardSeenBy,
+  ) {
+    if (!isPartyRun(run)) return
+    const todo = membersNeedingAction(run, seen)
+    if (todo.includes(viewedMemberIdRef.current)) return
+    if (todo.length > 0) switchMember(todo[0])
+  }
+
+  /** サーバーの応答を、今見ているメンバーの中身で読む（デッキの変化を比べる時など）。 */
+  function viewOf(next: RunSnapshotDto): RunSnapshotDto {
+    return projectSnapshotToMember(next, viewedMemberIdRef.current)
+  }
+
+  // 複数キャラのラン: イベント・休憩・層の最初のレリックをまだ選んでいない人がいる間は進めない。
+  const partyBlockers = isParty ? membersBlockingMove(rawSnap.run) : []
+
   function isSelectable(n: MapNodeDto): boolean {
     if (blockedByModal || requiredChoicePending) return false
+    if (partyBlockers.length > 0) return false
     if (snap.run.progress !== 'InProgress') return false
     // 現在マスが未通過（= スタートマス入場イベント未消化）の間は次マスを選べない。
     if (!visited.has(currentNode.id)) return false
@@ -589,7 +671,19 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     // 不明のマスは戦闘になると分かった時点で閉じ始める。
     if (shutterEnabled && (n.kind === 'Enemy' || n.kind === 'Elite' || n.kind === 'Boss')) startBattleIntro()
     try {
-      if (activeReward) {
+      if (isParty) {
+        // 複数キャラのラン: 残っている全員の報酬を閉じてから進む（サーバーは、報酬が残っている人がいると進ませない）。
+        const hostId = hostMemberId(rawSnap.run)
+        try {
+          for (const memberId of membersWithReward(rawSnap.run)) {
+            setActiveRunMember(memberId === hostId ? null : memberId)
+            await proceedReward(accountId, elapsedSeconds())
+          }
+        } finally {
+          setActiveRunMember(viewedMemberId === hostId ? null : viewedMemberId)
+        }
+        setRewardSeenBy(new Set())
+      } else if (activeReward) {
         await proceedReward(accountId, elapsedSeconds())
       }
       // Fetch the new snapshot BEFORE flipping dismissed flags so all state updates
@@ -650,12 +744,19 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
         const next = await proceedReward(accountId, elapsedSeconds())
         setRewardDismissed(false)
         setSnap(next)
+        // 複数キャラのラン: ほかの人のボス報酬が残っていれば、その人へ（最後の 1 人が閉じると次の層へ進む）。
+        advanceToNextMember(next.run)
       } finally {
         setBusy(false)
       }
       return
     }
     setRewardDismissed(true)
+    if (isParty) {
+      const seen = new Set(rewardSeenBy).add(viewedMemberId)
+      setRewardSeenBy(seen)
+      advanceToNextMember(rawSnap.run, seen)
+    }
   }
 
   async function handleDiscardPotion(slotIndex: number) {
@@ -701,7 +802,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     void playSe(selectSe('cardDiscard', deckIndex))
     // 応答の状態をそのまま使う（取り直しの 1 往復を省く）。
     if (next) {
-      showCardChanges(cardChangesForOperation('remove', [deckIndex], before, next.run.deck))
+      showCardChanges(cardChangesForOperation('remove', [deckIndex], before, viewOf(next).run.deck))
       setSnap(next)
     } else await refresh()
   }
@@ -710,11 +811,17 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     if (!accountId) return
     await leaveMerchant(accountId)
     setMerchantDismissed(true)
+    advanceToNextMember()
   }
 
   async function handleChooseEvent(choiceIndex: number) {
     if (!accountId) return
-    applyEventResult(await chooseEvent(accountId, choiceIndex))
+    const result = await chooseEvent(accountId, choiceIndex)
+    applyEventResult(result)
+    // 投票のイベントで票を入れた: 結果はまだ出ないので、まだ票を入れていない次の人へ。
+    if (!('outcome' in result) && membersWaitingForVotes(result.run).includes(viewedMemberId)) {
+      advanceToNextMember(result.run)
+    }
   }
 
   async function handleSelectEventCards(deckIndices: number[]) {
@@ -737,14 +844,15 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     selected?: { kind: CardChangeKind; deckIndices: number[] },
   ) {
     if ('outcome' in result) {
-      onRunFinished?.(result, snapRef.current)
+      onRunFinished?.(result, rawSnapRef.current)
     } else {
       // デッキのカードが変わったら画面中央で見せる。選んだ操作なら選んだカード、
       // 選択肢だけで起きた変更（ランダム・全部が対象）なら前後のデッキを比べて推し量る。
       const before = snapRef.current.run.deck
+      const after = viewOf(result).run.deck
       showCardChanges(selected
-        ? cardChangesForOperation(selected.kind, selected.deckIndices, before, result.run.deck)
-        : inferCardChanges(before, result.run.deck))
+        ? cardChangesForOperation(selected.kind, selected.deckIndices, before, after)
+        : inferCardChanges(before, after))
       setSnap(result)
     }
   }
@@ -769,13 +877,13 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     void playSe(selectSe('cardUpgrade', deckIndex))
     // 応答の状態をそのまま使う（取り直しの 1 往復を省く）。
     if (next) {
-      showCardChanges(cardChangesForOperation('upgrade', [deckIndex], before, next.run.deck))
+      showCardChanges(cardChangesForOperation('upgrade', [deckIndex], before, viewOf(next).run.deck))
       setSnap(next)
     } else await refresh()
   }
 
-  function handleCloseEvent() { setEventDismissed(true) }
-  function handleCloseRest() { setRestDismissed(true) }
+  function handleCloseEvent() { setEventDismissed(true); advanceToNextMember() }
+  function handleCloseRest() { setRestDismissed(true); advanceToNextMember() }
 
   const resolved = snap.run.unknownResolutions
   const maxCol = Math.max(1, ...snap.map.nodes.map((n) => n.column))
@@ -832,7 +940,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
           onBattleResolved={(result) => {
             setLivefBattleState(null)
             if ('outcome' in result) {
-              onRunFinished?.(result, snapRef.current)
+              onRunFinished?.(result, rawSnapRef.current)
             } else {
               setSnap(result)
               setRewardDismissed(false)
@@ -855,9 +963,22 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   const liveMaxHp = heroLive?.maxHp ?? snap.run.maxHp
   const livePotions = livefBattleState?.potions ?? snap.run.potions
   const liveRelics = livefBattleState?.ownedRelicIds ?? snap.run.relics
+  const partyTodo = isParty ? membersNeedingAction(rawSnap.run, rewardSeenBy) : []
   return (
+      <CardArtHeroProvider heroId={snap.run.characterId} frameBasics={false}>
       <main className="map-screen">
         {battleShutter}
+        {isParty && (
+          <PartyBar
+            members={rawSnap.run.partyMembers ?? []}
+            names={characterNames}
+            viewedId={viewedMemberId}
+            needingAction={partyTodo}
+            waitingForOthers={membersWaitingForVotes(rawSnap.run)}
+            onSelect={switchMember}
+            disabled={busy}
+          />
+        )}
         <TopBar
           currentHp={liveHp}
           maxHp={liveMaxHp}
@@ -1171,6 +1292,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
         {eventVisible && activeEvent && (
           <EventScreen
             event={activeEvent}
+            votes={isParty ? votesWithNames(rawSnap.run, characterNames) : undefined}
             onChoose={handleChooseEvent}
             onClose={handleCloseEvent}
             onSelectCards={handleSelectEventCards}
@@ -1205,11 +1327,30 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
             }}
             onClose={async () => {
               setActStartRelicDismissed(true)
-              await refresh()
+              const next = await refresh()
+              advanceToNextMember(next?.run)
             }}
           />
         )}
         </div>
       </main>
+      </CardArtHeroProvider>
   )
+}
+
+function characterNamesOf(catalog: CharacterCatalog | null): Record<string, string> {
+  return Object.fromEntries(Object.values(catalog ?? {}).map(character => [character.id, character.name]))
+}
+
+/** 投票のイベントの様子を、選択肢の番号 → 票を入れた人の名前 にする。 */
+function votesWithNames(
+  run: RunSnapshotDto['run'], names: Record<string, string>,
+): Record<number, string[]> {
+  return Object.fromEntries(Object.entries(eventVotesByChoice(run)).map(([choice, memberIds]) => [
+    choice,
+    memberIds.map(memberId => {
+      const characterId = findMember(run, memberId)?.characterId ?? memberId
+      return names[characterId] ?? characterId
+    }),
+  ]))
 }

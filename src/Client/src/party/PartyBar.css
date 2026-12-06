@@ -1,0 +1,82 @@
+/* 複数キャラのランの、メンバーの切り替え。舞台の中に置くので、大きさは --stage-vw / --stage-vh で決める。 */
+.party-bar {
+  position: absolute;
+  top: calc(var(--stage-vh, 1vh) * 8.4);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  gap: calc(var(--stage-vw, 1vw) * 0.6);
+  pointer-events: auto;
+}
+
+.party-bar__member {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--stage-vw, 1vw) * 0.5);
+  padding: calc(var(--stage-vh, 1vh) * 0.5) calc(var(--stage-vw, 1vw) * 0.8);
+  border: 2px solid rgba(214, 190, 140, 0.45);
+  border-radius: calc(var(--stage-vh, 1vh) * 0.8);
+  background: rgba(22, 18, 14, 0.88);
+  color: #efe6d2;
+  font: inherit;
+  font-size: calc(var(--stage-vh, 1vh) * 1.9);
+  cursor: pointer;
+  transition: border-color 120ms, transform 120ms;
+}
+
+.party-bar__member:hover:not(:disabled) {
+  border-color: #f2d98c;
+}
+
+.party-bar__member.is-viewed {
+  border-color: #f2d98c;
+  background: rgba(58, 44, 22, 0.95);
+  transform: translateY(calc(var(--stage-vh, 1vh) * 0.4));
+}
+
+.party-bar__member:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.party-bar__portrait {
+  width: calc(var(--stage-vh, 1vh) * 5);
+  height: calc(var(--stage-vh, 1vh) * 5);
+  object-fit: cover;
+  object-position: top;
+  border-radius: 50%;
+  image-rendering: pixelated;
+}
+
+.party-bar__portrait[data-hd] {
+  image-rendering: auto;
+}
+
+.party-bar__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+}
+
+.party-bar__hp {
+  font-size: calc(var(--stage-vh, 1vh) * 1.6);
+  color: #e58f86;
+}
+
+.party-bar__mark {
+  font-size: calc(var(--stage-vh, 1vh) * 2.2);
+}
+
+.party-bar__member--todo .party-bar__mark {
+  color: #ffb14a;
+}
+
+.party-bar__member--todo {
+  border-color: #ffb14a;
+}
+
+.party-bar__member--done .party-bar__mark {
+  color: #8fd18a;
+}

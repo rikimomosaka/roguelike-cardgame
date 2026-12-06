@@ -72,6 +72,10 @@ export type EventInstanceDto = {
   pendingRelicSelection?: EventRelicSelectionDto | null
   /** 背景画像の ID（省略時はイベント ID）。 */
   backgroundId?: string | null
+  /** パーティで 1 つの答えにそろえるイベントか（戦闘が始まるかもしれない選択肢がある。全員の票がそろうと確定する）。 */
+  sharedDecision?: boolean
+  /** このメンバーが入れた票（選択肢の番号）。 */
+  voteIndex?: number | null
 }
 
 export type AudioSettingsDto = {
