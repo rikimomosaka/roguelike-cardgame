@@ -78,7 +78,24 @@ public sealed record RunStateDto(
 
     /// <summary>今の能力値（キャラの初期値 + レリック + イベントの補正。次の戦闘だけの持ち越しは含めない）。</summary>
     public HeroStatsDto? HeroStats { get; init; }
+
+    /// <summary>ルームのランの時だけ付く（自分の席・ほかの人の在席・行き先の票）。ほかのランでは null。</summary>
+    public RoomRunDto? Room { get; init; }
 }
+
+public sealed record RoomRunSeatDto(string MemberId, string AccountId, bool Connected);
+
+/// <summary>
+/// ルームのランで、ランの状態と一緒に渡す物。<c>MyMemberId</c> は問い合わせた人の席（その人が操作できる唯一のメンバー）。
+/// <c>DestinationVotes</c> はメンバー → 行き先のマス。<c>HostGraceEndsAtUtc</c> はホストが切れている時の、ランが終わる期限。
+/// </summary>
+public sealed record RoomRunDto(
+    string Code,
+    string MyMemberId,
+    string HostAccountId,
+    IReadOnlyList<RoomRunSeatDto> Seats,
+    IReadOnlyDictionary<string, int> DestinationVotes,
+    System.DateTimeOffset? HostGraceEndsAtUtc);
 
 public sealed record HeroStatsDto(int Attack, int Defense, int EnergyPerTurn, int DrawPerTurn);
 

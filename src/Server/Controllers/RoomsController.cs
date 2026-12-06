@@ -19,8 +19,15 @@ public sealed class RoomsController : ControllerBase
 {
     private const string AccountHeader = "X-Account-Id";
     private readonly RoomService _rooms;
+    private readonly RoomPresence _presence;
 
-    public RoomsController(RoomService rooms) => _rooms = rooms;
+    public RoomsController(RoomService rooms, RoomPresence presence)
+    {
+        _rooms = rooms;
+        _presence = presence;
+    }
+
+    private RoomDto Dto(Room room, string accountId) => RoomDto.From(room, accountId, _presence.IsConnected);
 
     public sealed record JoinRequest(string? Code);
     public sealed record CharacterRequest(string? CharacterId);
@@ -38,7 +45,7 @@ public sealed class RoomsController : ControllerBase
     {
         if (!TryEnter(out var accountId, out var error)) return error!;
         var room = _rooms.FindByAccount(accountId);
-        return room is null ? NoContent() : Ok(RoomDto.From(room, accountId));
+        return room is null ? NoContent() : Ok(Dto(room, accountId));
     }
 
     [HttpPost("current/character")]
@@ -56,7 +63,7 @@ public sealed class RoomsController : ControllerBase
         if (!TryEnter(out var accountId, out var error)) return error!;
         try
         {
-            return Ok(RoomDto.From(await _rooms.StartAsync(accountId, ct), accountId));
+            return Ok(Dto(await _rooms.StartAsync(accountId, ct), accountId));
         }
         catch (RoomException ex)
         {
@@ -84,7 +91,7 @@ public sealed class RoomsController : ControllerBase
         if (!TryEnter(out var accountId, out var error)) return error!;
         try
         {
-            return Ok(RoomDto.From(action(accountId), accountId));
+            return Ok(Dto(action(accountId), accountId));
         }
         catch (RoomException ex)
         {

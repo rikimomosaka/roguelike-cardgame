@@ -134,6 +134,15 @@ public sealed class EventController : ControllerBase
                     s.RngSeed, s.CurrentAct, s.CurrentNodeId, RunRngPurpose.EventChoice, vote));
                 updated = PartyNodeFlow.VoteEventChoice(loaded!, memberId, vote, _data, voteRng);
             }
+            else if (sharedVoteChoice is { } pick && Services.Rooms.RunAccess.Of(HttpContext) is not null
+                && PartyNodeFlow.IsParty(loaded!) && s.ActiveEvent.ChosenIndex is null)
+            {
+                // ルームのラン: 各自の選択は仮に入れておき、その場にいる全員が選び終えた時に一斉に確定する。
+                int step = s.ActiveEvent.Message is { } message ? StableHash(message) : 0;
+                var pickRng = new SystemRng(RunRngSeed.Derive(
+                    s.RngSeed, s.CurrentAct, s.CurrentNodeId, RunRngPurpose.EventChoice, pick ^ step));
+                updated = PartyNodeFlow.PickEventChoice(loaded!, memberId, pick, _data, pickRng);
+            }
             else
             {
                 updated = RunMemberScope.Leave(apply(s, ct), memberId);

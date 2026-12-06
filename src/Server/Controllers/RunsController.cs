@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Immutable;
 using System.Linq;
@@ -169,6 +170,29 @@ public sealed class RunsController : ControllerBase
         if (state is null || state.Progress != RunProgress.InProgress)
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "進行中のランがありません。");
 
+        // ルームのラン: マスを押すのは「行き先の票」。その場にいる人間の全員が同じマスを選んだ時だけ進む。
+        int targetNodeId = body.NodeId;
+        if (Services.Rooms.RunAccess.Of(HttpContext) is { } access)
+        {
+            if (state.ActiveBattle is not null)
+                return Problem(statusCode: StatusCodes.Status409Conflict, title: "戦闘中は移動できません。");
+            if (PartyNodeFlow.UnsettledMemberIds(state).Contains(access.SeatMemberId))
+                return Problem(statusCode: StatusCodes.Status409Conflict, title: "まだ選んでいない物があるため、行き先を選べません。");
+            var voteMap = _runStart.RehydrateMap(state.RngSeed, state.CurrentAct);
+            if (!voteMap.GetNode(state.CurrentNodeId).OutgoingNodeIds.Contains(body.NodeId))
+                return Problem(statusCode: StatusCodes.Status400BadRequest, title: "そのマスへは進めません。");
+
+            var rooms = HttpContext.RequestServices.GetRequiredService<Services.Rooms.RoomService>();
+            var presence = HttpContext.RequestServices.GetRequiredService<Services.Rooms.RoomPresence>();
+            var votes = rooms.ToggleDestinationVote(access.Room.Code, access.SeatMemberId, body.NodeId);
+            int? decided = PartyDestinationVote.Decide(state, votes);
+            // ホストが居ない間は進めない（戻るのを待つ）。
+            if (decided is null || !rooms.IsHostPresent(access.Room, presence))
+                return Ok(RunSnapshotDtoMapper.From(state, voteMap, _data));
+            rooms.ClearDestinationVotes(access.Room.Code);
+            targetNodeId = decided.Value;
+        }
+
         if (state.ActiveBattle is null && PartyNodeFlow.IsParty(state)
             && PartyNodeFlow.UnsettledMemberIds(state) is { IsEmpty: false } unsettled)
             return Problem(statusCode: StatusCodes.Status409Conflict,
@@ -187,7 +211,7 @@ public sealed class RunsController : ControllerBase
             // 不在で CPU が代わっているメンバーの「必ず選ぶ物」は、進む時にランダムで選ぶ（1 人のランでは何も引かない）。
             var absentRng = new SystemRng(RunRngSeed.Derive(
                 state.RngSeed, state.CurrentAct, state.CurrentNodeId, RunRngPurpose.AbsentMemberChoice));
-            advanced = RunActions.SelectNextNode(state, map, body.NodeId, _data, absentRng);
+            advanced = RunActions.SelectNextNode(state, map, targetNodeId, _data, absentRng);
         }
         catch (ArgumentException ex)
         {
@@ -198,7 +222,7 @@ public sealed class RunsController : ControllerBase
             return Problem(statusCode: StatusCodes.Status409Conflict, title: ex.Message);
         }
 
-        var node = map.GetNode(body.NodeId);
+        var node = map.GetNode(targetNodeId);
         TileKind actualKind;
         if (advanced.UnknownResolutions.TryGetValue(node.Id, out var cachedKind))
         {

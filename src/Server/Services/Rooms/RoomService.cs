@@ -28,6 +28,8 @@ public sealed class RoomService
     private readonly object _gate = new();
     private readonly Dictionary<string, Room> _rooms = new(StringComparer.Ordinal);
     private readonly HashSet<string> _starting = new(StringComparer.Ordinal);
+    // 行き先の票（ルーム番号 → メンバー → マス）。メモリだけ（サーバーを再起動したら入れ直す）。
+    private readonly Dictionary<string, Dictionary<string, int>> _votes = new(StringComparer.Ordinal);
     private readonly RoomOptions _options;
     private readonly string _dir;
     private readonly Func<DataCatalog> _catalog;
@@ -261,6 +263,46 @@ public sealed class RoomService
         Closed?.Invoke(room, reason);
     }
 
+    /// <summary>ホストがその場にいるか（つながっている、または切れてから瞬断の猶予の内）。</summary>
+    public bool IsHostPresent(Room room, RoomPresence presence) =>
+        presence.IsPresent(room.HostAccountId, _options.DisconnectGraceSeconds);
+
+    /// <summary>ホストが居ない時の、ランが終わる期限。居れば null。</summary>
+    public DateTimeOffset? HostGraceEndsAt(Room room, RoomPresence presence)
+    {
+        if (room.Phase != RoomPhase.InRun || IsHostPresent(room, presence)) return null;
+        return presence.AwaySince(room.HostAccountId)?.AddSeconds(_options.HostGraceSeconds);
+    }
+
+    /// <summary>行き先の票（メンバー → マス）。</summary>
+    public ImmutableDictionary<string, int> DestinationVotes(string code)
+    {
+        lock (_gate)
+        {
+            return _votes.TryGetValue(code ?? string.Empty, out var votes)
+                ? votes.ToImmutableDictionary(StringComparer.Ordinal)
+                : ImmutableDictionary<string, int>.Empty;
+        }
+    }
+
+    /// <summary>行き先に票を入れる。同じマスをもう一度入れると取り消し。別のマスなら入れ替え。</summary>
+    public ImmutableDictionary<string, int> ToggleDestinationVote(string code, string memberId, int nodeId)
+    {
+        lock (_gate)
+        {
+            if (!_votes.TryGetValue(code, out var votes))
+                _votes[code] = votes = new Dictionary<string, int>(StringComparer.Ordinal);
+            if (votes.TryGetValue(memberId, out int current) && current == nodeId) votes.Remove(memberId);
+            else votes[memberId] = nodeId;
+            return votes.ToImmutableDictionary(StringComparer.Ordinal);
+        }
+    }
+
+    public void ClearDestinationVotes(string code)
+    {
+        lock (_gate) _votes.Remove(code ?? string.Empty);
+    }
+
     /// <summary>メモリのルームを全部忘れる（テスト用。ファイルは消さない）。</summary>
     public void Clear()
     {
@@ -268,6 +310,7 @@ public sealed class RoomService
         {
             _rooms.Clear();
             _starting.Clear();
+            _votes.Clear();
         }
     }
 
@@ -323,6 +366,7 @@ public sealed class RoomService
     private void Remove(string code)
     {
         _rooms.Remove(code);
+        _votes.Remove(code);
         string path = PathFor(code);
         if (File.Exists(path)) File.Delete(path);
     }

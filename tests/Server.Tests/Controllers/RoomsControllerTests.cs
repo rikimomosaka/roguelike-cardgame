@@ -67,7 +67,6 @@ public sealed class RoomsControllerTests : IClassFixture<TempDataFactory>
         var seats = seen.GetProperty("seats").EnumerateArray().ToArray();
         Assert.Equal(new[] { "default", "striker_shion" }, seats.Select(s => s.GetProperty("characterId").GetString()));
         Assert.Equal(new[] { "room-host-a", "room-guest-a" }, seats.Select(s => s.GetProperty("accountId").GetString()));
-        Assert.All(seats, s => Assert.True(s.GetProperty("connected").GetBoolean()));
     }
 
     [Fact]

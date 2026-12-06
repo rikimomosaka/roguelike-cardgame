@@ -84,6 +84,7 @@ internal sealed class RoomRun
         {
             // 層の最初のレリック選択は、このテストの関心の外なので済ませた事にする。
             await run.ChangeAsync(state => ForAll(state, m => m with { ActiveActStartRelicChoice = null }));
+            await BattleTestHelpers.MarkActStartResolvedForTestAsync(app.Services, run.RunKey);
         }
         return run;
     }

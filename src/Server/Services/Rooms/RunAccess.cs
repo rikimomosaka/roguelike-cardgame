@@ -93,8 +93,41 @@ public static class RunAccess
 /// ルームのランの戦闘のコマンド: 要求の <c>ParticipantId</c> を自分の席にそろえる。
 /// 付いていなければ席を補い、ほかの人の席なら 403。ルームでない要求には何もしない。
 /// </summary>
-public sealed class RoomSeatParticipantFilter : IActionFilter
+public sealed class RoomSeatParticipantFilter : IActionFilter, IResultFilter
 {
+    /// <summary>ルームのランの応答: ランの状態に、席・在席・行き先の票を添える（応答を作る全部の API に効く）。</summary>
+    public void OnResultExecuting(ResultExecutingContext context)
+    {
+        var access = RunAccess.Of(context.HttpContext);
+        if (access is null
+            || context.Result is not ObjectResult { Value: Dtos.RunSnapshotDto snapshot } result)
+            return;
+        var services = context.HttpContext.RequestServices;
+        var rooms = (RoomService)services.GetService(typeof(RoomService))!;
+        var presence = (RoomPresence)services.GetService(typeof(RoomPresence))!;
+        var room = rooms.FindByCode(access.Room.Code) ?? access.Room;
+        result.Value = snapshot with
+        {
+            Run = snapshot.Run with
+            {
+                Room = new Dtos.RoomRunDto(
+                    room.Code,
+                    access.SeatMemberId,
+                    room.HostAccountId,
+                    room.Seats
+                        .Select(seat => new Dtos.RoomRunSeatDto(
+                            seat.MemberId, seat.AccountId, presence.IsConnected(seat.AccountId)))
+                        .ToList(),
+                    rooms.DestinationVotes(room.Code),
+                    rooms.HostGraceEndsAt(room, presence)),
+            },
+        };
+    }
+
+    public void OnResultExecuted(ResultExecutedContext context)
+    {
+    }
+
     public void OnActionExecuting(ActionExecutingContext context)
     {
         var access = RunAccess.Of(context.HttpContext);

@@ -76,6 +76,9 @@ builder.Services.AddSingleton<RunStartService>(sp =>
 });
 builder.Services.AddSingleton<BattleSessionStore>();
 builder.Services.AddSingleton<RunFinisher>();
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<RoomPresence>(_ => new RoomPresence());
+builder.Services.AddSingleton<RoomNotifier>();
 
 // ルームで集まる協力プレイ（設定 Rooms）。
 builder.Services.Configure<RoomOptions>(builder.Configuration.GetSection(RoomOptions.SectionName));
@@ -236,6 +239,9 @@ app.Use(async (context, next) =>
         await Results.Problem(statusCode: refusal.Status, title: refusal.Title).ExecuteAsync(context);
         return;
     }
+    var roomAccess = RunAccess.Of(context);
+    if (roomAccess is not null)
+        context.RequestServices.GetRequiredService<RoomPresence>().Touch(account.Id);
 
     if (!isApiMutation)
     {
@@ -248,7 +254,28 @@ app.Use(async (context, next) =>
     await using var commandLock = await sessions.AcquireCommandLockAsync(
         RunAccess.RunKeyOf(context, account.Id), context.RequestAborted);
     await next();
+
+    // ルームのランへの変更が成功したら、同じルームの全員へ「変わった」と知らせる（画面は取り直す）。
+    if (roomAccess is not null && context.Response.StatusCode is >= 200 and < 300)
+        await context.RequestServices.GetRequiredService<RoomNotifier>()
+            .AfterRunMutationAsync(roomAccess, request.Path);
 });
+
+// ルームのハブ: 席にいる本人だけがつなげる。
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments(new PathString(RoguelikeCardGame.Server.Hubs.RoomHub.Path))
+        && await RoguelikeCardGame.Server.Hubs.RoomHub.AuthorizeAsync(context) is { } refused)
+    {
+        context.Response.StatusCode = refused;
+        return;
+    }
+    await next();
+});
+
+// ルームの知らせを、起動時からつないでおく（ルームの変化 → ハブ）。
+app.Services.GetRequiredService<RoomNotifier>();
+app.MapHub<RoguelikeCardGame.Server.Hubs.RoomHub>(RoguelikeCardGame.Server.Hubs.RoomHub.Path);
 
 app.MapControllers();
 
