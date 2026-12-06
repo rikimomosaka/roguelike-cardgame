@@ -79,7 +79,9 @@ public static class BattleCpuPlanningCoordinator
         // are handled recursively immediately after their creating card.
         var initialCpuIds = BattleParticipantAccess.EffectiveParticipants(current)
             .Where(IsUnreadyCpu)
-            .OrderBy(participant => GetActorSlot(current, participant))
+            // 召喚（スロット順）→ CPU が動かす主人公（スロット順）。
+            .OrderBy(participant => IsHeroParticipant(current, participant) ? 1 : 0)
+            .ThenBy(participant => GetActorSlot(current, participant))
             .Select(participant => participant.ParticipantId)
             .ToArray();
 
@@ -540,6 +542,14 @@ public static class BattleCpuPlanningCoordinator
         .OrderBy(item => item.Slot)
         .ThenBy(item => item.Index)
         .Select(item => item.ParticipantId);
+
+    internal static bool IsHeroActor(CombatActor actor) =>
+        string.Equals(actor.DefinitionId, "hero", StringComparison.Ordinal);
+
+    private static bool IsHeroParticipant(BattleState state, BattleParticipantState participant) =>
+        state.Allies.Any(actor =>
+            IsHeroActor(actor)
+            && string.Equals(actor.InstanceId, participant.ActorInstanceId, StringComparison.Ordinal));
 
     private static int GetActorSlot(
         BattleState state,

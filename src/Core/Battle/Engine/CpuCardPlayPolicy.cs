@@ -38,11 +38,24 @@ public static class CpuCardPlayPolicy
         if (actor is null || !actor.IsAlive)
             return null;
 
-        if (!catalog.TryGetUnit(participant.CharacterId, out var unit)
-            || !unit.IsCardControlled
-            || !string.Equals(
+        // CPU が動かす主人公（不在のメンバー・CPU に任せたキャラ）: 召喚と同じ選び方で、カードごとの優先度は無し。
+        // ポーション・戦技・奥義は使わない（人間の判断に残す）。
+        IReadOnlyDictionary<string, int> priorities;
+        if (BattleCpuPlanningCoordinator.IsHeroActor(actor))
+        {
+            priorities = new Dictionary<string, int>(StringComparer.Ordinal);
+        }
+        else if (catalog.TryGetUnit(participant.CharacterId, out var unit)
+            && unit.IsCardControlled
+            && string.Equals(
                 unit.AiProfileId, UnitAiProfileIds.LowCostCombo, StringComparison.Ordinal))
+        {
+            priorities = BuildPriorities(unit.EffectiveDeck);
+        }
+        else
+        {
             return null;
+        }
 
         var projected = BattleParticipantAccess.ProjectToRoot(state, participantId);
         int? allyTarget = IndexOfActor(projected.Allies, actor.InstanceId);
@@ -50,7 +63,7 @@ public static class CpuCardPlayPolicy
             projected,
             participant.ParticipantId,
             actor,
-            BuildPriorities(unit.EffectiveDeck),
+            priorities,
             catalog,
             selectTargets: true,
             allyTarget);
