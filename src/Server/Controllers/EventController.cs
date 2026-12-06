@@ -45,7 +45,7 @@ public sealed class EventController : ControllerBase
     public async Task<IActionResult> GetCurrent(CancellationToken ct)
     {
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
         var s = RunMemberScope.Enter(
@@ -111,7 +111,7 @@ public sealed class EventController : ControllerBase
         System.Func<RunState, CancellationToken, RunState> apply, CancellationToken ct, int? sharedVoteChoice = null)
     {
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
         var loaded = await _saves.TryLoadAsync(accountId, ct);
@@ -157,11 +157,7 @@ public sealed class EventController : ControllerBase
         {
             var finished = ActTransition.FinishRun(updated, RunProgress.GameOver);
             var defeatedMap = _runStart.RehydrateMap(finished.RngSeed, finished.CurrentAct);
-            var record = RunHistoryBuilder.From(
-                accountId, finished, defeatedMap, RunProgress.GameOver);
-            record = await _history.AppendAsync(accountId, record, ct);
-            await _bestiary.MergeAsync(accountId, record, ct);
-            await _saves.DeleteAsync(accountId, ct);
+            var record = await RunFinisher.FinishAsync(HttpContext, accountId, finished, defeatedMap, RunProgress.GameOver, ct);
             return Ok(RunSnapshotDtoMapper.ToResultDto(record));
         }
 
@@ -202,7 +198,8 @@ public sealed class EventController : ControllerBase
             error = Problem(statusCode: StatusCodes.Status400BadRequest, title: ex.Message);
             return false;
         }
-        accountId = candidate;
+        // ルームのランでは、ホストの別枠が保存先になる。
+        accountId = Services.Rooms.RunAccess.RunKeyOf(HttpContext, candidate);
         return true;
     }
 }

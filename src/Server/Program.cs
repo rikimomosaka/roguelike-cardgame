@@ -12,7 +12,7 @@ using RoguelikeCardGame.Server.Services.Rooms;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers()
+builder.Services.AddControllers(options => options.Filters.Add<RoomSeatParticipantFilter>())
     .AddJsonOptions(opts =>
     {
         opts.JsonSerializerOptions.Converters.Add(
@@ -75,6 +75,7 @@ builder.Services.AddSingleton<RunStartService>(sp =>
         mapConfigSource: () => provider.CurrentMapConfig);
 });
 builder.Services.AddSingleton<BattleSessionStore>();
+builder.Services.AddSingleton<RunFinisher>();
 
 // ルームで集まる協力プレイ（設定 Rooms）。
 builder.Services.Configure<RoomOptions>(builder.Configuration.GetSection(RoomOptions.SectionName));
@@ -226,6 +227,16 @@ app.Use(async (context, next) =>
     // spelling so Alice/alice behaves identically on Linux and Windows.
     request.Headers["X-Account-Id"] = account.Id;
 
+    // ルームのラン（X-Run-Slot: room）: 要求した人の席から、保存先（ホストの別枠）とメンバーを決める。
+    // 席が無い・ほかの人のキャラを操作しようとした・ホストだけの操作は、ここで断る。
+    var roomRefusal = RunAccess.TryEnter(
+        context, account.Id, context.RequestServices.GetRequiredService<RoomService>());
+    if (roomRefusal is { } refusal)
+    {
+        await Results.Problem(statusCode: refusal.Status, title: refusal.Title).ExecuteAsync(context);
+        return;
+    }
+
     if (!isApiMutation)
     {
         await next();
@@ -233,8 +244,9 @@ app.Use(async (context, next) =>
     }
 
     var sessions = context.RequestServices.GetRequiredService<BattleSessionStore>();
+    // 同じランへの変更は 1 本に並べる。ルームのランは、席の全員が同じ保存先で並ぶ。
     await using var commandLock = await sessions.AcquireCommandLockAsync(
-        account.Id, context.RequestAborted);
+        RunAccess.RunKeyOf(context, account.Id), context.RequestAborted);
     await next();
 });
 

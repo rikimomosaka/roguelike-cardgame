@@ -914,11 +914,7 @@ public sealed class BattleController : ControllerBase
         {
             var finished = ActTransition.FinishRun(afterFinalize, RunProgress.Cleared);
             var clearMap = _runStart.RehydrateMap(finished.RngSeed, finished.CurrentAct);
-            var rec = RunHistoryBuilder.From(accountId, finished, clearMap,
-                RunProgress.Cleared);
-            rec = await _history.AppendAsync(accountId, rec, ct);
-            await _bestiary.MergeAsync(accountId, rec, ct);
-            await _saves.DeleteAsync(accountId, ct);
+            var rec = await RunFinisher.FinishAsync(HttpContext, accountId, finished, clearMap, RunProgress.Cleared, ct);
             return Ok(RunSnapshotDtoMapper.ToResultDto(rec));
         }
 
@@ -958,11 +954,7 @@ public sealed class BattleController : ControllerBase
         string accountId, RunState afterFinalize, CancellationToken ct)
     {
         var defeatedMap = _runStart.RehydrateMap(afterFinalize.RngSeed, afterFinalize.CurrentAct);
-        var rec = RunHistoryBuilder.From(accountId, afterFinalize, defeatedMap,
-            RunProgress.GameOver);
-        rec = await _history.AppendAsync(accountId, rec, ct);
-        await _bestiary.MergeAsync(accountId, rec, ct);
-        await _saves.DeleteAsync(accountId, ct);
+        var rec = await RunFinisher.FinishAsync(HttpContext, accountId, afterFinalize, defeatedMap, RunProgress.GameOver, ct);
         return Ok(RunSnapshotDtoMapper.ToResultDto(rec));
     }
 
@@ -974,7 +966,7 @@ public sealed class BattleController : ControllerBase
     {
         if (!TryGetAccountId(out var accountId, out var err))
             return (string.Empty, err);
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return (string.Empty, Problem(statusCode: StatusCodes.Status404NotFound,
                 title: $"アカウントが見つかりません: {accountId}"));
         // チュートリアル中は別の保存先（セーブ・戦闘セッションとも）を使う。
@@ -1004,7 +996,8 @@ public sealed class BattleController : ControllerBase
             err = Problem(statusCode: StatusCodes.Status400BadRequest, title: ex.Message);
             return false;
         }
-        accountId = candidate;
+        // ルームのランでは、ホストの別枠が保存先になる。
+        accountId = Services.Rooms.RunAccess.RunKeyOf(HttpContext, candidate);
         return true;
     }
 

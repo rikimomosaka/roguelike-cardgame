@@ -54,7 +54,7 @@ public sealed class RunsController : ControllerBase
     public async Task<IActionResult> GetCurrent(CancellationToken ct)
     {
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
         var state = await _saves.TryLoadAsync(accountId, ct);
@@ -72,7 +72,7 @@ public sealed class RunsController : ControllerBase
         CancellationToken ct)
     {
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
         var characterIds = body?.CharacterIds is null
@@ -145,7 +145,7 @@ public sealed class RunsController : ControllerBase
         if (!_playtest.Enabled) return NotFound();
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
         if (!_playtest.IsAvailableTo(accountId)) return NotFound();
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
         if (!_data.Characters.ContainsKey(_playtest.CharacterId))
             return Problem(
@@ -162,7 +162,7 @@ public sealed class RunsController : ControllerBase
     {
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
         if (body is null) return BadRequest();
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
         var state = await _saves.TryLoadAsync(accountId, ct);
@@ -239,7 +239,7 @@ public sealed class RunsController : ControllerBase
     public async Task<IActionResult> PostBattleWin([FromBody] BattleWinRequestDto body, CancellationToken ct)
     {
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
         // 実 BattleEngine の session は /battle/finalize だけで確定する。
@@ -267,10 +267,7 @@ public sealed class RunsController : ControllerBase
                 PlaySeconds = afterWin.PlaySeconds + elapsed,
             }, RunProgress.Cleared);
             var clearMap = _runStart.RehydrateMap(finished.RngSeed, finished.CurrentAct);
-            var rec = RunHistoryBuilder.From(accountId, finished, clearMap, RunProgress.Cleared);
-            rec = await _history.AppendAsync(accountId, rec, ct);
-            await _bestiary.MergeAsync(accountId, rec, ct);
-            await _saves.DeleteAsync(accountId, ct);
+            var rec = await RunFinisher.FinishAsync(HttpContext, accountId, finished, clearMap, RunProgress.Cleared, ct);
             return Ok(RunSnapshotDtoMapper.ToResultDto(rec));
         }
 
@@ -319,7 +316,7 @@ public sealed class RunsController : ControllerBase
     private async Task<IActionResult> ApplyReward(Func<RunState, RunState> action, CancellationToken ct)
     {
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
         var s = RunMemberScope.Enter(
@@ -351,7 +348,7 @@ public sealed class RunsController : ControllerBase
             return Problem(statusCode: StatusCodes.Status400BadRequest,
                 title: "cardId と skip のうち片方のみ指定してください。");
 
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
         var s = RunMemberScope.Enter(
@@ -381,7 +378,7 @@ public sealed class RunsController : ControllerBase
     public async Task<IActionResult> PostRewardProceed([FromBody] RewardProceedRequestDto body, CancellationToken ct)
     {
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
         var s = RunMemberScope.Enter(
@@ -452,7 +449,7 @@ public sealed class RunsController : ControllerBase
     public async Task<IActionResult> PostRewardClaimRelic(CancellationToken ct)
     {
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
         var s = RunMemberScope.Enter(
@@ -479,7 +476,7 @@ public sealed class RunsController : ControllerBase
     public async Task<IActionResult> PostRerollCardChoices(CancellationToken ct)
     {
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
         var s = RunMemberScope.Enter(
@@ -538,7 +535,7 @@ public sealed class RunsController : ControllerBase
     {
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
         if (body is null) return BadRequest();
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
         var s = RunMemberScope.Enter(
@@ -566,7 +563,7 @@ public sealed class RunsController : ControllerBase
     {
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
         if (body is null) return BadRequest();
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
         var state = RunMemberScope.Enter(
@@ -599,7 +596,7 @@ public sealed class RunsController : ControllerBase
     public async Task<IActionResult> PostAbandon([FromBody] HeartbeatRequestDto body, CancellationToken ct)
     {
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
         var state = await _saves.TryLoadAsync(accountId, ct);
@@ -612,10 +609,7 @@ public sealed class RunsController : ControllerBase
             PlaySeconds = state.PlaySeconds + elapsed,
         }, RunProgress.Abandoned);
         var abandonMap = _runStart.RehydrateMap(finished.RngSeed, finished.CurrentAct);
-        var rec = RunHistoryBuilder.From(accountId, finished, abandonMap, RunProgress.Abandoned);
-        rec = await _history.AppendAsync(accountId, rec, ct);
-        await _bestiary.MergeAsync(accountId, rec, ct);
-        await _saves.DeleteAsync(accountId, ct);
+        var rec = await RunFinisher.FinishAsync(HttpContext, accountId, finished, abandonMap, RunProgress.Abandoned, ct);
         _sessions.Remove(accountId);   // 永続化成功後に戦闘 session を cleanup
         return Ok(RunSnapshotDtoMapper.ToResultDto(rec));
     }
@@ -625,7 +619,7 @@ public sealed class RunsController : ControllerBase
     {
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
         if (body is null) return BadRequest();
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
         var state = await _saves.TryLoadAsync(accountId, ct);
@@ -659,7 +653,8 @@ public sealed class RunsController : ControllerBase
             error = Problem(statusCode: StatusCodes.Status400BadRequest, title: ex.Message);
             return false;
         }
-        accountId = candidate;
+        // ルームのランでは、ホストの別枠が保存先になる。
+        accountId = Services.Rooms.RunAccess.RunKeyOf(HttpContext, candidate);
         return true;
     }
 }

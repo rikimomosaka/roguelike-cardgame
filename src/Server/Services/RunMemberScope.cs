@@ -25,6 +25,8 @@ public static class RunMemberScope
     {
         ArgumentNullException.ThrowIfNull(request);
         string? requested = request.Query.TryGetValue(QueryKey, out var values) ? values.ToString() : null;
+        // ルームのランでは、メンバーは要求した人の席で決まる（要求では選べない）。
+        if (Rooms.RunAccess.Of(request.HttpContext) is { } access) requested = access.SeatMemberId;
         error = null;
         if (run is null)
         {

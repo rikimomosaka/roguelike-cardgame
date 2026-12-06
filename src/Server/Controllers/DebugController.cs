@@ -35,7 +35,7 @@ public sealed class DebugController : ControllerBase
         if (!_env.IsDevelopment()) return NotFound();
         if (body is null || body.Amount <= 0) return BadRequest();
         if (!TryAcc(out var accountId, out var err)) return err!;
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: "アカウントなし");
 
         var s = await _saves.TryLoadAsync(accountId, ct);
@@ -47,10 +47,7 @@ public sealed class DebugController : ControllerBase
         {
             var finished = ActTransition.FinishRun(damaged, RunProgress.GameOver);
             var goMap = _runStart.RehydrateMap(finished.RngSeed, finished.CurrentAct);
-            var rec = RunHistoryBuilder.From(accountId, finished, goMap, RunProgress.GameOver);
-            await _history.AppendAsync(accountId, rec, ct);
-            await _bestiary.MergeAsync(accountId, rec, ct);
-            await _saves.DeleteAsync(accountId, ct);
+            var rec = await RunFinisher.FinishAsync(HttpContext, accountId, finished, goMap, RunProgress.GameOver, ct);
             return Ok(RunSnapshotDtoMapper.ToResultDto(rec));
         }
 
@@ -70,7 +67,7 @@ public sealed class DebugController : ControllerBase
         if (!_env.IsDevelopment()) return NotFound();
         if (body is null || string.IsNullOrWhiteSpace(body.EventId)) return BadRequest();
         if (!TryAcc(out var accountId, out var err)) return err!;
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: "アカウントなし");
         if (!_data.Events.TryGetValue(body.EventId, out var definition))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"イベントなし: {body.EventId}");
@@ -122,6 +119,7 @@ public sealed class DebugController : ControllerBase
         id = raw.ToString();
         try { AccountIdValidator.Validate(id); }
         catch (ArgumentException ex) { err = Problem(statusCode: 400, title: ex.Message); return false; }
+        id = Services.Rooms.RunAccess.RunKeyOf(HttpContext, id);
         return true;
     }
 }

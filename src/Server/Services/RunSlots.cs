@@ -28,6 +28,8 @@ public static class RunSlots
     {
         key = accountId;
         if (string.IsNullOrEmpty(slot)) return true;
+        // ルームのラン: accountId は、もう席から決めた保存先になっている（Services.Rooms.RunAccess）。
+        if (string.Equals(slot, Room, StringComparison.Ordinal)) return true;
         if (string.Equals(slot, Tutorial, StringComparison.Ordinal))
         {
             key = TutorialKey(accountId);

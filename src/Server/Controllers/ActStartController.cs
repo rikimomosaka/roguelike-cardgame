@@ -37,7 +37,7 @@ public sealed class ActStartController : ControllerBase
     public async Task<IActionResult> Enter(CancellationToken ct)
     {
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
         var s = await _saves.TryLoadAsync(accountId, ct);
@@ -78,7 +78,7 @@ public sealed class ActStartController : ControllerBase
     {
         if (body is null || string.IsNullOrEmpty(body.RelicId)) return BadRequest();
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
-        if (!await _accounts.ExistsAsync(accountId, ct))
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
             return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
 
         var s = RunMemberScope.Enter(
@@ -127,7 +127,8 @@ public sealed class ActStartController : ControllerBase
             error = Problem(statusCode: StatusCodes.Status400BadRequest, title: ex.Message);
             return false;
         }
-        accountId = candidate;
+        // ルームのランでは、ホストの別枠が保存先になる。
+        accountId = Services.Rooms.RunAccess.RunKeyOf(HttpContext, candidate);
         return true;
     }
 }
