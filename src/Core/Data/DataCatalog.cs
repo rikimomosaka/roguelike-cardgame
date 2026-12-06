@@ -34,6 +34,9 @@ public sealed record DataCatalog(
     IReadOnlyDictionary<string, UnitDefinition>? Units = null,   // 10.2.D: 召喚キャラ
     UnknownResolutionConfig? UnknownConfig = null)  // Phase 10.6.B T8: lazy Unknown resolve 用
 {
+    /// <summary>人数による敵の補正。データを渡さなかった時は補正なし。</summary>
+    public PartyScaling PartyScaling { get; init; } = PartyScaling.None;
+
     public static DataCatalog LoadFromStrings(
         IEnumerable<string> cards,
         IEnumerable<string> relics,
@@ -46,7 +49,8 @@ public sealed record DataCatalog(
         IEnumerable<string>? actStartRelicPools = null,
         string? merchantPricesJson = null,
         IEnumerable<string>? units = null,
-        UnknownResolutionConfig? unknownConfig = null)
+        UnknownResolutionConfig? unknownConfig = null,
+        string? partyScalingJson = null)
     {
         var cardMap = new Dictionary<string, CardDefinition>();
         foreach (var json in cards)
@@ -171,7 +175,10 @@ public sealed record DataCatalog(
             }
         }
 
-        return new DataCatalog(cardMap, relicMap, potionMap, enemyMap, encMap, rtMap, chMap, eventMap, mp, pools, unitMap, unknownConfig);
+        return new DataCatalog(cardMap, relicMap, potionMap, enemyMap, encMap, rtMap, chMap, eventMap, mp, pools, unitMap, unknownConfig)
+        {
+            PartyScaling = partyScalingJson is null ? PartyScaling.None : PartyScaling.Parse(partyScalingJson),
+        };
     }
 
     public bool TryGetCard(string id, [MaybeNullWhen(false)] out CardDefinition def) => Cards.TryGetValue(id, out def);

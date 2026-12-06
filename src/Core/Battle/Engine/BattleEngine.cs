@@ -57,13 +57,19 @@ public static partial class BattleEngine
                 guestRuns[i], guestMembers[i].SlotIndex, catalog, startBonuses));
 
         // 2. 敵 CombatActor 生成
+        int enemyHpScalePercent = catalog.PartyScaling.EnemyHpPercentFor(members.Length);
+        int enemyBlockScalePercent = catalog.PartyScaling.EnemyBlockPercentFor(members.Length);
         var enemiesBuilder = ImmutableArray.CreateBuilder<CombatActor>();
         for (int i = 0; i < encounter.EnemyIds.Count; i++)
         {
             var eid = encounter.EnemyIds[i];
             if (!catalog.TryGetEnemy(eid, out var def))
                 throw new System.InvalidOperationException($"enemy '{eid}' not found in catalog");
-            int enemyHp = Math.Max(1, def.Hp * startBonuses.EnemyHpPercent / 100);
+            // 1 人の時は今までどおり（イベントの補正だけ・切り捨て）。2 人以上は人数の補正も掛け、最後に 1 回だけ切り上げる。
+            int enemyHp = enemyHpScalePercent == 100
+                ? Math.Max(1, def.Hp * startBonuses.EnemyHpPercent / 100)
+                : (int)Math.Max(1, Math.Min(int.MaxValue,
+                    ((long)def.Hp * startBonuses.EnemyHpPercent * enemyHpScalePercent + 9999) / 10000));
             enemiesBuilder.Add(new CombatActor(
                 InstanceId: $"enemy_inst_{i}", DefinitionId: eid,
                 Side: ActorSide.Enemy, SlotIndex: i,
@@ -124,6 +130,8 @@ public static partial class BattleEngine
             CardUsesThisTurn = ImmutableDictionary<string, int>.Empty,
             PotionUsesThisTurn = ImmutableDictionary<string, int>.Empty,
             CharacterId = run.CharacterId,
+            EnemyHpScalePercent = enemyHpScalePercent,
+            EnemyBlockScalePercent = enemyBlockScalePercent,
         };
 
         // パーティ（2 人以上）: ターン 1 の開始処理の前に全員の参加者を作る。

@@ -132,12 +132,27 @@ internal static class EffectApplier
             : resolved with { AmountSource = null };
     }
 
-    /// <summary>敵の予約実行時・予告投影時に、能力値参照 AmountSource を有効値で確定させる。</summary>
+    /// <summary>
+    /// 敵の予約実行時・予告投影時に、能力値参照 AmountSource を有効値で確定させる。
+    /// 敵のブロックには、ここで人数による補正（<see cref="BattleState.EnemyBlockScalePercent"/>）も掛ける。
+    /// 予告と実行が同じここを通るので、頭上に出る値と実際に得る値がそろう。
+    /// </summary>
     internal static CardEffect ResolveActorStatAtExecution(
         CardEffect effect, BattleState state, CombatActor caster)
-        => AmountSourceEvaluator.IsActorStatSource(effect.AmountSource)
+    {
+        var resolved = AmountSourceEvaluator.IsActorStatSource(effect.AmountSource)
             ? ResolveAmount(effect, state, caster) with { AmountSource = null }
             : effect;
+        if (caster.Side != ActorSide.Enemy
+            || resolved.Action != "block"
+            || state.EnemyBlockScalePercent == 100
+            || !string.IsNullOrEmpty(resolved.AmountSource))
+            return resolved;
+        return resolved with
+        {
+            Amount = Data.PartyScaling.Apply(resolved.Amount, state.EnemyBlockScalePercent),
+        };
+    }
 
     private static CardEffect ResolveAmount(
         CardEffect effect, BattleState state, CombatActor caster)

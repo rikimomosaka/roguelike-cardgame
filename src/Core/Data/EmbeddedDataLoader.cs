@@ -22,6 +22,7 @@ public static class EmbeddedDataLoader
     private const string EventsPrefix = "RoguelikeCardGame.Core.Data.Events.";
     private const string RelicsActStartPrefix = "RoguelikeCardGame.Core.Data.RelicsActStart.";
     private const string MerchantPricesResourceName = "RoguelikeCardGame.Core.Data.merchant-prices.json";
+    private const string PartyScalingResourceName = "RoguelikeCardGame.Core.Data.Party.scaling.json";
 
     public static DataCatalog LoadCatalog()
     {
@@ -44,7 +45,8 @@ public static class EmbeddedDataLoader
             actStartRelicPools: ReadAllWithPrefix(asm, RelicsActStartPrefix),
             merchantPricesJson: merchantPricesJson,
             units: ReadAllWithPrefix(asm, UnitsPrefix),
-            unknownConfig: unknownConfig);
+            unknownConfig: unknownConfig,
+            partyScalingJson: ReadSingle(asm, PartyScalingResourceName));
     }
 
     /// <summary>
@@ -105,7 +107,8 @@ public static class EmbeddedDataLoader
             actStartRelicPools: mergedActStartPools,
             merchantPricesJson: merchantPricesJson,
             units: mergedUnits,
-            unknownConfig: mapConfig.UnknownResolutionWeights);
+            unknownConfig: mapConfig.UnknownResolutionWeights,
+            partyScalingJson: ReadSingle(asm, PartyScalingResourceName));
     }
 
     /// <summary>

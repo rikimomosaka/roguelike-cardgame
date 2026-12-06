@@ -71,6 +71,13 @@ public sealed record BattleState(
     public long ActionRevision { get; init; }
 
     /// <summary>
+    /// 人数による敵の補正（%）。戦闘を始めた時のメンバーの数で決まり、戦闘中は変わらない。
+    /// 1 人・古い保存は 100（補正なし）。HP は戦闘開始時に掛け、ブロックは敵がブロックを得るたびに掛ける。
+    /// </summary>
+    public int EnemyHpScalePercent { get; init; } = 100;
+    public int EnemyBlockScalePercent { get; init; } = 100;
+
+    /// <summary>
     /// CPU card plays committed by every participant in the current turn.
     /// Unlike the per-participant diagnostic count, this survives removal of a
     /// dead summon so the battle-wide safety cap cannot be bypassed by cleanup.
