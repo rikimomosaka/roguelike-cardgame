@@ -66,12 +66,13 @@ public static class RunStateSerializer
         if (version == 5) { obj = MigrateV5ToV6(obj); version = 6; }
         if (version == 6) { obj = MigrateV6ToV7(obj); version = 7; }
         if (version == 7) { obj = MigrateV7ToV8(obj); version = 8; }
+        if (version == 8) { obj = MigrateV8ToV9(obj); version = 9; }
         if (version != RunState.CurrentSchemaVersion)
             throw new RunStateSerializerException(
                 $"未対応の schemaVersion: {version} (対応: {RunState.CurrentSchemaVersion})");
         if (obj["partyMembers"] is not JsonArray { Count: > 0 })
             throw new RunStateSerializerException(
-                "RunState schema v8 requires a non-empty partyMembers array.");
+                "RunState schema v8+ requires a non-empty partyMembers array.");
         // 削除したカード（ストライク・防御など）が古いセーブに残っていたら、クラスの基本カードに置き換える・取り除く。
         Cards.RetiredCards.SanitizeRunJson(obj);
 
@@ -200,7 +201,35 @@ public static class RunStateSerializer
                 },
             };
         }
-        obj["schemaVersion"] = RunState.CurrentSchemaVersion;
+        obj["schemaVersion"] = 8;
+        return obj;
+    }
+
+    /// <summary>
+    /// v9: 能力値の補正（statBonuses）をメンバーごとに持つ。v8 までは直下にだけあったので、ホストのメンバーへ写す
+    /// （直下はホストの写しとして残す）。
+    /// </summary>
+    private static JsonObject MigrateV8ToV9(JsonObject obj)
+    {
+        if (obj["statBonuses"] is JsonObject rootBonuses
+            && obj["partyMembers"] is JsonArray { Count: > 0 } members)
+        {
+            string? hostId = obj["hostMemberId"]?.GetValue<string>();
+            JsonObject? host = null;
+            foreach (var node in members)
+            {
+                if (node is JsonObject member
+                    && member["memberId"]?.GetValue<string>() == hostId)
+                {
+                    host = member;
+                    break;
+                }
+            }
+            host ??= members[0] as JsonObject;
+            if (host is not null && host["statBonuses"] is null)
+                host["statBonuses"] = rootBonuses.DeepClone();
+        }
+        obj["schemaVersion"] = 9;
         return obj;
     }
 

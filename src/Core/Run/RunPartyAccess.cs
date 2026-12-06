@@ -90,6 +90,7 @@ public static class RunPartyAccess
             AcquiredRelicIds = member.AcquiredRelicIds,
             AcquiredPotionIds = member.AcquiredPotionIds,
             DiscardUsesSoFar = member.DiscardUsesSoFar,
+            StatBonuses = member.StatBonuses ?? RunStatBonuses.None,
         };
     }
 
@@ -150,7 +151,10 @@ public static class RunPartyAccess
             SeenCardBaseIds: state.SeenCardBaseIds,
             AcquiredRelicIds: state.AcquiredRelicIds,
             AcquiredPotionIds: state.AcquiredPotionIds,
-            DiscardUsesSoFar: state.DiscardUsesSoFar);
+            DiscardUsesSoFar: state.DiscardUsesSoFar)
+        {
+            StatBonuses = state.StatBonuses ?? RunStatBonuses.None,
+        };
 
     private static RunPartyMemberState FindRequired(
         ImmutableArray<RunPartyMemberState> members,

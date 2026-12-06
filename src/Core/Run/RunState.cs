@@ -65,7 +65,7 @@ public sealed record RunState(
     int DiscardUsesSoFar = 0)
 {
     /// <summary>JSON スキーマバージョン。v8 = パーティメンバー所有状態を追加。</summary>
-    public const int CurrentSchemaVersion = 8;
+    public const int CurrentSchemaVersion = 9;
 
     /// <summary>The representative member used by the legacy root projection.</summary>
     public string HostMemberId { get; init; } = string.Empty;

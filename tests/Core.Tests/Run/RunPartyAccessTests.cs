@@ -155,7 +155,7 @@ public class RunPartyAccessTests
 
         var migrated = RunStateSerializer.Deserialize(v7.ToJsonString());
 
-        Assert.Equal(8, migrated.SchemaVersion);
+        Assert.Equal(RunState.CurrentSchemaVersion, migrated.SchemaVersion);
         Assert.Equal("player:0", migrated.HostMemberId);
         var member = Assert.Single(migrated.PartyMembers);
         Assert.Equal(321, member.Gold);

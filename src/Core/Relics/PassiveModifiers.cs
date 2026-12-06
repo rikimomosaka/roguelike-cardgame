@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Immutable;
+using System.Linq;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Map;
 using RoguelikeCardGame.Core.Run;
@@ -104,12 +105,12 @@ public static class PassiveModifiers
         // unknownTileWeightDelta action で eff.Name == tile kind name のものを集計
         var deltaMap = new System.Collections.Generic.Dictionary<TileKind, int>
         {
-            [TileKind.Enemy]    = SumPassiveBonusByName("unknownTileWeightDelta", "enemy",    s, catalog),
-            [TileKind.Elite]    = SumPassiveBonusByName("unknownTileWeightDelta", "elite",    s, catalog),
-            [TileKind.Merchant] = SumPassiveBonusByName("unknownTileWeightDelta", "merchant", s, catalog),
-            [TileKind.Rest]     = SumPassiveBonusByName("unknownTileWeightDelta", "rest",     s, catalog),
-            [TileKind.Treasure] = SumPassiveBonusByName("unknownTileWeightDelta", "treasure", s, catalog),
-            [TileKind.Event]    = SumPassiveBonusByName("unknownTileWeightDelta", "event",    s, catalog),
+            [TileKind.Enemy]    = PartyUnknownWeightDelta("enemy",    s, catalog),
+            [TileKind.Elite]    = PartyUnknownWeightDelta("elite",    s, catalog),
+            [TileKind.Merchant] = PartyUnknownWeightDelta("merchant", s, catalog),
+            [TileKind.Rest]     = PartyUnknownWeightDelta("rest",     s, catalog),
+            [TileKind.Treasure] = PartyUnknownWeightDelta("treasure", s, catalog),
+            [TileKind.Event]    = PartyUnknownWeightDelta("event",    s, catalog),
         };
 
         var builder = ImmutableDictionary.CreateBuilder<TileKind, double>();
@@ -119,6 +120,31 @@ public static class PassiveModifiers
             builder.Add(kv.Key, Math.Max(0.0, kv.Value + delta));
         }
         return builder.ToImmutable();
+    }
+
+    /// <summary>
+    /// ？マスの出やすさは全員で 1 つのマップに効くので、パーティではメンバーごとに「自分のレリックの合計」を出し、
+    /// 絶対値が一番大きい 1 人分だけを使う（同じレリックを複数人が持っても足さない）。同じ大きさならスロットの小さい人。
+    /// 1 人のランは今までどおり、持っているレリックの合計。
+    /// </summary>
+    private static int PartyUnknownWeightDelta(string name, RunState s, DataCatalog catalog)
+    {
+        const string action = "unknownTileWeightDelta";
+        if (s.PartyMembers.IsDefaultOrEmpty || s.PartyMembers.Length <= 1)
+            return SumPassiveBonusByName(action, name, s.Relics, catalog);
+
+        string hostId = RunPartyAccess.EffectiveHostMemberId(s);
+        int best = 0;
+        foreach (var member in s.PartyMembers.OrderBy(m => m.SlotIndex))
+        {
+            // 直下はホストの写しで、ホストの分は直下の方が新しいことがある。
+            var relics = member.MemberId == hostId
+                ? s.Relics
+                : (System.Collections.Generic.IEnumerable<string>)member.Relics;
+            int total = SumPassiveBonusByName(action, name, relics, catalog);
+            if (Math.Abs(total) > Math.Abs(best)) best = total;
+        }
+        return best;
     }
 
     // ---- 内部 helper ----
@@ -142,9 +168,13 @@ public static class PassiveModifiers
     /// <summary>action + name (tile kind 等) の組み合わせで集計する。
     /// Phase 10.6.B Q3 改修: unknownTileWeightDelta 等 1 action × 多 sub-kind の用途。</summary>
     private static int SumPassiveBonusByName(string action, string name, RunState s, DataCatalog catalog)
+        => SumPassiveBonusByName(action, name, s.Relics, catalog);
+
+    private static int SumPassiveBonusByName(
+        string action, string name, System.Collections.Generic.IEnumerable<string> relicIds, DataCatalog catalog)
     {
         int sum = 0;
-        foreach (var id in s.Relics)
+        foreach (var id in relicIds)
         {
             if (!catalog.TryGetRelic(id, out var def)) continue;
             if (!def.Implemented) continue;

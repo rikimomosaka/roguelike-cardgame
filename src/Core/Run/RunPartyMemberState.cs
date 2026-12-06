@@ -32,7 +32,14 @@ public sealed record RunPartyMemberState(
     ImmutableArray<string> SeenCardBaseIds,
     ImmutableArray<string> AcquiredRelicIds,
     ImmutableArray<string> AcquiredPotionIds,
-    int DiscardUsesSoFar = 0);
+    int DiscardUsesSoFar = 0)
+{
+    /// <summary>
+    /// イベント等で得た、ラン中ずっと続く能力値の補正。選んだ本人にだけ付く
+    /// （直下の <see cref="RunState.StatBonuses"/> はホストの写し）。
+    /// </summary>
+    public RunStatBonuses StatBonuses { get; init; } = RunStatBonuses.None;
+}
 
 /// <summary>
 /// Preferred controller outside the shared resolution phase. This is deliberately

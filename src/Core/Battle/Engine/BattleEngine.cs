@@ -49,12 +49,14 @@ public static partial class BattleEngine
         var guestRuns = guestMembers
             .Select(member => RunPartyAccess.ProjectMemberToRoot(run, member.MemberId))
             .ToArray();
+        // 能力値の補正は各自の物、次の戦闘への持ち越しは全員で共有（直下に 1 つ）。
+        var guestBonuses = guestRuns.Select(BattleStartBonuses.From).ToArray();
         var hero = BattlePartySetup.CreateHero(run, hostMember.SlotIndex, catalog, startBonuses);
         var alliesBuilder = ImmutableArray.CreateBuilder<CombatActor>();
         alliesBuilder.Add(hero);
         for (int i = 0; i < guestMembers.Length; i++)
             alliesBuilder.Add(BattlePartySetup.CreateHero(
-                guestRuns[i], guestMembers[i].SlotIndex, catalog, startBonuses));
+                guestRuns[i], guestMembers[i].SlotIndex, catalog, guestBonuses[i]));
 
         // 2. 敵 CombatActor 生成
         int enemyHpScalePercent = catalog.PartyScaling.EnemyHpPercentFor(members.Length);
@@ -145,7 +147,7 @@ public static partial class BattleEngine
             {
                 initial = BattleParticipantAccess.Add(initial, BattlePartySetup.CreateGuestParticipant(
                     guestMembers[i], guestRuns[i], initial.Allies[i + 1], allyIndex: i + 1,
-                    initial.TargetEnemyIndex, catalog, startBonuses, rng, keepDeckOrder));
+                    initial.TargetEnemyIndex, catalog, guestBonuses[i], rng, keepDeckOrder));
             }
         }
 
