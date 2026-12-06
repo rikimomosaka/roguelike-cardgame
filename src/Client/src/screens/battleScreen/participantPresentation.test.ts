@@ -294,6 +294,12 @@ describe('participantPresentation', () => {
     expect(findParticipantForActor(state, 'wisp-1')?.participantId).toBe('cpu-1')
   })
 
+  it('操作中のキャラの印（controlledParticipantId）があれば、その参加者を主に扱う', () => {
+    expect(findPrimaryParticipant({ ...state, controlledParticipantId: 'cpu-1' })?.participantId).toBe('cpu-1')
+    // 居ない参加者の印は無視して、今までの決め方に戻る。
+    expect(findPrimaryParticipant({ ...state, controlledParticipantId: 'gone' })?.participantId).toBe('p1')
+  })
+
   it('projects independent piles, energy and combo into the legacy display shape', () => {
     const cpu = {
       ...state.participants![1],

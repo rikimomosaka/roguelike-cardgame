@@ -26,6 +26,7 @@ import { isImageReady, preloadImages, useImageReadyVersion } from '../presentati
 import type { TooltipContent } from '../components/Tooltip'
 import { potionTooltipContent } from '../components/potionTooltip'
 import {
+  advanceBattle,
   endTurn,
   createBattleCommandId,
   finalizeBattle,
@@ -33,6 +34,7 @@ import {
   getBattleReplay,
   playCard,
   resolveCardChoice,
+  setBattleController,
   setBattleTarget,
   setBattleReady,
   startBattle,
@@ -41,6 +43,21 @@ import {
   useUltimateSkill as activateUltimateSkill,
 } from '../api/battle'
 import type { BattleCommandContext } from '../api/battle'
+import { projectSnapshotToMember } from '../party/partyView'
+import {
+  canControl,
+  findControlledParticipant,
+  heroParticipants,
+  isCpuOnlyBattle,
+  isHeroAlive,
+  isPartyBattle,
+  nextToControl,
+  partyAllySlots,
+  partySlotOverlapPx,
+  projectResponseForControl,
+  projectStateForParticipant,
+  unreadyControllable,
+} from './battleScreen/partyControl'
 import { ApiError } from '../api/client'
 import type { CardCatalog } from '../api/catalog'
 import type {
@@ -409,6 +426,16 @@ type Props = {
   onOpenMenu?: () => void
   /** チュートリアルとして動かす（操作の許可・操作待ちの通知・決着の通知。finalize はしない）。 */
   tutorial?: BattleTutorialControl
+}
+
+/** 戦闘の画面の中身。操作するキャラを替えるたびに作り直す（外側の BattleScreen が鍵を替える）。 */
+type InnerProps = Props & {
+  /** パーティの戦闘で操作中のキャラ。null は今までどおり（最初の主人公）。 */
+  controlledParticipantId: string | null
+  /** 操作キャラを替えた直後に引き継ぐ、サーバーの状態（読み直さずに続ける）。 */
+  initialBattleState: BattleStateDto | null
+  /** 操作キャラを替える。rawState はサーバーの状態（写し替える前）。 */
+  onControlParticipant: (participantId: string, rawState: BattleStateDto) => void
 }
 
 // -------------------- Animation timing --------------------
@@ -2451,7 +2478,7 @@ export function EnergyOrb({
 
 // -------------------- Main component --------------------
 
-export function BattleScreen({
+function BattleScreenInner({
   accountId,
   snapshot,
   onBattleResolved,
@@ -2460,7 +2487,10 @@ export function BattleScreen({
   menuOpen,
   onOpenMenu,
   tutorial,
-}: Props) {
+  controlledParticipantId,
+  initialBattleState,
+  onControlParticipant,
+}: InnerProps) {
   // チュートリアルのつなぎは毎回作り直されても操作の関数を作り直さないよう、ref で持つ。
   const tutorialRef = useRef(tutorial)
   useEffect(() => { tutorialRef.current = tutorial }, [tutorial])
@@ -2469,7 +2499,12 @@ export function BattleScreen({
   const playBattleCue = useCallback((cue: BattleAudioCue, seed: string | number = 0) => {
     void playSe(selectSe(cue, seed))
   }, [playSe])
-  const [state, setState] = useState<BattleStateDto | null>(null)
+  // state は「操作中のキャラの内容を直下へ写した状態」。サーバーの状態そのものは rawStateRef に持つ
+  // （操作キャラを替える時に、次の中身へ引き継ぐ）。1 人の戦闘では同じ物。
+  const [state, setState] = useState<BattleStateDto | null>(() => initialBattleState
+    ? projectStateForParticipant(initialBattleState, controlledParticipantId)
+    : null)
+  const rawStateRef = useRef<BattleStateDto | null>(initialBattleState)
   // 直前のコマンドで受け取った最新の状態。対象を決めてすぐカード・ポーションを使う時（ドラッグ・狙い）は、
   // 再描画を待たずに次のコマンドを送るので、行動の番号（actionRevision）はここから読む。
   const latestStateRef = useRef<BattleStateDto | null>(null)
@@ -3189,8 +3224,11 @@ export function BattleScreen({
   //  - その他 event (BattleStart / TurnStart / GainBlock / Draw / etc.):
   //    短い fallback delay。HP に影響しないので state 未確定でも見た目は同等。
   const playStepsInner = useCallback(
-    async (resp: BattleActionResponseDto, options: PlayStepsOptions = {}) => {
+    async (rawResp: BattleActionResponseDto, options: PlayStepsOptions = {}) => {
       const presentationOnly = options.presentationOnly === true
+      // パーティの戦闘: 操作中のキャラの内容を直下へ写してから演出する（1 人の戦闘は同じ物が返る）。
+      const resp = projectResponseForControl(rawResp, controlledParticipantId)
+      if (!presentationOnly) rawStateRef.current = rawResp.state
       // 戦闘開始（state === null）で先制行動がある時は、その直前の状態を基準に演出する。
       const openingBaseline = !presentationOnly && state === null ? resp.initialState ?? null : null
       const baselineState = options.baselineState ?? state ?? openingBaseline
@@ -4758,6 +4796,7 @@ export function BattleScreen({
       playLayeredSe,
       pushCombatFeedback,
       snapshot.run.characterId,
+      controlledParticipantId,
       showActionLabel,
       showCharacterSkillBurst,
       showLegendaryCardBurst,
@@ -4791,13 +4830,16 @@ export function BattleScreen({
 
   // 初期化: GET /battle → 既存ならそれを表示、なければ POST /start。
   useEffect(() => {
+    // 操作キャラを替えた直後は、引き継いだ状態で続ける（読み直さない）。
+    if (initialBattleState) return
     let cancelled = false
     async function init() {
       try {
         const existing = await getBattle(accountId)
         if (cancelled) return
         if (existing) {
-          setState(existing)
+          rawStateRef.current = existing
+          setState(projectStateForParticipant(existing, controlledParticipantId))
           if (existing.outcome === 'Victory' || existing.outcome === 'Defeat') {
             await handleFinalize()
           }
@@ -5319,7 +5361,85 @@ export function BattleScreen({
     if (!completed) {
       manualUnreadyRef.current = false
       if (requestingReady) readyIntentRef.current = null
+      return
     }
+    // パーティの戦闘: READY にしたら、まだ READY でない次のキャラへ替わる（ターンが進んだ時は替えない）。
+    const raw = rawStateRef.current
+    if (requestingReady && participant && raw && isPartyBattle(raw)
+      && raw.outcome === 'Pending' && raw.phase === 'PlayerInput') {
+      const me = heroParticipants(raw).find(hero => hero.participantId === participant.participantId)
+      const next = me?.isReady ? nextToControl(raw, me.participantId) : null
+      if (next) onControlParticipant(next, raw)
+    }
+  }
+
+  /** サーバーが返した状態（演出なし）を受け取る。 */
+  function acceptRawState(raw: BattleStateDto) {
+    rawStateRef.current = raw
+    const projected = projectStateForParticipant(raw, controlledParticipantId)
+    latestStateRef.current = projected
+    setState(projected)
+  }
+
+  /** パーティの帯でキャラを押した: そのキャラの操作に替える（待ち受け中だけ）。 */
+  function handleControlParticipant(participantId: string) {
+    const raw = rawStateRef.current
+    if (!raw || busyRef.current || raw.phase !== 'PlayerInput' || raw.outcome !== 'Pending') return
+    const target = heroParticipants(raw).find(hero => hero.participantId === participantId)
+    if (!target || !canControl(raw, target)) return
+    if (state && findPrimaryParticipant(state)?.participantId === participantId) return
+    onControlParticipant(participantId, raw)
+  }
+
+  /** 手動／CPU の切り替えを頼む（次のターンから）。頼んである時にもう一度押すと取り消す。 */
+  async function handleToggleController(participant: BattleParticipantDto) {
+    const effective = participant.pendingControllerKind ?? participant.controllerKind
+    const newState = await withBusy(() => setBattleController(accountId, {
+      participantId: participant.participantId,
+      controllerKind: effective === 'Cpu' ? 'Human' : 'Cpu',
+    }))
+    if (newState) acceptRawState(newState)
+  }
+
+  /** 全員 CPU の時にターンを進める。 */
+  async function handleAdvance() {
+    await withBusy(async () => {
+      const resp = await advanceBattle(accountId)
+      await playSteps(resp)
+      return resp
+    })
+  }
+
+  /** READY でないキャラを全員 READY にする。操作中のキャラを最後にして、解決の演出を今の画面で見る。 */
+  async function handleReadyAll() {
+    const raw = rawStateRef.current
+    if (!raw) return
+    const currentId = state ? findPrimaryParticipant(state)?.participantId : null
+    const ids = unreadyControllable(raw)
+    const ordered = [...ids.filter(id => id !== currentId), ...ids.filter(id => id === currentId)]
+    if (ordered.length === 0) return
+    await withBusy(async () => {
+      let revision = raw.actionRevision
+      let last: BattleActionResponseDto | null = null
+      for (const id of ordered) {
+        const latest: BattleStateDto = last?.state ?? raw
+        const hero = heroParticipants(latest).find(candidate => candidate.participantId === id)
+        if (!hero || hero.isReady) continue
+        const resp = await setBattleReady(accountId, {
+          participantId: id,
+          isReady: true,
+          actorInstanceId: hero.actorInstanceId,
+          commandId: createBattleCommandId('ready'),
+          ...(revision !== undefined ? { expectedRevision: revision } : {}),
+        })
+        revision = resp.state.actionRevision
+        last = resp
+        await playSteps(resp)
+        // 途中でターンが進んだ・決着した時は、そこで止める。
+        if (resp.state.outcome !== 'Pending' || resp.state.turn !== raw.turn) break
+      }
+      return last
+    })
   }
 
   async function handleUsePotion(potionIndex: number) {
@@ -5547,10 +5667,7 @@ export function BattleScreen({
         ...commandContext('set-target', commandParticipant),
       }),
     )
-    if (newState) {
-      latestStateRef.current = newState
-      setState(newState)
-    }
+    if (newState) acceptRawState(newState)
   }
 
   // 撃破の点滅: 表示上の HP が 0 になったキャラを、消える前に DEATH_BLINK_MS だけ点滅させる。
@@ -5578,6 +5695,20 @@ export function BattleScreen({
       setDyingIds(new Set(dyingIdsRef.current))
     }, DEATH_BLINK_MS)
   }, [state, damageOverlay])
+
+  // パーティの戦闘: 操作中のキャラが操作できなくなったら（ダウンした・CPU に替わった）、操作できるキャラへ替える。
+  useEffect(() => {
+    if (!state || animating || busy || replayView) return
+    const raw = rawStateRef.current
+    if (!raw || !isPartyBattle(raw) || raw.outcome !== 'Pending' || raw.phase !== 'PlayerInput') return
+    const currentId = findPrimaryParticipant(state)?.participantId
+    const current = heroParticipants(raw).find(hero => hero.participantId === currentId)
+    if (current && canControl(raw, current)) return
+    const next = findControlledParticipant(raw, null)
+    if (next && canControl(raw, next) && next.participantId !== currentId) {
+      onControlParticipant(next.participantId, raw)
+    }
+  }, [state, animating, busy, replayView, onControlParticipant])
 
   // ------------- Render -------------
 
@@ -5643,9 +5774,12 @@ export function BattleScreen({
   ).length
 
   // データソース変換
-  const heroActorRaw = displayedState.allies.find(
+  // パーティの戦闘では、操作中のキャラの主人公。
+  const heroActorRaw = (displayedState.allies.find(
+    (a) => a.definitionId === 'hero' && a.instanceId === primaryParticipant?.actorInstanceId,
+  ) ?? displayedState.allies.find(
     (a) => a.definitionId === 'hero',
-  ) as CombatActorDto | undefined
+  )) as CombatActorDto | undefined
   // damageOverlay 反映: TopBar/HUD の HP 表示も progressive に減らす。
   const heroActor = heroActorRaw
     ? {
@@ -5715,7 +5849,10 @@ export function BattleScreen({
   const aliveEnemies = allEnemies.filter((e) => e.currentHp > 0 || showsDownPose(e) || isDyingBlink(e))
 
   // 4 スロット zero-pad で side ごとに描画。
-  const playerActorsBySlot = placeActorsBySlot(aliveAllies, 4)
+  // パーティの戦闘は「主人公 → 召喚」の順に詰めて並べ、5 人以上は重ねて同じ幅に収める。
+  const partyBattle = isPartyBattle(state)
+  const playerActorsBySlot = partyAllySlots(aliveAllies, partyBattle)
+  const playerSlotOverlapPx = partySlotOverlapPx(playerActorsBySlot.length)
   const enemyActorsBySlot = placeActorsBySlot(aliveEnemies, 4)
   // 場に出ているパワーカード（闘気循環など）を、カーソルの説明に出す持続効果にする。
   const powerSummaries = (cards: BattleCardInstanceDto[] | undefined) => {
@@ -5758,7 +5895,7 @@ export function BattleScreen({
             return { ...demo, powers: powerSummaries(participant?.powerCards) }
           })()
         : null),
-    4,
+    playerActorsBySlot.length,
   )
   const enemySlots = padSlots(
     enemyActorsBySlot
@@ -5820,11 +5957,22 @@ export function BattleScreen({
   // Phase 10.5.M2-Choose T7: pendingCardPlay 中は modal 以外の全操作 (手札クリック /
   //  ターゲット切替 / end-turn / potion) を disable し、Server 側 RejectIfPending と
   //  二重防御する。
+  // パーティの帯。操作中のキャラが操作できない間（全員 CPU・ダウン）は、手札などの操作を止める。
+  const partyHeroes = partyBattle ? heroParticipants(state) : []
+  const cpuOnlyBattle = isCpuOnlyBattle(state)
+  const controlLocked = partyBattle && !(primaryParticipant && canControl(state, primaryParticipant))
+  const partyIdle = !animating
+    && !busy
+    && !viewingReplay
+    && state.pendingCardPlay === null
+    && state.phase === 'PlayerInput'
+    && state.outcome === 'Pending'
   const interactionsDisabled = animating
     || busy
     || state.pendingCardPlay !== null
     || primaryIsReady
     || viewingReplay
+    || controlLocked
   const readyToggleDisabled = animating
     || busy
     || state.pendingCardPlay !== null
@@ -5996,6 +6144,65 @@ export function BattleScreen({
               READY {readyParticipants}/{participantCount}
             </span>
           </div>
+          {partyHeroes.length > 0 ? (
+            <div className="battle-party" role="group" aria-label="パーティ">
+              {partyHeroes.map(hero => {
+                const name = characterCatalog?.[hero.characterId]?.name ?? hero.characterId
+                const alive = isHeroAlive(state, hero)
+                const controlled = hero.participantId === primaryParticipant?.participantId
+                const cpu = hero.controllerKind === 'Cpu'
+                const effectiveKind = hero.pendingControllerKind ?? hero.controllerKind
+                return (
+                  <div
+                    key={hero.participantId}
+                    className={`battle-party__member${controlled ? ' is-controlled' : ''}${alive ? '' : ' is-down'}${cpu ? ' is-cpu' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      className="battle-party__chip"
+                      aria-label={`${name} を操作する`}
+                      aria-pressed={controlled}
+                      disabled={!canControl(state, hero) || !partyIdle}
+                      onClick={() => handleControlParticipant(hero.participantId)}
+                    >
+                      <span className="battle-party__name">{name}</span>
+                      {!alive ? <span className="battle-party__mark is-down">ダウン</span>
+                        : cpu ? <span className="battle-party__mark is-cpu">CPU</span>
+                        : hero.isReady ? <span className="battle-party__mark is-ready">READY</span>
+                        : controlled ? <span className="battle-party__mark is-controlled">操作中</span>
+                        : null}
+                    </button>
+                    {hero.pendingControllerKind ? (
+                      <span className="battle-party__pending">
+                        {hero.pendingControllerKind === 'Cpu' ? '次のターンから CPU' : '次のターンから手動'}
+                      </span>
+                    ) : null}
+                    {alive && hero.humanOwned !== false ? (
+                      <button
+                        type="button"
+                        className="battle-party__toggle"
+                        aria-label={effectiveKind === 'Cpu' ? `${name} を手動に戻す` : `${name} を CPU に任せる`}
+                        disabled={!partyIdle}
+                        onClick={() => void handleToggleController(hero)}
+                      >
+                        {effectiveKind === 'Cpu' ? '手動に戻す' : 'CPU に任せる'}
+                      </button>
+                    ) : null}
+                  </div>
+                )
+              })}
+              {!cpuOnlyBattle && unreadyControllable(state).length >= 2 ? (
+                <button
+                  type="button"
+                  className="battle-party__ready-all"
+                  disabled={!partyIdle}
+                  onClick={() => void handleReadyAll()}
+                >
+                  全員 READY
+                </button>
+              ) : null}
+            </div>
+          ) : null}
           {replayView?.actor.side === 'Enemy' ? (
             <div className="battle-enemy-view-badge" role="status">
               <button
@@ -6022,7 +6229,10 @@ export function BattleScreen({
           <div className="battle__chars">
             <div
               ref={allySideRef}
-              className="battle__side battle__side--player"
+              className={`battle__side battle__side--player${playerSlotOverlapPx > 0 ? ' battle__side--crowded' : ''}`}
+              style={playerSlotOverlapPx > 0
+                ? { '--party-slot-overlap': `${playerSlotOverlapPx}px` } as CSSProperties
+                : undefined}
               onClick={event => handleSideTargetClick('Ally', event)}
             >
               {playerSlots.map((c, i) => {
@@ -6330,17 +6540,29 @@ export function BattleScreen({
             playHistoryCount={displayedState.playHistoryThisTurn?.length ?? 0}
             onOpenFinisherRecord={() => setPlayHistoryOpen(true)}
           />
-          <button
-            type="button"
-            className={`end-turn${primaryIsReady ? ' is-ready' : ''}`}
-            onClick={() => void handleEndTurn()}
-            disabled={readyToggleDisabled}
-            aria-pressed={primaryIsReady}
-          >
-            <span className="end-turn__label">
-              {primaryIsReady ? 'READY 解除' : 'READY'}
-            </span>
-          </button>
+          {cpuOnlyBattle ? (
+            // 全員 CPU: READY を待つ人がいないので、押すたびに 1 ターン進める。
+            <button
+              type="button"
+              className="end-turn end-turn--advance"
+              onClick={() => void handleAdvance()}
+              disabled={!partyIdle}
+            >
+              <span className="end-turn__label">進める</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={`end-turn${primaryIsReady ? ' is-ready' : ''}`}
+              onClick={() => void handleEndTurn()}
+              disabled={readyToggleDisabled || controlLocked}
+              aria-pressed={primaryIsReady}
+            >
+              <span className="end-turn__label">
+                {primaryIsReady ? 'READY 解除' : 'READY'}
+              </span>
+            </button>
+          )}
 
           {/* Hand (fanned).
               Why: key を instanceId にすることで React が DOM を 1:1 で追跡し、
@@ -6821,5 +7043,33 @@ function CharacterSkillCutin({ burst }: { burst: CharacterSkillBurst }) {
       </span>
       <span className="character-skill-burst__sigil" aria-hidden="true">{sigil}</span>
     </div>
+  )
+}
+
+/**
+ * 戦闘の画面。パーティの戦闘では、操作するキャラを替えるたびに中身（BattleScreenInner）を作り直す。
+ * 中身は「操作中の 1 人ぶん」として動くので、手札の演出などが前のキャラの物と混ざらない。
+ * 1 人の戦闘では作り直しは起きない。
+ */
+export function BattleScreen(props: Props) {
+  const [control, setControl] = useState<{ id: string | null; seed: BattleStateDto | null }>(
+    { id: null, seed: null })
+  const handleControl = useCallback((id: string, rawState: BattleStateDto) => {
+    setControl({ id, seed: rawState })
+  }, [])
+  const { snapshot } = props
+  // 上のバー・絵などは、操作中のキャラ（メンバー ID = 参加者 ID）の中身で出す。
+  const memberSnapshot = useMemo(
+    () => control.id ? projectSnapshotToMember(snapshot, control.id) : snapshot,
+    [snapshot, control.id])
+  return (
+    <BattleScreenInner
+      key={control.id ?? 'host'}
+      {...props}
+      snapshot={memberSnapshot}
+      controlledParticipantId={control.id}
+      initialBattleState={control.seed}
+      onControlParticipant={handleControl}
+    />
   )
 }

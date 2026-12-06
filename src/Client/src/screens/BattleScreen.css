@@ -3972,3 +3972,117 @@ html[data-motion='reduced'] .slot-sleep-zzz { --zzz-period: 4s; }
 html[data-motion='off'] .slot-sleep-zzz > i { animation: none; opacity: 1; }
 html[data-motion='off'] .slot-sleep-zzz > i:nth-child(2) { transform: translate(9px, -10px); }
 html[data-motion='off'] .slot-sleep-zzz > i:nth-child(3) { transform: translate(19px, -22px); }
+
+/* ---- パーティの戦闘: 操作するキャラの帯（左上）。1 人の戦闘には出ない。 ---- */
+.battle-party {
+  position: absolute;
+  z-index: var(--z-hud);
+  top: 44px;
+  left: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  pointer-events: auto;
+  font-family: var(--font-label);
+}
+
+.battle-party__member {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  min-width: 92px;
+}
+
+.battle-party__chip,
+.battle-party__toggle,
+.battle-party__ready-all {
+  appearance: none;
+  border: 1px solid rgba(190, 145, 82, .55);
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(21, 14, 10, .92), rgba(9, 7, 6, .86));
+  color: var(--fg-muted);
+  font-family: inherit;
+  cursor: pointer;
+  transition: filter .12s ease, border-color .12s ease;
+}
+
+.battle-party__chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.battle-party__chip:hover:not(:disabled),
+.battle-party__toggle:hover:not(:disabled),
+.battle-party__ready-all:hover:not(:disabled) { filter: brightness(1.25); }
+
+.battle-party__chip:focus-visible,
+.battle-party__toggle:focus-visible,
+.battle-party__ready-all:focus-visible {
+  outline: 2px solid var(--gold-soft);
+  outline-offset: 2px;
+}
+
+.battle-party__chip:disabled,
+.battle-party__toggle:disabled,
+.battle-party__ready-all:disabled { cursor: default; opacity: .62; }
+
+.battle-party__member.is-controlled .battle-party__chip {
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 0 8px rgba(241, 201, 91, .45);
+  opacity: 1;
+}
+
+.battle-party__member.is-down .battle-party__chip { opacity: .45; }
+
+.battle-party__name { white-space: nowrap; }
+
+.battle-party__mark {
+  padding: 0 4px;
+  border-radius: 2px;
+  font-size: 10px;
+  letter-spacing: 0;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, .1);
+}
+.battle-party__mark.is-ready { color: #9be28a; }
+.battle-party__mark.is-cpu { color: #9cc7ff; }
+.battle-party__mark.is-down { color: #ff8a8a; }
+.battle-party__mark.is-controlled { color: var(--gold-soft); }
+
+.battle-party__pending {
+  font-size: 10px;
+  color: #9cc7ff;
+  text-align: center;
+  text-shadow: 0 1px 0 #000;
+  white-space: nowrap;
+}
+
+.battle-party__toggle {
+  padding: 2px 6px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.battle-party__ready-all {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-color: var(--gold);
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+/* 味方が 5 人以上並ぶ時は、隣どうしを重ねて同じ幅に収める（重ねる幅は BattleScreen が渡す）。 */
+.battle__side--crowded { gap: 6px; }
+.battle__side--crowded .battle__slot + .battle__slot {
+  /* 味方の側は row-reverse なので、後ろの枠ほど左に来る。 */
+  margin-right: calc(-1 * var(--party-slot-overlap, 0px));
+}

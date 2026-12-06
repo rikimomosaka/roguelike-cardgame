@@ -72,6 +72,13 @@ export function findPrimaryParticipant(
   const participants = state.participants ?? []
   if (participants.length === 0) return null
 
+  // パーティの戦闘で操作中のキャラ（partyControl が付ける印）。
+  if (state.controlledParticipantId) {
+    const controlled = participants.find(
+      participant => participant.participantId === state.controlledParticipantId)
+    if (controlled) return controlled
+  }
+
   const heroId = state.allies.find(actor => actor.definitionId === 'hero')?.instanceId
   return participants.find(participant => participant.actorInstanceId === heroId)
     ?? participants.find(participant => participant.controllerKind === 'Human')

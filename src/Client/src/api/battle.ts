@@ -86,6 +86,25 @@ export async function setBattleReady(
   })
 }
 
+/** 主人公の操作を手動／CPU に替える（次のターンから効く）。今と同じ種類を頼むと、頼んだ切り替えを取り消す。 */
+export async function setBattleController(
+  accountId: string,
+  body: { participantId: string; controllerKind: 'Human' | 'Cpu' },
+): Promise<BattleStateDto> {
+  return await apiRequest<BattleStateDto>('POST', '/runs/current/battle/set-controller', {
+    accountId,
+    body,
+  })
+}
+
+/** 生きている主人公が全員 CPU の時に、ターンを進める。 */
+export async function advanceBattle(accountId: string): Promise<BattleActionResponseDto> {
+  return await apiRequest<BattleActionResponseDto>('POST', '/runs/current/battle/advance', {
+    accountId,
+    body: {},
+  })
+}
+
 export type BattleReplayQuery = {
   participantId?: string
   actorInstanceId?: string

@@ -926,9 +926,11 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   if (activeBattle && accountId && !peekMap && activeBattleKey === shownBattleKey) {
     // playSeconds に battleTicks を加算した snapshot を渡し、TopBar timer が
     // 切替で reset しないようにする (ユーザ要望)。
+    // 戦闘はパーティ全体の物なので、サーバーの状態（直下はホスト）をそのまま渡す。
+    // 操作中のキャラへの写し替えは BattleScreen が行う。
     const snapWithTickedTime = {
-      ...snap,
-      run: { ...snap.run, playSeconds: snap.run.playSeconds + battleTicks },
+      ...rawSnap,
+      run: { ...rawSnap.run, playSeconds: rawSnap.run.playSeconds + battleTicks },
     }
     return (
       <>

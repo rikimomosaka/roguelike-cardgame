@@ -541,6 +541,11 @@ export type PendingCardPlayDto = {
 }
 
 export type BattleStateDto = {
+  /**
+   * 画面だけが付ける印（サーバーは送らない）: パーティの戦闘で、直下の手札などを誰の内容に写したか。
+   * 付いていれば、その参加者を「操作中のキャラ」として扱う。
+   */
+  controlledParticipantId?: string
   turn: number
   phase: BattlePhase
   outcome: BattleOutcomeKind
@@ -654,6 +659,10 @@ export type BattleParticipantDto = {
   /** Debug-only CPU planning counter; production UI does not expose it. */
   cpuCardPlaysThisTurn: number
   isReady: boolean
+  /** 持ち主が人間か（CPU に任せていても true）。旧サーバーでは省略。 */
+  humanOwned?: boolean
+  /** 次のターンから替わる操作（手動／CPU）。頼んでいなければ null。 */
+  pendingControllerKind?: BattleParticipantControllerKind | null
   finisherRecord?: FinisherRecordDto | null
   /** The first card after 連環 continues the combo at full cost. */
   comboCarryoverPending?: boolean
