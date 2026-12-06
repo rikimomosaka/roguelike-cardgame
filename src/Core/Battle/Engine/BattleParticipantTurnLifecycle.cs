@@ -54,6 +54,9 @@ internal static class BattleParticipantTurnLifecycle
                     actor.InstanceId,
                     participant.ActorInstanceId,
                     StringComparison.Ordinal));
+            // ダウン中の主人公は、手札を入れ替えない（倒れた時の手札・コンボのまま止まる）。
+            if (participantActor is { IsAlive: false, DefinitionId: "hero" })
+                continue;
             projected = ApplyTurnEndToProjectedRoot(
                 projected, participantActor, catalog);
             result = BattleParticipantAccess.CommitRootToParticipant(

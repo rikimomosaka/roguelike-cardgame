@@ -62,8 +62,15 @@ internal static class TurnEndProcessor
         // Step 5: 手札整理 (retainSelf-aware, 10.2.D 既存)
         var keepInHand = ImmutableArray.CreateBuilder<BattleCardInstance>();
         var newDiscard = s.DiscardPile.ToBuilder();
+        // ダウン中（パーティで、戦闘は続いているが自分の主人公が倒れている）は手札を入れ替えない。
+        bool primaryDowned = !s.Participants.IsDefaultOrEmpty && phaseOwner is { IsAlive: false };
         foreach (var card in s.Hand)
         {
+            if (primaryDowned)
+            {
+                keepInHand.Add(card);
+                continue;
+            }
             if (!catalog.TryGetCard(card.CardDefinitionId, out var def))
             {
                 newDiscard.Add(card);
