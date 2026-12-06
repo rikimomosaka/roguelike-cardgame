@@ -20,6 +20,9 @@ public static class NodeEffectResolver
     public static RunState Resolve(
         RunState state, TileKind kind, int currentRow, DataCatalog data, IRng rng)
     {
+        if (PartyNodeFlow.IsParty(state))
+            return ResolveParty(state, kind, currentRow, data, rng);
+
         // 前のマスの未完了状態をクリア（次のマスに入った時点で閉じる）
         state = state with
         {
@@ -37,6 +40,49 @@ public static class NodeEffectResolver
         // Unknown is dispatched directly to its concrete kind, so this fires once per
         // public Resolve call rather than once for Unknown and again for the result.
         return NonBattleRelicEffects.ApplyOnMapTileResolved(next, data);
+    }
+
+    /// <summary>
+    /// パーティ（2 人以上）のマスの処理。「？」の中身と戦闘は全員で 1 つ、
+    /// 商人・宝箱・休憩・層の最初のレリックはその場にいる各自に 1 つずつ、イベントは同じ物を各自が選ぶ。
+    /// 乱数はスロット順（ホストが最初）に引く。
+    /// </summary>
+    private static RunState ResolveParty(
+        RunState state, TileKind kind, int currentRow, DataCatalog data, IRng rng)
+    {
+        state = PartyNodeFlow.ForEachMember(state, member => member with
+        {
+            ActiveMerchant = null,
+            ActiveEvent = null,
+            ActiveRestPending = false,
+            ActiveRestCompleted = false,
+            ActiveActStartRelicChoice = null,
+        });
+
+        if (kind == TileKind.Unknown)
+            (state, kind) = ResolveUnknownKind(state, data, rng);
+
+        var concrete = kind;
+        var next = concrete switch
+        {
+            TileKind.Enemy or TileKind.Elite or TileKind.Boss =>
+                ResolveConcreteKind(state, concrete, currentRow, data, rng),
+            TileKind.Event => StartPartyEvent(state, data, rng),
+            _ => PartyNodeFlow.ForEachPresentMember(
+                state, member => ResolveConcreteKind(member, concrete, currentRow, data, rng)),
+        };
+
+        return PartyNodeFlow.ForEachMember(
+            next, member => NonBattleRelicEffects.ApplyOnMapTileResolved(member, data));
+    }
+
+    /// <summary>イベントは 1 回だけ選び（条件はホストで見る）、その場にいる各自に同じイベントを出す。</summary>
+    private static RunState StartPartyEvent(RunState state, DataCatalog data, IRng rng)
+    {
+        var pool = ImmutableArray.CreateRange(data.Events.Values);
+        var def = EventPool.Pick(pool, state.CurrentAct, state, rng, data);
+        return PartyNodeFlow.ForEachPresentMember(
+            state, member => member with { ActiveEvent = new EventInstance(def.Id, def.Choices) });
     }
 
     private static RunState ResolveConcreteKind(
@@ -75,11 +121,20 @@ public static class NodeEffectResolver
     private static RunState ResolveUnknownAndDispatch(
         RunState state, int currentRow, DataCatalog data, IRng rng)
     {
+        var (resolvedState, resolvedKind) = ResolveUnknownKind(state, data, rng);
+        // resolved kind で dispatch (resolved は Unknown 以外なので無限ループなし)
+        return ResolveConcreteKind(resolvedState, resolvedKind, currentRow, data, rng);
+    }
+
+    /// <summary>「？」マスの中身を決める（決まっていればその値）。決めた結果は全員で共有する。</summary>
+    private static (RunState State, TileKind Kind) ResolveUnknownKind(
+        RunState state, DataCatalog data, IRng rng)
+    {
         int nodeId = state.CurrentNodeId;
 
-        // cache hit: 既に解決済みならその値で再 dispatch
+        // cache hit: 既に解決済みならその値
         if (state.UnknownResolutions.TryGetValue(nodeId, out var cached))
-            return ResolveConcreteKind(state, cached, currentRow, data, rng);
+            return (state, cached);
 
         // 未解決 → modifier 適用後に lazy resolve
         // UnknownConfig が null の場合 (テスト用途等) は MapGenerationConfigLoader からロード
@@ -97,8 +152,7 @@ public static class NodeEffectResolver
             UnknownResolutions = state.UnknownResolutions.SetItem(nodeId, resolved)
         };
 
-        // resolved kind で再 dispatch (1 段再帰、resolved は Unknown 以外なので無限ループなし)
-        return ResolveConcreteKind(newState, resolved, currentRow, data, rng);
+        return (newState, resolved);
     }
 
     private static EnemyPool RouteEnemyPool(RewardTable table, int act, int row)

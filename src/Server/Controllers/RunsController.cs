@@ -290,20 +290,13 @@ public sealed class RunsController : ControllerBase
         else
         {
             // 通常エンカウンター
-            // Phase 10.6.B フォローアップ: cardExclusions に s.Relics (relic IDs) を渡していた
-            // バグ修正 (BattleController と同様)。Empty に変更し STS 慣例どおり deck 重複を許容。
-            var (reward, newRng) = RewardGenerator.Generate(
-                new RewardContext.FromEnemy(enc.Pool),
-                afterWin.RewardRngState,
-                ImmutableArray<string>.Empty,
+            // 報酬の生成は Core（PartyNodeFlow）。パーティではその場にいる各自に 1 つずつ作る。
+            updated = PartyNodeFlow.GenerateBattleRewards(
+                afterWin,
+                enc.Pool,
                 _data.RewardTables.TryGetValue($"act{s.CurrentAct}", out var tbl) ? tbl : _data.RewardTables["act1"],
-                _data, rewardRng, afterWin);
-            updated = RewardActions.AssignReward(afterWin, reward, newRng, _data)
+                _data, rewardRng)
                 with { ActiveBattle = null, PlaySeconds = afterWin.PlaySeconds + elapsed, SavedAtUtc = DateTimeOffset.UtcNow };
-            // Phase 8: プレイヤーに提示されたカード選択肢を SeenCardBaseIds に追加。
-            // ボス報酬は CardChoices が空のため、ガードで no-op 化する。
-            if (updated.ActiveReward!.CardChoices.Length > 0)
-                updated = BestiaryTracker.NoteCardsSeen(updated, updated.ActiveReward.CardChoices);
         }
         await _saves.SaveAsync(accountId, updated, ct);
         var winMap = _runStart.RehydrateMap(updated.RngSeed, updated.CurrentAct);

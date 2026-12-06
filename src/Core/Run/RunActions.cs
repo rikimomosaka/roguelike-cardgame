@@ -32,10 +32,21 @@ public static class RunActions
                 $"targetNodeId {targetNodeId} is not adjacent to current node {state.CurrentNodeId}",
                 nameof(targetNodeId));
 
-        return state with
+        // パーティ: 人間のメンバーに選び残しがある間は進めない（誰かの強制の選択を、ほかの人が流してしまわないように）。
+        if (PartyNodeFlow.IsParty(state))
+        {
+            var unsettled = PartyNodeFlow.UnsettledMemberIds(state);
+            if (!unsettled.IsEmpty)
+                throw new InvalidOperationException(
+                    "Cannot leave the current node while party members still have a choice left: "
+                    + string.Join(", ", unsettled));
+        }
+
+        var moving = PartyNodeFlow.CloseTileForEveryone(state);
+        return moving with
         {
             CurrentNodeId = targetNodeId,
-            VisitedNodeIds = state.VisitedNodeIds.Add(targetNodeId),
+            VisitedNodeIds = moving.VisitedNodeIds.Add(targetNodeId),
         };
     }
 
