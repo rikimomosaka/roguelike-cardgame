@@ -51,18 +51,17 @@
     },
     {
       "id": "ultimate",
-      "name": "葬送の大鎌",
+      "name": "処刑執行",
       "comboGaugeCost": 6,
       "oncePerTurn": true,
       "usesPerTurn": 1,
-      "description": "敵単体にX(Xは自身の攻撃力×除外の枚数)アタック。",
+      "description": "自身に執行1を付与する。",
       "effects": [
         {
-          "action": "attack",
-          "scope": "single",
-          "side": "enemy",
-          "amount": 0,
-          "amountSource": "selfAttackTimesExhaustCount"
+          "action": "buff",
+          "scope": "self",
+          "name": "execution",
+          "amount": 1
         }
       ]
     }

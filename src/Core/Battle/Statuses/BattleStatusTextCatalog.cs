@@ -25,6 +25,7 @@ public static class BattleStatusTextCatalog
             [BattleStatusIds.Poison] = new("毒", "ターン開始時に[N:X]ダメージを受け、[S:poison]が1減少する。"),
             [BattleStatusIds.HandCostIncrease] = new("浪費", "手札のカードの使用コストを[N:X]増加する。カードの使用時に[S:handCostIncrease]が1減少する。"),
             [BattleStatusIds.Vigor] = new("元気", "アタックで与えるダメージが1.5倍になる。ターン終了時に[S:vigor]が1減少する。"),
+            [BattleStatusIds.Execution] = new("執行", "自身の除外にあるカードの枚数だけ[S:strength]が上がる。ターン終了時に[S:execution]が1減少する。"),
             [BattleStatusIds.Pursuit] = new("追撃", "攻撃直前に、「敵全体に[N:X]アタック。」を得て、[S:pursuit]が1減少する。"),
             [BattleStatusIds.Regeneration] = new("再生", "ターン開始時にHPを[N:X]回復し、[S:regeneration]が1減少する。"),
             [BattleStatusIds.Fortify] = new("堅牢", "ブロックを最大[N:X]まで次のターンに持ち越す。"),

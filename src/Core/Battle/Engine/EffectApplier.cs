@@ -35,6 +35,21 @@ internal static class EffectApplier
         string? playingCardInstanceId = null,
         CardPoolClass? sourcePoolClass = null)                // 10.2.D
     {
+        var (next, events) = ApplyCore(
+            state, caster, effect, rng, catalog, source, causeChain, playingCardInstanceId, sourcePoolClass);
+        // バフ「執行」: 付いた・除外が増えた直後から、筋力の上げ幅を合わせる。
+        // 味方の行動中は、state の除外は行動しているキャラ（caster）のもの。
+        return (ExecutionRules.Sync(next, caster.Side == ActorSide.Ally ? caster.InstanceId : null), events);
+    }
+
+    private static (BattleState, IReadOnlyList<BattleEvent>) ApplyCore(
+        BattleState state, CombatActor caster, CardEffect effect, IRng rng,
+        DataCatalog catalog,
+        CombatSource? source,
+        DamageCauseChain? causeChain,
+        string? playingCardInstanceId,
+        CardPoolClass? sourcePoolClass)
+    {
         // 10.5.D: AmountSource を runtime 値で resolve。null 指定の effect は素通し。
         // currentCost is intentionally evaluated once per selected card.  A
         // skill such as "make every card cost 0" must snapshot each card's
@@ -207,7 +222,8 @@ internal static class EffectApplier
     {
         if (exiledCount <= 0) return (state, baseEvents);
         var events = new List<BattleEvent>(baseEvents);
-        var next = state;
+        // バフ「執行」: 除外が増えた分、筋力の上げ幅を合わせる。
+        var next = ExecutionRules.Sync(state, actorInstanceId);
         exiledCards ??= state.ExhaustPile
             .Skip(Math.Max(0, state.ExhaustPile.Length - exiledCount))
             .ToArray();

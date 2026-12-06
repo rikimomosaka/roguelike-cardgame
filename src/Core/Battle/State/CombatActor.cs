@@ -43,6 +43,12 @@ public sealed record CombatActor(
         ImmutableDictionary<string, CombatSource>.Empty;
 
     /// <summary>
+    /// バフ「執行」で今上げている筋力（Statuses["strength"] に含まれている分）。執行が切れた時にこの分を戻す。
+    /// Engine/ExecutionRules が合わせる。
+    /// </summary>
+    public int ExecutionStrengthBonus { get; init; }
+
+    /// <summary>
     /// Status icon display order. A status is appended when it is first applied,
     /// so newly gained statuses are rendered to the right of existing ones.
     /// Legacy snapshots may omit this field; projections append any missing ids.

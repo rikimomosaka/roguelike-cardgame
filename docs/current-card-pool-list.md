@@ -344,7 +344,7 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `XXHXH06` | 眩暈 | 0 | `curse_vertigo` |
 | `XXHXH07` | 鈍痛 | 1 | `curse_ache` |
 | `XXHXH08` | 忘却 | 1 | `curse_oblivion` |
-| `XXHXH09` | 断絶 | 1 | `curse_severance` |
+| `XXHXH09` | 断絶 | 2 | `curse_severance` |
 
 ## `M1B` 階層 1 のボスの固有行動（10）
 

@@ -1,6 +1,6 @@
 # カードの数値査定（基準とのずれ）
 
-> 生成: 2026-12-05（`node tools/card-value-audit.mjs > docs/card-value-audit.md`）
+> 生成: 2026-12-06（`node tools/card-value-audit.mjs > docs/card-value-audit.md`）
 > 基準: [current-card-value-baseline.md](current-card-value-baseline.md)。開発用の上書きを合成した「今ゲームで使われている版」で査定。
 
 ## 見方
@@ -24,7 +24,7 @@
 | 怨嗟の帳 <br><small>striker_basic_grudge_veil</small> | 初期・コモン（striker_cain専用） | スキル | 1 | ブロック8 | 9.3 / 7 | +33% ▲ | カード追加（curse_severance） | ×1.38 |
 | 動の型 <br><small>striker_basic_motion_form</small> | 初期・コモン（striker_shion専用） | アタック | 1 | 単体4 | 4 / 7 | -43% ▲ | 位相を動に | ×1.50 |
 | 見切り <br><small>striker_basic_parry</small> | 初期・コモン（default専用） | スキル | 1 | ブロック4、1枚引く | 7.7 / 7 | +10% |  | ×1.30 |
-| 断頭 <br><small>striker_basic_beheading</small> | 初期・コモン（striker_cain専用） | アタック | 2 | 単体12 | 12 / 14 | -14% △ | 終撃 | ×1.33 |
+| 断頭 <br><small>striker_basic_beheading</small> | 初期・コモン（striker_cain専用） | アタック | 2 | 単体10 | 10 / 14 | -29% ▲ | 単体（exhaustPileCount 参照）、終撃 | ×1.30 |
 | 崩拳 <br><small>striker_basic_crushing_fist</small> | 初期・コモン（striker_shion専用） | アタック | 2 | 単体13 | 13 / 14 | -7% |  | ×1.23 |
 | 袈裟斬り <br><small>striker_basic_kesa_slash</small> | 初期・コモン（default専用） | アタック | 2 | 単体13 | 13 / 14 | -7% |  | ×1.23 |
 | 刈り払い <br><small>striker_basic_reaping_sweep</small> | 初期・コモン（striker_cain専用） | アタック | 2 | 全体7 | 9.3 / 14 | -33% ▲ | カード追加（curse_severance） | ×1.43 |
@@ -40,7 +40,7 @@
 | 呪詛の護り <br><small>striker_cain_curse_ward</small> | 報酬・コモン（striker_cain専用） | スキル | 1 | ブロック9 | 10.5 / 7 | +50% ▲ | キーワード sacrifice | ×1.33 |
 | 血刃 <br><small>striker_cain_ext_blood_edge</small> | 報酬・コモン | アタック | 1 | 単体9 | 9 / 7 | +29% ▲ | カード追加（curse_severance） | ×1.33 |
 | 業の盾 <br><small>striker_cain_ext_karma_guard</small> | 報酬・コモン | スキル | 1 | ブロック9 | 10.5 / 7 | +50% ▲ | カード追加（curse_severance） | ×1.33 |
-| 首狩り <br><small>striker_cain_headhunt</small> | 報酬・コモン（striker_cain専用） | アタック | 1 | 単体7 | 7 / 7 | +0% | カード追加（curse_severance） | ×1.43 |
+| 首狩り <br><small>striker_cain_headhunt</small> | 報酬・コモン（striker_cain専用） | アタック | 1 | 単体5 | 5 / 7 | -29% ▲ | 単体（exhaustPileCount 参照） | ×1.60 |
 | 連牙 <br><small>striker_common_chain_fang</small> | 報酬・コモン | アタック | 1 | 単体3×2 | 6.7 / 7 | -5% |  | ×1.33 |
 | 昇破 <br><small>striker_common_rising_break</small> | 報酬・コモン | スキル | 1 | ブロック6 | 7 / 7 | +0% |  | ×1.33 |
 | 烈火の踏み込み <br><small>striker_phase_blazing_step</small> | 報酬・コモン | アタック | 1 | 単体5 | 5 / 7 | -29% ▲ | 位相を動に | ×1.60 |
@@ -67,7 +67,7 @@
 | 朧残光 <br><small>striker_sera_hazy_afterglow</small> | 報酬・レア（default専用） | スキル | 1 | 喪失 | -2 / 8.8 | -123% ▲ | 自身に残光1 | — |
 | 静動一如 <br><small>striker_shion_still_motion</small> | 報酬・レア（striker_shion専用） | スキル | 1 | — | 0 / 8.8 | -100% ▲ | 手札の1枚にundefined、位相を静に | — |
 | 旋風脚 <br><small>striker_shion_whirlwind_kick</small> | 報酬・レア（striker_shion専用） | アタック | 1 | 全体6 | 8 / 8.8 | -9% | 位相を動に | ×1.33 |
-| 贄斬り <br><small>striker_cain_ext_offering_slash</small> | 報酬・レア | アタック | 2 | 単体20 | 20 / 17.5 | +14% △ | キーワード sacrifice | ×1.25 |
+| 贄斬り <br><small>striker_cain_ext_offering_slash</small> | 報酬・レア | アタック | 2 | 単体12 | 12 / 17.5 | -31% ▲ | 単体（exhaustPileCount 参照）、キーワード sacrifice | ×1.33 |
 | 怒涛 <br><small>striker_phase_surge</small> | 報酬・レア | アタック | 2 | 単体14 | 14 / 17.5 | -20% △ | キーワード bipolar | ×1.29 |
 | 迎え撃ち <br><small>striker_rare_meet_head_on</small> | 報酬・レア | スキル | 2 | 単体5、ブロック10 | 16.7 / 17.5 | -5% |  | ×1.27 |
 | 刻み上げ <br><small>striker_rare_rising_flurry</small> | 報酬・レア | アタック | 2 | 単体8 | 8 / 17.5 | -54% ▲ | 自身に筋力1、キーワード wait | ×1.38 |

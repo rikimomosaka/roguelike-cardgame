@@ -428,6 +428,9 @@ function statusMeta(id: string, amount: number): {
     case 'handCostIncrease':
       return { kind: 'debuff', icon: statusIcon('hand_cost_increase'), name: '浪費',
                desc: `手札のカードの使用コストを[N:${amount}]増加する。カードの使用時に[S:handCostIncrease]が1減少する。` }
+    case 'execution':
+      return { kind: 'buff', icon: statusIcon('execution'), name: '執行',
+               desc: `自身の除外にあるカードの枚数だけ[S:strength]が上がる。ターン終了時に${amount}が1減少する。` }
     case 'vigor':
       return { kind: 'buff', icon: statusIcon('vigor'), name: '元気',
                desc: `アタックで与えるダメージが1.5倍になる。ターン終了時に${amount}が1減少する。` }

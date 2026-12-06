@@ -25,7 +25,15 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 12
+            "amount": 10
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 0,
+            "amountSource": "exhaustPileCount",
+            "amountScalePercent": 100
           }
         ],
         "upgradedEffects": [
@@ -33,7 +41,15 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 16
+            "amount": 13
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 0,
+            "amountSource": "exhaustPileCount",
+            "amountScalePercent": 100
           }
         ],
         "abilities": [

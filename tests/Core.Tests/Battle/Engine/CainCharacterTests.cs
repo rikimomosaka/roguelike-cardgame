@@ -3,6 +3,7 @@ using System.Linq;
 using RoguelikeCardGame.Core.Battle.Engine;
 using RoguelikeCardGame.Core.Battle.Events;
 using RoguelikeCardGame.Core.Battle.State;
+using RoguelikeCardGame.Core.Battle.Statuses;
 using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Random;
@@ -149,17 +150,18 @@ public sealed class CainCharacterTests
     // ---- カース「断絶」 ----
 
     [Fact]
-    public void Severance_is_free_for_cain_resets_the_combo_and_is_exiled_for_one_gauge()
+    public void Severance_costs_one_for_cain_draws_resets_the_combo_and_is_exiled_for_one_gauge()
     {
         var state = CainState(hand: new[]
         {
             Card("curse_severance", "sever"),
             Card("striker_basic_reaping_sweep", "next"),
-        });
+        }) with { DrawPile = ImmutableArray.Create(Card("universal_basic_attack", "top")) };
 
         var (after, events) = BattleEngine.PlayCard(state, 0, 0, null, Rng(), Catalog);
 
-        Assert.Equal(3, after.Energy);                       // 元コスト 1 → 特性で 0
+        Assert.Equal(2, after.Energy);                       // 元コスト 2 → 特性で 1（2026-12-06 に 1 → 2）
+        Assert.Contains(after.Hand, card => card.InstanceId == "top");   // 使った時に 1 枚引く
         Assert.Equal(0, after.ComboCount);
         Assert.Null(after.LastPlayedOrigCost);
         Assert.Contains(after.ExhaustPile, card => card.InstanceId == "sever");
@@ -185,17 +187,16 @@ public sealed class CainCharacterTests
         Assert.Equal(1, afterZero.ComboCount);
         var (afterSever, _) = BattleEngine.PlayCard(afterZero, 0, 0, null, Rng(), Catalog);
 
-        Assert.Equal(3, afterSever.Energy);                   // 0 コスト + コンボ軽減で 0
+        Assert.Equal(1, afterSever.Energy);                   // 0 コストの次に 2 コスト（繋がらないので 2 払う）
         Assert.Equal(0, afterSever.ComboCount);
-        Assert.Equal(2, afterSever.MaxComboThisTurn);         // 最大コンボは残る
         // 2 コストは「1 の次」にならず、軽減なしの 2。
-        var two = afterSever.Hand.Single();
+        var two = afterSever.Hand.Single(card => card.InstanceId == "two");   // 断絶が 1 枚引くので、手札はこの 1 枚とは限らない
         Assert.Equal(2, BattleCardCostCalculator.EvaluateForHand(
             afterSever, two, Catalog.Cards[two.CardDefinitionId], afterSever.Allies[0]).PayableCost);
     }
 
     [Fact]
-    public void Severance_as_the_first_card_costs_one_for_other_strikers()
+    public void Severance_as_the_first_card_costs_two_for_other_strikers()
     {
         var state = BattleFixtures.MinimalState(
             allies: ImmutableArray.Create(BattleFixtures.Hero()),
@@ -204,7 +205,7 @@ public sealed class CainCharacterTests
 
         var (after, _) = BattleEngine.PlayCard(state, 0, 0, null, Rng(), Catalog);
 
-        Assert.Equal(2, after.Energy);
+        Assert.Equal(1, after.Energy);
         Assert.Equal(1, after.ComboGauge);                    // 最大コンボ 1 の分だけ（除外のゲージは入らない）
     }
 
@@ -439,21 +440,70 @@ public sealed class CainCharacterTests
         Assert.Contains(after.Hand, card => card.InstanceId == "top");
     }
 
-    [Theory]
-    [InlineData(0, 0)]
-    [InlineData(3, 15)]
-    [InlineData(6, 30)]
-    public void Ultimate_attacks_for_attack_power_times_exiled_cards(int exiled, int expected)
-    {
-        var pile = Enumerable.Range(0, exiled)
+    // ---- 奥義: 執行（ある間、除外の枚数だけ筋力が上がる。ターン終了時に 1 減る） ----
+
+    private static ImmutableArray<BattleCardInstance> Exiled(int count) =>
+        Enumerable.Range(0, count)
             .Select(index => Card("curse_severance", $"x{index}"))
             .ToImmutableArray();
-        var state = CainState(gauge: 6) with { ExhaustPile = pile };
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(3)]
+    [InlineData(6)]
+    public void Ultimate_grants_execution_and_raises_strength_by_the_exiled_cards(int exiled)
+    {
+        var state = CainState(gauge: 6) with { ExhaustPile = Exiled(exiled) };
 
         var (after, _) = BattleEngine.UseCharacterSkill(state, "ultimate", Catalog, Rng());
 
         Assert.Equal(0, after.ComboGauge);
-        Assert.Equal(expected, after.Allies[0].AttackSingle.Sum);
+        Assert.Equal(1, after.Allies[0].GetStatus(BattleStatusIds.Execution));
+        Assert.Equal(exiled, after.Allies[0].GetStatus(BattleStatusIds.Strength));
+        Assert.Equal(0, after.Allies[0].AttackSingle.Sum);   // 奥義そのものは攻撃しない
+    }
+
+    [Fact]
+    public void Execution_follows_cards_exiled_afterwards_and_keeps_other_strength()
+    {
+        var hero = CainHero();
+        hero = hero with { Statuses = hero.Statuses.SetItem(BattleStatusIds.Strength, 2) };
+        var state = CainState(gauge: 6, hand: new[]
+        {
+            Card("curse_severance", "sever"),
+            Card("universal_basic_attack", "strike"),
+        }) with { Allies = ImmutableArray.Create(hero), ExhaustPile = Exiled(3) };
+
+        var (buffed, _) = BattleEngine.UseCharacterSkill(state, "ultimate", Catalog, Rng());
+        Assert.Equal(5, buffed.Allies[0].GetStatus(BattleStatusIds.Strength));   // 元の 2 + 除外 3
+
+        // 断絶を使う → 喪失で除外が 4 枚に → 筋力も +1。
+        var (afterSever, _) = BattleEngine.PlayCard(buffed, 0, 0, null, Rng(), Catalog);
+        Assert.Equal(4, afterSever.ExhaustPile.Length);
+        Assert.Equal(6, afterSever.Allies[0].GetStatus(BattleStatusIds.Strength));
+
+        // 攻撃の基本（攻撃力 5）に、上がった筋力が乗る。
+        var (afterStrike, _) = BattleEngine.PlayCard(afterSever, 0, 0, null, Rng(), Catalog);
+        Assert.Equal(5, afterStrike.Allies[0].AttackSingle.Sum);
+        Assert.Equal(11, afterStrike.Allies[0].AttackSingle.Display(
+            afterStrike.Allies[0].GetStatus(BattleStatusIds.Strength), 0));
+    }
+
+    [Fact]
+    public void Execution_ends_at_the_end_of_the_turn_and_gives_the_strength_back()
+    {
+        var hero = CainHero();
+        hero = hero with { Statuses = hero.Statuses.SetItem(BattleStatusIds.Strength, 2) };
+        var state = CainState(gauge: 6) with { Allies = ImmutableArray.Create(hero), ExhaustPile = Exiled(4) };
+
+        var (buffed, _) = BattleEngine.UseCharacterSkill(state, "ultimate", Catalog, Rng());
+        Assert.Equal(6, buffed.Allies[0].GetStatus(BattleStatusIds.Strength));
+
+        var (next, _) = BattleEngine.EndTurn(buffed, Rng(), Catalog);
+
+        Assert.Equal(0, next.Allies[0].GetStatus(BattleStatusIds.Execution));
+        Assert.Equal(2, next.Allies[0].GetStatus(BattleStatusIds.Strength));
+        Assert.Equal(0, next.Allies[0].ExecutionStrengthBonus);
     }
 
     // ---- 説明文 ----
@@ -466,9 +516,10 @@ public sealed class CainCharacterTests
         Assert.Contains("[C:curse_severance]を手札に[N:1]枚加える", CardTextFormatter.Format(Catalog.Cards["striker_basic_grudge_veil"], false));
         Assert.Contains("[V:X|除外の数×2]", CardTextFormatter.Format(Catalog.Cards["striker_cain_ext_gravestone"], false));
         var ultimate = Catalog.Characters["striker_cain"].EffectiveSkills.Single(skill => skill.Id == "ultimate");
-        Assert.Contains("[V:X|自身の攻撃力×除外の数]", CardTextFormatter.FormatEffects(ultimate.Effects));
-        // 戦闘中は、攻撃力と除外の枚数から今の値を出す。
-        var context = CardActorContext.Empty with { AttackPower = 5, ExhaustCount = 4 };
-        Assert.Contains("[R:20|:自身の攻撃力×除外の数]", CardTextFormatter.FormatEffects(ultimate.Effects, context));
+        Assert.Contains("[S:execution]", CardTextFormatter.FormatEffects(ultimate.Effects));
+        // 除外の数で伸びるフィニッシュ札: 初期デッキ・コモン・レア・エピックにある。
+        foreach (var id in new[] { "striker_basic_beheading", "striker_cain_headhunt", "striker_cain_ext_offering_slash", "striker_cain_condemnation" })
+            Assert.Contains("除外の数", CardTextFormatter.Format(Catalog.Cards[id], false));
+        Assert.Contains("[N:1]枚引く", CardTextFormatter.Format(Catalog.Cards["curse_severance"], false));
     }
 }

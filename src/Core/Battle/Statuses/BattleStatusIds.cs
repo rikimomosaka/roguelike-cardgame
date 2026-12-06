@@ -20,6 +20,8 @@ public static class BattleStatusIds
     public const string HandCostIncrease = "handCostIncrease";
 
     public const string Vigor = "vigor";
+    /// <summary>執行（2026-12-06〜）: ある間、自分の除外にあるカードの枚数だけ筋力が上がる。ターン終了時に 1 減る。</summary>
+    public const string Execution = "execution";
     public const string Pursuit = "pursuit";
     public const string Regeneration = "regeneration";
     public const string Fortify = "fortify";

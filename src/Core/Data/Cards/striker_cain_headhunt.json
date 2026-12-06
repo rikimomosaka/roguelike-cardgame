@@ -25,14 +25,15 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 7
+            "amount": 5
           },
           {
-            "action": "addCard",
-            "scope": "self",
-            "amount": 1,
-            "cardRefId": "curse_severance",
-            "pile": "hand"
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 0,
+            "amountSource": "exhaustPileCount",
+            "amountScalePercent": 100
           }
         ],
         "upgradedEffects": [
@@ -40,14 +41,15 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 10
+            "amount": 8
           },
           {
-            "action": "addCard",
-            "scope": "self",
-            "amount": 1,
-            "cardRefId": "curse_severance",
-            "pile": "hand"
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 0,
+            "amountSource": "exhaustPileCount",
+            "amountScalePercent": 100
           }
         ]
       }

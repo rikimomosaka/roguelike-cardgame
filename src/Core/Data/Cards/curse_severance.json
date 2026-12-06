@@ -11,8 +11,13 @@
       "spec": {
         "rarity": 5,
         "cardType": "Curse",
-        "cost": 1,
+        "cost": 2,
         "effects": [
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          },
           {
             "action": "resetCombo",
             "scope": "self",
