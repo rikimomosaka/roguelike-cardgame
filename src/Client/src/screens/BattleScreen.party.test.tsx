@@ -18,6 +18,10 @@ const cardCatalog: CardCatalog = {
     id: 'host_card', name: 'ホストの札', displayName: 'ホストの札', rarity: 1, cardType: 'attack',
     cost: 1, upgradedCost: 1, upgradable: true, description: '5ダメージ。', upgradedDescription: '7ダメージ。',
   },
+  universal_basic_attack: {
+    id: 'universal_basic_attack', name: '攻撃の基本', displayName: '攻撃の基本', rarity: 0, cardType: 'attack',
+    cost: 1, upgradedCost: 1, upgradable: true, description: '5ダメージ。', upgradedDescription: '7ダメージ。',
+  },
   guest_card: {
     id: 'guest_card', name: 'ゲストの札', displayName: 'ゲストの札', rarity: 1, cardType: 'skill',
     cost: 1, upgradedCost: 1, upgradable: true, description: '4ブロック。', upgradedDescription: '6ブロック。',
@@ -169,6 +173,23 @@ describe('BattleScreen: パーティの戦闘', () => {
     await waitFor(() => expect(sent).toHaveLength(1))
     expect(sent[0].url).toBe('set-ready')
     expect(sent[0].body).toMatchObject({ participantId: 'player:1', isReady: true, actorInstanceId: 'hero_inst_1' })
+  })
+
+  it('「攻撃の基本」の絵は、操作中のキャラの絵違いで出す（1 人目の絵のままにしない）', async () => {
+    const basic = (slot: number) => [card(`basic_${slot}`, 'universal_basic_attack')]
+    const state = battleState([
+      participant(0, { characterId: 'default', hand: basic(0) }),
+      participant(1, { characterId: 'striker_shion', hand: basic(1) }),
+    ])
+    serve(state, () => state)
+    const { container } = renderBattle()
+    const strip = await screen.findByRole('group', { name: 'パーティ' })
+    const handArt = () => container.querySelector('.hand > .card .card__art-content img')?.getAttribute('src')
+    await waitFor(() => expect(handArt()).toContain('universal_basic_attack__default.png'))
+
+    fireEvent.click(within(strip).getByRole('button', { name: /を操作する/, pressed: false }))
+
+    await waitFor(() => expect(handArt()).toContain('universal_basic_attack__striker_shion.png'))
   })
 
   it('READY にすると、まだ READY でない次のキャラへ自動で替わる', async () => {

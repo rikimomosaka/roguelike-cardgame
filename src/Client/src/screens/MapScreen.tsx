@@ -969,7 +969,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   const liveRelics = live?.relics ?? snap.run.relics
   const partyTodo = isParty ? membersNeedingAction(rawSnap.run, rewardSeenBy) : []
   return (
-      <CardArtHeroProvider heroId={snap.run.characterId} frameBasics={false}>
+      <CardArtHeroProvider heroId={snap.run.characterId}>
       <main className="map-screen">
         {battleShutter}
         {isParty && (

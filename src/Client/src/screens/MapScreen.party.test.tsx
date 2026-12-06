@@ -110,6 +110,23 @@ describe('MapScreen: 複数キャラのラン', () => {
     await waitFor(() => expect(urls().some(url => url.includes('/runs/current/reward/gold?memberId=player%3A1'))).toBe(true))
   })
 
+  it('デッキの「攻撃の基本」は、見ているメンバーの絵違いと、そのクラスの枠で出す', async () => {
+    const deck = [{ id: 'universal_basic_attack', upgraded: false }]
+    renderMap(snapshot([member(0, { deck }), member(1, { deck })]))
+    const basic = () => document.querySelector('.topbar__deck-menu .card')
+    const art = () => basic()?.querySelector('.card__art-content img')?.getAttribute('src')
+
+    fireEvent.click(screen.getByRole('button', { name: /^デッキ/ }))
+    expect(art()).toContain('universal_basic_attack__default.png')
+    expect(basic()).toHaveAttribute('data-card-affiliation', 'striker')
+
+    fireEvent.click(screen.getByRole('button', { name: /^striker_shion/ }))
+    await waitFor(() => expect(screen.getByRole('button', { name: /^striker_shion/ })).toHaveAttribute('aria-pressed', 'true'))
+    if (!basic()) fireEvent.click(screen.getByRole('button', { name: /^デッキ/ }))
+    expect(art()).toContain('universal_basic_attack__striker_shion.png')
+    expect(basic()).toHaveAttribute('data-card-affiliation', 'striker')
+  })
+
   it('報酬を閉じると、まだ見ていない次のメンバーへ自動で切り替わる', async () => {
     renderMap(snapshot([member(0, { activeReward: reward(11) }), member(1), member(2, { activeReward: reward(33) })]))
     expect(goldShown(11)).toBe(true)

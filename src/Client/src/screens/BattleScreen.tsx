@@ -17,7 +17,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { CSSProperties, KeyboardEvent, MouseEventHandler, ReactNode } from 'react'
 import { Card } from '../components/Card'
 import { CardDesc } from '../components/CardDesc'
-import { CardArtOwnerProvider, type CardArtOwner } from '../components/CardArtOwner'
+import { CardArtHeroProvider, CardArtOwnerProvider, type CardArtOwner } from '../components/CardArtOwner'
 import { AmbientScene } from '../components/ambient/AmbientScene'
 import type { CardRarity, CardType } from '../components/Card'
 import { rarityCodeFromName, rarityCodeFromNumber } from '../components/rarity'
@@ -6081,7 +6081,9 @@ function BattleScreenInner({
     ? { kind: 'enemies', imageId: replayEnemyImageId }
     : null
   return (
-    // 敵の行動を再生している間は、敵カード（専用イラスト無し）にその敵のドット絵を出す。
+    // 「攻撃の基本」などの絵違いと枠は、操作中のキャラの物で出す（パーティでも 1 人目の物のままにしない）。
+    <CardArtHeroProvider heroId={primaryParticipant?.characterId ?? snapshot.run.characterId}>
+    {/* 敵の行動を再生している間は、敵カード（専用イラスト無し）にその敵のドット絵を出す。 */}
     <CardArtOwnerProvider owner={enemyCardArtOwner}>
     <div className="battle-screen" ref={battleScreenRef}>
       {/* Why: ユーザ要望「上のバーは map 画面のものをそのまま」。
@@ -6984,6 +6986,7 @@ function BattleScreenInner({
       ) : null}
       </div>
     </CardArtOwnerProvider>
+    </CardArtHeroProvider>
   )
 }
 
