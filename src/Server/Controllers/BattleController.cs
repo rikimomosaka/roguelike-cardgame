@@ -1089,95 +1089,10 @@ public sealed class BattleController : ControllerBase
         string? requestedCommandId = null,
         string? commandFingerprint = null)
     {
-        var before = session.State;
         string commandId = requestedCommandId ?? NewCommandId("ready");
-        var journalDrafts = new List<BattleActionDraft>();
-        // participantId が無い = 全員 CPU の時の「進める」（誰の READY でもない）。
-        var transition = participantId is null
-            ? BattleEngine.AdvanceCpuOnlyTurn(before, session.Rng, _data)
-            : BattleEngine.SetParticipantReadyDetailed(
-                before, participantId, isReady, session.Rng, _data);
-        var readyInput = transition.PreReadyCpuPlanning?.State ?? before;
-        var after = transition.State;
-        var afterReady = transition.StateAfterReady;
-        var afterResolution =
-            transition.StateAfterResolutionBeforeNextTurnPlanning;
-
-        if (transition.PreReadyCpuPlanning is { } preReadyPlanning)
+        var (readied, transition) = BattleReadyRunner.Run(session, participantId, isReady, _data, commandId);
+        var newSession = readied with
         {
-            journalDrafts.AddRange(BattleActionJournalComposer.CpuPlanning(
-                before, preReadyPlanning, _data, $"{commandId}:pre-ready"));
-        }
-
-        long readyRevisionAfter = Math.Min(
-            afterReady.ActionRevision,
-            readyInput.ActionRevision >= long.MaxValue
-                ? long.MaxValue
-                : Math.Max(0, readyInput.ActionRevision) + 1);
-        if (participantId is not null)
-            journalDrafts.Add(BattleActionJournalComposer.Command(
-                readyInput,
-                afterReady,
-                "ready",
-                participantId,
-                transition.ReadyEvents,
-                commandId,
-                feedChanges:
-                [
-                    new BattleReplayFeedChange(
-                        participantId, IsReady: isReady, IsComplete: null),
-                ],
-                revisionBefore: readyInput.ActionRevision,
-                revisionAfter: readyRevisionAfter,
-                catalog: _data));
-
-        if (transition.DidResolve)
-        {
-            var completeFeeds = BattleParticipantAccess
-                .EffectiveParticipants(readyInput)
-                .Select(participant => new BattleReplayFeedChange(
-                    participant.ParticipantId,
-                    IsReady: true,
-                    IsComplete: true))
-                .ToArray();
-            journalDrafts.Add(BattleActionJournalComposer.Command(
-                afterReady,
-                afterResolution,
-                "resolveTurn",
-                participantId: null,
-                events: transition.ResolutionEvents,
-                commandId: $"{commandId}:resolution",
-                feedChanges: completeFeeds,
-                isResolution: true,
-                note: "all participants ready",
-                revisionBefore: readyRevisionAfter,
-                revisionAfter: readyRevisionAfter,
-                catalog: _data));
-        }
-
-        if (afterResolution.Turn > before.Turn)
-        {
-            // 次ターン開始時に敵が計画したカード使用（味方CPU計画より先）。
-            // ターン開始の途中で選択待ちになった時は計画がまだ無い（前のターンの計画は記録しない）。
-            journalDrafts.AddRange(BattleActionJournalComposer.EnemyPlanning(
-                afterResolution, _data, $"{commandId}:next-turn",
-                minRevision: journalDrafts.Count > 0 ? journalDrafts[^1].RevisionAfter : 0));
-        }
-
-        if (transition.NextTurnCpuPlanning is { } nextTurnPlanning)
-        {
-            journalDrafts.AddRange(BattleActionJournalComposer.CpuPlanning(
-                afterResolution,
-                nextTurnPlanning,
-                _data,
-                $"{commandId}:next-turn"));
-        }
-
-        var newSession = session with
-        {
-            State = after,
-            ActionJournal = session.ActionJournal
-                .AppendSuccessfulCommands(journalDrafts),
             CommandReceipts = commandFingerprint is null
                 ? session.CommandReceipts
                 : BattleCommandReceiptStore.Add(
@@ -1185,7 +1100,7 @@ public sealed class BattleController : ControllerBase
         };
         _sessions.Set(accountId, newSession);
         return Ok(BattleStateDtoMapper.ToActionResponse(
-            after, transition.Events, _data));
+            newSession.State, transition.Events, _data));
     }
 
     private static string ResolveParticipantId(

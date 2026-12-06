@@ -58,8 +58,25 @@ public static partial class BattleEngine
         ArgumentNullException.ThrowIfNull(rng);
         ArgumentNullException.ThrowIfNull(catalog);
 
-        static BattleReadyTransitionResult Settled(BattleState s) => new(
-            s, ImmutableArray<BattleEvent>.Empty, ImmutableArray<BattleEvent>.Empty, null, null);
+        var (prepared, needsReady) = PrepareHandOverToCpu(state, participantId, rng, catalog);
+        return needsReady
+            ? SetParticipantReadyDetailed(prepared, participantId, true, rng, catalog)
+            : new BattleReadyTransitionResult(
+                prepared, ImmutableArray<BattleEvent>.Empty, ImmutableArray<BattleEvent>.Empty, null, null);
+    }
+
+    /// <summary>
+    /// <see cref="HandOverToCpu"/> の前半: 「次のターンから CPU」の予約と、カードの選択待ちの片付けだけを行う。
+    /// NeedsReady が true なら、続けてその参加者を READY にする（サーバーは行動の記録を残すため、READY を自分の処理で行う）。
+    /// 渡す相手でない時（既に CPU・ダウン中・召喚・知らない参加者・操作を待っていない）は、状態を変えずに false。
+    /// </summary>
+    public static (BattleState State, bool NeedsReady) PrepareHandOverToCpu(
+        BattleState state, string participantId, IRng rng, DataCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentException.ThrowIfNullOrWhiteSpace(participantId);
+        ArgumentNullException.ThrowIfNull(rng);
+        ArgumentNullException.ThrowIfNull(catalog);
 
         if (state.Phase != BattlePhase.PlayerInput
             || state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending
@@ -67,9 +84,9 @@ public static partial class BattleEngine
             || !IsHeroParticipant(state, participant)
             || !IsParticipantActorAlive(state, participant)
             || participant.ControllerKind != BattleParticipantControllerKind.Human)
-            return Settled(state);
+            return (state, false);
         if (participant.IsReady && participant.PendingControllerKind == BattleParticipantControllerKind.Cpu)
-            return Settled(state);
+            return (state, false);
 
         var current = participant.PendingControllerKind == BattleParticipantControllerKind.Cpu
             ? state
@@ -97,8 +114,8 @@ public static partial class BattleEngine
             || !BattleParticipantAccess.TryGet(current, participantId, out participant)
             || !IsParticipantActorAlive(current, participant)
             || participant.IsReady)
-            return Settled(current);
-        return SetParticipantReadyDetailed(current, participantId, true, rng, catalog);
+            return (current, false);
+        return (current, true);
     }
 
     /// <summary>
