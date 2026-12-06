@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Immutable;
 using RoguelikeCardGame.Core.Battle;
 using RoguelikeCardGame.Core.Battle.Definitions;
@@ -25,6 +26,17 @@ public static class ActTransition
             throw new InvalidOperationException(
                 $"Cannot advance from act {state.CurrentAct}; valid source acts are 1..{RunConstants.MaxAct - 1}");
 
+        // パーティ: ホスト以外の人間のメンバーに選び残し（ボスの報酬など）がある間は、次の層へ進めない。
+        if (PartyNodeFlow.IsParty(state))
+        {
+            string hostId = RunPartyAccess.EffectiveHostMemberId(state);
+            var unsettled = PartyNodeFlow.UnsettledMemberIds(state).Where(id => id != hostId).ToArray();
+            if (unsettled.Length > 0)
+                throw new InvalidOperationException(
+                    "Cannot advance to the next act while party members still have a choice left: "
+                    + string.Join(", ", unsettled));
+        }
+
         int nextAct = state.CurrentAct + 1;
         var queueWeak = EncounterQueue.Initialize(new EnemyPool(nextAct, EnemyTier.Weak), catalog, rng);
         var queueStrong = EncounterQueue.Initialize(new EnemyPool(nextAct, EnemyTier.Strong), catalog, rng);
@@ -36,7 +48,7 @@ public static class ActTransition
             ? ImmutableArray<JourneyEntry>.Empty
             : state.JourneyLog;
 
-        return state with
+        var advanced = state with
         {
             CurrentAct = nextAct,
             CurrentHp = state.MaxHp,
@@ -59,6 +71,18 @@ public static class ActTransition
             JourneyLog = existingLog.AddRange(oldActEntries),
             SavedAtUtc = DateTimeOffset.UtcNow,
         };
+
+        // 回復と前の層の片付けは全員に行う（1 人のランでは、上で済ませた内容と同じ）。
+        return PartyNodeFlow.ForEachMember(advanced, member => member with
+        {
+            CurrentHp = member.MaxHp,
+            ActiveReward = null,
+            ActiveMerchant = null,
+            ActiveEvent = null,
+            ActiveRestPending = false,
+            ActiveRestCompleted = false,
+            ActiveActStartRelicChoice = null,
+        });
     }
 
     public static RunState FinishRun(RunState state, RunProgress outcome)
