@@ -149,4 +149,85 @@ public class PartyEventVoteTests
 
         Assert.Throws<InvalidOperationException>(() => Vote(run, "player:0", 0));
     }
+
+    // ---- 今のイベントのデータの検査 ----
+    // 投票で決まった選択肢は、同じ種の乱数で 1 人ずつ適用する。確率の分かれ目より前に「人によって乱数を引く回数が変わる効果」
+    // （ランダムなカード・レリック・ポーション。持ち物によって引く回数が変わる）があると、分かれ目の出目が人によってずれて、
+    // 「戦闘になった人」と「ならなかった人」が混ざる。戦闘が始まるかもしれない選択肢に、その並びが無いことを確かめる。
+
+    /// <summary>乱数を引く回数が、その人の持ち物で変わりうる効果か。</summary>
+    private static bool DrawsDependOnTheMember(EventEffect effect) => effect switch
+    {
+        EventEffect.GainRelicRandom => true,
+        EventEffect.GainRelic relic => relic.Mode != EventPickMode.Specific,
+        EventEffect.LoseRelic relic => relic.Mode == EventPickMode.Random,
+        EventEffect.GrantCardReward => true,
+        EventEffect.ModifyDeck deck => deck.Mode == EventPickMode.Random || deck.Operation == EventDeckOperation.Transform,
+        EventEffect.GainPotion potion => potion.Mode == EventPickMode.Random,
+        EventEffect.LosePotion potion => potion.Mode == EventPickMode.Random,
+        EventEffect.UpgradePotion potion => potion.Mode == EventPickMode.Random,
+        _ => false,
+    };
+
+    /// <summary>
+    /// 戦闘に分かれる確率の前に、人によって引く回数が変わる効果がある所を集める。
+    /// 次の段（Continue）は別の投票・別の乱数で適用するので、そこからは数え直す。
+    /// </summary>
+    private static void FindDivergingChances(
+        string where, ImmutableArray<EventEffect> effects, bool drawsDiffer, System.Collections.Generic.List<string> found)
+    {
+        if (effects.IsDefaultOrEmpty) return;
+        foreach (var effect in effects)
+        {
+            switch (effect)
+            {
+                case EventEffect.Chance chance:
+                    if (drawsDiffer && chance.Outcomes.Any(o => PartyNodeFlow.CanStartBattle(o.Effects)))
+                        found.Add(where);
+                    foreach (var outcome in chance.Outcomes)
+                        FindDivergingChances(where, outcome.Effects, drawsDiffer, found);
+                    drawsDiffer |= chance.Outcomes.Any(o => !o.Effects.IsDefaultOrEmpty && o.Effects.Any(DrawsDependOnTheMember));
+                    break;
+                case EventEffect.Continue next:
+                    for (int i = 0; i < next.Choices.Length; i++)
+                        FindDivergingChances($"{where} > {next.Choices[i].Label}", next.Choices[i].Effects, false, found);
+                    break;
+                default:
+                    drawsDiffer |= DrawsDependOnTheMember(effect);
+                    break;
+            }
+        }
+    }
+
+    [Fact]
+    public void The_check_finds_a_battle_chance_that_follows_a_member_dependent_draw()
+    {
+        var battleOrGold = new EventEffect.Chance(ImmutableArray.Create(
+            new EventOutcome(1, ImmutableArray.Create<EventEffect>(new EventEffect.StartBattle(Encounter))),
+            new EventOutcome(1, ImmutableArray.Create<EventEffect>(new EventEffect.GainGold(50)))));
+        var randomRemoval = new EventEffect.ModifyDeck(EventDeckOperation.Remove, EventPickMode.Random);
+        var bad = new System.Collections.Generic.List<string>();
+        var good = new System.Collections.Generic.List<string>();
+
+        FindDivergingChances("bad", ImmutableArray.Create<EventEffect>(randomRemoval, battleOrGold), false, bad);
+        FindDivergingChances("good", ImmutableArray.Create<EventEffect>(new EventEffect.GainGold(5), battleOrGold, randomRemoval), false, good);
+
+        Assert.Equal(new[] { "bad" }, bad);
+        Assert.Empty(good);
+    }
+
+    [Fact]
+    public void No_event_rolls_for_a_battle_after_a_member_dependent_draw()
+    {
+        var found = new System.Collections.Generic.List<string>();
+        foreach (var definition in Catalog.Events.Values.OrderBy(e => e.Id, StringComparer.Ordinal))
+            foreach (var choice in definition.Choices)
+                FindDivergingChances($"{definition.Id} > {choice.Label}", choice.Effects, false, found);
+
+        Assert.True(found.Count == 0,
+            "戦闘に分かれる確率の前に、人によって乱数の回数が変わる効果があります（効果の順を入れ替える）: "
+            + string.Join(" / ", found));
+        // 検査が空振りしていない事: 戦闘が始まる選択肢を持つイベントが、データに 1 つはある。
+        Assert.Contains(Catalog.Events.Values, e => e.Choices.Any(c => PartyNodeFlow.CanStartBattle(c.Effects)));
+    }
 }

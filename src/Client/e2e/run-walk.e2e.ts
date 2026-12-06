@@ -11,13 +11,19 @@ import { presetMotionLevel } from './motion'
  *
  *   RCG_WALK=all npx playwright test run-walk          （ストライカー 3 人）
  *   RCG_WALK=断絶鎌魔カイン npx playwright test run-walk  （名前で 1 人。カンマ区切りで複数）
+ *   RCG_WALK=party npx playwright test run-walk        （ストライカー 3 人を 1 つのランで動かす。30 分ほど）
+ *   RCG_WALK=残光剣士セラ+断絶鎌魔カイン npx playwright test run-walk  （+ でつなぐと、その人たちで 1 つのラン）
  *
  * 途中の画面は test-results/walk/ に残る（画面の種類ごとに最初の 2 枚と、最後の 1 枚）。
  * 手順は人より下手なので、たいてい強敵かボスで負けて終わる。負けて結果画面が出るのも「最後まで歩けた」に数える。
  */
 const STRIKERS = ['残光剣士セラ', '転相拳士シオン', '断絶鎌魔カイン']
 const requested = (process.env.RCG_WALK ?? '').trim()
-const characters = requested === '' ? [] : requested === 'all' ? STRIKERS : requested.split(',').map(name => name.trim()).filter(Boolean)
+/** 歩くラン 1 つぶんのキャラ（1 人のランは 1 人、パーティは 2〜4 人）。 */
+const walks: string[][] = requested === '' ? []
+  : requested === 'all' ? STRIKERS.map(name => [name])
+  : requested === 'party' ? [STRIKERS]
+  : requested.split(',').map(entry => entry.split('+').map(name => name.trim()).filter(Boolean)).filter(names => names.length > 0)
 const OUT = 'test-results/walk'
 const SHORT = { timeout: 2500 }
 
@@ -25,11 +31,12 @@ async function visible(page: Page, selector: string) {
   return await page.locator(selector).first().isVisible().catch(() => false)
 }
 
-test.skip(characters.length === 0, 'RCG_WALK を指定した時だけ走らせる（1 人 10 分ほど）')
+test.skip(walks.length === 0, 'RCG_WALK を指定した時だけ走らせる（1 人 10 分ほど）')
 
-for (const [index, character] of characters.entries()) {
+for (const [index, members] of walks.entries()) {
+  const character = members.join(' + ')
   test(`walks a whole run to the result screen: ${character}`, async ({ page }) => {
-    test.setTimeout(1_500_000)
+    test.setTimeout(1_500_000 * members.length)
     const tag = `walk${index + 1}`
     const pageErrors: string[] = []
     const serverErrors: string[] = []
@@ -44,8 +51,12 @@ for (const [index, character] of characters.entries()) {
     await createAccountAndOpenMenu(page, tag)
     await page.getByRole('button', { name: 'はじめから' }).click()
     await page.getByRole('tab', { name: /^ストライカー/ }).click()
-    await page.getByRole('button', { name: `${character}を選択`, exact: true }).click()
-    await page.getByRole('button', { name: 'このキャラクターで開始' }).click()
+    for (const member of members) {
+      await page.getByRole('button', { name: `${member}を選択`, exact: true }).click()
+    }
+    await page.getByRole('button', {
+      name: members.length > 1 ? `この ${members.length} 人で開始` : 'このキャラクターで開始',
+    }).click()
 
     fs.mkdirSync(OUT, { recursive: true })
     const seen: Record<string, number> = {}
@@ -121,12 +132,17 @@ for (const [index, character] of characters.entries()) {
         // 戦闘: 奥義 → 戦技 → 使えるカードを左から → READY。カードを選ぶ窓が出たら上から選んで決定。
         await mark('battle')
         const ready = page.getByRole('button', { name: 'READY', exact: true })
+        // パーティ: 全員 CPU になった時（人が動かすキャラが居ない）は「進める」で進める。
+        const advance = page.getByRole('button', { name: '進める', exact: true })
         const confirm = page.getByRole('button', { name: '確定', exact: true })
         if (await confirm.isVisible().catch(() => false)) {
           // カードを選ぶ窓（刻印の対象など）: まだ選んでいない候補を左から選び、枚数がそろったら確定。
           const candidates = page.locator('.ccm-hand__card.is-candidate:not(.is-selected), .ccm-list__row.is-candidate:not(.is-selected)')
           if (await confirm.isEnabled({ timeout: 300 }).catch(() => false)) await confirm.click(SHORT).catch(() => {})
           else if (await candidates.count() > 0) await candidates.first().click(SHORT).catch(() => {})
+          else acted = false
+        } else if (await advance.isVisible().catch(() => false)) {
+          if (await advance.isEnabled({ timeout: 300 }).catch(() => false)) await advance.click(SHORT).catch(() => {})
           else acted = false
         } else if (!(await ready.isEnabled({ timeout: 300 }).catch(() => false))) {
           acted = false
@@ -147,6 +163,10 @@ for (const [index, character] of characters.entries()) {
       } else if (await visible(page, '[data-start-entry="true"]')) {
         await mark('map-start')
         await page.locator('[data-start-entry="true"]').click({ force: true, timeout: 1500 }).catch(() => {})
+      } else if (await visible(page, '.party-bar__member--todo:not(.is-viewed)')) {
+        // パーティ: まだ選んでいないメンバーが残っていて進めない時は、その人に替える。
+        await mark('party-switch')
+        await page.locator('.party-bar__member--todo:not(.is-viewed)').first().click(SHORT).catch(() => {})
       } else {
         acted = false
       }

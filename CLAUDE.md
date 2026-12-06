@@ -28,10 +28,11 @@ dotnet test
   小文字の `c:\...` を作業ディレクトリにすると vitest が二重ロードされ、全ファイルが
   `Cannot read properties of undefined (reading 'config')` で失敗する（コードの問題ではない）。
 - push・pull request のたびに GitHub Actions（`.github/workflows/ci.yml`）が、dotnet の全テストとクライアントの型チェック・lint・vitest・本番ビルドを流す（2026-12-05〜）。
-  lint はエラー 0 を保つ。E2E（`npx playwright test`、39 本）は CI では試験運用中で、落ちても全体は失敗にならない。画面を変えたら手元でも流す（2026-12-05 に全て通る状態へ直した）。
+  lint はエラー 0 を保つ。E2E（`npx playwright test`、40 本）は CI では試験運用中で、落ちても全体は失敗にならない。画面を変えたら手元でも流す（2026-12-05 に全て通る状態へ直した）。
   E2E で動きの量を変える時は `src/Client/e2e/motion.ts` を使う（動きの量はゲーム内の設定だけで決まり、`page.emulateMedia({ reducedMotion })` では変わらない）。
 - ランを最初から結果画面まで自動で歩く確認（2026-12-06〜）: `RCG_WALK=all npx playwright test run-walk`（ストライカー 3 人。名前を書けば 1 人。1 人 10 分ほど掛かるので、ふだんの E2E と CI では飛ばす）。
   戦闘・報酬・イベント・休憩・商人・マップを通して、画面のエラー・サーバーの 5xx・進めなくなる所を探す。大きな変更の後に流す。
+  `RCG_WALK=party` で 3 人を 1 つのランで動かす（名前を `+` でつなぐと、その人たちのラン）。
 - テストがソースファイルや CSS を読む時は、改行を LF にそろえてから比べる（Windows の新しい checkout では CRLF になり、手元だけ通るテストになる）。
 - 開発サーバーでは、`test` アカウントの図鑑だけ最初から全部開いて見える（全カードを実物で確認するため。`src/Server/appsettings.Development.json` の `Bestiary:FullyUnlockedAccountIds`。保存してある記録は書き換えない。友達に遊んでもらう共有用のサーバーには効かない。2026-12-05〜）。
 - カードのテストプレイ（2026-12-05〜）: 開発サーバーの `test` アカウントだけ、メインメニュー右下に「テストプレイ」が出る（設定 `Playtest:AccountIds`。`*` で全員）。押すと、設定 `Playtest`（`src/Server/appsettings.Development.json`）の
@@ -122,10 +123,13 @@ roguelike-cardgame/
   入手（2026-12-06〜）: 各層のボス報酬で、カード 1 枠ごとに 5% で出る（報酬表の `legendaryPercent`）。候補はクラス + ユニバーサル + そのキャラ専用。
   用途は `Legend`（通常の報酬・商人・イベントには出ない）。決まりは [docs/current-character-class-card-pool-spec.md](docs/current-character-class-card-pool-spec.md) §3.4。
   レジェンダリーは型破りでよい: 強さの歯止めの決まり（ドローは 1 ターン 1 回、バリア・復活は喪失つき）を掛けない（`CardContentPolicyValidator`。エンジンが動かせない書き方を弾く検査は掛かる）。
-- **マルチプレイ**（2026-12-06 設計を承認、Core の決まりまで実装）: [docs/proposed-multiplayer.md](docs/proposed-multiplayer.md)。
-  実装済みの決まりは [docs/current-party-run-foundation-spec.md](docs/current-party-run-foundation-spec.md)（Core は 1〜4 人のパーティで動く: 戦闘の開始・終了、敗北、人数による敵の補正 `Data/Party/scaling.json`、
-  戦闘の外をメンバーごとに進める `PartyNodeFlow`、マップに効く物の共有。ランの保存は v10）。サーバーの API と画面はまだ 1 人用で、2〜4 人のラン開始は拒否したまま。
-  ルーム番号で集まる最大 4 人の協力プレイ。先に通信なしの「1 人で複数キャラを動かすラン」を完成させ、その後に部屋と通信を足す。
+- **マルチプレイ**（2026-12-06 設計を承認、「1 人で複数キャラを動かすラン」まで実装）: [docs/proposed-multiplayer.md](docs/proposed-multiplayer.md)。
+  実装済みの決まりは [docs/current-party-run-foundation-spec.md](docs/current-party-run-foundation-spec.md)（1〜4 人のパーティ: 戦闘の開始・終了、敗北、人数による敵の補正 `Data/Party/scaling.json`、
+  戦闘の外をメンバーごとに進める `PartyNodeFlow`、マップに効く物の共有、CPU が動かす主人公、手動／CPU の切り替え、メンバー指定の API（`?memberId=`）、メンバーを切り替える画面。ランの保存は v10）。
+  何人まで選べるかは設定 `Party:MaxMembers`（既定 1。開発サーバーと E2E は 4。共有用のサーバーは 1 のまま）。
+  画面は「今見ているメンバー／操作中のキャラの中身を直下へ写した状態」で動く（戦闘の外は `party/partyView.ts`、戦闘は `battleScreen/partyControl.ts`）。
+  確認は `npx playwright test party-run`、通しは `RCG_WALK=party npx playwright test run-walk`（ストライカー 3 人。30 分ほど）。
+  ルーム番号で集まる最大 4 人の協力プレイは、この後に部屋と通信を足す（まだ無い）。
   決定済み（2026-12-06）: 全員が同じ次のマスを押して待機したら進む／イベントは各自が選び一斉に確定／マップに効く物は誰か 1 人が起こせば全員に起きる／
   ホスト切断は猶予の後ラン終了、ゲスト切断は CPU が代わりいつでも戻れる。
 - **音**（2026-12-06 に入れ替え）: BGM は RandomMind の「Medieval」シリーズ、効果音は rubberduck のパック（どちらも OpenGameArt・CC0）。カードの紙の音だけ Kenney の Casino Audio。

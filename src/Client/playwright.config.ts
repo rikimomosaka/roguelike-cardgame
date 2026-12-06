@@ -54,6 +54,8 @@ export default defineConfig({
         Characters__PlayableClasses__1: 'Guardian',
         Characters__PlayableClasses__2: 'Tactician',
         Characters__PlayableClasses__3: 'Enhancer',
+        // 複数キャラのラン（1 人で 2〜4 人を動かす）を E2E で確かめる。共有用のサーバーの既定は 1 人。
+        Party__MaxMembers: '4',
       },
     },
     {
