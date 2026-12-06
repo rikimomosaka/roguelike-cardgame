@@ -102,7 +102,7 @@ roguelike-cardgame/
 - **断絶鎌魔カイン**（`striker_cain`、3 人目のストライカー、2026-12-06 実装）: 特性「現在コンボが 0 の時、手札のコスト −1。カードが除外された時、コンボゲージ +1」。
   キーワード「代償」（手札をランダムに 1 枚除外。カースがあればそれから。手札がそれ 1 枚ならデメリットなし。`sacrifice` を N 個並べると「代償N」= N 枚除外）、カース「断絶」（コスト 1・喪失・除外された時に現在コンボを 0 にする。使っても、代償などで除外されても発動）、除外の数で伸びる奥義とカード。
   一覧は [docs/current-characters-and-class-cards.md](docs/current-characters-and-class-cards.md)、代償などの決まりは [docs/current-class-card-abilities-spec.md](docs/current-class-card-abilities-spec.md)、絵の作り方は [docs/art/characters/striker_cain.md](docs/art/characters/striker_cain.md)。
-  カードの数値・能力値は仮（試遊で調整）。カードの絵は 2026-12-06 に PixelLab で作り直した。被弾モーションは仮（手作り）。正式名称は「カース」（「呪い」と書かない）。
+  カードの数値・能力値は仮（試遊で調整）。カードの絵は 2026-12-06 に PixelLab で作り直した。モーションは全部 PixelLab 製（防御・詠唱・被弾は 2026-12-06 に、行き先の姿を先に描く方法で大きく動くよう作り直した）。正式名称は「カース」（「呪い」と書かない）。
 - **ストライカーのキャラ構成・カードプール**（2026-11-27 相談開始、未承認）: [docs/proposed-striker-roster.md](docs/proposed-striker-roster.md)。カードは当面設計だけ。
 - **カードの管理番号と枠の定数**（2026-12-05〜）: [docs/current-card-code-spec.md](docs/current-card-code-spec.md)。カードは内部の ID（今までどおり）のほかに管理番号（例 `SXWCA01` = 所属 3 文字 + レアリティ + タイプ + 連番 2 桁）を持つ。
   カードを足した・消した・レアリティやタイプを変えた後は `node tools/card-codes.mjs` を実行する（番号と一覧表 [docs/current-card-pool-list.md](docs/current-card-pool-list.md) を作り直す。しないと Core のテストが落ちる）。
