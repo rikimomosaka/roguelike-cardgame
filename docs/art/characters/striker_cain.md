@@ -62,6 +62,12 @@ PixelLab の残りが無かったので、`tools/art-pipeline/gen-cain-card-art.
 - 被弾（hurt）: のけぞる動きを生成する。
 - 攻撃 2（attack_alt）: 横に薙ぐ動きを生成する（`animate.mjs` の `attack_b` に指示文がある）。
 - 防御・詠唱: 動きをもっと大きく。
-- カードの絵 20 枚: ほかのカードと同じ作り方（PixelLab の背景 + 戦闘のコマ）で作り直す。
+- カードの絵 20 枚: ほかのキャラと同じ決まりで作り直す（2026-12-06 にユーザーから「質が悪い」と差し戻し。仮の絵は、墓標・葬送が質素すぎ、ほかは原画そのまますぎる）。
+  指示文は登録済みで、回数が戻れば下のコマンドだけで作れる（最低 20 回分。背景を 2 案ずつ作るなら 27 回分）。
+  - 初期デッキ 5 種 + 基本カードの絵違い 2 枚 = 7 枚: カードごとの背景（PixelLab）に、戦闘の絵のコマをカードごとに選んで重ねる。
+    指示文とコマは card-art-prompts.mjs。gen-card-art.mjs --ids <ID,...> → compose-card-art.mjs <ID>=<案>。
+  - 専用 6 枚: カインを描いた新しい絵。共有 6 枚とカース「断絶」: カインは描かず、大鎌の刃・鎖・枷・墓と深紅と黒で雰囲気を寄せる。
+    指示文は gen-striker-pool-art.mjs（1 枚につき 4 案）。gen-striker-pool-art.mjs <ID ...> → 選んだ案を art/source/cards/art/<ID>.png に置く。
+  - どちらも最後に build-assets.mjs cards/art。
 
 PixelLab の使用: モーション 5 本（10 回分）。

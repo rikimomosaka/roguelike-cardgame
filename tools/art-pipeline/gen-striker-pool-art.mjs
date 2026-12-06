@@ -9,6 +9,9 @@ const NO_PEOPLE = 'no people, no characters, no faces'
 const SERA_REF = 'src/Client/public/assets/portraits/default.png::the swordswoman character design (silver hair, red ribbon ponytail, red and black coat, katana)'
 const SHION_REF = 'src/Client/public/assets/portraits/striker_shion.png::the martial artist character design (black hair with red and blue streaks, white and blue outfit, wrapped fists)'
 
+const CAIN_REF = 'src/Client/public/assets/portraits/striker_cain.png::the executioner character design (black hood, bone-white mask with red eyes, tattered black cloak with crimson lining, guillotine-blade great scythe, broken shackles)'
+const CAIN = 'a hooded executioner in a tattered black cloak with crimson lining and a bone-white mask with glowing red eyes, wielding a huge guillotine-blade scythe, broken shackles with chains on both wrists'
+
 const jobs = {
   // ---- 基本プール（キャラに依存しない） ----
   striker_common_chain_fang: `two curved fang-shaped slash marks biting in quick succession, red and white claw slash trails over a ruined arena at night, ${NO_PEOPLE}`,
@@ -61,6 +64,23 @@ const jobs = {
   striker_shion_breath_shift: { desc: 'a boy martial artist with black hair with red and blue streaks in a white and blue outfit exhaling slowly in a breathing stance, his aura shifting from red to blue', ref: SHION_REF },
   striker_shion_whirlwind_kick: { desc: 'a boy martial artist with black hair with red and blue streaks in a white and blue outfit performing a spinning whirlwind kick, a ring of red wind around him', ref: SHION_REF },
   striker_shion_clear_mirror: { desc: 'a boy martial artist with black hair with red and blue streaks in a white and blue outfit standing calm on a mirror-like still water surface, blue aura, clear reflection', ref: SHION_REF },
+  // ---- 2026-12-06: 断絶鎌魔カイン（登録だけ。PixelLab の回数が戻ってから生成する。今の絵は gen-cain-card-art.mjs の仮の絵） ----
+  // カイン共有（大鎌の刃・鎖・枷・墓・深紅と黒。本人は出さない）
+  striker_cain_ext_blood_edge: `close-up of a huge guillotine-shaped scythe blade dripping with crimson, a red crescent slash trail in the dark, black feathers drifting, ${NO_PEOPLE}`,
+  striker_cain_ext_karma_guard: `a wall of heavy black iron chains crossing in front of a dark stone gate, a broken shackle hanging in the center glowing faint red, ${NO_PEOPLE}`,
+  striker_cain_ext_offering_slash: `a stone altar in a dark crypt split in two by a crimson slash of light, offering candles blown out, scattered cards burning to ash, ${NO_PEOPLE}`,
+  striker_cain_ext_gravestone: `a single weathered gravestone on a hill under a huge pale moon, a great scythe leaning against it, rows of small grave markers fading into the mist, withered flowers, ${NO_PEOPLE}`,
+  striker_cain_ext_funeral_march: `a funeral procession of pale ghost lanterns floating along a graveyard road at night, a wide crimson scythe sweep cutting across the whole sky, falling black petals, ${NO_PEOPLE}`,
+  striker_cain_ext_sinners_prayer: `two shackled chains rising from the ground toward a shaft of pale light inside a ruined chapel, a cracked bone-white mask lying on the altar, dust in the light, ${NO_PEOPLE}`,
+  // カイン専用（カインを描く）
+  striker_cain_headhunt: { desc: `${CAIN}, leaping forward and swinging the scythe horizontally at neck height, a red crescent slash, night forest`, ref: CAIN_REF },
+  striker_cain_curse_ward: { desc: `${CAIN}, standing still while dark purple cursed chains swirl around him like a protective barrier, glowing runes on the ground`, ref: CAIN_REF },
+  striker_cain_joint_guilt: { desc: `${CAIN}, cutting two crossing crimson slashes at once, two shadowy chained figures linked by one chain behind the slashes`, ref: CAIN_REF },
+  striker_cain_grudge_chains: { desc: `${CAIN}, raising one hand as many black chains with red glowing links burst out of the ground around him, graveyard at night`, ref: CAIN_REF },
+  striker_cain_condemnation: { desc: `${CAIN}, standing on a stone execution platform raising the huge scythe high overhead under a giant blood red moon, final judgement, dramatic low angle`, ref: CAIN_REF },
+  striker_cain_netherworld: { desc: `${CAIN}, standing before a huge opening gate to the underworld with green ghost fire, burning cards being pulled into the gate`, ref: CAIN_REF },
+  // カース「断絶」（人物なし）
+  curse_severance: `a heavy iron chain being cut in two by a thin red line of light, the broken links flying apart, deep crimson darkness, ${NO_PEOPLE}`,
 }
 
 const only = process.argv.slice(2)

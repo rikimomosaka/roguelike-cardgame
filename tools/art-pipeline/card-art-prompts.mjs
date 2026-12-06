@@ -47,6 +47,14 @@ export const CARD_ART = {
   striker_rare_composure: { kind: 'scene', desc: `a katana held still after a cut, blade gleaming, falling red petals, calm night, ${STYLE}` },
   striker_epic_flash_finale: { kind: 'scene', desc: `one gigantic horizontal blinding slash splitting the night sky, crescent moon, red theater curtains at the edges, ${STYLE}` },
   striker_epic_dance_finale: { kind: 'scene', desc: `a ring of many floating swords spinning in a whirlwind of red flames, ${STYLE}` },
+  // ---- 断絶鎌魔カイン（2026-12-06 に登録。PixelLab の回数が戻ってから生成する。今の絵は gen-cain-card-art.mjs の仮の絵） ----
+  universal_basic_attack__striker_cain: { kind: 'backdrop', desc: `execution ground on a barren hill at night, huge blood red moon, a wooden gallows silhouette far away, crows, ${BACKDROP}` },
+  universal_basic_defense__striker_cain: { kind: 'backdrop', desc: `inside a dark stone dungeon corridor, iron bars and hanging chains, one dim red lantern, cold mist on the floor, ${BACKDROP}` },
+  striker_basic_blade_of_guilt: { kind: 'backdrop', desc: `old graveyard at dusk, crooked tombstones and dead trees, crimson fog, purple sky, ${BACKDROP}` },
+  striker_basic_beheading: { kind: 'backdrop', desc: `stone execution platform in a ruined town square at dawn, wooden chopping block, pale grey sky with a red sunrise line, ${BACKDROP}` },
+  striker_basic_reaping_sweep: { kind: 'backdrop', desc: `wide field of withered wheat under a stormy dark sky, wind blowing ash and red embers sideways, ${BACKDROP}` },
+  striker_basic_deathly_stance: { kind: 'backdrop', desc: `misty riverbank of the underworld at night, pale blue ghost lights floating over black water, a small wooden ferry pier, ${BACKDROP}` },
+  striker_basic_grudge_veil: { kind: 'backdrop', desc: `ruined chapel interior, torn black curtains hanging from the ceiling, purple cursed mist, broken stained glass with faint red light, ${BACKDROP}` },
   striker_epic_battle_breath: { kind: 'scene', desc: `a swirling circle of red fighting spirit aura cycling around a clenched fist, ${STYLE}` },
   striker_epic_form_copy: { kind: 'scene', desc: `an unknown masked swordsman in a stance with a translucent glowing afterimage copy mirroring the same pose behind him, ${STYLE}` },
 }
@@ -75,4 +83,12 @@ export const CARD_ART_ACTORS = {
   striker_basic_inch_strike: { hero: 'striker_shion', sheet: 'attack', frame: 2 },
   striker_basic_crushing_fist: { hero: 'striker_shion', sheet: 'attack', frame: 4 },
   striker_basic_twin_palm: { hero: 'striker_shion', sheet: 'skill', frame: 3 },
+  // カイン（コマは背景を生成した後に、見て調整する）
+  universal_basic_attack__striker_cain: { hero: 'striker_cain', sheet: 'attack', frame: 2 },
+  universal_basic_defense__striker_cain: { hero: 'striker_cain', sheet: 'guard', frame: 3 },
+  striker_basic_blade_of_guilt: { hero: 'striker_cain', sheet: 'attack', frame: 1 },
+  striker_basic_beheading: { hero: 'striker_cain', sheet: 'skill', frame: 5 },
+  striker_basic_reaping_sweep: { hero: 'striker_cain', sheet: 'attack', frame: 3 },
+  striker_basic_deathly_stance: { hero: 'striker_cain', sheet: 'guard', frame: 2 },
+  striker_basic_grudge_veil: { hero: 'striker_cain', sheet: 'cast', frame: 3 },
 }
