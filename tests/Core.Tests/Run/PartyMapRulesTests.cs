@@ -108,6 +108,29 @@ public class PartyMapRulesTests
     }
 
     [Fact]
+    public void The_same_enemy_side_effect_from_several_members_applies_once()
+    {
+        var run = AllHuman(PartyRun(Trio));
+        var weaken = new EventEffect.NextBattle(new PendingBattleEffect(
+            EnemyStatuses: ImmutableDictionary<string, int>.Empty.Add("weak", 2), EnemyHpPercent: 50));
+        var one = ChooseAs(run, "player:1", weaken);
+        var two = ChooseAs(one, "player:2", weaken);
+        // 強さが違う時は、一番強い 1 人分。
+        var stronger = ChooseAs(two, "player:0", new EventEffect.NextBattle(new PendingBattleEffect(
+            EnemyStatuses: ImmutableDictionary<string, int>.Empty.Add("weak", 3), EnemyHpPercent: 80)));
+
+        var a = BattleEngine.Start(one, Encounter, new SequentialRng(7UL), Catalog).Item1;
+        var b = BattleEngine.Start(two, Encounter, new SequentialRng(7UL), Catalog).Item1;
+        var c = BattleEngine.Start(stronger, Encounter, new SequentialRng(7UL), Catalog).Item1;
+
+        Assert.Equal(a.Enemies[0].MaxHp, b.Enemies[0].MaxHp);            // 50% を 2 回掛けない
+        Assert.Equal(2, a.Enemies[0].GetStatus("weak"));
+        Assert.Equal(2, b.Enemies[0].GetStatus("weak"));                 // 2 + 2 にしない
+        Assert.Equal(a.Enemies[0].MaxHp, c.Enemies[0].MaxHp);            // 50% の方が 80% より強い
+        Assert.Equal(3, c.Enemies[0].GetStatus("weak"));
+    }
+
+    [Fact]
     public void Next_battle_effects_are_used_up_per_member()
     {
         var run = ChooseAs(AllHuman(PartyRun(Trio)), "player:2",

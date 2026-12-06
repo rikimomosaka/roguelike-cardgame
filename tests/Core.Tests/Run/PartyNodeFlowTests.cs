@@ -252,8 +252,9 @@ public class PartyNodeFlowTests
             foreach (var id in new[] { "player:1", "player:2" })
             {
                 var asMember = RunPartyAccess.ProjectMemberToRoot(run, id);
-                bool couldChoose = asMember.ActiveEvent!.Choices.Any(c =>
-                    (c.Condition?.IsSatisfied(asMember, Catalog) ?? true) && !PartyNodeFlow.CanStartBattle(c.Effects));
+                // 全員でそろえるイベント（戦闘が始まる選択肢を持つ物）は、投票の結果に倣うので選ばない。
+                bool couldChoose = !PartyNodeFlow.IsSharedDecision(asMember.ActiveEvent!)
+                    && asMember.ActiveEvent!.Choices.Any(c => c.Condition?.IsSatisfied(asMember, Catalog) ?? true);
                 var ev = Member(settled, id).ActiveEvent!;
                 Assert.Equal(couldChoose, ev.ChosenIndex is not null);
                 Assert.False(ev.HasPendingSelection);

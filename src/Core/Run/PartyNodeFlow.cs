@@ -81,7 +81,7 @@ public static class PartyNodeFlow
     /// 不在で CPU が代わっているメンバーの「必ず選ぶ物」を、ランダムに選んで済ませる。
     /// 層の最初のレリックは候補から 1 つ、イベントは選べる選択肢から 1 つ（その先のカード・レリックの選択もランダム）、
     /// 休憩は回復かカードの強化のどちらか。選ばなくても進める物（報酬・商人）には触らない（受け取らない）。
-    /// 戦闘が始まるかもしれない選択肢は選ばない（不在の人の選択で、全員の戦闘を始めない）。
+    /// 全員で 1 つの答えにそろえるイベント（<see cref="IsSharedDecision"/>）には手を出さない（その場にいる人の投票の結果に倣う）。
     /// </summary>
     public static RunState SettleAbsentMembers(RunState run, DataCatalog data, IRng rng)
     {
@@ -90,6 +90,80 @@ public static class PartyNodeFlow
         ArgumentNullException.ThrowIfNull(rng);
         if (!IsParty(run)) return run;
         return ForEach(run, member => SettleOne(member, data, rng), absentOnly: true);
+    }
+
+    /// <summary>
+    /// パーティで 1 つの答えにそろえるイベントか: まだ選んでいなくて、戦闘が始まるかもしれない選択肢を持つ物。
+    /// 各自が別々に選ぶと「戦った人」と「見逃した人」の結果が混ざるので、投票で決める。
+    /// </summary>
+    public static bool IsSharedDecision(EventInstance instance)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+        return instance.ChosenIndex is null
+            && !instance.HasPendingSelection
+            && instance.Choices.Any(choice => CanStartBattle(choice.Effects));
+    }
+
+    /// <summary>
+    /// 全員で 1 つの答えにそろえるイベントに、メンバーが票を入れる（確定するまで何度でも入れ直せる）。
+    /// その場にいる人間のメンバー全員の票がそろったら確定する: 一番多い選択肢、同数ならホストの票（ホストの票が同数の中に無ければ上の選択肢）。
+    /// 確定した選択肢は、不在のメンバーも含めて全員に適用する。確率の分かれ目も全員で同じ目になるよう、同じ乱数の種で適用する。
+    /// その選択肢の条件を満たせないメンバーは、効果なしで選んだ扱いになる。
+    /// 1 人のランでは、そのまま選んだ扱い（<see cref="EventResolver.ApplyChoice"/>）。
+    /// </summary>
+    public static RunState VoteEventChoice(
+        RunState run, string memberId, int choiceIndex, DataCatalog data, IRng rng)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        ArgumentException.ThrowIfNullOrWhiteSpace(memberId);
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(rng);
+        if (!IsParty(run))
+            return EventResolver.ApplyChoice(run, choiceIndex, data, rng);
+
+        var voter = RunPartyAccess.ProjectMemberToRoot(RunPartyAccess.CaptureRootIntoHost(run), memberId);
+        var instance = voter.ActiveEvent ?? throw new InvalidOperationException("No active event");
+        if (!IsSharedDecision(instance))
+            throw new InvalidOperationException(
+                "This event is not a shared decision; each member chooses with EventResolver.ApplyChoice");
+        if (choiceIndex < 0 || choiceIndex >= instance.Choices.Length)
+            throw new ArgumentOutOfRangeException(nameof(choiceIndex));
+        if (instance.Choices[choiceIndex].Condition is { } condition && !condition.IsSatisfied(voter, data))
+            throw new InvalidOperationException($"Condition not met for choice {choiceIndex}");
+
+        var current = RunPartyAccess.CommitRootToMember(
+            voter with { ActiveEvent = instance with { VoteIndex = choiceIndex } }, memberId);
+
+        // その場にいる人間のメンバー全員の票がそろうまで待つ。
+        var voters = current.PartyMembers
+            .Where(m => m.ControlMode == RunMemberControlMode.Human)
+            .Where(m => m.ActiveEvent is { } e && e.EventId == instance.EventId && IsSharedDecision(e))
+            .ToArray();
+        if (voters.Any(m => m.ActiveEvent!.VoteIndex is null))
+            return current;
+
+        var tally = voters
+            .GroupBy(m => m.ActiveEvent!.VoteIndex!.Value)
+            .Select(g => (Choice: g.Key, Count: g.Count()))
+            .ToArray();
+        int top = tally.Max(t => t.Count);
+        var tied = tally.Where(t => t.Count == top).Select(t => t.Choice).OrderBy(c => c).ToArray();
+        string hostId = RunPartyAccess.EffectiveHostMemberId(current);
+        int? hostVote = voters.FirstOrDefault(m => m.MemberId == hostId)?.ActiveEvent!.VoteIndex;
+        int winner = hostVote is { } h && tied.Contains(h) ? h : tied[0];
+
+        // 全員が同じ目を引くように、同じ種の乱数で 1 人ずつ適用する。
+        ulong seed = (ulong)rng.NextInt(0, int.MaxValue) + 1UL;
+        return ForEachMember(current, member =>
+        {
+            if (member.ActiveEvent is not { } own || own.EventId != instance.EventId || !IsSharedDecision(own))
+                return member;
+            var cleared = member with { ActiveEvent = own with { VoteIndex = null } };
+            bool allowed = own.Choices[winner].Condition?.IsSatisfied(cleared, data) ?? true;
+            return allowed
+                ? EventResolver.ApplyChoice(cleared, winner, data, new SequentialRng(seed))
+                : cleared with { ActiveEvent = cleared.ActiveEvent! with { ChosenIndex = winner } };
+        });
     }
 
     /// <summary>効果の中に（確率・次の段も含めて）戦闘開始があるか。</summary>
@@ -149,10 +223,11 @@ public static class PartyNodeFlow
             }
             if (active.ChosenIndex is not null) break;
 
+            if (IsSharedDecision(active)) break; // 投票の結果に倣う
+
             var current = member;
             var choices = Enumerable.Range(0, active.Choices.Length)
                 .Where(i => active.Choices[i].Condition?.IsSatisfied(current, data) ?? true)
-                .Where(i => !CanStartBattle(active.Choices[i].Effects))
                 .ToArray();
             if (choices.Length == 0) break; // 選べる物が無い時は、選ばないまま進む
             member = EventResolver.ApplyChoice(member, choices[rng.NextInt(0, choices.Length)], data, rng);

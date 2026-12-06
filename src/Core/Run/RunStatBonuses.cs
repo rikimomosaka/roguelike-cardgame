@@ -75,7 +75,9 @@ public sealed record BattleStartBonuses(
     }
 
     /// <summary>
-    /// 敵に掛かる分（敵の HP の倍率・敵に付ける状態）を、ホストとほかのメンバーの分で合わせる。
+    /// 敵に掛かる分（敵の HP の倍率・敵に付ける状態）を、ホストとほかのメンバーの分から決める。
+    /// 敵は全員で 1 つなので、複数人が同じ効果を持っていても 1 つだけ効かせる:
+    /// HP の倍率は 100% から一番離れている 1 人分、状態は種類ごとに一番多い 1 人分（足さない・掛け合わせない）。
     /// ほかのメンバーがいなければ、ホストの分そのまま。
     /// </summary>
     public static (int EnemyHpPercent, ImmutableDictionary<string, int> EnemyStatuses) CombineEnemySide(
@@ -85,8 +87,13 @@ public sealed record BattleStartBonuses(
         var statuses = host.EnemyStatuses;
         foreach (var other in others)
         {
-            hpPercent = hpPercent * System.Math.Max(1, other.EnemyHpPercent) / 100;
-            statuses = Merge(statuses, other.EnemyStatuses);
+            if (System.Math.Abs(other.EnemyHpPercent - 100) > System.Math.Abs(hpPercent - 100))
+                hpPercent = other.EnemyHpPercent;
+            foreach (var (id, amount) in other.EnemyStatuses)
+            {
+                if (amount > statuses.GetValueOrDefault(id))
+                    statuses = statuses.SetItem(id, amount);
+            }
         }
         return (System.Math.Max(1, hpPercent), statuses);
     }

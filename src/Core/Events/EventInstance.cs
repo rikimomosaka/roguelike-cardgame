@@ -29,6 +29,12 @@ public sealed record EventInstance(
     /// <summary>効果を全て適用し終えたら差し替える次の段（多段イベント）。</summary>
     public EventEffect.Continue? NextStep { get; init; }
 
+    /// <summary>
+    /// パーティで 1 つの答えにそろえるイベント（戦闘が始まる選択肢を持つ物）での、このメンバーの票。
+    /// 全員の票がそろうまでは確定しない（<c>PartyNodeFlow.VoteEventChoice</c>）。
+    /// </summary>
+    public int? VoteIndex { get; init; }
+
     public bool HasPendingSelection => PendingCardSelection is not null || PendingRelicSelection is not null;
 }
 
