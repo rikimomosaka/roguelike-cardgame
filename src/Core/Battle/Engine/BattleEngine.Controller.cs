@@ -44,6 +44,64 @@ public static partial class BattleEngine
     }
 
     /// <summary>
+    /// 席を外した人（切断・放置）の主人公を CPU へ渡す。「次のターンから CPU」を予約し、今のターンは READY にする
+    /// （残りの手札は使わない。カードの選択待ちがあれば、ランダムに選んで済ませる）。
+    /// これで全員の READY がそろえば、今までどおりターンが解決する。持ち主（HumanOwned）は変えない。
+    /// 既に CPU の主人公・ダウン中・召喚・知らない参加者・操作を待っていない時は、何も変えずに返す（何度呼んでも安全）。
+    /// 戻す時は <see cref="RequestController"/> で Human を頼む（次のターンから本人）。
+    /// </summary>
+    public static BattleReadyTransitionResult HandOverToCpu(
+        BattleState state, string participantId, IRng rng, DataCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentException.ThrowIfNullOrWhiteSpace(participantId);
+        ArgumentNullException.ThrowIfNull(rng);
+        ArgumentNullException.ThrowIfNull(catalog);
+
+        static BattleReadyTransitionResult Settled(BattleState s) => new(
+            s, ImmutableArray<BattleEvent>.Empty, ImmutableArray<BattleEvent>.Empty, null, null);
+
+        if (state.Phase != BattlePhase.PlayerInput
+            || state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending
+            || !BattleParticipantAccess.TryGet(state, participantId, out var participant)
+            || !IsHeroParticipant(state, participant)
+            || !IsParticipantActorAlive(state, participant)
+            || participant.ControllerKind != BattleParticipantControllerKind.Human)
+            return Settled(state);
+        if (participant.IsReady && participant.PendingControllerKind == BattleParticipantControllerKind.Cpu)
+            return Settled(state);
+
+        var current = participant.PendingControllerKind == BattleParticipantControllerKind.Cpu
+            ? state
+            : RequestController(state, participantId, BattleParticipantControllerKind.Cpu);
+
+        // カードの選択待ち: 候補からランダムに選んで済ませる（続けて別の選択が出ることがあるので、回数に上限を置く）。
+        for (int step = 0; step < 16; step++)
+        {
+            if (!BattleParticipantAccess.TryGet(current, participantId, out participant)
+                || participant.PendingCardPlay is not { } pending)
+                break;
+            var candidates = pending.Choice.CandidateInstanceIds.ToList();
+            var selected = ImmutableArray.CreateBuilder<string>();
+            while (selected.Count < pending.Choice.Count && candidates.Count > 0)
+            {
+                int index = rng.NextInt(0, candidates.Count);
+                selected.Add(candidates[index]);
+                candidates.RemoveAt(index);
+            }
+            (current, _) = ResolveCardChoice(current, participantId, selected.ToImmutable(), rng, catalog);
+        }
+
+        if (current.Phase != BattlePhase.PlayerInput
+            || current.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending
+            || !BattleParticipantAccess.TryGet(current, participantId, out participant)
+            || !IsParticipantActorAlive(current, participant)
+            || participant.IsReady)
+            return Settled(current);
+        return SetParticipantReadyDetailed(current, participantId, true, rng, catalog);
+    }
+
+    /// <summary>
     /// 生きている主人公が全員 CPU の時に、誰の READY も待たずにターンを進める。
     /// 人間が操作する主人公が 1 人でも生きていれば <see cref="InvalidOperationException"/>。
     /// </summary>
