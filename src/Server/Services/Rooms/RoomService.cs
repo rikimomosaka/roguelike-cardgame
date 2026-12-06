@@ -1,0 +1,335 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Threading;
+using System.Threading.Tasks;
+using RoguelikeCardGame.Core.Data;
+
+namespace RoguelikeCardGame.Server.Services.Rooms;
+
+/// <summary>
+/// ルームの置き場。作る・番号で入る・キャラを選ぶ・準備・開始・解散を受け付ける。
+/// ルームは <c>{データ}/rooms/{番号}.json</c> に保存し、起動時に読み戻す（サーバーを再起動しても、同じ番号とアカウントで続けられる）。
+/// 操作は全部 1 本に並べる（ルームは小さく数も少ないので、ルームごとに分けない）。
+/// </summary>
+public sealed class RoomService
+{
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        WriteIndented = true,
+        Converters = { new JsonStringEnumConverter() },
+    };
+
+    private readonly object _gate = new();
+    private readonly Dictionary<string, Room> _rooms = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _starting = new(StringComparer.Ordinal);
+    private readonly RoomOptions _options;
+    private readonly string _dir;
+    private readonly Func<DataCatalog> _catalog;
+    private readonly CharacterAvailability _availability;
+    private readonly RunStartService _runs;
+
+    public RoomService(
+        RoomOptions options,
+        string dataRoot,
+        Func<DataCatalog> catalog,
+        CharacterAvailability availability,
+        RunStartService runs)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentException.ThrowIfNullOrWhiteSpace(dataRoot);
+        _options = options;
+        _dir = Path.Combine(dataRoot, "rooms");
+        _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
+        _availability = availability ?? throw new ArgumentNullException(nameof(availability));
+        _runs = runs ?? throw new ArgumentNullException(nameof(runs));
+        LoadAll();
+    }
+
+    public bool Enabled => _options.Enabled;
+    public int MaxMembers => Math.Clamp(_options.MaxMembers, 2, 4);
+
+    /// <summary>席・準備・段階が変わった時（番号を渡す）。ハブがルームの全員へ知らせる。</summary>
+    public event Action<string>? Changed;
+
+    /// <summary>ルームが閉じた時（閉じる前のルームと理由）。</summary>
+    public event Action<Room, string>? Closed;
+
+    public Room? FindByCode(string code)
+    {
+        lock (_gate) return _rooms.GetValueOrDefault(code ?? string.Empty);
+    }
+
+    public Room? FindByAccount(string accountId)
+    {
+        lock (_gate) return FindByAccountLocked(accountId);
+    }
+
+    /// <summary>そのアカウントの席（どのルームの、どのメンバーか）。</summary>
+    public (Room Room, RoomSeat Seat)? SeatOf(string accountId)
+    {
+        lock (_gate)
+        {
+            var room = FindByAccountLocked(accountId);
+            if (room is null) return null;
+            return (room, room.Seats.First(seat => SameAccount(seat.AccountId, accountId)));
+        }
+    }
+
+    /// <summary>ラン中のルームの一覧（見張りが使う）。</summary>
+    public ImmutableArray<Room> RoomsInRun()
+    {
+        lock (_gate) return _rooms.Values.Where(room => room.Phase == RoomPhase.InRun).ToImmutableArray();
+    }
+
+    public Room Create(string accountId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(accountId);
+        Room room;
+        lock (_gate)
+        {
+            if (FindByAccountLocked(accountId) is not null)
+                throw new RoomException(409, "既にルームに入っています。");
+            string code;
+            do
+            {
+                code = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
+            } while (_rooms.ContainsKey(code));
+            room = new Room(code, accountId, RoomPhase.Lobby,
+                ImmutableArray.Create(new RoomSeat(MemberIdOf(0), accountId, null, false)));
+            Store(room);
+        }
+        Changed?.Invoke(room.Code);
+        return room;
+    }
+
+    public Room Join(string accountId, string code)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(accountId);
+        Room room;
+        lock (_gate)
+        {
+            var current = FindByAccountLocked(accountId);
+            if (!_rooms.TryGetValue(code ?? string.Empty, out var target))
+                throw new RoomException(404, "その番号のルームはありません。");
+            if (current is not null)
+            {
+                if (current.Code == target.Code) return current;
+                throw new RoomException(409, "既に別のルームに入っています。");
+            }
+            if (target.Phase != RoomPhase.Lobby)
+                throw new RoomException(409, "このルームはもう始まっています。");
+            if (target.Seats.Length >= MaxMembers)
+                throw new RoomException(409, "このルームは満員です。");
+            room = target with
+            {
+                Seats = target.Seats.Add(new RoomSeat(MemberIdOf(target.Seats.Length), accountId, null, false)),
+            };
+            Store(room);
+        }
+        Changed?.Invoke(room.Code);
+        return room;
+    }
+
+    /// <summary>キャラを選ぶ（null で外す）。同じキャラは 1 人だけ。選び直すと準備は外れる。</summary>
+    public Room SetCharacter(string accountId, string? characterId)
+    {
+        Room room;
+        lock (_gate)
+        {
+            var (current, index) = LobbySeat(accountId);
+            if (characterId is not null)
+            {
+                var catalog = _catalog();
+                if (!catalog.Characters.TryGetValue(characterId, out var character)
+                    || character.Hidden || !_availability.IsPlayable(character))
+                    throw new RoomException(400, "そのキャラクターは選べません。");
+                if (current.Seats.Where((_, i) => i != index).Any(seat => seat.CharacterId == characterId))
+                    throw new RoomException(409, "そのキャラクターは、ほかの人が選んでいます。");
+            }
+            room = current with
+            {
+                Seats = current.Seats.SetItem(index, current.Seats[index] with { CharacterId = characterId, Ready = false }),
+            };
+            Store(room);
+        }
+        Changed?.Invoke(room.Code);
+        return room;
+    }
+
+    public Room SetReady(string accountId, bool ready)
+    {
+        Room room;
+        lock (_gate)
+        {
+            var (current, index) = LobbySeat(accountId);
+            if (ready && current.Seats[index].CharacterId is null)
+                throw new RoomException(409, "先にキャラクターを選んでください。");
+            room = current with { Seats = current.Seats.SetItem(index, current.Seats[index] with { Ready = ready }) };
+            Store(room);
+        }
+        Changed?.Invoke(room.Code);
+        return room;
+    }
+
+    /// <summary>
+    /// ロビーから出る。ホストが出ると解散。ゲストが出ると席が空き、後ろの人は前へ詰める。
+    /// 開始した後は出られない（席は最後まで残る。画面を閉じた人は切断の扱い）。
+    /// </summary>
+    public void Leave(string accountId)
+    {
+        Room? changed = null;
+        (Room Room, string Reason)? closed = null;
+        lock (_gate)
+        {
+            var (current, index) = LobbySeat(accountId);
+            if (index == 0)
+            {
+                Remove(current.Code);
+                closed = (current, "disbanded");
+            }
+            else
+            {
+                var seats = current.Seats.RemoveAt(index)
+                    .Select((seat, i) => seat with { MemberId = MemberIdOf(i) })
+                    .ToImmutableArray();
+                changed = current with { Seats = seats };
+                Store(changed);
+            }
+        }
+        if (changed is not null) Changed?.Invoke(changed.Code);
+        if (closed is { } c) Closed?.Invoke(c.Room, c.Reason);
+    }
+
+    /// <summary>
+    /// 開始（ホストだけ）。2 人以上で、全員がキャラを選んで準備できている時。
+    /// 席の順のキャラでランを作り、ホストの別枠に保存する。1 人用のセーブには触らない。
+    /// </summary>
+    public async Task<Room> StartAsync(string accountId, CancellationToken ct)
+    {
+        Room lobby;
+        lock (_gate)
+        {
+            var (current, index) = LobbySeat(accountId);
+            if (index != 0) throw new RoomException(403, "開始できるのはホストだけです。");
+            if (current.Seats.Length < 2) throw new RoomException(409, "2 人以上そろってから開始してください。");
+            if (current.Seats.Any(seat => seat.CharacterId is null || !seat.Ready))
+                throw new RoomException(409, "準備できていない人がいます。");
+            if (!_starting.Add(current.Code)) throw new RoomException(409, "開始の処理中です。");
+            lobby = current;
+        }
+
+        try
+        {
+            await _runs.StartAsync(
+                RunSlots.RoomKey(lobby.HostAccountId),
+                lobby.Seats.Select(seat => seat.CharacterId!).ToArray(),
+                startingDeck: null,
+                ct);
+        }
+        catch
+        {
+            lock (_gate) _starting.Remove(lobby.Code);
+            throw;
+        }
+
+        Room room;
+        lock (_gate)
+        {
+            _starting.Remove(lobby.Code);
+            room = lobby with { Phase = RoomPhase.InRun };
+            Store(room);
+        }
+        Changed?.Invoke(room.Code);
+        return room;
+    }
+
+    /// <summary>ルームを閉じる（ランが終わった・ホストが戻らなかった）。番号は無効になり、全員の席が空く。</summary>
+    public void Close(string code, string reason = "finished")
+    {
+        Room? room;
+        lock (_gate)
+        {
+            if (!_rooms.TryGetValue(code ?? string.Empty, out room)) return;
+            Remove(code!);
+        }
+        Closed?.Invoke(room, reason);
+    }
+
+    /// <summary>メモリのルームを全部忘れる（テスト用。ファイルは消さない）。</summary>
+    public void Clear()
+    {
+        lock (_gate)
+        {
+            _rooms.Clear();
+            _starting.Clear();
+        }
+    }
+
+    private static string MemberIdOf(int slot) => $"player:{slot}";
+
+    private static bool SameAccount(string a, string b) =>
+        string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
+    private Room? FindByAccountLocked(string accountId) =>
+        _rooms.Values.FirstOrDefault(room => room.Seats.Any(seat => SameAccount(seat.AccountId, accountId)));
+
+    private (Room Room, int SeatIndex) LobbySeat(string accountId)
+    {
+        var room = FindByAccountLocked(accountId)
+            ?? throw new RoomException(404, "ルームに入っていません。");
+        if (room.Phase != RoomPhase.Lobby)
+            throw new RoomException(409, "このルームはもう始まっています。");
+        int index = room.Seats.ToList().FindIndex(seat => SameAccount(seat.AccountId, accountId));
+        return (room, index);
+    }
+
+    private string PathFor(string code) => Path.Combine(_dir, code + ".json");
+
+    private void Store(Room room)
+    {
+        _rooms[room.Code] = room;
+        Directory.CreateDirectory(_dir);
+        string final = PathFor(room.Code);
+        string tmp = Path.Combine(_dir, $".{room.Code}.{Guid.NewGuid():N}.tmp");
+        File.WriteAllText(tmp, JsonSerializer.Serialize(room, Json));
+        try
+        {
+            File.Move(tmp, final, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(tmp)) File.Delete(tmp);
+        }
+    }
+
+    private void Remove(string code)
+    {
+        _rooms.Remove(code);
+        string path = PathFor(code);
+        if (File.Exists(path)) File.Delete(path);
+    }
+
+    private void LoadAll()
+    {
+        if (!Directory.Exists(_dir)) return;
+        foreach (string path in Directory.EnumerateFiles(_dir, "*.json"))
+        {
+            try
+            {
+                var room = JsonSerializer.Deserialize<Room>(File.ReadAllText(path), Json);
+                if (room is null || room.Phase == RoomPhase.Closed || room.Seats.IsDefaultOrEmpty) continue;
+                _rooms[room.Code] = room;
+            }
+            catch (Exception ex) when (ex is JsonException or IOException or NotSupportedException)
+            {
+                // 壊れたルームのファイルは読まない（そのルームは無かった事になる）。
+            }
+        }
+    }
+}

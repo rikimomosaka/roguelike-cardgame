@@ -14,6 +14,15 @@ public static class RunSlots
 
     public static string TutorialKey(string accountId) => accountId + "~" + Tutorial;
 
+    /// <summary>
+    /// ルームのラン（2026-12-07〜）。ヘッダの値が <see cref="Room"/> の時は、要求した人の席からホストを調べ、
+    /// ホストのアカウントの別枠（<see cref="RoomKey"/>）のランを使う（Services.Rooms.RunAccess）。
+    /// </summary>
+    public const string Room = "room";
+
+    /// <summary>ルームのランの保存先。ホストの 1 人用のランとは別。</summary>
+    public static string RoomKey(string hostAccountId) => hostAccountId + "~" + Room;
+
     /// <summary>ヘッダの値から保存先のキーを決める。未知の値は通常のラン（null は通常）。</summary>
     public static bool TryResolve(string accountId, string? slot, out string key)
     {

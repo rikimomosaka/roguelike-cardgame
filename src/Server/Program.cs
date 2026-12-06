@@ -8,6 +8,7 @@ using RoguelikeCardGame.Core.Map;
 using RoguelikeCardGame.Server.Abstractions;
 using RoguelikeCardGame.Server.Services;
 using RoguelikeCardGame.Server.Services.FileBacked;
+using RoguelikeCardGame.Server.Services.Rooms;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -74,6 +75,19 @@ builder.Services.AddSingleton<RunStartService>(sp =>
         mapConfigSource: () => provider.CurrentMapConfig);
 });
 builder.Services.AddSingleton<BattleSessionStore>();
+
+// ルームで集まる協力プレイ（設定 Rooms）。
+builder.Services.Configure<RoomOptions>(builder.Configuration.GetSection(RoomOptions.SectionName));
+builder.Services.AddSingleton<RoomService>(sp =>
+{
+    var provider = sp.GetRequiredService<DataCatalogProvider>();
+    return new RoomService(
+        sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<RoomOptions>>().Value,
+        sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<DataStorageOptions>>().Value.RootDirectory,
+        () => provider.Current,
+        CharacterAvailability.FromConfiguration(sp.GetRequiredService<IConfiguration>()),
+        sp.GetRequiredService<RunStartService>());
+});
 
 const string CorsPolicyName = "ClientCors";
 var allowedOrigins = builder.Configuration

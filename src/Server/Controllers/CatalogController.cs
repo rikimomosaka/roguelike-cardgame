@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,6 +17,7 @@ public sealed class CatalogController : ControllerBase
     private readonly DataCatalog _data;
 
     private readonly Services.CharacterAvailability _availability;
+    private readonly Services.Rooms.RoomOptions _rooms = new();
 
     public CatalogController(DataCatalog data, Microsoft.Extensions.Configuration.IConfiguration? configuration = null)
     {
@@ -24,11 +26,19 @@ public sealed class CatalogController : ControllerBase
         _availability = configuration is null
             ? new Services.CharacterAvailability(System.Array.Empty<string>())
             : Services.CharacterAvailability.FromConfiguration(configuration);
+        configuration?.GetSection(Services.Rooms.RoomOptions.SectionName).Bind(_rooms);
     }
 
-    /// <summary>1 つのランで選べるキャラの数（キャラ選択の画面が使う）。</summary>
+    /// <summary>
+    /// 1 つのランで選べるキャラの数（キャラ選択の画面が使う）と、ルームで集まって遊べるか（メニューが入口を出すかに使う）。
+    /// </summary>
     [HttpGet("party")]
-    public IActionResult GetParty() => Ok(new { maxMembers = _availability.MaxPartyMembers });
+    public IActionResult GetParty() => Ok(new
+    {
+        maxMembers = _availability.MaxPartyMembers,
+        roomsEnabled = _rooms.Enabled,
+        roomMaxMembers = System.Math.Clamp(_rooms.MaxMembers, 2, 4),
+    });
 
     public sealed record CardCatalogEntryDto(
         string Id,

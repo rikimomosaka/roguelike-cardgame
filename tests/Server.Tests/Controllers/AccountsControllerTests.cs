@@ -140,6 +140,8 @@ public sealed class TempDataFactory : WebApplicationFactory<Program>
         // 開発用の設定（複数キャラを選べる）に引きずられないよう、既定の 1 人に固定する。
         // 複数キャラのテストは WithWebHostBuilder で 4 に上書きする。
         builder.UseSetting("Party:MaxMembers", "1");
+        // ルームも既定は閉じる。ルームのテストは WithWebHostBuilder で開ける。
+        builder.UseSetting("Rooms:Enabled", "false");
         builder.ConfigureAppConfiguration((_, config) =>
         {
             config.AddInMemoryCollection(new[]
@@ -172,6 +174,7 @@ public sealed class TempDataFactory : WebApplicationFactory<Program>
         {
             var store = Services.GetRequiredService<BattleSessionStore>();
             store.Clear();
+            Services.GetRequiredService<RoguelikeCardGame.Server.Services.Rooms.RoomService>().Clear();
         }
     }
 
