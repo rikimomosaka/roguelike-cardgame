@@ -1166,8 +1166,6 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
           seatName: nameOfSeat(member.memberId),
           characterName: characterNames[member.characterId] ?? member.characterId,
           color: colorOfSeat(member.memberId),
-          hp: member.currentHp,
-          maxHp: member.maxHp,
           isSelf: member.memberId === viewedMemberId,
           className: cpu ? 'is-cpu' : undefined,
           tags: [

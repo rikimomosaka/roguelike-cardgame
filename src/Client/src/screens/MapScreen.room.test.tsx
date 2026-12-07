@@ -155,10 +155,10 @@ describe('MapScreen: ルームのラン', () => {
     expect(goldShown(22)).toBe(true)
     expect(goldShown(11)).toBe(false)
     const bar = screen.getByRole('group', { name: 'パーティ' })
-    // 席の名前（アカウント ID）と、自分の印。
+    // 席の名前（アカウント ID）。自分の行は顔の枠で見分ける。
     expect(within(bar).getByText('alice')).toBeInTheDocument()
     expect(within(bar).getByText('bob')).toBeInTheDocument()
-    expect(within(bar).getByText('あなた')).toBeInTheDocument()
+    expect(bar.querySelectorAll('.room-member.is-self')).toHaveLength(1)
     // 押しても、見るメンバーは替わらない（その人の情報が開くだけ）。
     fireEvent.click(within(bar).getByRole('button', { name: /alice/ }))
     expect(goldShown(22)).toBe(true)
@@ -257,8 +257,10 @@ describe('MapScreen: ルームのラン', () => {
 
   it('RunChanged が来たら取り直して、ほかの人の変化を出す', async () => {
     renderMap(snapshot([member(0), member(1)]))
+    // HP は一覧には出さない。行を押した窓で見る。
     const bar = screen.getByRole('group', { name: 'パーティ' })
-    expect(within(bar).getByText('60/80')).toBeInTheDocument()
+    fireEvent.click(within(bar).getByRole('button', { name: /alice/ }))
+    expect(await screen.findByRole('dialog', { name: /alice/ })).toHaveTextContent('60/80')
 
     fetchMock.mockImplementation((input: unknown, init?: RequestInit) =>
       String(input).endsWith('/runs/current') && (init?.method ?? 'GET') === 'GET'
@@ -266,7 +268,7 @@ describe('MapScreen: ルームのラン', () => {
         : Promise.resolve(new Response(null, { status: 204 })))
     await act(async () => { roomHub.listeners.run.forEach(listener => listener()) })
 
-    await waitFor(() => expect(within(screen.getByRole('group', { name: 'パーティ' })).getByText('33/80')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByRole('dialog', { name: /alice/ })).toHaveTextContent('33/80'))
   })
 
   it('イベントで選ぶと「みんなを待っています」になり、ほかの人の選択の印が出る', async () => {

@@ -4151,6 +4151,50 @@ html[data-motion='off'] .slot-sleep-zzz > i:nth-child(3) { transform: translate(
 }
 html[data-motion='off'] .app-stage .skill-notice { animation: none; }
 
+/* 使ったキャラの頭上に出す（left / top はそのキャラの絵の上端の中央）。字は少し大きく。 */
+.skill-notice--overhead {
+  transform: translate(-50%, calc(-100% - 6px));
+  padding: 5px 16px 5px 6px;
+  border-width: 2px;
+  background: rgba(12, 8, 6, 0.94);
+  animation-name: skill-notice-overhead-in;
+}
+.skill-notice--overhead .skill-notice__face { width: 34px; height: 34px; }
+.skill-notice--overhead .skill-notice__kind { font-size: 12px; }
+.skill-notice--overhead .skill-notice__name { font-size: 18px; }
+@keyframes skill-notice-overhead-in {
+  0% { opacity: 0; transform: translate(-50%, calc(-100% + 6px)) scale(.9); }
+  8%, 85% { opacity: 1; transform: translate(-50%, calc(-100% - 6px)) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, calc(-100% - 6px)) scale(1); }
+}
+
+/* ほかの人が使ったカード: 使ったキャラの頭上に小さく出す（カードの下端の中央が、キャラの絵の上端）。 */
+.playing-card.replay-playing-card[data-overhead-actor] {
+  transform-origin: 50% 100%;
+  opacity: 0;
+  transform:
+    translate3d(var(--center-x), var(--center-y), 0)
+    translate(-50%, calc(-100% + 30px))
+    scale(.5);
+  transition: transform 180ms cubic-bezier(.18, .72, .22, 1), opacity 180ms ease-out;
+}
+.playing-card.replay-playing-card[data-overhead-actor][data-play-stage="centering"],
+.playing-card.replay-playing-card[data-overhead-actor][data-play-stage="holding"] {
+  opacity: 1;
+  transform:
+    translate3d(var(--center-x), var(--center-y), 0)
+    translate(-50%, calc(-100% + 8px))
+    scale(.72);
+}
+.playing-card.replay-playing-card[data-overhead-actor][data-play-stage="leaving"] {
+  opacity: 0;
+  transform:
+    translate3d(var(--center-x), var(--center-y), 0)
+    translate(-50%, calc(-100% - 16px))
+    scale(.6);
+  transition: transform 260ms ease-in, opacity 260ms ease-in;
+}
+
 
 /* 自分のキャラを操作できない理由（ダウン中・CPU が操作中）。手札の上に出す。 */
 .battle-room-lock {
@@ -4173,8 +4217,8 @@ html[data-motion='off'] .app-stage .skill-notice { animation: none; }
 /* ほかの人から受けたカード・ポーションの知らせ。味方の並びの上（左）に重ねて並べる。 */
 .room-received {
   position: absolute;
-  /* 左の参加者の一覧（幅 17 stage-vw）のすぐ右。 */
-  left: calc(var(--stage-vw, 1vw) * 18.6);
+  /* 左の参加者の一覧（幅 13.6 stage-vw）のすぐ右。 */
+  left: calc(var(--stage-vw, 1vw) * 15.2);
   top: 150px;
   z-index: 32;
   display: flex;

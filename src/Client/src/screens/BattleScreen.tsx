@@ -620,6 +620,8 @@ type SkillNotice = {
   seat: string
   /** 技の名前。 */
   name: string
+  /** 使ったキャラの頭上に出す時の位置（.app-stage の中の座標）。無ければ画面の上の中央。 */
+  anchor?: { actorId: string; x: number; y: number }
 }
 /** 小さな知らせを出しておく時間。 */
 const SKILL_NOTICE_MS = 2200
@@ -933,6 +935,27 @@ type ReplayActionCardState = {
   startY: number
   destX: number
   destY: number
+  /** ほかの人が使ったカード: 画面の中央ではなく、このキャラの頭上に小さく出す（カードの下端の中央をここへ置く）。 */
+  overhead?: { actorId: string; x: number; y: number }
+}
+
+/**
+ * キャラの頭上の位置（.app-stage の中の座標。絵の上端の中央）。キャラが画面に無ければ null。
+ * ほかの人が使ったカード・戦技の知らせを、使ったキャラの上に出すのに使う。
+ */
+function actorHeadPoint(actorInstanceId: string | null | undefined): { x: number; y: number } | null {
+  if (!actorInstanceId) return null
+  const slot = Array.from(document.querySelectorAll<HTMLElement>('.battle-screen [data-actor-id]'))
+    .find(element => element.dataset.actorId === actorInstanceId)
+  if (!slot) return null
+  const rect = (slot.querySelector<HTMLElement>('.sprite') ?? slot).getBoundingClientRect()
+  const appRect = document.querySelector<HTMLElement>('.app-stage')?.getBoundingClientRect()
+  const scaleX = appRect && appRect.width > 0 ? appRect.width / stageSize().width : 1
+  const scaleY = appRect && appRect.height > 0 ? appRect.height / stageSize().height : 1
+  const x = (rect.left + rect.width / 2 - (appRect?.left ?? 0)) / scaleX
+  const y = (rect.top - (appRect?.top ?? 0)) / scaleY
+  // 画面の端・上のバーにはみ出さない所へ寄せる。
+  return { x: Math.min(1160, Math.max(120, x)), y: Math.min(560, Math.max(230, y)) }
 }
 
 type ReenactCardState = {
@@ -2611,6 +2634,11 @@ function BattleScreenInner({
   const [receivedNotices, setReceivedNotices] = useState<ReceivedNotice[]>([])
   // ほかの人のカードを流している間、そのカードの上に出す席の名前。
   const [remoteActionSeat, setRemoteActionSeat] = useState<string | null>(null)
+  // ほかの人の行動を流している間か。この間も、自分の AUTO は押せる（流し終わってから実行する）。
+  const [remotePlaying, setRemotePlaying] = useState(false)
+  const [autoQueued, setAutoQueued] = useState(false)
+  const autoQueuedRef = useRef(false)
+  const handleAutoButtonRef = useRef<(participant: BattleParticipantDto) => void>(() => {})
   const [remoteActionHeroId, setRemoteActionHeroId] = useState<string | null>(null)
   /** 記録の時点での、その参加者のキャラ。 */
   const heroIdOf = (entry: BattleReplayEntryDto) =>
@@ -3691,8 +3719,10 @@ function BattleScreenInner({
             // ルームの戦闘で、ほかの人が使った分は小さな知らせだけにする（全面のカットインは自分が使った時だけ）。
             const quiet = roomRun && !!participant && participant.participantId !== roomSelfId
             if (quiet) {
+              const head = actorHeadPoint(ev.casterInstanceId)
               showSkillNotice({
                 kind, characterId, name: skillName, seat: seatName(runForSeatsRef.current, participant.participantId),
+                anchor: head && ev.casterInstanceId ? { actorId: ev.casterInstanceId, ...head } : undefined,
               })
             }
             const cutinDurationMs = quiet
@@ -5236,7 +5266,7 @@ function BattleScreenInner({
   }
 
   /** ほかの人（か解決）の記録を 1 つ、記録の前の状態から後の状態へ演出つきで進める。 */
-  async function playRemoteEntry(entry: BattleReplayEntryDto, isCancelled: () => boolean) {
+  async function playRemoteEntry(entry: BattleReplayEntryDto, isCancelled: () => boolean, overhead = true) {
     const rawBefore = entry.stateBefore
     const rawAfter = entry.stateAfter
     if (!rawBefore || !rawAfter) return
@@ -5253,6 +5283,11 @@ function BattleScreenInner({
           demo: toReplayCardDemo(entry.card, cardCatalog),
           stage: 'idle',
           ...measureReplayCardPath(undefined),
+          // ほかの人のカードは、使ったキャラの頭上に小さく出す（画面の中央に出すと、自分の操作の邪魔になる）。
+          ...(() => {
+            const head = overhead ? actorHeadPoint(entry.actorInstanceId) : null
+            return head && entry.actorInstanceId ? { overhead: { actorId: entry.actorInstanceId, ...head } } : {}
+          })(),
         })
         await sleep(16)
         if (isCancelled()) return
@@ -5332,7 +5367,10 @@ function BattleScreenInner({
           && entry.revisionAfter > (rawStateRef.current?.actionRevision ?? -1)
         // 流す行動がある時だけ「処理中」の見た目にする。状態を合わせるだけ（対象の指定・操作の切り替えの知らせ）で
         // ボタンを止めると、READY・「行動」・AUTO が一瞬消えたり薄くなったりして、点滅して見える。
-        if (entries.some(isNewToPlay)) setBusy(true)
+        if (entries.some(isNewToPlay)) {
+          setBusy(true)
+          setRemotePlaying(true)
+        }
         try {
           let played = false
           for (const entry of entries) {
@@ -5364,6 +5402,7 @@ function BattleScreenInner({
             }
           }
         } finally {
+          setRemotePlaying(false)
           endBattleCommand()
         }
       }
@@ -5715,7 +5754,8 @@ function BattleScreenInner({
       })
       for (const entry of resp.autoEntries ?? []) {
         if (!entry.card && !entry.ability) continue
-        await playRemoteEntry(entry, () => false)
+        // 自分のキャラの分は、自分で使った時と同じく画面の中央に出す。
+        await playRemoteEntry(entry, () => false, false)
       }
       await playSteps(resp)
       return resp
@@ -5732,10 +5772,38 @@ function BattleScreenInner({
 
   /** AUTO ボタン: 手動のキャラは、このターンを AUTO で進める。CPU が動かしているキャラ（席を外していた人など）は、その場で手動に戻す。 */
   function handleAutoButton(participant: BattleParticipantDto) {
+    // ほかの人の行動を流している最中に押した: 断らずに受け付け、流し終わってから実行する（同時に操作できるように）。
+    if (busyRef.current || animatingRef.current) {
+      queueAutoButton(participant.participantId)
+      return
+    }
     const effective = participant.pendingControllerKind ?? participant.controllerKind
     if (effective === 'Cpu') void handleToggleController(participant)
     else void handleAutoPlay(participant)
   }
+
+  function queueAutoButton(participantId: string) {
+    if (autoQueuedRef.current) return
+    autoQueuedRef.current = true
+    setAutoQueued(true)
+    void (async () => {
+      try {
+        while (busyRef.current || animatingRef.current) {
+          await sleep(50)
+          if (remoteSyncRef.current.disposed) return
+        }
+        const raw = rawStateRef.current
+        const latest = raw?.participants?.find(candidate => candidate.participantId === participantId)
+        // 待っている間に戦闘が終わった・操作を待つ場面でなくなった時は、何もしない。
+        if (!raw || !latest || raw.outcome !== 'Pending' || raw.phase !== 'PlayerInput') return
+        handleAutoButtonRef.current(latest)
+      } finally {
+        autoQueuedRef.current = false
+        setAutoQueued(false)
+      }
+    })()
+  }
+  useEffect(() => { handleAutoButtonRef.current = handleAutoButton })
 
   /**
    * 手動／CPU をその場で切り替える。CPU へ渡すと、残りの手札を CPU が使って READY まで済ませる
@@ -6382,15 +6450,19 @@ function BattleScreenInner({
     ultimateEnergyCost: ultimateSkill?.energyCost,
     ultimateRequiresHand: false,
   })
+  // READY にしている間は、戦技・奥義を押せない（押してもサーバーが断る。READY を外すと使える）。
+  const skillsLockedByReady = !viewingReplay && primaryIsReady
   const comboSkillAvailability = {
     ...rawComboSkillAvailability,
-    tacticalDisabled: rawComboSkillAvailability.tacticalDisabled || tacticalNeedsPhase,
-    ultimateDisabled: rawComboSkillAvailability.ultimateDisabled || ultimateNeedsPhase,
+    tacticalDisabled: rawComboSkillAvailability.tacticalDisabled || tacticalNeedsPhase || skillsLockedByReady,
+    ultimateDisabled: rawComboSkillAvailability.ultimateDisabled || ultimateNeedsPhase || skillsLockedByReady,
   }
   const sharedSkillDisabledReason = viewingReplay
     ? 'リプレイ表示中'
     : busy || animating
       ? '効果処理中'
+      : skillsLockedByReady
+        ? 'READY 中（解除すると使えます）'
       : displayedState.pendingCardPlay !== null
         ? 'カード選択中'
         : displayedState.phase !== 'PlayerInput'
@@ -7169,14 +7241,11 @@ function BattleScreenInner({
               seatName: seat,
               characterName: name,
               color: seatColor(snapshot.run, hero.participantId),
-              hp: heroActor?.currentHp ?? 0,
-              maxHp: heroActor?.maxHp ?? 0,
               isSelf: self,
               className: `${alive ? '' : 'is-down'}${cpu ? ' is-cpu' : ''}`.trim() || undefined,
               tags: [
                 ...(!alive ? [{ label: 'ダウン', tone: 'down' as const }]
                   : cpu ? [{ label: 'CPU', tone: 'cpu' as const }]
-                  : hero.isReady ? [{ label: 'READY', tone: 'ready' as const }]
                   : []),
                 ...(away ? [{ label: '切断中', tone: 'away' as const }] : []),
                 ...(hero.pendingControllerKind
@@ -7203,10 +7272,11 @@ function BattleScreenInner({
                 // 押した状態で、押すとその場で手動に戻す。ルームでは自分の席は必ず人なので、持ち主の記録によらず出す。
                 <button
                   type="button"
-                  className="room-member__button"
+                  className="room-member__button room-member__button--auto"
                   aria-label={effectiveKind === 'Cpu' ? `${name} を手動に戻す` : `${name} を AUTO で進める`}
-                  aria-pressed={effectiveKind === 'Cpu'}
-                  disabled={!partyIdle}
+                  aria-pressed={effectiveKind === 'Cpu' || autoQueued}
+                  // ほかの人の行動を流している間も押せる（流し終わってから実行する）。
+                  disabled={!partyIdle && !(remotePlaying && !viewingReplay && state.outcome === 'Pending')}
                   onClick={() => handleAutoButton(hero)}
                 >
                   AUTO
@@ -7230,9 +7300,13 @@ function BattleScreenInner({
       {skillNotice ? (
         <div
           key={skillNotice.id}
-          className="skill-notice"
+          className={`skill-notice${skillNotice.anchor ? ' skill-notice--overhead' : ''}`}
           data-skill-kind={skillNotice.kind}
-          style={{ '--skill-glow': heroUiGlow(skillNotice.characterId) } as CSSProperties}
+          data-anchor-actor={skillNotice.anchor?.actorId}
+          style={{
+            '--skill-glow': heroUiGlow(skillNotice.characterId),
+            ...(skillNotice.anchor ? { left: `${skillNotice.anchor.x}px`, top: `${skillNotice.anchor.y}px` } : {}),
+          } as CSSProperties}
           role="status"
           aria-live="polite"
         >
@@ -7300,9 +7374,14 @@ function BattleScreenInner({
           className="playing-card replay-playing-card"
           data-replay-action="card"
           data-remote-action={remoteActionSeat !== null ? 'card' : undefined}
+          data-overhead-actor={replayActionCard.overhead?.actorId}
           data-play-stage={replayActionCard.stage}
           data-leaving-mode="discard"
-          style={{
+          style={(replayActionCard.overhead ? {
+            // 使ったキャラの頭上: その場に出て、その場で消える（手札・捨札へは動かさない）。
+            '--center-x': `${replayActionCard.overhead.x}px`,
+            '--center-y': `${replayActionCard.overhead.y}px`,
+          } as CSSProperties : {
             // Why: translate の % はカード自身の大きさ基準になり左上に出てしまうため px で指定する。
             '--start-x': `${replayActionCard.startX}px`,
             '--start-y': `${replayActionCard.startY}px`,
@@ -7311,7 +7390,7 @@ function BattleScreenInner({
             '--center-y': '360px',
             '--dest-x': `${replayActionCard.destX}px`,
             '--dest-y': `${replayActionCard.destY}px`,
-          } as CSSProperties}
+          } as CSSProperties)}
         >
           {remoteActionHeroId ? (
             <CardArtHeroProvider heroId={remoteActionHeroId}>

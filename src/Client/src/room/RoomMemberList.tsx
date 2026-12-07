@@ -4,7 +4,7 @@ import { portraitHd } from '../presentation/assets'
 import { DEFAULT_CHARACTER_PORTRAIT, resolveCharacterPortrait } from '../presentation/playableCharacterVisuals'
 import './RoomMemberList.css'
 
-export type RoomMemberTagTone = 'self' | 'cpu' | 'ready' | 'down' | 'away' | 'pending'
+export type RoomMemberTagTone = 'cpu' | 'down' | 'away' | 'pending'
 
 export type RoomMemberRow = {
   memberId: string
@@ -14,10 +14,9 @@ export type RoomMemberRow = {
   characterName: string
   /** 席の色（枠の色）。 */
   color: string
-  hp: number
-  maxHp: number
+  /** 自分の行か（顔に金の枠を付けて見分ける。字の印は出さない）。 */
   isSelf: boolean
-  /** 名前の横の小さな印（CPU・READY・ダウン・切断中など）。「あなた」は isSelf から自動で付く。 */
+  /** 名前の横の小さな印（CPU・ダウン・切断中など）。READY と HP は出さない（戦闘では頭上と足元に出ている。HP は行を押した窓でも見られる）。 */
   tags?: readonly { label: string; tone: RoomMemberTagTone }[]
   /** 行に付ける状態の class（is-cpu・is-down など）。 */
   className?: string
@@ -35,6 +34,7 @@ type Props = {
 /**
  * ルームのラン: 参加者の一覧。画面の左に縦に並べる。マップでも戦闘でも同じ部品・同じ位置・同じ大きさで出す。
  * 行の幅と高さは決め打ちで、名前の長さでは変わらない（長い名前は、はみ出す分だけ字幅を詰める）。
+ * 1 行は「顔・席の名前（+ 印）・キャラの名前・右端のボタン」だけ。
  * 行を押すと、その人の様子を見る窓（MemberInfo）を開く。
  */
 export function RoomMemberList({ rows, onInspect, className }: Props) {
@@ -42,10 +42,7 @@ export function RoomMemberList({ rows, onInspect, className }: Props) {
     <div className={`room-members${className ? ` ${className}` : ''}`} role="group" aria-label="パーティ">
       {rows.map(row => {
         const portrait = portraitHd(row.characterId)
-        const tags = [
-          ...(row.isSelf ? [{ label: 'あなた', tone: 'self' as const }] : []),
-          ...(row.tags ?? []),
-        ]
+        const tags = row.tags ?? []
         return (
           <div
             key={row.memberId}
@@ -83,7 +80,6 @@ export function RoomMemberList({ rows, onInspect, className }: Props) {
                 </span>
                 <span className="room-member__line">
                   <FitText className="room-member__name" align="start">{row.characterName}</FitText>
-                  <span className="room-member__hp">{Math.max(0, row.hp)}/{row.maxHp}</span>
                 </span>
               </span>
             </button>

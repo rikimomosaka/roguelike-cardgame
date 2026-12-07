@@ -21,7 +21,7 @@
   box-sizing: border-box;
   display: flex;
   align-items: stretch;
-  width: calc(var(--stage-vw, 1vw) * 17);
+  width: calc(var(--stage-vw, 1vw) * 13.6);
   height: calc(var(--stage-vh, 1vh) * 6.4);
   border: 3px solid rgba(214, 190, 140, 0.45);
   border-radius: calc(var(--stage-vh, 1vh) * 0.8);
@@ -30,7 +30,9 @@
   overflow: hidden;
 }
 
+/* 自分の行: 顔に金の枠（字の印は出さない）。 */
 .room-member.is-self { background: rgba(58, 44, 22, 0.95); }
+.room-member.is-self .room-member__portrait { box-shadow: 0 0 0 2px #1c1408, 0 0 0 4px var(--gold, #ffd54f); }
 .room-member.is-down .room-member__main { opacity: 0.5; }
 
 .room-member__main {
@@ -40,7 +42,7 @@
   align-items: center;
   gap: calc(var(--stage-vw, 1vw) * 0.45);
   margin: 0;
-  padding: 0 0 0 calc(var(--stage-vw, 1vw) * 0.45);
+  padding: 0 calc(var(--stage-vw, 1vw) * 0.3) 0 calc(var(--stage-vw, 1vw) * 0.5);
   border: none;
   background: transparent;
   color: inherit;
@@ -98,13 +100,6 @@
   color: #b9ad94;
 }
 
-.room-member__hp {
-  flex: 0 0 auto;
-  font-size: calc(var(--stage-vh, 1vh) * 1.6);
-  font-variant-numeric: tabular-nums;
-  color: #e58f86;
-}
-
 .room-member__tag {
   flex: 0 0 auto;
   padding: 0 calc(var(--stage-vw, 1vw) * 0.25);
@@ -117,7 +112,6 @@
 }
 
 .room-member__tag--cpu { border-color: rgba(140, 190, 230, 0.7); color: #a9d6f5; }
-.room-member__tag--ready { border-color: rgba(143, 209, 138, 0.7); color: #9be28a; }
 .room-member__tag--pending { border-color: rgba(140, 190, 230, 0.45); color: #c9dcea; }
 .room-member__tag--down,
 .room-member__tag--away { border-color: rgba(217, 97, 74, 0.7); color: #f0a090; }
@@ -126,14 +120,14 @@
 .room-member__side {
   flex: 0 0 auto;
   box-sizing: border-box;
-  width: calc(var(--stage-vw, 1vw) * 4);
+  width: calc(var(--stage-vw, 1vw) * 4.1);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-right: calc(var(--stage-vw, 1vw) * 0.3);
+  padding-right: calc(var(--stage-vw, 1vw) * 0.4);
 }
 
-/* 「行動」「AUTO」: 押している間は明るく。もう一度押すと戻る。 */
+/* 「行動」（青）と「AUTO」（橙）: 色で見分ける。押している間は明るく。 */
 .room-member__button {
   box-sizing: border-box;
   width: 100%;
@@ -161,6 +155,12 @@
 }
 
 .room-member__button:disabled { opacity: 0.5; cursor: default; }
+
+.room-member__button--auto {
+  border-color: #e0913a;
+  background: rgba(46, 24, 6, 0.94);
+  color: #ffd9a8;
+}
 
 .room-member__mark { font-size: calc(var(--stage-vh, 1vh) * 2.2); }
 .room-member__mark--todo { color: #ffb14a; }

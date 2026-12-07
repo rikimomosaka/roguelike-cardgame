@@ -261,9 +261,11 @@ describe('BattleScreen: ルームの戦闘', () => {
     await waitFor(() => expect(handNames(container).join()).toContain('ゲストの札'))
     expect(handNames(container).join()).not.toContain('ホストの札')
     expect(within(strip).queryByRole('button', { name: /を操作する/ })).toBeNull()
-    // 帯には席の名前と「あなた」の印が出る。
+    // 一覧には席の名前が出る。自分の行は顔の枠で見分ける（「あなた」の字・READY の印・HP は出さない）。
     expect(within(strip).getByText('alice')).toBeInTheDocument()
-    expect(within(strip).getByText('あなた')).toBeInTheDocument()
+    expect(within(strip).queryByText('あなた')).toBeNull()
+    expect(strip.querySelectorAll('.room-member.is-self')).toHaveLength(1)
+    expect(strip.textContent).not.toMatch(/[0-9]+[/][0-9]+/)
   })
 
   it('参加者は左に縦に並び、ほかの人の「行動」はそこから見る（足元には出さない）', async () => {
@@ -357,7 +359,9 @@ describe('BattleScreen: ルームの戦闘', () => {
     expect(typeof server.sent[0].body.commandId).toBe('string')
     // 終わったら READY。AUTO は自動で外れている（押した状態でなく、CPU の印も無い）。
     const strip = screen.getByRole('group', { name: 'パーティ' })
-    await waitFor(() => expect(strip.querySelector('.room-member.is-self .room-member__tag--ready')).not.toBeNull(), { timeout: 4000 })
+    // READY は頭上に出る（一覧には出さない）。
+    await waitFor(() => expect(container.querySelector('[data-actor-id="hero_inst_1"] .status-readiness.is-ready')).not.toBeNull(), { timeout: 4000 })
+    expect(within(strip).queryByText('READY')).toBeNull()
     expect(strip.querySelector('.room-member.is-self.is-cpu')).toBeNull()
     expect(screen.getByRole('button', { name: 'シオン を AUTO で進める' })).toHaveAttribute('aria-pressed', 'false')
   }, 15000)
@@ -452,10 +456,69 @@ describe('BattleScreen: ルームの戦闘', () => {
       return element!
     }, { timeout: 4000 })
     expect(notice).toHaveAttribute('data-skill-kind', 'ultimate')
+    // 使ったキャラの頭上に出す。
+    expect(notice).toHaveAttribute('data-anchor-actor', 'hero_inst')
     expect(notice).toHaveTextContent('alice')
     expect(notice).toHaveTextContent('奥義')
     observer.disconnect()
     expect(fullCutinSeen).toBe(false)
+  })
+
+  it('ほかの人が使ったカードは、画面の中央ではなく、使ったキャラの頭上に出す', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    let anchor: string | null | undefined
+    const observer = new MutationObserver(() => {
+      const el = container.querySelector('[data-remote-action="card"]')
+      if (el) anchor = el.getAttribute('data-overhead-actor')
+    })
+    observer.observe(container, { childList: true, subtree: true })
+
+    const after = battleState(undefined, { actionRevision: 2 })
+    server.entries = [replayEntry(1, { stateAfter: after })]
+    server.state = after
+    await battleChanged(1)
+
+    await waitFor(() => expect(anchor).toBe('hero_inst'), { timeout: 4000 })
+    observer.disconnect()
+  })
+
+  it('READY にしている間は、戦技・奥義を押せない（READY でなければ押せる）', async () => {
+    const charged = { comboGauge: 10 }
+    const server = serve(battleState([participant(0), participant(1, charged)]))
+    const { container } = renderBattle()
+    await ready(container)
+    const tactical = () => screen.getAllByRole('button', { name: /^戦技/ })[0]
+    const ultimate = () => screen.getAllByRole('button', { name: /^奥義/ })[0]
+    await waitFor(() => expect(tactical()).toBeEnabled())
+    expect(ultimate()).toBeEnabled()
+
+    server.state = battleState([participant(0), participant(1, { ...charged, isReady: true })])
+    await battleChanged(0)
+
+    await waitFor(() => expect(tactical()).toBeDisabled())
+    expect(ultimate()).toBeDisabled()
+  })
+
+  it('ほかの人の行動を流している間でも、自分の AUTO は押せる（流し終わってから実行する）', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    const remoteCardSeen = watchRemoteCard(container)
+    const after = battleState(undefined, { actionRevision: 2 })
+    server.entries = [replayEntry(1, { stateAfter: after })]
+    server.state = after
+    await battleChanged(1)
+    await waitFor(() => expect(remoteCardSeen()).toBe(true), { timeout: 4000 })
+
+    // 流している最中に押す。
+    const auto = screen.getByRole('button', { name: /AUTO で進める/ })
+    expect(auto).toBeEnabled()
+    fireEvent.click(auto)
+    expect(server.sent.some(sent => sent.url === 'auto-play')).toBe(false)
+
+    await waitFor(() => expect(server.sent.some(sent => sent.url === 'auto-play')).toBe(true), { timeout: 6000 })
   })
 
   it('味方の足元の名前は、それぞれの席の名前で出す（全員を自分の名前にしない）', async () => {
@@ -509,7 +572,8 @@ describe('BattleScreen: ルームの戦闘', () => {
     await waitFor(() => expect(replayGets(server).some(url => url.includes('afterSequence=3'))).toBe(true))
     await waitFor(() => expect(remoteCardSeen()).toBe(true), { timeout: 4000 })
     const strip = screen.getByRole('group', { name: 'パーティ' })
-    await waitFor(() => expect(within(strip).getByText('READY')).toBeInTheDocument(), { timeout: 4000 })
+    await waitFor(() => expect(container.querySelector('[data-actor-id="hero_inst"] .status-readiness.is-ready')).not.toBeNull(), { timeout: 4000 })
+    expect(within(strip).queryByText('READY')).toBeNull()
     // 自分の手札はそのまま。
     expect(handNames(container).join()).toContain('ゲストの札')
 

@@ -9,15 +9,13 @@ function row(index: number, overrides: Partial<RoomMemberRow> = {}): RoomMemberR
     seatName: ['alice', 'bob'][index] ?? `seat${index}`,
     characterName: 'セラ',
     color: ['#e0564b', '#4b9be0'][index] ?? '#fff',
-    hp: 60,
-    maxHp: 80,
     isSelf: index === 1,
     ...overrides,
   }
 }
 
 describe('RoomMemberList', () => {
-  it('席の順に 1 人 1 行で並べ、席の名前・キャラの名前・HP・席の色の枠を出す', () => {
+  it('席の順に 1 人 1 行で並べ、席の名前・キャラの名前・席の色の枠を出す（HP は出さない）', () => {
     render(<RoomMemberList rows={[row(0), row(1)]} onInspect={() => {}} />)
 
     const list = screen.getByRole('group', { name: 'パーティ' })
@@ -25,13 +23,13 @@ describe('RoomMemberList', () => {
     expect(rows).toHaveLength(2)
     expect(rows[0]).toHaveTextContent('alice')
     expect(rows[0]).toHaveTextContent('セラ')
-    expect(rows[0]).toHaveTextContent('60/80')
+    expect(rows[0].textContent).not.toMatch(/[0-9]+[/][0-9]+/)
     expect(rows[0].style.borderColor).not.toBe('')
     expect(rows[0].style.borderColor).not.toBe(rows[1].style.borderColor)
-    // 自分の行には「あなた」。
-    expect(within(rows[1]).getByText('あなた')).toBeInTheDocument()
-    expect(within(rows[0]).queryByText('あなた')).toBeNull()
+    // 自分の行は、字の印（「あなた」）ではなく、顔の枠で見分ける。
+    expect(within(list).queryByText('あなた')).toBeNull()
     expect(rows[1]).toHaveClass('is-self')
+    expect(rows[0]).not.toHaveClass('is-self')
   })
 
   it('行を押すと、その人の様子を見る', () => {
@@ -47,7 +45,7 @@ describe('RoomMemberList', () => {
     render(
       <RoomMemberList
         rows={[
-          row(0, { side: <button type="button">行動</button>, tags: [{ label: 'READY', tone: 'ready' }] }),
+          row(0, { side: <button type="button">行動</button>, tags: [{ label: 'CPU', tone: 'cpu' }] }),
           row(1, { seatName: 'a-very-long-account-name-0123456789' }),
         ]}
         onInspect={() => {}}
@@ -57,7 +55,7 @@ describe('RoomMemberList', () => {
     const rows = Array.from(document.querySelectorAll<HTMLElement>('.room-member'))
     expect(rows.every(element => element.querySelector('.room-member__side'))).toBe(true)
     expect(within(rows[0]).getByRole('button', { name: '行動' })).toBeInTheDocument()
-    expect(rows[0].querySelector('.room-member__tag--ready')).toHaveTextContent('READY')
+    expect(rows[0].querySelector('.room-member__tag--cpu')).toHaveTextContent('CPU')
     // 長い名前は、はみ出す分だけ縮める入れ物に入れる（行の幅は CSS で固定）。
     expect(rows[1].querySelector('.room-member__seat')).toHaveTextContent('a-very-long-account-name-0123456789')
   })

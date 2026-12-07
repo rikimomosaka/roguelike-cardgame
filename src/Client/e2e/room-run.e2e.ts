@@ -184,7 +184,9 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
     await expect(strip.getByRole('button', { name: /を操作する/ })).toHaveCount(0)
     await expect(strip.getByRole('button', { name: '全員 READY' })).toHaveCount(0)
     await expect(strip.getByRole('button', { name: /AUTO で進める/ })).toHaveCount(1)
-    await expect(strip.getByText('あなた')).toHaveCount(1)
+    // 自分の行は顔の枠で見分ける（「あなた」の字・HP は出さない）。
+    await expect(strip.locator('.room-member.is-self')).toHaveCount(1)
+    await expect(strip.getByText('あなた')).toHaveCount(0)
     // 参加者は左に縦に並ぶ。ほかの人の「行動」は、ここから見る。
     const rows = await strip.locator('.room-member').evaluateAll(els => els.map(el => el.getBoundingClientRect()))
     expect(rows).toHaveLength(2)
@@ -239,11 +241,22 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
 
   // ゲストがカードを使うと、ホストの画面で「ゲストが使ったカード」の演出が出る。
   await host.page.evaluate(() => {
-    const flags = window as unknown as { __remoteCardSeen?: boolean }
+    const flags = window as unknown as { __remoteCardSeen?: boolean; __remoteCardOverhead?: boolean }
     flags.__remoteCardSeen = false
     new MutationObserver(() => {
-      if (document.querySelector('[data-remote-action="card"]')) flags.__remoteCardSeen = true
-    }).observe(document.body, { childList: true, subtree: true })
+      const card = document.querySelector('[data-remote-action="card"]')
+      if (!card) return
+      flags.__remoteCardSeen = true
+      // 画面の中央ではなく、使ったキャラの頭上（そのキャラの絵の上）に出る。
+      const actor = card.getAttribute('data-overhead-actor')
+      const sprite = actor ? document.querySelector(`[data-actor-id="${actor}"] .sprite`) : null
+      if (sprite && card.getAttribute('data-play-stage') === 'holding') {
+        const c = card.getBoundingClientRect()
+        const sp = sprite.getBoundingClientRect()
+        const overlapX = c.left < sp.right && c.right > sp.left
+        if (overlapX && c.top < sp.top) flags.__remoteCardOverhead = true
+      }
+    }).observe(document.body, { childList: true, subtree: true, attributes: true })
   })
   const playable = (page: Page) => page.locator('.hand > .card.is-playable:not(.is-playing-hidden):not(.is-leaving)')
   await expect(playable(guest.page).first()).toBeVisible()
@@ -253,7 +266,12 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
     () => host.page.evaluate(() => (window as unknown as { __remoteCardSeen?: boolean }).__remoteCardSeen),
     { timeout: 15_000 },
   ).toBe(true)
+  await host.page.waitForTimeout(300)
   await host.page.screenshot({ path: 'test-results/room-battle-host.png' })
+  await expect.poll(
+    () => host.page.evaluate(() => (window as unknown as { __remoteCardOverhead?: boolean }).__remoteCardOverhead),
+    { timeout: 15_000 },
+  ).toBe(true)
   expect(await guest.page.locator('.hand > .card').count()).toBeLessThanOrEqual(handBefore)
 
   // ---- AUTO（ホスト）: CPU が使ったカードを 1 枚ずつ再生して READY。操作は手動のまま ----
@@ -277,7 +295,8 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
   const hostHandBefore = await host.page.locator('.hand > .card').count()
   await hostMembers.getByRole('button', { name: /AUTO で進める/ }).click()
   // 終わると READY。AUTO は自動で外れる（CPU の印が残らず、ボタンも押した状態でない）。
-  await expect(hostMembers.locator('.room-member.is-self .room-member__tag--ready')).toHaveCount(1, { timeout: 60_000 })
+  // READY は頭上に出る（一覧には出さない）。
+  await expect(host.page.locator('.battle__side--player .status-readiness.is-ready')).toHaveCount(1, { timeout: 60_000 })
   await expect(hostMembers.locator('.room-member.is-cpu')).toHaveCount(0)
   await expect(hostMembers.getByRole('button', { name: /AUTO で進める/ })).toHaveAttribute('aria-pressed', 'false')
   expect(await host.page.locator('.hand > .card').count()).toBeLessThan(hostHandBefore)
@@ -293,7 +312,7 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
   await host.page.screenshot({ path: 'test-results/room-battle-auto.png' })
   await hostUnready.click()
   await expect(host.page.getByRole('button', { name: 'READY', exact: true })).toBeEnabled({ timeout: 15_000 })
-  await expect(hostMembers.locator('.room-member__tag--ready')).toHaveCount(0)
+  await expect(host.page.locator('.battle__side--player .status-readiness.is-ready')).toHaveCount(0)
 
   // ゲストが READY にすると、ホストの帯に READY が出る。ホストも READY でターンが進む。
   const confirm = (page: Page) => page.getByRole('button', { name: '確定', exact: true })
@@ -314,7 +333,7 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
     }).toPass({ timeout: 20_000 })
   }
   await pressReady(guest.page)
-  await expect(host.page.locator('.room-members .room-member__tag--ready')).toHaveCount(1, { timeout: 15_000 })
+  await expect(host.page.locator('.battle__side--player .status-readiness.is-ready')).toHaveCount(1, { timeout: 15_000 })
   await expect(host.page.locator('.battle-state-ribbon__turn')).toHaveText('TURN 1')
   await pressReady(host.page)
   for (const seat of [host, guest]) {
@@ -379,7 +398,7 @@ test('a guest who drops is played by the CPU and can come back', async ({ browse
   await back.page.getByRole('button', { name: 'ルームに戻る' }).click()
   await expect(back.page.locator('.battle-screen')).toBeVisible({ timeout: 20_000 })
   const backStrip = back.page.locator('.room-members')
-  await expect(backStrip.locator('.room-member.is-self').getByText('あなた')).toBeVisible()
+  await expect(backStrip.locator('.room-member.is-self')).toBeVisible()
   await back.page.screenshot({ path: 'test-results/room-guest-back.png' })
 
   // 戻った人の操作は次のターンから（見張りが気付くと、一覧に「次から手動」が出る）。
@@ -391,7 +410,7 @@ test('a guest who drops is played by the CPU and can come back', async ({ browse
   await expect(backReady).toBeEnabled({ timeout: 30_000 })
   await expect(host.page.locator('.room-members .room-member.is-cpu')).toHaveCount(0, { timeout: 15_000 })
   await backReady.click()
-  await expect(host.page.locator('.room-members .room-member__tag--ready')).toHaveCount(1, { timeout: 15_000 })
+  await expect(host.page.locator('.battle__side--player .status-readiness.is-ready')).toHaveCount(1, { timeout: 15_000 })
 
   expectClean(host, back)
   await host.context.close()
