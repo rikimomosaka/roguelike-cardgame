@@ -50,7 +50,8 @@ export function MemberInfo({ member, seatName, characterName, color, isSelf, onC
       panelClassName="member-info"
       title={`${seatName}${isSelf ? '（あなた）' : ''}`}
       subtitle={characterName}
-      footer={<Button onClick={onClose} aria-label="閉じる">閉じる</Button>}
+      // 開いた時は「閉じる」に合わせる（先頭のレリックに合うと、その説明が開いた瞬間に出てしまう）。
+      footer={<Button onClick={onClose} aria-label="閉じる" data-autofocus>閉じる</Button>}
     >
       <div className="member-info__summary">
         <img

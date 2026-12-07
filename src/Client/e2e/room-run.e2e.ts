@@ -160,7 +160,15 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
     await expect(strip.getByRole('button', { name: '全員 READY' })).toHaveCount(0)
     await expect(strip.getByRole('button', { name: /CPU に任せる/ })).toHaveCount(1)
     await expect(strip.getByText('あなた')).toHaveCount(1)
+    // 参加者は左に縦に並ぶ。ほかの人の「行動」は、ここから見る。
+    await expect(strip).toHaveClass(/battle-party--room/)
+    const rows = await strip.locator('.battle-party__member').evaluateAll(els => els.map(el => el.getBoundingClientRect()))
+    expect(rows).toHaveLength(2)
+    expect(rows[1].top).toBeGreaterThan(rows[0].bottom - 1)
+    await expect(strip.getByRole('button', { name: /の行動を見る/ })).toHaveCount(1)
+    await expect(seat.page.locator('.battle__side--player .status-replay-button')).toHaveCount(0)
   }
+  await host.page.screenshot({ path: 'test-results/room-battle-host.png' })
   // 手札は各自の物（別のキャラ）。
   const handOf = async (page: Page) => (await page.locator('.hand > .card .card__name').allInnerTexts()).join('|')
   expect(await handOf(host.page)).not.toBe(await handOf(guest.page))

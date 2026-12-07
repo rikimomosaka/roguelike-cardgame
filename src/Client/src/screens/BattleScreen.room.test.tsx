@@ -258,6 +258,61 @@ describe('BattleScreen: ルームの戦闘', () => {
     expect(within(strip).getByText('あなた')).toBeInTheDocument()
   })
 
+  it('参加者は左に縦に並び、ほかの人の「行動」はそこから見る（足元には出さない）', async () => {
+    serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+
+    const strip = screen.getByRole('group', { name: 'パーティ' })
+    expect(strip).toHaveClass('battle-party--room')
+    // ほかの人（alice）の分だけ。自分の分は無い。
+    expect(within(strip).getByRole('button', { name: 'alice の行動を見る' })).toBeInTheDocument()
+    expect(within(strip).queryByRole('button', { name: 'bob の行動を見る' })).toBeNull()
+    expect(container.querySelector('.battle__side--player .status-replay-button')).toBeNull()
+    // 顔と HP も出す。
+    expect(strip.querySelectorAll('img.battle-party__face')).toHaveLength(2)
+  })
+
+  it('ほかの人の戦技・奥義は、全面のカットインではなく小さな知らせで出す', async () => {
+    const server = serve(battleState())
+    server.entries = [replayEntry(1)]
+    const { container } = renderBattle()
+    await ready(container)
+    let fullCutinSeen = false
+    const observer = new MutationObserver(() => {
+      if (container.querySelector('.character-skill-burst')) fullCutinSeen = true
+    })
+    observer.observe(container, { childList: true, subtree: true })
+
+    const after = battleState(undefined, { actionRevision: 2 })
+    server.entries.push(replayEntry(2, {
+      kind: 'useCharacterSkill', card: null,
+      ability: {
+        definitionId: 'ultimate', displayName: '残光一閃', kind: 'ultimate', description: '',
+        energyCost: 0, comboGaugeCost: 0, usesBefore: 0, usesPerTurn: 1,
+      },
+      effects: [{
+        kind: 'UseCharacterSkill', sourceActorInstanceId: 'hero_inst', targetParticipantId: null,
+        targetActorInstanceId: null, amount: null, statusId: null, description: 'ultimate',
+        actualHpLoss: null, blockedAmount: null, hitIndex: null, hitLanded: null,
+      }],
+      stateAfter: after,
+    }))
+    server.state = after
+    await battleChanged(2)
+
+    const notice = await waitFor(() => {
+      const element = container.querySelector<HTMLElement>('.skill-notice')
+      expect(element).not.toBeNull()
+      return element!
+    }, { timeout: 4000 })
+    expect(notice).toHaveAttribute('data-skill-kind', 'ultimate')
+    expect(notice).toHaveTextContent('alice')
+    expect(notice).toHaveTextContent('奥義')
+    observer.disconnect()
+    expect(fullCutinSeen).toBe(false)
+  })
+
   it('味方の足元の名前は、それぞれの席の名前で出す（全員を自分の名前にしない）', async () => {
     serve(battleState())
     const { container } = renderBattle()

@@ -69,7 +69,7 @@ import {
   type ReceivedAction,
 } from './battleScreen/roomBattle'
 import { useRoom } from '../room/RoomContext'
-import { isRoomHost, isRoomRun, myMemberId, seatName } from '../room/roomView'
+import { isRoomHost, isRoomRun, myMemberId, seatColor, seatName } from '../room/roomView'
 import { ApiError } from '../api/client'
 import type { CardCatalog } from '../api/catalog'
 import type {
@@ -607,6 +607,21 @@ function emptyCharacterSlot(): CharacterDemo {
     buffs: [],
   }
 }
+
+/** ほかの人の戦技・奥義の、小さな知らせ（ルームの戦闘）。 */
+type SkillNotice = {
+  id: number
+  kind: 'tactical' | 'ultimate'
+  characterId: string
+  /** 使った人（席の名前）。 */
+  seat: string
+  /** 技の名前。 */
+  name: string
+}
+/** 小さな知らせを出しておく時間。 */
+const SKILL_NOTICE_MS = 2200
+/** 小さな知らせを出してから、効果の演出へ進むまでの間（全面のカットインのように待たせない）。 */
+const SKILL_NOTICE_LEAD_MS = 320
 
 type CharacterSkillBurst = {
   id: number
@@ -2682,6 +2697,24 @@ function BattleScreenInner({
   }, [heroIdForPreload])
   const [characterSkillBurst, setCharacterSkillBurst] = useState<CharacterSkillBurst | null>(null)
   const skillBurstSequenceRef = useRef(0)
+  // ルームの戦闘: ほかの人の戦技・奥義は、全面のカットインにせず、小さな知らせで出す（自分の操作の邪魔をしない）。
+  const [skillNotice, setSkillNotice] = useState<SkillNotice | null>(null)
+  // 演出の途中でランを取り直しても演出の関数を作り直さないよう、席の名前は最新のランから読む。
+  const runForSeatsRef = useRef(snapshot.run)
+  useEffect(() => { runForSeatsRef.current = snapshot.run }, [snapshot.run])
+  const skillNoticeTimerRef = useRef<number | null>(null)
+  const showSkillNotice = useCallback((notice: Omit<SkillNotice, 'id'>) => {
+    if (skillNoticeTimerRef.current !== null) window.clearTimeout(skillNoticeTimerRef.current)
+    const id = ++skillBurstSequenceRef.current
+    setSkillNotice({ ...notice, id })
+    skillNoticeTimerRef.current = window.setTimeout(() => {
+      skillNoticeTimerRef.current = null
+      setSkillNotice(current => current?.id === id ? null : current)
+    }, SKILL_NOTICE_MS)
+  }, [])
+  useEffect(() => () => {
+    if (skillNoticeTimerRef.current !== null) window.clearTimeout(skillNoticeTimerRef.current)
+  }, [])
   const skillBurstTimerRef = useRef<number | null>(null)
   const showCharacterSkillBurst = useCallback((
     kind: CharacterSkillBurst['kind'],
@@ -3646,14 +3679,23 @@ function BattleScreenInner({
             const skillName = (
               characterCatalog?.[characterId]?.skills?.find(skill => skill.id === kind)?.name
             ) ?? (kind === 'ultimate' ? '奥義' : '戦技')
-            const cutinDurationMs = showCharacterSkillBurst(
-              kind,
-              characterId,
-              characterClass,
-              skillName,
-              playbackSpeed,
-              effectiveMotionLevel !== 'off',
-            )
+            // ルームの戦闘で、ほかの人が使った分は小さな知らせだけにする（全面のカットインは自分が使った時だけ）。
+            const quiet = roomRun && !!participant && participant.participantId !== roomSelfId
+            if (quiet) {
+              showSkillNotice({
+                kind, characterId, name: skillName, seat: seatName(runForSeatsRef.current, participant.participantId),
+              })
+            }
+            const cutinDurationMs = quiet
+              ? Math.round(SKILL_NOTICE_LEAD_MS / Math.max(0.25, playbackSpeed))
+              : showCharacterSkillBurst(
+                kind,
+                characterId,
+                characterClass,
+                skillName,
+                playbackSpeed,
+                effectiveMotionLevel !== 'off',
+              )
             void playLayeredSe(selectCharacterSkillSound(kind, characterClass, seed, {
               pan: -0.28,
             }))
@@ -3736,7 +3778,9 @@ function BattleScreenInner({
 
         // 新しい戦闘が始まったら、レジェンダリーのカットインを「まだ見せていない」に戻す。
         if (ev.kind === 'BattleStart') legendaryShownRef.current.clear()
+        // ルームの戦闘で、ほかの人が使ったレジェンダリーは、カットインを出さない（使ったカードは中央に出ている）。
         if (ev.kind === 'PlayCard'
+            && !(roomRun && presentationOnly)
             && shouldShowLegendaryCutin(legendaryShownRef.current, ev.cardId, ev.cardId ? cardCatalog?.[ev.cardId]?.rarity : undefined)) {
           // レジェンダリーカードは、効果が出る前にカットインを差し込む（同じカードは戦闘中 1 回だけ）。
           const legendId = ev.cardId!
@@ -4854,6 +4898,9 @@ function BattleScreenInner({
       controlledParticipantId,
       showActionLabel,
       showCharacterSkillBurst,
+      showSkillNotice,
+      roomRun,
+      roomSelfId,
       showLegendaryCardBurst,
       showSlotAura,
       state,
@@ -6382,7 +6429,7 @@ function BattleScreenInner({
             </span>
           </div>
           {partyHeroes.length > 0 ? (
-            <div className="battle-party" role="group" aria-label="パーティ">
+            <div className={`battle-party${roomRun ? ' battle-party--room' : ''}`} role="group" aria-label="パーティ">
               {partyHeroes.map(hero => {
                 const name = characterCatalog?.[hero.characterId]?.name ?? hero.characterId
                 const alive = isHeroAlive(state, hero)
@@ -6395,24 +6442,54 @@ function BattleScreenInner({
                   const heroActor = state.allies.find(ally => ally.instanceId === hero.actorInstanceId)
                   const away = snapshot.run.room?.seats
                     .find(seat => seat.memberId === hero.participantId)?.connected === false
+                  const seat = seatName(snapshot.run, hero.participantId)
+                  const canViewActions = !self && !!heroActor && !viewingReplay && !animating && !busy
+                    && state.pendingCardPlay === null
                   return (
                     <div
                       key={hero.participantId}
                       className={`battle-party__member is-room${self ? ' is-controlled' : ''}${alive ? '' : ' is-down'}${cpu ? ' is-cpu' : ''}`}
                     >
-                      <div className="battle-party__chip is-static">
-                        <span className="battle-party__name">{name}</span>
-                        <span className="battle-party__seat">{seatName(snapshot.run, hero.participantId)}</span>
-                        {self ? <span className="battle-party__mark is-controlled">あなた</span> : null}
-                        {!alive ? <span className="battle-party__mark is-down">ダウン</span>
-                          : cpu ? <span className="battle-party__mark is-cpu">CPU</span>
-                          : hero.isReady ? <span className="battle-party__mark is-ready">READY</span>
-                          : null}
-                        {away ? <span className="battle-party__mark is-down">切断中</span> : null}
+                      <div
+                        className="battle-party__chip is-static"
+                        style={{ borderColor: seatColor(snapshot.run, hero.participantId) }}
+                      >
+                        <img
+                          className="battle-party__face"
+                          src={resolveCharacterPortrait(hero.characterId)}
+                          alt=""
+                          draggable={false}
+                        />
+                        <span className="battle-party__who">
+                          <span className="battle-party__line">
+                            <span className="battle-party__seat">{seat}</span>
+                            {self ? <span className="battle-party__mark is-controlled">あなた</span> : null}
+                            {!alive ? <span className="battle-party__mark is-down">ダウン</span>
+                              : cpu ? <span className="battle-party__mark is-cpu">CPU</span>
+                              : hero.isReady ? <span className="battle-party__mark is-ready">READY</span>
+                              : null}
+                            {away ? <span className="battle-party__mark is-down">切断中</span> : null}
+                          </span>
+                          <span className="battle-party__line">
+                            <span className="battle-party__name">{name}</span>
+                            {heroActor ? (
+                              <span className="battle-party__hp">HP {Math.max(0, heroActor.currentHp)}/{heroActor.maxHp}</span>
+                            ) : null}
+                          </span>
+                        </span>
+                        {!self ? (
+                          // ほかの人がこのターンに使ったカードを見る（前は足元の名前の横にあった）。
+                          <button
+                            type="button"
+                            className="battle-party__actions"
+                            aria-label={`${seat} の行動を見る`}
+                            disabled={!canViewActions}
+                            onClick={() => { if (heroActor) void handleOpenReplay(hero, heroActor, name) }}
+                          >
+                            行動
+                          </button>
+                        ) : null}
                       </div>
-                      {heroActor ? (
-                        <span className="battle-party__hp">HP {Math.max(0, heroActor.currentHp)}/{heroActor.maxHp}</span>
-                      ) : null}
                       {hero.pendingControllerKind ? (
                         <span className="battle-party__pending">
                           {hero.pendingControllerKind === 'Cpu' ? '次のターンから CPU' : '次のターンから手動'}
@@ -6576,6 +6653,8 @@ function BattleScreenInner({
                       !viewingReplay && !animating && !busy && state.pendingCardPlay === null
                         && actor && actorParticipant
                         && actorParticipant.participantId !== primaryParticipant?.participantId
+                        // ルームの戦闘: 主人公の分は、左の参加者の一覧から見る。
+                        && !(roomRun && partyHeroes.some(hero => hero.participantId === actorParticipant.participantId))
                         ? () => void handleOpenReplay(actorParticipant, actor, c.name)
                         : undefined
                     }
@@ -7041,6 +7120,28 @@ function BattleScreenInner({
       )}
       {characterSkillBurst ? (
         <CharacterSkillCutin burst={characterSkillBurst} />
+      ) : null}
+      {skillNotice ? (
+        <div
+          key={skillNotice.id}
+          className="skill-notice"
+          data-skill-kind={skillNotice.kind}
+          style={{ '--skill-glow': heroUiGlow(skillNotice.characterId) } as CSSProperties}
+          role="status"
+          aria-live="polite"
+        >
+          <img
+            className="skill-notice__face"
+            src={resolveCharacterPortrait(skillNotice.characterId)}
+            alt=""
+            draggable={false}
+          />
+          <span className="skill-notice__text">
+            <span className="skill-notice__who">{skillNotice.seat}</span>
+            <span className="skill-notice__kind">{skillNotice.kind === 'ultimate' ? '奥義' : '戦技'}</span>
+            <span className="skill-notice__name">{skillNotice.name}</span>
+          </span>
+        </div>
       ) : null}
       {legendaryBurst ? (
         <LegendaryCardCutin key={legendaryBurst.id} burst={legendaryBurst} />

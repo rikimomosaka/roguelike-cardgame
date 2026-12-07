@@ -194,6 +194,8 @@ describe('MapScreen: ルームのラン', () => {
     expect(within(dialog).getByRole('list', { name: 'デッキ (2枚)' }).children).toHaveLength(2)
     expect(within(dialog).getByRole('list', { name: 'レリック (1個)' }).children).toHaveLength(1)
     expect(within(dialog).getByRole('list', { name: 'ポーション (1/3)' }).children).toHaveLength(3)
+    // 開いた時は「閉じる」に合わせる（レリックに合うと、その説明が開いた瞬間に出てしまう）。
+    await waitFor(() => expect(within(dialog).getByRole('button', { name: '閉じる' })).toHaveFocus())
 
     fireEvent.click(within(dialog).getByRole('button', { name: '閉じる' }))
     await waitFor(() => expect(screen.queryByRole('dialog', { name: /alice/ })).toBeNull())
