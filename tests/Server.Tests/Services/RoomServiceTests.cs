@@ -298,6 +298,19 @@ public sealed class RoomServiceTests : IDisposable
     }
 
     [Fact]
+    public void A_stroke_keeps_its_width_within_limits()
+    {
+        var (rooms, room) = Lobby(NewService(), "guest");
+
+        Assert.Equal(6.5, rooms.UpsertStroke(room.Code, "player:0", "a", 1, Line(0.1, 0.1, 0.2, 0.2), width: 6.5)!.Width);
+        Assert.Equal(RoomService.MaxStrokeWidth,
+            rooms.UpsertStroke(room.Code, "player:0", "b", 1, Line(0.1, 0.1, 0.2, 0.2), width: 999)!.Width);
+        Assert.Equal(RoomService.MinStrokeWidth,
+            rooms.UpsertStroke(room.Code, "player:0", "c", 1, Line(0.1, 0.1, 0.2, 0.2), width: 0)!.Width);
+        Assert.Null(rooms.UpsertStroke(room.Code, "player:0", "d", 1, Line(0.1, 0.1, 0.2, 0.2), width: double.NaN));
+    }
+
+    [Fact]
     public void Undo_removes_only_my_last_stroke_and_clear_removes_only_mine()
     {
         var (rooms, room) = Lobby(NewService(), "guest");

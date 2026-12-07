@@ -67,8 +67,8 @@ public sealed class RoomHubTests : IClassFixture<TempDataFactory>
         connection.On<long>("BattleChanged", sequence => listener.Received.Enqueue($"BattleChanged:{sequence}"));
         connection.On<string, string, double, double>("Pinned",
             (member, screen, x, y) => listener.Received.Enqueue($"Pinned:{member}:{screen}:{x}:{y}"));
-        connection.On<string, string, int, double[]>("Drawn",
-            (member, id, act, points) => listener.Received.Enqueue($"Drawn:{member}:{id}:{act}:{points.Length}"));
+        connection.On<string, string, int, double, double[]>("Drawn",
+            (member, id, act, width, points) => listener.Received.Enqueue($"Drawn:{member}:{id}:{act}:{width}:{points.Length}"));
         connection.On<string, string[]>("StrokesRemoved",
             (member, ids) => listener.Received.Enqueue($"StrokesRemoved:{member}:{string.Join(",", ids)}"));
         connection.On<string>("RoomClosed", reason => listener.Received.Enqueue($"RoomClosed:{reason}"));
@@ -213,11 +213,11 @@ public sealed class RoomHubTests : IClassFixture<TempDataFactory>
         await using var guest = await ConnectAsync(app, room.GuestId);
         await using (var host = await ConnectAsync(app, room.HostId))
         {
-            await guest.Connection.InvokeAsync("Draw", "g1", 1, new[] { 0.1, 0.2, 0.3, 0.4 });
-            await guest.Connection.InvokeAsync("Draw", "g2", 1, new[] { 0.5, 0.5, 0.6, 0.6 });
+            await guest.Connection.InvokeAsync("Draw", "g1", 1, 5d, new[] { 0.1, 0.2, 0.3, 0.4 });
+            await guest.Connection.InvokeAsync("Draw", "g2", 1, 2d, new[] { 0.5, 0.5, 0.6, 0.6 });
 
-            Assert.True(await host.WaitForAsync("Drawn:player:1:g1:1:4"));
-            Assert.True(await host.WaitForAsync("Drawn:player:1:g2:1:4"));
+            Assert.True(await host.WaitForAsync("Drawn:player:1:g1:1:5:4"));
+            Assert.True(await host.WaitForAsync("Drawn:player:1:g2:1:2:4"));
             Assert.False(await guest.WaitForAsync("Drawn", timeoutMs: 300));
 
             await guest.Connection.InvokeAsync("UndoStroke");
@@ -230,6 +230,7 @@ public sealed class RoomHubTests : IClassFixture<TempDataFactory>
         var stroke = Assert.Single(strokes);
         Assert.Equal(("g1", "player:1", 1), (stroke.Id, stroke.MemberId, stroke.Act));
         Assert.Equal(new[] { 0.1, 0.2, 0.3, 0.4 }, stroke.Points);
+        Assert.Equal(5d, stroke.Width);
 
         await guest.Connection.InvokeAsync("ClearStrokes");
         Assert.True(await late.WaitForAsync("StrokesRemoved:player:1:g1"));

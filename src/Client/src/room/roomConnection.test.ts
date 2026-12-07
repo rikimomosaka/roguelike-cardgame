@@ -101,7 +101,7 @@ describe('connectRoom', () => {
   })
 
   it('線: つないだ時・つなぎ直した時に残っている線を取り、ほかの人の線・消した知らせを渡す', async () => {
-    const kept = [{ id: 'a', memberId: 'player:1', act: 1, points: [0.1, 0.1, 0.2, 0.2] }]
+    const kept = [{ id: 'a', memberId: 'player:1', act: 1, width: 4, points: [0.1, 0.1, 0.2, 0.2] }]
     fake.invoke.mockResolvedValue(kept)
     const onStrokes = vi.fn()
     const onDrawn = vi.fn()
@@ -113,20 +113,20 @@ describe('connectRoom', () => {
     fake.onreconnected?.()
     await vi.waitFor(() => expect(onStrokes).toHaveBeenCalledTimes(2))
 
-    fake.handlers.get('Drawn')?.('player:1', 'b', 1, [0.3, 0.3, 0.4, 0.4])
+    fake.handlers.get('Drawn')?.('player:1', 'b', 1, 6, [0.3, 0.3, 0.4, 0.4])
     fake.handlers.get('StrokesRemoved')?.('player:1', ['a'])
-    expect(onDrawn).toHaveBeenCalledWith({ id: 'b', memberId: 'player:1', act: 1, points: [0.3, 0.3, 0.4, 0.4] })
+    expect(onDrawn).toHaveBeenCalledWith({ id: 'b', memberId: 'player:1', act: 1, width: 6, points: [0.3, 0.3, 0.4, 0.4] })
     expect(onStrokesRemoved).toHaveBeenCalledWith('player:1', ['a'])
   })
 
   it('線: 引く・ひとつ戻す・全部消すを送る', async () => {
     const connection = connectRoom('alice', {})
     await vi.waitFor(() => expect(fake.start).toHaveBeenCalled())
-    connection.draw({ id: 's1', memberId: 'player:0', act: 2, points: [0.1, 0.2, 0.3, 0.4] })
+    connection.draw({ id: 's1', memberId: 'player:0', act: 2, width: 8, points: [0.1, 0.2, 0.3, 0.4] })
     connection.undoStroke()
     connection.clearStrokes()
 
-    expect(fake.send).toHaveBeenCalledWith('Draw', 's1', 2, [0.1, 0.2, 0.3, 0.4])
+    expect(fake.send).toHaveBeenCalledWith('Draw', 's1', 2, 8, [0.1, 0.2, 0.3, 0.4])
     expect(fake.send).toHaveBeenCalledWith('UndoStroke')
     expect(fake.send).toHaveBeenCalledWith('ClearStrokes')
   })

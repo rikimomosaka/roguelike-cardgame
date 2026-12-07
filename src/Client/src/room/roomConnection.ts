@@ -75,8 +75,8 @@ export function connectRoom(accountId: string, handlers: RoomHandlers): RoomConn
   connection.on('BattleChanged', (lastSequence: number) => handlers.onBattleChanged?.(lastSequence))
   connection.on('Pinned', (memberId: string, screen: string, x: number, y: number) =>
     handlers.onPinned?.(memberId, screen, x, y))
-  connection.on('Drawn', (memberId: string, id: string, act: number, points: number[]) =>
-    handlers.onDrawn?.({ id, memberId, act, points }))
+  connection.on('Drawn', (memberId: string, id: string, act: number, width: number, points: number[]) =>
+    handlers.onDrawn?.({ id, memberId, act, width, points }))
   connection.on('StrokesRemoved', (memberId: string, strokeIds: string[]) =>
     handlers.onStrokesRemoved?.(memberId, strokeIds))
   connection.on('RoomClosed', (reason: string) => handlers.onRoomClosed?.(reason))
@@ -137,7 +137,7 @@ export function connectRoom(accountId: string, handlers: RoomHandlers): RoomConn
 
   return {
     pin: (screen, x, y) => sendWhenConnected('Pin', screen, x, y),
-    draw: stroke => sendWhenConnected('Draw', stroke.id, stroke.act, stroke.points),
+    draw: stroke => sendWhenConnected('Draw', stroke.id, stroke.act, stroke.width, stroke.points),
     undoStroke: () => sendWhenConnected('UndoStroke'),
     clearStrokes: () => sendWhenConnected('ClearStrokes'),
     back: () => sendWhenConnected('Back'),

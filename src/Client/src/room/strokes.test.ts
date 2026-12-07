@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
-  MAX_STROKES_PER_MEMBER, MAX_STROKE_POINTS, appendPoint, lastStrokeIdOf, removeStrokes, strokeFraction, strokePoints,
+  MAX_STROKES_PER_MEMBER, MAX_STROKE_POINTS, PEN_WIDTH_PX, appendPoint, penWidthAt, lastStrokeIdOf, removeStrokes, strokeFraction, strokePoints,
   upsertStroke,
   type RoomStroke,
 } from './strokes'
 
 const stroke = (id: string, memberId = 'player:0', act = 1, points = [0.1, 0.1, 0.2, 0.2]): RoomStroke =>
-  ({ id, memberId, act, points })
+  ({ id, memberId, act, width: 4, points })
 
 describe('upsertStroke', () => {
   it('新しい線は後ろへ足し、同じ ID の線は場所を変えずに置き換える', () => {
@@ -73,6 +73,16 @@ describe('strokeFraction', () => {
 
   it('層が測れない時は null', () => {
     expect(strokeFraction({ left: 0, top: 0, width: 0, height: 0 }, 1, 1)).toBeNull()
+  })
+})
+
+describe('penWidthAt', () => {
+  it('描く人の画面ではいつも同じ太さになるよう、拡大しているほど地図の上では細い線にする', () => {
+    expect(penWidthAt(1)).toBe(PEN_WIDTH_PX)
+    expect(penWidthAt(2)).toBe(PEN_WIDTH_PX / 2)
+    expect(penWidthAt(0.5)).toBe(PEN_WIDTH_PX * 2)
+    // 拡大率がおかしい時は、等倍として扱う。
+    expect(penWidthAt(0)).toBe(PEN_WIDTH_PX)
   })
 })
 

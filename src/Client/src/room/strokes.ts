@@ -4,7 +4,19 @@
  * サーバー（RoomService）と同じ決まり: 違う層の線は置いた時に消える／1 人の線は MAX_STROKES_PER_MEMBER 本まで。
  */
 
-export type RoomStroke = { id: string; memberId: string; act: number; points: number[] }
+/** width: 線の太さ（地図を等倍で見た時の px）。 */
+export type RoomStroke = { id: string; memberId: string; act: number; width: number; points: number[] }
+
+/** ペンの太さ（描く人の画面の上での px。拡大率によらず同じ）。 */
+export const PEN_WIDTH_PX = 4
+
+/**
+ * 今の拡大率で引く線の、地図の上での太さ。描く人の画面ではいつも PEN_WIDTH_PX に見えるようにするので、
+ * 拡大して引いた線は細く（縮小すると、さらに細く見える）、縮小して引いた線は太く残る（拡大すると、その分太く見える）。
+ */
+export function penWidthAt(zoom: number): number {
+  return zoom > 0 && Number.isFinite(zoom) ? PEN_WIDTH_PX / zoom : PEN_WIDTH_PX
+}
 
 /** 線 1 本の点の上限。 */
 export const MAX_STROKE_POINTS = 512

@@ -13,8 +13,8 @@ namespace RoguelikeCardGame.Server.Hubs;
 /// <summary>
 /// ルームの知らせ（2026-12-07〜）。席にいる人だけがつなげる（本人確認は <see cref="AuthorizeAsync"/>。Program.cs が接続の前に呼ぶ）。
 /// サーバー → 画面: RoomChanged / RunChanged / BattleChanged(lastSequence) / Pinned(memberId, screen, x, y) / RoomClosed(reason)。
-/// マップの線（2026-12-08〜）: Drawn(memberId, strokeId, act, points) / StrokesRemoved(memberId, strokeIds)。
-/// 画面 → サーバー: Pin(screen, x, y) / Back() / Draw(strokeId, act, points) / UndoStroke() / ClearStrokes() / Strokes()。
+/// マップの線（2026-12-08〜）: Drawn(memberId, strokeId, act, width, points) / StrokesRemoved(memberId, strokeIds)。
+/// 画面 → サーバー: Pin(screen, x, y) / Back() / Draw(strokeId, act, width, points) / UndoStroke() / ClearStrokes() / Strokes()。
 /// </summary>
 public sealed class RoomHub : Hub
 {
@@ -108,14 +108,14 @@ public sealed class RoomHub : Hub
 
     /// <summary>
     /// マップに線を引く（描いている途中も、同じ ID で伸ばして送る）。ほかの人へ流し、後から来た人のために覚えておく。
-    /// 点は地図の左上からの割合（0〜1）を x, y, x, y… と並べた物。
+    /// 点は地図の左上からの割合（0〜1）を x, y, x, y… と並べた物。太さは、地図を等倍で見た時の px。
     /// </summary>
-    public async Task Draw(string strokeId, int act, double[] points)
+    public async Task Draw(string strokeId, int act, double width, double[] points)
     {
         if (Seat() is not { } seat) return;
-        if (_rooms.UpsertStroke(seat.Room.Code, seat.Seat.MemberId, strokeId, act, points) is not { } stroke) return;
+        if (_rooms.UpsertStroke(seat.Room.Code, seat.Seat.MemberId, strokeId, act, points, width) is not { } stroke) return;
         await Clients.OthersInGroup(GroupOf(seat.Room.Code)).SendAsync(
-            "Drawn", stroke.MemberId, stroke.Id, stroke.Act, stroke.Points.ToArray());
+            "Drawn", stroke.MemberId, stroke.Id, stroke.Act, stroke.Width, stroke.Points.ToArray());
     }
 
     /// <summary>自分が最後に引いた線を 1 本消す。</summary>
@@ -141,7 +141,7 @@ public sealed class RoomHub : Hub
     public RoomStrokeDto[] Strokes() =>
         Seat() is { } seat
             ? _rooms.Strokes(seat.Room.Code)
-                .Select(stroke => new RoomStrokeDto(stroke.Id, stroke.MemberId, stroke.Act, stroke.Points.ToArray()))
+                .Select(stroke => new RoomStrokeDto(stroke.Id, stroke.MemberId, stroke.Act, stroke.Width, stroke.Points.ToArray()))
                 .ToArray()
             : Array.Empty<RoomStrokeDto>();
 

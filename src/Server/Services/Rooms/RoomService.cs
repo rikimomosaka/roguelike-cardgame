@@ -36,6 +36,9 @@ public sealed class RoomService
     public const int MaxStrokeValues = 1024;
     /// <summary>1 人が残せる線の本数。越えたら古い物から消す。</summary>
     public const int MaxStrokesPerMember = 60;
+    /// <summary>線の太さの範囲（地図を等倍で見た時の px）。</summary>
+    public const double MinStrokeWidth = 1d;
+    public const double MaxStrokeWidth = 24d;
     private const int MaxStrokeIdLength = 48;
     // 点の範囲。地図の層の中は 0〜1。層の外（余白）にも引けるように、少し外まで許す。
     private const double StrokeMin = -1d;
@@ -337,14 +340,18 @@ public sealed class RoomService
     /// 線を置く。同じ ID の自分の線があれば置き換える（描いている途中の線を伸ばして送り直す）。
     /// 形のおかしい物・ほかの人の ID は断る（null）。違う層の線は、置いた時に全員ぶん消える。
     /// </summary>
-    public RoomStroke? UpsertStroke(string code, string memberId, string strokeId, int act, IReadOnlyList<double>? points)
+    public RoomStroke? UpsertStroke(
+        string code, string memberId, string strokeId, int act, IReadOnlyList<double>? points,
+        double width = RoomStroke.DefaultWidth)
     {
         if (string.IsNullOrWhiteSpace(strokeId) || strokeId.Length > MaxStrokeIdLength
             || points is null || points.Count < 4 || points.Count % 2 != 0 || points.Count > MaxStrokeValues
-            || points.Any(value => double.IsNaN(value) || double.IsInfinity(value)))
+            || points.Any(value => double.IsNaN(value) || double.IsInfinity(value))
+            || double.IsNaN(width))
             return null;
         var stroke = new RoomStroke(
-            strokeId, memberId, act, points.Select(value => Math.Clamp(value, StrokeMin, StrokeMax)).ToImmutableArray());
+            strokeId, memberId, act, points.Select(value => Math.Clamp(value, StrokeMin, StrokeMax)).ToImmutableArray(),
+            Math.Clamp(width, MinStrokeWidth, MaxStrokeWidth));
         lock (_gate)
         {
             if (!_rooms.ContainsKey(code ?? string.Empty)) return null;

@@ -4,7 +4,7 @@ import { AccountProvider } from '../context/AccountContext'
 import { setActiveRunMember } from '../api/client'
 import type { EventInstanceDto, RewardStateDto, RunPartyMemberStateDto, RunSnapshotDto } from '../api/types'
 import type { RoomContextValue, RoomPin } from '../room/RoomContext'
-import type { RoomStroke } from '../room/strokes'
+import { PEN_WIDTH_PX, type RoomStroke } from '../room/strokes'
 import { MapScreen } from './MapScreen'
 
 vi.mock('./BattleScreen', () => ({
@@ -16,8 +16,8 @@ const roomHub = vi.hoisted(() => ({
   pins: {} as Record<string, { screen: string; x: number; y: number; at: number }>,
   sendPin: null as null | ((screen: string, x: number, y: number) => void),
   back: null as null | (() => void),
-  strokes: [] as { id: string; memberId: string; act: number; points: number[] }[],
-  drawStroke: null as null | ((stroke: { id: string; memberId: string; act: number; points: number[] }) => void),
+  strokes: [] as { id: string; memberId: string; act: number; width: number; points: number[] }[],
+  drawStroke: null as null | ((stroke: { id: string; memberId: string; act: number; width: number; points: number[] }) => void),
   undoStroke: null as null | ((memberId: string) => void),
   clearStrokes: null as null | ((memberId: string) => void),
 }))
@@ -332,6 +332,8 @@ describe('MapScreen: ルームのラン', () => {
       expect(last.memberId).toBe('player:1')
       expect(last.act).toBe(1)
       expect(last.points).toEqual([0.1, 0.2, 0.3, 0.4, 0.5, 0.6])
+      // 等倍で引いた線は、ペンの太さそのまま。
+      expect(last.width).toBe(PEN_WIDTH_PX)
       // 1 本の線は、同じ ID で伸ばして送る。
       expect(new Set(drawn.map(stroke => stroke.id)).size).toBe(1)
       expect(pinned).not.toHaveBeenCalled()
@@ -366,11 +368,41 @@ describe('MapScreen: ルームのラン', () => {
       expect(drawStroke).not.toHaveBeenCalled()
     })
 
+    it('縮小して引いた線は太い線として残り、表示の太さは今の拡大率に合わせる', () => {
+      const drawn: RoomStroke[] = []
+      roomHub.drawStroke = stroke => drawn.push(stroke)
+      roomHub.strokes = [{ id: 'a', memberId: 'player:0', act: 1, width: 10, points: [0.1, 0.1, 0.2, 0.2] }]
+      renderMap(snapshot([member(0), member(1)]))
+      const line = () => document.querySelector('.map-drawings polyline') as SVGPolylineElement
+      expect(line().style.strokeWidth).toBe('10px')
+
+      fireEvent.click(screen.getByRole('button', { name: '縮小' }))
+      fireEvent.click(screen.getByRole('button', { name: '縮小' }))
+      // 60% に縮小: 線は 10 × 0.6 = 6px で見える。
+      expect(parseFloat(line().style.strokeWidth)).toBeCloseTo(6)
+      fireEvent.pointerDown(stage(), { button: 2, pointerId: 1, clientX: 100, clientY: 200 })
+      fireEvent.pointerMove(stage(), { pointerId: 1, clientX: 300, clientY: 400 })
+      fireEvent.pointerUp(stage(), { button: 2, pointerId: 1, clientX: 300, clientY: 400 })
+
+      // 60% で引いた線は、地図の上では PEN / 0.6 の太さ（描いた人の画面では PEN のまま）。
+      expect(drawn.at(-1)!.width).toBeCloseTo(PEN_WIDTH_PX / 0.6)
+    })
+
+    it('ピンは、拡大率が変わっても画面の上で同じ大きさ', () => {
+      roomHub.pins = { 'player:0': { screen: 'map', x: 0.25, y: 0.5, at: 1 } }
+      renderMap(snapshot([member(0), member(1)]))
+      const pins = () => document.querySelector('.tap-pins') as HTMLElement
+      expect(pins().style.getPropertyValue('--tap-pin-scale')).toBe('1')
+
+      fireEvent.click(screen.getByRole('button', { name: '拡大' }))
+      expect(parseFloat(pins().style.getPropertyValue('--tap-pin-scale'))).toBeCloseTo(1 / 1.2)
+    })
+
     it('今の層の線を、引いた人の席の色で出す', () => {
       roomHub.strokes = [
-        { id: 'a', memberId: 'player:0', act: 1, points: [0.1, 0.1, 0.2, 0.2] },
-        { id: 'b', memberId: 'player:1', act: 1, points: [0.3, 0.3, 0.4, 0.4] },
-        { id: 'old', memberId: 'player:0', act: 2, points: [0.5, 0.5, 0.6, 0.6] },
+        { id: 'a', memberId: 'player:0', act: 1, width: 4, points: [0.1, 0.1, 0.2, 0.2] },
+        { id: 'b', memberId: 'player:1', act: 1, width: 4, points: [0.3, 0.3, 0.4, 0.4] },
+        { id: 'old', memberId: 'player:0', act: 2, width: 4, points: [0.5, 0.5, 0.6, 0.6] },
       ]
       renderMap(snapshot([member(0), member(1)]))
 
@@ -385,12 +417,12 @@ describe('MapScreen: ルームのラン', () => {
       const clear = vi.fn()
       roomHub.undoStroke = undo
       roomHub.clearStrokes = clear
-      roomHub.strokes = [{ id: 'a', memberId: 'player:0', act: 1, points: [0.1, 0.1, 0.2, 0.2] }]
+      roomHub.strokes = [{ id: 'a', memberId: 'player:0', act: 1, width: 4, points: [0.1, 0.1, 0.2, 0.2] }]
       const view = renderMap(snapshot([member(0), member(1)]))
       expect(screen.getByRole('button', { name: '線をひとつ戻す' })).toBeDisabled()
       expect(screen.getByRole('button', { name: '自分の線を全て削除' })).toBeDisabled()
 
-      roomHub.strokes = [...roomHub.strokes, { id: 'b', memberId: 'player:1', act: 1, points: [0.3, 0.3, 0.4, 0.4] }]
+      roomHub.strokes = [...roomHub.strokes, { id: 'b', memberId: 'player:1', act: 1, width: 4, points: [0.3, 0.3, 0.4, 0.4] }]
       view.rerenderSame()
       fireEvent.click(screen.getByRole('button', { name: '線をひとつ戻す' }))
       fireEvent.click(screen.getByRole('button', { name: '自分の線を全て削除' }))

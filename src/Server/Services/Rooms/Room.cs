@@ -20,7 +20,11 @@ public sealed record Room(string Code, string HostAccountId, RoomPhase Phase, Im
 /// <summary>
 /// マップに引いた線 1 本（2026-12-08〜）。点は地図の層の左上からの割合（層の中は 0〜1、外は −1〜2 まで）を x, y, x, y… と並べた物。メモリだけに持つ。
 /// </summary>
-public sealed record RoomStroke(string Id, string MemberId, int Act, ImmutableArray<double> Points);
+/// <param name="Width">線の太さ（地図を等倍で見た時の px）。縮小して引いた線ほど太い（描いた人の画面ではいつも同じ太さ）。</param>
+public sealed record RoomStroke(string Id, string MemberId, int Act, ImmutableArray<double> Points, double Width = RoomStroke.DefaultWidth)
+{
+    public const double DefaultWidth = 4d;
+}
 
 /// <summary>ルームの操作を断る時の例外。<see cref="StatusCode"/> をそのまま HTTP の応答にする。</summary>
 public sealed class RoomException(int statusCode, string message) : Exception(message)

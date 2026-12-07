@@ -11,9 +11,8 @@
 
 .map-drawings polyline {
   fill: none;
-  /* 層が縦に伸びていても、線の太さは画面の上で同じにする。 */
+  /* 層が縦に伸びていても線が歪まないよう、太さは画面の上の px で決める（値は線ごとに style で付ける: 線の太さ × 拡大率）。 */
   vector-effect: non-scaling-stroke;
-  stroke-width: 4px;
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0.9;

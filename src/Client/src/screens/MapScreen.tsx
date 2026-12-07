@@ -8,7 +8,7 @@ import { useRoom } from '../room/RoomContext'
 import { TapPins } from '../room/TapPins'
 import { MapDrawings } from '../room/MapDrawings'
 import { MemberInfo } from '../room/MemberInfo'
-import { appendPoint, newStrokeId, strokeFraction, type RoomStroke } from '../room/strokes'
+import { appendPoint, newStrokeId, penWidthAt, strokeFraction, type RoomStroke } from '../room/strokes'
 import {
   destinationVotesByNode,
   formatSecondsLeft,
@@ -293,7 +293,9 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
       if (!point) return
       e.preventDefault()
       drawingRef.current = {
-        id: newStrokeId(), memberId: viewedMemberId, act: rawSnap.run.currentAct, points: [point.x, point.y],
+        id: newStrokeId(), memberId: viewedMemberId, act: rawSnap.run.currentAct,
+        // 描く人の画面ではいつも同じ太さ。縮小して引いた線ほど、地図の上では太い。
+        width: penWidthAt(zoom), points: [point.x, point.y],
       }
       e.currentTarget.setPointerCapture?.(e.pointerId)
       return
@@ -1473,11 +1475,12 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
               )
             })}
             {roomRun && (
-              <MapDrawings strokes={roomHub.strokes} act={rawSnap.run.currentAct} colorOf={colorOfSeat} />
+              <MapDrawings strokes={roomHub.strokes} act={rawSnap.run.currentAct} colorOf={colorOfSeat} zoom={zoom} />
             )}
             {roomRun && (
               <TapPins
                 screen="map"
+                frameScale={zoom}
                 pins={roomHub.pins}
                 selfId={viewedMemberId}
                 nameOf={nameOfSeat}
