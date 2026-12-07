@@ -39,7 +39,7 @@ public static class CpuCardPlayPolicy
             return null;
 
         // CPU が動かす主人公（不在のメンバー・CPU に任せたキャラ）: 召喚と同じ選び方で、カードごとの優先度は無し。
-        // ポーション・戦技・奥義は使わない（人間の判断に残す）。
+        // ポーションは使わない（人間の判断に残す）。戦技・奥義は ChooseSkill で選ぶ。
         IReadOnlyDictionary<string, int> priorities;
         if (BattleCpuPlanningCoordinator.IsHeroActor(actor))
         {
@@ -67,6 +67,79 @@ public static class CpuCardPlayPolicy
             catalog,
             selectTargets: true,
             allyTarget);
+    }
+
+    /// <summary>
+    /// CPU が次に使う戦技・奥義（2026-12-08〜）。使える条件（ゲージ・エナジー・回数・位相・封印）を満たす技があれば、その ID。
+    /// 両方使える時は戦技（"tactical"）が先、次に奥義（"ultimate"）、ほかの技は定義の順。無ければ null。
+    /// 全キャラ共通の決まりで、「使って得か」の読みは入れていない（満たし次第使う）。
+    /// </summary>
+    public static string? ChooseSkill(
+        BattleState state,
+        string participantId,
+        DataCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentException.ThrowIfNullOrWhiteSpace(participantId);
+        ArgumentNullException.ThrowIfNull(catalog);
+
+        if (state.Phase != BattlePhase.PlayerInput
+            || state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending
+            || !BattleParticipantAccess.TryGet(state, participantId, out var participant)
+            || participant.ControllerKind != BattleParticipantControllerKind.Cpu
+            || participant.IsReady
+            || participant.PendingCardPlay is not null)
+            return null;
+
+        var actor = state.Allies.FirstOrDefault(candidate =>
+            string.Equals(candidate.InstanceId, participant.ActorInstanceId, StringComparison.Ordinal));
+        if (actor is null || !actor.IsAlive)
+            return null;
+
+        var projected = BattleParticipantAccess.ProjectToRoot(state, participantId);
+        return UsableSkills(projected, participant.CharacterId, actor, catalog)
+            .Select((skill, index) => (skill, index))
+            .OrderBy(entry => SkillOrder(entry.skill.Id))
+            .ThenBy(entry => entry.index)
+            .Select(entry => entry.skill.Id)
+            .FirstOrDefault();
+
+        static int SkillOrder(string id) => id switch
+        {
+            "tactical" => 0,
+            "ultimate" => 1,
+            _ => 2,
+        };
+    }
+
+    /// <summary>
+    /// 今使える戦技・奥義（定義の順）。エンジンが使用を受け付ける条件と同じ: 封印・休眠でない、エナジーとコンボゲージが足りる、
+    /// ターンの回数が残っている、手札が要る技は手札がある、位相が要る技は位相がある。
+    /// </summary>
+    /// <param name="projected">その参加者を root へ投影した state。</param>
+    internal static IEnumerable<CharacterSkillDefinition> UsableSkills(
+        BattleState projected,
+        string characterId,
+        CombatActor actor,
+        DataCatalog catalog)
+    {
+        if (SleepRules.CharacterSkillsRestricted(actor))
+            return Array.Empty<CharacterSkillDefinition>();
+        IReadOnlyList<CharacterSkillDefinition> skills =
+            catalog.TryGetCharacter(characterId, out var character)
+                ? character.EffectiveSkills
+                : catalog.TryGetUnit(characterId, out var unit)
+                    ? unit.EffectiveSkills
+                    : Array.Empty<CharacterSkillDefinition>();
+        return skills.Where(skill =>
+            skill.Cost.IsValid
+            && projected.Energy >= skill.Cost.Energy
+            && projected.ComboGauge >= skill.Cost.ComboGauge
+            && (!skill.RequiresCardsInHand || !projected.Hand.IsEmpty)
+            && (!skill.RequiresPhase || actor.Phase != ActorPhase.None)
+            && (skill.EffectiveUsesPerTurn <= 0
+                || projected.CharacterSkillUsesThisTurn.GetValueOrDefault(skill.Id)
+                    < skill.EffectiveUsesPerTurn));
     }
 
     /// <summary>

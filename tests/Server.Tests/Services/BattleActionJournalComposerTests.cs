@@ -203,6 +203,54 @@ public sealed class BattleActionJournalComposerTests
     }
 
     [Fact]
+    public void Cpu_skill_use_is_journaled_as_a_character_skill_action()
+    {
+        var cpu = Participant(
+            "cpu", "hero-1", handCard: null, targetEnemyIndex: 0,
+            controller: BattleParticipantControllerKind.Cpu) with
+        {
+            ComboGauge = 3,
+        };
+        var before = State(
+            [Actor("hero-1", ActorSide.Ally, 0)],
+            [Actor("enemy-1", ActorSide.Enemy, 0)],
+            [cpu]) with
+        {
+            ActionRevision = 4,
+        };
+        var after = BattleParticipantAccess.Replace(
+            before with { ActionRevision = 5 },
+            cpu with { ComboGauge = 0 });
+        var action = new CpuCommittedAction(
+            cpu.ParticipantId, cpu.ActorInstanceId,
+            CardInstanceId: "", CardDefinitionId: "", PaidEnergy: 0,
+            TargetEnemyIndex: null, TargetAllyIndex: null,
+            DebugReason: "skill:tactical", Events: [])
+        {
+            SkillId = "tactical",
+            RevisionBefore = 4,
+            RevisionAfter = 5,
+            StateBefore = before,
+            StateAfter = after,
+            PlanningOrdinal = 0,
+        };
+        var planning = new BattleCpuPlanningResult(after, [action], [], []);
+
+        var draft = Assert.Single(BattleActionJournalComposer.CpuPlanning(
+            before, planning, Catalog, "skill"));
+
+        // 人が使った時と同じ形（カード無し・技の情報つき）。番号は CPU の行動の続き。
+        Assert.Equal("useCharacterSkill", draft.Kind);
+        Assert.Equal("skill:cpu:0", draft.CommandId);
+        Assert.Null(draft.Card);
+        Assert.Equal("tactical", draft.Ability!.DefinitionId);
+        Assert.Equal("characterSkill", draft.Ability.Kind);
+        Assert.Equal(cpu.ParticipantId, draft.ParticipantId);
+        Assert.Equal(4, draft.RevisionBefore);
+        Assert.Equal(5, draft.RevisionAfter);
+    }
+
+    [Fact]
     public void Cpu_reopen_feed_change_is_attached_to_the_causal_cpu_action()
     {
         var human = Participant(

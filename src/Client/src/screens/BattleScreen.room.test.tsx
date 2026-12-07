@@ -484,6 +484,39 @@ describe('BattleScreen: ルームの戦闘', () => {
     observer.disconnect()
   })
 
+  it('ほかの人の位相（静・動）は、その人がカードを使った所で自分の画面にも出る（オーラと、静の止まった姿）', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    const slot = () => container.querySelector<HTMLElement>('[data-actor-id="hero_inst"]')!
+    expect(slot()).not.toHaveClass('has-phase')
+
+    // alice が「静」になるカードを使った。
+    const withPhase = (phase: 'calm' | 'motion', revision: number) => {
+      const next = battleState(undefined, { actionRevision: revision })
+      next.allies = next.allies.map(ally => ally.instanceId === 'hero_inst' ? { ...ally, phase } : ally)
+      return next
+    }
+    const calm = withPhase('calm', 2)
+    server.entries = [replayEntry(1, { stateAfter: calm })]
+    server.state = calm
+    await battleChanged(1)
+
+    await waitFor(() => expect(slot()).toHaveClass('has-phase--calm'), { timeout: 4000 })
+    expect(slot()).toHaveClass('is-still')
+    // 自分のキャラには付かない。
+    expect(container.querySelector('[data-actor-id="hero_inst_1"]')).not.toHaveClass('has-phase')
+
+    // 続けて「動」へ。
+    const motion = withPhase('motion', 3)
+    server.entries.push(replayEntry(2, { revisionBefore: 2, revisionAfter: 3, stateBefore: calm, stateAfter: motion }))
+    server.state = motion
+    await battleChanged(2)
+
+    await waitFor(() => expect(slot()).toHaveClass('has-phase--motion'), { timeout: 4000 })
+    expect(slot()).not.toHaveClass('is-still')
+  })
+
   it('READY にしている間は、戦技・奥義を押せない（READY でなければ押せる）', async () => {
     const charged = { comboGauge: 10 }
     const server = serve(battleState([participant(0), participant(1, charged)]))

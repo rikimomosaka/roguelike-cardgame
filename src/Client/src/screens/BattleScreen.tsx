@@ -955,7 +955,7 @@ function actorHeadPoint(actorInstanceId: string | null | undefined): { x: number
   const x = (rect.left + rect.width / 2 - (appRect?.left ?? 0)) / scaleX
   const y = (rect.top - (appRect?.top ?? 0)) / scaleY
   // 画面の端・上のバーにはみ出さない所へ寄せる。
-  return { x: Math.min(1160, Math.max(120, x)), y: Math.min(560, Math.max(230, y)) }
+  return { x: Math.min(stageSize().width - 120, Math.max(120, x)), y: Math.min(560, Math.max(230, y)) }
 }
 
 type ReenactCardState = {
@@ -4234,7 +4234,7 @@ function BattleScreenInner({
                   ? pileCenter(handWrapRef.current, { x: 640, y: 656 })
                   : destination === 'discard'
                     ? pileCenter(discardPileRef.current, { x: 1216, y: 656 })
-                    : { x: 640, y: 360 }
+                    : { x: stageSize().width / 2, y: stageSize().height / 2 }
             const movement: ReenactCardState['movement'] = destination === 'exhaust'
               ? 'contingency-exhaust'
               : destination === 'draw'
@@ -5248,7 +5248,7 @@ function BattleScreenInner({
       y: appRect ? (rect.top + rect.height / 2 - appRect.top) / (appRect.height / stageSize().height) : rect.top + rect.height / 2,
     })
     const handEl = cardInstanceId ? handCardRefs.current.get(cardInstanceId) : undefined
-    const start = handEl ? toLocal(handEl.getBoundingClientRect()) : { x: 640, y: 620 }
+    const start = handEl ? toLocal(handEl.getBoundingClientRect()) : { x: stageSize().width / 2, y: stageSize().height - 100 }
     const discardEl = discardPileRef.current
     const dest = discardEl ? toLocal(discardEl.getBoundingClientRect()) : { x: 120, y: 640 }
     return { startX: start.x, startY: start.y, destX: dest.x, destY: dest.y }
@@ -7338,8 +7338,8 @@ function BattleScreenInner({
             '--exhaust-start-x': `${entry.startX}px`,
             '--exhaust-start-y': `${entry.startY}px`,
             '--exhaust-start-rot': `${entry.startRot}deg`,
-            '--exhaust-center-x': '640px',
-            '--exhaust-center-y': '360px',
+            '--exhaust-center-x': `${stageSize().width / 2}px`,
+            '--exhaust-center-y': `${stageSize().height / 2}px`,
           } as CSSProperties}
         >
           <BattleCardVisual card={entry.demo} detailsDisabled ariaHidden />
@@ -7386,8 +7386,9 @@ function BattleScreenInner({
             '--start-x': `${replayActionCard.startX}px`,
             '--start-y': `${replayActionCard.startY}px`,
             '--start-rot': '0deg',
-            '--center-x': '640px',
-            '--center-y': '360px',
+            // 舞台の中央（横長の画面では舞台が 1280 より広いので、640 固定にしない）。
+            '--center-x': `${stageSize().width / 2}px`,
+            '--center-y': `${stageSize().height / 2}px`,
             '--dest-x': `${replayActionCard.destX}px`,
             '--dest-y': `${replayActionCard.destY}px`,
           } as CSSProperties)}

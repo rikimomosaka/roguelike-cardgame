@@ -309,8 +309,13 @@ public static class BattleCpuPlanningCoordinator
                 return current;
             }
 
-            var decision = CpuCardPlayPolicy.ChooseNext(current, participantId, catalog);
-            if (decision is null)
+            // 戦技・奥義: 使える条件を満たしていれば、カードより先に使う（カードとカードの間にも割り込む）。
+            // 全キャラ共通の決まり（2026-12-08〜）。両方使える時は戦技が先。
+            string? skillId = CpuCardPlayPolicy.ChooseSkill(current, participantId, catalog);
+            var decision = skillId is null
+                ? CpuCardPlayPolicy.ChooseNext(current, participantId, catalog)
+                : null;
+            if (skillId is null && decision is null)
             {
                 current = CommitStop(
                     current,
@@ -326,33 +331,49 @@ public static class BattleCpuPlanningCoordinator
             var decisionState = current;
             var projectedBefore = BattleParticipantAccess.ProjectToRoot(
                 decisionState, participantId);
-            var cardSnapshot = projectedBefore.Hand[decision.HandIndex];
-            if (!catalog.TryGetCard(cardSnapshot.CardDefinitionId, out var cardDefinition))
-                throw new InvalidOperationException(
-                    $"CPU selected unknown card '{cardSnapshot.CardDefinitionId}'.");
+            BattleParticipantAccess.TryGet(decisionState, participantId, out var decidingParticipant);
+            string actingActorId = decision?.ActorInstanceId ?? decidingParticipant!.ActorInstanceId;
             var actorBefore = decisionState.Allies.First(actor =>
                 string.Equals(
                     actor.InstanceId,
-                    decision.ActorInstanceId,
+                    actingActorId,
                     StringComparison.Ordinal));
-            var costBreakdown = BattleCardCostCalculator.EvaluateForHand(
-                projectedBefore, cardSnapshot, cardDefinition, actorBefore);
-            int usesBefore = projectedBefore.CardUsesThisTurn
-                .GetValueOrDefault(cardDefinition.Id);
+            BattleCardInstance? cardSnapshot = null;
+            CardDefinition? cardDefinition = null;
+            CardCostBreakdown? costBreakdown = null;
+            int usesBefore = 0;
             long revisionBefore = decisionState.ActionRevision;
             var selectedInstanceIds = ImmutableArray.CreateBuilder<string>();
 
             var actionEvents = new List<BattleEvent>();
-            var (afterPlay, playEvents) = BattleEngine.PlayCard(
-                current,
-                participantId,
-                decision.HandIndex,
-                decision.TargetEnemyIndex,
-                decision.TargetAllyIndex,
-                rng,
-                catalog);
-            current = afterPlay;
-            AppendEvents(actionEvents, playEvents);
+            if (decision is not null)
+            {
+                cardSnapshot = projectedBefore.Hand[decision.HandIndex];
+                if (!catalog.TryGetCard(cardSnapshot.CardDefinitionId, out cardDefinition))
+                    throw new InvalidOperationException(
+                        $"CPU selected unknown card '{cardSnapshot.CardDefinitionId}'.");
+                costBreakdown = BattleCardCostCalculator.EvaluateForHand(
+                    projectedBefore, cardSnapshot, cardDefinition, actorBefore);
+                usesBefore = projectedBefore.CardUsesThisTurn
+                    .GetValueOrDefault(cardDefinition.Id);
+                var (afterPlay, playEvents) = BattleEngine.PlayCard(
+                    current,
+                    participantId,
+                    decision.HandIndex,
+                    decision.TargetEnemyIndex,
+                    decision.TargetAllyIndex,
+                    rng,
+                    catalog);
+                current = afterPlay;
+                AppendEvents(actionEvents, playEvents);
+            }
+            else
+            {
+                var (afterSkill, skillEvents) = BattleEngine.UseCharacterSkill(
+                    current, participantId, skillId!, catalog, rng);
+                current = afterSkill;
+                AppendEvents(actionEvents, skillEvents);
+            }
 
             while (BattleParticipantAccess.TryGet(current, participantId, out var afterParticipant)
                    && afterParticipant.PendingCardPlay is { } pending)
@@ -404,33 +425,36 @@ public static class BattleCpuPlanningCoordinator
             var actorAfter = current.Allies.FirstOrDefault(actor =>
                 string.Equals(
                     actor.InstanceId,
-                    decision.ActorInstanceId,
+                    actingActorId,
                     StringComparison.Ordinal));
             current = EnsureParticipantsCore(current, rng, catalog, out var newIds);
             var reopened = ReopenReadyCpusWithLegalActions(current, catalog);
             current = reopened.State;
             actions.Add(new CpuCommittedAction(
                 participantId,
-                decision.ActorInstanceId,
-                decision.CardInstanceId,
-                decision.CardDefinitionId,
-                decision.PayableCost,
-                decision.TargetEnemyIndex,
-                decision.TargetAllyIndex,
-                decision.DebugReason,
+                actingActorId,
+                decision?.CardInstanceId ?? string.Empty,
+                decision?.CardDefinitionId ?? string.Empty,
+                decision?.PayableCost ?? 0,
+                decision?.TargetEnemyIndex,
+                decision?.TargetAllyIndex,
+                decision?.DebugReason ?? $"skill:{skillId}",
                 actionEvents.ToImmutableArray())
             {
+                SkillId = skillId,
                 CardSnapshot = cardSnapshot,
                 CostBreakdown = costBreakdown,
                 UsesBefore = usesBefore,
                 RevisionBefore = revisionBefore,
                 RevisionAfter = current.ActionRevision,
-                TargetActorInstanceIds = ResolveTargetActorInstanceIds(
-                    decisionState,
-                    cardDefinition,
-                    cardSnapshot.IsUpgraded,
-                    decision.TargetEnemyIndex,
-                    decision.TargetAllyIndex),
+                TargetActorInstanceIds = decision is null || cardDefinition is null || cardSnapshot is null
+                    ? ImmutableArray<string>.Empty
+                    : ResolveTargetActorInstanceIds(
+                        decisionState,
+                        cardDefinition,
+                        cardSnapshot.IsUpgraded,
+                        decision.TargetEnemyIndex,
+                        decision.TargetAllyIndex),
                 SelectedInstanceIds = selectedInstanceIds.ToImmutable(),
                 IntentDelta = BuildIntentDelta(actorBefore, actorAfter),
                 ActorContext = new CpuCommittedActorContext(
@@ -603,30 +627,8 @@ public static class BattleCpuPlanningCoordinator
                 result.Add($"card:{card.InstanceId}");
         }
 
-        if (!SleepRules.CharacterSkillsRestricted(actor))
-        {
-            IReadOnlyList<CharacterSkillDefinition> skills =
-                catalog.TryGetCharacter(participant.CharacterId, out var character)
-                    ? character.EffectiveSkills
-                    : catalog.TryGetUnit(participant.CharacterId, out var unit)
-                        ? unit.EffectiveSkills
-                        : Array.Empty<CharacterSkillDefinition>();
-            foreach (var skill in skills)
-            {
-                int uses = projected.CharacterSkillUsesThisTurn
-                    .GetValueOrDefault(skill.Id);
-                if (skill.Cost.IsValid
-                    && projected.Energy >= skill.Cost.Energy
-                    && projected.ComboGauge >= skill.Cost.ComboGauge
-                    && (!skill.RequiresCardsInHand || !projected.Hand.IsEmpty)
-                    && (!skill.RequiresPhase || actor.Phase != ActorPhase.None)
-                    && (skill.EffectiveUsesPerTurn <= 0
-                        || uses < skill.EffectiveUsesPerTurn))
-                {
-                    result.Add($"skill:{skill.Id}");
-                }
-            }
-        }
+        foreach (var skill in CpuCardPlayPolicy.UsableSkills(projected, participant.CharacterId, actor, catalog))
+            result.Add($"skill:{skill.Id}");
 
         for (int index = 0; index < projected.Potions.Length; index++)
         {
@@ -1042,6 +1044,12 @@ public sealed record CpuCommittedAction(
     string DebugReason,
     ImmutableArray<BattleEvent> Events)
 {
+    /// <summary>
+    /// 戦技・奥義を使った行動の時の技の ID（"tactical"・"ultimate" など）。カードを使った行動では null。
+    /// この時 CardInstanceId・CardDefinitionId は空で、CardSnapshot は null。
+    /// </summary>
+    public string? SkillId { get; init; }
+
     /// <summary>The battle turn on which this decision was committed.</summary>
     public int Turn { get; init; }
     public BattleCardInstance? CardSnapshot { get; init; }

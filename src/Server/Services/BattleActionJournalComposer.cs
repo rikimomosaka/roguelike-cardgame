@@ -338,6 +338,25 @@ internal static class BattleActionJournalComposer
                     ?? planning.StateBeforePlanning
                     ?? before;
                 var stateAfter = action.StateAfter ?? planning.State;
+                if (action.SkillId is { } skillId)
+                {
+                    // CPU が使った戦技・奥義（2026-12-08〜）: 人が使った時と同じ形の記録にする（カード無し・技の情報つき）。
+                    drafts.Add(CharacterSkill(
+                        stateBefore, stateAfter, action.ParticipantId, skillId,
+                        action.Events, catalog, $"{commandPrefix}:cpu:{journalOrdinal++}") with
+                    {
+                        Turn = action.Turn > 0 ? action.Turn : stateBefore.Turn,
+                        RevisionBefore = action.RevisionBefore,
+                        RevisionAfter = action.RevisionAfter,
+                        FeedChanges = action.ReopenedParticipantIds
+                            .Select(id => new BattleReplayFeedChange(
+                                id, IsReady: false, IsComplete: null))
+                            .ToArray(),
+                        SelectedInstanceIds = action.SelectedInstanceIds,
+                    });
+                    revision = Math.Max(revision, action.RevisionAfter);
+                    continue;
+                }
                 var effects = SnapshotEffects(
                     action.Events, stateAfter, stateBefore, catalog);
                 var intents = SnapshotCommittedIntents(action, stateAfter);
