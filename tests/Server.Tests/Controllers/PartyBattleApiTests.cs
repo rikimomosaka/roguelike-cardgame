@@ -113,27 +113,34 @@ public sealed class PartyBattleApiTests : IClassFixture<TempDataFactory>
         Assert.Equal(turn + 1, state.Turn);
     }
 
+    private static async Task<BattleStateDto> SetControllerAsync(HttpClient client, string participantId, string kind)
+    {
+        var res = await client.PostAsJsonAsync(
+            $"{Battle}/set-controller", new { participantId, controllerKind = kind, commandId = $"auto-{participantId}-{kind}-{Guid.NewGuid():N}" });
+        Assert.True(res.IsSuccessStatusCode, await res.Content.ReadAsStringAsync());
+        return (await res.Content.ReadFromJsonAsync<BattleActionResponseDto>())!.State;
+    }
+
     [Fact]
-    public async Task A_hero_left_to_the_cpu_acts_from_the_next_turn()
+    public async Task A_hero_left_to_the_cpu_is_played_by_the_cpu_at_once()
     {
         using var factory = PartyFactory();
         var client = await ClientAsync(factory, "party-cpu");
         var state = await StartBattleAsync(factory, client, "party-cpu");
+        var before = P(state, "player:2");
 
-        var res = await client.PostAsJsonAsync(
-            $"{Battle}/set-controller", new { participantId = "player:2", controllerKind = "Cpu" });
-        res.EnsureSuccessStatusCode();
-        state = (await res.Content.ReadFromJsonAsync<BattleStateDto>())!;
-        Assert.Equal("Human", P(state, "player:2").ControllerKind);
-        Assert.Equal("Cpu", P(state, "player:2").PendingControllerKind);
+        state = await SetControllerAsync(client, "player:2", "Cpu");
 
-        foreach (var id in new[] { "player:0", "player:1", "player:2" })
-            state = await ReadyAsync(client, id);
-
-        Assert.Equal("Cpu", P(state, "player:2").ControllerKind);
-        Assert.Null(P(state, "player:2").PendingControllerKind);
-        Assert.True(P(state, "player:2").HumanOwned);
-        Assert.True(P(state, "player:2").IsReady);
+        // その場で CPU に替わり、残りの手札を CPU が使って READY まで済ませる。
+        var after = P(state, "player:2");
+        Assert.Equal("Cpu", after.ControllerKind);
+        Assert.Null(after.PendingControllerKind);
+        Assert.True(after.HumanOwned);
+        Assert.True(after.IsReady);
+        Assert.True(after.Hand.Count < before.Hand.Count || after.Energy < before.Energy);
+        // CPU が使ったカードは、行動の記録に CPU の行動として残る（ほかの画面がそれを流す）。
+        var replay = await client.GetFromJsonAsync<BattleReplayDto>($"{Battle}/replay?afterSequence=0");
+        Assert.Contains(replay!.Entries, e => e.ParticipantId == "player:2" && e.Card is not null);
         // CPU に任せたキャラは、人間の命令を受け付けない。
         var refused = await client.PostAsJsonAsync(
             $"{Battle}/set-ready", new SetBattleParticipantReadyRequestDto("player:2", false));
@@ -146,6 +153,40 @@ public sealed class PartyBattleApiTests : IClassFixture<TempDataFactory>
     }
 
     [Fact]
+    public async Task Handing_the_last_unready_hero_to_the_cpu_resolves_the_turn()
+    {
+        using var factory = PartyFactory();
+        var client = await ClientAsync(factory, "party-cpu-last");
+        var state = await StartBattleAsync(factory, client, "party-cpu-last");
+        state = await ReadyAsync(client, "player:0");
+        state = await ReadyAsync(client, "player:1");
+        int turn = state.Turn;
+
+        state = await SetControllerAsync(client, "player:2", "Cpu");
+
+        Assert.True(state.Turn > turn || state.Outcome != "Pending");
+    }
+
+    [Fact]
+    public async Task Taking_a_hero_back_from_the_cpu_hands_the_turn_back_at_once()
+    {
+        using var factory = PartyFactory();
+        var client = await ClientAsync(factory, "party-cpu-back");
+        await StartBattleAsync(factory, client, "party-cpu-back");
+        var state = await SetControllerAsync(client, "player:2", "Cpu");
+        Assert.True(P(state, "player:2").IsReady);
+
+        state = await SetControllerAsync(client, "player:2", "Human");
+
+        Assert.Equal("Human", P(state, "player:2").ControllerKind);
+        Assert.Null(P(state, "player:2").PendingControllerKind);
+        Assert.False(P(state, "player:2").IsReady);
+        // 自分で READY を押せる。
+        state = await ReadyAsync(client, "player:2");
+        Assert.True(P(state, "player:2").IsReady);
+    }
+
+    [Fact]
     public async Task With_every_hero_on_cpu_the_turn_advances_without_ready()
     {
         using var factory = PartyFactory();
@@ -155,13 +196,13 @@ public sealed class PartyBattleApiTests : IClassFixture<TempDataFactory>
         var early = await client.PostAsync($"{Battle}/advance", null);
         Assert.Equal(HttpStatusCode.BadRequest, early.StatusCode); // まだ人間が操作している
 
+        // 3 人とも AUTO にする。最後の 1 人で全員の READY がそろい、ターンが解決する。その後は誰の READY も待たない。
         foreach (var id in new[] { "player:0", "player:1", "player:2" })
-            (await client.PostAsJsonAsync(
-                $"{Battle}/set-controller", new { participantId = id, controllerKind = "Cpu" })).EnsureSuccessStatusCode();
-        foreach (var id in new[] { "player:0", "player:1", "player:2" })
-            state = await ReadyAsync(client, id);
+            state = await SetControllerAsync(client, id, "Cpu");
         Assert.Equal("Pending", state.Outcome);
+        Assert.All(new[] { "player:0", "player:1", "player:2" }, id => Assert.Equal("Cpu", P(state, id).ControllerKind));
         int turn = state.Turn;
+        Assert.True(turn >= 2);
 
         var res = await client.PostAsync($"{Battle}/advance", null);
 

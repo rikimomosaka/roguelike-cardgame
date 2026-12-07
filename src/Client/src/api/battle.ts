@@ -86,12 +86,12 @@ export async function setBattleReady(
   })
 }
 
-/** 主人公の操作を手動／CPU に替える（次のターンから効く）。今と同じ種類を頼むと、頼んだ切り替えを取り消す。 */
+/** 主人公の操作を手動／CPU に、その場で替える（AUTO）。返事は READY と同じ形（CPU が残りの手札を使い、全員そろえばターンが解決する）。 */
 export async function setBattleController(
   accountId: string,
-  body: { participantId: string; controllerKind: 'Human' | 'Cpu' },
-): Promise<BattleStateDto> {
-  return await apiRequest<BattleStateDto>('POST', '/runs/current/battle/set-controller', {
+  body: { participantId: string; controllerKind: 'Human' | 'Cpu'; commandId?: string },
+): Promise<BattleActionResponseDto> {
+  return await apiRequest<BattleActionResponseDto>('POST', '/runs/current/battle/set-controller', {
     accountId,
     body,
   })

@@ -470,11 +470,13 @@ public sealed class BattleController : ControllerBase
         }
     }
 
-    public sealed record SetControllerRequestDto(string ParticipantId, string ControllerKind);
+    public sealed record SetControllerRequestDto(string ParticipantId, string ControllerKind, string? CommandId = null);
 
     /// <summary>
-    /// 主人公の手動／CPU の切り替えを頼む（次のターンの開始から効く）。CPU に任せたキャラを手動に戻す時にも使うので、
-    /// 今 CPU が動かしている参加者にも出せる。召喚は切り替えられない。
+    /// 主人公の手動／CPU を、その場で切り替える（AUTO ボタン。2026-12-07〜）。召喚は切り替えられない。
+    /// CPU へ: このターンの残りの手札を CPU が続きから使い、READY まで済ませる（全員の READY がそろえば、ターンが解決する）。
+    /// 手動へ: すぐ本人の操作に戻し、CPU が済ませていた READY を外す。
+    /// 返事は READY と同じ形（状態 + 演出）。CPU が使ったカードは行動の記録に残る。
     /// </summary>
     [HttpPost("set-controller")]
     public async Task<IActionResult> SetController(
@@ -486,6 +488,10 @@ public sealed class BattleController : ControllerBase
             || !Enum.IsDefined(kind))
             return Problem(statusCode: StatusCodes.Status400BadRequest,
                 title: $"不正な ControllerKind: {body.ControllerKind}");
+        if (body.CommandId is { } requested
+            && (string.IsNullOrWhiteSpace(requested) || requested.Length > 128 || requested.Any(char.IsControl)))
+            return Problem(statusCode: StatusCodes.Status400BadRequest,
+                title: "battle commandId must be 1-128 printable characters");
         var (accountId, err) = await ResolveAccountAsync(ct);
         if (err is not null) return err;
         if (!_sessions.TryGet(accountId, out var session))
@@ -493,11 +499,22 @@ public sealed class BattleController : ControllerBase
                 title: "戦闘セッションが存在しません。");
         try
         {
-            var after = BattleEngine.RequestController(session.State, body.ParticipantId, kind);
-            _sessions.Set(accountId, session with { State = after });
-            return Ok(BattleStateDtoMapper.ToDto(after, _data));
+            var (prepared, readyChange) = BattleEngine.PrepareControllerSwitchNow(
+                session.State, body.ParticipantId, kind);
+            var switched = session with { State = prepared };
+            if (readyChange is not { } isReady)
+            {
+                _sessions.Set(accountId, switched);
+                return Ok(BattleStateDtoMapper.ToActionResponse(
+                    prepared, Array.Empty<BattleEvent>(), _data));
+            }
+            // READY の処理に乗せる: CPU へ渡した時は、まだ READY でない CPU の計画（残りの手札）を先に済ませる。
+            return ExecuteReadyChange(
+                accountId, switched, body.ParticipantId, isReady, body.CommandId ?? NewCommandId("controller"));
         }
-        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+        catch (Exception ex) when (ex is InvalidOperationException
+                                      or ArgumentException
+                                      or IndexOutOfRangeException)
         {
             return Problem(statusCode: StatusCodes.Status400BadRequest, title: ex.Message);
         }

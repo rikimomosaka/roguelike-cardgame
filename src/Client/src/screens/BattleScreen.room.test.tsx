@@ -311,9 +311,10 @@ describe('BattleScreen: ルームの戦闘', () => {
     expect(auto).toHaveTextContent('AUTO')
     expect(auto).toHaveAttribute('aria-pressed', 'false')
 
+    // その場で CPU に替わる（返事は READY と同じ形）。
     server.handler = () => {
-      server.state = battleState([participant(0), participant(1, { pendingControllerKind: 'Cpu' })])
-      return server.state
+      server.state = battleState([participant(0), participant(1, { controllerKind: 'Cpu', isReady: true, hand: [] })])
+      return { state: server.state, steps: [] }
     }
     fireEvent.click(auto)
 
@@ -321,6 +322,11 @@ describe('BattleScreen: ルームの戦闘', () => {
     expect(on).toHaveTextContent('AUTO')
     expect(on).toHaveAttribute('aria-pressed', 'true')
     expect(server.sent[0]).toMatchObject({ url: 'set-controller', body: { controllerKind: 'Cpu' } })
+    expect(typeof server.sent[0].body.commandId).toBe('string')
+    // 自分の行に CPU の印が付き、「次から」の予約は出ない。
+    const strip = screen.getByRole('group', { name: 'パーティ' })
+    expect(strip.querySelector('.room-member.is-self.is-cpu')).not.toBeNull()
+    expect(within(strip).queryByText('次から CPU')).toBeNull()
   })
 
   it('対象を選んでいる間、READY・AUTO・「行動」は消えも止まりもしない（点滅しない）', async () => {

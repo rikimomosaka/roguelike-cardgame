@@ -44,6 +44,71 @@ public static partial class BattleEngine
     }
 
     /// <summary>
+    /// 主人公の手動／CPU を、その場で切り替える（AUTO ボタン。2026-12-07〜）。
+    /// CPU へ: このターンの残りの手札・エナジーを CPU が続きから使い、READY まで済ませる（既に使ったカードはそのまま）。
+    /// これで全員の READY がそろえば、今までどおりターンが解決する。
+    /// 手動へ: すぐ本人の操作に戻る。CPU が済ませていた READY は外す（CPU が使った分は巻き戻さない）。
+    /// 予約（<see cref="RequestController"/>）が残っていれば消す。
+    /// </summary>
+    public static BattleReadyTransitionResult SwitchControllerNow(
+        BattleState state, string participantId, BattleParticipantControllerKind kind, IRng rng, DataCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(rng);
+        ArgumentNullException.ThrowIfNull(catalog);
+        var (prepared, readyChange) = PrepareControllerSwitchNow(state, participantId, kind);
+        return readyChange is { } isReady
+            ? SetParticipantReadyDetailed(prepared, participantId, isReady, rng, catalog)
+            : BattleReadyTransitionResult.WithoutResolution(prepared, ImmutableArray<BattleEvent>.Empty);
+    }
+
+    /// <summary>
+    /// <see cref="SwitchControllerNow"/> の前半: 操作の種類だけを替える。
+    /// ReadyChange が null でなければ、続けてその参加者の READY をその値にする
+    /// （サーバーは行動の記録を残すため、READY を自分の処理で行う）。
+    /// true = CPU に続きを任せて READY（READY の処理が、まだ READY でない CPU の計画を先に済ませる）。false = 本人に戻すので READY を外す。
+    /// </summary>
+    public static (BattleState State, bool? ReadyChange) PrepareControllerSwitchNow(
+        BattleState state, string participantId, BattleParticipantControllerKind kind)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentException.ThrowIfNullOrWhiteSpace(participantId);
+        if (state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
+            throw new InvalidOperationException("Controller changes require a pending battle");
+        if (!BattleParticipantAccess.TryGet(state, participantId, out var participant))
+            throw new InvalidOperationException(
+                $"Battle participant '{participantId}' does not exist.");
+        if (!IsHeroParticipant(state, participant))
+            throw new InvalidOperationException(
+                $"Battle participant '{participantId}' is not a hero; only heroes can be switched.");
+        if (kind == BattleParticipantControllerKind.Cpu
+            && participant.ControllerKind != BattleParticipantControllerKind.Cpu
+            && participant.PendingCardPlay is not null)
+            throw new InvalidOperationException(
+                $"Battle participant '{participantId}' must resolve its card choice before handing over to the CPU.");
+
+        // 持ち主の記録が無い古い状態: 切り替えの前に、今人間が操作している主人公を持ち主として覚える。
+        var current = state.Participants.Any(p => p.HumanOwned) ? state : RecordHeroOwnership(state);
+        BattleParticipantAccess.TryGet(current, participantId, out participant);
+
+        bool changed = participant.ControllerKind != kind;
+        if (!changed && participant.PendingControllerKind is null)
+            return (current, null);
+        current = BattleParticipantAccess.Replace(
+            current, participant with { ControllerKind = kind, PendingControllerKind = null }) with
+        {
+            ActionRevision = IncrementRevision(current.ActionRevision),
+        };
+        // 操作を待っている間の、生きている主人公だけ、READY も合わせる。
+        if (!changed
+            || current.Phase != BattlePhase.PlayerInput
+            || !IsParticipantActorAlive(current, participant))
+            return (current, null);
+        if (kind == BattleParticipantControllerKind.Cpu)
+            return (current, participant.IsReady ? null : true);
+        return (current, participant.IsReady ? false : null);
+    }
+
+    /// <summary>
     /// 席を外した人（切断・放置）の主人公を CPU へ渡す。「次のターンから CPU」を予約し、今のターンは READY にする
     /// （残りの手札は使わない。カードの選択待ちがあれば、ランダムに選んで済ませる）。
     /// これで全員の READY がそろえば、今までどおりターンが解決する。持ち主（HumanOwned）は変えない。

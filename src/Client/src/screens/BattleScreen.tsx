@@ -5685,14 +5685,23 @@ function BattleScreenInner({
     onControlParticipant(participantId, raw)
   }
 
-  /** 手動／CPU の切り替えを頼む（次のターンから）。頼んである時にもう一度押すと取り消す。 */
+  /**
+   * AUTO: 手動／CPU をその場で切り替える。CPU へ渡すと、残りの手札を CPU が使って READY まで済ませる
+   * （全員の READY がそろえばターンが解決する）ので、返事は READY と同じ形（状態 + 演出）で来る。
+   * 「次から」の予約（席に戻った人など）がある時は、その予約の向きを今の操作と見なして逆へ替える。
+   */
   async function handleToggleController(participant: BattleParticipantDto) {
     const effective = participant.pendingControllerKind ?? participant.controllerKind
-    const newState = await withBusy(() => setBattleController(accountId, {
-      participantId: participant.participantId,
-      controllerKind: effective === 'Cpu' ? 'Human' : 'Cpu',
-    }))
-    if (newState) acceptRawState(newState)
+    await withBusy(async () => {
+      const resp = await setBattleController(accountId, {
+        participantId: participant.participantId,
+        controllerKind: effective === 'Cpu' ? 'Human' : 'Cpu',
+        // 自分の命令として覚える（ルーム: この命令から生まれた記録を、知らせから流し直さない）。
+        commandId: newCommandId('controller'),
+      })
+      await playSteps(resp)
+      return resp
+    })
   }
 
   /** 全員 CPU の時にターンを進める。 */

@@ -226,9 +226,14 @@ describe('BattleScreen: パーティの戦闘', () => {
     expect(sent[1].body.expectedRevision).toBe(2)
   })
 
-  it('「CPU に任せる」は次のターンからの切り替えを頼み、頼んだ事が帯に出る', async () => {
-    const sent = serve(battleState(), () =>
-      battleState([participant(0), participant(1, { pendingControllerKind: 'Cpu' })]))
+  it('AUTO はその場で CPU に替え（残りの手札は CPU が使う）、もう一度押すとその場で手動に戻す', async () => {
+    // サーバーは READY と同じ形（状態 + 演出）で返す。CPU は残りの手札を使って READY まで済ませている。
+    const sent = serve(battleState(), entry => ({
+      state: entry.body.controllerKind === 'Cpu'
+        ? battleState([participant(0), participant(1, { controllerKind: 'Cpu', isReady: true, hand: [] })])
+        : battleState(),
+      steps: [],
+    }))
     renderBattle()
     const auto = await screen.findByRole('button', { name: 'シオン を CPU に任せる' })
     // ボタンの字は「AUTO」。任せている間は押した状態。
@@ -237,13 +242,20 @@ describe('BattleScreen: パーティの戦闘', () => {
     fireEvent.click(auto)
 
     await waitFor(() => expect(sent).toHaveLength(1))
-    expect(sent[0]).toEqual({ url: 'set-controller', body: { participantId: 'player:1', controllerKind: 'Cpu' } })
-    expect(await screen.findByText('次のターンから CPU')).toBeInTheDocument()
-    // もう一度押すと取り消す（今の操作 = 手動を頼む）。
-    expect(screen.getByRole('button', { name: 'シオン を手動に戻す' })).toHaveAttribute('aria-pressed', 'true')
-    fireEvent.click(screen.getByRole('button', { name: 'シオン を手動に戻す' }))
+    expect(sent[0].url).toBe('set-controller')
+    expect(sent[0].body).toMatchObject({ participantId: 'player:1', controllerKind: 'Cpu' })
+    // 自分の命令として記録に残る（ルームで、同じ演出を二度流さないため）。
+    expect(typeof sent[0].body.commandId).toBe('string')
+    const on = await screen.findByRole('button', { name: 'シオン を手動に戻す' })
+    expect(on).toHaveAttribute('aria-pressed', 'true')
+    // 「次のターンから」の予約は出ない（その場で替わる）。
+    expect(screen.queryByText('次のターンから CPU')).toBeNull()
+    expect(screen.getByRole('group', { name: 'パーティ' }).querySelectorAll('.battle-party__member.is-cpu')).toHaveLength(1)
+
+    fireEvent.click(on)
     await waitFor(() => expect(sent).toHaveLength(2))
-    expect(sent[1].body).toEqual({ participantId: 'player:1', controllerKind: 'Human' })
+    expect(sent[1].body).toMatchObject({ participantId: 'player:1', controllerKind: 'Human' })
+    expect(await screen.findByRole('button', { name: 'シオン を CPU に任せる' })).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('CPU のキャラとダウンしたキャラは操作に選べない。操作できるキャラから始まる', async () => {

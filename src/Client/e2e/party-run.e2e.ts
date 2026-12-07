@@ -5,7 +5,7 @@ import { presetMotionLevel } from './motion'
 
 /**
  * 複数キャラのラン（1 人で 2 人を動かす）を、開始から最初の戦闘の報酬の後まで通す。
- * キャラ選択 → 2 人ともレリックを選ぶ → 戦闘（操作キャラの切り替え・全員 READY・CPU に任せる・全員 CPU の「進める」・
+ * キャラ選択 → 2 人ともレリックを選ぶ → 戦闘（操作キャラの切り替え・AUTO（その場で CPU に任せる）・全員 CPU の「進める」・
  * 手動に戻す）→ 2 人とも報酬を閉じる → 次のマスへ進める、まで。
  */
 
@@ -79,33 +79,39 @@ test('a two-character run: both pick relics, fight with per-character control, a
   expect(guestHand.join('|')).not.toBe(hostHand.join('|'))
   await page.screenshot({ path: 'test-results/party-battle-guest.png' })
 
-  // ゲストを CPU に任せる（次のターンから）。このターンは「全員 READY」で進める。
-  await strip.getByRole('button', { name: `${GUEST} を CPU に任せる` }).click()
-  await expect(strip.getByText('次のターンから CPU')).toBeVisible()
-  await strip.getByRole('button', { name: '全員 READY' }).click()
+  // ゲストを AUTO にする: その場で CPU に替わり、残りの手札を CPU が使って READY まで済ませる。ターンはまだ進まない。
+  const guestAuto = strip.getByRole('button', { name: `${GUEST} を CPU に任せる` })
+  await expect(guestAuto).toHaveText('AUTO')
+  await guestAuto.click()
+  await expect(strip.locator('.battle-party__member.is-cpu')).toHaveCount(1, { timeout: 30_000 })
+  await expect(strip.getByRole('button', { name: `${GUEST} を手動に戻す` })).toHaveAttribute('aria-pressed', 'true')
+  await expect(strip.getByText('次のターンから CPU')).toHaveCount(0)
+  await expect(turn).toHaveText('TURN 1')
+  // 操作はホストに戻る。ゲストは選べない。
+  await expect(hostChip).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 })
+  await expect(guestChip).toBeDisabled()
+  await page.screenshot({ path: 'test-results/party-battle-guest-auto.png' })
+  await expect(ready).toBeEnabled({ timeout: 15_000 })
+  await ready.click()
   await expect(turn).toHaveText('TURN 2', { timeout: 30_000 })
 
-  // ターン 2: ゲストは CPU。操作はホストに戻っている。ホストも CPU に任せて READY。
-  await expect(hostChip).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 })
-  await expect(strip.locator('.battle-party__member.is-cpu')).toHaveCount(1)
-  await expect(guestChip).toBeDisabled()
+  // ターン 2: ホストも AUTO にする。全員の READY がそろうので、その場でターンが解決する。
   await expect(ready).toBeEnabled({ timeout: 15_000 })
   await strip.getByRole('button', { name: `${HOST} を CPU に任せる` }).click()
-  await expect(strip.getByText('次のターンから CPU')).toBeVisible()
-  await page.screenshot({ path: 'test-results/party-battle-cpu-pending.png' })
-  await ready.click()
   await expect(turn).toHaveText('TURN 3', { timeout: 30_000 })
 
-  // ターン 3: 全員 CPU。READY の代わりに「進める」。ホストを手動に戻すよう頼んでから進める。
+  // ターン 3: 全員 CPU。READY の代わりに「進める」。ホストを手動に戻すと、その場で自分の番になる。
   await expect(advance).toBeEnabled({ timeout: 15_000 })
   await expect(ready).toHaveCount(0)
   await expect(strip.locator('.battle-party__member.is-cpu')).toHaveCount(2)
   await page.screenshot({ path: 'test-results/party-battle-all-cpu.png' })
   await strip.getByRole('button', { name: `${HOST} を手動に戻す` }).click()
-  await expect(strip.getByText('次のターンから手動')).toBeVisible()
-  await advance.click()
+  await expect(strip.locator('.battle-party__member.is-cpu')).toHaveCount(1, { timeout: 15_000 })
+  await expect(advance).toHaveCount(0)
+  await expect(ready).toBeEnabled({ timeout: 15_000 })
+  await expect(turn).toHaveText('TURN 3')
 
-  // ターン 4 から: ホストは手動。使えるカードを左から使って READY、を決着まで繰り返す（ゲストは CPU のまま）。
+  // ターン 3 から: ホストは手動。使えるカードを左から使って READY、を決着まで繰り返す（ゲストは CPU のまま）。
   const reward = page.getByRole('dialog', { name: '報酬' })
   const result = page.locator('[role="dialog"][aria-label="Run Result"]')
   const playable = page.locator('.hand > .card.is-playable:not(.is-playing-hidden):not(.is-leaving)')

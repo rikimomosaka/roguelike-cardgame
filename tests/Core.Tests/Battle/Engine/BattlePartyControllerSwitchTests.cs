@@ -125,6 +125,88 @@ public class BattlePartyControllerSwitchTests
         Assert.Equal(3, result.State.Turn);
     }
 
+    // ---- その場で切り替える（AUTO ボタン。2026-12-07〜） ----
+
+    private static BattleState SwitchNow(BattleState state, string id, BattleParticipantControllerKind kind) =>
+        BattleEngine.SwitchControllerNow(state, id, kind, new SequentialRng(21UL), Catalog).State;
+
+    [Fact]
+    public void Switching_to_cpu_now_lets_the_cpu_use_the_rest_of_the_hand_and_ready_this_turn()
+    {
+        var start = Start();
+        var before = P(start, "player:1");
+
+        var state = SwitchNow(start, "player:1", Cpu);
+
+        var after = P(state, "player:1");
+        Assert.Equal(Cpu, after.ControllerKind);
+        Assert.Null(after.PendingControllerKind);
+        Assert.True(after.HumanOwned);
+        Assert.True(after.IsReady);
+        // 残りの手札・エナジーを CPU がその場で使う。
+        Assert.True(after.Hand.Length < before.Hand.Length || after.Energy < before.Energy);
+        // もう 1 人はまだ自分の番。ターンは進まない。
+        Assert.Equal(1, state.Turn);
+        Assert.False(P(state, "player:0").IsReady);
+    }
+
+    [Fact]
+    public void Switching_to_cpu_now_resolves_the_turn_when_everyone_else_is_ready()
+    {
+        var state = Ready(Start(), "player:0");
+        Assert.Equal(1, state.Turn);
+
+        var result = BattleEngine.SwitchControllerNow(state, "player:1", Cpu, new SequentialRng(21UL), Catalog);
+
+        Assert.True(result.DidResolve);
+        Assert.Equal(2, result.State.Turn);
+        Assert.Equal(Cpu, P(result.State, "player:1").ControllerKind);
+    }
+
+    [Fact]
+    public void Switching_back_to_manual_now_hands_the_turn_back_at_once()
+    {
+        var state = SwitchNow(Start(), "player:1", Cpu);
+        Assert.True(P(state, "player:1").IsReady);
+
+        state = SwitchNow(state, "player:1", Human);
+
+        var after = P(state, "player:1");
+        Assert.Equal(Human, after.ControllerKind);
+        Assert.Null(after.PendingControllerKind);
+        // CPU が使った分はそのまま。READY は外れて、自分で READY を押す。
+        Assert.False(after.IsReady);
+        Assert.Equal(1, state.Turn);
+    }
+
+    [Fact]
+    public void Switching_now_drops_a_pending_switch_and_same_kind_changes_nothing()
+    {
+        var state = BattleEngine.RequestController(Start(), "player:1", Cpu);
+
+        state = SwitchNow(state, "player:1", Human);
+
+        Assert.Equal(Human, P(state, "player:1").ControllerKind);
+        Assert.Null(P(state, "player:1").PendingControllerKind);
+        Assert.False(P(state, "player:1").IsReady);
+    }
+
+    [Fact]
+    public void A_downed_hero_is_switched_without_acting()
+    {
+        var start = Start();
+        string actorId = P(start, "player:1").ActorInstanceId;
+        var downed = start with
+        {
+            Allies = start.Allies.Select(a => a.InstanceId == actorId ? a with { CurrentHp = 0 } : a).ToImmutableArray(),
+        };
+
+        var state = SwitchNow(downed, "player:1", Cpu);
+
+        Assert.Equal(Cpu, P(state, "player:1").ControllerKind);
+        Assert.Equal(1, state.Turn);
+    }
+
     [Fact]
     public void Summons_cannot_be_switched()
     {

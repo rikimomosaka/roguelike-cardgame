@@ -257,6 +257,21 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
   await host.page.screenshot({ path: 'test-results/room-battle-host.png' })
   expect(await guest.page.locator('.hand > .card').count()).toBeLessThanOrEqual(handBefore)
 
+  // ---- AUTO: その場で CPU に替わり（残りの手札は CPU が使う）、もう一度押すとその場で手動に戻る ----
+  const guestMembers = guest.page.locator('.room-members')
+  await guestMembers.getByRole('button', { name: /CPU に任せる/ }).click()
+  await expect(guestMembers.locator('.room-member.is-self.is-cpu')).toHaveCount(1, { timeout: 30_000 })
+  await expect(guestMembers.getByRole('button', { name: /手動に戻す/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(guestMembers.getByText(/次から/)).toHaveCount(0)
+  // ホストの画面でも、すぐゲストが CPU になる。ホストはまだ READY でないので、ターンは進まない。
+  await expect(host.page.locator('.room-members .room-member.is-cpu')).toHaveCount(1, { timeout: 15_000 })
+  await expect(host.page.locator('.battle-state-ribbon__turn')).toHaveText('TURN 1')
+  await guest.page.screenshot({ path: 'test-results/room-battle-auto.png' })
+  await guestMembers.getByRole('button', { name: /手動に戻す/ }).click()
+  await expect(guestMembers.locator('.room-member.is-cpu')).toHaveCount(0, { timeout: 15_000 })
+  await expect(host.page.locator('.room-members .room-member.is-cpu')).toHaveCount(0, { timeout: 15_000 })
+  await expect(guest.page.getByRole('button', { name: 'READY', exact: true })).toBeEnabled({ timeout: 15_000 })
+
   // ゲストが READY にすると、ホストの帯に READY が出る。ホストも READY でターンが進む。
   const confirm = (page: Page) => page.getByRole('button', { name: '確定', exact: true })
   const candidates = (page: Page) =>
