@@ -43,7 +43,7 @@ import {
   useUltimateSkill as activateUltimateSkill,
 } from '../api/battle'
 import type { BattleCommandContext } from '../api/battle'
-import { projectSnapshotToMember } from '../party/partyView'
+import { findMember, projectSnapshotToMember } from '../party/partyView'
 import {
   canControl,
   findControlledParticipant,
@@ -68,6 +68,8 @@ import {
   shouldPlayRemoteEntry,
   type ReceivedAction,
 } from './battleScreen/roomBattle'
+import { MemberInfo } from '../room/MemberInfo'
+import { RoomMemberList } from '../room/RoomMemberList'
 import { useRoom } from '../room/RoomContext'
 import { isRoomHost, isRoomRun, myMemberId, seatColor, seatName } from '../room/roomView'
 import { ApiError } from '../api/client'
@@ -842,6 +844,8 @@ type SlotProps = {
   onClick?: () => void
   /** Opens this ally's participant action feed without changing battle targeting. */
   onViewActions?: () => void
+  /** 今このキャラの行動を見ている（「行動」が押した状態。もう一度押すと戻る）。 */
+  viewingActions?: boolean
   replayFeedState?: 'live' | 'ready' | 'complete'
   participantReady?: boolean
   feedbackItems?: readonly CombatFeedbackItem[]
@@ -1250,6 +1254,7 @@ function Slot({
   motionPlaybackSpeed = 1,
   onClick,
   onViewActions,
+  viewingActions = false,
   replayFeedState,
   participantReady,
   feedbackItems = [],
@@ -1630,6 +1635,7 @@ function Slot({
           className="status-replay-button"
           data-feed-state={replayFeedState ?? 'live'}
           aria-label={`${char.name}の行動を見る`}
+          aria-pressed={viewingActions}
           onClick={event => {
             event.stopPropagation()
             onViewActions()
@@ -2699,6 +2705,8 @@ function BattleScreenInner({
   const skillBurstSequenceRef = useRef(0)
   // ルームの戦闘: ほかの人の戦技・奥義は、全面のカットインにせず、小さな知らせで出す（自分の操作の邪魔をしない）。
   const [skillNotice, setSkillNotice] = useState<SkillNotice | null>(null)
+  // ルーム: 左の一覧で押した人（その人の様子を見る窓を開く。マップと同じ窓）。
+  const [inspectedMemberId, setInspectedMemberId] = useState<string | null>(null)
   // 演出の途中でランを取り直しても演出の関数を作り直さないよう、席の名前は最新のランから読む。
   const runForSeatsRef = useRef(snapshot.run)
   useEffect(() => { runForSeatsRef.current = snapshot.run }, [snapshot.run])
@@ -5313,14 +5321,18 @@ function BattleScreenInner({
           if (sync.disposed) return
         }
         busyRef.current = true
-        setBusy(true)
+        // 手元の状態に既に入っている分（自分の命令の返事の方が後だった）は、流し直さない。
+        const isNewToPlay = (entry: BattleReplayEntryDto) => shouldPlayRemoteEntry(entry, roomSelfId, own)
+          && entry.revisionAfter > (rawStateRef.current?.actionRevision ?? -1)
+        // 流す行動がある時だけ「処理中」の見た目にする。状態を合わせるだけ（対象の指定・操作の切り替えの知らせ）で
+        // ボタンを止めると、READY・「行動」・AUTO が一瞬消えたり薄くなったりして、点滅して見える。
+        if (entries.some(isNewToPlay)) setBusy(true)
         try {
           let played = false
           for (const entry of entries) {
             if (sync.disposed) return
-            if (!shouldPlayRemoteEntry(entry, roomSelfId, own)) continue
-            // 手元の状態に既に入っている分（自分の命令の返事の方が後だった）は、流し直さない。
-            if (entry.revisionAfter <= (rawStateRef.current?.actionRevision ?? -1)) continue
+            if (!isNewToPlay(entry)) continue
+            setBusy(true)
             await playRemoteEntry(entry, isCancelled)
             played = true
           }
@@ -5346,10 +5358,14 @@ function BattleScreenInner({
     }
   }
 
-  function beginBattleCommand(): boolean {
+  /**
+   * @param quiet 画面を「処理中」の見た目にしない（二重に送らない見張りだけ掛ける）。
+   *   対象の指定のようにすぐ返る命令で使う: ボタンが一瞬消えたり薄くなったりして、点滅して見えるのを防ぐ。
+   */
+  function beginBattleCommand(quiet = false): boolean {
     if (animating || busyRef.current) return false
     busyRef.current = true
-    setBusy(true)
+    if (!quiet) setBusy(true)
     setError(null)
     return true
   }
@@ -5359,8 +5375,8 @@ function BattleScreenInner({
     setBusy(false)
   }
 
-  async function withBusy<T>(fn: () => Promise<T>): Promise<T | null> {
-    if (!beginBattleCommand()) return null
+  async function withBusy<T>(fn: () => Promise<T>, quiet = false): Promise<T | null> {
+    if (!beginBattleCommand(quiet)) return null
     try {
       return await fn()
     } catch (e) {
@@ -5944,6 +5960,8 @@ function BattleScreenInner({
         slotIndex,
         ...commandContext('set-target', commandParticipant),
       }),
+      // 対象を替えるだけ。READY・「行動」・AUTO などを一瞬止めない（点滅して見えるため）。
+      true,
     )
     if (newState) acceptRawState(newState)
   }
@@ -6241,8 +6259,16 @@ function BattleScreenInner({
   //  二重防御する。
   // パーティの帯。操作中のキャラが操作できない間（全員 CPU・ダウン）は、手札などの操作を止める。
   const partyHeroes = partyBattle ? heroParticipants(state) : []
+  // ルーム: 左の一覧で押した人（デッキなどはランの記録から、HP は戦闘の今の値）。
+  const inspectedMember = roomRun && inspectedMemberId ? findMember(snapshot.run, inspectedMemberId) : null
+  const inspectedActor = inspectedMember
+    ? state.allies.find(ally => ally.instanceId
+      === partyHeroes.find(hero => hero.participantId === inspectedMember.memberId)?.actorInstanceId)
+    : undefined
   const cpuOnlyBattle = isCpuOnlyBattle(state)
   const controlLocked = partyBattle && !(primaryParticipant && canControl(state, primaryParticipant))
+  /** 今そのキャラの行動を見ているか（「行動」を押した状態にして、もう一度押すと戻れるようにする）。 */
+  const isViewingActionsOf = (actorInstanceId: string) => replayView?.actor.instanceId === actorInstanceId
   const partyIdle = !animating
     && !busy
     && !viewingReplay
@@ -6428,87 +6454,14 @@ function BattleScreenInner({
               READY {readyParticipants}/{participantCount}
             </span>
           </div>
-          {partyHeroes.length > 0 ? (
-            <div className={`battle-party${roomRun ? ' battle-party--room' : ''}`} role="group" aria-label="パーティ">
+          {!roomRun && partyHeroes.length > 0 ? (
+            <div className="battle-party" role="group" aria-label="パーティ">
               {partyHeroes.map(hero => {
                 const name = characterCatalog?.[hero.characterId]?.name ?? hero.characterId
                 const alive = isHeroAlive(state, hero)
                 const controlled = hero.participantId === primaryParticipant?.participantId
                 const cpu = hero.controllerKind === 'Cpu'
                 const effectiveKind = hero.pendingControllerKind ?? hero.controllerKind
-                if (roomRun) {
-                  // ルーム: 操作するキャラは席で決まるので、帯は表示だけ（切り替えは無い）。
-                  const self = hero.participantId === roomSelfId
-                  const heroActor = state.allies.find(ally => ally.instanceId === hero.actorInstanceId)
-                  const away = snapshot.run.room?.seats
-                    .find(seat => seat.memberId === hero.participantId)?.connected === false
-                  const seat = seatName(snapshot.run, hero.participantId)
-                  const canViewActions = !self && !!heroActor && !viewingReplay && !animating && !busy
-                    && state.pendingCardPlay === null
-                  return (
-                    <div
-                      key={hero.participantId}
-                      className={`battle-party__member is-room${self ? ' is-controlled' : ''}${alive ? '' : ' is-down'}${cpu ? ' is-cpu' : ''}`}
-                    >
-                      <div
-                        className="battle-party__chip is-static"
-                        style={{ borderColor: seatColor(snapshot.run, hero.participantId) }}
-                      >
-                        <img
-                          className="battle-party__face"
-                          src={resolveCharacterPortrait(hero.characterId)}
-                          alt=""
-                          draggable={false}
-                        />
-                        <span className="battle-party__who">
-                          <span className="battle-party__line">
-                            <span className="battle-party__seat">{seat}</span>
-                            {self ? <span className="battle-party__mark is-controlled">あなた</span> : null}
-                            {!alive ? <span className="battle-party__mark is-down">ダウン</span>
-                              : cpu ? <span className="battle-party__mark is-cpu">CPU</span>
-                              : hero.isReady ? <span className="battle-party__mark is-ready">READY</span>
-                              : null}
-                            {away ? <span className="battle-party__mark is-down">切断中</span> : null}
-                          </span>
-                          <span className="battle-party__line">
-                            <span className="battle-party__name">{name}</span>
-                            {heroActor ? (
-                              <span className="battle-party__hp">HP {Math.max(0, heroActor.currentHp)}/{heroActor.maxHp}</span>
-                            ) : null}
-                          </span>
-                        </span>
-                        {!self ? (
-                          // ほかの人がこのターンに使ったカードを見る（前は足元の名前の横にあった）。
-                          <button
-                            type="button"
-                            className="battle-party__actions"
-                            aria-label={`${seat} の行動を見る`}
-                            disabled={!canViewActions}
-                            onClick={() => { if (heroActor) void handleOpenReplay(hero, heroActor, name) }}
-                          >
-                            行動
-                          </button>
-                        ) : null}
-                      </div>
-                      {hero.pendingControllerKind ? (
-                        <span className="battle-party__pending">
-                          {hero.pendingControllerKind === 'Cpu' ? '次のターンから CPU' : '次のターンから手動'}
-                        </span>
-                      ) : null}
-                      {self && alive && hero.humanOwned !== false ? (
-                        <button
-                          type="button"
-                          className="battle-party__toggle"
-                          aria-label={effectiveKind === 'Cpu' ? `${name} を手動に戻す` : `${name} を CPU に任せる`}
-                          disabled={!partyIdle}
-                          onClick={() => void handleToggleController(hero)}
-                        >
-                          {effectiveKind === 'Cpu' ? '手動に戻す' : 'CPU に任せる'}
-                        </button>
-                      ) : null}
-                    </div>
-                  )
-                }
                 return (
                   <div
                     key={hero.participantId}
@@ -6539,16 +6492,18 @@ function BattleScreenInner({
                         type="button"
                         className="battle-party__toggle"
                         aria-label={effectiveKind === 'Cpu' ? `${name} を手動に戻す` : `${name} を CPU に任せる`}
+                        // 任せている間は押した状態。もう一度押すと手動に戻す。
+                        aria-pressed={effectiveKind === 'Cpu'}
                         disabled={!partyIdle}
                         onClick={() => void handleToggleController(hero)}
                       >
-                        {effectiveKind === 'Cpu' ? '手動に戻す' : 'CPU に任せる'}
+                        AUTO
                       </button>
                     ) : null}
                   </div>
                 )
               })}
-              {!roomRun && !cpuOnlyBattle && unreadyControllable(state).length >= 2 ? (
+              {!cpuOnlyBattle && unreadyControllable(state).length >= 2 ? (
                 <button
                   type="button"
                   className="battle-party__ready-all"
@@ -6650,7 +6605,9 @@ function BattleScreenInner({
                     motionPlaybackSpeed={slotAnim.playbackSpeed}
                     onClick={onClick}
                     onViewActions={
-                      !viewingReplay && !animating && !busy && state.pendingCardPlay === null
+                      // 見ている最中は、もう一度押すと戻る。
+                      actor && isViewingActionsOf(actor.instanceId) ? closeReplay
+                      : !viewingReplay && !animating && !busy && state.pendingCardPlay === null
                         && actor && actorParticipant
                         && actorParticipant.participantId !== primaryParticipant?.participantId
                         // ルームの戦闘: 主人公の分は、左の参加者の一覧から見る。
@@ -6658,6 +6615,7 @@ function BattleScreenInner({
                         ? () => void handleOpenReplay(actorParticipant, actor, c.name)
                         : undefined
                     }
+                    viewingActions={!!actor && isViewingActionsOf(actor.instanceId)}
                     replayFeedState={actorParticipant?.isReady ? 'ready' : 'live'}
                     feedbackItems={actor
                       ? combatFeedback.filter(item => item.targetId === actor.instanceId)
@@ -6731,12 +6689,14 @@ function BattleScreenInner({
                         ? state.enemyParticipants?.find(candidate =>
                             candidate.actorInstanceId === actor.instanceId)
                         : undefined
+                      if (actor && isViewingActionsOf(actor.instanceId)) return closeReplay
                       return !viewingReplay && !animating && !busy && state.pendingCardPlay === null
                         && actor && enemyParticipant
                         ? () => void handleOpenReplay(
                             enemyReplayParticipant(enemyParticipant), actor, c.name)
                         : undefined
                     })()}
+                    viewingActions={!!actor && isViewingActionsOf(actor.instanceId)}
                     replayFeedState="ready"
                     feedbackItems={actor
                       ? combatFeedback.filter(item => item.targetId === actor.instanceId)
@@ -7120,6 +7080,87 @@ function BattleScreenInner({
       )}
       {characterSkillBurst ? (
         <CharacterSkillCutin burst={characterSkillBurst} />
+      ) : null}
+      {roomRun && partyHeroes.length > 0 ? (
+        // ルーム: 参加者の一覧（マップと同じ部品・同じ位置。操作するキャラは席で決まるので、切り替えは無い）。
+        <RoomMemberList
+          className="room-members--battle"
+          onInspect={setInspectedMemberId}
+          rows={partyHeroes.map(hero => {
+            const name = characterCatalog?.[hero.characterId]?.name ?? hero.characterId
+            const alive = isHeroAlive(state, hero)
+            const cpu = hero.controllerKind === 'Cpu'
+            const effectiveKind = hero.pendingControllerKind ?? hero.controllerKind
+            const self = hero.participantId === roomSelfId
+            const heroActor = state.allies.find(ally => ally.instanceId === hero.actorInstanceId)
+            const away = snapshot.run.room?.seats
+              .find(seat => seat.memberId === hero.participantId)?.connected === false
+            const seat = seatName(snapshot.run, hero.participantId)
+            const viewingThis = !!heroActor && isViewingActionsOf(heroActor.instanceId)
+            const canViewActions = !!heroActor && !viewingReplay && !animating && !busy
+              && state.pendingCardPlay === null
+            return {
+              memberId: hero.participantId,
+              characterId: hero.characterId,
+              seatName: seat,
+              characterName: name,
+              color: seatColor(snapshot.run, hero.participantId),
+              hp: heroActor?.currentHp ?? 0,
+              maxHp: heroActor?.maxHp ?? 0,
+              isSelf: self,
+              className: `${alive ? '' : 'is-down'}${cpu ? ' is-cpu' : ''}`.trim() || undefined,
+              tags: [
+                ...(!alive ? [{ label: 'ダウン', tone: 'down' as const }]
+                  : cpu ? [{ label: 'CPU', tone: 'cpu' as const }]
+                  : hero.isReady ? [{ label: 'READY', tone: 'ready' as const }]
+                  : []),
+                ...(away ? [{ label: '切断中', tone: 'away' as const }] : []),
+                ...(hero.pendingControllerKind
+                  ? [{ label: hero.pendingControllerKind === 'Cpu' ? '次から CPU' : '次から手動', tone: 'pending' as const }]
+                  : []),
+              ],
+              side: !self ? (
+                // ほかの人がこのターンに使ったカードを見る。見ている間は押した状態で、もう一度押すと戻る。
+                <button
+                  type="button"
+                  className="room-member__button"
+                  aria-label={`${seat} の行動を見る`}
+                  aria-pressed={viewingThis}
+                  disabled={!viewingThis && !canViewActions}
+                  onClick={() => {
+                    if (viewingThis) closeReplay()
+                    else if (heroActor) void handleOpenReplay(hero, heroActor, name)
+                  }}
+                >
+                  行動
+                </button>
+              ) : alive && hero.humanOwned !== false ? (
+                // 自分のキャラを CPU に任せる。任せている間は押した状態で、もう一度押すと手動に戻す。
+                <button
+                  type="button"
+                  className="room-member__button"
+                  aria-label={effectiveKind === 'Cpu' ? `${name} を手動に戻す` : `${name} を CPU に任せる`}
+                  aria-pressed={effectiveKind === 'Cpu'}
+                  disabled={!partyIdle}
+                  onClick={() => void handleToggleController(hero)}
+                >
+                  AUTO
+                </button>
+              ) : null,
+            }
+          })}
+        />
+      ) : null}
+      {inspectedMember ? (
+        <MemberInfo
+          member={inspectedMember}
+          seatName={seatName(snapshot.run, inspectedMember.memberId)}
+          characterName={characterCatalog?.[inspectedMember.characterId]?.name ?? inspectedMember.characterId}
+          color={seatColor(snapshot.run, inspectedMember.memberId)}
+          isSelf={inspectedMember.memberId === roomSelfId}
+          hp={inspectedActor ? { current: inspectedActor.currentHp, max: inspectedActor.maxHp } : undefined}
+          onClose={() => setInspectedMemberId(null)}
+        />
       ) : null}
       {skillNotice ? (
         <div

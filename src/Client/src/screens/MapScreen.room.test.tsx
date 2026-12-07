@@ -169,11 +169,13 @@ describe('MapScreen: ルームのラン', () => {
     renderMap(snapshot([member(0), member(1), member(2)]))
 
     const bar = screen.getByRole('group', { name: 'パーティ' })
-    expect(bar).toHaveClass('party-bar--room')
-    const buttons = within(bar).getAllByRole('button')
-    expect(buttons).toHaveLength(3)
-    expect(buttons[0].style.borderColor).not.toBe('')
-    expect(buttons[0].style.borderColor).not.toBe(buttons[1].style.borderColor)
+    // 戦闘と同じ部品。
+    expect(bar).toHaveClass('room-members')
+    const rows = Array.from(bar.querySelectorAll<HTMLElement>('.room-member'))
+    expect(rows).toHaveLength(3)
+    expect(within(bar).getAllByRole('button', { name: /の様子を見る/ })).toHaveLength(3)
+    expect(rows[0].style.borderColor).not.toBe('')
+    expect(rows[0].style.borderColor).not.toBe(rows[1].style.borderColor)
   })
 
   it('メンバーを押すと、その人のデッキ・レリック・ポーション・所持金が見られる', async () => {

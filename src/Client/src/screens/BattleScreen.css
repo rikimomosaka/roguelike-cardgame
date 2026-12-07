@@ -3113,6 +3113,12 @@ html[data-motion='off'] .card-spawn-sprite {
   color: #d9c28b;
 }
 
+/* 見ている間は押した状態（もう一度押すと戻る）。 */
+.status-replay-button[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: #f2d98c;
+  color: #1c1408;
+}
 .battle__slot:has(.status-replay-button) .status-name {
   right: 35px;
   width: 65px;
@@ -4074,6 +4080,12 @@ html[data-motion='off'] .slot-sleep-zzz > i:nth-child(3) { transform: translate(
   white-space: nowrap;
 }
 
+.battle-party__toggle[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: #f2d98c;
+  color: #1c1408;
+}
+
 .battle-party__ready-all {
   align-self: flex-start;
   padding: 4px 10px;
@@ -4091,72 +4103,9 @@ html[data-motion='off'] .slot-sleep-zzz > i:nth-child(3) { transform: translate(
   margin-right: calc(-1 * var(--party-slot-overlap, 0px));
 }
 
-/* ---- ルームの戦闘: 参加者を左に縦に並べる（マップと同じ並び。操作するキャラは席で決まるので、切り替えは無い）。 ---- */
-.battle-party--room {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 5px;
-}
-.battle-party--room .battle-party__member { min-width: 168px; }
-/* 飾りの書体だと「CPU」の C が O に見えるので、本文の書体にする。 */
-.battle-party--room .battle-party__toggle { font-family: var(--font-body); letter-spacing: 0; }
-.battle-party__chip.is-static {
-  cursor: default;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border-width: 2px;
-  text-align: left;
-}
-.battle-party__face {
-  flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  object-fit: cover;
-  object-position: top;
-  background: rgba(0, 0, 0, 0.5);
-  image-rendering: pixelated;
-}
-.battle-party__who {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-.battle-party__line {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-}
-.battle-party--room .battle-party__seat {
-  font-size: 12px;
-  color: var(--fg);
-}
-.battle-party--room .battle-party__name {
-  font-family: var(--font-body);
-  font-size: 10px;
-  letter-spacing: 0;
-  color: var(--fg-muted);
-}
-/* ほかの人の、このターンの行動を見るボタン。 */
-.battle-party__actions {
-  flex: 0 0 auto;
-  padding: 3px 6px;
-  border: 1px solid #6ebbdc;
-  border-radius: 3px;
-  background: rgba(9, 28, 39, 0.92);
-  color: #ccefff;
-  font-family: var(--font-body);
-  font-size: 10px;
-  line-height: 1.2;
-  cursor: pointer;
-}
-.battle-party__actions:hover:not(:disabled),
-.battle-party__actions:focus-visible { border-color: var(--gold); color: var(--gold-soft); }
-.battle-party__actions:disabled { opacity: .5; cursor: default; }
+/* ---- ルームの戦闘: 参加者の一覧（room/RoomMemberList。マップと同じ位置に出す）。 ---- */
+/* 画面の枠（.battle-screen）の直下に置く。マップの画面と同じ基準なので、位置は部品の決まりのまま。 */
+.battle-screen > .room-members--battle { z-index: var(--z-hud); }
 
 /* ---- ルームの戦闘: ほかの人の戦技・奥義の小さな知らせ（全面のカットインの代わり。操作は通す）。 ---- */
 .skill-notice {
@@ -4202,22 +4151,6 @@ html[data-motion='off'] .slot-sleep-zzz > i:nth-child(3) { transform: translate(
 }
 html[data-motion='off'] .app-stage .skill-notice { animation: none; }
 
-.battle-party__chip.is-static { flex-wrap: nowrap; }
-.battle-party__seat {
-  font-family: var(--font-body);
-  font-size: 10px;
-  letter-spacing: 0;
-  color: var(--fg-muted);
-  white-space: nowrap;
-}
-.battle-party__hp {
-  font-family: var(--font-body);
-  font-size: 11px;
-  color: #e6d7b4;
-  text-align: center;
-  text-shadow: 0 1px 0 #000;
-  white-space: nowrap;
-}
 
 /* 自分のキャラを操作できない理由（ダウン中・CPU が操作中）。手札の上に出す。 */
 .battle-room-lock {
@@ -4240,7 +4173,8 @@ html[data-motion='off'] .app-stage .skill-notice { animation: none; }
 /* ほかの人から受けたカード・ポーションの知らせ。味方の並びの上（左）に重ねて並べる。 */
 .room-received {
   position: absolute;
-  left: 14px;
+  /* 左の参加者の一覧（幅 17 stage-vw）のすぐ右。 */
+  left: calc(var(--stage-vw, 1vw) * 18.6);
   top: 150px;
   z-index: 32;
   display: flex;

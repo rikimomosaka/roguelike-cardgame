@@ -134,6 +134,14 @@ function snapshot(myMemberId: string | null = 'player:1'): RunSnapshotDto {
       activeBattle: null, activeReward: null, activeMerchant: null, activeEvent: null,
       activeRestPending: false, activeRestCompleted: false, relics: [], playSeconds: 0,
       progress: 'InProgress', savedAtUtc: '2026-12-06T00:00:00Z', activeActStartRelicChoice: null,
+      partyMembers: [0, 1].map(slot => ({
+        memberId: `player:${slot}`, slotIndex: slot, characterId: slot === 0 ? 'sera' : 'shion',
+        controlMode: 'Human', currentHp: 80, maxHp: 80, gold: 100 + slot,
+        deck: [{ id: 'universal_basic_attack', upgraded: false }], potions: ['', '', ''], potionSlotCount: 3, relics: [],
+        activeReward: null, activeMerchant: null, activeEvent: null,
+        activeRestPending: false, activeRestCompleted: false, activeActStartRelicChoice: null,
+        restHealPreview: null, discardUsesSoFar: 0,
+      })),
       ...(myMemberId ? {
         room: {
           code: '123456', myMemberId, hostAccountId: 'alice',
@@ -264,13 +272,91 @@ describe('BattleScreen: ルームの戦闘', () => {
     await ready(container)
 
     const strip = screen.getByRole('group', { name: 'パーティ' })
-    expect(strip).toHaveClass('battle-party--room')
+    // マップと同じ部品。
+    expect(strip).toHaveClass('room-members')
     // ほかの人（alice）の分だけ。自分の分は無い。
     expect(within(strip).getByRole('button', { name: 'alice の行動を見る' })).toBeInTheDocument()
     expect(within(strip).queryByRole('button', { name: 'bob の行動を見る' })).toBeNull()
     expect(container.querySelector('.battle__side--player .status-replay-button')).toBeNull()
     // 顔と HP も出す。
-    expect(strip.querySelectorAll('img.battle-party__face')).toHaveLength(2)
+    expect(strip.querySelectorAll('img.room-member__portrait')).toHaveLength(2)
+    expect(strip.querySelectorAll('.room-member')).toHaveLength(2)
+  })
+
+  it('「行動」は押した状態になり、もう一度押すと元の戦闘へ戻る', async () => {
+    serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    const button = screen.getByRole('button', { name: 'alice の行動を見る' })
+    expect(button).toHaveAttribute('aria-pressed', 'false')
+
+    fireEvent.click(button)
+
+    await screen.findByLabelText('セラの行動再生')
+    const pressed = screen.getByRole('button', { name: 'alice の行動を見る' })
+    expect(pressed).toHaveAttribute('aria-pressed', 'true')
+    expect(pressed).toBeEnabled()
+
+    fireEvent.click(pressed)
+
+    await waitFor(() => expect(screen.queryByLabelText('セラの行動再生')).toBeNull())
+    expect(screen.getByRole('button', { name: 'alice の行動を見る' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('CPU に任せるボタンは「AUTO」。任せている間は押した状態で、もう一度押すと手動に戻す', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    const auto = screen.getByRole('button', { name: 'シオン を CPU に任せる' })
+    expect(auto).toHaveTextContent('AUTO')
+    expect(auto).toHaveAttribute('aria-pressed', 'false')
+
+    server.handler = () => {
+      server.state = battleState([participant(0), participant(1, { pendingControllerKind: 'Cpu' })])
+      return server.state
+    }
+    fireEvent.click(auto)
+
+    const on = await screen.findByRole('button', { name: 'シオン を手動に戻す' })
+    expect(on).toHaveTextContent('AUTO')
+    expect(on).toHaveAttribute('aria-pressed', 'true')
+    expect(server.sent[0]).toMatchObject({ url: 'set-controller', body: { controllerKind: 'Cpu' } })
+  })
+
+  it('対象を選んでいる間、READY・AUTO・「行動」は消えも止まりもしない（点滅しない）', async () => {
+    const two = { enemies: [actor('enemy-1', 'slime', 'Enemy', 0, 30), actor('enemy-2', 'slime', 'Enemy', 1, 30)] }
+    const server = serve(battleState(undefined, two))
+    const { container } = renderBattle()
+    await ready(container)
+    let answer: (value: unknown) => void = () => {}
+    server.handler = () => new Promise(resolve => { answer = resolve })
+
+    const enemySlots = container.querySelectorAll<HTMLElement>('.battle__side--enemy .battle__slot[data-occupied="1"]')
+    fireEvent.click(enemySlots[1])
+    await waitFor(() => expect(server.sent.map(sent => sent.url)).toEqual(['set-target']))
+
+    // 返事を待っている間。
+    expect(screen.getByRole('button', { name: 'READY' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'シオン を CPU に任せる' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'alice の行動を見る' })).toBeEnabled()
+
+    await act(async () => { answer(battleState(undefined, { ...two, targetEnemyIndex: 1 })) })
+  })
+
+  it('一覧の行を押すと、マップと同じ「様子を見る」窓が開く（HP は戦闘の今の値）', async () => {
+    const hurt = battleState()
+    hurt.allies[0] = { ...hurt.allies[0], currentHp: 41 }
+    serve(hurt)
+    const { container } = renderBattle()
+    await ready(container)
+
+    fireEvent.click(screen.getByRole('button', { name: 'alice（セラ）の様子を見る' }))
+
+    const dialog = await screen.findByRole('dialog', { name: /alice/ })
+    expect(dialog).toHaveTextContent('41/80')
+    expect(within(dialog).getByRole('list', { name: 'デッキ (1枚)' }).children).toHaveLength(1)
+    fireEvent.click(within(dialog).getByRole('button', { name: '閉じる' }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /alice/ })).toBeNull())
   })
 
   it('ほかの人の戦技・奥義は、全面のカットインではなく小さな知らせで出す', async () => {
@@ -380,15 +466,36 @@ describe('BattleScreen: ルームの戦闘', () => {
     const { container } = renderBattle()
     await ready(container)
     const strip = screen.getByRole('group', { name: 'パーティ' })
-    expect(within(strip).queryByText('次のターンから CPU')).toBeNull()
+    expect(within(strip).queryByText('次から CPU')).toBeNull()
 
     // alice が「CPU に任せる」を押した（行動の記録は増えない）。
     server.state = battleState([participant(0, { pendingControllerKind: 'Cpu' }), participant(1)])
     const replaysBefore = replayGets(server).length
     await battleChanged(0)
 
-    await waitFor(() => expect(within(strip).getByText('次のターンから CPU')).toBeInTheDocument())
+    await waitFor(() => expect(within(strip).getByText('次から CPU')).toBeInTheDocument())
     expect(replayGets(server)).toHaveLength(replaysBefore)
+  })
+
+  it('流す行動が無い知らせ（対象の指定など）で状態を合わせる間、READY・AUTO・「行動」を止めない（点滅しない）', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    const changes: string[] = []
+    const observer = new MutationObserver(records => records.forEach(record => {
+      if (record.type === 'attributes') changes.push((record.target as HTMLElement).textContent ?? '')
+    }))
+    observer.observe(container, { subtree: true, attributes: true, attributeFilter: ['disabled'] })
+
+    // 自分が対象を替えた後に届く知らせ（行動の記録は増えない）。
+    server.state = battleState(undefined, { targetAllyIndex: 1 })
+    const getsBefore = battleGets(server).length
+    await battleChanged(0)
+    await waitFor(() => expect(battleGets(server).length).toBeGreaterThan(getsBefore))
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 50)) })
+
+    observer.disconnect()
+    expect(changes).toEqual([])
   })
 
   it('自分の操作で届いた BattleChanged では、同じ演出を二度流さない', async () => {

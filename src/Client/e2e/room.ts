@@ -106,8 +106,8 @@ export async function startRoomRun(browser: Browser, tag: string): Promise<{ hos
 
   // 2 人ともランの画面へ移る。
   for (const seat of [host, guest]) {
-    await expect(seat.page.locator('.party-bar')).toBeVisible({ timeout: 20_000 })
-    await expect(seat.page.locator('.party-bar').getByText('あなた')).toBeVisible()
+    await expect(seat.page.locator('.room-members')).toBeVisible({ timeout: 20_000 })
+    await expect(seat.page.locator('.room-members').getByText('あなた')).toBeVisible()
   }
   return { host, guest, code }
 }

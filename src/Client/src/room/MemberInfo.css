@@ -1,4 +1,28 @@
-/* ルームのラン: メンバー 1 人の様子を見る窓。 */
+/* ルームのラン: メンバー 1 人の様子を見る窓。マップでも戦闘でも同じ窓。 */
+/* 窓の大きさは決め打ち（名前の長さ・持ち物の数では変わらない。中身が多ければ中で送る）。 */
+.popup__panel.member-info {
+  height: 540px;
+  max-height: 82%;
+}
+
+.member-info .popup__head-main {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.member-info .popup__title {
+  flex: 0 0 auto;
+  width: 400px;
+  padding-left: 4px;
+  letter-spacing: 3px;
+  line-height: 1.2;
+}
+
+.member-info .popup__subtitle {
+  flex: 0 0 auto;
+  width: 220px;
+}
+
 .member-info__summary {
   display: flex;
   align-items: center;

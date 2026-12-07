@@ -1,0 +1,176 @@
+/*
+ * ルームのラン: 参加者の一覧。画面の左（ACT・FLOOR の札のすぐ下）に縦に並べる。
+ * マップでも戦闘でも同じ位置・同じ大きさ。舞台の中に置くので、大きさは --stage-vw / --stage-vh で決める。
+ * 行の幅と高さは決め打ち（名前の長さでは変わらない）。
+ */
+.room-members {
+  position: absolute;
+  top: calc(var(--stage-vh, 1vh) * 17.8);
+  left: calc(var(--stage-vw, 1vw) * 0.95);
+  /* 地図の拡大・移動の道具（z 12）より上、窓（イベントなど）より下。 */
+  z-index: 13;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--stage-vh, 1vh) * 0.6);
+  pointer-events: auto;
+  font-family: var(--font-body);
+  letter-spacing: 0;
+}
+
+.room-member {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  width: calc(var(--stage-vw, 1vw) * 17);
+  height: calc(var(--stage-vh, 1vh) * 6.4);
+  border: 3px solid rgba(214, 190, 140, 0.45);
+  border-radius: calc(var(--stage-vh, 1vh) * 0.8);
+  background: rgba(22, 18, 14, 0.88);
+  color: #efe6d2;
+  overflow: hidden;
+}
+
+.room-member.is-self { background: rgba(58, 44, 22, 0.95); }
+.room-member.is-down .room-member__main { opacity: 0.5; }
+
+.room-member__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--stage-vw, 1vw) * 0.45);
+  margin: 0;
+  padding: 0 0 0 calc(var(--stage-vw, 1vw) * 0.45);
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.room-member__main:hover { filter: brightness(1.25); }
+.room-member__main:focus-visible { outline: 2px solid var(--gold-soft, #f2d98c); outline-offset: -2px; }
+
+.room-member__portrait {
+  flex: 0 0 auto;
+  width: calc(var(--stage-vh, 1vh) * 4.4);
+  height: calc(var(--stage-vh, 1vh) * 4.4);
+  object-fit: cover;
+  object-position: top;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  image-rendering: pixelated;
+}
+
+.room-member__portrait[data-hd] { image-rendering: auto; }
+
+.room-member__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--stage-vh, 1vh) * 0.2);
+}
+
+.room-member__line {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--stage-vw, 1vw) * 0.3);
+  min-width: 0;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* 名前は残りの幅いっぱい。はみ出す分は FitText が字幅を詰める。 */
+.room-member__line > .room-member__seat,
+.room-member__line > .room-member__name {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto !important;
+}
+
+.room-member__seat { font-size: calc(var(--stage-vh, 1vh) * 1.9); }
+
+.room-member__name {
+  font-size: calc(var(--stage-vh, 1vh) * 1.45);
+  color: #b9ad94;
+}
+
+.room-member__hp {
+  flex: 0 0 auto;
+  font-size: calc(var(--stage-vh, 1vh) * 1.6);
+  font-variant-numeric: tabular-nums;
+  color: #e58f86;
+}
+
+.room-member__tag {
+  flex: 0 0 auto;
+  padding: 0 calc(var(--stage-vw, 1vw) * 0.25);
+  border: 1px solid rgba(214, 190, 140, 0.6);
+  border-radius: 3px;
+  color: #f2d98c;
+  font-size: calc(var(--stage-vh, 1vh) * 1.3);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.room-member__tag--cpu { border-color: rgba(140, 190, 230, 0.7); color: #a9d6f5; }
+.room-member__tag--ready { border-color: rgba(143, 209, 138, 0.7); color: #9be28a; }
+.room-member__tag--pending { border-color: rgba(140, 190, 230, 0.45); color: #c9dcea; }
+.room-member__tag--down,
+.room-member__tag--away { border-color: rgba(217, 97, 74, 0.7); color: #f0a090; }
+
+/* 右の枠: ボタン（戦闘）か印（マップ）。中身が無くても同じ幅で取る。 */
+.room-member__side {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: calc(var(--stage-vw, 1vw) * 4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-right: calc(var(--stage-vw, 1vw) * 0.3);
+}
+
+/* 「行動」「AUTO」: 押している間は明るく。もう一度押すと戻る。 */
+.room-member__button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: calc(var(--stage-vh, 1vh) * 0.55) 0;
+  border: 1px solid #6ebbdc;
+  border-radius: 3px;
+  background: rgba(9, 28, 39, 0.92);
+  color: #ccefff;
+  font-family: var(--font-body);
+  font-size: calc(var(--stage-vh, 1vh) * 1.4);
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.room-member__button:hover:not(:disabled),
+.room-member__button:focus-visible { border-color: var(--gold, #ffd54f); color: var(--gold-soft, #f2d98c); }
+
+.room-member__button[aria-pressed='true'] {
+  border-color: var(--gold, #ffd54f);
+  background: #f2d98c;
+  color: #1c1408;
+}
+
+.room-member__button:disabled { opacity: 0.5; cursor: default; }
+
+.room-member__mark { font-size: calc(var(--stage-vh, 1vh) * 2.2); }
+.room-member__mark--todo { color: #ffb14a; }
+.room-member__mark--done { color: #8fd18a; }
+
+.room-member__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -30,9 +30,12 @@ test('the map: face pins, lines drawn for each other, and a look at a teammate',
 
   // ---- メンバーは左に縦に並ぶ（ACT・FLOOR の札の下） ----
   for (const seat of [host, guest]) {
-    const bar = seat.page.locator('.party-bar--room')
-    await expect(bar.getByRole('button')).toHaveCount(2)
-    const boxes = await bar.getByRole('button').evaluateAll(els => els.map(el => el.getBoundingClientRect()))
+    const bar = seat.page.locator('.room-members')
+    await expect(bar.locator('.room-member')).toHaveCount(2)
+    const boxes = await bar.locator('.room-member').evaluateAll(els => els.map(el => el.getBoundingClientRect()))
+    // 行の大きさは、名前の長さによらず同じ。
+    expect(Math.abs(boxes[1].width - boxes[0].width)).toBeLessThan(0.5)
+    expect(Math.abs(boxes[1].height - boxes[0].height)).toBeLessThan(0.5)
     expect(boxes[1].top).toBeGreaterThan(boxes[0].bottom - 1)
     expect(Math.abs(boxes[1].left - boxes[0].left)).toBeLessThan(2)
     const badge = await seat.page.locator('.map-screen__act-badge').boundingBox()
@@ -81,7 +84,7 @@ test('the map: face pins, lines drawn for each other, and a look at a teammate',
   await expect(guest.page.getByRole('button', { name: '線をひとつ戻す' })).toBeDisabled()
 
   // ---- 味方の様子: 左の一覧を押すと、デッキ・レリック・ポーションが見られる ----
-  await guest.page.locator('.party-bar--room').getByRole('button', { name: new RegExp(host.accountId) }).click()
+  await guest.page.locator('.room-members').getByRole('button', { name: new RegExp(host.accountId) }).click()
   const info = guest.page.getByRole('dialog', { name: new RegExp(host.accountId) })
   await expect(info).toBeVisible()
   await expect(info.getByRole('list', { name: /^デッキ/ }).locator('.card').first()).toBeVisible()
@@ -137,6 +140,28 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
   const { host, guest } = await startRoomRun(browser, 'room')
   await host.page.screenshot({ path: 'test-results/room-map-host.png' })
 
+  // 後で、戦闘の画面の一覧・窓と比べる（同じ位置・同じ大きさで出す）。
+  const rowBoxes = (page: Page) => page.locator('.room-members .room-member')
+    .evaluateAll(els => els.map(el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height] }))
+  const infoBox = async (page: Page) => {
+    await page.locator('.room-members').getByRole('button', { name: new RegExp(`^${host.accountId}（`) }).click()
+    const dialog = page.getByRole('dialog', { name: new RegExp(host.accountId) })
+    await expect(dialog.getByRole('list', { name: /^デッキ/ }).locator('.card').first()).toBeVisible()
+    // 出る時の動きが終わってから測る。
+    await page.waitForTimeout(600)
+    const box = await dialog.evaluate(el => {
+      const r = (el.querySelector('.popup__panel') ?? el).getBoundingClientRect()
+      return [r.left, r.top, r.width, r.height]
+    })
+    await dialog.getByRole('button', { name: '閉じる' }).click()
+    await expect(dialog).toBeHidden()
+    return box
+  }
+  const near = (actual: number[], expected: number[]) =>
+    actual.forEach((value, i) => expect(Math.abs(value - expected[i]), `${actual} vs ${expected}`).toBeLessThan(1.5))
+  const mapRows = await rowBoxes(guest.page)
+  const mapInfo = await infoBox(guest.page)
+
   // ---- 行き先の票: ホストだけ押しても進まない。ゲストも同じマスを押すと進む ----
   const hostNode = host.page.locator('[data-selectable="true"]').first()
   await expect(hostNode).toBeVisible()
@@ -155,19 +180,59 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
     await expect(seat.page.getByRole('button', { name: 'READY', exact: true })).toBeEnabled({ timeout: 30_000 })
     await expect(seat.page.locator('.battle__side--player .battle__slot[data-occupied="1"]')).toHaveCount(2)
     // 帯は表示だけ。「全員 READY」は無く、「CPU に任せる」は自分のキャラにだけ出る。
-    const strip = seat.page.locator('.battle-party')
+    const strip = seat.page.locator('.room-members')
     await expect(strip.getByRole('button', { name: /を操作する/ })).toHaveCount(0)
     await expect(strip.getByRole('button', { name: '全員 READY' })).toHaveCount(0)
     await expect(strip.getByRole('button', { name: /CPU に任せる/ })).toHaveCount(1)
     await expect(strip.getByText('あなた')).toHaveCount(1)
     // 参加者は左に縦に並ぶ。ほかの人の「行動」は、ここから見る。
-    await expect(strip).toHaveClass(/battle-party--room/)
-    const rows = await strip.locator('.battle-party__member').evaluateAll(els => els.map(el => el.getBoundingClientRect()))
+    const rows = await strip.locator('.room-member').evaluateAll(els => els.map(el => el.getBoundingClientRect()))
     expect(rows).toHaveLength(2)
     expect(rows[1].top).toBeGreaterThan(rows[0].bottom - 1)
     await expect(strip.getByRole('button', { name: /の行動を見る/ })).toHaveCount(1)
     await expect(seat.page.locator('.battle__side--player .status-replay-button')).toHaveCount(0)
+    // 「CPU に任せる」のボタンの字は AUTO。
+    await expect(strip.getByRole('button', { name: /CPU に任せる/ })).toHaveText('AUTO')
   }
+  // ---- 一覧と「様子を見る」窓は、マップの時と同じ位置・同じ大きさ ----
+  const battleRows = await rowBoxes(guest.page)
+  expect(battleRows).toHaveLength(mapRows.length)
+  battleRows.forEach((box, i) => near(box, mapRows[i]))
+  near(await infoBox(guest.page), mapInfo)
+  // ---- 「行動」は、もう一度押すと戻る ----
+  const actions = guest.page.locator('.room-members').getByRole('button', { name: /の行動を見る/ })
+  await actions.click()
+  await expect(actions).toHaveAttribute('aria-pressed', 'true')
+  await expect(guest.page.locator('.battle-replay-close')).toBeVisible()
+  await actions.click()
+  await expect(actions).toHaveAttribute('aria-pressed', 'false')
+  await expect(guest.page.locator('.battle-replay-close')).toHaveCount(0)
+  // ---- 対象を選んでも、READY・AUTO・「行動」は止まらない（点滅しない） ----
+  const flicker = await guest.page.evaluate(async () => {
+    // ボタンが止まる（disabled）・「行動」や READY の表示が消える／出る、を数える。
+    const changes: string[] = []
+    const watchedNode = (node: Node) => node instanceof HTMLElement
+      && /status-replay-button|status-readiness|room-member__button|end-turn/.test(String(node.className))
+    const observer = new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'attributes') changes.push(`disabled:${(record.target as HTMLElement).className}`)
+        else [...record.addedNodes, ...record.removedNodes].filter(watchedNode)
+          .forEach(node => changes.push(`node:${(node as HTMLElement).className}`))
+      }
+    })
+    observer.observe(document.querySelector('.battle-screen')!, {
+      subtree: true, childList: true, attributes: true, attributeFilter: ['disabled'],
+    })
+    const targets = document.querySelectorAll<HTMLElement>('.battle__side--player .battle__slot[data-occupied="1"]')
+    targets[targets.length - 1].click()
+    await new Promise(resolve => setTimeout(resolve, 900))
+    targets[0].click()
+    await new Promise(resolve => setTimeout(resolve, 900))
+    observer.disconnect()
+    return { targets: targets.length, changes }
+  })
+  expect(flicker.targets).toBe(2)
+  expect(flicker.changes).toEqual([])
   await host.page.screenshot({ path: 'test-results/room-battle-host.png' })
   // 手札は各自の物（別のキャラ）。
   const handOf = async (page: Page) => (await page.locator('.hand > .card .card__name').allInnerTexts()).join('|')
@@ -211,7 +276,7 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
     }).toPass({ timeout: 20_000 })
   }
   await pressReady(guest.page)
-  await expect(host.page.locator('.battle-party .battle-party__mark.is-ready')).toHaveCount(1, { timeout: 15_000 })
+  await expect(host.page.locator('.room-members .room-member__tag--ready')).toHaveCount(1, { timeout: 15_000 })
   await expect(host.page.locator('.battle-state-ribbon__turn')).toHaveText('TURN 1')
   await pressReady(host.page)
   for (const seat of [host, guest]) {
@@ -257,11 +322,11 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
 
 test('a guest who drops is played by the CPU and can come back', async ({ browser }) => {
   const { host, guest } = await startRoomRun(browser, 'drop')
-  const hostBar = host.page.locator('.party-bar')
+  const hostBar = host.page.locator('.room-members')
 
   // ゲストの画面を閉じる → 猶予の後、ホストの帯でゲストが CPU になる。
   await guest.context.close()
-  await expect(hostBar.locator('.party-bar__tag--cpu')).toHaveCount(1, { timeout: 20_000 })
+  await expect(hostBar.locator('.room-member__tag--cpu')).toHaveCount(1, { timeout: 20_000 })
   await host.page.screenshot({ path: 'test-results/room-guest-cpu.png' })
 
   // ホストだけで進める（CPU の人の票は待たない）。
@@ -269,26 +334,26 @@ test('a guest who drops is played by the CPU and can come back', async ({ browse
   await expect(host.page.locator('.battle-screen')).toBeVisible({ timeout: 20_000 })
   const hostReady = host.page.getByRole('button', { name: 'READY', exact: true })
   await expect(hostReady).toBeEnabled({ timeout: 30_000 })
-  await expect(host.page.locator('.battle-party .battle-party__member.is-cpu')).toHaveCount(1)
+  await expect(host.page.locator('.room-members .room-member.is-cpu')).toHaveCount(1)
 
   // ゲストが同じアカウントで開き直す →「ルームに戻る」→ 自分の席で続きから。
   const back = await reopenSeat(browser, guest)
   await back.page.getByRole('button', { name: 'ルームに戻る' }).click()
   await expect(back.page.locator('.battle-screen')).toBeVisible({ timeout: 20_000 })
-  const backStrip = back.page.locator('.battle-party')
-  await expect(backStrip.locator('.battle-party__member.is-controlled').getByText('あなた')).toBeVisible()
+  const backStrip = back.page.locator('.room-members')
+  await expect(backStrip.locator('.room-member.is-self').getByText('あなた')).toBeVisible()
   await back.page.screenshot({ path: 'test-results/room-guest-back.png' })
 
-  // 戻った人の操作は次のターンから（見張りが気付くと、帯に「次のターンから手動」が出る）。
+  // 戻った人の操作は次のターンから（見張りが気付くと、一覧に「次から手動」が出る）。
   // ホストが READY にするとターンが進み、ゲストが自分で READY を押せる。
-  await expect(host.page.locator('.battle-party').getByText('次のターンから手動')).toBeVisible({ timeout: 20_000 })
+  await expect(host.page.locator('.room-members').getByText('次から手動')).toBeVisible({ timeout: 20_000 })
   await hostReady.click()
   await expect(back.page.locator('.battle-state-ribbon__turn')).toHaveText('TURN 2', { timeout: 30_000 })
   const backReady = back.page.getByRole('button', { name: 'READY', exact: true })
   await expect(backReady).toBeEnabled({ timeout: 30_000 })
-  await expect(host.page.locator('.battle-party .battle-party__member.is-cpu')).toHaveCount(0, { timeout: 15_000 })
+  await expect(host.page.locator('.room-members .room-member.is-cpu')).toHaveCount(0, { timeout: 15_000 })
   await backReady.click()
-  await expect(host.page.locator('.battle-party .battle-party__mark.is-ready')).toHaveCount(1, { timeout: 15_000 })
+  await expect(host.page.locator('.room-members .room-member__tag--ready')).toHaveCount(1, { timeout: 15_000 })
 
   expectClean(host, back)
   await host.context.close()

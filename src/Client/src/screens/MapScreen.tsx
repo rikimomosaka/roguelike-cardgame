@@ -10,6 +10,7 @@ import { portraitHd } from '../presentation/assets'
 import { DEFAULT_CHARACTER_PORTRAIT } from '../presentation/playableCharacterVisuals'
 import { MapDrawings } from '../room/MapDrawings'
 import { MemberInfo } from '../room/MemberInfo'
+import { RoomMemberList } from '../room/RoomMemberList'
 import { appendPoint, newStrokeId, penWidthAt, strokeFraction, type RoomStroke } from '../room/strokes'
 import {
   destinationVotesByNode,
@@ -1145,6 +1146,43 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     stroke => stroke.memberId === viewedMemberId && stroke.act === rawSnap.run.currentAct)
   const nameOfSeat = (memberId: string) => seatName(rawSnap.run, memberId)
   const colorOfSeat = (memberId: string) => seatColor(rawSnap.run, memberId)
+  const roomMemberRows = roomRun ? (() => {
+    const waiting = membersWaitingForVotes(rawSnap.run)
+    const anyPending = partyTodo.length > 0 || waiting.length > 0
+    return [...(rawSnap.run.partyMembers ?? [])]
+      .sort((left, right) => left.slotIndex - right.slotIndex)
+      .map(member => {
+        const cpu = member.controlMode === 'Cpu'
+        const away = roomSeats.some(seat => seat.memberId === member.memberId && !seat.connected)
+        // まだ選んでいない・ほかの人を待っている・済み（CPU の席は、選ぶ事が無いので出さない）。
+        const mark = cpu ? null
+          : partyTodo.includes(member.memberId) ? { kind: 'todo', glyph: '●', label: 'まだ選んでいません' }
+          : waiting.includes(member.memberId) ? { kind: 'waiting', glyph: '…', label: 'ほかの人を待っています' }
+          : anyPending ? { kind: 'done', glyph: '✓', label: '済み' }
+          : null
+        return {
+          memberId: member.memberId,
+          characterId: member.characterId,
+          seatName: nameOfSeat(member.memberId),
+          characterName: characterNames[member.characterId] ?? member.characterId,
+          color: colorOfSeat(member.memberId),
+          hp: member.currentHp,
+          maxHp: member.maxHp,
+          isSelf: member.memberId === viewedMemberId,
+          className: cpu ? 'is-cpu' : undefined,
+          tags: [
+            ...(cpu ? [{ label: 'CPU', tone: 'cpu' as const }] : []),
+            ...(away ? [{ label: '切断中', tone: 'away' as const }] : []),
+          ],
+          side: mark ? (
+            <span className={`room-member__mark room-member__mark--${mark.kind}`} title={mark.label}>
+              <span aria-hidden="true">{mark.glyph}</span>
+              <span className="room-member__sr">{mark.label}</span>
+            </span>
+          ) : null,
+        }
+      })
+  })() : []
   const nodeVotes = roomRun ? destinationVotesByNode(rawSnap.run) : null
   const waitedMembers = roomRun ? waitingOn(rawSnap.run).filter(memberId => memberId !== viewedMemberId) : []
   const graceLeft = roomRun ? hostGraceSecondsLeft(rawSnap.run, graceNow) : null
@@ -1174,7 +1212,11 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
       <CardArtHeroProvider heroId={snap.run.characterId}>
       <main className="map-screen">
         {battleShutter}
-        {isParty && (
+        {isParty && roomRun && (
+          // ルーム: 参加者の一覧（戦闘の画面と同じ部品・同じ位置）。押すと、その人の様子を見る窓が開く。
+          <RoomMemberList rows={roomMemberRows} onInspect={setInspectedMemberId} />
+        )}
+        {isParty && !roomRun && (
           <PartyBar
             members={rawSnap.run.partyMembers ?? []}
             names={characterNames}
@@ -1183,13 +1225,6 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
             waitingForOthers={membersWaitingForVotes(rawSnap.run)}
             onSelect={switchMember}
             disabled={busy}
-            room={roomRun ? {
-              selfId: viewedMemberId,
-              seatNames: Object.fromEntries(roomSeats.map(seat => [seat.memberId, seat.accountId])),
-              disconnected: roomSeats.filter(seat => !seat.connected).map(seat => seat.memberId),
-              colors: Object.fromEntries(roomSeats.map(seat => [seat.memberId, colorOfSeat(seat.memberId)])),
-              onInspect: setInspectedMemberId,
-            } : undefined}
           />
         )}
         {roomStatus}

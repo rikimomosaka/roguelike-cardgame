@@ -230,12 +230,17 @@ describe('BattleScreen: パーティの戦闘', () => {
     const sent = serve(battleState(), () =>
       battleState([participant(0), participant(1, { pendingControllerKind: 'Cpu' })]))
     renderBattle()
-    fireEvent.click(await screen.findByRole('button', { name: 'シオン を CPU に任せる' }))
+    const auto = await screen.findByRole('button', { name: 'シオン を CPU に任せる' })
+    // ボタンの字は「AUTO」。任せている間は押した状態。
+    expect(auto).toHaveTextContent('AUTO')
+    expect(auto).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(auto)
 
     await waitFor(() => expect(sent).toHaveLength(1))
     expect(sent[0]).toEqual({ url: 'set-controller', body: { participantId: 'player:1', controllerKind: 'Cpu' } })
     expect(await screen.findByText('次のターンから CPU')).toBeInTheDocument()
     // もう一度押すと取り消す（今の操作 = 手動を頼む）。
+    expect(screen.getByRole('button', { name: 'シオン を手動に戻す' })).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(screen.getByRole('button', { name: 'シオン を手動に戻す' }))
     await waitFor(() => expect(sent).toHaveLength(2))
     expect(sent[1].body).toEqual({ participantId: 'player:1', controllerKind: 'Human' })

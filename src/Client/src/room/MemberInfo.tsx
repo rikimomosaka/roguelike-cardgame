@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import type { RunPartyMemberStateDto } from '../api/types'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
+import { FitText } from '../components/FitText'
 import { cardDisplay } from '../components/cardDisplay'
 import { Popup } from '../components/Popup'
 import { potionTooltipContent } from '../components/potionTooltip'
@@ -22,6 +23,8 @@ type Props = {
   characterName: string
   color: string
   isSelf: boolean
+  /** 戦闘中の今の HP（指定しなければ、ランの記録の値）。 */
+  hp?: { current: number; max: number }
   onClose: () => void
 }
 
@@ -29,7 +32,7 @@ type Props = {
  * ルームのラン: メンバー 1 人の今の様子（HP・所持金・レリック・ポーション・デッキ）を見るだけの窓。
  * 左のメンバーの一覧を押すと開く。ここからは何も操作できない。
  */
-export function MemberInfo({ member, seatName, characterName, color, isSelf, onClose }: Props) {
+export function MemberInfo({ member, seatName, characterName, color, isSelf, hp, onClose }: Props) {
   const { names, catalog } = useCardCatalog()
   const { names: relicNames, catalog: relicCatalog } = useRelicCatalog()
   const portrait = portraitHd(member.characterId)
@@ -48,8 +51,9 @@ export function MemberInfo({ member, seatName, characterName, color, isSelf, onC
       onClose={onClose}
       closeOnBackdrop
       panelClassName="member-info"
-      title={`${seatName}${isSelf ? '（あなた）' : ''}`}
-      subtitle={characterName}
+      // 窓の大きさと並びは、名前の長さでは変わらない（長い名前は、はみ出す分だけ字幅を詰める）。
+      title={<FitText className="member-info__title" align="start">{`${seatName}${isSelf ? '（あなた）' : ''}`}</FitText>}
+      subtitle={<FitText className="member-info__subtitle" align="start">{characterName}</FitText>}
       // 開いた時は「閉じる」に合わせる（先頭のレリックに合うと、その説明が開いた瞬間に出てしまう）。
       footer={<Button onClick={onClose} aria-label="閉じる" data-autofocus>閉じる</Button>}
     >
@@ -68,7 +72,7 @@ export function MemberInfo({ member, seatName, characterName, color, isSelf, onC
           }}
         />
         <dl className="member-info__stats">
-          <div><dt>HP</dt><dd className="member-info__hp">{member.currentHp}/{member.maxHp}</dd></div>
+          <div><dt>HP</dt><dd className="member-info__hp">{Math.max(0, hp?.current ?? member.currentHp)}/{hp?.max ?? member.maxHp}</dd></div>
           <div><dt>所持金</dt><dd className="member-info__gold">{member.gold}</dd></div>
           {member.controlMode === 'Cpu' && <div><dt>操作</dt><dd>CPU</dd></div>}
         </dl>

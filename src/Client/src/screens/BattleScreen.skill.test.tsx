@@ -1420,6 +1420,13 @@ describe('BattleScreen participant Ready and replay integration', () => {
     const { container } = renderBattle()
     fireEvent.click(await screen.findByRole('button', { name: 'ウィスプの行動を見る' }))
     await screen.findByLabelText('ウィスプの行動再生')
+    // 「行動」は押した状態になり、もう一度押すと元の戦闘へ戻る（右上の × まで行かなくてよい）。
+    const pressed = screen.getByRole('button', { name: 'ウィスプの行動を見る' })
+    expect(pressed).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(pressed)
+    await waitFor(() => expect(screen.queryByLabelText('ウィスプの行動再生')).toBeNull())
+    fireEvent.click(await screen.findByRole('button', { name: 'ウィスプの行動を見る' }))
+    await screen.findByLabelText('ウィスプの行動再生')
     // 開いた時は再生せず、カードを使う前の状態で止まっている（2026-12-03〜）。
     await waitFor(() => expect(screen.getByRole('button', { name: '再生' })).toBeEnabled())
 
