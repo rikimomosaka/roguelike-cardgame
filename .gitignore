@@ -56,3 +56,10 @@ playwright-report/
 src/Server/data-share/
 tools/share/bin/
 tmp/share/
+
+# 作業用の一時フォルダ・ローカルのデータ・手元のツールの設定（コミットしない）
+/tmp/
+/data-local/
+/.codex/
+/.claude/scheduled_tasks.lock
+/*.mp4
