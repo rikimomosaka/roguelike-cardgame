@@ -90,6 +90,37 @@ test('the map: face pins, lines drawn for each other, and a look at a teammate',
   await info.getByRole('button', { name: '閉じる' }).click()
   await expect(info).toBeHidden()
 
+  // ---- 行き先の票は、押し直して外せる・別のマスへ替えられる ----
+  const nodes = host.page.locator('[data-selectable="true"]')
+  const firstLabel = await nodes.nth(0).getAttribute('aria-label')
+  const secondLabel = await nodes.nth(1).getAttribute('aria-label')
+  const votesOn = (page: Page, label: string | null) => page.locator(`[aria-label="${label}"] .map-screen__votes`)
+  await nodes.nth(0).click({ force: true })
+  await expect(votesOn(guest.page, firstLabel)).toHaveCount(1)
+  await expect(votesOn(host.page, firstLabel)).toHaveCount(1)
+  // 票の印は、キャラの顔。
+  await expect(votesOn(host.page, firstLabel).locator('img')).toHaveCount(1)
+  await host.page.locator(`[aria-label="${firstLabel}"]`).click({ force: true })
+  await expect(votesOn(host.page, firstLabel)).toHaveCount(0)
+  await expect(votesOn(guest.page, firstLabel)).toHaveCount(0)
+  await host.page.locator(`[aria-label="${firstLabel}"]`).click({ force: true })
+  await expect(votesOn(guest.page, firstLabel)).toHaveCount(1)
+  await host.page.locator(`[aria-label="${secondLabel}"]`).click({ force: true })
+  await expect(votesOn(guest.page, secondLabel)).toHaveCount(1)
+  await expect(votesOn(guest.page, firstLabel)).toHaveCount(0)
+  // マスを押したので、ピンがマスに重なっている: 重なった所だけ半透明にする（自分のピンも出る）。
+  for (const page of [host.page, guest.page]) {
+    const onNode = page.getByTestId('tap-pin-player:0')
+    await expect(onNode).toHaveAttribute('data-overlapping', '')
+    expect(await onNode.evaluate(el => getComputedStyle(el).maskImage)).toContain('radial-gradient')
+  }
+  await host.page.screenshot({ path: 'test-results/room-pin-on-node.png' })
+  await host.page.locator(`[aria-label="${secondLabel}"]`).click({ force: true })
+  await expect(votesOn(guest.page, secondLabel)).toHaveCount(0)
+  // 何も無い所のピンは、そのまま。
+  await host.page.mouse.click(at(0.5, 0.9).x, at(0.5, 0.9).y)
+  await expect(guest.page.getByTestId('tap-pin-player:0')).not.toHaveAttribute('data-overlapping', '')
+
   // ---- 入り直しても、残っている線が出る ----
   expectClean(host, guest)
   await guest.context.close()

@@ -18,7 +18,7 @@ export type RoomContextValue = {
   /** 自分が席にいるルーム。ルームにいない・まだ読めていない時は null。 */
   room: RoomDto | null
   connectionState: RoomConnectionState
-  /** ほかの人が最後に押した位置（メンバー → 位置）。 */
+  /** 最後に押した位置（メンバー → 位置。自分のも入る）。 */
   pins: Readonly<Record<string, RoomPin>>
   /** マップに引かれている線（全員ぶん。描いた順）。 */
   strokes: readonly RoomStroke[]
@@ -32,7 +32,8 @@ export type RoomContextValue = {
   refresh: () => Promise<RoomDto | null>
   /** 手元の席の一覧を入れ替える（自分の操作の応答を、知らせを待たずに出す）。 */
   setRoom: (room: RoomDto | null) => void
-  sendPin: (screen: string, x: number, y: number) => void
+  /** 押した位置を、ほかの人へ流す。selfMemberId を渡すと、自分の画面にも自分のピンとして出す。 */
+  sendPin: (screen: string, x: number, y: number, selfMemberId?: string) => void
   /** 「戻りました」（CPU に替わっていた自分の操作を返してもらう）。 */
   back: () => void
   /** ラン・戦闘が変わった知らせを受ける。戻り値で解除。 */
@@ -159,7 +160,10 @@ export function RoomProvider({ accountId, active, onClosed, children }: Props) {
     },
     refresh,
     setRoom: setRoomState,
-    sendPin: (screen, x, y) => connectionRef.current?.pin(screen, x, y),
+    sendPin: (screen, x, y, selfMemberId) => {
+      if (selfMemberId) setPins(previous => ({ ...previous, [selfMemberId]: { screen, x, y, at: Date.now() } }))
+      connectionRef.current?.pin(screen, x, y)
+    },
     back: () => connectionRef.current?.back(),
     subscribe: (signal, listener) => {
       const listeners = listenersRef.current[signal]

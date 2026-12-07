@@ -14,7 +14,7 @@ vi.mock('./BattleScreen', () => ({
 const roomHub = vi.hoisted(() => ({
   listeners: { run: new Set<() => void>(), battle: new Set<() => void>() },
   pins: {} as Record<string, { screen: string; x: number; y: number; at: number }>,
-  sendPin: null as null | ((screen: string, x: number, y: number) => void),
+  sendPin: null as null | ((screen: string, x: number, y: number, selfMemberId?: string) => void),
   back: null as null | (() => void),
   strokes: [] as { id: string; memberId: string; act: number; width: number; points: number[] }[],
   drawStroke: null as null | ((stroke: { id: string; memberId: string; act: number; width: number; points: number[] }) => void),
@@ -287,6 +287,7 @@ describe('MapScreen: ルームのラン', () => {
   it('ほかの人のピンを出し、同じ人の次のピンで置き換える', () => {
     roomHub.pins = {
       'player:0': { screen: 'map', x: 0.25, y: 0.5, at: 1 },
+      'player:1': { screen: 'map', x: 0.6, y: 0.6, at: 1 },
       'player:2': { screen: 'event', x: 0.1, y: 0.1, at: 1 },
     }
     const view = renderMap(snapshot([member(0), member(1), member(2)]))
@@ -298,6 +299,8 @@ describe('MapScreen: ルームのラン', () => {
     expect((face.parentElement as HTMLElement).style.borderColor).not.toBe('')
     expect(pin.style.left).toBe('25%')
     expect(pin.style.top).toBe('50%')
+    // 自分のピンも出す。
+    expect(screen.getByTestId('tap-pin-player:1')).toHaveTextContent('bob')
     // 別の画面（イベント）のピンは出さない。
     expect(screen.queryByTestId('tap-pin-player:2')).toBeNull()
 
@@ -305,6 +308,38 @@ describe('MapScreen: ルームのラン', () => {
     view.rerenderSame()
     expect(screen.getAllByTestId('tap-pin-player:0')).toHaveLength(1)
     expect(screen.getByTestId('tap-pin-player:0').style.left).toBe('75%')
+  })
+
+  it('地図を押すと、自分の席のピンとして流す', () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      left: 0, top: 0, right: 1000, bottom: 1000, width: 1000, height: 1000, x: 0, y: 0, toJSON: () => ({}),
+    })
+    const pinned = vi.fn()
+    roomHub.sendPin = pinned
+    renderMap(snapshot([member(0), member(1)]))
+
+    fireEvent.pointerDown(document.querySelector('.map-screen__stage')!, { button: 0, pointerId: 1, clientX: 250, clientY: 500 })
+
+    expect(pinned).toHaveBeenCalledWith('map', 0.25, 0.5, 'player:1')
+  })
+
+  it('票の印は、票を入れた人のキャラの顔（外枠が席の色）', () => {
+    renderMap(snapshot([member(0), member(1)], { destinationVotes: { 'player:0': 1 } }))
+
+    const mark = within(screen.getByTestId('map-node-1')).getByLabelText('票: alice').firstElementChild as HTMLElement
+    expect(mark.querySelector('img')!.getAttribute('src')).toContain('default')
+    expect(mark.style.borderColor).not.toBe('')
+    expect(mark).toHaveTextContent('')
+  })
+
+  it('地図は 30%〜400% まで拡大・縮小できる', () => {
+    renderMap(snapshot([member(0), member(1)]))
+    const rate = () => screen.getByLabelText('ズーム率').textContent
+
+    for (let i = 0; i < 10; i++) fireEvent.click(screen.getByRole('button', { name: '縮小' }))
+    expect(rate()).toBe('30%')
+    for (let i = 0; i < 30; i++) fireEvent.click(screen.getByRole('button', { name: '拡大' }))
+    expect(rate()).toBe('400%')
   })
 
   describe('マップに線を引く', () => {

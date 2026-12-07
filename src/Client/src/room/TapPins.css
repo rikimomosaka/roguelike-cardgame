@@ -16,6 +16,11 @@
   transform-origin: 22px 22px;
   pointer-events: none;
   animation: tap-pin-in 260ms ease-out;
+  /* 下の物（マス・ほかのピン）に重なった所だけ半透明にする mask（値は TapPins が付ける。重なりごとに 1 枚で、掛け合わせる）。 */
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
 }
 
 /* 使っているキャラの顔。外枠が席の色。 */

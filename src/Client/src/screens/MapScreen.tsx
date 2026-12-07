@@ -6,6 +6,8 @@ import { CardArtHeroProvider } from '../components/CardArtOwner'
 import { PartyBar } from '../party/PartyBar'
 import { useRoom } from '../room/RoomContext'
 import { TapPins } from '../room/TapPins'
+import { portraitHd } from '../presentation/assets'
+import { DEFAULT_CHARACTER_PORTRAIT } from '../presentation/playableCharacterVisuals'
 import { MapDrawings } from '../room/MapDrawings'
 import { MemberInfo } from '../room/MemberInfo'
 import { appendPoint, newStrokeId, penWidthAt, strokeFraction, type RoomStroke } from '../room/strokes'
@@ -272,7 +274,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   }, [zoom])
 
   const setZoomClamped = useCallback((next: number) => {
-    const value = Math.max(0.6, Math.min(2, next))
+    const value = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, next))
     setZoom(value)
     setPan(current => clampPan(current, value))
   }, [clampPan])
@@ -564,7 +566,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     const onWheel = (e: WheelEvent) => {
       e.preventDefault()
       setZoom(z => {
-        const next = Math.max(0.6, Math.min(2.0, z + (e.deltaY < 0 ? 0.1 : -0.1)))
+        const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z + (e.deltaY < 0 ? 0.1 : -0.1)))
         setPan(current => clampPan(current, next))
         return next
       })
@@ -1232,7 +1234,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
             const inner = event.currentTarget.querySelector('.map-screen__inner')
             // 地図の層の外（下の余白など）を押しても出す。
             const point = inner ? strokeFraction(inner.getBoundingClientRect(), event.clientX, event.clientY) : null
-            if (point) roomHub.sendPin('map', point.x, point.y)
+            if (point) roomHub.sendPin('map', point.x, point.y, viewedMemberId)
           } : undefined}
           onPointerDown={onStagePointerDown}
           onPointerMove={onStagePointerMove}
@@ -1463,10 +1465,10 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
                         <span
                           key={memberId}
                           className="map-screen__vote"
-                          style={{ background: colorOfSeat(memberId) }}
+                          style={{ borderColor: colorOfSeat(memberId) }}
                           aria-hidden="true"
                         >
-                          {nameOfSeat(memberId).slice(0, 1).toUpperCase()}
+                          <SeatFace characterId={characterOfSeat(memberId)} />
                         </span>
                       ))}
                     </span>
@@ -1481,8 +1483,9 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
               <TapPins
                 screen="map"
                 frameScale={zoom}
+                obstacleSelector=".map-screen__node"
+                layoutKey={`${rawSnap.run.currentAct}:${snap.map.nodes.length}`}
                 pins={roomHub.pins}
-                selfId={viewedMemberId}
                 nameOf={nameOfSeat}
                 colorOf={colorOfSeat}
                 characterOf={characterOfSeat}
@@ -1585,12 +1588,11 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
                 .filter(([, names]) => (names as string[]).length > 0))
               : isParty ? votesWithNames(rawSnap.run, characterNames) : undefined}
             myPick={roomRun && activeEvent.chosenIndex === null ? activeEvent.voteIndex ?? null : undefined}
-            onTap={roomRun ? (x, y) => roomHub.sendPin('event', x, y) : undefined}
+            onTap={roomRun ? (x, y) => roomHub.sendPin('event', x, y, viewedMemberId) : undefined}
             overlay={roomRun ? (
               <TapPins
                 screen="event"
                 pins={roomHub.pins}
-                selfId={viewedMemberId}
                 nameOf={nameOfSeat}
                 colorOf={colorOfSeat}
                 characterOf={characterOfSeat}
@@ -1649,6 +1651,28 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
         </div>
       </main>
       </CardArtHeroProvider>
+  )
+}
+
+/** 地図の拡大率の範囲（2026-12-08 に 60〜200% から広げた）。 */
+const MIN_ZOOM = 0.3
+const MAX_ZOOM = 4
+
+/** 票の印などに出す、使っているキャラの顔（小さい丸の中身）。 */
+function SeatFace({ characterId }: { characterId: string | null | undefined }) {
+  const face = portraitHd(characterId)
+  return (
+    <img
+      src={face.src}
+      data-hd={face.hd ? '' : undefined}
+      alt=""
+      draggable={false}
+      onError={(event) => {
+        event.currentTarget.onerror = null
+        event.currentTarget.removeAttribute('data-hd')
+        event.currentTarget.src = DEFAULT_CHARACTER_PORTRAIT
+      }}
+    />
   )
 }
 
