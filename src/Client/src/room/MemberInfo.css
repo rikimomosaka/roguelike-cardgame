@@ -1,0 +1,101 @@
+/* ルームのラン: メンバー 1 人の様子を見る窓。 */
+.member-info__summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.member-info__portrait {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  object-position: top;
+  border: 3px solid var(--border-mid);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  image-rendering: pixelated;
+}
+
+.member-info__portrait[data-hd] {
+  image-rendering: auto;
+}
+
+.member-info__stats {
+  display: flex;
+  gap: 22px;
+  margin: 0;
+}
+
+.member-info__stats dt {
+  color: var(--fg-muted);
+  font-family: var(--font-label);
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.member-info__stats dd {
+  margin: 0;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.member-info__hp { color: #e58f86; }
+.member-info__gold { color: var(--gold); }
+
+.member-info__section h3 {
+  margin: 10px 0 6px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--border-mid);
+  color: var(--fg-muted);
+  font-family: var(--font-label);
+  font-size: 13px;
+  font-weight: normal;
+  letter-spacing: 2px;
+}
+
+.member-info__empty {
+  margin: 0;
+  color: var(--fg-dim);
+  font-size: 13px;
+}
+
+.member-info__relics,
+.member-info__potions,
+.member-info__deck {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.member-info__deck {
+  /* 大きくなったコストの板が左と上へはみ出す分を空ける。 */
+  padding: 4px 0 4px 8px;
+  display: grid;
+  grid-template-columns: repeat(5, var(--card-width));
+  gap: 12px 14px;
+  justify-content: start;
+}
+
+.member-info__potion {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border-mid);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.member-info__potion img {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.member-info__potion--empty {
+  border-style: dashed;
+  opacity: 0.5;
+}

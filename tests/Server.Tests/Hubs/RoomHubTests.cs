@@ -15,6 +15,7 @@ using Microsoft.Extensions.DependencyInjection;
 using RoguelikeCardGame.Core.Battle;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Rewards;
+using RoguelikeCardGame.Server.Dtos;
 using RoguelikeCardGame.Server.Services;
 using RoguelikeCardGame.Server.Tests.Controllers;
 using Xunit;
@@ -66,6 +67,10 @@ public sealed class RoomHubTests : IClassFixture<TempDataFactory>
         connection.On<long>("BattleChanged", sequence => listener.Received.Enqueue($"BattleChanged:{sequence}"));
         connection.On<string, string, double, double>("Pinned",
             (member, screen, x, y) => listener.Received.Enqueue($"Pinned:{member}:{screen}:{x}:{y}"));
+        connection.On<string, string, int, double[]>("Drawn",
+            (member, id, act, points) => listener.Received.Enqueue($"Drawn:{member}:{id}:{act}:{points.Length}"));
+        connection.On<string, string[]>("StrokesRemoved",
+            (member, ids) => listener.Received.Enqueue($"StrokesRemoved:{member}:{string.Join(",", ids)}"));
         connection.On<string>("RoomClosed", reason => listener.Received.Enqueue($"RoomClosed:{reason}"));
         await connection.StartAsync();
         return listener;
@@ -198,6 +203,37 @@ public sealed class RoomHubTests : IClassFixture<TempDataFactory>
 
         Assert.True(await host.WaitForAsync("Pinned:player:1:map:0.25:0.5"));
         Assert.False(await guest.WaitForAsync("Pinned", timeoutMs: 300));
+    }
+
+    [Fact]
+    public async Task A_drawn_line_reaches_the_other_seats_and_is_kept_for_late_joiners()
+    {
+        using var app = RoomRun.WithRooms(_factory);
+        var room = await RoomRun.StartAsync(app, "hub-host-draw", "hub-guest-draw");
+        await using var guest = await ConnectAsync(app, room.GuestId);
+        await using (var host = await ConnectAsync(app, room.HostId))
+        {
+            await guest.Connection.InvokeAsync("Draw", "g1", 1, new[] { 0.1, 0.2, 0.3, 0.4 });
+            await guest.Connection.InvokeAsync("Draw", "g2", 1, new[] { 0.5, 0.5, 0.6, 0.6 });
+
+            Assert.True(await host.WaitForAsync("Drawn:player:1:g1:1:4"));
+            Assert.True(await host.WaitForAsync("Drawn:player:1:g2:1:4"));
+            Assert.False(await guest.WaitForAsync("Drawn", timeoutMs: 300));
+
+            await guest.Connection.InvokeAsync("UndoStroke");
+            Assert.True(await host.WaitForAsync("StrokesRemoved:player:1:g2"));
+        }
+
+        // 後からつないだ人は、残っている線をまとめて受け取る。
+        await using var late = await ConnectAsync(app, room.HostId);
+        var strokes = await late.Connection.InvokeAsync<RoomStrokeDto[]>("Strokes");
+        var stroke = Assert.Single(strokes);
+        Assert.Equal(("g1", "player:1", 1), (stroke.Id, stroke.MemberId, stroke.Act));
+        Assert.Equal(new[] { 0.1, 0.2, 0.3, 0.4 }, stroke.Points);
+
+        await guest.Connection.InvokeAsync("ClearStrokes");
+        Assert.True(await late.WaitForAsync("StrokesRemoved:player:1:g1"));
+        Assert.Empty(await late.Connection.InvokeAsync<RoomStrokeDto[]>("Strokes"));
     }
 
     [Fact]

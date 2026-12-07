@@ -83,7 +83,7 @@ describe('RoomLobbyScreen', () => {
     vi.mocked(getCurrentRoom).mockResolvedValue(room())
     vi.mocked(connectRoom).mockImplementation((_accountId, given) => {
       handlers = given
-      return { pin: vi.fn(), back: vi.fn(), stop: vi.fn(async () => {}) }
+      return { pin: vi.fn(), draw: vi.fn(), undoStroke: vi.fn(), clearStrokes: vi.fn(), back: vi.fn(), stop: vi.fn(async () => {}) }
     })
   })
 

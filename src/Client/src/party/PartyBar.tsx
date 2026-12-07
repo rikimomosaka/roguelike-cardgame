@@ -16,8 +16,8 @@ type Props = {
   onSelect: (memberId: string) => void
   disabled?: boolean
   /**
-   * ルームのラン: 押しても替わらない表示だけにする（見るメンバーは自分の席に固定）。
-   * 席の名前（アカウント ID）と、切断中・CPU の印を出す。
+   * ルームのラン: 画面の左に縦に並べる。押しても見るメンバーは替わらない（自分の席に固定）。押すと、その人の様子を見る窓が開く。
+   * 席の名前（アカウント ID）と、切断中・CPU の印を出す。枠は席の色。
    */
   room?: {
     selfId: string
@@ -25,6 +25,8 @@ type Props = {
     /** つながっていない席。 */
     disconnected: string[]
     colors?: Record<string, string>
+    /** メンバーを押した（その人の様子を見る窓を開く）。 */
+    onInspect?: (memberId: string) => void
   }
 }
 
@@ -36,7 +38,7 @@ export function PartyBar({ members, names, viewedId, needingAction, waitingForOt
   const anyPending = needingAction.length > 0 || waitingForOthers.length > 0
   const ordered = [...members].sort((left, right) => left.slotIndex - right.slotIndex)
   return (
-    <div className="party-bar" role="group" aria-label="パーティ">
+    <div className={`party-bar${room ? ' party-bar--room' : ''}`} role="group" aria-label="パーティ">
       {ordered.map(member => {
         const name = names[member.characterId] ?? member.characterId
         const state = needingAction.includes(member.memberId) ? 'todo'
@@ -50,9 +52,13 @@ export function PartyBar({ members, names, viewedId, needingAction, waitingForOt
           const cpu = member.controlMode === 'Cpu'
           const away = room.disconnected.includes(member.memberId)
           const roomState = cpu ? 'idle' : state
+          const seat = room.seatNames[member.memberId] ?? member.memberId
           return (
-            <div
+            <button
+              type="button"
               key={member.memberId}
+              aria-label={`${seat}（${name}）の様子を見る`}
+              onClick={() => room.onInspect?.(member.memberId)}
               className={`party-bar__member party-bar__member--readonly party-bar__member--${roomState}${member.memberId === viewedId ? ' is-viewed' : ''}`}
               style={room.colors?.[member.memberId] ? { borderColor: room.colors[member.memberId] } : undefined}
             >
@@ -70,7 +76,7 @@ export function PartyBar({ members, names, viewedId, needingAction, waitingForOt
               />
               <span className="party-bar__text">
                 <span className="party-bar__name">
-                  <span>{room.seatNames[member.memberId] ?? member.memberId}</span>
+                  <span>{seat}</span>
                   {member.memberId === room.selfId && <span className="party-bar__tag">あなた</span>}
                   {cpu && <span className="party-bar__tag party-bar__tag--cpu">CPU</span>}
                   {away && <span className="party-bar__tag party-bar__tag--away">切断中</span>}
@@ -83,7 +89,7 @@ export function PartyBar({ members, names, viewedId, needingAction, waitingForOt
                   <span className="party-bar__sr">{stateLabel}</span>
                 </span>
               )}
-            </div>
+            </button>
           )
         }
         return (

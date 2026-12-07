@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { getCurrentRoom } from '../api/rooms'
 import type { RoomDto } from '../api/types'
 import { connectRoom, type RoomConnection, type RoomConnectionState } from './roomConnection'
+import { lastStrokeIdOf, removeStrokes, upsertStroke, type RoomStroke } from './strokes'
 
 /**
  * ルームにいる間の、共有の状態（席の一覧・接続の様子・ほかの人が押した位置）と、サーバーの知らせの受け口。
@@ -19,6 +20,14 @@ export type RoomContextValue = {
   connectionState: RoomConnectionState
   /** ほかの人が最後に押した位置（メンバー → 位置）。 */
   pins: Readonly<Record<string, RoomPin>>
+  /** マップに引かれている線（全員ぶん。描いた順）。 */
+  strokes: readonly RoomStroke[]
+  /** 自分の線を置く（描いている途中も、同じ ID で呼び直す）。手元に出して、ほかの人へ流す。 */
+  drawStroke: (stroke: RoomStroke) => void
+  /** 自分が最後に引いた線を消す。 */
+  undoStroke: (memberId: string) => void
+  /** 自分の線を全部消す。 */
+  clearStrokes: (memberId: string) => void
   /** 席の一覧を取り直す。 */
   refresh: () => Promise<RoomDto | null>
   /** 手元の席の一覧を入れ替える（自分の操作の応答を、知らせを待たずに出す）。 */
@@ -34,6 +43,10 @@ const IDLE: RoomContextValue = {
   room: null,
   connectionState: 'disconnected',
   pins: {},
+  strokes: [],
+  drawStroke: () => {},
+  undoStroke: () => {},
+  clearStrokes: () => {},
   refresh: async () => null,
   setRoom: () => {},
   sendPin: () => {},
@@ -61,6 +74,7 @@ export function RoomProvider({ accountId, active, onClosed, children }: Props) {
   const [room, setRoomState] = useState<RoomDto | null>(null)
   const [connectionState, setConnectionState] = useState<RoomConnectionState>('disconnected')
   const [pins, setPins] = useState<Record<string, RoomPin>>({})
+  const [strokes, setStrokes] = useState<readonly RoomStroke[]>([])
   const connectionRef = useRef<RoomConnection | null>(null)
   const listenersRef = useRef<Record<RoomSignal, Set<(lastSequence?: number) => void>>>({
     run: new Set(),
@@ -106,6 +120,9 @@ export function RoomProvider({ accountId, active, onClosed, children }: Props) {
       onBattleChanged: lastSequence => { listeners.battle.forEach(listener => listener(lastSequence)) },
       onPinned: (memberId, screen, x, y) =>
         setPins(previous => ({ ...previous, [memberId]: { screen, x, y, at: Date.now() } })),
+      onDrawn: stroke => setStrokes(previous => upsertStroke(previous, stroke)),
+      onStrokesRemoved: (_memberId, strokeIds) => setStrokes(previous => removeStrokes(previous, strokeIds)),
+      onStrokes: setStrokes,
       onRoomClosed: reason => close(reason),
       onConnectionState: setConnectionState,
     })
@@ -115,6 +132,7 @@ export function RoomProvider({ accountId, active, onClosed, children }: Props) {
       void connection.stop()
       setRoomState(null)
       setPins({})
+      setStrokes([])
       setConnectionState('disconnected')
     }
   }, [accountId, active, close, refresh])
@@ -123,6 +141,22 @@ export function RoomProvider({ accountId, active, onClosed, children }: Props) {
     room,
     connectionState,
     pins,
+    strokes,
+    drawStroke: stroke => {
+      setStrokes(previous => upsertStroke(previous, stroke))
+      connectionRef.current?.draw(stroke)
+    },
+    undoStroke: memberId => {
+      setStrokes(previous => {
+        const id = lastStrokeIdOf(previous, memberId)
+        return id === null ? previous : removeStrokes(previous, [id])
+      })
+      connectionRef.current?.undoStroke()
+    },
+    clearStrokes: memberId => {
+      setStrokes(previous => previous.filter(stroke => stroke.memberId !== memberId))
+      connectionRef.current?.clearStrokes()
+    },
     refresh,
     setRoom: setRoomState,
     sendPin: (screen, x, y) => connectionRef.current?.pin(screen, x, y),
@@ -132,7 +166,7 @@ export function RoomProvider({ accountId, active, onClosed, children }: Props) {
       listeners.add(listener)
       return () => { listeners.delete(listener) }
     },
-  }), [connectionState, pins, refresh, room])
+  }), [connectionState, pins, refresh, room, strokes])
 
   return <RoomContext.Provider value={active ? value : IDLE}>{children}</RoomContext.Provider>
 }

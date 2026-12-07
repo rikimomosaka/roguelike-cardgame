@@ -255,4 +255,91 @@ public sealed class RoomServiceTests : IDisposable
         // 席が空いたので、新しいルームを作れる。
         Assert.Equal(RoomPhase.Lobby, rooms.Create("ann").Phase);
     }
+
+    // ---- マップに引く線 ----
+
+    private static double[] Line(params double[] values) => values;
+
+    [Fact]
+    public void A_stroke_is_kept_per_room_and_redrawn_under_the_same_id()
+    {
+        var (rooms, room) = Lobby(NewService(), "guest");
+
+        Assert.NotNull(rooms.UpsertStroke(room.Code, "player:0", "a", 1, Line(0.1, 0.1, 0.2, 0.2)));
+        Assert.NotNull(rooms.UpsertStroke(room.Code, "player:1", "b", 1, Line(0.5, 0.5, 0.6, 0.6)));
+        // 描いている途中の線は、同じ ID で伸ばして送り直す。
+        var grown = rooms.UpsertStroke(room.Code, "player:0", "a", 1, Line(0.1, 0.1, 0.2, 0.2, 0.3, 0.3));
+
+        Assert.Equal(6, grown!.Points.Length);
+        var strokes = rooms.Strokes(room.Code);
+        Assert.Equal(new[] { "a", "b" }, strokes.Select(s => s.Id).ToArray());
+        Assert.Equal(6, strokes[0].Points.Length);
+        Assert.Equal("player:0", strokes[0].MemberId);
+    }
+
+    [Fact]
+    public void A_stroke_is_refused_when_malformed_or_when_it_reuses_another_members_id()
+    {
+        var (rooms, room) = Lobby(NewService(), "guest");
+        rooms.UpsertStroke(room.Code, "player:0", "a", 1, Line(0.1, 0.1, 0.2, 0.2));
+
+        Assert.Null(rooms.UpsertStroke(room.Code, "player:1", "a", 1, Line(0.5, 0.5, 0.6, 0.6)));
+        Assert.Null(rooms.UpsertStroke(room.Code, "player:1", "odd", 1, Line(0.5, 0.5, 0.6)));
+        Assert.Null(rooms.UpsertStroke(room.Code, "player:1", "one", 1, Line(0.5, 0.5)));
+        Assert.Null(rooms.UpsertStroke(room.Code, "player:1", "nan", 1, Line(0.5, double.NaN, 0.6, 0.6)));
+        Assert.Null(rooms.UpsertStroke(room.Code, "player:1", "", 1, Line(0.5, 0.5, 0.6, 0.6)));
+        Assert.Null(rooms.UpsertStroke(room.Code, "player:1", "big", 1, new double[RoomService.MaxStrokeValues + 2]));
+        Assert.Null(rooms.UpsertStroke("000000", "player:1", "x", 1, Line(0.5, 0.5, 0.6, 0.6)));
+
+        // 範囲の外は端に寄せる。
+        var clamped = rooms.UpsertStroke(room.Code, "player:1", "c", 1, Line(-5, 9, 0.5, 1.5));
+        Assert.Equal(new[] { -1d, 2d, 0.5, 1.5 }, clamped!.Points.ToArray());
+        Assert.Equal(2, rooms.Strokes(room.Code).Length);
+    }
+
+    [Fact]
+    public void Undo_removes_only_my_last_stroke_and_clear_removes_only_mine()
+    {
+        var (rooms, room) = Lobby(NewService(), "guest");
+        rooms.UpsertStroke(room.Code, "player:0", "a1", 1, Line(0.1, 0.1, 0.2, 0.2));
+        rooms.UpsertStroke(room.Code, "player:1", "b1", 1, Line(0.1, 0.1, 0.2, 0.2));
+        rooms.UpsertStroke(room.Code, "player:0", "a2", 1, Line(0.1, 0.1, 0.2, 0.2));
+        rooms.UpsertStroke(room.Code, "player:0", "a3", 1, Line(0.1, 0.1, 0.2, 0.2));
+
+        Assert.Equal("a3", rooms.UndoStroke(room.Code, "player:0"));
+        Assert.Equal(new[] { "a1", "b1", "a2" }, rooms.Strokes(room.Code).Select(s => s.Id).ToArray());
+
+        Assert.Equal(new[] { "a1", "a2" }, rooms.ClearStrokes(room.Code, "player:0").ToArray());
+        Assert.Equal(new[] { "b1" }, rooms.Strokes(room.Code).Select(s => s.Id).ToArray());
+        Assert.Null(rooms.UndoStroke(room.Code, "player:0"));
+    }
+
+    [Fact]
+    public void Strokes_of_an_earlier_act_are_dropped_and_each_member_keeps_a_limited_number()
+    {
+        var (rooms, room) = Lobby(NewService(), "guest");
+        for (int i = 0; i < RoomService.MaxStrokesPerMember + 3; i++)
+            rooms.UpsertStroke(room.Code, "player:0", "s" + i, 1, Line(0.1, 0.1, 0.2, 0.2));
+        rooms.UpsertStroke(room.Code, "player:1", "g", 1, Line(0.1, 0.1, 0.2, 0.2));
+
+        var kept = rooms.Strokes(room.Code).Where(s => s.MemberId == "player:0").ToArray();
+        Assert.Equal(RoomService.MaxStrokesPerMember, kept.Length);
+        Assert.Equal("s3", kept[0].Id);
+
+        // 次の層で描くと、前の層の線は全員ぶん消える。
+        rooms.UpsertStroke(room.Code, "player:1", "next", 2, Line(0.1, 0.1, 0.2, 0.2));
+        Assert.Equal(new[] { "next" }, rooms.Strokes(room.Code).Select(s => s.Id).ToArray());
+    }
+
+    [Fact]
+    public void Leaving_the_last_seat_forgets_the_rooms_strokes()
+    {
+        var rooms = NewService();
+        var room = rooms.Create("host");
+        rooms.UpsertStroke(room.Code, "player:0", "a", 1, Line(0.1, 0.1, 0.2, 0.2));
+
+        rooms.Leave("host");
+
+        Assert.Empty(rooms.Strokes(room.Code));
+    }
 }

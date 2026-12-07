@@ -5,7 +5,10 @@ import type { CharacterCatalog } from '../api/catalog'
 import { CardArtHeroProvider } from '../components/CardArtOwner'
 import { PartyBar } from '../party/PartyBar'
 import { useRoom } from '../room/RoomContext'
-import { TapPins, tapFraction } from '../room/TapPins'
+import { TapPins } from '../room/TapPins'
+import { MapDrawings } from '../room/MapDrawings'
+import { MemberInfo } from '../room/MemberInfo'
+import { appendPoint, newStrokeId, strokeFraction, type RoomStroke } from '../room/strokes'
 import {
   destinationVotesByNode,
   formatSecondsLeft,
@@ -175,6 +178,8 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   const snap = useMemo(
     () => projectSnapshotToMember(rawSnap, viewedMemberId), [rawSnap, viewedMemberId])
   // このマスで、報酬の画面を閉じた（見終わった）メンバー。次のマスへ進むと空に戻す。
+  // ルームのラン: 様子を見ているメンバー（左の一覧を押すと開く）。
+  const [inspectedMemberId, setInspectedMemberId] = useState<string | null>(null)
   const [rewardSeenBy, setRewardSeenBy] = useState<ReadonlySet<string>>(() => new Set())
   const [characterNames, setCharacterNames] = useState<Record<string, string>>(
     () => characterNamesOf(peekCharacterCatalog()))
@@ -272,10 +277,29 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     setPan(current => clampPan(current, value))
   }, [clampPan])
 
+  // ---- ルームのラン: マップに線を引く（右ボタンを押したまま動かす。ペンを入れている間は左ボタン・指でも） ----
+  const [penOn, setPenOn] = useState(false)
+  const drawingRef = useRef<RoomStroke | null>(null)
+  const drawPoint = (stage: HTMLElement, clientX: number, clientY: number) => {
+    const inner = stage.querySelector('.map-screen__inner')
+    return inner ? strokeFraction(inner.getBoundingClientRect(), clientX, clientY) : null
+  }
+
   function onStagePointerDown(e: ReactPointerEvent<HTMLDivElement>) {
-    if (e.button !== 0) return
     const target = e.target as HTMLElement
-    if (target.closest('.map-screen__node, .map-screen__controls')) return
+    if (roomRun && (e.button === 2 || (penOn && e.button === 0))) {
+      if (target.closest('.map-screen__controls, .map-screen__draw-tools')) return
+      const point = drawPoint(e.currentTarget, e.clientX, e.clientY)
+      if (!point) return
+      e.preventDefault()
+      drawingRef.current = {
+        id: newStrokeId(), memberId: viewedMemberId, act: rawSnap.run.currentAct, points: [point.x, point.y],
+      }
+      e.currentTarget.setPointerCapture?.(e.pointerId)
+      return
+    }
+    if (e.button !== 0) return
+    if (target.closest('.map-screen__node, .map-screen__controls, .map-screen__draw-tools')) return
     dragRef.current = {
       startX: e.clientX,
       startY: e.clientY,
@@ -287,6 +311,16 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   }
 
   function onStagePointerMove(e: ReactPointerEvent<HTMLDivElement>) {
+    const drawing = drawingRef.current
+    if (drawing) {
+      const point = drawPoint(e.currentTarget, e.clientX, e.clientY)
+      const points = point ? appendPoint(drawing.points, point.x, point.y, MIN_STROKE_STEP) : null
+      if (!points) return
+      // 描いている途中も、同じ ID で伸ばして流す（ほかの人の画面でも、引いている所が見える）。
+      drawingRef.current = { ...drawing, points }
+      roomHub.drawStroke(drawingRef.current)
+      return
+    }
     const d = dragRef.current
     if (!d) return
     const dx = e.clientX - d.startX
@@ -296,9 +330,10 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   }
 
   function onStagePointerUp(e: ReactPointerEvent<HTMLDivElement>) {
+    drawingRef.current = null
     dragRef.current = null
     setDragging(false)
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId)
     }
   }
@@ -1100,6 +1135,10 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   const partyTodo = isParty ? membersNeedingAction(rawSnap.run, rewardSeenBy) : []
   // ---- ルームのランの表示 ----
   const roomSeats = rawSnap.run.room?.seats ?? []
+  const characterOfSeat = (memberId: string) => findMember(rawSnap.run, memberId)?.characterId
+  const inspectedMember = roomRun && inspectedMemberId ? findMember(rawSnap.run, inspectedMemberId) : undefined
+  const hasMyStroke = roomRun && roomHub.strokes.some(
+    stroke => stroke.memberId === viewedMemberId && stroke.act === rawSnap.run.currentAct)
   const nameOfSeat = (memberId: string) => seatName(rawSnap.run, memberId)
   const colorOfSeat = (memberId: string) => seatColor(rawSnap.run, memberId)
   const nodeVotes = roomRun ? destinationVotesByNode(rawSnap.run) : null
@@ -1145,6 +1184,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
               seatNames: Object.fromEntries(roomSeats.map(seat => [seat.memberId, seat.accountId])),
               disconnected: roomSeats.filter(seat => !seat.connected).map(seat => seat.memberId),
               colors: Object.fromEntries(roomSeats.map(seat => [seat.memberId, colorOfSeat(seat.memberId)])),
+              onInspect: setInspectedMemberId,
             } : undefined}
           />
         )}
@@ -1181,18 +1221,56 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
         <div
           className="map-screen__stage"
           ref={stageRef}
+          onContextMenu={roomRun ? (event) => event.preventDefault() : undefined}
           onPointerDownCapture={roomRun ? (event) => {
             // 押した位置を、ほかの人へ流す（地図の中の位置。相手の拡大・移動が違っても同じ場所に出る）。
+            // 線を引く時（右ボタン・ペン）と、道具のボタンを押した時は流さない。
+            if (event.button !== 0 || penOn
+              || (event.target as HTMLElement).closest('.map-screen__controls, .map-screen__draw-tools')) return
             const inner = event.currentTarget.querySelector('.map-screen__inner')
-            const point = inner ? tapFraction(inner, event.clientX, event.clientY) : null
+            // 地図の層の外（下の余白など）を押しても出す。
+            const point = inner ? strokeFraction(inner.getBoundingClientRect(), event.clientX, event.clientY) : null
             if (point) roomHub.sendPin('map', point.x, point.y)
           } : undefined}
           onPointerDown={onStagePointerDown}
           onPointerMove={onStagePointerMove}
           onPointerUp={onStagePointerUp}
           onPointerCancel={onStagePointerUp}
-          style={{ cursor: dragging ? 'grabbing' : 'grab' }}
+          style={{ cursor: penOn ? 'crosshair' : dragging ? 'grabbing' : 'grab', touchAction: penOn ? 'none' : undefined }}
         >
+          {roomRun && (
+            <div className="map-screen__draw-tools" role="group" aria-label="線を引く道具">
+              <button
+                type="button"
+                className={penOn ? 'is-on' : undefined}
+                aria-label="ペン"
+                aria-pressed={penOn}
+                title="ペン（入れている間は、左ボタン・指でなぞって線を引く。右ボタンを押したまま動かせば、いつでも引ける）"
+                style={{ color: colorOfSeat(viewedMemberId) }}
+                onClick={() => setPenOn(on => !on)}
+              >
+                ✎
+              </button>
+              <button
+                type="button"
+                aria-label="線をひとつ戻す"
+                title="自分が最後に引いた線を消す"
+                disabled={!hasMyStroke}
+                onClick={() => roomHub.undoStroke(viewedMemberId)}
+              >
+                戻す
+              </button>
+              <button
+                type="button"
+                aria-label="自分の線を全て削除"
+                title="自分の線を全て消す"
+                disabled={!hasMyStroke}
+                onClick={() => roomHub.clearStrokes(viewedMemberId)}
+              >
+                全消
+              </button>
+            </div>
+          )}
           <div className="map-screen__controls" aria-label="マップ表示操作">
             <button type="button" onClick={() => setZoomClamped(zoom + 0.2)} aria-label="拡大">＋</button>
             <output aria-label="ズーム率">{Math.round(zoom * 100)}%</output>
@@ -1395,12 +1473,16 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
               )
             })}
             {roomRun && (
+              <MapDrawings strokes={roomHub.strokes} act={rawSnap.run.currentAct} colorOf={colorOfSeat} />
+            )}
+            {roomRun && (
               <TapPins
                 screen="map"
                 pins={roomHub.pins}
                 selfId={viewedMemberId}
                 nameOf={nameOfSeat}
                 colorOf={colorOfSeat}
+                characterOf={characterOfSeat}
               />
             )}
           </div>
@@ -1508,6 +1590,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
                 selfId={viewedMemberId}
                 nameOf={nameOfSeat}
                 colorOf={colorOfSeat}
+                characterOf={characterOfSeat}
               />
             ) : undefined}
             onChoose={handleChooseEvent}
@@ -1517,6 +1600,17 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
             relicNames={relicNames}
             relicEffectTexts={relicEffectTexts}
             relicFlavors={relicFlavors}
+          />
+        )}
+
+        {inspectedMember && (
+          <MemberInfo
+            member={inspectedMember}
+            seatName={nameOfSeat(inspectedMember.memberId)}
+            characterName={characterNames[inspectedMember.characterId] ?? inspectedMember.characterId}
+            color={colorOfSeat(inspectedMember.memberId)}
+            isSelf={inspectedMember.memberId === viewedMemberId}
+            onClose={() => setInspectedMemberId(null)}
           />
         )}
 
@@ -1554,6 +1648,9 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
       </CardArtHeroProvider>
   )
 }
+
+/** 線の点を足す最小の間隔（地図の層に対する割合）。細かすぎる点を送らない。 */
+const MIN_STROKE_STEP = 0.003
 
 function characterNamesOf(catalog: CharacterCatalog | null): Record<string, string> {
   return Object.fromEntries(Object.values(catalog ?? {}).map(character => [character.id, character.name]))

@@ -81,9 +81,40 @@
   color: #8fd18a;
 }
 
-/* ルームのラン: 押せない表示だけの枠。 */
-.party-bar__member--readonly {
-  cursor: default;
+/* ルームのラン: 画面の左（ACT・FLOOR の札のすぐ下）に縦に並べる。押すと、その人の様子を見る窓が開く。 */
+.party-bar--room {
+  top: calc(var(--stage-vh, 1vh) * 17.8);
+  left: calc(var(--stage-vw, 1vw) * 0.95);
+  transform: none;
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(var(--stage-vh, 1vh) * 0.6);
+  /* 地図の拡大・移動の道具（z 12）より上、窓（イベントなど）より下。 */
+  z-index: 13;
+}
+
+.party-bar--room .party-bar__member {
+  min-width: calc(var(--stage-vw, 1vw) * 13);
+  padding: calc(var(--stage-vh, 1vh) * 0.4) calc(var(--stage-vw, 1vw) * 0.6);
+  border-width: 3px;
+  text-align: left;
+}
+
+.party-bar--room .party-bar__member.is-viewed {
+  transform: none;
+}
+
+.party-bar--room .party-bar__member:hover {
+  filter: brightness(1.25);
+}
+
+.party-bar--room .party-bar__portrait {
+  width: calc(var(--stage-vh, 1vh) * 4.4);
+  height: calc(var(--stage-vh, 1vh) * 4.4);
+}
+
+.party-bar--room .party-bar__mark {
+  margin-left: auto;
 }
 
 .party-bar__member--readonly .party-bar__name {

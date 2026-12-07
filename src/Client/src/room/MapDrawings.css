@@ -1,0 +1,21 @@
+/* マップに引いた線。地図の層（拡大・移動する）いっぱいに重ね、操作は通す。 */
+.map-drawings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.map-drawings polyline {
+  fill: none;
+  /* 層が縦に伸びていても、線の太さは画面の上で同じにする。 */
+  vector-effect: non-scaling-stroke;
+  stroke-width: 4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
+}

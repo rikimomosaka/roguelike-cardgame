@@ -12,6 +12,7 @@ const fake = vi.hoisted(() => ({
   start: vi.fn(async () => {}),
   stop: vi.fn(async () => {}),
   send: vi.fn(async () => {}),
+  invoke: vi.fn(async (): Promise<unknown> => []),
   state: 'Connected',
 }))
 
@@ -33,6 +34,7 @@ vi.mock('@microsoft/signalr', () => {
         start: fake.start,
         stop: fake.stop,
         send: fake.send,
+        invoke: fake.invoke,
         get state() { return fake.state },
       }
     }
@@ -51,6 +53,8 @@ describe('connectRoom', () => {
     fake.handlers.clear()
     fake.start.mockClear()
     fake.send.mockClear()
+    fake.invoke.mockReset()
+    fake.invoke.mockResolvedValue([])
     localStorage.clear()
   })
 
@@ -94,5 +98,36 @@ describe('connectRoom', () => {
     await vi.waitFor(() => expect(fake.start).toHaveBeenCalled())
     connection.pin('map', 0.1, 0.2)
     expect(fake.send).toHaveBeenCalledWith('Pin', 'map', 0.1, 0.2)
+  })
+
+  it('線: つないだ時・つなぎ直した時に残っている線を取り、ほかの人の線・消した知らせを渡す', async () => {
+    const kept = [{ id: 'a', memberId: 'player:1', act: 1, points: [0.1, 0.1, 0.2, 0.2] }]
+    fake.invoke.mockResolvedValue(kept)
+    const onStrokes = vi.fn()
+    const onDrawn = vi.fn()
+    const onStrokesRemoved = vi.fn()
+    connectRoom('alice', { onStrokes, onDrawn, onStrokesRemoved })
+    await vi.waitFor(() => expect(onStrokes).toHaveBeenCalledWith(kept))
+    expect(fake.invoke).toHaveBeenCalledWith('Strokes')
+
+    fake.onreconnected?.()
+    await vi.waitFor(() => expect(onStrokes).toHaveBeenCalledTimes(2))
+
+    fake.handlers.get('Drawn')?.('player:1', 'b', 1, [0.3, 0.3, 0.4, 0.4])
+    fake.handlers.get('StrokesRemoved')?.('player:1', ['a'])
+    expect(onDrawn).toHaveBeenCalledWith({ id: 'b', memberId: 'player:1', act: 1, points: [0.3, 0.3, 0.4, 0.4] })
+    expect(onStrokesRemoved).toHaveBeenCalledWith('player:1', ['a'])
+  })
+
+  it('線: 引く・ひとつ戻す・全部消すを送る', async () => {
+    const connection = connectRoom('alice', {})
+    await vi.waitFor(() => expect(fake.start).toHaveBeenCalled())
+    connection.draw({ id: 's1', memberId: 'player:0', act: 2, points: [0.1, 0.2, 0.3, 0.4] })
+    connection.undoStroke()
+    connection.clearStrokes()
+
+    expect(fake.send).toHaveBeenCalledWith('Draw', 's1', 2, [0.1, 0.2, 0.3, 0.4])
+    expect(fake.send).toHaveBeenCalledWith('UndoStroke')
+    expect(fake.send).toHaveBeenCalledWith('ClearStrokes')
   })
 })

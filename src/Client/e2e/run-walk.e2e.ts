@@ -162,10 +162,10 @@ function createWalker(page: Page, tag: string, roomSeatName: string | null = nul
     } else if (await visible(page, '[data-start-entry="true"]')) {
       await mark('map-start')
       await page.locator('[data-start-entry="true"]').click({ force: true, timeout: 1500 }).catch(() => {})
-    } else if (await visible(page, '.party-bar__member--todo:not(.is-viewed)')) {
+    } else if (await visible(page, '.party-bar:not(.party-bar--room) .party-bar__member--todo:not(.is-viewed)')) {
       // パーティ: まだ選んでいないメンバーが残っていて進めない時は、その人に替える。
       await mark('party-switch')
-      await page.locator('.party-bar__member--todo:not(.is-viewed)').first().click(SHORT).catch(() => {})
+      await page.locator('.party-bar:not(.party-bar--room) .party-bar__member--todo:not(.is-viewed)').first().click(SHORT).catch(() => {})
     } else {
       acted = false
     }

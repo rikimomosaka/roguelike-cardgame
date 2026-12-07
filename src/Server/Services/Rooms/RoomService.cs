@@ -30,6 +30,16 @@ public sealed class RoomService
     private readonly HashSet<string> _starting = new(StringComparer.Ordinal);
     // 行き先の票（ルーム番号 → メンバー → マス）。メモリだけ（サーバーを再起動したら入れ直す）。
     private readonly Dictionary<string, Dictionary<string, int>> _votes = new(StringComparer.Ordinal);
+    // マップに引いた線（ルーム番号 → 描いた順）。メモリだけ。
+    private readonly Dictionary<string, List<RoomStroke>> _strokes = new(StringComparer.Ordinal);
+    /// <summary>線 1 本の数値の上限（x, y で 2 つ。点にして 512）。</summary>
+    public const int MaxStrokeValues = 1024;
+    /// <summary>1 人が残せる線の本数。越えたら古い物から消す。</summary>
+    public const int MaxStrokesPerMember = 60;
+    private const int MaxStrokeIdLength = 48;
+    // 点の範囲。地図の層の中は 0〜1。層の外（余白）にも引けるように、少し外まで許す。
+    private const double StrokeMin = -1d;
+    private const double StrokeMax = 2d;
     private readonly RoomOptions _options;
     private readonly string _dir;
     private readonly Func<DataCatalog> _catalog;
@@ -312,6 +322,72 @@ public sealed class RoomService
         lock (_gate) _votes.Remove(code ?? string.Empty);
     }
 
+    /// <summary>ルームに残っている線（描いた順）。</summary>
+    public ImmutableArray<RoomStroke> Strokes(string code)
+    {
+        lock (_gate)
+        {
+            return _strokes.TryGetValue(code ?? string.Empty, out var strokes)
+                ? strokes.ToImmutableArray()
+                : ImmutableArray<RoomStroke>.Empty;
+        }
+    }
+
+    /// <summary>
+    /// 線を置く。同じ ID の自分の線があれば置き換える（描いている途中の線を伸ばして送り直す）。
+    /// 形のおかしい物・ほかの人の ID は断る（null）。違う層の線は、置いた時に全員ぶん消える。
+    /// </summary>
+    public RoomStroke? UpsertStroke(string code, string memberId, string strokeId, int act, IReadOnlyList<double>? points)
+    {
+        if (string.IsNullOrWhiteSpace(strokeId) || strokeId.Length > MaxStrokeIdLength
+            || points is null || points.Count < 4 || points.Count % 2 != 0 || points.Count > MaxStrokeValues
+            || points.Any(value => double.IsNaN(value) || double.IsInfinity(value)))
+            return null;
+        var stroke = new RoomStroke(
+            strokeId, memberId, act, points.Select(value => Math.Clamp(value, StrokeMin, StrokeMax)).ToImmutableArray());
+        lock (_gate)
+        {
+            if (!_rooms.ContainsKey(code ?? string.Empty)) return null;
+            if (!_strokes.TryGetValue(code!, out var strokes)) _strokes[code!] = strokes = new List<RoomStroke>();
+            int index = strokes.FindIndex(existing => existing.Id == strokeId);
+            if (index >= 0 && strokes[index].MemberId != memberId) return null;
+            strokes.RemoveAll(existing => existing.Act != act);
+            index = strokes.FindIndex(existing => existing.Id == strokeId);
+            if (index >= 0) strokes[index] = stroke;
+            else strokes.Add(stroke);
+            int extra = strokes.Count(existing => existing.MemberId == memberId) - MaxStrokesPerMember;
+            for (; extra > 0; extra--)
+                strokes.RemoveAt(strokes.FindIndex(existing => existing.MemberId == memberId));
+            return stroke;
+        }
+    }
+
+    /// <summary>自分が最後に引いた線を 1 本消す。消した線の ID（無ければ null）。</summary>
+    public string? UndoStroke(string code, string memberId)
+    {
+        lock (_gate)
+        {
+            if (!_strokes.TryGetValue(code ?? string.Empty, out var strokes)) return null;
+            int index = strokes.FindLastIndex(existing => existing.MemberId == memberId);
+            if (index < 0) return null;
+            string id = strokes[index].Id;
+            strokes.RemoveAt(index);
+            return id;
+        }
+    }
+
+    /// <summary>自分の線を全部消す。消した線の ID。</summary>
+    public ImmutableArray<string> ClearStrokes(string code, string memberId)
+    {
+        lock (_gate)
+        {
+            if (!_strokes.TryGetValue(code ?? string.Empty, out var strokes)) return ImmutableArray<string>.Empty;
+            var ids = strokes.Where(existing => existing.MemberId == memberId).Select(existing => existing.Id).ToImmutableArray();
+            strokes.RemoveAll(existing => existing.MemberId == memberId);
+            return ids;
+        }
+    }
+
     /// <summary>メモリのルームを全部忘れる（テスト用。ファイルは消さない）。</summary>
     public void Clear()
     {
@@ -376,6 +452,7 @@ public sealed class RoomService
     {
         _rooms.Remove(code);
         _votes.Remove(code);
+        _strokes.Remove(code);
         string path = PathFor(code);
         if (File.Exists(path)) File.Delete(path);
     }

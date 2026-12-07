@@ -28,7 +28,7 @@ dotnet test
   小文字の `c:\...` を作業ディレクトリにすると vitest が二重ロードされ、全ファイルが
   `Cannot read properties of undefined (reading 'config')` で失敗する（コードの問題ではない）。
 - push・pull request のたびに GitHub Actions（`.github/workflows/ci.yml`）が、dotnet の全テストとクライアントの型チェック・lint・vitest・本番ビルドを流す（2026-12-05〜）。
-  lint はエラー 0 を保つ。E2E（`npx playwright test`、43 本）は CI では試験運用中で、落ちても全体は失敗にならない。画面を変えたら手元でも流す（2026-12-05 に全て通る状態へ直した）。
+  lint はエラー 0 を保つ。E2E（`npx playwright test`、44 本）は CI では試験運用中で、落ちても全体は失敗にならない。画面を変えたら手元でも流す（2026-12-05 に全て通る状態へ直した）。
   E2E で動きの量を変える時は `src/Client/e2e/motion.ts` を使う（動きの量はゲーム内の設定だけで決まり、`page.emulateMedia({ reducedMotion })` では変わらない）。
 - ランを最初から結果画面まで自動で歩く確認（2026-12-06〜）: `RCG_WALK=all npx playwright test run-walk`（ストライカー 3 人。名前を書けば 1 人。1 人 10 分ほど掛かるので、ふだんの E2E と CI では飛ばす）。
   戦闘・報酬・イベント・休憩・商人・マップを通して、画面のエラー・サーバーの 5xx・進めなくなる所を探す。大きな変更の後に流す。
@@ -134,6 +134,8 @@ roguelike-cardgame/
   ルームのランはホストの別枠（`{ホスト}~room`）に保存し、画面はランの API に `X-Run-Slot: room` を付ける。メンバーはサーバーが席で決める（`?memberId=` は見ない）。
   通信は SignalR（`/hubs/room`）で、「変わった」の合図だけを流して画面が取り直す（`RoomChanged`・`RunChanged`・`BattleChanged`・`Pinned`・`RoomClosed`）。
   戦闘は自分の席のキャラに固定で、ほかの人の行動は行動の記録を取って流す（`battleScreen/roomBattle.ts`）。ほかの人のカード・ポーションが自分のキャラに効いたら「○○ の「△△」を受けた」をすぐ出す。
+  マップでは、押した位置がキャラの顔のピンで伝わり、右ボタンを押したまま動かすと自分の席の色で線を引ける（ルートの相談用。「ペン」で左ボタン・指でも。2026-12-08〜）。
+  メンバーの一覧は画面の左に縦に並び、押すとその人のデッキ・レリック・ポーションが見られる。
   切断・放置したゲストは CPU が代わり（`Rooms:DisconnectGraceSeconds`・`IdleSeconds`）、戻れば自分の操作に戻る。ホストが `HostGraceSeconds` 戻らないとランは終わる（見張りは `RoomWatchdog`）。
   確認は `npx playwright test room-run`（2 つのブラウザ）、通しは `RCG_WALK=room npx playwright test run-walk`。画面の部品は `src/Client/src/room/`。
   決定済み（2026-12-06）: 全員が同じ次のマスを押して待機したら進む／イベントは各自が選び一斉に確定／マップに効く物は誰か 1 人が起こせば全員に起きる／

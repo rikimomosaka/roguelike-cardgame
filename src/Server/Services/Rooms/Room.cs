@@ -17,6 +17,11 @@ public sealed record RoomSeat(string MemberId, string AccountId, string? Charact
 /// </summary>
 public sealed record Room(string Code, string HostAccountId, RoomPhase Phase, ImmutableArray<RoomSeat> Seats);
 
+/// <summary>
+/// マップに引いた線 1 本（2026-12-08〜）。点は地図の層の左上からの割合（層の中は 0〜1、外は −1〜2 まで）を x, y, x, y… と並べた物。メモリだけに持つ。
+/// </summary>
+public sealed record RoomStroke(string Id, string MemberId, int Act, ImmutableArray<double> Points);
+
 /// <summary>ルームの操作を断る時の例外。<see cref="StatusCode"/> をそのまま HTTP の応答にする。</summary>
 public sealed class RoomException(int statusCode, string message) : Exception(message)
 {

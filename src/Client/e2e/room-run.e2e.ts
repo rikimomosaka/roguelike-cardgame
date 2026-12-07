@@ -25,6 +25,83 @@ async function startRoomRun(browser: Browser, tag: string): Promise<{ host: Seat
   return room
 }
 
+test('the map: face pins, lines drawn for each other, and a look at a teammate', async ({ browser }) => {
+  const { host, guest } = await startRoomRun(browser, 'draw')
+
+  // ---- メンバーは左に縦に並ぶ（ACT・FLOOR の札の下） ----
+  for (const seat of [host, guest]) {
+    const bar = seat.page.locator('.party-bar--room')
+    await expect(bar.getByRole('button')).toHaveCount(2)
+    const boxes = await bar.getByRole('button').evaluateAll(els => els.map(el => el.getBoundingClientRect()))
+    expect(boxes[1].top).toBeGreaterThan(boxes[0].bottom - 1)
+    expect(Math.abs(boxes[1].left - boxes[0].left)).toBeLessThan(2)
+    const badge = await seat.page.locator('.map-screen__act-badge').boundingBox()
+    expect(boxes[0].top).toBeGreaterThan(badge!.y + badge!.height - 1)
+  }
+
+  // ---- ピン: ホストが地図を押すと、ゲストの画面に、ホストのキャラの顔と名前が出る ----
+  const stageBox = (await host.page.locator('.map-screen__stage').boundingBox())!
+  const at = (fx: number, fy: number) => ({ x: stageBox.x + stageBox.width * fx, y: stageBox.y + stageBox.height * fy })
+  await host.page.mouse.click(at(0.7, 0.8).x, at(0.7, 0.8).y)
+  const pin = guest.page.getByTestId('tap-pin-player:0')
+  await expect(pin).toBeVisible()
+  await expect(pin).toContainText(host.accountId)
+  await expect(pin.locator('img')).toHaveJSProperty('complete', true)
+  expect(await pin.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+
+  // ---- 線: 右ボタンを押したまま動かすと、自分にも相手にも出る ----
+  const drag = async (page: Page, button: 'left' | 'right', from: [number, number], to: [number, number]) => {
+    await page.mouse.move(at(...from).x, at(...from).y)
+    await page.mouse.down({ button })
+    await page.mouse.move(at((from[0] + to[0]) / 2, (from[1] + to[1]) / 2).x, at(0, (from[1] + to[1]) / 2).y, { steps: 4 })
+    await page.mouse.move(at(...to).x, at(...to).y, { steps: 4 })
+    await page.mouse.up({ button })
+  }
+  await drag(host.page, 'right', [0.55, 0.55], [0.8, 0.7])
+  await expect(host.page.locator('.map-drawings polyline[data-member="player:0"]')).toHaveCount(1)
+  await expect(guest.page.locator('.map-drawings polyline[data-member="player:0"]')).toHaveCount(1)
+  // ゲストはペンを入れて、左ボタンで引く。色は席ごとに違う。
+  await guest.page.getByRole('button', { name: 'ペン' }).click()
+  await drag(guest.page, 'left', [0.6, 0.75], [0.85, 0.6])
+  await drag(guest.page, 'left', [0.6, 0.85], [0.85, 0.8])
+  await guest.page.getByRole('button', { name: 'ペン' }).click()
+  const guestLines = host.page.locator('.map-drawings polyline[data-member="player:1"]')
+  await expect(guestLines).toHaveCount(2)
+  expect(await guestLines.first().getAttribute('stroke'))
+    .not.toBe(await host.page.locator('.map-drawings polyline[data-member="player:0"]').getAttribute('stroke'))
+  await host.page.screenshot({ path: 'test-results/room-draw-host.png' })
+  await guest.page.screenshot({ path: 'test-results/room-draw-guest.png' })
+
+  // ひとつ戻る → 全て削除（自分の線だけ）。
+  await guest.page.getByRole('button', { name: '線をひとつ戻す' }).click()
+  await expect(guestLines).toHaveCount(1)
+  await guest.page.getByRole('button', { name: '自分の線を全て削除' }).click()
+  await expect(guestLines).toHaveCount(0)
+  await expect(host.page.locator('.map-drawings polyline')).toHaveCount(1)
+  await expect(guest.page.getByRole('button', { name: '線をひとつ戻す' })).toBeDisabled()
+
+  // ---- 味方の様子: 左の一覧を押すと、デッキ・レリック・ポーションが見られる ----
+  await guest.page.locator('.party-bar--room').getByRole('button', { name: new RegExp(host.accountId) }).click()
+  const info = guest.page.getByRole('dialog', { name: new RegExp(host.accountId) })
+  await expect(info).toBeVisible()
+  await expect(info.getByRole('list', { name: /^デッキ/ }).locator('.card').first()).toBeVisible()
+  await expect(info.getByRole('list', { name: /^レリック/ }).getByRole('listitem')).toHaveCount(1)
+  await guest.page.screenshot({ path: 'test-results/room-member-info.png' })
+  await info.getByRole('button', { name: '閉じる' }).click()
+  await expect(info).toBeHidden()
+
+  // ---- 入り直しても、残っている線が出る ----
+  expectClean(host, guest)
+  await guest.context.close()
+  const back = await reopenSeat(browser, guest)
+  await back.page.getByRole('button', { name: 'ルームに戻る' }).click()
+  await expect(back.page.locator('.map-drawings polyline[data-member="player:0"]')).toHaveCount(1, { timeout: 20_000 })
+
+  expectClean(host, back)
+  await host.context.close()
+  await back.context.close()
+})
+
 test('two accounts: lobby, relics, a destination vote, a battle with one hero each, and rewards', async ({ browser }) => {
   const { host, guest } = await startRoomRun(browser, 'room')
   await host.page.screenshot({ path: 'test-results/room-map-host.png' })

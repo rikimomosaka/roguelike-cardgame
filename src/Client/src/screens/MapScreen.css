@@ -105,6 +105,43 @@ main.map-screen {
 .map-screen__controls button:hover,
 .map-screen__controls button:focus-visible { border-color: var(--gold); color: var(--gold-soft); }
 
+/* ルームのラン: 線を引く道具（ペン・ひとつ戻る・全て削除）。拡大の道具のすぐ下。 */
+.map-screen__draw-tools {
+  position: absolute;
+  top: 58px;
+  right: 12px;
+  z-index: 12;
+  display: grid;
+  grid-template-columns: 34px 48px 48px;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--border-mid);
+  background: rgba(10, 6, 4, 0.88);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
+}
+
+.map-screen__draw-tools button {
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+  border: 1px solid var(--border-dark);
+  background: rgba(33, 21, 12, 0.92);
+  color: var(--fg);
+  font-family: var(--font-label);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.map-screen__draw-tools button:first-child { font-size: 17px; }
+.map-screen__draw-tools button:hover:not(:disabled),
+.map-screen__draw-tools button:focus-visible { border-color: var(--gold); }
+.map-screen__draw-tools button:disabled { opacity: 0.45; cursor: default; }
+.map-screen__draw-tools button.is-on {
+  border-color: currentColor;
+  background: rgba(70, 52, 24, 0.95);
+  box-shadow: 0 0 6px currentColor;
+}
+
 /* ---------- Act badge (top-left) ---------- */
 .map-screen__act-badge {
   position: absolute;

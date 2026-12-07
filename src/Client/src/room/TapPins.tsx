@@ -1,3 +1,5 @@
+import { portraitHd } from '../presentation/assets'
+import { DEFAULT_CHARACTER_PORTRAIT, resolveCharacterPortrait } from '../presentation/playableCharacterVisuals'
 import type { RoomPin } from './RoomContext'
 import './TapPins.css'
 
@@ -10,40 +12,48 @@ type Props = {
   selfId: string
   nameOf: (memberId: string) => string
   colorOf: (memberId: string) => string
+  /** その人が使っているキャラクター（ピンの顔にする）。 */
+  characterOf: (memberId: string) => string | null | undefined
 }
 
 /**
- * ほかの人が最後に押した位置の、小さなピン。同じ人が次に押すまで残る。操作は邪魔しない（押せない）。
- * 置き場所（position: relative の枠）いっぱいに重ねて使う。
+ * ほかの人が最後に押した位置のピン: 使っているキャラの顔を、席の色の枠で出し、横に名前を添える。
+ * 同じ人が次に押すまで残る。操作は邪魔しない（押せない）。置き場所（position: relative の枠）いっぱいに重ねて使う。
  */
-export function TapPins({ screen, pins, selfId, nameOf, colorOf }: Props) {
+export function TapPins({ screen, pins, selfId, nameOf, colorOf, characterOf }: Props) {
   const shown = Object.entries(pins).filter(([memberId, pin]) => memberId !== selfId && pin.screen === screen)
   if (shown.length === 0) return null
   return (
     <div className="tap-pins" aria-hidden="true">
-      {shown.map(([memberId, pin]) => (
-        <span
-          // 押し直したら、出る時の動きをもう一度やる。
-          key={`${memberId}:${pin.at}`}
-          className="tap-pin"
-          data-testid={`tap-pin-${memberId}`}
-          style={{ left: `${pin.x * 100}%`, top: `${pin.y * 100}%`, color: colorOf(memberId) }}
-        >
-          <span className="tap-pin__dot" />
-          <span className="tap-pin__name">{nameOf(memberId)}</span>
-        </span>
-      ))}
+      {shown.map(([memberId, pin]) => {
+        const characterId = characterOf(memberId)
+        const portrait = portraitHd(characterId)
+        const color = colorOf(memberId)
+        return (
+          <span
+            // 押し直したら、出る時の動きをもう一度やる。
+            key={`${memberId}:${pin.at}`}
+            className="tap-pin"
+            data-testid={`tap-pin-${memberId}`}
+            style={{ left: `${pin.x * 100}%`, top: `${pin.y * 100}%`, color }}
+          >
+            <span className="tap-pin__face" style={{ borderColor: color }}>
+              <img
+                src={portrait.src}
+                data-hd={portrait.hd ? '' : undefined}
+                alt=""
+                draggable={false}
+                onError={(event) => {
+                  event.currentTarget.onerror = null
+                  event.currentTarget.removeAttribute('data-hd')
+                  event.currentTarget.src = resolveCharacterPortrait(characterId) ?? DEFAULT_CHARACTER_PORTRAIT
+                }}
+              />
+            </span>
+            <span className="tap-pin__name">{nameOf(memberId)}</span>
+          </span>
+        )
+      })}
     </div>
   )
-}
-
-/** 押した位置を、枠の左上からの割合（0〜1）にする。枠の外なら null。 */
-// eslint-disable-next-line react-refresh/only-export-components
-export function tapFraction(frame: Element, clientX: number, clientY: number): { x: number; y: number } | null {
-  const rect = frame.getBoundingClientRect()
-  if (rect.width <= 0 || rect.height <= 0) return null
-  const x = (clientX - rect.left) / rect.width
-  const y = (clientY - rect.top) / rect.height
-  if (x < 0 || x > 1 || y < 0 || y > 1) return null
-  return { x, y }
 }

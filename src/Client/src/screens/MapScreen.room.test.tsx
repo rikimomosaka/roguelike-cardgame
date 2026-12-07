@@ -4,6 +4,7 @@ import { AccountProvider } from '../context/AccountContext'
 import { setActiveRunMember } from '../api/client'
 import type { EventInstanceDto, RewardStateDto, RunPartyMemberStateDto, RunSnapshotDto } from '../api/types'
 import type { RoomContextValue, RoomPin } from '../room/RoomContext'
+import type { RoomStroke } from '../room/strokes'
 import { MapScreen } from './MapScreen'
 
 vi.mock('./BattleScreen', () => ({
@@ -15,6 +16,10 @@ const roomHub = vi.hoisted(() => ({
   pins: {} as Record<string, { screen: string; x: number; y: number; at: number }>,
   sendPin: null as null | ((screen: string, x: number, y: number) => void),
   back: null as null | (() => void),
+  strokes: [] as { id: string; memberId: string; act: number; points: number[] }[],
+  drawStroke: null as null | ((stroke: { id: string; memberId: string; act: number; points: number[] }) => void),
+  undoStroke: null as null | ((memberId: string) => void),
+  clearStrokes: null as null | ((memberId: string) => void),
 }))
 
 vi.mock('../room/RoomContext', () => ({
@@ -22,6 +27,10 @@ vi.mock('../room/RoomContext', () => ({
     room: null,
     connectionState: 'connected',
     pins: roomHub.pins as Record<string, RoomPin>,
+    strokes: roomHub.strokes as RoomStroke[],
+    drawStroke: stroke => roomHub.drawStroke?.(stroke),
+    undoStroke: memberId => roomHub.undoStroke?.(memberId),
+    clearStrokes: memberId => roomHub.clearStrokes?.(memberId),
     refresh: async () => null,
     setRoom: () => {},
     sendPin: (...args) => roomHub.sendPin?.(...args),
@@ -129,10 +138,15 @@ describe('MapScreen: ルームのラン', () => {
     roomHub.pins = {}
     roomHub.sendPin = null
     roomHub.back = null
+    roomHub.strokes = []
+    roomHub.drawStroke = null
+    roomHub.undoStroke = null
+    roomHub.clearStrokes = null
   })
   afterEach(() => {
     setActiveRunMember(null)
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
   })
 
   it('ルームのランでは自分の席の中身を出し、帯を押しても替わらない', () => {
@@ -141,11 +155,48 @@ describe('MapScreen: ルームのラン', () => {
     expect(goldShown(22)).toBe(true)
     expect(goldShown(11)).toBe(false)
     const bar = screen.getByRole('group', { name: 'パーティ' })
-    expect(within(bar).queryAllByRole('button')).toHaveLength(0)
     // 席の名前（アカウント ID）と、自分の印。
     expect(within(bar).getByText('alice')).toBeInTheDocument()
     expect(within(bar).getByText('bob')).toBeInTheDocument()
     expect(within(bar).getByText('あなた')).toBeInTheDocument()
+    // 押しても、見るメンバーは替わらない（その人の情報が開くだけ）。
+    fireEvent.click(within(bar).getByRole('button', { name: /alice/ }))
+    expect(goldShown(22)).toBe(true)
+    expect(goldShown(11)).toBe(false)
+  })
+
+  it('メンバーは画面の左に縦に並び、席の色の枠が付く', () => {
+    renderMap(snapshot([member(0), member(1), member(2)]))
+
+    const bar = screen.getByRole('group', { name: 'パーティ' })
+    expect(bar).toHaveClass('party-bar--room')
+    const buttons = within(bar).getAllByRole('button')
+    expect(buttons).toHaveLength(3)
+    expect(buttons[0].style.borderColor).not.toBe('')
+    expect(buttons[0].style.borderColor).not.toBe(buttons[1].style.borderColor)
+  })
+
+  it('メンバーを押すと、その人のデッキ・レリック・ポーション・所持金が見られる', async () => {
+    renderMap(snapshot([
+      member(0, {
+        gold: 123,
+        deck: [{ id: 'universal_basic_attack', upgraded: false }, { id: 'universal_basic_defense', upgraded: true }],
+        relics: ['relic_a'], potions: ['potion_a', '', ''],
+      } as Partial<RunPartyMemberStateDto>),
+      member(1),
+    ]))
+
+    fireEvent.click(within(screen.getByRole('group', { name: 'パーティ' })).getByRole('button', { name: /alice/ }))
+
+    const dialog = await screen.findByRole('dialog', { name: /alice/ })
+    expect(dialog).toHaveTextContent('60/80')
+    expect(dialog).toHaveTextContent('123')
+    expect(within(dialog).getByRole('list', { name: 'デッキ (2枚)' }).children).toHaveLength(2)
+    expect(within(dialog).getByRole('list', { name: 'レリック (1個)' }).children).toHaveLength(1)
+    expect(within(dialog).getByRole('list', { name: 'ポーション (1/3)' }).children).toHaveLength(3)
+
+    fireEvent.click(within(dialog).getByRole('button', { name: '閉じる' }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /alice/ })).toBeNull())
   })
 
   it('API に memberId を付けない', async () => {
@@ -241,6 +292,10 @@ describe('MapScreen: ルームのラン', () => {
     const view = renderMap(snapshot([member(0), member(1), member(2)]))
     const pin = screen.getByTestId('tap-pin-player:0')
     expect(pin).toHaveTextContent('alice')
+    // 使っているキャラの顔を、席の色の枠で出す。
+    const face = pin.querySelector('img')!
+    expect(face.getAttribute('src')).toContain('default')
+    expect((face.parentElement as HTMLElement).style.borderColor).not.toBe('')
     expect(pin.style.left).toBe('25%')
     expect(pin.style.top).toBe('50%')
     // 別の画面（イベント）のピンは出さない。
@@ -250,6 +305,105 @@ describe('MapScreen: ルームのラン', () => {
     view.rerenderSame()
     expect(screen.getAllByTestId('tap-pin-player:0')).toHaveLength(1)
     expect(screen.getByTestId('tap-pin-player:0').style.left).toBe('75%')
+  })
+
+  describe('マップに線を引く', () => {
+    const stage = () => document.querySelector('.map-screen__stage') as HTMLElement
+    beforeEach(() => {
+      // 地図の層を 1000×1000 として測る（割合 = 座標 / 1000）。
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+        left: 0, top: 0, right: 1000, bottom: 1000, width: 1000, height: 1000, x: 0, y: 0, toJSON: () => ({}),
+      })
+    })
+
+    it('右ボタンを押したまま動かすと、自分の線として流す（ピンは出さない）', () => {
+      const drawn: RoomStroke[] = []
+      const pinned = vi.fn()
+      roomHub.drawStroke = stroke => drawn.push(stroke)
+      roomHub.sendPin = pinned
+      renderMap(snapshot([member(0), member(1)]))
+
+      fireEvent.pointerDown(stage(), { button: 2, pointerId: 1, clientX: 100, clientY: 200 })
+      fireEvent.pointerMove(stage(), { pointerId: 1, clientX: 300, clientY: 400 })
+      fireEvent.pointerMove(stage(), { pointerId: 1, clientX: 500, clientY: 600 })
+      fireEvent.pointerUp(stage(), { button: 2, pointerId: 1, clientX: 500, clientY: 600 })
+
+      const last = drawn.at(-1)!
+      expect(last.memberId).toBe('player:1')
+      expect(last.act).toBe(1)
+      expect(last.points).toEqual([0.1, 0.2, 0.3, 0.4, 0.5, 0.6])
+      // 1 本の線は、同じ ID で伸ばして送る。
+      expect(new Set(drawn.map(stroke => stroke.id)).size).toBe(1)
+      expect(pinned).not.toHaveBeenCalled()
+      // 右クリックのメニューは出さない。
+      expect(fireEvent.contextMenu(stage())).toBe(false)
+    })
+
+    it('ペンを入れると、左ボタン（指）でも引ける', () => {
+      const drawn: RoomStroke[] = []
+      roomHub.drawStroke = stroke => drawn.push(stroke)
+      renderMap(snapshot([member(0), member(1)]))
+
+      const pen = screen.getByRole('button', { name: 'ペン' })
+      expect(pen).toHaveAttribute('aria-pressed', 'false')
+      fireEvent.click(pen)
+      expect(pen).toHaveAttribute('aria-pressed', 'true')
+      fireEvent.pointerDown(stage(), { button: 0, pointerId: 1, clientX: 100, clientY: 100 })
+      fireEvent.pointerMove(stage(), { pointerId: 1, clientX: 400, clientY: 100 })
+      fireEvent.pointerUp(stage(), { button: 0, pointerId: 1, clientX: 400, clientY: 100 })
+
+      expect(drawn.at(-1)!.points).toEqual([0.1, 0.1, 0.4, 0.1])
+    })
+
+    it('動かさずに離した時は、線にしない', () => {
+      const drawStroke = vi.fn()
+      roomHub.drawStroke = drawStroke
+      renderMap(snapshot([member(0), member(1)]))
+
+      fireEvent.pointerDown(stage(), { button: 2, pointerId: 1, clientX: 100, clientY: 200 })
+      fireEvent.pointerUp(stage(), { button: 2, pointerId: 1, clientX: 100, clientY: 200 })
+
+      expect(drawStroke).not.toHaveBeenCalled()
+    })
+
+    it('今の層の線を、引いた人の席の色で出す', () => {
+      roomHub.strokes = [
+        { id: 'a', memberId: 'player:0', act: 1, points: [0.1, 0.1, 0.2, 0.2] },
+        { id: 'b', memberId: 'player:1', act: 1, points: [0.3, 0.3, 0.4, 0.4] },
+        { id: 'old', memberId: 'player:0', act: 2, points: [0.5, 0.5, 0.6, 0.6] },
+      ]
+      renderMap(snapshot([member(0), member(1)]))
+
+      const lines = document.querySelectorAll('.map-drawings polyline')
+      expect(lines).toHaveLength(2)
+      expect(lines[0].getAttribute('points')).toBe('0.1,0.1 0.2,0.2')
+      expect(lines[0].getAttribute('stroke')).not.toBe(lines[1].getAttribute('stroke'))
+    })
+
+    it('「ひとつ戻る」「全て削除」は、自分の線がある時だけ押せる', () => {
+      const undo = vi.fn()
+      const clear = vi.fn()
+      roomHub.undoStroke = undo
+      roomHub.clearStrokes = clear
+      roomHub.strokes = [{ id: 'a', memberId: 'player:0', act: 1, points: [0.1, 0.1, 0.2, 0.2] }]
+      const view = renderMap(snapshot([member(0), member(1)]))
+      expect(screen.getByRole('button', { name: '線をひとつ戻す' })).toBeDisabled()
+      expect(screen.getByRole('button', { name: '自分の線を全て削除' })).toBeDisabled()
+
+      roomHub.strokes = [...roomHub.strokes, { id: 'b', memberId: 'player:1', act: 1, points: [0.3, 0.3, 0.4, 0.4] }]
+      view.rerenderSame()
+      fireEvent.click(screen.getByRole('button', { name: '線をひとつ戻す' }))
+      fireEvent.click(screen.getByRole('button', { name: '自分の線を全て削除' }))
+
+      expect(undo).toHaveBeenCalledWith('player:1')
+      expect(clear).toHaveBeenCalledWith('player:1')
+    })
+
+    it('ルームでないランには、線の道具を出さない', () => {
+      renderMap(snapshot([member(0), member(1)], null))
+
+      expect(screen.queryByRole('button', { name: 'ペン' })).toBeNull()
+    })
   })
 
   it('ホストが切れている間は、残り時間を出す', () => {

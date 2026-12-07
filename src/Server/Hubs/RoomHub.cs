@@ -2,7 +2,9 @@ using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.SignalR;
+using System.Linq;
 using RoguelikeCardGame.Server.Abstractions;
+using RoguelikeCardGame.Server.Dtos;
 using RoguelikeCardGame.Server.Services;
 using RoguelikeCardGame.Server.Services.Rooms;
 
@@ -11,7 +13,8 @@ namespace RoguelikeCardGame.Server.Hubs;
 /// <summary>
 /// ルームの知らせ（2026-12-07〜）。席にいる人だけがつなげる（本人確認は <see cref="AuthorizeAsync"/>。Program.cs が接続の前に呼ぶ）。
 /// サーバー → 画面: RoomChanged / RunChanged / BattleChanged(lastSequence) / Pinned(memberId, screen, x, y) / RoomClosed(reason)。
-/// 画面 → サーバー: Pin(screen, x, y)。
+/// マップの線（2026-12-08〜）: Drawn(memberId, strokeId, act, points) / StrokesRemoved(memberId, strokeIds)。
+/// 画面 → サーバー: Pin(screen, x, y) / Back() / Draw(strokeId, act, points) / UndoStroke() / ClearStrokes() / Strokes()。
 /// </summary>
 public sealed class RoomHub : Hub
 {
@@ -92,7 +95,7 @@ public sealed class RoomHub : Hub
     }
 
     /// <summary>
-    /// 最後に押した位置を、同じルームのほかの人へ流す（保存しない）。位置は舞台の左上からの割合（0〜1）。
+    /// 最後に押した位置を、同じルームのほかの人へ流す（保存しない）。位置は置き場所の左上からの割合（中は 0〜1。地図の層の外は −1〜2 まで）。
     /// </summary>
     public async Task Pin(string screen, double x, double y)
     {
@@ -100,8 +103,47 @@ public sealed class RoomHub : Hub
             || double.IsNaN(x) || double.IsNaN(y))
             return;
         await Clients.OthersInGroup(GroupOf(seat.Room.Code)).SendAsync(
-            "Pinned", seat.Seat.MemberId, screen, Math.Clamp(x, 0, 1), Math.Clamp(y, 0, 1));
+            "Pinned", seat.Seat.MemberId, screen, Math.Clamp(x, -1, 2), Math.Clamp(y, -1, 2));
     }
+
+    /// <summary>
+    /// マップに線を引く（描いている途中も、同じ ID で伸ばして送る）。ほかの人へ流し、後から来た人のために覚えておく。
+    /// 点は地図の左上からの割合（0〜1）を x, y, x, y… と並べた物。
+    /// </summary>
+    public async Task Draw(string strokeId, int act, double[] points)
+    {
+        if (Seat() is not { } seat) return;
+        if (_rooms.UpsertStroke(seat.Room.Code, seat.Seat.MemberId, strokeId, act, points) is not { } stroke) return;
+        await Clients.OthersInGroup(GroupOf(seat.Room.Code)).SendAsync(
+            "Drawn", stroke.MemberId, stroke.Id, stroke.Act, stroke.Points.ToArray());
+    }
+
+    /// <summary>自分が最後に引いた線を 1 本消す。</summary>
+    public async Task UndoStroke()
+    {
+        if (Seat() is not { } seat) return;
+        if (_rooms.UndoStroke(seat.Room.Code, seat.Seat.MemberId) is not { } id) return;
+        await Clients.OthersInGroup(GroupOf(seat.Room.Code)).SendAsync(
+            "StrokesRemoved", seat.Seat.MemberId, new[] { id });
+    }
+
+    /// <summary>自分の線を全部消す。</summary>
+    public async Task ClearStrokes()
+    {
+        if (Seat() is not { } seat) return;
+        var ids = _rooms.ClearStrokes(seat.Room.Code, seat.Seat.MemberId);
+        if (ids.IsEmpty) return;
+        await Clients.OthersInGroup(GroupOf(seat.Room.Code)).SendAsync(
+            "StrokesRemoved", seat.Seat.MemberId, ids.ToArray());
+    }
+
+    /// <summary>今ルームに残っている線（つないだ時・つなぎ直した時に取る）。</summary>
+    public RoomStrokeDto[] Strokes() =>
+        Seat() is { } seat
+            ? _rooms.Strokes(seat.Room.Code)
+                .Select(stroke => new RoomStrokeDto(stroke.Id, stroke.MemberId, stroke.Act, stroke.Points.ToArray()))
+                .ToArray()
+            : Array.Empty<RoomStrokeDto>();
 
     /// <summary>「戻りました」: CPU に替わっていた人が、操作を自分へ戻してもらう（見張りが次の 1 秒で返す）。</summary>
     public Task Back()
