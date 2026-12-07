@@ -42,6 +42,9 @@ export function TapPins({ screen, pins, selfId, nameOf, colorOf, characterOf }: 
                 src={portrait.src}
                 data-hd={portrait.hd ? '' : undefined}
                 alt=""
+                // CSS が読めていない時でも、原寸の絵が地図いっぱいに出ないようにする。
+                width={28}
+                height={28}
                 draggable={false}
                 onError={(event) => {
                   event.currentTarget.onerror = null
