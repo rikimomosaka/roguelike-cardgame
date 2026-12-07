@@ -36,10 +36,20 @@ function participantOf(state: BattleStateDto | null | undefined, participantId: 
   return (state.participants ?? []).find(participant => participant.participantId === participantId) ?? null
 }
 
-/** ほかの人（人間が操作している主人公）がその場で使った、カード・ポーション・戦技の記録か。 */
+/**
+ * AUTO で CPU が使ったカードの記録か。サーバーは、その命令から生まれた CPU の行動に
+ * 「{命令}:auto:pre-ready:cpu:N」の命令 ID を付ける（BattleController.AutoPlayCommandMarker）。
+ */
+export function isAutoPlayEntry(entry: BattleReplayEntryDto): boolean {
+  return entry.commandId.includes(':auto:pre-ready:')
+}
+
+/** ほかの人（人間が操作している主人公）がその場で使った、カード・ポーション・戦技の記録か。AUTO で CPU に使わせた分も入る。 */
 export function isOtherPlayersAction(entry: BattleReplayEntryDto, myMemberId: string): boolean {
   if (!entry.participantId || entry.participantId === myMemberId) return false
   if (!entry.card && !entry.ability) return false
+  // AUTO の間、その参加者は CPU の扱いになっている。その場で使ったカードなので、流す。
+  if (isAutoPlayEntry(entry)) return true
   // CPU・敵がターンの始めに決めた計画は、解決の記録の中で実行される。
   const user = participantOf(entry.stateBefore, entry.participantId)
   return !!user && user.controllerKind === 'Human'

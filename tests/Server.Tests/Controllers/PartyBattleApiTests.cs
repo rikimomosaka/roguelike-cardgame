@@ -152,6 +152,90 @@ public sealed class PartyBattleApiTests : IClassFixture<TempDataFactory>
         Assert.True(state.Turn > turn || state.Outcome != "Pending");
     }
 
+    private static async Task<BattleActionResponseDto> AutoAsync(HttpClient client, string participantId)
+    {
+        var res = await client.PostAsJsonAsync(
+            $"{Battle}/auto-play", new { participantId, commandId = $"auto-{participantId}-{Guid.NewGuid():N}" });
+        Assert.True(res.IsSuccessStatusCode, await res.Content.ReadAsStringAsync());
+        return (await res.Content.ReadFromJsonAsync<BattleActionResponseDto>())!;
+    }
+
+    [Fact]
+    public async Task Auto_play_lets_the_cpu_finish_the_turn_and_hands_control_straight_back()
+    {
+        using var factory = PartyFactory();
+        var client = await ClientAsync(factory, "party-auto");
+        var state = await StartBattleAsync(factory, client, "party-auto");
+        var before = P(state, "player:2");
+
+        var response = await AutoAsync(client, "player:2");
+
+        // CPU の判断で残りを使って READY。操作は手動のまま。
+        var after = P(response.State, "player:2");
+        Assert.Equal("Human", after.ControllerKind);
+        Assert.Null(after.PendingControllerKind);
+        Assert.True(after.IsReady);
+        Assert.True(after.Hand.Count < before.Hand.Count || after.Energy < before.Energy);
+        // 使ったカードは 1 枚ずつ、前後の状態つきで返る（画面が順に再生する）。
+        Assert.NotNull(response.AutoEntries);
+        Assert.NotEmpty(response.AutoEntries!);
+        Assert.All(response.AutoEntries!, entry =>
+        {
+            Assert.Equal("player:2", entry.ParticipantId);
+            Assert.NotNull(entry.StateBefore);
+            Assert.NotNull(entry.StateAfter);
+            Assert.Contains(":auto:", entry.CommandId);
+        });
+        // 最後の 1 件は「もう使えるカードが無い」の区切り（カード無し）。
+        Assert.Contains(response.AutoEntries!, entry => entry.Card is not null);
+        // 同じカードの演出を、まとめの演出でもう一度流さない。
+        Assert.DoesNotContain(response.Steps, step => step.Event.Kind == "PlayCard");
+        // 取り直した状態も手動のまま。
+        var fetched = await client.GetFromJsonAsync<BattleStateDto>(Battle);
+        Assert.Equal("Human", P(fetched!, "player:2").ControllerKind);
+
+        // READY は自分で外せて、そのまま自分で続けられる（AUTO を外す操作は要らない）。
+        var unready = await client.PostAsJsonAsync(
+            $"{Battle}/set-ready", new SetBattleParticipantReadyRequestDto("player:2", false));
+        Assert.True(unready.IsSuccessStatusCode, await unready.Content.ReadAsStringAsync());
+        state = (await unready.Content.ReadFromJsonAsync<BattleActionResponseDto>())!.State;
+        Assert.False(P(state, "player:2").IsReady);
+    }
+
+    [Fact]
+    public async Task Auto_play_by_the_last_unready_hero_resolves_the_turn_and_the_next_turn_is_manual()
+    {
+        using var factory = PartyFactory();
+        var client = await ClientAsync(factory, "party-auto-last");
+        var state = await StartBattleAsync(factory, client, "party-auto-last");
+        state = await ReadyAsync(client, "player:0");
+        state = await ReadyAsync(client, "player:1");
+        int turn = state.Turn;
+
+        state = (await AutoAsync(client, "player:2")).State;
+
+        Assert.True(state.Turn > turn || state.Outcome != "Pending");
+        if (state.Outcome == "Pending")
+        {
+            Assert.Equal("Human", P(state, "player:2").ControllerKind);
+            Assert.False(P(state, "player:2").IsReady);
+            Assert.NotEmpty(P(state, "player:2").Hand);
+        }
+    }
+
+    [Fact]
+    public async Task Auto_play_is_refused_for_a_hero_the_cpu_controls()
+    {
+        using var factory = PartyFactory();
+        var client = await ClientAsync(factory, "party-auto-cpu");
+        await StartBattleAsync(factory, client, "party-auto-cpu");
+        await SetControllerAsync(client, "player:2", "Cpu");
+
+        var res = await client.PostAsJsonAsync($"{Battle}/auto-play", new { participantId = "player:2" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+    }
+
     [Fact]
     public async Task Handing_the_last_unready_hero_to_the_cpu_resolves_the_turn()
     {

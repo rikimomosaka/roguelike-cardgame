@@ -207,6 +207,83 @@ public class BattlePartyControllerSwitchTests
         Assert.Equal(1, state.Turn);
     }
 
+    // ---- AUTO: このターンの残りだけ CPU に任せる（2026-12-07〜） ----
+
+    private static BattleReadyTransitionResult Auto(BattleState state, string id) =>
+        BattleEngine.AutoPlayTurn(state, id, new SequentialRng(21UL), Catalog);
+
+    [Fact]
+    public void Auto_play_uses_the_rest_of_the_hand_readies_and_stays_manual()
+    {
+        var start = Start();
+        var before = P(start, "player:1");
+
+        var result = Auto(start, "player:1");
+
+        var after = P(result.State, "player:1");
+        // CPU の判断で残りを使い、READY まで押す。操作は手動のまま（AUTO は自動で外れる）。
+        Assert.True(after.Hand.Length < before.Hand.Length || after.Energy < before.Energy);
+        Assert.True(after.IsReady);
+        Assert.Equal(Human, after.ControllerKind);
+        Assert.Null(after.PendingControllerKind);
+        Assert.NotEmpty(result.CpuActionsBeforeResolution);
+        Assert.Equal(1, result.State.Turn);
+    }
+
+    [Fact]
+    public void After_auto_play_the_player_can_take_ready_back_and_keep_playing()
+    {
+        var state = Auto(Start(), "player:1").State;
+
+        state = BattleEngine.SetParticipantReady(state, "player:1", false, new SequentialRng(5UL), Catalog).Item1;
+
+        Assert.False(P(state, "player:1").IsReady);
+        Assert.Equal(Human, P(state, "player:1").ControllerKind);
+        // もう一度 AUTO を押してもよい。
+        Assert.True(P(Auto(state, "player:1").State, "player:1").IsReady);
+    }
+
+    [Fact]
+    public void Auto_play_that_completes_the_ready_barrier_resolves_and_the_next_turn_is_manual()
+    {
+        var state = Ready(Start(), "player:0");
+
+        var result = Auto(state, "player:1");
+
+        Assert.True(result.DidResolve);
+        Assert.Equal(2, result.State.Turn);
+        var next = P(result.State, "player:1");
+        // 次のターンは、CPU が先に使ってしまわない。本人の手札がそのまま残る。
+        Assert.Equal(Human, next.ControllerKind);
+        Assert.Null(next.PendingControllerKind);
+        Assert.False(next.IsReady);
+        Assert.NotEmpty(next.Hand);
+        Assert.Empty(result.CpuActionsAfterResolution.Where(a => a.ParticipantId == "player:1"));
+    }
+
+    [Fact]
+    public void Auto_play_is_only_for_a_hero_under_manual_control()
+    {
+        var cpu = SwitchNow(Start(), "player:1", Cpu);
+        Assert.Throws<InvalidOperationException>(() => Auto(cpu, "player:1"));
+        Assert.Throws<InvalidOperationException>(() => Auto(Start(), "player:9"));
+    }
+
+    [Fact]
+    public void A_hero_taken_back_by_a_person_becomes_human_owned()
+    {
+        // player:1 は不在（CPU 扱い）で戦闘が始まった。その人が戻って手動に戻すと、持ち主も人間になる
+        // （でないと、戻った人の画面に AUTO が出ず、敗北の判定からも外れたままになる）。
+        var absent = BattleEngine.Start(PartyRun(Duo), Encounter, new SequentialRng(7UL), Catalog).Item1;
+        Assert.False(P(absent, "player:1").HumanOwned);
+
+        var asked = BattleEngine.RequestController(absent, "player:1", Human);
+        Assert.True(P(asked, "player:1").HumanOwned);
+
+        var now = SwitchNow(absent, "player:1", Human);
+        Assert.True(P(now, "player:1").HumanOwned);
+    }
+
     [Fact]
     public void Summons_cannot_be_switched()
     {

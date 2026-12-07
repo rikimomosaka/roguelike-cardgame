@@ -303,30 +303,83 @@ describe('BattleScreen: ルームの戦闘', () => {
     expect(screen.getByRole('button', { name: 'alice の行動を見る' })).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('CPU に任せるボタンは「AUTO」。任せている間は押した状態で、もう一度押すと手動に戻す', async () => {
+  it('ほかの人の「行動」を見ている間、手札の絵違いはその人のキャラの物で出す（自分のキャラの絵にしない）', async () => {
+    serve(battleState([
+      participant(0, { characterId: 'striker_shion', hand: [card('hand_0', 'universal_basic_attack')] }),
+      participant(1, { characterId: 'striker_cain', hand: [card('hand_1', 'universal_basic_attack')] }),
+    ]))
+    const { container } = renderBattle()
+    await ready(container)
+    const handArt = () => container.querySelector<HTMLImageElement>('.hand .card__art-content img')?.getAttribute('src')
+    expect(handArt()).toContain('universal_basic_attack__striker_cain.png')
+
+    fireEvent.click(screen.getByRole('button', { name: 'alice の行動を見る' }))
+    await screen.findByLabelText(/の行動再生$/)
+
+    await waitFor(() => expect(handArt()).toContain('universal_basic_attack__striker_shion.png'))
+  })
+
+  it('AUTO を押すと、CPU が使ったカードを 1 枚ずつ再生してから READY になり、操作は手動のまま', async () => {
     const server = serve(battleState())
     const { container } = renderBattle()
     await ready(container)
-    const auto = screen.getByRole('button', { name: 'シオン を CPU に任せる' })
+    const auto = screen.getByRole('button', { name: 'シオン を AUTO で進める' })
     expect(auto).toHaveTextContent('AUTO')
     expect(auto).toHaveAttribute('aria-pressed', 'false')
+    // 画面に出たカードの名前を、出た順に覚える。
+    const shown: string[] = []
+    const observer = new MutationObserver(() => {
+      const text = container.querySelector('[data-remote-action="card"]')?.textContent ?? ''
+      for (const name of ['一枚目', '二枚目']) if (text.includes(name) && !shown.includes(name)) shown.push(name)
+    })
+    observer.observe(container, { childList: true, subtree: true, characterData: true })
 
-    // その場で CPU に替わる（返事は READY と同じ形）。
+    const cpu = (over: Partial<BattleParticipantDto>) => participant(1, { controllerKind: 'Cpu', pendingControllerKind: 'Human', ...over })
+    const s0 = battleState([participant(0), cpu({})])
+    const s1 = battleState([participant(0), cpu({ energy: 2 })], { actionRevision: 2 })
+    const s2 = battleState([participant(0), cpu({ energy: 1, hand: [] })], { actionRevision: 3 })
+    const done = battleState([participant(0), participant(1, { energy: 1, hand: [], isReady: true })], { actionRevision: 4 })
+    const autoCard = (sequence: number, name: string, before: BattleStateDto, after: BattleStateDto) => replayEntry(sequence, {
+      commandId: `cmd:auto:pre-ready:cpu:${sequence}`, participantId: 'player:1', actorInstanceId: 'hero_inst_1',
+      card: { ...replayEntry(1).card!, cardInstanceId: `auto_${sequence}`, displayName: name },
+      stateBefore: before, stateAfter: after,
+    })
     server.handler = () => {
-      server.state = battleState([participant(0), participant(1, { controllerKind: 'Cpu', isReady: true, hand: [] })])
-      return { state: server.state, steps: [] }
+      server.state = done
+      return { state: done, steps: [], autoEntries: [autoCard(1, '一枚目', s0, s1), autoCard(2, '二枚目', s1, s2)] }
     }
     fireEvent.click(auto)
 
-    const on = await screen.findByRole('button', { name: 'シオン を手動に戻す' })
-    expect(on).toHaveTextContent('AUTO')
-    expect(on).toHaveAttribute('aria-pressed', 'true')
-    expect(server.sent[0]).toMatchObject({ url: 'set-controller', body: { controllerKind: 'Cpu' } })
+    await waitFor(() => expect(shown).toEqual(['一枚目', '二枚目']), { timeout: 6000 })
+    observer.disconnect()
+    expect(server.sent[0].url).toBe('auto-play')
+    expect(server.sent[0].body).toMatchObject({ participantId: 'player:1' })
     expect(typeof server.sent[0].body.commandId).toBe('string')
-    // 自分の行に CPU の印が付き、「次から」の予約は出ない。
+    // 終わったら READY。AUTO は自動で外れている（押した状態でなく、CPU の印も無い）。
     const strip = screen.getByRole('group', { name: 'パーティ' })
-    expect(strip.querySelector('.room-member.is-self.is-cpu')).not.toBeNull()
-    expect(within(strip).queryByText('次から CPU')).toBeNull()
+    await waitFor(() => expect(strip.querySelector('.room-member.is-self .room-member__tag--ready')).not.toBeNull(), { timeout: 4000 })
+    expect(strip.querySelector('.room-member.is-self.is-cpu')).toBeNull()
+    expect(screen.getByRole('button', { name: 'シオン を AUTO で進める' })).toHaveAttribute('aria-pressed', 'false')
+  }, 15000)
+
+  it('CPU 扱いの間に始まった戦闘（持ち主が人間でない）でも、自分の行に AUTO が出る', async () => {
+    serve(battleState([participant(0), participant(1, { humanOwned: false })]))
+    const { container } = renderBattle()
+    await ready(container)
+    expect(screen.getByRole('button', { name: 'シオン を AUTO で進める' })).toBeInTheDocument()
+  })
+
+  it('CPU が動かしている自分のキャラは、AUTO が押した状態で、押すとその場で手動に戻す', async () => {
+    const server = serve(battleState([participant(0), participant(1, { controllerKind: 'Cpu', isReady: true })]))
+    renderBattle()
+    const on = await screen.findByRole('button', { name: 'シオン を手動に戻す' })
+    expect(on).toHaveAttribute('aria-pressed', 'true')
+    server.handler = () => { server.state = battleState(); return { state: server.state, steps: [] } }
+
+    fireEvent.click(on)
+
+    await waitFor(() => expect(server.sent).toHaveLength(1))
+    expect(server.sent[0]).toMatchObject({ url: 'set-controller', body: { controllerKind: 'Human' } })
   })
 
   it('対象を選んでいる間、READY・AUTO・「行動」は消えも止まりもしない（点滅しない）', async () => {
@@ -343,7 +396,7 @@ describe('BattleScreen: ルームの戦闘', () => {
 
     // 返事を待っている間。
     expect(screen.getByRole('button', { name: 'READY' })).toBeEnabled()
-    expect(screen.getByRole('button', { name: 'シオン を CPU に任せる' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'シオン を AUTO で進める' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'alice の行動を見る' })).toBeEnabled()
 
     await act(async () => { answer(battleState(undefined, { ...two, targetEnemyIndex: 1 })) })
@@ -429,14 +482,14 @@ describe('BattleScreen: ルームの戦闘', () => {
     expect(server.sent[0].body).not.toHaveProperty('expectedRevision')
   })
 
-  it('「全員 READY」を出さない。「CPU に任せる」は自分のキャラにだけ出る', async () => {
+  it('「全員 READY」を出さない。AUTO は自分のキャラにだけ出る', async () => {
     serve(battleState())
     const { container } = renderBattle()
     await ready(container)
     expect(screen.queryByRole('button', { name: '全員 READY' })).toBeNull()
-    const toggles = screen.getAllByRole('button', { name: /CPU に任せる/ })
+    const toggles = screen.getAllByRole('button', { name: /AUTO で進める/ })
     expect(toggles).toHaveLength(1)
-    expect(toggles[0]).toHaveAccessibleName('シオン を CPU に任せる')
+    expect(toggles[0]).toHaveAccessibleName('シオン を AUTO で進める')
   })
 
   it('BattleChanged が来たら、ほかの人の行動の記録を取って流し、状態を合わせる', async () => {
@@ -463,6 +516,27 @@ describe('BattleScreen: ルームの戦闘', () => {
     // 見た番号以下の知らせでは、取りに行かない。
     const before = replayGets(server).length
     await battleChanged(4)
+    await new Promise(resolve => setTimeout(resolve, 60))
+    expect(replayGets(server)).toHaveLength(before)
+  })
+
+  it('状態を合わせている間にほかの人が動いていたら、その行動を流してから状態を合わせる（再生を飛ばさない）', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    const remoteCardSeen = watchRemoteCard(container)
+
+    // 古い番号の知らせ（自分の操作の分など）で状態を取りに行った時には、もう alice のカードが入っている。
+    const after = battleState([participant(0, { hand: [] }), participant(1)], { actionRevision: 3 })
+    server.entries = [replayEntry(1, { revisionBefore: 1, revisionAfter: 3, stateAfter: after })]
+    server.state = after
+    await battleChanged(0)
+
+    await waitFor(() => expect(remoteCardSeen()).toBe(true), { timeout: 4000 })
+    // 後から届く本来の知らせでは、同じ物を取り直さない。
+    await waitFor(() => expect(screen.getByRole('button', { name: 'READY' })).toBeEnabled(), { timeout: 4000 })
+    const before = replayGets(server).length
+    await battleChanged(1)
     await new Promise(resolve => setTimeout(resolve, 60))
     expect(replayGets(server)).toHaveLength(before)
   })

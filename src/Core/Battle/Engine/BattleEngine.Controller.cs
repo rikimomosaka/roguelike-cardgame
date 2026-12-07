@@ -36,6 +36,8 @@ public static partial class BattleEngine
         var updated = participant with
         {
             PendingControllerKind = kind == participant.ControllerKind ? null : kind,
+            // 人が手動に戻す = その人が持ち主（CPU 扱いの間に始まった戦闘へ、本人が戻った時）。
+            HumanOwned = participant.HumanOwned || kind == BattleParticipantControllerKind.Human,
         };
         return BattleParticipantAccess.Replace(current, updated) with
         {
@@ -91,10 +93,16 @@ public static partial class BattleEngine
         BattleParticipantAccess.TryGet(current, participantId, out participant);
 
         bool changed = participant.ControllerKind != kind;
-        if (!changed && participant.PendingControllerKind is null)
+        bool ownerChanges = kind == BattleParticipantControllerKind.Human && !participant.HumanOwned;
+        if (!changed && participant.PendingControllerKind is null && !ownerChanges)
             return (current, null);
         current = BattleParticipantAccess.Replace(
-            current, participant with { ControllerKind = kind, PendingControllerKind = null }) with
+            current, participant with
+            {
+                ControllerKind = kind,
+                PendingControllerKind = null,
+                HumanOwned = participant.HumanOwned || kind == BattleParticipantControllerKind.Human,
+            }) with
         {
             ActionRevision = IncrementRevision(current.ActionRevision),
         };
@@ -106,6 +114,76 @@ public static partial class BattleEngine
         if (kind == BattleParticipantControllerKind.Cpu)
             return (current, participant.IsReady ? null : true);
         return (current, participant.IsReady ? false : null);
+    }
+
+    /// <summary>
+    /// AUTO: 手動の主人公の「このターンの残り」だけを CPU に任せる（2026-12-07〜）。
+    /// CPU の判断で使えるカードを最後まで使い、READY まで押して、操作は手動に戻る（AUTO は自動で外れる）。
+    /// READY は本人がいつでも外せる（外して、戦技で引いた札を自分で使う、など）。
+    /// これで全員の READY がそろえば、今までどおりターンが解決する。次のターンは本人の操作で始まる。
+    /// </summary>
+    public static BattleReadyTransitionResult AutoPlayTurn(
+        BattleState state, string participantId, IRng rng, DataCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(rng);
+        ArgumentNullException.ThrowIfNull(catalog);
+        var prepared = PrepareAutoPlay(state, participantId);
+        var result = SetParticipantReadyDetailed(prepared, participantId, true, rng, catalog);
+        return result with { State = FinishAutoPlay(result.State, participantId) };
+    }
+
+    /// <summary>
+    /// <see cref="AutoPlayTurn"/> の前半: その参加者を、このターンの間だけ CPU の扱いにする（READY は外す）。
+    /// 続けて READY にすると、READY の処理が先に CPU の計画（残りの手札）を済ませる。
+    /// ターンが解決した時は、次のターンの最初に手動へ戻る（予約）。解決しなかった時は <see cref="FinishAutoPlay"/> で戻す。
+    /// </summary>
+    public static BattleState PrepareAutoPlay(BattleState state, string participantId)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentException.ThrowIfNullOrWhiteSpace(participantId);
+        if (state.Phase != BattlePhase.PlayerInput)
+            throw new InvalidOperationException($"Auto play requires Phase=PlayerInput, got {state.Phase}");
+        if (state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
+            throw new InvalidOperationException("Auto play requires a pending battle");
+        if (!BattleParticipantAccess.TryGet(state, participantId, out var participant))
+            throw new InvalidOperationException(
+                $"Battle participant '{participantId}' does not exist.");
+        if (!IsHeroParticipant(state, participant))
+            throw new InvalidOperationException(
+                $"Battle participant '{participantId}' is not a hero; only heroes can auto play.");
+        if (participant.ControllerKind != BattleParticipantControllerKind.Human)
+            throw new InvalidOperationException(
+                $"Battle participant '{participantId}' is not under manual control.");
+        if (!IsParticipantActorAlive(state, participant))
+            throw new InvalidOperationException(
+                $"Battle participant '{participantId}' has no living actor.");
+        if (participant.PendingCardPlay is not null)
+            throw new InvalidOperationException(
+                $"Battle participant '{participantId}' must resolve its card choice before auto play.");
+
+        var current = state.Participants.Any(p => p.HumanOwned) ? state : RecordHeroOwnership(state);
+        BattleParticipantAccess.TryGet(current, participantId, out participant);
+        return BattleParticipantAccess.Replace(current, participant with
+        {
+            ControllerKind = BattleParticipantControllerKind.Cpu,
+            PendingControllerKind = BattleParticipantControllerKind.Human,
+            IsReady = false,
+        });
+    }
+
+    /// <summary><see cref="AutoPlayTurn"/> の後半: まだ CPU の扱いのまま（ターンが解決しなかった）なら、手動へ戻す。</summary>
+    public static BattleState FinishAutoPlay(BattleState state, string participantId)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        if (!BattleParticipantAccess.TryGet(state, participantId, out var participant)
+            || participant.ControllerKind != BattleParticipantControllerKind.Cpu
+            || participant.PendingControllerKind != BattleParticipantControllerKind.Human)
+            return state;
+        return BattleParticipantAccess.Replace(state, participant with
+        {
+            ControllerKind = BattleParticipantControllerKind.Human,
+            PendingControllerKind = null,
+        });
     }
 
     /// <summary>

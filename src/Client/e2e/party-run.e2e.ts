@@ -5,8 +5,8 @@ import { presetMotionLevel } from './motion'
 
 /**
  * 複数キャラのラン（1 人で 2 人を動かす）を、開始から最初の戦闘の報酬の後まで通す。
- * キャラ選択 → 2 人ともレリックを選ぶ → 戦闘（操作キャラの切り替え・AUTO（その場で CPU に任せる）・全員 CPU の「進める」・
- * 手動に戻す）→ 2 人とも報酬を閉じる → 次のマスへ進める、まで。
+ * キャラ選択 → 2 人ともレリックを選ぶ → 戦闘（操作キャラの切り替え・AUTO（このターンの残りを CPU に進めさせる）・
+ * READY の解除）→ 2 人とも報酬を閉じる → 次のマスへ進める、まで。
  */
 
 test.setTimeout(240_000)
@@ -79,39 +79,36 @@ test('a two-character run: both pick relics, fight with per-character control, a
   expect(guestHand.join('|')).not.toBe(hostHand.join('|'))
   await page.screenshot({ path: 'test-results/party-battle-guest.png' })
 
-  // ゲストを AUTO にする: その場で CPU に替わり、残りの手札を CPU が使って READY まで済ませる。ターンはまだ進まない。
-  const guestAuto = strip.getByRole('button', { name: `${GUEST} を CPU に任せる` })
+  // ゲストを AUTO で進める: CPU の判断で残りの手札を使い、READY まで押して、操作は手動のまま。ターンはまだ進まない。
+  const guestAuto = strip.getByRole('button', { name: `${GUEST} を AUTO で進める` })
   await expect(guestAuto).toHaveText('AUTO')
   await guestAuto.click()
-  await expect(strip.locator('.battle-party__member.is-cpu')).toHaveCount(1, { timeout: 30_000 })
-  await expect(strip.getByRole('button', { name: `${GUEST} を手動に戻す` })).toHaveAttribute('aria-pressed', 'true')
-  await expect(strip.getByText('次のターンから CPU')).toHaveCount(0)
+  // 印（READY など）は、キャラを選ぶボタンの中に出る。
+  const guestMember = guestChip
+  await expect(guestMember.locator('.battle-party__mark.is-ready')).toBeVisible({ timeout: 60_000 })
+  await expect(strip.locator('.battle-party__member.is-cpu')).toHaveCount(0)
+  await expect(guestAuto).toHaveAttribute('aria-pressed', 'false')
   await expect(turn).toHaveText('TURN 1')
-  // 操作はホストに戻る。ゲストは選べない。
+  // READY になったので、操作はホストへ替わる。
   await expect(hostChip).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 })
-  await expect(guestChip).toBeDisabled()
+  // ゲストへ戻ると、READY を自分で外せる（字は「解除」だけ）。外すと、そのまま自分で続けられる。
+  await guestChip.click()
+  const unready = page.getByRole('button', { name: 'READY 解除', exact: true })
+  await expect(unready).toHaveText('解除')
   await page.screenshot({ path: 'test-results/party-battle-guest-auto.png' })
+  await unready.click()
+  await expect(ready).toBeEnabled({ timeout: 15_000 })
+  await expect(guestMember.locator('.battle-party__mark.is-ready')).toHaveCount(0)
+  // 2 人とも READY にしてターンを進める（ゲストはもう一度 AUTO、ホストは READY）。
+  await guestAuto.click()
+  await expect(hostChip).toHaveAttribute('aria-pressed', 'true', { timeout: 60_000 })
   await expect(ready).toBeEnabled({ timeout: 15_000 })
   await ready.click()
   await expect(turn).toHaveText('TURN 2', { timeout: 30_000 })
 
-  // ターン 2: ホストも AUTO にする。全員の READY がそろうので、その場でターンが解決する。
+  // ターン 2 から: 2 人とも手動で始まる（AUTO は 1 ターンだけ）。使えるカードを左から使って READY、を決着まで繰り返す。
   await expect(ready).toBeEnabled({ timeout: 15_000 })
-  await strip.getByRole('button', { name: `${HOST} を CPU に任せる` }).click()
-  await expect(turn).toHaveText('TURN 3', { timeout: 30_000 })
-
-  // ターン 3: 全員 CPU。READY の代わりに「進める」。ホストを手動に戻すと、その場で自分の番になる。
-  await expect(advance).toBeEnabled({ timeout: 15_000 })
-  await expect(ready).toHaveCount(0)
-  await expect(strip.locator('.battle-party__member.is-cpu')).toHaveCount(2)
-  await page.screenshot({ path: 'test-results/party-battle-all-cpu.png' })
-  await strip.getByRole('button', { name: `${HOST} を手動に戻す` }).click()
-  await expect(strip.locator('.battle-party__member.is-cpu')).toHaveCount(1, { timeout: 15_000 })
-  await expect(advance).toHaveCount(0)
-  await expect(ready).toBeEnabled({ timeout: 15_000 })
-  await expect(turn).toHaveText('TURN 3')
-
-  // ターン 3 から: ホストは手動。使えるカードを左から使って READY、を決着まで繰り返す（ゲストは CPU のまま）。
+  await expect(strip.locator('.battle-party__member.is-cpu')).toHaveCount(0)
   const reward = page.getByRole('dialog', { name: '報酬' })
   const result = page.locator('[role="dialog"][aria-label="Run Result"]')
   const playable = page.locator('.hand > .card.is-playable:not(.is-playing-hidden):not(.is-leaving)')
@@ -133,8 +130,6 @@ test('a two-character run: both pick relics, fight with per-character control, a
     } else if (await usable(ready)) {
       if (!returnedToManual) {
         returnedToManual = true
-        await expect(hostChip).toHaveAttribute('aria-pressed', 'true')
-        await expect(strip.locator('.battle-party__member.is-cpu')).toHaveCount(1)
         await page.screenshot({ path: 'test-results/party-battle-manual-again.png' })
       }
       if (await playable.count() > 0) await playable.first().click(quick).catch(() => {})

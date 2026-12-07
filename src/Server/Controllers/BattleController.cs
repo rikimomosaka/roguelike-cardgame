@@ -520,6 +520,68 @@ public sealed class BattleController : ControllerBase
         }
     }
 
+    public sealed record AutoPlayRequestDto
+    {
+        public string? ParticipantId { get; set; }
+        public string? CommandId { get; init; }
+    }
+
+    /// <summary>行動の記録の命令 ID に付ける印。AUTO で CPU が使ったカードの記録は「{命令}:auto:pre-ready:cpu:N」になる。</summary>
+    public const string AutoPlayCommandMarker = ":auto";
+
+    /// <summary>
+    /// AUTO: 手動の主人公の「このターンの残り」を CPU に任せる。CPU の判断で使えるカードを最後まで使い、READY まで押して、
+    /// 操作は手動に戻る（全員の READY がそろえば、ターンが解決する。次のターンは本人の操作で始まる）。
+    /// 返事には、CPU が使ったカードの記録（AutoEntries）が順に入る。画面はそれを 1 枚ずつ再生する。
+    /// </summary>
+    [HttpPost("auto-play")]
+    public async Task<IActionResult> AutoPlay(
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] AutoPlayRequestDto? body, CancellationToken ct)
+    {
+        body ??= new AutoPlayRequestDto();
+        if (body.CommandId is { } requested
+            && (string.IsNullOrWhiteSpace(requested) || requested.Length > 100 || requested.Any(char.IsControl)))
+            return Problem(statusCode: StatusCodes.Status400BadRequest,
+                title: "battle commandId must be 1-100 printable characters");
+        var (accountId, err) = await ResolveAccountAsync(ct);
+        if (err is not null) return err;
+        if (!_sessions.TryGet(accountId, out var session))
+            return Problem(statusCode: StatusCodes.Status409Conflict,
+                title: "戦闘セッションが存在しません。");
+        try
+        {
+            string participantId = ResolveParticipantId(session.State, body.ParticipantId);
+            if (RejectIfPending(session, participantId) is { } pendingResponse) return pendingResponse;
+            string commandId = (body.CommandId ?? NewCommandId("auto")) + AutoPlayCommandMarker;
+            long sequenceBefore = session.ActionJournal.LastSequence;
+
+            var prepared = BattleEngine.PrepareAutoPlay(session.State, participantId);
+            var (readied, transition) = BattleReadyRunner.Run(
+                session with { State = prepared }, participantId, isReady: true, _data, commandId);
+            var finished = readied with { State = BattleEngine.FinishAutoPlay(readied.State, participantId) };
+            _sessions.Set(accountId, finished);
+
+            // READY の前に CPU が使ったカード（この命令の分）。前後の状態つきで、使った順に返す。
+            string cpuPrefix = $"{commandId}:pre-ready:";
+            var autoEntries = BattleReplayDtoMapper
+                .ToDto(finished.ActionJournal, new BattleActionFilter(AfterSequence: sequenceBefore))
+                .Entries
+                .Where(entry => entry.CommandId.StartsWith(cpuPrefix, StringComparison.Ordinal))
+                .ToList();
+            return Ok(BattleStateDtoMapper.ToActionResponse(
+                finished.State, transition.EventsFromReady, _data) with
+            {
+                AutoEntries = autoEntries,
+            });
+        }
+        catch (Exception ex) when (ex is InvalidOperationException
+                                      or ArgumentException
+                                      or IndexOutOfRangeException)
+        {
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: ex.Message);
+        }
+    }
+
     /// <summary>
     /// 生きている主人公が全員 CPU の時に、誰の READY も待たずにターンを進める。
     /// 人間が操作する主人公が残っていれば 400（その時は set-ready を使う）。

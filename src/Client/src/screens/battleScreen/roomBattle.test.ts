@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BattleReplayEntryDto, BattleStateDto } from '../../api/types'
 import {
+  isOtherPlayersAction,
   isOwnEntry,
   mergeRemoteState,
   myActorIds,
@@ -44,6 +45,19 @@ function entry(overrides: Partial<BattleReplayEntryDto> = {}): BattleReplayEntry
 }
 
 describe('roomBattle', () => {
+  it('ほかの人が AUTO で CPU に使わせたカードも、その場の行動として流す（自分の AUTO の分は流さない）', () => {
+    // AUTO の間、その参加者は CPU の扱いになっている。命令 ID の印で見分ける。
+    const cpuState = state({ participants: [participant(0), participant(1, { controllerKind: 'Cpu' })] })
+    const auto = entry({ commandId: 'x-1:auto:pre-ready:cpu:0', participantId: 'player:1', stateBefore: cpuState })
+    expect(isOtherPlayersAction(auto, 'player:0')).toBe(true)
+    expect(shouldPlayRemoteEntry(auto, 'player:0', new Set())).toBe(true)
+    expect(isOtherPlayersAction(auto, 'player:1')).toBe(false)
+    expect(shouldPlayRemoteEntry(auto, 'player:0', new Set(['x-1']))).toBe(false)
+    // ターンの始めの CPU の計画（印が無い）は、今までどおり流さない。
+    const planned = entry({ commandId: 'y:next-turn:cpu:0', participantId: 'player:1', stateBefore: cpuState })
+    expect(isOtherPlayersAction(planned, 'player:0')).toBe(false)
+  })
+
   it('見た番号より新しい番号が届いた時だけ、取りに行く範囲を返す', () => {
     expect(pendingRemoteSequences(3, 5)).toEqual({ afterSequence: 3 })
     expect(pendingRemoteSequences(5, 5)).toBeNull()

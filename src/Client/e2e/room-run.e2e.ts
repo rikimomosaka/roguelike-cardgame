@@ -179,11 +179,11 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
     await expect(seat.page.locator('.battle-screen')).toBeVisible({ timeout: 20_000 })
     await expect(seat.page.getByRole('button', { name: 'READY', exact: true })).toBeEnabled({ timeout: 30_000 })
     await expect(seat.page.locator('.battle__side--player .battle__slot[data-occupied="1"]')).toHaveCount(2)
-    // 帯は表示だけ。「全員 READY」は無く、「CPU に任せる」は自分のキャラにだけ出る。
+    // 帯は表示だけ。「全員 READY」は無く、AUTO は自分のキャラにだけ出る。
     const strip = seat.page.locator('.room-members')
     await expect(strip.getByRole('button', { name: /を操作する/ })).toHaveCount(0)
     await expect(strip.getByRole('button', { name: '全員 READY' })).toHaveCount(0)
-    await expect(strip.getByRole('button', { name: /CPU に任せる/ })).toHaveCount(1)
+    await expect(strip.getByRole('button', { name: /AUTO で進める/ })).toHaveCount(1)
     await expect(strip.getByText('あなた')).toHaveCount(1)
     // 参加者は左に縦に並ぶ。ほかの人の「行動」は、ここから見る。
     const rows = await strip.locator('.room-member').evaluateAll(els => els.map(el => el.getBoundingClientRect()))
@@ -191,8 +191,7 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
     expect(rows[1].top).toBeGreaterThan(rows[0].bottom - 1)
     await expect(strip.getByRole('button', { name: /の行動を見る/ })).toHaveCount(1)
     await expect(seat.page.locator('.battle__side--player .status-replay-button')).toHaveCount(0)
-    // 「CPU に任せる」のボタンの字は AUTO。
-    await expect(strip.getByRole('button', { name: /CPU に任せる/ })).toHaveText('AUTO')
+    await expect(strip.getByRole('button', { name: /AUTO で進める/ })).toHaveText('AUTO')
   }
   // ---- 一覧と「様子を見る」窓は、マップの時と同じ位置・同じ大きさ ----
   const battleRows = await rowBoxes(guest.page)
@@ -257,20 +256,44 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
   await host.page.screenshot({ path: 'test-results/room-battle-host.png' })
   expect(await guest.page.locator('.hand > .card').count()).toBeLessThanOrEqual(handBefore)
 
-  // ---- AUTO: その場で CPU に替わり（残りの手札は CPU が使う）、もう一度押すとその場で手動に戻る ----
-  const guestMembers = guest.page.locator('.room-members')
-  await guestMembers.getByRole('button', { name: /CPU に任せる/ }).click()
-  await expect(guestMembers.locator('.room-member.is-self.is-cpu')).toHaveCount(1, { timeout: 30_000 })
-  await expect(guestMembers.getByRole('button', { name: /手動に戻す/ })).toHaveAttribute('aria-pressed', 'true')
-  await expect(guestMembers.getByText(/次から/)).toHaveCount(0)
-  // ホストの画面でも、すぐゲストが CPU になる。ホストはまだ READY でないので、ターンは進まない。
-  await expect(host.page.locator('.room-members .room-member.is-cpu')).toHaveCount(1, { timeout: 15_000 })
-  await expect(host.page.locator('.battle-state-ribbon__turn')).toHaveText('TURN 1')
-  await guest.page.screenshot({ path: 'test-results/room-battle-auto.png' })
-  await guestMembers.getByRole('button', { name: /手動に戻す/ }).click()
-  await expect(guestMembers.locator('.room-member.is-cpu')).toHaveCount(0, { timeout: 15_000 })
-  await expect(host.page.locator('.room-members .room-member.is-cpu')).toHaveCount(0, { timeout: 15_000 })
+  // ---- AUTO（ホスト）: CPU が使ったカードを 1 枚ずつ再生して READY。操作は手動のまま ----
+  const watchPlayedCards = (page: Page) => page.evaluate(() => {
+    const flags = window as unknown as { __autoCards?: string[] }
+    flags.__autoCards = []
+    new MutationObserver(() => {
+      const name = document.querySelector('[data-remote-action="card"] .card__name')?.textContent
+      if (name && flags.__autoCards!.at(-1) !== name) flags.__autoCards!.push(name)
+    }).observe(document.body, { childList: true, subtree: true, characterData: true })
+  })
+  const playedCards = (page: Page) => page.evaluate(() => (window as unknown as { __autoCards?: string[] }).__autoCards ?? [])
+  // ゲストが自分で使ったカードの演出が終わってから（終わる前だと、ゲストの画面はホストの 1 枚目を自分の演出の後に流す）。
   await expect(guest.page.getByRole('button', { name: 'READY', exact: true })).toBeEnabled({ timeout: 15_000 })
+  // ホストの画面に出ている「ゲストが使ったカード」の演出も消えてから（残っていると、AUTO の 1 枚目として数えてしまう）。
+  await expect(host.page.locator('[data-remote-action="card"]')).toHaveCount(0, { timeout: 15_000 })
+  await expect(host.page.getByRole('button', { name: 'READY', exact: true })).toBeEnabled({ timeout: 15_000 })
+  await watchPlayedCards(host.page)
+  await watchPlayedCards(guest.page)
+  const hostMembers = host.page.locator('.room-members')
+  const hostHandBefore = await host.page.locator('.hand > .card').count()
+  await hostMembers.getByRole('button', { name: /AUTO で進める/ }).click()
+  // 終わると READY。AUTO は自動で外れる（CPU の印が残らず、ボタンも押した状態でない）。
+  await expect(hostMembers.locator('.room-member.is-self .room-member__tag--ready')).toHaveCount(1, { timeout: 60_000 })
+  await expect(hostMembers.locator('.room-member.is-cpu')).toHaveCount(0)
+  await expect(hostMembers.getByRole('button', { name: /AUTO で進める/ })).toHaveAttribute('aria-pressed', 'false')
+  expect(await host.page.locator('.hand > .card').count()).toBeLessThan(hostHandBefore)
+  // 自分の画面でも、ほかの人の画面でも、使ったカードが順に流れる。
+  const hostSaw = await playedCards(host.page)
+  expect(hostSaw.length).toBeGreaterThan(0)
+  await expect.poll(() => playedCards(guest.page), { timeout: 30_000 }).toEqual(hostSaw)
+  await expect(guest.page.locator('.room-members .room-member.is-cpu')).toHaveCount(0, { timeout: 15_000 })
+  await expect(host.page.locator('.battle-state-ribbon__turn')).toHaveText('TURN 1')
+  // READY は自分で外せる（字は「解除」だけ）。外すと、そのまま自分で続けられる。
+  const hostUnready = host.page.getByRole('button', { name: 'READY 解除', exact: true })
+  await expect(hostUnready).toHaveText('解除')
+  await host.page.screenshot({ path: 'test-results/room-battle-auto.png' })
+  await hostUnready.click()
+  await expect(host.page.getByRole('button', { name: 'READY', exact: true })).toBeEnabled({ timeout: 15_000 })
+  await expect(hostMembers.locator('.room-member__tag--ready')).toHaveCount(0)
 
   // ゲストが READY にすると、ホストの帯に READY が出る。ホストも READY でターンが進む。
   const confirm = (page: Page) => page.getByRole('button', { name: '確定', exact: true })

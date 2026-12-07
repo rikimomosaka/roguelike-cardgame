@@ -219,6 +219,22 @@ public sealed record BattleReadyTransitionResult(
     public ImmutableArray<BattleEvent> Events => ComposeEvents(cpuBeforeReady: true);
 
     /// <summary>
+    /// READY の合図から後だけ（READY 前の CPU の計画を除く）。READY 前の CPU の行動を 1 つずつ別に見せる時に使う。
+    /// </summary>
+    public ImmutableArray<BattleEvent> EventsFromReady
+    {
+        get
+        {
+            var events = ImmutableArray.CreateBuilder<BattleEvent>();
+            foreach (var battleEvent in ReadyEvents
+                         .Concat(ResolutionEvents)
+                         .Concat(CpuActionsAfterResolution.SelectMany(action => action.Events)))
+                events.Add(battleEvent with { Order = events.Count });
+            return events.ToImmutable();
+        }
+    }
+
+    /// <summary>
     /// Old tuple API compatibility order. Historically Core emitted the Ready
     /// marker before the CPU card events it planned in that call.
     /// </summary>

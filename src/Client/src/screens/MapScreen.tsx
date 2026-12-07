@@ -312,7 +312,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
       moved: false,
     }
     setDragging(true)
-    e.currentTarget.setPointerCapture(e.pointerId)
+    e.currentTarget.setPointerCapture?.(e.pointerId)
   }
 
   function onStagePointerMove(e: ReactPointerEvent<HTMLDivElement>) {
@@ -339,7 +339,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     dragRef.current = null
     setDragging(false)
     if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId)
+      e.currentTarget.releasePointerCapture?.(e.pointerId)
     }
   }
 

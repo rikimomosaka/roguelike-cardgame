@@ -97,6 +97,20 @@ export async function setBattleController(
   })
 }
 
+/**
+ * AUTO: 手動の主人公の、このターンの残りを CPU に進めさせる（使えるカードを最後まで使って READY。操作は手動のまま）。
+ * 返事の autoEntries に、CPU が使ったカードの記録が順に入る。
+ */
+export async function autoPlayBattle(
+  accountId: string,
+  body: { participantId: string; commandId?: string },
+): Promise<BattleActionResponseDto> {
+  return await apiRequest<BattleActionResponseDto>('POST', '/runs/current/battle/auto-play', {
+    accountId,
+    body,
+  })
+}
+
 /** 生きている主人公が全員 CPU の時に、ターンを進める。 */
 export async function advanceBattle(accountId: string): Promise<BattleActionResponseDto> {
   return await apiRequest<BattleActionResponseDto>('POST', '/runs/current/battle/advance', {

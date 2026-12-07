@@ -34,6 +34,7 @@ import {
   getBattleReplay,
   playCard,
   resolveCardChoice,
+  autoPlayBattle,
   setBattleController,
   setBattleTarget,
   setBattleReady,
@@ -5289,9 +5290,14 @@ function BattleScreenInner({
     if (!roomSelfId || sync.running) return
     sync.running = true
     const isCancelled = () => sync.disposed
+    // 取ってきた状態が、見た行動の記録より先へ進んでいた時に、記録を取り直す（下の説明）。
+    let recheck = false
     try {
       while (!sync.disposed && sync.lastSeen !== null) {
+        const rechecking = recheck
+        recheck = false
         const range = pendingRemoteSequences(sync.lastSeen, sync.pending)
+          ?? (rechecking ? { afterSequence: sync.lastSeen } : null)
         // 番号が進んでいない知らせ（操作の切り替えなど、行動の記録が増えない変化）は、状態だけ合わせる。
         if (!range && !sync.stale) break
         sync.stale = false
@@ -5299,7 +5305,7 @@ function BattleScreenInner({
         if (range) {
           const replay = await getBattleReplay(accountId, range)
           if (sync.disposed) return
-          sync.lastSeen = Math.max(sync.pending, replay.latestSequence)
+          sync.lastSeen = Math.max(sync.lastSeen ?? 0, sync.pending, replay.latestSequence)
           entries = replay.entries
             .filter(entry => entry.sequence > range.afterSequence)
             .sort((a, b) => a.sequence - b.sequence)
@@ -5340,6 +5346,16 @@ function BattleScreenInner({
           const fetched = await getBattle(accountId)
           if (sync.disposed) return
           if (fetched) {
+            // 状態を取りに行く間に、ほかの人が動いていた（取ってきた状態が、見た記録より先）:
+            // このまま受け取ると、後から届く記録が「もう入っている」扱いになって流れない。先に記録を取り直して流す。
+            // 記録が増えない変化（対象の指定など）で進んだだけなら、取り直しても空なので、次の周でそのまま受け取る。
+            const knownRevision = entries.reduce(
+              (max, entry) => Math.max(max, entry.revisionAfter), rawStateRef.current?.actionRevision ?? -1)
+            if ((fetched.actionRevision ?? -1) > knownRevision && (!rechecking || entries.length > 0)) {
+              recheck = true
+              sync.stale = true
+              continue
+            }
             const merged = mergeRemoteState(rawStateRef.current, fetched)
             acceptRawState(merged)
             if (merged.outcome === 'Victory' || merged.outcome === 'Defeat') {
@@ -5686,7 +5702,43 @@ function BattleScreenInner({
   }
 
   /**
-   * AUTO: 手動／CPU をその場で切り替える。CPU へ渡すと、残りの手札を CPU が使って READY まで済ませる
+   * AUTO: このターンの残りを CPU に進めさせる。CPU の判断で使えるカードを最後まで使い、READY まで押して、操作は手動に戻る。
+   * CPU が使ったカードは、返事の記録から 1 枚ずつ再生する（ほかの人のカードを流す時と同じ演出）。
+   * その後、READY と、全員そろった時のターンの解決を流す。
+   */
+  async function handleAutoPlay(participant: BattleParticipantDto) {
+    await withBusy(async () => {
+      const resp = await autoPlayBattle(accountId, {
+        participantId: participant.participantId,
+        // 自分の命令として覚える（ルーム: この命令から生まれた記録を、知らせから流し直さない）。
+        commandId: newCommandId('auto'),
+      })
+      for (const entry of resp.autoEntries ?? []) {
+        if (!entry.card && !entry.ability) continue
+        await playRemoteEntry(entry, () => false)
+      }
+      await playSteps(resp)
+      return resp
+    })
+    // パーティの戦闘: READY になったら、まだ READY でない次のキャラへ替わる（READY を押した時と同じ。ターンが進んだ時は替えない）。
+    const raw = rawStateRef.current
+    if (raw && !roomRun && isPartyBattle(raw) && raw.outcome === 'Pending' && raw.phase === 'PlayerInput') {
+      const me = heroParticipants(raw).find(hero => hero.participantId === participant.participantId)
+      const controlled = state ? findPrimaryParticipant(state)?.participantId : null
+      const next = me?.isReady && controlled === me.participantId ? nextToControl(raw, me.participantId) : null
+      if (next) onControlParticipant(next, raw)
+    }
+  }
+
+  /** AUTO ボタン: 手動のキャラは、このターンを AUTO で進める。CPU が動かしているキャラ（席を外していた人など）は、その場で手動に戻す。 */
+  function handleAutoButton(participant: BattleParticipantDto) {
+    const effective = participant.pendingControllerKind ?? participant.controllerKind
+    if (effective === 'Cpu') void handleToggleController(participant)
+    else void handleAutoPlay(participant)
+  }
+
+  /**
+   * 手動／CPU をその場で切り替える。CPU へ渡すと、残りの手札を CPU が使って READY まで済ませる
    * （全員の READY がそろえばターンが解決する）ので、返事は READY と同じ形（状態 + 演出）で来る。
    * 「次から」の予約（席に戻った人など）がある時は、その予約の向きを今の操作と見なして逆へ替える。
    */
@@ -6398,8 +6450,9 @@ function BattleScreenInner({
     ? { kind: 'enemies', imageId: replayEnemyImageId }
     : null
   return (
-    // 「攻撃の基本」などの絵違いと枠は、操作中のキャラの物で出す（パーティでも 1 人目の物のままにしない）。
-    <CardArtHeroProvider heroId={primaryParticipant?.characterId ?? snapshot.run.characterId}>
+    // 「攻撃の基本」などの絵違いと枠は、今見ているキャラの物で出す: ふだんは操作中のキャラ、ほかの人の「行動」を見ている間はその人のキャラ
+    // （パーティでも 1 人目の物のままにしない。味方の手札・使ったカードを、自分のキャラの絵で出さない）。
+    <CardArtHeroProvider heroId={displayedParticipant?.characterId ?? primaryParticipant?.characterId ?? snapshot.run.characterId}>
     {/* 敵の行動を再生している間は、敵カード（専用イラスト無し）にその敵のドット絵を出す。 */}
     <CardArtOwnerProvider owner={enemyCardArtOwner}>
     <div className="battle-screen" ref={battleScreenRef}>
@@ -6500,11 +6553,11 @@ function BattleScreenInner({
                       <button
                         type="button"
                         className="battle-party__toggle"
-                        aria-label={effectiveKind === 'Cpu' ? `${name} を手動に戻す` : `${name} を CPU に任せる`}
-                        // 任せている間は押した状態。もう一度押すと手動に戻す。
+                        aria-label={effectiveKind === 'Cpu' ? `${name} を手動に戻す` : `${name} を AUTO で進める`}
+                        // CPU が動かしている間だけ押した状態（押すと手動に戻す）。手動のキャラは、このターンを AUTO で進める。
                         aria-pressed={effectiveKind === 'Cpu'}
                         disabled={!partyIdle}
-                        onClick={() => void handleToggleController(hero)}
+                        onClick={() => handleAutoButton(hero)}
                       >
                         AUTO
                       </button>
@@ -6913,9 +6966,11 @@ function BattleScreenInner({
               onClick={() => void handleEndTurn()}
               disabled={readyToggleDisabled || controlLocked}
               aria-pressed={primaryIsReady}
+              // 字は短く「解除」だけ（「READY 解除」は枠からはみ出す）。読み上げには何を解除するかを残す。
+              aria-label={primaryIsReady ? 'READY 解除' : undefined}
             >
               <span className="end-turn__label">
-                {primaryIsReady ? 'READY 解除' : 'READY'}
+                {primaryIsReady ? '解除' : 'READY'}
               </span>
             </button>
           )}
@@ -7143,15 +7198,16 @@ function BattleScreenInner({
                 >
                   行動
                 </button>
-              ) : alive && hero.humanOwned !== false ? (
-                // 自分のキャラを CPU に任せる。任せている間は押した状態で、もう一度押すと手動に戻す。
+              ) : alive ? (
+                // このターンの残りを CPU に進めさせる（終わると手動に戻る）。CPU が動かしている間（席を外していた時など）は
+                // 押した状態で、押すとその場で手動に戻す。ルームでは自分の席は必ず人なので、持ち主の記録によらず出す。
                 <button
                   type="button"
                   className="room-member__button"
-                  aria-label={effectiveKind === 'Cpu' ? `${name} を手動に戻す` : `${name} を CPU に任せる`}
+                  aria-label={effectiveKind === 'Cpu' ? `${name} を手動に戻す` : `${name} を AUTO で進める`}
                   aria-pressed={effectiveKind === 'Cpu'}
                   disabled={!partyIdle}
-                  onClick={() => void handleToggleController(hero)}
+                  onClick={() => handleAutoButton(hero)}
                 >
                   AUTO
                 </button>

@@ -226,36 +226,45 @@ describe('BattleScreen: パーティの戦闘', () => {
     expect(sent[1].body.expectedRevision).toBe(2)
   })
 
-  it('AUTO はその場で CPU に替え（残りの手札は CPU が使う）、もう一度押すとその場で手動に戻す', async () => {
-    // サーバーは READY と同じ形（状態 + 演出）で返す。CPU は残りの手札を使って READY まで済ませている。
-    const sent = serve(battleState(), entry => ({
-      state: entry.body.controllerKind === 'Cpu'
-        ? battleState([participant(0), participant(1, { controllerKind: 'Cpu', isReady: true, hand: [] })])
-        : battleState(),
+  it('AUTO は、このターンの残りを CPU に進めさせるだけ。操作は手動のまま（押した状態にならない）', async () => {
+    // サーバーは READY と同じ形で返す。CPU は残りの手札を使って READY まで済ませ、操作は手動に戻っている。
+    const sent = serve(battleState(), () => ({
+      state: battleState([participant(0), participant(1, { isReady: true, hand: [] })]),
       steps: [],
     }))
     renderBattle()
-    const auto = await screen.findByRole('button', { name: 'シオン を CPU に任せる' })
-    // ボタンの字は「AUTO」。任せている間は押した状態。
+    const auto = await screen.findByRole('button', { name: 'シオン を AUTO で進める' })
     expect(auto).toHaveTextContent('AUTO')
     expect(auto).toHaveAttribute('aria-pressed', 'false')
     fireEvent.click(auto)
 
     await waitFor(() => expect(sent).toHaveLength(1))
-    expect(sent[0].url).toBe('set-controller')
-    expect(sent[0].body).toMatchObject({ participantId: 'player:1', controllerKind: 'Cpu' })
+    expect(sent[0].url).toBe('auto-play')
+    expect(sent[0].body.participantId).toBe('player:1')
     // 自分の命令として記録に残る（ルームで、同じ演出を二度流さないため）。
     expect(typeof sent[0].body.commandId).toBe('string')
+    // AUTO は自動で外れる: 押した状態にならず、CPU の印も付かない。
+    const strip = screen.getByRole('group', { name: 'パーティ' })
+    await waitFor(() => expect(within(strip).getAllByText('READY').length).toBeGreaterThan(0))
+    expect(screen.getByRole('button', { name: 'シオン を AUTO で進める' })).toHaveAttribute('aria-pressed', 'false')
+    expect(strip.querySelectorAll('.battle-party__member.is-cpu')).toHaveLength(0)
+  })
+
+  it('CPU が動かしているキャラ（席を外していた人など）は、AUTO が押した状態で、押すとその場で手動に戻す', async () => {
+    const sent = serve(
+      battleState([participant(0), participant(1, { controllerKind: 'Cpu', isReady: true })]),
+      () => ({ state: battleState(), steps: [] }))
+    renderBattle()
     const on = await screen.findByRole('button', { name: 'シオン を手動に戻す' })
+    expect(on).toHaveTextContent('AUTO')
     expect(on).toHaveAttribute('aria-pressed', 'true')
-    // 「次のターンから」の予約は出ない（その場で替わる）。
-    expect(screen.queryByText('次のターンから CPU')).toBeNull()
-    expect(screen.getByRole('group', { name: 'パーティ' }).querySelectorAll('.battle-party__member.is-cpu')).toHaveLength(1)
 
     fireEvent.click(on)
-    await waitFor(() => expect(sent).toHaveLength(2))
-    expect(sent[1].body).toMatchObject({ participantId: 'player:1', controllerKind: 'Human' })
-    expect(await screen.findByRole('button', { name: 'シオン を CPU に任せる' })).toHaveAttribute('aria-pressed', 'false')
+
+    await waitFor(() => expect(sent).toHaveLength(1))
+    expect(sent[0].url).toBe('set-controller')
+    expect(sent[0].body).toMatchObject({ participantId: 'player:1', controllerKind: 'Human' })
+    expect(await screen.findByRole('button', { name: 'シオン を AUTO で進める' })).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('CPU のキャラとダウンしたキャラは操作に選べない。操作できるキャラから始まる', async () => {
