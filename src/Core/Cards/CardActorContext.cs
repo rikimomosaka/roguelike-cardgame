@@ -8,9 +8,9 @@ namespace RoguelikeCardGame.Core.Cards;
 /// formatter が attack / block の amount を adjust した結果を base と比較して
 /// 上振れなら |up、下振れなら |down のマーカーを emit する。
 /// </summary>
-/// <param name="Strength">attack に加算される筋力</param>
+/// <param name="Strength">attack に加算される攻勢</param>
 /// <param name="Weak"><![CDATA[>0 なら attack に 0.75 倍 (floor)]]></param>
-/// <param name="Dexterity">block に加算される敏捷</param>
+/// <param name="Dexterity">block に加算される守勢</param>
 public sealed record CardActorContext(
     int Strength,
     int Weak,

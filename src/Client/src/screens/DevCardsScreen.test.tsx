@@ -39,8 +39,8 @@ const sampleMeta = () => ({
     { id: 'superwild', name: 'スーパーワイルド', description: '...' },
   ],
   statuses: [
-    { id: 'weak', jp: '脱力', kind: 'Debuff' },
-    { id: 'vulnerable', jp: '脆弱', kind: 'Debuff' },
+    { id: 'weak', jp: '萎縮', kind: 'Debuff' },
+    { id: 'vulnerable', jp: '手薄', kind: 'Debuff' },
   ],
 })
 

@@ -487,7 +487,7 @@ test('a selected non-default class enters battle with its own starter deck and s
     '攻撃の基本',
     '防御の基本',
     '足固め',
-    '守勢構え',
+    '堅陣構え',
     '護衛線',
   ]))
 })
@@ -704,7 +704,7 @@ test('two queued card attacks display and resolve as two real browser hits', asy
   await expect(heroIntent.locator('.intent__scope-label')).toHaveText('SINGLE')
   await expect(heroIntent.locator('.intent__hit-count')).toHaveText('2HIT')
   const displayedTotal = Number(await heroIntent.locator('.intent__num').innerText())
-  // 合計の値は決め打ちしない: 攻撃の基本は攻撃力を参照し、敵から脱力を受けていると下がる
+  // 合計の値は決め打ちしない: 攻撃の基本は攻撃力を参照し、敵から萎縮を受けていると下がる
   // （値の計算は Core のテストで確かめている）。ここでは 2 回分の合計が出ていることを見る。
   expect(displayedTotal).toBeGreaterThan(0)
   await expect(heroIntent.locator('.intent__scope-summary')).toHaveAttribute(

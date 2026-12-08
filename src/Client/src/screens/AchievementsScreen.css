@@ -1302,7 +1302,7 @@
 .achievements__nameplate[data-hero='tactician_yuno'] { --name-color: #5cc46a; }
 .achievements__nameplate[data-hero='enhancer_lyra'] { --name-color: #c08cff; }
 
-/* モンスターの名前の色: 通常（雑魚）・エリート・ボスで変える。 */
+/* モンスターの名前の色: 通常（雑魚）・強敵・ボスで変える。 */
 .achievements__nameplate[data-tier='Weak'],
 .achievements__nameplate[data-tier='Strong'] { --name-color: #e6dac2; }
 .achievements__nameplate[data-tier='Elite'] { --name-color: #f3a43a; }

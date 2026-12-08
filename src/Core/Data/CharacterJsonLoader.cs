@@ -45,7 +45,7 @@ public static class CharacterJsonLoader
             int drawPerTurn = ParseOptionalIntInRange(
                 r, "drawPerTurn", 5, 0, int.MaxValue, id);
             var trait = ParseTrait(r, id);
-            // 基礎攻撃力・守備力（筋力・敏捷とは別の能力値）。
+            // 基礎攻撃力・守備力（攻勢・守勢とは別の能力値）。
             int attack = ParseOptionalIntInRange(r, "attack", 0, 0, int.MaxValue, id);
             int defense = ParseOptionalIntInRange(r, "defense", 0, 0, int.MaxValue, id);
             // 先制行動: "openingActions": ["cardId", ...]（記載順に使う）。

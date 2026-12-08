@@ -817,7 +817,7 @@ public class CardTextFormatterTests
 
     [Theory]
     [InlineData("enemy",    "敵戦闘")]
-    [InlineData("elite",    "エリート戦闘")]
+    [InlineData("elite",    "強敵との戦闘")]
     [InlineData("merchant", "ショップ")]
     [InlineData("rest",     "休憩所")]
     [InlineData("treasure", "宝箱")]
@@ -928,7 +928,7 @@ public class CardTextFormatterTests
 
     [Theory]
     [InlineData("energy", "現在のエナジー")]
-    [InlineData("powerCardCount", "パワーカード枚数")]
+    [InlineData("powerCardCount", "アーツカード枚数")]
     public void FormatEffects_uses_Japanese_labels_for_new_amount_sources(
         string amountSource, string expectedLabel)
     {

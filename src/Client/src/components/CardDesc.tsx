@@ -80,10 +80,10 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
 //   Core 側 (CardTextFormatter.JpStatusName / Server meta endpoint) と同期。
 // eslint-disable-next-line react-refresh/only-export-components
 export const STATUS_DEFS: Record<string, { name: string; desc: string }> = {
-  strength: { name: '筋力', desc: 'アタックで与えるダメージが[N:X]増加する。' },
-  dexterity: { name: '敏捷', desc: '得るブロックが[N:X]増加する。' },
-  weak: { name: '脱力', desc: 'アタックで与えるダメージが0.75倍になる。ターン終了時に[S:weak]が1減少する。' },
-  vulnerable: { name: '脆弱', desc: 'アタックで受けるダメージが1.5倍になる。ターン終了時に[S:vulnerable]が1減少する。' },
+  strength: { name: '攻勢', desc: 'アタックで与えるダメージが[N:X]増加する。' },
+  dexterity: { name: '守勢', desc: '得るブロックが[N:X]増加する。' },
+  weak: { name: '萎縮', desc: 'アタックで与えるダメージが0.75倍になる。ターン終了時に[S:weak]が1減少する。' },
+  vulnerable: { name: '手薄', desc: 'アタックで受けるダメージが1.5倍になる。ターン終了時に[S:vulnerable]が1減少する。' },
   poison: { name: '毒', desc: 'ターン開始時に[N:X]ダメージを受け、[S:poison]が1減少する。' },
   omnistrike: { name: '拡散', desc: '全ての攻撃を全体攻撃に変更する。ターン終了時に[S:omnistrike]が1減少する。' },
   barrier: { name: 'バリア', desc: 'アタックによってHPが1以上減る場合、そのダメージを無効化し、[S:barrier]が1減少する。' },
@@ -126,7 +126,7 @@ export const STATUS_DEFS: Record<string, { name: string; desc: string }> = {
   afterimage: { name: '残光', desc: '自身の攻撃後、このターン最後のアタックカードを[N:X]回再実行し、[S:afterimage]が消滅する。' },
   steadfast: { name: '堅持', desc: 'ターン終了時に消滅するブロックの[N:50]%を次のターンに持ち越す。ターン終了時に[S:steadfast]が1減少する。' },
   cover: { name: '護衛', desc: 'アタックによって味方が受けるダメージを、自身のブロックで可能な限り防ぐ。ターン終了時に[S:cover]が1減少する。' },
-  defensiveStance: { name: '守勢', desc: '自身のブロックを使って敵のアタックを完全に防いだ時、コンボゲージを[N:1]得る。ターン終了時に[S:defensiveStance]が1減少する。' },
+  defensiveStance: { name: '堅陣', desc: '自身のブロックを使って敵のアタックを完全に防いだ時、コンボゲージを[N:1]得る。ターン終了時に[S:defensiveStance]が1減少する。' },
   comboCarryover: { name: '連環', desc: 'ターン終了時、現在コンボを次のターンへ持ち越し、[S:comboCarryover]が1減少する。次のターンに最初に使用するカードは条件を問わずコンボを継続するが、コンボによるコスト軽減を受けない。' },
   afterglow: { name: '余韻', desc: 'ターン終了時に減少または消滅する自身の他のバフが[N:1]つ以上ある時、それらを全て維持し、[S:afterglow]が消滅する。' },
   resonance: { name: '共鳴', desc: '自身に[S:resonance]以外のバフが付与された時、自身と全ての味方に再度そのバフを付与し、[S:resonance]が1減少する。' },

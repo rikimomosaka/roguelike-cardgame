@@ -471,10 +471,10 @@ describe('AchievementsScreen', () => {
         <AchievementsScreen accountId="a" onBack={() => { }} />
       </TooltipHost>,
     )
-    const strength = await screen.findByText('筋力')
+    const strength = await screen.findByText('攻勢')
     fireEvent.mouseEnter(strength.closest('[data-term="strength"]')!)
     const tooltip = await screen.findByRole('tooltip')
-    expect(within(tooltip).getByText('筋力')).toBeInTheDocument()
+    expect(within(tooltip).getByText('攻勢')).toBeInTheDocument()
     expect(tooltip).toHaveTextContent('アタックで与えるダメージがX増加する。')
 
     fireEvent.mouseLeave(strength.closest('[data-term="strength"]')!)

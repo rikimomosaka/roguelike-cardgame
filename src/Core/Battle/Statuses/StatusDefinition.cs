@@ -35,7 +35,7 @@ public sealed record StatusDefinition(
         new StatusDefinition("handCostIncrease",  StatusKind.Debuff, IsPermanent: true, StatusTickDirection.None),
 
         new StatusDefinition("vigor",        StatusKind.Buff,   IsPermanent: false, StatusTickDirection.Decrement),
-        // 執行: ある間、除外の枚数だけ筋力が上がる（ExecutionRules）。元気と同じくターン終了時に 1 減る。
+        // 執行: ある間、除外の枚数だけ攻勢が上がる（ExecutionRules）。元気と同じくターン終了時に 1 減る。
         new StatusDefinition("execution",    StatusKind.Buff,   IsPermanent: false, StatusTickDirection.Decrement),
         new StatusDefinition("pursuit",      StatusKind.Buff,   IsPermanent: false, StatusTickDirection.None),
         new StatusDefinition("regeneration", StatusKind.Buff,   IsPermanent: false, StatusTickDirection.None),

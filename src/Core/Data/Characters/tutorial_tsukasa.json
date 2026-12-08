@@ -32,7 +32,7 @@
       "comboGaugeCost": 3,
       "oncePerTurn": true,
       "usesPerTurn": 1,
-      "description": "1枚引く。自身に筋力1を付与する。",
+      "description": "1枚引く。自身に攻勢1を付与する。",
       "effects": [
         {
           "action": "draw",

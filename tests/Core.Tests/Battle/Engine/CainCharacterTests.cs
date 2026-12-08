@@ -440,7 +440,7 @@ public sealed class CainCharacterTests
         Assert.Contains(after.Hand, card => card.InstanceId == "top");
     }
 
-    // ---- 奥義: 執行（ある間、除外の枚数だけ筋力が上がる。ターン終了時に 1 減る） ----
+    // ---- 奥義: 執行（ある間、除外の枚数だけ攻勢が上がる。ターン終了時に 1 減る） ----
 
     private static ImmutableArray<BattleCardInstance> Exiled(int count) =>
         Enumerable.Range(0, count)
@@ -477,12 +477,12 @@ public sealed class CainCharacterTests
         var (buffed, _) = BattleEngine.UseCharacterSkill(state, "ultimate", Catalog, Rng());
         Assert.Equal(5, buffed.Allies[0].GetStatus(BattleStatusIds.Strength));   // 元の 2 + 除外 3
 
-        // 断絶を使う → 喪失で除外が 4 枚に → 筋力も +1。
+        // 断絶を使う → 喪失で除外が 4 枚に → 攻勢も +1。
         var (afterSever, _) = BattleEngine.PlayCard(buffed, 0, 0, null, Rng(), Catalog);
         Assert.Equal(4, afterSever.ExhaustPile.Length);
         Assert.Equal(6, afterSever.Allies[0].GetStatus(BattleStatusIds.Strength));
 
-        // 攻撃の基本（攻撃力 5）に、上がった筋力が乗る。
+        // 攻撃の基本（攻撃力 5）に、上がった攻勢が乗る。
         var (afterStrike, _) = BattleEngine.PlayCard(afterSever, 0, 0, null, Rng(), Catalog);
         Assert.Equal(5, afterStrike.Allies[0].AttackSingle.Sum);
         Assert.Equal(11, afterStrike.Allies[0].AttackSingle.Display(

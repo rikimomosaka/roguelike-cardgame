@@ -43,11 +43,11 @@ public sealed class DevContentControllerTests : IClassFixture<DevWebApplicationF
         var labels = body.GetProperty("enums").GetProperty("optionLabels");
         Assert.Equal("バフ", labels.GetProperty("actions:buff").GetString());
         Assert.Equal("除外回収", labels.GetProperty("actions:recoverFromExhaust").GetString());
-        Assert.Equal("筋力", labels.GetProperty("statuses:strength").GetString());
+        Assert.Equal("攻勢", labels.GetProperty("statuses:strength").GetString());
         Assert.Equal("残光", labels.GetProperty("statuses:afterimage").GetString());
         Assert.Equal("堅持", labels.GetProperty("statuses:steadfast").GetString());
         Assert.Equal("護衛", labels.GetProperty("statuses:cover").GetString());
-        Assert.Equal("守勢", labels.GetProperty("statuses:defensiveStance").GetString());
+        Assert.Equal("堅陣", labels.GetProperty("statuses:defensiveStance").GetString());
         Assert.Equal("連環", labels.GetProperty("statuses:comboCarryover").GetString());
         Assert.Equal("余韻", labels.GetProperty("statuses:afterglow").GetString());
         Assert.Equal("共鳴", labels.GetProperty("statuses:resonance").GetString());

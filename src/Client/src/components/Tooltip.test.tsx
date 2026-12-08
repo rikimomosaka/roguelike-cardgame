@@ -77,7 +77,7 @@ describe('Tooltip status line', () => {
     expect(tooltip.querySelector('.card-desc-status')).toHaveTextContent('加速')
     const refs = tooltip.querySelectorAll('.tip__ref')
     expect(refs).toHaveLength(1)
-    expect(refs[0]).toHaveTextContent('筋力')
+    expect(refs[0]).toHaveTextContent('攻勢')
     expect(refs[0]).not.toHaveTextContent('加速')
   })
 
@@ -92,7 +92,7 @@ describe('Tooltip status line', () => {
     const tooltip = screen.getByRole('tooltip')
     const side = tooltip.querySelector('.tip__side')
     expect(side).toBeInTheDocument()
-    expect(side?.querySelector('.tip__refs-panel .tip__ref')).toHaveTextContent('筋力')
+    expect(side?.querySelector('.tip__refs-panel .tip__ref')).toHaveTextContent('攻勢')
     expect(tooltip.querySelector('.tip__desc .tip__ref')).toBeNull()
     // カーソルの右に出る本文の、さらに右に並べる。
     expect(tooltip).toHaveAttribute('data-side', 'right')

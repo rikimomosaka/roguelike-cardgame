@@ -145,7 +145,7 @@ function nodeTooltipFor(kind: TileKind, resolvedKind: TileKind | null): string {
   const k = kind === 'Unknown' && resolvedKind === null ? 'Unknown' : (resolvedKind ?? kind)
   switch (k) {
     case 'Enemy': return '敵との戦闘'
-    case 'Elite': return 'エリート戦 (強敵)'
+    case 'Elite': return '強敵との戦闘'
     case 'Rest': return '休憩 (回復 or 強化)'
     case 'Merchant': return '商人 (購入)'
     case 'Treasure': return '宝箱 (レリック入手)'

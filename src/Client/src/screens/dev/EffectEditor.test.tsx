@@ -20,7 +20,7 @@ const meta: DevMeta = {
   triggers: ['OnTurnStart', 'OnHit'],
   amountSources: ['handCount', 'maxComboThisTurn', 'currentCost'],
   keywords: [],
-  statuses: [{ id: 'weak', jp: '脱力', kind: 'Debuff' }],
+  statuses: [{ id: 'weak', jp: '萎縮', kind: 'Debuff' }],
 }
 
 describe('EffectEditor', () => {
@@ -108,7 +108,7 @@ describe('EffectEditor', () => {
       ...meta,
       effectActions: [...meta.effectActions, 'debuff'],
       statuses: [
-        { id: 'weak', jp: '脱力', kind: 'Debuff' },
+        { id: 'weak', jp: '萎縮', kind: 'Debuff' },
         { id: 'silence', jp: '沈黙', kind: 'Debuff' },
       ],
     }
@@ -145,7 +145,7 @@ describe('EffectEditor', () => {
       ...meta,
       effectActions: [...meta.effectActions, 'debuff'],
       statuses: [
-        { id: 'weak', jp: '脱力', kind: 'Debuff' },
+        { id: 'weak', jp: '萎縮', kind: 'Debuff' },
         { id: 'silence', jp: '沈黙', kind: 'Debuff' },
       ],
     }
@@ -164,7 +164,7 @@ describe('EffectEditor', () => {
 
     expect(screen.getByRole('button', { name: '＋ ステータスを追加' })).toBeDisabled()
     const firstStatus = screen.getByLabelText('status change 1')
-    expect(within(firstStatus).getByRole('option', { name: '脱力' })).toBeTruthy()
+    expect(within(firstStatus).getByRole('option', { name: '萎縮' })).toBeTruthy()
     expect(within(firstStatus).queryByRole('option', { name: '沈黙' })).toBeNull()
   })
 

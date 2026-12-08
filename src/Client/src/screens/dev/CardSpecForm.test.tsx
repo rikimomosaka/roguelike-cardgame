@@ -20,7 +20,7 @@ const meta: DevMeta = {
   triggers: ['OnTurnStart'],
   amountSources: ['handCount'],
   keywords: [{ id: 'wild', name: 'ワイルド', description: '...' }],
-  statuses: [{ id: 'weak', jp: '脱力', kind: 'Debuff' }],
+  statuses: [{ id: 'weak', jp: '萎縮', kind: 'Debuff' }],
 }
 
 afterEach(() => {

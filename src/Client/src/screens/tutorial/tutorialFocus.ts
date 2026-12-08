@@ -26,7 +26,7 @@ const FOCUS_SELECTORS: Record<string, string> = {
   敵のブロック: '.battle__side--enemy .status-block',
   戦技ボタン: '.combo-skill-control--tactical',
   奥義ボタン: '.combo-skill-control--ultimate',
-  自分の筋力: '.battle__side--player .status-buffs',
+  自分の攻勢: '.battle__side--player .status-buffs',
   敵の状態: '.battle__side--enemy .status-buffs',
   // 持っているポーション（空の枠は囲まない）。
   ポーション: '.topbar__potions .potion-slot:not(.potion-slot--empty)',

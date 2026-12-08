@@ -47,7 +47,7 @@ const SHAPES = {
     ]
     return { points, rivets: [8, 25, 42, 59] }
   })(),
-  // パワー: 四隅を四角く欠く（重い段付き）。
+  // アーツ: 四隅を四角く欠く（重い段付き）。
   power: (() => {
     const n = 11
     return {

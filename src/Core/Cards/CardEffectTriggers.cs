@@ -1,6 +1,6 @@
 namespace RoguelikeCardGame.Core.Cards;
 
-/// <summary>カードの効果だけが持つ発動タイミング（レリック・パワーの発動タイミングとは別）。</summary>
+/// <summary>カードの効果だけが持つ発動タイミング（レリック・アーツの発動タイミングとは別）。</summary>
 public static class CardEffectTriggers
 {
     /// <summary>

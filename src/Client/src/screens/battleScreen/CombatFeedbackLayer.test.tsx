@@ -33,7 +33,7 @@ describe('CombatFeedbackStack', () => {
   })
 
   it('never evicts status names when dense impact feedback reaches its cap', () => {
-    const status = { id: 1, targetId: 'hero', kind: 'debuff' as const, text: '筋力が2低下' }
+    const status = { id: 1, targetId: 'hero', kind: 'debuff' as const, text: '攻勢が2低下' }
     const crowded = Array.from({ length: 40 }, (_, index) => ({
       id: index + 2,
       targetId: 'hero',

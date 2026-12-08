@@ -196,7 +196,7 @@ public static partial class BattleEngine
         //  player の次のターンで活きるようになる (旧仕様は TurnStart で全
         //  actor 一斉 countdown だったため即削除されてバグになっていた)。
         var (afterAllyCd, evsAllyCd) = SideStatusCountdown.ApplyForSide(s, ActorSide.Ally, order);
-        // バフ「執行」が切れたキャラは、上げていた筋力を戻す。
+        // バフ「執行」が切れたキャラは、上げていた攻勢を戻す。
         s = ExecutionRules.Sync(afterAllyCd);
         order += evsAllyCd.Count;
         events.AddRange(evsAllyCd);

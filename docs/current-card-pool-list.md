@@ -4,7 +4,7 @@
 
 ## 枠ごとの枚数と定数
 
-A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い。「差」は定数に対する過不足（+ は多い、− は足りない）。
+A = アタック、S = スキル、P = アーツ、U = ユニット、H = 呪い。「差」は定数に対する過不足（+ は多い、− は足りない）。
 
 | 所属 | 枠 | 枚数 | 定数 | 差 |
 |---|---|---|---|---|
@@ -187,7 +187,7 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `G1DCS01` | 足固め | 0 | `guardian_basic_foothold` |
-| `G1DCS02` | 守勢構え | 2 | `guardian_basic_defensive_form` |
+| `G1DCS02` | 堅陣構え | 2 | `guardian_basic_defensive_form` |
 | `G1DCS03` | 護衛線 | 3 | `guardian_basic_cover_line` |
 
 ## `GXW` ガーディアン 汎用（9）
@@ -458,8 +458,8 @@ A = アタック、S = スキル、P = パワー、U = ユニット、H = 呪い
 | `MXWXS01` | 臨戦態勢 | 0 | `enemy_common_prepare` |
 | `MXWXS02` | 通常防御 | 1 | `enemy_common_defend` |
 | `MXWXS03` | 強防御 | 1 | `enemy_common_heavy_defend` |
-| `MXWXS04` | 筋力強化 | 1 | `enemy_common_strengthen` |
-| `MXWXS05` | 脱力付与 | 1 | `enemy_common_weaken` |
+| `MXWXS04` | 攻勢強化 | 1 | `enemy_common_strengthen` |
+| `MXWXS05` | 萎縮付与 | 1 | `enemy_common_weaken` |
 
 ## `MXZ` 雑魚・ユニットの固有行動（4）
 

@@ -11,11 +11,11 @@
 | `big_bag` | 常時 | ターン開始時の手札枚数+1 |
 | `bone_earring` | 戦闘開始時 | 味方1体にバリア1 |
 | `burning_blood` | 戦闘開始時 | 味方1体に再生2 |
-| `gauntlet` | 戦闘開始時 | 味方1体に筋力2 |
+| `gauntlet` | 戦闘開始時 | 味方1体に攻勢2 |
 | `magic_pouch` | 常時 | カード報酬のリロール回数+1 |
 | `mana_tarot` | 常時 | ターン開始時のエナジー回復量+1。 |
 | `nice_acorn` | 取得時 | 最大HP+4 |
-| `nyango_bell` | アタック命中時 | 20%の確率で脆弱1 |
+| `nyango_bell` | アタック命中時 | 20%の確率で手薄1 |
 | `ritual_chalice` | 敵撃破時 | HP3回復 |
 | `skull_fish` | 戦闘開始時 | 味方1体に元気1 |
 | `skull_mushroom` | 戦闘開始時 | 敵全体に毒2 |
@@ -26,7 +26,7 @@
 
 | ID | レア度 | 効果 |
 |---|---|---|
-| `iron_feather` | Common | 戦闘開始時に敏捷1 |
+| `iron_feather` | Common | 戦闘開始時に守勢1 |
 | `ember_hourglass` | Rare | ターン開始時に元気1 |
 | `moonlit_mirror` | Rare | 戦闘開始時に反射2・バリア1 |
 | `scholar_lens` | Common | カード報酬の選択肢+1 |
@@ -60,7 +60,7 @@
 | `regeneration_potion` | Common | 味方1体に再生5 |
 | `resistance_potion` | Common | 味方1体に耐性2 |
 | `reflection_potion` | Rare | 味方1体に反射4 |
-| `frenzy_potion` | Rare | 味方1体に筋力2・元気1 |
+| `frenzy_potion` | Rare | 味方1体に攻勢2・元気1 |
 | `insight_potion` | Common | 味方1体に洞察2 |
 | `mastery_potion` | Rare | 味方1体に熟練2 |
 | `revival_potion` | Epic | 味方1体に復活25 |

@@ -11,7 +11,7 @@ using Xunit;
 namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 
 /// <summary>
-/// 攻撃力・守備力（筋力・敏捷とは別の能力値）と amountScalePercent（倍率）。
+/// 攻撃力・守備力（攻勢・守勢とは別の能力値）と amountScalePercent（倍率）。
 /// docs/current-enemy-card-ai-spec.md §8。
 /// </summary>
 public class ActorStatAmountTests
@@ -77,7 +77,7 @@ public class ActorStatAmountTests
             new CardActorContext(Strength: 2, Weak: 0, Dexterity: 0) { AttackPower = 6 });
 
         Assert.Contains("[V:A150|自身のA×1.5]", unknown);
-        // 値（floor(6 * 1.5) + 筋力2）と、ポップアップで示す参照元ラベルを両方持つ。
+        // 値（floor(6 * 1.5) + 攻勢2）と、ポップアップで示す参照元ラベルを両方持つ。
         Assert.Contains("[R:11|up:自身のA×1.5]", known);
 
         var noModifier = CardTextFormatter.Format(card, upgraded: false,
@@ -104,14 +104,14 @@ public class ActorStatAmountTests
     [Fact]
     public void Card_text_includes_phase_and_vigor_like_the_overhead_attack()
     {
-        // カードに書く数は、頭上の予定アタックと同じ（筋力・位相・脱力・元気）。2026-12-03〜。
+        // カードに書く数は、頭上の予定アタックと同じ（攻勢・位相・萎縮・元気）。2026-12-03〜。
         var card = new CardDefinition("c", "c", null, CardRarity.Common, CardType.Attack,
             Cost: 1, UpgradedCost: null,
             Effects: new[] { new CardEffect("attack", EffectScope.Single, EffectSide.Enemy, 10) },
             UpgradedEffects: null, Keywords: null);
         string Text(CardActorContext context) => CardTextFormatter.Format(card, upgraded: false, context);
 
-        // 動: (10 + 筋力2) × 1.5 = 18。
+        // 動: (10 + 攻勢2) × 1.5 = 18。
         Assert.Contains("[N:18|up]", Text(new CardActorContext(2, 0, 0) { Phase = ActorPhase.Motion }));
         // 静: 10 × 0.5 = 5。
         Assert.Contains("[N:5|down]", Text(new CardActorContext(0, 0, 0) { Phase = ActorPhase.Calm }));

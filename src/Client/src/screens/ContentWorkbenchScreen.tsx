@@ -704,7 +704,7 @@ function ContentPreview({ kind, id, displayName, document, meta, references }: {
   const openingActions = Array.isArray(document.openingActions)
     ? document.openingActions.filter((value): value is string => typeof value === 'string')
     : []
-  const tierLabel: Record<string, string> = { Weak: '通常（弱）', Strong: '通常（強）', Elite: 'エリート', Boss: 'ボス' }
+  const tierLabel: Record<string, string> = { Weak: '通常（弱）', Strong: '通常（強）', Elite: '強敵', Boss: 'ボス' }
   return (
     <div className="content-preview-generic">
       {icon && <img src={icon} alt="" onError={event => { event.currentTarget.style.display = 'none' }} />}

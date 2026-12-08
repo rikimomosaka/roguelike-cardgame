@@ -94,7 +94,7 @@
   color: #ffd9a0;
 }
 
-/* ステータス (筋力 / 脆弱 / 毒 等)。tooltip 二段目で詳細定義が出る。 */
+/* ステータス (攻勢 / 手薄 / 毒 等)。tooltip 二段目で詳細定義が出る。 */
 .card-desc-status {
   color: #ffd23f;
   font-weight: 400;

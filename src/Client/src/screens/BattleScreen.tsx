@@ -363,7 +363,7 @@ export type CharacterDemo = {
   traitDescription?: string
   /** 先制行動（戦闘開始時に使うカード ID、記載順）。説明に名前を出す。 */
   openingActions?: string[]
-  /** 場に出ている持続効果（パワーカード。闘気循環など）。バフ・デバフ以外の効果をカーソルの説明に出す。 */
+  /** 場に出ている持続効果（アーツカード。闘気循環など）。バフ・デバフ以外の効果をカーソルの説明に出す。 */
   powers?: { name: string; description: string }[]
   hpCur: number
   hpMax: number
@@ -6279,7 +6279,7 @@ function BattleScreenInner({
   const playerActorsBySlot = partyAllySlots(aliveAllies, partyBattle)
   const playerSlotOverlapPx = partySlotOverlapPx(playerActorsBySlot.length)
   const enemyActorsBySlot = placeActorsBySlot(aliveEnemies, 4)
-  // 場に出ているパワーカード（闘気循環など）を、カーソルの説明に出す持続効果にする。
+  // 場に出ているアーツカード（闘気循環など）を、カーソルの説明に出す持続効果にする。
   const powerSummaries = (cards: BattleCardInstanceDto[] | undefined) => {
     if (!cards || cards.length === 0) return undefined
     return cards.map(card => {
@@ -6345,7 +6345,7 @@ function BattleScreenInner({
                   }
                 : undefined,
             )
-            // 敵の参加者の概要にはパワーカードが無い（敵はパワーを使わない）。
+            // 敵の参加者の概要にはアーツカードが無い（敵はアーツを使わない）。
             return demo
           })()
         : null),

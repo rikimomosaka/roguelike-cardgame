@@ -49,7 +49,7 @@ export function slotTooltipContent(char: {
   traitDescription?: string
   /** 先制行動のカード（記載順）。名前と効果テキスト。 */
   openingActions?: readonly { name: string; description: string }[]
-  /** 場に出ている持続効果（パワーカード。闘気循環など）。名前と効果テキスト。 */
+  /** 場に出ている持続効果（アーツカード。闘気循環など）。名前と効果テキスト。 */
   powers?: readonly { name: string; description: string }[]
   phase?: ActorPhaseDemo
 }): { name: ReactNode; statusLine: ReactNode; desc: string } {
@@ -68,7 +68,7 @@ export function slotTooltipContent(char: {
   const desc: string[] = []
   if (char.traitDescription) desc.push(char.traitDescription)
   // 先制行動は戦闘開始時に一度だけなので、後から何をしたか分かるよう説明に残す。
-  // バフ・デバフ以外で付いている効果（パワーカードの持続効果）。
+  // バフ・デバフ以外で付いている効果（アーツカードの持続効果）。
   for (const power of char.powers ?? []) {
     if (desc.length > 0) desc.push('')
     desc.push(`持続効果：${power.name}`)

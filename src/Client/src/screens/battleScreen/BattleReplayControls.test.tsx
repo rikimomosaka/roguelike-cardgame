@@ -126,7 +126,7 @@ describe('BattleReplayControls', () => {
         definitionId: 'wisp-focus',
         displayName: '燐光集中',
         kind: 'characterSkill',
-        description: '自身に筋力1を付与。',
+        description: '自身に攻勢1を付与。',
         energyCost: 0,
         comboGaugeCost: 2,
         usesBefore: 0,
@@ -173,7 +173,7 @@ describe('BattleReplayControls', () => {
 
     expect(screen.getByText('燐光集中')).toBeInTheDocument()
     // 説明文はカードの横に出さない（2026-12-03〜）。
-    expect(screen.queryByText('自身に筋力1を付与。')).not.toBeInTheDocument()
+    expect(screen.queryByText('自身に攻勢1を付与。')).not.toBeInTheDocument()
 
     rerender(<BattleReplayControls {...props} position={2} />)
     expect(screen.getByText('活力ポーションから受けた効果')).toBeInTheDocument()

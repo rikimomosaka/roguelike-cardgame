@@ -19,7 +19,7 @@ const BGM_LABELS: Record<BgmTrackName, string> = {
   map: 'マップ',
   shop: 'ショップ',
   battleNormal: '通常戦',
-  battleElite: 'エリート戦',
+  battleElite: '強敵との戦闘',
   battleBoss: 'ボス戦',
   victory: '勝利',
   gameOver: 'ゲームオーバー',

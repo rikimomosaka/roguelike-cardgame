@@ -30,7 +30,7 @@ internal static class AmountSourceEvaluator
             "maxComboThisTurn" => state.MaxComboThisTurn,
             "energy"           => state.Energy,
             "powerCardCount"   => state.PowerCards.Length,
-            // 能力値参照（筋力・敏捷とは別の基礎値）。筋力・敏捷は従来どおり解決時に加算される。
+            // 能力値参照（攻勢・守勢とは別の基礎値）。攻勢・守勢は従来どおり解決時に加算される。
             "selfAttack"       => caster.AttackPower,
             "selfDefense"      => caster.DefensePower,
             // 攻撃力 × 除外にあるカードの枚数（断絶鎌魔カインの奥義）。

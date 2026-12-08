@@ -1430,7 +1430,7 @@ const LABELS: Record<string, string> = {
   // バージョン・レリック
   spec: '内容', original: '元の値', target: '対象',
   // 報酬プール
-  act1: '第1層', act2: '第2層', act3: '第3層', elite: 'エリート', boss: 'ボス',
+  act1: '第1層', act2: '第2層', act3: '第3層', elite: '強敵', boss: 'ボス',
   nonBattle: '戦闘以外', event: 'イベント', treasure: '宝箱',
   potionBase: 'ポーションが出る基本確率', rarityDist: 'レア度の出方', common: 'コモン', rare: 'レア', epic: 'エピック',
   potionDynamic: 'ポーションの出やすさの変動', initialPercent: '初期値（%）', step: '1回ごとの増減',
@@ -1444,7 +1444,7 @@ const LABELS: Record<string, string> = {
   edgeWeights: '次の階への道の本数の重み', weight1: '1本', weight2: '2本', weight3: '3本',
   tileDistribution: '部屋の種類の配分', baseWeights: '基本の重み', minPerMap: '1マップの最小数', maxPerMap: '1マップの最大数',
   fixedRows: '種類を固定する階', row: '階', kind: '種類', rowKindExclusions: '階ごとに出さない種類', excludedKind: '出さない種類',
-  pathConstraints: '道ごとの制約', perPathCount: '1本の道あたりの数', minEliteRow: 'エリートが出始める階',
+  pathConstraints: '道ごとの制約', perPathCount: '1本の道あたりの数', minEliteRow: '強敵が出始める階',
   forbiddenConsecutive: '続けて出さない組み合わせ', first: '前の部屋', second: '次の部屋',
   maxRegenerationAttempts: '作り直しの最大回数', unknownResolutionWeights: '「？」の部屋の中身の重み',
   // 状態変化
@@ -1475,7 +1475,7 @@ function contextualFieldLabel(
     const name = meta.optionLabels[`tileKinds:${key}`]
     if (name) return name
   }
-  // 報酬プールの敵の種別（weak は状態異常「脱力」と同じ綴りなので、ここで見分ける）。
+  // 報酬プールの敵の種別（weak は状態異常「萎縮」と同じ綴りなので、ここで見分ける）。
   if ((key === 'weak' || key === 'strong') && ('strong' in parent || 'weak' in parent) && ('elite' in parent || 'boss' in parent))
     return key === 'weak' ? '通常（弱）' : '通常（強）'
   if (key === 'name' && (parent.action === 'buff' || parent.action === 'debuff'))

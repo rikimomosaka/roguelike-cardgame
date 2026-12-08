@@ -14,7 +14,7 @@ public readonly record struct BlockPool(int Sum, int AddCount)
     public BlockPool Add(int amount) => new(Sum + amount, AddCount + 1);
 
     /// <summary>
-    /// 敏捷を遡及反映（×AddCount）した表示・吸収用 Block 量。
+    /// 守勢を遡及反映（×AddCount）した表示・吸収用 Block 量。
     /// Phase 10.6.B フォローアップ: dexterity 負値で計算結果が負になる場合は 0 で clamp。
     /// </summary>
     public int Display(int dexterity) => Math.Max(0, Sum + AddCount * dexterity);

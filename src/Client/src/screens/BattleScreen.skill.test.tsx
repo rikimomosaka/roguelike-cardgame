@@ -72,7 +72,7 @@ const unitCatalog = {
         comboGaugeCost: 2,
         oncePerTurn: true,
         usesPerTurn: 1,
-        description: 'ターン中1度だけ使用可能(0/1)。\n自身に筋力1を付与。',
+        description: 'ターン中1度だけ使用可能(0/1)。\n自身に攻勢1を付与。',
         requiresCardsInHand: false,
       },
       {
@@ -682,7 +682,7 @@ describe('BattleScreen character skill integration', () => {
     // 奥義はきれいな立ち絵を、会話と同じ左の位置に出す。読めなければ顔絵、それも読めなければ既定の顔絵。
     expect(portrait).toHaveAttribute('src', '/assets/standing_hd/guardian_mireille.png')
     expect(portrait).toHaveClass('is-standing')
-    expect(screen.queryByText('筋力を1付与')).toBeNull()
+    expect(screen.queryByText('攻勢を1付与')).toBeNull()
 
     fireEvent.error(portrait!)
     expect(portrait).toHaveAttribute('src', '/assets/portraits/guardian_mireille.png')
@@ -690,7 +690,7 @@ describe('BattleScreen character skill integration', () => {
     fireEvent.error(portrait!)
     expect(portrait).toHaveAttribute('src', '/assets/portraits/default.png')
 
-    expect(await screen.findByText('筋力を1付与', {}, { timeout: 3_500 })).toBeInTheDocument()
+    expect(await screen.findByText('攻勢を1付与', {}, { timeout: 3_500 })).toBeInTheDocument()
     await waitFor(() => expect(container.querySelector('.character-skill-burst')).toBeNull())
   })
 
@@ -944,7 +944,7 @@ describe('BattleScreen character skill integration', () => {
       name: '奥義（コンボゲージ6消費）',
     }))
 
-    expect(await screen.findByText('筋力が2低下')).toBeInTheDocument()
+    expect(await screen.findByText('攻勢が2低下')).toBeInTheDocument()
     expect(screen.queryByText(/strength|start/i)).toBeNull()
   })
 
@@ -2348,7 +2348,7 @@ describe('BattleScreen participant Ready and replay integration', () => {
       name: '戦技：燐火の構え（コンボゲージ2消費）',
     }).parentElement!)
     const tacticalTooltip = screen.getByRole('tooltip')
-    expect(tacticalTooltip).toHaveTextContent('自身に筋力1を付与。')
+    expect(tacticalTooltip).toHaveTextContent('自身に攻勢1を付与。')
     expect(tacticalTooltip.textContent?.match(/ターン中1度だけ使用可能\(0\/1\)。/g)).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: '再生' }))
     await waitFor(() => expect(container.querySelectorAll(

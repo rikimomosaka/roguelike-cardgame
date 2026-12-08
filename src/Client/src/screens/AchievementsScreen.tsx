@@ -55,7 +55,7 @@ type DiscoveryFilter = 'all' | 'discovered' | 'undiscovered'
 const CARD_TYPE_FILTERS: { value: CardTypeFilter; label: string }[] = [
   { value: 'attack', label: 'アタック' },
   { value: 'skill', label: 'スキル' },
-  { value: 'power', label: 'パワー' },
+  { value: 'power', label: 'アーツ' },
   { value: 'unit', label: 'サモン' },
   { value: 'curse', label: 'カース' },
 ]
@@ -1195,7 +1195,7 @@ type EnemyTierFilter = 'all' | EnemyTier
 const ENEMY_TIER_LABEL: Record<EnemyTier, string> = {
   Weak: '通常（弱）',
   Strong: '通常（強）',
-  Elite: 'エリート',
+  Elite: '強敵',
   Boss: 'ボス',
 }
 

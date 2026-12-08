@@ -76,7 +76,7 @@ public static partial class BattleEngine
     /// <param name="planEnemyEffects">
     /// true は敵カード計画（<see cref="EnemyCardPlanner"/>）。コスト・コンボ・使用回数・
     /// カード移動・手札系効果は通常どおり処理し、戦場効果は適用せず caster の
-    /// <see cref="CombatActor.PlannedEffects"/> へ予約する。特性・レリック・パワー・有事は発火しない。
+    /// <see cref="CombatActor.PlannedEffects"/> へ予約する。特性・レリック・アーツ・有事は発火しない。
     /// </param>
     private static (BattleState, IReadOnlyList<BattleEvent>) PlayCardForActor(
         BattleState state, string? casterActorInstanceId, int handIndex,
@@ -453,7 +453,7 @@ public static partial class BattleEngine
             CasterInstanceId: casterActorInstanceId,
             Amount: 1, Note: "hand"));
 
-        // 除外のレリック・パワー（OnCardExhausted）と、特性「カードが除外された時」。
+        // 除外のレリック・アーツ（OnCardExhausted）と、特性「カードが除外された時」。
         var (afterRelic, relicEvents) = RelicTriggerProcessor.FireFromProjectedOwner(
             s, casterActorInstanceId, "OnCardExhausted", catalog, rng,
             orderStart: order, playingCardInstanceId: playedCard.InstanceId);

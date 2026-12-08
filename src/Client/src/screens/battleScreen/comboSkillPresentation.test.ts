@@ -76,7 +76,7 @@ describe('getComboSkillAvailability', () => {
 describe('combo skill presentation constants', () => {
   it('keeps the exact skill explanations', () => {
     expect(TACTICAL_SKILL_DESCRIPTION)
-      .toBe('自身に筋力1を付与。\n自身に拡散1を付与。')
+      .toBe('自身に攻勢1を付与。\n自身に拡散1を付与。')
     expect(ULTIMATE_SKILL_DESCRIPTION)
       .toBe('3枚引く。\n自身に節制3を付与。')
   })

@@ -427,7 +427,7 @@ export type CombatActorDto = {
   statusOrder?: string[] | null
   /** 位相（none = なし、calm = 静、motion = 動）。旧サーバーでは省略。 */
   phase?: 'none' | 'calm' | 'motion'
-  /** 基礎攻撃力・基礎守備力（筋力・敏捷は含まない）。旧サーバーでは省略。 */
+  /** 基礎攻撃力・基礎守備力（攻勢・守勢は含まない）。旧サーバーでは省略。 */
   attackPower?: number
   defensePower?: number
   currentMoveId: string | null
@@ -855,7 +855,7 @@ export type EnemyCatalogEntryDto = {
   hp: number
   initialMoveId: string
   heightTier: number
-  /** 基礎攻撃力・守備力（筋力・敏捷とは別の能力値） */
+  /** 基礎攻撃力・守備力（攻勢・守勢とは別の能力値） */
   attack?: number
   defense?: number
   initialEnergy?: number
@@ -868,7 +868,7 @@ export type EnemyCatalogEntryDto = {
   openingActions?: string[]
   /** 生息地（出現する幕）。 */
   act?: number
-  /** ポジション（雑魚・強敵・エリート・ボス）。 */
+  /** ポジション（通常の弱・通常の強・強敵・ボス）。 */
   tier?: EnemyTier
   /** 図鑑用のキャラクター説明。 */
   description?: string | null

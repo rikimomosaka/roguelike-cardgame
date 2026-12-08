@@ -331,7 +331,7 @@ public sealed class CombatIntentProjectorTests
     public void Afterimage_projection_scales_attack_stat_cards_like_the_runtime()
     {
         // 攻撃力×倍率のカード（amountScalePercent）を終撃で保存した時、残光の予定値にも倍率が掛かる。
-        // 2026-12-03 まで予定値は倍率を掛けず「攻撃力＋筋力」程度に小さく出ていた。
+        // 2026-12-03 まで予定値は倍率を掛けず「攻撃力＋攻勢」程度に小さく出ていた。
         var hero = BattleFixtures.WithStatus(
             BattleFixtures.WithStatus(BattleFixtures.Hero() with { AttackPower = 5 }, BattleStatusIds.Afterimage, 1),
             BattleStatusIds.Strength,
@@ -366,7 +366,7 @@ public sealed class CombatIntentProjectorTests
 
         Assert.NotNull(planned);
         Assert.Equal(actual, planned!.AttackSingle);
-        // 攻撃力 5 × 700% = 35、筋力 4 を足して 39（倍率を掛け忘れると 9）。
+        // 攻撃力 5 × 700% = 35、攻勢 4 を足して 39（倍率を掛け忘れると 9）。
         Assert.Equal(39, actual);
     }
 

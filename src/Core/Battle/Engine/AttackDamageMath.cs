@@ -16,7 +16,7 @@ internal static class AttackDamageMath
         ActorPhase phase = ActorPhase.None)
     {
         long boosted = (long)baseAmount + strength;
-        // 位相（2026-11-29）: 動は (基本値 + 筋力) × 1.5、静は × 0.5 を先に切り捨て、その後に脱力・元気を掛ける。
+        // 位相（2026-11-29）: 動は (基本値 + 攻勢) × 1.5、静は × 0.5 を先に切り捨て、その後に萎縮・元気を掛ける。
         if (phase == ActorPhase.Motion)
             boosted = boosted * 3 / 2;
         else if (phase == ActorPhase.Calm)

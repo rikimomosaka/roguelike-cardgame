@@ -134,7 +134,7 @@ public class EnemyCardPlannerTests
         var participant = Participant(planned);
         Assert.Empty(participant.Hand);
         Assert.Equal(3, participant.DiscardPile.Length);
-        // 0コスト(筋力) → 1コスト(攻撃: コンボ軽減で0) → 1コスト(防御: 継続せず1) の支払い。
+        // 0コスト(攻勢) → 1コスト(攻撃: コンボ軽減で0) → 1コスト(防御: 継続せず1) の支払い。
         Assert.Equal(1, participant.Energy);
         Assert.Equal(
             new[] { "e_rage", "e_strike", "e_guard" },

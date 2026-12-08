@@ -13,15 +13,15 @@ public static class BattleStatusTextCatalog
     public static IReadOnlyDictionary<string, BattleStatusText> All { get; } =
         new Dictionary<string, BattleStatusText>(System.StringComparer.Ordinal)
         {
-            [BattleStatusIds.Strength] = new("筋力", "アタックで与えるダメージが[N:X]増加する。"),
-            [BattleStatusIds.Dexterity] = new("敏捷", "得るブロックが[N:X]増加する。"),
+            [BattleStatusIds.Strength] = new("攻勢", "アタックで与えるダメージが[N:X]増加する。"),
+            [BattleStatusIds.Dexterity] = new("守勢", "得るブロックが[N:X]増加する。"),
             [BattleStatusIds.Omnistrike] = new("拡散", "全ての攻撃を全体攻撃に変更する。ターン終了時に[S:omnistrike]が1減少する。"),
             [BattleStatusIds.Barrier] = new("バリア", "アタックによってHPが1以上減る場合、そのダメージを無効化し、[S:barrier]が1減少する。"),
             [BattleStatusIds.Lifesteal] = new("吸血", "アタックによって減らしたHPの[N:X]%を回復する。"),
             [BattleStatusIds.Reflect] = new("反射", "アタックを受けた時、攻撃元にアタックの回数分だけ[N:X]ダメージを返す(この際ブロックを無視する)。"),
             [BattleStatusIds.HandCostReduction] = new("節制", "手札のカードの使用コストを[N:X]軽減する。カードの使用時に[S:handCostReduction]が1減少する。"),
-            [BattleStatusIds.Weak] = new("脱力", "アタックで与えるダメージが0.75倍になる。ターン終了時に[S:weak]が1減少する。"),
-            [BattleStatusIds.Vulnerable] = new("脆弱", "アタックで受けるダメージが1.5倍になる。ターン終了時に[S:vulnerable]が1減少する。"),
+            [BattleStatusIds.Weak] = new("萎縮", "アタックで与えるダメージが0.75倍になる。ターン終了時に[S:weak]が1減少する。"),
+            [BattleStatusIds.Vulnerable] = new("手薄", "アタックで受けるダメージが1.5倍になる。ターン終了時に[S:vulnerable]が1減少する。"),
             [BattleStatusIds.Poison] = new("毒", "ターン開始時に[N:X]ダメージを受け、[S:poison]が1減少する。"),
             [BattleStatusIds.HandCostIncrease] = new("浪費", "手札のカードの使用コストを[N:X]増加する。カードの使用時に[S:handCostIncrease]が1減少する。"),
             [BattleStatusIds.Vigor] = new("元気", "アタックで与えるダメージが1.5倍になる。ターン終了時に[S:vigor]が1減少する。"),
@@ -39,7 +39,7 @@ public static class BattleStatusTextCatalog
             [BattleStatusIds.Afterimage] = new("残光", "自身の攻撃後、このターン最後のアタックカードを[N:X]回再実行し、[S:afterimage]が消滅する。"),
             [BattleStatusIds.Steadfast] = new("堅持", "ターン終了時に消滅するブロックの[N:50]%を次のターンに持ち越す。ターン終了時に[S:steadfast]が1減少する。"),
             [BattleStatusIds.Cover] = new("護衛", "アタックによって味方が受けるダメージを、自身のブロックで可能な限り防ぐ。ターン終了時に[S:cover]が1減少する。"),
-            [BattleStatusIds.DefensiveStance] = new("守勢", "自身のブロックを使って敵のアタックを完全に防いだ時、コンボゲージを[N:1]得る。ターン終了時に[S:defensiveStance]が1減少する。"),
+            [BattleStatusIds.DefensiveStance] = new("堅陣", "自身のブロックを使って敵のアタックを完全に防いだ時、コンボゲージを[N:1]得る。ターン終了時に[S:defensiveStance]が1減少する。"),
             [BattleStatusIds.ComboCarryover] = new("連環", "ターン終了時、現在コンボを次のターンへ持ち越し、[S:comboCarryover]が1減少する。次のターンに最初に使用するカードは条件を問わずコンボを継続するが、コンボによるコスト軽減を受けない。"),
             [BattleStatusIds.Afterglow] = new("余韻", "ターン終了時に減少または消滅する自身の他のバフが[N:1]つ以上ある時、それらを全て維持し、[S:afterglow]が消滅する。"),
             [BattleStatusIds.Resonance] = new("共鳴", "自身に[S:resonance]以外のバフが付与された時、自身と全ての味方に再度そのバフを付与し、[S:resonance]が1減少する。"),

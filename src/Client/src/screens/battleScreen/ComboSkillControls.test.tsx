@@ -234,7 +234,7 @@ describe('BattleComboControls', () => {
     expect(tooltip).toHaveTextContent('(コンボゲージ3消費)')
     expect(tooltip).toHaveTextContent('ターン中1度だけ使用可能(0/1)。')
     expect(tooltip).toHaveTextContent('自身に')
-    expect(tooltip).toHaveTextContent('筋力')
+    expect(tooltip).toHaveTextContent('攻勢')
     expect(tooltip).toHaveTextContent('アタックで与えるダメージがX増加する。')
     expect(tooltip).toHaveTextContent('拡散')
   })
@@ -250,7 +250,7 @@ describe('BattleComboControls', () => {
             energyCost: 0,
             oncePerTurn: true,
             usesPerTurn: 1,
-            description: 'ターン中1度だけ使用可能(0/1)。\n自身に筋力1を付与。',
+            description: 'ターン中1度だけ使用可能(0/1)。\n自身に攻勢1を付与。',
           }}
           tacticalUsesThisTurn={1}
         />
@@ -261,7 +261,7 @@ describe('BattleComboControls', () => {
     const tooltip = screen.getByRole('tooltip')
     expect(tooltip.textContent?.match(/ターン中1度だけ使用可能\(1\/1\)。/g)).toHaveLength(1)
     expect(tooltip).not.toHaveTextContent('ターン中1度だけ使用可能(0/1)。')
-    expect(tooltip).toHaveTextContent('自身に筋力1を付与。')
+    expect(tooltip).toHaveTextContent('自身に攻勢1を付与。')
   })
 
   it('keeps dual energy and gauge costs compact while explaining both in the tooltip', () => {

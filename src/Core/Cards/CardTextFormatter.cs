@@ -429,7 +429,7 @@ public static class CardTextFormatter
     {
         CardType.Attack => "アタック",
         CardType.Skill => "スキル",
-        CardType.Power => "パワー",
+        CardType.Power => "アーツ",
         CardType.Unit => "ユニット",
         CardType.Status => "状態異常",
         CardType.Curse => "呪い",
@@ -724,7 +724,7 @@ public static class CardTextFormatter
     {
         if (!string.IsNullOrEmpty(e.AmountSource))
         {
-            // 能力値参照は使用者の能力値が分かれば具体値（筋力・敏捷等の補正込み）で表示する。
+            // 能力値参照は使用者の能力値が分かれば具体値（攻勢・守勢等の補正込み）で表示する。
             int? stat = e.AmountSource switch
             {
                 "selfAttack" => context.AttackPower,
@@ -783,7 +783,7 @@ public static class CardTextFormatter
     {
         if (e.Action == "attack")
         {
-            // 頭上の予定アタックと同じ計算（筋力・位相・脱力・元気）。カードに書く数＝自分が出すアタックの値。
+            // 頭上の予定アタックと同じ計算（攻勢・位相・萎縮・元気）。カードに書く数＝自分が出すアタックの値。
             return Battle.Engine.AttackDamageMath.AdjustForAttacker(
                 e.Amount, ctx.Strength, ctx.Weak, ctx.Vigor, ctx.Phase);
         }
@@ -809,7 +809,7 @@ public static class CardTextFormatter
         "comboCount" => "現在のコンボ",
         "maxComboThisTurn" => "このターンの最大コンボ",
         "energy" => "現在のエナジー",
-        "powerCardCount" => "パワーカード枚数",
+        "powerCardCount" => "アーツカード枚数",
         "selfAttack" => "自身のA",
         "selfDefense" => "自身のD",
         "selfAttackTimesExhaustCount" => "自身のA×除外の数",
@@ -875,7 +875,7 @@ public static class CardTextFormatter
     private static string UnknownTileLabel(string? name) => name switch
     {
         "enemy"    => "敵戦闘",
-        "elite"    => "エリート戦闘",
+        "elite"    => "強敵との戦闘",
         "merchant" => "ショップ",
         "rest"     => "休憩所",
         "treasure" => "宝箱",

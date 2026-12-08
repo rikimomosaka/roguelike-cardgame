@@ -210,7 +210,7 @@ describe('toBuffs', () => {
 
     const buffs = toBuffs(actor)
 
-    expect(buffs.map(buff => buff.name)).toEqual(['毒', 'バリア', '筋力'])
+    expect(buffs.map(buff => buff.name)).toEqual(['毒', 'バリア', '攻勢'])
     expect(buffs[0].desc).toBe(
       'ターン開始時に[N:3]ダメージを受け、[S:poison]が1減少する。',
     )
@@ -289,7 +289,7 @@ describe('toBuffs', () => {
       ['残光', 'buff'],
       ['堅持', 'buff'],
       ['護衛', 'buff'],
-      ['守勢', 'buff'],
+      ['堅陣', 'buff'],
       ['連環', 'buff'],
       ['余韻', 'buff'],
       ['共鳴', 'buff'],

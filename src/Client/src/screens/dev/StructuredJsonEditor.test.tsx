@@ -36,7 +36,7 @@ const meta: DevContentEnums = {
     'actions:gainMaxEnergy': 'エナジー回復量増加', 'actions:modifyCardCost': 'カードコスト変更',
     'actions:recoverFromDiscard': '捨札回収',
     'actions:unknownTileWeightDelta': '不明マス重み補正',
-    'cardTypes:Attack': '攻撃', 'cardTypes:Skill': 'スキル', 'cardTypes:Power': 'パワー',
+    'cardTypes:Attack': '攻撃', 'cardTypes:Skill': 'スキル', 'cardTypes:Power': 'アーツ',
     'characterClasses:Striker': 'ストライカー', 'characterClasses:Guardian': 'ガーディアン',
     'cardPoolClasses:Universal': 'ユニバーサル', 'cardPoolClasses:Striker': 'ストライカー',
     'cardPoolKinds:Basic': '基本カード', 'cardPoolKinds:Reward': '報酬カード',
@@ -52,7 +52,7 @@ const meta: DevContentEnums = {
     'eventEffectTypes:gainCard': '指定カード獲得',
     'rarities:0': '基本', 'rarities:1': 'コモン', 'scopes:self': '自身', 'scopes:single': '単体',
     'scopes:random': 'ランダム', 'scopes:all': '全体', 'sides:enemy': '敵',
-    'sides:ally': '味方', 'statuses:strength': '筋力', 'statuses:weak': '脱力',
+    'sides:ally': '味方', 'statuses:strength': '攻勢', 'statuses:weak': '萎縮',
     'selects:random': 'ランダム', 'selects:choose': '選択', 'selects:all': '全て',
     'piles:hand': '手札', 'piles:draw': '山札', 'piles:discard': '捨札', 'piles:exhaust': '除外',
     'amountSources:handCount': '手札枚数',
@@ -60,9 +60,9 @@ const meta: DevContentEnums = {
     'amountSources:currentCost': '対象カードの現在コスト',
   },
   statuses: [
-    { id: 'strength', name: '筋力', description: '説明', kind: 'Buff', isPermanent: true, tickDirection: 'None' },
+    { id: 'strength', name: '攻勢', description: '説明', kind: 'Buff', isPermanent: true, tickDirection: 'None' },
     { id: 'afterimage', name: '残光', description: '説明', kind: 'Buff', isPermanent: false, tickDirection: 'None' },
-    { id: 'weak', name: '脱力', description: '説明', kind: 'Debuff', isPermanent: false, tickDirection: 'Down' },
+    { id: 'weak', name: '萎縮', description: '説明', kind: 'Debuff', isPermanent: false, tickDirection: 'Down' },
   ],
   keywords: [{ id: 'wild', name: 'ワイルド', description: 'combo' }],
 }
@@ -301,7 +301,7 @@ describe('StructuredJsonEditor', () => {
         contentKind="cards"
       />,
     )
-    expect(view.getByLabelText('ステータス')).toHaveDisplayValue('脱力（weak）')
+    expect(view.getByLabelText('ステータス')).toHaveDisplayValue('萎縮（weak）')
     expect(view.getByLabelText('数値')).toHaveValue(1)
     expect(view.getByLabelText('対象側')).toHaveDisplayValue('敵（enemy）')
   })
@@ -534,7 +534,7 @@ describe('StructuredJsonEditor', () => {
         contentKind="cards"
       />,
     )
-    expect(configured.queryByRole('option', { name: 'パワー（Power）' })).toBeNull()
+    expect(configured.queryByRole('option', { name: 'アーツ（Power）' })).toBeNull()
   })
 
   it('offers usage limits on the card itself and not on an individual effect', () => {

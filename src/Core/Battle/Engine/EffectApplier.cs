@@ -37,7 +37,7 @@ internal static class EffectApplier
     {
         var (next, events) = ApplyCore(
             state, caster, effect, rng, catalog, source, causeChain, playingCardInstanceId, sourcePoolClass);
-        // バフ「執行」: 付いた・除外が増えた直後から、筋力の上げ幅を合わせる。
+        // バフ「執行」: 付いた・除外が増えた直後から、攻勢の上げ幅を合わせる。
         // 味方の行動中は、state の除外は行動しているキャラ（caster）のもの。
         return (ExecutionRules.Sync(next, caster.Side == ActorSide.Ally ? caster.InstanceId : null), events);
     }
@@ -237,7 +237,7 @@ internal static class EffectApplier
     {
         if (exiledCount <= 0) return (state, baseEvents);
         var events = new List<BattleEvent>(baseEvents);
-        // バフ「執行」: 除外が増えた分、筋力の上げ幅を合わせる。
+        // バフ「執行」: 除外が増えた分、攻勢の上げ幅を合わせる。
         var next = ExecutionRules.Sync(state, actorInstanceId);
         exiledCards ??= state.ExhaustPile
             .Skip(Math.Max(0, state.ExhaustPile.Length - exiledCount))
@@ -1697,7 +1697,7 @@ internal static class EffectApplier
             return (state, Array.Empty<BattleEvent>());
 
         var next = applyResult(sourceBuilder, exhaustBuilder);
-        // 今除外したカード（除外の末尾）。この後のレリック・パワーで除外が動いても取り違えないよう、先に控える。
+        // 今除外したカード（除外の末尾）。この後のレリック・アーツで除外が動いても取り違えないよう、先に控える。
         var exiledNow = next.ExhaustPile.Skip(Math.Max(0, next.ExhaustPile.Length - target)).ToArray();
         var events = new List<BattleEvent>
         {

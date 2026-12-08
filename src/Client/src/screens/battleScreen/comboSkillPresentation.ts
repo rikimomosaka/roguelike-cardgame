@@ -5,7 +5,7 @@ export const TACTICAL_SKILL_COST = 3
 export const ULTIMATE_SKILL_COST = 6
 
 export const TACTICAL_SKILL_DESCRIPTION =
-  '自身に筋力1を付与。\n自身に拡散1を付与。'
+  '自身に攻勢1を付与。\n自身に拡散1を付与。'
 export const ULTIMATE_SKILL_DESCRIPTION =
   '3枚引く。\n自身に節制3を付与。'
 export const COMBO_GAUGE_DESCRIPTION =

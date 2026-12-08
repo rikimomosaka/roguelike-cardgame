@@ -16,7 +16,7 @@ public sealed class StrikerPhaseCardsTests
     [InlineData("striker_phase_flowing_stance", "流転の構え", CardType.Skill, 0, new[] { "invertPhase" })]
     [InlineData("striker_phase_return_edge", "返し刃", CardType.Attack, 1, new[] { "attack", "invertPhase" })]
     [InlineData("striker_phase_honing", "研ぎ澄まし", CardType.Skill, 1, new[] { "augmentCards" })]
-    [InlineData("striker_phase_quelling_shout", "鎮めの一喝", CardType.Skill, 1, new[] { "debuff", "block" })] // 2026-11-30: 脱力1 + ブロック（基準に合わせて調整）
+    [InlineData("striker_phase_quelling_shout", "鎮めの一喝", CardType.Skill, 1, new[] { "debuff", "block" })] // 2026-11-30: 萎縮1 + ブロック（基準に合わせて調整）
     public void PhaseCard_IsStrikerRewardCard(string id, string name, CardType type, int cost, string[] actions)
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();

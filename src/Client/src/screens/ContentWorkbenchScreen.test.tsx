@@ -106,7 +106,7 @@ describe('ContentWorkbenchScreen', () => {
     await waitFor(() => expect(view.container.querySelector('.content-preview-rich-text [data-term="strength"]')).not.toBeNull())
     fireEvent.mouseEnter(view.container.querySelector('.content-preview-rich-text [data-term="strength"]')!)
 
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('筋力')
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('攻勢')
     expect(screen.getByRole('tooltip')).toHaveTextContent('アタックで与えるダメージがX増加する。')
   })
 

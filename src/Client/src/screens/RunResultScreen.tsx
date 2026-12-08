@@ -57,7 +57,7 @@ function journeyTooltip(kind: TileKind, resolvedKind: TileKind | null): string {
   switch (k) {
     case 'Start': return '開始地点'
     case 'Enemy': return '敵との戦闘'
-    case 'Elite': return 'エリート戦'
+    case 'Elite': return '強敵との戦闘'
     case 'Merchant': return '商人'
     case 'Rest': return '休憩'
     case 'Treasure': return '宝箱'

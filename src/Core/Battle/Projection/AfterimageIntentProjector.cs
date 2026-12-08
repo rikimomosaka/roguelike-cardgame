@@ -190,7 +190,7 @@ public static class AfterimageIntentProjector
 
     // 実行時（EffectApplier.ResolveAmount）と同じく、参照元の値に倍率（amountScalePercent、切り上げ）を掛ける。
     // 2026-12-03 まで倍率を掛け忘れていて、攻撃力×倍率のカードを終撃で保存すると、残光の予定値が
-    // 「攻撃力＋筋力」程度に小さく出ていた（実際の処理では倍率が掛かる）。
+    // 「攻撃力＋攻勢」程度に小さく出ていた（実際の処理では倍率が掛かる）。
     private static int ResolveAmount(
         CardEffect effect,
         BattleState state,

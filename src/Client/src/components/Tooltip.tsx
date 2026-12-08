@@ -549,7 +549,7 @@ function TipRefs({ refs, cardNames }: { refs: CardDescRef[]; cardNames: Record<s
 const CARD_TYPE_LABEL: Record<string, string> = {
   Attack: 'アタック',
   Skill: 'スキル',
-  Power: 'パワー',
+  Power: 'アーツ',
   Unit: 'ユニット',
   Status: 'ステータス',
   Curse: 'カース',

@@ -388,7 +388,7 @@ function statusMeta(id: string, amount: number): {
       // Phase 10.6.B follow-up: signed なので負値で「減少」表示に切替
       return {
         kind: amount < 0 ? 'debuff' : 'buff',
-        icon: statusIcon('strength'), name: '筋力',
+        icon: statusIcon('strength'), name: '攻勢',
         desc: amount < 0
           ? `アタックで与えるダメージが${-amount}減少する。`
           : `アタックで与えるダメージが${amount}増加する。`,
@@ -396,16 +396,16 @@ function statusMeta(id: string, amount: number): {
     case 'dexterity':
       return {
         kind: amount < 0 ? 'debuff' : 'buff',
-        icon: statusIcon('dexterity'), name: '敏捷',
+        icon: statusIcon('dexterity'), name: '守勢',
         desc: amount < 0
           ? `得るブロックが${-amount}減少する。`
           : `得るブロックが${amount}増加する。`,
       }
     case 'vulnerable':
-      return { kind: 'debuff', icon: statusIcon('vulnerable'), name: '脆弱',
+      return { kind: 'debuff', icon: statusIcon('vulnerable'), name: '手薄',
                desc: `アタックで受けるダメージが1.5倍になる。ターン終了時に${amount}が1減少する。` }
     case 'weak':
-      return { kind: 'debuff', icon: statusIcon('weak'), name: '脱力',
+      return { kind: 'debuff', icon: statusIcon('weak'), name: '萎縮',
                desc: `アタックで与えるダメージが0.75倍になる。ターン終了時に${amount}が1減少する。` }
     case 'poison':
       return { kind: 'debuff', icon: statusIcon('poison'), name: '毒',
@@ -451,7 +451,7 @@ function statusMeta(id: string, amount: number): {
                desc: `死亡時に1度だけHPを${amount}回復し、${amount}が0になる。` }
     case 'growth':
       return { kind: 'buff', icon: statusIcon('growth'), name: '成長',
-               desc: `ターン開始時に筋力${amount}を得る。` }
+               desc: `ターン開始時に攻勢${amount}を得る。` }
     case 'insight':
       return { kind: 'buff', icon: statusIcon('insight'), name: '洞察',
                desc: `ターン開始時に${amount}枚追加で引き、${amount}が0になる。` }
@@ -507,7 +507,7 @@ function statusMeta(id: string, amount: number): {
       return { kind: 'buff', icon: statusIcon('cover'), name: '護衛',
                desc: STATUS_DEFS.cover.desc }
     case 'defensiveStance':
-      return { kind: 'buff', icon: statusIcon('defensive_stance'), name: '守勢',
+      return { kind: 'buff', icon: statusIcon('defensive_stance'), name: '堅陣',
                desc: STATUS_DEFS.defensiveStance.desc }
     case 'comboCarryover':
       return { kind: 'buff', icon: statusIcon('combo_carryover'), name: '連環',

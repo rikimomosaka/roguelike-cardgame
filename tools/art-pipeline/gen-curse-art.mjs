@@ -18,9 +18,9 @@ const jobs = {
   curse_burden: 'a huge rusted iron ball with a heavy chain half-sunk in dark mud, the chain glowing faintly purple, gloomy swamp',
   // 鈍痛: 1 エナジーとダメージで捨てる。
   curse_ache: 'a cracked grey stone heart pierced by rusty iron thorns, a dull red throbbing glow inside the cracks, dark crypt',
-  // 眩暈: 脱力。
+  // 眩暈: 萎縮。
   curse_vertigo: 'a dizzying spiral staircase twisting and warping into a purple vortex, tilted horizon, distorted swirling tiles',
-  // 恐怖: 脆弱。
+  // 恐怖: 手薄。
   curse_dread: 'many glowing violet eyes staring out of the pitch darkness between dead twisted trees, creeping purple mist',
   // 忘却: 手札をランダムに 1 枚捨てる。
   curse_oblivion: 'an open old book whose pages crumble into grey ash and drift away into a violet void, fading ink',

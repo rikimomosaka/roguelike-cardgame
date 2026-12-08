@@ -1,7 +1,7 @@
 {
   "id": "enemy_common_weaken",
   "code": "MXWXS05",
-  "name": "脱力付与",
+  "name": "萎縮付与",
   "displayName": null,
   "poolKinds": [],
   "poolClass": "Enemy",

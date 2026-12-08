@@ -243,7 +243,7 @@ public class EffectApplierBuffDebuffTests
     {
         var hero = BattleFixtures.Hero();
         var s = State(hero, BattleFixtures.Goblin());
-        // 「自分に筋力 -2 を付与」 (例: ショートショートソード OnBattleStart)
+        // 「自分に攻勢 -2 を付与」 (例: ショートショートソード OnBattleStart)
         var eff = new CardEffect("debuff", EffectScope.Self, null, -2, Name: "strength");
         var (next, evs) = EffectApplier.Apply(s, hero, eff, Rng(), BattleFixtures.MinimalCatalog());
         Assert.Equal(-2, next.Allies[0].GetStatus("strength"));

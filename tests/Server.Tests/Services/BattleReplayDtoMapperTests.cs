@@ -92,7 +92,7 @@ public sealed class BattleReplayDtoMapperTests
             OriginalCost: 2,
             CurrentCost: 1,
             PaidCost: 1,
-            Description: "味方単体に筋力1を付与。",
+            Description: "味方単体に攻勢1を付与。",
             CostChanges:
             [
                 new BattleCardCostChangeSnapshot(
@@ -116,10 +116,10 @@ public sealed class BattleReplayDtoMapperTests
             [
                 new BattleActionEffectSnapshot(
                     "status", "source-actor", "target-player", "target-actor",
-                    1, "strength", "筋力1を付与。"),
+                    1, "strength", "攻勢1を付与。"),
                 new BattleActionEffectSnapshot(
                     "status", "source-actor", "other-player", "other-actor",
-                    1, "dexterity", "敏捷1を付与。"),
+                    1, "dexterity", "守勢1を付与。"),
             ]));
 
         var source = BattleReplayDtoMapper.ToDto(journal, new BattleActionFilter(

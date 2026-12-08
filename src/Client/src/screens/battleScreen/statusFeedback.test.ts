@@ -3,15 +3,15 @@ import { resolveFeedbackStatusId, statusFeedbackText } from './statusFeedback'
 
 describe('statusFeedback', () => {
   it('uses the official Japanese status name and Japanese action wording', () => {
-    expect(statusFeedbackText('strength', 2)).toBe('筋力を2付与')
-    expect(statusFeedbackText('strength', -2)).toBe('筋力が2低下')
-    expect(statusFeedbackText('vulnerable', 0, true)).toBe('脆弱を解除')
+    expect(statusFeedbackText('strength', 2)).toBe('攻勢を2付与')
+    expect(statusFeedbackText('strength', -2)).toBe('攻勢が2低下')
+    expect(statusFeedbackText('vulnerable', 0, true)).toBe('手薄を解除')
   })
 
   it('normalises legacy trigger-decorated notes without exposing English', () => {
     expect(resolveFeedbackStatusId('strength:start')).toBe('strength')
     expect(resolveFeedbackStatusId('start_strength')).toBe('strength')
-    expect(statusFeedbackText('strength:start', -2)).toBe('筋力が2低下')
+    expect(statusFeedbackText('strength:start', -2)).toBe('攻勢が2低下')
   })
 
   it('uses a Japanese-only fallback for an unknown internal id', () => {

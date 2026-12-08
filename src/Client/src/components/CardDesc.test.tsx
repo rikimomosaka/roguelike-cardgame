@@ -241,7 +241,7 @@ describe('CardDesc', () => {
     expect(STATUS_DEFS.afterimage.name).toBe('残光')
     expect(STATUS_DEFS.steadfast.name).toBe('堅持')
     expect(STATUS_DEFS.cover.name).toBe('護衛')
-    expect(STATUS_DEFS.defensiveStance.name).toBe('守勢')
+    expect(STATUS_DEFS.defensiveStance.name).toBe('堅陣')
     expect(STATUS_DEFS.comboCarryover.name).toBe('連環')
     expect(STATUS_DEFS.afterglow.name).toBe('余韻')
     expect(STATUS_DEFS.resonance.name).toBe('共鳴')

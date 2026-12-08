@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
  * A = 攻撃力、D = 守備力。
  * - 図鑑など、誰の能力値か決まらない所: Provider を置かない → 「(自身のA)」と括弧だけ。
  * - マップ（デッキ・報酬・商人・イベントなど）: 今のキャラの能力値を置く → 「5(自身のA)」。
- * - 戦闘: サーバーが戦闘中の値（筋力なども込み）を入れて返すので、ここは使わない（null を置く）。
+ * - 戦闘: サーバーが戦闘中の値（攻勢なども込み）を入れて返すので、ここは使わない（null を置く）。
  */
 export type CardStatValues = { attack: number; defense: number }
 

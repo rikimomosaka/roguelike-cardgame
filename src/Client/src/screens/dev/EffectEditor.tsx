@@ -317,7 +317,7 @@ export function EffectEditor({ effect, meta, allCardIds, onChange, onRemove, exc
               </select>
             </label>
             <div className="effect-editor__hint">
-              <div><strong>Act 1 ベース重み</strong> (合計 100): 敵 25 / エリート 10 / ショップ 15 / 休憩 25 / 宝箱 <strong>0</strong> / イベント 25</div>
+              <div><strong>Act 1 ベース重み</strong> (合計 100): 敵 25 / 強敵 10 / ショップ 15 / 休憩 25 / 宝箱 <strong>0</strong> / イベント 25</div>
               <div>delta +N で重み加算。<strong>確率 = (base + delta) / (100 + Σdelta)</strong></div>
               <div>例: 宝箱 +20 → 20/120 ≈ <strong>16.7%</strong>、宝箱 +100 → 100/200 = <strong>50%</strong>、敵 +50 → 75/150 = <strong>50%</strong></div>
             </div>
@@ -630,7 +630,7 @@ function actionJp(a: string): string {
 function tileKindJp(k: string): string {
   switch (k) {
     case 'enemy':    return '敵戦闘 (enemy)'
-    case 'elite':    return 'エリート戦闘 (elite)'
+    case 'elite':    return '強敵との戦闘 (elite)'
     case 'merchant': return 'ショップ (merchant)'
     case 'rest':     return '休憩所 (rest)'
     case 'treasure': return '宝箱 (treasure)'
@@ -651,7 +651,7 @@ function amountSourceJp(s: string): string {
     case 'comboCount': return '現在のコンボ'
     case 'maxComboThisTurn': return 'このターンの最大コンボ'
     case 'energy': return '現在のエナジー'
-    case 'powerCardCount': return 'パワーカード数'
+    case 'powerCardCount': return 'アーツカード数'
     case 'selfAttack': return '自身の攻撃力'
     case 'selfDefense': return '自身の守備力'
     case 'selfAttackTimesExhaustCount': return '自身の攻撃力×除外の数'

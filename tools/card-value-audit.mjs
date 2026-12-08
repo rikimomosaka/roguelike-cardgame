@@ -19,11 +19,11 @@ const ALL_RATE = 0.75, RANDOM_RATE = 0.9
 const MULTI_RATE = n => (n <= 1 ? 1 : n === 2 ? 0.9 : n === 3 ? 0.85 : 0.8)
 const POINTS = { draw: 3, energy: 7, vulnerable: 2, weak: 2, wild: 2, exhaust: -2, momentumRate: 0.5 }
 const CLASS_NAME = { Striker: 'ストライカー', Guardian: 'ガーディアン', Tactician: 'タクティシャン', Enhancer: 'エンハンサー', Universal: 'ユニバーサル' }
-const TYPE_NAME = { Attack: 'アタック', Skill: 'スキル', Power: 'パワー' }
+const TYPE_NAME = { Attack: 'アタック', Skill: 'スキル', Power: 'アーツ' }
 const STATUS_NAME = {
-  strength: '筋力', dexterity: '敏捷', vigor: '元気', afterimage: '残光', vulnerable: '脆弱', weak: '脱力',
+  strength: '攻勢', dexterity: '守勢', vigor: '元気', afterimage: '残光', vulnerable: '手薄', weak: '萎縮',
   poison: '毒', barrier: 'バリア', regen: '再生', thorns: '棘', fortify: '堅牢', cover: '護衛', steadfast: '堅持',
-  defensiveStance: '守勢', omnistrike: '拡散', lifesteal: '吸血', reflect: '反射',
+  defensiveStance: '堅陣', omnistrike: '拡散', lifesteal: '吸血', reflect: '反射',
 }
 
 // ---- 読み込み（上書きの合成: 同じバージョンは上書き側、使用中バージョンも上書き側） ----
@@ -192,7 +192,7 @@ out.push('- **予算**: コスト×7（0 コストは 4）× レア度（コモ�
 out.push('- **ずれ**: 点数 ÷ 予算 − 1。±10% 以内は空欄、±25% 以内は △、それ以上は ▲。')
 out.push('- **要判断**: 査定表にない効果（バフ・位相・終撃・再演など）。点数に入れていないので、要判断がある行は「ずれ」がマイナスに出やすい。調整はユーザーの判断で。')
 out.push('- **強化率**: 強化後の点数÷予算 を通常の点数÷予算 で割った値（基準 ×1.25）。効果を足す強化は数値を上げない方針なので、要判断が増える強化は 1.0 付近でよい。')
-out.push('- パワーは別査定（ずれは出さない）。†はローカル上書きで調整済みのカード。', '')
+out.push('- アーツは別査定（ずれは出さない）。†はローカル上書きで調整済みのカード。', '')
 
 const classOrder = ['Striker', 'Guardian', 'Tactician', 'Enhancer', 'Universal']
 for (const cls of classOrder) {
@@ -205,7 +205,7 @@ for (const cls of classOrder) {
   for (const r of list) {
     const numeric = r.normal.parts.filter(p => !p.judge).map(p => p.text).join('、') || '—'
     const eligible = r.eligible.length ? `（${r.eligible.join('・')}専用）` : ''
-    out.push(`| ${r.name}${r.overridden ? '†' : ''} <br><small>${r.id}</small> | ${r.pool}・${RARITY_NAME[r.rarity] ?? r.rarity}${eligible} | ${TYPE_NAME[r.type] ?? r.type} | ${r.cost ?? 'X'} | ${numeric} | ${fmt(r.normal.points)} / ${r.budget == null ? '—' : fmt(r.budget)} | ${r.type === 'Power' ? '（パワー）' : pct(r.deviation) + mark(r.deviation)} | ${r.normal.extras.join('、') || ''} | ${r.upgradeRatio == null ? '—' : '×' + r.upgradeRatio.toFixed(2)} |`)
+    out.push(`| ${r.name}${r.overridden ? '†' : ''} <br><small>${r.id}</small> | ${r.pool}・${RARITY_NAME[r.rarity] ?? r.rarity}${eligible} | ${TYPE_NAME[r.type] ?? r.type} | ${r.cost ?? 'X'} | ${numeric} | ${fmt(r.normal.points)} / ${r.budget == null ? '—' : fmt(r.budget)} | ${r.type === 'Power' ? '（アーツ）' : pct(r.deviation) + mark(r.deviation)} | ${r.normal.extras.join('、') || ''} | ${r.upgradeRatio == null ? '—' : '×' + r.upgradeRatio.toFixed(2)} |`)
   }
   out.push('')
 }

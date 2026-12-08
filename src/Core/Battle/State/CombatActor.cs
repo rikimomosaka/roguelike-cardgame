@@ -49,7 +49,7 @@ public sealed record CombatActor(
         ImmutableDictionary<string, CombatSource>.Empty;
 
     /// <summary>
-    /// バフ「執行」で今上げている筋力（Statuses["strength"] に含まれている分）。執行が切れた時にこの分を戻す。
+    /// バフ「執行」で今上げている攻勢（Statuses["strength"] に含まれている分）。執行が切れた時にこの分を戻す。
     /// Engine/ExecutionRules が合わせる。
     /// </summary>
     public int ExecutionStrengthBonus { get; init; }
@@ -70,12 +70,12 @@ public sealed record CombatActor(
         ImmutableArray<PlannedCardEffect>.Empty;
 
     /// <summary>
-    /// 基礎攻撃力（定義の初期値。永続補正は今後加算）。筋力とは別の能力値で、
-    /// AmountSource "selfAttack" が参照する。筋力・脱力等は従来どおりヒット解決時に加わる。
+    /// 基礎攻撃力（定義の初期値。永続補正は今後加算）。攻勢とは別の能力値で、
+    /// AmountSource "selfAttack" が参照する。攻勢・萎縮等は従来どおりヒット解決時に加わる。
     /// </summary>
     public int AttackPower { get; init; }
 
-    /// <summary>基礎守備力。AmountSource "selfDefense" が参照する。敏捷は従来どおり加わる。</summary>
+    /// <summary>基礎守備力。AmountSource "selfDefense" が参照する。守勢は従来どおり加わる。</summary>
     public int DefensePower { get; init; }
 
     /// <summary>

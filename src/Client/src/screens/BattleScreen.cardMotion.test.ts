@@ -60,7 +60,7 @@ describe('contingency presentation helpers', () => {
     expect(contingencyEffectText('[K:wild]\n[K:contingency]：相手の攻撃時。\n自身に[N:8]ブロック。\n1枚引く。'))
       .toBe('自身に[N:8]ブロック。\n1枚引く。')
     // JSON 由来の "\\n"（2 文字）も改行として扱う。
-    expect(contingencyEffectText('[K:contingency]：ターン開始時。\\n敵全体に脱力[N:1]を付与する。'))
-      .toBe('敵全体に脱力[N:1]を付与する。')
+    expect(contingencyEffectText('[K:contingency]：ターン開始時。\\n敵全体に萎縮[N:1]を付与する。'))
+      .toBe('敵全体に萎縮[N:1]を付与する。')
   })
 })
