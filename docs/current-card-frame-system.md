@@ -39,7 +39,7 @@ Token と Summon は生成元カードの実効所属を引き継ぐ。Universal
 |---|---|
 | `attack` | `ATTACK` |
 | `skill` | `SKILL` |
-| `power` | `POWER` |
+| `power` | `ARTS` |
 | `unit` | `SUMMON` |
 | `status` | `STATUS` |
 | `curse` | `CURSE` |

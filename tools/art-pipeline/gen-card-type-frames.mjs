@@ -201,7 +201,7 @@ const GLYPHS = {
   W: ['##....##', '##....##', '##....##', '##.##.##', '##.##.##', '########', '.##..##.'],
 }
 /** 種類ごとのラベルの文字。 */
-const LABELS = { attack: 'ATTACK', skill: 'SKILL', power: 'POWER', unit: 'SUMMON', status: 'STATUS', curse: 'CURSE' }
+const LABELS = { attack: 'ATTACK', skill: 'SKILL', power: 'ARTS', unit: 'SUMMON', status: 'STATUS', curse: 'CURSE' }
 /** 台座の範囲（左上・右下を含む。58×13）。枠の下の辺の中央に掛かる。 */
 const PLAQUE = { x0: 27, y0: 85, x1: 84, y1: 97 }
 /** 文字の色（上から: 明るい金 2 段・金 3 段・暗い金 2 段）と、台座の地の色。 */
