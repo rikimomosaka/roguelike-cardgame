@@ -157,6 +157,9 @@ public static partial class BattleEngine
                     StringComparison.Ordinal))
                 ?? throw new InvalidOperationException(
                     $"Character skill '{skill.Id}' lost its living actor during resolution");
+            // 効果の条件（カードと同じ。満たした時だけ実行する）。
+            if (!EffectConditionEvaluator.IsMet(next, currentOwner, effect))
+                continue;
             var (after, effectEvents) = EffectApplier.Apply(
                 next, currentOwner, effect, rng, catalog,
                 source: source);

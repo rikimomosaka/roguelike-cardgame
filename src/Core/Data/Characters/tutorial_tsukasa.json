@@ -5,7 +5,6 @@
   "characterClass": "Striker",
   "hidden": true,
   "description": "チュートリアルの案内役。歌と応援で仲間を元気づけ、自分も素手で前に出て戦う元気な女の子。",
-  "traitDescription": "声援：自身のターン開始時、コンボゲージ+1。",
   "maxHp": 80,
   "startingGold": 99,
   "potionSlotCount": 3,
@@ -16,7 +15,6 @@
     "id": "cheer",
     "name": "声援",
     "trigger": "OnTurnStart",
-    "description": "自身のターン開始時、コンボゲージ+1。",
     "effects": [
       {
         "action": "gainComboGauge",
@@ -32,7 +30,6 @@
       "comboGaugeCost": 3,
       "oncePerTurn": true,
       "usesPerTurn": 1,
-      "description": "1枚引く。自身に攻勢1を付与する。",
       "effects": [
         {
           "action": "draw",
@@ -53,7 +50,6 @@
       "comboGaugeCost": 5,
       "oncePerTurn": true,
       "usesPerTurn": 1,
-      "description": "敵全体に20アタック。",
       "effects": [
         {
           "action": "attack",

@@ -4,7 +4,6 @@
   "name": "作戦参謀ユノ",
   "characterClass": "Tactician",
   "description": "戦場の先を読む若き参謀。冷静で少し不敵な策士で、敵の動きに合わせて仕掛けておいた策で戦況をひっくり返す。重ねた策の連なりは、やがて敵をじわじわと蝕む毒となる。",
-  "traitDescription": "策応：自身の除外状態の伏策が発動した時、エナジー+1、コンボゲージ+1。",
   "maxHp": 60,
   "startingGold": 99,
   "potionSlotCount": 3,
@@ -15,7 +14,6 @@
     "id": "strategic_response",
     "name": "策応",
     "trigger": "OnContingencyTriggered",
-    "description": "自身の除外状態の伏策が発動した時、エナジー+1、コンボゲージ+1。",
     "effects": [
       {
         "action": "gainEnergy",
@@ -36,7 +34,6 @@
       "comboGaugeCost": 3,
       "oncePerTurn": true,
       "usesPerTurn": 1,
-      "description": "2枚引く。自身に連環1を付与する。",
       "effects": [
         {
           "action": "draw",
@@ -57,7 +54,6 @@
       "comboGaugeCost": 9,
       "oncePerTurn": true,
       "usesPerTurn": 1,
-      "description": "敵単体に自身の最大コンボと同じ毒を付与する。",
       "effects": [
         {
           "action": "debuff",

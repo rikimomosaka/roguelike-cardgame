@@ -230,7 +230,7 @@ describe('ContentWorkbenchScreen', () => {
         deck: ['universal_basic_attack'],
         trait: {
           id: 'chain_flash', name: '連閃', trigger: 'OnComboReached', threshold: 4,
-          usesPerTurn: 1, description: '最大コンボ4で残光を得る。', effects: [],
+          usesPerTurn: 1, effects: [],
         },
       },
       hasBase: true, hasOverride: false, revision: 'r1', referencedBy: [],
@@ -241,22 +241,28 @@ describe('ContentWorkbenchScreen', () => {
     }])
     api.fetchContentDocument.mockResolvedValue(character)
     api.previewContentDocument.mockResolvedValue({
-      description: '刃風展開\n1枚引く。',
+      description: '',
       classification: 'クラス: ストライカー',
       initialDeck: ['universal_basic_attack'],
       energyPerTurn: 3,
       drawPerTurn: 5,
       traitName: '連閃',
-      traitDescription: '最大コンボ4で残光を得る。',
-      traitTrigger: '最大コンボ達成時',
-      traitEffects: '自身に [S:afterimage] [N:1] を付与。',
+      // 特性・戦技・奥義の文は、サーバーが効果のデータから作ったもの（ゲームの中と同じ）。
+      traitEffects: '自身のターン開始時、コンボゲージ+[N:1]。',
+      skills: [
+        { category: '戦技', name: '刃風展開', energyCost: 0, comboGaugeCost: 3, description: '[N:1]枚引く。' },
+        { category: '奥義', name: '残光乱舞', energyCost: 1, comboGaugeCost: 6, description: 'エナジー+[N:2]。' },
+      ],
     })
 
     render(<ContentWorkbenchScreen initialKind="characters" onClose={() => {}} />)
 
     expect(await screen.findByText('ターン開始時: エナジー 3 / ドロー 5枚')).toBeTruthy()
-    expect(await screen.findByText('特性: 連閃')).toBeTruthy()
-    expect(screen.getByText('発動: 最大コンボ達成時')).toBeTruthy()
-    expect(screen.getAllByText('最大コンボ4で残光を得る。')).toHaveLength(2)
+    expect(await screen.findByText('特性：連閃')).toBeTruthy()
+    expect(screen.getByText('戦技：刃風展開（コンボゲージ 3）')).toBeTruthy()
+    expect(screen.getByText('奥義：残光乱舞（エナジー 1・コンボゲージ 6）')).toBeTruthy()
+    const preview = document.querySelector('.content-preview-generic')!
+    expect(preview.textContent).toContain('自身のターン開始時、コンボゲージ+1。')
+    expect(preview.textContent).toContain('1枚引く。')
   })
 })

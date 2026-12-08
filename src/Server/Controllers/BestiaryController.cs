@@ -86,19 +86,18 @@ public sealed class BestiaryController : ControllerBase
                 Description: string.IsNullOrWhiteSpace(character.Description)
                     ? "まだ見ぬ力を求め、危険な塔へ足を踏み入れた冒険者。"
                     : character.Description!,
-                TraitDescription: string.IsNullOrWhiteSpace(character.TraitDescription)
-                    ? "特性は未実装です。"
-                    : character.TraitDescription!,
+                // 特性の文は効果のデータから作る（TraitEffects）。特性の無いキャラだけ、手書きの文か「未実装」を出す。
+                TraitDescription: character.Trait is not null
+                    ? string.Empty
+                    : string.IsNullOrWhiteSpace(character.TraitDescription)
+                        ? "特性は未実装です。"
+                        : character.TraitDescription!,
                 Actions: character.EffectiveSkills.Select(skill =>
                     new BestiaryCharacterActionDto(
                         Category: skill.Id == "tactical" ? "戦技"
                             : skill.Id == "ultimate" ? "奥義" : "スキル",
                         skill.Name,
-                        CatalogController.AppendSkillPhaseLines(
-                            CardTextFormatter.FormatUsableEffects(
-                                skill.Effects, skill.Keywords, CardActorContext.Empty,
-                                skill.EffectiveUsesPerTurn),
-                            skill, CardActorContext.Empty),
+                        CharacterAbilityTextFormatter.FormatSkillWithUsage(skill, CardActorContext.Empty),
                         skill.Cost.Energy,
                         skill.Cost.ComboGauge)).ToArray(),
                 SummonCards: Array.Empty<BestiarySummonCardDto>(),
@@ -108,7 +107,7 @@ public sealed class BestiaryController : ControllerBase
                 Attack: character.Attack,
                 Defense: character.Defense,
                 TraitName: character.Trait?.Name,
-                TraitEffects: CatalogController.FormatCharacterTraitEffects(character.Trait),
+                TraitEffects: CharacterAbilityTextFormatter.FormatTrait(character.Trait),
                 // 準備中のキャラ（まだ遊べないクラス）の初期デッキは見せない。
                 Deck: _availability.IsPlayable(character) ? character.Deck.ToArray() : Array.Empty<string>(),
                 Playable: _availability.IsPlayable(character)))
@@ -195,11 +194,7 @@ public sealed class BestiaryController : ControllerBase
                 Category: skill.Id == "tactical" ? "戦技"
                     : skill.Id == "ultimate" ? "奥義" : "スキル",
                 skill.Name,
-                CatalogController.AppendSkillPhaseLines(
-                    CardTextFormatter.FormatUsableEffects(
-                        skill.Effects, skill.Keywords, CardActorContext.Empty,
-                        skill.EffectiveUsesPerTurn),
-                    skill, CardActorContext.Empty),
+                CharacterAbilityTextFormatter.FormatSkillWithUsage(skill, CardActorContext.Empty),
                 skill.Cost.Energy,
                 skill.Cost.ComboGauge));
         var cards = unit.EffectiveDeck

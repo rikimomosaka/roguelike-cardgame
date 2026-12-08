@@ -4,7 +4,6 @@
   "name": "鉄衛騎士ミレイユ",
   "characterClass": "Guardian",
   "description": "仲間の盾となることを誓った鉄衛の騎士。穏やかで面倒見がよいが、決して退かない芯の強さを持つ。積み上げた守りで味方をかばい、耐え抜いた末にその守りを反撃の一撃へと変える。",
-  "traitDescription": "積層装甲：自身のターン開始時、自身に堅持1を付与する。",
   "maxHp": 90,
   "startingGold": 99,
   "potionSlotCount": 3,
@@ -15,7 +14,6 @@
     "id": "layered_armor",
     "name": "積層装甲",
     "trigger": "OnTurnStart",
-    "description": "自身のターン開始時、自身に堅持1を付与する。",
     "effects": [
       {
         "action": "buff",
@@ -32,7 +30,6 @@
       "comboGaugeCost": 3,
       "oncePerTurn": true,
       "usesPerTurn": 1,
-      "description": "自身に8ブロック、護衛1を付与する。",
       "effects": [
         {
           "action": "block",
@@ -53,7 +50,6 @@
       "comboGaugeCost": 6,
       "oncePerTurn": true,
       "usesPerTurn": 1,
-      "description": "味方全体に5ブロック。その後、敵単体に現在の自身のブロック分アタック。",
       "effects": [
         {
           "action": "block",

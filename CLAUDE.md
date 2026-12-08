@@ -111,6 +111,9 @@ roguelike-cardgame/
   カード自身の発動タイミングは「除外された時」に加えて「引いた時」「効果で捨てられた時」「ターン終了時に手札にあると」（`OnSelfDrawn`・`OnSelfDiscarded`・`OnSelfTurnEndInHand`）。
   キーワード「初動」（`innate` = 最初の手札に来る）・「霧散」（`ethereal` = ターン終了時に手札にあると除外。敵の行動デッキでも、使わなかったカードは除外される）。使えないカードはコストを「なし」にする（前からある）。
   どれもデータ管理画面で選べる。まだ使っているカードは無い（選択肢として足しただけ）。「とどめ」（この効果で倒したら）は作っていない（アタックは後でまとめて解決するため）。
+- **特性・戦技・奥義の説明は自動**（2026-12-09〜）: キャラクターの特性・戦技・奥義は、カードと同じ効果のデータで書き、説明は効果から作る（Core の `CharacterAbilityTextFormatter`。図鑑・キャラ選択・戦闘・データ管理画面のプレビューが同じ文）。
+  手書きの説明（`traitDescription`・`trait.description`・`skills[].description`）はキャラクターのデータに書かない（テストで弾く）。効果の条件（`condition`）は特性・戦技・奥義の効果でも効く。
+  決まりは [docs/current-content-workbench-spec.md](docs/current-content-workbench-spec.md) の「キャラクターの特性・戦技・奥義」。
 - **ストライカーのキャラ構成・カードプール**（2026-11-27 相談開始、未承認）: [docs/proposed-striker-roster.md](docs/proposed-striker-roster.md)。カードは当面設計だけ。
 - **カードの管理番号と枠の定数**（2026-12-05〜）: [docs/current-card-code-spec.md](docs/current-card-code-spec.md)。カードは内部の ID（今までどおり）のほかに管理番号（例 `SXWCA01` = 所属 3 文字 + レアリティ + タイプ + 連番 2 桁）を持つ。
   カードを足した・消した・レアリティやタイプを変えた後は `node tools/card-codes.mjs` を実行する（番号と一覧表 [docs/current-card-pool-list.md](docs/current-card-pool-list.md) を作り直す。しないと Core のテストが落ちる）。

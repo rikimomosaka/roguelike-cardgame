@@ -177,14 +177,7 @@ internal static class BattleActionJournalComposer
                     DefinitionId: skill.Id,
                     DisplayName: skill.Name,
                     Kind: "characterSkill",
-                    Description: RoguelikeCardGame.Server.Controllers.CatalogController.AppendSkillPhaseLines(
-                        CardTextFormatter.FormatUsableEffects(
-                            skill.Effects,
-                            skill.Keywords,
-                            context,
-                            skill.EffectiveUsesPerTurn,
-                            uses),
-                        skill, context),
+                    Description: CharacterAbilityTextFormatter.FormatSkillWithUsage(skill, context, uses),
                     EnergyCost: skill.Cost.Energy,
                     ComboGaugeCost: skill.Cost.ComboGauge,
                     UsesBefore: uses,

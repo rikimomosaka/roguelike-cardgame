@@ -5,7 +5,6 @@
   "characterClass": "Striker",
   "releaseWave": 3,
   "description": "業を背負い、咎人の首を刈る仮面の処刑人。人ならざる身に宿したカースを「断絶」の鎌に変え、連なりを断ち切るたびに重い一撃を軽々と振るう。葬った札の数だけ、その刃は重くなる。",
-  "traitDescription": "断絶の鎌：現在コンボが0の時、手札のカードのコスト-1。カードが除外された時、コンボゲージ+1。",
   "maxHp": 75,
   "startingGold": 99,
   "potionSlotCount": 3,
@@ -17,7 +16,6 @@
     "name": "断絶の鎌",
     "trigger": "OnCardExiled",
     "zeroComboCostReduction": 1,
-    "description": "現在コンボが0の時、手札のカードのコスト-1。カードが除外された時、コンボゲージ+1。",
     "effects": [
       {
         "action": "gainComboGauge",
@@ -33,7 +31,6 @@
       "comboGaugeCost": 2,
       "oncePerTurn": true,
       "usesPerTurn": 1,
-      "description": "手札に断絶を1枚加える。1枚引く。",
       "effects": [
         {
           "action": "addCard",
@@ -55,7 +52,6 @@
       "comboGaugeCost": 6,
       "oncePerTurn": true,
       "usesPerTurn": 1,
-      "description": "自身に執行1を付与する。",
       "effects": [
         {
           "action": "buff",

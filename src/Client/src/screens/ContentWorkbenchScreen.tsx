@@ -9,6 +9,7 @@ import {
   saveContentAsStandardV1,
   previewContentDocument,
   validateContentDocument,
+  type ContentPreviewSkill,
   type DevContentDocument,
   type DevContentKind,
   type DevContentMeta,
@@ -598,6 +599,14 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
   )
 }
 
+/** 戦技・奥義のコストの書き方（「コンボゲージ 3」「エナジー 1・コンボゲージ 2」「コストなし」）。 */
+function previewSkillCost(skill: ContentPreviewSkill): string {
+  const parts: string[] = []
+  if (skill.energyCost > 0) parts.push(`エナジー ${skill.energyCost}`)
+  if (skill.comboGaugeCost > 0) parts.push(`コンボゲージ ${skill.comboGaugeCost}`)
+  return parts.length > 0 ? parts.join('・') : 'コストなし'
+}
+
 function ContentPreview({ kind, id, displayName, document, meta, references }: {
   kind: string
   id: string
@@ -616,9 +625,8 @@ function ContentPreview({ kind, id, displayName, document, meta, references }: {
     energyPerTurn?: number
     drawPerTurn?: number
     traitName?: string | null
-    traitDescription?: string | null
-    traitTrigger?: string | null
     traitEffects?: string | null
+    skills?: ContentPreviewSkill[]
   }>({ description: '' })
   const activeSpec = activeVersionSpec(document)
   const documentKey = JSON.stringify(document)
@@ -754,17 +762,23 @@ function ContentPreview({ kind, id, displayName, document, meta, references }: {
       )}
       {kind === 'characters' && preview.traitName && (
         <div className="content-preview-generic__effect">
-          <strong>特性: {preview.traitName}</strong>
-          {preview.traitTrigger && <p>発動: {preview.traitTrigger}</p>}
-          {preview.traitDescription && <p>{preview.traitDescription}</p>}
+          <strong>特性：{preview.traitName}</strong>
           {preview.traitEffects && (
             <CardDesc text={preview.traitEffects} cardNames={cardNames} unitNames={unitNames} compress={false} renderTerm={renderPreviewTerm} />
           )}
         </div>
       )}
-      <div className="content-preview-generic__effect">
-        <CardDesc text={preview.description} cardNames={cardNames} unitNames={unitNames} compress={false} renderTerm={renderPreviewTerm} />
-      </div>
+      {kind === 'characters' && (preview.skills ?? []).map((skill, index) => (
+        <div className="content-preview-generic__effect" key={`${skill.name}:${index}`}>
+          <strong>{skill.category}：{skill.name}（{previewSkillCost(skill)}）</strong>
+          <CardDesc text={skill.description} cardNames={cardNames} unitNames={unitNames} compress={false} renderTerm={renderPreviewTerm} />
+        </div>
+      ))}
+      {preview.description && (
+        <div className="content-preview-generic__effect">
+          <CardDesc text={preview.description} cardNames={cardNames} unitNames={unitNames} compress={false} renderTerm={renderPreviewTerm} />
+        </div>
+      )}
       {preview.flavor && <p className="content-preview-generic__flavor">{preview.flavor}</p>}
       {initialDeck && (
         <div className="content-preview-generic__deck">

@@ -131,6 +131,9 @@ public static class CharacterTraitRuntime
                     actor.InstanceId, caster.InstanceId, StringComparison.Ordinal));
             if (currentCaster is null)
                 break;
+            // 効果の条件（カードと同じ。満たした時だけ実行する）。
+            if (!EffectConditionEvaluator.IsMet(next, currentCaster, effect))
+                continue;
 
             var (afterEffect, effectEvents) = EffectApplier.Apply(
                 next, currentCaster, effect, rng, catalog, source: source);

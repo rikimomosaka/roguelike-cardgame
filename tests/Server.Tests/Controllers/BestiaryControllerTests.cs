@@ -94,7 +94,10 @@ public class BestiaryControllerTests : IClassFixture<TempDataFactory>
             && character.IsDiscovered && !string.IsNullOrWhiteSpace(character.Name));
         Assert.Equal(70, player.MaxHp); // セラの最大HP（2026-12-02〜）
         Assert.Equal("Striker", player.CharacterClass);
-        Assert.Contains("残光の軌跡", player.TraitDescription);
+        // 特性の文は効果のデータから作る（TraitEffects）。手書きの文は持たない（2026-12-09〜）。
+        Assert.Equal("残光の軌跡", player.TraitName);
+        Assert.Equal(string.Empty, player.TraitDescription);
+        Assert.False(string.IsNullOrWhiteSpace(player.TraitEffects));
         // 能力値（体力以外）と、キーワード補足用の書式付き特性文が図鑑にも渡る。
         Assert.Equal(3, player.EnergyPerTurn);
         Assert.Equal(5, player.DrawPerTurn);

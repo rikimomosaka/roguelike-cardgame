@@ -179,6 +179,59 @@ describe('StructuredJsonEditor', () => {
     })
   })
 
+  it('lets a character skill effect carry a condition, including the per-phase effects', () => {
+    const onChange = vi.fn()
+    const value = {
+      id: 'hero', name: '冒険者', description: '人物', maxHp: 80, deck: ['strike'],
+      skills: [{
+        id: 'tactical', name: '技', comboGaugeCost: 1, usesPerTurn: 1,
+        effects: [{ action: 'draw', scope: 'self', amount: 1, condition: { type: 'targetHasStatus', name: 'weak' } }],
+        phaseEffects: { calm: [{ action: 'draw', scope: 'self', amount: 2 }] },
+      }],
+    }
+    const view = render(
+      <StructuredJsonEditor
+        value={value}
+        onChange={onChange}
+        meta={{ ...meta, effectConditionTypes: ['targetHasStatus', 'handAtMost'] }}
+        references={{}}
+        contentKind="characters"
+      />,
+    )
+
+    const typeSelect = view.getByLabelText('条件の種類') as HTMLSelectElement
+    expect([...typeSelect.options].map(option => option.value)).toEqual(['targetHasStatus', 'handAtMost'])
+    fireEvent.change(typeSelect, { target: { value: 'handAtMost' } })
+    expect(onChange).toHaveBeenLastCalledWith({
+      ...value,
+      skills: [{
+        ...value.skills[0],
+        effects: [{ action: 'draw', scope: 'self', amount: 1, condition: { type: 'handAtMost', value: 0 } }],
+      }],
+    })
+    // 条件の無い効果（共通の効果は付いているので、位相ごとの効果の分）にも「条件」を足せる。
+    expect(view.getAllByRole('option', { name: /^condition\(/ })).toHaveLength(1)
+  })
+
+  it('offers no hand-written description for a trait or a skill, and offers the zero-combo cost reduction', () => {
+    const view = render(
+      <StructuredJsonEditor
+        value={{
+          id: 'hero', name: '冒険者', description: '人物', maxHp: 80, deck: ['strike'],
+          trait: { id: 't', name: '特性', trigger: 'OnTurnStart', effects: [] },
+          skills: [{ id: 'tactical', name: '技', comboGaugeCost: 1, effects: [] }],
+        }}
+        onChange={() => {}}
+        meta={meta}
+        references={{}}
+        contentKind="characters"
+      />,
+    )
+
+    expect(view.queryByRole('option', { name: /^description\(/ })).toBeNull()
+    expect(view.getByRole('option', { name: 'zeroComboCostReduction(現在コンボ0の時の手札コスト軽減)' })).toBeTruthy()
+  })
+
   it('preserves unknown sibling fields when a known value changes', () => {
     const onChange = vi.fn()
     const { getByDisplayValue } = render(

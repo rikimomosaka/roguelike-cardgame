@@ -212,7 +212,7 @@ export function StructuredJsonEditor({
                   return
                 }
                 if (key === 'type' && typeof nextChild === 'string'
-                  && contentKind === 'cards' && isCardEffectConditionPath(path)) {
+                  && supportsEffectCondition(contentKind) && isCardEffectConditionPath(path)) {
                   onChange(buildEffectConditionForType(value, nextChild, meta))
                   return
                 }
@@ -1030,8 +1030,8 @@ function knownPropertiesFor(
       if (field === 'cardCount' && value.select === 'all') continue
       add(field, defaultEffectField(field, value.action, value, meta, references, contentKind))
     }
-    // 効果の条件（カードの効果だけ。満たした時だけ実行する。2026-12-08〜）。
-    if (contentKind === 'cards' && /ffects\[\d+\](?:\.effect)?$/.test(path))
+    // 効果の条件（カードと、キャラクターの特性・戦技・奥義の効果。満たした時だけ実行する）。
+    if (supportsEffectCondition(contentKind) && isEffectEntryPath(path))
       add('condition', buildEffectConditionForType({}, 'targetHasStatus', meta))
   }
 
@@ -1040,7 +1040,7 @@ function knownPropertiesFor(
   if (contentKind === 'characters' && /\.skills\[\d+\]$/.test(path)) {
     add('oncePerTurn', false)
     add('usesPerTurn', 1)
-    add('description', '')
+    // 説明は効果から自動で作るので、手書きの項目は出さない（2026-12-09〜）。
     add('requiresCardsInHand', false)
     add('requiresPhase', false)
     add('phaseEffects', { calm: [], motion: [] })
@@ -1067,7 +1067,6 @@ function knownPropertiesFor(
       name: '新しい特性',
       trigger: 'OnTurnStart',
       usesPerTurn: 1,
-      description: '',
       effects: [],
     })
     add('skills', [])
@@ -1081,9 +1080,10 @@ function knownPropertiesFor(
     add('trigger', meta.characterTraitTriggers[0] ?? 'OnTurnStart')
     if (value.trigger === 'OnComboReached') add('threshold', 1)
     add('usesPerTurn', 1)
-    add('description', '')
     add('effects', [])
     add('clauses', [])
+    // 常時の効果: 現在コンボが 0 の時、手札のカードのコストをこの数だけ下げる。
+    add('zeroComboCostReduction', 1)
   }
   if (contentKind === 'enemies' && path === '$') {
     add('heightTier', 5)
@@ -1259,7 +1259,7 @@ function optionsFor(
           availableCardAbilityTypes(meta.cardAbilities, siblings, currentIndex),
         )
       }
-      if (contentKind === 'cards' && /ffects\[\d+\](?:\.effect)?\.condition\.type$/.test(path))
+      if (supportsEffectCondition(contentKind) && EFFECT_CONDITION_TYPE_PATTERN.test(path))
         return choices('effectConditionTypes', meta.effectConditionTypes ?? [])
       return path.includes('.condition')
         ? choices('eventConditionTypes', meta.eventConditionTypes)
@@ -1344,8 +1344,23 @@ function isEventConditionPath(path: string): boolean {
 }
 
 /** カードの効果の条件（effects[n].condition。刻印する効果の中も含む）。 */
+/** 効果 1 つの場所（effects の要素・刻む効果・戦技や奥義の位相ごとの効果の要素）。 */
+const EFFECT_ENTRY_PATH = String.raw`(?:ffects\[\d+\](?:\.effect)?|\.phaseEffects\.(?:none|calm|motion)\[\d+\])`
+const EFFECT_ENTRY_PATTERN = new RegExp(`${EFFECT_ENTRY_PATH}$`)
+const EFFECT_CONDITION_PATTERN = new RegExp(String.raw`${EFFECT_ENTRY_PATH}\.condition$`)
+const EFFECT_CONDITION_TYPE_PATTERN = new RegExp(String.raw`${EFFECT_ENTRY_PATH}\.condition\.type$`)
+
+/** 効果に条件を付けられる種類（カードと、キャラクターの特性・戦技・奥義）。 */
+function supportsEffectCondition(contentKind: string | undefined): boolean {
+  return contentKind === 'cards' || contentKind === 'characters'
+}
+
+function isEffectEntryPath(path: string): boolean {
+  return EFFECT_ENTRY_PATTERN.test(path)
+}
+
 function isCardEffectConditionPath(path: string): boolean {
-  return /ffects\[\d+\](?:\.effect)?\.condition$/.test(path)
+  return EFFECT_CONDITION_PATTERN.test(path)
 }
 
 /** 状態異常の ID（name）で書く条件。ほかは数（value）で書く。 */
@@ -1441,7 +1456,7 @@ const LABELS: Record<string, string> = {
   deck: '初期デッキ', cardId: 'カードID', count: '枚数', upgraded: '強化済み', priority: 'CPU優先度',
   characterClass: 'キャラクタークラス', poolKinds: '用途（入手プール）', poolClass: '所属（枠の種類）',
   eligibleCharacterIds: '取得可能キャラクター',
-  trait: '特性', threshold: '発動しきい値',
+  trait: '特性', threshold: '発動しきい値', zeroComboCostReduction: '現在コンボ0の時の手札コスト軽減',
   skills: '固有スキル', choices: '選択肢', pools: 'プール', relicIds: 'レリックID', ownedRelicIds: '所持レリック', potions: '所持ポーション', enemyIds: '敵ID',
   action: '効果種別', scope: '範囲', side: '対象側', amount: '数値', trigger: '発動条件', usesPerTurn: '本体の1ターン使用回数', upgradedUsesPerTurn: '強化版本体の1ターン使用回数',
   amountSource: '参照する変数', type: 'イベント処理', cardRefId: '参照カード', unitId: '召喚キャラクター',
@@ -1528,8 +1543,8 @@ function contextualFieldLabel(
   if (key === 'name' && (parent.action === 'buff' || parent.action === 'debuff'))
     return 'ステータス'
   if (key === 'name' && parent.action === 'setPhase') return '位相'
-  // カードの効果の条件（満たした時だけ実行する）。
-  if (contentKind === 'cards') {
+  // 効果の条件（満たした時だけ実行する）。
+  if (supportsEffectCondition(contentKind)) {
     if (key === 'condition' && typeof parent.action === 'string') return '条件（満たした時だけ実行）'
     const conditionType = typeof parent.type === 'string' && !('action' in parent) ? parent.type : ''
     if (key === 'type' && (meta?.effectConditionTypes ?? []).includes(conditionType)) return '条件の種類'

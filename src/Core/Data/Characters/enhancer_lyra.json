@@ -4,7 +4,6 @@
   "name": "調律師リラ",
   "characterClass": "Enhancer",
   "description": "音の魔法で仲間を支える調律師の少女。やわらかく包み込むような旋律で自らに宿した力を響かせ、仲間へと伝えていく。傷を癒やし、倒れた者さえもう一度立ち上がらせる。",
-  "traitDescription": "調和：自身の共鳴が発動した時、味方全体に3ブロックを付与する。",
   "maxHp": 70,
   "startingGold": 99,
   "potionSlotCount": 3,
@@ -15,7 +14,6 @@
     "id": "harmony",
     "name": "調和",
     "trigger": "OnResonanceConsumed",
-    "description": "自身の共鳴が発動した時、味方全体に3ブロックを付与する。",
     "effects": [
       {
         "action": "block",
@@ -32,7 +30,6 @@
       "comboGaugeCost": 2,
       "oncePerTurn": true,
       "usesPerTurn": 1,
-      "description": "自身を含む味方単体に6HP回復。自身に共鳴1を付与する。",
       "effects": [
         {
           "action": "heal",
@@ -54,7 +51,6 @@
       "comboGaugeCost": 8,
       "oncePerTurn": true,
       "usesPerTurn": 1,
-      "description": "自身を含む味方単体に元気1、再生4を付与する。",
       "effects": [
         {
           "action": "buff",

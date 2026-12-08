@@ -14,6 +14,43 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 public sealed class CharacterTraitRuntimeTests
 {
     [Fact]
+    public void Trait_effect_with_an_unmet_condition_is_skipped()
+    {
+        var setup = CreateSetup();
+        var trait = new CharacterTraitDefinition(
+            "guarded", "Guarded", CharacterTraitTrigger.OnTurnStart,
+            new[]
+            {
+                new CardEffect("buff", EffectScope.Self, null, 1, Name: "afterimage")
+                {
+                    Condition = new EffectCondition(EffectConditions.SelfHasStatus, Name: "strength"),
+                },
+            });
+        var catalog = setup.Catalog with
+        {
+            Characters = new Dictionary<string, CharacterDefinition>
+            {
+                [setup.State.CharacterId] = setup.Catalog.Characters[setup.State.CharacterId] with { Trait = trait },
+            },
+        };
+
+        var (unmet, _) = CharacterTraitRuntime.TryTrigger(
+            setup.State, setup.Hero.InstanceId, CharacterTraitTrigger.OnTurnStart, catalog, new FakeRng([], []));
+        Assert.Equal(0, unmet.Allies[0].GetStatus("afterimage"));
+
+        var strong = setup.State with
+        {
+            Allies = ImmutableArray.Create(setup.State.Allies[0] with
+            {
+                Statuses = setup.State.Allies[0].Statuses.SetItem("strength", 1),
+            }),
+        };
+        var (met, _) = CharacterTraitRuntime.TryTrigger(
+            strong, setup.Hero.InstanceId, CharacterTraitTrigger.OnTurnStart, catalog, new FakeRng([], []));
+        Assert.Equal(1, met.Allies[0].GetStatus("afterimage"));
+    }
+
+    [Fact]
     public void Combo_trait_fires_on_threshold_crossing_once_per_turn()
     {
         var setup = CreateSetup();

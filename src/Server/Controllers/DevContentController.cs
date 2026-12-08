@@ -255,29 +255,26 @@ public sealed class DevContentController : ControllerBase
     private static object PreviewCharacter(string json)
     {
         var character = CharacterJsonLoader.Parse(json);
-        var lines = character.EffectiveSkills.Select(skill =>
+        // ゲームの中（図鑑・キャラ選択・戦闘）と同じ文を出す。効果を変えると、そのままここの文も変わる。
+        var skills = character.EffectiveSkills.Select(skill => new
         {
-            var effects = CardTextFormatter.FormatUsableEffects(
-                skill.Effects, skill.Keywords, CardActorContext.Empty,
-                skill.EffectiveUsesPerTurn);
-            return $"{skill.Name}\n{effects}";
-        });
+            category = skill.Id == "tactical" ? "戦技" : skill.Id == "ultimate" ? "奥義" : "スキル",
+            name = skill.Name,
+            energyCost = skill.Cost.Energy,
+            comboGaugeCost = skill.Cost.ComboGauge,
+            description = CharacterAbilityTextFormatter.FormatSkillWithUsage(skill, CardActorContext.Empty),
+        }).ToArray();
         return new
         {
-            description = string.Join("\n\n", lines),
+            description = string.Empty,
+            skills,
             upgradedDescription = (string?)null,
             classification = $"クラス: {DisplayName("characterClasses", character.CharacterClass.ToString())}",
             initialDeck = character.Deck,
             character.EnergyPerTurn,
             character.DrawPerTurn,
             traitName = character.Trait?.Name,
-            traitDescription = character.Trait?.Description ?? character.TraitDescription,
-            traitTrigger = character.Trait is null
-                ? null
-                : DisplayName("characterTraitTriggers", character.Trait.Trigger.ToString()),
-            traitEffects = character.Trait is null
-                ? null
-                : CardTextFormatter.FormatEffects(character.Trait.Effects),
+            traitEffects = CharacterAbilityTextFormatter.FormatTrait(character.Trait),
         };
     }
 

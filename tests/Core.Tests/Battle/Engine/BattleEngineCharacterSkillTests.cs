@@ -91,6 +91,46 @@ public class BattleEngineCharacterSkillTests
     }
 
     [Fact]
+    public void Skill_effect_with_an_unmet_condition_is_skipped()
+    {
+        var def = Card("c1");
+        var character = new CharacterDefinition(
+            "default", "default", 50, 0, 0, new[] { def.Id },
+            Skills: new[]
+            {
+                new CharacterSkillDefinition(
+                    "custom", "Custom", new ResourceCost(ComboGauge: 1),
+                    OncePerTurn: false,
+                    Effects: new[]
+                    {
+                        new CardEffect("buff", EffectScope.Self, null, 2, Name: "strength")
+                        {
+                            Condition = new EffectCondition(EffectConditions.SelfHasStatus, Name: "dexterity"),
+                        },
+                        new CardEffect("buff", EffectScope.Self, null, 1, Name: "dexterity"),
+                    }),
+            });
+        var catalog = Catalog(def) with
+        {
+            Characters = new System.Collections.Generic.Dictionary<string, CharacterDefinition>
+            {
+                [character.Id] = character,
+            },
+        };
+        var state = State(ImmutableArray.Create(new BattleCardInstance("card-1", def.Id, false, null)),
+            gauge: 3) with { CharacterId = character.Id };
+
+        // 1 回目: 守勢が無いので攻勢は付かない（守勢だけ付く）。
+        var (afterFirst, _) = BattleEngine.UseCharacterSkill(state, "custom", catalog, Rng());
+        Assert.Equal(0, afterFirst.Allies[0].GetStatus("strength"));
+        Assert.Equal(1, afterFirst.Allies[0].GetStatus("dexterity"));
+
+        // 2 回目: 守勢があるので攻勢が付く。
+        var (afterSecond, _) = BattleEngine.UseCharacterSkill(afterFirst, "custom", catalog, Rng());
+        Assert.Equal(2, afterSecond.Allies[0].GetStatus("strength"));
+    }
+
+    [Fact]
     public void Data_driven_skill_uses_configured_number_of_times_per_turn()
     {
         var def = Card("c1");

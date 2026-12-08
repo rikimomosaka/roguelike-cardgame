@@ -5,7 +5,6 @@
   "characterClass": "Striker",
   "releaseWave": 2,
   "description": "凪のような構えと、嵐のような連撃を自在に切り替える拳法家の少年。静の構えで攻撃を受け流しながら力を溜め、動に転じた瞬間、溜め込んだ技を一気に解き放つ。",
-  "traitDescription": "呼吸転換：自身の位相が静の状態でターンを終えた時、手札のランダムなアタック1枚に刻印【双究】する。自身の位相が動になった時、コンボゲージ+1。",
   "maxHp": 80,
   "startingGold": 99,
   "potionSlotCount": 3,
@@ -16,7 +15,6 @@
     "id": "breath_shift",
     "name": "呼吸転換",
     "trigger": "OnCalmTurnEnd",
-    "description": "自身の位相が静の状態でターンを終えた時、手札のランダムなアタック1枚に刻印【双究】する。自身の位相が動になった時、コンボゲージ+1。",
     "effects": [
       {
         "action": "augmentCards",
@@ -50,7 +48,6 @@
       "oncePerTurn": true,
       "usesPerTurn": 1,
       "requiresPhase": true,
-      "description": "自身の位相を反転する。",
       "effects": [
         {
           "action": "invertPhase",
@@ -65,7 +62,6 @@
       "comboGaugeCost": 7,
       "oncePerTurn": true,
       "usesPerTurn": 1,
-      "description": "自身に10ブロック。位相によって以下の効果を発動する。静：エナジー+3。動：3枚引く。",
       "effects": [
         {
           "action": "block",

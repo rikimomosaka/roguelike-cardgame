@@ -127,6 +127,14 @@ export const deleteContentOverride = (kind: string, id: string, revision: string
   request<void>('DELETE', `/${segment(kind)}/${segment(id)}?revision=${segment(revision)}`)
 export const translateEffects = (effects: unknown[]) =>
   request<{ description: string }>('POST', '/translate', { effects })
+export type ContentPreviewSkill = {
+  category: string
+  name: string
+  energyCost: number
+  comboGaugeCost: number
+  description: string
+}
+
 export const previewContentDocument = (kind: string, document: Record<string, unknown>) =>
   request<{
     description: string
@@ -137,9 +145,10 @@ export const previewContentDocument = (kind: string, document: Record<string, un
     energyPerTurn?: number
     drawPerTurn?: number
     traitName?: string | null
-    traitDescription?: string | null
-    traitTrigger?: string | null
+    /** 特性の文（効果のデータから自動で作ったもの。ゲームの中と同じ）。 */
     traitEffects?: string | null
+    /** 戦技・奥義の文（同じく自動）。 */
+    skills?: ContentPreviewSkill[]
   }>(
     'POST', '/preview', { kind, document },
   )

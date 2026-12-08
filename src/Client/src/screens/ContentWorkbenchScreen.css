@@ -200,6 +200,8 @@
 .content-preview-generic__stat { color: #9ee2a9; }
 .content-preview-generic__effect { white-space: pre-line; text-align: left; line-height: 1.7; color: #e9ddc0; }
 .content-preview-generic__effect .card-desc { white-space: pre-wrap; }
+/* 特性・戦技・奥義を続けて並べる時の間。 */
+.content-preview-generic__effect + .content-preview-generic__effect { margin-top: 10px; }
 .content-preview-term { border-radius: 2px; outline: none; }
 .content-preview-term:hover,
 .content-preview-term:focus-visible { background: #d9a33c24; box-shadow: 0 0 0 1px #d9a33c77; }

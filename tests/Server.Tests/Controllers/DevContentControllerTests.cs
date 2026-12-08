@@ -208,8 +208,35 @@ public sealed class DevContentControllerTests : IClassFixture<DevWebApplicationF
         Assert.Equal(3, body.GetProperty("energyPerTurn").GetInt32());
         Assert.Equal(5, body.GetProperty("drawPerTurn").GetInt32());
         Assert.Equal("残光の軌跡", body.GetProperty("traitName").GetString());
-        Assert.Equal("終撃使用時", body.GetProperty("traitTrigger").GetString());
-        Assert.Contains("[S:afterimage]", body.GetProperty("traitEffects").GetString());
+        // 特性・戦技・奥義の文は、ゲームの中と同じ自動の文（発動条件の書き出しも入る）。
+        var traitText = body.GetProperty("traitEffects").GetString();
+        Assert.StartsWith("[K:finisher]を使用したターン、", traitText);
+        Assert.Contains("[S:afterimage]", traitText);
+        var skills = body.GetProperty("skills").EnumerateArray().ToArray();
+        Assert.Equal(new[] { "戦技", "奥義" }, skills.Select(skill => skill.GetProperty("category").GetString()));
+        Assert.Equal(3, skills[0].GetProperty("comboGaugeCost").GetInt32());
+        Assert.Contains("[N:1]枚引く。", skills[0].GetProperty("description").GetString());
+    }
+
+    [Fact]
+    public async Task Character_preview_text_follows_an_edited_effect()
+    {
+        var document = await _factory.CreateClient()
+            .GetFromJsonAsync<JsonElement>("/api/dev/content/characters/default");
+        var edited = System.Text.Json.Nodes.JsonNode.Parse(document.GetProperty("document").GetRawText())!;
+        edited["trait"]!["trigger"] = "OnTurnStart";
+        edited["trait"]!["effects"] = new System.Text.Json.Nodes.JsonArray(
+            System.Text.Json.Nodes.JsonNode.Parse("""{"action":"gainComboGauge","scope":"self","amount":2}"""));
+        edited["skills"]![0]!["effects"]![0]!["amount"] = 3;
+
+        var response = await _factory.CreateClient().PostAsJsonAsync(
+            "/api/dev/content/preview", new { kind = "characters", document = edited });
+
+        response.EnsureSuccessStatusCode();
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("自身のターン開始時、コンボゲージ+[N:2]。", body.GetProperty("traitEffects").GetString());
+        Assert.Contains("[N:3]枚引く。",
+            body.GetProperty("skills")[0].GetProperty("description").GetString());
     }
 
     [Fact]
