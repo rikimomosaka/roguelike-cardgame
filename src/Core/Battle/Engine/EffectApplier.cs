@@ -103,7 +103,7 @@ internal static class EffectApplier
                 playingCardInstanceId),
             "setPhase"          => ApplySetPhase(state, caster, resolved, rng, catalog),
             "invertPhase"       => ApplyInvertPhase(state, caster, resolved, rng, catalog),
-            "saveComboAttacks"  => ApplySaveComboAttacks(state),
+            "saveComboAttacks"  => ApplySaveComboAttacks(state, effect),
             "resetCombo"        => ApplyResetCombo(state, caster),
             "augmentCards"      => ApplyAugmentCards(
                 state, caster, resolved, rng, catalog, playingCardInstanceId),
@@ -2012,15 +2012,27 @@ internal static class EffectApplier
     /// 投影中の参加者のこのコンボ中のアタックカードを、残光が再実行する記録（LastFinisherRecord）に保存する。
     /// 終撃の効果から外し、セラの特性（終撃を使った時）に移した（2026-11-29）。
     /// </summary>
-    private static (BattleState, IReadOnlyList<BattleEvent>) ApplySaveComboAttacks(BattleState state)
+    /// <remarks>
+    /// 保存するカードの種類は CardTypeFilter（無ければアタック）、枚数は CardCount（新しい方から N 枚。無ければ全部）。
+    /// </remarks>
+    private static (BattleState, IReadOnlyList<BattleEvent>) ApplySaveComboAttacks(BattleState state, CardEffect effect)
     {
-        var saved = state.CurrentComboCardHistory
-            .Where(snapshot => snapshot.CardType == CardType.Attack)
-            .ToImmutableArray();
+        var savedType = SavedComboCardType(effect);
+        var matching = state.CurrentComboCardHistory
+            .Where(snapshot => snapshot.CardType == savedType)
+            .ToArray();
+        int keep = effect.CardCount is int count && count > 0 ? Math.Min(count, matching.Length) : matching.Length;
+        var saved = matching.Skip(matching.Length - keep).ToImmutableArray();
         if (saved.IsEmpty) return (state, Array.Empty<BattleEvent>());
         // そのターン中は、後のアタックで記録を上書きしない（次の終撃では上書きする）。
         return (state with { LastFinisherRecord = saved, LastFinisherRecordLocked = true }, Array.Empty<BattleEvent>());
     }
+
+    /// <summary>saveComboAttacks が保存するカードの種類（アタックかスキル。無指定・ほかはアタック）。</summary>
+    internal static CardType SavedComboCardType(CardEffect effect) =>
+        string.Equals(effect.CardTypeFilter, "Skill", StringComparison.OrdinalIgnoreCase)
+            ? CardType.Skill
+            : CardType.Attack;
 
     // ---- setPhase / invertPhase（位相） ----
 

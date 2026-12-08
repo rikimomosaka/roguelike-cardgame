@@ -194,6 +194,11 @@ public static partial class BattleEngine
                 }
             }
 
+            // 特性の「戦闘開始時」（レリックの後）。
+            afterBattleStart = TurnStartProcessor.ApplyTraitsForAllParticipants(
+                afterBattleStart, RoguelikeCardGame.Core.Data.CharacterTraitTrigger.OnBattleStart,
+                events, ref order, rng, catalog);
+
             var (afterStartOutcome, battleEndEvents) =
                 BattleOutcomeResolver.ApplyIfTerminal(afterBattleStart, order);
             afterBattleStart = afterStartOutcome;

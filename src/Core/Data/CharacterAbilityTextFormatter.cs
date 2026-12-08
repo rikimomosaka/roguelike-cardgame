@@ -18,8 +18,7 @@ public static class CharacterAbilityTextFormatter
     {
         if (trait is null) return null;
         var lines = new List<string>();
-        if (trait.ZeroComboCostReduction > 0)
-            lines.Add($"現在コンボが[N:0]の時、手札のカードのコスト-[N:{trait.ZeroComboCostReduction}]。");
+        lines.AddRange(trait.EffectivePassives.Select(TraitPassives.Describe));
         lines.AddRange(trait.AllClauses().Select(part => FormatTraitClause(part.Clause)));
         return string.Join("\n", lines);
     }
@@ -35,6 +34,12 @@ public static class CharacterAbilityTextFormatter
         CharacterTraitTrigger.OnMotionEntered => "自身の位相が[P:motion]になった時、",
         CharacterTraitTrigger.OnFinisherUsed => "[K:finisher]を使用したターン、",
         CharacterTraitTrigger.OnCardExiled => "カードが除外された時、",
+        CharacterTraitTrigger.OnBattleStart => "戦闘開始時、",
+        CharacterTraitTrigger.OnTurnEnd => "自身のターン終了時、",
+        CharacterTraitTrigger.OnPlayCard => "カードを使用した時、",
+        CharacterTraitTrigger.OnDamageReceived => "ダメージを受けた時、",
+        CharacterTraitTrigger.OnEnemyDeath => "敵が倒れた時、",
+        CharacterTraitTrigger.OnCardDiscarded => "カードが効果で捨てられた時、",
         _ => string.Empty,
     };
 

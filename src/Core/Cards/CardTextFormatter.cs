@@ -474,7 +474,7 @@ public static class CardTextFormatter
         "setPhase" => $"{PhaseOwnerPrefix(e)}位相を{PhaseJp(e.Name)}にする",
         "invertPhase" => $"{PhaseOwnerPrefix(e)}位相を[K:invert]する",
         "resetCombo" => "現在コンボを[N:0]にする",
-        "saveComboAttacks" => "[S:afterimage]によって再実行するアタックカードを、そのターン中に最後に使用した[K:finisher]を含むコンボ中の全てのアタックカードに拡張する",
+        "saveComboAttacks" => DescribeSaveComboAttacks(e),
         "augmentCards" => DescribeAugmentCards(e),
         // Phase 10.5.L1: relic 固有 action の自動文章化。formatter は battle 用と
         // 共有のため、relic action もここに併記する。
@@ -694,6 +694,21 @@ public static class CardTextFormatter
         var lines = augmentedEffects.Select(effect => "[E:+]" + EngravedEffectText(effect) + "。");
         var appended = string.Join("\n", lines);
         return string.IsNullOrEmpty(body) ? appended : $"{body}\n{appended}";
+    }
+
+    /// <summary>
+    /// 例: 「[S:afterimage]によって再実行するカードを、このコンボ中に使用した全てのアタックカードにする」。
+    /// 種類は CardTypeFilter（無ければアタック）、枚数は CardCount（新しい方から N 枚。無ければ全て）。
+    /// </summary>
+    private static string DescribeSaveComboAttacks(CardEffect e)
+    {
+        string kind = string.Equals(e.CardTypeFilter, "Skill", System.StringComparison.OrdinalIgnoreCase)
+            ? CardTypeJp(CardType.Skill)
+            : CardTypeJp(CardType.Attack);
+        string which = e.CardCount is int count && count > 0
+            ? $"最後の{kind}カード[N:{count}]枚"
+            : $"全ての{kind}カード";
+        return $"[S:afterimage]によって再実行するカードを、このコンボ中に使用した{which}にする";
     }
 
     private static string DescribeModifyCardCost(CardEffect e)

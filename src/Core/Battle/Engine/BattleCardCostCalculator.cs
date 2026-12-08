@@ -70,13 +70,13 @@ public static class BattleCardCostCalculator
         CombatActor? owner,
         bool isInHand,
         bool comboReductionEligible,
-        int traitReduction = 0)
+        int traitDelta = 0)
     {
         int? original = GetOriginalCost(card, definition);
         long? rawBeforeCombo = GetRawCostBeforeCombo(card, definition, owner, isInHand);
-        // 特性の軽減（現在コンボ 0 の時）は、状態による増減の後・コンボ軽減の前に引く。
-        if (rawBeforeCombo is not null && traitReduction > 0)
-            rawBeforeCombo = AddSaturating(rawBeforeCombo.Value, -(long)traitReduction);
+        // 特性の常時の増減（現在コンボ 0 の時 −1 など）は、状態による増減の後・コンボ軽減の前に足す。
+        if (rawBeforeCombo is not null && traitDelta != 0)
+            rawBeforeCombo = AddSaturating(rawBeforeCombo.Value, traitDelta);
         int? beforeCombo = rawBeforeCombo is null
             ? null
             : ClampCost(rawBeforeCombo.Value);
@@ -125,11 +125,11 @@ public static class BattleCardCostCalculator
                 }
             }
 
-            if (traitReduction > 0)
+            if (traitDelta != 0)
             {
                 changes.Add(new CardCostChangeStep(
                     CardCostChangeKind.Trait,
-                    -(long)traitReduction,
+                    traitDelta,
                     ZeroComboTraitSourceId));
             }
 
@@ -300,7 +300,7 @@ public static class BattleCardCostCalculator
             isInHand: true,
             comboReductionEligible: IsComboReductionEligible(
                 state, card, definition, owner),
-            traitReduction: ZeroComboTraitReduction(state, owner));
+            traitDelta: TraitCostDelta(state, owner, definition));
         return result with
         {
             ComboContinues = IsComboContinuation(
@@ -311,13 +311,20 @@ public static class BattleCardCostCalculator
     }
 
     /// <summary>
-    /// 特性「現在コンボが 0 の時、手札のカードのコスト −N」の今の軽減量。
-    /// 現在コンボが 0 なのは、ターンの最初の 1 枚と、終撃・断絶でコンボを戻した直後だけ。
+    /// 特性の常時の効果による、このカードの今のコストの増減（負は軽減）。
+    /// 例: 「現在コンボが 0 なら、手札のカードのコスト −1」。state は持ち主を root に投影したもの。
     /// </summary>
-    public static int ZeroComboTraitReduction(BattleState state, CombatActor? owner) =>
-        owner is { ZeroComboCostReduction: > 0 } && state.ComboCount == 0
-            ? owner.ZeroComboCostReduction
-            : 0;
+    public static int TraitCostDelta(BattleState state, CombatActor? owner, CardDefinition definition)
+    {
+        if (owner is null) return 0;
+        long delta = RoguelikeCardGame.Core.Data.TraitPassives.HandCostDelta(
+            owner.TraitPassives.IsDefault ? null : owner.TraitPassives, definition.CardType,
+            effect => EffectConditionEvaluator.IsMet(state, owner, effect));
+        // 古いセーブ（戦闘の途中）は数だけを持っている。
+        if (owner.ZeroComboCostReduction > 0 && state.ComboCount == 0)
+            delta -= owner.ZeroComboCostReduction;
+        return (int)Math.Clamp(delta, int.MinValue, int.MaxValue);
+    }
 
     private static int ClampCost(long value) =>
         (int)Math.Clamp(value, 0L, int.MaxValue);

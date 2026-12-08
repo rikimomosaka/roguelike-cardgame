@@ -25,7 +25,11 @@ public sealed class CainCharacterTests
     private static BattleCardInstance Card(string defId, string instId) => new(instId, defId, false, null);
 
     private static CombatActor CainHero(int attack = 5) =>
-        BattleFixtures.Hero() with { ZeroComboCostReduction = 1, AttackPower = attack };
+        BattleFixtures.Hero() with
+        {
+            TraitPassives = Catalog.Characters["striker_cain"].Trait!.EffectivePassives.ToImmutableArray(),
+            AttackPower = attack,
+        };
 
     private static BattleState CainState(int gauge = 0, int energy = 3, params BattleCardInstance[] hand) =>
         BattleFixtures.MinimalState(
@@ -52,7 +56,10 @@ public sealed class CainCharacterTests
         var cain = Catalog.Characters["striker_cain"];
 
         Assert.Equal(CharacterClass.Striker, cain.CharacterClass);
-        Assert.Equal(1, cain.Trait!.ZeroComboCostReduction);
+        var passive = Assert.Single(cain.Trait!.EffectivePassives);
+        Assert.Equal("modifyCardCost", passive.Action);
+        Assert.Equal(-1, passive.Amount);
+        Assert.Equal(new EffectCondition(EffectConditions.ComboAtMost, 0), passive.Condition);
         Assert.True(cain.Trait.HasTrigger(CharacterTraitTrigger.OnCardExiled));
         Assert.Equal(10, cain.Deck.Count);
         // 基本 2 種を 2 枚ずつ + 固有 5 種（1 種だけ 2 枚）。
@@ -75,7 +82,7 @@ public sealed class CainCharacterTests
 
         var (state, _) = BattleEngine.Start(run, encounterId, new FakeRng(new int[400], new double[64]), Catalog);
 
-        Assert.Equal(1, state.Allies[0].ZeroComboCostReduction);
+        Assert.Equal("modifyCardCost", Assert.Single(state.Allies[0].TraitPassives).Action);
     }
 
     // ---- 特性: 現在コンボが 0 の時、手札のカードのコスト −1 ----

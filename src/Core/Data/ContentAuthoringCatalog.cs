@@ -61,6 +61,13 @@ public static class ContentAuthoringCatalog
             ["characterTraitTriggers:OnMotionEntered"] = "動になった時",
             ["characterTraitTriggers:OnFinisherUsed"] = "終撃使用時",
             ["characterTraitTriggers:OnCardExiled"] = "カードが除外された時",
+            ["traitPassiveActions:modifyCardCost"] = "手札のカードのコスト増減（負の数で軽減）",
+            ["characterTraitTriggers:OnBattleStart"] = "戦闘開始時",
+            ["characterTraitTriggers:OnTurnEnd"] = "ターン終了時",
+            ["characterTraitTriggers:OnPlayCard"] = "カード使用時",
+            ["characterTraitTriggers:OnDamageReceived"] = "被ダメージ時",
+            ["characterTraitTriggers:OnEnemyDeath"] = "敵撃破時",
+            ["characterTraitTriggers:OnCardDiscarded"] = "カードを効果で捨てた時",
 
             ["actions:attack"] = "攻撃", ["actions:block"] = "ブロック", ["actions:buff"] = "バフ",
             ["actions:debuff"] = "デバフ", ["actions:heal"] = "回復", ["actions:draw"] = "ドロー",
@@ -70,7 +77,7 @@ public static class ContentAuthoringCatalog
             ["actions:upgrade"] = "カード強化", ["actions:summon"] = "召喚", ["actions:selfDamage"] = "自傷",
             ["actions:addCard"] = "カード追加", ["actions:recoverFromDiscard"] = "捨札回収",
             ["actions:recoverFromExhaust"] = "除外回収",
-            ["actions:modifyCardCost"] = "カードコスト変更", ["actions:setPhase"] = "位相変更", ["actions:invertPhase"] = "位相反転", ["actions:augmentCards"] = "カードに能力付与", ["actions:saveComboAttacks"] = "コンボ中のアタックを保存", ["actions:resetCombo"] = "現在コンボを0にする", ["actions:gainMaxHp"] = "最大HP増加",
+            ["actions:modifyCardCost"] = "カードコスト変更", ["actions:setPhase"] = "位相変更", ["actions:invertPhase"] = "位相反転", ["actions:augmentCards"] = "カードに能力付与", ["actions:saveComboAttacks"] = "残光で再実行するカードをコンボから保存", ["actions:resetCombo"] = "現在コンボを0にする", ["actions:gainMaxHp"] = "最大HP増加",
             ["actions:gainGold"] = "ゴールド獲得", ["actions:healHp"] = "HP回復",
             ["actions:energyPerTurnBonus"] = "ターン開始エナジー補正",
             ["actions:attackPowerBonus"] = "攻撃力補正", ["actions:defensePowerBonus"] = "守備力補正",
@@ -99,7 +106,10 @@ public static class ContentAuthoringCatalog
             ["effectConditionTypes:exileAtLeast"] = "除外が◯枚以上",
             ["effectConditionTypes:discardAtLeast"] = "捨札が◯枚以上",
             ["effectConditionTypes:cardsPlayedAtLeast"] = "このターン◯枚目以降",
-            ["effectConditionTypes:cardsPlayedAtMost"] = "このターン◯枚目まで", ["triggers:OnEnterShop"] = "商店入場時",
+            ["effectConditionTypes:cardsPlayedAtMost"] = "このターン◯枚目まで",
+            ["effectConditionTypes:comboAtMost"] = "現在コンボが◯以下（0 = コンボ0の時）",
+            ["effectConditionTypes:comboAtLeast"] = "現在コンボが◯以上",
+            ["triggers:OnEnterShop"] = "商店入場時",
             ["triggers:OnEnterRestSite"] = "休息所入場時", ["triggers:OnRest"] = "休息時",
             ["triggers:OnRewardGenerated"] = "報酬生成時", ["triggers:OnCardAddedToDeck"] = "デッキ追加時",
             ["triggers:Passive"] = "常時",
@@ -243,6 +253,9 @@ public static class ContentAuthoringCatalog
 
     public static IReadOnlyList<string> ContingencyTriggerTimings { get; } =
         Array.AsReadOnly(Enum.GetNames<RoguelikeCardGame.Core.Cards.ContingencyTriggerTiming>());
+
+    /// <summary>特性の常時の効果（trait.passives）として書ける action。</summary>
+    public static IReadOnlyList<string> TraitPassiveActions => TraitPassives.SupportedActions;
 
     public static IReadOnlyList<string> CharacterTraitTriggers { get; } =
         Array.AsReadOnly(Enum.GetNames<CharacterTraitTrigger>());

@@ -114,6 +114,9 @@ roguelike-cardgame/
 - **特性・戦技・奥義の説明は自動**（2026-12-09〜）: キャラクターの特性・戦技・奥義は、カードと同じ効果のデータで書き、説明は効果から作る（Core の `CharacterAbilityTextFormatter`。図鑑・キャラ選択・戦闘・データ管理画面のプレビューが同じ文）。
   手書きの説明（`traitDescription`・`trait.description`・`skills[].description`）はキャラクターのデータに書かない（テストで弾く）。効果の条件（`condition`）は特性・戦技・奥義の効果でも効く。
   決まりは [docs/current-content-workbench-spec.md](docs/current-content-workbench-spec.md) の「キャラクターの特性・戦技・奥義」。
+  常時の効果は `trait.passives`（条件を満たす間ずっと効く。今は手札のコスト増減。カインの「現在コンボが 0 なら、手札のコスト −1」はこれ）。
+  特性の発動条件はカード・レリックと同じ 6 種（戦闘開始時・ターン終了時・カード使用時・被ダメージ時・敵撃破時・カードを効果で捨てた時）も選べる。
+  効果の条件に「現在コンボが N 以下／以上」（`comboAtMost`・`comboAtLeast`）がある。セラの `saveComboAttacks` は枚数・種類を選べる。
 - **ストライカーのキャラ構成・カードプール**（2026-11-27 相談開始、未承認）: [docs/proposed-striker-roster.md](docs/proposed-striker-roster.md)。カードは当面設計だけ。
 - **カードの管理番号と枠の定数**（2026-12-05〜）: [docs/current-card-code-spec.md](docs/current-card-code-spec.md)。カードは内部の ID（今までどおり）のほかに管理番号（例 `SXWCA01` = 所属 3 文字 + レアリティ + タイプ + 連番 2 桁）を持つ。
   カードを足した・消した・レアリティやタイプを変えた後は `node tools/card-codes.mjs` を実行する（番号と一覧表 [docs/current-card-pool-list.md](docs/current-card-pool-list.md) を作り直す。しないと Core のテストが落ちる）。

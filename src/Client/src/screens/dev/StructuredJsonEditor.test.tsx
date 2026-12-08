@@ -213,7 +213,7 @@ describe('StructuredJsonEditor', () => {
     expect(view.getAllByRole('option', { name: /^condition\(/ })).toHaveLength(1)
   })
 
-  it('offers no hand-written description for a trait or a skill, and offers the zero-combo cost reduction', () => {
+  it('offers no hand-written description for a trait or a skill, and offers passives', () => {
     const view = render(
       <StructuredJsonEditor
         value={{
@@ -229,7 +229,39 @@ describe('StructuredJsonEditor', () => {
     )
 
     expect(view.queryByRole('option', { name: /^description\(/ })).toBeNull()
-    expect(view.getByRole('option', { name: 'zeroComboCostReduction(現在コンボ0の時の手札コスト軽減)' })).toBeTruthy()
+    expect(view.getByRole('option', { name: 'passives(常時の効果（条件を満たす間ずっと効く）)' })).toBeTruthy()
+    expect(view.queryByRole('option', { name: /^zeroComboCostReduction/ })).toBeNull()
+  })
+
+  it('edits a trait passive with only the passive actions, a card type filter and a condition', () => {
+    const view = render(
+      <StructuredJsonEditor
+        value={{
+          id: 'hero', name: '冒険者', description: '人物', maxHp: 80, deck: ['strike'],
+          trait: {
+            id: 't', name: '特性', trigger: 'OnTurnStart', effects: [],
+            passives: [{ action: 'modifyCardCost', scope: 'self', amount: -1 }],
+          },
+        }}
+        onChange={() => {}}
+        meta={{
+          ...meta,
+          traitPassiveActions: ['modifyCardCost'],
+          effectConditionTypes: ['comboAtMost'],
+          optionLabels: { ...meta.optionLabels, 'traitPassiveActions:modifyCardCost': '手札のカードのコスト増減' },
+        }}
+        references={{}}
+        contentKind="characters"
+      />,
+    )
+
+    // 常時の効果の種類は、常時として計算できるものだけ。
+    expect(view.getByRole('option', { name: '手札のカードのコスト増減（modifyCardCost）' })).toBeTruthy()
+    expect(view.getByRole('option', { name: /^cardTypeFilter\(/ })).toBeTruthy()
+    expect(view.getByRole('option', { name: /^condition\(/ })).toBeTruthy()
+    // 発動する効果の項目（選ぶ山・期間）は出さない。
+    expect(view.queryByRole('option', { name: /^costDuration\(/ })).toBeNull()
+    expect(view.queryByRole('option', { name: /^pile\(/ })).toBeNull()
   })
 
   it('preserves unknown sibling fields when a known value changes', () => {

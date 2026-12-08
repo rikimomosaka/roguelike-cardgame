@@ -18,6 +18,19 @@ public enum CharacterTraitTrigger
     OnFinisherUsed,
     /// <summary>自分のカードが除外された時（使って喪失した・効果で除外した。1 枚ごとに 1 回。伏策の仕込みは数えない）。</summary>
     OnCardExiled,
+    // ここから下は、カード・レリックの発動タイミングと同じ名前・同じ瞬間（2026-12-09〜）。
+    /// <summary>戦闘開始時（最初のターンの開始処理とレリックの後）。</summary>
+    OnBattleStart,
+    /// <summary>自身のターン終了時。</summary>
+    OnTurnEnd,
+    /// <summary>自身がカードを使った時（1 枚ごと）。</summary>
+    OnPlayCard,
+    /// <summary>自身がダメージを受けた時。</summary>
+    OnDamageReceived,
+    /// <summary>敵が倒れた時（誰が倒しても）。</summary>
+    OnEnemyDeath,
+    /// <summary>自身のカードが効果で捨てられた時。</summary>
+    OnCardDiscarded,
 }
 
 /// <summary>特性の追加の発動条件。1 つの特性が複数の条件でそれぞれ別の効果を出す時に使う。</summary>
@@ -41,9 +54,13 @@ public sealed record CharacterTraitDefinition(
     int UsesPerTurn = 0,
     string? Description = null,
     IReadOnlyList<CharacterTraitClause>? Clauses = null,
-    // 現在コンボが 0 の時、手札のカードのコストをこの数だけ下げる（常時の効果。断絶鎌魔カイン）。0 は無し。
-    int ZeroComboCostReduction = 0)
+    // 常時の効果（2026-12-09〜）。カードと同じ効果のデータで書き、condition を満たしている間だけ効く。
+    // 使える action は TraitPassives.SupportedActions（今は手札のコストの増減 = modifyCardCost）。
+    IReadOnlyList<CardEffect>? Passives = null)
 {
+    /// <summary>常時の効果（無ければ空）。</summary>
+    public IReadOnlyList<CardEffect> EffectivePassives => Passives ?? System.Array.Empty<CardEffect>();
+
     /// <summary>Zero means that the trait has no per-turn activation cap.</summary>
     public bool HasPerTurnLimit => UsesPerTurn > 0;
 
@@ -52,7 +69,9 @@ public sealed record CharacterTraitDefinition(
     /// </summary>
     public IEnumerable<(string Key, CharacterTraitClause Clause)> AllClauses()
     {
-        yield return (Id, new CharacterTraitClause(Trigger, Effects, Threshold, UsesPerTurn));
+        // 常時の効果だけの特性は、主の発動条件を持たない。
+        if (Effects.Count > 0)
+            yield return (Id, new CharacterTraitClause(Trigger, Effects, Threshold, UsesPerTurn));
         if (Clauses is null) yield break;
         for (int i = 0; i < Clauses.Count; i++)
             yield return ($"{Id}#{i + 1}", Clauses[i]);

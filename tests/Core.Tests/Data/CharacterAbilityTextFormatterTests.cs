@@ -18,8 +18,65 @@ public sealed class CharacterAbilityTextFormatterTests
         var text = CharacterAbilityTextFormatter.FormatTrait(Catalog.Characters["striker_cain"].Trait);
 
         Assert.Equal(
-            "現在コンボが[N:0]の時、手札のカードのコスト-[N:1]。\nカードが除外された時、コンボゲージ+[N:1]。",
+            "現在コンボが[N:0]なら、手札のカードのコスト-[N:1]。\nカードが除外された時、コンボゲージ+[N:1]。",
             text);
+    }
+
+    [Fact]
+    public void Passive_text_names_the_card_type_and_the_condition()
+    {
+        var trait = new CharacterTraitDefinition(
+            "t", "T", CharacterTraitTrigger.OnTurnStart, System.Array.Empty<CardEffect>(),
+            Passives: new[]
+            {
+                new CardEffect("modifyCardCost", EffectScope.Self, null, -2, CardTypeFilter: "Attack")
+                {
+                    Condition = new EffectCondition(EffectConditions.SelfHpAtMost, 50),
+                },
+                new CardEffect("modifyCardCost", EffectScope.Self, null, 1, CardTypeFilter: "Skill"),
+            });
+
+        // 常時の効果だけの特性は、発動条件の行を出さない。
+        Assert.Equal(
+            "自身のHPが[N:50]%以下なら、手札のアタックカードのコスト-[N:2]。\n手札のスキルカードのコスト+[N:1]。",
+            CharacterAbilityTextFormatter.FormatTrait(trait));
+    }
+
+    [Theory]
+    [InlineData(CharacterTraitTrigger.OnBattleStart, "戦闘開始時、")]
+    [InlineData(CharacterTraitTrigger.OnTurnEnd, "自身のターン終了時、")]
+    [InlineData(CharacterTraitTrigger.OnPlayCard, "カードを使用した時、")]
+    [InlineData(CharacterTraitTrigger.OnDamageReceived, "ダメージを受けた時、")]
+    [InlineData(CharacterTraitTrigger.OnEnemyDeath, "敵が倒れた時、")]
+    [InlineData(CharacterTraitTrigger.OnCardDiscarded, "カードが効果で捨てられた時、")]
+    public void Trait_text_covers_the_triggers_shared_with_cards(CharacterTraitTrigger trigger, string head)
+    {
+        var trait = new CharacterTraitDefinition(
+            "t", "T", trigger, new[] { new CardEffect("draw", EffectScope.Self, null, 1) });
+
+        Assert.StartsWith(head, CharacterAbilityTextFormatter.FormatTrait(trait));
+    }
+
+    [Fact]
+    public void Every_trait_trigger_has_a_sentence_head()
+    {
+        foreach (var trigger in System.Enum.GetValues<CharacterTraitTrigger>())
+            Assert.NotEqual("", CharacterAbilityTextFormatter.TraitTriggerText(trigger, 3));
+    }
+
+    [Fact]
+    public void Sera_trait_text_is_built_from_the_effect_parameters()
+    {
+        Assert.Equal(
+            "[K:finisher]を使用したターン、[S:afterimage]によって再実行するカードを、このコンボ中に使用した全てのアタックカードにする。",
+            CharacterAbilityTextFormatter.FormatTrait(Catalog.Characters["default"].Trait));
+
+        var lastTwoSkills = new CharacterTraitDefinition(
+            "t", "T", CharacterTraitTrigger.OnFinisherUsed,
+            new[] { new CardEffect("saveComboAttacks", EffectScope.Self, null, 0, CardCount: 2, CardTypeFilter: "Skill") });
+        Assert.Equal(
+            "[K:finisher]を使用したターン、[S:afterimage]によって再実行するカードを、このコンボ中に使用した最後のスキルカード[N:2]枚にする。",
+            CharacterAbilityTextFormatter.FormatTrait(lastTwoSkills));
     }
 
     [Fact]

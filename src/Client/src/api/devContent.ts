@@ -20,6 +20,8 @@ export type DevContentEnums = {
   cardAbilities: string[]
   contingencyTriggerTimings: string[]
   characterTraitTriggers: string[]
+  /** 特性の常時の効果（trait.passives）として選べる action。 */
+  traitPassiveActions?: string[]
   rarities: number[]
   scopes: string[]
   sides: string[]

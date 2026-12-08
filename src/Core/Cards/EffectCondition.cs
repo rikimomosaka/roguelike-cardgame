@@ -34,6 +34,10 @@ public static class EffectConditions
     public const string CardsPlayedAtLeast = "cardsPlayedAtLeast";
     /// <summary>このターンに使ったカード（このカードを含む）が Value 枚以下 = このターン Value 枚目まで。</summary>
     public const string CardsPlayedAtMost = "cardsPlayedAtMost";
+    /// <summary>現在コンボが Value 以下（0 = 「現在コンボが 0」）。2026-12-09〜。</summary>
+    public const string ComboAtMost = "comboAtMost";
+    /// <summary>現在コンボが Value 以上。2026-12-09〜。</summary>
+    public const string ComboAtLeast = "comboAtLeast";
 
     /// <summary>状態異常の ID（Name）を使う条件。</summary>
     public static readonly IReadOnlyList<string> StatusTypes = new[] { TargetHasStatus, SelfHasStatus };
@@ -43,6 +47,7 @@ public static class EffectConditions
     {
         TargetHpAtMost, SelfHpAtMost, HandAtMost, HandAtLeast,
         ExileAtLeast, DiscardAtLeast, CardsPlayedAtLeast, CardsPlayedAtMost,
+        ComboAtMost, ComboAtLeast,
     };
 
     public static bool IsStatusType(string type) => Contains(StatusTypes, type);
@@ -53,7 +58,7 @@ public static class EffectConditions
     public static bool IsPercent(string type) => type is TargetHpAtMost or SelfHpAtMost;
 
     /// <summary>手札の枚数を見る条件（0 枚以下 = 「ほかの手札が無い」を書ける）。</summary>
-    public static bool AllowsZero(string type) => type is HandAtMost;
+    public static bool AllowsZero(string type) => type is HandAtMost or ComboAtMost;
 
     /// <summary>条件の書き間違い。問題が無ければ null。</summary>
     public static string? Validate(EffectCondition condition)
@@ -90,6 +95,8 @@ public static class EffectConditions
             DiscardAtLeast => $"捨札が[N:{value}]枚以上なら、",
             CardsPlayedAtLeast => $"このターン[N:{value}]枚目以降なら、",
             CardsPlayedAtMost => value <= 1 ? $"このターン[N:{value}]枚目なら、" : $"このターン[N:{value}]枚目までなら、",
+            ComboAtMost => value <= 0 ? "現在コンボが[N:0]なら、" : $"現在コンボが[N:{value}]以下なら、",
+            ComboAtLeast => $"現在コンボが[N:{value}]以上なら、",
             _ => "",
         };
     }

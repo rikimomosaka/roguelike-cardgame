@@ -79,8 +79,14 @@ public sealed record CombatActor(
     public int DefensePower { get; init; }
 
     /// <summary>
-    /// 特性による常時の軽減: 現在コンボが 0 の時、手札のカードのコストをこの数だけ下げる（0 は無し）。
-    /// 戦闘開始時にキャラクター定義の特性から写す。
+    /// 特性の常時の効果（2026-12-09〜）。戦闘開始時にキャラクター定義の特性（passives）から写す。
+    /// 判定は <see cref="RoguelikeCardGame.Core.Data.TraitPassives"/>。
+    /// </summary>
+    public ImmutableArray<RoguelikeCardGame.Core.Cards.CardEffect> TraitPassives { get; init; } =
+        ImmutableArray<RoguelikeCardGame.Core.Cards.CardEffect>.Empty;
+
+    /// <summary>
+    /// 古いセーブ用（2026-12-09 より前の戦闘の途中）: 現在コンボが 0 の時の手札コスト軽減。新しい戦闘では使わない（TraitPassives に入る）。
     /// </summary>
     public int ZeroComboCostReduction { get; init; }
 

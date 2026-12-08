@@ -424,8 +424,30 @@ internal static class PowerTriggerProcessor
             if (caster is null) break;
         }
 
+        // 特性の発動タイミングのうち、アーツ・レリックと同じ瞬間のもの（2026-12-09〜）。アーツの後に発動する。
+        if (caster is not null && TraitTriggerFor(trigger) is { } traitTrigger)
+        {
+            var (afterTrait, traitEvents) = CharacterTraitRuntime.TryTrigger(
+                current, actorInstanceId, traitTrigger, catalog, rng, orderStart: order);
+            current = afterTrait;
+            events.AddRange(traitEvents);
+        }
+
         return (current, events);
     }
+
+    /// <summary>
+    /// この発動タイミングに当たる特性の発動条件。ターン開始時・除外された時などは専用の場所で発動するので、ここでは扱わない。
+    /// </summary>
+    private static CharacterTraitTrigger? TraitTriggerFor(string trigger) => trigger switch
+    {
+        "OnTurnEnd" => CharacterTraitTrigger.OnTurnEnd,
+        "OnPlayCard" => CharacterTraitTrigger.OnPlayCard,
+        "OnDamageReceived" => CharacterTraitTrigger.OnDamageReceived,
+        "OnEnemyDeath" => CharacterTraitTrigger.OnEnemyDeath,
+        "OnCardDiscarded" => CharacterTraitTrigger.OnCardDiscarded,
+        _ => null,
+    };
 
     private static CombatSource CreateSource(
         BattleState state, CombatActor caster, BattleCardInstance card,

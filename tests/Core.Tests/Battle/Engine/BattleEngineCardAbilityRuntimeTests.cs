@@ -125,6 +125,28 @@ public sealed class BattleEngineCardAbilityRuntimeTests
         Assert.Equal(
             new[] { "opening", "finisher" },
             seraAfter.LastFinisherRecord.Select(snapshot => snapshot.CardDefinitionId));
+
+        // 枚数（cardCount）を書くと、新しい方からその枚数だけ保存する。
+        var lastOne = trait with
+        {
+            Clauses = new[]
+            {
+                new CharacterTraitClause(CharacterTraitTrigger.OnFinisherUsed,
+                    new[] { new CardEffect("saveComboAttacks", EffectScope.Self, null, 0, CardCount: 1) }),
+            },
+        };
+        var lastOneCatalog = catalog with
+        {
+            Characters = new System.Collections.Generic.Dictionary<string, CharacterDefinition>
+            {
+                ["default"] = new("default", "Sera", 70, 99, 3, new[] { "opening" }, Trait: lastOne),
+            },
+        };
+        var (lastOneOpening, _) = BattleEngine.PlayCard(seraState, 0, 0, 0, Rng(), lastOneCatalog);
+        var (lastOneFinisher, _) = BattleEngine.PlayCard(lastOneOpening, 0, 0, 0, Rng(), lastOneCatalog);
+        Assert.Equal(
+            new[] { "finisher" },
+            lastOneFinisher.LastFinisherRecord.Select(snapshot => snapshot.CardDefinitionId));
     }
 
     [Fact]

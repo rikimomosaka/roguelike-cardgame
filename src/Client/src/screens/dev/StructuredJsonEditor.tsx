@@ -160,6 +160,11 @@ export function StructuredJsonEditor({
             <StructuredJsonEditor
               value={child}
               onChange={(nextChild) => {
+                if (key === 'action' && typeof nextChild === 'string' && isTraitPassivePath(path)) {
+                  // 常時の効果は、発動する効果と項目が違う（選ぶ対象・期間などを持たない）ので作り直さない。
+                  onChange({ ...value, action: nextChild })
+                  return
+                }
                 if (key === 'action' && typeof nextChild === 'string' && isEffectObject(value)) {
                   onChange(buildEffectForAction(value, nextChild, meta, references, contentKind))
                   return
@@ -593,7 +598,8 @@ const effectSchemas: Record<string, EffectSchema> = {
   invertPhase: { required: ['scope', 'amount'], optional: ['side', 'comboMin', 'maxComboMin', 'trigger', 'battleOnly'] },
   // 刻印: キーワード（name）か効果（effect）のどちらか。effect を足すと name は外れる（2026-11-30〜）。
   augmentCards: { required: ['scope', 'name', 'amount', 'pile', 'select'], optional: ['effect', 'cardCount', 'cardTypeFilter', 'comboMin', 'maxComboMin', 'trigger'] },
-  saveComboAttacks: { required: ['scope', 'amount'] },
+  // 残光で再実行するカードを、このコンボ中のカードから保存する。枚数（新しい方から。無ければ全部）と種類（無ければアタック）を選べる（2026-12-09〜）。
+  saveComboAttacks: { required: ['scope', 'amount'], optional: ['cardCount', 'cardTypeFilter'] },
   // 現在コンボを 0 に戻す（カース「断絶」、2026-12-06〜）。
   resetCombo: { required: ['scope', 'amount'] },
 }
@@ -915,6 +921,8 @@ function newArrayItem(
       : references.cards?.[0]?.id ?? ''
     case 'openingActions': return references.cards?.[0]?.id ?? ''
     case 'clauses': return { trigger: meta.characterTraitTriggers[0] ?? 'OnTurnStart', effects: [] }
+    // 特性の常時の効果（条件を満たしている間ずっと効く）。
+    case 'passives': return { action: meta.traitPassiveActions?.[0] ?? 'modifyCardCost', scope: 'self', amount: -1 }
     case 'none': case 'calm': case 'motion': return { action: 'block', scope: 'self', amount: 1 }
     case 'poolKinds': return meta.cardPoolKinds[0] ?? 'Reward'
     case 'eligibleCharacterIds': return references.characters?.[0]?.id ?? ''
@@ -1021,7 +1029,11 @@ function knownPropertiesFor(
   if (contentKind === 'cards' && /\.(?:upgradedA|a)bilities\[\d+\]\.trigger$/.test(path)
     && value.timing === 'ComboReached') add('comboThreshold', 1)
 
-  if (typeof value.action === 'string') {
+  if (typeof value.action === 'string' && isTraitPassivePath(path)) {
+    // 常時の効果に足せるのは、カードの種類の絞り込みと条件だけ。
+    add('cardTypeFilter', 'Attack')
+    add('condition', buildEffectConditionForType({}, 'comboAtMost', meta))
+  } else if (typeof value.action === 'string') {
     const schema = effectSchemas[value.action]
       ?? { required: ['scope', 'amount'] as EffectField[], optional: commonBattleOptions }
     for (const field of [...schema.required, ...(schema.optional ?? [])]) {
@@ -1082,8 +1094,8 @@ function knownPropertiesFor(
     add('usesPerTurn', 1)
     add('effects', [])
     add('clauses', [])
-    // 常時の効果: 現在コンボが 0 の時、手札のカードのコストをこの数だけ下げる。
-    add('zeroComboCostReduction', 1)
+    // 常時の効果（条件を満たしている間ずっと効く。例: 現在コンボが 0 なら、手札のカードのコスト −1）。
+    add('passives', [])
   }
   if (contentKind === 'enemies' && path === '$') {
     add('heightTier', 5)
@@ -1160,8 +1172,12 @@ function optionsFor(
   const choices = (category: string, values: Array<string | number>) =>
     values.map(value => ({ value, label: optionLabel(meta, category, value) }))
   switch (propertyName) {
-    case 'action': return choices('actions', meta.actions)
+    case 'action': return isTraitPassivePath(path.replace(/\.action$/, ''))
+      ? choices('traitPassiveActions', meta.traitPassiveActions ?? ['modifyCardCost'])
+      : choices('actions', meta.actions)
     case 'scope': {
+      // 常時の効果は持ち主自身に掛かる。
+      if (isTraitPassivePath(path.replace(/\.scope$/, ''))) return choices('scopes', ['self'])
       const action = typeof context?.action === 'string' ? context.action : ''
       if (action === 'attack') return choices('scopes', meta.scopes.filter(scope => scope !== 'self'))
       if (action === 'discard') return choices('scopes', meta.scopes.filter(scope => scope === 'random' || scope === 'all'))
@@ -1345,7 +1361,7 @@ function isEventConditionPath(path: string): boolean {
 
 /** カードの効果の条件（effects[n].condition。刻印する効果の中も含む）。 */
 /** 効果 1 つの場所（effects の要素・刻む効果・戦技や奥義の位相ごとの効果の要素）。 */
-const EFFECT_ENTRY_PATH = String.raw`(?:ffects\[\d+\](?:\.effect)?|\.phaseEffects\.(?:none|calm|motion)\[\d+\])`
+const EFFECT_ENTRY_PATH = String.raw`(?:ffects\[\d+\](?:\.effect)?|\.phaseEffects\.(?:none|calm|motion)\[\d+\]|\.trait\.passives\[\d+\])`
 const EFFECT_ENTRY_PATTERN = new RegExp(`${EFFECT_ENTRY_PATH}$`)
 const EFFECT_CONDITION_PATTERN = new RegExp(String.raw`${EFFECT_ENTRY_PATH}\.condition$`)
 const EFFECT_CONDITION_TYPE_PATTERN = new RegExp(String.raw`${EFFECT_ENTRY_PATH}\.condition\.type$`)
@@ -1353,6 +1369,11 @@ const EFFECT_CONDITION_TYPE_PATTERN = new RegExp(String.raw`${EFFECT_ENTRY_PATH}
 /** 効果に条件を付けられる種類（カードと、キャラクターの特性・戦技・奥義）。 */
 function supportsEffectCondition(contentKind: string | undefined): boolean {
   return contentKind === 'cards' || contentKind === 'characters'
+}
+
+/** 特性の常時の効果 1 つの場所（trait.passives の要素）。 */
+function isTraitPassivePath(path: string): boolean {
+  return /\.trait\.passives\[\d+\]$/.test(path)
 }
 
 function isEffectEntryPath(path: string): boolean {
@@ -1381,7 +1402,7 @@ function buildEffectConditionForType(
         : firstStatusId(meta, type === 'targetHasStatus' ? 'Debuff' : 'Buff'),
     }
   }
-  const fallback = PERCENT_EFFECT_CONDITIONS.has(type) ? 50 : type === 'handAtMost' ? 0 : 2
+  const fallback = PERCENT_EFFECT_CONDITIONS.has(type) ? 50 : (type === 'handAtMost' || type === 'comboAtMost') ? 0 : 2
   const wasPercent = typeof current.type === 'string' && PERCENT_EFFECT_CONDITIONS.has(current.type)
   return {
     type,
@@ -1456,7 +1477,7 @@ const LABELS: Record<string, string> = {
   deck: '初期デッキ', cardId: 'カードID', count: '枚数', upgraded: '強化済み', priority: 'CPU優先度',
   characterClass: 'キャラクタークラス', poolKinds: '用途（入手プール）', poolClass: '所属（枠の種類）',
   eligibleCharacterIds: '取得可能キャラクター',
-  trait: '特性', threshold: '発動しきい値', zeroComboCostReduction: '現在コンボ0の時の手札コスト軽減',
+  trait: '特性', threshold: '発動しきい値', passives: '常時の効果（条件を満たす間ずっと効く）',
   skills: '固有スキル', choices: '選択肢', pools: 'プール', relicIds: 'レリックID', ownedRelicIds: '所持レリック', potions: '所持ポーション', enemyIds: '敵ID',
   action: '効果種別', scope: '範囲', side: '対象側', amount: '数値', trigger: '発動条件', usesPerTurn: '本体の1ターン使用回数', upgradedUsesPerTurn: '強化版本体の1ターン使用回数',
   amountSource: '参照する変数', type: 'イベント処理', cardRefId: '参照カード', unitId: '召喚キャラクター',

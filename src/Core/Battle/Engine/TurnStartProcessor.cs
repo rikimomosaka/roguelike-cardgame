@@ -144,6 +144,17 @@ internal static class TurnStartProcessor
         List<BattleEvent> events,
         ref int order,
         IRng rng,
+        DataCatalog catalog) =>
+        ApplyTraitsForAllParticipants(
+            state, CharacterTraitTrigger.OnTurnStart, events, ref order, rng, catalog);
+
+    /// <summary>全員の特性を、スロット順に各自の主人公から発動する（ターン開始時・戦闘開始時）。</summary>
+    internal static BattleState ApplyTraitsForAllParticipants(
+        BattleState state,
+        CharacterTraitTrigger trigger,
+        List<BattleEvent> events,
+        ref int order,
+        IRng rng,
         DataCatalog catalog)
     {
         if (state.Participants.IsDefaultOrEmpty)
@@ -155,7 +166,7 @@ internal static class TurnStartProcessor
             var result = CharacterTraitRuntime.TryTrigger(
                 state,
                 actor.InstanceId,
-                CharacterTraitTrigger.OnTurnStart,
+                trigger,
                 catalog,
                 rng,
                 orderStart: order);
@@ -185,7 +196,7 @@ internal static class TurnStartProcessor
             var result = CharacterTraitRuntime.TryTrigger(
                 projected,
                 actor.InstanceId,
-                CharacterTraitTrigger.OnTurnStart,
+                trigger,
                 catalog,
                 rng,
                 orderStart: order);

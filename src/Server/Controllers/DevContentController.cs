@@ -49,6 +49,7 @@ public sealed class DevContentController : ControllerBase
                 cardAbilities = ContentAuthoringCatalog.CardAbilityTypes,
                 contingencyTriggerTimings = ContentAuthoringCatalog.ContingencyTriggerTimings,
                 characterTraitTriggers = ContentAuthoringCatalog.CharacterTraitTriggers,
+                traitPassiveActions = ContentAuthoringCatalog.TraitPassiveActions,
                 rarities = new[] { 0, 1, 2, 3, 4, 5 },
                 scopes = new[] { "self", "single", "random", "all" },
                 sides = new[] { "enemy", "ally" },

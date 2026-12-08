@@ -44,6 +44,10 @@ internal static class EffectConditionEvaluator
                 return state.PlayedCardHistoryThisTurn.Length >= value;
             case EffectConditions.CardsPlayedAtMost:
                 return state.PlayedCardHistoryThisTurn.Length <= value;
+            case EffectConditions.ComboAtMost:
+                return state.ComboCount <= value;
+            case EffectConditions.ComboAtLeast:
+                return state.ComboCount >= value;
             default:
                 // データの検査で弾いている。知らない条件は満たさない扱いにする。
                 return false;

@@ -100,8 +100,13 @@ public static class CharacterJsonLoader
             traitEl, "id", characterId, "trait");
         string name = GetRequiredNonEmptyString(
             traitEl, "name", characterId, $"trait id={id}");
-        string rawTrigger = GetRequiredNonEmptyString(
-            traitEl, "trigger", characterId, $"trait id={id}");
+        // 常時の効果だけの特性は、発動条件（trigger）と effects を書かなくてよい（2026-12-09〜）。
+        bool hasPassives = traitEl.TryGetProperty("passives", out var passivesProbe)
+            && passivesProbe.ValueKind == JsonValueKind.Array && passivesProbe.GetArrayLength() > 0
+            || traitEl.TryGetProperty("zeroComboCostReduction", out _);
+        string rawTrigger = hasPassives && !traitEl.TryGetProperty("trigger", out _)
+            ? nameof(CharacterTraitTrigger.OnTurnStart)
+            : GetRequiredNonEmptyString(traitEl, "trigger", characterId, $"trait id={id}");
         if (!Enum.TryParse<CharacterTraitTrigger>(
                 rawTrigger, ignoreCase: false, out var trigger) ||
             !Enum.IsDefined(trigger))
@@ -117,22 +122,26 @@ public static class CharacterJsonLoader
             traitEl, "usesPerTurn", 0, 0, int.MaxValue, characterId);
         string? description = GetOptionalString(traitEl, "description");
 
-        if (!traitEl.TryGetProperty("effects", out var effectsEl) ||
-            effectsEl.ValueKind != JsonValueKind.Array)
+        bool hasEffects = traitEl.TryGetProperty("effects", out var effectsEl)
+            && effectsEl.ValueKind != JsonValueKind.Null;
+        if (hasEffects ? effectsEl.ValueKind != JsonValueKind.Array : !hasPassives)
         {
             throw new CharacterJsonException(
                 $"trait '{id}' effects must be an array (character id={characterId})");
         }
 
         var effects = new List<CardEffect>();
-        foreach (var effectEl in effectsEl.EnumerateArray())
+        if (hasEffects)
         {
-            effects.Add(CardEffectParser.ParseEffect(
-                effectEl,
-                message => new CharacterJsonException(
-                    $"{message} (character id={characterId}, trait id={id})")));
+            foreach (var effectEl in effectsEl.EnumerateArray())
+            {
+                effects.Add(CardEffectParser.ParseEffect(
+                    effectEl,
+                    message => new CharacterJsonException(
+                        $"{message} (character id={characterId}, trait id={id})")));
+            }
         }
-        if (effects.Count == 0)
+        if (effects.Count == 0 && !hasPassives)
         {
             throw new CharacterJsonException(
                 $"trait '{id}' effects must not be empty (character id={characterId})");
@@ -182,12 +191,38 @@ public static class CharacterJsonLoader
             }
         }
 
+        var passives = new List<CardEffect>();
+        if (traitEl.TryGetProperty("passives", out var passivesEl) && passivesEl.ValueKind != JsonValueKind.Null)
+        {
+            if (passivesEl.ValueKind != JsonValueKind.Array)
+                throw new CharacterJsonException(
+                    $"trait '{id}' passives must be an array (character id={characterId})");
+            foreach (var passiveEl in passivesEl.EnumerateArray())
+            {
+                var passive = CardEffectParser.ParseEffect(
+                    passiveEl,
+                    message => new CharacterJsonException(
+                        $"{message} (character id={characterId}, trait id={id} passive)"));
+                if (TraitPassives.Validate(passive) is { } problem)
+                    throw new CharacterJsonException(
+                        $"trait '{id}': {problem} (character id={characterId})");
+                passives.Add(passive);
+            }
+        }
+        // 古い書き方（2026-12-09 より前）: 数だけの専用の項目。常時の効果に読み替える。
         int zeroComboCostReduction = ParseOptionalIntInRange(
             traitEl, "zeroComboCostReduction", 0, 0, int.MaxValue, characterId);
+        if (zeroComboCostReduction > 0)
+        {
+            passives.Add(new CardEffect(TraitPassives.ModifyCardCost, EffectScope.Self, null, -zeroComboCostReduction)
+            {
+                Condition = new EffectCondition(EffectConditions.ComboAtMost, 0),
+            });
+        }
 
         return new CharacterTraitDefinition(
             id, name, trigger, effects, threshold, usesPerTurn, description, clauses,
-            ZeroComboCostReduction: zeroComboCostReduction);
+            Passives: passives);
     }
 
     private static CharacterClass ParseCharacterClass(JsonElement root, string characterId)

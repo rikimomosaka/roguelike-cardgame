@@ -229,7 +229,7 @@ public class CatalogControllerTests : IClassFixture<TempDataFactory>
 
         var striker = doc.RootElement.GetProperty("default").GetProperty("traitEffects").GetString();
         Assert.Equal(
-            "[K:finisher]を使用したターン、[S:afterimage]によって再実行するアタックカードを、そのターン中に最後に使用した[K:finisher]を含むコンボ中の全てのアタックカードに拡張する。",
+            "[K:finisher]を使用したターン、[S:afterimage]によって再実行するカードを、このコンボ中に使用した全てのアタックカードにする。",
             striker);
 
         var tactician = doc.RootElement.GetProperty("tactician_yuno").GetProperty("traitEffects").GetString();

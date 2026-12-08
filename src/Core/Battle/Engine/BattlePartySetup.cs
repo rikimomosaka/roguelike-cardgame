@@ -51,7 +51,7 @@ internal static class BattlePartySetup
                 character?.Attack ?? 0, memberRun, catalog) + bonuses.Attack),
             DefensePower = Math.Max(0, Relics.PassiveModifiers.ApplyDefensePowerBonus(
                 character?.Defense ?? 0, memberRun, catalog) + bonuses.Defense),
-            ZeroComboCostReduction = Math.Max(0, character?.Trait?.ZeroComboCostReduction ?? 0),
+            TraitPassives = (character?.Trait?.EffectivePassives ?? Array.Empty<Cards.CardEffect>()).ToImmutableArray(),
         };
     }
 

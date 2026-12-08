@@ -15,7 +15,17 @@
     "id": "severing_scythe",
     "name": "断絶の鎌",
     "trigger": "OnCardExiled",
-    "zeroComboCostReduction": 1,
+    "passives": [
+      {
+        "action": "modifyCardCost",
+        "scope": "self",
+        "amount": -1,
+        "condition": {
+          "type": "comboAtMost",
+          "value": 0
+        }
+      }
+    ],
     "effects": [
       {
         "action": "gainComboGauge",
