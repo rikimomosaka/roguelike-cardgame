@@ -11,17 +11,12 @@
       "spec": {
         "rarity": 5,
         "cardType": "Curse",
-        "cost": 2,
+        "cost": 1,
         "effects": [
           {
-            "action": "draw",
+            "action": "gainComboGauge",
             "scope": "self",
-            "amount": 1
-          },
-          {
-            "action": "resetCombo",
-            "scope": "self",
-            "amount": 0,
+            "amount": -1,
             "trigger": "OnSelfExiled"
           }
         ],

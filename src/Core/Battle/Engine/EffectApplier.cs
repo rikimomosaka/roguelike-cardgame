@@ -363,7 +363,8 @@ internal static class EffectApplier
                 CasterInstanceId: caster.InstanceId,
                 TargetInstanceId: target.InstanceId,
                 Amount: actualChange,
-                Note: $"remaining={ResolveParticipantComboGauge(next, target)}"));
+                // 効果で減らされた時は ";drained" を付ける（カース「断絶」など。画面が呪いの演出を出す）。
+                Note: $"remaining={ResolveParticipantComboGauge(next, target)}{(actualChange < 0 ? ";drained" : "")}"));
         }
         return (next, events);
     }

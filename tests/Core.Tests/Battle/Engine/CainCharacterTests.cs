@@ -149,10 +149,15 @@ public sealed class CainCharacterTests
 
     // ---- カース「断絶」 ----
 
+    // 2026-12-08 に弱めた: コスト 2 → 1、使った時のドローなし、除外された時の効果は「現在コンボを 0」→「コンボゲージ -1」。
+
+    private static bool LosesOneGauge(BattleEvent e) =>
+        e.Kind == BattleEventKind.ComboGaugeChanged && e.Amount == -1;
+
     [Fact]
-    public void Severance_costs_one_for_cain_draws_resets_the_combo_and_is_exiled_for_one_gauge()
+    public void Severance_is_free_for_cain_at_combo_zero_draws_nothing_and_costs_one_gauge_when_exiled()
     {
-        var state = CainState(hand: new[]
+        var state = CainState(gauge: 3, hand: new[]
         {
             Card("curse_severance", "sever"),
             Card("striker_basic_reaping_sweep", "next"),
@@ -160,62 +165,77 @@ public sealed class CainCharacterTests
 
         var (after, events) = BattleEngine.PlayCard(state, 0, 0, null, Rng(), Catalog);
 
-        Assert.Equal(2, after.Energy);                       // 元コスト 2 → 特性で 1（2026-12-06 に 1 → 2）
-        Assert.Contains(after.Hand, card => card.InstanceId == "top");   // 使った時に 1 枚引く
-        Assert.Equal(0, after.ComboCount);
-        Assert.Null(after.LastPlayedOrigCost);
+        Assert.Equal(3, after.Energy);                       // 元コスト 1 → 特性（コンボ 0）で 0
+        Assert.DoesNotContain(after.Hand, card => card.InstanceId == "top");   // もう引かない
+        Assert.Equal(1, after.ComboCount);                   // コンボは切れない
         Assert.Contains(after.ExhaustPile, card => card.InstanceId == "sever");
-        Assert.Equal(2, after.ComboGauge);                    // 最大コンボ 1 の +1 と、除外の +1
-        Assert.Contains(events, e => e.Kind == BattleEventKind.ComboReset);
-        // 使った直後もコンボ 0 なので、次の 1 枚がまた −1。
-        Assert.Equal(1, PayableCost(after, 0));
+        Assert.DoesNotContain(events, e => e.Kind == BattleEventKind.ComboReset);
+        Assert.Contains(events, LosesOneGauge);
+        // 効果でゲージを減らされた印（画面が呪いの演出を出す。戦技で払った分とは見分ける）。
+        Assert.Contains(";drained", events.Single(LosesOneGauge).Note);
+        // 3 から: 最大コンボ 1 の +1、断絶の -1、特性（除外）の +1。
+        Assert.Equal(4, after.ComboGauge);
     }
 
     [Fact]
-    public void Severance_breaks_a_running_combo_for_other_strikers()
+    public void Severance_keeps_a_running_combo_for_other_strikers_and_takes_one_gauge()
     {
-        // セラ（特性なし）: 0 → 断絶（1）と繋ぐとコンボ軽減で 0 コストだが、そこでコンボが 0 に戻る。
+        // セラ（特性なし）: 0 → 断絶（1）と繋がり、コンボはそのまま続く。
         var state = BattleFixtures.MinimalState(
             allies: ImmutableArray.Create(BattleFixtures.Hero()),
             hand: ImmutableArray.Create(
                 Card("universal_common_jab", "zero"),
                 Card("curse_severance", "sever"),
                 Card("striker_basic_reaping_sweep", "two")),
-            energy: 3) with { CharacterId = "default" };
+            energy: 3) with { CharacterId = "default", ComboGauge = 5 };
 
         var (afterZero, _) = BattleEngine.PlayCard(state, 0, 0, null, Rng(), Catalog);
         Assert.Equal(1, afterZero.ComboCount);
-        var (afterSever, _) = BattleEngine.PlayCard(afterZero, 0, 0, null, Rng(), Catalog);
+        var (afterSever, events) = BattleEngine.PlayCard(afterZero, 0, 0, null, Rng(), Catalog);
 
-        Assert.Equal(1, afterSever.Energy);                   // 0 コストの次に 2 コスト（繋がらないので 2 払う）
-        Assert.Equal(0, afterSever.ComboCount);
-        // 2 コストは「1 の次」にならず、軽減なしの 2。
-        var two = afterSever.Hand.Single(card => card.InstanceId == "two");   // 断絶が 1 枚引くので、手札はこの 1 枚とは限らない
-        Assert.Equal(2, BattleCardCostCalculator.EvaluateForHand(
-            afterSever, two, Catalog.Cards[two.CardDefinitionId], afterSever.Allies[0]).PayableCost);
+        Assert.Equal(2, afterSever.ComboCount);
+        Assert.DoesNotContain(events, e => e.Kind == BattleEventKind.ComboReset);
+        Assert.Contains(events, LosesOneGauge);
+        // 5 から: 最大コンボ 1・2 の +2、断絶の -1。
+        Assert.Equal(6, afterSever.ComboGauge);
     }
 
     [Fact]
-    public void Severance_as_the_first_card_costs_two_for_other_strikers()
+    public void Severance_as_the_first_card_costs_one_for_other_strikers()
     {
         var state = BattleFixtures.MinimalState(
             allies: ImmutableArray.Create(BattleFixtures.Hero()),
             hand: ImmutableArray.Create(Card("curse_severance", "sever")),
-            energy: 3) with { CharacterId = "default" };
+            energy: 3) with { CharacterId = "default", ComboGauge = 5 };
 
         var (after, _) = BattleEngine.PlayCard(state, 0, 0, null, Rng(), Catalog);
 
-        Assert.Equal(1, after.Energy);
-        Assert.Equal(1, after.ComboGauge);                    // 最大コンボ 1 の分だけ（除外のゲージは入らない）
+        Assert.Equal(2, after.Energy);
+        Assert.Equal(5, after.ComboGauge);                    // 最大コンボ 1 の +1 と、断絶の -1
+    }
+
+    [Fact]
+    public void Severance_cannot_take_the_gauge_below_zero()
+    {
+        var state = BattleFixtures.MinimalState(
+            allies: ImmutableArray.Create(BattleFixtures.Hero()),
+            hand: ImmutableArray.Create(
+                Card("striker_cain_netherworld", "nether"),
+                Card("curse_severance", "sever")),
+            energy: 3) with { CharacterId = "default", ComboGauge = 0 };
+
+        var (after, _) = BattleEngine.PlayCard(state, 0, 0, null, Rng(), Catalog);
+
+        Assert.InRange(after.ComboGauge, 0, 1);
     }
 
     // ---- 断絶は「除外された時」に発動する（使って喪失しても、代償などで除外されても同じ） ----
 
     [Fact]
-    public void Severance_exiled_by_sacrifice_resets_the_combo()
+    public void Severance_exiled_by_sacrifice_takes_one_gauge_and_keeps_the_combo()
     {
-        // 罪科の刃（代償）を使うと、手札のカース「断絶」が先に除外され、その時に現在コンボが 0 に戻る。
-        var state = CainState(hand: new[]
+        // 罪科の刃（代償）を使うと、手札のカース「断絶」が先に除外され、その時にコンボゲージが 1 減る。
+        var state = CainState(gauge: 3, hand: new[]
         {
             Card("striker_basic_blade_of_guilt", "blade"),
             Card("curse_severance", "sever"),
@@ -225,48 +245,47 @@ public sealed class CainCharacterTests
         var (after, events) = BattleEngine.PlayCard(state, 0, 0, null, Rng(), Catalog);
 
         Assert.Contains(after.ExhaustPile, card => card.InstanceId == "sever");
-        Assert.Equal(0, after.ComboCount);                    // 罪科の刃で 1 になった後、断絶の除外で 0
-        Assert.Null(after.LastPlayedOrigCost);
-        Assert.Equal(1, after.MaxComboThisTurn);              // 最大コンボは残る
-        var reset = Assert.Single(events, e => e.Kind == BattleEventKind.ComboReset);
-        Assert.Contains("exiled:curse_severance", reset.Note);
-        Assert.Equal(2, after.ComboGauge);                    // 最大コンボ 1 の +1 と、除外の +1
+        Assert.Equal(1, after.ComboCount);                    // コンボは切れない
+        Assert.DoesNotContain(events, e => e.Kind == BattleEventKind.ComboReset);
+        Assert.Single(events, LosesOneGauge);
+        // 3 から: 最大コンボ 1 の +1、断絶の -1、特性（除外）の +1。
+        Assert.Equal(4, after.ComboGauge);
         Assert.Equal(10, after.Allies[0].AttackSingle.Sum);   // アタックは普通に出る
-        // コンボが 0 に戻ったので、次の 1 枚がまた特性で −1。
-        Assert.Equal(1, PayableCost(after, 0));
     }
 
     [Fact]
-    public void Severance_exiled_by_an_effect_resets_the_combo_but_other_cards_do_not()
+    public void Severance_exiled_by_an_effect_takes_one_gauge_but_other_cards_do_not()
     {
-        // 冥府送り（手札を全て除外）: 手札の断絶が除外されて、現在コンボが 0 に戻る。
-        var withSeverance = CainState(hand: new[]
+        // 冥府送り（手札を全て除外）: 手札の断絶が除外されて、コンボゲージが 1 減る。
+        var withSeverance = CainState(gauge: 3, hand: new[]
         {
             Card("striker_cain_netherworld", "nether"),
             Card("curse_severance", "sever"),
         });
         var (afterWith, eventsWith) = BattleEngine.PlayCard(withSeverance, 0, 0, null, Rng(), Catalog);
         Assert.Contains(afterWith.ExhaustPile, card => card.InstanceId == "sever");
-        Assert.Equal(0, afterWith.ComboCount);
-        Assert.Contains(eventsWith, e => e.Kind == BattleEventKind.ComboReset);
+        Assert.Equal(1, afterWith.ComboCount);
+        Assert.Contains(eventsWith, LosesOneGauge);
 
-        // 断絶が無ければ、除外してもコンボはそのまま。
-        var without = CainState(hand: new[]
+        // 断絶が無ければ、除外してもゲージは減らない。
+        var without = CainState(gauge: 3, hand: new[]
         {
             Card("striker_cain_netherworld", "nether"),
             Card("universal_basic_attack", "plain"),
         });
-        var (afterWithout, eventsWithout) = BattleEngine.PlayCard(without, 0, 0, null, Rng(), Catalog);
-        Assert.Equal(1, afterWithout.ComboCount);
-        Assert.DoesNotContain(eventsWithout, e => e.Kind == BattleEventKind.ComboReset);
+        var (_, eventsWithout) = BattleEngine.PlayCard(without, 0, 0, null, Rng(), Catalog);
+        Assert.DoesNotContain(eventsWithout, LosesOneGauge);
     }
 
     [Fact]
     public void Severance_text_says_when_exiled()
     {
-        var text = CardTextFormatter.Format(Catalog.Cards["curse_severance"], false);
-        Assert.Contains("[T:OnSelfExiled]、現在コンボを[N:0]にする", text);
+        var card = Catalog.Cards["curse_severance"];
+        var text = CardTextFormatter.Format(card, false);
+        Assert.Equal(1, card.Cost);
+        Assert.Contains("[T:OnSelfExiled]、コンボゲージ-[N:1]", text);
         Assert.Contains("[K:exhaust]", text);
+        Assert.DoesNotContain("枚引く", text);
     }
 
     // ---- 代償 ----
@@ -512,7 +531,7 @@ public sealed class CainCharacterTests
     public void Card_text_shows_sacrifice_severance_and_exile_scaling()
     {
         Assert.StartsWith("[K:sacrifice]", CardTextFormatter.Format(Catalog.Cards["striker_basic_blade_of_guilt"], false));
-        Assert.Contains("現在コンボを[N:0]にする", CardTextFormatter.Format(Catalog.Cards["curse_severance"], false));
+        Assert.Contains("コンボゲージ-[N:1]", CardTextFormatter.Format(Catalog.Cards["curse_severance"], false));
         Assert.Contains("[C:curse_severance]を手札に[N:1]枚加える", CardTextFormatter.Format(Catalog.Cards["striker_basic_grudge_veil"], false));
         Assert.Contains("[V:X|除外の数×2]", CardTextFormatter.Format(Catalog.Cards["striker_cain_ext_gravestone"], false));
         var ultimate = Catalog.Characters["striker_cain"].EffectiveSkills.Single(skill => skill.Id == "ultimate");
@@ -520,6 +539,5 @@ public sealed class CainCharacterTests
         // 除外の数で伸びるフィニッシュ札: 初期デッキ・コモン・レア・エピックにある。
         foreach (var id in new[] { "striker_basic_beheading", "striker_cain_headhunt", "striker_cain_ext_offering_slash", "striker_cain_condemnation" })
             Assert.Contains("除外の数", CardTextFormatter.Format(Catalog.Cards[id], false));
-        Assert.Contains("[N:1]枚引く", CardTextFormatter.Format(Catalog.Cards["curse_severance"], false));
     }
 }

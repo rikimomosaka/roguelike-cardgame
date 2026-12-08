@@ -457,6 +457,9 @@ public static class CardTextFormatter
         // formatter は文言を残すが、新規カードではキーワードを使うことを推奨。
         "retainSelf" => "[K:wait]",
         "gainEnergy" => $"{ResourceOwnerPrefix(e)}エナジー+{AmountToken(e, context)}",
+        // 負の値は「コンボゲージ-1」（ゲージを減らす。カース「断絶」など）。
+        "gainComboGauge" when string.IsNullOrEmpty(e.AmountSource) && e.Amount < 0
+            => $"{ResourceOwnerPrefix(e)}コンボゲージ-[N:{System.Math.Abs((long)e.Amount)}]",
         "gainComboGauge" => $"{ResourceOwnerPrefix(e)}コンボゲージ+{AmountToken(e, context)}",
         "gainMaxEnergy" => $"{ResourceOwnerPrefix(e)}ターン開始時のエナジー回復量+{AmountToken(e, context)}",
         "upgrade" => DescribeExhaustOrUpgrade(e, context, isUpgrade: true),

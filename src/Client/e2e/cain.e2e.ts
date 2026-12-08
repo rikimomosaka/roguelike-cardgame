@@ -180,14 +180,18 @@ test('Cain fights the first battle to the end with skills, sacrifice and severan
         continue
       }
       if (await playable.count() === 0) break
-      // 手札に「断絶」があれば先に使う: 使って喪失（除外）された時に現在コンボが 0 に戻り、紫と黒の呪いが体に掛かる。
+      // 手札に「断絶」があれば先に使う: 使って喪失（除外）された時にコンボゲージが 1 減り、紫と黒の呪いが体に掛かる（2026-12-08〜。前は現在コンボを 0 に戻した）。
       const severance = playable.filter({ has: page.locator('.card__name', { hasText: '断絶' }) })
       if (!sawCurseAura && await severance.count() > 0) {
         await severance.first().click()
-        await expect(page.locator('.battle__side--player .slot-aura--curse')).toBeAttached({ timeout: 8000 })
-        sawCurseAura = true
-        await page.waitForTimeout(260)
-        await page.screenshot({ path: 'test-results/cain-curse-aura.png' })
+        // ゲージが 0 の時は減らないので、呪いも掛からない。掛かるまで、次の断絶でも確かめる。
+        const cursed = await page.locator('.battle__side--player .slot-aura--curse')
+          .waitFor({ state: 'attached', timeout: 2500 }).then(() => true, () => false)
+        if (cursed) {
+          sawCurseAura = true
+          await page.waitForTimeout(260)
+          await page.screenshot({ path: 'test-results/cain-curse-aura.png' })
+        }
         finished = await settle()
         continue
       }

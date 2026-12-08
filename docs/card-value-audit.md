@@ -90,7 +90,7 @@
 | 乱れ咲き <br><small>striker_sera_afterglow_bloom</small> | 報酬・エピック（default専用） | アタック | 3 | 全体10、乗勢3: エナジー+3 | 23.8 / 31.5 | -24% △ | 終撃 | ×1.17 |
 | 残光の舞 <br><small>striker_sera_ext_afterglow_dance</small> | 報酬・エピック | アーツ | 3 | — | 0 / 31.5 | （アーツ） | [OnTurnStart] 自身に残光1 | — |
 | 天下無双 <br><small>striker_legend_peerless</small> | 報酬・レジェンダリー | アタック | 2 | 全体20 | 26.7 / 24.5 | +9% | 自身に攻勢1、キーワード wait | ×1.30 |
-| 終焉の断頭台 <br><small>striker_cain_legend_final_guillotine</small> | 報酬・レジェンダリー（striker_cain専用） | アタック | 3 | 単体16 | 16 / 36.8 | -56% ▲ | 単体（exhaustPileCount 参照）、自身にexecution2、終撃 | ×1.33 |
+| 終焉の断頭台† <br><small>striker_cain_legend_final_guillotine</small> | 報酬・レジェンダリー（striker_cain専用） | アタック | 3 | 喪失 | -2 / 36.8 | -105% ▲ | 単体（exhaustPileCount 参照）、自身にexecution2、1枚除外、終撃 | — |
 | 緋天一閃 <br><small>striker_sera_legend_crimson_heaven</small> | 報酬・レジェンダリー（default専用） | アタック | 3 | 単体20 | 20 / 36.8 | -46% ▲ | 自身に残光1、終撃 | ×1.00 |
 | 双龍天翔 <br><small>striker_shion_legend_two_heavens</small> | 報酬・レジェンダリー（striker_shion専用） | アタック | 3 | 単体22 | 22 / 36.8 | -40% ▲ | 位相を動に、自身にバリア1、終撃 | ×1.33 |
 
