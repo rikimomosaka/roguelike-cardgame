@@ -326,6 +326,8 @@ public static partial class BattleEngine
             if (effect.MaxComboMin is { } maxComboMin
                 && s.MaxComboThisTurn < maxComboMin)
                 continue;
+            if (!EffectConditionEvaluator.IsMet(s, caster, effect, playingCardInstanceId))
+                continue;
 
             if (EffectApplier.NeedsPlayerChoice(
                     s, effect, catalog, excludedHandCardInstanceId))

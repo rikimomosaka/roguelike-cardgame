@@ -57,7 +57,7 @@ internal static class BattlePartySetup
 
     /// <summary>デッキを戦闘用のカードにして、山札の並びを決める（keepOrder ならデッキの並びのまま）。</summary>
     public static ImmutableArray<BattleCardInstance> CreateDrawPile(
-        RunState memberRun, int slotIndex, IRng rng, bool keepOrder)
+        RunState memberRun, int slotIndex, IRng rng, bool keepOrder, DataCatalog? catalog = null)
     {
         var cards = memberRun.Deck
             .Select((card, index) => new BattleCardInstance(
@@ -75,7 +75,23 @@ internal static class BattlePartySetup
                 (cards[i], cards[j]) = (cards[j], cards[i]);
             }
         }
-        return cards.ToImmutableArray();
+        var pile = cards.ToImmutableArray();
+        // 引く順番を決めた戦闘（チュートリアルなど）では、初動でも並びを変えない。
+        return keepOrder || catalog is null ? pile : MoveInnateToTop(pile, catalog);
+    }
+
+    /// <summary>
+    /// キーワード「初動」のカードを山札の一番上へ寄せる（最初の手札に来る。ほかのカードの並びはそのまま）。
+    /// 最初に引く枚数より多ければ、あふれた分は次のターンに引く。
+    /// </summary>
+    public static ImmutableArray<BattleCardInstance> MoveInnateToTop(
+        ImmutableArray<BattleCardInstance> pile, DataCatalog catalog)
+    {
+        bool IsInnate(BattleCardInstance card) =>
+            catalog.TryGetCard(card.CardDefinitionId, out var definition)
+            && (definition.EffectiveKeywords(card.IsUpgraded)?.Contains(Cards.CardKeywords.Innate) ?? false);
+        if (!pile.Any(IsInnate)) return pile;
+        return pile.Where(IsInnate).Concat(pile.Where(card => !IsInnate(card))).ToImmutableArray();
     }
 
     /// <summary>ターン開始時のエナジーとドロー枚数（キャラクター定義 + レリック + イベント等の補正）。</summary>
@@ -113,7 +129,7 @@ internal static class BattlePartySetup
             Energy: 0,
             EnergyPerTurn: energyPerTurn,
             DrawPerTurn: drawPerTurn,
-            DrawPile: CreateDrawPile(memberRun, member.SlotIndex, rng, keepDeckOrder),
+            DrawPile: CreateDrawPile(memberRun, member.SlotIndex, rng, keepDeckOrder, catalog),
             Hand: ImmutableArray<BattleCardInstance>.Empty,
             DiscardPile: ImmutableArray<BattleCardInstance>.Empty,
             ExhaustPile: ImmutableArray<BattleCardInstance>.Empty,

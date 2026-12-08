@@ -212,6 +212,11 @@ export function StructuredJsonEditor({
                   return
                 }
                 if (key === 'type' && typeof nextChild === 'string'
+                  && contentKind === 'cards' && isCardEffectConditionPath(path)) {
+                  onChange(buildEffectConditionForType(value, nextChild, meta))
+                  return
+                }
+                if (key === 'type' && typeof nextChild === 'string'
                   && contentKind === 'cards' && /\.(?:upgradedA|a)bilities\[\d+\]$/.test(path)) {
                   onChange(buildCardAbilityForType(nextChild))
                   return
@@ -333,7 +338,7 @@ export function StructuredJsonEditor({
   }
 
   if (value === null) {
-    const options = optionsFor(propertyName, context, path, meta, references)
+    const options = optionsFor(propertyName, context, path, meta, references, contentKind)
     if (options) {
       return (
         <select
@@ -375,7 +380,7 @@ export function StructuredJsonEditor({
   }
 
   if (typeof value === 'number') {
-    const options = optionsFor(propertyName, context, path, meta, references)
+    const options = optionsFor(propertyName, context, path, meta, references, contentKind)
     if (options && options.every(option => typeof option.value === 'number')) {
       return (
         <select id={fieldId(path, propertyName)} value={value} onChange={(event) => onChange(Number(event.target.value))}>
@@ -395,7 +400,7 @@ export function StructuredJsonEditor({
   }
 
   const stringValue = typeof value === 'string' ? value : String(value ?? '')
-  const options = optionsFor(propertyName, context, path, meta, references)
+  const options = optionsFor(propertyName, context, path, meta, references, contentKind)
   if (options) {
     return (
       <select id={fieldId(path, propertyName)} value={stringValue} onChange={(event) => onChange(event.target.value)}>
@@ -1025,6 +1030,9 @@ function knownPropertiesFor(
       if (field === 'cardCount' && value.select === 'all') continue
       add(field, defaultEffectField(field, value.action, value, meta, references, contentKind))
     }
+    // 効果の条件（カードの効果だけ。満たした時だけ実行する。2026-12-08〜）。
+    if (contentKind === 'cards' && /ffects\[\d+\](?:\.effect)?$/.test(path))
+      add('condition', buildEffectConditionForType({}, 'targetHasStatus', meta))
   }
 
   if (contentKind === 'potions' && path === '$') add('usesPerTurn', 1)
@@ -1147,6 +1155,7 @@ function optionsFor(
   path: string,
   meta: DevContentEnums,
   references: ReferenceCatalog,
+  contentKind?: string,
 ): Array<{ value: string | number; label: string }> | null {
   const choices = (category: string, values: Array<string | number>) =>
     values.map(value => ({ value, label: optionLabel(meta, category, value) }))
@@ -1250,6 +1259,8 @@ function optionsFor(
           availableCardAbilityTypes(meta.cardAbilities, siblings, currentIndex),
         )
       }
+      if (contentKind === 'cards' && /ffects\[\d+\](?:\.effect)?\.condition\.type$/.test(path))
+        return choices('effectConditionTypes', meta.effectConditionTypes ?? [])
       return path.includes('.condition')
         ? choices('eventConditionTypes', meta.eventConditionTypes)
         : choices('eventEffectTypes', meta.eventEffectTypes)
@@ -1261,6 +1272,9 @@ function optionsFor(
     case 'keywords': case 'upgradedKeywords':
       return meta.keywords.map(keyword => ({ value: keyword.id, label: `${keyword.name}（${keyword.id}）` }))
     case 'name':
+      // 効果の条件（対象・自身が状態異常を持つなら）。バフ・デバフのどちらも選べる。
+      if (typeof context?.type === 'string' && STATUS_EFFECT_CONDITIONS.has(context.type))
+        return meta.statuses.map(status => ({ value: status.id, label: `${status.name}（${status.id}）` }))
       if (context?.action === 'setPhase') return [
         { value: 'calm', label: '静' }, { value: 'motion', label: '動' }, { value: 'none', label: '位相なし（解除）' },
       ]
@@ -1327,6 +1341,39 @@ function buildEventEffectForType(
 /** イベントの条件の位置（選択肢・イベント全体の条件と、組み合わせ条件の中身）。 */
 function isEventConditionPath(path: string): boolean {
   return /(?:\.condition|\.conditions\[\d+\])$/.test(path)
+}
+
+/** カードの効果の条件（effects[n].condition。刻印する効果の中も含む）。 */
+function isCardEffectConditionPath(path: string): boolean {
+  return /ffects\[\d+\](?:\.effect)?\.condition$/.test(path)
+}
+
+/** 状態異常の ID（name）で書く条件。ほかは数（value）で書く。 */
+const STATUS_EFFECT_CONDITIONS = new Set(['targetHasStatus', 'selfHasStatus'])
+const PERCENT_EFFECT_CONDITIONS = new Set(['targetHpAtMost', 'selfHpAtMost'])
+
+/** 条件の種類を変えた時、その種類に要る項目（name か value）だけにする。 */
+function buildEffectConditionForType(
+  current: Record<string, unknown>,
+  type: string,
+  meta: DevContentEnums,
+): Record<string, unknown> {
+  if (STATUS_EFFECT_CONDITIONS.has(type)) {
+    return {
+      type,
+      name: typeof current.name === 'string'
+        ? current.name
+        : firstStatusId(meta, type === 'targetHasStatus' ? 'Debuff' : 'Buff'),
+    }
+  }
+  const fallback = PERCENT_EFFECT_CONDITIONS.has(type) ? 50 : type === 'handAtMost' ? 0 : 2
+  const wasPercent = typeof current.type === 'string' && PERCENT_EFFECT_CONDITIONS.has(current.type)
+  return {
+    type,
+    value: typeof current.value === 'number' && wasPercent === PERCENT_EFFECT_CONDITIONS.has(type)
+      ? current.value
+      : fallback,
+  }
 }
 
 /** 数値（amount）を使わない効果。読み込みのために amount: 0 を入れておく。 */
@@ -1481,6 +1528,16 @@ function contextualFieldLabel(
   if (key === 'name' && (parent.action === 'buff' || parent.action === 'debuff'))
     return 'ステータス'
   if (key === 'name' && parent.action === 'setPhase') return '位相'
+  // カードの効果の条件（満たした時だけ実行する）。
+  if (contentKind === 'cards') {
+    if (key === 'condition' && typeof parent.action === 'string') return '条件（満たした時だけ実行）'
+    const conditionType = typeof parent.type === 'string' && !('action' in parent) ? parent.type : ''
+    if (key === 'type' && (meta?.effectConditionTypes ?? []).includes(conditionType)) return '条件の種類'
+    if (key === 'name' && STATUS_EFFECT_CONDITIONS.has(conditionType)) return '状態異常'
+    if (key === 'value' && (meta?.effectConditionTypes ?? []).includes(conditionType))
+      return PERCENT_EFFECT_CONDITIONS.has(conditionType) ? '%（最大HPに対して）'
+        : conditionType.startsWith('cardsPlayed') ? '何枚目' : '枚数'
+  }
   // カードの固有能力（終撃・再演・伏策）の種類。
   if (key === 'type' && contentKind === 'cards' && typeof parent.type === 'string' && ABILITY_KEYWORDS.has(parent.type)) return '固有能力'
   if (key === 'name' && parent.action === 'augmentCards') return '刻むキーワード'

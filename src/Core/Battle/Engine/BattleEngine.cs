@@ -95,7 +95,7 @@ public static partial class BattleEngine
         // 3. Deck コピー & シャッフル → 山札
         // チュートリアルなど、引く順番を決めた戦闘ではデッキの並び順のまま引く。
         bool keepDeckOrder = options?.KeepDeckOrder == true;
-        var drawPile = BattlePartySetup.CreateDrawPile(run, hostMember.SlotIndex, rng, keepDeckOrder);
+        var drawPile = BattlePartySetup.CreateDrawPile(run, hostMember.SlotIndex, rng, keepDeckOrder, catalog);
 
         // 4. 初期 BattleState（Turn=0、TurnStartProcessor で +1 して Turn=1 へ）
         // 所持 relic からターン開始時エナジー追加量 / DrawPerTurn を snapshot。

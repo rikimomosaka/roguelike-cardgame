@@ -270,7 +270,7 @@ public static class CardTextFormatter
             : e;
         var head = DescribeOne(displayedEffect, context);
         // 「除外された時、現在コンボを0にする」のように、このカード自身の発動タイミングは読点でつなぐ。
-        var triggerPrefix = e.Trigger == CardEffectTriggers.OnSelfExiled ? $"[T:{e.Trigger}]、"
+        var triggerPrefix = CardEffectTriggers.IsSelfTrigger(e.Trigger) ? $"[T:{e.Trigger}]、"
             : !string.IsNullOrEmpty(e.Trigger) ? $"[T:{e.Trigger}]に" : "";
         var chancePrefix = e.ChancePercent is int chance
             ? $"[N:{chance}]%の確率で"
@@ -278,10 +278,13 @@ public static class CardTextFormatter
         var momentumPrefix = e.MaxComboMin is int maxComboMin
             ? $"[K:momentum][N:{maxComboMin}]："
             : "";
+        // 効果の条件（「対象が手薄を持つなら、」など。2026-12-08〜）。
+        var conditionPrefix = e.Condition is { } condition ? EffectConditions.Describe(condition) : "";
+        var prefix = triggerPrefix + chancePrefix + momentumPrefix + conditionPrefix;
         if (count <= 1 || combineVirulentPoison)
-            return triggerPrefix + chancePrefix + momentumPrefix + head + "。";
+            return prefix + head + "。";
         // Phase 10.5.M6.4: 数字 marker 周辺のスペース全削除に伴い × も詰める。
-        return triggerPrefix + chancePrefix + momentumPrefix + head + "×[N:" + count + "]。";
+        return prefix + head + "×[N:" + count + "]。";
     }
 
     private static string FormatCardAbilities(

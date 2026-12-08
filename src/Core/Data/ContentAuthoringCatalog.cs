@@ -86,7 +86,20 @@ public static class ContentAuthoringCatalog
             ["triggers:OnEnemyDeath"] = "敵撃破時", ["triggers:OnDamageReceived"] = "被ダメージ時",
             ["triggers:OnHit"] = "攻撃命中時", ["triggers:OnCombo"] = "コンボ時",
             ["triggers:OnMapTileResolved"] = "マス解決時", ["triggers:OnCardDiscarded"] = "カード破棄時",
-            ["triggers:OnCardExhausted"] = "カード除外時", ["triggers:OnSelfExiled"] = "このカードが除外された時（カード専用）", ["triggers:OnEnterShop"] = "商店入場時",
+            ["triggers:OnCardExhausted"] = "カード除外時", ["triggers:OnSelfExiled"] = "このカードが除外された時（カード専用）",
+            ["triggers:OnSelfDrawn"] = "このカードを引いた時（カード専用）",
+            ["triggers:OnSelfDiscarded"] = "このカードが捨てられた時（カード専用）",
+            ["triggers:OnSelfTurnEndInHand"] = "ターン終了時にこのカードが手札にある時（カード専用）",
+            ["effectConditionTypes:targetHasStatus"] = "対象が状態異常を持つ",
+            ["effectConditionTypes:selfHasStatus"] = "自身が状態異常を持つ",
+            ["effectConditionTypes:targetHpAtMost"] = "対象のHPが◯%以下",
+            ["effectConditionTypes:selfHpAtMost"] = "自身のHPが◯%以下",
+            ["effectConditionTypes:handAtMost"] = "ほかの手札が◯枚以下",
+            ["effectConditionTypes:handAtLeast"] = "ほかの手札が◯枚以上",
+            ["effectConditionTypes:exileAtLeast"] = "除外が◯枚以上",
+            ["effectConditionTypes:discardAtLeast"] = "捨札が◯枚以上",
+            ["effectConditionTypes:cardsPlayedAtLeast"] = "このターン◯枚目以降",
+            ["effectConditionTypes:cardsPlayedAtMost"] = "このターン◯枚目まで", ["triggers:OnEnterShop"] = "商店入場時",
             ["triggers:OnEnterRestSite"] = "休息所入場時", ["triggers:OnRest"] = "休息時",
             ["triggers:OnRewardGenerated"] = "報酬生成時", ["triggers:OnCardAddedToDeck"] = "デッキ追加時",
             ["triggers:Passive"] = "常時",
@@ -178,9 +191,15 @@ public static class ContentAuthoringCatalog
     {
         "OnPickup", "OnBattleStart", "OnBattleEnd", "OnTurnStart", "OnTurnEnd",
         "OnPlayCard", "OnEnemyDeath", "OnDamageReceived", "OnHit", "OnCombo",
-        "OnMapTileResolved", "OnCardDiscarded", "OnCardExhausted", "OnSelfExiled", "OnEnterShop",
+        "OnMapTileResolved", "OnCardDiscarded", "OnCardExhausted", "OnSelfExiled", "OnSelfDrawn", "OnSelfDiscarded", "OnSelfTurnEndInHand", "OnEnterShop",
         "OnEnterRestSite", "OnRest", "OnRewardGenerated", "OnCardAddedToDeck", "Passive",
     });
+
+    /// <summary>カードの効果の条件（effects[n].condition.type）。2026-12-08〜。</summary>
+    public static IReadOnlyList<string> EffectConditionTypes { get; } = Array.AsReadOnly(
+        System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(
+            RoguelikeCardGame.Core.Cards.EffectConditions.StatusTypes,
+            RoguelikeCardGame.Core.Cards.EffectConditions.ValueTypes)));
 
     public static IReadOnlyList<string> AmountSources { get; } = Array.AsReadOnly(new[]
     {

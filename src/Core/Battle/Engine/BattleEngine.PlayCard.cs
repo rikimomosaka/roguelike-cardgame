@@ -668,6 +668,9 @@ public static partial class BattleEngine
             if (eff.MaxComboMin is { } maxMin
                 && s.MaxComboThisTurn < maxMin)
                 continue;
+            // 効果の条件（対象の状態・HP・手札や除外の枚数・このターン何枚目か）。
+            if (!EffectConditionEvaluator.IsMet(s, caster, eff, card.InstanceId))
+                continue;
 
             // Phase 10.5.M2-Choose: choose effect で pause が必要なら early return
             // I-1 fix: プレイ中のカード自身を candidate から除外するため card.InstanceId を渡す。

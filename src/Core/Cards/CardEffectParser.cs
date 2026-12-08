@@ -98,7 +98,28 @@ public static class CardEffectParser
             StatusChanges: statusChanges, MaxComboMin: maxComboMin,
             AmountScalePercent: amountScalePercent, CardTypeFilter: cardTypeFilter,
             AugmentEffect: augmentEffect);
-        return raw.Normalize();
+        return (raw with { Condition = ParseCondition(el, makeException) }).Normalize();
+    }
+
+    /// <summary>効果の条件（"condition": { "type": …, "value": 数, "name": 状態異常 }）。無ければ null。</summary>
+    private static EffectCondition? ParseCondition(JsonElement el, Func<string, Exception> makeException)
+    {
+        if (!el.TryGetProperty("condition", out var conditionEl) || conditionEl.ValueKind == JsonValueKind.Null)
+            return null;
+        if (conditionEl.ValueKind != JsonValueKind.Object)
+            throw makeException("condition must be an object.");
+        string type = GetRequiredString(conditionEl, "type", makeException);
+        int? value = null;
+        if (conditionEl.TryGetProperty("value", out var valueEl) && valueEl.ValueKind != JsonValueKind.Null)
+        {
+            if (valueEl.ValueKind != JsonValueKind.Number || !valueEl.TryGetInt32(out var parsed))
+                throw makeException("condition value must be an integer.");
+            value = parsed;
+        }
+        var condition = new EffectCondition(type, value, GetOptionalString(conditionEl, "name"));
+        if (EffectConditions.Validate(condition) is { } problem)
+            throw makeException(problem);
+        return condition;
     }
 
     private static IReadOnlyList<StatusChange>? ParseStatusChanges(

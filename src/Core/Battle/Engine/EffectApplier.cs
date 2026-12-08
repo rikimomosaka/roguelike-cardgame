@@ -242,31 +242,8 @@ internal static class EffectApplier
         exiledCards ??= state.ExhaustPile
             .Skip(Math.Max(0, state.ExhaustPile.Length - exiledCount))
             .ToArray();
-        foreach (var exiledCard in exiledCards)
-        {
-            if (!catalog.TryGetCard(exiledCard.CardDefinitionId, out var exiledDef)) continue;
-            var exiledEffects = exiledCard.IsUpgraded && exiledDef.UpgradedEffects is not null
-                ? exiledDef.UpgradedEffects
-                : exiledDef.Effects;
-            foreach (var exiledEffect in exiledEffects)
-            {
-                if (exiledEffect.Trigger != CardEffectTriggers.OnSelfExiled) continue;
-                var exiledCaster = FindActor(next, actorInstanceId);
-                if (exiledCaster is null || !exiledCaster.IsAlive) break;
-                var (afterEffect, fired) = Apply(next, exiledCaster, exiledEffect, rng, catalog);
-                next = afterEffect;
-                foreach (var battleEvent in fired)
-                {
-                    // どのカードの「除外された時」で起きたかを残す（画面の演出・記録用）。
-                    string prefix = $"exiled:{exiledCard.CardDefinitionId}";
-                    events.Add(battleEvent with
-                    {
-                        Order = events.Count,
-                        Note = string.IsNullOrEmpty(battleEvent.Note) ? prefix : $"{battleEvent.Note};{prefix}",
-                    });
-                }
-            }
-        }
+        next = FireCardSelfTrigger(
+            next, actorInstanceId, exiledCards, CardEffectTriggers.OnSelfExiled, "exiled", events, rng, catalog);
         for (int i = 0; i < exiledCount; i++)
         {
             var result = CharacterTraitRuntime.TryTrigger(
@@ -278,6 +255,76 @@ internal static class EffectApplier
             events.AddRange(result.Events);
         }
         return (next, events);
+    }
+
+    /// <summary>
+    /// カード自身の発動タイミング（除外された時・引いた時・捨てられた時・ターン終了時に手札にある時）の効果を実行する。
+    /// state は、カードの持ち主の参加者を root に投影したもの。起きた出来事は events に足す
+    /// （どのカードのどのタイミングで起きたかを Note の末尾に「exiled:カードID」のように残す。画面の演出・記録用）。
+    /// </summary>
+    internal static BattleState FireCardSelfTrigger(
+        BattleState state, string actorInstanceId, IEnumerable<BattleCardInstance> cards,
+        string trigger, string noteKey, List<BattleEvent> events, IRng rng, DataCatalog catalog)
+    {
+        var next = state;
+        foreach (var card in cards)
+        {
+            if (!catalog.TryGetCard(card.CardDefinitionId, out var definition)) continue;
+            var effects = card.IsUpgraded && definition.UpgradedEffects is not null
+                ? definition.UpgradedEffects
+                : definition.Effects;
+            foreach (var effect in effects)
+            {
+                if (effect.Trigger != trigger) continue;
+                var caster = FindActor(next, actorInstanceId);
+                if (caster is null || !caster.IsAlive) return next;
+                if (!EffectConditionEvaluator.IsMet(next, caster, effect, card.InstanceId)) continue;
+                var (afterEffect, fired) = Apply(next, caster, effect, rng, catalog);
+                next = afterEffect;
+                string suffix = $"{noteKey}:{card.CardDefinitionId}";
+                foreach (var battleEvent in fired)
+                {
+                    events.Add(battleEvent with
+                    {
+                        Order = events.Count,
+                        Note = string.IsNullOrEmpty(battleEvent.Note) ? suffix : $"{battleEvent.Note};{suffix}",
+                    });
+                }
+            }
+        }
+        return next;
+    }
+
+    /// <summary>
+    /// 「このカードを引いた時」の効果を実行する。state は引いた参加者を root に投影したもので、
+    /// 今引いたカードは手札の末尾の drawn 枚。敵の手札では発動しない。
+    /// </summary>
+    internal static BattleState FireCardsDrawn(
+        BattleState state, CombatActor? owner, int drawn,
+        List<BattleEvent> events, IRng rng, DataCatalog catalog)
+    {
+        if (drawn <= 0 || owner is null || owner.Side != ActorSide.Ally) return state;
+        var cards = state.Hand.Skip(Math.Max(0, state.Hand.Length - drawn)).ToArray();
+        return AnyCardHasSelfTrigger(cards, CardEffectTriggers.OnSelfDrawn, catalog)
+            ? FireCardSelfTrigger(
+                state, owner.InstanceId, cards, CardEffectTriggers.OnSelfDrawn, "drawn", events, rng, catalog)
+            : state;
+    }
+
+    /// <summary>カードの中に、その発動タイミングの効果を持つものがあるか（無い時の処理を飛ばすため）。</summary>
+    internal static bool AnyCardHasSelfTrigger(
+        IEnumerable<BattleCardInstance> cards, string trigger, DataCatalog catalog)
+    {
+        foreach (var card in cards)
+        {
+            if (!catalog.TryGetCard(card.CardDefinitionId, out var definition)) continue;
+            var effects = card.IsUpgraded && definition.UpgradedEffects is not null
+                ? definition.UpgradedEffects
+                : definition.Effects;
+            foreach (var effect in effects)
+                if (effect.Trigger == trigger) return true;
+        }
+        return false;
     }
 
     /// <summary>
@@ -1465,16 +1512,23 @@ internal static class EffectApplier
         {
             int actualDrawn = 0;
             int shuffledCardCount = 0;
+            var drawnTriggerEvents = new List<BattleEvent>();
             next = ApplyToParticipantResources(
                 next, caster, target,
-                projected => DrawHelper.Draw(
-                    projected,
-                    effect.Amount,
-                    rng,
-                    ResolveHandLimit(projected, target, catalog),
-                    FindActor(projected, target.InstanceId) ?? target,
-                    out actualDrawn,
-                    out shuffledCardCount));
+                projected =>
+                {
+                    var owner = FindActor(projected, target.InstanceId) ?? target;
+                    var afterDraw = DrawHelper.Draw(
+                        projected,
+                        effect.Amount,
+                        rng,
+                        ResolveHandLimit(projected, target, catalog),
+                        owner,
+                        out actualDrawn,
+                        out shuffledCardCount);
+                    // 引いたカード自身の「引いた時」の効果。
+                    return FireCardsDrawn(afterDraw, owner, actualDrawn, drawnTriggerEvents, rng, catalog);
+                });
             if (shuffledCardCount > 0)
             {
                 events.Add(new BattleEvent(
@@ -1491,6 +1545,8 @@ internal static class EffectApplier
                 CasterInstanceId: caster.InstanceId,
                 TargetInstanceId: target.InstanceId,
                 Amount: actualDrawn));
+            foreach (var triggered in drawnTriggerEvents)
+                events.Add(triggered with { Order = events.Count });
         }
         return events.Count == 0
             ? (state, Array.Empty<BattleEvent>())
@@ -1658,6 +1714,17 @@ internal static class EffectApplier
                 CasterInstanceId: caster.InstanceId,
                 Amount: discardedCount, Note: note),
         };
+        // 捨てられたカード自身の「捨てられた時」の効果（捨札の末尾の discardedCount 枚）。
+        var discardedCards = next.DiscardPile
+            .Skip(Math.Max(0, next.DiscardPile.Length - discardedCount))
+            .ToArray();
+        if (caster.Side == ActorSide.Ally
+            && AnyCardHasSelfTrigger(discardedCards, CardEffectTriggers.OnSelfDiscarded, catalog))
+        {
+            next = FireCardSelfTrigger(
+                next, caster.InstanceId, discardedCards, CardEffectTriggers.OnSelfDiscarded,
+                "discarded", events, rng, catalog);
+        }
         // Phase 10.5.L1.5: OnCardDiscarded relic / power 発火
         return FireOnCardDiscarded(
             next, caster.InstanceId, events, rng, catalog,

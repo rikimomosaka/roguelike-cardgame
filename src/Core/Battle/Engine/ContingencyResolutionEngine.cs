@@ -256,6 +256,8 @@ internal static class ContingencyResolutionEngine
             if (effect.MaxComboMin is { } maxComboMin
                 && s.MaxComboThisTurn < maxComboMin)
                 continue;
+            if (!EffectConditionEvaluator.IsMet(s, caster, effect, card.InstanceId))
+                continue;
 
             if (EffectApplier.NeedsPlayerChoice(
                     s, effect, catalog, card.InstanceId))

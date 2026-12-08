@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using RoguelikeCardGame.Core.Battle.Events;
 using RoguelikeCardGame.Core.Battle.State;
+using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Random;
 
@@ -89,8 +90,41 @@ internal static class BattleParticipantTurnLifecycle
         projected = PhaseRules.ApplyCalmTurnEnd(
             projected, participantActor, catalog, rng ?? new SequentialRng(0), ref phaseOrder, events: null);
 
+        return SettleHandAtTurnEnd(
+            projected, participantActor, catalog, rng ?? new SequentialRng(0), events: null);
+    }
+
+    /// <summary>
+    /// ターン終了時の手札の整理（root へ投影済みの参加者 1 人分）。
+    /// ①手札にあるカードの「ターン終了時に手札にある時」の効果 → ②待機などで残るカードは手札に残す →
+    /// ③霧散のカードは除外（除外された時の効果・特性が発動する）→ ④残りは捨札へ。
+    /// ①③は味方の手札だけ（敵の行動デッキでは発動しない）。events が null なら出来事は記録しない。
+    /// </summary>
+    internal static BattleState SettleHandAtTurnEnd(
+        BattleState projected,
+        CombatActor? owner,
+        DataCatalog catalog,
+        IRng rng,
+        List<BattleEvent>? events)
+    {
+        var fired = new List<BattleEvent>();
+        bool ownerActs = owner is { Side: ActorSide.Ally, IsAlive: true };
+        if (ownerActs && EffectApplier.AnyCardHasSelfTrigger(
+                projected.Hand, CardEffectTriggers.OnSelfTurnEndInHand, catalog))
+        {
+            projected = EffectApplier.FireCardSelfTrigger(
+                projected, owner!.InstanceId, projected.Hand.ToArray(),
+                CardEffectTriggers.OnSelfTurnEndInHand, "turnEnd", fired, rng, catalog);
+        }
+
+        // 位相は ① の効果で変わり得るので、最新の持ち主で見る。
+        var latestOwner = owner is null
+            ? null
+            : projected.Allies.Concat(projected.Enemies).FirstOrDefault(actor =>
+                string.Equals(actor.InstanceId, owner.InstanceId, StringComparison.Ordinal)) ?? owner;
         var retained = ImmutableArray.CreateBuilder<BattleCardInstance>();
         var discard = projected.DiscardPile.ToBuilder();
+        var exiled = new List<BattleCardInstance>();
         foreach (var card in projected.Hand)
         {
             if (!catalog.TryGetCard(card.CardDefinitionId, out var definition))
@@ -100,17 +134,30 @@ internal static class BattleParticipantTurnLifecycle
             }
 
             if (BattleCardRetention.ShouldRetain(
-                    card, definition, participantActor?.Phase ?? ActorPhase.None))
+                    card, definition, latestOwner?.Phase ?? ActorPhase.None))
                 retained.Add(card);
+            else if (ownerActs
+                && (definition.EffectiveKeywords(card.IsUpgraded)?.Contains(CardKeywords.Ethereal) ?? false))
+                exiled.Add(card);
             else
                 discard.Add(card);
         }
 
-        return projected with
+        projected = projected with
         {
             Hand = retained.ToImmutable(),
             DiscardPile = discard.ToImmutable(),
+            ExhaustPile = exiled.Count == 0 ? projected.ExhaustPile : projected.ExhaustPile.AddRange(exiled),
         };
+        if (exiled.Count > 0)
+        {
+            var (afterExile, exileEvents) = EffectApplier.FireCardExiledTrait(
+                projected, owner!.InstanceId, exiled.Count, fired, rng, catalog, exiled);
+            projected = afterExile;
+            fired = exileEvents.ToList();
+        }
+        events?.AddRange(fired);
+        return projected;
     }
 
     public static BattleState ApplyStartToAllParticipants(
@@ -139,7 +186,7 @@ internal static class BattleParticipantTurnLifecycle
                 rng,
                 DrawHelper.HandCap,
                 owner,
-                out _,
+                out int soloDrawn,
                 out int shuffledCardCount);
             if (shuffledCardCount > 0)
             {
@@ -150,6 +197,8 @@ internal static class BattleParticipantTurnLifecycle
                     TargetInstanceId: owner?.InstanceId,
                     Amount: shuffledCardCount));
             }
+            // 引いたカード自身の「引いた時」の効果。
+            next = EffectApplier.FireCardsDrawn(next, owner, soloDrawn, events, rng, catalog);
             shuffleEvents = events;
             return next;
         }
@@ -190,7 +239,7 @@ internal static class BattleParticipantTurnLifecycle
                 rng,
                 handLimit,
                 actor,
-                out _,
+                out int drawnCount,
                 out int shuffledCardCount);
             if (shuffledCardCount > 0)
             {
@@ -201,6 +250,8 @@ internal static class BattleParticipantTurnLifecycle
                     TargetInstanceId: actor.InstanceId,
                     Amount: shuffledCardCount));
             }
+            // 引いたカード自身の「引いた時」の効果。
+            projected = EffectApplier.FireCardsDrawn(projected, actor, drawnCount, events, rng, catalog);
             result = BattleParticipantAccess.CommitRootToParticipant(
                 projected, participantId);
             result = ResetCpuPlayCount(result, participantId);

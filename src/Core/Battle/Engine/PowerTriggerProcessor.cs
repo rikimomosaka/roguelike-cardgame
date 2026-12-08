@@ -390,6 +390,9 @@ internal static class PowerTriggerProcessor
                     int minimum = effect.ComboMin ?? 1;
                     if (comboCount.Value < minimum) continue;
                 }
+                // 効果の条件（「ターン開始時、除外が3枚以上なら」など）。
+                if (!EffectConditionEvaluator.IsMet(current, caster, effect, playingCardInstanceId))
+                    continue;
 
                 var source = CreateSource(
                     current, caster, card, effectIndex, effect);

@@ -31,6 +31,8 @@ export type DevContentEnums = {
   amountSources: string[]
   eventEffectTypes: string[]
   eventConditionTypes: string[]
+  /** カードの効果の条件の種類（effects[n].condition.type）。 */
+  effectConditionTypes?: string[]
   eventRarities: string[]
   tileKinds: string[]
   optionLabels: Record<string, string>

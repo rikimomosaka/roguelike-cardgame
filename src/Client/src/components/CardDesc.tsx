@@ -48,6 +48,15 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
     name: '喪失',
     desc: 'このカードを除外する。',
   },
+  // 2026-12-08〜。
+  innate: {
+    name: '初動',
+    desc: '戦闘開始時、最初の手札に加わる。',
+  },
+  ethereal: {
+    name: '霧散',
+    desc: 'ターン終了時に手札にあると除外される。',
+  },
   contingency: {
     name: '伏策',
     desc: '使用時は効果が実行されず、発動待ちとして除外する。伏策条件を満たした時に効果を実行し、捨札へ移動する。',
@@ -152,6 +161,10 @@ const TRIGGER_JP: Record<string, string> = {
   OnCardExhausted: 'カード除外時',
   // このカード自身が除外された時（カース「断絶」）。
   OnSelfExiled: '除外された時',
+  // このカード自身に起きた時（2026-12-08〜）。
+  OnSelfDrawn: '引いた時',
+  OnSelfDiscarded: '捨てられた時',
+  OnSelfTurnEndInHand: 'ターン終了時に手札にあると',
   OnEnterShop: 'ショップ訪問時',
   OnEnterRestSite: '休憩所訪問時',
   OnRest: '休息時',

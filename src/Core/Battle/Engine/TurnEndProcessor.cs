@@ -60,34 +60,18 @@ internal static class TurnEndProcessor
         s = PhaseRules.ApplyCalmTurnEnd(s, phaseOwner, catalog, rng, ref order, events);
 
         // Step 5: 手札整理 (retainSelf-aware, 10.2.D 既存)
-        var keepInHand = ImmutableArray.CreateBuilder<BattleCardInstance>();
-        var newDiscard = s.DiscardPile.ToBuilder();
         // ダウン中（パーティで、戦闘は続いているが自分の主人公が倒れている）は手札を入れ替えない。
         bool primaryDowned = !s.Participants.IsDefaultOrEmpty && phaseOwner is { IsAlive: false };
-        foreach (var card in s.Hand)
+        int handBefore = s.Hand.Length;
+        if (!primaryDowned)
         {
-            if (primaryDowned)
-            {
-                keepInHand.Add(card);
-                continue;
-            }
-            if (!catalog.TryGetCard(card.CardDefinitionId, out var def))
-            {
-                newDiscard.Add(card);
-                continue;
-            }
-            if (BattleCardRetention.ShouldRetain(card, def, phaseOwner?.Phase ?? ActorPhase.None))
-                keepInHand.Add(card);
-            else
-                newDiscard.Add(card);
+            // 手札のカードの「ターン終了時に手札にある時」→ 霧散は除外 → 残りは捨札へ。
+            var handEvents = new List<BattleEvent>();
+            s = BattleParticipantTurnLifecycle.SettleHandAtTurnEnd(s, phaseOwner, catalog, rng, handEvents);
+            foreach (var handEvent in handEvents) events.Add(handEvent with { Order = order++ });
         }
 
-        bool handChanged = keepInHand.Count != s.Hand.Length;
-        s = s with
-        {
-            Hand = keepInHand.ToImmutable(),
-            DiscardPile = newDiscard.ToImmutable(),
-        };
+        bool handChanged = s.Hand.Length != handBefore;
         // 画面で手札を捨てる動きを見せるための記録（整理後の手札などを添える）。
         if (handChanged && phaseOwner is not null)
         {

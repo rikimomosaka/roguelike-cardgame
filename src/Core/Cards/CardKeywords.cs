@@ -12,6 +12,12 @@ public static class CardKeywords
     /// <summary>双究（位相のキーワード。カードに後から付く）。</summary>
     public const string Bipolar = "bipolar";
 
+    /// <summary>初動: 戦闘開始時、山札の一番上に置かれる（最初の手札に来る）。2026-12-08〜。</summary>
+    public const string Innate = "innate";
+
+    /// <summary>霧散: ターン終了時に手札にあると除外される（待機などで手札に残る時は除外されない）。2026-12-08〜。</summary>
+    public const string Ethereal = "ethereal";
+
     /// <summary>固着: ランの間デッキから削除・変化されない（呪いなどのデメリット用）。戦闘中の除外などは可能。</summary>
     public const string Permanent = "permanent";
 
@@ -83,6 +89,11 @@ public static class CardKeywords
         // 先制行動として使ったカードの説明の一行目に付く（カードのデータには書かない）。
         ["permanent"] = new("permanent", "固着",
             "ランの間、デッキから削除・変化されない。"),
+        // 2026-12-08〜。
+        ["innate"] = new("innate", "初動",
+            "戦闘開始時、最初の手札に加わる。"),
+        ["ethereal"] = new("ethereal", "霧散",
+            "ターン終了時に手札にあると除外される。"),
         ["opening"] = new("opening", "先制行動",
             "山札に含まれず、バトル開始時にコストを支払わず自動的に実行される。使用後は消滅する。"),
     };

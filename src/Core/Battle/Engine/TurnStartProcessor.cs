@@ -539,6 +539,9 @@ internal static class TurnStartProcessor
         projected = DrawHelper.Draw(
             projected, count, rng, handLimit, owner,
             out drawn, out shuffledCardCount);
+        // 引いたカード自身の「引いた時」の効果（出来事は記録しない。状態だけ反映する）。
+        projected = EffectApplier.FireCardsDrawn(
+            projected, owner, drawn, new List<BattleEvent>(), rng, catalog);
         return BattleParticipantAccess.CommitRootToParticipant(
             projected, participant.ParticipantId);
     }

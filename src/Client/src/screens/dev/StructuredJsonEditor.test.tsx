@@ -152,6 +152,33 @@ describe('StructuredJsonEditor', () => {
     })
   })
 
+  it('lets a card effect condition switch between status and count types', () => {
+    const onChange = vi.fn()
+    const effect = { action: 'draw', scope: 'self', amount: 1, condition: { type: 'targetHasStatus', name: 'weak' } }
+    const view = render(
+      <StructuredJsonEditor
+        value={{ effects: [effect] }}
+        onChange={onChange}
+        meta={{
+          ...meta,
+          effectConditionTypes: ['targetHasStatus', 'handAtMost', 'targetHpAtMost'],
+          optionLabels: { ...meta.optionLabels, 'effectConditionTypes:handAtMost': 'ほかの手札が◯枚以下' },
+        }}
+        references={{}}
+        contentKind="cards"
+      />,
+    )
+
+    const typeSelect = view.getByLabelText('条件の種類') as HTMLSelectElement
+    expect([...typeSelect.options].map(option => option.value)).toEqual(['targetHasStatus', 'handAtMost', 'targetHpAtMost'])
+    expect(view.getByLabelText('状態異常')).toBeTruthy()
+
+    fireEvent.change(typeSelect, { target: { value: 'handAtMost' } })
+    expect(onChange).toHaveBeenLastCalledWith({
+      effects: [{ action: 'draw', scope: 'self', amount: 1, condition: { type: 'handAtMost', value: 0 } }],
+    })
+  })
+
   it('preserves unknown sibling fields when a known value changes', () => {
     const onChange = vi.fn()
     const { getByDisplayValue } = render(

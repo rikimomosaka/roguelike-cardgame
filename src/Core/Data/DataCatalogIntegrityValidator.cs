@@ -352,6 +352,17 @@ public static class DataCatalogIntegrityValidator
                     "amountSource 'currentCost' is supported only by action 'modifyCardCost'.");
             }
             ValidatePhaseAndAugment(effectLocation, effect);
+            if (effect.Condition is { } condition)
+            {
+                if (EffectConditions.Validate(condition) is { } conditionError)
+                    Fail(effectLocation, conditionError);
+                if (EffectConditions.IsStatusType(condition.Type)
+                    && !StatusDefinition.All.Any(status => status.Id == condition.Name))
+                    Fail(effectLocation, $"condition references unknown status '{condition.Name}'.");
+                // 命中時の効果は「命中した相手」に掛かる。条件の「対象」と食い違うので、組み合わせない。
+                if (effect.Trigger == "OnHit")
+                    Fail(effectLocation, "condition is not supported together with trigger 'OnHit'.");
+            }
             // 刻印する効果も、カードの効果と同じ規則で確かめる。
             if (effect.AugmentEffect is { } engraved)
                 ValidateEffects(catalog, $"{effectLocation} effect", new[] { engraved });

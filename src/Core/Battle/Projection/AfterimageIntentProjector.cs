@@ -74,7 +74,9 @@ public static class AfterimageIntentProjector
                         || effect.ComboMin is { } comboMin
                             && projected.ComboCount < comboMin
                         || effect.MaxComboMin is { } maxComboMin
-                            && projected.MaxComboThisTurn < maxComboMin)
+                            && projected.MaxComboThisTurn < maxComboMin
+                        || !RoguelikeCardGame.Core.Battle.Engine.EffectConditionEvaluator.IsMet(
+                            projected, virtualActor, effect))
                     {
                         continue;
                     }

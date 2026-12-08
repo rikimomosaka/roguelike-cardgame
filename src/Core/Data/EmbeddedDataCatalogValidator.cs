@@ -148,6 +148,9 @@ internal static class EmbeddedDataCatalogValidator
             Fail(location, "trigger is required for every implemented relic effect.");
 
         ValidateActionForTrigger(location, effect.Action, effect.Trigger!);
+        // 効果の条件はカード（使った時・アーツ・カード自身の発動タイミング）だけが判定する。
+        if (effect.Condition is not null)
+            Fail(location, "condition is supported only by card effects.");
 
         if (effect.ChancePercent is < 0 or > 100)
             Fail(location, $"chancePercent must be between 0 and 100, got {effect.ChancePercent}.");

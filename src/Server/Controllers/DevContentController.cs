@@ -60,6 +60,7 @@ public sealed class DevContentController : ControllerBase
                 amountSources = ContentAuthoringCatalog.AmountSources,
                 eventEffectTypes = ContentAuthoringCatalog.EventEffectTypes,
                 eventConditionTypes = ContentAuthoringCatalog.EventConditionTypes,
+                effectConditionTypes = ContentAuthoringCatalog.EffectConditionTypes,
                 eventRarities = new[] { "common", "uncommon", "rare" },
                 tileKinds = Enum.GetNames<TileKind>(),
                 optionLabels = ContentAuthoringCatalog.DisplayNames,
