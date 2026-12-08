@@ -348,7 +348,7 @@
 .achievements__rarity-heading--r { color: var(--rarity-r, #6fb8ff); }
 .achievements__rarity-heading--e { color: var(--rarity-e, #c89bff); }
 .achievements__rarity-heading--l { color: var(--rarity-l, #ffd866); }
-/* レアリティの無いカード（呪い）の段。 */
+/* レアリティの無いカード（カース）の段。 */
 .achievements__rarity-heading--t { color: #b78bb0; }
 
 .achievements__rarity-count {

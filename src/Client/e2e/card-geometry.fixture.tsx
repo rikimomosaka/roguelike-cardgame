@@ -318,7 +318,7 @@ export async function mountCardGeometryFixture() {
       <Case id="type-attack"><StyledCard name="アタック" type="attack" /></Case>
       <Case id="type-skill"><StyledCard name="スキル" type="skill" /></Case>
       <Case id="type-power"><StyledCard name="アーツ" type="power" /></Case>
-      <Case id="type-curse"><StyledCard name="呪い" type="curse" poolClass="Striker" /></Case>
+      <Case id="type-curse"><StyledCard name="カース" type="curse" poolClass="Striker" /></Case>
       <Case id="type-status"><StyledCard name="状態異常" type="status" /></Case>
       <Case id="type-unit"><StyledCard name="ユニット" type="unit" /></Case>
       <Case id="combined-frame-states">

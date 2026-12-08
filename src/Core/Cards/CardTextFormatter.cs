@@ -66,7 +66,7 @@ public static class CardTextFormatter
             conditionalBody = FormatEffects(
                 effects.Where(effect => effect.MaxComboMin is not null).ToArray(),
                 context);
-            // コストの無いカード（呪いなど）は使えない。手書きの説明に頼らず、ここで文にする（2026-12-05〜）。
+            // コストの無いカード（カースなど）は使えない。手書きの説明に頼らず、ここで文にする（2026-12-05〜）。
             if (def.Cost is null)
                 mainBody = string.IsNullOrEmpty(mainBody) ? UnplayableText : $"{UnplayableText}\n{mainBody}";
         }
@@ -435,7 +435,7 @@ public static class CardTextFormatter
         CardType.Power => "アーツ",
         CardType.Unit => "ユニット",
         CardType.Status => "状態異常",
-        CardType.Curse => "呪い",
+        CardType.Curse => "カース",
         _ => cardType.ToString(),
     };
 

@@ -18,7 +18,7 @@ public static class CardKeywords
     /// <summary>霧散: ターン終了時に手札にあると除外される（待機などで手札に残る時は除外されない）。2026-12-08〜。</summary>
     public const string Ethereal = "ethereal";
 
-    /// <summary>固着: ランの間デッキから削除・変化されない（呪いなどのデメリット用）。戦闘中の除外などは可能。</summary>
+    /// <summary>固着: ランの間デッキから削除・変化されない（カースなどのデメリット用）。戦闘中の除外などは可能。</summary>
     public const string Permanent = "permanent";
 
     /// <summary>デッキのこのカードが固着（削除・変化の対象にならない）か。強化前後どちらかに付いていれば固着。</summary>

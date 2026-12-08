@@ -20,7 +20,7 @@ public static class ContentAuthoringCatalog
             ["rarities:3"] = "エピック", ["rarities:4"] = "レジェンダリー", ["rarities:5"] = "特殊",
             ["acts:1"] = "第1層", ["acts:2"] = "第2層", ["acts:3"] = "第3層",
             ["cardTypes:Attack"] = "攻撃", ["cardTypes:Skill"] = "スキル",
-            ["cardTypes:Power"] = "アーツ", ["cardTypes:Curse"] = "呪い",
+            ["cardTypes:Power"] = "アーツ", ["cardTypes:Curse"] = "カース",
             ["cardTypes:Status"] = "状態異常", ["cardTypes:Unit"] = "召喚",
             ["characterClasses:Striker"] = "ストライカー",
             ["characterClasses:Guardian"] = "ガーディアン",

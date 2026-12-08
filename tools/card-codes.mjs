@@ -187,7 +187,7 @@ function prefixLabel(prefix) {
     const tier = { W: '全ての敵が共通で使う行動', Z: '雑魚・ユニットの固有行動', F: '強敵の固有行動', B: 'ボスの固有行動' }[scope] ?? scope
     return `${who === 'X' ? '' : `階層 ${who} の`}${tier}`
   }
-  if (group === 'X') return { H: '呪い', J: '状態異常のカード', N: '持ち主の無い生成カード' }[scope] ?? scope
+  if (group === 'X') return { H: 'カース', J: '状態異常のカード', N: '持ち主の無い生成カード' }[scope] ?? scope
   const owner = who === 'X' ? CLASS_NAME[group] : (characterName.get(`${group}${who}`) ?? `${group}${who}`)
   // 基本カード（攻撃の基本・防御の基本）は全クラス共通のユニバーサル（UXD、2026-12-05〜）。
   const scopeName = scope === 'D' && who === 'X' ? (group === 'U' ? '基本（全クラス共通）' : 'クラスの基本') : SCOPE_NAME[scope] ?? scope
@@ -220,7 +220,7 @@ out.push('`node tools/card-codes.mjs` が組込データから作る。**手で�
 out.push('')
 out.push('## 枠ごとの枚数と定数')
 out.push('')
-out.push('A = アタック、S = スキル、P = アーツ、U = ユニット、H = 呪い。「差」は定数に対する過不足（+ は多い、− は足りない）。')
+out.push('A = アタック、S = スキル、P = アーツ、U = ユニット、H = カース。「差」は定数に対する過不足（+ は多い、− は足りない）。')
 out.push('')
 out.push('| 所属 | 枠 | 枚数 | 定数 | 差 |')
 out.push('|---|---|---|---|---|')

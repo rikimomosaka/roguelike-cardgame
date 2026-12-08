@@ -330,7 +330,7 @@ describe('AchievementsScreen', () => {
     window.localStorage.removeItem('achievements.filtersOpen')
   })
 
-  it('プール外には呪いとイベント限定のカードが入り、カースで呪いだけに絞れる。敵専用のカードは並ばない', async () => {
+  it('プール外にはカースとイベント限定のカードが入り、カースでカースだけに絞れる。敵専用のカードは並ばない', async () => {
     const { container } = render(<AchievementsScreen accountId="a" onBack={() => { }} />)
     fireEvent.click(await screen.findByRole('tab', { name: /^カード/ }))
     await screen.findByText('ストライク')
@@ -340,7 +340,7 @@ describe('AchievementsScreen', () => {
     const poolFilters = screen.getByRole('group', { name: 'カードのクラスで絞り込み' })
     const cells = () => container.querySelectorAll('.achievements__card-cell').length
     only(poolFilters, 'プール外')
-    // 烙印（呪い・未発見）とウィスプ召喚（イベント限定）の 2 枚。
+    // 烙印（カース・未発見）とウィスプ召喚（イベント限定）の 2 枚。
     expect(cells()).toBe(2)
     expect(screen.getByText('ウィスプ召喚')).toBeInTheDocument()
     // プール外のカードは、枠がユニバーサルでも「ユニバーサル」には入れない。

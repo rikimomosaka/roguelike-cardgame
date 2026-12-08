@@ -34,7 +34,7 @@ internal static class EnemyCardPlanner
         "attack" or "block" or "buff" or "debuff" or "heal" or "selfDamage" or "summon";
 
     /// <summary>
-    /// 相手のデッキへカードを混ぜる addCard（scope: all / side: enemy。呪いを押し付ける行動、2026-12-05〜）。
+    /// 相手のデッキへカードを混ぜる addCard（scope: all / side: enemy。カースを押し付ける行動、2026-12-05〜）。
     /// 敵が使うと、行動時にプレイヤーの山札・捨札へ入る（そのバトルの間だけ）。
     /// </summary>
     public static bool IsAddCardToOpponent(Cards.CardEffect effect) =>

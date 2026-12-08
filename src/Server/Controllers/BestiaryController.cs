@@ -158,7 +158,7 @@ public sealed class BestiaryController : ControllerBase
             EncounteredEnemyIds: Sorted(state.EncounteredEnemyIds),
             // CPU-only token cards describe an ally's private action deck and
             // belong on that character's entry, not in the collectible-card
-            // completion list. 呪いはレアリティが無い（Token）が、カードとして並べる。
+            // completion list. カースはレアリティが無い（Token）が、カードとして並べる。
             // 敵専用のカードも並べない（モンスターの画面の
             // 「カードを確認」で見られる。2026-12-05〜）。
             AllKnownCardBaseIds: _data.Cards.Values

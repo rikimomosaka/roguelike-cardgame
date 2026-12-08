@@ -1002,7 +1002,7 @@ function knownPropertiesFor(
   const add = (key: string, propertyValue: unknown) => candidates.push({ key, value: propertyValue })
 
   if (contentKind === 'cards' && isCardSpec(value, path)) {
-    // コストの無いカード（使用できない呪いなど）にも、後からコストを付けて使用可能にできる。
+    // コストの無いカード（使用できないカースなど）にも、後からコストを付けて使用可能にできる。
     if (!('cost' in value)) add('cost', 1)
     if (typeof value.cost === 'number') add('upgradedCost', value.cost)
     add('description', '')

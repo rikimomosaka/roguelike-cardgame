@@ -157,7 +157,7 @@ const rows = []
 for (const id of ids) {
   const { card, overridden } = load(id)
   const kinds = card.poolKinds ?? []
-  if (kinds.length === 0) continue // 入手プール外（敵・呪い・旧カード・生成カード）は対象外
+  if (kinds.length === 0) continue // 入手プール外（敵・カース・旧カード・生成カード）は対象外
   const spec = activeSpec(card)
   const rarity = spec.rarity
   const cost = spec.cost

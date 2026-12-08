@@ -872,7 +872,7 @@ const CARD_SORT_MODES: ReadonlyArray<{ value: CardSortMode; label: string }> = [
   { value: 'name', label: '名前順' },
   { value: 'id', label: 'ID順' },
 ]
-/** 標準の並び: 編集することの多いクラスのカード・共通カードを先に、呪いなどのプール外、最後に敵のカード。 */
+/** 標準の並び: 編集することの多いクラスのカード・共通カードを先に、カースなどのプール外、最後に敵のカード。 */
 const CARD_GROUP_ORDER = ['Striker', 'Guardian', 'Tactician', 'Enhancer', 'Universal']
 function cardGroupRank(item: DevContentSummary): number {
   if (item.id.startsWith('enemy_')) return CARD_GROUP_ORDER.length + 1

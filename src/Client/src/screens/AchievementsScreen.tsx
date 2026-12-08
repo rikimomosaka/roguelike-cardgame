@@ -34,7 +34,7 @@ import './AchievementsScreen.css'
 //   バリアントを網羅する Record 型なので 't' エントリを置いておく
 //   (ラベル名は他レア同様に大文字スネーク)。
 const RARITY_ORDER: CardRarity[] = ['c', 'r', 'e', 'l']
-// カードの一覧だけ、レアリティの無いカード（呪い）を最後の段に並べる（2026-12-05〜）。
+// カードの一覧だけ、レアリティの無いカード（カース）を最後の段に並べる（2026-12-05〜）。
 const CARD_RARITY_ORDER: CardRarity[] = [...RARITY_ORDER, 't']
 const RARITY_LABEL: Record<CardRarity, string> = {
   c: 'COMMON',
@@ -464,7 +464,7 @@ function CardsTab({ allIds, discovered, players = [] }: {
     // どの行も、全部選んである時は絞り込まない（選択肢に当てはまらないカードも落とさない）。
     const matchesType = typeFilter.size === CARD_TYPE_FILTERS.length
       || typeFilter.has(item.disp.type as CardTypeFilter)
-    // プール外（イベント限定・入手方法の無いカード・呪い）は、クラスの枠を持っていても「プール外」にだけ入れる。
+    // プール外（イベント限定・入手方法の無いカード・カース）は、クラスの枠を持っていても「プール外」にだけ入れる。
     const matchesPool = poolFilter.size === CARD_POOL_FILTERS.length
       || (item.isUnpooled
         ? poolFilter.has('unpooled')

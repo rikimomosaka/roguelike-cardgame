@@ -7,7 +7,7 @@ import type { CardCatalog, CardCatalogEntry } from '../api/catalog'
  * - 「攻撃の基本」「防御の基本」は全クラス共通のユニバーサルのカード（2026-12-05 に、クラスごとの 4 枚を 1 枚ずつにまとめた）。
  *   絵は遊ぶキャラごとに違うので、図鑑では歌言つかさ版で出す。古い記録に残った前の ID（striker_basic_attack など）も同じ 1 枚にまとめる。
  * - 基本カード（初期デッキ用）は、チェックを入れた時だけ並べる。
- * - 通常のランの報酬に出ないカード（イベント限定・入手方法の無いカード・呪い）は「プール外」。
+ * - 通常のランの報酬に出ないカード（イベント限定・入手方法の無いカード・カース）は「プール外」。
  */
 
 /** まとめて出す基本カードの絵に使うキャラ（チュートリアルの案内役）。 */
@@ -64,7 +64,7 @@ export function isBasicCard(entry: CardCatalogEntry | undefined): boolean {
   return entry?.poolKinds?.includes('Basic') ?? false
 }
 
-/** プール外（通常のランの報酬に出ず、初期デッキ用でもない）か。イベント限定・入手方法の無いカード・呪いが入る。
+/** プール外（通常のランの報酬に出ず、初期デッキ用でもない）か。イベント限定・入手方法の無いカード・カースが入る。
  *  レジェンダリー（Legend。ボス報酬に低い確率で出る）はプール外にせず、所属のクラスの中に並べる。 */
 export function isUnpooledCard(entry: CardCatalogEntry | undefined): boolean {
   if (!entry) return true
