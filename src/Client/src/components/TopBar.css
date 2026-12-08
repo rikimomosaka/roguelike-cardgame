@@ -314,7 +314,7 @@
   /* The game is rendered in the fixed 1280x720 app-stage and then scaled.
      Use that design-space height rather than the browser viewport height;
      vh/dvh made the popup taller than the map when the stage was scaled. */
-  height: calc(var(--app-stage-height, 720px) - 110px);
+  /* 高さはカードの分だけ（枚数が少ない時に大きな窓を開けない）。多い時はここまでで止めて、中を送る。 */
   max-height: calc(var(--app-stage-height, 720px) - 110px);
   min-height: 0;
   overflow: hidden;
@@ -361,6 +361,9 @@
   z-index: 0;
   display: grid;
   grid-template-columns: repeat(5, var(--card-width));
+  /* 行はカードの高さのまま上から詰める（残りの高さを行の間に配らない）。 */
+  grid-auto-rows: max-content;
+  align-content: start;
   gap: 6px;
   justify-content: start;
   font-family: var(--font-body);

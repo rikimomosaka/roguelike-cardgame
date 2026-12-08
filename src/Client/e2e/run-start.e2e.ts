@@ -64,4 +64,24 @@ test('account creation unlocks the first route after choosing an act-start relic
   expect(nextVisual.hasCurrentMarker).toBe(false)
   expect(currentVisual.borderColor).not.toBe(nextVisual.borderColor)
   await expect(page.getByLabel(/レリック \(1個\)/)).toBeVisible()
+
+  // マップのデッキ: 能力値を参照する数は「5(自身のA)」のように、今の数と括弧で出す（2026-12-08〜）。
+  await page.getByLabel(/^デッキ \([0-9]+枚\)/).click()
+  const deck = page.getByRole('dialog', { name: '現在のデッキ' })
+  await expect(deck.locator('.card-desc').filter({ hasText: /^敵単体に[0-9]+\(自身のA\)アタック。$/ }).first()).toBeVisible()
+  await expect(deck.locator('.card-desc').filter({ hasText: /^自身に[0-9]+\(自身のD\)ブロック。$/ }).first()).toBeVisible()
+  // 枚数が少ない時: 行の間を空けず、窓はカードの分だけの高さにする（2026-12-08〜）。
+  const deckLayout = await deck.evaluate((element) => {
+    const tops = [...element.querySelectorAll<HTMLElement>('.topbar__deck-item .card')].map(item => item.getBoundingClientRect())
+    const firstRow = tops[0]
+    const secondRow = tops.find(rect => rect.top > firstRow.top + 1)
+    const list = element.querySelector<HTMLElement>('.topbar__deck-list')!.getBoundingClientRect()
+    return {
+      rowGap: secondRow ? secondRow.top - firstRow.bottom : 0,
+      spaceBelowCards: list.bottom - Math.max(...tops.map(rect => rect.bottom)),
+    }
+  })
+  expect(deckLayout.rowGap).toBeLessThan(16)
+  expect(deckLayout.spaceBelowCards).toBeLessThan(24)
+  if (process.env.RCG_SHOT) await page.screenshot({ path: process.env.RCG_SHOT })
 })
