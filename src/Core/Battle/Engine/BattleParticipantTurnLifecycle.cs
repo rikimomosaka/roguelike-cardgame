@@ -98,7 +98,8 @@ internal static class BattleParticipantTurnLifecycle
     /// ターン終了時の手札の整理（root へ投影済みの参加者 1 人分）。
     /// ①手札にあるカードの「ターン終了時に手札にある時」の効果 → ②待機などで残るカードは手札に残す →
     /// ③霧散のカードは除外（除外された時の効果・特性が発動する）→ ④残りは捨札へ。
-    /// ①③は味方の手札だけ（敵の行動デッキでは発動しない）。events が null なら出来事は記録しない。
+    /// ①と、③の「除外された時」の効果・特性は味方の手札だけ。霧散の除外そのものは敵の行動デッキでも起きる
+    /// （敵が使わなかった・使えなかったカードは、次の計画の前の手札の整理で除外へ行く）。events が null なら出来事は記録しない。
     /// </summary>
     internal static BattleState SettleHandAtTurnEnd(
         BattleState projected,
@@ -136,7 +137,7 @@ internal static class BattleParticipantTurnLifecycle
             if (BattleCardRetention.ShouldRetain(
                     card, definition, latestOwner?.Phase ?? ActorPhase.None))
                 retained.Add(card);
-            else if (ownerActs
+            else if (owner is not null
                 && (definition.EffectiveKeywords(card.IsUpgraded)?.Contains(CardKeywords.Ethereal) ?? false))
                 exiled.Add(card);
             else
@@ -149,7 +150,7 @@ internal static class BattleParticipantTurnLifecycle
             DiscardPile = discard.ToImmutable(),
             ExhaustPile = exiled.Count == 0 ? projected.ExhaustPile : projected.ExhaustPile.AddRange(exiled),
         };
-        if (exiled.Count > 0)
+        if (exiled.Count > 0 && ownerActs)
         {
             var (afterExile, exileEvents) = EffectApplier.FireCardExiledTrait(
                 projected, owner!.InstanceId, exiled.Count, fired, rng, catalog, exiled);

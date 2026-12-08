@@ -163,7 +163,7 @@ const TRIGGER_JP: Record<string, string> = {
   OnSelfExiled: '除外された時',
   // このカード自身に起きた時（2026-12-08〜）。
   OnSelfDrawn: '引いた時',
-  OnSelfDiscarded: '捨てられた時',
+  OnSelfDiscarded: '効果で捨てられた時',
   OnSelfTurnEndInHand: 'ターン終了時に手札にあると',
   OnEnterShop: 'ショップ訪問時',
   OnEnterRestSite: '休憩所訪問時',

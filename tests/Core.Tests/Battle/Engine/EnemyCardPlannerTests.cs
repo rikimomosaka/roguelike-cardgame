@@ -271,6 +271,39 @@ public class EnemyCardPlannerTests
     }
 
     [Fact]
+    public void Unused_ethereal_card_left_in_the_enemy_hand_is_exiled_at_the_next_planning()
+    {
+        // 霧散（2026-12-08〜）: 敵が使わなかった（使えなかった）カードも、手札の整理で除外へ行く。
+        var heavy = Card("e_heavy", 5, new CardEffect("block", EffectScope.Self, null, 9)) with
+        {
+            Keywords = new[] { CardKeywords.Ethereal },
+        };
+        var catalog = BattleFixtures.MinimalCatalog(
+            cards: new[] { BattleFixtures.Strike(), BattleFixtures.Defend(), Strike, Guard, Rage, Think, heavy },
+            enemies: new[] { CardGoblin() },
+            encounters: new[]
+            {
+                new EncounterDefinition("enc_card", new EnemyPool(1, EnemyTier.Weak), new[] { EnemyId }),
+            });
+        var state = StateWithEnemyDeck();
+        var participant = Participant(state) with
+        {
+            DrawPerTurn = 0,
+            Hand = ImmutableArray.Create(
+                BattleFixtures.MakeBattleCard("e_heavy", "left_ethereal"),
+                BattleFixtures.MakeBattleCard("e_guard", "left_plain")),
+        };
+        state = state with { EnemyParticipants = ImmutableArray.Create(participant) };
+
+        var (planned, _) = EnemyCardPlanner.StartTurnAndPlan(state, Rng(), catalog);
+
+        var after = Participant(planned);
+        Assert.Contains(after.ExhaustPile, card => card.InstanceId == "left_ethereal");
+        Assert.DoesNotContain(after.DiscardPile, card => card.InstanceId == "left_ethereal");
+        Assert.Contains(after.DiscardPile, card => card.InstanceId == "left_plain");
+    }
+
+    [Fact]
     public void Battle_start_plans_and_end_turn_executes_then_replans()
     {
         var catalog = Catalog();

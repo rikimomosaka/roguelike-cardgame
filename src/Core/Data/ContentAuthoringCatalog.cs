@@ -88,7 +88,7 @@ public static class ContentAuthoringCatalog
             ["triggers:OnMapTileResolved"] = "マス解決時", ["triggers:OnCardDiscarded"] = "カード破棄時",
             ["triggers:OnCardExhausted"] = "カード除外時", ["triggers:OnSelfExiled"] = "このカードが除外された時（カード専用）",
             ["triggers:OnSelfDrawn"] = "このカードを引いた時（カード専用）",
-            ["triggers:OnSelfDiscarded"] = "このカードが捨てられた時（カード専用）",
+            ["triggers:OnSelfDiscarded"] = "このカードが効果で捨てられた時（カード専用）",
             ["triggers:OnSelfTurnEndInHand"] = "ターン終了時にこのカードが手札にある時（カード専用）",
             ["effectConditionTypes:targetHasStatus"] = "対象が状態異常を持つ",
             ["effectConditionTypes:selfHasStatus"] = "自身が状態異常を持つ",
