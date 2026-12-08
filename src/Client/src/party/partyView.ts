@@ -45,6 +45,7 @@ export function projectSnapshotToMember(snapshot: RunSnapshotDto, memberId: stri
       activeRestCompleted: member.activeRestCompleted,
       activeActStartRelicChoice: member.activeActStartRelicChoice,
       restHealPreview: member.restHealPreview,
+      heroStats: member.heroStats ?? run.heroStats,
     },
   }
 }

@@ -250,6 +250,8 @@ export type RunPartyMemberStateDto = {
   activeActStartRelicChoice: ActStartRelicChoiceDto | null
   restHealPreview: RestHealPreviewDto | null
   discardUsesSoFar: number
+  /** このメンバーの今の能力値（初期値 + レリック + イベントの補正）。 */
+  heroStats?: { attack: number; defense: number; energyPerTurn: number; drawPerTurn: number } | null
 }
 
 export type RestHealPreviewDto = {

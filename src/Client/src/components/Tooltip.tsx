@@ -9,6 +9,7 @@ import {
 } from 'react'
 import type { FocusEvent, MouseEvent, ReactNode, TouchEvent } from 'react'
 import { Card } from './Card'
+import { CardStatProvider, useCardStats, type CardStatValues } from './CardStatRefs'
 import type { CardRarity } from './Card'
 import { cardDisplay } from './cardDisplay'
 import type { CardCatalog } from '../api/catalog'
@@ -21,6 +22,8 @@ import './Tooltip.css'
 
 export type TooltipContent = {
   name: ReactNode
+  /** 説明を出した所の能力値（「5(自身のA)」の数に使う）。useTooltipTarget が入れるので、呼ぶ側は書かない。 */
+  cardStats?: CardStatValues | null
   rarity?: CardRarity
   rarityLabel?: string
   /** Optional status line rendered between the tooltip title and description. */
@@ -168,6 +171,7 @@ export function TooltipHost({ children }: { children: ReactNode }) {
     <TooltipContext.Provider value={ctx}>
       {children}
       {content ? (
+        <CardStatProvider stats={content.cardStats}>
         <div
           id={state.id ?? undefined}
           ref={tipRef}
@@ -235,6 +239,7 @@ export function TooltipHost({ children }: { children: ReactNode }) {
             </div>
           ) : null}
         </div>
+        </CardStatProvider>
       ) : null}
     </TooltipContext.Provider>
   )
@@ -329,10 +334,22 @@ if (typeof window !== 'undefined') {
   }, true)
 }
 
+/**
+ * 説明の枠は画面の一番外（TooltipHost）で描くので、出した所の能力値を説明に持たせて渡す。
+ */
+function useContentWithCardStats(content: TooltipContent | null): TooltipContent | null {
+  const stats = useCardStats()
+  return useMemo(
+    () => (content && stats && content.cardStats === undefined ? { ...content, cardStats: stats } : content),
+    [content, stats],
+  )
+}
+
 // The hook must share TooltipContext's private instance with TooltipHost.
 // eslint-disable-next-line react-refresh/only-export-components
-export function useTooltipTarget(content: TooltipContent | null) {
+export function useTooltipTarget(rawContent: TooltipContent | null) {
   const ctx = useContext(TooltipContext)
+  const content = useContentWithCardStats(rawContent)
   const tooltipId = useId()
   const showingRef = useRef(false)
   // Why: hover 中に content が動的に変わった (例: 右クリック長押しで強化版に
@@ -693,7 +710,8 @@ export function computePlacement(
  * 外れた（アンマウントされた）時は消す。
  */
 // eslint-disable-next-line react-refresh/only-export-components
-export function useCursorTooltip(content: TooltipContent | null) {
+export function useCursorTooltip(rawContent: TooltipContent | null) {
+  const content = useContentWithCardStats(rawContent)
   const ctx = useContext(TooltipContext)
   const tooltipId = useId()
   useEffect(() => () => ctx?.hide(), [ctx])

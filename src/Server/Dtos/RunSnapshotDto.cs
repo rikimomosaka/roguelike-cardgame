@@ -120,7 +120,11 @@ public sealed record RunPartyMemberStateDto(
     bool ActiveRestCompleted,
     ActStartRelicChoiceDto? ActiveActStartRelicChoice,
     RestHealPreviewDto? RestHealPreview,
-    int DiscardUsesSoFar);
+    int DiscardUsesSoFar)
+{
+    /// <summary>このメンバーの今の能力値（初期値 + レリック + イベントの補正）。カードの「5(自身のA)」の数に使う。</summary>
+    public HeroStatsDto? HeroStats { get; init; }
+}
 
 public sealed record RestHealPreviewDto(
     int CurrentHpBefore,
@@ -261,7 +265,10 @@ public static class RunSnapshotDtoMapper
                 ? null
                 : new ActStartRelicChoiceDto(member.ActiveActStartRelicChoice.RelicIds),
             ToRestHealPreviewDto(memberView, data),
-            member.DiscardUsesSoFar);
+            member.DiscardUsesSoFar)
+        {
+            HeroStats = ToHeroStats(memberView, data),
+        };
 
     private static RewardStateDto? ToRewardDto(RunState state, DataCatalog data)
     {

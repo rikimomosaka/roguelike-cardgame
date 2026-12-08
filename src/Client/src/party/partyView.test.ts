@@ -71,7 +71,11 @@ describe('partyView', () => {
   })
 
   it('ほかのメンバーを見る時は、その人のデッキ・HP・報酬などを直下に写す（マップなど共有の物はそのまま）', () => {
-    const trio = snapshot([member(0), member(1, { activeReward: reward as never }), member(2)])
+    const trio = snapshot([
+      member(0),
+      member(1, { activeReward: reward as never, heroStats: { attack: 7, defense: 3, energyPerTurn: 3, drawPerTurn: 5 } }),
+      member(2),
+    ])
 
     const view = projectSnapshotToMember(trio, 'player:1')
 
@@ -80,6 +84,7 @@ describe('partyView', () => {
     expect(view.run.gold).toBe(101)
     expect(view.run.deck).toEqual([{ id: 'card_1', upgraded: false }])
     expect(view.run.relics).toEqual(['relic_1'])
+    expect(view.run.heroStats).toEqual({ attack: 7, defense: 3, energyPerTurn: 3, drawPerTurn: 5 })
     expect(view.run.activeReward).toEqual(reward)
     expect(view.run.currentNodeId).toBe(3)
     expect(view.run.partyMembers).toBe(trio.run.partyMembers)

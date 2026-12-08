@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { statusIcon } from '../presentation/assets'
+import { readStatRef, useCardStats, type CardStatValues } from './CardStatRefs'
 import './CardDesc.css'
 
 // Why: キーワード ID → 日本語表示名 + 説明文。Core 側 CardKeywords 辞書と同期。
@@ -279,7 +280,8 @@ type Props = {
 }
 
 // [N:5] / [K:wild] / [S:strength] / [T:OnTurnStart] / [V:X|手札の数] / [C:strike] / [U:wisp]
-// [R:6|up:自身の攻撃力] = 戦闘中に解決済みの能力値参照（値|上振れ下振れ:参照ラベル）
+// [V:A130|自身のA×1.3] = 能力値参照（A = 攻撃力・D = 守備力、数字は倍率 %）。能力値が分かる所は「7(自身のA×1.3)」、分からない所は括弧だけ
+// [R:6|up:自身のA] = 戦闘中に解決済みの能力値参照（値|上振れ下振れ:参照ラベル）
 // [P:calm] / [P:motion] = 位相の名前（静 = 青、動 = 赤）
 // [E:+] = 行頭に付く「刻印で付いた効果」の印（行ごと紫のフチ。印そのものは表示しない）
 const MARKER_RE = /\[(N|K|S|T|V|C|U|R|P|E):([^\]|]+)(?:\|([^\]]+))?\]/g
@@ -306,7 +308,8 @@ export function cardDescPlainText(
       case 'U': return unitNames[value] ?? value
       case 'P': return value === 'calm' ? '静' : value === 'motion' ? '動' : value
       case 'E': return ''
-      default: return value // N / V / R は値そのもの
+      case 'V': return readStatRef(value, null) ? `(${extra ?? ''})` : value
+      default: return value // N / R は値そのもの
     }
   })
 }
@@ -330,6 +333,7 @@ export function CardDesc({
   // Why: テスト固定値や JSON 由来の "\n" (2 文字 escape) も実改行として扱う。
   const normalized = text.replace(/\\n/g, '\n')
   const lines = normalized.split('\n')
+  const stats = useCardStats()
   if (!compress) {
     // 圧縮ロジックを skip。CSS の white-space: pre-wrap で自然折返し。
     return (
@@ -339,7 +343,7 @@ export function CardDesc({
             key={lineIdx}
             className={`card-desc-line-plain${isUsageLimitReachedLine(line) ? ' card-desc-line--usage-limit-reached' : ''}`}
           >
-            {renderLine(line, cardNames, unitNames, disabledKeywords, renderTerm, true, renderCardRef)}
+            {renderLine(line, cardNames, unitNames, disabledKeywords, renderTerm, true, renderCardRef, stats)}
             {lineIdx < lines.length - 1 ? '\n' : null}
           </span>
         ))}
@@ -389,7 +393,8 @@ function CardDescLine({
 }) {
   const wrapperRef = useRef<HTMLSpanElement>(null)
   const innerRef = useRef<HTMLSpanElement>(null)
-  const fitDependency = JSON.stringify([line, cardNames, unitNames, disabledKeywords])
+  const stats = useCardStats()
+  const fitDependency = JSON.stringify([line, cardNames, unitNames, disabledKeywords, stats])
 
   useLayoutEffect(() => {
     const wrapper = wrapperRef.current
@@ -465,7 +470,7 @@ function CardDescLine({
       className={`card-desc-line${isUsageLimitReachedLine(line) ? ' card-desc-line--usage-limit-reached' : ''}`}
     >
       <span ref={innerRef} className="card-desc-line-inner">
-        {renderLine(line, cardNames, unitNames, disabledKeywords, renderTerm)}
+        {renderLine(line, cardNames, unitNames, disabledKeywords, renderTerm, false, undefined, stats)}
       </span>
     </span>
   )
@@ -484,12 +489,13 @@ function renderLine(
   renderTerm?: (term: CardDescTerm, rendered: ReactNode, key: number) => ReactNode,
   revealStatRefs = false,
   renderCardRef?: (card: CardDescCardRef, rendered: ReactNode, key: number) => ReactNode,
+  stats: CardStatValues | null = null,
 ): ReactNode[] {
   // 刻印で付いた効果の行: 印を外して、行ごと刻印の色（紫のフチ）で描く。
   if (line.startsWith(ENGRAVED_LINE_PREFIX)) {
     return [
       <span key="engraved" className="card-desc-engraved">
-        {renderLine(line.slice(ENGRAVED_LINE_PREFIX.length), cardNames, unitNames, disabledKeywords, renderTerm, revealStatRefs, renderCardRef)}
+        {renderLine(line.slice(ENGRAVED_LINE_PREFIX.length), cardNames, unitNames, disabledKeywords, renderTerm, revealStatRefs, renderCardRef, stats)}
       </span>,
     ]
   }
@@ -501,7 +507,7 @@ function renderLine(
     const idx = m.index ?? 0
     if (idx > lastIndex) parts.push(line.slice(lastIndex, idx))
     const [, kind, value, extra] = m
-    parts.push(renderMarker(kind, value, extra, cardNames, unitNames, disabledKeywords, key++, renderTerm, revealStatRefs, renderCardRef))
+    parts.push(renderMarker(kind, value, extra, cardNames, unitNames, disabledKeywords, key++, renderTerm, revealStatRefs, renderCardRef, stats))
     lastIndex = idx + m[0].length
   }
   if (lastIndex < line.length) parts.push(line.slice(lastIndex))
@@ -519,6 +525,7 @@ function renderMarker(
   renderTerm?: (term: CardDescTerm, rendered: ReactNode, key: number) => ReactNode,
   revealStatRefs = false,
   renderCardRef?: (card: CardDescCardRef, rendered: ReactNode, key: number) => ReactNode,
+  stats: CardStatValues | null = null,
 ): ReactNode {
   switch (kind) {
     case 'N': {
@@ -595,6 +602,15 @@ function renderMarker(
     }
     case 'V': {
       const label = extra ?? '?'
+      // 能力値参照（A = 攻撃力・D = 守備力）: 「(自身のA)」。能力値が分かる所では「5(自身のA)」。
+      const statRef = readStatRef(value, stats)
+      if (statRef) {
+        return (
+          <span key={key} className="card-desc-var" data-stat-ref={label}>
+            {statRef.amount !== null ? <span className="card-desc-num">{statRef.amount}</span> : null}({label})
+          </span>
+        )
+      }
       return (
         <span key={key} className="card-desc-var">
           {value}(Xは{label})
@@ -603,13 +619,13 @@ function renderMarker(
     }
     case 'R': {
       // 能力値参照。カード面（圧縮表示）は具体値、ポップアップ等の展開表示では
-      // 「X(Xは自身の攻撃力)」として参照元を示し、固定値カードと見分けられるようにする。
+      // 「5(自身のA)」として参照元を示し、固定値カードと見分けられるようにする。
       const raw = extra ?? ''
       const separator = raw.indexOf(':')
       const modifier = separator >= 0 ? raw.slice(0, separator) : ''
       const label = separator >= 0 ? raw.slice(separator + 1) : raw
       if (revealStatRefs) {
-        // 展開表示（ポップアップ）では代入後の値と参照元を並べる: 「5(自身の攻撃力)」。
+        // 展開表示（ポップアップ）では代入後の値と参照元を並べる: 「5(自身のA)」。
         return (
           <span key={key} className="card-desc-var" data-stat-ref={label}>
             <span className="card-desc-num">{value}</span>({label})

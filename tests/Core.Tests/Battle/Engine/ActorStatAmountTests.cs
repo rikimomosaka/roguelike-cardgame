@@ -76,13 +76,29 @@ public class ActorStatAmountTests
         var known = CardTextFormatter.Format(card, upgraded: false,
             new CardActorContext(Strength: 2, Weak: 0, Dexterity: 0) { AttackPower = 6 });
 
-        Assert.Contains("[V:X|自身の攻撃力×1.5]", unknown);
+        Assert.Contains("[V:A150|自身のA×1.5]", unknown);
         // 値（floor(6 * 1.5) + 筋力2）と、ポップアップで示す参照元ラベルを両方持つ。
-        Assert.Contains("[R:11|up:自身の攻撃力×1.5]", known);
+        Assert.Contains("[R:11|up:自身のA×1.5]", known);
 
         var noModifier = CardTextFormatter.Format(card, upgraded: false,
             new CardActorContext(Strength: 0, Weak: 0, Dexterity: 0) { AttackPower = 6 });
-        Assert.Contains("[R:9|:自身の攻撃力×1.5]", noModifier);
+        Assert.Contains("[R:9|:自身のA×1.5]", noModifier);
+    }
+
+    [Fact]
+    public void Unresolved_stat_references_are_written_with_A_and_D()
+    {
+        // 使用者が分からない場面: 「(自身のA)」「(自身のD×1.3)」。印の値は「文字 + 倍率(%)」で、画面が能力値から数を出せる。
+        string Text(string source, int? percent) => CardTextFormatter.FormatEffects(new[]
+        {
+            new CardEffect("block", EffectScope.Self, null, 0, AmountSource: source, AmountScalePercent: percent),
+        });
+
+        Assert.Contains("[V:A100|自身のA]", Text("selfAttack", null));
+        Assert.Contains("[V:D100|自身のD]", Text("selfDefense", null));
+        Assert.Contains("[V:D130|自身のD×1.3]", Text("selfDefense", 130));
+        // 除外の数は戦闘の外では分からないので、倍率を付けない（画面は括弧だけ出す）。
+        Assert.Contains("[V:A|自身のA×除外の数]", Text("selfAttackTimesExhaustCount", null));
     }
 
     [Fact]

@@ -11,6 +11,7 @@ import { useTooltipTarget } from '../components/Tooltip'
 import { useCardCatalog, usePotionCatalog } from '../hooks/useCardCatalog'
 import { useRelicCatalog } from '../hooks/useRelicCatalog'
 import { CardArtHeroProvider } from '../components/CardArtOwner'
+import { CardStatProvider } from '../components/CardStatRefs'
 import { portraitHd, potionIcon } from '../presentation/assets'
 import { DEFAULT_CHARACTER_PORTRAIT, resolveCharacterPortrait } from '../presentation/playableCharacterVisuals'
 import './MemberInfo.css'
@@ -100,6 +101,7 @@ export function MemberInfo({ member, seatName, characterName, color, isSelf, hp,
         <h3>デッキ ({member.deck.length}枚)</h3>
         {sortedDeck.length === 0 ? <p className="member-info__empty">デッキは空です</p> : (
           <CardArtHeroProvider heroId={member.characterId}>
+          <CardStatProvider stats={member.heroStats}>
             <ul className="member-info__deck" aria-label={`デッキ (${member.deck.length}枚)`}>
               {sortedDeck.map((card, i) => {
                 const disp = cardDisplay(card.id, catalog, names[card.id] ?? card.id, card)
@@ -120,6 +122,7 @@ export function MemberInfo({ member, seatName, characterName, color, isSelf, hp,
                 )
               })}
             </ul>
+          </CardStatProvider>
           </CardArtHeroProvider>
         )}
       </section>

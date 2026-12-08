@@ -50,9 +50,9 @@ public class CatalogControllerTests : IClassFixture<TempDataFactory>
         var body = await res.Content.ReadFromJsonAsync<JsonElement>();
         Assert.True(body.TryGetProperty("universal_basic_attack", out var strike));
         // 攻撃の基本は使用者の攻撃力を参照する（戦闘外は使用者不明のため変数表示）。
-        Assert.Equal("敵単体に[V:X|自身の攻撃力]アタック。", strike.GetProperty("description").GetString());
+        Assert.Equal("敵単体に[V:A100|自身のA]アタック。", strike.GetProperty("description").GetString());
         // upgraded: 攻撃力の 1.5 倍
-        Assert.Equal("敵単体に[V:X|自身の攻撃力×1.3]アタック。", strike.GetProperty("upgradedDescription").GetString());
+        Assert.Equal("敵単体に[V:A130|自身のA×1.3]アタック。", strike.GetProperty("upgradedDescription").GetString());
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public class CatalogControllerTests : IClassFixture<TempDataFactory>
         res.EnsureSuccessStatusCode();
         var body = await res.Content.ReadFromJsonAsync<JsonElement>();
         Assert.True(body.TryGetProperty("universal_basic_defense", out var defend));
-        Assert.Equal("自身に[V:X|自身の守備力]ブロック。", defend.GetProperty("description").GetString());
+        Assert.Equal("自身に[V:D100|自身のD]ブロック。", defend.GetProperty("description").GetString());
     }
 
     [Fact]

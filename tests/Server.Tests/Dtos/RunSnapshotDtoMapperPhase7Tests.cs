@@ -46,6 +46,28 @@ public class RunSnapshotDtoMapperPhase7Tests
     }
 
     [Fact]
+    public void Each_party_member_carries_its_own_hero_stats()
+    {
+        // マップでカードの「5(自身のA)」を出すのに使う。メンバーごとの能力値（初期値 + 補正）。
+        var cat = EmbeddedDataLoader.LoadCatalog();
+        var s = FreshDefault(cat) with { StatBonuses = new RunStatBonuses(Attack: 2, Defense: 1, Energy: 0, Draw: 0) };
+        var map = new DungeonMap(
+            StartNodeId: s.CurrentNodeId,
+            BossNodeId: s.CurrentNodeId + 100,
+            Nodes: ImmutableArray.Create(new MapNode(
+                Id: s.CurrentNodeId, Row: 0, Column: 0,
+                Kind: TileKind.Start,
+                OutgoingNodeIds: ImmutableArray<int>.Empty)));
+
+        var dto = RunSnapshotDtoMapper.From(s, map, cat);
+
+        var member = Assert.Single(dto.Run.PartyMembers);
+        Assert.NotNull(dto.Run.HeroStats);
+        Assert.Equal(dto.Run.HeroStats, member.HeroStats);
+        Assert.Equal(cat.Characters[s.CharacterId].Attack + 2, member.HeroStats!.Attack);
+    }
+
+    [Fact]
     public void Maps_authoritative_rest_heal_preview_with_relic_bonus()
     {
         var cat = EmbeddedDataLoader.LoadCatalog();

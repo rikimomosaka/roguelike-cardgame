@@ -742,7 +742,7 @@ public static class CardTextFormatter
             if (stat is { } statValue)
             {
                 // [R:値|修飾:参照ラベル]。カード面は値（上振れ/下振れ色付き）、
-                // ポップアップでは「X(Xは参照ラベル)」と表示し、固定値カードと見分けられるようにする。
+                // ポップアップでは「値(参照ラベル)」（例: 5(自身のA)）と表示し、固定値カードと見分けられるようにする。
                 var resolved = e with
                 {
                     Amount = Battle.Engine.AmountSourceEvaluator.Scale(statValue, e.AmountScalePercent),
@@ -754,6 +754,15 @@ public static class CardTextFormatter
                     ? "up"
                     : adjustedStat < resolved.Amount ? "down" : "";
                 return $"[R:{adjustedStat}|{statModifier}:{label}]";
+            }
+            // 能力値参照で使用者が分からない場面（図鑑・マップ）: 「(自身のA)」。
+            // 印の値は「A / D + 倍率(%)」。画面は能力値が分かれば「5(自身のA)」と数も出す。
+            // 除外の数のように戦闘の外で決まらないものは倍率を付けない（括弧だけ出す）。
+            switch (e.AmountSource)
+            {
+                case "selfAttack": return $"[V:A{e.AmountScalePercent ?? 100}|{label}]";
+                case "selfDefense": return $"[V:D{e.AmountScalePercent ?? 100}|{label}]";
+                case "selfAttackTimesExhaustCount": return $"[V:A|{label}]";
             }
             // 1 個目変数は X (将来 Y/Z 採番予定。本フェーズでは X 固定)
             return $"[V:X|{label}]";
@@ -801,9 +810,9 @@ public static class CardTextFormatter
         "maxComboThisTurn" => "このターンの最大コンボ",
         "energy" => "現在のエナジー",
         "powerCardCount" => "パワーカード枚数",
-        "selfAttack" => "自身の攻撃力",
-        "selfDefense" => "自身の守備力",
-        "selfAttackTimesExhaustCount" => "自身の攻撃力×除外の数",
+        "selfAttack" => "自身のA",
+        "selfDefense" => "自身のD",
+        "selfAttackTimesExhaustCount" => "自身のA×除外の数",
         "currentCost" => "対象カードの現在コスト",
         _ => src,
     };

@@ -3,6 +3,7 @@ import { setActiveRunMember } from '../api/client'
 import { fetchCharacterCatalog, peekCharacterCatalog } from '../api/catalog'
 import type { CharacterCatalog } from '../api/catalog'
 import { CardArtHeroProvider } from '../components/CardArtOwner'
+import { CardStatProvider } from '../components/CardStatRefs'
 import { PartyBar } from '../party/PartyBar'
 import { useRoom } from '../room/RoomContext'
 import { TapPins } from '../room/TapPins'
@@ -1208,6 +1209,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   ) : null
   return (
       <CardArtHeroProvider heroId={snap.run.characterId}>
+      <CardStatProvider stats={snap.run.heroStats}>
       <main className="map-screen">
         {battleShutter}
         {isParty && roomRun && (
@@ -1683,6 +1685,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
         )}
         </div>
       </main>
+      </CardStatProvider>
       </CardArtHeroProvider>
   )
 }

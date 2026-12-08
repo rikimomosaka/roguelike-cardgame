@@ -1162,7 +1162,7 @@ public class BattleStateDtoMapperTests : IClassFixture<TempDataFactory>
 
             var strike = allCards.FirstOrDefault(c => c.CardDefinitionId == "universal_basic_attack");
             Assert.NotNull(strike);
-            Assert.Equal("敵単体に[R:5|:自身の攻撃力]アタック。", strike!.AdjustedDescription);
+            Assert.Equal("敵単体に[R:5|:自身のA]アタック。", strike!.AdjustedDescription);
             // 待機等を持たない札はターン終了で手札に残らない（ドロー演出の引き直し判定用）。
             Assert.False(strike.RetainsAtTurnEnd);
         }
@@ -1198,7 +1198,7 @@ public class BattleStateDtoMapperTests : IClassFixture<TempDataFactory>
             Assert.NotNull(strike);
             // 6 + 2 = 8、base 6 と異なるので up 修飾。
             // Phase 10.5.M6.4: 数字 marker 前後 space 全削除
-            Assert.Equal("敵単体に[R:7|up:自身の攻撃力]アタック。", strike!.AdjustedDescription);
+            Assert.Equal("敵単体に[R:7|up:自身のA]アタック。", strike!.AdjustedDescription);
         }
         finally
         {
@@ -1229,7 +1229,7 @@ public class BattleStateDtoMapperTests : IClassFixture<TempDataFactory>
             Assert.NotNull(strike);
             // 6 * 0.75 = 4.5 → floor 4、base 6 と異なるので down 修飾。
             // Phase 10.5.M6.4: 数字 marker 前後 space 全削除
-            Assert.Equal("敵単体に[R:3|down:自身の攻撃力]アタック。", strike!.AdjustedDescription);
+            Assert.Equal("敵単体に[R:3|down:自身のA]アタック。", strike!.AdjustedDescription);
         }
         finally
         {
@@ -1259,7 +1259,7 @@ public class BattleStateDtoMapperTests : IClassFixture<TempDataFactory>
             var defend = allCards.FirstOrDefault(c => c.CardDefinitionId == "universal_basic_defense");
             Assert.NotNull(defend);
             // dexterity=3 で 5 + 3 = 8、base 5 と異なるので up 修飾。
-            Assert.Contains("|up:自身の守備力]", defend!.AdjustedDescription);
+            Assert.Contains("|up:自身のD]", defend!.AdjustedDescription);
         }
         finally
         {
@@ -1559,7 +1559,7 @@ public class BattleStateDtoMapperTests : IClassFixture<TempDataFactory>
             var strike = allCards.FirstOrDefault(c => c.CardDefinitionId == "universal_basic_attack");
             Assert.NotNull(strike);
             Assert.NotNull(strike!.AdjustedUpgradedDescription);
-            Assert.Equal("敵単体に[R:7|:自身の攻撃力×1.3]アタック。", strike.AdjustedUpgradedDescription);
+            Assert.Equal("敵単体に[R:7|:自身のA×1.3]アタック。", strike.AdjustedUpgradedDescription);
         }
         finally
         {
