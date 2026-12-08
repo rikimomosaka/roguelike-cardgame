@@ -54,7 +54,7 @@
 | 転息 <br><small>striker_shion_breath_shift</small> | 報酬・コモン（striker_shion専用） | スキル | 1 | ブロック6 | 7 / 7 | +0% | 位相を反転 | ×1.33 |
 | 双気掌 <br><small>striker_shion_twin_qi_palm</small> | 報酬・コモン（striker_shion専用） | アタック | 1 | 単体3×2 | 6.7 / 7 | -5% | 位相を反転 | ×1.33 |
 | 備えの型 <br><small>striker_common_guard_form</small> | 報酬・コモン | スキル | 2 | ブロック 守備力×1 | 7 / 14 | -50% ▲ | 自身に守勢1 | ×1.50 |
-| 墓標 <br><small>striker_cain_ext_gravestone</small> | 報酬・レア | スキル | 1 | ブロック5 | 5.8 / 8.8 | -33% ▲ | ブロック（exhaustPileCount 参照） | ×1.60 |
+| 墓標† <br><small>striker_cain_ext_gravestone</small> | 報酬・レア | スキル | 1 | 2枚引く、喪失 | 4 / 8.8 | -54% ▲ | キーワード sacrifice | ×1.75 |
 | 怨念の鎖 <br><small>striker_cain_grudge_chains</small> | 報酬・レア（striker_cain専用） | スキル | 1 | 喪失 | -2 / 8.8 | -123% ▲ | カード追加（curse_severance） | — |
 | 連座 <br><small>striker_cain_joint_guilt</small> | 報酬・レア（striker_cain専用） | アタック | 1 | 単体6×2 | 13.3 / 8.8 | +52% ▲ | キーワード sacrifice | ×1.33 |
 | 静動の理 <br><small>striker_phase_principle</small> | 報酬・レア | スキル | 1 | — | 0 / 8.8 | -100% ▲ | 位相を反転、手札のAttack1枚に双究 | — |
@@ -216,7 +216,7 @@
 
 | クラス | 0 コスト | 1 コスト | 2 コスト | 3 コスト | 4 以上 |
 |---|---|---|---|---|---|
-| ストライカー | 1 | 14 | 4 | 1 | 0 |
+| ストライカー | 1 | 13 | 4 | 1 | 0 |
 | ガーディアン | 3 | 5 | 2 | 1 | 0 |
 | タクティシャン | 0 | 1 | 3 | 1 | 0 |
 | エンハンサー | 2 | 2 | 1 | 0 | 0 |

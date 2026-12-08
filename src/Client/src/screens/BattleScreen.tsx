@@ -858,7 +858,7 @@ type SlotProps = {
   aura?: { id: number; kind: SlotAuraKind } | null
 }
 
-/** curse = カース「断絶」でコンボゲージを減らされた時（と、現在コンボを 0 に戻された時）の、紫と黒の呪い。 */
+/** curse = カース「断絶」で現在コンボが 0 に戻された時の、紫と黒の呪い。 */
 const NO_SPAWN_HIDDEN: ReadonlySet<string> = new Set()
 
 type SlotAuraKind = 'buff' | 'debuff' | 'block' | 'heal' | 'poison' | 'burn' | 'curse'
@@ -3813,10 +3813,9 @@ function BattleScreenInner({
             liveComboGauge[key] = clampComboGauge(before + (ev.amount ?? 0))
             setComboGaugeOverlay({ ...liveComboGauge })
           }
-          // 効果でゲージを減らされた（カース「断絶」など）: 頭上に減った数を出し、紫と黒の呪いが体にまとわり付く。
+          // 効果でゲージを減らされた（カース「断絶」を使った時など）: 頭上に減った数を出す。
           if ((ev.amount ?? 0) < 0 && ev.note?.includes(';drained') && gaugeActorId) {
             pushCombatFeedback(gaugeActorId, 'debuff', `ゲージ${ev.amount}`)
-            showSlotAura(gaugeActorId, 'curse')
           }
         }
 

@@ -16,7 +16,12 @@
           {
             "action": "gainComboGauge",
             "scope": "self",
-            "amount": -1,
+            "amount": -1
+          },
+          {
+            "action": "resetCombo",
+            "scope": "self",
+            "amount": 0,
             "trigger": "OnSelfExiled"
           }
         ],

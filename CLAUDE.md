@@ -102,7 +102,7 @@ roguelike-cardgame/
 - **キャラクター・カードの現行一覧**: [docs/current-characters-and-class-cards.md](docs/current-characters-and-class-cards.md)（組込データから作成）。
   キーワード能力（乗勢・終撃・再演・伏策など）は [docs/current-class-card-abilities-spec.md](docs/current-class-card-abilities-spec.md)。
 - **断絶鎌魔カイン**（`striker_cain`、3 人目のストライカー、2026-12-06 実装）: 特性「現在コンボが 0 の時、手札のコスト −1。カードが除外された時、コンボゲージ +1」。
-  キーワード「代償」（手札をランダムに 1 枚除外。カースがあればそれから。手札がそれ 1 枚ならデメリットなし。`sacrifice` を N 個並べると「代償N」= N 枚除外）、カース「断絶」（コスト 1・喪失・除外された時にコンボゲージ −1。使っても、代償などで除外されても発動。2026-12-08 に弱めた。前はコスト 2・1 枚引く・現在コンボを 0 にする）、奥義はバフ「執行」（ある間、除外の枚数だけ攻勢が上がる。ターン終了時に 1 減る）、除外の数で伸びるフィニッシュ札（初期デッキと各レアリティに置く）。
+  キーワード「代償」（手札をランダムに 1 枚除外。カースがあればそれから。手札がそれ 1 枚ならデメリットなし。`sacrifice` を N 個並べると「代償N」= N 枚除外）、カース「断絶」（コスト 1・使った時にコンボゲージ −1・喪失・除外された時に現在コンボを 0 にする。除外の効果は、使っても、代償などで除外されても発動。2026-12-08 に弱めた。前はコスト 2・使った時に 1 枚引く）、奥義はバフ「執行」（ある間、除外の枚数だけ攻勢が上がる。ターン終了時に 1 減る）、除外の数で伸びるフィニッシュ札（初期デッキと各レアリティに置く）。
   「断絶」を加える先: 山札・捨札はデメリット、手札はコンボの部品（強い札向け）。除外・山札の一番上へ加える札は作らない（2026-12-06 決定）。
   一覧は [docs/current-characters-and-class-cards.md](docs/current-characters-and-class-cards.md)、代償などの決まりは [docs/current-class-card-abilities-spec.md](docs/current-class-card-abilities-spec.md)、絵の作り方は [docs/art/characters/striker_cain.md](docs/art/characters/striker_cain.md)。
   カードの数値・能力値は仮（試遊で調整）。カードの絵は 2026-12-06 に PixelLab で作り直した。モーションは全部 PixelLab 製（防御・詠唱・被弾は 2026-12-06 に、行き先の姿を先に描く方法で大きく動くよう作り直した）。正式名称は「カース」（「呪い」と書かない）。
