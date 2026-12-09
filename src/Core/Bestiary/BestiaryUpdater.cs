@@ -15,7 +15,13 @@ public static class BestiaryUpdater
             DiscoveredCardBaseIds: Union(current.DiscoveredCardBaseIds, record.SeenCardBaseIds),
             DiscoveredRelicIds: Union(current.DiscoveredRelicIds, record.AcquiredRelicIds),
             DiscoveredPotionIds: Union(current.DiscoveredPotionIds, record.AcquiredPotionIds),
-            EncounteredEnemyIds: Union(current.EncounteredEnemyIds, record.EncounteredEnemyIds));
+            EncounteredEnemyIds: Union(current.EncounteredEnemyIds, record.EncounteredEnemyIds))
+        {
+            SummonCollection = (current.SummonCollection.IsDefault
+                    ? ImmutableArray<string>.Empty : current.SummonCollection)
+                .AddRange(record.BroughtBackSummonCardIds.IsDefault
+                    ? ImmutableArray<string>.Empty : record.BroughtBackSummonCardIds),
+        };
     }
 
     private static ImmutableHashSet<string> Union(ImmutableHashSet<string> current, ImmutableArray<string> incoming)

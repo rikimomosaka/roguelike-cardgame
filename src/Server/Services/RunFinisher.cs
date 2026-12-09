@@ -51,14 +51,15 @@ public sealed class RunFinisher
         string runKey, Room? room, string actorAccountId, RunState finished, DungeonMap map, RunProgress outcome,
         CancellationToken ct, string closeReason = "finished")
     {
+        // 持ち帰るサモンカード: ルームは自分の席のキャラの分だけ、ほかは全員の分（1 人で動かしているため）。
         var accounts = room is null
-            ? new[] { actorAccountId }
-            : room.Seats.Select(seat => seat.AccountId).ToArray();
+            ? new[] { (AccountId: actorAccountId, MemberId: (string?)null) }
+            : room.Seats.Select(seat => (seat.AccountId, MemberId: (string?)seat.MemberId)).ToArray();
 
         RunHistoryRecord? mine = null;
-        foreach (string account in accounts)
+        foreach (var (account, memberId) in accounts)
         {
-            var record = RunHistoryBuilder.From(account, finished, map, outcome);
+            var record = RunHistoryBuilder.From(account, finished, map, outcome, memberId);
             record = await _history.AppendAsync(account, record, ct);
             await _bestiary.MergeAsync(account, record, ct);
             if (mine is null || string.Equals(account, actorAccountId, StringComparison.OrdinalIgnoreCase))

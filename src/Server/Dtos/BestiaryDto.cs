@@ -13,7 +13,9 @@ public sealed record BestiaryDto(
     IReadOnlyList<string> AllKnownPotionIds,
     IReadOnlyList<string> AllKnownEnemyIds,
     IReadOnlyList<BestiaryCharacterDto> PlayerCharacters,
-    IReadOnlyList<BestiaryCharacterDto> AllyCharacters);
+    IReadOnlyList<BestiaryCharacterDto> AllyCharacters,
+    // ランから持ち帰ったサモンカード（手に入れた順。同じ物も 1 枚ずつ）。
+    IReadOnlyList<string>? SummonCollection = null);
 
 /// <summary>
 /// 実績画面のキャラクター図鑑用の最小表示情報。

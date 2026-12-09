@@ -25,4 +25,6 @@ public sealed record RunResultDto(
     IReadOnlyList<string> AcquiredRelicIds,
     IReadOnlyList<string> AcquiredPotionIds,
     IReadOnlyList<string> EncounteredEnemyIds,
-    IReadOnlyList<RunResultJourneyEntryDto> JourneyLog);
+    IReadOnlyList<RunResultJourneyEntryDto> JourneyLog,
+    // このランから持ち帰ったサモンカード（クリア・途中帰還の時だけ。HP は満タン）。
+    IReadOnlyList<string>? BroughtBackSummonCardIds = null);

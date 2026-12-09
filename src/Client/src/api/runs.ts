@@ -54,6 +54,14 @@ export async function abandonRun(accountId: string, elapsedSeconds: number): Pro
   })
 }
 
+/** 層をクリアした所で帰る（途中帰還）。ランはそこで終わり、サモンカードを持ち帰る。 */
+export async function returnHome(accountId: string, elapsedSeconds: number): Promise<RunResultDto> {
+  return await apiRequest<RunResultDto>('POST', '/runs/current/return-home', {
+    accountId,
+    body: { elapsedSeconds },
+  })
+}
+
 export async function heartbeat(accountId: string, elapsedSeconds: number): Promise<void> {
   await apiRequest<void>('POST', '/runs/current/heartbeat', {
     accountId,

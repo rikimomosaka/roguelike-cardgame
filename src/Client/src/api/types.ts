@@ -97,7 +97,8 @@ export type TileKind =
   | 'Unknown'
   | 'Boss'
 
-export type RunProgress = 'InProgress' | 'Cleared' | 'GameOver' | 'Abandoned'
+// Returned = 層をクリアした所で帰った（途中帰還）。
+export type RunProgress = 'InProgress' | 'Cleared' | 'GameOver' | 'Abandoned' | 'Returned'
 
 export type BattleOutcome = 'Pending' | 'Victory'
 export type CardRewardStatus = 'Pending' | 'Claimed' | 'Skipped'
@@ -170,6 +171,8 @@ export type RunResultDto = {
   acquiredPotionIds: string[]
   encounteredEnemyIds: string[]
   journeyLog: RunResultJourneyEntryDto[]
+  /** このランから持ち帰ったサモンカード（クリア・途中帰還の時だけ）。古い記録には無い。 */
+  broughtBackSummonCardIds?: string[]
 }
 
 export type RunHistoryDto = RunResultDto[]
@@ -298,6 +301,8 @@ export type BestiaryDto = {
   allKnownEnemyIds: string[]
   playerCharacters: BestiaryCharacterDto[]
   allyCharacters: BestiaryCharacterDto[]
+  /** ランから持ち帰ったサモンカード（手に入れた順。同じ物も 1 枚ずつ）。古いサーバーでは無い。 */
+  summonCollection?: string[]
 }
 
 export type BestiaryCharacterDto = {

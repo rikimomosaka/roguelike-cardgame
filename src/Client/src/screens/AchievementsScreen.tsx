@@ -161,7 +161,7 @@ function BackButton({ onBack }: { onBack: () => void }) {
 }
 
 
-type Tab = 'characters' | 'cards' | 'relics' | 'potions' | 'enemies' | 'history'
+type Tab = 'characters' | 'cards' | 'relics' | 'potions' | 'enemies' | 'collection' | 'history'
 
 type Props = {
   accountId: string
@@ -219,6 +219,7 @@ export function AchievementsScreen({ accountId, onBack }: Props) {
     relics: { found: bestiary.discoveredRelicIds.length, total: bestiary.allKnownRelicIds.length },
     potions: { found: bestiary.discoveredPotionIds.length, total: bestiary.allKnownPotionIds.length },
     enemies: { found: bestiary.encounteredEnemyIds.length, total: bestiary.allKnownEnemyIds.length },
+    collection: bestiary.summonCollection?.length ?? 0,
     history: history.length,
   }
 
@@ -243,6 +244,8 @@ export function AchievementsScreen({ accountId, onBack }: Props) {
             active={tab === 'potions'} onClick={() => setTab('potions')} />
           <TabButton label="モンスター" count={`${counts.enemies.found} / ${counts.enemies.total}`}
             active={tab === 'enemies'} onClick={() => setTab('enemies')} />
+          <TabButton label="コレクション" count={`${counts.collection}`}
+            active={tab === 'collection'} onClick={() => setTab('collection')} />
           <TabButton label="履歴" count={`${counts.history}`}
             active={tab === 'history'} onClick={() => setTab('history')} />
         </div>
@@ -276,6 +279,7 @@ export function AchievementsScreen({ accountId, onBack }: Props) {
               allIds={bestiary.allKnownEnemyIds}
               discovered={new Set(bestiary.encounteredEnemyIds)} />
           )}
+          {tab === 'collection' && <CollectionTab cardIds={bestiary.summonCollection ?? []} />}
           {tab === 'history' && <HistoryList history={history} />}
         </section>
       </div>
@@ -595,6 +599,41 @@ function CardsTab({ allIds, discovered, players = [] }: {
 }
 
 // 並べるのは操作キャラだけ（味方専用のキャラは作らない方針。呼び出す相手はモンスターのタブで見る。2026-12-05〜）。
+/* ------------------------------------------------------------------
+   Collection tab — ランから持ち帰ったサモンカード（手に入れた順。同じ物も 1 枚ずつ）。
+   ------------------------------------------------------------------ */
+function CollectionTab({ cardIds }: { cardIds: string[] }) {
+  const { catalog: cardCatalog } = useCardCatalog()
+  return (
+    <div className="achievements__panel">
+      <div className="achievements__panel-title-row">
+        <div className="achievements__panel-title">▸ COLLECTION</div>
+        <p className="achievements__count">{cardIds.length} 枚</p>
+      </div>
+      <div className="achievements__scroll">
+        {cardIds.length === 0 ? (
+          <p className="achievements__empty">
+            まだ持ち帰ったサモンカードはありません。層をクリアして帰還するか、ランをクリアすると、手に入れたサモンカードがここに並びます。
+          </p>
+        ) : (
+          <div className="achievements__card-grid">
+            {cardIds.map((id, index) => (
+              <ArchiveCardCell
+                key={`${id}-${index}`}
+                id={id}
+                code={null}
+                disp={cardDisplay(id, cardCatalog)}
+                isDiscovered
+                artHero={null}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function CharactersTab({ players }: {
   players: BestiaryCharacterDto[]
 }) {

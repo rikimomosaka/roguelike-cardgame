@@ -505,4 +505,55 @@ describe('RewardPopup', () => {
     fireEvent.mouseLeave(row)
     expect(screen.queryByRole('tooltip')).toBeNull()
   })
+
+  it('ボスの報酬では「帰還する」を選べて、確かめた後に帰る', async () => {
+    const handlers = baseHandlers()
+    const onReturnHome = vi.fn().mockResolvedValue(undefined)
+    render(
+      <RewardPopup
+        reward={baseReward({ isBossReward: true })}
+        potions={['', '', '']}
+        potionSlotCount={3}
+        {...handlers}
+        onReturnHome={onReturnHome}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: '帰還する' }))
+    // 押しただけでは帰らない（ランが終わるので、確かめる）。
+    expect(onReturnHome).not.toHaveBeenCalled()
+    const confirm = screen.getByRole('alertdialog', { name: '帰還の確認' })
+    expect(within(confirm).getByText(/サモンカードは持ち帰れます/)).toBeInTheDocument()
+    fireEvent.click(within(confirm).getByRole('button', { name: '帰還する' }))
+    await waitFor(() => expect(onReturnHome).toHaveBeenCalledTimes(1))
+    expect(handlers.onProceed).not.toHaveBeenCalled()
+  })
+
+  it('帰還の確認は「やめる」で閉じる。ボスの報酬でなければ「帰還する」は出ない', () => {
+    const handlers = baseHandlers()
+    const onReturnHome = vi.fn().mockResolvedValue(undefined)
+    const { rerender } = render(
+      <RewardPopup
+        reward={baseReward({ isBossReward: true })}
+        potions={['', '', '']}
+        potionSlotCount={3}
+        {...handlers}
+        onReturnHome={onReturnHome}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: '帰還する' }))
+    fireEvent.click(screen.getByRole('button', { name: 'やめる' }))
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(onReturnHome).not.toHaveBeenCalled()
+
+    rerender(
+      <RewardPopup
+        reward={baseReward({ isBossReward: false })}
+        potions={['', '', '']}
+        potionSlotCount={3}
+        {...handlers}
+        onReturnHome={onReturnHome}
+      />,
+    )
+    expect(screen.queryByRole('button', { name: '帰還する' })).toBeNull()
+  })
 })

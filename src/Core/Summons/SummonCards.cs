@@ -7,6 +7,7 @@ using RoguelikeCardGame.Core.Battle.Definitions;
 using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Random;
+using RoguelikeCardGame.Core.Run;
 
 namespace RoguelikeCardGame.Core.Summons;
 
@@ -73,6 +74,27 @@ public static class SummonCards
 
     /// <summary>満タンに戻したカード（持ち帰った時など）。</summary>
     public static string AtFullHp(string cardId) => SummonCardId.WithCurrentHp(cardId, null);
+
+    /// <summary>
+    /// ランから持ち帰るサモンカード（デッキにある物を全部。同じ物も 1 枚ずつ。HP は満タンに戻す）。
+    /// <paramref name="memberId"/> を渡すとその人のデッキだけ、null なら全員の分。
+    /// </summary>
+    public static ImmutableArray<string> BroughtBack(RunState state, string? memberId)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        // メンバーが 1 人だけのランは直下のデッキが正（メンバー側は写しで、古いことがある）。
+        var decks = state.PartyMembers.IsDefaultOrEmpty || state.PartyMembers.Length == 1
+            ? new[] { state.Deck }
+            : state.PartyMembers
+                .Where(member => memberId is null || member.MemberId == memberId)
+                .OrderBy(member => member.SlotIndex)
+                .Select(member => member.Deck);
+        return decks
+            .SelectMany(deck => deck.IsDefault ? ImmutableArray<CardInstance>.Empty : deck)
+            .Where(card => SummonCardId.IsSummonCardId(card.Id))
+            .Select(card => AtFullHp(card.Id))
+            .ToImmutableArray();
+    }
 
     /// <summary>カードの今の HP と最大 HP。サモンカードでなければ false。</summary>
     public static bool TryGetHp(DataCatalog catalog, string cardId, out int currentHp, out int maxHp)

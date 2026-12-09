@@ -171,7 +171,9 @@ public sealed class BestiaryController : ControllerBase
             AllKnownPotionIds: _data.Potions.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray(),
             AllKnownEnemyIds: _data.Enemies.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray(),
             PlayerCharacters: players,
-            AllyCharacters: allies);
+            AllyCharacters: allies,
+            SummonCollection: state.SummonCollection.IsDefault
+                ? Array.Empty<string>() : state.SummonCollection.ToArray());
         return Ok(dto);
     }
 

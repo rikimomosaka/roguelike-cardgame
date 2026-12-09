@@ -11,4 +11,6 @@ public enum RunProgress
     GameOver = 2,
     /// <summary>プレイヤー操作による放棄（タイトルへ戻るなど）。</summary>
     Abandoned = 3,
+    /// <summary>層をクリアした所で帰った（途中帰還）。手に入れたサモンカードを持ち帰る。</summary>
+    Returned = 4,
 }

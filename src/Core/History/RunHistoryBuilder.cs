@@ -10,7 +10,7 @@ public static class RunHistoryBuilder
 {
     public static RunHistoryRecord From(
         string accountId, RunState state, DungeonMap currentMap,
-        RunProgress outcome)
+        RunProgress outcome, string? memberId = null)
     {
         ArgumentNullException.ThrowIfNull(accountId);
         ArgumentNullException.ThrowIfNull(state);
@@ -41,6 +41,12 @@ public static class RunHistoryBuilder
             AcquiredRelicIds: state.AcquiredRelicIds.IsDefault ? ImmutableArray<string>.Empty : state.AcquiredRelicIds,
             AcquiredPotionIds: state.AcquiredPotionIds.IsDefault ? ImmutableArray<string>.Empty : state.AcquiredPotionIds,
             EncounteredEnemyIds: state.EncounteredEnemyIds.IsDefault ? ImmutableArray<string>.Empty : state.EncounteredEnemyIds,
-            JourneyLog: fullJourney);
+            JourneyLog: fullJourney)
+        {
+            // 持ち帰れるのは、クリアした時と、層をクリアした所で帰った時だけ。
+            BroughtBackSummonCardIds = outcome is RunProgress.Cleared or RunProgress.Returned
+                ? Summons.SummonCards.BroughtBack(state, memberId)
+                : ImmutableArray<string>.Empty,
+        };
     }
 }

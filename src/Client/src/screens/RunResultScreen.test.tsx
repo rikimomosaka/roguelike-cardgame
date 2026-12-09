@@ -46,6 +46,23 @@ describe('RunResultScreen', () => {
     expect(container.querySelectorAll('.rr__reveal')).toHaveLength(4)
   })
 
+  it('途中帰還は専用の色で出し、持ち帰ったサモンカードの枚数を伝える', () => {
+    const returned: RunResultDto = {
+      ...sample,
+      outcome: 'Returned',
+      broughtBackSummonCardIds: ['summon.wisp.r1.c1.hf', 'summon.wisp.r1.c1.hf'],
+    }
+    const { container } = render(<RunResultScreen result={returned} onReturnToMenu={vi.fn()} />)
+    expect(container.querySelector('.rr')).toHaveAttribute('data-outcome', 'returned')
+    expect(container.querySelector('.rr__outcome')).toHaveClass('rr__outcome--returned')
+    expect(screen.getByText('サモンカードを 2 枚持ち帰った')).toBeInTheDocument()
+  })
+
+  it('持ち帰ったサモンカードが無ければ、その行は出さない', () => {
+    render(<RunResultScreen result={sample} onReturnToMenu={vi.fn()} />)
+    expect(screen.queryByText(/持ち帰った/)).toBeNull()
+  })
+
   it('calls onReturnToMenu', () => {
     const cb = vi.fn()
     render(<RunResultScreen result={sample} onReturnToMenu={cb} />)

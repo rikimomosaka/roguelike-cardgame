@@ -85,6 +85,8 @@ function outcomeClass(outcome: string): string {
       return 'rr__outcome--cleared'
     case 'GameOver':
       return 'rr__outcome--gameover'
+    case 'Returned':
+      return 'rr__outcome--returned'
     case 'Abandoned':
     default:
       return 'rr__outcome--abandoned'
@@ -126,6 +128,11 @@ export function RunResultScreen({ result, snapshot, onReturnToMenu }: Props) {
             {result.outcome}
           </h1>
           <div className="rr__ornament" aria-hidden="true">❖ ❖ ❖</div>
+          {(result.broughtBackSummonCardIds?.length ?? 0) > 0 && (
+            <p className="rr__brought-back">
+              サモンカードを {result.broughtBackSummonCardIds!.length} 枚持ち帰った
+            </p>
+          )}
         </header>
 
         {/* ---- Statistics panel ---- */}

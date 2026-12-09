@@ -190,6 +190,25 @@ describe('AchievementsScreen', () => {
     window.localStorage.removeItem('achievements.filtersOpen')
   })
 
+  it('コレクションのタブに、持ち帰ったサモンカードが同じ物も 1 枚ずつ並ぶ', async () => {
+    vi.spyOn(bestiaryApi, 'getBestiary').mockResolvedValue({
+      ...emptyBestiary,
+      summonCollection: ['summon.wisp.r1.c1.hf', 'summon.wisp.r1.c1.hf', 'summon.jaw_worm.r2.c1.hf'],
+    })
+    const { container } = render(<AchievementsScreen accountId="a" onBack={() => { }} />)
+    const tab = await screen.findByRole('tab', { name: /コレクション/ })
+    expect(tab.textContent).toContain('3')
+
+    fireEvent.click(tab)
+    await waitFor(() => expect(container.querySelectorAll('.achievements__card-cell')).toHaveLength(3))
+  })
+
+  it('持ち帰ったサモンカードが無い時は、コレクションにその旨を出す', async () => {
+    render(<AchievementsScreen accountId="a" onBack={() => { }} />)
+    fireEvent.click(await screen.findByRole('tab', { name: /コレクション/ }))
+    expect(await screen.findByText(/まだ持ち帰ったサモンカードはありません/)).toBeInTheDocument()
+  })
+
   it('places the card archive between characters and relics and filters summon cards', async () => {
     const { container } = render(<AchievementsScreen accountId="a" onBack={() => { }} />)
     await screen.findByRole('tab', { name: /キャラクター/ })

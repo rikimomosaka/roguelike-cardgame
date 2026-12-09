@@ -27,6 +27,9 @@ public static class BestiaryStateSerializer
             discoveredRelicIds = state.DiscoveredRelicIds.OrderBy(x => x, StringComparer.Ordinal).ToArray(),
             discoveredPotionIds = state.DiscoveredPotionIds.OrderBy(x => x, StringComparer.Ordinal).ToArray(),
             encounteredEnemyIds = state.EncounteredEnemyIds.OrderBy(x => x, StringComparer.Ordinal).ToArray(),
+            // 手に入れた順のまま（同じ物も 1 枚ずつ）。
+            summonCollection = state.SummonCollection.IsDefault
+                ? Array.Empty<string>() : state.SummonCollection.ToArray(),
         };
         return JsonSerializer.Serialize(dto, JsonOptions.Default);
     }
@@ -52,7 +55,20 @@ public static class BestiaryStateSerializer
             DiscoveredCardBaseIds: ReadSet(obj, "discoveredCardBaseIds"),
             DiscoveredRelicIds: ReadSet(obj, "discoveredRelicIds"),
             DiscoveredPotionIds: ReadSet(obj, "discoveredPotionIds"),
-            EncounteredEnemyIds: ReadSet(obj, "encounteredEnemyIds"));
+            EncounteredEnemyIds: ReadSet(obj, "encounteredEnemyIds"))
+        {
+            SummonCollection = ReadList(obj, "summonCollection"),
+        };
+    }
+
+    private static ImmutableArray<string> ReadList(JsonObject obj, string key)
+    {
+        if (obj[key] is not JsonArray arr) return ImmutableArray<string>.Empty;
+        return arr
+            .Where(n => n is not null && n.GetValueKind() == JsonValueKind.String)
+            .Select(n => n!.GetValue<string>())
+            .Where(s => !string.IsNullOrEmpty(s))
+            .ToImmutableArray();
     }
 
     private static ImmutableHashSet<string> ReadSet(JsonObject obj, string key)

@@ -41,7 +41,7 @@ import {
 } from '../party/partyView'
 import { AmbientScene } from '../components/ambient/AmbientScene'
 import type { PointerEvent as ReactPointerEvent, ReactNode, SetStateAction } from 'react'
-import { getCurrentRun, heartbeat, moveToNode } from '../api/runs'
+import { getCurrentRun, heartbeat, moveToNode, returnHome } from '../api/runs'
 import {
   claimGold,
   claimPotion,
@@ -931,6 +931,13 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     }
   }
 
+  /** ボスの報酬で、次の層へ行かずに帰る（途中帰還）。ランはここで終わり、結果画面へ。 */
+  async function handleReturnHome() {
+    if (!accountId) return
+    const result = await returnHome(accountId, elapsedSeconds())
+    onRunFinished?.(result, rawSnapRef.current)
+  }
+
   async function handleDiscardPotion(slotIndex: number) {
     if (!accountId) return
     await discardPotion(accountId, slotIndex)
@@ -1601,6 +1608,8 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
             onClaimRelic={handleClaimRelic}
             onRerollCard={handleRerollCard}
             onClaimSummonCard={handleClaimSummonCard}
+            // ルームのランで帰るかを決められるのは、ホストだけ。
+            onReturnHome={roomRun && !isRoomHost(rawSnap.run) ? undefined : handleReturnHome}
           />
         )}
 

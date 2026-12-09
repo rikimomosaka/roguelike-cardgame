@@ -77,7 +77,8 @@ public static class RunAccess
             if (Is("/runs/new") || Is("/runs/playtest"))
                 return (StatusCodes.Status400BadRequest, "ルームのランは、ロビーから開始します。");
             // 進行役（ホスト）だけの操作: あきらめる、経過時間、全員 CPU の時の「進める」、開発用の操作。
-            bool hostOnly = Is("/runs/current/abandon") || Is("/runs/current/heartbeat")
+            bool hostOnly = Is("/runs/current/abandon") || Is("/runs/current/return-home")
+                || Is("/runs/current/heartbeat")
                 || Is("/runs/current/battle/advance")
                 || path.StartsWith(ApiRoot + "/debug", StringComparison.OrdinalIgnoreCase);
             if (hostOnly && !access.IsHost)

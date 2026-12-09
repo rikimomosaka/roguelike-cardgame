@@ -28,6 +28,8 @@ type Props = {
   onRerollCard?: () => Promise<void>  // Phase 10.6.B T7: relic 所持時のみ提供される
   /** サモンカード（倒した敵が落とした物）を受け取る。 */
   onClaimSummonCard?: () => Promise<void>
+  /** ボスの報酬で、次の層へ行かずに帰る（途中帰還）。渡した時だけ「帰還する」を出す。 */
+  onReturnHome?: () => Promise<void>
 }
 
 export function RewardPopup(p: Props) {
@@ -35,7 +37,9 @@ export function RewardPopup(p: Props) {
   const [pending, setPending] = useState<string | null>(null)
   const [justClaimed, setJustClaimed] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [confirmReturn, setConfirmReturn] = useState(false)
   const r = p.reward
+  const canReturnHome = r.isBossReward && p.onReturnHome !== undefined
   const cardResolved = r.cardStatus === 'Claimed'
   const { names: cardNames, catalog: cardCatalog } = useCardCatalog()
   const { names: potionNames, catalog: potionCatalog } = usePotionCatalog()
@@ -179,14 +183,38 @@ export function RewardPopup(p: Props) {
       title="報酬"
       width={620}
       footerAlign="center"
-      footer={
-        <Button
-          onClick={() => void runAction('proceed', p.onProceed)}
-          disabled={pending !== null}
-        >
-          {r.isBossReward ? '次の層へ' : '閉じる'}
-        </Button>
-      }
+      footer={confirmReturn && canReturnHome ? (
+        <div className="rw-return" role="alertdialog" aria-label="帰還の確認">
+          <p className="rw-return__text">
+            ここで帰ると、ランは終わります（途中帰還）。手に入れたサモンカードは持ち帰れます。
+          </p>
+          <div className="rw-return__buttons">
+            <Button
+              onClick={() => void runAction('return-home', () => p.onReturnHome!())}
+              disabled={pending !== null}
+            >
+              帰還する
+            </Button>
+            <Button variant="secondary" onClick={() => setConfirmReturn(false)} disabled={pending !== null}>
+              やめる
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <Button
+            onClick={() => void runAction('proceed', p.onProceed)}
+            disabled={pending !== null}
+          >
+            {r.isBossReward ? '次の層へ' : '閉じる'}
+          </Button>
+          {canReturnHome && (
+            <Button variant="secondary" onClick={() => setConfirmReturn(true)} disabled={pending !== null}>
+              帰還する
+            </Button>
+          )}
+        </>
+      )}
     >
       <div className="rw-feedback" aria-live="polite" aria-atomic="true">
         {pending && <span role="status">報酬を受け取っています…</span>}

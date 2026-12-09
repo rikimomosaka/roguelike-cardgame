@@ -348,7 +348,8 @@ public static class RunSnapshotDtoMapper
             SafeList(rec.AcquiredRelicIds),
             SafeList(rec.AcquiredPotionIds),
             SafeList(rec.EncounteredEnemyIds),
-            journey);
+            journey,
+            SafeList(rec.BroughtBackSummonCardIds));
     }
 
     private static IReadOnlyList<string> SafeList(System.Collections.Immutable.ImmutableArray<string> arr)

@@ -631,6 +631,38 @@ public sealed class RunsController : ControllerBase
         return Ok(RunSnapshotDtoMapper.ToResultDto(rec));
     }
 
+    /// <summary>
+    /// 層をクリアした所で帰る（途中帰還。2026-12-09〜）。ボスの報酬の画面でだけ選べる（最後の層はクリアになるので出ない）。
+    /// ランはそこで終わり、デッキのサモンカードをアカウントのコレクションへ持ち帰る。
+    /// </summary>
+    [HttpPost("current/return-home")]
+    public async Task<IActionResult> PostReturnHome([FromBody] HeartbeatRequestDto body, CancellationToken ct)
+    {
+        if (!TryGetAccountId(out var accountId, out var err)) return err!;
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
+
+        var state = await _saves.TryLoadAsync(accountId, ct);
+        if (state is null || state.Progress != RunProgress.InProgress)
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "進行中のランがありません。");
+        // パーティでは誰か 1 人でもボスの報酬の画面に居れば、層はクリアしている。
+        bool actCleared = state.CurrentAct < RunConstants.MaxAct
+            && (state.ActiveReward is { IsBossReward: true }
+                || RunPartyAccess.EffectiveMembers(state).Any(member => member.ActiveReward is { IsBossReward: true }));
+        if (!actCleared)
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "帰れるのは、層をクリアした時だけです。");
+
+        long elapsed = body is null ? 0 : Math.Clamp(body.ElapsedSeconds, 0, MaxElapsedSecondsPerRequest);
+        var finished = ActTransition.FinishRun(state with
+        {
+            PlaySeconds = state.PlaySeconds + elapsed,
+        }, RunProgress.Returned);
+        var map = _runStart.RehydrateMap(finished.RngSeed, finished.CurrentAct);
+        var rec = await RunFinisher.FinishAsync(HttpContext, accountId, finished, map, RunProgress.Returned, ct);
+        _sessions.Remove(accountId);
+        return Ok(RunSnapshotDtoMapper.ToResultDto(rec));
+    }
+
     [HttpPost("current/heartbeat")]
     public async Task<IActionResult> PostHeartbeat([FromBody] HeartbeatRequestDto body, CancellationToken ct)
     {

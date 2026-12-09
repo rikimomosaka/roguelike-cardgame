@@ -70,6 +70,16 @@
 .rr__outcome--cleared { color: var(--gold-soft); }
 .rr__outcome--gameover { color: var(--state-danger-soft); }
 .rr__outcome--abandoned { color: var(--fg-dim); }
+/* 途中帰還: クリアほど強くない、落ち着いた金。 */
+.rr__outcome--returned { color: var(--gold-soft); opacity: 0.82; }
+
+.rr__brought-back {
+  margin: 6px 0 0;
+  color: var(--gold-soft);
+  font-family: var(--font-body);
+  font-size: 13px;
+  letter-spacing: 1px;
+}
 
 .rr__ornament {
   color: var(--fg-muted);

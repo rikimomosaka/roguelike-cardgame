@@ -236,6 +236,28 @@
   animation: rw-claim-ring 420ms steps(5, end) both;
 }
 
+/* 帰還の確認（ボスの報酬の下。押すとランが終わるので、1 回確かめる）。 */
+.rw-return {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.rw-return__text {
+  margin: 0;
+  color: var(--fg-dim);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.rw-return__buttons {
+  display: flex;
+  gap: 12px;
+}
+
 @keyframes rw-claim-pulse {
   45% { filter: brightness(1.35); }
 }
