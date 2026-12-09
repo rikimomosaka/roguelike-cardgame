@@ -174,30 +174,21 @@ export function allyFormation<T extends { slotIndex: number; definitionId: strin
   return { slots, backGapByIndex }
 }
 
-// 足元の表示の並び（スロットの上端からの px。BattleScreen.css の .status-hp 〜 .status-buffs と同じ）。
-const HUD_TOP_PX = 198
-const HUD_BOTTOM_PX = 270
-const HUD_HEAD_GAP_PX = 4
-
-/**
- * 後ろの列のユニットの HP・名前・状態を、足元から頭の上へ上げる量（px。負の値）。
- * 足元に出すと前の列のキャラ（と、その表示）にかぶるので、状態の下端が頭の少し上に来るまで上げる。
- * headY は頭のてっぺん（スロットの上端からの px）。
- */
-export function backRowHudShiftPx(headY: number): number {
-  return Math.round(headY) - HUD_HEAD_GAP_PX - HUD_BOTTOM_PX
-}
-
-/** 上げた後の HP バーの上端（スロットの上端からの px）。行動予告は、このさらに上に積む。 */
-export function backRowHudTopPx(headY: number): number {
-  return HUD_TOP_PX + backRowHudShiftPx(headY)
-}
-
 /**
  * 後ろの列のユニットの位置（味方の側の、敵に近い端からの px）。枠と枠の間の真ん中。
- * いちばん後ろの人のユニットは、側の枠からはみ出さない所で止める。
+ * 前の列と同じ間隔で並ぶので、ユニットどうしの HP バーは重ならない。
  */
 export function backRowOffsetPx(gap: number): number {
   const step = SLOT_WIDTH_PX + SLOT_GAP_PX
-  return Math.min(gap * step + step / 2, SIDE_WIDTH_PX - SLOT_WIDTH_PX)
+  return gap * step + step / 2
+}
+
+/**
+ * 後ろの列が味方の側の枠から後ろへはみ出す幅（px）。いちばん後ろの人（4 人目）のユニットがいる時だけ、枠の半分ほどはみ出す。
+ * 画面の外へ出ないよう、その分だけ味方の側を敵の方へ寄せる。
+ */
+export function backRowOverhangPx(gaps: readonly number[]): number {
+  const farthest = Math.max(-1, ...gaps)
+  if (farthest < 0) return 0
+  return Math.max(0, backRowOffsetPx(farthest) + SLOT_WIDTH_PX - SIDE_WIDTH_PX)
 }

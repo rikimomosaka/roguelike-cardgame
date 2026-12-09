@@ -121,7 +121,7 @@ export const afterResolution: BattleStateDto = {
   enemies: [actor('enemy-1', 'slime', 'Enemy', 0, 18, 0)],
 }
 
-const snapshot: RunSnapshotDto = {
+export const snapshot: RunSnapshotDto = {
   run: {
     schemaVersion: 3,
     currentAct: 1,

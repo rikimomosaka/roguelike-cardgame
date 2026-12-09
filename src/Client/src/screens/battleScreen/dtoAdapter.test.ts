@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { BattleCardInstanceDto, CombatActorDto, IntentDto } from '../../api/types'
 import type { CardCatalog, CharacterCatalog, EnemyCatalog, UnitCatalog } from '../../api/catalog'
 import {
+  cardArtOwnerOf,
   toBuffs,
   toCharacterDemo,
   toHandCardDemo,
@@ -77,6 +78,26 @@ const unitCatalog: UnitCatalog = {
     hp: 30, initialMoveId: 'wisp_strike', lifetimeTurns: 3, heightTier: 3,
   },
 }
+
+describe('cardArtOwnerOf', () => {
+  const catalogs = { enemies: enemyCatalog, units: unitCatalog }
+
+  it('敵の使うカードは、その敵の絵を使う', () => {
+    expect(cardArtOwnerOf(enemyActor('dire_wolf'), catalogs)).toEqual({ kind: 'enemies', imageId: 'wolf_dire' })
+  })
+
+  it('サモンカードで呼んだ敵（味方の側にいる）の使うカードも、その敵の絵を使う', () => {
+    const summoned = { ...enemyActor('dire_wolf'), side: 'Ally' } as CombatActorDto
+    expect(cardArtOwnerOf(summoned, catalogs)).toEqual({ kind: 'enemies', imageId: 'wolf_dire' })
+  })
+
+  it('主人公・召喚キャラ・分からない相手には付けない', () => {
+    expect(cardArtOwnerOf(heroActor(), catalogs)).toBeNull()
+    expect(cardArtOwnerOf({ ...enemyActor('wisp'), side: 'Ally' } as CombatActorDto, catalogs)).toBeNull()
+    expect(cardArtOwnerOf({ ...enemyActor('nobody'), side: 'Ally' } as CombatActorDto, catalogs)).toBeNull()
+    expect(cardArtOwnerOf(null, catalogs)).toBeNull()
+  })
+})
 
 describe('toCharacterDemo', () => {
   it('carries the actor phase (calm / motion) and drops none', () => {

@@ -54,9 +54,8 @@ import {
   isPartyBattle,
   nextToControl,
   allyFormation,
-  backRowHudShiftPx,
-  backRowHudTopPx,
   backRowOffsetPx,
+  backRowOverhangPx,
   projectResponseForControl,
   projectStateForParticipant,
   unreadyControllable,
@@ -116,6 +115,7 @@ import {
 } from '../presentation'
 import {
   hpLevel,
+  cardArtOwnerOf,
   toCharacterDemo,
   toHandCardDemo,
   toIntentDemos,
@@ -1450,19 +1450,7 @@ function Slot({
     '--actor-impact-y': `${actorImpactY}px`,
     '--actor-effect-height': `${Math.max(54, Math.round(displayHeight * 0.78))}px`,
     '--actor-effect-width': `${Math.max(54, Math.min(148, Math.round(shadowWidth ?? displayHeight * 0.64)))}px`,
-    // 後ろの列: HP・名前・状態は頭の上へ上げる（足元だと前の列のキャラにかぶる）。
-    ...(backRowOffsetPx !== undefined
-      ? (() => {
-          const headY = char.stage
-            ? 198 - char.stage.displayHeight + char.stage.headTop - spriteLift
-            : 185 - displayHeight
-          return {
-            '--back-row-offset': `${backRowOffsetPx}px`,
-            '--back-hud-shift': `${backRowHudShiftPx(headY)}px`,
-            '--back-hud-top': `${backRowHudTopPx(headY)}px`,
-          }
-        })()
-      : {}),
+    ...(backRowOffsetPx !== undefined ? { '--back-row-offset': `${backRowOffsetPx}px` } : {}),
   } as CSSProperties
 
   if (!char.occupied) {
@@ -4142,9 +4130,9 @@ function BattleScreenInner({
               ev.card.cardInstanceId,
               ev.note ?? '',
             ].join(':')
-            const casterEnemyImageId = ev.casterInstanceId
-              && baselineActor(ev.casterInstanceId)?.side === 'Enemy'
-              ? enemyCatalog?.[baselineActor(ev.casterInstanceId)!.definitionId]?.imageId ?? null
+            // 使った本人が敵（サモンカードで呼んだ敵も）なら、その絵でカードを出す。
+            const casterArtOwner = ev.casterInstanceId
+              ? cardArtOwnerOf(baselineActor(ev.casterInstanceId), { enemies: enemyCatalog, units: unitCatalog })
               : null
             // 残光による再実行は、残光だと分かる演出（残像・光の斬撃・「残光」の札）を重ね、少し長く見せる。
             const afterimageCount = ev.kind === 'ReenactCardEffects' ? afterimageCountFromNote(ev.note) : null
@@ -4153,7 +4141,7 @@ function BattleScreenInner({
               demo: toReplayCardDemo(ev.card, cardCatalog),
               stage: 'appearing',
               movement: 'popup',
-              artOwner: casterEnemyImageId ? { kind: 'enemies', imageId: casterEnemyImageId } : null,
+              artOwner: casterArtOwner,
               ...(afterimageCount !== null ? { afterimage: { count: afterimageCount } } : {}),
             })
             if (!await waitForPresentation(16)) {
@@ -6303,6 +6291,8 @@ function BattleScreenInner({
   const partyBattle = isPartyBattle(state)
   const playerFormation = allyFormation(aliveAllies)
   const playerActorsBySlot = playerFormation.slots
+  // 4 人目のユニットがいる時は、後ろの列が画面の外へ出ないよう、味方の側を敵の方へ寄せる。
+  const playerSideShiftPx = backRowOverhangPx(Object.values(playerFormation.backGapByIndex))
   const enemyActorsBySlot = placeActorsBySlot(aliveEnemies, 4)
   // 場に出ているアーツカード（闘気循環など）を、カーソルの説明に出す持続効果にする。
   const powerSummaries = (cards: BattleCardInstanceDto[] | undefined) => {
@@ -6540,11 +6530,9 @@ function BattleScreenInner({
         && readyIntent.turn === displayedState.turn)).length ?? 0
   const participantCount = displayedState.participants?.length ?? 1
 
-  const replayEnemyImageId = replayView?.actor.side === 'Enemy'
-    ? enemyCatalog?.[replayView.actor.definitionId]?.imageId ?? null
-    : null
-  const enemyCardArtOwner: CardArtOwner | null = replayEnemyImageId
-    ? { kind: 'enemies', imageId: replayEnemyImageId }
+  // 行動を見ている相手が敵（サモンカードで呼んだ敵も）なら、その絵でカードを出す。
+  const enemyCardArtOwner: CardArtOwner | null = replayView
+    ? cardArtOwnerOf(replayView.actor, { enemies: enemyCatalog, units: unitCatalog })
     : null
   return (
     // 「攻撃の基本」などの絵違いと枠は、今見ているキャラの物で出す: ふだんは操作中のキャラ、ほかの人の「行動」を見ている間はその人のキャラ
@@ -6701,6 +6689,9 @@ function BattleScreenInner({
             <div
               ref={allySideRef}
               className="battle__side battle__side--player"
+              style={playerSideShiftPx > 0
+                ? { '--back-row-overhang': `${playerSideShiftPx}px` } as CSSProperties
+                : undefined}
               onClick={event => handleSideTargetClick('Ally', event)}
             >
               {playerSlots.map((c, i) => {

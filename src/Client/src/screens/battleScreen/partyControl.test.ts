@@ -8,9 +8,8 @@ import {
   isPartyBattle,
   nextToControl,
   allyFormation,
-  backRowHudShiftPx,
-  backRowHudTopPx,
   backRowOffsetPx,
+  backRowOverhangPx,
   projectResponseForControl,
   projectStateForControl,
   unreadyControllable,
@@ -170,17 +169,17 @@ describe('partyControl', () => {
     expect(formation.backGapByIndex).toEqual({ 4: 0, 5: 1 })
   })
 
-  it('後ろの列の HP・名前・状態は、頭の上へ上げる（足元に出すと、前の列のキャラとかぶるため）', () => {
-    // 足元の並び（HP 198 〜 状態の下端 270）を、状態の下端が頭の 4px 上に来るまで上げる。
-    expect(backRowHudShiftPx(60)).toBe(60 - 4 - 270)
-    // 上げた後の HP バーの上端（行動予告は、そのさらに上に積む）。
-    expect(backRowHudTopPx(60)).toBe(198 + (60 - 4 - 270))
-  })
-
-  it('後ろの列の位置: 間の真ん中。いちばん後ろの人のユニットは、枠からはみ出さない所で止める', () => {
+  it('後ろの列の位置: 間の真ん中で、前の列と同じ間隔（ユニットどうしの HP バーが重ならない）', () => {
     // 枠 100px・間 6px。0 番の間は、先頭の枠と 2 番目の枠の真ん中。
     expect(backRowOffsetPx(0)).toBe(53)
     expect(backRowOffsetPx(1)).toBe(159)
-    expect(backRowOffsetPx(3)).toBe(318)
+    expect(backRowOffsetPx(3) - backRowOffsetPx(2)).toBe(106)
+  })
+
+  it('4 人目のユニットがいる時だけ、後ろの列は枠から後ろへはみ出す（その分、味方の側を寄せる）', () => {
+    expect(backRowOverhangPx([])).toBe(0)
+    expect(backRowOverhangPx([0, 1, 2])).toBe(0)
+    // 371 + 100 − 418
+    expect(backRowOverhangPx([0, 3])).toBe(53)
   })
 })

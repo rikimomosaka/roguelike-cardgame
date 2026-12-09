@@ -124,6 +124,20 @@ export type ActorResources = {
   controllerLabel?: string
 }
 
+/**
+ * 敵カードの絵に使う持ち主（専用の絵が無い敵カードは、使った本人のドット絵で出す）。
+ * 敵のほか、サモンカードで呼んだ敵（味方の側にいるが、定義は敵の物）にも付ける。主人公と召喚キャラには付けない。
+ */
+export function cardArtOwnerOf(
+  actor: Pick<CombatActorDto, 'definitionId' | 'side'> | null | undefined,
+  catalogs: Pick<CharacterCatalogs, 'enemies' | 'units'>,
+): { kind: 'enemies'; imageId: string } | null {
+  if (!actor || actor.definitionId === HERO_DEFINITION_ID) return null
+  if (actor.side === 'Ally' && catalogs.units?.[actor.definitionId]) return null
+  const imageId = catalogs.enemies?.[actor.definitionId]?.imageId
+  return imageId ? { kind: 'enemies', imageId } : null
+}
+
 export function toCharacterDemo(
   actor: CombatActorDto,
   catalogs: CharacterCatalogs,
