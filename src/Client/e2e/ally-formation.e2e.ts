@@ -113,6 +113,9 @@ test('eight allies: heroes in front, units behind, and nobody’s HP / name / st
     return {
       huds,
       piles: [...document.querySelectorAll('.pile--exhaust, .pile--discard')].map(rect),
+      // 中央の操作（戦技・奥義・コンボ表示・ゲージ・プレイ履歴）。
+      controls: [...document.querySelectorAll(
+        '.battle__combo-controls [data-combo-skill], .battle__combo, .combo-gauge, .finisher-record-button')].map(rect),
     }
   })
   expect(new Set(enemySide.huds.map(h => h.id)).size).toBe(4)
@@ -120,6 +123,11 @@ test('eight allies: heroes in front, units behind, and nobody’s HP / name / st
   const pileClashes = enemySide.huds.filter(hud => enemySide.piles.some(pile =>
     hud.left < pile.right - 1 && pile.left < hud.right - 1 && hud.top < pile.bottom - 1 && pile.top < hud.bottom - 1))
   expect(pileClashes.map(hud => hud.id)).toEqual([])
+  // 中央に近い敵の表示は、戦技・奥義などの中央の操作とも重ならない。
+  expect(enemySide.controls.length).toBeGreaterThanOrEqual(4)
+  const controlClashes = enemySide.huds.filter(hud => enemySide.controls.some(control =>
+    hud.left < control.right + 2 && control.left < hud.right + 2 && hud.top < control.bottom + 2 && control.top < hud.bottom + 2))
+  expect(controlClashes.map(hud => hud.id)).toEqual([])
 
   // 前の列（主人公）は、いつも後ろの列の絵より手前の層（動いている間も変わらない）。
   for (const slot of measured.zIndex) {

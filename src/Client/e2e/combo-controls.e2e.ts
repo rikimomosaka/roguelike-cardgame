@@ -36,7 +36,8 @@ function overlaps(
     && a.y + a.height > b.y
 }
 
-test('combo skills flank the combo, gauge sits below, and controls avoid hand and turn end', async ({ page }) => {
+// 並び（2026-12-09〜）: 上の段に戦技・奥義が左右に並び、その下にコンボ表示・ゲージ・プレイ履歴が同じ幅（戦技 + 奥義の幅）で縦に並ぶ。
+test('combo skills sit side by side above the combo, gauge sits below, and controls avoid hand and turn end', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
   await mountFixture(page)
   const artifactDirectory = path.resolve(process.cwd(), '..', '..', '.artifacts', 'visual-qa')
@@ -53,8 +54,15 @@ test('combo skills flank the combo, gauge sits below, and controls avoid hand an
   const [controlsBox, tacticalBox, comboBox, gaugeBox, ultimateBox, handBox, endTurnBox] =
     await Promise.all([controls, tactical, combo, gauge, ultimate, hand, endTurn].map(box))
 
-  expect(tacticalBox.x + tacticalBox.width).toBeLessThanOrEqual(comboBox.x)
-  expect(ultimateBox.x).toBeGreaterThanOrEqual(comboBox.x + comboBox.width)
+  // 戦技（左）と奥義（右）は同じ高さで横に並び、コンボ表示の上にある。
+  expect(tacticalBox.x + tacticalBox.width).toBeLessThanOrEqual(ultimateBox.x)
+  expect(tacticalBox.y).toBeCloseTo(ultimateBox.y, 1)
+  expect(tacticalBox.y + tacticalBox.height).toBeLessThanOrEqual(comboBox.y)
+  // コンボ表示とゲージの幅は、戦技と奥義を合わせた幅。
+  const skillsWidth = ultimateBox.x + ultimateBox.width - tacticalBox.x
+  expect(Math.abs(comboBox.width - skillsWidth)).toBeLessThanOrEqual(2)
+  expect(Math.abs(gaugeBox.width - skillsWidth)).toBeLessThanOrEqual(2)
+  expect(comboBox.x).toBeCloseTo(tacticalBox.x, 0)
   expect(gaugeBox.y).toBeGreaterThanOrEqual(comboBox.y + comboBox.height)
   expect(gaugeBox.x + gaugeBox.width / 2).toBeCloseTo(comboBox.x + comboBox.width / 2, 3)
   expect(overlaps(controlsBox, handBox)).toBe(false)
@@ -165,4 +173,6 @@ test('play history button sits below the gauge and marks a saved afterimage with
     box(afterControls.locator('.combo-gauge')),
   ])
   expect(recordBox.y).toBeGreaterThanOrEqual(gaugeBox.y + gaugeBox.height)
+  // プレイ履歴も、ゲージと同じ幅。
+  expect(Math.abs(recordBox.width - gaugeBox.width)).toBeLessThanOrEqual(2)
 })

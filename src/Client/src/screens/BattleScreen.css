@@ -1870,29 +1870,44 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
 .energy__cur.is-capped { font-size: 18px; letter-spacing: -0.5px; }
 .energy__recovery { font-size: 10px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
 
-/* COMBO controls: 戦技 / (COMBO + gauge) / 奥義を一つの固定グリッドにする。
-   中央列の COMBO 下端は旧配置 (bottom: 168px) とほぼ同じ位置を維持する。 */
+/* COMBO controls（2026-12-09〜）: 上の段に戦技・奥義が左右に並び、その下にコンボ表示・ゲージ・プレイ履歴が縦に並ぶ。
+   前は 戦技 / コンボ / 奥義 が横一列で、中央に寄せた敵の表示に奥義のボタンがかぶった。
+   下の 3 つは、戦技 + 奥義の幅（84 + 8 + 84 = 176px）に合わせて 1.6 倍に大きくする（110px × 1.6 = 176px）。
+   並びは grid の領域で決める（DOM の順は 戦技 → 中央の列 → 奥義 のまま）。 */
 .battle__combo-controls {
+  --combo-scale: 1.6;
   position: absolute;
   left: 50%;
-  bottom: 190px;
+  bottom: 200px;
   transform: translateX(-50%);
   z-index: var(--z-hud);
-  width: min(294px, calc(100% - 320px));
+  width: 176px;
   display: grid;
-  grid-template-columns: minmax(0, 84px) 110px minmax(0, 84px);
+  grid-template-columns: 84px 84px;
+  grid-template-areas:
+    "tactical ultimate"
+    "column column";
   align-items: start;
   justify-content: center;
-  gap: 8px;
+  gap: 6px 8px;
 }
+.battle__combo-controls > :first-child { grid-area: tactical; }
+.battle__combo-controls > :last-child { grid-area: ultimate; }
 
 .battle__combo-column {
+  grid-area: column;
   position: relative;
-  width: 110px;
+  width: 176px;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+  align-items: flex-start;
   gap: 4px;
+}
+/* 大きさは元の寸法のまま拡大する（字・枠・区切りが同じ比率で大きくなる）。 */
+.battle__combo-column > .battle__combo,
+.battle__combo-column > .combo-gauge,
+.battle__combo-column > .finisher-record-button {
+  zoom: var(--combo-scale);
 }
 
 .battle__combo {
