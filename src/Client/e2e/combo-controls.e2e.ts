@@ -4,6 +4,7 @@ import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
 
 type FixtureOptions = {
+  count?: number
   comboGauge?: number
   tacticalDisabled?: boolean
   ultimateDisabled?: boolean
@@ -88,8 +89,9 @@ test('combo on top, skills side by side below it, then the gauge, and controls a
   ])
   // MAX is independently right-aligned: it must never shift the large current
   // count away from the physical center of the fixed combo box.
-  expect(currentComboBox.x + currentComboBox.width / 2)
-    .toBeCloseTo(comboBox.x + comboBox.width / 2, 3)
+  // （数は斜めの字なので、囲む箱の中心は 1px ほどずれる。）
+  expect(Math.abs(currentComboBox.x + currentComboBox.width / 2 - (comboBox.x + comboBox.width / 2)))
+    .toBeLessThanOrEqual(2)
   expect(maxComboBox.x).toBeGreaterThan(currentComboBox.x + currentComboBox.width)
   expect(maxComboBox.x + maxComboBox.width).toBeLessThan(comboBox.x + comboBox.width)
 
@@ -104,8 +106,16 @@ test('combo on top, skills side by side below it, then the gauge, and controls a
       letterSpacing: style.letterSpacing,
     }
   })
-  expect(comboLabelStyle.fontSize).toBeGreaterThanOrEqual(10)
-  expect(comboLabelStyle.top).toBe('8px')
+  expect(comboLabelStyle.fontSize).toBeGreaterThanOrEqual(14)
+  // コンボ表示に枠の絵は無い（字と数だけで見せる。2026-12-10〜）。数は大きい。
+  const comboLook = await combo.evaluate(element => ({
+    frame: getComputedStyle(element, '::before').content,
+    border: getComputedStyle(element).borderTopWidth,
+    numberSize: Number.parseFloat(getComputedStyle(element.querySelector('.battle__combo-current')!).fontSize),
+  }))
+  expect(comboLook.frame).toBe('none')
+  expect(comboLook.border).toBe('0px')
+  expect(comboLook.numberSize).toBeGreaterThanOrEqual(44)
   expect(maxComboStyle.fontSize).toBeGreaterThanOrEqual(10)
   expect(['0px', 'normal']).toContain(maxComboStyle.letterSpacing)
 
@@ -197,4 +207,37 @@ test('play history button sits below the gauge and marks a saved afterimage with
   expect(recordBox.y).toBeGreaterThanOrEqual(gaugeBox.y + gaugeBox.height)
   // プレイ履歴も、ゲージと同じ幅。
   expect(Math.abs(recordBox.width - gaugeBox.width)).toBeLessThanOrEqual(2)
+})
+
+// コンボ表示は枠が無く、コンボが 1 つ増えるごとに派手になる（5 以上が最高の演出）。
+test('the combo display gets flashier with every combo and tops out at 5', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  const artifactDirectory = path.resolve(process.cwd(), '..', '..', '.artifacts', 'visual-qa')
+  await mkdir(artifactDirectory, { recursive: true })
+  const looks: { stage: string | null; glow: string; size: number; rays: string }[] = []
+  for (const count of [0, 1, 2, 3, 4, 5, 8]) {
+    await mountFixture(page, { count })
+    const combo = page.locator('.battle__combo')
+    looks.push(await combo.evaluate(element => {
+      const style = getComputedStyle(element)
+      return {
+        stage: element.getAttribute('data-combo-stage'),
+        glow: style.getPropertyValue('--combo-glow').trim(),
+        size: Number(style.getPropertyValue('--combo-size')),
+        rays: getComputedStyle(element, '::after').content,
+      }
+    }))
+    const area = await box(page.locator('.battle__combo-controls'))
+    await page.screenshot({
+      path: path.join(artifactDirectory, `combo-stage-${count}.png`),
+      clip: { x: area.x - 40, y: area.y - 50, width: area.width + 80, height: 170 },
+    })
+  }
+  expect(looks.map(look => look.stage)).toEqual(['0', '1', '2', '3', '4', '5', '5'])
+  // 段階ごとに光の色が違い、字は大きくなっていく。
+  expect(new Set(looks.slice(0, 6).map(look => look.glow)).size).toBe(6)
+  for (let i = 1; i < 6; i++) expect(looks[i].size).toBeGreaterThanOrEqual(looks[i - 1].size)
+  expect(looks[5].size).toBeGreaterThan(looks[2].size)
+  // 光の筋が回るのは最高の段階だけ。
+  expect(looks.map(look => look.rays !== 'none')).toEqual([false, false, false, false, false, true, true])
 })

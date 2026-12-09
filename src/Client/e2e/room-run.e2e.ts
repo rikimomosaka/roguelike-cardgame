@@ -254,6 +254,16 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
   })
   expect(interference.rows).toBe(2)
   expect(interference.clashes).toEqual([])
+  // 人数が少ない時は、それぞれの側の真ん中へ寄せて立つ（中央に詰めない）: 空いた枠 1 つにつき 53px 外へ。
+  // 味方 2 人は 106px 左へ。敵は出た数による（1 体なら 159px、2 体なら 106px 右へ）。
+  const spread = await host.page.evaluate(() => ({
+    player: getComputedStyle(document.querySelector('.battle__side--player')!).left,
+    enemy: getComputedStyle(document.querySelector('.battle__side--enemy')!).left,
+    enemies: document.querySelectorAll('.battle__side--enemy > .battle__slot[data-occupied="1"]').length,
+  }))
+  expect(spread.enemies).toBeGreaterThan(0)
+  expect(spread.player).toBe('-106px')
+  expect(spread.enemy).toBe(`${(4 - spread.enemies) * 53}px`)
   // 中央の操作（コンボ表示〜プレイ履歴）は、手札のカードの下に隠れない。
   const underHand = await host.page.evaluate(() => {
     const rect = (el: Element) => el.getBoundingClientRect()

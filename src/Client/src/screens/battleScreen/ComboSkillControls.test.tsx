@@ -48,6 +48,22 @@ const finisherRecord: FinisherRecordDto = {
   }],
 }
 
+describe('combo display stages', () => {
+  it('gets flashier with every combo up to 5, which is the top stage', () => {
+    const stageOf = (count: number) => {
+      const { container, unmount } = render(
+        <TooltipHost>
+          <BattleComboControls {...baseProps} count={count} maxComboThisTurn={count} />
+        </TooltipHost>,
+      )
+      const stage = container.querySelector('.battle__combo')!.getAttribute('data-combo-stage')
+      unmount()
+      return stage
+    }
+    expect([0, 1, 2, 3, 4, 5, 6, 12].map(stageOf)).toEqual(['0', '1', '2', '3', '4', '5', '5', '5'])
+  })
+})
+
 describe('ComboGauge', () => {
   it('shows the segments a skill would spend: the last filled ones, only when the gauge can pay', () => {
     const previewed = (container: HTMLElement) =>

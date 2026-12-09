@@ -300,7 +300,13 @@
 .battle__side--player { flex-direction: row-reverse; }
 /* 敵の側は、右下の除外・捨札の山（右 28px・幅 64px）の分だけ中央へ寄せる。
    寄せないと、4 体目の敵の HP・名前・状態が山にかぶって読めない（2026-12-09〜）。 */
-.battle__side--enemy { margin-right: 80px; }
+.battle__side--enemy {
+  margin-right: 80px;
+  /* 人数が少ない時は、空いた枠の半分だけ外（右）へずらす（味方の側と同じ。2026-12-10〜）。 */
+  position: relative;
+  left: var(--side-spread, 0px);
+  transition: left 0.3s ease;
+}
 
 .battle__slot {
   position: relative;
@@ -1903,39 +1909,114 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
 .battle__combo-column > .combo-gauge { grid-area: gauge; }
 .battle__combo-column > .finisher-record-button { grid-area: record; }
 /* 大きさは元の寸法のまま拡大する（字・枠・区切りが同じ比率で大きくなる）。 */
-.battle__combo-column > .battle__combo,
 .battle__combo-column > .combo-gauge,
 .battle__combo-column > .finisher-record-button {
   zoom: var(--combo-scale);
 }
 
+/* コンボ表示（2026-12-10〜）: 枠の絵を無くし、字と数だけで見せる。
+   数は大きな斜めの字で、コンボが 1 つ増えるごとに色が熱く・光が強く・字が大きくなる（5 以上が最高の演出）。
+   背景の森に埋もれないよう、後ろに薄い影だけ敷く（枠ではない）。 */
 .battle__combo {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-  height: 52px;
-  width: 110px;
+  height: 84px;
+  width: 176px;
   box-sizing: border-box;
   padding: 0;
   appearance: none;
-  background: none;
   border: 0;
   border-radius: 0;
   box-shadow: none;
   display: block;
-  /* Why: ユーザ要望「COMBO の数字が読みづらい→他のドット font に」。
-     ラベル (COMBO) は --font-label を維持、数字 (×N) は
-     --font-body (DotGothic16) に変えて視認性を上げる。 */
+  background:
+    radial-gradient(ellipse 50% 46% at 50% 60%, var(--combo-aura), rgba(0, 0, 0, 0) 100%),
+    radial-gradient(ellipse 58% 52% at 50% 60%, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 100%);
   font-family: var(--font-label);
-  color: var(--fg-muted);
-  letter-spacing: 2px;
-  transition: color 0.18s ease, filter 0.18s ease, transform 0.18s ease;
+  /* 数の色（上 → 中 → 下）と光。コンボの段階ごとに差し替える。 */
+  --combo-hi: #f3ead2;
+  --combo-mid: #c9b58a;
+  --combo-lo: #7d6842;
+  --combo-glow: rgba(0, 0, 0, 0);
+  --combo-edge: #1a0d02;
+  --combo-aura: rgba(0, 0, 0, 0);
+  --combo-size: 1;
+  transition: filter 0.18s ease;
+}
+/* コンボの段階（data-combo-stage = 現在コンボ、5 で頭打ち）。1 つ上がるごとに色が熱く・光が強く・数が大きくなり、5 以上が最高の演出。 */
+.battle__combo[data-combo-stage='1'] {
+  --combo-hi: #fff8e0;
+  --combo-mid: #e6cf95;
+  --combo-lo: #a6842f;
+  --combo-glow: rgba(255, 210, 120, 0.3);
+}
+.battle__combo[data-combo-stage='2'] {
+  --combo-hi: #ffffff;
+  --combo-mid: #ffe08a;
+  --combo-lo: #f0a01c;
+  --combo-glow: rgba(255, 190, 70, 0.75);
+  --combo-aura: rgba(255, 170, 40, 0.14);
+  --combo-size: 1.04;
+}
+.battle__combo[data-combo-stage='3'] {
+  --combo-hi: #fffbe0;
+  --combo-mid: #ffb02e;
+  --combo-lo: #e8451a;
+  --combo-glow: rgba(255, 130, 40, 1);
+  --combo-aura: rgba(255, 110, 30, 0.26);
+  --combo-size: 1.09;
+}
+.battle__combo[data-combo-stage='4'] {
+  --combo-hi: #fff0e0;
+  --combo-mid: #ff6a3c;
+  --combo-lo: #c0142e;
+  --combo-glow: rgba(255, 70, 60, 1);
+  --combo-aura: rgba(255, 50, 50, 0.34);
+  --combo-edge: #240208;
+  --combo-size: 1.14;
+}
+.battle__combo[data-combo-stage='5'] {
+  --combo-hi: #ffffff;
+  --combo-mid: #9ff3ff;
+  --combo-lo: #b77bff;
+  --combo-glow: rgba(150, 225, 255, 1);
+  --combo-aura: rgba(130, 150, 255, 0.4);
+  --combo-edge: #0a0a2a;
+  --combo-size: 1.2;
+  animation: combo-top-pulse 900ms ease-in-out infinite alternate;
+}
+@keyframes combo-top-pulse {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.28); }
+}
+/* 最高の段階: 数の後ろで光の筋が回る。 */
+.battle__combo[data-combo-stage='5']::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 60%;
+  width: 190px;
+  height: 190px;
+  margin: -95px 0 0 -95px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(170, 235, 255, 0.34) 0 5deg, transparent 5deg 20deg);
+  -webkit-mask-image: radial-gradient(circle, #000 12%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 12%, transparent 68%);
+  pointer-events: none;
+  animation: combo-top-rays 7s linear infinite;
+}
+@keyframes combo-top-rays {
+  to { transform: rotate(360deg); }
+}
+html[data-motion='off'] .battle__combo[data-combo-stage='5'],
+html[data-motion='off'] .battle__combo[data-combo-stage='5']::after {
+  animation: none;
 }
 
 /* Generated transparent battle controls. Each source is authored at exactly
    2x its DOM size, so fitting the complete image preserves every ornament
    without atlas cropping while DOM text stays localisable and accessible. */
-.battle__combo::before,
 .combo-skill-button::before,
 .end-turn::before {
   content: '';
@@ -1948,12 +2029,6 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
   pointer-events: none;
 }
 
-.battle__combo::before {
-  /* 主人公ごとの専用UI（BattleScreen が --hero-ui-combo を設定）。無ければ共通の枠。 */
-  background-image: var(--hero-ui-combo, url('/assets/ui/heroes/default_frame/combo.png'));
-  image-rendering: pixelated;
-}
-
 .battle__combo > * {
   position: relative;
   z-index: 1;
@@ -1961,22 +2036,12 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
 
 .battle__combo:focus-visible {
   outline: none;
-  filter: brightness(1.14) drop-shadow(0 0 7px rgba(255, 240, 168, .9));
-}
-
-.battle__combo-current {
-  display: inline-block;
-  animation: combo-count-punch var(--motion-normal, 220ms) cubic-bezier(.18,.9,.22,1.25);
-}
-
-.battle__combo-current[data-milestone] {
-  color: #fff3a6;
-  text-shadow: 0 0 4px #fff, 0 0 12px #ffc538, 0 2px #000;
+  filter: brightness(1.2);
 }
 
 @keyframes combo-count-punch {
-  0% { transform: scale(.68); filter: brightness(1.8); }
-  55% { transform: scale(1.28); }
+  0% { transform: scale(.6); filter: brightness(2); }
+  55% { transform: scale(1.3); }
   100% { transform: scale(1); filter: none; }
 }
 
@@ -1988,56 +2053,97 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
   0% { transform: scaleY(.45); filter: brightness(2.2); }
   100% { transform: scaleY(1); filter: none; }
 }
+
+/* 「COMBO」の字: 数の上。左右に流れる線を添える。 */
 .battle__combo-k {
   position: absolute;
   z-index: 2;
-  top: 8px;
+  top: 0;
   left: 50%;
-  transform: translateX(-50%);
-  /* ラベルの書体（Silkscreen）は、この小ささで縁取りを付けると C の開きが埋まって O に見えるので、本文の書体で出す。 */
-  font-family: var(--font-body);
-  font-size: 11px;
-  line-height: 11px;
-  letter-spacing: .7px;
-  color: #e9bc61;
-  text-shadow: -1px -1px #180b00, 1px -1px #180b00, -1px 1px #180b00, 1px 1px #180b00;
+  transform: translateX(-50%) skewX(-10deg);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-label);
+  font-size: 16px;
+  line-height: 18px;
+  letter-spacing: 3px;
+  /* 字間の分だけ右に余るので、左にも足して真ん中に置く。 */
+  padding-left: 3px;
+  color: var(--combo-mid);
+  white-space: nowrap;
+  text-shadow:
+    -1px -1px var(--combo-edge), 1px -1px var(--combo-edge), -1px 1px var(--combo-edge), 1px 1px var(--combo-edge),
+    0 2px var(--combo-edge), 0 0 8px var(--combo-glow);
 }
+.battle__combo-k::before,
+.battle__combo-k::after {
+  content: '';
+  width: 26px;
+  height: 2px;
+  box-shadow: 0 1px 0 var(--combo-edge);
+}
+.battle__combo-k::before { background: linear-gradient(90deg, transparent, var(--combo-mid)); }
+.battle__combo-k::after { background: linear-gradient(90deg, var(--combo-mid), transparent); margin-left: -3px; }
+
+/* 数: 斜めの大きな字。縁取りと光は、字を透かして塗る都合で、囲む箱の filter で付ける。 */
 .battle__combo-v {
   position: absolute;
-  inset: 15px 14px 7px;
+  inset: 18px 0 0;
   width: auto;
   height: auto;
   display: grid;
   place-items: center;
+  transform: skewX(-8deg) scale(var(--combo-size));
+  transform-origin: 50% 60%;
+  transition: transform 0.18s cubic-bezier(.18,.9,.22,1.25);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
   line-height: 1;
+  filter:
+    drop-shadow(2px 0 0 var(--combo-edge)) drop-shadow(-2px 0 0 var(--combo-edge))
+    drop-shadow(0 2px 0 var(--combo-edge)) drop-shadow(0 -2px 0 var(--combo-edge))
+    drop-shadow(0 3px 0 rgba(0, 0, 0, 0.6))
+    drop-shadow(0 0 9px var(--combo-glow));
 }
 .battle__combo-current {
   grid-area: 1 / 1;
-  font-size: 21px;
+  display: inline-block;
+  font-size: 60px;
   line-height: 1;
+  font-weight: 700;
+  color: transparent;
+  background: linear-gradient(180deg, var(--combo-hi) 12%, var(--combo-mid) 48%, var(--combo-lo) 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: combo-count-punch var(--motion-normal, 220ms) cubic-bezier(.18,.9,.22,1.25);
 }
+/* 最高の段階: 色が流れ続ける。 */
+.battle__combo[data-combo-stage='5'] .battle__combo-current {
+  background-image: linear-gradient(180deg, #ffffff 8%, #9ff3ff 30%, #b77bff 52%, #ff8ad0 70%, #ffe08a 92%);
+  background-size: 100% 220%;
+  animation:
+    combo-count-punch var(--motion-normal, 220ms) cubic-bezier(.18,.9,.22,1.25),
+    combo-count-flow 1600ms linear infinite alternate;
+}
+@keyframes combo-count-flow {
+  from { background-position: 50% 0%; }
+  to { background-position: 50% 100%; }
+}
+html[data-motion='off'] .battle__combo[data-combo-stage='5'] .battle__combo-current { animation: none; }
+
 .battle__combo-max {
   position: absolute;
-  right: -1px;
-  bottom: 0;
+  /* 数と一緒に拡大される（最大 1.2 倍）ので、その時もコンボ表示の幅からはみ出さない位置。 */
+  right: 16px;
+  bottom: 6px;
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
-  line-height: 11px;
+  line-height: 14px;
   letter-spacing: 0;
   color: #f2d995;
-  text-shadow: -1px -1px #180b00, 1px -1px #180b00, -1px 1px #180b00, 1px 1px #180b00;
-}
-.battle__combo.is-active {
-  color: #f1c95b;
-  filter: brightness(1.12) drop-shadow(0 0 7px rgba(241, 201, 91, .55));
-}
-.battle__combo.is-active .battle__combo-v {
-  text-shadow: 0 0 6px rgba(241, 201, 91, 0.8);
-  font-weight: 700;
 }
 
 /* ゲージ（2026-12-09 に見た目を作り直し）: 斜めに切った 10 マス。溜まるほど 金 → 橙 → 赤熱 と熱くなり、満タンの間は全体が脈打つ。
@@ -4196,6 +4302,9 @@ html[data-motion='off'] .slot-sleep-zzz > i:nth-child(3) { transform: translate(
   /* 左下の山札とその上のエナジー（左 24px・幅 72px）の分だけ中央へ寄せる（2026-12-09〜。敵の側の margin-right と同じ考え）。
      4 人目のユニットの後ろの列（左へ 53px はみ出す）も、この幅の中に収まる。 */
   margin-left: 88px;
+  /* 人数が少ない時は、空いた枠の半分だけ外（左）へずらして、側の真ん中に立つ（BattleScreen が --side-spread を渡す。2026-12-10〜）。 */
+  left: calc(var(--side-spread, 0px) * -1);
+  transition: left 0.3s ease;
 }
 /* 前の列（主人公）は、いつも後ろの列の絵より手前の層。動いている間も順番が変わらないよう、層を決め打ちにする。 */
 .battle__side--player > .battle__slot:not(.battle__slot--back) {

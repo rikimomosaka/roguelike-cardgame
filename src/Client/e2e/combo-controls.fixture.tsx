@@ -3,6 +3,8 @@ import { TooltipHost } from '../src/components/Tooltip'
 import { BattleComboControls } from '../src/screens/BattleScreen'
 
 type ComboControlsFixtureOptions = {
+  /** 現在コンボ（既定 4。最大コンボは 6 か、それより多ければ同じ数）。 */
+  count?: number
   comboGauge?: number
   tacticalDisabled?: boolean
   ultimateDisabled?: boolean
@@ -34,8 +36,8 @@ export async function mountComboControlsFixture(options: ComboControlsFixtureOpt
         style={{ flex: 'none', width: 1200, height: 675 }}
       >
         <BattleComboControls
-          count={4}
-          maxComboThisTurn={6}
+          count={options.count ?? 4}
+          maxComboThisTurn={Math.max(6, options.count ?? 4)}
           lastPlayedOrigCost={2}
           nextCardComboFreePass={false}
           comboGauge={options.comboGauge ?? 0}

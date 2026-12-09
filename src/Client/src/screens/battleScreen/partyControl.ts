@@ -17,7 +17,6 @@ import {
 
 const SLOT_WIDTH_PX = 100
 const SLOT_GAP_PX = 6
-const SIDE_WIDTH_PX = 418
 const FRONT_SLOT_COUNT = 4
 
 function actorOf(state: BattleStateDto, participant: BattleParticipantDto): CombatActorDto | null {
@@ -175,6 +174,16 @@ export function allyFormation<T extends { slotIndex: number; definitionId: strin
 }
 
 /**
+ * 人数が少ない側を外へずらす幅（px）。枠は中央に近い方から詰めて並ぶので、そのままだと少人数は中央に寄りすぎる。
+ * 空いた枠の半分だけ外へずらすと、並んだ人たちが側の真ん中に来る。
+ * @param extent 前の列で使っている枠の数（いちばん外の人の枠の番号 + 1）
+ */
+export function sideSpreadShiftPx(extent: number): number {
+  const used = Math.min(4, Math.max(1, extent))
+  return (4 - used) * (SLOT_WIDTH_PX + SLOT_GAP_PX) / 2
+}
+
+/**
  * 後ろの列のユニットの位置（味方の側の、敵に近い端からの px）。枠と枠の間の真ん中。
  * 前の列と同じ間隔で並ぶので、ユニットどうしの HP バーは重ならない。
  */
@@ -183,12 +192,3 @@ export function backRowOffsetPx(gap: number): number {
   return gap * step + step / 2
 }
 
-/**
- * 後ろの列が味方の側の枠から後ろへはみ出す幅（px）。いちばん後ろの人（4 人目）のユニットがいる時だけ、枠の半分ほどはみ出す。
- * 画面の外へ出ないよう、その分だけ味方の側を敵の方へ寄せる。
- */
-export function backRowOverhangPx(gaps: readonly number[]): number {
-  const farthest = Math.max(-1, ...gaps)
-  if (farthest < 0) return 0
-  return Math.max(0, backRowOffsetPx(farthest) + SLOT_WIDTH_PX - SIDE_WIDTH_PX)
-}

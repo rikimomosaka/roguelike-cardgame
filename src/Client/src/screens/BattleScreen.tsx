@@ -55,7 +55,7 @@ import {
   nextToControl,
   allyFormation,
   backRowOffsetPx,
-  backRowOverhangPx,
+  sideSpreadShiftPx,
   projectResponseForControl,
   projectStateForParticipant,
   unreadyControllable,
@@ -2203,6 +2203,8 @@ export function ComboChip({
   return (
     <div
       className={`battle__combo${count > 1 ? ' is-active' : ''}`}
+      // 見た目の段階: コンボが 1 つ増えるごとに派手になり、5 以上が最高。
+      data-combo-stage={Math.min(5, Math.max(0, count))}
       aria-label={`現在${count}コンボ${maxComboThisTurn > count ? ` 最大${maxComboThisTurn}` : ''}`}
       {...tip}
     >
@@ -2708,6 +2710,8 @@ function BattleScreenInner({
   // ゲージの増減（ComboGaugeChanged）が来た時点で動かし、最後の setState(finalState) で外す。
   // 戦技・奥義の消費も、効果の後ではなく発動と同時に減って見える。
   const [comboGaugeOverlay, setComboGaugeOverlay] = useState<Record<string, number> | null>(null)
+  // この戦闘で、それぞれの側の前の列が使った枠の数のいちばん多い値（立ち位置を人数に合わせる用）。
+  const [sideExtent, setSideExtent] = useState({ player: 0, enemy: 0 })
   const [combatFeedback, setCombatFeedback] = useState<CombatFeedbackItem[]>([])
   // 敵が使ったカード名の札と、バフ等の発光エフェクト（キャラ単位・時間で消える）。
   const [actionLabels, setActionLabels] = useState<Record<string, { id: number; text: string }>>({})
@@ -6320,9 +6324,16 @@ function BattleScreenInner({
   const partyBattle = isPartyBattle(state)
   const playerFormation = allyFormation(aliveAllies)
   const playerActorsBySlot = playerFormation.slots
-  // 4 人目のユニットがいる時は、後ろの列が画面の外へ出ないよう、味方の側を敵の方へ寄せる。
-  const playerSideShiftPx = backRowOverhangPx(Object.values(playerFormation.backGapByIndex))
   const enemyActorsBySlot = placeActorsBySlot(aliveEnemies, 4)
+  // 人数に合わせた立ち位置: 前の列で使っている枠の数（いちばん外の人まで）で、側を外へずらす。
+  // 途中で外の人が倒れても動かないよう、この戦闘で見たいちばん多い数を使う（増えた時だけ動く）。
+  const frontExtent = (slots: readonly (CombatActorDto | null | undefined)[]) =>
+    slots.slice(0, 4).reduce((extent, actor, index) => actor ? index + 1 : extent, 0)
+  const playerExtent = Math.max(sideExtent.player, frontExtent(playerActorsBySlot))
+  const enemyExtent = Math.max(sideExtent.enemy, frontExtent(enemyActorsBySlot))
+  if (playerExtent !== sideExtent.player || enemyExtent !== sideExtent.enemy) {
+    setSideExtent({ player: playerExtent, enemy: enemyExtent })
+  }
   // 場に出ているアーツカード（闘気循環など）を、カーソルの説明に出す持続効果にする。
   const powerSummaries = (cards: BattleCardInstanceDto[] | undefined) => {
     if (!cards || cards.length === 0) return undefined
@@ -6718,9 +6729,7 @@ function BattleScreenInner({
             <div
               ref={allySideRef}
               className="battle__side battle__side--player"
-              style={playerSideShiftPx > 0
-                ? { '--back-row-overhang': `${playerSideShiftPx}px` } as CSSProperties
-                : undefined}
+              style={{ '--side-spread': `${sideSpreadShiftPx(playerExtent)}px` } as CSSProperties}
               onClick={event => handleSideTargetClick('Ally', event)}
             >
               {playerSlots.map((c, i) => {
@@ -6815,6 +6824,7 @@ function BattleScreenInner({
             <div
               ref={enemySideRef}
               className="battle__side battle__side--enemy"
+              style={{ '--side-spread': `${sideSpreadShiftPx(enemyExtent)}px` } as CSSProperties}
               onClick={event => handleSideTargetClick('Enemy', event)}
             >
               {enemySlots.map((c, i) => {

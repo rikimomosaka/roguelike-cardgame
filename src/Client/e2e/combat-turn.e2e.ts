@@ -525,7 +525,6 @@ test('battle controls use transparent generated artwork without exposing skill-d
     return {
       tactical: read('[data-combo-skill="tactical"] .combo-skill-button'),
       ultimate: read('[data-combo-skill="ultimate"] .combo-skill-button'),
-      combo: read('.battle__combo'),
       ready: read('.end-turn'),
     }
   })
@@ -534,7 +533,6 @@ test('battle controls use transparent generated artwork without exposing skill-d
   const expectedImages = {
     tactical: '/assets/ui/heroes/default/tactical.png',
     ultimate: '/assets/ui/heroes/default/ultimate.png',
-    combo: '/assets/ui/heroes/default/combo.png',
     ready: '/assets/ui/heroes/default/ready.png',
   } as const
   for (const [kind, control] of Object.entries(presentation)) {
@@ -551,7 +549,6 @@ test('battle controls use transparent generated artwork without exposing skill-d
   const rasterSpecs = {
     tactical: { source: expectedImages.tactical, width: 44, height: 28 },
     ultimate: { source: expectedImages.ultimate, width: 44, height: 28 },
-    combo: { source: expectedImages.combo, width: 56, height: 28 },
     ready: { source: expectedImages.ready, width: 76, height: 32 },
   }
   const rasterPresentation = await page.evaluate(async specs => Object.fromEntries(
@@ -593,7 +590,6 @@ test('battle controls use transparent generated artwork without exposing skill-d
     expect(raster.width).toBe(expected.width)
     expect(raster.height).toBe(expected.height)
     expect(raster.cornerAlpha).toEqual([0, 0, 0, 0])
-    if (kind === 'combo') expect(raster.centerAlpha).toBeGreaterThan(220)
     expect(raster.transparentRatio).toBeGreaterThan(0.1)
     expect(raster.visibleRatio).toBeGreaterThan(0.1)
   }

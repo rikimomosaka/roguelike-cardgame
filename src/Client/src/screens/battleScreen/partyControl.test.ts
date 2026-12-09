@@ -9,7 +9,7 @@ import {
   nextToControl,
   allyFormation,
   backRowOffsetPx,
-  backRowOverhangPx,
+  sideSpreadShiftPx,
   projectResponseForControl,
   projectStateForControl,
   unreadyControllable,
@@ -176,10 +176,14 @@ describe('partyControl', () => {
     expect(backRowOffsetPx(3) - backRowOffsetPx(2)).toBe(106)
   })
 
-  it('4 人目のユニットがいる時だけ、後ろの列は枠から後ろへはみ出す（その分、味方の側を寄せる）', () => {
-    expect(backRowOverhangPx([])).toBe(0)
-    expect(backRowOverhangPx([0, 1, 2])).toBe(0)
-    // 371 + 100 − 418
-    expect(backRowOverhangPx([0, 3])).toBe(53)
+  it('人数が少ない側は、空いた枠の半分だけ外へずらして、側の真ん中に立たせる', () => {
+    expect(sideSpreadShiftPx(4)).toBe(0)
+    expect(sideSpreadShiftPx(3)).toBe(53)
+    expect(sideSpreadShiftPx(2)).toBe(106)
+    expect(sideSpreadShiftPx(1)).toBe(159)
+    // 誰もいない・5 以上でも壊れない。
+    expect(sideSpreadShiftPx(0)).toBe(159)
+    expect(sideSpreadShiftPx(6)).toBe(0)
   })
+
 })
