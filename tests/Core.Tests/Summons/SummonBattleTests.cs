@@ -1,0 +1,241 @@
+using System;
+using System.Collections.Immutable;
+using System.Linq;
+using RoguelikeCardGame.Core.Battle.Engine;
+using RoguelikeCardGame.Core.Battle.State;
+using RoguelikeCardGame.Core.Cards;
+using RoguelikeCardGame.Core.Data;
+using RoguelikeCardGame.Core.Map;
+using RoguelikeCardGame.Core.Random;
+using RoguelikeCardGame.Core.Run;
+using Xunit;
+using static RoguelikeCardGame.Core.Tests.Battle.Engine.BattlePartyStartTests;
+
+namespace RoguelikeCardGame.Core.Tests.Summons;
+
+/// <summary>サモンカードの戦闘: 1 人 1 枠・残り HP・追加効果・死んだらカードが消える・デッキへの書き戻し。</summary>
+public class SummonBattleTests
+{
+    private const string Worm = "summon.jaw_worm.r2.c1.hf.own_strength_1";
+    private const string HurtWorm = "summon.jaw_worm.r1.c1.h30";
+    private const string Louse = "summon.louse_red.r2.c1.hf.own_strength_1";
+
+    private static RunState SoloRun(params string[] extraCards)
+    {
+        var run = RunState.NewSoloRun(
+            Catalog, 1UL, 0,
+            ImmutableDictionary<int, TileKind>.Empty,
+            ImmutableArray<string>.Empty, ImmutableArray<string>.Empty,
+            ImmutableArray<string>.Empty, ImmutableArray<string>.Empty,
+            new DateTimeOffset(2026, 12, 9, 0, 0, 0, TimeSpan.Zero), "default", "summon-run");
+        return run with { Deck = run.Deck.AddRange(extraCards.Select(id => new CardInstance(id))) };
+    }
+
+    private static BattleState Start(RunState run) =>
+        BattleEngine.Start(run, Encounter, new SequentialRng(7UL), Catalog).Item1;
+
+    /// <summary>デッキの index 番目のカード（戦闘ではどこの山にあっても）を手札へ移して使う。</summary>
+    private static BattleState PlayDeckCard(BattleState state, string participantId, int slot, int deckIndex)
+    {
+        string instanceId = BattlePartySetup.CardInstanceId(slot, deckIndex);
+        BattleParticipantAccess.TryGet(state, participantId, out var participant);
+        var card = participant.DrawPile.Concat(participant.Hand).Concat(participant.DiscardPile)
+            .First(c => c.InstanceId == instanceId);
+        participant = participant with
+        {
+            DrawPile = participant.DrawPile.RemoveAll(c => c.InstanceId == instanceId),
+            DiscardPile = participant.DiscardPile.RemoveAll(c => c.InstanceId == instanceId),
+            Hand = participant.Hand.RemoveAll(c => c.InstanceId == instanceId).Add(card),
+            Energy = 9,
+        };
+        state = BattleParticipantAccess.Replace(state, participant);
+        if (participantId == state.Participants[0].ParticipantId)
+            state = BattleParticipantAccess.ProjectToRoot(state, participantId);
+        BattleParticipantAccess.TryGet(state, participantId, out participant);
+        return BattleEngine.PlayCard(
+            state, participantId, participant.Hand.Length - 1, null, null, new SequentialRng(3UL), Catalog).Item1;
+    }
+
+    private static CombatActor[] Summons(BattleState state) =>
+        state.Allies.Where(a => a.DefinitionId != "hero").ToArray();
+
+    private static BattleState Resolve(BattleState state) =>
+        state with { Phase = BattlePhase.Resolved, Outcome = BattleOutcome.Victory };
+
+    private static BattleState SetHp(BattleState state, string instanceId, int hp) =>
+        state with
+        {
+            Allies = state.Allies.Select(a => a.InstanceId == instanceId ? a with { CurrentHp = hp } : a).ToImmutableArray(),
+        };
+
+    [Fact]
+    public void Card_summons_the_enemy_as_an_ally_with_its_stats()
+    {
+        var run = SoloRun(Worm);
+        var state = PlayDeckCard(Start(run), "player:0", 0, run.Deck.Length - 1);
+
+        var summon = Assert.Single(Summons(state));
+        var enemy = Catalog.Enemies["jaw_worm"];
+        Assert.Equal("jaw_worm", summon.DefinitionId);
+        Assert.Equal(ActorSide.Ally, summon.Side);
+        Assert.Equal(enemy.Hp, summon.MaxHp);
+        Assert.Equal(enemy.Hp, summon.CurrentHp);
+        Assert.Equal(enemy.Attack, summon.AttackPower);
+        Assert.Equal(enemy.Defense, summon.DefensePower);
+        // 追加効果「自身の召喚ユニットに攻勢 1」は、今呼んだユニットに掛かる。
+        Assert.Equal(1, summon.Statuses.GetValueOrDefault("strength"));
+        Assert.DoesNotContain("strength", state.Allies.First(a => a.DefinitionId == "hero").Statuses.Keys);
+    }
+
+    [Fact]
+    public void Summoned_unit_starts_with_the_hp_left_on_the_card()
+    {
+        var run = SoloRun(HurtWorm);
+        var state = PlayDeckCard(Start(run), "player:0", 0, run.Deck.Length - 1);
+
+        var summon = Assert.Single(Summons(state));
+        Assert.Equal(30, summon.CurrentHp);
+        Assert.Equal(46, summon.MaxHp);
+    }
+
+    [Fact]
+    public void Solo_player_has_one_summon_slot_and_a_second_card_only_gives_its_bonus()
+    {
+        var run = SoloRun(Worm, Louse);
+        var state = PlayDeckCard(Start(run), "player:0", 0, run.Deck.Length - 2);
+        state = PlayDeckCard(state, "player:0", 0, run.Deck.Length - 1);
+
+        var summon = Assert.Single(Summons(state));
+        Assert.Equal("jaw_worm", summon.DefinitionId);
+        Assert.Equal(2, summon.Statuses.GetValueOrDefault("strength"));
+        // 使ったサモンカードは、召喚できなくても捨札へ行かない（この戦闘では使い回さない）。
+        Assert.DoesNotContain(state.DiscardPile, c => SummonCardIdOf(c));
+        Assert.Equal(2, state.SummonHeld.Length);
+    }
+
+    private static bool SummonCardIdOf(BattleCardInstance card) =>
+        Core.Summons.SummonCardId.IsSummonCardId(card.CardDefinitionId);
+
+    [Fact]
+    public void Card_of_a_dead_summon_does_not_return_to_the_discard_pile()
+    {
+        var run = SoloRun(Worm);
+        var state = PlayDeckCard(Start(run), "player:0", 0, run.Deck.Length - 1);
+        string cardInstanceId = BattlePartySetup.CardInstanceId(0, run.Deck.Length - 1);
+        state = SetHp(state, Summons(state)[0].InstanceId, 0);
+
+        int order = 0;
+        state = SummonCleanup.Apply(state, new(), ref order);
+
+        Assert.Empty(Summons(state));
+        Assert.DoesNotContain(state.DiscardPile, c => c.InstanceId == cardInstanceId);
+        Assert.DoesNotContain(state.SummonHeld, c => c.InstanceId == cardInstanceId);
+        Assert.Contains(cardInstanceId, state.LostSummonCardInstanceIds);
+    }
+
+    [Fact]
+    public void Surviving_summon_writes_its_hp_back_to_the_deck_card()
+    {
+        var run = SoloRun(Worm);
+        int deckIndex = run.Deck.Length - 1;
+        var state = PlayDeckCard(Start(run), "player:0", 0, deckIndex);
+        state = SetHp(state, Summons(state)[0].InstanceId, 17);
+
+        var (after, _) = BattleEngine.Finalize(Resolve(state), run);
+
+        Assert.Equal(run.Deck.Length, after.Deck.Length);
+        Assert.Equal("summon.jaw_worm.r2.c1.h17.own_strength_1", after.Deck[deckIndex].Id);
+    }
+
+    [Fact]
+    public void Summon_healed_to_full_in_battle_returns_as_a_full_card()
+    {
+        var run = SoloRun(HurtWorm);
+        int deckIndex = run.Deck.Length - 1;
+        var state = PlayDeckCard(Start(run), "player:0", 0, deckIndex);
+        state = SetHp(state, Summons(state)[0].InstanceId, 46);
+
+        var (after, _) = BattleEngine.Finalize(Resolve(state), run);
+
+        Assert.Equal("summon.jaw_worm.r1.c1.hf", after.Deck[deckIndex].Id);
+    }
+
+    [Fact]
+    public void Card_of_a_dead_summon_is_removed_from_the_deck()
+    {
+        var run = SoloRun(Worm, HurtWorm);
+        int deckIndex = run.Deck.Length - 2;
+        var state = PlayDeckCard(Start(run), "player:0", 0, deckIndex);
+        state = SetHp(state, Summons(state)[0].InstanceId, 0);
+        int order = 0;
+        state = SummonCleanup.Apply(state, new(), ref order);
+
+        var (after, _) = BattleEngine.Finalize(Resolve(state), run);
+
+        Assert.Equal(run.Deck.Length - 1, after.Deck.Length);
+        Assert.DoesNotContain(after.Deck, c => c.Id == Worm);
+        // 使わなかったカードはそのまま。
+        Assert.Contains(after.Deck, c => c.Id == HurtWorm);
+    }
+
+    [Fact]
+    public void Bonus_only_card_is_unchanged_after_the_battle()
+    {
+        var run = SoloRun(Worm, Louse);
+        var state = PlayDeckCard(Start(run), "player:0", 0, run.Deck.Length - 2);
+        state = PlayDeckCard(state, "player:0", 0, run.Deck.Length - 1);
+
+        var (after, _) = BattleEngine.Finalize(Resolve(state), run);
+
+        Assert.Equal(Louse, after.Deck[run.Deck.Length - 1].Id);
+        Assert.Equal(Worm, after.Deck[run.Deck.Length - 2].Id);
+    }
+
+    [Fact]
+    public void Party_member_gets_their_own_card_written_back()
+    {
+        var run = AllHuman(PartyRun(Trio));
+        run = WithMember(run, "player:1", m => m with { Deck = m.Deck.Add(new CardInstance(Worm)) });
+        int deckIndex = run.PartyMembers[1].Deck.Length - 1;
+        var state = PlayDeckCard(Start(run), "player:1", 1, deckIndex);
+        var summon = Assert.Single(Summons(state));
+        Assert.Equal(1, summon.OwnerPlayerSlot);
+        state = SetHp(state, summon.InstanceId, 9);
+
+        var (after, _) = BattleEngine.Finalize(Resolve(state), run);
+
+        Assert.Equal("summon.jaw_worm.r2.c1.h9.own_strength_1", after.PartyMembers[1].Deck[deckIndex].Id);
+        Assert.DoesNotContain(after.PartyMembers[0].Deck, c => Core.Summons.SummonCardId.IsSummonCardId(c.Id));
+    }
+
+    [Fact]
+    public void Summoned_enemy_uses_its_opening_action_once()
+    {
+        // バンディットの登場時行動は「スリ」。召喚した時にも 1 度だけ使う。
+        var run = SoloRun("summon.bandit.r1.c2.hf");
+        var before = Start(run);
+        var (state, events) = PlayWithEvents(before, run.Deck.Length - 1);
+
+        Assert.Single(Summons(state));
+        string summonId = Summons(state)[0].InstanceId;
+        Assert.Single(events, e => e.CasterInstanceId == summonId
+            && e.Kind == Core.Battle.Events.BattleEventKind.OpeningAction
+            && e.CardId == "enemy_bandit_pickpocket");
+    }
+
+    private static (BattleState, System.Collections.Generic.IReadOnlyList<Core.Battle.Events.BattleEvent>) PlayWithEvents(
+        BattleState state, int deckIndex)
+    {
+        string instanceId = BattlePartySetup.CardInstanceId(0, deckIndex);
+        BattleParticipantAccess.TryGet(state, "player:0", out var participant);
+        var card = participant.DrawPile.Concat(participant.Hand).First(c => c.InstanceId == instanceId);
+        participant = participant with
+        {
+            DrawPile = participant.DrawPile.RemoveAll(c => c.InstanceId == instanceId),
+            Hand = participant.Hand.RemoveAll(c => c.InstanceId == instanceId).Add(card),
+            Energy = 9,
+        };
+        state = BattleParticipantAccess.ProjectToRoot(BattleParticipantAccess.Replace(state, participant), "player:0");
+        return BattleEngine.PlayCard(state, "player:0", participant.Hand.Length - 1, null, null, new SequentialRng(3UL), Catalog);
+    }
+}

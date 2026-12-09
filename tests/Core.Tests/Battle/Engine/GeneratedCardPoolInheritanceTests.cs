@@ -416,7 +416,7 @@ public sealed class GeneratedCardPoolInheritanceTests
     }
 
     [Fact]
-    public void Generated_unit_keeps_its_override_while_held_and_after_cleanup()
+    public void Generated_unit_keeps_its_override_while_held_and_is_lost_after_cleanup()
     {
         var sourceDefinition = Card(
             "unit-creator", CardType.Skill, CardPoolClass.Striker);
@@ -453,12 +453,14 @@ public sealed class GeneratedCardPoolInheritanceTests
 
         var cleaned = SummonCleanup.Apply(heldState, events, ref order);
 
+        // 倒れたユニットのカードは捨札へ戻らない（2026-12-09〜）。
         Assert.Empty(cleaned.SummonHeld);
-        var returned = Assert.Single(cleaned.DiscardPile);
-        Assert.Equal(CardPoolClass.Striker, returned.PoolClassOverride);
+        Assert.Empty(cleaned.DiscardPile);
+        Assert.Equal(generated.InstanceId, Assert.Single(cleaned.LostSummonCardInstanceIds));
+        Assert.Equal(CardPoolClass.Striker, generated.PoolClassOverride);
         Assert.Equal(
             CardPoolClass.Striker,
-            returned.EffectivePoolClass(unitDefinition));
+            generated.EffectivePoolClass(unitDefinition));
     }
 
     private static CardEffect AddCard(string cardId, string pile = "discard") =>

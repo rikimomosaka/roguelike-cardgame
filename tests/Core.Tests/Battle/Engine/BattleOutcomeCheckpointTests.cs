@@ -300,8 +300,9 @@ public sealed class BattleOutcomeCheckpointTests
             participant.ParticipantId == cpu.ParticipantId);
         var ownerAfterDeath = BattleParticipantAccess.GetPrimary(state);
         Assert.Empty(ownerAfterDeath.SummonHeld);
-        Assert.Equal(held.InstanceId, Assert.Single(
-            ownerAfterDeath.DiscardPile).InstanceId);
+        // 倒れたユニットのカードは捨札へ戻らない（2026-12-09〜）。
+        Assert.Empty(ownerAfterDeath.DiscardPile);
+        Assert.Equal(held.InstanceId, Assert.Single(state.LostSummonCardInstanceIds));
 
         (state, _) = BattleEngine.PlayCard(
             state, primary.ParticipantId, handIndex: 0,

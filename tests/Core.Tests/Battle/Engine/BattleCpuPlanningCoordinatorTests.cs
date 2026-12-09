@@ -536,7 +536,10 @@ public sealed class BattleCpuPlanningCoordinatorTests
         var childUnit = CardUnit(
             "child", [new UnitDeckEntry("child-hit")],
             drawPerTurn: 1, handLimit: 1);
-        var parent = OwnedSummon("parent-instance", "parent", slotIndex: 1);
+        // 召喚の枠は 1 人 1 つ（2026-12-09〜）。持ち主のいる召喚ユニットは次の召喚を出せないので、
+        // 「計画の途中で増えた CPU をすぐ見つける」ことだけを見るため、親を持ち主なしにする。
+        var parent = OwnedSummon("parent-instance", "parent", slotIndex: 1)
+            with { OwnerActorInstanceId = null, OwnerPlayerSlot = null };
         var state = BattleFixtures.MinimalState(
             allies: [BattleFixtures.Hero(), parent]);
         state = BattleParticipantAccess.InitializePrimary(state);

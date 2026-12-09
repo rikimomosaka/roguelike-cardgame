@@ -93,6 +93,8 @@ public static partial class BattleEngine
             };
         }
 
+        after = SummonDeckWriteBack.Apply(state, after);
+
         var summary = new BattleSummary(
             FinalHeroHp: hostResult.FinalHp,
             Outcome: state.Outcome,

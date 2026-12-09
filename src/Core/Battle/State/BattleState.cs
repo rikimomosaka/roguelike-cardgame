@@ -84,6 +84,13 @@ public sealed record BattleState(
     /// </summary>
     public int CpuTotalCardPlaysThisTurn { get; init; }
 
+    /// <summary>
+    /// この戦闘で、呼んだユニットが倒れたカード（戦闘用のカード ID）。カードはどの山にも戻らず、
+    /// 戦闘が終わるとデッキからも消える（BattleEngine.Finalize）。
+    /// </summary>
+    public ImmutableArray<string> LostSummonCardInstanceIds { get; init; } =
+        ImmutableArray<string>.Empty;
+
     /// <summary>Battle owner character definition used to resolve data-driven skills.</summary>
     public string CharacterId { get; init; } = "default";
 

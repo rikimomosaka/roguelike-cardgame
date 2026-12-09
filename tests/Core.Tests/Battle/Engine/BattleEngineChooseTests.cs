@@ -490,14 +490,10 @@ public class BattleEngineChooseTests
         var directSummons = final.Allies
             .Where(actor => actor.DefinitionId == "direct_minion")
             .ToArray();
-        Assert.Equal(2, directSummons.Length);
-        Assert.All(directSummons, actor =>
-            Assert.Equal(
-                "choose-unit-1",
-                actor.AssociatedSummonHeldInstanceId));
-        Assert.Null(Assert.Single(
-            final.Allies,
-            actor => actor.DefinitionId == "relic_minion")
-            .AssociatedSummonHeldInstanceId);
+        // 召喚の枠は 1 人 1 つ（2026-12-09〜）。選択の前に呼んだ 1 体だけが残り、同じ ID のままカードと結び付く。
+        var direct = Assert.Single(directSummons);
+        Assert.Equal(firstDirect.InstanceId, direct.InstanceId);
+        Assert.Equal("choose-unit-1", direct.AssociatedSummonHeldInstanceId);
+        Assert.DoesNotContain(final.Allies, actor => actor.DefinitionId == "relic_minion");
     }
 }

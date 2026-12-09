@@ -126,6 +126,53 @@ internal static class EnemyOpeningActions
         return result;
     }
 
+    /// <summary>
+    /// 召喚されたユニットの登場時行動。呼ばれた直後に 1 度だけ、定義のカードの効果をそのユニットが使った物として実行する
+    /// （攻撃はほかのカードと同じく予約され、ターン終了時に当たる）。カードはどの山にも入らない。
+    /// </summary>
+    public static BattleState ApplyForSummons(
+        BattleState state,
+        ImmutableArray<string> summonedActorInstanceIds,
+        List<BattleEvent> events,
+        ref int order,
+        IRng rng,
+        DataCatalog catalog)
+    {
+        if (summonedActorInstanceIds.IsDefaultOrEmpty) return state;
+        var result = state;
+        foreach (var actorId in summonedActorInstanceIds)
+        {
+            var summoned = result.Allies.FirstOrDefault(a => a.InstanceId == actorId);
+            if (summoned is null || !summoned.IsAlive) continue;
+            if (!catalog.TryGetUnit(summoned.DefinitionId, out var unit)) continue;
+            foreach (var cardId in unit.EffectiveOpeningActions)
+            {
+                if (!catalog.TryGetCard(cardId, out var card)) continue;
+                var caster = result.Allies.FirstOrDefault(a => a.InstanceId == actorId);
+                if (caster is null || !caster.IsAlive) break;
+                events.Add(OpeningEvent(actorId, card, $"opening:{actorId}:{card.Id}", ref order));
+                for (int effectIndex = 0; effectIndex < card.Effects.Count; effectIndex++)
+                {
+                    caster = result.Allies.FirstOrDefault(a => a.InstanceId == actorId);
+                    if (caster is null || !caster.IsAlive) break;
+                    var source = new CombatSource(
+                        CombatSourceKind.CardEffect,
+                        OwnerSlot: caster.OwnerPlayerSlot ?? caster.SlotIndex,
+                        OwnerInstanceId: caster.InstanceId,
+                        ActorInstanceId: caster.InstanceId,
+                        DefinitionId: card.Id,
+                        EffectIndex: effectIndex);
+                    var effect = EffectApplier.ResolveActorStatAtExecution(card.Effects[effectIndex], result, caster);
+                    var (after, applied) = EffectApplier.Apply(result, caster, effect, rng, catalog, source);
+                    result = after;
+                    foreach (var ev in applied)
+                        events.Add(ev with { Order = order++, Source = ev.Source ?? source });
+                }
+            }
+        }
+        return result;
+    }
+
     /// <summary>先制行動を使ったことを示すイベント（画面で中央にカードを出すための写し付き）。</summary>
     private static BattleEvent OpeningEvent(string actorId, Cards.CardDefinition card, string instanceId, ref int order) =>
         new(BattleEventKind.OpeningAction, Order: order++,

@@ -59,6 +59,22 @@ internal static class EffectApplier
             ? effect
             : ResolveAmount(effect, state, caster);
 
+        // サモンカードの追加効果: 「自身の召喚ユニットに○○」。使った本人の召喚ユニットが、自分に掛けた物として処理する。
+        if (resolved.Action.StartsWith(Summons.SummonConfig.OwnSummonPrefix, StringComparison.Ordinal))
+        {
+            var ownSummon = FindOwnSummon(state, caster, source);
+            if (ownSummon is null)
+                return (state, Array.Empty<BattleEvent>());   // 召喚ユニットがいなければ何も起きない
+            var inner = resolved with
+            {
+                Action = resolved.Action[Summons.SummonConfig.OwnSummonPrefix.Length..],
+                Scope = EffectScope.Self,
+                Side = null,
+            };
+            return ApplyCore(
+                state, ownSummon, inner, rng, catalog, source, causeChain, playingCardInstanceId, sourcePoolClass);
+        }
+
         return resolved.Action switch
         {
             "attack" => ApplyAttack(state, caster, resolved, source, causeChain),
@@ -1892,6 +1908,24 @@ internal static class EffectApplier
     /// state.Allies の空き slot (1〜3) に追加する。null/未知 UnitId は throw。slot 満杯時は silent skip。
     /// AssociatedSummonHeldInstanceId は null（PlayCard 側 card-move logic が後で設定）。
     /// </summary>
+    /// <summary>使った本人（主人公）の召喚ユニット。いなければ null。</summary>
+    private static CombatActor? FindOwnSummon(BattleState state, CombatActor caster, CombatSource? source)
+    {
+        string? ownerInstanceId = source?.OwnerInstanceId
+            ?? caster.OwnerActorInstanceId
+            ?? (caster.DefinitionId == "hero" ? caster.InstanceId : null);
+        int? ownerSlot = source?.OwnerSlot
+            ?? caster.OwnerPlayerSlot
+            ?? (caster.DefinitionId == "hero" ? caster.SlotIndex : null);
+        return state.Allies
+            .Where(actor => actor.DefinitionId != "hero" && actor.IsAlive)
+            .Where(actor => ownerInstanceId is not null
+                ? string.Equals(actor.OwnerActorInstanceId, ownerInstanceId, StringComparison.Ordinal)
+                : actor.OwnerPlayerSlot == ownerSlot)
+            .OrderBy(actor => actor.SlotIndex)
+            .FirstOrDefault();
+    }
+
     private static (BattleState, IReadOnlyList<BattleEvent>) ApplySummon(
         BattleState state, CombatActor caster, CardEffect effect, IRng rng, DataCatalog catalog,
         CombatSource? source)
@@ -1915,10 +1949,20 @@ internal static class EffectApplier
         }
         else
         {
-            // 1 人: 空き slot 検索（hero=0 を除く 1〜3）
-            for (int i = 1; i <= 3; i++)
+            // 1 人でも召喚の枠は 1 人 1 つ（2026-12-09〜。前は 3 つ）。その人の召喚が既にいる時は出せない
+            // （召喚ユニットが使った召喚も、持ち主の枠を使う）。
+            string? ownerInstanceId = source?.OwnerInstanceId
+                ?? caster.OwnerActorInstanceId
+                ?? (caster.DefinitionId == "hero" ? caster.InstanceId : null);
+            bool ownerHasSummon = ownerInstanceId is not null && state.Allies.Any(actor =>
+                actor.DefinitionId != "hero"
+                && string.Equals(actor.OwnerActorInstanceId, ownerInstanceId, StringComparison.Ordinal));
+            if (!ownerHasSummon)
             {
-                if (!occupiedSlots.Contains(i)) { emptySlot = i; break; }
+                for (int i = 1; i <= 3; i++)
+                {
+                    if (!occupiedSlots.Contains(i)) { emptySlot = i; break; }
+                }
             }
         }
         if (emptySlot == -1)
@@ -1938,7 +1982,8 @@ internal static class EffectApplier
             DefinitionId: effect.UnitId,
             Side: ActorSide.Ally,
             SlotIndex: emptySlot,
-            CurrentHp: unitDef.Hp,
+            // サモンカードは残り HP を持つ（Amount。0 は満タン）。
+            CurrentHp: effect.Amount > 0 ? Math.Min(effect.Amount, unitDef.Hp) : unitDef.Hp,
             MaxHp: unitDef.Hp,
             Block: BlockPool.Empty,
             AttackSingle: AttackPool.Empty,

@@ -125,10 +125,9 @@ public class BattleEnginePlayCardOnCardPlayTests
         Assert.Equal("unit-card-1", Assert.Single(after.SummonHeld).InstanceId);
         var direct = Assert.Single(
             after.Allies, actor => actor.DefinitionId == "direct_minion");
-        var relicSummon = Assert.Single(
-            after.Allies, actor => actor.DefinitionId == "relic_minion");
         Assert.Equal("unit-card-1", direct.AssociatedSummonHeldInstanceId);
-        Assert.Null(relicSummon.AssociatedSummonHeldInstanceId);
+        // 召喚の枠は 1 人 1 つ（2026-12-09〜）。後から発動したレリックの召喚は出ない。
+        Assert.DoesNotContain(after.Allies, actor => actor.DefinitionId == "relic_minion");
     }
 
     [Fact]
@@ -200,10 +199,10 @@ public class BattleEnginePlayCardOnCardPlayTests
         Assert.Equal(
             "secondary-unit-card",
             direct.AssociatedSummonHeldInstanceId);
-        Assert.Null(Assert.Single(
+        // 召喚の枠は 1 人 1 つ（2026-12-09〜）。後から発動したレリックの召喚は出ない。
+        Assert.DoesNotContain(
             summoned.Allies,
-            actor => actor.DefinitionId == "relic_minion")
-            .AssociatedSummonHeldInstanceId);
+            actor => actor.DefinitionId == "relic_minion");
         var afterPlay = summoned.Participants.Single(participant =>
             participant.ParticipantId == secondary.ParticipantId);
         Assert.Equal(
@@ -226,9 +225,10 @@ public class BattleEnginePlayCardOnCardPlayTests
             participant.ParticipantId == secondary.ParticipantId);
 
         Assert.Empty(afterCleanup.SummonHeld);
+        Assert.Empty(afterCleanup.DiscardPile);
         Assert.Equal(
             "secondary-unit-card",
-            Assert.Single(afterCleanup.DiscardPile).InstanceId);
+            Assert.Single(cleaned.LostSummonCardInstanceIds));
         Assert.Empty(cleaned.DiscardPile);
     }
 

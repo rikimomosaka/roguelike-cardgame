@@ -138,83 +138,9 @@ public class BattleEnginePlayCardCardMovementTests
         Assert.Equal("c1", summonActor.AssociatedSummonHeldInstanceId);
     }
 
-    [Fact]
-    public void Unit_with_multiple_direct_summons_holds_one_card_until_the_last_actor_dies()
+    [Fact] public void Unit_with_summon_failure_is_still_held_and_not_discarded()
     {
-        var unitCard = new CardDefinition(
-            "summon_pair", "Summon Pair", null,
-            CardRarity.Common, CardType.Unit,
-            Cost: 1, UpgradedCost: null,
-            Effects:
-            [
-                new CardEffect(
-                    "summon", EffectScope.Self, null, 0,
-                    UnitId: "minion"),
-                new CardEffect(
-                    "summon", EffectScope.Self, null, 0,
-                    UnitId: "minion"),
-            ],
-            UpgradedEffects: null, Keywords: null);
-        var card = BattleFixtures.MakeBattleCard(unitCard.Id, "pair-card-1");
-        var state = MakeState([card]);
-        var catalog = BattleFixtures.MinimalCatalog(cards: [unitCard]);
-        var rng = new FakeRng(
-            [0x1111, 0x2222], System.Array.Empty<double>());
-
-        var (summoned, _) = BattleEngine.PlayCard(
-            state, handIndex: 0, targetEnemyIndex: 0,
-            targetAllyIndex: 0, rng, catalog);
-
-        var group = summoned.Allies
-            .Where(actor => actor.DefinitionId == "minion")
-            .ToArray();
-        Assert.Equal(2, group.Length);
-        Assert.All(group, actor =>
-            Assert.Equal("pair-card-1", actor.AssociatedSummonHeldInstanceId));
-        Assert.Equal("pair-card-1", Assert.Single(summoned.SummonHeld).InstanceId);
-
-        var firstDead = summoned with
-        {
-            Allies = summoned.Allies
-                .Select(actor => actor.InstanceId == group[0].InstanceId
-                    ? actor with { CurrentHp = 0 }
-                    : actor)
-                .ToImmutableArray(),
-        };
-        var events = new List<BattleEvent>();
-        int order = 0;
-        var afterFirstDeath = SummonCleanup.Apply(firstDead, events, ref order);
-
-        Assert.DoesNotContain(
-            afterFirstDeath.Allies,
-            actor => actor.InstanceId == group[0].InstanceId);
-        Assert.Contains(
-            afterFirstDeath.Allies,
-            actor => actor.InstanceId == group[1].InstanceId);
-        Assert.Equal(
-            "pair-card-1",
-            Assert.Single(afterFirstDeath.SummonHeld).InstanceId);
-        Assert.Empty(afterFirstDeath.DiscardPile);
-
-        var lastDead = afterFirstDeath with
-        {
-            Allies = afterFirstDeath.Allies
-                .Select(actor => actor.InstanceId == group[1].InstanceId
-                    ? actor with { CurrentHp = 0 }
-                    : actor)
-                .ToImmutableArray(),
-        };
-        var afterLastDeath = SummonCleanup.Apply(lastDead, events, ref order);
-
-        Assert.Empty(afterLastDeath.SummonHeld);
-        Assert.Equal(
-            "pair-card-1",
-            Assert.Single(afterLastDeath.DiscardPile).InstanceId);
-    }
-
-    [Fact] public void Unit_with_summon_failure_routes_to_discard()
-    {
-        // CardType.Unit + slot 満杯 (= summon 失敗) → DiscardPile
+        // CardType.Unit + slot 満杯 (= summon 失敗) でも捨札へ行かない（この戦闘では使い回さない。2026-12-09〜）
         var unitCard = new CardDefinition(
             "summon_card", "Summon Card", null, CardRarity.Common, CardType.Unit,
             Cost: 1, UpgradedCost: null,
@@ -239,9 +165,8 @@ public class BattleEnginePlayCardCardMovementTests
         var (next, _) = BattleEngine.PlayCard(s, 0, 0, 0, Rng(), cat);
 
         Assert.Empty(next.Hand);
-        Assert.Empty(next.SummonHeld);
-        Assert.Single(next.DiscardPile);
-        Assert.Equal("c1", next.DiscardPile[0].InstanceId);
+        Assert.Empty(next.DiscardPile);
+        Assert.Equal("c1", Assert.Single(next.SummonHeld).InstanceId);
         Assert.Equal(4, next.Allies.Length);   // 不変
     }
 

@@ -12,7 +12,8 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 /// <summary>
 /// SummonCleanup の単体テスト。
 /// 死亡 summon の AssociatedSummonHeldInstanceId を辿り、
-/// 対応カードを SummonHeld → DiscardPile に移動する処理を検証する。
+/// 対応カードを SummonHeld から外し、失ったカードとして記録する処理を検証する
+/// （2026-12-09〜: 倒れたユニットのカードは捨札へ戻らない）。
 /// 親 spec §5-4 / Phase 10.2.D spec §4-4 参照。
 /// </summary>
 public class SummonCleanupTests
@@ -38,7 +39,7 @@ public class SummonCleanupTests
             EncounterId: "enc_test");
 
     [Fact]
-    public void Dead_summon_moves_card_to_discard()
+    public void Dead_summon_loses_its_card_instead_of_returning_it_to_discard()
     {
         var hero = BattleFixtures.Hero();
         // 死亡 summon (HP=0) かつ associated card あり
@@ -54,14 +55,14 @@ public class SummonCleanupTests
         var next = SummonCleanup.Apply(s, events, ref order);
 
         Assert.Empty(next.SummonHeld);
-        Assert.Single(next.DiscardPile);
-        Assert.Equal("card1", next.DiscardPile[0].InstanceId);
+        Assert.Empty(next.DiscardPile);
+        Assert.Equal("card1", Assert.Single(next.LostSummonCardInstanceIds));
         // ally の AssociatedSummonHeldInstanceId が null 化されている
         Assert.DoesNotContain(next.Allies, a => a.InstanceId == "s1");
     }
 
     [Fact]
-    public void Simultaneously_dead_ownership_group_returns_its_card_exactly_once()
+    public void Simultaneously_dead_ownership_group_loses_its_card_exactly_once()
     {
         var hero = BattleFixtures.Hero();
         var first = BattleFixtures.SummonActor(
@@ -85,7 +86,7 @@ public class SummonCleanupTests
         Assert.Empty(next.SummonHeld);
         Assert.Equal(
             "group-card",
-            Assert.Single(next.DiscardPile).InstanceId);
+            Assert.Single(next.LostSummonCardInstanceIds));
         Assert.DoesNotContain(
             next.Allies,
             actor => actor.InstanceId is "group-1" or "group-2");
@@ -169,8 +170,9 @@ public class SummonCleanupTests
         var next = SummonCleanup.Apply(s, events, ref order);
 
         Assert.Empty(next.SummonHeld);
-        Assert.Equal(2, next.DiscardPile.Length);
-        var ids = next.DiscardPile.Select(c => c.InstanceId).ToList();
+        Assert.Empty(next.DiscardPile);
+        Assert.Equal(2, next.LostSummonCardInstanceIds.Length);
+        var ids = next.LostSummonCardInstanceIds.ToList();
         Assert.Contains("card1", ids);
         Assert.Contains("card2", ids);
         Assert.DoesNotContain(next.Allies, a => a.InstanceId == "s1");
@@ -178,7 +180,7 @@ public class SummonCleanupTests
     }
 
     [Fact]
-    public void Dead_summon_returns_held_card_to_the_owning_secondary_participant()
+    public void Dead_summon_removes_held_card_from_the_owning_secondary_participant()
     {
         var hero = BattleFixtures.Hero();
         var cpuOwner = BattleFixtures.SummonActor("cpu-owner", "wisp", 1, hp: 30);
@@ -213,7 +215,9 @@ public class SummonCleanupTests
         var updatedSecondary = next.Participants.Single(participant =>
             participant.ParticipantId == secondary.ParticipantId);
         Assert.Empty(updatedSecondary.SummonHeld);
-        Assert.Equal("cpu-card", Assert.Single(updatedSecondary.DiscardPile).InstanceId);
+        Assert.Empty(updatedSecondary.DiscardPile);
+        Assert.Empty(updatedSecondary.SummonHeld);
+        Assert.Equal("cpu-card", Assert.Single(next.LostSummonCardInstanceIds));
         Assert.Empty(next.SummonHeld);
         Assert.Empty(next.DiscardPile);
         Assert.DoesNotContain(next.Allies, actor =>
@@ -258,7 +262,8 @@ public class SummonCleanupTests
         Assert.DoesNotContain(next.Allies, actor => actor.InstanceId == wisp.InstanceId);
         Assert.DoesNotContain(next.Participants, participant =>
             participant.ActorInstanceId == wisp.InstanceId);
-        Assert.Equal("summon-card", Assert.Single(next.DiscardPile).InstanceId);
+        Assert.Empty(next.DiscardPile);
+        Assert.Equal("summon-card", Assert.Single(next.LostSummonCardInstanceIds));
         Assert.Empty(next.SummonHeld);
         Assert.DoesNotContain(next.Allies, actor => actor.SlotIndex == 1);
     }

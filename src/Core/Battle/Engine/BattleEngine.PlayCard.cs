@@ -560,6 +560,9 @@ public static partial class BattleEngine
         {
             int exiledBefore = s.ExhaustPile.Length;
             s = MovePlayedCardToDestination(s, card, def, summonedActorInstanceIds);
+            // 召喚されたユニットの登場時行動（敵として出た時の先制行動と同じカード）。
+            if (!actionFailed)
+                s = EnemyOpeningActions.ApplyForSummons(s, summonedActorInstanceIds, events, ref order, rng, catalog);
             // 使って喪失したカードも「除外された」に数える（特性「カードが除外された時」）。
             if (s.ExhaustPile.Length > exiledBefore)
             {
@@ -823,11 +826,13 @@ public static partial class BattleEngine
         {
             s = s with { PowerCards = s.PowerCards.Add(card) };
         }
-        else if (isUnit && TryBindSummonedActors(
-                     s, card.InstanceId, summonedActorInstanceIds,
-                     out var boundState))
+        else if (isUnit)
         {
-            s = boundState with { SummonHeld = boundState.SummonHeld.Add(card) };
+            // ユニットのカードは、使ったらこの戦闘では使い回さない（捨札へ行かない。2026-12-09〜）。
+            // 召喚できた時はユニットと結び付け、枠が埋まっていて追加効果だけだった時も同じ置き場に置く。
+            if (TryBindSummonedActors(s, card.InstanceId, summonedActorInstanceIds, out var boundState))
+                s = boundState;
+            s = s with { SummonHeld = s.SummonHeld.Add(card) };
         }
         else if (hasRetainSelf)
         {

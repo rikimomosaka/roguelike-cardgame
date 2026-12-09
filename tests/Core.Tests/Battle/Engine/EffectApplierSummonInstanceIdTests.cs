@@ -33,6 +33,16 @@ public class EffectApplierSummonInstanceIdTests
             EncounterId: "enc_test");
     }
 
+    private static BattleState WithoutSummonOwner(BattleState state) =>
+        state with
+        {
+            Allies = System.Linq.ImmutableArrayExtensions
+                .Select(state.Allies, actor => actor.DefinitionId == "hero"
+                    ? actor
+                    : actor with { OwnerActorInstanceId = null, OwnerPlayerSlot = null })
+                .ToImmutableArray(),
+        };
+
     // FakeRng(int[], double[]) — int 配列は NextInt(0, 1<<30) の範囲内の値を指定する
     private static FakeRng MakeRng(int firstInt) =>
         new FakeRng(new int[] { firstInt }, System.Array.Empty<double>());
@@ -66,6 +76,8 @@ public class EffectApplierSummonInstanceIdTests
 
         // 1回目の召喚
         var (state2, _) = EffectApplier.Apply(state, hero, effect, rng, catalog);
+        // 召喚の枠は 1 人 1 つなので、2 体目を出せるよう 1 体目を持ち主なしにする（ID の重複だけを見るテスト）。
+        state2 = WithoutSummonOwner(state2);
         // 2回目の召喚（state2 には既に召喚が1体いる）
         var hero2 = state2.Allies[0];
         var (state3, _) = EffectApplier.Apply(state2, hero2, effect, rng, catalog);
@@ -88,6 +100,7 @@ public class EffectApplierSummonInstanceIdTests
 
         var (afterFirst, _) = EffectApplier.Apply(
             state, state.Allies[0], effect, rng, catalog);
+        afterFirst = WithoutSummonOwner(afterFirst);
         var (afterSecond, _) = EffectApplier.Apply(
             afterFirst, afterFirst.Allies[0], effect, rng, catalog);
 

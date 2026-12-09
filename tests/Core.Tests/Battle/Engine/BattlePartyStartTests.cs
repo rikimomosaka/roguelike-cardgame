@@ -190,7 +190,7 @@ public class BattlePartyStartTests
         Assert.Contains(after.Participants[1].SummonHeld, c => c.InstanceId == "guest_wisp");
         Assert.DoesNotContain(after.Participants[0].SummonHeld, c => c.InstanceId == "guest_wisp");
 
-        // 召喚が倒れたら、カードは出した人の捨札へ戻る（ホストの捨札へ行かない）。
+        // 召喚が倒れたら、カードは出した人の置き場から消える（誰の捨札にも戻らない。2026-12-09〜）。
         var dead = after with
         {
             Allies = after.Allies.Select(a => a.InstanceId == summon.InstanceId ? a with { CurrentHp = 0 } : a).ToImmutableArray(),
@@ -198,7 +198,9 @@ public class BattlePartyStartTests
         var events = new System.Collections.Generic.List<RoguelikeCardGame.Core.Battle.Events.BattleEvent>();
         int order = 0;
         var cleaned = SummonCleanup.Apply(dead, events, ref order);
-        Assert.Contains(cleaned.Participants[1].DiscardPile, c => c.InstanceId == "guest_wisp");
+        Assert.DoesNotContain(cleaned.Participants[1].SummonHeld, c => c.InstanceId == "guest_wisp");
+        Assert.DoesNotContain(cleaned.Participants[1].DiscardPile, c => c.InstanceId == "guest_wisp");
         Assert.DoesNotContain(cleaned.Participants[0].DiscardPile, c => c.InstanceId == "guest_wisp");
+        Assert.Contains("guest_wisp", cleaned.LostSummonCardInstanceIds);
     }
 }

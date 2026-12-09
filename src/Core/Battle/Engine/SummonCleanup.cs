@@ -45,9 +45,15 @@ internal static class SummonCleanup
         {
             if (cardInstId is not null
                 && !HasLivingAssociatedSummon(s, cardInstId, allyId)
-                && TryMoveHeldCardToOwnerDiscard(s, cardInstId, out var moved))
+                && TryRemoveHeldCard(s, cardInstId, out var moved))
             {
-                s = moved;
+                // 倒れたユニットのカードは捨札へ戻らない（2026-12-09〜）。失った物として記録する。
+                s = moved with
+                {
+                    LostSummonCardInstanceIds = (moved.LostSummonCardInstanceIds.IsDefault
+                        ? ImmutableArray<string>.Empty
+                        : moved.LostSummonCardInstanceIds).Add(cardInstId),
+                };
             }
 
             // ally の AssociatedSummonHeldInstanceId を null 化（再処理防止）
@@ -192,7 +198,7 @@ internal static class SummonCleanup
     /// piles are only a compatibility mirror of participant zero, so searching
     /// root alone would strand cards summoned by a CPU or future human ally.
     /// </summary>
-    private static bool TryMoveHeldCardToOwnerDiscard(
+    private static bool TryRemoveHeldCard(
         BattleState state,
         string cardInstanceId,
         out BattleState result)
@@ -204,11 +210,9 @@ internal static class SummonCleanup
                 int index = IndexOf(participant.SummonHeld, cardInstanceId);
                 if (index < 0) continue;
 
-                var card = participant.SummonHeld[index];
                 var updated = participant with
                 {
                     SummonHeld = participant.SummonHeld.RemoveAt(index),
-                    DiscardPile = participant.DiscardPile.Add(card),
                 };
                 result = BattleParticipantAccess.Replace(state, updated);
                 if (string.Equals(
@@ -230,11 +234,9 @@ internal static class SummonCleanup
             return false;
         }
 
-        var legacyCard = state.SummonHeld[legacyIndex];
         result = state with
         {
             SummonHeld = state.SummonHeld.RemoveAt(legacyIndex),
-            DiscardPile = state.DiscardPile.Add(legacyCard),
         };
         return true;
     }
