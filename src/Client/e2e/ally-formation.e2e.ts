@@ -98,6 +98,29 @@ test('eight allies: heroes in front, units behind, and nobody’s HP / name / st
     expect(buffs.bottom, `${buffs.id} の状態が主人公の HP バーにかぶる`).toBeLessThanOrEqual(heroHpTop + 1)
   }
 
+  // 敵 4 体の表示（HP バー・名前・状態）は、右下の除外・捨札の山と重ならない（敵の側を中央へ寄せてある）。
+  const enemySide = await page.evaluate(() => {
+    const rect = (el: Element) => {
+      const r = el.getBoundingClientRect()
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }
+    }
+    const huds: { id: string; left: number; right: number; top: number; bottom: number }[] = []
+    for (const slot of document.querySelectorAll<HTMLElement>('.battle__side--enemy > .battle__slot[data-occupied="1"]')) {
+      for (const el of slot.querySelectorAll('.status-hp, .status-name, .status-buffs > *')) {
+        huds.push({ id: slot.dataset.actorId ?? '', ...rect(el) })
+      }
+    }
+    return {
+      huds,
+      piles: [...document.querySelectorAll('.pile--exhaust, .pile--discard')].map(rect),
+    }
+  })
+  expect(new Set(enemySide.huds.map(h => h.id)).size).toBe(4)
+  expect(enemySide.piles).toHaveLength(2)
+  const pileClashes = enemySide.huds.filter(hud => enemySide.piles.some(pile =>
+    hud.left < pile.right - 1 && pile.left < hud.right - 1 && hud.top < pile.bottom - 1 && pile.top < hud.bottom - 1))
+  expect(pileClashes.map(hud => hud.id)).toEqual([])
+
   // 前の列（主人公）は、いつも後ろの列の絵より手前の層（動いている間も変わらない）。
   for (const slot of measured.zIndex) {
     if (slot.back) expect(slot.z).toBe('auto')

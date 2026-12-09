@@ -298,6 +298,9 @@
 }
 
 .battle__side--player { flex-direction: row-reverse; }
+/* 敵の側は、右下の除外・捨札の山（右 28px・幅 64px）の分だけ中央へ寄せる。
+   寄せないと、4 体目の敵の HP・名前・状態が山にかぶって読めない（2026-12-09〜）。 */
+.battle__side--enemy { margin-right: 80px; }
 
 .battle__slot {
   position: relative;
