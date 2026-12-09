@@ -95,6 +95,16 @@ public static class RewardApplier
         return Bestiary.BestiaryTracker.NoteRelicsAcquired(s1, new[] { r.RelicId });
     }
 
+    /// <summary>報酬のサモンカードを受け取る（デッキに加わる）。</summary>
+    public static RunState ClaimSummonCard(RunState s, DataCatalog catalog)
+    {
+        var r = Require(s);
+        if (r.SummonCardId is null) throw new InvalidOperationException("No summon card to claim");
+        if (r.SummonCardClaimed) throw new InvalidOperationException("Summon card already claimed");
+        var s1 = s with { ActiveReward = r with { SummonCardClaimed = true } };
+        return RunDeckActions.AddCardToDeck(s1, r.SummonCardId, catalog);
+    }
+
     private static RewardState Require(RunState s)
         => s.ActiveReward ?? throw new InvalidOperationException("No ActiveReward");
 }

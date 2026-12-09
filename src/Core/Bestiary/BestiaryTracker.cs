@@ -9,7 +9,10 @@ namespace RoguelikeCardGame.Core.Bestiary;
 public static class BestiaryTracker
 {
     public static RunState NoteCardsSeen(RunState s, IEnumerable<string>? baseIds)
-        => WithUnion(s, baseIds, s.SeenCardBaseIds, a => s with { SeenCardBaseIds = a });
+        // サモンカードは図鑑のカードに数えない（中身が 1 枚ずつ違い、ID も HP で変わる）。
+        => WithUnion(
+            s, baseIds?.Where(id => !Summons.SummonCardId.IsSummonCardId(id)),
+            s.SeenCardBaseIds, a => s with { SeenCardBaseIds = a });
 
     public static RunState NoteRelicsAcquired(RunState s, IEnumerable<string>? ids)
         => WithUnion(s, ids, s.AcquiredRelicIds, a => s with { AcquiredRelicIds = a });

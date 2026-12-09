@@ -34,7 +34,10 @@ public sealed record RewardState(
     bool RelicClaimed = true,
     bool IsBossReward = false,
     bool RerollUsed = false,
-    CardRewardPoolKind CardPoolKind = CardRewardPoolKind.Class);  // Phase 10.6.B T7
+    CardRewardPoolKind CardPoolKind = CardRewardPoolKind.Class,  // Phase 10.6.B T7
+    // サモンカード（倒した敵が落とした物。ほかの報酬とは別枠で、受け取らずに進んでもよい）。null は落ちなかった。
+    string? SummonCardId = null,
+    bool SummonCardClaimed = true);
 
 public sealed record RewardRngState(
     int PotionChancePercent,

@@ -181,6 +181,37 @@ public sealed class CatalogController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// サモンカード（中身をカードの ID に持つカード）を画面で組み立てるための材料。
+    /// 画面は ID を読み（summon.{誰}.r{レアリティ}.c{コスト}.h{残りHP|f}[.{追加効果+…}]）、ここの名前・最大 HP・文で 1 枚にする。
+    /// 文は Core の CardTextFormatter が作った物（descriptionTemplate の {hp} に今の HP を入れ、追加効果の文を改行で足す）。
+    /// </summary>
+    [HttpGet("summon-cards")]
+    public IActionResult GetSummonCards()
+    {
+        var sources = new Dictionary<string, SummonSourceDto>();
+        void AddSource(string id, string name, string imageId, int hp, bool isEnemy)
+        {
+            if (sources.ContainsKey(id)) return;
+            string probeId = RoguelikeCardGame.Core.Summons.SummonCardId.Encode(
+                new RoguelikeCardGame.Core.Summons.SummonCardSpec(
+                    id, CardRarity.Common, 0, null, System.Collections.Immutable.ImmutableArray<string>.Empty));
+            if (!_data.TryGetCard(probeId, out var probe)) return;
+            string template = CardTextFormatter.Format(probe, upgraded: false)
+                .Replace($"({hp}/{hp})", "({hp}/" + hp + ")", StringComparison.Ordinal);
+            sources[id] = new SummonSourceDto(id, name, imageId, hp, isEnemy, template);
+        }
+        foreach (var unit in _data.Units?.Values ?? Enumerable.Empty<RoguelikeCardGame.Core.Battle.Definitions.UnitDefinition>())
+            AddSource(unit.Id, unit.Name, unit.ImageId, unit.Hp, isEnemy: false);
+        foreach (var enemy in _data.Enemies.Values)
+            AddSource(enemy.Id, enemy.Name, enemy.ImageId, enemy.Hp, isEnemy: true);
+
+        var bonuses = _data.Summons.Bonuses.ToDictionary(
+            bonus => bonus.Id,
+            bonus => CardTextFormatter.FormatEffects(bonus.Effects));
+        return Ok(new SummonCardCatalogDto(sources, bonuses));
+    }
+
     [HttpGet("potions")]
     public IActionResult GetPotions()
     {

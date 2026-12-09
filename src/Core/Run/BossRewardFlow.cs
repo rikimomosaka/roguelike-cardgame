@@ -13,12 +13,16 @@ public static class BossRewardFlow
     /// <c>OnRewardGenerated</c> トリガーを発火した RunState を返す。
     /// 最終アクトの場合は ActiveReward を設定せずそのまま返す。
     /// </summary>
-    public static RunState Resolve(RunState state, DataCatalog catalog, IRng rng) =>
+    public static RunState Resolve(
+        RunState state, DataCatalog catalog, IRng rng,
+        System.Collections.Generic.IReadOnlyList<string>? defeatedEnemyIds = null) =>
         // パーティでは、各自にボス報酬を 1 つずつ作る（1 人のランは今までどおり 1 回）。
         PartyNodeFlow.ForEachMember(state, member =>
         {
             var (reward, newRng) = GenerateBossReward(member, catalog, rng);
             if (reward is null) return member;
+            // ボスもサモンカードを落とす（確率は低い）。メンバーごとに抽選する。
+            reward = PartyNodeFlow.WithSummonDrop(reward, member, catalog, rng, defeatedEnemyIds);
             return RewardActions.AssignReward(member, reward, newRng, catalog);
         });
 

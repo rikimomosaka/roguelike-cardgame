@@ -1001,7 +1001,7 @@ public sealed class BattleController : ControllerBase
         if (isBoss)
         {
             // ボス かつ 非最終アクト → BossRewardFlow.Resolve で報酬生成 + OnRewardGenerated 発火
-            updated = BossRewardFlow.Resolve(afterFinalize, _data, rewardRng);
+            updated = BossRewardFlow.Resolve(afterFinalize, _data, rewardRng, enc.EnemyIds);
             if (updated.ActiveReward is null)
                 throw new InvalidOperationException(
                     $"BossRewardFlow.Resolve returned null reward for non-final act {afterFinalize.CurrentAct}.");
@@ -1017,7 +1017,9 @@ public sealed class BattleController : ControllerBase
                 enc.Pool,
                 _data.RewardTables.TryGetValue($"act{beforeRun.CurrentAct}", out var tbl)
                     ? tbl : _data.RewardTables["act1"],
-                _data, rewardRng)
+                _data, rewardRng,
+                // 倒した敵（この戦闘の敵）から、サモンカードが落ちるかを抽選する。
+                enc.EnemyIds)
                 with { SavedAtUtc = DateTimeOffset.UtcNow };
         }
         await _saves.SaveAsync(accountId, updated, ct);

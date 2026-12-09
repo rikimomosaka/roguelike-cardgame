@@ -33,7 +33,8 @@ public static class PartyNodeFlow
     /// 不在で CPU が代わっているメンバーにも作るが、受け取らないまま進む。
     /// </summary>
     public static RunState GenerateBattleRewards(
-        RunState run, EnemyPool pool, RewardTable table, DataCatalog data, IRng rng)
+        RunState run, EnemyPool pool, RewardTable table, DataCatalog data, IRng rng,
+        IReadOnlyList<string>? defeatedEnemyIds = null)
     {
         ArgumentNullException.ThrowIfNull(run);
         ArgumentNullException.ThrowIfNull(pool);
@@ -48,11 +49,27 @@ public static class PartyNodeFlow
                 member.RewardRngState,
                 ImmutableArray<string>.Empty,
                 table, data, rng, member);
+            // サモンカード: 倒した敵ごとに、メンバーごとに抽選する（人によって出たり出なかったりする）。
+            reward = WithSummonDrop(reward, member, data, rng, defeatedEnemyIds);
             var next = RewardActions.AssignReward(member, reward, newRng, data);
             return next.ActiveReward is { CardChoices.Length: > 0 } active
                 ? BestiaryTracker.NoteCardsSeen(next, active.CardChoices)
                 : next;
         });
+    }
+
+    /// <summary>倒した敵からサモンカードが落ちたら、報酬の別枠に置く（落ちなければそのまま）。</summary>
+    public static RewardState WithSummonDrop(
+        RewardState reward, RunState member, DataCatalog data, IRng rng, IReadOnlyList<string>? defeatedEnemyIds)
+    {
+        if (defeatedEnemyIds is null || defeatedEnemyIds.Count == 0) return reward;
+        var pickerClass = data.TryGetCharacter(member.CharacterId, out var character)
+            ? CardPoolRules.ToCardPoolClass(character.CharacterClass)
+            : CardPoolClass.Universal;
+        string? cardId = Summons.SummonDropRoller.Roll(data, defeatedEnemyIds, pickerClass, rng);
+        return cardId is null
+            ? reward
+            : reward with { SummonCardId = cardId, SummonCardClaimed = false };
     }
 
     /// <summary>

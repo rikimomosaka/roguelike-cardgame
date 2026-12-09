@@ -267,7 +267,7 @@ public sealed class RunsController : ControllerBase
         if (isBoss)
         {
             // ボス かつ 非最終アクト → BossRewardFlow.Resolve で報酬生成 + OnRewardGenerated 発火
-            updated = BossRewardFlow.Resolve(afterWin, _data, rewardRng);
+            updated = BossRewardFlow.Resolve(afterWin, _data, rewardRng, enc.EnemyIds);
             if (updated.ActiveReward is null)
                 throw new InvalidOperationException(
                     $"BossRewardFlow.Resolve returned null reward for non-final act {afterWin.CurrentAct}.");
@@ -286,7 +286,7 @@ public sealed class RunsController : ControllerBase
                 afterWin,
                 enc.Pool,
                 _data.RewardTables.TryGetValue($"act{s.CurrentAct}", out var tbl) ? tbl : _data.RewardTables["act1"],
-                _data, rewardRng)
+                _data, rewardRng, enc.EnemyIds)
                 with { ActiveBattle = null, PlaySeconds = afterWin.PlaySeconds + elapsed, SavedAtUtc = DateTimeOffset.UtcNow };
         }
         await _saves.SaveAsync(accountId, updated, ct);
@@ -453,6 +453,34 @@ public sealed class RunsController : ControllerBase
         RunState updated;
         try { updated = RewardApplier.ClaimRelic(s, _data); }
         catch (InvalidOperationException ex)
+        { return Problem(statusCode: StatusCodes.Status409Conflict, title: ex.Message); }
+
+        updated = updated with { SavedAtUtc = DateTimeOffset.UtcNow };
+        updated = RunMemberScope.Leave(updated, memberId);
+        await _saves.SaveAsync(accountId, updated, ct);
+        return NoContent();
+    }
+
+    /// <summary>報酬のサモンカード（倒した敵が落とした物）を受け取る。受け取らずに進んでもよい。</summary>
+    [HttpPost("current/reward/claim-summon-card")]
+    public async Task<IActionResult> PostRewardClaimSummonCard(CancellationToken ct)
+    {
+        if (!TryGetAccountId(out var accountId, out var err)) return err!;
+        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
+
+        var s = RunMemberScope.Enter(
+            await _saves.TryLoadAsync(accountId, ct), Request, out var memberId, out var scopeError);
+        if (scopeError is not null)
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: scopeError);
+        if (s is null || s.Progress != RunProgress.InProgress || s.ActiveReward is null)
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "報酬画面がありません。");
+        if (s.ActiveReward.SummonCardId is null || s.ActiveReward.SummonCardClaimed)
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "サモンカードを受け取れません。");
+
+        RunState updated;
+        try { updated = RewardApplier.ClaimSummonCard(s, _data); }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
         { return Problem(statusCode: StatusCodes.Status409Conflict, title: ex.Message); }
 
         updated = updated with { SavedAtUtc = DateTimeOffset.UtcNow };

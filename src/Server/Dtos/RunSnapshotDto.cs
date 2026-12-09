@@ -286,7 +286,9 @@ public static class RunSnapshotDtoMapper
             reward.RelicClaimed,
             reward.IsBossReward,
             reward.RerollUsed,
-            rerollAvailable);
+            rerollAvailable,
+            reward.SummonCardId,
+            reward.SummonCardClaimed);
     }
 
     /// <summary>戦闘開始時に主人公へ入る値と同じ計算（BattleEngine.Start）。</summary>

@@ -67,7 +67,13 @@ public static class RestActions
         int total = PassiveModifiers.ApplyPassiveRestHealBonus(baseAmount, s, catalog);
         int passiveBonus = total - baseAmount;
         int newHp = Math.Min(s.MaxHp, Math.Max(0, s.CurrentHp + total));
-        var rested = s with { CurrentHp = newHp, ActiveRestCompleted = true };
+        // デッキのサモンカードも、同じ割合（最大 HP の 30%）だけ回復する。
+        var rested = s with
+        {
+            CurrentHp = newHp,
+            ActiveRestCompleted = true,
+            Deck = Summons.SummonCards.HealDeckByPercent(s.Deck, catalog, HealPercent),
+        };
         var final = NonBattleRelicEffects.ApplyOnRest(rested, catalog);
         return (final, new RestHealPreview(
             s.CurrentHp,

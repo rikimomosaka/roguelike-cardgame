@@ -93,6 +93,22 @@ public static class SummonCards
         return WithHp(cardId, current + amount, max);
     }
 
+    /// <summary>デッキのサモンカードを全部、最大 HP の percent % だけ回復する（切り上げ）。</summary>
+    public static ImmutableArray<CardInstance> HealDeckByPercent(
+        ImmutableArray<CardInstance> deck, DataCatalog catalog, int percent)
+    {
+        if (deck.IsDefaultOrEmpty || percent <= 0) return deck;
+        var builder = deck.ToBuilder();
+        for (int i = 0; i < builder.Count; i++)
+        {
+            var card = builder[i];
+            if (!TryGetHp(catalog, card.Id, out int current, out int max) || current >= max) continue;
+            int amount = (int)Math.Ceiling(max * (percent / 100.0));
+            builder[i] = card with { Id = WithHp(card.Id, current + amount, max) };
+        }
+        return builder.ToImmutable();
+    }
+
     /// <summary>HP を書き換えたカード（最大 HP 以上は満タン）。</summary>
     public static string WithHp(string cardId, int hp, int maxHp) =>
         SummonCardId.WithCurrentHp(cardId, hp >= maxHp ? null : Math.Max(1, hp));
