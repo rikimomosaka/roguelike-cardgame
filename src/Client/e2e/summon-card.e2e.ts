@@ -63,6 +63,8 @@ test('a summon card calls the enemy as an ally, and a second one does not add an
   const summonCards = page.locator('.hand > .card.card--type-unit.is-playable:not(.is-playing-hidden):not(.is-leaving)')
   let summoned = 0
   let lastState: BattleStateJson | null = null
+  // 戦闘の最初から場にいる人に、召喚の演出は付かない。
+  await expect(page.locator('.battle__slot.is-summoning')).toHaveCount(0)
   for (let turn = 0; turn < 12 && summoned < 2; turn++) {
     while (summoned < 2 && await summonCards.count() > 0) {
       const card = summonCards.first()
@@ -81,6 +83,11 @@ test('a summon card calls the enemy as an ally, and a second one does not add an
       expect(lastState.state.discardPile.filter(c => c.cardDefinitionId?.startsWith('summon.'))).toHaveLength(0)
       expect(lastState.state.summonHeld.filter(c => c.cardDefinitionId?.startsWith('summon.'))).toHaveLength(summoned)
       if (summoned === 1) {
+        // 呼んだ瞬間は召喚の演出（足元の魔法陣と光の柱）が付き、終わると外れる。
+        const entrance = page.locator('.battle__side--player .battle__slot--back.is-summoning')
+        await expect(entrance.locator('.summon-fx')).toBeVisible()
+        await page.screenshot({ path: 'test-results/summon-entrance.png' })
+        await expect(entrance).toHaveCount(0)
         // 味方の側に、呼んだ相手の絵が出る。
         await expect(page.locator('.sprite.sprite--image.sprite--ally').first()).toBeVisible()
         await page.screenshot({ path: 'test-results/summon-ally-on-field.png' })

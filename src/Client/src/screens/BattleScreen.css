@@ -4518,3 +4518,101 @@ html[data-motion='off'] .room-received__item { animation: none; }
   font-size: 12px;
   white-space: nowrap;
 }
+
+/* ================= 召喚の演出（2026-12-10〜） =================
+   戦闘の途中で場に出た人（呼んだユニット・敵の増援）: 足元に魔法陣が開き、光の柱が立ち、姿が白い光から現れる。
+   付いている時間は useSummonEntrances の SUMMON_ENTRANCE_MS（1300ms）。動きはその中に収める。 */
+.summon-fx {
+  position: absolute;
+  left: 50%;
+  top: 30px;
+  z-index: 3;
+  width: 150px;
+  height: 180px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.summon-fx > i { position: absolute; display: block; }
+/* 足元の魔法陣: 横に寝かせた二重の輪が回りながら開いて、消える。 */
+.summon-fx__circle {
+  left: 50%;
+  bottom: 0;
+  width: 132px;
+  height: 132px;
+  margin-left: -66px;
+  margin-bottom: -50px;
+  border-radius: 50%;
+  border: 2px solid rgba(190, 240, 255, 0.95);
+  background:
+    repeating-conic-gradient(from 0deg, rgba(170, 230, 255, 0.55) 0 4deg, transparent 4deg 30deg),
+    radial-gradient(circle, rgba(120, 200, 255, 0.5) 0 28%, transparent 30% 56%, rgba(190, 240, 255, 0.75) 57% 60%, transparent 62%);
+  box-shadow: 0 0 14px 3px rgba(110, 200, 255, 0.8), inset 0 0 12px rgba(150, 220, 255, 0.7);
+  mix-blend-mode: screen;
+  animation: summon-circle 1250ms ease-out both;
+}
+@keyframes summon-circle {
+  0% { transform: scaleY(.3) scale(.15) rotate(0deg); opacity: 0; }
+  18% { transform: scaleY(.3) scale(1.05) rotate(70deg); opacity: 1; }
+  70% { transform: scaleY(.3) scale(1) rotate(250deg); opacity: 1; }
+  100% { transform: scaleY(.3) scale(1.25) rotate(330deg); opacity: 0; }
+}
+/* 光の柱: 魔法陣から上へ立ち上がり、細くなって消える。 */
+.summon-fx__pillar {
+  left: 50%;
+  bottom: 12px;
+  width: 92px;
+  height: 230px;
+  margin-left: -46px;
+  transform-origin: 50% 100%;
+  background: linear-gradient(90deg, transparent, rgba(150, 220, 255, 0.55) 22%, rgba(255, 255, 255, 0.95) 50%, rgba(150, 220, 255, 0.55) 78%, transparent);
+  -webkit-mask-image: linear-gradient(0deg, #000 0 55%, transparent 100%);
+  mask-image: linear-gradient(0deg, #000 0 55%, transparent 100%);
+  mix-blend-mode: screen;
+  animation: summon-pillar 1000ms 120ms ease-out both;
+}
+@keyframes summon-pillar {
+  0% { transform: scale(.2, 0); opacity: 0; }
+  22% { transform: scale(1, 1); opacity: 1; }
+  55% { transform: scale(.8, 1.04); opacity: .9; }
+  100% { transform: scale(.05, 1.1); opacity: 0; }
+}
+/* 光の粒: 足元から舞い上がる。 */
+.summon-fx__spark {
+  bottom: 14px;
+  width: 4px;
+  height: 4px;
+  background: #e8fbff;
+  box-shadow: 0 0 6px 2px rgba(130, 215, 255, 0.95);
+  animation: summon-spark 900ms 300ms ease-out both;
+}
+.summon-fx__spark:nth-of-type(3) { left: 28%; }
+.summon-fx__spark:nth-of-type(4) { left: 52%; animation-delay: 420ms; }
+.summon-fx__spark:nth-of-type(5) { left: 74%; animation-delay: 520ms; }
+@keyframes summon-spark {
+  0% { transform: translateY(0) scale(1); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-120px) scale(.4); opacity: 0; }
+}
+/* 姿（絵・影・HP など）: 光の柱が立ってから、白く光った姿で現れて色が付く。 */
+.battle__slot.is-summoning > :not(.summon-fx) {
+  animation: summon-materialize 800ms 320ms ease-out both;
+}
+@keyframes summon-materialize {
+  0% { opacity: 0; filter: brightness(6) saturate(0); }
+  35% { opacity: 1; filter: brightness(4) saturate(.2); }
+  100% { opacity: 1; filter: none; }
+}
+/* 動きを止める設定: 柱と粒は出さず、魔法陣と姿をすっと出すだけにする。 */
+html[data-motion='off'] .summon-fx__pillar,
+html[data-motion='off'] .summon-fx__spark { display: none; }
+html[data-motion='off'] .summon-fx__circle { animation: summon-circle-still 1250ms ease-out both; }
+html[data-motion='off'] .battle__slot.is-summoning > :not(.summon-fx) { animation: summon-materialize-still 500ms ease-out both; }
+@keyframes summon-circle-still {
+  0% { transform: scaleY(.3); opacity: 0; }
+  20%, 70% { transform: scaleY(.3); opacity: 1; }
+  100% { transform: scaleY(.3); opacity: 0; }
+}
+@keyframes summon-materialize-still {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

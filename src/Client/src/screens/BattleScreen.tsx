@@ -60,6 +60,7 @@ import {
   projectStateForParticipant,
   unreadyControllable,
 } from './battleScreen/partyControl'
+import { useSummonEntrances } from './battleScreen/useSummonEntrances'
 import {
   isOtherPlayersAction,
   isOwnEntry,
@@ -862,6 +863,8 @@ type SlotProps = {
   aura?: { id: number; kind: SlotAuraKind } | null
   /** 後ろ（奥）の列に出す時の位置（味方の側の、敵に近い端からの px）。前の列なら渡さない。 */
   backRowOffsetPx?: number
+  /** 今まさに場に出た（召喚された）所。足元の魔法陣と光の柱を出し、姿を光から現す。 */
+  summoning?: boolean
 }
 
 /** curse = カース「断絶」で現在コンボが 0 に戻された時の、紫と黒の呪い。 */
@@ -1291,6 +1294,7 @@ function Slot({
   actionLabel = null,
   aura = null,
   backRowOffsetPx,
+  summoning = false,
 }: SlotProps) {
   // 特性・登場時行動と今の位相（名前と効果）をまとめて出す。
   const { catalog: tipCardCatalog } = useCardCatalog()
@@ -1470,6 +1474,7 @@ function Slot({
     char.phase ? `has-phase has-phase--${char.phase}` : '',
     isStill ? 'is-still' : '',
     backRowOffsetPx !== undefined ? 'battle__slot--back' : '',
+    summoning ? 'is-summoning' : '',
   ].filter(Boolean).join(' ')
   // Why: スプレッドにすることで onClick が undefined のとき role/tabIndex 属性自体が
   // JSX に出ない。axe/aria リンターの "role must be valid ARIA role: {expression}"
@@ -1502,6 +1507,13 @@ function Slot({
       {...interactiveProps}
     >
       <CombatFeedbackStack items={feedbackItems} />
+      {summoning ? (
+        <span className="summon-fx" data-presentation="flash" aria-hidden="true">
+          <i className="summon-fx__circle" />
+          <i className="summon-fx__pillar" />
+          <i className="summon-fx__spark" /><i className="summon-fx__spark" /><i className="summon-fx__spark" />
+        </span>
+      ) : null}
       <PhaseAura
         phase={char.phase}
         style={char.stage
@@ -2712,6 +2724,10 @@ function BattleScreenInner({
   const [comboGaugeOverlay, setComboGaugeOverlay] = useState<Record<string, number> | null>(null)
   // この戦闘で、それぞれの側の前の列が使った枠の数のいちばん多い値（立ち位置を人数に合わせる用）。
   const [sideExtent, setSideExtent] = useState({ player: 0, enemy: 0 })
+  // 戦闘の途中で場に出た人（呼んだユニット・敵の増援）。少しの間、召喚の演出を付ける。
+  const summonEntrances = useSummonEntrances(state
+    ? [...state.allies, ...state.enemies].filter(actor => actor.currentHp > 0).map(actor => actor.instanceId)
+    : [])
   const [combatFeedback, setCombatFeedback] = useState<CombatFeedbackItem[]>([])
   // 敵が使ったカード名の札と、バフ等の発光エフェクト（キャラ単位・時間で消える）。
   const [actionLabels, setActionLabels] = useState<Record<string, { id: number; text: string }>>({})
@@ -6773,6 +6789,7 @@ function BattleScreenInner({
                   <Slot
                     key={`p-${i}`}
                     char={c}
+                    summoning={!!actor && summonEntrances.has(actor.instanceId)}
                     backRowOffsetPx={playerFormation.backGapByIndex[i] !== undefined
                       ? backRowOffsetPx(playerFormation.backGapByIndex[i])
                       : undefined}
@@ -6856,6 +6873,7 @@ function BattleScreenInner({
                   <Slot
                     key={`e-${i}`}
                     char={c}
+                    summoning={!!actor && summonEntrances.has(actor.instanceId)}
                     idlePhase={idlePhaseFor('enemy', i)}
                     isTargeted={isTargeted}
                     showTargetVisual={enemyOccupiedCount > 1}
