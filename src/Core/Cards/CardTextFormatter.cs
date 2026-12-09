@@ -451,6 +451,9 @@ public static class CardTextFormatter
         "heal" => DescribeHeal(e, context),
         // Phase 10.5.M6.7: unit ID は marker [U:id] にして Client 側で JP 名に解決。
         //  "召喚" は keyword 化 ([K:summon])、tooltip 二段目で説明 popup を出す。
+        // サモンカード（名前と HP を効果に持つ）は「ウィスプ(50/50)」のように、今の HP と最大 HP を付けて書く。
+        "summon" when !string.IsNullOrEmpty(e.Name)
+            => $"「{e.Name}({e.Amount}/{e.CardCount ?? e.Amount})」を[K:summon]",
         "summon" => $"[U:{e.UnitId ?? "?"}]を[K:summon]",
         "exhaustCard" => DescribeExhaustOrUpgrade(e, context, isUpgrade: false),
         // Phase 10.5.M3: exhaustSelf も keyword "exhaust" 化。後方互換のため
@@ -486,8 +489,29 @@ public static class CardTextFormatter
         "restHealBonus" => $"休憩でのHP回復+{AmountToken(e, context)}",
         "healPercent" => $"HPを{AmountToken(e, context)}%回復",
         "extraEnergyOnFirstTurn" => $"戦闘1ターン目のみエナジー+{AmountToken(e, context)}",
+        // 自分の召喚ユニットに掛ける効果（サモンカードの追加効果）。
+        var action when action.StartsWith(Summons.SummonConfig.OwnSummonPrefix, System.StringComparison.Ordinal)
+            => DescribeOwnSummon(e, context),
         _ => $"(未対応 action: {e.Action})",
     };
+
+    private const string OwnSummonTarget = "自身の召喚ユニットに";
+
+    private static string DescribeOwnSummon(CardEffect e, CardActorContext context)
+    {
+        // 中身は「自身に○○」と同じ文。対象だけを「自身の召喚ユニットに」へ読み替える。
+        var inner = e with
+        {
+            Action = e.Action[Summons.SummonConfig.OwnSummonPrefix.Length..],
+            Scope = EffectScope.Self,
+            Side = null,
+        };
+        string text = DescribeOne(inner, CardActorContext.Empty);
+        const string selfPrefix = "自身に";
+        return text.StartsWith(selfPrefix, System.StringComparison.Ordinal)
+            ? OwnSummonTarget + text[selfPrefix.Length..]
+            : OwnSummonTarget + text;
+    }
 
     /// <summary>
     /// (Scope, Side) の組から日本語の対象表現プレフィックスを返す統一ヘルパ。

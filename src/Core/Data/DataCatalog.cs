@@ -12,6 +12,7 @@ using RoguelikeCardGame.Core.Map;
 using RoguelikeCardGame.Core.Merchant;
 using RoguelikeCardGame.Core.Potions;
 using RoguelikeCardGame.Core.Relics;
+using RoguelikeCardGame.Core.Summons;
 
 namespace RoguelikeCardGame.Core.Data;
 
@@ -34,6 +35,22 @@ public sealed record DataCatalog(
     IReadOnlyDictionary<string, UnitDefinition>? Units = null,   // 10.2.D: 召喚キャラ
     UnknownResolutionConfig? UnknownConfig = null)  // Phase 10.6.B T8: lazy Unknown resolve 用
 {
+    // データにあるカード。サモンカードは ID から作るので、ここには入っていない。
+    private readonly IReadOnlyDictionary<string, CardDefinition> _cards = SummonCardDictionary.Unwrap(Cards);
+
+    /// <summary>
+    /// カードの定義。並べると「データにあるカード」だけが出るが、ID で引く時はサモンカード
+    /// （<see cref="SummonCardId"/>。中身を ID に持つカード）も、その場で定義を作って返す。
+    /// </summary>
+    public IReadOnlyDictionary<string, CardDefinition> Cards
+    {
+        get => new SummonCardDictionary(_cards, this);
+        init => _cards = SummonCardDictionary.Unwrap(value);
+    }
+
+    /// <summary>サモンカードの抽選の数値。データを渡さなかった時は何も落ちない。</summary>
+    public SummonConfig Summons { get; init; } = SummonConfig.None;
+
     /// <summary>人数による敵の補正。データを渡さなかった時は補正なし。</summary>
     public PartyScaling PartyScaling { get; init; } = PartyScaling.None;
 
@@ -50,7 +67,8 @@ public sealed record DataCatalog(
         string? merchantPricesJson = null,
         IEnumerable<string>? units = null,
         UnknownResolutionConfig? unknownConfig = null,
-        string? partyScalingJson = null)
+        string? partyScalingJson = null,
+        string? summonConfigJson = null)
     {
         var cardMap = new Dictionary<string, CardDefinition>();
         foreach (var json in cards)
@@ -178,10 +196,17 @@ public sealed record DataCatalog(
         return new DataCatalog(cardMap, relicMap, potionMap, enemyMap, encMap, rtMap, chMap, eventMap, mp, pools, unitMap, unknownConfig)
         {
             PartyScaling = partyScalingJson is null ? PartyScaling.None : PartyScaling.Parse(partyScalingJson),
+            Summons = summonConfigJson is null
+                ? SummonConfig.None
+                : SummonConfig.Parse(summonConfigJson),
         };
     }
 
-    public bool TryGetCard(string id, [MaybeNullWhen(false)] out CardDefinition def) => Cards.TryGetValue(id, out def);
+    public bool TryGetCard(string id, [MaybeNullWhen(false)] out CardDefinition def)
+    {
+        if (_cards.TryGetValue(id, out def)) return true;
+        return SummonCards.TryCreateDefinition(this, id, out def);
+    }
     public bool TryGetRelic(string id, [MaybeNullWhen(false)] out RelicDefinition def) => Relics.TryGetValue(id, out def);
     /// <summary>
     /// ポーションの定義。末尾に "+" の付いた ID（強化形態）は、元の定義から強化形態を作って返す
@@ -206,7 +231,14 @@ public sealed record DataCatalog(
     public bool TryGetEvent(string id, [MaybeNullWhen(false)] out EventDefinition def) => Events.TryGetValue(id, out def);
     public bool TryGetUnit(string id, [MaybeNullWhen(false)] out UnitDefinition def)
     {
-        if (Units is null) { def = null; return false; }
-        return Units.TryGetValue(id, out def);
+        if (Units is not null && Units.TryGetValue(id, out def)) return true;
+        // サモンカードで呼ぶ敵: 敵の定義を、同じ能力値・同じデッキの召喚ユニットとして読む。
+        if (Enemies.TryGetValue(id, out var enemy))
+        {
+            def = SummonCards.UnitFromEnemy(enemy);
+            return true;
+        }
+        def = null;
+        return false;
     }
 }

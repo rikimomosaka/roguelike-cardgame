@@ -105,7 +105,13 @@ public static class EnemyJsonLoader
                     Attack: ParseOptionalIntInRange(root, "attack", 0, 0, int.MaxValue, id),
                     Defense: ParseOptionalIntInRange(root, "defense", 0, 0, int.MaxValue, id),
                     OpeningActions: ParseOpeningActions(root, id),
-                    Description: ParseOptionalDescription(root, id));
+                    Description: ParseOptionalDescription(root, id))
+                {
+                    SummonDropPercent = root.TryGetProperty("summonDropPercent", out var dropEl)
+                        && dropEl.ValueKind == JsonValueKind.Number
+                            ? Math.Clamp(dropEl.GetDouble(), 0, 100)
+                            : null,
+                };
             }
             catch (EnemyJsonException) { throw; }
             catch (Exception ex)

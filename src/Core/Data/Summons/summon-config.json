@@ -1,0 +1,502 @@
+{
+  "dropPercentByTier": {
+    "Weak": 20,
+    "Strong": 10,
+    "Elite": 5,
+    "Boss": 2.5
+  },
+  "rarityWeights": {
+    "Common": 60,
+    "Rare": 28,
+    "Epic": 10,
+    "Legendary": 2
+  },
+  "baseCostByTier": {
+    "Weak": 1,
+    "Strong": 2,
+    "Elite": 3,
+    "Boss": 3
+  },
+  "costReductionPercentByRarity": {
+    "Common": 5,
+    "Rare": 20,
+    "Epic": 40,
+    "Legendary": 60
+  },
+  "minCost": 0,
+  "bonusCountByRarity": {
+    "Common": [
+      0,
+      0
+    ],
+    "Rare": [
+      0,
+      1
+    ],
+    "Epic": [
+      1,
+      2
+    ],
+    "Legendary": [
+      2,
+      3
+    ]
+  },
+  "bonuses": [
+    {
+      "id": "own_strength_1",
+      "weight": 10,
+      "effects": [
+        {
+          "action": "ownSummon.buff",
+          "scope": "self",
+          "amount": 1,
+          "name": "strength"
+        }
+      ]
+    },
+    {
+      "id": "own_strength_2",
+      "weight": 6,
+      "minRarity": "Epic",
+      "effects": [
+        {
+          "action": "ownSummon.buff",
+          "scope": "self",
+          "amount": 2,
+          "name": "strength"
+        }
+      ]
+    },
+    {
+      "id": "own_strength_3",
+      "weight": 4,
+      "minRarity": "Legendary",
+      "effects": [
+        {
+          "action": "ownSummon.buff",
+          "scope": "self",
+          "amount": 3,
+          "name": "strength"
+        }
+      ]
+    },
+    {
+      "id": "own_dexterity_1",
+      "weight": 10,
+      "effects": [
+        {
+          "action": "ownSummon.buff",
+          "scope": "self",
+          "amount": 1,
+          "name": "dexterity"
+        }
+      ]
+    },
+    {
+      "id": "own_dexterity_2",
+      "weight": 6,
+      "minRarity": "Epic",
+      "effects": [
+        {
+          "action": "ownSummon.buff",
+          "scope": "self",
+          "amount": 2,
+          "name": "dexterity"
+        }
+      ]
+    },
+    {
+      "id": "own_dexterity_3",
+      "weight": 4,
+      "minRarity": "Legendary",
+      "effects": [
+        {
+          "action": "ownSummon.buff",
+          "scope": "self",
+          "amount": 3,
+          "name": "dexterity"
+        }
+      ]
+    },
+    {
+      "id": "own_block_5",
+      "weight": 10,
+      "effects": [
+        {
+          "action": "ownSummon.block",
+          "scope": "self",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "own_block_10",
+      "weight": 6,
+      "minRarity": "Epic",
+      "effects": [
+        {
+          "action": "ownSummon.block",
+          "scope": "self",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "id": "own_heal_5",
+      "weight": 10,
+      "effects": [
+        {
+          "action": "ownSummon.heal",
+          "scope": "self",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "own_heal_10",
+      "weight": 6,
+      "minRarity": "Epic",
+      "effects": [
+        {
+          "action": "ownSummon.heal",
+          "scope": "self",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "id": "own_regeneration_3",
+      "weight": 10,
+      "effects": [
+        {
+          "action": "ownSummon.buff",
+          "scope": "self",
+          "amount": 3,
+          "name": "regeneration"
+        }
+      ]
+    },
+    {
+      "id": "own_vigor_1",
+      "weight": 6,
+      "effects": [
+        {
+          "action": "ownSummon.buff",
+          "scope": "self",
+          "amount": 1,
+          "name": "vigor"
+        }
+      ]
+    },
+    {
+      "id": "own_vigor_2",
+      "weight": 4,
+      "minRarity": "Epic",
+      "effects": [
+        {
+          "action": "ownSummon.buff",
+          "scope": "self",
+          "amount": 2,
+          "name": "vigor"
+        }
+      ]
+    },
+    {
+      "id": "own_reflect_2",
+      "weight": 6,
+      "effects": [
+        {
+          "action": "ownSummon.buff",
+          "scope": "self",
+          "amount": 2,
+          "name": "reflect"
+        }
+      ]
+    },
+    {
+      "id": "own_fortify_5",
+      "weight": 6,
+      "effects": [
+        {
+          "action": "ownSummon.buff",
+          "scope": "self",
+          "amount": 5,
+          "name": "fortify"
+        }
+      ]
+    },
+    {
+      "id": "own_growth_1",
+      "weight": 4,
+      "minRarity": "Epic",
+      "effects": [
+        {
+          "action": "ownSummon.buff",
+          "scope": "self",
+          "amount": 1,
+          "name": "growth"
+        }
+      ]
+    },
+    {
+      "id": "own_barrier_1",
+      "weight": 4,
+      "minRarity": "Epic",
+      "effects": [
+        {
+          "action": "ownSummon.buff",
+          "scope": "self",
+          "amount": 1,
+          "name": "barrier"
+        }
+      ]
+    },
+    {
+      "id": "own_cover_2",
+      "weight": 6,
+      "effects": [
+        {
+          "action": "ownSummon.buff",
+          "scope": "self",
+          "amount": 2,
+          "name": "cover"
+        }
+      ]
+    },
+    {
+      "id": "own_resistance_1",
+      "weight": 6,
+      "effects": [
+        {
+          "action": "ownSummon.buff",
+          "scope": "self",
+          "amount": 1,
+          "name": "resistance"
+        }
+      ]
+    },
+    {
+      "id": "own_pursuit_3",
+      "weight": 6,
+      "effects": [
+        {
+          "action": "ownSummon.buff",
+          "scope": "self",
+          "amount": 3,
+          "name": "pursuit"
+        }
+      ]
+    },
+    {
+      "id": "own_revive_10",
+      "weight": 4,
+      "minRarity": "Legendary",
+      "effects": [
+        {
+          "action": "ownSummon.buff",
+          "scope": "self",
+          "amount": 10,
+          "name": "revive"
+        }
+      ]
+    },
+    {
+      "id": "draw_1",
+      "weight": 10,
+      "effects": [
+        {
+          "action": "draw",
+          "scope": "self",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "draw_2",
+      "weight": 4,
+      "minRarity": "Epic",
+      "effects": [
+        {
+          "action": "draw",
+          "scope": "self",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "energy_1",
+      "weight": 6,
+      "effects": [
+        {
+          "action": "gainEnergy",
+          "scope": "self",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "block_5",
+      "weight": 10,
+      "effects": [
+        {
+          "action": "block",
+          "scope": "self",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "heal_3",
+      "weight": 10,
+      "effects": [
+        {
+          "action": "heal",
+          "scope": "self",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "id": "foes_weak_1",
+      "weight": 10,
+      "effects": [
+        {
+          "action": "debuff",
+          "scope": "all",
+          "side": "enemy",
+          "amount": 1,
+          "name": "weak"
+        }
+      ]
+    },
+    {
+      "id": "foes_vulnerable_1",
+      "weight": 10,
+      "effects": [
+        {
+          "action": "debuff",
+          "scope": "all",
+          "side": "enemy",
+          "amount": 1,
+          "name": "vulnerable"
+        }
+      ]
+    },
+    {
+      "id": "foes_poison_3",
+      "weight": 10,
+      "effects": [
+        {
+          "action": "debuff",
+          "scope": "all",
+          "side": "enemy",
+          "amount": 3,
+          "name": "poison"
+        }
+      ]
+    },
+    {
+      "id": "foe_attack_6",
+      "weight": 10,
+      "effects": [
+        {
+          "action": "attack",
+          "scope": "random",
+          "side": "enemy",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "id": "striker_gauge_1",
+      "weight": 10,
+      "classes": [
+        "Striker"
+      ],
+      "effects": [
+        {
+          "action": "gainComboGauge",
+          "scope": "self",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "striker_gauge_2",
+      "weight": 4,
+      "classes": [
+        "Striker"
+      ],
+      "minRarity": "Epic",
+      "effects": [
+        {
+          "action": "gainComboGauge",
+          "scope": "self",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "striker_continuity_1",
+      "weight": 10,
+      "classes": [
+        "Striker"
+      ],
+      "effects": [
+        {
+          "action": "buff",
+          "scope": "self",
+          "amount": 1,
+          "name": "continuity"
+        }
+      ]
+    },
+    {
+      "id": "striker_mastery_2",
+      "weight": 6,
+      "classes": [
+        "Striker"
+      ],
+      "effects": [
+        {
+          "action": "buff",
+          "scope": "self",
+          "amount": 2,
+          "name": "mastery"
+        }
+      ]
+    },
+    {
+      "id": "striker_carryover_1",
+      "weight": 6,
+      "classes": [
+        "Striker"
+      ],
+      "effects": [
+        {
+          "action": "buff",
+          "scope": "self",
+          "amount": 1,
+          "name": "comboCarryover"
+        }
+      ]
+    },
+    {
+      "id": "striker_strength_1",
+      "weight": 4,
+      "classes": [
+        "Striker"
+      ],
+      "minRarity": "Epic",
+      "effects": [
+        {
+          "action": "buff",
+          "scope": "self",
+          "amount": 1,
+          "name": "strength"
+        }
+      ]
+    }
+  ]
+}

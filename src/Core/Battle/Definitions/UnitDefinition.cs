@@ -30,9 +30,17 @@ public sealed record UnitDefinition(
     IReadOnlyList<string>? OwnedRelicIds = null,
     IReadOnlyList<string>? Potions = null,
     int Attack = 0,
-    int Defense = 0)
+    int Defense = 0,
+    IReadOnlyList<string>? OpeningActions = null)
     : CombatActorDefinition(Id, Name, ImageId, Hp, HeightTier, InitialMoveId, Moves)
 {
+    /// <summary>敵の定義から作った召喚ユニット（サモンカードで呼ぶ敵）。絵は敵の絵を反転して出す。</summary>
+    public bool IsEnemySource { get; init; }
+
+    /// <summary>登場時行動（カード ID、記載順）。召喚された直後に 1 度だけ使う。通常デッキとは別。</summary>
+    public IReadOnlyList<string> EffectiveOpeningActions =>
+        OpeningActions ?? System.Array.Empty<string>();
+
     public IReadOnlyList<UnitDeckEntry> EffectiveDeck =>
         Deck ?? System.Array.Empty<UnitDeckEntry>();
 

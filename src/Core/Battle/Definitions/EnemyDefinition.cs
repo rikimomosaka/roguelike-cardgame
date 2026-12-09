@@ -36,6 +36,12 @@ public sealed record EnemyDefinition(
     public bool IsCardControlled => EffectiveDeck.Count > 0;
 
     /// <summary>
+    /// この敵のサモンカードが落ちる確率（%）。null は区分ごとの既定値（Data/Summons/summon-config.json）。
+    /// JSON の "summonDropPercent"。
+    /// </summary>
+    public double? SummonDropPercent { get; init; }
+
+    /// <summary>
     /// 先制行動プール（カード ID、記載順に実行）。通常デッキとは独立し、
     /// 戦闘開始時に最初の手札を配った直後、他の全処理の前に即時解決する。
     /// </summary>

@@ -23,6 +23,7 @@
     <EmbeddedResource Include="Data\Events\*.json" />
     <EmbeddedResource Include="Data\merchant-prices.json" />
     <EmbeddedResource Include="Data\Party\*.json" />
+    <EmbeddedResource Include="Data\Summons\*.json" />
     <EmbeddedResource Include="Map\Config\*.json" />
   </ItemGroup>
 
