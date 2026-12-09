@@ -29,7 +29,7 @@ public sealed record EnemyDefinition(
     string? Description = null)
     : CombatActorDefinition(Id, Name, ImageId, Hp, HeightTier, InitialMoveId, Moves)
 {
-    /// <summary>通常行動デッキ（共通カード＋固有カード）。先制行動はここに含めない。</summary>
+    /// <summary>通常行動デッキ（共通カード＋固有カード）。登場時行動はここに含めない。</summary>
     public IReadOnlyList<UnitDeckEntry> EffectiveDeck =>
         Deck ?? System.Array.Empty<UnitDeckEntry>();
 
@@ -42,7 +42,7 @@ public sealed record EnemyDefinition(
     public double? SummonDropPercent { get; init; }
 
     /// <summary>
-    /// 先制行動プール（カード ID、記載順に実行）。通常デッキとは独立し、
+    /// 登場時行動プール（カード ID、記載順に実行）。通常デッキとは独立し、
     /// 戦闘開始時に最初の手札を配った直後、他の全処理の前に即時解決する。
     /// </summary>
     public IReadOnlyList<string> EffectiveOpeningActions =>

@@ -408,7 +408,7 @@ public class EnemyCardPlannerTests
         var actor = started.Enemies[0];
         Assert.Equal(7, actor.AttackPower);
         Assert.Equal(4, actor.DefensePower);
-        // 先制行動は予約せず即時適用され、通常デッキには含まれない。
+        // 登場時行動は予約せず即時適用され、通常デッキには含まれない。
         Assert.Equal(3, actor.GetStatus("resistance"));
         var participant = Participant(started);
         Assert.DoesNotContain(
@@ -419,7 +419,7 @@ public class EnemyCardPlannerTests
     [Fact]
     public void Sleep_from_the_opening_action_stops_the_enemy_from_planning_and_wakes_by_hits()
     {
-        // 眠れる竜の先制行動のように、戦闘開始時に自分へ休眠を付ける（2026-12-05〜）。
+        // 眠れる竜の登場時行動のように、戦闘開始時に自分へ休眠を付ける（2026-12-05〜）。
         var slumber = Card("e_open_sleep", 1,
             new CardEffect("debuff", EffectScope.Self, null, 3, Name: "sleep"));
         var enemy = CardGoblin() with { OpeningActions = new[] { "e_open_sleep" } };
@@ -509,7 +509,7 @@ public class EnemyCardPlannerTests
     [Fact]
     public void Opening_actions_can_attack_and_never_enter_any_pile()
     {
-        // 先制行動は通常の敵の行動と同じ処理で実行するので、攻撃も使える（2026-11-28）。
+        // 登場時行動は通常の敵の行動と同じ処理で実行するので、攻撃も使える（2026-11-28）。
         var enemy = CardGoblin() with { OpeningActions = new[] { "e_strike", "e_open_ward" } };
         var catalog = StatCatalog(enemy);
 
@@ -521,7 +521,7 @@ public class EnemyCardPlannerTests
         // 実行後も、1 ターン目の行動予約は別に作られる。
         Assert.NotEmpty(started.Enemies[0].PlannedEffects);
         Assert.Contains(events, e => e.Kind == BattleEventKind.EnemyCardAction && e.CardId == "e_strike");
-        // 画面で中央にカードを出すための、写し付きの先制行動イベント。
+        // 画面で中央にカードを出すための、写し付きの登場時行動イベント。
         Assert.Equal(new[] { "e_strike", "e_open_ward" }, events
             .Where(e => e.Kind == BattleEventKind.OpeningAction && e.ReenactedCard is not null)
             .Select(e => e.CardId));
@@ -534,7 +534,7 @@ public class EnemyCardPlannerTests
     [Fact]
     public void Start_reports_the_state_right_before_opening_actions()
     {
-        // 画面は先制行動の直前の状態を先に出し、演出の後で最終状態に切り替える（バフが演出より先に見えないように）。
+        // 画面は登場時行動の直前の状態を先に出し、演出の後で最終状態に切り替える（バフが演出より先に見えないように）。
         var enemy = CardGoblin() with { OpeningActions = new[] { "e_open_ward" } };
         var catalog = StatCatalog(enemy);
 

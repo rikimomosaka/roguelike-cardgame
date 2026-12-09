@@ -133,7 +133,7 @@ public static class EnemyJsonLoader
         return string.IsNullOrWhiteSpace(text) ? null : text;
     }
 
-    /// <summary>先制行動: "openingActions": ["cardId", ...]（記載順に実行）。</summary>
+    /// <summary>登場時行動: "openingActions": ["cardId", ...]（記載順に実行）。</summary>
     private static IReadOnlyList<string>? ParseOpeningActions(JsonElement root, string? id)
     {
         if (!root.TryGetProperty("openingActions", out var arr)

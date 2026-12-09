@@ -29,7 +29,7 @@ public sealed record CharacterDefinition(
     int CardCodeNumber = 0)
 {
     /// <summary>
-    /// 先制行動（戦闘開始時、敵の先制行動の後・プレイヤーの操作の前に使うカード ID。記載順）。
+    /// 登場時行動（戦闘開始時、敵の登場時行動の後・プレイヤーの操作の前に使うカード ID。記載順）。
     /// 今はどのキャラにも設定していないが、設定すれば動く。
     /// </summary>
     public IReadOnlyList<string> EffectiveOpeningActions =>

@@ -82,10 +82,8 @@ public static class SummonCards
     public static ImmutableArray<string> BroughtBack(RunState state, string? memberId)
     {
         ArgumentNullException.ThrowIfNull(state);
-        // メンバーが 1 人だけのランは直下のデッキが正（メンバー側は写しで、古いことがある）。
-        var decks = state.PartyMembers.IsDefaultOrEmpty || state.PartyMembers.Length == 1
-            ? new[] { state.Deck }
-            : state.PartyMembers
+        // 直下（ホストの写し）の方が新しいことがあるので、先にホストへ写してから読む。
+        var decks = RunPartyAccess.CaptureRootIntoHost(state).PartyMembers
                 .Where(member => memberId is null || member.MemberId == memberId)
                 .OrderBy(member => member.SlotIndex)
                 .Select(member => member.Deck);

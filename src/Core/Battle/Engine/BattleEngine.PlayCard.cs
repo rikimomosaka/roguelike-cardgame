@@ -560,7 +560,7 @@ public static partial class BattleEngine
         {
             int exiledBefore = s.ExhaustPile.Length;
             s = MovePlayedCardToDestination(s, card, def, summonedActorInstanceIds);
-            // 召喚されたユニットの登場時行動（敵として出た時の先制行動と同じカード）。
+            // 召喚されたユニットの登場時行動（敵として出た時の登場時行動と同じカード）。
             if (!actionFailed)
                 s = EnemyOpeningActions.ApplyForSummons(s, summonedActorInstanceIds, events, ref order, rng, catalog);
             // 使って喪失したカードも「除外された」に数える（特性「カードが除外された時」）。

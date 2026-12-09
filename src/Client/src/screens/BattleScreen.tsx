@@ -363,7 +363,7 @@ export type CharacterDemo = {
   traitName?: string
   /** Marker-bearing passive text rendered with the common card tooltip. */
   traitDescription?: string
-  /** 先制行動（戦闘開始時に使うカード ID、記載順）。説明に名前を出す。 */
+  /** 登場時行動（戦闘開始時に使うカード ID、記載順）。説明に名前を出す。 */
   openingActions?: string[]
   /** 場に出ている持続効果（アーツカード。闘気循環など）。バフ・デバフ以外の効果をカーソルの説明に出す。 */
   powers?: { name: string; description: string }[]
@@ -1287,7 +1287,7 @@ function Slot({
   actionLabel = null,
   aura = null,
 }: SlotProps) {
-  // 特性・先制行動と今の位相（名前と効果）をまとめて出す。
+  // 特性・登場時行動と今の位相（名前と効果）をまとめて出す。
   const { catalog: tipCardCatalog } = useCardCatalog()
   const traitTip = useTip(slotTooltipContent({
     ...char,
@@ -3356,7 +3356,7 @@ function BattleScreenInner({
       // パーティの戦闘: 操作中のキャラの内容を直下へ写してから演出する（1 人の戦闘は同じ物が返る）。
       const resp = projectResponseForControl(rawResp, controlledParticipantId)
       if (!presentationOnly) rawStateRef.current = rawResp.state
-      // 戦闘開始（state === null）で先制行動がある時は、その直前の状態を基準に演出する。
+      // 戦闘開始（state === null）で登場時行動がある時は、その直前の状態を基準に演出する。
       const openingBaseline = !presentationOnly && state === null ? resp.initialState ?? null : null
       const baselineState = options.baselineState ?? state ?? openingBaseline
       const playbackSpeed = Math.max(0.25, options.speed ?? 1)
@@ -3411,7 +3411,7 @@ function BattleScreenInner({
       // 初回は最初に resp.state を設定して battle UI を出してから演出に入る。
       // 初回 response (battle start) に DealDamage は含まれないため、
       // setState(resp.state) しても progressive HP は問題にならない。
-      // 先制行動がある時は、その直前の状態を出しておき、先制行動の演出の後（最後）で最終状態に切り替える。
+      // 登場時行動がある時は、その直前の状態を出しておき、登場時行動の演出の後（最後）で最終状態に切り替える。
       if (!presentationOnly && state === null) {
         setState(openingBaseline ?? resp.state)
       }
@@ -3685,7 +3685,7 @@ function BattleScreenInner({
 
       // Why: 「敵のターン」 banner は 1 turn につき 1 回 (味方攻撃終了 → 初の
       // 敵 caster AttackFire の前) で出す。表示済フラグでガードする。
-      // 戦闘開始時の敵の先制行動（BattleStart と同じ応答で届く）は、「敵のターン」の帯を出さずに見せる。
+      // 戦闘開始時の敵の登場時行動（BattleStart と同じ応答で届く）は、「敵のターン」の帯を出さずに見せる。
       let shownEnemyTurnBanner = steps.some(step => step.event.kind === 'BattleStart')
 
       let i = 0
@@ -4115,7 +4115,7 @@ function BattleScreenInner({
           continue
         }
 
-        // 再演・先制行動: カードを中央にポップさせてから効果へ進む。
+        // 再演・登場時行動: カードを中央にポップさせてから効果へ進む。
         if (ev.kind === 'ReenactCardEffects' || ev.kind === 'OpeningAction') {
           if (ev.card) {
             const reenactId = [
@@ -4347,7 +4347,7 @@ function BattleScreenInner({
 
         // 敵が予約したカードの実行開始: カード名を頭上に札で見せ、読める間を取る。
         if (ev.kind === 'EnemyCardAction' && ev.casterInstanceId) {
-          // カタログの取得前（戦闘開始時の先制行動など）でも ID ではなく名前を出す。
+          // カタログの取得前（戦闘開始時の登場時行動など）でも ID ではなく名前を出す。
           const cardName = ev.cardId ? await resolveCardName(ev.cardId) : '行動'
           const readMs = Math.round(ENEMY_CARD_ACTION_READ_MS * motionScale / playbackSpeed)
           showActionLabel(ev.casterInstanceId, cardName, Math.max(readMs + 900, 1200))

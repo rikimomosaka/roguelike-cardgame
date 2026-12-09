@@ -642,7 +642,7 @@ const pilesByAction: Record<string, readonly string[]> = {
 /**
  * 刻印（augmentCards）で刻めるキーワード。カードに付いているだけで働くものに限る。
  * 乗勢は効果ごとの条件、終撃・再演・伏策はカードの固有能力（abilities）なので、キーワードとしては刻めない。
- * 召喚・刻印・固着・先制行動は説明文用の語なので刻んでも働かない。
+ * 召喚・刻印・固着・登場時行動は説明文用の語なので刻んでも働かない。
  */
 const ENGRAVABLE_KEYWORDS = new Set(['wild', 'superwild', 'wait', 'exhaust', 'bipolar', 'invert'])
 
@@ -1496,7 +1496,7 @@ const LABELS: Record<string, string> = {
   aiProfileId: 'CPU行動方針', traitDescription: '特性説明',
   implemented: '実装済み', condition: '選択条件', imageId: '画像ID', startingGold: '初期ゴールド',
   potionSlotCount: 'ポーション枠数', releaseWave: '実装の陣（並び順）', createdAt: '作成日時', version: 'バージョンID', label: '管理ラベル',
-  attack: '攻撃力', defense: '守備力', openingActions: '先制行動', clauses: '追加の発動条件',
+  attack: '攻撃力', defense: '守備力', openingActions: '登場時行動', clauses: '追加の発動条件',
   // イベント
   percent: '割合（%）', stat: '能力値', mode: '選び方',
   pool: 'カードの種類（共通・自クラス）', keyword: 'キーワード', basic: '基本カード',

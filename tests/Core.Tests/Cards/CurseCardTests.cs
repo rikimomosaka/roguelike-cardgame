@@ -84,7 +84,7 @@ public class CurseCardTests
         Assert.DoesNotContain(after.Deck, c => c.Id == "curse_regret");
     }
 
-    /// <summary>敵の行動で戦闘中だけ混ざる呪い（先制行動は山札へ、通常行動は捨札へ）。</summary>
+    /// <summary>敵の行動で戦闘中だけ混ざる呪い（登場時行動は山札へ、通常行動は捨札へ）。</summary>
     [Theory]
     [InlineData("enemy_bandit_pickpocket", "curse_avarice", "draw", 1)]
     [InlineData("enemy_six_ghost_grudge", "curse_oblivion", "draw", 1)]

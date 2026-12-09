@@ -31,7 +31,7 @@ export function actorStatLines(char: {
 /**
  * キャラにカーソルを合わせたときの説明。
  * 見出しは「キャラ名(操作アカウント)」。見出しの下に能力値（HP・攻撃力/守備力・ドロー/エナジー）と、
- * 特性名（戦技・奥義の名前と同じ見出しの書式）。本文は特性の効果・先制行動・位相（あれば）。
+ * 特性名（戦技・奥義の名前と同じ見出しの書式）。本文は特性の効果・登場時行動・位相（あれば）。
  */
 // eslint-disable-next-line react-refresh/only-export-components
 export function slotTooltipContent(char: {
@@ -47,7 +47,7 @@ export function slotTooltipContent(char: {
   }
   traitName?: string
   traitDescription?: string
-  /** 先制行動のカード（記載順）。名前と効果テキスト。 */
+  /** 登場時行動のカード（記載順）。名前と効果テキスト。 */
   openingActions?: readonly { name: string; description: string }[]
   /** 場に出ている持続効果（アーツカード。闘気循環など）。名前と効果テキスト。 */
   powers?: readonly { name: string; description: string }[]
@@ -67,7 +67,7 @@ export function slotTooltipContent(char: {
   )
   const desc: string[] = []
   if (char.traitDescription) desc.push(char.traitDescription)
-  // 先制行動は戦闘開始時に一度だけなので、後から何をしたか分かるよう説明に残す。
+  // 登場時行動は戦闘開始時に一度だけなので、後から何をしたか分かるよう説明に残す。
   // バフ・デバフ以外で付いている効果（アーツカードの持続効果）。
   for (const power of char.powers ?? []) {
     if (desc.length > 0) desc.push('')
@@ -76,7 +76,7 @@ export function slotTooltipContent(char: {
   }
   for (const action of char.openingActions ?? []) {
     if (desc.length > 0) desc.push('')
-    desc.push(`先制行動：${action.name}`)
+    desc.push(`登場時行動：${action.name}`)
     if (action.description.trim()) desc.push(action.description.trim())
   }
   const phase = char.phase ? PHASE_INFO[char.phase] : null

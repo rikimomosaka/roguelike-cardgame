@@ -740,7 +740,7 @@ function ContentPreview({ kind, id, displayName, document, meta, references }: {
       ) : 'hp' in document && <p className="content-preview-generic__stat">HP {String(document.hp)}</p>}
       {openingActions.length > 0 && (
         <div className="content-preview-generic__deck">
-          <strong>先制行動</strong>
+          <strong>登場時行動</strong>
           <ul>{openingActions.map((cardId, index) => (
             <li key={`${cardId}:${index}`}>{cardNames[cardId] ?? cardId}</li>
           ))}</ul>

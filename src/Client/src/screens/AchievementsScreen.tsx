@@ -914,7 +914,7 @@ function DeckHeading({ label, ariaLabel, disabled, onOpen }: {
   )
 }
 
-/** 先制行動として見せるカードは、説明の一行目にキーワード「先制行動」を付ける（戦闘中の表示と同じ）。 */
+/** 登場時行動として見せるカードは、説明の一行目にキーワード「登場時行動」を付ける（戦闘中の表示と同じ）。 */
 function withOpeningKeyword(catalog: CardCatalog | null): CardCatalog | null {
   if (!catalog) return catalog
   const prefix = (text: string) => text ? `[K:opening]
@@ -1227,7 +1227,7 @@ function BestiaryTile({ kind, id, isDiscovered, displayName, description, rarity
 
 /* ------------------------------------------------------------------
    Monsters tab — プレイヤーキャラと同じ枠で、能力値・生息地・ポジション・
-   説明・先制行動・行動デッキを表示する。
+   説明・登場時行動・行動デッキを表示する。
    ------------------------------------------------------------------ */
 type EnemyTierFilter = 'all' | EnemyTier
 
@@ -1261,7 +1261,7 @@ function MonstersTab({ allIds, discovered }: { allIds: string[]; discovered: Set
   const [discoveryFilter, setDiscoveryFilter] = useState<DiscoveryFilter>('all')
   const [tierFilter, setTierFilter] = useState<EnemyTierFilter>('all')
   const [filtersOpen, toggleFilters] = useFiltersOpen()
-  // 行動デッキ・先制行動のどちらをカードで一覧するか。
+  // 行動デッキ・登場時行動のどちらをカードで一覧するか。
   const [deckPreview, setDeckPreview] = useState<{ enemy: EnemyCatalogEntryDto; kind: 'deck' | 'opening' } | null>(null)
 
   const normalizedQuery = query.trim().toLocaleLowerCase('ja')
@@ -1275,7 +1275,7 @@ function MonstersTab({ allIds, discovered }: { allIds: string[]; discovered: Set
         || (discoveryFilter === 'discovered' ? entry.isDiscovered : !entry.isDiscovered)
       const matchesTier = tierFilter === 'all' || entry.enemy?.tier === tierFilter
       const matchesQuery = normalizedQuery.length === 0
-        // 名前のほか、説明と、行動（行動デッキ・先制行動のカードの名前と効果の文）でも探せる。
+        // 名前のほか、説明と、行動（行動デッキ・登場時行動のカードの名前と効果の文）でも探せる。
         || (entry.isDiscovered && searchTextOf(
           entry.enemy?.name ?? entry.id, entry.enemy?.description,
           ...(entry.enemy ? [...expandEnemyDeck(entry.enemy), ...(entry.enemy.openingActions ?? [])] : [])
@@ -1339,13 +1339,13 @@ function MonstersTab({ allIds, discovered }: { allIds: string[]; discovered: Set
         <CardArtOwnerProvider owner={deckPreview.enemy.imageId ? { kind: 'enemies', imageId: deckPreview.enemy.imageId } : null}>
         <DeckListModal
           title={deckPreview.kind === 'opening'
-            ? `${deckPreview.enemy.name}の先制行動 (${deckPreview.enemy.openingActions?.length ?? 0}枚)`
+            ? `${deckPreview.enemy.name}の登場時行動 (${deckPreview.enemy.openingActions?.length ?? 0}枚)`
             : `${deckPreview.enemy.name}の行動デッキ (${expandEnemyDeck(deckPreview.enemy).length}枚)`}
           cardIds={deckPreview.kind === 'opening'
             ? deckPreview.enemy.openingActions ?? []
             : expandEnemyDeck(deckPreview.enemy)}
           catalog={deckPreview.kind === 'opening' ? withOpeningKeyword(cardCatalog) : cardCatalog}
-          emptyText={deckPreview.kind === 'opening' ? '先制行動はありません。' : '行動デッキは空です。'}
+          emptyText={deckPreview.kind === 'opening' ? '登場時行動はありません。' : '行動デッキは空です。'}
           onClose={() => setDeckPreview(null)}
         />
         </CardArtOwnerProvider>
@@ -1452,15 +1452,15 @@ function MonsterTile({ id, enemy, isDiscovered, cardNames, cardCatalog, onOpenDe
             <p>{shown.description?.trim() || 'キャラクター説明は未設定です。'}</p>
           </CharacterTextSection>
           {openingActions.length === 0 ? (
-            <CharacterTextSection label="先制行動">
+            <CharacterTextSection label="登場時行動">
               <p>なし</p>
             </CharacterTextSection>
           ) : (
-            // 先制行動があれば、行動デッキと同じく「カードを確認」でカードの一覧を開ける。
+            // 登場時行動があれば、行動デッキと同じく「カードを確認」でカードの一覧を開ける。
             <section className="achievements__character-section achievements__character-deck">
               <DeckHeading
-                label={`先制行動 ${openingActions.length}枚`}
-                ariaLabel={`${shown.name}の先制行動（${openingActions.length}枚）を表示`}
+                label={`登場時行動 ${openingActions.length}枚`}
+                ariaLabel={`${shown.name}の登場時行動（${openingActions.length}枚）を表示`}
                 disabled={false}
                 onOpen={onOpenOpening}
               />

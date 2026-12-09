@@ -19,9 +19,9 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
     name: '刻印',
     desc: '【 】内の効果をカードに付与する。刻印した効果は発動後に消滅する。',
   },
-  // 先制行動として使ったカードの説明の一行目に付く（サーバーが付ける）。
+  // 登場時行動として使ったカードの説明の一行目に付く（サーバーが付ける）。
   opening: {
-    name: '先制行動',
+    name: '登場時行動',
     desc: '山札に含まれず、バトル開始時にコストを支払わず自動的に実行される。使用後は消滅する。',
   },
   permanent: {
@@ -265,7 +265,7 @@ export function extractCardDescRefs(
     if ('desc' in ref && ref.desc) pending.push(ref.desc)
   }
   }
-  // 先制行動は、そのカードがどう使われるかの説明なので、補足の一番上に出す。
+  // 登場時行動は、そのカードがどう使われるかの説明なので、補足の一番上に出す。
   const openingIndex = refs.findIndex(ref => ref.kind === 'keyword' && ref.id === 'opening')
   if (openingIndex > 0) refs.unshift(...refs.splice(openingIndex, 1))
   return refs

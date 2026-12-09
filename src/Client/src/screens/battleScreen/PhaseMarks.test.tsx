@@ -102,7 +102,7 @@ describe('slotTooltipContent', () => {
       ],
     })
     expect(tip.desc.split('\n')).toEqual([
-      '特性の説明。', '', '先制行動：詠唱', '自身に[S:strength][N:2]を付与。', '', '先制行動：強防御',
+      '特性の説明。', '', '登場時行動：詠唱', '自身に[S:strength][N:2]を付与。', '', '登場時行動：強防御',
     ])
   })
 

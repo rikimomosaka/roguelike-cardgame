@@ -6,7 +6,7 @@ public sealed record BattleActionResponseDto(
     BattleStateDto State,
     IReadOnlyList<BattleEventStepDto> Steps)
 {
-    /// <summary>戦闘開始の応答だけ: 先制行動を使う直前の状態（先制行動が無い時は null）。画面はこれを先に出す。</summary>
+    /// <summary>戦闘開始の応答だけ: 登場時行動を使う直前の状態（登場時行動が無い時は null）。画面はこれを先に出す。</summary>
     public BattleStateDto? InitialState { get; init; }
 
     /// <summary>

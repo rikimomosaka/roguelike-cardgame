@@ -107,7 +107,7 @@ public class EnemyCurseInsertionTests
             EnemyCardPlannerTests.MakeRun("strike", "strike", "strike", "defend", "defend"),
             "enc_hex", Rng(), catalog);
 
-        // 先制行動は即時。最初の手札はもう配られているので、混ざるのは山札。
+        // 登場時行動は即時。最初の手札はもう配られているので、混ざるのは山札。
         Assert.Equal(2, CurseCount(started.DrawPile));
         Assert.Equal(0, CurseCount(started.Hand));
     }

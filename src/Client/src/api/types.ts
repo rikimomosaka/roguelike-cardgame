@@ -384,7 +384,7 @@ export type BattleEventKind =
   | 'CardAugmented'
   /** 攪乱で行動（カード 1 枚・技 1 回）が失敗した（casterInstanceId、cardId、amount = 失敗率%）。 */
   | 'ActionFailed'
-  /** 先制行動のカードを使った（casterInstanceId、card = 表示用の写し。説明の一行目に [K:opening]）。 */
+  /** 登場時行動のカードを使った（casterInstanceId、card = 表示用の写し。説明の一行目に [K:opening]）。 */
   | 'OpeningAction'
   // ターン終了時の手札整理（piles に整理後の手札などが付く）。
   | 'HandDiscarded'
@@ -845,7 +845,7 @@ export type BattleEventStepDto = {
 export type BattleActionResponseDto = {
   state: BattleStateDto
   steps: BattleEventStepDto[]
-  /** 戦闘開始の応答だけ: 先制行動を使う直前の状態。画面はこれを先に出し、演出の後で state に切り替える。 */
+  /** 戦闘開始の応答だけ: 登場時行動を使う直前の状態。画面はこれを先に出し、演出の後で state に切り替える。 */
   initialState?: BattleStateDto | null
   /**
    * AUTO（auto-play）の応答だけ: CPU がこの命令で使ったカードの記録（前後の状態つき、使った順）。
@@ -872,7 +872,7 @@ export type EnemyCatalogEntryDto = {
   handLimit?: number
   /** カード制御の敵の通常行動デッキ（旧 Move 敵は null） */
   deck?: UnitDeckEntryDto[] | null
-  /** 先制行動（登場時に発動するカード ID、記載順） */
+  /** 登場時行動（登場時に発動するカード ID、記載順） */
   openingActions?: string[]
   /** 生息地（出現する幕）。 */
   act?: number

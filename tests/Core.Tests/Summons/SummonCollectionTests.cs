@@ -60,6 +60,21 @@ public class SummonCollectionTests
         Assert.Equal(new[] { Wisp, FullWorm }, SummonCards.BroughtBack(run, memberId: null));
     }
 
+    [Fact]
+    public void Host_cards_come_from_the_root_deck_when_the_member_copy_is_stale()
+    {
+        // 直下（ホストの写し）の方が新しいことがある: ホストのメンバー側のデッキが古いままでも、直下のデッキを持ち帰る。
+        var run = RunPartyAccess.CaptureRootIntoHost(SoloRun("universal_basic_attack"));
+        var guest = run.PartyMembers[0] with { MemberId = "player:1", SlotIndex = 1, CharacterId = "striker_sera" };
+        run = run with
+        {
+            PartyMembers = run.PartyMembers.Add(guest),
+            Deck = run.Deck.Add(new CardInstance(HurtWorm)),
+        };
+
+        Assert.Equal(new[] { FullWorm }, SummonCards.BroughtBack(run, memberId: null));
+    }
+
     [Theory]
     [InlineData(RunProgress.Cleared, 1)]
     [InlineData(RunProgress.Returned, 1)]
