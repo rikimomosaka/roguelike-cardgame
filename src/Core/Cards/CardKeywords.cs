@@ -21,10 +21,14 @@ public static class CardKeywords
     /// <summary>固着: ランの間デッキから削除・変化されない（カースなどのデメリット用）。戦闘中の除外などは可能。</summary>
     public const string Permanent = "permanent";
 
-    /// <summary>デッキのこのカードが固着（削除・変化の対象にならない）か。強化前後どちらかに付いていれば固着。</summary>
+    /// <summary>
+    /// デッキのこのカードが、削除・変化の対象にならないか。
+    /// キーワード「固着」が強化前後どちらかに付いている時と、サモンカードの時（カードの決まり。キーワードは持たせない）。
+    /// </summary>
     public static bool IsPermanent(CardDefinition definition) =>
         (definition.Keywords?.Contains(Permanent) ?? false)
-        || (definition.UpgradedKeywords?.Contains(Permanent) ?? false);
+        || (definition.UpgradedKeywords?.Contains(Permanent) ?? false)
+        || Summons.SummonCardId.IsSummonCardId(definition.Id);
 
     /// <summary>
     /// 代償: 使う時に、手札のほかのカードをランダムに除外する（カースがあればカースから）。

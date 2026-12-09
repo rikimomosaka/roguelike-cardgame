@@ -26,7 +26,7 @@ export type CardCatalogEntry = {
   poolKinds?: CardPoolKind[]
   poolClass?: CardPoolClass | null
   eligibleCharacterIds?: string[]
-  /** 固着: ランの間デッキから削除・変化されない。 */
+  /** ランの間デッキから削除・変化されない（キーワード「固着」のカードと、サモンカード）。 */
   permanent?: boolean
   /** 管理番号（例 SXWCA01）。 */
   code?: string | null

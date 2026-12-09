@@ -94,6 +94,8 @@ public class SummonCardTests
         // 強化・削除・変化のどれもしない。
         Assert.False(card.IsUpgradable);
         Assert.True(CardKeywords.IsPermanent(card));
+        // 削除・変化されないのはサモンカードの決まりで、キーワード「固着」は持たせない（カードの面に出さない。2026-12-10〜）。
+        Assert.DoesNotContain(CardKeywords.Permanent, card.Keywords ?? Array.Empty<string>());
         Assert.Empty(card.EffectivePoolKinds);
     }
 

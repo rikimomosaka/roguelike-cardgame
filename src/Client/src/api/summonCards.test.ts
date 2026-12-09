@@ -9,7 +9,7 @@ const META: SummonCardCatalog = {
   sources: {
     jaw_worm: {
       id: 'jaw_worm', name: 'ジョウ・ワーム', imageId: 'jaw_worm', hp: 46, isEnemy: true,
-      descriptionTemplate: '[K:permanent]\n「ジョウ・ワーム({hp}/46)」を[K:summon]',
+      descriptionTemplate: '「ジョウ・ワーム({hp}/46)」を[K:summon]',
     },
   },
   bonuses: { own_strength_1: '自身の召喚ユニットに[S:strength][N:1]を付与' },
@@ -49,12 +49,12 @@ describe('サモンカードの組み立て', () => {
       summon: { sourceId: 'jaw_worm', imageId: 'jaw_worm', isEnemy: true, hp: 30, maxHp: 46 },
     })
     expect(entry?.description).toBe(
-      '[K:permanent]\n「ジョウ・ワーム(30/46)」を[K:summon]\n自身の召喚ユニットに[S:strength][N:1]を付与')
+      '「ジョウ・ワーム(30/46)」を[K:summon]\n自身の召喚ユニットに[S:strength][N:1]を付与')
   })
 
   it('満タンは最大 HP で書き、消えた追加効果は飛ばす', () => {
     const entry = buildSummonCardEntry('summon.jaw_worm.r1.c1.hf.gone', META)
-    expect(entry?.description).toBe('[K:permanent]\n「ジョウ・ワーム(46/46)」を[K:summon]')
+    expect(entry?.description).toBe('「ジョウ・ワーム(46/46)」を[K:summon]')
   })
 
   it('知らない相手のカードは作らない', () => {

@@ -16,7 +16,7 @@ public static class SummonCards
 {
     /// <summary>
     /// サモンカードの定義。名前は呼ぶ相手の名前、効果は「召喚 + 追加効果」。
-    /// 強化はできず（強化後の定義を持たない）、固着なので削除・変化もされない。
+    /// 強化はできず（強化後の定義を持たない）、削除・変化もされない（CardKeywords.IsPermanent）。
     /// </summary>
     public static bool TryCreateDefinition(
         DataCatalog catalog, string id, [MaybeNullWhen(false)] out CardDefinition definition)
@@ -48,7 +48,8 @@ public static class SummonCards
             UpgradedCost: null,
             Effects: effects,
             UpgradedEffects: null,
-            Keywords: new[] { CardKeywords.Permanent },
+            // 削除・変化されないのはサモンカードの決まり（CardKeywords.IsPermanent が ID で見る）。キーワード「固着」は面に出さない。
+            Keywords: null,
             PoolClass: CardPoolClass.Universal,
             PoolKinds: Array.Empty<CardPoolKind>());
         return true;
