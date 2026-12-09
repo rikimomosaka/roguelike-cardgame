@@ -8,6 +8,8 @@ import {
   isPartyBattle,
   nextToControl,
   allyFormation,
+  backRowHudShiftPx,
+  backRowHudTopPx,
   backRowOffsetPx,
   projectResponseForControl,
   projectStateForControl,
@@ -166,6 +168,13 @@ describe('partyControl', () => {
   it('同じ間に 2 体は重ねない（空いている次の間へ送る）', () => {
     const formation = allyFormation([hero(0), summon(1, 0), summon(2, 0)])
     expect(formation.backGapByIndex).toEqual({ 4: 0, 5: 1 })
+  })
+
+  it('後ろの列の HP・名前・状態は、頭の上へ上げる（足元に出すと、前の列のキャラとかぶるため）', () => {
+    // 足元の並び（HP 198 〜 状態の下端 270）を、状態の下端が頭の 4px 上に来るまで上げる。
+    expect(backRowHudShiftPx(60)).toBe(60 - 4 - 270)
+    // 上げた後の HP バーの上端（行動予告は、そのさらに上に積む）。
+    expect(backRowHudTopPx(60)).toBe(198 + (60 - 4 - 270))
   })
 
   it('後ろの列の位置: 間の真ん中。いちばん後ろの人のユニットは、枠からはみ出さない所で止める', () => {

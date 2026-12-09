@@ -174,6 +174,25 @@ export function allyFormation<T extends { slotIndex: number; definitionId: strin
   return { slots, backGapByIndex }
 }
 
+// 足元の表示の並び（スロットの上端からの px。BattleScreen.css の .status-hp 〜 .status-buffs と同じ）。
+const HUD_TOP_PX = 198
+const HUD_BOTTOM_PX = 270
+const HUD_HEAD_GAP_PX = 4
+
+/**
+ * 後ろの列のユニットの HP・名前・状態を、足元から頭の上へ上げる量（px。負の値）。
+ * 足元に出すと前の列のキャラ（と、その表示）にかぶるので、状態の下端が頭の少し上に来るまで上げる。
+ * headY は頭のてっぺん（スロットの上端からの px）。
+ */
+export function backRowHudShiftPx(headY: number): number {
+  return Math.round(headY) - HUD_HEAD_GAP_PX - HUD_BOTTOM_PX
+}
+
+/** 上げた後の HP バーの上端（スロットの上端からの px）。行動予告は、このさらに上に積む。 */
+export function backRowHudTopPx(headY: number): number {
+  return HUD_TOP_PX + backRowHudShiftPx(headY)
+}
+
 /**
  * 後ろの列のユニットの位置（味方の側の、敵に近い端からの px）。枠と枠の間の真ん中。
  * いちばん後ろの人のユニットは、側の枠からはみ出さない所で止める。

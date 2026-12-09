@@ -54,6 +54,8 @@ import {
   isPartyBattle,
   nextToControl,
   allyFormation,
+  backRowHudShiftPx,
+  backRowHudTopPx,
   backRowOffsetPx,
   projectResponseForControl,
   projectStateForParticipant,
@@ -1448,7 +1450,19 @@ function Slot({
     '--actor-impact-y': `${actorImpactY}px`,
     '--actor-effect-height': `${Math.max(54, Math.round(displayHeight * 0.78))}px`,
     '--actor-effect-width': `${Math.max(54, Math.min(148, Math.round(shadowWidth ?? displayHeight * 0.64)))}px`,
-    ...(backRowOffsetPx !== undefined ? { '--back-row-offset': `${backRowOffsetPx}px` } : {}),
+    // 後ろの列: HP・名前・状態は頭の上へ上げる（足元だと前の列のキャラにかぶる）。
+    ...(backRowOffsetPx !== undefined
+      ? (() => {
+          const headY = char.stage
+            ? 198 - char.stage.displayHeight + char.stage.headTop - spriteLift
+            : 185 - displayHeight
+          return {
+            '--back-row-offset': `${backRowOffsetPx}px`,
+            '--back-hud-shift': `${backRowHudShiftPx(headY)}px`,
+            '--back-hud-top': `${backRowHudTopPx(headY)}px`,
+          }
+        })()
+      : {}),
   } as CSSProperties
 
   if (!char.occupied) {

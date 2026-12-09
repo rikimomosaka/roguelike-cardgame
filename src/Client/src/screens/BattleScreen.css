@@ -4105,6 +4105,28 @@ html[data-motion='off'] .slot-sleep-zzz > i:nth-child(3) { transform: translate(
   right: var(--back-row-offset, 53px);
   bottom: var(--back-row-lift, 64px);
 }
+/* HP・名前・状態は頭の上へ上げる（足元に出すと、前の列のキャラとその表示にかぶる。上げる量は BattleScreen が渡す）。 */
+.battle__side--player .battle__slot--back .status-hp,
+.battle__side--player .battle__slot--back .status-block,
+.battle__side--player .battle__slot--back .status-name,
+.battle__side--player .battle__slot--back .status-replay-button,
+.battle__side--player .battle__slot--back .status-buffs {
+  translate: 0 var(--back-hud-shift, 0px);
+}
+/* 状態は 1 行だけにして、頭の上にこぼさない。 */
+.battle__side--player .battle__slot--back .status-buffs {
+  flex-wrap: nowrap;
+}
+/* 行動予告と READY は、上げた表示のさらに上に積む（上へ伸びる）。 */
+.battle__side--player .battle__slot--back .intents,
+.battle__side--player .battle__slot--back > .intent {
+  top: auto;
+  bottom: calc(260px - var(--back-hud-top, 198px) + 6px);
+}
+.battle__side--player .battle__slot--back .status-readiness {
+  top: auto;
+  bottom: calc(260px - var(--back-hud-top, 198px) + 52px);
+}
 /* 絵と影だけを主人公の後ろへ送る。HP・名前・状態は主人公より手前に残す（隠れると読めないため）。 */
 .battle__side--player .battle__slot--back .sprite,
 .battle__side--player .battle__slot--back .sprite-shadow,

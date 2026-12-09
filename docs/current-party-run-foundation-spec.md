@@ -222,7 +222,7 @@
   - 全員 CPU の時は、READY の代わりに「進める」が出る（押すたびに 1 ターン）。
   - 操作中のキャラがダウンした・CPU に替わった時は、操作できるキャラへ自動で替わる。
   - 並び（2026-12-09〜）: 前の列は主人公だけ（敵に近い方からスロット順の 4 枠）。呼んだユニットは後ろ（奥）の列で、持ち主と、その後ろの人の間に少し上げて出す。
-    絵と影は主人公の後ろに描き、HP・名前・状態は主人公より手前に出す。1 人の戦闘も同じ（`battleScreen/partyControl.ts` の `allyFormation`・`backRowOffsetPx`）。
+    絵と影は主人公の後ろに描く。HP・名前・状態は足元ではなく頭の上に出し、行動予告はそのさらに上に積む（足元に出すと、前の列のキャラとその表示にかぶるため）。1 人の戦闘も同じ（`battleScreen/partyControl.ts` の `allyFormation`・`backRowOffsetPx`）。
   - 作り: 操作するキャラを替えるたびに、戦闘の画面の中身を作り直す（前のキャラの手札の演出と混ざらないように）。
     中身は「操作中のキャラの内容を直下へ写した状態」で動く（`battleScreen/partyControl.ts`。写した状態に `controlledParticipantId` の印を付け、命令はその参加者の名前で送る）。
 - 確認: `npx playwright test party-run`（2 人で、レリック → 戦闘 → 報酬 → 次のマス）。通しは `RCG_WALK=party npx playwright test run-walk`（ストライカー 3 人で結果画面まで）。
