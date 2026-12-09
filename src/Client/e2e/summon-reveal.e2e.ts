@@ -148,7 +148,7 @@ test('the reward row stands out before the reveal and takes the rarity colour af
   await expect(row.locator('.rw-tile')).toContainText('ジョウ・ワーム')
   const after = await row.locator('.rw-tile').evaluate(el => getComputedStyle(el).borderTopColor)
   expect(after).not.toBe(before)
-  expect(after).toBe('rgb(208, 139, 255)')
+  expect(after).toBe('rgb(201, 149, 240)')
   await page.waitForTimeout(300)
   await page.screenshot({ path: 'test-results/summon-reward-row-after.png' })
 })

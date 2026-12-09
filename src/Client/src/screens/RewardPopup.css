@@ -125,59 +125,36 @@
 .rw-row--card .rw-tile::after { content: '選ぶ'; }
 
 /* サモンカード（敵が落とした物）は、ほかの報酬と違う色で光らせる。中身は「表示」を押して演出で見る。 */
-/* 中身が決まる前: 金・赤紫・水色が流れる、いちばん目立つ行（何が出るか分からない期待の色）。 */
+/* 中身が決まる前: 落ち着いた金色の行（ほかの報酬より少し目を引く程度。動かさない）。 */
 .rw-row--summon:not(.is-claimed) .rw-tile {
-  border: 2px solid #ffe08a;
-  color: #fff8dc;
-  font-weight: 700;
-  background:
-    linear-gradient(100deg,
-      rgba(150, 92, 8, 0.95) 0%, rgba(170, 30, 110, 0.92) 25%, rgba(70, 50, 190, 0.92) 50%,
-      rgba(14, 130, 160, 0.92) 75%, rgba(150, 92, 8, 0.95) 100%);
-  background-size: 300% 100%;
-  box-shadow:
-    0 0 18px rgba(255, 208, 90, 0.75), 0 0 36px rgba(255, 90, 200, 0.35),
-    inset 0 0 18px rgba(255, 255, 255, 0.22);
-  text-shadow: 0 0 10px rgba(255, 230, 150, 0.95), 0 1px 0 #000;
-  animation: rw-summon-flow 2.4s linear infinite, rw-summon-pulse 1.2s ease-in-out infinite;
+  border-color: #c9a24a;
+  color: #f1dfae;
+  background: linear-gradient(100deg, rgba(70, 48, 14, 0.9) 0%, rgba(14, 10, 8, 0.9) 100%);
+  box-shadow: 0 0 8px rgba(214, 170, 70, 0.3);
 }
 .rw-row--summon:not(.is-claimed) .rw-tile::after {
   content: '表示';
-  color: #fff8dc;
-  border-color: #ffe08a;
-  background: rgba(40, 20, 4, 0.75);
+  color: #f1dfae;
+  border-color: #c9a24a;
 }
-.rw-row--summon:not(.is-claimed) .rw-tile__icon { color: #ffe08a; border-color: #ffe08a; background: rgba(20, 8, 30, 0.75); }
-@keyframes rw-summon-pulse {
-  0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.28); }
-}
+.rw-row--summon:not(.is-claimed) .rw-tile__icon { color: #e3c06a; border-color: #c9a24a; }
 
 /* 中身が決まった後（演出を見た後）: レアリティの色になる。 */
-.rw-row--summon[data-rarity='c'] { --summon-color: #eaeaea; --summon-deep: rgba(74, 80, 78, 0.92); }
-.rw-row--summon[data-rarity='r'] { --summon-color: #6fb4ff; --summon-deep: rgba(18, 58, 124, 0.94); }
-.rw-row--summon[data-rarity='e'] { --summon-color: #d08bff; --summon-deep: rgba(78, 28, 132, 0.94); }
-.rw-row--summon[data-rarity='l'] { --summon-color: #ffd45a; --summon-deep: rgba(140, 84, 8, 0.95); }
+.rw-row--summon[data-rarity='c'] { --summon-color: #dcdcdc; --summon-deep: rgba(60, 64, 63, 0.9); }
+.rw-row--summon[data-rarity='r'] { --summon-color: #7db6f5; --summon-deep: rgba(18, 46, 96, 0.9); }
+.rw-row--summon[data-rarity='e'] { --summon-color: #c995f0; --summon-deep: rgba(62, 26, 102, 0.9); }
+.rw-row--summon[data-rarity='l'] { --summon-color: #f0c85a; --summon-deep: rgba(104, 66, 10, 0.9); }
 .rw-row--summon.is-known:not(.is-claimed) .rw-tile {
   border-color: var(--summon-color);
   color: var(--summon-color);
-  background: linear-gradient(100deg, var(--summon-deep) 0%, rgba(12, 8, 6, 0.9) 100%);
-  background-size: 100% 100%;
-  box-shadow: 0 0 16px color-mix(in srgb, var(--summon-color) 60%, transparent), inset 0 0 16px color-mix(in srgb, var(--summon-color) 20%, transparent);
-  text-shadow: 0 0 8px color-mix(in srgb, var(--summon-color) 70%, transparent), 0 1px 0 #000;
-  animation: none;
+  background: linear-gradient(100deg, var(--summon-deep) 0%, rgba(14, 10, 8, 0.9) 100%);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--summon-color) 30%, transparent);
 }
 .rw-row--summon.is-known:not(.is-claimed) .rw-tile::after {
   color: var(--summon-color);
   border-color: var(--summon-color);
 }
 .rw-row--summon.is-known:not(.is-claimed) .rw-tile__icon { color: var(--summon-color); border-color: var(--summon-color); }
-@keyframes rw-summon-flow {
-  0% { background-position: 0% 0; }
-  100% { background-position: 220% 0; }
-}
-html[data-motion='off'] .rw-row--summon .rw-tile,
-html[data-motion='reduced'] .rw-row--summon .rw-tile { animation: none; }
 
 .rw-row.is-claimed .rw-tile::after { content: '入手済'; }
 
