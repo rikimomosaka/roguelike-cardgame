@@ -129,6 +129,40 @@ test('eight allies: heroes in front, units behind, and nobody’s HP / name / st
     hud.left < control.right + 2 && control.left < hud.right + 2 && hud.top < control.bottom + 2 && control.top < hud.bottom + 2))
   expect(controlClashes.map(hud => hud.id)).toEqual([])
 
+  // 味方の側: 中央の操作・エナジーと、味方の表示が重ならない。エナジーは山札の真上。
+  const playerSide = await page.evaluate(() => {
+    const rect = (el: Element) => {
+      const r = el.getBoundingClientRect()
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }
+    }
+    const huds: { id: string; back: boolean; row2: boolean; left: number; right: number; top: number; bottom: number }[] = []
+    for (const slot of document.querySelectorAll<HTMLElement>('.battle__side--player > .battle__slot[data-occupied="1"]')) {
+      for (const el of slot.querySelectorAll('.status-hp, .status-name, .status-buffs > *')) {
+        huds.push({ id: slot.dataset.actorId ?? '', back: slot.classList.contains('battle__slot--back'), row2: false, ...rect(el) })
+      }
+    }
+    return {
+      huds,
+      energy: rect(document.querySelector('.energy')!),
+      draw: rect(document.querySelector('.pile--draw')!),
+      record: rect(document.querySelector('.finisher-record-button')!),
+      controls: [...document.querySelectorAll(
+        '.battle__combo-controls [data-combo-skill], .battle__combo, .combo-gauge, .finisher-record-button')].map(rect),
+    }
+  })
+  const hits = (a: { left: number; right: number; top: number; bottom: number }, b: typeof a, pad = 0) =>
+    a.left < b.right + pad && b.left < a.right + pad && a.top < b.bottom + pad && b.top < a.bottom + pad
+  expect(playerSide.huds.filter(hud => hits(hud, playerSide.energy)).map(hud => hud.id)).toEqual([])
+  expect(playerSide.huds.filter(hud => playerSide.controls.some(control => hits(hud, control, 2))).map(hud => hud.id)).toEqual([])
+  // エナジーは山札の真上（左右の中心がそろう）。
+  expect(playerSide.energy.bottom).toBeLessThanOrEqual(playerSide.draw.top + 1)
+  expect(Math.abs((playerSide.energy.left + playerSide.energy.right) / 2 - (playerSide.draw.left + playerSide.draw.right) / 2)).toBeLessThanOrEqual(14)
+  // 中央の操作のいちばん下（プレイ履歴の下端）は、主人公の状態の 2 行目のあたりまで下げる。
+  // ぴったり下端にそろえると手札のカードの下に隠れるので、手札の上端の手前（40px ほど上）で止めてある（room-run で手札と重ならないことを見る）。
+  const heroBuffBottom = Math.max(...playerSide.huds.filter(hud => !hud.back).map(hud => hud.bottom))
+  expect(playerSide.record.bottom).toBeLessThanOrEqual(heroBuffBottom + 2)
+  expect(playerSide.record.bottom).toBeGreaterThanOrEqual(heroBuffBottom - 45)
+
   // 前の列（主人公）は、いつも後ろの列の絵より手前の層（動いている間も変わらない）。
   for (const slot of measured.zIndex) {
     if (slot.back) expect(slot.z).toBe('auto')

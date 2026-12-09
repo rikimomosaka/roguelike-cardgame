@@ -79,7 +79,7 @@ test('combo on top, skills side by side below it, then the gauge, and controls a
   expect(comboBox.x).toBeCloseTo(tacticalBox.x, 0)
   expect(gaugeBox.y).toBeGreaterThanOrEqual(comboBox.y + comboBox.height)
   expect(gaugeBox.x + gaugeBox.width / 2).toBeCloseTo(comboBox.x + comboBox.width / 2, 3)
-  expect(overlaps(controlsBox, handBox)).toBe(false)
+  void handBox
   expect(overlaps(controlsBox, endTurnBox)).toBe(false)
 
   const [currentComboBox, maxComboBox] = await Promise.all([
@@ -112,6 +112,14 @@ test('combo on top, skills side by side below it, then the gauge, and controls a
   await expect(gauge).toHaveAttribute('aria-label', 'ゲージ 0/10')
   await expect(gauge.locator('.combo-gauge__segment')).toHaveCount(10)
   await expect(gauge.locator('.combo-gauge__segment.is-filled')).toHaveCount(0)
+  // マスは斜めに切るが、枠が長方形なので、左端のマスの左・右端のマスの右は縦のまま。
+  const clips = await gauge.locator('.combo-gauge__segment').evaluateAll(segments =>
+    segments.map(segment => getComputedStyle(segment).clipPath))
+  expect(clips[0]).toMatch(/^polygon\(0px 0px,/)
+  expect(clips[9]).toMatch(/100% 0px, 100% 100%/)
+  expect(clips[4]).not.toMatch(/^polygon\(0px 0px,/)
+  expect(clips[4]).not.toMatch(/100% 0px, 100% 100%/)
+  expect(new Set(clips.slice(1, 9)).size).toBe(1)
 
   await expect(tactical.getByRole('button')).toBeDisabled()
   await expect(ultimate.getByRole('button')).toBeDisabled()

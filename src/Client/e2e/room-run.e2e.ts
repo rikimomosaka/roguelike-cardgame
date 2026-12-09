@@ -235,6 +235,41 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
   expect(flicker.targets).toBe(2)
   expect(flicker.changes).toEqual([])
   await host.page.screenshot({ path: 'test-results/room-battle-host.png' })
+  // 左のメンバー一覧は、味方の表示（HP・名前・状態）・エナジー・山札・中央の操作のどれにもかからない。
+  const interference = await host.page.evaluate(() => {
+    const rect = (el: Element) => {
+      const r = el.getBoundingClientRect()
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }
+    }
+    const rows = [...document.querySelectorAll('.room-members--battle .room-member')].map(rect)
+    const others = [...document.querySelectorAll(
+      '.battle__side--player .status-hp, .battle__side--player .status-name, .battle__side--player .status-buffs > *, '
+      + '.energy, .pile--draw, .battle__combo-controls [data-combo-skill], .battle__combo, .combo-gauge, .finisher-record-button',
+    )].map(el => ({ what: el.className.toString(), ...rect(el) }))
+    return {
+      rows: rows.length,
+      clashes: others.filter(o => rows.some(row =>
+        row.left < o.right && o.left < row.right && row.top < o.bottom && o.top < row.bottom)).map(o => o.what),
+    }
+  })
+  expect(interference.rows).toBe(2)
+  expect(interference.clashes).toEqual([])
+  // 中央の操作（コンボ表示〜プレイ履歴）は、手札のカードの下に隠れない。
+  const underHand = await host.page.evaluate(() => {
+    const rect = (el: Element) => el.getBoundingClientRect()
+    const cards = [...document.querySelectorAll('.hand > .card')].map(rect)
+    return {
+      cards: cards.length,
+      hidden: [...document.querySelectorAll(
+        '.battle__combo-controls [data-combo-skill], .battle__combo, .combo-gauge, .finisher-record-button')]
+        .filter(el => cards.some(card => {
+          const r = rect(el)
+          return r.left < card.right && card.left < r.right && r.top < card.bottom && card.top < r.bottom
+        })).map(el => el.className.toString()),
+    }
+  })
+  expect(underHand.cards).toBeGreaterThan(0)
+  expect(underHand.hidden).toEqual([])
   // 手札は各自の物（別のキャラ）。
   const handOf = async (page: Page) => (await page.locator('.hand > .card .card__name').allInnerTexts()).join('|')
   expect(await handOf(host.page)).not.toBe(await handOf(guest.page))

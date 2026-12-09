@@ -49,14 +49,40 @@ const finisherRecord: FinisherRecordDto = {
 }
 
 describe('ComboGauge', () => {
-  it('marks the segments where the tactical skill and the ultimate become affordable', () => {
-    const { container } = render(<ComboGauge value={4} marks={[3, 6]} />)
-    const segments = Array.from(container.querySelectorAll('.combo-gauge__segment'))
-    expect(segments.map(segment => segment.classList.contains('is-mark')))
-      .toEqual([false, false, true, false, false, true, false, false, false, false])
-    // 届いた目印だけ「届いた」印が付く（4 なら 3 の目印だけ）。
-    expect(segments[2]).toHaveClass('is-reached')
-    expect(segments[5]).not.toHaveClass('is-reached')
+  it('shows the segments a skill would spend: the last filled ones, only when the gauge can pay', () => {
+    const previewed = (container: HTMLElement) =>
+      Array.from(container.querySelectorAll('.combo-gauge__segment'))
+        .map((segment, index) => segment.classList.contains('is-spend-preview') ? index : -1)
+        .filter(index => index >= 0)
+    const { container, rerender } = render(<ComboGauge value={7} />)
+    expect(previewed(container)).toEqual([])
+    rerender(<ComboGauge value={7} spendPreview={3} />)
+    expect(previewed(container)).toEqual([4, 5, 6])
+    // 足りない時は出さない（払えないので）。
+    rerender(<ComboGauge value={2} spendPreview={3} />)
+    expect(previewed(container)).toEqual([])
+    // 目印は付けない。
+    expect(container.querySelector('.is-mark')).toBeNull()
+  })
+
+  it('previews the spend while the pointer or the focus is on a skill, and clears it after', () => {
+    const { container } = render(
+      <TooltipHost>
+        <BattleComboControls {...baseProps} comboGauge={7} />
+      </TooltipHost>,
+    )
+    const count = () => container.querySelectorAll('.combo-gauge__segment.is-spend-preview').length
+    const tactical = container.querySelector<HTMLElement>('[data-combo-skill="tactical"]')!
+    const ultimate = container.querySelector<HTMLElement>('[data-combo-skill="ultimate"]')!
+    expect(count()).toBe(0)
+    fireEvent.pointerEnter(tactical)
+    expect(count()).toBe(3)
+    fireEvent.pointerLeave(tactical)
+    expect(count()).toBe(0)
+    fireEvent.focus(ultimate)
+    expect(count()).toBe(6)
+    fireEvent.blur(ultimate)
+    expect(count()).toBe(0)
   })
 
   it('shows that the gauge is full', () => {

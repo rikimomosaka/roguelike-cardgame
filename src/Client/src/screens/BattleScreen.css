@@ -1847,9 +1847,9 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
 
 /* ================= Energy orb ================= */
 .energy {
-  /* 36×36 の絵を ×2（2026-12-02 に 32→36 へ少し大きくした）。
-     山札のすぐ右、同じ高さに置く（2026-12-09〜。前は山札の上にあり、味方の表示にかぶることがあった）。 */
-  position: absolute; left: 104px; bottom: 26px;
+  /* 36×36 の絵を ×2（2026-12-02 に 32→36 へ少し大きくした）。山札の真上。
+     味方の表示にかぶらないよう、味方の側を中央へ寄せてある（.battle__side--player の margin-left）。 */
+  position: absolute; left: 24px; bottom: 100px;
   z-index: var(--z-hud);
   width: 72px; height: 72px;
   display: flex; align-items: center; justify-content: center;
@@ -1878,8 +1878,9 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
   --combo-scale: 1.6;
   position: absolute;
   left: 50%;
-  /* 手札の領域（.hand-wrap の上端 = 下から 185px）にプレイ履歴までかからない高さ。 */
-  bottom: 187px;
+  /* 主人公の状態の 2 行目のあたりまで下げる（2026-12-09〜）。ぴったり下端（110px）にそろえると、
+     プレイ履歴が手札のカード（上端は下から 145px ほど）の下に隠れるので、その手前で止める。 */
+  bottom: 150px;
   transform: translateX(-50%);
   z-index: var(--z-hud);
   width: 176px;
@@ -1984,8 +1985,8 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
 }
 
 @keyframes combo-gauge-fill {
-  0% { transform: skewX(var(--gauge-skew)) scaleY(.45); filter: brightness(2.2); }
-  100% { transform: skewX(var(--gauge-skew)) scaleY(1); filter: none; }
+  0% { transform: scaleY(.45); filter: brightness(2.2); }
+  100% { transform: scaleY(1); filter: none; }
 }
 .battle__combo-k {
   position: absolute;
@@ -2039,17 +2040,19 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
   font-weight: 700;
 }
 
-/* ゲージ（2026-12-09 に見た目を作り直し）: 斜めに切った 10 マス。溜まるほど 金 → 橙 → 赤熱 と熱くなり、
-   戦技・奥義を使える量のマスの上に印が付く。満タンの間は全体が脈打つ。 */
+/* ゲージ（2026-12-09 に見た目を作り直し）: 斜めに切った 10 マス。溜まるほど 金 → 橙 → 赤熱 と熱くなり、満タンの間は全体が脈打つ。
+   枠は長方形なので、左端のマスの左と右端のマスの右だけは縦のまま。
+   戦技・奥義にカーソルを合わせている間は、使う分のマスが赤く点滅する（is-spend-preview）。 */
 .combo-gauge {
-  --gauge-skew: -18deg;
+  /* 斜めに切る幅。隣どうしはこの幅より 2px 少なく重ねるので、マスの間は 2px 空く。 */
+  --gauge-cut: 4px;
   position: relative;
   height: 16px;
   width: 110px;
-  padding: 3px 5px;
+  padding: 3px;
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 2px;
+  gap: 0;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 40%),
     linear-gradient(180deg, #0d0705, #241509);
@@ -2080,9 +2083,16 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
   --seg-glow: rgba(255, 205, 80, 0.75);
   position: relative;
   min-width: 0;
-  transform: skewX(var(--gauge-skew));
+  margin-right: calc(2px - var(--gauge-cut));
+  clip-path: polygon(var(--gauge-cut) 0, 100% 0, calc(100% - var(--gauge-cut)) 100%, 0 100%);
   background: linear-gradient(180deg, #120a06, #3b2716);
-  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.85), inset 0 -1px 0 rgba(201, 152, 90, 0.22);
+}
+.combo-gauge__segment:first-child {
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--gauge-cut)) 100%, 0 100%);
+}
+.combo-gauge__segment:nth-child(10) {
+  margin-right: 0;
+  clip-path: polygon(var(--gauge-cut) 0, 100% 0, 100% 100%, 0 100%);
 }
 .combo-gauge__segment:nth-child(n+4) {
   --seg-hi: #ffe9a8; --seg-mid: #ffa733; --seg-lo: #c4560f; --seg-glow: rgba(255, 150, 50, 0.8);
@@ -2093,25 +2103,18 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
 
 .combo-gauge__segment.is-filled {
   background: linear-gradient(180deg, var(--seg-hi) 0 18%, var(--seg-mid) 18% 62%, var(--seg-lo) 62% 100%);
-  box-shadow: 0 0 3px var(--seg-glow);
 }
 
-/* 戦技・奥義を使える量の目印（マスの上の小さな菱形）。届くと光る。 */
-.combo-gauge__segment.is-mark::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: -5px;
-  width: 4px;
-  height: 4px;
-  transform: translateX(-50%) skewX(calc(var(--gauge-skew) * -1)) rotate(45deg);
-  background: #6d5330;
-  box-shadow: 0 0 0 1px #140a04;
+/* 戦技・奥義で使う分（カーソルを合わせている間）。赤く点滅する。 */
+.combo-gauge__segment.is-filled.is-spend-preview {
+  background: linear-gradient(180deg, #ffd0d0 0 18%, #ff3b3b 18% 62%, #8f0f16 62% 100%);
+  animation: combo-gauge-spend-preview 700ms steps(2, jump-none) infinite;
 }
-.combo-gauge__segment.is-mark.is-reached::after {
-  background: #fff3a6;
-  box-shadow: 0 0 0 1px #140a04, 0 0 4px 1px rgba(255, 213, 79, 0.95);
+@keyframes combo-gauge-spend-preview {
+  0% { filter: brightness(1.25); }
+  100% { filter: brightness(.7); }
 }
+html[data-motion='off'] .combo-gauge__segment.is-filled.is-spend-preview { animation: none; }
 
 /* 満タン: 枠ごと脈打つ。 */
 .combo-gauge.is-full:not(.is-gaining):not(.is-spending) {
@@ -2143,17 +2146,17 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
   animation: combo-gauge-gain 600ms ease-out;
 }
 @keyframes combo-gauge-gain {
-  0% { transform: skewX(var(--gauge-skew)) scaleY(.3); background: #fff; box-shadow: 0 0 6px 2px rgba(255, 245, 200, 1); }
-  35% { transform: skewX(var(--gauge-skew)) scaleY(1.25); background: #fff6d0; box-shadow: 0 0 6px 2px rgba(255, 213, 79, .9); }
-  100% { transform: skewX(var(--gauge-skew)) scaleY(1); }
+  0% { transform: scaleY(.3); background: #fff; }
+  35% { transform: scaleY(1.25); background: #fff6d0; }
+  100% { transform: scaleY(1); }
 }
 .combo-gauge__segment.is-drained {
   animation: combo-gauge-drain 700ms ease-in;
 }
 @keyframes combo-gauge-drain {
   0% { background: #fff; border-color: #fff; box-shadow: 0 0 6px 2px rgba(190, 235, 255, 1); }
-  30% { background: #bfe8ff; border-color: #e6f7ff; box-shadow: 0 0 5px 1px rgba(150, 220, 255, .8); transform: skewX(var(--gauge-skew)) scaleY(1); }
-  100% { transform: skewX(var(--gauge-skew)) scaleY(.85); }
+  30% { background: #bfe8ff; transform: scaleY(1); }
+  100% { transform: scaleY(.85); }
 }
 /* 増減の数（+1 / −3）。ゲージの右上に浮かんで消える。 */
 .combo-gauge__delta {
@@ -4190,9 +4193,9 @@ html[data-motion='off'] .slot-sleep-zzz > i:nth-child(3) { transform: translate(
 /* 呼んだユニットは後ろ（奥）の列: 主人公と主人公の間に、上げて出す（位置は BattleScreen が渡す。2026-12-09〜）。 */
 .battle__side--player {
   position: relative;
-  /* 4 人目のユニットがいる時は、後ろの列が画面の外へ出ないよう、その分だけ敵の方へ寄せる。 */
-  margin-left: var(--back-row-overhang, 0px);
-  transition: margin-left 0.25s ease;
+  /* 左下の山札とその上のエナジー（左 24px・幅 72px）の分だけ中央へ寄せる（2026-12-09〜。敵の側の margin-right と同じ考え）。
+     4 人目のユニットの後ろの列（左へ 53px はみ出す）も、この幅の中に収まる。 */
+  margin-left: 88px;
 }
 /* 前の列（主人公）は、いつも後ろの列の絵より手前の層。動いている間も順番が変わらないよう、層を決め打ちにする。 */
 .battle__side--player > .battle__slot:not(.battle__slot--back) {

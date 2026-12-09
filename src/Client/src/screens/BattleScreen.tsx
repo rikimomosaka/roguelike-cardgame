@@ -2227,12 +2227,13 @@ export function ComboChip({
 /** ゲージの増減を見せる時間（マスの光・増減の数）。 */
 const COMBO_GAUGE_CHANGE_MS = 900
 
-export function ComboGauge({ value, marks = [] }: {
+export function ComboGauge({ value, spendPreview = 0 }: {
   value: number
-  /** 目印を付けるゲージの量（戦技・奥義を使える量）。その量のマスの上に印が出る。 */
-  marks?: readonly number[]
+  /** 戦技・奥義にカーソルを合わせている間の、使うゲージの量。払える時だけ、減るマス（溜まっている右端から）を赤く見せる。 */
+  spendPreview?: number
 }) {
   const clampedValue = clampComboGauge(value)
+  const previewFrom = spendPreview > 0 && spendPreview <= clampedValue ? clampedValue - spendPreview : clampedValue
   // 増減を見せる: 増えたマスは光って満ち、減ったマスは白く光ってから消える。増減の数も浮かべる。
   const [trackedValue, setTrackedValue] = useState(clampedValue)
   const [change, setChange] = useState<{ id: number; from: number; to: number } | null>(null)
@@ -2270,10 +2271,10 @@ export function ComboGauge({ value, marks = [] }: {
         const filled = index < clampedValue
         const gained = !!change && gaining && index >= change.from && index < change.to
         const drained = !!change && spending && index >= change.to && index < change.from
-        const mark = marks.includes(index + 1)
+        const preview = filled && index >= previewFrom
         return (
           <span
-            className={`combo-gauge__segment${filled ? ' is-filled' : ''}${gained ? ' is-gained' : ''}${drained ? ' is-drained' : ''}${mark ? ' is-mark' : ''}${mark && filled ? ' is-reached' : ''}`}
+            className={`combo-gauge__segment${filled ? ' is-filled' : ''}${gained ? ' is-gained' : ''}${drained ? ' is-drained' : ''}${preview ? ' is-spend-preview' : ''}`}
             aria-hidden="true"
             // 増減のたびに付け直して、光る動きを最初から再生する。
             key={change && (gained || drained) ? `${index}:${change.id}` : index}
@@ -2318,7 +2319,10 @@ function ComboSkillControl({
   usesThisTurn,
   unconfigured,
   disabledReason,
+  onPreview,
 }: {
+  /** カーソル・フォーカスが乗った／外れた（ゲージの「減るマス」の表示用）。 */
+  onPreview?: (active: boolean) => void
   kind: ComboSkillKind
   disabled: boolean
   onClick: () => void
@@ -2388,6 +2392,10 @@ function ComboSkillControl({
       aria-disabled={disabled || unconfigured}
       tabIndex={disabled || unconfigured ? 0 : undefined}
       {...tip}
+      onPointerEnter={() => onPreview?.(true)}
+      onPointerLeave={() => onPreview?.(false)}
+      onFocusCapture={() => onPreview?.(true)}
+      onBlurCapture={() => onPreview?.(false)}
     >
       <button
         type="button"
@@ -2470,11 +2478,15 @@ export function BattleComboControls({
   const afterimageSavedCount = finisherRecord?.savedByFinisher
     ? finisherRecord.cards.length
     : 0
-  // ゲージの目印: 戦技・奥義を使える量（出していない・未設定のものには付けない）。
-  const gaugeMarks = [
-    tacticalHidden || tacticalUnconfigured ? null : tacticalSkill?.comboGaugeCost ?? TACTICAL_SKILL_COST,
-    ultimateHidden || ultimateUnconfigured ? null : ultimateSkill?.comboGaugeCost ?? ULTIMATE_SKILL_COST,
-  ].filter((mark): mark is number => mark !== null && mark > 0)
+  // 戦技・奥義にカーソル（フォーカス）を合わせている間、使う分のゲージのマスを赤く見せる。
+  const [previewKind, setPreviewKind] = useState<ComboSkillKind | null>(null)
+  const previewHandler = (kind: ComboSkillKind) => (active: boolean) =>
+    setPreviewKind(current => active ? kind : current === kind ? null : current)
+  const spendPreview = previewKind === 'tactical' && !tacticalUnconfigured
+    ? tacticalSkill?.comboGaugeCost ?? TACTICAL_SKILL_COST
+    : previewKind === 'ultimate' && !ultimateUnconfigured
+      ? ultimateSkill?.comboGaugeCost ?? ULTIMATE_SKILL_COST
+      : 0
   return (
     <div className="battle__combo-controls">
       {tacticalHidden ? <div className="battle__combo-skill-placeholder" aria-hidden="true" /> : (
@@ -2491,6 +2503,7 @@ export function BattleComboControls({
         usesThisTurn={tacticalUsesThisTurn}
         unconfigured={tacticalUnconfigured}
         disabledReason={tacticalDisabledReason}
+        onPreview={previewHandler('tactical')}
       />
       )}
       <div className="battle__combo-column">
@@ -2501,7 +2514,7 @@ export function BattleComboControls({
           nextCardComboFreePass={nextCardComboFreePass}
           comboCarryoverPending={comboCarryoverPending}
         />
-        <ComboGauge value={comboGauge} marks={gaugeMarks} />
+        <ComboGauge value={comboGauge} spendPreview={spendPreview} />
         {onOpenFinisherRecord ? (
           // プレイ履歴（どのクラスでも使える）。残光が保存されている間は強調表示。
           <button
@@ -2533,6 +2546,7 @@ export function BattleComboControls({
         usesThisTurn={ultimateUsesThisTurn}
         unconfigured={ultimateUnconfigured}
         disabledReason={ultimateDisabledReason}
+        onPreview={previewHandler('ultimate')}
       />
       )}
     </div>
