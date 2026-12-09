@@ -498,8 +498,8 @@ test('battle controls use transparent generated artwork without exposing skill-d
   const tactical = page.locator('[data-combo-skill="tactical"] .combo-skill-button')
   const ultimate = page.locator('[data-combo-skill="ultimate"] .combo-skill-button')
   const ready = page.locator('.end-turn')
-  await expect(tactical).toHaveText(/戦技\s*消費 \d/)
-  await expect(ultimate).toHaveText(/奥義\s*消費 \d/)
+  await expect(tactical).toHaveText(/^戦技\s*\d+$/)
+  await expect(ultimate).toHaveText(/^奥義\s*\d+$/)
 
   const presentation = await page.evaluate(() => {
     const read = (selector: string) => {

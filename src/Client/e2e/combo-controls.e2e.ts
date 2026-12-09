@@ -37,7 +37,7 @@ function overlaps(
 }
 
 // 並び（2026-12-09〜）: 上の段に戦技・奥義が左右に並び、その下にコンボ表示・ゲージ・プレイ履歴が同じ幅（戦技 + 奥義の幅）で縦に並ぶ。
-test('combo skills sit side by side above the combo, gauge sits below, and controls avoid hand and turn end', async ({ page }) => {
+test('combo on top, skills side by side below it, then the gauge, and controls avoid hand and turn end', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
   await mountFixture(page)
   const artifactDirectory = path.resolve(process.cwd(), '..', '..', '.artifacts', 'visual-qa')
@@ -54,10 +54,24 @@ test('combo skills sit side by side above the combo, gauge sits below, and contr
   const [controlsBox, tacticalBox, comboBox, gaugeBox, ultimateBox, handBox, endTurnBox] =
     await Promise.all([controls, tactical, combo, gauge, ultimate, hand, endTurn].map(box))
 
-  // 戦技（左）と奥義（右）は同じ高さで横に並び、コンボ表示の上にある。
+  // 上から コンボ表示 → 戦技（左）・奥義（右） → ゲージ。戦技と奥義は同じ高さで横に並ぶ。
   expect(tacticalBox.x + tacticalBox.width).toBeLessThanOrEqual(ultimateBox.x)
   expect(tacticalBox.y).toBeCloseTo(ultimateBox.y, 1)
-  expect(tacticalBox.y + tacticalBox.height).toBeLessThanOrEqual(comboBox.y)
+  expect(comboBox.y + comboBox.height).toBeLessThanOrEqual(tacticalBox.y)
+  expect(tacticalBox.y + tacticalBox.height).toBeLessThanOrEqual(gaugeBox.y)
+  // 「戦技」「奥義」の字は大きく、ボタンの中央にある。消費は数だけのバッジ。
+  const skillName = await tactical.locator('.combo-skill-button__name').evaluate(element => {
+    const rect = element.getBoundingClientRect()
+    return { fontSize: Number.parseFloat(getComputedStyle(element).fontSize), cx: rect.x + rect.width / 2, cy: rect.y + rect.height / 2 }
+  })
+  expect(skillName.fontSize).toBeGreaterThanOrEqual(20)
+  expect(Math.abs(skillName.cx - (tacticalBox.x + tacticalBox.width / 2))).toBeLessThanOrEqual(3)
+  expect(Math.abs(skillName.cy - (tacticalBox.y + tacticalBox.height / 2))).toBeLessThanOrEqual(4)
+  await expect(tactical.locator('.combo-skill-button__cost--gauge')).toHaveText('3')
+  const badgeBox = await box(tactical.locator('.combo-skill-button__cost--gauge'))
+  expect(badgeBox.x).toBeGreaterThanOrEqual(tacticalBox.x)
+  expect(badgeBox.x + badgeBox.width).toBeLessThanOrEqual(tacticalBox.x + tacticalBox.width + 0.5)
+  expect(badgeBox.y + badgeBox.height).toBeLessThanOrEqual(tacticalBox.y + tacticalBox.height + 0.5)
   // コンボ表示とゲージの幅は、戦技と奥義を合わせた幅。
   const skillsWidth = ultimateBox.x + ultimateBox.width - tacticalBox.x
   expect(Math.abs(comboBox.width - skillsWidth)).toBeLessThanOrEqual(2)

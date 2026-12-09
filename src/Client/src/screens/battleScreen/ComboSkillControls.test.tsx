@@ -49,6 +49,23 @@ const finisherRecord: FinisherRecordDto = {
 }
 
 describe('ComboGauge', () => {
+  it('marks the segments where the tactical skill and the ultimate become affordable', () => {
+    const { container } = render(<ComboGauge value={4} marks={[3, 6]} />)
+    const segments = Array.from(container.querySelectorAll('.combo-gauge__segment'))
+    expect(segments.map(segment => segment.classList.contains('is-mark')))
+      .toEqual([false, false, true, false, false, true, false, false, false, false])
+    // 届いた目印だけ「届いた」印が付く（4 なら 3 の目印だけ）。
+    expect(segments[2]).toHaveClass('is-reached')
+    expect(segments[5]).not.toHaveClass('is-reached')
+  })
+
+  it('shows that the gauge is full', () => {
+    const { container, rerender } = render(<ComboGauge value={9} />)
+    expect(container.querySelector('.combo-gauge')).not.toHaveClass('is-full')
+    rerender(<ComboGauge value={10} />)
+    expect(container.querySelector('.combo-gauge')).toHaveClass('is-full')
+  })
+
   it('exposes one meter and hides all ten visual segments from accessibility', () => {
     const { container } = render(<ComboGauge value={7} />)
 
@@ -164,8 +181,15 @@ describe('BattleComboControls', () => {
     expect(controls.children[0]).toHaveAttribute('data-combo-skill', 'tactical')
     expect(controls.children[1]).toHaveClass('battle__combo-column')
     expect(controls.children[2]).toHaveAttribute('data-combo-skill', 'ultimate')
-    expect(within(controls.children[0] as HTMLElement).getByRole('button')).toHaveTextContent('戦技消費 3')
-    expect(within(controls.children[2] as HTMLElement).getByRole('button')).toHaveTextContent('奥義消費 6')
+    // ボタンの字は「戦技」「奥義」だけ。消費は数だけのバッジ（「消費」の字は出さない）。
+    const tacticalButton = within(controls.children[0] as HTMLElement).getByRole('button')
+    const ultimateButton = within(controls.children[2] as HTMLElement).getByRole('button')
+    expect(tacticalButton.querySelector('.combo-skill-button__name')).toHaveTextContent(/^戦技$/)
+    expect(tacticalButton.querySelector('.combo-skill-button__cost--gauge')).toHaveTextContent(/^3$/)
+    expect(ultimateButton.querySelector('.combo-skill-button__name')).toHaveTextContent(/^奥義$/)
+    expect(ultimateButton.querySelector('.combo-skill-button__cost--gauge')).toHaveTextContent(/^6$/)
+    expect(tacticalButton).not.toHaveTextContent('消費')
+    expect(ultimateButton).not.toHaveTextContent('消費')
     const center = controls.children[1]
     expect(center.children[0]).toHaveClass('battle__combo')
     expect(center.children[1]).toHaveClass('combo-gauge')
@@ -224,7 +248,7 @@ describe('BattleComboControls', () => {
     )
 
     const tactical = screen.getByRole('button', { name: '戦技：拡散の構え（ゲージ3消費）' })
-    expect(tactical).toHaveTextContent('戦技消費 3')
+    expect(tactical).toHaveTextContent(/^戦技3$/)
     expect(tactical).not.toHaveTextContent('拡散の構え')
     expect(tactical.querySelector('.combo-skill-button__title')).toBeNull()
     expect(tactical.querySelector('.combo-skill-button__reason')).toBeNull()
@@ -283,7 +307,10 @@ describe('BattleComboControls', () => {
     const tactical = screen.getByRole('button', {
       name: '戦技：複合戦技（エナジー2 / ゲージ3消費）',
     })
-    expect(tactical).toHaveTextContent('戦技消費 E2 / G3')
+    // エナジーも使う時は、エナジーのバッジとゲージのバッジを別々に出す。
+    expect(tactical.querySelector('.combo-skill-button__cost--energy')).toHaveTextContent(/^2$/)
+    expect(tactical.querySelector('.combo-skill-button__cost--gauge')).toHaveTextContent(/^3$/)
+    expect(tactical).not.toHaveTextContent('消費')
     expect(tactical).not.toHaveTextContent('複合戦技')
     fireEvent.focus(tactical)
     expect(screen.getByRole('tooltip')).toHaveTextContent('(エナジー2 / ゲージ3消費)')

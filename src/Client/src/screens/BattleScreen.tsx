@@ -2227,7 +2227,11 @@ export function ComboChip({
 /** ゲージの増減を見せる時間（マスの光・増減の数）。 */
 const COMBO_GAUGE_CHANGE_MS = 900
 
-export function ComboGauge({ value }: { value: number }) {
+export function ComboGauge({ value, marks = [] }: {
+  value: number
+  /** 目印を付けるゲージの量（戦技・奥義を使える量）。その量のマスの上に印が出る。 */
+  marks?: readonly number[]
+}) {
   const clampedValue = clampComboGauge(value)
   // 増減を見せる: 増えたマスは光って満ち、減ったマスは白く光ってから消える。増減の数も浮かべる。
   const [trackedValue, setTrackedValue] = useState(clampedValue)
@@ -2253,7 +2257,7 @@ export function ComboGauge({ value }: { value: number }) {
   })
   return (
     <div
-      className={`combo-gauge${gaining ? ' is-gaining' : ''}${spending ? ' is-spending' : ''}`}
+      className={`combo-gauge${gaining ? ' is-gaining' : ''}${spending ? ' is-spending' : ''}${clampedValue >= COMBO_GAUGE_MAX ? ' is-full' : ''}`}
       role="meter"
       aria-label={accessibleName}
       aria-valuemin={0}
@@ -2266,9 +2270,10 @@ export function ComboGauge({ value }: { value: number }) {
         const filled = index < clampedValue
         const gained = !!change && gaining && index >= change.from && index < change.to
         const drained = !!change && spending && index >= change.to && index < change.from
+        const mark = marks.includes(index + 1)
         return (
           <span
-            className={`combo-gauge__segment${filled ? ' is-filled' : ''}${gained ? ' is-gained' : ''}${drained ? ' is-drained' : ''}`}
+            className={`combo-gauge__segment${filled ? ' is-filled' : ''}${gained ? ' is-gained' : ''}${drained ? ' is-drained' : ''}${mark ? ' is-mark' : ''}${mark && filled ? ' is-reached' : ''}`}
             aria-hidden="true"
             // 増減のたびに付け直して、光る動きを最初から再生する。
             key={change && (gained || drained) ? `${index}:${change.id}` : index}
@@ -2341,11 +2346,6 @@ function ComboSkillControl({
   const costText = energyCost && energyCost > 0
     ? `エナジー${energyCost} / ゲージ${cost}`
     : `ゲージ${cost}`
-  const compactCostText = unconfigured
-    ? '未設定'
-    : energyCost && energyCost > 0
-      ? `消費 E${energyCost} / G${cost}`
-      : `消費 ${cost}`
   // The built-in fallback skills also have the current one-use-per-turn rule. Keep the
   // counter visible even before character metadata has loaded so the tooltip never falls
   // back to the obsolete uncounted wording.
@@ -2399,7 +2399,17 @@ function ComboSkillControl({
         onClick={onClick}
       >
         <span className="combo-skill-button__name">{baseLabel}</span>
-        <span className="combo-skill-button__cost">{compactCostText}</span>
+        {/* 消費は数だけのバッジ（「消費」の字で「戦技」「奥義」が小さくならないように）。内訳は説明のポップに出る。 */}
+        {unconfigured ? (
+          <span className="combo-skill-button__unset">未設定</span>
+        ) : (
+          <>
+            {energyCost && energyCost > 0 ? (
+              <span className="combo-skill-button__cost combo-skill-button__cost--energy" aria-hidden="true">{energyCost}</span>
+            ) : null}
+            <span className="combo-skill-button__cost combo-skill-button__cost--gauge" aria-hidden="true">{cost}</span>
+          </>
+        )}
       </button>
     </div>
   )
@@ -2460,6 +2470,11 @@ export function BattleComboControls({
   const afterimageSavedCount = finisherRecord?.savedByFinisher
     ? finisherRecord.cards.length
     : 0
+  // ゲージの目印: 戦技・奥義を使える量（出していない・未設定のものには付けない）。
+  const gaugeMarks = [
+    tacticalHidden || tacticalUnconfigured ? null : tacticalSkill?.comboGaugeCost ?? TACTICAL_SKILL_COST,
+    ultimateHidden || ultimateUnconfigured ? null : ultimateSkill?.comboGaugeCost ?? ULTIMATE_SKILL_COST,
+  ].filter((mark): mark is number => mark !== null && mark > 0)
   return (
     <div className="battle__combo-controls">
       {tacticalHidden ? <div className="battle__combo-skill-placeholder" aria-hidden="true" /> : (
@@ -2486,7 +2501,7 @@ export function BattleComboControls({
           nextCardComboFreePass={nextCardComboFreePass}
           comboCarryoverPending={comboCarryoverPending}
         />
-        <ComboGauge value={comboGauge} />
+        <ComboGauge value={comboGauge} marks={gaugeMarks} />
         {onOpenFinisherRecord ? (
           // プレイ履歴（どのクラスでも使える）。残光が保存されている間は強調表示。
           <button
