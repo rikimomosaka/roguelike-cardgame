@@ -34,9 +34,16 @@ function renderModal(overrides: Partial<Parameters<typeof SummonRevealModal>[0]>
   return handlers
 }
 
-/** 次の 1 項目が決まるまで時間を進める。 */
+const settledCount = () => screen.queryAllByTestId('summon-reveal-row')
+  .filter(row => row.dataset.state === 'settled').length
+const appliedCount = () => Number(screen.getByTestId('summon-reveal-card').dataset.applied)
+
+/** 次の 1 項目が決まり、カードに反映されるまで時間を進める。 */
 function settleOne() {
-  act(() => { vi.advanceTimersByTime(2600) })
+  const target = settledCount() + 1
+  for (let i = 0; i < 400 && (settledCount() < target || appliedCount() < target); i++) {
+    act(() => { vi.advanceTimersByTime(50) })
+  }
 }
 
 describe('SummonRevealModal', () => {
@@ -87,12 +94,37 @@ describe('SummonRevealModal', () => {
     expect(handlers.onRevealed).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('button', { name: '入手する' })).toBeEnabled()
     expect(screen.getByRole('button', { name: '見送る' })).toBeEnabled()
+    // 当たりかどうかを決めるのはプレイヤー。判定の言葉は出さない。
+    expect(screen.queryByText(/当たり/)).toBeNull()
+  })
+
+  it('a decided item reaches the card a moment after its row, and the card marks which part it was', () => {
+    renderModal()
+    const card = () => screen.getByTestId('summon-reveal-card')
+
+    // 行が決まった直後は、まだカードに入っていない（結果がカードへ飛んでいる間）。
+    for (let i = 0; i < 400 && settledCount() < 1; i++) act(() => { vi.advanceTimersByTime(50) })
+    expect(appliedCount()).toBe(0)
+    // 飛んでいる間は、次の項目を回し始めない。
+    expect(screen.getAllByTestId('summon-reveal-row').some(row => row.dataset.state === 'rolling')).toBe(false)
+
+    for (let i = 0; i < 400 && appliedCount() < 1; i++) act(() => { vi.advanceTimersByTime(50) })
+    expect(card().dataset.flash).toBe('source')
+    settleOne()
+    expect(card().dataset.flash).toBe('rarity')
+    settleOne()
+    expect(card().dataset.flash).toBe('cost')
+    settleOne()
+    expect(card().dataset.flash).toBe('bonus')
   })
 
   it('pressing the stage settles the current item right away', () => {
     renderModal()
 
     fireEvent.click(screen.getByRole('button', { name: '演出を進める' }))
+    // もう一度押すと、カードへの反映も待たずに済ませる。
+    fireEvent.click(screen.getByRole('button', { name: '演出を進める' }))
+    expect(appliedCount()).toBe(1)
 
     const source = screen.getAllByTestId('summon-reveal-row').find(row => row.dataset.kind === 'source')!
     expect(source.dataset.state).toBe('settled')

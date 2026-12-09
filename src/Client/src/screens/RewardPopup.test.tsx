@@ -32,7 +32,7 @@ const SUMMON_CARD = 'summon.jaw_worm.r1.c1.hf'
 
 /** 演出を最後まで早送りする（項目の数だけ押す）。 */
 function fastForwardReveal() {
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 30; i++) {
     const skip = screen.queryByRole('button', { name: '演出を進める' })
     if (!skip) return
     fireEvent.click(skip)
@@ -573,6 +573,8 @@ describe('RewardPopup', () => {
     fireEvent.click(row)
 
     expect(screen.getByRole('dialog', { name: 'サモンカード' })).toBeInTheDocument()
+    // 演出の窓は報酬の窓の中に入れ子にしない（中に入れると、報酬の窓の大きさに押し込められる）。
+    expect(screen.queryByRole('dialog', { name: '報酬' })).toBeNull()
     expect(onClaimSummonCard).not.toHaveBeenCalled()
     expect(screen.queryByRole('button', { name: '入手する' })).toBeNull()
   })

@@ -1,7 +1,21 @@
-/* サモンカードのドロップ演出（くじを引くように 1 項目ずつ決まる）。
-   運のよさ（data-luck 0〜3）が上がるほど、判明した時の光・輪・掛け声が派手になる。 */
+/* サモンカードのドロップ演出（くじを引くように 1 項目ずつ決まる。画面いっぱいの窓）。
+   1 項目は「回る → 行が決まる → 結果がカードのその部分へ飛んで入る → その部分が光る」。
+   運のよさ（data-luck 0〜3）が上がるほど、光・輪・掛け声が派手になる。 */
+
+/* 窓は舞台いっぱいに近い大きさで出す。 */
+.popup__panel.summon-reveal-panel {
+  top: calc(50% + 18px);
+  max-height: calc(100% - 64px);
+}
+.summon-reveal-panel .popup__body {
+  overflow: hidden;
+}
 
 .summon-reveal {
+  --card-scale: 2.85;
+  --card-w: calc(var(--card-width) * var(--card-scale));
+  --card-h: calc(var(--card-height) * var(--card-scale));
+  --card-col: 430px;
   --reveal-c: #cfd6d2;
   --reveal-r: #6fb4ff;
   --reveal-e: #d08bff;
@@ -9,11 +23,12 @@
   --luck-color: #9fe0c0;
   position: relative;
   display: grid;
-  grid-template-columns: 250px 1fr;
-  gap: 26px;
+  grid-template-columns: var(--card-col) 1fr;
+  gap: 30px;
   align-items: center;
-  min-height: 372px;
-  padding: 10px 8px 4px;
+  height: 500px;
+  padding: 6px 14px;
+  box-sizing: border-box;
   isolation: isolate;
   overflow: hidden;
 }
@@ -51,87 +66,180 @@
 /* ---------- カード ---------- */
 .summon-reveal__card {
   position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
-  height: 340px;
+  height: 100%;
 }
-.summon-reveal__card-face {
-  transform: scale(1.65);
-  transform-origin: center;
-  animation: summon-reveal-open 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both;
-  filter: drop-shadow(0 0 14px rgba(159, 224, 192, 0.35));
+.summon-reveal__card-box {
+  position: relative;
+  width: var(--card-w);
+  height: var(--card-h);
+  filter: drop-shadow(0 0 16px rgba(159, 224, 192, 0.35));
   transition: filter 0.4s ease;
 }
-.summon-reveal__card[data-rarity='r'] .summon-reveal__card-face { filter: drop-shadow(0 0 18px rgba(111, 180, 255, 0.7)); }
-.summon-reveal__card[data-rarity='e'] .summon-reveal__card-face { filter: drop-shadow(0 0 22px rgba(208, 139, 255, 0.8)); }
-.summon-reveal__card[data-rarity='l'] .summon-reveal__card-face {
-  filter: drop-shadow(0 0 26px rgba(255, 212, 90, 0.95));
-  animation: summon-reveal-open 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both, summon-reveal-legend 1.6s ease-in-out 0.6s infinite;
+.summon-reveal__card-box[data-rarity='r'] { filter: drop-shadow(0 0 20px rgba(111, 180, 255, 0.7)); }
+.summon-reveal__card-box[data-rarity='e'] { filter: drop-shadow(0 0 24px rgba(208, 139, 255, 0.8)); }
+.summon-reveal__card-box[data-rarity='l'] { filter: drop-shadow(0 0 30px rgba(255, 212, 90, 0.95)); }
+.summon-reveal__card-flip {
+  position: absolute;
+  inset: 0;
+  animation: summon-reveal-open 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both;
 }
-.summon-reveal.is-replay .summon-reveal__card-face { animation: none; }
+.summon-reveal.is-replay .summon-reveal__card-flip { animation: none; }
+.summon-reveal__card-face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: scale(var(--card-scale));
+  transform-origin: top left;
+}
 @keyframes summon-reveal-open {
   0% { transform: scale(0.4) rotateY(90deg); opacity: 0; }
   60% { opacity: 1; }
-  100% { transform: scale(1.65) rotateY(0deg); opacity: 1; }
-}
-@keyframes summon-reveal-legend {
-  0%, 100% { filter: drop-shadow(0 0 22px rgba(255, 212, 90, 0.8)); }
-  50% { filter: drop-shadow(0 0 40px rgba(255, 236, 160, 1)); }
+  100% { transform: scale(1) rotateY(0deg); opacity: 1; }
 }
 
 .summon-reveal__sealed {
-  width: 170px;
-  height: 250px;
-  border-radius: 12px;
-  border: 2px solid #4b8a72;
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  border: 3px solid #4b8a72;
   background:
-    repeating-linear-gradient(45deg, rgba(159, 224, 192, 0.08) 0 8px, transparent 8px 16px),
+    repeating-linear-gradient(45deg, rgba(159, 224, 192, 0.08) 0 12px, transparent 12px 24px),
     radial-gradient(ellipse at 50% 40%, #24463c 0%, #10211c 70%, #070e0c 100%);
-  box-shadow: 0 0 22px rgba(159, 224, 192, 0.35), inset 0 0 30px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 26px rgba(159, 224, 192, 0.35), inset 0 0 40px rgba(0, 0, 0, 0.6);
   display: grid;
   place-items: center;
   animation: summon-reveal-sealed 0.5s ease-in-out infinite;
 }
 .summon-reveal__sealed > span {
   font-family: var(--font-label);
-  font-size: 84px;
+  font-size: 150px;
   color: #9fe0c0;
-  text-shadow: 0 0 18px rgba(159, 224, 192, 0.9);
+  text-shadow: 0 0 22px rgba(159, 224, 192, 0.9);
 }
 @keyframes summon-reveal-sealed {
-  0%, 100% { transform: rotate(-2.2deg) scale(1); }
-  50% { transform: rotate(2.2deg) scale(1.03); }
+  0%, 100% { transform: rotate(-1.8deg) scale(1); }
+  50% { transform: rotate(1.8deg) scale(1.02); }
 }
+
+/* カードの各部分の場所（カードの大きさに対する割合）。 */
+.summon-reveal__anchor,
+.summon-reveal__mark {
+  position: absolute;
+  pointer-events: none;
+}
+.summon-reveal__anchor[data-part='frame'], .summon-reveal__mark[data-part='frame'] { inset: 0; }
+.summon-reveal__anchor[data-part='art'],   .summon-reveal__mark[data-part='art']   { left: 7%; top: 16%; width: 86%; height: 43%; }
+.summon-reveal__anchor[data-part='name'],  .summon-reveal__mark[data-part='name']  { left: 22%; top: 2.5%; width: 74%; height: 12%; }
+.summon-reveal__anchor[data-part='cost'],  .summon-reveal__mark[data-part='cost']  { left: -5%; top: -3.5%; width: 29%; height: 20.7%; }
+.summon-reveal__anchor[data-part='desc'],  .summon-reveal__mark[data-part='desc']  { left: 6%; top: 61%; width: 88%; height: 35%; }
+
+/* 今決まった部分: 白く光ってから、色の輪が数回脈を打つ。 */
+.summon-reveal__mark {
+  --luck-color: #9fe0c0;
+  z-index: 3;
+  border-radius: 10px;
+  border: 3px solid var(--luck-color);
+  box-shadow: 0 0 18px var(--luck-color), inset 0 0 22px color-mix(in srgb, var(--luck-color) 60%, transparent);
+  background: rgba(255, 255, 255, 0.9);
+  opacity: 0;
+  animation: summon-reveal-mark 1.5s ease-out both;
+}
+.summon-reveal__mark[data-luck='1'] { --luck-color: #6fb4ff; }
+.summon-reveal__mark[data-luck='2'] { --luck-color: #d08bff; }
+.summon-reveal__mark[data-luck='3'] { --luck-color: #ffd45a; }
+.summon-reveal__mark[data-part='cost'] { border-radius: 50%; }
+.summon-reveal__mark[data-part='frame'] { border-radius: 16px; animation-name: summon-reveal-mark-frame; }
+@keyframes summon-reveal-mark {
+  0% { opacity: 1; transform: scale(1.3); background: rgba(255, 255, 255, 0.7); }
+  14% { opacity: 1; transform: scale(1); background: rgba(255, 255, 255, 0.75); }
+  30% { opacity: 1; background: rgba(255, 255, 255, 0); }
+  45% { opacity: 0.25; transform: scale(1.06); }
+  60% { opacity: 1; transform: scale(1); }
+  75% { opacity: 0.25; transform: scale(1.06); }
+  88% { opacity: 1; transform: scale(1); background: rgba(255, 255, 255, 0); }
+  100% { opacity: 0; transform: scale(1.12); background: rgba(255, 255, 255, 0); }
+}
+@keyframes summon-reveal-mark-frame {
+  0% { opacity: 1; transform: scale(1.1); background: rgba(255, 255, 255, 0.55); }
+  18% { opacity: 1; transform: scale(1); background: rgba(255, 255, 255, 0.4); }
+  40% { opacity: 1; background: rgba(255, 255, 255, 0); }
+  70% { opacity: 0.4; }
+  85% { opacity: 1; background: rgba(255, 255, 255, 0); }
+  100% { opacity: 0; transform: scale(1.04); background: rgba(255, 255, 255, 0); }
+}
+/* コストの欄は小さいので、輪を大きく・太くして見落とさないようにする（カードの中の部品には手を入れない）。 */
+.summon-reveal__mark[data-part='cost'] {
+  border-width: 5px;
+  animation-name: summon-reveal-mark-cost;
+  animation-duration: 1.7s;
+}
+@keyframes summon-reveal-mark-cost {
+  0% { opacity: 1; transform: scale(2.6); background: rgba(255, 255, 255, 0.8); }
+  14% { opacity: 1; transform: scale(1); background: rgba(255, 255, 255, 0.8); }
+  28% { opacity: 1; transform: scale(1.25); background: rgba(255, 255, 255, 0); }
+  42% { opacity: 0.3; transform: scale(1.45); }
+  56% { opacity: 1; transform: scale(1.1); }
+  70% { opacity: 0.3; transform: scale(1.45); }
+  86% { opacity: 1; transform: scale(1.1); background: rgba(255, 255, 255, 0); }
+  100% { opacity: 0; transform: scale(1.6); background: rgba(255, 255, 255, 0); }
+}
+
+/* 行からカードへ飛ぶ結果。 */
+.summon-reveal__fly {
+  --luck-color: #f2efe6;
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: 30px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow:
+    0 0 10px var(--luck-color), 0 0 24px var(--luck-color),
+    0 2px 0 #000, 2px 0 0 #000, -2px 0 0 #000, 0 -2px 0 #000;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+.summon-reveal__fly[data-luck='0'] { --luck-color: #9fe0c0; }
+.summon-reveal__fly[data-luck='1'] { --luck-color: #6fb4ff; }
+.summon-reveal__fly[data-luck='2'] { --luck-color: #d08bff; }
+.summon-reveal__fly[data-luck='3'] { --luck-color: #ffd45a; }
 
 /* ---------- 項目の列 ---------- */
 .summon-reveal__rows {
+  position: relative;
+  z-index: 1;
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-height: 330px;
-  justify-content: flex-start;
-  padding-top: 34px;
+  gap: 9px;
+  height: 100%;
+  justify-content: center;
   box-sizing: border-box;
+  min-width: 0;
 }
 .summon-reveal__row {
   --luck-color: #9fe0c0;
   position: relative;
   display: grid;
-  grid-template-columns: 92px 1fr;
+  grid-template-columns: 116px minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
-  min-height: 42px;
-  padding: 5px 14px;
+  gap: 14px;
+  min-height: 66px;
+  padding: 8px 20px;
+  box-sizing: border-box;
   border: 1px solid rgba(159, 224, 192, 0.25);
-  border-radius: 8px;
+  border-radius: 10px;
   background: linear-gradient(90deg, rgba(12, 22, 19, 0.9), rgba(12, 22, 19, 0.55));
 }
 .summon-reveal__label {
   font-family: var(--font-label);
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 2px;
   color: var(--fg-muted);
   white-space: nowrap;
@@ -139,21 +247,22 @@
 .summon-reveal__value {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 14px;
   min-width: 0;
 }
 .summon-reveal__main {
-  font-size: 22px;
+  font-size: 32px;
   font-weight: 700;
   color: #f2efe6;
   text-shadow: 0 1px 0 #000;
   white-space: nowrap;
+  min-width: 0;
 }
-.summon-reveal__main--num { font-family: var(--font-label); font-size: 30px; line-height: 1; }
-.summon-reveal__main--text { font-size: 16px; white-space: normal; line-height: 1.35; }
-.summon-reveal__main--none { color: var(--fg-muted); font-weight: 400; font-size: 16px; }
+.summon-reveal__main--num { font-family: var(--font-label); font-size: 40px; line-height: 1; }
+.summon-reveal__main--text { font-size: 21px; white-space: normal; line-height: 1.35; }
+.summon-reveal__main--none { color: var(--fg-muted); font-weight: 400; font-size: 21px; }
 .summon-reveal__sub {
-  font-size: 12px;
+  font-size: 15px;
   color: var(--fg-muted);
   white-space: nowrap;
 }
@@ -173,7 +282,7 @@
 .summon-reveal__row[data-luck='2'],
 .summon-reveal__row[data-luck='3'] {
   border-color: var(--luck-color);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--luck-color) 55%, transparent), inset 0 0 18px color-mix(in srgb, var(--luck-color) 18%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--luck-color) 55%, transparent), inset 0 0 20px color-mix(in srgb, var(--luck-color) 18%, transparent);
 }
 .summon-reveal__row[data-luck='1'] .summon-reveal__main,
 .summon-reveal__row[data-luck='2'] .summon-reveal__main,
@@ -213,18 +322,18 @@
 .summon-reveal.is-replay .summon-reveal__row::after { animation: none; opacity: 0; }
 
 @keyframes summon-reveal-settle {
-  0% { transform: scale(1.12); filter: brightness(2.2); }
+  0% { transform: scale(1.08); filter: brightness(2.2); }
   100% { transform: scale(1); filter: brightness(1); }
 }
 @keyframes summon-reveal-settle-big {
-  0% { transform: scale(1.3); filter: brightness(3); }
-  45% { transform: scale(0.96); }
+  0% { transform: scale(1.16); filter: brightness(3); }
+  45% { transform: scale(0.97); }
   100% { transform: scale(1); filter: brightness(1); }
 }
 @keyframes summon-reveal-settle-max {
-  0% { transform: scale(1.6) rotate(-2deg); filter: brightness(4); }
-  30% { transform: scale(0.94) rotate(1deg); }
-  55% { transform: scale(1.08) rotate(-0.5deg); filter: brightness(1.8); }
+  0% { transform: scale(1.25) rotate(-1.5deg); filter: brightness(4); }
+  30% { transform: scale(0.95) rotate(0.8deg); }
+  55% { transform: scale(1.05) rotate(-0.4deg); filter: brightness(1.8); }
   100% { transform: scale(1) rotate(0); filter: brightness(1); }
 }
 @keyframes summon-reveal-shine {
@@ -239,7 +348,7 @@
 /* 回っている行。 */
 .summon-reveal__row[data-state='rolling'] {
   border-color: rgba(159, 224, 192, 0.7);
-  box-shadow: 0 0 10px rgba(159, 224, 192, 0.35);
+  box-shadow: 0 0 12px rgba(159, 224, 192, 0.35);
   animation: summon-reveal-rolling 0.28s linear infinite;
 }
 @keyframes summon-reveal-rolling {
@@ -247,8 +356,9 @@
   50% { border-color: rgba(159, 224, 192, 0.95); }
 }
 .summon-reveal__reel {
+  --reel-h: 44px;
   display: block;
-  height: 30px;
+  height: var(--reel-h);
   overflow: hidden;
   flex: 1 1 auto;
   min-width: 0;
@@ -260,28 +370,28 @@
   animation: summon-reveal-reel 0.42s linear infinite;
 }
 .summon-reveal__reel-strip > span {
-  flex: 0 0 30px;
-  height: 30px;
-  line-height: 30px;
-  font-size: 18px;
+  flex: 0 0 var(--reel-h);
+  height: var(--reel-h);
+  line-height: var(--reel-h);
+  font-size: 28px;
   font-weight: 700;
   color: #cfe9dd;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  filter: blur(0.6px);
+  filter: blur(0.7px);
 }
 .summon-reveal__row[data-kind='bonus'] .summon-reveal__reel-strip { animation-duration: 0.8s; }
-.summon-reveal__row[data-kind='bonus'] .summon-reveal__reel-strip > span { font-size: 14px; }
+.summon-reveal__row[data-kind='bonus'] .summon-reveal__reel-strip > span { font-size: 20px; }
 @keyframes summon-reveal-reel {
   0% { transform: translateY(0); }
-  100% { transform: translateY(calc(-100% + 30px)); }
+  100% { transform: translateY(calc(-100% + var(--reel-h))); }
 }
 
-/* ---------- 判明した瞬間の光（カードの後ろ） ---------- */
+/* ---------- 行が決まった瞬間の光（カードの後ろ） ---------- */
 .summon-reveal__burst {
   position: absolute;
-  left: 133px;
+  left: calc(14px + var(--card-col) / 2);
   top: 50%;
   width: 0;
   height: 0;
@@ -293,10 +403,10 @@
 .summon-reveal__burst[data-luck='3'] { --luck-color: #ffd45a; }
 .summon-reveal__ring {
   position: absolute;
-  left: -150px;
-  top: -150px;
-  width: 300px;
-  height: 300px;
+  left: -230px;
+  top: -230px;
+  width: 460px;
+  height: 460px;
   border-radius: 50%;
   border: 3px solid var(--luck-color);
   opacity: 0;
@@ -305,8 +415,8 @@
 .summon-reveal__burst[data-luck='0'] .summon-reveal__ring { border-width: 1px; animation-duration: 0.4s; }
 .summon-reveal__burst[data-luck='2'] .summon-reveal__ring,
 .summon-reveal__burst[data-luck='3'] .summon-reveal__ring {
-  border-width: 6px;
-  box-shadow: 0 0 30px var(--luck-color), inset 0 0 30px var(--luck-color);
+  border-width: 7px;
+  box-shadow: 0 0 34px var(--luck-color), inset 0 0 34px var(--luck-color);
   animation-duration: 0.8s;
 }
 @keyframes summon-reveal-ring {
@@ -315,10 +425,10 @@
 }
 .summon-reveal__rays {
   position: absolute;
-  left: -320px;
-  top: -320px;
-  width: 640px;
-  height: 640px;
+  left: -520px;
+  top: -520px;
+  width: 1040px;
+  height: 1040px;
   border-radius: 50%;
   opacity: 0;
   background: repeating-conic-gradient(
@@ -358,10 +468,10 @@
 }
 .summon-reveal__flash {
   position: absolute;
-  left: -900px;
-  top: -600px;
-  width: 1800px;
-  height: 1200px;
+  left: -1300px;
+  top: -800px;
+  width: 2600px;
+  height: 1600px;
   background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, color-mix(in srgb, var(--luck-color) 55%, transparent) 30%, transparent 62%);
   opacity: 0;
   animation: summon-reveal-flash 0.55s ease-out both;
@@ -371,39 +481,38 @@
   0% { opacity: 0.9; }
   100% { opacity: 0; }
 }
+.summon-reveal__rays, .summon-reveal__ring, .summon-reveal__flash { mix-blend-mode: screen; }
+
+/* 掛け声（カードの上の端に出す）。 */
 .summon-reveal__call {
   --luck-color: #6fb4ff;
   position: absolute;
-  left: 133px;
-  top: 2px;
+  left: calc(14px + var(--card-col) / 2);
+  top: 4px;
   translate: -50% 0;
   white-space: nowrap;
   pointer-events: none;
   font-family: var(--font-label);
   font-style: italic;
   font-weight: 900;
-  font-size: 20px;
+  font-size: 26px;
   letter-spacing: 1px;
   color: #fff;
   text-shadow:
     0 0 10px var(--luck-color), 0 0 22px var(--luck-color),
     0 2px 0 #000, 2px 0 0 #000, -2px 0 0 #000, 0 -2px 0 #000;
-  z-index: 3;
+  z-index: 4;
   opacity: 0;
   animation: summon-reveal-call 1.1s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
-.summon-reveal__call[data-luck='2'] { --luck-color: #d08bff; font-size: 24px; animation-duration: 1.5s; }
-.summon-reveal__call[data-luck='3'] { --luck-color: #ffd45a; font-size: 26px; animation-duration: 2.3s; }
+.summon-reveal__call[data-luck='2'] { --luck-color: #d08bff; font-size: 32px; animation-duration: 1.5s; }
+.summon-reveal__call[data-luck='3'] { --luck-color: #ffd45a; font-size: 36px; animation-duration: 2.3s; }
 @keyframes summon-reveal-call {
   0% { opacity: 0; transform: scale(2.4) rotate(-8deg); }
   18% { opacity: 1; transform: scale(1) rotate(-4deg); }
   80% { opacity: 1; transform: scale(1.05) rotate(-4deg); }
   100% { opacity: 0; transform: scale(1.15) rotate(-4deg) translateY(-10px); }
 }
-/* 光はカードの後ろ、掛け声は手前。 */
-.summon-reveal__card { z-index: 1; }
-.summon-reveal__rows { position: relative; z-index: 1; }
-.summon-reveal__rays, .summon-reveal__ring, .summon-reveal__flash { mix-blend-mode: screen; }
 
 /* 大きな当たりでは窓ごと揺れる（設定で切れる）。同じ動きを 2 つの名前で持ち、項目ごとに掛け直す。 */
 .summon-reveal[data-shake='on'][data-last-luck='2'][data-tick='0']:not(.is-replay) { animation: summon-reveal-shake-a 0.32s linear; }
@@ -427,44 +536,11 @@
   80% { transform: translate(-2px, 1px); }
 }
 
-/* ---------- 出そろった後 ---------- */
-.summon-reveal__verdict {
-  position: absolute;
-  left: 8px;
-  top: 0;
-  width: 250px;
-  margin: 0;
-  text-align: center;
-  font-family: var(--font-label);
-  font-weight: 900;
-  font-size: 22px;
-  letter-spacing: 6px;
-  color: #6fb4ff;
-  text-shadow: 0 0 12px currentColor, 0 2px 0 #000;
-  z-index: 3;
-  pointer-events: none;
-  animation: summon-reveal-verdict 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-}
-.summon-reveal__verdict[data-level='2'] { color: #d08bff; font-size: 26px; }
-.summon-reveal__verdict[data-level='3'] {
-  color: #ffd45a;
-  font-size: 30px;
-  animation: summon-reveal-verdict 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both, summon-reveal-verdict-pulse 0.9s ease-in-out 0.5s infinite;
-}
-.summon-reveal.is-replay .summon-reveal__verdict { animation: none; }
-@keyframes summon-reveal-verdict {
-  0% { opacity: 0; transform: scale(2.2); }
-  100% { opacity: 1; transform: scale(1); }
-}
-@keyframes summon-reveal-verdict-pulse {
-  0%, 100% { transform: scale(1); filter: brightness(1); }
-  50% { transform: scale(1.08); filter: brightness(1.4); }
-}
-
+/* ---------- 早送り・下のボタン ---------- */
 .summon-reveal__skip {
   position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: 7;
   border: none;
   background: transparent;
   cursor: pointer;
@@ -498,4 +574,5 @@ html[data-motion='off'] .summon-reveal *::after {
   animation: none !important;
   transition: none !important;
 }
-html[data-motion='off'] .summon-reveal__burst { display: none; }
+html[data-motion='off'] .summon-reveal__burst,
+html[data-motion='off'] .summon-reveal__mark { display: none; }

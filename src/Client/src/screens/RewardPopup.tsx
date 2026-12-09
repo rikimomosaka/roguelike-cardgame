@@ -116,6 +116,28 @@ export function RewardPopup(p: Props) {
   // soft-skip 後の Skipped 状態を捉えられないため、cardStatus を直接見る。
   const canReroll = r.cardStatus === 'Pending' && !r.rerollUsed && r.rerollAvailable && p.onRerollCard !== undefined
 
+  // サモンカードの演出は、報酬の窓の代わりに画面いっぱいで出す（入れ子にすると報酬の窓の大きさに押し込められる）。
+  if (summonCardId && summonRevealOpen && !summonClaimed) {
+    return (
+      <SummonRevealModal
+        key={summonCardId}
+        cardId={summonCardId}
+        meta={summonMeta}
+        revealed={summonRevealedId === summonCardId}
+        claimed={summonClaimed}
+        pending={pending !== null}
+        onRevealed={() => setSummonRevealedId(summonCardId)}
+        onTake={() => {
+          if (!p.onClaimSummonCard) return
+          void runAction('summon', p.onClaimSummonCard).then(succeeded => {
+            if (succeeded) setSummonRevealOpen(false)
+          })
+        }}
+        onClose={() => setSummonRevealOpen(false)}
+      />
+    )
+  }
+
   if (cardView && !cardResolved) {
     return (
       <Popup
@@ -311,24 +333,6 @@ export function RewardPopup(p: Props) {
           </li>
         )}
       </ul>
-      {summonCardId && summonRevealOpen && !summonClaimed && (
-        <SummonRevealModal
-          key={summonCardId}
-          cardId={summonCardId}
-          meta={summonMeta}
-          revealed={summonRevealedId === summonCardId}
-          claimed={summonClaimed}
-          pending={pending !== null}
-          onRevealed={() => setSummonRevealedId(summonCardId)}
-          onTake={() => {
-            if (!p.onClaimSummonCard) return
-            void runAction('summon', p.onClaimSummonCard).then(succeeded => {
-              if (succeeded) setSummonRevealOpen(false)
-            })
-          }}
-          onClose={() => setSummonRevealOpen(false)}
-        />
-      )}
       {p.potions.length > 0 && (
         <div className="rw-potion-slots">
           {p.potions.map((id, i) => (

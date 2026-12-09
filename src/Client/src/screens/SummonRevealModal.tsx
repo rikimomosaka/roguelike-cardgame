@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { parseSummonCardId, type SummonCardCatalog } from '../api/summonCards'
 import { useAudio } from '../audio'
 import { selectSe, type SeCueName } from '../audio/audioManifest'
@@ -9,7 +9,7 @@ import { Popup } from '../components/Popup'
 import { rarityCodeFromNumber } from '../components/rarity'
 import { usePresentationSettings } from '../presentation'
 import {
-  buildSummonReveal, REVEAL_RARITY_LABELS, revealHeat, rollDurationMs,
+  applyDelayMs, buildSummonReveal, holdAfterApplyMs, REVEAL_CARD_PARTS, REVEAL_RARITY_LABELS, revealHeat, rollDurationMs,
   type RevealLuck, type SummonRevealStep,
 } from './summonReveal'
 import './SummonRevealModal.css'
@@ -37,14 +37,7 @@ const ROW_LABELS: Record<SummonRevealStep['kind'], string> = {
 const LUCK_CALLS: Record<RevealLuck, string> = { 0: '', 1: 'NICE', 2: 'GREAT!', 3: 'JACKPOT!!' }
 const LUCK_CUES: Record<RevealLuck, SeCueName> = { 0: 'cardDraw', 1: 'buff', 2: 'cardUpgrade', 3: 'ultimate' }
 /** 最初の 1 項目の前に、伏せたカードを見せておく長さ。 */
-const INTRO_MS = 500
-
-function verdictOf(heat: number): { label: string; level: 0 | 1 | 2 | 3 } {
-  if (heat >= 6) return { label: '超大当たり', level: 3 }
-  if (heat >= 3) return { label: '大当たり', level: 2 }
-  if (heat >= 1) return { label: '当たり', level: 1 }
-  return { label: '', level: 0 }
-}
+const INTRO_MS = 600
 
 /** 決まる前に回して見せる候補（本物が混ざっていても、どれが当たりかは分からない）。 */
 function reelCandidates(step: SummonRevealStep, meta: SummonCardCatalog): string[] {
@@ -87,64 +80,116 @@ function RowValue({ step }: { step: SummonRevealStep }) {
 }
 
 /**
- * 落ちたサモンカードを、くじを引くように 1 項目ずつ見せる窓。
- * 誰が落としたか → レアリティ → コスト → 追加効果（上から）の順に決まり、運がよい結果ほど派手に出す。
- * 全部が出そろってから、入手するか見送るかを選ぶ。
+ * 落ちたサモンカードを、くじを引くように 1 項目ずつ見せる窓（画面いっぱい）。
+ * 誰が落としたか → レアリティ → コスト → 追加効果（上から）の順に決まる。
+ * 1 項目は「回る → 行が決まる → 結果がカードのその部分へ飛んで入る → その部分が光る」で、運がよい結果ほど派手に出す。
+ * 全部が出そろってから、入手するか見送るかを選ぶ（当たりかどうかの判定は出さない。決めるのはプレイヤー）。
  */
 export function SummonRevealModal(p: Props) {
   const { effectiveMotionLevel, flashesEnabled, screenShakeEnabled } = usePresentationSettings()
   const { playSe } = useAudio()
   const steps = useMemo(() => buildSummonReveal(p.cardId, p.meta) ?? [], [p.cardId, p.meta])
+  /** 行が決まった数。 */
   const [shown, setShown] = useState(p.revealed ? steps.length : 0)
-  const done = shown >= steps.length
+  /** カードに入った数（行が決まった少し後に追い付く）。 */
+  const [applied, setApplied] = useState(p.revealed ? steps.length : 0)
+  const done = applied >= steps.length
+  const flying = applied < shown
   const { onRevealed } = p
+  const stageRef = useRef<HTMLDivElement | null>(null)
 
   const settleNext = () => {
     if (shown >= steps.length) return
-    const next = shown + 1
-    setShown(next)
+    setShown(shown + 1)
     void playSe(selectSe(LUCK_CUES[steps[shown].luck], `summon-reveal:${shown}`))
-    if (next >= steps.length) {
+  }
+  const applyShown = () => {
+    if (applied >= shown) return
+    setApplied(shown)
+    void playSe(selectSe('cardAdd', `summon-reveal:apply:${shown}`))
+    if (shown >= steps.length) {
       void playSe(selectSe('reward', 'summon-reveal:done'))
       onRevealed()
     }
   }
 
   useEffect(() => {
-    if (shown >= steps.length) return
-    const wait = rollDurationMs(steps[shown].luck, effectiveMotionLevel)
-      + (shown === 0 && effectiveMotionLevel === 'full' ? INTRO_MS : 0)
-    const timer = window.setTimeout(settleNext, wait)
+    if (shown >= steps.length && applied >= shown) return
+    const wait = flying
+      ? applyDelayMs(effectiveMotionLevel)
+      : rollDurationMs(steps[shown].luck, effectiveMotionLevel)
+        + (shown === 0
+          ? (effectiveMotionLevel === 'full' ? INTRO_MS : 0)
+          : holdAfterApplyMs(effectiveMotionLevel))
+    const timer = window.setTimeout(flying ? applyShown : settleNext, wait)
     return () => window.clearTimeout(timer)
-    // settleNext は shown と steps から決まる。
+    // settleNext・applyShown は shown・applied・steps から決まる。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown, steps, effectiveMotionLevel])
+  }, [shown, applied, steps, effectiveMotionLevel])
+
+  // 決まった結果が、行からカードのその部分へ飛んで行く（どこが決まったかを目で追える）。
+  useLayoutEffect(() => {
+    const stage = stageRef.current
+    if (!stage || !flying || effectiveMotionLevel !== 'full') return
+    const step = steps[shown - 1]
+    const from = stage.querySelector<HTMLElement>('[data-reveal-row-last] .summon-reveal__main')
+    const to = stage.querySelector<HTMLElement>(`[data-reveal-anchor="${REVEAL_CARD_PARTS[step.kind][0]}"]`)
+    if (!from || !to || typeof from.animate !== 'function' || stage.offsetWidth === 0) return
+    const stageBox = stage.getBoundingClientRect()
+    const scale = stageBox.width / stage.offsetWidth || 1
+    const a = from.getBoundingClientRect()
+    const b = to.getBoundingClientRect()
+    const token = document.createElement('span')
+    token.className = 'summon-reveal__fly'
+    token.dataset.luck = String(step.luck)
+    token.textContent = from.textContent
+    token.style.left = `${(a.left - stageBox.left) / scale}px`
+    token.style.top = `${(a.top - stageBox.top) / scale}px`
+    stage.append(token)
+    const dx = ((b.left + b.width / 2) - (a.left + a.width / 2)) / scale
+    const dy = ((b.top + b.height / 2) - (a.top + a.height / 2)) / scale
+    const animation = token.animate([
+      { transform: 'translate(0, 0) scale(1)', opacity: 1, offset: 0 },
+      { transform: `translate(${dx * 0.15}px, ${dy * 0.15 - 26}px) scale(1.35)`, opacity: 1, offset: 0.3 },
+      { transform: `translate(${dx}px, ${dy}px) scale(0.7)`, opacity: 1, offset: 0.92 },
+      { transform: `translate(${dx}px, ${dy}px) scale(0.3)`, opacity: 0, offset: 1 },
+    ], { duration: applyDelayMs('full'), easing: 'cubic-bezier(0.5, 0, 0.3, 1)', fill: 'forwards' })
+    animation.onfinish = () => token.remove()
+    return () => {
+      animation.cancel()
+      token.remove()
+    }
+  }, [shown, flying, steps, effectiveMotionLevel])
 
   const spec = parseSummonCardId(p.cardId)
   const source = spec ? p.meta.sources[spec.sourceId] : undefined
-  const sourceShown = shown >= 1 || steps.length === 0
-  const rarityShown = shown >= 2 || steps.length === 0
-  const costShown = shown >= 3 || steps.length === 0
-  const shownBonusTexts = steps.slice(0, shown)
+  const unknown = steps.length === 0
+  const sourceShown = applied >= 1 || unknown
+  const rarityShown = applied >= 2 || unknown
+  const costShown = applied >= 3 || unknown
+  const shownBonusTexts = steps.slice(0, applied)
     .flatMap(step => (step.kind === 'bonus' ? [step.text] : []))
   const hp = source ? Math.min(Math.max(spec?.currentHp ?? source.hp, 1), Math.max(1, source.hp)) : 0
   const description = source
     ? [source.descriptionTemplate.replace('{hp}', String(hp)), ...shownBonusTexts].join('\n')
     : ''
 
-  const heat = revealHeat(steps, shown)
-  const heatLevel = Math.min(3, Math.ceil(heat / 2))
-  const lastLuck: RevealLuck = shown > 0 && steps.length > 0 ? steps[Math.min(shown, steps.length) - 1].luck : 0
-  const verdict = verdictOf(heat)
-  const rollingStep = done ? null : steps[shown]
+  const heatLevel = Math.min(3, Math.ceil(revealHeat(steps, shown) / 2))
+  const lastStep = shown > 0 && !unknown ? steps[Math.min(shown, steps.length) - 1] : null
+  const lastLuck: RevealLuck = lastStep?.luck ?? 0
+  const appliedStep = applied > 0 && !unknown ? steps[Math.min(applied, steps.length) - 1] : null
+  const rollingStep = shown < steps.length && !flying ? steps[shown] : null
+  const rarityCode = rarityShown && spec ? rarityCodeFromNumber(spec.rarity) : 'c'
+  const live = !p.revealed
 
   return (
     <Popup
       open
       variant="modal"
       title="サモンカード"
-      width={760}
+      width={1180}
       popupClassName="summon-reveal-popup"
+      panelClassName="summon-reveal-panel"
       closeOnEsc={done}
       closeOnBackdrop={false}
       onClose={done && !p.pending ? p.onClose : undefined}
@@ -165,14 +210,15 @@ export function SummonRevealModal(p: Props) {
       )}
     >
       <div
-        className={`summon-reveal${done ? ' is-done' : ''}${p.revealed ? ' is-replay' : ''}`}
+        ref={stageRef}
+        className={`summon-reveal${done ? ' is-done' : ''}${live ? '' : ' is-replay'}`}
         data-heat={heatLevel}
         data-last-luck={lastLuck}
         data-tick={shown % 2}
         data-shake={screenShakeEnabled ? 'on' : 'off'}
       >
         <div className="summon-reveal__aura" aria-hidden="true" />
-        {shown > 0 && !p.revealed && (
+        {shown > 0 && live && (
           <div key={shown} className="summon-reveal__burst" data-luck={lastLuck} aria-hidden="true">
             <span className="summon-reveal__rays" />
             <span className="summon-reveal__ring" />
@@ -180,25 +226,49 @@ export function SummonRevealModal(p: Props) {
           </div>
         )}
 
-        <div className="summon-reveal__card" data-rarity={rarityShown && spec ? rarityCodeFromNumber(spec.rarity) : 'c'}>
-          {sourceShown && source ? (
-            <div key="open" className="summon-reveal__card-face">
-              <Card
-                cardId={p.cardId}
-                name={source.name}
-                cost={costShown && spec ? Math.max(0, spec.cost) : '?'}
-                type="unit"
-                rarity={rarityShown && spec ? rarityCodeFromNumber(spec.rarity) : 'c'}
-                poolClass="Universal"
-                description={description}
-                detailsDisabled={!done}
+        <div className="summon-reveal__card">
+          <div
+            className="summon-reveal__card-box"
+            data-testid="summon-reveal-card"
+            data-applied={applied}
+            data-flash={live && appliedStep ? (appliedStep.kind === 'noBonus' ? 'bonus' : appliedStep.kind) : undefined}
+            data-rarity={rarityCode}
+          >
+            {sourceShown && source ? (
+              <div key="open" className="summon-reveal__card-flip">
+                <div className="summon-reveal__card-face">
+                  <Card
+                    cardId={p.cardId}
+                    name={source.name}
+                    cost={costShown && spec ? Math.max(0, spec.cost) : '?'}
+                    type="unit"
+                    rarity={rarityCode}
+                    poolClass="Universal"
+                    description={description}
+                    detailsDisabled={!done}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div key="sealed" className="summon-reveal__sealed" aria-hidden="true">
+                <span>？</span>
+              </div>
+            )}
+            {/* カードの各部分の場所（結果が飛んで行く先）。 */}
+            {(['frame', 'art', 'name', 'cost', 'desc'] as const).map(part => (
+              <span key={part} className="summon-reveal__anchor" data-part={part} data-reveal-anchor={part} aria-hidden="true" />
+            ))}
+            {/* 今決まった部分を光らせる。 */}
+            {live && appliedStep && REVEAL_CARD_PARTS[appliedStep.kind].map(part => (
+              <span
+                key={`${applied}-${part}`}
+                className="summon-reveal__mark"
+                data-part={part}
+                data-luck={appliedStep.luck}
+                aria-hidden="true"
               />
-            </div>
-          ) : (
-            <div key="sealed" className="summon-reveal__sealed" aria-hidden="true">
-              <span>？</span>
-            </div>
-          )}
+            ))}
+          </div>
         </div>
 
         <ol className="summon-reveal__rows">
@@ -211,6 +281,7 @@ export function SummonRevealModal(p: Props) {
               data-state="settled"
               data-luck={step.luck}
               data-rarity={step.kind === 'rarity' ? rarityCodeFromNumber(step.rarity) : undefined}
+              data-reveal-row-last={index === shown - 1 ? '' : undefined}
             >
               <span className="summon-reveal__label">{ROW_LABELS[step.kind]}</span>
               <span className="summon-reveal__value"><RowValue step={step} /></span>
@@ -237,14 +308,10 @@ export function SummonRevealModal(p: Props) {
           )}
         </ol>
 
-        {shown > 0 && !p.revealed && !done && LUCK_CALLS[lastLuck] && (
+        {shown > 0 && live && !done && LUCK_CALLS[lastLuck] && (
           <span key={`call-${shown}`} className="summon-reveal__call" data-luck={lastLuck} aria-hidden="true">
             {LUCK_CALLS[lastLuck]}
           </span>
-        )}
-
-        {done && verdict.label && (
-          <p className="summon-reveal__verdict" data-level={verdict.level}>{verdict.label}</p>
         )}
 
         {!done && (
@@ -252,7 +319,7 @@ export function SummonRevealModal(p: Props) {
             type="button"
             className="summon-reveal__skip"
             aria-label="演出を進める"
-            onClick={settleNext}
+            onClick={flying ? applyShown : settleNext}
           />
         )}
       </div>

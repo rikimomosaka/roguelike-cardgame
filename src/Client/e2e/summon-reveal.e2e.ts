@@ -31,7 +31,19 @@ test('the drop is decided one item at a time, and the choice comes only at the e
 
   const order = ['source', 'rarity', 'cost', 'bonus', 'bonus']
   for (let i = 0; i < order.length; i++) {
-    await expect.poll(() => settledKinds(page), { timeout: 8000 }).toEqual(order.slice(0, i + 1))
+    // 画面を撮るのに時間が掛かることがあるので、順は「ここまで決まった」で見る（先に進んでいてもよい）。
+    await expect.poll(async () => (await settledKinds(page)).slice(0, i + 1), { timeout: 9000 }).toEqual(order.slice(0, i + 1))
+    if (i === 0) {
+      // 行が決まった直後は、結果がカードへ飛んでいる（まだカードに入っていない）。
+      await expect(dialog.locator('.summon-reveal__fly')).toHaveCount(1)
+      await expect(dialog.getByTestId('summon-reveal-card')).toHaveAttribute('data-applied', '0')
+      await page.waitForTimeout(300)
+      await page.screenshot({ path: 'test-results/summon-reveal-1-source-fly.png' })
+      // カードに入ると、その部分が光る。
+      await expect(dialog.getByTestId('summon-reveal-card')).toHaveAttribute('data-applied', '1')
+      await expect(dialog.getByTestId('summon-reveal-card')).toHaveAttribute('data-flash', 'source')
+      await expect(dialog.locator('.summon-reveal__mark').first()).toBeAttached()
+    }
     await page.screenshot({ path: `test-results/summon-reveal-${i + 1}-${order[i]}.png` })
     if (i < order.length - 1) await expect(dialog.getByRole('button', { name: '入手する' })).toHaveCount(0)
   }
@@ -39,7 +51,8 @@ test('the drop is decided one item at a time, and the choice comes only at the e
   // ボス・レジェンダリーは最高の演出。カードは呼ぶ相手の絵で出る。
   await expect(dialog.locator('[data-kind="rarity"]')).toHaveAttribute('data-luck', '3')
   await expect(dialog.locator('.summon-reveal__card .card')).toBeVisible()
-  await expect(dialog.locator('.summon-reveal__verdict')).toHaveText('超大当たり')
+  // 当たりかどうかの判定は出さない（決めるのはプレイヤー）。
+  await expect(dialog.getByText(/当たり/)).toHaveCount(0)
   await expect(page.locator('html')).toHaveAttribute('data-summon-reveal-done', 'true')
 
   // 窓・カード・項目が舞台からはみ出さない。
@@ -62,10 +75,11 @@ test('a plain drop stays quiet, and pressing the stage fast-forwards', async ({ 
   await mountFixture(page, 'summon.jaw_worm.r1.c1.hf')
   const dialog = page.getByRole('dialog', { name: 'サモンカード' })
 
-  for (let i = 0; i < 4; i++) await dialog.getByRole('button', { name: '演出を進める' }).click()
+  // 1 項目につき 2 回（行を決める・カードに入れる）。出そろうと押す所が無くなる。
+  const skip = dialog.getByRole('button', { name: '演出を進める' })
+  for (let i = 0; i < 20 && await skip.count() > 0; i++) await skip.click().catch(() => {})
 
   await expect.poll(() => settledKinds(page)).toEqual(['source', 'rarity', 'cost', 'bonus-none'])
-  await expect(dialog.locator('.summon-reveal__verdict')).toHaveCount(0)
   await expect(dialog.locator('[data-luck="1"], [data-luck="2"], [data-luck="3"]')).toHaveCount(0)
   await page.waitForTimeout(600)
   await page.screenshot({ path: 'test-results/summon-reveal-done-plain.png' })

@@ -88,6 +88,30 @@ export function revealHeat(steps: readonly SummonRevealStep[], shown: number): n
 /** 1 つの項目が決まるまでの長さ。運がよい結果ほど長くためる。動きを切っている時は待たない。 */
 export function rollDurationMs(luck: RevealLuck, motion: MotionLevel): number {
   if (motion === 'off') return 0
-  if (motion === 'reduced') return 260
-  return 850 + luck * 380
+  if (motion === 'reduced') return 300
+  return 1300 + luck * 450
+}
+
+/** 決まった結果が、行からカードのその部分へ飛んで入るまでの長さ。 */
+export function applyDelayMs(motion: MotionLevel): number {
+  if (motion === 'off') return 0
+  if (motion === 'reduced') return 150
+  return 650
+}
+
+/** カードに入った部分を光らせて見せてから、次の項目を回し始めるまでの間。 */
+export function holdAfterApplyMs(motion: MotionLevel): number {
+  if (motion === 'off') return 0
+  if (motion === 'reduced') return 150
+  return 750
+}
+
+/** カードのどの部分が決まったか（光らせる所。先頭が、結果が飛んで行く先）。 */
+export type RevealCardPart = 'frame' | 'art' | 'name' | 'cost' | 'desc'
+export const REVEAL_CARD_PARTS: Record<SummonRevealStep['kind'], readonly RevealCardPart[]> = {
+  source: ['art', 'name'],
+  rarity: ['name', 'frame'],
+  cost: ['cost'],
+  bonus: ['desc'],
+  noBonus: ['desc'],
 }
