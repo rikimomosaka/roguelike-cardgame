@@ -92,6 +92,8 @@ export function isEnemyCardId(cardId: string | null | undefined): boolean {
 export type OwnerArtTone = 'attack' | 'defense' | 'other'
 /** サモンカードの背景（レアリティごと）。 */
 export type SummonArtTone = 'summon-c' | 'summon-r' | 'summon-e' | 'summon-l'
+  /** 背景なし（ドロップの演出で、レアリティが決まる前の絵）。 */
+  | 'summon-bare'
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function ownerArtTone(type: string, description: string | null | undefined): OwnerArtTone {
@@ -117,11 +119,13 @@ function bodyBox(owner: CardArtOwner) {
  * 持ち主のドット絵を、色付きの背景の上に体が収まるよう拡大して置く。
  * 体の高さを枠の 78%、または幅を 88% に合わせる（小さい方）。
  */
-export function OwnerCardArt({ owner, tone, mirrored = false }: {
+export function OwnerCardArt({ owner, tone, mirrored = false, entering = false }: {
   owner: CardArtOwner
   tone: OwnerArtTone | SummonArtTone
   /** 左右を反転する（味方として呼ぶ敵は、敵の時と逆を向く）。 */
   mirrored?: boolean
+  /** 絵が光の中から現れる動きを付ける（ドロップの演出で、誰が落としたかが決まった時）。 */
+  entering?: boolean
 }) {
   const box = bodyBox(owner)
   const style = {
@@ -132,7 +136,7 @@ export function OwnerCardArt({ owner, tone, mirrored = false }: {
   } as CSSProperties
   return (
     <div
-      className={`card-owner-art card-owner-art--${tone}${mirrored ? ' card-owner-art--mirrored' : ''}`}
+      className={`card-owner-art card-owner-art--${tone}${mirrored ? ' card-owner-art--mirrored' : ''}${entering ? ' card-owner-art--entering' : ''}`}
       style={style}
       data-owner={owner.imageId}
     >

@@ -4,6 +4,7 @@ import { useAudio } from '../audio'
 import { selectSe, type SeCueName } from '../audio/audioManifest'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
+import { OwnerCardArt } from '../components/CardArtOwner'
 import { cardDescPlainText } from '../components/CardDesc'
 import { Popup } from '../components/Popup'
 import { rarityCodeFromNumber } from '../components/rarity'
@@ -82,7 +83,9 @@ function RowValue({ step }: { step: SummonRevealStep }) {
 /**
  * 落ちたサモンカードを、くじを引くように 1 項目ずつ見せる窓（画面いっぱい）。
  * 誰が落としたか → レアリティ → コスト → 追加効果（上から）の順に決まる。
- * 1 項目は「回る → 行が決まる → 結果がカードのその部分へ飛んで入る → その部分が光る」で、運がよい結果ほど派手に出す。
+ * 1 項目は「回る → 行が決まる → 結果がカードのその部分へ飛んで入る → その部分が光の中から現れる」で、運がよい結果ほど派手に出す。
+ * カードは最初、枠と空のコストの台だけ。落とした敵で絵と文の 1 行目、レアリティで名前と絵の背景、コストで数字、
+ * 追加効果で文の続きの行が入る（決まった所を線で囲むことはしない）。
  * 全部が出そろってから、入手するか見送るかを選ぶ（当たりかどうかの判定は出さない。決めるのはプレイヤー）。
  */
 export function SummonRevealModal(p: Props) {
@@ -181,6 +184,23 @@ export function SummonRevealModal(p: Props) {
   const rollingStep = shown < steps.length && !flying ? steps[shown] : null
   const rarityCode = rarityShown && spec ? rarityCodeFromNumber(spec.rarity) : 'c'
   const live = !p.revealed
+  // 絵の欄: 何も無い → 落とした敵の絵（背景なし）→ レアリティの背景、の順に入る。
+  const art = (
+    <>
+      <div className="summon-reveal-art-empty" />
+      {rarityShown && source && (
+        <div className={`summon-reveal-art-bg${live ? ' is-entering' : ''}`} data-rarity={rarityCode} />
+      )}
+      {sourceShown && source && (
+        <OwnerCardArt
+          owner={{ kind: source.isEnemy ? 'enemies' : 'units', imageId: source.imageId }}
+          tone="summon-bare"
+          mirrored={source.isEnemy}
+          entering={live}
+        />
+      )}
+    </>
+  )
 
   return (
     <Popup
@@ -221,7 +241,6 @@ export function SummonRevealModal(p: Props) {
         {shown > 0 && live && (
           <div key={shown} className="summon-reveal__burst" data-luck={lastLuck} aria-hidden="true">
             <span className="summon-reveal__rays" />
-            <span className="summon-reveal__ring" />
             {flashesEnabled && lastLuck >= 2 && <span className="summon-reveal__flash" />}
           </div>
         )}
@@ -234,37 +253,31 @@ export function SummonRevealModal(p: Props) {
             data-flash={live && appliedStep ? (appliedStep.kind === 'noBonus' ? 'bonus' : appliedStep.kind) : undefined}
             data-rarity={rarityCode}
           >
-            {sourceShown && source ? (
-              <div key="open" className="summon-reveal__card-flip">
-                <div className="summon-reveal__card-face">
-                  <Card
-                    cardId={p.cardId}
-                    name={source.name}
-                    cost={costShown && spec ? Math.max(0, spec.cost) : '?'}
-                    type="unit"
-                    rarity={rarityCode}
-                    poolClass="Universal"
-                    description={description}
-                    detailsDisabled={!done}
-                  />
-                </div>
-              </div>
-            ) : (
-              <div key="sealed" className="summon-reveal__sealed" aria-hidden="true">
-                <span>？</span>
-              </div>
-            )}
+            <div className="summon-reveal__card-face">
+              <Card
+                cardId={p.cardId}
+                name={rarityShown && source ? source.name : ''}
+                cost={costShown && spec ? Math.max(0, spec.cost) : ''}
+                type="unit"
+                rarity={rarityCode}
+                poolClass="Universal"
+                description={sourceShown ? description : ''}
+                detailsDisabled={!done}
+                art={art}
+              />
+            </div>
             {/* カードの各部分の場所（結果が飛んで行く先）。 */}
-            {(['frame', 'art', 'name', 'cost', 'desc'] as const).map(part => (
+            {(['art', 'name', 'cost', 'desc'] as const).map(part => (
               <span key={part} className="summon-reveal__anchor" data-part={part} data-reveal-anchor={part} aria-hidden="true" />
             ))}
-            {/* 今決まった部分を光らせる。 */}
+            {/* 今入った部分が、光の中から現れる（線では囲まない）。 */}
             {live && appliedStep && REVEAL_CARD_PARTS[appliedStep.kind].map(part => (
               <span
                 key={`${applied}-${part}`}
-                className="summon-reveal__mark"
+                className="summon-reveal__glint"
                 data-part={part}
                 data-luck={appliedStep.luck}
+                data-line={part === 'desc' ? Math.min(4, shownBonusTexts.length + 1) : undefined}
                 aria-hidden="true"
               />
             ))}

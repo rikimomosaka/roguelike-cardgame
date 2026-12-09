@@ -107,10 +107,11 @@ export function holdAfterApplyMs(motion: MotionLevel): number {
 }
 
 /** カードのどの部分が決まったか（光らせる所。先頭が、結果が飛んで行く先）。 */
-export type RevealCardPart = 'frame' | 'art' | 'name' | 'cost' | 'desc'
+export type RevealCardPart = 'art' | 'name' | 'cost' | 'desc'
 export const REVEAL_CARD_PARTS: Record<SummonRevealStep['kind'], readonly RevealCardPart[]> = {
-  source: ['art', 'name'],
-  rarity: ['name', 'frame'],
+  // 落とした敵 = 絵と文の 1 行目／レアリティ = 名前と絵の背景／コスト = 数字／追加効果 = 文の続きの行。
+  source: ['art', 'desc'],
+  rarity: ['name', 'art'],
   cost: ['cost'],
   bonus: ['desc'],
   noBonus: ['desc'],

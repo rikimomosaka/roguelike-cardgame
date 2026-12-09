@@ -110,12 +110,52 @@ describe('SummonRevealModal', () => {
 
     for (let i = 0; i < 400 && appliedCount() < 1; i++) act(() => { vi.advanceTimersByTime(50) })
     expect(card().dataset.flash).toBe('source')
+  })
+
+  it('the card starts as an empty frame and each decided item fills in its own part', () => {
+    renderModal()
+    const card = () => screen.getByTestId('summon-reveal-card')
+    const part = (selector: string) => card().querySelector(selector)
+    const text = (selector: string) => part(selector)?.textContent ?? ''
+
+    // 最初: カードの枠とコストの台だけ。絵・名前・コストの数字・文は無い。
+    expect(part('.card')).not.toBeNull()
+    expect(part('.card-owner-art')).toBeNull()
+    expect(part('.summon-reveal-art-bg')).toBeNull()
+    expect(text('.card__name')).toBe('')
+    expect(text('.card__cost-n')).toBe('')
+    expect(text('.card__desc')).toBe('')
+
+    // 落とした敵: 絵（背景なし）と、文の 1 行目。名前はまだ。
     settleOne()
-    expect(card().dataset.flash).toBe('rarity')
+    expect(part('.card-owner-art')).not.toBeNull()
+    expect(part('.card-owner-art')!.getAttribute('data-owner')).toBe('slime_king')
+    expect(part('.summon-reveal-art-bg')).toBeNull()
+    expect(text('.card__desc')).toContain('召喚(200/200)')
+    expect(text('.card__desc')).not.toContain('攻勢')
+    expect(text('.card__name')).toBe('')
+    expect(text('.card__cost-n')).toBe('')
+
+    // レアリティ: 名前と、絵の背景。
     settleOne()
-    expect(card().dataset.flash).toBe('cost')
+    expect(text('.card__name')).toBe('スライムキング')
+    expect(part('.summon-reveal-art-bg')!.getAttribute('data-rarity')).toBe('l')
+    expect(text('.card__cost-n')).toBe('')
+
+    // コスト: 数字。
     settleOne()
-    expect(card().dataset.flash).toBe('bonus')
+    expect(text('.card__cost-n')).toBe('2')
+    expect(text('.card__desc')).not.toContain('攻勢')
+
+    // 追加効果: 1 つ決まるごとに、文が 1 行ずつ増える。
+    settleOne()
+    expect(text('.card__desc')).toContain('攻勢')
+    expect(text('.card__desc')).not.toContain('引く')
+    settleOne()
+    expect(text('.card__desc')).toContain('引く')
+
+    // 決まった所を線で囲まない。
+    expect(document.querySelector('.summon-reveal__mark, .summon-reveal__ring, .summon-reveal__sealed')).toBeNull()
   })
 
   it('pressing the stage settles the current item right away', () => {

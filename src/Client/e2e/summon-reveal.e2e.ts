@@ -24,8 +24,13 @@ test('the drop is decided one item at a time, and the choice comes only at the e
   const dialog = page.getByRole('dialog', { name: 'サモンカード' })
   await expect(dialog).toBeVisible()
 
-  // 最初は伏せたカードだけ。名前も、入手のボタンも無い。
-  await expect(dialog.locator('.summon-reveal__sealed')).toBeVisible()
+  // 最初はカードの枠と、数字の無いコストの台だけ。絵・名前・文も、入手のボタンも無い。
+  const card = dialog.getByTestId('summon-reveal-card')
+  await expect(card.locator('.card')).toBeVisible()
+  await expect(card.locator('.card-owner-art')).toHaveCount(0)
+  await expect(card.locator('.card__name')).toHaveText('')
+  await expect(card.locator('.card__cost-n')).toHaveText('')
+  await expect(card.locator('.card__desc')).toHaveCount(0)
   await expect(dialog.getByRole('button', { name: '入手する' })).toHaveCount(0)
   await page.screenshot({ path: 'test-results/summon-reveal-0-sealed.png' })
 
@@ -42,12 +47,24 @@ test('the drop is decided one item at a time, and the choice comes only at the e
       // カードに入ると、その部分が光る。
       await expect(dialog.getByTestId('summon-reveal-card')).toHaveAttribute('data-applied', '1')
       await expect(dialog.getByTestId('summon-reveal-card')).toHaveAttribute('data-flash', 'source')
-      await expect(dialog.locator('.summon-reveal__mark').first()).toBeAttached()
+      // 落とした敵で入るのは、絵と文の 1 行目だけ（名前・背景・コストはまだ）。
+      await expect(card.locator('.card-owner-art')).toHaveAttribute('data-owner', 'slime_king')
+      await expect(card.locator('.card__desc')).toContainText('召喚')
+      await expect(card.locator('.card__name')).toHaveText('')
+      await expect(card.locator('.summon-reveal-art-bg')).toHaveCount(0)
+      await expect(card.locator('.card__cost-n')).toHaveText('')
+      await page.waitForTimeout(250)
+      await page.screenshot({ path: 'test-results/summon-reveal-1-source-in.png' })
     }
     await page.screenshot({ path: `test-results/summon-reveal-${i + 1}-${order[i]}.png` })
     if (i < order.length - 1) await expect(dialog.getByRole('button', { name: '入手する' })).toHaveCount(0)
   }
 
+  // 出そろうと、カードは全部入っている。決まった所を線で囲む部品は無い。
+  await expect(card.locator('.card__name')).toHaveText('キング・スライム')
+  await expect(card.locator('.summon-reveal-art-bg')).toHaveAttribute('data-rarity', 'l')
+  await expect(card.locator('.card__cost-n')).toHaveText('2')
+  await expect(dialog.locator('.summon-reveal__mark, .summon-reveal__ring, .summon-reveal__sealed')).toHaveCount(0)
   // ボス・レジェンダリーは最高の演出。カードは呼ぶ相手の絵で出る。
   await expect(dialog.locator('[data-kind="rarity"]')).toHaveAttribute('data-luck', '3')
   await expect(dialog.locator('.summon-reveal__card .card')).toBeVisible()

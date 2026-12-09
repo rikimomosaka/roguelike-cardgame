@@ -630,6 +630,18 @@
 .card-owner-art--summon-r { background: radial-gradient(ellipse at 50% 62%, #4f8fd8 0%, #1c3f7a 58%, #0a1730 100%); }
 .card-owner-art--summon-e { background: radial-gradient(ellipse at 50% 62%, #a45fe0 0%, #4a1f80 58%, #1a0a30 100%); }
 .card-owner-art--summon-l { background: radial-gradient(ellipse at 50% 62%, #ffd66a 0%, #a8641a 56%, #3a1c06 100%); }
+.card-owner-art--summon-bare { background: transparent; }
+/* 絵が白い光の影から現れる（サモンカードのドロップの演出）。 */
+.card__art-content > .card-owner-art--entering > img {
+  animation: card-owner-art-enter 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes card-owner-art-enter {
+  0% { transform: scale(0.2); filter: brightness(0) invert(1) blur(3px); opacity: 0; }
+  35% { transform: scale(1.18); filter: brightness(0) invert(1) blur(0); opacity: 1; }
+  60% { transform: scale(1); filter: brightness(0) invert(1); }
+  100% { transform: scale(1); filter: none; opacity: 1; }
+}
+html[data-motion='off'] .card__art-content > .card-owner-art--entering > img { animation: none; }
 /* 味方として呼ぶ敵は、敵の時と逆を向く。 */
 .card__art-content > .card-owner-art--mirrored > img { scale: -1 1; }
 .card__art-content > .card-owner-art > img {
