@@ -635,6 +635,36 @@ describe('RewardPopup', () => {
     expect(screen.getByRole('button', { name: '入手する' })).toBeEnabled()
   })
 
+  it('back from the reveal, the card preview waits until the pointer is brought onto the row anew', () => {
+    const handlers = baseHandlers()
+    render(
+      <TooltipHost>
+        <RewardPopup
+          reward={baseReward({ summonCardId: SUMMON_CARD, summonCardClaimed: false })}
+          potions={['', '', '']}
+          potionSlotCount={3}
+          {...handlers}
+          onClaimSummonCard={vi.fn().mockResolvedValue(undefined)}
+        />
+      </TooltipHost>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'サモンカードを表示' }))
+    fastForwardReveal()
+    fireEvent.click(screen.getByRole('button', { name: '見送る' }))
+    const row = screen.getByRole('button', { name: 'サモンカードを表示' })
+
+    // 戻った時、たまたまカーソルの下に行があっても（ブラウザが「乗った」と知らせても）出さない。行の上で動かしても出さない。
+    fireEvent.mouseEnter(row, { clientX: 120, clientY: 100 })
+    fireEvent.mouseMove(row, { clientX: 124, clientY: 100 })
+    expect(screen.queryByRole('tooltip')).toBeNull()
+
+    // 行の外へ出てから、改めて合わせると出る。
+    fireEvent.mouseLeave(row)
+    fireEvent.mouseMove(document.body, { clientX: 10, clientY: 10 })
+    fireEvent.mouseEnter(row, { clientX: 120, clientY: 100 })
+    expect(screen.getByRole('tooltip')).toBeInTheDocument()
+  })
+
   it('帰還の確認は「やめる」で閉じる。ボスの報酬でなければ「帰還する」は出ない', () => {
     const handlers = baseHandlers()
     const onReturnHome = vi.fn().mockResolvedValue(undefined)

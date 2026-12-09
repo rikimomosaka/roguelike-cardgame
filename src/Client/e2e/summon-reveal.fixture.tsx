@@ -5,7 +5,7 @@ import { SummonRevealModal } from '../src/screens/SummonRevealModal'
 let root: Root | null = null
 
 /** サモンカードのドロップ演出だけを出す（落ちた物を決め打ちにして、演出の段階を確かめる）。 */
-export async function mountSummonRevealFixture(cardId: string) {
+export async function mountSummonRevealFixture(cardId: string, fakeOut: 'none' | 'all' = 'none') {
   root?.unmount()
   document.getElementById('summon-reveal-fixture')?.remove()
   const host = document.createElement('div')
@@ -24,6 +24,7 @@ export async function mountSummonRevealFixture(cardId: string) {
       revealed={false}
       claimed={false}
       pending={false}
+      rng={() => (fakeOut === 'all' ? 0 : 0.99)}
       onRevealed={() => { state.summonRevealDone = 'true' }}
       onTake={() => { state.summonRevealChoice = 'take' }}
       onClose={() => { state.summonRevealChoice = 'pass' }}
@@ -73,6 +74,7 @@ export async function mountSummonRewardFixture(cardId: string) {
       onDiscardPotion={done}
       onClaimRelic={done}
       onClaimSummonCard={done}
+      summonRevealRng={() => 0.99}
     />,
   )
   await new Promise<void>(resolve => {

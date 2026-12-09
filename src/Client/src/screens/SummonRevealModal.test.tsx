@@ -27,6 +27,7 @@ function renderModal(overrides: Partial<Parameters<typeof SummonRevealModal>[0]>
       revealed={false}
       claimed={false}
       pending={false}
+      rng={() => 0.99}
       {...handlers}
       {...overrides}
     />,
@@ -34,8 +35,8 @@ function renderModal(overrides: Partial<Parameters<typeof SummonRevealModal>[0]>
   return handlers
 }
 
-const settledCount = () => screen.queryAllByTestId('summon-reveal-row')
-  .filter(row => row.dataset.state === 'settled').length
+/** 行が決まった拍の数（昇格で同じ行をもう一度決めた分も数える）。 */
+const settledCount = () => Number(screen.getByTestId('summon-reveal-card').dataset.shown)
 const appliedCount = () => Number(screen.getByTestId('summon-reveal-card').dataset.applied)
 
 /** 次の 1 項目が決まり、カードに反映されるまで時間を進める。 */
@@ -183,6 +184,91 @@ describe('SummonRevealModal', () => {
     expect(handlers.onClose).toHaveBeenCalledTimes(1)
     // もう見た物は、演出をやり直さない。
     expect(handlers.onRevealed).not.toHaveBeenCalled()
+  })
+
+  describe('fake-out and promotion', () => {
+    const row = (kind: string) => screen.getAllByTestId('summon-reveal-row').filter(r => r.dataset.kind === kind)
+    const card = () => screen.getByTestId('summon-reveal-card')
+    const text = (selector: string) => card().querySelector(selector)?.textContent ?? ''
+    const stage = () => document.querySelector<HTMLElement>('.summon-reveal')!
+
+    it('first shows a worse result everywhere, and does not let the player choose yet', () => {
+      // 乱数が全部 0: レアリティはコモン・コストは基本の 3・追加効果は 1 つも見せない。
+      const handlers = renderModal({ rng: () => 0 })
+
+      for (let i = 0; i < 4; i++) settleOne()
+
+      expect(row('rarity')[0]).toHaveTextContent('コモン')
+      expect(row('cost')[0]).toHaveTextContent('3')
+      expect(row('bonus-none')[0]).toHaveTextContent('なし')
+      expect(card().querySelector('.card')!.className).toContain('card--rarity-c')
+      expect(text('.card__cost-n')).toBe('3')
+      expect(text('.card__desc')).not.toContain('攻勢')
+      expect(handlers.onRevealed).not.toHaveBeenCalled()
+      expect(screen.queryByRole('button', { name: '入手する' })).toBeNull()
+      expect(stage().dataset.promotion).toBeUndefined()
+    })
+
+    it('then the card signals a promotion, each faked row is rolled again, and the real result overwrites it', () => {
+      const handlers = renderModal({ rng: () => 0 })
+      for (let i = 0; i < 4; i++) settleOne()
+
+      // 昇格の合図が入り、レアリティの行が回り直す（コモンの字は消える）。
+      for (let i = 0; i < 400 && stage().dataset.promotion !== 'on'; i++) act(() => { vi.advanceTimersByTime(50) })
+      expect(stage().dataset.promotion).toBe('on')
+      expect(document.querySelector('.summon-reveal__promo')).not.toBeNull()
+      expect(row('rarity')[0].dataset.state).toBe('rolling')
+      expect(row('rarity')).toHaveLength(1)
+      // 回っている間、カードはまだ前のまま。
+      expect(card().querySelector('.card')!.className).toContain('card--rarity-c')
+
+      settleOne()
+      expect(row('rarity')[0]).toHaveTextContent('レジェンダリー')
+      expect(row('rarity')[0].dataset.luck).toBe('3')
+      expect(card().querySelector('.card')!.className).toContain('card--rarity-l')
+      expect(card().querySelector('.summon-reveal-art-bg')!.getAttribute('data-rarity')).toBe('l')
+
+      settleOne()
+      expect(row('cost')).toHaveLength(1)
+      expect(row('cost')[0]).toHaveTextContent('2')
+      expect(text('.card__cost-n')).toBe('2')
+
+      // 「なし」の行が 1 つ目の追加効果に変わり、2 つ目は行が増える。
+      settleOne()
+      expect(row('bonus-none')).toHaveLength(0)
+      expect(row('bonus').filter(r => r.dataset.state === 'settled')).toHaveLength(1)
+      expect(text('.card__desc')).toContain('攻勢')
+      expect(handlers.onRevealed).not.toHaveBeenCalled()
+
+      settleOne()
+      expect(row('bonus')).toHaveLength(2)
+      expect(text('.card__desc')).toContain('引く')
+      expect(handlers.onRevealed).toHaveBeenCalledTimes(1)
+      expect(screen.getByRole('button', { name: '入手する' })).toBeEnabled()
+    })
+
+    it('pressing the stage also steps through the promotion', () => {
+      renderModal({ rng: () => 0 })
+      const press = () => fireEvent.click(screen.getByRole('button', { name: '演出を進める' }))
+
+      // 4 項目（決まる + カードに入る）→ 昇格の合図 → 4 項目。
+      for (let i = 0; i < 8; i++) press()
+      expect(screen.queryByRole('button', { name: '入手する' })).toBeNull()
+      press()
+      expect(stage().dataset.promotion).toBe('on')
+      for (let i = 0; i < 8; i++) press()
+      expect(screen.getByRole('button', { name: '入手する' })).toBeEnabled()
+      expect(text('.card__cost-n')).toBe('2')
+    })
+
+    it('a card already seen shows the real result at once', () => {
+      renderModal({ rng: () => 0, revealed: true })
+
+      expect(row('rarity')[0]).toHaveTextContent('レジェンダリー')
+      expect(text('.card__cost-n')).toBe('2')
+      expect(row('bonus')).toHaveLength(2)
+      expect(stage().dataset.promotion).toBeUndefined()
+    })
   })
 
   it('a card already taken can only be closed', () => {

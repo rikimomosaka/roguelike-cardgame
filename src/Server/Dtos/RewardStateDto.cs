@@ -22,9 +22,12 @@ public sealed record RewardStateDto(
 /// </summary>
 public sealed record SummonSourceDto(
     string Id, string Name, string ImageId, int Hp, bool IsEnemy, string DescriptionTemplate,
-    string? Tier = null, int BaseCost = 1);
+    string? Tier = null, int BaseCost = 1, int MinRarity = 1);
 
 /// <summary>サモンカードを画面で組み立てる材料。Bonuses は追加効果の ID → 文。</summary>
 public sealed record SummonCardCatalogDto(
     IReadOnlyDictionary<string, SummonSourceDto> Sources,
-    IReadOnlyDictionary<string, string> Bonuses);
+    IReadOnlyDictionary<string, string> Bonuses,
+    // 抽選で出せる範囲（ドロップの演出が、いったん低い結果を見せる時に「あり得る結果」だけを出すのに使う）。
+    IReadOnlyDictionary<string, int>? BonusMinRarity = null,
+    IReadOnlyDictionary<int, int>? MaxBonusCountByRarity = null);

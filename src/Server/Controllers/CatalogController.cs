@@ -201,7 +201,9 @@ public sealed class CatalogController : ControllerBase
             string template = CardTextFormatter.Format(probe, upgraded: false)
                 .Replace($"({hp}/{hp})", "({hp}/" + hp + ")", StringComparison.Ordinal);
             int baseCost = tier is { } t && _data.Summons.BaseCostByTier.TryGetValue(t, out int byTier) ? byTier : 1;
-            sources[id] = new SummonSourceDto(id, name, imageId, hp, isEnemy, template, tier?.ToString(), baseCost);
+            int minRarity = tier is { } floorTier && _data.Summons.MinRarityByTier.TryGetValue(floorTier, out var floor)
+                ? (int)floor : (int)CardRarity.Common;
+            sources[id] = new SummonSourceDto(id, name, imageId, hp, isEnemy, template, tier?.ToString(), baseCost, minRarity);
         }
         foreach (var unit in _data.Units?.Values ?? Enumerable.Empty<RoguelikeCardGame.Core.Battle.Definitions.UnitDefinition>())
             AddSource(unit.Id, unit.Name, unit.ImageId, unit.Hp, isEnemy: false);
@@ -211,7 +213,9 @@ public sealed class CatalogController : ControllerBase
         var bonuses = _data.Summons.Bonuses.ToDictionary(
             bonus => bonus.Id,
             bonus => CardTextFormatter.FormatEffects(bonus.Effects));
-        return Ok(new SummonCardCatalogDto(sources, bonuses));
+        var bonusMinRarity = _data.Summons.Bonuses.ToDictionary(bonus => bonus.Id, bonus => (int)bonus.MinRarity);
+        var maxBonusCount = _data.Summons.BonusCountByRarity.ToDictionary(pair => (int)pair.Key, pair => pair.Value.Max);
+        return Ok(new SummonCardCatalogDto(sources, bonuses, bonusMinRarity, maxBonusCount));
     }
 
     [HttpGet("potions")]

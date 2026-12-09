@@ -21,12 +21,18 @@ export type SummonSource = {
   tier?: string | null
   /** その段階の基本コスト。これより安ければ運がよい。 */
   baseCost?: number
+  /** その相手が落とせる一番低いレアリティ（1 = コモン）。 */
+  minRarity?: number
 }
 
 export type SummonCardCatalog = {
   sources: Record<string, SummonSource>
   /** 追加効果の ID → 文。 */
   bonuses: Record<string, string>
+  /** 追加効果の ID → それが付く一番低いレアリティ。 */
+  bonusMinRarity?: Record<string, number>
+  /** レアリティ → 追加効果の最大数。 */
+  maxBonusCountByRarity?: Record<string, number>
 }
 
 export const EMPTY_SUMMON_CATALOG: SummonCardCatalog = { sources: {}, bonuses: {} }

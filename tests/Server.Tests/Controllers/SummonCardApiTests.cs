@@ -134,4 +134,23 @@ public sealed class SummonCardApiTests : IClassFixture<TempDataFactory>
         // 敵ではない召喚キャラには段階が無い。
         Assert.Equal(JsonValueKind.Null, body.GetProperty("sources").GetProperty("wisp").GetProperty("tier").ValueKind);
     }
+
+    [Fact]
+    public async Task Catalog_tells_what_the_lottery_allows_so_a_fake_out_reveal_only_shows_possible_results()
+    {
+        var client = _factory.CreateClient();
+
+        var body = await (await client.GetAsync("/api/v1/catalog/summon-cards")).Content.ReadFromJsonAsync<JsonElement>();
+
+        // その敵が落とせる一番低いレアリティ（ボスはエピック以上）。
+        var config = Catalog.Summons;
+        var boss = body.GetProperty("sources").GetProperty("slime_king");
+        Assert.Equal((int)config.MinRarityByTier[RoguelikeCardGame.Core.Battle.Definitions.EnemyTier.Boss], boss.GetProperty("minRarity").GetInt32());
+        Assert.Equal(1, body.GetProperty("sources").GetProperty("wisp").GetProperty("minRarity").GetInt32());
+        // レアリティごとの追加効果の最大数と、追加効果ごとの最低レアリティ。
+        foreach (var (rarity, range) in config.BonusCountByRarity)
+            Assert.Equal(range.Max, body.GetProperty("maxBonusCountByRarity").GetProperty(((int)rarity).ToString()).GetInt32());
+        foreach (var bonus in config.Bonuses)
+            Assert.Equal((int)bonus.MinRarity, body.GetProperty("bonusMinRarity").GetProperty(bonus.Id).GetInt32());
+    }
 }

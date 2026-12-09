@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { RewardStateDto } from '../api/types'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
@@ -32,6 +32,8 @@ type Props = {
   onRerollCard?: () => Promise<void>  // Phase 10.6.B T7: relic 所持時のみ提供される
   /** サモンカード（倒した敵が落とした物）を受け取る。中身の演出を見終えてから、プレイヤーが選んだ時に呼ぶ。 */
   onClaimSummonCard?: () => Promise<void>
+  /** サモンカードの演出で、嘘の結果を先に見せるかどうかの乱数（テスト用。ふつうは Math.random）。 */
+  summonRevealRng?: () => number
   /** ボスの報酬で、次の層へ行かずに帰る（途中帰還）。渡した時だけ「帰還する」を出す。 */
   onReturnHome?: () => Promise<void>
 }
@@ -81,9 +83,27 @@ export function RewardPopup(p: Props) {
   const summonName = summonCardId
     ? summonMeta.sources[parseSummonCardId(summonCardId)?.sourceId ?? '']?.name ?? cardLabel(summonCardId)
     : ''
+  // 演出から戻った直後は、カーソルの下にたまたま行があっても説明（カードの絵）を出さない。
+  // カーソルが行の外で動いてから、改めて合わせた時に出す。
+  const [summonTipArmed, setSummonTipArmed] = useState(true)
+  const summonRowRef = useRef<HTMLLIElement | null>(null)
+  useEffect(() => {
+    if (summonTipArmed || summonRevealOpen) return
+    const onMove = (e: MouseEvent) => {
+      const row = summonRowRef.current
+      if (row && e.target instanceof Node && row.contains(e.target)) return
+      setSummonTipArmed(true)
+    }
+    window.addEventListener('mousemove', onMove)
+    return () => window.removeEventListener('mousemove', onMove)
+  }, [summonTipArmed, summonRevealOpen])
+  const closeSummonReveal = () => {
+    setSummonRevealOpen(false)
+    setSummonTipArmed(false)
+  }
   const summonTooltipContent = useMemo<TooltipContent | null>(
     () => {
-      if (!summonCardId || !summonKnown) return null
+      if (!summonCardId || !summonKnown || !summonTipArmed) return null
       const entry = cardCatalog?.[summonCardId]
       return {
         name: entry?.name ?? summonCardId,
@@ -92,7 +112,7 @@ export function RewardPopup(p: Props) {
         card: summonCardId,
       }
     },
-    [summonCardId, summonKnown, cardCatalog],
+    [summonCardId, summonKnown, summonTipArmed, cardCatalog],
   )
   const summonTip = useTooltipTarget(summonTooltipContent)
 
@@ -131,10 +151,11 @@ export function RewardPopup(p: Props) {
         onTake={() => {
           if (!p.onClaimSummonCard) return
           void runAction('summon', p.onClaimSummonCard).then(succeeded => {
-            if (succeeded) setSummonRevealOpen(false)
+            if (succeeded) closeSummonReveal()
           })
         }}
-        onClose={() => setSummonRevealOpen(false)}
+        onClose={closeSummonReveal}
+        rng={p.summonRevealRng}
       />
     )
   }
@@ -318,6 +339,7 @@ export function RewardPopup(p: Props) {
         )}
         {summonCardId && (
           <li
+            ref={summonRowRef}
             className={`rw-row rw-row--summon${summonClaimed ? ' is-claimed' : ''}${summonKnown ? ' is-known' : ''}${justClaimed === 'summon' ? ' is-claimed-now' : ''}`}
             data-rarity={summonKnown ? rarityCodeFromNumber(parseSummonCardId(summonCardId)?.rarity ?? 1) : undefined}
           >

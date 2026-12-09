@@ -152,3 +152,50 @@ test('the reward row stands out before the reveal and takes the rarity colour af
   await page.waitForTimeout(300)
   await page.screenshot({ path: 'test-results/summon-reward-row-after.png' })
 })
+
+test('a fake-out shows a worse result first, then the promotion rewrites it into the real one', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.goto('/')
+  await createAccountAndOpenMenu(page, 'reveal-promo-e2e')
+  const cardId = 'summon.slime_king.r4.c2.hf.own_strength_1+own_draw_1'
+  await page.evaluate(async id => {
+    const load = (path: string) => import(path)
+    const fixture = await load('/e2e/summon-reveal.fixture.tsx')
+    await fixture.mountSummonRevealFixture(id, 'all')
+  }, cardId)
+  await expect(page.locator('html')).toHaveAttribute('data-summon-reveal-ready', cardId)
+  const dialog = page.getByRole('dialog', { name: 'サモンカード' })
+  const card = dialog.getByTestId('summon-reveal-card')
+  const stage = dialog.locator('.summon-reveal')
+
+  // まず悪い方の結果が出そろう: ボスが落とせる一番下のエピック・基本コストの 3・追加効果なし。まだ選べない。
+  await expect(card).toHaveAttribute('data-applied', '4', { timeout: 40_000 })
+  await expect(dialog.locator('[data-kind="rarity"]')).toHaveText(/エピック/)
+  await expect(card.locator('.card')).toHaveClass(/card--rarity-e/)
+  await expect(card.locator('.card__cost-n')).toHaveText('3')
+  await expect(dialog.locator('[data-kind="bonus-none"]')).toHaveCount(1)
+  await expect(dialog.getByRole('button', { name: '入手する' })).toHaveCount(0)
+  await page.screenshot({ path: 'test-results/summon-promo-1-fake.png' })
+
+  // 昇格の合図: カードに光が走り、レアリティの行が回り直す。
+  await expect(stage).toHaveAttribute('data-promotion', 'on', { timeout: 20_000 })
+  await expect(dialog.locator('.summon-reveal__promo')).toHaveCount(1)
+  await expect(dialog.locator('[data-kind="rarity"]')).toHaveAttribute('data-state', 'rolling')
+  await page.waitForTimeout(350)
+  await page.screenshot({ path: 'test-results/summon-promo-2-cue.png' })
+
+  // 本当の結果に書き換わる: レジェンダリー・コスト 2・追加効果 2 つ。
+  await expect(card).toHaveAttribute('data-applied', '5', { timeout: 20_000 })
+  await expect(card.locator('.card')).toHaveClass(/card--rarity-l/)
+  await page.screenshot({ path: 'test-results/summon-promo-3-rarity.png' })
+  await expect(card).toHaveAttribute('data-applied', '6', { timeout: 20_000 })
+  await expect(card.locator('.card__cost-n')).toHaveText('2')
+  await page.screenshot({ path: 'test-results/summon-promo-4-cost.png' })
+  await expect(page.locator('html')).toHaveAttribute('data-summon-reveal-done', 'true', { timeout: 40_000 })
+  await expect(dialog.locator('[data-kind="bonus"]')).toHaveCount(2)
+  await expect(dialog.locator('[data-kind="bonus-none"]')).toHaveCount(0)
+  await expect(stage).not.toHaveAttribute('data-promotion', 'on')
+  await expect(dialog.getByRole('button', { name: '入手する' })).toBeEnabled()
+  await page.waitForTimeout(600)
+  await page.screenshot({ path: 'test-results/summon-promo-5-done.png' })
+})

@@ -79,6 +79,98 @@ export function buildSummonReveal(id: string | null | undefined, meta: SummonCar
 }
 
 /**
+ * 演出の 1 拍。row の行を回して step に決める。promotion は「昇格」（一度出した結果を、もっとよい本当の結果へ書き換える拍）。
+ */
+export type RevealBeat = { row: number; step: SummonRevealStep; promotion: boolean }
+
+/** 各項目で、いったん低い結果を見せる確率。 */
+export const FAKE_OUT_CHANCE = 0.5
+
+/**
+ * 演出の拍の並び。各項目（レアリティ・コスト・追加効果の数）は 50% で、まず本当より悪い結果を見せる（嘘の演出）。
+ * 見せる結果は、その抽選であり得る物だけ（その敵が落とせるレアリティ・基本コストまで・そのレアリティで付く追加効果だけ）。
+ * 追加効果の中身は偽らない（後ろの物を隠すだけ）。全部が出た後、嘘をついた項目を レアリティ → コスト → 追加効果 の順に
+ * もう一度回して、本当の結果へ書き換える（昇格）。
+ */
+export function buildRevealBeats(
+  id: string | null | undefined,
+  meta: SummonCardCatalog,
+  rng: () => number = Math.random,
+): RevealBeat[] | null {
+  const truth = buildSummonReveal(id, meta)
+  const spec = parseSummonCardId(id)
+  if (!truth || !spec) return null
+  const [sourceStep, rarityStep, costStep] = truth
+  const bonusSteps = truth.filter(step => step.kind === 'bonus')
+  if (rarityStep.kind !== 'rarity' || costStep.kind !== 'cost') return null
+
+  const fakeRarityRoll = rng() < FAKE_OUT_CHANCE
+  const fakeCostRoll = rng() < FAKE_OUT_CHANCE
+  const fakeBonusRoll = rng() < FAKE_OUT_CHANCE
+  const pick = (count: number) => Math.min(count - 1, Math.floor(rng() * count))
+
+  const minRarity = Math.max(1, meta.sources[spec.sourceId]?.minRarity ?? 1)
+  const shownRarity = fakeRarityRoll && rarityStep.rarity > minRarity
+    ? minRarity + pick(rarityStep.rarity - minRarity)
+    : rarityStep.rarity
+  const shownCost = fakeCostRoll && costStep.cost < costStep.baseCost
+    ? costStep.cost + 1 + pick(costStep.baseCost - costStep.cost)
+    : costStep.cost
+  // 見せているレアリティで付き得る追加効果だけ（上から続く分）。
+  const maxCount = meta.maxBonusCountByRarity?.[shownRarity] ?? bonusSteps.length
+  let allowed = 0
+  while (
+    allowed < bonusSteps.length && allowed < maxCount
+    && (meta.bonusMinRarity?.[bonusSteps[allowed].id] ?? 1) <= shownRarity
+  ) allowed++
+  const shownBonuses = fakeBonusRoll && allowed > 0 ? pick(allowed) : allowed
+
+  const beats: RevealBeat[] = [
+    { row: 0, step: sourceStep, promotion: false },
+    {
+      row: 1,
+      step: shownRarity === rarityStep.rarity ? rarityStep : {
+        kind: 'rarity', luck: clampLuck(shownRarity - 1), rarity: shownRarity, label: REVEAL_RARITY_LABELS[shownRarity] ?? 'コモン',
+      },
+      promotion: false,
+    },
+    {
+      row: 2,
+      step: shownCost === costStep.cost ? costStep : { ...costStep, cost: shownCost, luck: clampLuck(costStep.baseCost - shownCost) },
+      promotion: false,
+    },
+  ]
+  for (let i = 0; i < shownBonuses; i++) beats.push({ row: 3 + i, step: bonusSteps[i], promotion: false })
+  if (shownBonuses === 0) beats.push({ row: 3, step: { kind: 'noBonus', luck: 0 }, promotion: false })
+  // 昇格: 嘘をついた項目を、本当の結果へ。
+  if (shownRarity !== rarityStep.rarity) beats.push({ row: 1, step: rarityStep, promotion: true })
+  if (shownCost !== costStep.cost) beats.push({ row: 2, step: costStep, promotion: true })
+  for (let i = shownBonuses; i < bonusSteps.length; i++) beats.push({ row: 3 + i, step: bonusSteps[i], promotion: true })
+  return beats
+}
+
+/** 先頭から count 拍が済んだ時に、並んでいる行（昇格で書き換わった行は新しい方）。 */
+export function revealRowsAfter(beats: readonly RevealBeat[], count: number): SummonRevealStep[] {
+  const rows: SummonRevealStep[] = []
+  for (let i = 0; i < Math.min(count, beats.length); i++) rows[beats[i].row] = beats[i].step
+  return rows
+}
+
+/** 昇格の合図（カードが光って「まだ終わっていない」と分かる）を見せる長さ。 */
+export function promotionCueMs(motion: MotionLevel): number {
+  if (motion === 'off') return 0
+  if (motion === 'reduced') return 200
+  return 1500
+}
+
+/** 全部が出そろったように見せてから、昇格の合図が入るまでの間。 */
+export function promotionPauseMs(motion: MotionLevel): number {
+  if (motion === 'off') return 0
+  if (motion === 'reduced') return 150
+  return 900
+}
+
+/**
  * 行からカードへ飛ぶ物。ふつうは決まった字がそのまま飛ぶ。
  * レアリティだけは字ではなく色の玉が名前へ飛び、着いた時に名前がその色になる（コモンは白 → 白で変わらない）。
  */
