@@ -190,7 +190,8 @@ public sealed class CatalogController : ControllerBase
     public IActionResult GetSummonCards()
     {
         var sources = new Dictionary<string, SummonSourceDto>();
-        void AddSource(string id, string name, string imageId, int hp, bool isEnemy)
+        void AddSource(string id, string name, string imageId, int hp, bool isEnemy,
+            RoguelikeCardGame.Core.Battle.Definitions.EnemyTier? tier = null)
         {
             if (sources.ContainsKey(id)) return;
             string probeId = RoguelikeCardGame.Core.Summons.SummonCardId.Encode(
@@ -199,12 +200,13 @@ public sealed class CatalogController : ControllerBase
             if (!_data.TryGetCard(probeId, out var probe)) return;
             string template = CardTextFormatter.Format(probe, upgraded: false)
                 .Replace($"({hp}/{hp})", "({hp}/" + hp + ")", StringComparison.Ordinal);
-            sources[id] = new SummonSourceDto(id, name, imageId, hp, isEnemy, template);
+            int baseCost = tier is { } t && _data.Summons.BaseCostByTier.TryGetValue(t, out int byTier) ? byTier : 1;
+            sources[id] = new SummonSourceDto(id, name, imageId, hp, isEnemy, template, tier?.ToString(), baseCost);
         }
         foreach (var unit in _data.Units?.Values ?? Enumerable.Empty<RoguelikeCardGame.Core.Battle.Definitions.UnitDefinition>())
             AddSource(unit.Id, unit.Name, unit.ImageId, unit.Hp, isEnemy: false);
         foreach (var enemy in _data.Enemies.Values)
-            AddSource(enemy.Id, enemy.Name, enemy.ImageId, enemy.Hp, isEnemy: true);
+            AddSource(enemy.Id, enemy.Name, enemy.ImageId, enemy.Hp, isEnemy: true, enemy.Pool.Tier);
 
         var bonuses = _data.Summons.Bonuses.ToDictionary(
             bonus => bonus.Id,

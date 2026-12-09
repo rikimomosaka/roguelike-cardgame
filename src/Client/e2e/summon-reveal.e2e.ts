@@ -1,0 +1,74 @@
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { createAccountAndOpenMenu } from './account'
+
+// サモンカードのドロップ演出: 誰が落としたか → レアリティ → コスト → 追加効果（上から）の順に決まり、
+// 出そろってから入手するか見送るかを選ぶ。運がよい結果ほど派手に出る。
+
+async function mountFixture(page: Page, cardId: string) {
+  await page.evaluate(async id => {
+    const load = (path: string) => import(path)
+    const fixture = await load('/e2e/summon-reveal.fixture.tsx')
+    await fixture.mountSummonRevealFixture(id)
+  }, cardId)
+  await expect(page.locator('html')).toHaveAttribute('data-summon-reveal-ready', cardId)
+}
+
+const settledKinds = (page: Page) => page.locator('[data-testid="summon-reveal-row"][data-state="settled"]')
+  .evaluateAll(rows => rows.map(row => (row as HTMLElement).dataset.kind))
+
+test('the drop is decided one item at a time, and the choice comes only at the end', async ({ page }) => {
+  await page.goto('/')
+  await createAccountAndOpenMenu(page, 'reveal-e2e')
+  await mountFixture(page, 'summon.slime_king.r4.c2.hf.own_strength_1+own_draw_1')
+  const dialog = page.getByRole('dialog', { name: 'サモンカード' })
+  await expect(dialog).toBeVisible()
+
+  // 最初は伏せたカードだけ。名前も、入手のボタンも無い。
+  await expect(dialog.locator('.summon-reveal__sealed')).toBeVisible()
+  await expect(dialog.getByRole('button', { name: '入手する' })).toHaveCount(0)
+  await page.screenshot({ path: 'test-results/summon-reveal-0-sealed.png' })
+
+  const order = ['source', 'rarity', 'cost', 'bonus', 'bonus']
+  for (let i = 0; i < order.length; i++) {
+    await expect.poll(() => settledKinds(page), { timeout: 8000 }).toEqual(order.slice(0, i + 1))
+    await page.screenshot({ path: `test-results/summon-reveal-${i + 1}-${order[i]}.png` })
+    if (i < order.length - 1) await expect(dialog.getByRole('button', { name: '入手する' })).toHaveCount(0)
+  }
+
+  // ボス・レジェンダリーは最高の演出。カードは呼ぶ相手の絵で出る。
+  await expect(dialog.locator('[data-kind="rarity"]')).toHaveAttribute('data-luck', '3')
+  await expect(dialog.locator('.summon-reveal__card .card')).toBeVisible()
+  await expect(dialog.locator('.summon-reveal__verdict')).toHaveText('超大当たり')
+  await expect(page.locator('html')).toHaveAttribute('data-summon-reveal-done', 'true')
+
+  // 窓・カード・項目が舞台からはみ出さない。
+  const box = (await dialog.locator('.popup__panel').boundingBox())!
+  const viewport = page.viewportSize()!
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.y).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width)
+  expect(box.y + box.height).toBeLessThanOrEqual(viewport.height)
+
+  await page.waitForTimeout(700)
+  await page.screenshot({ path: 'test-results/summon-reveal-done-jackpot.png' })
+  await dialog.getByRole('button', { name: '見送る' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-summon-reveal-choice', 'pass')
+})
+
+test('a plain drop stays quiet, and pressing the stage fast-forwards', async ({ page }) => {
+  await page.goto('/')
+  await createAccountAndOpenMenu(page, 'reveal-plain-e2e')
+  await mountFixture(page, 'summon.jaw_worm.r1.c1.hf')
+  const dialog = page.getByRole('dialog', { name: 'サモンカード' })
+
+  for (let i = 0; i < 4; i++) await dialog.getByRole('button', { name: '演出を進める' }).click()
+
+  await expect.poll(() => settledKinds(page)).toEqual(['source', 'rarity', 'cost', 'bonus-none'])
+  await expect(dialog.locator('.summon-reveal__verdict')).toHaveCount(0)
+  await expect(dialog.locator('[data-luck="1"], [data-luck="2"], [data-luck="3"]')).toHaveCount(0)
+  await page.waitForTimeout(600)
+  await page.screenshot({ path: 'test-results/summon-reveal-done-plain.png' })
+  await dialog.getByRole('button', { name: '入手する' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-summon-reveal-choice', 'take')
+})

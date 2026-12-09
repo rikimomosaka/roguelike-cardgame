@@ -1,0 +1,501 @@
+/* サモンカードのドロップ演出（くじを引くように 1 項目ずつ決まる）。
+   運のよさ（data-luck 0〜3）が上がるほど、判明した時の光・輪・掛け声が派手になる。 */
+
+.summon-reveal {
+  --reveal-c: #cfd6d2;
+  --reveal-r: #6fb4ff;
+  --reveal-e: #d08bff;
+  --reveal-l: #ffd45a;
+  --luck-color: #9fe0c0;
+  position: relative;
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 26px;
+  align-items: center;
+  min-height: 372px;
+  padding: 10px 8px 4px;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* ---------- 場の熱さ（判明した運のよさの合計で色が上がる） ---------- */
+.summon-reveal__aura {
+  position: absolute;
+  inset: -20%;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0.55;
+  background: radial-gradient(ellipse at 24% 50%, rgba(80, 150, 130, 0.35) 0%, transparent 62%);
+  transition: background 0.5s ease, opacity 0.5s ease;
+}
+.summon-reveal[data-heat='1'] .summon-reveal__aura {
+  background: radial-gradient(ellipse at 24% 50%, rgba(80, 150, 255, 0.45) 0%, transparent 64%);
+  opacity: 0.75;
+}
+.summon-reveal[data-heat='2'] .summon-reveal__aura {
+  background: radial-gradient(ellipse at 24% 50%, rgba(190, 110, 255, 0.5) 0%, rgba(80, 40, 140, 0.2) 45%, transparent 70%);
+  opacity: 0.9;
+  animation: summon-reveal-aura 2.4s ease-in-out infinite;
+}
+.summon-reveal[data-heat='3'] .summon-reveal__aura {
+  background:
+    radial-gradient(ellipse at 24% 50%, rgba(255, 214, 90, 0.6) 0%, rgba(255, 120, 60, 0.28) 42%, transparent 72%);
+  opacity: 1;
+  animation: summon-reveal-aura 1.3s ease-in-out infinite;
+}
+@keyframes summon-reveal-aura {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.08); filter: brightness(1.35); }
+}
+
+/* ---------- カード ---------- */
+.summon-reveal__card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 340px;
+}
+.summon-reveal__card-face {
+  transform: scale(1.65);
+  transform-origin: center;
+  animation: summon-reveal-open 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  filter: drop-shadow(0 0 14px rgba(159, 224, 192, 0.35));
+  transition: filter 0.4s ease;
+}
+.summon-reveal__card[data-rarity='r'] .summon-reveal__card-face { filter: drop-shadow(0 0 18px rgba(111, 180, 255, 0.7)); }
+.summon-reveal__card[data-rarity='e'] .summon-reveal__card-face { filter: drop-shadow(0 0 22px rgba(208, 139, 255, 0.8)); }
+.summon-reveal__card[data-rarity='l'] .summon-reveal__card-face {
+  filter: drop-shadow(0 0 26px rgba(255, 212, 90, 0.95));
+  animation: summon-reveal-open 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both, summon-reveal-legend 1.6s ease-in-out 0.6s infinite;
+}
+.summon-reveal.is-replay .summon-reveal__card-face { animation: none; }
+@keyframes summon-reveal-open {
+  0% { transform: scale(0.4) rotateY(90deg); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: scale(1.65) rotateY(0deg); opacity: 1; }
+}
+@keyframes summon-reveal-legend {
+  0%, 100% { filter: drop-shadow(0 0 22px rgba(255, 212, 90, 0.8)); }
+  50% { filter: drop-shadow(0 0 40px rgba(255, 236, 160, 1)); }
+}
+
+.summon-reveal__sealed {
+  width: 170px;
+  height: 250px;
+  border-radius: 12px;
+  border: 2px solid #4b8a72;
+  background:
+    repeating-linear-gradient(45deg, rgba(159, 224, 192, 0.08) 0 8px, transparent 8px 16px),
+    radial-gradient(ellipse at 50% 40%, #24463c 0%, #10211c 70%, #070e0c 100%);
+  box-shadow: 0 0 22px rgba(159, 224, 192, 0.35), inset 0 0 30px rgba(0, 0, 0, 0.6);
+  display: grid;
+  place-items: center;
+  animation: summon-reveal-sealed 0.5s ease-in-out infinite;
+}
+.summon-reveal__sealed > span {
+  font-family: var(--font-label);
+  font-size: 84px;
+  color: #9fe0c0;
+  text-shadow: 0 0 18px rgba(159, 224, 192, 0.9);
+}
+@keyframes summon-reveal-sealed {
+  0%, 100% { transform: rotate(-2.2deg) scale(1); }
+  50% { transform: rotate(2.2deg) scale(1.03); }
+}
+
+/* ---------- 項目の列 ---------- */
+.summon-reveal__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 330px;
+  justify-content: flex-start;
+  padding-top: 34px;
+  box-sizing: border-box;
+}
+.summon-reveal__row {
+  --luck-color: #9fe0c0;
+  position: relative;
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  padding: 5px 14px;
+  border: 1px solid rgba(159, 224, 192, 0.25);
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(12, 22, 19, 0.9), rgba(12, 22, 19, 0.55));
+}
+.summon-reveal__label {
+  font-family: var(--font-label);
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+.summon-reveal__value {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+.summon-reveal__main {
+  font-size: 22px;
+  font-weight: 700;
+  color: #f2efe6;
+  text-shadow: 0 1px 0 #000;
+  white-space: nowrap;
+}
+.summon-reveal__main--num { font-family: var(--font-label); font-size: 30px; line-height: 1; }
+.summon-reveal__main--text { font-size: 16px; white-space: normal; line-height: 1.35; }
+.summon-reveal__main--none { color: var(--fg-muted); font-weight: 400; font-size: 16px; }
+.summon-reveal__sub {
+  font-size: 12px;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+/* 決まった行: 運のよさで色・光・動きを変える。 */
+.summon-reveal__row[data-state='settled'] { animation: summon-reveal-settle 0.32s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.summon-reveal.is-replay .summon-reveal__row[data-state='settled'] { animation: none; }
+.summon-reveal__row[data-luck='1'] { --luck-color: #6fb4ff; }
+.summon-reveal__row[data-luck='2'] { --luck-color: #d08bff; }
+.summon-reveal__row[data-luck='3'] { --luck-color: #ffd45a; }
+.summon-reveal__row[data-kind='rarity'][data-rarity='c'] { --luck-color: var(--reveal-c); }
+.summon-reveal__row[data-kind='rarity'][data-rarity='r'] { --luck-color: var(--reveal-r); }
+.summon-reveal__row[data-kind='rarity'][data-rarity='e'] { --luck-color: var(--reveal-e); }
+.summon-reveal__row[data-kind='rarity'][data-rarity='l'] { --luck-color: var(--reveal-l); }
+.summon-reveal__row[data-kind='rarity'] .summon-reveal__main { color: var(--luck-color); }
+.summon-reveal__row[data-luck='1'],
+.summon-reveal__row[data-luck='2'],
+.summon-reveal__row[data-luck='3'] {
+  border-color: var(--luck-color);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--luck-color) 55%, transparent), inset 0 0 18px color-mix(in srgb, var(--luck-color) 18%, transparent);
+}
+.summon-reveal__row[data-luck='1'] .summon-reveal__main,
+.summon-reveal__row[data-luck='2'] .summon-reveal__main,
+.summon-reveal__row[data-luck='3'] .summon-reveal__main {
+  color: var(--luck-color);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--luck-color) 70%, transparent), 0 1px 0 #000;
+}
+.summon-reveal__row[data-luck='2'][data-state='settled'] { animation-name: summon-reveal-settle-big; animation-duration: 0.5s; }
+.summon-reveal__row[data-luck='3'][data-state='settled'] { animation-name: summon-reveal-settle-max; animation-duration: 0.75s; }
+.summon-reveal__row[data-luck='3'] {
+  background: linear-gradient(90deg, rgba(70, 46, 8, 0.92), rgba(40, 22, 6, 0.6));
+}
+.summon-reveal__row[data-luck='3'] .summon-reveal__main {
+  background: linear-gradient(90deg, #fff3b0, #ffd45a 40%, #ff9a3c 70%, #fff3b0);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 0 8px rgba(255, 212, 90, 0.8));
+  animation: summon-reveal-shine 1.6s linear infinite;
+}
+/* 光の筋が行を横切る（運がよい時だけ）。 */
+.summon-reveal__row[data-luck='2']::after,
+.summon-reveal__row[data-luck='3']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.38) 50%, transparent 62%);
+  background-size: 250% 100%;
+  background-position: 130% 0;
+  pointer-events: none;
+  animation: summon-reveal-sweep 0.8s ease-out 0.1s both;
+}
+.summon-reveal__row[data-luck='3']::after { animation: summon-reveal-sweep 1.4s ease-out 0.1s infinite; }
+.summon-reveal.is-replay .summon-reveal__row::after { animation: none; opacity: 0; }
+
+@keyframes summon-reveal-settle {
+  0% { transform: scale(1.12); filter: brightness(2.2); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+@keyframes summon-reveal-settle-big {
+  0% { transform: scale(1.3); filter: brightness(3); }
+  45% { transform: scale(0.96); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+@keyframes summon-reveal-settle-max {
+  0% { transform: scale(1.6) rotate(-2deg); filter: brightness(4); }
+  30% { transform: scale(0.94) rotate(1deg); }
+  55% { transform: scale(1.08) rotate(-0.5deg); filter: brightness(1.8); }
+  100% { transform: scale(1) rotate(0); filter: brightness(1); }
+}
+@keyframes summon-reveal-shine {
+  0% { background-position: 0% 0; }
+  100% { background-position: 220% 0; }
+}
+@keyframes summon-reveal-sweep {
+  0% { background-position: 130% 0; opacity: 1; }
+  100% { background-position: -130% 0; opacity: 0; }
+}
+
+/* 回っている行。 */
+.summon-reveal__row[data-state='rolling'] {
+  border-color: rgba(159, 224, 192, 0.7);
+  box-shadow: 0 0 10px rgba(159, 224, 192, 0.35);
+  animation: summon-reveal-rolling 0.28s linear infinite;
+}
+@keyframes summon-reveal-rolling {
+  0%, 100% { border-color: rgba(159, 224, 192, 0.35); }
+  50% { border-color: rgba(159, 224, 192, 0.95); }
+}
+.summon-reveal__reel {
+  display: block;
+  height: 30px;
+  overflow: hidden;
+  flex: 1 1 auto;
+  min-width: 0;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 70%, transparent 100%);
+}
+.summon-reveal__reel-strip {
+  display: flex;
+  flex-direction: column;
+  animation: summon-reveal-reel 0.42s linear infinite;
+}
+.summon-reveal__reel-strip > span {
+  flex: 0 0 30px;
+  height: 30px;
+  line-height: 30px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #cfe9dd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  filter: blur(0.6px);
+}
+.summon-reveal__row[data-kind='bonus'] .summon-reveal__reel-strip { animation-duration: 0.8s; }
+.summon-reveal__row[data-kind='bonus'] .summon-reveal__reel-strip > span { font-size: 14px; }
+@keyframes summon-reveal-reel {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(calc(-100% + 30px)); }
+}
+
+/* ---------- 判明した瞬間の光（カードの後ろ） ---------- */
+.summon-reveal__burst {
+  position: absolute;
+  left: 133px;
+  top: 50%;
+  width: 0;
+  height: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.summon-reveal__burst[data-luck='1'] { --luck-color: #6fb4ff; }
+.summon-reveal__burst[data-luck='2'] { --luck-color: #d08bff; }
+.summon-reveal__burst[data-luck='3'] { --luck-color: #ffd45a; }
+.summon-reveal__ring {
+  position: absolute;
+  left: -150px;
+  top: -150px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  border: 3px solid var(--luck-color);
+  opacity: 0;
+  animation: summon-reveal-ring 0.6s ease-out both;
+}
+.summon-reveal__burst[data-luck='0'] .summon-reveal__ring { border-width: 1px; animation-duration: 0.4s; }
+.summon-reveal__burst[data-luck='2'] .summon-reveal__ring,
+.summon-reveal__burst[data-luck='3'] .summon-reveal__ring {
+  border-width: 6px;
+  box-shadow: 0 0 30px var(--luck-color), inset 0 0 30px var(--luck-color);
+  animation-duration: 0.8s;
+}
+@keyframes summon-reveal-ring {
+  0% { transform: scale(0.3); opacity: 0.95; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+.summon-reveal__rays {
+  position: absolute;
+  left: -320px;
+  top: -320px;
+  width: 640px;
+  height: 640px;
+  border-radius: 50%;
+  opacity: 0;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--luck-color) 70%, transparent) 0deg 7deg,
+    transparent 7deg 20deg
+  );
+  mask-image: radial-gradient(circle, #000 0%, #000 30%, transparent 68%);
+}
+.summon-reveal__burst[data-luck='1'] .summon-reveal__rays { animation: summon-reveal-rays 0.9s ease-out both; }
+.summon-reveal__burst[data-luck='2'] .summon-reveal__rays { animation: summon-reveal-rays-long 1.6s ease-out both; }
+.summon-reveal__burst[data-luck='3'] .summon-reveal__rays {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 244, 180, 0.85) 0deg 6deg,
+    transparent 6deg 14deg,
+    rgba(255, 150, 60, 0.6) 14deg 18deg,
+    transparent 18deg 26deg
+  );
+  animation: summon-reveal-rays-max 2.6s linear both;
+}
+@keyframes summon-reveal-rays {
+  0% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  25% { opacity: 0.55; }
+  100% { opacity: 0; transform: scale(1) rotate(25deg); }
+}
+@keyframes summon-reveal-rays-long {
+  0% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  20% { opacity: 0.8; }
+  100% { opacity: 0; transform: scale(1.15) rotate(60deg); }
+}
+@keyframes summon-reveal-rays-max {
+  0% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  12% { opacity: 1; }
+  75% { opacity: 0.85; }
+  100% { opacity: 0; transform: scale(1.35) rotate(150deg); }
+}
+.summon-reveal__flash {
+  position: absolute;
+  left: -900px;
+  top: -600px;
+  width: 1800px;
+  height: 1200px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, color-mix(in srgb, var(--luck-color) 55%, transparent) 30%, transparent 62%);
+  opacity: 0;
+  animation: summon-reveal-flash 0.55s ease-out both;
+}
+.summon-reveal__burst[data-luck='3'] .summon-reveal__flash { animation-duration: 0.9s; }
+@keyframes summon-reveal-flash {
+  0% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+.summon-reveal__call {
+  --luck-color: #6fb4ff;
+  position: absolute;
+  left: 133px;
+  top: 2px;
+  translate: -50% 0;
+  white-space: nowrap;
+  pointer-events: none;
+  font-family: var(--font-label);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 20px;
+  letter-spacing: 1px;
+  color: #fff;
+  text-shadow:
+    0 0 10px var(--luck-color), 0 0 22px var(--luck-color),
+    0 2px 0 #000, 2px 0 0 #000, -2px 0 0 #000, 0 -2px 0 #000;
+  z-index: 3;
+  opacity: 0;
+  animation: summon-reveal-call 1.1s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.summon-reveal__call[data-luck='2'] { --luck-color: #d08bff; font-size: 24px; animation-duration: 1.5s; }
+.summon-reveal__call[data-luck='3'] { --luck-color: #ffd45a; font-size: 26px; animation-duration: 2.3s; }
+@keyframes summon-reveal-call {
+  0% { opacity: 0; transform: scale(2.4) rotate(-8deg); }
+  18% { opacity: 1; transform: scale(1) rotate(-4deg); }
+  80% { opacity: 1; transform: scale(1.05) rotate(-4deg); }
+  100% { opacity: 0; transform: scale(1.15) rotate(-4deg) translateY(-10px); }
+}
+/* 光はカードの後ろ、掛け声は手前。 */
+.summon-reveal__card { z-index: 1; }
+.summon-reveal__rows { position: relative; z-index: 1; }
+.summon-reveal__rays, .summon-reveal__ring, .summon-reveal__flash { mix-blend-mode: screen; }
+
+/* 大きな当たりでは窓ごと揺れる（設定で切れる）。同じ動きを 2 つの名前で持ち、項目ごとに掛け直す。 */
+.summon-reveal[data-shake='on'][data-last-luck='2'][data-tick='0']:not(.is-replay) { animation: summon-reveal-shake-a 0.32s linear; }
+.summon-reveal[data-shake='on'][data-last-luck='2'][data-tick='1']:not(.is-replay) { animation: summon-reveal-shake-b 0.32s linear; }
+.summon-reveal[data-shake='on'][data-last-luck='3'][data-tick='0']:not(.is-replay) { animation: summon-reveal-shake-a 0.6s linear; }
+.summon-reveal[data-shake='on'][data-last-luck='3'][data-tick='1']:not(.is-replay) { animation: summon-reveal-shake-b 0.6s linear; }
+@keyframes summon-reveal-shake-a {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-7px, 3px); }
+  30% { transform: translate(6px, -4px); }
+  45% { transform: translate(-5px, -2px); }
+  60% { transform: translate(4px, 3px); }
+  80% { transform: translate(-2px, 1px); }
+}
+@keyframes summon-reveal-shake-b {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-7px, 3px); }
+  30% { transform: translate(6px, -4px); }
+  45% { transform: translate(-5px, -2px); }
+  60% { transform: translate(4px, 3px); }
+  80% { transform: translate(-2px, 1px); }
+}
+
+/* ---------- 出そろった後 ---------- */
+.summon-reveal__verdict {
+  position: absolute;
+  left: 8px;
+  top: 0;
+  width: 250px;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-label);
+  font-weight: 900;
+  font-size: 22px;
+  letter-spacing: 6px;
+  color: #6fb4ff;
+  text-shadow: 0 0 12px currentColor, 0 2px 0 #000;
+  z-index: 3;
+  pointer-events: none;
+  animation: summon-reveal-verdict 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.summon-reveal__verdict[data-level='2'] { color: #d08bff; font-size: 26px; }
+.summon-reveal__verdict[data-level='3'] {
+  color: #ffd45a;
+  font-size: 30px;
+  animation: summon-reveal-verdict 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both, summon-reveal-verdict-pulse 0.9s ease-in-out 0.5s infinite;
+}
+.summon-reveal.is-replay .summon-reveal__verdict { animation: none; }
+@keyframes summon-reveal-verdict {
+  0% { opacity: 0; transform: scale(2.2); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes summon-reveal-verdict-pulse {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.08); filter: brightness(1.4); }
+}
+
+.summon-reveal__skip {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.summon-reveal__skip:focus-visible { outline: 1px solid var(--gold); outline-offset: -3px; }
+.summon-reveal__hint {
+  margin: 0;
+  /* 出そろった後のボタンと同じ高さにして、窓が動かないようにする。 */
+  min-height: 34px;
+  line-height: 34px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--fg-muted);
+}
+.summon-reveal__actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+/* ---------- 動きを減らす・切る ---------- */
+html[data-motion='reduced'] .summon-reveal__rays,
+html[data-motion='reduced'] .summon-reveal__flash,
+html[data-motion='reduced'] .summon-reveal__sealed,
+html[data-motion='reduced'] .summon-reveal__aura,
+html[data-motion='reduced'] .summon-reveal { animation: none !important; }
+html[data-motion='reduced'] .summon-reveal__reel-strip { animation-duration: 1.2s; }
+html[data-motion='off'] .summon-reveal,
+html[data-motion='off'] .summon-reveal *,
+html[data-motion='off'] .summon-reveal *::after {
+  animation: none !important;
+  transition: none !important;
+}
+html[data-motion='off'] .summon-reveal__burst { display: none; }

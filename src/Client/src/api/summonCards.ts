@@ -17,6 +17,10 @@ export type SummonSource = {
   isEnemy: boolean
   /** カードの文のひな形。{hp} に今の HP を入れる。 */
   descriptionTemplate: string
+  /** 敵の強さの段階（Weak / Strong / Elite / Boss）。召喚キャラは null。ドロップの演出に使う。 */
+  tier?: string | null
+  /** その段階の基本コスト。これより安ければ運がよい。 */
+  baseCost?: number
 }
 
 export type SummonCardCatalog = {

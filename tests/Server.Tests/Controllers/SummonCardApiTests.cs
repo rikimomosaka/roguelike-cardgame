@@ -120,4 +120,18 @@ public sealed class SummonCardApiTests : IClassFixture<TempDataFactory>
         }
         Assert.Equal(Catalog.Summons.Bonuses.Length, body.GetProperty("bonuses").EnumerateObject().Count());
     }
+
+    [Fact]
+    public async Task Catalog_tells_the_tier_and_the_base_cost_so_the_drop_reveal_knows_what_was_lucky()
+    {
+        var client = _factory.CreateClient();
+
+        var body = await (await client.GetAsync("/api/v1/catalog/summon-cards")).Content.ReadFromJsonAsync<JsonElement>();
+
+        var boss = body.GetProperty("sources").GetProperty("slime_king");
+        Assert.Equal("Boss", boss.GetProperty("tier").GetString());
+        Assert.Equal(Catalog.Summons.BaseCostByTier[RoguelikeCardGame.Core.Battle.Definitions.EnemyTier.Boss], boss.GetProperty("baseCost").GetInt32());
+        // 敵ではない召喚キャラには段階が無い。
+        Assert.Equal(JsonValueKind.Null, body.GetProperty("sources").GetProperty("wisp").GetProperty("tier").ValueKind);
+    }
 }

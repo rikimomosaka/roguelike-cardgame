@@ -68,6 +68,12 @@ function createWalker(page: Page, tag: string, roomSeatName: string | null = nul
     if (await visible(page, '[role="dialog"][aria-label="Run Result"]')) {
       await mark('result')
       return `result:${await page.locator('.rr').getAttribute('data-outcome')}`
+    } else if (await visible(page, '.summon-reveal')) {
+      // サモンカードの演出: 早送りし、出そろったら入手する。
+      await mark('summon-reveal')
+      const skip = page.getByRole('button', { name: '演出を進める' })
+      if (await skip.isVisible().catch(() => false)) await skip.click(SHORT).catch(() => {})
+      else await page.getByRole('button', { name: '入手する' }).click(SHORT).catch(() => {})
     } else if (await visible(page, '.rw-picker__card')) {
       // カード報酬: 左の 1 枚を取る。
       await mark('card-pick')

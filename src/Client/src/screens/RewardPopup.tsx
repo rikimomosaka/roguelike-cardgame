@@ -11,6 +11,9 @@ import { rarityCodeFromNumber } from '../components/rarity'
 import type { TooltipContent } from '../components/Tooltip'
 import { useCardCatalog, usePotionCatalog } from '../hooks/useCardCatalog'
 import { useRelicCatalog } from '../hooks/useRelicCatalog'
+import { useSummonCardCatalog } from '../hooks/useSummonCardCatalog'
+import { parseSummonCardId } from '../api/summonCards'
+import { SummonRevealModal } from './SummonRevealModal'
 import { potionIcon, relicIcon, systemIcon } from '../presentation/assets'
 import './RewardPopup.css'
 
@@ -26,7 +29,7 @@ type Props = {
   onDiscardPotion: (slotIndex: number) => Promise<void>
   onClaimRelic: () => Promise<void>
   onRerollCard?: () => Promise<void>  // Phase 10.6.B T7: relic 所持時のみ提供される
-  /** サモンカード（倒した敵が落とした物）を受け取る。 */
+  /** サモンカード（倒した敵が落とした物）を受け取る。中身の演出を見終えてから、プレイヤーが選んだ時に呼ぶ。 */
   onClaimSummonCard?: () => Promise<void>
   /** ボスの報酬で、次の層へ行かずに帰る（途中帰還）。渡した時だけ「帰還する」を出す。 */
   onReturnHome?: () => Promise<void>
@@ -69,9 +72,17 @@ export function RewardPopup(p: Props) {
   // サモンカード: カーソルを合わせると、カードそのものを出す。
   const summonCardId = r.summonCardId ?? null
   const summonClaimed = r.summonCardClaimed ?? true
+  const summonMeta = useSummonCardCatalog()
+  // サモンカードは、中身を見せる演出が終わるまで名前も説明も出さない（何が落ちたかは演出で知る）。
+  const [summonRevealOpen, setSummonRevealOpen] = useState(false)
+  const [summonRevealedId, setSummonRevealedId] = useState<string | null>(null)
+  const summonKnown = summonCardId !== null && (summonClaimed || summonRevealedId === summonCardId)
+  const summonName = summonCardId
+    ? summonMeta.sources[parseSummonCardId(summonCardId)?.sourceId ?? '']?.name ?? cardLabel(summonCardId)
+    : ''
   const summonTooltipContent = useMemo<TooltipContent | null>(
     () => {
-      if (!summonCardId) return null
+      if (!summonCardId || !summonKnown) return null
       const entry = cardCatalog?.[summonCardId]
       return {
         name: entry?.name ?? summonCardId,
@@ -80,7 +91,7 @@ export function RewardPopup(p: Props) {
         card: summonCardId,
       }
     },
-    [summonCardId, cardCatalog],
+    [summonCardId, summonKnown, cardCatalog],
   )
   const summonTip = useTooltipTarget(summonTooltipContent)
 
@@ -283,22 +294,41 @@ export function RewardPopup(p: Props) {
           </li>
         )}
         {summonCardId && (
-          <li className={`rw-row rw-row--summon${summonClaimed ? ' is-claimed' : ''}${justClaimed === 'summon' ? ' is-claimed-now' : ''}`}>
+          <li className={`rw-row rw-row--summon${summonClaimed ? ' is-claimed' : ''}${summonKnown ? ' is-known' : ''}${justClaimed === 'summon' ? ' is-claimed-now' : ''}`}>
             <button
               type="button"
               className="rw-tile"
+              aria-label={summonClaimed ? undefined : 'サモンカードを表示'}
               disabled={summonClaimed || pending !== null || p.onClaimSummonCard === undefined}
-              onClick={() => { if (p.onClaimSummonCard) void runAction('summon', p.onClaimSummonCard) }}
+              onClick={() => setSummonRevealOpen(true)}
               {...summonTip}
             >
               <span className="rw-tile__icon" aria-hidden="true">
                 {summonClaimed ? '✓' : <img src={systemIcon('reward')} alt="" draggable={false} />}
               </span>
-              サモンカード: {cardLabel(summonCardId)}
+              {summonKnown ? `サモンカード: ${summonName}` : 'サモンカード'}
             </button>
           </li>
         )}
       </ul>
+      {summonCardId && summonRevealOpen && !summonClaimed && (
+        <SummonRevealModal
+          key={summonCardId}
+          cardId={summonCardId}
+          meta={summonMeta}
+          revealed={summonRevealedId === summonCardId}
+          claimed={summonClaimed}
+          pending={pending !== null}
+          onRevealed={() => setSummonRevealedId(summonCardId)}
+          onTake={() => {
+            if (!p.onClaimSummonCard) return
+            void runAction('summon', p.onClaimSummonCard).then(succeeded => {
+              if (succeeded) setSummonRevealOpen(false)
+            })
+          }}
+          onClose={() => setSummonRevealOpen(false)}
+        />
+      )}
       {p.potions.length > 0 && (
         <div className="rw-potion-slots">
           {p.potions.map((id, i) => (

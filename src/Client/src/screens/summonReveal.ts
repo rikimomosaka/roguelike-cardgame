@@ -1,0 +1,93 @@
+import { parseSummonCardId, type SummonCardCatalog } from '../api/summonCards'
+import type { MotionLevel } from '../presentation/presentationSettings'
+
+/** 運のよさ。0 = ふつう、3 = 最高。判明した時の演出の派手さを決める。 */
+export type RevealLuck = 0 | 1 | 2 | 3
+
+export type SummonRevealStep =
+  | {
+      kind: 'source'
+      luck: RevealLuck
+      name: string
+      imageId: string
+      isEnemy: boolean
+      /** 敵の強さの段階の名前（召喚キャラは空）。 */
+      tierLabel: string
+    }
+  | { kind: 'rarity'; luck: RevealLuck; rarity: number; label: string }
+  | { kind: 'cost'; luck: RevealLuck; cost: number; baseCost: number }
+  | { kind: 'bonus'; luck: RevealLuck; id: string; text: string }
+  | { kind: 'noBonus'; luck: 0 }
+
+const TIER_LABELS: Record<string, string> = {
+  Weak: '通常（弱）',
+  Strong: '通常（強）',
+  Elite: '強敵',
+  Boss: 'ボス',
+}
+const TIER_LUCK: Record<string, RevealLuck> = { Weak: 0, Strong: 1, Elite: 2, Boss: 3 }
+
+/** Core の CardRarity（Common=1 … Legendary=4）。 */
+export const REVEAL_RARITY_LABELS: Record<number, string> = {
+  1: 'コモン',
+  2: 'レア',
+  3: 'エピック',
+  4: 'レジェンダリー',
+}
+
+function clampLuck(value: number): RevealLuck {
+  return Math.min(3, Math.max(0, Math.trunc(value))) as RevealLuck
+}
+
+/**
+ * 落ちたサモンカードを、判明する順（誰が落としたか → レアリティ → コスト → 追加効果を上から）に分ける。
+ * 落ちにくい強い敵・高いレアリティ・基本より下がったコスト・追加効果の数が、それぞれ運のよさになる。
+ */
+export function buildSummonReveal(id: string | null | undefined, meta: SummonCardCatalog): SummonRevealStep[] | null {
+  const spec = parseSummonCardId(id)
+  if (!spec) return null
+  const source = meta.sources[spec.sourceId]
+  if (!source) return null
+  const tier = source.tier ?? ''
+  const baseCost = source.baseCost ?? spec.cost
+  const steps: SummonRevealStep[] = [
+    {
+      kind: 'source',
+      luck: TIER_LUCK[tier] ?? 0,
+      name: source.name,
+      imageId: source.imageId,
+      isEnemy: source.isEnemy,
+      tierLabel: TIER_LABELS[tier] ?? '',
+    },
+    {
+      kind: 'rarity',
+      luck: clampLuck(spec.rarity - 1),
+      rarity: spec.rarity,
+      label: REVEAL_RARITY_LABELS[spec.rarity] ?? 'コモン',
+    },
+    { kind: 'cost', luck: clampLuck(baseCost - spec.cost), cost: Math.max(0, spec.cost), baseCost },
+  ]
+  let count = 0
+  for (const bonusId of spec.bonusIds) {
+    const text = meta.bonuses[bonusId]
+    if (!text) continue
+    count++
+    steps.push({ kind: 'bonus', luck: clampLuck(count), id: bonusId, text })
+  }
+  if (count === 0) steps.push({ kind: 'noBonus', luck: 0 })
+  return steps
+}
+
+/** ここまでに判明した分の、運のよさの合計（場の熱さ）。 */
+export function revealHeat(steps: readonly SummonRevealStep[], shown: number): number {
+  let total = 0
+  for (let i = 0; i < Math.min(shown, steps.length); i++) total += steps[i].luck
+  return total
+}
+
+/** 1 つの項目が決まるまでの長さ。運がよい結果ほど長くためる。動きを切っている時は待たない。 */
+export function rollDurationMs(luck: RevealLuck, motion: MotionLevel): number {
+  if (motion === 'off') return 0
+  if (motion === 'reduced') return 260
+  return 850 + luck * 380
+}

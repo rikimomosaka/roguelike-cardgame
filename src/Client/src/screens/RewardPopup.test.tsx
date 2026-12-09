@@ -14,6 +14,31 @@ vi.mock('../hooks/useRelicCatalog', () => ({
   useRelicCatalog: () => relicHookState,
 }))
 
+const summonMeta = vi.hoisted(() => ({
+  sources: {
+    jaw_worm: {
+      id: 'jaw_worm', name: 'ジョウ・ワーム', imageId: 'jaw_worm', hp: 46, isEnemy: true,
+      descriptionTemplate: '召喚({hp}/46)', tier: 'Weak', baseCost: 1,
+    },
+  },
+  bonuses: {},
+}))
+
+vi.mock('../hooks/useSummonCardCatalog', () => ({
+  useSummonCardCatalog: () => summonMeta,
+}))
+
+const SUMMON_CARD = 'summon.jaw_worm.r1.c1.hf'
+
+/** 演出を最後まで早送りする（項目の数だけ押す）。 */
+function fastForwardReveal() {
+  for (let i = 0; i < 8; i++) {
+    const skip = screen.queryByRole('button', { name: '演出を進める' })
+    if (!skip) return
+    fireEvent.click(skip)
+  }
+}
+
 function baseReward(overrides: Partial<RewardStateDto> = {}): RewardStateDto {
   return {
     gold: 15,
@@ -526,6 +551,80 @@ describe('RewardPopup', () => {
     fireEvent.click(within(confirm).getByRole('button', { name: '帰還する' }))
     await waitFor(() => expect(onReturnHome).toHaveBeenCalledTimes(1))
     expect(handlers.onProceed).not.toHaveBeenCalled()
+  })
+
+  it('a dropped summon card is listed without saying what it is, and is shown instead of taken', () => {
+    const handlers = baseHandlers()
+    const onClaimSummonCard = vi.fn().mockResolvedValue(undefined)
+    render(
+      <RewardPopup
+        reward={baseReward({ summonCardId: SUMMON_CARD, summonCardClaimed: false })}
+        potions={['', '', '']}
+        potionSlotCount={3}
+        {...handlers}
+        onClaimSummonCard={onClaimSummonCard}
+      />,
+    )
+
+    const row = screen.getByRole('button', { name: 'サモンカードを表示' })
+    expect(row).toHaveTextContent(/^サモンカード$/)
+    expect(screen.queryByText(/ジョウ・ワーム/)).toBeNull()
+
+    fireEvent.click(row)
+
+    expect(screen.getByRole('dialog', { name: 'サモンカード' })).toBeInTheDocument()
+    expect(onClaimSummonCard).not.toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: '入手する' })).toBeNull()
+  })
+
+  it('the summon card is taken only when the player chooses to after the reveal', async () => {
+    const handlers = baseHandlers()
+    const onClaimSummonCard = vi.fn().mockResolvedValue(undefined)
+    render(
+      <RewardPopup
+        reward={baseReward({ summonCardId: SUMMON_CARD, summonCardClaimed: false })}
+        potions={['', '', '']}
+        potionSlotCount={3}
+        {...handlers}
+        onClaimSummonCard={onClaimSummonCard}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'サモンカードを表示' }))
+    fastForwardReveal()
+    expect(onClaimSummonCard).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: '入手する' }))
+
+    await waitFor(() => expect(onClaimSummonCard).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'サモンカード' })).toBeNull())
+  })
+
+  it('passing on the summon card leaves it in the list, now named, and it can be shown again without the reveal', () => {
+    const handlers = baseHandlers()
+    const onClaimSummonCard = vi.fn().mockResolvedValue(undefined)
+    render(
+      <RewardPopup
+        reward={baseReward({ summonCardId: SUMMON_CARD, summonCardClaimed: false })}
+        potions={['', '', '']}
+        potionSlotCount={3}
+        {...handlers}
+        onClaimSummonCard={onClaimSummonCard}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'サモンカードを表示' }))
+    fastForwardReveal()
+    fireEvent.click(screen.getByRole('button', { name: '見送る' }))
+
+    expect(screen.queryByRole('dialog', { name: 'サモンカード' })).toBeNull()
+    expect(onClaimSummonCard).not.toHaveBeenCalled()
+    const row = screen.getByRole('button', { name: 'サモンカードを表示' })
+    expect(row).toHaveTextContent('ジョウ・ワーム')
+
+    fireEvent.click(row)
+    expect(screen.queryByRole('button', { name: '演出を進める' })).toBeNull()
+    expect(screen.getByRole('button', { name: '入手する' })).toBeEnabled()
   })
 
   it('帰還の確認は「やめる」で閉じる。ボスの報酬でなければ「帰還する」は出ない', () => {

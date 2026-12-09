@@ -16,9 +16,13 @@ public sealed record RewardStateDto(
     string? SummonCardId = null,
     bool SummonCardClaimed = true);
 
-/// <summary>サモンカードで呼べる相手（敵または召喚キャラ）。DescriptionTemplate の {hp} に今の HP を入れるとカードの文になる。</summary>
+/// <summary>
+/// サモンカードで呼べる相手（敵または召喚キャラ）。DescriptionTemplate の {hp} に今の HP を入れるとカードの文になる。
+/// Tier（敵の強さの段階。召喚キャラは null）と BaseCost（その段階の基本コスト）は、ドロップの演出が「どこが運がよかったか」を出すのに使う。
+/// </summary>
 public sealed record SummonSourceDto(
-    string Id, string Name, string ImageId, int Hp, bool IsEnemy, string DescriptionTemplate);
+    string Id, string Name, string ImageId, int Hp, bool IsEnemy, string DescriptionTemplate,
+    string? Tier = null, int BaseCost = 1);
 
 /// <summary>サモンカードを画面で組み立てる材料。Bonuses は追加効果の ID → 文。</summary>
 public sealed record SummonCardCatalogDto(

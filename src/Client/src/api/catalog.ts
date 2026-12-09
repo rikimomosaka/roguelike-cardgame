@@ -55,11 +55,25 @@ export type PotionCatalog = Record<string, PotionCatalogEntry>
 let cardCache: Promise<CardCatalog> | null = null
 let potionCache: Promise<PotionCatalog> | null = null
 
+let summonCache: Promise<SummonCardCatalog> | null = null
+
 /** サモンカードを組み立てる材料。取れなかった時は空（サモンカードが名前の無いカードになるだけで、ほかは動く）。 */
-function getSummonCardCatalog(): Promise<SummonCardCatalog> {
-  return apiRequest<SummonCardCatalog>('GET', '/catalog/summon-cards')
-    .then(meta => (meta && meta.sources && meta.bonuses ? meta : EMPTY_SUMMON_CATALOG))
-    .catch(() => EMPTY_SUMMON_CATALOG)
+export function getSummonCardCatalog(): Promise<SummonCardCatalog> {
+  if (summonCache === null) {
+    const request = apiRequest<SummonCardCatalog>('GET', '/catalog/summon-cards')
+      .then(meta => {
+        if (meta && meta.sources && meta.bonuses) return meta
+        summonCache = null
+        return EMPTY_SUMMON_CATALOG
+      })
+      .catch(() => {
+        // 取れなかった時は覚えない（次に引かれた時に取り直す）。
+        summonCache = null
+        return EMPTY_SUMMON_CATALOG
+      })
+    summonCache = request
+  }
+  return summonCache
 }
 
 /**
