@@ -3319,9 +3319,17 @@ html[data-motion='off'] .card-spawn-sprite {
   background: #f2d98c;
   color: #1c1408;
 }
-.battle__slot:has(.status-replay-button) .status-name {
-  right: 35px;
-  width: 65px;
+/* 味方（CPU の主人公・呼んだユニット）: 名前の欄にかぶらないよう頭上に置く（2026-12-10〜。前は名前の右で、名前を狭めていた）。
+   「行動中…／READY」（top -80px）のすぐ上。 */
+.battle__side--player .status-replay-button {
+  left: 50%;
+  top: -105px;
+  transform: translateX(-50%);
+}
+/* 後ろの列（呼んだユニット）は 78px 上げて立っているので、その分下げて、主人公の「行動」と同じ高さに並べる
+   （主人公とは横に半枠ずれているので重ならない）。 */
+.battle__side--player .battle__slot--back .status-replay-button {
+  top: calc(-105px + var(--back-row-lift, 78px));
 }
 
 /* 敵: 名前と重ならないよう、頭上の行動予告と対象三角（▼）の間に置く。 */
@@ -3329,10 +3337,6 @@ html[data-motion='off'] .card-spawn-sprite {
   left: 50%;
   top: -80px;
   transform: translateX(-50%);
-}
-.battle__side--enemy .battle__slot:has(.status-replay-button) .status-name {
-  right: 0;
-  width: 100px;
 }
 
 .status-replay-button[data-feed-state="ready"] {

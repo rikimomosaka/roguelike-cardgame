@@ -163,6 +163,44 @@ test('eight allies: heroes in front, units behind, and nobody’s HP / name / st
   expect(playerSide.record.bottom).toBeLessThanOrEqual(heroBuffBottom + 2)
   expect(playerSide.record.bottom).toBeGreaterThanOrEqual(heroBuffBottom - 45)
 
+  // 「行動」のボタンは頭上にあり、名前の欄にかぶらない（味方も敵と同じ。2026-12-10〜）。
+  const replayButtons = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('.battle__side--player > .battle__slot[data-occupied="1"]')].flatMap(slot => {
+      const button = slot.querySelector('.status-replay-button')
+      if (!button) return []
+      const b = button.getBoundingClientRect()
+      const hp = slot.querySelector('.status-hp')!.getBoundingClientRect()
+      const name = slot.querySelector('.status-name')!.getBoundingClientRect()
+      const ready = slot.querySelector('.status-readiness')?.getBoundingClientRect()
+      return [{
+        id: slot.dataset.actorId ?? '',
+        aboveHp: hp.top - b.bottom,
+        nameWidth: name.width,
+        overReadiness: !!ready && b.left < ready.right && ready.left < b.right && b.top < ready.bottom && ready.top < b.bottom,
+      }]
+    }))
+  expect(replayButtons.length).toBeGreaterThanOrEqual(4)
+  // どの 2 つの「行動」も重ならず、左上のパーティの帯（操作キャラの切り替え）にもかからない。
+  const replayRects = await page.evaluate(() => ({
+    buttons: [...document.querySelectorAll('.battle__side--player .status-replay-button')].map(el => {
+      const r = el.getBoundingClientRect()
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }
+    }),
+    partyBottom: Math.max(0, ...[...document.querySelectorAll('.battle-party__member')].map(el => el.getBoundingClientRect().bottom)),
+  }))
+  for (let i = 0; i < replayRects.buttons.length; i++) {
+    expect(replayRects.buttons[i].top, '「行動」がパーティの帯にかぶる').toBeGreaterThanOrEqual(replayRects.partyBottom)
+    for (let j = i + 1; j < replayRects.buttons.length; j++) {
+      const [a, b] = [replayRects.buttons[i], replayRects.buttons[j]]
+      expect(a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, '「行動」どうしが重なる').toBe(false)
+    }
+  }
+  for (const button of replayButtons) {
+    expect(button.aboveHp, `${button.id} の「行動」が足元にある`).toBeGreaterThan(120)
+    expect(button.nameWidth, `${button.id} の名前の欄が狭いまま`).toBeGreaterThanOrEqual(99)
+    expect(button.overReadiness, `${button.id} の「行動」が「行動中…」にかぶる`).toBe(false)
+  }
+
   // 前の列（主人公）は、いつも後ろの列の絵より手前の層（動いている間も変わらない）。
   for (const slot of measured.zIndex) {
     if (slot.back) expect(slot.z).toBe('auto')
