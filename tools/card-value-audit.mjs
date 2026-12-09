@@ -141,7 +141,7 @@ function describeOther(e) {
     modifyCardCost: () => `コスト変更${e.amount}`,
     heal: () => `HP${e.amount}回復`,
     selfDamage: () => `自傷${e.amount}`,
-    gainComboGauge: () => `コンボゲージ+${e.amount}`,
+    gainComboGauge: () => `ゲージ+${e.amount}`,
     summon: () => `召喚（${e.unitId}）`,
     recoverFromDiscard: () => `捨札から回収`,
     recoverFromExhaust: () => `除外から回収`,

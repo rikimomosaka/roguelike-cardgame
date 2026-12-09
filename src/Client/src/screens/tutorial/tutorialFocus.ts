@@ -20,7 +20,7 @@ const FOCUS_SELECTORS: Record<string, string> = {
   エナジー: '.energy',
   自分の上の予約表示: '.battle__side--player .intents',
   コンボの表示: '.battle__combo-current',
-  コンボゲージ: '.combo-gauge',
+  ゲージ: '.combo-gauge',
   'READY ボタン': '.end-turn',
   '敵の HP': '.battle__side--enemy .status-hp',
   敵のブロック: '.battle__side--enemy .status-block',

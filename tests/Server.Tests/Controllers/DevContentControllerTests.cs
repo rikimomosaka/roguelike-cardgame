@@ -234,7 +234,7 @@ public sealed class DevContentControllerTests : IClassFixture<DevWebApplicationF
 
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal("自身のターン開始時、コンボゲージ+[N:2]。", body.GetProperty("traitEffects").GetString());
+        Assert.Equal("自身のターン開始時、ゲージ+[N:2]。", body.GetProperty("traitEffects").GetString());
         Assert.Contains("[N:3]枚引く。",
             body.GetProperty("skills")[0].GetProperty("description").GetString());
     }

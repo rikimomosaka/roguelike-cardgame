@@ -599,11 +599,11 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
   )
 }
 
-/** 戦技・奥義のコストの書き方（「コンボゲージ 3」「エナジー 1・コンボゲージ 2」「コストなし」）。 */
+/** 戦技・奥義のコストの書き方（「ゲージ 3」「エナジー 1・ゲージ 2」「コストなし」）。 */
 function previewSkillCost(skill: ContentPreviewSkill): string {
   const parts: string[] = []
   if (skill.energyCost > 0) parts.push(`エナジー ${skill.energyCost}`)
-  if (skill.comboGaugeCost > 0) parts.push(`コンボゲージ ${skill.comboGaugeCost}`)
+  if (skill.comboGaugeCost > 0) parts.push(`ゲージ ${skill.comboGaugeCost}`)
   return parts.length > 0 ? parts.join('・') : 'コストなし'
 }
 

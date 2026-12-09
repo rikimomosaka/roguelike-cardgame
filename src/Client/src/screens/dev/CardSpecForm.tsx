@@ -144,7 +144,7 @@ export function CardSpecForm({
           />
         </label>
         <label className="card-spec-form__label">
-          コンボゲージコスト
+          ゲージコスト
           <input
             type="number"
             min={0}

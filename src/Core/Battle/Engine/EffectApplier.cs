@@ -329,7 +329,7 @@ internal static class EffectApplier
 
     /// <summary>
     /// 現在コンボを 0 に戻す（カース「断絶」）。終撃と同じく、次に使うカードは新しいコンボの 1 枚目になる。
-    /// 最大コンボとコンボゲージはそのまま。終撃の記録（残光の対象）は作らない。
+    /// 最大コンボとゲージはそのまま。終撃の記録（残光の対象）は作らない。
     /// </summary>
     private static (BattleState, IReadOnlyList<BattleEvent>) ApplyResetCombo(
         BattleState state, CombatActor caster)

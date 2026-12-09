@@ -608,7 +608,7 @@ public sealed class BattleController : ControllerBase
     }
 
     /// <summary>
-    /// コンボゲージを消費してタクティカルスキルを使用する。
+    /// ゲージを消費してタクティカルスキルを使用する。
     /// 使用可否（ゲージ量、phase、outcome、保留中選択）は Core が検証する。
     /// </summary>
     [HttpPost("use-tactical-skill")]
@@ -728,7 +728,7 @@ public sealed class BattleController : ControllerBase
     }
 
     /// <summary>
-    /// コンボゲージを消費してアルティメットスキルを使用する。
+    /// ゲージを消費してアルティメットスキルを使用する。
     /// 使用可否（ゲージ量、phase、outcome、保留中選択）は Core が検証する。
     /// </summary>
     [HttpPost("use-ultimate-skill")]

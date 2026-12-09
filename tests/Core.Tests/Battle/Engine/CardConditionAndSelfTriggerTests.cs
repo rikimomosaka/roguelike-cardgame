@@ -309,9 +309,9 @@ public sealed class CardConditionAndSelfTriggerTests
     }
 
     [Theory]
-    [InlineData(CardEffectTriggers.OnSelfDrawn, "[T:OnSelfDrawn]、コンボゲージ+[N:1]。")]
-    [InlineData(CardEffectTriggers.OnSelfDiscarded, "[T:OnSelfDiscarded]、コンボゲージ+[N:1]。")]
-    [InlineData(CardEffectTriggers.OnSelfTurnEndInHand, "[T:OnSelfTurnEndInHand]、コンボゲージ+[N:1]。")]
+    [InlineData(CardEffectTriggers.OnSelfDrawn, "[T:OnSelfDrawn]、ゲージ+[N:1]。")]
+    [InlineData(CardEffectTriggers.OnSelfDiscarded, "[T:OnSelfDiscarded]、ゲージ+[N:1]。")]
+    [InlineData(CardEffectTriggers.OnSelfTurnEndInHand, "[T:OnSelfTurnEndInHand]、ゲージ+[N:1]。")]
     public void Self_trigger_text_is_joined_with_a_comma(string trigger, string expected)
     {
         string text = CardTextFormatter.FormatEffects(Triggered(trigger).Effects);

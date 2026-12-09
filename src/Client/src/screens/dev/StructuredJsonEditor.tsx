@@ -1490,7 +1490,7 @@ const LABELS: Record<string, string> = {
   filter: '再演条件', cardTypes: '対象カード種別', minOriginalCost: '元コスト下限', maxOriginalCost: '元コスト上限',
   minPaidCost: '支払コスト下限', maxPaidCost: '支払コスト上限', requiredKeywords: '必須キーワード',
   timing: '伏策発動タイミング', comboThreshold: '達成コンボ数',
-  comboGaugeCost: 'コンボゲージ消費', oncePerTurn: '1ターン1回（旧互換）',
+  comboGaugeCost: 'ゲージ消費', oncePerTurn: '1ターン1回（旧互換）',
   requiresCardsInHand: '手札必須', heightTier: '表示サイズ段階', lifetimeTurns: '生存ターン数（旧互換）',
   initialEnergy: '初期エナジー', energyPerTurn: 'ターン開始時エナジー回復量', drawPerTurn: 'ターン開始時ドロー枚数', handLimit: '手札上限',
   aiProfileId: 'CPU行動方針', traitDescription: '特性説明',

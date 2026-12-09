@@ -216,7 +216,7 @@ describe('CharacterPickScreen', () => {
       '自身の最大コンボが4以上になった時、自身に残光1を付与する。',
     )
     expect(document.querySelector('.character-pick__tile')).not.toHaveTextContent('最大コンボ4で残光を得る。')
-    expect(document.querySelector('.character-pick__tile')).toHaveTextContent('コンボゲージ3')
+    expect(document.querySelector('.character-pick__tile')).toHaveTextContent('ゲージ3')
     expect(screen.getByText('ストライク')).toBeInTheDocument()
     expect(screen.getByText('×2')).toBeInTheDocument()
     expect(screen.getByText('防御')).toBeInTheDocument()

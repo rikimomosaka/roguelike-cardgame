@@ -52,7 +52,7 @@ describe('ComboGauge', () => {
   it('exposes one meter and hides all ten visual segments from accessibility', () => {
     const { container } = render(<ComboGauge value={7} />)
 
-    const meter = screen.getByRole('meter', { name: 'コンボゲージ 7/10' })
+    const meter = screen.getByRole('meter', { name: 'ゲージ 7/10' })
     expect(meter).toHaveAttribute('aria-valuenow', '7')
     const segments = container.querySelectorAll('.combo-gauge__segment')
     expect(segments).toHaveLength(10)
@@ -84,7 +84,7 @@ describe('ComboGauge', () => {
 
   it('clamps the accessible and visual value to the gauge maximum', () => {
     const { container } = render(<ComboGauge value={15} />)
-    expect(screen.getByRole('meter', { name: 'コンボゲージ 10/10' })).toBeInTheDocument()
+    expect(screen.getByRole('meter', { name: 'ゲージ 10/10' })).toBeInTheDocument()
     expect(container.querySelectorAll('.combo-gauge__segment.is-filled')).toHaveLength(10)
   })
 
@@ -94,9 +94,9 @@ describe('ComboGauge', () => {
         <ComboGauge value={7} />
       </TooltipHost>,
     )
-    fireEvent.focus(screen.getByRole('meter', { name: 'コンボゲージ 7/10' }))
+    fireEvent.focus(screen.getByRole('meter', { name: 'ゲージ 7/10' }))
     const tooltip = screen.getByRole('tooltip')
-    expect(within(tooltip).getByText('コンボゲージ')).toBeInTheDocument()
+    expect(within(tooltip).getByText('ゲージ')).toBeInTheDocument()
     expect(within(tooltip).getByText('(現在7/10)')).toBeInTheDocument()
     expect(within(tooltip).getByText(/最大コンボを更新するたび/)).toBeInTheDocument()
   })
@@ -186,7 +186,7 @@ describe('BattleComboControls', () => {
     fireEvent.focus(wrapper)
     const tooltip = screen.getByRole('tooltip')
     expect(within(tooltip).getByText('戦技')).toBeInTheDocument()
-    expect(within(tooltip).getByText('(コンボゲージ3消費)')).toBeInTheDocument()
+    expect(within(tooltip).getByText('(ゲージ3消費)')).toBeInTheDocument()
     expect(within(tooltip).getByText(
       'ターン中1度だけ使用可能(0/1)。',
     )).toBeInTheDocument()
@@ -223,7 +223,7 @@ describe('BattleComboControls', () => {
       </TooltipHost>,
     )
 
-    const tactical = screen.getByRole('button', { name: '戦技：拡散の構え（コンボゲージ3消費）' })
+    const tactical = screen.getByRole('button', { name: '戦技：拡散の構え（ゲージ3消費）' })
     expect(tactical).toHaveTextContent('戦技消費 3')
     expect(tactical).not.toHaveTextContent('拡散の構え')
     expect(tactical.querySelector('.combo-skill-button__title')).toBeNull()
@@ -231,7 +231,7 @@ describe('BattleComboControls', () => {
     fireEvent.focus(tactical)
     const tooltip = screen.getByRole('tooltip')
     expect(tooltip).toHaveTextContent('戦技：拡散の構え')
-    expect(tooltip).toHaveTextContent('(コンボゲージ3消費)')
+    expect(tooltip).toHaveTextContent('(ゲージ3消費)')
     expect(tooltip).toHaveTextContent('ターン中1度だけ使用可能(0/1)。')
     expect(tooltip).toHaveTextContent('自身に')
     expect(tooltip).toHaveTextContent('攻勢')
@@ -281,12 +281,12 @@ describe('BattleComboControls', () => {
     )
 
     const tactical = screen.getByRole('button', {
-      name: '戦技：複合戦技（エナジー2 / コンボゲージ3消費）',
+      name: '戦技：複合戦技（エナジー2 / ゲージ3消費）',
     })
     expect(tactical).toHaveTextContent('戦技消費 E2 / G3')
     expect(tactical).not.toHaveTextContent('複合戦技')
     fireEvent.focus(tactical)
-    expect(screen.getByRole('tooltip')).toHaveTextContent('(エナジー2 / コンボゲージ3消費)')
+    expect(screen.getByRole('tooltip')).toHaveTextContent('(エナジー2 / ゲージ3消費)')
   })
 
   it('invokes only enabled skill controls', () => {
@@ -304,8 +304,8 @@ describe('BattleComboControls', () => {
       </TooltipHost>,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: '戦技（コンボゲージ3消費）' }))
-    fireEvent.click(screen.getByRole('button', { name: '奥義（コンボゲージ6消費）' }))
+    fireEvent.click(screen.getByRole('button', { name: '戦技（ゲージ3消費）' }))
+    fireEvent.click(screen.getByRole('button', { name: '奥義（ゲージ6消費）' }))
     expect(onUseTactical).toHaveBeenCalledTimes(1)
     expect(onUseUltimate).not.toHaveBeenCalled()
   })

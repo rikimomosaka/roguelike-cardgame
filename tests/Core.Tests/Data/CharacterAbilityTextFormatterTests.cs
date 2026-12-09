@@ -18,7 +18,7 @@ public sealed class CharacterAbilityTextFormatterTests
         var text = CharacterAbilityTextFormatter.FormatTrait(Catalog.Characters["striker_cain"].Trait);
 
         Assert.Equal(
-            "現在コンボが[N:0]なら、手札のカードのコスト-[N:1]。\nカードが除外された時、コンボゲージ+[N:1]。",
+            "現在コンボが[N:0]なら、手札のカードのコスト-[N:1]。\nカードが除外された時、ゲージ+[N:1]。",
             text);
     }
 
@@ -88,7 +88,7 @@ public sealed class CharacterAbilityTextFormatterTests
             UsesPerTurn: 1);
 
         Assert.Equal(
-            "自身のターン開始時、コンボゲージ+[N:2]。\n1ターンに[N:1]度だけ発動する。",
+            "自身のターン開始時、ゲージ+[N:2]。\n1ターンに[N:1]度だけ発動する。",
             CharacterAbilityTextFormatter.FormatTrait(trait));
     }
 

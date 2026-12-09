@@ -72,7 +72,7 @@ public static class ContentAuthoringCatalog
             ["actions:attack"] = "攻撃", ["actions:block"] = "ブロック", ["actions:buff"] = "バフ",
             ["actions:debuff"] = "デバフ", ["actions:heal"] = "回復", ["actions:draw"] = "ドロー",
             ["actions:discard"] = "捨てる", ["actions:gainEnergy"] = "エナジー獲得",
-            ["actions:gainComboGauge"] = "コンボゲージ獲得",
+            ["actions:gainComboGauge"] = "ゲージ獲得",
             ["actions:gainMaxEnergy"] = "ターン開始エナジー増加", ["actions:exhaustCard"] = "カード除外",
             ["actions:upgrade"] = "カード強化", ["actions:summon"] = "召喚", ["actions:selfDamage"] = "自傷",
             ["actions:addCard"] = "カード追加", ["actions:recoverFromDiscard"] = "捨札回収",

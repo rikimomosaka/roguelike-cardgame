@@ -463,13 +463,13 @@ function statusMeta(id: string, amount: number): {
                desc: `コンボ条件を満たさないカードを使った時、コンボを継続し、${amount}が1減少する。` }
     case 'mastery':
       return { kind: 'buff', icon: statusIcon('mastery'), name: '熟練',
-               desc: `ターン開始時にコンボゲージを${amount}得て、${amount}が1減少する。` }
+               desc: `ターン開始時にゲージを${amount}得て、${amount}が1減少する。` }
     case 'virulentPoison':
       return { kind: 'debuff', icon: statusIcon('virulent_poison'), name: '猛毒',
                desc: `毒によって受けるダメージが${amount}倍になる。` }
     case 'stagnation':
       return { kind: 'debuff', icon: statusIcon('stagnation'), name: '停滞',
-               desc: `コンボゲージが増えなくなる。ターン終了時に${amount}が1減少する。` }
+               desc: `ゲージが増えなくなる。ターン終了時に${amount}が1減少する。` }
     case 'burn':
       return { kind: 'debuff', icon: statusIcon('burn'), name: '火傷',
                desc: `ターン開始時に現在HPの${amount}%のダメージを受け、${amount}が0になる。` }
@@ -496,7 +496,7 @@ function statusMeta(id: string, amount: number): {
                desc: `ターン開始時にエナジーを${amount}失い、${amount}が1減少する。` }
     case 'distress':
       return { kind: 'debuff', icon: statusIcon('distress'), name: '動揺',
-               desc: `カードを使用することでコンボが途切れた時、エナジーとコンボゲージを0にする。ターン終了時に${amount}が1減少する。` }
+               desc: `カードを使用することでコンボが途切れた時、エナジーとゲージを0にする。ターン終了時に${amount}が1減少する。` }
     case 'afterimage':
       return { kind: 'buff', icon: statusIcon('afterimage'), name: '残光',
                desc: STATUS_DEFS.afterimage.desc }

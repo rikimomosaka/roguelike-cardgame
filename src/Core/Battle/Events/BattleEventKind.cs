@@ -38,7 +38,7 @@ public enum BattleEventKind
 
     /// <summary>キャラクター固有スキルを使用した。</summary>
     UseCharacterSkill  = 23,
-    /// <summary>コンボゲージが増減した。</summary>
+    /// <summary>ゲージが増減した。</summary>
     ComboGaugeChanged  = 24,
     /// <summary>カード個体へコスト増減modifierを付与した。</summary>
     ModifyCardCost     = 25,

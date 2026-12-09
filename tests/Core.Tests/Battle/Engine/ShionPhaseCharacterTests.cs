@@ -101,7 +101,7 @@ public sealed class ShionPhaseCharacterTests
         Assert.Equal(30 - 10, updated.CurrentHp);
     }
 
-    // ---- 特性: 動になった時コンボゲージ+1（動から動への上書きも） ----
+    // ---- 特性: 動になった時ゲージ+1（動から動への上書きも） ----
 
     [Fact]
     public void Entering_motion_gains_one_combo_gauge_even_when_already_in_motion()

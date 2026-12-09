@@ -94,7 +94,7 @@ public sealed record BattleState(
     /// </summary>
     public int MaxComboThisTurn { get; init; } = ComboCount;
 
-    /// <summary>ターンを跨いで保持するキャラクタースキル用コンボゲージ（0..10）。</summary>
+    /// <summary>ターンを跨いで保持するキャラクタースキル用ゲージ（0..10）。</summary>
     public int ComboGauge { get; init; }
 
     /// <summary>このターン中に使用済みの、ターン1回制限を持つキャラクタースキルID。</summary>

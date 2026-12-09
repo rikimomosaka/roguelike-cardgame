@@ -156,8 +156,8 @@ public sealed class CainCharacterTests
 
     // ---- カース「断絶」 ----
 
-    // 2026-12-08 に弱めた: コスト 2 → 1、使った時は「1 枚引く」→「コンボゲージ -1」。
-    // 除外された時に現在コンボを 0 にするのは前のまま（現在コンボとコンボゲージは別の物）。
+    // 2026-12-08 に弱めた: コスト 2 → 1、使った時は「1 枚引く」→「ゲージ -1」。
+    // 除外された時に現在コンボを 0 にするのは前のまま（現在コンボとゲージは別の物）。
 
     private static bool LosesOneGauge(BattleEvent e) =>
         e.Kind == BattleEventKind.ComboGaugeChanged && e.Amount == -1;
@@ -176,7 +176,7 @@ public sealed class CainCharacterTests
         Assert.Equal(3, after.Energy);                       // 元コスト 1 → 特性（コンボ 0）で 0
         Assert.DoesNotContain(after.Hand, card => card.InstanceId == "top");   // もう引かない
         Assert.Contains(after.ExhaustPile, card => card.InstanceId == "sever");
-        // 使った時: コンボゲージ -1。
+        // 使った時: ゲージ -1。
         var lost = Assert.Single(events, LosesOneGauge);
         Assert.Contains(";drained", lost.Note);
         Assert.DoesNotContain("exiled:", lost.Note);
@@ -291,8 +291,8 @@ public sealed class CainCharacterTests
         var card = Catalog.Cards["curse_severance"];
         var text = CardTextFormatter.Format(card, false);
         Assert.Equal(1, card.Cost);
-        Assert.Contains("コンボゲージ-[N:1]", text);
-        Assert.DoesNotContain("[T:OnSelfExiled]、コンボゲージ", text);
+        Assert.Contains("ゲージ-[N:1]", text);
+        Assert.DoesNotContain("[T:OnSelfExiled]、ゲージ", text);
         Assert.Contains("[T:OnSelfExiled]、現在コンボを[N:0]にする", text);
         Assert.Contains("[K:exhaust]", text);
         Assert.DoesNotContain("枚引く", text);
@@ -432,7 +432,7 @@ public sealed class CainCharacterTests
         Assert.Equal(1, after.ComboGauge);                    // 最大コンボ 1 の分だけ
     }
 
-    // ---- 特性: カードが除外された時、コンボゲージ +1 ----
+    // ---- 特性: カードが除外された時、ゲージ +1 ----
 
     [Fact]
     public void Exiling_the_whole_hand_gives_one_gauge_per_card()
@@ -541,7 +541,7 @@ public sealed class CainCharacterTests
     public void Card_text_shows_sacrifice_severance_and_exile_scaling()
     {
         Assert.StartsWith("[K:sacrifice]", CardTextFormatter.Format(Catalog.Cards["striker_basic_blade_of_guilt"], false));
-        Assert.Contains("コンボゲージ-[N:1]", CardTextFormatter.Format(Catalog.Cards["curse_severance"], false));
+        Assert.Contains("ゲージ-[N:1]", CardTextFormatter.Format(Catalog.Cards["curse_severance"], false));
         Assert.Contains("[C:curse_severance]を手札に[N:1]枚加える", CardTextFormatter.Format(Catalog.Cards["striker_basic_grudge_veil"], false));
         Assert.Contains("[V:X|除外の数×2]", CardTextFormatter.Format(Catalog.Cards["striker_cain_ext_gravestone"], false));
         var ultimate = Catalog.Characters["striker_cain"].EffectiveSkills.Single(skill => skill.Id == "ultimate");

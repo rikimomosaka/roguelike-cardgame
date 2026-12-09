@@ -87,7 +87,7 @@ test('combo skills flank the combo, gauge sits below, and controls avoid hand an
   expect(maxComboStyle.fontSize).toBeGreaterThanOrEqual(10)
   expect(['0px', 'normal']).toContain(maxComboStyle.letterSpacing)
 
-  await expect(gauge).toHaveAttribute('aria-label', 'コンボゲージ 0/10')
+  await expect(gauge).toHaveAttribute('aria-label', 'ゲージ 0/10')
   await expect(gauge.locator('.combo-gauge__segment')).toHaveCount(10)
   await expect(gauge.locator('.combo-gauge__segment.is-filled')).toHaveCount(0)
 
@@ -100,14 +100,14 @@ test('combo skills flank the combo, gauge sits below, and controls avoid hand an
   await tactical.focus()
   const tacticalTooltip = page.getByRole('tooltip')
   await expect(tacticalTooltip.locator('.tip__name')).toHaveText('戦技')
-  await expect(tacticalTooltip.locator('.tip__status')).toHaveText('(コンボゲージ3消費)')
+  await expect(tacticalTooltip.locator('.tip__status')).toHaveText('(ゲージ3消費)')
   await expect(tacticalTooltip.locator('.tip__desc')).toContainText(
     'ターン中1度だけ使用可能(0/1)。',
   )
 
   await gauge.focus()
   const gaugeTooltip = page.getByRole('tooltip')
-  await expect(gaugeTooltip.locator('.tip__name')).toHaveText('コンボゲージ')
+  await expect(gaugeTooltip.locator('.tip__name')).toHaveText('ゲージ')
   await expect(gaugeTooltip.locator('.tip__status')).toHaveText('(現在0/10)')
   await expect(gaugeTooltip.locator('.tip__desc')).toContainText(
     '最大コンボを更新するたび、その増加分だけ回復する。',
@@ -120,7 +120,7 @@ test('combo skills flank the combo, gauge sits below, and controls avoid hand an
   })
   const fullControls = page.locator('.battle__combo-controls')
   await expect(fullControls.locator('.combo-gauge'))
-    .toHaveAttribute('aria-label', 'コンボゲージ 10/10')
+    .toHaveAttribute('aria-label', 'ゲージ 10/10')
   await expect(fullControls.locator('.combo-gauge__segment.is-filled')).toHaveCount(10)
   await expect(fullControls.locator('[data-combo-skill="tactical"] button')).toBeEnabled()
   await expect(fullControls.locator('[data-combo-skill="ultimate"] button')).toBeEnabled()

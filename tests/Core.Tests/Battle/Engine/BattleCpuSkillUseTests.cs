@@ -41,7 +41,7 @@ public class BattleCpuSkillUseTests
     [Fact]
     public void Cpu_uses_the_tactical_skill_before_any_card_when_the_gauge_allows()
     {
-        // セラの戦技「瞬歩」はコンボゲージ 3。
+        // セラの戦技「瞬歩」はゲージ 3。
         var state = WithGauge(Start(), "player:0", 3);
 
         var result = Auto(state, "player:0");

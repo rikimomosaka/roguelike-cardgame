@@ -786,7 +786,7 @@ export function CharacterTile({ character, cardNames, onOpenDeck }: {
                 <p className="achievements__character-cost">
                   {[
                     action.energyCost > 0 ? `エナジー${action.energyCost}` : null,
-                    action.comboGaugeCost > 0 ? `コンボゲージ${action.comboGaugeCost}` : null,
+                    action.comboGaugeCost > 0 ? `ゲージ${action.comboGaugeCost}` : null,
                   ].filter(Boolean).join('／')}消費
                 </p>
               )}

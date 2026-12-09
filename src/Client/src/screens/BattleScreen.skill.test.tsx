@@ -465,7 +465,7 @@ describe('BattleScreen character skill integration', () => {
     })
 
     const { container } = renderBattle()
-    const ultimate = await screen.findByRole('button', { name: '奥義（コンボゲージ6消費）' })
+    const ultimate = await screen.findByRole('button', { name: '奥義（ゲージ6消費）' })
     fireEvent.click(ultimate)
 
     await waitFor(() => {
@@ -552,13 +552,13 @@ describe('BattleScreen character skill integration', () => {
 
     const { container } = renderBattle()
     const ultimate = await screen.findByRole('button', {
-      name: '奥義（コンボゲージ6消費）',
+      name: '奥義（ゲージ6消費）',
     })
     expect(ultimate).toBeEnabled()
 
     fireEvent.click(ultimate)
 
-    await screen.findByRole('meter', { name: 'コンボゲージ 0/10' })
+    await screen.findByRole('meter', { name: 'ゲージ 0/10' })
     await waitFor(() => expect(ultimate).toBeDisabled())
     const currentCosts = [...container.querySelectorAll<HTMLElement>(
       '.hand .card__cost--current .card__cost-n',
@@ -664,7 +664,7 @@ describe('BattleScreen character skill integration', () => {
 
     const { container } = renderBattle()
     fireEvent.click(await screen.findByRole('button', {
-      name: '奥義：鉄壁反攻（コンボゲージ6消費）',
+      name: '奥義：鉄壁反攻（ゲージ6消費）',
     }))
 
     const cutin = await waitFor(() => {
@@ -718,7 +718,7 @@ describe('BattleScreen character skill integration', () => {
 
     renderBattle()
     const ultimate = await screen.findByRole('button', {
-      name: '奥義（コンボゲージ6消費）',
+      name: '奥義（ゲージ6消費）',
     })
     fireEvent.click(ultimate)
 
@@ -801,7 +801,7 @@ describe('BattleScreen character skill integration', () => {
 
     renderBattle()
     const ultimate = await screen.findByRole('button', {
-      name: '奥義（コンボゲージ6消費）',
+      name: '奥義（ゲージ6消費）',
     })
 
     // Keep both native clicks in one React batch. The state update is deliberately
@@ -817,7 +817,7 @@ describe('BattleScreen character skill integration', () => {
       steps: [],
     } satisfies BattleActionResponseDto), { status: 200 }))
 
-    await screen.findByRole('meter', { name: 'コンボゲージ 0/10' })
+    await screen.findByRole('meter', { name: 'ゲージ 0/10' })
   })
 
   it('clears the moving card and releases the command lock after a rejected card play', async () => {
@@ -941,7 +941,7 @@ describe('BattleScreen character skill integration', () => {
 
     renderBattle()
     fireEvent.click(await screen.findByRole('button', {
-      name: '奥義（コンボゲージ6消費）',
+      name: '奥義（ゲージ6消費）',
     }))
 
     expect(await screen.findByText('攻勢が2低下')).toBeInTheDocument()
@@ -1250,7 +1250,7 @@ describe('BattleScreen character skill integration', () => {
     const { container, unmount } = renderBattle()
     const endTurnButton = await screen.findByRole('button', { name: 'READY' })
     const tacticalButton = screen.getByRole('button', {
-      name: '戦技（コンボゲージ3消費）',
+      name: '戦技（ゲージ3消費）',
     })
     const handCard = await waitFor(() => {
       const element = container.querySelector<HTMLElement>('.hand .card[role="button"]')
@@ -1431,10 +1431,10 @@ describe('BattleScreen participant Ready and replay integration', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: '再生' })).toBeEnabled())
 
     expect(screen.getByRole('button', {
-      name: '戦技：燐火の構え（コンボゲージ2消費）',
+      name: '戦技：燐火の構え（ゲージ2消費）',
     })).toBeDisabled()
     expect(screen.getByRole('button', {
-      name: '奥義：星火爆発（コンボゲージ5消費）',
+      name: '奥義：星火爆発（ゲージ5消費）',
     })).toBeDisabled()
 
     expect(container.querySelector('.energy__cur')).toHaveTextContent('2')
@@ -2342,10 +2342,10 @@ describe('BattleScreen participant Ready and replay integration', () => {
     expect(container.querySelector('.energy__cur')).toHaveTextContent('8')
     expect(screen.getByText('高コストB')).toBeInTheDocument()
     expect(screen.getByRole('button', {
-      name: '戦技：燐火の構え（コンボゲージ2消費）',
+      name: '戦技：燐火の構え（ゲージ2消費）',
     })).toBeDisabled()
     fireEvent.focus(screen.getByRole('button', {
-      name: '戦技：燐火の構え（コンボゲージ2消費）',
+      name: '戦技：燐火の構え（ゲージ2消費）',
     }).parentElement!)
     const tacticalTooltip = screen.getByRole('tooltip')
     expect(tacticalTooltip).toHaveTextContent('自身に攻勢1を付与。')

@@ -74,7 +74,7 @@ public sealed class BattleEngineCardAbilityRuntimeTests
         var (afterFinisher, events) = BattleEngine.PlayCard(
             afterOpening, 0, 0, 0, Rng(), catalog);
 
-        // 終撃（2026-11-29）: コンボゲージ+1、現在コンボを 0。保存は特性（セラ）が行うので、ここでは最後のアタックだけ。
+        // 終撃（2026-11-29）: ゲージ+1、現在コンボを 0。保存は特性（セラ）が行うので、ここでは最後のアタックだけ。
         // コンボを続けたカードの使用で +1、終撃で +1。
         Assert.Equal(afterOpening.ComboGauge + 2, afterFinisher.ComboGauge);
         Assert.Contains(events, e => e.Kind == BattleEventKind.ComboGaugeChanged && e.Amount == 1);

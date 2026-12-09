@@ -32,7 +32,7 @@ const meta: DevContentEnums = {
   optionLabels: {
     'actions:attack': '攻撃', 'actions:block': 'ブロック', 'actions:buff': 'バフ', 'actions:debuff': 'デバフ',
     'actions:draw': 'ドロー', 'actions:gainEnergy': 'エナジー獲得',
-    'actions:gainComboGauge': 'コンボゲージ獲得',
+    'actions:gainComboGauge': 'ゲージ獲得',
     'actions:gainMaxEnergy': 'エナジー回復量増加', 'actions:modifyCardCost': 'カードコスト変更',
     'actions:recoverFromDiscard': '捨札回収',
     'actions:unknownTileWeightDelta': '不明マス重み補正',

@@ -601,7 +601,7 @@ function actionJp(a: string): string {
     case 'draw':              return `ドロー (${a})`
     case 'discard':           return `カード捨て (${a})`
     case 'gainEnergy':        return `エナジー獲得 (${a})`
-    case 'gainComboGauge':    return `コンボゲージ獲得 (${a})`
+    case 'gainComboGauge':    return `ゲージ獲得 (${a})`
     case 'gainMaxEnergy':     return `ターン開始時エナジー追加量増 (${a})`
     case 'exhaustCard':       return `カード消去 (${a})`
     case 'upgrade':           return `カード強化 (${a})`

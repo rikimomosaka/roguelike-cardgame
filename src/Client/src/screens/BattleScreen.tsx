@@ -2215,7 +2215,7 @@ export function ComboChip({
   )
 }
 
-/** コンボゲージの増減を見せる時間（マスの光・増減の数）。 */
+/** ゲージの増減を見せる時間（マスの光・増減の数）。 */
 const COMBO_GAUGE_CHANGE_MS = 900
 
 export function ComboGauge({ value }: { value: number }) {
@@ -2236,9 +2236,9 @@ export function ComboGauge({ value }: { value: number }) {
   }, [change])
   const gaining = change !== null && change.to > change.from
   const spending = change !== null && change.to < change.from
-  const accessibleName = `コンボゲージ ${clampedValue}/${COMBO_GAUGE_MAX}`
+  const accessibleName = `ゲージ ${clampedValue}/${COMBO_GAUGE_MAX}`
   const tip = useTip({
-    name: 'コンボゲージ',
+    name: 'ゲージ',
     statusLine: `(現在${clampedValue}/${COMBO_GAUGE_MAX})`,
     desc: COMBO_GAUGE_DESCRIPTION,
   })
@@ -2330,8 +2330,8 @@ function ComboSkillControl({
     : baseLabel
   const cost = gaugeCost ?? (tactical ? TACTICAL_SKILL_COST : ULTIMATE_SKILL_COST)
   const costText = energyCost && energyCost > 0
-    ? `エナジー${energyCost} / コンボゲージ${cost}`
-    : `コンボゲージ${cost}`
+    ? `エナジー${energyCost} / ゲージ${cost}`
+    : `ゲージ${cost}`
   const compactCostText = unconfigured
     ? '未設定'
     : energyCost && energyCost > 0
@@ -2357,13 +2357,13 @@ function ComboSkillControl({
     : effectDescription
   const accessibleName = unconfigured
     ? `${baseLabel}（未設定）`
-    : `${label}（${configured ? costText : `コンボゲージ${cost}`}消費）`
+    : `${label}（${configured ? costText : `ゲージ${cost}`}消費）`
   const statusLine = unconfigured ? '(未設定)' : configured ? (
     <>
       <div>({costText}消費)</div>
       {disabledReason ? <div className="combo-skill-tip__reason">使用不可：{disabledReason}</div> : null}
     </>
-  ) : `(コンボゲージ${cost}消費)`
+  ) : `(ゲージ${cost}消費)`
   const tip = useTip({
     name: label,
     statusLine,
@@ -2666,7 +2666,7 @@ function BattleScreenInner({
   // AttackFire.Amount (= totalAttack) と DealDamage.Amount (= damage) の差分を
   // block 消費量として累積する。
   const [blockOverlay, setBlockOverlay] = useState<Record<string, number>>({})
-  // 再生中のコンボゲージ（参加者の actorInstanceId → 値。参加者のいない古い状態は ''）。
+  // 再生中のゲージ（参加者の actorInstanceId → 値。参加者のいない古い状態は ''）。
   // ゲージの増減（ComboGaugeChanged）が来た時点で動かし、最後の setState(finalState) で外す。
   // 戦技・奥義の消費も、効果の後ではなく発動と同時に減って見える。
   const [comboGaugeOverlay, setComboGaugeOverlay] = useState<Record<string, number> | null>(null)
@@ -3801,7 +3801,7 @@ function BattleScreenInner({
           continue
         }
 
-        // コンボゲージの増減は、届いた時点で表示を動かす（演出の待ちは入れない。後の効果と同時に見える）。
+        // ゲージの増減は、届いた時点で表示を動かす（演出の待ちは入れない。後の効果と同時に見える）。
         if (!presentationOnly && ev.kind === 'ComboGaugeChanged' && baselineState) {
           const gaugeActorId = ev.targetInstanceId ?? ev.casterInstanceId ?? ''
           const owner = baselineState.participants?.length
@@ -6491,7 +6491,7 @@ function BattleScreenInner({
     const gaugeCost = skill?.comboGaugeCost
       ?? (kind === 'tactical' ? TACTICAL_SKILL_COST : ULTIMATE_SKILL_COST)
     if (displayedState.comboGauge < gaugeCost) {
-      return `コンボゲージ不足 ${displayedState.comboGauge}/${gaugeCost}`
+      return `ゲージ不足 ${displayedState.comboGauge}/${gaugeCost}`
     }
     if (displayedState.energy < (skill?.energyCost ?? 0)) {
       return `エナジー不足 ${displayedState.energy}/${skill?.energyCost ?? 0}`
