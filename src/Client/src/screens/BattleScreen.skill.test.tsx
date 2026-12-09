@@ -1873,7 +1873,7 @@ describe('BattleScreen participant Ready and replay integration', () => {
     })
   })
 
-  it('keeps a slot gap but sends the surviving slot-2 ally as DTO array index 1', async () => {
+  it('puts the summoned ally in the back row and sends it as DTO array index 1', async () => {
     const human = participant({ hand: battleState().hand })
     const survivingSummon = {
       ...actor('wisp-slot-2', 'wisp', 'Ally'),
@@ -1910,14 +1910,19 @@ describe('BattleScreen participant Ready and replay integration', () => {
       const result = container.querySelectorAll<HTMLElement>(
         '.battle__side--player > .battle__slot',
       )
-      expect(result).toHaveLength(4)
+      // 前の列は主人公だけの 4 枠。呼んだユニットは、その後ろ（奥）の列。
+      expect(result).toHaveLength(5)
       return result
     })
     expect(slots[0]).toHaveAttribute('data-occupied', '1')
+    expect(slots[0]).not.toHaveClass('battle__slot--back')
     expect(slots[1]).toHaveAttribute('data-occupied', '0')
-    expect(slots[2]).toHaveAttribute('data-occupied', '1')
+    expect(slots[4]).toHaveAttribute('data-actor-id', 'wisp-slot-2')
+    expect(slots[4]).toHaveClass('battle__slot--back')
+    // 主人公と、その後ろの枠の間（枠 100px + 間 6px の半分）。
+    expect(slots[4].style.getPropertyValue('--back-row-offset')).toBe('53px')
 
-    fireEvent.click(slots[2])
+    fireEvent.click(slots[4])
     await waitFor(() => {
       const targetCall = fetchMock.mock.calls.find(([input, init]) =>
         String(input).endsWith('/runs/current/battle/set-target')
@@ -1926,7 +1931,7 @@ describe('BattleScreen participant Ready and replay integration', () => {
       expect(JSON.parse((targetCall![1] as RequestInit).body as string)).toEqual(
         expect.objectContaining({
           side: 'Ally',
-          // Core/DTO target contract is array index; stable visual SlotIndex is 2.
+          // Core/DTO target contract is array index, not the place on screen.
           slotIndex: 1,
         }),
       )

@@ -7,8 +7,8 @@ import {
   isCpuOnlyBattle,
   isPartyBattle,
   nextToControl,
-  partyAllySlots,
-  partySlotOverlapPx,
+  allyFormation,
+  backRowOffsetPx,
   projectResponseForControl,
   projectStateForControl,
   unreadyControllable,
@@ -149,21 +149,29 @@ describe('partyControl', () => {
     expect(isCpuOnlyBattle(battle([participant(0, cpu)], [hero(0)]))).toBe(false)
   })
 
-  it('味方の並び: 1 人の戦闘は 4 枠のまま。パーティは主人公 → 召喚の順に詰めて並べる', () => {
-    const solo = [hero(0), summon(2, 0)]
-    expect(partyAllySlots(solo, false).map(a => a?.instanceId ?? null)).toEqual(['hero_inst', null, 'summon_2', null])
+  it('味方の並び: 前の列は主人公だけの 4 枠。呼んだユニットは後ろの列で、持ち主とその後ろの人の間に出す', () => {
+    const ids = (slots: Array<CombatActorDto | null>) => slots.map(a => a?.instanceId ?? null)
 
-    const party = [summon(5, 1), hero(1), hero(0), summon(4, 0), hero(2)]
-    expect(partyAllySlots(party, true).map(a => a?.instanceId ?? null))
-      .toEqual(['hero_inst', 'hero_inst_1', 'hero_inst_2', 'summon_4', 'summon_5'])
-    expect(partyAllySlots([hero(0), hero(1)], true)).toHaveLength(4)
+    // 1 人の戦闘: 主人公は先頭の枠、ユニットは主人公のすぐ後ろの間（0 番）。
+    const solo = allyFormation([hero(0), summon(2, 0)])
+    expect(ids(solo.slots)).toEqual(['hero_inst', null, null, null, 'summon_2'])
+    expect(solo.backGapByIndex).toEqual({ 4: 0 })
+
+    // パーティ: ユニットの枠は 4 + 持ち主のスロット。持ち主の前の列での位置が、そのまま間の番号。
+    const party = allyFormation([summon(6, 2), hero(1), hero(0), summon(4, 0), hero(2)])
+    expect(ids(party.slots)).toEqual(['hero_inst', 'hero_inst_1', 'hero_inst_2', null, 'summon_4', 'summon_6'])
+    expect(party.backGapByIndex).toEqual({ 4: 0, 5: 2 })
   })
 
-  it('5 人以上並ぶ時は、枠を重ねて同じ幅に収める', () => {
-    expect(partySlotOverlapPx(4)).toBe(0)
-    expect(partySlotOverlapPx(5)).toBeGreaterThan(0)
-    // 8 枠でも、全体の幅（418px）に収まる。
-    const overlap = partySlotOverlapPx(8)
-    expect(8 * 100 + 7 * (6 - overlap)).toBeLessThanOrEqual(418)
+  it('同じ間に 2 体は重ねない（空いている次の間へ送る）', () => {
+    const formation = allyFormation([hero(0), summon(1, 0), summon(2, 0)])
+    expect(formation.backGapByIndex).toEqual({ 4: 0, 5: 1 })
+  })
+
+  it('後ろの列の位置: 間の真ん中。いちばん後ろの人のユニットは、枠からはみ出さない所で止める', () => {
+    // 枠 100px・間 6px。0 番の間は、先頭の枠と 2 番目の枠の真ん中。
+    expect(backRowOffsetPx(0)).toBe(53)
+    expect(backRowOffsetPx(1)).toBe(159)
+    expect(backRowOffsetPx(3)).toBe(318)
   })
 })

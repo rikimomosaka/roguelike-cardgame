@@ -53,8 +53,8 @@ import {
   isHeroAlive,
   isPartyBattle,
   nextToControl,
-  partyAllySlots,
-  partySlotOverlapPx,
+  allyFormation,
+  backRowOffsetPx,
   projectResponseForControl,
   projectStateForParticipant,
   unreadyControllable,
@@ -858,6 +858,8 @@ type SlotProps = {
   actionLabel?: { id: number; text: string } | null
   /** バフ・デバフ・ブロック・回復を受けた瞬間の発光エフェクト。 */
   aura?: { id: number; kind: SlotAuraKind } | null
+  /** 後ろ（奥）の列に出す時の位置（味方の側の、敵に近い端からの px）。前の列なら渡さない。 */
+  backRowOffsetPx?: number
 }
 
 /** curse = カース「断絶」で現在コンボが 0 に戻された時の、紫と黒の呪い。 */
@@ -1286,6 +1288,7 @@ function Slot({
   feedbackItems = [],
   actionLabel = null,
   aura = null,
+  backRowOffsetPx,
 }: SlotProps) {
   // 特性・登場時行動と今の位相（名前と効果）をまとめて出す。
   const { catalog: tipCardCatalog } = useCardCatalog()
@@ -1445,6 +1448,7 @@ function Slot({
     '--actor-impact-y': `${actorImpactY}px`,
     '--actor-effect-height': `${Math.max(54, Math.round(displayHeight * 0.78))}px`,
     '--actor-effect-width': `${Math.max(54, Math.min(148, Math.round(shadowWidth ?? displayHeight * 0.64)))}px`,
+    ...(backRowOffsetPx !== undefined ? { '--back-row-offset': `${backRowOffsetPx}px` } : {}),
   } as CSSProperties
 
   if (!char.occupied) {
@@ -1463,6 +1467,7 @@ function Slot({
     aura ? `has-aura has-aura--${aura.kind}` : '',
     char.phase ? `has-phase has-phase--${char.phase}` : '',
     isStill ? 'is-still' : '',
+    backRowOffsetPx !== undefined ? 'battle__slot--back' : '',
   ].filter(Boolean).join(' ')
   // Why: スプレッドにすることで onClick が undefined のとき role/tabIndex 属性自体が
   // JSX に出ない。axe/aria リンターの "role must be valid ARIA role: {expression}"
@@ -6280,10 +6285,10 @@ function BattleScreenInner({
   const aliveEnemies = allEnemies.filter((e) => e.currentHp > 0 || showsDownPose(e) || isDyingBlink(e))
 
   // 4 スロット zero-pad で side ごとに描画。
-  // パーティの戦闘は「主人公 → 召喚」の順に詰めて並べ、5 人以上は重ねて同じ幅に収める。
+  // 味方: 前の列は主人公だけ。呼んだユニットは後ろ（奥）の列で、主人公と主人公の間に出す。
   const partyBattle = isPartyBattle(state)
-  const playerActorsBySlot = partyAllySlots(aliveAllies, partyBattle)
-  const playerSlotOverlapPx = partySlotOverlapPx(playerActorsBySlot.length)
+  const playerFormation = allyFormation(aliveAllies)
+  const playerActorsBySlot = playerFormation.slots
   const enemyActorsBySlot = placeActorsBySlot(aliveEnemies, 4)
   // 場に出ているアーツカード（闘気循環など）を、カーソルの説明に出す持続効果にする。
   const powerSummaries = (cards: BattleCardInstanceDto[] | undefined) => {
@@ -6681,10 +6686,7 @@ function BattleScreenInner({
           <div className="battle__chars">
             <div
               ref={allySideRef}
-              className={`battle__side battle__side--player${playerSlotOverlapPx > 0 ? ' battle__side--crowded' : ''}`}
-              style={playerSlotOverlapPx > 0
-                ? { '--party-slot-overlap': `${playerSlotOverlapPx}px` } as CSSProperties
-                : undefined}
+              className="battle__side battle__side--player"
               onClick={event => handleSideTargetClick('Ally', event)}
             >
               {playerSlots.map((c, i) => {
@@ -6728,6 +6730,9 @@ function BattleScreenInner({
                   <Slot
                     key={`p-${i}`}
                     char={c}
+                    backRowOffsetPx={playerFormation.backGapByIndex[i] !== undefined
+                      ? backRowOffsetPx(playerFormation.backGapByIndex[i])
+                      : undefined}
                     idlePhase={idlePhaseFor('player', i)}
                     isTargeted={isTargeted}
                     showTargetVisual={playerOccupiedCount > 1}

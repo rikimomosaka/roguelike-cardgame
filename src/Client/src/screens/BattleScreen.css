@@ -4098,11 +4098,18 @@ html[data-motion='off'] .slot-sleep-zzz > i:nth-child(3) { transform: translate(
   white-space: nowrap;
 }
 
-/* 味方が 5 人以上並ぶ時は、隣どうしを重ねて同じ幅に収める（重ねる幅は BattleScreen が渡す）。 */
-.battle__side--crowded { gap: 6px; }
-.battle__side--crowded .battle__slot + .battle__slot {
-  /* 味方の側は row-reverse なので、後ろの枠ほど左に来る。 */
-  margin-right: calc(-1 * var(--party-slot-overlap, 0px));
+/* 呼んだユニットは後ろ（奥）の列: 主人公と主人公の間に、少し上げて、主人公の後ろに描く（位置は BattleScreen が渡す）。 */
+.battle__side--player { position: relative; }
+.battle__side--player .battle__slot--back {
+  position: absolute;
+  right: var(--back-row-offset, 53px);
+  bottom: var(--back-row-lift, 64px);
+}
+/* 絵と影だけを主人公の後ろへ送る。HP・名前・状態は主人公より手前に残す（隠れると読めないため）。 */
+.battle__side--player .battle__slot--back .sprite,
+.battle__side--player .battle__slot--back .sprite-shadow,
+.battle__side--player .battle__slot--back .slot-phase-aura {
+  z-index: -1;
 }
 
 /* ---- ルームの戦闘: 参加者の一覧（room/RoomMemberList。マップと同じ位置に出す）。 ---- */

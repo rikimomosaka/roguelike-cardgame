@@ -6,7 +6,6 @@ import type {
 } from '../../api/types'
 import {
   findPrimaryParticipant,
-  placeActorsBySlot,
   projectParticipantForDisplay,
 } from './participantPresentation'
 
@@ -19,7 +18,7 @@ import {
 const SLOT_WIDTH_PX = 100
 const SLOT_GAP_PX = 6
 const SIDE_WIDTH_PX = 418
-const SOLO_SLOT_COUNT = 4
+const FRONT_SLOT_COUNT = 4
 
 function actorOf(state: BattleStateDto, participant: BattleParticipantDto): CombatActorDto | null {
   return state.allies.find(actor => actor.instanceId === participant.actorInstanceId) ?? null
@@ -142,27 +141,44 @@ export function isCpuOnlyBattle(state: BattleStateDto): boolean {
     && !heroes.some(hero => canControl(state, hero))
 }
 
-/**
- * 味方の並び。1 人の戦闘はスロット番号どおりの 4 枠。
- * パーティは「主人公（スロット順）→ 召喚（スロット順）」に詰めて並べる（最低 4 枠）。
- */
-export function partyAllySlots<T extends { slotIndex: number; definitionId: string }>(
-  allies: readonly T[],
-  party: boolean,
-): Array<T | null> {
-  if (!party) return placeActorsBySlot(allies, SOLO_SLOT_COUNT)
-  const bySlot = (a: T, b: T) => a.slotIndex - b.slotIndex
-  const ordered: Array<T | null> = [
-    ...allies.filter(actor => actor.definitionId === 'hero').sort(bySlot),
-    ...allies.filter(actor => actor.definitionId !== 'hero').sort(bySlot),
-  ]
-  while (ordered.length < SOLO_SLOT_COUNT) ordered.push(null)
-  return ordered
+/** 味方の並び。slots の先頭 4 つが前の列、その後ろが後ろの列。backGapByIndex は「slots の位置 → 間の番号」。 */
+export type AllyFormation<T> = {
+  slots: Array<T | null>
+  backGapByIndex: Record<number, number>
 }
 
-/** 枠が 5 つ以上の時に、隣どうしを重ねる幅（px）。4 枠までは 0。 */
-export function partySlotOverlapPx(slotCount: number): number {
-  if (slotCount <= SOLO_SLOT_COUNT) return 0
-  const needed = slotCount * SLOT_WIDTH_PX + (slotCount - 1) * SLOT_GAP_PX - SIDE_WIDTH_PX
-  return Math.ceil(needed / (slotCount - 1))
+/**
+ * 味方の並び（2026-12-09〜）。前の列は主人公だけの 4 枠（スロット順。先頭が敵に近い側）。
+ * 呼んだユニットは後ろ（奥）の列で、持ち主と、その後ろの人の間に出す（間の番号 = 持ち主の前の列での位置）。
+ * 持ち主: パーティではユニットの枠が「4 + 持ち主のスロット」。1 人の戦闘ではその 1 人。
+ * 同じ間に 2 体は重ねない（空いている次の間へ送る）。
+ */
+export function allyFormation<T extends { slotIndex: number; definitionId: string }>(
+  allies: readonly T[],
+): AllyFormation<T> {
+  const bySlot = (a: T, b: T) => a.slotIndex - b.slotIndex
+  const heroes = allies.filter(actor => actor.definitionId === 'hero').sort(bySlot)
+  const slots: Array<T | null> = [...heroes]
+  while (slots.length < FRONT_SLOT_COUNT) slots.push(null)
+
+  const backGapByIndex: Record<number, number> = {}
+  const taken = new Set<number>()
+  for (const unit of allies.filter(actor => actor.definitionId !== 'hero').sort(bySlot)) {
+    const ownerIndex = heroes.findIndex(hero => hero.slotIndex === unit.slotIndex - FRONT_SLOT_COUNT)
+    let gap = Math.max(0, ownerIndex)
+    while (taken.has(gap)) gap++
+    taken.add(gap)
+    backGapByIndex[slots.length] = gap
+    slots.push(unit)
+  }
+  return { slots, backGapByIndex }
+}
+
+/**
+ * 後ろの列のユニットの位置（味方の側の、敵に近い端からの px）。枠と枠の間の真ん中。
+ * いちばん後ろの人のユニットは、側の枠からはみ出さない所で止める。
+ */
+export function backRowOffsetPx(gap: number): number {
+  const step = SLOT_WIDTH_PX + SLOT_GAP_PX
+  return Math.min(gap * step + step / 2, SIDE_WIDTH_PX - SLOT_WIDTH_PX)
 }
