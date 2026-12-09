@@ -54,6 +54,17 @@ public class SummonRewardTests
     }
 
     [Fact]
+    public void A_run_marked_for_testing_always_drops()
+    {
+        // テストプレイのランに付く印。データの確率が 0% でも落ちる。印の無いランは変わらない。
+        var marked = SoloRun() with { SummonDropPercentOverride = 100 };
+
+        Assert.NotNull(Rewarded(marked, WithDropPercent(0), "jaw_worm").ActiveReward!.SummonCardId);
+        Assert.Null(Rewarded(SoloRun(), WithDropPercent(0), "jaw_worm").ActiveReward!.SummonCardId);
+        Assert.Null(SoloRun().SummonDropPercentOverride);
+    }
+
+    [Fact]
     public void No_summon_card_when_the_roll_misses()
     {
         var run = Rewarded(SoloRun(), WithDropPercent(0), "jaw_worm");

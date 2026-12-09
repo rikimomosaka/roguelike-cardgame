@@ -66,7 +66,11 @@ public static class PartyNodeFlow
         var pickerClass = data.TryGetCharacter(member.CharacterId, out var character)
             ? CardPoolRules.ToCardPoolClass(character.CharacterClass)
             : CardPoolClass.Universal;
-        string? cardId = Summons.SummonDropRoller.Roll(data, defeatedEnemyIds, pickerClass, rng);
+        // テストプレイのランは、落ちる確率を置き換える（RunState.SummonDropPercentOverride）。
+        var rollData = member.SummonDropPercentOverride is { } percent
+            ? data with { Summons = data.Summons with { DropPercentOverride = percent } }
+            : data;
+        string? cardId = Summons.SummonDropRoller.Roll(rollData, defeatedEnemyIds, pickerClass, rng);
         return cardId is null
             ? reward
             : reward with { SummonCardId = cardId, SummonCardClaimed = false };

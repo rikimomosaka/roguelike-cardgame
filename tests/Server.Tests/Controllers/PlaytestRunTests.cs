@@ -5,6 +5,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace RoguelikeCardGame.Server.Tests.Controllers;
@@ -74,6 +75,26 @@ public class PlaytestRunTests : IClassFixture<TempDataFactory>
         var current = await client.GetFromJsonAsync<JsonElement>("/api/v1/runs/current");
         Assert.Equal(deck.Count, current.GetProperty("run").GetProperty("deck").GetArrayLength());
         (await client.PostAsync("/api/v1/runs/playtest", null)).EnsureSuccessStatusCode();
+    }
+
+    [Fact]
+    public async Task Playtest_SummonDropPercent_MarksOnlyThePlaytestRun()
+    {
+        _factory.ResetData();
+        using var factory = _factory.WithWebHostBuilder(builder => builder
+            .UseSetting("Playtest:Enabled", "true")
+            .UseSetting("Playtest:AccountIds:0", "playtest-drop")
+            .UseSetting("Playtest:SummonDropPercent", "100"));
+        var client = await ClientForAsync(factory.CreateClient(), "playtest-drop");
+        var saves = factory.Services.GetRequiredService<RoguelikeCardGame.Server.Abstractions.ISaveRepository>();
+
+        // テストプレイで始めたランにだけ、サモンカードが必ず落ちる印が付く。
+        (await client.PostAsync("/api/v1/runs/playtest", null)).EnsureSuccessStatusCode();
+        Assert.Equal(100, (await saves.TryLoadAsync("playtest-drop", default))!.SummonDropPercentOverride);
+
+        // 同じサーバーでも、ふつうに始めたランには付かない。
+        (await client.PostAsync("/api/v1/runs/new?force=true", content: null)).EnsureSuccessStatusCode();
+        Assert.Null((await saves.TryLoadAsync("playtest-drop", default))!.SummonDropPercentOverride);
     }
 
     [Fact]

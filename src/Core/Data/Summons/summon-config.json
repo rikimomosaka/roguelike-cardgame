@@ -5,6 +5,10 @@
     "Elite": 5,
     "Boss": 2.5
   },
+  "minRarityByTier": {
+    "Elite": "Rare",
+    "Boss": "Epic"
+  },
   "rarityWeights": {
     "Common": 60,
     "Rare": 28,

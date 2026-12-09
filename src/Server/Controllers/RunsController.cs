@@ -154,6 +154,12 @@ public sealed class RunsController : ControllerBase
                 title: $"Playtest character '{_playtest.CharacterId}' was not found.");
 
         var (state, map) = await _runStart.StartAsync(accountId, _playtest.CharacterId, _playtest.ResolveDeck(_data), ct);
+        if (_playtest.SummonDropPercent is { } dropPercent)
+        {
+            // テストプレイのランにだけ、サモンカードが落ちる確率の置き換えを付ける。
+            state = state with { SummonDropPercentOverride = dropPercent };
+            await _saves.SaveAsync(accountId, state, ct);
+        }
         _sessions.Remove(accountId);
         return Ok(RunSnapshotDtoMapper.From(state, map, _data));
     }

@@ -77,6 +77,12 @@ public sealed record RunState(
     /// <summary>イベント等で得た、ラン中ずっと続く能力値の補正（戦闘開始時に適用）。</summary>
     public RunStatBonuses StatBonuses { get; init; } = RunStatBonuses.None;
 
+    /// <summary>
+    /// 確認用: このランでは、サモンカードが落ちる確率（%）をこの値にする（データの確率・敵ごとの上書きより先）。null はふつうのラン。
+    /// テストプレイで始めたランにだけ付く（サーバーの設定 <c>Playtest:SummonDropPercent</c>）。
+    /// </summary>
+    public double? SummonDropPercentOverride { get; init; }
+
     /// <summary>次の戦闘に持ち越す効果（戦闘開始時に適用し、戦闘終了ごとに残り回数を減らす）。</summary>
     public ImmutableArray<PendingBattleEffect> PendingBattleEffects { get; init; } =
         ImmutableArray<PendingBattleEffect>.Empty;

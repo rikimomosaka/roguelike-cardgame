@@ -33,6 +33,19 @@ public sealed record SummonConfig(
     ImmutableArray<SummonBonusDefinition> Bonuses,
     int MinCost = 0)
 {
+    /// <summary>
+    /// 強さの段階ごとの、落ちるサモンカードのレアリティの下限（強敵はレア以上・ボスはエピック以上。2026-12-10〜）。
+    /// 書いていない段階は下限なし。レアリティは、下限以上の物だけの重みで引く。
+    /// </summary>
+    public IReadOnlyDictionary<EnemyTier, CardRarity> MinRarityByTier { get; init; } =
+        new Dictionary<EnemyTier, CardRarity>();
+
+    /// <summary>
+    /// 確認用: 落ちる確率（%）をこの値に置き換える（段階ごとの値と、敵ごとの上書きの両方より先）。null なら置き換えない。
+    /// データには書かない。テストプレイのラン（<c>RunState.SummonDropPercentOverride</c>）の抽選の時だけ入る。
+    /// </summary>
+    public double? DropPercentOverride { get; init; }
+
     /// <summary>データを渡さなかった時: 何も落ちない。</summary>
     public static SummonConfig None { get; } = new(
         new Dictionary<EnemyTier, double>(),
@@ -117,7 +130,13 @@ public sealed record SummonConfig(
                 name => ParseEnum<CardRarity>(name, "costReductionPercentByRarity"), v => v.GetDouble()),
             bonusCounts,
             bonuses.ToImmutable(),
-            root.TryGetProperty("minCost", out var minCostEl) ? minCostEl.GetInt32() : 0);
+            root.TryGetProperty("minCost", out var minCostEl) ? minCostEl.GetInt32() : 0)
+        {
+            MinRarityByTier = root.TryGetProperty("minRarityByTier", out _)
+                ? ReadMap(root, "minRarityByTier", name => ParseEnum<EnemyTier>(name, "minRarityByTier"),
+                    v => ParseEnum<CardRarity>(v.GetString(), "minRarityByTier"))
+                : new Dictionary<EnemyTier, CardRarity>(),
+        };
     }
 
     private static Dictionary<TKey, TValue> ReadMap<TKey, TValue>(

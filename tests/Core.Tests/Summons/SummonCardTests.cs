@@ -269,6 +269,64 @@ public class SummonCardTests
     }
 
     [Fact]
+    public void Embedded_config_limits_elites_to_rare_and_bosses_to_epic()
+    {
+        var config = Catalog.Summons;
+
+        Assert.Equal(CardRarity.Rare, config.MinRarityByTier[EnemyTier.Elite]);
+        Assert.Equal(CardRarity.Epic, config.MinRarityByTier[EnemyTier.Boss]);
+        Assert.False(config.MinRarityByTier.ContainsKey(EnemyTier.Weak));
+        Assert.False(config.MinRarityByTier.ContainsKey(EnemyTier.Strong));
+    }
+
+    [Theory]
+    [InlineData(EnemyTier.Weak, CardRarity.Common)]
+    [InlineData(EnemyTier.Elite, CardRarity.Rare)]
+    [InlineData(EnemyTier.Boss, CardRarity.Epic)]
+    public void The_rarity_is_drawn_only_from_what_the_tier_allows(EnemyTier tier, CardRarity lowest)
+    {
+        // 落ちるかは 100% にして、レアリティは本物の重み（コモン 60・レア 28・エピック 10・レジェンダリー 2）で引く。
+        var catalog = Catalog with
+        {
+            Summons = Catalog.Summons with
+            {
+                DropPercentByTier = Enum.GetValues<EnemyTier>().ToDictionary(t => t, _ => 100.0),
+            },
+        };
+        string enemyId = catalog.Enemies.Values
+            .Where(enemy => enemy.Pool.Tier == tier && enemy.SummonDropPercent is null)
+            .Select(enemy => enemy.Id).OrderBy(id => id, StringComparer.Ordinal).First();
+        var seen = new HashSet<CardRarity>();
+
+        for (ulong seed = 1; seed <= 300; seed++)
+        {
+            string? id = SummonDropRoller.Roll(catalog, new[] { enemyId }, CardPoolClass.Striker, new SequentialRng(seed));
+            Assert.True(SummonCardId.TryParse(id!, out var spec));
+            seen.Add(spec.Rarity);
+        }
+
+        // 下限より下は出ない。下限そのものは出る（いちばん重いので）。
+        Assert.Equal(lowest, seen.Min());
+        Assert.True(seen.Count >= 2);
+    }
+
+    [Fact]
+    public void A_test_override_makes_every_enemy_drop()
+    {
+        var enemies = Catalog.Enemies.ToDictionary(pair => pair.Key, pair => pair.Value);
+        enemies["jaw_worm"] = enemies["jaw_worm"] with { SummonDropPercent = 0 };
+        var catalog = Catalog with
+        {
+            Enemies = enemies,
+            Summons = Config(0, CardRarity.Common) with { DropPercentOverride = 100 },
+        };
+
+        // 敵ごとの上書き（0%）よりも、確認用の上書きが先。
+        Assert.NotNull(SummonDropRoller.Roll(catalog, new[] { "jaw_worm" }, CardPoolClass.Striker, new SequentialRng(1UL)));
+        Assert.Null(Catalog.Summons.DropPercentOverride);
+    }
+
+    [Fact]
     public void An_enemy_can_override_its_drop_rate()
     {
         var enemies = Catalog.Enemies.ToDictionary(pair => pair.Key, pair => pair.Value);

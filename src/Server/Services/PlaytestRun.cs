@@ -19,6 +19,12 @@ namespace RoguelikeCardGame.Server.Services;
 /// </summary>
 public sealed record PlaytestRun(bool Enabled, string CharacterId, IReadOnlyList<string> Deck, IReadOnlyList<string> AccountIds)
 {
+    /// <summary>
+    /// テストプレイのランでサモンカードが落ちる確率（%）。設定 <c>Playtest:SummonDropPercent</c>。null（書かない）ならデータの確率のまま。
+    /// ふつうに始めたランには効かない。
+    /// </summary>
+    public double? SummonDropPercent { get; init; }
+
     public const string AnyAccount = "*";
 
     /// <summary>このアカウントがテストプレイを使えるか。</summary>
@@ -36,7 +42,10 @@ public sealed record PlaytestRun(bool Enabled, string CharacterId, IReadOnlyList
             Enabled: section.GetValue("Enabled", false),
             CharacterId: section.GetValue<string>("CharacterId") ?? "tutorial_tsukasa",
             Deck: deck.Length > 0 ? deck : new[] { CharacterToken, LegendaryToken },
-            AccountIds: section.GetSection("AccountIds").Get<string[]>() ?? Array.Empty<string>());
+            AccountIds: section.GetSection("AccountIds").Get<string[]>() ?? Array.Empty<string>())
+        {
+            SummonDropPercent = section.GetValue<double?>("SummonDropPercent"),
+        };
     }
 
     /// <summary>印を実際のカード ID に開く。知らないカード ID は飛ばす（古い設定で始められなくならないように）。</summary>

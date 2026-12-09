@@ -140,7 +140,8 @@ public static class SummonDropRoller
 {
     /// <summary>
     /// 倒した敵 1 体ごとに抽選し、当たった中からランダムに 1 枚だけ返す（当たりが無ければ null）。
-    /// レアリティ・コスト・追加効果は、落ちる時に決める。追加効果の候補は拾う人のクラスで変わる。
+    /// 抽選の順: ①その敵が落とすか → ②レアリティ → ③コスト → ④追加効果の数 → ⑤追加効果の中身（②〜⑤は <see cref="Create"/>）。
+    /// 追加効果の候補は拾う人のクラスで変わる。
     /// </summary>
     public static string? Roll(
         DataCatalog catalog, IEnumerable<string> defeatedEnemyIds, CardPoolClass pickerClass, IRng rng)
@@ -150,7 +151,8 @@ public static class SummonDropRoller
         foreach (var enemyId in defeatedEnemyIds)
         {
             if (!catalog.TryGetEnemy(enemyId, out var enemy)) continue;
-            double percent = enemy.SummonDropPercent
+            double percent = config.DropPercentOverride
+                ?? enemy.SummonDropPercent
                 ?? (config.DropPercentByTier.TryGetValue(enemy.Pool.Tier, out var byTier) ? byTier : 0);
             if (percent > 0 && rng.NextDouble() * 100.0 < percent)
                 hits.Add(enemy);
@@ -165,15 +167,21 @@ public static class SummonDropRoller
     public static string Create(DataCatalog catalog, EnemyDefinition source, CardPoolClass pickerClass, IRng rng)
     {
         var config = catalog.Summons;
+        // ② レアリティ: その敵の強さの段階で落とせる物（強敵はレア以上・ボスはエピック以上）だけの重みで引く。
+        var minRarity = config.MinRarityByTier.TryGetValue(source.Pool.Tier, out var floor) ? floor : CardRarity.Common;
         var rarity = PickWeighted(
-            config.RarityWeights.OrderBy(pair => pair.Key).Select(pair => (pair.Key, pair.Value)).ToList(),
-            rng, CardRarity.Common);
+            config.RarityWeights.Where(pair => pair.Key >= minRarity)
+                .OrderBy(pair => pair.Key).Select(pair => (pair.Key, pair.Value)).ToList(),
+            rng, minRarity);
 
+
+        // ③ コスト
         int cost = config.BaseCostByTier.TryGetValue(source.Pool.Tier, out int baseCost) ? baseCost : 1;
         double reduction = config.CostReductionPercentByRarity.TryGetValue(rarity, out double percent) ? percent : 0;
         if (reduction > 0 && rng.NextDouble() * 100.0 < reduction) cost--;
         cost = Math.Max(config.MinCost, cost);
 
+        // ④ 追加効果の数 → ⑤ 中身
         var (min, max) = config.BonusCountByRarity.TryGetValue(rarity, out var range) ? range : (0, 0);
         int count = max > min ? rng.NextInt(min, max + 1) : min;
         var pool = config.Bonuses
