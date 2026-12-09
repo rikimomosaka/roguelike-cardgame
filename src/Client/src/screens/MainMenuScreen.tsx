@@ -202,9 +202,9 @@ export function MainMenuScreen({
 
       <div className="main-menu__center">
         <div className="main-menu__title-block">
-          <div className="main-menu__ornament-top" aria-hidden="true">✦ ✦ ✦</div>
-          <h1 className="main-menu__title">ROGUELIKE</h1>
-          <div className="main-menu__subtitle">CARD GAME</div>
+          <h1 className="main-menu__title">
+            <img className="main-menu__logo" src="/assets/ui/title/logo.png" alt="The Karmic Spiral" draggable={false} />
+          </h1>
         </div>
 
         <div className="main-menu__divider" aria-hidden="true" />

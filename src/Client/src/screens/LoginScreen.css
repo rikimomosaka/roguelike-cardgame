@@ -61,32 +61,21 @@
   gap: 6px;
 }
 
-.login-screen__ornament-top {
-  color: var(--gold-deep);
-  font-size: var(--fs-sm);
-  letter-spacing: 12px;
-  line-height: 1;
-}
-
+/* タイトルロゴ（メインメニューと同じ絵）。 */
 .login-screen__title {
-  font-family: 'Cinzel', serif;
-  font-weight: 900;
-  font-size: var(--fs-hero);
-  letter-spacing: 14px;
-  line-height: 1;
-  color: var(--gold-soft);
-  text-shadow: 0 0 20px rgba(232, 200, 122, 0.45), 0 2px 0 #000;
-  padding-left: 14px;
   margin: 0;
+  line-height: 0;
 }
 
-.login-screen__subtitle {
-  font-family: 'Cinzel', serif;
-  font-weight: 500;
-  font-size: var(--fs-sm);
-  letter-spacing: 14px;
-  color: var(--gold-deep);
-  padding-left: 14px;
+.login-screen__logo {
+  display: block;
+  width: 400px;
+  height: auto;
+  filter: drop-shadow(0 0 14px rgba(150, 170, 255, 0.35)) drop-shadow(0 4px 0 rgba(0, 0, 0, 0.6));
+  /* ドット絵ではないので、縮めた時はなめらかに（ほかの絵は pixelated）。 */
+  image-rendering: auto;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .login-screen__divider {

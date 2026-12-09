@@ -114,32 +114,22 @@
 .main-menu__divider { animation-delay: 80ms; }
 .main-menu__buttons { animation-delay: 150ms; }
 
-.main-menu__ornament-top {
-  color: var(--gold-deep);
-  font-size: var(--fs-md);
-  letter-spacing: 14px;
-  line-height: 1;
-}
-
+/* タイトルロゴ（The Karmic Spiral。絵は public/assets/ui/title/logo.png、作り方は tools/art-pipeline/key-logo.mjs）。 */
 .main-menu__title {
-  font-family: 'Cinzel', serif;
-  font-weight: 900;
-  font-size: 68px;
-  letter-spacing: 16px;
-  line-height: 1;
-  color: var(--gold-soft);
-  text-shadow: 0 0 24px rgba(232, 200, 122, 0.5), 0 3px 0 #000;
-  padding-left: 16px;
   margin: 0;
+  line-height: 0;
 }
 
-.main-menu__subtitle {
-  font-family: 'Cinzel', serif;
-  font-weight: 500;
-  font-size: var(--fs-lg);
-  letter-spacing: 16px;
-  color: var(--gold-deep);
-  padding-left: 16px;
+.main-menu__logo {
+  display: block;
+  width: 440px;
+  height: auto;
+  /* 黒いフチが暗い背景に沈まないよう、外側に薄い光を置く。 */
+  filter: drop-shadow(0 0 14px rgba(150, 170, 255, 0.35)) drop-shadow(0 4px 0 rgba(0, 0, 0, 0.6));
+  /* ドット絵ではないので、縮めた時はなめらかに（ほかの絵は pixelated）。 */
+  image-rendering: auto;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .main-menu__divider {

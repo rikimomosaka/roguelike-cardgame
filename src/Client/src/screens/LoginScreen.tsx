@@ -81,9 +81,9 @@ export function LoginScreen({ onLoggedIn }: Props) {
 
       <div className="login-screen__content">
         <div className="login-screen__title-block">
-          <div className="login-screen__ornament-top" aria-hidden="true">✦ ✦ ✦</div>
-          <h1 className="login-screen__title">ROGUELIKE</h1>
-          <div className="login-screen__subtitle">CARD GAME</div>
+          <h1 className="login-screen__title">
+            <img className="login-screen__logo" src="/assets/ui/title/logo.png" alt="The Karmic Spiral" draggable={false} />
+          </h1>
         </div>
 
         <div className="login-screen__divider" aria-hidden="true" />
