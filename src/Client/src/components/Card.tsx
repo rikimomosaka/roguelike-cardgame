@@ -12,6 +12,7 @@ import { AmbientScene } from './ambient/AmbientScene'
 import { legendaryCardScene } from './ambient/legendaryCardScenes'
 import {
   isEnemyCardId, isSharedBasicCardId, OwnerCardArt, ownerArtTone, useBasicCardFrameClass, useCardArtHero, useCardArtOwner,
+  type SummonArtTone,
 } from './CardArtOwner'
 import './Card.css'
 
@@ -36,6 +37,10 @@ const FRAME_AFFILIATION_LABELS: Readonly<Record<CardFrameAffiliation, string>> =
   universal: 'Universal',
   curse: 'Curse',
   enemy: 'Enemy',
+}
+
+const SUMMON_ART_TONES: Readonly<Partial<Record<CardRarity, SummonArtTone>>> = {
+  c: 'summon-c', r: 'summon-r', e: 'summon-e', l: 'summon-l',
 }
 
 function resolveFrameAffiliation(
@@ -142,9 +147,22 @@ export function Card({
   const artSrc = cardArt(cardId, useCardArtHero())
   // 敵カードで専用のイラストが無い時は、持ち主の敵のドット絵を色付きの背景で出す。
   const artOwner = useCardArtOwner()
-  const ownerArt = !art && !artSrc && artOwner && isEnemyCardId(cardId)
-    ? <OwnerCardArt owner={artOwner} tone={ownerArtTone(type, description)} />
-    : null
+  // サモンカードは、呼ぶ相手のドット絵を、レアリティごとの背景の上に出す（敵は味方の向きに反転）。
+  const summonInfo = useCardCatalog().catalog?.[cardId ?? '']?.summon
+  const summonTone = SUMMON_ART_TONES[rarity] ?? 'summon-c'
+  const ownerArt = art || artSrc
+    ? null
+    : summonInfo
+      ? (
+          <OwnerCardArt
+            owner={{ kind: summonInfo.isEnemy ? 'enemies' : 'units', imageId: summonInfo.imageId }}
+            tone={summonTone}
+            mirrored={summonInfo.isEnemy}
+          />
+        )
+      : artOwner && isEnemyCardId(cardId)
+        ? <OwnerCardArt owner={artOwner} tone={ownerArtTone(type, description)} />
+        : null
   const comboAuraActive = comboRingHighlighted ?? comboContinues ?? comboReductionEligible
   const classes = [
     'card',

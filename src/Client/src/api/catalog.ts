@@ -1,4 +1,7 @@
 import { apiRequest } from './client'
+import {
+  EMPTY_SUMMON_CATALOG, withSummonCards, type SummonCardCatalog, type SummonCardInfo,
+} from './summonCards'
 import type {
   CharacterCatalogEntryDto,
   EnemyCatalogEntryDto,
@@ -27,6 +30,8 @@ export type CardCatalogEntry = {
   permanent?: boolean
   /** 管理番号（例 SXWCA01）。 */
   code?: string | null
+  /** サモンカードだけ: 呼ぶ相手（絵と HP の表示に使う）。 */
+  summon?: SummonCardInfo
 }
 
 export type CharacterClass = 'Striker' | 'Guardian' | 'Tactician' | 'Enhancer'
@@ -50,9 +55,23 @@ export type PotionCatalog = Record<string, PotionCatalogEntry>
 let cardCache: Promise<CardCatalog> | null = null
 let potionCache: Promise<PotionCatalog> | null = null
 
+/** サモンカードを組み立てる材料。取れなかった時は空（サモンカードが名前の無いカードになるだけで、ほかは動く）。 */
+function getSummonCardCatalog(): Promise<SummonCardCatalog> {
+  return apiRequest<SummonCardCatalog>('GET', '/catalog/summon-cards')
+    .then(meta => (meta && meta.sources && meta.bonuses ? meta : EMPTY_SUMMON_CATALOG))
+    .catch(() => EMPTY_SUMMON_CATALOG)
+}
+
+/**
+ * カードの一覧。サモンカード（中身を ID に持つカード。api/summonCards.ts）は一覧には並ばないが、
+ * ID で引けばその場で 1 枚にして返す。
+ */
 export function getCardCatalog(): Promise<CardCatalog> {
   if (cardCache === null) {
-    cardCache = apiRequest<CardCatalog>('GET', '/catalog/cards').catch((err) => {
+    cardCache = Promise.all([
+      apiRequest<CardCatalog>('GET', '/catalog/cards'),
+      getSummonCardCatalog(),
+    ]).then(([cards, summons]) => withSummonCards(cards, summons)).catch((err) => {
       cardCache = null
       throw err
     })

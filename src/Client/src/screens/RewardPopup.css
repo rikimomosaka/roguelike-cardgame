@@ -95,6 +95,7 @@
 .rw-row--potion .rw-tile__icon { color: var(--rarity-r); border-color: var(--rarity-r-border); }
 .rw-row--relic  .rw-tile__icon { color: var(--rarity-c); border-color: var(--border-light); }
 .rw-row--card   .rw-tile__icon { color: #ff9a8a; border-color: #8a3a2a; }
+.rw-row--summon .rw-tile__icon { color: #9fe0c0; border-color: #2f7a5a; }
 
 /* ---------- CTA chip (::after) ---------- */
 .rw-tile::after {

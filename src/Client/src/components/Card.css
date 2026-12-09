@@ -625,6 +625,13 @@
 .card-owner-art--attack { background: radial-gradient(ellipse at 50% 60%, #9a2a22 0%, #4a0e0e 60%, #22060a 100%); }
 .card-owner-art--defense { background: radial-gradient(ellipse at 50% 60%, #2a5a9a 0%, #0f2550 60%, #070f24 100%); }
 .card-owner-art--other { background: radial-gradient(ellipse at 50% 60%, #5a2a7a 0%, #2a1040 60%, #12071c 100%); }
+/* サモンカード: レアリティごとに背景だけが違う（コモン = 灰緑、レア = 青、エピック = 紫、レジェンダリー = 金）。 */
+.card-owner-art--summon-c { background: radial-gradient(ellipse at 50% 62%, #6f8a7a 0%, #33463e 58%, #141d1a 100%); }
+.card-owner-art--summon-r { background: radial-gradient(ellipse at 50% 62%, #4f8fd8 0%, #1c3f7a 58%, #0a1730 100%); }
+.card-owner-art--summon-e { background: radial-gradient(ellipse at 50% 62%, #a45fe0 0%, #4a1f80 58%, #1a0a30 100%); }
+.card-owner-art--summon-l { background: radial-gradient(ellipse at 50% 62%, #ffd66a 0%, #a8641a 56%, #3a1c06 100%); }
+/* 味方として呼ぶ敵は、敵の時と逆を向く。 */
+.card__art-content > .card-owner-art--mirrored > img { scale: -1 1; }
 .card__art-content > .card-owner-art > img {
   position: absolute;
   width: var(--owner-size);

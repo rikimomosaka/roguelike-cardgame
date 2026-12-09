@@ -35,8 +35,8 @@ test('the playtest run starts with every legendary card, and playing one shows t
   }
   await expect(page.locator('.battle-screen')).toBeVisible()
   await waitForPlayerInput(page)
-  // つかさの初期デッキ 16 枚 + レジェンダリー 8 枚。
-  expect(start.state.hand.length + start.state.drawPile.length + start.state.discardPile.length).toBe(24)
+  // つかさの初期デッキ 16 枚 + レジェンダリー 8 枚 + サモンカード 3 枚。
+  expect(start.state.hand.length + start.state.drawPile.length + start.state.discardPile.length).toBe(27)
 
   // レジェンダリーが手札に来て使えるターンまで進める。
   const legendary = page.locator('.hand > .card.card--legendary.is-playable:not(.is-playing-hidden):not(.is-leaving)')

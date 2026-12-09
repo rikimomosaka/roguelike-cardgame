@@ -138,6 +138,10 @@ export function toCharacterDemo(
   const unitDef = !isHero && actor.side === 'Ally'
     ? catalogs.units?.[actor.definitionId]
     : undefined
+  // サモンカードで呼んだ敵: 味方の側にいるが、定義は敵の物。敵の絵を左右反転して出す。
+  const summonedEnemyDef = !isHero && actor.side === 'Ally' && !unitDef
+    ? catalogs.enemies?.[actor.definitionId]
+    : undefined
   const characterDef = isHero
     ? catalogs.characters?.[characterId ?? HERO_CHARACTER_ID]
       ?? catalogs.characters?.[HERO_CHARACTER_ID]
@@ -145,10 +149,10 @@ export function toCharacterDemo(
 
   const name = isHero
     ? accountId
-    : enemyDef?.name ?? unitDef?.name ?? actor.definitionId
+    : enemyDef?.name ?? unitDef?.name ?? summonedEnemyDef?.name ?? actor.definitionId
   const sprite = isHero
     ? HERO_FALLBACK.imageId
-    : enemyDef?.imageId ?? unitDef?.imageId ?? '?'
+    : enemyDef?.imageId ?? unitDef?.imageId ?? summonedEnemyDef?.imageId ?? '?'
   const desc = isHero ? HERO_FALLBACK.description : ''
 
   const spriteKind: CharacterDemo['spriteKind'] = isHero
@@ -167,12 +171,13 @@ export function toCharacterDemo(
     characterId,
     imageId: isHero ? undefined : sprite,
     side: actor.side,
+    kind: summonedEnemyDef ? 'enemies' : undefined,
   })
   const image = visual?.image
   const animations: CharacterDemo['animations'] = visual?.animations
   const heightTier = isHero
     ? characterDef?.heightTier ?? 5
-    : enemyDef?.heightTier ?? unitDef?.heightTier ?? 5
+    : enemyDef?.heightTier ?? unitDef?.heightTier ?? summonedEnemyDef?.heightTier ?? 5
 
   return {
     occupied: true,
@@ -181,6 +186,7 @@ export function toCharacterDemo(
     desc,
     sprite,
     spriteKind,
+    mirrored: summonedEnemyDef ? true : undefined,
     image,
     animations,
     heightTier,

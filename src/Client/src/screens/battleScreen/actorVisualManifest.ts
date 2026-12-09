@@ -189,18 +189,21 @@ export function resolveActorVisual({
   characterId,
   imageId,
   side,
+  kind: kindOverride,
 }: {
   isHero: boolean
   characterId?: string
   imageId?: string
   side: 'Ally' | 'Enemy'
+  /** 絵の置き場を決め打ちする（サモンカードで呼んだ敵は、味方でも敵の絵）。 */
+  kind?: ActorKind
 }): ActorVisual | undefined {
   if (isHero) {
     return heroVisual(isHeroId(characterId) ? characterId : 'default')
   }
 
   if (!imageId) return undefined
-  const kind: ActorKind = side === 'Ally' ? 'units' : 'enemies'
+  const kind: ActorKind = kindOverride ?? (side === 'Ally' ? 'units' : 'enemies')
   return {
     image: actorSheet(kind, imageId),
     stage: stageFor(kind, imageId),

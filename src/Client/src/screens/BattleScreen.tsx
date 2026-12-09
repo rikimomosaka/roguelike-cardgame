@@ -331,6 +331,8 @@ export type CharacterDemo = {
   desc: string
   sprite: string
   spriteKind: SpriteKind
+  /** 絵を左右反転して出す（サモンカードで呼んだ敵。味方の向きにする）。 */
+  mirrored?: boolean
   /** PNG 等の立ち絵 URL。指定時は text sprite ではなく <img> で描画する。 */
   image?: string
   /** Motion-specific sheets. `image` remains the static loading/error fallback. */
@@ -1562,7 +1564,7 @@ function Slot({
           --tier-height CSS 変数で高さを段階制御 (1〜10)。 */}
       {activeAnimation || char.image ? (
         <div
-          className={`sprite sprite--image sprite--${char.spriteKind}${char.stage ? ' sprite--stage' : ''}`}
+          className={`sprite sprite--image sprite--${char.spriteKind}${char.stage ? ' sprite--stage' : ''}${char.mirrored ? ' sprite--mirrored' : ''}`}
           // 静・休眠で止まる時は、コマの無いキャラ（敵・召喚）も揺らさない（still は待機の揺れの対象外）。
           data-motion={activeAnimation?.motion ?? (isStill ? 'still' : 'idle')}
           {...(char.stage ? {} : {

@@ -49,6 +49,12 @@ export default defineConfig({
         // カードのテストプレイ（開発用の入口）を E2E でも使えるようにする（既定は無効）。
         Playtest__Enabled: 'true',
         Playtest__AccountIds__0: '*',
+        // デッキ: つかさの初期デッキ + レジェンダリー全部 + サモンカード 3 枚（開発サーバーの設定と同じ）。
+        Playtest__Deck__0: '@character',
+        Playtest__Deck__1: '@legendary',
+        Playtest__Deck__2: 'summon.jaw_worm.r2.c1.hf.own_strength_1',
+        Playtest__Deck__3: 'summon.wisp.r1.c1.hf',
+        Playtest__Deck__4: 'summon.slime_king.r4.c2.hf.own_strength_3+draw_1',
         // 本番の設定はストライカーだけ遊べる（ほかは準備中）。E2E は全クラスの戦闘を確かめるので全部開ける。
         Characters__PlayableClasses__0: 'Striker',
         Characters__PlayableClasses__1: 'Guardian',

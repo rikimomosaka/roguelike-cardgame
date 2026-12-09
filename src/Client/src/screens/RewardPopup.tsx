@@ -26,6 +26,8 @@ type Props = {
   onDiscardPotion: (slotIndex: number) => Promise<void>
   onClaimRelic: () => Promise<void>
   onRerollCard?: () => Promise<void>  // Phase 10.6.B T7: relic 所持時のみ提供される
+  /** サモンカード（倒した敵が落とした物）を受け取る。 */
+  onClaimSummonCard?: () => Promise<void>
 }
 
 export function RewardPopup(p: Props) {
@@ -60,6 +62,23 @@ export function RewardPopup(p: Props) {
     [r.potionId, potionCatalog],
   )
   const potionTip = useTooltipTarget(potionTooltipContent)
+  // サモンカード: カーソルを合わせると、カードそのものを出す。
+  const summonCardId = r.summonCardId ?? null
+  const summonClaimed = r.summonCardClaimed ?? true
+  const summonTooltipContent = useMemo<TooltipContent | null>(
+    () => {
+      if (!summonCardId) return null
+      const entry = cardCatalog?.[summonCardId]
+      return {
+        name: entry?.name ?? summonCardId,
+        rarity: entry !== undefined ? rarityCodeFromNumber(entry.rarity) : undefined,
+        desc: entry?.description ?? '',
+        card: summonCardId,
+      }
+    },
+    [summonCardId, cardCatalog],
+  )
+  const summonTip = useTooltipTarget(summonTooltipContent)
 
   async function runAction(key: string, action: () => void | Promise<void>): Promise<boolean> {
     if (pending !== null) return false
@@ -232,6 +251,22 @@ export function RewardPopup(p: Props) {
                 {r.relicClaimed ? '✓' : <img src={relicIcon(r.relicId)} alt="" draggable={false} />}
               </span>
               レリック: {relicNames[r.relicId] ?? r.relicId}
+            </button>
+          </li>
+        )}
+        {summonCardId && (
+          <li className={`rw-row rw-row--summon${summonClaimed ? ' is-claimed' : ''}${justClaimed === 'summon' ? ' is-claimed-now' : ''}`}>
+            <button
+              type="button"
+              className="rw-tile"
+              disabled={summonClaimed || pending !== null || p.onClaimSummonCard === undefined}
+              onClick={() => { if (p.onClaimSummonCard) void runAction('summon', p.onClaimSummonCard) }}
+              {...summonTip}
+            >
+              <span className="rw-tile__icon" aria-hidden="true">
+                {summonClaimed ? '✓' : <img src={systemIcon('reward')} alt="" draggable={false} />}
+              </span>
+              サモンカード: {cardLabel(summonCardId)}
             </button>
           </li>
         )}

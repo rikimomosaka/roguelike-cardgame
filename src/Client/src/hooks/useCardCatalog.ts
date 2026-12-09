@@ -6,6 +6,7 @@ import {
   type CardCatalog,
   type PotionCatalog,
 } from '../api/catalog'
+import { cardNamesOf } from '../api/summonCards'
 
 export type CardNameMap = Record<string, string>
 export type PotionNameMap = Record<string, string>
@@ -34,12 +35,8 @@ export function useCardCatalog(): { names: CardNameMap; catalog: CardCatalog | n
     }
   }, [])
 
-  const names: CardNameMap = {}
-  if (catalog) {
-    for (const [id, entry] of Object.entries(catalog)) {
-      names[id] = entry.displayName ?? entry.name
-    }
-  }
+  // サモンカード（一覧に並ばないカード）の名前も、ID で引ける。
+  const names: CardNameMap = cardNamesOf(catalog)
 
   return { names, catalog }
 }

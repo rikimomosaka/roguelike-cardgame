@@ -129,6 +129,9 @@ export type RewardStateDto = {
   isBossReward: boolean
   rerollUsed: boolean       // Phase 10.6.B T7
   rerollAvailable: boolean  // Phase 10.6.B T7: server-derived capability flag
+  /** サモンカード（倒した敵が落とした物。別枠）。落ちなかった時は null。古いサーバーでは無い。 */
+  summonCardId?: string | null
+  summonCardClaimed?: boolean
 }
 
 export type ActStartRelicChoiceDto = {

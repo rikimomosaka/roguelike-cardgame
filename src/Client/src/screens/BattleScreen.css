@@ -1380,6 +1380,8 @@ html[data-flash='off'] .battle__slot.is-blocked::before {
 }
 
 .sprite--hero  { font-size: 95px;  color: var(--state-block); }
+/* サモンカードで呼んだ敵は、味方の向きに左右反転する（動きの transform とは別に効く scale を使う）。 */
+.sprite.sprite--image.sprite--mirrored img { scale: -1 1; }
 .sprite--ally  { font-size: 80px;  color: var(--state-heal-soft); }
 .sprite--enemy { font-size: 95px;  color: var(--state-danger-soft); }
 .sprite--elite {

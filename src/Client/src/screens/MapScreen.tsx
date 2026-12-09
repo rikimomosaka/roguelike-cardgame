@@ -46,6 +46,7 @@ import {
   claimGold,
   claimPotion,
   claimRelic,
+  claimSummonCard,
   discardPotion,
   pickCard,
   proceedReward,
@@ -950,6 +951,13 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     await refresh()
   }
 
+  async function handleClaimSummonCard() {
+    if (!accountId) return
+    await claimSummonCard(accountId)
+    void playSe(selectSe('reward', `summon:${snap.run.currentNodeId}`))
+    await refresh()
+  }
+
   async function handleRerollCard() {
     if (!accountId) return
     const next = await rerollCardChoices(accountId)
@@ -1592,6 +1600,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
             onDiscardPotion={handleDiscardPotion}
             onClaimRelic={handleClaimRelic}
             onRerollCard={handleRerollCard}
+            onClaimSummonCard={handleClaimSummonCard}
           />
         )}
 
