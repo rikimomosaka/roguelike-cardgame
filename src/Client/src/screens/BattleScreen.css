@@ -1844,8 +1844,9 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
 
 /* ================= Energy orb ================= */
 .energy {
-  /* 36×36 の絵を ×2（2026-12-02 に 32→36 へ少し大きくした。中心の位置は前と同じ）。 */
-  position: absolute; left: 36px; bottom: 136px;
+  /* 36×36 の絵を ×2（2026-12-02 に 32→36 へ少し大きくした）。
+     山札のすぐ右、同じ高さに置く（2026-12-09〜。前は山札の上にあり、味方の表示にかぶることがあった）。 */
+  position: absolute; left: 104px; bottom: 26px;
   z-index: var(--z-hud);
   width: 72px; height: 72px;
   display: flex; align-items: center; justify-content: center;
