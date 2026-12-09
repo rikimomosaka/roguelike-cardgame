@@ -10,7 +10,7 @@ import { Popup } from '../components/Popup'
 import { rarityCodeFromNumber } from '../components/rarity'
 import { usePresentationSettings } from '../presentation'
 import {
-  applyDelayMs, buildSummonReveal, holdAfterApplyMs, REVEAL_CARD_PARTS, REVEAL_RARITY_LABELS, revealHeat, rollDurationMs,
+  applyDelayMs, buildSummonReveal, flyTokenOf, holdAfterApplyMs, REVEAL_CARD_PARTS, REVEAL_RARITY_LABELS, revealHeat, rollDurationMs,
   type RevealLuck, type SummonRevealStep,
 } from './summonReveal'
 import './SummonRevealModal.css'
@@ -84,7 +84,7 @@ function RowValue({ step }: { step: SummonRevealStep }) {
  * 落ちたサモンカードを、くじを引くように 1 項目ずつ見せる窓（画面いっぱい）。
  * 誰が落としたか → レアリティ → コスト → 追加効果（上から）の順に決まる。
  * 1 項目は「回る → 行が決まる → 結果がカードのその部分へ飛んで入る → その部分が光の中から現れる」で、運がよい結果ほど派手に出す。
- * カードは最初、枠と空のコストの台だけ。落とした敵で絵と文の 1 行目、レアリティで名前と絵の背景、コストで数字、
+ * カードは最初、枠と空のコストの台だけ。落とした敵で絵・白い名前・文の 1 行目、レアリティで名前の色と絵の背景、コストで数字、
  * 追加効果で文の続きの行が入る（決まった所を線で囲むことはしない）。
  * 全部が出そろってから、入手するか見送るかを選ぶ（当たりかどうかの判定は出さない。決めるのはプレイヤー）。
  */
@@ -143,14 +143,22 @@ export function SummonRevealModal(p: Props) {
     const a = from.getBoundingClientRect()
     const b = to.getBoundingClientRect()
     const token = document.createElement('span')
+    const kind = flyTokenOf(step)
     token.className = 'summon-reveal__fly'
     token.dataset.luck = String(step.luck)
-    token.textContent = from.textContent
+    if (kind.kind === 'orb') {
+      // レアリティ: 字は行に残し、色だけが玉になって名前へ飛ぶ。
+      token.classList.add('summon-reveal__fly--orb')
+      token.dataset.rarity = rarityCodeFromNumber(kind.rarity)
+    } else {
+      token.textContent = from.textContent
+    }
     token.style.left = `${(a.left - stageBox.left) / scale}px`
     token.style.top = `${(a.top - stageBox.top) / scale}px`
     stage.append(token)
-    const dx = ((b.left + b.width / 2) - (a.left + a.width / 2)) / scale
-    const dy = ((b.top + b.height / 2) - (a.top + a.height / 2)) / scale
+    const t = token.getBoundingClientRect()
+    const dx = ((b.left + b.width / 2) - (t.left + t.width / 2)) / scale
+    const dy = ((b.top + b.height / 2) - (t.top + t.height / 2)) / scale
     const animation = token.animate([
       { transform: 'translate(0, 0) scale(1)', opacity: 1, offset: 0 },
       { transform: `translate(${dx * 0.15}px, ${dy * 0.15 - 26}px) scale(1.35)`, opacity: 1, offset: 0.3 },
@@ -256,7 +264,7 @@ export function SummonRevealModal(p: Props) {
             <div className="summon-reveal__card-face">
               <Card
                 cardId={p.cardId}
-                name={rarityShown && source ? source.name : ''}
+                name={sourceShown && source ? source.name : ''}
                 cost={costShown && spec ? Math.max(0, spec.cost) : ''}
                 type="unit"
                 rarity={rarityCode}
@@ -277,7 +285,7 @@ export function SummonRevealModal(p: Props) {
                 className="summon-reveal__glint"
                 data-part={part}
                 data-luck={appliedStep.luck}
-                data-line={part === 'desc' ? Math.min(4, shownBonusTexts.length + 1) : undefined}
+                data-rarity={appliedStep.kind === 'rarity' ? rarityCode : undefined}
                 aria-hidden="true"
               />
             ))}

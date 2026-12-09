@@ -47,10 +47,11 @@ test('the drop is decided one item at a time, and the choice comes only at the e
       // カードに入ると、その部分が光る。
       await expect(dialog.getByTestId('summon-reveal-card')).toHaveAttribute('data-applied', '1')
       await expect(dialog.getByTestId('summon-reveal-card')).toHaveAttribute('data-flash', 'source')
-      // 落とした敵で入るのは、絵と文の 1 行目だけ（名前・背景・コストはまだ）。
+      // 落とした敵で入るのは、絵・白い名前・文の 1 行目（背景・名前の色・コストはまだ）。
       await expect(card.locator('.card-owner-art')).toHaveAttribute('data-owner', 'slime_king')
       await expect(card.locator('.card__desc')).toContainText('召喚')
-      await expect(card.locator('.card__name')).toHaveText('')
+      await expect(card.locator('.card__name')).toHaveText('キング・スライム')
+      await expect(card.locator('.card')).toHaveClass(/card--rarity-c/)
       await expect(card.locator('.summon-reveal-art-bg')).toHaveCount(0)
       await expect(card.locator('.card__cost-n')).toHaveText('')
       await page.waitForTimeout(250)
@@ -62,6 +63,7 @@ test('the drop is decided one item at a time, and the choice comes only at the e
 
   // 出そろうと、カードは全部入っている。決まった所を線で囲む部品は無い。
   await expect(card.locator('.card__name')).toHaveText('キング・スライム')
+  await expect(card.locator('.card')).toHaveClass(/card--rarity-l/)
   await expect(card.locator('.summon-reveal-art-bg')).toHaveAttribute('data-rarity', 'l')
   await expect(card.locator('.card__cost-n')).toHaveText('2')
   await expect(dialog.locator('.summon-reveal__mark, .summon-reveal__ring, .summon-reveal__sealed')).toHaveCount(0)
@@ -102,4 +104,51 @@ test('a plain drop stays quiet, and pressing the stage fast-forwards', async ({ 
   await page.screenshot({ path: 'test-results/summon-reveal-done-plain.png' })
   await dialog.getByRole('button', { name: '入手する' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-summon-reveal-choice', 'take')
+})
+
+test('the reward row stands out before the reveal and takes the rarity colour after it', async ({ page }) => {
+  await page.goto('/')
+  await createAccountAndOpenMenu(page, 'reveal-row-e2e')
+  const cardId = 'summon.jaw_worm.r3.c1.hf.own_strength_1'
+  await page.evaluate(async id => {
+    const load = (path: string) => import(path)
+    const fixture = await load('/e2e/summon-reveal.fixture.tsx')
+    await fixture.mountSummonRewardFixture(id)
+  }, cardId)
+  await expect(page.locator('html')).toHaveAttribute('data-summon-reward-ready', cardId)
+  const reward = page.getByRole('dialog', { name: '報酬' })
+  const row = reward.locator('.rw-row--summon')
+
+  // 決まる前: サモンカード用のアイコン・「サモンカード」とだけ・レアリティの色は無い。
+  await expect(row.locator('[data-icon="summon-card"]')).toBeVisible()
+  await expect(row.locator('img')).toHaveCount(0)
+  await expect(row).not.toHaveAttribute('data-rarity', /./)
+  await expect(row.locator('.rw-tile')).toHaveText('サモンカード')
+  const before = await row.locator('.rw-tile').evaluate(el => getComputedStyle(el).borderTopColor)
+  await page.waitForTimeout(400)
+  await page.screenshot({ path: 'test-results/summon-reward-row-before.png' })
+
+  // レアリティが決まる時、行からは字ではなく色の玉が飛ぶ。
+  await row.locator('.rw-tile').click()
+  const dialog = page.getByRole('dialog', { name: 'サモンカード' })
+  const skip = dialog.getByRole('button', { name: '演出を進める' })
+  await skip.click()
+  await skip.click()
+  await skip.click()
+  const orb = dialog.locator('.summon-reveal__fly--orb')
+  await expect(orb).toHaveCount(1)
+  await expect(orb).toHaveAttribute('data-rarity', 'e')
+  await expect(orb).toHaveText('')
+  await page.screenshot({ path: 'test-results/summon-reveal-rarity-orb.png' })
+  for (let i = 0; i < 20 && await skip.count() > 0; i++) await skip.click().catch(() => {})
+  await dialog.getByRole('button', { name: '見送る' }).click()
+
+  // 決まった後: 名前が付き、エピックの色になる。
+  await expect(row).toHaveAttribute('data-rarity', 'e')
+  await expect(row.locator('.rw-tile')).toContainText('ジョウ・ワーム')
+  const after = await row.locator('.rw-tile').evaluate(el => getComputedStyle(el).borderTopColor)
+  expect(after).not.toBe(before)
+  expect(after).toBe('rgb(208, 139, 255)')
+  await page.waitForTimeout(300)
+  await page.screenshot({ path: 'test-results/summon-reward-row-after.png' })
 })

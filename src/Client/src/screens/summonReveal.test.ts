@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SummonCardCatalog } from '../api/summonCards'
-import { buildSummonReveal, revealHeat, rollDurationMs } from './summonReveal'
+import { buildSummonReveal, flyTokenOf, REVEAL_CARD_PARTS, revealHeat, rollDurationMs } from './summonReveal'
 
 const meta: SummonCardCatalog = {
   sources: {
@@ -48,6 +48,19 @@ describe('buildSummonReveal', () => {
   it('skips a bonus the config no longer has', () => {
     const steps = buildSummonReveal('summon.jaw_worm.r2.c1.hf.removed_bonus', meta)!
     expect(steps.map(step => step.kind)).toEqual(['source', 'rarity', 'cost', 'noBonus'])
+  })
+})
+
+describe('what flies into the card', () => {
+  it('the name comes with who dropped it; rarity only brings its colour to the name', () => {
+    const steps = buildSummonReveal('summon.slime_king.r4.c2.hf.own_strength_1', meta)!
+
+    expect(REVEAL_CARD_PARTS.source).toContain('name')
+    expect(REVEAL_CARD_PARTS.rarity[0]).toBe('name')
+    // レアリティは「レジェンダリー」の字ではなく、色の玉が名前へ飛ぶ。
+    expect(flyTokenOf(steps[1])).toEqual({ kind: 'orb', rarity: 4 })
+    expect(flyTokenOf(steps[0])).toEqual({ kind: 'text' })
+    expect(flyTokenOf(steps[2])).toEqual({ kind: 'text' })
   })
 })
 

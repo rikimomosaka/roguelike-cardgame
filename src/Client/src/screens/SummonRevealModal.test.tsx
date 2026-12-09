@@ -126,19 +126,22 @@ describe('SummonRevealModal', () => {
     expect(text('.card__cost-n')).toBe('')
     expect(text('.card__desc')).toBe('')
 
-    // 落とした敵: 絵（背景なし）と、文の 1 行目。名前はまだ。
+    // 落とした敵: 絵（背景なし）・白い名前・文の 1 行目。
     settleOne()
     expect(part('.card-owner-art')).not.toBeNull()
     expect(part('.card-owner-art')!.getAttribute('data-owner')).toBe('slime_king')
     expect(part('.summon-reveal-art-bg')).toBeNull()
     expect(text('.card__desc')).toContain('召喚(200/200)')
     expect(text('.card__desc')).not.toContain('攻勢')
-    expect(text('.card__name')).toBe('')
+    expect(text('.card__name')).toBe('スライムキング')
+    // 名前はレアリティが決まるまで白（コモンの色）。
+    expect(part('.card')!.className).toContain('card--rarity-c')
     expect(text('.card__cost-n')).toBe('')
 
-    // レアリティ: 名前と、絵の背景。
+    // レアリティ: 名前の色と、絵の背景。
     settleOne()
     expect(text('.card__name')).toBe('スライムキング')
+    expect(part('.card')!.className).toContain('card--rarity-l')
     expect(part('.summon-reveal-art-bg')!.getAttribute('data-rarity')).toBe('l')
     expect(text('.card__cost-n')).toBe('')
 

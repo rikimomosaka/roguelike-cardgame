@@ -78,6 +78,15 @@ export function buildSummonReveal(id: string | null | undefined, meta: SummonCar
   return steps
 }
 
+/**
+ * 行からカードへ飛ぶ物。ふつうは決まった字がそのまま飛ぶ。
+ * レアリティだけは字ではなく色の玉が名前へ飛び、着いた時に名前がその色になる（コモンは白 → 白で変わらない）。
+ */
+export type RevealFlyToken = { kind: 'text' } | { kind: 'orb'; rarity: number }
+export function flyTokenOf(step: SummonRevealStep): RevealFlyToken {
+  return step.kind === 'rarity' ? { kind: 'orb', rarity: step.rarity } : { kind: 'text' }
+}
+
 /** ここまでに判明した分の、運のよさの合計（場の熱さ）。 */
 export function revealHeat(steps: readonly SummonRevealStep[], shown: number): number {
   let total = 0
@@ -109,8 +118,8 @@ export function holdAfterApplyMs(motion: MotionLevel): number {
 /** カードのどの部分が決まったか（光らせる所。先頭が、結果が飛んで行く先）。 */
 export type RevealCardPart = 'art' | 'name' | 'cost' | 'desc'
 export const REVEAL_CARD_PARTS: Record<SummonRevealStep['kind'], readonly RevealCardPart[]> = {
-  // 落とした敵 = 絵と文の 1 行目／レアリティ = 名前と絵の背景／コスト = 数字／追加効果 = 文の続きの行。
-  source: ['art', 'desc'],
+  // 落とした敵 = 絵・白い名前・文の 1 行目／レアリティ = 名前の色と絵の背景／コスト = 数字／追加効果 = 文の続きの行。
+  source: ['art', 'name', 'desc'],
   rarity: ['name', 'art'],
   cost: ['cost'],
   bonus: ['desc'],

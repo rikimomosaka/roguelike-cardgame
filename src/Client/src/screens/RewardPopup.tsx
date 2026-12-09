@@ -14,6 +14,7 @@ import { useRelicCatalog } from '../hooks/useRelicCatalog'
 import { useSummonCardCatalog } from '../hooks/useSummonCardCatalog'
 import { parseSummonCardId } from '../api/summonCards'
 import { SummonRevealModal } from './SummonRevealModal'
+import { SummonCardIcon } from '../components/SummonCardIcon'
 import { potionIcon, relicIcon, systemIcon } from '../presentation/assets'
 import './RewardPopup.css'
 
@@ -316,7 +317,10 @@ export function RewardPopup(p: Props) {
           </li>
         )}
         {summonCardId && (
-          <li className={`rw-row rw-row--summon${summonClaimed ? ' is-claimed' : ''}${summonKnown ? ' is-known' : ''}${justClaimed === 'summon' ? ' is-claimed-now' : ''}`}>
+          <li
+            className={`rw-row rw-row--summon${summonClaimed ? ' is-claimed' : ''}${summonKnown ? ' is-known' : ''}${justClaimed === 'summon' ? ' is-claimed-now' : ''}`}
+            data-rarity={summonKnown ? rarityCodeFromNumber(parseSummonCardId(summonCardId)?.rarity ?? 1) : undefined}
+          >
             <button
               type="button"
               className="rw-tile"
@@ -326,7 +330,7 @@ export function RewardPopup(p: Props) {
               {...summonTip}
             >
               <span className="rw-tile__icon" aria-hidden="true">
-                {summonClaimed ? '✓' : <img src={systemIcon('reward')} alt="" draggable={false} />}
+                {summonClaimed ? '✓' : <SummonCardIcon />}
               </span>
               {summonKnown ? `サモンカード: ${summonName}` : 'サモンカード'}
             </button>

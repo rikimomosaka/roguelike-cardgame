@@ -129,6 +129,11 @@
 .summon-reveal__glint[data-luck='1'] { --luck-color: #6fb4ff; --glow-time: 1.25s; }
 .summon-reveal__glint[data-luck='2'] { --luck-color: #d08bff; --glow-time: 1.45s; }
 .summon-reveal__glint[data-luck='3'] { --luck-color: #ffd45a; --glow-time: 1.7s; }
+/* レアリティが着いた時の光は、そのレアリティの色（コモンは白）。 */
+.summon-reveal__glint[data-rarity='c'] { --luck-color: #f4f4f4; }
+.summon-reveal__glint[data-rarity='r'] { --luck-color: #4f9dff; }
+.summon-reveal__glint[data-rarity='e'] { --luck-color: #c46bff; }
+.summon-reveal__glint[data-rarity='l'] { --luck-color: #ffcf3a; }
 /* 光の玉: その部分を白く覆ってから、広がって消える（中身が光の中から出て来たように見える）。 */
 .summon-reveal__glint::before {
   content: '';
@@ -202,6 +207,18 @@
   transform-origin: center;
   will-change: transform, opacity;
 }
+/* レアリティは色の玉で飛ぶ（字は行に残る）。着くと名前がその色になる。 */
+.summon-reveal__fly--orb {
+  --orb-color: #f4f4f4;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, var(--orb-color) 38%, color-mix(in srgb, var(--orb-color) 40%, transparent) 62%, transparent 74%);
+  filter: drop-shadow(0 0 12px var(--orb-color)) drop-shadow(0 0 26px var(--orb-color));
+}
+.summon-reveal__fly--orb[data-rarity='r'] { --orb-color: #4f9dff; }
+.summon-reveal__fly--orb[data-rarity='e'] { --orb-color: #c46bff; }
+.summon-reveal__fly--orb[data-rarity='l'] { --orb-color: #ffcf3a; }
 .summon-reveal__fly[data-luck='0'] { --luck-color: #9fe0c0; }
 .summon-reveal__fly[data-luck='1'] { --luck-color: #6fb4ff; }
 .summon-reveal__fly[data-luck='2'] { --luck-color: #d08bff; }

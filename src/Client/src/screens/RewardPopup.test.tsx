@@ -569,6 +569,10 @@ describe('RewardPopup', () => {
     const row = screen.getByRole('button', { name: 'サモンカードを表示' })
     expect(row).toHaveTextContent(/^サモンカード$/)
     expect(screen.queryByText(/ジョウ・ワーム/)).toBeNull()
+    // カード報酬と同じ絵ではなく、サモンカード用のアイコン。中身が決まる前は、レアリティの色も付かない。
+    expect(row.querySelector('[data-icon="summon-card"]')).not.toBeNull()
+    expect(row.querySelector('img')).toBeNull()
+    expect(row.closest('li')!.hasAttribute('data-rarity')).toBe(false)
 
     fireEvent.click(row)
 
@@ -623,6 +627,8 @@ describe('RewardPopup', () => {
     expect(onClaimSummonCard).not.toHaveBeenCalled()
     const row = screen.getByRole('button', { name: 'サモンカードを表示' })
     expect(row).toHaveTextContent('ジョウ・ワーム')
+    // 中身が決まった後は、レアリティの色になる。
+    expect(row.closest('li')!.getAttribute('data-rarity')).toBe('c')
 
     fireEvent.click(row)
     expect(screen.queryByRole('button', { name: '演出を進める' })).toBeNull()

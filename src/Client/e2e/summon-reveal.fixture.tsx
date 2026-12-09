@@ -34,3 +34,49 @@ export async function mountSummonRevealFixture(cardId: string) {
   })
   state.summonRevealReady = cardId
 }
+
+/** 報酬の窓ごと出す（サモンカードの行の見た目と、演出の前後の色を確かめる）。 */
+export async function mountSummonRewardFixture(cardId: string) {
+  const { RewardPopup } = await import('../src/screens/RewardPopup')
+  root?.unmount()
+  document.getElementById('summon-reveal-fixture')?.remove()
+  const host = document.createElement('div')
+  host.id = 'summon-reveal-fixture'
+  document.body.append(host)
+  await getSummonCardCatalog()
+  const done = async () => undefined
+  root = createRoot(host)
+  root.render(
+    <RewardPopup
+      reward={{
+        gold: 24,
+        goldClaimed: false,
+        potionId: null,
+        potionClaimed: false,
+        cardChoices: ['universal_basic_attack', 'universal_basic_defense'],
+        cardStatus: 'Pending',
+        relicId: null,
+        relicClaimed: false,
+        isBossReward: false,
+        rerollUsed: false,
+        rerollAvailable: false,
+        summonCardId: cardId,
+        summonCardClaimed: false,
+      }}
+      potions={['', '', '']}
+      potionSlotCount={3}
+      onClaimGold={done}
+      onClaimPotion={done}
+      onPickCard={done}
+      onSkipCard={done}
+      onProceed={() => undefined}
+      onDiscardPotion={done}
+      onClaimRelic={done}
+      onClaimSummonCard={done}
+    />,
+  )
+  await new Promise<void>(resolve => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+  })
+  document.documentElement.dataset.summonRewardReady = cardId
+}
