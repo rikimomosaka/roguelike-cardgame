@@ -71,6 +71,24 @@ internal static class EffectApplier
                 Scope = EffectScope.Self,
                 Side = null,
             };
+            // ドロー・エナジーはユニット自身の手札・エナジーに効かせる。直下（root）には今カードを使っている人の
+            // 手札などが写してあるので、いったん書き戻し、ユニットの分を写して効果を掛けてから、使っている人へ戻す。
+            // 呼んだばかりのユニットは、まだ手札などを持っていない（CPU の計画の時に作る）ので、ここで先に作る。
+            if (inner.Action is "draw" or "gainEnergy"
+                && !state.Participants.IsDefaultOrEmpty
+                && BattleParticipantAccess.TryGetByActor(state, caster.InstanceId, out var acting))
+            {
+                var committed = BattleParticipantAccess.CommitRootToParticipant(state, acting.ParticipantId);
+                var ensured = BattleCpuPlanningCoordinator.EnsureParticipants(committed, rng, catalog);
+                if (!BattleParticipantAccess.TryGetByActor(ensured, ownSummon.InstanceId, out var unitParticipant))
+                    return (state, Array.Empty<BattleEvent>());   // 手札を持たないユニットには何も起きない
+                var projected = BattleParticipantAccess.ProjectToRoot(ensured, unitParticipant.ParticipantId);
+                var unitActor = FindActor(projected, ownSummon.InstanceId) ?? ownSummon;
+                var (afterUnit, unitEvents) = ApplyCore(
+                    projected, unitActor, inner, rng, catalog, source, causeChain, playingCardInstanceId, sourcePoolClass);
+                afterUnit = BattleParticipantAccess.CommitRootToParticipant(afterUnit, unitParticipant.ParticipantId);
+                return (BattleParticipantAccess.ProjectToRoot(afterUnit, acting.ParticipantId), unitEvents);
+            }
             return ApplyCore(
                 state, ownSummon, inner, rng, catalog, source, causeChain, playingCardInstanceId, sourcePoolClass);
         }

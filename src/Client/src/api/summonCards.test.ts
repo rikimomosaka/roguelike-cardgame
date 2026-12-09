@@ -24,8 +24,8 @@ const CARDS: CardCatalog = {
 
 describe('サモンカードの ID', () => {
   it('中身を読み取る', () => {
-    expect(parseSummonCardId('summon.jaw_worm.r2.c1.hf.own_strength_1+draw_1')).toEqual({
-      sourceId: 'jaw_worm', rarity: 2, cost: 1, currentHp: null, bonusIds: ['own_strength_1', 'draw_1'],
+    expect(parseSummonCardId('summon.jaw_worm.r2.c1.hf.own_strength_1+own_draw_1')).toEqual({
+      sourceId: 'jaw_worm', rarity: 2, cost: 1, currentHp: null, bonusIds: ['own_strength_1', 'own_draw_1'],
     })
     expect(parseSummonCardId('summon.wisp.r1.c3.h12')).toEqual({
       sourceId: 'wisp', rarity: 1, cost: 3, currentHp: 12, bonusIds: [],

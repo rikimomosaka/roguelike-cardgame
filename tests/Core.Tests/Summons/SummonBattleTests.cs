@@ -88,6 +88,41 @@ public class SummonBattleTests
     }
 
     [Fact]
+    public void Draw_and_energy_bonuses_go_to_the_summoned_unit()
+    {
+        BattleParticipantState UnitOf(BattleState state)
+        {
+            var summon = Assert.Single(Summons(state));
+            // ユニットの手札・エナジーは、CPU の計画が始まる時（READY の前）に作られる。追加効果がある時は、その時点で先に作られる。
+            state = BattleCpuPlanningCoordinator.EnsureParticipants(state, new SequentialRng(9UL), Catalog);
+            return state.Participants.Single(participant => participant.ActorInstanceId == summon.InstanceId);
+        }
+        BattleParticipantState After(string cardId)
+        {
+            var run = SoloRun(cardId);
+            return UnitOf(PlayDeckCard(Start(run), "player:0", 0, run.Deck.Length - 1));
+        }
+        BattleParticipantState Hero(string cardId)
+        {
+            var run = SoloRun(cardId);
+            var state = PlayDeckCard(Start(run), "player:0", 0, run.Deck.Length - 1);
+            BattleParticipantAccess.TryGet(state, "player:0", out var hero);
+            return hero;
+        }
+
+        var plain = After("summon.jaw_worm.r1.c1.hf");
+        var draws = After("summon.jaw_worm.r2.c1.hf.own_draw_1");
+        var energy = After("summon.jaw_worm.r2.c1.hf.own_energy_1");
+
+        // 引くのも、エナジーを得るのも、召喚ユニット。
+        Assert.Equal(plain.Hand.Length + 1, draws.Hand.Length);
+        Assert.Equal(plain.Energy + 1, energy.Energy);
+        // 使った人の手札・エナジーは、追加効果の無いカードを使った時と同じ。
+        Assert.Equal(Hero("summon.jaw_worm.r1.c1.hf").Hand.Length, Hero("summon.jaw_worm.r2.c1.hf.own_draw_1").Hand.Length);
+        Assert.Equal(Hero("summon.jaw_worm.r1.c1.hf").Energy, Hero("summon.jaw_worm.r2.c1.hf.own_energy_1").Energy);
+    }
+
+    [Fact]
     public void Summoned_unit_starts_with_the_hp_left_on_the_card()
     {
         var run = SoloRun(HurtWorm);

@@ -108,7 +108,7 @@ public sealed class SummonCardApiTests : IClassFixture<TempDataFactory>
         Assert.False(body.GetProperty("sources").GetProperty("wisp").GetProperty("isEnemy").GetBoolean());
 
         // 画面と同じ組み立て: ひな形の {hp} に今の HP を入れ、追加効果の文を改行で足す。
-        foreach (var id in new[] { "summon.jaw_worm.r2.c1.h30.own_strength_1+draw_1", "summon.jaw_worm.r1.c1.hf" })
+        foreach (var id in new[] { "summon.jaw_worm.r2.c1.h30.own_strength_1+own_draw_1", "summon.jaw_worm.r1.c1.hf" })
         {
             Assert.True(RoguelikeCardGame.Core.Summons.SummonCardId.TryParse(id, out var spec));
             string built = source.GetProperty("descriptionTemplate").GetString()!

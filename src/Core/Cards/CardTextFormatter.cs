@@ -507,6 +507,9 @@ public static class CardTextFormatter
             Side = null,
         };
         string text = DescribeOne(inner, CardActorContext.Empty);
+        // 引く・エナジーを得るのはユニット自身（「〜に」ではなく「〜が引く」「〜のエナジー」と書く）。
+        if (inner.Action is "draw" or "drawCards") return "自身の召喚ユニットが" + text;
+        if (inner.Action == "gainEnergy") return "自身の召喚ユニットの" + text;
         const string selfPrefix = "自身に";
         return text.StartsWith(selfPrefix, System.StringComparison.Ordinal)
             ? OwnSummonTarget + text[selfPrefix.Length..]

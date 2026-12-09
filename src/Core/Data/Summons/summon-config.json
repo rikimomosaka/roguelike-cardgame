@@ -306,58 +306,48 @@
       ]
     },
     {
-      "id": "draw_1",
+      "id": "own_draw_1",
       "weight": 10,
       "effects": [
         {
-          "action": "draw",
+          "action": "ownSummon.draw",
           "scope": "self",
           "amount": 1
         }
       ]
     },
     {
-      "id": "draw_2",
+      "id": "own_draw_2",
       "weight": 4,
       "minRarity": "Epic",
       "effects": [
         {
-          "action": "draw",
+          "action": "ownSummon.draw",
           "scope": "self",
           "amount": 2
         }
       ]
     },
     {
-      "id": "energy_1",
+      "id": "own_energy_1",
       "weight": 6,
       "effects": [
         {
-          "action": "gainEnergy",
+          "action": "ownSummon.gainEnergy",
           "scope": "self",
           "amount": 1
         }
       ]
     },
     {
-      "id": "block_5",
-      "weight": 10,
+      "id": "own_energy_2",
+      "weight": 3,
+      "minRarity": "Epic",
       "effects": [
         {
-          "action": "block",
+          "action": "ownSummon.gainEnergy",
           "scope": "self",
-          "amount": 5
-        }
-      ]
-    },
-    {
-      "id": "heal_3",
-      "weight": 10,
-      "effects": [
-        {
-          "action": "heal",
-          "scope": "self",
-          "amount": 3
+          "amount": 2
         }
       ]
     },
@@ -397,108 +387,6 @@
           "side": "enemy",
           "amount": 3,
           "name": "poison"
-        }
-      ]
-    },
-    {
-      "id": "foe_attack_6",
-      "weight": 10,
-      "effects": [
-        {
-          "action": "attack",
-          "scope": "random",
-          "side": "enemy",
-          "amount": 6
-        }
-      ]
-    },
-    {
-      "id": "striker_gauge_1",
-      "weight": 10,
-      "classes": [
-        "Striker"
-      ],
-      "effects": [
-        {
-          "action": "gainComboGauge",
-          "scope": "self",
-          "amount": 1
-        }
-      ]
-    },
-    {
-      "id": "striker_gauge_2",
-      "weight": 4,
-      "classes": [
-        "Striker"
-      ],
-      "minRarity": "Epic",
-      "effects": [
-        {
-          "action": "gainComboGauge",
-          "scope": "self",
-          "amount": 2
-        }
-      ]
-    },
-    {
-      "id": "striker_continuity_1",
-      "weight": 10,
-      "classes": [
-        "Striker"
-      ],
-      "effects": [
-        {
-          "action": "buff",
-          "scope": "self",
-          "amount": 1,
-          "name": "continuity"
-        }
-      ]
-    },
-    {
-      "id": "striker_mastery_2",
-      "weight": 6,
-      "classes": [
-        "Striker"
-      ],
-      "effects": [
-        {
-          "action": "buff",
-          "scope": "self",
-          "amount": 2,
-          "name": "mastery"
-        }
-      ]
-    },
-    {
-      "id": "striker_carryover_1",
-      "weight": 6,
-      "classes": [
-        "Striker"
-      ],
-      "effects": [
-        {
-          "action": "buff",
-          "scope": "self",
-          "amount": 1,
-          "name": "comboCarryover"
-        }
-      ]
-    },
-    {
-      "id": "striker_strength_1",
-      "weight": 4,
-      "classes": [
-        "Striker"
-      ],
-      "minRarity": "Epic",
-      "effects": [
-        {
-          "action": "buff",
-          "scope": "self",
-          "amount": 1,
-          "name": "strength"
         }
       ]
     }

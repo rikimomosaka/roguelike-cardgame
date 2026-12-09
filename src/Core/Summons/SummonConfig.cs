@@ -59,7 +59,7 @@ public sealed record SummonConfig(
     public const string OwnSummonPrefix = "ownSummon.";
 
     /// <summary>自分の召喚ユニットに掛けられる効果（エンジンが対応している物）。</summary>
-    public static readonly IReadOnlyList<string> OwnSummonActions = new[] { "buff", "block", "heal" };
+    public static readonly IReadOnlyList<string> OwnSummonActions = new[] { "buff", "block", "heal", "draw", "gainEnergy" };
 
     public bool TryGetBonus(string id, out SummonBonusDefinition bonus)
     {

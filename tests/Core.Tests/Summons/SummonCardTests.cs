@@ -269,6 +269,38 @@ public class SummonCardTests
     }
 
     [Fact]
+    public void Every_bonus_benefit_goes_to_the_summoned_unit_not_to_the_player()
+    {
+        // 基本の決まり（2026-12-10）: 追加効果の得は、使った人ではなく「自身の召喚ユニット」に掛かる
+        // （バフ・ブロック・回復・ドロー・エナジー）。敵に掛ける弱体だけは、そのまま敵に掛かる。
+        foreach (var bonus in Catalog.Summons.Bonuses)
+        {
+            Assert.True(bonus.Classes.IsDefaultOrEmpty, $"{bonus.Id}: クラス専用の（プレイヤー向けの）追加効果は置かない");
+            foreach (var effect in bonus.Effects)
+            {
+                bool forSummon = effect.Action.StartsWith(SummonConfig.OwnSummonPrefix, StringComparison.Ordinal);
+                bool foeDebuff = effect.Action == "debuff" && effect.Scope != EffectScope.Self;
+                Assert.True(forSummon || foeDebuff, $"{bonus.Id}: {effect.Action} はプレイヤーへの効果");
+            }
+        }
+        // ドローとエナジーは、召喚ユニットの物として残す。
+        Assert.Contains(Catalog.Summons.Bonuses, b => b.Effects.Any(e => e.Action == "ownSummon.draw"));
+        Assert.Contains(Catalog.Summons.Bonuses, b => b.Effects.Any(e => e.Action == "ownSummon.gainEnergy"));
+    }
+
+    [Fact]
+    public void Draw_and_energy_bonuses_read_as_the_units_own()
+    {
+        Assert.True(Catalog.TryGetCard("summon.jaw_worm.r3.c1.hf.own_draw_1+own_energy_1", out var card));
+
+        string text = CardTextFormatter.Format(card, false);
+
+        Assert.Contains("自身の召喚ユニットが[N:1]枚", text);
+        Assert.Contains("自身の召喚ユニットのエナジー+", text);
+        Assert.DoesNotContain("自身の召喚ユニットに[N:1]枚", text);
+    }
+
+    [Fact]
     public void Embedded_config_limits_elites_to_rare_and_bosses_to_epic()
     {
         var config = Catalog.Summons;
