@@ -203,7 +203,7 @@ export function MainMenuScreen({
       <div className="main-menu__center">
         <div className="main-menu__title-block">
           <h1 className="main-menu__title">
-            <img className="main-menu__logo" src="/assets/ui/title/logo.png" alt="The Karmic Spiral" draggable={false} />
+            <img className="main-menu__logo" src="/assets/ui/title/logo.png" alt="The Karmic Summoner" draggable={false} />
           </h1>
         </div>
 
