@@ -30,6 +30,8 @@
   トークン用の秘密鍵は `{データ}/auth/token-secret.txt`（初回に自動生成。消すと全員が一度ログインし直しになるだけ）。
 - **パスワードを忘れた時**: その ID の `{データ}/accounts/{ID}.json` から `"passwordHash"` の項目を消すと未設定に戻り、次のログインで決め直せる（消してから決め直すまでの間は誰でも設定できるので、本人にすぐログインしてもらう）。
 - API は `POST /api/v1/accounts`（`accountId`・`password`）、`POST /api/v1/accounts/login`（同）で、応答の `token` を `X-Account-Token` ヘッダに付ける。
+- アカウント ID は日本語でもよい（2026-12-10〜）。ヘッダーには日本語をそのまま入れられないので、画面は `X-Account-Id` を % の形（`encodeURIComponent`）で送り、
+  サーバー（`Program.cs`）が元に戻す。前は、日本語の ID を作ると、その後の通信が全部ブラウザの中で失敗していた。確認は `npx playwright test japanese-account`。
   自動テストなど API から作る場合は `password` を省略でき、その ID は照合なしで動く（画面からは必ずパスワードを付ける）。
 
 ## スマホで開いた時の向き（2026-12-05）

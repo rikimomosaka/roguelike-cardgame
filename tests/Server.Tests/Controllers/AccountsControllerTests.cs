@@ -32,6 +32,23 @@ public class AccountsControllerTests : IClassFixture<TempDataFactory>
     }
 
     [Fact]
+    public async Task A_Japanese_account_id_works_when_the_header_carries_it_percent_encoded()
+    {
+        // ヘッダーには日本語をそのまま入れられないので、画面は % の形で送る。サーバーが元に戻して同じアカウントとして扱う。
+        var client = _factory.CreateClient();
+        const string id = "たろう 100%";
+        var created = await client.PostAsJsonAsync("/api/v1/accounts", new { accountId = id });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+
+        var request = new System.Net.Http.HttpRequestMessage(
+            System.Net.Http.HttpMethod.Get, "/api/v1/audio-settings");
+        request.Headers.Add("X-Account-Id", Uri.EscapeDataString(id));
+        var res = await client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+    }
+
+    [Fact]
     public async Task Post_WithUnknownHeader_CreatesAccountFromRequestBody()
     {
         var client = _factory.CreateClient();

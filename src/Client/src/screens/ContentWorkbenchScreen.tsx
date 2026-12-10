@@ -17,7 +17,7 @@ import {
 } from '../api/devContent'
 import { Card, type CardRarity, type CardType } from '../components/Card'
 import type { CardPoolClass } from '../api/catalog'
-import { readAccountToken } from '../api/client'
+import { accountIdHeader, readAccountToken } from '../api/client'
 import { CardDesc } from '../components/CardDesc'
 import type { CardDescTerm } from '../components/CardDesc'
 import { useTooltipTarget } from '../components/Tooltip'
@@ -973,7 +973,7 @@ function EventPreview({ id, document }: { id: string; document: Record<string, u
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-Account-Id': accountId,
+          'X-Account-Id': accountIdHeader(accountId),
           ...(readAccountToken() ? { 'X-Account-Token': readAccountToken()! } : {}),
         },
         body: JSON.stringify({ eventId: id }),

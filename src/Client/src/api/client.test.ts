@@ -28,6 +28,16 @@ describe('apiRequest', () => {
     expect(headers.get('X-Account-Id')).toBe('alice')
   })
 
+  it('sends a Japanese account ID in a form a header can carry', async () => {
+    // ヘッダーには日本語をそのまま入れられない（ブラウザが送る前に断る）。% の形にして送り、サーバーが元に戻す。
+    fetchMock.mockResolvedValue(new Response('null', { status: 200 }))
+    await apiRequest('GET', '/whatever', { accountId: 'たろう 100%' })
+    const init = fetchMock.mock.calls[0][1] as RequestInit
+    const sent = new Headers(init.headers).get('X-Account-Id')!
+    expect(decodeURIComponent(sent)).toBe('たろう 100%')
+    expect(sent).toMatch(/^[\x21-\x7e]+$/)
+  })
+
   it('adds the stored login token next to X-Account-Id', async () => {
     localStorage.setItem('rcg.accountToken', 'tok-alice')
     try {

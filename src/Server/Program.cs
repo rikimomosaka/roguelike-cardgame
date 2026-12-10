@@ -173,6 +173,14 @@ app.Use(async (context, next) =>
         return;
     }
 
+    // ヘッダーには日本語などをそのまま入れられないので、画面はアカウント ID を % の形で送る。ここで元に戻す
+    // （英数字だけの ID は % を含まないので、そのまま）。後ろのコントローラーも戻した ID を読む。
+    if (accountId.Contains('%'))
+    {
+        accountId = Uri.UnescapeDataString(accountId);
+        request.Headers["X-Account-Id"] = accountId;
+    }
+
     Account? account;
     try
     {

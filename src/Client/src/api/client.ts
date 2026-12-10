@@ -124,6 +124,14 @@ export type ApiRequestOptions = {
   keepalive?: boolean
 }
 
+/**
+ * アカウント ID をヘッダーに載せる形にする。ヘッダーには日本語などをそのまま入れられない（ブラウザが送る前に断る）ので、
+ * % の形にして送る。サーバー（Program.cs）が元に戻す。英数字だけの ID は変わらない。
+ */
+export function accountIdHeader(accountId: string): string {
+  return encodeURIComponent(accountId)
+}
+
 export async function apiRequest<T>(
   method: string,
   path: string,
@@ -133,7 +141,7 @@ export async function apiRequest<T>(
     'Content-Type': 'application/json',
   }
   if (opts?.accountId) {
-    headers['X-Account-Id'] = opts.accountId
+    headers['X-Account-Id'] = accountIdHeader(opts.accountId)
     const token = readAccountToken()
     if (token) headers['X-Account-Token'] = token
   }
