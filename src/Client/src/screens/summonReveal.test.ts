@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { SummonCardCatalog } from '../api/summonCards'
 import {
-  buildRevealBeats, buildSummonReveal, flyTokenOf, REVEAL_CARD_PARTS, revealHeat, revealRowsAfter, rollDurationMs,
+  buildRevealBeats, buildSummonReveal, PROMOTION_CHANCE, flyTokenOf, REVEAL_CARD_PARTS, revealHeat, revealRowsAfter, rollDurationMs,
   type RevealBeat,
 } from './summonReveal'
 
@@ -103,67 +103,77 @@ describe('fake-out and promotion', () => {
   }
   const kinds = (beats: RevealBeat[]) => beats.map(beat => `${beat.promotion ? '^' : ''}${beat.step.kind}@${beat.row}`)
 
-  it('with no fake-out the beats are the plain steps, one row each', () => {
-    const beats = buildRevealBeats('summon.jaw_worm.r3.c0.hf.own_strength_1+own_draw_1', lottery, () => 0.99)!
+  // 乱数の順: 昇格するか（0.3 未満で昇格）→ 見せるレアリティ → 隠す追加効果の数。
+
+  it('most drops are shown as they are, one row each', () => {
+    const id = 'summon.jaw_worm.r3.c0.hf.own_strength_1+own_draw_1'
+    const beats = buildRevealBeats(id, lottery, () => 0.3)!
 
     expect(kinds(beats)).toEqual(['source@0', 'rarity@1', 'cost@2', 'bonus@3', 'bonus@4'])
-    expect(revealRowsAfter(beats, beats.length)).toEqual(buildSummonReveal('summon.jaw_worm.r3.c0.hf.own_strength_1+own_draw_1', lottery))
+    expect(revealRowsAfter(beats, beats.length)).toEqual(buildSummonReveal(id, lottery))
   })
 
-  it('a faked cost first shows the worse cost the lottery could give, then the same row is rolled again into the real one', () => {
-    // レアリティ: 嘘なし(0.9)／コスト: 嘘(0.1)／追加効果: 嘘なし(0.9)／コストの値(0)
-    const beats = buildRevealBeats('summon.jaw_worm.r2.c0.hf.own_strength_1', lottery, sequence(0.9, 0.1, 0.9, 0))!
+  it('a promotion always shows a lower rarity first, and the rarity row is the first to be rolled again', () => {
+    const beats = buildRevealBeats('summon.jaw_worm.r2.c1.hf', lottery, sequence(0.29, 0))!
 
-    expect(kinds(beats)).toEqual(['source@0', 'rarity@1', 'cost@2', 'bonus@3', '^cost@2'])
+    expect(kinds(beats)).toEqual(['source@0', 'rarity@1', 'cost@2', 'noBonus@3', '^rarity@1'])
+    expect(beats[1].step).toMatchObject({ kind: 'rarity', rarity: 1, luck: 0 })
+    expect(beats[4].step).toMatchObject({ kind: 'rarity', rarity: 2, luck: 1 })
+  })
+
+  it('a card that cannot be shown any lower is never promoted', () => {
+    // コモンは下が無い。ボスはエピック以上しか落とさないので、エピックも下が無い。
+    const common = buildRevealBeats('summon.jaw_worm.r1.c0.hf', lottery, () => 0)!
+    expect(common.some(beat => beat.promotion)).toBe(false)
+    expect(common[2].step).toMatchObject({ cost: 0 })
+
+    const bossEpic = buildRevealBeats('summon.slime_king.r3.c2.hf.own_strength_1', lottery, () => 0)!
+    expect(bossEpic.some(beat => beat.promotion)).toBe(false)
+  })
+
+  it('the lower rarity never goes below what that enemy can drop', () => {
+    const beats = buildRevealBeats('summon.slime_king.r4.c3.hf', lottery, sequence(0, 0))!
+    expect(beats[1].step).toMatchObject({ rarity: 3, luck: 2 })
+    expect(beats.at(-1)!.step).toMatchObject({ rarity: 4, luck: 3 })
+  })
+
+  it('with the promotion, a lowered cost is first shown at the base cost and comes down afterwards', () => {
+    const beats = buildRevealBeats('summon.jaw_worm.r2.c0.hf', lottery, sequence(0, 0))!
+
+    expect(kinds(beats)).toEqual(['source@0', 'rarity@1', 'cost@2', 'noBonus@3', '^rarity@1', '^cost@2'])
     expect(beats[2].step).toMatchObject({ kind: 'cost', cost: 1, luck: 0 })
-    expect(beats[4].step).toMatchObject({ kind: 'cost', cost: 0, luck: 1 })
+    expect(beats[5].step).toMatchObject({ kind: 'cost', cost: 0, luck: 1 })
     expect(revealRowsAfter(beats, 4)[2]).toMatchObject({ cost: 1 })
-    expect(revealRowsAfter(beats, 5)[2]).toMatchObject({ cost: 0 })
+    expect(revealRowsAfter(beats, 6)[2]).toMatchObject({ cost: 0 })
   })
 
-  it('a cost at the base has nothing worse to show, so it is never faked', () => {
-    const beats = buildRevealBeats('summon.jaw_worm.r1.c1.hf', lottery, () => 0)!
-    expect(kinds(beats)).toEqual(['source@0', 'rarity@1', 'cost@2', 'noBonus@3'])
+  it('with the promotion at least one bonus is held back, and no wrong bonus is ever shown', () => {
+    // エピック（2 つ）をレアに見せる: レアで付くのは 1 つまでなので、2 つ目が後から付く。
+    const rare = buildRevealBeats('summon.jaw_worm.r3.c1.hf.own_strength_1+own_draw_1', lottery, sequence(0, 0.99))!
+    expect(rare[1].step).toMatchObject({ rarity: 2 })
+    expect(kinds(rare)).toEqual(['source@0', 'rarity@1', 'cost@2', 'bonus@3', '^rarity@1', '^bonus@4'])
+    expect(rare[3].step).toMatchObject({ id: 'own_strength_1' })
+    expect(rare[5].step).toMatchObject({ id: 'own_draw_1', luck: 2 })
+
+    // レジェンダリー（2 つ）をエピックに見せる: エピックでも 2 つ付き得るが、1 つは必ず隠す。
+    const epic = buildRevealBeats('summon.jaw_worm.r4.c1.hf.own_strength_1+own_draw_1', lottery, sequence(0, 0.99, 0.99))!
+    expect(epic[1].step).toMatchObject({ rarity: 3 })
+    expect(kinds(epic)).toEqual(['source@0', 'rarity@1', 'cost@2', 'bonus@3', '^rarity@1', '^bonus@4'])
   })
 
-  it('a faked rarity never goes below what that enemy can drop', () => {
-    // ボスはエピック以上: レジェンダリーの嘘はエピックだけ。エピックは嘘にできない。
-    const legendary = buildRevealBeats('summon.slime_king.r4.c3.hf', lottery, sequence(0.1, 0.9, 0.9, 0))!
-    expect(legendary[1].step).toMatchObject({ kind: 'rarity', rarity: 3, luck: 2 })
-    expect(kinds(legendary).at(-1)).toBe('^rarity@1')
-    expect(legendary.at(-1)!.step).toMatchObject({ rarity: 4, luck: 3 })
-
-    const epic = buildRevealBeats('summon.slime_king.r3.c3.hf', lottery, () => 0)!
-    expect(epic.some(beat => beat.promotion)).toBe(false)
-  })
-
-  it('a faked bonus count hides later bonuses and never shows a wrong one; the hidden ones are added at the promotion', () => {
-    // 追加効果だけ嘘: 2 つのうち 1 つだけ見せる（数の値 0.5 → 1 つ）。
-    const beats = buildRevealBeats('summon.jaw_worm.r3.c1.hf.own_strength_1+own_draw_1', lottery, sequence(0.9, 0.9, 0.1, 0.5))!
-
-    expect(kinds(beats)).toEqual(['source@0', 'rarity@1', 'cost@2', 'bonus@3', '^bonus@4'])
-    expect(beats[3].step).toMatchObject({ id: 'own_strength_1' })
-    expect(beats[4].step).toMatchObject({ id: 'own_draw_1', luck: 2 })
-  })
-
-  it('hiding every bonus shows "none" first, and the promotion rolls that row again into the first bonus', () => {
-    const beats = buildRevealBeats('summon.jaw_worm.r2.c1.hf.own_strength_1', lottery, sequence(0.9, 0.9, 0.1, 0))!
-
-    expect(kinds(beats)).toEqual(['source@0', 'rarity@1', 'cost@2', 'noBonus@3', '^bonus@3'])
-    expect(revealRowsAfter(beats, beats.length).map(step => step.kind)).toEqual(['source', 'rarity', 'cost', 'bonus'])
-  })
-
-  it('a faked rarity only shows bonuses that rarity could have', () => {
-    // エピック（追加効果 2 つ、2 つ目はエピック以上の物）をレアに見せる: レアは 1 つまで、エピック以上の物は見せない。
-    const beats = buildRevealBeats('summon.jaw_worm.r3.c1.hf.own_strength_1+own_strength_2', lottery, sequence(0.1, 0.9, 0.9, 0.99))!
-
-    expect(beats[1].step).toMatchObject({ rarity: 2 })
+  it('a bonus the shown rarity cannot have stays hidden until the promotion', () => {
+    // エピック以上の追加効果は、レアに見せている間は出さない。
+    const beats = buildRevealBeats('summon.jaw_worm.r3.c1.hf.own_strength_1+own_strength_2', lottery, sequence(0, 0.99))!
     expect(kinds(beats)).toEqual(['source@0', 'rarity@1', 'cost@2', 'bonus@3', '^rarity@1', '^bonus@4'])
+    expect(beats[5].step).toMatchObject({ id: 'own_strength_2' })
+  })
 
-    // コモンに見せる時は、追加効果は 1 つも見せない。
-    const common = buildRevealBeats('summon.jaw_worm.r3.c1.hf.own_strength_1+own_strength_2', lottery, sequence(0.1, 0.9, 0.9, 0))!
-    expect(common[1].step).toMatchObject({ rarity: 1 })
-    expect(kinds(common)).toEqual(['source@0', 'rarity@1', 'cost@2', 'noBonus@3', '^rarity@1', '^bonus@3', '^bonus@4'])
+  it('shown as common, no bonus is shown; "none" is rolled again into the first bonus', () => {
+    const beats = buildRevealBeats('summon.jaw_worm.r3.c1.hf.own_strength_1+own_strength_2', lottery, sequence(0, 0))!
+
+    expect(beats[1].step).toMatchObject({ rarity: 1 })
+    expect(kinds(beats)).toEqual(['source@0', 'rarity@1', 'cost@2', 'noBonus@3', '^rarity@1', '^bonus@3', '^bonus@4'])
+    expect(revealRowsAfter(beats, beats.length).map(step => step.kind)).toEqual(['source', 'rarity', 'cost', 'bonus', 'bonus'])
   })
 
   it('promotions come in the order rarity, cost, bonuses, after every first result is out', () => {
@@ -172,5 +182,9 @@ describe('fake-out and promotion', () => {
     const first = beats.findIndex(beat => beat.promotion)
     expect(beats.slice(first).every(beat => beat.promotion)).toBe(true)
     expect(beats.slice(first).map(beat => beat.step.kind)).toEqual(['rarity', 'cost', 'bonus', 'bonus'])
+  })
+
+  it('a promotion happens about 3 times in 10', () => {
+    expect(PROMOTION_CHANCE).toBe(0.3)
   })
 })

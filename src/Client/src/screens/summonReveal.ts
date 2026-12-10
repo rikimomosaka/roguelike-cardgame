@@ -83,14 +83,15 @@ export function buildSummonReveal(id: string | null | undefined, meta: SummonCar
  */
 export type RevealBeat = { row: number; step: SummonRevealStep; promotion: boolean }
 
-/** 各項目で、いったん低い結果を見せる確率。 */
-export const FAKE_OUT_CHANCE = 0.5
+/** 昇格の演出（いったん低い結果を見せてから、本当の結果へ書き換える）が出る確率。 */
+export const PROMOTION_CHANCE = 0.3
 
 /**
- * 演出の拍の並び。各項目（レアリティ・コスト・追加効果の数）は 50% で、まず本当より悪い結果を見せる（嘘の演出）。
- * 見せる結果は、その抽選であり得る物だけ（その敵が落とせるレアリティ・基本コストまで・そのレアリティで付く追加効果だけ）。
- * 追加効果の中身は偽らない（後ろの物を隠すだけ）。全部が出た後、嘘をついた項目を レアリティ → コスト → 追加効果 の順に
- * もう一度回して、本当の結果へ書き換える（昇格）。
+ * 演出の拍の並び。30% で昇格の演出になる: まず本当より低いレアリティを見せ、全部が出た後に本当の結果へ書き換える。
+ * 昇格は必ずレアリティが上がる（これ以上低く見せられないカード = コモンと、その敵が落とせる一番下のレアリティは昇格しない）。
+ * レアリティに合わせて、下がっているコストは基本コストで見せ、追加効果は 1 つ以上隠す（見せているレアリティで付かない物は必ず隠す）。
+ * 見せる結果は、その抽選であり得る物だけ。追加効果の中身は偽らない（後ろの物を隠すだけ）。
+ * 書き換えは レアリティ → コスト → 追加効果 の順。
  */
 export function buildRevealBeats(
   id: string | null | undefined,
@@ -104,26 +105,25 @@ export function buildRevealBeats(
   const bonusSteps = truth.filter(step => step.kind === 'bonus')
   if (rarityStep.kind !== 'rarity' || costStep.kind !== 'cost') return null
 
-  const fakeRarityRoll = rng() < FAKE_OUT_CHANCE
-  const fakeCostRoll = rng() < FAKE_OUT_CHANCE
-  const fakeBonusRoll = rng() < FAKE_OUT_CHANCE
   const pick = (count: number) => Math.min(count - 1, Math.floor(rng() * count))
-
   const minRarity = Math.max(1, meta.sources[spec.sourceId]?.minRarity ?? 1)
-  const shownRarity = fakeRarityRoll && rarityStep.rarity > minRarity
-    ? minRarity + pick(rarityStep.rarity - minRarity)
-    : rarityStep.rarity
-  const shownCost = fakeCostRoll && costStep.cost < costStep.baseCost
-    ? costStep.cost + 1 + pick(costStep.baseCost - costStep.cost)
-    : costStep.cost
-  // 見せているレアリティで付き得る追加効果だけ（上から続く分）。
-  const maxCount = meta.maxBonusCountByRarity?.[shownRarity] ?? bonusSteps.length
-  let allowed = 0
-  while (
-    allowed < bonusSteps.length && allowed < maxCount
-    && (meta.bonusMinRarity?.[bonusSteps[allowed].id] ?? 1) <= shownRarity
-  ) allowed++
-  const shownBonuses = fakeBonusRoll && allowed > 0 ? pick(allowed) : allowed
+  const promote = rng() < PROMOTION_CHANCE && rarityStep.rarity > minRarity
+
+  let shownRarity = rarityStep.rarity
+  let shownCost = costStep.cost
+  let shownBonuses = bonusSteps.length
+  if (promote) {
+    shownRarity = minRarity + pick(rarityStep.rarity - minRarity)
+    shownCost = Math.max(costStep.cost, costStep.baseCost)
+    // 見せているレアリティで付き得る追加効果だけ（上から続く分）。全部付き得る時も、1 つは隠しておく。
+    const maxCount = meta.maxBonusCountByRarity?.[shownRarity] ?? bonusSteps.length
+    let allowed = 0
+    while (
+      allowed < bonusSteps.length && allowed < maxCount
+      && (meta.bonusMinRarity?.[bonusSteps[allowed].id] ?? 1) <= shownRarity
+    ) allowed++
+    shownBonuses = allowed === bonusSteps.length && allowed > 0 ? pick(allowed) : allowed
+  }
 
   const beats: RevealBeat[] = [
     { row: 0, step: sourceStep, promotion: false },
