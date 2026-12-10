@@ -23,6 +23,29 @@ export function parseAddCardNote(
   return { cardId, pile }
 }
 
+type ShownPiles = {
+  hand: readonly BattleCardInstanceDto[]
+  drawPile: readonly BattleCardInstanceDto[]
+  discardPile: readonly BattleCardInstanceDto[]
+  exhaustPile: readonly BattleCardInstanceDto[]
+}
+
+/**
+ * 画面に出している手札・山に、この行動でそのカードが新しく入ったか。
+ * ほかの人が自分の山に加えたカード（味方のカースなど）は、こちらの山には入らないので false。
+ * 行動前の状態が分からない時は true（演出を出す側に倒す）。
+ */
+export function shownPilesGainedCard(
+  cardId: string,
+  before: ShownPiles | null | undefined,
+  after: ShownPiles,
+): boolean {
+  if (!before) return true
+  const all = (piles: ShownPiles) => [...piles.hand, ...piles.drawPile, ...piles.discardPile, ...piles.exhaustPile]
+  const previous = new Set(all(before).map(card => card.instanceId))
+  return all(after).some(card => card.cardDefinitionId === cardId && !previous.has(card.instanceId))
+}
+
 /**
  * この行動で手札に「生成された」カード（山札から引いたのではないもの）を、ステップの位置ごとに割り当てる。
  * 生成されたカードは行動前のどの山にも無い新しい instanceId を持ち、手札の後ろへ生成順に並ぶ。

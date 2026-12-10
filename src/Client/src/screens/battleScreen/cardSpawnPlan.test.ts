@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BattleCardInstanceDto, BattleEventStepDto } from '../../api/types'
-import { parseAddCardNote, planHandSpawns } from './cardSpawnPlan'
+import { parseAddCardNote, planHandSpawns, shownPilesGainedCard } from './cardSpawnPlan'
 
 function card(instanceId: string, cardDefinitionId: string): BattleCardInstanceDto {
   return { instanceId, cardDefinitionId, isUpgraded: false } as BattleCardInstanceDto
@@ -11,6 +11,25 @@ function step(kind: string, amount: number | null, note: string | null): BattleE
     event: { kind, order: 0, casterInstanceId: 'hero', targetInstanceId: null, amount, note },
   } as unknown as BattleEventStepDto
 }
+
+describe('shownPilesGainedCard', () => {
+  const piles = (discard: BattleCardInstanceDto[]) => ({
+    hand: [card('h1', 'strike')], drawPile: [], discardPile: discard, exhaustPile: [],
+  })
+
+  it('is true only when a new copy of the card entered the shown piles', () => {
+    expect(shownPilesGainedCard('curse_severance', piles([]), piles([card('new', 'curse_severance')]))).toBe(true)
+    // ほかの人の山に入った時は、こちらの山は変わらない。
+    expect(shownPilesGainedCard('curse_severance', piles([]), piles([]))).toBe(false)
+    // 前から持っていた同じカードは数えない。
+    const old = [card('old', 'curse_severance')]
+    expect(shownPilesGainedCard('curse_severance', piles(old), piles(old))).toBe(false)
+  })
+
+  it('is true when the state before the action is unknown', () => {
+    expect(shownPilesGainedCard('curse_severance', null, piles([]))).toBe(true)
+  })
+})
 
 describe('parseAddCardNote', () => {
   it('reads the card id and the destination', () => {

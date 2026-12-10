@@ -617,6 +617,61 @@ describe('BattleScreen: ルームの戦闘', () => {
     expect(replayGets(server)).toHaveLength(before)
   })
 
+  /** カードの生成（AddCard）の演出が一度でも出たかを見張る。 */
+  function watchCardSpawn(container: HTMLElement): () => boolean {
+    let seen = false
+    const check = () => { if (container.querySelector('[data-card-spawn]')) seen = true }
+    const observer = new MutationObserver(check)
+    observer.observe(container, { childList: true, subtree: true })
+    return () => { check(); return seen }
+  }
+  const addCardEffect = (sourceActorInstanceId: string) => ({
+    kind: 'AddCard', sourceActorInstanceId, targetParticipantId: null, targetActorInstanceId: null,
+    amount: 1, statusId: null, description: 'curse_card:discard',
+  })
+
+  it('ほかの人が自分の山にカードを加えても、自分の画面ではカードが増える演出を出さない', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    const remoteCardSeen = watchRemoteCard(container)
+    const spawnSeen = watchCardSpawn(container)
+
+    // alice が、自分の捨札にカースを加えるカードを使った。
+    const after = battleState(
+      [participant(0, { hand: [], discardPile: [card('curse_new', 'curse_card')] }), participant(1)],
+      { actionRevision: 2 },
+    )
+    server.entries = [replayEntry(1, { effects: [addCardEffect('hero_inst')], stateAfter: after })]
+    server.state = after
+    await battleChanged(1)
+
+    await waitFor(() => expect(remoteCardSeen()).toBe(true), { timeout: 4000 })
+    await waitFor(() => expect(container.querySelector('[data-remote-action="card"]')).toBeNull(), { timeout: 4000 })
+    expect(spawnSeen()).toBe(false)
+  })
+
+  it('自分の山に加えられたカード（敵が押し付けた分など）は、増える演出を出す', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    const spawnSeen = watchCardSpawn(container)
+
+    // 敵の行動で、bob（自分）の捨札にカースが入った。
+    const after = battleState(
+      [participant(0), participant(1, { discardPile: [card('curse_new', 'curse_card')] })],
+      { actionRevision: 2 },
+    )
+    server.entries = [replayEntry(1, {
+      kind: 'resolution', participantId: null, actorInstanceId: 'enemy-1', card: null, isResolution: true,
+      effects: [addCardEffect('enemy-1')], stateAfter: after,
+    })]
+    server.state = after
+    await battleChanged(1)
+
+    await waitFor(() => expect(spawnSeen()).toBe(true), { timeout: 4000 })
+  })
+
   it('状態を合わせている間にほかの人が動いていたら、その行動を流してから状態を合わせる（再生を飛ばさない）', async () => {
     const server = serve(battleState())
     const { container } = renderBattle()

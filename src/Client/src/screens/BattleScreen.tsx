@@ -235,6 +235,7 @@ import {
   CARD_SPAWN_STAGGER_MS,
   parseAddCardNote,
   planHandSpawns,
+  shownPilesGainedCard,
   type CardSpawnPile,
 } from './battleScreen/cardSpawnPlan'
 import {
@@ -1111,6 +1112,11 @@ type PlayStepsOptions = {
   baselineState?: BattleStateDto
   /** Never commits/finalizes live battle state; animations only. */
   presentationOnly?: boolean
+  /**
+   * ほかの人の行動を、自分の手札・山を出したまま流す時（ルームの戦闘）。
+   * カードが増える演出は、自分の手札・山に実際に入った分だけ出す（ほかの人の山に入った分は出さない）。
+   */
+  remoteActor?: boolean
   speed?: number
   isCancelled?: () => boolean
 }
@@ -4437,7 +4443,9 @@ function BattleScreenInner({
           const parsed = parseAddCardNote(ev.note)
           const amount = ev.amount ?? 0
           // 見せるのは、表示中の手札・山に入る分（自分の行動と、敵が押し付けてくる分）。
-          const ours = presentationOnly
+          const ours = options.remoteActor
+            ? !!parsed && shownPilesGainedCard(parsed.cardId, baselineState, resp.state)
+            : presentationOnly
             || ev.casterInstanceId === inlineDrawActorId
             || (!!ev.casterInstanceId && baselineActor(ev.casterInstanceId)?.side === 'Enemy')
           if (parsed && amount > 0 && ours) {
@@ -5359,7 +5367,7 @@ function BattleScreenInner({
         setReplayActionCard(current => current ? { ...current, stage: 'holding' } : null)
         playBattleCue('cardPlay', `remote:${entry.sequence}`)
       }
-      await playStepsRef.current(response, { baselineState: before, presentationOnly: true, isCancelled })
+      await playStepsRef.current(response, { baselineState: before, presentationOnly: true, remoteActor: true, isCancelled })
       if (isCancelled()) return
       if (entry.card) {
         // 効果がその場で起きないカードも、何を使ったか読める間を置く。
