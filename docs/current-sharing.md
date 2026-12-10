@@ -77,8 +77,8 @@ iPhone の Safari で遊んで見つかった不具合を直した時に決め�
 
 番号で集まって、1 人 1 キャラで同じランを遊ぶ（決まりは [current-multiplayer-room-spec.md](current-multiplayer-room-spec.md)）。
 
-- **共有用のサーバーでは、まだ閉じてある。** 使えるかは設定 `Rooms:Enabled`（既定は false。開発サーバーと E2E 用のサーバーだけ開けてある）。
-  開ける時は `src/Server/appsettings.Share.json` に `"Rooms": { "Enabled": true }` を足す（手元で 2 つのブラウザの試遊が済んでから、ユーザーが決める）。
+- **共有用のサーバーでも使える（2026-12-10 に開けた）。** 使えるかは設定 `Rooms:Enabled`（既定は false。開発サーバー・E2E 用のサーバー・共有用のサーバーで開けてある）。
+  共有用は `src/Server/appsettings.Share.json` の `"Rooms": { "Enabled": true }`。閉じる時はこれを消す。選べるキャラはストライカー 3 人のまま（`Characters:PlayableClasses`）。
 - 遊ぶ手順: 全員がそれぞれのアカウントで入る → ホストがメインメニューの「マルチ」→「ルームを作る」→ 出た 6 桁の番号を伝える →
   ほかの人は「マルチ」→ 番号を入れて「入る」→ 各自がキャラを選んで「準備できた」→ ホストが「開始」。
 - 画面を閉じた・回線が切れた人のキャラは、少し待ってから CPU が代わる。同じアカウントで開き直して「ルームに戻る」を押せば続きから遊べる。

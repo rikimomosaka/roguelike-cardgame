@@ -1,6 +1,7 @@
 # Roguelike Card Game
 
 Slay the Spire風のソロ協力両対応ローグライクカードゲーム（PvE）。
+ゲームのタイトルは「The Karmic Summoner（ザ・カルミック・サモナー）」（2026-12-10 に The Karmic Spiral から変更。ロゴの元絵は `art/source/ui/title/the-karmic-summoner-concept.png`、緑を抜くのは `tools/art-pipeline/key-logo.mjs`）。
 
 ## ビルド・実行
 
@@ -143,7 +144,7 @@ roguelike-cardgame/
   画面は「今見ているメンバー／操作中のキャラの中身を直下へ写した状態」で動く（戦闘の外は `party/partyView.ts`、戦闘は `battleScreen/partyControl.ts`）。
   確認は `npx playwright test party-run`、通しは `RCG_WALK=party npx playwright test run-walk`（ストライカー 3 人。30 分ほど）。
   **ルームで集まる協力プレイ**（2026-12-07〜）: [docs/current-multiplayer-room-spec.md](docs/current-multiplayer-room-spec.md)。番号（6 桁）で集まり、1 人 1 キャラで 1 つのランを遊ぶ（2〜4 人。ソロの「1 人で複数キャラ」とは別の入口）。
-  使えるかは設定 `Rooms:Enabled`（既定は閉じる。開発サーバーと E2E だけ開けてある。共有用のサーバー（`appsettings.Share.json`）で開けるかはユーザーが決める）。
+  使えるかは設定 `Rooms:Enabled`（既定は閉じる。開発サーバーと E2E、共有用のサーバー（`appsettings.Share.json`。2026-12-10 に開けた）で開けてある）。
   ルームのランはホストの別枠（`{ホスト}~room`）に保存し、画面はランの API に `X-Run-Slot: room` を付ける。メンバーはサーバーが席で決める（`?memberId=` は見ない）。
   通信は SignalR（`/hubs/room`）で、「変わった」の合図だけを流して画面が取り直す（`RoomChanged`・`RunChanged`・`BattleChanged`・`Pinned`・`RoomClosed`）。
   戦闘は自分の席のキャラに固定で、ほかの人の行動は行動の記録を取って流す（`battleScreen/roomBattle.ts`）。ほかの人のカード・ポーションが自分のキャラに効いたら「○○ の「△△」を受けた」をすぐ出す。
