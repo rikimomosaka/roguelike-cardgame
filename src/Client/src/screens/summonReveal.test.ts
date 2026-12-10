@@ -114,11 +114,22 @@ describe('fake-out and promotion', () => {
   })
 
   it('a promotion always shows a lower rarity first, and the rarity row is the first to be rolled again', () => {
-    const beats = buildRevealBeats('summon.jaw_worm.r2.c1.hf', lottery, sequence(0.29, 0))!
+    const beats = buildRevealBeats('summon.jaw_worm.r2.c1.hf.own_strength_1', lottery, sequence(0.29, 0))!
 
-    expect(kinds(beats)).toEqual(['source@0', 'rarity@1', 'cost@2', 'noBonus@3', '^rarity@1'])
+    expect(kinds(beats)).toEqual(['source@0', 'rarity@1', 'cost@2', 'noBonus@3', '^rarity@1', '^bonus@3'])
     expect(beats[1].step).toMatchObject({ kind: 'rarity', rarity: 1, luck: 0 })
     expect(beats[4].step).toMatchObject({ kind: 'rarity', rarity: 2, luck: 1 })
+  })
+
+  it('a promotion that would change nothing but the rarity never happens', () => {
+    // 追加効果が無く、コストも基本のまま: レアリティの色が変わるだけになるので、最初から本当の結果を出す。
+    const rare = buildRevealBeats('summon.jaw_worm.r2.c1.hf', lottery, () => 0)!
+    expect(kinds(rare)).toEqual(['source@0', 'rarity@1', 'cost@2', 'noBonus@3'])
+    expect(rare[1].step).toMatchObject({ rarity: 2 })
+
+    const bossLegendary = buildRevealBeats('summon.slime_king.r4.c3.hf', lottery, () => 0)!
+    expect(bossLegendary.some(beat => beat.promotion)).toBe(false)
+    expect(bossLegendary[1].step).toMatchObject({ rarity: 4 })
   })
 
   it('a card that cannot be shown any lower is never promoted', () => {
@@ -132,9 +143,9 @@ describe('fake-out and promotion', () => {
   })
 
   it('the lower rarity never goes below what that enemy can drop', () => {
-    const beats = buildRevealBeats('summon.slime_king.r4.c3.hf', lottery, sequence(0, 0))!
+    const beats = buildRevealBeats('summon.slime_king.r4.c2.hf', lottery, sequence(0, 0))!
     expect(beats[1].step).toMatchObject({ rarity: 3, luck: 2 })
-    expect(beats.at(-1)!.step).toMatchObject({ rarity: 4, luck: 3 })
+    expect(beats.find(beat => beat.promotion)!.step).toMatchObject({ rarity: 4, luck: 3 })
   })
 
   it('with the promotion, a lowered cost is first shown at the base cost and comes down afterwards', () => {

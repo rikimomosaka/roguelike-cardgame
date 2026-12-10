@@ -89,6 +89,7 @@ export const PROMOTION_CHANCE = 0.3
 /**
  * 演出の拍の並び。30% で昇格の演出になる: まず本当より低いレアリティを見せ、全部が出た後に本当の結果へ書き換える。
  * 昇格は必ずレアリティが上がる（これ以上低く見せられないカード = コモンと、その敵が落とせる一番下のレアリティは昇格しない）。
+ * レアリティだけが上がってほかが何も変わらない昇格は出さない（コストが基本のままで追加効果も無いカードは昇格しない）。
  * レアリティに合わせて、下がっているコストは基本コストで見せ、追加効果は 1 つ以上隠す（見せているレアリティで付かない物は必ず隠す）。
  * 見せる結果は、その抽選であり得る物だけ。追加効果の中身は偽らない（後ろの物を隠すだけ）。
  * 書き換えは レアリティ → コスト → 追加効果 の順。
@@ -107,7 +108,9 @@ export function buildRevealBeats(
 
   const pick = (count: number) => Math.min(count - 1, Math.floor(rng() * count))
   const minRarity = Math.max(1, meta.sources[spec.sourceId]?.minRarity ?? 1)
-  const promote = rng() < PROMOTION_CHANCE && rarityStep.rarity > minRarity
+  // レアリティのほかに良くなる所（下がったコスト・追加効果）が無いカードは昇格しない（色が変わるだけの昇格は出さない）。
+  const hasMoreToGain = costStep.cost < costStep.baseCost || bonusSteps.length > 0
+  const promote = rng() < PROMOTION_CHANCE && rarityStep.rarity > minRarity && hasMoreToGain
 
   let shownRarity = rarityStep.rarity
   let shownCost = costStep.cost
