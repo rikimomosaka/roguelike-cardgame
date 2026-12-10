@@ -12,7 +12,7 @@ using Xunit;
 namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 
 /// <summary>
-/// 静のダメージ軽減と、転相拳士シオン（striker_shion）の特性・戦技・奥義（2026-11-28）。
+/// 位相のアタック・ブロックの倍率と、転相拳士シオン（striker_shion）の特性・戦技・奥義（2026-11-28）。
 /// 組込データのカタログを使う。
 /// </summary>
 public sealed class ShionPhaseCharacterTests
@@ -33,28 +33,102 @@ public sealed class ShionPhaseCharacterTests
             ComboGauge = gauge,
         };
 
-    // ---- 位相のダメージ（2026-11-29）: 静は与える・受けるとも 0.5 倍、動は 1.5 倍 ----
+    // ---- 位相（2026-12-10 改訂）: 静はアタック 0.5 倍・ブロック 1.5 倍、動はアタック 1.5 倍・ブロック 0.5 倍 ----
+    // 受けるダメージそのものには倍率を掛けない。
+
+    private static CombatActor GoblinWithBlock(ActorPhase phase, int block, int hp = 30) =>
+        BattleFixtures.Goblin(hp: hp) with { Phase = phase, Block = BlockPool.Empty.Add(block) };
 
     [Fact]
-    public void Calm_target_takes_half_attack_damage_after_block()
+    public void Phase_does_not_change_damage_taken_without_block()
     {
-        var target = BattleFixtures.Goblin(hp: 30) with { Phase = ActorPhase.Calm };
+        var calm = BattleFixtures.Goblin(hp: 30) with { Phase = ActorPhase.Calm };
+        var motion = BattleFixtures.Goblin(hp: 30) with { Phase = ActorPhase.Motion };
 
-        var (updated, events, _) = DealDamageHelper.Apply(BattleFixtures.Hero(), target, 11, "single", 0);
+        var (afterCalm, _, _) = DealDamageHelper.Apply(BattleFixtures.Hero(), calm, 10, "single", 0);
+        var (afterMotion, _, _) = DealDamageHelper.Apply(BattleFixtures.Hero(), motion, 10, "single", 0);
 
-        // 11 × 0.5 = 5（切り捨て）。
-        Assert.Equal(30 - 5, updated.CurrentHp);
-        Assert.Equal(5, events.Single(e => e.Kind == BattleEventKind.DealDamage).Amount);
+        Assert.Equal(30 - 10, afterCalm.CurrentHp);
+        Assert.Equal(30 - 10, afterMotion.CurrentHp);
     }
 
     [Fact]
-    public void Motion_target_takes_one_and_a_half_attack_damage()
+    public void Calm_block_counts_one_and_a_half()
     {
-        var target = BattleFixtures.Goblin(hp: 30) with { Phase = ActorPhase.Motion };
+        // ブロック 12 → 18。20 アタックで 2 だけ通る。
+        var (updated, events, _) = DealDamageHelper.Apply(
+            BattleFixtures.Hero(), GoblinWithBlock(ActorPhase.Calm, 12), 20, "single", 0);
 
-        var (updated, _, _) = DealDamageHelper.Apply(BattleFixtures.Hero(), target, 10, "single", 0);
+        Assert.Equal(30 - 2, updated.CurrentHp);
+        Assert.Equal(18, events.Single(e => e.Kind == BattleEventKind.DealDamage).BlockedAmount);
+    }
 
-        Assert.Equal(30 - 15, updated.CurrentHp);
+    [Fact]
+    public void Motion_block_counts_half_rounded_down()
+    {
+        // ブロック 13 → 6（切り捨て）。20 アタックで 14 通る。
+        var (updated, _, _) = DealDamageHelper.Apply(
+            BattleFixtures.Hero(), GoblinWithBlock(ActorPhase.Motion, 13), 20, "single", 0);
+
+        Assert.Equal(30 - 14, updated.CurrentHp);
+    }
+
+    [Fact]
+    public void Phase_scales_the_block_after_dexterity()
+    {
+        // (5 + 守勢 1) × 2 回 = 12 → 静で 18。
+        var target = BattleFixtures.WithDexterity(BattleFixtures.Goblin(hp: 30) with
+        {
+            Phase = ActorPhase.Calm,
+            Block = BlockPool.Empty.Add(5).Add(5),
+        });
+
+        Assert.Equal(18, target.EffectiveBlock());
+    }
+
+    [Fact]
+    public void Block_left_after_a_hit_is_not_scaled_again()
+    {
+        // 静でブロック 12（= 18）。6 を防いで 12 残る。残りにもう一度 1.5 倍は掛けない。位相が解けても 12 のまま。
+        var (updated, _, _) = DealDamageHelper.Apply(
+            BattleFixtures.Hero(), GoblinWithBlock(ActorPhase.Calm, 12), 6, "single", 0);
+
+        Assert.Equal(30, updated.CurrentHp);
+        Assert.Equal(12, updated.EffectiveBlock());
+        Assert.Equal(12, (updated with { Phase = ActorPhase.None }).EffectiveBlock());
+        Assert.Equal(12, (updated with { Phase = ActorPhase.Motion }).EffectiveBlock());
+    }
+
+    [Fact]
+    public void Block_gained_after_a_hit_is_scaled_on_top_of_what_was_left()
+    {
+        var (updated, _, _) = DealDamageHelper.Apply(
+            BattleFixtures.Hero(), GoblinWithBlock(ActorPhase.Calm, 12), 6, "single", 0);
+
+        // 残り 12 + 新しい 4 × 1.5 = 18。
+        Assert.Equal(18, (updated with { Block = updated.Block.Add(4) }).EffectiveBlock());
+    }
+
+    [Fact]
+    public void Block_carried_to_the_next_turn_is_not_scaled_again()
+    {
+        // 堅牢 5: 静のブロック 12（= 18）から 5 を持ち越す。次のターンも静でも 5 のまま（毎ターン増えない）。
+        var hero = BattleFixtures.WithStatus(
+            BattleFixtures.Hero() with { Phase = ActorPhase.Calm, Block = BlockPool.Empty.Add(12) },
+            RoguelikeCardGame.Core.Battle.Statuses.BattleStatusIds.Fortify, 5);
+
+        var carried = GuardianTurnEndRules.ApplyBlockCarry(hero);
+
+        Assert.Equal(5, carried.EffectiveBlock());
+    }
+
+    [Fact]
+    public void Self_block_amount_source_reads_the_scaled_block()
+    {
+        var hero = BattleFixtures.Hero() with { Phase = ActorPhase.Calm, Block = BlockPool.Empty.Add(12) };
+        var state = BattleFixtures.MinimalState(allies: ImmutableArray.Create(hero));
+
+        Assert.Equal(18, AmountSourceEvaluator.Evaluate("selfBlock", state, hero));
     }
 
     [Fact]
@@ -73,32 +147,17 @@ public sealed class ShionPhaseCharacterTests
     }
 
     [Fact]
-    public void Calm_and_vulnerable_multiply_in_order()
+    public void Enemy_in_calm_keeps_one_and_a_half_block_against_the_players_attack()
     {
-        var target = BattleFixtures.Goblin(hp: 30) with
-        {
-            Phase = ActorPhase.Calm,
-            Statuses = ImmutableDictionary<string, int>.Empty.Add("vulnerable", 1),
-        };
+        // 敵（静・ブロック 4 = 6）へ 7 アタック → 1 だけ通る。
+        var state = BattleFixtures.MinimalState(
+            allies: ImmutableArray.Create(BattleFixtures.Hero() with { AttackSingle = AttackPool.Empty.Add(7) }),
+            enemies: ImmutableArray.Create(GoblinWithBlock(ActorPhase.Calm, 4, hp: 20)))
+            with { Phase = BattlePhase.PlayerAttacking };
 
-        var (updated, _, _) = DealDamageHelper.Apply(BattleFixtures.Hero(), target, 10, "single", 0);
+        var (after, _) = PlayerAttackingResolver.Resolve(state, Rng(), BattleFixtures.MinimalCatalog());
 
-        // 10 × 1.5 = 15 → × 0.5 = 7（各段で切り捨て）。
-        Assert.Equal(30 - 7, updated.CurrentHp);
-    }
-
-    [Fact]
-    public void Calm_does_not_reduce_non_attack_damage()
-    {
-        var target = BattleFixtures.Goblin(hp: 30) with { Phase = ActorPhase.Calm };
-        var context = new HitContext(
-            DamageType.Poison, CombatSource.Unattributed,
-            new DamageCauseChain(ImmutableArray<DamageCauseFrame>.Empty));
-
-        var (updated, _, _) = DealDamageHelper.ApplyAfterBlock(
-            BattleFixtures.Hero(), target, 10, 10, 0, "poison", 0, null, context);
-
-        Assert.Equal(30 - 10, updated.CurrentHp);
+        Assert.Equal(20 - 1, after.Enemies[0].CurrentHp);
     }
 
     // ---- 特性: 動になった時ゲージ+1（動から動への上書きも） ----

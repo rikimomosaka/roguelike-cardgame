@@ -427,6 +427,10 @@ export type CombatActorDto = {
   blockAddCount?: number
   /** Raw Block sum before Dexterity; present on current servers. */
   blockRawSum?: number | null
+  /** 位相の倍率を入れないブロック量（blockDisplay は倍率を入れた、実際に防ぐ量）。旧サーバーでは省略。 */
+  blockBase?: number
+  /** 確定したブロック（攻撃を受けた後の残り・持ち越し。守勢も位相の倍率も掛からない）。旧サーバーでは省略。 */
+  blockFixed?: number
   attackSingleDisplay: number
   attackRandomDisplay: number
   attackAllDisplay: number

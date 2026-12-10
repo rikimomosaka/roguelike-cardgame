@@ -50,10 +50,28 @@ export type AnimatedBlockState = {
   rawSum: number
   addCount: number
   dexterity: number
+  /** 確定したブロック（攻撃を受けた後の残り・持ち越し）。守勢も位相の倍率も掛からない。 */
+  fixed?: number
+  /** 位相（静はブロック 1.5 倍、動は 0.5 倍。切り捨て）。 */
+  phase?: 'calm' | 'motion' | null
 }
 
+/** 位相によるブロックの倍率（Core の BlockPool.ScaleForPhase と同じ）。 */
+export function scaleBlockForPhase(amount: number, phase: 'calm' | 'motion' | null | undefined): number {
+  if (phase === 'calm') return Math.floor(amount * 3 / 2)
+  if (phase === 'motion') return Math.floor(amount / 2)
+  return amount
+}
+
+/** 位相の倍率を入れないブロック量。 */
+export function baseAnimatedBlock(state: AnimatedBlockState): number {
+  return (state.fixed ?? 0) + Math.max(0, state.rawSum + state.addCount * state.dexterity)
+}
+
+/** 実際に防ぐブロック量（位相の倍率を入れた値）。 */
 export function displayAnimatedBlock(state: AnimatedBlockState): number {
-  return Math.max(0, state.rawSum + state.addCount * state.dexterity)
+  return (state.fixed ?? 0)
+    + scaleBlockForPhase(Math.max(0, state.rawSum + state.addCount * state.dexterity), state.phase)
 }
 
 export function gainAnimatedBlock(
@@ -73,8 +91,9 @@ export function consumeAnimatedBlock(
 ): AnimatedBlockState {
   return {
     ...state,
-    rawSum: Math.max(0, displayAnimatedBlock(state) - Math.max(0, blockedAmount)),
+    rawSum: 0,
     addCount: 0,
+    fixed: Math.max(0, displayAnimatedBlock(state) - Math.max(0, blockedAmount)),
   }
 }
 

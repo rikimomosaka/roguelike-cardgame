@@ -5,6 +5,7 @@ import type {
   BattleEventStepDto,
 } from '../../api/types'
 import {
+  baseAnimatedBlock,
   consumeAnimatedBlock,
   displayAnimatedBlock,
   gainAnimatedBlock,
@@ -78,6 +79,22 @@ describe('readAttackAnimationHit', () => {
     expect(displayAnimatedBlock(state)).toBe(4)
   })
 
+  it('scales gained block by the phase (calm 1.5, motion 0.5, rounded down) but not what is left after a hit', () => {
+    const gained: AnimatedBlockState = { rawSum: 13, addCount: 1, dexterity: 0 }
+    expect(displayAnimatedBlock({ ...gained, phase: 'calm' })).toBe(19)
+    expect(displayAnimatedBlock({ ...gained, phase: 'motion' })).toBe(6)
+    expect(baseAnimatedBlock({ ...gained, phase: 'calm' })).toBe(13)
+
+    // 静でブロック 12（= 18）。6 を防いで 12 残る。残りにはもう倍率を掛けない。
+    let state: AnimatedBlockState = { rawSum: 12, addCount: 1, dexterity: 0, phase: 'calm' }
+    state = consumeAnimatedBlock(state, 6)
+    expect(displayAnimatedBlock(state)).toBe(12)
+    expect(baseAnimatedBlock(state)).toBe(12)
+    expect(displayAnimatedBlock({ ...state, phase: null })).toBe(12)
+    // その後に得た 4 は 1.5 倍で乗る。
+    expect(displayAnimatedBlock(gainAnimatedBlock(state, 4))).toBe(18)
+  })
+
   it('matches retroactive Dexterity, later Block.Add, and Consume semantics', () => {
     let state: AnimatedBlockState = { rawSum: 5, addCount: 1, dexterity: 0 }
     state = { ...state, dexterity: 2 }
@@ -86,7 +103,8 @@ describe('readAttackAnimationHit', () => {
     expect(state.addCount).toBe(2)
     expect(displayAnimatedBlock(state)).toBe(13)
     state = consumeAnimatedBlock(state, 3)
-    expect(state).toEqual({ rawSum: 10, addCount: 0, dexterity: 2 })
+    // 攻撃を受けた後の残りは、確定したブロック（守勢の遡及も位相の倍率も掛からない）。
+    expect(state).toEqual({ rawSum: 0, addCount: 0, dexterity: 2, fixed: 10 })
     expect(displayAnimatedBlock(state)).toBe(10)
     state = gainAnimatedBlock(state, 0)
     expect(state.addCount).toBe(1)

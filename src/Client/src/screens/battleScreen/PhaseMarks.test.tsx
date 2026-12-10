@@ -89,7 +89,8 @@ describe('slotTooltipContent', () => {
     expect(status.querySelector('.tip__name.tip-actor-trait')?.textContent).toBe('特性：策応')
     const lines = tip.desc.split('\n')
     expect(lines.slice(0, 3)).toEqual(['特性の説明。', '', '位相：[P:calm]'])
-    expect(lines.slice(3).join('\n')).toContain('アタックで与えるダメージと受けるダメージが0.5倍')
+    expect(lines.slice(3).join('\n')).toContain('自身のアタックが0.5倍、ブロックが1.5倍になる。')
+    expect(lines.slice(3).join('\n')).not.toContain('受けるダメージ')
   })
 
   it('lists opening actions after the trait so they can be checked later', () => {

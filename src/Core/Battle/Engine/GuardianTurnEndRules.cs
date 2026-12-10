@@ -18,8 +18,8 @@ internal static class GuardianTurnEndRules
     /// </summary>
     public static CombatActor ApplyBlockCarry(CombatActor actor)
     {
-        int displayedBlock = actor.Block.Display(
-            actor.GetStatus(BattleStatusIds.Dexterity));
+        // 位相の倍率を入れた値から持ち越す。持ち越した分は確定したブロックにする（次のターンにもう一度掛けない）。
+        int displayedBlock = actor.EffectiveBlock();
         int fortifyLimit = System.Math.Max(
             0, actor.GetStatus(BattleStatusIds.Fortify));
         int fortifyCarry = System.Math.Min(displayedBlock, fortifyLimit);
@@ -29,7 +29,7 @@ internal static class GuardianTurnEndRules
             : 0;
         int totalCarry = (int)System.Math.Min(
             int.MaxValue, (long)fortifyCarry + steadfastCarry);
-        return actor with { Block = new BlockPool(totalCarry, 0) };
+        return actor with { Block = BlockPool.Settled(totalCarry) };
     }
 
     /// <summary>

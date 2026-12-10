@@ -122,6 +122,7 @@ import {
   toIntentDemos,
 } from './battleScreen/dtoAdapter'
 import {
+  baseAnimatedBlock,
   consumeAnimatedBlock,
   displayAnimatedBlock,
   gainAnimatedBlock,
@@ -377,6 +378,8 @@ export type CharacterDemo = {
   /** Why: ブロック値は buff/debuff とは別に HP バー右端で表示する。
    *  0 のときは UI を出さない。 */
   blockValue: number
+  /** 位相の倍率を入れないブロック量（blockValue と違う時だけ、数字を位相の色で出す）。 */
+  blockBase?: number
   /** 単一の intent (敵の次行動)。intents が無いときの後方互換。 */
   intent?: IntentDemo
   /** 複数チップ表示 (hero の通常/ランダム/全体予定攻撃を分けて表示する用)。 */
@@ -688,10 +691,17 @@ function StatusBuff({ buff }: { buff: BuffDemo }) {
 
 /** Why: ブロック値を HP バー右端で表示する専用コンポーネント。
  *  buff/debuff と異なり、数字はアイコン中央に大きめに重ねる仕様 (ユーザ要望)。 */
-function StatusBlock({ value }: { value: number }) {
-  const tip = useTip({ name: 'ブロック', desc: `ダメージを${value}軽減する。` })
+function StatusBlock({ value, base, phase }: { value: number; base?: number; phase?: 'calm' | 'motion' }) {
+  // 位相でブロックが変わっている間は、数字を位相の色で出す（静 1.5 倍・動 0.5 倍。2026-12-10〜）。
+  const scaledBy = phase && base !== undefined && base !== value ? phase : undefined
+  const tip = useTip({
+    name: 'ブロック',
+    desc: scaledBy
+      ? `ダメージを${value}軽減する。\n位相：[P:${scaledBy}]でブロックが${scaledBy === 'calm' ? '1.5' : '0.5'}倍になっている（位相が無ければ${base}）。`
+      : `ダメージを${value}軽減する。`,
+  })
   return (
-    <div className="status-block" {...tip}>
+    <div className="status-block" data-phase={scaledBy} {...tip}>
       <img className="status-block__icon-img"
            src={statusIcon('block')}
            alt="" draggable={false} />
@@ -1106,6 +1116,9 @@ type ReceivedNotice = {
 /** 受けた知らせを出しておく長さと、同時に並べる数。 */
 const RECEIVED_NOTICE_MS = 4500
 const RECEIVED_NOTICE_MAX = 4
+
+/** 演出中のブロックの上書きで、位相の倍率を入れない値の差分を入れておくキー（キャラの ID と重ならない）。 */
+const blockBaseOverlayKey = (actorInstanceId: string) => `${actorInstanceId}#base`
 
 type PlayStepsOptions = {
   /** Replay uses its immutable before-state instead of the changing live state. */
@@ -1703,7 +1716,8 @@ function Slot({
           </span>
         </div>
       </div>
-      {char.blockValue > 0 && <StatusBlock value={char.blockValue} />}
+      {(char.blockValue > 0 || (char.blockBase ?? 0) > 0)
+        && <StatusBlock value={char.blockValue} base={char.blockBase} phase={char.phase} />}
       <StatusName name={char.name} />
       {replayUnderIntent ? null : replayButton}
       {/* Why: バフ/デバフ/ブロック値が現れてもキャラ位置が動かないよう、常に
@@ -3535,19 +3549,26 @@ function BattleScreenInner({
         const actor = baselineActor(actorInstanceId)
         const dexterity = actor?.statuses?.dexterity ?? 0
         const addCount = actor?.blockAddCount ?? 0
+        const fixed = actor?.blockFixed ?? 0
         const initial: AnimatedBlockState = {
           rawSum: actor?.blockRawSum
-            ?? Math.max(0, (actor?.blockDisplay ?? 0) - addCount * dexterity),
+            ?? Math.max(0, (actor?.blockBase ?? actor?.blockDisplay ?? 0) - fixed - addCount * dexterity),
           addCount,
           dexterity,
+          fixed,
+          phase: actor?.phase === 'calm' || actor?.phase === 'motion' ? actor.phase : null,
         }
         blockStateByActor[actorInstanceId] = initial
         return initial
       }
       const commitBlockOverlay = (actorInstanceId: string) => {
-        const baselineDisplay = baselineActor(actorInstanceId)?.blockDisplay ?? 0
+        const baseline = baselineActor(actorInstanceId)
+        const baselineDisplay = baseline?.blockDisplay ?? 0
         blk[actorInstanceId] = baselineDisplay
           - displayAnimatedBlock(currentBlockState(actorInstanceId))
+        // 位相の倍率を入れない値も一緒に進める（数字を位相の色で出すかの判定に使う）。
+        blk[blockBaseOverlayKey(actorInstanceId)] = (baseline?.blockBase ?? baselineDisplay)
+          - baseAnimatedBlock(currentBlockState(actorInstanceId))
       }
       const applyRuntimeStatusChange = (
         actorInstanceId: string,
@@ -4666,6 +4687,14 @@ function BattleScreenInner({
 
         if (ev.kind === 'PhaseChanged' && ev.targetInstanceId) {
           showSlotAura(ev.targetInstanceId, 'buff')
+          // 位相が変わると、ブロックの倍率も変わる（note は "calm->none:used" の形）。
+          const nextPhase = (ev.note ?? '').split('->')[1]?.split(':')[0]
+          blockStateByActor[ev.targetInstanceId] = {
+            ...currentBlockState(ev.targetInstanceId),
+            phase: nextPhase === 'calm' || nextPhase === 'motion' ? nextPhase : null,
+          }
+          commitBlockOverlay(ev.targetInstanceId)
+          setBlockOverlay({ ...blk })
           i++
           continue
         }
@@ -6329,11 +6358,13 @@ function BattleScreenInner({
   const applyOverlay = (a: CombatActorDto): CombatActorDto => {
     const dmg = damageOverlay[a.instanceId] ?? 0
     const blk = blockOverlay[a.instanceId] ?? 0
-    if (dmg === 0 && blk === 0) return a
+    const blkBase = blockOverlay[blockBaseOverlayKey(a.instanceId)] ?? 0
+    if (dmg === 0 && blk === 0 && blkBase === 0) return a
     return {
       ...a,
       currentHp: Math.min(a.maxHp, Math.max(0, a.currentHp - dmg)),
       blockDisplay: Math.max(0, a.blockDisplay - blk),
+      blockBase: Math.max(0, (a.blockBase ?? a.blockDisplay) - blkBase),
     }
   }
   const applyCurrentOverlay = replayPresentation && !replayActionInProgress

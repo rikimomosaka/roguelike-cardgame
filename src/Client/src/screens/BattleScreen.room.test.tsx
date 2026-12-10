@@ -517,6 +517,26 @@ describe('BattleScreen: ルームの戦闘', () => {
     expect(slot()).not.toHaveClass('is-still')
   })
 
+  it('位相でブロックが変わっている間は、ブロックの数字を位相の色で出す（位相が無い・変わっていない時は普通の色）', async () => {
+    const state = battleState()
+    state.allies = state.allies.map(ally => ally.instanceId === 'hero_inst'
+      // alice: 静でブロック 12 → 18。
+      ? { ...ally, phase: 'calm' as const, blockDisplay: 18, blockBase: 12 }
+      // bob: 位相なしでブロック 5。
+      : { ...ally, blockDisplay: 5, blockBase: 5 })
+    // 敵: 動だが、攻撃を受けた後の残り（確定したブロック）なので倍率は掛かっていない。
+    state.enemies = state.enemies.map(enemy => ({ ...enemy, phase: 'motion' as const, blockDisplay: 4, blockBase: 4, blockFixed: 4 }))
+    serve(state)
+    const { container } = renderBattle()
+    await ready(container)
+
+    const block = (actorId: string) => container.querySelector<HTMLElement>(`[data-actor-id="${actorId}"] .status-block`)!
+    expect(block('hero_inst')).toHaveAttribute('data-phase', 'calm')
+    expect(block('hero_inst').querySelector('.status-block__num')).toHaveTextContent('18')
+    expect(block('hero_inst_1')).not.toHaveAttribute('data-phase')
+    expect(block('enemy-1')).not.toHaveAttribute('data-phase')
+  })
+
   it('READY にしている間は、戦技・奥義を押せない（READY でなければ押せる）', async () => {
     const charged = { comboGauge: 10 }
     const server = serve(battleState([participant(0), participant(1, charged)]))

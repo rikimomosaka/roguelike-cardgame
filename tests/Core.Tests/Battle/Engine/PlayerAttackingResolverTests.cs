@@ -211,7 +211,7 @@ public class PlayerAttackingResolverTests
         var s = MakeState(hero, goblin);
         var (next, _) = PlayerAttackingResolver.Resolve(s, Rng(), BattleFixtures.MinimalCatalog());
         Assert.Equal(18, next.Enemies[0].CurrentHp); // 20 - (6 - 4) = 18
-        Assert.Equal(0, next.Enemies[0].Block.Sum); // Consume(6) from 4 → 0
+        Assert.Equal(0, next.Enemies[0].Block.Display(0)); // Consume(6) from 4 → 0
     }
 
     [Fact] public void Block_fully_absorbs_damage()
@@ -221,7 +221,7 @@ public class PlayerAttackingResolverTests
         var s = MakeState(hero, goblin);
         var (next, _) = PlayerAttackingResolver.Resolve(s, Rng(), BattleFixtures.MinimalCatalog());
         Assert.Equal(20, next.Enemies[0].CurrentHp);
-        Assert.Equal(2, next.Enemies[0].Block.Sum); // 5 - 3 = 2
+        Assert.Equal(2, next.Enemies[0].Block.Display(0)); // 5 - 3 = 2
     }
 
     [Fact] public void Block_is_consumed_one_hit_at_a_time()

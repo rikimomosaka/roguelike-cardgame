@@ -65,5 +65,5 @@ internal static class AmountSourceEvaluator
     /// `Block.Display(GetStatus("dexterity"))`。dexterity による遡及 add-count ボーナスを含む。
     /// </summary>
     private static int GetBlockDisplay(CombatActor caster)
-        => caster.Block.Display(caster.GetStatus("dexterity"));
+        => caster.EffectiveBlock();
 }

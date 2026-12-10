@@ -365,7 +365,7 @@ internal static class BattleStateDtoMapper
             SlotIndex: actor.SlotIndex,
             CurrentHp: actor.CurrentHp,
             MaxHp: actor.MaxHp,
-            BlockDisplay: actor.Block.Display(actor.GetStatus("dexterity")),
+            BlockDisplay: actor.EffectiveBlock(),
             AttackSingleDisplay: actor.AttackSingle.Display(
                 actor.GetStatus("strength"), actor.GetStatus("weak")),
             AttackRandomDisplay: actor.AttackRandom.Display(
@@ -382,7 +382,9 @@ internal static class BattleStateDtoMapper
             BlockRawSum: actor.Block.Sum,
             Phase: PhaseRules.Name(actor.Phase),
             AttackPower: actor.AttackPower,
-            DefensePower: actor.DefensePower);
+            DefensePower: actor.DefensePower,
+            BlockBase: actor.BlockWithoutPhase(),
+            BlockFixed: actor.Block.Fixed);
 
     private static IReadOnlyList<string> BuildStatusOrder(CombatActor actor)
     {

@@ -1768,6 +1768,13 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
     drop-shadow(0 1px 0 #000)
     drop-shadow(0 -1px 0 #000);
 }
+/* 位相でブロックが変わっている間は、数字を位相の色で出す（静 = 青、動 = 赤。2026-12-10〜）。 */
+.status-block[data-phase="calm"] .status-block__num { color: #8ec5ff; }
+.status-block[data-phase="motion"] .status-block__num { color: #ff8f73; }
+/* 頭上のアタックの予告も、位相で変わっている間は同じ色（単体・ランダム・全体の色分けより優先。範囲は横の文字で分かる）。 */
+.battle__slot.has-phase--calm .intent .intent__seg--attack .intent__num { color: #8ec5ff; }
+.battle__slot.has-phase--motion .intent .intent__seg--attack .intent__num { color: #ff8f73; }
+
 .status-block__num {
   position: absolute;
   inset: 0;

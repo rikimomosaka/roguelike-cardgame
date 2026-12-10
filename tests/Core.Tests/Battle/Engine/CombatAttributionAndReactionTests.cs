@@ -71,7 +71,7 @@ public class CombatAttributionAndReactionTests
 
         Assert.Equal(20, next.Enemies[0].CurrentHp);
         Assert.Equal(2, next.Enemies[0].GetStatus("barrier"));
-        Assert.Equal(4, next.Enemies[0].Block.Sum);
+        Assert.Equal(4, next.Enemies[0].Block.Display(0));
         Assert.Equal(2, next.Enemies[0].GetStatus("weak"));
         var damage = Assert.Single(events, e => e.Kind == BattleEventKind.DealDamage);
         Assert.Equal(0, damage.ActualHpLoss);
@@ -596,7 +596,7 @@ public class CombatAttributionAndReactionTests
 
         Assert.Equal(70, next.Allies[0].CurrentHp);
         Assert.Equal(1, next.Allies[0].GetStatus("barrier"));
-        Assert.Equal(2, next.Allies[0].Block.Sum);
+        Assert.Equal(2, next.Allies[0].Block.Display(0));
         Assert.Equal(17, next.Enemies[0].CurrentHp);
         Assert.Equal(2, events.Count(e => e.Kind == BattleEventKind.DealDamage));
         Assert.Single(events, e => e.Kind == BattleEventKind.DealDamage

@@ -104,6 +104,12 @@ public sealed record CombatActor(
     /// <summary>未保持なら 0 を返す。Statuses は 0 以下の amount を持たない不変条件。</summary>
     public int GetStatus(string id) => Statuses.TryGetValue(id, out var v) ? v : 0;
 
+    /// <summary>実際に攻撃を防ぐブロック量（守勢と、位相の倍率 = 静 1.5 倍・動 0.5 倍を入れた値）。</summary>
+    public int EffectiveBlock() => Block.Display(GetStatus("dexterity"), Phase);
+
+    /// <summary>位相の倍率を入れないブロック量（画面で「位相が無ければ」の値として見せる）。</summary>
+    public int BlockWithoutPhase() => Block.Display(GetStatus("dexterity"));
+
     public CombatSource? GetStatusSource(string id) =>
         Statuses.ContainsKey(id) && StatusSources.TryGetValue(id, out var source)
             ? source

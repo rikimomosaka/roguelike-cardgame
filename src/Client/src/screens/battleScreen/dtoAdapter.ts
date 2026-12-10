@@ -216,6 +216,7 @@ export function toCharacterDemo(
     hpMax: actor.maxHp,
     hpLv: hpLevel(actor.currentHp, actor.maxHp),
     blockValue: actor.blockDisplay,
+    blockBase: actor.blockBase ?? actor.blockDisplay,
     intent: undefined,
     intents,
     buffs: toBuffs(actor),

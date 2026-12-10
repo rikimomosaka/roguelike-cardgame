@@ -103,13 +103,13 @@ internal static class EnemyAttackingResolver
             {
                 int carryLimit = System.Math.Max(
                     0, currentEnemyState.GetStatus(BattleStatusIds.Fortify));
+                // 持ち越す分は確定したブロックにする（位相の倍率をもう一度掛けない）。
                 int carried = System.Math.Min(
-                    currentEnemyState.Block.Display(
-                        currentEnemyState.GetStatus(BattleStatusIds.Dexterity)),
+                    currentEnemyState.EffectiveBlock(),
                     carryLimit);
                 var resetBlock = currentEnemyState with
                 {
-                    Block = new BlockPool(carried, 0),
+                    Block = BlockPool.Settled(carried),
                 };
                 int idxR = -1;
                 for (int i = 0; i < state.Enemies.Length; i++)

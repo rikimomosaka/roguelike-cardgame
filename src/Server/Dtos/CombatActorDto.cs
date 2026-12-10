@@ -26,4 +26,8 @@ public sealed record CombatActorDto(
     /// <summary>基礎攻撃力（攻撃力参照カードの基準値。攻勢は含まない）。</summary>
     int AttackPower = 0,
     /// <summary>基礎守備力（守備力参照カードの基準値。守勢は含まない）。</summary>
-    int DefensePower = 0);
+    int DefensePower = 0,
+    /// <summary>位相の倍率を入れないブロック量（BlockDisplay は倍率を入れた、実際に防ぐ量）。</summary>
+    int BlockBase = 0,
+    /// <summary>確定したブロック（攻撃を受けた後の残り・持ち越し。守勢も位相の倍率も掛からない）。</summary>
+    int BlockFixed = 0);

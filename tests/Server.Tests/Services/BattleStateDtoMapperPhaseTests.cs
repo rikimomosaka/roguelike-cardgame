@@ -50,6 +50,26 @@ public class BattleStateDtoMapperPhaseTests : IClassFixture<TempDataFactory>
         Assert.All(dto.Enemies, enemy => Assert.Equal("none", enemy.Phase));
     }
 
+    [Theory]
+    [InlineData(ActorPhase.Calm, 18)]
+    [InlineData(ActorPhase.Motion, 6)]
+    [InlineData(ActorPhase.None, 12)]
+    public async Task ActorDto_BlockIsScaledByPhase_AndCarriesTheUnscaledValue(ActorPhase phase, int expected)
+    {
+        var (state, catalog, _) = await CalmHeroWithBipolarAsync($"dto-phase-block-{phase}", phase, 0);
+        state = state with
+        {
+            Allies = state.Allies.SetItem(0, state.Allies[0] with { Block = BlockPool.Empty.Add(12) }),
+        };
+
+        var dto = BattleStateDtoMapper.ToDto(state, catalog);
+
+        // 位相の倍率を入れた値（実際に防ぐ量）と、位相が無ければの値。
+        Assert.Equal(expected, dto.Allies[0].BlockDisplay);
+        Assert.Equal(12, dto.Allies[0].BlockBase);
+        Assert.Equal(0, dto.Allies[0].BlockFixed);
+    }
+
     [Fact]
     public async Task HandCard_WithBipolar2_DescriptionHasCountedKeyword()
     {

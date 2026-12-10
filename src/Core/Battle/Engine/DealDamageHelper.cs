@@ -54,10 +54,11 @@ internal static class DealDamageHelper
     {
         int clampedAttack = System.Math.Max(0, incomingAttack);
         int dexterity = actor.GetStatus(BattleStatusIds.Dexterity);
-        int available = actor.Block.Display(dexterity);
+        // 位相（2026-12-10〜）: 静はブロックが 1.5 倍、動は 0.5 倍。受けるダメージそのものには倍率を掛けない。
+        int available = actor.EffectiveBlock();
         int absorbed = System.Math.Min(clampedAttack, available);
         return new AttackBlockResolution(
-            actor with { Block = actor.Block.Consume(clampedAttack, dexterity) },
+            actor with { Block = actor.Block.Consume(clampedAttack, dexterity, actor.Phase) },
             absorbed,
             clampedAttack - absorbed);
     }
@@ -85,11 +86,6 @@ internal static class DealDamageHelper
         int vulnerable = target.GetStatus("vulnerable");
         int rawDamage = System.Math.Max(0, remainingAttack);
         int damage = vulnerable > 0 ? (rawDamage * 3) / 2 : rawDamage;
-        // 位相（2026-11-29）: アタックで受けるダメージを 静 0.5 倍・動 1.5 倍（ブロックの後、手薄の後に掛けて切り捨て）。
-        if (context.DamageType == DamageType.Attack && target.Phase == ActorPhase.Calm)
-            damage /= 2;
-        else if (context.DamageType == DamageType.Attack && target.Phase == ActorPhase.Motion)
-            damage = (damage * 3) / 2;
         int hpBefore = System.Math.Max(0, target.CurrentHp);
         bool barrierConsumed = totalAttack > 0
             && target.GetStatus("barrier") > 0

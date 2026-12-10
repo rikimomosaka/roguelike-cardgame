@@ -109,7 +109,7 @@ public class DealDamageHelperTests
         var tgt = BattleFixtures.WithDexterity(BattleFixtures.Goblin(hp: 30), 3) with { Block = BlockPool.Empty.Add(2) };
         var (updated, evs, _) = DealDamageHelper.Apply(att, tgt, 4, "single", 0);
         Assert.Equal(30, updated.CurrentHp);  // 完全吸収
-        Assert.Equal(1, updated.Block.Sum);   // 5 - 4 = 1
+        Assert.Equal(1, updated.Block.Display(0));   // 5 - 4 = 1
         Assert.Equal(0, updated.Block.AddCount);
     }
 
