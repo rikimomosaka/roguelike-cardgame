@@ -1482,6 +1482,25 @@ function Slot({
     backRowOffsetPx !== undefined ? 'battle__slot--back' : '',
     summoning ? 'is-summoning' : '',
   ].filter(Boolean).join(' ')
+  const replayButton = onViewActions ? (
+    <button
+      type="button"
+      className="status-replay-button"
+      data-feed-state={replayFeedState ?? 'live'}
+      aria-label={`${char.name}の行動を見る`}
+      aria-pressed={viewingActions}
+      onClick={event => {
+        event.stopPropagation()
+        onViewActions()
+      }}
+    >
+      行動
+    </button>
+  ) : null
+  // 呼んだユニット（後ろの列）は、行動予告の窓のすぐ下に「行動」を出す（窓に重ねると数が読めない。2026-12-10〜）。
+  const hasIntent = (char.intents && char.intents.length > 0) || !!char.intent
+  const replayUnderIntent = replayButton !== null && backRowOffsetPx !== undefined && hasIntent
+
   // Why: スプレッドにすることで onClick が undefined のとき role/tabIndex 属性自体が
   // JSX に出ない。axe/aria リンターの "role must be valid ARIA role: {expression}"
   // 誤検出（条件式値の静的解析不可）を回避する目的。
@@ -1580,9 +1599,15 @@ function Slot({
         // Why: 複数 intent と攻撃範囲の内訳を、行動1つにつき1行で並べる。
         <div className="intents">
           <IntentChipRow intents={char.intents} />
+          {replayUnderIntent ? replayButton : null}
         </div>
       ) : char.intent ? (
-        <IntentChip intent={char.intent} />
+        replayUnderIntent ? (
+          <div className="intents">
+            <IntentChip intent={char.intent} />
+            {replayButton}
+          </div>
+        ) : <IntentChip intent={char.intent} />
       ) : null}
       {/* Why: image があれば <img>、無くても heightTier があればシルエット
           placeholder（実アセット届くまでの仮置き）、両方無ければ text sprite。
@@ -1680,21 +1705,7 @@ function Slot({
       </div>
       {char.blockValue > 0 && <StatusBlock value={char.blockValue} />}
       <StatusName name={char.name} />
-      {onViewActions ? (
-        <button
-          type="button"
-          className="status-replay-button"
-          data-feed-state={replayFeedState ?? 'live'}
-          aria-label={`${char.name}の行動を見る`}
-          aria-pressed={viewingActions}
-          onClick={event => {
-            event.stopPropagation()
-            onViewActions()
-          }}
-        >
-          行動
-        </button>
-      ) : null}
+      {replayUnderIntent ? null : replayButton}
       {/* Why: バフ/デバフ/ブロック値が現れてもキャラ位置が動かないよう、常に
           status-buffs 行を確保。空配列ならエンプティ row として min-height だけ
           残す (CSS 側で 24px 確保)。 */}

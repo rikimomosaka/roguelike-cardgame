@@ -3331,6 +3331,12 @@ html[data-motion='off'] .card-spawn-sprite {
 .battle__side--player .battle__slot--back .status-replay-button {
   top: calc(-105px + var(--back-row-lift, 78px));
 }
+/* 行動予告が出ている間は、その窓のすぐ下（窓の中の並びの最後）に置く。窓に重ねると数が読めない（2026-12-10〜）。 */
+.battle__side--player .battle__slot--back .intents > .status-replay-button {
+  position: static;
+  transform: none;
+  flex: none;
+}
 
 /* 敵: 名前と重ならないよう、頭上の行動予告と対象三角（▼）の間に置く。 */
 .battle__side--enemy .status-replay-button {

@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import type { BattleParticipantDto, BattleStateDto, CombatActorDto } from '../src/api/types'
+import type { BattleParticipantDto, BattleStateDto, CombatActorDto, IntentDto } from '../src/api/types'
 import { TooltipHost } from '../src/components/Tooltip'
 import { BattleScreen } from '../src/screens/BattleScreen'
 import { before, primary, snapshot } from './participant-replay.fixture'
@@ -13,6 +13,15 @@ const UNITS = ['jaw_worm', 'slime_king', 'wisp', 'jaw_worm']
 const STATUSES = { strength: 2, dexterity: 1, vulnerable: 2, weak: 1, poison: 3 }
 
 const template = before.allies[0]
+
+// ユニットの行動予告（「行動」のボタンが予告の窓にかぶらないことを見る）。2 体目は 2 行（アタックとブロック）。
+function unitIntent(slot: number): IntentDto {
+  return {
+    attackSingle: 10, attackRandom: null, attackAll: null, attackHits: 1,
+    attackSingleHits: 1, attackRandomHits: null, attackAllHits: null,
+    block: slot === 1 ? 6 : null, hasBuff: false, hasDebuff: false, hasHeal: false,
+  }
+}
 
 function actor(over: Partial<CombatActorDto>): CombatActorDto {
   return { ...template, statuses: STATUSES, ...over }
@@ -29,6 +38,7 @@ const heroes = HEROES.map((_, slot) => actor({
 const units = UNITS.map((definitionId, slot) => actor({
   instanceId: `unit-${slot}`, definitionId, side: 'Ally', slotIndex: 4 + slot, currentHp: 20, maxHp: 46,
   blockDisplay: slot === 1 ? 7 : 0,
+  intent: unitIntent(slot),
 }))
 const enemies = UNITS.map((definitionId, slot) => actor({
   instanceId: `enemy-${slot}`, definitionId, side: 'Enemy', slotIndex: slot, currentHp: 30, maxHp: 46,

@@ -172,8 +172,14 @@ test('eight allies: heroes in front, units behind, and nobody’s HP / name / st
       const hp = slot.querySelector('.status-hp')!.getBoundingClientRect()
       const name = slot.querySelector('.status-name')!.getBoundingClientRect()
       const ready = slot.querySelector('.status-readiness')?.getBoundingClientRect()
+      const intent = slot.querySelector('.intent')?.getBoundingClientRect()
       return [{
         id: slot.dataset.actorId ?? '',
+        back: slot.classList.contains('battle__slot--back'),
+        hasIntent: !!intent,
+        // 自分の行動予告と重ならない（主人公の「行動」と隣のユニットの予告の重なりは、まだ見ていない）。
+        overIntent: !!intent && b.left < intent.right && intent.left < b.right && b.top < intent.bottom && intent.top < b.bottom,
+        belowIntent: intent ? b.top - intent.bottom : 0,
         aboveHp: hp.top - b.bottom,
         nameWidth: name.width,
         overReadiness: !!ready && b.left < ready.right && ready.left < b.right && b.top < ready.bottom && ready.top < b.bottom,
@@ -196,10 +202,18 @@ test('eight allies: heroes in front, units behind, and nobody’s HP / name / st
     }
   }
   for (const button of replayButtons) {
-    expect(button.aboveHp, `${button.id} の「行動」が足元にある`).toBeGreaterThan(120)
+    expect(button.aboveHp, `${button.id} の「行動」が足元にある`).toBeGreaterThan(100)
     expect(button.nameWidth, `${button.id} の名前の欄が狭いまま`).toBeGreaterThanOrEqual(99)
     expect(button.overReadiness, `${button.id} の「行動」が「行動中…」にかぶる`).toBe(false)
+    // 行動予告の窓にかぶらない（数が読めなくなる）。呼んだユニットの「行動」は、予告の窓のすぐ下に出す。
+    expect(button.overIntent, `${button.id} の「行動」が行動予告にかぶる`).toBe(false)
+    if (button.back) {
+      expect(button.hasIntent, `${button.id} に行動予告が出ていない`).toBe(true)
+      expect(button.belowIntent, `${button.id} の「行動」が行動予告の下に無い`).toBeGreaterThanOrEqual(0)
+      expect(button.belowIntent, `${button.id} の「行動」が行動予告から離れている`).toBeLessThanOrEqual(8)
+    }
   }
+  expect(replayButtons.filter(button => button.back)).toHaveLength(4)
 
   // 前の列（主人公）は、いつも後ろの列の絵より手前の層（動いている間も変わらない）。
   for (const slot of measured.zIndex) {
