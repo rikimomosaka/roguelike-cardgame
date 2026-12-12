@@ -8,6 +8,7 @@ import { useAccount } from '../context/AccountContext'
 import { useDialogue } from '../dialogue'
 import { useCharacterCatalog } from '../hooks/useCharacterCatalog'
 import { TUTORIAL_LATER_SCENE, TUTORIAL_OFFER_SCENE } from '../dialogue/scripts/tutorialBattle'
+import { TITLE_LOGO } from '../presentation/assets'
 import './MainMenuScreen.css'
 
 type Props = {
@@ -203,7 +204,7 @@ export function MainMenuScreen({
       <div className="main-menu__center">
         <div className="main-menu__title-block">
           <h1 className="main-menu__title">
-            <img className="main-menu__logo" src="/assets/ui/title/logo.png" alt="The Karmic Summoner" draggable={false} />
+            <img className="main-menu__logo" src={TITLE_LOGO} alt="The Karmic Summoner" draggable={false} />
           </h1>
         </div>
 

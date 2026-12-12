@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // タイトルロゴの緑背景（#00FF00）を抜く。キャラ用の key.mjs と違い、縁を半透明でなめらかに残す（ドット絵ではない絵のため）。
-//   node tools/art-pipeline/key-logo.mjs --in art/source/ui/title/the-karmic-summoner-concept.png --out src/Client/public/assets/ui/title/logo.png
+//   node tools/art-pipeline/key-logo.mjs --in art/source/ui/title/the-karmic-summoner-concept.png --out art/source/ui/title/logo.png
+// 表示用（src/Client/public/assets/ui/title/logo.webp、横 880）は、この後に tools/art-pipeline/to-webp.mjs --only logo で作る（2026-12-12〜）。
 //   [--lo 30]   緑の強さ（G − max(R,B)）がこれ以下なら不透明
 //   [--hi 170]  これ以上なら透明
 //   [--guard 4] 透明な所からこの画素数より離れた所は不透明にする（黒フチの中に残った暗い緑のにじみを穴にしない）

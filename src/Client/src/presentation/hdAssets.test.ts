@@ -1,0 +1,55 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { TITLE_LOGO, heroStandingHd, portraitHd, standingImage } from './assets'
+
+const PUBLIC = path.resolve(__dirname, '../../public')
+const HEROES = ['default', 'striker_shion', 'striker_cain', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa']
+const STANDING = ['default', 'striker_shion', 'striker_cain', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tsukasa']
+const TSUKASA_EXPRESSIONS = ['normal', 'smile', 'gentle', 'wink', 'surprise', 'trouble']
+/** ドット絵ではない大きな絵 1 枚の上限。PNG のままだと 400 KB〜2 MB あり、回線の遠い人には重い（2026-12-12）。 */
+const MAX_BYTES = 200 * 1024
+
+/** 表示用の絵が WebP で置いてあり、重すぎないことを確かめる。 */
+function expectLightWebp(src: string) {
+  expect(src, src).toMatch(/\.webp$/)
+  const file = path.join(PUBLIC, src)
+  expect(fs.existsSync(file), src).toBe(true)
+  expect(fs.statSync(file).size, src).toBeLessThan(MAX_BYTES)
+}
+
+describe('ドット絵ではない大きな絵（きれいな立ち絵・顔絵・タイトルロゴ）', () => {
+  it('きれいな顔絵は WebP で、1 枚 200 KB 未満', () => {
+    for (const id of HEROES) {
+      const image = portraitHd(id)
+      expect(image.hd).toBe(true)
+      expectLightWebp(image.src)
+    }
+  })
+
+  it('きれいな立ち絵（会話・奥義のカットイン）は WebP で、1 枚 200 KB 未満', () => {
+    for (const id of STANDING) {
+      const image = standingImage(id)
+      expect(image.hd).toBe(true)
+      expectLightWebp(image.src)
+    }
+    for (const expression of TSUKASA_EXPRESSIONS) expectLightWebp(standingImage('tsukasa', expression).src)
+    for (const id of HEROES) expectLightWebp(heroStandingHd(id)!)
+  })
+
+  it('タイトルロゴは WebP で、200 KB 未満', () => {
+    expectLightWebp(TITLE_LOGO)
+  })
+
+  it('表示用の場所に、元の大きな PNG を置いていない（元の絵は art/source/ にある）', () => {
+    for (const dir of ['assets/standing_hd', 'assets/portraits_hd', 'assets/ui/title']) {
+      const left = fs.readdirSync(path.join(PUBLIC, dir)).filter(name => !name.endsWith('.webp'))
+      expect(left, dir).toEqual([])
+    }
+  })
+
+  it('きれいな絵が無い表情・キャラは、今までどおりドット絵（PNG）', () => {
+    expect(standingImage('tsukasa', 'angry')).toEqual({ src: '/assets/standing/tsukasa_angry.png', hd: false })
+    expect(portraitHd('new_hero_test')).toEqual({ src: '/assets/portraits/new_hero_test.png', hd: false })
+  })
+})

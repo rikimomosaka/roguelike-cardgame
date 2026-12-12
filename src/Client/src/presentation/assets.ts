@@ -76,14 +76,18 @@ export const DEFAULT_HERO_ID = 'default'
 /** バストアップの立ち絵（キャラ選択・カットインなど）。 */
 export const portrait = (characterId: string | null | undefined) =>
   `${ROOT}/portraits/${safe(characterId, DEFAULT_HERO_ID)}.png`
-/** 顔絵のきれいな版（原画をなめらかに縮めたもの、480×640。tools/art-pipeline/portrait-hd.mjs、2026-12-02）がある主人公。 */
+/**
+ * 顔絵のきれいな版（原画をなめらかに縮めたもの、480×640。tools/art-pipeline/portrait-hd.mjs、2026-12-02）がある主人公。
+ * ドット絵ではない大きな絵（きれいな顔絵・きれいな立ち絵・タイトルロゴ）は、表示用だけ WebP にしてある
+ * （tools/art-pipeline/to-webp.mjs、2026-12-12。PNG のままだと 1 枚 0.4〜2 MB で、回線の遠い人には重い）。
+ */
 const HD_PORTRAITS: ReadonlySet<string> = new Set([
   'default', 'striker_shion', 'striker_cain', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa',
 ])
 /** キャラ選択・図鑑で出す顔絵。きれいな版が無いキャラはドット絵の顔絵（hd: false）。 */
 export const portraitHd = (characterId: string | null | undefined): { src: string; hd: boolean } =>
   characterId && HD_PORTRAITS.has(characterId)
-    ? { src: `${ROOT}/portraits_hd/${characterId}.png`, hd: true }
+    ? { src: `${ROOT}/portraits_hd/${characterId}.webp`, hd: true }
     : { src: portrait(characterId), hd: false }
 
 export type ActorKind = 'heroes' | 'units' | 'enemies'
@@ -115,6 +119,8 @@ const HERO_MOTIONS = actorAssets.heroes as Record<string, Record<string, HeroMot
 export const heroMotions = (heroId: string): Record<string, HeroMotionInfo> | undefined => HERO_MOTIONS[heroId]
 
 // ---- UI ----
+/** タイトルロゴ（ログイン画面・メインメニュー。横 880 の WebP。元の絵は art/source/ui/title/logo.png）。 */
+export const TITLE_LOGO = `${ROOT}/ui/title/logo.webp`
 export type HeroUiPart = 'combo' | 'tactical' | 'ultimate' | 'ready' | 'energy' | 'intent_plate'
 /**
  * 主人公ごとの戦闘操作UI（tools/art-pipeline/gen-hero-ui.mjs がキャラの配色・モチーフで描く、2026-12-02）。
@@ -135,7 +141,7 @@ const HERO_UI_GLOW: Readonly<Record<string, string>> = {
 export const heroUiGlow = (heroId: string | null | undefined): string => (heroId && HERO_UI_GLOW[heroId]) || '#e8c87a'
 /**
  * きれいな立ち絵（ドット絵にしない版、tools/art-pipeline/standing-hd.mjs、2026-12-02）がある立ち絵 ID と、その絵で出せる表情。
- * null は表情の指定なし（元の絵）だけ。normal は元の絵、それ以外の表情は `<id>_<表情>.png`（元の絵と顔の位置をそろえてある）。
+ * null は表情の指定なし（元の絵）だけ。normal は元の絵、それ以外の表情は `<id>_<表情>.webp`（元の絵と顔の位置をそろえてある）。
  * きれいな絵が無い表情（つかさの angry など）は、その表情だけドット絵のまま出す。
  */
 const HD_STANDING: Readonly<Record<string, readonly string[] | null>> = {
@@ -147,7 +153,7 @@ export function standingImage(actorId: string, expression?: string): { src: stri
   const hd = HD_STANDING[actorId]
   if (hd !== undefined && (!expression || (hd ?? []).includes(expression))) {
     const name = !expression || expression === 'normal' ? actorId : `${actorId}_${expression}`
-    return { src: `${ROOT}/standing_hd/${name}.png`, hd: true }
+    return { src: `${ROOT}/standing_hd/${name}.webp`, hd: true }
   }
   return { src: `${ROOT}/standing/${expression ? `${actorId}_${expression}` : actorId}.png`, hd: false }
 }
@@ -155,7 +161,7 @@ export function standingImage(actorId: string, expression?: string): { src: stri
 export const heroStandingId = (heroId: string): string => (heroId === 'tutorial_tsukasa' ? 'tsukasa' : heroId)
 /** 主人公のきれいな立ち絵（奥義のカットイン用）。無ければ null。 */
 export const heroStandingHd = (heroId: string | null | undefined): string | null =>
-  heroId && HD_STANDING[heroStandingId(heroId)] !== undefined ? `${ROOT}/standing_hd/${heroStandingId(heroId)}.png` : null
+  heroId && HD_STANDING[heroStandingId(heroId)] !== undefined ? `${ROOT}/standing_hd/${heroStandingId(heroId)}.webp` : null
 /** カードの背面（山札・墓地・デッキのアイコンもこの絵を描いたもの）。 */
 export const cardBack = () => `${ROOT}/cards/back/default.png`
 export type EnemyUiPart = 'intent_plate' | 'action_plate' | 'action_button' | 'energy'

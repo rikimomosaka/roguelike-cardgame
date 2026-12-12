@@ -680,7 +680,7 @@ describe('BattleScreen character skill integration', () => {
     expect(cutin).toHaveTextContent('鉄壁反攻')
     const portrait = cutin.querySelector<HTMLImageElement>('.character-skill-burst__portrait')
     // 奥義はきれいな立ち絵を、会話と同じ左の位置に出す。読めなければ顔絵、それも読めなければ既定の顔絵。
-    expect(portrait).toHaveAttribute('src', '/assets/standing_hd/guardian_mireille.png')
+    expect(portrait).toHaveAttribute('src', '/assets/standing_hd/guardian_mireille.webp')
     expect(portrait).toHaveClass('is-standing')
     expect(screen.queryByText('攻勢を1付与')).toBeNull()
 

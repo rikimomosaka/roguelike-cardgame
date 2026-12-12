@@ -114,7 +114,7 @@
 .main-menu__divider { animation-delay: 80ms; }
 .main-menu__buttons { animation-delay: 150ms; }
 
-/* タイトルロゴ（The Karmic Summoner = ザ・カルミック・サモナー。絵は public/assets/ui/title/logo.png、作り方は tools/art-pipeline/key-logo.mjs）。 */
+/* タイトルロゴ（The Karmic Summoner = ザ・カルミック・サモナー。絵は public/assets/ui/title/logo.webp。元の絵は art/source/ui/title/logo.png で、tools/art-pipeline/key-logo.mjs → to-webp.mjs で作る）。 */
 .main-menu__title {
   margin: 0;
   line-height: 0;

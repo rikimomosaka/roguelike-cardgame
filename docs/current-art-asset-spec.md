@@ -31,7 +31,7 @@
 | 戦闘キャラ（主人公・味方・敵） | `actors/<区分>/<id>/` | 128×128 | ×2 | 32 | §3 |
 | 立ち絵（カットイン等） | `portraits/` | 120×160 | ×2 以上 | 48 | 3:4 |
 | 会話の立ち絵（ドット絵） | `standing/` | 200×290 | ×3 | 48 | 表情差分は `<id>_<表情>.png` |
-| 会話・奥義のきれいな立ち絵 | `standing_hd/` | 600×870 | ×1 | — | ドット絵にしない例外（§4.7） |
+| 会話・奥義のきれいな立ち絵 | `standing_hd/` | 600×870 | ×1 | — | ドット絵にしない例外（§4.7）。表示用は WebP |
 | 状態アイコン（バフ・デバフ） | `icons/status/` | 16×16 | ×1（拡大表示 ×2） | 16 | |
 | 敵の行動予測アイコン | `icons/intent/` | 16×16 | ×2 | 16 | |
 | システムアイコン | `icons/system/` | 16×16 | ×2 | 16 | 設定・地図など |
@@ -291,15 +291,21 @@ node tools/art-pipeline/build-assets.mjs icons/relics   # 種類を指定
 ### 4.7 会話・奥義のきれいな立ち絵（2026-12-02）
 
 - 会話の立ち絵と奥義のカットインは、ドット絵の元になった原画（ChatGPT の全身原画を背景抜きしたもの）をなめらかに縮小した絵を出す。
-  ドット絵のゲームだが、ここだけは例外（`standing_hd/<立ち絵 ID>.png`、600×870、表示は等倍・`image-rendering: auto`）。
+  ドット絵のゲームだが、ここだけは例外（`standing_hd/<立ち絵 ID>.webp`、600×870、表示は等倍・`image-rendering: auto`）。
 - 作り方: `node tools/art-pipeline/standing-hd.mjs`。ドット絵の立ち絵（200×290、3 倍表示）と同じ縮尺・同じ足元の位置なので、差し替えても位置は変わらない。
-  原画は `art-work/`（git 管理外）。出力は `art/source/standing_hd/` と表示用の両方に書く。
+  原画は `art-work/`（git 管理外）。出力は `art/source/standing_hd/`（PNG。こちらが正本）。
+- **表示用は WebP**（2026-12-12〜）: ドット絵ではない大きな絵（きれいな立ち絵・きれいな顔絵・タイトルロゴ）は、PNG のままだと 1 枚 0.4〜2 MB あり、
+  回線の遠い人には読み込みが重い。`node tools/art-pipeline/to-webp.mjs --ffmpeg <ffmpeg>` が `art/source/` の PNG から
+  `src/Client/public/assets/` の同じ名前の `.webp` を作る（画質 90・透明度は劣化なし。1 枚 50〜135 KB）。
+  立ち絵・顔絵・ロゴを作り直した後は、これも実行する。表示用の場所に PNG は置かない（`presentation/hdAssets.test.ts` が、WebP であること・1 枚 200 KB 未満を確かめる）。
+  タイトルロゴは `key-logo.mjs` が緑を抜いた絵（`art/source/ui/title/logo.png`、1414×933）を横 880 に縮めて WebP にする
+  （画面では横 440 で出す。舞台は窓に合わせて拡大するので、その 2 倍を持つ）。ドット絵は元から小さいので PNG のまま。
 - どの立ち絵 ID・表情にきれいな絵があるかは `presentation/assets.ts` の `HD_STANDING`。
-  表情差分は `standing_hd/<id>_<表情>.png`。つかさは normal・smile・gentle・wink・surprise・trouble がきれいな絵（angry は帯の反応だけで立ち絵に出ないのでドット絵のまま）。
+  表情差分は `standing_hd/<id>_<表情>.webp`。つかさは normal・smile・gentle・wink・surprise・trouble がきれいな絵（angry は帯の反応だけで立ち絵に出ないのでドット絵のまま）。
   表情差分の原画は 1 枚ずつ体の位置・大きさが少しずつ違うので、`tools/art-pipeline/align-to.mjs` で顔まわり（髪・リボン）が元の絵に重なる倍率とずれを探して合わせ、
   元の絵と同じ置き方で縮める（表情を切り替えても顔が動かない）。原画は `art-work/tsukasa/expr/`（git 管理外）。
 - ミレイユ・ユノ・リラにも作った（会話にはまだ出ていないが、奥義のカットインで使う）。
-- 顔絵のきれいな版（`portraits_hd/<id>.png`、480×640）: キャラ選択・実績（図鑑）の画面で使う（`portraitHd`、無いキャラはドット絵の顔絵）。
+- 顔絵のきれいな版（`portraits_hd/<id>.webp`、480×640。元の PNG は `art/source/portraits_hd/`）: キャラ選択・実績（図鑑）の画面で使う（`portraitHd`、無いキャラはドット絵の顔絵）。
   `tools/art-pipeline/portrait-hd.mjs` が、ドット絵の顔絵がどの範囲の切り出しかを原画から探し、同じ範囲をなめらかに縮める。
   表示側はきれいな絵に `data-hd` を付け、`image-rendering: auto` で出す（index.css）。
 - 戦技・奥義のカットイン（`BattleScreen` の `CharacterSkillCutin`、CSS は `.character-skill-burst`）:

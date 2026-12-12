@@ -3,8 +3,8 @@
 // ドット絵の立ち絵（art/source/standing/、200×290 を 3 倍表示）と同じ原画・同じ置き方で、600×870 に縮小する。
 // 縮小は面積平均（半透明のふちも残す）。表示側は image-rendering: auto で出す。
 //   node tools/art-pipeline/standing-hd.mjs [id]
-// 原画（背景を抜いたもの）は art-work/（git 管理外）にある。出力は art/source/standing_hd/ と表示用の
-// src/Client/public/assets/standing_hd/ の両方に書く（変換しないので同じもの）。
+// 原画（背景を抜いたもの）は art-work/（git 管理外）にある。出力は art/source/standing_hd/（PNG。こちらが正本）。
+// 表示用（src/Client/public/assets/standing_hd/*.webp）は、この後に tools/art-pipeline/to-webp.mjs で作る（2026-12-12〜）。
 import fs from 'node:fs'
 import path from 'node:path'
 import { readPng, writePng, createImage, stats } from './png.mjs'
@@ -74,10 +74,9 @@ const VARIANTS = {
 }
 
 const write = (name, img) => {
-  for (const dir of ['art/source/standing_hd', 'src/Client/public/assets/standing_hd']) {
-    fs.mkdirSync(dir, { recursive: true })
-    writePng(path.join(dir, `${name}.png`), img)
-  }
+  const dir = 'art/source/standing_hd'
+  fs.mkdirSync(dir, { recursive: true })
+  writePng(path.join(dir, `${name}.png`), img)
 }
 
 const only = process.argv[2]

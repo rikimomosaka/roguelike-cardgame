@@ -526,7 +526,7 @@ describe('AchievementsScreen', () => {
       return image!
     })
     // 顔絵は原画をなめらかに縮めたきれいな版。読めなければドット絵の顔絵に戻す。
-    expect(playerPortrait).toHaveAttribute('src', '/assets/portraits_hd/default.png')
+    expect(playerPortrait).toHaveAttribute('src', '/assets/portraits_hd/default.webp')
     expect(playerPortrait).toHaveAttribute('data-hd')
     fireEvent.error(playerPortrait)
     expect(playerPortrait).toHaveAttribute('src', '/assets/portraits/default.png')

@@ -3,7 +3,8 @@
 // ドット絵の顔絵がどの範囲を切り出したものかを原画から探し（縮めた原画と顔絵の色の差が一番小さい切り出し）、
 // 同じ範囲を 480×640 になめらかに縮小する。キャラ選択・実績（図鑑）の画面で使う。
 //   node tools/art-pipeline/portrait-hd.mjs [id]
-// 原画（背景を抜いたもの）は art-work/（git 管理外）。出力は art/source/portraits_hd/ と表示用の両方。
+// 原画（背景を抜いたもの）は art-work/（git 管理外）。出力は art/source/portraits_hd/（PNG。こちらが正本）。
+// 表示用（src/Client/public/assets/portraits_hd/*.webp）は、この後に tools/art-pipeline/to-webp.mjs で作る（2026-12-12〜）。
 import fs from 'node:fs'
 import path from 'node:path'
 import { readPng, writePng, createImage } from './png.mjs'
@@ -108,8 +109,7 @@ for (const [id, file] of Object.entries(SOURCES)) {
   const best = find(P, src)
   console.log(`${id}: crop x ${best.x0} y ${best.y0} w ${best.cw} (cost ${best.c.toFixed(1)})`)
   const out = render(src, best)
-  for (const dir of ['art/source/portraits_hd', 'src/Client/public/assets/portraits_hd']) {
-    fs.mkdirSync(dir, { recursive: true })
-    writePng(path.join(dir, `${id}.png`), out)
-  }
+  const dir = 'art/source/portraits_hd'
+  fs.mkdirSync(dir, { recursive: true })
+  writePng(path.join(dir, `${id}.png`), out)
 }
