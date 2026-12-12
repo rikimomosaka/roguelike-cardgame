@@ -1,7 +1,7 @@
 # Roguelike Card Game
 
 Slay the Spire風のソロ協力両対応ローグライクカードゲーム（PvE）。
-ゲームのタイトルは「The Karmic Summoner（ザ・カルミック・サモナー）」（2026-12-10 に The Karmic Spiral から変更。ロゴの元絵は `art/source/ui/title/the-karmic-summoner-concept.png`、緑を抜くのは `tools/art-pipeline/key-logo.mjs`）。
+ゲームのタイトルは「The Karmic Summoner（ザ・カルミック・サモナー）」（2026-12-10 に The Karmic Spiral から変更。ロゴの元絵は `art/source/ui/title/the-karmic-summoner-concept.png`、緑を抜くのは `tools/art-pipeline/key-logo.mjs`、表示用の WebP にするのは `tools/art-pipeline/to-webp.mjs`）。
 
 ## ビルド・実行
 
@@ -22,6 +22,9 @@ dotnet test
 スマホ縦持ちの時にゲーム画面を 90 度回して出す外枠（`PortraitShell`）の説明がある。
 スマホで崩れないための画面作りの決まりも同じ文書にある（舞台の中では `vw`/`vh` と画面幅の `@media` を使わず `--stage-vw`/`--stage-vh` を使う、
 説明のポップは舞台と同じ拡大率・指では長押しで出す、BGM は音量 0 で消音にする、など。2026-12-05〜）。
+読み込みを軽くする決まりも同じ文書（2026-12-12〜）: 共有の URL から開いた時だけ、絵・音・プログラムを「確認なしで使ってよい」と伝える（`src/Client/previewCache.ts`。この PC の中から開いた時は付けない）。
+ドット絵ではない大きな絵（きれいな立ち絵・顔絵・タイトルロゴ）は、表示用だけ WebP（元の PNG は `art/source/`。作り直したら `node tools/art-pipeline/to-webp.mjs --ffmpeg <ffmpeg>`）。
+画面ごとの通信の回数と量は `RCG_NET=<名前> npx playwright test network-usage` で測る（本番ビルドを相手にする。ふだんの E2E と CI では飛ばす）。
 
 ### テスト実行の注意
 

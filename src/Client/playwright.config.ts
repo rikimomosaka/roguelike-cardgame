@@ -11,6 +11,12 @@ const browserChannel = process.env.PLAYWRIGHT_BROWSER_CHANNEL === 'msedge'
     ? 'chromium'
     : 'chrome'
 
+/**
+ * RCG_NET=<名前> がある時（通信の量を測る network-usage.e2e.ts）は、開発サーバーの代わりに本番ビルドを vite preview で出す。
+ * 友達に URL で遊んでもらう時（tools/share.ps1）と同じ出し方。手元の 127.0.0.1 でもキャッシュの指定が付くよう RCG_PREVIEW_CACHE を渡す。
+ */
+const measureNetwork = (process.env.RCG_NET ?? '').trim() !== ''
+
 export default defineConfig({
   testDir: './e2e',
   testMatch: '**/*.e2e.ts',
@@ -69,13 +75,16 @@ export default defineConfig({
       },
     },
     {
-      command: 'npm run dev -- --host 127.0.0.1 --strictPort',
+      command: measureNetwork
+        ? 'npx vite build --logLevel warn && npx vite preview --port 5174 --strictPort --host 127.0.0.1'
+        : 'npm run dev -- --host 127.0.0.1 --strictPort',
       url: 'http://127.0.0.1:5174',
       timeout: 120_000,
       reuseExistingServer: false,
       env: {
         VITE_DEV_PORT: '5174',
         VITE_API_TARGET: 'http://127.0.0.1:5115',
+        RCG_PREVIEW_CACHE: 'always',
       },
     },
   ],

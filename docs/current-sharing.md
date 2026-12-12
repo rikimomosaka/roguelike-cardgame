@@ -1,6 +1,6 @@
 # 友達に URL で遊んでもらう（共有）
 
-> 更新日: 2026-12-05
+> 更新日: 2026-12-12
 
 `tools\share.cmd` をダブルクリック（または `powershell -ExecutionPolicy Bypass -File tools\share.ps1`）。
 
@@ -15,6 +15,23 @@
 - 公開中は PC とこの窓を起動したままにする。窓で Enter を押す／閉じると全部止まり、公開も終わる。
 - 残ってしまった時は `tools\share-stop.ps1`。
 - `-LocalOnly` で公開せず自分の PC だけで確認、`-NoBuild` で前回のビルドを使う。
+
+## 読み込みを軽くする決まり（2026-12-12）
+
+回線の遠い友達は、家の PC からトンネル越しに絵・音を 1 つずつ取りに来る。量と回数を減らすために次のようにしてある。
+
+- **一度落とした物は確認なしで使う**: 共有の URL から開いた時だけ、絵・音・フォント・プログラムに
+  `Cache-Control: public, max-age=31536000, immutable` を付ける（`src/Client/previewCache.ts`。`vite preview` に挟んである）。
+  付けないと `vite preview` は「毎回サーバーへ確認する」（no-cache）を返し、開き直すたびに絵 1 枚ごとの確認の通信（304）が走る。
+  - URL は起動するたびに変わるので、古い絵が残ることは無い。ページそのもの（`index.html`）と API には付けない。
+  - この PC の中から開いた時（`localhost` / `127.0.0.1`。`-LocalOnly` の確認など）には付けない。番地が毎回同じなので、絵を差し替えた後に古い絵が出てしまう。
+  - 開発サーバー（`npm run dev`）には関係ない。
+- **ドット絵ではない大きな絵は WebP**: きれいな立ち絵・きれいな顔絵・タイトルロゴ（[current-art-asset-spec.md](current-art-asset-spec.md) §4.7）。
+- **マップの曲は品質 3**: 一番長い曲なので、ほかの曲（品質 5）より軽くしてある（`tools/audio/import-audio.mjs`）。
+- 量を測る: `RCG_NET=<名前> npx playwright test network-usage`（`src/Client` で）。本番ビルドを `vite preview` で出し、
+  ログイン → メインメニュー → 図鑑 → キャラクター選択 → マップ → 戦闘 → タブを開き直してもう一度、と進んで、画面ごとの通信の回数と量を
+  `test-results/network/<名前>.json` に残す。絵・音を足した時や、配り方を変えた時に前後を比べる。ふだんの E2E と CI では飛ばす。
+  共有の実行中は流さない（本番ビルドを作り直すため）。
 
 ## アカウントとパスワード（2026-12-05）
 
