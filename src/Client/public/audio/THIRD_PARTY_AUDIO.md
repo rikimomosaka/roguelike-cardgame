@@ -20,11 +20,14 @@ The files are rebuilt from the downloaded originals by
 All tracks are by **RandomMind** on OpenGameArt ("Medieval" series). They were
 converted to 48 kHz Ogg Vorbis (`libvorbis`, quality 5) with FFmpeg and
 normalized with `loudnorm=I=-18:TP=-1.5:LRA=11` (stingers: `I=-16`).
+`bgm/map.ogg` alone is encoded at quality 3 (about 105 kbps, 3.1 MB instead of 4.3 MB;
+re-encoded from the original on 2026-12-12): it is the longest track, and the smaller file
+loads faster for players on a distant connection.
 
 | Output | Title | Source | Original file | Processing | Original SHA-256 |
 |---|---|---|---|---|---|
 | `bgm/menu.ogg` | Medieval: The Bard's Tale | [OpenGameArt](https://opengameart.org/content/medieval-the-bards-tale) | `Loop_The_Bards_Tale.wav` | ループ版 | `6D0852A758DC41A763CD33B0693FA878E36D7F1D0149F7674BC82241A7A90DE1` |
-| `bgm/map.ogg` | Medieval: Exploration | [OpenGameArt](https://opengameart.org/content/medieval-exploration) | `Exploration.wav` | 前後の無音を切った | `99D939B476EBF84A989C1F13F5268D4E0EE0EA9558D9685B459D46C695547A5F` |
+| `bgm/map.ogg` | Medieval: Exploration | [OpenGameArt](https://opengameart.org/content/medieval-exploration) | `Exploration.wav` | 前後の無音を切った。品質 3（ほかは 5） | `99D939B476EBF84A989C1F13F5268D4E0EE0EA9558D9685B459D46C695547A5F` |
 | `bgm/shop.ogg` | Medieval: The Old Tower Inn | [OpenGameArt](https://opengameart.org/content/medieval-the-old-tower-inn) | `Loop_The_Old_Tower_Inn.wav` | ループ版 | `E18B497FB0EDDE74A745C4B5A0B90B3FC346C44555F33E3A1485411BBCC171BC` |
 | `bgm/battle-normal.ogg` | Medieval: Battle | [OpenGameArt](https://opengameart.org/content/medieval-battle) | `battle_1.wav` | 終わりの無音を切った。強敵・ボスも同じ曲 | `FD92173A70EF2412DB138CB43829D91ED631EA433725E659B09548D39D165169` |
 | `bgm/victory.ogg` | Medieval: Victory Theme | [OpenGameArt](https://opengameart.org/content/medieval-victory-theme) | `victory.wav` | 頭の 1 フレーズ（約 6 秒）だけ使い、フェードアウト | `91F35879D31091CDEB38721FB4D985A0E7363C0CAA97D738EC879BF96E8538F4` |
