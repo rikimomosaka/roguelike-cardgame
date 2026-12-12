@@ -26,10 +26,10 @@
             "amount": 5
           },
           {
-            "action": "buff",
-            "scope": "self",
-            "name": "afterimage",
-            "amount": 1,
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 4,
             "maxComboMin": 3
           }
         ],
@@ -38,13 +38,13 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 5
+            "amount": 6
           },
           {
-            "action": "buff",
-            "scope": "self",
-            "name": "afterimage",
-            "amount": 1,
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 4,
             "maxComboMin": 2
           }
         ]

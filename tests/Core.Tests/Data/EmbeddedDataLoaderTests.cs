@@ -22,7 +22,8 @@ public class EmbeddedDataLoaderTests
         Assert.Equal(CharacterClass.Enhancer, catalog.Characters["enhancer_lyra"].CharacterClass);
         // 60 枚 + 位相カード 8 枚 + ストライカーのキャラ別カード 12 枚。
         // 2026-12-06: カインの共有 6 枚・専用 6 枚で 118 枚。
-        Assert.Equal(118, catalog.Cards.Values.Count(CardPoolRules.IsReward));
+        // 2026-12-12: 残光をスキルで得るカード 3 枚（残像の型・月影の呼吸・残光連携）で 121 枚。
+        Assert.Equal(121, catalog.Cards.Values.Count(CardPoolRules.IsReward));
         // 2026-11-30 にユニバーサル 12 枚を追加。
         Assert.Equal(24, catalog.Cards.Values.Count(card =>
             CardPoolRules.IsReward(card) && card.PoolClass == CardPoolClass.Universal));
@@ -35,7 +36,8 @@ public class EmbeddedDataLoaderTests
                  })
         {
             // ストライカーは位相カード 8 枚・キャラ別カード 12 枚・共有の追加 6 枚を足している。
-            Assert.Equal(poolClass == CardPoolClass.Striker ? 58 : 12, catalog.Cards.Values.Count(card =>
+            // 2026-12-12: 残光をスキルで得るカード 3 枚で 61 枚。
+            Assert.Equal(poolClass == CardPoolClass.Striker ? 61 : 12, catalog.Cards.Values.Count(card =>
                 CardPoolRules.IsReward(card) && card.PoolClass == poolClass));
         }
         // 攻撃の基本・防御の基本はユニバーサルの 2 枚（クラスごとの 8 枚をまとめた。2026-12-05）。

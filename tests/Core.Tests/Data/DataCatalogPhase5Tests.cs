@@ -63,9 +63,10 @@ public class DataCatalogPhase5Tests
             CardPoolRules.IsReward(c) && c.Rarity == RoguelikeCardGame.Core.Cards.CardRarity.Epic);
         // 位相カード 8 枚（ストライカー・コモン）とストライカーのキャラ別カード 12 枚（各レア度 4 枚）、2026-11-30 追加のユニバーサル 12 枚・ストライカー共有 6 枚（各レア度 6 枚）、2026-12-05 に枠の定数の不足分として足したストライカー 8 枚（コモン 1・レア 5・エピック 2）を含む。
         // 2026-12-06: カインの共有 6 枚・専用 6 枚（各レア度 4 枚）を足した。
-        Assert.Equal(43, common);
-        Assert.Equal(39, rare);
-        Assert.Equal(36, epic);
+        // 2026-12-12: 残光をスキルで得るカード 3 枚（各レア度 1 枚）を足した。
+        Assert.Equal(44, common);
+        Assert.Equal(40, rare);
+        Assert.Equal(37, epic);
     }
 
     [Fact]

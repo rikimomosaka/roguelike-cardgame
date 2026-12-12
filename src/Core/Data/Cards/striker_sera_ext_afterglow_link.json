@@ -1,0 +1,62 @@
+{
+  "id": "striker_sera_ext_afterglow_link",
+  "code": "S1KES02",
+  "name": "残光連携",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-12T00:00:00Z",
+      "label": "セラ拡張（残光をスキルで得る）",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 6
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "afterimage",
+            "amount": 2
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 8
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "afterimage",
+            "amount": 2
+          }
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
+      }
+    }
+  ]
+}

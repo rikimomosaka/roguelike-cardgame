@@ -1,0 +1,50 @@
+{
+  "id": "striker_sera_ext_afterimage_form",
+  "code": "S1KCS02",
+  "name": "残像の型",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-12T00:00:00Z",
+      "label": "セラ拡張（残光をスキルで得る）",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 2
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "afterimage",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 4
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "afterimage",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  ]
+}

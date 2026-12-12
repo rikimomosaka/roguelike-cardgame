@@ -92,7 +92,13 @@ public sealed class ExpandedRewardCardCatalogTests
         "striker_cain_grudge_chains", "striker_cain_condemnation", "striker_cain_netherworld",
     ];
 
-    private static readonly string[] ExtraStrikerRewardIds = PhaseRewardIds.Concat(CharacterPoolRewardIds).Concat(AddedRewardIds).Concat(QuotaFillRewardIds).Concat(CainRewardIds).ToArray();
+    // 残光をスキルで得るカード 3 枚（2026-12-12。アタックで残光を得るのはレジェンダリーだけにした代わり）。
+    private static readonly string[] AfterimageSkillRewardIds =
+    [
+        "striker_sera_ext_afterimage_form", "striker_sera_ext_moonshadow_breath", "striker_sera_ext_afterglow_link",
+    ];
+
+    private static readonly string[] ExtraStrikerRewardIds = PhaseRewardIds.Concat(CharacterPoolRewardIds).Concat(AddedRewardIds).Concat(QuotaFillRewardIds).Concat(CainRewardIds).Concat(AfterimageSkillRewardIds).ToArray();
 
     private static readonly string[] ApprovedRewardIds =
     [
@@ -182,9 +188,9 @@ public sealed class ExpandedRewardCardCatalogTests
             .Select(id => catalog.Cards[id])
             .ToArray();
         // 攻撃の基本・防御の基本はユニバーサルの 1 枚ずつ（2026-12-05 にクラスごとの 8 枚をまとめた）。名前は重複しない。
-        Assert.Equal(144, approved.Length);
-        Assert.Equal(144, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
-        Assert.Equal(144, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(147, approved.Length);
+        Assert.Equal(147, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(147, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
         Assert.All(approved, card =>
         {
             Assert.NotNull(card.UpgradedEffects);

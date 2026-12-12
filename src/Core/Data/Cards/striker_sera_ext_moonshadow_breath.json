@@ -1,0 +1,52 @@
+{
+  "id": "striker_sera_ext_moonshadow_breath",
+  "code": "S1KRS02",
+  "name": "月影の呼吸",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-12T00:00:00Z",
+      "label": "セラ拡張（残光をスキルで得る）",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 0,
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ],
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "afterimage",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "afterimage",
+            "amount": 1
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "upgradedUsesPerTurn": 1
+      }
+    }
+  ]
+}

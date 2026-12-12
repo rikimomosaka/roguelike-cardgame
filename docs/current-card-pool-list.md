@@ -12,7 +12,7 @@ A = アタック、S = スキル、P = アーツ、U = ユニット、H = カー
 | `S2D` | 転相拳士シオン 初期デッキ | 5 | 5 種 | 一致 |
 | `S3D` | 断絶鎌魔カイン 初期デッキ | 5 | 5 種 | 一致 |
 | `SXW` | ストライカー 汎用 | 22 | 18 | コモンS +3、レアA +1 |
-| `S1K` | 残光剣士セラ 共有 | 6 | 6 | 一致 |
+| `S1K` | 残光剣士セラ 共有 | 9 | 6 | コモンS +1、レアS +1、エピックS +1 |
 | `S2K` | 転相拳士シオン 共有 | 6 | 6 | 一致 |
 | `S3K` | 断絶鎌魔カイン 共有 | 6 | 6 | 一致 |
 | `S1P` | 残光剣士セラ 専用 | 6 | 6 | 一致 |
@@ -107,16 +107,19 @@ A = アタック、S = スキル、P = アーツ、U = ユニット、H = カー
 | `SXWEP01` | 乱舞終式 | 2 | `striker_epic_dance_finale` |
 | `SXWEP02` | 残光の舞 | 3 | `striker_sera_ext_afterglow_dance` |
 
-## `S1K` 残光剣士セラ 共有（6）
+## `S1K` 残光剣士セラ 共有（9）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `S1KCA01` | 残光閃 | 1 | `striker_sera_ext_afterglow_flash` |
 | `S1KCS01` | 鞘鳴り | 0 | `striker_sera_ext_scabbard_ring` |
+| `S1KCS02` | 残像の型 | 1 | `striker_sera_ext_afterimage_form` |
 | `S1KRA01` | 燕返し | 1 | `striker_sera_ext_swallow_return` |
 | `S1KRS01` | 納刀 | 1 | `striker_sera_ext_sheathing` |
+| `S1KRS02` | 月影の呼吸 | 0 | `striker_sera_ext_moonshadow_breath` |
 | `S1KEA01` | 光芒一閃 | 2 | `striker_sera_ext_radiant_flash` |
 | `S1KES01` | 闘気循環 | 0 | `striker_epic_battle_breath` |
+| `S1KES02` | 残光連携 | 2 | `striker_sera_ext_afterglow_link` |
 
 ## `S2K` 転相拳士シオン 共有（6）
 

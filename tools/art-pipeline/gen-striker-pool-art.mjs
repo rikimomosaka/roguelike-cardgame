@@ -81,6 +81,10 @@ const jobs = {
   striker_cain_condemnation: { fresh: 'v2', desc: `dynamic action shot, extreme low angle from below, ${CAIN}, leaping high in the air in front of a gigantic blood red moon, body twisted, bringing the huge scythe down in a massive overhead execution slash, cloak and chains whipping in the wind, a giant crimson crescent slash trail tearing through the sky, shattered stone flying, epic finishing blow`, ref: CAIN_REF },
   striker_cain_condemnation_v3: { id: 'striker_cain_condemnation', fresh: 'v3', desc: `dramatic diagonal composition, dutch angle, ${CAIN}, lunging forward toward the viewer in a deep low stance with the huge scythe swung in a wide arc, the blade in the foreground huge and glowing crimson, red eyes trailing light, a ring of spectral guillotine blades falling from a blood red sky behind him, ground cracking with red light, epic finishing blow`, ref: CAIN_REF },
   striker_cain_netherworld: { desc: `${CAIN}, standing before a huge opening gate to the underworld with green ghost fire, burning cards being pulled into the gate`, ref: CAIN_REF },
+  // ---- 2026-12-12: 残光をスキルで得るセラ共有 3 枚（刀・紅い残光・リボン。顔は出さない） ----
+  striker_sera_ext_afterimage_form: `a katana held upright in a guard stance on a wooden dojo floor, three fading crimson afterimage copies of the blade fanning out behind it, a red ribbon tied to the hilt, ${NO_PEOPLE}`,
+  striker_sera_ext_moonshadow_breath: `a huge pale full moon over still water, a thin breath of white mist curling upward, a faint crimson afterimage of a sheathed katana reflected on the water, a red ribbon drifting, quiet night, ${NO_PEOPLE}`,
+  striker_sera_ext_afterglow_link: `two crimson afterglow sword trails crossing and linking together like a chain of light in front of a dark shrine gate, sparks where they meet, red ribbons swirling, ${NO_PEOPLE}`,
   // カース「断絶」（人物なし）
   curse_severance: `a heavy iron chain being cut in two by a thin red line of light, the broken links flying apart, deep crimson darkness, ${NO_PEOPLE}`,
 }
