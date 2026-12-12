@@ -105,10 +105,11 @@ test('Cain starts a battle with the zero-combo cost reduction, and it ends after
     for (const card of after.state.hand) expect(traitReduced(card), card.definitionId).toBe(false)
   }
   if (usesSacrifice) {
-    // 使ったカードは捨札へ、代償の 1 枚は除外へ。除外でゲージ +1（1 枚目のコンボの +1 と合わせて 2）。
+    // 使ったカードは捨札へ、代償の 1 枚は除外へ。最初の手札にカースは無いので、特性（カースが除外された時、ゲージ +1）は
+    // 発動しない（2026-12-12〜）。ゲージは 1 枚目のコンボの +1 だけ。
     expect(after.state.hand).toHaveLength(start.state.hand.length - 2)
     expect(after.state.exhaustPile).toHaveLength(1)
-    expect(after.state.comboGauge).toBe(2)
+    expect(after.state.comboGauge).toBe(1)
   }
   await page.screenshot({ path: 'test-results/cain-after-play.png' })
   expect(pageErrors).toEqual([])

@@ -34,6 +34,7 @@ public static class CharacterAbilityTextFormatter
         CharacterTraitTrigger.OnMotionEntered => "自身の位相が[P:motion]になった時、",
         CharacterTraitTrigger.OnFinisherUsed => "[K:finisher]を使用したターン、",
         CharacterTraitTrigger.OnCardExiled => "カードが除外された時、",
+        CharacterTraitTrigger.OnCurseExiled => "カースが除外された時、",
         CharacterTraitTrigger.OnBattleStart => "戦闘開始時、",
         CharacterTraitTrigger.OnTurnEnd => "自身のターン終了時、",
         CharacterTraitTrigger.OnPlayCard => "カードを使用した時、",

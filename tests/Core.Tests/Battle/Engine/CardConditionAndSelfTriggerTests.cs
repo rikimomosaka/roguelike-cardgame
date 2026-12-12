@@ -337,17 +337,30 @@ public sealed class CardConditionAndSelfTriggerTests
     [Fact]
     public void Ethereal_exile_counts_as_an_exile_for_traits_and_exile_triggers()
     {
+        // カインの特性はカースの除外だけを数える（2026-12-12〜）ので、霧散するカースで確かめる。
         var ethereal = Def("t_ethereal", new[]
         {
             new CardEffect("gainComboGauge", EffectScope.Self, null, 1, Trigger: CardEffectTriggers.OnSelfExiled),
-        }, cost: 1, CardKeywords.Ethereal);
+        }, cost: 1, CardKeywords.Ethereal) with { CardType = CardType.Curse };
         var catalog = With(ethereal);
         var state = StateWith(hand: Card("t_ethereal", "e")) with { CharacterId = "striker_cain" };
 
         var (after, _) = BattleEngine.EndTurn(state, Rng(), catalog);
 
-        // カード自身の「除外された時」+1 と、カインの特性（除外でゲージ +1）。
+        // カード自身の「除外された時」+1 と、カインの特性（カースの除外でゲージ +1）。
         Assert.Equal(2, after.ComboGauge);
+    }
+
+    [Fact]
+    public void Ethereal_exile_of_a_card_that_is_not_a_curse_gives_cain_no_gauge()
+    {
+        var catalog = With(Def("t_ethereal", System.Array.Empty<CardEffect>(), cost: 1, CardKeywords.Ethereal));
+        var state = StateWith(hand: Card("t_ethereal", "e")) with { CharacterId = "striker_cain" };
+
+        var (after, _) = BattleEngine.EndTurn(state, Rng(), catalog);
+
+        Assert.Contains(after.ExhaustPile, card => card.InstanceId == "e");
+        Assert.Equal(0, after.ComboGauge);
     }
 
     [Fact]

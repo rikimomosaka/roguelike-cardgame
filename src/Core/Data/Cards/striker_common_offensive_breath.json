@@ -29,6 +29,11 @@
             "pile": "hand",
             "select": "random",
             "cardTypeFilter": "Attack"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
           }
         ],
         "upgradedEffects": [
@@ -40,10 +45,17 @@
             "pile": "hand",
             "select": "choose",
             "cardTypeFilter": "Attack"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
           }
         ],
         "keywords": [],
-        "upgradedKeywords": []
+        "upgradedKeywords": [],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
       }
     }
   ]

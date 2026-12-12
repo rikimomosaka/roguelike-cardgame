@@ -54,7 +54,25 @@
           "scope": "self",
           "amount": 0
         }
-      ]
+      ],
+      "phaseEffects": {
+        "calm": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "strength",
+            "amount": 1
+          }
+        ],
+        "motion": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "dexterity",
+            "amount": 1
+          }
+        ]
+      }
     },
     {
       "id": "ultimate",
@@ -66,7 +84,7 @@
         {
           "action": "block",
           "scope": "self",
-          "amount": 10
+          "amount": 14
         }
       ],
       "phaseEffects": {

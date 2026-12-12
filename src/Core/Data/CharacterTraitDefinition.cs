@@ -18,6 +18,11 @@ public enum CharacterTraitTrigger
     OnFinisherUsed,
     /// <summary>自分のカードが除外された時（使って喪失した・効果で除外した。1 枚ごとに 1 回。伏策の仕込みは数えない）。</summary>
     OnCardExiled,
+    /// <summary>
+    /// 自分のカースが除外された時（カードの種類がカースの物だけ。使って喪失した・効果で除外した。1 枚ごとに 1 回）。
+    /// 2026-12-12〜。カインの特性「断絶の鎌」。
+    /// </summary>
+    OnCurseExiled,
     // ここから下は、カード・レリックの発動タイミングと同じ名前・同じ瞬間（2026-12-09〜）。
     /// <summary>戦闘開始時（最初のターンの開始処理とレリックの後）。</summary>
     OnBattleStart,

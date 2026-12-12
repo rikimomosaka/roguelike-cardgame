@@ -18,7 +18,7 @@ public sealed class CharacterAbilityTextFormatterTests
         var text = CharacterAbilityTextFormatter.FormatTrait(Catalog.Characters["striker_cain"].Trait);
 
         Assert.Equal(
-            "現在コンボが[N:0]なら、手札のカードのコスト-[N:1]。\nカードが除外された時、ゲージ+[N:1]。",
+            "現在コンボが[N:0]なら、手札のカードのコスト-[N:1]。\nカースが除外された時、ゲージ+[N:1]。",
             text);
     }
 
@@ -104,7 +104,7 @@ public sealed class CharacterAbilityTextFormatterTests
         var ultimate = Skill("striker_shion", "ultimate");
 
         Assert.Equal(
-            "自身に[N:10]ブロック。\n[P:calm]：エナジー+[N:3]。\n[P:motion]：[N:3]枚引く。",
+            "自身に[N:14]ブロック。\n[P:calm]：エナジー+[N:3]。\n[P:motion]：[N:3]枚引く。",
             CharacterAbilityTextFormatter.FormatSkill(ultimate));
     }
 

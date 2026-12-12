@@ -14,7 +14,7 @@
   "trait": {
     "id": "severing_scythe",
     "name": "断絶の鎌",
-    "trigger": "OnCardExiled",
+    "trigger": "OnCurseExiled",
     "passives": [
       {
         "action": "modifyCardCost",

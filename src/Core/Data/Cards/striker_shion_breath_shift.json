@@ -24,26 +24,38 @@
           {
             "action": "block",
             "scope": "self",
-            "amount": 6
+            "amount": 5
           },
           {
             "action": "invertPhase",
             "scope": "self",
             "amount": 0
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
           }
         ],
         "upgradedEffects": [
           {
             "action": "block",
             "scope": "self",
-            "amount": 8
+            "amount": 7
           },
           {
             "action": "invertPhase",
             "scope": "self",
             "amount": 0
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
           }
-        ]
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
       }
     }
   ]

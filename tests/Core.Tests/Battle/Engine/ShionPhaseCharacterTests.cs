@@ -4,6 +4,7 @@ using System.Linq;
 using RoguelikeCardGame.Core.Battle.Engine;
 using RoguelikeCardGame.Core.Battle.Events;
 using RoguelikeCardGame.Core.Battle.State;
+using RoguelikeCardGame.Core.Battle.Statuses;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Random;
 using RoguelikeCardGame.Core.Tests.Battle.Fixtures;
@@ -243,6 +244,38 @@ public sealed class ShionPhaseCharacterTests
         Assert.Equal(2, after.ComboGauge);
     }
 
+    // 2026-12-12〜: 反転した後の位相に合わせてバフを得る（静から使う = 動になって攻勢、動から使う = 静になって守勢）。
+    [Fact]
+    public void Tactical_from_calm_turns_to_motion_and_gains_one_strength()
+    {
+        var (after, _) = BattleEngine.UseCharacterSkill(ShionState(ActorPhase.Calm, gauge: 1), "tactical", Catalog, Rng());
+
+        Assert.Equal(ActorPhase.Motion, after.Allies[0].Phase);
+        Assert.Equal(1, after.Allies[0].GetStatus(BattleStatusIds.Strength));
+        Assert.Equal(0, after.Allies[0].GetStatus(BattleStatusIds.Dexterity));
+    }
+
+    [Fact]
+    public void Tactical_from_motion_turns_to_calm_and_gains_one_dexterity()
+    {
+        var (after, _) = BattleEngine.UseCharacterSkill(ShionState(ActorPhase.Motion, gauge: 1), "tactical", Catalog, Rng());
+
+        Assert.Equal(ActorPhase.Calm, after.Allies[0].Phase);
+        Assert.Equal(1, after.Allies[0].GetStatus(BattleStatusIds.Dexterity));
+        Assert.Equal(0, after.Allies[0].GetStatus(BattleStatusIds.Strength));
+        // 静になっただけなので、特性の払い戻しは無い。
+        Assert.Equal(0, after.ComboGauge);
+    }
+
+    [Fact]
+    public void Tactical_is_still_once_per_turn()
+    {
+        var (once, _) = BattleEngine.UseCharacterSkill(ShionState(ActorPhase.Calm, gauge: 3), "tactical", Catalog, Rng());
+
+        Assert.Throws<InvalidOperationException>(() => BattleEngine.UseCharacterSkill(once, "tactical", Catalog, Rng()));
+        Assert.Equal(1, once.Allies[0].GetStatus(BattleStatusIds.Strength));
+    }
+
     [Fact]
     public void Tactical_cannot_be_used_without_a_phase()
     {
@@ -250,7 +283,7 @@ public sealed class ShionPhaseCharacterTests
             BattleEngine.UseCharacterSkill(ShionState(ActorPhase.None, gauge: 2), "tactical", Catalog, Rng()));
     }
 
-    // ---- 奥義「両極拳」: ゲージ 7。どの位相でも 10 ブロック、静・動なら追加の効果 ----
+    // ---- 奥義「両極拳」: ゲージ 7。どの位相でも 14 ブロック（2026-12-12 に 10 → 14）、静・動なら追加の効果 ----
 
     private static readonly ImmutableArray<BattleCardInstance> FiveDraws =
         Enumerable.Range(0, 5).Select(i => Card("universal_basic_attack", $"p{i}")).ToImmutableArray();
@@ -262,7 +295,7 @@ public sealed class ShionPhaseCharacterTests
 
         var (after, _) = BattleEngine.UseCharacterSkill(state, "ultimate", Catalog, Rng());
 
-        Assert.Equal(10, after.Allies[0].Block.Sum);
+        Assert.Equal(14, after.Allies[0].Block.Sum);
         Assert.Equal(ActorPhase.None, after.Allies[0].Phase);
         Assert.Empty(after.Hand);
         Assert.Equal(3, after.Energy);
@@ -276,7 +309,7 @@ public sealed class ShionPhaseCharacterTests
 
         var (after, _) = BattleEngine.UseCharacterSkill(state, "ultimate", Catalog, Rng());
 
-        Assert.Equal(10, after.Allies[0].Block.Sum);
+        Assert.Equal(14, after.Allies[0].Block.Sum);
         Assert.Empty(after.Hand);
         Assert.Equal(3 + 3, after.Energy);
         // 静のまま（奥義はアタックではない）。
@@ -290,7 +323,7 @@ public sealed class ShionPhaseCharacterTests
 
         var (after, _) = BattleEngine.UseCharacterSkill(state, "ultimate", Catalog, Rng());
 
-        Assert.Equal(10, after.Allies[0].Block.Sum);
+        Assert.Equal(14, after.Allies[0].Block.Sum);
         Assert.Equal(3, after.Energy);
         Assert.Equal(3, after.Hand.Length);
     }

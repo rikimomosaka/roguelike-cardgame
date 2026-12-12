@@ -61,6 +61,7 @@ public static class ContentAuthoringCatalog
             ["characterTraitTriggers:OnMotionEntered"] = "動になった時",
             ["characterTraitTriggers:OnFinisherUsed"] = "終撃使用時",
             ["characterTraitTriggers:OnCardExiled"] = "カードが除外された時",
+            ["characterTraitTriggers:OnCurseExiled"] = "カースが除外された時",
             ["traitPassiveActions:modifyCardCost"] = "手札のカードのコスト増減（負の数で軽減）",
             ["characterTraitTriggers:OnBattleStart"] = "戦闘開始時",
             ["characterTraitTriggers:OnTurnEnd"] = "ターン終了時",

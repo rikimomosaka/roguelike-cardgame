@@ -257,6 +257,7 @@ internal static class EffectApplier
 
     /// <summary>
     /// 特性「自分のカードが除外された時」を、除外した枚数だけ発動する（1 枚ごとに 1 回）。
+    /// 特性「自分のカースが除外された時」は、そのうちカースの枚数だけ発動する。
     /// 呼び出し側は、除外を起こした側の参加者を root に投影した state を渡す。
     /// その特性を持たないキャラ・敵・呼び出した味方では何も起きない。
     /// </summary>
@@ -282,6 +283,19 @@ internal static class EffectApplier
         {
             var result = CharacterTraitRuntime.TryTrigger(
                 next, actorInstanceId, CharacterTraitTrigger.OnCardExiled,
+                catalog, rng, orderStart: events.Count);
+            if (result.Events.Count == 0 && ReferenceEquals(result.State, next))
+                break;
+            next = result.State;
+            events.AddRange(result.Events);
+        }
+        // 特性「カースが除外された時」（カインの「断絶の鎌」）。カースでないカードの除外では発動しない。
+        int exiledCurses = exiledCards.Count(card =>
+            catalog.TryGetCard(card.CardDefinitionId, out var definition) && definition.CardType == CardType.Curse);
+        for (int i = 0; i < exiledCurses; i++)
+        {
+            var result = CharacterTraitRuntime.TryTrigger(
+                next, actorInstanceId, CharacterTraitTrigger.OnCurseExiled,
                 catalog, rng, orderStart: events.Count);
             if (result.Events.Count == 0 && ReferenceEquals(result.State, next))
                 break;

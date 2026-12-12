@@ -109,7 +109,7 @@ roguelike-cardgame/
   刻印（2026-11-30 改訂）: 刻印したキーワード・効果はカードの発動後に消える（双究そのものは消えない。元から双究を持つカードも作れる）。効果の刻印はカードの効果の後に実行。ドローを刻印する側のカードは 1 ターン 1 回。ラン中の刻印はデッキに残り毎バトル最初から付く（イベント効果 `engraveCard`）。
 - **キャラクター・カードの現行一覧**: [docs/current-characters-and-class-cards.md](docs/current-characters-and-class-cards.md)（組込データから作成）。
   キーワード能力（乗勢・終撃・再演・伏策など）は [docs/current-class-card-abilities-spec.md](docs/current-class-card-abilities-spec.md)。
-- **断絶鎌魔カイン**（`striker_cain`、3 人目のストライカー、2026-12-06 実装）: 特性「現在コンボが 0 の時、手札のコスト −1。カードが除外された時、ゲージ +1」。
+- **断絶鎌魔カイン**（`striker_cain`、3 人目のストライカー、2026-12-06 実装）: 特性「現在コンボが 0 の時、手札のコスト −1。カースが除外された時、ゲージ +1」（2026-12-12 に「カードが除外された時」から変更。特性の発動条件 `OnCurseExiled`）。
   キーワード「代償」（手札をランダムに 1 枚除外。カースがあればそれから。手札がそれ 1 枚ならデメリットなし。`sacrifice` を N 個並べると「代償N」= N 枚除外）、カース「断絶」（コスト 1・使った時にゲージ −1・喪失・除外された時に現在コンボを 0 にする。除外の効果は、使っても、代償などで除外されても発動。2026-12-08 に弱めた。前はコスト 2・使った時に 1 枚引く）、奥義はバフ「執行」（ある間、除外の枚数だけ攻勢が上がる。ターン終了時に 1 減る）、除外の数で伸びるフィニッシュ札（初期デッキと各レアリティに置く）。
   「断絶」を加える先: 山札・捨札はデメリット、手札はコンボの部品（強い札向け）。除外・山札の一番上へ加える札は作らない（2026-12-06 決定）。
   一覧は [docs/current-characters-and-class-cards.md](docs/current-characters-and-class-cards.md)、代償などの決まりは [docs/current-class-card-abilities-spec.md](docs/current-class-card-abilities-spec.md)、絵の作り方は [docs/art/characters/striker_cain.md](docs/art/characters/striker_cain.md)。
@@ -138,6 +138,10 @@ roguelike-cardgame/
   ラン中の能力値補正（`RunState.StatBonuses`）と次の戦闘への持ち越し（`PendingBattleEffects`）は戦闘開始時に適用する。
 - **カードの数値の基準**（2026-11-30 決定）: 標準キャラは攻撃力5・守備力4・ドロー5・エナジー3・HP80。固定はアタック7×コスト／ブロック6×コスト（0コストは4／3）、可変はコスト倍（0コストは×0.5）。カードの値の倍率計算は切り上げ。
   [docs/current-card-value-baseline.md](docs/current-card-value-baseline.md)。査定一覧は `node tools/card-value-audit.mjs > docs/card-value-audit.md`。
+- **残光を得るカードの決まりとストライカー 3 人の調整**（2026-12-12）: アタックで残光を得られるのはレジェンダリーだけ（今は緋天一閃。それ以外のアタックに残光付与を付けるとテスト `AfterimageCardDesignTests` が落ちる）。
+  残光はスキル・アーツで得る（残像の型・月影の呼吸・残光連携・朧残光・残光の舞）。決まりは [docs/current-card-value-baseline.md](docs/current-card-value-baseline.md) §6.5。
+  同じ日に、シオンの戦技「転身」に位相ごとのバフ（静で使うと攻勢 1・動で使うと守勢 1。位相は使った時の物で見る）、奥義「両極拳」のブロックを 14 に、
+  セラ・シオンの専用カード 2 枚ずつに「1枚引く」（攻めの呼吸・乱れ咲き／転息・双気掌。どれも 1 ターン 1 回）を足した。カードの枚数は変えていない。
 - **レジェンダリーカード**（2026-12-05〜）: 全面の絵・外の縁だけの枠・光の演出・使った時のカットイン。[docs/current-art-asset-spec.md](docs/current-art-asset-spec.md) §4.5.2。
   今は 8 枚（各クラス + ユニバーサル + セラ・シオン・カインの専用）。効果はユーザーがゲームデータ管理画面で調整したものを正式版にする。
   入手（2026-12-06〜）: 各層のボス報酬で、カード 1 枠ごとに 5% で出る（報酬表の `legendaryPercent`）。候補はクラス + ユニバーサル + そのキャラ専用。

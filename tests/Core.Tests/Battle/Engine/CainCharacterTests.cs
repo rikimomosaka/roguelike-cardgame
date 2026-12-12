@@ -13,7 +13,7 @@ using Xunit;
 namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 
 /// <summary>
-/// 断絶鎌魔カイン（striker_cain、2026-12-06）: 特性（コンボ 0 の軽減・除外でゲージ）、
+/// 断絶鎌魔カイン（striker_cain、2026-12-06）: 特性（コンボ 0 の軽減・カースの除外でゲージ。2026-12-12 に「カードの除外」から絞った）、
 /// カース「断絶」、代償、戦技、奥義。組込データのカタログを使う。
 /// </summary>
 public sealed class CainCharacterTests
@@ -60,7 +60,9 @@ public sealed class CainCharacterTests
         Assert.Equal("modifyCardCost", passive.Action);
         Assert.Equal(-1, passive.Amount);
         Assert.Equal(new EffectCondition(EffectConditions.ComboAtMost, 0), passive.Condition);
-        Assert.True(cain.Trait.HasTrigger(CharacterTraitTrigger.OnCardExiled));
+        // ゲージを得るのはカースが除外された時だけ（2026-12-12〜。前はどのカードの除外でも得ていた）。
+        Assert.True(cain.Trait.HasTrigger(CharacterTraitTrigger.OnCurseExiled));
+        Assert.False(cain.Trait.HasTrigger(CharacterTraitTrigger.OnCardExiled));
         Assert.Equal(10, cain.Deck.Count);
         // 基本 2 種を 2 枚ずつ + 固有 5 種（1 種だけ 2 枚）。
         Assert.Equal(7, cain.Deck.Distinct().Count());
@@ -337,6 +339,8 @@ public sealed class CainCharacterTests
         Assert.Empty(after.Hand);
         // アタックは普通に出る。
         Assert.Equal(10, after.Allies[0].AttackSingle.Sum);
+        // カースではないカードの除外では、特性のゲージは得ない（最大コンボ 1 の +1 だけ）。
+        Assert.Equal(1, after.ComboGauge);
     }
 
     // ---- 代償2・代償3（キーワードを重ねた数だけ除外する） ----
@@ -373,8 +377,8 @@ public sealed class CainCharacterTests
         Assert.Equal(2, paid.Count);
         Assert.Equal("curse", paid[0].Note);
         Assert.Null(paid[1].Note);
-        // 除外 2 枚で特性のゲージ +2（最大コンボ 1 の +1 と合わせて 3）。
-        Assert.Equal(3, after.ComboGauge);
+        // 除外 2 枚のうちカース 1 枚で特性のゲージ +1（最大コンボ 1 の +1 と合わせて 2）。
+        Assert.Equal(2, after.ComboGauge);
     }
 
     [Fact]
@@ -432,10 +436,10 @@ public sealed class CainCharacterTests
         Assert.Equal(1, after.ComboGauge);                    // 最大コンボ 1 の分だけ
     }
 
-    // ---- 特性: カードが除外された時、ゲージ +1 ----
+    // ---- 特性: カースが除外された時、ゲージ +1（2026-12-12〜。カース以外の除外では得ない） ----
 
     [Fact]
-    public void Exiling_the_whole_hand_gives_one_gauge_per_card()
+    public void Exiling_the_whole_hand_gives_one_gauge_per_curse_only()
     {
         var state = CainState(hand: new[]
         {
@@ -448,8 +452,44 @@ public sealed class CainCharacterTests
         var (after, _) = BattleEngine.PlayCard(state, 0, 0, null, Rng(), Catalog);
 
         Assert.Equal(3, after.ExhaustPile.Length);
-        // 最大コンボ 1 の +1 と、除外 3 枚の +3。
-        Assert.Equal(4, after.ComboGauge);
+        // 最大コンボ 1 の +1 と、除外 3 枚のうちカース 1 枚の +1。
+        Assert.Equal(2, after.ComboGauge);
+    }
+
+    [Fact]
+    public void Exiling_two_curses_at_once_gives_two_gauge()
+    {
+        var state = CainState(hand: new[]
+        {
+            Card("striker_cain_netherworld", "gate"),
+            Card("curse_regret", "c1"),
+            Card("universal_basic_attack", "a"),
+            Card("curse_severance", "c2"),
+        });
+
+        var (after, _) = BattleEngine.PlayCard(state, 0, 0, null, Rng(), Catalog);
+
+        Assert.Equal(3, after.ExhaustPile.Length);
+        // 最大コンボ 1 の +1 と、カース 2 枚の +2。
+        Assert.Equal(3, after.ComboGauge);
+    }
+
+    [Fact]
+    public void A_card_that_is_not_a_curse_gives_no_gauge_when_it_exhausts_itself()
+    {
+        // 朧残光（喪失つきのスキル）を使って除外に入っても、カースではないのでゲージは増えない。
+        var state = CainState(hand: new[] { Card("striker_sera_hazy_afterglow", "x") });
+
+        var (after, _) = BattleEngine.PlayCard(state, 0, 0, null, Rng(), Catalog);
+
+        Assert.Contains(after.ExhaustPile, card => card.InstanceId == "x");
+        Assert.Equal(1, after.ComboGauge);                    // 最大コンボ 1 の分だけ
+    }
+
+    [Fact]
+    public void Trait_text_says_curse()
+    {
+        Assert.Contains("カースが除外された時、", CharacterAbilityTextFormatter.FormatTrait(Catalog.Characters["striker_cain"].Trait));
     }
 
     // ---- 戦技・奥義 ----
