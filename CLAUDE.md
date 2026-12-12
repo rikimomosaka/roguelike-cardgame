@@ -28,6 +28,8 @@ dotnet test
 - フロントのテスト（`npx vitest run` / `npx playwright test`）は **大文字ドライブのパス（`C:\...`）から**実行する。
   小文字の `c:\...` を作業ディレクトリにすると vitest が二重ロードされ、全ファイルが
   `Cannot read properties of undefined (reading 'config')` で失敗する（コードの問題ではない）。
+- Node 25 以降（この PC は 26）では、Node 自身の localStorage が jsdom の物を隠してテストが落ちるので、`src/Client/vitest.config.ts` が
+  テストを動かす側の Node にだけ `--no-experimental-webstorage` を渡している（2026-12-12〜。`NODE_OPTIONS` を自分で付ける必要は無い。Node 20 の CI では何も渡さない）。
 - push・pull request のたびに GitHub Actions（`.github/workflows/ci.yml`）が、dotnet の全テストとクライアントの型チェック・lint・vitest・本番ビルドを流す（2026-12-05〜）。
   lint はエラー 0 を保つ。E2E（`npx playwright test`、44 本）は CI では試験運用中で、落ちても全体は失敗にならない。画面を変えたら手元でも流す（2026-12-05 に全て通る状態へ直した）。
   E2E で動きの量を変える時は `src/Client/e2e/motion.ts` を使う（動きの量はゲーム内の設定だけで決まり、`page.emulateMedia({ reducedMotion })` では変わらない）。
