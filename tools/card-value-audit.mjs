@@ -16,6 +16,8 @@ const ZERO_COST_BUDGET = 4      // 0 コストの基準（固定アタック 4�
 const RARITY = { 1: 1.0, 2: 1.25, 3: 1.5, 4: 1.75 } // 基本（0）はコモンと同じ
 const RARITY_NAME = { 0: '基本', 1: 'コモン', 2: 'レア', 3: 'エピック', 4: 'レジェンダリー' }
 const ALL_RATE = 0.75, RANDOM_RATE = 0.9
+// 味方全体・敵全体へのバフ・デバフ・回復は単体の 2 倍（最大 4 人 + サモンで 8 体まで膨らむ前提）。
+const ALL_EFFECT_RATE = 2
 const MULTI_RATE = n => (n <= 1 ? 1 : n === 2 ? 0.9 : n === 3 ? 0.85 : 0.8)
 // 効果の点数（基準書 §6。2026-12-12 改訂）。ここに無い効果は「要判断」で、点数に入れない。
 const POINTS = {
@@ -26,14 +28,13 @@ const POINTS = {
   // 自身・味方に付けるバフ（1 つあたり）。堅牢は 6 で 7 点。
   buff: {
     strength: 10, dexterity: 10, vigor: 4, steadfast: 3, fortify: 7 / 6,
-    afterimage: 5, afterglow: 3, resonance: 4, insight: 2, cover: 2, resistance: 3, barrier: 5,
+    afterimage: 8, afterglow: 3, resonance: 4, insight: 2, cover: 2, resistance: 3, barrier: 5,
     comboCarryover: 3, regeneration: 4,
   },
-  // 敵に付けるデバフ（1 つあたり）。全体付与の ×2 は手薄・萎縮だけ決まっている。
+  // 敵に付けるデバフ（1 つあたり）。
   debuff: { vulnerable: 2, weak: 2, disruption: 3, poison: 1.5, virulentPoison: 3 },
-  debuffAllRate: { vulnerable: 2, weak: 2 },
   phase: { calm: 1, motion: 2 }, invertPhase: 0,
-  healSingle: 1, healAll: 2,     // HP 1 あたり
+  heal: 1,                       // HP 1 あたり
   curseToHand: 1, curseToPile: -2,
   exhaustChosen: -2, discardRandom: -1,
   engrave: 3, effectEngraveRate: 0.7,
@@ -135,7 +136,9 @@ const judge = text => ({ text, points: 0, judge: true })
 
 // 効果 1 つを査定の部品にする（乗勢・発動タイミングの補正は呼ぶ側で掛ける）。刻印する効果の査定にも使う。
 function effectParts(e) {
-  const count = e.cardCount ?? e.amount ?? 1
+  // 何枚に効くか。カードを選ぶ効果は amount が枚数。刻印とコスト変更だけ cardCount（無ければ 1 枚）で、
+  // 刻印の amount は付ける数（双究は上限 1 なので何を書いても 1 つ）。エンジンと同じ読み方にする。
+  const count = e.action === 'augmentCards' || e.action === 'modifyCardCost' ? e.cardCount ?? 1 : e.amount ?? 1
   switch (e.action) {
     case 'attack': return [attackPart(e, 1)]
     case 'block': {
@@ -160,7 +163,7 @@ function effectParts(e) {
     case 'invertPhase': return [{ text: '位相を反転', points: POINTS.invertPhase }]
     case 'heal': {
       const all = e.scope === 'all'
-      return [{ text: `${all ? '味方全体の' : ''}HP${e.amount}回復`, points: (all ? POINTS.healAll : POINTS.healSingle) * e.amount }]
+      return [{ text: `${all ? '味方全体の' : ''}HP${e.amount}回復`, points: POINTS.heal * e.amount * (all ? ALL_EFFECT_RATE : 1) }]
     }
     case 'addCard': {
       const n = e.amount ?? 1
@@ -182,11 +185,12 @@ function effectParts(e) {
       const filter = e.cardTypeFilter ? TYPE_NAME[e.cardTypeFilter] ?? e.cardTypeFilter : ''
       const which = e.select === 'all' ? `${pile}の${filter}全て` : `${pile}の${filter}${count}枚`
       if (e.effect) {
-        // 効果刻印: 刻印する効果の点数 × 0.7（1 枚あたり）。
+        // 効果刻印: 刻印する効果の点数 × 0.7（1 枚あたり）。amount が 2 以上なら、その回数ぶん刻印する。
         const inner = effectParts(e.effect)
-        const text = `${which}に効果刻印（${inner.map(p => p.text).join('・')}）`
+        const times = Math.max(e.amount ?? 1, 1)
+        const text = `${which}に効果刻印（${inner.map(p => p.text).join('・')}）${times > 1 ? '×' + times : ''}`
         if (e.select === 'all' || inner.some(p => p.judge)) return [judge(text)]
-        return [{ text, points: inner.reduce((t, p) => t + p.points, 0) * POINTS.effectEngraveRate * count }]
+        return [{ text, points: inner.reduce((t, p) => t + p.points, 0) * POINTS.effectEngraveRate * count * times }]
       }
       const text = `${which}に${KEYWORD_NAME[e.name] ?? e.name}を刻印`
       // 「全て」は枚数が決まらないので数えない。
@@ -202,7 +206,7 @@ function effectParts(e) {
     case 'modifyCardCost': {
       // 決まっているのは「手札 1 枚のコスト −1」。増やす・全部は数えない。
       if (e.amount < 0 && e.pile === 'hand' && e.select !== 'all')
-        return [{ text: `手札${count === 1 ? '1' : count}枚のコスト${e.amount}`, points: POINTS.costDown * -e.amount * (e.cardCount ?? 1) }]
+        return [{ text: `手札${count}枚のコスト${e.amount}`, points: POINTS.costDown * -e.amount * count }]
       return [judge(`コスト変更${e.amount}`)]
     }
     case 'upgrade':
@@ -217,15 +221,14 @@ function effectParts(e) {
 function statusPart(e, c) {
   const all = e.scope === 'all'
   if (e.action === 'buff') {
-    // 味方に付ける時も、自身に付ける時と同じ点で数える（全体付与の倍率は決めていない）。
+    // 味方 1 人に付ける時は、自身に付ける時と同じ点で数える。
     const target = all ? '味方全体に' : e.scope === 'single' ? '味方単体に' : '自身に'
     const text = target + (STATUS_NAME[c.name] ?? c.name) + c.amount
-    return c.name in POINTS.buff ? { text, points: POINTS.buff[c.name] * c.amount } : judge(text)
+    return c.name in POINTS.buff ? { text, points: POINTS.buff[c.name] * c.amount * (all ? ALL_EFFECT_RATE : 1) } : judge(text)
   }
   const text = (all ? '敵全体に' : '') + (STATUS_NAME[c.name] ?? c.name) + c.amount
   if (!(c.name in POINTS.debuff)) return judge(text)
-  if (all && !(c.name in POINTS.debuffAllRate)) return judge(text)
-  return { text, points: POINTS.debuff[c.name] * c.amount * (all ? POINTS.debuffAllRate[c.name] : 1) }
+  return { text, points: POINTS.debuff[c.name] * c.amount * (all ? ALL_EFFECT_RATE : 1) }
 }
 
 function attackPart(e, n) {
