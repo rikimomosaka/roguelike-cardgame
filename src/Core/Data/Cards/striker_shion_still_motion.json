@@ -40,6 +40,11 @@
             "scope": "self",
             "name": "calm",
             "amount": 0
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
           }
         ],
         "upgradedEffects": [
@@ -62,8 +67,15 @@
             "scope": "self",
             "name": "calm",
             "amount": 0
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
           }
-        ]
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
       }
     }
   ]

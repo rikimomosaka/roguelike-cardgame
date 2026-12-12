@@ -20,6 +20,11 @@
         "cost": 1,
         "effects": [
           {
+            "action": "block",
+            "scope": "self",
+            "amount": 4
+          },
+          {
             "action": "invertPhase",
             "scope": "self",
             "amount": 0
@@ -36,6 +41,11 @@
           }
         ],
         "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 4
+          },
           {
             "action": "invertPhase",
             "scope": "self",

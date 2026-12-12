@@ -25,7 +25,7 @@
             "action": "augmentCards",
             "scope": "self",
             "name": "bipolar",
-            "amount": 2,
+            "amount": 1,
             "pile": "hand",
             "select": "random",
             "cardTypeFilter": "Attack"
