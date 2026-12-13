@@ -59,11 +59,33 @@ public sealed class StrikerBattleSimulationTests
     private static int RunsOr(int fallback) =>
         int.TryParse(Environment.GetEnvironmentVariable("RCG_SIM_RUNS"), out int runs) && runs > 0 ? runs : fallback;
 
+    /// <summary>
+    /// 環境変数 RCG_SIM_WEIGHTS があれば、評価の重みをその値に差し替える（重みを変えて比べる時用）。
+    /// 書き方は「名前=値」をカンマで並べる。名前は <see cref="CpuEvaluationWeights"/> の項目名（例: OwnHp=3.5,KillThreatTurns=2）。
+    /// </summary>
+    private static readonly CpuEvaluationWeights? SimulationWeights = ParseWeights(
+        Environment.GetEnvironmentVariable("RCG_SIM_WEIGHTS"));
+
+    private static CpuEvaluationWeights? ParseWeights(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        var weights = CpuEvaluationWeights.Default with { };
+        foreach (string pair in text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            string[] parts = pair.Split('=', 2);
+            var property = typeof(CpuEvaluationWeights).GetProperty(parts[0])
+                ?? throw new InvalidOperationException($"RCG_SIM_WEIGHTS: '{parts[0]}' という重みはありません。");
+            property.SetValue(weights, double.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture));
+        }
+        return weights;
+    }
+
     /// <summary>探索 CPU の計測を、表の隣（同じ名前 + .stats.txt）へ書く。</summary>
     private static void WriteStatistics(string tablePath, CpuSearchStatistics statistics, TimeSpan elapsed, int battles)
     {
         var text = new StringBuilder();
-        text.AppendLine($"cpu={CpuMode}; battles={battles}; elapsed={elapsed.TotalSeconds:0.0}s");
+        text.AppendLine($"cpu={CpuMode}; battles={battles}; elapsed={elapsed.TotalSeconds:0.0}s; " +
+            $"weights={Environment.GetEnvironmentVariable("RCG_SIM_WEIGHTS") ?? "default"}");
         text.AppendLine($"ally: plans={statistics.AllyPlans}; nodes={statistics.AllyNodes}; " +
             $"nodes/plan={(statistics.AllyPlans == 0 ? 0 : (double)statistics.AllyNodes / statistics.AllyPlans):0.0}");
         text.AppendLine($"enemy: plans={statistics.EnemyPlans}; nodes={statistics.EnemyNodes}; " +
@@ -107,6 +129,7 @@ public sealed class StrikerBattleSimulationTests
         // 敵の計画も同じ上限を使う（貪欲法で比べる時は、敵も貪欲法）。
         using var scope = CpuSearchLimits.Use(
             mode == SimCpu.Search ? SimulationLimits : CpuSearchLimits.GreedyOnly);
+        using var weightScope = SimulationWeights is null ? null : CpuEvaluationWeights.Use(SimulationWeights);
 
         var rng = new SequentialRng(seed);
         var run = NewRun(characterId, seed);
@@ -311,8 +334,11 @@ public sealed class StrikerBattleSimulationTests
         text.AppendLine("| 戦闘 | " + string.Join(" | ", Strikers.Select(id => Catalog.Characters[id].Name + " 勝率・ターン・残りHP%")) + " |");
         text.AppendLine("|---|" + string.Concat(Strikers.Select(_ => "---|")));
         var totals = Strikers.ToDictionary(id => id, _ => (wins: 0, turns: 0.0, hp: 0.0, n: 0));
+        // ボス（初期デッキではほぼ勝てない）を除いた合計も出す。勝率が動かない所で、ターン数と残り HP の差を見るため。
+        var withoutBoss = Strikers.ToDictionary(id => id, _ => (wins: 0, turns: 0.0, hp: 0.0, n: 0));
         foreach (var encounterId in FirstActEncounters())
         {
+            bool boss = encounterId.StartsWith("enc_b_", StringComparison.Ordinal);
             var cells = new List<string>();
             foreach (var characterId in Strikers)
             {
@@ -320,14 +346,20 @@ public sealed class StrikerBattleSimulationTests
                 cells.Add($"{100.0 * wins / runs:0}%・{turns / runs:0.0}・{hp / runs:0}%");
                 var total = totals[characterId];
                 totals[characterId] = (total.wins + wins, total.turns + turns, total.hp + hp, total.n + runs);
+                if (boss) continue;
+                var partial = withoutBoss[characterId];
+                withoutBoss[characterId] = (partial.wins + wins, partial.turns + turns, partial.hp + hp, partial.n + runs);
             }
             text.AppendLine($"| {encounterId} | {string.Join(" | ", cells)} |");
         }
-        text.AppendLine("| **全体** | " + string.Join(" | ", Strikers.Select(id =>
-        {
-            var total = totals[id];
-            return $"**{100.0 * total.wins / total.n:0.0}%・{total.turns / total.n:0.00}・{total.hp / total.n:0.0}%**";
-        })) + " |");
+        string TotalRow(string title, Dictionary<string, (int wins, double turns, double hp, int n)> sums) =>
+            $"| **{title}** | " + string.Join(" | ", Strikers.Select(id =>
+            {
+                var total = sums[id];
+                return $"**{100.0 * total.wins / total.n:0.0}%・{total.turns / total.n:0.00}・{total.hp / total.n:0.0}%**";
+            })) + " |";
+        text.AppendLine(TotalRow("ボス以外", withoutBoss));
+        text.AppendLine(TotalRow("全体", totals));
         File.WriteAllText(outPath, text.ToString());
         WriteStatistics(outPath, statistics, clock.Elapsed, totals.Values.Sum(total => total.n));
     }

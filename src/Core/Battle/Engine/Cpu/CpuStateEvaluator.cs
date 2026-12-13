@@ -17,6 +17,32 @@ internal sealed record CpuEvaluationWeights
 {
     public static CpuEvaluationWeights Default { get; } = new();
 
+    private static readonly System.Threading.AsyncLocal<CpuEvaluationWeights?> Scoped = new();
+
+    /// <summary>
+    /// 今、全部の CPU が使っている重み。ふだんは <see cref="Default"/>。<see cref="Use"/> で差し替えている間は、
+    /// その呼び出しの流れの中だけ、そちらが返る（重みを変えてシミュレーションで比べる時用。本番では差し替えない）。
+    /// </summary>
+    public static CpuEvaluationWeights Current => Scoped.Value ?? Default;
+
+    /// <summary>この呼び出しの流れの中だけ、重みを差し替える。戻り値を Dispose すると元に戻る。</summary>
+    public static IDisposable Use(CpuEvaluationWeights weights)
+    {
+        ArgumentNullException.ThrowIfNull(weights);
+        var previous = Scoped.Value;
+        Scoped.Value = weights;
+        return new Scope(previous);
+    }
+
+    private sealed class Scope : IDisposable
+    {
+        private readonly CpuEvaluationWeights? _previous;
+
+        public Scope(CpuEvaluationWeights? previous) => _previous = previous;
+
+        public void Dispose() => Scoped.Value = _previous;
+    }
+
     /// <summary>勝ち（相手の全滅）・負けの重み。ほかの全部の合計より大きい。</summary>
     public double Win { get; init; } = 1_000_000;
 
@@ -154,7 +180,7 @@ internal sealed class CpuEvaluationContext
         var actor = own.FirstOrDefault(candidate => candidate.InstanceId == actorInstanceId);
         var context = new CpuEvaluationContext(
             perspective, actorInstanceId, participantId, catalog,
-            weights ?? CpuEvaluationWeights.Default, actor);
+            weights ?? CpuEvaluationWeights.Current, actor);
 
         foreach (var candidate in own)
         {
