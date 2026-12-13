@@ -14,12 +14,41 @@ async function mountFixture(page: Page, cardId: string) {
   await expect(page.locator('html')).toHaveAttribute('data-summon-reveal-ready', cardId)
 }
 
+type RevealMoment = { settled: number; flying: number; applied: string | null }
+
+/**
+ * 演出の途中の一瞬（行が決まって、結果がカードへ飛んでいる間）を、画面の中で記録しておく。
+ * その一瞬は数百ミリ秒しか無く、テスト側から見に行くと、重い時に通り過ぎてしまう（全部を続けて流した時に落ちていた）。
+ */
+async function recordRevealMoments(page: Page) {
+  await page.evaluate(() => {
+    const log: RevealMoment[] = []
+    ;(window as unknown as { __revealMoments: RevealMoment[] }).__revealMoments = log
+    const snap = () => {
+      const card = document.querySelector('[data-testid="summon-reveal-card"]')
+      if (!card) return
+      log.push({
+        settled: document.querySelectorAll('[data-testid="summon-reveal-row"][data-state="settled"]').length,
+        flying: document.querySelectorAll('.summon-reveal__fly').length,
+        applied: card.getAttribute('data-applied'),
+      })
+    }
+    new MutationObserver(snap).observe(document.documentElement, {
+      subtree: true, childList: true, attributes: true, attributeFilter: ['data-applied', 'data-state'],
+    })
+  })
+}
+
+const revealMoments = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __revealMoments: RevealMoment[] }).__revealMoments)
+
 const settledKinds = (page: Page) => page.locator('[data-testid="summon-reveal-row"][data-state="settled"]')
   .evaluateAll(rows => rows.map(row => (row as HTMLElement).dataset.kind))
 
 test('the drop is decided one item at a time, and the choice comes only at the end', async ({ page }) => {
   await page.goto('/')
   await createAccountAndOpenMenu(page, 'reveal-e2e')
+  await recordRevealMoments(page)
   await mountFixture(page, 'summon.slime_king.r4.c2.hf.own_strength_1+own_draw_1')
   const dialog = page.getByRole('dialog', { name: 'サモンカード' })
   await expect(dialog).toBeVisible()
@@ -39,9 +68,9 @@ test('the drop is decided one item at a time, and the choice comes only at the e
     // 画面を撮るのに時間が掛かることがあるので、順は「ここまで決まった」で見る（先に進んでいてもよい）。
     await expect.poll(async () => (await settledKinds(page)).slice(0, i + 1), { timeout: 9000 }).toEqual(order.slice(0, i + 1))
     if (i === 0) {
-      // 行が決まった直後は、結果がカードへ飛んでいる（まだカードに入っていない）。
-      await expect(dialog.locator('.summon-reveal__fly')).toHaveCount(1)
-      await expect(dialog.getByTestId('summon-reveal-card')).toHaveAttribute('data-applied', '0')
+      // 行が決まった直後は、結果がカードへ飛んでいる（まだカードに入っていない）。画面の中で取った記録で見る。
+      await expect.poll(async () => (await revealMoments(page))
+        .some(moment => moment.settled === 1 && moment.flying === 1 && moment.applied === '0')).toBe(true)
       await page.waitForTimeout(300)
       await page.screenshot({ path: 'test-results/summon-reveal-1-source-fly.png' })
       // カードに入ると、その部分が光る。
