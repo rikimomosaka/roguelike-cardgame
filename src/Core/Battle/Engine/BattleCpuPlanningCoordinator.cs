@@ -463,6 +463,9 @@ public static class BattleCpuPlanningCoordinator
                 {
                     fallbackRecorded = true;
                     CpuSearchStatistics.Current?.RecordFallback(reason);
+                    // 時間切れは不具合ではないが、機械が遅い・混んでいる合図なので外へ知らせる（不具合は、起きた所で知らせている）。
+                    if (reason == CpuSearchFallbackReason.TimeUp)
+                        CpuSearchDiagnostics.Report(reason, participantId, isEnemy: false, exception: null);
                 }
             }
 
@@ -517,10 +520,13 @@ public static class BattleCpuPlanningCoordinator
                     AppendEvents(actionEvents, skillEvents);
                 }
             }
-            catch (InvalidOperationException) when (step is not null && !session.Limits.ThrowOnSearchError)
+            catch (InvalidOperationException exception)
+                when (step is not null && !session.Limits.ThrowOnSearchError)
             {
                 // 探索が選んだ手を本番のエンジンが受け付けなかった（探索の不具合）。戦闘は止めず、
                 // このキャラのこのターンの残りは貪欲法で決める。状態は何も変わっていないので、同じ所からやり直す。
+                CpuSearchDiagnostics.Report(
+                    CpuSearchFallbackReason.StepRejected, participantId, isEnemy: false, exception);
                 current = decisionState;
                 searchNodes = Math.Max(searchNodes, session.Limits.MaxNodesPerTurn);
                 fallbackReason = CpuSearchFallbackReason.StepRejected;
@@ -778,8 +784,10 @@ public static class BattleCpuPlanningCoordinator
             plan = CpuTurnSearch.PlanAlly(
                 state, participantId, catalog, limits, budget, session.TimeUpCheck);
         }
-        catch (Exception) when (!limits.ThrowOnSearchError)
+        catch (Exception exception) when (!limits.ThrowOnSearchError)
         {
+            CpuSearchDiagnostics.Report(
+                CpuSearchFallbackReason.SearchError, participantId, isEnemy: false, exception);
             fallbackReason ??= CpuSearchFallbackReason.SearchError;
             searchNodes = Math.Max(searchNodes, session.Limits.MaxNodesPerTurn);
             return null;

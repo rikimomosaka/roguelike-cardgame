@@ -117,6 +117,9 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// CPU の探索が不具合・時間切れで貪欲法へ切り替えたら、ログに残す（本番は握りつぶして戦闘を続けるので、残さないと気づけない）。
+CpuSearchLogging.Attach(app.Services.GetRequiredService<Microsoft.Extensions.Logging.ILoggerFactory>());
+
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("E2E"))
 {
     app.MapOpenApi();

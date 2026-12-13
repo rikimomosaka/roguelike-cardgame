@@ -348,11 +348,15 @@ public class CpuTurnSearchFoundationTests
             new BattleCardInstance("dup", unplayableId, false, null),
             new BattleCardInstance("dup", playableId, false, null));
 
-    [Fact]
-    public void A_step_the_engine_rejects_falls_back_to_the_greedy_order_instead_of_stopping_the_battle()
+    /// <summary>本番と同じく、探索の失敗を握りつぶして貪欲法へ切り替える設定（時間の歯止めだけ外す）。</summary>
+    private static readonly CpuSearchLimits Production = CpuSearchLimits.Default with { MaxMillisecondsPerCall = 0 };
+
+    /// <summary>
+    /// 探索が選んだ手を本番のエンジンが断る場面（味方）: 探索は 2 枚目（使える方）を選ぶが、
+    /// 本番は個体 ID で手札を探すので、1 枚目（エナジーが足りない方）を使おうとして断られる。
+    /// </summary>
+    private static (BattleState State, DataCatalog Catalog) AllyStepTheEngineRejects()
     {
-        // 探索が選んだ手を本番のエンジンが断る場面を作る: 探索は 2 枚目（使える方）を選ぶが、
-        // 本番は個体 ID で手札を探すので、1 枚目（エナジーが足りない方）を使おうとして断られる。
         var clumsy = Card("t_clumsy", 3, CardType.Attack, Hit(1));
         var catalog = Catalog(new[] { Strike, clumsy }, new[] { EnemyHit10 });
         var state = NewBattle(
@@ -360,7 +364,45 @@ public class CpuTurnSearchFoundationTests
         Assert.True(BattleParticipantAccess.TryGet(state, Hero, out var hero));
         state = BattleParticipantAccess.Replace(
             state, hero with { Hand = TwoCardsSharingAnId("t_clumsy", "t_strike") });
-        var production = CpuSearchLimits.Default with { MaxMillisecondsPerCall = 0 };
+        return (state, catalog);
+    }
+
+    /// <summary>敵も同じ場面: 引いた 2 枚が同じ個体 ID で、1 枚目（2 コスト）はエナジー 1 では使えない。</summary>
+    private static (BattleState State, DataCatalog Catalog) EnemyStepTheEngineRejects()
+    {
+        var heavy = Card("e_heavy", 2, CardType.Attack, Hit(30, EffectScope.All));
+        var slam = Card("e_slam", 1, CardType.Attack, Hit(9, EffectScope.All));
+        var catalog = Catalog(new[] { Strike }, new[] { heavy, slam });
+        var state = NewBattle(catalog, hand: new[] { "t_strike" }, enemies: new EnemySpec(100, "e_slam"));
+        var enemy = state.EnemyParticipants[0] with
+        {
+            Hand = ImmutableArray<BattleCardInstance>.Empty,
+            DiscardPile = ImmutableArray<BattleCardInstance>.Empty,
+            DrawPile = TwoCardsSharingAnId("e_heavy", "e_slam"),
+            EnergyPerTurn = 1,
+            DrawPerTurn = 2,
+        };
+        return (state with { EnemyParticipants = state.EnemyParticipants.SetItem(0, enemy) }, catalog);
+    }
+
+    /// <summary>
+    /// 探索の中から時計を見た時だけ例外を出す時計（探索の中の想定外の例外の代わり）。探索の外から見た時は「時間切れではない」と答える。
+    /// </summary>
+    private static bool ClockThatBreaksInsideTheSearch()
+    {
+        // 探索のクラス（と、その中のラムダ用のクラス）の中から呼ばれたかを、呼び出しの積み重ねで見る。
+        string search = typeof(CpuTurnSearch).FullName!;
+        bool insideSearch = new System.Diagnostics.StackTrace().GetFrames().Any(frame =>
+            frame.GetMethod()?.DeclaringType?.FullName is { } type
+            && (type == search || type.StartsWith(search + "+", StringComparison.Ordinal)));
+        return insideSearch ? throw new InvalidOperationException("boom") : false;
+    }
+
+    [Fact]
+    public void A_step_the_engine_rejects_falls_back_to_the_greedy_order_instead_of_stopping_the_battle()
+    {
+        var (state, catalog) = AllyStepTheEngineRejects();
+        var production = Production;
         Assert.False(production.ThrowOnSearchError);
 
         // この場面が本当に「断られる」場面であること（握りつぶさない設定なら、そのまま投げる）。
@@ -382,21 +424,8 @@ public class CpuTurnSearchFoundationTests
     [Fact]
     public void An_enemy_step_the_engine_rejects_falls_back_to_the_greedy_order_instead_of_stopping_the_battle()
     {
-        // 敵も同じ: 引いた 2 枚が同じ個体 ID で、1 枚目（2 コスト）はエナジー 1 では使えない。
-        var heavy = Card("e_heavy", 2, CardType.Attack, Hit(30, EffectScope.All));
-        var slam = Card("e_slam", 1, CardType.Attack, Hit(9, EffectScope.All));
-        var catalog = Catalog(new[] { Strike }, new[] { heavy, slam });
-        var state = NewBattle(catalog, hand: new[] { "t_strike" }, enemies: new EnemySpec(100, "e_slam"));
-        var enemy = state.EnemyParticipants[0] with
-        {
-            Hand = ImmutableArray<BattleCardInstance>.Empty,
-            DiscardPile = ImmutableArray<BattleCardInstance>.Empty,
-            DrawPile = TwoCardsSharingAnId("e_heavy", "e_slam"),
-            EnergyPerTurn = 1,
-            DrawPerTurn = 2,
-        };
-        state = state with { EnemyParticipants = state.EnemyParticipants.SetItem(0, enemy) };
-        var production = CpuSearchLimits.Default with { MaxMillisecondsPerCall = 0 };
+        var (state, catalog) = EnemyStepTheEngineRejects();
+        var production = Production;
 
         Assert.Throws<InvalidOperationException>(() => EnemyCardPlanner.StartTurnAndPlan(
             state, QuietRng(), catalog, production with { ThrowOnSearchError = true }));
@@ -412,6 +441,231 @@ public class CpuTurnSearchFoundationTests
             .ToArray();
         Assert.Equal(new[] { 9 }, attacks);
         Assert.Equal(1, statistics.Fallbacks(CpuSearchFallbackReason.StepRejected));
+    }
+
+    [Fact]
+    public void A_failure_inside_the_search_falls_back_to_the_greedy_order_instead_of_stopping_the_battle()
+    {
+        var catalog = Catalog(new[] { Strike, Guard }, new[] { EnemyHit10 });
+        var state = NewBattle(
+            catalog,
+            hand: new[] { "t_strike", "t_strike", "t_strike", "t_guard" },
+            enemies: new EnemySpec(100, "e_hit10"));
+
+        // この場面が本当に「探索の中で例外が出る」場面であること（握りつぶさない設定なら、そのまま投げる）。
+        var thrown = Assert.Throws<InvalidOperationException>(() => BattleCpuPlanningCoordinator.PlanUntilReady(
+            state, QuietRng(), catalog,
+            new CpuPlanningSession(Production with { ThrowOnSearchError = true }, ClockThatBreaksInsideTheSearch)));
+        Assert.Equal("boom", thrown.Message);
+
+        var statistics = new CpuSearchStatistics();
+        BattleCpuPlanningResult result;
+        using (CpuSearchStatistics.Collect(statistics))
+            result = BattleCpuPlanningCoordinator.PlanUntilReady(
+                state, QuietRng(), catalog, new CpuPlanningSession(Production, ClockThatBreaksInsideTheSearch));
+
+        // 戦闘は止まらず、貪欲法の順（安い順・手札の左から）で使い切る。
+        Assert.Equal(new[] { "t_strike", "t_strike", "t_strike" }, Played(result));
+        Assert.All(result.Actions, action => Assert.DoesNotContain("search", action.DebugReason));
+        Assert.Equal(1, statistics.Fallbacks(CpuSearchFallbackReason.SearchError));
+    }
+
+    [Fact]
+    public void A_failure_inside_an_enemy_search_falls_back_to_the_greedy_order_instead_of_stopping_the_battle()
+    {
+        var poke = Card("e_poke", 1, CardType.Attack, Hit(2, EffectScope.All));
+        var slam = Card("e_slam", 1, CardType.Attack, Hit(9, EffectScope.All));
+        var catalog = Catalog(new[] { Strike }, new[] { poke, slam });
+        var state = NewBattle(catalog, hand: new[] { "t_strike" }, enemies: new EnemySpec(100, "e_poke"));
+        var enemy = state.EnemyParticipants[0] with
+        {
+            Hand = ImmutableArray<BattleCardInstance>.Empty,
+            DiscardPile = ImmutableArray<BattleCardInstance>.Empty,
+            DrawPile = ImmutableArray.Create(
+                new BattleCardInstance("e1", "e_poke", false, null),
+                new BattleCardInstance("e2", "e_slam", false, null)),
+            EnergyPerTurn = 1,
+            DrawPerTurn = 2,
+        };
+        state = state with { EnemyParticipants = state.EnemyParticipants.SetItem(0, enemy) };
+
+        int[] PlannedAttacks(BattleState planned) => planned.Enemies[0].PlannedEffects
+            .Where(effect => effect.Effect.Action == "attack")
+            .Select(effect => effect.Effect.Amount)
+            .ToArray();
+
+        // 探索が動けば、エナジー 1 で強い方（9）を選ぶ。
+        Assert.Equal(new[] { 9 }, PlannedAttacks(EnemyCardPlanner.StartTurnAndPlan(
+            state, QuietRng(), catalog, Production).State));
+        Assert.Throws<InvalidOperationException>(() => EnemyCardPlanner.StartTurnAndPlan(
+            state, QuietRng(), catalog,
+            new CpuPlanningSession(Production with { ThrowOnSearchError = true }, ClockThatBreaksInsideTheSearch)));
+
+        var statistics = new CpuSearchStatistics();
+        BattleState planned;
+        using (CpuSearchStatistics.Collect(statistics))
+            planned = EnemyCardPlanner.StartTurnAndPlan(
+                state, QuietRng(), catalog, new CpuPlanningSession(Production, ClockThatBreaksInsideTheSearch)).State;
+
+        // 探索が失敗したら、貪欲法の順（手札の左から）で 1 枚目（2）を使う。
+        Assert.Equal(new[] { 2 }, PlannedAttacks(planned));
+        Assert.Equal(1, statistics.Fallbacks(CpuSearchFallbackReason.SearchError));
+    }
+
+    // ------------------------------------------------------------------
+    // 探索の失敗を外へ知らせる（本番は握りつぶして続けるので、知らせないと気づけない）
+    // ------------------------------------------------------------------
+
+    [Fact]
+    public void A_step_the_engine_rejects_is_reported_to_whoever_listens()
+    {
+        var (state, catalog) = AllyStepTheEngineRejects();
+        var heard = new List<CpuSearchFallback>();
+
+        using (CpuSearchDiagnostics.Listen(heard.Add))
+            BattleCpuPlanningCoordinator.PlanUntilReady(state, QuietRng(), catalog, Production);
+
+        var fallback = Assert.Single(heard);
+        Assert.Equal(CpuSearchFallbackReason.StepRejected, fallback.Reason);
+        Assert.Equal(Hero, fallback.ActorId);
+        Assert.False(fallback.IsEnemy);
+        Assert.True(fallback.IsBug);
+        Assert.IsType<InvalidOperationException>(fallback.Exception);
+    }
+
+    [Fact]
+    public void An_enemy_step_the_engine_rejects_is_reported_to_whoever_listens()
+    {
+        var (state, catalog) = EnemyStepTheEngineRejects();
+        var heard = new List<CpuSearchFallback>();
+
+        using (CpuSearchDiagnostics.Listen(heard.Add))
+            EnemyCardPlanner.StartTurnAndPlan(state, QuietRng(), catalog, Production);
+
+        var fallback = Assert.Single(heard);
+        Assert.Equal(CpuSearchFallbackReason.StepRejected, fallback.Reason);
+        Assert.Equal(state.Enemies[0].InstanceId, fallback.ActorId);
+        Assert.True(fallback.IsEnemy);
+        Assert.True(fallback.IsBug);
+        Assert.IsType<InvalidOperationException>(fallback.Exception);
+    }
+
+    [Fact]
+    public void A_failure_inside_the_search_is_reported_with_its_exception()
+    {
+        var catalog = Catalog(new[] { Strike, Guard }, new[] { EnemyHit10 });
+        var state = NewBattle(
+            catalog,
+            hand: new[] { "t_strike", "t_strike", "t_strike", "t_guard" },
+            enemies: new EnemySpec(100, "e_hit10"));
+        var heard = new List<CpuSearchFallback>();
+
+        using (CpuSearchDiagnostics.Listen(heard.Add))
+        {
+            BattleCpuPlanningCoordinator.PlanUntilReady(
+                state, QuietRng(), catalog, new CpuPlanningSession(Production, ClockThatBreaksInsideTheSearch));
+            EnemyCardPlanner.StartTurnAndPlan(
+                state, QuietRng(), catalog, new CpuPlanningSession(Production, ClockThatBreaksInsideTheSearch));
+        }
+
+        Assert.Equal(2, heard.Count);
+        Assert.All(heard, fallback =>
+        {
+            Assert.Equal(CpuSearchFallbackReason.SearchError, fallback.Reason);
+            Assert.True(fallback.IsBug);
+            Assert.Equal("boom", fallback.Exception?.Message);
+        });
+        Assert.Equal(Hero, heard[0].ActorId);
+        Assert.False(heard[0].IsEnemy);
+        Assert.Equal(state.Enemies[0].InstanceId, heard[1].ActorId);
+        Assert.True(heard[1].IsEnemy);
+    }
+
+    [Fact]
+    public void Running_out_of_time_is_reported_as_not_a_bug()
+    {
+        var catalog = Catalog(new[] { Strike, Guard }, new[] { EnemyHit10 });
+        var state = NewBattle(
+            catalog,
+            hand: new[] { "t_strike", "t_strike", "t_strike", "t_guard" },
+            enemies: new EnemySpec(100, "e_hit10"));
+        var heard = new List<CpuSearchFallback>();
+
+        using (CpuSearchDiagnostics.Listen(heard.Add))
+        {
+            BattleCpuPlanningCoordinator.PlanUntilReady(
+                state, QuietRng(), catalog, new CpuPlanningSession(Production, timeUpOverride: () => true));
+            EnemyCardPlanner.StartTurnAndPlan(
+                state, QuietRng(), catalog, new CpuPlanningSession(Production, timeUpOverride: () => true));
+        }
+
+        Assert.Equal(2, heard.Count);
+        Assert.All(heard, fallback =>
+        {
+            Assert.Equal(CpuSearchFallbackReason.TimeUp, fallback.Reason);
+            Assert.False(fallback.IsBug);
+            Assert.Null(fallback.Exception);
+        });
+        Assert.False(heard[0].IsEnemy);
+        Assert.True(heard[1].IsEnemy);
+    }
+
+    [Fact]
+    public void A_search_that_works_and_a_fallback_by_the_node_cap_report_nothing()
+    {
+        var catalog = Catalog(new[] { Strike, Guard }, new[] { EnemyHit10 });
+        var state = NewBattle(
+            catalog,
+            hand: new[] { "t_strike", "t_strike", "t_strike", "t_guard" },
+            enemies: new EnemySpec(100, "e_hit10"));
+        var heard = new List<CpuSearchFallback>();
+        var statistics = new CpuSearchStatistics();
+
+        using (CpuSearchDiagnostics.Listen(heard.Add))
+        using (CpuSearchStatistics.Collect(statistics))
+        {
+            BattleCpuPlanningCoordinator.PlanUntilReady(state, QuietRng(), catalog, Production);
+            EnemyCardPlanner.StartTurnAndPlan(state, QuietRng(), catalog, Production);
+            // 数の上限で切り替えるのは決めたとおりの動きなので、知らせない。
+            BattleCpuPlanningCoordinator.PlanUntilReady(
+                state, QuietRng(), catalog, Production with { MaxNodesPerTurn = 2 });
+        }
+
+        Assert.Equal(1, statistics.Fallbacks(CpuSearchFallbackReason.TurnNodeBudget));
+        Assert.Empty(heard);
+    }
+
+    [Fact]
+    public void A_listener_that_throws_does_not_stop_the_battle()
+    {
+        var (state, catalog) = AllyStepTheEngineRejects();
+
+        BattleCpuPlanningResult result;
+        using (CpuSearchDiagnostics.Listen(_ => throw new InvalidOperationException("listener")))
+            result = BattleCpuPlanningCoordinator.PlanUntilReady(state, QuietRng(), catalog, Production);
+
+        Assert.Equal(new[] { "t_strike" }, Played(result));
+    }
+
+    [Fact]
+    public void The_sink_of_the_whole_process_hears_a_failure_when_nobody_listens_in_scope()
+    {
+        var (state, catalog) = AllyStepTheEngineRejects();
+        // ほかのテスト（別のスレッド）の知らせが混ざることがあるので、同時に足せる入れ物で受けて、自分の分を探す。
+        var heard = new System.Collections.Concurrent.ConcurrentQueue<CpuSearchFallback>();
+        var previous = CpuSearchDiagnostics.FallbackSink;
+        CpuSearchDiagnostics.FallbackSink = heard.Enqueue;
+        try
+        {
+            BattleCpuPlanningCoordinator.PlanUntilReady(state, QuietRng(), catalog, Production);
+        }
+        finally
+        {
+            CpuSearchDiagnostics.FallbackSink = previous;
+        }
+
+        Assert.Contains(heard, fallback =>
+            fallback.Reason == CpuSearchFallbackReason.StepRejected && fallback.ActorId == Hero && !fallback.IsEnemy);
     }
 
     [Fact]

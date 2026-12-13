@@ -4,7 +4,7 @@ using System.Threading;
 namespace RoguelikeCardGame.Core.Battle.Engine;
 
 /// <summary>探索から今までの貪欲法へ切り替えた理由。</summary>
-internal enum CpuSearchFallbackReason
+public enum CpuSearchFallbackReason
 {
     /// <summary>そのキャラがそのターンに使えるノードを使い切った（引き直しての再計画が重なった）。</summary>
     TurnNodeBudget = 0,

@@ -164,6 +164,11 @@ internal static class EnemyCardPlanner
     /// <param name="limits">探索の上限（テストが小さい上限で貪欲法への切り替えを確かめる時に渡す）。</param>
     internal static (BattleState State, IReadOnlyList<BattleEvent> Events) StartTurnAndPlan(
         BattleState state, IRng rng, DataCatalog catalog, CpuSearchLimits limits)
+        => StartTurnAndPlan(state, rng, catalog, new CpuPlanningSession(limits));
+
+    /// <param name="session">探索の上限と時間の歯止め（テストが時計を差し替える時に渡す）。</param>
+    internal static (BattleState State, IReadOnlyList<BattleEvent> Events) StartTurnAndPlan(
+        BattleState state, IRng rng, DataCatalog catalog, CpuPlanningSession session)
     {
         var events = new List<BattleEvent>();
         if (state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending
@@ -178,7 +183,6 @@ internal static class EnemyCardPlanner
         if (result.EnemyParticipants.IsDefaultOrEmpty)
             return (result, events);
         var actions = ImmutableArray.CreateBuilder<CpuCommittedAction>();
-        var session = new CpuPlanningSession(limits);
 
         var enemyIds = result.Enemies
             .OrderBy(actor => actor.SlotIndex)
@@ -314,7 +318,12 @@ internal static class EnemyCardPlanner
                     {
                         greedy = true;
                         if (fallbackReason is { } reason)
+                        {
                             CpuSearchStatistics.Current?.RecordFallback(reason);
+                            // 時間切れは不具合ではないが、機械が遅い・混んでいる合図なので外へ知らせる（不具合は、起きた所で知らせている）。
+                            if (reason == CpuSearchFallbackReason.TimeUp)
+                                CpuSearchDiagnostics.Report(reason, enemyId, isEnemy: true, exception: null);
+                        }
                         break;
                     }
                 }
@@ -356,8 +365,11 @@ internal static class EnemyCardPlanner
             {
                 (afterCard, playEvents) = ApplyCard(result, enemyId, handIndex, rng, catalog);
             }
-            catch (InvalidOperationException) when (step is not null && !session.Limits.ThrowOnSearchError)
+            catch (InvalidOperationException exception)
+                when (step is not null && !session.Limits.ThrowOnSearchError)
             {
+                CpuSearchDiagnostics.Report(
+                    CpuSearchFallbackReason.StepRejected, enemyId, isEnemy: true, exception);
                 // 探索が選んだ手を本番のエンジンが受け付けなかった（探索の不具合）。戦闘は止めず、
                 // この敵のこのターンの残りは貪欲法で決める。状態は何も変わっていないので、同じ所からやり直す
                 // （貪欲法が選んだ手は step が無いので、ここへは 1 回しか来ない）。
@@ -449,8 +461,10 @@ internal static class EnemyCardPlanner
             plan = CpuTurnSearch.PlanEnemy(
                 state, enemyId, def, catalog, limits, budget, session.TimeUpCheck);
         }
-        catch (Exception) when (!limits.ThrowOnSearchError)
+        catch (Exception exception) when (!limits.ThrowOnSearchError)
         {
+            CpuSearchDiagnostics.Report(
+                CpuSearchFallbackReason.SearchError, enemyId, isEnemy: true, exception);
             fallbackReason = CpuSearchFallbackReason.SearchError;
             return null;
         }
