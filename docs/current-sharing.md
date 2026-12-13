@@ -27,7 +27,8 @@
   - この PC の中から開いた時（`localhost` / `127.0.0.1`。`-LocalOnly` の確認など）には付けない。番地が毎回同じなので、絵を差し替えた後に古い絵が出てしまう。
   - 開発サーバー（`npm run dev`）には関係ない。
 - **ドット絵ではない大きな絵は WebP**: きれいな立ち絵・きれいな顔絵・タイトルロゴ（[current-art-asset-spec.md](current-art-asset-spec.md) §4.7）。
-- **マップの曲は品質 3**: 一番長い曲なので、ほかの曲（品質 5）より軽くしてある（`tools/audio/import-audio.mjs`）。
+- **音は録音を配らない**（2026-12-13〜）: 譜面と音色の 1 ファイル（`/audio/crystal-b.js`・約 15 KB）だけを配り、ブラウザーの中で合成する
+  （[current-audio-spec.md](current-audio-spec.md)。前は Ogg 51 個・7.27 MB）。音がオフの間は、このファイルも取りに来ない。
 - 量を測る: `RCG_NET=<名前> npx playwright test network-usage`（`src/Client` で）。本番ビルドを `vite preview` で出し、
   ログイン → メインメニュー → 図鑑 → キャラクター選択 → マップ → 戦闘 → タブを開き直してもう一度、と進んで、画面ごとの通信の回数と量を
   `test-results/network/<名前>.json` に残す。絵・音を足した時や、配り方を変えた時に前後を比べる。ふだんの E2E と CI では飛ばす。
@@ -84,6 +85,7 @@ iPhone の Safari で遊んで見つかった不具合を直した時に決め�
 - **BGM は音量 0 の時に消音（`muted`）にする。** iPhone / iPad の Safari は audio 要素の音量の指定を無視して常に最大で鳴らすので、
   音量を 0 にしても（音の全体スイッチがオフでも）BGM だけ鳴り続けていた。0 より大きい音量も効くよう、音量を指定できない端末では BGM を
   Web Audio の音量ノードにつないで鳴らす（`audio/audioEngine.ts`）。効果音は元から Web Audio なので影響なし。
+  2026-12-13 からは BGM も合成した音を Web Audio で鳴らすので、audio 要素は使っていない（この対処は、audio 要素で鳴らす曲を足した時のために残してある）。
 - **幅が変わる部品を `transform: translate(-50%)` で中央に置いたまま動かさない。** Safari は動きの最初の幅で % を計算するので、
   字間を縮めながら出す「BATTLE START」が、出てくる間だけ左へずれて見えた。左右 0 ＋ `margin: auto` で中央に置く（`BattleStartShutter.css`）。
 - **キャラのモーションの画像は、戦闘に出てきた時点でまとめて先に読み込む**（`presentation/imagePreload.ts`）。

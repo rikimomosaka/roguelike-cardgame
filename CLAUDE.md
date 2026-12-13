@@ -175,10 +175,12 @@ roguelike-cardgame/
   確認は `npx playwright test room-run`（2 つのブラウザ）、通しは `RCG_WALK=room npx playwright test run-walk`。画面の部品は `src/Client/src/room/`。
   決定済み（2026-12-06）: 全員が同じ次のマスを押して待機したら進む／イベントは各自が選び一斉に確定／マップに効く物は誰か 1 人が起こせば全員に起きる／
   ホスト切断は猶予の後ラン終了、ゲスト切断は CPU が代わりいつでも戻れる。
-- **音**（2026-12-06 に入れ替え）: BGM は RandomMind の「Medieval」シリーズ、効果音は rubberduck のパック（どちらも OpenGameArt・CC0）。カードの紙の音だけ Kenney の Casino Audio。
-  レトロ・8-bit・電子音（ピコピコした音）は使わない。作者をそろえる。公開リポジトリなので、素材の再配布を禁じる音源は入れない。
-  出どころと割り当ては `src/Client/public/audio/THIRD_PARTY_AUDIO.md`、作り直しは `node tools/audio/import-audio.mjs`（元ファイルと ffmpeg が要る）、試聴は `?dev=audio`。
-  戦闘の曲は 1 曲だけで、強敵・ボスも同じ曲（同じ作者の戦闘曲が 1 曲しか無いため）。
+- **音**（2026-12-13 に「水晶と鼓動」へ全面入れ替え）: [docs/current-audio-spec.md](docs/current-audio-spec.md)。BGM・効果音・操作音は、全部このゲーム用に書いた合成音（サウンド第 3 段階の B 案。オーナーが試聴して採用）。
+  録音の音源は配らない: 配るのは譜面と音色の `src/Client/public/audio/crystal-b.js`（約 15 KB）だけで、ブラウザーの中の Worker が必要な音をその場で合成する。
+  2026-12-06 の CC0 の音源（7.27 MB）と権利表は削除した。割り当ては `audio/audioManifest.ts`（`crystal:<ID>`）。曲は 5 つ（メニュー・マップ・商人・戦闘・ボス。強敵は登場の音 + 戦闘の曲）。
+  音は初回オフで、スイッチ（「音 オン／オフ」）がログイン・メインメニュー・設定に常に出る（端末ごとに保存。前の隠し操作は無くした）。
+  オフの間・音量 0 の間は、音のための通信も Worker も AudioContext も始めない。アタックは「振り始め」と「着弾」（全部防いだ・一部防いだ・ダメージ）を分けて鳴らす。音が鳴り終わるのを待つ処理は作らない。
+  試聴ページと原本・出どころは `tools/audio/phase3/`（A 案は聴き比べ用に残してあるだけ）、ゲームの中の試聴は `?dev=audio`。素材は自作の合成だけ（公開リポジトリなので、再配布を禁じる音源は入れない）。
 - **用語の言い換え**（2026-12-08 決定）: ほかのゲームと重なる用語を変えた。表示名だけで、内部の ID（`strength`・`dexterity`・`weak`・`vulnerable`・`defensiveStance`・`CardType.Power`・`Elite`）はそのまま。
   攻勢（旧: 筋力）・守勢（旧: 敏捷）・萎縮（旧: 脱力）・手薄（旧: 脆弱）・堅陣（旧: 守勢 = ブロックで完全に防ぐとゲージを得る状態）・アーツ（旧: パワー = カードの種類）・強敵／強敵との戦闘（旧: エリート）。
   ゲージ（旧: コンボゲージ。現在コンボ・最大コンボと混同するという声で 2026-12-09 に変更。内部の ID `gainComboGauge`・`comboGaugeCost` はそのまま）。
