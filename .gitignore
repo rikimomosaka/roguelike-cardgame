@@ -63,3 +63,6 @@ tmp/share/
 /.codex/
 /.claude/scheduled_tasks.lock
 /*.mp4
+
+# Agent result files contain session identifiers and costs
+docs/agent-log/*-result.json
