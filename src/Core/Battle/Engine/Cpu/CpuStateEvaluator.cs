@@ -211,8 +211,12 @@ internal sealed class CpuEvaluationContext
     }
 
     /// <summary>
-    /// デッキの質: 手札・山札・捨札のカード 1 枚ごとに（価値 − 1 エナジー分）を足した物。弱いカード・カースを除外すると上がり、
-    /// カースを混ぜられると下がる。値そのものではなく、計画を始めた時との差を点にする。
+    /// デッキの質: この戦闘で自分の物として働いているカード（手札・山札・捨札と、場に出したアーツ・呼んでいる間のユニットのカード）
+    /// 1 枚ごとに（価値 − 1 エナジー分）を足した物。弱いカード・カースを除外すると上がり、カースを混ぜられると下がる。
+    /// 値そのものではなく、計画を始めた時との差を点にする。
+    /// 場に出したアーツと、呼んでいる間のユニットのカードは、山を回らなくなるだけで、失ったわけではない
+    /// （これからの発動・ユニットの働きは別に数える）。ここから外すと「場に出す = 良いカードをデッキから失う」ことになり、
+    /// 待機つきのアーツを、エナジーが余っていても手札に抱えたままにする。
     /// </summary>
     public double DeckQuality(BattleParticipantState participant)
     {
@@ -223,6 +227,16 @@ internal sealed class CpuEvaluationContext
             total += WorthOf(card) - CpuCardWorth.PerEnergy;
         foreach (var card in participant.DiscardPile)
             total += WorthOf(card) - CpuCardWorth.PerEnergy;
+        if (!participant.PowerCards.IsDefaultOrEmpty)
+        {
+            foreach (var card in participant.PowerCards)
+                total += WorthOf(card) - CpuCardWorth.PerEnergy;
+        }
+        if (!participant.SummonHeld.IsDefaultOrEmpty)
+        {
+            foreach (var card in participant.SummonHeld)
+                total += WorthOf(card) - CpuCardWorth.PerEnergy;
+        }
         return total;
     }
 

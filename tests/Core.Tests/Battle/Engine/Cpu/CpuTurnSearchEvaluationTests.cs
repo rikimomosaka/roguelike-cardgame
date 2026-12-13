@@ -373,4 +373,23 @@ public class CpuTurnSearchEvaluationTests
 
         Assert.Contains("t_wait_guard", Played(Plan(state, catalog)));
     }
+
+    [Fact]
+    public void Plays_an_art_that_could_wait_in_hand_when_nothing_else_needs_the_energy()
+    {
+        // アーツ（待機つき）: 場に出すと、毎ターンの開始時に攻勢 +1。エナジー 1 の使い道は、ほかに無い。
+        // 手札に残しても次のターンに出すだけなので、今出す（場に出すのは、デッキから失うことではない）。
+        var drill = Card(
+            "t_drill", 1, CardType.Power, new[] { "wait" },
+            Buff("strength", 1) with { Trigger = "OnTurnStart" });
+        var catalog = Catalog(new[] { Strike, drill }, new[] { EnemyHit10 });
+        var state = NewBattle(
+            catalog, hand: new[] { "t_drill" }, energy: 1, enemies: new EnemySpec(200, "e_hit10"));
+
+        var result = Plan(state, catalog);
+
+        Assert.Equal(new[] { "t_drill" }, Played(result));
+        Assert.True(BattleParticipantAccess.TryGet(result.State, Hero, out var hero));
+        Assert.Contains(hero.PowerCards, card => card.CardDefinitionId == "t_drill");
+    }
 }
