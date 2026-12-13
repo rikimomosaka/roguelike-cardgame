@@ -162,6 +162,7 @@ import { cardDisplay } from '../components/cardDisplay'
 import {
   formatComboDescription,
   formatMaxComboThisTurn,
+  nextComboCost,
 } from './battleScreen/comboPresentation'
 import {
   ENERGY_CARRYOVER_DESCRIPTION,
@@ -1826,6 +1827,7 @@ type HandCardProps = {
 type BattleCardVisualProps = {
   card: HandCardDemo
   className?: string
+  handComboEdge?: boolean
   detailsOnFocus?: boolean
   detailsDisabled?: boolean
   ariaHidden?: boolean
@@ -1840,6 +1842,7 @@ type BattleCardVisualProps = {
 function BattleCardVisual({
   card,
   className,
+  handComboEdge,
   detailsOnFocus,
   detailsDisabled,
   ariaHidden,
@@ -1855,7 +1858,7 @@ function BattleCardVisual({
       costChanges={card.costChanges}
       comboReductionEligible={card.comboReductionEligible}
       comboContinues={card.comboContinues}
-      comboRingHighlighted={card.comboRingHighlighted}
+      comboRingHighlighted={handComboEdge ?? card.comboRingHighlighted}
       wildDisabled={card.wildDisabled}
       costUnavailable={card.costUnavailable}
       type={card.type}
@@ -2152,13 +2155,18 @@ function HandCard({
       }
     : undefined
 
+  const playable = !!card.playable && !card.cardUsageLimitReached
+  // 高速手札の外縁は「継続」を消費する場合や連環も含む。支払コストからは推測しない。
+  const handComboEdge = battleTheme === 'classic' ? undefined
+    : playable && !leaving && !hidden && !!(card.comboContinues ?? card.comboRingHighlighted)
   return (
     <>
       <BattleCardVisual
         card={card}
+        handComboEdge={handComboEdge}
         detailsOnFocus={battleTheme !== 'classic'}
         className={[
-          card.playable && !card.cardUsageLimitReached ? 'is-playable' : '',
+          playable ? 'is-playable' : '',
           leaving ? 'is-leaving' : '',
           // M6.6: 喪失行きは別 class でその場回転縮小消滅アニメへ。
           leaving && leavingMode === 'exhaust' ? 'is-leaving-exhaust' : '',
@@ -2293,23 +2301,31 @@ export function ComboChip({
   lastPlayedOrigCost,
   nextCardComboFreePass,
   comboCarryoverPending = false,
+  hasContinuity = false,
 }: {
   count: number
   maxComboThisTurn: number
   lastPlayedOrigCost: number | null
   nextCardComboFreePass: boolean
   comboCarryoverPending?: boolean
+  hasContinuity?: boolean
 }) {
-  const desc = formatComboDescription({
-    count,
-    lastPlayedOrigCost,
-    nextCardComboFreePass,
-    comboCarryoverPending,
-  })
+  const { settings: { battleTheme } } = usePresentationSettings()
+  const enhanced = battleTheme !== 'classic'
+  const combo = { count, lastPlayedOrigCost, nextCardComboFreePass, comboCarryoverPending }
+  const nextCost = enhanced ? nextComboCost(combo, hasContinuity) : null
+  const maximum = maxComboThisTurn > count
+    ? <span className="battle__combo-max">(MAX{maxComboThisTurn})</span>
+    : null
+  const nextHint = typeof nextCost === 'number'
+    ? '「次」はカードの元コストを示します。'
+    : nextCost === '任意' && !comboCarryoverPending && !nextCardComboFreePass
+      ? '通常の条件を満たさないカードも、ワイルドなどの効果か「継続」の消費でコンボを継続できます。'
+      : ''
   const tip = useTip({
     name: 'コンボ',
     statusLine: formatMaxComboThisTurn(maxComboThisTurn),
-    desc,
+    desc: formatComboDescription(combo) + nextHint,
   })
   return (
     <div
@@ -2317,6 +2333,9 @@ export function ComboChip({
       // 見た目の段階: コンボが 1 つ増えるごとに派手になり、5 以上が最高。
       data-combo-stage={Math.min(5, Math.max(0, count))}
       aria-label={`現在${count}コンボ${maxComboThisTurn > count ? ` 最大${maxComboThisTurn}` : ''}`}
+      aria-description={nextCost === null ? undefined : nextCost === '任意'
+        ? '次は任意のコストでコンボを継続できます。'
+        : `次は元コスト${nextCost}でコンボを継続できます。`}
       {...tip}
     >
       <span className="battle__combo-v">
@@ -2328,10 +2347,14 @@ export function ComboChip({
         >
           {count}
         </span>
-        {maxComboThisTurn > count ? (
-          <span className="battle__combo-max">(MAX{maxComboThisTurn})</span>
-        ) : null}
+        {!enhanced && maximum}
       </span>
+      {enhanced && (
+        <span className="battle__combo-hints">
+          {maximum}
+          {nextCost !== null && <span className="battle__combo-next">次 {nextCost}</span>}
+        </span>
+      )}
       <span className="battle__combo-k">COMBO</span>
     </div>
   )
@@ -2542,6 +2565,7 @@ export function BattleComboControls({
   lastPlayedOrigCost,
   nextCardComboFreePass,
   comboCarryoverPending = false,
+  hasContinuity = false,
   comboGauge,
   tacticalDisabled,
   ultimateDisabled,
@@ -2566,6 +2590,7 @@ export function BattleComboControls({
   lastPlayedOrigCost: number | null
   nextCardComboFreePass: boolean
   comboCarryoverPending?: boolean
+  hasContinuity?: boolean
   comboGauge: number
   tacticalDisabled: boolean
   ultimateDisabled: boolean
@@ -2626,6 +2651,7 @@ export function BattleComboControls({
           lastPlayedOrigCost={lastPlayedOrigCost}
           nextCardComboFreePass={nextCardComboFreePass}
           comboCarryoverPending={comboCarryoverPending}
+          hasContinuity={hasContinuity}
         />
         <ComboGauge value={comboGauge} spendPreview={spendPreview} />
         {onOpenFinisherRecord ? (
@@ -6631,6 +6657,10 @@ function BattleScreenInner({
     : null
   const displayedParticipant = replayPresentation?.participant ?? primaryParticipant
   const displayBaseState = replayPresentation?.state ?? state
+  const comboOwner = displayedParticipant
+    ? displayBaseState.allies.find(actor => actor.instanceId === displayedParticipant.actorInstanceId)
+      ?? displayBaseState.enemies.find(actor => actor.instanceId === displayedParticipant.actorInstanceId)
+    : displayBaseState.allies.find(actor => actor.definitionId === 'hero')
   const projectedDisplayedState = projectParticipantForDisplay(displayBaseState, displayedParticipant)
   const replayPlayingInstanceId = replayActionCard?.demo.instanceId
   const displayedState = replayPlayingInstanceId
@@ -7524,6 +7554,7 @@ function BattleScreenInner({
             lastPlayedOrigCost={displayedState.lastPlayedOrigCost}
             nextCardComboFreePass={displayedState.nextCardComboFreePass}
             comboCarryoverPending={displayedState.comboCarryoverPending ?? false}
+            hasContinuity={(comboOwner?.statuses.continuity ?? 0) > 0}
             comboGauge={shownComboGauge}
             tacticalDisabled={comboSkillAvailability.tacticalDisabled || viewingReplay}
             ultimateDisabled={comboSkillAvailability.ultimateDisabled || viewingReplay}

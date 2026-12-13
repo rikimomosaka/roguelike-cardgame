@@ -5,6 +5,20 @@ export type ComboDescriptionInput = {
   comboCarryoverPending?: boolean
 }
 
+/** コスト変更前の値で示す通常の継続条件。個別の札の判定はサーバーに従う。 */
+function normalNextCost(lastPlayedOrigCost: number | null): number | null {
+  return lastPlayedOrigCost === null ? null : lastPlayedOrigCost + 1
+}
+
+export function nextComboCost(
+  { count, lastPlayedOrigCost, nextCardComboFreePass, comboCarryoverPending }: ComboDescriptionInput,
+  hasContinuity: boolean,
+): number | '任意' | null {
+  if (comboCarryoverPending || nextCardComboFreePass) return '任意'
+  if (count === 0 || lastPlayedOrigCost === null) return null
+  return hasContinuity ? '任意' : normalNextCost(lastPlayedOrigCost)
+}
+
 /** Build the Combo chip tooltip from the authoritative battle state. */
 export function formatComboDescription({
   count,
@@ -24,7 +38,7 @@ export function formatComboDescription({
     return `現在${count}コンボ。任意のカードをプレイする時、1コスト軽減してコンボ継続。`
   }
 
-  const nextCost = lastPlayedOrigCost === null ? '?' : lastPlayedOrigCost + 1
+  const nextCost = normalNextCost(lastPlayedOrigCost) ?? '?'
   return `現在${count}コンボ。コスト${nextCost}のカードをプレイする時、1コスト軽減してコンボ継続。`
 }
 
