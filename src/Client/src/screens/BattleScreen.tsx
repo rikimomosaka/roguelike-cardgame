@@ -254,7 +254,9 @@ import type { BattleTutorialControl } from './battleScreen/tutorialControl'
 import { cardFlightMs, handLayout, PLAY_LIFT_PX } from './battleScreen/handPresentation'
 import './BattleScreen.css'
 import './BattleAstral.css'
+import { StrikeAccent, SkillSeal, FinishTrim } from './battleScreen/BattleAccents'
 import './BattleGilded.css'
+import './battleScreen/BattleEffects.css'
 import { stageSize } from '../stage'
 
 // -------------------- Exported intermediate types --------------------
@@ -837,6 +839,7 @@ type SlotProps = {
   showTargetVisual?: boolean
   /** Why: 攻撃中 / 被弾中の演出クラス付与用 (死亡演出は廃止)。 */
   attackingDir?: 'toward-enemy' | 'toward-ally'
+  richEffects?: boolean
   /** 攻撃中に使う攻撃モーション（A/B の交互）。省略時は attack。 */
   attackMotion?: AttackMotion
   /** 戦技・奥義の発動モーション中。 */
@@ -1323,6 +1326,7 @@ function Slot({
   isTargeted,
   showTargetVisual,
   attackingDir,
+  richEffects,
   attackMotion = 'attack',
   isSkill = false,
   cardMotion = null,
@@ -1427,7 +1431,7 @@ function Slot({
     displayHeight,
     char.stage ? STAGE_CANVAS_BOTTOM_Y : undefined,
   )
-  const oneShotPlaybackSpeed = attackingDir !== undefined || isHit || isSkill || cardMotion !== null
+  const oneShotPlaybackSpeed = attackingDir !== undefined || isHit || isBlocked || isSkill || cardMotion !== null
     ? normalizeMotionPlaybackSpeed(motionPlaybackSpeed)
     : 1
   const animationFrameAspect = activeAnimation !== null
@@ -1481,7 +1485,7 @@ function Slot({
   const shadowStyle: CSSProperties | undefined =
     shadowWidth !== null ? { width: `${Math.round(shadowWidth)}px` } : undefined
   const attackMotionDuration = scaledOneShotMotionDuration(readableMotionDuration(
-    char.animations?.attack,
+    char.animations?.[attackMotion] ?? char.animations?.attack,
     ATTACK_SLIDE_MS,
   ), oneShotPlaybackSpeed)
   const hitMotionDuration = scaledOneShotMotionDuration(readableMotionDuration(
@@ -1577,6 +1581,14 @@ function Slot({
       style={slotMotionStyle}
       {...interactiveProps}
     >
+      {richEffects && (attackingDir || isHit || isBlocked || aura?.kind === 'block') && (
+        <StrikeAccent
+          attacking={!!attackingDir}
+          damage={!!isHit}
+          blocked={!!isBlocked}
+          blockGain={aura?.kind === 'block' ? aura.id : undefined}
+        />
+      )}
       <CombatFeedbackStack items={feedbackItems} />
       {summoning ? (
         <span className="summon-fx" data-presentation="flash" aria-hidden="true">
@@ -2703,7 +2715,8 @@ function BattleScreenInner({
   const tutorialRef = useRef(tutorial)
   useEffect(() => { tutorialRef.current = tutorial }, [tutorial])
   const { playComboTone, playSe, playLayeredSe, duckBgm } = useAudio()
-  const { effectiveMotionLevel, settings: { battleTheme } } = usePresentationSettings()
+  const { effectiveMotionLevel, settings: { battleTheme, battleEffects }, flashesEnabled } = usePresentationSettings()
+  const richEffects = battleEffects === 'rich' && effectiveMotionLevel === 'full'
   const fanLayout = useCallback((count: number) => handLayout(count, battleTheme), [battleTheme])
   const battleNodeId = snapshot.run.currentNodeId
   const isEliteBattle = (snapshot.run.unknownResolutions?.[battleNodeId]
@@ -2793,6 +2806,14 @@ function BattleScreenInner({
   const [autoPlaying, setAutoPlaying] = useState(false)
   const [autoQueued, setAutoQueued] = useState(false)
   const autoQueuedRef = useRef(false)
+  // 応答後の表示だけを中断できる。送信済みの命令やサーバーの確定状態は取り消さない。
+  const [autoReplay, setAutoReplay] = useState<AbortController | null>(null)
+  const autoLifetime = useRef<AbortController | null>(null)
+  useEffect(() => () => {
+    autoLifetime.current?.abort()
+    autoLifetime.current = null
+    autoQueuedRef.current = false
+  }, [])
   const handleAutoButtonRef = useRef<(participant: BattleParticipantDto) => void>(() => {})
   const [remoteActionHeroId, setRemoteActionHeroId] = useState<string | null>(null)
   /** 記録の時点での、その参加者のキャラ。 */
@@ -3369,7 +3390,7 @@ function BattleScreenInner({
     }))
     setReshuffleEntries(entries)
     window.setTimeout(() => {
-      setReshuffleEntries([])
+      setReshuffleEntries(current => current === entries ? [] : current)
     }, cards.length * stagger + duration + 50)
   }, [playBattleCue])
 
@@ -3469,9 +3490,10 @@ function BattleScreenInner({
 
   // 戦闘フェーズ banner: text を 2 秒間オーバーレイ表示してから clear。
   // Map の ACT START と同じ 2s フェード仕様 (CSS keyframes 側で 10/88/100% 遷移)。
-  const showBanner = useCallback(async (text: string) => {
+  const showBanner = useCallback(async (text: string, signal?: AbortSignal) => {
+    if (signal?.aborted) return
     setPhaseBanner(text)
-    await sleep(2000)
+    await sleepUntilAborted(2000, signal)
     setPhaseBanner(null)
   }, [])
 
@@ -3520,6 +3542,8 @@ function BattleScreenInner({
       // 戦闘開始（state === null）で登場時行動がある時は、その直前の状態を基準に演出する。
       const openingBaseline = !presentationOnly && state === null ? resp.initialState ?? null : null
       const baselineState = options.baselineState ?? state ?? openingBaseline
+      // AUTO の末尾では、最後の札の確定がまだ React に描画されていないことがある。
+      const liveBefore = presentationOnly ? state : (options.baselineState ?? state)
       const playbackSpeed = Math.max(0.25, options.speed ?? 1)
       const motionScale = effectiveMotionLevel === 'off'
         ? 0
@@ -3699,18 +3723,18 @@ function BattleScreenInner({
           : STEP_DELAY_MS
       // 効果の途中のドロー・山札再構築は、そのイベントの位置で演出する（ターン開始時の
       // ドローは従来どおり最後にまとめて演出）。手札・山札・捨札以外は行動前の表示のまま。
-      const inlineDrawActorId = !presentationOnly && state
-        ? findPrimaryParticipant(state)?.actorInstanceId
-          ?? state.allies.find(actor => actor.definitionId === 'hero')?.instanceId
+      const inlineDrawActorId = !presentationOnly && liveBefore
+        ? findPrimaryParticipant(liveBefore)?.actorInstanceId
+          ?? liveBefore.allies.find(actor => actor.definitionId === 'hero')?.instanceId
         : undefined
       // カードの生成（AddCard）: 手札に生まれたカードは、中央からの演出が着くまで手札では見せない。
       // 山札から引いたカードではないので、ドローの演出には含めない。
-      const handSpawns = presentationOnly || !state
+      const handSpawns = presentationOnly || !liveBefore
         ? new Map<number, BattleCardInstanceDto[]>()
         : planHandSpawns({
             steps,
             previousInstanceIds: new Set([
-              ...state.hand, ...state.drawPile, ...state.discardPile, ...state.exhaustPile,
+              ...liveBefore.hand, ...liveBefore.drawPile, ...liveBefore.discardPile, ...liveBefore.exhaustPile,
             ].map(card => card.instanceId)),
             handAfter: resp.state.hand,
           })
@@ -3718,17 +3742,17 @@ function BattleScreenInner({
       if (handSpawnIds.size > 0) setSpawnHiddenIds(handSpawnIds)
       const spawnPileUsed = new Set<string>()
       const inlineDraw = (() => {
-        if (presentationOnly || !state) return null
+        if (presentationOnly || !liveBefore) return null
         if (steps.some(candidate => candidate.event.kind === 'TurnStart')) return null
         if (!hasInlineDrawEvent(steps, inlineDrawActorId)) return null
-        const previousHandIds = new Set(state.hand.map(card => card.instanceId))
+        const previousHandIds = new Set(liveBefore.hand.map(card => card.instanceId))
         const drawn = resp.state.hand.filter(card =>
           !previousHandIds.has(card.instanceId) && !handSpawnIds.has(card.instanceId))
         const drawnIds = new Set(drawn.map(card => card.instanceId))
-        const previousDrawIds = new Set(state.drawPile.map(card => card.instanceId))
+        const previousDrawIds = new Set(liveBefore.drawPile.map(card => card.instanceId))
         const afterReshuffle = drawn.filter(card => !previousDrawIds.has(card.instanceId))
         const reshuffled = hasShufflePresentationTrigger(steps, inlineDrawActorId)
-          && state.discardPile.length > 0
+          && liveBefore.discardPile.length > 0
           && afterReshuffle.length + resp.state.drawPile.length > 0
         const reshuffleCards = reshuffled ? [...resp.state.drawPile, ...afterReshuffle] : null
         const survivingHand = resp.state.hand.filter(card => !drawnIds.has(card.instanceId))
@@ -3738,20 +3762,20 @@ function BattleScreenInner({
             actorInstanceId: inlineDrawActorId,
             newlyDrawn: drawn,
             survivingHand,
-            preDrawPile: state.drawPile,
-            preDiscardPile: state.discardPile,
+            preDrawPile: liveBefore.drawPile,
+            preDiscardPile: liveBefore.discardPile,
             reshuffleCards,
           }),
           initial: {
             hand: survivingHand,
-            drawPile: state.drawPile,
-            discardPile: reshuffleCards ?? state.discardPile,
+            drawPile: liveBefore.drawPile,
+            discardPile: reshuffleCards ?? liveBefore.discardPile,
           } satisfies DrawPileState,
         }
       })()
       let inlineDrawStarted = false
       const commitInlinePiles = (piles: DrawPileState) => {
-        const base = state
+        const base = liveBefore
         if (!base) return
         setState({
           ...base,
@@ -3769,8 +3793,23 @@ function BattleScreenInner({
               : participant),
         })
       }
+      // 山札からの出発・到着を同じ中断信号に従わせ、古い手札を後から書き戻さない。
+      const flyDraws = async (
+        cards: readonly BattleCardInstanceDto[],
+        handAt: (index: number) => readonly BattleCardInstanceDto[],
+        land: (index: number) => void,
+      ) => {
+        await Promise.all(cards.map(async (card, index) => {
+          await pause(index * 90)
+          if (isCancelled()) return
+          const hand = handAt(index)
+          triggerDrawAnim(card, hand.length - 1, hand.length)
+          await pause(DRAW_FLIGHT_MS)
+          if (!isCancelled()) land(index)
+        }))
+      }
       const runInlineDrawAction = async (action: InlineDrawAction) => {
-        if (!inlineDraw) return
+        if (!inlineDraw || isCancelled()) return
         if (!inlineDrawStarted) {
           inlineDrawStarted = true
           commitInlinePiles(inlineDraw.initial)
@@ -3778,42 +3817,30 @@ function BattleScreenInner({
         }
         if (action.kind === 'reshuffle') {
           await pause(220)
+          if (isCancelled()) return
           triggerReshuffleAnim(action.cards)
           await pause(action.cards.length * 110 + 700)
-          commitInlinePiles(action.stateAfter)
+          if (!isCancelled()) commitInlinePiles(action.stateAfter)
           return
         }
-        await new Promise<void>(resolveAll => {
-          let remaining = action.cards.length
-          action.cards.forEach((card, index) => {
-            window.setTimeout(() => {
-              const after = action.states[index]
-              triggerDrawAnim(card, after.hand.length - 1, after.hand.length)
-              window.setTimeout(() => {
-                commitInlinePiles(after)
-                remaining -= 1
-                if (remaining === 0) resolveAll()
-              }, DRAW_FLIGHT_MS)
-            }, index * 90)
-          })
-        })
+        await flyDraws(action.cards, i => action.states[i].hand, i => commitInlinePiles(action.states[i]))
       }
 
       // ターン終了後の再生（攻撃の解決・残光・伏策・ターン終了の手札整理）では、応答の最終状態が
       // 次のターンの状態になる。途中の手札の動きは、記録に添えられた手札などで 1 つずつ見せる。
       // pileBase は「今画面に出している」手札・山札・捨札・除外（最後のドロー演出の起点にもなる）。
       // 通常のカード使用（再演など）では使ったカードがまだ手札に残った時点の記録になるので使わない。
-      const pileTracking = !presentationOnly && !!state && !inlineDraw
+      const pileTracking = !presentationOnly && !!liveBefore && !inlineDraw
         && steps.some(step => step.event.kind === 'EndTurn'
           || step.event.kind === 'TurnStart'
           || step.event.kind === 'HandDiscarded')
       const pileOwnerId = inlineDrawActorId
-      let pileBase = state
-        ? { hand: state.hand, drawPile: state.drawPile, discardPile: state.discardPile, exhaustPile: state.exhaustPile }
+      let pileBase = liveBefore
+        ? { hand: liveBefore.hand, drawPile: liveBefore.drawPile, discardPile: liveBefore.discardPile, exhaustPile: liveBefore.exhaustPile }
         : null
       let turnEndDiscardShown = false
       const commitTrackedPiles = (piles: NonNullable<typeof pileBase>) => {
-        const base = state
+        const base = liveBefore
         if (!base) return
         pileBase = piles
         // 再生中は選択待ちを出さない（確定した選択の画面が開き直さないように。次の選択は再生の最後に最終状態で出る）。
@@ -3855,21 +3882,9 @@ function BattleScreenInner({
         const staying = snapshot.hand.filter(card => !arrivedIds.has(card.instanceId))
         commitTrackedPiles({ ...snapshot, hand: staying })
         await pause(60)
-        await new Promise<void>(resolveAll => {
-          let remaining = arrived.length
-          arrived.forEach((card, index) => {
-            window.setTimeout(() => {
-              const handAfter = [...staying, ...arrived.slice(0, index + 1)]
-              triggerDrawAnim(card, handAfter.length - 1, handAfter.length)
-              window.setTimeout(() => {
-                commitTrackedPiles({ ...snapshot, hand: handAfter })
-                remaining -= 1
-                if (remaining === 0) resolveAll()
-              }, DRAW_FLIGHT_MS)
-            }, index * 90)
-          })
-        })
-        commitTrackedPiles(snapshot)
+        const handAt = (i: number) => [...staying, ...arrived.slice(0, i + 1)]
+        await flyDraws(arrived, handAt, i => commitTrackedPiles({ ...snapshot, hand: handAt(i) }))
+        if (!isCancelled()) commitTrackedPiles(snapshot)
       }
 
       // Why: 「敵のターン」 banner は 1 turn につき 1 回 (味方攻撃終了 → 初の
@@ -3879,6 +3894,10 @@ function BattleScreenInner({
 
       let i = 0
       while (i < steps.length) {
+        if (isCancelled()) {
+          clearTransientPresentation()
+          return
+        }
         const step = steps[i]
         const ev = step.event
 
@@ -4073,12 +4092,12 @@ function BattleScreenInner({
           if (state === null && resp.state.hand.length > 0) {
             playBattleCue('cardDraw', `opening:${resp.state.hand[0].instanceId}`)
           }
-          await showBanner('戦闘開始')
+          await showBanner('戦闘開始', abortSignal)
           i++
           continue
         }
         if (!presentationOnly && ev.kind === 'TurnStart') {
-          await showBanner('プレイヤーのターン')
+          await showBanner('プレイヤーのターン', abortSignal)
           i++
           continue
         }
@@ -4092,7 +4111,11 @@ function BattleScreenInner({
             ? step.snapshotAfter.enemies.some(e => e.instanceId === ev.casterInstanceId)
             : false
           if (isEnemyCaster && !presentationOnly) {
-            await showBanner('敵のターン')
+            await showBanner('敵のターン', abortSignal)
+            if (isCancelled()) {
+              clearTransientPresentation()
+              return
+            }
             shownEnemyTurnBanner = true
           }
         }
@@ -4595,7 +4618,7 @@ function BattleScreenInner({
             for (let k = items.length; k < amount; k++) {
               const real = restSource.find(card => card.cardDefinitionId === parsed.cardId
                 && !spawnPileUsed.has(card.instanceId)
-                && !(state && [state.drawPile, state.discardPile, state.exhaustPile, state.hand]
+                && !(liveBefore && [liveBefore.drawPile, liveBefore.discardPile, liveBefore.exhaustPile, liveBefore.hand]
                   .some(list => list.some(old => old.instanceId === card.instanceId))))
               if (real) spawnPileUsed.add(real.instanceId)
               items.push({
@@ -4918,9 +4941,9 @@ function BattleScreenInner({
       if (inlineDraw) {
         for (const action of inlineDraw.plan.trailing) await runInlineDrawAction(action)
       }
-      if (!presentationOnly && state && !inlineDraw) {
-        const drawActorId = findPrimaryParticipant(state)?.actorInstanceId
-          ?? state.allies.find(actor => actor.definitionId === 'hero')?.instanceId
+      if (!presentationOnly && liveBefore && !inlineDraw) {
+        const drawActorId = findPrimaryParticipant(liveBefore)?.actorInstanceId
+          ?? liveBefore.allies.find(actor => actor.definitionId === 'hero')?.instanceId
         const hasDrawTrigger = hasDrawPresentationTrigger(steps, drawActorId)
         const hasShuffleTrigger = hasShufflePresentationTrigger(steps, drawActorId)
         // ターンをまたぐ時、前ターンの手札は「待機」等で残る札以外は捨札へ行く。
@@ -4929,7 +4952,7 @@ function BattleScreenInner({
         //  （retainsAtTurnEnd を持たない古いサーバーでは従来どおり）
         const crossesTurnBoundary = steps.some(step => step.event.kind === 'TurnStart')
         // 途中の手札の動き（残光のドロー・ターン終了の手札整理など）を見せた後は、その時点の手札・山札・捨札が起点。
-        const basePiles = pileBase ?? state
+        const basePiles = pileBase ?? liveBefore
         const oldHandIds = new Set(basePiles.hand
           .filter(card => turnEndDiscardShown || !crossesTurnBoundary || card.retainsAtTurnEnd !== false)
           .map(c => c.instanceId))
@@ -4994,39 +5017,19 @@ function BattleScreenInner({
           }))
           await pause(80)
 
-          // Why: ドロー演出は parallel に進む (前 sprite が着地する前に次 sprite が
-          //  発射される)。1 枚ごとの flight 時間 (DRAW_FLIGHT_MS) は据え置きで、
-          //  trigger 間隔 (DRAW_PARALLEL_STAGGER_MS) を短くすることで合計時間を圧縮。
-          //  各 commit は flight 完了タイミング (= trigger 時刻 + FLIGHT) で setTimeout
-          //  経由に確定。Promise.all で全コミット完了を待つ。
-          const DRAW_PARALLEL_STAGGER_MS = 90
-          const FLIGHT = DRAW_FLIGHT_MS
-
+          // 飛行は重ね、各札の到着時に対応する手札と山札を表示する。
           const runStaggered = (
             cards: BattleCardInstanceDto[],
             handAfters: BattleCardInstanceDto[][],
             drawPileAfters: BattleCardInstanceDto[][],
             discardPileAfter: BattleCardInstanceDto[] | null,
-          ) => {
-            if (cards.length === 0) return Promise.resolve()
-            return new Promise<void>((resolveAll) => {
-              let remaining = cards.length
-              cards.forEach((card, i) => {
-                window.setTimeout(() => {
-                  triggerDrawAnim(card, handAfters[i].length - 1, handAfters[i].length)
-                  window.setTimeout(() => {
-                    setState(stagePiles({
-                      hand: handAfters[i],
-                      drawPile: drawPileAfters[i],
-                      ...(discardPileAfter !== null ? { discardPile: discardPileAfter } : {}),
-                    }))
-                    remaining -= 1
-                    if (remaining === 0) resolveAll()
-                  }, FLIGHT)
-                }, i * DRAW_PARALLEL_STAGGER_MS)
-              })
-            })
-          }
+          ) => flyDraws(cards, i => handAfters[i], i => {
+            setState(stagePiles({
+              hand: handAfters[i],
+              drawPile: drawPileAfters[i],
+              ...(discardPileAfter !== null ? { discardPile: discardPileAfter } : {}),
+            }))
+          })
 
           if (reshuffleHappened && reshuffleCards) {
             // Phase 1: pre-reshuffle 分を parallel stagger で flight + commit。
@@ -5039,6 +5042,10 @@ function BattleScreenInner({
 
             // Phase 2: reshuffle 演出 (sprite が 1 枚ずつ弧で飛ぶ)
             await pause(220)
+            if (isCancelled()) {
+              clearTransientPresentation()
+              return
+            }
             triggerReshuffleAnim(reshuffleCards)
             const reshuffleMs = reshuffleCards.length * 110 + 700
             await pause(reshuffleMs)
@@ -5117,12 +5124,14 @@ function BattleScreenInner({
       }
       // Victory のみ「勝利」banner を出す (ユーザ要望、Defeat は banner なし)。
       if (!presentationOnly && resp.state.outcome === 'Victory') {
-        await showBanner('勝利')
+        await showBanner('勝利', abortSignal)
       }
       setAnimating(false)
+      if (isCancelled()) return
 
       if (!presentationOnly
         && (resp.state.outcome === 'Victory' || resp.state.outcome === 'Defeat')) {
+        if (abortSignal) setAutoReplay(null)
         // チュートリアルは報酬（finalize）へ進まず、決着をチュートリアル側へ知らせる。
         if (tutorialRef.current) tutorialRef.current.onOutcome(resp.state.outcome)
         else await handleFinalize()
@@ -6013,7 +6022,10 @@ function BattleScreenInner({
    * その後、READY と、全員そろった時のターンの解決を流す。
    */
   async function handleAutoPlay(participant: BattleParticipantDto) {
-    await withBusy(async () => {
+    const completed = await withBusy(async () => {
+      const controller = new AbortController()
+      const { signal } = controller
+      autoLifetime.current = controller
       setAutoPlaying(true)
       try {
         const resp = await autoPlayBattle(accountId, {
@@ -6021,17 +6033,49 @@ function BattleScreenInner({
           // 自分の命令として覚える（ルーム: この命令から生まれた記録を、知らせから流し直さない）。
           commandId: newCommandId('auto'),
         })
+        if (autoLifetime.current !== controller) return null
+        setAutoReplay(controller)
         for (const entry of resp.autoEntries ?? []) {
+          if (signal.aborted) break
           if (!entry.card && !entry.ability) continue
-          // 自分のキャラの分は、自分で使った時と同じく画面の中央に出す。
-          await playRemoteEntry(entry, () => false, false)
+          await playRemoteEntry(entry, () => signal.aborted, false, signal)
         }
-        await playSteps(resp)
+        // 最後の CPU 行動後の手札と体力をターン解決の起点にする。
+        if (!signal.aborted) {
+          await playStepsRef.current(resp, { signal, baselineState: latestStateRef.current ?? undefined })
+        }
+        if (signal.aborted && autoLifetime.current === controller) {
+          setSlotAnim({})
+          setDamageOverlay({})
+          setBlockOverlay({})
+          setComboGaugeOverlay(null)
+          setEngraveShow(null)
+          setReenactCard(null)
+          setCharacterSkillBurst(null)
+          setSkillNotice(null)
+          setLegendaryBurst(null)
+          setActionLabels({})
+          setSlotAuras({})
+          setReshuffleEntries([])
+          setDrawAnimEntries([])
+          setCardSpawnEntries([])
+          setLeavingHand([])
+          setExhaustingCards([])
+          prevHandRef.current = { ...prevHandRef.current, initialized: false, list: [] }
+          clearCombatFeedback()
+          setAnimating(false)
+          acceptRawState(resp.state)
+          // 途中で打ち切った時も勝敗の確定を通す。handleFinalize は多重実行を防ぐ。
+          if (resp.state.outcome === 'Victory' || resp.state.outcome === 'Defeat') await handleFinalize()
+        }
         return resp
       } finally {
+        autoLifetime.current = null
+        setAutoReplay(null)
         setAutoPlaying(false)
       }
     })
+    if (!completed) return
     // パーティの戦闘: READY になったら、まだ READY でない次のキャラへ替わる（READY を押した時と同じ。ターンが進んだ時は替えない）。
     const raw = rawStateRef.current
     if (raw && !roomRun && isPartyBattle(raw) && raw.outcome === 'Pending' && raw.phase === 'PlayerInput') {
@@ -6064,12 +6108,13 @@ function BattleScreenInner({
       try {
         while (busyRef.current || animatingRef.current) {
           await sleep(50)
-          if (remoteSyncRef.current.disposed) return
+          if (!autoQueuedRef.current || remoteSyncRef.current.disposed) return
         }
         const raw = rawStateRef.current
         const latest = raw?.participants?.find(candidate => candidate.participantId === participantId)
         // 待っている間に戦闘が終わった・操作を待つ場面でなくなった時は、何もしない。
         if (!raw || !latest || raw.outcome !== 'Pending' || raw.phase !== 'PlayerInput') return
+        if (!isHeroAlive(raw, latest) || latest.pendingCardPlay) return
         handleAutoButtonRef.current(latest)
       } finally {
         autoQueuedRef.current = false
@@ -6820,6 +6865,11 @@ function BattleScreenInner({
     ? state.allies.find(ally => ally.instanceId
       === partyHeroes.find(hero => hero.participantId === inspectedMember.memberId)?.actorInstanceId)
     : undefined
+  // 召喚の参加者は数えず、主人公が一人の通常戦闘でも同じ AUTO 命令を使う。
+  const soloHero = !tutorial && !roomRun && !partyBattle && primaryParticipant
+    && isHeroAlive(state, primaryParticipant)
+    && state.allies.some(actor => actor.instanceId === primaryParticipant.actorInstanceId && actor.definitionId === 'hero')
+    ? primaryParticipant : null
   const cpuOnlyBattle = isCpuOnlyBattle(state)
   const controlLocked = partyBattle && !(primaryParticipant && canControl(state, primaryParticipant))
   /** 今そのキャラの行動を見ているか（「行動」を押した状態にして、もう一度押すと戻れるようにする）。 */
@@ -6988,6 +7038,8 @@ function BattleScreenInner({
     <div
       className="battle-screen"
       data-battle-theme={battleTheme}
+      data-battle-effects={richEffects ? 'rich' : undefined}
+      data-sparks={richEffects && flashesEnabled ? 'on' : undefined}
       data-battle-layout={battleTheme !== 'classic' ? 'fan' : undefined}
       ref={battleScreenRef}
     >
@@ -7187,6 +7239,7 @@ function BattleScreenInner({
                     showReservation={battleTheme !== 'classic' && !viewingReplay && !!actor
                       && actor.instanceId === (primaryParticipant?.actorInstanceId ?? heroActorRaw?.instanceId)}
                     attackingDir={attackingDir}
+                    richEffects={richEffects && flashesEnabled}
                     attackMotion={attackingDir ? slotAnim.attackMotion : undefined}
                     isSkill={!!(showTransientBattleAnimation && actor
                       && slotAnim.skillCasterId === actor.instanceId)}
@@ -7268,6 +7321,7 @@ function BattleScreenInner({
                     isTargeted={isTargeted}
                     showTargetVisual={enemyOccupiedCount > 1}
                     attackingDir={attackingDir}
+                    richEffects={richEffects && flashesEnabled}
                     attackMotion={attackingDir ? slotAnim.attackMotion : undefined}
                     isSkill={!!(showTransientBattleAnimation && actor
                       && slotAnim.skillCasterId === actor.instanceId)}
@@ -7491,7 +7545,32 @@ function BattleScreenInner({
             playHistoryCount={displayedState.playHistoryThisTurn?.length ?? 0}
             onOpenFinisherRecord={() => setPlayHistoryOpen(true)}
           />
-          {cpuOnlyBattle && (!roomRun || roomHost) ? (
+          {soloHero && !viewingReplay && state.outcome === 'Pending'
+            && (soloHero.controllerKind === 'Human' || autoPlaying) && (
+            <button
+              type="button"
+              className="battle-auto"
+              aria-label={`${characterCatalog?.[soloHero.characterId]?.name ?? '主人公'} を AUTO で進める`}
+              aria-pressed={autoQueued || (autoPlaying && !turnResolving)}
+              title={turnResolving ? '次のターンの AUTO を予約します' : 'このターンの残りを CPU に任せます。次のターンは手動に戻ります。'}
+              disabled={autoQueued || (!partyIdle && !turnResolving) || !!state.pendingCardPlay}
+              onClick={() => handleAutoButton(soloHero)}
+            >
+              {autoQueued ? 'AUTO 予約済み' : turnResolving ? 'AUTO 予約'
+                : autoReplay ? 'AUTO 再生中' : autoPlaying ? '思考中…' : 'AUTO'}
+            </button>
+          )}
+          {autoReplay ? (
+            <button
+              type="button"
+              className="battle-auto battle-auto--skip"
+              onClick={() => autoReplay.abort()}
+              title="AUTO の演出を省略して、確定した状態に進みます"
+              aria-label="AUTO の演出を省略"
+            >
+              演出を省略
+            </button>
+          ) : cpuOnlyBattle && (!roomRun || roomHost) ? (
             // 全員 CPU（ルームではホストだけ）: READY を待つ人がいないので、押すたびに 1 ターン進める。
             <button
               type="button"
@@ -7631,6 +7710,9 @@ function BattleScreenInner({
           onConfirm={handleResolveCardChoice}
         />
       )}
+      {richEffects && !viewingReplay && (state.outcome === 'Victory' || state.outcome === 'Defeat') && (
+        <FinishTrim outcome={state.outcome} />
+      )}
       {/* Why: 戦闘フェーズ banner。Map の ACT START と同じ 2 秒帯を画面中央に
           オーバーレイ。表示中は他の input/anim が await でブロックされている。
           phaseBanner の key に text を使うことで、連続表示時にアニメーションが
@@ -7639,6 +7721,7 @@ function BattleScreenInner({
         <div
           key={phaseBanner}
           className="battle-screen__phase-banner"
+          data-phase={phaseBanner === '勝利' ? 'victory' : phaseBanner === '敵のターン' ? 'enemy' : 'player'}
           role="status"
           aria-live="polite"
         >
@@ -7646,7 +7729,7 @@ function BattleScreenInner({
         </div>
       )}
       {characterSkillBurst ? (
-        <CharacterSkillCutin burst={characterSkillBurst} />
+        <CharacterSkillCutin key={characterSkillBurst.id} burst={characterSkillBurst} rich={richEffects} />
       ) : null}
       {roomRun && partyHeroes.length > 0 ? (
         // ルーム: 参加者の一覧（マップと同じ部品・同じ位置。操作するキャラは席で決まるので、切り替えは無い）。
@@ -8031,7 +8114,7 @@ function BattleScreenInner({
  * 戦技: 斜めの帯が閃光とともに開き、流れる疾風線の上を顔絵が滑り込む。技名は打ち付けるように出る。
  * 奥義: 画面全体を暗くし、光の筋を背に、きれいな立ち絵が会話と同じ左の位置へ滑り込む。右に奥義名。
  */
-function CharacterSkillCutin({ burst }: { burst: CharacterSkillBurst }) {
+function CharacterSkillCutin({ burst, rich }: { burst: CharacterSkillBurst; rich: boolean }) {
   const ultimate = burst.kind === 'ultimate'
   const standing = ultimate ? heroStandingHd(burst.characterId) : null
   const sigil = burst.characterClass === 'Guardian' ? '◆'
@@ -8053,6 +8136,7 @@ function CharacterSkillCutin({ burst }: { burst: CharacterSkillBurst }) {
       role="status"
       aria-live="polite"
     >
+      {rich && <SkillSeal ultimate={ultimate} />}
       {ultimate ? <span className="character-skill-burst__rays" aria-hidden="true" /> : (
         <span className="character-skill-burst__slashes" aria-hidden="true"><i /><i /><i /></span>
       )}

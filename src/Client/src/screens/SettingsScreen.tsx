@@ -256,6 +256,16 @@ function SettingsScreenInner({ onBack, embedded, onOpenDev }: InnerProps) {
               ]}
               onChange={battleTheme => updatePresentationSettings({ battleTheme })}
             />
+            <ChoiceRow<'rich' | 'classic'>
+              label="戦闘演出"
+              ariaLabel="戦闘演出"
+              value={presentation.battleEffects}
+              options={[
+                { value: 'rich', label: '華やか' },
+                { value: 'classic', label: '従来' },
+              ]}
+              onChange={battleEffects => updatePresentationSettings({ battleEffects })}
+            />
             <ChoiceRow<MotionLevel>
               label="MOTION"
               ariaLabel="モーション量"
@@ -299,7 +309,9 @@ function SettingsScreenInner({ onBack, embedded, onOpenDev }: InnerProps) {
               onChange={uiScale => updatePresentationSettings({ uiScale })}
             />
             <div className="settings-screen__presentation-note" aria-live="polite">
-              {systemReducedMotion
+              {presentation.battleEffects === 'rich' && effectiveMotionLevel !== 'full'
+                ? '追加の戦闘演出はモーション量が「標準」のときに表示されます。'
+                : systemReducedMotion
                 ? `OS のアニメーション効果がオフです。動きを減らしたい時は「モーション量」で軽減を選んでください（現在：${effectiveMotionLevel === 'off' ? '停止' : effectiveMotionLevel === 'reduced' ? '軽減' : '標準'}）。`
                 : '演出設定はこの端末に自動保存されます。'}
               <button

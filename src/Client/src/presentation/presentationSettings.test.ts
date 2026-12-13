@@ -8,6 +8,7 @@ import {
 describe('presentation settings', () => {
   it('sanitizes partial and invalid persisted data field by field', () => {
     expect(sanitizePresentationSettings({
+      battleEffects: 'unknown',
       battleTheme: 'unknown',
       motionLevel: 'cinematic',
       screenShake: false,
@@ -22,6 +23,7 @@ describe('presentation settings', () => {
   it('accepts every supported value', () => {
     expect(sanitizePresentationSettings({
       screenFrame: 'classic',
+      battleEffects: 'classic',
       battleTheme: 'classic',
       motionLevel: 'off',
       screenShake: false,
@@ -29,6 +31,7 @@ describe('presentation settings', () => {
       uiScale: 110,
     })).toEqual({
       screenFrame: 'classic',
+      battleEffects: 'classic',
       battleTheme: 'classic',
       motionLevel: 'off',
       screenShake: false,
