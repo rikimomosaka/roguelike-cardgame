@@ -12,6 +12,7 @@ export {
   sanitizePresentationSettings,
 } from './presentationSettings'
 export type {
+  BattleTheme,
   MotionLevel,
   PresentationSettings,
   UiScale,

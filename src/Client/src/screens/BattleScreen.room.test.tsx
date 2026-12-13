@@ -10,6 +10,8 @@ import type {
   RunSnapshotDto,
 } from '../api/types'
 import { TooltipHost } from '../components/Tooltip'
+import { PresentationContext, type PresentationContextValue } from '../presentation/PresentationContext'
+import { DEFAULT_PRESENTATION_SETTINGS } from '../presentation/presentationSettings'
 import type { RoomContextValue } from '../room/RoomContext'
 import { BattleScreen } from './BattleScreen'
 
@@ -157,12 +159,26 @@ function snapshot(myMemberId: string | null = 'player:1'): RunSnapshotDto {
   } as unknown as RunSnapshotDto
 }
 
-function renderBattle(myMemberId: string | null = 'player:1') {
-  return render(
+/** 設定の「戦闘UI」を「従来」にした時の表示・演出設定（ほかは既定のまま）。 */
+const classicPresentation: PresentationContextValue = {
+  settings: { ...DEFAULT_PRESENTATION_SETTINGS, battleTheme: 'classic' },
+  systemReducedMotion: false,
+  effectiveMotionLevel: DEFAULT_PRESENTATION_SETTINGS.motionLevel,
+  screenShakeEnabled: DEFAULT_PRESENTATION_SETTINGS.screenShake,
+  flashesEnabled: DEFAULT_PRESENTATION_SETTINGS.flashes,
+  updatePresentationSettings: () => undefined,
+  resetPresentationSettings: () => undefined,
+}
+
+function renderBattle(myMemberId: string | null = 'player:1', battleTheme: 'astral' | 'classic' = 'astral') {
+  const battle = (
     <TooltipHost>
       <BattleScreen accountId={myMemberId === 'player:0' ? 'alice' : 'bob'} snapshot={snapshot(myMemberId)} onBattleResolved={() => {}} />
-    </TooltipHost>,
+    </TooltipHost>
   )
+  return render(battleTheme === 'classic'
+    ? <PresentationContext.Provider value={classicPresentation}>{battle}</PresentationContext.Provider>
+    : battle)
 }
 
 type Sent = { url: string; body: Record<string, unknown> }
@@ -253,6 +269,82 @@ describe('BattleScreen: ルームの戦闘', () => {
     roomHub.listeners.battle.clear()
   })
   afterEach(() => { vi.unstubAllGlobals() })
+
+  it('自分の予約だけに星を添え、表示する合計とHIT数を変えない', async () => {
+    const state = battleState()
+    for (const ally of state.allies) {
+      ally.intent = {
+        attackSingle: 9, attackSingleHits: 2, attackHits: 2,
+        attackRandom: null, attackRandomHits: null, attackAll: null, attackAllHits: null,
+        block: null, hasBuff: false, hasDebuff: false, hasHeal: false,
+      }
+    }
+    serve(state)
+    const { container } = renderBattle()
+    await ready(container)
+    const own = screen.getByText('予約').closest('.battle__slot')
+    expect(own).toHaveAttribute('data-actor-id', participant(1).actorInstanceId)
+    expect(own?.querySelectorAll('.attack-reservation__arc i')).toHaveLength(2)
+    expect(own?.querySelector('.intent__num')).toHaveTextContent('9')
+    expect(own?.querySelector('.intent__hit-count')).toHaveTextContent('2HIT')
+  })
+
+  it('使用域を出入りすると案内が切り替わり、ドラッグの中断では送らない', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    const card = container.querySelector<HTMLElement>('.hand .card[role="button"]')!
+    const start = { pointerId: 1, button: 0, clientX: 400, clientY: 500 }
+    fireEvent.pointerDown(card, start)
+    fireEvent.pointerMove(card, { ...start, clientY: 419 })
+    expect(card).not.toHaveClass('is-in-play-zone')
+    fireEvent.pointerMove(card, { ...start, clientY: 418 })
+    expect(card).toHaveClass('is-in-play-zone')
+    fireEvent.pointerMove(card, { ...start, clientY: 430 })
+    expect(card).not.toHaveClass('is-in-play-zone')
+    fireEvent.pointerMove(card, { ...start, clientY: 350 })
+    fireEvent.pointerCancel(card, start)
+    expect(card).not.toHaveClass('is-dragging')
+    expect(card).not.toHaveClass('is-in-play-zone')
+    expect(sentUrls(server)).not.toContain('play-card')
+  })
+
+  it('手札の詳細は自分の札だけを表示し、札を押してもコマンドを送らない', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    expect(container.querySelector('.battle-screen')).toHaveAttribute('data-battle-theme', 'astral')
+    fireEvent.click(screen.getByRole('button', { name: '手札の詳細' }))
+    const details = screen.getByRole('dialog', { name: '手札の詳細' })
+    expect(details).toHaveTextContent('ゲストの札')
+    expect(details).not.toHaveTextContent('ホストの札')
+    fireEvent.click(details.querySelector('.card')!)
+    fireEvent.click(within(details).getByRole('button', { name: '閉じる' }))
+    expect(screen.queryByRole('dialog', { name: '手札の詳細' })).toBeNull()
+    expect(sentUrls(server)).not.toContain('play-card')
+  })
+
+  it('戦闘UIを「従来」にすると、星環だけの部品（予約・手札の詳細・離すと使う）を出さず、予告は元のまま出る', async () => {
+    const state = battleState()
+    for (const ally of state.allies) {
+      ally.intent = {
+        attackSingle: 9, attackSingleHits: 2, attackHits: 2,
+        attackRandom: null, attackRandomHits: null, attackAll: null, attackAllHits: null,
+        block: null, hasBuff: false, hasDebuff: false, hasHeal: false,
+      }
+    }
+    serve(state)
+    const { container } = renderBattle('player:1', 'classic')
+    await ready(container)
+    expect(container.querySelector('.battle-screen')).toHaveAttribute('data-battle-theme', 'classic')
+    expect(screen.queryByText('予約')).toBeNull()
+    expect(container.querySelector('.attack-reservation')).toBeNull()
+    expect(screen.queryByRole('button', { name: '手札の詳細' })).toBeNull()
+    for (const probe of container.querySelectorAll('.hand__probe')) expect(probe).toBeEmptyDOMElement()
+    const own = container.querySelector(`.battle__slot[data-actor-id="${participant(1).actorInstanceId}"]`)
+    expect(own?.querySelector('.intent__num')).toHaveTextContent('9')
+    expect(own?.querySelector('.intent__hit-count')).toHaveTextContent('2HIT')
+  })
 
   it('自分の席のキャラの手札で始まり、帯のキャラは押せない', async () => {
     serve(battleState())

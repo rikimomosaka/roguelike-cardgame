@@ -249,7 +249,9 @@ import { attackGainFeedbackText } from './battleScreen/attackGainFeedback'
 import { HEROES_WITH_OWN_UI, battleIcon, heroStandingHd, heroStandingId, heroUi, heroUiGlow, intentIcon, potionIcon, statusIcon, type HeroUiPart } from '../presentation/assets'
 import { actorBottom } from '../dialogue/stage'
 import type { BattleTutorialControl } from './battleScreen/tutorialControl'
+import { cardFlightMs, handLayout, PLAY_LIFT_PX } from './battleScreen/handPresentation'
 import './BattleScreen.css'
+import './BattleAstral.css'
 import { stageSize } from '../stage'
 
 // -------------------- Exported intermediate types --------------------
@@ -493,9 +495,6 @@ const HIT_FLASH_MS = 420         // minimum red flash + recoil
 //  短い discard アニメ (260ms) は完了後に DOM が残るがレイアウト的に害無し
 //  (.is-leaving は pointer-events: none)。
 const CARD_LEAVE_MS = 700
-const CARD_PLAY_CENTER_MS = 360
-const CARD_PLAY_DISCARD_MS = 420
-const CARD_PLAY_EXHAUST_MS = 460
 const REENACT_APPEAR_MS = 140
 const REENACT_HOLD_MS = 260
 const REENACT_LEAVE_MS = 160
@@ -580,21 +579,6 @@ type SlotAnim = {
 }
 
 // -------------------- Layout helpers --------------------
-
-// Fan layout for the player's hand. Values ported from battle-v10.html feel.
-function fanLayout(count: number): { x: number; y: number; r: number }[] {
-  if (count === 0) return []
-  const step = 60 // px horizontal step
-  const center = (count - 1) / 2
-  const rotStep = 7 // degrees
-  return Array.from({ length: count }, (_, i) => {
-    const offset = i - center
-    const x = offset * step
-    const rot = offset * rotStep
-    const y = Math.abs(offset) * 6
-    return { x, y, r: rot }
-  })
-}
 
 /**
  * Why: キャラ立ち絵の高さ段階 (1〜10) → px 換算。
@@ -869,6 +853,7 @@ type SlotProps = {
   viewingActions?: boolean
   replayFeedState?: 'live' | 'ready' | 'complete'
   participantReady?: boolean
+  showReservation?: boolean
   feedbackItems?: readonly CombatFeedbackItem[]
   /** 敵がこの瞬間に使っているカード名（頭上に札として表示）。 */
   actionLabel?: { id: number; text: string } | null
@@ -1347,6 +1332,7 @@ function Slot({
   viewingActions = false,
   replayFeedState,
   participantReady,
+  showReservation,
   feedbackItems = [],
   actionLabel = null,
   aura = null,
@@ -1570,6 +1556,12 @@ function Slot({
         'aria-pressed': isTargeted === true,
       }
     : {}
+  const attack = showReservation
+    ? char.intents?.find(intent => intent.attack)?.attack ?? char.intent?.attack
+    : undefined
+  const reserved = attack ? toAttackIntentSummarySegments(attack) : []
+  // 複数範囲・4 HIT 以上は弧だけ。正確な回数と合計は元の予告欄に残す。
+  const starCount = reserved.length === 1 && reserved[0].hits <= 3 ? reserved[0].hits : 0
   return (
     <div
       className={cls}
@@ -1646,6 +1638,14 @@ function Slot({
           {participantReady ? 'READY' : '行動中…'}
         </div>
       ) : null}
+      {reserved.length > 0 && (
+        <div className="attack-reservation">
+          予約
+          <span className="attack-reservation__arc" aria-hidden="true">
+            {Array.from({ length: starCount }, (_, i) => <i key={i} />)}
+          </span>
+        </div>
+      )}
       {char.intents && char.intents.length > 0 ? (
         // Why: 複数 intent と攻撃範囲の内訳を、行動1つにつき1行で並べる。
         <div className="intents">
@@ -1811,6 +1811,7 @@ type HandCardProps = {
 type BattleCardVisualProps = {
   card: HandCardDemo
   className?: string
+  detailsOnFocus?: boolean
   detailsDisabled?: boolean
   ariaHidden?: boolean
   onClick?: MouseEventHandler<HTMLDivElement>
@@ -1824,6 +1825,7 @@ type BattleCardVisualProps = {
 function BattleCardVisual({
   card,
   className,
+  detailsOnFocus,
   detailsDisabled,
   ariaHidden,
   onClick,
@@ -1852,6 +1854,7 @@ function BattleCardVisual({
       contingencyTriggerText={card.contingencyTriggerText}
       className={className}
       detailsDisabled={detailsDisabled}
+      detailsOnFocus={detailsOnFocus}
       ariaHidden={ariaHidden}
       onClick={onClick}
     />
@@ -1916,6 +1919,7 @@ function HandCard({
   // ref-callback) to capture the previous DOM sibling — which is the
   // `.card` root — and imperatively apply CSS vars (fan-x/y/r,
   // leave-dx/dy) on it.
+  const { settings: { battleTheme } } = usePresentationSettings()
   const [cardEl, setCardEl] = useState<HTMLDivElement | null>(null)
   const dragRef = useRef<{
     pointerId: number
@@ -2030,7 +2034,7 @@ function HandCard({
     if (!cardEl || !draggable || leaving || hidden) return
     const resetDragVisual = () => {
       cardEl.classList.remove('is-dragging')
-      cardEl.classList.remove('is-over-target')
+      cardEl.classList.remove('is-over-target', 'is-in-play-zone')
       delete document.documentElement.dataset.cardDragging
       cardEl.style.removeProperty('--drag-x')
       cardEl.style.removeProperty('--drag-y')
@@ -2071,6 +2075,7 @@ function HandCard({
         document.documentElement.dataset.cardDragging = '1'
         const overTarget = latestRef.current.onDragMove?.(event.clientX, event.clientY) ?? false
         cardEl.classList.toggle('is-over-target', overTarget)
+        cardEl.classList.toggle('is-in-play-zone', latestRef.current.playable && dy <= -PLAY_LIFT_PX)
         event.preventDefault()
       }
     }
@@ -2087,7 +2092,7 @@ function HandCard({
         window.setTimeout(() => { suppressNextClickRef.current = false }, 0)
       }
       // 手札から上へ持ち上げて離したら使う（左右はどこでもよい）。
-      const inPlayZone = drag.moved && dy <= -82
+      const inPlayZone = drag.moved && dy <= -PLAY_LIFT_PX
       const latest = latestRef.current
       if (latest.onDragDrop && drag.moved) {
         latest.onDragDrop(inPlayZone, latest.playable)
@@ -2130,6 +2135,7 @@ function HandCard({
     <>
       <BattleCardVisual
         card={card}
+        detailsOnFocus={battleTheme === 'astral'}
         className={[
           card.playable && !card.cardUsageLimitReached ? 'is-playable' : '',
           leaving ? 'is-leaving' : '',
@@ -2140,7 +2146,9 @@ function HandCard({
         ].filter(Boolean).join(' ') || undefined}
         onClick={leaving ? undefined : handleCardClick}
       />
-      <span ref={probeRefCb} aria-hidden="true" className="hand__probe" />
+      <span ref={probeRefCb} aria-hidden="true" className="hand__probe">
+        {battleTheme === 'astral' && onClick ? '離すと使う' : null}
+      </span>
       {card.unavailableReason && !leaving && showUnavailableReason ? (
         <span
           className="hand-card-unavailable is-visible"
@@ -2159,7 +2167,7 @@ function HandCard({
 
 // -------------------- Pile modal --------------------
 
-type PileKind = 'draw' | 'discard' | 'exhaust'
+type PileKind = 'draw' | 'discard' | 'exhaust' | 'hand'
 
 type PileModalProps = {
   kind: PileKind
@@ -2169,7 +2177,7 @@ type PileModalProps = {
 
 function PileModal({ kind, cards, onClose }: PileModalProps) {
   const { catalog } = useCardCatalog()
-  const title = kind === 'draw' ? '山札' : kind === 'discard' ? '捨札' : '除外'
+  const title = { draw: '山札', discard: '捨札', exhaust: '除外', hand: '手札の詳細' }[kind]
   // Why: 山札はシャッフル順を伏せるためカード名でソート (TopBar デッキ表示と
   // 同じ方式)。捨札 / 除外は実際の積み順を保持する。
   const ordered = kind === 'draw'
@@ -2183,7 +2191,14 @@ function PileModal({ kind, cards, onClose }: PileModalProps) {
     <div className="pile-modal-backdrop" onClick={onClose} role="presentation">
       <div
         className="pile-modal"
+        data-pile={kind}
         role="dialog"
+        onKeyDown={event => {
+          if (kind === 'hand' && event.key === 'Escape') {
+            event.preventDefault()
+            onClose()
+          }
+        }}
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
       >
@@ -2194,7 +2209,7 @@ function PileModal({ kind, cards, onClose }: PileModalProps) {
               <span className="pile-modal__note"> ※山札の順番は不明</span>
             ) : null}
           </span>
-          <button type="button" className="pile-modal__close" onClick={onClose} aria-label="閉じる">
+          <button type="button" className="pile-modal__close" autoFocus={kind === 'hand'} onClick={onClose} aria-label="閉じる">
             ×
           </button>
         </header>
@@ -2685,7 +2700,8 @@ function BattleScreenInner({
   const tutorialRef = useRef(tutorial)
   useEffect(() => { tutorialRef.current = tutorial }, [tutorial])
   const { playComboTone, playSe, playLayeredSe, duckBgm } = useAudio()
-  const { effectiveMotionLevel } = usePresentationSettings()
+  const { effectiveMotionLevel, settings: { battleTheme } } = usePresentationSettings()
+  const fanLayout = useCallback((count: number) => handLayout(count, battleTheme), [battleTheme])
   const playBattleCue = useCallback((cue: BattleAudioCue, seed: string | number = 0) => {
     void playSe(selectSe(cue, seed))
   }, [playSe])
@@ -3034,6 +3050,8 @@ function BattleScreenInner({
   //  destination pile の visual center。playing-card は position: fixed で
   //  全て screen coords に直接配置 → 数学が単純で fan layout の影響を受けない。
   type PlayingCardState = {
+    flight: ReturnType<typeof cardFlightMs>
+    awaitingResponse?: boolean
     entry: LeavingHandEntry
     stage: 'idle' | 'centering' | 'holding' | 'leaving'
     startX: number
@@ -3299,7 +3317,7 @@ function BattleScreenInner({
       exhaustIds: currentExhaustIds,
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state?.hand, state?.exhaustPile, cardCatalog, playBattleCue])
+  }, [state?.hand, state?.exhaustPile, cardCatalog, playBattleCue, fanLayout])
 
   // Why: 山札補充は playSteps 内で「部分ドロー → reshuffle 演出 → 残りドロー」
   //  の 3 段階表示を組み立てるため、setState 後 useEffect 検出ではなく
@@ -3385,7 +3403,7 @@ function BattleScreenInner({
     window.setTimeout(() => {
       setDrawAnimEntries(prev => prev.filter(e => e.id !== id))
     }, DRAW_FLIGHT_MS + 30)
-  }, [playBattleCue])
+  }, [playBattleCue, fanLayout])
 
   // カードの生成の演出を始める。返り値は全部が着くまでの時間（ms）。
   //  - 舞台の中央（少し上）に現れて一拍止まり、追加される場所へ飛ぶ。何枚もある時は横に並べ、少しずつずらす。
@@ -3441,7 +3459,7 @@ function BattleScreenInner({
       setCardSpawnEntries(prev => prev.filter(entry => !ids.has(entry.id)))
     }, total + 40)
     return total
-  }, [playBattleCue])
+  }, [playBattleCue, fanLayout])
 
   // 戦闘フェーズ banner: text を 2 秒間オーバーレイ表示してから clear。
   // Map の ACT START と同じ 2s フェード仕様 (CSS keyframes 側で 10/88/100% 遷移)。
@@ -5792,7 +5810,9 @@ function BattleScreenInner({
     // centering のスタイルだけになって transition 発火せず瞬間移動。idle で
     // mount → 2 RAF 待って初期フレーム commit → centering に flip で
     // transform interpolation が確実に走る。
+    const flight = cardFlightMs(battleTheme, effectiveMotionLevel, dest)
     setPlayingCard({
+      flight,
       entry,
       stage: 'idle',
       startX,
@@ -5807,29 +5827,22 @@ function BattleScreenInner({
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
     })
 
-    const cardMotionScale = effectiveMotionLevel === 'off'
-      ? 0
-      : effectiveMotionLevel === 'reduced' ? 0.48 : 1
-
-    // Stage 1: hand -> centre. The compositor-only transform is intentionally
-    // long enough to follow with the eye; reduced/off settings shorten it.
     setPlayingCard(p => (p ? { ...p, stage: 'centering' } : null))
-    await sleep(Math.round(CARD_PLAY_CENTER_MS * cardMotionScale))
+    await sleep(flight.center)
     // Stage 2: holding (server 呼び出し + playSteps の演出をホールド)
-    setPlayingCard(p => (p ? { ...p, stage: 'holding' } : null))
+    setPlayingCard(p => (p ? { ...p, stage: 'holding', awaitingResponse: true } : null))
     const resp = await playCard(accountId, {
       handIndex,
       cardInstanceId: card.instanceId,
       ...playCommand,
     })
+    setPlayingCard(p => (p ? { ...p, awaitingResponse: false } : null))
     await playSteps(resp)
     // Stage 3: leaving (パイル中心 / 喪失なら回転縮小消滅)
     //   discard/exhaust: centre -> destination pile (CSS と一致)。
     playBattleCue(dest === 'exhaust' ? 'cardExhaust' : 'cardDiscard', card.instanceId)
     setPlayingCard(p => (p ? { ...p, stage: 'leaving' } : null))
-    await sleep(Math.round((
-      dest === 'exhaust' ? CARD_PLAY_EXHAUST_MS : CARD_PLAY_DISCARD_MS
-    ) * cardMotionScale))
+    await sleep(flight.leave)
     } catch (e) {
       setAnimating(false)
       setError((e as Error).message)
@@ -6662,6 +6675,8 @@ function BattleScreenInner({
     slots.slice(0, 4).reduce((extent, actor, index) => actor ? index + 1 : extent, 0)
   const playerExtent = Math.max(sideExtent.player, frontExtent(playerActorsBySlot))
   const enemyExtent = Math.max(sideExtent.enemy, frontExtent(enemyActorsBySlot))
+  const frontSlots = Math.max(playerExtent, enemyExtent)
+  const formation = frontSlots <= 1 ? 'duel' : frontSlots <= 2 ? 'small' : 'dense'
   if (playerExtent !== sideExtent.player || enemyExtent !== sideExtent.enemy) {
     setSideExtent({ player: playerExtent, enemy: enemyExtent })
   }
@@ -6928,7 +6943,7 @@ function BattleScreenInner({
     <CardArtHeroProvider heroId={displayedParticipant?.characterId ?? primaryParticipant?.characterId ?? snapshot.run.characterId}>
     {/* 敵の行動を再生している間は、敵カード（専用イラスト無し）にその敵のドット絵を出す。 */}
     <CardArtOwnerProvider owner={enemyCardArtOwner}>
-    <div className="battle-screen" ref={battleScreenRef}>
+    <div className="battle-screen" data-battle-theme={battleTheme} ref={battleScreenRef}>
       {/* Why: ユーザ要望「上のバーは map 画面のものをそのまま」。
           HP は live battle override (heroHp.cur)、potion 操作は battle 内で
           discard 不可なので onDiscardPotion は no-op。
@@ -6981,7 +6996,11 @@ function BattleScreenInner({
         <AmbientScene scene={BATTLE_AMBIENT_SCENES[snapshot.run.currentAct]} />
         <div className="battle__content" data-presentation="shake">
         {/* Stage */}
-        <div className="battle__stage">
+        <div
+          className="battle__stage"
+          inert={pileOpen === 'hand'}
+          data-formation={formation}
+        >
           <div className="battle-state-ribbon" role="status" aria-live="polite">
             <span className="battle-state-ribbon__turn">TURN {displayedState.turn}</span>
             <span className={`battle-state-ribbon__phase is-${displayedState.phase.toLowerCase()}`}>
@@ -7130,6 +7149,8 @@ function BattleScreenInner({
                     idlePhase={idlePhaseFor('player', i)}
                     isTargeted={isTargeted}
                     showTargetVisual={playerOccupiedCount > 1}
+                    showReservation={battleTheme === 'astral' && !viewingReplay && !!actor
+                      && actor.instanceId === (primaryParticipant?.actorInstanceId ?? heroActorRaw?.instanceId)}
                     attackingDir={attackingDir}
                     attackMotion={attackingDir ? slotAnim.attackMotion : undefined}
                     isSkill={!!(showTransientBattleAnimation && actor
@@ -7465,8 +7486,18 @@ function BattleScreenInner({
               Why: key を instanceId にすることで React が DOM を 1:1 で追跡し、
               新規カードのみ entry CSS animation が走り、再 mount 不要なカードは
               アニメ再生されない (急に再描画されない)。 */}
+          {battleTheme === 'astral' && !viewingReplay && (
+            <button
+              type="button"
+              className="hand-details"
+              onClick={() => setPileOpen('hand')}
+              disabled={handDemos.length === 0}
+            >
+              手札の詳細
+            </button>
+          )}
           <div className="hand-wrap" ref={handWrapRef}>
-            <div className="hand">
+            <div className="hand" data-audio-ui="off" data-crowded={handDemos.length > 5 || undefined}>
               {handDemos.map((c, i) => {
                 const inst = displayedState.hand[i]
                 const id = inst?.instanceId ?? `idx-${i}`
@@ -7537,9 +7568,10 @@ function BattleScreenInner({
         <PileModal
           kind={pileOpen}
           cards={
-            pileOpen === 'draw' ? displayedState.drawPile
-              : pileOpen === 'discard' ? displayedState.discardPile
-              : displayedState.exhaustPile
+            pileOpen === 'hand' ? displayedState.hand
+              : pileOpen === 'draw' ? displayedState.drawPile
+                : pileOpen === 'discard' ? displayedState.discardPile
+                  : displayedState.exhaustPile
           }
           onClose={() => setPileOpen(null)}
         />
@@ -7732,6 +7764,9 @@ function BattleScreenInner({
           data-play-stage={playingCard.stage}
           data-leaving-mode={playingCard.entry.destination}
           style={{
+            '--card-play-center-ms': `${playingCard.flight.center}ms`,
+            '--card-play-discard-ms': `${playingCard.flight.leave}ms`,
+            '--card-play-exhaust-ms': `${playingCard.flight.leave}ms`,
             '--start-x': `${playingCard.startX}px`,
             '--start-y': `${playingCard.startY}px`,
             '--start-rot': `${playingCard.startRot}deg`,
@@ -7742,6 +7777,9 @@ function BattleScreenInner({
           } as CSSProperties}
         >
           <BattleCardVisual card={playingCard.entry.demo} detailsDisabled ariaHidden />
+          {battleTheme === 'astral' && playingCard.awaitingResponse && (
+            <span className="playing-card__pending">通信中</span>
+          )}
         </div>
       )}
       {(viewingReplay || remoteActionSeat !== null) && replayActionCard && (

@@ -595,7 +595,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   // ---- 戦闘開始の画面転換（シャッター） ----
   // 新しく始まった戦闘は、シャッターが閉じ切ってから戦闘画面に切り替え、裏で読み込みを済ませて開く。
   // 開いた画面（続きから・マップの覗き見から戻る）で既に戦闘中なら、シャッターなしでそのまま出す。
-  const { effectiveMotionLevel } = usePresentationSettings()
+  const { effectiveMotionLevel, settings: { battleTheme } } = usePresentationSettings()
   const shutterEnabled = effectiveMotionLevel !== 'off'
   const [shownBattleKey, setShownBattleKey] = useState<string | null>(activeBattleKey)
 
@@ -1103,6 +1103,24 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     />
   ) : null
 
+  // マップと戦闘で同じ接続状態・猶予時間を使う。行き先の投票待ちはマップ限定。
+  const graceLeft = roomRun ? hostGraceSecondsLeft(rawSnap.run, graceNow) : null
+  const reconnecting = roomHub.connectionState === 'reconnecting' || roomHub.connectionState === 'disconnected'
+  const connectionNotice = roomRun && (reconnecting || graceLeft !== null) ? (
+    <>
+      {reconnecting ? <p className="is-warning">サーバーへ再接続中…</p> : null}
+      {graceLeft !== null && (
+        <p
+          className="is-warning"
+          role={battleTheme === 'astral' ? 'timer' : undefined}
+          aria-live={battleTheme === 'astral' ? 'off' : undefined}
+        >
+          ホストの接続を待っています（残り {formatSecondsLeft(graceLeft)}）
+        </p>
+      )}
+    </>
+  ) : null
+
   // 戦闘中はマップ UI ではなく BattleScreen をフルスクリーン表示する。
   // BattleScreen が /finalize を呼び終えたら RunSnapshotDto (続行) または
   // RunResultDto (ラン終了) を渡してくる。
@@ -1139,6 +1157,11 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
           menuOpen={menuOpen}
           onOpenMenu={toggleMenu}
         />
+        {battleTheme === 'astral' && connectionNotice && (
+          <div className="map-screen__room-status" role="status" aria-live="polite">
+            {connectionNotice}
+          </div>
+        )}
         {menuNode}
         {battleShutter}
       </>
@@ -1199,15 +1222,10 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   })() : []
   const nodeVotes = roomRun ? destinationVotesByNode(rawSnap.run) : null
   const waitedMembers = roomRun ? waitingOn(rawSnap.run).filter(memberId => memberId !== viewedMemberId) : []
-  const graceLeft = roomRun ? hostGraceSecondsLeft(rawSnap.run, graceNow) : null
   const handedOver = roomRun && isMyMemberHandedOver(rawSnap.run)
   const roomStatus = roomRun ? (
     <div className="map-screen__room-status" role="status" aria-live="polite">
-      {roomHub.connectionState === 'reconnecting' || roomHub.connectionState === 'disconnected'
-        ? <p className="is-warning">サーバーへ再接続中…</p> : null}
-      {graceLeft !== null && (
-        <p className="is-warning">ホストの接続を待っています（残り {formatSecondsLeft(graceLeft)}）</p>
-      )}
+      {connectionNotice}
       {handedOver && (
         <p className="is-warning">
           あなたのキャラは CPU が操作中です。

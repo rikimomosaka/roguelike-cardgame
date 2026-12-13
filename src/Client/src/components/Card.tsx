@@ -92,6 +92,7 @@ type Props = {
   upgradedDescription?: string | null
   /** Keep the complete card face visible while suppressing hover details. */
   detailsDisabled?: boolean
+  detailsOnFocus?: boolean
   /** The card is an armed 伏策 waiting in the normal Exhaust pile. */
   contingencyArmed?: boolean
   /** Authoritative trigger label without the `伏策待機中：` prefix. */
@@ -125,6 +126,7 @@ export function Card({
   description,
   upgradedDescription,
   detailsDisabled = false,
+  detailsOnFocus = false,
   contingencyArmed = false,
   contingencyTriggerText,
   ariaHidden,
@@ -311,6 +313,11 @@ export function Card({
       data-card-pool-class={frameAffiliationLabel}
       data-card-affiliation={frameAffiliation}
       aria-hidden={ariaHidden}
+      onFocus={detailsOnFocus ? event => {
+        if (event.currentTarget.matches(':focus-visible')) tip.onFocus(event)
+      } : undefined}
+      onBlur={detailsOnFocus ? tip.onBlur : undefined}
+      aria-describedby={detailsOnFocus ? tip['aria-describedby'] : undefined}
       onMouseEnter={combinedEnter}
       onMouseMove={tip.onMouseMove}
       onMouseLeave={combinedLeave}

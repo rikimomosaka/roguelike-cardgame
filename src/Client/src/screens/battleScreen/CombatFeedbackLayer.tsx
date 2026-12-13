@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { usePresentationSettings } from '../../presentation/PresentationContext'
 import './CombatFeedbackLayer.css'
 
 export type CombatFeedbackKind =
@@ -23,11 +24,19 @@ export type CombatFeedbackItem = {
   text: string
 }
 
+function astralFeedback({ kind, text }: CombatFeedbackItem) {
+  if (kind === 'damage') return `HP ${text}`
+  if (kind === 'attack') return text.replace('アタック', '予約')
+  if (kind === 'block') return text.replace('BLOCK', '盾')
+  return text
+}
+
 export function CombatFeedbackStack({
   items,
 }: {
   items: readonly CombatFeedbackItem[]
 }) {
+  const { settings: { battleTheme } } = usePresentationSettings()
   if (items.length === 0) return null
   return (
     <div className="combat-feedback" aria-live="polite" aria-atomic="false">
@@ -37,7 +46,7 @@ export function CombatFeedbackStack({
           className={`combat-feedback__item combat-feedback__item--${item.kind}`}
           style={{ '--feedback-index': index } as CSSProperties}
         >
-          {item.text}
+          {battleTheme === 'astral' ? astralFeedback(item) : item.text}
         </span>
       ))}
     </div>

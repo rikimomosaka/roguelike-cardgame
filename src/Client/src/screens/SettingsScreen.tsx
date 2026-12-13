@@ -4,7 +4,7 @@ import { CornerBackButton } from '../components/CornerBackButton'
 import { useAccount } from '../context/AccountContext'
 import { useAudio } from '../audio'
 import { setSoundEnabled, useSoundEnabled } from '../audio/soundSwitch'
-import { usePresentationSettings, type MotionLevel, type UiScale } from '../presentation'
+import { usePresentationSettings, type BattleTheme, type MotionLevel, type UiScale } from '../presentation'
 import './SettingsScreen.css'
 
 type Props = {
@@ -184,7 +184,7 @@ function SettingsScreenInner({ onBack, embedded, onOpenDev }: InnerProps) {
       : saveStatus === 'saved'
         ? '保存済み'
         : saveStatus === 'error'
-          ? '保存に失敗しました'
+          ? settingsLoaded ? '音量の保存に失敗しました' : '音量の読み込みに失敗しました'
           : '未変更'
 
   const rootClass = embedded
@@ -221,7 +221,9 @@ function SettingsScreenInner({ onBack, embedded, onOpenDev }: InnerProps) {
               />
             )}
             {!settingsLoaded ? (
-              <p className="settings-screen__placeholder-inline">読み込み中…</p>
+              <p className="settings-screen__placeholder-inline">
+                {saveStatus === 'error' ? '音量を取得できませんでした。表示・演出設定は変更できます。' : '読み込み中…'}
+              </p>
             ) : (
               <>
                 <SliderRow
@@ -253,6 +255,16 @@ function SettingsScreenInner({ onBack, embedded, onOpenDev }: InnerProps) {
               <span>▸ PRESENTATION</span>
               <span className="settings-screen__section-title-sub">表示・演出設定</span>
             </div>
+            <ChoiceRow<BattleTheme>
+              label="戦闘UI"
+              ariaLabel="戦闘UI"
+              value={presentation.battleTheme}
+              options={[
+                { value: 'astral', label: '星環（高速）' },
+                { value: 'classic', label: '従来' },
+              ]}
+              onChange={battleTheme => updatePresentationSettings({ battleTheme })}
+            />
             <ChoiceRow<MotionLevel>
               label="MOTION"
               ariaLabel="モーション量"

@@ -479,6 +479,15 @@ describe('MapScreen: ルームのラン', () => {
     })
   })
 
+  it('戦闘中もホストの再接続を待つ残り時間が見える', () => {
+    const endsAt = new Date(Date.now() + 125_000).toISOString()
+    const snap = snapshot([member(0), member(1)], { hostGraceEndsAtUtc: endsAt })
+    snap.run.activeBattle = { encounterId: 'enc_w_jaw_worm', outcome: 'Pending', enemies: [] }
+    renderMap(snap)
+    expect(screen.getByTestId('battle-screen-stub')).toBeInTheDocument()
+    expect(screen.getByText(/ホストの接続を待っています（残り 2:0\d）/)).toBeInTheDocument()
+  })
+
   it('ホストが切れている間は、残り時間を出す', () => {
     const endsAt = new Date(Date.now() + 125_000).toISOString()
     renderMap(snapshot([member(0), member(1)], { hostGraceEndsAtUtc: endsAt }))

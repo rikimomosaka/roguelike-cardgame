@@ -1,9 +1,11 @@
 export const PRESENTATION_SETTINGS_STORAGE_KEY = 'roguelike-cardgame.presentation.v1'
 
 export type MotionLevel = 'full' | 'reduced' | 'off'
+export type BattleTheme = 'astral' | 'classic'
 export type UiScale = 90 | 100 | 110
 
 export type PresentationSettings = {
+  battleTheme: BattleTheme
   motionLevel: MotionLevel
   screenShake: boolean
   flashes: boolean
@@ -11,6 +13,7 @@ export type PresentationSettings = {
 }
 
 export const DEFAULT_PRESENTATION_SETTINGS: PresentationSettings = {
+  battleTheme: 'astral',
   motionLevel: 'full',
   screenShake: true,
   flashes: true,
@@ -27,6 +30,7 @@ export function sanitizePresentationSettings(value: unknown): PresentationSettin
 
   const candidate = value as Partial<PresentationSettings>
   return {
+    battleTheme: candidate.battleTheme === 'classic' ? 'classic' : DEFAULT_PRESENTATION_SETTINGS.battleTheme,
     motionLevel: motionLevels.includes(candidate.motionLevel as MotionLevel)
       ? candidate.motionLevel as MotionLevel
       : DEFAULT_PRESENTATION_SETTINGS.motionLevel,

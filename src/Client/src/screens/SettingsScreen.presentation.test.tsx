@@ -7,19 +7,22 @@ vi.mock('../context/AccountContext', () => ({
   useAccount: () => ({ accountId: 'presentation-test' }),
 }))
 
+const audioState = vi.hoisted(() => ({ settingsLoaded: true, saveStatus: 'idle' }))
+
 vi.mock('../audio', () => ({
   useAudio: () => ({
     settings: { master: 80, bgm: 70, se: 60, voice: 50 },
-    settingsLoaded: true,
+    ...audioState,
     updateSettings: vi.fn(),
     flushSettings: vi.fn(),
-    saveStatus: 'idle',
   }),
 }))
 
 describe('SettingsScreen presentation controls', () => {
   beforeEach(() => {
     window.localStorage.clear()
+    audioState.settingsLoaded = true
+    audioState.saveStatus = 'idle'
     vi.stubGlobal('matchMedia', vi.fn(() => ({
       matches: false,
       media: '(prefers-reduced-motion: reduce)',
@@ -30,6 +33,30 @@ describe('SettingsScreen presentation controls', () => {
       removeEventListener: vi.fn(),
       dispatchEvent: vi.fn(),
     } as MediaQueryList)))
+  })
+
+  it('音量の取得失敗と保存失敗を区別し、戦闘UIの選択を残す', () => {
+    audioState.settingsLoaded = false
+    audioState.saveStatus = 'error'
+    render(<PresentationProvider><SettingsScreen onBack={() => undefined} /></PresentationProvider>)
+    expect(screen.getByText(/音量の読み込みに失敗しました/)).toBeTruthy()
+    expect(screen.queryByText('読み込み中…')).toBeNull()
+    expect(screen.queryByText(/保存に失敗/)).toBeNull()
+    expect(screen.getByRole('group', { name: '戦闘UI' })).toBeTruthy()
+  })
+
+  it('remembers the battle theme and lets the player restore either layout', () => {
+    const settings = <PresentationProvider><SettingsScreen onBack={() => undefined} /></PresentationProvider>
+    const option = (name: string) => within(screen.getByRole('group', { name: '戦闘UI' }))
+      .getByRole('button', { name })
+    const view = render(settings)
+    expect(option('星環（高速）').getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(option('従来'))
+    view.unmount()
+    render(settings)
+    expect(option('従来').getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(option('星環（高速）'))
+    expect(option('星環（高速）').getAttribute('aria-pressed')).toBe('true')
   })
 
   it('updates shake, flash, motion, and UI scale without changing audio settings', () => {

@@ -626,14 +626,18 @@ test('moving a hand card does not replay the hand-entry draw animation later', a
     if (!cardBox || !tipBox) throw new Error('drag tooltip geometry was unavailable')
     const right = tipBox.x - (cardBox.x + cardBox.width)
     const left = cardBox.x - (tipBox.x + tipBox.width)
-    return { gap: Math.max(right, left), tipX: tipBox.x }
+    return { gap: Math.max(right, left), cardX: cardBox.x }
   }
   const first = await beside()
   expect(first.gap).toBeGreaterThanOrEqual(0)
   expect(first.gap).toBeLessThanOrEqual(16)
   await page.mouse.move(startX - 120, startY - 90, { steps: 4 })
-  await expect.poll(async () => (await beside()).tipX).toBeLessThan(first.tipX - 60)
-  expect((await beside()).gap).toBeLessThanOrEqual(16)
+  await expect.poll(async () => (await beside()).cardX).toBeLessThan(first.cardX - 60)
+  // 説明は、動いた先でもカードのすぐ横にある（置いて行かれると、すき間が大きくなる）。
+  // 右に入り切らない所では左へ回るので、説明そのものの左右の位置では比べない
+  // （戦闘UI「星環」は手札の並びが広く、右端のカードは画面の右端に近い）。
+  await expect.poll(async () => (await beside()).gap).toBeLessThanOrEqual(16)
+  expect((await beside()).gap).toBeGreaterThanOrEqual(0)
   if (process.env.PROBE_OUT) await page.screenshot({ path: process.env.PROBE_OUT + '/drag-tip.png' })
   await page.mouse.up()
   await expect(card).not.toHaveClass(/is-dragging/)
