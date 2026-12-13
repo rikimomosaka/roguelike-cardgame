@@ -196,6 +196,8 @@ roguelike-cardgame/
   キャラごとの専用ロジックは作らない（位相・残光・終撃・コンボ軽減・カースは、共通の評価で扱う）。
   山札の順番と本番の乱数は知らない前提（探索の入口は本番の乱数を受け取らない。ランダムな効果は 4 回の標本の平均。引いたら計画し直す）。
   上限は 1 回の計画 600 ノード・1 キャラ 1 ターン 2,400 ノード・計画の呼び出し 1 回 1,000 ms（`CpuSearchLimits`。味方が 3 体を超えると人数に合わせて減らす）。超えたら今までの貪欲法（`CpuCardPlayPolicy`）で残りを決める。
+  探索の不具合（想定外の例外・エンジンが受け付けない手）でも戦闘は止めず、貪欲法へ切り替えてサーバーのログに警告を出す（分類名 `RoguelikeCardGame.CpuSearch`。時間切れは情報として出る。
+  テストとシミュレーションでは握りつぶさずに失敗にする。全カード・全キャラ・全レリック・呼べる全ユニットを探索に通すテストが `CpuSearchContentSmokeTests`）。
   シミュレーションは `DOTNET_gcServer=1 RCG_SIM_OUT=<書き出し先> dotnet test tests/Core.Tests -c Release --filter StrikerBattleSimulation`（`RCG_SIM_CPU=greedy` で探索を使わない貪欲法と比べる。カード寄与の表は `RCG_SIM_CARDS_OUT`。前後の数字は仕様書の §12）、
   計算時間の実測は `RCG_CPU_BENCH_OUT=<書き出し先> dotnet test tests/Core.Tests -c Release --filter CpuSearchBenchmark`。
 - `docs/current-*.md` が現行仕様の正本。`proposed-*.md` は未承認・未実装の提案。
