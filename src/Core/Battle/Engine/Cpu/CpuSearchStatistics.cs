@@ -40,6 +40,9 @@ internal sealed class CpuSearchStatistics
     private long _greedyActions;
     private long _maxNodesInPlan;
     private long _maxNodesInEnemyPlan;
+    private long _targetPolishPlans;
+    private long _targetPolishVariants;
+    private long _targetReassignedPlans;
     private readonly long[] _fallbacks = new long[5];
 
     /// <summary>今の呼び出しの流れで集めている物（集めていなければ null）。</summary>
@@ -83,6 +86,15 @@ internal sealed class CpuSearchStatistics
     /// <summary>敵の 1 回の探索で作ったノードの最大。</summary>
     public long MaxNodesInEnemyPlan => Interlocked.Read(ref _maxNodesInEnemyPlan);
 
+    /// <summary>攻撃対象の仕上げ（対象を入れ替えて確かめる）が動いた探索の回数。</summary>
+    public long TargetPolishPlans => Interlocked.Read(ref _targetPolishPlans);
+
+    /// <summary>攻撃対象の仕上げで確かめた通りの数の合計。</summary>
+    public long TargetPolishVariants => Interlocked.Read(ref _targetPolishVariants);
+
+    /// <summary>攻撃対象の仕上げで見つけた（対象を入れ替えた）計画を選んだ探索の回数。</summary>
+    public long TargetReassignedPlans => Interlocked.Read(ref _targetReassignedPlans);
+
     /// <summary>貪欲法へ切り替えた回数（理由ごと）。</summary>
     public long Fallbacks(CpuSearchFallbackReason reason) => Interlocked.Read(ref _fallbacks[(int)reason]);
 
@@ -112,6 +124,13 @@ internal sealed class CpuSearchStatistics
         }
         if (plan.Truncated)
             Interlocked.Increment(ref _truncatedPlans);
+        if (plan.TargetVariantsTried > 0)
+        {
+            Interlocked.Increment(ref _targetPolishPlans);
+            Interlocked.Add(ref _targetPolishVariants, plan.TargetVariantsTried);
+        }
+        if (plan.TargetsReassigned)
+            Interlocked.Increment(ref _targetReassignedPlans);
 
         ref long max = ref (isEnemy ? ref _maxNodesInEnemyPlan : ref _maxNodesInPlan);
         long seen = Interlocked.Read(ref max);

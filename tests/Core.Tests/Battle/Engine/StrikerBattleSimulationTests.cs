@@ -80,18 +80,39 @@ public sealed class StrikerBattleSimulationTests
         return weights;
     }
 
+    /// <summary>
+    /// 環境変数 RCG_SIM_LIMITS があれば、探索の上限をその値に差し替える（上限を変えて比べる時用）。
+    /// 書き方は RCG_SIM_WEIGHTS と同じ。名前は <see cref="CpuSearchLimits"/> の項目名（例: MaxNodesPerPlan=1200,MaxTargetVariants=0）。
+    /// </summary>
+    private static CpuSearchLimits ParseLimits(CpuSearchLimits limits, string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return limits;
+        var result = limits with { };
+        foreach (string pair in text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            string[] parts = pair.Split('=', 2);
+            var property = typeof(CpuSearchLimits).GetProperty(parts[0])
+                ?? throw new InvalidOperationException($"RCG_SIM_LIMITS: '{parts[0]}' という上限はありません。");
+            property.SetValue(result, int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture));
+        }
+        return result;
+    }
+
     /// <summary>探索 CPU の計測を、表の隣（同じ名前 + .stats.txt）へ書く。</summary>
     private static void WriteStatistics(string tablePath, CpuSearchStatistics statistics, TimeSpan elapsed, int battles)
     {
         var text = new StringBuilder();
         text.AppendLine($"cpu={CpuMode}; battles={battles}; elapsed={elapsed.TotalSeconds:0.0}s; " +
-            $"weights={Environment.GetEnvironmentVariable("RCG_SIM_WEIGHTS") ?? "default"}");
+            $"weights={Environment.GetEnvironmentVariable("RCG_SIM_WEIGHTS") ?? "default"}; " +
+            $"limits={Environment.GetEnvironmentVariable("RCG_SIM_LIMITS") ?? "default"}");
         text.AppendLine($"ally: plans={statistics.AllyPlans}; nodes={statistics.AllyNodes}; " +
             $"nodes/plan={(statistics.AllyPlans == 0 ? 0 : (double)statistics.AllyNodes / statistics.AllyPlans):0.0}");
         text.AppendLine($"enemy: plans={statistics.EnemyPlans}; nodes={statistics.EnemyNodes}; " +
             $"nodes/plan={(statistics.EnemyPlans == 0 ? 0 : (double)statistics.EnemyNodes / statistics.EnemyPlans):0.0}");
         text.AppendLine($"max nodes in one plan: ally={statistics.MaxNodesInPlan}; enemy={statistics.MaxNodesInEnemyPlan}; " +
             $"truncated plans={statistics.TruncatedPlans}");
+        text.AppendLine($"target polish: plans={statistics.TargetPolishPlans}; variants={statistics.TargetPolishVariants}; " +
+            $"reassigned plans={statistics.TargetReassignedPlans}");
         text.AppendLine($"actions: search={statistics.SearchActions}; greedy={statistics.GreedyActions}");
         text.AppendLine("fallbacks: " + string.Join("; ", Enum.GetValues<CpuSearchFallbackReason>()
             .Select(reason => $"{reason}={statistics.Fallbacks(reason)}")));
@@ -102,8 +123,9 @@ public sealed class StrikerBattleSimulationTests
     }
 
     /// <summary>シミュレーションでは時間の上限を外す（機械の速さ・並列の数で結果が変わらないように。ノードの上限は本番と同じ）。</summary>
-    private static readonly CpuSearchLimits SimulationLimits =
-        CpuSearchLimits.Default with { MaxMillisecondsPerCall = 0, ThrowOnSearchError = true };
+    private static readonly CpuSearchLimits SimulationLimits = ParseLimits(
+        CpuSearchLimits.Default with { MaxMillisecondsPerCall = 0, ThrowOnSearchError = true },
+        Environment.GetEnvironmentVariable("RCG_SIM_LIMITS"));
 
     private static IEnumerable<string> FirstActEncounters() =>
         Catalog.Encounters.Keys

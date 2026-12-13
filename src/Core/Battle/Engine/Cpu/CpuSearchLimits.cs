@@ -22,6 +22,10 @@ namespace RoguelikeCardGame.Core.Battle.Engine;
 /// ランダムな効果がある時に、別々の乱数で読み直して平均する回数（最初の乱数は標本どうしで均等にずらすので、
 /// 4 回なら 50%・25% の効果はちょうど期待値になる）。
 /// </param>
+/// <param name="MaxTargetVariants">
+/// 攻撃対象の仕上げ（上限に当たって読み切れなかった探索が、決めた手順の対象を入れ替えて確かめる）で読む通りの数の上限。
+/// 1 通り = 1 ノードで、<paramref name="MaxNodesPerPlan"/> の中から取っておく（その 1/8 まで。相手が 1 体の時は取らない）。0 なら仕上げをしない。
+/// </param>
 /// <param name="ThrowOnSearchError">
 /// 探索の中で想定外の例外が出た時に、そのまま投げるか。false（既定）なら握りつぶして貪欲法へ切り替える（戦闘を止めない）。
 /// テストでは true にして、不具合を見逃さない。
@@ -33,6 +37,7 @@ public sealed record CpuSearchLimits(
     int MaxNodesPerTurn = 2400,
     int MaxMillisecondsPerCall = 1000,
     int RandomSampleCount = 4,
+    int MaxTargetVariants = 24,
     bool ThrowOnSearchError = false)
 {
     public static CpuSearchLimits Default { get; } = new();

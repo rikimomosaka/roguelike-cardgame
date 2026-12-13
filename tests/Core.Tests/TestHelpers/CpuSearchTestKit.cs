@@ -124,6 +124,88 @@ internal static class CpuSearchTestKit
         return EnemyCardPlanner.StartTurnAndPlan(state, QuietRng(), catalog).Item1;
     }
 
+    // ------------------------------------------------------------------
+    // 本物のキャラクターとカードで確かめる時用
+    // ------------------------------------------------------------------
+
+    private static readonly System.Lazy<DataCatalog> Embedded = new(EmbeddedDataLoader.LoadCatalog);
+
+    /// <summary>
+    /// ゲームのデータ（本物のカード・キャラクター）に、テスト用の敵 1 種類と、その敵が使うカードを足したカタログ。
+    /// 敵の予告だけはテストで決めたいので、敵は <see cref="Catalog"/> と同じ作り物を使う。
+    /// </summary>
+    public static DataCatalog GameCatalog(params CardDefinition[] enemyCards)
+    {
+        var real = Embedded.Value;
+        var small = Catalog(System.Array.Empty<CardDefinition>(), enemyCards);
+        var cards = real.Cards.Values.Concat(small.Cards.Values)
+            .GroupBy(card => card.Id).ToDictionary(group => group.Key, group => group.First());
+        var enemies = real.Enemies.Values.Append(small.Enemies[EnemyId])
+            .GroupBy(enemy => enemy.Id).ToDictionary(group => group.Key, group => group.First());
+        return new DataCatalog(
+            cards, real.Relics, real.Potions, enemies, real.Encounters, real.RewardTables,
+            real.Characters, real.Events, real.MerchantPrices, real.ActStartRelicPools, real.Units,
+            real.UnknownConfig);
+    }
+
+    /// <summary>
+    /// 本物のキャラクター 1 人（CPU が動かす。特性・戦技・奥義・攻撃力・守備力はデータどおり）と、テスト用の敵の戦闘を作る。
+    /// 手札・山札・捨札・除外はカードの ID で決める（強化済みは ID の後ろに "+"）。
+    /// </summary>
+    public static BattleState NewCharacterBattle(
+        DataCatalog catalog,
+        string characterId,
+        string[] hand,
+        string[]? drawPile = null,
+        string[]? discardPile = null,
+        string[]? exhaustPile = null,
+        int? energy = null,
+        int gauge = 0,
+        ActorPhase phase = ActorPhase.None,
+        int? heroHp = null,
+        params EnemySpec[] enemies)
+    {
+        var character = catalog.Characters[characterId];
+        var state = NewBattle(
+            catalog,
+            hand: System.Array.Empty<string>(),
+            energy: energy ?? character.EnergyPerTurn,
+            heroHp: heroHp ?? character.MaxHp,
+            heroMaxHp: character.MaxHp,
+            enemies: enemies);
+
+        var hero = state.Allies[0] with
+        {
+            OwnerPlayerSlot = 0,
+            OwnerActorInstanceId = state.Allies[0].InstanceId,
+            CharacterId = characterId,
+            AttackPower = character.Attack,
+            DefensePower = character.Defense,
+            Phase = phase,
+            TraitPassives = (character.Trait?.EffectivePassives ?? System.Array.Empty<CardEffect>())
+                .ToImmutableArray(),
+        };
+        state = state with { Allies = state.Allies.SetItem(0, hero) };
+        BattleParticipantAccess.TryGet(state, Hero, out var participant);
+        return BattleParticipantAccess.Replace(state, participant with
+        {
+            CharacterId = characterId,
+            EnergyPerTurn = character.EnergyPerTurn,
+            DrawPerTurn = character.DrawPerTurn,
+            ComboGauge = gauge,
+            Hand = GameCards("hand", hand),
+            DrawPile = GameCards("draw", drawPile ?? System.Array.Empty<string>()),
+            DiscardPile = GameCards("discard", discardPile ?? System.Array.Empty<string>()),
+            ExhaustPile = GameCards("exhaust", exhaustPile ?? System.Array.Empty<string>()),
+        });
+    }
+
+    private static ImmutableArray<BattleCardInstance> GameCards(string prefix, string[] ids) =>
+        ids.Select((id, index) => id.EndsWith('+')
+                ? new BattleCardInstance($"{prefix}_{index}_{id[..^1]}", id[..^1], true, null)
+                : new BattleCardInstance($"{prefix}_{index}_{id}", id, false, null))
+            .ToImmutableArray();
+
     public static ImmutableArray<BattleCardInstance> Cards(string prefix, string[] ids) =>
         ids.Select((id, index) => new BattleCardInstance($"{prefix}_{index}_{id}", id, false, null))
             .ToImmutableArray();

@@ -76,6 +76,19 @@ internal static class CpuStatusValues
         return 0;
     }
 
+    /// <summary>
+    /// HP が減っているほど効くバフ（復活・再生）は、持っている本人の HP で価値を変える（表の値は HP が半分の時）。
+    /// 復活: 満タンで 0.4 倍・残りわずかで 1.6 倍。再生: 満タンで 0.25 倍（回復する先が無い）・半分以下で 1 倍。
+    /// 味方 1 体に付ける時に、倒れそうな味方を選ぶための差（誰が持っても同じ値だと、いつも自分に付ける）。
+    /// </summary>
+    private static double NeedRate(string statusId, CombatActor holder)
+    {
+        bool revive = statusId == BattleStatusIds.Revive;
+        if (!revive && statusId != BattleStatusIds.Regeneration) return 1.0;
+        double missing = 1.0 - Math.Clamp(holder.CurrentHp / (double)Math.Max(1, holder.MaxHp), 0.0, 1.0);
+        return revive ? 0.4 + 1.2 * missing : Math.Min(1.0, 0.25 + 1.5 * missing);
+    }
+
     /// <summary>そのキャラが今持っている状態異常の合計の価値（本人から見た値）。</summary>
     public static double TotalForHolder(CombatActor actor)
     {
@@ -83,7 +96,8 @@ internal static class CpuStatusValues
         foreach (var status in actor.Statuses)
         {
             if (status.Value <= 0) continue;
-            total += PerStackForHolder(status.Key) * Math.Min(status.Value, MaxCountedStacks);
+            total += PerStackForHolder(status.Key) * Math.Min(status.Value, MaxCountedStacks)
+                * NeedRate(status.Key, actor);
         }
         // 執行で上がっている攻勢は「執行」の方で数えるので、二重に数えない。
         if (actor.ExecutionStrengthBonus > 0)
@@ -178,8 +192,11 @@ internal static class CpuCardWorth
 
         if (BattleCardCostCalculator.GetOriginalCost(card, definition) is null)
             return Math.Min(worth, 0) - DeadCardPenalty + heldPenalty;
+        // カース・状態異常カード: 持っているだけの損は「使い道の無い 1 枚」まで。使った時の害（自傷・自分への弱体）は、
+        // 使わなければ受けないので、持っている損には数えない（数えると、使えないカースより「使えるカース」の方が悪いことになり、
+        // HP を払ってでも除外したがる）。使った時の害は、探索が実際に使った先の状態で見る。
         if (definition.CardType is CardType.Curse or CardType.Status)
-            return Math.Min(worth, PerEnergy * 0.5) - DeadCardPenalty + heldPenalty;
+            return Math.Clamp(worth, 0, PerEnergy * 0.5) - DeadCardPenalty + heldPenalty;
         return worth + heldPenalty;
     }
 

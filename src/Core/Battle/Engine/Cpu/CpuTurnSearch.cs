@@ -45,6 +45,8 @@ internal sealed record CpuPlannedStep(
 /// </param>
 /// <param name="HadLegalAction">計画を始めた時に、使えるカード・戦技が 1 つでもあった。</param>
 /// <param name="Truncated">ノード・時間の上限に当たって、全部の順番は読み切れなかった（読めた範囲の最善を返している）。</param>
+/// <param name="TargetVariantsTried">攻撃対象の仕上げで、対象を入れ替えて確かめた通りの数。</param>
+/// <param name="TargetsReassigned">攻撃対象の仕上げで見つけた（対象を入れ替えた）計画を選んだ。</param>
 internal sealed record CpuTurnPlan(
     ImmutableArray<CpuPlannedStep> Steps,
     double Value,
@@ -54,7 +56,9 @@ internal sealed record CpuTurnPlan(
     bool MayContinue,
     int SampleCount,
     bool HadLegalAction,
-    bool Truncated = false);
+    bool Truncated = false,
+    int TargetVariantsTried = 0,
+    bool TargetsReassigned = false);
 
 /// <summary>
 /// CPU のターン内探索（2026-12-13〜。docs/current-cpu-card-play-policy.md）。
@@ -83,6 +87,9 @@ internal sealed class CpuTurnSearch
     /// <summary>木を広げるのに使えるノードの数（全体の上限から、仕上げの分を引いた数）。</summary>
     private readonly int _nodeCap;
 
+    /// <summary>貪欲法の続きを本物のノードにする所までで使えるノードの数（全体の上限から、攻撃対象の仕上げの分を引いた数）。</summary>
+    private readonly int _diveCap;
+
     /// <summary>この計画で数えてよいノードの上限（仕上げの分を含む）。</summary>
     private readonly int _totalCap;
     private readonly Func<bool>? _timeUp;
@@ -91,6 +98,12 @@ internal sealed class CpuTurnSearch
     private readonly ulong _seed;
     private int _nodes;
     private bool _budgetHit;
+
+    /// <summary>攻撃対象の仕上げの最中（この間に作ったノードに印を付ける）。</summary>
+    private bool _polishing;
+
+    /// <summary>攻撃対象の仕上げで、対象を入れ替えて確かめた通りの数。</summary>
+    private int _polishTried;
 
     private CpuTurnSearch(
         BattleState root,
@@ -113,8 +126,14 @@ internal sealed class CpuTurnSearch
         _priorities = priorities;
         _cardsAllowed = cardsAllowed;
         _totalCap = Math.Max(0, Math.Min(limits.MaxNodesPerPlan, nodeBudget));
-        // 仕上げ（貪欲法の続きを本物のノードにする。1 手 = 1 ノード）に使う分を、最初から取っておく。
-        _nodeCap = _totalCap - (isEnemy ? 0 : Math.Min(MaxDiveSteps, _totalCap / 4));
+        // 仕上げに使う分を、最初から取っておく（上限に当たらずに読み切れた探索では、どちらも使わない）:
+        //   攻撃対象の入れ替え（1 通り = 1 ノード）。生きている相手が 2 体以上いる時だけ。
+        //   貪欲法の続きを本物のノードにする分（1 手 = 1 ノード）。
+        int polishReserve = isEnemy || root.Enemies.Count(enemy => enemy.IsAlive) < 2
+            ? 0
+            : Math.Min(Math.Max(0, limits.MaxTargetVariants), _totalCap / 8);
+        _diveCap = _totalCap - polishReserve;
+        _nodeCap = _diveCap - (isEnemy ? 0 : Math.Min(MaxDiveSteps, _diveCap / 4));
         _timeUp = timeUp;
         _seed = CpuSearchRng.Mix(rootFingerprint, 0xC0FFEEUL);
         _context = CpuEvaluationContext.Create(
@@ -282,6 +301,12 @@ internal sealed class CpuTurnSearch
 
         /// <summary>次に作る子の番号（貪欲法に近い順の並び・乱数の種に使う）。</summary>
         public int NextChildRank;
+
+        /// <summary>まだ点を付けていない（攻撃対象の仕上げの途中のノード。点を付けるのは、手順の終わりの 1 つだけ）。</summary>
+        public bool Unscored;
+
+        /// <summary>攻撃対象の仕上げで作った。</summary>
+        public bool FromPolish;
     }
 
     private readonly record struct CandidateAction(
@@ -363,7 +388,10 @@ internal sealed class CpuTurnSearch
         int rootChildren = root.Children?.Count ?? 0;
         bool depthOneComplete = root.Children is not null && root.ChildrenComplete;
         if (depthOneComplete || !_budgetHit)
+        {
             MaterializeBestDive(root, rootPending);
+            PolishTargets(root, rootPending);
+        }
         var bestByRoot = new Dictionary<int, Node>();
         foreach (var node in _all)
         {
@@ -437,8 +465,12 @@ internal sealed class CpuTurnSearch
 
         var best = candidates[bestIndex];
         var steps = new List<CpuPlannedStep>();
+        bool reassigned = false;
         for (var node = best; node.Parent is not null; node = node.Parent)
+        {
             steps.Add(node.Step!);
+            reassigned |= node.FromPolish;
+        }
         steps.Reverse();
         return new CpuTurnPlan(
             steps.ToImmutableArray(),
@@ -450,7 +482,9 @@ internal sealed class CpuTurnSearch
             MayContinue: steps.Count > 0 && (truncated || best.Depth >= _limits.MaxDepth),
             SampleCount: samples,
             hadLegalAction,
-            truncated);
+            truncated,
+            _polishTried,
+            reassigned);
     }
 
     /// <summary>味方の子を 1 つ作る時に数えるノードの最大（点を付ける先読み 1 + 貪欲法の続きの先読み 最大 2）。</summary>
@@ -709,6 +743,7 @@ internal sealed class CpuTurnSearch
 
     /// <returns>作った子（同じ状態のノードがもうあれば、それ）。この親の子として使えない時は null。</returns>
     /// <param name="dive">貪欲法の続きの点も付ける（仕上げで作るノードには要らない）。</param>
+    /// <param name="score">ここで終えた時の点を付ける（付けないノードは、ノードの数に数えず、候補にもしない）。</param>
     private Node? AddChild(
         Node parent,
         CandidateAction action,
@@ -716,9 +751,10 @@ internal sealed class CpuTurnSearch
         bool usedRandom,
         ImmutableArray<ImmutableArray<string>> selections,
         int rank,
-        bool dive = true)
+        bool dive = true,
+        bool score = true)
     {
-        _nodes++;
+        if (score) _nodes++;
         ulong fingerprint = CpuStateFingerprint.Compute(state);
         var unknown = UnknownAfter(parent.State, parent.Unknown, state, selections, out int newlyDrawn);
         var participant = _context.FindParticipant(state);
@@ -783,6 +819,7 @@ internal sealed class CpuTurnSearch
             UsedRandom = parent.UsedRandom || usedRandom,
             Bonus = bonus,
             Step = step,
+            FromPolish = _polishing,
         };
         _seen[key] = child;
 
@@ -794,13 +831,20 @@ internal sealed class CpuTurnSearch
             child.StopValue = CpuStateEvaluator.Evaluate(state, _context) + child.Bonus;
             child.RankValue = child.StopValue;
         }
-        else
+        else if (score)
         {
             Score(child, sample: 0);
             if (dive) RankWithDive(child);
         }
+        else
+        {
+            child.Unscored = true;
+            child.StopValue = double.NegativeInfinity;
+            child.RankValue = double.NegativeInfinity;
+        }
         parent.Children!.Add(child);
-        _all.Add(child);
+        if (!child.Unscored)
+            _all.Add(child);
         return child;
     }
 
@@ -1004,7 +1048,7 @@ internal sealed class CpuTurnSearch
         if (best is null) return;
 
         var current = best;
-        for (int i = 0; i < MaxDiveSteps && !current.Terminal && _nodes < _totalCap; i++)
+        for (int i = 0; i < MaxDiveSteps && !current.Terminal && _nodes < _diveCap; i++)
         {
             if (!TryPickDiveAction(current, out var action)) break;
             var child = AddSingleChild(current, action);
@@ -1013,8 +1057,15 @@ internal sealed class CpuTurnSearch
         }
     }
 
-    /// <summary>1 つの手だけを子にする（選択待ちは 1 つ目の候補で答える）。乱数の種は、ふつうに広げた時と同じ。</summary>
-    private Node? AddSingleChild(Node node, CandidateAction action)
+    /// <summary>
+    /// 1 つの手だけを子にする。選択待ちは、決めてある答え（plannedSelections。出た順）が使えればそれで、無ければ 1 つ目の候補で答える。
+    /// 乱数の種は、ふつうに広げた時と同じ。
+    /// </summary>
+    private Node? AddSingleChild(
+        Node node,
+        CandidateAction action,
+        ImmutableArray<ImmutableArray<string>> plannedSelections = default,
+        bool score = true)
     {
         node.Children ??= new List<Node>();
         ulong actionSeed = CpuSearchRng.Mix(
@@ -1037,25 +1088,291 @@ internal sealed class CpuTurnSearch
         {
             var participant = _context.FindParticipant(next);
             if (_isEnemy || participant?.PendingCardPlay is not { } pending) break;
-            var unknown = UnknownAfter(node.State, node.Unknown, next, selections, out _);
-            var options = BuildChoiceOptions(participant, pending, unknown, _context, maxOptions: 1);
-            if (options.Count == 0) return null;
+            ImmutableArray<string> selection = default;
+            if (!plannedSelections.IsDefault
+                && guard < plannedSelections.Length
+                && IsValidSelection(pending, plannedSelections[guard]))
+                selection = plannedSelections[guard];
+            if (selection.IsDefault)
+            {
+                var unknown = UnknownAfter(node.State, node.Unknown, next, selections, out _);
+                var options = BuildChoiceOptions(participant, pending, unknown, _context, maxOptions: 1);
+                if (options.Count == 0) return null;
+                selection = options[0];
+            }
             ulong optionSeed = CpuSearchRng.Mix(choiceSeed, 0xC0UL);
             var optionRng = new CpuSearchRng(optionSeed);
             try
             {
                 next = BattleEngine.ResolveCardChoice(
-                    next, _participantId, options[0], optionRng, _catalog).Item1;
+                    next, _participantId, selection, optionRng, _catalog).Item1;
             }
             catch (InvalidOperationException)
             {
                 return null;
             }
             consumed += optionRng.Consumed;
-            selections = selections.Add(options[0]);
+            selections = selections.Add(selection);
             choiceSeed = CpuSearchRng.Mix(optionSeed, 0x1000UL);
         }
-        return AddChild(node, action, next, consumed > 0, selections, node.NextChildRank++, dive: false);
+        return AddChild(
+            node, action, next, consumed > 0, selections, node.NextChildRank++, dive: false, score: score);
+    }
+
+    // ------------------------------------------------------------------
+    // 攻撃対象の仕上げ
+    // ------------------------------------------------------------------
+
+    /// <summary>入れ替えて良くなった時に、その計画からもう一度入れ替えを試す回数の上限。</summary>
+    private const int MaxPolishRounds = 3;
+
+    /// <summary>対象の入れ替え 1 通り。Second が −1 なら、First 番目の手の対象を変えるだけ。</summary>
+    private readonly record struct TargetVariant(int First, string FirstTargetId, int Second, string SecondTargetId);
+
+    /// <summary>
+    /// 攻撃対象の仕上げ: 探索が上限に当たって途中までしか読めなかった時に、今いちばん良い計画の「相手 1 体を狙う手」の対象を
+    /// 入れ替えた計画を確かめる（1 手だけ別の相手へ移す・2 手の対象を交換する）。良くなった計画は、ほかの候補と同じに扱う。
+    /// 幅を広げる 2 回目（対象の 2 番目の候補を読む回）まで届かなかった探索は、カードごとに「その時点で一番良さそうな相手」
+    /// しか見ていないので、同じ相手へ攻撃を重ねて余らせる・あと少しで倒せる相手を残す、という取りこぼしが出る。それを拾う。
+    /// 読み切れた探索は、対象の組み合わせも全部見ているので、何もしない。
+    /// </summary>
+    private void PolishTargets(Node root, bool rootPending)
+    {
+        if (_isEnemy || !_budgetHit || _diveCap >= _totalCap) return;
+        _polishing = true;
+        try
+        {
+            for (int round = 0; round < MaxPolishRounds; round++)
+            {
+                Node? best = rootPending ? null : root;
+                foreach (var node in _all)
+                {
+                    if (best is null || IsBetter(node, best))
+                        best = node;
+                }
+                if (best is null || best.Parent is null || best.Terminal || best.PreviewedOpponents.IsDefault)
+                    return;
+
+                // path[0] = 根、path[i + 1] = i 番目の手の後。
+                var path = new List<Node>();
+                for (var node = best; node is not null; node = node.Parent)
+                    path.Add(node);
+                path.Reverse();
+
+                bool improved = false;
+                foreach (var variant in TargetVariants(path))
+                {
+                    if (_nodes >= _totalCap || (_timeUp is not null && _timeUp())) return;
+                    var end = FollowVariant(path, variant);
+                    if (end is not null && IsBetter(end, best))
+                        improved = true;
+                }
+                if (!improved) return;
+            }
+        }
+        finally
+        {
+            _polishing = false;
+        }
+    }
+
+    /// <summary>
+    /// 入れ替えの候補を、効きそうな順に並べる（相手の残り HP は、この計画を最後まで解決した後の値）:
+    ///   1. 計画の終わりに倒れている相手を狙った手を、まだ残る相手へ移す（余らせた分を回す。残り HP の少ない相手から）
+    ///   2. 2 手の対象を交換する（大きい攻撃を HP の多い相手へ）
+    ///   3. 残る相手を狙った手を、別の残る相手へ移す（攻撃を 1 体へ集めて倒し切る）
+    /// </summary>
+    private List<TargetVariant> TargetVariants(List<Node> path)
+    {
+        var best = path[^1];
+        var targeted = new List<(int Step, string TargetId, bool TargetFalls)>();
+        for (int i = 0; i + 1 < path.Count; i++)
+        {
+            var step = path[i + 1].Step!;
+            var enemies = path[i].State.Enemies;
+            if (step.Kind != CpuPlannedStepKind.Card
+                || step.TargetEnemyIndex is not { } index
+                || index < 0
+                || index >= enemies.Length
+                || !SelectsEnemy(path[i], step))
+                continue;
+            targeted.Add((i, enemies[index].InstanceId, HpAfterQueuedAttacks(best, enemies[index]) <= 0));
+        }
+        var ranked = new List<(int Group, int Rank, int Step, TargetVariant Variant)>();
+        if (targeted.Count == 0) return new List<TargetVariant>();
+
+        var remaining = new List<(string Id, int HpLeft, int Index)>();
+        var rootEnemies = path[0].State.Enemies;
+        for (int index = 0; index < rootEnemies.Length; index++)
+        {
+            if (!rootEnemies[index].IsAlive) continue;
+            int hpLeft = HpAfterQueuedAttacks(best, rootEnemies[index]);
+            if (hpLeft > 0)
+                remaining.Add((rootEnemies[index].InstanceId, hpLeft, index));
+        }
+        remaining.Sort((left, right) =>
+        {
+            int order = left.HpLeft.CompareTo(right.HpLeft);
+            return order != 0 ? order : left.Index.CompareTo(right.Index);
+        });
+
+        foreach (var (step, targetId, targetFalls) in targeted)
+        {
+            for (int rank = 0; rank < remaining.Count; rank++)
+            {
+                if (remaining[rank].Id == targetId) continue;
+                ranked.Add((
+                    targetFalls ? 0 : 2, rank, step,
+                    new TargetVariant(step, remaining[rank].Id, -1, string.Empty)));
+            }
+        }
+        for (int a = 0; a < targeted.Count; a++)
+        {
+            for (int b = a + 1; b < targeted.Count; b++)
+            {
+                if (targeted[a].TargetId == targeted[b].TargetId) continue;
+                ranked.Add((
+                    1, 0, targeted[a].Step,
+                    new TargetVariant(targeted[a].Step, targeted[b].TargetId, targeted[b].Step, targeted[a].TargetId)));
+            }
+        }
+        return ranked
+            .Select((entry, order) => (entry, order))
+            .OrderBy(item => item.entry.Group)
+            .ThenBy(item => item.entry.Rank)
+            .ThenBy(item => item.entry.Step)
+            .ThenBy(item => item.order)
+            .Select(item => item.entry.Variant)
+            .ToList();
+    }
+
+    /// <summary>その手のカードが、相手 1 体を選ぶ効果を持っているか。</summary>
+    private bool SelectsEnemy(Node before, CpuPlannedStep step)
+    {
+        if (!_catalog.TryGetCard(step.CardDefinitionId, out var definition)) return false;
+        var participant = _context.FindParticipant(before.State);
+        var card = participant is null ? null : FindCard(participant, step.CardInstanceId);
+        var effects = card is { IsUpgraded: true } && definition.UpgradedEffects is not null
+            ? definition.UpgradedEffects
+            : definition.Effects;
+        foreach (var effect in effects)
+        {
+            if (effect.Scope == EffectScope.Single && (effect.Action == "attack" || effect.Side == EffectSide.Enemy))
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// 対象を入れ替えた手順を、根からたどって本物のノードにする（もう在るノードは使い回す）。
+    /// 点を付けるのは手順の終わりだけ（途中のノードは、候補にもノードの数にも入れない）。
+    /// </summary>
+    /// <returns>手順の終わりのノード。途中の手が使えなくなったら null。</returns>
+    private Node? FollowVariant(List<Node> path, TargetVariant variant)
+    {
+        var node = path[variant.First];
+        for (int i = variant.First; i + 1 < path.Count; i++)
+        {
+            var step = path[i + 1].Step!;
+            int? target = step.TargetEnemyIndex;
+            string? wanted = i == variant.First ? variant.FirstTargetId
+                : i == variant.Second ? variant.SecondTargetId
+                : null;
+            if (wanted is not null)
+            {
+                target = null;
+                var enemies = node.State.Enemies;
+                for (int index = 0; index < enemies.Length; index++)
+                {
+                    if (enemies[index].IsAlive && enemies[index].InstanceId == wanted)
+                    {
+                        target = index;
+                        break;
+                    }
+                }
+                if (target is null) return null;
+            }
+
+            var next = StepChild(node, step, target);
+            if (next is null) return null;
+            node = next;
+            // 途中で勝敗が付いたら、そこまでの手順が 1 つの計画になる。
+            if (node.Terminal) return node;
+        }
+
+        if (node.Unscored)
+        {
+            _nodes++;
+            _polishTried++;
+            node.Unscored = false;
+            Score(node, sample: 0);
+            _all.Add(node);
+        }
+        return node;
+    }
+
+    /// <summary>node から「step と同じ手を、対象だけ targetEnemyIndex にして」進んだ子（無ければ作る。点は付けない）。</summary>
+    private Node? StepChild(Node node, CpuPlannedStep step, int? targetEnemyIndex)
+    {
+        if (node.Terminal) return null;
+        if (node.Children is not null)
+        {
+            foreach (var child in node.Children)
+            {
+                // 別の順番から着いたノード（親が違う）は、どの手で着いたかを覚えていないので、ここでは使わない
+                // （下で同じ手を進めれば、同じ状態として見つかる）。
+                if (!ReferenceEquals(child.Parent, node) || child.Step is not { } taken) continue;
+                if (taken.Kind == step.Kind
+                    && taken.CardInstanceId == step.CardInstanceId
+                    && taken.SkillId == step.SkillId
+                    && taken.TargetEnemyIndex == targetEnemyIndex
+                    && taken.TargetAllyIndex == step.TargetAllyIndex
+                    && SameSelections(taken.ChoiceSelections, step.ChoiceSelections))
+                    return child;
+            }
+        }
+
+        var participant = _context.FindParticipant(node.State);
+        if (participant is null || participant.PendingCardPlay is not null) return null;
+        CandidateAction action;
+        if (step.Kind == CpuPlannedStepKind.Card)
+        {
+            int handIndex = -1;
+            for (int i = 0; i < participant.Hand.Length; i++)
+            {
+                if (participant.Hand[i].InstanceId == step.CardInstanceId)
+                {
+                    handIndex = i;
+                    break;
+                }
+            }
+            if (handIndex < 0) return null;
+            action = new CandidateAction(
+                CpuPlannedStepKind.Card, handIndex, step.CardInstanceId, step.CardDefinitionId,
+                targetEnemyIndex, step.TargetAllyIndex, null);
+        }
+        else if (step.Kind == CpuPlannedStepKind.Skill)
+        {
+            action = new CandidateAction(
+                CpuPlannedStepKind.Skill, -1, string.Empty, string.Empty, null, null, step.SkillId);
+        }
+        else
+        {
+            return null;
+        }
+        return AddSingleChild(node, action, step.ChoiceSelections, score: false);
+    }
+
+    private static bool SameSelections(
+        ImmutableArray<ImmutableArray<string>> left, ImmutableArray<ImmutableArray<string>> right)
+    {
+        if (left.IsDefault || right.IsDefault) return left.IsDefaultOrEmpty && right.IsDefaultOrEmpty;
+        if (left.Length != right.Length) return false;
+        for (int i = 0; i < left.Length; i++)
+        {
+            if (!left[i].SequenceEqual(right[i], StringComparer.Ordinal)) return false;
+        }
+        return true;
     }
 
     /// <summary>
@@ -1632,17 +1949,50 @@ internal sealed class CpuTurnSearch
         return 0;
     }
 
-    /// <summary>味方 1 体を選ぶ効果の対象の候補（生きている味方。自分 → 前の枠の順）。</summary>
-    private static List<int?> AllyTargets(BattleState projected, int actorIndex)
+    /// <summary>味方 1 体を選ぶ効果 1 つの、対象の候補の上限。</summary>
+    private const int MaxAllyTargets = 5;
+
+    /// <summary>
+    /// 味方 1 体を選ぶ効果（回復・ブロック・バフ）の対象の候補（生きている味方。最大 <see cref="MaxAllyTargets"/> 体）。
+    /// 自分 → いちばん前の枠の味方（敵の単体攻撃が当たる相手）→ 残りは助けが要る順（減っている HP の割合 × 重み。
+    /// 主人公 1・召喚ユニットは <see cref="CpuEvaluationWeights.SummonWeight"/>。同じなら主人公 → 前の枠）。
+    /// 探索はこの候補それぞれを実際に進めて比べるので、ここで決めるのは「誰を候補に入れるか」と、同点の時の順だけ。
+    /// 枠の順に取ると、人数が多い時（主人公 4 人 + 召喚 4 体）に、後ろの枠の倒れそうな味方が候補から漏れる。
+    /// </summary>
+    private List<int?> AllyTargets(BattleState projected, int actorIndex)
     {
         var result = new List<int?> { actorIndex };
-        foreach (var entry in projected.Allies
-                     .Select((ally, index) => (ally, index))
-                     .Where(entry => entry.ally.IsAlive && entry.index != actorIndex)
-                     .OrderBy(entry => entry.ally.SlotIndex))
+        var others = new List<(int Index, double Need, bool Hero, int Slot)>();
+        int frontIndex = -1;
+        int frontSlot = int.MaxValue;
+        for (int index = 0; index < projected.Allies.Length; index++)
         {
-            if (result.Count >= 5) break;
-            result.Add(entry.index);
+            var ally = projected.Allies[index];
+            if (!ally.IsAlive) continue;
+            if (ally.SlotIndex < frontSlot)
+            {
+                frontSlot = ally.SlotIndex;
+                frontIndex = index;
+            }
+            if (index == actorIndex) continue;
+            bool hero = BattleCpuPlanningCoordinator.IsHeroActor(ally);
+            double missing = 1.0 - Math.Clamp(ally.CurrentHp / (double)Math.Max(1, ally.MaxHp), 0.0, 1.0);
+            others.Add((index, (hero ? 1.0 : _context.Weights.SummonWeight) * missing, hero, ally.SlotIndex));
+        }
+        if (frontIndex >= 0 && frontIndex != actorIndex)
+            result.Add(frontIndex);
+        others.Sort((left, right) =>
+        {
+            int order = right.Need.CompareTo(left.Need);
+            if (order != 0) return order;
+            order = right.Hero.CompareTo(left.Hero);
+            return order != 0 ? order : left.Slot.CompareTo(right.Slot);
+        });
+        foreach (var other in others)
+        {
+            if (result.Count >= MaxAllyTargets) break;
+            if (other.Index != frontIndex)
+                result.Add(other.Index);
         }
         return result;
     }
