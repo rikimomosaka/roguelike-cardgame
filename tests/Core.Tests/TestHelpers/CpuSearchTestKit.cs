@@ -142,10 +142,8 @@ internal static class CpuSearchTestKit
             .GroupBy(card => card.Id).ToDictionary(group => group.Key, group => group.First());
         var enemies = real.Enemies.Values.Append(small.Enemies[EnemyId])
             .GroupBy(enemy => enemy.Id).ToDictionary(group => group.Key, group => group.First());
-        return new DataCatalog(
-            cards, real.Relics, real.Potions, enemies, real.Encounters, real.RewardTables,
-            real.Characters, real.Events, real.MerchantPrices, real.ActStartRelicPools, real.Units,
-            real.UnknownConfig);
+        // 残り（レリック・キャラクター・召喚ユニット・サモンカードの設定など）は、本物のまま。
+        return real with { Cards = cards, Enemies = enemies };
     }
 
     /// <summary>
