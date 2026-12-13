@@ -196,7 +196,9 @@ describe('MapScreen', () => {
       expect(screen.getByTestId('battle-shutter')).toHaveClass('battle-shutter--closed')
       // 読み込めているので、紋章を見せてから開いて消える。
       await waitFor(() => expect(screen.queryByTestId('battle-shutter')).toBeNull(), { timeout: 3000 })
-      expect(document.documentElement.dataset.battleShutter).toBeUndefined()
+      // 印を外すのは部品の後始末（useEffect の戻り）で、要素が消えた直後にはまだ走っていないことがある。
+      // 遅い環境（CI）ではその一瞬を踏むので、外れるのを待つ。
+      await waitFor(() => expect(document.documentElement.dataset.battleShutter).toBeUndefined())
       expect(screen.getByTestId('battle-screen-stub')).toBeInTheDocument()
     } finally {
       battleStub.reportLoaded = false
