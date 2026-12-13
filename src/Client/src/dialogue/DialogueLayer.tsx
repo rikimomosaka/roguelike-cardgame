@@ -162,6 +162,9 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
 
   if (!line) return null
   const onStage = Object.values(staged).filter(Boolean).length
+  // 手札や READY を囲むときは、注目枠のすぐ上に会話を置く。
+  const focusBottom = focus && focus.top + focus.height > stageSize().height - 205
+    ? stageSize().height - focus.top + 12 : undefined
   const focusCenterX = focus ? focus.left + focus.width / 2 : null
   // 画面の中央あたり（戦技・奥義のボタンや手札など）を注目させる時は、中央の立ち絵が重ならないよう左へよける。
   const centerAside = focusCenterX !== null && Math.abs(focusCenterX - stageSize().width / 2) <= ASIDE_HALF_RANGE
@@ -252,7 +255,7 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
         </div>
       )}
 
-      <div className={`dlg__window dlg__window--${line.side}`}>
+      <div className={`dlg__window dlg__window--${line.side}`} style={{ bottom: focusBottom }}>
         {name && <div className="dlg__name">{name}</div>}
         <p className={`dlg__text${line.shout ? ' dlg__text--shout' : ''}`} data-testid="dialogue-text">{line.text.slice(0, visible)}</p>
         {!typing && !choices && <span className="dlg__next" aria-hidden="true">▼</span>}

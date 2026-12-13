@@ -65,6 +65,13 @@
 
 [data-battle-layout="fan"] .battle-party { top: 6px; }
 
+/* 後列の通常の印は舞台の上端を越えるため、HP欄のすぐ上へ移す。 */
+[data-battle-layout="fan"] .battle__slot--back.is-targeted::after {
+  top: 170px;
+  z-index: 4;
+  line-height: 1;
+}
+
 /* 後列の予告は舞台の上端から118px。AUTOを名前の隣に置き、帯を1段に収める。 */
 [data-battle-layout="fan"] .battle__stage:has(.battle__slot--back) .battle-party {
   top: 3px;
@@ -455,9 +462,13 @@ html[data-motion="full"][data-flash="on"] [data-battle-layout="fan"] .battle:not
   box-shadow: 0 0 14px #ffd47c77, 0 6px 16px #010814aa;
 }
 /* 重なった札は、前後の一枚だけ少し開いて元コストを見せる。 */
-[data-battle-layout="fan"] .hand[data-crowded] > .card:has(+ .hand__probe + .card:is(:hover, :focus-visible)):not(.is-dragging, .is-leaving) {
+[data-battle-layout="fan"] .hand[data-crowded] > .card:has(
+  + .hand__probe + .card:is(:hover, :focus-visible),
+  + .hand__probe + .hand-card-unavailable + .card:is(:hover, :focus-visible)
+):not(.is-dragging, .is-leaving) {
   translate: -10px;
 }
+[data-battle-layout="fan"] .hand[data-crowded] > .card:is(:hover, :focus-visible) + .hand__probe + .hand-card-unavailable + .card:not(.is-dragging, .is-leaving),
 [data-battle-layout="fan"] .hand[data-crowded] > .card:is(:hover, :focus-visible) + .hand__probe + .card:not(.is-dragging, .is-leaving) {
   translate: 10px;
 }
