@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -84,7 +85,7 @@ export function AudioProvider({ children, engine: providedEngine }: AudioProvide
   // 音の全体スイッチがオフの間は、マスター音量を 0 として鳴らさない（音量バーの値はそのまま保存する）。
   const soundEnabled = useSoundEnabled()
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     engine.setSettings(soundEnabled ? settings : { ...settings, master: 0 })
   }, [engine, settings, soundEnabled])
 

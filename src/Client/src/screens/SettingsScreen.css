@@ -173,6 +173,12 @@
   border-radius: var(--radius-md);
 }
 
+.settings-screen__slider-row .settings-screen__slider-label {
+  font-size: 12px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
 .settings-screen__slider-row:hover {
   border-color: var(--border-mid);
   background: rgba(58, 36, 16, 0.28);

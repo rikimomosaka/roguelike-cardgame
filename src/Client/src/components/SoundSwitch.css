@@ -1,0 +1,17 @@
+.sound-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 108px;
+  min-height: 40px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-0);
+  color: var(--fg);
+  font: 15px var(--font-body);
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.sound-switch[aria-pressed="true"] { color: var(--gold); border-color: currentColor; }
+.sound-switch:is(:hover, :focus-visible) { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+.login-screen > .sound-switch { position: absolute; top: 28px; right: 44px; z-index: 3; }

@@ -9,6 +9,7 @@ import { useDialogue } from '../dialogue'
 import { useCharacterCatalog } from '../hooks/useCharacterCatalog'
 import { TUTORIAL_LATER_SCENE, TUTORIAL_OFFER_SCENE } from '../dialogue/scripts/tutorialBattle'
 import { TITLE_LOGO } from '../presentation/assets'
+import { SoundSwitch } from '../components/SoundSwitch'
 import './MainMenuScreen.css'
 
 type Props = {
@@ -198,6 +199,7 @@ export function MainMenuScreen({
           {runLookup === 'loading' && <span>RUN DATA 確認中…</span>}
           {runLookup === 'error' && <span>RUN DATAを確認できません</span>}
           {effectiveHasRun && <p className="main-menu__badge">保存済みラン有り</p>}
+          <SoundSwitch />
         </div>
       </header>
 

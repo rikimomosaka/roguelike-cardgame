@@ -34,6 +34,10 @@ export type BattleAudioCue =
   | 'finisher'
   | 'trait'
   | 'ready'
+  | 'cancel'
+  | 'reserve'
+  | 'gauge'
+  | 'support'
   | 'resolution'
   | 'victory'
   | 'gameOver'
@@ -90,7 +94,7 @@ export function battleAudioCuesForEvent(
       return cues
     }
     case 'GainBlock': return groupedHit || (event.amount ?? 0) <= 0 ? [] : ['gainBlock']
-    case 'GainAttack': return []
+    case 'GainAttack': return (event.amount ?? 0) > 0 ? ['reserve'] : []
     case 'EnemyCardAction': return ['cardPlay']
     case 'ApplyStatus': return groupedHit ? [] : [statusAudioCue(event.note, event.amount)]
     case 'RemoveStatus': return []
@@ -128,7 +132,7 @@ export function battleAudioCuesForEvent(
     case 'FinisherResolved': return ['finisher']
     case 'CoverBlockSpent': return groupedHit ? [] : ['block']
     case 'CharacterTraitTriggered': return ['trait']
-    case 'ParticipantReadyChanged': return ['ready']
+    case 'ParticipantReadyChanged': return [event.amount === 0 ? 'cancel' : 'ready']
     case 'ResolutionStarted': return ['resolution']
     case 'BattleEnd': {
       const outcome = event.note?.toLowerCase()
@@ -136,7 +140,7 @@ export function battleAudioCuesForEvent(
       // also originate outside battle (events or direct map HP loss).
       return outcome === 'victory' ? ['victory'] : []
     }
-    case 'ComboGaugeChanged':
+    case 'ComboGaugeChanged': return (event.amount ?? 0) > 0 ? ['gauge'] : []
     case 'ModifyCardCost':
       return []
     default:

@@ -3,6 +3,7 @@ import { createAccount, loginAccount } from '../api/accounts'
 import { ApiError } from '../api/client'
 import { readLastAccountId, useAccount } from '../context/AccountContext'
 import { TITLE_LOGO } from '../presentation/assets'
+import { SoundSwitch } from '../components/SoundSwitch'
 import './LoginScreen.css'
 
 type Tab = 'new' | 'existing'
@@ -79,6 +80,7 @@ export function LoginScreen({ onLoggedIn }: Props) {
   return (
     <main className="login-screen">
       <div className="login-screen__pattern" aria-hidden="true" />
+      <SoundSwitch />
 
       <div className="login-screen__content">
         <div className="login-screen__title-block">

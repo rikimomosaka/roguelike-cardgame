@@ -28,13 +28,17 @@ describe('deterministic sound selection', () => {
 })
 
 describe('layered sound recipes', () => {
-  it('builds swing/contact/block layers from the existing manifest', () => {
+  it('keeps the swing separate from contact and only plays actual losses', () => {
     const partial = selectBattleSoundRecipe('attackPartial', 'hit:5', { pan: 0.5 })
-    expect(partial.layers).toHaveLength(3)
+    expect(partial.layers).toHaveLength(1)
     expect(partial.layers.map(layer => layer.cue.voiceGroup))
-      .toEqual(['attack', 'block', 'hurt'])
+      .toEqual(['partial'])
     expect(partial.layers.every(layer => layer.cue.pan === 0.5)).toBe(true)
-    expect(partial.layers[1].delayMs).toBeGreaterThan(0)
+    expect(partial.layers.every(layer => !layer.delayMs)).toBe(true)
+    expect(selectBattleSoundRecipe('attackBlocked', 1).layers.map(layer => layer.cue.voiceGroup))
+      .toEqual(['block'])
+    expect(selectBattleSoundRecipe('attackHit', 1).layers.map(layer => layer.cue.voiceGroup))
+      .toEqual(['hurt'])
   })
 
   it('keeps a common skill signature while changing the class accent', () => {

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星環の音室 ｜ The Karmic Summoner</title>
+<style>
+:root{color-scheme:dark;--sky:#9fdcff;--gold:#ffd47c;--ink:#f4f5ec;--muted:#abbfd6;--rule:#31465c;--night:#0a101c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 55% 30rem at 70% -4rem,#203b58,transparent),var(--night);color:var(--ink);font:15px/1.6 system-ui,"Yu Gothic",sans-serif}
+main{width:min(1040px,92%);margin:auto;padding:36px 0 70px}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;position:relative;overflow:hidden;padding-bottom:20px}
+header svg{width:34%;max-height:120px}
+small,.overline,time{font:12px ui-monospace,monospace;color:var(--muted);letter-spacing:.09em}
+.overline{color:var(--gold);letter-spacing:.18em}
+h1{font:600 clamp(26px,4vw,40px)/1.4 "Yu Mincho",serif;letter-spacing:.12em;margin:6px 0}
+p{margin:4px 0;color:var(--muted)}
+button{font:inherit;color:inherit;border:1px solid var(--rule);border-radius:5px;background:#162538;cursor:pointer;padding:8px 16px}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:3px}
+button:hover:enabled{background:#233c52;border-color:#adcee7}
+#deck{position:sticky;top:0;z-index:1;background:#0e1b2dfc;border:1px solid #395775;border-top:2px solid var(--sky);padding:16px 22px;box-shadow:0 8px 25px #05091180}
+.flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#current{font-size:19px;font-weight:600;flex:1;min-width:170px}
+#save{color:var(--sky)}
+label{display:flex;align-items:center;gap:8px;font-size:13px}
+input{accent-color:var(--gold);max-width:100%;margin:0}
+#level{width:100px}
+#seek{width:100%;flex:1;min-width:50px;accent-color:var(--sky)}
+.progress{margin-top:9px}
+time{min-width:4ch}
+nav{display:flex;gap:6px;overflow-x:auto;margin:26px 0 12px}
+nav button{border-color:transparent;white-space:nowrap;background:none;border-radius:0;border-bottom:2px solid transparent}
+nav button[aria-pressed="true"]{color:var(--gold);border-bottom-color:var(--gold)}
+.line{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:12px;align-items:center;border-bottom:1px solid var(--rule);padding:12px 0}
+.line h2{font-size:16px;line-height:1.4;margin:0;font-weight:600}
+.line small{display:block;margin-top:4px;letter-spacing:.02em}
+.line button{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;min-height:54px;background:#101d2c;font-size:14px}
+.line button b{font:600 18px Georgia,serif;color:var(--accent)}
+.a{--accent:var(--gold)}
+.b{--accent:var(--sky)}
+.line button[aria-pressed="true"]{background:#23384c;border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+.line button::after{content:"▶";margin-left:auto;color:var(--accent);font-size:11px}
+.line button[aria-pressed="true"]::after{content:"■"}
+.line .name{padding-left:8px}
+.intro{margin:15px 0 0;font-size:14px}
+footer{font-size:13px;color:var(--muted);margin-top:24px;line-height:1.9}
+@media(max-width:720px){
+ main{padding-top:18px}header svg{display:none}.overline{font-size:10px}
+ #deck{padding:12px}.flex{gap:7px}#current{font-size:16px;min-width:72%}#save{margin-left:auto}button{padding:6px 9px}
+ .line{grid-template-columns:1fr 1fr;gap:8px}.line .name{grid-column:span 2;padding:0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+ .line button{padding:8px;gap:7px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div>
+<div class="overline">THE KARMIC SUMMONER　/　03</div>
+<h1>星環の音室</h1>
+<p>サウンド候補集　<span id="count"></span></p>
+</div>
+<svg viewBox="0 0 360 126" fill="none" aria-hidden="true">
+<g stroke="#9fdcff" stroke-width="1">
+<ellipse cx="180" cy="66" rx="168" ry="34" transform="rotate(-13 180 66)"/>
+<ellipse cx="180" cy="66" rx="160" ry="32" opacity=".4" transform="rotate(12 180 66)"/>
+<circle cx="180" cy="66" r="53" opacity=".42"/>
+<circle cx="180" cy="66" r="42" stroke-dasharray="1 4"/>
+</g>
+<g fill="#ffd47c"><path id="star" d="M180 32Q182 64 206 66Q182 68 180 100Q178 68 154 66Q178 64 180 32"/>
+<use href="#star" transform="translate(42 82) scale(.28)"/><use href="#star" transform="translate(255 -6) scale(.4)"/>
+<circle cx="19" cy="100" r="3"/><circle cx="240" cy="84" r="3"/></g>
+</svg>
+</header>
+<section id="deck" aria-label="試聴プレーヤー">
+<div class="flex">
+<div id="current" role="status">聴きたい場面の A または B を選択</div>
+<button id="stop" disabled>停止</button>
+<label>音量 <input id="level" type="range" min="0" max="100" value="36"><output>36%</output></label>
+<button id="save" disabled>WAVを保存</button>
+</div>
+<div class="flex progress">
+<time id="elapsed">0：00</time><input type="range" id="seek" min="0" max="1000" value="0" aria-label="再生位置" disabled><time id="length">0：00</time>
+</div>
+</section>
+<p class="intro"><strong style="color:var(--gold)">A　木と弦</strong>　乾いた手触りと温かい余韻　　 <strong style="color:var(--sky)">B　水晶と鼓動</strong>　澄んだ響きと深い低音</p>
+<p class="intro">楽曲は繰り返し再生します。同じ曲の別案を押すと、今の位置から切り替わります。短い音は押すたびに最初から鳴ります。</p>
+<nav aria-label="場面の種類"></nav>
+<div id="rows"></div>
+<footer>試聴専用です。ゲームの設定や採用状態は変わりません。<br>音は端末内で合成します。保存形式は 48 kHz・16ビット・モノラルの PCM WAV です。</footer>
+</main>
+<script src="./score.js"></script>
+<script>
+'use strict'
+const {groups, render, rate, wav} = KarmicScore
+const byId = id => document.getElementById(id)
+const stopButton = byId('stop'), saveButton = byId('save'), seek = byId('seek'), level = byId('level')
+const current = byId('current')
+const total = groups.reduce((sum, entry) => sum + entry[1].length, 0)
+byId('count').textContent = total + '場面・' + (total * 2) + '候補'
+let ctx, gain, source, envelope, selected, started = 0, request = 0
+const cache = new Map()
+function clock(seconds) {
+  return Math.floor(seconds/60)+'：'+String(Math.floor(seconds%60)).padStart(2,'0')
+}
+function setLevel() {
+  if (gain) gain.gain.setTargetAtTime(Number(level.value)/100,ctx.currentTime,.012)
+  document.querySelector('output').textContent = level.value+'%'
+}
+level.oninput = setLevel
+function position() {
+  return source ? (ctx.currentTime-started)%selected.buffer.duration : 0
+}
+function progress() {
+  if (!source) return
+  const now = position()
+  seek.value = String(1000*now/selected.buffer.duration)
+  byId('elapsed').textContent = clock(now)
+}
+function mark() {
+  for (const button of document.querySelectorAll('[data-key]')) {
+    button.setAttribute('aria-pressed',String(!!source && button.dataset.key===selected.key))
+  }
+}
+function stop() {
+  request++
+  if (source) {
+    const now = ctx.currentTime
+    envelope.gain.cancelScheduledValues(now)
+    envelope.gain.setValueAtTime(envelope.gain.value,now)
+    envelope.gain.linearRampToValueAtTime(0,now+.012)
+    source.stop(now+.013)
+    source = null
+  }
+  mark()
+  stopButton.disabled = seek.disabled = true
+  seek.value = 0
+  byId('elapsed').textContent = clock(0)
+  if (selected) current.textContent = selected.title
+}
+function start(offset) {
+  const node = ctx.createBufferSource()
+  node.buffer = selected.buffer
+  node.loop = selected.loop
+  const fade = ctx.createGain()
+  if (node.loop) {
+    fade.gain.setValueAtTime(0,ctx.currentTime)
+    fade.gain.linearRampToValueAtTime(1,ctx.currentTime+.012)
+  }
+  node.connect(fade)
+  fade.connect(gain)
+  envelope = fade
+  node.onended = () => {
+    node.disconnect()
+    fade.disconnect()
+    if (source===node) {
+      source = null
+      stop()
+    }
+  }
+  source = node
+  started = ctx.currentTime - offset
+  node.start(0,offset)
+  stopButton.disabled = saveButton.disabled = false
+  seek.disabled = !selected.loop
+  current.textContent = selected.title
+  byId('length').textContent = clock(node.buffer.duration)
+  mark()
+  progress()
+}
+async function listen(row,v,loop) {
+  const [id,name] = row
+  const key = id+'-'+v
+  if (loop && source && selected.key===key) { stop(); return }
+  const ticket = ++request
+  try {
+    if (!ctx) {
+      ctx = new AudioContext({sampleRate:rate})
+      gain = ctx.createGain()
+      gain.gain.value = Number(level.value)/100
+      gain.connect(ctx.destination)
+    }
+    await ctx.resume()
+    if (ticket!==request) return
+    if (!cache.has(key)) {
+      const pcm = render(id,v)
+      const buffer = ctx.createBuffer(1,pcm.length,rate)
+      buffer.copyToChannel(pcm,0)
+      if (cache.size>=4) cache.delete(cache.keys().next().value)
+      cache.set(key,buffer)
+    }
+    const offset = loop && selected?.id===id ? position() : 0
+    stop()
+    selected = {id,key,loop,title:name+'　'+v,buffer:cache.get(key)}
+    start(offset)
+  } catch (error) {
+    stop()
+    current.textContent = '再生できませんでした。端末の音声設定をご確認ください。'
+    console.error(error)
+  }
+}
+setInterval(progress,80)
+stopButton.onclick = stop
+seek.oninput = () => {
+  if (!source) return
+  const offset = selected.buffer.duration*Number(seek.value)/1000
+  stop()
+  start(offset % selected.buffer.duration)
+}
+saveButton.onclick = () => {
+  const bytes = wav(selected.buffer.getChannelData(0))
+  const a = document.createElement('a')
+  a.download = 'Karmic-'+selected.key+'.wav'
+  a.href = URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}))
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+function show(index) {
+  const list = byId('rows')
+  list.replaceChildren()
+  const loop = index===0
+  Array.from(document.querySelector('nav').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
+  for (const row of groups[index][1]) {
+    const [id,name,value,a,b] = row
+    const line = document.createElement('div')
+    line.className='line'
+    const label = document.createElement('div')
+    label.className='name'
+    label.innerHTML='<h2>'+name+'</h2><small>'+id+'　'+(loop ? value+' BPM' : value+' 秒')+'</small>'
+    line.append(label)
+    for (const v of ['A','B']) {
+      const button=document.createElement('button')
+      button.className=v.toLowerCase()
+      button.dataset.key=id+'-'+v
+      button.setAttribute('aria-label',name+' '+v)
+      button.innerHTML='<b>'+v+'</b>'+(v==='A' ? a||'木と弦' : b||'水晶と鼓動')
+      button.onclick=()=>listen(row,v,loop)
+      line.append(button)
+    }
+    list.append(line)
+  }
+  mark()
+}
+groups.forEach(([name],index)=>{
+  const button=document.createElement('button')
+  button.textContent=name
+  button.onclick=()=>show(index)
+  document.querySelector('nav').append(button)
+})
+show(0)
+</script>
+</body>
+</html>

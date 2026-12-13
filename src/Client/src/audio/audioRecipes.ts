@@ -40,52 +40,18 @@ type RecipeLayer = {
 }
 
 const RECIPES: Record<BattleSoundRecipeName, readonly RecipeLayer[]> = {
-  // Attack is the anticipation/swing layer; hurt or block provides contact.
-  attackHit: [
-    { cue: 'attack', gain: 0.9 },
-    { cue: 'hurt', delayMs: 42 },
-  ],
-  attackBlocked: [
-    { cue: 'attack', gain: 0.84 },
-    { cue: 'block', delayMs: 38, gain: 1.08 },
-  ],
-  attackPartial: [
-    { cue: 'attack', gain: 0.82 },
-    { cue: 'block', delayMs: 38, gain: 0.92 },
-    { cue: 'hurt', delayMs: 55, gain: 0.86 },
-  ],
-  blockGain: [
-    { cue: 'gainBlock' },
-    { cue: 'block', delayMs: 35, gain: 0.42 },
-  ],
-  buffApplied: [
-    { cue: 'buff' },
-    { cue: 'energy', delayMs: 38, gain: 0.36 },
-  ],
-  debuffApplied: [
-    { cue: 'debuff' },
-    { cue: 'hurt', delayMs: 45, gain: 0.24 },
-  ],
-  poisonApplied: [
-    { cue: 'debuff', gain: 0.78 },
-    { cue: 'poison', delayMs: 34 },
-  ],
-  healApplied: [
-    { cue: 'heal' },
-    { cue: 'buff', delayMs: 48, gain: 0.35 },
-  ],
-  finisher: [
-    { cue: 'finisher' },
-    { cue: 'attack', delayMs: 52, gain: 0.68 },
-  ],
-  contingency: [
-    { cue: 'contingencyTrigger' },
-    { cue: 'cardPlay', delayMs: 42, gain: 0.42 },
-  ],
-  reenact: [
-    { cue: 'reenact' },
-    { cue: 'cardPlay', delayMs: 52, gain: 0.38 },
-  ],
+  // 風切りは攻撃開始時。ここは画面の命中時点で同時に鳴らす分だけ。
+  attackHit: [{ cue: 'hurt' }],
+  attackBlocked: [{ cue: 'block', gain: 1.08 }],
+  attackPartial: [{ cue: 'partial' }],
+  blockGain: [{ cue: 'gainBlock' }],
+  buffApplied: [{ cue: 'buff' }],
+  debuffApplied: [{ cue: 'debuff' }],
+  poisonApplied: [{ cue: 'poison' }],
+  healApplied: [{ cue: 'heal' }],
+  finisher: [{ cue: 'finisher' }],
+  contingency: [{ cue: 'contingencyTrigger' }],
+  reenact: [{ cue: 'reenact' }],
 }
 
 const CLASS_ACCENT: Record<CharacterSoundClass, SeCueName> = {
@@ -134,7 +100,7 @@ function scaledCue(cue: AudioCue, gain = 1): AudioCue {
 }
 
 /**
- * Build a deterministic layered sound from the existing licensed asset set.
+ * Use one authored sound per event, including the mixed partial-block cue.
  * Callers may create one recipe per logical hit; its own cooldown prevents a
  * duplicated event projection from firing the complete stack twice.
  */
@@ -159,7 +125,7 @@ export function selectBattleSoundRecipe(
 
 /**
  * レジェンダリーカードのカットインの音（戦技・奥義とは別の組み合わせ）。
- * カードが輝く音（強化）と報酬のきらめきを重ね、終わりぎわにクラスの音を小さく足す（演出は 0.8 秒と短い）。
+ * 専用の上昇音を鳴らす。
  */
 export function selectLegendaryCardSound(
   characterClass: CharacterSoundClass,
@@ -169,9 +135,7 @@ export function selectLegendaryCardSound(
     id: `legendary-card:${characterClass}`,
     cooldownMs: 400,
     layers: [
-      { cue: selectSe('cardUpgrade', `${seed}:shine`) },
-      { cue: scaledCue(selectSe('reward', `${seed}:gold`), 0.7), delayMs: 90 },
-      { cue: scaledCue(selectSe(CLASS_ACCENT[characterClass], `${seed}:accent`), 0.5), delayMs: 520 },
+      { cue: selectSe('legend', seed) },
     ],
   }
 }

@@ -105,6 +105,8 @@ import {
   BGM_DUCK_PRESETS,
   panForBattleSlot,
   selectBattleSoundRecipe,
+  type AudioCue,
+  type LayeredAudioCue,
   selectCharacterSkillSound,
   selectLegendaryCardSound,
   useAudio,
@@ -2702,6 +2704,9 @@ function BattleScreenInner({
   const { playComboTone, playSe, playLayeredSe, duckBgm } = useAudio()
   const { effectiveMotionLevel, settings: { battleTheme } } = usePresentationSettings()
   const fanLayout = useCallback((count: number) => handLayout(count, battleTheme), [battleTheme])
+  const battleNodeId = snapshot.run.currentNodeId
+  const isEliteBattle = (snapshot.run.unknownResolutions?.[battleNodeId]
+    ?? snapshot.map.nodes.find(node => node.id === battleNodeId)?.kind) === 'Elite'
   const playBattleCue = useCallback((cue: BattleAudioCue, seed: string | number = 0) => {
     void playSe(selectSe(cue, seed))
   }, [playSe])
@@ -3569,6 +3574,19 @@ function BattleScreenInner({
         setTurnResolving(true)
       }
       const steps = resp.steps
+      const hasResolution = steps.some(step => step.event.kind === 'ResolutionStarted')
+      // 遅れて届いた音も元の演出の中断に従う。発音完了を待たずに次へ進む。
+      const withPlayback = (cue: AudioCue): AudioCue => ({
+        ...cue,
+        isCancelled,
+        volume: (cue.volume ?? 1) * (options.remoteActor ? 0.55 : presentationOnly ? 0.72 : 1),
+      })
+      const playLayers = (sound: LayeredAudioCue) => {
+        void playLayeredSe({
+          ...sound,
+          layers: sound.layers.map(layer => ({ ...layer, cue: withPlayback(layer.cue) })),
+        })
+      }
       // Why: 初回 (state===null) の場合、setState せずに banner を流すと
       // loading 画面 (state===null gate) が後ろに残って banner が見えない。
       // 初回は最初に resp.state を設定して battle UI を出してから演出に入る。
@@ -3907,7 +3925,7 @@ function BattleScreenInner({
                 playbackSpeed,
                 effectiveMotionLevel !== 'off',
               )
-            void playLayeredSe(selectCharacterSkillSound(kind, characterClass, seed, {
+            playLayers(selectCharacterSkillSound(kind, characterClass, seed, {
               pan: -0.28,
             }))
             // The cut-in is an inserted activation beat, not a decorative
@@ -3942,9 +3960,13 @@ function BattleScreenInner({
           } else {
             const recipe = battleSoundRecipeForEvent(ev)
             if (recipe) {
-              void playLayeredSe(selectBattleSoundRecipe(recipe, seed))
+              playLayers(selectBattleSoundRecipe(recipe, seed))
             } else {
-              for (const cue of battleAudioCuesForEvent(ev)) playBattleCue(cue, seed)
+              for (const cue of battleAudioCuesForEvent(ev)) {
+                if (cue === 'turnEnd' && hasResolution) continue
+                const sound = cue === 'battleStart' && isEliteBattle ? 'elite' : cue
+                void playSe(withPlayback(selectSe(sound, seed)))
+              }
             }
           }
         }
@@ -4011,7 +4033,7 @@ function BattleScreenInner({
             upgraded: false,
           }, playbackSpeed, effectiveMotionLevel !== 'off')
           const legendClass = toCharacterSoundClass(disp.poolClass ?? undefined)
-          void playLayeredSe(selectLegendaryCardSound(legendClass, `legend:${ev.order}`))
+          playLayers(selectLegendaryCardSound(legendClass, `legend:${ev.order}`))
           await pause(legendDurationMs)
           if (isCancelled()) {
             clearTransientPresentation()
@@ -4095,15 +4117,8 @@ function BattleScreenInner({
             hit.targets.reduce((sum, target) => sum + target.blockConsumed, 0),
             hit.targets.reduce((sum, target) => sum + target.damage, 0),
           )
-          if (contactRecipe) {
-            void playLayeredSe(selectBattleSoundRecipe(
-              contactRecipe,
-              `${ev.order}:${casterId ?? ''}:${hit.hitIndex ?? 0}`,
-              { pan: attackPan },
-            ))
-          } else {
-            playBattleCue('attack', `${ev.order}:${casterId ?? ''}:${hit.hitIndex ?? 0}`)
-          }
+          const hitSeed = `${ev.order}:${casterId ?? ''}:${hit.hitIndex ?? 0}`
+          void playSe(withPlayback(selectSe('attack', hitSeed, { pan: attackPan })))
 
           // slide 方向は caster side で決定 (現在の state ベースで判定)。
           const side = casterId && baselineState
@@ -4162,8 +4177,14 @@ function BattleScreenInner({
               hitCues.add(statusAudioCue(feedbackStatusId, change.statusDelta ?? 0))
             }
           }
+          if (contactRecipe) {
+            const contact = selectBattleSoundRecipe(contactRecipe, hitSeed, { pan: attackPan })
+            playLayers(contact)
+            if (contactRecipe !== 'attackHit') hitCues.delete('block')
+            if (contactRecipe !== 'attackBlocked') hitCues.delete('hurt')
+          }
           for (const cue of hitCues) {
-            playBattleCue(cue, `${ev.order}:${cue}:${hit.hitIndex ?? 0}`)
+            void playSe(withPlayback(selectSe(cue, `${ev.order}:${cue}:${hit.hitIndex ?? 0}`)))
           }
           for (const target of hit.targets) {
             if (target.blockConsumed > 0) {
@@ -5115,9 +5136,11 @@ function BattleScreenInner({
       effectiveMotionLevel,
       enemyCatalog,
       handleFinalize,
+      isEliteBattle,
       playBattleCue,
       playComboTone,
       playLayeredSe,
+      playSe,
       pushCombatFeedback,
       snapshot.run.characterId,
       controlledParticipantId,
@@ -5444,6 +5467,7 @@ function BattleScreenInner({
   /** 自分が受けた物の知らせを出す（数秒で消える。続けて届いたら並べる）。 */
   function pushReceivedNotice(received: ReceivedAction, entry: BattleReplayEntryDto) {
     const id = String(entry.sequence)
+    playBattleCue('support', id)
     setReceivedNotices(previous => previous.some(notice => notice.id === id)
       ? previous
       : [...previous, { id, received, card: entry.card ?? null, heroId: heroIdOf(entry) }].slice(-RECEIVED_NOTICE_MAX))

@@ -1,5 +1,5 @@
 // src/Client/src/screens/SettingsScreen.tsx
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { CornerBackButton } from '../components/CornerBackButton'
 import { useAccount } from '../context/AccountContext'
 import { useAudio } from '../audio'
@@ -133,19 +133,7 @@ function SettingsScreenInner({ onBack, embedded, onOpenDev }: InnerProps) {
     flushSettings,
     saveStatus,
   } = useAudio()
-  // 音の全体スイッチ（既定オフ）。見出し「▸ AUDIO」を 2 秒以内に 7 回押すと欄が出る。
   const soundEnabled = useSoundEnabled()
-  const [soundSwitchVisible, setSoundSwitchVisible] = useState(false)
-  const audioTitleTapsRef = useRef<number[]>([])
-  function handleAudioTitleTap() {
-    const now = Date.now()
-    const taps = [...audioTitleTapsRef.current.filter(time => now - time < 2000), now]
-    audioTitleTapsRef.current = taps
-    if (taps.length >= 7) {
-      audioTitleTapsRef.current = []
-      setSoundSwitchVisible(true)
-    }
-  }
   // 開発画面への隠し操作: 見出し「❖ SETTINGS ❖」を 2 秒以内に 7 回押す（開発用のビルドの時だけ）。
   const titleTapsRef = useRef<number[]>([])
   function handleTitleTap() {
@@ -207,19 +195,16 @@ function SettingsScreenInner({ onBack, embedded, onOpenDev }: InnerProps) {
         <div className="settings-screen__body">
           <section className="settings-screen__section">
             <div className="settings-screen__section-title">
-              {/* デバッグ用の隠し操作: 見出しを素早く 7 回押すと、音の全体スイッチの欄が出る。 */}
-              <span onClick={handleAudioTitleTap}>▸ AUDIO</span>
+              <span>▸ AUDIO</span>
               <span className="settings-screen__section-title-sub">音量設定</span>
             </div>
-            {(soundSwitchVisible || soundEnabled) && (
-              <ChoiceRow<'on' | 'off'>
-                label="SOUND (DEBUG)"
-                ariaLabel="音の全体スイッチ（デバッグ用）"
-                value={soundEnabled ? 'on' : 'off'}
-                options={[{ value: 'off', label: 'OFF' }, { value: 'on', label: 'ON' }]}
-                onChange={(v) => setSoundEnabled(v === 'on')}
-              />
-            )}
+            <ChoiceRow<'on' | 'off'>
+              label="音の再生"
+              ariaLabel="音の再生"
+              value={soundEnabled ? 'on' : 'off'}
+              options={[{ value: 'off', label: 'オフ' }, { value: 'on', label: 'オン' }]}
+              onChange={value => setSoundEnabled(value === 'on')}
+            />
             {!settingsLoaded ? (
               <p className="settings-screen__placeholder-inline">
                 {saveStatus === 'error' ? '音量を取得できませんでした。表示・演出設定は変更できます。' : '読み込み中…'}
@@ -227,7 +212,7 @@ function SettingsScreenInner({ onBack, embedded, onOpenDev }: InnerProps) {
             ) : (
               <>
                 <SliderRow
-                  label="MASTER"
+                  label="全体"
                   value={settings.master}
                   onChange={(v) => updateSettings({ master: v })}
                 />
@@ -237,14 +222,9 @@ function SettingsScreenInner({ onBack, embedded, onOpenDev }: InnerProps) {
                   onChange={(v) => updateSettings({ bgm: v })}
                 />
                 <SliderRow
-                  label="SE"
+                  label="効果音・操作音"
                   value={settings.se}
                   onChange={(v) => updateSettings({ se: v })}
-                />
-                <SliderRow
-                  label="VOICE"
-                  value={settings.voice}
-                  onChange={(v) => updateSettings({ voice: v })}
                 />
               </>
             )}

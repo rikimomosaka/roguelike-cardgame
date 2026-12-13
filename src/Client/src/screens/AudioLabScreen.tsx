@@ -6,6 +6,7 @@ import {
   selectSe,
   type SeCueName,
 } from '../audio/audioManifest'
+import { SoundSwitch } from '../components/SoundSwitch'
 import './AudioLabScreen.css'
 
 type Props = {
@@ -72,12 +73,13 @@ export function AudioLabScreen({ onBack }: Props) {
   }
 
   return (
-    <main className="audio-lab">
+    <main className="audio-lab" data-audio-ui="off">
       <header className="audio-lab__header">
         <div>
           <p className="audio-lab__eyebrow">DEVELOPMENT TOOL</p>
           <h1>AUDIO LAB</h1>
         </div>
+        <SoundSwitch />
         <button type="button" className="audio-lab__back" onClick={onBack}>
           戻る
         </button>

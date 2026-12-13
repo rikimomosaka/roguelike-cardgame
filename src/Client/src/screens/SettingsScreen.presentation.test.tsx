@@ -35,6 +35,19 @@ describe('SettingsScreen presentation controls', () => {
     } as MediaQueryList)))
   })
 
+  it('初回オフ。音を切っても音量の保存値は維持する', () => {
+    render(<PresentationProvider><SettingsScreen onBack={() => undefined} /></PresentationProvider>)
+    const sound = within(screen.getByRole('group', { name: '音の再生' }))
+    const off = sound.getByRole('button', { name: 'オフ' })
+    expect(off.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(sound.getByRole('button', { name: 'オン' }))
+    expect(localStorage.getItem('rcg.soundEnabled')).toBe('1')
+    fireEvent.click(off)
+    expect(localStorage.getItem('rcg.soundEnabled')).toBeNull()
+    expect(screen.getByRole('slider', { name: '全体' })).toHaveValue('80')
+    expect(screen.getByRole('slider', { name: '効果音・操作音' })).toHaveValue('60')
+  })
+
   it('音量の取得失敗と保存失敗を区別し、戦闘UIの選択を残す', () => {
     audioState.settingsLoaded = false
     audioState.saveStatus = 'error'

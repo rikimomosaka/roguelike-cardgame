@@ -194,6 +194,10 @@ test('eight allies: heroes in front, units behind, and nobody’s HP / name / st
     }),
     partyBottom: Math.max(0, ...[...document.querySelectorAll('.battle-party__member')].map(el => el.getBoundingClientRect().bottom)),
   }))
+  const rearTop = await page.locator(
+    '.battle__slot--back .intent, .battle__slot--back .status-readiness',
+  ).evaluateAll(nodes => Math.min(...nodes.map(node => node.getBoundingClientRect().top)))
+  expect(rearTop, '後列の予告・準備状態がパーティの帯と重なる').toBeGreaterThan(replayRects.partyBottom)
   for (let i = 0; i < replayRects.buttons.length; i++) {
     expect(replayRects.buttons[i].top, '「行動」がパーティの帯にかぶる').toBeGreaterThanOrEqual(replayRects.partyBottom)
     for (let j = i + 1; j < replayRects.buttons.length; j++) {

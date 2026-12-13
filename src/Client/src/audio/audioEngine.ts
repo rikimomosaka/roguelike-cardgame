@@ -1,3 +1,4 @@
+import { CrystalRenderer } from './crystalRenderer'
 import type { AudioSettingsDto } from '../api/types'
 import { DEFAULT_AUDIO_SETTINGS } from '../hooks/useAudioSettings'
 
@@ -15,6 +16,8 @@ export type BgmTransitionOptions = {
 }
 
 export type AudioCue = {
+  /** 演出が中断された場合、遅延中・デコード中の音を破棄する。 */
+  isCancelled?: () => boolean
   id: string
   src: string
   volume?: number
@@ -83,6 +86,8 @@ export type BrowserAudioEngineOptions = {
 }
 
 type BgmSlot = {
+  music?: AudioBufferSourceNode
+  musicGain?: GainNode
   media: BgmMediaElement | null
   track: BgmTrack | null
   fadeGain: number
@@ -103,8 +108,8 @@ const DEFAULT_DUCK_HOLD_MS = 170
 const DEFAULT_DUCK_RELEASE_MS = 360
 const MAX_GLOBAL_VOICES = 24
 const COMBO_SCALE_SEMITONES = Object.freeze([
-  0, 2, 4, 5, 7, 9, 11,
-  12, 14, 16, 17, 19, 21, 23, 24,
+  0, 2, 3, 5, 7, 9, 10,
+  12, 14, 15, 17, 19, 21, 22, 24,
 ])
 
 function clamp(value: number, min: number, max: number): number {
@@ -134,7 +139,7 @@ export function comboToneStep(combo: number): number {
   return clamp(normalized, 1, COMBO_SCALE_SEMITONES.length)
 }
 
-export function comboToneFrequency(combo: number, baseFrequency = 261.625565): number {
+export function comboToneFrequency(combo: number, baseFrequency = 146.832384): number {
   const semitones = COMBO_SCALE_SEMITONES[comboToneStep(combo) - 1]
   return baseFrequency * (2 ** (semitones / 12))
 }
@@ -153,6 +158,8 @@ export class BrowserAudioEngine implements AudioEngine {
   private bgmGeneration = 0
   private bgmStartInFlight: Promise<void> | null = null
   private unlocked = false
+  private seEpoch = 0
+  private voiceEpoch = 0
   private destroyed = false
   private bgmDuck = 1
   /**
@@ -168,12 +175,15 @@ export class BrowserAudioEngine implements AudioEngine {
   private masterGain: GainNode | null = null
   private seGain: GainNode | null = null
   private voiceGain: GainNode | null = null
+  private readonly musicRenderer = new CrystalRenderer()
+  private readonly effectsRenderer = new CrystalRenderer()
   private readonly bufferCache = new Map<string, Promise<AudioBuffer>>()
   private readonly activeVoices = new Map<string, number>()
   private readonly activeVoiceGroups = new Map<string, number>()
   private readonly lastCueAt = new Map<string, number>()
   private readonly lastLayeredCueAt = new Map<string, number>()
   private activeVoiceTotal = 0
+  private readonly playingEffects = new Set<AudioBufferSourceNode>()
 
   private readonly createAudioContext: () => AudioContext | null
   private readonly fetchAudio: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
@@ -193,6 +203,8 @@ export class BrowserAudioEngine implements AudioEngine {
   }
 
   setSettings(settings: AudioSettingsDto): void {
+    const couldPlayBgm = this.bgmEnabled
+    const previous = this.settings
     this.settings = {
       schemaVersion: 2,
       master: clamp(settings.master, 0, 100),
@@ -200,12 +212,38 @@ export class BrowserAudioEngine implements AudioEngine {
       se: clamp(settings.se, 0, 100),
       voice: clamp(settings.voice, 0, 100),
     }
+    // ミュート中に捨てた効果音は、デコード完了後や消音解除時にも再生しない。
+    if (!this.settings.master || !this.settings.se) {
+      this.seEpoch++
+      // 長い決着音の途中で消音し、すぐ戻しても残りを再生しない。
+      for (const source of this.playingEffects) source.stop()
+      this.playingEffects.clear()
+    }
+    if (!this.settings.master || !this.settings.voice) this.voiceEpoch++
+    if (couldPlayBgm && !this.bgmEnabled) {
+      // ストリーミングを止め、最新のループ曲だけを再開候補として残す。
+      const current = this.activeSlot < 0 ? null : this.slots[this.activeSlot].track
+      const wanted = this.pendingBgm ?? (current ? { track: current, fadeMs: DEFAULT_BGM_FADE_MS } : null)
+      this.stopBgm({ fadeMs: 0 })
+      this.pendingBgm = wanted?.track.loop === false ? null : wanted
+    }
     this.applyBgmVolumes()
     this.applyBusVolumes()
+    if (this.unlocked && this.settings.master && (!previous.master || (!couldPlayBgm && this.bgmEnabled))) {
+      void this.unlock()
+    }
+  }
+
+  private get bgmEnabled() {
+    return this.settings.master > 0 && this.settings.bgm > 0
   }
 
   playBgm(track: BgmTrack, options: BgmTransitionOptions = {}): void {
     if (this.destroyed) return
+    if (!this.bgmEnabled && track.loop === false) {
+      this.pendingBgm = null
+      return
+    }
     const activeTrack = this.activeSlot >= 0 ? this.slots[this.activeSlot].track : null
     if (activeTrack?.id === track.id) {
       this.pendingBgm = null
@@ -224,6 +262,7 @@ export class BrowserAudioEngine implements AudioEngine {
   stopBgm(options: BgmTransitionOptions = {}): void {
     this.pendingBgm = null
     this.bgmGeneration += 1
+    this.musicRenderer.stop()
     if (this.activeSlot < 0 && this.slots.every((slot) => !slot.track)) return
     const startGains = this.slots.map((slot) => slot.fadeGain)
     const duration = Math.max(0, options.fadeMs ?? DEFAULT_BGM_FADE_MS)
@@ -288,7 +327,8 @@ export class BrowserAudioEngine implements AudioEngine {
   }
 
   async playLayeredSe(layeredCue: LayeredAudioCue): Promise<number> {
-    if (!this.unlocked || this.destroyed) return 0
+    if (!this.unlocked || this.destroyed || !this.settings.master || !this.settings.se) return 0
+    const epoch = this.seEpoch
     const now = this.now()
     const lastStartedAt = this.lastLayeredCueAt.get(layeredCue.id) ?? Number.NEGATIVE_INFINITY
     if (now - lastStartedAt < Math.max(0, layeredCue.cooldownMs ?? 0)) return 0
@@ -298,7 +338,7 @@ export class BrowserAudioEngine implements AudioEngine {
       if (delayMs > 0) {
         await new Promise<void>((resolve) => setTimeout(resolve, delayMs))
       }
-      return this.playBuffer(cue, 'se')
+      return epoch === this.seEpoch && this.playBuffer(cue, 'se')
     }))
     return results.filter(Boolean).length
   }
@@ -308,47 +348,18 @@ export class BrowserAudioEngine implements AudioEngine {
   }
 
   playComboTone(combo: number): boolean {
-    if (!this.unlocked || this.destroyed) return false
-    const context = this.ensureContext()
-    if (!context || !this.seGain) return false
-
-    const startedAt = context.currentTime
-    this.playSynthNote(context, this.seGain, {
-      frequency: comboToneFrequency(combo),
-      gain: 0.24,
-      startedAt,
-      duration: 0.2,
-      type: 'triangle',
-    })
-
-    // Milestones add a quiet fifth/octave shimmer while preserving the exact
-    // ascending 1..15 lead tone requested for gameplay readability.
-    const milestone = comboMilestone(combo)
-    if (milestone !== null) {
-      const base = comboToneFrequency(combo)
-      this.playSynthNote(context, this.seGain, {
-        frequency: base * (2 ** (7 / 12)),
-        gain: milestone === 5 ? 0.065 : 0.082,
-        startedAt: startedAt + 0.018,
-        duration: 0.25,
-        type: 'sine',
-      })
-      if (milestone >= 10) {
-        this.playSynthNote(context, this.seGain, {
-          frequency: base * 2,
-          gain: milestone === 10 ? 0.052 : 0.07,
-          startedAt: startedAt + 0.032,
-          duration: 0.28,
-          type: 'sine',
-        })
-      }
-    }
+    if (!this.unlocked || this.destroyed || !this.settings.master || !this.settings.se) return false
+    if (!this.ensureContext()) return false
+    const step = comboToneStep(combo)
+    const key = step === 15 && comboMilestone(combo) === null ? 16 : step
+    void this.playSe({ id: 'combo', src: `crystal:combo-${key}`, volume: 0.5 })
     return true
   }
 
   async unlock(): Promise<void> {
     if (this.destroyed) return
     this.unlocked = true
+    if (!this.settings.master) return
     const context = this.ensureContext()
     // Invoke both playback APIs before the first await. Some browsers consume
     // transient user activation after an async boundary, even when unlock was
@@ -365,6 +376,10 @@ export class BrowserAudioEngine implements AudioEngine {
 
   destroy(): void {
     this.destroyed = true
+    this.musicRenderer.stop()
+    this.effectsRenderer.stop()
+    this.bufferCache.clear()
+    this.playingEffects.clear()
     this.pendingBgm = null
     this.bgmGeneration += 1
     if (this.bgmFadeTimer !== null) clearInterval(this.bgmFadeTimer)
@@ -379,6 +394,7 @@ export class BrowserAudioEngine implements AudioEngine {
   }
 
   private queuePendingBgmStart(): Promise<void> {
+    if (!this.bgmEnabled) return Promise.resolve()
     if (this.bgmStartInFlight) return this.bgmStartInFlight
 
     const attemptedGeneration = this.bgmGeneration
@@ -408,20 +424,44 @@ export class BrowserAudioEngine implements AudioEngine {
     const nextIndex = this.activeSlot === 0 ? 1 : 0
     const next = this.slots[nextIndex]
     this.stopSlot(next)
-    if (!next.media) return
-
-    next.track = pending.track
-    next.fadeGain = 0
-    next.media.src = pending.track.src
-    next.media.loop = pending.track.loop ?? true
-    next.media.preload = 'auto'
-    next.media.currentTime = 0
-    this.applyBgmVolumes()
-
+    const track = pending.track
     try {
-      await Promise.resolve(next.media.play())
+      if (track.src.startsWith('crystal:')) {
+        const context = this.ensureContext()
+        if (!context) return
+        const buffer = await this.musicRenderer.render(track.src, context)
+        if (generation !== this.bgmGeneration || this.pendingBgm !== pending) return
+        const source = context.createBufferSource()
+        source.buffer = buffer
+        source.loop = track.loop ?? true
+        const gain = context.createGain()
+        gain.gain.value = 0
+        source.connect(gain)
+        gain.connect(context.destination)
+        next.music = source
+        next.musicGain = gain
+        next.track = track
+        next.fadeGain = 0
+        source.onended = () => {
+          if (next.music !== source) return
+          this.stopSlot(next)
+          if (this.activeSlot === nextIndex) this.activeSlot = -1
+        }
+        source.start()
+      } else {
+        if (!next.media) return
+        next.track = track
+        next.fadeGain = 0
+        next.media.src = track.src
+        next.media.loop = track.loop ?? true
+        next.media.preload = 'auto'
+        next.media.currentTime = 0
+        this.applyBgmVolumes()
+        await Promise.resolve(next.media.play())
+      }
     } catch {
-      // Browser autoplay policy or a transient load failure: retain the request.
+      // 次の操作で再試行できるよう曲の指定を残す。
+      this.stopSlot(next)
       return
     }
 
@@ -479,9 +519,10 @@ export class BrowserAudioEngine implements AudioEngine {
       * normalizedVolume(this.settings.bgm)
       * this.bgmDuck
     for (const slot of this.slots) {
-      if (!slot.media) continue
       const trackVolume = clamp(slot.track?.volume ?? 1, 0, 1)
-      this.setSlotVolume(slot, clamp(bus * trackVolume * slot.fadeGain, 0, 1))
+      const volume = clamp(bus * trackVolume * slot.fadeGain, 0, 1)
+      if (slot.musicGain) slot.musicGain.gain.value = volume
+      else this.setSlotVolume(slot, volume)
     }
   }
 
@@ -524,6 +565,14 @@ export class BrowserAudioEngine implements AudioEngine {
   }
 
   private stopSlot(slot: BgmSlot): void {
+    if (slot.music) {
+      slot.music.onended = null
+      slot.music.stop()
+      slot.music.disconnect()
+      slot.musicGain?.disconnect()
+      slot.music = undefined
+      slot.musicGain = undefined
+    }
     if (slot.media) {
       slot.media.pause()
       slot.media.muted = true
@@ -570,7 +619,8 @@ export class BrowserAudioEngine implements AudioEngine {
   }
 
   private async playBuffer(cue: AudioCue, bus: AudioBus): Promise<boolean> {
-    if (!this.unlocked || this.destroyed) return false
+    if (!this.unlocked || this.destroyed || !this.settings.master || !this.settings[bus] || cue.isCancelled?.()) return false
+    const epoch = bus === 'se' ? this.seEpoch : this.voiceEpoch
     const context = this.ensureContext()
     const destination = bus === 'se' ? this.seGain : this.voiceGain
     if (!context || !destination) return false
@@ -590,7 +640,7 @@ export class BrowserAudioEngine implements AudioEngine {
 
     try {
       const buffer = await this.loadBuffer(cue.src, context)
-      if (this.destroyed) {
+      if (this.destroyed || cue.isCancelled?.() || epoch !== (bus === 'se' ? this.seEpoch : this.voiceEpoch)) {
         this.releaseVoice(cue.id, voiceGroup)
         return false
       }
@@ -616,12 +666,19 @@ export class BrowserAudioEngine implements AudioEngine {
       }
 
       source.onended = () => {
+        this.playingEffects.delete(source)
         this.releaseVoice(cue.id, voiceGroup)
         source.disconnect()
         cueGain.disconnect()
         panner?.disconnect()
       }
-      source.start()
+      if (bus === 'se') this.playingEffects.add(source)
+      try {
+        source.start()
+      } catch (error) {
+        this.playingEffects.delete(source)
+        throw error
+      }
       return true
     } catch {
       // Missing/undecodable optional audio must never interrupt game flow.
@@ -635,6 +692,12 @@ export class BrowserAudioEngine implements AudioEngine {
     const cached = this.bufferCache.get(src)
     if (cached) return cached
 
+    if (src.startsWith('crystal:')) {
+      const request = this.effectsRenderer.render(src, context)
+      this.bufferCache.set(src, request)
+      return request
+    }
+
     const request = this.fetchAudio(src)
       .then((response) => {
         if (!response.ok) throw new Error(`Audio request failed: ${response.status}`)
@@ -643,33 +706,6 @@ export class BrowserAudioEngine implements AudioEngine {
       .then((data) => context.decodeAudioData(data))
     this.bufferCache.set(src, request)
     return request
-  }
-
-  private playSynthNote(
-    context: AudioContext,
-    destination: AudioNode,
-    options: {
-      frequency: number
-      gain: number
-      startedAt: number
-      duration: number
-      type: OscillatorType
-    },
-  ): void {
-    const oscillator = context.createOscillator()
-    const envelope = context.createGain()
-    oscillator.type = options.type
-    oscillator.frequency.setValueAtTime(options.frequency, options.startedAt)
-    envelope.gain.setValueAtTime(0.0001, options.startedAt)
-    envelope.gain.exponentialRampToValueAtTime(options.gain, options.startedAt + 0.008)
-    envelope.gain.exponentialRampToValueAtTime(
-      0.0001,
-      options.startedAt + options.duration - 0.01,
-    )
-    oscillator.connect(envelope)
-    envelope.connect(destination)
-    oscillator.start(options.startedAt)
-    oscillator.stop(options.startedAt + options.duration)
   }
 
   private releaseVoice(id: string, voiceGroup: string): void {

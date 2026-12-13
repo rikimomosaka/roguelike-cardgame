@@ -148,10 +148,9 @@ export const snapshot: RunSnapshotDto = {
     activeActStartRelicChoice: null,
   },
   map: {
-    act: 1,
-    currentNodeId: 1,
+    startNodeId: 0,
+    bossNodeId: 2,
     nodes: [],
-    edges: [],
   },
 }
 

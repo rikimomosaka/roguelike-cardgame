@@ -65,6 +65,33 @@
 [data-battle-theme="astral"] .battle-state-ribbon__phase.is-enemyattacking { color: var(--impact); }
 
 [data-battle-theme="astral"] .battle-party { top: 6px; }
+
+/* 後列の予告は舞台の上端から118px。AUTOを名前の隣に置き、帯を1段に収める。 */
+[data-battle-theme="astral"] .battle__stage:has(.battle__slot--back) .battle-party {
+  top: 3px;
+  right: 304px;
+  height: 26px;
+}
+[data-battle-theme="astral"] .battle__stage:has(.battle__slot--back) .battle-party__member {
+  flex-direction: row;
+  flex: 0 1 206px;
+  height: 100%;
+}
+[data-battle-theme="astral"] .battle__stage:has(.battle__slot--back) .battle-party__chip {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 5px;
+}
+[data-battle-theme="astral"] .battle__stage:has(.battle__slot--back) .battle-party__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-battle-theme="astral"] .battle__stage:has(.battle__slot--back) .battle-party__mark { flex-shrink: 0; }
+[data-battle-theme="astral"] .battle__stage:has(.battle__slot--back) .battle-party__pending { align-self: center; }
+[data-battle-theme="astral"] .battle__stage:has(.battle-party) .battle__slot--back .status-readiness {
+  top: -66px;
+  line-height: 14px;
+}
 [data-battle-theme="astral"] .battle__stage:has(.battle-party) .battle-state-ribbon {
   left: auto;
   right: 22px;

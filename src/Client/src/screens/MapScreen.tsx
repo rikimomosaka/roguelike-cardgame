@@ -687,6 +687,20 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   const resolvedCurrentNodeKind = currentNode.kind === 'Unknown'
     ? (snap.run.unknownResolutions[currentNode.id] ?? null)
     : null
+  // 確定した移動とイベント結果だけを鳴らす。再接続時の初期表示には鳴らさない。
+  const locationKey = `${snap.run.currentAct}:${currentNodeId}`
+  const eventResolved = activeEvent?.chosenIndex != null
+  const previousLocation = useRef({ locationKey, eventResolved, viewedMemberId })
+  useEffect(() => {
+    const before = previousLocation.current
+    previousLocation.current = { locationKey, eventResolved, viewedMemberId }
+    if (before.locationKey !== locationKey) {
+      void playSe(selectSe('move', locationKey))
+    } else if (eventResolved && !before.eventResolved && before.viewedMemberId === viewedMemberId) {
+      void playSe(selectSe('event', locationKey))
+    }
+  }, [locationKey, eventResolved, viewedMemberId, playSe])
+
   const bgmScene = resolveMapBgmScene({
     activeBattle: activeBattle !== null,
     currentNodeKind: currentNode.kind,
@@ -828,7 +842,14 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
         if (activeReward) await proceedReward(accountId, elapsedSeconds())
         const next = await moveToNode(accountId, n.id, elapsedSeconds())
           ?? await getCurrentRun(accountId)
-        if (next) applyRemoteSnapshot(next)
+        if (next) {
+          // 最後の一票では、確定した移動の音だけを出す。
+          if (next.run.currentNodeId === currentNodeId
+              && destinationVotesByNode(next.run).get(n.id)?.includes(viewedMemberId)) {
+            void playSe(selectSe('vote', n.id))
+          }
+          applyRemoteSnapshot(next)
+        }
       } catch {
         setShopMessage('行き先を選べませんでした。もう一度お試しください。')
       } finally {
@@ -968,7 +989,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   async function handleRerollCard() {
     if (!accountId) return
     const next = await rerollCardChoices(accountId)
-    void playSe(selectSe('cardShuffle', snap.run.currentNodeId))
+    void playSe(selectSe('reroll', snap.run.currentNodeId))
     setSnap(next)
   }
 
@@ -985,7 +1006,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     if (!accountId) return
     const before = snapRef.current.run.deck
     const next = await discardAtMerchant(accountId, deckIndex)
-    void playSe(selectSe('cardDiscard', deckIndex))
+    void playSe(selectSe('remove', deckIndex))
     // 応答の状態をそのまま使う（取り直しの 1 往復を省く）。
     if (next) {
       showCardChanges(cardChangesForOperation('remove', [deckIndex], before, viewOf(next).run.deck))
@@ -1050,7 +1071,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   async function handleRestHeal() {
     if (!accountId) return
     const next = await restHeal(accountId)
-    void playSe(selectSe('heal', snap.run.currentNodeId))
+    void playSe(selectSe('fire', snap.run.currentNodeId))
     // 応答の状態をそのまま使う（取り直しの 1 往復を省く）。
     if (next) setSnap(next)
     else await refresh()
@@ -1095,6 +1116,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
       onExitToMenu={onExitToMenu}
       onAbandon={(result) => {
         setMenuOpen(false)
+        if (!result) void playSe(selectSe('retreat'))
         setPendingFinish({ kind: 'abandon', result })
       }}
       elapsedSecondsRef={mountedAt}

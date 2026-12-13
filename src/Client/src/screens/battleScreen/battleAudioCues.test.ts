@@ -55,7 +55,10 @@ describe('battle audio cues', () => {
     expect(battleAudioCuesForEvent(battleEvent('GainAttack', {
       note: 'single',
       amount: 6,
-    }))).toEqual([])
+    }))).toEqual(['reserve'])
+    expect(battleAudioCuesForEvent(battleEvent('ComboGaugeChanged', { amount: 1 }))).toEqual(['gauge'])
+    expect(battleAudioCuesForEvent(battleEvent('ComboGaugeChanged', { amount: -3 }))).toEqual([])
+    expect(battleAudioCuesForEvent(battleEvent('ParticipantReadyChanged', { amount: 0 }))).toEqual(['cancel'])
   })
 
   it('distinguishes buffs, debuffs, tactical skills, ultimates and outcomes', () => {

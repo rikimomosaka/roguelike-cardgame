@@ -54,14 +54,35 @@ describe('BrowserAudioEngine BGM', () => {
 
     expect(media[0].volume).toBe(0)
     expect(media[0].muted).toBe(true)
+    expect(media[0].src).toBe('')
+    expect(media[0].play).not.toHaveBeenCalled()
 
     engine.setSettings({ schemaVersion: 2, master: 50, bgm: 40, se: 80, voice: 80 })
-    expect(media[0].muted).toBe(false)
+    await vi.waitFor(() => expect(media[0].muted).toBe(false))
     expect(media[0].volume).toBeCloseTo(0.2)
 
     // 設定画面で BGM だけ 0 にしても消える。
     engine.setSettings({ schemaVersion: 2, master: 50, bgm: 0, se: 80, voice: 80 })
     expect(media[0].muted).toBe(true)
+  })
+
+  it('loads only the latest scene after unmuting and drops a muted one-shot', async () => {
+    const { engine, media } = createBgmEngine()
+    const settings = { schemaVersion: 2, master: 80, bgm: 70, se: 80, voice: 80 } as const
+    await engine.unlock()
+    engine.setSettings({ ...settings, bgm: 0 })
+    engine.playBgm({ id: 'map', src: '/map.ogg' })
+    engine.playBgm({ id: 'battle', src: '/battle.ogg' }, { fadeMs: 0 })
+    expect(media.every(slot => slot.src === '')).toBe(true)
+    engine.setSettings(settings)
+    await engine.unlock()
+    expect(media[0].src).toBe('/battle.ogg')
+    engine.setSettings({ ...settings, master: 0 })
+    expect(media[0].src).toBe('')
+    engine.playBgm({ id: 'victory', src: '/victory.ogg', loop: false })
+    engine.setSettings(settings)
+    await engine.unlock()
+    expect(media.every(slot => slot.src === '')).toBe(true)
   })
 
   it('does not restart a BGM with the same id', async () => {
@@ -196,55 +217,52 @@ describe('combo tone scale', () => {
     expect(comboMilestone(16)).toBeNull()
   })
 
-  it('layers milestone harmonics while later combos retain one clamped lead tone', async () => {
-    const oscillators: Array<{ frequency: number }> = []
+  it('requests B combo notes and keeps only the lead after the last milestone', async () => {
     const context = {
       state: 'running',
-      currentTime: 0,
       destination: {},
-      createGain: () => ({
-        gain: {
-          value: 1,
-          setValueAtTime: vi.fn(),
-          exponentialRampToValueAtTime: vi.fn(),
-        },
-        connect: vi.fn(),
-      }),
-      createOscillator: () => {
-        const state = { frequency: 0 }
-        oscillators.push(state)
-        return {
-          type: 'sine',
-          frequency: {
-            setValueAtTime: (frequency: number) => { state.frequency = frequency },
-          },
-          connect: vi.fn(),
-          start: vi.fn(),
-          stop: vi.fn(),
-        }
-      },
-      resume: vi.fn(async () => undefined),
-      close: vi.fn(async () => undefined),
+      createGain: () => ({ gain: { value: 1 }, connect: vi.fn() }),
     } as unknown as AudioContext
-    const engine = new BrowserAudioEngine({
-      createAudioElement: () => null,
-      createAudioContext: () => context,
-    })
+    const engine = new BrowserAudioEngine({ createAudioContext: () => context })
+    const play = vi.spyOn(engine, 'playSe').mockResolvedValue(true)
+    expect(engine.playComboTone(1)).toBe(false)
     await engine.unlock()
-
-    expect(engine.playComboTone(4)).toBe(true)
-    expect(oscillators).toHaveLength(1)
-    expect(engine.playComboTone(5)).toBe(true)
-    expect(oscillators).toHaveLength(3)
-    expect(engine.playComboTone(10)).toBe(true)
-    expect(oscillators).toHaveLength(6)
-    expect(engine.playComboTone(16)).toBe(true)
-    expect(oscillators).toHaveLength(7)
-    expect(oscillators[6].frequency).toBeCloseTo(comboToneFrequency(15))
+    for (const step of [1, 5, 10, 15, 16, 42]) expect(engine.playComboTone(step)).toBe(true)
+    expect(play.mock.calls.map(([cue]) => cue.src)).toEqual([
+      'crystal:combo-1', 'crystal:combo-5', 'crystal:combo-10',
+      'crystal:combo-15', 'crystal:combo-16', 'crystal:combo-16',
+    ])
   })
 })
 
 describe('BrowserAudioEngine rich SE playback', () => {
+  it('does not fetch muted, delayed or cancelled cues', async () => {
+    const fetchAudio = vi.fn(async () => new Response())
+    const context = {
+      state: 'running',
+      destination: {},
+      createGain: () => ({ gain: { value: 1 }, connect: vi.fn() }),
+    } as unknown as AudioContext
+    const engine = new BrowserAudioEngine({
+      createAudioElement: () => null, createAudioContext: () => context, fetchAudio,
+    })
+    const settings = { schemaVersion: 2, master: 80, bgm: 70, se: 80, voice: 80 } as const
+    const cue = { id: 'card', src: '/card.ogg' }
+    await engine.unlock()
+    const delayed = engine.playLayeredSe({ id: 'effect', layers: [{ cue, delayMs: 10 }] })
+    engine.setSettings({ ...settings, master: 0 })
+    expect(await engine.playSe(cue)).toBe(false)
+    expect(await engine.playVoice(cue)).toBe(false)
+    expect(engine.playComboTone(1)).toBe(false)
+    engine.setSettings({ ...settings, se: 0, voice: 0 })
+    expect(await engine.playSe(cue)).toBe(false)
+    expect(await engine.playVoice(cue)).toBe(false)
+    engine.setSettings(settings)
+    expect(await delayed).toBe(0)
+    expect(await engine.playSe({ ...cue, isCancelled: () => true })).toBe(false)
+    expect(fetchAudio).not.toHaveBeenCalled()
+  })
+
   it('uses a stereo panner, applies detune, and limits a shared voice group', async () => {
     const panners: Array<{
       pan: { value: number }

@@ -39,7 +39,7 @@ const ROW_LABELS: Record<SummonRevealStep['kind'], string> = {
   noBonus: '追加効果',
 }
 const LUCK_CALLS: Record<RevealLuck, string> = { 0: '', 1: 'NICE', 2: 'GREAT!', 3: 'JACKPOT!!' }
-const LUCK_CUES: Record<RevealLuck, SeCueName> = { 0: 'cardDraw', 1: 'buff', 2: 'cardUpgrade', 3: 'ultimate' }
+const LUCK_CUES: Record<RevealLuck, SeCueName> = { 0: 'luck0', 1: 'luck1', 2: 'luck2', 3: 'luck3' }
 /** 最初の 1 項目の前に、伏せたカードを見せておく長さ。 */
 const INTRO_MS = 600
 
@@ -129,7 +129,7 @@ export function SummonRevealModal(p: Props) {
   }
   const startPromotion = () => {
     setPromoted(true)
-    void playSe(selectSe('ultimate', 'summon-reveal:promotion'))
+    void playSe(selectSe('promote', 'summon-reveal:promotion'))
   }
   const advance = flying ? applyShown : awaitingPromotion ? startPromotion : settleNext
 

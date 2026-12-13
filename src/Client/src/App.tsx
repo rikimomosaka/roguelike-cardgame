@@ -139,13 +139,17 @@ export default function App() {
     if (screen.kind === 'map') return
 
     playBgm(BGM_TRACKS.menu, { fadeMs: 750 })
-    // Defeat can originate from battle, map events, or direct HP loss. Owning
-    // the game-over stinger here guarantees every route plays it exactly once.
-    if (screen.kind === 'run-result' && screen.result.outcome === 'GameOver') {
+    // 戦闘・イベント・帰還など、どこで終わっても結果音はランごとに一度。
+    if (screen.kind === 'run-result') {
       const resultKey = `${screen.result.runId}:${screen.result.endedAtUtc}`
       if (playedRunResultSoundRef.current !== resultKey) {
         playedRunResultSoundRef.current = resultKey
-        void playSe(selectSe('gameOver', resultKey))
+        const outcome = screen.result.outcome
+        const cue = outcome === 'GameOver' ? 'gameOver'
+          : outcome === 'Cleared' ? 'clear'
+          : outcome === 'Returned' ? 'return'
+          : outcome === 'Abandoned' ? 'retreat' : null
+        if (cue) void playSe(selectSe(cue, resultKey))
       }
     }
   }, [playBgm, playSe, screen, stopBgm])
@@ -162,7 +166,11 @@ export default function App() {
       if (!control
           || control.matches(':disabled, [aria-disabled="true"]')
           || control.closest('.hand-card, [data-audio-ui="off"]')) return
-      void playSe(selectSe('uiClick', `${control.textContent ?? control.getAttribute('aria-label') ?? ''}`))
+      const label = (control.getAttribute('aria-label') || control.textContent || '').trim()
+      const cue = /戻る|閉じる|キャンセル|取り消す/.test(label) ? 'back'
+        : control.matches('[type="submit"]') || /決定|確定|開始|つづきから|ルームを作る/.test(label)
+          ? 'uiConfirm' : 'uiClick'
+      void playSe(selectSe(cue, label))
     }
     document.addEventListener('click', onClick)
     return () => document.removeEventListener('click', onClick)
