@@ -1817,6 +1817,7 @@ type HandCardProps = {
    * 親は通ったキャラを対象に確定し、使える時はカードを使う。
    */
   onDragDrop?: (inPlayZone: boolean, playable: boolean) => void
+  onDragCancel?: () => void
   /** Why: 同じカードが <PlayingCard> overlay で表示されている間は手札側を
    *  非表示にする (visibility: hidden で fan layout 維持)。重複表示防止。 */
   hidden?: boolean
@@ -1928,6 +1929,7 @@ function HandCard({
   onCardElement,
   onDragMove,
   onDragDrop,
+  onDragCancel,
   hidden,
   interactionLocked = false,
 }: HandCardProps) {
@@ -2042,9 +2044,9 @@ function HandCard({
   }, [cardEl, onCardElement])
 
   // ドラッグ中に親が再描画しても（対象の表示など）ドラッグが切れないよう、最新の処理は ref から呼ぶ。
-  const latestRef = useRef({ activateCard, showFailedAttempt, onDragMove, onDragDrop, playable: !!onClick })
+  const latestRef = useRef({ activateCard, showFailedAttempt, onDragMove, onDragDrop, onDragCancel, playable: !!onClick })
   useLayoutEffect(() => {
-    latestRef.current = { activateCard, showFailedAttempt, onDragMove, onDragDrop, playable: !!onClick }
+    latestRef.current = { activateCard, showFailedAttempt, onDragMove, onDragDrop, onDragCancel, playable: !!onClick }
   })
   const draggable = !!onClick || (!!card.unavailableReason && !interactionLocked)
 
@@ -2125,22 +2127,29 @@ function HandCard({
         latest.activateCard()
       }
     }
-    const cancelPointer = (event: PointerEvent) => {
-      if (dragRef.current?.pointerId !== event.pointerId) return
+    const cancelDrag = () => {
+      const drag = dragRef.current
+      if (!drag) return
       dragRef.current = null
       resetDragVisual()
+      // 中断時は仮の照準だけを解除し、対象確定やカード使用は送らない。
+      if (drag.moved) latestRef.current.onDragCancel?.()
+    }
+    const cancelPointer = (event: PointerEvent) => {
+      if (dragRef.current?.pointerId === event.pointerId) cancelDrag()
     }
     cardEl.addEventListener('pointerdown', onPointerDown)
     cardEl.addEventListener('pointermove', onPointerMove)
     cardEl.addEventListener('pointerup', finishPointer)
     cardEl.addEventListener('pointercancel', cancelPointer)
+    cardEl.addEventListener('lostpointercapture', cancelPointer)
     return () => {
-      dragRef.current = null
-      resetDragVisual()
+      cancelDrag()
       cardEl.removeEventListener('pointerdown', onPointerDown)
       cardEl.removeEventListener('pointermove', onPointerMove)
       cardEl.removeEventListener('pointerup', finishPointer)
       cardEl.removeEventListener('pointercancel', cancelPointer)
+      cardEl.removeEventListener('lostpointercapture', cancelPointer)
     }
   }, [battleTheme, cardEl, draggable, hidden, leaving])
 
@@ -3593,14 +3602,14 @@ function BattleScreenInner({
         if (!sheet || effectiveMotionLevel === 'off') return true
         const motionDurationMs = readableMotionDuration(sheet, 1)
         const releaseMs = Math.round(motionDurationMs * SKILL_CARD_MOTION_RELEASE_RATIO[motion])
-        setSlotAnim({ cardMotion: { casterId, motion }, playbackSpeed })
+        // 省略後、同じキャラの次の動作を古いタイマーで終了させない。
+        const action = { cardMotion: { casterId, motion }, playbackSpeed }
+        setSlotAnim(action)
         if (!await waitForPresentation(releaseMs)) return false
         const restMs = Math.round((motionDurationMs - releaseMs) * motionScale / playbackSpeed)
         cardMotionEndsAt = performance.now() + restMs
         window.setTimeout(() => {
-          setSlotAnim(current => current.cardMotion?.casterId === casterId
-            ? { ...current, cardMotion: undefined }
-            : current)
+          setSlotAnim(current => current === action ? {} : current)
         }, restMs)
         return true
       }
@@ -3991,16 +4000,15 @@ function BattleScreenInner({
               && baselineActor(casterId)?.phase !== 'calm') {
               const skillDurationMs = readableMotionDuration(skillSheet, 1)
               const releaseMs = Math.round(skillDurationMs * SKILL_RELEASE_RATIO)
-              setSlotAnim({ skillCasterId: casterId, playbackSpeed })
+              const action = { skillCasterId: casterId, playbackSpeed }
+              setSlotAnim(action)
               if (!await waitForPresentation(releaseMs)) {
                 clearTransientPresentation()
                 return
               }
               const restMs = Math.round((skillDurationMs - releaseMs) * motionScale / playbackSpeed)
               window.setTimeout(() => {
-                setSlotAnim(current => current.skillCasterId === casterId
-                  ? { ...current, skillCasterId: undefined }
-                  : current)
+                setSlotAnim(current => current === action ? {} : current)
               }, restMs)
             }
           } else {
@@ -4741,19 +4749,17 @@ function BattleScreenInner({
                 void el.offsetWidth
                 el.classList.add('is-augmenting')
               }
-              window.setTimeout(() => {
+              try {
+                const reachedSwap = await waitForPresentation(CARD_AUGMENT_GLOW_MS * CARD_AUGMENT_SWAP_RATIO)
+                applyAugments()
+                if (!reachedSwap || !await waitForPresentation(CARD_AUGMENT_GLOW_MS * (1 - CARD_AUGMENT_SWAP_RATIO))) {
+                  clearTransientPresentation()
+                  return
+                }
+              } finally {
+                // AUTO の省略時も、次の手札へ移る前に光と再生時間を片付ける。
                 setAugmentingCardIds(new Set())
                 for (const id of inHand) handCardRefs.current.get(id)?.style.removeProperty('animation-duration')
-              }, glowMs)
-              if (!await waitForPresentation(CARD_AUGMENT_GLOW_MS * CARD_AUGMENT_SWAP_RATIO)) {
-                applyAugments()
-                clearTransientPresentation()
-                return
-              }
-              applyAugments()
-              if (!await waitForPresentation(CARD_AUGMENT_GLOW_MS * (1 - CARD_AUGMENT_SWAP_RATIO))) {
-                clearTransientPresentation()
-                return
               }
             }
           }
@@ -7654,6 +7660,7 @@ function BattleScreenInner({
                     }
                     interactionLocked={interactionsDisabled}
                     onDragMove={interactionsDisabled ? undefined : handleCardDragMove}
+                    onDragCancel={() => updateAimTarget(null)}
                     onDragDrop={interactionsDisabled
                       ? undefined
                       : (inPlayZone, playable) => void handleCardDragDrop(i, inPlayZone, playable)}

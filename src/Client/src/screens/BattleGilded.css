@@ -26,7 +26,7 @@
   grid-template:
     "hero hp   relics crest potions time actions" 28px
     "hero gold relics crest potions time actions" 24px
-    / 48px 144px minmax(0, 1fr) 304px 142px 116px 190px;
+    / 48px 144px minmax(0, 1fr) 304px minmax(142px, max-content) 116px 190px;
   gap: 0 8px;
   align-content: center;
   padding: 0 16px;
