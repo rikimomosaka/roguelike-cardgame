@@ -22,26 +22,28 @@
           {
             "action": "block",
             "scope": "self",
-            "amount": 2
+            "amount": 3
           },
           {
             "action": "buff",
             "scope": "self",
             "name": "afterimage",
-            "amount": 1
+            "amount": 1,
+            "maxComboMin": 3
           }
         ],
         "upgradedEffects": [
           {
             "action": "block",
             "scope": "self",
-            "amount": 4
+            "amount": 5
           },
           {
             "action": "buff",
             "scope": "self",
             "name": "afterimage",
-            "amount": 1
+            "amount": 1,
+            "maxComboMin": 3
           }
         ]
       }

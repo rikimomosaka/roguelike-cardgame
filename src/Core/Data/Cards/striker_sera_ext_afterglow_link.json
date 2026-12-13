@@ -22,12 +22,7 @@
           {
             "action": "block",
             "scope": "self",
-            "amount": 6
-          },
-          {
-            "action": "draw",
-            "scope": "self",
-            "amount": 1
+            "amount": 4
           },
           {
             "action": "buff",
@@ -40,12 +35,7 @@
           {
             "action": "block",
             "scope": "self",
-            "amount": 8
-          },
-          {
-            "action": "draw",
-            "scope": "self",
-            "amount": 1
+            "amount": 6
           },
           {
             "action": "buff",
@@ -53,9 +43,7 @@
             "name": "afterimage",
             "amount": 2
           }
-        ],
-        "usesPerTurn": 1,
-        "upgradedUsesPerTurn": 1
+        ]
       }
     }
   ]

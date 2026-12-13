@@ -140,6 +140,7 @@ roguelike-cardgame/
   [docs/current-card-value-baseline.md](docs/current-card-value-baseline.md)。査定一覧は `node tools/card-value-audit.mjs > docs/card-value-audit.md`。
 - **残光を得るカードの決まりとストライカー 3 人の調整**（2026-12-12）: アタックで残光を得られるのはレジェンダリーだけ（今は緋天一閃。それ以外のアタックに残光付与を付けるとテスト `AfterimageCardDesignTests` が落ちる）。
   残光はスキル・アーツで得る（残像の型・月影の呼吸・残光連携・朧残光・残光の舞）。決まりは [docs/current-card-value-baseline.md](docs/current-card-value-baseline.md) §6.5。
+  残像の型・月影の呼吸・残光連携の数値は 2026-12-13 に残光 1 = 8 点の査定へ合わせた（残像の型の残光は乗勢 3 の時だけ・残光連携はドローなし・月影の呼吸の強化は「喪失が消える」）。
   同じ日に、シオンの戦技「転身」に位相ごとのバフ（静で使うと攻勢 1・動で使うと守勢 1。位相は使った時の物で見る）、奥義「両極拳」のブロックを 14 に、
   セラ・シオンの専用カード 2 枚ずつに「1枚引く」（攻めの呼吸・乱れ咲き／転息・双気掌。どれも 1 ターン 1 回）を足した。カードの枚数は変えていない。
 - **レジェンダリーカード**（2026-12-05〜）: 全面の絵・外の縁だけの枠・光の演出・使った時のカットイン。[docs/current-art-asset-spec.md](docs/current-art-asset-spec.md) §4.5.2。

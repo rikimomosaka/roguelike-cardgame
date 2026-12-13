@@ -2,6 +2,7 @@
 
 > 数値の調整の目安。`tests/Core.Tests/Battle/Engine/StrikerBattleSimulationTests.cs` が作る表をそのまま載せたもの。
 > 作り直し: `RCG_SIM_CARDS_OUT=<書き出し先> dotnet test tests/Core.Tests --filter StrikerBattleSimulation`（3 分ほど）。
+> `RCG_SIM_CARDS_UPGRADED=1` を足すと、足す 2 枚を強化済みにする。`RCG_SIM_CARDS_ONLY=<カードの ID>,<ID>` を足すと、そのカードだけを測る（1 枚の前後を比べる時。20 秒ほど）。
 
 ## 読み方
 

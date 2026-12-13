@@ -1,6 +1,6 @@
 # カードの数値査定（基準とのずれ）
 
-> 生成: 2026-12-12（`node tools/card-value-audit.mjs > docs/card-value-audit.md`）
+> 生成: 2026-12-13（`node tools/card-value-audit.mjs > docs/card-value-audit.md`）
 > 基準: [current-card-value-baseline.md](current-card-value-baseline.md)。開発用の上書きを合成した「今ゲームで使われている版」で査定。
 
 ## 見方
@@ -52,11 +52,11 @@
 | 鎮めの一喝 <br><small>striker_phase_quelling_shout</small> | 報酬・コモン | スキル | 1 | 萎縮1、ブロック4 | 6.7 / 7 | -5% |  | ×1.33 |
 | 返し刃 <br><small>striker_phase_return_edge</small> | 報酬・コモン | アタック | 1 | 単体6、位相を反転 | 6 / 7 | -14% △ |  | ×1.50 |
 | 残光閃 <br><small>striker_sera_ext_afterglow_flash</small> | 報酬・コモン | アタック | 1 | 単体5、乗勢3: 単体4 | 7 / 7 | +0% |  | ×1.26 |
-| 残像の型 <br><small>striker_sera_ext_afterimage_form</small> | 報酬・コモン | スキル | 1 | ブロック2、自身に残光1 | 10.3 / 7 | +48% ▲ |  | ×1.23 |
+| 残像の型 <br><small>striker_sera_ext_afterimage_form</small> | 報酬・コモン | スキル | 1 | ブロック3、乗勢3: 自身に残光1 | 7.5 / 7 | +7% |  | ×1.31 |
 | 転息 <br><small>striker_shion_breath_shift</small> | 報酬・コモン（striker_shion専用） | スキル | 1 | ブロック5、位相を反転、1枚引く | 8.8 / 7 | +26% ▲ |  | ×1.26 |
 | 双気掌 <br><small>striker_shion_twin_qi_palm</small> | 報酬・コモン（striker_shion専用） | アタック | 1 | 単体3×2、位相を反転、1枚引く | 9.7 / 7 | +38% ▲ |  | ×1.23 |
 | 備えの型 <br><small>striker_common_guard_form</small> | 報酬・コモン | スキル | 2 | ブロック 守備力×1、自身に守勢1 | 17 / 14 | +21% △ |  | ×1.21 |
-| 月影の呼吸 <br><small>striker_sera_ext_moonshadow_breath</small> | 報酬・レア | スキル | 0 | 自身に残光1、喪失 | 6 / 5 | +20% △ |  | ×1.50 |
+| 月影の呼吸 <br><small>striker_sera_ext_moonshadow_breath</small> | 報酬・レア | スキル | 0 | 自身に残光1、喪失 | 6 / 5 | +20% △ |  | ×1.33 |
 | 墓標† <br><small>striker_cain_ext_gravestone</small> | 報酬・レア | スキル | 1 | 2枚引く、代償1、喪失 | 1 / 8.8 | -89% ▲ |  | ×4.00 |
 | 怨念の鎖 <br><small>striker_cain_grudge_chains</small> | 報酬・レア（striker_cain専用） | スキル | 1 | カース「断絶」2枚を手札へ、喪失 | 0 / 8.8 | -100% ▲ |  | — |
 | 連座 <br><small>striker_cain_joint_guilt</small> | 報酬・レア（striker_cain専用） | アタック | 1 | 単体6×2、代償1 | 10.3 / 8.8 | +18% △ |  | ×1.43 |
@@ -83,7 +83,7 @@
 | 葬送 <br><small>striker_cain_ext_funeral_march</small> | 報酬・エピック | アタック | 2 | 全体6 | 8 / 21 | -62% ▲ | 全体（exhaustPileCount 参照） | ×1.50 |
 | 乱舞終式 <br><small>striker_epic_dance_finale</small> | 報酬・エピック | アーツ | 2 | 味方全体に攻勢2 | 40 / 21 | （アーツ） |  | ×1.50 |
 | 型写し <br><small>striker_epic_form_copy</small> | 報酬・エピック（default専用） | スキル | 2 | 2枚引く、再演 | 11 / 21 | -48% ▲ |  | ×1.27 |
-| 残光連携 <br><small>striker_sera_ext_afterglow_link</small> | 報酬・エピック | スキル | 2 | ブロック6、1枚引く、自身に残光2 | 26 / 21 | +24% △ |  | ×1.09 |
+| 残光連携 <br><small>striker_sera_ext_afterglow_link</small> | 報酬・エピック | スキル | 2 | ブロック4、自身に残光2 | 20.7 / 21 | -2% |  | ×1.11 |
 | 光芒一閃 <br><small>striker_sera_ext_radiant_flash</small> | 報酬・エピック | アタック | 2 | 単体17、乗勢3: 単体3 | 18.5 / 21 | -12% △ |  | ×1.25 |
 | 明鏡止水 <br><small>striker_shion_clear_mirror</small> | 報酬・エピック（striker_shion専用） | スキル | 2 | ブロック14、位相を静に | 17.3 / 21 | -17% △ | 手札のアタック全てに双究を刻印 | ×1.27 |
 | 天地返し <br><small>striker_shion_heaven_earth</small> | 報酬・エピック（striker_shion専用） | アタック | 2 | 全体10、位相を動に、スーパーワイルド | 18.3 / 21 | -13% △ |  | ×1.73 |
@@ -197,7 +197,7 @@
 
 査定の対象は 155 枚（うちアーツ 8 枚は別査定）。要判断の効果が残るカードは 16 枚。
 
-### 要判断の効果なし（39 枚）
+### 要判断の効果なし（38 枚）
 
 全部の効果に点数が付いているので、基準とそのまま比べられるカード。調整候補。
 
@@ -211,7 +211,6 @@
 | 攻めの呼吸 | ストライカー | コモン | 0 | 手札のアタック1枚に双究を刻印、1枚引く | 6 / 4 | +50% |
 | 攪乱射撃 | タクティシャン | コモン | 0 | 単体3、攪乱1 | 6 / 4 | +50% |
 | 怨嗟の帳 | ストライカー | コモン | 1 | ブロック8、カース「断絶」1枚を手札へ | 10.3 / 7 | +48% |
-| 残像の型 | ストライカー | コモン | 1 | ブロック2、自身に残光1 | 10.3 / 7 | +48% |
 | 双気掌 | ストライカー | コモン | 1 | 単体3×2、位相を反転、1枚引く | 9.7 / 7 | +38% |
 | 仕込み盾 | タクティシャン | コモン | 1 | ブロック8、伏策 | 9.3 / 7 | +33% |
 | 咎人の祈り | ストライカー | エピック | 1 | エナジー+1、2枚引く、カース「断絶」1枚を手札へ | 14 / 10.5 | +33% |

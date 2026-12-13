@@ -65,44 +65,50 @@ public class AfterimageCardDesignTests
         Assert.Equal((2, CardRarity.Epic), (radiant.Cost, radiant.Rarity));
     }
 
+    // 2026-12-13: 残光 1 = 8 点の査定に合わせて 3 枚の数値を直した。
     [Fact]
-    public void Afterimage_form_blocks_and_grants_one_afterimage()
+    public void Afterimage_form_blocks_and_grants_one_afterimage_with_momentum_three()
     {
         var card = Catalog.Cards["striker_sera_ext_afterimage_form"];
 
         Assert.Equal("残像の型", card.Name);
         AssertSharedStrikerSkill(card, cost: 1, CardRarity.Common);
-        AssertEffects(card.Effects, ("block", 2), ("afterimage", 1));
-        AssertEffects(card.UpgradedEffects!, ("block", 4), ("afterimage", 1));
+        // 残光は乗勢 3 の時だけ。強化してもブロックが増えるだけで、乗勢の値は変わらない。
+        AssertEffects(card.Effects, ("block", 3, null), ("afterimage", 1, 3));
+        AssertEffects(card.UpgradedEffects!, ("block", 5, null), ("afterimage", 1, 3));
         Assert.DoesNotContain("exhaust", card.Keywords ?? []);
+        Assert.DoesNotContain("exhaust", card.UpgradedKeywords ?? []);
     }
 
     [Fact]
-    public void Moonshadow_breath_is_a_free_exhausting_afterimage_that_draws_when_upgraded()
+    public void Moonshadow_breath_is_a_free_afterimage_that_stops_exhausting_when_upgraded()
     {
         var card = Catalog.Cards["striker_sera_ext_moonshadow_breath"];
 
         Assert.Equal("月影の呼吸", card.Name);
         AssertSharedStrikerSkill(card, cost: 0, CardRarity.Rare);
-        AssertEffects(card.Effects, ("afterimage", 1));
-        AssertEffects(card.UpgradedEffects!, ("afterimage", 1), ("draw", 1));
-        Assert.Contains("exhaust", card.Keywords!);
-        Assert.Contains("exhaust", card.UpgradedKeywords!);
-        // ドローが付くのは強化後だけ。ドローの付く版は 1 ターン 1 回。
-        Assert.Equal(1, card.EffectiveUsesPerTurn(upgraded: true));
+        AssertEffects(card.Effects, ("afterimage", 1, null));
+        AssertEffects(card.UpgradedEffects!, ("afterimage", 1, null));
+        // 強化で変わるのは「喪失が消える」ことだけ（ドローは付けない）。
+        Assert.Contains("exhaust", card.EffectiveKeywords(upgraded: false)!);
+        Assert.DoesNotContain("exhaust", card.EffectiveKeywords(upgraded: true) ?? []);
+        Assert.Equal(card.Cost, card.UpgradedCost ?? card.Cost);
+        Assert.Equal(0, card.EffectiveUsesPerTurn(upgraded: false));
+        Assert.Equal(0, card.EffectiveUsesPerTurn(upgraded: true));
     }
 
     [Fact]
-    public void Afterglow_link_blocks_draws_and_grants_two_afterimage()
+    public void Afterglow_link_blocks_and_grants_two_afterimage_without_drawing()
     {
         var card = Catalog.Cards["striker_sera_ext_afterglow_link"];
 
         Assert.Equal("残光連携", card.Name);
         AssertSharedStrikerSkill(card, cost: 2, CardRarity.Epic);
-        AssertEffects(card.Effects, ("block", 6), ("draw", 1), ("afterimage", 2));
-        AssertEffects(card.UpgradedEffects!, ("block", 8), ("draw", 1), ("afterimage", 2));
-        Assert.Equal(1, card.EffectiveUsesPerTurn(upgraded: false));
-        Assert.Equal(1, card.EffectiveUsesPerTurn(upgraded: true));
+        AssertEffects(card.Effects, ("block", 4, null), ("afterimage", 2, null));
+        AssertEffects(card.UpgradedEffects!, ("block", 6, null), ("afterimage", 2, null));
+        // ドローが無いので 1 ターン 1 回の制限も無い。
+        Assert.Equal(0, card.EffectiveUsesPerTurn(upgraded: false));
+        Assert.Equal(0, card.EffectiveUsesPerTurn(upgraded: true));
     }
 
     private static bool GrantsAfterimage(IReadOnlyList<CardEffect>? effects) =>
@@ -139,14 +145,18 @@ public class AfterimageCardDesignTests
         Assert.True(card.IsUpgradable);
     }
 
-    /// <summary>効果の並びと数。残光は buff の name、それ以外は action で見る。条件つき（乗勢など）は無いこと。</summary>
-    private static void AssertEffects(IReadOnlyList<CardEffect> effects, params (string Kind, int Amount)[] expected)
+    /// <summary>効果の並び・数・乗勢の値（無ければ null）。残光は buff の name、それ以外は action で見る。</summary>
+    private static void AssertEffects(
+        IReadOnlyList<CardEffect> effects, params (string Kind, int Amount, int? Momentum)[] expected)
     {
         var actual = effects
-            .Select(effect => (Kind: effect.Action == "buff" ? effect.Name! : effect.Action, effect.Amount))
+            .Select(effect => (
+                Kind: effect.Action == "buff" ? effect.Name! : effect.Action,
+                effect.Amount,
+                Momentum: effect.MaxComboMin))
             .ToArray();
 
         Assert.Equal(expected, actual);
-        Assert.All(effects, effect => Assert.Null(effect.MaxComboMin));
+        Assert.All(effects, effect => Assert.Equal(EffectScope.Self, effect.Scope));
     }
 }

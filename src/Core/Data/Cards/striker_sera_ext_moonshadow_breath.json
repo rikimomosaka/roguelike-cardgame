@@ -21,9 +21,7 @@
         "keywords": [
           "exhaust"
         ],
-        "upgradedKeywords": [
-          "exhaust"
-        ],
+        "upgradedKeywords": [],
         "effects": [
           {
             "action": "buff",
@@ -38,14 +36,8 @@
             "scope": "self",
             "name": "afterimage",
             "amount": 1
-          },
-          {
-            "action": "draw",
-            "scope": "self",
-            "amount": 1
           }
-        ],
-        "upgradedUsesPerTurn": 1
+        ]
       }
     }
   ]
