@@ -48,22 +48,39 @@ describe('cardValue（カードの査定。監査ツールと管理画面が同�
 
     expect([formatPoints(form.points), formatPoints(form.budget!)]).toEqual(['7.5', '7'])
     expect([formatPoints(link.points), formatPoints(link.budget!)]).toEqual(['20.7', '21'])
-    expect([formatPoints(breath.points), formatPoints(breath.budget!)]).toEqual(['6', '5'])
-    expect(formatDeviation(breath.deviation)).toBe('+20%')
-    expect(breath.parts.map(formatPart)).toEqual(['自身に残光1 (8)', '喪失 (-2)'])
+    expect([formatPoints(breath.points), formatPoints(breath.budget!)]).toEqual(['9', '8.8'])
+    expect(formatDeviation(breath.deviation)).toBe('+3%')
+    expect(breath.parts.map(formatPart)).toEqual(['自身に残光1 (8)', '1枚引く (3)', '喪失 (-2)'])
   })
 
   it('values the upgraded version on its own effects, keywords and cost', () => {
-    const spec = embeddedSpec('striker_sera_ext_moonshadow_breath')
+    // 強化で喪失が消えるカード（通常は −2 点が入り、強化後は入らない）。
+    const spec: CardValueSpec = {
+      rarity: 2, cardType: 'Skill', cost: 0,
+      keywords: ['exhaust'], upgradedKeywords: [],
+      effects: [{ action: 'buff', scope: 'self', name: 'afterimage', amount: 1 }],
+      upgradedEffects: [{ action: 'buff', scope: 'self', name: 'afterimage', amount: 1 }],
+    }
 
     const normal = valueCard(spec, false, noCards)
     const upgraded = valueCard(spec, true, noCards)
 
-    // 強化で喪失が消えるので、−2 点が無くなる。
+    expect(normal.parts.map(formatPart)).toEqual(['自身に残光1 (8)', '喪失 (-2)'])
     expect(upgraded.parts.map(formatPart)).toEqual(['自身に残光1 (8)'])
     expect(upgraded.points).toBe(8)
     expect(upgraded.budget).toBe(5)
     expect(upgradeRatio(normal, upgraded)).toBeCloseTo(8 / 6)
+  })
+
+  it('matches the audit numbers for hazy afterglow and the upgraded moonshadow breath', () => {
+    const hazy = valueCard(embeddedSpec('striker_sera_hazy_afterglow'), false, noCards)
+    const breath = valueCard(embeddedSpec('striker_sera_ext_moonshadow_breath'), true, noCards)
+
+    expect(hazy.parts.map(formatPart)).toEqual(['ブロック5 (5.8)', '自身に残光1 (8)'])
+    expect([formatPoints(hazy.points), formatPoints(hazy.budget!)]).toEqual(['13.8', '8.8'])
+    expect(formatDeviation(hazy.deviation)).toBe('+58%')
+    expect(breath.parts.map(formatPart)).toEqual(['自身に残光1 (8)', '2枚引く (6)', '喪失 (-2)'])
+    expect([formatPoints(breath.points), formatPoints(breath.budget!)]).toEqual(['12', '8.8'])
   })
 
   it('uses the upgraded cost for the upgraded budget', () => {

@@ -116,7 +116,7 @@ A = アタック、S = スキル、P = アーツ、U = ユニット、H = カー
 | `S1KCS02` | 残像の型 | 1 | `striker_sera_ext_afterimage_form` |
 | `S1KRA01` | 燕返し | 1 | `striker_sera_ext_swallow_return` |
 | `S1KRS01` | 納刀 | 1 | `striker_sera_ext_sheathing` |
-| `S1KRS02` | 月影の呼吸 | 0 | `striker_sera_ext_moonshadow_breath` |
+| `S1KRS02` | 月影の呼吸 | 1 | `striker_sera_ext_moonshadow_breath` |
 | `S1KEA01` | 光芒一閃 | 2 | `striker_sera_ext_radiant_flash` |
 | `S1KES01` | 闘気循環 | 0 | `striker_epic_battle_breath` |
 | `S1KES02` | 残光連携 | 2 | `striker_sera_ext_afterglow_link` |

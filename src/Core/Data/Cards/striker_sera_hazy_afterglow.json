@@ -20,13 +20,12 @@
         "rarity": 2,
         "cardType": "Skill",
         "cost": 1,
-        "keywords": [
-          "exhaust"
-        ],
-        "upgradedKeywords": [
-          "exhaust"
-        ],
         "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 5
+          },
           {
             "action": "buff",
             "scope": "self",
@@ -38,7 +37,7 @@
           {
             "action": "block",
             "scope": "self",
-            "amount": 5
+            "amount": 8
           },
           {
             "action": "buff",

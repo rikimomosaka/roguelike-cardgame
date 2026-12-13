@@ -477,8 +477,8 @@ public sealed class CainCharacterTests
     [Fact]
     public void A_card_that_is_not_a_curse_gives_no_gauge_when_it_exhausts_itself()
     {
-        // 朧残光（喪失つきのスキル）を使って除外に入っても、カースではないのでゲージは増えない。
-        var state = CainState(hand: new[] { Card("striker_sera_hazy_afterglow", "x") });
+        // 月影の呼吸（喪失つきのスキル）を使って除外に入っても、カースではないのでゲージは増えない。
+        var state = CainState(hand: new[] { Card("striker_sera_ext_moonshadow_breath", "x") });
 
         var (after, _) = BattleEngine.PlayCard(state, 0, 0, null, Rng(), Catalog);
 

@@ -17,16 +17,23 @@
       "spec": {
         "rarity": 2,
         "cardType": "Skill",
-        "cost": 0,
+        "cost": 1,
         "keywords": [
           "exhaust"
         ],
-        "upgradedKeywords": [],
+        "upgradedKeywords": [
+          "exhaust"
+        ],
         "effects": [
           {
             "action": "buff",
             "scope": "self",
             "name": "afterimage",
+            "amount": 1
+          },
+          {
+            "action": "draw",
+            "scope": "self",
             "amount": 1
           }
         ],
@@ -36,8 +43,15 @@
             "scope": "self",
             "name": "afterimage",
             "amount": 1
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 2
           }
-        ]
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
       }
     }
   ]

@@ -80,17 +80,38 @@ public class AfterimageCardDesignTests
         Assert.DoesNotContain("exhaust", card.UpgradedKeywords ?? []);
     }
 
+    // 2026-12-13（2 回目）: 朧残光と役割を分けた。月影の呼吸 = 1 回きりの回転（残光 + ドロー、強化後も喪失）。
     [Fact]
-    public void Moonshadow_breath_is_a_free_afterimage_that_stops_exhausting_when_upgraded()
+    public void Moonshadow_breath_is_a_one_shot_afterimage_that_draws_and_always_exhausts()
     {
         var card = Catalog.Cards["striker_sera_ext_moonshadow_breath"];
 
         Assert.Equal("月影の呼吸", card.Name);
-        AssertSharedStrikerSkill(card, cost: 0, CardRarity.Rare);
-        AssertEffects(card.Effects, ("afterimage", 1, null));
-        AssertEffects(card.UpgradedEffects!, ("afterimage", 1, null));
-        // 強化で変わるのは「喪失が消える」ことだけ（ドローは付けない）。
+        AssertSharedStrikerSkill(card, cost: 1, CardRarity.Rare);
+        AssertEffects(card.Effects, ("afterimage", 1, null), ("draw", 1, null));
+        AssertEffects(card.UpgradedEffects!, ("afterimage", 1, null), ("draw", 2, null));
+        // ドローを使い回せないよう、強化後も喪失を残す。
         Assert.Contains("exhaust", card.EffectiveKeywords(upgraded: false)!);
+        Assert.Contains("exhaust", card.EffectiveKeywords(upgraded: true)!);
+        Assert.Equal(card.Cost, card.UpgradedCost ?? card.Cost);
+        // ドローが付くので 1 ターン 1 回。
+        Assert.Equal(1, card.EffectiveUsesPerTurn(upgraded: false));
+        Assert.Equal(1, card.EffectiveUsesPerTurn(upgraded: true));
+    }
+
+    // 朧残光 = 使い回せる守りの残光（喪失なし。ブロックは通常版から付く）。セラの専用。
+    [Fact]
+    public void Hazy_afterglow_is_a_reusable_block_with_one_afterimage()
+    {
+        var card = Catalog.Cards["striker_sera_hazy_afterglow"];
+
+        Assert.Equal("朧残光", card.Name);
+        Assert.Equal(CardType.Skill, card.CardType);
+        Assert.Equal((1, CardRarity.Rare), (card.Cost, card.Rarity));
+        Assert.Equal(new[] { "default" }, card.EffectiveEligibleCharacterIds);
+        AssertEffects(card.Effects, ("block", 5, null), ("afterimage", 1, null));
+        AssertEffects(card.UpgradedEffects!, ("block", 8, null), ("afterimage", 1, null));
+        Assert.DoesNotContain("exhaust", card.EffectiveKeywords(upgraded: false) ?? []);
         Assert.DoesNotContain("exhaust", card.EffectiveKeywords(upgraded: true) ?? []);
         Assert.Equal(card.Cost, card.UpgradedCost ?? card.Cost);
         Assert.Equal(0, card.EffectiveUsesPerTurn(upgraded: false));
