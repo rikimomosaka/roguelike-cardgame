@@ -17,6 +17,10 @@ namespace RoguelikeCardGame.Core.Battle.Engine;
 /// planning commands. This class does not resolve queued combat; it only uses
 /// the same card commands as a human participant and marks a CPU ready when it
 /// has no further legal action (or a safety guard stops it).
+///
+/// 何を使うかは、ターン内探索（<see cref="CpuTurnSearch"/>。2026-12-13〜）で決める: ターンの残りの使い方を先読みして計画を作り、
+/// 1 手使うごとに結果を確かめ、引いた・読みと違った・位相が変わった等の時は計画し直す（逐次再計画）。
+/// 探索の上限（<see cref="CpuSearchLimits"/>）を超えた時だけ、今までの貪欲法（<see cref="CpuCardPlayPolicy"/>）で残りを決める。
 /// </summary>
 public static class BattleCpuPlanningCoordinator
 {
@@ -43,10 +47,26 @@ public static class BattleCpuPlanningCoordinator
         BattleState state,
         IRng rng,
         DataCatalog catalog)
+        => PlanUntilReady(state, rng, catalog, new CpuPlanningSession(CpuSearchLimits.Current));
+
+    /// <param name="limits">探索の上限（テストが小さい上限で貪欲法への切り替えを確かめる時に渡す）。</param>
+    internal static BattleCpuPlanningResult PlanUntilReady(
+        BattleState state,
+        IRng rng,
+        DataCatalog catalog,
+        CpuSearchLimits limits)
+        => PlanUntilReady(state, rng, catalog, new CpuPlanningSession(limits));
+
+    internal static BattleCpuPlanningResult PlanUntilReady(
+        BattleState state,
+        IRng rng,
+        DataCatalog catalog,
+        CpuPlanningSession session)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(rng);
         ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(session);
 
         var initialized = ImmutableArray.CreateBuilder<string>();
         var actions = ImmutableArray.CreateBuilder<CpuCommittedAction>();
@@ -92,6 +112,7 @@ public static class BattleCpuPlanningCoordinator
                 participantId,
                 rng,
                 catalog,
+                session,
                 initialized,
                 actions,
                 stops,
@@ -146,15 +167,24 @@ public static class BattleCpuPlanningCoordinator
         BattleState state,
         IRng rng,
         DataCatalog catalog)
+        => PlanAfterExternalStateChange(state, rng, catalog, CpuSearchLimits.Current);
+
+    /// <param name="limits">探索の上限（テストが貪欲法だけの動きを確かめる時に渡す）。</param>
+    internal static BattleCpuPlanningResult PlanAfterExternalStateChange(
+        BattleState state,
+        IRng rng,
+        DataCatalog catalog,
+        CpuSearchLimits limits)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(rng);
         ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(limits);
 
         var initialized = EnsureParticipantsCore(
             state, rng, catalog, out var initializedIds);
         var reopened = ReopenReadyCpusWithLegalActions(initialized, catalog);
-        var planned = PlanUntilReady(reopened.State, rng, catalog);
+        var planned = PlanUntilReady(reopened.State, rng, catalog, limits);
         return planned with
         {
             StateBeforePlanning = planned.StateBeforePlanning ?? reopened.State,
@@ -243,6 +273,7 @@ public static class BattleCpuPlanningCoordinator
         string participantId,
         IRng rng,
         DataCatalog catalog,
+        CpuPlanningSession session,
         ImmutableArray<string>.Builder initialized,
         ImmutableArray<CpuCommittedAction>.Builder actions,
         ImmutableArray<CpuPlanningStop>.Builder stops,
@@ -264,6 +295,17 @@ public static class BattleCpuPlanningCoordinator
             fingerprintsByParticipant.Add(participantId, seen);
         }
 
+        // このターンの残りの計画（探索の結果）と、その何手目まで使ったか。
+        // 読みと違う結果になった時・引いた時などは捨てて、今の状態から作り直す（逐次再計画）。
+        CpuTurnPlan? plan = null;
+        int planStep = 0;
+        // このターンに探索が使ったノードの数。状態へは、行動・READY を確定する時に一緒に書く
+        // （行動と行動の間に別の状態を挟まない: 行動の記録は「前の行動の後の状態 = 次の行動の前の状態」で連なっている）。
+        int searchNodes = Math.Max(0, participant.CpuSearchNodesThisTurn);
+        // 探索から貪欲法へ切り替えた理由（計測用。切り替えていなければ null）。
+        CpuSearchFallbackReason? fallbackReason = null;
+        bool fallbackRecorded = false;
+
         while (true)
         {
             if (!CanContinuePlanning(current, participantId))
@@ -275,7 +317,8 @@ public static class BattleCpuPlanningCoordinator
                     playsByParticipant.GetValueOrDefault(participantId),
                     stops,
                     catalog,
-                    ref nextPlanningOrdinal);
+                    ref nextPlanningOrdinal,
+                    searchNodes);
                 return current;
             }
 
@@ -289,7 +332,8 @@ public static class BattleCpuPlanningCoordinator
                     actorPlays,
                     stops,
                     catalog,
-                    ref nextPlanningOrdinal);
+                    ref nextPlanningOrdinal,
+                    searchNodes);
                 return current;
             }
             if (totalPlays >= MaxTotalPlays)
@@ -305,39 +349,135 @@ public static class BattleCpuPlanningCoordinator
                     actorPlays,
                     stops,
                     catalog,
-                    ref nextPlanningOrdinal);
+                    ref nextPlanningOrdinal,
+                    searchNodes);
                 return current;
             }
 
-            // 戦技・奥義: 使える条件を満たしていれば、カードより先に使う（カードとカードの間にも割り込む）。
-            // 全キャラ共通の決まり（2026-12-08〜）。両方使える時は戦技が先。
-            string? skillId = CpuCardPlayPolicy.ChooseSkill(current, participantId, catalog);
-            var decision = skillId is null
-                ? CpuCardPlayPolicy.ChooseNext(current, participantId, catalog)
-                : null;
-            if (skillId is null && decision is null)
+            // ---- 次の行動を決める ----
+            // 探索の計画があれば、その次の手。無ければ（上限を超えた・探索を使えない）今までの貪欲法:
+            // 戦技・奥義を使える条件を満たしていればカードより先に使い、カードは「コンボが続く → 安い → 手札の左」で選ぶ。
+            CpuPlannedStep? step = null;
+            string? skillId = null;
+            CpuCardPlayDecision? decision = null;
+            int handIndex = -1;
+            bool stopByPlan = false;
+            string debugReason = string.Empty;
+            BattleParticipantAccess.TryGet(current, participantId, out var decidingNow);
+            bool useSearch = decidingNow!.PendingCardPlay is null
+                && SearchAvailable(session, searchNodes, current);
+            if (!useSearch && decidingNow.PendingCardPlay is null && session.Limits.SearchEnabled)
             {
+                fallbackReason ??= session.TimeUp
+                    ? CpuSearchFallbackReason.TimeUp
+                    : CpuSearchFallbackReason.TurnNodeBudget;
+            }
+            for (int attempt = 0; attempt < 2 && useSearch && step is null && !stopByPlan; attempt++)
+            {
+                if (plan is null || (planStep >= plan.Steps.Length && plan.MayContinue))
+                {
+                    plan = RunSearch(
+                        current, participantId, catalog, session, ref searchNodes, ref fallbackReason);
+                    planStep = 0;
+                    if (plan is null)
+                    {
+                        useSearch = false;
+                        break;
+                    }
+                }
+                if (planStep >= plan.Steps.Length)
+                {
+                    stopByPlan = true;
+                    break;
+                }
+
+                var candidate = plan.Steps[planStep];
+                if (candidate.Kind == CpuPlannedStepKind.Skill)
+                {
+                    step = candidate;
+                    skillId = candidate.SkillId;
+                }
+                else if (candidate.Kind == CpuPlannedStepKind.Card
+                    && BattleParticipantAccess.TryGet(current, participantId, out var holder))
+                {
+                    handIndex = IndexOfCard(holder.Hand, candidate.CardInstanceId);
+                    if (handIndex >= 0)
+                        step = candidate;
+                }
+                if (step is null)
+                {
+                    // 計画したカードがもう手札に無い: 今の状態から計画し直す。
+                    plan = null;
+                }
+                else
+                {
+                    debugReason = $"search; value={plan.Value:0.#}; step={planStep + 1}/{plan.Steps.Length}"
+                        + (skillId is null ? string.Empty : $"; skill:{skillId}");
+                }
+            }
+
+            if (stopByPlan)
+            {
+                // 探索が「これ以上は使わない方が良い」と決めた（温存・位相の維持・カースを抱える等）。
+                // 使えるカード・戦技が 1 つも無い時は、今までどおり NoLegalAction。
+                bool canStillAct = GetLegalActionKeys(current, participantId, catalog)
+                    .Any(key => key.StartsWith("card:", StringComparison.Ordinal)
+                        || key.StartsWith("skill:", StringComparison.Ordinal));
                 current = CommitStop(
                     current,
                     participantId,
-                    CpuPlanningStopReason.NoLegalAction,
+                    canStillAct
+                        ? CpuPlanningStopReason.PlanComplete
+                        : CpuPlanningStopReason.NoLegalAction,
                     actorPlays,
                     stops,
                     catalog,
-                    ref nextPlanningOrdinal);
+                    ref nextPlanningOrdinal,
+                    searchNodes);
                 return current;
+            }
+
+            if (step is null)
+            {
+                plan = null;
+                skillId = CpuCardPlayPolicy.ChooseSkill(current, participantId, catalog);
+                decision = skillId is null
+                    ? CpuCardPlayPolicy.ChooseNext(current, participantId, catalog)
+                    : null;
+                if (skillId is null && decision is null)
+                {
+                    current = CommitStop(
+                        current,
+                        participantId,
+                        CpuPlanningStopReason.NoLegalAction,
+                        actorPlays,
+                        stops,
+                        catalog,
+                        ref nextPlanningOrdinal,
+                        searchNodes);
+                    return current;
+                }
+                handIndex = decision?.HandIndex ?? -1;
+                debugReason = decision?.DebugReason ?? $"skill:{skillId}";
+                if (fallbackReason is { } reason && !fallbackRecorded)
+                {
+                    fallbackRecorded = true;
+                    CpuSearchStatistics.Current?.RecordFallback(reason);
+                }
             }
 
             var decisionState = current;
             var projectedBefore = BattleParticipantAccess.ProjectToRoot(
                 decisionState, participantId);
             BattleParticipantAccess.TryGet(decisionState, participantId, out var decidingParticipant);
-            string actingActorId = decision?.ActorInstanceId ?? decidingParticipant!.ActorInstanceId;
+            string actingActorId = decidingParticipant!.ActorInstanceId;
             var actorBefore = decisionState.Allies.First(actor =>
                 string.Equals(
                     actor.InstanceId,
                     actingActorId,
                     StringComparison.Ordinal));
+            int? targetEnemyIndex = step is not null ? step.TargetEnemyIndex : decision?.TargetEnemyIndex;
+            int? targetAllyIndex = step is not null ? step.TargetAllyIndex : decision?.TargetAllyIndex;
             BattleCardInstance? cardSnapshot = null;
             CardDefinition? cardDefinition = null;
             CardCostBreakdown? costBreakdown = null;
@@ -346,35 +486,52 @@ public static class BattleCpuPlanningCoordinator
             var selectedInstanceIds = ImmutableArray.CreateBuilder<string>();
 
             var actionEvents = new List<BattleEvent>();
-            if (decision is not null)
+            try
             {
-                cardSnapshot = projectedBefore.Hand[decision.HandIndex];
-                if (!catalog.TryGetCard(cardSnapshot.CardDefinitionId, out cardDefinition))
-                    throw new InvalidOperationException(
-                        $"CPU selected unknown card '{cardSnapshot.CardDefinitionId}'.");
-                costBreakdown = BattleCardCostCalculator.EvaluateForHand(
-                    projectedBefore, cardSnapshot, cardDefinition, actorBefore);
-                usesBefore = projectedBefore.CardUsesThisTurn
-                    .GetValueOrDefault(cardDefinition.Id);
-                var (afterPlay, playEvents) = BattleEngine.PlayCard(
-                    current,
-                    participantId,
-                    decision.HandIndex,
-                    decision.TargetEnemyIndex,
-                    decision.TargetAllyIndex,
-                    rng,
-                    catalog);
-                current = afterPlay;
-                AppendEvents(actionEvents, playEvents);
+                if (handIndex >= 0)
+                {
+                    cardSnapshot = projectedBefore.Hand[handIndex];
+                    if (!catalog.TryGetCard(cardSnapshot.CardDefinitionId, out cardDefinition))
+                        throw new InvalidOperationException(
+                            $"CPU selected unknown card '{cardSnapshot.CardDefinitionId}'.");
+                    costBreakdown = BattleCardCostCalculator.EvaluateForHand(
+                        projectedBefore, cardSnapshot, cardDefinition, actorBefore);
+                    usesBefore = projectedBefore.CardUsesThisTurn
+                        .GetValueOrDefault(cardDefinition.Id);
+                    var (afterPlay, playEvents) = BattleEngine.PlayCard(
+                        current,
+                        participantId,
+                        handIndex,
+                        targetEnemyIndex,
+                        targetAllyIndex,
+                        rng,
+                        catalog);
+                    current = afterPlay;
+                    AppendEvents(actionEvents, playEvents);
+                }
+                else
+                {
+                    var (afterSkill, skillEvents) = BattleEngine.UseCharacterSkill(
+                        current, participantId, skillId!, catalog, rng);
+                    current = afterSkill;
+                    AppendEvents(actionEvents, skillEvents);
+                }
             }
-            else
+            catch (InvalidOperationException) when (step is not null && !session.Limits.ThrowOnSearchError)
             {
-                var (afterSkill, skillEvents) = BattleEngine.UseCharacterSkill(
-                    current, participantId, skillId!, catalog, rng);
-                current = afterSkill;
-                AppendEvents(actionEvents, skillEvents);
+                // 探索が選んだ手を本番のエンジンが受け付けなかった（探索の不具合）。戦闘は止めず、
+                // このキャラのこのターンの残りは貪欲法で決める。状態は何も変わっていないので、同じ所からやり直す。
+                current = decisionState;
+                searchNodes = Math.Max(searchNodes, session.Limits.MaxNodesPerTurn);
+                fallbackReason = CpuSearchFallbackReason.StepRejected;
+                plan = null;
+                seen.Remove(fingerprint);
+                continue;
             }
 
+            // カードの選択待ち: 計画どおりに進んでいれば計画の答え、引いた後などは今の手札を見て決め直す。
+            int choiceIndex = 0;
+            bool selectionsTrusted = step is not null && !step.RevealsHiddenInfo;
             while (BattleParticipantAccess.TryGet(current, participantId, out var afterParticipant)
                    && afterParticipant.PendingCardPlay is { } pending)
             {
@@ -385,15 +542,49 @@ public static class BattleCpuPlanningCoordinator
                         $"{pending.Choice.CandidateInstanceIds.Length} candidates for " +
                         $"required count {pending.Choice.Count}.");
 
-                var selected = pending.Choice.CandidateInstanceIds
-                    .Take(pending.Choice.Count)
-                    .ToImmutableArray();
+                ImmutableArray<string> selected = default;
+                if (step is not null
+                    && selectionsTrusted
+                    && choiceIndex < step.ChoiceSelections.Length
+                    && CpuTurnSearch.IsValidSelection(pending, step.ChoiceSelections[choiceIndex]))
+                {
+                    selected = step.ChoiceSelections[choiceIndex];
+                }
+                else if (SearchAvailable(session, searchNodes, current))
+                {
+                    // 選択待ちの状態から計画し直す（選ぶ候補ごとに先を読む）。続きの手も、この計画に置き換える。
+                    var choicePlan = RunSearch(
+                        current, participantId, catalog, session, ref searchNodes, ref fallbackReason);
+                    if (choicePlan is { Steps.Length: > 0 }
+                        && choicePlan.Steps[0].Kind == CpuPlannedStepKind.Choice
+                        && choicePlan.Steps[0].ChoiceSelections.Length > 0
+                        && CpuTurnSearch.IsValidSelection(pending, choicePlan.Steps[0].ChoiceSelections[0]))
+                    {
+                        plan = choicePlan;
+                        planStep = 0;
+                        step = choicePlan.Steps[0];
+                        choiceIndex = 0;
+                        selected = step.ChoiceSelections[0];
+                        selectionsTrusted = !step.RevealsHiddenInfo;
+                    }
+                }
+                if (selected.IsDefault)
+                {
+                    // 探索を使えない時: 先頭から機械的には選ばず、カードの価値の見積もりで決める。
+                    selected = CpuTurnSearch.HeuristicChoice(current, participantId, catalog);
+                    selectionsTrusted = false;
+                }
+                choiceIndex++;
+
                 selectedInstanceIds.AddRange(selected);
                 var (afterChoice, choiceEvents) = BattleEngine.ResolveCardChoice(
                     current, participantId, selected, rng, catalog);
                 current = afterChoice;
                 AppendEvents(actionEvents, choiceEvents);
             }
+            if (step is not null)
+                planStep++;
+            CpuSearchStatistics.Current?.RecordAction(decidedBySearch: step is not null);
 
             actorPlays++;
             totalPlays++;
@@ -410,6 +601,7 @@ public static class BattleCpuPlanningCoordinator
                     committedParticipant with
                     {
                         CpuCardPlaysThisTurn = actorPlays,
+                        CpuSearchNodesThisTurn = searchNodes,
                     });
             }
             // A CPU card is an independently committed action. If it creates a
@@ -430,31 +622,40 @@ public static class BattleCpuPlanningCoordinator
             current = EnsureParticipantsCore(current, rng, catalog, out var newIds);
             var reopened = ReopenReadyCpusWithLegalActions(current, catalog);
             current = reopened.State;
+
+            // 逐次再計画: 引いた・ランダムな効果が出た・読みと違う結果になった・誰かが倒れた／増えた・
+            // 位相が変わった時は、残りの計画を捨てる（次の周で、今の状態から計画し直す）。
+            if (plan is not null
+                && (step is null
+                    || CpuPlanningSession.NeedsReplan(
+                        decisionState, current, step, actingActorId, isEnemy: false)))
+                plan = null;
+
             actions.Add(new CpuCommittedAction(
                 participantId,
                 actingActorId,
-                decision?.CardInstanceId ?? string.Empty,
-                decision?.CardDefinitionId ?? string.Empty,
-                decision?.PayableCost ?? 0,
-                decision?.TargetEnemyIndex,
-                decision?.TargetAllyIndex,
-                decision?.DebugReason ?? $"skill:{skillId}",
+                cardSnapshot?.InstanceId ?? string.Empty,
+                cardSnapshot?.CardDefinitionId ?? string.Empty,
+                costBreakdown?.PayableCost ?? 0,
+                handIndex >= 0 ? targetEnemyIndex : null,
+                handIndex >= 0 ? targetAllyIndex : null,
+                debugReason,
                 actionEvents.ToImmutableArray())
             {
-                SkillId = skillId,
+                SkillId = handIndex >= 0 ? null : skillId,
                 CardSnapshot = cardSnapshot,
                 CostBreakdown = costBreakdown,
                 UsesBefore = usesBefore,
                 RevisionBefore = revisionBefore,
                 RevisionAfter = current.ActionRevision,
-                TargetActorInstanceIds = decision is null || cardDefinition is null || cardSnapshot is null
+                TargetActorInstanceIds = cardDefinition is null || cardSnapshot is null
                     ? ImmutableArray<string>.Empty
                     : ResolveTargetActorInstanceIds(
                         decisionState,
                         cardDefinition,
                         cardSnapshot.IsUpgraded,
-                        decision.TargetEnemyIndex,
-                        decision.TargetAllyIndex),
+                        targetEnemyIndex,
+                        targetAllyIndex),
                 SelectedInstanceIds = selectedInstanceIds.ToImmutable(),
                 IntentDelta = BuildIntentDelta(actorBefore, actorAfter),
                 ActorContext = new CpuCommittedActorContext(
@@ -479,6 +680,8 @@ public static class BattleCpuPlanningCoordinator
 
             if (!newIds.IsDefaultOrEmpty)
             {
+                // 召喚された CPU がすぐ動く: 場が変わるので、残りの計画は作り直す。
+                plan = null;
                 initialized.AddRange(newIds);
                 foreach (var newParticipantId in OrderParticipantIdsByActorSlot(
                              current, newIds))
@@ -488,6 +691,7 @@ public static class BattleCpuPlanningCoordinator
                         newParticipantId,
                         rng,
                         catalog,
+                        session,
                         initialized,
                         actions,
                         stops,
@@ -504,11 +708,13 @@ public static class BattleCpuPlanningCoordinator
             foreach (var reopenedParticipantId in OrderParticipantIdsByActorSlot(
                          current, reopened.ParticipantIds))
             {
+                plan = null;
                 current = PlanParticipant(
                     current,
                     reopenedParticipantId,
                     rng,
                     catalog,
+                    session,
                     initialized,
                     actions,
                     stops,
@@ -521,6 +727,87 @@ public static class BattleCpuPlanningCoordinator
                     return current;
             }
         }
+    }
+
+    /// <summary>今、探索を使えるか（探索が有効・時間が残っている・このターンのノードの上限に達していない）。</summary>
+    private static bool SearchAvailable(CpuPlanningSession session, int searchNodes, BattleState state) =>
+        session.Limits.SearchEnabled
+        && !session.TimeUp
+        && searchNodes < LimitsFor(session, state).MaxNodesPerTurn;
+
+    /// <summary>今の場の味方の数に合わせた上限（味方が多いほど先読み 1 回が重いので、ノードの上限を減らす）。</summary>
+    private static CpuSearchLimits LimitsFor(CpuPlanningSession session, BattleState state)
+    {
+        int alive = 0;
+        foreach (var ally in state.Allies)
+        {
+            if (ally.IsAlive) alive++;
+        }
+        return session.Limits.ScaledForAllies(alive);
+    }
+
+    /// <summary>
+    /// このキャラの、このターンの残りの計画を探索で作る。使ったノードの数は searchNodes に足す（計画し直すたびに積む）。
+    /// 探索を使えない時（上限を超えた・時間切れ・1 手目を読み切れなかった・想定外の例外）は null（＝貪欲法で決める）。
+    /// その時は searchNodes を上限まで進めて、このターンの残りを貪欲法にする。状態は変えない。
+    /// </summary>
+    private static CpuTurnPlan? RunSearch(
+        BattleState state,
+        string participantId,
+        DataCatalog catalog,
+        CpuPlanningSession session,
+        ref int searchNodes,
+        ref CpuSearchFallbackReason? fallbackReason)
+    {
+        var limits = LimitsFor(session, state);
+        if (!SearchAvailable(session, searchNodes, state))
+        {
+            if (limits.SearchEnabled)
+            {
+                fallbackReason ??= session.TimeUp
+                    ? CpuSearchFallbackReason.TimeUp
+                    : CpuSearchFallbackReason.TurnNodeBudget;
+            }
+            return null;
+        }
+
+        int budget = limits.MaxNodesPerTurn - searchNodes;
+        CpuTurnPlan plan;
+        try
+        {
+            plan = CpuTurnSearch.PlanAlly(
+                state, participantId, catalog, limits, budget, session.TimeUpCheck);
+        }
+        catch (Exception) when (!limits.ThrowOnSearchError)
+        {
+            fallbackReason ??= CpuSearchFallbackReason.SearchError;
+            searchNodes = Math.Max(searchNodes, session.Limits.MaxNodesPerTurn);
+            return null;
+        }
+
+        CpuSearchStatistics.Current?.RecordPlan(isEnemy: false, plan);
+        searchNodes += plan.NodesUsed;
+        if (plan.Incomplete || session.TimeUp)
+        {
+            fallbackReason ??= session.TimeUp
+                ? CpuSearchFallbackReason.TimeUp
+                : budget < limits.MaxNodesPerPlan
+                    ? CpuSearchFallbackReason.TurnNodeBudget
+                    : CpuSearchFallbackReason.PlanIncomplete;
+            searchNodes = Math.Max(searchNodes, session.Limits.MaxNodesPerTurn);
+            return null;
+        }
+        return plan;
+    }
+
+    private static int IndexOfCard(ImmutableArray<BattleCardInstance> hand, string instanceId)
+    {
+        for (int i = 0; i < hand.Length; i++)
+        {
+            if (string.Equals(hand[i].InstanceId, instanceId, StringComparison.Ordinal))
+                return i;
+        }
+        return -1;
     }
 
     private static ReopenedCpuParticipants ReopenReadyCpusWithLegalActions(
@@ -805,7 +1092,8 @@ public static class BattleCpuPlanningCoordinator
         int playsCommitted,
         ImmutableArray<CpuPlanningStop>.Builder stops,
         DataCatalog catalog,
-        ref long nextPlanningOrdinal)
+        ref long nextPlanningOrdinal,
+        int? searchNodes = null)
     {
         var legalActions = GetLegalActionKeys(state, participantId, catalog)
             .ToImmutableHashSet(StringComparer.Ordinal);
@@ -817,6 +1105,7 @@ public static class BattleCpuPlanningCoordinator
                 {
                     IsReady = true,
                     CpuLegalActionKeysWhenReadied = legalActions,
+                    CpuSearchNodesThisTurn = searchNodes ?? participant.CpuSearchNodesThisTurn,
                 })
             : state;
         stops.Add(new CpuPlanningStop(participantId, reason, playsCommitted)
@@ -1119,4 +1408,10 @@ public enum CpuPlanningStopReason
     PerActorPlayCap = 2,
     TotalPlayCap = 3,
     RepeatedState = 4,
+
+    /// <summary>
+    /// 使えるカード・戦技が残っているが、探索が「これ以上は使わない方が良い」と決めて終えた（2026-12-13〜）。
+    /// 温存・位相の維持・カースを抱える、などの判断。
+    /// </summary>
+    PlanComplete = 5,
 }

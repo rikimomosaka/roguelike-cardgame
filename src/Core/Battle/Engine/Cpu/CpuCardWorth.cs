@@ -1,0 +1,369 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RoguelikeCardGame.Core.Battle.State;
+using RoguelikeCardGame.Core.Battle.Statuses;
+using RoguelikeCardGame.Core.Cards;
+using RoguelikeCardGame.Core.Data;
+
+namespace RoguelikeCardGame.Core.Battle.Engine;
+
+/// <summary>
+/// 状態異常 1 つあたりの価値（点。アタック 1 ダメージ = 1 点）。持っている本人から見た値で、
+/// バフは得、デバフは損。数値はカードの査定（src/Client/src/cardValue/cardValue.ts）にそろえ、表に無い物は近い物から決めた。
+/// </summary>
+internal static class CpuStatusValues
+{
+    private static readonly Dictionary<string, double> BuffValues = new(StringComparer.Ordinal)
+    {
+        [BattleStatusIds.Strength] = 10,
+        [BattleStatusIds.Dexterity] = 10,
+        [BattleStatusIds.Omnistrike] = 5,
+        [BattleStatusIds.Barrier] = 5,
+        [BattleStatusIds.Lifesteal] = 6,
+        [BattleStatusIds.Reflect] = 2,
+        [BattleStatusIds.HandCostReduction] = 5,
+        [BattleStatusIds.Vigor] = 4,
+        [BattleStatusIds.Execution] = 6,
+        [BattleStatusIds.Pursuit] = 3,
+        [BattleStatusIds.Regeneration] = 4,
+        [BattleStatusIds.Fortify] = 7.0 / 6.0,
+        [BattleStatusIds.Resistance] = 3,
+        [BattleStatusIds.Revive] = 30,
+        [BattleStatusIds.Growth] = 6,
+        [BattleStatusIds.Insight] = 2,
+        [BattleStatusIds.Haste] = 5,
+        [BattleStatusIds.Continuity] = 3,
+        [BattleStatusIds.Mastery] = 4,
+        [BattleStatusIds.Afterimage] = 8,
+        [BattleStatusIds.Steadfast] = 3,
+        [BattleStatusIds.Cover] = 2,
+        [BattleStatusIds.DefensiveStance] = 2,
+        [BattleStatusIds.ComboCarryover] = 3,
+        [BattleStatusIds.Afterglow] = 3,
+        [BattleStatusIds.Resonance] = 4,
+    };
+
+    private static readonly Dictionary<string, double> DebuffValues = new(StringComparer.Ordinal)
+    {
+        [BattleStatusIds.Weak] = 2,
+        [BattleStatusIds.Vulnerable] = 2,
+        [BattleStatusIds.Poison] = 1.5,
+        [BattleStatusIds.HandCostIncrease] = 5,
+        [BattleStatusIds.VirulentPoison] = 3,
+        [BattleStatusIds.Stagnation] = 3,
+        [BattleStatusIds.Burn] = 1.5,
+        [BattleStatusIds.Scorch] = 2,
+        [BattleStatusIds.Confusion] = 3,
+        [BattleStatusIds.Curse] = 4,
+        [BattleStatusIds.Bind] = 5,
+        [BattleStatusIds.Silence] = 5,
+        [BattleStatusIds.Seal] = 5,
+        [BattleStatusIds.Exhaustion] = 3,
+        [BattleStatusIds.Distress] = 4,
+        [BattleStatusIds.Disruption] = 3,
+        [BattleStatusIds.Sleep] = 8,
+    };
+
+    /// <summary>1 つの状態異常を数える上限（毒 99 のような値で、ほかの評価を押し流さないため）。</summary>
+    public const int MaxCountedStacks = 20;
+
+    /// <summary>持っている本人から見た、状態異常 1 つあたりの価値（バフは正、デバフは負。知らない物は 0）。</summary>
+    public static double PerStackForHolder(string statusId)
+    {
+        if (BuffValues.TryGetValue(statusId, out double buff)) return buff;
+        if (DebuffValues.TryGetValue(statusId, out double debuff)) return -debuff;
+        return 0;
+    }
+
+    /// <summary>そのキャラが今持っている状態異常の合計の価値（本人から見た値）。</summary>
+    public static double TotalForHolder(CombatActor actor)
+    {
+        double total = 0;
+        foreach (var status in actor.Statuses)
+        {
+            if (status.Value <= 0) continue;
+            total += PerStackForHolder(status.Key) * Math.Min(status.Value, MaxCountedStacks);
+        }
+        // 執行で上がっている攻勢は「執行」の方で数えるので、二重に数えない。
+        if (actor.ExecutionStrengthBonus > 0)
+            total -= BuffValues[BattleStatusIds.Strength]
+                * Math.Min(actor.ExecutionStrengthBonus, MaxCountedStacks) * 0.5;
+        return total;
+    }
+}
+
+/// <summary>
+/// CPU がカード 1 枚の「おおよその価値」を見積もる（点。アタック 1 ダメージ = 1 点）。
+/// 探索は実際に状態を進めて結果を比べるので、ここは結果に現れない物（まだ引いていないカード・手札に残るカード・
+/// デッキの質・選ぶ対象の候補の順）を測る時にだけ使う。カードの査定（cardValue.ts）と同じ物差しに寄せてある。
+/// </summary>
+internal static class CpuCardWorth
+{
+    /// <summary>1 エナジー分の標準の価値（固定アタック 7）。デッキの質を測る基準にも使う。</summary>
+    public const double PerEnergy = 7.0;
+
+    /// <summary>使えないカード（コストなし）が手札・山札にある損。</summary>
+    public const double DeadCardPenalty = 3.0;
+
+    /// <summary>アーツ・発動タイミングつきの効果が、残りの戦闘で発動すると見込む回数。</summary>
+    public const double ExpectedFutureTriggers = 2.5;
+
+    /// <summary>そのカードを使えた時のおおよその価値。使えないカード・カースは 0 以下になる。</summary>
+    public static double Of(
+        BattleCardInstance card, CombatActor? owner, DataCatalog catalog)
+    {
+        return catalog.TryGetCard(card.CardDefinitionId, out var definition)
+            ? Of(card, definition, owner, catalog, depth: 0)
+            : 0;
+    }
+
+    public static double Of(
+        BattleCardInstance card, CardDefinition definition, CombatActor? owner, DataCatalog catalog) =>
+        Of(card, definition, owner, catalog, depth: 0);
+
+    private static double Of(
+        BattleCardInstance card, CardDefinition definition, CombatActor? owner, DataCatalog catalog, int depth)
+    {
+        var effects = card.IsUpgraded && definition.UpgradedEffects is not null
+            ? definition.UpgradedEffects
+            : definition.Effects;
+        var keywords = definition.EffectiveKeywords(card.IsUpgraded);
+        bool isPower = definition.CardType == CardType.Power;
+
+        double worth = 0;
+        double heldPenalty = 0;
+        foreach (var effect in effects)
+        {
+            if (CardEffectTriggers.IsSelfTrigger(effect.Trigger))
+            {
+                // 「ターン終了時に手札にあると」の損は、持っているだけで掛かる。ほかの自身の発動タイミングは使った時の価値に入れない。
+                if (effect.Trigger == CardEffectTriggers.OnSelfTurnEndInHand)
+                    heldPenalty += Math.Min(0, EffectWorth(effect, owner, catalog, depth));
+                continue;
+            }
+            double value = EffectWorth(effect, owner, catalog, depth);
+            if (!string.IsNullOrEmpty(effect.Trigger) && (isPower || effect.Trigger != "OnPlay"))
+                value *= ExpectedFutureTriggers;
+            worth += value;
+        }
+
+        foreach (var augmented in card.AugmentedEffects())
+            worth += EffectWorth(augmented, owner, catalog, depth) * 0.7;
+        worth += 3 * card.KeywordCount(CardKeywords.Bipolar);
+
+        if (keywords is not null)
+        {
+            foreach (string keyword in keywords)
+            {
+                worth += keyword switch
+                {
+                    "wild" => 2,
+                    "superwild" => 3,
+                    "exhaust" => -1,
+                    "wait" => 3,
+                    CardKeywords.Bipolar => 3,
+                    CardKeywords.Sacrifice => -1,
+                    CardKeywords.Ethereal => -1,
+                    CardKeywords.Innate => 1,
+                    _ => 0,
+                };
+            }
+        }
+
+        foreach (var ability in definition.EffectiveAbilities(card.IsUpgraded))
+        {
+            if (ability is RepriseAbilityDefinition) worth += 5;
+        }
+
+        if (BattleCardCostCalculator.GetOriginalCost(card, definition) is null)
+            return Math.Min(worth, 0) - DeadCardPenalty + heldPenalty;
+        if (definition.CardType is CardType.Curse or CardType.Status)
+            return Math.Min(worth, PerEnergy * 0.5) - DeadCardPenalty + heldPenalty;
+        return worth + heldPenalty;
+    }
+
+    /// <summary>効果の並び（戦技・奥義など）のおおよその価値。</summary>
+    public static double EffectsWorth(
+        IEnumerable<CardEffect> effects, CombatActor? owner, DataCatalog catalog)
+    {
+        double total = 0;
+        foreach (var effect in effects)
+            total += EffectWorth(effect, owner, catalog, depth: 0);
+        return total;
+    }
+
+    /// <summary>
+    /// 場に出したアーツが、これから先のターンに発動タイミングで出す効果の見込み（使った時にすぐ出る効果は入れない）。
+    /// </summary>
+    public static double FutureTriggerWorth(
+        BattleCardInstance card, CombatActor? owner, DataCatalog catalog)
+    {
+        if (!catalog.TryGetCard(card.CardDefinitionId, out var definition))
+            return 0;
+        var effects = card.IsUpgraded && definition.UpgradedEffects is not null
+            ? definition.UpgradedEffects
+            : definition.Effects;
+        double total = 0;
+        foreach (var effect in effects)
+        {
+            if (string.IsNullOrEmpty(effect.Trigger)
+                || effect.Trigger == "OnPlay"
+                || CardEffectTriggers.IsSelfTrigger(effect.Trigger))
+                continue;
+            total += EffectWorth(effect, owner, catalog, depth: 0) * ExpectedFutureTriggers;
+        }
+        return total;
+    }
+
+    /// <summary>そのカードを今の手札から使う時のコスト（個体のコスト変更を入れ、コンボの軽減は入れない）。使えないカードは null。</summary>
+    public static int? CostOf(BattleCardInstance card, CardDefinition definition, CombatActor? owner) =>
+        BattleCardCostCalculator.GetCostBeforeCombo(card, definition, owner, isInHand: true);
+
+    /// <summary>ドローの価値（1 枚 3・2 枚 7・3 枚 12、以降 1 枚ごとに +5。カードの査定と同じ）。</summary>
+    public static double DrawPoints(int count) =>
+        count <= 0 ? 0 : count == 1 ? 3 : count == 2 ? 7 : 12 + 5 * (count - 3);
+
+    private static double EffectWorth(CardEffect effect, CombatActor? owner, DataCatalog catalog, int depth)
+    {
+        double scopeRate = effect.Scope switch
+        {
+            EffectScope.All => 1.5,
+            EffectScope.Random => 0.9,
+            _ => 1.0,
+        };
+        double conditionRate = 1.0;
+        if (effect.MaxComboMin is { } momentum)
+            conditionRate *= momentum <= 2 ? 0.7 : momentum == 3 ? 0.5 : momentum == 4 ? 0.35 : 0.25;
+        if (effect.ComboMin is { } comboMin && comboMin > 1)
+            conditionRate *= comboMin <= 2 ? 0.7 : comboMin == 3 ? 0.5 : 0.35;
+        if (effect.Condition is not null)
+            conditionRate *= 0.6;
+        if (effect.ChancePercent is { } chance)
+            conditionRate *= Math.Clamp(chance, 0, 100) / 100.0;
+
+        double value = effect.Action switch
+        {
+            "attack" => Math.Max(0, Amount(effect, owner, fallback: 5)
+                + (owner?.GetStatus(BattleStatusIds.Strength) ?? 0)) * scopeRate,
+            "block" => Math.Max(0, Amount(effect, owner, fallback: 5)
+                + (owner?.GetStatus(BattleStatusIds.Dexterity) ?? 0)) * scopeRate,
+            "buff" => StatusWorth(effect, towardEnemy: effect.Side == EffectSide.Enemy) * scopeRate,
+            "debuff" => -StatusWorth(
+                effect, towardEnemy: effect.Scope != EffectScope.Self && effect.Side != EffectSide.Ally) * scopeRate,
+            "heal" => Math.Max(0, Amount(effect, owner, fallback: 4)) * scopeRate,
+            "draw" or "drawCards" => DrawPoints(Math.Max(0, Amount(effect, owner, fallback: 1))),
+            "gainEnergy" => PerEnergy * Amount(effect, owner, fallback: 1),
+            "gainComboGauge" => 2.5 * Amount(effect, owner, fallback: 1),
+            "gainMaxEnergy" => 20.0 * Amount(effect, owner, fallback: 1),
+            "discard" => effect.Select switch
+            {
+                "choose" => -0.5 * Math.Max(1, effect.Amount),
+                "all" => -2,
+                _ => -1.0 * Math.Max(1, effect.Amount),
+            },
+            "exhaustCard" => effect.Select switch
+            {
+                "choose" => 1.0 * Math.Max(1, effect.Amount),
+                "all" => 2,
+                _ => effect.Amount == 1 ? -1 : 0,
+            },
+            "exhaustSelf" => -1,
+            "retainSelf" => 3,
+            "upgrade" => 3,
+            "summon" => 15,
+            "selfDamage" => -2.5 * Math.Max(0, Amount(effect, owner, fallback: 2)),
+            "addCard" => AddCardWorth(effect, owner, catalog, depth),
+            "recoverFromDiscard" => 4,
+            "recoverFromExhaust" => 7,
+            "modifyCardCost" => effect.Amount < 0 ? 5 : -3,
+            "setPhase" => effect.Name switch { "calm" => 1, "motion" => 2, _ => 0 },
+            "invertPhase" => 1,
+            "saveComboAttacks" => 3,
+            "augmentCards" => 3.0 * Math.Max(1, effect.CardCount ?? 1),
+            _ => 0,
+        };
+        return value * conditionRate;
+    }
+
+    private static int Amount(CardEffect effect, CombatActor? owner, int fallback)
+    {
+        if (string.IsNullOrEmpty(effect.AmountSource))
+            return effect.Amount;
+        int baseValue = effect.AmountSource switch
+        {
+            "selfAttack" => owner?.AttackPower ?? fallback,
+            "selfDefense" => owner?.DefensePower ?? fallback,
+            _ => effect.Amount > 0 ? effect.Amount : fallback,
+        };
+        return AmountSourceEvaluator.Scale(baseValue, effect.AmountScalePercent);
+    }
+
+    /// <summary>buff / debuff の効果の、付けられた本人から見た合計の価値。towardEnemy なら相手に付くので、使う側の損得は逆になる。</summary>
+    private static double StatusWorth(CardEffect effect, bool towardEnemy)
+    {
+        double total = 0;
+        foreach (var change in effect.EffectiveStatusChanges())
+            total += CpuStatusValues.PerStackForHolder(change.Name) * change.Amount;
+        return towardEnemy ? -total : total;
+    }
+
+    private static double AddCardWorth(CardEffect effect, CombatActor? owner, DataCatalog catalog, int depth)
+    {
+        if (string.IsNullOrEmpty(effect.CardRefId)
+            || depth >= 2
+            || !catalog.TryGetCard(effect.CardRefId, out var added))
+            return 0;
+        int count = Math.Max(1, effect.Amount);
+        double addedWorth = Of(
+            new BattleCardInstance($"worth:{added.Id}", added.Id, IsUpgraded: false, CostOverride: null),
+            added, owner, catalog, depth + 1);
+        // 相手のデッキへ混ぜる（カースの押し付け）は、相手の損がこちらの得。
+        if (effect.Side == EffectSide.Enemy)
+            return -addedWorth * count * 0.5;
+        bool toHand = string.IsNullOrEmpty(effect.Pile) || effect.Pile == "hand";
+        if (addedWorth < 0)
+            return toHand ? 1.0 * count : addedWorth * count * 0.5;
+        return addedWorth * count * (toHand ? 0.7 : 0.4);
+    }
+
+    /// <summary>
+    /// 山（まだ引いていないカードの集まり）から 1 枚引いた時の、エナジー別の期待値。
+    /// 添字はその時に残っているエナジー（0〜MaxEnergyIndex）。使えるコストのカードだけ価値を数える。
+    /// </summary>
+    public static double[] ExpectedDrawWorthByEnergy(
+        IEnumerable<BattleCardInstance> hiddenPool, CombatActor? owner, DataCatalog catalog,
+        out double averageCost)
+    {
+        var result = new double[MaxEnergyIndex + 1];
+        int count = 0;
+        double costSum = 0;
+        foreach (var card in hiddenPool)
+        {
+            if (!catalog.TryGetCard(card.CardDefinitionId, out var definition))
+                continue;
+            count++;
+            double worth = Of(card, definition, owner, catalog, depth: 0);
+            int? cost = CostOf(card, definition, owner);
+            costSum += cost ?? 0;
+            for (int energy = 0; energy <= MaxEnergyIndex; energy++)
+            {
+                if (cost is { } playable && playable <= energy)
+                    result[energy] += Math.Max(worth, 0);
+                else if (worth < 0)
+                    result[energy] += worth * 0.3;
+            }
+        }
+        if (count == 0)
+        {
+            averageCost = 1;
+            return result;
+        }
+        for (int energy = 0; energy <= MaxEnergyIndex; energy++)
+            result[energy] /= count;
+        averageCost = costSum / count;
+        return result;
+    }
+
+    public const int MaxEnergyIndex = 6;
+}

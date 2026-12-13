@@ -91,7 +91,7 @@ roguelike-cardgame/
   - 実装済みの現行仕様: [docs/current-enemy-card-ai-spec.md](docs/current-enemy-card-ai-spec.md)
   - 全体方針・残り段階・未決事項: [docs/proposed-enemy-card-ai-and-character-stats.md](docs/proposed-enemy-card-ai-and-character-stats.md)
   - 敵34体は全てカード制御（`deck`）。デッキは旧Moveから自動生成した初期値で、手動調整する前提。敵用カードは `Data/Cards/enemy_*.json`（Token）。
-  - 敵のカード選択は既存 `CpuCardPlayPolicy` を共通利用し、敵専用AIを新設・複製しない。
+  - 敵のカード選択は、味方の CPU と同じターン内探索（`CpuTurnSearch`。下の「CPU のターン内探索」）を使い、敵専用AIを新設・複製しない。
   - 敵の行動予測: ターン開始時に敵の行動を一度実際に行い、戦場効果は反映せず `PlannedEffects` に記録して頭上に表示。敵行動時はその記録を「非攻撃 → 攻撃」の順に再現実行する。ドロー等の手札系だけ予約時に即時。プレイヤー側の予約時即時処理は変更しない。
   - 攻撃力・守備力は攻勢・守勢とは別の能力値（敵・味方・プレイヤーが初期値 `attack`/`defense` を持ち、図鑑に載せる）。カードは `amountSource: "selfAttack"/"selfDefense"` で参照し、そこに攻勢・守勢が加わる。敵の予約では実行時の値を使う。
   - カードの文では攻撃力を A、守備力を D と書く（2026-12-08〜）: 図鑑は「(自身のA×1.3)アタック」、マップは「5(自身のA)アタック」、戦闘のカード面は数だけ（カーソルを合わせると括弧つき）。
@@ -191,6 +191,13 @@ roguelike-cardgame/
   層のボスの報酬の画面で「帰還する」を選べる（結果は途中帰還 = `RunProgress.Returned`）。クリア・途中帰還の時だけ、デッキのサモンカードをアカウントのコレクション（図鑑の「コレクション」タブ）へ持ち帰る
   （同じ物も 1 枚ずつ・HP は満タン。敗北・あきらめた時は持ち帰れない）。次のランへ持ち込む仕組み・商人やイベントでの入手はまだ無い。
   確認は `npx playwright test summon-card`（E2E 用のサーバーは開発用の設定を読まないので、テストプレイのデッキは `playwright.config.ts` の `Playtest__Deck__N` で渡す）。
+- **CPU のターン内探索**（2026-12-13〜）: [docs/current-cpu-card-play-policy.md](docs/current-cpu-card-play-policy.md)。CPU がカードを使う場面（主人公の AUTO・席を外した人・CPU のメンバー・召喚ユニット・敵・シミュレーション）は、
+  全部同じ探索（`src/Core/Battle/Engine/Cpu/`）を使う。状態を実際に進めてターン終了まで先読みし、「勝ち切る > 被ダメージを減らす > 与ダメージ」で比べる（「使わない」も選ぶ。戦技・奥義も同じ探索の中）。
+  キャラごとの専用ロジックは作らない（位相・残光・終撃・コンボ軽減・カースは、共通の評価で扱う）。
+  山札の順番と本番の乱数は知らない前提（探索の入口は本番の乱数を受け取らない。ランダムな効果は 4 回の標本の平均。引いたら計画し直す）。
+  上限は 1 回の計画 600 ノード・1 キャラ 1 ターン 2,400 ノード・計画の呼び出し 1 回 1,000 ms（`CpuSearchLimits`。味方が 3 体を超えると人数に合わせて減らす）。超えたら今までの貪欲法（`CpuCardPlayPolicy`）で残りを決める。
+  シミュレーションは `DOTNET_gcServer=1 RCG_SIM_OUT=<書き出し先> dotnet test tests/Core.Tests -c Release --filter StrikerBattleSimulation`（`RCG_SIM_CPU=greedy`／`legacy` で比べる）、
+  計算時間の実測は `RCG_CPU_BENCH_OUT=<書き出し先> dotnet test tests/Core.Tests -c Release --filter CpuSearchBenchmark`。
 - `docs/current-*.md` が現行仕様の正本。`proposed-*.md` は未承認・未実装の提案。
   初期設計や実装済みの提案は `docs/archive/` に移してある（経緯の記録。現行仕様としては読まない）。
 

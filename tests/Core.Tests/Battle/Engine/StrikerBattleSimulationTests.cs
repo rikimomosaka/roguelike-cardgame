@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using RoguelikeCardGame.Core.Battle.Engine;
 using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Cards;
@@ -16,12 +17,14 @@ using Xunit;
 namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 
 /// <summary>
-/// ストライカー 3 人の初期デッキを、決まった手順（下の <see cref="PlayTurn"/>）で自動で戦わせる（2026-12-06）。
+/// ストライカー 3 人の初期デッキを、本番の CPU（ターン内探索。AUTO・切断代行と同じ物）で自動で戦わせる
+/// （2026-12-06 に作り、2026-12-13 にこのテストだけの手順から本番の CPU へ切り替えた）。
 /// 目的は 2 つ:
 /// 1. どのキャラでも、組込データの最初の層の戦闘が例外なく最後まで進むこと（毎回のテストで確かめる。少ない回数）。
 /// 2. 数値の調整の目安（勝率・ターン数・残り HP）。環境変数 RCG_SIM_OUT に書き出し先を指定した時だけ、回数を増やして表を書く。
-///    例: RCG_SIM_OUT=C:/tmp/sim.md dotnet test --filter StrikerBattleSimulation
-/// 自動の手順は人より下手なので、数字はキャラ同士を比べるために使う（絶対値は当てにしない）。
+///    例: RCG_SIM_OUT=C:/tmp/sim.md dotnet test -c Release --filter StrikerBattleSimulation
+///    RCG_SIM_CPU=greedy で探索を使わない貪欲法、RCG_SIM_CPU=legacy で前の手順（比べる用）。
+/// CPU は山札の順番も乱数も知らない前提で動く。数字はキャラ同士・カード同士を比べるために使う。
 /// </summary>
 public sealed class StrikerBattleSimulationTests
 {
@@ -30,6 +33,55 @@ public sealed class StrikerBattleSimulationTests
     private const int MaxTurns = 40;
 
     private sealed record Result(bool Won, int Turns, int HpLeft, int MaxHp);
+
+    /// <summary>誰が主人公を動かすか。</summary>
+    private enum SimCpu
+    {
+        /// <summary>本番の CPU（ターン内探索）。AUTO・切断代行と同じ物。既定。</summary>
+        Search,
+
+        /// <summary>本番の CPU の、探索を使わない貪欲法（上限を超えた時の切り替え先）。</summary>
+        Greedy,
+
+        /// <summary>2026-12-13 より前の、このテストの中だけの手順（<see cref="PlayTurn"/>）。前後を比べるために残してある。</summary>
+        Legacy,
+    }
+
+    /// <summary>環境変数 RCG_SIM_CPU = search（既定）/ greedy / legacy。</summary>
+    private static SimCpu CpuMode => Environment.GetEnvironmentVariable("RCG_SIM_CPU") switch
+    {
+        "greedy" => SimCpu.Greedy,
+        "legacy" => SimCpu.Legacy,
+        _ => SimCpu.Search,
+    };
+
+    /// <summary>環境変数 RCG_SIM_RUNS があれば、1 つの戦闘を流す回数をその数にする（途中の確認を早く済ませる時用）。</summary>
+    private static int RunsOr(int fallback) =>
+        int.TryParse(Environment.GetEnvironmentVariable("RCG_SIM_RUNS"), out int runs) && runs > 0 ? runs : fallback;
+
+    /// <summary>探索 CPU の計測を、表の隣（同じ名前 + .stats.txt）へ書く。</summary>
+    private static void WriteStatistics(string tablePath, CpuSearchStatistics statistics, TimeSpan elapsed, int battles)
+    {
+        var text = new StringBuilder();
+        text.AppendLine($"cpu={CpuMode}; battles={battles}; elapsed={elapsed.TotalSeconds:0.0}s");
+        text.AppendLine($"ally: plans={statistics.AllyPlans}; nodes={statistics.AllyNodes}; " +
+            $"nodes/plan={(statistics.AllyPlans == 0 ? 0 : (double)statistics.AllyNodes / statistics.AllyPlans):0.0}");
+        text.AppendLine($"enemy: plans={statistics.EnemyPlans}; nodes={statistics.EnemyNodes}; " +
+            $"nodes/plan={(statistics.EnemyPlans == 0 ? 0 : (double)statistics.EnemyNodes / statistics.EnemyPlans):0.0}");
+        text.AppendLine($"max nodes in one plan: ally={statistics.MaxNodesInPlan}; enemy={statistics.MaxNodesInEnemyPlan}; " +
+            $"truncated plans={statistics.TruncatedPlans}");
+        text.AppendLine($"actions: search={statistics.SearchActions}; greedy={statistics.GreedyActions}");
+        text.AppendLine("fallbacks: " + string.Join("; ", Enum.GetValues<CpuSearchFallbackReason>()
+            .Select(reason => $"{reason}={statistics.Fallbacks(reason)}")));
+        text.AppendLine($"gc: server={System.Runtime.GCSettings.IsServerGC}; pause={GC.GetTotalPauseDuration().TotalSeconds:0.0}s; " +
+            $"gen0={GC.CollectionCount(0)}; gen1={GC.CollectionCount(1)}; gen2={GC.CollectionCount(2)}; " +
+            $"allocated={GC.GetTotalAllocatedBytes() / 1024.0 / 1024.0 / 1024.0:0.0}GB");
+        File.WriteAllText(tablePath + ".stats.txt", text.ToString());
+    }
+
+    /// <summary>シミュレーションでは時間の上限を外す（機械の速さ・並列の数で結果が変わらないように。ノードの上限は本番と同じ）。</summary>
+    private static readonly CpuSearchLimits SimulationLimits =
+        CpuSearchLimits.Default with { MaxMillisecondsPerCall = 0, ThrowOnSearchError = true };
 
     private static IEnumerable<string> FirstActEncounters() =>
         Catalog.Encounters.Keys
@@ -49,8 +101,13 @@ public sealed class StrikerBattleSimulationTests
 
     private static Result Simulate(
         string characterId, string encounterId, ulong seed, IReadOnlyList<string>? extraCards = null,
-        bool extraCardsUpgraded = false)
+        bool extraCardsUpgraded = false, SimCpu? cpu = null)
     {
+        var mode = cpu ?? CpuMode;
+        // 敵の計画も同じ上限を使う（貪欲法で比べる時は、敵も貪欲法）。
+        using var scope = CpuSearchLimits.Use(
+            mode == SimCpu.Search ? SimulationLimits : CpuSearchLimits.GreedyOnly);
+
         var rng = new SequentialRng(seed);
         var run = NewRun(characterId, seed);
         if (extraCards is { Count: > 0 })
@@ -65,9 +122,18 @@ public sealed class StrikerBattleSimulationTests
         while (state.Outcome == RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending && turns < MaxTurns)
         {
             turns++;
-            state = PlayTurn(state, character, rng);
-            if (state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending) break;
-            (state, _) = BattleEngine.EndTurn(state, rng, Catalog);
+            if (mode == SimCpu.Legacy)
+            {
+                state = PlayTurn(state, character, rng);
+                if (state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending) break;
+                (state, _) = BattleEngine.EndTurn(state, rng, Catalog);
+            }
+            else
+            {
+                // 本番の AUTO と同じ入口: このターンの残りを CPU が使い、READY まで済ませる（1 人の戦闘なのでターンも解決する）。
+                state = BattleEngine.AutoPlayTurn(
+                    state, BattleParticipantAccess.DefaultPrimaryParticipantId, rng, Catalog).State;
+            }
         }
         var hero = state.Allies[0];
         return new Result(
@@ -75,7 +141,31 @@ public sealed class StrikerBattleSimulationTests
             turns, Math.Max(0, hero.CurrentHp), hero.MaxHp);
     }
 
+    /// <summary>同じ条件の戦闘を、種を変えて runs 回（並列で）流して合計する。</summary>
+    private static (int wins, double turns, double hp) SimulateMany(
+        string characterId, string encounterId, int runs, IReadOnlyList<string>? extraCards = null,
+        bool extraCardsUpgraded = false)
+    {
+        var mode = CpuMode;
+        var results = new Result[runs];
+        Parallel.For(0, runs, index =>
+        {
+            ulong seed = (ulong)(index + 1);
+            results[index] = Simulate(
+                characterId, encounterId, seed * 7919UL + 13UL, extraCards, extraCardsUpgraded, mode);
+        });
+        int wins = 0; double turns = 0, hp = 0;
+        foreach (var result in results)
+        {
+            if (result.Won) wins++;
+            turns += result.Turns;
+            hp += result.Won ? 100.0 * result.HpLeft / result.MaxHp : 0;
+        }
+        return (wins, turns, hp);
+    }
+
     /// <summary>
+    /// 2026-12-13 より前の手順（RCG_SIM_CPU=legacy の時だけ使う。本番の CPU ではない）。
     /// 1 ターンの手順: 選択待ちは先頭から選ぶ → 戦技は使えるなら使う → 奥義は使えるなら使う（カインは除外が 3 枚以上の時）
     /// → カードは「コンボが続く札」を優先し、無ければ元コストの低い札から。払えない・使えない札は飛ばす。
     /// カースは、払うコストが 0 の時（カインの現在コンボ 0）だけ使う。
@@ -175,13 +265,36 @@ public sealed class StrikerBattleSimulationTests
     [Fact]
     public void Every_striker_finishes_first_act_battles_without_errors()
     {
-        foreach (var characterId in Strikers)
-        foreach (var encounterId in FirstActEncounters())
-        for (ulong seed = 1; seed <= 3; seed++)
+        // 本番の CPU（探索）で、どの戦闘も最後まで進むこと。数が多いので並列で流す。
+        var jobs = (
+            from characterId in Strikers
+            from encounterId in FirstActEncounters()
+            from seed in new ulong[] { 1 }
+            select (characterId, encounterId, seed)).ToArray();
+        var turns = new int[jobs.Length];
+        Parallel.For(0, jobs.Length, index =>
         {
-            var result = Simulate(characterId, encounterId, seed * 7919UL);
-            Assert.InRange(result.Turns, 1, MaxTurns);
-        }
+            var (characterId, encounterId, seed) = jobs[index];
+            turns[index] = Simulate(characterId, encounterId, seed * 7919UL, cpu: SimCpu.Search).Turns;
+        });
+        Assert.All(turns, value => Assert.InRange(value, 1, MaxTurns));
+    }
+
+    [Fact]
+    public void The_greedy_fallback_also_finishes_first_act_battles_without_errors()
+    {
+        // 上限を超えた時の切り替え先（貪欲法）だけでも、最後まで進むこと。
+        var jobs = (
+            from characterId in Strikers
+            from encounterId in FirstActEncounters()
+            select (characterId, encounterId)).ToArray();
+        var turns = new int[jobs.Length];
+        Parallel.For(0, jobs.Length, index =>
+        {
+            var (characterId, encounterId) = jobs[index];
+            turns[index] = Simulate(characterId, encounterId, 7919UL, cpu: SimCpu.Greedy).Turns;
+        });
+        Assert.All(turns, value => Assert.InRange(value, 1, MaxTurns));
     }
 
     [Fact]
@@ -190,7 +303,10 @@ public sealed class StrikerBattleSimulationTests
         var outPath = Environment.GetEnvironmentVariable("RCG_SIM_OUT");
         if (string.IsNullOrWhiteSpace(outPath)) return;
 
-        const int runs = 200;
+        int runs = RunsOr(200);
+        var statistics = new CpuSearchStatistics();
+        using var collecting = CpuSearchStatistics.Collect(statistics);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         var text = new StringBuilder();
         text.AppendLine("| 戦闘 | " + string.Join(" | ", Strikers.Select(id => Catalog.Characters[id].Name + " 勝率・ターン・残りHP%")) + " |");
         text.AppendLine("|---|" + string.Concat(Strikers.Select(_ => "---|")));
@@ -200,14 +316,7 @@ public sealed class StrikerBattleSimulationTests
             var cells = new List<string>();
             foreach (var characterId in Strikers)
             {
-                int wins = 0; double turns = 0, hp = 0;
-                for (ulong seed = 1; seed <= runs; seed++)
-                {
-                    var result = Simulate(characterId, encounterId, seed * 7919UL + 13UL);
-                    if (result.Won) wins++;
-                    turns += result.Turns;
-                    hp += result.Won ? 100.0 * result.HpLeft / result.MaxHp : 0;
-                }
+                var (wins, turns, hp) = SimulateMany(characterId, encounterId, runs);
                 cells.Add($"{100.0 * wins / runs:0}%・{turns / runs:0.0}・{hp / runs:0}%");
                 var total = totals[characterId];
                 totals[characterId] = (total.wins + wins, total.turns + turns, total.hp + hp, total.n + runs);
@@ -220,6 +329,7 @@ public sealed class StrikerBattleSimulationTests
             return $"**{100.0 * total.wins / total.n:0.0}%・{total.turns / total.n:0.00}・{total.hp / total.n:0.0}%**";
         })) + " |");
         File.WriteAllText(outPath, text.ToString());
+        WriteStatistics(outPath, statistics, clock.Elapsed, totals.Values.Sum(total => total.n));
     }
 
     /// <summary>そのキャラが報酬で取れるクラスのカード（汎用・共有・専用）。</summary>
@@ -235,13 +345,12 @@ public sealed class StrikerBattleSimulationTests
     {
         int wins = 0, n = 0; double turns = 0, hp = 0;
         foreach (var encounterId in encounters)
-        for (ulong seed = 1; seed <= (ulong)runs; seed++)
         {
-            var result = Simulate(characterId, encounterId, seed * 7919UL + 13UL, extraCards, extraCardsUpgraded);
-            if (result.Won) wins++;
-            turns += result.Turns;
-            hp += result.Won ? 100.0 * result.HpLeft / result.MaxHp : 0;
-            n++;
+            var many = SimulateMany(characterId, encounterId, runs, extraCards, extraCardsUpgraded);
+            wins += many.wins;
+            turns += many.turns;
+            hp += many.hp;
+            n += runs;
         }
         return (100.0 * wins / n, turns / n, hp / n);
     }
@@ -263,7 +372,11 @@ public sealed class StrikerBattleSimulationTests
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .ToHashSet(StringComparer.Ordinal);
 
-        const int runs = 40;
+        int runs = RunsOr(40);
+        var statistics = new CpuSearchStatistics();
+        using var collecting = CpuSearchStatistics.Collect(statistics);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        int battles = 0;
         var encounters = FirstActEncounters()
             .Where(id => !id.StartsWith("enc_b_", StringComparison.Ordinal)).ToList();
         var text = new StringBuilder();
@@ -271,6 +384,7 @@ public sealed class StrikerBattleSimulationTests
         {
             var character = Catalog.Characters[characterId];
             var baseline = Measure(characterId, encounters, runs, null);
+            battles += runs * encounters.Count;
             text.AppendLine($"### {character.Name}（初期デッキ: 勝率 {baseline.winRate:0.0}%・{baseline.turns:0.00} ターン・残りHP {baseline.hp:0.0}%）");
             text.AppendLine();
             text.AppendLine("| カード | レア | コスト | 勝率の差 | ターンの差 | 残りHPの差 |");
@@ -280,6 +394,7 @@ public sealed class StrikerBattleSimulationTests
             {
                 if (only.Count > 0 && !only.Contains(card.Id)) continue;
                 var measured = Measure(characterId, encounters, runs, new[] { card.Id, card.Id }, upgraded);
+                battles += runs * encounters.Count;
                 var owner = card.Code is not { Length: > 2 } code ? "?"
                     : code[2] == 'P' ? "専用" : code[2] == 'K' ? "共有" : "汎用";
                 rows.Add((measured.hp - baseline.hp,
@@ -289,5 +404,6 @@ public sealed class StrikerBattleSimulationTests
             text.AppendLine();
         }
         File.WriteAllText(outPath, text.ToString());
+        WriteStatistics(outPath, statistics, clock.Elapsed, battles);
     }
 }

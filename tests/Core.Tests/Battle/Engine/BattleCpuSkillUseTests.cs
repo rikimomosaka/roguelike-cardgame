@@ -1,5 +1,7 @@
+using System.Collections.Immutable;
 using System.Linq;
 using RoguelikeCardGame.Core.Battle.Engine;
+using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Battle.Events;
 using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Random;
@@ -9,8 +11,9 @@ using static RoguelikeCardGame.Core.Tests.Battle.Engine.BattlePartyStartTests;
 namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 
 /// <summary>
-/// CPU の戦技・奥義（2026-12-08〜）。使える条件を満たしていれば、カードより先に使う。
-/// 両方使える時は戦技が先。全キャラ共通の決まりで、キャラごとの判断（位相の読みなど）は入れていない。
+/// CPU の戦技・奥義。2026-12-13 からは、カードと同じ探索の中で「使った方が得か」を比べて決める
+/// （使える条件を満たしていても、得にならなければゲージを残す。奥義に届かなくなるなら戦技を我慢する）。
+/// 探索を使わない時の貪欲法（ChooseSkill）は今までどおり「使えるなら、戦技 → 奥義の順にすぐ使う」。
 /// </summary>
 public class BattleCpuSkillUseTests
 {
@@ -38,32 +41,109 @@ public class BattleCpuSkillUseTests
             .Select(action => action.SkillId)
             .ToArray();
 
-    [Fact]
-    public void Cpu_uses_the_tactical_skill_before_any_card_when_the_gauge_allows()
+    /// <summary>手札・山札・捨札を決めた中身に置き換える（山札と捨札は空にできる = 引いても何も来ない）。</summary>
+    private static BattleState WithCards(
+        BattleState state, string id, string[] hand, string[]? drawPile = null)
     {
-        // セラの戦技「瞬歩」はゲージ 3。
-        var state = WithGauge(Start(), "player:0", 3);
+        static ImmutableArray<BattleCardInstance> Cards(string prefix, string[] ids) =>
+            ids.Select((cardId, index) => new BattleCardInstance($"{prefix}_{index}", cardId, false, null))
+                .ToImmutableArray();
+        return BattleParticipantAccess.Replace(state, P(state, id) with
+        {
+            Hand = Cards("test_hand", hand),
+            DrawPile = Cards("test_draw", drawPile ?? System.Array.Empty<string>()),
+            DiscardPile = ImmutableArray<BattleCardInstance>.Empty,
+        });
+    }
+
+    private static CpuCommittedAction[] ActionsOf(BattleReadyTransitionResult result, string id) =>
+        result.CpuActionsBeforeResolution.Where(action => action.ParticipantId == id).ToArray();
+
+    [Fact]
+    public void Cpu_uses_the_tactical_skill_when_the_extra_energy_lets_it_use_another_card()
+    {
+        // セラの戦技「瞬歩」（ゲージ 3）= 1 枚引く + エナジー +1。エナジー 3 で 2 コストが 2 枚: 戦技を使えば 2 枚とも使える。
+        var state = WithCards(
+            WithGauge(Start(), "player:0", 3), "player:0",
+            new[] { "striker_basic_kesa_slash", "striker_basic_kesa_slash" });
 
         var result = Auto(state, "player:0");
 
-        var actions = result.CpuActionsBeforeResolution.Where(a => a.ParticipantId == "player:0").ToArray();
-        Assert.Equal("tactical", actions[0].SkillId);
-        Assert.Contains(actions[0].Events, e => e.Kind == BattleEventKind.UseCharacterSkill);
-        // 戦技の後は、いつもどおりカードを使う。
-        Assert.Contains(actions.Skip(1), a => a.SkillId is null && a.CardDefinitionId.Length > 0);
+        var actions = ActionsOf(result, "player:0");
+        var skill = Assert.Single(actions, a => a.SkillId == "tactical");
+        Assert.Contains(skill.Events, e => e.Kind == BattleEventKind.UseCharacterSkill);
+        Assert.Equal(2, actions.Count(a => a.CardDefinitionId == "striker_basic_kesa_slash"));
         Assert.Equal(1, P(result.State, "player:0").CharacterSkillUsesThisTurn.GetValueOrDefault("tactical"));
     }
 
     [Fact]
-    public void Cpu_uses_the_tactical_skill_first_and_then_the_ultimate_with_what_is_left()
+    public void Cpu_keeps_the_gauge_when_the_tactical_skill_would_gain_nothing()
     {
-        // 戦技 3 + 奥義 6。
+        // 手札は 1 コストが 1 枚だけ、山札も捨札も空: 戦技を使っても何も引けず、増えたエナジーの使い道も無い。
+        var state = WithCards(
+            WithGauge(Start(), "player:0", 3), "player:0",
+            new[] { "universal_basic_defense" });
+
+        var result = Auto(state, "player:0");
+
+        var actions = ActionsOf(result, "player:0");
+        Assert.Contains(actions, a => a.CardDefinitionId == "universal_basic_defense");
+        Assert.DoesNotContain(actions, a => a.SkillId is not null);
+        Assert.True(P(result.State, "player:0").ComboGauge >= 3);
+
+        // 探索を使わない貪欲法は、使えるならすぐ使う（比べるための確認）。
+        BattleReadyTransitionResult greedy;
+        using (CpuSearchLimits.Use(CpuSearchLimits.GreedyOnly))
+            greedy = Auto(state, "player:0");
+        Assert.Contains(ActionsOf(greedy, "player:0"), a => a.SkillId == "tactical");
+    }
+
+    [Fact]
+    public void Cpu_holds_back_the_tactical_skill_to_reach_the_ultimate_and_ends_on_its_strongest_attack()
+    {
+        // ゲージ 3: 戦技（3）を使うと、このターンに奥義（6）へ届かなくなる。使わずにカードでゲージを貯めれば届く。
+        // セラの奥義は残光 1 = このターン最後のアタックカードをもう一度実行するので、いちばん強い袈裟斬り（13）を最後のアタックにする。
+        var state = WithCards(
+            WithGauge(Start(), "player:0", 3), "player:0",
+            new[]
+            {
+                "universal_basic_attack", "universal_basic_defense", "striker_basic_kesa_slash",
+                "universal_basic_attack", "striker_basic_quickdraw",
+            });
+
+        var result = Auto(state, "player:0");
+
+        var actions = ActionsOf(result, "player:0");
+        Assert.DoesNotContain(actions, a => a.SkillId == "tactical");
+        Assert.Contains(actions, a => a.SkillId == "ultimate");
+        string lastAttack = actions
+            .Where(a => a.SkillId is null && Catalog.Cards[a.CardDefinitionId].CardType == CardType.Attack)
+            .Select(a => a.CardDefinitionId)
+            .Last();
+        Assert.Equal("striker_basic_kesa_slash", lastAttack);
+    }
+
+    [Fact]
+    public void Cpu_spends_a_large_gauge_on_more_than_one_skill_in_a_turn()
+    {
+        // ゲージ 9 = 戦技 3 + 奥義 6。1 ターンに 2 回以上、戦技・奥義を使える。
         var state = WithGauge(Start(), "player:0", 9);
 
         var result = Auto(state, "player:0");
 
+        // 探索は「得な方」を選ぶ: セラの奥義（残光 1）は 1 ターンに何度でも使えるので、
+        // 奥義 → カードでゲージを 3 貯める → もう一度奥義（残光 2 = 最後のアタックを 2 回やり直す）が、戦技 + 奥義より強い。
+        // どちらの組み合わせでも、「2 回以上使う」「奥義を含む」は変わらない。
         var skills = SkillIds(result, "player:0").Where(id => id is not null).ToArray();
-        Assert.Equal(new[] { "tactical", "ultimate" }, skills.Take(2));
+        Assert.True(skills.Length >= 2, $"使った戦技・奥義: [{string.Join(", ", skills)}]");
+        Assert.Contains("ultimate", skills);
+
+        // 探索を使わない貪欲法は、今までどおり「戦技 → 奥義」の順にすぐ使う。
+        BattleReadyTransitionResult greedy;
+        using (CpuSearchLimits.Use(CpuSearchLimits.GreedyOnly))
+            greedy = Auto(state, "player:0");
+        var greedySkills = SkillIds(greedy, "player:0").Where(id => id is not null).ToArray();
+        Assert.Equal(new[] { "tactical", "ultimate" }, greedySkills.Take(2));
     }
 
     [Fact]

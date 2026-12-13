@@ -1,0 +1,1768 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using RoguelikeCardGame.Core.Battle.Definitions;
+using RoguelikeCardGame.Core.Battle.State;
+using RoguelikeCardGame.Core.Cards;
+using RoguelikeCardGame.Core.Data;
+
+namespace RoguelikeCardGame.Core.Battle.Engine;
+
+internal enum CpuPlannedStepKind
+{
+    /// <summary>手札のカードを使う。</summary>
+    Card,
+
+    /// <summary>戦技・奥義を使う。</summary>
+    Skill,
+
+    /// <summary>計画を始めた時に残っていた、カードの選択待ちに答える。</summary>
+    Choice,
+}
+
+/// <summary>計画の 1 手。カードは手札の番号ではなくカード個体の ID で覚える（実行する時の手札から探し直す）。</summary>
+/// <param name="ChoiceSelections">この手で出る選択待ちへの答え（出た順）。</param>
+/// <param name="PredictedFingerprint">この手を（選択まで）済ませた後の状態の指紋。本番がこれと違えば計画し直す。</param>
+/// <param name="RevealsHiddenInfo">探索の中でこの手がカードを引いた・効いている乱数を使った（本番の結果は別物になりうる）。</param>
+internal sealed record CpuPlannedStep(
+    CpuPlannedStepKind Kind,
+    string CardInstanceId,
+    string CardDefinitionId,
+    int? TargetEnemyIndex,
+    int? TargetAllyIndex,
+    string? SkillId,
+    ImmutableArray<ImmutableArray<string>> ChoiceSelections,
+    ulong PredictedFingerprint,
+    bool RevealsHiddenInfo);
+
+/// <summary>1 回の計画の結果。Steps が空なら「これ以上は使わない」。</summary>
+/// <param name="Value">選んだ計画の点（ランダムな効果がある時は標本の平均）。</param>
+/// <param name="StopValue">何も使わずに終えた時の点。</param>
+/// <param name="Incomplete">1 手目の候補を読み切る前に上限に当たった（この結果は使わず、貪欲法へ切り替える）。</param>
+/// <param name="MayContinue">
+/// 読む手数の上限まで読んだ、または途中でノードの上限に当たった（続きがあるかもしれないので、この計画を使い切ったら計画し直す）。
+/// </param>
+/// <param name="HadLegalAction">計画を始めた時に、使えるカード・戦技が 1 つでもあった。</param>
+/// <param name="Truncated">ノード・時間の上限に当たって、全部の順番は読み切れなかった（読めた範囲の最善を返している）。</param>
+internal sealed record CpuTurnPlan(
+    ImmutableArray<CpuPlannedStep> Steps,
+    double Value,
+    double StopValue,
+    int NodesUsed,
+    bool Incomplete,
+    bool MayContinue,
+    int SampleCount,
+    bool HadLegalAction,
+    bool Truncated = false);
+
+/// <summary>
+/// CPU のターン内探索（2026-12-13〜。docs/current-cpu-card-play-policy.md）。
+/// 状態は不変なので「複製」は参照を持つだけで済み、エンジンの本物の処理（カードの使用・戦技・選択・ターンの解決）を
+/// 探索用の乱数で進めて結果を比べる。味方（主人公・召喚）も敵も同じ探索を使い、違うのは
+/// 「カードを使う入口」と「どちらの目線で点を付けるか」だけ。
+///
+/// 知らない物は使わない:
+/// - 本番の乱数を受け取らない（引数に無い）。探索用の乱数の種は、見えている物だけから作る。
+/// - 山札は「何が入っているか」だけを使う。探索を始める前に全員の山札を決まった順に並べてから探索用の乱数で混ぜるので、本当の順番は結果に影響しない。
+/// - 探索の中で引いたカードは「まだ中身を知らないカード」として、使う候補にせず、山全体の平均で点を付ける。
+/// - 先読みは次のターンの開始（ドロー・敵の次の計画）の手前で止める。
+/// </summary>
+internal sealed class CpuTurnSearch
+{
+    private const double Epsilon = 1e-9;
+
+    private readonly DataCatalog _catalog;
+    private readonly CpuSearchLimits _limits;
+    private readonly CpuEvaluationContext _context;
+    private readonly bool _isEnemy;
+    private readonly string _participantId;
+    private readonly string _actorId;
+    private readonly IReadOnlyDictionary<string, int> _priorities;
+    private readonly bool _cardsAllowed;
+    /// <summary>木を広げるのに使えるノードの数（全体の上限から、仕上げの分を引いた数）。</summary>
+    private readonly int _nodeCap;
+
+    /// <summary>この計画で数えてよいノードの上限（仕上げの分を含む）。</summary>
+    private readonly int _totalCap;
+    private readonly Func<bool>? _timeUp;
+    private readonly Dictionary<ulong, Node> _seen = new();
+    private readonly List<Node> _all = new();
+    private readonly ulong _seed;
+    private int _nodes;
+    private bool _budgetHit;
+
+    private CpuTurnSearch(
+        BattleState root,
+        bool isEnemy,
+        string participantId,
+        string actorId,
+        IReadOnlyDictionary<string, int> priorities,
+        bool cardsAllowed,
+        DataCatalog catalog,
+        CpuSearchLimits limits,
+        int nodeBudget,
+        Func<bool>? timeUp,
+        ulong rootFingerprint)
+    {
+        _catalog = catalog;
+        _limits = limits;
+        _isEnemy = isEnemy;
+        _participantId = participantId;
+        _actorId = actorId;
+        _priorities = priorities;
+        _cardsAllowed = cardsAllowed;
+        _totalCap = Math.Max(0, Math.Min(limits.MaxNodesPerPlan, nodeBudget));
+        // 仕上げ（貪欲法の続きを本物のノードにする。1 手 = 1 ノード）に使う分を、最初から取っておく。
+        _nodeCap = _totalCap - (isEnemy ? 0 : Math.Min(MaxDiveSteps, _totalCap / 4));
+        _timeUp = timeUp;
+        _seed = CpuSearchRng.Mix(rootFingerprint, 0xC0FFEEUL);
+        _context = CpuEvaluationContext.Create(
+            root,
+            isEnemy ? ActorSide.Enemy : ActorSide.Ally,
+            actorId,
+            participantId,
+            catalog);
+    }
+
+    /// <summary>味方の参加者（主人公・召喚ユニット）の、このターンの残りの計画を作る。</summary>
+    /// <param name="nodeBudget">このターンにまだ使えるノードの数。</param>
+    /// <param name="timeUp">時間の上限を超えたら true を返す関数（無ければ時間では止めない）。</param>
+    public static CpuTurnPlan PlanAlly(
+        BattleState state,
+        string participantId,
+        DataCatalog catalog,
+        CpuSearchLimits limits,
+        int nodeBudget,
+        Func<bool>? timeUp = null)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentException.ThrowIfNullOrWhiteSpace(participantId);
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(limits);
+
+        if (state.Phase != BattlePhase.PlayerInput
+            || state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending
+            || !BattleParticipantAccess.TryGet(state, participantId, out var participant))
+            return Empty();
+        var actor = state.Allies.FirstOrDefault(candidate =>
+            candidate.IsAlive && candidate.InstanceId == participant.ActorInstanceId);
+        if (actor is null)
+            return Empty();
+
+        // カードを使えるのは、主人公と、決まった AI の型（low_cost_combo）のユニットだけ（貪欲法と同じ線引き）。
+        IReadOnlyDictionary<string, int> priorities = new Dictionary<string, int>(StringComparer.Ordinal);
+        bool cardsAllowed = true;
+        if (!BattleCpuPlanningCoordinator.IsHeroActor(actor))
+        {
+            if (catalog.TryGetUnit(participant.CharacterId, out var unit)
+                && unit.IsCardControlled
+                && string.Equals(unit.AiProfileId, UnitAiProfileIds.LowCostCombo, StringComparison.Ordinal))
+                priorities = CpuCardPlayPolicy.BuildPriorities(unit.EffectiveDeck);
+            else
+                cardsAllowed = false;
+        }
+
+        var search = new CpuTurnSearch(
+            state, isEnemy: false, participantId, actor.InstanceId, priorities, cardsAllowed,
+            catalog, limits, nodeBudget, timeUp, CpuStateFingerprint.Compute(state));
+        return search.Run(state);
+    }
+
+    /// <summary>カード制御の敵の、このターンの計画（行動の予約）を作る。</summary>
+    public static CpuTurnPlan PlanEnemy(
+        BattleState state,
+        string enemyActorInstanceId,
+        EnemyDefinition definition,
+        DataCatalog catalog,
+        CpuSearchLimits limits,
+        int nodeBudget,
+        Func<bool>? timeUp = null)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentException.ThrowIfNullOrWhiteSpace(enemyActorInstanceId);
+        ArgumentNullException.ThrowIfNull(definition);
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(limits);
+
+        if (state.Phase != BattlePhase.PlayerInput
+            || state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending
+            || !definition.IsCardControlled
+            || !string.Equals(definition.AiProfileId, UnitAiProfileIds.LowCostCombo, StringComparison.Ordinal)
+            || !EnemyCardPlanner.TryGetParticipant(state, enemyActorInstanceId, out var participant))
+            return Empty();
+        var actor = state.Enemies.FirstOrDefault(candidate =>
+            candidate.IsAlive && candidate.InstanceId == enemyActorInstanceId);
+        if (actor is null)
+            return Empty();
+
+        var search = new CpuTurnSearch(
+            state, isEnemy: true, participant.ParticipantId, enemyActorInstanceId,
+            CpuCardPlayPolicy.BuildPriorities(definition.EffectiveDeck), cardsAllowed: true,
+            catalog, limits, nodeBudget, timeUp, CpuStateFingerprint.Compute(state));
+        return search.Run(state);
+    }
+
+    /// <summary>
+    /// 探索を使わずに、選択待ちへの答えを 1 つ決める（上限を超えて貪欲法で動いている時用）。
+    /// 捨てる・除外するなら価値の低いカード、回収・刻印・強化なら価値の高いカードを選ぶ。
+    /// </summary>
+    public static ImmutableArray<string> HeuristicChoice(
+        BattleState state, string participantId, DataCatalog catalog)
+    {
+        if (!BattleParticipantAccess.TryGet(state, participantId, out var participant)
+            || participant.PendingCardPlay is not { } pending)
+            return ImmutableArray<string>.Empty;
+        var context = CpuEvaluationContext.Create(
+            state, ActorSide.Ally, participant.ActorInstanceId, participantId, catalog);
+        var options = BuildChoiceOptions(
+            participant, pending, ImmutableHashSet<string>.Empty, context, maxOptions: 1);
+        return options.Count > 0
+            ? options[0]
+            : pending.Choice.CandidateInstanceIds.Take(Math.Max(0, pending.Choice.Count)).ToImmutableArray();
+    }
+
+    private static CpuTurnPlan Empty() => new(
+        ImmutableArray<CpuPlannedStep>.Empty, 0, 0, 0,
+        Incomplete: false, MayContinue: false, SampleCount: 1, HadLegalAction: false);
+
+    // ------------------------------------------------------------------
+    // 探索
+    // ------------------------------------------------------------------
+
+    private sealed class Node
+    {
+        public required BattleState State;
+        public Node? Parent;
+        public CpuPlannedStep? Step;
+        public int Depth;
+        public ulong Fingerprint;
+        public ImmutableHashSet<string> Unknown = ImmutableHashSet<string>.Empty;
+
+        /// <summary>道中で積んだ加点（使った手数・引くのが早い分）。</summary>
+        public double Bonus;
+
+        /// <summary>ここで終えた時の点。</summary>
+        public double StopValue;
+
+        /// <summary>候補を残す時の並べ替え用（ここで終えた点 + まだ使える手札の見込みと、貪欲法で使い切った点の大きい方）。</summary>
+        public double RankValue;
+
+        /// <summary>ここから貪欲法の続きで使い切った時の点（<see cref="Dive"/>。まだ計算していなければ −∞）。</summary>
+        public double DiveValue = double.NegativeInfinity;
+
+        /// <summary>1 手目がどれだったか（根の子の番号）。</summary>
+        public int RootIndex = -1;
+
+        /// <summary>各手で「貪欲法なら何番目に選ぶ候補か」を並べた物。同点の時は、これが小さい方（貪欲法に近い方）を選ぶ。</summary>
+        public int[] RankPath = Array.Empty<int>();
+
+        /// <summary>ここまでの手、またはここからの先読みが、効いている乱数を使った。</summary>
+        public bool UsedRandom;
+
+        /// <summary>ここからの先読みが、効いている乱数を使った。</summary>
+        public bool PreviewUsedRandom;
+
+        public bool Terminal;
+
+        /// <summary>広げた結果の子（まだ広げていなければ null）。幅を広げて読み直す時に、作り直さずに使う。</summary>
+        public List<Node>? Children;
+
+        /// <summary>上限に当たらずに、全部の子を作れた。</summary>
+        public bool ChildrenComplete;
+
+        /// <summary>ここで終えた時の先読みの後の相手（今の予約分を解決した後の残り HP を、次の攻撃の対象を選ぶ順番に使う）。</summary>
+        public ImmutableArray<CombatActor> PreviewedOpponents;
+
+        /// <summary>単体を狙うカードについて、対象の候補を何番目まで子にしたか。</summary>
+        public int TargetsExpanded;
+
+        /// <summary>まだ子にしていない対象の候補がある（幅を広げた時に足す）。</summary>
+        public bool MoreTargets;
+
+        /// <summary>次に作る子の番号（貪欲法に近い順の並び・乱数の種に使う）。</summary>
+        public int NextChildRank;
+    }
+
+    private readonly record struct CandidateAction(
+        CpuPlannedStepKind Kind,
+        int HandIndex,
+        string CardInstanceId,
+        string CardDefinitionId,
+        int? TargetEnemyIndex,
+        int? TargetAllyIndex,
+        string? SkillId);
+
+    private CpuTurnPlan Run(BattleState rootState)
+    {
+        var canonical = Canonicalize(rootState, new CpuSearchRng(CpuSearchRng.Mix(_seed, 0xD3C4UL)));
+        var root = new Node
+        {
+            State = canonical,
+            Fingerprint = CpuStateFingerprint.Compute(canonical),
+        };
+        _seen[SeenKey(root.Fingerprint, root.Unknown)] = root;
+
+        bool rootPending = !_isEnemy
+            && _context.FindParticipant(canonical)?.PendingCardPlay is not null;
+        if (!rootPending)
+        {
+            _nodes++;
+            Score(root, sample: 0);
+            RankWithDive(root);
+        }
+        else
+        {
+            // 選択待ちのまま終えることはできないので、「何もしない」は候補にしない。
+            root.StopValue = double.NegativeInfinity;
+        }
+
+        // 幅を広げながら読み直す: まず狭い幅で最後の手まで読み（手札が多くても 1 本は読み切る）、ノードが余っていれば
+        // 幅を 3 倍にしてもう一度たどる。前の回に広げた所は覚えてあるので、作り直さない（数えるのは新しく作った分だけ）。
+        // 単体を狙うカードの対象も同じ: 最初は一番良さそうな 1 体だけを子にし、広げるたびに 2 体 → 全部と増やす
+        // （敵が多い時に、対象の組み合わせでノードを使い切らないように。まずカードの順番を読む）。
+        // どの候補も捨てずに読み切れたら、そこで終わり（全部の順番・全部の対象を見た）。
+        int width = Math.Max(1, _limits.BeamWidth);
+        int targets = TargetsPerPass[0];
+        for (int pass = 0; pass < MaxWideningPasses; pass++)
+        {
+            bool pruned = false;
+            var beam = new List<Node> { root };
+            var visited = new HashSet<Node>(ReferenceEqualityComparer.Instance);
+            for (int depth = 1; depth <= _limits.MaxDepth; depth++)
+            {
+                var children = new List<Node>();
+                foreach (var node in beam)
+                {
+                    if (node.Terminal) continue;
+                    if (node.Children is null || (node.MoreTargets && node.TargetsExpanded < targets))
+                    {
+                        if (BudgetExhausted()) break;
+                        Expand(node, targets);
+                    }
+                    if (node.MoreTargets)
+                        pruned = true;
+                    foreach (var child in node.Children!)
+                    {
+                        if (visited.Add(child))
+                            children.Add(child);
+                    }
+                    if (_budgetHit) break;
+                }
+                if (_budgetHit || children.Count == 0 || depth == _limits.MaxDepth)
+                    break;
+                beam = SelectBeam(children, depth, width, out bool dropped);
+                pruned |= dropped;
+            }
+            if (_budgetHit || !pruned)
+                break;
+            width *= WideningFactor;
+            targets = TargetsPerPass[Math.Min(pass + 1, TargetsPerPass.Length - 1)];
+        }
+
+        int rootChildren = root.Children?.Count ?? 0;
+        bool depthOneComplete = root.Children is not null && root.ChildrenComplete;
+        if (depthOneComplete || !_budgetHit)
+            MaterializeBestDive(root, rootPending);
+        var bestByRoot = new Dictionary<int, Node>();
+        foreach (var node in _all)
+        {
+            if (!bestByRoot.TryGetValue(node.RootIndex, out var current) || IsBetter(node, current))
+                bestByRoot[node.RootIndex] = node;
+        }
+
+        bool hadLegalAction = rootChildren > 0;
+        // 標本の読み直しでも上限に当たるので、探索そのものが途中で切れたかは、ここで控えておく。
+        bool truncated = _budgetHit;
+        if (!depthOneComplete && _budgetHit)
+        {
+            return new CpuTurnPlan(
+                ImmutableArray<CpuPlannedStep>.Empty, root.StopValue, root.StopValue, _nodes,
+                Incomplete: true, MayContinue: false, SampleCount: 1, hadLegalAction, Truncated: true);
+        }
+
+        // 候補: 「何もしない」と、1 手目ごとの最善。
+        var candidates = new List<Node>();
+        if (!rootPending) candidates.Add(root);
+        candidates.AddRange(bestByRoot.OrderBy(pair => pair.Key).Select(pair => pair.Value));
+        if (candidates.Count == 0)
+        {
+            return new CpuTurnPlan(
+                ImmutableArray<CpuPlannedStep>.Empty, root.StopValue, root.StopValue, _nodes,
+                Incomplete: false, MayContinue: false, SampleCount: 1, hadLegalAction, truncated);
+        }
+
+        var values = candidates.Select(candidate => candidate.StopValue).ToArray();
+        double stopValue = rootPending ? double.NegativeInfinity : root.StopValue;
+        int samples = 1;
+        // ランダムな効果に頼った候補がある時は、別々の乱数（層別の標本）で読み直して平均する
+        // （探索の中でたまたま出た 1 回の当たり外れで決めない = 期待値で比べる）。
+        if (_limits.RandomSampleCount > 1 && candidates.Any(candidate => candidate.UsedRandom))
+        {
+            // 読み直すのは、最初の読みで点の高かった候補だけ（味方が多いと 1 手目の候補が数十になり、
+            // 全部を読み直すと木を広げるのと同じくらい掛かる）。残りの候補は、ここで外す。
+            if (candidates.Count > MaxReplayCandidates)
+            {
+                var firstValues = values;
+                var keep = Enumerable.Range(0, candidates.Count)
+                    .OrderByDescending(index => firstValues[index])
+                    .ThenBy(index => index)
+                    .Take(MaxReplayCandidates)
+                    .OrderBy(index => index)
+                    .ToArray();
+                candidates = keep.Select(index => candidates[index]).ToList();
+                values = keep.Select(index => firstValues[index]).ToArray();
+            }
+
+            samples = _limits.RandomSampleCount;
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                double total = 0;
+                for (int sample = 0; sample < samples; sample++)
+                    total += Replay(rootState, candidates[i], sample, samples);
+                values[i] = total / samples;
+            }
+            if (!rootPending && ReferenceEquals(candidates[0], root))
+                stopValue = values[0];
+        }
+
+        int bestIndex = 0;
+        for (int i = 1; i < candidates.Count; i++)
+        {
+            if (values[i] > values[bestIndex] + Epsilon
+                || (Math.Abs(values[i] - values[bestIndex]) <= Epsilon
+                    && ComparePath(candidates[i].RankPath, candidates[bestIndex].RankPath) < 0))
+                bestIndex = i;
+        }
+
+        var best = candidates[bestIndex];
+        var steps = new List<CpuPlannedStep>();
+        for (var node = best; node.Parent is not null; node = node.Parent)
+            steps.Add(node.Step!);
+        steps.Reverse();
+        return new CpuTurnPlan(
+            steps.ToImmutableArray(),
+            values[bestIndex],
+            stopValue,
+            _nodes,
+            Incomplete: false,
+            // 「何もしない」が最善の時は、途中で打ち切っていても、そこで終える（読めた範囲で、使う方が良い手が無かった）。
+            MayContinue: steps.Count > 0 && (truncated || best.Depth >= _limits.MaxDepth),
+            SampleCount: samples,
+            hadLegalAction,
+            truncated);
+    }
+
+    /// <summary>味方の子を 1 つ作る時に数えるノードの最大（点を付ける先読み 1 + 貪欲法の続きの先読み 最大 2）。</summary>
+    private const int MaxNodesPerAllyChild = 3;
+
+    /// <summary>次の子を作ると上限を超えるなら、ここで止める（作ってから超えていた、にならないように先に見る）。</summary>
+    private bool BudgetExhausted()
+    {
+        if (_budgetHit) return true;
+        int next = _isEnemy ? 1 : MaxNodesPerAllyChild;
+        if (_nodes + next > _nodeCap || (_timeUp is not null && _timeUp()))
+            _budgetHit = true;
+        return _budgetHit;
+    }
+
+    private static bool IsBetter(Node candidate, Node current) =>
+        candidate.StopValue > current.StopValue + Epsilon
+        || (Math.Abs(candidate.StopValue - current.StopValue) <= Epsilon
+            && ComparePath(candidate.RankPath, current.RankPath) < 0);
+
+    private static int ComparePath(int[] left, int[] right)
+    {
+        int length = Math.Min(left.Length, right.Length);
+        for (int i = 0; i < length; i++)
+        {
+            int result = left[i].CompareTo(right[i]);
+            if (result != 0) return result;
+        }
+        // 同じ始まりなら、長い方（多く使う方）を先にする。
+        return right.Length.CompareTo(left.Length);
+    }
+
+    /// <summary>
+    /// 次に広げる候補を選ぶ。1 手目ごとの最善は必ず残し（1 手目の選択肢を早く捨てない）、残りは点の高い順に埋める。
+    /// </summary>
+    /// <param name="dropped">まだ先がある候補を 1 つでも捨てた（= 読み切っていない）。</param>
+    private static List<Node> SelectBeam(List<Node> children, int depth, int width, out bool dropped)
+    {
+        var ordered = children
+            .Select((node, index) => (node, index))
+            .OrderByDescending(entry => entry.node.RankValue)
+            .ThenBy(entry => entry.index)
+            .Select(entry => entry.node)
+            .ToList();
+        var kept = new HashSet<Node>(ReferenceEqualityComparer.Instance);
+        var beam = new List<Node>();
+        if (depth == 1)
+        {
+            foreach (var node in ordered)
+            {
+                if (beam.Count >= width) break;
+                kept.Add(node);
+                beam.Add(node);
+            }
+        }
+        else
+        {
+            int capacity = width + width / 2;
+            var keptRoots = new HashSet<int>();
+            foreach (var node in ordered)
+            {
+                if (beam.Count >= width) break;
+                if (keptRoots.Add(node.RootIndex) && kept.Add(node))
+                    beam.Add(node);
+            }
+            foreach (var node in ordered)
+            {
+                if (beam.Count >= capacity) break;
+                if (kept.Add(node))
+                    beam.Add(node);
+            }
+        }
+
+        dropped = false;
+        if (beam.Count < children.Count)
+        {
+            foreach (var node in children)
+            {
+                if (node.Terminal || kept.Contains(node)) continue;
+                dropped = true;
+                break;
+            }
+        }
+        return beam;
+    }
+
+    /// <summary>
+    /// ランダムな効果がある時に、別の乱数で読み直す候補（「何もしない」と 1 手目ごとの最善）の数の上限。
+    /// 読み直しは 1 候補につき標本の数だけ先読みするので、1 回の計画はノードの上限 + この数 × 標本の数まで。
+    /// </summary>
+    internal const int MaxReplayCandidates = 8;
+
+    /// <summary>幅を広げて読み直す回数の上限。</summary>
+    private const int MaxWideningPasses = 8;
+
+    /// <summary>読み直すたびに、残す候補の数を何倍にするか。</summary>
+    private const int WideningFactor = 3;
+
+    /// <summary>
+    /// 単体を狙うカード 1 枚につき、子にする対象の候補の数（読み直しの回ごと。最後の値をその後も使う）。
+    /// 幅・倍率・この並びは、最初の層の戦闘 600 局面ほどで「同じノード数で、読み切った時との差が一番小さい」組を選んだ（2026-12-13）。
+    /// </summary>
+    private static readonly int[] TargetsPerPass = { 1, 2, MaxEnemyTargets };
+
+    /// <summary>単体を狙うカード 1 枚の、対象の候補の上限。</summary>
+    private const int MaxEnemyTargets = 4;
+
+    /// <summary>同じ状態かを見分ける鍵（状態の指紋 + まだ中身を知らないカードの集まり）。</summary>
+    private static ulong SeenKey(ulong fingerprint, ImmutableHashSet<string> unknown)
+    {
+        if (unknown.IsEmpty) return fingerprint;
+        ulong sum = 0;
+        foreach (string id in unknown)
+        {
+            ulong one = 1469598103934665603UL;
+            foreach (char c in id) one = (one ^ c) * 1099511628211UL;
+            sum += one;
+        }
+        return CpuSearchRng.Mix(fingerprint, sum);
+    }
+
+    /// <summary>
+    /// ノードを広げる（子を作って node.Children に足す）。上限に当たったら、作れた分だけで止める。
+    /// 単体を狙うカードは、対象の候補の targetLimit 番目までを子にする。前に広げた時より増えていれば、増えた分だけ足す。
+    /// </summary>
+    private void Expand(Node node, int targetLimit)
+    {
+        bool first = node.Children is null;
+        node.Children ??= new List<Node>();
+        var participant = _context.FindParticipant(node.State);
+        if (participant is null)
+        {
+            node.ChildrenComplete = true;
+            node.MoreTargets = false;
+            return;
+        }
+
+        if (!_isEnemy && participant.PendingCardPlay is not null)
+        {
+            // 計画を始めた時に残っていた選択待ち（根だけ）。
+            if (!first) return;
+            var choiceAction = new CandidateAction(
+                CpuPlannedStepKind.Choice, -1, string.Empty, string.Empty, null, null, null);
+            ResolveChoices(
+                node, choiceAction, node.State,
+                CpuSearchRng.Mix(_seed, CpuSearchRng.Mix(node.Fingerprint, 0xC401CEUL)), consumed: 0,
+                ImmutableArray<ImmutableArray<string>>.Empty, ref node.NextChildRank, guard: 0);
+            node.ChildrenComplete = !_budgetHit;
+            return;
+        }
+
+        int fromTarget = first ? 0 : node.TargetsExpanded;
+        if (!first && fromTarget >= targetLimit) return;
+        bool moreTargets = false;
+        var actions = _isEnemy
+            ? (first ? EnumerateEnemyActions(node) : new List<CandidateAction>())
+            : EnumerateAllyActions(node, fromTarget, targetLimit, out moreTargets);
+        foreach (var action in actions)
+        {
+            if (BudgetExhausted()) return;
+            ulong actionSeed = CpuSearchRng.Mix(
+                _seed, CpuSearchRng.Mix(node.Fingerprint, ActionKey(action)));
+            var rng = new CpuSearchRng(actionSeed);
+            BattleState next;
+            try
+            {
+                next = ApplyAction(node.State, action, rng);
+            }
+            catch (InvalidOperationException)
+            {
+                // エンジンが受け付けない手（候補の作り方とエンジンの判定がずれた時）は、候補から外すだけ。
+                continue;
+            }
+            ResolveChoices(
+                node, action, next, CpuSearchRng.Mix(actionSeed, 0x77UL), rng.Consumed,
+                ImmutableArray<ImmutableArray<string>>.Empty, ref node.NextChildRank, guard: 0);
+        }
+        if (_budgetHit) return;
+        node.ChildrenComplete = true;
+        node.TargetsExpanded = targetLimit;
+        node.MoreTargets = moreTargets;
+    }
+
+    /// <summary>手ごとの乱数の種に混ぜる値（どのカードを・誰に。広げる順番や回に関係なく、同じ手なら同じ値）。</summary>
+    private static ulong ActionKey(CandidateAction action)
+    {
+        ulong key = 1469598103934665603UL;
+        foreach (char c in action.Kind == CpuPlannedStepKind.Skill ? action.SkillId! : action.CardInstanceId)
+            key = (key ^ c) * 1099511628211UL;
+        key = CpuSearchRng.Mix(key, (ulong)(action.TargetEnemyIndex ?? -1) + 17UL);
+        key = CpuSearchRng.Mix(key, (ulong)(action.TargetAllyIndex ?? -1) + 31UL);
+        return CpuSearchRng.Mix(key, (ulong)action.Kind + 1UL);
+    }
+
+    private BattleState ApplyAction(BattleState state, CandidateAction action, CpuSearchRng rng)
+    {
+        switch (action.Kind)
+        {
+            case CpuPlannedStepKind.Card when _isEnemy:
+                return EnemyCardPlanner.ApplyCard(state, _actorId, action.HandIndex, rng, _catalog).State;
+            case CpuPlannedStepKind.Card:
+                return BattleEngine.PlayCard(
+                    state, _participantId, action.HandIndex,
+                    action.TargetEnemyIndex, action.TargetAllyIndex, rng, _catalog).Item1;
+            case CpuPlannedStepKind.Skill:
+                return BattleEngine.UseCharacterSkill(
+                    state, _participantId, action.SkillId!, _catalog, rng).Item1;
+            default:
+                return state;
+        }
+    }
+
+    /// <summary>手を進めた後に選択待ちが出ていれば、答えの候補ごとに枝を分ける。出ていなければ子ノードを 1 つ作る。</summary>
+    private void ResolveChoices(
+        Node parent,
+        CandidateAction action,
+        BattleState state,
+        ulong rngSeed,
+        long consumed,
+        ImmutableArray<ImmutableArray<string>> selections,
+        ref int childRank,
+        int guard)
+    {
+        var participant = _context.FindParticipant(state);
+        if (!_isEnemy && participant?.PendingCardPlay is { } pending)
+        {
+            if (guard >= 4) return;
+            var unknown = UnknownAfter(parent.State, parent.Unknown, state, selections, out _);
+            var options = BuildChoiceOptions(participant, pending, unknown, _context, maxOptions: 4);
+            for (int optionIndex = 0; optionIndex < options.Count; optionIndex++)
+            {
+                if (BudgetExhausted()) return;
+                var option = options[optionIndex];
+                // 選択肢ごとに別の乱数にする（前の選択肢がどれだけ乱数を使ったかで、次の選択肢の結果が変わらないように）。
+                ulong optionSeed = CpuSearchRng.Mix(rngSeed, 0xC0UL + (ulong)optionIndex);
+                var optionRng = new CpuSearchRng(optionSeed);
+                BattleState after;
+                try
+                {
+                    after = BattleEngine.ResolveCardChoice(
+                        state, _participantId, option, optionRng, _catalog).Item1;
+                }
+                catch (InvalidOperationException)
+                {
+                    continue;
+                }
+                ResolveChoices(
+                    parent, action, after, CpuSearchRng.Mix(optionSeed, 0x1000UL),
+                    consumed + optionRng.Consumed, selections.Add(option), ref childRank, guard + 1);
+            }
+            return;
+        }
+
+        AddChild(parent, action, state, consumed > 0, selections, childRank++);
+    }
+
+    /// <returns>作った子（同じ状態のノードがもうあれば、それ）。この親の子として使えない時は null。</returns>
+    /// <param name="dive">貪欲法の続きの点も付ける（仕上げで作るノードには要らない）。</param>
+    private Node? AddChild(
+        Node parent,
+        CandidateAction action,
+        BattleState state,
+        bool usedRandom,
+        ImmutableArray<ImmutableArray<string>> selections,
+        int rank,
+        bool dive = true)
+    {
+        _nodes++;
+        ulong fingerprint = CpuStateFingerprint.Compute(state);
+        var unknown = UnknownAfter(parent.State, parent.Unknown, state, selections, out int newlyDrawn);
+        var participant = _context.FindParticipant(state);
+        var rankPath = new int[parent.RankPath.Length + 1];
+        Array.Copy(parent.RankPath, rankPath, parent.RankPath.Length);
+        rankPath[^1] = rank;
+        double bonus = parent.Bonus
+            + _context.Weights.ActionUsed
+            + _context.Weights.DrawTiming * newlyDrawn * Math.Min(3, participant?.Energy ?? 0);
+        bool isRootChild = parent.Parent is null;
+        int rootIndex = isRootChild ? parent.Children!.Count : parent.RootIndex;
+        var step = new CpuPlannedStep(
+            action.Kind,
+            action.CardInstanceId,
+            action.CardDefinitionId,
+            action.TargetEnemyIndex,
+            action.TargetAllyIndex,
+            action.SkillId,
+            selections,
+            fingerprint,
+            RevealsHiddenInfo: newlyDrawn > 0 || usedRandom);
+
+        ulong key = SeenKey(fingerprint, unknown);
+        if (_seen.TryGetValue(key, out var existing))
+        {
+            // 別の順番で同じ状態に着いた。ノードは 1 つだけにして、この親からもたどれるようにする。
+            // まだ広げていなければ、道中の加点が多い方（同じなら貪欲法に近い順）の道へ付け替える。
+            if (existing.Depth != parent.Depth + 1)
+                return null;
+            if (isRootChild)
+                return parent.Children!.Contains(existing) ? existing : null;
+            if (!parent.Children!.Contains(existing))
+                parent.Children.Add(existing);
+            bool betterPath = bonus > existing.Bonus + Epsilon
+                || (Math.Abs(bonus - existing.Bonus) <= Epsilon
+                    && ComparePath(rankPath, existing.RankPath) < 0);
+            if (existing.Children is null && betterPath)
+            {
+                double delta = bonus - existing.Bonus;
+                existing.Parent = parent;
+                existing.Step = step;
+                existing.Bonus = bonus;
+                existing.RankPath = rankPath;
+                existing.RootIndex = rootIndex;
+                existing.StopValue += delta;
+                existing.RankValue += delta;
+                existing.DiveValue += delta;
+                existing.UsedRandom = parent.UsedRandom || usedRandom || existing.PreviewUsedRandom;
+            }
+            return existing;
+        }
+
+        var child = new Node
+        {
+            State = state,
+            Parent = parent,
+            Depth = parent.Depth + 1,
+            Fingerprint = fingerprint,
+            Unknown = unknown,
+            RootIndex = rootIndex,
+            RankPath = rankPath,
+            UsedRandom = parent.UsedRandom || usedRandom,
+            Bonus = bonus,
+            Step = step,
+        };
+        _seen[key] = child;
+
+        if (state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending
+            || state.Phase != BattlePhase.PlayerInput)
+        {
+            // その場で勝敗が付いた（自傷などで）。先読みは要らない。
+            child.Terminal = true;
+            child.StopValue = CpuStateEvaluator.Evaluate(state, _context) + child.Bonus;
+            child.RankValue = child.StopValue;
+        }
+        else
+        {
+            Score(child, sample: 0);
+            if (dive) RankWithDive(child);
+        }
+        parent.Children!.Add(child);
+        _all.Add(child);
+        return child;
+    }
+
+    // ------------------------------------------------------------------
+    // 貪欲法の続き（どの枝が有望かの見積もり）
+    // ------------------------------------------------------------------
+
+    /// <summary>貪欲法の続きで読む手数の上限。</summary>
+    private const int MaxDiveSteps = 12;
+
+    /// <summary>
+    /// 並べ替え用の点に「ここから貪欲法の続きで使い切った時の点」を入れる。味方だけ（敵は手札が少なく、全部の順番を読み切れる）。
+    /// </summary>
+    private void RankWithDive(Node node)
+    {
+        if (_isEnemy || node.Terminal) return;
+        node.DiveValue = Dive(node);
+        node.RankValue = Math.Max(node.RankValue, node.DiveValue);
+    }
+
+    /// <summary>
+    /// このノードから、貪欲法の続き（コンボが続くカード → 安いカード → 手札の左。価値の無いカードは使わない。
+    /// 使えるカードが無くなったら奥義 → 戦技を使い、また使えるカードを続ける）で使えなくなるまで使った時の点。
+    /// 途中の状態は先読みせず、「カードだけ使い切った所」と「最後」の 2 回だけ先読みして、高い方を取る（ノード 1〜2 個分の計算で済む）。
+    /// コンボをつなげて最後にフィニッシュ・奥義で大きく取る、といった「途中の点は低いが最後に伸びる」枝を、候補から落とさないために使う。
+    /// 対象は、今までの予約分と、この続きの中で使ったアタックの見積もりを引いた残り HP で選ぶ。
+    /// 戦技・奥義を先に使う順番は、木の方の枝（戦技・奥義を使った後のノードからの続き）が受け持つ。
+    /// </summary>
+    private double Dive(Node start)
+    {
+        var probe = new Node
+        {
+            State = start.State,
+            Unknown = start.Unknown,
+            PreviewedOpponents = start.PreviewedOpponents,
+        };
+        double bonus = start.Bonus;
+        var rng = new CpuSearchRng(CpuSearchRng.Mix(_seed, CpuSearchRng.Mix(start.Fingerprint, 0xD17EUL)));
+        int steps = 0;
+        bool skillUsed = false;
+        double beforeSkills = double.NegativeInfinity;
+        for (; steps < MaxDiveSteps; steps++)
+        {
+            if (!TryPickDiveAction(probe, out var action)) break;
+            if (action.Kind == CpuPlannedStepKind.Skill && !skillUsed)
+            {
+                // カードだけ使い切った所の点を控える（戦技・奥義を使わない方が良い時のため）。
+                skillUsed = true;
+                beforeSkills = steps == 0 ? start.StopValue : DiveEnd(probe, bonus);
+            }
+            BattleState next;
+            try
+            {
+                next = ApplyStep(probe.State, StepOf(action), rng);
+            }
+            catch (InvalidOperationException)
+            {
+                break;
+            }
+            if (ReferenceEquals(next, probe.State)) break;
+
+            var unknown = UnknownAfter(
+                probe.State, probe.Unknown, next, ImmutableArray<ImmutableArray<string>>.Empty, out int newlyDrawn);
+            var participant = _context.FindParticipant(next);
+            bonus += _context.Weights.ActionUsed
+                + _context.Weights.DrawTiming * newlyDrawn * Math.Min(3, participant?.Energy ?? 0);
+            if (next.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending
+                || next.Phase != BattlePhase.PlayerInput)
+            {
+                _nodes++;
+                return CpuStateEvaluator.Evaluate(next, _context) + bonus;
+            }
+            probe = new Node
+            {
+                State = next,
+                Unknown = unknown,
+                PreviewedOpponents = AfterDiveAttack(probe, action),
+            };
+        }
+        // 何も使えない: ここで終えるのと同じ（先読みし直さない）。
+        if (steps == 0) return start.StopValue;
+        return Math.Max(beforeSkills, DiveEnd(probe, bonus));
+    }
+
+    /// <summary>貪欲法の続きを、ここで終えた時の点（先読み 1 回 = ノード 1 つ分に数える）。</summary>
+    private double DiveEnd(Node probe, double bonus)
+    {
+        _nodes++;
+        double value = Preview(probe.State, sample: 0, strata: 1, out _, out _);
+        var participant = _context.FindParticipant(probe.State);
+        value += CpuStateEvaluator.UnknownDrawValue(
+            probe.Unknown.Count, participant?.Energy ?? 0, _context);
+        return value + bonus;
+    }
+
+    private static CpuPlannedStep StepOf(CandidateAction action) => new(
+        action.Kind,
+        action.CardInstanceId,
+        action.CardDefinitionId,
+        action.TargetEnemyIndex,
+        action.TargetAllyIndex,
+        action.SkillId,
+        ImmutableArray<ImmutableArray<string>>.Empty,
+        PredictedFingerprint: 0UL,
+        RevealsHiddenInfo: false);
+
+    /// <summary>
+    /// 貪欲法の続きの次の 1 手: 価値のあるカードを貪欲法の順で。使えるカードが無ければ、奥義 → 戦技（使えるなら）。
+    /// </summary>
+    private bool TryPickDiveAction(Node probe, out CandidateAction action)
+    {
+        action = default;
+        var actions = EnumerateAllyActions(probe, fromTarget: 0, toTarget: 1, out _);
+        if (actions.Count == 0) return false;
+        var participant = _context.FindParticipant(probe.State);
+        foreach (var candidate in actions)
+        {
+            if (candidate.Kind != CpuPlannedStepKind.Card
+                || participant is null
+                || candidate.HandIndex < 0
+                || candidate.HandIndex >= participant.Hand.Length
+                || _context.WorthOf(participant.Hand[candidate.HandIndex]) <= 0)
+                continue;
+            action = candidate;
+            return true;
+        }
+
+        bool found = false;
+        int bestOrder = int.MaxValue;
+        foreach (var candidate in actions)
+        {
+            if (candidate.Kind != CpuPlannedStepKind.Skill) continue;
+            int order = candidate.SkillId switch { "ultimate" => 0, "tactical" => 1, _ => 2 };
+            if (order >= bestOrder) continue;
+            bestOrder = order;
+            action = candidate;
+            found = true;
+        }
+        return found;
+    }
+
+    /// <summary>貪欲法の続きの中で使った単体アタックの分を、相手の残り HP の見積もりから引く（次の対象を選ぶため）。</summary>
+    private ImmutableArray<CombatActor> AfterDiveAttack(Node probe, CandidateAction action)
+    {
+        var opponents = probe.PreviewedOpponents;
+        if (opponents.IsDefault
+            || action.Kind != CpuPlannedStepKind.Card
+            || action.TargetEnemyIndex is not { } targetIndex
+            || targetIndex < 0
+            || targetIndex >= probe.State.Enemies.Length
+            || !_catalog.TryGetCard(action.CardDefinitionId, out var definition))
+            return opponents;
+        var participant = _context.FindParticipant(probe.State);
+        var actor = _context.FindActor(probe.State);
+        if (participant is null || actor is null
+            || action.HandIndex < 0 || action.HandIndex >= participant.Hand.Length)
+            return opponents;
+        var card = participant.Hand[action.HandIndex];
+        var effects = card.IsUpgraded && definition.UpgradedEffects is not null
+            ? definition.UpgradedEffects
+            : definition.Effects;
+        List<CardEffect>? singleAttacks = null;
+        foreach (var effect in effects)
+        {
+            if (effect.Action == "attack" && effect.Scope == EffectScope.Single)
+                (singleAttacks ??= new List<CardEffect>()).Add(effect);
+        }
+        if (singleAttacks is null) return opponents;
+
+        string targetId = probe.State.Enemies[targetIndex].InstanceId;
+        for (int i = 0; i < opponents.Length; i++)
+        {
+            if (opponents[i].InstanceId != targetId || !opponents[i].IsAlive) continue;
+            // ブロックは、先に予約した攻撃が削っている前提で数えない。
+            var bare = opponents[i] with { Block = BlockPool.Empty };
+            return opponents.SetItem(i, CpuCardPlayPolicy.AfterSingleAttacks(actor, bare, singleAttacks));
+        }
+        return opponents;
+    }
+
+    /// <summary>
+    /// 「貪欲法の続き」の点が、木の中のどの終わり方よりも高いノードがあれば、その続きを本物のノードにする
+    /// （計画として返せるように。貪欲法そのままの手順より悪い計画を返さないための仕上げでもある）。
+    /// </summary>
+    private void MaterializeBestDive(Node root, bool rootPending)
+    {
+        if (_isEnemy) return;
+        double bestStop = rootPending ? double.NegativeInfinity : root.StopValue;
+        foreach (var node in _all)
+            bestStop = Math.Max(bestStop, node.StopValue);
+
+        Node? best = null;
+        if (!rootPending && root.DiveValue > bestStop + Epsilon)
+            best = root;
+        foreach (var node in _all)
+        {
+            if (node.Terminal || node.DiveValue <= bestStop + Epsilon) continue;
+            if (best is null || node.DiveValue > best.DiveValue + Epsilon)
+                best = node;
+        }
+        if (best is null) return;
+
+        var current = best;
+        for (int i = 0; i < MaxDiveSteps && !current.Terminal && _nodes < _totalCap; i++)
+        {
+            if (!TryPickDiveAction(current, out var action)) break;
+            var child = AddSingleChild(current, action);
+            if (child is null) break;
+            current = child;
+        }
+    }
+
+    /// <summary>1 つの手だけを子にする（選択待ちは 1 つ目の候補で答える）。乱数の種は、ふつうに広げた時と同じ。</summary>
+    private Node? AddSingleChild(Node node, CandidateAction action)
+    {
+        node.Children ??= new List<Node>();
+        ulong actionSeed = CpuSearchRng.Mix(
+            _seed, CpuSearchRng.Mix(node.Fingerprint, ActionKey(action)));
+        var rng = new CpuSearchRng(actionSeed);
+        BattleState next;
+        try
+        {
+            next = ApplyAction(node.State, action, rng);
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
+
+        var selections = ImmutableArray<ImmutableArray<string>>.Empty;
+        long consumed = rng.Consumed;
+        ulong choiceSeed = CpuSearchRng.Mix(actionSeed, 0x77UL);
+        for (int guard = 0; guard < 4; guard++)
+        {
+            var participant = _context.FindParticipant(next);
+            if (_isEnemy || participant?.PendingCardPlay is not { } pending) break;
+            var unknown = UnknownAfter(node.State, node.Unknown, next, selections, out _);
+            var options = BuildChoiceOptions(participant, pending, unknown, _context, maxOptions: 1);
+            if (options.Count == 0) return null;
+            ulong optionSeed = CpuSearchRng.Mix(choiceSeed, 0xC0UL);
+            var optionRng = new CpuSearchRng(optionSeed);
+            try
+            {
+                next = BattleEngine.ResolveCardChoice(
+                    next, _participantId, options[0], optionRng, _catalog).Item1;
+            }
+            catch (InvalidOperationException)
+            {
+                return null;
+            }
+            consumed += optionRng.Consumed;
+            selections = selections.Add(options[0]);
+            choiceSeed = CpuSearchRng.Mix(optionSeed, 0x1000UL);
+        }
+        return AddChild(node, action, next, consumed > 0, selections, node.NextChildRank++, dive: false);
+    }
+
+    /// <summary>
+    /// ここで終えた時の点を付ける: ターン終了の処理まで先読みして評価し、まだ中身を知らないカードの期待値と道中の加点を足す。
+    /// </summary>
+    private void Score(Node node, int sample)
+    {
+        double value = Preview(node.State, sample, strata: 1, out bool previewUsedRandom, out var previewed);
+        node.PreviewedOpponents = _isEnemy ? previewed.Allies : previewed.Enemies;
+        var participant = _context.FindParticipant(node.State);
+        value += CpuStateEvaluator.UnknownDrawValue(node.Unknown.Count, participant?.Energy ?? 0, _context);
+        value += node.Bonus;
+        node.StopValue = value;
+        node.RankValue = value + Potential(node, participant);
+        node.PreviewUsedRandom = previewUsedRandom;
+        node.UsedRandom |= previewUsedRandom;
+    }
+
+    private double Preview(
+        BattleState state, int sample, int strata, out bool usedRandom, out BattleState previewed)
+    {
+        // 先読みの乱数は、どのノードでも同じ種から始める（ノード同士を同じ運で比べる）。標本は最初の 1 回だけ層別にずらす。
+        var rng = new CpuSearchRng(CpuSearchRng.Mix(_seed, 0x9E11UL), sample, strata);
+        try
+        {
+            previewed = BattleEngine.PreviewQueuedTurnUntilTurnStart(
+                WithoutForeignChoices(state), rng, _catalog, ChooseDuringPreview);
+        }
+        catch (InvalidOperationException)
+        {
+            previewed = state;
+        }
+        usedRandom = rng.Consumed > 0;
+        return CpuStateEvaluator.Evaluate(previewed, _context);
+    }
+
+    /// <summary>先読みの途中（残光の再実行・伏策）で出た選択待ちへの答え。探索はせず、価値の見積もりで 1 つ決める。</summary>
+    private ImmutableArray<string> ChooseDuringPreview(BattleState state, BattleParticipantState participant)
+    {
+        if (participant.PendingCardPlay is not { } pending) return default;
+        var options = BuildChoiceOptions(
+            participant, pending, ImmutableHashSet<string>.Empty, _context, maxOptions: 1);
+        return options.Count > 0 ? options[0] : default;
+    }
+
+    /// <summary>
+    /// ほかの人の選択待ちが残っていると先読みを始められないので、複製の上でだけ外す（そのカードは手札に残したまま読む）。
+    /// </summary>
+    private static BattleState WithoutForeignChoices(BattleState state)
+    {
+        bool rootPending = state.PendingCardPlay is not null;
+        bool participantPending = !state.Participants.IsDefaultOrEmpty
+            && state.Participants.Any(participant => participant.PendingCardPlay is not null);
+        if (!rootPending && !participantPending) return state;
+        return state with
+        {
+            PendingCardPlay = null,
+            Participants = state.Participants.IsDefaultOrEmpty
+                ? state.Participants
+                : state.Participants
+                    .Select(participant => participant.PendingCardPlay is null
+                        ? participant
+                        : participant with { PendingCardPlay = null })
+                    .ToImmutableArray(),
+        };
+    }
+
+    /// <summary>まだ使える手札の見込み（残りのエナジーで使える、中身を知っているカードの価値）。候補を残す並べ替えにだけ使う。</summary>
+    private double Potential(Node node, BattleParticipantState? participant)
+    {
+        if (participant is null || participant.Hand.IsDefaultOrEmpty || participant.Energy < 0)
+            return 0;
+        var actor = _context.FindActor(node.State);
+        var playable = new List<(double Worth, int Cost)>();
+        foreach (var card in participant.Hand)
+        {
+            if (node.Unknown.Contains(card.InstanceId)) continue;
+            if (!_catalog.TryGetCard(card.CardDefinitionId, out var definition)) continue;
+            if (CpuCardWorth.CostOf(card, definition, actor) is not { } cost || cost > participant.Energy)
+                continue;
+            double worth = _context.WorthOf(card);
+            if (worth > 0) playable.Add((worth, cost));
+        }
+        if (playable.Count == 0) return 0;
+        playable.Sort((left, right) =>
+            (right.Worth / (right.Cost + 0.5)).CompareTo(left.Worth / (left.Cost + 0.5)));
+        int energy = participant.Energy;
+        double total = 0;
+        foreach (var (worth, cost) in playable)
+        {
+            if (cost > energy) continue;
+            energy -= cost;
+            total += worth;
+        }
+        return total * 0.5;
+    }
+
+    /// <summary>
+    /// 手を進めた後の「まだ中身を知らないカード」。山札・捨札から手札へ来たカードは、自分で選んで回収した物を除き、知らない物として扱う。
+    /// </summary>
+    private ImmutableHashSet<string> UnknownAfter(
+        BattleState beforeState,
+        ImmutableHashSet<string> beforeUnknown,
+        BattleState state,
+        ImmutableArray<ImmutableArray<string>> selections,
+        out int newlyDrawn)
+    {
+        newlyDrawn = 0;
+        var before = _context.FindParticipant(beforeState);
+        var after = _context.FindParticipant(state);
+        if (before is null || after is null)
+            return beforeUnknown;
+
+        var unknown = beforeUnknown;
+        if (!unknown.IsEmpty)
+        {
+            // 手札を離れたカード（捨てられた・除外された）は外す。
+            foreach (string id in unknown)
+            {
+                if (!ContainsCard(after.Hand, id))
+                    unknown = unknown.Remove(id);
+            }
+        }
+
+        foreach (var card in after.Hand)
+        {
+            string id = card.InstanceId;
+            if (ContainsCard(before.Hand, id)) continue;
+            if (!ContainsCard(before.DrawPile, id) && !ContainsCard(before.DiscardPile, id))
+                continue; // 効果で作られたカード・除外から戻したカードは、何が来るか分かっている
+            bool chosen = false;
+            foreach (var selection in selections)
+            {
+                if (selection.Contains(id))
+                {
+                    chosen = true;
+                    break;
+                }
+            }
+            if (chosen) continue;
+            unknown = unknown.Add(id);
+            newlyDrawn++;
+        }
+        return unknown;
+    }
+
+    private static bool ContainsCard(ImmutableArray<BattleCardInstance> cards, string instanceId)
+    {
+        if (cards.IsDefaultOrEmpty) return false;
+        foreach (var card in cards)
+        {
+            if (card.InstanceId == instanceId) return true;
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------------
+    // ランダムな効果: 別の乱数で読み直す
+    // ------------------------------------------------------------------
+
+    /// <summary>
+    /// 決めた手順を、別の乱数（山札の混ぜ方・ランダムな効果の出方が違う）でたどり直して点を付ける。
+    /// 途中でできなくなった手（ランダムに除外された等）は飛ばして続ける。
+    /// </summary>
+    private double Replay(BattleState rootState, Node target, int sample, int strata)
+    {
+        // 山札の混ぜ方は標本ごとに別（引く物が違う）。手順の中の乱数は、最初の 1 回を標本どうしで均等にずらす。
+        ulong sampleSeed = CpuSearchRng.Mix(_seed, 0x5A3D1EUL + (ulong)sample * 104729UL);
+        var state = Canonicalize(rootState, new CpuSearchRng(CpuSearchRng.Mix(sampleSeed, 0xD3C4UL)));
+        var steps = new List<CpuPlannedStep>();
+        for (var node = target; node.Parent is not null; node = node.Parent)
+            steps.Add(node.Step!);
+        steps.Reverse();
+
+        var replayNode = new Node { State = state };
+        double bonus = 0;
+        var rng = new CpuSearchRng(CpuSearchRng.Mix(_seed, 0x7E91AUL), sample, strata);
+        foreach (var step in steps)
+        {
+            var before = replayNode;
+            BattleState next;
+            try
+            {
+                next = ApplyStep(before.State, step, rng);
+            }
+            catch (InvalidOperationException)
+            {
+                continue;
+            }
+            if (ReferenceEquals(next, before.State)) continue;
+
+            var unknown = UnknownAfter(
+                before.State, before.Unknown, next, step.ChoiceSelections, out int newlyDrawn);
+            var participant = _context.FindParticipant(next);
+            bonus += _context.Weights.ActionUsed
+                + _context.Weights.DrawTiming * newlyDrawn * Math.Min(3, participant?.Energy ?? 0);
+            replayNode = new Node { State = next, Unknown = unknown };
+            if (next.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending
+                || next.Phase != BattlePhase.PlayerInput)
+                return CpuStateEvaluator.Evaluate(next, _context) + bonus;
+        }
+
+        _nodes++;
+        double value = Preview(replayNode.State, sample, strata, out _, out _);
+        var finalParticipant = _context.FindParticipant(replayNode.State);
+        value += CpuStateEvaluator.UnknownDrawValue(
+            replayNode.Unknown.Count, finalParticipant?.Energy ?? 0, _context);
+        return value + bonus;
+    }
+
+    /// <summary>計画の 1 手を、今の状態へ当てはめて進める（カードは個体の ID で手札から探す）。進められなければ元の状態を返す。</summary>
+    private BattleState ApplyStep(BattleState state, CpuPlannedStep step, CpuSearchRng rng)
+    {
+        var participant = _context.FindParticipant(state);
+        if (participant is null) return state;
+        BattleState next = state;
+        int choiceIndex = 0;
+
+        if (step.Kind == CpuPlannedStepKind.Card)
+        {
+            int handIndex = -1;
+            for (int i = 0; i < participant.Hand.Length; i++)
+            {
+                if (participant.Hand[i].InstanceId == step.CardInstanceId)
+                {
+                    handIndex = i;
+                    break;
+                }
+            }
+            if (handIndex < 0) return state;
+            next = ApplyAction(state, new CandidateAction(
+                CpuPlannedStepKind.Card, handIndex, step.CardInstanceId, step.CardDefinitionId,
+                step.TargetEnemyIndex, step.TargetAllyIndex, null), rng);
+        }
+        else if (step.Kind == CpuPlannedStepKind.Skill)
+        {
+            next = ApplyAction(state, new CandidateAction(
+                CpuPlannedStepKind.Skill, -1, string.Empty, string.Empty, null, null, step.SkillId), rng);
+        }
+
+        if (_isEnemy) return next;
+        for (int guard = 0; guard < 6; guard++)
+        {
+            var current = _context.FindParticipant(next);
+            if (current?.PendingCardPlay is not { } pending) break;
+            ImmutableArray<string> selection = default;
+            if (choiceIndex < step.ChoiceSelections.Length)
+            {
+                var planned = step.ChoiceSelections[choiceIndex];
+                if (IsValidSelection(pending, planned))
+                    selection = planned;
+            }
+            choiceIndex++;
+            if (selection.IsDefault)
+            {
+                var options = BuildChoiceOptions(
+                    current, pending, ImmutableHashSet<string>.Empty, _context, maxOptions: 1);
+                if (options.Count == 0) break;
+                selection = options[0];
+            }
+            next = BattleEngine.ResolveCardChoice(next, _participantId, selection, rng, _catalog).Item1;
+        }
+        return next;
+    }
+
+    internal static bool IsValidSelection(PendingCardPlay pending, ImmutableArray<string> selection)
+    {
+        if (selection.IsDefault || selection.Length != pending.Choice.Count) return false;
+        foreach (string id in selection)
+        {
+            if (!pending.Choice.CandidateInstanceIds.Contains(id)) return false;
+        }
+        return selection.Distinct(StringComparer.Ordinal).Count() == selection.Length;
+    }
+
+    // ------------------------------------------------------------------
+    // 山札の順番を使わないための下ごしらえ
+    // ------------------------------------------------------------------
+
+    /// <summary>
+    /// 全員（味方・敵）の山札を「カード個体の ID 順に並べてから、探索用の乱数で混ぜた順」に置き換える。
+    /// 本当の順番がどうであっても同じ並びになるので、探索は本当の順番を知りようがない。
+    /// </summary>
+    private static BattleState Canonicalize(BattleState state, CpuSearchRng rng)
+    {
+        var result = state;
+        if (state.Participants.IsDefaultOrEmpty)
+        {
+            result = result with { DrawPile = Shuffled(result.DrawPile, rng) };
+        }
+        else
+        {
+            foreach (var participant in state.Participants)
+            {
+                if (participant.DrawPile.IsDefaultOrEmpty || participant.DrawPile.Length < 2) continue;
+                result = BattleParticipantAccess.Replace(
+                    result, participant with { DrawPile = Shuffled(participant.DrawPile, rng) });
+            }
+        }
+        if (!result.EnemyParticipants.IsDefaultOrEmpty)
+        {
+            var enemies = result.EnemyParticipants;
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                if (enemies[i].DrawPile.IsDefaultOrEmpty || enemies[i].DrawPile.Length < 2) continue;
+                enemies = enemies.SetItem(
+                    i, enemies[i] with { DrawPile = Shuffled(enemies[i].DrawPile, rng) });
+            }
+            result = result with { EnemyParticipants = enemies };
+        }
+        return result;
+    }
+
+    private static ImmutableArray<BattleCardInstance> Shuffled(
+        ImmutableArray<BattleCardInstance> pile, CpuSearchRng rng)
+    {
+        if (pile.IsDefaultOrEmpty || pile.Length < 2) return pile;
+        var cards = pile.ToArray();
+        Array.Sort(cards, (left, right) => string.CompareOrdinal(left.InstanceId, right.InstanceId));
+        for (int i = cards.Length - 1; i > 0; i--)
+        {
+            int j = rng.NextInt(0, i + 1);
+            (cards[i], cards[j]) = (cards[j], cards[i]);
+        }
+        return ImmutableArray.Create(cards);
+    }
+
+    // ------------------------------------------------------------------
+    // 候補の手
+    // ------------------------------------------------------------------
+
+    private readonly record struct CardCandidate(
+        int HandIndex,
+        BattleCardInstance Card,
+        CardDefinition Definition,
+        int PayableCost,
+        int ContinuationTier,
+        int Priority);
+
+    /// <summary>使えるカードを、貪欲法が選ぶ順（コンボが続く → 安い → ユニットの優先度 → 手札の左）に並べる。</summary>
+    private List<CardCandidate> PlayableCards(Node node, BattleState projected, CombatActor actor)
+    {
+        var cards = new List<CardCandidate>();
+        for (int handIndex = 0; handIndex < projected.Hand.Length; handIndex++)
+        {
+            var card = projected.Hand[handIndex];
+            if (node.Unknown.Contains(card.InstanceId)) continue;
+            if (!_catalog.TryGetCard(card.CardDefinitionId, out var definition)) continue;
+            int usesPerTurn = definition.EffectiveUsesPerTurn(card.IsUpgraded);
+            if (CardUsageTracker.HasReachedLimit(projected, definition.Id, usesPerTurn)) continue;
+            if (BattleCardCostCalculator.GetPlayRestrictionReason(projected, actor, definition) is not null)
+                continue;
+            if (definition.ComboGaugeCost < 0 || projected.ComboGauge < definition.ComboGaugeCost)
+                continue;
+            var cost = BattleCardCostCalculator.EvaluateForHand(projected, card, definition, actor);
+            if (cost.PayableCost is not { } payable || projected.Energy < payable) continue;
+            int tier = cost.ComboContinues ? (cost.ComboReductionEligible ? 0 : 1) : 2;
+            cards.Add(new CardCandidate(
+                handIndex, card, definition, payable, tier,
+                _priorities.GetValueOrDefault(definition.Id, 0)));
+        }
+        cards.Sort((left, right) =>
+        {
+            int result = left.ContinuationTier.CompareTo(right.ContinuationTier);
+            if (result != 0) return result;
+            result = left.PayableCost.CompareTo(right.PayableCost);
+            if (result != 0) return result;
+            result = right.Priority.CompareTo(left.Priority);
+            if (result != 0) return result;
+            return left.HandIndex.CompareTo(right.HandIndex);
+        });
+
+        // 同じ中身のカード（同じ定義・強化・コスト変更・刻印）は、どれを使っても同じなので 1 枚だけ候補にする。
+        var unique = new List<CardCandidate>(cards.Count);
+        var signatures = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var candidate in cards)
+        {
+            if (signatures.Add(CardSignature(candidate.Card)))
+                unique.Add(candidate);
+        }
+        return unique;
+    }
+
+    private static string CardSignature(BattleCardInstance card)
+    {
+        if (card.CostOverride is null && card.EffectiveCostModifiers.IsEmpty && card.EffectiveAugments.IsEmpty)
+            return card.IsUpgraded ? card.CardDefinitionId + "+" : card.CardDefinitionId;
+        var builder = new System.Text.StringBuilder(card.CardDefinitionId);
+        builder.Append(card.IsUpgraded ? '+' : '-').Append(card.CostOverride).Append('|');
+        foreach (var modifier in card.EffectiveCostModifiers)
+            builder.Append(modifier.Amount).Append('@').Append((int)modifier.Duration).Append(',');
+        builder.Append('|');
+        foreach (var augment in card.EffectiveAugments)
+            builder.Append(augment.Kind).Append(':').Append(augment.KeywordId).Append(':')
+                .Append(augment.Count).Append(':').Append(augment.Effect?.Action).Append(':')
+                .Append(augment.Effect?.Amount).Append(',');
+        return builder.ToString();
+    }
+
+    /// <summary>
+    /// 使える手（戦技・奥義・カード）を、貪欲法が選ぶ順に並べる。単体を狙うカードは、対象の候補の
+    /// fromTarget 番目から toTarget 番目の手前までを作る（対象を選ばない手は fromTarget が 0 の時だけ）。
+    /// </summary>
+    /// <param name="moreTargets">toTarget 番目より後ろにも、対象の候補がある。</param>
+    private List<CandidateAction> EnumerateAllyActions(
+        Node node, int fromTarget, int toTarget, out bool moreTargets)
+    {
+        moreTargets = false;
+        var result = new List<CandidateAction>();
+        var state = node.State;
+        if (state.Phase != BattlePhase.PlayerInput
+            || state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending
+            || !BattleParticipantAccess.TryGet(state, _participantId, out var participant))
+            return result;
+        int actorIndex = -1;
+        for (int i = 0; i < state.Allies.Length; i++)
+        {
+            if (state.Allies[i].InstanceId == participant.ActorInstanceId)
+            {
+                actorIndex = i;
+                break;
+            }
+        }
+        if (actorIndex < 0 || !state.Allies[actorIndex].IsAlive) return result;
+        var actor = state.Allies[actorIndex];
+        var projected = BattleParticipantAccess.ProjectToRoot(state, _participantId);
+
+        // 戦技・奥義（貪欲法と同じ順: 戦技 → 奥義 → ほか）。
+        if (fromTarget == 0)
+        {
+            foreach (var entry in CpuCardPlayPolicy
+                         .UsableSkills(projected, participant.CharacterId, actor, _catalog)
+                         .Select((skill, index) => (skill, index))
+                         .OrderBy(entry => entry.skill.Id switch { "tactical" => 0, "ultimate" => 1, _ => 2 })
+                         .ThenBy(entry => entry.index))
+            {
+                result.Add(new CandidateAction(
+                    CpuPlannedStepKind.Skill, -1, string.Empty, string.Empty, null, null, entry.skill.Id));
+            }
+        }
+
+        if (!_cardsAllowed) return result;
+        foreach (var candidate in PlayableCards(node, projected, actor))
+        {
+            var effects = candidate.Card.IsUpgraded && candidate.Definition.UpgradedEffects is not null
+                ? candidate.Definition.UpgradedEffects
+                : candidate.Definition.Effects;
+            bool selectsEnemy = false;
+            bool selectsAlly = false;
+            foreach (var effect in effects)
+            {
+                if (effect.Scope != EffectScope.Single) continue;
+                if (effect.Action == "attack" || effect.Side == EffectSide.Enemy) selectsEnemy = true;
+                else if (effect.Side == EffectSide.Ally) selectsAlly = true;
+            }
+
+            List<int?> enemyTargets;
+            if (selectsEnemy)
+            {
+                var all = DistinctEnemyTargets(node, projected, actor, candidate, effects);
+                if (all.Count > toTarget) moreTargets = true;
+                if (fromTarget >= all.Count) continue;
+                enemyTargets = all.GetRange(fromTarget, Math.Min(toTarget, all.Count) - fromTarget);
+            }
+            else
+            {
+                if (fromTarget > 0) continue;
+                enemyTargets = new List<int?> { FirstLivingIndex(projected.Enemies) };
+            }
+            var allyTargets = selectsAlly
+                ? AllyTargets(projected, actorIndex)
+                : new List<int?> { actorIndex };
+
+            int added = 0;
+            foreach (var enemyTarget in enemyTargets)
+            {
+                foreach (var allyTarget in allyTargets)
+                {
+                    if (added >= 12) break;
+                    result.Add(new CandidateAction(
+                        CpuPlannedStepKind.Card,
+                        candidate.HandIndex,
+                        candidate.Card.InstanceId,
+                        candidate.Definition.Id,
+                        enemyTarget,
+                        allyTarget,
+                        null));
+                    added++;
+                }
+            }
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// 単体を狙うカードの対象の候補（生きている敵）を、良さそうな順に並べる。見分けの付かない敵（同じ種類・同じ HP・同じ状態）は
+    /// 1 体だけ候補にする。順番は「今までに予約した攻撃を解決した後（このノードの先読みの結果）の残り HP」で決める:
+    ///   アタック: このカードで倒し切れる相手（残り HP の少ない順）→ まだ残る相手（残り HP の少ない順）→ 予約分だけでもう倒れる相手
+    ///   アタック以外（弱体など）: 残る相手（残り HP の多い順 = 長く効く）→ 予約分だけでもう倒れる相手
+    /// 予約した攻撃は今の HP には入っていないので、今の HP だけで選ぶと同じ相手へ攻撃を重ねて無駄にしやすい。
+    /// </summary>
+    private List<int?> DistinctEnemyTargets(
+        Node node, BattleState projected, CombatActor actor, CardCandidate candidate,
+        IReadOnlyList<CardEffect> effects)
+    {
+        var singleAttacks = new List<CardEffect>();
+        foreach (var effect in effects)
+        {
+            if (effect.Action == "attack" && effect.Scope == EffectScope.Single)
+                singleAttacks.Add(effect);
+        }
+        bool attacks = singleAttacks.Count > 0;
+        var living = new List<(int Index, int Group, int HpLeft, int Slot)>();
+        for (int index = 0; index < projected.Enemies.Length; index++)
+        {
+            var enemy = projected.Enemies[index];
+            if (!enemy.IsAlive) continue;
+            int hpLeft = HpAfterQueuedAttacks(node, enemy);
+            int group = hpLeft <= 0
+                ? 2
+                : attacks && CpuCardPlayPolicy.WouldDefeat(actor, enemy with { CurrentHp = hpLeft }, singleAttacks)
+                    ? 0
+                    : 1;
+            living.Add((index, group, hpLeft, enemy.SlotIndex));
+        }
+        living.Sort((left, right) =>
+        {
+            int result = left.Group.CompareTo(right.Group);
+            if (result != 0) return result;
+            result = attacks ? left.HpLeft.CompareTo(right.HpLeft) : right.HpLeft.CompareTo(left.HpLeft);
+            if (result != 0) return result;
+            result = left.Slot.CompareTo(right.Slot);
+            return result != 0 ? result : left.Index.CompareTo(right.Index);
+        });
+
+        var result2 = new List<int?>(living.Count);
+        var signatures = new HashSet<ulong>();
+        foreach (var (index, _, _, _) in living)
+        {
+            var enemy = projected.Enemies[index];
+            ulong signature = CpuSearchRng.Mix((ulong)enemy.CurrentHp, (ulong)enemy.MaxHp);
+            signature = CpuSearchRng.Mix(signature, (ulong)enemy.EffectiveBlock());
+            signature = CpuSearchRng.Mix(signature, (ulong)(int)enemy.Phase);
+            signature = CpuSearchRng.Mix(
+                signature, (ulong)(enemy.PlannedEffects.IsDefault ? 0 : enemy.PlannedEffects.Length));
+            ulong text = 1469598103934665603UL;
+            foreach (char c in enemy.DefinitionId) text = (text ^ c) * 1099511628211UL;
+            ulong statuses = 0;
+            foreach (var status in enemy.Statuses)
+            {
+                ulong one = (ulong)status.Value;
+                foreach (char c in status.Key) one = (one ^ c) * 1099511628211UL;
+                statuses += one;
+            }
+            signature = CpuSearchRng.Mix(signature, text ^ statuses);
+            if (signatures.Add(signature))
+                result2.Add(index);
+            if (result2.Count >= MaxEnemyTargets) break;
+        }
+        if (result2.Count == 0)
+            result2.Add(FirstLivingIndex(projected.Enemies));
+        return result2;
+    }
+
+    /// <summary>今までに予約した攻撃を解決した後の、その敵の残り HP（先読みの結果。倒れていれば 0）。</summary>
+    private static int HpAfterQueuedAttacks(Node node, CombatActor enemy)
+    {
+        if (node.PreviewedOpponents.IsDefault) return enemy.CurrentHp;
+        foreach (var previewed in node.PreviewedOpponents)
+        {
+            if (previewed.InstanceId == enemy.InstanceId)
+                return previewed.IsAlive ? previewed.CurrentHp : 0;
+        }
+        return 0;
+    }
+
+    /// <summary>味方 1 体を選ぶ効果の対象の候補（生きている味方。自分 → 前の枠の順）。</summary>
+    private static List<int?> AllyTargets(BattleState projected, int actorIndex)
+    {
+        var result = new List<int?> { actorIndex };
+        foreach (var entry in projected.Allies
+                     .Select((ally, index) => (ally, index))
+                     .Where(entry => entry.ally.IsAlive && entry.index != actorIndex)
+                     .OrderBy(entry => entry.ally.SlotIndex))
+        {
+            if (result.Count >= 5) break;
+            result.Add(entry.index);
+        }
+        return result;
+    }
+
+    private static int? FirstLivingIndex(ImmutableArray<CombatActor> actors)
+    {
+        for (int i = 0; i < actors.Length; i++)
+        {
+            if (actors[i].IsAlive) return i;
+        }
+        return null;
+    }
+
+    private List<CandidateAction> EnumerateEnemyActions(Node node)
+    {
+        var result = new List<CandidateAction>();
+        var state = node.State;
+        if (state.Phase != BattlePhase.PlayerInput
+            || state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending
+            || !EnemyCardPlanner.TryGetParticipant(state, _actorId, out var participant))
+            return result;
+        var actor = state.Enemies.FirstOrDefault(candidate =>
+            candidate.IsAlive && candidate.InstanceId == _actorId);
+        if (actor is null) return result;
+        var projected = BattleParticipantAccess.ProjectDetachedToRoot(state, participant);
+        foreach (var candidate in PlayableCards(node, projected, actor))
+        {
+            result.Add(new CandidateAction(
+                CpuPlannedStepKind.Card,
+                candidate.HandIndex,
+                candidate.Card.InstanceId,
+                candidate.Definition.Id,
+                null,
+                null,
+                null));
+        }
+        return result;
+    }
+
+    // ------------------------------------------------------------------
+    // 選択待ちへの答えの候補
+    // ------------------------------------------------------------------
+
+    /// <summary>
+    /// 選択待ちへの答えの候補を、良さそうな順に最大 maxOptions 個作る。先頭から機械的に選ばず、
+    /// 捨てる・除外するなら価値の低いカード（カースが先）、回収・刻印・強化・コスト軽減なら価値の高いカードを選ぶ。
+    /// 探索はこの候補それぞれを実際に進めて比べる。
+    /// </summary>
+    private static List<ImmutableArray<string>> BuildChoiceOptions(
+        BattleParticipantState participant,
+        PendingCardPlay pending,
+        ImmutableHashSet<string> unknown,
+        CpuEvaluationContext context,
+        int maxOptions)
+    {
+        var options = new List<ImmutableArray<string>>();
+        int count = pending.Choice.Count;
+        var candidateIds = pending.Choice.CandidateInstanceIds;
+        if (count < 0 || candidateIds.IsDefault || candidateIds.Length < count)
+            return options;
+        if (count == 0)
+        {
+            options.Add(ImmutableArray<string>.Empty);
+            return options;
+        }
+
+        bool preferLow = pending.Choice.Action is "discard" or "exhaustCard";
+        var ranked = new List<(string Id, double Score, string Signature)>(candidateIds.Length);
+        foreach (string id in candidateIds)
+        {
+            var card = FindCard(participant, id);
+            double worth = card is null ? 0 : context.WorthOf(card);
+            double score = preferLow ? -worth : worth;
+            if (card is not null && pending.Choice.Action == "upgrade"
+                && context.Catalog.TryGetCard(card.CardDefinitionId, out _))
+            {
+                double upgraded = context.WorthOf(card with { IsUpgraded = true });
+                score = upgraded - worth;
+            }
+            // まだ中身を知らないカードは、選ぶ理由が無いので後ろへ回す。
+            if (unknown.Contains(id)) score -= 1000;
+            ranked.Add((id, score, card is null ? id : CardSignature(card)));
+        }
+        var ordered = ranked
+            .Select((entry, index) => (entry, index))
+            .OrderByDescending(item => item.entry.Score)
+            .ThenBy(item => item.index)
+            .Select(item => item.entry)
+            .ToList();
+
+        var first = ordered.Take(count).Select(entry => entry.Id).ToImmutableArray();
+        options.Add(first);
+        if (maxOptions <= 1) return options;
+
+        // 2 つ目以降: 最後の 1 枚を、次に良い（中身の違う）カードへ入れ替えた物。
+        var usedSignatures = new HashSet<string>(StringComparer.Ordinal) { ordered[count - 1].Signature };
+        for (int next = count; next < ordered.Count && options.Count < maxOptions; next++)
+        {
+            if (!usedSignatures.Add(ordered[next].Signature)) continue;
+            var option = ordered.Take(count - 1).Select(entry => entry.Id)
+                .Append(ordered[next].Id)
+                .ToImmutableArray();
+            options.Add(option);
+        }
+        return options;
+    }
+
+    private static BattleCardInstance? FindCard(BattleParticipantState participant, string instanceId)
+    {
+        foreach (var pile in new[]
+                 {
+                     participant.Hand, participant.DiscardPile, participant.ExhaustPile, participant.DrawPile,
+                 })
+        {
+            if (pile.IsDefaultOrEmpty) continue;
+            foreach (var card in pile)
+            {
+                if (card.InstanceId == instanceId) return card;
+            }
+        }
+        return null;
+    }
+}

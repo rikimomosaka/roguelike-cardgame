@@ -71,13 +71,72 @@ public static partial class BattleEngine
     }
 
     /// <summary>
+    /// CPU の探索用の先読み（2026-12-13〜）: 今のまま全員が READY になったとして、
+    /// 味方の攻撃 → 敵の行動（予告している分）→ ターン終了の処理までを進めた状態を返す。
+    /// 次のターンの開始（ドロー・敵の次の計画・CPU の次の計画）は行わない = 山札の順番と敵の次の行動を読まない。
+    /// 途中で選択待ちになった時（残光の再実行・伏策の中の「選ぶ」効果）は、resolveChoice の答えで進める
+    /// （無ければ候補の先頭から）。それでも止まった時は、止まった所までの状態を返す。イベントは捨てる。
+    /// 渡す乱数は探索用の物にする（本番の乱数を進めない）。
+    /// </summary>
+    internal static BattleState PreviewQueuedTurnUntilTurnStart(
+        BattleState state, IRng rng, DataCatalog catalog,
+        Func<BattleState, BattleParticipantState, ImmutableArray<string>>? resolveChoice = null)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(rng);
+        ArgumentNullException.ThrowIfNull(catalog);
+        if (state.Phase != BattlePhase.PlayerInput)
+            throw new InvalidOperationException(
+                $"Turn preview requires Phase=PlayerInput, got {state.Phase}");
+        RejectWhileCardChoiceIsPending(state, "Turn preview");
+
+        var events = new List<BattleEvent>();
+        int order = 0;
+        var s = state with { Phase = BattlePhase.PlayerAttacking };
+        var (afterPA, evsPA) = PlayerAttackingResolver.Resolve(s, rng, catalog);
+        s = afterPA;
+        AddWithOrder(events, evsPA, ref order);
+        if (s.PendingTurnResolution is null)
+        {
+            s = ContinueAfterPlayerAttacking(
+                s, events, order, rng, catalog,
+                planNextTurnCpu: false, stopBeforeTurnStart: true).State;
+        }
+
+        // 解決の途中で出た選択待ちを片付けながら、ターン開始の手前まで進める。
+        for (int guard = 0; guard < 8 && s.PendingTurnResolution is not null; guard++)
+        {
+            BattleParticipantState? chooser = null;
+            foreach (var participant in BattleParticipantAccess.EffectiveParticipants(s))
+            {
+                if (participant.PendingCardPlay is null) continue;
+                chooser = participant;
+                break;
+            }
+            if (chooser?.PendingCardPlay is not { } pending)
+                break;
+            var selection = resolveChoice?.Invoke(s, chooser) ?? default;
+            if (selection.IsDefault)
+            {
+                selection = pending.Choice.CandidateInstanceIds
+                    .Take(Math.Max(0, pending.Choice.Count))
+                    .ToImmutableArray();
+            }
+            (s, _) = ResolveCardChoiceCore(
+                s, chooser.ParticipantId, selection, rng, catalog, stopBeforeTurnStart: true);
+        }
+        return s;
+    }
+
+    /// <summary>
     /// Continues queued turn resolution after a human resolves a choice raised
     /// by an effect-only execution. Next-turn CPU planning is deliberately
     /// left to the external-command coordinator so it is journaled once.
     /// </summary>
     internal static (BattleState State, IReadOnlyList<BattleEvent> Events)
         ResumeQueuedTurnAfterChoice(
-            BattleState state, IRng rng, DataCatalog catalog)
+            BattleState state, IRng rng, DataCatalog catalog,
+            bool stopBeforeTurnStart = false)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(rng);
@@ -114,7 +173,7 @@ public static partial class BattleEngine
                     return (s, events.ToImmutableArray());
                 result = ContinueAfterPlayerAttacking(
                     s, events, order, rng, catalog,
-                    planNextTurnCpu: false);
+                    planNextTurnCpu: false, stopBeforeTurnStart);
                 break;
             }
             case TurnResolutionContinuationStage.EnemyAttacking:
@@ -134,7 +193,7 @@ public static partial class BattleEngine
                     return (s, events.ToImmutableArray());
                 result = ContinueAfterEnemyAttacking(
                     s, events, order, rng, catalog,
-                    planNextTurnCpu: false);
+                    planNextTurnCpu: false, stopBeforeTurnStart);
                 break;
             }
             case TurnResolutionContinuationStage.TurnStartContingencies:
@@ -173,7 +232,8 @@ public static partial class BattleEngine
         int order,
         IRng rng,
         DataCatalog catalog,
-        bool planNextTurnCpu)
+        bool planNextTurnCpu,
+        bool stopBeforeTurnStart = false)
     {
 
         // 2. 死亡判定 + 自動切替
@@ -211,7 +271,7 @@ public static partial class BattleEngine
             return PausedQueuedTurn(s, events);
 
         return ContinueAfterEnemyAttacking(
-            s, events, order, rng, catalog, planNextTurnCpu);
+            s, events, order, rng, catalog, planNextTurnCpu, stopBeforeTurnStart);
     }
 
     private static QueuedTurnResolutionResult ContinueAfterEnemyAttacking(
@@ -220,7 +280,8 @@ public static partial class BattleEngine
         int order,
         IRng rng,
         DataCatalog catalog,
-        bool planNextTurnCpu)
+        bool planNextTurnCpu,
+        bool stopBeforeTurnStart = false)
     {
 
         // 4. 死亡判定 + 自動切替
@@ -277,6 +338,14 @@ public static partial class BattleEngine
         {
             s = afterTurnEndOutcome;
             AddWithOrder(events, turnEndOutcomeEvents, ref order);
+            return new QueuedTurnResolutionResult(
+                s, events.ToImmutableArray(), null,
+                StateBeforeNextTurnCpuPlanning: s);
+        }
+
+        // CPU の探索用の先読みはここまで（次のターンのドロー・敵の次の計画を読まない）。
+        if (stopBeforeTurnStart)
+        {
             return new QueuedTurnResolutionResult(
                 s, events.ToImmutableArray(), null,
                 StateBeforeNextTurnCpuPlanning: s);

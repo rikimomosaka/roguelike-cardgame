@@ -1,0 +1,420 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using System.Reflection;
+using RoguelikeCardGame.Core.Battle.Engine;
+using RoguelikeCardGame.Core.Battle.State;
+using RoguelikeCardGame.Core.Cards;
+using RoguelikeCardGame.Core.Data;
+using RoguelikeCardGame.Core.Random;
+using Xunit;
+using static RoguelikeCardGame.Core.Tests.TestHelpers.CpuSearchTestKit;
+
+namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
+
+/// <summary>
+/// CPU のターン内探索の土台（2026-12-13〜。docs/current-cpu-card-play-policy.md）:
+/// 状態を進めて比べること・「使わない」も選べること・知らない物（山札の順番・本番の乱数）を使わないこと・
+/// 計算量の上限と貪欲法への切り替え・味方も敵も同じ探索であること。
+/// </summary>
+public class CpuTurnSearchFoundationTests
+{
+    private static readonly CardDefinition Strike = Card("t_strike", 1, CardType.Attack, Hit(6));
+    private static readonly CardDefinition Guard = Card("t_guard", 1, CardType.Skill, Block(8));
+    private static readonly CardDefinition EnemyHit10 = Card("e_hit10", 1, CardType.Attack, Hit(10, EffectScope.All));
+
+    // ------------------------------------------------------------------
+    // 状態を進めて比べる
+    // ------------------------------------------------------------------
+
+    [Fact]
+    public void Blocks_the_announced_attack_where_the_greedy_order_only_attacks()
+    {
+        // 敵の予告は 10 ダメージ。エナジー 3 で、アタック 3 枚とブロック 1 枚。
+        var catalog = Catalog(new[] { Strike, Guard }, new[] { EnemyHit10 });
+        var state = NewBattle(
+            catalog,
+            hand: new[] { "t_strike", "t_strike", "t_strike", "t_guard" },
+            enemies: new EnemySpec(100, "e_hit10"));
+
+        var search = Played(Plan(state, catalog));
+        var greedy = Played(PlanGreedy(state, catalog));
+
+        // 貪欲法は安い順・手札の左からなので、アタック 3 枚でエナジーを使い切る。
+        Assert.Equal(new[] { "t_strike", "t_strike", "t_strike" }, greedy);
+        // 探索は、8 ダメージを防ぐ方が 6 ダメージを与えるより得と数える。
+        Assert.Contains("t_guard", search);
+        Assert.Equal(2, search.Count(id => id == "t_strike"));
+    }
+
+    [Fact]
+    public void Takes_the_win_instead_of_blocking()
+    {
+        // 敵の HP は 12。アタック 2 枚（6 + 6）で倒し切れる。倒せば予告の 10 ダメージも来ない。
+        var catalog = Catalog(new[] { Strike, Guard }, new[] { EnemyHit10 });
+        var state = NewBattle(
+            catalog,
+            hand: new[] { "t_guard", "t_guard", "t_strike", "t_strike" },
+            energy: 2,
+            enemies: new EnemySpec(12, "e_hit10"));
+
+        var search = Played(Plan(state, catalog));
+        var greedy = Played(PlanGreedy(state, catalog));
+
+        Assert.Equal(new[] { "t_guard", "t_guard" }, greedy);
+        Assert.Equal(new[] { "t_strike", "t_strike" }, search);
+    }
+
+    [Fact]
+    public void Leaves_a_card_unused_when_using_it_only_hurts()
+    {
+        // 0 コストで自分に 6 ダメージを与えるだけのカード。貪欲法は安いので真っ先に使う。探索は使わずに終える。
+        var bloodlet = Card("t_bloodlet", 0, CardType.Skill, new CardEffect("selfDamage", EffectScope.Self, null, 6));
+        var catalog = Catalog(new[] { Strike, bloodlet });
+        var state = NewBattle(catalog, hand: new[] { "t_bloodlet", "t_strike" }, energy: 1);
+
+        var search = Plan(state, catalog);
+        var greedy = Played(PlanGreedy(state, catalog));
+
+        Assert.Contains("t_bloodlet", greedy);
+        Assert.Equal(new[] { "t_strike" }, Played(search));
+        // まだ使えるカードが残っているのに終えた = 「使わない」を選んだ。
+        var stop = Assert.Single(search.Stops, s => s.ParticipantId == Hero);
+        Assert.Equal(CpuPlanningStopReason.PlanComplete, stop.Reason);
+        Assert.True(BattleParticipantAccess.TryGet(search.State, Hero, out var hero));
+        Assert.Contains(hero.Hand, card => card.CardDefinitionId == "t_bloodlet");
+        Assert.True(hero.IsReady);
+    }
+
+    [Fact]
+    public void Every_search_decision_is_recorded_with_the_search_reason()
+    {
+        var catalog = Catalog(new[] { Strike, Guard }, new[] { EnemyHit10 });
+        var state = NewBattle(
+            catalog, hand: new[] { "t_strike", "t_guard" }, enemies: new EnemySpec(100, "e_hit10"));
+
+        var result = Plan(state, catalog);
+
+        Assert.NotEmpty(result.Actions);
+        Assert.All(result.Actions, action => Assert.StartsWith("search;", action.DebugReason));
+    }
+
+    // ------------------------------------------------------------------
+    // 知らない物を使わない
+    // ------------------------------------------------------------------
+
+    /// <summary>山札の一番上が大当たり（0 コスト 40 ダメージ）か外れ（3 コスト）かで、引くカードを使う得が大きく変わる場面。</summary>
+    private static (DataCatalog Catalog, Func<string[], BattleState> WithDrawPile) DrawGamble()
+    {
+        var peek = Card("t_peek", 1, CardType.Skill, Draw(1));
+        var bomb = Card("t_bomb", 0, CardType.Attack, Hit(40));
+        var junk = Card("t_junk", 3, CardType.Attack, Hit(1));
+        var catalog = Catalog(new[] { Strike, peek, bomb, junk });
+        return (catalog, drawPile => NewBattle(
+            catalog, hand: new[] { "t_peek", "t_strike" }, drawPile: drawPile, energy: 1));
+    }
+
+    [Fact]
+    public void The_plan_is_the_same_for_every_order_of_the_draw_pile()
+    {
+        var (catalog, withDrawPile) = DrawGamble();
+        string[][] orders =
+        {
+            new[] { "t_bomb", "t_junk", "t_junk", "t_junk" },
+            new[] { "t_junk", "t_bomb", "t_junk", "t_junk" },
+            new[] { "t_junk", "t_junk", "t_bomb", "t_junk" },
+            new[] { "t_junk", "t_junk", "t_junk", "t_bomb" },
+        };
+
+        // 同じカード個体を、順番だけ入れ替えて山札にする（個体の ID は中身ごとに固定）。
+        var reference = withDrawPile(orders[0]);
+        Assert.True(BattleParticipantAccess.TryGet(reference, Hero, out var referenceHero));
+        var pile = referenceHero.DrawPile;
+        var permutations = new List<ImmutableArray<BattleCardInstance>>
+        {
+            pile,
+            ImmutableArray.Create(pile[1], pile[0], pile[2], pile[3]),
+            ImmutableArray.Create(pile[1], pile[2], pile[0], pile[3]),
+            ImmutableArray.Create(pile[3], pile[2], pile[1], pile[0]),
+        };
+
+        var plans = new List<(string[] Steps, double Value)>();
+        var firstActions = new List<string>();
+        foreach (var permutation in permutations)
+        {
+            var state = BattleParticipantAccess.Replace(reference, referenceHero with { DrawPile = permutation });
+            var plan = PlanOnce(state, catalog);
+            plans.Add((StepIds(plan), plan.Value));
+            firstActions.Add(Played(Plan(state, catalog)).First());
+        }
+
+        // 一番上が大当たりでも外れでも、計画（使う順）も点も同じ = 順番を知らない。
+        Assert.All(plans, plan => Assert.Equal(plans[0].Steps, plan.Steps));
+        Assert.All(plans, plan => Assert.Equal(plans[0].Value, plan.Value, precision: 9));
+        Assert.All(firstActions, first => Assert.Equal(firstActions[0], first));
+    }
+
+    [Fact]
+    public void A_cpu_that_knew_the_top_card_would_decide_differently()
+    {
+        // 上のテストが意味を持つことの確認: 山札の中身（何が入っているか）を変えると、同じ手札でも判断は変わる。
+        var (catalog, withDrawPile) = DrawGamble();
+
+        var mostlyBombs = PlanOnce(withDrawPile(new[] { "t_bomb", "t_bomb", "t_bomb", "t_junk" }), catalog);
+        var onlyJunk = PlanOnce(withDrawPile(new[] { "t_junk", "t_junk", "t_junk", "t_junk" }), catalog);
+
+        Assert.Equal("t_peek", StepIds(mostlyBombs).First());
+        Assert.Equal("t_strike", StepIds(onlyJunk).First());
+    }
+
+    [Fact]
+    public void A_card_drawn_inside_the_search_is_not_part_of_the_plan_until_it_is_really_drawn()
+    {
+        var peek = Card("t_peek0", 0, CardType.Skill, Draw(1));
+        var bomb = Card("t_bomb", 0, CardType.Attack, Hit(40));
+        var catalog = Catalog(new[] { peek, bomb });
+        var state = NewBattle(catalog, hand: new[] { "t_peek0" }, drawPile: new[] { "t_bomb" });
+
+        // 計画の中では、引いたカードは「まだ中身を知らないカード」なので使う手に入らない。
+        var plan = PlanOnce(state, catalog);
+        var step = Assert.Single(plan.Steps);
+        Assert.Equal("t_peek0", step.CardDefinitionId);
+        Assert.True(step.RevealsHiddenInfo);
+
+        // 本当に引いた後は、見えた手札で計画し直して使う。
+        Assert.Equal(new[] { "t_peek0", "t_bomb" }, Played(Plan(state, catalog)));
+    }
+
+    [Fact]
+    public void The_first_action_is_the_same_whatever_the_real_rng_will_roll()
+    {
+        // 敵 2 体。ランダムな敵 1 体へ 9 ダメージか、選んだ 1 体へ 6 ダメージか。
+        var wildShot = Card("t_wild_shot", 1, CardType.Attack, Hit(9, EffectScope.Random));
+        var catalog = Catalog(new[] { Strike, wildShot });
+        var state = NewBattle(
+            catalog,
+            hand: new[] { "t_strike", "t_wild_shot" },
+            energy: 1,
+            enemies: new[] { new EnemySpec(8), new EnemySpec(40) });
+
+        var firstActions = Enumerable.Range(1, 12)
+            .Select(seed => Played(Plan(state, catalog, new SequentialRng((ulong)seed))).First())
+            .Distinct()
+            .ToArray();
+
+        // 本番の乱数がどちらの敵を選ぶことになっていても、1 手目は同じ。
+        Assert.Single(firstActions);
+    }
+
+    [Fact]
+    public void The_search_entry_points_have_no_way_to_receive_the_real_rng()
+    {
+        var entryPoints = typeof(CpuTurnSearch)
+            .GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+            .Where(method => method.Name is "PlanAlly" or "PlanEnemy" or "HeuristicChoice")
+            .ToArray();
+
+        Assert.Equal(3, entryPoints.Length);
+        Assert.All(entryPoints, method =>
+            Assert.DoesNotContain(method.GetParameters(), parameter =>
+                typeof(IRng).IsAssignableFrom(parameter.ParameterType)));
+    }
+
+    [Fact]
+    public void A_random_target_is_scored_by_its_average_over_several_samples()
+    {
+        // ランダムな対象は、ターン終了の攻撃の解決で決まる。探索は 1 回の当たり外れで決めず、標本の平均で比べる。
+        var wildShot = Card("t_wild_shot", 1, CardType.Attack, Hit(9, EffectScope.Random));
+        var catalog = Catalog(new[] { Strike, wildShot });
+        var state = NewBattle(
+            catalog,
+            hand: new[] { "t_strike", "t_wild_shot" },
+            energy: 1,
+            enemies: new[] { new EnemySpec(8), new EnemySpec(40) });
+
+        var plan = PlanOnce(state, catalog);
+        var withoutRandom = PlanOnce(
+            NewBattle(catalog, hand: new[] { "t_strike" }, energy: 1, enemies: new EnemySpec(40)), catalog);
+
+        Assert.Equal(CpuSearchLimits.Default.RandomSampleCount, plan.SampleCount);
+        Assert.Equal(1, withoutRandom.SampleCount);
+    }
+
+    [Fact]
+    public void A_step_that_rolls_dice_when_used_is_marked_so_the_cpu_replans_after_seeing_the_result()
+    {
+        // 使った時に手札をランダムに 1 枚捨てるカード。捨てられる候補が 3 枚あるので、結果は使うまで分からない。
+        var toss = Card("t_toss", 0, CardType.Skill, Block(5),
+            new CardEffect("discard", EffectScope.Self, null, 1, Select: "random"));
+        var heavy = Card("t_heavy", 3, CardType.Attack, Hit(1));
+        var catalog = Catalog(new[] { toss, heavy }, new[] { EnemyHit10 });
+        var state = NewBattle(
+            catalog,
+            hand: new[] { "t_toss", "t_heavy", "t_heavy", "t_heavy" },
+            energy: 0,
+            enemies: new EnemySpec(100, "e_hit10"));
+
+        var plan = PlanOnce(state, catalog);
+
+        var step = Assert.Single(plan.Steps);
+        Assert.Equal("t_toss", step.CardDefinitionId);
+        Assert.True(step.RevealsHiddenInfo);
+    }
+
+    [Fact]
+    public void Uses_the_card_it_wants_before_a_random_discard_can_take_it()
+    {
+        // エナジー 1。0 コストの「ブロック 5 + 手札をランダムに 1 枚捨てる」を先に使うと、使いたい 9 ダメージを捨てるかもしれない。
+        // 貪欲法は安い順なので先に使う。探索は、使いたいカードを先に使ってから捨てる。
+        var toss = Card("t_toss", 0, CardType.Skill, Block(5),
+            new CardEffect("discard", EffectScope.Self, null, 1, Select: "random"));
+        var big = Card("t_big", 1, CardType.Attack, Hit(9));
+        var catalog = Catalog(new[] { Strike, toss, big }, new[] { EnemyHit10 });
+        var state = NewBattle(
+            catalog,
+            hand: new[] { "t_toss", "t_big", "t_strike" },
+            energy: 1,
+            enemies: new EnemySpec(100, "e_hit10"));
+
+        var search = Played(Plan(state, catalog));
+        var greedy = Played(PlanGreedy(state, catalog));
+
+        Assert.Equal("t_toss", greedy.First());
+        Assert.Equal(new[] { "t_big", "t_toss" }, search);
+    }
+
+    [Fact]
+    public void The_same_visible_state_always_gives_the_same_plan()
+    {
+        var catalog = Catalog(new[] { Strike, Guard }, new[] { EnemyHit10 });
+        var state = NewBattle(
+            catalog,
+            hand: new[] { "t_strike", "t_strike", "t_guard", "t_guard" },
+            enemies: new EnemySpec(100, "e_hit10"));
+
+        var first = PlanOnce(state, catalog);
+        var second = PlanOnce(state, catalog);
+
+        Assert.Equal(StepIds(first), StepIds(second));
+        Assert.Equal(first.Value, second.Value, precision: 12);
+        Assert.Equal(first.NodesUsed, second.NodesUsed);
+    }
+
+    // ------------------------------------------------------------------
+    // 計算量の上限と、貪欲法への切り替え
+    // ------------------------------------------------------------------
+
+    [Fact]
+    public void A_spent_node_budget_falls_back_to_the_greedy_order()
+    {
+        var catalog = Catalog(new[] { Strike, Guard }, new[] { EnemyHit10 });
+        var state = NewBattle(
+            catalog,
+            hand: new[] { "t_strike", "t_strike", "t_strike", "t_guard" },
+            enemies: new EnemySpec(100, "e_hit10"));
+        var tiny = CpuSearchLimits.Default with { MaxNodesPerTurn = 2, MaxMillisecondsPerCall = 0 };
+
+        var result = BattleCpuPlanningCoordinator.PlanUntilReady(state, QuietRng(), catalog, tiny);
+
+        Assert.Equal(new[] { "t_strike", "t_strike", "t_strike" }, Played(result));
+        Assert.All(result.Actions, action => Assert.DoesNotContain("search", action.DebugReason));
+        Assert.True(BattleParticipantAccess.TryGet(result.State, Hero, out var hero));
+        Assert.True(hero.IsReady);
+    }
+
+    [Fact]
+    public void Running_out_of_time_falls_back_to_the_greedy_order()
+    {
+        var catalog = Catalog(new[] { Strike, Guard }, new[] { EnemyHit10 });
+        var state = NewBattle(
+            catalog,
+            hand: new[] { "t_strike", "t_strike", "t_strike", "t_guard" },
+            enemies: new EnemySpec(100, "e_hit10"));
+        var session = new CpuPlanningSession(
+            CpuSearchLimits.Default with { MaxMillisecondsPerCall = 1 }, timeUpOverride: () => true);
+
+        var result = BattleCpuPlanningCoordinator.PlanUntilReady(state, QuietRng(), catalog, session);
+
+        Assert.Equal(new[] { "t_strike", "t_strike", "t_strike" }, Played(result));
+        Assert.All(result.Actions, action => Assert.DoesNotContain("search", action.DebugReason));
+    }
+
+    [Fact]
+    public void One_plan_never_makes_more_nodes_than_its_cap()
+    {
+        // 手札 10 枚（全部違うカード）。読み切れない広さでも、決めた数で止まる。
+        var cards = Enumerable.Range(0, 10)
+            .Select(index => Card($"t_card_{index}", index % 3, CardType.Attack, Hit(3 + index)))
+            .ToArray();
+        var catalog = Catalog(cards, new[] { EnemyHit10 });
+        var state = NewBattle(
+            catalog,
+            hand: cards.Select(card => card.Id).ToArray(),
+            energy: 6,
+            enemies: new EnemySpec(500, "e_hit10"));
+        var limits = CpuSearchLimits.Default with { MaxMillisecondsPerCall = 0, ThrowOnSearchError = true };
+
+        var plan = CpuTurnSearch.PlanAlly(state, Hero, catalog, limits, nodeBudget: int.MaxValue);
+
+        // 標本の読み直し（ランダムな効果がある時だけ）を除き、上限を超えない。ここにはランダムな効果は無い。
+        Assert.InRange(plan.NodesUsed, 1, limits.MaxNodesPerPlan);
+        Assert.NotEmpty(plan.Steps);
+        Assert.False(plan.Incomplete);
+    }
+
+    [Fact]
+    public void A_whole_turn_never_makes_more_nodes_than_the_per_turn_cap()
+    {
+        var cards = Enumerable.Range(0, 10)
+            .Select(index => Card($"t_card_{index}", index % 3, CardType.Attack, Hit(3 + index)))
+            .ToArray();
+        var catalog = Catalog(cards, new[] { EnemyHit10 });
+        var state = NewBattle(
+            catalog,
+            hand: cards.Select(card => card.Id).ToArray(),
+            energy: 6,
+            enemies: new EnemySpec(500, "e_hit10"));
+        var limits = CpuSearchLimits.Default with
+        {
+            MaxNodesPerPlan = 60, MaxNodesPerTurn = 150, MaxMillisecondsPerCall = 0, ThrowOnSearchError = true,
+        };
+
+        var result = BattleCpuPlanningCoordinator.PlanUntilReady(state, QuietRng(), catalog, limits);
+
+        Assert.True(BattleParticipantAccess.TryGet(result.State, Hero, out var hero));
+        Assert.True(hero.IsReady);
+        // 1 回の計画が上限の手前で始まって少しはみ出すことはあるが、次の計画は始めない。
+        Assert.InRange(hero.CpuSearchNodesThisTurn, 1, limits.MaxNodesPerTurn + limits.MaxNodesPerPlan);
+        Assert.NotEmpty(result.Actions);
+    }
+
+    // ------------------------------------------------------------------
+    // 味方も敵も同じ探索
+    // ------------------------------------------------------------------
+
+    [Fact]
+    public void An_enemy_with_more_cards_than_energy_plans_with_the_same_search()
+    {
+        // 敵は 3 枚引いてエナジー 2。手札の左から 2 枚（弱い攻撃と、意味の無いブロック）ではなく、強い攻撃を選ぶ。
+        var poke = Card("e_poke", 1, CardType.Attack, Hit(2, EffectScope.All));
+        var wall = Card("e_wall", 1, CardType.Skill, Block(1));
+        var slam = Card("e_slam", 1, CardType.Attack, Hit(9, EffectScope.All));
+        var catalog = Catalog(new[] { Strike }, new[] { poke, wall, slam });
+        var enemy = new EnemySpec(100, "e_poke", "e_wall", "e_slam") { Energy = 2 };
+
+        var searched = NewBattle(catalog, hand: new[] { "t_strike" }, enemies: enemy);
+        BattleState greedy;
+        using (CpuSearchLimits.Use(CpuSearchLimits.GreedyOnly))
+            greedy = NewBattle(catalog, hand: new[] { "t_strike" }, enemies: enemy);
+
+        static int[] Attacks(BattleState state) => state.Enemies[0].PlannedEffects
+            .Where(planned => planned.Effect.Action == "attack")
+            .Select(planned => planned.Effect.Amount)
+            .OrderBy(amount => amount)
+            .ToArray();
+
+        Assert.Equal(new[] { 2 }, Attacks(greedy));
+        Assert.Equal(new[] { 2, 9 }, Attacks(searched));
+    }
+}

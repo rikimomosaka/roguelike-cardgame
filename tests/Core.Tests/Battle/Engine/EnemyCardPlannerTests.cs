@@ -457,8 +457,9 @@ public class EnemyCardPlannerTests
     public void Sleep_discards_reserved_attacks_and_blocks_character_skills()
     {
         var catalog = StatCatalog(CardGoblin());
+        // エナジー 2 で使い切れる 2 枚だけにする（3 枚あると、探索はアタック 2 枚を選び、ブロックを予約しない）。
         var (planned, _) = EnemyCardPlanner.StartTurnAndPlan(
-            StateWithEnemyDeck("e_strike", "e_guard", "e_strike"), Rng(), catalog);
+            StateWithEnemyDeck("e_strike", "e_guard"), Rng(), catalog);
         var enemy = planned.Enemies[0];
         Assert.Contains(enemy.PlannedEffects, p => p.Effect.Action == "attack");
         var hero = planned.Allies[0] with { AttackSingle = AttackPool.Empty.Add(6), AttackAll = AttackPool.Empty.Add(4) };

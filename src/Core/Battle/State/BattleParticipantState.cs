@@ -61,6 +61,13 @@ public sealed record BattleParticipantState(
     public int CpuCardPlaysThisTurn { get; init; }
 
     /// <summary>
+    /// このターンに CPU の探索が作ったノードの数（2026-12-13〜）。計画し直すたびに足していき、
+    /// 上限（<see cref="RoguelikeCardGame.Core.Battle.Engine.CpuSearchLimits.MaxNodesPerTurn"/>）に達したら、
+    /// このターンの残りは貪欲法で決める。呼び出しをまたいで数えるので、計画のやり直しを重ねても上限を超えない。
+    /// </summary>
+    public int CpuSearchNodesThisTurn { get; init; }
+
+    /// <summary>
     /// Legal actions that existed when this CPU most recently became Ready.
     /// External changes reopen it only when they add a new key, so a CPU that
     /// stopped on a repeated state cannot be restarted by an unrelated command.

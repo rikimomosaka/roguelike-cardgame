@@ -14,7 +14,8 @@ namespace RoguelikeCardGame.Core.Battle.Engine;
 /// カード制御の敵のターン開始処理と行動計画。
 /// docs/proposed-enemy-card-ai-and-character-stats.md §2-2a:
 /// - 敵はターン開始時（プレイヤー行動前）に手札からカードを選んで使用する。
-/// - 選択は味方CPUと同じ <see cref="CpuCardPlayPolicy"/> の比較規則を共通利用する。
+/// - 選択は味方CPUと同じターン内探索（<see cref="CpuTurnSearch"/>。2026-12-13〜）を共通利用する。
+///   探索の上限を超えた時だけ、今までの <see cref="CpuCardPlayPolicy"/> の比較規則（貪欲法）で決める。
 /// - カード使用は <see cref="BattleEngine"/> の通常カード処理（コスト・コンボ・使用回数・カード移動・
 ///   手札系即時効果）を共通利用し、戦場効果は予測として <see cref="CombatActor.PlannedEffects"/> へ予約する。
 /// - 予約した戦場効果は敵の行動時（<see cref="EnemyAttackingResolver"/>）に実行する。
@@ -158,6 +159,11 @@ internal static class EnemyCardPlanner
     /// </summary>
     public static (BattleState State, IReadOnlyList<BattleEvent> Events) StartTurnAndPlan(
         BattleState state, IRng rng, DataCatalog catalog)
+        => StartTurnAndPlan(state, rng, catalog, CpuSearchLimits.Current);
+
+    /// <param name="limits">探索の上限（テストが小さい上限で貪欲法への切り替えを確かめる時に渡す）。</param>
+    internal static (BattleState State, IReadOnlyList<BattleEvent> Events) StartTurnAndPlan(
+        BattleState state, IRng rng, DataCatalog catalog, CpuSearchLimits limits)
     {
         var events = new List<BattleEvent>();
         if (state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending
@@ -172,6 +178,7 @@ internal static class EnemyCardPlanner
         if (result.EnemyParticipants.IsDefaultOrEmpty)
             return (result, events);
         var actions = ImmutableArray.CreateBuilder<CpuCommittedAction>();
+        var session = new CpuPlanningSession(limits);
 
         var enemyIds = result.Enemies
             .OrderBy(actor => actor.SlotIndex)
@@ -187,7 +194,7 @@ internal static class EnemyCardPlanner
                 continue;
 
             result = StartTurn(result, participant, actor, def, rng, catalog, events);
-            result = Plan(result, enemyId, def, rng, catalog, events, actions);
+            result = Plan(result, enemyId, def, rng, catalog, session, events, actions);
             if (result.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
                 break;
         }
@@ -246,58 +253,127 @@ internal static class EnemyCardPlanner
         });
     }
 
+    /// <summary>
+    /// 敵 1 体が手札の 1 枚を使う（＝計画する。戦場効果は予約だけ）。本番の計画も、探索の中の試し打ちも、ここを通る。
+    /// 敵参加者を root へ投影してエンジンの通常のカード処理に掛け、終わったら root を元へ戻す。
+    /// </summary>
+    internal static (BattleState State, IReadOnlyList<BattleEvent> Events) ApplyCard(
+        BattleState state, string enemyId, int handIndex, IRng rng, DataCatalog catalog)
+    {
+        if (!TryGetParticipant(state, enemyId, out var participant))
+            throw new InvalidOperationException(
+                $"Enemy '{enemyId}' has no card participant.");
+        var savedRoot = BattleParticipantAccess.CaptureRootResources(
+            state, BattleParticipantAccess.GetPrimary(state));
+        var projected = BattleParticipantAccess.ProjectDetachedToRoot(state, participant);
+        var (afterPlay, playEvents) = BattleEngine.PlanEnemyCard(
+            projected, enemyId, handIndex, rng, catalog);
+        var updated = BattleParticipantAccess.CaptureRootResources(afterPlay, participant)
+            with { CpuCardPlaysThisTurn = participant.CpuCardPlaysThisTurn + 1 };
+        var result = BattleParticipantAccess.RestoreRoot(afterPlay, savedRoot);
+        return (ReplaceParticipant(result, updated), playEvents);
+    }
+
     private static BattleState Plan(
         BattleState state,
         string enemyId,
         EnemyDefinition def,
         IRng rng,
         DataCatalog catalog,
+        CpuPlanningSession session,
         List<BattleEvent> events,
         ImmutableArray<CpuCommittedAction>.Builder actions)
     {
         var result = state;
+        CpuTurnPlan? plan = null;
+        int planStep = 0;
+        // この敵がこのターンに使ったノードの数（敵の計画はターンに 1 回なので、状態には残さない）。
+        int searchNodes = 0;
+        // 探索の上限を超えたら、この敵のこのターンの残りは貪欲法で決める。
+        bool greedy = !session.Limits.SearchEnabled;
         for (int plays = 0; plays < MaxPlaysPerEnemy; plays++)
         {
             var actor = FindEnemy(result, enemyId);
             if (actor is null || !actor.IsAlive) break;
             if (!TryGetParticipant(result, enemyId, out var participant)) break;
 
-            var savedRoot = BattleParticipantAccess.CaptureRootResources(
-                result, BattleParticipantAccess.GetPrimary(result));
             var projected = BattleParticipantAccess.ProjectDetachedToRoot(result, participant);
-            var decision = CpuCardPlayPolicy.ChooseNextForEnemy(
-                projected, participant, actor, def, catalog);
-            if (decision is null) break;
+
+            // ---- 次の 1 枚を決める ----
+            int handIndex = -1;
+            string debugReason = string.Empty;
+            CpuPlannedStep? step = null;
+            for (int attempt = 0; attempt < 2 && !greedy && handIndex < 0; attempt++)
+            {
+                if (plan is null || (planStep >= plan.Steps.Length && plan.MayContinue))
+                {
+                    plan = RunSearch(
+                        result, enemyId, def, catalog, session, ref searchNodes, out var fallbackReason);
+                    planStep = 0;
+                    if (plan is null)
+                    {
+                        greedy = true;
+                        if (fallbackReason is { } reason)
+                            CpuSearchStatistics.Current?.RecordFallback(reason);
+                        break;
+                    }
+                }
+                if (planStep >= plan.Steps.Length)
+                    break;
+                var candidate = plan.Steps[planStep];
+                handIndex = IndexOfCard(participant.Hand, candidate.CardInstanceId);
+                if (handIndex < 0)
+                {
+                    // 計画したカードが手札に無い（ランダムな効果で動いた）: 今の状態から計画し直す。
+                    plan = null;
+                    continue;
+                }
+                step = candidate;
+                debugReason = $"search; value={plan.Value:0.#}; step={planStep + 1}/{plan.Steps.Length}";
+            }
+            if (greedy)
+            {
+                var decision = CpuCardPlayPolicy.ChooseNextForEnemy(
+                    projected, participant, actor, def, catalog);
+                if (decision is null) break;
+                handIndex = decision.HandIndex;
+                debugReason = decision.DebugReason;
+            }
+            if (handIndex < 0) break;
 
             var stateBefore = result;
-            var cardSnapshot = projected.Hand[decision.HandIndex];
+            var cardSnapshot = projected.Hand[handIndex];
             catalog.TryGetCard(cardSnapshot.CardDefinitionId, out var cardDefinition);
             var costBreakdown = cardDefinition is null
                 ? null
                 : BattleCardCostCalculator.EvaluateForHand(
                     projected, cardSnapshot, cardDefinition, actor);
-            int usesBefore = projected.CardUsesThisTurn.GetValueOrDefault(decision.CardDefinitionId);
+            int usesBefore = projected.CardUsesThisTurn.GetValueOrDefault(cardSnapshot.CardDefinitionId);
 
-            var (afterPlay, playEvents) = BattleEngine.PlanEnemyCard(
-                projected, enemyId, decision.HandIndex, rng, catalog);
+            var (afterCard, playEvents) = ApplyCard(result, enemyId, handIndex, rng, catalog);
+            result = afterCard;
             foreach (var ev in playEvents)
                 events.Add(ev with { Order = events.Count });
+            CpuSearchStatistics.Current?.RecordAction(decidedBySearch: step is not null);
 
-            var updated = BattleParticipantAccess.CaptureRootResources(afterPlay, participant)
-                with { CpuCardPlaysThisTurn = participant.CpuCardPlaysThisTurn + 1 };
-            result = BattleParticipantAccess.RestoreRoot(afterPlay, savedRoot);
-            result = ReplaceParticipant(result, updated);
+            if (step is not null)
+            {
+                planStep++;
+                // 引いた・ランダムな効果が出た・読みと違う結果になった時は、今の手札から計画し直す。
+                if (CpuPlanningSession.NeedsReplan(stateBefore, result, step, enemyId, isEnemy: true))
+                    plan = null;
+            }
 
             var actorAfter = FindEnemy(result, enemyId) ?? actor;
             actions.Add(new CpuCommittedAction(
                 participant.ParticipantId,
                 enemyId,
-                decision.CardInstanceId,
-                decision.CardDefinitionId,
-                decision.PayableCost,
+                cardSnapshot.InstanceId,
+                cardSnapshot.CardDefinitionId,
+                costBreakdown?.PayableCost ?? 0,
                 TargetEnemyIndex: null,
                 TargetAllyIndex: null,
-                decision.DebugReason,
+                debugReason,
                 playEvents.ToImmutableArray())
             {
                 Turn = stateBefore.Turn,
@@ -323,6 +399,68 @@ internal static class EnemyCardPlanner
             });
         }
         return result;
+    }
+
+    /// <summary>
+    /// この敵の、このターンの残りの計画を探索で作る。使ったノードの数は searchNodes に足す。
+    /// 探索を使えない時（上限を超えた・時間切れ・1 手目を読み切れなかった・想定外の例外）は null（＝貪欲法で決める）。
+    /// </summary>
+    private static CpuTurnPlan? RunSearch(
+        BattleState state,
+        string enemyId,
+        EnemyDefinition def,
+        DataCatalog catalog,
+        CpuPlanningSession session,
+        ref int searchNodes,
+        out CpuSearchFallbackReason? fallbackReason)
+    {
+        fallbackReason = null;
+        var limits = session.Limits;
+        if (!limits.SearchEnabled)
+            return null;
+        if (session.TimeUp || searchNodes >= limits.MaxNodesPerTurn)
+        {
+            fallbackReason = session.TimeUp
+                ? CpuSearchFallbackReason.TimeUp
+                : CpuSearchFallbackReason.TurnNodeBudget;
+            return null;
+        }
+
+        int budget = limits.MaxNodesPerTurn - searchNodes;
+        CpuTurnPlan plan;
+        try
+        {
+            plan = CpuTurnSearch.PlanEnemy(
+                state, enemyId, def, catalog, limits, budget, session.TimeUpCheck);
+        }
+        catch (Exception) when (!limits.ThrowOnSearchError)
+        {
+            fallbackReason = CpuSearchFallbackReason.SearchError;
+            return null;
+        }
+
+        CpuSearchStatistics.Current?.RecordPlan(isEnemy: true, plan);
+        searchNodes += plan.NodesUsed;
+        if (plan.Incomplete || session.TimeUp)
+        {
+            fallbackReason = session.TimeUp
+                ? CpuSearchFallbackReason.TimeUp
+                : budget < limits.MaxNodesPerPlan
+                    ? CpuSearchFallbackReason.TurnNodeBudget
+                    : CpuSearchFallbackReason.PlanIncomplete;
+            return null;
+        }
+        return plan;
+    }
+
+    private static int IndexOfCard(ImmutableArray<BattleCardInstance> hand, string instanceId)
+    {
+        for (int i = 0; i < hand.Length; i++)
+        {
+            if (string.Equals(hand[i].InstanceId, instanceId, StringComparison.Ordinal))
+                return i;
+        }
+        return -1;
     }
 
     /// <summary>

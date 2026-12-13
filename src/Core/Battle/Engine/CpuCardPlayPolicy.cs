@@ -178,7 +178,7 @@ public static class CpuCardPlayPolicy
             allyTarget: null);
     }
 
-    private static Dictionary<string, int> BuildPriorities(
+    internal static Dictionary<string, int> BuildPriorities(
         IReadOnlyList<UnitDeckEntry> deck) =>
         deck
             .GroupBy(entry => entry.CardId, StringComparer.Ordinal)
@@ -316,7 +316,52 @@ public static class CpuCardPlayPolicy
             .FirstOrDefault();
     }
 
-    private static bool WouldDefeat(
+    /// <summary>
+    /// 敵 1 体を狙うカードの対象の候補（生きている敵の番号）を、貪欲法が選ぶ順に並べる（2026-12-13〜。探索が候補を広げる順に使う）。
+    /// 単体アタックがあれば「倒せる → HP が少ない → 前の枠」、無ければ番号の順。先頭は <see cref="SelectEnemyTargetIndex"/> と同じ。
+    /// </summary>
+    internal static List<int> EnemyTargetsByPreference(
+        BattleState state,
+        CombatActor actor,
+        CardDefinition definition,
+        bool upgraded)
+    {
+        var effects = upgraded && definition.UpgradedEffects is not null
+            ? definition.UpgradedEffects
+            : definition.Effects;
+        var singleAttacks = effects
+            .Where(effect => effect.Action == "attack"
+                && effect.Scope == EffectScope.Single)
+            .ToArray();
+        var living = state.Enemies
+            .Select((enemy, index) => (Enemy: enemy, Index: index))
+            .Where(candidate => candidate.Enemy.IsAlive);
+        if (singleAttacks.Length == 0)
+            return living.Select(candidate => candidate.Index).ToList();
+
+        return living
+            .Select(candidate => new
+            {
+                candidate.Enemy,
+                candidate.Index,
+                Defeated = WouldDefeat(actor, candidate.Enemy, singleAttacks),
+            })
+            .OrderByDescending(candidate => candidate.Defeated)
+            .ThenBy(candidate => candidate.Enemy.CurrentHp)
+            .ThenBy(candidate => candidate.Enemy.SlotIndex)
+            .ThenBy(candidate => candidate.Index)
+            .Select(candidate => candidate.Index)
+            .ToList();
+    }
+
+    internal static bool WouldDefeat(
+        CombatActor actor,
+        CombatActor target,
+        IReadOnlyList<CardEffect> singleAttacks)
+        => !AfterSingleAttacks(actor, target, singleAttacks).IsAlive;
+
+    /// <summary>単体アタックの効果を順に当てた後の対象（ブロック・状態異常を入れた見積もり。倒れたら、そこで止める）。</summary>
+    internal static CombatActor AfterSingleAttacks(
         CombatActor actor,
         CombatActor target,
         IReadOnlyList<CardEffect> singleAttacks)
@@ -334,10 +379,10 @@ public static class CpuCardPlayPolicy
             (simulated, _, _) = DealDamageHelper.Apply(
                 actor, simulated, amount, "cpu-target-preview", 0);
             if (!simulated.IsAlive)
-                return true;
+                break;
         }
 
-        return false;
+        return simulated;
     }
 
     private static int? IndexOfActor(

@@ -43,6 +43,17 @@ public static partial class BattleEngine
         BattleState state, string participantId,
         ImmutableArray<string> selectedInstanceIds,
         IRng rng, DataCatalog catalog)
+        => ResolveCardChoiceCore(
+            state, participantId, selectedInstanceIds, rng, catalog, stopBeforeTurnStart: false);
+
+    /// <param name="stopBeforeTurnStart">
+    /// CPU の探索用の先読みだけが true にする: この選択でターンの解決が再開した時に、次のターンの開始の手前で止める。
+    /// </param>
+    private static (BattleState, IReadOnlyList<BattleEvent>) ResolveCardChoiceCore(
+        BattleState state, string participantId,
+        ImmutableArray<string> selectedInstanceIds,
+        IRng rng, DataCatalog catalog,
+        bool stopBeforeTurnStart)
     {
         if (!BattleParticipantAccess.TryGet(state, participantId, out var participant))
             throw new InvalidOperationException(
@@ -58,7 +69,7 @@ public static partial class BattleEngine
         var committed = BattleParticipantAccess.CommitRootToParticipant(
             processed, participantId);
         (committed, events) = ContinueAfterEffectChoice(
-            committed, pendingBefore, events, rng, catalog);
+            committed, pendingBefore, events, rng, catalog, stopBeforeTurnStart);
         (committed, events) = ApplyOutcomeAfterPlanningCommand(
             committed, events);
         return (IncrementActionRevision(committed), events);
@@ -216,7 +227,8 @@ public static partial class BattleEngine
             PendingCardPlay? pendingBefore,
             IReadOnlyList<BattleEvent> priorEvents,
             IRng rng,
-            DataCatalog catalog)
+            DataCatalog catalog,
+            bool stopBeforeTurnStart = false)
     {
         var s = state;
         var events = priorEvents.ToList();
@@ -286,7 +298,7 @@ public static partial class BattleEngine
 
         if (!HasAnyPendingChoice(s) && s.PendingTurnResolution is not null)
         {
-            var resumed = ResumeQueuedTurnAfterChoice(s, rng, catalog);
+            var resumed = ResumeQueuedTurnAfterChoice(s, rng, catalog, stopBeforeTurnStart);
             s = resumed.State;
             foreach (var battleEvent in resumed.Events)
                 events.Add(battleEvent with { Order = order++ });
