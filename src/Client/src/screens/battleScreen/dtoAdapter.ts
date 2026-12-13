@@ -118,6 +118,7 @@ type CharacterCatalogs = {
 
 /** 参加者（味方・敵）から分かる、ターンごとの資源と操作者。 */
 export type ActorResources = {
+  handCount?: number
   energy?: number
   energyPerTurn?: number
   drawPerTurn?: number
@@ -229,6 +230,7 @@ export function toCharacterDemo(
       attack: actor.attackPower,
       defense: actor.defensePower,
       drawPerTurn: resources?.drawPerTurn,
+      handCount: resources?.handCount,
       energy: resources?.energy,
       energyPerTurn: resources?.energyPerTurn,
     },

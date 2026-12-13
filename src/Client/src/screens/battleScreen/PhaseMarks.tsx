@@ -13,18 +13,22 @@ const PHASE_INFO: Readonly<Record<ActorPhaseDemo, { name: string; effect: string
 /** 能力値の数字（黄色の数字。分からない値は「—」）。 */
 const statText = (value: number | undefined) => typeof value === 'number' ? `[N:${value}]` : '—'
 
-/** ツールチップに出す能力値の行（HP は上限、エナジーはターン開始時に回復する数）。 */
+/** 現在値があれば、HPとターンごとの補充量に加えて表示する。 */
 // eslint-disable-next-line react-refresh/only-export-components
 export function actorStatLines(char: {
   hpMax: number
-  stats?: { attack?: number; defense?: number; drawPerTurn?: number; energyPerTurn?: number }
+  hpCur?: number
+  stats?: { attack?: number; defense?: number; drawPerTurn?: number; energyPerTurn?: number; handCount?: number; energy?: number }
 }): string[] {
   const stats = char.stats ?? {}
-  const lines = [`HP ${statText(char.hpMax)}`]
+  const hp = char.hpCur === undefined ? '' : `${statText(char.hpCur)} / `
+  const lines = [`HP ${hp}${statText(char.hpMax)}`]
   if (stats.attack !== undefined || stats.defense !== undefined)
     lines.push(`攻撃力 ${statText(stats.attack)} / 守備力 ${statText(stats.defense)}`)
   if (stats.drawPerTurn !== undefined || stats.energyPerTurn !== undefined)
     lines.push(`ドロー ${statText(stats.drawPerTurn)} / エナジー ${statText(stats.energyPerTurn)}`)
+  if (stats.handCount !== undefined)
+    lines.push(`手札 ${statText(stats.handCount)} 枚 / 残りエナジー ${statText(stats.energy)}`)
   return lines
 }
 
@@ -39,7 +43,10 @@ export function slotTooltipContent(char: {
   charName?: string
   controllerLabel?: string
   hpMax: number
+  hpCur?: number
   stats?: {
+    handCount?: number
+    energy?: number
     attack?: number
     defense?: number
     drawPerTurn?: number

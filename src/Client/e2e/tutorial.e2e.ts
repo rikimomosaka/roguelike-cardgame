@@ -63,7 +63,12 @@ test('the tutorial can be played from the first line to the end, including the p
   let started = false
   const deadline = Date.now() + 270_000
   while (Date.now() < deadline) {
-    if (await band.isVisible()) {
+    const guide = page.getByRole('region', { name: '冒険の手引き' })
+    if (await guide.isVisible()) {
+      const tsukasa = guide.getByRole('button', { name: /歌言つかさ/ })
+      if (await tsukasa.isVisible()) await tsukasa.click()
+      await guide.getByRole('button', { name: /^(マップへ|戦闘へ|練習を終える)$/ }).click()
+    } else if (await band.isVisible()) {
       started = true
       const text = (await band.innerText()).trim()
       // 指示以外の操作への一言（帯の文が一時的に替わる）は、台本の帯ではないので何もしない。

@@ -399,6 +399,7 @@ export type CharacterDemo = {
 
 /** キャラにカーソルを合わせた時に見せる、現在の能力値。 */
 export type ActorCurrentStats = {
+  handCount?: number
   attack?: number
   defense?: number
   drawPerTurn?: number
@@ -6816,6 +6817,7 @@ function BattleScreenInner({
               participant?.characterId ?? snapshot.run.characterId,
               participant
                 ? {
+                    handCount: participant.hand.length,
                     energy: participant.energy,
                     energyPerTurn: participant.energyPerTurn,
                     drawPerTurn: participant.drawPerTurn,
@@ -6846,6 +6848,7 @@ function BattleScreenInner({
               undefined,
               enemyParticipant
                 ? {
+                    handCount: enemyParticipant.handCount,
                     energy: enemyParticipant.energy,
                     energyPerTurn: enemyParticipant.energyPerTurn,
                     drawPerTurn: enemyParticipant.drawPerTurn,

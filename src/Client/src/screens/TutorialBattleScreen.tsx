@@ -22,6 +22,7 @@ import {
 } from '../dialogue/scripts/tutorialBattle'
 import { BattleScreen } from './BattleScreen'
 import type { BattleTutorialControl, TutorialBattleAction } from './battleScreen/tutorialControl'
+import { TutorialGuide } from './tutorial/TutorialGuide'
 import { focusSelector } from './tutorial/tutorialFocus'
 import { standingImage } from '../presentation/assets'
 import './TutorialBattleScreen.css'
@@ -38,7 +39,7 @@ const REACTION_MS = 2600
 /** 始めた時、背景が暗がりから浮かび上がってからつかさが登場するまで（ms。CSS の tutorial-backdrop-in と合わせる）。 */
 const BACKDROP_FADE_MS = 1100
 /** 戦闘画面の上に開く一覧などのウインドウ（会話の層は除く）。開いている間は帯と注目表示を隠す。 */
-const LIST_WINDOW_SELECTOR = '[role="dialog"]:not(.dlg)'
+const LIST_WINDOW_SELECTOR = '[role="dialog"]:not(.dlg), .tutorial-battle .battle-replay'
 const sleep = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms))
 
 type Props = {
@@ -71,6 +72,8 @@ class TutorialAborted extends Error {}
 export function TutorialBattleScreen({ accountId, onExit }: Props) {
   const dialogue = useDialogue()
   const [snapshot, setSnapshot] = useState<RunSnapshotDto | null>(null)
+  const [guide, setGuide] = useState<{ rewards: boolean; next: () => void } | null>(null)
+  const [reviewRows, setReviewRows] = useState<TutorialRow[] | null>(null)
   const [battleShown, setBattleShown] = useState(false)
   const [focus, setFocus] = useState<{ selector: string; mode: 'talk' | 'wait' } | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -142,6 +145,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       if (matches(waiting.wait, action)) {
         if (preview) return true
         waiting.acted = true
+        setReviewRows(null)
         waiting.revision = lastIdleRef.current?.actionRevision ?? -1
         if (reactionTimerRef.current !== null) window.clearTimeout(reactionTimerRef.current)
         setBand(null)
@@ -214,9 +218,31 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       setFocus(selector ? { selector, mode: 'wait' } : null)
     }), [setBand])
 
+  // 復習では直前の説明だけを流す。カードの使用や待っている操作は進めない。
+  async function review() {
+    const waiting = waitingRef.current
+    if (!reviewRows || !waiting || waiting.acted) return
+    waitingRef.current = null
+    if (reactionTimerRef.current !== null) window.clearTimeout(reactionTimerRef.current)
+    setBand(null)
+    try {
+      await talk(reviewRows)
+      waitingRef.current = waiting
+      setBand(waiting.band)
+      const selector = focusSelector(reviewRows[reviewRows.length - 1].focus)
+      setFocus(selector ? { selector, mode: 'wait' } : null)
+    } catch (e) {
+      if (e instanceof TutorialAborted) void exit()
+      else setError((e as Error).message)
+    }
+  }
+
   // 台本の進行。
   useEffect(() => {
     let cancelled = false
+    const showGuide = (rewards: boolean) => new Promise<void>(resolve => {
+      setGuide({ rewards, next: () => { setGuide(null); resolve() } })
+    })
     const run = async () => {
       // 登場の演出で出す立ち絵（きれいな絵は大きい）を、背景が出ている間に読み込んでおく。
       for (const expression of new Set(TUTORIAL_BATTLE_ROWS.map(row => row.expression))) {
@@ -229,7 +255,11 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       // 背景が暗がりから浮かび上がるのを待ってから、つかさが光と一緒に登場する。
       await sleep(BACKDROP_FADE_MS)
       if (cancelled) return
-      await talk(tutorialRows('0-1', '0-4'), { entrance: true })
+      await talk(tutorialRows('0-1', '0-3'), { entrance: true })
+      if (cancelled) return
+      await showGuide(false)
+      if (cancelled) return
+      await talk(tutorialRows('0-4', '0-4'))
       // 画面転換: シャッターを閉じ、裏で戦闘画面に切り替えてから開く。
       setInputBlocked(true)
       setShutter('closing')
@@ -246,6 +276,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
         await talk(segment.rows)
         if (!segment.wait || !segment.band) continue
         const last = segment.rows[segment.rows.length - 1]
+        setReviewRows(segment.rows)
         const before = await awaitAction(last.id, segment.wait, segment.band, last.focus)
         waitingRef.current = null
         // 操作の処理と演出が終わるまで待つ（最後の READY は決着で終わる）。
@@ -254,9 +285,15 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
           outcomeRef.current!.promise,
         ])
       }
-      await outcomeRef.current!.promise
+      const outcome = await outcomeRef.current!.promise
       if (cancelled) return
-      await talk(tutorialRows('4-1', '4-5'))
+      if (outcome !== 'Victory') return exit()
+      await talk(tutorialRows('4-1', '4-2a'))
+      if (cancelled) return
+      setBattleShown(false)
+      await showGuide(true)
+      if (cancelled) return
+      await talk(tutorialRows('4-3', '4-5'))
       await exit(true)
     }
     run().catch(e => {
@@ -297,6 +334,12 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
         </CardArtHeroProvider>
       ) : (
         <div className="tutorial-battle__backdrop" aria-hidden="true" />
+      )}
+      {guide && (
+        <TutorialGuide rewards={guide.rewards} onContinue={guide.next} onExit={() => void exit()} />
+      )}
+      {reviewRows && focus?.mode === 'wait' && !listWindowOpen && (
+        <button type="button" className="lesson-review" onClick={review}>説明を見直す・スキップ</button>
       )}
       {inputBlocked && <div className="tutorial-battle__blocker" aria-hidden="true" data-testid="tutorial-blocker" />}
       {shutter && <BattleStartShutter phase={shutter} />}

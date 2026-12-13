@@ -15,6 +15,8 @@ const CARD_IDS: Record<string, string> = {
 const FOCUS_SELECTORS: Record<string, string> = {
   // 敵の体と、頭の上の行動予告をまとめて囲む。
   敵: '.battle__side--enemy .battle__slot[data-occupied="1"], .battle__side--enemy .intents',
+  レリック: '.topbar__relics .topbar__relic',
+  敵の行動ボタン: '.battle__side--enemy .status-replay-button',
   敵の行動予告: '.battle__side--enemy .intents',
   '自分の HP': '.battle__side--player .status-hp',
   エナジー: '.energy',

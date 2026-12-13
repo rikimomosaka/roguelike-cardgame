@@ -97,3 +97,102 @@
     filter: brightness(1.25) drop-shadow(0 0 4px #fff3d0) drop-shadow(0 0 14px rgba(255, 214, 120, 1)) drop-shadow(0 0 26px rgba(255, 190, 80, .7));
   }
 }
+
+/* 冒険の手引き。既存の舞台と同じ座標で配置し、短辺が狭くても本文は送れるようにする。 */
+.lesson {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse, #31190880, #0e0602e8);
+  color: #fff0d4;
+  font: clamp(20px, calc(var(--stage-vh) * 2.8), 28px)/1.5 var(--font-body);
+}
+.lesson__frame {
+  width: min(1040px, 94%);
+  max-height: 94%;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 26px 44px;
+  text-align: center;
+  border: 3px double #ffda8b;
+  background: repeating-linear-gradient(177deg, transparent 0 6px, #1407011a 7px 8px),
+              linear-gradient(#522d17, #291408 30%, #1c0e07 76%, #40200f);
+  box-shadow: inset 0 0 0 5px #201005, inset 0 0 0 6px #ac713c, 0 14px 48px #000b;
+}
+.lesson__frame > header, .lesson__frame > footer, .lesson__heroes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.lesson__frame > header { color: #dfbd91; font-size: 17px; letter-spacing: 2px; }
+.lesson__frame > header span[aria-current] { color: #ffde87; border-bottom: 2px solid; }
+.lesson h1 { font: bold 32px/1.35 var(--font-body); color: #ffe099; margin: 12px 0; }
+.lesson__frame > p, .lesson__rewards > p { margin: 12px 0; }
+.lesson__note b, .lesson__rewards b { color: #ffdb8f; margin-right: 18px; }
+:where(.lesson__frame > :is(footer, .lesson__heroes, .lesson__tiles, .lesson__rewards)) > button, .lesson-review {
+  cursor: pointer;
+  padding: 8px 24px;
+  min-height: 48px;
+  font: inherit;
+  border: 1px solid #bc8648;
+  background: linear-gradient(#5a321b, #2d160b);
+  box-shadow: inset 0 0 0 2px #1c0c05, inset 0 0 0 3px #906036;
+  color: #fff3da;
+}
+:where(.lesson__frame > :is(footer, .lesson__heroes, .lesson__tiles, .lesson__rewards)) > button:is(:hover, :focus-visible, [aria-pressed="true"]), .lesson-review:is(:hover, :focus-visible) {
+  outline: 2px solid #ffe296;
+  outline-offset: 2px;
+  color: #ffe296;
+  background: linear-gradient(#885227, #482512);
+}
+.lesson__frame > footer { border-top: 1px solid #9d693c; padding-top: 16px; margin-top: 18px; }
+.lesson__frame > footer button:first-of-type { margin-right: auto; }
+.lesson__frame > footer .lesson__next { min-width: 185px; background: linear-gradient(#a33e21, #681911); }
+.lesson__heroes, .lesson__tiles { margin: 20px 0; }
+.lesson__frame > footer button:disabled { opacity: .55; cursor: default; outline: none; }
+.lesson__heroes { align-items: stretch; }
+.lesson__heroes small { display: block; color: #ffe296; }
+.lesson__heroes button {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 6px;
+  font-size: 22px;
+  background: radial-gradient(ellipse at 50% 35%, #795831, #180c06 78%);
+}
+.lesson__heroes img { display: block; height: 150px; width: 100%; object-fit: contain; margin-bottom: 4px; }
+.lesson__tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.lesson__tiles button, .lesson__rewards button {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+.lesson__tiles img { width: 42px; height: 42px; image-rendering: pixelated; }
+.lesson__rewards svg { width: 32px; height: 32px; color: #ffdb8f; }
+.lesson .lesson__note, .lesson__rewards {
+  padding: 12px;
+  background: #130803ba;
+  border-block: 1px solid #bd884e;
+}
+.lesson__rewards { padding: 18px 24px; }
+.lesson__rewards p { text-align: left; }
+.lesson-review {
+  position: absolute;
+  top: 134px;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 17px/1.3 var(--font-body);
+  z-index: 8800;
+}
+.tutorial-battle:has(.battle-replay, .potion-aim) .lesson-review { display: none; }
+html:not([data-motion="full"]) .tutorial-battle__backdrop,
+html:not([data-motion="full"]) .tutorial-battle [data-tutorial-pulse],
+html:not([data-motion="full"]) .tutorial-battle [data-tutorial-pulse]::after {
+  animation: none;
+}
