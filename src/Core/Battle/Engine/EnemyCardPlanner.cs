@@ -350,7 +350,23 @@ internal static class EnemyCardPlanner
                     projected, cardSnapshot, cardDefinition, actor);
             int usesBefore = projected.CardUsesThisTurn.GetValueOrDefault(cardSnapshot.CardDefinitionId);
 
-            var (afterCard, playEvents) = ApplyCard(result, enemyId, handIndex, rng, catalog);
+            BattleState afterCard;
+            IReadOnlyList<BattleEvent> playEvents;
+            try
+            {
+                (afterCard, playEvents) = ApplyCard(result, enemyId, handIndex, rng, catalog);
+            }
+            catch (InvalidOperationException) when (step is not null && !session.Limits.ThrowOnSearchError)
+            {
+                // 探索が選んだ手を本番のエンジンが受け付けなかった（探索の不具合）。戦闘は止めず、
+                // この敵のこのターンの残りは貪欲法で決める。状態は何も変わっていないので、同じ所からやり直す
+                // （貪欲法が選んだ手は step が無いので、ここへは 1 回しか来ない）。
+                greedy = true;
+                plan = null;
+                CpuSearchStatistics.Current?.RecordFallback(CpuSearchFallbackReason.StepRejected);
+                plays--;
+                continue;
+            }
             result = afterCard;
             foreach (var ev in playEvents)
                 events.Add(ev with { Order = events.Count });

@@ -340,6 +340,78 @@ public class CpuTurnSearchFoundationTests
         Assert.All(result.Actions, action => Assert.DoesNotContain("search", action.DebugReason));
     }
 
+    /// <summary>同じ個体 ID のカード 2 枚（起きてはいけない状態）。1 枚目はエナジーが足りず、2 枚目は使える。</summary>
+    private static ImmutableArray<BattleCardInstance> TwoCardsSharingAnId(string unplayableId, string playableId) =>
+        ImmutableArray.Create(
+            new BattleCardInstance("dup", unplayableId, false, null),
+            new BattleCardInstance("dup", playableId, false, null));
+
+    [Fact]
+    public void A_step_the_engine_rejects_falls_back_to_the_greedy_order_instead_of_stopping_the_battle()
+    {
+        // 探索が選んだ手を本番のエンジンが断る場面を作る: 探索は 2 枚目（使える方）を選ぶが、
+        // 本番は個体 ID で手札を探すので、1 枚目（エナジーが足りない方）を使おうとして断られる。
+        var clumsy = Card("t_clumsy", 3, CardType.Attack, Hit(1));
+        var catalog = Catalog(new[] { Strike, clumsy }, new[] { EnemyHit10 });
+        var state = NewBattle(
+            catalog, hand: new[] { "t_clumsy", "t_strike" }, energy: 1, enemies: new EnemySpec(100, "e_hit10"));
+        Assert.True(BattleParticipantAccess.TryGet(state, Hero, out var hero));
+        state = BattleParticipantAccess.Replace(
+            state, hero with { Hand = TwoCardsSharingAnId("t_clumsy", "t_strike") });
+        var production = CpuSearchLimits.Default with { MaxMillisecondsPerCall = 0 };
+        Assert.False(production.ThrowOnSearchError);
+
+        // この場面が本当に「断られる」場面であること（握りつぶさない設定なら、そのまま投げる）。
+        Assert.Throws<InvalidOperationException>(() => BattleCpuPlanningCoordinator.PlanUntilReady(
+            state, QuietRng(), catalog, production with { ThrowOnSearchError = true }));
+
+        var statistics = new CpuSearchStatistics();
+        BattleCpuPlanningResult result;
+        using (CpuSearchStatistics.Collect(statistics))
+            result = BattleCpuPlanningCoordinator.PlanUntilReady(state, QuietRng(), catalog, production);
+
+        // 戦闘は止まらず、貪欲法が使える方を使う。
+        Assert.Equal(new[] { "t_strike" }, Played(result));
+        Assert.Equal(1, statistics.Fallbacks(CpuSearchFallbackReason.StepRejected));
+        Assert.True(BattleParticipantAccess.TryGet(result.State, Hero, out var after));
+        Assert.True(after.IsReady);
+    }
+
+    [Fact]
+    public void An_enemy_step_the_engine_rejects_falls_back_to_the_greedy_order_instead_of_stopping_the_battle()
+    {
+        // 敵も同じ: 引いた 2 枚が同じ個体 ID で、1 枚目（2 コスト）はエナジー 1 では使えない。
+        var heavy = Card("e_heavy", 2, CardType.Attack, Hit(30, EffectScope.All));
+        var slam = Card("e_slam", 1, CardType.Attack, Hit(9, EffectScope.All));
+        var catalog = Catalog(new[] { Strike }, new[] { heavy, slam });
+        var state = NewBattle(catalog, hand: new[] { "t_strike" }, enemies: new EnemySpec(100, "e_slam"));
+        var enemy = state.EnemyParticipants[0] with
+        {
+            Hand = ImmutableArray<BattleCardInstance>.Empty,
+            DiscardPile = ImmutableArray<BattleCardInstance>.Empty,
+            DrawPile = TwoCardsSharingAnId("e_heavy", "e_slam"),
+            EnergyPerTurn = 1,
+            DrawPerTurn = 2,
+        };
+        state = state with { EnemyParticipants = state.EnemyParticipants.SetItem(0, enemy) };
+        var production = CpuSearchLimits.Default with { MaxMillisecondsPerCall = 0 };
+
+        Assert.Throws<InvalidOperationException>(() => EnemyCardPlanner.StartTurnAndPlan(
+            state, QuietRng(), catalog, production with { ThrowOnSearchError = true }));
+
+        var statistics = new CpuSearchStatistics();
+        BattleState planned;
+        using (CpuSearchStatistics.Collect(statistics))
+            planned = EnemyCardPlanner.StartTurnAndPlan(state, QuietRng(), catalog, production).State;
+
+        var attacks = planned.Enemies[0].PlannedEffects
+            .Where(effect => effect.Effect.Action == "attack")
+            .Select(effect => effect.Effect.Amount)
+            .ToArray();
+        Assert.Equal(new[] { 9 }, attacks);
+        Assert.Equal(1, statistics.Fallbacks(CpuSearchFallbackReason.StepRejected));
+    }
+
     [Fact]
     public void One_plan_never_makes_more_nodes_than_its_cap()
     {
