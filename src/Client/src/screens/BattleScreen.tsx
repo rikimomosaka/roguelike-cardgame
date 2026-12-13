@@ -61,7 +61,9 @@ import {
   unreadyControllable,
 } from './battleScreen/partyControl'
 import { useSummonEntrances } from './battleScreen/useSummonEntrances'
+import { sleepUntilAborted } from './battleScreen/abortableSleep'
 import {
+  canInterruptRemotePlayback,
   isOtherPlayersAction,
   isOwnEntry,
   mergeRemoteState,
@@ -1132,6 +1134,42 @@ type PlayStepsOptions = {
   remoteActor?: boolean
   speed?: number
   isCancelled?: () => boolean
+  /** 打ち切りの合図。来たら、演出の途中の待ちをすぐ終わらせる（isCancelled を渡さなければ、これで打ち切りも見る）。 */
+  signal?: AbortSignal
+}
+
+/** 流している最中の、ほかの人の行動の再生（ルームの戦闘）。 */
+type RemotePlayback = {
+  /** 自分の操作で打ち切ってよいか（流しているのが、ほかの人のカード・ポーション・戦技だけ）。 */
+  interruptible: boolean
+  abort: AbortController
+  /** 打ち切った後、操作の見張り（busy）を、やり直す操作へそのまま渡す。 */
+  handoff: boolean
+  /** 再生が片付いたら終わる。 */
+  done: Promise<void>
+}
+
+/**
+ * 最新の画面の操作。ほかの人の行動の再生を打ち切った後、押された操作をここからやり直す。
+ * 打ち切ると画面が先へ進むので、カード・相手は位置ではなく ID で渡す。
+ */
+type BattleCommands = {
+  playCard: (cardInstanceId: string) => void
+  dropCard: (
+    cardInstanceId: string,
+    target: { side: ActorSide; actorInstanceId: string } | null,
+    inPlayZone: boolean,
+    playable: boolean,
+  ) => void
+  toggleReady: () => void
+  auto: (participantId: string) => void
+  usePotion: (potionIndex: number, potionId: string) => void
+  usePotionOn: (potionIndex: number, potionId: string, side: ActorSide, actorInstanceId: string) => void
+  tactical: () => void
+  ultimate: () => void
+  setTarget: (side: ActorSide, actorInstanceId: string) => void
+  resolveChoice: (selectedInstanceIds: string[]) => void
+  advance: () => void
 }
 
 type ActiveCharacterAnimation = {
@@ -2717,8 +2755,20 @@ function BattleScreenInner({
   const [receivedNotices, setReceivedNotices] = useState<ReceivedNotice[]>([])
   // ほかの人のカードを流している間、そのカードの上に出す席の名前。
   const [remoteActionSeat, setRemoteActionSeat] = useState<string | null>(null)
-  // ほかの人の行動を流している間か。この間も、自分の AUTO は押せる（流し終わってから実行する）。
-  const [remotePlaying, setRemotePlaying] = useState(false)
+  /**
+   * ほかの人の行動（か、ほかの人が進めたターンの解決）を流している間か。
+   * 'yielding' = 流しているのが、ほかの人のカード・ポーション・戦技だけ。自分の操作は止めず、押されたら再生を打ち切って操作を先に通す。
+   * 'locked' = ターンの解決が混ざっている。サーバーはもう操作を待っていないので、流し終わるまで操作を止める。
+   */
+  const [remotePlayback, setRemotePlayback] = useState<'yielding' | 'locked' | null>(null)
+  const remotePlaybackRef = useRef<RemotePlayback | null>(null)
+  /** 再生を打ち切った後、最新の画面でやり直す操作。 */
+  const deferredCommandRef = useRef<((commands: BattleCommands) => void) | null>(null)
+  const [deferredCommandTick, setDeferredCommandTick] = useState(0)
+  const battleCommandsRef = useRef<BattleCommands | null>(null)
+  // ターンの解決（敵の行動など）を流している間か・自分の AUTO を流している間か（ルームの「待機中」の表示に使う）。
+  const [turnResolving, setTurnResolving] = useState(false)
+  const [autoPlaying, setAutoPlaying] = useState(false)
   const [autoQueued, setAutoQueued] = useState(false)
   const autoQueuedRef = useRef(false)
   const handleAutoButtonRef = useRef<(participant: BattleParticipantDto) => void>(() => {})
@@ -3450,9 +3500,12 @@ function BattleScreenInner({
       const motionScale = effectiveMotionLevel === 'off'
         ? 0
         : effectiveMotionLevel === 'reduced' ? 0.48 : 1
-      const isCancelled = options.isCancelled ?? (() => false)
+      const abortSignal = options.signal
+      // 打ち切りの合図（ルーム: ほかの人の行動の再生を、自分の操作で打ち切る）が来たら、待たずに進む。合図が無ければただの待ち。
+      const pause = (ms: number) => sleepUntilAborted(ms, abortSignal)
+      const isCancelled = options.isCancelled ?? (() => abortSignal?.aborted ?? false)
       const waitForPresentation = async (durationMs: number) => {
-        await sleep(Math.round(durationMs * motionScale / playbackSpeed))
+        await pause(Math.round(durationMs * motionScale / playbackSpeed))
         return !isCancelled()
       }
       // スキルカードのモーションが終わる時刻。最後の片付けで途中のコマが消えないよう、ここまで待つ。
@@ -3479,7 +3532,7 @@ function BattleScreenInner({
       }
       const finishCardMotion = async () => {
         const restMs = cardMotionEndsAt - performance.now()
-        if (restMs > 0) await sleep(restMs)
+        if (restMs > 0) await pause(restMs)
       }
       const clearTransientPresentation = () => {
         setSlotAnim({})
@@ -3492,6 +3545,11 @@ function BattleScreenInner({
         setAnimating(false)
       }
       setAnimating(true)
+      // ターンが進む（か決着する）返事: ターンの解決を流している（ルームの「待機中」の表示に使う）。
+      if (!presentationOnly && baselineState
+        && (resp.state.turn !== baselineState.turn || resp.state.outcome !== 'Pending')) {
+        setTurnResolving(true)
+      }
       const steps = resp.steps
       // Why: 初回 (state===null) の場合、setState せずに banner を流すと
       // loading 画面 (state===null gate) が後ろに残って banner が見えない。
@@ -3679,12 +3737,12 @@ function BattleScreenInner({
         if (!inlineDrawStarted) {
           inlineDrawStarted = true
           commitInlinePiles(inlineDraw.initial)
-          await sleep(60)
+          await pause(60)
         }
         if (action.kind === 'reshuffle') {
-          await sleep(220)
+          await pause(220)
           triggerReshuffleAnim(action.cards)
-          await sleep(action.cards.length * 110 + 700)
+          await pause(action.cards.length * 110 + 700)
           commitInlinePiles(action.stateAfter)
           return
         }
@@ -3752,14 +3810,14 @@ function BattleScreenInner({
         if (arrived.length === 0) {
           // 捨てる・除外など: 手札から消えた札は捨札・除外の方向へ消える（手札の退場演出）。
           commitTrackedPiles(snapshot)
-          if (handShrank) await sleep(HAND_LEAVE_READ_MS)
+          if (handShrank) await pause(HAND_LEAVE_READ_MS)
           return
         }
         // 引いた札: 山札から 1 枚ずつ手札へ飛ばす（効果の途中のドローと同じ見せ方）。
         const arrivedIds = new Set(arrived.map(card => card.instanceId))
         const staying = snapshot.hand.filter(card => !arrivedIds.has(card.instanceId))
         commitTrackedPiles({ ...snapshot, hand: staying })
-        await sleep(60)
+        await pause(60)
         await new Promise<void>(resolveAll => {
           let remaining = arrived.length
           arrived.forEach((card, index) => {
@@ -3837,7 +3895,7 @@ function BattleScreenInner({
             // The cut-in is an inserted activation beat, not a decorative
             // overlay. Finish its equally timed entrance/exit before the
             // following skill effects begin behind it.
-            await sleep(cutinDurationMs)
+            await pause(cutinDurationMs)
             if (isCancelled()) {
               clearTransientPresentation()
               return
@@ -3936,7 +3994,7 @@ function BattleScreenInner({
           }, playbackSpeed, effectiveMotionLevel !== 'off')
           const legendClass = toCharacterSoundClass(disp.poolClass ?? undefined)
           void playLayeredSe(selectLegendaryCardSound(legendClass, `legend:${ev.order}`))
-          await sleep(legendDurationMs)
+          await pause(legendDurationMs)
           if (isCancelled()) {
             clearTransientPresentation()
             return
@@ -4894,7 +4952,7 @@ function BattleScreenInner({
             drawPile: basePiles.drawPile,
             discardPile: reshuffleCards ?? resp.state.discardPile,
           }))
-          await sleep(80)
+          await pause(80)
 
           // Why: ドロー演出は parallel に進む (前 sprite が着地する前に次 sprite が
           //  発射される)。1 枚ごとの flight 時間 (DRAW_FLIGHT_MS) は据え置きで、
@@ -4940,10 +4998,10 @@ function BattleScreenInner({
             await runStaggered(preReshuffleDrawn, phase1HandAfters, phase1DrawAfters, reshuffleCards)
 
             // Phase 2: reshuffle 演出 (sprite が 1 枚ずつ弧で飛ぶ)
-            await sleep(220)
+            await pause(220)
             triggerReshuffleAnim(reshuffleCards)
             const reshuffleMs = reshuffleCards.length * 110 + 700
-            await sleep(reshuffleMs)
+            await pause(reshuffleMs)
 
             // Phase 3: post-reshuffle 分を parallel stagger で flight + commit。
             const phase3HandAfters = postReshuffleDrawn.map((_, i) =>
@@ -5067,6 +5125,7 @@ function BattleScreenInner({
         await playStepsInner(resp, options)
       } finally {
         setSpawnHiddenIds(NO_SPAWN_HIDDEN)
+        setTurnResolving(false)
       }
     },
     [playStepsInner],
@@ -5376,7 +5435,13 @@ function BattleScreenInner({
   }
 
   /** ほかの人（か解決）の記録を 1 つ、記録の前の状態から後の状態へ演出つきで進める。 */
-  async function playRemoteEntry(entry: BattleReplayEntryDto, isCancelled: () => boolean, overhead = true) {
+  async function playRemoteEntry(
+    entry: BattleReplayEntryDto,
+    isCancelled: () => boolean,
+    overhead = true,
+    /** 打ち切りの合図（来たら、途中の待ちをすぐ終わらせる）。 */
+    signal?: AbortSignal,
+  ) {
     const rawBefore = entry.stateBefore
     const rawAfter = entry.stateAfter
     if (!rawBefore || !rawAfter) return
@@ -5399,22 +5464,23 @@ function BattleScreenInner({
             return head && entry.actorInstanceId ? { overhead: { actorId: entry.actorInstanceId, ...head } } : {}
           })(),
         })
-        await sleep(16)
+        await sleepUntilAborted(16, signal)
         if (isCancelled()) return
         setReplayActionCard(current => current ? { ...current, stage: 'centering' } : null)
-        await sleep(200)
+        await sleepUntilAborted(200, signal)
         if (isCancelled()) return
         setReplayActionCard(current => current ? { ...current, stage: 'holding' } : null)
         playBattleCue('cardPlay', `remote:${entry.sequence}`)
       }
-      await playStepsRef.current(response, { baselineState: before, presentationOnly: true, remoteActor: true, isCancelled })
+      await playStepsRef.current(
+        response, { baselineState: before, presentationOnly: true, remoteActor: true, isCancelled, signal })
       if (isCancelled()) return
       if (entry.card) {
         // 効果がその場で起きないカードも、何を使ったか読める間を置く。
-        await sleep(response.steps.length === 0 ? 420 : 160)
+        await sleepUntilAborted(response.steps.length === 0 ? 420 : 160, signal)
         if (isCancelled()) return
         setReplayActionCard(current => current ? { ...current, stage: 'leaving' } : null)
-        await sleep(280)
+        await sleepUntilAborted(280, signal)
         if (isCancelled()) return
       }
     } finally {
@@ -5429,12 +5495,16 @@ function BattleScreenInner({
   /**
    * ルームの戦闘: 見た番号より後の行動の記録を取り、ほかの人・解決の分を順に流してから、サーバーの状態に合わせる。
    * 受けた知らせはすぐ出し、演出は自分の操作・演出が終わってから流す。同時に 1 本だけ動く。
+   *
+   * 流す物が、ほかの人のカード・ポーション・戦技だけの間は、自分の操作を止めない（2026-12-13〜）:
+   * サーバーではその行動はもう終わっているので、操作が押されたら再生を打ち切り、取ってある記録の最後の状態へ進めて、
+   * 押された操作を先に通す（yieldRemotePlayback）。打ち切った分は流し直さない（「行動」から見直せる）。
+   * ターンの解決が混ざっている時だけ、今までどおり流し終わるまで操作を止める。
    */
   async function runRemoteSync() {
     const sync = remoteSyncRef.current
     if (!roomSelfId || sync.running) return
     sync.running = true
-    const isCancelled = () => sync.disposed
     // 取ってきた状態が、見た行動の記録より先へ進んでいた時に、記録を取り直す（下の説明）。
     let recheck = false
     try {
@@ -5475,22 +5545,44 @@ function BattleScreenInner({
         // 手元の状態に既に入っている分（自分の命令の返事の方が後だった）は、流し直さない。
         const isNewToPlay = (entry: BattleReplayEntryDto) => shouldPlayRemoteEntry(entry, roomSelfId, own)
           && entry.revisionAfter > (rawStateRef.current?.actionRevision ?? -1)
+        const toPlay = entries.filter(isNewToPlay)
+        // ほかの人のカードなどだけなら、自分の操作で打ち切れる（操作は止めない）。
+        const interruptible = canInterruptRemotePlayback(toPlay, roomSelfId)
+        let finishPlayback = () => {}
+        const playback: RemotePlayback = {
+          interruptible,
+          abort: new AbortController(),
+          handoff: false,
+          done: new Promise<void>(resolve => { finishPlayback = resolve }),
+        }
+        const signal = playback.abort.signal
+        const isCancelled = () => sync.disposed || signal.aborted
         // 流す行動がある時だけ「処理中」の見た目にする。状態を合わせるだけ（対象の指定・操作の切り替えの知らせ）で
         // ボタンを止めると、READY・「行動」・AUTO が一瞬消えたり薄くなったりして、点滅して見える。
-        if (entries.some(isNewToPlay)) {
-          setBusy(true)
-          setRemotePlaying(true)
+        if (toPlay.length > 0) {
+          remotePlaybackRef.current = playback
+          setRemotePlayback(interruptible ? 'yielding' : 'locked')
+          if (!interruptible) setBusy(true)
         }
         try {
           let played = false
-          for (const entry of entries) {
+          for (const entry of toPlay) {
             if (sync.disposed) return
-            if (!isNewToPlay(entry)) continue
-            setBusy(true)
-            await playRemoteEntry(entry, isCancelled)
+            if (signal.aborted) break
+            if (!interruptible) setBusy(true)
+            await playRemoteEntry(entry, isCancelled, true, signal)
             played = true
           }
           if (sync.disposed) return
+          if (signal.aborted) {
+            // 自分の操作で打ち切った: 残りは流さず、取ってある記録の最後の状態へ進める。
+            // サーバーの状態との突き合わせは、押された操作が終わってから（次の周）に回す。
+            const newest = toPlay[toPlay.length - 1]?.stateAfter
+            if (newest) acceptRawState(mergeRemoteState(rawStateRef.current, newest))
+            setAnimating(false)
+            sync.stale = true
+            continue
+          }
           const fetched = await getBattle(accountId)
           if (sync.disposed) return
           if (fetched) {
@@ -5512,8 +5604,11 @@ function BattleScreenInner({
             }
           }
         } finally {
-          setRemotePlaying(false)
-          endBattleCommand()
+          remotePlaybackRef.current = null
+          setRemotePlayback(null)
+          // 打ち切って操作へ渡す時は、見張りを掛けたままにする（やり直す操作が、始める直前に外す）。
+          if (!(playback.handoff && !sync.disposed)) endBattleCommand()
+          finishPlayback()
         }
       }
     } catch {
@@ -5521,6 +5616,28 @@ function BattleScreenInner({
     } finally {
       sync.running = false
     }
+  }
+
+  /**
+   * 操作の入口で呼ぶ。ほかの人のカードなどを流している最中なら、再生を打ち切って、同じ操作を最新の画面でやり直す。
+   * サーバーではその行動はもう終わっているので、流し終わるのを待たせない。
+   * @param retry 打ち切った後の画面でやり直す操作（カード・相手は ID で指す）。
+   * @returns 打ち切りに回した（呼んだ側は、何もせずに戻る）。
+   */
+  function yieldRemotePlayback(retry: (commands: BattleCommands) => void): boolean {
+    const playback = remotePlaybackRef.current
+    if (!playback?.interruptible) return false
+    // 既に別の操作で打ち切っている最中: 二重には受けない。
+    if (playback.handoff) return true
+    playback.handoff = true
+    playback.abort.abort()
+    void playback.done.then(() => {
+      if (remoteSyncRef.current.disposed) return
+      // 打ち切った後の状態（最新の状態・演出の片付け）が画面に出てから実行する（下の effect）。
+      deferredCommandRef.current = retry
+      setDeferredCommandTick(tick => tick + 1)
+    })
+    return true
   }
 
   /**
@@ -5587,6 +5704,7 @@ function BattleScreenInner({
     // engine ロジックで無効化されるが、わざわざ呼ばないのが望ましい。
     const card = state?.hand[handIndex]
     if (!card) return
+    if (yieldRemotePlayback(commands => commands.playCard(card.instanceId))) return
     if (tutorialRef.current && !tutorialRef.current.allow({ kind: 'play-card', cardId: card.cardDefinitionId })) return
     const commandParticipant = state ? findPrimaryParticipant(state) : null
     const playCommand = commandContext('play-card', commandParticipant)
@@ -5787,6 +5905,7 @@ function BattleScreenInner({
   }
 
   async function handleEndTurn() {
+    if (yieldRemotePlayback(commands => commands.toggleReady())) return
     if (tutorialRef.current && !tutorialRef.current.allow({ kind: 'ready' })) return
     const participant = state ? findPrimaryParticipant(state) : null
     const requestingReady = !!participant && !participant.isReady
@@ -5857,18 +5976,23 @@ function BattleScreenInner({
    */
   async function handleAutoPlay(participant: BattleParticipantDto) {
     await withBusy(async () => {
-      const resp = await autoPlayBattle(accountId, {
-        participantId: participant.participantId,
-        // 自分の命令として覚える（ルーム: この命令から生まれた記録を、知らせから流し直さない）。
-        commandId: newCommandId('auto'),
-      })
-      for (const entry of resp.autoEntries ?? []) {
-        if (!entry.card && !entry.ability) continue
-        // 自分のキャラの分は、自分で使った時と同じく画面の中央に出す。
-        await playRemoteEntry(entry, () => false, false)
+      setAutoPlaying(true)
+      try {
+        const resp = await autoPlayBattle(accountId, {
+          participantId: participant.participantId,
+          // 自分の命令として覚える（ルーム: この命令から生まれた記録を、知らせから流し直さない）。
+          commandId: newCommandId('auto'),
+        })
+        for (const entry of resp.autoEntries ?? []) {
+          if (!entry.card && !entry.ability) continue
+          // 自分のキャラの分は、自分で使った時と同じく画面の中央に出す。
+          await playRemoteEntry(entry, () => false, false)
+        }
+        await playSteps(resp)
+        return resp
+      } finally {
+        setAutoPlaying(false)
       }
-      await playSteps(resp)
-      return resp
     })
     // パーティの戦闘: READY になったら、まだ READY でない次のキャラへ替わる（READY を押した時と同じ。ターンが進んだ時は替えない）。
     const raw = rawStateRef.current
@@ -5882,7 +6006,9 @@ function BattleScreenInner({
 
   /** AUTO ボタン: 手動のキャラは、このターンを AUTO で進める。CPU が動かしているキャラ（席を外していた人など）は、その場で手動に戻す。 */
   function handleAutoButton(participant: BattleParticipantDto) {
-    // ほかの人の行動を流している最中に押した: 断らずに受け付け、流し終わってから実行する（同時に操作できるように）。
+    // ほかの人のカードなどを流している最中に押した: 再生を打ち切って、すぐ実行する。
+    if (yieldRemotePlayback(commands => commands.auto(participant.participantId))) return
+    // ターンの解決を流している最中に押した: 断らずに受け付け、流し終わってから実行する。
     if (busyRef.current || animatingRef.current) {
       queueAutoButton(participant.participantId)
       return
@@ -5915,6 +6041,73 @@ function BattleScreenInner({
   }
   useEffect(() => { handleAutoButtonRef.current = handleAutoButton })
 
+  // 最新の画面の操作。ほかの人の行動の再生を打ち切った後、押された操作をここからやり直す（下の effect）。
+  useEffect(() => {
+    const current = state
+    if (current === null) {
+      battleCommandsRef.current = null
+      return
+    }
+    const handIndexOf = (cardInstanceId: string) =>
+      current.hand.findIndex(card => card.instanceId === cardInstanceId)
+    const aimAt = (side: ActorSide, actorInstanceId: string) => {
+      const index = (side === 'Enemy' ? current.enemies : current.allies)
+        .findIndex(actor => actor.instanceId === actorInstanceId)
+      return index >= 0 ? { side, index } : null
+    }
+    battleCommandsRef.current = {
+      playCard: cardInstanceId => {
+        const index = handIndexOf(cardInstanceId)
+        if (index >= 0) void handlePlayCard(index)
+      },
+      dropCard: (cardInstanceId, target, inPlayZone, playable) => {
+        const index = handIndexOf(cardInstanceId)
+        // 狙っていた相手が、進んだ画面にもういない時は、何もしない（別の相手に使ってしまわない）。
+        const aim = target ? aimAt(target.side, target.actorInstanceId) : null
+        if (index < 0 || (target && !aim)) return
+        aimTargetRef.current = aim
+        void handleCardDragDrop(index, inPlayZone, playable)
+      },
+      toggleReady: () => void handleEndTurn(),
+      auto: participantId => {
+        const participant = rawStateRef.current?.participants
+          ?.find(candidate => candidate.participantId === participantId)
+        if (participant) handleAutoButton(participant)
+      },
+      usePotion: (potionIndex, potionId) => {
+        if (current.potions[potionIndex] === potionId) void handleUsePotion(potionIndex)
+      },
+      usePotionOn: (potionIndex, potionId, side, actorInstanceId) => {
+        const aim = aimAt(side, actorInstanceId)
+        if (!aim || current.potions[potionIndex] !== potionId) return
+        void (async () => {
+          await commitAimTarget(aim)
+          await handleUsePotion(potionIndex)
+        })()
+      },
+      tactical: () => void handleUseTacticalSkill(),
+      ultimate: () => void handleUseUltimateSkill(),
+      setTarget: (side, actorInstanceId) => {
+        const aim = aimAt(side, actorInstanceId)
+        if (aim) void handleSetTarget(aim.side, aim.index)
+      },
+      resolveChoice: selectedInstanceIds => void handleResolveCardChoice(selectedInstanceIds),
+      advance: () => void handleAdvance(),
+    }
+  })
+
+  // 再生を打ち切った後: 最新の状態と演出の片付けが画面に出た所で、押された操作をやり直す。
+  useEffect(() => {
+    const retry = deferredCommandRef.current
+    if (!retry) return
+    deferredCommandRef.current = null
+    // 打ち切った再生から預かっていた見張りを外して、すぐ操作を始める（間にほかの処理は入らない）。
+    busyRef.current = false
+    const commands = battleCommandsRef.current
+    // 打ち切っている間に決着していたら、何もしない。
+    if (commands && rawStateRef.current?.outcome === 'Pending') retry(commands)
+  }, [deferredCommandTick])
+
   /**
    * 手動／CPU をその場で切り替える。CPU へ渡すと、残りの手札を CPU が使って READY まで済ませる
    * （全員の READY がそろえばターンが解決する）ので、返事は READY と同じ形（状態 + 演出）で来る。
@@ -5936,6 +6129,7 @@ function BattleScreenInner({
 
   /** 全員 CPU の時にターンを進める。 */
   async function handleAdvance() {
+    if (yieldRemotePlayback(commands => commands.advance())) return
     await withBusy(async () => {
       const resp = await advanceBattle(accountId)
       await playSteps(resp)
@@ -5977,6 +6171,7 @@ function BattleScreenInner({
 
   async function handleUsePotion(potionIndex: number) {
     const usedPotionId = state?.potions[potionIndex] ?? ''
+    if (yieldRemotePlayback(commands => commands.usePotion(potionIndex, usedPotionId))) return
     if (tutorialRef.current && !tutorialRef.current.allow({ kind: 'potion', potionId: usedPotionId })) return
     await withBusy(async () => {
       const commandParticipant = state ? findPrimaryParticipant(state) : null
@@ -5991,6 +6186,7 @@ function BattleScreenInner({
   }
 
   async function handleUseTacticalSkill() {
+    if (yieldRemotePlayback(commands => commands.tactical())) return
     if (tutorialRef.current && !tutorialRef.current.allow({ kind: 'tactical' })) return
     await withBusy(async () => {
       const resp = await activateTacticalSkill(
@@ -6003,6 +6199,7 @@ function BattleScreenInner({
   }
 
   async function handleUseUltimateSkill() {
+    if (yieldRemotePlayback(commands => commands.ultimate())) return
     if (tutorialRef.current && !tutorialRef.current.allow({ kind: 'ultimate' })) return
     await withBusy(async () => {
       const resp = await activateUltimateSkill(
@@ -6087,6 +6284,17 @@ function BattleScreenInner({
   /** 手札のカードを離した。通ったキャラを対象に確定し、持ち上げていれば使う。 */
   async function handleCardDragDrop(handIndex: number, inPlayZone: boolean, playable: boolean) {
     const target = aimTargetRef.current
+    const droppedCardId = displayedState.hand[handIndex]?.instanceId
+    const targetActorId = target ? actorsOnSide(target.side)[target.index]?.instanceId : undefined
+    if (droppedCardId && yieldRemotePlayback(commands => commands.dropCard(
+      droppedCardId,
+      target && targetActorId ? { side: target.side, actorInstanceId: targetActorId } : null,
+      inPlayZone,
+      playable,
+    ))) {
+      updateAimTarget(null)
+      return
+    }
     await commitAimTarget(target)
     updateAimTarget(null)
     if (inPlayZone && playable) await handlePlayCard(handIndex)
@@ -6186,12 +6394,69 @@ function BattleScreenInner({
       updateAimTarget(null)
       return
     }
+    const hitActorId = actorsOnSide(hit.side)[hit.index]?.instanceId
+    if (hitActorId && yieldRemotePlayback(
+      commands => commands.usePotionOn(aim.potionIndex, aim.potionId, hit.side, hitActorId))) {
+      updateAimTarget(null)
+      return
+    }
     await commitAimTarget(hit)
     updateAimTarget(null)
     await handleUsePotion(aim.potionIndex)
   }
 
+  /** 画面に出ている、その側のキャラ（対象の位置は、この並びの番号）。 */
+  function actorsOnSide(side: ActorSide): CombatActorDto[] {
+    return side === 'Enemy' ? displayedState.enemies : displayedState.allies
+  }
+
+  /** カードの選択（捨てる・除外するカードを選ぶ等）を確定する。 */
+  async function handleResolveCardChoice(selectedInstanceIds: string[]) {
+    if (!state) return
+    if (yieldRemotePlayback(commands => commands.resolveChoice(selectedInstanceIds))) return
+    // Why (I1): withBusy は throw を catch して null を返すが、
+    //  念のため try/catch も入れて両ルートをカバー。失敗時は banner を出す。
+    setChooseError(null)
+    try {
+      const completed = await withBusy(async () => {
+        const commandParticipant = findPrimaryParticipant(state)
+        const resp = await resolveCardChoice(accountId, {
+          selectedInstanceIds,
+          pendingCardInstanceId:
+            commandParticipant?.pendingCardPlay?.cardInstanceId,
+          ...commandContext('resolve-card-choice', commandParticipant),
+        })
+        // 確定したら選択画面はすぐ閉じる（続きの再生、例えば残光の後の敵のターンが終わるまで開いたままにしない）。
+        setState(current => current
+          ? {
+              ...current,
+              pendingCardPlay: null,
+              participants: current.participants?.map(participant => ({
+                ...participant,
+                pendingCardPlay: null,
+              })),
+            }
+          : current)
+        await playSteps(resp)
+        return true
+      })
+      if (!completed) {
+        console.error('resolveCardChoice failed: withBusy returned null')
+        setChooseError('カード選択の確定に失敗しました。再度お試しください。')
+        return
+      }
+    } catch (err) {
+      console.error('resolveCardChoice failed:', err)
+      setChooseError(
+        'カード選択の確定に失敗しました: ' +
+          String(err instanceof Error ? err.message : err),
+      )
+    }
+  }
+
   async function handleSetTarget(side: ActorSide, slotIndex: number) {
+    const targetActorId = actorsOnSide(side)[slotIndex]?.instanceId
+    if (targetActorId && yieldRemotePlayback(commands => commands.setTarget(side, targetActorId))) return
     const commandParticipant = state ? findPrimaryParticipant(state) : null
     const newState = await withBusy(() =>
       setBattleTarget(accountId, {
@@ -6519,23 +6784,40 @@ function BattleScreenInner({
   const controlLocked = partyBattle && !(primaryParticipant && canControl(state, primaryParticipant))
   /** 今そのキャラの行動を見ているか（「行動」を押した状態にして、もう一度押すと戻れるようにする）。 */
   const isViewingActionsOf = (actorInstanceId: string) => replayView?.actor.instanceId === actorInstanceId
-  const partyIdle = !animating
-    && !busy
+  // ルーム: ほかの人のカードなどを流しているだけの間は、操作を止めない（押されたら再生を打ち切って、その操作を先に通す）。
+  // この間の animating は、その再生の物（自分の操作は動いていない）。
+  const yieldingToMe = remotePlayback === 'yielding'
+  const inputAnimating = animating && !yieldingToMe
+  const inputBusy = busy && !yieldingToMe
+  const partyIdle = !inputAnimating
+    && !inputBusy
     && !viewingReplay
     && state.pendingCardPlay === null
     && state.phase === 'PlayerInput'
     && state.outcome === 'Pending'
-  const interactionsDisabled = animating
-    || busy
+  const interactionsDisabled = inputAnimating
+    || inputBusy
     || state.pendingCardPlay !== null
     || primaryIsReady
     || viewingReplay
     || controlLocked
-  const readyToggleDisabled = animating
-    || busy
+  const readyToggleDisabled = inputAnimating
+    || inputBusy
     || state.pendingCardPlay !== null
     || viewingReplay
     || state.phase !== 'PlayerInput'
+  // ルーム: 操作できない間は、そのことと理由を READY のボタンの上に出す（押しても反応しないだけに見えないように）。
+  // 自分のカード 1 枚のような短い処理では出さない（そのたびにちらつくため）。
+  // 操作できない理由が別に出ている時（CPU が操作中・ダウン中）と、ほかの人のカードを流しているだけの時（操作できる）も出さない。
+  const waitingFor = !roomRun || viewingReplay || controlLocked || state.outcome !== 'Pending'
+    ? null
+    : remotePlayback === 'locked' || turnResolving
+      ? 'ターンの進行中'
+      : autoPlaying
+        ? 'AUTO で進行中'
+        : primaryIsReady && state.phase === 'PlayerInput' && state.pendingCardPlay === null
+          ? 'ほかのプレイヤーを待っています'
+          : null
   const displayedSkillOwnerId = displayedParticipant?.characterId
     ?? snapshot.run.characterId
   const characterSkills = characterCatalog?.[displayedSkillOwnerId]?.skills
@@ -6554,8 +6836,8 @@ function BattleScreenInner({
     comboGauge: displayedState.comboGauge,
     energy: displayedState.energy,
     phase: displayedState.phase,
-    animating,
-    busy,
+    animating: inputAnimating,
+    busy: inputBusy,
     hasPendingChoice: displayedState.pendingCardPlay !== null,
     handCount: displayedState.hand.length,
     tacticalUsedThisTurn: displayedState.usedCharacterSkillIdsThisTurn.includes('tactical'),
@@ -6580,7 +6862,7 @@ function BattleScreenInner({
   }
   const sharedSkillDisabledReason = viewingReplay
     ? 'リプレイ表示中'
-    : busy || animating
+    : inputBusy || inputAnimating
       ? '効果処理中'
       : skillsLockedByReady
         ? 'READY 中（解除すると使えます）'
@@ -6691,6 +6973,8 @@ function BattleScreenInner({
         style={heroUiStyle(snapshot.run.characterId)}
         // 敵の行動再生中はプレイヤーUIを敵用の装飾に切り替える。
         data-ui-owner={replayView?.actor.side === 'Enemy' ? 'enemy' : undefined}
+        // ルーム: 操作できない間（待機中の表示が出ている間）は、手札を暗くする。
+        data-waiting={waitingFor ? '1' : undefined}
       >
         <div className="battle__pattern" />
         {/* 背景の控えめな演出（揺れる草木・差し込む光・漂う粒など）。背景と同じ範囲に重ねる。 */}
@@ -7028,6 +7312,13 @@ function BattleScreenInner({
               {primaryParticipant && isHeroAlive(state, primaryParticipant) ? 'CPU が操作中' : 'ダウン中'}
             </div>
           ) : null}
+          {waitingFor ? (
+            // ルーム: 操作できない間の表示（READY のボタンの上。手札は CSS の .battle[data-waiting] で暗くなる）。
+            <div className="battle-wait" role="status" aria-live="polite">
+              <span className="battle-wait__title">待機中</span>
+              <span className="battle-wait__detail">{waitingFor}</span>
+            </div>
+          ) : null}
           {receivedNotices.length > 0 ? (
             <div className="room-received" role="status" aria-live="polite">
               {receivedNotices.map(notice => (
@@ -7281,46 +7572,7 @@ function BattleScreenInner({
           cardTypeOf={cardTypeOf}
           cardRarityOf={cardRarityOf}
           errorMessage={chooseError}
-          onConfirm={async (selectedInstanceIds) => {
-            // Why (I1): withBusy は throw を catch して null を返すが、
-            //  念のため try/catch も入れて両ルートをカバー。失敗時は banner を出す。
-            setChooseError(null)
-            try {
-              const completed = await withBusy(async () => {
-                const commandParticipant = findPrimaryParticipant(state)
-                const resp = await resolveCardChoice(accountId, {
-                  selectedInstanceIds,
-                  pendingCardInstanceId:
-                    commandParticipant?.pendingCardPlay?.cardInstanceId,
-                  ...commandContext('resolve-card-choice', commandParticipant),
-                })
-                // 確定したら選択画面はすぐ閉じる（続きの再生、例えば残光の後の敵のターンが終わるまで開いたままにしない）。
-                setState(current => current
-                  ? {
-                      ...current,
-                      pendingCardPlay: null,
-                      participants: current.participants?.map(participant => ({
-                        ...participant,
-                        pendingCardPlay: null,
-                      })),
-                    }
-                  : current)
-                await playSteps(resp)
-                return true
-              })
-              if (!completed) {
-                console.error('resolveCardChoice failed: withBusy returned null')
-                setChooseError('カード選択の確定に失敗しました。再度お試しください。')
-                return
-              }
-            } catch (err) {
-              console.error('resolveCardChoice failed:', err)
-              setChooseError(
-                'カード選択の確定に失敗しました: ' +
-                  String(err instanceof Error ? err.message : err),
-              )
-            }
-          }}
+          onConfirm={handleResolveCardChoice}
         />
       )}
       {/* Why: 戦闘フェーズ banner。Map の ACT START と同じ 2 秒帯を画面中央に
@@ -7398,8 +7650,8 @@ function BattleScreenInner({
                   className="room-member__button room-member__button--auto"
                   aria-label={effectiveKind === 'Cpu' ? `${name} を手動に戻す` : `${name} を AUTO で進める`}
                   aria-pressed={effectiveKind === 'Cpu' || autoQueued}
-                  // ほかの人の行動を流している間も押せる（流し終わってから実行する）。
-                  disabled={!partyIdle && !(remotePlaying && !viewingReplay && state.outcome === 'Pending')}
+                  // ターンの解決を流している間も押せる（流し終わってから実行する）。
+                  disabled={!partyIdle && !(remotePlayback !== null && !viewingReplay && state.outcome === 'Pending')}
                   onClick={() => handleAutoButton(hero)}
                 >
                   AUTO

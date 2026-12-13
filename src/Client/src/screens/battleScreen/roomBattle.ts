@@ -66,6 +66,19 @@ export function shouldPlayRemoteEntry(
   return isOtherPlayersAction(entry, myMemberId)
 }
 
+/**
+ * これから流す記録を、自分の操作で打ち切ってよいか。
+ * ほかの人のカード・ポーション・戦技だけなら、サーバーはまだ自分の操作を待っているので、打ち切って操作を先に通せる。
+ * ターンの解決が混ざっていたら、サーバーはもう先へ進んでいる（今の画面の操作は通らない）ので、最後まで流す。
+ */
+export function canInterruptRemotePlayback(
+  entries: readonly BattleReplayEntryDto[],
+  myMemberId: string,
+): boolean {
+  return entries.length > 0 && entries.every(entry =>
+    !entry.isResolution && entry.viewKind !== 'resolution' && isOtherPlayersAction(entry, myMemberId))
+}
+
 /** 自分の主人公と、自分の召喚のキャラ ID。 */
 export function myActorIds(state: BattleStateDto, myMemberId: string): string[] {
   const me = participantOf(state, myMemberId)

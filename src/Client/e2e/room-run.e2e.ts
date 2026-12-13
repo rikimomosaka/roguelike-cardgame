@@ -354,10 +354,15 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
   // READY は自分で外せる（字は「解除」だけ）。外すと、そのまま自分で続けられる。
   const hostUnready = host.page.getByRole('button', { name: 'READY 解除', exact: true })
   await expect(hostUnready).toHaveText('解除')
+  // READY でほかの人を待っている間は、そのことが出る（操作できない間は「待機中」）。操作できるゲストには出ない。
+  await expect(host.page.locator('.battle-wait')).toContainText('待機中')
+  await expect(host.page.locator('.battle-wait')).toContainText('ほかのプレイヤーを待っています')
+  await expect(guest.page.locator('.battle-wait')).toHaveCount(0)
   await host.page.screenshot({ path: 'test-results/room-battle-auto.png' })
   await hostUnready.click()
   await expect(host.page.getByRole('button', { name: 'READY', exact: true })).toBeEnabled({ timeout: 15_000 })
   await expect(host.page.locator('.battle__side--player .status-readiness.is-ready')).toHaveCount(0)
+  await expect(host.page.locator('.battle-wait')).toHaveCount(0)
 
   // ゲストが READY にすると、ホストの帯に READY が出る。ホストも READY でターンが進む。
   const confirm = (page: Page) => page.getByRole('button', { name: '確定', exact: true })
@@ -381,15 +386,57 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
   await expect(host.page.locator('.battle__side--player .status-readiness.is-ready')).toHaveCount(1, { timeout: 15_000 })
   await expect(host.page.locator('.battle-state-ribbon__turn')).toHaveText('TURN 1')
   await pressReady(host.page)
+  // ターンの解決を流している間は操作できないので、「待機中」が出る（流し終わると消える）。
+  await expect(guest.page.locator('.battle-wait')).toContainText('ターンの進行中', { timeout: 15_000 })
+  await guest.page.screenshot({ path: 'test-results/room-battle-wait.png' })
   for (const seat of [host, guest]) {
     await expect(seat.page.locator('.battle-state-ribbon__turn')).toHaveText('TURN 2', { timeout: 30_000 })
+    await expect(seat.page.locator('.battle-wait')).toHaveCount(0, { timeout: 30_000 })
   }
+
+  // ---- ほかの人のカードを流している間も、自分の操作は止まらない（押すと再生を打ち切って、すぐ通る） ----
+  for (const seat of [host, guest]) await expect(readyOf(seat.page)).toBeEnabled({ timeout: 30_000 })
+  await expect(playable(guest.page).first()).toBeVisible()
+  const guestHandBefore = await guest.page.locator('.hand > .card').count()
+  // ゲストの画面: ホストのカードが流れ始めたら、その場で手札のカードを押し、自分のカードが動き出すまでの時間を測る。
+  await guest.page.evaluate(() => {
+    const flags = window as unknown as { __yield?: { clickedAt: number; startedAfterMs: number | null; waitShown: boolean } }
+    const observer = new MutationObserver(() => {
+      if (!flags.__yield) {
+        if (!document.querySelector('[data-remote-action="card"]')) return
+        const card = document.querySelector<HTMLElement>('.hand > .card.is-playable:not(.is-playing-hidden):not(.is-leaving)')
+        if (!card) return
+        flags.__yield = { clickedAt: performance.now(), startedAfterMs: null, waitShown: !!document.querySelector('.battle-wait') }
+        card.click()
+        return
+      }
+      if (flags.__yield.startedAfterMs === null && document.querySelector('.playing-card:not(.replay-playing-card)')) {
+        flags.__yield.startedAfterMs = performance.now() - flags.__yield.clickedAt
+        observer.disconnect()
+      }
+    })
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true })
+  })
+  await hostMembers.getByRole('button', { name: /AUTO で進める/ }).click()
+  const yielded = () => guest.page.evaluate(() =>
+    (window as unknown as { __yield?: { startedAfterMs: number | null; waitShown: boolean } }).__yield ?? null)
+  await expect.poll(async () => (await yielded())?.startedAfterMs ?? null, { timeout: 30_000 }).not.toBeNull()
+  const yieldResult = (await yielded())!
+  // 1 枚の再生は 0.66 秒以上掛かる。流し終わるのを待たずに、自分のカードが動き出している。
+  expect(yieldResult.startedAfterMs!).toBeLessThan(500)
+  // ほかの人のカードを流しているだけの間は「待機中」を出さない（操作できるので）。
+  expect(yieldResult.waitShown).toBe(false)
 
   // 決着まで: 各自が使えるカードを左から使って READY。
   const reward = (page: Page) => page.getByRole('dialog', { name: '報酬' })
   const result = (page: Page) => page.locator('[role="dialog"][aria-label="Run Result"]')
   const over = async (page: Page) =>
     await reward(page).isVisible().catch(() => false) || await result(page).isVisible().catch(() => false)
+  // 押したカードは使われている（その前にホストのカードで決着した時は、手札ごと無くなる）。
+  await expect.poll(
+    async () => await over(guest.page) || await guest.page.locator('.hand > .card').count() < guestHandBefore,
+    { timeout: 30_000 },
+  ).toBe(true)
   for (let step = 0; step < 600; step++) {
     if (await over(host.page) && await over(guest.page)) break
     for (const seat of [host, guest]) {

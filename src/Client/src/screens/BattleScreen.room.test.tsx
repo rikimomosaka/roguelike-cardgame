@@ -554,24 +554,174 @@ describe('BattleScreen: ルームの戦闘', () => {
     expect(ultimate()).toBeDisabled()
   })
 
-  it('ほかの人の行動を流している間でも、自分の AUTO は押せる（流し終わってから実行する）', async () => {
+  /**
+   * alice がカードを count 枚続けて使った（1 枚の再生に 0.9 秒ほど掛かるので、3 枚なら流し終わるまで 2.7 秒ほど）。
+   * 1 枚ごとに敵の HP が 5 減る（30 → 25 → 20 → 15）。知らせを届けて、1 枚目が画面に出た所で戻る。
+   */
+  async function whileAliceCardsPlay(server: Server, container: HTMLElement, count = 3) {
+    const at = (revision: number) => battleState(undefined, {
+      actionRevision: revision,
+      enemies: [actor('enemy-1', 'slime', 'Enemy', 0, 30 - 5 * (revision - 1))],
+    })
+    server.entries = Array.from({ length: count }, (_, i) => replayEntry(i + 1, {
+      revisionBefore: i + 1, revisionAfter: i + 2, stateBefore: at(i + 1), stateAfter: at(i + 2),
+    }))
+    server.state = at(count + 1)
+    const remoteCardSeen = watchRemoteCard(container)
+    await battleChanged(count)
+    await waitFor(() => expect(remoteCardSeen()).toBe(true), { timeout: 4000 })
+  }
+  const sentUrls = (server: Server) => server.sent.map(sent => sent.url)
+  /** 流し終わるのを待っていたら間に合わない早さ。 */
+  const PROMPT_MS = 600
+
+  it('ほかの人の行動を流している間でも READY を押せて、流し終わるのを待たずに送る', async () => {
     const server = serve(battleState())
     const { container } = renderBattle()
     await ready(container)
-    const remoteCardSeen = watchRemoteCard(container)
-    const after = battleState(undefined, { actionRevision: 2 })
-    server.entries = [replayEntry(1, { stateAfter: after })]
-    server.state = after
-    await battleChanged(1)
-    await waitFor(() => expect(remoteCardSeen()).toBe(true), { timeout: 4000 })
+    await whileAliceCardsPlay(server, container)
+
+    const button = screen.getByRole('button', { name: 'READY' })
+    expect(button).toBeEnabled()
+    fireEvent.click(button)
+
+    await waitFor(() => expect(sentUrls(server)).toContain('set-ready'), { timeout: PROMPT_MS })
+    // 流していたカードは片付いている（打ち切った分を、後から流し直さない）。
+    expect(container.querySelector('[data-remote-action="card"]')).toBeNull()
+    const replayed = watchRemoteCard(container)
+    await new Promise(resolve => setTimeout(resolve, 400))
+    expect(replayed()).toBe(false)
+  })
+
+  it('ほかの人の行動を流している間でも手札のカードを使えて、流し終わるのを待たずに送る', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    await whileAliceCardsPlay(server, container)
+
+    const handCard = container.querySelector<HTMLElement>('.hand .card[role="button"]')
+    expect(handCard).not.toBeNull()
+    fireEvent.click(handCard!)
+
+    await waitFor(() => expect(sentUrls(server)).toContain('play-card'), { timeout: PROMPT_MS })
+    expect(server.sent.find(sent => sent.url === 'play-card')!.body)
+      .toMatchObject({ cardInstanceId: 'hand_1', participantId: 'player:1' })
+  })
+
+  it('打ち切った時は、取ってある記録の最後の状態へ進めてから操作を送る（古い画面のまま送らない）', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    await whileAliceCardsPlay(server, container)
+    // 流している途中は、敵の HP がまだ減り切っていない姿。
+    const enemyHp = () => container.querySelector('[data-actor-id="enemy-1"] .status-hp__num')?.textContent
+    expect(enemyHp()).toBe('30/80')
+    let hpWhenSent: string | null | undefined = null
+    server.handler = () => {
+      hpWhenSent = enemyHp()
+      return { state: server.state, steps: [] }
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: 'READY' }))
+
+    await waitFor(() => expect(sentUrls(server)).toContain('set-ready'), { timeout: PROMPT_MS })
+    // 3 枚使った後の姿まで進んでいる。
+    expect(hpWhenSent).toBe('15/80')
+  })
+
+  it('ほかの人の行動を流している間でも、自分の AUTO は押せる（流し終わるのを待たずに実行する）', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    await whileAliceCardsPlay(server, container)
 
     // 流している最中に押す。
     const auto = screen.getByRole('button', { name: /AUTO で進める/ })
     expect(auto).toBeEnabled()
     fireEvent.click(auto)
-    expect(server.sent.some(sent => sent.url === 'auto-play')).toBe(false)
 
-    await waitFor(() => expect(server.sent.some(sent => sent.url === 'auto-play')).toBe(true), { timeout: 6000 })
+    await waitFor(() => expect(sentUrls(server)).toContain('auto-play'), { timeout: PROMPT_MS })
+  })
+
+  it('打ち切っている間に決着していたら、押された操作は送らない', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    // alice のカードで敵を倒し切った。
+    const won = battleState(undefined, { actionRevision: 2, outcome: 'Victory', enemies: [] })
+    server.entries = [replayEntry(1, { stateAfter: won })]
+    server.state = won
+    const remoteCardSeen = watchRemoteCard(container)
+    await battleChanged(1)
+    await waitFor(() => expect(remoteCardSeen()).toBe(true), { timeout: 4000 })
+
+    fireEvent.click(screen.getByRole('button', { name: 'READY' }))
+
+    await new Promise(resolve => setTimeout(resolve, PROMPT_MS))
+    expect(sentUrls(server)).not.toContain('set-ready')
+  })
+
+  it('ほかの人の行動を流しているだけの間は、「待機中」を出さない（操作できるので）', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    await whileAliceCardsPlay(server, container)
+
+    expect(container.querySelector('.battle-wait')).toBeNull()
+  })
+
+  it('ターンの解決を流している間は操作できず、「待機中」を出す。流し終わったら消える', async () => {
+    const server = serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    const next = battleState(undefined, { actionRevision: 3, turn: 2 })
+    server.entries = [
+      replayEntry(1),
+      replayEntry(2, {
+        commandId: 'cmd-alice-1:resolution', kind: 'resolution', viewKind: 'resolution', isResolution: true,
+        participantId: null, actorInstanceId: null, card: null, revisionBefore: 2, revisionAfter: 3,
+        stateBefore: battleState(undefined, { actionRevision: 2 }), stateAfter: next,
+      }),
+    ]
+    server.state = next
+    await battleChanged(2)
+
+    const wait = await waitFor(() => {
+      const el = container.querySelector('.battle-wait')
+      expect(el).not.toBeNull()
+      return el!
+    }, { timeout: 2000 })
+    expect(wait).toHaveAttribute('role', 'status')
+    expect(wait).toHaveTextContent('待機中')
+    expect(wait).toHaveTextContent('ターンの進行中')
+    expect(screen.getByRole('button', { name: 'READY' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'READY' }))
+    expect(sentUrls(server)).not.toContain('set-ready')
+
+    await waitFor(() => expect(container.querySelector('.battle-wait')).toBeNull(), { timeout: 6000 })
+    expect(screen.getByRole('button', { name: 'READY' })).toBeEnabled()
+  }, 10000)
+
+  it('READY にして、ほかの人を待っている間は、そのことを出す（解除すれば操作に戻れる）', async () => {
+    serve(battleState([participant(0), participant(1, { isReady: true })]))
+    const { container } = renderBattle()
+    await ready(container)
+
+    const wait = await waitFor(() => {
+      const el = container.querySelector('.battle-wait')
+      expect(el).not.toBeNull()
+      return el!
+    })
+    expect(wait).toHaveTextContent('ほかのプレイヤーを待っています')
+    // 待っている間も「解除」は押せる。
+    expect(screen.getByRole('button', { name: 'READY 解除' })).toBeEnabled()
+  })
+
+  it('操作できる間は、「待機中」を出さない', async () => {
+    serve(battleState())
+    const { container } = renderBattle()
+    await ready(container)
+    expect(container.querySelector('.battle-wait')).toBeNull()
   })
 
   it('味方の足元の名前は、それぞれの席の名前で出す（全員を自分の名前にしない）', async () => {

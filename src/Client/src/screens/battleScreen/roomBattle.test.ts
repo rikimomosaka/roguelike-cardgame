@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BattleReplayEntryDto, BattleStateDto } from '../../api/types'
 import {
+  canInterruptRemotePlayback,
   isOtherPlayersAction,
   isOwnEntry,
   mergeRemoteState,
@@ -141,5 +142,28 @@ describe('roomBattle', () => {
     expect(mergeRemoteState(older, newer)).toBe(newer)
     expect(mergeRemoteState(newer, older)).toBe(newer)
     expect(mergeRemoteState(null, older)).toBe(older)
+  })
+})
+
+describe('canInterruptRemotePlayback: 流している最中に、自分の操作で打ち切ってよいか', () => {
+  it('ほかの人のカード・ポーション・戦技だけなら、打ち切ってよい', () => {
+    expect(canInterruptRemotePlayback([entry(), entry({ sequence: 2 })], 'player:1')).toBe(true)
+  })
+
+  it('AUTO で CPU に使わせたカードも、打ち切ってよい', () => {
+    const auto = entry({
+      commandId: 'cmd:auto:pre-ready:cpu:1',
+      stateBefore: state({ participants: [participant(0, { controllerKind: 'Cpu' }), participant(1)] }),
+    })
+    expect(canInterruptRemotePlayback([auto], 'player:1')).toBe(true)
+  })
+
+  it('ターンの解決が混ざっていたら、打ち切らない（サーバーはもう操作を待っていない）', () => {
+    const resolution = entry({ sequence: 2, isResolution: true, viewKind: 'resolution', card: null, participantId: null })
+    expect(canInterruptRemotePlayback([entry(), resolution], 'player:1')).toBe(false)
+  })
+
+  it('流す物が無ければ、打ち切る物も無い', () => {
+    expect(canInterruptRemotePlayback([], 'player:1')).toBe(false)
   })
 })
