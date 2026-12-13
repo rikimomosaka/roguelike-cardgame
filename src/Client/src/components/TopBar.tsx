@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import type { CardInstanceDto } from '../api/types'
 import { Card } from './Card'
 import { cardDisplay } from './cardDisplay'
@@ -108,6 +108,8 @@ function useAnimatedNumber(target: number, durationMs = 450, immediate = false):
 }
 
 type Props = {
+  /** 金縁の戦闘画面は中央にターンと準備人数を表示する。 */
+  battleStatus?: ReactNode
   currentHp: number
   maxHp: number
   gold: number
@@ -167,6 +169,7 @@ function ElapsedTimer({ initialSeconds }: { initialSeconds: number }) {
 }
 
 export function TopBar({
+  battleStatus,
   currentHp,
   maxHp,
   gold,
@@ -278,6 +281,7 @@ export function TopBar({
           />
         ))}
       </div>
+      {battleStatus}
       <div className="topbar__actions">
         <div className="topbar__deck-wrap">
           <button
@@ -290,6 +294,7 @@ export function TopBar({
           >
             <img className="topbar__btn-icon" src={systemIcon('deck')} alt="" draggable={false} />
             <span className="topbar__btn-num">{deck.length}</span>
+            {battleStatus && <span className="topbar__caption">デッキ</span>}
           </button>
           {deckOpen && (
             <div className="topbar__deck-menu" role="dialog" aria-label="現在のデッキ">
@@ -340,6 +345,7 @@ export function TopBar({
           disabled={peekDisabled || !onTogglePeek}
         >
           <img className="topbar__btn-icon" src={systemIcon('map')} alt="" draggable={false} />
+          {battleStatus && <span className="topbar__caption">マップ</span>}
         </button>
         <button
           type="button"
@@ -349,6 +355,7 @@ export function TopBar({
           onClick={onOpenMenu}
         >
           <img className="topbar__btn-icon" src={systemIcon('settings')} alt="" draggable={false} />
+          {battleStatus && <span className="topbar__caption">メニュー</span>}
         </button>
       </div>
     </div>

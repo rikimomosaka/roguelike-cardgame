@@ -170,7 +170,7 @@ const classicPresentation: PresentationContextValue = {
   resetPresentationSettings: () => undefined,
 }
 
-function renderBattle(myMemberId: string | null = 'player:1', battleTheme: 'astral' | 'classic' = 'astral') {
+function renderBattle(myMemberId: string | null = 'player:1', battleTheme: 'gilded' | 'classic' = 'gilded') {
   const battle = (
     <TooltipHost>
       <BattleScreen accountId={myMemberId === 'player:0' ? 'alice' : 'bob'} snapshot={snapshot(myMemberId)} onBattleResolved={() => {}} />
@@ -309,22 +309,19 @@ describe('BattleScreen: ルームの戦闘', () => {
     expect(sentUrls(server)).not.toContain('play-card')
   })
 
-  it('手札の詳細は自分の札だけを表示し、札を押してもコマンドを送らない', async () => {
+  it('金縁の上部に進行をまとめ、手札一覧を開くボタンは表示しない', async () => {
     const server = serve(battleState())
     const { container } = renderBattle()
     await ready(container)
-    expect(container.querySelector('.battle-screen')).toHaveAttribute('data-battle-theme', 'astral')
-    fireEvent.click(screen.getByRole('button', { name: '手札の詳細' }))
-    const details = screen.getByRole('dialog', { name: '手札の詳細' })
-    expect(details).toHaveTextContent('ゲストの札')
-    expect(details).not.toHaveTextContent('ホストの札')
-    fireEvent.click(details.querySelector('.card')!)
-    fireEvent.click(within(details).getByRole('button', { name: '閉じる' }))
-    expect(screen.queryByRole('dialog', { name: '手札の詳細' })).toBeNull()
+    expect(container.querySelector('.battle-screen')).toHaveAttribute('data-battle-theme', 'gilded')
+    expect(container.querySelector('.topbar .battle-state-ribbon')).not.toBeNull()
+    expect(screen.queryByRole('button', { name: '手札の詳細' })).toBeNull()
+    expect(container.querySelector('.hand')).toHaveTextContent('ゲストの札')
+    expect(container.querySelector('.hand')).not.toHaveTextContent('ホストの札')
     expect(sentUrls(server)).not.toContain('play-card')
   })
 
-  it('戦闘UIを「従来」にすると、星環だけの部品（予約・手札の詳細・離すと使う）を出さず、予告は元のまま出る', async () => {
+  it('戦闘UIを「従来」にすると、高速表示の部品（予約・離すと使う）を出さず、予告は元のまま出る', async () => {
     const state = battleState()
     for (const ally of state.allies) {
       ally.intent = {

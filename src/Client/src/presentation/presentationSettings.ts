@@ -1,7 +1,7 @@
 export const PRESENTATION_SETTINGS_STORAGE_KEY = 'roguelike-cardgame.presentation.v1'
 
 export type MotionLevel = 'full' | 'reduced' | 'off'
-export type BattleTheme = 'astral' | 'classic'
+export type BattleTheme = 'gilded' | 'night' | 'classic'
 export type UiScale = 90 | 100 | 110
 
 export type PresentationSettings = {
@@ -13,7 +13,7 @@ export type PresentationSettings = {
 }
 
 export const DEFAULT_PRESENTATION_SETTINGS: PresentationSettings = {
-  battleTheme: 'astral',
+  battleTheme: 'gilded',
   motionLevel: 'full',
   screenShake: true,
   flashes: true,
@@ -30,7 +30,9 @@ export function sanitizePresentationSettings(value: unknown): PresentationSettin
 
   const candidate = value as Partial<PresentationSettings>
   return {
-    battleTheme: candidate.battleTheme === 'classic' ? 'classic' : DEFAULT_PRESENTATION_SETTINGS.battleTheme,
+    // 旧版は初回にも 'astral' を自動保存していた。旧既定値は金縁へ移し、星環を選び直すと night を保存する。
+    battleTheme: candidate.battleTheme === 'classic' || candidate.battleTheme === 'night'
+      ? candidate.battleTheme : DEFAULT_PRESENTATION_SETTINGS.battleTheme,
     motionLevel: motionLevels.includes(candidate.motionLevel as MotionLevel)
       ? candidate.motionLevel as MotionLevel
       : DEFAULT_PRESENTATION_SETTINGS.motionLevel,

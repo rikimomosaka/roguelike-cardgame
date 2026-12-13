@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { cardFlightMs, handLayout } from './handPresentation'
 
 describe('手札の配置と使用演出', () => {
-  it('星環では5枚を124px間隔に並べ、多いときも両端の傾きと広がりを抑える', () => {
-    expect(handLayout(0, 'astral')).toEqual([])
-    expect(handLayout(1, 'astral')).toEqual([{ x: 0, y: 0, r: 0 }])
-    expect(handLayout(5, 'astral').map(slot => slot.x)).toEqual([-248, -124, 0, 124, 248])
+  it('金縁では5枚を124px間隔に並べ、多いときも両端の傾きと広がりを抑える', () => {
+    expect(handLayout(0, 'gilded')).toEqual([])
+    expect(handLayout(1, 'gilded')).toEqual([{ x: 0, y: 0, r: 0 }])
+    expect(handLayout(5, 'gilded').map(slot => slot.x)).toEqual([-248, -124, 0, 124, 248])
     for (const count of [2, 5, 6, 10, 20]) {
-      const slots = handLayout(count, 'astral')
+      const slots = handLayout(count, 'gilded')
       for (const [i, slot] of slots.entries()) {
         expect(Math.abs(slot.x)).toBeLessThanOrEqual(260)
         expect(Math.abs(slot.r)).toBeLessThanOrEqual(3)
@@ -24,10 +24,10 @@ describe('手札の配置と使用演出', () => {
     expect(cardFlightMs('classic', 'reduced', 'discard')).toEqual({ center: 173, leave: 202 })
   })
 
-  it('星環の移動は軽減・停止にも追従する', () => {
-    expect(cardFlightMs('astral', 'full', 'discard')).toEqual({ center: 180, leave: 180 })
-    expect(cardFlightMs('astral', 'full', 'exhaust')).toEqual({ center: 180, leave: 220 })
-    expect(cardFlightMs('astral', 'reduced', 'exhaust')).toEqual({ center: 86, leave: 106 })
-    expect(cardFlightMs('astral', 'off', 'discard')).toEqual({ center: 0, leave: 0 })
+  it('金縁の移動は軽減・停止にも追従する', () => {
+    expect(cardFlightMs('gilded', 'full', 'discard')).toEqual({ center: 180, leave: 180 })
+    expect(cardFlightMs('gilded', 'full', 'exhaust')).toEqual({ center: 180, leave: 220 })
+    expect(cardFlightMs('gilded', 'reduced', 'exhaust')).toEqual({ center: 86, leave: 106 })
+    expect(cardFlightMs('gilded', 'off', 'discard')).toEqual({ center: 0, leave: 0 })
   })
 })

@@ -58,18 +58,20 @@ describe('SettingsScreen presentation controls', () => {
     expect(screen.getByRole('group', { name: '戦闘UI' })).toBeTruthy()
   })
 
-  it('remembers the battle theme and lets the player restore either layout', () => {
+  it('remembers the battle theme and lets the player restore both previous layouts', () => {
     const settings = <PresentationProvider><SettingsScreen onBack={() => undefined} /></PresentationProvider>
     const option = (name: string) => within(screen.getByRole('group', { name: '戦闘UI' }))
       .getByRole('button', { name })
     const view = render(settings)
+    expect(option('金縁（高速）').getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(option('星環（高速）'))
     expect(option('星環（高速）').getAttribute('aria-pressed')).toBe('true')
     fireEvent.click(option('従来'))
     view.unmount()
     render(settings)
     expect(option('従来').getAttribute('aria-pressed')).toBe('true')
-    fireEvent.click(option('星環（高速）'))
-    expect(option('星環（高速）').getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(option('金縁（高速）'))
+    expect(option('金縁（高速）').getAttribute('aria-pressed')).toBe('true')
   })
 
   it('updates shake, flash, motion, and UI scale without changing audio settings', () => {

@@ -254,6 +254,7 @@ import type { BattleTutorialControl } from './battleScreen/tutorialControl'
 import { cardFlightMs, handLayout, PLAY_LIFT_PX } from './battleScreen/handPresentation'
 import './BattleScreen.css'
 import './BattleAstral.css'
+import './BattleGilded.css'
 import { stageSize } from '../stage'
 
 // -------------------- Exported intermediate types --------------------
@@ -2034,7 +2035,9 @@ function HandCard({
 
   useEffect(() => {
     if (!cardEl || !draggable || leaving || hidden) return
+    const liftHint = battleTheme === 'gilded' ? cardEl.nextElementSibling : null
     const resetDragVisual = () => {
+      if (liftHint instanceof HTMLElement) liftHint.style.removeProperty('--lift')
       cardEl.classList.remove('is-dragging')
       cardEl.classList.remove('is-over-target', 'is-in-play-zone')
       delete document.documentElement.dataset.cardDragging
@@ -2075,6 +2078,10 @@ function HandCard({
       cardEl.style.setProperty('--drag-y', `${dy}px`)
       if (drag.moved) {
         document.documentElement.dataset.cardDragging = '1'
+        // 表示だけを更新する。使用判定と同じ舞台座標を使い、ドラッグ中の再描画は増やさない。
+        if (liftHint instanceof HTMLElement && latestRef.current.playable) {
+          liftHint.style.setProperty('--lift', String(Math.min(1, Math.max(0, -dy / PLAY_LIFT_PX))))
+        }
         const overTarget = latestRef.current.onDragMove?.(event.clientX, event.clientY) ?? false
         cardEl.classList.toggle('is-over-target', overTarget)
         cardEl.classList.toggle('is-in-play-zone', latestRef.current.playable && dy <= -PLAY_LIFT_PX)
@@ -2120,7 +2127,7 @@ function HandCard({
       cardEl.removeEventListener('pointerup', finishPointer)
       cardEl.removeEventListener('pointercancel', cancelPointer)
     }
-  }, [cardEl, draggable, hidden, leaving])
+  }, [battleTheme, cardEl, draggable, hidden, leaving])
 
   const handleCardClick: MouseEventHandler<HTMLDivElement> | undefined =
     (onClick || (card.unavailableReason && !interactionLocked))
@@ -2137,7 +2144,7 @@ function HandCard({
     <>
       <BattleCardVisual
         card={card}
-        detailsOnFocus={battleTheme === 'astral'}
+        detailsOnFocus={battleTheme !== 'classic'}
         className={[
           card.playable && !card.cardUsageLimitReached ? 'is-playable' : '',
           leaving ? 'is-leaving' : '',
@@ -2149,7 +2156,7 @@ function HandCard({
         onClick={leaving ? undefined : handleCardClick}
       />
       <span ref={probeRefCb} aria-hidden="true" className="hand__probe">
-        {battleTheme === 'astral' && onClick ? '離すと使う' : null}
+        {battleTheme !== 'classic' && onClick ? '離すと使う' : null}
       </span>
       {card.unavailableReason && !leaving && showUnavailableReason ? (
         <span
@@ -2169,7 +2176,7 @@ function HandCard({
 
 // -------------------- Pile modal --------------------
 
-type PileKind = 'draw' | 'discard' | 'exhaust' | 'hand'
+type PileKind = 'draw' | 'discard' | 'exhaust'
 
 type PileModalProps = {
   kind: PileKind
@@ -2179,7 +2186,7 @@ type PileModalProps = {
 
 function PileModal({ kind, cards, onClose }: PileModalProps) {
   const { catalog } = useCardCatalog()
-  const title = { draw: '山札', discard: '捨札', exhaust: '除外', hand: '手札の詳細' }[kind]
+  const title = { draw: '山札', discard: '捨札', exhaust: '除外' }[kind]
   // Why: 山札はシャッフル順を伏せるためカード名でソート (TopBar デッキ表示と
   // 同じ方式)。捨札 / 除外は実際の積み順を保持する。
   const ordered = kind === 'draw'
@@ -2195,12 +2202,6 @@ function PileModal({ kind, cards, onClose }: PileModalProps) {
         className="pile-modal"
         data-pile={kind}
         role="dialog"
-        onKeyDown={event => {
-          if (kind === 'hand' && event.key === 'Escape') {
-            event.preventDefault()
-            onClose()
-          }
-        }}
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
       >
@@ -2211,7 +2212,7 @@ function PileModal({ kind, cards, onClose }: PileModalProps) {
               <span className="pile-modal__note"> ※山札の順番は不明</span>
             ) : null}
           </span>
-          <button type="button" className="pile-modal__close" autoFocus={kind === 'hand'} onClick={onClose} aria-label="閉じる">
+          <button type="button" className="pile-modal__close" onClick={onClose} aria-label="閉じる">
             ×
           </button>
         </header>
@@ -6945,7 +6946,13 @@ function BattleScreenInner({
     'ultimate',
     comboSkillAvailability.ultimateDisabled || viewingReplay,
   )
-  const phaseLabel: Record<BattleStateDto['phase'], string> = {
+  const gilded = battleTheme === 'gilded'
+  const phaseLabel: Record<BattleStateDto['phase'], string> = gilded ? {
+    PlayerInput: '行動選択',
+    PlayerAttacking: '味方の行動',
+    EnemyAttacking: '敵の行動',
+    Resolved: '戦闘結果',
+  } : {
     PlayerInput: 'PLANNING',
     PlayerAttacking: 'ALLY ACTION',
     EnemyAttacking: 'ENEMY ACTION',
@@ -6956,6 +6963,17 @@ function BattleScreenInner({
       || (readyIntent?.participantId === participant.participantId
         && readyIntent.turn === displayedState.turn)).length ?? 0
   const participantCount = displayedState.participants?.length ?? 1
+  const battleStatus = (
+    <div className="battle-state-ribbon" role="status" aria-live="polite">
+      <span className="battle-state-ribbon__turn">TURN <b>{displayedState.turn}</b></span>
+      <span className={`battle-state-ribbon__phase is-${displayedState.phase.toLowerCase()}`}>
+        {phaseLabel[displayedState.phase] ?? displayedState.phase}
+      </span>
+      <span className="battle-state-ribbon__ready">
+        READY {readyParticipants}/{participantCount}
+      </span>
+    </div>
+  )
 
   // 行動を見ている相手が敵（サモンカードで呼んだ敵も）なら、その絵でカードを出す。
   const enemyCardArtOwner: CardArtOwner | null = replayView
@@ -6967,13 +6985,15 @@ function BattleScreenInner({
     <CardArtHeroProvider heroId={displayedParticipant?.characterId ?? primaryParticipant?.characterId ?? snapshot.run.characterId}>
     {/* 敵の行動を再生している間は、敵カード（専用イラスト無し）にその敵のドット絵を出す。 */}
     <CardArtOwnerProvider owner={enemyCardArtOwner}>
-    <div className="battle-screen" data-battle-theme={battleTheme} ref={battleScreenRef}>
-      {/* Why: ユーザ要望「上のバーは map 画面のものをそのまま」。
-          HP は live battle override (heroHp.cur)、potion 操作は battle 内で
-          discard 不可なので onDiscardPotion は no-op。
-          TopBar は .battle の外側に置くことで stage の intent chip 等と
-          視覚的に重ならないようにする。 */}
+    <div
+      className="battle-screen"
+      data-battle-theme={battleTheme}
+      data-battle-layout={battleTheme !== 'classic' ? 'fan' : undefined}
+      ref={battleScreenRef}
+    >
+      {/* 舞台の高さはどのテーマも同じ。金縁では進行状況を上部の中央に組み込む。 */}
       <TopBar
+        battleStatus={gilded ? battleStatus : undefined}
         currentHp={heroHp.cur}
         maxHp={heroHp.max}
         instantHp={replayActionInProgress}
@@ -7022,18 +7042,9 @@ function BattleScreenInner({
         {/* Stage */}
         <div
           className="battle__stage"
-          inert={pileOpen === 'hand'}
           data-formation={formation}
         >
-          <div className="battle-state-ribbon" role="status" aria-live="polite">
-            <span className="battle-state-ribbon__turn">TURN {displayedState.turn}</span>
-            <span className={`battle-state-ribbon__phase is-${displayedState.phase.toLowerCase()}`}>
-              {phaseLabel[displayedState.phase] ?? displayedState.phase}
-            </span>
-            <span className="battle-state-ribbon__ready">
-              READY {readyParticipants}/{participantCount}
-            </span>
-          </div>
+          {!gilded && battleStatus}
           {!roomRun && partyHeroes.length > 0 ? (
             <div className="battle-party" role="group" aria-label="パーティ">
               {partyHeroes.map(hero => {
@@ -7173,7 +7184,7 @@ function BattleScreenInner({
                     idlePhase={idlePhaseFor('player', i)}
                     isTargeted={isTargeted}
                     showTargetVisual={playerOccupiedCount > 1}
-                    showReservation={battleTheme === 'astral' && !viewingReplay && !!actor
+                    showReservation={battleTheme !== 'classic' && !viewingReplay && !!actor
                       && actor.instanceId === (primaryParticipant?.actorInstanceId ?? heroActorRaw?.instanceId)}
                     attackingDir={attackingDir}
                     attackMotion={attackingDir ? slotAnim.attackMotion : undefined}
@@ -7510,16 +7521,6 @@ function BattleScreenInner({
               Why: key を instanceId にすることで React が DOM を 1:1 で追跡し、
               新規カードのみ entry CSS animation が走り、再 mount 不要なカードは
               アニメ再生されない (急に再描画されない)。 */}
-          {battleTheme === 'astral' && !viewingReplay && (
-            <button
-              type="button"
-              className="hand-details"
-              onClick={() => setPileOpen('hand')}
-              disabled={handDemos.length === 0}
-            >
-              手札の詳細
-            </button>
-          )}
           <div className="hand-wrap" ref={handWrapRef}>
             <div className="hand" data-audio-ui="off" data-crowded={handDemos.length > 5 || undefined}>
               {handDemos.map((c, i) => {
@@ -7592,10 +7593,9 @@ function BattleScreenInner({
         <PileModal
           kind={pileOpen}
           cards={
-            pileOpen === 'hand' ? displayedState.hand
-              : pileOpen === 'draw' ? displayedState.drawPile
-                : pileOpen === 'discard' ? displayedState.discardPile
-                  : displayedState.exhaustPile
+            pileOpen === 'draw' ? displayedState.drawPile
+              : pileOpen === 'discard' ? displayedState.discardPile
+                : displayedState.exhaustPile
           }
           onClose={() => setPileOpen(null)}
         />
@@ -7801,7 +7801,7 @@ function BattleScreenInner({
           } as CSSProperties}
         >
           <BattleCardVisual card={playingCard.entry.demo} detailsDisabled ariaHidden />
-          {battleTheme === 'astral' && playingCard.awaitingResponse && (
+          {battleTheme !== 'classic' && playingCard.awaitingResponse && (
             <span className="playing-card__pending">通信中</span>
           )}
         </div>

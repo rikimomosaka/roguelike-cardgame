@@ -46,7 +46,7 @@ export function CombatFeedbackStack({
           className={`combat-feedback__item combat-feedback__item--${item.kind}`}
           style={{ '--feedback-index': index } as CSSProperties}
         >
-          {battleTheme === 'astral' ? astralFeedback(item) : item.text}
+          {battleTheme !== 'classic' ? astralFeedback(item) : item.text}
         </span>
       ))}
     </div>

@@ -595,7 +595,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   // ---- 戦闘開始の画面転換（シャッター） ----
   // 新しく始まった戦闘は、シャッターが閉じ切ってから戦闘画面に切り替え、裏で読み込みを済ませて開く。
   // 開いた画面（続きから・マップの覗き見から戻る）で既に戦闘中なら、シャッターなしでそのまま出す。
-  const { effectiveMotionLevel, settings: { battleTheme } } = usePresentationSettings()
+  const { effectiveMotionLevel } = usePresentationSettings()
   const shutterEnabled = effectiveMotionLevel !== 'off'
   const [shownBattleKey, setShownBattleKey] = useState<string | null>(activeBattleKey)
 
@@ -1134,8 +1134,8 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
       {graceLeft !== null && (
         <p
           className="is-warning"
-          role={battleTheme === 'astral' ? 'timer' : undefined}
-          aria-live={battleTheme === 'astral' ? 'off' : undefined}
+          role="timer"
+          aria-live="off"
         >
           ホストの接続を待っています（残り {formatSecondsLeft(graceLeft)}）
         </p>
@@ -1179,7 +1179,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
           menuOpen={menuOpen}
           onOpenMenu={toggleMenu}
         />
-        {battleTheme === 'astral' && connectionNotice && (
+        {connectionNotice && (
           <div className="map-screen__room-status" role="status" aria-live="polite">
             {connectionNotice}
           </div>

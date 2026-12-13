@@ -240,7 +240,8 @@ function SettingsScreenInner({ onBack, embedded, onOpenDev }: InnerProps) {
               ariaLabel="戦闘UI"
               value={presentation.battleTheme}
               options={[
-                { value: 'astral', label: '星環（高速）' },
+                { value: 'gilded', label: '金縁（高速）' },
+                { value: 'night', label: '星環（高速）' },
                 { value: 'classic', label: '従来' },
               ]}
               onChange={battleTheme => updatePresentationSettings({ battleTheme })}

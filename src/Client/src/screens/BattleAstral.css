@@ -1,5 +1,5 @@
-/* 星環。背景・主人公の専用枠は既存の絵を使い、操作面だけを夜色でつなぐ。 */
-.battle-screen[data-battle-theme="astral"] {
+/* 金縁・星環共通の高速手札配置。星環の配色を基準にし、金縁の意匠は BattleGilded.css に分離する。 */
+.battle-screen[data-battle-layout="fan"] {
   --night: #0a101c;
   --slate: #101827;
   --ink-light: #f4f5ec;
@@ -12,7 +12,7 @@
   --star-shape: polygon(50% 0, 62% 37%, 100% 50%, 62% 63%, 50% 100%, 38% 63%, 0 50%, 38% 37%);
 }
 
-[data-battle-theme="astral"] .battle__pattern {
+[data-battle-layout="fan"] .battle__pattern {
   display: block;
   position: absolute;
   inset: 0;
@@ -24,8 +24,8 @@
 }
 
 /* 手元の弧は静止。下側は .battle の外に抜き、立ち絵の中心には線を通さない。 */
-[data-battle-theme="astral"] .battle__pattern::before,
-[data-battle-theme="astral"] .battle__pattern::after {
+[data-battle-layout="fan"] .battle__pattern::before,
+[data-battle-layout="fan"] .battle__pattern::after {
   content: "";
   position: absolute;
   bottom: -302px;
@@ -36,13 +36,13 @@
   border: 1px solid var(--hairline);
   box-shadow: 0 -3px 16px #7ac6ff16, inset 0 12px 54px #80caff14;
 }
-[data-battle-theme="astral"] .battle__pattern::after {
+[data-battle-layout="fan"] .battle__pattern::after {
   bottom: -315px;
   border-color: #a0cbf534;
   box-shadow: none;
 }
 
-.battle-screen[data-battle-theme="astral"] .battle-state-ribbon {
+.battle-screen[data-battle-layout="fan"] .battle-state-ribbon {
   border-image: none;
   border-color: var(--hairline);
   background: linear-gradient(100deg, #132945ed, #0a101cf5 46%, #132945ed);
@@ -52,89 +52,88 @@
   gap: 12px;
   box-shadow: inset 0 1px #fff1, 0 3px 8px #03090f66;
 }
-[data-battle-theme="astral"] .battle-state-ribbon::before,
-[data-battle-theme="astral"] .hand-details::before {
+[data-battle-layout="fan"] .battle-state-ribbon::before {
   content: "";
   width: 14px;
   height: 18px;
   background: var(--star);
   clip-path: var(--star-shape);
 }
-[data-battle-theme="astral"] .battle-state-ribbon__turn { color: var(--star); }
-[data-battle-theme="astral"] .battle-state-ribbon__ready { color: var(--aim); }
-[data-battle-theme="astral"] .battle-state-ribbon__phase.is-enemyattacking { color: var(--impact); }
+[data-battle-layout="fan"] .battle-state-ribbon__turn { color: var(--star); }
+[data-battle-layout="fan"] .battle-state-ribbon__ready { color: var(--aim); }
+[data-battle-layout="fan"] .battle-state-ribbon__phase.is-enemyattacking { color: var(--impact); }
 
-[data-battle-theme="astral"] .battle-party { top: 6px; }
+[data-battle-layout="fan"] .battle-party { top: 6px; }
 
 /* 後列の予告は舞台の上端から118px。AUTOを名前の隣に置き、帯を1段に収める。 */
-[data-battle-theme="astral"] .battle__stage:has(.battle__slot--back) .battle-party {
+[data-battle-layout="fan"] .battle__stage:has(.battle__slot--back) .battle-party {
   top: 3px;
   right: 304px;
   height: 26px;
 }
-[data-battle-theme="astral"] .battle__stage:has(.battle__slot--back) .battle-party__member {
+[data-battle-layout="fan"] .battle__stage:has(.battle__slot--back) .battle-party__member {
   flex-direction: row;
   flex: 0 1 206px;
   height: 100%;
 }
-[data-battle-theme="astral"] .battle__stage:has(.battle__slot--back) .battle-party__chip {
+[data-battle-layout="fan"] .battle__stage:has(.battle__slot--back) .battle-party__chip {
   flex: 1;
   min-width: 0;
   padding: 2px 5px;
 }
-[data-battle-theme="astral"] .battle__stage:has(.battle__slot--back) .battle-party__name {
+[data-battle-layout="fan"] .battle__stage:has(.battle__slot--back) .battle-party__name {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-[data-battle-theme="astral"] .battle__stage:has(.battle__slot--back) .battle-party__mark { flex-shrink: 0; }
-[data-battle-theme="astral"] .battle__stage:has(.battle__slot--back) .battle-party__pending { align-self: center; }
-[data-battle-theme="astral"] .battle__stage:has(.battle-party) .battle__slot--back .status-readiness {
+[data-battle-layout="fan"] .battle__stage:has(.battle__slot--back) .battle-party__mark { flex-shrink: 0; }
+[data-battle-layout="fan"] .battle__stage:has(.battle__slot--back) .battle-party__pending { align-self: center; }
+[data-battle-layout="fan"] .battle__stage:has(.battle-party) .battle__slot--back .status-readiness {
   top: -66px;
   line-height: 14px;
 }
-[data-battle-theme="astral"] .battle__stage:has(.battle-party) .battle-state-ribbon {
+[data-battle-layout="fan"] .battle__stage:has(.battle-party) .battle-state-ribbon {
   left: auto;
   right: 22px;
   transform: none;
 }
-[data-battle-theme="astral"] .battle-party__member:not(.is-controlled) .battle-party__chip,
-[data-battle-theme="astral"] .battle-party__toggle[aria-pressed="false"],
-[data-battle-theme="astral"] .room-member:not(.is-self) {
+[data-battle-layout="fan"] .battle-party__member:not(.is-controlled) .battle-party__chip,
+[data-battle-layout="fan"] .battle-party__toggle[aria-pressed="false"],
+[data-battle-layout="fan"] .room-member:not(.is-self) {
   color: var(--ink-light);
   border-color: var(--hairline);
   background: #101827ef;
 }
-[data-battle-theme="astral"] .battle-party__member.is-controlled .battle-party__chip,
-[data-battle-theme="astral"] .room-member.is-self {
+[data-battle-layout="fan"] .battle-party__member.is-controlled .battle-party__chip,
+[data-battle-layout="fan"] .room-member.is-self {
   border-color: var(--star);
   background: #162941f5;
   color: var(--star);
 }
 
 /* 足元は手札より上に二段分。頭上の参加者別の行動ボタンと予告の間隔は維持。 */
-[data-battle-theme="astral"] .battle__chars { bottom: 214px; }
-[data-battle-theme="astral"] .status-name {
+[data-battle-layout="fan"] .battle__chars { bottom: 214px; }
+[data-battle-layout="fan"] .status-name {
   color: var(--ink-light);
   background: linear-gradient(90deg, transparent, #0a101cd9 15% 85%, transparent);
   text-shadow: 0 1px 2px #000;
 }
-[data-battle-theme="astral"] .combat-feedback__item {
+[data-battle-layout="fan"] .combat-feedback__item {
   top: calc(var(--feedback-index, 0) * -23px);
 }
-[data-battle-theme="astral"] .combat-feedback__item--attack { --feedback-color: var(--star); }
-[data-battle-theme="astral"] .combat-feedback__item--damage { --feedback-color: var(--impact); }
-[data-battle-theme="astral"] .combat-feedback__item--block { --feedback-color: var(--orbit); }
+[data-battle-layout="fan"] .combat-feedback__item--attack { --feedback-color: var(--star); }
+[data-battle-layout="fan"] .combat-feedback__item--damage { --feedback-color: var(--impact); }
+[data-battle-layout="fan"] .combat-feedback__item--block { --feedback-color: var(--orbit); }
 
-[data-battle-theme="astral"] .status-readiness {
+[data-battle-layout="fan"] .status-readiness {
   padding-inline: 6px;
   background: #0a101ce0;
   border-bottom: 1px solid currentColor;
 }
-[data-battle-theme="astral"] .status-readiness.is-planning { color: var(--moon); }
-[data-battle-theme="astral"] .status-readiness.is-ready { color: var(--aim); }
+[data-battle-layout="fan"] .status-readiness.is-planning { color: var(--moon); }
+[data-battle-layout="fan"] .status-readiness.is-ready { color: var(--aim); }
 
 /* 対象の目印は HP の左右にも。頭上の「行動」を隠さずに対象を追える。 */
-[data-battle-theme="astral"] .battle__slot.is-targeted .status-hp::after {
+[data-battle-layout="fan"] .battle__slot.is-targeted .status-hp::after {
   content: "";
   position: absolute;
   inset: -4px -3px;
@@ -144,7 +143,7 @@
 }
 
 /* 自分の予約だけに印を付ける。HIT が多い時は弧だけを残す。 */
-[data-battle-theme="astral"] .attack-reservation {
+[data-battle-layout="fan"] .attack-reservation {
   position: absolute;
   top: -67px;
   left: 50%;
@@ -160,7 +159,7 @@
   white-space: nowrap;
   pointer-events: none;
 }
-[data-battle-theme="astral"] .attack-reservation__arc {
+[data-battle-layout="fan"] .attack-reservation__arc {
   display: flex;
   justify-content: space-evenly;
   align-items: center;
@@ -169,24 +168,24 @@
   border-bottom: 1px solid var(--orbit);
   border-radius: 50%;
 }
-[data-battle-theme="astral"] .attack-reservation__arc i {
+[data-battle-layout="fan"] .attack-reservation__arc i {
   width: 10px;
   height: 12px;
   background: currentColor;
   clip-path: var(--star-shape);
 }
-[data-battle-theme="astral"] .battle__slot:has(.attack-reservation) .status-readiness { top: -86px; }
+[data-battle-layout="fan"] .battle__slot:has(.attack-reservation) .status-readiness { top: -86px; }
 
 /* 前列の枠数を基準に、左右の HP・状態欄に干渉しない幅だけ使う。
    左端から主人公の右端まで 367 / 420px。左右それぞれに余白を足す。 */
-[data-battle-theme="astral"] .battle__combo-controls {
+[data-battle-layout="fan"] .battle__combo-controls {
   bottom: 187px;
   align-items: center;
 }
-[data-battle-theme="astral"] [data-formation="duel"] { --reserve-sides: 760px; }
-[data-battle-theme="astral"] [data-formation="small"] { --reserve-sides: 864px; }
+[data-battle-layout="fan"] [data-formation="duel"] { --reserve-sides: 760px; }
+[data-battle-layout="fan"] [data-formation="small"] { --reserve-sides: 864px; }
 
-[data-battle-theme="astral"] .battle__combo-controls::before {
+[data-battle-layout="fan"] .battle__combo-controls::before {
   content: "";
   position: absolute;
   inset: -5px -7px;
@@ -196,22 +195,22 @@
   box-shadow: 0 4px 10px #050c1955;
   pointer-events: none;
 }
-[data-battle-theme="astral"] .battle__combo[data-combo-stage="0"] {
+[data-battle-layout="fan"] .battle__combo[data-combo-stage="0"] {
   --combo-mid: var(--moon);
   --combo-lo: #839dbb;
 }
-.battle-screen[data-battle-theme="astral"] .finisher-record-button:not(.is-afterimage-saved) {
+.battle-screen[data-battle-layout="fan"] .finisher-record-button:not(.is-afterimage-saved) {
   border-image: none;
   border: 1px solid var(--hairline);
   background: var(--slate);
   color: var(--moon);
 }
-[data-battle-theme="astral"] .finisher-record-button:is(:focus-visible, :hover) {
+[data-battle-layout="fan"] .finisher-record-button:is(:focus-visible, :hover) {
   outline: 2px solid var(--aim);
 }
-[data-battle-theme="astral"] .combo-gauge { border-color: var(--orbit); }
+[data-battle-layout="fan"] .combo-gauge { border-color: var(--orbit); }
 
-[data-battle-theme="astral"] :is([data-formation="duel"], [data-formation="small"]) .battle__combo-controls {
+[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .battle__combo-controls {
   --combo-scale: 1;
   width: min(640px, calc(100% - var(--reserve-sides)));
   height: 54px;
@@ -219,36 +218,36 @@
   grid-template-columns: 1.1fr 1fr 1.15fr 1fr 1fr;
   column-gap: 4px;
 }
-[data-battle-theme="astral"] :is([data-formation="duel"], [data-formation="small"]) .battle__combo {
+[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .battle__combo {
   width: 100%;
   height: 54px;
 }
-[data-battle-theme="astral"] :is([data-formation="duel"], [data-formation="small"]) .battle__combo-k {
+[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .battle__combo-k {
   font-size: 12px;
   letter-spacing: 1px;
   gap: 2px;
 }
-[data-battle-theme="astral"] :is([data-formation="duel"], [data-formation="small"]) .battle__combo-v {
+[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .battle__combo-v {
   inset: 16px 0 0;
   transform: skewX(-6deg);
   display: flex;
   justify-content: center;
   gap: 3px;
 }
-[data-battle-theme="astral"] :is([data-formation="duel"], [data-formation="small"]) .battle__combo-current {
+[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .battle__combo-current {
   font-size: 30px;
 }
-[data-battle-theme="astral"] :is([data-formation="duel"], [data-formation="small"]) .battle__combo-max {
+[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .battle__combo-max {
   position: static;
   font-size: 10px;
 }
-[data-battle-theme="astral"] :is([data-formation="duel"], [data-formation="small"]) .combo-gauge {
+[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .combo-gauge {
   width: 100%;
   height: 20px;
   margin-top: 17px;
   --gauge-cut: 3px;
 }
-[data-battle-theme="astral"] :is([data-formation="duel"], [data-formation="small"]) .combo-gauge::before {
+[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .combo-gauge::before {
   content: "ゲージ";
   position: absolute;
   bottom: calc(100% + 4px);
@@ -257,10 +256,10 @@
   font: 12px/1.2 var(--font-body);
   text-align: center;
 }
-[data-battle-theme="astral"] :is([data-formation="duel"], [data-formation="small"]) .combo-gauge__value {
+[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .combo-gauge__value {
   font-size: 12px;
 }
-[data-battle-theme="astral"] :is([data-formation="duel"], [data-formation="small"]) .finisher-record-button {
+[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .finisher-record-button {
   width: 100%;
   height: 44px;
   flex-direction: column;
@@ -269,18 +268,18 @@
 }
 
 /* READY / 解除 と、操作を一時停止している理由には別の領域を確保。 */
-[data-battle-theme="astral"] .end-turn:not(:disabled) {
+[data-battle-layout="fan"] .end-turn:not(:disabled) {
   color: var(--star);
   filter: drop-shadow(0 2px 6px #ffd47c44);
 }
-[data-battle-theme="astral"] .end-turn.is-ready:not(:disabled) {
+[data-battle-layout="fan"] .end-turn.is-ready:not(:disabled) {
   color: var(--aim);
   filter: drop-shadow(0 2px 6px #64e6de44);
 }
-[data-battle-theme="astral"] .end-turn:not(:disabled):is(:hover, :focus-visible) {
+[data-battle-layout="fan"] .end-turn:not(:disabled):is(:hover, :focus-visible) {
   filter: brightness(1.22) drop-shadow(0 0 7px #9fdcff99);
 }
-[data-battle-theme="astral"] .battle-room-lock {
+[data-battle-layout="fan"] .battle-room-lock {
   left: auto;
   right: 132px;
   bottom: 102px;
@@ -291,9 +290,9 @@
   background: var(--night);
   border-color: var(--hairline);
 }
-[data-battle-theme="astral"] [data-formation="dense"] .battle-replay,
-[data-battle-theme="astral"] [data-formation="dense"] .battle-ready-notice { bottom: 414px; }
-[data-battle-theme="astral"] .battle-wait {
+[data-battle-layout="fan"] [data-formation="dense"] .battle-replay,
+[data-battle-layout="fan"] [data-formation="dense"] .battle-ready-notice { bottom: 414px; }
+[data-battle-layout="fan"] .battle-wait {
   width: 178px;
   box-sizing: border-box;
   padding: 6px;
@@ -304,13 +303,13 @@
   background: #0a101cf5;
   color: var(--ink-light);
 }
-[data-battle-theme="astral"] .battle-wait__detail {
+[data-battle-layout="fan"] .battle-wait__detail {
   color: var(--moon);
   letter-spacing: 0;
   white-space: normal;
   text-align: center;
 }
-[data-battle-theme="astral"] .pile__lbl {
+[data-battle-layout="fan"] .pile__lbl {
   display: block;
   position: absolute;
   top: calc(100% + 2px);
@@ -321,19 +320,19 @@
   letter-spacing: 2px;
   text-shadow: 0 1px 2px var(--night);
 }
-[data-battle-theme="astral"] .energy__recovery {
+[data-battle-layout="fan"] .energy__recovery {
   font-size: 13px;
   color: var(--ink-light);
 }
-[data-battle-theme="astral"] .energy__cur { color: var(--star); }
+[data-battle-layout="fan"] .energy__cur { color: var(--star); }
 
 /* 中心はドロー／生成の着地点でもある。縁とコスト台座を含めて画面内に収める。 */
-[data-battle-theme="astral"] .hand-wrap {
+[data-battle-layout="fan"] .hand-wrap {
   bottom: 10px;
   height: var(--card-height);
 }
-[data-battle-theme="astral"] .hand-wrap::before,
-[data-battle-theme="astral"] .hand-wrap::after {
+[data-battle-layout="fan"] .hand-wrap::before,
+[data-battle-layout="fan"] .hand-wrap::after {
   content: "";
   position: absolute;
   top: -2px;
@@ -343,17 +342,17 @@
   clip-path: var(--star-shape);
   pointer-events: none;
 }
-[data-battle-theme="astral"] .hand-wrap::before { left: 10px; }
-[data-battle-theme="astral"] .hand-wrap::after { right: 10px; }
-[data-battle-theme="astral"] .hand > .card {
+[data-battle-layout="fan"] .hand-wrap::before { left: 10px; }
+[data-battle-layout="fan"] .hand-wrap::after { right: 10px; }
+[data-battle-layout="fan"] .hand > .card {
   transform-origin: center;
   transition: transform 100ms ease-out, box-shadow 80ms ease-out, translate 100ms ease-out;
 }
-[data-battle-theme="astral"] .hand > .card.is-playable {
+[data-battle-layout="fan"] .hand > .card.is-playable {
   border-color: var(--aim);
   box-shadow: 0 0 0 1px #64e6de80, 0 0 10px #64e6de3d, 0 4px 7px #010814aa;
 }
-[data-battle-theme="astral"] .hand > .card:is(:hover, :focus-visible):not(.is-dragging, .is-leaving) {
+[data-battle-layout="fan"] .hand > .card:is(:hover, :focus-visible):not(.is-dragging, .is-leaving) {
   transform: translate(var(--fan-x), calc(var(--fan-y) - 5px)) rotate(var(--fan-r)) scale(1.06);
   transition-duration: 60ms;
   z-index: 100;
@@ -363,22 +362,22 @@
   box-shadow: 0 0 14px #ffd47c77, 0 6px 16px #010814aa;
 }
 /* 重なった札は、前後の一枚だけ少し開いて元コストを見せる。 */
-[data-battle-theme="astral"] .hand[data-crowded] > .card:has(+ .hand__probe + .card:is(:hover, :focus-visible)):not(.is-dragging, .is-leaving) {
+[data-battle-layout="fan"] .hand[data-crowded] > .card:has(+ .hand__probe + .card:is(:hover, :focus-visible)):not(.is-dragging, .is-leaving) {
   translate: -10px;
 }
-[data-battle-theme="astral"] .hand[data-crowded] > .card:is(:hover, :focus-visible) + .hand__probe + .card:not(.is-dragging, .is-leaving) {
+[data-battle-layout="fan"] .hand[data-crowded] > .card:is(:hover, :focus-visible) + .hand__probe + .card:not(.is-dragging, .is-leaving) {
   translate: 10px;
 }
-[data-battle-theme="astral"] .hand > .card.is-dragging {
+[data-battle-layout="fan"] .hand > .card.is-dragging {
   transition: none;
   outline: 2px solid var(--star);
 }
-[data-battle-theme="astral"] .hand > .card.is-dragging.is-in-play-zone {
+[data-battle-layout="fan"] .hand > .card.is-dragging.is-in-play-zone {
   outline-color: var(--aim);
   box-shadow: 0 0 18px #64e6de99;
 }
-[data-battle-theme="astral"] .hand__probe { display: none; }
-[data-battle-theme="astral"] .is-in-play-zone + .hand__probe:not(:empty) {
+[data-battle-layout="fan"] .hand__probe { display: none; }
+[data-battle-layout="fan"] .is-in-play-zone + .hand__probe:not(:empty) {
   display: block;
   position: absolute;
   bottom: 94px;
@@ -393,7 +392,7 @@
   pointer-events: none;
 }
 /* 速い応答ではちらつかせず、待機表示のために入力や応答処理を遅らせない。 */
-[data-battle-theme="astral"] .playing-card__pending {
+[data-battle-layout="fan"] .playing-card__pending {
   position: absolute;
   bottom: calc(100% + 8px);
   left: 10%;
@@ -411,52 +410,13 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
-[data-battle-theme="astral"] .hand-card-unavailable {
+[data-battle-layout="fan"] .hand-card-unavailable {
   bottom: 62px;
   font-size: 12px;
   background: #210f19f7;
   border-color: var(--impact);
 }
-[data-battle-theme="astral"] .hand-details {
-  position: absolute;
-  z-index: var(--z-hud);
-  left: calc(50% - 520px);
-  bottom: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 128px;
-  height: 44px;
-  border: 1px solid var(--hairline);
-  background: linear-gradient(115deg, #1c3858, var(--slate));
-  color: var(--ink-light);
-  font: 15px/1 var(--font-body);
-  cursor: pointer;
-}
-[data-battle-theme="astral"] .hand-details:disabled {
-  opacity: .5;
-  cursor: default;
-}
-[data-battle-theme="astral"] .hand-details:not(:disabled):is(:hover, :focus-visible),
-[data-battle-theme="astral"] .pile:focus-visible {
+[data-battle-layout="fan"] .pile:focus-visible {
   outline: 2px solid var(--aim);
   outline-offset: 2px;
-}
-[data-battle-theme="astral"] .pile-modal[data-pile="hand"] {
-  border-color: var(--hairline);
-  background: var(--slate);
-}
-[data-battle-theme="astral"] .pile-modal[data-pile="hand"] .pile-modal__header {
-  color: var(--star);
-  border-color: var(--hairline);
-}
-[data-battle-theme="astral"] .pile-modal[data-pile="hand"] .pile-modal__close {
-  width: 40px;
-  height: 40px;
-  border-color: var(--hairline);
-  color: var(--ink-light);
-}
-[data-battle-theme="astral"] .pile-modal[data-pile="hand"] .pile-modal__item {
-  zoom: 1.5;
 }

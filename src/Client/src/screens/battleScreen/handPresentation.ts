@@ -15,15 +15,16 @@ export function handLayout(count: number, theme: BattleTheme) {
 
 const flightMs = {
   classic: { center: 360, discard: 420, exhaust: 460 },
-  astral: { center: 180, discard: 180, exhaust: 220 },
+  fast: { center: 180, discard: 180, exhaust: 220 },
 }
 
 // 1回の使用開始時に固定しておき、CSS と待機処理の両方に渡す。
 export function cardFlightMs(theme: BattleTheme, motion: MotionLevel, destination: 'discard' | 'exhaust') {
   const scale = motion === 'off' ? 0 : motion === 'reduced' ? 0.48 : 1
+  const timing = theme === 'classic' ? flightMs.classic : flightMs.fast
   return {
-    center: Math.round(flightMs[theme].center * scale),
-    leave: Math.round(flightMs[theme][destination] * scale),
+    center: Math.round(timing.center * scale),
+    leave: Math.round(timing[destination] * scale),
   }
 }
 
