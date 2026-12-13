@@ -18,12 +18,13 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 
 /// <summary>
 /// ストライカー 3 人の初期デッキを、本番の CPU（ターン内探索。AUTO・切断代行と同じ物）で自動で戦わせる
-/// （2026-12-06 に作り、2026-12-13 にこのテストだけの手順から本番の CPU へ切り替えた）。
+/// （2026-12-06 に作り、2026-12-13 にこのテストだけの手順から本番の CPU へ切り替えた。前の手順は消した。
+/// 前後の数字は docs/current-cpu-card-play-policy.md §12）。
 /// 目的は 2 つ:
 /// 1. どのキャラでも、組込データの最初の層の戦闘が例外なく最後まで進むこと（毎回のテストで確かめる。少ない回数）。
 /// 2. 数値の調整の目安（勝率・ターン数・残り HP）。環境変数 RCG_SIM_OUT に書き出し先を指定した時だけ、回数を増やして表を書く。
 ///    例: RCG_SIM_OUT=C:/tmp/sim.md dotnet test -c Release --filter StrikerBattleSimulation
-///    RCG_SIM_CPU=greedy で探索を使わない貪欲法、RCG_SIM_CPU=legacy で前の手順（比べる用）。
+///    RCG_SIM_CPU=greedy で、本番の CPU の探索を使わない貪欲法（上限を超えた時の切り替え先）と比べる。
 /// CPU は山札の順番も乱数も知らない前提で動く。数字はキャラ同士・カード同士を比べるために使う。
 /// </summary>
 public sealed class StrikerBattleSimulationTests
@@ -42,16 +43,12 @@ public sealed class StrikerBattleSimulationTests
 
         /// <summary>本番の CPU の、探索を使わない貪欲法（上限を超えた時の切り替え先）。</summary>
         Greedy,
-
-        /// <summary>2026-12-13 より前の、このテストの中だけの手順（<see cref="PlayTurn"/>）。前後を比べるために残してある。</summary>
-        Legacy,
     }
 
-    /// <summary>環境変数 RCG_SIM_CPU = search（既定）/ greedy / legacy。</summary>
+    /// <summary>環境変数 RCG_SIM_CPU = search（既定）/ greedy。</summary>
     private static SimCpu CpuMode => Environment.GetEnvironmentVariable("RCG_SIM_CPU") switch
     {
         "greedy" => SimCpu.Greedy,
-        "legacy" => SimCpu.Legacy,
         _ => SimCpu.Search,
     };
 
@@ -162,23 +159,13 @@ public sealed class StrikerBattleSimulationTests
                     new CardInstance(id, extraCardsUpgraded && Catalog.Cards[id].IsUpgradable))),
             };
         var (state, _) = BattleEngine.Start(run, encounterId, rng, Catalog);
-        var character = Catalog.Characters[characterId];
         int turns = 0;
         while (state.Outcome == RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending && turns < MaxTurns)
         {
             turns++;
-            if (mode == SimCpu.Legacy)
-            {
-                state = PlayTurn(state, character, rng);
-                if (state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending) break;
-                (state, _) = BattleEngine.EndTurn(state, rng, Catalog);
-            }
-            else
-            {
-                // 本番の AUTO と同じ入口: このターンの残りを CPU が使い、READY まで済ませる（1 人の戦闘なのでターンも解決する）。
-                state = BattleEngine.AutoPlayTurn(
-                    state, BattleParticipantAccess.DefaultPrimaryParticipantId, rng, Catalog).State;
-            }
+            // 本番の AUTO と同じ入口: このターンの残りを CPU が使い、READY まで済ませる（1 人の戦闘なのでターンも解決する）。
+            state = BattleEngine.AutoPlayTurn(
+                state, BattleParticipantAccess.DefaultPrimaryParticipantId, rng, Catalog).State;
         }
         var hero = state.Allies[0];
         return new Result(
@@ -207,104 +194,6 @@ public sealed class StrikerBattleSimulationTests
             hp += result.Won ? 100.0 * result.HpLeft / result.MaxHp : 0;
         }
         return (wins, turns, hp);
-    }
-
-    /// <summary>
-    /// 2026-12-13 より前の手順（RCG_SIM_CPU=legacy の時だけ使う。本番の CPU ではない）。
-    /// 1 ターンの手順: 選択待ちは先頭から選ぶ → 戦技は使えるなら使う → 奥義は使えるなら使う（カインは除外が 3 枚以上の時）
-    /// → カードは「コンボが続く札」を優先し、無ければ元コストの低い札から。払えない・使えない札は飛ばす。
-    /// カースは、払うコストが 0 の時（カインの現在コンボ 0）だけ使う。
-    /// </summary>
-    private static BattleState PlayTurn(BattleState state, CharacterDefinition character, IRng rng)
-    {
-        var refused = new HashSet<string>(StringComparer.Ordinal);
-        var refusedSkills = new HashSet<string>(StringComparer.Ordinal);
-        for (int step = 0; step < 60; step++)
-        {
-            if (state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending
-                || state.Phase != BattlePhase.PlayerInput)
-                return state;
-
-            if (state.PendingCardPlay is { } pending)
-            {
-                var picks = pending.Choice.CandidateInstanceIds
-                    .Take(Math.Max(0, pending.Choice.Count)).ToImmutableArray();
-                (state, _) = BattleEngine.ResolveCardChoice(state, picks, rng, Catalog);
-                continue;
-            }
-
-            if (TryUseSkill(ref state, character, rng, refusedSkills)) continue;
-
-            var hero = state.Allies[0];
-            int best = -1;
-            (int continues, int cost) bestKey = (-1, int.MaxValue);
-            for (int i = 0; i < state.Hand.Length; i++)
-            {
-                var card = state.Hand[i];
-                if (refused.Contains(card.InstanceId)) continue;
-                var definition = Catalog.Cards[card.CardDefinitionId];
-                var breakdown = BattleCardCostCalculator.EvaluateForHand(state, card, definition, hero);
-                if (breakdown.PayableCost is not { } payable || payable > state.Energy) continue;
-                if (definition.CardType == CardType.Curse && payable > 0) continue;
-                var key = (breakdown.ComboContinues ? 1 : 0, definition.Cost ?? 0);
-                if (key.Item1 > bestKey.continues || (key.Item1 == bestKey.continues && key.Item2 < bestKey.cost))
-                {
-                    best = i;
-                    bestKey = key;
-                }
-            }
-            if (best < 0) return state;
-
-            var playedId = state.Hand[best].InstanceId;
-            try
-            {
-                (state, _) = BattleEngine.PlayCard(state, best, WeakestEnemy(state), 0, rng, Catalog);
-            }
-            catch (InvalidOperationException)
-            {
-                // 束縛・沈黙・1 ターン 1 回など、今は使えない札。このターンは候補から外す。
-                refused.Add(playedId);
-            }
-        }
-        return state;
-    }
-
-    private static bool TryUseSkill(
-        ref BattleState state, CharacterDefinition character, IRng rng, HashSet<string> refusedSkills)
-    {
-        foreach (var skill in character.Skills ?? [])
-        {
-            if (refusedSkills.Contains(skill.Id)) continue;
-            if (state.ComboGauge < skill.Cost.ComboGauge) continue;
-            if (state.UsedCharacterSkillIdsThisTurn.Contains(skill.Id)) continue;
-            // 奥義は戦技より高いので、戦技の分を残さず使ってよい。カインの奥義は除外が貯まってから。
-            if (character.Id == "striker_cain" && skill.Id == "ultimate" && state.ExhaustPile.Length < 3) continue;
-            try
-            {
-                var before = state;
-                state = BattleEngine.SetTarget(state, ActorSide.Enemy, WeakestEnemy(state));
-                (state, _) = BattleEngine.UseCharacterSkill(state, skill.Id, Catalog, rng);
-                if (!ReferenceEquals(before, state)) return true;
-            }
-            catch (InvalidOperationException)
-            {
-                refusedSkills.Add(skill.Id);
-            }
-        }
-        return false;
-    }
-
-    private static int WeakestEnemy(BattleState state)
-    {
-        int index = 0, hp = int.MaxValue;
-        for (int i = 0; i < state.Enemies.Length; i++)
-        {
-            var enemy = state.Enemies[i];
-            if (!enemy.IsAlive || enemy.CurrentHp >= hp) continue;
-            hp = enemy.CurrentHp;
-            index = i;
-        }
-        return index;
     }
 
     [Fact]
