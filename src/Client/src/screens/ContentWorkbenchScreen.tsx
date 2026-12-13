@@ -23,6 +23,7 @@ import type { CardDescTerm } from '../components/CardDesc'
 import { useTooltipTarget } from '../components/Tooltip'
 import { StructuredJsonEditor, type ReferenceCatalog } from './dev/StructuredJsonEditor'
 import { CardArtPanel } from './dev/CardArtPanel'
+import { CardValuePanel } from './dev/CardValuePanel'
 import { cardDisplay } from '../components/cardDisplay'
 import { useCardCatalog } from '../hooks/useCardCatalog'
 import { actorSheet, potionIcon, relicIcon } from '../presentation/assets'
@@ -688,6 +689,8 @@ function ContentPreview({ kind, id, displayName, document, meta, references }: {
             </>
           )}
         </div>
+        {/* 査定は編集中の文書から直接出す（サーバーの返事を待たないので、数値を変えた時・保存した時にすぐ変わる）。 */}
+        <CardValuePanel spec={source} poolKinds={document.poolKinds} cards={references.cards} />
       </div>
     )
   }

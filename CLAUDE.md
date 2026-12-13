@@ -138,6 +138,7 @@ roguelike-cardgame/
   ラン中の能力値補正（`RunState.StatBonuses`）と次の戦闘への持ち越し（`PendingBattleEffects`）は戦闘開始時に適用する。
 - **カードの数値の基準**（2026-11-30 決定）: 標準キャラは攻撃力5・守備力4・ドロー5・エナジー3・HP80。固定はアタック7×コスト／ブロック6×コスト（0コストは4／3）、可変はコスト倍（0コストは×0.5）。カードの値の倍率計算は切り上げ。
   [docs/current-card-value-baseline.md](docs/current-card-value-baseline.md)。査定一覧は `node tools/card-value-audit.mjs > docs/card-value-audit.md`。
+  査定の計算は `src/Client/src/cardValue/cardValue.ts` の 1 か所だけ（2026-12-13〜。査定一覧のツールと、ゲームデータ管理画面のカードのプレビューに出る査定「点数 / 予算・ずれ・内訳」が同じ物を使う。点数の表を変える時はそこを直す。ツールは Node 22.18 以降）。
 - **残光を得るカードの決まりとストライカー 3 人の調整**（2026-12-12）: アタックで残光を得られるのはレジェンダリーだけ（今は緋天一閃。それ以外のアタックに残光付与を付けるとテスト `AfterimageCardDesignTests` が落ちる）。
   残光はスキル・アーツで得る（残像の型・月影の呼吸・残光連携・朧残光・残光の舞）。決まりは [docs/current-card-value-baseline.md](docs/current-card-value-baseline.md) §6.5。
   残像の型・月影の呼吸・残光連携の数値は 2026-12-13 に残光 1 = 8 点の査定へ合わせた（残像の型の残光は乗勢 3 の時だけ・残光連携はドローなし・月影の呼吸の強化は「喪失が消える」）。

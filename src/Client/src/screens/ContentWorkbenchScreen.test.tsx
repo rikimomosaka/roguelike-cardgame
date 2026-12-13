@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const api = vi.hoisted(() => ({
@@ -264,5 +264,43 @@ describe('ContentWorkbenchScreen', () => {
     const preview = document.querySelector('.content-preview-generic')!
     expect(preview.textContent).toContain('自身のターン開始時、ゲージ+1。')
     expect(preview.textContent).toContain('1枚引く。')
+  })
+
+  it('shows the card valuation in the preview and keeps it in step with edits and saves', async () => {
+    api.fetchContentDocument.mockImplementation((_kind: string, id: string) => Promise.resolve({
+      ...documentFor(id, 'カードA'),
+      document: {
+        id, displayName: 'カードA', poolKinds: ['Reward'], poolClass: 'Striker',
+        activeVersion: 'v1',
+        versions: [{
+          version: 'v1',
+          spec: {
+            rarity: 1, cardType: 'Skill', cost: 1,
+            effects: [
+              { action: 'block', scope: 'self', amount: 3 },
+              { action: 'buff', scope: 'self', name: 'afterimage', amount: 1, maxComboMin: 3 },
+            ],
+            upgradedEffects: [{ action: 'block', scope: 'self', amount: 12 }],
+          },
+        }],
+      },
+    }))
+    render(<ContentWorkbenchScreen initialKind="cards" onClose={() => {}} />)
+
+    const normal = within(await screen.findByTestId('card-value-normal'))
+    expect(normal.getByText('7.5 / 7点')).toBeInTheDocument()
+    expect(normal.getByText('+7%')).toBeInTheDocument()
+    expect(normal.getByText('内訳: ブロック3 (3.5) + 乗勢3: 自身に残光1 (8×0.5 = 4)')).toBeInTheDocument()
+    expect(within(screen.getByTestId('card-value-upgraded')).getByText('14 / 7点')).toBeInTheDocument()
+
+    // コストを 2 にすると、予算とずれがすぐ変わる。
+    fireEvent.change(screen.getByLabelText('コスト'), { target: { value: '2' } })
+    expect(within(screen.getByTestId('card-value-normal')).getByText('7.5 / 14点')).toBeInTheDocument()
+    expect(within(screen.getByTestId('card-value-normal')).getByText('-46%')).toBeInTheDocument()
+
+    // 保存した後も、保存した中身の査定が出ている。
+    fireEvent.click(screen.getByRole('button', { name: '保存して反映' }))
+    expect(await screen.findByText('編集用上書きへ保存し、実ゲームへ反映しました。')).toBeTruthy()
+    expect(within(screen.getByTestId('card-value-normal')).getByText('7.5 / 14点')).toBeInTheDocument()
   })
 })

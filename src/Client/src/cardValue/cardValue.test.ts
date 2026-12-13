@@ -1,0 +1,168 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import {
+  cardBudget, formatDeviation, formatPart, formatPoints, upgradeRatio, valueCard,
+  type CardValueLookup, type CardValueSpec,
+} from './cardValue.ts'
+
+/** 組込データのカード（使用中のバージョン）。テストは `src/Client` から動かす。 */
+function embeddedSpec(cardId: string): CardValueSpec {
+  const file = resolve(process.cwd(), '../Core/Data/Cards', `${cardId}.json`)
+  const card = JSON.parse(readFileSync(file, 'utf8')) as {
+    activeVersion: string
+    versions: { version: string; spec: CardValueSpec }[]
+  }
+  return (card.versions.find(v => v.version === card.activeVersion) ?? card.versions[0]).spec
+}
+
+const noCards: CardValueLookup = { isCurse: () => false, cardName: id => id }
+
+describe('cardValue（カードの査定。監査ツールと管理画面が同じ物を使う）', () => {
+  it('prices a block and a momentum effect, and keeps the momentum calculation visible', () => {
+    const spec: CardValueSpec = {
+      rarity: 1, cardType: 'Skill', cost: 1,
+      effects: [
+        { action: 'block', scope: 'self', amount: 3 },
+        { action: 'buff', scope: 'self', name: 'afterimage', amount: 1, maxComboMin: 3 },
+      ],
+    }
+
+    const value = valueCard(spec, false, noCards)
+
+    expect(value.points).toBeCloseTo(7.5)
+    expect(value.budget).toBe(7)
+    expect(formatPoints(value.points)).toBe('7.5')
+    expect(formatDeviation(value.deviation)).toBe('+7%')
+    expect(value.parts.map(formatPart)).toEqual([
+      'ブロック3 (3.5)',
+      '乗勢3: 自身に残光1 (8×0.5 = 4)',
+    ])
+    expect(value.extras).toEqual([])
+  })
+
+  it('matches the audit numbers for the three afterimage skills in the embedded data', () => {
+    const form = valueCard(embeddedSpec('striker_sera_ext_afterimage_form'), false, noCards)
+    const link = valueCard(embeddedSpec('striker_sera_ext_afterglow_link'), false, noCards)
+    const breath = valueCard(embeddedSpec('striker_sera_ext_moonshadow_breath'), false, noCards)
+
+    expect([formatPoints(form.points), formatPoints(form.budget!)]).toEqual(['7.5', '7'])
+    expect([formatPoints(link.points), formatPoints(link.budget!)]).toEqual(['20.7', '21'])
+    expect([formatPoints(breath.points), formatPoints(breath.budget!)]).toEqual(['6', '5'])
+    expect(formatDeviation(breath.deviation)).toBe('+20%')
+    expect(breath.parts.map(formatPart)).toEqual(['自身に残光1 (8)', '喪失 (-2)'])
+  })
+
+  it('values the upgraded version on its own effects, keywords and cost', () => {
+    const spec = embeddedSpec('striker_sera_ext_moonshadow_breath')
+
+    const normal = valueCard(spec, false, noCards)
+    const upgraded = valueCard(spec, true, noCards)
+
+    // 強化で喪失が消えるので、−2 点が無くなる。
+    expect(upgraded.parts.map(formatPart)).toEqual(['自身に残光1 (8)'])
+    expect(upgraded.points).toBe(8)
+    expect(upgraded.budget).toBe(5)
+    expect(upgradeRatio(normal, upgraded)).toBeCloseTo(8 / 6)
+  })
+
+  it('uses the upgraded cost for the upgraded budget', () => {
+    const spec: CardValueSpec = {
+      rarity: 2, cardType: 'Attack', cost: 2, upgradedCost: 1,
+      effects: [{ action: 'attack', scope: 'single', side: 'enemy', amount: 14 }],
+    }
+
+    expect(valueCard(spec, false, noCards).budget).toBeCloseTo(17.5)
+    expect(valueCard(spec, true, noCards).budget).toBeCloseTo(8.75)
+  })
+
+  it('lists effects it cannot price and leaves them out of the points', () => {
+    const spec: CardValueSpec = {
+      rarity: 1, cardType: 'Skill', cost: 1,
+      effects: [
+        { action: 'draw', scope: 'self', amount: 2 },
+        { action: 'exhaustCard', scope: 'self', amount: 0, select: 'all', pile: 'hand' },
+      ],
+    }
+
+    const value = valueCard(spec, false, noCards)
+
+    expect(value.points).toBe(6)
+    expect(value.extras).toEqual(['手札を全て除外'])
+    expect(value.parts.filter(part => !part.judge).map(formatPart)).toEqual(['2枚引く (6)'])
+  })
+
+  it('shows the rates of multi-hit and all-target attacks as the calculation', () => {
+    const spec: CardValueSpec = {
+      rarity: 1, cardType: 'Attack', cost: 1,
+      effects: [
+        { action: 'attack', scope: 'single', side: 'enemy', amount: 3 },
+        { action: 'attack', scope: 'single', side: 'enemy', amount: 3 },
+        { action: 'attack', scope: 'all', side: 'enemy', amount: 6 },
+        { action: 'attack', scope: 'single', side: 'enemy', amountSource: 'selfAttack', amountScalePercent: 130 },
+      ],
+    }
+
+    const value = valueCard(spec, false, noCards)
+
+    expect(value.parts.map(formatPart)).toEqual([
+      '単体3×2 (3×2÷0.9 = 6.7)',
+      '全体6 (6÷0.75 = 8)',
+      '単体 攻撃力×1.3 (7×1.3 = 9.1)',
+    ])
+  })
+
+  it('doubles a buff for all allies and shows it', () => {
+    const spec: CardValueSpec = {
+      rarity: 1, cardType: 'Skill', cost: 1,
+      effects: [{ action: 'buff', scope: 'all', side: 'ally', name: 'vigor', amount: 1 }],
+    }
+
+    expect(valueCard(spec, false, noCards).parts.map(formatPart)).toEqual(['味方全体に元気1 (4×2 = 8)'])
+  })
+
+  it('prices adding a curse by where it goes, using the card lookup', () => {
+    const lookup: CardValueLookup = { isCurse: id => id === 'curse_x', cardName: () => '断絶' }
+    const spec: CardValueSpec = {
+      rarity: 1, cardType: 'Skill', cost: 1,
+      effects: [
+        { action: 'addCard', scope: 'self', amount: 1, cardRefId: 'curse_x', pile: 'discard' },
+        { action: 'addCard', scope: 'self', amount: 1, cardRefId: 'other', pile: 'hand' },
+      ],
+    }
+
+    const value = valueCard(spec, false, lookup)
+
+    expect(value.parts.map(part => part.text)).toEqual(['カース「断絶」1枚を捨札へ', 'カード追加（other を手札へ）'])
+    expect(value.points).toBe(-2)
+    expect(value.extras).toEqual(['カード追加（other を手札へ）'])
+  })
+
+  it('gives arts no deviation and cards without a cost no budget', () => {
+    const arts: CardValueSpec = {
+      rarity: 2, cardType: 'Power', cost: 1,
+      effects: [{ action: 'buff', scope: 'self', name: 'strength', amount: 1 }],
+    }
+    const unplayable: CardValueSpec = { rarity: 1, cardType: 'Skill', cost: null, effects: [] }
+
+    expect(valueCard(arts, false, noCards).deviation).toBeNull()
+    expect(valueCard(arts, false, noCards).budget).toBeCloseTo(8.75)
+    expect(valueCard(unplayable, false, noCards).budget).toBeNull()
+    expect(cardBudget(0, 3)).toBe(6)
+  })
+
+  it('does not throw on a half-edited document', () => {
+    const spec = { rarity: 1, cardType: 'Skill', cost: 1, effects: [null, 'x', { action: 'block' }] } as unknown as CardValueSpec
+
+    expect(() => valueCard(spec, false, noCards)).not.toThrow()
+  })
+
+  it('is the only place the audit tool gets its numbers from', () => {
+    const tool = readFileSync(resolve(process.cwd(), '../../tools/card-value-audit.mjs'), 'utf8').replace(/\r\n/g, '\n')
+
+    expect(tool).toContain("from '../src/Client/src/cardValue/cardValue.ts'")
+    // 点数の表・率を監査ツール側に持たない（二重に持つと、片方だけ直して食い違う）。
+    expect(tool).not.toMatch(/const (POINTS|MOMENTUM_RATE|MULTI_RATE|ATK_PER_COST|RARITY)\b/)
+    expect(tool).not.toMatch(/function (assess|effectParts|attackPart|statusPart)\b/)
+  })
+})

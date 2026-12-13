@@ -24,6 +24,12 @@ test('all game data layers open in the full-viewport content workbench', async (
   await expect(page.locator('.content-preview-card .card').first()).toBeVisible()
   await expect(page.locator('.content-preview-rich-text')).not.toContainText('[N:')
   await expect(page.locator('.content-preview-rich-text')).not.toContainText('[S:')
+  // 査定（点数 / 予算・ずれ・内訳）。監査の一覧（docs/card-value-audit.md）の「攻撃の基本」と同じ値。
+  const cardValue = page.getByTestId('card-value-normal')
+  await expect(cardValue).toContainText('7 / 7点')
+  await expect(cardValue).toContainText('+0%')
+  await expect(cardValue).toContainText('内訳: 単体 攻撃力×1 (7×1 = 7)')
+  await expect(page.getByTestId('card-value-upgraded')).toContainText('強化率 ×1.30（基準 ×1.25）')
   // 一覧の上にも「カード種別で絞り込み」があるので、編集欄の方を名前の完全一致で選ぶ。
   // 選択肢は「表示名（ID）」の形で並ぶ。
   await expect(page.getByLabel('カード種別', { exact: true })).toHaveText(/攻撃（Attack）/)
