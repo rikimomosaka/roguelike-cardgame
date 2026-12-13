@@ -346,7 +346,7 @@ export function Card({
             draggable={false}
           />
           <div className="card__illust" aria-hidden="true">
-            <div className="card__art-content">{art ?? ownerArt ?? (artSrc ? <img src={artSrc} alt="" draggable={false} /> : 'ILLUST')}</div>
+            <div className="card__art-content">{art ?? ownerArt ?? (artSrc ? <img src={artSrc} alt="" draggable={false} /> : <span className="card__seal">ILLUST</span>)}</div>
           </div>
         </>
       )}

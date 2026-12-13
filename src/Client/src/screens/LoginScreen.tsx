@@ -4,6 +4,7 @@ import { ApiError } from '../api/client'
 import { readLastAccountId, useAccount } from '../context/AccountContext'
 import { TITLE_LOGO } from '../presentation/assets'
 import { SoundSwitch } from '../components/SoundSwitch'
+import { TitlePortraits } from '../components/TitlePortraits'
 import './LoginScreen.css'
 
 type Tab = 'new' | 'existing'
@@ -87,6 +88,7 @@ export function LoginScreen({ onLoggedIn }: Props) {
           <h1 className="login-screen__title">
             <img className="login-screen__logo" src={TITLE_LOGO} alt="The Karmic Summoner" draggable={false} />
           </h1>
+          <TitlePortraits />
         </div>
 
         <div className="login-screen__divider" aria-hidden="true" />

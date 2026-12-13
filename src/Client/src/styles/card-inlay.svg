@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 157" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="brass" x2="0" y2="1">
+      <stop stop-color="#fff2bd"/>
+      <stop offset=".13" stop-color="#ac6325"/>
+      <stop offset=".45" stop-color="#ffd985"/>
+      <stop offset=".72" stop-color="#824115"/>
+      <stop offset="1" stop-color="#ffdd8c"/>
+    </linearGradient>
+    <g id="side">
+      <path d="M2 33v18l3 7-3 7v24l3 8-3 8v35l6 6 6 6h25" fill="none" stroke="#5e300d" stroke-width="3"/>
+      <path d="M2 33v18l3 7-3 7v24l3 8-3 8v35l6 6 6 6h25" fill="none" stroke="#ffd68a"/>
+      <path d="M1 88l6 9-6 10zM1 139l15 14H9l-8-8z" fill="#48200c" stroke="#e7a44c"/>
+      <path d="M2 93l3 4-3 5zM3 143l8 8-6-2z" fill="#ffe1a0"/>
+    </g>
+  </defs>
+  <use href="#side"/>
+  <use href="#side" transform="translate(112 0) scale(-1 1)"/>
+  <path fill="url(#brass)" d="M18 1h76l-9 3H27zM92 1h10l7 7v13l-3-5V9l-5-5h-5zM98 8l4 6-4 6-4-6zM32 151h48l-9 3H41z"/>
+  <path d="M48 152l8-3 8 3-8 4z" fill="#5b2d0d" stroke="#ffdf8a"/>
+  <path fill="#ffdb8d" d="M53 152l3-2 3 2-3 2z"/>
+</svg>

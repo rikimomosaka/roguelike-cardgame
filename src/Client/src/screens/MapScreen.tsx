@@ -76,7 +76,9 @@ import {
 } from '../components/BattleStartShutter'
 import { usePresentationSettings } from '../presentation'
 import { BattleScreen } from './BattleScreen'
+import { stageScale } from '../stage'
 import { RewardPopup } from './RewardPopup'
+import { hasUnclaimedReward } from './rewardPresentation'
 import { InGameMenuScreen } from './InGameMenuScreen'
 import { MerchantScreen } from './MerchantScreen'
 import { EventScreen } from './EventScreen'
@@ -155,6 +157,27 @@ function nodeTooltipFor(kind: TileKind, resolvedKind: TileKind | null): string {
     case 'Boss': return 'ボス戦'
     case 'Start': return '開始地点'
   }
+}
+
+// 期限ごとにマウントし直し、時計の更新でマップ全体を描画し直さない。
+function HostDeadline({ run }: { run: RunSnapshotDto['run'] }) {
+  const [now, setNow] = useState(() => Date.now())
+  const remaining = hostGraceSecondsLeft(run, now)
+  const ticking = remaining !== null && remaining > 0
+  useEffect(() => {
+    if (!ticking) return
+    const id = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(id)
+  }, [ticking])
+
+  if (remaining === null) return null
+  if (!ticking) return <p className="is-warning">ホストの復帰期限に達しました。接続状況を確認中です。</p>
+  return (
+    <p className="is-warning">
+      <span role="timer" aria-live="off">ホストの接続を待っています（残り {formatSecondsLeft(remaining)}）</span>
+      <span>　期限までに戻らないとランは終了します。</span>
+    </p>
+  )
 }
 
 export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, onRunFinished }: Props) {
@@ -245,7 +268,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     | { kind: 'abandon'; result: RunResultDto | null }
     | null
   >(null)
-  const dragRef = useRef<{ startX: number; startY: number; startPan: { x: number; y: number }; moved: boolean } | null>(null)
+  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; startPan: { x: number; y: number } } | null>(null)
   const stageRef = useRef<HTMLDivElement | null>(null)
   const mountedAt = useRef<number>(0)
   const snapRef = useRef<RunSnapshotDto>(snap)
@@ -284,13 +307,18 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
 
   // ---- ルームのラン: マップに線を引く（右ボタンを押したまま動かす。ペンを入れている間は左ボタン・指でも） ----
   const [penOn, setPenOn] = useState(false)
-  const drawingRef = useRef<RoomStroke | null>(null)
+  const drawingRef = useRef<{ pointerId: number; stroke: RoomStroke } | null>(null)
   const drawPoint = (stage: HTMLElement, clientX: number, clientY: number) => {
     const inner = stage.querySelector('.map-screen__inner')
     return inner ? strokeFraction(inner.getBoundingClientRect(), clientX, clientY) : null
   }
 
   function onStagePointerDown(e: ReactPointerEvent<HTMLDivElement>) {
+    const captured = dragRef.current?.pointerId ?? drawingRef.current?.pointerId
+    if (captured !== undefined && e.currentTarget.hasPointerCapture?.(captured)) return
+    dragRef.current = null
+    drawingRef.current = null
+    setDragging(false)
     const target = e.target as HTMLElement
     if (roomRun && (e.button === 2 || (penOn && e.button === 0))) {
       if (target.closest('.map-screen__controls, .map-screen__draw-tools')) return
@@ -298,9 +326,12 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
       if (!point) return
       e.preventDefault()
       drawingRef.current = {
-        id: newStrokeId(), memberId: viewedMemberId, act: rawSnap.run.currentAct,
-        // 描く人の画面ではいつも同じ太さ。縮小して引いた線ほど、地図の上では太い。
-        width: penWidthAt(zoom), points: [point.x, point.y],
+        pointerId: e.pointerId,
+        stroke: {
+          id: newStrokeId(), memberId: viewedMemberId, act: rawSnap.run.currentAct,
+          // 描く人の画面ではいつも同じ太さ。縮小して引いた線ほど、地図の上では太い。
+          width: penWidthAt(zoom), points: [point.x, point.y],
+        },
       }
       e.currentTarget.setPointerCapture?.(e.pointerId)
       return
@@ -308,10 +339,10 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     if (e.button !== 0) return
     if (target.closest('.map-screen__node, .map-screen__controls, .map-screen__draw-tools')) return
     dragRef.current = {
+      pointerId: e.pointerId,
       startX: e.clientX,
       startY: e.clientY,
       startPan: pan,
-      moved: false,
     }
     setDragging(true)
     e.currentTarget.setPointerCapture?.(e.pointerId)
@@ -320,23 +351,26 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   function onStagePointerMove(e: ReactPointerEvent<HTMLDivElement>) {
     const drawing = drawingRef.current
     if (drawing) {
+      if (drawing.pointerId !== e.pointerId) return
       const point = drawPoint(e.currentTarget, e.clientX, e.clientY)
-      const points = point ? appendPoint(drawing.points, point.x, point.y, MIN_STROKE_STEP) : null
+      const points = point ? appendPoint(drawing.stroke.points, point.x, point.y, MIN_STROKE_STEP) : null
       if (!points) return
       // 描いている途中も、同じ ID で伸ばして流す（ほかの人の画面でも、引いている所が見える）。
-      drawingRef.current = { ...drawing, points }
-      roomHub.drawStroke(drawingRef.current)
+      drawing.stroke = { ...drawing.stroke, points }
+      roomHub.drawStroke(drawing.stroke)
       return
     }
     const d = dragRef.current
-    if (!d) return
+    if (!d || d.pointerId !== e.pointerId) return
     const dx = e.clientX - d.startX
     const dy = e.clientY - d.startY
-    if (!d.moved && Math.hypot(dx, dy) > 3) d.moved = true
-    setPan(clampPan({ x: d.startPan.x + dx, y: d.startPan.y + dy }))
+    // ポインターは画面座標、translate は拡大前の舞台座標。
+    const scale = stageScale()
+    setPan(clampPan({ x: d.startPan.x + dx / scale, y: d.startPan.y + dy / scale }))
   }
 
   function onStagePointerUp(e: ReactPointerEvent<HTMLDivElement>) {
+    if ((dragRef.current?.pointerId ?? drawingRef.current?.pointerId) !== e.pointerId) return
     drawingRef.current = null
     dragRef.current = null
     setDragging(false)
@@ -459,14 +493,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     return () => window.clearInterval(id)
   }, [hostAway, roomRefresh])
 
-  // ホストの期限までの残り時間を、1 秒ごとに数える。
   const hostGraceEndsAt = rawSnap.run.room?.hostGraceEndsAtUtc ?? null
-  const [graceNow, setGraceNow] = useState(() => Date.now())
-  useEffect(() => {
-    if (!hostGraceEndsAt) return
-    const id = window.setInterval(() => setGraceNow(Date.now()), 1000)
-    return () => window.clearInterval(id)
-  }, [hostGraceEndsAt])
 
   useEffect(() => {
     return () => {
@@ -1094,7 +1121,6 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
 
   const resolved = snap.run.unknownResolutions
   const maxCol = Math.max(1, ...snap.map.nodes.map((n) => n.column))
-  const atBoss = currentNode.kind === 'Boss'
 
   // Floor label rows: every 3rd row, plus START (0) and BOSS (16) and current.
   // Node coordinates in viewBox units (0-100) for SVG edge rendering.
@@ -1126,20 +1152,13 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   ) : null
 
   // マップと戦闘で同じ接続状態・猶予時間を使う。行き先の投票待ちはマップ限定。
-  const graceLeft = roomRun ? hostGraceSecondsLeft(rawSnap.run, graceNow) : null
   const reconnecting = roomHub.connectionState === 'reconnecting' || roomHub.connectionState === 'disconnected'
-  const connectionNotice = roomRun && (reconnecting || graceLeft !== null) ? (
+  const connectionNotice = roomRun && (reconnecting || hostGraceEndsAt || hostAway) ? (
     <>
       {reconnecting ? <p className="is-warning">サーバーへ再接続中…</p> : null}
-      {graceLeft !== null && (
-        <p
-          className="is-warning"
-          role="timer"
-          aria-live="off"
-        >
-          ホストの接続を待っています（残り {formatSecondsLeft(graceLeft)}）
-        </p>
-      )}
+      {hostGraceEndsAt
+        ? <HostDeadline key={hostGraceEndsAt} run={rawSnap.run} />
+        : hostAway && <p className="is-warning">ホストの接続を待っています。復帰期限を確認中です。</p>}
     </>
   ) : null
 
@@ -1245,6 +1264,10 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   const nodeVotes = roomRun ? destinationVotesByNode(rawSnap.run) : null
   const waitedMembers = roomRun ? waitingOn(rawSnap.run).filter(memberId => memberId !== viewedMemberId) : []
   const handedOver = roomRun && isMyMemberHandedOver(rawSnap.run)
+  const leavingReward = isParty && !roomRun
+    ? rawSnap.run.partyMembers?.some(member => hasUnclaimedReward(member.activeReward))
+    : hasUnclaimedReward(activeReward)
+  const warnBeforeMove = leavingReward && !handedOver && !busy && snap.map.nodes.some(isSelectable)
   const roomStatus = roomRun ? (
     <div className="map-screen__room-status" role="status" aria-live="polite">
       {connectionNotice}
@@ -1256,6 +1279,9 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
       )}
       {!handedOver && requiredChoicePending && (
         <p>まだ選んでいない物があります。選び終えると行き先を選べます。</p>
+      )}
+      {nodeVotes && nodeVotes.size > 1 && !handedOver && !blockedByModal && (
+        <p>票が分かれています。別のマスで変更、同じマスで取り消せます。</p>
       )}
       {waitedMembers.length > 0 && (
         <p>{waitedMembers.map(nameOfSeat).join('・')} を待っています</p>
@@ -1330,6 +1356,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
           onPointerMove={onStagePointerMove}
           onPointerUp={onStagePointerUp}
           onPointerCancel={onStagePointerUp}
+          onLostPointerCapture={onStagePointerUp}
           style={{ cursor: penOn ? 'crosshair' : dragging ? 'grabbing' : 'grab', touchAction: penOn ? 'none' : undefined }}
         >
           {roomRun && (
@@ -1517,7 +1544,9 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
                 isDim ? 'is-dim' : '',
               ].filter(Boolean).join(' ')
 
-              const label = (isCurrent || selectable) ? nodeLabelFor(n.kind, resolvedKind) : null
+              const reopenReward = reopen && !!activeReward && rewardDismissed
+              const label = reopenReward ? '報酬を開く'
+                : (isCurrent || selectable) ? nodeLabelFor(n.kind, resolvedKind) : null
               const voters = nodeVotes?.get(n.id) ?? []
 
               return (
@@ -1534,9 +1563,10 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
                   onClick={() => handleClick(n)}
                   disabled={!clickable}
                   className={classes}
-                  style={{ left, top, cursor: clickable ? 'pointer' : 'default' }}
-                  aria-label={`マス ${n.id} (${nodeTooltipFor(n.kind, resolvedKind)})`}
-                  title={nodeTooltipFor(n.kind, resolvedKind)}
+                  style={{ left, top, cursor: dragging || penOn ? 'inherit' : clickable ? 'pointer' : 'default' }}
+                  aria-label={reopenReward ? '現在地の報酬を開く' : `マス ${n.id} (${nodeTooltipFor(n.kind, resolvedKind)})`}
+                  aria-describedby={selectable && warnBeforeMove ? 'map-reward-warning' : undefined}
+                  title={reopenReward ? '現在地の報酬を開く' : nodeTooltipFor(n.kind, resolvedKind)}
                 >
                   {isCurrent && (
                     <span
@@ -1601,9 +1631,13 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
           )}
         </div>
 
-        {atBoss && !activeBattle && !activeReward && (
-          <p className="map-screen__dev-note">
-            ボスに到達しました。ここから先は Phase 5 以降で実装されます。
+        {warnBeforeMove && (
+          <p id="map-reward-warning" className="map-screen__reward-warning" role="status">
+            {roomRun
+              ? '投票すると自分の未受取の報酬を失います。投票を取り消しても戻りません。'
+              : isParty
+                ? '行き先を選ぶと、全員の未受取の報酬を失います。'
+                : '行き先を選ぶと、未受取の報酬を失います。'}
           </p>
         )}
 
@@ -1637,6 +1671,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
         {rewardVisible && activeReward && (
           <RewardPopup
             reward={activeReward}
+            roomRun={roomRun}
             potions={snap.run.potions}
             potionSlotCount={snap.run.potionSlotCount}
             onClaimGold={handleClaimGold}

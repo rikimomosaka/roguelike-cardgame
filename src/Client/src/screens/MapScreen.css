@@ -582,21 +582,24 @@ html[data-motion='reduced'] .map-screen__node::after {
   display: block;
 }
 
-/* ---------- Dev note + toasts (preserved from App.css, restyled) ---------- */
-.map-screen__dev-note {
+/* 選択前の注意はマップのスクロール・クリックを妨げない。 */
+.map-screen__reward-warning {
   position: absolute;
   left: 50%;
-  bottom: 68px;
+  bottom: 14px;
   transform: translateX(-50%);
-  z-index: 6;
-  padding: 8px 14px;
-  background: var(--bg-panel-deep);
-  border: 1px solid var(--gold-deep);
-  border-radius: var(--radius-sm);
-  color: var(--gold-soft);
-  font-size: 13px;
-  letter-spacing: 1px;
+  z-index: 16;
   margin: 0;
+  padding: 8px 16px;
+  background: #341b12;
+  border: 1px solid #e6ad61;
+  box-shadow: 0 2px 8px #10060299;
+  color: #ffe1a6;
+  font-size: 15px;
+  text-align: center;
+  width: max-content;
+  max-width: 62%;
+  pointer-events: none;
 }
 
 .map-screen__shop-toast {

@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -70,6 +71,12 @@ export function PresentationProvider({ children }: { children: ReactNode }) {
       // policies must never prevent the game from starting.
     }
   }, [settings])
+
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.dataset.frame = settings.screenFrame
+    return () => { delete root.dataset.frame }
+  }, [settings.screenFrame])
 
   useEffect(() => {
     const root = document.documentElement

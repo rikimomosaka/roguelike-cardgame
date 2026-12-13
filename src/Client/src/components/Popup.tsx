@@ -73,6 +73,7 @@ export function Popup({
   const panelRef = useRef<HTMLDivElement | null>(null)
   const previouslyFocusedRef = useRef<HTMLElement | null>(null)
   const dragRef = useRef<{ pointerId: number; x: number; y: number; startX: number; startY: number } | null>(null)
+  const [dragging, setDragging] = useState(false)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
   const [presence, setPresence] = useState<PresenceState>(open ? 'entering' : 'closed')
   const [lastOpen, setLastOpen] = useState(open)
@@ -80,6 +81,8 @@ export function Popup({
 
   if (open !== lastOpen) {
     setLastOpen(open)
+    setDragging(false)
+    if (open) setOffset({ x: 0, y: 0 })
     setPresence(open ? 'entering' : 'exiting')
   }
 
@@ -101,10 +104,10 @@ export function Popup({
   }, [effectiveMotionLevel, presence])
 
   useEffect(() => {
-    if (!open || !draggable || (offset.x === 0 && offset.y === 0)) return
+    if (!open || !draggable || dragging || (offset.x === 0 && offset.y === 0)) return
     const timer = window.setTimeout(() => setOffset({ x: 0, y: 0 }), recenterAfterMs)
     return () => window.clearTimeout(timer)
-  }, [open, draggable, recenterAfterMs, offset.x, offset.y])
+  }, [open, draggable, dragging, recenterAfterMs, offset.x, offset.y])
 
   useEffect(() => {
     if (!open || !draggable) return
@@ -116,28 +119,36 @@ export function Popup({
       const scale = stageRect && stageRect.width > 0 ? stageRect.width / stageSize().width : 1
       const panel = panelRef.current
       const maxX = panel ? Math.max(0, (stageSize().width - panel.offsetWidth) / 2) : 320
-      const maxY = panel ? Math.max(0, (stageSize().height - panel.offsetHeight) / 2) : 240
+      // 見出しは上部バーを避けるため中央より下にある。実際の基準点から上下の余白を測る。
+      const up = panel ? Math.max(0, panel.offsetTop - panel.offsetHeight / 2) : 240
+      const down = panel ? Math.max(0, stageSize().height - panel.offsetTop - panel.offsetHeight / 2) : 240
       setOffset({
         x: Math.max(-maxX, Math.min(maxX, drag.x + (event.clientX - drag.startX) / scale)),
-        y: Math.max(-maxY, Math.min(maxY, drag.y + (event.clientY - drag.startY) / scale)),
+        y: Math.max(-up, Math.min(down, drag.y + (event.clientY - drag.startY) / scale)),
       })
     }
     const end = (event: PointerEvent) => {
-      if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null
+      if (dragRef.current?.pointerId !== event.pointerId) return
+      dragRef.current = null
+      setDragging(false)
     }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', end)
     window.addEventListener('pointercancel', end)
+    window.addEventListener('lostpointercapture', end)
     return () => {
+      dragRef.current = null
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', end)
       window.removeEventListener('pointercancel', end)
+      window.removeEventListener('lostpointercapture', end)
     }
   }, [open, draggable])
 
   const beginDrag = (event: ReactPointerEvent<HTMLElement>) => {
-    if (!draggable || event.button !== 0) return
+    if (!draggable || event.button !== 0 || dragRef.current) return
     if ((event.target as Element).closest('button, a, input, select, textarea')) return
+    setDragging(true)
     dragRef.current = {
       pointerId: event.pointerId,
       x: offset.x,
@@ -243,6 +254,7 @@ export function Popup({
       />
       <div
         ref={panelRef}
+        data-dragging={dragging || undefined}
         className={`popup__panel popup__panel--${variant}${panelClassName ? ` ${panelClassName}` : ''}`}
         style={panelStyle}
         tabIndex={-1}

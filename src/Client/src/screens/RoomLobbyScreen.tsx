@@ -33,7 +33,9 @@ export function RoomLobbyScreen({ accountId, onStarted, onLeft }: Props) {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const [copyHint, setCopyHint] = useState('')
+  const copyTimer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(copyTimer.current), [])
   const [deckPreviewCharacterId, setDeckPreviewCharacterId] = useState<string | null>(null)
   const startedRef = useRef(false)
 
@@ -60,6 +62,19 @@ export function RoomLobbyScreen({ accountId, onStarted, onLeft }: Props) {
   const isHost = !!room && room.hostAccountId.toLowerCase() === (mySeat?.accountId ?? accountId).toLowerCase()
   const everyoneReady = !!room && room.seats.every(seat => seat.ready && seat.characterId)
   const canStart = isHost && !!room && room.seats.length >= 2 && everyoneReady
+
+  function readyHint() {
+    if (!room || !mySeat) return '席を確認しています。'
+    if (!mySeat.characterId) return '自分のキャラクターを選んでください。'
+    if (!mySeat.ready) return '選択を終えたら「準備できた」を押してください。'
+    if (room.seats.length < 2) return '2 人以上で開始できます。'
+    const offline = room.seats.filter(seat => !seat.connected).length
+    if (offline > 0) return `切断中の参加者が ${offline} 人います。`
+    const choosing = room.seats.filter(seat => !seat.characterId).length
+    if (choosing > 0) return `あと ${choosing} 人がキャラクターを選択中です。`
+    if (!everyoneReady) return `あと ${room.seats.filter(seat => !seat.ready).length} 人の準備を待っています。`
+    return isHost ? '全員の準備ができました。開始できます。' : 'ホストの開始を待っています。'
+  }
 
   const pickable = useMemo(() => Object.values(characters ?? {})
     .filter(character => !character.hidden && character.playable !== false)
@@ -89,11 +104,12 @@ export function RoomLobbyScreen({ accountId, onStarted, onLeft }: Props) {
     if (!room) return
     try {
       await navigator.clipboard.writeText(room.code)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1600)
+      setCopyHint('コピーしました')
     } catch {
-      // コピーできない環境では、番号を読んで伝えてもらう。
+      setCopyHint('コピーできません。番号を直接伝えてください。')
     }
+    window.clearTimeout(copyTimer.current)
+    copyTimer.current = window.setTimeout(() => setCopyHint(''), 3000)
   }
 
   async function leave() {
@@ -126,6 +142,7 @@ export function RoomLobbyScreen({ accountId, onStarted, onLeft }: Props) {
               {connectionState === 'connecting' ? '接続中…' : '再接続中…'}
             </span>
           )}
+          {isHost && <span className="room-lobby__leave-note">出るとルームは解散します。</span>}
           <Button variant="secondary" onClick={() => void leave()} disabled={busy}>出る</Button>
         </div>
       </header>
@@ -144,7 +161,7 @@ export function RoomLobbyScreen({ accountId, onStarted, onLeft }: Props) {
               {room?.code ?? '------'}
             </button>
             <span className="room-lobby__code-hint" aria-live="polite">
-              {copied ? 'コピーしました' : '押すとコピー'}
+              {copyHint || '押すとコピー'}
             </span>
           </div>
 
@@ -241,9 +258,7 @@ export function RoomLobbyScreen({ accountId, onStarted, onLeft }: Props) {
       <footer className="character-pick__footer">
         <div>
           {error && <p className="room-lobby__error" role="alert">{error}</p>}
-          {!error && isHost && room && room.seats.length < 2 && <span>2 人以上で開始できます。</span>}
-          {!error && isHost && room && room.seats.length >= 2 && !everyoneReady && <span>全員の準備を待っています。</span>}
-          {!error && !isHost && <span>ホストの開始を待っています。</span>}
+          {!error && <span role="status">{readyHint()}</span>}
         </div>
         <div className="character-pick__start-area">
           <Button

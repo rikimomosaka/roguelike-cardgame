@@ -21,12 +21,14 @@ describe('presentation settings', () => {
 
   it('accepts every supported value', () => {
     expect(sanitizePresentationSettings({
+      screenFrame: 'classic',
       battleTheme: 'classic',
       motionLevel: 'off',
       screenShake: false,
       flashes: false,
       uiScale: 110,
     })).toEqual({
+      screenFrame: 'classic',
       battleTheme: 'classic',
       motionLevel: 'off',
       screenShake: false,

@@ -254,7 +254,7 @@
 /* ---------- Select rows ---------- */
 .settings-screen__select-row {
   display: grid;
-  grid-template-columns: 120px 1fr;
+  grid-template-columns: 146px 1fr;
   align-items: center;
   gap: 18px;
   padding: 7px 16px;

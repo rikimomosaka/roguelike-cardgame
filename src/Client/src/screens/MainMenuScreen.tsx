@@ -10,6 +10,7 @@ import { useCharacterCatalog } from '../hooks/useCharacterCatalog'
 import { TUTORIAL_LATER_SCENE, TUTORIAL_OFFER_SCENE } from '../dialogue/scripts/tutorialBattle'
 import { TITLE_LOGO } from '../presentation/assets'
 import { SoundSwitch } from '../components/SoundSwitch'
+import { TitlePortraits } from '../components/TitlePortraits'
 import './MainMenuScreen.css'
 
 type Props = {
@@ -208,6 +209,7 @@ export function MainMenuScreen({
           <h1 className="main-menu__title">
             <img className="main-menu__logo" src={TITLE_LOGO} alt="The Karmic Summoner" draggable={false} />
           </h1>
+          <TitlePortraits />
         </div>
 
         <div className="main-menu__divider" aria-hidden="true" />

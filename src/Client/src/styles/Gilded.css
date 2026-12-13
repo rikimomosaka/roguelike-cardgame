@@ -1,0 +1,495 @@
+/* 金縁 ｜ 戦闘の木目と金具を、見開きの表紙・地図・窓・札へ展開する。
+   従来の border-image と干渉しないよう、金縁を選んだ場合だけ適用。 */
+html[data-frame="gilded"] {
+  --gf-edge: linear-gradient(90deg, #78461e, #edbd78 15%, #9c632a 30%, #ffe5a3 50%, #9c632a 70%, #edbd78 85%, #78461e);
+  --gf-grain: repeating-linear-gradient(174deg, transparent 0 3px, #ffda9a06 4px, #19080110 5px 6px);
+  --gf-wood: var(--gf-grain), linear-gradient(#60361e, #3d1f10 47%, #291407);
+  --gf-leather: radial-gradient(ellipse at top, #71391652, transparent 70%), linear-gradient(#30190e, #190c06);
+  --gf-inlay: inset 0 0 0 2px #1c0d06, inset 0 0 0 3px #905327, inset 0 4px 9px #12070499;
+  --gf-bevel: inset 0 1px #ffe7a588, inset 0 -2px #150904, 0 1px 0 1px #120803;
+  --gf-brass: #be8848;
+  --gf-light: #ffe5a1;
+  --gf-diamond: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+html[data-frame="gilded"] :is(.main-menu, .login-screen, .character-pick, .settings-screen:not(.settings-screen--embedded),
+        .achievements, .rr, .content-workbench, .dev-cards, .dev-home, .audio-lab, .dlg-lab, .scene-lab) {
+  border-image: none;
+  border-color: #6f431e;
+  background:
+    var(--gf-edge) top / 100% 3px no-repeat, var(--gf-edge) bottom / 100% 3px no-repeat,
+    radial-gradient(ellipse at 45% 10%, #9f552935, transparent 64%),
+    var(--gf-grain), linear-gradient(115deg, #160b07, #32180b 42%, #1c0e09 70%, #120907);
+  box-shadow: var(--gf-inlay), inset 0 0 52px #0d0504;
+}
+
+html[data-frame="gilded"] :is(.main-menu, .login-screen, .character-pick, .settings-screen:not(.settings-screen--embedded),
+        .achievements, .rr)::before {
+  border-color: #aa713785;
+  box-shadow: 0 0 0 4px #1b0d07, 0 0 0 5px #875327;
+}
+
+/* 表紙。左右の中心線は飾りだけ。アカウント・音・下端の操作を避ける。 */
+html[data-frame="gilded"] :is(.main-menu__pattern, .login-screen__pattern) {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse 30% 59% at 28% 50%, #b56d2e50, transparent),
+    repeating-linear-gradient(45deg, #ffcc7406 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(-45deg, #ffcc7406 0 1px, transparent 1px 24px);
+}
+html[data-frame="gilded"] :is(.main-menu__center, .login-screen__content) {
+  position: absolute;
+  inset: 78px 0 72px;
+  transform: none;
+  display: grid;
+  grid-template-columns: 480px 2px 484px;
+  grid-template-rows: 1fr auto auto 1fr;
+  align-content: center;
+  justify-content: center;
+  justify-items: stretch;
+  gap: 18px 60px;
+}
+html[data-frame="gilded"] :is(.main-menu__title-block, .login-screen__title-block) {
+  grid-area: 1 / 1 / -1 / 2;
+  justify-content: center;
+  gap: 0;
+  animation: none;
+}
+html[data-frame="gilded"] :is(.main-menu__logo, .login-screen__logo) {
+  width: 416px;
+  filter: sepia(.82) saturate(1.5) drop-shadow(0 5px 2px #100803);
+}
+html[data-frame="gilded"] :is(.main-menu__divider, .login-screen__divider) {
+  grid-area: 1 / 2 / -1 / 3;
+  position: relative;
+  height: 506px;
+  align-self: center;
+  width: 2px;
+  background: linear-gradient(transparent, #a9713a 20%, #ffdf99, #a9713a 80%, transparent);
+  animation: none;
+}
+html[data-frame="gilded"] :is(.main-menu__divider, .login-screen__divider)::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 10px) -9px;
+  rotate: 45deg;
+  background: #ffdd8b;
+  border: 1px solid #ffda88;
+  box-shadow: inset 0 0 0 3px #351805, inset 0 0 0 5px #b15c24, 0 0 0 5px #1f0e07, 0 0 0 6px #966135;
+}
+html[data-frame="gilded"] :is(.login-screen__tabs, .main-menu__run-card) {
+  grid-area: 2 / 3;
+  width: auto;
+  margin: 0;
+}
+html[data-frame="gilded"] :is(.login-screen__form, .main-menu__buttons) {
+  grid-area: 3 / 3;
+  width: auto;
+  animation: none;
+}
+html[data-frame="gilded"] .login-screen__tab {
+  flex: 1;
+  font: 16px var(--font-body);
+  color: #eac48e;
+  padding-inline: 8px;
+}
+html[data-frame="gilded"] .login-screen__tab[aria-selected="true"] {
+  color: var(--gf-light);
+  background: linear-gradient(transparent, #88522761);
+  box-shadow: inset 0 -2px #ffd382;
+}
+html[data-frame="gilded"] .main-menu__buttons { gap: 14px; }
+html[data-frame="gilded"] .main-menu__btn { min-height: 64px; font-size: 19px; }
+html[data-frame="gilded"] .main-menu__btn--primary { min-height: 78px; font-size: 24px; letter-spacing: 7px; }
+html[data-frame="gilded"] :is(.main-menu__btn-mark, .login-screen__submit-mark) {
+  font-size: 0;
+  background: var(--gf-edge);
+  clip-path: var(--gf-diamond);
+  width: 9px;
+  height: 14px;
+  opacity: 1;
+}
+html[data-frame="gilded"] :is(.main-menu__footer-version, .login-screen__footer > span:first-child) { visibility: hidden; }
+
+/* 三連の肖像。立ち絵や当たり判定は変更しない。 */
+html[data-frame="gilded"] [data-portrait="striker_shion"] { --gf-aura: linear-gradient(120deg, #783632, #271e2a 45%, #335b80); }
+html[data-frame="gilded"] [data-portrait="default"] { --gf-aura: radial-gradient(ellipse at 50% 34%, #d48a3c, #873721 45%, #260d08); }
+html[data-frame="gilded"] [data-portrait="striker_cain"] { --gf-aura: linear-gradient(60deg, #1c0c0c, #702032 62%, #967061); }
+
+.title-portraits {
+  position: relative;
+  width: 480px;
+  height: 240px;
+  flex: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: -8px;
+}
+.title-portraits svg { position: absolute; inset: 0; width: 100%; color: #e7b864a8; }
+.title-portraits__leaf {
+  position: relative;
+  margin: 0 -6px;
+  width: 126px;
+  height: 172px;
+  border: 2px solid #d19c51;
+  border-radius: 48% 48% 6px 6px / 32% 32% 6px 6px;
+  background: var(--gf-aura);
+  box-shadow: var(--gf-inlay), 0 0 0 3px #250f07, 0 10px 12px #120601b0;
+}
+.title-portraits__leaf img {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  translate: -50% 0;
+  width: 120px;
+  image-rendering: pixelated;
+}
+.title-portraits__leaf[data-portrait="default"] { z-index: 1; translate: 0 -17px; }
+.title-portraits__leaf:first-of-type { rotate: -10deg; }
+.title-portraits__leaf:last-child { rotate: 10deg; }
+.title-portraits__leaf::after {
+  content: "";
+  position: absolute;
+  inset: auto 6px 2px;
+  height: 5px;
+  background: var(--gf-edge);
+}
+
+/* 共通窓。寸法・スクロール領域とモーダルの重なり順は既存のまま。 */
+html[data-frame="gilded"] :is(.popup__panel, .main-menu__dialog, .pile-modal, .character-pick__deck-modal,
+        .finisher-record__modal, .topbar__deck-menu, .potion-slot__menu, .dev-modal) {
+  border-image: none;
+  border-color: #edbe77;
+  background: var(--gf-leather);
+  box-shadow: var(--gf-inlay), 0 0 0 2px #1b0a04, 0 0 0 4px #955c2f,
+              0 0 0 5px #2a1308, 0 16px 40px #090300cd;
+}
+html[data-frame="gilded"] .popup__panel--confirm { border-color: #ff9572; }
+html[data-frame="gilded"] .popup__panel[data-dragging] .popup__head--draggable { cursor: grabbing; }
+html[data-frame="gilded"] .room-lobby__seat.is-mine {
+  border-color: #ffcf79;
+  box-shadow: inset 3px 0 #ffc25e;
+}
+html[data-frame="gilded"] .character-pick__tab[aria-selected="true"] {
+  background: var(--gf-wood);
+  border-bottom-color: var(--class-accent);
+  box-shadow: inset 0 2px #ad793f, inset 0 -3px var(--class-accent);
+}
+html[data-frame="gilded"] :is(.popup__head, .pile-modal__header, .settings-screen__section-title,
+        .achievements__panel-title-row, .rr__panel-title-row, .content-workbench__header,
+        .content-editor__toolbar, .audio-lab__header, .dev-card-detail__version-tabs) {
+  border-image: none;
+  border-color: var(--gf-brass);
+  background: var(--gf-edge) bottom / 100% 2px no-repeat, var(--gf-wood);
+  box-shadow: var(--gf-inlay);
+}
+html[data-frame="gilded"] :is(.settings-screen__section-title, .achievements__panel-title-row, .rr__panel-title-row) {
+  padding: 7px 12px;
+  color: #ffd894;
+}
+html[data-frame="gilded"] .popup__title {
+  color: #ffe4ae;
+  text-shadow: 1px 2px #1d0b04;
+  letter-spacing: .22em;
+  padding-left: 0;
+}
+html[data-frame="gilded"] .popup__title::before {
+  content: "";
+  display: inline-block;
+  width: .56em;
+  height: .72em;
+  margin-right: .6em;
+  background: var(--gf-edge);
+  clip-path: var(--gf-diamond);
+}
+html[data-frame="gilded"] .popup__subtitle { color: #e7c393; }
+.popup__head-main:has(.rw-warning) { flex-direction: column; gap: 6px; }
+html[data-frame="gilded"] :is(.popup__foot, .character-pick__footer, .settings-screen__footer, .achievements__footer) {
+  border-color: #b98144;
+  background: linear-gradient(90deg, transparent, #6e411d42, transparent);
+}
+html[data-frame="gilded"] .popup__head--draggable {
+  user-select: none;
+  background: radial-gradient(circle, #edc688 1px, transparent 1.5px) right 6px center / 5px 6px repeat-y,
+              var(--gf-edge) bottom / 100% 2px no-repeat, var(--gf-wood);
+}
+html[data-frame="gilded"] .popup__panel[data-dragging] {
+  border-color: #ffdf91;
+  box-shadow: var(--gf-inlay), 0 0 0 3px #603413, 0 0 0 4px #ffe5a1, 0 22px 44px #090300d9;
+}
+
+/* 一覧の内枠。ピクセル枠の強調時にも、金具の種類が切り替わらないようにする。 */
+html[data-frame="gilded"] :is(.character-pick, .room-lobby, .rr, .achievements, .popup, .login-screen, .main-menu,
+        .settings-screen, .map-screen) {
+  --px-button-hover: none;
+  --px-inset-active: none;
+}
+
+html[data-frame="gilded"] :is(.main-menu__run-card, .room-lobby__side, .achievements__panel, .achievements__history-summary,
+        .rr__panel, .settings-screen__slider-row, .settings-screen__select-row, .mc-shopkeeper,
+        .ev-narrative-wrap, .ar-slot, .rs-action-status, .map-screen__key, .map-screen__act-badge,
+        .map-screen__controls, .map-screen__travel-status, .map-screen__shop-toast, .content-browser,
+        .content-editor, .content-inspector, .audio-lab__panel, .dev-cards__list, .scene-lab__list,
+        .dlg-lab__switch, .dev-card-detail__spec) {
+  border-image: none;
+  border-color: #a06a38;
+  background: var(--gf-leather);
+  box-shadow: var(--gf-inlay), 0 4px 9px #10070466;
+}
+html[data-frame="gilded"] :is(.settings-screen__choice, .achievements__search, .login-screen__input, .main-menu__room-code,
+        .room-lobby__seat, .rw-tile, .rs-choice, .mc-tile, .mc-row, .im-item, .ev-choice,
+        .ccm-list__row, .character-pick__party-member) {
+  border-image: none;
+  border-color: #90613a;
+  background-color: #241108;
+  box-shadow: inset 0 0 0 1px #170903, inset 0 1px 6px #0c040299;
+}
+html[data-frame="gilded"] :is(.im-item-icon, .ar-icon, .mc-shopkeeper__avatar) { border-image: none; border-color: #bc8149; }
+
+html[data-frame="gilded"] :is(.main-menu__btn, .login-screen__submit, .settings-screen__back, .settings-screen__reset,
+        .rr__btn, .achievements__back, .achievements__filter-chip, .achievements__discovery-filter button,
+        .popup .btn, .character-pick .btn, .map-screen__controls button, .map-screen .topbar__btn,
+        .rw-picker__skip, .dev-cards__close, .dev-new-card-btn, .scene-lab__back, .audio-lab__back) {
+  border-image: none;
+  border-color: var(--gf-brass);
+  background: var(--gf-wood);
+  color: #ffedcf;
+  text-shadow: 0 2px #1d0a03;
+  box-shadow: var(--gf-bevel);
+}
+html[data-frame="gilded"] :is(.main-menu__btn--primary, .login-screen__submit, .character-pick__footer .btn:not(.btn--secondary)) {
+  border-color: #edbb69;
+  background: var(--gf-edge) bottom / 100% 2px no-repeat, var(--gf-grain),
+              linear-gradient(#9c4527, #78271a 53%, #4c170f);
+  box-shadow: var(--gf-inlay), 0 3px 0 #140903, 0 6px 16px #100504aa;
+}
+html[data-frame="gilded"] :is(.main-menu__btn--danger, .popup .btn--danger, .popup .im-confirm-btn--danger) {
+  background: linear-gradient(#862e20, #431108);
+  border-color: #e78060;
+  color: #ffe3d6;
+}
+html[data-frame="gilded"] :is(.settings-screen__choice.is-on, .achievements__tab--active, .achievements__filter-chip--active,
+        .achievements__discovery-filter button[aria-pressed="true"], .ar-slot.is-chosen, .ccm-list__row.is-selected,
+        .ev-choice--chosen, .map-screen__controls .is-on, .map-screen .topbar__btn[aria-pressed="true"]) {
+  color: #ffedbc;
+  border-color: #ffcf74;
+  background: linear-gradient(#71441b, #3d1d0a);
+  box-shadow: inset 0 -3px #e8ab52, inset 0 0 8px #ffbf5a55;
+}
+
+/* 図鑑・編成・ルームの共通肖像 */
+html[data-frame="gilded"] .achievements__character-cell:not(.achievements__character-cell--monster) {
+  border-color: var(--gf-brass);
+  background: var(--gf-edge) top / 100% 2px no-repeat, var(--gf-leather);
+}
+html[data-frame="gilded"] .achievements__character-summary {
+  border-right: 1px solid #926039;
+  background: var(--gf-grain), linear-gradient(90deg, #1d0e07, #512c17 52%, #1d0e07);
+}
+html[data-frame="gilded"] .achievements__character-portrait[data-portrait] {
+  background: var(--gf-aura, var(--gf-leather));
+  border-color: #e9b770;
+  box-shadow: var(--gf-inlay);
+}
+html[data-frame="gilded"] .achievements__nameplate[data-hero] {
+  background: var(--gf-wood);
+  border-color: #e2a865;
+  box-shadow: var(--gf-inlay), 0 3px 6px #0f0504;
+}
+html[data-frame="gilded"] .achievements__nameplate[data-hero="default"] { --name-color: #ff937b; }
+html[data-frame="gilded"] .character-pick__tile.is-selected .achievements__character-cell {
+  border-color: #ffdf88;
+  box-shadow: 0 0 0 2px #f4bc59, 0 0 16px #e99e4c78, inset 0 0 20px #dd883a3d;
+}
+html[data-frame="gilded"] .character-pick__tile.is-selected .character-pick__tile-mark {
+  background: linear-gradient(#ffdf98, #df9f4d);
+  color: #2c1204;
+}
+html[data-frame="gilded"] .room-lobby__code {
+  color: #ffdc96;
+  background: var(--gf-wood);
+  border-color: var(--gf-brass);
+  box-shadow: var(--gf-bevel);
+}
+
+/* 地図。経路の色・黒い輪郭・背景画・仲間の印は保持する。 */
+html[data-frame="gilded"] .map-screen .topbar {
+  background: var(--gf-edge) bottom / 100% 3px no-repeat, var(--gf-wood);
+  box-shadow: 0 4px 12px #160703bf;
+}
+html[data-frame="gilded"] .map-screen :is(.topbar__group, .topbar__relics, .topbar__potions) {
+  border-image: none;
+  border-color: #a97039;
+  background: #1a0c06bd;
+  box-shadow: var(--gf-inlay);
+}
+html[data-frame="gilded"] .map-screen__body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 3px #271308, inset 0 0 0 5px #be894b, inset 0 0 0 8px #351a0b,
+              inset 0 0 0 9px #875325, inset 0 0 34px #10040196;
+}
+html[data-frame="gilded"] .map-screen__stage { user-select: none; touch-action: none; }
+html[data-frame="gilded"] .map-screen__node.is-current {
+  border-color: #ffdf94;
+  outline-color: #4d210a;
+  box-shadow: 0 0 0 4px #a4622e, 0 0 0 6px #ffd77a, inset 0 0 0 3px #885022, 0 6px 10px #150803ab;
+  background: radial-gradient(#71391e, #231108);
+  color: #ffebbe;
+}
+/* 縦に連なるマスで、次のマスの名前と現在地の印が重ならないようにする。 */
+html[data-frame="gilded"] .map-screen__current-marker {
+  left: auto;
+  right: calc(100% + 13px);
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+  background: var(--gf-wood);
+  color: #fff0c8;
+  border-color: #ffdd92;
+  box-shadow: 0 0 0 2px #271409, 0 4px 8px #190806a8;
+  font: bold 13px var(--font-body);
+}
+html[data-frame="gilded"] .map-screen__current-marker::after {
+  left: calc(100% + 1px);
+  top: 50%;
+  transform: translateY(-50%) rotate(-90deg);
+  background: #ffdd92;
+}
+html[data-frame="gilded"] .map-screen__node:is(.is-current, .is-next) .map-screen__node-label {
+  margin-top: 8px;
+  padding: 2px 7px;
+  background: #261108f2;
+  border: 1px solid #dcab69;
+  color: #ffe7ac;
+  font: 13px var(--font-body);
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+}
+html[data-frame="gilded"] .map-screen__node.is-reopen .map-screen__node-label {
+  background: #ffdf95;
+  border-color: #381905;
+  color: #361708;
+}
+html[data-frame="gilded"] :is(.map-screen__room-status p, .map-screen__reward-warning) {
+  box-shadow: 0 0 0 2px #241005, 0 4px 8px #1d0c0466;
+  border-color: #c08a48;
+}
+html[data-frame="gilded"] .map-screen__room-status p.is-warning { border-color: #f08b60; }
+html[data-frame="gilded"] .map-screen:has(.popup) .map-screen__room-status {
+  top: 80px;
+  width: 76%;
+  flex-flow: row wrap;
+  justify-content: center;
+}
+html[data-frame="gilded"] .map-screen__reward-warning { bottom: 20px; }
+html[data-frame="gilded"] .map-screen__controls output {
+  border-image: none;
+  color: #ffdc96;
+  border-color: #8e623a;
+}
+
+/* 通常札には四隅の金具と両側の菱形。外側の選択線、コスト、所属色、
+   種類別の窓と文字には重ねない。全面絵の専用外枠はそのまま使う。 */
+html[data-frame="gilded"] .card:not(.card--legendary)::after {
+  background: url("./card-inlay.svg") center / 100% 100% no-repeat;
+}
+html[data-frame="gilded"] .card__seal {
+  position: absolute;
+  inset: 0;
+  font-size: 0;
+  background:
+    radial-gradient(circle, #ffe0a1 0 3%, #a46728 4% 6%, transparent 7% 22%, #e1aa5c 23% 24%, transparent 25% 34%, #986535 35% 36%, transparent 37%),
+    repeating-conic-gradient(#e9af6114 0 6deg, transparent 6deg 15deg),
+    radial-gradient(ellipse, #693615, #251106 65%);
+}
+html[data-frame="gilded"] .card__seal::before,
+html[data-frame="gilded"] .card__seal::after {
+  content: "";
+  position: absolute;
+  inset: 27% 33%;
+  rotate: 45deg;
+  border: 1px solid #ffe2a3;
+  box-shadow: inset 0 0 0 2px #4e260a, inset 0 0 0 3px #ae6825;
+}
+html[data-frame="gilded"] .card__seal::after { inset: 34% 38%; rotate: 0deg; }
+
+/* 報酬・商人・休憩・イベント。状態色は各画面の定義を優先。 */
+html[data-frame="gilded"] .rw-row:not(.is-claimed, .rw-row--summon) .rw-tile {
+  background: linear-gradient(100deg, #51301a, #271108 65%);
+}
+html[data-frame="gilded"] .mc-section__label { color: #ffdc96; text-shadow: 0 2px #1a0904; }
+html[data-frame="gilded"] .mc-shopkeeper__line { background-color: #1d0d05; }
+html[data-frame="gilded"] .rs-choice--heal { border-left: 3px solid #a7c879; }
+html[data-frame="gilded"] .rs-choice--upgrade { border-left: 3px solid #edb660; }
+html[data-frame="gilded"] .ev-narrative-wrap { background: linear-gradient(100deg, #231005f7, #3f200ee8); }
+html[data-frame="gilded"] .ev-choice--pending { border-color: #e4ae60; }
+html[data-frame="gilded"] .summon-reveal__row { border-color: #855928; }
+
+/* データ管理。プレビューの絵や本文、エラー表示の色は変更しない。 */
+html[data-frame="gilded"] :is(.content-workbench, .dev-cards, .dev-home, .dev-modal, .scene-lab, .audio-lab) {
+  color: #ffeacc;
+  scrollbar-color: #a6743e #1d0b05;
+}
+html[data-frame="gilded"] :is(.content-workbench, .dev-cards, .dev-modal) :is(input:not([type]), input[type="text"], textarea, select) {
+  background-color: #1c0d06;
+  color: #ffedcf;
+  border-color: #87562e;
+}
+html[data-frame="gilded"] :is(.dev-cards__list, .dev-card-detail__version-tabs, .content-workbench, .audio-lab, .scene-lab, .dlg-lab__switch)
+   button:is(.is-active, .is-selected, .is-on) {
+  border-color: #e6b568;
+  color: #ffecb4;
+  background: #533015;
+  box-shadow: inset 3px 0 #dd9c4c;
+}
+
+/* フォーカスと押下は演出停止時も即座に見える。カードの移動座標には介入しない。 */
+html[data-frame="gilded"] :is(.main-menu, .login-screen, .character-pick, .achievements, .settings-screen, .popup,
+        .rr, .content-workbench, .dev-cards, .dev-home, .audio-lab, .scene-lab, .map-screen)
+   :is(button, [role="button"], input, textarea, select):focus-visible {
+  outline: 2px solid #fff0a9;
+  outline-offset: 2px;
+}
+html[data-frame="gilded"] :is(.main-menu__btn, .login-screen__submit, .character-pick .btn, .popup .btn, .rr__btn,
+        .achievements__back, .settings-screen__back, .settings-screen__reset, .settings-screen__choice,
+        .rw-tile, .rs-choice, .ar-slot, .mc-tile, .mc-row, .ev-choice, .im-item, .room-lobby__code,
+        .map-screen__controls button, .map-screen .topbar__btn):enabled:not([aria-disabled="true"]):hover {
+  border-color: #ffdf94;
+  box-shadow: inset 0 0 0 1px #ffcc67a1, inset 0 0 20px #ffbd5026, 0 3px 9px #180904a8;
+  color: #fff4d9;
+}
+html[data-frame="gilded"] :is(.main-menu__btn, .login-screen__submit, .character-pick .btn, .popup .btn, .rr__btn,
+        .rw-tile, .rs-choice, .ar-slot, .mc-tile, .mc-row, .ev-choice, .im-item,
+        .map-screen__controls button, .map-screen .topbar__btn):enabled:not([aria-disabled="true"]):active {
+  box-shadow: inset 0 3px 8px #180904bd, inset 0 0 0 1px #ffc578;
+}
+html[data-frame="gilded"] .character-pick__tile:not(.is-unavailable):is(:hover, :focus-visible) .achievements__character-cell {
+  border-color: #ffe5a3;
+}
+html[data-frame="gilded"][data-motion="full"] :is(.main-menu__buttons, .login-screen__form, .login-screen__tabs,
+        .main-menu__run-card, .character-pick__grid, .settings-screen__body, .achievements__panel) {
+  animation: gilded-open 170ms ease-out;
+}
+html[data-frame="gilded"][data-motion="full"] .title-portraits { animation: gilded-open 260ms ease-out; }
+html[data-frame="gilded"][data-motion="full"] .popup[data-state="entering"] .popup__panel {
+  animation: gilded-open 160ms ease-out;
+}
+html[data-frame="gilded"][data-motion="full"] .popup[data-state="entering"] .popup__panel[data-dragging] { animation: none; }
+html[data-frame="gilded"][data-motion="full"] :is(.main-menu__btn-mark, .login-screen__submit-mark) {
+  transition: scale 130ms ease-out;
+}
+html[data-frame="gilded"][data-motion="full"] button:enabled:hover :is(.main-menu__btn-mark, .login-screen__submit-mark) {
+  scale: 1.4;
+}
+html[data-frame="gilded"][data-motion="full"] .character-pick__tile.is-selected .character-pick__tile-mark {
+  animation: gilded-open 140ms ease-out;
+}
+@keyframes gilded-open {
+  from { opacity: .6; translate: 0 5px; }
+  to { opacity: 1; translate: 0 0; }
+}

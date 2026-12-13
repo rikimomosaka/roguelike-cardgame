@@ -235,6 +235,16 @@ function SettingsScreenInner({ onBack, embedded, onOpenDev }: InnerProps) {
               <span>▸ PRESENTATION</span>
               <span className="settings-screen__section-title-sub">表示・演出設定</span>
             </div>
+            <ChoiceRow<'gilded' | 'classic'>
+              label="画面・カード枠"
+              ariaLabel="画面・カード枠"
+              value={presentation.screenFrame}
+              options={[
+                { value: 'gilded', label: '金縁' },
+                { value: 'classic', label: '従来' },
+              ]}
+              onChange={screenFrame => updatePresentationSettings({ screenFrame })}
+            />
             <ChoiceRow<BattleTheme>
               label="戦闘UI"
               ariaLabel="戦闘UI"

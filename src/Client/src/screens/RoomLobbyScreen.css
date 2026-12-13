@@ -151,3 +151,14 @@
   margin: 0;
   color: var(--state-danger-soft);
 }
+
+.room-lobby__leave-note {
+  font-size: 14px;
+  color: var(--gold-soft);
+}
+
+.room-lobby__code-hint {
+  text-align: center;
+  color: var(--gold-soft);
+  letter-spacing: 1px;
+}

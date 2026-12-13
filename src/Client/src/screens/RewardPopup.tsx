@@ -16,10 +16,12 @@ import { parseSummonCardId } from '../api/summonCards'
 import { SummonRevealModal } from './SummonRevealModal'
 import { SummonCardIcon } from '../components/SummonCardIcon'
 import { potionIcon, relicIcon, systemIcon } from '../presentation/assets'
+import { hasUnclaimedReward } from './rewardPresentation'
 import './RewardPopup.css'
 
 type Props = {
   reward: RewardStateDto
+  roomRun?: boolean
   potions: string[]
   potionSlotCount: number
   onClaimGold: () => Promise<void>
@@ -236,6 +238,15 @@ export function RewardPopup(p: Props) {
       open
       variant="modal"
       title="報酬"
+      subtitle={hasUnclaimedReward(r) && (
+        <span className="rw-warning">
+          {r.isBossReward
+            ? '次の層へ進むと、未受取の報酬は失われます。'
+            : p.roomRun
+              ? '現在地で再び開けます。投票すると自分の未受取の報酬は失われます。'
+              : '現在地で再び開けます。移動すると未受取の報酬は失われます。'}
+        </span>
+      )}
       width={620}
       footerAlign="center"
       footer={confirmReturn && canReturnHome ? (
