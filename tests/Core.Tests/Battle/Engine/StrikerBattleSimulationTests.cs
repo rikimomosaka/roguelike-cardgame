@@ -140,14 +140,19 @@ public sealed class StrikerBattleSimulationTests
             nowUtc: DateTimeOffset.UnixEpoch,
             characterId: characterId);
 
+    /// <param name="heroHp">主人公の HP をこの値にする（敵の行動を長く見たい時。指定しなければキャラの値）。</param>
+    /// <param name="enemyHpScale">敵の HP をこの倍にする（同じく、戦闘を長く続けたい時）。</param>
+    /// <param name="maxTurns">このターン数で打ち切る。</param>
+    /// <param name="limits">探索の上限（指定しなければシミュレーションの既定）。</param>
     private static Result Simulate(
         string characterId, string encounterId, ulong seed, IReadOnlyList<string>? extraCards = null,
-        bool extraCardsUpgraded = false, SimCpu? cpu = null)
+        bool extraCardsUpgraded = false, SimCpu? cpu = null,
+        int? heroHp = null, int enemyHpScale = 1, int maxTurns = MaxTurns, CpuSearchLimits? limits = null)
     {
         var mode = cpu ?? CpuMode;
         // 敵の計画も同じ上限を使う（貪欲法で比べる時は、敵も貪欲法）。
         using var scope = CpuSearchLimits.Use(
-            mode == SimCpu.Search ? SimulationLimits : CpuSearchLimits.GreedyOnly);
+            mode == SimCpu.Search ? limits ?? SimulationLimits : CpuSearchLimits.GreedyOnly);
         using var weightScope = SimulationWeights is null ? null : CpuEvaluationWeights.Use(SimulationWeights);
 
         var rng = new SequentialRng(seed);
@@ -159,8 +164,21 @@ public sealed class StrikerBattleSimulationTests
                     new CardInstance(id, extraCardsUpgraded && Catalog.Cards[id].IsUpgradable))),
             };
         var (state, _) = BattleEngine.Start(run, encounterId, rng, Catalog);
+        if (heroHp is { } hp)
+            state = state with { Allies = state.Allies.SetItem(0, state.Allies[0] with { CurrentHp = hp, MaxHp = hp }) };
+        if (enemyHpScale > 1)
+            state = state with
+            {
+                Enemies = state.Enemies
+                    .Select(enemy => enemy with
+                    {
+                        CurrentHp = enemy.CurrentHp * enemyHpScale,
+                        MaxHp = enemy.MaxHp * enemyHpScale,
+                    })
+                    .ToImmutableArray(),
+            };
         int turns = 0;
-        while (state.Outcome == RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending && turns < MaxTurns)
+        while (state.Outcome == RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending && turns < maxTurns)
         {
             turns++;
             // 本番の AUTO と同じ入口: このターンの残りを CPU が使い、READY まで済ませる（1 人の戦闘なのでターンも解決する）。
@@ -212,6 +230,39 @@ public sealed class StrikerBattleSimulationTests
             turns[index] = Simulate(characterId, encounterId, seed * 7919UL, cpu: SimCpu.Search).Turns;
         });
         Assert.All(turns, value => Assert.InRange(value, 1, MaxTurns));
+    }
+
+    [Fact]
+    public void Every_encounter_of_every_act_runs_on_the_search_without_errors()
+    {
+        // 表を作るのは最初の層だけなので、2 層・3 層を含む全部の戦闘を、ここで同じ探索に通す（敵は全部カード制御で、同じ探索で計画する）。
+        // 主人公と敵の HP を大きくして、どの戦闘も 12 ターン続ける（行動カードを 1 ターンに 1 枚しか引かない敵でも、行動デッキ 10 枚を一巡する）。
+        // 見るのは「止まらない・探索の中で例外が出ない・探索が選んだ手をエンジンが断らない」。主人公の読む量は減らしてある（敵の側は変わらない）。
+        const int Turns = 12;
+        var limits = SimulationLimits with { MaxNodesPerPlan = 150, MaxNodesPerTurn = 600 };
+        var encounters = Catalog.Encounters.Keys.OrderBy(id => id, StringComparer.Ordinal).ToArray();
+        Assert.Contains(encounters, id => id.Contains("act2", StringComparison.Ordinal));
+        Assert.Contains(encounters, id => id.Contains("act3", StringComparison.Ordinal));
+
+        var statistics = new CpuSearchStatistics();
+        var turns = new int[encounters.Length];
+        using (CpuSearchStatistics.Collect(statistics))
+        {
+            Parallel.For(0, encounters.Length, index =>
+            {
+                turns[index] = Simulate(
+                    Strikers[index % Strikers.Length], encounters[index], 7919UL, cpu: SimCpu.Search,
+                    heroHp: 9999, enemyHpScale: 50, maxTurns: Turns, limits: limits).Turns;
+            });
+        }
+
+        Assert.All(turns, value => Assert.Equal(Turns, value));
+        // 敵は毎ターンの開始時に 1 体ずつ計画する。
+        Assert.True(
+            statistics.EnemyPlans >= encounters.Length * (Turns - 1),
+            $"enemy plans: {statistics.EnemyPlans}");
+        Assert.Equal(0, statistics.Fallbacks(CpuSearchFallbackReason.SearchError));
+        Assert.Equal(0, statistics.Fallbacks(CpuSearchFallbackReason.StepRejected));
     }
 
     [Fact]
