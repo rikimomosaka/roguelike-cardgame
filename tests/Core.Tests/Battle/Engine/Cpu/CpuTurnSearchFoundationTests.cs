@@ -3,11 +3,13 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Reflection;
+using RoguelikeCardGame.Core.Battle.Definitions;
 using RoguelikeCardGame.Core.Battle.Engine;
 using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Random;
+using RoguelikeCardGame.Core.Tests.Battle.Fixtures;
 using Xunit;
 using static RoguelikeCardGame.Core.Tests.TestHelpers.CpuSearchTestKit;
 
@@ -488,5 +490,55 @@ public class CpuTurnSearchFoundationTests
 
         Assert.Equal(new[] { 2 }, Attacks(greedy));
         Assert.Equal(new[] { 2, 9 }, Attacks(searched));
+    }
+
+    [Fact]
+    public void A_summoned_unit_plans_with_the_same_search()
+    {
+        // 召喚ユニット（エナジー 1・手札は弱い攻撃とブロック）。敵は全体へ 10 ダメージを予告している。
+        // 貪欲法は手札の左（攻撃）を使う。探索は、先読みした後の味方の HP で比べて、ブロックを使う。
+        var poke = Card("u_poke", 1, CardType.Attack, Hit(2));
+        var wall = Card("u_wall", 1, CardType.Skill, Block(8));
+        var unit = new UnitDefinition(
+            "search_unit", "search_unit", "search_unit", 30,
+            InitialMoveId: "",
+            Moves: [],
+            Deck: [new UnitDeckEntry(poke.Id), new UnitDeckEntry(wall.Id)],
+            InitialEnergy: 1,
+            EnergyPerTurn: 1,
+            DrawPerTurn: 2,
+            HandLimit: 5,
+            AiProfileId: UnitAiProfileIds.LowCostCombo);
+        var small = Catalog(new[] { Strike, poke, wall }, new[] { EnemyHit10 });
+        var catalog = BattleFixtures.MinimalCatalog(
+            cards: small.Cards.Values, enemies: small.Enemies.Values, units: new[] { unit });
+
+        var state = NewBattle(catalog, hand: Array.Empty<string>(), enemies: new EnemySpec(100, "e_hit10"));
+        var summon = BattleFixtures.SummonActor("search_unit_inst", unit.Id, slotIndex: 1, hp: 30) with
+        {
+            OwnerPlayerSlot = 0,
+            OwnerActorInstanceId = state.Allies[0].InstanceId,
+        };
+        state = state with { Allies = state.Allies.Add(summon) };
+        state = BattleCpuPlanningCoordinator.EnsureParticipants(state, QuietRng(), catalog);
+        var unitParticipant = state.Participants.Single(participant =>
+            participant.ActorInstanceId == summon.InstanceId);
+        state = BattleParticipantAccess.Replace(state, unitParticipant with
+        {
+            Energy = 1,
+            Hand = RoguelikeCardGame.Core.Tests.TestHelpers.CpuSearchTestKit.Cards(
+                "unit", new[] { "u_poke", "u_wall" }),
+            DrawPile = ImmutableArray<BattleCardInstance>.Empty,
+            DiscardPile = ImmutableArray<BattleCardInstance>.Empty,
+        });
+
+        var searched = Plan(state, catalog);
+        var greedy = PlanGreedy(state, catalog);
+
+        Assert.Equal(new[] { "u_poke" }, Played(greedy, unitParticipant.ParticipantId));
+        Assert.Equal(new[] { "u_wall" }, Played(searched, unitParticipant.ParticipantId));
+        Assert.All(
+            searched.Actions.Where(action => action.ParticipantId == unitParticipant.ParticipantId),
+            action => Assert.Contains("search", action.DebugReason));
     }
 }
