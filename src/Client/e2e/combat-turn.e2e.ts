@@ -138,9 +138,14 @@ function playableAttacks(page: Page) {
 async function hasPlayableTwoHitSequence(page: Page) {
   const attacks = playableAttacks(page)
   const names = await attacks.locator('.card__name').allInnerTexts()
-  // Starting with 攻撃の基本 (cost 1) leaves enough energy for any other
-  // playable Striker starter attack after combo reduction.
-  return names.length >= 2 && names.includes('攻撃の基本')
+  // 攻撃の基本（コスト 1）を先に使うと、残りのエナジーは 2。続けて使えるのは、もう 1 枚の
+  // 攻撃の基本・抜き打ち・袈裟斬り（コスト 2 以下）で、決着斬り（コスト 3。コンボの軽減は
+  // コスト 2 のカードにしか掛からない）は使えない。だから「攻撃の基本 + 決着斬りだけ」の
+  // 手札は数えない（数えると、2 枚目のアタックを待ち続けて時間切れになる）。
+  const strikeAt = names.indexOf('攻撃の基本')
+  if (strikeAt < 0) return false
+  const followUps = names.filter((_, index) => index !== strikeAt)
+  return followUps.some(name => name !== '決着斬り')
 }
 
 async function observeHeroAttackSlides(page: Page) {
@@ -682,9 +687,9 @@ test('two queued card attacks display and resolve as two real browser hits', asy
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
   await assertHeroIdleAnimation(page)
 
-  // The fixed 10-card starter deck contains six attacks across three kinds.
-  // With a five-or-more-card opening hand, a payable pair is guaranteed in
-  // either turn 1 or turn 2. We inspect rendered cards instead of RNG details.
+  // 初期デッキ 10 枚のアタックは 6 枚（攻撃の基本 2・抜き打ち 1・袈裟斬り 2・決着斬り 1）。
+  // 1 ターン目と 2 ターン目の手札でデッキを 5 枚ずつに分けるので、「攻撃の基本 + 続けて
+  // 使えるアタック」は、どちらかの手札に必ずそろう。乱数の中身ではなく、描かれたカードを見る。
   if (!await hasPlayableTwoHitSequence(page)) {
     await endTurn(page)
     await waitForPlayerInput(page)
