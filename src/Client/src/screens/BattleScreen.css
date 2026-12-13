@@ -893,7 +893,7 @@ button.pile:hover { filter: brightness(1.2); }
 /* Why: ユーザ要望「選択でサイズが変わる仕様は廃止、代わりにキャラのフチを
    淡く光らせる」。スプライトを drop-shadow で光らせ位置/サイズは変えない。
    将来透過 PNG を入れた際、透過されていない部分のフチが淡く光る挙動になる。 */
-.battle__slot.is-targeted .sprite {
+.battle__slot.is-targeted:where(:not(.has-phase)) .sprite {
   filter:
     drop-shadow(0 0 4px rgba(241, 201, 91, 0.95))
     drop-shadow(0 0 8px rgba(241, 201, 91, 0.6));
@@ -3750,8 +3750,8 @@ html[data-motion='off'] .slot-aura::after {
   --phase-period: 1100ms;
 }
 
-/* 一時的な発光（has-aura）と対象選択の光（is-targeted）の間はそちらを優先する。 */
-.battle__slot.has-phase:not(.has-aura):not(.is-targeted) .sprite {
+/* 選択中も輪郭には位相を残す。一時的な発光（has-aura）だけは従来どおり優先する。 */
+.battle__slot.has-phase:not(.has-aura) .sprite {
   animation: slot-phase-outline var(--phase-period) ease-in-out infinite;
 }
 
@@ -3835,9 +3835,28 @@ html[data-motion='off'] .slot-phase-plume::after { animation: none; }
   opacity: 0.85;
 }
 
+/* 位相持ちの選択は足元の輪の左右を金で挟む。輪郭の発光とは別に描き、色を混ぜない。 */
+.battle__slot.is-targeted .slot-phase-aura {
+  mix-blend-mode: normal;
+  filter: none;
+  opacity: 1;
+  border-color: var(--phase-color);
+}
+
+.battle__slot.is-targeted .slot-phase-aura::before {
+  content: "";
+  position: absolute;
+  inset: -5px -10px;
+  border: solid transparent;
+  border-width: 2px 4px;
+  border-inline-color: #ffdf82;
+  border-radius: 50%;
+  filter: drop-shadow(0 1px 1px #37150a) drop-shadow(0 0 3px #f1c95b);
+}
+
 html[data-motion='reduced'] .battle__slot.has-phase { --phase-period: 4800ms; }
 html[data-motion='reduced'] .battle__slot.has-phase--motion { --phase-period: 2200ms; }
-html[data-motion='off'] .battle__slot.has-phase:not(.has-aura):not(.is-targeted) .sprite {
+html[data-motion='off'] .battle__slot.has-phase:not(.has-aura) .sprite {
   animation: none;
   filter: drop-shadow(0 0 1px var(--phase-color)) drop-shadow(0 -2px 3px var(--phase-soft));
 }
