@@ -48,13 +48,13 @@ describe('cardValue（カードの査定。監査ツールと管理画面が同�
 
     expect([formatPoints(form.points), formatPoints(form.budget!)]).toEqual(['7.5', '7'])
     expect([formatPoints(link.points), formatPoints(link.budget!)]).toEqual(['20.7', '21'])
-    expect([formatPoints(breath.points), formatPoints(breath.budget!)]).toEqual(['9', '8.8'])
-    expect(formatDeviation(breath.deviation)).toBe('+3%')
-    expect(breath.parts.map(formatPart)).toEqual(['自身に残光1 (8)', '1枚引く (3)', '喪失 (-2)'])
+    expect([formatPoints(breath.points), formatPoints(breath.budget!)]).toEqual(['10', '8.8'])
+    expect(formatDeviation(breath.deviation)).toBe('+14%')
+    expect(breath.parts.map(formatPart)).toEqual(['自身に残光1 (8)', '1枚引く (3)', '喪失 (-1)'])
   })
 
   it('values the upgraded version on its own effects, keywords and cost', () => {
-    // 強化で喪失が消えるカード（通常は −2 点が入り、強化後は入らない）。
+    // 強化で喪失が消えるカード（通常は −1 点が入り、強化後は入らない）。
     const spec: CardValueSpec = {
       rarity: 2, cardType: 'Skill', cost: 0,
       keywords: ['exhaust'], upgradedKeywords: [],
@@ -65,22 +65,22 @@ describe('cardValue（カードの査定。監査ツールと管理画面が同�
     const normal = valueCard(spec, false, noCards)
     const upgraded = valueCard(spec, true, noCards)
 
-    expect(normal.parts.map(formatPart)).toEqual(['自身に残光1 (8)', '喪失 (-2)'])
+    expect(normal.parts.map(formatPart)).toEqual(['自身に残光1 (8)', '喪失 (-1)'])
     expect(upgraded.parts.map(formatPart)).toEqual(['自身に残光1 (8)'])
     expect(upgraded.points).toBe(8)
     expect(upgraded.budget).toBe(5)
-    expect(upgradeRatio(normal, upgraded)).toBeCloseTo(8 / 6)
+    expect(upgradeRatio(normal, upgraded)).toBeCloseTo(8 / 7)
   })
 
   it('matches the audit numbers for hazy afterglow and the upgraded moonshadow breath', () => {
     const hazy = valueCard(embeddedSpec('striker_sera_hazy_afterglow'), false, noCards)
     const breath = valueCard(embeddedSpec('striker_sera_ext_moonshadow_breath'), true, noCards)
 
-    expect(hazy.parts.map(formatPart)).toEqual(['ブロック5 (5.8)', '自身に残光1 (8)'])
-    expect([formatPoints(hazy.points), formatPoints(hazy.budget!)]).toEqual(['13.8', '8.8'])
-    expect(formatDeviation(hazy.deviation)).toBe('+58%')
-    expect(breath.parts.map(formatPart)).toEqual(['自身に残光1 (8)', '2枚引く (6)', '喪失 (-2)'])
-    expect([formatPoints(breath.points), formatPoints(breath.budget!)]).toEqual(['12', '8.8'])
+    expect(hazy.parts.map(formatPart)).toEqual(['ブロック3 (3.5)', '自身に残光1 (8)'])
+    expect([formatPoints(hazy.points), formatPoints(hazy.budget!)]).toEqual(['11.5', '8.8'])
+    expect(formatDeviation(hazy.deviation)).toBe('+31%')
+    expect(breath.parts.map(formatPart)).toEqual(['自身に残光1 (8)', '2枚引く (7)', '喪失 (-1)'])
+    expect([formatPoints(breath.points), formatPoints(breath.budget!)]).toEqual(['14', '8.8'])
   })
 
   it('uses the upgraded cost for the upgraded budget', () => {
@@ -97,16 +97,65 @@ describe('cardValue（カードの査定。監査ツールと管理画面が同�
     const spec: CardValueSpec = {
       rarity: 1, cardType: 'Skill', cost: 1,
       effects: [
-        { action: 'draw', scope: 'self', amount: 2 },
-        { action: 'exhaustCard', scope: 'self', amount: 0, select: 'all', pile: 'hand' },
+        { action: 'draw', scope: 'self', amount: 1 },
+        { action: 'upgrade', scope: 'self', amount: 0, select: 'all', pile: 'hand' },
       ],
     }
 
     const value = valueCard(spec, false, noCards)
 
-    expect(value.points).toBe(6)
-    expect(value.extras).toEqual(['手札を全て除外'])
-    expect(value.parts.filter(part => !part.judge).map(formatPart)).toEqual(['2枚引く (6)'])
+    expect(value.points).toBe(3)
+    expect(value.extras).toEqual(['手札を全て強化'])
+    expect(value.parts.filter(part => !part.judge).map(formatPart)).toEqual(['1枚引く (3)'])
+  })
+
+  // 2026-12-13 改訂: 除外はデッキを薄くする得がある。捨てるのは純粋な損。ドローは枚数が増えるほど 1 枚が重い。
+  const pointsOf = (spec: Partial<CardValueSpec>) =>
+    valueCard({ rarity: 1, cardType: 'Skill', cost: 1, effects: [], ...spec }, false, noCards)
+
+  it.each([
+    [1, 3], [2, 7], [3, 12], [4, 17], [5, 22],
+  ])('prices drawing %i card(s) at %i points (more per card as the count grows)', (count, points) => {
+    const value = pointsOf({ effects: [{ action: 'draw', scope: 'self', amount: count }] })
+
+    expect(value.points).toBe(points)
+    expect(value.parts.map(formatPart)).toEqual([`${count}枚引く (${points})`])
+  })
+
+  it('applies the momentum rate to the total of a multi-card draw', () => {
+    const value = pointsOf({ effects: [{ action: 'draw', scope: 'self', amount: 2, maxComboMin: 3 }] })
+
+    expect(value.parts.map(formatPart)).toEqual(['乗勢3: 2枚引く (7×0.5 = 3.5)'])
+  })
+
+  it.each([
+    ['choose', 1, 1, '手札を選んで1枚除外 (1)'],
+    ['choose', 2, 2, '手札を選んで2枚除外 (2)'],
+    ['all', 0, 2, '手札を全て除外 (2)'],
+    ['random', 1, -1, '手札をランダムに1枚除外 (-1)'],
+    ['random', 3, 0, '手札をランダムに3枚除外 (0)'],
+  ])('prices exhausting from hand (%s, %i) at %i', (select, amount, points, text) => {
+    const value = pointsOf({ effects: [{ action: 'exhaustCard', scope: 'self', amount, select, pile: 'hand' }] })
+
+    expect(value.points).toBe(points)
+    expect(value.parts.map(formatPart)).toEqual([text])
+    expect(value.extras).toEqual([])
+  })
+
+  it('prices the sacrifice and exhaust keywords at -1 each', () => {
+    expect(pointsOf({ keywords: ['sacrifice'] }).parts.map(formatPart)).toEqual(['代償1 (-1)'])
+    expect(pointsOf({ keywords: ['exhaust'] }).parts.map(formatPart)).toEqual(['喪失 (-1)'])
+    // 代償 2 以上は「ランダムに複数枚除外」= 1 枚あたり 0 点。
+    expect(pointsOf({ keywords: ['sacrifice', 'sacrifice'] }).parts.map(formatPart)).toEqual(['代償2 (0)'])
+  })
+
+  it('keeps discarding a pure cost: random -1 per card, chosen -0.5 per card', () => {
+    const random = pointsOf({ effects: [{ action: 'discard', scope: 'self', amount: 1, select: 'random' }] })
+    const chosen = pointsOf({ effects: [{ action: 'discard', scope: 'self', amount: 2, select: 'choose' }] })
+
+    expect(random.parts.map(formatPart)).toEqual(['ランダムに1枚捨てる (-1)'])
+    expect(chosen.parts.map(formatPart)).toEqual(['選んで2枚捨てる (-1)'])
+    expect(chosen.extras).toEqual([])
   })
 
   it('shows the rates of multi-hit and all-target attacks as the calculation', () => {

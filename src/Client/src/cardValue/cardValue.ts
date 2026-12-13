@@ -92,11 +92,11 @@ const ALL_RATE = 0.75, RANDOM_RATE = 0.9
 // 味方全体・敵全体へのバフ・デバフ・回復は単体の 2 倍（最大 4 人 + サモンで 8 体まで膨らむ前提）。
 const ALL_EFFECT_RATE = 2
 const MULTI_RATE = (n: number) => (n <= 1 ? 1 : n === 2 ? 0.9 : n === 3 ? 0.85 : 0.8)
-// 効果の点数（基準書 §6。2026-12-12 改訂）。ここに無い効果は「要判断」で、点数に入れない。
+// 効果の点数（基準書 §6。2026-12-13 改訂: 除外・喪失・ドロー）。ここに無い効果は「要判断」で、点数に入れない。
 const POINTS = {
-  draw: 3, energy: 7,
-  keyword: { wild: 2, superwild: 3, exhaust: -2, wait: 3, bipolar: 3 } as Record<string, number>,
-  sacrifice: -3,                 // 代償 1 つ（キーワードを N 個並べると代償 N）
+  energy: 7,
+  // 喪失は 1 回きりになる損と、デッキが薄くなる得の差し引き。
+  keyword: { wild: 2, superwild: 3, exhaust: -1, wait: 3, bipolar: 3 } as Record<string, number>,
   ability: { finisher: 0, contingency: 0, reprise: 5 } as Record<string, number>,
   // 自身・味方に付けるバフ（1 つあたり）。堅牢は 6 で 7 点。
   buff: {
@@ -109,10 +109,19 @@ const POINTS = {
   phase: { calm: 1, motion: 2 } as Record<string, number>, invertPhase: 0,
   heal: 1,                       // HP 1 あたり
   curseToHand: 1, curseToPile: -2,
-  exhaustChosen: -2, discardRandom: -1,
+  // 除外はデッキを薄くする得がある（選べるなら得、全部は枚数によらず決まった点）。捨てるのは純粋な損。
+  exhaustChosen: 1, exhaustAll: 2, discardRandom: -1, discardChosen: -0.5,
   engrave: 3, effectEngraveRate: 0.7,
   recoverFromDiscard: 4, recoverFromExhaust: 7, costDown: 5, upgradeOne: 3,
 }
+/** ドロー: 手札が増えること自体が強いので、枚数が増えるほど 1 枚が重い（1 枚 3・2 枚 7・3 枚 12、4 枚目からは 1 枚ごとに +5）。 */
+const drawPoints = (count: number): number =>
+  count <= 0 ? 0 : count === 1 ? 3 : count === 2 ? 7 : 12 + 5 * (count - 3)
+/**
+ * ランダムに除外（代償・代償ではないランダム除外）: 1 枚は大事なカードを失うおそれの分だけ −1、
+ * 2 枚以上はデッキが薄くなる得と打ち消し合うと見て、1 枚あたり 0。
+ */
+const randomExhaustPoints = (count: number): number => (count === 1 ? -1 : 0)
 // 乗勢 X の追加効果に掛ける率（X が大きいほど満たしにくい）。
 const MOMENTUM_RATE = (x: number) => (x <= 2 ? 0.7 : x === 3 ? 0.5 : x === 4 ? 0.35 : 0.25)
 
@@ -213,7 +222,8 @@ export function assessCardSpec(spec: CardValueSpec, upgraded: boolean, lookup: C
     }
   }
   const sacrifice = keywords.filter(k => k === 'sacrifice').length
-  if (sacrifice) parts.push({ text: `代償${sacrifice}`, points: POINTS.sacrifice * sacrifice })
+  // 代償はキーワードを N 個並べると代償 N（N 枚をランダムに除外）。
+  if (sacrifice) parts.push({ text: `代償${sacrifice}`, points: randomExhaustPoints(sacrifice) })
   for (const k of keywords) {
     if (k === 'sacrifice') continue
     if (k in POINTS.keyword) parts.push({ text: KEYWORD_NAME[k], points: POINTS.keyword[k] })
@@ -250,7 +260,7 @@ function effectParts(e: CardValueEffect, lookup: CardValueLookup): CardValuePart
       if (!e.amountSource) return [{ text: `${to}ブロック${e.amount}`, points: amount * BLOCK_TO_POINTS }]
       return [judge(`${to}ブロック（${e.amountSource} 参照）`)]
     }
-    case 'draw': return [{ text: `${e.amount}枚引く`, points: POINTS.draw * amount }]
+    case 'draw': return [{ text: `${e.amount}枚引く`, points: drawPoints(amount) }]
     case 'gainEnergy': return [{ text: `エナジー+${e.amount}`, points: POINTS.energy * amount }]
     case 'buff':
     case 'debuff':
@@ -276,13 +286,14 @@ function effectParts(e: CardValueEffect, lookup: CardValueLookup): CardValuePart
       return [{ text, points: (e.pile === 'hand' ? POINTS.curseToHand : POINTS.curseToPile) * n }]
     }
     case 'exhaustCard': {
-      // 選んで除外だけ決まっている（ランダムは代償に近いが未決、全部は枚数が決まらない）。
       if (e.select === 'choose') return [{ text: `手札を選んで${e.amount}枚除外`, points: POINTS.exhaustChosen * amount }]
-      return [judge(e.select === 'all' ? '手札を全て除外' : `手札をランダムに${e.amount}枚除外`)]
+      // 全部は、手札の枚数がその時々で変わるので、効果そのものに決まった点を付ける。
+      if (e.select === 'all') return [{ text: '手札を全て除外', points: POINTS.exhaustAll }]
+      return [{ text: `手札をランダムに${e.amount}枚除外`, points: randomExhaustPoints(amount) }]
     }
     case 'discard':
       if (e.select === 'random') return [{ text: `ランダムに${e.amount}枚捨てる`, points: POINTS.discardRandom * amount }]
-      return [judge(`選んで${e.amount}枚捨てる`)]
+      return [{ text: `選んで${e.amount}枚捨てる`, points: POINTS.discardChosen * amount }]
     case 'augmentCards': {
       const pile = PILE_NAME[e.pile ?? ''] ?? e.pile ?? ''
       const filter = e.cardTypeFilter ? TYPE_NAME[e.cardTypeFilter] ?? e.cardTypeFilter : ''

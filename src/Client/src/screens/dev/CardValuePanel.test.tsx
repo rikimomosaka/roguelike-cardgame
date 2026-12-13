@@ -79,15 +79,16 @@ describe('CardValuePanel（管理画面のカードの査定）', () => {
       rarity: 1, cardType: 'Skill', cost: 1,
       effects: [
         { action: 'draw', scope: 'self', amount: 2 },
-        { action: 'exhaustCard', scope: 'self', amount: 0, select: 'all', pile: 'hand' },
+        { action: 'upgrade', scope: 'self', amount: 0, select: 'all', pile: 'hand' },
       ],
     }
     render(<CardValuePanel spec={spec} poolKinds={['Reward']} cards={[]} />)
 
     const normal = within(screen.getByTestId('card-value-normal'))
-    expect(normal.getByText('6 / 7点')).toBeInTheDocument()
+    expect(normal.getByText('7 / 7点')).toBeInTheDocument()
+    expect(normal.getByText('内訳: 2枚引く (7)')).toBeInTheDocument()
     expect(normal.getByText('数えられた分だけ')).toBeInTheDocument()
-    expect(normal.getByText('要判断: 手札を全て除外')).toBeInTheDocument()
+    expect(normal.getByText('要判断: 手札を全て強化')).toBeInTheDocument()
     expect(normal.getByText(/点数に入れていません/)).toBeInTheDocument()
   })
 

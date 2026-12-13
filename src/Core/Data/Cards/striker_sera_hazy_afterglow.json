@@ -24,7 +24,7 @@
           {
             "action": "block",
             "scope": "self",
-            "amount": 5
+            "amount": 3
           },
           {
             "action": "buff",
@@ -37,7 +37,7 @@
           {
             "action": "block",
             "scope": "self",
-            "amount": 8
+            "amount": 5
           },
           {
             "action": "buff",

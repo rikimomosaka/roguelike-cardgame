@@ -109,8 +109,9 @@ public class AfterimageCardDesignTests
         Assert.Equal(CardType.Skill, card.CardType);
         Assert.Equal((1, CardRarity.Rare), (card.Cost, card.Rarity));
         Assert.Equal(new[] { "default" }, card.EffectiveEligibleCharacterIds);
-        AssertEffects(card.Effects, ("block", 5, null), ("afterimage", 1, null));
-        AssertEffects(card.UpgradedEffects!, ("block", 8, null), ("afterimage", 1, null));
+        // 自動対戦でセラの 1 位に並んだので、ブロックを 5（強化 8）から下げた（2026-12-13）。
+        AssertEffects(card.Effects, ("block", 3, null), ("afterimage", 1, null));
+        AssertEffects(card.UpgradedEffects!, ("block", 5, null), ("afterimage", 1, null));
         Assert.DoesNotContain("exhaust", card.EffectiveKeywords(upgraded: false) ?? []);
         Assert.DoesNotContain("exhaust", card.EffectiveKeywords(upgraded: true) ?? []);
         Assert.Equal(card.Cost, card.UpgradedCost ?? card.Cost);
