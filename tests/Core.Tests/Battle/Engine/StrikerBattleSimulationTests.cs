@@ -29,8 +29,59 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 /// </summary>
 public sealed class StrikerBattleSimulationTests
 {
-    private static readonly DataCatalog Catalog = EmbeddedDataLoader.LoadCatalog();
-    private static readonly string[] Strikers = { "default", "striker_shion", "striker_cain" };
+    private static readonly DataCatalog Catalog = LoadSimulationCatalog();
+    private static readonly string[] Strikers = SimulationCharacters();
+
+    /// <summary>
+    /// 環境変数 RCG_SIM_OVERRIDES があれば、そのフォルダーの上書き（cards/*.json・characters/*.json。
+    /// 形は data-local/dev-overrides と同じ）を組込データに重ねて戦わせる（組込データは書き換えない）。
+    /// 「;」で区切って並べると、後ろのフォルダーが勝つ。使い道は 2 つ:
+    /// 管理画面で保存した正式な変更（data-local/dev-overrides）を入れて測る・数値の案を、決める前に比べる。
+    /// 例: RCG_SIM_OVERRIDES=C:/repo/data-local/dev-overrides;C:/tmp/variant-a
+    /// </summary>
+    private static DataCatalog LoadSimulationCatalog()
+    {
+        string[] roots = (Environment.GetEnvironmentVariable("RCG_SIM_OVERRIDES") ?? "")
+            .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (roots.Length == 0) return EmbeddedDataLoader.LoadCatalog();
+
+        var cards = new Dictionary<string, string>(StringComparer.Ordinal);
+        var characters = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (string root in roots)
+        {
+            if (!Directory.Exists(root))
+                throw new InvalidOperationException($"RCG_SIM_OVERRIDES: フォルダー '{root}' がありません。");
+            ReadOverrides(Path.Combine(root, "cards"), cards);
+            ReadOverrides(Path.Combine(root, "characters"), characters);
+        }
+        return EmbeddedDataLoader.LoadCatalogWithOverrides(cards, characterOverrides: characters);
+    }
+
+    private static void ReadOverrides(string directory, Dictionary<string, string> into)
+    {
+        if (!Directory.Exists(directory)) return;
+        foreach (string path in Directory.EnumerateFiles(directory, "*.json").OrderBy(path => path, StringComparer.Ordinal))
+        {
+            string json = File.ReadAllText(path);
+            using var document = System.Text.Json.JsonDocument.Parse(json);
+            string id = document.RootElement.GetProperty("id").GetString()
+                ?? throw new InvalidOperationException($"RCG_SIM_OVERRIDES: '{path}' に id がありません。");
+            into[id] = json;
+        }
+    }
+
+    /// <summary>環境変数 RCG_SIM_CHARACTERS=id,id があれば、表を作るキャラをその人たちだけにする（1 人のカードの案を比べる時用）。</summary>
+    private static string[] SimulationCharacters()
+    {
+        string[] all = { "default", "striker_shion", "striker_cain" };
+        string[] only = (Environment.GetEnvironmentVariable("RCG_SIM_CHARACTERS") ?? "")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (only.Length == 0) return all;
+        foreach (string id in only)
+            if (!all.Contains(id))
+                throw new InvalidOperationException($"RCG_SIM_CHARACTERS: '{id}' はストライカーではありません。");
+        return all.Where(only.Contains).ToArray();
+    }
     private const int MaxTurns = 40;
 
     private sealed record Result(bool Won, int Turns, int HpLeft, int MaxHp);
@@ -101,7 +152,9 @@ public sealed class StrikerBattleSimulationTests
         var text = new StringBuilder();
         text.AppendLine($"cpu={CpuMode}; battles={battles}; elapsed={elapsed.TotalSeconds:0.0}s; " +
             $"weights={Environment.GetEnvironmentVariable("RCG_SIM_WEIGHTS") ?? "default"}; " +
-            $"limits={Environment.GetEnvironmentVariable("RCG_SIM_LIMITS") ?? "default"}");
+            $"limits={Environment.GetEnvironmentVariable("RCG_SIM_LIMITS") ?? "default"}; " +
+            $"overrides={Environment.GetEnvironmentVariable("RCG_SIM_OVERRIDES") ?? "none"}; " +
+            $"characters={string.Join(",", Strikers)}");
         text.AppendLine($"ally: plans={statistics.AllyPlans}; nodes={statistics.AllyNodes}; " +
             $"nodes/plan={(statistics.AllyPlans == 0 ? 0 : (double)statistics.AllyNodes / statistics.AllyPlans):0.0}");
         text.AppendLine($"enemy: plans={statistics.EnemyPlans}; nodes={statistics.EnemyNodes}; " +

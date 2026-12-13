@@ -1,0 +1,34 @@
+2026-12-13T13:24:16.077Z start base
+2026-12-13T13:41:42.419Z done base (1046s)
+2026-12-13T13:41:42.420Z start fs-nobonus
+2026-12-13T13:46:46.712Z done fs-nobonus (304s)
+2026-12-13T13:46:46.712Z start fs-always
+2026-12-13T13:51:51.593Z done fs-always (305s)
+2026-12-13T13:51:51.594Z start fs-a
+2026-12-13T13:57:22.027Z done fs-a (330s)
+2026-12-13T13:57:22.027Z start fs-b
+2026-12-13T14:03:49.151Z done fs-b (387s)
+2026-12-13T14:03:49.152Z start fs-c
+2026-12-13T14:10:33.666Z done fs-c (405s)
+2026-12-13T14:10:33.667Z start old-finishers
+2026-12-13T14:37:59.731Z done old-finishers (1646s)
+2026-12-13T14:37:59.732Z start guilt-8
+2026-12-13T14:48:22.699Z done guilt-8 (623s)
+2026-12-13T14:48:22.701Z start cards-cain
+2026-12-13T14:48:32.331Z skip base（結果がある）
+2026-12-13T14:48:32.333Z skip fs-nobonus（結果がある）
+2026-12-13T14:48:32.333Z skip fs-always（結果がある）
+2026-12-13T14:48:32.334Z skip fs-a（結果がある）
+2026-12-13T14:48:32.334Z skip fs-b（結果がある）
+2026-12-13T14:48:32.334Z skip fs-c（結果がある）
+2026-12-13T14:48:32.334Z skip old-finishers（結果がある）
+2026-12-13T14:48:32.335Z skip guilt-8（結果がある）
+2026-12-13T14:48:32.336Z start cards-cain
+2026-12-13T15:35:14.158Z done cards-cain (2802s)
+2026-12-13T15:35:14.159Z start cards-old-reward-finishers
+2026-12-13T15:37:58.982Z done cards-old-reward-finishers (165s)
+2026-12-13T15:37:58.982Z start cards-sacrifice-trim
+2026-12-13T15:39:06.658Z done cards-sacrifice-trim (68s)
+2026-12-13T15:39:06.659Z start cards-battle-breath-draw2
+2026-12-13T15:40:54.364Z done cards-battle-breath-draw2 (108s)
+2026-12-13T15:40:54.365Z batch finished
