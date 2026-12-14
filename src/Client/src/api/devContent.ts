@@ -85,6 +85,9 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     headers: { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
+  if (response.status === 404 && path === '/kinds') {
+    throw new Error('管理用APIが見つかりません（404）。編集には接続先のサーバーを Development 環境で起動してください。')
+  }
   if (!response.ok) {
     const text = await response.text()
     try {

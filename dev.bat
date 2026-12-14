@@ -19,7 +19,9 @@ if errorlevel 1 (
 timeout /t 1 /nobreak >nul
 
 echo === Launching Server (dotnet watch on port 5114) ===
-start "RoguelikeServer" cmd /k "cd /d %ROOT% && set ASPNETCORE_ENVIRONMENT=Development&& dotnet watch run --project src/Server --no-launch-profile --urls http://127.0.0.1:5114"
+set "DOTNET_ENVIRONMENT=Development"
+set "ASPNETCORE_ENVIRONMENT=Development"
+start "RoguelikeServer" cmd /k "cd /d %ROOT% && dotnet watch run --project src/Server --no-launch-profile --urls http://127.0.0.1:5114"
 
 echo === Waiting for Server readiness ===
 powershell -NoProfile -ExecutionPolicy Bypass -File "%ROOT%tools\wait-for-http.ps1" -Url "http://127.0.0.1:5114/api/v1/catalog/cards" -TimeoutSeconds 120
@@ -28,6 +30,10 @@ if errorlevel 1 (
     echo Check the RoguelikeServer window for the actual build error.
     exit /b 1
 )
+
+REM The public catalog works even when the workbench is disabled.
+powershell -NoProfile -Command "try { $meta = Invoke-RestMethod 'http://127.0.0.1:5114/api/dev/content/kinds' -TimeoutSec 10; if ($meta.readOnly -ne $false -or $meta.kinds.id -notcontains 'cards') { exit 1 } } catch { exit 1 }"
+if errorlevel 1 echo WARNING: Content editing unavailable. Check that Server is running in Development.
 
 echo === Launching Client (Vite on port 5173) ===
 start "RoguelikeClient" cmd /k "cd /d %ROOT%src\Client && npm run dev -- --open"

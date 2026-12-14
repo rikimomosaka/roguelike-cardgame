@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   deleteContentOverride,
@@ -16,7 +16,8 @@ import {
   type DevContentSummary,
 } from '../api/devContent'
 import { Card, type CardRarity, type CardType } from '../components/Card'
-import type { CardPoolClass } from '../api/catalog'
+import { refreshCardCatalog, type CardPoolClass } from '../api/catalog'
+import { CLASS_NAME, RARITY_NAME, TYPE_NAME } from '../cardValue/cardValue'
 import { accountIdHeader, readAccountToken } from '../api/client'
 import { CardDesc } from '../components/CardDesc'
 import type { CardDescTerm } from '../components/CardDesc'
@@ -40,7 +41,12 @@ type EditorMode = 'form' | 'json'
 export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
   const [meta, setMeta] = useState<DevContentMeta | null>(null)
   const [kind, setKind] = useState(initialKind ?? 'cards')
-  const [items, setItems] = useState<DevContentSummary[]>([])
+  const [documents, setDocuments] = useState<DevContentSummary[]>([])
+  const [metaError, setMetaError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  const [listError, setListError] = useState<string | null>(null)
+  const [listing, setListing] = useState(true)
+  const listRequest = useRef(0)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [loaded, setLoaded] = useState<DevContentDocument | null>(null)
   const [draft, setDraft] = useState<Record<string, unknown> | null>(null)
@@ -87,6 +93,14 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
   const [past, setPast] = useState<Record<string, unknown>[]>([])
   const [future, setFuture] = useState<Record<string, unknown>[]>([])
 
+  // 管理APIが閉じている場合も、公開カタログの範囲で閲覧できる。編集用の文書は作らない。
+  const catalogOnly = !meta && !!metaError && kind === 'cards' && !!cardCatalog
+  const items = useMemo<DevContentSummary[]>(() => catalogOnly && cardCatalog
+    ? Object.values(cardCatalog).map(card => ({
+        ...summary(card.id, card.displayName ?? card.name),
+        poolClass: card.poolClass, cardType: card.cardType, rarity: card.rarity,
+      }))
+    : documents, [catalogOnly, cardCatalog, documents])
   const activeKind = meta?.kinds.find(item => item.id === kind) ?? null
   const virtualKind = kind === 'statusDefinitions' || kind === 'effectDefinitions'
   const readOnly = virtualKind || (meta?.readOnly ?? true)
@@ -98,6 +112,7 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
 
   useEffect(() => {
     let cancelled = false
+    if (attempt) void refreshCardCatalog().catch(() => {})
     fetchContentMeta()
       .then(async nextMeta => {
         if (cancelled) return
@@ -108,29 +123,33 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
           try { return [item.id, await fetchContentList(item.id)] as const }
           catch { return [item.id, []] as const }
         }))
-        if (!cancelled) setReferences(Object.fromEntries(entries))
+        if (!cancelled) setReferences(previous => ({ ...Object.fromEntries(entries), ...previous }))
       })
-      .catch(reason => { if (!cancelled) setError(errorText(reason)) })
+      .catch(reason => { if (!cancelled) setMetaError(errorText(reason)) })
     return () => { cancelled = true }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [attempt]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadList = useCallback(async (nextKind: string, preferredId?: string) => {
     if (!meta) return
+    const request = ++listRequest.current
+    setListing(true)
+    setListError(null)
     setBusy(true)
     setError(null)
     setMessage(null)
     try {
       if (nextKind === 'statusDefinitions') {
         const virtualItems = meta.enums.statuses.map(status => summary(status.id, status.name))
-        setItems(virtualItems)
+        setDocuments(virtualItems)
         setSelectedId(preferredId ?? virtualItems[0]?.id ?? null)
       } else if (nextKind === 'effectDefinitions') {
         const virtualItems = meta.enums.actions.map(action => summary(action, meta.enums.optionLabels[`actions:${action}`] ?? action))
-        setItems(virtualItems)
+        setDocuments(virtualItems)
         setSelectedId(preferredId ?? virtualItems[0]?.id ?? null)
       } else {
         const list = await fetchContentList(nextKind)
-        setItems(list)
+        if (request !== listRequest.current) return
+        setDocuments(list)
         setReferences(previous => ({ ...previous, [nextKind]: list }))
         const nextId = preferredId && list.some(item => item.id === preferredId)
           ? preferredId
@@ -138,9 +157,12 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
         setSelectedId(nextId)
       }
     } catch (reason) {
-      setError(errorText(reason))
+      if (request === listRequest.current) setListError(errorText(reason))
     } finally {
-      setBusy(false)
+      if (request === listRequest.current) {
+        setListing(false)
+        setBusy(false)
+      }
     }
   }, [meta])
 
@@ -169,6 +191,12 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
       return
     }
     let cancelled = false
+    // 読み込み中や失敗時に、別のカードの編集内容を残さない。
+    setLoaded(null)
+    setDraft(null)
+    setRaw('')
+    setPast([])
+    setFuture([])
     setBusy(true)
     fetchContentDocument(kind, selectedId)
       .then(document => {
@@ -176,8 +204,6 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
         setLoaded(document)
         setDraft(document.document)
         setRaw(pretty(document.document))
-        setPast([])
-        setFuture([])
       })
       .catch(reason => { if (!cancelled) setError(errorText(reason)) })
       .finally(() => { if (!cancelled) setBusy(false) })
@@ -216,10 +242,16 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
   const selectKind = (nextKind: string) => {
     if (nextKind === kind) return
     if (dirty && !window.confirm('未保存の変更を破棄して種類を切り替えますか？')) return
+    listRequest.current++
     setKind(nextKind)
+    setDocuments([])
+    setListing(true)
+    setListError(null)
     setSelectedId(null)
     setSearch('')
     setClassFilter('all')
+    setTypeFilter('all')
+    setRarityFilter('all')
     setMessage(null)
     setError(null)
   }
@@ -358,11 +390,17 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
     : filteredItems
   const activeFilterCount = [classFilter, typeFilter, rarityFilter].filter(value => value !== 'all').length
   const galleryMode = kind === 'cards' && listView === 'cards'
+  const previewId = catalogOnly ? sortedItems.find(item => item.id === selectedId)?.id ?? sortedItems[0]?.id : null
+  const previewCard = previewId && cardCatalog?.[previewId]
+  const pending = !metaError && (!meta || listing)
+  const unavailable = !!listError || (!meta && !catalogOnly)
+  const empty = !pending && !unavailable && filteredItems.length === 0
+  const count = filteredItems.length === items.length ? `${items.length}件` : `${filteredItems.length} / ${items.length}件`
   const groupedKinds = groupKinds(meta?.kinds ?? [])
   const classFilterOptions = kind === 'cards'
-    ? (meta?.enums.cardPoolClasses ?? []).map(value => ({
+    ? (meta?.enums.cardPoolClasses ?? (catalogOnly ? [...CARD_GROUP_ORDER, 'Enemy'] : [])).map(value => ({
       value,
-      label: meta?.enums.optionLabels[`cardPoolClasses:${value}`] ?? value,
+      label: meta?.enums.optionLabels[`cardPoolClasses:${value}`] ?? CLASS_NAME[value] ?? (value === 'Enemy' ? '敵専用' : value),
     })).concat({ value: 'unpooled', label: 'プール外' })
     : kind === 'characters'
       ? (meta?.enums.characterClasses ?? []).map(value => ({
@@ -385,6 +423,17 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
       </header>
 
       <nav className="content-workbench__kinds" aria-label="データ種別">
+        {metaError && (
+          <div role="alert" className="content-notice" style={{ gridColumn: '1 / -1' }}>
+            <strong>ゲームデータ管理に接続できません。</strong>{metaError}
+            {catalogOnly && ' ゲーム内のカード一覧を読み取り専用で表示しています。'}
+            <button type="button" onClick={() => {
+              setSelectedId(null)
+              setMetaError(null)
+              setAttempt(n => n + 1)
+            }}>再接続</button>
+          </div>
+        )}
         {groupedKinds.map(group => (
           <div className="content-kind-group" key={group.name}>
             <span>{group.name}</span>
@@ -399,15 +448,19 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
         ))}
       </nav>
 
-      <section className={`content-workbench__body${galleryMode ? ' is-gallery' : ''}`}>
+      <section className={`content-workbench__body${galleryMode || catalogOnly ? ' is-gallery' : ''}`}>
         <aside className="content-browser">
           <div className="content-browser__heading">
             <div>
-              <strong>{activeKind?.label ?? kind}</strong>
-              <small>{filteredItems.length === items.length ? `${items.length}件` : `${filteredItems.length} / ${items.length}件`}</small>
+              <strong>{activeKind?.label ?? (kind === 'cards' ? 'カード' : 'ゲームデータ')}</strong>
+              <small>{pending ? '読み込み中…' : unavailable ? '取得できません' : count}</small>
             </div>
             {activeKind?.canCreate && !readOnly && <button type="button" onClick={() => void clone()} disabled={!draft || busy}>複製して新規</button>}
           </div>
+          {listError && <div role="alert" className="content-message is-error">
+            一覧を取得できません。{listError}
+            <button type="button" disabled={busy} onClick={() => void loadList(kind, selectedId ?? undefined)}>再読み込み</button>
+          </div>}
           <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="名前 / IDを検索" />
           {(classFilterOptions.length > 0 || kind === 'cards') && (
             <button
@@ -437,14 +490,14 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
               </select>
             </label>
           )}
-          {kind === 'cards' && meta && (
+          {kind === 'cards' && (meta || catalogOnly) && (
             <>
               <label className="content-browser__class-filter">
                 <span>カード種別</span>
                 <select aria-label="カード種別で絞り込み" value={typeFilter} onChange={event => setTypeFilter(event.target.value)}>
                   <option value="all">すべて</option>
-                  {meta.enums.cardTypes.map(value => (
-                    <option value={value} key={value}>{meta.enums.optionLabels[`cardTypes:${value}`] ?? value}</option>
+                  {(meta?.enums.cardTypes ?? CATALOG_TYPES).map(value => (
+                    <option value={value} key={value}>{meta?.enums.optionLabels[`cardTypes:${value}`] ?? TYPE_NAME[value] ?? OTHER_TYPES[value] ?? value}</option>
                   ))}
                 </select>
               </label>
@@ -452,8 +505,8 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
                 <span>レアリティ</span>
                 <select aria-label="レアリティで絞り込み" value={rarityFilter} onChange={event => setRarityFilter(event.target.value)}>
                   <option value="all">すべて</option>
-                  {meta.enums.rarities.map(value => (
-                    <option value={String(value)} key={value}>{meta.enums.optionLabels[`rarities:${value}`] ?? value}</option>
+                  {(meta?.enums.rarities ?? [0, 1, 2, 3, 4, 5]).map(value => (
+                    <option value={String(value)} key={value}>{meta?.enums.optionLabels[`rarities:${value}`] ?? RARITY_NAME[value] ?? '特殊'}</option>
                   ))}
                 </select>
               </label>
@@ -467,7 +520,7 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
           )}
           </div>
           )}
-          {kind === 'cards' && meta && (
+          {kind === 'cards' && (meta || catalogOnly) && (
             <>
               <div className="content-browser__view" role="group" aria-label="一覧の表示形式">
                 <button type="button" className={listView === 'list' ? 'is-active' : ''} onClick={() => changeListView('list')}>文字で一覧</button>
@@ -477,7 +530,7 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
           )}
           {galleryMode ? (
             <div className="content-browser__gallery">
-              <p className="content-browser__gallery-hint">クリックでプレビュー、ダブルクリックで編集画面を開きます。</p>
+              {!catalogOnly && <p className="content-browser__gallery-hint">クリックでプレビュー、ダブルクリックで編集画面を開きます。</p>}
               <div className="content-browser__gallery-grid">
                 {sortedItems.map(item => {
                   const disp = cardDisplay(item.id, cardCatalog, catalogCardNames[item.id] ?? item.name)
@@ -485,9 +538,9 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
                     <button
                       type="button"
                       data-content-id={item.id}
-                      className={`content-browser__gallery-card${item.id === selectedId ? ' is-active' : ''}`}
+                      className={`content-browser__gallery-card${item.id === (previewId ?? selectedId) ? ' is-active' : ''}`}
                       onClick={() => selectDocument(item.id)}
-                      onDoubleClick={() => { selectDocument(item.id); changeListView('list') }}
+                      onDoubleClick={catalogOnly ? undefined : () => { selectDocument(item.id); changeListView('list') }}
                       key={item.id}
                       title={`${item.name}（${item.id}）`}
                     >
@@ -508,17 +561,17 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
                   )
                 })}
               </div>
-              {filteredItems.length === 0 && <p className="content-browser__empty">該当するデータはありません。</p>}
+              {empty && <p className="content-browser__empty">該当するデータはありません。</p>}
             </div>
           ) : (
           <div className="content-browser__list">
             {sortedItems.map(item => (
-              <button type="button" data-content-id={item.id} className={item.id === selectedId ? 'is-active' : ''} onClick={() => selectDocument(item.id)} key={item.id}>
+              <button type="button" data-content-id={item.id} className={item.id === (previewId ?? selectedId) ? 'is-active' : ''} onClick={() => selectDocument(item.id)} key={item.id}>
                 <span>{item.name}</span><code>{item.id}</code>
                 {item.hasOverride && <i>変更あり</i>}
               </button>
             ))}
-            {filteredItems.length === 0 && <p className="content-browser__empty">該当するデータはありません。</p>}
+            {empty && <p className="content-browser__empty">該当するデータはありません。</p>}
           </div>
           )}
         </aside>
@@ -577,11 +630,20 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
 
         <aside className="content-inspector">
           <h2>ゲーム表示プレビュー</h2>
-          {draft && meta ? <ContentPreview kind={kind} id={loaded?.id ?? ''} displayName={loaded?.name} document={draft} meta={meta} references={references} /> : <p>データを選択してください。</p>}
+          {previewCard ? (
+            <div className="content-preview-card">
+              <div className="content-preview-card__variants">
+                <Card cardId={previewCard.id} {...cardDisplay(previewCard.id, cardCatalog)} />
+                {previewCard.upgradable && <Card cardId={previewCard.id} {...cardDisplay(previewCard.id, cardCatalog)}
+                  upgraded cost={previewCard.upgradedCost ?? previewCard.cost ?? 'X'} />}
+              </div>
+              <code>{previewCard.id}</code>
+            </div>
+          ) : draft && meta ? <ContentPreview kind={kind} id={loaded?.id ?? ''} displayName={loaded?.name} document={draft} meta={meta} references={references} /> : <p>データを選択してください。</p>}
           {kind === 'cards' && loaded && !meta?.readOnly && (
             <CardArtPanel cardId={loaded.id} dirty={dirty} cards={references.cards} />
           )}
-          <div className="content-inspector__diagnostics">
+          {meta && <div className="content-inspector__diagnostics">
             <h2>診断</h2>
             <dl>
               <dt>保存状態</dt><dd>{contentSourceLabel(loaded)}</dd>
@@ -593,7 +655,7 @@ export function ContentWorkbenchScreen({ initialKind, onClose }: Props) {
             </details>
             <h3>参照元</h3>
             {loaded?.referencedBy.length ? <ul>{loaded.referencedBy.map(reference => <li key={reference}>{reference}</li>)}</ul> : <p>参照元なし</p>}
-          </div>
+          </div>}
         </aside>
       </section>
     </main>
@@ -875,7 +937,9 @@ const CARD_SORT_MODES: ReadonlyArray<{ value: CardSortMode; label: string }> = [
   { value: 'name', label: '名前順' },
   { value: 'id', label: 'ID順' },
 ]
-/** 標準の並び: 編集することの多いクラスのカード・共通カードを先に、カースなどのプール外、最後に敵のカード。 */
+const OTHER_TYPES: Record<string, string> = { Curse: 'カース', Status: '状態異常', Unit: '召喚' }
+const CATALOG_TYPES = [...Object.keys(TYPE_NAME), ...Object.keys(OTHER_TYPES)]
+/** クラス別、ユニバーサル、プール外、敵の順で並べる。 */
 const CARD_GROUP_ORDER = ['Striker', 'Guardian', 'Tactician', 'Enhancer', 'Universal']
 function cardGroupRank(item: DevContentSummary): number {
   if (item.id.startsWith('enemy_')) return CARD_GROUP_ORDER.length + 1

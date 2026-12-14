@@ -768,13 +768,13 @@ html[data-motion='off'] .card__art-content > .card-owner-art--entering > img { a
   -webkit-user-drag: none;
 }
 
-/* 全面絵にも説明欄と同じ七宝の地色を透かす。 */
+/* 全面絵は名前と本文の下だけ暗くし、下端まで絵を見せる。 */
 .card__full-art-shade {
   position: absolute;
   inset: 0;
   background:
     linear-gradient(#0a06048c, #0a060457 11%, transparent 19%),
-    linear-gradient(to top, color-mix(in srgb, var(--card-panel) 84%, transparent) 35%, transparent 42%);
+    linear-gradient(to top, #0a0604a8, #0a060485 30%, transparent 42%);
 }
 
 .card__legend-frame {
