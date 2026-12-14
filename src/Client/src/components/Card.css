@@ -352,8 +352,6 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  image-rendering: pixelated;
-  pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -495,28 +493,30 @@
 .card__name[data-len="11"],
 .card__name[data-len="12"] { font-size: 6px; letter-spacing: 0; }
 
-.card-upgrade, .card__engraving {
-  display: inline-block;
-  vertical-align: middle;
-  width: 15px;
-  height: 15px;
-  background: url('/assets/cards/frames/rarity/marks.png') no-repeat;
+.card__badges, .card-upgrade, .card__jewel, .card__cost-base {
   image-rendering: pixelated;
   pointer-events: none;
 }
+.card-upgrade, .card__engraving {
+  display: inline-block;
+  vertical-align: middle;
+  width: var(--badge, 15px);
+  height: var(--badge, 15px);
+  background: url('/assets/cards/frames/rarity/marks.png') top / 100% 200% no-repeat;
+}
 .card__badges {
+  --badge: 21px;
   position: absolute;
   top: 21px;
-  right: 14px;
+  right: 1px;
   display: grid;
   gap: 2px;
-  pointer-events: none;
 }
 .card-upgrade { order: -2; }
 .card__engraving {
   display: none;
   order: -1;
-  background-position-y: -15px;
+  background-position: bottom;
 }
 /* CardDesc が刻印として表示中のキーワード・効果行だけに連動する。 */
 .card:has(.card-desc-keyword--enhanced, .card-desc-engraved) .card__engraving {
@@ -667,8 +667,6 @@
   width: 20px;
   height: 10px;
   background: url('/assets/cards/frames/rarity/jewels.png') var(--card-stone, 0px) 0 no-repeat;
-  image-rendering: pixelated;
-  pointer-events: none;
 }
 
 /* ---------- Rarity ---------- */
