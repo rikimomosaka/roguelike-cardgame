@@ -76,7 +76,6 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
   const { playSe } = useAudio()
   const [snapshot, setSnapshot] = useState<RunSnapshotDto | null>(null)
   const [guide, setGuide] = useState<{ rewards: boolean; next: () => void } | null>(null)
-  const [destination, setDestination] = useState<number>()
   const victoryRef = useRef<BattleStateDto | null>(null)
   const rememberVictory = useCallback((state: BattleStateDto | null) => {
     if (state?.outcome === 'Victory') victoryRef.current = state
@@ -358,7 +357,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       )}
       {guide && snapshot && (
         <TutorialGuide snapshot={snapshot} accountId={accountId} rewards={guide.rewards}
-          destination={destination} onVisit={setDestination} onContinue={guide.next} onExit={() => void exit()} />
+          onContinue={guide.next} onExit={() => void exit()} />
       )}
       {reviewRows && focus?.mode === 'wait' && !listWindowOpen && (
         <button type="button" className="lesson-review" onClick={review}>説明を見直す・スキップ</button>

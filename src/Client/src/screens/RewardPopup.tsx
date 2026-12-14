@@ -22,7 +22,12 @@ import './RewardPopup.css'
 type Props = {
   reward: RewardStateDto
   /** 練習の現在地で開き直した時は、判明済みの抽選結果を引き継ぐ。 */
-  tutorial?: { guidance: string; revealed: boolean; onReveal: () => void }
+  tutorial?: {
+    next: 'gold' | 'potion' | 'card' | 'summon' | null
+    revealed: boolean
+    onPicker: () => void
+    onReveal: () => void
+  }
   roomRun?: boolean
   potions: string[]
   potionSlotCount: number
@@ -50,6 +55,7 @@ export function RewardPopup(p: Props) {
   const [confirmReturn, setConfirmReturn] = useState(false)
   const r = p.reward
   const canReturnHome = r.isBossReward && p.onReturnHome !== undefined
+  const locked = (kind: NonNullable<Props['tutorial']>['next']) => !!p.tutorial && p.tutorial.next !== kind
   const cardResolved = r.cardStatus === 'Claimed'
   const { names: cardNames, catalog: cardCatalog } = useCardCatalog()
   const { names: potionNames, catalog: potionCatalog } = usePotionCatalog()
@@ -173,7 +179,7 @@ export function RewardPopup(p: Props) {
         open
         variant="picker"
         title="カードを選ぶ"
-        subtitle={p.tutorial ? <span className="rw-warning">賢者のレンズで候補が３枚から４枚に。１枚選ぼう。</span> : '1 枚選択'}
+        subtitle="1 枚選択"
         width={680}
         footerAlign="center"
         footer={
@@ -287,8 +293,7 @@ export function RewardPopup(p: Props) {
         </>
       )}
     >
-      <div className={p.tutorial ? 'lesson-guidance' : 'rw-feedback'} aria-live="polite" aria-atomic="true">
-        {!pending && p.tutorial?.guidance}
+      <div className="rw-feedback" aria-live="polite" aria-atomic="true">
         {pending && <span role="status">報酬を受け取っています…</span>}
       </div>
       {actionError && <p className="rw-error" role="alert">{actionError}</p>}
@@ -298,7 +303,7 @@ export function RewardPopup(p: Props) {
             <button
               type="button"
               className="rw-tile"
-              disabled={r.goldClaimed || pending !== null}
+              disabled={r.goldClaimed || locked('gold') || pending !== null}
               onClick={() => void runAction('gold', p.onClaimGold)}
             >
               <span className="rw-tile__icon" aria-hidden="true">
@@ -313,7 +318,7 @@ export function RewardPopup(p: Props) {
             <button
               type="button"
               className="rw-tile"
-              disabled={r.potionClaimed || pending !== null}
+              disabled={r.potionClaimed || locked('potion') || pending !== null}
               onClick={() => void runAction('potion', p.onClaimPotion)}
             >
               <span className="rw-tile__icon" aria-hidden="true">
@@ -328,8 +333,11 @@ export function RewardPopup(p: Props) {
             <button
               type="button"
               className="rw-tile"
-              disabled={cardResolved || pending !== null}
-              onClick={() => setCardView(true)}
+              disabled={cardResolved || locked('card') || pending !== null}
+              onClick={() => {
+                setCardView(true)
+                p.tutorial?.onPicker()
+              }}
             >
               <span className="rw-tile__icon" aria-hidden="true">
                 {cardResolved ? '✓' : <img src={systemIcon('reward')} alt="" draggable={false} />}
@@ -364,7 +372,7 @@ export function RewardPopup(p: Props) {
               type="button"
               className="rw-tile"
               aria-label={summonClaimed ? undefined : 'サモンカードを表示'}
-              disabled={summonClaimed || pending !== null || p.onClaimSummonCard === undefined}
+              disabled={summonClaimed || locked('summon') || pending !== null || p.onClaimSummonCard === undefined}
               onClick={() => setSummonRevealOpen(true)}
               {...summonTip}
             >

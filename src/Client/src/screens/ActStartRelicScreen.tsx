@@ -20,15 +20,16 @@ type Props = {
   onClose?: () => void
   /** 見出し（既定は「レリックを選ぶ」）。 */
   title?: string
-  guidance?: string
+  tutorial?: { target: string; onOther: () => void }
 }
 
-export function ActStartRelicScreen({ choices, relicNames, relicDescriptions, relicEffectTexts, relicFlavors, onChoose, onClose, guidance, title = 'レリックを選ぶ' }: Props) {
+export function ActStartRelicScreen({ choices, relicNames, relicDescriptions, relicEffectTexts, relicFlavors, onChoose, onClose, tutorial, title = 'レリックを選ぶ' }: Props) {
   const [selected, setSelected] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   function toggle(id: string) {
     if (busy) return
+    if (tutorial && id !== tutorial.target) return tutorial.onOther()
     setSelected(prev => (prev === id ? null : id))
   }
 
@@ -67,7 +68,6 @@ export function ActStartRelicScreen({ choices, relicNames, relicDescriptions, re
         )
       }
     >
-      {guidance && <p className="lesson-guidance">{guidance}</p>}
       <ul className="ar-slots">
         {choices.map(id => {
           const name = relicNames[id] ?? id

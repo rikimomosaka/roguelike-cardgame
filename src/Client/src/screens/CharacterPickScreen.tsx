@@ -33,7 +33,7 @@ type Props = {
   onStarted: (snapshot: RunSnapshotDto) => void
   onBack: () => void
 } | {
-  tutorial: { heroId: string; onSelect: () => void; onStart: () => void; onSkip: () => void }
+  tutorial: { heroId: string; onSelect: () => void; onOther: () => void; onStart: () => void; onSkip: () => void }
   onBack: () => void
 }
 
@@ -93,7 +93,8 @@ export function CharacterPickScreen(props: Props) {
   function toggleCharacter(id: string) {
     if (startingRef.current) return
     if (characters?.[id]?.playable === false) return
-    if (tutorial && id === practiceId && !ready) tutorial.onSelect()
+    if (tutorial && id !== practiceId) return tutorial.onOther()
+    if (tutorial && !ready) tutorial.onSelect()
     setStartError(null)
     setSelectedIds(previous => {
       if (previous.includes(id)) return previous.filter(selectedId => selectedId !== id)
@@ -127,12 +128,7 @@ export function CharacterPickScreen(props: Props) {
         <div>
           <p className="character-pick__eyebrow">PARTY FORMATION</p>
           <h1>キャラクター選択</h1>
-          <p className="character-pick__lead" aria-live={tutorial ? 'polite' : undefined}>
-            {tutorial
-              ? ready ? '「このキャラクターで開始」を押して、マップへ進もう。'
-                : '「ストライカー」の「歌言つかさ」を選ぼう。ほかのキャラクターの特徴や初期デッキも確認できるよ。'
-              : '今回の冒険に参加するキャラクターを選択してください。'}
-          </p>
+          <p className="character-pick__lead">今回の冒険に参加するキャラクターを選択してください。</p>
         </div>
         <div className="character-pick__header-actions">
           {!tutorial && props.force && <span className="character-pick__overwrite">進行中のランを上書き</span>}
