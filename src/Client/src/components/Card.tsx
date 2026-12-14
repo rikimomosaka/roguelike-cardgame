@@ -369,6 +369,9 @@ export function Card({
           <span className="card__legend-sheen" aria-hidden="true"><i /></span>
         </>
       ) : null}
+      {rarity === 't' && (frameAffiliation === 'curse' || frameAffiliation === 'enemy') && (
+        <span className="card__token-inlay" aria-hidden="true" />
+      )}
       {!locked && <span className="card__jewel" aria-hidden="true" />}
       {comboAuraActive ? (
         <span className="card__combo-aura" aria-hidden="true">
