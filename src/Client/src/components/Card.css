@@ -465,7 +465,7 @@
   left: 0;
   right: 0;
   height: 22px;
-  padding: 0 22px;
+  padding: 0 8px 0 23px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -473,7 +473,7 @@
   text-align: center;
   font-family: var(--font-body);
   font-size: 14px;
-  letter-spacing: 0.5px;
+  letter-spacing: 0;
   color: var(--fg);
   text-shadow: var(--text-shadow-pixel);
   white-space: nowrap;
@@ -482,16 +482,19 @@
   line-height: 1.1;
 }
 
-/* Reserve the same space on both sides. The name therefore shares the exact
-   center of the card while the left reservation keeps it clear of the cost. */
-.card__name[data-len="5"] { font-size: 13px; letter-spacing: 0.2px; }
-.card__name[data-len="6"] { font-size: 11px; letter-spacing: 0.1px; }
-.card__name[data-len="7"] { font-size: 9px; letter-spacing: 0; }
-.card__name[data-len="8"] { font-size: 8px; letter-spacing: 0; }
-.card__name[data-len="9"] { font-size: 7px; letter-spacing: 0; }
-.card__name[data-len="10"] { font-size: 6.5px; letter-spacing: 0; }
-.card__name[data-len="11"],
-.card__name[data-len="12"] { font-size: 6px; letter-spacing: 0; }
+/* 4文字まではカード中央。5文字から右の余白を必要な分だけ使う。 */
+.card__name:is([data-len="1"], [data-len="2"], [data-len="3"], [data-len="4"]) {
+  padding: 0 22px;
+  letter-spacing: 0.5px;
+}
+.card__name[data-len="5"] { padding-right: 16px; }
+.card__name[data-len="6"] { font-size: 13px; }
+.card__name[data-len="7"] { font-size: 11px; }
+.card__name[data-len="8"] { font-size: 9.75px; }
+.card__name[data-len="9"] { font-size: 8.5px; }
+.card__name[data-len="10"] { font-size: 7.75px; }
+.card__name[data-len="11"] { font-size: 7px; }
+.card__name[data-len="12"] { font-size: 6.5px; }
 
 .card__badges, .card-upgrade, .card__jewel, .card__cost-base {
   image-rendering: pixelated;
@@ -610,7 +613,7 @@
 .card--rarity-l {
   --card-metal: linear-gradient(135deg, #ff7895, #ffae68, #ffe780, #81efaa, #62e2ff, #859aff, #df92ff);
   --card-stone: -60px;
-  --card-window-base: #21140e;
+  --card-window-base: var(--card-panel);
 }
 .card--rarity-t {
   --card-metal: linear-gradient(145deg, #646871, #212329 17%, #53575f 30%, #17191e 39%, #45484f 51%, #72767d 54%, #292b31 61%, #181a20 74%, #5d616a 89%, #24262b);
@@ -641,11 +644,11 @@
   background: var(--card-metal);
   border-radius: 50%;
 }
-.card--pool-striker { --card-sigil: 0; }
-.card--pool-guardian { --card-sigil: -40px; }
-.card--pool-tactician { --card-sigil: -80px; }
-.card--pool-enhancer { --card-sigil: -120px; }
-.card--pool-universal { --card-sigil: -160px; }
+.card--pool-striker { --card-panel: #2a0d0d; --card-sigil: 0; }
+.card--pool-guardian { --card-panel: #0b1c28; --card-sigil: -40px; }
+.card--pool-tactician { --card-panel: #192008; --card-sigil: -80px; }
+.card--pool-enhancer { --card-panel: #210f2c; --card-sigil: -120px; }
+.card--pool-universal { --card-panel: #241b17; --card-sigil: -160px; }
 .card:not(.card--pool-curse, .card--pool-enemy) .card__desc::before {
   content: '';
   position: absolute;
@@ -774,13 +777,13 @@ html[data-motion='off'] .card__art-content > .card-owner-art--entering > img { a
   -webkit-user-drag: none;
 }
 
-/* 名前（上）と説明文（下）の下だけ絵を少し暗くして、文字を読めるようにする。絵は見えたまま。 */
+/* 全面絵にも説明欄と同じ七宝の地色を透かす。 */
 .card__full-art-shade {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to bottom, rgba(10, 6, 4, 0.55) 0%, rgba(10, 6, 4, 0.34) 11%, transparent 19%),
-    linear-gradient(to top, rgba(10, 6, 4, 0.66) 0%, rgba(10, 6, 4, 0.52) 30%, transparent 42%);
+    linear-gradient(#0a06048c, #0a060457 11%, transparent 19%),
+    linear-gradient(to top, color-mix(in srgb, var(--card-panel) 84%, transparent) 35%, transparent 42%);
 }
 
 .card__legend-frame {

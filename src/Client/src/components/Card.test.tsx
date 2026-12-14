@@ -282,16 +282,22 @@ describe('Card', () => {
     expect(cssRule(".card__desc .card-desc[data-lines='5']")).toMatch(/\btransform-origin:\s*center top\s*;/)
   })
 
-  it('centers titles on the card while reserving equal space around the cost', () => {
+  it('centers short names on the whole card and extends longer names to the right', () => {
     const nameRule = cssRule('.card__name')
 
     expect(nameRule).toMatch(/\bleft:\s*0\s*;/)
     expect(nameRule).toMatch(/\bright:\s*0\s*;/)
-    expect(nameRule).toMatch(/\bpadding:\s*0 22px\s*;/)
+    expect(nameRule).toMatch(/\bpadding:\s*0 8px 0 23px\s*;/)
+    expect(nameRule).toMatch(/\bfont-size:\s*14px\s*;/)
     expect(nameRule).toMatch(/\bjustify-content:\s*center\s*;/)
     expect(nameRule).toMatch(/\btext-align:\s*center\s*;/)
-    expect(cssRule('.card__name[data-len="5"]')).toMatch(/\bfont-size:\s*13px\s*;/)
-    expect(cssRule('.card__name[data-len="6"]')).toMatch(/\bfont-size:\s*11px\s*;/)
+    const short = cssRule('.card__name:is([data-len="1"], [data-len="2"], [data-len="3"], [data-len="4"])')
+    expect(short).toMatch(/\bpadding:\s*0 22px\s*;/)
+    const five = cssRule('.card__name[data-len="5"]')
+    expect(five).toMatch(/\bpadding-right:\s*16px\s*;/)
+    expect(five).not.toContain('font-size')
+    expect(cssRule('.card__name[data-len="6"]')).toMatch(/\bfont-size:\s*13px\s*;/)
+    expect(cssRule('.card__name[data-len="7"]')).toMatch(/\bfont-size:\s*11px\s*;/)
   })
 
   it('uses the resolved affiliation cost plate for both current and changed original costs', () => {
