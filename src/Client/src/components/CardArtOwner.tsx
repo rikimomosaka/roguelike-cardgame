@@ -30,10 +30,11 @@ const CardArtHeroContext = createContext<string | null>(null)
 const BasicCardFrameClassContext = createContext<CardPoolClass | null>(null)
 
 /**
- * frameBasics: 全クラス共通の基本カードを、このキャラのクラスの枠で出すか（2026-12-05〜。既定は出す）。
+ * frameBasics: 全クラス共通の基本カードを、このキャラのクラスの枠で出すか。
+ * 練習用のつかさは専用イラストを残し、基本カードも本来のユニバーサル枠で出す。
  * 図鑑のカード一覧のように「誰のカードでもない」形で見せる所では false にして、ユニバーサルの枠のままにする。
  */
-export function CardArtHeroProvider({ heroId, frameBasics = true, children }: {
+export function CardArtHeroProvider({ heroId, frameBasics = heroId !== 'tutorial_tsukasa', children }: {
   heroId: string | null | undefined
   frameBasics?: boolean
   children: ReactNode

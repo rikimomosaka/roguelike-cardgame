@@ -2,11 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { fetchCharacterCatalog, getCardCatalog } from '../api/catalog'
 import type { CardCatalog, CharacterCatalog } from '../api/catalog'
 import { leaveRoom, setRoomCharacter, setRoomReady, startRoom } from '../api/rooms'
-import type { BestiaryCharacterDto, RoomDto } from '../api/types'
+import type { RoomDto } from '../api/types'
 import { Button } from '../components/Button'
 import { CardArtHeroProvider } from '../components/CardArtOwner'
 import { DeckListModal } from '../components/DeckListModal'
 import { useRoom } from '../room/RoomContext'
+import { cardNames, charactersForPick, toArchiveCharacter } from './characterPickCatalog'
 import { CharacterTile } from './AchievementsScreen'
 import './AchievementsScreen.css'
 import './CharacterPickScreen.css'
@@ -44,7 +45,7 @@ export function RoomLobbyScreen({ accountId, onStarted, onLeft }: Props) {
     Promise.all([fetchCharacterCatalog(), getCardCatalog()])
       .then(([characterCatalog, cardCatalog]) => {
         if (cancelled) return
-        setCharacters(characterCatalog)
+        setCharacters(charactersForPick(characterCatalog, cardCatalog))
         setCards(cardCatalog)
       })
       .catch(() => { if (!cancelled) setLoadError('キャラクターデータを読み込めませんでした。') })
@@ -288,46 +289,4 @@ export function RoomLobbyScreen({ accountId, onStarted, onLeft }: Props) {
       ) : null}
     </main>
   )
-}
-
-/** キャラクターの定義を、アーカイブのキャラクター枠と同じ形にする。 */
-function toArchiveCharacter(character: CharacterCatalog[string]): BestiaryCharacterDto {
-  const skills = character.skills ?? []
-  const actions = [
-    ...skills.filter(skill => skill.id === 'tactical').map(skill => ({ ...skill, category: '戦技' })),
-    ...skills.filter(skill => skill.id === 'ultimate').map(skill => ({ ...skill, category: '奥義' })),
-  ].map(skill => ({
-    category: skill.category,
-    name: skill.name,
-    description: skill.description,
-    energyCost: skill.energyCost,
-    comboGaugeCost: skill.comboGaugeCost,
-  }))
-  return {
-    id: character.id,
-    name: character.name,
-    kind: 'player',
-    maxHp: character.maxHp,
-    imageId: null,
-    heightTier: 0,
-    lifetimeTurns: null,
-    isDiscovered: true,
-    description: character.description?.trim() || 'キャラクター説明は未設定です。',
-    traitDescription: character.traitDescription ?? '',
-    traitName: character.traitName ?? null,
-    traitEffects: character.traitEffects ?? null,
-    actions,
-    summonCards: [],
-    characterClass: character.characterClass ?? 'Striker',
-    deck: character.deck ?? [],
-    energyPerTurn: character.energyPerTurn,
-    drawPerTurn: character.drawPerTurn,
-    attack: character.attack,
-    defense: character.defense,
-    playable: character.playable !== false,
-  }
-}
-
-function cardNames(catalog: CardCatalog): Record<string, string> {
-  return Object.fromEntries(Object.entries(catalog).map(([id, entry]) => [id, entry.displayName ?? entry.name]))
 }

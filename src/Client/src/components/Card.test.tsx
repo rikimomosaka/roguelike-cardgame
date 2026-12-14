@@ -87,16 +87,22 @@ describe('Card', () => {
     }
   })
 
-  it('全クラス共通の基本カードは、遊んでいるキャラのクラスの枠で出す（図鑑のようにキャラを決めない所ではユニバーサル）', () => {
+  it('基本カードはキャラのクラス枠を使い、つかさと図鑑ではユニバーサル枠を使う', () => {
     const frameOf = (container: HTMLElement) => container.querySelector('.card')?.getAttribute('data-card-affiliation')
     const basic = <Card {...baseProps} poolClass="Universal" cardId="universal_basic_attack" />
 
     expect(frameOf(render(basic).container)).toBe('universal')
     expect(frameOf(render(<CardArtHeroProvider heroId="default">{basic}</CardArtHeroProvider>).container)).toBe('striker')
     expect(frameOf(render(<CardArtHeroProvider heroId="guardian_mireille">{basic}</CardArtHeroProvider>).container)).toBe('guardian')
-    expect(frameOf(render(<CardArtHeroProvider heroId="tutorial_tsukasa">{basic}</CardArtHeroProvider>).container)).toBe('striker')
+    for (const cardId of ['universal_basic_attack', 'universal_basic_defense']) {
+      expect(frameOf(render(
+        <CardArtHeroProvider heroId="tutorial_tsukasa">
+          <Card {...baseProps} poolClass="Universal" cardId={cardId} />
+        </CardArtHeroProvider>,
+      ).container)).toBe('universal')
+    }
     expect(frameOf(render(
-      <CardArtHeroProvider heroId="tutorial_tsukasa" frameBasics={false}>{basic}</CardArtHeroProvider>,
+      <CardArtHeroProvider heroId="default" frameBasics={false}>{basic}</CardArtHeroProvider>,
     ).container)).toBe('universal')
     // ほかのユニバーサルのカードは、誰が使ってもユニバーサルの枠のまま。
     expect(frameOf(render(

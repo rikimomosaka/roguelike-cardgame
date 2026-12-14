@@ -2270,11 +2270,9 @@ export function ComboChip({
   const maximum = maxComboThisTurn > count
     ? <span className="battle__combo-max">MAX {maxComboThisTurn}</span>
     : null
-  const nextHint = typeof nextCost === 'number'
-    ? '「NEXT」はカードの元コストを示します。'
-    : nextCost === '任意' && !comboCarryoverPending && !nextCardComboFreePass
-      ? '通常の条件を満たさないカードも、ワイルドなどの効果か「継続」の消費でコンボを継続できます。'
-      : ''
+  const nextHint = nextCost === '任意' && !comboCarryoverPending && !nextCardComboFreePass
+    ? '通常の条件を満たさないカードも、ワイルドなどの効果か「継続」の消費でコンボを継続できます。'
+    : ''
   const tip = useTip({
     name: 'コンボ',
     statusLine: formatMaxComboThisTurn(maxComboThisTurn),

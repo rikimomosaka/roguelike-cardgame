@@ -181,7 +181,9 @@
 }
 
 .character-pick__deck-modal {
-  width: min(calc(var(--card-width) * 5 + 84px), calc(var(--stage-vw, 12.8px) * 88));
+  --deck-columns: 5;
+  --deck-gap: 9px;
+  width: min(calc(var(--card-width) * var(--deck-columns) + var(--deck-gap) * (var(--deck-columns) - 1) + 48px), calc(var(--stage-vw, 12.8px) * 88));
   max-height: calc(var(--stage-vh, 7.2px) * 82);
   padding: 12px;
   display: flex;
@@ -191,6 +193,12 @@
   border-radius: var(--radius-md);
   background: var(--bg-1);
   box-shadow: 0 0 28px rgba(0, 0, 0, 0.82), var(--glow-gold-soft);
+}
+
+/* キャラ選択の16枚は、カードを縮めず8枚ずつ2段に収める。 */
+.character-pick .character-pick__deck-modal:has(.character-pick__deck-modal-list > li:nth-child(16)) {
+  --deck-columns: 8;
+  --deck-gap: 12px;
 }
 
 .character-pick__deck-modal-header {
@@ -224,10 +232,10 @@
   margin: 0;
   padding: 8px;
   display: grid;
-  grid-template-columns: repeat(5, var(--card-width));
-  justify-content: center;
+  grid-template-columns: repeat(var(--deck-columns), var(--card-width));
+  justify-content: safe center;
   align-items: start;
-  gap: 9px;
+  gap: var(--deck-gap);
   overflow-y: auto;
   overflow-x: auto;
   list-style: none;

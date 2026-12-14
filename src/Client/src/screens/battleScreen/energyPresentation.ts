@@ -40,4 +40,4 @@ export function formatEnergyTooltipStatusLine(
 }
 
 export const ENERGY_CARRYOVER_DESCRIPTION =
-  'カードをプレイするのに必要なリソース。ターン開始時、規定値に満たなければ規定値まで回復する。規定値より多く残っている時は、増えも減りもせずそのまま持ち越される。'
+  'カードをプレイするのに必要なリソース。ターン開始時、規定値に満たなければ規定値まで回復する。'

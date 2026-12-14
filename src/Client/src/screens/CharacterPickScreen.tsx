@@ -12,8 +12,8 @@ import {
   resolveCharacterPortrait,
 } from '../presentation/playableCharacterVisuals'
 import { portraitHd } from '../presentation/assets'
+import { cardNames, charactersForPick, toArchiveCharacter } from './characterPickCatalog'
 import { CharacterTile } from './AchievementsScreen'
-import type { BestiaryCharacterDto } from '../api/types'
 import './AchievementsScreen.css'
 import './CharacterPickScreen.css'
 
@@ -67,12 +67,18 @@ export function CharacterPickScreen(props: Props) {
     Promise.all([fetchCharacterCatalog(), getCardCatalog()])
       .then(([characterCatalog, cardCatalog]) => {
         if (cancelled) return
-        // 共通キャッシュは書き換えず、練習の一覧だけ先頭につかさを出す。
+        const visible = charactersForPick(characterCatalog, cardCatalog)
         if (practiceId) {
-          const hero = characterCatalog[practiceId]
+          const hero = visible[practiceId]
           if (!hero) throw new Error()
-          setCharacters({ ...characterCatalog, [practiceId]: { ...hero, hidden: false, releaseWave: 0 } })
-        } else setCharacters(characterCatalog)
+          // サーバーに旧版の紹介が残っていても、つかさは案内役の一文だけを表示する。
+          const intro = 'チュートリアルの案内役。'
+          visible[practiceId] = {
+            ...hero, hidden: false, releaseWave: 0,
+            description: hero.description?.startsWith(intro) ? intro : hero.description,
+          }
+        }
+        setCharacters(visible)
         setCards(cardCatalog)
       })
       .catch(() => {
@@ -288,49 +294,6 @@ export function CharacterPickScreen(props: Props) {
   )
 }
 
-/** キャラクターの定義を、アーカイブのキャラクター枠と同じ形にする（選択画面では全員表示する）。 */
-function toArchiveCharacter(character: CharacterCatalog[string]): BestiaryCharacterDto {
-  const skills = character.skills ?? []
-  const actions = [
-    ...skills.filter(skill => skill.id === 'tactical').map(skill => ({ ...skill, category: '戦技' })),
-    ...skills.filter(skill => skill.id === 'ultimate').map(skill => ({ ...skill, category: '奥義' })),
-  ].map(skill => ({
-    category: skill.category,
-    name: skill.name,
-    description: skill.description,
-    energyCost: skill.energyCost,
-    comboGaugeCost: skill.comboGaugeCost,
-  }))
-  return {
-    id: character.id,
-    name: character.name,
-    kind: 'player',
-    maxHp: character.maxHp,
-    imageId: null,
-    heightTier: 0,
-    lifetimeTurns: null,
-    isDiscovered: true,
-    description: character.description?.trim() || 'キャラクター説明は未設定です。',
-    traitDescription: character.traitDescription ?? '',
-    traitName: character.traitName ?? null,
-    traitEffects: character.traitEffects ?? null,
-    actions,
-    summonCards: [],
-    characterClass: character.characterClass ?? 'Striker',
-    deck: character.deck ?? [],
-    energyPerTurn: character.energyPerTurn,
-    drawPerTurn: character.drawPerTurn,
-    attack: character.attack,
-    defense: character.defense,
-    playable: character.playable !== false,
-  }
-}
-
-function cardNames(catalog: CardCatalog): Record<string, string> {
-  return Object.fromEntries(Object.entries(catalog).map(([id, entry]) => [id, entry.displayName ?? entry.name]))
-}
-
 function classLabel(characterClass: CharacterClass): string {
   return CHARACTER_CLASSES.find(entry => entry.id === characterClass)?.label ?? characterClass
 }
-

@@ -4,7 +4,7 @@
   "name": "歌言つかさ",
   "characterClass": "Striker",
   "hidden": true,
-  "description": "チュートリアルの案内役。歌と応援で仲間を元気づけ、自分も素手で前に出て戦う元気な女の子。",
+  "description": "チュートリアルの案内役。",
   "maxHp": 80,
   "startingGold": 99,
   "potionSlotCount": 3,

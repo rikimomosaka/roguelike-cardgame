@@ -9,7 +9,7 @@ export const TACTICAL_SKILL_DESCRIPTION =
 export const ULTIMATE_SKILL_DESCRIPTION =
   '3枚引く。\n自身に節制3を付与。'
 export const COMBO_GAUGE_DESCRIPTION =
-  'このターン中に最大コンボを更新するたび、その増加分だけ回復する。戦技や奥義の発動に消費する。'
+  'このターン中に最大コンボを更新するたび、その増加分だけ回復する。'
 
 export type ComboSkillAvailabilityInput = {
   comboGauge: number
