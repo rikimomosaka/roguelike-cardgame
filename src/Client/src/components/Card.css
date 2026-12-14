@@ -639,12 +639,7 @@
 .card--pool-guardian { --card-panel: #0b1c28; --card-sigil: -40px; }
 .card--pool-tactician { --card-panel: #192008; --card-sigil: -80px; }
 .card--pool-enhancer { --card-panel: #210f2c; --card-sigil: -120px; }
-.card--pool-universal {
-  --card-panel: #6b6e73;
-  --card-panel-opacity: 94%;
-  --card-sigil: -160px;
-  --title-shade: #6b6e73f2 13%;
-}
+.card--pool-universal { --card-panel: #403029; --card-sigil: -160px; }
 .card:not(.card--pool-curse, .card--pool-enemy) .card__desc::before {
   content: '';
   position: absolute;
@@ -778,8 +773,8 @@ html[data-motion='off'] .card__art-content > .card-owner-art--entering > img { a
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(var(--title-shade, #0a06048c, #0a060457 11%), transparent 19%),
-    linear-gradient(to top, color-mix(in srgb, var(--card-panel) var(--card-panel-opacity, 84%), transparent) 35%, transparent 42%);
+    linear-gradient(#0a06048c, #0a060457 11%, transparent 19%),
+    linear-gradient(to top, color-mix(in srgb, var(--card-panel) 84%, transparent) 35%, transparent 42%);
 }
 
 .card__legend-frame {
@@ -830,22 +825,6 @@ html[data-motion='off'] .card__art-content > .card-owner-art--entering > img { a
   text-shadow:
     -1px 0 0 #1a0f08, 1px 0 0 #1a0f08, 0 -1px 0 #1a0f08, 0 1px 0 #1a0f08,
     0 0 4px rgba(255, 200, 60, 0.75);
-}
-
-/* 中間グレーには共通の黒い縁取りを残し、文字の明度を上げる。 */
-.card--pool-universal .card__name {
-  --rarity-c: #ffffff;
-  --rarity-r: #bde1ff;
-  --rarity-e: #edc7ff;
-  --rarity-l: #ffe58a;
-}
-.card--pool-universal .card-desc {
-  --desc-amber: #ffe17a;
-  --desc-blue: #d3e5ff;
-  --desc-green: #a1ffac;
-  --desc-red: #ffacac;
-  --desc-violet: #e9ccff;
-  --desc-engraved: #57169f;
 }
 
 html[data-motion='reduced'] .card__legend-sheen > i { animation-duration: 13s; }

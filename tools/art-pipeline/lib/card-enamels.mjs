@@ -49,9 +49,8 @@ export const classes = {
     ],
   },
   universal: {
-    // 中間グレーの地に濃い紋章と角の下地を合わせ、弧と星を白銀で描く。
-    paper: '#6b6e73',
-    enamel: ['#353840', '#959aa2', '#30343d', '#c8cdd4', '#fffdf2'],
+    legendTrim: '#c8cdd4', // 虹枠の内側の銀線は通常枠の配色に連動させない。
+    enamel: ['#403029', '#514034', '#927c5a', '#d7c393', '#fff6d8'],
     motif: [
       'llgggg..l',
       'lg.....g.',
@@ -65,12 +64,12 @@ export const classes = {
 }
 
 // アーツの上側は y37 から種類枠が内側に張り出す。窓の外に 9×7 で納める。
-export function corners(c, { enamel: [base, , mid, bright, shine], motif, paper }) {
+export function corners(c, { enamel: [base, , , bright, shine], motif }) {
   const colors = { l: shine, g: bright }
   for (const flip of [false, true]) {
     const x = flip ? 98 : 5
     for (const y of [30, 91]) {
-      c.rect(x, y, x + 8, y + 6, paper ? mid : base)
+      c.rect(x, y, x + 8, y + 6, base)
       c.sprite(x, y, y === 30 ? motif : [...motif].reverse(), colors, { flip })
     }
   }
