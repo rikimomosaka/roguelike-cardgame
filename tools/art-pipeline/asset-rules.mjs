@@ -23,6 +23,8 @@ export const RULES = [
   { key: 'icons/scene', mode: 'pixelize', w: 48, h: 48, colors: 24, fit: 'stretch' },
 
   { key: 'cards/frames/affiliations', mode: 'pixelize', w: 112, h: 157, colors: 48, fit: 'stretch' },
+  // gen-affiliation-frames.mjs で描く右上の宝石（16×18 を横に 5 個）。
+  { key: 'cards/frames/rarity', mode: 'native', w: 80, h: 18, colors: 24 },
   // 種類の枠とイラストの窓は tools/art-pipeline/gen-card-type-frames.mjs がコードで描く（原寸）。
   { key: 'cards/frames/types', mode: 'native', w: 112, h: 157, colors: 48 },
   { key: 'cards/frames/masks', mode: 'native', w: 112, h: 157, colors: 4 },

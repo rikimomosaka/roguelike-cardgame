@@ -393,9 +393,8 @@ html[data-frame="gilded"] .map-screen__controls output {
   border-color: #8e623a;
 }
 
-/* 通常札には四隅の金具と両側の菱形。外側の選択線、コスト、所属色、
-   種類別の窓と文字には重ねない。全面絵の専用外枠はそのまま使う。 */
-html[data-frame="gilded"] .card:not(.card--legendary)::after {
+/* 通常の所属枠は金具を原寸で描画済み。旧装飾はカースと敵の枠に残す。 */
+html[data-frame="gilded"] .card:is(.card--pool-curse, .card--pool-enemy)::after {
   background: url("./card-inlay.svg") center / 100% 100% no-repeat;
 }
 html[data-frame="gilded"] .card__seal {

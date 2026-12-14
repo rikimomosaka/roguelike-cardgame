@@ -565,7 +565,24 @@
 /* card__desc 内の CardDesc 系 span は色を保つが、text-shadow は親から継承される
    ので各色の数字/keyword 等も黒フチが乗る。 */
 
-/* ---------- Rarity (name colour only) ---------- */
+/* 右の名前余白 22px に収める。手札の外周・選択・コンボ演出とは別の静止画。 */
+.card:not(.is-locked) .card__top::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  width: 16px;
+  height: 18px;
+  background: url('/assets/cards/frames/rarity/jewels.png') var(--card-jewel-x, 0px) 0 no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.card--rarity-r { --card-jewel-x: -16px; }
+.card--rarity-e { --card-jewel-x: -32px; }
+.card--rarity-l { --card-jewel-x: -48px; }
+.card--rarity-t { --card-jewel-x: -64px; }
+
+/* ---------- Rarity ---------- */
 .card--rarity-c .card__name   { color: var(--rarity-c); }
 
 .card--rarity-r .card__name   { color: var(--rarity-r); }
@@ -574,8 +591,7 @@
 
 .card--rarity-l .card__name   { color: var(--rarity-l); }
 
-/* Why: Phase 10.5.G で追加された CardRarity.Token (= 't') の placeholder スタイル。
-   当面 Common (--rarity-c) と同色で扱い、差別化は別フェーズで実施する。 */
+/* トークンの名前は白を維持し、青緑の角石で識別する。 */
 .card--rarity-t .card__name   { color: var(--rarity-c); }
 
 /* Cost digits use state, not card rarity, as their visual meaning. */
