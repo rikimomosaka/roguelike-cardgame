@@ -1589,7 +1589,7 @@ function HistoryDetail({ run }: { run: RunResultDto }) {
       <p>最終ゴールド: {run.finalGold}</p>
       <p>最終デッキ: {run.finalDeck.length === 0
         ? '（なし）'
-        : run.finalDeck.map(c => c.id + (c.upgraded ? '+' : '')).join(', ')}</p>
+        : run.finalDeck.map(c => c.id + (c.upgraded ? '（強化済み）' : '')).join(', ')}</p>
       <p>最終レリック数: {run.finalRelics.length}</p>
       <p>見たカード: {run.seenCardBaseIds.length === 0 ? '（なし）' : run.seenCardBaseIds.join(', ')}</p>
       <p>入手レリック: {run.acquiredRelicIds.length === 0 ? '（なし）' : run.acquiredRelicIds.join(', ')}</p>

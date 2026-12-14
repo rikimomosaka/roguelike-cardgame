@@ -589,8 +589,6 @@ export function toHandCardDemo(
   return {
     cardId: card.cardDefinitionId,
     name: def?.displayName ?? def?.name ?? card.cardDefinitionId,
-    // Why: PileModal と同じく Card 側に upgraded を渡して "+" を専用 span で
-    //  描画する (CSS class card__plus による色分け維持)。ユーザ要望: 手札にも +。
     upgraded: card.isUpgraded,
     // Why: 右クリック長押しトグル用に通常 / 強化両方のテキストを保持。
     //  Card 側の useTooltipTarget が effectiveUpgraded に応じて切替える。

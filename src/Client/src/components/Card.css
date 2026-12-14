@@ -454,6 +454,7 @@
 
 .card__name {
   position: absolute;
+  top: -1.5px;
   left: 0;
   right: 0;
   height: 22px;
@@ -485,10 +486,27 @@
 .card__name[data-len="11"],
 .card__name[data-len="12"] { font-size: 6px; letter-spacing: 0; }
 
-.card__plus {
-  color: #7dffe8;
-  font-weight: 700;
-  margin-left: 1px;
+.card-upgrade, .card__engraving {
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  background: url('/assets/cards/frames/rarity/marks.png') no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.card__top > .card-upgrade, .card__engraving {
+  position: absolute;
+  right: 7px;
+  top: 0;
+}
+.card__engraving {
+  display: none;
+  top: 11px;
+  background-position-y: -10px;
+}
+/* CardDesc が刻印として表示中のキーワード・効果行だけに連動する。 */
+.card:has(.card-desc-keyword--enhanced, .card-desc-engraved) .card__engraving {
+  display: block;
 }
 
 /* The visible type word is baked into the type-frame PNG. Keep equivalent
@@ -578,6 +596,7 @@
 .card--rarity-l {
   --card-metal: linear-gradient(135deg, #ff7895, #ffae68, #ffe780, #81efaa, #62e2ff, #859aff, #df92ff);
   --card-stone: -60px;
+  --card-window-base: #21140e;
 }
 .card--rarity-t {
   --card-metal: linear-gradient(145deg, #646871, #212329 17%, #53575f 30%, #17191e 39%, #45484f 51%, #72767d 54%, #292b31 61%, #181a20 74%, #5d616a 89%, #24262b);
@@ -592,6 +611,8 @@
   background: var(--card-metal);
   mask: url('../styles/card-inlay.svg') center / 100% 100% no-repeat;
   mask-mode: luminance;
+  /* 旧金具の右上の菱形だけを抜き、状態マークの場所を空ける。 */
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 83% 4%, 83% 14%, 92% 14%, 92% 4%, 83% 4%);
 }
 .card--rarity-t:is(.card--pool-curse, .card--pool-enemy) .card__cost-base {
   border-radius: 50%;
@@ -599,7 +620,7 @@
   outline-offset: -4px;
 }
 .card:not(.card--pool-curse, .card--pool-enemy) .card__affiliation-frame {
-  background: var(--card-metal);
+  background: var(--card-window-base, var(--card-metal));
   border-radius: 7px;
 }
 .card:not(.card--pool-curse, .card--pool-enemy) .card__cost-base {

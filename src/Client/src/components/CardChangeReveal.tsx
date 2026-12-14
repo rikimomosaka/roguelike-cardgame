@@ -116,7 +116,7 @@ export function CardChangeReveal({ set, onDone }: {
 
   const nameOf = (card: CardInstanceDto) => {
     const base = names[card.id] ?? card.id
-    return card.upgraded ? `${base}+` : base
+    return card.upgraded ? `${base}（強化済み）` : base
   }
   const renderCard = (card: CardInstanceDto) => {
     const disp = cardDisplay(card.id, catalog, names[card.id] ?? card.id, card)

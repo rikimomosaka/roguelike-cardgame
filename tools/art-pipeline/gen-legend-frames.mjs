@@ -4,7 +4,7 @@
 import fs from 'node:fs'
 import { writePng } from './png.mjs'
 import { Canvas } from './lib/draw.mjs'
-import { classes, corners } from './lib/card-enamels.mjs'
+import { classes } from './lib/card-enamels.mjs'
 
 const ink = '#130a09'
 
@@ -18,18 +18,6 @@ function legend(spec) {
     const band = Math.floor((x + y) / 22) % spectrum.length
     c.set(x, y, d === 0 || d === 4 ? ink : d === 3 ? spec.enamel[3] : spectrum[band])
   }
-  const pearl = '#fff9dd'
-  for (const flip of [false, true]) for (const bottom of [false, true]) {
-    const X = n => flip ? 111 - n : n
-    const Y = n => bottom ? 156 - n : n
-    for (let i = 1; i <= 12; i++) {
-      c.set(X(i), Y(1), pearl)
-      c.set(X(1), Y(i), pearl)
-    }
-    c.line(X(2), Y(9), X(9), Y(2), pearl)
-    c.set(X(4), Y(4), pearl)
-  }
-  corners(c, spec)
   return c
 }
 

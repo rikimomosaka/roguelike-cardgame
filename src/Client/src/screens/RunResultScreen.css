@@ -454,11 +454,6 @@
   text-overflow: ellipsis;
 }
 
-.rr__item-plus {
-  color: #7dffe8;
-  font-weight: 700;
-}
-
 .rr__item-meta {
   font-family: var(--font-label);
   font-size: 11px;

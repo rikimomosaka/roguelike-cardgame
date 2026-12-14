@@ -6796,7 +6796,7 @@ function BattleScreenInner({
         ? card.adjustedUpgradedDescription ?? entry?.upgradedDescription
         : card.adjustedDescription) ?? entry?.description ?? ''
       return {
-        name: `${entry?.displayName ?? entry?.name ?? card.cardDefinitionId}${card.isUpgraded ? '+' : ''}`,
+        name: `${entry?.displayName ?? entry?.name ?? card.cardDefinitionId}${card.isUpgraded ? '（強化済み）' : ''}`,
         description,
       }
     })

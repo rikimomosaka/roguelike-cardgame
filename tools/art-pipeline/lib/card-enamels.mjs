@@ -51,13 +51,13 @@ export const classes = {
   universal: {
     enamel: ['#241b17', '#514034', '#927c5a', '#d7c393', '#fff6d8'],
     motif: [
-      '...lll...',
-      '.gg...gg.',
-      'gg..l..gg',
-      'g..glg..g',
-      'gg..g..gg',
-      '.gg...gg.',
-      '...ggg...',
+      'llgggg..l',
+      'lg.....g.',
+      'g....ll..',
+      'g...llll.',
+      'g....ll..',
+      'g..g.....',
+      '..g......',
     ],
   },
 }

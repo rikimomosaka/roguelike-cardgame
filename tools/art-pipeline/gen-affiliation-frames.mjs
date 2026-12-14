@@ -131,6 +131,38 @@ function jewels() {
   return sheet
 }
 
+// 名前の右の固定2段。上は強化（上向きの二重山形）、下は刻印（紫の印章）。
+function marks() {
+  const sheet = new Canvas(12, 20)
+  const icons = new Canvas(12, 20)
+  icons.sprite(0, 0, [
+    '............',
+    '.....hh.....',
+    '...hhmmhh...',
+    '.hhmmddmmhh.',
+    '.mmdd..ddmm.',
+    '.dd..hh..dd.',
+    '...hhmmhh...',
+    '.hhmmddmmhh.',
+    '.mddd..dddm.',
+    '............',
+  ], { h: '#c6fff2', m: '#42f1c0', d: '#13997e' })
+  icons.sprite(0, 10, [
+    '............',
+    '...hhhhhh...',
+    '..hmddddmh..',
+    '.hmd.hh.dmh.',
+    '.hmdhmmhdmh.',
+    '..mmdhhdmm..',
+    '...mmddmm...',
+    '..hm.mm.mh..',
+    '..md....dm..',
+    '............',
+  ], { h: '#ffdbff', m: '#da86ff', d: '#9340db' })
+  sheet.overlay(icons, ink)
+  return sheet
+}
+
 function save(key, canvas) {
   const out = 'art/source/cards/frames/' + key + '.png'
   fs.mkdirSync(out.slice(0, out.lastIndexOf('/')), { recursive: true })
@@ -142,3 +174,4 @@ for (const [id, spec] of Object.entries(classes)) {
 }
 save('rarity/jewels', jewels())
 save('rarity/sigils', sigils())
+save('rarity/marks', marks())

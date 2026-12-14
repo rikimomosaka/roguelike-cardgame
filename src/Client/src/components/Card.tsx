@@ -139,11 +139,13 @@ export function Card({
   const frameAffiliation = resolveFrameAffiliation(
     type, isSharedBasicCardId(cardId) && basicFrameClass ? basicFrameClass : poolClass, cardId)
   const frameAffiliationLabel = FRAME_AFFILIATION_LABELS[frameAffiliation]
-  const affiliationFrameSrc = cardFrame('affiliations', frameAffiliation)
+  // サモンなど、全面絵を使わないレジェンダリーにも四隅のない外枠を使う。
+  const legendaryFrame = rarity === 'l' && frameAffiliation !== 'curse' && frameAffiliation !== 'enemy'
+  const frameSrc = cardFrame(legendaryFrame ? 'legend' : 'affiliations', frameAffiliation)
   const typeFrameSrc = cardFrame('types', type)
   const costFrameSrc = cardFrame('costs', frameAffiliation)
   // レジェンダリーで全面の絵があるカードは、所属の枠・窓の絵の代わりに、全面の絵と外の縁だけの枠で出す。
-  const fullArtSrc = rarity === 'l' && frameAffiliation !== 'curse' && frameAffiliation !== 'enemy' && !art
+  const fullArtSrc = legendaryFrame && !art
     ? cardArtFull(cardId)
     : null
   const artSrc = cardArt(cardId, useCardArtHero())
@@ -249,7 +251,7 @@ export function Card({
   const tooltipContent = useMemo<TooltipContent | null>(() => {
     if (detailsDisabled || !activeDesc) return null
     return {
-      name: effectiveUpgraded ? `${name}+` : name,
+      name: effectiveUpgraded ? `${name}（強化済み）` : name,
       rarity,
       desc: activeDesc,
       disabledKeywords: wildDisabled ? ['wild'] : undefined,
@@ -340,7 +342,7 @@ export function Card({
         <>
           <img
             className="card__affiliation-frame"
-            src={affiliationFrameSrc}
+            src={frameSrc}
             alt=""
             aria-hidden="true"
             draggable={false}
@@ -361,7 +363,7 @@ export function Card({
         <>
           <img
             className="card__legend-frame"
-            src={cardFrame('legend', frameAffiliation)}
+            src={frameSrc}
             alt=""
             aria-hidden="true"
             draggable={false}
@@ -427,14 +429,9 @@ export function Card({
             <span className={`card__cost-n ${costNumberClass}`} data-digits={costDigitBand(cost)}>{cost}</span>
           </div>
         )}
-        {/* Why: カード名は枠内に収めるため文字数に応じて段階的に font-size
-            を縮小する (ユーザ要望: ストライク/ウィスプ召喚 等の見切れ回避)。
-            card.css 側の .card__name[data-len="N"] で個別 font-size 指定。
-            +1 は upgrade 時の '+' を考慮。 */}
-        <div className="card__name" data-len={name.length + (effectiveUpgraded ? 1 : 0)}>
-          {name}
-          {effectiveUpgraded ? <span className="card__plus">+</span> : null}
-        </div>
+        <div className="card__name" data-len={name.length}>{name}</div>
+        {effectiveUpgraded && <span className="card-upgrade" role="img" aria-label="強化済み" />}
+        <span className="card__engraving" role="img" aria-label="刻印済み" />
       </div>
       {/* Why: カード下半分に description (formatter の auto-text) を表示。
           [N:..] / [K:..] / [S:..] 等の marker を CardDesc が span 化、CSS で
