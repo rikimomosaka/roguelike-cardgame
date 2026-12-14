@@ -49,9 +49,9 @@ export const classes = {
     ],
   },
   universal: {
-    // 明るい地には濃い紋章と角の下地を合わせる。コストの数字は濃い台座に残す。
-    paper: '#fff0c8',
-    enamel: ['#402416', '#deb566', '#925423', '#ffe5a0', '#fffef0'],
+    // 中間グレーの地に濃い紋章と角の下地を合わせ、弧と星を白銀で描く。
+    paper: '#6b6e73',
+    enamel: ['#353840', '#959aa2', '#30343d', '#c8cdd4', '#fffdf2'],
     motif: [
       'llgggg..l',
       'lg.....g.',

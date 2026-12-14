@@ -640,9 +640,10 @@
 .card--pool-tactician { --card-panel: #192008; --card-sigil: -80px; }
 .card--pool-enhancer { --card-panel: #210f2c; --card-sigil: -120px; }
 .card--pool-universal {
-  --card-panel: #fff0c8;
+  --card-panel: #6b6e73;
+  --card-panel-opacity: 94%;
   --card-sigil: -160px;
-  --title-shade: #fff0c8f2 13%;
+  --title-shade: #6b6e73f2 13%;
 }
 .card:not(.card--pool-curse, .card--pool-enemy) .card__desc::before {
   content: '';
@@ -778,7 +779,7 @@ html[data-motion='off'] .card__art-content > .card-owner-art--entering > img { a
   inset: 0;
   background:
     linear-gradient(var(--title-shade, #0a06048c, #0a060457 11%), transparent 19%),
-    linear-gradient(to top, color-mix(in srgb, var(--card-panel) 84%, transparent) 35%, transparent 42%);
+    linear-gradient(to top, color-mix(in srgb, var(--card-panel) var(--card-panel-opacity, 84%), transparent) 35%, transparent 42%);
 }
 
 .card__legend-frame {
@@ -831,23 +832,20 @@ html[data-motion='off'] .card__art-content > .card-owner-art--entering > img { a
     0 0 4px rgba(255, 200, 60, 0.75);
 }
 
-/* クリーム地では同じ等級・効果の色相を濃いインクで表す。 */
+/* 中間グレーには共通の黒い縁取りを残し、文字の明度を上げる。 */
 .card--pool-universal .card__name {
-  --rarity-c: #30190d;
-  --rarity-r: #113c72;
-  --rarity-e: #57216e;
-  --rarity-l: #602b05;
-  text-shadow: 0 1px #fffbe9;
+  --rarity-c: #ffffff;
+  --rarity-r: #bde1ff;
+  --rarity-e: #edc7ff;
+  --rarity-l: #ffe58a;
 }
 .card--pool-universal .card-desc {
-  --desc-ink: #211308;
-  --desc-amber: #7b2904;
-  --desc-blue: #153a76;
-  --desc-green: #004d2f;
-  --desc-red: #920e22;
-  --desc-violet: #531577;
-  --desc-engraved: #e5c5ff;
-  text-shadow: -1px 0 #fff4d6, 1px 0 #fff4d6, 0 -1px #fff4d6, 0 1px #fff4d6;
+  --desc-amber: #ffe17a;
+  --desc-blue: #d3e5ff;
+  --desc-green: #a1ffac;
+  --desc-red: #ffacac;
+  --desc-violet: #e9ccff;
+  --desc-engraved: #57169f;
 }
 
 html[data-motion='reduced'] .card__legend-sheen > i { animation-duration: 13s; }
