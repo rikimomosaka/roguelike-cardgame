@@ -90,7 +90,6 @@ import type {
   BattleReplayEntryDto,
   BattleStateDto,
   CombatActorDto,
-  FinisherRecordDto,
   RunResultDto,
   RunSnapshotDto,
 } from '../api/types'
@@ -142,7 +141,7 @@ import {
 } from './battleScreen/intentSummary'
 import { CardChoiceModal } from './battleScreen/CardChoiceModal'
 import { idlePhaseFor } from './battleScreen/idlePhase'
-import { PlayHistoryModal } from './battleScreen/FinisherRecordModal'
+import { BattleLogModal, ReplayPlanModal, RecordButtons } from './battleScreen/FinisherRecordModal'
 import { pickTargetAtPoint, readTargetRegions } from './battleScreen/targetHitTest'
 import {
   bodyHitAreaStyle,
@@ -435,7 +434,7 @@ export type HandCardDemo = {
   playable?: boolean
   unavailableReason?: string
   desc: string
-  /** 強化済みフラグ。Card 側で "+" を描画。 */
+  /** 強化済みフラグ。Card 側でバッジを描画。 */
   upgraded?: boolean
   /** 通常版テキスト。右クリック長押しで強化版と切替表示するため両方保持。 */
   description?: string
@@ -2589,9 +2588,6 @@ export function BattleComboControls({
   ultimateUnconfigured,
   tacticalHidden = false,
   ultimateHidden = false,
-  finisherRecord,
-  playHistoryCount = 0,
-  onOpenFinisherRecord,
   tacticalDisabledReason,
   ultimateDisabledReason,
 }: {
@@ -2615,17 +2611,9 @@ export function BattleComboControls({
   /** 戦技・奥義を持たない参加者（敵など）の表示中は UI ごと隠す。 */
   tacticalHidden?: boolean
   ultimateHidden?: boolean
-  finisherRecord?: FinisherRecordDto | null
-  /** このターンに使ったカードの枚数（プレイ履歴ボタンの表示用）。 */
-  playHistoryCount?: number
-  onOpenFinisherRecord?: () => void
   tacticalDisabledReason?: string
   ultimateDisabledReason?: string
 }) {
-  // 終撃で保存された時だけ「残光 N」を出す（通常の最後のアタック保存は履歴で分かる）。
-  const afterimageSavedCount = finisherRecord?.savedByFinisher
-    ? finisherRecord.cards.length
-    : 0
   // 戦技・奥義にカーソル（フォーカス）を合わせている間、使う分のゲージのマスを赤く見せる。
   const [previewKind, setPreviewKind] = useState<ComboSkillKind | null>(null)
   const previewHandler = (kind: ComboSkillKind) => (active: boolean) =>
@@ -2664,22 +2652,6 @@ export function BattleComboControls({
           hasContinuity={hasContinuity}
         />
         <ComboGauge value={comboGauge} spendPreview={spendPreview} />
-        {onOpenFinisherRecord ? (
-          // プレイ履歴（どのクラスでも使える）。残光が保存されている間は強調表示。
-          <button
-            type="button"
-            className={`finisher-record-button${afterimageSavedCount > 0 ? ' is-afterimage-saved' : ''}`}
-            onClick={onOpenFinisherRecord}
-            aria-label={afterimageSavedCount > 0
-              ? `このターンのプレイ履歴を表示（${playHistoryCount}枚、残光保存${afterimageSavedCount}枚）`
-              : `このターンのプレイ履歴を表示（${playHistoryCount}枚）`}
-          >
-            プレイ履歴 {playHistoryCount}
-            {afterimageSavedCount > 0 ? (
-              <span className="finisher-record-button__saved">残光 {afterimageSavedCount}</span>
-            ) : null}
-          </button>
-        ) : null}
       </div>
       {ultimateHidden ? <div className="battle__combo-skill-placeholder" aria-hidden="true" /> : (
       <ComboSkillControl
@@ -2861,7 +2833,7 @@ function BattleScreenInner({
     if (error) void playSe(selectSe('uiError', error))
   }, [error, playSe])
   const [pileOpen, setPileOpen] = useState<PileKind | null>(null)
-  const [playHistoryOpen, setPlayHistoryOpen] = useState(false)
+  const [recordView, setRecordView] = useState<'log' | 'plan' | null>(null)
   // Why: ターン終了時 attack アニメーションの transient state。
   // attackerId: slide 中の slot、hitId: 赤点滅の被弾 slot、dyingIds: 撃破点滅中。
   const [slotAnim, setSlotAnim] = useState<SlotAnim>({})
@@ -6668,6 +6640,7 @@ function BattleScreenInner({
     ? displayBaseState.allies.find(actor => actor.instanceId === displayedParticipant.actorInstanceId)
       ?? displayBaseState.enemies.find(actor => actor.instanceId === displayedParticipant.actorInstanceId)
     : displayBaseState.allies.find(actor => actor.definitionId === 'hero')
+  const afterimage = comboOwner?.statuses.afterimage ?? 0
   const projectedDisplayedState = projectParticipantForDisplay(displayBaseState, displayedParticipant)
   const replayPlayingInstanceId = replayActionCard?.demo.instanceId
   const displayedState = replayPlayingInstanceId
@@ -6796,7 +6769,7 @@ function BattleScreenInner({
         ? card.adjustedUpgradedDescription ?? entry?.upgradedDescription
         : card.adjustedDescription) ?? entry?.description ?? ''
       return {
-        name: `${entry?.displayName ?? entry?.name ?? card.cardDefinitionId}${card.isUpgraded ? '（強化済み）' : ''}`,
+        name: `${entry?.displayName ?? entry?.name ?? card.cardDefinitionId}${card.isUpgraded ? '[B:upgrade]' : ''}`,
         description,
       }
     })
@@ -7402,6 +7375,7 @@ function BattleScreenInner({
           {/* Energy orb */}
           <EnergyOrb cur={displayedState.energy} recoveryPerTurn={displayedState.energyPerTurn} />
 
+          <RecordButtons record={displayedState.finisherRecord} afterimage={afterimage} onOpen={setRecordView} />
           {/* Piles (clickable to open modal) */}
           {replayView ? (
             // 行動再生を閉じる（「戻る」と同じ）。捨札・除外と同じ右端の列、画面右上に置く。
@@ -7421,7 +7395,6 @@ function BattleScreenInner({
             aria-label={`山札 (${displayedState.drawPile.length}枚) を表示`}
           >
             <img className="pile__sym pile__sym--img" src={battleIcon('pile_draw')} alt="" draggable={false} />
-            <span className="pile__lbl">山札</span>
             <span className="pile__num">{displayedState.drawPile.length}</span>
           </button>
           <button
@@ -7437,7 +7410,6 @@ function BattleScreenInner({
               : `除外 (${displayedState.exhaustPile.length}枚) を表示`}
           >
             <img className="pile__sym pile__sym--img" src={battleIcon('pile_exhaust')} alt="" draggable={false} />
-            <span className="pile__lbl">除外</span>
             <span className="pile__num">{displayedState.exhaustPile.length}</span>
             {armedContingencyCount > 0 ? (
               <span className="pile__armed">伏策 {armedContingencyCount}</span>
@@ -7451,7 +7423,6 @@ function BattleScreenInner({
             aria-label={`捨札 (${displayedState.discardPile.length}枚) を表示`}
           >
             <img className="pile__sym pile__sym--img" src={battleIcon('pile_discard')} alt="" draggable={false} />
-            <span className="pile__lbl">捨札</span>
             <span className="pile__num">{displayedState.discardPile.length}</span>
           </button>
 
@@ -7581,9 +7552,6 @@ function BattleScreenInner({
               (displayedState.usedCharacterSkillIdsThisTurn.includes('tactical') ? 1 : 0)}
             ultimateUsesThisTurn={displayedState.characterSkillUsesThisTurn?.ultimate ??
               (displayedState.usedCharacterSkillIdsThisTurn.includes('ultimate') ? 1 : 0)}
-            finisherRecord={displayedState.finisherRecord}
-            playHistoryCount={displayedState.playHistoryThisTurn?.length ?? 0}
-            onOpenFinisherRecord={() => setPlayHistoryOpen(true)}
           />
           {soloHero && !viewingReplay && state.outcome === 'Pending'
             && (soloHero.controllerKind === 'Human' || autoPlaying) && (
@@ -7720,12 +7688,22 @@ function BattleScreenInner({
           onClose={() => setPileOpen(null)}
         />
       ) : null}
-      {playHistoryOpen ? (
-        // 表示中の参加者（再生中なら再生対象）の現在のプレイ履歴を開く。
-        <PlayHistoryModal
+      {recordView === 'log' ? (
+        <BattleLogModal
+          key={`${displayedParticipant?.participantId}:${state.turn}`}
+          accountId={accountId}
+          participantId={displayedParticipant?.participantId}
+          actorInstanceId={comboOwner?.instanceId}
+          subject={replayView?.subjectName ?? characterCatalog?.[displayedParticipant?.characterId ?? snapshot.run.characterId]?.name}
+          turn={displayedState.turn}
           history={displayedState.playHistoryThisTurn ?? []}
+          onClose={() => setRecordView(null)}
+        />
+      ) : recordView === 'plan' ? (
+        <ReplayPlanModal
           record={displayedState.finisherRecord ?? null}
-          onClose={() => setPlayHistoryOpen(false)}
+          afterimage={afterimage}
+          onClose={() => setRecordView(null)}
           plannedIntent={displayedState.finisherRecord?.plannedAfterimageIntent ? (
             <div className="intents finisher-record__intents">
               <IntentChipRow

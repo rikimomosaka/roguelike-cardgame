@@ -1860,11 +1860,9 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
 
 /* ================= Energy orb ================= */
 .energy {
-  /* 36×36 の絵を ×2（2026-12-02 に 32→36 へ少し大きくした）。山札の真上。
-     味方の表示にかぶらないよう、味方の側を中央へ寄せてある（.battle__side--player の margin-left）。 */
-  position: absolute; left: 24px; bottom: 100px;
+  position: absolute; left: 142px; bottom: 23px;
   z-index: var(--z-hud);
-  width: 72px; height: 72px;
+  width: 92px; height: 92px;
   display: flex; align-items: center; justify-content: center;
   background:
     radial-gradient(circle at 50% 38%, rgba(255, 213, 79, 0.35) 0%, rgba(168, 85, 42, 0.4) 45%, transparent 72%),
@@ -1879,47 +1877,29 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
 }
 
 .energy__val { display: flex; align-items: baseline; gap: 1px; line-height: 1; white-space: nowrap; }
-.energy__cur { font-size: 30px; color: var(--gold); font-variant-numeric: tabular-nums; line-height: 1; }
-.energy__cur.is-capped { font-size: 18px; letter-spacing: -0.5px; }
-.energy__recovery { font-size: 10px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.energy__cur { font-size: 40px; color: var(--gold); font-variant-numeric: tabular-nums; line-height: 1; }
+.energy__cur.is-capped { font-size: 26px; letter-spacing: -0.5px; }
+.energy__recovery { font-size: 16px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
 
-/* COMBO controls（2026-12-09〜）: 上から コンボ表示 → 戦技・奥義（左右に並ぶ） → ゲージ → プレイ履歴。
-   前は 戦技 / コンボ / 奥義 が横一列で、中央に寄せた敵の表示に奥義のボタンがかぶった。
-   コンボ表示・ゲージ・プレイ履歴は、戦技 + 奥義の幅（84 + 8 + 84 = 176px）に合わせて 1.6 倍に大きくする（110px × 1.6 = 176px）。
-   並びは grid の領域で決める（DOM の順は 戦技 → 中央の列 → 奥義 のまま。中央の列は箱を作らず、中身を直に並べる）。 */
+/* 最大編成でも両陣営の間に収め、手札と行動再生の操作欄を空ける。 */
 .battle__combo-controls {
-  --combo-scale: 1.6;
   position: absolute;
   left: 50%;
-  /* 主人公の状態の 2 行目のあたりまで下げる（2026-12-09〜）。ぴったり下端（110px）にそろえると、
-     プレイ履歴が手札のカード（上端は下から 145px ほど）の下に隠れるので、その手前で止める。 */
-  bottom: 150px;
+  bottom: 188px;
   transform: translateX(-50%);
   z-index: var(--z-hud);
-  width: 176px;
+  width: 184px;
   display: grid;
-  grid-template-columns: 84px 84px;
-  grid-template-areas:
-    "combo combo"
-    "tactical ultimate"
-    "gauge gauge"
-    "record record";
-  align-items: start;
-  justify-content: center;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas: "combo combo" "gauge gauge" "tactical ultimate";
   gap: 6px 8px;
 }
 .battle__combo-controls > :first-child { grid-area: tactical; }
 .battle__combo-controls > :last-child { grid-area: ultimate; }
-
 .battle__combo-column { display: contents; }
 .battle__combo-column > .battle__combo { grid-area: combo; }
 .battle__combo-column > .combo-gauge { grid-area: gauge; }
-.battle__combo-column > .finisher-record-button { grid-area: record; }
-/* 大きさは元の寸法のまま拡大する（字・枠・区切りが同じ比率で大きくなる）。 */
-.battle__combo-column > .combo-gauge,
-.battle__combo-column > .finisher-record-button {
-  zoom: var(--combo-scale);
-}
+.battle__stage .battle-replay, .battle__stage .battle-ready-notice { bottom: 400px; }
 
 /* コンボ表示（2026-12-10〜）: 枠の絵を無くし、字と数だけで見せる。
    数は大きな斜めの字で、コンボが 1 つ増えるごとに色が熱く・光が強く・字が大きくなる（5 以上が最高の演出）。
@@ -1927,8 +1907,8 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
 .battle__combo {
   position: relative;
   isolation: isolate;
-  height: 84px;
-  width: 176px;
+  height: 104px;
+  width: 100%;
   box-sizing: border-box;
   padding: 0;
   appearance: none;
@@ -2160,8 +2140,8 @@ html[data-motion='off'] .battle__combo[data-combo-stage='5'] .battle__combo-curr
   /* 斜めに切る幅。隣どうしはこの幅より 2px 少なく重ねるので、マスの間は 2px 空く。 */
   --gauge-cut: 4px;
   position: relative;
-  height: 16px;
-  width: 110px;
+  height: 26px;
+  width: 100%;
   padding: 3px;
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
@@ -2182,7 +2162,7 @@ html[data-motion='off'] .battle__combo[data-combo-stage='5'] .battle__combo-curr
   place-items: center;
   color: #fff;
   font-family: var(--font-digit);
-  font-size: 9px;
+  font-size: 15px;
   line-height: 1;
   letter-spacing: 0;
   text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
@@ -2304,33 +2284,33 @@ html[data-motion='off'] .combo-gauge__delta {
 }
 
 .finisher-record-button {
-  position: relative;
-  z-index: 2;
-  width: 110px;
-  min-height: 22px;
-  padding: 2px 5px;
-  color: #d8f7ff;
-  border: 1px solid rgba(111, 235, 255, 0.78);
-  border-radius: 3px;
-  background: linear-gradient(180deg, rgba(18, 53, 70, 0.96), rgba(6, 24, 36, 0.98));
-  box-shadow: 0 0 8px rgba(72, 203, 255, 0.34);
-  font-family: var(--font-body);
-  font-size: 10px;
-  line-height: 1.2;
+  position: absolute;
+  z-index: var(--z-hud);
+  height: 34px;
+  padding: 0 5px;
+  font: bold 16px/1 var(--font-body);
+  color: var(--gold-soft);
+  border: 1px solid var(--gold-border);
+  background: var(--bg-2);
   cursor: pointer;
 }
-
-.finisher-record-button:hover,
-.finisher-record-button:focus-visible {
-  color: #fff;
-  border-color: #b9f7ff;
-  box-shadow: 0 0 12px rgba(72, 203, 255, 0.6);
-  outline: none;
+.battle-log { left: 24px; bottom: 106px; width: 76px; letter-spacing: 3px; }
+.battle-plan { left: 122px; bottom: 121px; width: 132px; }
+.battle-plan b {
+  display: inline-block;
+  min-width: 22px;
+  color: #211005;
+  background: var(--star, #ffd075);
+  line-height: 22px;
+}
+.finisher-record-button:is(:hover, :focus-visible) {
+  filter: brightness(1.25);
+  outline: 2px solid var(--aim, #ffe5a1);
 }
 
 .combo-skill-control {
   min-width: 0;
-  height: 52px;
+  height: 60px;
   outline: none;
 }
 
@@ -2379,7 +2359,11 @@ html[data-motion='off'] .combo-gauge__delta {
 }
 
 /* 「戦技」「奥義」はボタンの中央に大きく。消費は数だけのバッジ（右下がゲージ、左下がエナジー）。 */
-.combo-skill-button__name {
+.combo-skill-button .combo-skill-button__name {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
   color: #fff7db;
   font-family: var(--font-pixel-jp);
   font-size: 24px;
@@ -2551,9 +2535,8 @@ html[data-motion='off'] .combo-gauge__delta {
 .pile {
   position: absolute;
   z-index: 4;
-  /* Why: エナジー (64) / end-turn (64) と高さ統一 (ユーザ要望)。 */
-  width: 64px;
-  height: 64px;
+  width: 72px;
+  height: 66px;
   background: none;
   border: none;
   border-radius: 0;
@@ -2571,10 +2554,6 @@ html[data-motion='off'] .combo-gauge__delta {
   transform: scale(1.06);
 }
 
-/* ラベル (山札/捨札/除外) は非表示 */
-.pile__lbl { display: none; }
-
-/* アイコンを 64×64 + 白 outline で背景に対するコントラスト確保 */
 .pile__sym--img {
   width: 64px;
   height: 64px;
@@ -2612,10 +2591,9 @@ html[data-motion='off'] .combo-gauge__delta {
   z-index: 1;
 }
 
-.pile--draw    { left: 28px;  bottom: 30px; }
-.pile--discard { right: 28px; bottom: 30px; }
-/* Why: discard 上部 (= 30 + 64 = 94) との余白を 30px 確保 → bottom: 124。 */
-.pile--exhaust { right: 28px; bottom: 124px; }
+.pile--draw    { left: 26px; bottom: 23px; }
+.pile--discard { right: 26px; bottom: 14px; }
+.pile--exhaust { right: 26px; bottom: 88px; }
 
 .pile--exhaust.has-armed-contingency::after {
   content: '';
@@ -3496,40 +3474,7 @@ html[data-motion='off'] .card-spawn-sprite {
   box-shadow: 0 0 12px rgba(200, 20, 50, 0.6);
 }
 
-/* プレイ履歴ボタン: 通常は控えめ、残光保存中だけ発光で強調する。 */
-.finisher-record-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  color: var(--fg-muted, #b9a58a);
-  border-color: var(--border-mid, rgba(201, 152, 90, 0.5));
-  background: linear-gradient(180deg, rgba(40, 24, 14, 0.92), rgba(14, 8, 5, 0.96));
-  box-shadow: none;
-}
 
-.finisher-record-button.is-afterimage-saved {
-  color: #d8f7ff;
-  border-color: rgba(111, 235, 255, 0.78);
-  background: linear-gradient(180deg, rgba(18, 53, 70, 0.96), rgba(6, 24, 36, 0.98));
-  box-shadow: 0 0 8px rgba(72, 203, 255, 0.45);
-}
-
-.finisher-record-button__saved {
-  padding: 0 4px;
-  border-radius: 2px;
-  background: rgba(111, 235, 255, 0.2);
-  color: #b9f7ff;
-  font-size: 9px;
-}
-
-.finisher-record-button {
-  white-space: nowrap;
-  gap: 4px;
-  padding-inline: 3px;
-}
-
-/* ================= 敵の行動演出 =================
    敵が使ったカード名を頭上に札で表示する（行動ボタン▼より上）。 */
 .slot-action-label {
   position: absolute;

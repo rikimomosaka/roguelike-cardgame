@@ -1,3 +1,4 @@
+import { UpgradeBadge } from './UpgradeBadge'
 import { useEffect, useMemo, useState } from 'react'
 import type { KeyboardEventHandler, MouseEventHandler, ReactNode } from 'react'
 import { useTooltipTarget } from './Tooltip'
@@ -251,7 +252,7 @@ export function Card({
   const tooltipContent = useMemo<TooltipContent | null>(() => {
     if (detailsDisabled || !activeDesc) return null
     return {
-      name: effectiveUpgraded ? `${name}（強化済み）` : name,
+      name: effectiveUpgraded ? <>{name}<UpgradeBadge /></> : name,
       rarity,
       desc: activeDesc,
       disabledKeywords: wildDisabled ? ['wild'] : undefined,
@@ -431,7 +432,7 @@ export function Card({
         )}
         <div className="card__name" data-len={name.length}>{name}</div>
         <div className="card__badges">
-          {effectiveUpgraded && <span className="card-upgrade" role="img" aria-label="強化済み" />}
+          {effectiveUpgraded && <UpgradeBadge />}
           <span className="card__engraving" role="img" aria-label="刻印済み" />
         </div>
       </div>

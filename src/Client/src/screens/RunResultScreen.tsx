@@ -1,3 +1,4 @@
+import { UpgradeBadge } from '../components/UpgradeBadge'
 import { useMemo } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import type { RunResultDto, RunResultJourneyEntryDto, RunSnapshotDto, TileKind } from '../api/types'
@@ -433,7 +434,7 @@ function CardRow({
   const tooltipContent = useMemo<TooltipContent | null>(() => {
     if (!activeDesc) return null
     return {
-      name: upgraded ? `${disp.name}（強化済み）` : disp.name,
+      name: upgraded ? <>{disp.name}<UpgradeBadge /></> : disp.name,
       rarity: disp.rarity,
       desc: activeDesc,
     }
@@ -464,7 +465,7 @@ function CardRow({
       )}
       <div className="rr__item-name">
         {disp.name}
-        {upgraded && <span className="card-upgrade" role="img" aria-label="強化済み" />}
+        {upgraded && <UpgradeBadge />}
       </div>
     </li>
   )

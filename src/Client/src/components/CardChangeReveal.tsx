@@ -1,3 +1,4 @@
+import { UpgradeBadge } from './UpgradeBadge'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { CardInstanceDto } from '../api/types'
 import { useCardCatalog } from '../hooks/useCardCatalog'
@@ -116,7 +117,7 @@ export function CardChangeReveal({ set, onDone }: {
 
   const nameOf = (card: CardInstanceDto) => {
     const base = names[card.id] ?? card.id
-    return card.upgraded ? `${base}（強化済み）` : base
+    return card.upgraded ? <>{base}<UpgradeBadge /></> : base
   }
   const renderCard = (card: CardInstanceDto) => {
     const disp = cardDisplay(card.id, catalog, names[card.id] ?? card.id, card)

@@ -1,3 +1,4 @@
+import { UpgradeBadge } from './UpgradeBadge'
 import { useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { statusIcon } from '../presentation/assets'
@@ -297,7 +298,7 @@ type Props = {
 // [R:6|up:自身のA] = 戦闘中に解決済みの能力値参照（値|上振れ下振れ:参照ラベル）
 // [P:calm] / [P:motion] = 位相の名前（静 = 青、動 = 赤）
 // [E:+] = 行頭に付く「刻印で付いた効果」の印（行ごと紫のフチ。印そのものは表示しない）
-const MARKER_RE = /\[(N|K|S|T|V|C|U|R|P|E):([^\]|]+)(?:\|([^\]]+))?\]/g
+const MARKER_RE = /\[(N|K|S|T|V|C|U|R|P|E|B):([^\]|]+)(?:\|([^\]]+))?\]/g
 const ENGRAVED_LINE_PREFIX = '[E:+]'
 
 /**
@@ -320,6 +321,7 @@ export function cardDescPlainText(
       case 'C': return cardNames[value] ?? value
       case 'U': return unitNames[value] ?? value
       case 'P': return value === 'calm' ? '静' : value === 'motion' ? '動' : value
+      case 'B': return value === 'upgrade' ? '強化済み' : value
       case 'E': return ''
       case 'V': return readStatRef(value, null) ? `(${extra ?? ''})` : value
       default: return value // N / R は値そのもの
@@ -541,6 +543,7 @@ function renderMarker(
   stats: CardStatValues | null = null,
 ): ReactNode {
   switch (kind) {
+    case 'B': return value === 'upgrade' ? <UpgradeBadge key={key} /> : value
     case 'N': {
       // Why: 10.5.C で formatter が `[N:7|up]` / `[N:3|down]` を emit する。
       //   battle 中の hero 統計を反映した結果、base より上振れ → 赤、下振れ → 青。

@@ -183,14 +183,6 @@
 }
 [data-battle-layout="fan"] .battle__slot:has(.attack-reservation) .status-readiness { top: -86px; }
 
-/* 前列の枠数を基準に、左右の HP・状態欄に干渉しない幅だけ使う。
-   左端から主人公の右端まで 367 / 420px。左右それぞれに余白を足す。 */
-[data-battle-layout="fan"] .battle__combo-controls {
-  bottom: 187px;
-  align-items: center;
-}
-[data-battle-layout="fan"] [data-formation="duel"] { --reserve-sides: 760px; }
-[data-battle-layout="fan"] [data-formation="small"] { --reserve-sides: 864px; }
 
 [data-battle-layout="fan"] .battle__combo-controls::before {
   content: "";
@@ -206,25 +198,10 @@
   --combo-mid: var(--moon);
   --combo-lo: #839dbb;
 }
-.battle-screen[data-battle-layout="fan"] .finisher-record-button:not(.is-afterimage-saved) {
-  border-image: none;
-  border: 1px solid var(--hairline);
-  background: var(--slate);
-  color: var(--moon);
-}
-[data-battle-layout="fan"] .finisher-record-button:is(:focus-visible, :hover) {
-  outline: 2px solid var(--aim);
-}
+
 [data-battle-layout="fan"] .combo-gauge { border-color: var(--orbit); }
 
-[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .battle__combo-controls {
-  --combo-scale: 1;
-  width: min(640px, calc(100% - var(--reserve-sides)));
-  height: 54px;
-  grid-template-areas: "combo tactical gauge ultimate record";
-  grid-template-columns: 1.1fr 1fr 1.15fr 1fr 1fr;
-  column-gap: 4px;
-}
+
 /* MAX と次の元コストは数の拡縮・中央揃えから独立した下段に置く。 */
 [data-battle-layout="fan"] .battle__combo {
   --hint-height: 20px;
@@ -236,7 +213,7 @@
   transform-origin: center;
 }
 [data-battle-layout="fan"] .battle__combo-current {
-  font-size: 38px;
+  font-size: 52px;
 }
 [data-battle-layout="fan"] .battle__combo-hints {
   position: absolute;
@@ -268,55 +245,6 @@
   color: #321701;
   clip-path: polygon(0 50%, 10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%);
 }
-[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .battle__combo {
-  width: 100%;
-  height: 54px;
-  --hint-height: 15px;
-  --hint-size: 11px;
-}
-[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .battle__combo-k {
-  font-size: 11px;
-  line-height: 13px;
-  letter-spacing: 1px;
-  padding-left: 1px;
-  gap: 2px;
-}
-[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .battle__combo-k::before,
-[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .battle__combo-k::after {
-  width: 15px;
-}
-[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .battle__combo-v {
-  top: 13px;
-  transform: skewX(-6deg);
-}
-[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .battle__combo-current {
-  font-size: 25px;
-}
-[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .combo-gauge {
-  width: 100%;
-  height: 20px;
-  margin-top: 17px;
-  --gauge-cut: 3px;
-}
-[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .combo-gauge::before {
-  content: "ゲージ";
-  position: absolute;
-  bottom: calc(100% + 4px);
-  width: 100%;
-  color: var(--moon);
-  font: 12px/1.2 var(--font-body);
-  text-align: center;
-}
-[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .combo-gauge__value {
-  font-size: 12px;
-}
-[data-battle-layout="fan"] :is([data-formation="duel"], [data-formation="small"]) .finisher-record-button {
-  width: 100%;
-  height: 44px;
-  flex-direction: column;
-  font-size: 11px;
-  gap: 2px;
-}
 
 /* READY / 解除 と、操作を一時停止している理由には別の領域を確保。 */
 [data-battle-layout="fan"] .end-turn:not(:disabled) {
@@ -341,8 +269,7 @@
   background: var(--night);
   border-color: var(--hairline);
 }
-[data-battle-layout="fan"] [data-formation="dense"] .battle-replay,
-[data-battle-layout="fan"] [data-formation="dense"] .battle-ready-notice { bottom: 414px; }
+
 [data-battle-layout="fan"] .battle-wait {
   width: 178px;
   box-sizing: border-box;
@@ -360,19 +287,9 @@
   white-space: normal;
   text-align: center;
 }
-[data-battle-layout="fan"] .pile__lbl {
-  display: block;
-  position: absolute;
-  top: calc(100% + 2px);
-  width: 100%;
-  color: var(--moon);
-  font: 14px/18px var(--font-body);
-  text-align: center;
-  letter-spacing: 2px;
-  text-shadow: 0 1px 2px var(--night);
-}
+
 [data-battle-layout="fan"] .energy__recovery {
-  font-size: 13px;
+  font-size: 16px;
   color: var(--ink-light);
 }
 [data-battle-layout="fan"] .energy__cur { color: var(--star); }

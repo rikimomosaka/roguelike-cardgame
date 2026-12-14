@@ -1,3 +1,4 @@
+import { UpgradeBadge } from '../components/UpgradeBadge'
 import { memo, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { CardArtHeroProvider, CardArtOwnerProvider } from '../components/CardArtOwner'
 import { CornerBackButton } from '../components/CornerBackButton'
@@ -1583,13 +1584,16 @@ function HistoryList({ history }: { history: RunResultDto[] }) {
 }
 
 function HistoryDetail({ run }: { run: RunResultDto }) {
+  const { names } = useCardCatalog()
   return (
     <div className="achievements__history-detail">
       <p>最終 HP: {run.finalHp}/{run.finalMaxHp}</p>
       <p>最終ゴールド: {run.finalGold}</p>
       <p>最終デッキ: {run.finalDeck.length === 0
         ? '（なし）'
-        : run.finalDeck.map(c => c.id + (c.upgraded ? '（強化済み）' : '')).join(', ')}</p>
+        : run.finalDeck.map((c, index) => (
+          <span key={index}>{index > 0 && '、'}{names[c.id] ?? c.id}{c.upgraded && <UpgradeBadge />}</span>
+        ))}</p>
       <p>最終レリック数: {run.finalRelics.length}</p>
       <p>見たカード: {run.seenCardBaseIds.length === 0 ? '（なし）' : run.seenCardBaseIds.join(', ')}</p>
       <p>入手レリック: {run.acquiredRelicIds.length === 0 ? '（なし）' : run.acquiredRelicIds.join(', ')}</p>

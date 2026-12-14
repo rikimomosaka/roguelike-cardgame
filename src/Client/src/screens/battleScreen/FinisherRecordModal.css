@@ -9,7 +9,7 @@
 }
 
 .finisher-record__modal {
-  width: min(940px, calc(var(--stage-vw, 12.8px) * 90));
+  width: min(940px, 90%);
   /* A fixed-position descendant of the scaled app stage is clipped by its
      720px stage, even on a tall desktop viewport. Cap against both spaces. */
   max-height: calc(var(--app-stage-height, 720px) - 48px);
@@ -146,7 +146,22 @@
   line-height: 1;
 }
 
-/* プレイ履歴: 残光で再実行される（保存中の）カードだけを強調する。 */
+.battle-log-turn h3 {
+  margin: 6px 0;
+  padding: 6px 14px;
+  border-left: 3px solid var(--gold);
+  background: linear-gradient(90deg, #663716, transparent);
+  font-size: 16px;
+}
+.battle-log-turn small { margin-left: 12px; color: var(--gold-soft); }
+.battle-log-turn .finisher-record__cards { justify-content: start; padding-left: 18px; }
+.finisher-record__header {
+  position: sticky;
+  top: -12px;
+  z-index: 6;
+  background: #29160f;
+}
+.finisher-record__note button { margin-left: 1em; color: var(--gold); cursor: pointer; }
 .finisher-record__cards li.is-afterimage-saved > .card,
 .finisher-record__cards li.is-afterimage-saved > :not(.finisher-record__order) {
   filter: drop-shadow(0 0 6px rgba(111, 235, 255, 0.75));

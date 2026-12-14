@@ -516,7 +516,9 @@
   display: grid;
   gap: 2px;
 }
-.card-upgrade { order: -2; }
+.card__badges .card-upgrade { order: -2; }
+.card-upgrade { flex: none; }
+.card-upgrade:not(.card__badges *) { margin-inline-start: 3px; }
 .card__engraving {
   display: none;
   order: -1;

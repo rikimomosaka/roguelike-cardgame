@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { FinisherRecordDto } from '../../api/types'
 import { TooltipHost } from '../../components/Tooltip'
+import { RecordButtons } from './FinisherRecordModal'
 import { BattleComboControls, ComboGauge } from '../BattleScreen'
 
 vi.mock('../../hooks/useCardCatalog', () => ({
@@ -162,54 +163,20 @@ describe('ComboGauge', () => {
 })
 
 describe('BattleComboControls', () => {
-  it('always shows a play history button and highlights it while afterimage cards are saved', () => {
-    const onOpenFinisherRecord = vi.fn()
-    const { rerender } = render(
-      <TooltipHost>
-        <BattleComboControls
-          {...baseProps}
-          finisherRecord={finisherRecord}
-          playHistoryCount={3}
-          onOpenFinisherRecord={onOpenFinisherRecord}
-        />
-      </TooltipHost>,
-    )
+  it('keeps the battle log separate from Finisher and Afterimage plans', () => {
+    const open = vi.fn()
+    const { rerender } = render(<RecordButtons record={finisherRecord} afterimage={1} onOpen={open} />)
+    fireEvent.click(screen.getByRole('button', { name: 'ログ' }))
+    expect(open).toHaveBeenCalledWith('log')
+    fireEvent.click(screen.getByRole('button', { name: '再生予定（1枚）' }))
+    expect(open).toHaveBeenLastCalledWith('plan')
 
-    const button = screen.getByRole('button', {
-      name: 'このターンのプレイ履歴を表示（3枚、残光保存1枚）',
-    })
-    expect(button).toHaveTextContent('プレイ履歴 3残光 1')
-    expect(button).toHaveClass('is-afterimage-saved')
-    fireEvent.click(button)
-    expect(onOpenFinisherRecord).toHaveBeenCalledOnce()
-
-    rerender(
-      <TooltipHost>
-        <BattleComboControls
-          {...baseProps}
-          finisherRecord={null}
-          playHistoryCount={2}
-          onOpenFinisherRecord={onOpenFinisherRecord}
-        />
-      </TooltipHost>,
-    )
-    const plain = screen.getByRole('button', { name: 'このターンのプレイ履歴を表示（2枚）' })
-    expect(plain).not.toHaveClass('is-afterimage-saved')
-
-    // 終撃なしの「最後のアタック」保存では「残光 N」を出さない。
-    rerender(
-      <TooltipHost>
-        <BattleComboControls
-          {...baseProps}
-          finisherRecord={{ ...finisherRecord, savedByFinisher: false }}
-          playHistoryCount={2}
-          onOpenFinisherRecord={onOpenFinisherRecord}
-        />
-      </TooltipHost>,
-    )
-    const ordinary = screen.getByRole('button', { name: 'このターンのプレイ履歴を表示（2枚）' })
-    expect(ordinary).not.toHaveClass('is-afterimage-saved')
-    expect(ordinary).not.toHaveTextContent('残光')
+    const ordinary = { ...finisherRecord, savedByFinisher: false }
+    rerender(<RecordButtons record={ordinary} afterimage={1} onOpen={open} />)
+    expect(screen.getByRole('button', { name: '再生予定（1枚）' })).toBeInTheDocument()
+    rerender(<RecordButtons record={{ ...ordinary, afterimageStacks: 0 }} afterimage={0} onOpen={open} />)
+    expect(screen.queryByRole('button', { name: /再生予定/ })).toBeNull()
+    expect(screen.getByRole('button', { name: 'ログ' })).toBeInTheDocument()
   })
 
   it('renders tactical, center combo column, and ultimate in that DOM order', () => {

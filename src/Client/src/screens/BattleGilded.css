@@ -336,9 +336,8 @@ html[data-motion="full"] [data-battle-theme="gilded"] .battle__slot.is-targeted:
 [data-battle-theme="gilded"] .combo-skill-button::before {
   filter: sepia(.78) saturate(1.45);
 }
-[data-battle-theme="gilded"] .combo-skill-button__name {
+[data-battle-theme="gilded"] .combo-skill-button .combo-skill-button__name {
   font-size: 20px;
-  translate: 0 -3px;
   text-shadow: 0 2px #150802, 0 0 4px #2b1105;
 }
 [data-battle-theme="gilded"] .combo-skill-button:disabled {
@@ -353,14 +352,14 @@ html[data-motion="full"] [data-battle-theme="gilded"] .battle__slot.is-targeted:
   box-shadow: 0 1px #ffda8b66, inset 0 2px 5px #090300;
 }
 [data-battle-theme="gilded"] .combo-gauge__delta--spend { color: #ffb079; }
-.battle-screen[data-battle-theme="gilded"] .battle__combo-column .finisher-record-button {
+.battle-screen[data-battle-theme="gilded"] .finisher-record-button {
   border-image: none;
   border-color: #be8647;
   background: var(--recess);
   color: var(--ink-light);
   box-shadow: inset 0 0 0 1px #1d0c04, 0 1px #ffdc9144;
 }
-.battle-screen[data-battle-theme="gilded"] .battle__combo-column .finisher-record-button.is-afterimage-saved {
+.battle-screen[data-battle-theme="gilded"] .battle-plan {
   border-color: #ffdb77;
   color: #fff0c0;
   box-shadow: inset 0 0 8px #de7629;
@@ -373,8 +372,7 @@ html[data-motion="full"] [data-battle-theme="gilded"] .battle__slot.is-targeted:
   box-shadow: var(--inlay), 0 3px 4px #120603ab;
 }
 [data-battle-theme="gilded"] .pile__sym--img {
-  width: 48px;
-  height: 48px;
+
   filter: drop-shadow(1px 2px 1px #090301);
 }
 [data-battle-theme="gilded"] .pile .pile__num {
@@ -392,8 +390,7 @@ html[data-motion="full"] [data-battle-theme="gilded"] .battle__slot.is-targeted:
   font: bold 17px/1 var(--font-body);
   text-shadow: 0 1px #000;
 }
-[data-battle-theme="gilded"] .pile__lbl { color: var(--ink-light); }
-[data-battle-theme="gilded"] .pile--exhaust { bottom: 119px; }
+
 [data-battle-theme="gilded"] .pile--exhaust.has-armed-contingency::after {
   border-color: #ffce71;
   box-shadow: 0 0 8px #ff992fcc;
@@ -410,8 +407,7 @@ html[data-motion="full"] [data-battle-theme="gilded"] .battle__slot.is-targeted:
   outline: 1px solid var(--star);
 }
 [data-battle-theme="gilded"] .energy {
-  left: 168px;
-  bottom: 46px;
+  bottom: 18px;
   isolation: isolate;
 }
 [data-battle-theme="gilded"] .energy::before {
@@ -424,14 +420,7 @@ html[data-motion="full"] [data-battle-theme="gilded"] .battle__slot.is-targeted:
   box-shadow: 0 0 0 3px #281407, 0 0 0 4px #835126, 0 4px 12px #100401;
   pointer-events: none;
 }
-[data-battle-theme="gilded"] .energy::after {
-  content: "エナジー";
-  position: absolute;
-  top: calc(100% + 13px);
-  color: var(--moon);
-  font: 14px/1 var(--font-body);
-  letter-spacing: 1px;
-}
+
 
 /* 押す前と準備済みは地色・文字・刻印の三つで区別。 */
 [data-battle-theme="gilded"] .end-turn {
