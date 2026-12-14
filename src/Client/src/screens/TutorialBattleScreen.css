@@ -98,40 +98,18 @@
   }
 }
 
-/* 冒険の手引き。既存の舞台と同じ座標で配置し、短辺が狭くても本文は送れるようにする。 */
-.lesson {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(ellipse, #31190880, #0e0602e8);
-  color: #fff0d4;
-  font: clamp(20px, calc(var(--stage-vh) * 2.8), 28px)/1.5 var(--font-body);
+.lesson-guidance {
+  margin: 0;
+  padding: 7px 12px;
+  color: #ffe3a4;
+  background: #211005;
+  border-block: 1px solid #976338;
+  font: 16px/1.5 var(--font-body);
 }
-.lesson__frame {
-  width: min(1040px, 94%);
-  max-height: 94%;
-  overflow: auto;
-  box-sizing: border-box;
-  padding: 26px 44px;
-  text-align: center;
-  border: 3px double #ffda8b;
-  background: repeating-linear-gradient(177deg, transparent 0 6px, #1407011a 7px 8px),
-              linear-gradient(#522d17, #291408 30%, #1c0e07 76%, #40200f);
-  box-shadow: inset 0 0 0 5px #201005, inset 0 0 0 6px #ac713c, 0 14px 48px #000b;
-}
-.lesson__frame > header, .lesson__frame > footer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-}
-.lesson__frame > header { color: #dfbd91; font-size: 17px; letter-spacing: 2px; }
-.lesson__frame > header span[aria-current] { color: #ffde87; border-bottom: 2px solid; }
-.lesson h1 { font: bold 32px/1.35 var(--font-body); color: #ffe099; margin: 12px 0; }
-.lesson__frame > p, .lesson__rewards > p { margin: 12px 0; }
-.lesson__note b, .lesson__rewards b { color: #ffdb8f; margin-right: 18px; }
-:where(.lesson__frame > :is(footer, .lesson__rewards)) > button, .lesson-review {
+.lesson-map .rw-list { flex-shrink: 0; }
+.lesson-map .rw-tile::after { padding-inline: 4px; font: 13px var(--font-body); }
+.lesson-map .rw-row.is-claimed .rw-tile { opacity: 1; color: #e7d0ab; }
+.lesson-review {
   cursor: pointer;
   padding: 8px 24px;
   min-height: 48px;
@@ -141,49 +119,12 @@
   box-shadow: inset 0 0 0 2px #1c0c05, inset 0 0 0 3px #906036;
   color: #fff3da;
 }
-:where(.lesson__frame > :is(footer, .lesson__rewards)) > button:is(:hover, :focus-visible, [aria-pressed="true"]), .lesson-review:is(:hover, :focus-visible) {
+.lesson-review:is(:hover, :focus-visible) {
   outline: 2px solid #ffe296;
   outline-offset: 2px;
   color: #ffe296;
   background: linear-gradient(#885227, #482512);
 }
-.lesson__frame > footer { border-top: 1px solid #9d693c; padding-top: 16px; margin-top: 18px; }
-.lesson__frame > footer button:first-of-type { margin-right: auto; }
-.lesson__frame > footer .lesson__next { min-width: 185px; background: linear-gradient(#a33e21, #681911); }
-.lesson__frame > footer button:disabled { opacity: .55; cursor: default; outline: none; }
-.lesson__rewards button {
-  display: inline-flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: center;
-}
-.lesson__rewards svg { width: 32px; height: 32px; color: #ffdb8f; }
-.lesson .lesson__note, .lesson__rewards {
-  padding: 12px;
-  background: #130803ba;
-  border-block: 1px solid #bd884e;
-}
-.lesson__rewards { padding: 18px 24px; }
-.lesson__rewards p { text-align: left; }
-/* 金の台座に水晶をはめる。文字やボタン自体の位置は動かさない。 */
-.lesson__frame > h1 {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  letter-spacing: .08em;
-  text-shadow: 0 2px 2px #170803;
-}
-.lesson__frame > h1::before, .lesson__frame > h1::after {
-  content: '';
-  width: 102px;
-  height: 24px;
-  background:
-    conic-gradient(from 45deg at 90px 12px, #ab5921, #fff5bd, #bf792e, #fff9cc, #ab5921);
-  clip-path: polygon(0 50%, 78% 44%, 88% 0, 100% 50%, 88% 100%, 78% 56%);
-}
-.lesson__frame > h1::after { scale: -1 1; }
-.lesson__frame > header span[aria-current] { text-shadow: 0 0 10px #f0a543a8; }
 .character-pick__tile[data-practice].is-selected::after {
   content: '';
   position: absolute;
@@ -208,14 +149,10 @@
   from { box-shadow: inset 0 0 24px #ffdc75aa, 0 0 13px #ffdc75aa; }
   to { box-shadow: inset 0 0 4px #ffdc7500, 0 0 0 #ffdc7500; }
 }
-html[data-motion="full"] .lesson__frame > h1::before,
-html[data-motion="full"] .lesson__frame > h1::after {
-  animation: lesson-gem 320ms ease-out both;
+html[data-motion="full"][data-flash="on"] .lesson-map .rw-row--summon:not(.is-claimed) .rw-tile {
+  animation: lesson-chime 380ms ease-out 74ms;
 }
-/* 「水晶と鼓動」の move の2音目、reward の上昇音、confirm の2打目に合わせる。 */
 html[data-motion="full"] .lesson-map__hint strong::before { animation: lesson-gem 320ms ease-out 65ms both; }
-html[data-motion="full"] .lesson[data-step="5"] h1::before { animation-duration: 170ms; animation-delay: 44ms; }
-html[data-motion="full"] .lesson[data-step="5"] h1::after { animation-duration: 170ms; animation-delay: 74ms; }
 html[data-motion="full"] .character-pick__tile[data-practice].is-selected::after {
   animation: lesson-rim 150ms ease-out both;
 }

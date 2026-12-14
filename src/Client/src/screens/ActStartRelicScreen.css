@@ -7,22 +7,6 @@
    - each relic is a <button> with accessible name from relicNames
    ============================================================= */
 
-/* ---- Header sub-label shown under title ---- */
-.ar-head-meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-}
-
-.ar-head-act {
-  font-family: var(--font-label);
-  font-size: var(--fs-xs);
-  letter-spacing: 6px;
-  color: var(--fg-dim);
-  text-shadow: 0 1px 0 #000;
-}
-
 /* ---- Slots grid ---- */
 .ar-slots {
   display: flex;
@@ -136,15 +120,4 @@
 
 .ar-slot.is-chosen:disabled {
   opacity: 1;
-}
-
-.ar-chosen-mark {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  font-family: var(--font-label);
-  font-size: 22px;
-  font-weight: 900;
-  color: var(--gold);
-  text-shadow: 0 0 6px rgba(255, 213, 79, 0.7), 0 1px 0 #000;
 }

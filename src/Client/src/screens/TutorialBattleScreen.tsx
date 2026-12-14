@@ -76,6 +76,11 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
   const { playSe } = useAudio()
   const [snapshot, setSnapshot] = useState<RunSnapshotDto | null>(null)
   const [guide, setGuide] = useState<{ rewards: boolean; next: () => void } | null>(null)
+  const [destination, setDestination] = useState<number>()
+  const victoryRef = useRef<BattleStateDto | null>(null)
+  const rememberVictory = useCallback((state: BattleStateDto | null) => {
+    if (state?.outcome === 'Victory') victoryRef.current = state
+  }, [])
   const [reviewRows, setReviewRows] = useState<TutorialRow[] | null>(null)
   const [battleShown, setBattleShown] = useState(false)
   const [focus, setFocus] = useState<{ selector: string; mode: 'talk' | 'wait' } | null>(null)
@@ -298,6 +303,14 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       await talk(tutorialRows('4-1', '4-2a'))
       if (cancelled) return
       setBattleShown(false)
+      // 報酬の練習では、戦闘後のHPとポーションを引き継ぐ。通常ランの確定処理は呼ばない。
+      const victory = victoryRef.current
+      if (victory) {
+        const hero = victory.allies.find(actor => actor.definitionId === 'hero')
+        setSnapshot({ ...started, run: {
+          ...started.run, currentHp: hero?.currentHp ?? started.run.currentHp, potions: victory.potions,
+        } })
+      }
       await showGuide(true)
       if (cancelled) return
       await talk(tutorialRows('4-4', '4-5'))
@@ -336,6 +349,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
             accountId={accountId}
             snapshot={snapshot}
             onBattleResolved={() => undefined}
+            onBattleStateChange={rememberVictory}
             tutorial={control}
           />
         </CardArtHeroProvider>
@@ -343,7 +357,8 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
         <div className="tutorial-battle__backdrop" aria-hidden="true" />
       )}
       {guide && snapshot && (
-        <TutorialGuide snapshot={snapshot} accountId={accountId} rewards={guide.rewards} onContinue={guide.next} onExit={() => void exit()} />
+        <TutorialGuide snapshot={snapshot} accountId={accountId} rewards={guide.rewards}
+          destination={destination} onVisit={setDestination} onContinue={guide.next} onExit={() => void exit()} />
       )}
       {reviewRows && focus?.mode === 'wait' && !listWindowOpen && (
         <button type="button" className="lesson-review" onClick={review}>説明を見直す・スキップ</button>

@@ -67,7 +67,7 @@ export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
   { id: "3-6", focus: "手札の重い一撃", expression: "smile", text: "最後はコスト２の「重い一撃」で３コンボ！", band: "元のコスト２　「重い一撃」で３コンボ！", reviewOnly: true },
   { id: "3-7", focus: "READY ボタン", expression: "wink", text: "準備完了！ 「READY」で予約したアタックを決めよう！", band: "３コンボ達成！　「READY」で決めよう", reviewOnly: true },
   { id: "4-1", focus: null, expression: "smile", text: "やったー！ ３コンボで大勝利！", band: null },
-  { id: "4-2a", focus: null, expression: "smile", text: "さあ、戦闘後のお楽しみ！ 報酬を見てみよう。\n倒した敵が味方になってくれる、サモンカードが落ちることもあるんだよ！", band: null },
+  { id: "4-2a", focus: null, expression: "smile", text: "さあ、戦闘後のお楽しみ！ 報酬を見てみよう。\n倒した敵ごとに抽選して、当選した中から最大１枚のサモンカードが落ちるよ。使うと味方として召喚できるんだ！", band: null },
   { id: "4-4", focus: null, expression: "gentle", text: "これで冒険の準備はばっちり！\nまた練習したくなったら、メインメニューの「チュートリアル」で呼んでね。", band: null },
   { id: "4-5", focus: null, expression: "normal", text: "それじゃあ、いってらっしゃい！", band: null },
 ]

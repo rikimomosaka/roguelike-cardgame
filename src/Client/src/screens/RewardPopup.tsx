@@ -21,6 +21,8 @@ import './RewardPopup.css'
 
 type Props = {
   reward: RewardStateDto
+  /** 練習の現在地で開き直した時は、判明済みの抽選結果を引き継ぐ。 */
+  tutorial?: { guidance: string; revealed: boolean; onReveal: () => void }
   roomRun?: boolean
   potions: string[]
   potionSlotCount: number
@@ -80,7 +82,7 @@ export function RewardPopup(p: Props) {
   const summonMeta = useSummonCardCatalog()
   // サモンカードは、中身を見せる演出が終わるまで名前も説明も出さない（何が落ちたかは演出で知る）。
   const [summonRevealOpen, setSummonRevealOpen] = useState(false)
-  const [summonRevealedId, setSummonRevealedId] = useState<string | null>(null)
+  const [summonRevealedId, setSummonRevealedId] = useState<string | null>(p.tutorial?.revealed ? summonCardId : null)
   const summonKnown = summonCardId !== null && (summonClaimed || summonRevealedId === summonCardId)
   const summonName = summonCardId
     ? summonMeta.sources[parseSummonCardId(summonCardId)?.sourceId ?? '']?.name ?? cardLabel(summonCardId)
@@ -149,7 +151,10 @@ export function RewardPopup(p: Props) {
         revealed={summonRevealedId === summonCardId}
         claimed={summonClaimed}
         pending={pending !== null}
-        onRevealed={() => setSummonRevealedId(summonCardId)}
+        onRevealed={() => {
+          setSummonRevealedId(summonCardId)
+          p.tutorial?.onReveal()
+        }}
         onTake={() => {
           if (!p.onClaimSummonCard) return
           void runAction('summon', p.onClaimSummonCard).then(succeeded => {
@@ -168,7 +173,7 @@ export function RewardPopup(p: Props) {
         open
         variant="picker"
         title="カードを選ぶ"
-        subtitle="1 枚選択"
+        subtitle={p.tutorial ? <span className="rw-warning">賢者のレンズで候補が３枚から４枚に。１枚選ぼう。</span> : '1 枚選択'}
         width={680}
         footerAlign="center"
         footer={
@@ -282,7 +287,8 @@ export function RewardPopup(p: Props) {
         </>
       )}
     >
-      <div className="rw-feedback" aria-live="polite" aria-atomic="true">
+      <div className={p.tutorial ? 'lesson-guidance' : 'rw-feedback'} aria-live="polite" aria-atomic="true">
+        {!pending && p.tutorial?.guidance}
         {pending && <span role="status">報酬を受け取っています…</span>}
       </div>
       {actionError && <p className="rw-error" role="alert">{actionError}</p>}
