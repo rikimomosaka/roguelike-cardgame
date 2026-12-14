@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { actorBottom, speakerName, stageAt, standingSrc } from './stage'
 import { stageSize } from '../stage'
 import type { DialogueFocusRect, DialogueLogEntry, DialogueResult, DialogueScene } from './types'
 import './Dialogue.css'
 
 /** 1 文字を出す間隔（ms）。 */
-export const DIALOGUE_CHAR_MS = 32
-/** 早送り中、全文が出てから次の行へ進むまで（ms）。 */
+export const DIALOGUE_CHAR_MS = 22
+/** 早送り中、1 ページを見せる最短時間（ms）。 */
 export const DIALOGUE_FAST_HOLD_MS = 280
 /** 登場の演出（scene.entrance）の長さ（ms）。終わってから最初の台詞を出し始める。 */
 export const DIALOGUE_ENTRANCE_MS = 1300
@@ -15,6 +15,43 @@ const ENTRANCE_SPARKS = [
   [-80, 330, 420], [-35, 360, 480], [10, 300, 440], [55, 350, 500], [100, 320, 460],
   [145, 280, 520], [190, 300, 470], [235, 340, 540], [280, 290, 500], [325, 330, 450],
 ] as const
+
+// 本文と同じ幅・字体で先に組み、禁則処理を含む折り返しをページ境界に使う。
+// offsetTop は舞台の拡大縮小に依存しない。絵文字・濁点の途中では切らない。
+const segmenter = new Intl.Segmenter('ja', { granularity: 'grapheme' })
+
+function useDialoguePages(text: string, shout: boolean) {
+  const probe = useRef<HTMLParagraphElement>(null)
+  const chars = useMemo(() => Array.from(segmenter.segment(text), part => part.segment), [text])
+  const spans = useMemo(() => chars.map((char, i) => <span key={i}>{char}</span>), [chars])
+  const [starts, setStarts] = useState([0])
+
+  useLayoutEffect(() => {
+    const node = probe.current
+    if (!node) return
+    const measure = () => {
+      const rows = shout ? 1 : 3
+      const halfLine = parseFloat(getComputedStyle(node).lineHeight) / 2
+      const pages = [0]
+      let row = 0
+      let top = 0
+      for (let i = 0; i < chars.length; i++) {
+        const y = (node.children[i] as HTMLElement).offsetTop
+        if (i && (chars[i - 1].includes('\n') || y - top > halfLine)) {
+          row++
+          if (row % rows === 0) pages.push(i)
+        }
+        top = y
+      }
+      setStarts(prev => pages.length === prev.length && pages.every((n, i) => prev[i] === n) ? prev : pages)
+    }
+    measure()
+    document.fonts?.addEventListener('loadingdone', measure)
+    return () => document.fonts?.removeEventListener('loadingdone', measure)
+  }, [chars, shout])
+
+  return { chars, starts, probe, spans }
+}
 
 type Props = {
   scene: DialogueScene
@@ -32,12 +69,15 @@ const ASIDE_HALF_RANGE = 240
 
 /**
  * 会話ウインドウ（ギャルゲー風）。画面全体を覆って下の操作とキー入力を止める。
- * クリック / Enter / Space: 文字送り（表示中なら全文を出す、出し終えていれば次の行）。
- * 右上: 早送り（押している間の Ctrl と同じ。全文を即表示して自動で進む）・SKIP（シーンを終える）。左上: LOG。
+ * クリック / Enter / Space: 文字送り（表示中なら今のページを出し切る、出し終えていれば次へ）。
+ * 右上: 早送り（押している間の Ctrl と同じ。ページ単位で即表示して自動で進む）・SKIP（シーンを終える）。左上: LOG。
  */
 export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Props) {
   const [index, setIndex] = useState(0)
+  const [page, setPage] = useState(0)
   const [shown, setShown] = useState(0)
+  const logList = useRef<HTMLOListElement>(null)
+  const logHere = useRef<HTMLElement>(null)
   const [fastToggle, setFastToggle] = useState(false)
   const [ctrlHeld, setCtrlHeld] = useState(false)
   const [logOpen, setLogOpen] = useState(false)
@@ -48,16 +88,28 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
   const loggedRef = useRef(-1)
 
   const line = scene.lines[index]
-  const fullLength = line?.text.length ?? 0
+  const { chars, starts, probe, spans } = useDialoguePages(line?.text ?? '', !!line?.shout)
+  const current = Math.min(page, starts.length - 1)
+  const start = starts[current]
+  const end = starts[current + 1] ?? chars.length
+  const fullLength = end - start - (chars[end - 1]?.includes('\n') ? 1 : 0)
+  const more = current + 1 < starts.length
   const fast = fastToggle || ctrlHeld
-  // 早送り中は全文を出す。
-  const visible = entering ? 0 : fast ? fullLength : shown
+  // 早送りを止めても、表示済みのページが消えないようにする。
+  const visible = entering ? 0 : fast ? fullLength : Math.min(shown, fullLength)
   const typing = visible < fullLength
   const staged = useMemo(() => stageAt(scene, index), [scene, index])
   const name = speakerName(scene, index)
-  const choices = line?.choices?.length ? line.choices : null
+  const choices = !more && line?.choices?.length ? line.choices : null
   // 選択肢を選ぶまで（または確認を出している間・ログを開いている間）は文字送り・早送りで進めない。
   const blocked = logOpen || confirmingSkip || (choices !== null && !typing)
+
+  // LOG を開いた瞬間だけ現在のページを見せる。履歴を遡る操作には追従しない。
+  useLayoutEffect(() => {
+    const list = logList.current
+    const here = logHere.current
+    if (logOpen && list && here) list.scrollTop = here.offsetTop - (list.clientHeight - here.offsetHeight) / 2
+  }, [logOpen, log.length])
 
   const finish = useCallback((result: DialogueResult) => {
     if (finishedRef.current) return
@@ -85,48 +137,62 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
   }, [entering])
 
   const advance = useCallback(() => {
-    if (finishedRef.current || !line) return
+    if (finishedRef.current || !line || blocked) return
     if (entering) {
       setEntering(false)
       return
     }
-    if (visible < line.text.length) {
-      setShown(line.text.length)
+    if (typing) {
+      setShown(fullLength)
       return
     }
-    if (blocked) return
+    if (more) {
+      setPage(current + 1)
+      setShown(0)
+      return
+    }
     if (index >= scene.lines.length - 1) {
       finish({ status: 'done' })
       return
     }
+    setPage(0)
     setIndex(index + 1)
     setShown(0)
-  }, [blocked, entering, finish, index, line, scene.lines.length, visible])
+  }, [blocked, entering, finish, index, line, scene.lines.length, typing, fullLength, current, more])
 
   const requestSkip = useCallback(() => {
     if (scene.skipConfirm) setConfirmingSkip(true)
     else finish({ status: 'skipped' })
   }, [finish, scene.skipConfirm])
 
-  // 文字送り。
+  // 句読点の後に短い間を置く。連続した感嘆符や改行で間を重ねない。
   useEffect(() => {
+    if (entering || logOpen || confirmingSkip) return
+    if (fast) {
+      setShown(fullLength)
+      return
+    }
     if (!typing) return
-    const timer = window.setTimeout(() => setShown(value => value + 1), DIALOGUE_CHAR_MS)
+    const previous = shown ? chars[start + shown - 1] : ''
+    const next = chars[start + shown]
+    const pause = /[！？!?。、」\n]/.test(next) ? 0
+      : /[。！？!?\n]/.test(previous) ? 70 : /[、…]/.test(previous) ? 36 : 0
+    const timer = window.setTimeout(() => setShown(shown + 1), DIALOGUE_CHAR_MS + pause)
     return () => window.clearTimeout(timer)
-  }, [typing, shown])
+  }, [chars, start, typing, shown, entering, logOpen, confirmingSkip, fast, fullLength])
 
   // 早送り中は、出し終えたら自動で次へ。
   useEffect(() => {
-    if (!fast || typing || blocked) return
-    const timer = window.setTimeout(advance, DIALOGUE_FAST_HOLD_MS)
+    if (!fast || entering || typing || blocked) return
+    const timer = window.setTimeout(advance, DIALOGUE_FAST_HOLD_MS + Math.min(240, Math.max(0, fullLength - 30) * 3))
     return () => window.clearTimeout(timer)
-  }, [fast, typing, blocked, advance])
+  }, [fast, entering, typing, blocked, advance, fullLength])
 
   // 会話中のキー入力は会話だけが受け取る（下の画面のショートカットを止める）。
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       event.stopPropagation()
-      if (event.key === 'Control') {
+      if (event.key === 'Control' && !logOpen && !confirmingSkip) {
         setCtrlHeld(true)
         // 早送りをやめた時に文字送りが途中へ戻らないよう、全文を出したことにする。
         setShown(fullLength)
@@ -161,9 +227,10 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
   }, [advance, logOpen, confirmingSkip, fullLength])
 
   if (!line) return null
+  const textClass = `dlg__text${line.shout ? ' dlg__text--shout' : ''}`
   const onStage = Object.values(staged).filter(Boolean).length
   // 手札や READY を囲むときは、注目枠のすぐ上に会話を置く。
-  const focusBottom = focus && focus.top + focus.height > stageSize().height - 205
+  const focusBottom = focus && focus.top + focus.height > stageSize().height - 218
     ? stageSize().height - focus.top + 12 : undefined
   const focusCenterX = focus ? focus.left + focus.width / 2 : null
   // 画面の中央あたり（戦技・奥義のボタンや手札など）を注目させる時は、中央の立ち絵が重ならないよう左へよける。
@@ -257,7 +324,11 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
 
       <div className={`dlg__window dlg__window--${line.side}`} style={{ bottom: focusBottom }}>
         {name && <div className="dlg__name">{name}</div>}
-        <p className={`dlg__text${line.shout ? ' dlg__text--shout' : ''}`} data-testid="dialogue-text">{line.text.slice(0, visible)}</p>
+        <p ref={probe} aria-hidden="true" className={`${textClass} dlg__measure`}>{spans}</p>
+        <p className={textClass} data-testid="dialogue-text" data-tail={chars.slice(start + visible, start + fullLength).join('')}>
+          {chars.slice(start, start + visible).join('')}
+        </p>
+        {starts.length > 1 && <span className="dlg__page">{current + 1} / {starts.length}</span>}
         {!typing && !choices && <span className="dlg__next" aria-hidden="true">▼</span>}
       </div>
 
@@ -292,11 +363,13 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
             <span>LOG</span>
             <button type="button" className="dlg__btn" onClick={() => setLogOpen(false)}>閉じる ×</button>
           </div>
-          <ol className="dlg__log-list">
+          <ol ref={logList} className="dlg__log-list">
             {log.map((entry, i) => (
               <li key={i} className={`dlg__log-line dlg__log-line--${entry.side}`}>
                 <b>{entry.name}</b>
-                <span>{entry.text}</span>
+                <span>{i === log.length - 1 ? (
+                  <>{chars.slice(0, start).join('')}<mark ref={logHere} aria-current="true">{chars.slice(start, end).join('')}</mark>{chars.slice(end).join('')}</>
+                ) : entry.text}</span>
               </li>
             ))}
           </ol>

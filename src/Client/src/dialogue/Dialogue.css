@@ -184,9 +184,10 @@
   bottom: 20px;
   z-index: 3;
   width: min(1080px, 88%);
-  min-height: 150px;
+  height: 176px;
   transform: translateX(-50%);
-  padding: 30px 40px 22px;
+  --dlg-inset: 40px;
+  padding: 30px var(--dlg-inset) 22px;
   border: 2px solid #b98a4a;
   border-radius: 6px;
   background: linear-gradient(180deg, rgba(28, 18, 9, .94), rgba(14, 9, 5, .96));
@@ -212,10 +213,31 @@
   margin: 0;
   color: #f4ead8;
   font-size: 21px;
-  line-height: 1.7;
+  line-height: 36px;
   letter-spacing: 1px;
-  white-space: pre-line;
+  line-break: strict;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
   text-shadow: 0 1px 0 #000;
+}
+/* まだ読んでいない文字の幅を先に確保。行末の句読点で既出の文字が跳ねないようにする。 */
+.dlg__text::after { content: attr(data-tail); visibility: hidden; }
+.dlg .dlg__measure {
+  position: absolute;
+  inset: 30px var(--dlg-inset) auto;
+  height: 108px;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+  animation: none;
+}
+.dlg__page {
+  position: absolute;
+  right: 48px;
+  bottom: 9px;
+  font: 15px/20px var(--font-body);
+  color: #f4d495;
+  letter-spacing: 2px;
 }
 /* 叫ぶ行（line.shout）: ウインドウいっぱいの大きな桃色の文字で、弾んで出て少し揺れる（つかさの元気な登場など）。 */
 .dlg__text--shout {
@@ -231,7 +253,7 @@
     0 7px 0 #2a0618, 0 0 26px rgba(255, 120, 190, .8);
 }
 /* 登場の演出が終わってから弾ませる（演出中に始まると見えないので）。 */
-.dlg:not(.dlg--entrance) .dlg__text--shout {
+.dlg:not(.dlg--entrance) .dlg__text--shout:not(.dlg__measure) {
   animation: dlg-shout 420ms cubic-bezier(.2, 1.6, .4, 1) both, dlg-shout-shake 90ms steps(2, end) 420ms 5;
 }
 /* 送り待ちの印（クリック / キーで次へ）。 */
@@ -251,7 +273,7 @@
 /* ---- ログ ---- */
 .dlg__log {
   position: absolute;
-  inset: 60px 12% 190px;
+  inset: 60px 12% 220px;
   z-index: 6;
   display: flex;
   flex-direction: column;
@@ -270,6 +292,8 @@
   letter-spacing: 3px;
 }
 .dlg__log-list {
+  position: relative;
+  overscroll-behavior: contain;
   flex: 1;
   margin: 0;
   padding: 10px 18px;
@@ -284,6 +308,12 @@
   border-bottom: 1px dashed rgba(185, 138, 74, .25);
   color: #e8dcc6;
   font-size: 16px;
+}
+.dlg__log-line > span { white-space: pre-wrap; overflow-wrap: anywhere; }
+.dlg__log-line mark {
+  color: #ffe49c;
+  background: #9e5c2052;
+  box-shadow: 0 1px #d3994f;
 }
 .dlg__log-line b { color: #e0b56a; font-weight: normal; }
 .dlg__log-line--right b { color: #9fc3ff; }
@@ -324,7 +354,7 @@
 .dlg__choices {
   position: absolute;
   left: 50%;
-  bottom: 210px;
+  bottom: 224px;
   z-index: 5;
   display: flex;
   flex-direction: column;
