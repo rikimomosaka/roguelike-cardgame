@@ -131,37 +131,47 @@ function jewels() {
   return sheet
 }
 
-// 名前の右の固定2段。上は強化（上向きの二重山形）、下は刻印（紫の印章）。
+// 15px 四方の金具。上段は上向きの二重山形を持つ盾、下段は星を刻んだ八角印。
 function marks() {
-  const sheet = new Canvas(12, 20)
-  const icons = new Canvas(12, 20)
-  icons.sprite(0, 0, [
-    '............',
-    '.....hh.....',
-    '...hhmmhh...',
-    '.hhmmddmmhh.',
-    '.mmdd..ddmm.',
-    '.dd..hh..dd.',
-    '...hhmmhh...',
-    '.hhmmddmmhh.',
-    '.mddd..dddm.',
-    '............',
-  ], { h: '#c6fff2', m: '#42f1c0', d: '#13997e' })
-  icons.sprite(0, 10, [
-    '............',
-    '...hhhhhh...',
-    '..hmddddmh..',
-    '.hmd.hh.dmh.',
-    '.hmdhmmhdmh.',
-    '..mmdhhdmm..',
-    '...mmddmm...',
-    '..hm.mm.mh..',
-    '..md....dm..',
-    '............',
-  ], { h: '#ffdbff', m: '#da86ff', d: '#9340db' })
-  sheet.overlay(icons, ink)
+  const sheet = new Canvas(15, 30)
+  const metal = { k: ink, h: '#fff0ae', g: '#e7ae52', b: '#94501f' }
+  sheet.sprite(0, 0, [
+    '.kkkkkkkkkkkkk.',
+    'khhhhhhhgggggbk',
+    'kgdddddddddddbk',
+    'kgdttttwttttdbk',
+    'kgdttwwmwwttdbk',
+    'kgdtwwmmmwwtdbk',
+    'kgdmmitttimmdbk',
+    'kgdttttwttttdbk',
+    'kgdttwwmwwttdbk',
+    '.kgdwwmmmwwdbk.',
+    '.kgdmmitimmdbk.',
+    '..khgdddddbbk..',
+    '...kkgggbbkk...',
+    '.....kgbbk.....',
+    '......kkk......',
+  ], { ...metal, d: '#052622', t: '#0b4440', w: '#befff0', m: '#40f7bc', i: '#189c80' })
+  sheet.sprite(0, 15, [
+    '....kkkkkkk....',
+    '...khhhggggk...',
+    '..khdddddddgk..',
+    '.khdpppwpppdbk.',
+    'kgdpppwmwpppdbk',
+    'kgdppwmimwppdbk',
+    'kgdpwmipimwpdbk',
+    'kgwwmiwwwimwwbk',
+    'kgdpwmipimwpdbk',
+    'kgdppwmimwppdbk',
+    'kgdpppwmwpppdbk',
+    '.kgdpppwpppdbk.',
+    '..kgdddddddbk..',
+    '...kggbbbbbk...',
+    '....kkkkkkk....',
+  ], { ...metal, d: '#230f37', p: '#471963', w: '#ffe5ff', m: '#e291ff', i: '#a047ef' })
   return sheet
 }
+
 
 function save(key, canvas) {
   const out = 'art/source/cards/frames/' + key + '.png'

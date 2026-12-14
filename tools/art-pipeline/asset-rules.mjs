@@ -25,7 +25,7 @@ export const RULES = [
   { key: 'cards/frames/affiliations', mode: 'pixelize', w: 112, h: 157, colors: 48, fit: 'stretch' },
   // 下辺の宝石と説明欄の透かしは横5コマ、強化・刻印は縦2コマ。
   { key: 'cards/frames/rarity', mode: 'native', colors: 24,
-    files: { jewels: { w: 100, h: 10 }, sigils: { w: 100, h: 20 }, marks: { w: 12, h: 20 } } },
+    files: { jewels: { w: 100, h: 10 }, sigils: { w: 100, h: 20 }, marks: { w: 15, h: 30 } } },
   // 種類の枠とイラストの窓は tools/art-pipeline/gen-card-type-frames.mjs がコードで描く（原寸）。
   { key: 'cards/frames/types', mode: 'native', w: 112, h: 157, colors: 48 },
   { key: 'cards/frames/masks', mode: 'native', w: 112, h: 157, colors: 4 },

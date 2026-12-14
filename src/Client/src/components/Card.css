@@ -117,17 +117,26 @@
    live card text. Every raster layer uses the same 5:7 canvas as the card. */
 .card__affiliation-frame,
 .card__type-frame,
-.card__illust.card__illust {
+.card__illust.card__illust,
+.card__full-art,
+.card__legend-frame,
+.card__legend-sheen {
   position: absolute;
   inset: -1px;
   width: calc(100% + 2px);
   height: calc(100% + 2px);
   display: block;
-  object-fit: fill;
-  image-rendering: pixelated;
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
+}
+
+.card__affiliation-frame,
+.card__type-frame,
+.card__illust.card__illust,
+.card__legend-frame {
+  object-fit: fill;
+  image-rendering: pixelated;
 }
 
 .card__affiliation-frame {
@@ -488,21 +497,22 @@
 
 .card-upgrade, .card__engraving {
   display: inline-block;
-  width: 12px;
-  height: 10px;
+  vertical-align: middle;
+  width: 15px;
+  height: 15px;
   background: url('/assets/cards/frames/rarity/marks.png') no-repeat;
   image-rendering: pixelated;
   pointer-events: none;
 }
 .card__top > .card-upgrade, .card__engraving {
   position: absolute;
-  right: 7px;
-  top: 0;
+  right: 6px;
+  top: 2px;
 }
 .card__engraving {
   display: none;
-  top: 11px;
-  background-position-y: -10px;
+  top: 32px;
+  background-position-y: -15px;
 }
 /* CardDesc が刻印として表示中のキーワード・効果行だけに連動する。 */
 .card:has(.card-desc-keyword--enhanced, .card-desc-engraved) .card__engraving {
@@ -749,19 +759,6 @@ html[data-motion='off'] .card__art-content > .card-owner-art--entering > img { a
 /* ---------- レジェンダリー（全面の絵・外の縁だけの枠・光の演出。2026-12-05〜） ----------
    重ね順: 全面の絵 → 光と粒（AmbientScene）→ 文字の下の暗がり → 種類の枠（絵の窓）→ 外の縁の枠 → 光の走り → 文字。
    絵そのものは動かさない。動きは光・粒・縁を走る光だけ。 */
-.card__full-art,
-.card__legend-frame,
-.card__legend-sheen {
-  position: absolute;
-  inset: -1px;
-  width: calc(100% + 2px);
-  height: calc(100% + 2px);
-  display: block;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
 .card__full-art {
   z-index: 0;
   overflow: hidden;
@@ -793,8 +790,6 @@ html[data-motion='off'] .card__art-content > .card-owner-art--entering > img { a
 
 .card__legend-frame {
   z-index: 2;
-  object-fit: fill;
-  image-rendering: pixelated;
 }
 
 /* カードの上を斜めに走る光（数秒に一度）。 */
