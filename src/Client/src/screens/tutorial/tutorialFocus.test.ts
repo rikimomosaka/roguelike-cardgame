@@ -20,7 +20,7 @@ describe('チュートリアルの台本と操作待ち', () => {
     expect(segments).toHaveLength(20)
     expect(segments.every(segment => segment.wait !== null)).toBe(true)
     expect(segments[segments.length - 1].wait?.kind).toBe('ready')
-    expect(segments[0].rows.map(row => row.id)).toEqual(['1-1', '1-2', '1-3', '1-4', '1-5'])
+    expect(segments[0].rows.map(row => row.id)).toEqual(['1-1', '1-2a', '1-2b', '1-3', '1-4', '1-4a', '1-5'])
   })
 
   it('台本の注目はすべて画面の部品に結び付く', () => {

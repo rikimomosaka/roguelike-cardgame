@@ -75,8 +75,8 @@ test('the tutorial can be played from the first line to the end, including the p
       if (waitForBand(text)) {
         if (waitForBand(text)?.kind === 'potion') sawPotionStep = true
         await perform(page, text)
-        // 操作が通ると帯が消える（次の帯は、説明の会話をはさんでから出る）。
-        await expect(band).toBeHidden({ timeout: 15_000 })
+        // 最後の連続操作では会話を挟まず次の帯に切り替わる。
+        await expect(band.filter({ hasText: text })).toBeHidden({ timeout: 15_000 })
         done.push(text)
       }
     } else if (await advance.isVisible()) {

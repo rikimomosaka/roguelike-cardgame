@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useAudio } from '../audio'
+import { selectSe } from '../audio/audioManifest'
 import { setBattleRunSlot } from '../api/client'
 import { finishTutorial, startTutorial } from '../api/tutorial'
 import type { BattleStateDto, RunSnapshotDto } from '../api/types'
@@ -37,7 +39,7 @@ import './TutorialBattleScreen.css'
 /** 反応の台詞を帯に出しておく時間（ms）。 */
 const REACTION_MS = 2600
 /** 始めた時、背景が暗がりから浮かび上がってからつかさが登場するまで（ms。CSS の tutorial-backdrop-in と合わせる）。 */
-const BACKDROP_FADE_MS = 1100
+const BACKDROP_FADE_MS = 520
 /** 戦闘画面の上に開く一覧などのウインドウ（会話の層は除く）。開いている間は帯と注目表示を隠す。 */
 const LIST_WINDOW_SELECTOR = '[role="dialog"]:not(.dlg), .tutorial-battle .battle-replay'
 const sleep = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms))
@@ -71,6 +73,7 @@ class TutorialAborted extends Error {}
 
 export function TutorialBattleScreen({ accountId, onExit }: Props) {
   const dialogue = useDialogue()
+  const { playSe } = useAudio()
   const [snapshot, setSnapshot] = useState<RunSnapshotDto | null>(null)
   const [guide, setGuide] = useState<{ rewards: boolean; next: () => void } | null>(null)
   const [reviewRows, setReviewRows] = useState<TutorialRow[] | null>(null)
@@ -241,6 +244,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
   useEffect(() => {
     let cancelled = false
     const showGuide = (rewards: boolean) => new Promise<void>(resolve => {
+      if (rewards) void playSe(selectSe('reward', 'tutorial-reward'))
       setGuide({ rewards, next: () => { setGuide(null); resolve() } })
     })
     const run = async () => {
@@ -255,6 +259,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       // 背景が暗がりから浮かび上がるのを待ってから、つかさが光と一緒に登場する。
       await sleep(BACKDROP_FADE_MS)
       if (cancelled) return
+      void playSe(selectSe('gauge', 'tutorial-entrance'))
       await talk(tutorialRows('0-1', '0-3'), { entrance: true })
       if (cancelled) return
       await showGuide(false)
@@ -273,7 +278,9 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       setInputBlocked(false)
       for (const segment of tutorialSegments('1-1', '3-7')) {
         if (cancelled) return
-        await talk(segment.rows)
+        // 奥義の後は同じ操作待ち・演出完了通知を使い、会話を開かずに次を案内する。
+        const lines = segment.rows.filter(row => !row.reviewOnly)
+        if (lines.length) await talk(lines)
         if (!segment.wait || !segment.band) continue
         const last = segment.rows[segment.rows.length - 1]
         setReviewRows(segment.rows)
@@ -293,7 +300,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       setBattleShown(false)
       await showGuide(true)
       if (cancelled) return
-      await talk(tutorialRows('4-3', '4-5'))
+      await talk(tutorialRows('4-4', '4-5'))
       await exit(true)
     }
     run().catch(e => {
@@ -322,7 +329,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
   }
 
   return (
-    <div className="tutorial-battle">
+    <div className="tutorial-battle" data-finale={reviewRows?.[0]?.reviewOnly || undefined}>
       {snapshot && battleShown ? (
         <CardArtHeroProvider heroId={snapshot.run.characterId}>
           <BattleScreen

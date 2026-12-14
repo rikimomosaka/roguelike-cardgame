@@ -12,7 +12,7 @@
   background: url('/assets/backgrounds/battle/battle_forest.png') center / cover no-repeat;
   image-rendering: pixelated;
   /* 始めた時は暗がりから浮かび上がる（少し寄った所から引いていく）。 */
-  animation: tutorial-backdrop-in 1000ms ease-out both;
+  animation: tutorial-backdrop-in 520ms ease-out both;
 }
 @keyframes tutorial-backdrop-in {
   from { opacity: 0; filter: brightness(.3); transform: scale(1.06); }
@@ -182,6 +182,68 @@
 }
 .lesson__rewards { padding: 18px 24px; }
 .lesson__rewards p { text-align: left; }
+/* 金の台座に水晶をはめる。文字やボタン自体の位置は動かさない。 */
+.lesson__frame > h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  letter-spacing: .08em;
+  text-shadow: 0 2px 2px #170803;
+}
+.lesson__frame > h1::before, .lesson__frame > h1::after {
+  content: '';
+  width: 102px;
+  height: 24px;
+  background:
+    conic-gradient(from 45deg at 90px 12px, #ab5921, #fff5bd, #bf792e, #fff9cc, #ab5921);
+  clip-path: polygon(0 50%, 78% 44%, 88% 0, 100% 50%, 88% 100%, 78% 56%);
+}
+.lesson__frame > h1::after { scale: -1 1; }
+.lesson__frame > header span[aria-current] { text-shadow: 0 0 10px #f0a543a8; }
+.lesson__heroes button[aria-pressed="true"] small::before { content: '◆ '; }
+.lesson__heroes button[aria-pressed="true"] small { color: #fff7bf; }
+.lesson__heroes button, .lesson__tiles button { position: relative; }
+.lesson__heroes button[aria-pressed="true"]::after,
+.lesson__tiles button[aria-pressed="true"]::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid #ffdf82;
+  pointer-events: none;
+}
+.app-stage:has(.tutorial-battle[data-finale]) .dlg-band:not(.dlg-band--shout) .dlg-band__inner {
+  color: #fff3b5;
+  border-block: 2px double #e8b64e;
+  background: linear-gradient(90deg, transparent, #542409f5 16%, #2d1206f5 50%, #542409f5 84%, transparent);
+}
+@keyframes lesson-gem {
+  from { opacity: .25; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes lesson-rim {
+  from { transform: scale(.94); opacity: .3; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes lesson-chime {
+  from { box-shadow: inset 0 0 24px #ffdc75aa, 0 0 13px #ffdc75aa; }
+  to { box-shadow: inset 0 0 4px #ffdc7500, 0 0 0 #ffdc7500; }
+}
+html[data-motion="full"] .lesson__frame > h1::before,
+html[data-motion="full"] .lesson__frame > h1::after {
+  animation: lesson-gem 320ms ease-out both;
+}
+/* 「水晶と鼓動」の move の2音目、reward の上昇音、confirm の2打目に合わせる。 */
+html[data-motion="full"] .lesson[data-step="3"] h1::after { animation-delay: 65ms; }
+html[data-motion="full"] .lesson[data-step="5"] h1::before { animation-duration: 170ms; animation-delay: 44ms; }
+html[data-motion="full"] .lesson[data-step="5"] h1::after { animation-duration: 170ms; animation-delay: 74ms; }
+html[data-motion="full"] .lesson__heroes button[aria-pressed="true"]::after,
+html[data-motion="full"] .lesson__tiles button[aria-pressed="true"]::after {
+  animation: lesson-rim 150ms ease-out both;
+}
+html[data-motion="full"][data-flash="on"] .lesson__heroes button[aria-pressed="true"]:has(small)::after {
+  animation: lesson-rim 150ms ease-out both, lesson-chime 380ms ease-out 33ms;
+}
 .lesson-review {
   position: absolute;
   top: 134px;

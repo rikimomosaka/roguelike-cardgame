@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useAudio } from '../../audio'
+import { selectSe } from '../../audio/audioManifest'
 import { mapIcon } from '../../presentation/assets'
 import { resolveCharacterPortrait } from '../../presentation/playableCharacterVisuals'
 import { SummonCardIcon } from '../../components/SummonCardIcon'
@@ -27,6 +29,7 @@ const tiles = [
 type Props = { rewards: boolean; onContinue: () => void; onExit: () => void }
 
 export function TutorialGuide({ rewards, onContinue, onExit }: Props) {
+  const { playSe } = useAudio()
   const [map, setMap] = useState(false)
   const [hero, setHero] = useState<number | null>(null)
   const chosen = hero === null ? null : strikers[hero]
@@ -36,8 +39,8 @@ export function TutorialGuide({ rewards, onContinue, onExit }: Props) {
   const title = rewards ? '戦闘後の報酬' : map ? 'マップの読み方' : 'ストライカーを選ぼう'
   const step = rewards ? 5 : map ? 3 : 2
   return (
-    <section className="lesson" aria-label="冒険の手引き">
-      <div className="lesson__frame">
+    <section className="lesson" data-step={step} aria-label="冒険の手引き">
+      <div key={step} className="lesson__frame">
         <header>
           {['目的', 'キャラクター選択', 'マップ', '戦闘', '報酬'].map((label, i) =>
             <span key={label} aria-current={step === i + 1 ? 'step' : undefined}>{label}</span>)}
@@ -61,7 +64,12 @@ export function TutorialGuide({ rewards, onContinue, onExit }: Props) {
             <p>本番では「キャラクター選択」で「ストライカー」を選び、「このキャラクターで開始」で決定するよ。</p>
             <div className="lesson__heroes">
               {strikers.map(([id, name], i) => (
-                <button key={id} type="button" aria-pressed={hero === i} onClick={() => setHero(i)}>
+                <button key={id} type="button" aria-pressed={hero === i}
+                  data-audio-ui={id === 'tutorial_tsukasa' ? 'off' : undefined}
+                  onClick={() => {
+                    if (id === 'tutorial_tsukasa' && hero !== i) void playSe(selectSe('uiConfirm', id))
+                    setHero(i)
+                  }}>
                   <img src={resolveCharacterPortrait(id)} alt="" />{name}
                   {id === 'tutorial_tsukasa' && <small>今回の練習用</small>}
                 </button>
@@ -86,7 +94,12 @@ export function TutorialGuide({ rewards, onContinue, onExit }: Props) {
               {!rewards && (map
                 ? <button type="button" onClick={() => setMap(false)}>選び直す</button>
                 : <button type="button" disabled={!ready} onClick={onContinue}>戦闘までスキップ</button>)}
-              <button type="button" className="lesson__next" disabled={!ready} onClick={rewards || map ? onContinue : () => setMap(true)}>
+              <button type="button" className="lesson__next" disabled={!ready}
+                data-audio-ui={rewards || map ? undefined : 'off'}
+                onClick={rewards || map ? onContinue : () => {
+                  void playSe(selectSe('move', 'tutorial-map'))
+                  setMap(true)
+                }}>
                 {rewards ? '練習を終える' : map ? '戦闘へ' : 'マップへ'}
               </button>
             </>
