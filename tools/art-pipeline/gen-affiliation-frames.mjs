@@ -110,7 +110,7 @@ function jewels() {
     ['#c0d4ef', '#99efff', '#258dff', '#17357c', [1, 3, 5, 7, 5, 3, 1]],
     ['#f6ba40', '#ffb5ff', '#c045ff', '#641590', [2, 6, 5, 7, 5, 3, 2, 1]],
     ['#9af4ff', '#fff9aa', '#ffb12f', '#c45410', [1, 3, 7, 6, 5, 6, 3, 1]],
-    ['#47c9ae', '#bdfff4', '#20ae91', '#134449', [4, 5, 5, 5, 5, 4]],
+    ['#45484f', '#bdfff4', '#20ae91', '#134449', [4, 5, 5, 5, 5, 4]],
   ]
   stones.forEach(([rim, light, face, dark, widths], i) => {
     const gem = new Canvas(20, 10)

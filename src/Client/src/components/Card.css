@@ -580,7 +580,7 @@
   --card-stone: -60px;
 }
 .card--rarity-t {
-  --card-metal: linear-gradient(145deg, #a3ffcd, #07975e 24%, #46fba0 48%, #047549 73%, #58ffc1);
+  --card-metal: linear-gradient(145deg, #646871, #212329 17%, #53575f 30%, #17191e 39%, #45484f 51%, #72767d 54%, #292b31 61%, #181a20 74%, #5d616a 89%, #24262b);
   --card-stone: -80px;
 }
 /* カース・敵の枠は地金が透過していないため、金具のみを別に着色する。 */
@@ -595,7 +595,7 @@
 }
 .card--rarity-t:is(.card--pool-curse, .card--pool-enemy) .card__cost-base {
   border-radius: 50%;
-  outline: 1.5px solid #1ad588;
+  outline: 1.5px solid #50545c;
   outline-offset: -4px;
 }
 .card:not(.card--pool-curse, .card--pool-enemy) .card__affiliation-frame {
