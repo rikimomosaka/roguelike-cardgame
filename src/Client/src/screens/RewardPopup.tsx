@@ -27,6 +27,8 @@ type Props = {
     revealed: boolean
     onPicker: () => void
     onReveal: () => void
+    onPass: () => void
+    canFinish: boolean
   }
   roomRun?: boolean
   potions: string[]
@@ -107,10 +109,6 @@ export function RewardPopup(p: Props) {
     window.addEventListener('mousemove', onMove)
     return () => window.removeEventListener('mousemove', onMove)
   }, [summonTipArmed, summonRevealOpen])
-  const closeSummonReveal = () => {
-    setSummonRevealOpen(false)
-    setSummonTipArmed(false)
-  }
   const summonTooltipContent = useMemo<TooltipContent | null>(
     () => {
       if (!summonCardId || !summonKnown || !summonTipArmed) return null
@@ -125,6 +123,12 @@ export function RewardPopup(p: Props) {
     [summonCardId, summonKnown, summonTipArmed, cardCatalog],
   )
   const summonTip = useTooltipTarget(summonTooltipContent)
+  function openSummonReveal() {
+    // 行が消えると mouseleave / blur が届かない。開く前に消し、戻って行を離れるまで再表示しない。
+    summonTip.onMouseLeave()
+    setSummonTipArmed(false)
+    setSummonRevealOpen(true)
+  }
 
   async function runAction(key: string, action: () => void | Promise<void>): Promise<boolean> {
     if (pending !== null) return false
@@ -164,10 +168,13 @@ export function RewardPopup(p: Props) {
         onTake={() => {
           if (!p.onClaimSummonCard) return
           void runAction('summon', p.onClaimSummonCard).then(succeeded => {
-            if (succeeded) closeSummonReveal()
+            if (succeeded) setSummonRevealOpen(false)
           })
         }}
-        onClose={closeSummonReveal}
+        onClose={() => {
+          setSummonRevealOpen(false)
+          p.tutorial?.onPass()
+        }}
         rng={p.summonRevealRng}
       />
     )
@@ -280,6 +287,7 @@ export function RewardPopup(p: Props) {
       ) : (
         <>
           <Button
+            data-lesson-next={p.tutorial?.canFinish || undefined}
             onClick={() => void runAction('proceed', p.onProceed)}
             disabled={pending !== null}
           >
@@ -373,7 +381,7 @@ export function RewardPopup(p: Props) {
               className="rw-tile"
               aria-label={summonClaimed ? undefined : 'サモンカードを表示'}
               disabled={summonClaimed || locked('summon') || pending !== null || p.onClaimSummonCard === undefined}
-              onClick={() => setSummonRevealOpen(true)}
+              onClick={openSummonReveal}
               {...summonTip}
             >
               <span className="rw-tile__icon" aria-hidden="true">

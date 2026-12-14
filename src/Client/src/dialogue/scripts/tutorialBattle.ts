@@ -23,10 +23,10 @@ export type TutorialRow = {
 
 export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
   { id: "0-1", focus: null, expression: "normal", text: "つかさだよ～！", band: null, shout: true },
-  { id: "0-2", focus: null, expression: "normal", text: "案内人の歌言つかさです！ 一緒に冒険しよう！", band: null },
-  { id: "0-3", focus: null, expression: "smile", text: "目指すは最終層のボスを倒すこと！\nマップを進み、戦闘の報酬でデッキを育てよう。", band: null },
-  { id: "0-4", focus: null, expression: "wink", text: "わたしを選んでくれてありがとう！\nさあ、ホブゴブリンと勝負だよ！", band: null },
-  { id: "1-1", focus: "敵の行動予告", expression: "gentle", text: "ホブゴブリンの頭上に注目！ 今のターンの行動予告だよ。\n剣はアタック予定値、盾はブロック予定値。今回は６アタックと３ブロック！", band: null },
+  { id: "0-2", focus: null, expression: "normal", text: "The Karmic Summonerの世界へようこそ！\n「かるさも」案内人の歌言つかさです！", band: null },
+  { id: "0-3", focus: null, expression: "smile", text: "このゲームのクリア条件はボスを倒して戻ってくること！\nマップを進み、報酬やイベントでデッキを育てよう！", band: null },
+  { id: "0-4", focus: null, expression: "wink", text: "さぁ、いよいよバトルスタート！\n強敵、ホブゴブリンと勝負だよ～！", band: null },
+  { id: "1-1", focus: "敵の行動予告", expression: "gentle", text: "敵の頭上に注目！このターンの行動予告だよ。\n剣はアタック、縦はブロックの予定値！今回は６アタック＆３ブロックだね！", band: null },
   { id: "1-2a", focus: "敵", expression: "normal", text: "わたしにも敵にも、HP、手札、エナジー、攻撃力、守備力があるよ。\nキャラクターにカーソルを合わせると、能力値や手札の枚数を確認できるの。", band: null },
   { id: "1-2b", focus: "敵の行動ボタン", expression: "gentle", text: "操作の番に、敵の「行動」から「再生」を押してみて。\n今のターンの予定をカードごとに見られるよ。右上の「×」で戻ろう。", band: null },
   { id: "1-3", focus: "自分の HP", expression: "normal", text: "これがわたしのHP。０になったらゲームオーバー！\n戦闘が終わっても、基本的にHPは回復しないよ。", band: null },
@@ -67,7 +67,7 @@ export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
   { id: "3-6", focus: "手札の重い一撃", expression: "smile", text: "最後はコスト２の「重い一撃」で３コンボ！", band: "元のコスト２　「重い一撃」で３コンボ！", reviewOnly: true },
   { id: "3-7", focus: "READY ボタン", expression: "wink", text: "準備完了！ 「READY」で予約したアタックを決めよう！", band: "３コンボ達成！　「READY」で決めよう", reviewOnly: true },
   { id: "4-1", focus: null, expression: "smile", text: "やったー！ ３コンボで大勝利！", band: null },
-  { id: "4-2a", focus: null, expression: "smile", text: "さあ、戦闘後のお楽しみ！ 報酬を見てみよう。\n倒した敵ごとに抽選して、当選した中から最大１枚のサモンカードが落ちるよ。使うと味方として召喚できるんだ！", band: null },
+  { id: "4-2a", focus: null, expression: "smile", text: "さあ、戦闘後のお楽しみ！報酬を見てみよ～！\nゴールドやポーション、カード報酬が獲得できるよ！\n運が良ければ倒した敵がサモンカードとしてドロップすることも！", band: null },
   { id: "4-4", focus: null, expression: "gentle", text: "これで冒険の準備はばっちり！\nまた練習したくなったら、メインメニューの「チュートリアル」で呼んでね。", band: null },
   { id: "4-5", focus: null, expression: "normal", text: "それじゃあ、いってらっしゃい！", band: null },
 ]

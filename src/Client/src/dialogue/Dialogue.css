@@ -80,9 +80,9 @@
 .dlg__actor img.is-hd { image-rendering: auto; }
 /* 左: プレイヤー側の向き（右向き）のまま。画面の左寄りに立ち、相手の方を向く。 */
 .dlg__actor--left { left: 2%; }
-/* 右: 左右反転して相手（左）の方を向く。反転に耐えないキャラは差分の絵を使う。 */
+/* 右: 左右反転して相手（左）の方を向く。髪飾りが左右非対称のつかさは原画の向きを保つ。 */
 .dlg__actor--right { right: 2%; }
-.dlg__actor--right img { transform: scaleX(-1); }
+.dlg__actor--right:not([data-actor="tsukasa"]) img { transform: scaleX(-1); }
 /* 中央: チュートリアルなど、こちらを向く描きおろし。 */
 .dlg__actor--center {
   left: 50%;

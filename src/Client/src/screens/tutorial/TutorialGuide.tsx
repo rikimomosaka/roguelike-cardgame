@@ -35,8 +35,10 @@ type Props = {
   onExit: () => void
 }
 
-type Explain = (text: string, expression?: string) => void
-const pick = '「ストライカー」の「歌言つかさ」を選んでね。\n初期デッキも見られるよ。「このキャラクターで開始」で出発しよう！'
+type Speech = string | string[]
+type Explain = (text: Speech, expression?: string, side?: 'left' | 'right') => void
+const pick = '今回はクラス「ストライカー」のわたし「歌言つかさ」を選んでね！\n選んだら、「このキャラクターで開始」を選んでしゅっぱーつ！'
+const closeHint = '「閉じる」でマップに戻ろう！'
 
 export function TutorialGuide(props: Props) {
   const { snapshot, rewards, onContinue, onExit } = props
@@ -44,19 +46,28 @@ export function TutorialGuide(props: Props) {
   const [map, setMap] = useState(false)
   const { play, playing } = useDialogue()
   const started = useRef(false)
-  const explain = useCallback((text: string, expression = 'smile', side: 'left' | 'right' = 'left', confirm = false) => {
+  const explain = useCallback((speech: Speech, expression = 'smile', side: 'left' | 'right' = 'left', confirm = false) => {
     void play({
       id: 'tutorial-guide', cast: { [side]: TSUKASA }, skipConfirm: TUTORIAL_SKIP_CONFIRM,
-      lines: [{ side, text, expression, choices: confirm
-        ? [{ id: 'stay', label: '続ける' }, { id: 'exit', label: '終了する' }] : undefined }],
+      lines: (typeof speech === 'string' ? [speech] : speech).map(text => ({
+        side, text, expression, choices: confirm
+          ? [{ id: 'stay', label: '続ける' }, { id: 'exit', label: '終了する' }] : undefined,
+      })),
     }).then(result => { if (result.status === 'skipped' || result.choice === 'exit') onExit() })
   }, [play, onExit])
   // 初回描画前に会話を開く。StrictMode での二重再生を防ぐ。
   useLayoutEffect(() => {
     if (started.current) return
     started.current = true
-    if (rewards) explain('上から順に受け取ってみよう。まずはゴールドを押してね。\n練習で入手したものは保存されないよ。')
-    else explain(pick, 'wink', 'right')
+    if (rewards) explain([
+      '運がいいことに、今回は報酬にサモンカードもあるね～！',
+      '上から順に受け取ってみよう。まずはゴールドを押してね。\n練習で入手したものは保存されないよ。',
+    ])
+    else explain([
+      'まずは冒険を始める前にキャラピックだよ！',
+      '４種類のクラスに色んなキャラクターがいるよ！\nステータスや得意なこともそれぞれぜんぜん違うんだ～！\nこの画面から初期デッキのリストを見ることもできるよ！',
+      pick,
+    ], 'wink', 'right')
   }, [rewards, explain])
 
   const askExit = () => explain(TUTORIAL_SKIP_CONFIRM + '\n練習の結果は保存されないよ。', 'gentle', 'left', true)
@@ -76,7 +87,10 @@ export function TutorialGuide(props: Props) {
           onStart: () => {
             void playSe(selectSe('move', 'tutorial-map'))
             setMap(true)
-            explain('右の凡例を押すと、マスを解説するよ。\nまずは現在地の「開始」を押して、レリックを選ぼう。')
+            explain([
+              'これが地図、マップだよ！\nどういうルートでクリアを目指すか計画しようね！\nマップはゲーム中いつでも確認できるよ～！',
+              '右の凡例を選んだら、説明が見られるよ！\n見終わったら、最初のマスを選んで、最初のレリックをゲットだよ～！',
+            ])
           },
         }} />
       )}
@@ -130,7 +144,7 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
   const viewport = useMapViewport(snap)
   const isEntry = (node: MapNodeDto) => !relicId && node.id === start.id
   const canMove = (node: MapNodeDto) => !rewards && !!relicId && node.id === elite
-  const canReopen = (node: MapNodeDto) => rewards && !open && node.id === current
+  const canReopen = (node: MapNodeDto) => rewards && !!next && !open && node.id === current
 
   function visit(node: MapNodeDto) {
     if (travel || choosing || open) return
@@ -186,12 +200,18 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
                 setSelected(kind)
                 explain(`「${nodeLabelFor(kind, null)}」のマスだよ。\n${tiles[kind]}`, 'gentle')
               } }} />
-            {!open && !choosing && <div className="lesson-map__actions">
-              {rewards
-                ? <Button disabled={!canFinish} onClick={onContinue}>練習を終える</Button>
-                : <Button variant="secondary" onClick={onBack}>選び直す</Button>}
-              <Button variant="secondary" onClick={onExit}>終了</Button>
-            </div>}
+            {!open && !choosing && (
+              <div className="lesson-map__actions">
+                {rewards && canFinish ? (
+                  <Button data-lesson-next onClick={onContinue}>練習を終える</Button>
+                ) : (
+                  <>
+                    {!rewards && <Button variant="secondary" onClick={onBack}>選び直す</Button>}
+                    <Button variant="secondary" onClick={onExit}>終了</Button>
+                  </>
+                )}
+              </div>
+            )}
           </div>
           {choosing && <ActStartRelicScreen choices={relics}
             tutorial={{ target: lens, onOther: () => explain(relicHint, 'trouble') }}
@@ -204,11 +224,15 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
               void playSe(selectSe('reward', id))
             }} onClose={() => setChoosing(false)} />}
           {open && <RewardPopup reward={reward} potions={potions} potionSlotCount={run.potionSlotCount}
-            tutorial={{ next, revealed: known,
+            tutorial={{ next, revealed: known, canFinish,
+              onPass: () => explain(`「見送る」を押しても、移動前なら同じ結果を見られるよ。\n${closeHint}`),
               onPicker: () => explain('「賢者のレンズ」で候補が４枚に増えたよ。\n好きな１枚をデッキに加えよう。'),
               onReveal: () => {
                 setKnown(true)
-                explain('「入手する」でデッキに加えよう！\n「見送る」を押しても、移動前なら同じ結果を見られるよ。', 'wink')
+                explain([
+                  '「入手する」「見送る」のどちらかを選ぼう！\n入手したらデッキに入って、バトル中に味方として召喚できるようになるんだ～！',
+                  '注意点として、召喚したキャラクターの体力が０になるとカードは消えちゃうから気を付けてねっ。\nそれとゲームクリア時にデッキに入っていたサモンカードはコレクションとして持ち帰れるんだよ～！',
+                ], 'wink', 'right')
               },
             }}
             onClaimGold={() => claim({ goldClaimed: true }, 'tutorial-gold',
@@ -225,7 +249,7 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
               : '表示できないときは「閉じる」で戻ろう。')}
             onSkipCard={async () => setReward(previous => ({ ...previous, cardStatus: 'Skipped' }))}
             onClaimSummonCard={available
-              ? () => takeCard(example.summonCardId, '「閉じる」でマップに戻ろう！')
+              ? () => takeCard(example.summonCardId, closeHint)
               : undefined}
             onProceed={closeReward} />}
         </main>
