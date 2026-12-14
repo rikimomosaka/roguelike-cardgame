@@ -565,22 +565,61 @@
 /* card__desc 内の CardDesc 系 span は色を保つが、text-shadow は親から継承される
    ので各色の数字/keyword 等も黒フチが乗る。 */
 
-/* 右の名前余白 22px に収める。手札の外周・選択・コンボ演出とは別の静止画。 */
-.card:not(.is-locked) .card__top::after {
+/* 枠・台座に抜いた地金を共通の色で満たす。下辺の石は本文 (z=3) より後ろ。 */
+.card--rarity-c { --card-metal: linear-gradient(145deg, #ffcea1, #ad5028 28%, #ffb076 53%, #8c361c 75%, #f59a64); }
+.card--rarity-r {
+  --card-metal: linear-gradient(145deg, #fff, #7f92ad 28%, #eefaff 53%, #64728c 75%, #d8ecff);
+  --card-stone: -20px;
+}
+.card--rarity-e {
+  --card-metal: linear-gradient(145deg, #fff5b9, #c88913 28%, #ffe982 53%, #ac6510 75%, #ffd75a);
+  --card-stone: -40px;
+}
+.card--rarity-l {
+  --card-metal: linear-gradient(135deg, #ff7895, #ffae68, #ffe780, #81efaa, #62e2ff, #859aff, #df92ff);
+  --card-stone: -60px;
+}
+.card--rarity-t {
+  --card-metal: linear-gradient(145deg, #b7ffea, #199781, #72efd2);
+  --card-stone: -80px;
+}
+.card:not(.card--pool-curse, .card--pool-enemy) .card__affiliation-frame {
+  background: var(--card-metal);
+  border-radius: 7px;
+}
+.card:not(.card--pool-curse, .card--pool-enemy) .card__cost-base {
+  background: var(--card-metal);
+  border-radius: 50%;
+}
+.card--pool-striker { --card-sigil: 0; }
+.card--pool-guardian { --card-sigil: -40px; }
+.card--pool-tactician { --card-sigil: -80px; }
+.card--pool-enhancer { --card-sigil: -120px; }
+.card--pool-universal { --card-sigil: -160px; }
+.card:not(.card--pool-curse, .card--pool-enemy) .card__desc::before {
   content: '';
   position: absolute;
-  top: 2px;
-  right: 4px;
-  width: 16px;
-  height: 18px;
-  background: url('/assets/cards/frames/rarity/jewels.png') var(--card-jewel-x, 0px) 0 no-repeat;
+  z-index: -1;
+  top: 4px;
+  left: calc(50% - 22px);
+  width: 40px;
+  height: 40px;
+  background: url('/assets/cards/frames/rarity/sigils.png') var(--card-sigil) 0 / 200px 40px no-repeat;
+  opacity: 0.16;
   image-rendering: pixelated;
   pointer-events: none;
 }
-.card--rarity-r { --card-jewel-x: -16px; }
-.card--rarity-e { --card-jewel-x: -32px; }
-.card--rarity-l { --card-jewel-x: -48px; }
-.card--rarity-t { --card-jewel-x: -64px; }
+.card__jewel {
+  position: absolute;
+  z-index: 2;
+  bottom: -1px;
+  left: calc(50% - 10px);
+  width: 20px;
+  height: 10px;
+  background: url('/assets/cards/frames/rarity/jewels.png') var(--card-stone, 0px) 0 no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
 
 /* ---------- Rarity ---------- */
 .card--rarity-c .card__name   { color: var(--rarity-c); }

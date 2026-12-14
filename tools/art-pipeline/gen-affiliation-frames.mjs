@@ -1,169 +1,132 @@
 #!/usr/bin/env node
 // node tools/art-pipeline/gen-affiliation-frames.mjs
 // node tools/art-pipeline/build-assets.mjs cards/frames/affiliations cards/frames/costs cards/frames/rarity
-// 原寸の七宝と真鍮。文字、絵、種類枠、選択時の光はすべて別レイヤー。
+// クラス色は七宝、地金は透過部分に CSS で描く。文字、絵、種類枠、選択時の光はすべて別レイヤー。
 import fs from 'node:fs'
 import { Canvas } from './lib/draw.mjs'
 import { blit, writePng } from './png.mjs'
+import { classes, corners } from './lib/card-enamels.mjs'
 
-const ink = '#130a09', shade = '#512710', bronze = '#925123'
-const gold = '#db9541', light = '#ffcf77', glint = '#fff1af'
-const classes = {
-  // 下地、陰、地色、明部、反射光。両肩に対の彫金を施す。
-  striker: {
-    enamel: ['#2a0d0d', '#591013', '#a0221a', '#ed4c29', '#ffab64'],
-    motif: [
-      '..........g', '........gl.', '......glr..', '....glrr...', '..glrrd..g.',
-      '.lrrd..gl..', '.rr..glr...', '.d.glrd....', '..lrd......', '..rd.......', '..d........',
-    ],
-  },
-  guardian: {
-    enamel: ['#0b1c28', '#113952', '#126187', '#26adcd', '#9ef7fd'],
-    motif: [
-      '.ll..gg..gg', '.grgggggggg', '.grrrrrrrrg', '.grddddddrg', '.grdllllrdg',
-      '.grdrrrrrdg', '.grddrrddg.', '..grddddg..', '...ggrrg...', '.....gg....',
-    ],
-  },
-  tactician: {
-    enamel: ['#192008', '#33430c', '#607416', '#acce36', '#edff94'],
-    motif: [
-      '.....l.....', '....lrg....', '...lrdgg...', '..lrd..gg..', '.lrd.ll.gg.',
-      'lrd.lrrg.gg', '.gg.rrd.gd.', '..gg.d.gd..', '...gg.gd...', '....ggd....', '.....d.....',
-    ],
-  },
-  enhancer: {
-    enamel: ['#210f2c', '#422054', '#743394', '#bc6ce8', '#f6bcff'],
-    motif: [
-      '.....l.....', '..l.lrl.l..', '.lrlrrrlrl.', '.grlrrrlrg.', '..grrlrrg..',
-      '...glrlg...', '.glrrdrrlg.', '.rd.ggg.dr.', '....grg....', '.....g.....',
-    ],
-  },
-  universal: {
-    enamel: ['#241b17', '#514034', '#927c5a', '#d7c393', '#fff6d8'],
-    motif: [
-      '....lll....', '..glrrrlg..', '.grrdddrrg.', '.grd.l.drg.', 'grd.lrl.drg',
-      'grdlrrrldrg', 'grd.lrl.drg', '.grd.l.drg.', '.grrdddrrg.', '..ggrrrgg..', '....ggg....',
-    ],
-  },
+const ink = '#130a09', metal = '#000000'
+
+// 地金だけを抜く。四隅の外側は描画側の丸みに合わせて落とす。
+function punch(c) {
+  const { data } = c.img
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i] === 0 && data[i + 1] === 0 && data[i + 2] === 0) data[i + 3] = 0
+  }
+  return c
 }
 
-function frame({ enamel: [base, deep, mid, bright, shine], motif }) {
+function frame(spec) {
   const c = new Canvas(112, 157)
-  // 面取りした外周。名前は y5–26、説明は y101–150 に暗い地を確保。
+  const [base, deep, mid, bright, shine] = spec.enamel
+  const rim = [ink, metal, metal, ink, mid, deep]
   for (let y = 0; y < 157; y++) for (let x = 0; x < 112; x++) {
     const u = Math.min(x, 111 - x), v = Math.min(y, 156 - y)
-    const edge = Math.min(u, v, Math.floor((u + v - 6) / 1.5))
-    if (edge < 0) continue
-    const lit = (x === u && u <= v) || (y === v && v < u)
-    const rim = [ink, lit ? light : bronze, lit ? bronze : shade, ink, mid, deep, base]
-    let color = rim[edge] ?? base
-    if (edge > 5 && y >= 27 && y < 101) {
-      // 絵の窓の外だけに残る菱形の地紋。
-      color = (x + y) % 12 === 0 || (111 - x + y) % 12 === 0 ? deep : base
-    }
-    if (u >= 6 && y >= 101 && y <= 150) {
-      color = y === 101 || u === 6 ? ink : y < 104 ? '#1c0e0a' : '#24150f'
-    }
-    c.set(x, y, color)
+    const edge = Math.min(u, v, Math.max(0, u + v - 5))
+    c.set(x, y, rim[edge] ?? (y > 100 ? '#24150f' : base))
   }
+  c.rect(5, 27, 106, 29, ink)
+  c.rect(5, 28, 106, 28, metal)
+  c.rect(5, 99, 106, 100, metal)
+  c.rect(6, 101, 105, 101, ink)
+  c.rect(6, 151, 105, 151, metal)
 
   for (const flip of [false, true]) {
     const X = x => flip ? 111 - x : x
     const bar = (a, b, y, color) => c.line(X(a), y, X(b), y, color)
-    const pin = (x, y, color) => c.set(X(x), y, color)
-    // 肩から名板の上下に向けて細くなる金の段差。
-    for (const [y, a, b, color] of [
-      [2, 10, 26, light], [3, 9, 21, gold], [4, 8, 17, bronze],
-      [5, 7, 14, shade], [25, 7, 20, mid], [26, 9, 24, bright],
-      [27, 6, 55, shade], [28, 5, 55, gold], [29, 7, 55, ink],
-      [30, 8, 29, mid], [31, 9, 22, deep], [98, 5, 25, mid],
-      [99, 5, 55, light], [100, 5, 55, bronze], [101, 7, 55, shade],
-      [151, 6, 55, bronze], [152, 7, 55, deep], [153, 9, 55, mid],
+    for (const [a, b, y, color] of [
+      [8, 21, 3, metal], [7, 16, 4, metal], [6, 12, 5, mid],
+      [6, 12, 25, mid], [6, 20, 26, bright], [7, 25, 30, mid],
+      [7, 24, 98, mid], [10, 46, 153, bright], [36, 55, 152, metal],
     ]) bar(a, b, y, color)
-    for (let y = 7; y < 150; y++) {
-      const distance = Math.min(...[14, 28, 59, 97, 144].map(center => Math.abs(y - center)))
-      if (distance < 8) pin(2, y, gold)
-      if (distance < 4) pin(2, y, light)
-      if (distance < 10) pin(4, y, bright)
+    for (const y of [10, 52, 138]) {
+      c.sprite(flip ? 104 : 1, y, [
+        'mm.....', 'mmk....', 'mkbm...', 'mkbmm..', 'mksbmm.', 'mksbbmm',
+        'mkbbmm.', 'mkbmm..', 'mkbm...', 'mmk....', 'mm.....',
+      ], { k: ink, m: metal, b: bright, s: shine }, { flip })
     }
-    for (const y of [9, 93, 140]) {
-      for (let d = 0; d < 7; d++) {
-        const reach = 7 - Math.abs(d - 3)
-        bar(1, reach, y + d, d < 3 ? gold : bronze)
-        if (d > 0 && d < 6) bar(2, reach - 1, y + d, d < 3 ? shade : ink)
-        if (d > 1 && d < 5) bar(3, reach - 2, y + d, d === 2 ? shine : bright)
+    for (let i = 0; i < 8; i++) {
+      bar(5 + i, 7 + i, 146 + i, metal)
+      bar(5 + i, 6 + i, 147 + i, ink)
+    }
+  }
+  corners(c, spec)
+  return punch(c)
+}
+
+function cost({ enamel: [base, , mid, bright] }) {
+  const c = new Canvas(28, 28)
+  const rim = [ink, metal, mid, bright, ink]
+  for (let y = 0; y < 28; y++) for (let x = 0; x < 28; x++) {
+    const radius = Math.round(Math.hypot(x - 13.5, y - 13.5))
+    c.set(x, y, rim[Math.max(0, 14 - radius)] ?? base)
+  }
+  return punch(c)
+}
+
+// 片側の線を鏡映した紋章。20×20 を 2 倍で使い、透明度は表示側で調整。
+function sigils() {
+  const sheet = new Canvas(100, 20)
+  const strokes = {
+    striker: [ // 三つの斜線が一点で交差する閃光
+      [0, 2, 8, 10, 8, 8, 3, 3], [1, 8, 9, 16, 9, 14, 5, 10],
+      [8, 15, 9, 19], [4, 15, 9, 10], [9, 1, 9, 6, 8, 5],
+    ],
+    guardian: [ // 二重の盾と門
+      [9, 1, 1, 4, 1, 10, 4, 15, 9, 18], [9, 2, 2, 5, 2, 10, 5, 15],
+      [5, 7, 5, 11, 9, 15, 9, 6, 7, 8], [6, 10, 9, 13],
+    ],
+    tactician: [ // 方位の目
+      [0, 9, 5, 4, 9, 4], [0, 10, 5, 15, 9, 15], [1, 9, 5, 9],
+      [9, 0, 9, 6, 6, 9, 9, 12, 9, 19], [9, 8, 8, 9, 9, 10],
+    ],
+    enhancer: [ // 響き合う花弁
+      [9, 0, 6, 5, 9, 13, 9, 7], [1, 5, 5, 7, 9, 14, 4, 12, 1, 5],
+      [0, 11, 3, 15, 9, 16, 9, 19], [6, 17, 9, 15],
+    ],
+    universal: [ // 環の中の四芒星
+      [7, 1, 3, 3, 1, 7], [7, 18, 3, 16, 1, 12],
+      [9, 0, 7, 7, 0, 9, 7, 12, 9, 19], [9, 5, 8, 8, 4, 9, 8, 11, 9, 14],
+    ],
+  }
+  Object.entries(classes).forEach(([id, spec], i) => {
+    for (const points of strokes[id]) for (const flip of [false, true]) {
+      const X = x => 20 * i + (flip ? 19 - x : x)
+      for (let j = 2; j < points.length; j += 2) {
+        sheet.line(X(points[j - 2]), points[j - 1], X(points[j]), points[j + 1], spec.enamel[3])
       }
     }
-    // 両肩の紋章、側面の石留め、下端の扇状の留め金。
-    const map = { l: light, g: gold, d: deep, r: bright, s: shine, b: bronze, k: ink }
-    c.sprite(X(7) - (flip ? 10 : 0), 31, motif, map, { flip })
-    c.sprite(X(1) - (flip ? 10 : 0), 51, [
-      '..l........', '..ll.......', '..lrl......', '..grrl.....', '.lgrdrl....',
-      '.lgdrrrl...', '.gkrsrrrg..', '.gkrsrrrdg.', '.gkrssrrrdg', '.bkrssrrdg.',
-      '.bkdrrrdg..', '.bgddrdg...', '..grrdg....', '..grdg.....', '..gdg......', '..gg.......', '..g........',
-    ], map, { flip })
-    for (let i = 0; i < 9; i++) {
-      bar(6 + i, 8 + i, 145 + i, i % 4 === 0 ? glint : gold)
-      bar(6 + i, 7 + i, 146 + i, bronze)
-    }
-    for (let x = 30; x < 54; x++) {
-      const y = x < 39 ? 154 : x < 48 ? 153 : 152
-      pin(x, y, light)
-      pin(x, y + 1, bronze)
-    }
-    for (let j = 0; j < 4; j++) {
-      bar(50 + j, 55, 153 - Math.min(j, 2), gold)
-      bar(50 + j, 55, 153 + j, j === 3 ? ink : bronze)
-    }
-    bar(53, 55, 153, bright)
-    bar(54, 55, 152, shine)
-    bar(54, 55, 154, mid)
-  }
-  return c
+  })
+  return sheet
 }
 
-function cost({ enamel: [base, deep, mid, bright, shine] }) {
-  const c = new Canvas(28, 28)
-  for (let y = 0; y < 28; y++) for (let x = 0; x < 28; x++) {
-    const dx = x - 13.5, dy = y - 13.5
-    const radius = Math.round(Math.hypot(dx, dy))
-    const lit = dx + dy < 0
-    const ring = [ink, lit ? light : bronze, lit ? bright : mid, deep, lit ? shade : gold, ink]
-    if (radius <= 14) c.set(x, y, ring[14 - radius] ?? base)
-    if (radius === 12 && Math.min(Math.abs(dx), Math.abs(dy)) < 2) c.set(x, y, shine)
-  }
-  return c
-}
-
-// 16×18、左からコモン・レア・エピック・レジェンダリー・トークン。
-// 同系色の所属枠に載っても等級を判別できるよう、石の輪郭も変える。
+// 20×10、コモン・レア・エピック・レジェンダリー・トークンの順。
 function jewels() {
-  const sheet = new Canvas(80, 18)
-  const cuts = [
-    // 白銀の鋲、青の菱、紫の翼、金の冠、青緑の角石。各値は片側の幅。
-    ['#5e5a59', '#b6afa5', '#fff8e2', [0, 0, 0, 0, 0, 1, 2, 3, 3, 3, 3, 2, 1]],
-    ['#123381', '#248dff', '#8aeaff', [0, 0, 0, 1, 2, 2, 3, 4, 5, 5, 4, 3, 2, 2, 1]],
-    ['#591080', '#b53cff', '#ff9dff', [0, 0, 1, 2, 3, 6, 5, 4, 4, 5, 4, 3, 3, 2, 1, 1]],
-    ['#b34309', '#ffae15', '#fff47c', [0, 0, 1, 1, 2, 6, 6, 5, 5, 4, 4, 4, 5, 3, 2, 1]],
-    ['#105852', '#22b99d', '#b2ffdf', [0, 0, 0, 0, 0, 3, 4, 4, 4, 4, 4, 4, 3]],
+  const sheet = new Canvas(100, 10)
+  const stones = [
+    ['#bf7045', '#fff0db', '#b99580', '#664039', [2, 3, 4, 4, 3, 2]],
+    ['#c0d4ef', '#99efff', '#258dff', '#17357c', [1, 3, 5, 7, 5, 3, 1]],
+    ['#f6ba40', '#ffb5ff', '#c045ff', '#641590', [2, 6, 5, 7, 5, 3, 2, 1]],
+    ['#9af4ff', '#fff9aa', '#ffb12f', '#c45410', [1, 3, 7, 6, 5, 6, 3, 1]],
+    ['#47c9ae', '#bdfff4', '#20ae91', '#134449', [4, 5, 5, 5, 5, 4]],
   ]
-  cuts.forEach(([dark, face, flash, widths], index) => {
-    const gem = new Canvas(16, 18)
-    widths.forEach((half, y) => {
-      for (let x = 8 - half; x < 8 + half; x++) {
-        const edge = Math.min(x, 15 - x) === 8 - half
-        let color = x < 8 ? face : dark
-        if (y < 9) color = x < 8 ? flash : face
-        if (edge) color = y <= 8 ? light : bronze
-        if ((y === 7 && x === 7) || (y === 8 && x === 6)) color = '#ffffff'
-        gem.set(x, y, color)
+  stones.forEach(([rim, light, face, dark, widths], i) => {
+    const gem = new Canvas(20, 10)
+    widths.forEach((half, row) => {
+      const y = row + (widths.length === 6 ? 2 : 1)
+      for (let x = 10 - half; x < 10 + half; x++) {
+        const edge = Math.min(x, 19 - x) === 10 - half
+        const facet = y < 5 ? (x < 10 ? light : face) : (x < 10 ? face : dark)
+        gem.set(x, y, edge ? rim : facet)
       }
     })
-    const mount = new Canvas(16, 18)
-    mount.overlay(gem, gold)
-    const outlined = new Canvas(16, 18)
-    outlined.overlay(mount, ink)
-    blit(sheet.img, outlined.img, index * 16, 0)
+    gem.set(9, 4, '#ffffff')
+    for (const x of [1, 18]) gem.set(x, 5, rim)
+    const outlined = new Canvas(20, 10)
+    outlined.overlay(gem, ink)
+    blit(sheet.img, outlined.img, i * 20, 0)
   })
   return sheet
 }
@@ -178,3 +141,4 @@ for (const [id, spec] of Object.entries(classes)) {
   save('costs/' + id, cost(spec))
 }
 save('rarity/jewels', jewels())
+save('rarity/sigils', sigils())

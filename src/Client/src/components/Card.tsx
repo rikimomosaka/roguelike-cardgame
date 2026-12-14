@@ -369,6 +369,7 @@ export function Card({
           <span className="card__legend-sheen" aria-hidden="true"><i /></span>
         </>
       ) : null}
+      {!locked && <span className="card__jewel" aria-hidden="true" />}
       {comboAuraActive ? (
         <span className="card__combo-aura" aria-hidden="true">
           <span className="card__combo-pulse" />
