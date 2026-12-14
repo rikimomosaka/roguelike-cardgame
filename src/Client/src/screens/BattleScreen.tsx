@@ -141,7 +141,7 @@ import {
 } from './battleScreen/intentSummary'
 import { CardChoiceModal } from './battleScreen/CardChoiceModal'
 import { idlePhaseFor } from './battleScreen/idlePhase'
-import { BattleLogModal, ReplayPlanModal, RecordButtons } from './battleScreen/FinisherRecordModal'
+import { BattleLogModal, RecordButtons } from './battleScreen/FinisherRecordModal'
 import { pickTargetAtPoint, readTargetRegions } from './battleScreen/targetHitTest'
 import {
   bodyHitAreaStyle,
@@ -371,8 +371,6 @@ export type CharacterDemo = {
    * 全キャラ同じ倍率で表示する（大きさは絵の中に描かれている）。
    */
   stage?: ActorStage
-  /** 主人公の ID（キャラ専用の戦闘UIを選ぶ）。主人公以外は undefined。 */
-  uiHeroId?: string
   /** Playable-character passive shown when hovering the character sprite. */
   traitName?: string
   /** Marker-bearing passive text rendered with the common card tooltip. */
@@ -1494,8 +1492,6 @@ function Slot({
     HIT_FLASH_MS,
   ), oneShotPlaybackSpeed)
   const slotMotionStyle = {
-    // 頭上の行動予告の下地（主人公ごとのデザイン。主人公以外は CSS 側の共通の枠）。
-    ...(char.uiHeroId ? { '--slot-intent-plate': `url('${heroUi(char.uiHeroId, 'intent_plate')}')` } : {}),
     '--idle-phase': idlePhase ?? 0,
     '--slot-attack-duration': `${attackMotionDuration}ms`,
     '--slot-hit-duration': `${hitMotionDuration}ms`,
@@ -1539,7 +1535,7 @@ function Slot({
         onViewActions()
       }}
     >
-      行動
+      REPLAY
     </button>
   ) : null
   // 呼んだユニット（後ろの列）は、行動予告の窓のすぐ下に「行動」を出す（窓に重ねると数が読めない。2026-12-10〜）。
@@ -1651,12 +1647,13 @@ function Slot({
           data-ready={participantReady ? 'true' : 'false'}
           aria-label={participantReady ? 'READY' : '行動中'}
         >
-          {participantReady ? 'READY' : '行動中…'}
+          {participantReady ? 'READY' : 'PLANNING'}
         </div>
       ) : null}
       {reserved.length > 0 && (
-        <div className="attack-reservation">
-          予約
+        <div className="attack-reservation" role="img"
+          aria-label={starCount ? `アタック予定 ${starCount}ヒット` : 'アタック予定'}>
+          ATTACK
           <span className="attack-reservation__arc" aria-hidden="true">
             {Array.from({ length: starCount }, (_, i) => <i key={i} />)}
           </span>
@@ -2215,7 +2212,7 @@ type PileModalProps = {
 
 function PileModal({ kind, cards, onClose }: PileModalProps) {
   const { catalog } = useCardCatalog()
-  const title = { draw: '山札', discard: '捨札', exhaust: '除外' }[kind]
+  const title = { draw: 'DRAW PILE', discard: 'DISCARD PILE', exhaust: 'EXHAUST' }[kind]
   // Why: 山札はシャッフル順を伏せるためカード名でソート (TopBar デッキ表示と
   // 同じ方式)。捨札 / 除外は実際の積み順を保持する。
   const ordered = kind === 'draw'
@@ -2236,9 +2233,9 @@ function PileModal({ kind, cards, onClose }: PileModalProps) {
       >
         <header className="pile-modal__header">
           <span>
-            {title} ({cards.length}枚)
+            {title} · {cards.length}
             {kind === 'draw' ? (
-              <span className="pile-modal__note"> ※山札の順番は不明</span>
+              <span className="pile-modal__note"> Order hidden</span>
             ) : null}
           </span>
           <button type="button" className="pile-modal__close" onClick={onClose} aria-label="閉じる">
@@ -2246,7 +2243,7 @@ function PileModal({ kind, cards, onClose }: PileModalProps) {
           </button>
         </header>
         {ordered.length === 0 ? (
-          <p className="pile-modal__empty">{title}は空です</p>
+          <p className="pile-modal__empty">EMPTY</p>
         ) : (
           <ul className="pile-modal__list">
             {ordered.map((card, i) => {
@@ -2324,10 +2321,10 @@ export function ComboChip({
   const combo = { count, lastPlayedOrigCost, nextCardComboFreePass, comboCarryoverPending }
   const nextCost = enhanced ? nextComboCost(combo, hasContinuity) : null
   const maximum = maxComboThisTurn > count
-    ? <span className="battle__combo-max">(MAX{maxComboThisTurn})</span>
+    ? <span className="battle__combo-max">MAX {maxComboThisTurn}</span>
     : null
   const nextHint = typeof nextCost === 'number'
-    ? '「次」はカードの元コストを示します。'
+    ? '「NEXT」はカードの元コストを示します。'
     : nextCost === '任意' && !comboCarryoverPending && !nextCardComboFreePass
       ? '通常の条件を満たさないカードも、ワイルドなどの効果か「継続」の消費でコンボを継続できます。'
       : ''
@@ -2361,7 +2358,9 @@ export function ComboChip({
       {enhanced && (
         <span className="battle__combo-hints">
           {maximum}
-          {nextCost !== null && <span className="battle__combo-next">次 {nextCost}</span>}
+          {nextCost !== null && <span className="battle__combo-next">
+            {nextCost === '任意' ? 'WILD' : <>NEXT<b>{nextCost}</b></>}
+          </span>}
         </span>
       )}
       <span className="battle__combo-k">COMBO</span>
@@ -2551,10 +2550,10 @@ function ComboSkillControl({
         disabled={disabled || unconfigured}
         onClick={onClick}
       >
-        <span className="combo-skill-button__name">{baseLabel}</span>
+        <span className="combo-skill-button__name">{tactical ? 'TACTICAL' : 'ULTIMATE'}</span>
         {/* 消費は数だけのバッジ（「消費」の字で「戦技」「奥義」が小さくならないように）。内訳は説明のポップに出る。 */}
         {unconfigured ? (
-          <span className="combo-skill-button__unset">未設定</span>
+          <span className="combo-skill-button__unset">N/A</span>
         ) : (
           <>
             {energyCost && energyCost > 0 ? (
@@ -2833,7 +2832,7 @@ function BattleScreenInner({
     if (error) void playSe(selectSe('uiError', error))
   }, [error, playSe])
   const [pileOpen, setPileOpen] = useState<PileKind | null>(null)
-  const [recordView, setRecordView] = useState<'log' | 'plan' | null>(null)
+  const [logOpen, setLogOpen] = useState(false)
   // Why: ターン終了時 attack アニメーションの transient state。
   // attackerId: slide 中の slot、hitId: 赤点滅の被弾 slot、dyingIds: 撃破点滅中。
   const [slotAnim, setSlotAnim] = useState<SlotAnim>({})
@@ -6604,7 +6603,7 @@ function BattleScreenInner({
     return (
       <div className="battle">
         <div className="battle__pattern" />
-        <div className="battle__loading">戦闘準備中…</div>
+        <div className="battle__loading">LOADING…</div>
         {error ? <div className="battle__error">{error}</div> : null}
       </div>
     )
@@ -6914,11 +6913,11 @@ function BattleScreenInner({
   const waitingFor = !roomRun || viewingReplay || controlLocked || state.outcome !== 'Pending'
     ? null
     : remotePlayback === 'locked' || turnResolving
-      ? 'ターンの進行中'
+      ? 'Resolving turn'
       : autoPlaying
-        ? 'AUTO で進行中'
+        ? 'AUTO in progress'
         : primaryIsReady && state.phase === 'PlayerInput' && state.pendingCardPlay === null
-          ? 'ほかのプレイヤーを待っています'
+          ? 'For other players'
           : null
   const displayedSkillOwnerId = displayedParticipant?.characterId
     ?? snapshot.run.characterId
@@ -7009,12 +7008,7 @@ function BattleScreenInner({
     comboSkillAvailability.ultimateDisabled || viewingReplay,
   )
   const gilded = battleTheme === 'gilded'
-  const phaseLabel: Record<BattleStateDto['phase'], string> = gilded ? {
-    PlayerInput: '行動選択',
-    PlayerAttacking: '味方の行動',
-    EnemyAttacking: '敵の行動',
-    Resolved: '戦闘結果',
-  } : {
+  const phaseLabel: Record<BattleStateDto['phase'], string> = {
     PlayerInput: 'PLANNING',
     PlayerAttacking: 'ALLY ACTION',
     EnemyAttacking: 'ENEMY ACTION',
@@ -7093,7 +7087,7 @@ function BattleScreenInner({
         className={`battle${((slotAnim.hitIds?.length ?? 0) + (slotAnim.blockedIds?.length ?? 0)) > 0 ? ' is-impacting' : ''}`}
         data-act={snapshot.run.currentAct}
         // 主人公ごとの戦闘操作UI（コンボ・戦技・奥義・READY）の画像。CSS が var(--hero-ui-*) で使う。
-        style={heroUiStyle(snapshot.run.characterId)}
+        style={heroUiStyle(displayedSkillOwnerId)}
         // 敵の行動再生中はプレイヤーUIを敵用の装飾に切り替える。
         data-ui-owner={replayView?.actor.side === 'Enemy' ? 'enemy' : undefined}
         // ルーム: 操作できない間（待機中の表示が出ている間）は、手札を暗くする。
@@ -7131,15 +7125,15 @@ function BattleScreenInner({
                       onClick={() => handleControlParticipant(hero.participantId)}
                     >
                       <span className="battle-party__name">{name}</span>
-                      {!alive ? <span className="battle-party__mark is-down">ダウン</span>
+                      {!alive ? <span className="battle-party__mark is-down">DOWN</span>
                         : cpu ? <span className="battle-party__mark is-cpu">CPU</span>
                         : hero.isReady ? <span className="battle-party__mark is-ready">READY</span>
-                        : controlled ? <span className="battle-party__mark is-controlled">操作中</span>
+                        : controlled ? <span className="battle-party__mark is-controlled">ACTIVE</span>
                         : null}
                     </button>
                     {hero.pendingControllerKind ? (
                       <span className="battle-party__pending">
-                        {hero.pendingControllerKind === 'Cpu' ? '次のターンから CPU' : '次のターンから手動'}
+                        {hero.pendingControllerKind === 'Cpu' ? 'NEXT · CPU' : 'NEXT · MANUAL'}
                       </span>
                     ) : null}
                     {alive && hero.humanOwned !== false ? (
@@ -7165,7 +7159,7 @@ function BattleScreenInner({
                   disabled={!partyIdle}
                   onClick={() => void handleReadyAll()}
                 >
-                  全員 READY
+                  READY ALL
                 </button>
               ) : null}
             </div>
@@ -7181,7 +7175,7 @@ function BattleScreenInner({
               >
                 ◀
               </button>
-              <span>敵の行動 ― {replayView.subjectName}</span>
+              <span>ENEMY ACTIONS · {replayView.subjectName}</span>
               <button
                 type="button"
                 className="battle-enemy-view-badge__switch"
@@ -7375,7 +7369,7 @@ function BattleScreenInner({
           {/* Energy orb */}
           <EnergyOrb cur={displayedState.energy} recoveryPerTurn={displayedState.energyPerTurn} />
 
-          <RecordButtons record={displayedState.finisherRecord} afterimage={afterimage} onOpen={setRecordView} />
+          <RecordButtons record={displayedState.finisherRecord} afterimage={afterimage} onOpen={() => setLogOpen(true)} />
           {/* Piles (clickable to open modal) */}
           {replayView ? (
             // 行動再生を閉じる（「戻る」と同じ）。捨札・除外と同じ右端の列、画面右上に置く。
@@ -7412,7 +7406,7 @@ function BattleScreenInner({
             <img className="pile__sym pile__sym--img" src={battleIcon('pile_exhaust')} alt="" draggable={false} />
             <span className="pile__num">{displayedState.exhaustPile.length}</span>
             {armedContingencyCount > 0 ? (
-              <span className="pile__armed">伏策 {armedContingencyCount}</span>
+              <span className="pile__armed">SET {armedContingencyCount}</span>
             ) : null}
           </button>
           <button
@@ -7429,13 +7423,13 @@ function BattleScreenInner({
           {roomRun && controlLocked && state.outcome === 'Pending' ? (
             // ルーム: 自分のキャラを操作できない間も、ほかのキャラへは替えない。理由だけ出す。
             <div className="battle-room-lock" role="status">
-              {primaryParticipant && isHeroAlive(state, primaryParticipant) ? 'CPU が操作中' : 'ダウン中'}
+              {primaryParticipant && isHeroAlive(state, primaryParticipant) ? 'CPU CONTROL' : 'DOWN'}
             </div>
           ) : null}
           {waitingFor ? (
             // ルーム: 操作できない間の表示（READY のボタンの上。手札は CSS の .battle[data-waiting] で暗くなる）。
             <div className="battle-wait" role="status" aria-live="polite">
-              <span className="battle-wait__title">待機中</span>
+              <span className="battle-wait__title">WAITING</span>
               <span className="battle-wait__detail">{waitingFor}</span>
             </div>
           ) : null}
@@ -7452,7 +7446,7 @@ function BattleScreenInner({
                       )
                       : notice.received.kind === 'potion'
                         ? <img src={potionIcon(notice.received.id)} alt="" draggable={false} />
-                        : <span className="room-received__skill">戦技</span>}
+                        : <span className="room-received__skill">SKILL</span>}
                   </span>
                   <span className="room-received__text">
                     {`${seatName(snapshot.run, notice.received.sourceMemberId)} の「${notice.received.name}」を受けた`}
@@ -7564,8 +7558,8 @@ function BattleScreenInner({
               disabled={autoQueued || (!partyIdle && !turnResolving) || !!state.pendingCardPlay}
               onClick={() => handleAutoButton(soloHero)}
             >
-              {autoQueued ? 'AUTO 予約済み' : turnResolving ? 'AUTO 予約'
-                : autoReplay ? 'AUTO 再生中' : autoPlaying ? '思考中…' : 'AUTO'}
+              {autoQueued ? 'AUTO QUEUED' : turnResolving ? 'QUEUE AUTO'
+                : autoReplay ? 'AUTO REPLAY' : autoPlaying ? 'THINKING…' : 'AUTO'}
             </button>
           )}
           {autoReplay ? (
@@ -7576,7 +7570,7 @@ function BattleScreenInner({
               title="AUTO の演出を省略して、確定した状態に進みます"
               aria-label="AUTO の演出を省略"
             >
-              演出を省略
+              SKIP
             </button>
           ) : cpuOnlyBattle && (!roomRun || roomHost) ? (
             // 全員 CPU（ルームではホストだけ）: READY を待つ人がいないので、押すたびに 1 ターン進める。
@@ -7586,7 +7580,7 @@ function BattleScreenInner({
               onClick={() => void handleAdvance()}
               disabled={!partyIdle}
             >
-              <span className="end-turn__label">進める</span>
+              <span className="end-turn__label">NEXT</span>
             </button>
           ) : (
             <button
@@ -7595,11 +7589,10 @@ function BattleScreenInner({
               onClick={() => void handleEndTurn()}
               disabled={readyToggleDisabled || controlLocked}
               aria-pressed={primaryIsReady}
-              // 字は短く「解除」だけ（「READY 解除」は枠からはみ出す）。読み上げには何を解除するかを残す。
               aria-label={primaryIsReady ? 'READY 解除' : undefined}
             >
               <span className="end-turn__label">
-                {primaryIsReady ? '解除' : 'READY'}
+                {primaryIsReady ? 'UNDO' : 'READY'}
               </span>
             </button>
           )}
@@ -7688,22 +7681,19 @@ function BattleScreenInner({
           onClose={() => setPileOpen(null)}
         />
       ) : null}
-      {recordView === 'log' ? (
+      {logOpen ? (
         <BattleLogModal
-          key={`${displayedParticipant?.participantId}:${state.turn}`}
+          key={`${displayedParticipant?.participantId}:${comboOwner?.instanceId}:${state.turn}`}
           accountId={accountId}
           participantId={displayedParticipant?.participantId}
           actorInstanceId={comboOwner?.instanceId}
           subject={replayView?.subjectName ?? characterCatalog?.[displayedParticipant?.characterId ?? snapshot.run.characterId]?.name}
           turn={displayedState.turn}
           history={displayedState.playHistoryThisTurn ?? []}
-          onClose={() => setRecordView(null)}
-        />
-      ) : recordView === 'plan' ? (
-        <ReplayPlanModal
+          heroId={displayedSkillOwnerId}
           record={displayedState.finisherRecord ?? null}
           afterimage={afterimage}
-          onClose={() => setRecordView(null)}
+          onClose={() => setLogOpen(false)}
           plannedIntent={displayedState.finisherRecord?.plannedAfterimageIntent ? (
             <div className="intents finisher-record__intents">
               <IntentChipRow
@@ -7777,12 +7767,12 @@ function BattleScreenInner({
               isSelf: self,
               className: `${alive ? '' : 'is-down'}${cpu ? ' is-cpu' : ''}`.trim() || undefined,
               tags: [
-                ...(!alive ? [{ label: 'ダウン', tone: 'down' as const }]
+                ...(!alive ? [{ label: 'DOWN', tone: 'down' as const }]
                   : cpu ? [{ label: 'CPU', tone: 'cpu' as const }]
                   : []),
-                ...(away ? [{ label: '切断中', tone: 'away' as const }] : []),
+                ...(away ? [{ label: 'OFFLINE', tone: 'away' as const }] : []),
                 ...(hero.pendingControllerKind
-                  ? [{ label: hero.pendingControllerKind === 'Cpu' ? '次から CPU' : '次から手動', tone: 'pending' as const }]
+                  ? [{ label: hero.pendingControllerKind === 'Cpu' ? 'NEXT · CPU' : 'NEXT · MANUAL', tone: 'pending' as const }]
                   : []),
               ],
               side: !self ? (
@@ -7798,7 +7788,7 @@ function BattleScreenInner({
                     else if (heroActor) void handleOpenReplay(hero, heroActor, name)
                   }}
                 >
-                  行動
+                  REPLAY
                 </button>
               ) : alive ? (
                 // このターンの残りを CPU に進めさせる（終わると手動に戻る）。CPU が動かしている間（席を外していた時など）は
@@ -7904,7 +7894,7 @@ function BattleScreenInner({
         >
           <BattleCardVisual card={playingCard.entry.demo} detailsDisabled ariaHidden />
           {battleTheme !== 'classic' && playingCard.awaitingResponse && (
-            <span className="playing-card__pending">通信中</span>
+            <span className="playing-card__pending">SYNCING</span>
           )}
         </div>
       )}

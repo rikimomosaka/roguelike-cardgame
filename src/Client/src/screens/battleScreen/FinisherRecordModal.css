@@ -14,7 +14,9 @@
      720px stage, even on a tall desktop viewport. Cap against both spaces. */
   max-height: calc(var(--app-stage-height, 720px) - 48px);
   box-sizing: border-box;
-  padding: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
   overflow: auto;
   color: var(--fg);
   border: 2px solid var(--gold-border);
@@ -25,31 +27,22 @@
 
 .finisher-record__header {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  flex: none;
+  align-items: center;
   gap: 12px;
-  padding-bottom: 8px;
+  background: var(--gf-wood, #29160f);
   border-bottom: 1px dashed var(--gold-border);
 }
 
-.finisher-record__header h2,
-.finisher-record__header p {
-  margin: 0;
-}
+.finisher-record__header > div { margin-right: auto; }
+.finisher-record__header h2 { margin: 0; font: inherit; }
 
-.finisher-record__header h2 {
+.finisher-record__header .record-nav {
+  width: auto;
+  padding: 0 14px;
+  font: bold 15px var(--font-body);
   color: var(--gold-soft);
-  font-family: var(--font-label);
-  font-size: var(--fs-lg);
-  font-weight: 400;
-  letter-spacing: 2px;
-}
-
-.finisher-record__header p {
-  margin-top: 3px;
-  color: var(--fg-muted);
-  font-family: var(--font-digit);
-  font-size: var(--fs-xs);
+  border-color: var(--gold-border);
 }
 
 .finisher-record__header button {
@@ -112,6 +105,7 @@
 }
 
 .finisher-record__cards {
+  overflow-y: auto;
   margin: 0;
   padding: 18px 4px 18px;
   display: flex;
@@ -124,6 +118,7 @@
 
 .finisher-record__cards li {
   position: relative;
+  flex: none;
 }
 
 .finisher-record__order {
@@ -146,20 +141,53 @@
   line-height: 1;
 }
 
-.battle-log-turn h3 {
-  margin: 6px 0;
-  padding: 6px 14px;
-  border-left: 3px solid var(--gold);
-  background: linear-gradient(90deg, #663716, transparent);
-  font-size: 16px;
+.battle-log-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #d79c50 #211007;
 }
-.battle-log-turn small { margin-left: 12px; color: var(--gold-soft); }
-.battle-log-turn .finisher-record__cards { justify-content: start; padding-left: 18px; }
-.finisher-record__header {
-  position: sticky;
-  top: -12px;
-  z-index: 6;
-  background: #29160f;
+.battle-log-turn {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid #986138;
+}
+.battle-log-turn h3 {
+  margin: 0;
+  text-align: center;
+  color: var(--gold-soft);
+  font: bold 16px var(--font-body);
+}
+.battle-log-turn ol {
+  margin: 0;
+  padding: 4px 0 8px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  list-style: none;
+}
+.battle-log-turn li {
+  display: grid;
+  grid-template-columns: 44px auto;
+  gap: 3px 8px;
+  align-items: center;
+  flex: none;
+  white-space: nowrap;
+  padding: 7px 12px 7px 8px;
+  background: linear-gradient(#462a17, #221005);
+  border: 1px solid #b08146;
+  font: 16px/1.25 var(--font-body);
+  color: #fff2cd;
+}
+.battle-log-turn small { color: #ffd184; letter-spacing: 1px; }
+.battle-log-turn img {
+  grid-row: span 2;
+  width: 44px;
+  height: 42px;
+  object-fit: contain;
+  image-rendering: pixelated;
 }
 .finisher-record__note button { margin-left: 1em; color: var(--gold); cursor: pointer; }
 .finisher-record__cards li.is-afterimage-saved > .card,

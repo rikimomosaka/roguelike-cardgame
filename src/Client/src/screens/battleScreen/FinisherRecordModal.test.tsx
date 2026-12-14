@@ -68,12 +68,37 @@ describe('戦闘記録', () => {
         <BattleLogModal accountId="solo" participantId="hero" turn={2} history={record.cards} onClose={() => {}} />
       </TooltipHost>,
     )
-    expect(screen.getByRole('dialog', { name: 'ログ' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'LOG' })).toBeInTheDocument()
     expect(await screen.findByText('防御の基本')).toBeInTheDocument()
     expect(container.querySelectorAll('.battle-log-turn')).toHaveLength(2)
-    expect(container.querySelectorAll('.finisher-record__cards .card__name')).toHaveLength(2)
+    expect(container.querySelectorAll('.battle-log-turn li')).toHaveLength(2)
+    expect(container.querySelector('h3')).toHaveTextContent('TURN 1')
     expect(container.querySelector('.finisher-record__order')).toBeNull()
     expect(getBattleReplay).toHaveBeenCalledWith('solo', { participantId: 'hero', actorInstanceId: undefined })
+  })
+
+  it('shows potion and skill decisions in order and returns from the replay plan', async () => {
+    const base = { turn: 1, participantId: 'hero', viewKind: 'action' }
+    getBattleReplay.mockResolvedValue({ entries: [
+      { ...base, sequence: 1, kind: 'usePotion', ability: { definitionId: 'energy_potion', displayName: 'エナジーポーション' } },
+      { ...base, sequence: 2, kind: 'useCharacterSkill', note: 'tactical' },
+      { ...base, sequence: 3, kind: 'useCharacterSkill', note: 'ultimate' },
+      { ...base, sequence: 4, kind: 'usePotion', participantId: 'other' },
+    ] })
+    render(
+      <TooltipHost>
+        <BattleLogModal accountId="solo" participantId="hero" turn={1} history={[]} record={record} onClose={() => {}} />
+      </TooltipHost>,
+    )
+    const items = await screen.findAllByRole('listitem')
+    expect(items).toHaveLength(3)
+    expect(items[0]).toHaveTextContent('エナジーポーション')
+    expect(items[1]).toHaveTextContent('TACTICAL')
+    expect(items[2]).toHaveTextContent('ULTIMATE')
+    fireEvent.click(screen.getByRole('button', { name: /REPLAY PLAN/ }))
+    expect(screen.getByRole('dialog', { name: 'REPLAY PLAN' })).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.getByRole('dialog', { name: 'LOG' })).toBeInTheDocument()
   })
 
   it('shows the saved card face and afterimage count', () => {

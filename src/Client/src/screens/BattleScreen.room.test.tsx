@@ -282,7 +282,7 @@ describe('BattleScreen: ルームの戦闘', () => {
     serve(state)
     const { container } = renderBattle()
     await ready(container)
-    const own = screen.getByText('予約').closest('.battle__slot')
+    const own = screen.getByText('ATTACK', { selector: '.attack-reservation' }).closest('.battle__slot')
     expect(own).toHaveAttribute('data-actor-id', participant(1).actorInstanceId)
     expect(own?.querySelectorAll('.attack-reservation__arc i')).toHaveLength(2)
     expect(own?.querySelector('.intent__num')).toHaveTextContent('9')
@@ -334,7 +334,7 @@ describe('BattleScreen: ルームの戦闘', () => {
     const { container } = renderBattle('player:1', 'classic')
     await ready(container)
     expect(container.querySelector('.battle-screen')).toHaveAttribute('data-battle-theme', 'classic')
-    expect(screen.queryByText('予約')).toBeNull()
+    expect(screen.queryByText('ATTACK', { selector: '.attack-reservation' })).toBeNull()
     expect(container.querySelector('.attack-reservation')).toBeNull()
     expect(screen.queryByRole('button', { name: '手札の詳細' })).toBeNull()
     for (const probe of container.querySelectorAll('.hand__probe')) expect(probe).toBeEmptyDOMElement()
@@ -781,8 +781,8 @@ describe('BattleScreen: ルームの戦闘', () => {
       return el!
     }, { timeout: 2000 })
     expect(wait).toHaveAttribute('role', 'status')
-    expect(wait).toHaveTextContent('待機中')
-    expect(wait).toHaveTextContent('ターンの進行中')
+    expect(wait).toHaveTextContent('WAITING')
+    expect(wait).toHaveTextContent('Resolving turn')
     expect(screen.getByRole('button', { name: 'READY' })).toBeDisabled()
     fireEvent.click(screen.getByRole('button', { name: 'READY' }))
     expect(sentUrls(server)).not.toContain('set-ready')
@@ -801,7 +801,7 @@ describe('BattleScreen: ルームの戦闘', () => {
       expect(el).not.toBeNull()
       return el!
     })
-    expect(wait).toHaveTextContent('ほかのプレイヤーを待っています')
+    expect(wait).toHaveTextContent('For other players')
     // 待っている間も「解除」は押せる。
     expect(screen.getByRole('button', { name: 'READY 解除' })).toBeEnabled()
   })
@@ -841,7 +841,7 @@ describe('BattleScreen: ルームの戦闘', () => {
     serve(battleState())
     const { container } = renderBattle()
     await ready(container)
-    expect(screen.queryByRole('button', { name: '全員 READY' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'READY ALL' })).toBeNull()
     const toggles = screen.getAllByRole('button', { name: /AUTO で進める/ })
     expect(toggles).toHaveLength(1)
     expect(toggles[0]).toHaveAccessibleName('シオン を AUTO で進める')
@@ -957,14 +957,14 @@ describe('BattleScreen: ルームの戦闘', () => {
     const { container } = renderBattle()
     await ready(container)
     const strip = screen.getByRole('group', { name: 'パーティ' })
-    expect(within(strip).queryByText('次から CPU')).toBeNull()
+    expect(within(strip).queryByText('NEXT · CPU')).toBeNull()
 
     // alice が「CPU に任せる」を押した（行動の記録は増えない）。
     server.state = battleState([participant(0, { pendingControllerKind: 'Cpu' }), participant(1)])
     const replaysBefore = replayGets(server).length
     await battleChanged(0)
 
-    await waitFor(() => expect(within(strip).getByText('次から CPU')).toBeInTheDocument())
+    await waitFor(() => expect(within(strip).getByText('NEXT · CPU')).toBeInTheDocument())
     expect(replayGets(server)).toHaveLength(replaysBefore)
   })
 
@@ -1097,7 +1097,7 @@ describe('BattleScreen: ルームの戦闘', () => {
     serve(down)
     const { container } = renderBattle()
     await screen.findByRole('group', { name: 'パーティ' })
-    await screen.findByText('ダウン中')
+    await screen.findByText('DOWN', { selector: '.battle-room-lock' })
     await new Promise(resolve => setTimeout(resolve, 60))
     expect(handNames(container).join()).not.toContain('ホストの札')
     expect(screen.getByRole('button', { name: 'READY' })).toBeDisabled()
@@ -1107,7 +1107,7 @@ describe('BattleScreen: ルームの戦闘', () => {
     serve(battleState([participant(0), participant(1, { controllerKind: 'Cpu' })]))
     renderBattle()
     await screen.findByRole('group', { name: 'パーティ' })
-    expect(await screen.findByText('CPU が操作中')).toBeInTheDocument()
+    expect(await screen.findByText('CPU CONTROL')).toBeInTheDocument()
   })
 
   it('全員 CPU の時の「進める」は、ホストにだけ出る', async () => {
@@ -1115,14 +1115,14 @@ describe('BattleScreen: ルームの戦闘', () => {
     serve(allCpu())
     const guest = renderBattle('player:1')
     await screen.findByRole('group', { name: 'パーティ' })
-    await screen.findByText('CPU が操作中')
-    expect(screen.queryByRole('button', { name: '進める' })).toBeNull()
+    await screen.findByText('CPU CONTROL')
+    expect(screen.queryByRole('button', { name: 'NEXT' })).toBeNull()
     guest.unmount()
 
     serve(allCpu())
     renderBattle('player:0')
     await screen.findByRole('group', { name: 'パーティ' })
-    expect(await screen.findByRole('button', { name: '進める' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'NEXT' })).toBeInTheDocument()
   })
 
   it('ルームでないパーティの戦闘は、今までどおり帯で切り替えられる', async () => {
@@ -1134,7 +1134,7 @@ describe('BattleScreen: ルームの戦闘', () => {
     fireEvent.click(within(strip).getByRole('button', { name: 'シオン を操作する' }))
 
     await waitFor(() => expect(handNames(container).join()).toContain('ゲストの札'))
-    expect(screen.getByRole('button', { name: '全員 READY' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'READY ALL' })).toBeInTheDocument()
     // 行動の記録は取りに行かない。
     expect(replayGets(server)).toHaveLength(0)
   })

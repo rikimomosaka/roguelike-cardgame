@@ -78,152 +78,6 @@
   min-height: 0;
 }
 
-/* ================= Top HUD ================= */
-.battle__hud {
-  flex-shrink: 0;
-  display: flex; align-items: center; gap: 10px;
-  padding: 8px 14px;
-  background: rgba(10, 6, 4, 0.45);
-  border: 1px solid var(--border-dark);
-  border-radius: var(--radius-md);
-}
-
-.hud-group {
-  display: flex; align-items: center; gap: 7px;
-  padding: 6px 12px;
-  border: 1px solid var(--border-dark);
-  border-radius: var(--radius-sm);
-  background: var(--bg-panel);
-}
-
-.hud-k {
-  font-family: var(--font-label);
-  font-size: 14px;
-  letter-spacing: var(--ls-label);
-  color: var(--fg-muted);
-}
-
-.hud-v {
-  font-family: var(--font-body);
-  font-size: 19px;
-  color: var(--fg);
-  font-variant-numeric: tabular-nums;
-}
-
-.hud-hp .track {
-  width: 128px; height: 20px;
-  background: var(--bg-0);
-  border: 1px solid var(--border-mid);
-  border-radius: var(--radius-md);
-  position: relative;
-  overflow: hidden;
-}
-
-.hud-hp .fill {
-  position: absolute; top: 0; bottom: 0; left: 0;
-  background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0%, rgba(255, 255, 255, 0.08) 100%),
-    currentColor;
-  transition: width 0.2s ease;
-}
-
-.hud-hp .track[data-lv="3"] .fill { color: var(--hp-lv3); }
-.hud-hp .track[data-lv="2"] .fill { color: var(--hp-lv2); }
-.hud-hp .track[data-lv="1"] .fill { color: var(--hp-lv1); }
-.hud-hp .track[data-lv="0"] .fill { color: var(--hp-lv0); }
-
-.hud-hp .num {
-  position: absolute; top: 50%; left: 0; right: 0;
-  transform: translateY(-50%);
-  text-align: center;
-  color: var(--fg-white);
-  font-family: var(--font-body);
-  font-size: 16px;
-  font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 3px #000, var(--text-shadow-pixel);
-  pointer-events: none;
-  letter-spacing: 0.5px;
-}
-
-.hud-gold .hud-v { color: var(--gold-warm); }
-
-.hud-relics {
-  flex: 1; min-width: 0;
-  display: flex; align-items: center; gap: 8px;
-  padding: 6px 12px;
-  border: 1px solid var(--border-dark);
-  border-radius: var(--radius-sm);
-  background: var(--bg-panel);
-}
-
-.hud-relics__list {
-  display: flex; gap: 4px; flex: 1;
-  min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-}
-
-.hud-relics__list::-webkit-scrollbar { display: none; }
-
-.hud-relic {
-  width: 28px; height: 28px;
-  border: 1px solid var(--border-mid);
-  border-radius: var(--radius-sm);
-  display: grid; place-items: center;
-  font-size: 16px;
-  background: rgba(10, 6, 4, 0.6);
-  flex-shrink: 0;
-  cursor: help;
-  user-select: none;
-}
-
-.hud-relic--c { color: var(--rarity-c); }
-.hud-relic--r { color: var(--rarity-r); border-color: var(--rarity-r-border); }
-.hud-relic--e { color: var(--rarity-e); border-color: var(--rarity-e-border); }
-.hud-relic--l {
-  color: var(--rarity-l);
-  border-color: var(--rarity-l-border);
-  box-shadow: var(--glow-legendary);
-}
-
-.hud-potions { display: flex; gap: 4px; }
-
-.hud-pot {
-  width: 26px; height: 26px;
-  border: 1px solid var(--border-mid);
-  border-radius: var(--radius-sm);
-  display: grid; place-items: center;
-  font-size: 15px;
-  color: var(--fg);
-  background: rgba(10, 6, 4, 0.6);
-  cursor: pointer;
-}
-
-.hud-pot--c { color: var(--rarity-c); border-color: var(--rarity-c-border); }
-.hud-pot--r { color: var(--rarity-r); border-color: var(--rarity-r-border); }
-.hud-pot--e { color: var(--rarity-e); border-color: var(--rarity-e-border); }
-.hud-pot.is-empty { color: var(--border-dark); cursor: default; }
-
-.hud-btn {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-mid);
-  color: var(--fg-muted);
-  padding: 7px 14px;
-  font-family: var(--font-label);
-  font-size: 15px;
-  letter-spacing: var(--ls-wide);
-  cursor: pointer;
-  border-radius: var(--radius-sm);
-  display: inline-flex; align-items: center; gap: 6px;
-  line-height: 1;
-}
-
-.hud-btn:hover {
-  border-color: var(--border-hover);
-  color: var(--gold-soft);
-}
-
 /* ================= Stage ================= */
 .battle__stage {
   flex: 1;
@@ -811,7 +665,8 @@ html[data-motion='off'] .app-stage .character-skill-burst::after {
   background: #1a1418;
   border: 1px solid #6a4a2a;
   border-radius: 6px;
-  padding: 12px;
+  padding: 18px;
+  min-width: 320px;
   max-width: calc(var(--stage-vw, 12.8px) * 80);
   max-height: calc(var(--stage-vh, 7.2px) * 80);
   display: flex;
@@ -1192,25 +1047,6 @@ html[data-flash='off'] .battle__slot.is-blocked::before {
 .battle__slot.is-targeted::after { opacity: 1; }
 .battle__side--player .battle__slot.is-targeted::after { color: #4fa8ff; }
 .battle__side--enemy  .battle__slot.is-targeted::after { color: #ff5a5a; }
-
-/* COMBO HUD chip */
-.hud-combo {
-  /* Why: end-turn ボタンと同じ gradient で統一感。 */
-  background: linear-gradient(180deg, rgba(168, 85, 42, 0.35) 0%, rgba(90, 42, 20, 0.55) 100%);
-  padding: 4px 10px;
-  border-radius: var(--radius-md);
-  border: 2px solid var(--fg-muted);
-  box-shadow: 0 0 10px rgba(255, 213, 79, 0.3);
-}
-.hud-combo .hud-v {
-  color: #d8d8d8;
-  transition: color 0.18s ease, text-shadow 0.18s ease;
-}
-.hud-combo.is-active .hud-v {
-  color: #f1c95b;
-  text-shadow: 0 0 6px rgba(241, 201, 91, 0.6);
-  font-weight: 700;
-}
 
 /* Intent chip */
 /* Why: intent (攻撃予定) は選択三角形 (top: -110px) の下、頭上に固定配置。
@@ -1860,7 +1696,7 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
 
 /* ================= Energy orb ================= */
 .energy {
-  position: absolute; left: 142px; bottom: 23px;
+  position: absolute; left: 142px; bottom: 39px;
   z-index: var(--z-hud);
   width: 92px; height: 92px;
   display: flex; align-items: center; justify-content: center;
@@ -1876,10 +1712,14 @@ html[data-motion='reduced'] .battle__slot.is-hit .sprite__static-image {
   cursor: help;
 }
 
-.energy__val { display: flex; align-items: baseline; gap: 1px; line-height: 1; white-space: nowrap; }
+.energy__val {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px #100905;
+  text-shadow: -1px -1px #100905, 1px -1px #100905, -1px 1px #100905, 1px 1px #100905, 0 3px #100905;
+  display: flex; align-items: baseline; gap: 1px; line-height: 1; white-space: nowrap; }
 .energy__cur { font-size: 40px; color: var(--gold); font-variant-numeric: tabular-nums; line-height: 1; }
 .energy__cur.is-capped { font-size: 26px; letter-spacing: -0.5px; }
-.energy__recovery { font-size: 16px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.energy__recovery { font-size: 18px; color: #ffebbd; font-variant-numeric: tabular-nums; }
 
 /* 最大編成でも両陣営の間に収め、手札と行動再生の操作欄を空ける。 */
 .battle__combo-controls {
@@ -2294,9 +2134,12 @@ html[data-motion='off'] .combo-gauge__delta {
   background: var(--bg-2);
   cursor: pointer;
 }
-.battle-log { left: 24px; bottom: 106px; width: 76px; letter-spacing: 3px; }
-.battle-plan { left: 122px; bottom: 121px; width: 132px; }
-.battle-plan b {
+.battle-log {
+  left: 20px; bottom: 106px; width: 88px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  letter-spacing: 1px;
+}
+.battle-log b {
   display: inline-block;
   min-width: 22px;
   color: #211005;
@@ -2365,12 +2208,8 @@ html[data-motion='off'] .combo-gauge__delta {
   display: grid;
   place-items: center;
   color: #fff7db;
-  font-family: var(--font-pixel-jp);
-  font-size: 24px;
-  line-height: 1;
-  letter-spacing: 2px;
-  /* 字間の分だけ右に余るので、左にも同じだけ足して真ん中に置く。 */
-  padding-left: 2px;
+  font: bold 16px/1 var(--font-body);
+  letter-spacing: .4px;
   text-shadow: -1px -1px #000, 1px -1px #000, -1px 1px #000, 1px 1px #000, 0 2px #000, 0 0 8px var(--hero-ui-glow, #4db8ff);
   white-space: nowrap;
 }
@@ -3259,7 +3098,7 @@ html[data-motion='off'] .card-spawn-sprite {
   left: 66px;
   top: 218px;
   z-index: 9;
-  width: 32px;
+  width: 48px;
   height: 21px;
   box-sizing: border-box;
   padding: 0;
@@ -3268,7 +3107,7 @@ html[data-motion='off'] .card-spawn-sprite {
   background: rgba(9, 28, 39, 0.92);
   color: #ccefff;
   font-family: var(--font-body);
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
@@ -3643,12 +3482,16 @@ html[data-motion='off'] .slot-aura::after {
   image-rendering: pixelated;
 }
 
-/* 頭上の行動予告（アイコン＋数値）の下地: 48×16 の絵を 9 分割で貼る。 */
-.battle__side--enemy .intent {
-  border: 10px solid transparent;
-  border-image: url('/assets/ui/enemy/intent_plate.png') 5 fill / 10px / 0 stretch;
-  padding: 0;
-  image-rendering: pixelated;
+/* 背景が明るい地点でもヒット数まで輪郭を保つ。 */
+.battle__side .intent {
+  border: 0;
+  padding: 2px;
+  filter: drop-shadow(0 2px 2px #090304);
+}
+.battle__side .intent :is(.intent__num, .intent__scope-label, .intent__hit-count) {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px #080305;
+  text-shadow: -1px -1px #080305, 1px -1px #080305, -1px 1px #080305, 1px 1px #080305;
 }
 
 /* 「行動」（再生）ボタン: 24×12 の絵を ×2。 */
@@ -3661,24 +3504,12 @@ html[data-motion='off'] .slot-aura::after {
   background: url('/assets/ui/enemy/action_button.png') center / 100% 100% no-repeat;
   box-shadow: none;
   color: #ffd9de;
-  font-size: 9px;
+  font-size: 12px;
   image-rendering: pixelated;
 }
 .battle__side--enemy .status-replay-button:hover,
 .battle__side--enemy .status-replay-button:focus-visible {
   filter: brightness(1.25) drop-shadow(0 0 4px rgba(230, 50, 80, 0.7));
-}
-
-/* ===== プレイヤー側の頭上の行動予告の下地（主人公ごとのデザイン） ===== */
-/* Slot が --slot-intent-plate に主人公専用の絵を入れる。召喚ユニットなどは共通の枠。48×16 を 9 分割で ×2。 */
-.battle__side--player .intent {
-  border: 10px solid transparent;
-  border-image-source: var(--slot-intent-plate, url('/assets/ui/heroes/default_frame/intent_plate.png'));
-  border-image-slice: 5 fill;
-  border-image-width: 10px;
-  border-image-repeat: stretch;
-  padding: 0;
-  image-rendering: pixelated;
 }
 
 /* 位相（静・動）のオーラ。

@@ -230,7 +230,7 @@
 }
 
 /* ---------- ゲージの溝（HP バーなど） ---------- */
-:root :is(.topbar__hp-track, .status-hp__track, .hud-hp .track, .combo-gauge, .settings-screen__slider-track) {
+:root :is(.topbar__hp-track, .status-hp__track, .combo-gauge, .settings-screen__slider-track) {
   border-color: transparent;
   border-image: var(--px-bar);
   border-radius: 0;
@@ -251,6 +251,17 @@
   .rr__panel-title-row
 ) {
   border-bottom-width: 2px;
+}
+/* 戦闘の一覧見出しはプレート内側の装飾から離す。 */
+:root :is(.pile-modal__header, .finisher-record__header, .topbar__deck-menu-header) {
+  margin: 0;
+  padding: 10px 16px;
+  min-height: 52px;
+  box-sizing: border-box;
+  color: var(--gold-soft);
+  font: bold 18px/1.35 var(--font-body);
+  letter-spacing: 1px;
+  text-shadow: 0 2px #1d0b04;
 }
 :root :is(.popup__foot, .settings-screen__footer, .character-pick__footer) {
   border-top-width: 2px;

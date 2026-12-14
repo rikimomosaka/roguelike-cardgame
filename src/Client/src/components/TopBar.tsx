@@ -294,12 +294,12 @@ export function TopBar({
           >
             <img className="topbar__btn-icon" src={systemIcon('deck')} alt="" draggable={false} />
             <span className="topbar__btn-num">{deck.length}</span>
-            {battleStatus && <span className="topbar__caption">デッキ</span>}
+            {battleStatus && <span className="topbar__caption">DECK</span>}
           </button>
           {deckOpen && (
             <div className="topbar__deck-menu" role="dialog" aria-label="現在のデッキ">
               <header className="topbar__deck-menu-header">
-                <span>デッキ ({deck.length}枚)</span>
+                <span>{battleStatus ? `DECK · ${deck.length}` : `デッキ (${deck.length}枚)`}</span>
                 <button
                   type="button"
                   className="topbar__btn"
@@ -345,7 +345,7 @@ export function TopBar({
           disabled={peekDisabled || !onTogglePeek}
         >
           <img className="topbar__btn-icon" src={systemIcon('map')} alt="" draggable={false} />
-          {battleStatus && <span className="topbar__caption">マップ</span>}
+          {battleStatus && <span className="topbar__caption">MAP</span>}
         </button>
         <button
           type="button"
@@ -355,7 +355,7 @@ export function TopBar({
           onClick={onOpenMenu}
         >
           <img className="topbar__btn-icon" src={systemIcon('settings')} alt="" draggable={false} />
-          {battleStatus && <span className="topbar__caption">メニュー</span>}
+          {battleStatus && <span className="topbar__caption">MENU</span>}
         </button>
       </div>
     </div>

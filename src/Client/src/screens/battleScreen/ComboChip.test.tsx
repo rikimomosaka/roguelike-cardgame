@@ -25,7 +25,7 @@ describe('ComboChip', () => {
     )
 
     const chip = screen.getByLabelText('現在0コンボ 最大4')
-    expect(chip).toHaveTextContent('0(MAX4)COMBO')
+    expect(chip).toHaveTextContent('0MAX 4COMBO')
     expect(chip).not.toHaveClass('is-active')
 
     fireEvent.mouseEnter(chip, { clientX: 20, clientY: 20 })

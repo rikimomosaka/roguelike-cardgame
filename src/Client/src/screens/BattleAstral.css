@@ -184,16 +184,6 @@
 [data-battle-layout="fan"] .battle__slot:has(.attack-reservation) .status-readiness { top: -86px; }
 
 
-[data-battle-layout="fan"] .battle__combo-controls::before {
-  content: "";
-  position: absolute;
-  inset: -5px -7px;
-  z-index: -1;
-  background: linear-gradient(100deg, #101827e6, #142641f5 50%, #101827e6);
-  border-block: 1px solid var(--hairline);
-  box-shadow: 0 4px 10px #050c1955;
-  pointer-events: none;
-}
 [data-battle-layout="fan"] .battle__combo[data-combo-stage="0"] {
   --combo-mid: var(--moon);
   --combo-lo: #839dbb;
@@ -228,22 +218,29 @@
   text-align: center;
   white-space: nowrap;
 }
-[data-battle-layout="fan"] .battle__combo-max {
+[data-battle-layout="fan"] :is(.battle__combo-next, .battle__combo-max) {
   position: static;
-  grid-column: 1;
-  font: inherit;
-  color: var(--moon);
-  text-shadow: 0 1px 2px #120702;
-}
-[data-battle-layout="fan"] .battle__combo-next {
-  grid-column: 2;
   justify-self: center;
-  width: min(100%, 4.1em);
-  word-spacing: -.15em;
-  line-height: 1.28;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 80px;
+  height: 20px;
+  font: inherit;
+  text-shadow: none;
   background: linear-gradient(#ffedac, #edb355);
   color: #321701;
   clip-path: polygon(0 50%, 10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%);
+}
+
+[data-battle-layout="fan"] .battle__combo-next { grid-column: 2; }
+.battle__combo-next b {
+  min-width: 16px;
+  line-height: 16px;
+  border-radius: 50%;
+  background: #321701;
+  color: #fff2bc;
 }
 
 /* READY / 解除 と、操作を一時停止している理由には別の領域を確保。 */

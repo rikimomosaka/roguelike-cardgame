@@ -87,7 +87,7 @@
   gap: 3px;
 }
 [data-battle-theme="gilded"] .topbar__timer::before {
-  content: "経過時間";
+  content: "ELAPSED";
   font-size: 12px;
   letter-spacing: 2px;
   color: var(--moon);
@@ -318,27 +318,12 @@ html[data-motion="full"] [data-battle-theme="gilded"] .battle__slot.is-targeted:
   to { translate: 0; }
 }
 
-/* 戦技と奥義は主人公固有の彫刻を残し、同じ真鍮の台座にはめ込む。 */
-[data-battle-theme="gilded"] .battle__combo-controls::before {
-  inset: -6px -8px;
-  border: 1px solid #e1a85c;
-  background: var(--grain), var(--wood);
-  box-shadow: var(--inlay), 0 2px 0 1px #180904, 0 6px 9px #13050288;
-}
 [data-battle-theme="gilded"] .battle__combo[data-combo-stage="0"] {
   --combo-mid: #f8d498;
   --combo-lo: #b17e49;
 }
 [data-battle-theme="gilded"] .combo-skill-button {
-  background: radial-gradient(ellipse, #643518, #1f0d04);
   transition: transform 90ms ease-out, filter 90ms ease-out;
-}
-[data-battle-theme="gilded"] .combo-skill-button::before {
-  filter: sepia(.78) saturate(1.45);
-}
-[data-battle-theme="gilded"] .combo-skill-button .combo-skill-button__name {
-  font-size: 20px;
-  text-shadow: 0 2px #150802, 0 0 4px #2b1105;
 }
 [data-battle-theme="gilded"] .combo-skill-button:disabled {
   opacity: .84;
@@ -358,11 +343,6 @@ html[data-motion="full"] [data-battle-theme="gilded"] .battle__slot.is-targeted:
   background: var(--recess);
   color: var(--ink-light);
   box-shadow: inset 0 0 0 1px #1d0c04, 0 1px #ffdc9144;
-}
-.battle-screen[data-battle-theme="gilded"] .battle-plan {
-  border-color: #ffdb77;
-  color: #fff0c0;
-  box-shadow: inset 0 0 8px #de7629;
 }
 
 /* 両端の山とエナジー。枚数は絵から独立した黒い札にする。 */
@@ -405,20 +385,6 @@ html[data-motion="full"] [data-battle-theme="gilded"] .battle__slot.is-targeted:
   transform: translateY(-3px);
   border-color: var(--aim);
   outline: 1px solid var(--star);
-}
-[data-battle-theme="gilded"] .energy {
-  bottom: 18px;
-  isolation: isolate;
-}
-[data-battle-theme="gilded"] .energy::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -6px;
-  border: 1px solid var(--hairline);
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px #281407, 0 0 0 4px #835126, 0 4px 12px #100401;
-  pointer-events: none;
 }
 
 
@@ -463,17 +429,6 @@ html[data-motion="full"] [data-battle-theme="gilded"] .battle__slot.is-targeted:
 }
 [data-battle-theme="gilded"] .end-turn:disabled { opacity: .75; }
 
-/* 行動予告は既存の10pxの縁取りと同じ外寸。敵と味方で内側の色を分ける。 */
-[data-battle-theme="gilded"] .battle__side--enemy .intent,
-[data-battle-theme="gilded"] .battle__side--player .intent {
-  border-image: none;
-  background: var(--recess);
-  box-shadow: var(--inlay), 0 1px 0 1px #d5a05e, 0 3px 3px #140602;
-}
-[data-battle-theme="gilded"] .battle__side--enemy .intent {
-  background: linear-gradient(#1c0904, #511b10);
-  box-shadow: inset 0 0 0 2px #1f0a05, inset 0 0 0 3px #bd5631, 0 1px 0 1px #e6a355, 0 3px 3px #140602;
-}
 [data-battle-theme="gilded"] .battle__side .status-replay-button,
 [data-battle-theme="gilded"] .battle__side .status-replay-button[data-feed-state="ready"] {
   color: var(--ink-light);

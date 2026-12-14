@@ -149,7 +149,7 @@ describe('BattleScreen: パーティの戦闘', () => {
     renderBattle()
     await screen.findByRole('button', { name: 'READY' })
     expect(screen.queryByRole('group', { name: 'パーティ' })).toBeNull()
-    expect(screen.queryByRole('button', { name: '全員 READY' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'READY ALL' })).toBeNull()
   })
 
   it('帯のキャラを押すと、そのキャラの手札に替わり、命令はそのキャラの名前で送る', async () => {
@@ -217,7 +217,7 @@ describe('BattleScreen: パーティの戦闘', () => {
       }
     })
     renderBattle()
-    fireEvent.click(await screen.findByRole('button', { name: '全員 READY' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'READY ALL' }))
 
     await waitFor(() => expect(sent).toHaveLength(2))
     expect(sent.map(s => s.body.participantId)).toEqual(['player:1', 'player:0'])
@@ -277,7 +277,7 @@ describe('BattleScreen: パーティの戦闘', () => {
     await waitFor(() => expect(handNames(container).join()).toContain('ゲストの札'))
     const chips = within(strip).getAllByRole('button', { name: /を操作する$/ })
     expect(chips.map(chip => (chip as HTMLButtonElement).disabled)).toEqual([true, false, true])
-    expect(within(strip).getByText('ダウン')).toBeInTheDocument()
+    expect(within(strip).getByText('DOWN')).toBeInTheDocument()
     expect(within(strip).getByText('CPU')).toBeInTheDocument()
     expect(chips[1]).toHaveAttribute('aria-pressed', 'true')
   })
@@ -288,11 +288,11 @@ describe('BattleScreen: パーティの戦闘', () => {
       state: battleState([participant(0, cpu), participant(1, cpu)], { turn: 2 }), steps: [],
     }))
     renderBattle()
-    fireEvent.click(await screen.findByRole('button', { name: '進める' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'NEXT' }))
 
     await waitFor(() => expect(sent).toHaveLength(1))
     expect(sent[0].url).toBe('advance')
     expect(screen.queryByRole('button', { name: 'READY' })).toBeNull()
-    expect(screen.queryByRole('button', { name: '全員 READY' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'READY ALL' })).toBeNull()
   })
 })

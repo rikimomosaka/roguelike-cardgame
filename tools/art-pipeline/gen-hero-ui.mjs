@@ -709,6 +709,69 @@ const CAIN = {
   },
 }
 
+// 2026-12-14 戦闘用の宝石と紋章。文字とコストはゲーム側で重ねる。
+// セラの炎、シオンの二相、カインの角、ミレイユの盾、ユノの葉、ライラの音符、つかさのハート。
+const crests = {
+  default_frame: ['46240c','97521c','edaf45','ffed9a', ['....w....','...whg...','..whchg..','.whcccsg.','..whcsg..','...whg...','....g....']],
+  default: ['581625','ad2220','ff6127','ffdf68', ['.....h...','....wh...','..c.hhc..','..chwhcc.','.chwwwhc.','.shwhhcs.','..scccs..']],
+  striker_shion: ['182256','34459c','419dfa','a2f7ff', ['....w....','..hwwgc..','.hw..rgc.','.hwcrrrg.','.hccr..g.','..crrgg..','....g....']],
+  striker_cain: ['380f29','841739','e62d44','ff9980', ['w.......w','wh..g..hw','.hgcwcgh.','.schwhcs.','..cwgwc..','...hch...','....c....']],
+  guardian_mireille: ['082b58','095eae','2bc5ff','b4ffff', ['....w....','.wwwgwww.','.ghcwcsg.','.gwwwwwg.','..gcwsg..','...gwg...','....g....']],
+  tactician_yuno: ['102f21','216335','76c735','deff87', ['......hhw','...hhwhc.','..hhwhcs.','.hcwhcs..','.cwhcs...','.whss....','w........']],
+  enhancer_lyra: ['361357','6426a6','c56eff','ffc7ff', ['...wwwwg.','...g..wg.','...g...g.','...g..wh.','..wh.whc.','.whc..c..','..c......']],
+  tutorial_tsukasa: ['57162f','bb3066','ff6298','ffc7db', ['..wh.wh..','.whchhhc.','.hccwccc.','.chcccsc.','..chcsc..','...ccc...','....s....']],
+}
+
+function battleEmblem(cv, id, part) {
+  const [dark, shade, color, light, crest] = crests[id]
+  const ink = '#120c1c', white = '#fffde5', gold = '#ecb34e', glint = '#fff1a8', bronze = '#8a481f'
+  const colors = { w: white, g: gold, h: '#'+light, c: '#'+color, s: '#'+shade, r: '#ff6056' }
+  const enamel = ['#'+dark, '#'+shade, '#'+color, '#'+light]
+  const energy = part === 'energy', royal = part === 'ultimate'
+  const cx = cv.w / 2, cy = cv.h / 2
+  const metal = (lit, facet) => lit ? (facet ? glint : gold) : (facet ? gold : bronze)
+  for (let y = 0; y < cv.h; y++) for (let x = 0; x < cv.w; x++) {
+    const dx = x + .5 - cx, dy = y + .5 - cy
+    const u = Math.abs(dx), v = Math.abs(dy)
+    const facet = dx * dy > 0
+    const bright = dy + dx / 2 < 0
+    let pixel
+    if (energy) {
+      const r = Math.max(u, v, (u + v) * .7)
+      const cut = Math.abs(u - v)
+      if (r > 17) continue
+      if (r > 16 || (cut < .6 && r > 12)) pixel = ink
+      else if (r > 15) pixel = metal(bright, facet)
+      else if (r > 12) pixel = enamel[(r > 13.5 ? 2 : 1) + Number(facet)]
+      else if (r > 11) pixel = bright ? bronze : glint
+      else if (r > 10) pixel = ink
+      else pixel = enamel[Number(dy < -5)]
+    } else {
+      // 切り子状の地。奥義は高い両翼と下端の宝石、戦技は両脇の矢羽で識別。
+      const edge = Math.max(u - 18, v - 10, u + v - 23)
+      if (edge > 1) continue
+      if (edge > 0 || edge === -2) pixel = ink
+      else if (edge > -2) pixel = metal(bright, facet)
+      else if (edge > -4) pixel = enamel[royal ? 2 : Number(bright) + 1]
+      else if (u + v >= 15) pixel = enamel[bright ? 1 : 0]
+      else pixel = enamel[dy < 0 ? 1 : 0]
+    }
+    cv.set(x, y, pixel)
+  }
+  const layer = new Canvas(cv.w, cv.h)
+  const wing = royal
+    ? ['w........', 'wwg......', '.wggg....', '..wgggg..', '.whwggggg', '..whhwwgg', '...wchhww', '..wwhhccs', '...whccs.', '....gcs..']
+    : ['...w..', '..whg.', '.whg..','whgc..','ghcc..','.ghg..','..ggg.','...g..']
+  for (const flip of [false, true]) {
+    const x = flip ? cv.w - wing[0].length : 0
+    layer.sprite(x, royal ? 0 : cy - 4, wing, colors, { flip })
+  }
+  layer.sprite(cx - 4, 0, crest, colors)
+  const gem = ['..w..','.whg.','whccg','.gsg.','..g..']
+  layer.sprite(cx - 2, cv.h - 5, gem, colors)
+  cv.overlay(layer, ink)
+}
+
 const THEMES = {
   enemy: ENEMY,
   default_frame: GENERIC,
@@ -727,6 +790,11 @@ for (const [id, theme] of Object.entries(THEMES)) {
   for (const part of theme.parts ?? PARTS) {
     const [W, H] = SIZE[part]
     const cv = new Canvas(W, H)
+    if (crests[id] && ['energy', 'tactical', 'ultimate'].includes(part)) {
+      battleEmblem(cv, id, part)
+      save(id, part, cv)
+      continue
+    }
     theme.under?.(cv, part)
     const { mask, rings, fill } = theme.plate(part, W, H)
     const info = paintShape(cv, mask, { rings, fill: fill ?? theme.fill })

@@ -327,7 +327,7 @@ describe('BattleScreen character skill integration', () => {
       name: '除外 (1枚、伏策待機中1枚) を表示',
     })
     expect(exhaust).toHaveClass('has-armed-contingency')
-    expect(exhaust).toHaveTextContent('伏策 1')
+    expect(exhaust).toHaveTextContent('SET 1')
 
     fireEvent.click(exhaust)
     expect(await screen.findByText('伏策待機中：相手のアタック時')).toBeTruthy()
@@ -416,10 +416,11 @@ describe('BattleScreen character skill integration', () => {
 
     const { container } = renderBattle()
     fireEvent.click(await screen.findByRole('button', {
-      name: '再生予定（1枚）',
+      name: 'LOG（再生予定1枚）',
     }))
 
-    expect(await screen.findByRole('dialog', { name: '再生予定' })).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: /REPLAY PLAN/ }))
+    expect(await screen.findByRole('dialog', { name: 'REPLAY PLAN' })).toBeInTheDocument()
     expect(container.querySelector('.finisher-record__cards .card__name')).toHaveTextContent('決着斬り')
     expect(container.querySelector('[data-afterimage-order="1"]')).not.toBeNull()
     expect(container.querySelector('[data-attack-summary="20(2HIT)"]')).not.toBeNull()

@@ -1,6 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { getBattleReplay } from '../../api/battle'
-import type { FinisherRecordCardDto, FinisherRecordDto } from '../../api/types'
+import { cardArt, cardBack, heroUi, potionIcon } from '../../presentation/assets'
+import { UpgradeBadge } from '../../components/UpgradeBadge'
+import type { BattleReplayEntryDto, FinisherRecordCardDto, FinisherRecordDto } from '../../api/types'
 import { Card } from '../../components/Card'
 import type { CardType } from '../../components/Card'
 import { rarityCodeFromName } from '../../components/rarity'
@@ -9,25 +11,26 @@ import './FinisherRecordModal.css'
 export function RecordButtons({ record, afterimage, onOpen }: {
   record?: FinisherRecordDto | null
   afterimage: number
-  onOpen: (view: 'log' | 'plan') => void
+  onOpen: () => void
 }) {
-  const count = record?.cards.length ?? 0
+  const count = planCount(record, afterimage)
   return (
-    <>
-      <button type="button" className="finisher-record-button battle-log" onClick={() => onOpen('log')}
-        aria-haspopup="dialog">ログ</button>
-      {((record?.afterimageStacks ?? afterimage) > 0 || record?.savedByFinisher) && (
-        <button type="button" className="finisher-record-button battle-plan" onClick={() => onOpen('plan')}
-          aria-haspopup="dialog" aria-label={`再生予定（${count}枚）`}>
-          再生予定 <b>{count}</b>
-        </button>
-      )}
-    </>
+    <button type="button" className="finisher-record-button battle-log" onClick={onOpen}
+      aria-haspopup="dialog" aria-label={count ? `LOG（再生予定${count}枚）` : 'LOG'}>
+      LOG{count > 0 && <b>{count}</b>}
+    </button>
   )
 }
 
-function RecordDialog({ title, onClose, children }: {
+function planCount(record: FinisherRecordDto | null | undefined, afterimage: number) {
+  return record?.savedByFinisher || (record?.afterimageStacks ?? afterimage) > 0
+    ? record?.cards.length ?? 0 : 0
+}
+
+function RecordDialog({ title, onClose, children, navigation, onBack }: {
   title: string
+  navigation?: ReactNode
+  onBack?: () => void
   onClose: () => void
   children: ReactNode
 }) {
@@ -37,11 +40,12 @@ function RecordDialog({ title, onClose, children }: {
       if (event.key !== 'Escape') return
       event.preventDefault()
       event.stopImmediatePropagation()
-      onClose()
+      if (onBack) onBack()
+      else onClose()
     }
     window.addEventListener('keydown', handleKeyDown, true)
     return () => window.removeEventListener('keydown', handleKeyDown, true)
-  }, [onClose])
+  }, [onBack, onClose])
 
   return (
     <div className="finisher-record__backdrop" role="presentation" onClick={onClose}>
@@ -56,6 +60,7 @@ function RecordDialog({ title, onClose, children }: {
           <div>
             <h2 id="finisher-record-title">{title}</h2>
           </div>
+          {navigation}
           <button type="button" onClick={onClose} aria-label="閉じる">×</button>
         </header>
         {children}
@@ -64,67 +69,139 @@ function RecordDialog({ title, onClose, children }: {
   )
 }
 
-type TurnLog = { turn: number; cards: FinisherRecordCardDto[] }
+type Action = {
+  sequence: number
+  label: string
+  name: string
+  image: string
+  upgraded?: boolean
+}
 
-export function BattleLogModal({ accountId, participantId, actorInstanceId, turn, history, subject, onClose }: {
+function cardAction({ playSequence, card }: FinisherRecordCardDto, heroId?: string): Action {
+  return {
+    sequence: playSequence, label: 'CARD', name: card.displayName,
+    image: cardArt(card.definitionId, heroId) ?? cardBack(), upgraded: card.isUpgraded,
+  }
+}
+
+function logAction(entry: BattleReplayEntryDto, heroId?: string): Action | null {
+  const { kind, card, sequence, ability, source } = entry
+  if (kind === 'playCard' && card) return cardAction({ playSequence: sequence, card }, heroId)
+  const id = ability?.definitionId ?? source?.actionDefinitionId ?? entry.note
+  const name = ability?.displayName ?? source?.actionDisplayName
+  if (kind === 'usePotion') {
+    return { sequence, label: 'POTION', name: name ?? 'ポーション', image: potionIcon(id ?? 'unknown') }
+  }
+  if (kind === 'useCharacterSkill') {
+    const ultimate = id === 'ultimate'
+    return {
+      sequence, label: ultimate ? 'ULTIMATE' : 'TACTICAL',
+      name: name ?? (ultimate ? '奥義' : '戦技'), image: heroUi(heroId, ultimate ? 'ultimate' : 'tactical'),
+    }
+  }
+  return null
+}
+
+export function BattleLogModal({ accountId, participantId, actorInstanceId, turn, history, subject, heroId,
+  record, afterimage = 0, plannedIntent, onClose }: {
   accountId: string
   participantId?: string
   actorInstanceId?: string
   turn: number
   history: readonly FinisherRecordCardDto[]
   subject?: string
+  heroId?: string
+  record?: FinisherRecordDto | null
+  afterimage?: number
+  plannedIntent?: ReactNode
   onClose: () => void
 }) {
-  const [log, setLog] = useState<TurnLog[] | null>(null)
+  const [log, setLog] = useState<Map<number, Action[]> | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, retry] = useState(0)
+  const [plan, setPlan] = useState(false)
+  const list = useRef<HTMLDivElement>(null)
   useEffect(() => {
     let cancelled = false
-    // 開いた時とターン更新時に全ターンを取得。対象者が受けた効果や残光の再実行は使用履歴に混ぜない。
     if (!participantId && !actorInstanceId) return
     getBattleReplay(accountId, { participantId, actorInstanceId }).then(({ entries }) => {
       if (cancelled) return
-      const turns = new Map<number, FinisherRecordCardDto[]>()
+      const turns = new Map<number, Action[]>()
       for (const entry of entries) {
-        if (entry.kind !== 'playCard' || !entry.card || entry.viewKind !== 'action') continue
+        // 本人の決定だけを確定順に残す。被効果、解決、残光の再実行は混ぜない。
+        if (entry.viewKind !== 'action') continue
         if (participantId && entry.participantId !== participantId) continue
         if (actorInstanceId && entry.actorInstanceId !== actorInstanceId) continue
-        const cards = turns.get(entry.turn) ?? []
-        cards.push({ playSequence: entry.sequence, card: entry.card })
-        turns.set(entry.turn, cards)
+        const action = logAction(entry, heroId)
+        if (!action) continue
+        const actions = turns.get(entry.turn) ?? []
+        actions.push(action)
+        turns.set(entry.turn, actions)
       }
-      setLog(Array.from(turns, ([turn, cards]) => ({ turn, cards })).reverse())
+      setLog(turns)
     }).catch(() => { if (!cancelled) setFailed(true) })
     return () => { cancelled = true }
-  }, [accountId, participantId, actorInstanceId, attempt])
+  }, [accountId, participantId, actorInstanceId, heroId, attempt])
+
+  // 初回と非同期取得後だけ末尾へ。閲覧中に過去のターンから引き戻さない。
+  useLayoutEffect(() => {
+    if (list.current) list.current.scrollTop = list.current.scrollHeight
+  }, [log, plan])
+
+  if (plan) return (
+    <ReplayPlanModal record={record ?? null} afterimage={afterimage} plannedIntent={plannedIntent}
+      onBack={() => setPlan(false)} onClose={onClose} />
+  )
 
   const unavailable = failed || (!participantId && !actorInstanceId)
-  const groups = log ?? []
-  // 記録にまだ届いていない現在ターンは表示中の状態で補う。同一カードの複数使用も残す。
-  const current = groups.find(group => group.turn === turn)
-  const visible = history.length > (current?.cards.length ?? 0)
-    ? [{ turn, cards: history }, ...groups.filter(group => group.turn !== turn)]
-    : groups
+  const groups = new Map(log)
+  // 記録取得前や通信失敗時は、取得できていないターンを空扱いしない。
+  if (log) {
+    for (let number = 1; number <= turn; number++) {
+      if (!groups.has(number)) groups.set(number, [])
+    }
+  }
+  const current = groups.get(turn) ?? []
+  const recorded = current.filter(action => action.label === 'CARD').length
+  if (history.length > recorded) {
+    groups.set(turn, [...current, ...history.slice(recorded).map(item => cardAction(item, heroId))])
+  }
+  const count = planCount(record, afterimage)
   return (
-    <RecordDialog title="ログ" onClose={onClose}>
+    <RecordDialog title="LOG" onClose={onClose} navigation={
+      <button type="button" className="record-nav" onClick={() => setPlan(true)}>
+        REPLAY PLAN · {count}
+      </button>
+    }>
       <p className="finisher-record__note">
         {subject && `${subject}　·　`}
-        {unavailable ? '全ターンの記録を取得できません。現在のターンのみ表示します。'
-          : log ? '戦闘開始から使用したカードを、ターンごとに使用順で表示します。' : '記録を読み込み中…'}
-        {failed && <button type="button" onClick={() => { setFailed(false); retry(n => n + 1) }}>再読み込み</button>}
+        {unavailable ? '全ターンの記録を取得できません。現在のターンのカードのみ表示します。'
+          : log ? 'カード、ポーション、戦技、奥義を使用順に表示します。' : '記録を読み込み中…'}
+        {failed && <button type="button" onClick={() => { setFailed(false); retry(n => n + 1) }}>RETRY</button>}
       </p>
-      {visible.map(group => (
-        <section key={group.turn} className="battle-log-turn">
-          <h3>ターン {group.turn} <small>{group.cards.length}枚</small></h3>
-          <RecordCards entries={group.cards} />
-        </section>
-      ))}
-      {!visible.length && (log || unavailable) && <p className="finisher-record__empty">まだカードを使っていません。</p>}
+      <div className="battle-log-list" ref={list}>
+        {[...groups].sort(([a], [b]) => a - b).map(([number, actions]) => (
+          <section key={number} className="battle-log-turn">
+            <h3>TURN {number}</h3>
+            {actions.length ? <ol aria-label={`ターン${number}の行動`} tabIndex={0}>
+              {actions.map((action, index) => (
+                <li key={`${action.sequence}:${index}`}>
+                  <img src={action.image} alt="" />
+                  <small>{index + 1} · {action.label}</small>
+                  <span>{action.name}{action.upgraded && <UpgradeBadge />}</span>
+                </li>
+              ))}
+            </ol> : <p>—</p>}
+          </section>
+        ))}
+        {!groups.size && (log || unavailable) && <p className="finisher-record__empty">まだ行動していません。</p>}
+      </div>
     </RecordDialog>
   )
 }
 
-export function ReplayPlanModal({ record, afterimage, onClose, plannedIntent }: {
+export function ReplayPlanModal({ record, afterimage, onClose, onBack, plannedIntent }: {
+  onBack?: () => void
   record: FinisherRecordDto | null
   afterimage: number
   onClose: () => void
@@ -133,7 +210,9 @@ export function ReplayPlanModal({ record, afterimage, onClose, plannedIntent }: 
   const stacks = record?.afterimageStacks ?? afterimage
   const cards = stacks > 0 || record?.savedByFinisher ? record?.cards ?? [] : []
   return (
-    <RecordDialog title="再生予定" onClose={onClose}>
+    <RecordDialog title="REPLAY PLAN" onClose={onClose} onBack={onBack} navigation={
+      onBack && <button type="button" className="record-nav" onClick={onBack}>‹ LOG</button>
+    }>
       {cards.length > 0 ? (
         <p className="finisher-record__note">
           {record?.savedByFinisher && '終撃で保存　·　'}
@@ -159,31 +238,28 @@ export function ReplayPlanModal({ record, afterimage, onClose, plannedIntent }: 
           <p>現在の状態では予定アタックはありません。</p>
         </section>
       ) : null}
-      <RecordCards entries={cards} planned />
+      <RecordCards entries={cards} />
     </RecordDialog>
   )
 }
 
-function RecordCards({ entries, planned = false }: {
+function RecordCards({ entries }: {
   entries: readonly FinisherRecordCardDto[]
-  planned?: boolean
 }) {
   return (
     <ol className="finisher-record__cards">
       {entries.map((entry, index) => {
         const card = entry.card
-        const order = planned ? index + 1 : undefined
+        const order = index + 1
         return (
           <li
             key={`${entry.playSequence}:${card.cardInstanceId}`}
-            className={order ? 'is-afterimage-saved' : undefined}
+            className="is-afterimage-saved"
             data-afterimage-order={order}
           >
-            {order ? (
-              <span className="finisher-record__order" aria-label={`残光の再実行順 ${order}`}>
-                {order}
-              </span>
-            ) : null}
+            <span className="finisher-record__order" aria-label={`残光の再実行順 ${order}`}>
+              {order}
+            </span>
             <Card
               cardId={card.definitionId}
               name={card.displayName}
