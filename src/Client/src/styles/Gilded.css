@@ -395,7 +395,7 @@ html[data-frame="gilded"] .map-screen__controls output {
 
 /* 通常の所属枠は金具を原寸で描画済み。旧装飾はカースと敵の枠に残す。 */
 html[data-frame="gilded"] .card:is(.card--pool-curse, .card--pool-enemy):not(.card--rarity-t)::after {
-  background: url("./card-inlay.svg") center / 100% 100% no-repeat;
+  background: var(--card-inlay);
 }
 html[data-frame="gilded"] .card__seal {
   position: absolute;

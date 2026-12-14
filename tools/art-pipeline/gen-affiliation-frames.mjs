@@ -25,7 +25,7 @@ function frame(spec) {
   for (let y = 0; y < 157; y++) for (let x = 0; x < 112; x++) {
     const u = Math.min(x, 111 - x), v = Math.min(y, 156 - y)
     const edge = Math.min(u, v, Math.max(0, u + v - 5))
-    c.set(x, y, rim[edge] ?? base)
+    c.set(x, y, rim[edge] ?? spec.paper ?? base)
   }
   c.rect(5, 27, 106, 29, ink)
   c.rect(5, 28, 106, 28, metal)
@@ -95,7 +95,7 @@ function sigils() {
     for (const points of strokes[id]) for (const flip of [false, true]) {
       const X = x => 20 * i + (flip ? 19 - x : x)
       for (let j = 2; j < points.length; j += 2) {
-        sheet.line(X(points[j - 2]), points[j - 1], X(points[j]), points[j + 1], spec.enamel[3])
+        sheet.line(X(points[j - 2]), points[j - 1], X(points[j]), points[j + 1], spec.enamel[spec.paper ? 2 : 3])
       }
     }
   })

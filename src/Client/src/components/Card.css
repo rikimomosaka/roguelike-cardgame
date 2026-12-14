@@ -5,6 +5,7 @@
    ============================================================= */
 
 .card {
+  --card-inlay: url('../styles/card-inlay.svg') center / 100% 100% no-repeat;
   --card-art-mask: url('/assets/cards/frames/masks/attack.png');
   width: var(--card-width);
   height: var(--card-height);
@@ -545,9 +546,7 @@
   font-size: 8px;
 }
 
-/* ---------- Description (Phase 10.5.M2) ----------
-   カード下半分に formatter 出力テキストを描画。CardDesc が marker を span 化し、
-   ここで黒フチ + 小さめ font + 中央寄せに整形する。 */
+/* 説明欄。行数に応じて行間と高さを調整する。 */
 .card__desc {
   position: absolute;
   z-index: 3;
@@ -560,15 +559,13 @@
   align-items: flex-start;
   justify-content: center;
   text-align: center;
-  /* The former 2px top inset put the first outlined glyph too close to the
-     illustrated rule. Move every line-count layout down by exactly 2px. */
+  /* 絵の下の罫線から文字の縁を離す。 */
   padding: 4px 1px 1px;
   font-family: var(--font-body);
   font-synthesis: none;
   font-size: 9px;
   line-height: 1.25;
   color: #ffffff;
-  /* Four hard one-pixel offsets form a crisp outline without blur. */
   text-shadow:
     -1px 0 0 #000,
     1px 0 0 #000,
@@ -578,27 +575,21 @@
   letter-spacing: 0;
 }
 
-/* Two and three lines have enough vertical room for a more readable rhythm. */
 .card__desc .card-desc[data-lines='2'],
 .card__desc .card-desc[data-lines='3'] {
   line-height: 1.35;
 }
 
-/* Four lines already use the balanced dense rhythm. */
 .card__desc .card-desc[data-lines='4'] {
   line-height: 1.08;
 }
 
-/* Five full glyph rows need a slight vertical-only squeeze after the global
-   2px downward shift. Horizontal CardDesc fitting remains independent. */
+/* 5行では縦だけ圧縮。横は CardDesc が調整する。 */
 .card__desc .card-desc[data-lines='5'] {
   line-height: 1;
   transform: scaleY(0.88);
   transform-origin: center top;
 }
-
-/* card__desc 内の CardDesc 系 span は色を保つが、text-shadow は親から継承される
-   ので各色の数字/keyword 等も黒フチが乗る。 */
 
 /* 枠・台座に抜いた地金を共通の色で満たす。下辺の石は本文 (z=3) より後ろ。 */
 .card--rarity-c { --card-metal: linear-gradient(145deg, #ffcea1, #ad5028 28%, #ffb076 53%, #8c361c 75%, #f59a64); }
@@ -626,7 +617,7 @@
   z-index: 2;
   pointer-events: none;
   background: var(--card-metal);
-  mask: url('../styles/card-inlay.svg') center / 100% 100% no-repeat;
+  mask: var(--card-inlay);
   mask-mode: luminance;
   /* 旧金具の右上の菱形だけを抜き、状態マークの場所を空ける。 */
   clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 83% 4%, 83% 14%, 92% 14%, 92% 4%, 83% 4%);
@@ -648,7 +639,11 @@
 .card--pool-guardian { --card-panel: #0b1c28; --card-sigil: -40px; }
 .card--pool-tactician { --card-panel: #192008; --card-sigil: -80px; }
 .card--pool-enhancer { --card-panel: #210f2c; --card-sigil: -120px; }
-.card--pool-universal { --card-panel: #241b17; --card-sigil: -160px; }
+.card--pool-universal {
+  --card-panel: #fff0c8;
+  --card-sigil: -160px;
+  --title-shade: #fff0c8f2 13%;
+}
 .card:not(.card--pool-curse, .card--pool-enemy) .card__desc::before {
   content: '';
   position: absolute;
@@ -782,7 +777,7 @@ html[data-motion='off'] .card__art-content > .card-owner-art--entering > img { a
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(#0a06048c, #0a060457 11%, transparent 19%),
+    linear-gradient(var(--title-shade, #0a06048c, #0a060457 11%), transparent 19%),
     linear-gradient(to top, color-mix(in srgb, var(--card-panel) 84%, transparent) 35%, transparent 42%);
 }
 
@@ -834,6 +829,25 @@ html[data-motion='off'] .card__art-content > .card-owner-art--entering > img { a
   text-shadow:
     -1px 0 0 #1a0f08, 1px 0 0 #1a0f08, 0 -1px 0 #1a0f08, 0 1px 0 #1a0f08,
     0 0 4px rgba(255, 200, 60, 0.75);
+}
+
+/* クリーム地では同じ等級・効果の色相を濃いインクで表す。 */
+.card--pool-universal .card__name {
+  --rarity-c: #30190d;
+  --rarity-r: #113c72;
+  --rarity-e: #57216e;
+  --rarity-l: #602b05;
+  text-shadow: 0 1px #fffbe9;
+}
+.card--pool-universal .card-desc {
+  --desc-ink: #211308;
+  --desc-amber: #7b2904;
+  --desc-blue: #153a76;
+  --desc-green: #004d2f;
+  --desc-red: #920e22;
+  --desc-violet: #531577;
+  --desc-engraved: #e5c5ff;
+  text-shadow: -1px 0 #fff4d6, 1px 0 #fff4d6, 0 -1px #fff4d6, 0 1px #fff4d6;
 }
 
 html[data-motion='reduced'] .card__legend-sheen > i { animation-duration: 13s; }

@@ -49,7 +49,9 @@ export const classes = {
     ],
   },
   universal: {
-    enamel: ['#241b17', '#514034', '#927c5a', '#d7c393', '#fff6d8'],
+    // 明るい地には濃い紋章と角の下地を合わせる。コストの数字は濃い台座に残す。
+    paper: '#fff0c8',
+    enamel: ['#402416', '#deb566', '#925423', '#ffe5a0', '#fffef0'],
     motif: [
       'llgggg..l',
       'lg.....g.',
@@ -63,12 +65,12 @@ export const classes = {
 }
 
 // アーツの上側は y37 から種類枠が内側に張り出す。窓の外に 9×7 で納める。
-export function corners(c, { enamel: [base, , , bright, shine], motif }) {
+export function corners(c, { enamel: [base, , mid, bright, shine], motif, paper }) {
   const colors = { l: shine, g: bright }
   for (const flip of [false, true]) {
     const x = flip ? 98 : 5
     for (const y of [30, 91]) {
-      c.rect(x, y, x + 8, y + 6, base)
+      c.rect(x, y, x + 8, y + 6, paper ? mid : base)
       c.sprite(x, y, y === 30 ? motif : [...motif].reverse(), colors, { flip })
     }
   }
