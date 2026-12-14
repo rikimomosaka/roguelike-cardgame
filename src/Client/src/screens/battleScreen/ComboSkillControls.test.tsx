@@ -166,15 +166,15 @@ describe('BattleComboControls', () => {
   it('shows the replay plan count on the single log button', () => {
     const open = vi.fn()
     const { rerender } = render(<RecordButtons record={finisherRecord} afterimage={1} onOpen={open} />)
-    fireEvent.click(screen.getByRole('button', { name: 'LOG（再生予定1枚）' }))
+    fireEvent.click(screen.getByRole('button', { name: 'LOG（保存されたアクション1枚）' }))
     expect(open).toHaveBeenCalledOnce()
     expect(screen.getAllByRole('button')).toHaveLength(1)
 
     const ordinary = { ...finisherRecord, savedByFinisher: false }
     rerender(<RecordButtons record={ordinary} afterimage={1} onOpen={open} />)
-    expect(screen.getByRole('button', { name: 'LOG（再生予定1枚）' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'LOG（保存されたアクション1枚）' })).toBeInTheDocument()
     rerender(<RecordButtons record={{ ...ordinary, afterimageStacks: 0 }} afterimage={0} onOpen={open} />)
-    expect(screen.queryByRole('button', { name: /再生予定/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /保存されたアクション/ })).toBeNull()
     expect(screen.getByRole('button', { name: 'LOG' })).toBeInTheDocument()
   })
 
@@ -192,9 +192,9 @@ describe('BattleComboControls', () => {
     // ボタンの字は「戦技」「奥義」だけ。消費は数だけのバッジ（「消費」の字は出さない）。
     const tacticalButton = within(controls.children[0] as HTMLElement).getByRole('button')
     const ultimateButton = within(controls.children[2] as HTMLElement).getByRole('button')
-    expect(tacticalButton.querySelector('.combo-skill-button__name')).toHaveTextContent(/^TACTICAL$/)
+    expect(tacticalButton.querySelector('.combo-skill-button__name')).toHaveTextContent(/^戦技$/)
     expect(tacticalButton.querySelector('.combo-skill-button__cost--gauge')).toHaveTextContent(/^3$/)
-    expect(ultimateButton.querySelector('.combo-skill-button__name')).toHaveTextContent(/^ULTIMATE$/)
+    expect(ultimateButton.querySelector('.combo-skill-button__name')).toHaveTextContent(/^奥義$/)
     expect(ultimateButton.querySelector('.combo-skill-button__cost--gauge')).toHaveTextContent(/^6$/)
     expect(tacticalButton).not.toHaveTextContent('消費')
     expect(ultimateButton).not.toHaveTextContent('消費')
@@ -256,7 +256,7 @@ describe('BattleComboControls', () => {
     )
 
     const tactical = screen.getByRole('button', { name: '戦技：拡散の構え（ゲージ3消費）' })
-    expect(tactical).toHaveTextContent(/^TACTICAL3$/)
+    expect(tactical).toHaveTextContent(/^戦技3$/)
     expect(tactical).not.toHaveTextContent('拡散の構え')
     expect(tactical.querySelector('.combo-skill-button__title')).toBeNull()
     expect(tactical.querySelector('.combo-skill-button__reason')).toBeNull()

@@ -416,11 +416,11 @@ describe('BattleScreen character skill integration', () => {
 
     const { container } = renderBattle()
     fireEvent.click(await screen.findByRole('button', {
-      name: 'LOG（再生予定1枚）',
+      name: 'LOG（保存されたアクション1枚）',
     }))
 
-    fireEvent.click(await screen.findByRole('button', { name: /REPLAY PLAN/ }))
-    expect(await screen.findByRole('dialog', { name: 'REPLAY PLAN' })).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: /保存されたアクション/ }))
+    expect(await screen.findByRole('dialog', { name: '保存されたアクション' })).toBeInTheDocument()
     expect(container.querySelector('.finisher-record__cards .card__name')).toHaveTextContent('決着斬り')
     expect(container.querySelector('[data-afterimage-order="1"]')).not.toBeNull()
     expect(container.querySelector('[data-attack-summary="20(2HIT)"]')).not.toBeNull()

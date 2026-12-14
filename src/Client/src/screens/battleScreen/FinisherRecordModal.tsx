@@ -1,11 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { getBattleReplay } from '../../api/battle'
-import { cardArt, cardBack, heroUi, potionIcon } from '../../presentation/assets'
+import { actorMetrics, actorSheet, cardArt, cardBack, heroUi, potionIcon } from '../../presentation/assets'
 import { UpgradeBadge } from '../../components/UpgradeBadge'
 import type { BattleReplayEntryDto, FinisherRecordCardDto, FinisherRecordDto } from '../../api/types'
 import { Card } from '../../components/Card'
-import type { CardType } from '../../components/Card'
-import { rarityCodeFromName } from '../../components/rarity'
+import { CardArtHeroProvider, CardArtOwnerProvider, useCardArtOwner } from '../../components/CardArtOwner'
+import { FitText } from '../../components/FitText'
+import { useTooltipTarget } from '../../components/Tooltip'
+import { toReplayCardDemo } from './dtoAdapter'
 import './FinisherRecordModal.css'
 
 export function RecordButtons({ record, afterimage, onOpen }: {
@@ -16,7 +18,7 @@ export function RecordButtons({ record, afterimage, onOpen }: {
   const count = planCount(record, afterimage)
   return (
     <button type="button" className="finisher-record-button battle-log" onClick={onOpen}
-      aria-haspopup="dialog" aria-label={count ? `LOG（再生予定${count}枚）` : 'LOG'}>
+      aria-haspopup="dialog" aria-label={count ? `LOG（保存されたアクション${count}枚）` : 'LOG'}>
       LOG{count > 0 && <b>{count}</b>}
     </button>
   )
@@ -71,16 +73,17 @@ function RecordDialog({ title, onClose, children, navigation, onBack }: {
 
 type Action = {
   sequence: number
-  label: string
+  kind: 'カード' | 'ポーション' | '戦技' | '奥義'
   name: string
   image: string
-  upgraded?: boolean
+  card?: BattleReplayEntryDto['card']
+  ability?: BattleReplayEntryDto['ability']
 }
 
 function cardAction({ playSequence, card }: FinisherRecordCardDto, heroId?: string): Action {
   return {
-    sequence: playSequence, label: 'CARD', name: card.displayName,
-    image: cardArt(card.definitionId, heroId) ?? cardBack(), upgraded: card.isUpgraded,
+    sequence: playSequence, kind: 'カード', name: card.displayName,
+    image: cardArt(card.definitionId, heroId) ?? cardBack(), card,
   }
 }
 
@@ -90,19 +93,59 @@ function logAction(entry: BattleReplayEntryDto, heroId?: string): Action | null 
   const id = ability?.definitionId ?? source?.actionDefinitionId ?? entry.note
   const name = ability?.displayName ?? source?.actionDisplayName
   if (kind === 'usePotion') {
-    return { sequence, label: 'POTION', name: name ?? 'ポーション', image: potionIcon(id ?? 'unknown') }
+    return { sequence, kind: 'ポーション', name: name ?? 'ポーション', image: potionIcon(id ?? 'unknown'), ability }
   }
   if (kind === 'useCharacterSkill') {
     const ultimate = id === 'ultimate'
-    return {
-      sequence, label: ultimate ? 'ULTIMATE' : 'TACTICAL',
-      name: name ?? (ultimate ? '奥義' : '戦技'), image: heroUi(heroId, ultimate ? 'ultimate' : 'tactical'),
-    }
+    const label = ultimate ? '奥義' : '戦技'
+    return { sequence, kind: label, name: name ?? label, image: heroUi(heroId, ultimate ? 'ultimate' : 'tactical'), ability }
   }
   return null
 }
 
-export function BattleLogModal({ accountId, participantId, actorInstanceId, turn, history, subject, heroId,
+function LogItem({ action, order, heroId, actorImage }: {
+  action: Action
+  order: number
+  heroId?: string
+  actorImage?: string
+}) {
+  const { kind, name, image, card, ability } = action
+  const skill = kind === '戦技' || kind === '奥義'
+  const owner = useCardArtOwner()
+  // 説明はモーダルの外に出るため、行動者のカード絵と使用時点の情報を引き継ぐ。
+  const tip = useTooltipTarget(useMemo(() => {
+    const costs = [
+      ability?.energyCost && `エナジー${ability.energyCost}`,
+      ability?.comboGaugeCost && `ゲージ${ability.comboGaugeCost}`,
+    ].filter(Boolean).join(' / ')
+    return {
+      name: skill && name !== kind ? `${kind}：${name}` : name,
+      statusLine: card ? (
+        <div className="battle-log-card tip__card">
+          <CardArtOwnerProvider owner={owner}>
+            <CardArtHeroProvider heroId={heroId}>
+              <Card {...toReplayCardDemo(card)} detailsDisabled />
+            </CardArtHeroProvider>
+          </CardArtOwnerProvider>
+        </div>
+      ) : costs && `${costs}消費`,
+      desc: card?.description ?? ability?.description ?? 'この記録には効果の詳細がありません。',
+    }
+  }, [ability, card, heroId, kind, name, owner, skill]))
+
+  return (
+    <li tabIndex={0} {...tip}>
+      <span className="battle-log-art">
+        <img src={image} alt="" draggable={false} />
+        {skill && actorImage && <img className="battle-log-actor" src={actorImage} alt="" draggable={false} />}
+        <b>{order}</b>
+      </span>
+      <FitText>{name}{card?.isUpgraded && <UpgradeBadge />}</FitText>
+    </li>
+  )
+}
+
+export function BattleLogModal({ accountId, participantId, actorInstanceId, turn, history, subject, heroId, actorImage,
   record, afterimage = 0, plannedIntent, onClose }: {
   accountId: string
   participantId?: string
@@ -110,6 +153,7 @@ export function BattleLogModal({ accountId, participantId, actorInstanceId, turn
   turn: number
   history: readonly FinisherRecordCardDto[]
   subject?: string
+  actorImage?: string
   heroId?: string
   record?: FinisherRecordDto | null
   afterimage?: number
@@ -162,15 +206,16 @@ export function BattleLogModal({ accountId, participantId, actorInstanceId, turn
     }
   }
   const current = groups.get(turn) ?? []
-  const recorded = current.filter(action => action.label === 'CARD').length
+  const recorded = current.filter(action => action.card).length
   if (history.length > recorded) {
     groups.set(turn, [...current, ...history.slice(recorded).map(item => cardAction(item, heroId))])
   }
   const count = planCount(record, afterimage)
+  const stand = actorImage ?? (heroId && actorMetrics('heroes', heroId) ? actorSheet('heroes', heroId) : undefined)
   return (
     <RecordDialog title="LOG" onClose={onClose} navigation={
       <button type="button" className="record-nav" onClick={() => setPlan(true)}>
-        REPLAY PLAN · {count}
+        保存されたアクション · {count}
       </button>
     }>
       <p className="finisher-record__note">
@@ -185,11 +230,8 @@ export function BattleLogModal({ accountId, participantId, actorInstanceId, turn
             <h3>TURN {number}</h3>
             {actions.length ? <ol aria-label={`ターン${number}の行動`} tabIndex={0}>
               {actions.map((action, index) => (
-                <li key={`${action.sequence}:${index}`}>
-                  <img src={action.image} alt="" />
-                  <small>{index + 1} · {action.label}</small>
-                  <span>{action.name}{action.upgraded && <UpgradeBadge />}</span>
-                </li>
+                <LogItem key={`${action.sequence}:${index}`} action={action} order={index + 1}
+                  heroId={heroId} actorImage={stand} />
               ))}
             </ol> : <p>—</p>}
           </section>
@@ -210,7 +252,7 @@ export function ReplayPlanModal({ record, afterimage, onClose, onBack, plannedIn
   const stacks = record?.afterimageStacks ?? afterimage
   const cards = stacks > 0 || record?.savedByFinisher ? record?.cards ?? [] : []
   return (
-    <RecordDialog title="REPLAY PLAN" onClose={onClose} onBack={onBack} navigation={
+    <RecordDialog title="保存されたアクション" onClose={onClose} onBack={onBack} navigation={
       onBack && <button type="button" className="record-nav" onClick={onBack}>‹ LOG</button>
     }>
       {cards.length > 0 ? (
@@ -220,7 +262,7 @@ export function ReplayPlanModal({ record, afterimage, onClose, onBack, plannedIn
             ? `残光${stacks}　攻撃終了時に、${cards.length}枚を番号順に${stacks}回ずつ再実行します。`
             : '残光を得ると、攻撃終了時に番号順に再実行します。'}
         </p>
-      ) : <p className="finisher-record__empty">現在、再生予定のカードはありません。</p>}
+      ) : <p className="finisher-record__empty">保存されたアクションはありません。</p>}
       {plannedIntent ? (
         <section className="finisher-record__planned" aria-label="残光の予定アタック値">
           <h3>残光の予定アタック値</h3>
@@ -260,51 +302,10 @@ function RecordCards({ entries }: {
             <span className="finisher-record__order" aria-label={`残光の再実行順 ${order}`}>
               {order}
             </span>
-            <Card
-              cardId={card.definitionId}
-              name={card.displayName}
-              cost={card.currentCost}
-              costOrig={card.currentCost !== card.originalCost
-                ? card.originalCost
-                : null}
-              costOriginal={card.originalCost}
-              costChanges={card.costChanges.map(change => ({
-                kind: isCostChangeKind(change.kind) ? change.kind : 'unknown',
-                value: change.value,
-                sourceId: change.sourceId,
-                sourceName: change.sourceName,
-              }))}
-              type={cardType(card.cardType)}
-              rarity={rarityCodeFromName(card.rarity) ?? 'c'}
-              poolClass={card.poolClass ?? null}
-              upgraded={card.isUpgraded}
-              description={card.description}
-            />
+            <Card {...toReplayCardDemo(card)} />
           </li>
         )
       })}
     </ol>
   )
-}
-
-function cardType(value: string): CardType {
-  switch (value.toLowerCase()) {
-    case 'attack': return 'attack'
-    case 'power': return 'power'
-    case 'unit': return 'unit'
-    case 'curse': return 'curse'
-    case 'status': return 'status'
-    default: return 'skill'
-  }
-}
-
-function isCostChangeKind(
-  value: string,
-): value is 'fixed' | 'modifier' | 'status' | 'combo' | 'trait' | 'unknown' {
-  return value === 'fixed'
-    || value === 'modifier'
-    || value === 'status'
-    || value === 'combo'
-    || value === 'trait'
-    || value === 'unknown'
 }

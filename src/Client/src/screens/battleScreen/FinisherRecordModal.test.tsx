@@ -74,6 +74,12 @@ describe('戦闘記録', () => {
     expect(container.querySelectorAll('.battle-log-turn li')).toHaveLength(2)
     expect(container.querySelector('h3')).toHaveTextContent('TURN 1')
     expect(container.querySelector('.finisher-record__order')).toBeNull()
+    const item = screen.getByText('決着斬り').closest('li')!
+    fireEvent.mouseEnter(item, { clientX: 400, clientY: 300 })
+    const tip = screen.getByRole('tooltip')
+    expect(tip.querySelector('.card__name')).toHaveTextContent('決着斬り')
+    expect(tip.querySelector('.tip__desc')).toHaveTextContent('アタック')
+    fireEvent.mouseLeave(item)
     expect(getBattleReplay).toHaveBeenCalledWith('solo', { participantId: 'hero', actorInstanceId: undefined })
   })
 
@@ -81,22 +87,28 @@ describe('戦闘記録', () => {
     const base = { turn: 1, participantId: 'hero', viewKind: 'action' }
     getBattleReplay.mockResolvedValue({ entries: [
       { ...base, sequence: 1, kind: 'usePotion', ability: { definitionId: 'energy_potion', displayName: 'エナジーポーション' } },
-      { ...base, sequence: 2, kind: 'useCharacterSkill', note: 'tactical' },
+      { ...base, sequence: 2, kind: 'useCharacterSkill', ability: { definitionId: 'tactical', displayName: '瞬歩', comboGaugeCost: 3, description: '1枚引く。' } },
       { ...base, sequence: 3, kind: 'useCharacterSkill', note: 'ultimate' },
       { ...base, sequence: 4, kind: 'usePotion', participantId: 'other' },
     ] })
     render(
       <TooltipHost>
-        <BattleLogModal accountId="solo" participantId="hero" turn={1} history={[]} record={record} onClose={() => {}} />
+        <BattleLogModal accountId="solo" participantId="hero" turn={1} history={[]} actorImage="/hero-stand.png" record={record} onClose={() => {}} />
       </TooltipHost>,
     )
     const items = await screen.findAllByRole('listitem')
     expect(items).toHaveLength(3)
     expect(items[0]).toHaveTextContent('エナジーポーション')
-    expect(items[1]).toHaveTextContent('TACTICAL')
-    expect(items[2]).toHaveTextContent('ULTIMATE')
-    fireEvent.click(screen.getByRole('button', { name: /REPLAY PLAN/ }))
-    expect(screen.getByRole('dialog', { name: 'REPLAY PLAN' })).toBeInTheDocument()
+    expect(items[1]).toHaveTextContent('瞬歩')
+    expect(items[1].querySelector('.battle-log-actor')).toHaveAttribute('src', '/hero-stand.png')
+    expect(items[1].querySelector('b')).toHaveTextContent('2')
+    fireEvent.focus(items[1])
+    expect(screen.getByRole('tooltip')).toHaveTextContent('戦技：瞬歩')
+    expect(screen.getByRole('tooltip')).toHaveTextContent('1枚引く。')
+    fireEvent.blur(items[1])
+    expect(items[2]).toHaveTextContent('奥義')
+    fireEvent.click(screen.getByRole('button', { name: /保存されたアクション/ }))
+    expect(screen.getByRole('dialog', { name: '保存されたアクション' })).toBeInTheDocument()
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(screen.getByRole('dialog', { name: 'LOG' })).toBeInTheDocument()
   })

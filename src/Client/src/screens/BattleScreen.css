@@ -1965,7 +1965,7 @@ html[data-motion='off'] .battle__combo[data-combo-stage='5'] .battle__combo-curr
   /* 数と一緒に拡大される（最大 1.2 倍）ので、その時もコンボ表示の幅からはみ出さない位置。 */
   right: 16px;
   bottom: 6px;
-  font-family: var(--font-body);
+  font-family: var(--font-label);
   font-size: 13px;
   font-weight: 700;
   line-height: 14px;
@@ -2208,8 +2208,8 @@ html[data-motion='off'] .combo-gauge__delta {
   display: grid;
   place-items: center;
   color: #fff7db;
-  font: bold 16px/1 var(--font-body);
-  letter-spacing: .4px;
+  font: bold 20px/1 var(--font-body);
+  letter-spacing: 1px;
   text-shadow: -1px -1px #000, 1px -1px #000, -1px 1px #000, 1px 1px #000, 0 2px #000, 0 0 8px var(--hero-ui-glow, #4db8ff);
   white-space: nowrap;
 }

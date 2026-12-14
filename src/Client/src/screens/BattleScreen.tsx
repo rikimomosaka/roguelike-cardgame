@@ -20,7 +20,7 @@ import { CardDesc } from '../components/CardDesc'
 import { CardArtHeroProvider, CardArtOwnerProvider, type CardArtOwner } from '../components/CardArtOwner'
 import { AmbientScene } from '../components/ambient/AmbientScene'
 import type { CardRarity, CardType } from '../components/Card'
-import { rarityCodeFromName, rarityCodeFromNumber } from '../components/rarity'
+import { rarityCodeFromNumber } from '../components/rarity'
 import { useTooltipTarget } from '../components/Tooltip'
 import { isImageReady, preloadImages, useImageReadyVersion } from '../presentation/imagePreload'
 import type { TooltipContent } from '../components/Tooltip'
@@ -122,6 +122,7 @@ import {
   cardArtOwnerOf,
   toCharacterDemo,
   toHandCardDemo,
+  toReplayCardDemo,
   toIntentDemos,
 } from './battleScreen/dtoAdapter'
 import {
@@ -858,7 +859,6 @@ type SlotProps = {
   viewingActions?: boolean
   replayFeedState?: 'live' | 'ready' | 'complete'
   participantReady?: boolean
-  showReservation?: boolean
   feedbackItems?: readonly CombatFeedbackItem[]
   /** 敵がこの瞬間に使っているカード名（頭上に札として表示）。 */
   actionLabel?: { id: number; text: string } | null
@@ -1338,7 +1338,6 @@ function Slot({
   viewingActions = false,
   replayFeedState,
   participantReady,
-  showReservation,
   feedbackItems = [],
   actionLabel = null,
   aura = null,
@@ -1560,12 +1559,6 @@ function Slot({
         'aria-pressed': isTargeted === true,
       }
     : {}
-  const attack = showReservation
-    ? char.intents?.find(intent => intent.attack)?.attack ?? char.intent?.attack
-    : undefined
-  const reserved = attack ? toAttackIntentSummarySegments(attack) : []
-  // 複数範囲・4 HIT 以上は弧だけ。正確な回数と合計は元の予告欄に残す。
-  const starCount = reserved.length === 1 && reserved[0].hits <= 3 ? reserved[0].hits : 0
   return (
     <div
       className={cls}
@@ -1650,15 +1643,6 @@ function Slot({
           {participantReady ? 'READY' : 'PLANNING'}
         </div>
       ) : null}
-      {reserved.length > 0 && (
-        <div className="attack-reservation" role="img"
-          aria-label={starCount ? `アタック予定 ${starCount}ヒット` : 'アタック予定'}>
-          ATTACK
-          <span className="attack-reservation__arc" aria-hidden="true">
-            {Array.from({ length: starCount }, (_, i) => <i key={i} />)}
-          </span>
-        </div>
-      )}
       {char.intents && char.intents.length > 0 ? (
         // Why: 複数 intent と攻撃範囲の内訳を、行動1つにつき1行で並べる。
         <div className="intents">
@@ -1875,43 +1859,6 @@ function BattleCardVisual({
       onClick={onClick}
     />
   )
-}
-
-function toReplayCardDemo(
-  card: BattleReplayCardDto,
-  catalog: import('../api/catalog').CardCatalog | null,
-): HandCardDemo {
-  const rawType = card.cardType.toLowerCase()
-  const type: CardType = (
-    rawType === 'attack' || rawType === 'skill' || rawType === 'power'
-      || rawType === 'curse' || rawType === 'status' || rawType === 'unit'
-  ) ? rawType : 'skill'
-  const costChanges: NonNullable<BattleCardInstanceDto['costChanges']> = card.costChanges.map(change => ({
-    kind: change.kind === 'fixed' || change.kind === 'modifier' || change.kind === 'status'
-      || change.kind === 'combo' || change.kind === 'trait' || change.kind === 'unknown'
-      ? change.kind
-      : 'unknown',
-    value: change.value,
-    sourceId: change.sourceId,
-    sourceName: change.sourceName,
-  }))
-  return {
-    instanceId: card.cardInstanceId,
-    // カード ID が無いとイラスト（と敵カードの枠・持ち主の絵）を出せない。
-    cardId: card.definitionId,
-    name: card.displayName,
-    cost: card.currentCost,
-    costOrig: card.currentCost !== card.originalCost ? card.originalCost : null,
-    costOriginal: card.originalCost,
-    costChanges,
-    type,
-    rarity: rarityCodeFromName(card.rarity) ?? 'c',
-    poolClass: card.poolClass ?? catalog?.[card.definitionId]?.poolClass ?? null,
-    desc: card.description,
-    description: card.description,
-    upgraded: card.isUpgraded,
-    playable: false,
-  }
 }
 
 function HandCard({
@@ -2550,7 +2497,7 @@ function ComboSkillControl({
         disabled={disabled || unconfigured}
         onClick={onClick}
       >
-        <span className="combo-skill-button__name">{tactical ? 'TACTICAL' : 'ULTIMATE'}</span>
+        <span className="combo-skill-button__name">{baseLabel}</span>
         {/* 消費は数だけのバッジ（「消費」の字で「戦技」「奥義」が小さくならないように）。内訳は説明のポップに出る。 */}
         {unconfigured ? (
           <span className="combo-skill-button__unset">N/A</span>
@@ -5494,7 +5441,7 @@ function BattleScreenInner({
   async function playRemoteEntry(
     entry: BattleReplayEntryDto,
     isCancelled: () => boolean,
-    overhead = true,
+    origin: 'remote' | 'auto',
     /** 打ち切りの合図（来たら、途中の待ちをすぐ終わらせる）。 */
     signal?: AbortSignal,
   ) {
@@ -5508,7 +5455,11 @@ function BattleScreenInner({
     const response = replayEntryToActionResponse(entry, rawBefore, rawAfter)
     try {
       if (entry.card) {
-        setRemoteActionSeat(entry.participantId ? seatName(snapshot.run, entry.participantId) : '')
+        // 空文字は席名なしで演出中、null は演出なし。AUTO には内部の参加者 ID を表示しない。
+        const seat = origin === 'remote'
+          ? snapshot.run.room?.seats.find(s => s.memberId === entry.participantId)
+          : undefined
+        setRemoteActionSeat(seat?.accountId ?? '')
         setRemoteActionHeroId(heroIdOf(entry))
         setReplayActionCard({
           demo: toReplayCardDemo(entry.card, cardCatalog),
@@ -5516,7 +5467,7 @@ function BattleScreenInner({
           ...measureReplayCardPath(undefined),
           // ほかの人のカードは、使ったキャラの頭上に小さく出す（画面の中央に出すと、自分の操作の邪魔になる）。
           ...(() => {
-            const head = overhead ? actorHeadPoint(entry.actorInstanceId) : null
+            const head = origin === 'remote' ? actorHeadPoint(entry.actorInstanceId) : null
             return head && entry.actorInstanceId ? { overhead: { actorId: entry.actorInstanceId, ...head } } : {}
           })(),
         })
@@ -5626,7 +5577,7 @@ function BattleScreenInner({
             if (sync.disposed) return
             if (signal.aborted) break
             if (!interruptible) setBusy(true)
-            await playRemoteEntry(entry, isCancelled, true, signal)
+            await playRemoteEntry(entry, isCancelled, 'remote', signal)
             played = true
           }
           if (sync.disposed) return
@@ -6042,7 +5993,7 @@ function BattleScreenInner({
         for (const entry of resp.autoEntries ?? []) {
           if (signal.aborted) break
           if (!entry.card && !entry.ability) continue
-          await playRemoteEntry(entry, () => signal.aborted, false, signal)
+          await playRemoteEntry(entry, () => signal.aborted, 'auto', signal)
         }
         // 最後の CPU 行動後の手札と体力をターン解決の起点にする。
         if (!signal.aborted) {
@@ -7242,8 +7193,6 @@ function BattleScreenInner({
                     idlePhase={idlePhaseFor('player', i)}
                     isTargeted={isTargeted}
                     showTargetVisual={playerOccupiedCount > 1}
-                    showReservation={battleTheme !== 'classic' && !viewingReplay && !!actor
-                      && actor.instanceId === (primaryParticipant?.actorInstanceId ?? heroActorRaw?.instanceId)}
                     attackingDir={attackingDir}
                     richEffects={richEffects && flashesEnabled}
                     attackMotion={attackingDir ? slotAnim.attackMotion : undefined}
@@ -7691,6 +7640,7 @@ function BattleScreenInner({
           turn={displayedState.turn}
           history={displayedState.playHistoryThisTurn ?? []}
           heroId={displayedSkillOwnerId}
+          actorImage={[...playerSlots, ...enemySlots].find(slot => slot.instanceId === comboOwner?.instanceId)?.image}
           record={displayedState.finisherRecord ?? null}
           afterimage={afterimage}
           onClose={() => setLogOpen(false)}

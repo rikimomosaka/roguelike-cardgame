@@ -270,7 +270,7 @@ describe('BattleScreen: ルームの戦闘', () => {
   })
   afterEach(() => { vi.unstubAllGlobals() })
 
-  it('自分の予約だけに星を添え、表示する合計とHIT数を変えない', async () => {
+  it('頭上の追加の予約表示を出さず、予告の合計とHIT数は維持する', async () => {
     const state = battleState()
     for (const ally of state.allies) {
       ally.intent = {
@@ -282,9 +282,8 @@ describe('BattleScreen: ルームの戦闘', () => {
     serve(state)
     const { container } = renderBattle()
     await ready(container)
-    const own = screen.getByText('ATTACK', { selector: '.attack-reservation' }).closest('.battle__slot')
-    expect(own).toHaveAttribute('data-actor-id', participant(1).actorInstanceId)
-    expect(own?.querySelectorAll('.attack-reservation__arc i')).toHaveLength(2)
+    const own = container.querySelector(`[data-actor-id="${participant(1).actorInstanceId}"]`)
+    expect(container.querySelector('.attack-reservation')).toBeNull()
     expect(own?.querySelector('.intent__num')).toHaveTextContent('9')
     expect(own?.querySelector('.intent__hit-count')).toHaveTextContent('2HIT')
   })
@@ -321,7 +320,7 @@ describe('BattleScreen: ルームの戦闘', () => {
     expect(sentUrls(server)).not.toContain('play-card')
   })
 
-  it('戦闘UIを「従来」にすると、高速表示の部品（予約・離すと使う）を出さず、予告は元のまま出る', async () => {
+  it('戦闘UIを「従来」にすると、高速表示の部品（離すと使う）を出さず、予告は元のまま出る', async () => {
     const state = battleState()
     for (const ally of state.allies) {
       ally.intent = {
@@ -334,7 +333,6 @@ describe('BattleScreen: ルームの戦闘', () => {
     const { container } = renderBattle('player:1', 'classic')
     await ready(container)
     expect(container.querySelector('.battle-screen')).toHaveAttribute('data-battle-theme', 'classic')
-    expect(screen.queryByText('ATTACK', { selector: '.attack-reservation' })).toBeNull()
     expect(container.querySelector('.attack-reservation')).toBeNull()
     expect(screen.queryByRole('button', { name: '手札の詳細' })).toBeNull()
     for (const probe of container.querySelectorAll('.hand__probe')) expect(probe).toBeEmptyDOMElement()
@@ -419,7 +417,9 @@ describe('BattleScreen: ルームの戦闘', () => {
     expect(auto).toHaveAttribute('aria-pressed', 'false')
     // 画面に出たカードの名前を、出た順に覚える。
     const shown: string[] = []
+    let seatShown = false
     const observer = new MutationObserver(() => {
+      if (container.querySelector('.replay-playing-card__seat')) seatShown = true
       const text = container.querySelector('[data-remote-action="card"]')?.textContent ?? ''
       for (const name of ['一枚目', '二枚目']) if (text.includes(name) && !shown.includes(name)) shown.push(name)
     })
@@ -443,6 +443,7 @@ describe('BattleScreen: ルームの戦闘', () => {
 
     await waitFor(() => expect(shown).toEqual(['一枚目', '二枚目']), { timeout: 6000 })
     observer.disconnect()
+    expect(seatShown).toBe(false)
     expect(server.sent[0].url).toBe('auto-play')
     expect(server.sent[0].body).toMatchObject({ participantId: 'player:1' })
     expect(typeof server.sent[0].body.commandId).toBe('string')

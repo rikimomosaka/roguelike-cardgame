@@ -83,14 +83,6 @@
 }
 [data-battle-theme="gilded"] .topbar__timer {
   grid-area: time;
-  flex-direction: column;
-  gap: 3px;
-}
-[data-battle-theme="gilded"] .topbar__timer::before {
-  content: "ELAPSED";
-  font-size: 12px;
-  letter-spacing: 2px;
-  color: var(--moon);
 }
 [data-battle-theme="gilded"] .topbar__timer-text {
   font-size: 14px;

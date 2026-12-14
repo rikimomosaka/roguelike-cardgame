@@ -10,6 +10,7 @@
 
 import type {
   BattleCardInstanceDto,
+  BattleReplayCardDto,
   CombatActorDto,
   IntentDto,
 } from '../../api/types'
@@ -206,7 +207,6 @@ export function toCharacterDemo(
     animations,
     heightTier,
     stage: visual?.stage,
-    // 主人公は自分専用の戦闘UI（頭上の行動予告の下地など）を使う。
     traitName: characterDef?.traitName ?? undefined,
     openingActions: enemyDef?.openingActions?.length ? [...enemyDef.openingActions] : undefined,
     traitDescription: characterDef?.traitEffects
@@ -548,6 +548,44 @@ function statusMeta(id: string, amount: number): {
                desc: STATUS_DEFS.sleep.desc }
     default:
       return { kind: 'buff', icon: statusIcon('status_unknown'), name: id, desc: '' }
+  }
+}
+
+/** 行動再生とログで、使用時点のコスト・強化・効果を同じカード面に反映する。 */
+export function toReplayCardDemo(
+  card: BattleReplayCardDto,
+  catalog: CardCatalog | null = null,
+): HandCardDemo {
+  const rawType = card.cardType.toLowerCase()
+  const type: CardType = (
+    rawType === 'attack' || rawType === 'skill' || rawType === 'power'
+      || rawType === 'curse' || rawType === 'status' || rawType === 'unit'
+  ) ? rawType : 'skill'
+  const costChanges: NonNullable<BattleCardInstanceDto['costChanges']> = card.costChanges.map(change => ({
+    kind: change.kind === 'fixed' || change.kind === 'modifier' || change.kind === 'status'
+      || change.kind === 'combo' || change.kind === 'trait' || change.kind === 'unknown'
+      ? change.kind
+      : 'unknown',
+    value: change.value,
+    sourceId: change.sourceId,
+    sourceName: change.sourceName,
+  }))
+  return {
+    instanceId: card.cardInstanceId,
+    // カード ID が無いとイラスト（と敵カードの枠・持ち主の絵）を出せない。
+    cardId: card.definitionId,
+    name: card.displayName,
+    cost: card.currentCost,
+    costOrig: card.currentCost !== card.originalCost ? card.originalCost : null,
+    costOriginal: card.originalCost,
+    costChanges,
+    type,
+    rarity: rarityCodeFromName(card.rarity) ?? 'c',
+    poolClass: card.poolClass ?? catalog?.[card.definitionId]?.poolClass ?? null,
+    desc: card.description,
+    description: card.description,
+    upgraded: card.isUpgraded,
+    playable: false,
   }
 }
 
