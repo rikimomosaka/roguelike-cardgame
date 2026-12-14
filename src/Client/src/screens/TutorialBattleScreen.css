@@ -148,31 +148,6 @@ html:not([data-motion="full"]) .tutorial-battle [data-tutorial-pulse]::after {
   animation: none;
 }
 
-.lesson-map .map-screen__key {
-  pointer-events: auto;
-  color: var(--fg);
-  padding: 12px;
-  font: 16px/1.25 var(--font-body);
-  background: #211208f5;
-  border: 3px double var(--gold-deep);
-}
-.lesson-map .map-screen__key-title { font-size: 16px; text-align: center; }
-.lesson-map button.map-screen__key-row {
-  cursor: pointer;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  background: transparent;
-  border: 1px solid transparent;
-  padding: 4px 8px;
-  grid-template-columns: 24px 1fr;
-}
-.lesson-map .map-screen__key-sym img { width: 24px; height: 24px; }
-.lesson-map button.map-screen__key-row:is([aria-pressed="true"], :hover, :focus-visible) {
-  color: #ffe39d;
-  background: #623813;
-  border-color: var(--gold);
-}
 .lesson-map__actions {
   position: absolute;
   bottom: 20px;

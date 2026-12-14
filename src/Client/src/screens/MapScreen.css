@@ -75,7 +75,8 @@ main.map-screen {
   overflow: hidden;
 }
 
-.map-screen__controls {
+.map-screen__controls,
+.map-screen__draw-tools {
   position: absolute;
   top: 12px;
   right: 12px;
@@ -90,7 +91,8 @@ main.map-screen {
 }
 
 .map-screen__controls button,
-.map-screen__controls output {
+.map-screen__controls output,
+.map-screen__draw-tools button {
   display: grid;
   place-items: center;
   min-height: 30px;
@@ -105,34 +107,18 @@ main.map-screen {
 .map-screen__controls button:hover,
 .map-screen__controls button:focus-visible { border-color: var(--gold); color: var(--gold-soft); }
 
-/* ルームのラン: 線を引く道具（ペン・ひとつ戻る・全て削除）。拡大の道具のすぐ下。 */
+/* 右端のマスを隠さないよう、ペンは倍率操作の左に並べる。 */
 .map-screen__draw-tools {
-  position: absolute;
-  top: 58px;
-  right: 12px;
-  z-index: 12;
-  display: grid;
-  grid-template-columns: 34px 48px 48px;
-  gap: 3px;
-  padding: 4px;
-  border: 1px solid var(--border-mid);
-  background: rgba(10, 6, 4, 0.88);
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
+  right: 200px;
+  grid-template-columns: 67px 48px 48px;
 }
 
 .map-screen__draw-tools button {
-  display: grid;
-  place-items: center;
-  min-height: 30px;
-  border: 1px solid var(--border-dark);
-  background: rgba(33, 21, 12, 0.92);
-  color: var(--fg);
-  font-family: var(--font-label);
-  font-size: 12px;
+  padding: 0;
+  font: 15px var(--font-body);
   cursor: pointer;
 }
 
-.map-screen__draw-tools button:first-child { font-size: 17px; }
 .map-screen__draw-tools button:hover:not(:disabled),
 .map-screen__draw-tools button:focus-visible { border-color: var(--gold); }
 .map-screen__draw-tools button:disabled { opacity: 0.45; cursor: default; }
@@ -520,46 +506,43 @@ html[data-motion='reduced'] .map-screen__node::after {
   right: 12px;
   bottom: 12px;
   z-index: 5;
-  background: var(--bg-panel-deep);
-  border: 1px solid var(--border-dark);
-  border-radius: var(--radius-md);
-  padding: 8px 12px;
+  padding: 10px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-family: var(--font-label);
-  font-size: 12px;
-  color: var(--fg-muted);
-  letter-spacing: 1.5px;
-  pointer-events: none;
+  gap: 3px;
+  background: #211208f5;
+  border: 3px double var(--gold-deep);
+  font: 16px/1.25 var(--font-body);
+  color: var(--fg);
+  cursor: default;
 }
 
 .map-screen__key-title {
   color: var(--gold-soft);
-  font-size: 12px;
-  letter-spacing: 3px;
+  text-align: center;
+  letter-spacing: 2px;
   margin-bottom: 3px;
 }
 
 .map-screen__key-row {
   display: grid;
-  grid-template-columns: 16px 1fr;
+  grid-template-columns: 24px 1fr;
   gap: 8px;
   align-items: center;
+  padding: 4px 8px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: help;
 }
 
-.map-screen__key-sym {
-  color: var(--fg);
-  text-align: center;
-  font-weight: 700;
-  font-size: 14px;
+.map-screen__key-row:is(:hover, :focus-visible) {
+  color: #ffe39d;
+  background: #623813;
+  border-color: var(--gold);
 }
-
-.map-screen__key-sym.k--elite { color: var(--state-danger-soft); }
-.map-screen__key-sym.k--rest { color: var(--state-heal-soft); }
-.map-screen__key-sym.k--merchant { color: var(--gold-warm); }
-.map-screen__key-sym.k--treasure { color: var(--rarity-l); }
-.map-screen__key-sym.k--boss { color: var(--state-danger-soft); }
 
 /* Tile icons rendered as <img> on map nodes and the legend.
    マスのアイコンは 32×32 のドット絵（中身は中央に寄せて変換済み）を等倍で置く。 */
@@ -574,9 +557,9 @@ html[data-motion='reduced'] .map-screen__node::after {
   -webkit-user-select: none;
   user-select: none;
 }
-.map-screen__key-sym img {
-  width: 16px;
-  height: 16px;
+.map-screen__key-row img {
+  width: 24px;
+  height: 24px;
   object-fit: contain;
   image-rendering: pixelated;
   display: block;

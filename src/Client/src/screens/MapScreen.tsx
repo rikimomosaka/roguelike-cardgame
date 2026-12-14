@@ -4,6 +4,7 @@ import { fetchCharacterCatalog, peekCharacterCatalog } from '../api/catalog'
 import type { CharacterCatalog } from '../api/catalog'
 import { CardArtHeroProvider } from '../components/CardArtOwner'
 import { CardStatProvider } from '../components/CardStatRefs'
+import { useTooltipTarget } from '../components/Tooltip'
 import { PartyBar } from '../party/PartyBar'
 import { useRoom } from '../room/RoomContext'
 import { TapPins } from '../room/TapPins'
@@ -12,7 +13,7 @@ import { DEFAULT_CHARACTER_PORTRAIT } from '../presentation/playableCharacterVis
 import { MapDrawings } from '../room/MapDrawings'
 import { MemberInfo } from '../room/MemberInfo'
 import { RoomMemberList } from '../room/RoomMemberList'
-import { appendPoint, newStrokeId, penWidthAt, strokeFraction, type RoomStroke } from '../room/strokes'
+import { appendPoint, newStrokeId, penWidthAt, strokeFraction, upsertStroke, type RoomStroke } from '../room/strokes'
 import {
   destinationVotesByNode,
   formatSecondsLeft,
@@ -129,19 +130,20 @@ function kindClassFor(kind: TileKind, resolvedKind: TileKind | null): string {
   return `k--${k.toLowerCase()}`
 }
 
-export function nodeLabelFor(kind: TileKind, resolvedKind: TileKind | null): string | null {
-  const k = kind === 'Unknown' && resolvedKind === null ? 'Unknown' : (resolvedKind ?? kind)
-  switch (k) {
-    case 'Enemy': return '敵'
-    case 'Elite': return '強敵'
-    case 'Rest': return '休憩'
-    case 'Merchant': return '商店'
-    case 'Treasure': return '宝箱'
-    case 'Event': return 'イベント'
-    case 'Unknown': return '不明'
-    case 'Boss': return 'ボス'
-    case 'Start': return '開始'
-  }
+const legend = {
+  Start: { name: '開始', desc: '各層の出発点です。最初にレリックを選びます。' },
+  Enemy: { name: '敵', desc: '戦闘に勝利すると、ゴールドやカードなどの報酬を獲得できます。' },
+  Elite: { name: '強敵', desc: '通常よりも手ごわい敵と戦います。残りHPとデッキを確認して挑みましょう。' },
+  Rest: { name: '休憩', desc: 'HPを回復するか、カードを強化するかを選べます。' },
+  Merchant: { name: '商店', desc: 'ゴールドでカードやレリックなどを購入できます。' },
+  Treasure: { name: '宝箱', desc: '宝箱を開けてレリックを入手できます。' },
+  Event: { name: 'イベント', desc: '選択肢によって結果が変わります。得られるものと失うものを確認しましょう。' },
+  Unknown: { name: '不明', desc: '通常は移動するまで何が起こるか分からないマスです。' },
+  Boss: { name: 'ボス', desc: '層の最後に待ち受ける敵です。最終層のボスを倒して帰還するとクリアです。' },
+} satisfies Record<TileKind, { name: string; desc: string }>
+
+export function nodeLabelFor(kind: TileKind, resolvedKind: TileKind | null): string {
+  return legend[resolvedKind ?? kind].name
 }
 
 function nodeTooltipFor(kind: TileKind, resolvedKind: TileKind | null): string {
@@ -1316,6 +1318,7 @@ function SeatFace({ characterId }: { characterId: string | null | undefined }) {
 
 /** 線の点を足す最小の間隔（地図の層に対する割合）。細かすぎる点を送らない。 */
 const MIN_STROKE_STEP = 0.003
+const MAP_TOOLS = '.map-screen__controls, .map-screen__draw-tools, .map-screen__key'
 
 function characterNamesOf(catalog: CharacterCatalog | null): Record<string, string> {
   return Object.fromEntries(Object.values(catalog ?? {}).map(character => [character.id, character.name]))
@@ -1365,7 +1368,12 @@ export function useMapViewport(snap: RunSnapshotDto, viewedMemberId = '',
     setPan(current => clampPan(current, value))
   }, [clampPan])
 
-  // ---- ルームのラン: マップに線を引く（右ボタンを押したまま動かす。ペンを入れている間は左ボタン・指でも） ----
+  // ソロのメモは同じランのマップで共有し、戦闘中もここに保持する。ルームには送らない。
+  const [notes, setNotes] = useState<RoomStroke[]>([])
+  const penMemberId = roomRun ? viewedMemberId : hostMemberId(snap.run)
+  const strokes = roomRun ? roomHub.strokes : notes
+  const undoStroke = () => roomRun ? roomHub.undoStroke(penMemberId) : setNotes(lines => lines.slice(0, -1))
+  const clearStrokes = () => roomRun ? roomHub.clearStrokes(penMemberId) : setNotes([])
   const [penOn, setPenOn] = useState(false)
   const drawingRef = useRef<{ pointerId: number; stroke: RoomStroke } | null>(null)
   const drawPoint = (stage: HTMLElement, clientX: number, clientY: number) => {
@@ -1380,15 +1388,15 @@ export function useMapViewport(snap: RunSnapshotDto, viewedMemberId = '',
     drawingRef.current = null
     setDragging(false)
     const target = e.target as HTMLElement
-    if (roomRun && (e.button === 2 || (penOn && e.button === 0))) {
-      if (target.closest('.map-screen__controls, .map-screen__draw-tools, button.map-screen__key-row')) return
+    if (target.closest(MAP_TOOLS)) return
+    if (e.button === 2 || (penOn && e.button === 0)) {
       const point = drawPoint(e.currentTarget, e.clientX, e.clientY)
       if (!point) return
       e.preventDefault()
       drawingRef.current = {
         pointerId: e.pointerId,
         stroke: {
-          id: newStrokeId(), memberId: viewedMemberId, act: snap.run.currentAct,
+          id: newStrokeId(), memberId: penMemberId, act: snap.run.currentAct,
           // 描く人の画面ではいつも同じ太さ。縮小して引いた線ほど、地図の上では太い。
           width: penWidthAt(zoom), points: [point.x, point.y],
         },
@@ -1396,8 +1404,7 @@ export function useMapViewport(snap: RunSnapshotDto, viewedMemberId = '',
       e.currentTarget.setPointerCapture?.(e.pointerId)
       return
     }
-    if (e.button !== 0) return
-    if (target.closest('.map-screen__node, .map-screen__controls, .map-screen__draw-tools, button.map-screen__key-row')) return
+    if (e.button !== 0 || target.closest('.map-screen__node')) return
     dragRef.current = {
       pointerId: e.pointerId,
       startX: e.clientX,
@@ -1416,8 +1423,10 @@ export function useMapViewport(snap: RunSnapshotDto, viewedMemberId = '',
       const points = point ? appendPoint(drawing.stroke.points, point.x, point.y, MIN_STROKE_STEP) : null
       if (!points) return
       // 描いている途中も、同じ ID で伸ばして流す（ほかの人の画面でも、引いている所が見える）。
-      drawing.stroke = { ...drawing.stroke, points }
-      roomHub.drawStroke(drawing.stroke)
+      const stroke = { ...drawing.stroke, points }
+      drawing.stroke = stroke
+      if (roomRun) roomHub.drawStroke(stroke)
+      else setNotes(lines => upsertStroke(lines, stroke))
       return
     }
     const d = dragRef.current
@@ -1515,6 +1524,7 @@ export function useMapViewport(snap: RunSnapshotDto, viewedMemberId = '',
   return {
     actBanner, stageRef, pan, setPan, zoom, setZoomClamped, clampPan, dragging, penOn, setPenOn,
     onStagePointerDown, onStagePointerMove, onStagePointerUp, roomHub, roomRun, viewedMemberId,
+    strokes, penMemberId, undoStroke, clearStrokes,
   }
 }
 
@@ -1530,25 +1540,35 @@ type MapBoardProps = {
   warnBeforeMove?: boolean
   busyLabel?: string | null
   travel?: { fromId: number; toId: number } | null
-  legend?: { selected: TileKind; explain: (kind: TileKind) => void }
 }
 
-const legendKinds: TileKind[] = ['Enemy', 'Elite', 'Rest', 'Merchant', 'Treasure', 'Event', 'Unknown', 'Boss']
+const legendKinds = Object.keys(legend) as TileKind[]
+
+function LegendRow({ kind }: { kind: TileKind }) {
+  const tip = useTooltipTarget(legend[kind])
+  return (
+    <button type="button" className="map-screen__key-row" {...tip}>
+      <img src={TILE_IMG_SRC[kind]} alt="" draggable={false} />
+      {legend[kind].name}
+    </button>
+  )
+}
 
 /** 地図の表示と入力だけを共用し、移動・投票・保存は呼び出し元に任せる。 */
 export function MapBoard({
   snap, rawSnap = snap, viewport, isSelectable, isCurrentReopenable, isActStartEntry,
-  handleClick, reopenReward: rewardDismissed, warnBeforeMove, busyLabel, travel, legend,
+  handleClick, reopenReward: rewardDismissed, warnBeforeMove, busyLabel, travel,
 }: MapBoardProps) {
   const {
     actBanner, stageRef, pan, setPan, zoom, setZoomClamped, clampPan, dragging, penOn, setPenOn,
     onStagePointerDown, onStagePointerMove, onStagePointerUp, roomHub, roomRun, viewedMemberId,
+    strokes, penMemberId, undoStroke, clearStrokes,
   } = viewport
   const currentNode = snap.map.nodes.find((n) => n.id === snap.run.currentNodeId)!
   const visited = new Set(snap.run.visitedNodeIds)
   const characterOfSeat = (memberId: string) => findMember(rawSnap.run, memberId)?.characterId
-  const hasMyStroke = roomRun && roomHub.strokes.some(
-    stroke => stroke.memberId === viewedMemberId && stroke.act === rawSnap.run.currentAct)
+  const hasMyStroke = strokes.some(
+    stroke => stroke.memberId === penMemberId && stroke.act === rawSnap.run.currentAct)
   const nameOfSeat = (memberId: string) => seatName(rawSnap.run, memberId)
   const colorOfSeat = (memberId: string) => seatColor(rawSnap.run, memberId)
   const nodeVotes = roomRun ? destinationVotesByNode(rawSnap.run) : null
@@ -1574,12 +1594,12 @@ export function MapBoard({
       <div
         className="map-screen__stage"
         ref={stageRef}
-        onContextMenu={roomRun ? (event) => event.preventDefault() : undefined}
+        onContextMenu={event => event.preventDefault()}
         onPointerDownCapture={roomRun ? (event) => {
           // 押した位置を、ほかの人へ流す（地図の中の位置。相手の拡大・移動が違っても同じ場所に出る）。
           // 線を引く時（右ボタン・ペン）と、道具のボタンを押した時は流さない。
           if (event.button !== 0 || penOn
-            || (event.target as HTMLElement).closest('.map-screen__controls, .map-screen__draw-tools, button.map-screen__key-row')) return
+            || (event.target as HTMLElement).closest(MAP_TOOLS)) return
           const inner = event.currentTarget.querySelector('.map-screen__inner')
           // 地図の層の外（下の余白など）を押しても出す。
           const point = inner ? strokeFraction(inner.getBoundingClientRect(), event.clientX, event.clientY) : null
@@ -1592,39 +1612,37 @@ export function MapBoard({
         onLostPointerCapture={onStagePointerUp}
         style={{ cursor: penOn ? 'crosshair' : dragging ? 'grabbing' : 'grab', touchAction: penOn ? 'none' : undefined }}
       >
-        {roomRun && (
-          <div className="map-screen__draw-tools" role="group" aria-label="線を引く道具">
-            <button
-              type="button"
-              className={penOn ? 'is-on' : undefined}
-              aria-label="ペン"
-              aria-pressed={penOn}
-              title="ペン（入れている間は、左ボタン・指でなぞって線を引く。右ボタンを押したまま動かせば、いつでも引ける）"
-              style={{ color: colorOfSeat(viewedMemberId) }}
-              onClick={() => setPenOn(on => !on)}
-            >
-              ✎
-            </button>
-            <button
-              type="button"
-              aria-label="線をひとつ戻す"
-              title="自分が最後に引いた線を消す"
-              disabled={!hasMyStroke}
-              onClick={() => roomHub.undoStroke(viewedMemberId)}
-            >
-              戻す
-            </button>
-            <button
-              type="button"
-              aria-label="自分の線を全て削除"
-              title="自分の線を全て消す"
-              disabled={!hasMyStroke}
-              onClick={() => roomHub.clearStrokes(viewedMemberId)}
-            >
-              全消
-            </button>
-          </div>
-        )}
+        <div className="map-screen__draw-tools" role="group" aria-label="線を引く道具">
+          <button
+            type="button"
+            className={penOn ? 'is-on' : undefined}
+            aria-label="ペン"
+            aria-pressed={penOn}
+            title="ペン（入れている間は、左ボタン・指でなぞって線を引く。右ボタンを押したまま動かせば、いつでも引ける）"
+            style={{ color: colorOfSeat(penMemberId) }}
+            onClick={() => setPenOn(on => !on)}
+          >
+            ✎ ペン
+          </button>
+          <button
+            type="button"
+            aria-label="線をひとつ戻す"
+            title="自分が最後に引いた線を消す"
+            disabled={!hasMyStroke}
+            onClick={undoStroke}
+          >
+            戻す
+          </button>
+          <button
+            type="button"
+            aria-label="自分の線を全て削除"
+            title="自分の線を全て消す"
+            disabled={!hasMyStroke}
+            onClick={clearStrokes}
+          >
+            全消
+          </button>
+        </div>
         <div className="map-screen__controls" aria-label="マップ表示操作">
           <button type="button" onClick={() => setZoomClamped(zoom + 0.2)} aria-label="拡大">＋</button>
           <output aria-label="ズーム率">{Math.round(zoom * 100)}%</output>
@@ -1794,12 +1812,12 @@ export function MapBoard({
                 data-start-entry={startEntry ? 'true' : 'false'}
                 aria-current={isCurrent ? 'location' : undefined}
                 onClick={() => handleClick(n)}
-                disabled={!clickable}
+                disabled={!clickable || penOn}
                 className={classes}
-                style={{ left: `${x}%`, top: `${y}%`, cursor: dragging || penOn ? 'inherit' : clickable ? 'pointer' : 'default' }}
+                style={{ left: `${x}%`, top: `${y}%`, pointerEvents: penOn ? 'none' : undefined, cursor: dragging ? 'inherit' : clickable ? 'pointer' : 'default' }}
                 aria-label={reopenReward ? '現在地の報酬を開く' : `マス ${n.id} (${nodeTooltipFor(n.kind, resolvedKind)})`}
                 aria-describedby={selectable && warnBeforeMove ? 'map-reward-warning' : undefined}
-                title={reopenReward ? '現在地の報酬を開く' : nodeTooltipFor(n.kind, resolvedKind)}
+                title={penOn ? undefined : reopenReward ? '現在地の報酬を開く' : nodeTooltipFor(n.kind, resolvedKind)}
               >
                 {isCurrent && (
                   <span
@@ -1829,9 +1847,7 @@ export function MapBoard({
               </button>
             )
           })}
-          {roomRun && (
-            <MapDrawings strokes={roomHub.strokes} act={rawSnap.run.currentAct} colorOf={colorOfSeat} zoom={zoom} />
-          )}
+          <MapDrawings strokes={strokes} act={rawSnap.run.currentAct} colorOf={colorOfSeat} zoom={zoom} />
           {roomRun && (
             <TapPins
               screen="map"
@@ -1846,18 +1862,9 @@ export function MapBoard({
           )}
         </div>
 
-        <div className="map-screen__key" aria-hidden={legend ? undefined : true}>
+        <div className="map-screen__key" role="group" aria-label="マップ凡例">
           <div className="map-screen__key-title">マップ凡例</div>
-          {(legend ? ['Start' as const, ...legendKinds] : legendKinds).map(kind => {
-            const row = <>
-              <span className={`map-screen__key-sym ${kindClassFor(kind, null)}`}><img src={TILE_IMG_SRC[kind]} alt="" /></span>
-              <span>{nodeLabelFor(kind, null)}</span>
-            </>
-            return legend
-              ? <button type="button" key={kind} className="map-screen__key-row"
-                  aria-pressed={kind === legend.selected} onClick={() => legend.explain(kind)}>{row}</button>
-              : <div key={kind} className="map-screen__key-row">{row}</div>
-          })}
+          {legendKinds.map(kind => <LegendRow key={kind} kind={kind} />)}
         </div>
         {busyLabel && (
           <div className="map-screen__travel-status" role="status" aria-live="polite">

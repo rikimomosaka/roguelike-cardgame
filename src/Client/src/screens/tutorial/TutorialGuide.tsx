@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { MapNodeDto, RewardStateDto, RunSnapshotDto, TileKind } from '../../api/types'
+import type { MapNodeDto, RewardStateDto, RunSnapshotDto } from '../../api/types'
 import { useAudio } from '../../audio'
 import { selectSe } from '../../audio/audioManifest'
 import { useDialogue } from '../../dialogue'
@@ -12,20 +12,8 @@ import { useRelicCatalog } from '../../hooks/useRelicCatalog'
 import { useSummonCardCatalog } from '../../hooks/useSummonCardCatalog'
 import { ActStartRelicScreen } from '../ActStartRelicScreen'
 import { CharacterPickScreen } from '../CharacterPickScreen'
-import { MapBoard, nodeLabelFor, useMapViewport } from '../MapScreen'
+import { MapBoard, useMapViewport } from '../MapScreen'
 import { RewardPopup } from '../RewardPopup'
-
-const tiles: Record<TileKind, string> = {
-  Start: '層の出発点。最初にレリックを選ぼう。',
-  Enemy: '戦闘に勝つと、ゴールドやカードなどの報酬を受け取れるよ。',
-  Elite: '手ごわい敵との戦闘。残りHPと手札に加えたいカードを考えて挑もう。',
-  Rest: 'HPを回復するか、カードを強化するかを選ぼう。',
-  Merchant: 'ゴールドでカードやレリックなどを購入できるよ。',
-  Treasure: 'レリックを手に入れるチャンス！',
-  Event: '選択肢によって結果が変わるよ。代わりに失うものにも注目してね。',
-  Unknown: '入るまで何が起こるか分からないマス。',
-  Boss: '層の最後の戦い。最終層のボスを倒せばクリア！',
-}
 
 type Props = {
   snapshot: RunSnapshotDto
@@ -89,7 +77,7 @@ export function TutorialGuide(props: Props) {
             setMap(true)
             explain([
               'これが地図、マップだよ！\nどういうルートでクリアを目指すか計画しようね！\nマップはゲーム中いつでも確認できるよ～！',
-              '右の凡例を選んだら、説明が見られるよ！\n見終わったら、最初のマスを選んで、最初のレリックをゲットだよ～！',
+              '右の凡例にカーソルを合わせると、説明が見られるよ！\n指で操作するなら長押ししてね。\n見終わったら、最初のマスを選んで、最初のレリックをゲットだよ～！',
             ])
           },
         }} />
@@ -115,7 +103,6 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
   const { run } = snapshot
   const { catalog, names } = useRelicCatalog()
   const { playSe } = useAudio()
-  const [selected, setSelected] = useState<TileKind>(rewards ? 'Elite' : 'Start')
   const [choosing, setChoosing] = useState(false)
   const [relicId, setRelicId] = useState(rewards ? lens : '')
   const [travel, setTravel] = useState<{ fromId: number; toId: number } | null>(null)
@@ -196,10 +183,7 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
           <div className="map-screen__body" data-act={run.currentAct}>
             <MapBoard snap={snap} viewport={viewport} isSelectable={canMove} isActStartEntry={isEntry}
               isCurrentReopenable={canReopen} reopenReward={rewards && !open}
-              handleClick={visit} travel={travel} legend={{ selected, explain: kind => {
-                setSelected(kind)
-                explain(`「${nodeLabelFor(kind, null)}」のマスだよ。\n${tiles[kind]}`, 'gentle')
-              } }} />
+              handleClick={visit} travel={travel} />
             {!open && !choosing && (
               <div className="lesson-map__actions">
                 {rewards && canFinish ? (
@@ -219,7 +203,6 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
             relicDescriptions={Object.fromEntries(relics.map(id => [id, catalog?.[id]?.effectText ?? '']))}
             onChoose={id => {
               setRelicId(id)
-              setSelected('Elite')
               explain('黄色い道の先の「強敵」を押そう！\nルームでは、みんなで同じ行き先に投票するよ。', 'wink')
               void playSe(selectSe('reward', id))
             }} onClose={() => setChoosing(false)} />}
