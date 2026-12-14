@@ -504,14 +504,18 @@
   image-rendering: pixelated;
   pointer-events: none;
 }
-.card__top > .card-upgrade, .card__engraving {
+.card__badges {
   position: absolute;
-  right: 6px;
-  top: 2px;
+  top: 21px;
+  right: 14px;
+  display: grid;
+  gap: 2px;
+  pointer-events: none;
 }
+.card-upgrade { order: -2; }
 .card__engraving {
   display: none;
-  top: 32px;
+  order: -1;
   background-position-y: -15px;
 }
 /* CardDesc が刻印として表示中のキーワード・効果行だけに連動する。 */
@@ -679,15 +683,8 @@
 /* トークンの名前は白を維持し、青緑の角石で識別する。 */
 .card--rarity-t .card__name   { color: var(--rarity-c); }
 
-/* Cost digits use state, not card rarity, as their visual meaning. */
-.card .card__cost {
-  border-color: transparent;
-  color: var(--fg-white);
-  background: transparent;
-  box-shadow: none;
-}
-
 /* Current and changed-original values each carry their affiliation plate. */
+.card .card__cost,
 .card .card__cost--current {
   border-color: transparent;
   color: var(--fg-white);

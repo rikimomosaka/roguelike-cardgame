@@ -430,8 +430,10 @@ export function Card({
           </div>
         )}
         <div className="card__name" data-len={name.length}>{name}</div>
-        {effectiveUpgraded && <span className="card-upgrade" role="img" aria-label="強化済み" />}
-        <span className="card__engraving" role="img" aria-label="刻印済み" />
+        <div className="card__badges">
+          {effectiveUpgraded && <span className="card-upgrade" role="img" aria-label="強化済み" />}
+          <span className="card__engraving" role="img" aria-label="刻印済み" />
+        </div>
       </div>
       {/* Why: カード下半分に description (formatter の auto-text) を表示。
           [N:..] / [K:..] / [S:..] 等の marker を CardDesc が span 化、CSS で

@@ -131,47 +131,56 @@ function jewels() {
   return sheet
 }
 
-// 15px 四方の金具。上段は上向きの二重山形を持つ盾、下段は星を刻んだ八角印。
+// 15px 四方の八角形の金具を共通化。中の七宝の色と印だけを入れ替える。
 function marks() {
   const sheet = new Canvas(15, 30)
-  const metal = { k: ink, h: '#fff0ae', g: '#e7ae52', b: '#94501f' }
-  sheet.sprite(0, 0, [
-    '.kkkkkkkkkkkkk.',
-    'khhhhhhhgggggbk',
-    'kgdddddddddddbk',
-    'kgdttttwttttdbk',
-    'kgdttwwmwwttdbk',
-    'kgdtwwmmmwwtdbk',
-    'kgdmmitttimmdbk',
-    'kgdttttwttttdbk',
-    'kgdttwwmwwttdbk',
-    '.kgdwwmmmwwdbk.',
-    '.kgdmmitimmdbk.',
-    '..khgdddddbbk..',
-    '...kkgggbbkk...',
-    '.....kgbbk.....',
-    '......kkk......',
-  ], { ...metal, d: '#052622', t: '#0b4440', w: '#befff0', m: '#40f7bc', i: '#189c80' })
-  sheet.sprite(0, 15, [
+  const rim = [
     '....kkkkkkk....',
     '...khhhggggk...',
     '..khdddddddgk..',
-    '.khdpppwpppdbk.',
-    'kgdpppwmwpppdbk',
-    'kgdppwmimwppdbk',
-    'kgdpwmipimwpdbk',
-    'kgwwmiwwwimwwbk',
-    'kgdpwmipimwpdbk',
-    'kgdppwmimwppdbk',
-    'kgdpppwmwpppdbk',
-    '.kgdpppwpppdbk.',
+    '.khdpppppppdbk.',
+    'kgdpppppppppdbk',
+    'kgdpppppppppdbk',
+    'kgdpppppppppdbk',
+    'kgdpppppppppdbk',
+    'kgdpppppppppdbk',
+    'kgdpppppppppdbk',
+    'kgdpppppppppdbk',
+    '.kgdpppppppdbk.',
     '..kgdddddddbk..',
     '...kggbbbbbk...',
     '....kkkkkkk....',
-  ], { ...metal, d: '#230f37', p: '#471963', w: '#ffe5ff', m: '#e291ff', i: '#a047ef' })
+  ]
+  function badge(y, glyph, colors) {
+    sheet.sprite(0, y, rim, { k: ink, h: '#fff0ae', g: '#e7ae52', b: '#94501f', ...colors })
+    sheet.sprite(2, y + 3, glyph, colors)
+  }
+  // 強化：翡翠の二重山形
+  badge(0, [
+    '.....w.....',
+    '...wwmww...',
+    '..wwmmmww..',
+    '.mmi...imm.',
+    '.....w.....',
+    '...wwmww...',
+    '..wwmmmww..',
+    '.mmi...imm.',
+    '...........',
+  ], { d: '#052622', p: '#0b4440', w: '#befff0', m: '#40f7bc', i: '#189c80' })
+  // 刻印：紫の星
+  badge(15, [
+    '.....w.....',
+    '....wmw....',
+    '...wmimw...',
+    '..wmi.imw..',
+    'wwmiwwwimww',
+    '..wmi.imw..',
+    '...wmimw...',
+    '....wmw....',
+    '.....w.....',
+  ], { d: '#230f37', p: '#471963', w: '#ffe5ff', m: '#e291ff', i: '#a047ef' })
   return sheet
 }
-
 
 function save(key, canvas) {
   const out = 'art/source/cards/frames/' + key + '.png'
