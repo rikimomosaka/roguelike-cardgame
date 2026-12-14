@@ -129,7 +129,7 @@ function kindClassFor(kind: TileKind, resolvedKind: TileKind | null): string {
   return `k--${k.toLowerCase()}`
 }
 
-function nodeLabelFor(kind: TileKind, resolvedKind: TileKind | null): string | null {
+export function nodeLabelFor(kind: TileKind, resolvedKind: TileKind | null): string | null {
   const k = kind === 'Unknown' && resolvedKind === null ? 'Unknown' : (resolvedKind ?? kind)
   switch (k) {
     case 'Enemy': return '敵'
@@ -253,10 +253,6 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   // 親が継続して秒数をカウントすることで、TopBar の playSeconds 表示が peek
   // 切替時にリセットされない (ユーザ要望)。
   const [battleClock, setBattleClock] = useState({ key: '', ticks: 0 })
-  const [pan, setPan] = useState({ x: 0, y: 0 })
-  const [dragging, setDragging] = useState(false)
-  const [zoom, setZoom] = useState(1)
-  const [actBanner, setActBanner] = useState<number | null>(null)
   const [actStartRelicDismissed, setActStartRelicDismissed] = useState(false)
   const [travel, setTravel] = useState<{ fromId: number; toId: number } | null>(null)
   const [busyLabel, setBusyLabel] = useState<string | null>(null)
@@ -268,8 +264,6 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     | { kind: 'abandon'; result: RunResultDto | null }
     | null
   >(null)
-  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; startPan: { x: number; y: number } } | null>(null)
-  const stageRef = useRef<HTMLDivElement | null>(null)
   const mountedAt = useRef<number>(0)
   const snapRef = useRef<RunSnapshotDto>(snap)
   const rawSnapRef = useRef<RunSnapshotDto>(rawSnap)
@@ -284,100 +278,6 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   useEffect(() => { snapRef.current = snap }, [snap])
 
   const toggleMenu = useCallback(() => setMenuOpen(v => !v), [])
-
-  const clampPan = useCallback((value: { x: number; y: number }, atZoom = zoom) => {
-    const stage = stageRef.current
-    if (!stage || stage.clientWidth <= 0 || stage.clientHeight <= 0) return value
-    // The route is three viewports tall and intentionally allows the first and
-    // last floor to be centred. These bounds keep the map recoverable without
-    // preventing that edge-to-centre travel.
-    const xLimit = 48 + stage.clientWidth * Math.max(0, atZoom - 1) * 0.5
-    const yLimit = stage.clientHeight * 1.55 * atZoom
-    return {
-      x: Math.max(-xLimit, Math.min(xLimit, value.x)),
-      y: Math.max(-yLimit, Math.min(yLimit, value.y)),
-    }
-  }, [zoom])
-
-  const setZoomClamped = useCallback((next: number) => {
-    const value = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, next))
-    setZoom(value)
-    setPan(current => clampPan(current, value))
-  }, [clampPan])
-
-  // ---- ルームのラン: マップに線を引く（右ボタンを押したまま動かす。ペンを入れている間は左ボタン・指でも） ----
-  const [penOn, setPenOn] = useState(false)
-  const drawingRef = useRef<{ pointerId: number; stroke: RoomStroke } | null>(null)
-  const drawPoint = (stage: HTMLElement, clientX: number, clientY: number) => {
-    const inner = stage.querySelector('.map-screen__inner')
-    return inner ? strokeFraction(inner.getBoundingClientRect(), clientX, clientY) : null
-  }
-
-  function onStagePointerDown(e: ReactPointerEvent<HTMLDivElement>) {
-    const captured = dragRef.current?.pointerId ?? drawingRef.current?.pointerId
-    if (captured !== undefined && e.currentTarget.hasPointerCapture?.(captured)) return
-    dragRef.current = null
-    drawingRef.current = null
-    setDragging(false)
-    const target = e.target as HTMLElement
-    if (roomRun && (e.button === 2 || (penOn && e.button === 0))) {
-      if (target.closest('.map-screen__controls, .map-screen__draw-tools')) return
-      const point = drawPoint(e.currentTarget, e.clientX, e.clientY)
-      if (!point) return
-      e.preventDefault()
-      drawingRef.current = {
-        pointerId: e.pointerId,
-        stroke: {
-          id: newStrokeId(), memberId: viewedMemberId, act: rawSnap.run.currentAct,
-          // 描く人の画面ではいつも同じ太さ。縮小して引いた線ほど、地図の上では太い。
-          width: penWidthAt(zoom), points: [point.x, point.y],
-        },
-      }
-      e.currentTarget.setPointerCapture?.(e.pointerId)
-      return
-    }
-    if (e.button !== 0) return
-    if (target.closest('.map-screen__node, .map-screen__controls, .map-screen__draw-tools')) return
-    dragRef.current = {
-      pointerId: e.pointerId,
-      startX: e.clientX,
-      startY: e.clientY,
-      startPan: pan,
-    }
-    setDragging(true)
-    e.currentTarget.setPointerCapture?.(e.pointerId)
-  }
-
-  function onStagePointerMove(e: ReactPointerEvent<HTMLDivElement>) {
-    const drawing = drawingRef.current
-    if (drawing) {
-      if (drawing.pointerId !== e.pointerId) return
-      const point = drawPoint(e.currentTarget, e.clientX, e.clientY)
-      const points = point ? appendPoint(drawing.stroke.points, point.x, point.y, MIN_STROKE_STEP) : null
-      if (!points) return
-      // 描いている途中も、同じ ID で伸ばして流す（ほかの人の画面でも、引いている所が見える）。
-      drawing.stroke = { ...drawing.stroke, points }
-      roomHub.drawStroke(drawing.stroke)
-      return
-    }
-    const d = dragRef.current
-    if (!d || d.pointerId !== e.pointerId) return
-    const dx = e.clientX - d.startX
-    const dy = e.clientY - d.startY
-    // ポインターは画面座標、translate は拡大前の舞台座標。
-    const scale = stageScale()
-    setPan(clampPan({ x: d.startPan.x + dx / scale, y: d.startPan.y + dy / scale }))
-  }
-
-  function onStagePointerUp(e: ReactPointerEvent<HTMLDivElement>) {
-    if ((dragRef.current?.pointerId ?? drawingRef.current?.pointerId) !== e.pointerId) return
-    drawingRef.current = null
-    dragRef.current = null
-    setDragging(false)
-    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
-      e.currentTarget.releasePointerCapture?.(e.pointerId)
-    }
-  }
 
   const elapsedSeconds = useCallback(() => {
     const e = Math.max(0, Math.floor((performance.now() - mountedAt.current) / 1000))
@@ -531,38 +431,6 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     return () => window.clearTimeout(h)
   }, [shopMessage])
 
-  // Act transition: reset pan so START is centered. Show ACT X START banner for
-  // 2s only when the player is currently AT the start node (i.e. the first
-  // moment of an act, or when restoring a saved run that was paused at the
-  // start). Mid-act snapshots — including saved runs resumed from anywhere
-  // else on the map — must not show the banner.
-  // Start node (row 0) sits at y% = 4 + 94 = 98 inside a 300%-tall inner container
-  // that is offset top: -100%. So in body coords, start = -100% + 98% * 300% = 194%.
-  // To center it at 50% of body, pan.y = 50% - 194% = -144% of body height.
-  const currentActValue = snap.run.currentAct
-  const startNodeId = snap.map.startNodeId
-  const atStartNode = snap.run.currentNodeId === startNodeId
-  useEffect(() => {
-    const stage = stageRef.current
-    if (stage) {
-      const h = stage.clientHeight
-      setPan({ x: 0, y: -1.44 * h })
-    }
-    setZoom(1)
-    if (!atStartNode) {
-      setActBanner(null)
-      return
-    }
-    setActBanner(currentActValue)
-    const t = window.setTimeout(() => setActBanner(null), 2000)
-    return () => window.clearTimeout(t)
-  }, [currentActValue, atStartNode])
-
-  useEffect(() => {
-    const onResize = () => setPan(current => clampPan(current))
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [clampPan])
 
   // GAME OVER intermission: show the end-of-run banner for 2s before the
   // parent transitions to the result screen. Triggered for HP=0 (gameover)
@@ -587,23 +455,6 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     ? `${snap.run.currentNodeId}:${activeBattle.encounterId}`
     : null
 
-  // The stage is unmounted while the battle view is open and mounted again
-  // after returning. Rebind the wheel handler to that new DOM node; a []
-  // effect would keep the old (detached) node and zoom would stop working.
-  useEffect(() => {
-    const stage = stageRef.current
-    if (!stage) return
-    const onWheel = (e: WheelEvent) => {
-      e.preventDefault()
-      setZoom(z => {
-        const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z + (e.deltaY < 0 ? 0.1 : -0.1)))
-        setPan(current => clampPan(current, next))
-        return next
-      })
-    }
-    stage.addEventListener('wheel', onWheel, { passive: false })
-    return () => stage.removeEventListener('wheel', onWheel)
-  }, [activeBattleKey, peekMap, clampPan])
   const battleTicks = activeBattleKey !== null && battleClock.key === activeBattleKey
     ? battleClock.ticks
     : 0
@@ -625,28 +476,8 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   const { effectiveMotionLevel } = usePresentationSettings()
   const shutterEnabled = effectiveMotionLevel !== 'off'
   const [shownBattleKey, setShownBattleKey] = useState<string | null>(activeBattleKey)
-
-  // 現在地が変わったら（マスを進んだ・続きから再開した）、現在地を画面の中央に寄せる。
-  // 寄せないと START が中央のままで、3 マス目から先の「次に進めるマス」が画面の上に隠れる。
-  // 寄せるのは現在地が変わった時の 1 回だけ（その後に手で動かした位置はそのまま）。START にいる時は動かさない。
-  // 戦闘中はマップを描いていないので、マップが戻って来た時に寄せる。
-  const centeredNodeRef = useRef<number | null>(null)
   const currentNodeId = snap.run.currentNodeId
-  useEffect(() => {
-    const stage = stageRef.current
-    if (!stage || stage.clientHeight <= 0 || centeredNodeRef.current === currentNodeId) return
-    centeredNodeRef.current = currentNodeId
-    if (currentNodeId === snap.map.startNodeId) return
-    const node = snap.map.nodes.find(n => n.id === currentNodeId)
-    if (!node) return
-    const maxColumn = Math.max(1, ...snap.map.nodes.map(n => n.column))
-    const x = 14 + (node.column / maxColumn) * 72
-    const y = 4 + ((MAX_ROW - node.row) / MAX_ROW) * 94
-    setPan(clampPan({
-      x: (50 - x) / 100 * stage.clientWidth * zoom,
-      y: (50 - (-100 + y * 3)) / 100 * stage.clientHeight * zoom,
-    }))
-  }, [currentNodeId, snap.map, activeBattleKey, peekMap, shownBattleKey, clampPan, zoom])
+  const viewport = useMapViewport(snap, viewedMemberId, activeBattleKey, peekMap, shownBattleKey)
   const startBattleIntro = useCallback(() => {
     setBattleIntro(current => current ?? { phase: 'closing', closedAt: 0 })
   }, [])
@@ -827,17 +658,6 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     if (activeActStartRelicChoice !== null && actStartRelicDismissed) return true
     return false
   }
-
-  // Map grid -> % coords for HTML positioning. Rows go bottom-up so
-  // row 0 = START (bottom) and row 16 = BOSS (top).
-  function posPct(n: MapNodeDto, maxCol: number): { left: string; top: string } {
-    // Horizontal: distribute columns across 14%–86% so nodes don't clip the stage edges.
-    const colSpan = Math.max(1, maxCol)
-    const xPct = 14 + (n.column / colSpan) * 72
-    const yPct = 4 + ((MAX_ROW - n.row) / MAX_ROW) * 94
-    return { left: `${xPct}%`, top: `${yPct}%` }
-  }
-
 
   async function handleClick(n: MapNodeDto) {
     if (!accountId || busy) return
@@ -1119,19 +939,6 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   function handleCloseEvent() { setEventDismissed(true); advanceToNextMember() }
   function handleCloseRest() { setRestDismissed(true); advanceToNextMember() }
 
-  const resolved = snap.run.unknownResolutions
-  const maxCol = Math.max(1, ...snap.map.nodes.map((n) => n.column))
-
-  // Floor label rows: every 3rd row, plus START (0) and BOSS (16) and current.
-  // Node coordinates in viewBox units (0-100) for SVG edge rendering.
-  function posViewBox(n: MapNodeDto): { x: number; y: number } {
-    const colSpan = Math.max(1, maxCol)
-    return {
-      x: 14 + (n.column / colSpan) * 72,
-      y: 4 + ((MAX_ROW - n.row) / MAX_ROW) * 94,
-    }
-  }
-
   // Why: 戦闘中 (activeBattle && !peekMap) は確認ダイアログを挟み、戦闘外 (peek
   // 中 / 戦闘なし) は即タイトルに戻す。両分岐で同じ menuNode を render することで
   // onAbandon / onClose の closures が一箇所に集約され、二重メンテナンスを防ぐ。
@@ -1222,8 +1029,6 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   const roomSeats = rawSnap.run.room?.seats ?? []
   const characterOfSeat = (memberId: string) => findMember(rawSnap.run, memberId)?.characterId
   const inspectedMember = roomRun && inspectedMemberId ? findMember(rawSnap.run, inspectedMemberId) : undefined
-  const hasMyStroke = roomRun && roomHub.strokes.some(
-    stroke => stroke.memberId === viewedMemberId && stroke.act === rawSnap.run.currentAct)
   const nameOfSeat = (memberId: string) => seatName(rawSnap.run, memberId)
   const colorOfSeat = (memberId: string) => seatColor(rawSnap.run, memberId)
   const roomMemberRows = roomRun ? (() => {
@@ -1333,303 +1138,13 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
           }}
         />
         <div className="map-screen__body" data-act={snap.run.currentAct}>
-          <div className="map-screen__pattern" aria-hidden="true" />
-          <div className="map-screen__bg" aria-hidden="true" />
-          {/* 背景の控えめな演出（揺れる草木・蛍・灯りのゆらぎなど）。背景と同じ範囲に重ねる（地図の拡大・移動には付いていかない）。 */}
-          <AmbientScene className="map-screen__ambient" scene={`map_act${snap.run.currentAct}`} />
-
-        <div
-          className="map-screen__stage"
-          ref={stageRef}
-          onContextMenu={roomRun ? (event) => event.preventDefault() : undefined}
-          onPointerDownCapture={roomRun ? (event) => {
-            // 押した位置を、ほかの人へ流す（地図の中の位置。相手の拡大・移動が違っても同じ場所に出る）。
-            // 線を引く時（右ボタン・ペン）と、道具のボタンを押した時は流さない。
-            if (event.button !== 0 || penOn
-              || (event.target as HTMLElement).closest('.map-screen__controls, .map-screen__draw-tools')) return
-            const inner = event.currentTarget.querySelector('.map-screen__inner')
-            // 地図の層の外（下の余白など）を押しても出す。
-            const point = inner ? strokeFraction(inner.getBoundingClientRect(), event.clientX, event.clientY) : null
-            if (point) roomHub.sendPin('map', point.x, point.y, viewedMemberId)
-          } : undefined}
-          onPointerDown={onStagePointerDown}
-          onPointerMove={onStagePointerMove}
-          onPointerUp={onStagePointerUp}
-          onPointerCancel={onStagePointerUp}
-          onLostPointerCapture={onStagePointerUp}
-          style={{ cursor: penOn ? 'crosshair' : dragging ? 'grabbing' : 'grab', touchAction: penOn ? 'none' : undefined }}
-        >
-          {roomRun && (
-            <div className="map-screen__draw-tools" role="group" aria-label="線を引く道具">
-              <button
-                type="button"
-                className={penOn ? 'is-on' : undefined}
-                aria-label="ペン"
-                aria-pressed={penOn}
-                title="ペン（入れている間は、左ボタン・指でなぞって線を引く。右ボタンを押したまま動かせば、いつでも引ける）"
-                style={{ color: colorOfSeat(viewedMemberId) }}
-                onClick={() => setPenOn(on => !on)}
-              >
-                ✎
-              </button>
-              <button
-                type="button"
-                aria-label="線をひとつ戻す"
-                title="自分が最後に引いた線を消す"
-                disabled={!hasMyStroke}
-                onClick={() => roomHub.undoStroke(viewedMemberId)}
-              >
-                戻す
-              </button>
-              <button
-                type="button"
-                aria-label="自分の線を全て削除"
-                title="自分の線を全て消す"
-                disabled={!hasMyStroke}
-                onClick={() => roomHub.clearStrokes(viewedMemberId)}
-              >
-                全消
-              </button>
-            </div>
-          )}
-          <div className="map-screen__controls" aria-label="マップ表示操作">
-            <button type="button" onClick={() => setZoomClamped(zoom + 0.2)} aria-label="拡大">＋</button>
-            <output aria-label="ズーム率">{Math.round(zoom * 100)}%</output>
-            <button type="button" onClick={() => setZoomClamped(zoom - 0.2)} aria-label="縮小">－</button>
-            <button
-              type="button"
-              onClick={() => {
-                const stage = stageRef.current
-                if (!stage) return
-                const p = posViewBox(currentNode)
-                setPan(clampPan({
-                  x: (50 - p.x) / 100 * stage.clientWidth * zoom,
-                  y: (50 - (-100 + p.y * 3)) / 100 * stage.clientHeight * zoom,
-                }))
-              }}
-              aria-label="現在地を中央に戻す"
-            >
-              ◎
-            </button>
-          </div>
-          <div className="map-screen__act-badge" aria-hidden="true">
-            <span className="k">ACT</span>
-            <span className="v">{snap.run.currentAct}</span>
-            <span className="sep">·</span>
-            <span className="k">FLOOR</span>
-            <span className="v">{currentNode.row} / {MAX_ROW}</span>
-          </div>
-
-          <div
-            className="map-screen__inner"
-            style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}
-          >
-            <svg
-              className="map-screen__svg"
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              {snap.map.nodes.map((n) =>
-                n.outgoingNodeIds.map((toId) => {
-                  const to = snap.map.nodes.find((x) => x.id === toId)
-                  if (!to) return null
-                  const a = posViewBox(n)
-                  const b = posViewBox(to)
-                  const visitedEdge = visited.has(n.id) && visited.has(toId)
-                  // Hide "next" highlighting on outgoing edges from a Start
-                  // tile that hasn't been entered yet — the player must step
-                  // on Start first; only then do the next-tile previews appear.
-                  const startEntryActive = currentNode.kind === 'Start' && !visited.has(currentNode.id)
-                  const nextEdge = !startEntryActive
-                    && n.id === snap.run.currentNodeId
-                    && isSelectable(to)
-                  // Why: 過去の道は青、次に行ける道は黄色、それ以外は白。
-                  // 全ての道を黒で縁取り (ユーザ要望)。
-                  const stroke = visitedEdge
-                    ? '#3ec6ff'
-                    : nextEdge
-                      ? '#f1c95b'
-                      : '#ffffff'
-                  // Why: 旧太さ (viewBox 単位 0.45) は斜道で十分太かったが、
-                  // vector-effect="non-scaling-stroke" 化で px 換算したら
-                  // 細すぎたため、斜道相当の見た目に合わせて太く。
-                  // outer (黒縁) は inner (色) より太く描画して縁取り効果を出す。
-                  const edgeState = visitedEdge ? 'is-traced' : nextEdge ? 'is-next' : 'is-far'
-                  return (
-                    <g key={`${n.id}-${toId}`}>
-                      <line
-                        x1={a.x} y1={a.y} x2={b.x} y2={b.y}
-                        stroke="#000000"
-                        strokeOpacity={0.85}
-                        strokeWidth={9}
-                        strokeLinecap="round"
-                        vectorEffect="non-scaling-stroke"
-                      />
-                      <line
-                        className={`map-screen__edge ${edgeState}`}
-                        x1={a.x} y1={a.y} x2={b.x} y2={b.y}
-                        stroke={stroke}
-                        strokeOpacity={1}
-                        strokeWidth={6}
-                        strokeLinecap="round"
-                        vectorEffect="non-scaling-stroke"
-                      />
-                    </g>
-                  )
-                }),
-              )}
-              {travel && (() => {
-                const from = snap.map.nodes.find(node => node.id === travel.fromId)
-                const to = snap.map.nodes.find(node => node.id === travel.toId)
-                if (!from || !to) return null
-                const a = posViewBox(from)
-                const b = posViewBox(to)
-                return (
-                  <circle className="map-screen__travel-dot" r="1.15" cx={a.x} cy={a.y}>
-                    <animate
-                      attributeName="cx"
-                      from={a.x}
-                      to={b.x}
-                      dur="500ms"
-                      fill="freeze"
-                    />
-                    <animate
-                      attributeName="cy"
-                      from={a.y}
-                      to={b.y}
-                      dur="500ms"
-                      fill="freeze"
-                    />
-                  </circle>
-                )
-              })()}
-            </svg>
-
-            {snap.map.nodes.map((n) => {
-              const { left, top } = posPct(n, maxCol)
-              const isCurrent = n.id === snap.run.currentNodeId
-              const isVisited = visited.has(n.id)
-              const selectable = isSelectable(n)
-              const reopen = isCurrentReopenable(n)
-              const startEntry = isActStartEntry(n)
-              const clickable = selectable || reopen || startEntry
-              // 訪れたマス、またはイベントで「？」マスの中身が見えている時は中身を出す。
-              const resolvedKind: TileKind | null = isVisited || snap.run.unknownRoomsRevealed
-                ? (resolved[n.id] ?? null)
-                : null
-
-              const stateClass = isCurrent
-                ? 'is-current'
-                : isVisited
-                  ? 'is-past'
-                  : selectable
-                    ? 'is-next'
-                    : 'is-far'
-
-              // Why: 通り過ぎたマス / 現在階層と同列または下にあって選択不可な
-              // マスは暗色化して誤クリックを防ぐ (ユーザ要望)。現在マス + 次に
-              // 行けるマス + 上 (= 未到達 row > current.row) の未選択マスは
-              // 暗くしない。
-              const isDim =
-                !isCurrent && !selectable && !reopen && !startEntry &&
-                (isVisited || n.row <= currentNode.row)
-
-              const classes = [
-                'map-screen__node',
-                stateClass,
-                kindClassFor(n.kind, resolvedKind),
-                reopen ? 'is-reopen' : '',
-                startEntry ? 'is-pulse' : '',
-                isDim ? 'is-dim' : '',
-              ].filter(Boolean).join(' ')
-
-              const reopenReward = reopen && !!activeReward && rewardDismissed
-              const label = reopenReward ? '報酬を開く'
-                : (isCurrent || selectable) ? nodeLabelFor(n.kind, resolvedKind) : null
-              const voters = nodeVotes?.get(n.id) ?? []
-
-              return (
-                <button
-                  key={n.id}
-                  type="button"
-                  data-testid={`map-node-${n.id}`}
-                  data-current={isCurrent ? 'true' : 'false'}
-                  data-selectable={selectable ? 'true' : 'false'}
-                  data-visited={isVisited ? 'true' : 'false'}
-                  data-reopen-reward={reopen ? 'true' : 'false'}
-                  data-start-entry={startEntry ? 'true' : 'false'}
-                  aria-current={isCurrent ? 'location' : undefined}
-                  onClick={() => handleClick(n)}
-                  disabled={!clickable}
-                  className={classes}
-                  style={{ left, top, cursor: dragging || penOn ? 'inherit' : clickable ? 'pointer' : 'default' }}
-                  aria-label={reopenReward ? '現在地の報酬を開く' : `マス ${n.id} (${nodeTooltipFor(n.kind, resolvedKind)})`}
-                  aria-describedby={selectable && warnBeforeMove ? 'map-reward-warning' : undefined}
-                  title={reopenReward ? '現在地の報酬を開く' : nodeTooltipFor(n.kind, resolvedKind)}
-                >
-                  {isCurrent && (
-                    <span
-                      className="map-screen__current-marker"
-                      data-testid="map-current-marker"
-                      aria-hidden="true"
-                    >
-                      現在地
-                    </span>
-                  )}
-                  <span aria-hidden="true">{iconFor(n.kind, resolvedKind)}</span>
-                  {label && <span className="map-screen__node-label">{label}</span>}
-                  {voters.length > 0 && (
-                    <span className="map-screen__votes" aria-label={`票: ${voters.map(nameOfSeat).join('・')}`}>
-                      {voters.map(memberId => (
-                        <span
-                          key={memberId}
-                          className="map-screen__vote"
-                          style={{ borderColor: colorOfSeat(memberId) }}
-                          aria-hidden="true"
-                        >
-                          <SeatFace characterId={characterOfSeat(memberId)} />
-                        </span>
-                      ))}
-                    </span>
-                  )}
-                </button>
-              )
-            })}
-            {roomRun && (
-              <MapDrawings strokes={roomHub.strokes} act={rawSnap.run.currentAct} colorOf={colorOfSeat} zoom={zoom} />
-            )}
-            {roomRun && (
-              <TapPins
-                screen="map"
-                frameScale={zoom}
-                obstacleSelector=".map-screen__node"
-                layoutKey={`${rawSnap.run.currentAct}:${snap.map.nodes.length}`}
-                pins={roomHub.pins}
-                nameOf={nameOfSeat}
-                colorOf={colorOfSeat}
-                characterOf={characterOfSeat}
-              />
-            )}
-          </div>
-
-          <div className="map-screen__key" aria-hidden="true">
-            <div className="map-screen__key-title">マップ凡例</div>
-            <div className="map-screen__key-row"><span className="map-screen__key-sym"><img src={mapIcon('enemy')} alt="" /></span><span>敵</span></div>
-            <div className="map-screen__key-row"><span className="map-screen__key-sym k--elite"><img src={mapIcon('elite')} alt="" /></span><span>強敵</span></div>
-            <div className="map-screen__key-row"><span className="map-screen__key-sym k--rest"><img src={mapIcon('rest')} alt="" /></span><span>休憩</span></div>
-            <div className="map-screen__key-row"><span className="map-screen__key-sym k--merchant"><img src={mapIcon('merchant')} alt="" /></span><span>商店</span></div>
-            <div className="map-screen__key-row"><span className="map-screen__key-sym k--treasure"><img src={mapIcon('treasure')} alt="" /></span><span>宝箱</span></div>
-            <div className="map-screen__key-row"><span className="map-screen__key-sym"><img src={mapIcon('event')} alt="" /></span><span>イベント</span></div>
-            <div className="map-screen__key-row"><span className="map-screen__key-sym"><img src={mapIcon('unknown')} alt="" /></span><span>不明</span></div>
-            <div className="map-screen__key-row"><span className="map-screen__key-sym k--boss"><img src={mapIcon('boss')} alt="" /></span><span>ボス</span></div>
-          </div>
-          {busyLabel && (
-            <div className="map-screen__travel-status" role="status" aria-live="polite">
-              <span aria-hidden="true">◆</span> {busyLabel}
-            </div>
-          )}
-        </div>
+          <MapBoard
+            snap={snap} rawSnap={rawSnap} viewport={viewport}
+            isSelectable={isSelectable} isCurrentReopenable={isCurrentReopenable}
+            isActStartEntry={isActStartEntry} handleClick={handleClick}
+            reopenReward={!!activeReward && rewardDismissed} warnBeforeMove={warnBeforeMove}
+            busyLabel={busyLabel} travel={travel}
+          />
 
         {warnBeforeMove && (
           <p id="map-reward-warning" className="map-screen__reward-warning" role="status">
@@ -1643,12 +1158,6 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
 
         {shopMessage && (
           <div className="map-screen__shop-toast" role="status">{shopMessage}</div>
-        )}
-
-        {actBanner !== null && (
-          <div className="map-screen__act-banner" role="status" aria-live="polite">
-            <span className="map-screen__act-banner-text">ACT {actBanner} START</span>
-          </div>
         )}
 
         {pendingFinish !== null && (
@@ -1823,4 +1332,544 @@ function votesWithNames(
       return names[characterId] ?? characterId
     }),
   ]))
+}
+
+// 表示位置は戦闘中も親画面で保持する。練習でも同じドラッグ・倍率・現在地復帰を使う。
+export function useMapViewport(snap: RunSnapshotDto, viewedMemberId = '',
+  activeBattleKey: string | null = null, peekMap = false, shownBattleKey: string | null = null) {
+  const roomHub = useRoom()
+  const roomRun = isRoomRun(snap.run)
+  const [pan, setPan] = useState({ x: 0, y: 0 })
+  const [dragging, setDragging] = useState(false)
+  const [zoom, setZoom] = useState(1)
+  const [actBanner, setActBanner] = useState<number | null>(null)
+  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; startPan: { x: number; y: number } } | null>(null)
+  const stageRef = useRef<HTMLDivElement | null>(null)
+  const clampPan = useCallback((value: { x: number; y: number }, atZoom = zoom) => {
+    const stage = stageRef.current
+    if (!stage || stage.clientWidth <= 0 || stage.clientHeight <= 0) return value
+    // The route is three viewports tall and intentionally allows the first and
+    // last floor to be centred. These bounds keep the map recoverable without
+    // preventing that edge-to-centre travel.
+    const xLimit = 48 + stage.clientWidth * Math.max(0, atZoom - 1) * 0.5
+    const yLimit = stage.clientHeight * 1.55 * atZoom
+    return {
+      x: Math.max(-xLimit, Math.min(xLimit, value.x)),
+      y: Math.max(-yLimit, Math.min(yLimit, value.y)),
+    }
+  }, [zoom])
+
+  const setZoomClamped = useCallback((next: number) => {
+    const value = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, next))
+    setZoom(value)
+    setPan(current => clampPan(current, value))
+  }, [clampPan])
+
+  // ---- ルームのラン: マップに線を引く（右ボタンを押したまま動かす。ペンを入れている間は左ボタン・指でも） ----
+  const [penOn, setPenOn] = useState(false)
+  const drawingRef = useRef<{ pointerId: number; stroke: RoomStroke } | null>(null)
+  const drawPoint = (stage: HTMLElement, clientX: number, clientY: number) => {
+    const inner = stage.querySelector('.map-screen__inner')
+    return inner ? strokeFraction(inner.getBoundingClientRect(), clientX, clientY) : null
+  }
+
+  function onStagePointerDown(e: ReactPointerEvent<HTMLDivElement>) {
+    const captured = dragRef.current?.pointerId ?? drawingRef.current?.pointerId
+    if (captured !== undefined && e.currentTarget.hasPointerCapture?.(captured)) return
+    dragRef.current = null
+    drawingRef.current = null
+    setDragging(false)
+    const target = e.target as HTMLElement
+    if (roomRun && (e.button === 2 || (penOn && e.button === 0))) {
+      if (target.closest('.map-screen__controls, .map-screen__draw-tools, button.map-screen__key-row')) return
+      const point = drawPoint(e.currentTarget, e.clientX, e.clientY)
+      if (!point) return
+      e.preventDefault()
+      drawingRef.current = {
+        pointerId: e.pointerId,
+        stroke: {
+          id: newStrokeId(), memberId: viewedMemberId, act: snap.run.currentAct,
+          // 描く人の画面ではいつも同じ太さ。縮小して引いた線ほど、地図の上では太い。
+          width: penWidthAt(zoom), points: [point.x, point.y],
+        },
+      }
+      e.currentTarget.setPointerCapture?.(e.pointerId)
+      return
+    }
+    if (e.button !== 0) return
+    if (target.closest('.map-screen__node, .map-screen__controls, .map-screen__draw-tools, button.map-screen__key-row')) return
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startPan: pan,
+    }
+    setDragging(true)
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+  }
+
+  function onStagePointerMove(e: ReactPointerEvent<HTMLDivElement>) {
+    const drawing = drawingRef.current
+    if (drawing) {
+      if (drawing.pointerId !== e.pointerId) return
+      const point = drawPoint(e.currentTarget, e.clientX, e.clientY)
+      const points = point ? appendPoint(drawing.stroke.points, point.x, point.y, MIN_STROKE_STEP) : null
+      if (!points) return
+      // 描いている途中も、同じ ID で伸ばして流す（ほかの人の画面でも、引いている所が見える）。
+      drawing.stroke = { ...drawing.stroke, points }
+      roomHub.drawStroke(drawing.stroke)
+      return
+    }
+    const d = dragRef.current
+    if (!d || d.pointerId !== e.pointerId) return
+    const dx = e.clientX - d.startX
+    const dy = e.clientY - d.startY
+    // ポインターは画面座標、translate は拡大前の舞台座標。
+    const scale = stageScale()
+    setPan(clampPan({ x: d.startPan.x + dx / scale, y: d.startPan.y + dy / scale }))
+  }
+
+  function onStagePointerUp(e: ReactPointerEvent<HTMLDivElement>) {
+    if ((dragRef.current?.pointerId ?? drawingRef.current?.pointerId) !== e.pointerId) return
+    drawingRef.current = null
+    dragRef.current = null
+    setDragging(false)
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      e.currentTarget.releasePointerCapture?.(e.pointerId)
+    }
+  }
+
+  // Act transition: reset pan so START is centered. Show ACT X START banner for
+  // 2s only when the player is currently AT the start node (i.e. the first
+  // moment of an act, or when restoring a saved run that was paused at the
+  // start). Mid-act snapshots — including saved runs resumed from anywhere
+  // else on the map — must not show the banner.
+  // Start node (row 0) sits at y% = 4 + 94 = 98 inside a 300%-tall inner container
+  // that is offset top: -100%. So in body coords, start = -100% + 98% * 300% = 194%.
+  // To center it at 50% of body, pan.y = 50% - 194% = -144% of body height.
+  const currentActValue = snap.run.currentAct
+  const startNodeId = snap.map.startNodeId
+  const atStartNode = snap.run.currentNodeId === startNodeId
+  useEffect(() => {
+    const stage = stageRef.current
+    if (stage) {
+      const h = stage.clientHeight
+      setPan({ x: 0, y: -1.44 * h })
+    }
+    setZoom(1)
+    if (!atStartNode) {
+      setActBanner(null)
+      return
+    }
+    setActBanner(currentActValue)
+    const t = window.setTimeout(() => setActBanner(null), 2000)
+    return () => window.clearTimeout(t)
+  }, [currentActValue, atStartNode])
+
+  useEffect(() => {
+    const onResize = () => setPan(current => clampPan(current))
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [clampPan])
+  // The stage is unmounted while the battle view is open and mounted again
+  // after returning. Rebind the wheel handler to that new DOM node; a []
+  // effect would keep the old (detached) node and zoom would stop working.
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      setZoom(z => {
+        const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z + (e.deltaY < 0 ? 0.1 : -0.1)))
+        setPan(current => clampPan(current, next))
+        return next
+      })
+    }
+    stage.addEventListener('wheel', onWheel, { passive: false })
+    return () => stage.removeEventListener('wheel', onWheel)
+  }, [activeBattleKey, peekMap, clampPan])
+
+
+  // 現在地が変わったら（マスを進んだ・続きから再開した）、現在地を画面の中央に寄せる。
+  // 寄せないと START が中央のままで、3 マス目から先の「次に進めるマス」が画面の上に隠れる。
+  // 寄せるのは現在地が変わった時の 1 回だけ（その後に手で動かした位置はそのまま）。START にいる時は動かさない。
+  // 戦闘中はマップを描いていないので、マップが戻って来た時に寄せる。
+  const centeredNodeRef = useRef<number | null>(null)
+  const currentNodeId = snap.run.currentNodeId
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage || stage.clientHeight <= 0 || centeredNodeRef.current === currentNodeId) return
+    centeredNodeRef.current = currentNodeId
+    if (currentNodeId === snap.map.startNodeId) return
+    const node = snap.map.nodes.find(n => n.id === currentNodeId)
+    if (!node) return
+    const maxColumn = Math.max(1, ...snap.map.nodes.map(n => n.column))
+    const x = 14 + (node.column / maxColumn) * 72
+    const y = 4 + ((MAX_ROW - node.row) / MAX_ROW) * 94
+    setPan(clampPan({
+      x: (50 - x) / 100 * stage.clientWidth * zoom,
+      y: (50 - (-100 + y * 3)) / 100 * stage.clientHeight * zoom,
+    }))
+  }, [currentNodeId, snap.map, activeBattleKey, peekMap, shownBattleKey, clampPan, zoom])
+
+  return {
+    actBanner, stageRef, pan, setPan, zoom, setZoomClamped, clampPan, dragging, penOn, setPenOn,
+    onStagePointerDown, onStagePointerMove, onStagePointerUp, roomHub, roomRun, viewedMemberId,
+  }
+}
+
+type MapBoardProps = {
+  snap: RunSnapshotDto
+  rawSnap?: RunSnapshotDto
+  viewport: ReturnType<typeof useMapViewport>
+  isSelectable: (node: MapNodeDto) => boolean
+  isCurrentReopenable?: (node: MapNodeDto) => boolean
+  isActStartEntry: (node: MapNodeDto) => boolean
+  handleClick: (node: MapNodeDto) => void
+  reopenReward?: boolean
+  warnBeforeMove?: boolean
+  busyLabel?: string | null
+  travel?: { fromId: number; toId: number } | null
+  legend?: { selected: TileKind; explain: (kind: TileKind) => void }
+}
+
+const legendKinds: TileKind[] = ['Enemy', 'Elite', 'Rest', 'Merchant', 'Treasure', 'Event', 'Unknown', 'Boss']
+
+/** 地図の表示と入力だけを共用し、移動・投票・保存は呼び出し元に任せる。 */
+export function MapBoard({
+  snap, rawSnap = snap, viewport, isSelectable, isCurrentReopenable, isActStartEntry,
+  handleClick, reopenReward: rewardDismissed, warnBeforeMove, busyLabel, travel, legend,
+}: MapBoardProps) {
+  const {
+    actBanner, stageRef, pan, setPan, zoom, setZoomClamped, clampPan, dragging, penOn, setPenOn,
+    onStagePointerDown, onStagePointerMove, onStagePointerUp, roomHub, roomRun, viewedMemberId,
+  } = viewport
+  const currentNode = snap.map.nodes.find((n) => n.id === snap.run.currentNodeId)!
+  const visited = new Set(snap.run.visitedNodeIds)
+  const characterOfSeat = (memberId: string) => findMember(rawSnap.run, memberId)?.characterId
+  const hasMyStroke = roomRun && roomHub.strokes.some(
+    stroke => stroke.memberId === viewedMemberId && stroke.act === rawSnap.run.currentAct)
+  const nameOfSeat = (memberId: string) => seatName(rawSnap.run, memberId)
+  const colorOfSeat = (memberId: string) => seatColor(rawSnap.run, memberId)
+  const nodeVotes = roomRun ? destinationVotesByNode(rawSnap.run) : null
+  const resolved = snap.run.unknownResolutions
+  const maxCol = Math.max(1, ...snap.map.nodes.map((n) => n.column))
+
+  // Node coordinates in viewBox units (0-100) for SVG edge rendering.
+  function posViewBox(n: MapNodeDto): { x: number; y: number } {
+    const colSpan = Math.max(1, maxCol)
+    return {
+      x: 14 + (n.column / colSpan) * 72,
+      y: 4 + ((MAX_ROW - n.row) / MAX_ROW) * 94,
+    }
+  }
+
+  return (
+    <>
+      <div className="map-screen__pattern" aria-hidden="true" />
+      <div className="map-screen__bg" aria-hidden="true" />
+      {/* 背景の控えめな演出（揺れる草木・蛍・灯りのゆらぎなど）。背景と同じ範囲に重ねる（地図の拡大・移動には付いていかない）。 */}
+      <AmbientScene className="map-screen__ambient" scene={`map_act${snap.run.currentAct}`} />
+
+      <div
+        className="map-screen__stage"
+        ref={stageRef}
+        onContextMenu={roomRun ? (event) => event.preventDefault() : undefined}
+        onPointerDownCapture={roomRun ? (event) => {
+          // 押した位置を、ほかの人へ流す（地図の中の位置。相手の拡大・移動が違っても同じ場所に出る）。
+          // 線を引く時（右ボタン・ペン）と、道具のボタンを押した時は流さない。
+          if (event.button !== 0 || penOn
+            || (event.target as HTMLElement).closest('.map-screen__controls, .map-screen__draw-tools, button.map-screen__key-row')) return
+          const inner = event.currentTarget.querySelector('.map-screen__inner')
+          // 地図の層の外（下の余白など）を押しても出す。
+          const point = inner ? strokeFraction(inner.getBoundingClientRect(), event.clientX, event.clientY) : null
+          if (point) roomHub.sendPin('map', point.x, point.y, viewedMemberId)
+        } : undefined}
+        onPointerDown={onStagePointerDown}
+        onPointerMove={onStagePointerMove}
+        onPointerUp={onStagePointerUp}
+        onPointerCancel={onStagePointerUp}
+        onLostPointerCapture={onStagePointerUp}
+        style={{ cursor: penOn ? 'crosshair' : dragging ? 'grabbing' : 'grab', touchAction: penOn ? 'none' : undefined }}
+      >
+        {roomRun && (
+          <div className="map-screen__draw-tools" role="group" aria-label="線を引く道具">
+            <button
+              type="button"
+              className={penOn ? 'is-on' : undefined}
+              aria-label="ペン"
+              aria-pressed={penOn}
+              title="ペン（入れている間は、左ボタン・指でなぞって線を引く。右ボタンを押したまま動かせば、いつでも引ける）"
+              style={{ color: colorOfSeat(viewedMemberId) }}
+              onClick={() => setPenOn(on => !on)}
+            >
+              ✎
+            </button>
+            <button
+              type="button"
+              aria-label="線をひとつ戻す"
+              title="自分が最後に引いた線を消す"
+              disabled={!hasMyStroke}
+              onClick={() => roomHub.undoStroke(viewedMemberId)}
+            >
+              戻す
+            </button>
+            <button
+              type="button"
+              aria-label="自分の線を全て削除"
+              title="自分の線を全て消す"
+              disabled={!hasMyStroke}
+              onClick={() => roomHub.clearStrokes(viewedMemberId)}
+            >
+              全消
+            </button>
+          </div>
+        )}
+        <div className="map-screen__controls" aria-label="マップ表示操作">
+          <button type="button" onClick={() => setZoomClamped(zoom + 0.2)} aria-label="拡大">＋</button>
+          <output aria-label="ズーム率">{Math.round(zoom * 100)}%</output>
+          <button type="button" onClick={() => setZoomClamped(zoom - 0.2)} aria-label="縮小">－</button>
+          <button
+            type="button"
+            onClick={() => {
+              const stage = stageRef.current
+              if (!stage) return
+              const p = posViewBox(currentNode)
+              setPan(clampPan({
+                x: (50 - p.x) / 100 * stage.clientWidth * zoom,
+                y: (50 - (-100 + p.y * 3)) / 100 * stage.clientHeight * zoom,
+              }))
+            }}
+            aria-label="現在地を中央に戻す"
+          >
+            ◎
+          </button>
+        </div>
+        <div className="map-screen__act-badge" aria-hidden="true">
+          <span className="k">ACT</span>
+          <span className="v">{snap.run.currentAct}</span>
+          <span className="sep">·</span>
+          <span className="k">FLOOR</span>
+          <span className="v">{currentNode.row} / {MAX_ROW}</span>
+        </div>
+
+        <div
+          className="map-screen__inner"
+          style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}
+        >
+          <svg
+            className="map-screen__svg"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            {snap.map.nodes.map((n) =>
+              n.outgoingNodeIds.map((toId) => {
+                const to = snap.map.nodes.find((x) => x.id === toId)
+                if (!to) return null
+                const a = posViewBox(n)
+                const b = posViewBox(to)
+                const visitedEdge = visited.has(n.id) && visited.has(toId)
+                // Hide "next" highlighting on outgoing edges from a Start
+                // tile that hasn't been entered yet — the player must step
+                // on Start first; only then do the next-tile previews appear.
+                const startEntryActive = currentNode.kind === 'Start' && !visited.has(currentNode.id)
+                const nextEdge = !startEntryActive
+                  && n.id === snap.run.currentNodeId
+                  && isSelectable(to)
+                // Why: 過去の道は青、次に行ける道は黄色、それ以外は白。
+                // 全ての道を黒で縁取り (ユーザ要望)。
+                const stroke = visitedEdge
+                  ? '#3ec6ff'
+                  : nextEdge
+                    ? '#f1c95b'
+                    : '#ffffff'
+                // Why: 旧太さ (viewBox 単位 0.45) は斜道で十分太かったが、
+                // vector-effect="non-scaling-stroke" 化で px 換算したら
+                // 細すぎたため、斜道相当の見た目に合わせて太く。
+                // outer (黒縁) は inner (色) より太く描画して縁取り効果を出す。
+                const edgeState = visitedEdge ? 'is-traced' : nextEdge ? 'is-next' : 'is-far'
+                return (
+                  <g key={`${n.id}-${toId}`}>
+                    <line
+                      x1={a.x} y1={a.y} x2={b.x} y2={b.y}
+                      stroke="#000000"
+                      strokeOpacity={0.85}
+                      strokeWidth={9}
+                      strokeLinecap="round"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                    <line
+                      className={`map-screen__edge ${edgeState}`}
+                      x1={a.x} y1={a.y} x2={b.x} y2={b.y}
+                      stroke={stroke}
+                      strokeOpacity={1}
+                      strokeWidth={6}
+                      strokeLinecap="round"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  </g>
+                )
+              }),
+            )}
+            {travel && (() => {
+              const from = snap.map.nodes.find(node => node.id === travel.fromId)
+              const to = snap.map.nodes.find(node => node.id === travel.toId)
+              if (!from || !to) return null
+              const a = posViewBox(from)
+              const b = posViewBox(to)
+              return (
+                <circle className="map-screen__travel-dot" r="1.15" cx={a.x} cy={a.y}>
+                  <animate
+                    attributeName="cx"
+                    from={a.x}
+                    to={b.x}
+                    dur="500ms"
+                    fill="freeze"
+                  />
+                  <animate
+                    attributeName="cy"
+                    from={a.y}
+                    to={b.y}
+                    dur="500ms"
+                    fill="freeze"
+                  />
+                </circle>
+              )
+            })()}
+          </svg>
+
+          {snap.map.nodes.map((n) => {
+            const { x, y } = posViewBox(n)
+            const isCurrent = n.id === snap.run.currentNodeId
+            const isVisited = visited.has(n.id)
+            const selectable = isSelectable(n)
+            const reopen = isCurrentReopenable?.(n) ?? false
+            const startEntry = isActStartEntry(n)
+            const clickable = selectable || reopen || startEntry
+            // 訪れたマス、またはイベントで「？」マスの中身が見えている時は中身を出す。
+            const resolvedKind: TileKind | null = isVisited || snap.run.unknownRoomsRevealed
+              ? (resolved[n.id] ?? null)
+              : null
+
+            const stateClass = isCurrent
+              ? 'is-current'
+              : isVisited
+                ? 'is-past'
+                : selectable
+                  ? 'is-next'
+                  : 'is-far'
+
+            // Why: 通り過ぎたマス / 現在階層と同列または下にあって選択不可な
+            // マスは暗色化して誤クリックを防ぐ (ユーザ要望)。現在マス + 次に
+            // 行けるマス + 上 (= 未到達 row > current.row) の未選択マスは
+            // 暗くしない。
+            const isDim =
+              !isCurrent && !selectable && !reopen && !startEntry &&
+              (isVisited || n.row <= currentNode.row)
+
+            const classes = [
+              'map-screen__node',
+              stateClass,
+              kindClassFor(n.kind, resolvedKind),
+              reopen ? 'is-reopen' : '',
+              startEntry ? 'is-pulse' : '',
+              isDim ? 'is-dim' : '',
+            ].filter(Boolean).join(' ')
+
+            const reopenReward = reopen && rewardDismissed
+            const label = reopenReward ? '報酬を開く'
+              : (isCurrent || selectable) ? nodeLabelFor(n.kind, resolvedKind) : null
+            const voters = nodeVotes?.get(n.id) ?? []
+
+            return (
+              <button
+                key={n.id}
+                type="button"
+                data-testid={`map-node-${n.id}`}
+                data-current={isCurrent ? 'true' : 'false'}
+                data-selectable={selectable ? 'true' : 'false'}
+                data-visited={isVisited ? 'true' : 'false'}
+                data-reopen-reward={reopen ? 'true' : 'false'}
+                data-start-entry={startEntry ? 'true' : 'false'}
+                aria-current={isCurrent ? 'location' : undefined}
+                onClick={() => handleClick(n)}
+                disabled={!clickable}
+                className={classes}
+                style={{ left: `${x}%`, top: `${y}%`, cursor: dragging || penOn ? 'inherit' : clickable ? 'pointer' : 'default' }}
+                aria-label={reopenReward ? '現在地の報酬を開く' : `マス ${n.id} (${nodeTooltipFor(n.kind, resolvedKind)})`}
+                aria-describedby={selectable && warnBeforeMove ? 'map-reward-warning' : undefined}
+                title={reopenReward ? '現在地の報酬を開く' : nodeTooltipFor(n.kind, resolvedKind)}
+              >
+                {isCurrent && (
+                  <span
+                    className="map-screen__current-marker"
+                    data-testid="map-current-marker"
+                    aria-hidden="true"
+                  >
+                    現在地
+                  </span>
+                )}
+                <span aria-hidden="true">{iconFor(n.kind, resolvedKind)}</span>
+                {label && <span className="map-screen__node-label">{label}</span>}
+                {voters.length > 0 && (
+                  <span className="map-screen__votes" aria-label={`票: ${voters.map(nameOfSeat).join('・')}`}>
+                    {voters.map(memberId => (
+                      <span
+                        key={memberId}
+                        className="map-screen__vote"
+                        style={{ borderColor: colorOfSeat(memberId) }}
+                        aria-hidden="true"
+                      >
+                        <SeatFace characterId={characterOfSeat(memberId)} />
+                      </span>
+                    ))}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+          {roomRun && (
+            <MapDrawings strokes={roomHub.strokes} act={rawSnap.run.currentAct} colorOf={colorOfSeat} zoom={zoom} />
+          )}
+          {roomRun && (
+            <TapPins
+              screen="map"
+              frameScale={zoom}
+              obstacleSelector=".map-screen__node"
+              layoutKey={`${rawSnap.run.currentAct}:${snap.map.nodes.length}`}
+              pins={roomHub.pins}
+              nameOf={nameOfSeat}
+              colorOf={colorOfSeat}
+              characterOf={characterOfSeat}
+            />
+          )}
+        </div>
+
+        <div className="map-screen__key" aria-hidden={legend ? undefined : true}>
+          <div className="map-screen__key-title">マップ凡例</div>
+          {(legend ? ['Start' as const, ...legendKinds] : legendKinds).map(kind => {
+            const row = <>
+              <span className={`map-screen__key-sym ${kindClassFor(kind, null)}`}><img src={TILE_IMG_SRC[kind]} alt="" /></span>
+              <span>{nodeLabelFor(kind, null)}</span>
+            </>
+            return legend
+              ? <button type="button" key={kind} className="map-screen__key-row"
+                  aria-pressed={kind === legend.selected} onClick={() => legend.explain(kind)}>{row}</button>
+              : <div key={kind} className="map-screen__key-row">{row}</div>
+          })}
+        </div>
+        {busyLabel && (
+          <div className="map-screen__travel-status" role="status" aria-live="polite">
+            <span aria-hidden="true">◆</span> {busyLabel}
+          </div>
+        )}
+      </div>
+      {actBanner !== null && (
+        <div className="map-screen__act-banner" role="status" aria-live="polite">
+          <span className="map-screen__act-banner-text">ACT {actBanner} START</span>
+        </div>
+      )}
+    </>
+  )
 }

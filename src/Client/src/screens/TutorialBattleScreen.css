@@ -120,7 +120,7 @@
               linear-gradient(#522d17, #291408 30%, #1c0e07 76%, #40200f);
   box-shadow: inset 0 0 0 5px #201005, inset 0 0 0 6px #ac713c, 0 14px 48px #000b;
 }
-.lesson__frame > header, .lesson__frame > footer, .lesson__heroes {
+.lesson__frame > header, .lesson__frame > footer {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -131,7 +131,7 @@
 .lesson h1 { font: bold 32px/1.35 var(--font-body); color: #ffe099; margin: 12px 0; }
 .lesson__frame > p, .lesson__rewards > p { margin: 12px 0; }
 .lesson__note b, .lesson__rewards b { color: #ffdb8f; margin-right: 18px; }
-:where(.lesson__frame > :is(footer, .lesson__heroes, .lesson__tiles, .lesson__rewards)) > button, .lesson-review {
+:where(.lesson__frame > :is(footer, .lesson__rewards)) > button, .lesson-review {
   cursor: pointer;
   padding: 8px 24px;
   min-height: 48px;
@@ -141,7 +141,7 @@
   box-shadow: inset 0 0 0 2px #1c0c05, inset 0 0 0 3px #906036;
   color: #fff3da;
 }
-:where(.lesson__frame > :is(footer, .lesson__heroes, .lesson__tiles, .lesson__rewards)) > button:is(:hover, :focus-visible, [aria-pressed="true"]), .lesson-review:is(:hover, :focus-visible) {
+:where(.lesson__frame > :is(footer, .lesson__rewards)) > button:is(:hover, :focus-visible, [aria-pressed="true"]), .lesson-review:is(:hover, :focus-visible) {
   outline: 2px solid #ffe296;
   outline-offset: 2px;
   color: #ffe296;
@@ -150,30 +150,13 @@
 .lesson__frame > footer { border-top: 1px solid #9d693c; padding-top: 16px; margin-top: 18px; }
 .lesson__frame > footer button:first-of-type { margin-right: auto; }
 .lesson__frame > footer .lesson__next { min-width: 185px; background: linear-gradient(#a33e21, #681911); }
-.lesson__heroes, .lesson__tiles { margin: 20px 0; }
 .lesson__frame > footer button:disabled { opacity: .55; cursor: default; outline: none; }
-.lesson__heroes { align-items: stretch; }
-.lesson__heroes small { display: block; color: #ffe296; }
-.lesson__heroes button {
-  flex: 1;
-  min-width: 0;
-  padding: 8px 6px;
-  font-size: 22px;
-  background: radial-gradient(ellipse at 50% 35%, #795831, #180c06 78%);
-}
-.lesson__heroes img { display: block; height: 150px; width: 100%; object-fit: contain; margin-bottom: 4px; }
-.lesson__tiles {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-.lesson__tiles button, .lesson__rewards button {
+.lesson__rewards button {
   display: inline-flex;
   gap: 12px;
   align-items: center;
   justify-content: center;
 }
-.lesson__tiles img { width: 42px; height: 42px; image-rendering: pixelated; }
 .lesson__rewards svg { width: 32px; height: 32px; color: #ffdb8f; }
 .lesson .lesson__note, .lesson__rewards {
   padding: 12px;
@@ -201,11 +184,7 @@
 }
 .lesson__frame > h1::after { scale: -1 1; }
 .lesson__frame > header span[aria-current] { text-shadow: 0 0 10px #f0a543a8; }
-.lesson__heroes button[aria-pressed="true"] small::before { content: '◆ '; }
-.lesson__heroes button[aria-pressed="true"] small { color: #fff7bf; }
-.lesson__heroes button, .lesson__tiles button { position: relative; }
-.lesson__heroes button[aria-pressed="true"]::after,
-.lesson__tiles button[aria-pressed="true"]::after {
+.character-pick__tile[data-practice].is-selected::after {
   content: '';
   position: absolute;
   inset: 4px;
@@ -234,14 +213,13 @@ html[data-motion="full"] .lesson__frame > h1::after {
   animation: lesson-gem 320ms ease-out both;
 }
 /* 「水晶と鼓動」の move の2音目、reward の上昇音、confirm の2打目に合わせる。 */
-html[data-motion="full"] .lesson[data-step="3"] h1::after { animation-delay: 65ms; }
+html[data-motion="full"] .lesson-map__hint strong::before { animation: lesson-gem 320ms ease-out 65ms both; }
 html[data-motion="full"] .lesson[data-step="5"] h1::before { animation-duration: 170ms; animation-delay: 44ms; }
 html[data-motion="full"] .lesson[data-step="5"] h1::after { animation-duration: 170ms; animation-delay: 74ms; }
-html[data-motion="full"] .lesson__heroes button[aria-pressed="true"]::after,
-html[data-motion="full"] .lesson__tiles button[aria-pressed="true"]::after {
+html[data-motion="full"] .character-pick__tile[data-practice].is-selected::after {
   animation: lesson-rim 150ms ease-out both;
 }
-html[data-motion="full"][data-flash="on"] .lesson__heroes button[aria-pressed="true"]:has(small)::after {
+html[data-motion="full"][data-flash="on"] .character-pick__tile[data-practice].is-selected::after {
   animation: lesson-rim 150ms ease-out both, lesson-chime 380ms ease-out 33ms;
 }
 .lesson-review {
@@ -258,3 +236,54 @@ html:not([data-motion="full"]) .tutorial-battle [data-tutorial-pulse],
 html:not([data-motion="full"]) .tutorial-battle [data-tutorial-pulse]::after {
   animation: none;
 }
+
+.tutorial-battle .character-pick__lead { font-size: var(--fs-lg); color: var(--gold-soft); }
+.lesson-map .map-screen__key {
+  pointer-events: auto;
+  color: var(--fg);
+  padding: 12px;
+  font: 16px/1.25 var(--font-body);
+  background: #211208f5;
+  border: 3px double var(--gold-deep);
+}
+.lesson-map .map-screen__key-title { font-size: 16px; text-align: center; }
+.lesson-map button.map-screen__key-row {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 4px 8px;
+  grid-template-columns: 24px 1fr;
+}
+.lesson-map .map-screen__key-sym img { width: 24px; height: 24px; }
+.lesson-map button.map-screen__key-row:is([aria-pressed="true"], :hover, :focus-visible) {
+  color: #ffe39d;
+  background: #623813;
+  border-color: var(--gold);
+}
+.lesson-map__hint {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 6px 12px;
+  width: min(940px, 72%);
+  padding: 14px 20px;
+  background: linear-gradient(#462612f7, #1b0d04f7);
+  border: 3px double #e3ac60;
+  box-shadow: inset 0 0 0 3px #170a04, 0 4px 12px #0009;
+  font: 17px/1.45 var(--font-body);
+  color: #fff1d7;
+}
+.lesson-map__hint strong, .lesson-map__hint p:first-of-type { grid-column: 1 / -1; }
+.lesson-map__hint strong { font-size: 20px; color: #ffdf94; }
+.lesson-map__hint strong::before { content: '◆'; display: inline-block; margin-right: 10px; }
+.lesson-map__hint p { margin: 0; }
+.lesson-map__hint b { margin-right: 12px; color: #ffdc81; }
+.lesson-map__hint .btn { color: inherit; }

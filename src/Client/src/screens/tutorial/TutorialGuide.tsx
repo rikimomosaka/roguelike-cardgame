@@ -1,112 +1,153 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import type { MapNodeDto, RunSnapshotDto, TileKind } from '../../api/types'
 import { useAudio } from '../../audio'
 import { selectSe } from '../../audio/audioManifest'
-import { mapIcon } from '../../presentation/assets'
-import { resolveCharacterPortrait } from '../../presentation/playableCharacterVisuals'
+import { Button } from '../../components/Button'
+import { CardArtHeroProvider } from '../../components/CardArtOwner'
+import { CardStatProvider } from '../../components/CardStatRefs'
+import { Popup } from '../../components/Popup'
+import { TopBar } from '../../components/TopBar'
 import { SummonCardIcon } from '../../components/SummonCardIcon'
+import { useRelicCatalog } from '../../hooks/useRelicCatalog'
 import { useSummonCardCatalog } from '../../hooks/useSummonCardCatalog'
+import { ActStartRelicScreen } from '../ActStartRelicScreen'
+import { CharacterPickScreen } from '../CharacterPickScreen'
+import { MapBoard, nodeLabelFor, useMapViewport } from '../MapScreen'
 import { SummonRevealModal } from '../SummonRevealModal'
 
-const strikers = [
-  ['tutorial_tsukasa', '歌言つかさ', '練習専用の案内人。わたしと一緒に、カードの使い方を覚えよう！'],
-  ['default', '残光剣士セラ', '連撃を重ねて、残光でさらに攻める剣士。'],
-  ['striker_shion', '転相拳士シオン', '静と動の位相を切り替え、守りと攻めを使い分ける拳士。'],
-  ['striker_cain', '断絶鎌魔カイン', 'カースを利用し、重い一撃を繰り出す使い手。'],
-] as const
+const tiles: Record<TileKind, string> = {
+  Start: '層の出発点。最初にレリックを選ぼう。',
+  Enemy: '戦闘に勝つと、ゴールドやカードなどの報酬を受け取れるよ。',
+  Elite: '手ごわい敵との戦闘。残りHPと手札に加えたいカードを考えて挑もう。',
+  Rest: 'HPを回復するか、カードを強化するかを選ぼう。',
+  Merchant: 'ゴールドでカードやレリックなどを購入できるよ。',
+  Treasure: 'レリックを手に入れるチャンス！',
+  Event: '選択肢によって結果が変わるよ。代わりに失うものにも注目してね。',
+  Unknown: '入るまで何が起こるか分からないマス。',
+  Boss: '層の最後の戦い。最終層のボスを倒せばクリア！',
+}
 
-const tiles = [
-  ['start', '開始', '層の出発点。最初にレリックを選ぼう。'],
-  ['enemy', '敵', '戦闘に勝つと、ゴールドやカードなどの報酬を受け取れるよ。'],
-  ['elite', '強敵', '手ごわい敵との戦闘。残りHPと手札に加えたいカードを考えて挑もう。'],
-  ['rest', '休憩', 'HPを回復するか、カードを強化するかを選ぼう。'],
-  ['merchant', '商店', 'ゴールドでカードやレリックなどを購入できるよ。'],
-  ['treasure', '宝箱', 'レリックを手に入れるチャンス！'],
-  ['event', 'イベント', '選択肢によって結果が変わるよ。代わりに失うものにも注目してね。'],
-  ['unknown', '不明', '入るまで何が起こるか分からないマス。'],
-  ['boss', 'ボス', '層の最後の戦い。最終層のボスを倒せばクリア！'],
-] as const
+type Props = {
+  snapshot: RunSnapshotDto
+  accountId: string
+  rewards: boolean
+  onContinue: () => void
+  onExit: () => void
+}
 
-type Props = { rewards: boolean; onContinue: () => void; onExit: () => void }
-
-export function TutorialGuide({ rewards, onContinue, onExit }: Props) {
+export function TutorialGuide(props: Props) {
+  const { snapshot, rewards, onContinue, onExit } = props
   const { playSe } = useAudio()
   const [map, setMap] = useState(false)
-  const [hero, setHero] = useState<number | null>(null)
-  const chosen = hero === null ? null : strikers[hero]
-  const ready = rewards || map || chosen?.[0] === 'tutorial_tsukasa'
-  const [tile, setTile] = useState(0)
   const [confirm, setConfirm] = useState(false)
-  const title = rewards ? '戦闘後の報酬' : map ? 'マップの読み方' : 'ストライカーを選ぼう'
-  const step = rewards ? 5 : map ? 3 : 2
+  const askExit = () => setConfirm(true)
+  const cancel = () => setConfirm(false)
+  const heroId = snapshot.run.characterId
+
   return (
-    <section className="lesson" data-step={step} aria-label="冒険の手引き">
-      <div key={step} className="lesson__frame">
-        <header>
-          {['目的', 'キャラクター選択', 'マップ', '戦闘', '報酬'].map((label, i) =>
-            <span key={label} aria-current={step === i + 1 ? 'step' : undefined}>{label}</span>)}
-        </header>
-        <h1 aria-live="polite">{title}</h1>
-        {rewards ? <RewardLesson /> : map ? (
-          <>
-            <p>開始マスから線でつながった先へ進もう。下のマスを押すと説明が出るよ。</p>
-            <div className="lesson__tiles">
-              {tiles.map(([id, name], i) => (
-                <button key={id} type="button" aria-pressed={tile === i} onClick={() => setTile(i)}>
-                  <img src={mapIcon(id)} alt="" />{name}
-                </button>
-              ))}
-            </div>
-            <p className="lesson__note" aria-live="polite"><b>{tiles[tile][1]}</b>{tiles[tile][2]}</p>
-            <p>ルームでは同じ行き先に投票しよう。今回は「強敵」のホブゴブリンと戦うよ。</p>
-          </>
-        ) : (
-          <>
-            <p>本番では「キャラクター選択」で「ストライカー」を選び、「このキャラクターで開始」で決定するよ。</p>
-            <div className="lesson__heroes">
-              {strikers.map(([id, name], i) => (
-                <button key={id} type="button" aria-pressed={hero === i}
-                  data-audio-ui={id === 'tutorial_tsukasa' ? 'off' : undefined}
-                  onClick={() => {
-                    if (id === 'tutorial_tsukasa' && hero !== i) void playSe(selectSe('uiConfirm', id))
-                    setHero(i)
-                  }}>
-                  <img src={resolveCharacterPortrait(id)} alt="" />{name}
-                  {id === 'tutorial_tsukasa' && <small>今回の練習用</small>}
-                </button>
-              ))}
-            </div>
-            <p className="lesson__note" aria-live="polite">
-              {chosen && <><b>{chosen[1]}</b>{chosen[2]}<br /></>}
-              {ready ? '選べたね！「マップへ」を押して進もう。' : '今回は「歌言つかさ」を押して選んでね。他の３人の特徴も見られるよ。'}
-            </p>
-          </>
-        )}
-        <footer>
-          {confirm ? (
-            <>
-              <span role="alert">練習を終了してメインメニューに戻る？</span>
-              <button type="button" onClick={() => setConfirm(false)}>続ける</button>
-              <button type="button" onClick={onExit}>終了する</button>
-            </>
-          ) : (
-            <>
-              <button type="button" onClick={() => setConfirm(true)}>終了</button>
-              {!rewards && (map
-                ? <button type="button" onClick={() => setMap(false)}>選び直す</button>
-                : <button type="button" disabled={!ready} onClick={onContinue}>戦闘までスキップ</button>)}
-              <button type="button" className="lesson__next" disabled={!ready}
-                data-audio-ui={rewards || map ? undefined : 'off'}
-                onClick={rewards || map ? onContinue : () => {
-                  void playSe(selectSe('move', 'tutorial-map'))
-                  setMap(true)
-                }}>
-                {rewards ? '練習を終える' : map ? '戦闘へ' : 'マップへ'}
-              </button>
-            </>
-          )}
-        </footer>
-      </div>
-    </section>
+    <>
+      {rewards ? (
+        <section className="lesson" data-step="5" aria-label="冒険の手引き">
+          <div className="lesson__frame">
+            <header>
+              {['目的', 'キャラクター選択', 'マップ', '戦闘', '報酬'].map((label, i) =>
+                <span key={label} aria-current={i === 4 ? 'step' : undefined}>{label}</span>)}
+            </header>
+            <h1>戦闘後の報酬</h1>
+            <RewardLesson />
+            <footer>
+              <button type="button" onClick={askExit}>終了</button>
+              <button type="button" className="lesson__next" onClick={onContinue}>練習を終える</button>
+            </footer>
+          </div>
+        </section>
+      ) : map ? (
+        <MapLesson {...props} onBack={() => setMap(false)} onExit={askExit} />
+      ) : (
+        <CharacterPickScreen onBack={askExit} tutorial={{
+          heroId,
+          onSelect: () => void playSe(selectSe('uiConfirm', heroId)),
+          onSkip: onContinue,
+          onStart: () => {
+            void playSe(selectSe('move', 'tutorial-map'))
+            setMap(true)
+          },
+        }} />
+      )}
+      {confirm && (
+        <Popup open title="練習を終了してメインメニューに戻る？" onClose={cancel}
+          footer={<><Button variant="secondary" onClick={cancel}>続ける</Button><Button onClick={onExit}>終了する</Button></>}>
+          練習の結果は保存されないよ。
+        </Popup>
+      )}
+    </>
+  )
+}
+
+// 開始地点とレリックは表示用の写しだけで進める。戦闘には受け取ったままの snapshot を使う。
+function MapLesson({ snapshot, accountId, onBack, onExit, onContinue }: Props & { onBack: () => void }) {
+  const { map, run } = snapshot
+  const { catalog, names } = useRelicCatalog()
+  const { playSe } = useAudio()
+  const [selected, explain] = useState<TileKind>('Start')
+  const [choosing, setChoosing] = useState(false)
+  const [entered, setEntered] = useState(false)
+  const [potionNotice, setPotionNotice] = useState(false)
+  const [travel, setTravel] = useState<{ fromId: number; toId: number } | null>(null)
+  const start = map.nodes.find(node => node.id === map.startNodeId)!
+  const snap = { map, run: { ...run, currentNodeId: start.id, visitedNodeIds: entered ? [start.id] : [] } }
+  const viewport = useMapViewport(snap)
+  const lens = 'scholar_lens'
+  const relic = catalog?.[lens]
+  const isEntry = (node: MapNodeDto) => !entered && node.id === start.id
+  const canMove = (node: MapNodeDto) => entered && start.outgoingNodeIds.includes(node.id)
+
+  function visit(node: MapNodeDto) {
+    if (travel || choosing) return
+    if (isEntry(node)) setChoosing(true)
+    else if (canMove(node)) {
+      void playSe(selectSe('move', node.id))
+      setTravel({ fromId: start.id, toId: node.id })
+    }
+  }
+
+  useEffect(() => {
+    if (!travel) return
+    const timer = window.setTimeout(onContinue, 500)
+    return () => window.clearTimeout(timer)
+  }, [travel, onContinue])
+
+  return (
+    <CardArtHeroProvider heroId={run.characterId}>
+      <CardStatProvider stats={run.heroStats}>
+        <main className="map-screen lesson-map" inert={!!travel}>
+          <TopBar currentHp={run.currentHp} maxHp={run.maxHp} gold={run.gold} potions={run.potions}
+            deck={run.deck} relics={entered ? run.relics : []} playSeconds={run.playSeconds}
+            hero={{ characterId: run.characterId, controllerLabel: accountId, maxHp: run.maxHp, stats: run.heroStats ?? null }}
+            onOpenMenu={onExit} onDiscardPotion={() => setPotionNotice(true)} peekDisabled />
+          <div className="map-screen__body" data-act={run.currentAct}>
+            <MapBoard snap={snap} viewport={viewport} isSelectable={canMove} isActStartEntry={isEntry}
+              handleClick={visit} travel={travel} legend={{ selected, explain }} />
+            <aside className="lesson-map__hint">
+              <strong role="status">{entered
+                ? '黄色い道の先にある「敵」を選ぼう。練習ではどの道でも強敵のホブゴブリンと戦うよ。'
+                : '現在地の「開始」を押して、レリック「賢者のレンズ」を選ぼう。'}</strong>
+              <p>右の凡例を押すと、マスの説明を読めるよ。ルームでは同じ行き先に投票しよう。</p>
+              <p aria-live="polite"><b>{nodeLabelFor(selected, null)}</b>{tiles[selected]}</p>
+              <Button variant="secondary" onClick={onBack}>選び直す</Button>
+              <Button variant="secondary" onClick={onExit}>終了</Button>
+            </aside>
+          </div>
+          {choosing && <ActStartRelicScreen choices={[lens]} relicNames={{ [lens]: names[lens] ?? '賢者のレンズ' }}
+            relicDescriptions={{ [lens]: relic?.effectText || relic?.description || '戦闘後のカード報酬の候補が１枚増える。' }}
+            onChoose={() => { setEntered(true); explain('Enemy') }} onClose={() => setChoosing(false)} />}
+          {potionNotice && <Popup open title="ポーション" onClose={() => setPotionNotice(false)}
+            footer={<Button onClick={() => setPotionNotice(false)}>閉じる</Button>}>
+            ポーションは戦闘で使うから、今は取っておこう。
+          </Popup>}
+        </main>
+      </CardStatProvider>
+    </CardArtHeroProvider>
   )
 }
 

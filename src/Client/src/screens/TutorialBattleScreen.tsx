@@ -342,8 +342,8 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       ) : (
         <div className="tutorial-battle__backdrop" aria-hidden="true" />
       )}
-      {guide && (
-        <TutorialGuide rewards={guide.rewards} onContinue={guide.next} onExit={() => void exit()} />
+      {guide && snapshot && (
+        <TutorialGuide snapshot={snapshot} accountId={accountId} rewards={guide.rewards} onContinue={guide.next} onExit={() => void exit()} />
       )}
       {reviewRows && focus?.mode === 'wait' && !listWindowOpen && (
         <button type="button" className="lesson-review" onClick={review}>説明を見直す・スキップ</button>

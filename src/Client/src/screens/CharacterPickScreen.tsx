@@ -25,21 +25,22 @@ const CHARACTER_CLASSES: Array<{ id: CharacterClass; label: string }> = [
 ]
 
 type Props = {
+  tutorial?: never
   accountId: string
   force: boolean
   /** 選べる人数（1〜4）。渡さない時はサーバーの設定を聞く（聞けるまでは 1 人）。 */
   selectionLimit?: number
   onStarted: (snapshot: RunSnapshotDto) => void
   onBack: () => void
+} | {
+  tutorial: { heroId: string; onSelect: () => void; onStart: () => void; onSkip: () => void }
+  onBack: () => void
 }
 
-export function CharacterPickScreen({
-  accountId,
-  force,
-  selectionLimit: selectionLimitProp,
-  onStarted,
-  onBack,
-}: Props) {
+export function CharacterPickScreen(props: Props) {
+  const { tutorial, onBack } = props
+  const selectionLimitProp = tutorial ? 1 : props.selectionLimit
+  const practiceId = tutorial?.heroId
   const [characters, setCharacters] = useState<CharacterCatalog | null>(null)
   const [cards, setCards] = useState<CardCatalog | null>(null)
   const [activeClass, setActiveClass] = useState<CharacterClass>('Striker')
@@ -66,7 +67,12 @@ export function CharacterPickScreen({
     Promise.all([fetchCharacterCatalog(), getCardCatalog()])
       .then(([characterCatalog, cardCatalog]) => {
         if (cancelled) return
-        setCharacters(characterCatalog)
+        // 共通キャッシュは書き換えず、練習の一覧だけ先頭につかさを出す。
+        if (practiceId) {
+          const hero = characterCatalog[practiceId]
+          if (!hero) throw new Error()
+          setCharacters({ ...characterCatalog, [practiceId]: { ...hero, hidden: false, releaseWave: 0 } })
+        } else setCharacters(characterCatalog)
         setCards(cardCatalog)
       })
       .catch(() => {
@@ -74,7 +80,7 @@ export function CharacterPickScreen({
         setLoadError('キャラクターデータを読み込めませんでした。')
       })
     return () => { cancelled = true }
-  }, [reloadKey])
+  }, [reloadKey, practiceId])
 
   const visibleCharacters = useMemo(() => Object.values(characters ?? {})
     .filter(character => !character.hidden && (character.characterClass ?? 'Striker') === activeClass)
@@ -82,9 +88,12 @@ export function CharacterPickScreen({
     .sort((left, right) => (left.releaseWave ?? 1) - (right.releaseWave ?? 1)),
   [activeClass, characters])
 
+  const ready = tutorial ? selectedIds[0] === practiceId : selectedIds.length > 0
+
   function toggleCharacter(id: string) {
     if (startingRef.current) return
     if (characters?.[id]?.playable === false) return
+    if (tutorial && id === practiceId && !ready) tutorial.onSelect()
     setStartError(null)
     setSelectedIds(previous => {
       if (previous.includes(id)) return previous.filter(selectedId => selectedId !== id)
@@ -95,13 +104,14 @@ export function CharacterPickScreen({
   }
 
   async function handleStart() {
-    if (startingRef.current || selectedIds.length === 0) return
+    if (startingRef.current || !ready) return
+    if (tutorial) return tutorial.onStart()
     startingRef.current = true
     setStarting(true)
     setStartError(null)
     try {
-      const snapshot = await startNewRun(accountId, force, selectedIds)
-      onStarted(snapshot)
+      const snapshot = await startNewRun(props.accountId, props.force, selectedIds)
+      props.onStarted(snapshot)
     } catch (error) {
       setStartError(error instanceof Error ? error.message : 'ランを開始できませんでした。')
     } finally {
@@ -117,13 +127,17 @@ export function CharacterPickScreen({
         <div>
           <p className="character-pick__eyebrow">PARTY FORMATION</p>
           <h1>キャラクター選択</h1>
-          <p className="character-pick__lead">
-            今回の冒険に参加するキャラクターを選択してください。
+          <p className="character-pick__lead" aria-live={tutorial ? 'polite' : undefined}>
+            {tutorial
+              ? ready ? '「このキャラクターで開始」を押して、マップへ進もう。'
+                : '「ストライカー」の「歌言つかさ」を選ぼう。ほかのキャラクターの特徴や初期デッキも確認できるよ。'
+              : '今回の冒険に参加するキャラクターを選択してください。'}
           </p>
         </div>
         <div className="character-pick__header-actions">
-          {force && <span className="character-pick__overwrite">進行中のランを上書き</span>}
-          <Button variant="secondary" onClick={onBack} disabled={starting}>戻る</Button>
+          {!tutorial && props.force && <span className="character-pick__overwrite">進行中のランを上書き</span>}
+          {tutorial && <Button variant="secondary" disabled={!ready} onClick={tutorial.onSkip}>戦闘までスキップ</Button>}
+          <Button variant="secondary" onClick={onBack} disabled={starting}>{tutorial ? '終了' : '戻る'}</Button>
         </div>
       </header>
 
@@ -196,6 +210,8 @@ export function CharacterPickScreen({
                     key={character.id}
                     role="button"
                     tabIndex={0}
+                    data-practice={character.id === practiceId || undefined}
+                    data-audio-ui={character.id === practiceId && !selected ? 'off' : undefined}
                     aria-pressed={selected}
                     aria-label={`${character.name}を${selected ? '選択解除' : '選択'}`}
                     className={`character-pick__tile${selected ? ' is-selected' : ''}`}
@@ -254,8 +270,9 @@ export function CharacterPickScreen({
         <div className="character-pick__start-area">
           {startError && <p role="alert">{startError}</p>}
           <Button
+            data-audio-ui={tutorial ? 'off' : undefined}
             onClick={() => void handleStart()}
-            disabled={selectedIds.length === 0 || starting}
+            disabled={!ready || starting}
           >
             {starting ? '冒険を準備中…' : selectedIds.length > 1 ? `この ${selectedIds.length} 人で開始` : 'このキャラクターで開始'}
           </Button>
