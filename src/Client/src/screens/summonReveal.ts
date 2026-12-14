@@ -163,14 +163,14 @@ export function revealRowsAfter(beats: readonly RevealBeat[], count: number): Su
 export function promotionCueMs(motion: MotionLevel): number {
   if (motion === 'off') return 0
   if (motion === 'reduced') return 200
-  return 1500
+  return 940
 }
 
 /** 全部が出そろったように見せてから、昇格の合図が入るまでの間。 */
 export function promotionPauseMs(motion: MotionLevel): number {
   if (motion === 'off') return 0
   if (motion === 'reduced') return 150
-  return 900
+  return 460
 }
 
 /**
@@ -193,7 +193,7 @@ export function revealHeat(steps: readonly SummonRevealStep[], shown: number): n
 export function rollDurationMs(luck: RevealLuck, motion: MotionLevel): number {
   if (motion === 'off') return 0
   if (motion === 'reduced') return 300
-  return 1300 + luck * 450
+  return 880 + luck * 280
 }
 
 /** 決まった結果が、行からカードのその部分へ飛んで入るまでの長さ。 */
@@ -207,7 +207,25 @@ export function applyDelayMs(motion: MotionLevel): number {
 export function holdAfterApplyMs(motion: MotionLevel): number {
   if (motion === 'off') return 0
   if (motion === 'reduced') return 150
-  return 750
+  return 260
+}
+
+/** 既に公開した拍と進行中の項目だけを使う。昇格前に最終レアリティや追加効果の数を明かさない。 */
+export const REVEAL_STAGES = ['source', 'rarity', 'cost', 'bonus'] as const
+
+export function revealStage(kind: SummonRevealStep['kind']): number {
+  return REVEAL_STAGES.indexOf(kind === 'noBonus' ? 'bonus' : kind)
+}
+
+/** 次の表示までの長さ。行の進行表示と自動送りは同じ時刻に合わせる。 */
+export function revealWaitMs(
+  motion: MotionLevel, rolling: RevealBeat | null, first: boolean, promotionCue: boolean, flying: boolean,
+): number {
+  if (flying) return applyDelayMs(motion)
+  if (!rolling) return holdAfterApplyMs(motion) + promotionPauseMs(motion)
+  const lead = first ? (motion === 'full' ? 340 : 0)
+    : promotionCue ? promotionCueMs(motion) : holdAfterApplyMs(motion)
+  return lead + rollDurationMs(rolling.step.luck, motion)
 }
 
 /** カードのどの部分が決まったか（光らせる所。先頭が、結果が飛んで行く先）。 */

@@ -112,6 +112,7 @@ export function TutorialGuide({ rewards, onContinue, onExit }: Props) {
 
 // 練習用の固定例。通常の報酬確定・デッキ追加・履歴保存には接続しない。
 function RewardLesson() {
+  const { playSe } = useAudio()
   const meta = useSummonCardCatalog()
   const [open, setOpen] = useState(false)
   const [known, setKnown] = useState(false)
@@ -127,7 +128,7 @@ function RewardLesson() {
           <SummonCardIcon /> {known ? 'サモンカード：ホブゴブリン' : 'サモンカード'}　表示
         </button>
       </div>
-      <p className="lesson__note" role="status">{taken ? '入手の練習ができたね！ 本番ではデッキに加わるよ。'
+      <p className="lesson__note" data-summon-taken={taken || undefined} role="status">{taken ? '入手の練習ができたね！ 本番ではデッキに加わるよ。'
         : known ? '見送っても、移動前なら「表示」で同じ結果を見直せるよ。'
           : '「表示」を押してみよう。抽選結果を見てから入手するか選べるよ。'}</p>
       {open && !meta.sources.hobgoblin && (
@@ -136,7 +137,11 @@ function RewardLesson() {
       {open && meta.sources.hobgoblin && <SummonRevealModal
         cardId="summon.hobgoblin.r2.c3.hf" meta={meta} revealed={known} claimed={taken} pending={false}
         onRevealed={() => setKnown(true)}
-        onTake={() => { setTaken(true); setOpen(false) }}
+        onTake={() => {
+          setTaken(true)
+          setOpen(false)
+          void playSe(selectSe('reward', 'tutorial-summon-claim'))
+        }}
         onClose={() => setOpen(false)}
       />}
     </>
