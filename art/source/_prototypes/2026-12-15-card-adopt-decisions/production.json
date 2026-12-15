@@ -1,0 +1,1104 @@
+{
+  "date": "2026-12-15",
+  "base": "7b9f2b586878d4440525ff5517107f0268f7bfe1",
+  "references": [
+    {
+      "file": "art/source/standing_hd/default.png",
+      "bytes": 512289,
+      "width": 600,
+      "height": 870,
+      "sha256": "ba104c948bc15bda464035a0de2c1dff08e248abbd0bc461dee959a8c8872d2a"
+    },
+    {
+      "file": "art/source/standing_hd/striker_cain.png",
+      "bytes": 657051,
+      "width": 600,
+      "height": 870,
+      "sha256": "09af60ecc97c4bab5c1ed599908c8ef20acc9e8a6abe0a33ac0a9ffcc96ac88f"
+    },
+    {
+      "file": "art/source/standing_hd/striker_shion.png",
+      "bytes": 385341,
+      "width": 600,
+      "height": 870,
+      "sha256": "386013f8b0ca45ccd0921f482fbbd16fd44e7f060a74c902f01367565b52fd9e"
+    },
+    {
+      "file": "art/source/standing_hd/tactician_yuno.png",
+      "bytes": 519357,
+      "width": 600,
+      "height": 870,
+      "sha256": "66dac4281191611c0b31f41e40e155411a33b033392b95892449a1829f1feea0"
+    },
+    {
+      "file": "src/Client/public/assets/actors/enemies/six_ghost/stand.png",
+      "bytes": 3690,
+      "width": 128,
+      "height": 128,
+      "sha256": "447fae09dfcec773e7959348a83f611965c634bfe71625a860210d4ea6189ae3"
+    },
+    {
+      "file": "src/Client/public/assets/actors/enemies/wolf_dire/stand.png",
+      "bytes": 1640,
+      "width": 128,
+      "height": 128,
+      "sha256": "2d39ea3c2ef3e7f1aeb7d32d3a88799797219e04f75990d5b75743d1bdfb264b"
+    },
+    {
+      "file": "src/Client/public/assets/actors/heroes/default/stand.png",
+      "bytes": 2092,
+      "width": 128,
+      "height": 128,
+      "sha256": "910fc14609d962b33fe387722a15824f403daf5604bfa16eba171ed2530d2c56"
+    },
+    {
+      "file": "src/Client/public/assets/actors/heroes/striker_cain/stand.png",
+      "bytes": 2799,
+      "width": 128,
+      "height": 128,
+      "sha256": "d56a3bfc7a6b287d4e59c00e0f49ff613086bf11c017d66fc7fd42fe0529b581"
+    },
+    {
+      "file": "src/Client/public/assets/actors/heroes/striker_shion/stand.png",
+      "bytes": 1928,
+      "width": 128,
+      "height": 128,
+      "sha256": "687d0d6e6b842912afbe61586aae4c3a8e20f6cac2d0a37826ae9ee6e8164407"
+    },
+    {
+      "file": "src/Client/public/assets/actors/heroes/tactician_yuno/stand.png",
+      "bytes": 1232,
+      "width": 128,
+      "height": 128,
+      "sha256": "2e8f03c37d8c822ec3ebf9f69805497c378df1f384d2165cd071972d17ea5ef1"
+    }
+  ],
+  "previews": [
+    {
+      "file": "docs/agent-log/2026-12-15-card-adopt-decisions/cain.png",
+      "bytes": 604174,
+      "width": 1112,
+      "height": 7428,
+      "sha256": "a226c12a5d31f1d61f15810721854c1950f224453b6236efd21fece75b29977e"
+    },
+    {
+      "file": "docs/agent-log/2026-12-15-card-adopt-decisions/skills.png",
+      "bytes": 625169,
+      "width": 1112,
+      "height": 7232,
+      "sha256": "7b0e2f7588a4b85717abe146a437fc13722a0d36df22f1207b3b7d1cb57b1e6b"
+    }
+  ],
+  "bytes": {
+    "original": 42997495,
+    "pixel": 102402,
+    "sheets": 1229343,
+    "replacedPrototypes": 98669,
+    "eligiblePixel": 96567,
+    "eligiblePrior": 92838,
+    "eligibleCurrent": 64705,
+    "eligibleDelta": 31862,
+    "ownerOnly": 10990,
+    "fixed17": 20872,
+    "comparisonDelta": -1365,
+    "shippedDelta": 0
+  },
+  "cards": [
+    {
+      "id": "striker_basic_reaping_sweep",
+      "key": "striker_basic_reaping_sweep",
+      "name": "刈り払い",
+      "file": "striker_basic_reaping_sweep.png",
+      "code": "S3DCA03",
+      "desc": "敵全体に[N:7]アタック。\n[C:curse_severance]を捨札に[N:1]枚加える。",
+      "type": "Attack",
+      "rarity": 1,
+      "cost": 2,
+      "actor": null,
+      "actorName": null,
+      "hero": "striker_cain",
+      "full": false,
+      "classification": "初期",
+      "status": "未採用の試作",
+      "result": "予防",
+      "previous": "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_reaping_sweep.png",
+      "composition": "満月の麦畑を横になぎ、穂が赤い弧に沿ってしなる。",
+      "preview": "cain.png",
+      "position": 1,
+      "sampling": {
+        "width": 96,
+        "left": 4,
+        "top": 3,
+        "strength": 0.81
+      },
+      "original": {
+        "bytes": 2301073,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "7ea87e87368005ad77c0a02dd0db462b009cad04388f8aed61f67547f154e196"
+      },
+      "pixel": {
+        "bytes": 4821,
+        "width": 106,
+        "height": 80,
+        "sha256": "f4bc99599494a4d2e6d814f2e167c2f73434bcb45764c06b1fd9a67240afa55c",
+        "colors": 64
+      },
+      "previousBytes": 4704,
+      "publicBytes": 3606,
+      "public": {
+        "file": "src/Client/public/assets/cards/art/striker_basic_reaping_sweep.png",
+        "bytes": 3606,
+        "width": 106,
+        "height": 80,
+        "sha256": "f73e22df6abe6a0de5412806566240a6312ed401daa2f78791044de0c087f9d8"
+      },
+      "publicDelta": 1215
+    },
+    {
+      "id": "striker_basic_blade_of_guilt",
+      "key": "striker_basic_blade_of_guilt",
+      "name": "罪科の刃",
+      "file": "striker_basic_blade_of_guilt.png",
+      "code": "S3DCA01",
+      "desc": "[K:sacrifice]\n敵単体に[N:10]アタック。",
+      "type": "Attack",
+      "rarity": 1,
+      "cost": 1,
+      "actor": null,
+      "actorName": null,
+      "hero": "striker_cain",
+      "full": false,
+      "classification": "初期",
+      "status": "未採用の試作",
+      "result": "該当",
+      "previous": "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_blade_of_guilt.png",
+      "composition": "刃に触れた掌から紅い火が燃え移る。",
+      "preview": "cain.png",
+      "position": 2,
+      "sampling": {
+        "width": 88,
+        "left": 6,
+        "top": 9,
+        "strength": 0.71
+      },
+      "original": {
+        "bytes": 1887095,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "36882e38bb359002ce0d1ba07a1d95a9516c494333c16d1e042b459ef9cea7c8"
+      },
+      "pixel": {
+        "bytes": 4439,
+        "width": 106,
+        "height": 80,
+        "sha256": "588e0c5cfa93032a977fc1ee4d4ea76137ef0ac0fcd23e119454118707427898",
+        "colors": 64
+      },
+      "previousBytes": 4958,
+      "publicBytes": 2664,
+      "public": {
+        "file": "src/Client/public/assets/cards/art/striker_basic_blade_of_guilt.png",
+        "bytes": 2664,
+        "width": 106,
+        "height": 80,
+        "sha256": "bb2b1f44e7cbd997bad4a2906f069e50aff979e220acd7cbee4d0abc3ce410c6"
+      },
+      "publicDelta": 1775
+    },
+    {
+      "id": "striker_basic_grudge_veil",
+      "key": "striker_basic_grudge_veil",
+      "name": "怨嗟の帳",
+      "file": "striker_basic_grudge_veil.png",
+      "code": "S3DCS02",
+      "desc": "自身に[N:8]ブロック。\n[C:curse_severance]を手札に[N:1]枚加える。",
+      "type": "Skill",
+      "rarity": 1,
+      "cost": 1,
+      "actor": null,
+      "actorName": null,
+      "hero": "striker_cain",
+      "full": false,
+      "classification": "初期",
+      "status": "未採用の試作",
+      "result": "該当",
+      "previous": "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_grudge_veil.png",
+      "composition": "両腕を広げ、紫の怨霊を外套のようにまとって身を護る。",
+      "preview": "cain.png",
+      "position": 3,
+      "sampling": {
+        "width": 89,
+        "left": 9,
+        "top": 8,
+        "strength": 0.82
+      },
+      "original": {
+        "bytes": 2102675,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "d86fe64d421e7556eeb419152970cc212d88e85dfa824e4cbafe7149030bee8d"
+      },
+      "pixel": {
+        "bytes": 4773,
+        "width": 106,
+        "height": 80,
+        "sha256": "eacc7a6d30150935d68a98ef676adbb0021365d1db9eb9900d357275f2d6f1fa",
+        "colors": 64
+      },
+      "previousBytes": 4679,
+      "publicBytes": 2914,
+      "public": {
+        "file": "src/Client/public/assets/cards/art/striker_basic_grudge_veil.png",
+        "bytes": 2914,
+        "width": 106,
+        "height": 80,
+        "sha256": "9443bca6f25974a1d2daa0589873e1a86d088f0e07c90b1eb38bed5829a1887a"
+      },
+      "publicDelta": 1859
+    },
+    {
+      "id": "striker_basic_deathly_stance",
+      "key": "striker_basic_deathly_stance",
+      "name": "死出の構え",
+      "file": "striker_basic_deathly_stance.png",
+      "code": "S3DCS01",
+      "desc": "ターン中1度だけ使用可能(0/1)。\n自身に[N:5]ブロック。\n[N:1]枚引く。",
+      "type": "Skill",
+      "rarity": 1,
+      "cost": 1,
+      "actor": null,
+      "actorName": null,
+      "hero": "striker_cain",
+      "full": false,
+      "classification": "初期",
+      "status": "未採用の試作",
+      "result": "該当",
+      "previous": "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_deathly_stance.png",
+      "composition": "円形の床に片膝をつき、暗い霧の中から金色の鬼火を拾う。",
+      "preview": "cain.png",
+      "position": 4,
+      "sampling": {
+        "width": 92,
+        "left": 4,
+        "top": 8,
+        "strength": 0.84
+      },
+      "original": {
+        "bytes": 2089035,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "ff58fcd00fd4c304da521ff943f1245fa9ed9d3f33e422fe7426008206d5342f"
+      },
+      "pixel": {
+        "bytes": 4623,
+        "width": 106,
+        "height": 80,
+        "sha256": "a4ce6a376fc8613d854ccaccdde82f661708d82b7f1f79f567a2eaf6e125d99c",
+        "colors": 64
+      },
+      "previousBytes": 4246,
+      "publicBytes": 2663,
+      "public": {
+        "file": "src/Client/public/assets/cards/art/striker_basic_deathly_stance.png",
+        "bytes": 2663,
+        "width": 106,
+        "height": 80,
+        "sha256": "aa17e9daaa1cae2b97b2f7168c3639e5daa4d9195eb2b95160306e1a878aaec0"
+      },
+      "publicDelta": 1960
+    },
+    {
+      "id": "striker_cain_condemnation",
+      "key": "striker_cain_condemnation",
+      "name": "断罪",
+      "file": "striker_cain_condemnation.png",
+      "code": "S3PEA01",
+      "desc": "[K:finisher]\n敵単体に[N:24]アタック。\n敵単体に[V:X|除外の数×3]アタック。",
+      "type": "Attack",
+      "rarity": 3,
+      "cost": 3,
+      "actor": null,
+      "actorName": "カイン",
+      "hero": "striker_cain",
+      "full": false,
+      "classification": "固有",
+      "status": "未採用の試作",
+      "result": "該当",
+      "previous": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_condemnation.png",
+      "composition": "鐘楼を見下ろす視点で、割れた鐘と二重の軌跡を響かせる。",
+      "preview": "cain.png",
+      "position": 5,
+      "sampling": {
+        "width": 89,
+        "left": 8,
+        "top": 3,
+        "strength": 0.86
+      },
+      "original": {
+        "bytes": 1916910,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "c3f9931f49cc2fe2afedcf6900d55aa035db2be70e2613b3b041a8c6d8b7315f"
+      },
+      "pixel": {
+        "bytes": 4734,
+        "width": 106,
+        "height": 80,
+        "sha256": "878798d0a4de61948b935ac003a756081c95132407c72d77a89b890a37e2dd2b",
+        "colors": 64
+      },
+      "previousBytes": 4413,
+      "publicBytes": 4216,
+      "public": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_condemnation.png",
+        "bytes": 4216,
+        "width": 106,
+        "height": 80,
+        "sha256": "5120c2c4ba6e02eeacb89d89c192035d73779dc89ba11e4f9a7d6e33428134b4"
+      },
+      "publicDelta": 518
+    },
+    {
+      "id": "striker_cain_curse_ward",
+      "key": "striker_cain_curse_ward",
+      "name": "呪詛の護り",
+      "file": "striker_cain_curse_ward.png",
+      "code": "S3PCS01",
+      "desc": "[K:sacrifice]\n自身に[N:9]ブロック。",
+      "type": "Skill",
+      "rarity": 1,
+      "cost": 1,
+      "actor": null,
+      "actorName": "カイン",
+      "hero": "striker_cain",
+      "full": false,
+      "classification": "固有",
+      "status": "未採用の試作",
+      "result": "該当",
+      "previous": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_curse_ward.png",
+      "composition": "膝をつき、掌から半球状の紫の結界を張る。",
+      "preview": "cain.png",
+      "position": 6,
+      "sampling": {
+        "width": 94,
+        "left": 4,
+        "top": 6,
+        "strength": 0.82
+      },
+      "original": {
+        "bytes": 2153177,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "e775465532911a45c4be7e007e2f01a2ad49c7b62a8545bd9e80224a62240d95"
+      },
+      "pixel": {
+        "bytes": 4839,
+        "width": 106,
+        "height": 80,
+        "sha256": "e19f1e7375ff677ed175c8c0c20d1ec8f380d92fa9743278d9cdd33b5d437156",
+        "colors": 64
+      },
+      "previousBytes": 4735,
+      "publicBytes": 4977,
+      "public": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_curse_ward.png",
+        "bytes": 4977,
+        "width": 106,
+        "height": 80,
+        "sha256": "015985c801f6b0e3fb6c5d84244ff8b1cc5a0ce5cee6fdaf84224b090437d071"
+      },
+      "publicDelta": -138
+    },
+    {
+      "id": "striker_cain_grudge_chains",
+      "key": "striker_cain_grudge_chains",
+      "name": "怨念の鎖",
+      "file": "striker_cain_grudge_chains.png",
+      "code": "S3PRS01",
+      "desc": "[K:exhaust]\n[C:curse_severance]を手札に[N:2]枚加える。",
+      "type": "Skill",
+      "rarity": 2,
+      "cost": 1,
+      "actor": null,
+      "actorName": "カイン",
+      "hero": "striker_cain",
+      "full": false,
+      "classification": "固有",
+      "status": "未採用の試作",
+      "result": "該当",
+      "previous": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_grudge_chains.png",
+      "composition": "両拳で鎖を張り、左右の鎖に赤い炎を一つずつ灯す。",
+      "preview": "cain.png",
+      "position": 7,
+      "sampling": {
+        "width": 80,
+        "left": 13,
+        "top": 6,
+        "strength": 0.8
+      },
+      "original": {
+        "bytes": 2024606,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "94da52be2623bc2be864fb4ac0bb254207536135aad21656ce0e92f1e332ec47"
+      },
+      "pixel": {
+        "bytes": 4716,
+        "width": 106,
+        "height": 80,
+        "sha256": "a09415744b0088d0f0b67b43d05fedab596a8cdd6d6185ec50f9eba0d1cc743c",
+        "colors": 64
+      },
+      "previousBytes": 4739,
+      "publicBytes": 5330,
+      "public": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_grudge_chains.png",
+        "bytes": 5330,
+        "width": 106,
+        "height": 80,
+        "sha256": "f4357f69eb8b5aca540c40da508744bb9a867b6299251d2745db799d85553fbc"
+      },
+      "publicDelta": -614
+    },
+    {
+      "id": "striker_cain_joint_guilt",
+      "key": "striker_cain_joint_guilt",
+      "name": "連座",
+      "file": "striker_cain_joint_guilt.png",
+      "code": "S3PRA01",
+      "desc": "[K:sacrifice]\n敵単体に[N:6]アタック×[N:2]。",
+      "type": "Attack",
+      "rarity": 2,
+      "cost": 1,
+      "actor": null,
+      "actorName": "カイン",
+      "hero": "striker_cain",
+      "full": false,
+      "classification": "固有",
+      "status": "未採用の試作",
+      "result": "該当",
+      "previous": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_joint_guilt.png",
+      "composition": "斜めに踏み込み、二度の赤い斬光を胸の前で交差させる。",
+      "preview": "cain.png",
+      "position": 8,
+      "sampling": {
+        "width": 99,
+        "left": 4,
+        "top": 6,
+        "strength": 0.78
+      },
+      "original": {
+        "bytes": 1968405,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "b31fa06d62c574bd9e5823ee1639e49b929652248f9df977459d2864fb8b8c53"
+      },
+      "pixel": {
+        "bytes": 4844,
+        "width": 106,
+        "height": 80,
+        "sha256": "0849b72710c64d7cd5e8c0d0521408accb1b6033971d4615bc59cb1818db230e",
+        "colors": 64
+      },
+      "previousBytes": 5235,
+      "publicBytes": 4844,
+      "public": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_joint_guilt.png",
+        "bytes": 4844,
+        "width": 106,
+        "height": 80,
+        "sha256": "bdbffb1570322907b67c36daddd3287db44784b5cf59903041c6e5ad2ba5f27b"
+      },
+      "publicDelta": 0
+    },
+    {
+      "id": "striker_cain_netherworld",
+      "key": "striker_cain_netherworld",
+      "name": "冥府送り",
+      "file": "striker_cain_netherworld.png",
+      "code": "S3PES01",
+      "desc": "ターン中1度だけ使用可能(0/1)。\n手札を全て除外。\n[N:3]枚引く。",
+      "type": "Skill",
+      "rarity": 3,
+      "cost": 1,
+      "actor": null,
+      "actorName": "カイン",
+      "hero": "striker_cain",
+      "full": false,
+      "classification": "固有",
+      "status": "未採用の試作",
+      "result": "該当",
+      "previous": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_netherworld.png",
+      "composition": "冥府の渦へ黒い霧を送り、三つの青緑の魂を呼び戻す。",
+      "preview": "cain.png",
+      "position": 9,
+      "sampling": {
+        "width": 89,
+        "left": 7,
+        "top": 9,
+        "strength": 0.85
+      },
+      "original": {
+        "bytes": 2091905,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "c1104b01c8bf02692f54ebdab2944df6e580e0a02ec45c97bcce214b803f2a67"
+      },
+      "pixel": {
+        "bytes": 4793,
+        "width": 106,
+        "height": 80,
+        "sha256": "13509f50f0e3160f1ebe2e33706bd75f1292acd10028572ed39be831fe0cfb60",
+        "colors": 64
+      },
+      "previousBytes": 4605,
+      "publicBytes": 4434,
+      "public": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_netherworld.png",
+        "bytes": 4434,
+        "width": 106,
+        "height": 80,
+        "sha256": "e8be23f7a89868c2dd92088b88ba9f25358bc550a4606aed0e12e21d6361ef5c"
+      },
+      "publicDelta": 359
+    },
+    {
+      "id": "striker_cain_legend_final_guillotine",
+      "key": "striker_cain_legend_final_guillotine",
+      "name": "終焉の断頭台",
+      "file": "striker_cain_legend_final_guillotine.png",
+      "code": "SXVLA04",
+      "desc": "[K:finisher]/[K:exhaust]\n自身に[S:execution][N:2]を付与。\n手札を全て除外。\n敵単体に[V:X|除外の数×2]アタック。",
+      "type": "Attack",
+      "rarity": 4,
+      "cost": 3,
+      "actor": null,
+      "actorName": "カイン",
+      "hero": "striker_cain",
+      "full": true,
+      "classification": "レジェンダリー",
+      "status": "未採用の試作",
+      "result": "該当",
+      "previous": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_legend_final_guillotine.png",
+      "composition": "日食を背に鎌を振り下ろし、縦に走る閃光で太い鎖を断つ。",
+      "preview": "cain.png",
+      "position": 10,
+      "sampling": {
+        "width": 104,
+        "left": 4,
+        "top": 4,
+        "strength": 0.78
+      },
+      "original": {
+        "bytes": 2095840,
+        "width": 1060,
+        "height": 1484,
+        "sha256": "25bc657061f44885f5db11d62c5cf81ea80a96bc8797a1e4e49668231c7bddd3"
+      },
+      "pixel": {
+        "bytes": 9548,
+        "width": 112,
+        "height": 157,
+        "sha256": "a77e190d22e0ed291654e8670735c4b2fbf6b3a94a86f0be767025aaa04dee3a",
+        "colors": 64
+      },
+      "previousBytes": 8381,
+      "publicBytes": 8049,
+      "public": {
+        "file": "src/Client/public/assets/cards/art-full/striker_cain_legend_final_guillotine.png",
+        "bytes": 8049,
+        "width": 112,
+        "height": 157,
+        "sha256": "efa4fefc1a27ff828b2c58838470f233517e52c33a4291ba203ccbaf335e28e5"
+      },
+      "publicDelta": 1499
+    },
+    {
+      "id": "striker_common_offensive_breath",
+      "key": "striker_common_offensive_breath",
+      "name": "攻めの呼吸",
+      "file": "striker_common_offensive_breath.png",
+      "code": "S1PCS01",
+      "desc": "ターン中1度だけ使用可能(0/1)。\n手札のランダムなアタック[N:1]枚に[K:enhance]【[K:bipolar]】する。\n[N:1]枚引く。",
+      "type": "Skill",
+      "rarity": 1,
+      "cost": 0,
+      "actor": null,
+      "actorName": "セラ",
+      "hero": "default",
+      "full": false,
+      "classification": "固有",
+      "status": "未採用の試作",
+      "result": "該当",
+      "previous": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_common_offensive_breath.png",
+      "composition": "高台で胸に手を当て、吐息が刀身の赤い光につながる。",
+      "preview": "skills.png",
+      "position": 1,
+      "sampling": {
+        "width": 96,
+        "left": 4,
+        "top": 3,
+        "strength": 0.78
+      },
+      "original": {
+        "bytes": 2058863,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "529855d435abef609218ec5696c33e704c8c92ca0d426dbe933714478ed5a598"
+      },
+      "pixel": {
+        "bytes": 4756,
+        "width": 106,
+        "height": 80,
+        "sha256": "d26c56f8f8925a7cda790c8f1ed11f6608a765087c14c46ff2d6b8f58fa6d5ef",
+        "colors": 64
+      },
+      "previousBytes": 4959,
+      "publicBytes": 4684,
+      "public": {
+        "file": "src/Client/public/assets/cards/art/striker_common_offensive_breath.png",
+        "bytes": 4684,
+        "width": 106,
+        "height": 80,
+        "sha256": "6dfb9e1cd35ef74dedb039a061f4c0fa3f7a0729892a352e066a800710608c0c"
+      },
+      "publicDelta": 72
+    },
+    {
+      "id": "striker_epic_form_copy",
+      "key": "striker_epic_form_copy",
+      "name": "型写し",
+      "file": "striker_epic_form_copy.png",
+      "code": "S1PES01",
+      "desc": "ターン中1度だけ使用可能(0/1)。\n[N:2]枚引く。\n[K:reprise]：コスト[N:2]以下のアタック。",
+      "type": "Skill",
+      "rarity": 3,
+      "cost": 2,
+      "actor": null,
+      "actorName": null,
+      "hero": "default",
+      "full": false,
+      "classification": "固有",
+      "status": "未採用の試作",
+      "result": "該当",
+      "previous": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_epic_form_copy.png",
+      "composition": "抜いた刀の軌道を紫の光の刃が追い、交点に星が瞬く。",
+      "preview": "skills.png",
+      "position": 2,
+      "sampling": {
+        "width": 100,
+        "left": 3,
+        "top": 3,
+        "strength": 0.77
+      },
+      "original": {
+        "bytes": 2097270,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "e66db7f46caa5c600dc18b647e83c20021f8ae3696800f70d23d89d42ad100d8"
+      },
+      "pixel": {
+        "bytes": 4948,
+        "width": 106,
+        "height": 80,
+        "sha256": "5363ec1c81a78c2f4d63310a657cdec8646d5a658486203f3e6c8a5f78b5cf2b",
+        "colors": 64
+      },
+      "previousBytes": 4758,
+      "publicBytes": 4983,
+      "public": {
+        "file": "src/Client/public/assets/cards/art/striker_epic_form_copy.png",
+        "bytes": 4983,
+        "width": 106,
+        "height": 80,
+        "sha256": "b2dce3df2188a20b78e621228b21acd634c2e9afac3883917422199c8835329e"
+      },
+      "publicDelta": -35
+    },
+    {
+      "id": "striker_shion_breath_shift",
+      "key": "striker_shion_breath_shift",
+      "name": "転息",
+      "file": "striker_shion_breath_shift.png",
+      "code": "S2PCS01",
+      "desc": "ターン中1度だけ使用可能(0/1)。\n自身に[N:5]ブロック。\n位相を[K:invert]する。\n[N:1]枚引く。",
+      "type": "Skill",
+      "rarity": 1,
+      "cost": 1,
+      "actor": null,
+      "actorName": "シオン",
+      "hero": "striker_shion",
+      "full": false,
+      "classification": "固有",
+      "status": "未採用の試作",
+      "result": "該当",
+      "previous": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_shion_breath_shift.png",
+      "composition": "赤と青の気が掌の間で入れ替わり、金色の渦を結ぶ。",
+      "preview": "skills.png",
+      "position": 3,
+      "sampling": {
+        "width": 103,
+        "left": 2,
+        "top": 8,
+        "strength": 0.74
+      },
+      "original": {
+        "bytes": 2083440,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "1035dcc8e32eaeb5eab79e858bd5ee8e26e7f75d485eacd47e680524b7114312"
+      },
+      "pixel": {
+        "bytes": 4611,
+        "width": 106,
+        "height": 80,
+        "sha256": "a052949bf716859402175022905b1f42a876c0fe71bad37ccf427dc3ad6051f5",
+        "colors": 64
+      },
+      "previousBytes": 4347,
+      "publicBytes": 3181,
+      "public": {
+        "file": "src/Client/public/assets/cards/art/striker_shion_breath_shift.png",
+        "bytes": 3181,
+        "width": 106,
+        "height": 80,
+        "sha256": "89d7cbc46e0e689a739b95141b37fc20da80f7ab9d4d617db4007b948d583435"
+      },
+      "publicDelta": 1430
+    },
+    {
+      "id": "striker_shion_still_motion",
+      "key": "striker_shion_still_motion",
+      "name": "静動一如",
+      "file": "striker_shion_still_motion.png",
+      "code": "S2PRS01",
+      "desc": "ターン中1度だけ使用可能(0/1)。\n手札のランダムなカード[N:1]枚に[K:enhance]【位相を[P:motion]にする】する。\n位相を[P:calm]にする。\n[N:1]枚引く。",
+      "type": "Skill",
+      "rarity": 2,
+      "cost": 1,
+      "actor": null,
+      "actorName": "シオン",
+      "hero": "striker_shion",
+      "full": false,
+      "classification": "固有",
+      "status": "未採用の試作",
+      "result": "該当",
+      "previous": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_shion_still_motion.png",
+      "composition": "月下で座し、静かな水面から赤と青の炎が同時に立ち上る。",
+      "preview": "skills.png",
+      "position": 4,
+      "sampling": {
+        "width": 96,
+        "left": 4,
+        "top": 5,
+        "strength": 0.82
+      },
+      "original": {
+        "bytes": 2050023,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "e6f3ee6053bf98abb2cad8d55d5afd63f5ee847fcb0c694387ce1e9d6f1a94d1"
+      },
+      "pixel": {
+        "bytes": 4217,
+        "width": 106,
+        "height": 80,
+        "sha256": "67291d9869102ee5234431985fb57e5fb40019a6ff0a4a5187a5d733f1cdc87e",
+        "colors": 64
+      },
+      "previousBytes": 3905,
+      "publicBytes": 3388,
+      "public": {
+        "file": "src/Client/public/assets/cards/art/striker_shion_still_motion.png",
+        "bytes": 3388,
+        "width": 106,
+        "height": 80,
+        "sha256": "93dc5071332a7c71b8b764879429826d3a736ee7cba9620e187c805d6d427009"
+      },
+      "publicDelta": 829
+    },
+    {
+      "id": "tactician_rare_dawn_scheme",
+      "key": "tactician_rare_dawn_scheme",
+      "name": "夜明けの策",
+      "file": "tactician_rare_dawn_scheme.png",
+      "code": "T1PRS01",
+      "desc": "ターン中1度だけ使用可能(0/1)。\n[K:contingency]：ターン開始時。\n[N:2]枚引く。\n自身に[S:comboCarryover][N:1]を付与。",
+      "type": "Skill",
+      "rarity": 2,
+      "cost": 1,
+      "actor": null,
+      "actorName": null,
+      "hero": "tactician_yuno",
+      "full": false,
+      "classification": "固有",
+      "status": "未採用の試作",
+      "result": "該当",
+      "previous": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/tactician_rare_dawn_scheme.png",
+      "composition": "朝焼けを背に、指先から二筋の偵察光を峠へ走らせる。",
+      "preview": "skills.png",
+      "position": 5,
+      "sampling": {
+        "width": 109,
+        "left": 1,
+        "top": 5,
+        "strength": 0.72
+      },
+      "original": {
+        "bytes": 2195873,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "e17bb9043b4d28b04e08e56e563ae11bdebaa7363e0fb026a797ccd9b5b98985"
+      },
+      "pixel": {
+        "bytes": 4775,
+        "width": 106,
+        "height": 80,
+        "sha256": "c890e3e4dea6e18d29389519ec93c003a452ef2498b9b1c7688ac96f6fc14bba",
+        "colors": 64
+      },
+      "previousBytes": 4629,
+      "publicBytes": 0,
+      "public": null,
+      "publicDelta": 4775
+    },
+    {
+      "id": "tactician_epic_recover_scheme",
+      "key": "tactician_epic_recover_scheme",
+      "name": "計略回収",
+      "file": "tactician_epic_recover_scheme.png",
+      "code": "T1PES01",
+      "desc": "ターン中1度だけ使用可能(0/1)。\n[K:exhaust]\n除外から選んで[N:1]枚、手札に戻す。\n自身に[N:5]ブロック。",
+      "type": "Skill",
+      "rarity": 3,
+      "cost": 3,
+      "actor": null,
+      "actorName": null,
+      "hero": "tactician_yuno",
+      "full": false,
+      "classification": "固有",
+      "status": "未採用の試作",
+      "result": "該当",
+      "previous": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/tactician_epic_recover_scheme.png",
+      "composition": "緑の糸で消えかけた光球を引き寄せ、もう一方の腕で結界を張る。",
+      "preview": "skills.png",
+      "position": 6,
+      "sampling": {
+        "width": 110,
+        "left": -1,
+        "top": 5,
+        "strength": 0.75
+      },
+      "original": {
+        "bytes": 2269161,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "19e0bdd24e95851b2fd32eca0f5cfd5845ee265346281c81564c2998d10e057f"
+      },
+      "pixel": {
+        "bytes": 5245,
+        "width": 106,
+        "height": 80,
+        "sha256": "5fb8bd41c02cc21ed399451df811fb577919de17808c56bff483f6bce35b7114",
+        "colors": 64
+      },
+      "previousBytes": 5195,
+      "publicBytes": 0,
+      "public": null,
+      "publicDelta": 5245
+    },
+    {
+      "id": "enemy_common_prepare",
+      "key": "enemy_common_prepare",
+      "name": "臨戦態勢",
+      "file": "enemy_common_prepare.png",
+      "code": "MXWXS01",
+      "desc": "ターン中1度だけ使用可能(0/1)。\n[N:2]枚引く。",
+      "type": "Skill",
+      "rarity": 2,
+      "cost": 0,
+      "actor": "wolf_dire",
+      "actorName": "ダイア・ウルフ",
+      "hero": "monster",
+      "full": false,
+      "classification": "敵の代替案",
+      "status": "未採用の試作",
+      "result": "該当",
+      "previous": "art/source/_prototypes/2026-12-15-character-card-art/owner/pixel/enemy_common_prepare.png",
+      "composition": "森の朝、踏み込む狼の両肩に金色の風が巻く。",
+      "preview": "skills.png",
+      "position": 7,
+      "sampling": {
+        "width": 91,
+        "left": 8,
+        "top": -2,
+        "strength": 0.86
+      },
+      "original": {
+        "bytes": 2349162,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "c680608786eba4e1de1b5ab28d086371d3e08911cbc3f9ce2df86d283e5730f7"
+      },
+      "pixel": {
+        "bytes": 5574,
+        "width": 106,
+        "height": 80,
+        "sha256": "ecf8aa157ad4f34d9a9af3ec788083b1a9e6b421a6674811e17cafe1335e7cc1",
+        "colors": 64
+      },
+      "previousBytes": 5128,
+      "publicBytes": 0,
+      "public": null,
+      "publicDelta": 5574
+    },
+    {
+      "id": "enemy_six_ghost_grudge",
+      "key": "enemy_six_ghost_grudge",
+      "name": "怨嗟",
+      "file": "enemy_six_ghost_grudge.png",
+      "code": "M1BXS05",
+      "desc": "[C:curse_oblivion]を敵の山札に[N:1]枚加える。",
+      "type": "Skill",
+      "rarity": 3,
+      "cost": 1,
+      "actor": "six_ghost",
+      "actorName": "シックスゴースト",
+      "hero": "monster",
+      "full": false,
+      "classification": "敵の代替案",
+      "status": "未採用の試作",
+      "result": "予防",
+      "previous": "art/source/_prototypes/2026-12-15-character-card-art/owner/pixel/enemy_six_ghost_grudge.png",
+      "composition": "古い図書塔の井戸から、紫の怨嗟とともに六つの霊があふれ出す。",
+      "preview": "skills.png",
+      "position": 8,
+      "sampling": {
+        "width": 92,
+        "left": 7,
+        "top": 7,
+        "strength": 0.81
+      },
+      "original": {
+        "bytes": 2182170,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "a505bc39e815e76b95c03836def0e709dd2f42393c2076067f5d584d0c30837e"
+      },
+      "pixel": {
+        "bytes": 5416,
+        "width": 106,
+        "height": 80,
+        "sha256": "c5aba83e49559ecd0b18892fd4b3abbbbe3f8bf84d75c36fa44e42e61ae39f5c",
+        "colors": 64
+      },
+      "previousBytes": 5325,
+      "publicBytes": 0,
+      "public": null,
+      "publicDelta": 5416
+    },
+    {
+      "id": "striker_phase_honing",
+      "key": "striker_phase_honing",
+      "name": "研ぎ澄まし",
+      "file": "striker_phase_honing.png",
+      "code": "SXWCS04",
+      "desc": "捨札のランダムなアタック[N:2]枚に[K:enhance]【[K:bipolar]】する。",
+      "type": "Skill",
+      "rarity": 1,
+      "cost": 1,
+      "actor": null,
+      "actorName": null,
+      "hero": "monster",
+      "full": false,
+      "classification": "クラス汎用",
+      "status": "未採用の試作",
+      "result": "該当",
+      "previous": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_phase_honing.png",
+      "composition": "鍛冶場の回転砥石に二本の剣先が触れ、二筋の火花が飛ぶ。",
+      "preview": "skills.png",
+      "position": 9,
+      "sampling": {
+        "width": 101,
+        "left": 2,
+        "top": 2,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2311873,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "fc6e2a80e5a3add4b3c016049fc87a46a880a7a1b879b50aeabb70bcc6f55116"
+      },
+      "pixel": {
+        "bytes": 4895,
+        "width": 106,
+        "height": 80,
+        "sha256": "b4db4386ce5e3ec7d8b6dad2ba550e05bac78d3c8c328e0b56910e15abab89d3",
+        "colors": 64
+      },
+      "previousBytes": 3897,
+      "publicBytes": 4772,
+      "public": {
+        "file": "src/Client/public/assets/cards/art/striker_phase_honing.png",
+        "bytes": 4772,
+        "width": 106,
+        "height": 80,
+        "sha256": "32c9d367d5f5ce14dd5b6acc76417b67c79e8de212878c750e417b19d2ea9c89"
+      },
+      "publicDelta": 123
+    },
+    {
+      "id": "striker_phase_motion_form",
+      "key": "striker_phase_motion_form",
+      "name": "奔流の構え",
+      "file": "striker_phase_motion_form.png",
+      "code": "SXWCS05",
+      "desc": "ターン中1度だけ使用可能(0/1)。\n[N:1]枚引く。\n位相を[P:motion]にする。",
+      "type": "Skill",
+      "rarity": 1,
+      "cost": 1,
+      "actor": null,
+      "actorName": null,
+      "hero": "monster",
+      "full": false,
+      "classification": "クラス汎用",
+      "status": "現行採用・比較案は使用禁止",
+      "result": "該当",
+      "previous": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_phase_motion_form.png",
+      "composition": "水門を越える琥珀色の波と大きく巻き上がる白い飛沫。比較案のみ。",
+      "preview": "skills.png",
+      "position": 10,
+      "sampling": {
+        "width": 98,
+        "left": 5,
+        "top": 4,
+        "strength": 0.8
+      },
+      "original": {
+        "bytes": 2768939,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "9d44950ff496621ca33916e0f79c6d1e2ba129f3b0ead7581273d63453351896"
+      },
+      "pixel": {
+        "bytes": 5835,
+        "width": 106,
+        "height": 80,
+        "sha256": "7a687bafcff72cab0f78bb94a8a5a7dd2d03f4c4cd72e8dd71f11a666e0b1bc7",
+        "colors": 64
+      },
+      "previousBytes": 5831,
+      "publicBytes": 5668,
+      "public": {
+        "file": "src/Client/public/assets/cards/art/striker_phase_motion_form.png",
+        "bytes": 5668,
+        "width": 106,
+        "height": 80,
+        "sha256": "ce703c7722feea460c7ce45631781f91676ad46823ef72d53928d8971c5c80ff"
+      },
+      "publicDelta": 0
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "date": "2026-12-15",
+  "source": "7b9f2b586878d4440525ff5517107f0268f7bfe1",
+  "scope": "比較6件の決定のみ。未組み込み。現行維持は全試作より優先する。",
+  "cards": [
+    {
+      "id": "striker_epic_hundred_blows",
+      "name": "百裂打ち",
+      "code": "S2KEA01",
+      "decision": "比較案",
+      "selected": {
+        "file": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_epic_hundred_blows.png",
+        "bytes": 4949,
+        "width": 106,
+        "height": 80,
+        "sha256": "3ef397bf037ff94897b4bb6e445f817fe01c2126d802e70d616d61d74678e63e"
+      },
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_epic_hundred_blows.png",
+        "bytes": 6035,
+        "width": 106,
+        "height": 80,
+        "sha256": "4931999df69375ea195214b76813fe0f97a6e5bccd38e17f0769cf0bc7826b42"
+      },
+      "comparison": {
+        "file": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_epic_hundred_blows.png",
+        "bytes": 4949,
+        "width": 106,
+        "height": 80,
+        "sha256": "3ef397bf037ff94897b4bb6e445f817fe01c2126d802e70d616d61d74678e63e"
+      },
+      "delta": -1086
+    },
+    {
+      "id": "striker_sera_ext_swallow_return",
+      "name": "燕返し",
+      "code": "S1KRA01",
+      "decision": "現行維持",
+      "selected": {
+        "file": "src/Client/public/assets/cards/art/striker_sera_ext_swallow_return.png",
+        "bytes": 4997,
+        "width": 106,
+        "height": 80,
+        "sha256": "91f850ea0e3eb78450e644a8c624462120acd582c46015e52c21144effe2569c"
+      },
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_sera_ext_swallow_return.png",
+        "bytes": 4997,
+        "width": 106,
+        "height": 80,
+        "sha256": "91f850ea0e3eb78450e644a8c624462120acd582c46015e52c21144effe2569c"
+      },
+      "comparison": {
+        "file": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_sera_ext_swallow_return.png",
+        "bytes": 4974,
+        "width": 106,
+        "height": 80,
+        "sha256": "3a2a081ffefb63c13c06a6e3721682506d375795df00f46b83ea8e9901d69f67"
+      },
+      "delta": 0,
+      "excludeAllPrototypes": true
+    },
+    {
+      "id": "striker_phase_calm_blade",
+      "name": "静の太刀",
+      "code": "SXWCA03",
+      "decision": "比較案",
+      "selected": {
+        "file": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_phase_calm_blade.png",
+        "bytes": 4052,
+        "width": 106,
+        "height": 80,
+        "sha256": "b71983931c9fc762057b1c6d6dd620be7d25b4147aba2924ab61042a4ff2f63b"
+      },
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_phase_calm_blade.png",
+        "bytes": 4579,
+        "width": 106,
+        "height": 80,
+        "sha256": "8e2df2c054c840d17f7e912170dbe131848033d9e2007f777d326b37ed5992aa"
+      },
+      "comparison": {
+        "file": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_phase_calm_blade.png",
+        "bytes": 4052,
+        "width": 106,
+        "height": 80,
+        "sha256": "b71983931c9fc762057b1c6d6dd620be7d25b4147aba2924ab61042a4ff2f63b"
+      },
+      "delta": -527
+    },
+    {
+      "id": "striker_phase_motion_form",
+      "name": "奔流の構え",
+      "code": "SXWCS05",
+      "decision": "現行維持",
+      "selected": {
+        "file": "src/Client/public/assets/cards/art/striker_phase_motion_form.png",
+        "bytes": 5668,
+        "width": 106,
+        "height": 80,
+        "sha256": "ce703c7722feea460c7ce45631781f91676ad46823ef72d53928d8971c5c80ff"
+      },
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_phase_motion_form.png",
+        "bytes": 5668,
+        "width": 106,
+        "height": 80,
+        "sha256": "ce703c7722feea460c7ce45631781f91676ad46823ef72d53928d8971c5c80ff"
+      },
+      "comparison": {
+        "file": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_phase_motion_form.png",
+        "bytes": 5831,
+        "width": 106,
+        "height": 80,
+        "sha256": "178d1cdb3db7af3e067d15a557a2dde67ceb515e4c9562d4223a8a4d2f1267de"
+      },
+      "delta": 0,
+      "excludeAllPrototypes": true
+    },
+    {
+      "id": "striker_phase_quelling_shout",
+      "name": "鎮めの一喝",
+      "code": "SXWCS06",
+      "decision": "現行維持",
+      "selected": {
+        "file": "src/Client/public/assets/cards/art/striker_phase_quelling_shout.png",
+        "bytes": 3809,
+        "width": 106,
+        "height": 80,
+        "sha256": "6bc0860dc14be761253595710cce00fe0a756224ae367d461113b2a5dddda983"
+      },
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_phase_quelling_shout.png",
+        "bytes": 3809,
+        "width": 106,
+        "height": 80,
+        "sha256": "6bc0860dc14be761253595710cce00fe0a756224ae367d461113b2a5dddda983"
+      },
+      "comparison": {
+        "file": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_phase_quelling_shout.png",
+        "bytes": 5231,
+        "width": 106,
+        "height": 80,
+        "sha256": "cf2aaa83b5fa0ad2c5943a2d281a0e0e8bcab1c3c631dd1741bbb2d1c7e22b5c"
+      },
+      "delta": 0,
+      "excludeAllPrototypes": true
+    },
+    {
+      "id": "striker_sera_ext_blade_gale",
+      "name": "刃風",
+      "code": "SXWRA03",
+      "decision": "比較案",
+      "selected": {
+        "file": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_sera_ext_blade_gale.png",
+        "bytes": 5121,
+        "width": 106,
+        "height": 80,
+        "sha256": "17d924ae7e7dddf22242bacfd856b99bdf02cb123c148fa39ab77059a3b6b79e"
+      },
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_sera_ext_blade_gale.png",
+        "bytes": 4873,
+        "width": 106,
+        "height": 80,
+        "sha256": "c457f132c401810745f57db943f8a1ba4fe447bdbf87bbce018b5b61f4a46510"
+      },
+      "comparison": {
+        "file": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_sera_ext_blade_gale.png",
+        "bytes": 5121,
+        "width": 106,
+        "height": 80,
+        "sha256": "17d924ae7e7dddf22242bacfd856b99bdf02cb123c148fa39ab77059a3b6b79e"
+      },
+      "delta": 248
+    }
+  ]
+}
