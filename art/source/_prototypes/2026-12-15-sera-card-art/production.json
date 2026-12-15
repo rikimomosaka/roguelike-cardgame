@@ -1,0 +1,226 @@
+{
+  "status": "prototype",
+  "integrated": false,
+  "baseCommit": "f186b07dd43c484c4d8727eb3599bdfcec4ff3af",
+  "heroId": "default",
+  "deck": [
+    "striker_basic_quickdraw",
+    "universal_basic_attack",
+    "universal_basic_attack",
+    "universal_basic_defense",
+    "universal_basic_defense",
+    "striker_basic_parry",
+    "striker_basic_step",
+    "striker_basic_kesa_slash",
+    "striker_basic_kesa_slash",
+    "striker_basic_finishing_slash"
+  ],
+  "references": [
+    {
+      "file": "art/source/standing_hd/default.png",
+      "sha256": "ba104c948bc15bda464035a0de2c1dff08e248abbd0bc461dee959a8c8872d2a"
+    },
+    {
+      "file": "art/source/actors/heroes/default/battle.png",
+      "sha256": "7a8c999c3b1517a061c1dd1a5973d21ef8b7ce4ad771a7608478c165fcd0b3bb"
+    }
+  ],
+  "cards": [
+    {
+      "id": "striker_basic_quickdraw",
+      "code": "S1DCA01",
+      "name": "抜き打ち",
+      "copies": 1,
+      "file": "striker_basic_quickdraw.png",
+      "type": "Attack",
+      "cost": 0,
+      "description": "[K:wild]\n敵単体に[N:2]アタック。",
+      "sampling": {
+        "width": 85,
+        "left": 0,
+        "top": 6,
+        "strength": 0.77
+      },
+      "originalPx": [
+        1448,
+        1086
+      ],
+      "originalSHA256": "24aece7396758dd1c2b25cdfc0ea1b4650c4328e6a8876de8f689fc76f08d8b6",
+      "pixelPx": [
+        106,
+        80
+      ],
+      "pixelSHA256": "391c6928f0410b21b31a14b0ca86e8aed969ce47eb06bd43c5a1d6693492d405",
+      "pixelBytes": 4832,
+      "oldPublishedBytes": 3814
+    },
+    {
+      "id": "universal_basic_attack",
+      "code": "UXDCA01",
+      "name": "攻撃の基本",
+      "copies": 2,
+      "file": "universal_basic_attack__default.png",
+      "type": "Attack",
+      "cost": 1,
+      "description": "敵単体に[V:A100|自身のA]アタック。",
+      "sampling": {
+        "width": 95,
+        "left": 6,
+        "top": 2,
+        "strength": 0.74
+      },
+      "originalPx": [
+        1448,
+        1086
+      ],
+      "originalSHA256": "73fb3863da2627cbee7dbe91587e2b5f6a42ccd74d38c9784d6c9d2b1f6c6a62",
+      "pixelPx": [
+        106,
+        80
+      ],
+      "pixelSHA256": "e457abe384007a43b5f0895676b4739d407b2afe0bbfa31a268d90c9efca8e6e",
+      "pixelBytes": 4871,
+      "oldPublishedBytes": 3244
+    },
+    {
+      "id": "universal_basic_defense",
+      "code": "UXDCS01",
+      "name": "防御の基本",
+      "copies": 2,
+      "file": "universal_basic_defense__default.png",
+      "type": "Skill",
+      "cost": 1,
+      "description": "自身に[V:D100|自身のD]ブロック。",
+      "sampling": {
+        "width": 90,
+        "left": 8,
+        "top": 9,
+        "strength": 0.78
+      },
+      "originalPx": [
+        1448,
+        1086
+      ],
+      "originalSHA256": "96f5d9ce4b9914ddc77ed34a339f718a5dae34720f2d189b9e42db288d1b1ab3",
+      "pixelPx": [
+        106,
+        80
+      ],
+      "pixelSHA256": "6bb42a1540f058d819917368cb71d42ed273ef30094faa1eca67c7f94a94ed5b",
+      "pixelBytes": 4792,
+      "oldPublishedBytes": 2024
+    },
+    {
+      "id": "striker_basic_parry",
+      "code": "S1DCS01",
+      "name": "見切り",
+      "copies": 1,
+      "file": "striker_basic_parry.png",
+      "type": "Skill",
+      "cost": 1,
+      "description": "ターン中1度だけ使用可能(0/1)。\n自身に[N:4]ブロック。\n[N:1]枚引く。",
+      "sampling": {
+        "width": 99,
+        "left": 3,
+        "top": 0,
+        "strength": 0.73
+      },
+      "originalPx": [
+        1448,
+        1086
+      ],
+      "originalSHA256": "c3719ab02fb3c03eb702b69d4b517f4b08ffaf9bf80f8f17aaac060b7243397b",
+      "pixelPx": [
+        106,
+        80
+      ],
+      "pixelSHA256": "f2396cb49ea2a334a4d8f56ed7b07d7844b0b8379bc930d7d367395a8a3beaad",
+      "pixelBytes": 4725,
+      "oldPublishedBytes": 2994
+    },
+    {
+      "id": "striker_basic_step",
+      "code": "S1DCS02",
+      "name": "踏み込み",
+      "copies": 1,
+      "file": "striker_basic_step.png",
+      "type": "Skill",
+      "cost": 2,
+      "description": "自身に[N:6]ブロック。\nエナジー+[N:1]。",
+      "sampling": {
+        "width": 86,
+        "left": 8,
+        "top": 0,
+        "strength": 0.59
+      },
+      "originalPx": [
+        1448,
+        1086
+      ],
+      "originalSHA256": "ebf9448e034a97b5b84814a3af5ad75003ceab5242c75be127cfb2b597c598a1",
+      "pixelPx": [
+        106,
+        80
+      ],
+      "pixelSHA256": "e0f7208686f9945865b8cefd2918c04eddc3c8ef77ba794d841c6e189b536be3",
+      "pixelBytes": 5262,
+      "oldPublishedBytes": 2689
+    },
+    {
+      "id": "striker_basic_kesa_slash",
+      "code": "S1DCA02",
+      "name": "袈裟斬り",
+      "copies": 2,
+      "file": "striker_basic_kesa_slash.png",
+      "type": "Attack",
+      "cost": 2,
+      "description": "敵単体に[N:13]アタック。",
+      "sampling": {
+        "width": 104,
+        "left": 1,
+        "top": 2,
+        "strength": 0.74
+      },
+      "originalPx": [
+        1448,
+        1086
+      ],
+      "originalSHA256": "d4f44a3ed590af6a1e0f5f9509660c5f0e4e7772fb790c79e6385a6b06544dc8",
+      "pixelPx": [
+        106,
+        80
+      ],
+      "pixelSHA256": "f800a6b7bfb6d1c69cbdefe6deb562012ce9e3e99a878ffb9c7956b0bd6b1667",
+      "pixelBytes": 5069,
+      "oldPublishedBytes": 2959
+    },
+    {
+      "id": "striker_basic_finishing_slash",
+      "code": "S1DCA03",
+      "name": "決着斬り",
+      "copies": 1,
+      "file": "striker_basic_finishing_slash.png",
+      "type": "Attack",
+      "cost": 3,
+      "description": "[K:finisher]\n敵単体に[N:9]アタック。\n[K:momentum][N:4]：敵単体に[N:9]アタック。",
+      "sampling": {
+        "width": 98,
+        "left": 4,
+        "top": 4,
+        "strength": 0.74
+      },
+      "originalPx": [
+        1448,
+        1086
+      ],
+      "originalSHA256": "f9ae403c5da58c20b578802e15d3bf6f155ff5601912c06c416f7308597f939d",
+      "pixelPx": [
+        106,
+        80
+      ],
+      "pixelSHA256": "2f5b63b7d84082c2d7babe7c4e0bd864b78e01169bbce47a8d6333d6b3c36a3f",
+      "pixelBytes": 4458,
+      "oldPublishedBytes": 2992
+    }
+  ]
+}
