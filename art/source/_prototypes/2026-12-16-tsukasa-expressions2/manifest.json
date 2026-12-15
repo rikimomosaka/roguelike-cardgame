@@ -1,0 +1,3935 @@
+{
+  "date": "2026-12-16",
+  "actor": "歌言つかさ / tsukasa",
+  "status": "オーナー確認用の試作。ゲーム未組み込み。各パスはリポジトリのルート基準。",
+  "previous": {
+    "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/manifest.json",
+    "bytes": 79620,
+    "sha256": "86a4737a457d20f7d0236da416bc49ee90ffff0c9847293a46d7088c39a1fb49"
+  },
+  "source": {
+    "hd": {
+      "file": "art/source/standing_hd/tsukasa.png",
+      "bytes": 432266,
+      "sha256": "574c8f1deafa91c9260345c01941ff2ca3a03f707aa9bbeb0597d0324f0f907c",
+      "size": [
+        600,
+        870
+      ],
+      "type": 6
+    },
+    "sd": {
+      "file": "src/Client/public/assets/standing/tsukasa_normal.png",
+      "bytes": 12577,
+      "sha256": "3cc6b0dd7d33e3f3b433024fff2a129a67069cac747e7defd977f493203c420c",
+      "size": [
+        200,
+        290
+      ],
+      "type": 6
+    },
+    "face": {
+      "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png",
+      "bytes": 191035,
+      "sha256": "ad343f45dabc3d67a6b3402830a239b1b21267f2ac2dbe6fbb2bf68964bb544c",
+      "size": [
+        300,
+        300
+      ],
+      "type": 6
+    },
+    "key": {
+      "file": "art-work/standing/tsukasa_keyed.png",
+      "bytes": 1910397,
+      "sha256": "8ffd8e7e46f39f4040e469a6b7c4c0fbfa60a4e8a7182cab3cc4156157dd1c5e",
+      "size": [
+        1024,
+        1536
+      ],
+      "type": 6
+    }
+  },
+  "referenceCropXYWH": [
+    412,
+    284,
+    300,
+    300
+  ],
+  "refDiff": 0,
+  "generation": "OpenAI image_gen 参照編集、透過指定。選定した11表情のプロンプト・参照・原本を個別に記録。残り13表情は前回のファイルをそのまま参照。",
+  "processing": "共通HDを基準に前回の差分領域内で16領域を照合し、局所位置合わせ・境界のぼかしと3×3サンプリング。ドット版は3×3縮小で細線・明部のコントラストを保ち基準48色へ減色。反転なし。WebPはFFmpeg 7.1 libwebp -quality 90 -compression_level 6 -preset picture。",
+  "license": "プロジェクト既存原画の権利・利用条件と生成時の利用条件に従う。新たな再配布許諾の付与なし。確認用文字はDotGothic16とSilkscreen（SIL OFL 1.1）。詳細は作業記録。",
+  "windows": {
+    "hd": [
+      281,
+      148,
+      403,
+      261
+    ],
+    "sd": [
+      94,
+      49,
+      134,
+      86
+    ]
+  },
+  "boxConvention": "left,top,right,bottom (inclusive), pixels. vsBase=original standing asset. vsPrevious=same expression from previous prototype.",
+  "expressions": [
+    {
+      "order": 1,
+      "id": "normal",
+      "label": "通常",
+      "revised": false,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing_hd/tsukasa.png",
+        "bytes": 395056,
+        "sha256": "67e88a3a4071cbb5a396636f96ad35d332ef3fcb4d0f8d6d280c8505798fc0d7",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9921,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing/tsukasa_normal.png",
+        "bytes": 9254,
+        "sha256": "4b2a5cfce010f3efdf942534c7802da429a2b2c41235401b76ec78e94893e0d2",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 389,
+          "changedBox": [
+            96,
+            49,
+            134,
+            85
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      }
+    },
+    {
+      "order": 2,
+      "id": "talk",
+      "label": "話し笑顔",
+      "revised": false,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing_hd/tsukasa_talk.png",
+        "bytes": 395446,
+        "sha256": "0143b0cfcb9f9e1352a987e0ce5a12ea7a4ed87126ab4029d8e6c1d1c9284995",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9935,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing/tsukasa_talk.png",
+        "bytes": 9259,
+        "sha256": "bf7ddf824cae62c0869dc2a9799011261f1448085ee780cb7d4ef445dc5ec134",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 433,
+          "changedBox": [
+            96,
+            49,
+            134,
+            85
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      }
+    },
+    {
+      "order": 3,
+      "id": "gentle",
+      "label": "やさしい微笑み",
+      "revised": true,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing_hd/tsukasa_gentle.png",
+        "bytes": 358112,
+        "sha256": "e6430f9118b84891bda91b52f382071dce270a9d0872f5262247295cdfd3575f",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9822,
+          "changedBox": [
+            282,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9846,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing/tsukasa_gentle.png",
+        "bytes": 8824,
+        "sha256": "62277159ef44d0341e4f73efadd21de70f877edc86356c4f878f20220e06ac62",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 464,
+          "changedBox": [
+            94,
+            49,
+            134,
+            86
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 501,
+          "changedBox": [
+            94,
+            49,
+            133,
+            86
+          ],
+          "outside": 0
+        }
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/original/gentle.png",
+        "bytes": 2162361,
+        "sha256": "fcfd865160c1662d64dbe91941aff1b82add642d0459bc9928b2a415f19c5cd3",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "input": [
+        "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png"
+      ],
+      "generation": {
+        "file": "exec-c3b59ec7-77e6-45b4-afd5-45c4e597cd82.png",
+        "prompt": "Use case: precise-object-edit. Edit this one intentional square close-up crop of our ORIGINAL Japanese game character Tsukasa for an expression sprite. Input 1 is the exact 300x300 edit target from our key art. Lock it like an animation cel. Change ONLY facial expression lines inside the face (eyes, brows, mouth, blush). Output one square illustration registered to the input.\nPreserve the IDENTICAL tight crop, head angle (viewer left eye higher, right eye lower), placement and scale of all features, bangs between eyes, pink hair, red flower and crossed hairpins on viewer right, fair pale skin, nose, chin, outline, hand, choker, delicate thin line art, pink-magenta eye color and cel shading. Preserve transparent exterior. No mirroring, no zoom, no changes of pose, no text, no extra symbols or accessories. Keep the expression soft and cute. Expression: A tender, comforting \"it's okay, I'm here\" smile, pure warm kindness. Keep BOTH kind bright magenta eyes very much OPEN and rounded with large sparkling irises, soft lower lids and a loving attentive gaze straight at us; delicate relaxed curved brows. A small delicate CLOSED, symmetrical curved smile, slightly warmer/wider than a neutral smile, faint rosy blush. No half lids, no sly or teasing expression, no raised eyebrow, NO smirk, no open mouth."
+      },
+      "registrationXYdXdY": [
+        [
+          70,
+          92,
+          0,
+          -0.5
+        ],
+        [
+          75,
+          56,
+          0,
+          0
+        ],
+        [
+          137,
+          65,
+          -0.5,
+          1.25
+        ],
+        [
+          164,
+          82,
+          0,
+          0.5
+        ],
+        [
+          159,
+          148,
+          -0.25,
+          1.75
+        ],
+        [
+          205,
+          112,
+          1.75,
+          2.25
+        ],
+        [
+          184,
+          167,
+          -0.75,
+          -0.25
+        ],
+        [
+          239,
+          113,
+          0,
+          0.25
+        ],
+        [
+          254,
+          151,
+          0.25,
+          0
+        ],
+        [
+          51,
+          165,
+          0,
+          0
+        ],
+        [
+          76,
+          183,
+          0.25,
+          0.5
+        ],
+        [
+          82,
+          221,
+          0.5,
+          0.5
+        ],
+        [
+          120,
+          244,
+          0.25,
+          1
+        ],
+        [
+          157,
+          246,
+          0.75,
+          0
+        ],
+        [
+          202,
+          225,
+          -0.5,
+          0.75
+        ],
+        [
+          228,
+          197,
+          0.25,
+          0.25
+        ]
+      ],
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/webp/standing_hd/tsukasa_gentle.webp",
+        "bytes": 65156,
+        "sha256": "471d0fd0f62566812adfc1d5b67360bac9ed59edc990f1b73527504867939a51",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      }
+    },
+    {
+      "order": 4,
+      "id": "smile",
+      "label": "にっこり",
+      "revised": false,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing_hd/tsukasa_smile.png",
+        "bytes": 393248,
+        "sha256": "cec23f0ba9e19b11fe0f9c36a747b832bbb11bda9a3982e916d7aec92bcb995a",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9940,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing/tsukasa_smile.png",
+        "bytes": 9185,
+        "sha256": "e3dadf48badbad3e2558dc231797b0a83d230523223e1e9d45e6ce051cc04790",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 528,
+          "changedBox": [
+            96,
+            49,
+            134,
+            85
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      }
+    },
+    {
+      "order": 5,
+      "id": "beam",
+      "label": "満面の笑み",
+      "revised": true,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing_hd/tsukasa_beam.png",
+        "bytes": 355657,
+        "sha256": "55d07ea6c8b2f0153307be46b865e5cb465417a421421c8d9b529e69d8c8e493",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9796,
+          "changedBox": [
+            282,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9933,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing/tsukasa_beam.png",
+        "bytes": 8761,
+        "sha256": "1f4270c73273cb90b6f677c0d0c36329c1306bb5a95e6870db72c2c9add941ef",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 570,
+          "changedBox": [
+            94,
+            49,
+            134,
+            86
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 570,
+          "changedBox": [
+            94,
+            49,
+            134,
+            86
+          ],
+          "outside": 0
+        }
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/original/beam.png",
+        "bytes": 2272687,
+        "sha256": "5272b1464fdd08c8f5d54605f297353ea43dd6d377a7db13c1e2cf2e984160e9",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "input": [
+        "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png"
+      ],
+      "generation": {
+        "file": "exec-53b9e432-139a-4c04-bcd7-eae95bb4ecbd.png",
+        "prompt": "Use case: precise-object-edit. Edit this one intentional square close-up crop of our ORIGINAL Japanese game character Tsukasa for an expression sprite. Input 1 is the exact 300x300 edit target from our key art. Lock it like an animation cel. Change ONLY facial expression lines inside the face (eyes, brows, mouth, blush). Output one square illustration registered to the input.\nPreserve the IDENTICAL tight crop, head angle (viewer left eye higher, right eye lower), placement and scale of all features, bangs between eyes, pink hair, red flower and crossed hairpins on viewer right, fair pale skin, nose, chin, outline, hand, choker, delicate thin line art, pink-magenta eye color and cel shading. Preserve transparent exterior. No mirroring, no zoom, no changes of pose, no text, no extra symbols or accessories. Keep the expression soft and cute. Expression: Absolutely delighted, radiant pure beaming joy. Both eyes softly CLOSED into cheerful upward arches of one clean tapered eyelid stroke each, very minimal eyelashes, NOT spiky. Sweet rosy cheeks. Draw a modest SMALL joyful open smiling mouth, a shallow rounded D smile only 3/4 the width of one eye, happy pink interior, a fine sliver of upper teeth. Mouth much SMALLER and shallower than the source. No oversized grin. Thin graceful brows."
+      },
+      "registrationXYdXdY": [
+        [
+          70,
+          92,
+          0,
+          -0.25
+        ],
+        [
+          75,
+          56,
+          0,
+          0
+        ],
+        [
+          137,
+          65,
+          -0.25,
+          1.5
+        ],
+        [
+          164,
+          82,
+          1,
+          -1
+        ],
+        [
+          159,
+          148,
+          -0.25,
+          1.25
+        ],
+        [
+          205,
+          112,
+          0,
+          2.75
+        ],
+        [
+          184,
+          167,
+          -0.25,
+          1.75
+        ],
+        [
+          239,
+          113,
+          0.75,
+          0
+        ],
+        [
+          254,
+          151,
+          0.75,
+          0
+        ],
+        [
+          51,
+          165,
+          0,
+          0
+        ],
+        [
+          76,
+          183,
+          -0.25,
+          -0.25
+        ],
+        [
+          82,
+          221,
+          0.25,
+          0.75
+        ],
+        [
+          120,
+          244,
+          0.5,
+          1
+        ],
+        [
+          157,
+          246,
+          0.25,
+          0.25
+        ],
+        [
+          202,
+          225,
+          -0.5,
+          0.5
+        ],
+        [
+          228,
+          197,
+          -1.5,
+          3.25
+        ]
+      ],
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/webp/standing_hd/tsukasa_beam.webp",
+        "bytes": 65034,
+        "sha256": "9e5f46c57570a2b1e9f1400e5969f28db66dae1374629788493cab3e1fc211bc",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      }
+    },
+    {
+      "order": 6,
+      "id": "wink",
+      "label": "ウインク",
+      "revised": false,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing_hd/tsukasa_wink.png",
+        "bytes": 394177,
+        "sha256": "378df7861a88327c5ccbd467fa0349ee187d09fbb911f87474759a968bbb724d",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9935,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing/tsukasa_wink.png",
+        "bytes": 9214,
+        "sha256": "24e64331c526e0522a8c665acbe55174169cf7d8ac16be94b00e08826af681e8",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 505,
+          "changedBox": [
+            96,
+            49,
+            134,
+            85
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      }
+    },
+    {
+      "order": 7,
+      "id": "cheer",
+      "label": "応援",
+      "revised": true,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing_hd/tsukasa_cheer.png",
+        "bytes": 358588,
+        "sha256": "dbd777ea4e4af64a9953bafe12c5eb23a351cd1ba58fd6617620d73642385088",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9809,
+          "changedBox": [
+            282,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9956,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing/tsukasa_cheer.png",
+        "bytes": 8853,
+        "sha256": "9e4f869426331e4ba099c51024ed8a82b1909f1b62897fefec26bfc5340bc5f3",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 485,
+          "changedBox": [
+            94,
+            49,
+            134,
+            86
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 509,
+          "changedBox": [
+            94,
+            49,
+            134,
+            86
+          ],
+          "outside": 0
+        }
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/original/cheer.png",
+        "bytes": 2247827,
+        "sha256": "d93e2bca07c976d28180791991aad185bb3a4aaec68f3b09b5e9e99a4af7bbf9",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "input": [
+        "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png"
+      ],
+      "generation": {
+        "file": "exec-0888298c-7bf7-4747-b305-92b0f8f9db6a.png",
+        "prompt": "Use case: precise-object-edit. Edit this one intentional square close-up crop of our ORIGINAL Japanese game character Tsukasa for an expression sprite. Input 1 is the exact 300x300 edit target from our key art. Lock it like an animation cel. Change ONLY facial expression lines inside the face (eyes, brows, mouth, blush). Output one square illustration registered to the input.\nPreserve the IDENTICAL tight crop, head angle (viewer left eye higher, right eye lower), placement and scale of all features, bangs between eyes, pink hair, red flower and crossed hairpins on viewer right, fair pale skin, nose, chin, outline, hand, choker, delicate thin line art, pink-magenta eye color and cel shading. Preserve transparent exterior. No mirroring, no zoom, no changes of pose, no text, no extra symbols or accessories. Keep the expression soft and cute. Expression: Tenderly and enthusiastically rooting for a friend, \"you can do it!\" Keep both eyes round and open, sparkling, big glowing raspberry pink irises with lively white highlights. Petite lifted, gently rounded thin eyebrows, inner tips relaxed. Bright, very cute medium-small open happy smile, peach tongue, no teeth. A little rosy flush. Warm, feminine and buoyant. No intense or downward-slanting determined brows, no aggressive features or yelling."
+      },
+      "registrationXYdXdY": [
+        [
+          70,
+          92,
+          0,
+          0.25
+        ],
+        [
+          75,
+          56,
+          0,
+          0
+        ],
+        [
+          137,
+          65,
+          -1,
+          2
+        ],
+        [
+          164,
+          82,
+          1,
+          -1.5
+        ],
+        [
+          159,
+          148,
+          -0.25,
+          1.75
+        ],
+        [
+          205,
+          112,
+          1.5,
+          -0.5
+        ],
+        [
+          184,
+          167,
+          -1,
+          -0.25
+        ],
+        [
+          239,
+          113,
+          0.25,
+          0
+        ],
+        [
+          254,
+          151,
+          0.5,
+          0
+        ],
+        [
+          51,
+          165,
+          0,
+          -0.25
+        ],
+        [
+          76,
+          183,
+          -0.25,
+          -0.25
+        ],
+        [
+          82,
+          221,
+          0.75,
+          0.5
+        ],
+        [
+          120,
+          244,
+          0,
+          1
+        ],
+        [
+          157,
+          246,
+          -0.25,
+          0.75
+        ],
+        [
+          202,
+          225,
+          -0.75,
+          0.5
+        ],
+        [
+          228,
+          197,
+          0.5,
+          0.25
+        ]
+      ],
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/webp/standing_hd/tsukasa_cheer.webp",
+        "bytes": 65438,
+        "sha256": "881f99879a2c5c26d2c55c9aace05ab8ab8b3843741ac3c1a0092467a7160d07",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      }
+    },
+    {
+      "order": 8,
+      "id": "sparkle",
+      "label": "期待",
+      "revised": false,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing_hd/tsukasa_sparkle.png",
+        "bytes": 395538,
+        "sha256": "18c536ca96c08fc898b85f22e5c629eb8b3664f68719d037a4f63a14c19710a9",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9943,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing/tsukasa_sparkle.png",
+        "bytes": 9278,
+        "sha256": "8845e87f8416016873b5e716fb566e575d84fe81ed0f047fb67b6ed846f3f530",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 522,
+          "changedBox": [
+            95,
+            49,
+            134,
+            85
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      }
+    },
+    {
+      "order": 9,
+      "id": "proud",
+      "label": "得意げ",
+      "revised": true,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing_hd/tsukasa_proud.png",
+        "bytes": 356102,
+        "sha256": "879f5f8bae46cc66253025e09b989c744437085aa36e65928f6e0b58e650052f",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9866,
+          "changedBox": [
+            282,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9442,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing/tsukasa_proud.png",
+        "bytes": 8763,
+        "sha256": "1b391ec89d2e5caed5af869d0e9cddee476621627cf99d123d61fe5f015a3f9e",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 562,
+          "changedBox": [
+            94,
+            49,
+            134,
+            86
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 477,
+          "changedBox": [
+            94,
+            49,
+            133,
+            86
+          ],
+          "outside": 0
+        }
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/original/proud.png",
+        "bytes": 2310923,
+        "sha256": "d4d10a9a32cc346908da745a29804fb32cc6de897d39222cc1c0b41688eefa61",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "input": [
+        "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png",
+        "art/source/_prototypes/2026-12-15-tsukasa-expressions/original/calm.png"
+      ],
+      "generation": {
+        "file": "exec-5a666346-6efb-42c6-bd9f-d2c7098d4baf.png",
+        "prompt": "Use case: precise-object-edit. Edit this one intentional square close-up crop of our ORIGINAL Japanese game character Tsukasa for an expression sprite. Input 1 is the exact 300x300 edit target from our key art. Lock it like an animation cel. Change ONLY facial expression lines inside the face (eyes, brows, mouth, blush). Output one square illustration registered to the input.\nPreserve the IDENTICAL tight crop, head angle (viewer left eye higher, right eye lower), placement and scale of all features, bangs between eyes, pink hair, red flower and crossed hairpins on viewer right, fair pale skin, nose, chin, outline, hand, choker, delicate thin line art, pink-magenta eye color and cel shading. Preserve transparent exterior. No mirroring, no zoom, no changes of pose, no text, no extra symbols or accessories. Keep the expression soft and cute. Expression: Input 2 is the matching calm expression as specific eyelid reference: keep those exact two downward-sagging peacefully CLOSED eyelids (not squeezed, no cheery upward arches, entire iris invisible). Draw a very cute proud little 'えっへん' expression. Sweetly confident, especially pleased with herself, a clearly legible wide closed catlike omega-shaped self-satisfied smile with center point and both corners lifted, light rosy blush on both cheeks. Soft lifted delicate brows. Keep the tender calm closed eyes like Image 2. No open mouth, no symbols or marks outside face."
+      },
+      "registrationXYdXdY": [
+        [
+          70,
+          92,
+          -0.25,
+          -0.5
+        ],
+        [
+          75,
+          56,
+          0,
+          0
+        ],
+        [
+          137,
+          65,
+          0.5,
+          0.25
+        ],
+        [
+          164,
+          82,
+          1,
+          -1.75
+        ],
+        [
+          159,
+          148,
+          -0.25,
+          -0.75
+        ],
+        [
+          205,
+          112,
+          0.75,
+          0.5
+        ],
+        [
+          184,
+          167,
+          0.25,
+          0.75
+        ],
+        [
+          239,
+          113,
+          0.75,
+          0.25
+        ],
+        [
+          254,
+          151,
+          0.75,
+          -0.5
+        ],
+        [
+          51,
+          165,
+          0.25,
+          0
+        ],
+        [
+          76,
+          183,
+          0.25,
+          0.25
+        ],
+        [
+          82,
+          221,
+          0.5,
+          0.25
+        ],
+        [
+          120,
+          244,
+          -0.5,
+          1
+        ],
+        [
+          157,
+          246,
+          -0.5,
+          0.75
+        ],
+        [
+          202,
+          225,
+          0,
+          0.25
+        ],
+        [
+          228,
+          197,
+          0.75,
+          -1.75
+        ]
+      ],
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/webp/standing_hd/tsukasa_proud.webp",
+        "bytes": 65062,
+        "sha256": "4f6f982d834216da00a7ea7c8c7fc7e01997a9a77838bbb79667cea60b8acd6a",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      }
+    },
+    {
+      "order": 10,
+      "id": "surprise",
+      "label": "驚き",
+      "revised": true,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing_hd/tsukasa_surprise.png",
+        "bytes": 357184,
+        "sha256": "1269999da5846a44cffbec5869745699917e74475f3d9269519dbf4d821c26aa",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9826,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9959,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing/tsukasa_surprise.png",
+        "bytes": 8825,
+        "sha256": "c98049ddfe9d18ee32a69b33525c6a2da1cbbae13eb17496ea000341623be4e3",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 544,
+          "changedBox": [
+            94,
+            49,
+            134,
+            86
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 460,
+          "changedBox": [
+            94,
+            49,
+            134,
+            86
+          ],
+          "outside": 0
+        }
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/original/surprise.png",
+        "bytes": 2289574,
+        "sha256": "61b77fbbd30122488086b3cd9d5d57cda59dbf964a1d4cd4a86cd2e75476b1fb",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "input": [
+        "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png"
+      ],
+      "generation": {
+        "file": "exec-193e3a8d-0614-49e4-a028-53c2474f6735.png",
+        "prompt": "Use case: precise-object-edit. Edit this one intentional square close-up crop of our ORIGINAL Japanese game character Tsukasa for an expression sprite. Input 1 is the exact 300x300 edit target from our key art. Lock it like an animation cel. Change ONLY facial expression lines inside the face (eyes, brows, mouth, blush). Output one square illustration registered to the input.\nPreserve the IDENTICAL tight crop, head angle (viewer left eye higher, right eye lower), placement and scale of all features, bangs between eyes, pink hair, red flower and crossed hairpins on viewer right, fair pale skin, nose, chin, outline, hand, choker, delicate thin line art, pink-magenta eye color and cel shading. Preserve transparent exterior. No mirroring, no zoom, no changes of pose, no text, no extra symbols or accessories. Keep the expression soft and cute. Expression: A very cute startled 'oh!' Wide round open eyes, raised delicate brows, slightly smaller bright magenta irises surrounded by white sclera, glints in both eyes. MOUTH MUST BE A TINY ROUND DOT of surprise with soft pink inside, about one quarter of an eye width, as wide as tall or a little wider. Avoid any long vertical oval, shouting, or gaping mouth. Gentle surprise, not distress."
+      },
+      "registrationXYdXdY": [
+        [
+          70,
+          92,
+          0,
+          0.75
+        ],
+        [
+          75,
+          56,
+          0,
+          0
+        ],
+        [
+          137,
+          65,
+          0.5,
+          -0.25
+        ],
+        [
+          164,
+          82,
+          0,
+          1.25
+        ],
+        [
+          159,
+          148,
+          -0.25,
+          1.25
+        ],
+        [
+          205,
+          112,
+          1,
+          -0.25
+        ],
+        [
+          184,
+          167,
+          -0.25,
+          -2.75
+        ],
+        [
+          239,
+          113,
+          0.5,
+          0
+        ],
+        [
+          254,
+          151,
+          0.5,
+          0
+        ],
+        [
+          51,
+          165,
+          0.25,
+          -0.5
+        ],
+        [
+          76,
+          183,
+          -0.75,
+          0.25
+        ],
+        [
+          82,
+          221,
+          0.5,
+          0.5
+        ],
+        [
+          120,
+          244,
+          -0.5,
+          0
+        ],
+        [
+          157,
+          246,
+          1,
+          0
+        ],
+        [
+          202,
+          225,
+          -1.75,
+          0.5
+        ],
+        [
+          228,
+          197,
+          0.5,
+          -0.25
+        ]
+      ],
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/webp/standing_hd/tsukasa_surprise.webp",
+        "bytes": 65070,
+        "sha256": "9e201afd72eac28ea757e541bb166e890e86ee54a5901660834f73c253e6bc8c",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      }
+    },
+    {
+      "order": 11,
+      "id": "panic",
+      "label": "大慌て",
+      "revised": false,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing_hd/tsukasa_panic.png",
+        "bytes": 395062,
+        "sha256": "edc8f2d088fdc7017fdca65d8cf66dc215280404179195c90088d1a06a018082",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9930,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing/tsukasa_panic.png",
+        "bytes": 9316,
+        "sha256": "e6acb2b9f312c2280fdffd852e3cec5370f03df42dc179a077a2efa56291af7f",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 586,
+          "changedBox": [
+            95,
+            49,
+            134,
+            85
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      }
+    },
+    {
+      "order": 12,
+      "id": "trouble",
+      "label": "困り顔",
+      "revised": false,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing_hd/tsukasa_trouble.png",
+        "bytes": 395323,
+        "sha256": "2a34905420c59a55ba8aed331496c200d2d778b57a2cd0b10cff82a963b28389",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9937,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing/tsukasa_trouble.png",
+        "bytes": 9242,
+        "sha256": "57107d79a2707c6cf6ac808f029cfbca081ed748f8a5c57545f5479bad0100f6",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 463,
+          "changedBox": [
+            95,
+            49,
+            134,
+            85
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      }
+    },
+    {
+      "order": 13,
+      "id": "thinking",
+      "label": "考え中",
+      "revised": false,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing_hd/tsukasa_thinking.png",
+        "bytes": 393741,
+        "sha256": "c26cc78d11b7e5cefb77650644fe7760e977297649669340f63f36879d4f3684",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9965,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing/tsukasa_thinking.png",
+        "bytes": 9205,
+        "sha256": "60a4356d967d649791e6d0e492d253f6d284f04105b6725f9c938b73097d1f1e",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 517,
+          "changedBox": [
+            95,
+            49,
+            134,
+            85
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      }
+    },
+    {
+      "order": 14,
+      "id": "serious",
+      "label": "真剣",
+      "revised": false,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing_hd/tsukasa_serious.png",
+        "bytes": 394672,
+        "sha256": "66d0e1c819ae8df2dc1c3820dfa06004ee0d5579003330ef74df8db84009f3d5",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9960,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing/tsukasa_serious.png",
+        "bytes": 9216,
+        "sha256": "ed1a293b076f239f1c50b2b34693135107fb0a78d11892e638e97b072bdc4e1c",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 516,
+          "changedBox": [
+            96,
+            49,
+            134,
+            86
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      }
+    },
+    {
+      "order": 15,
+      "id": "fedup",
+      "label": "呆れ",
+      "revised": true,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing_hd/tsukasa_fedup.png",
+        "bytes": 356718,
+        "sha256": "b50032cac9c3b0def6b6c8239ce2c9aadfc7bf26482bea8ff3c3ce12cd598369",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9827,
+          "changedBox": [
+            282,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9940,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing/tsukasa_fedup.png",
+        "bytes": 8787,
+        "sha256": "d85f5d1c5daa1d7aa11456fe9ae32ddb36666e1fe6c0232e61373875cf213dd9",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 564,
+          "changedBox": [
+            94,
+            49,
+            134,
+            86
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 453,
+          "changedBox": [
+            94,
+            49,
+            133,
+            86
+          ],
+          "outside": 0
+        }
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/original/fedup.png",
+        "bytes": 2279107,
+        "sha256": "0e5f1cb3c15ec3b64ee370a86c9580dd71029661a9cdb68829843963d1f2ae28",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "input": [
+        "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png"
+      ],
+      "generation": {
+        "file": "exec-01f15783-5783-4aeb-a837-1f58af35d34f.png",
+        "prompt": "Use case: precise-object-edit. Edit this one intentional square close-up crop of our ORIGINAL Japanese game character Tsukasa for an expression sprite. Input 1 is the exact 300x300 edit target from our key art. Lock it like an animation cel. Change ONLY facial expression lines inside the face (eyes, brows, mouth, blush). Output one square illustration registered to the input.\nPreserve the IDENTICAL tight crop, head angle (viewer left eye higher, right eye lower), placement and scale of all features, bangs between eyes, pink hair, red flower and crossed hairpins on viewer right, fair pale skin, nose, chin, outline, hand, choker, delicate thin line art, pink-magenta eye color and cel shading. Preserve transparent exterior. No mirroring, no zoom, no changes of pose, no text, no extra symbols or accessories. Keep the expression soft and cute. Expression: A cute quiet deadpan 'really...?' Mildly exasperated, resigned. Both magenta eyes equally partly open, exactly matching in width, height and visible iris area, both straight, flat upper eyelids PARALLEL TO EACH OTHER AND TO THE TILTED EYE AXIS sloping gently down to viewer's right. Symmetrical local eye shape with centred gaze; take the head tilt into account. Delicate almost flat soft brows, tiny slightly open horizontal sigh with lowered corners. No scowl, no anger, no cocked eyebrow."
+      },
+      "registrationXYdXdY": [
+        [
+          70,
+          92,
+          -0.75,
+          0.75
+        ],
+        [
+          75,
+          56,
+          0,
+          0
+        ],
+        [
+          137,
+          65,
+          -0.5,
+          1.25
+        ],
+        [
+          164,
+          82,
+          1,
+          -1.75
+        ],
+        [
+          159,
+          148,
+          0.75,
+          1.75
+        ],
+        [
+          205,
+          112,
+          3.25,
+          0.5
+        ],
+        [
+          184,
+          167,
+          1.25,
+          -5
+        ],
+        [
+          239,
+          113,
+          0.75,
+          0
+        ],
+        [
+          254,
+          151,
+          0.25,
+          -0.25
+        ],
+        [
+          51,
+          165,
+          0,
+          0.25
+        ],
+        [
+          76,
+          183,
+          0,
+          0.5
+        ],
+        [
+          82,
+          221,
+          -0.25,
+          0.5
+        ],
+        [
+          120,
+          244,
+          0.25,
+          1
+        ],
+        [
+          157,
+          246,
+          1.25,
+          0
+        ],
+        [
+          202,
+          225,
+          -1.75,
+          1.25
+        ],
+        [
+          228,
+          197,
+          1.5,
+          -1.5
+        ]
+      ],
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/webp/standing_hd/tsukasa_fedup.webp",
+        "bytes": 64998,
+        "sha256": "33b38e2ce9b016804fb58dc9319016c3575e3aa978ed23fdd8588ae7d1ba9725",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      }
+    },
+    {
+      "order": 16,
+      "id": "angry",
+      "label": "怒り",
+      "revised": true,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing_hd/tsukasa_angry.png",
+        "bytes": 358793,
+        "sha256": "1367eeeb4c1a7fd667257e7272fca45acfab9069067f2715b2ca079489bdcfd8",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9836,
+          "changedBox": [
+            282,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9878,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing/tsukasa_angry.png",
+        "bytes": 8847,
+        "sha256": "f2e81037742adf90773093fd8f1be0d1ef6fe24d28cb3bcef0296bf01b32ebff",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 485,
+          "changedBox": [
+            94,
+            49,
+            134,
+            86
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 622,
+          "changedBox": [
+            94,
+            49,
+            134,
+            86
+          ],
+          "outside": 0
+        }
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/original/angry.png",
+        "bytes": 2433118,
+        "sha256": "8998a69405b71e6dfe91d98568773402c4e4870308f9b1937ca88b90be2bc01d",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "input": [
+        "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png"
+      ],
+      "generation": {
+        "file": "exec-bb3fff16-5acd-42a4-8a93-5fa736c2e065.png",
+        "prompt": "Use case: precise-object-edit. Edit this one intentional square close-up crop of our ORIGINAL Japanese game character Tsukasa for an expression sprite. Input 1 is the exact 300x300 edit target from our key art. Lock it like an animation cel. Change ONLY facial expression lines inside the face (eyes, brows, mouth, blush). Output one square illustration registered to the input.\nPreserve the IDENTICAL tight crop, head angle (viewer left eye higher, right eye lower), placement and scale of all features, bangs between eyes, pink hair, red flower and crossed hairpins on viewer right, fair pale skin, nose, chin, outline, hand, choker, delicate thin line art, pink-magenta eye color and cel shading. Preserve transparent exterior. No mirroring, no zoom, no changes of pose, no text, no extra symbols or accessories. Keep the expression soft and cute. Expression: Cute mild mock-anger (ぷりぷり／まったくも〜っ) while telling her friend off for teasing her. Both magenta eyes OPEN, large rounded sparkling irises and adorable slightly frowning expression. Thin eyebrows with inner ends tilted a little DOWN towards the center, a distinctly grumpy but very soft frown with only slight angle. A small open downturned pouting mouth like a rounded little upside-down U with pink inside, like she is voicing her complaint. Warm pink flushed cheeks. No worried or sad eyebrows. NO severe brows, no wrinkles, no sharp glare, no yelling, no teeth or wide mouth."
+      },
+      "registrationXYdXdY": [
+        [
+          70,
+          92,
+          -0.25,
+          0.5
+        ],
+        [
+          75,
+          56,
+          0,
+          0
+        ],
+        [
+          137,
+          65,
+          0.5,
+          -0.25
+        ],
+        [
+          164,
+          82,
+          0.75,
+          -1.25
+        ],
+        [
+          159,
+          148,
+          0.25,
+          2
+        ],
+        [
+          205,
+          112,
+          1.25,
+          0.25
+        ],
+        [
+          184,
+          167,
+          -2,
+          0
+        ],
+        [
+          239,
+          113,
+          1,
+          0
+        ],
+        [
+          254,
+          151,
+          0.25,
+          0
+        ],
+        [
+          51,
+          165,
+          0,
+          0.25
+        ],
+        [
+          76,
+          183,
+          0.25,
+          0.75
+        ],
+        [
+          82,
+          221,
+          0,
+          1
+        ],
+        [
+          120,
+          244,
+          0.25,
+          1.5
+        ],
+        [
+          157,
+          246,
+          0.5,
+          0
+        ],
+        [
+          202,
+          225,
+          -0.5,
+          1
+        ],
+        [
+          228,
+          197,
+          0.75,
+          0.25
+        ]
+      ],
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/webp/standing_hd/tsukasa_angry.webp",
+        "bytes": 65376,
+        "sha256": "782263ab57c767172df092f1e9edeb1decdc2b6f86db1df36fab1a29ba0c62bc",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      }
+    },
+    {
+      "order": 17,
+      "id": "pout",
+      "label": "ふくれっ面",
+      "revised": true,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing_hd/tsukasa_pout.png",
+        "bytes": 357914,
+        "sha256": "ad9104842d2534cb41323848f531d384dde664b005784beb34cf561c74b7f7d8",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9882,
+          "changedBox": [
+            282,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9994,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing/tsukasa_pout.png",
+        "bytes": 8839,
+        "sha256": "0da751f88dec494e190c13028fec285ea086e0c797ca7c9c133614c13f3c9aa4",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 491,
+          "changedBox": [
+            94,
+            49,
+            134,
+            86
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 579,
+          "changedBox": [
+            94,
+            49,
+            134,
+            86
+          ],
+          "outside": 0
+        }
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/original/pout.png",
+        "bytes": 2264380,
+        "sha256": "fe0b007646a70d8b7503d0894460e399bdf773879008840786dc2449d21fd928",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "input": [
+        "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png"
+      ],
+      "generation": {
+        "file": "exec-855cb78d-2862-4546-a070-dfeb0ded4aaf.png",
+        "prompt": "Use case: precise-object-edit. Edit this one intentional square close-up crop of our ORIGINAL Japanese game character Tsukasa for an expression sprite. Input 1 is the exact 300x300 edit target from our key art. Lock it like an animation cel. Change ONLY facial expression lines inside the face (eyes, brows, mouth, blush). Output one square illustration registered to the input.\nPreserve the IDENTICAL tight crop, head angle (viewer left eye higher, right eye lower), placement and scale of all features, bangs between eyes, pink hair, red flower and crossed hairpins on viewer right, fair pale skin, nose, chin, outline, hand, choker, delicate thin line art, pink-magenta eye color and cel shading. Preserve transparent exterior. No mirroring, no zoom, no changes of pose, no text, no extra symbols or accessories. Keep the expression soft and cute. Expression: A sweet little pout with puffed rosy cheeks (ぷくーっ). Two smooth round pink blush patches, an extremely tiny pursed closed pouty short pointed lip shape in the center of the face, round OPEN magenta eyes looking just slightly sideways, delicate relaxed almost level curved eyebrows. The cheeks should look full through soft color alone. NO cheek crease, no wrinkle or contour stroke beside her mouth, NO extra cheek lines, no furrowed or angry brows. Maintain original jawline."
+      },
+      "registrationXYdXdY": [
+        [
+          70,
+          92,
+          -0.25,
+          0.75
+        ],
+        [
+          75,
+          56,
+          0,
+          0
+        ],
+        [
+          137,
+          65,
+          0,
+          0.25
+        ],
+        [
+          164,
+          82,
+          0,
+          0
+        ],
+        [
+          159,
+          148,
+          -0.75,
+          1.25
+        ],
+        [
+          205,
+          112,
+          -2.5,
+          4.75
+        ],
+        [
+          184,
+          167,
+          -0.75,
+          0.5
+        ],
+        [
+          239,
+          113,
+          0.75,
+          0
+        ],
+        [
+          254,
+          151,
+          0.75,
+          -0.25
+        ],
+        [
+          51,
+          165,
+          0,
+          0
+        ],
+        [
+          76,
+          183,
+          -1,
+          0
+        ],
+        [
+          82,
+          221,
+          -0.25,
+          1.25
+        ],
+        [
+          120,
+          244,
+          0.5,
+          1.25
+        ],
+        [
+          157,
+          246,
+          0.25,
+          0
+        ],
+        [
+          202,
+          225,
+          -0.25,
+          0.75
+        ],
+        [
+          228,
+          197,
+          1.25,
+          0.25
+        ]
+      ],
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/webp/standing_hd/tsukasa_pout.webp",
+        "bytes": 65134,
+        "sha256": "078450c0e0087b658726f3296e0a8e5f982a28da1cbd7d2442a7f0c9f4df9f87",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      }
+    },
+    {
+      "order": 18,
+      "id": "squeeze",
+      "label": "しょんぼり",
+      "revised": true,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing_hd/tsukasa_squeeze.png",
+        "bytes": 355884,
+        "sha256": "a343cd46332795e3586a333cca20092143248ba298c3e71bc90fd59f470adb5d",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9827,
+          "changedBox": [
+            282,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9722,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing/tsukasa_squeeze.png",
+        "bytes": 8769,
+        "sha256": "765e088f8eeac3cd9745282df451b9156371b94f9435d81915ecedcba1621dd6",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 607,
+          "changedBox": [
+            94,
+            49,
+            134,
+            86
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 447,
+          "changedBox": [
+            94,
+            49,
+            133,
+            86
+          ],
+          "outside": 0
+        }
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/original/squeeze.png",
+        "bytes": 2266090,
+        "sha256": "125dfe56de0c51ad2023c9bc662d06d8f504479da5cf8b0c8f6fc23dc3f06cea",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "input": [
+        "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png"
+      ],
+      "generation": {
+        "file": "exec-e2947b5c-f209-4f20-a84c-36d667b1d15f.png",
+        "prompt": "Use case: precise-object-edit. Edit this one intentional square close-up crop of our ORIGINAL Japanese game character Tsukasa for an expression sprite. Input 1 is the exact 300x300 edit target from our key art. Lock it like an animation cel. Change ONLY facial expression lines inside the face (eyes, brows, mouth, blush). Output one square illustration registered to the input.\nPreserve the IDENTICAL tight crop, head angle (viewer left eye higher, right eye lower), placement and scale of all features, bangs between eyes, pink hair, red flower and crossed hairpins on viewer right, fair pale skin, nose, chin, outline, hand, choker, delicate thin line art, pink-magenta eye color and cel shading. Preserve transparent exterior. No mirroring, no zoom, no changes of pose, no text, no extra symbols or accessories. Keep the expression soft and cute. Expression: Dejected adorable \"awww...\" a little crestfallen. Both eyes tightly shut into two LONG horizontal bold bent chevron strokes like ＞＜. Very important: the inner pointed corners of the two squeezed eyes come VERY CLOSE to each other near the nose bridge, small gap only, both strokes are long across the width of each eye; follow head tilt. Soft delicate sad worried brows raised in the middle. A very small trembling squiggly downturned mouth, blush. No irises, no extra stress marks or tears. Cute not intense."
+      },
+      "registrationXYdXdY": [
+        [
+          70,
+          92,
+          0,
+          -0.5
+        ],
+        [
+          75,
+          56,
+          0,
+          0
+        ],
+        [
+          137,
+          65,
+          0,
+          1
+        ],
+        [
+          164,
+          82,
+          0.25,
+          0.5
+        ],
+        [
+          159,
+          148,
+          0,
+          -2.5
+        ],
+        [
+          205,
+          112,
+          0.5,
+          0.5
+        ],
+        [
+          184,
+          167,
+          -4.5,
+          -1
+        ],
+        [
+          239,
+          113,
+          -0.25,
+          0
+        ],
+        [
+          254,
+          151,
+          1,
+          -0.25
+        ],
+        [
+          51,
+          165,
+          0,
+          -0.25
+        ],
+        [
+          76,
+          183,
+          1,
+          1.75
+        ],
+        [
+          82,
+          221,
+          0.5,
+          0.75
+        ],
+        [
+          120,
+          244,
+          0.75,
+          1
+        ],
+        [
+          157,
+          246,
+          -0.25,
+          0.75
+        ],
+        [
+          202,
+          225,
+          -1.75,
+          1.25
+        ],
+        [
+          228,
+          197,
+          -1,
+          4.25
+        ]
+      ],
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/webp/standing_hd/tsukasa_squeeze.webp",
+        "bytes": 65086,
+        "sha256": "3fd83e6493c277762216aee548df05b3cb67cee88761a0e94dbfe1a056ea1147",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      }
+    },
+    {
+      "order": 19,
+      "id": "blush",
+      "label": "照れ",
+      "revised": false,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing_hd/tsukasa_blush.png",
+        "bytes": 396387,
+        "sha256": "d9d1b35176b617204b665271f61655802aac9bd81cc22355f1f051cd31f056a6",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9957,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing/tsukasa_blush.png",
+        "bytes": 9239,
+        "sha256": "50bbbc43dd4aa43db9ebbad2de268187e62d0f184e651977d97fd797ef60f94a",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 694,
+          "changedBox": [
+            96,
+            49,
+            134,
+            85
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      }
+    },
+    {
+      "order": 20,
+      "id": "sad",
+      "label": "悲しみ",
+      "revised": false,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing_hd/tsukasa_sad.png",
+        "bytes": 394115,
+        "sha256": "a0247c087ef0dcc9b37c606cac44f9a783372fb9045c77d790dbd0eb4cf44567",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9943,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing/tsukasa_sad.png",
+        "bytes": 9219,
+        "sha256": "4e28b903c86fbe31af53861d0b1ccc876df0394f4c9f57a23b65bb8931b86bf9",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 561,
+          "changedBox": [
+            96,
+            49,
+            134,
+            85
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      }
+    },
+    {
+      "order": 21,
+      "id": "crying",
+      "label": "泣き顔",
+      "revised": true,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing_hd/tsukasa_crying.png",
+        "bytes": 358725,
+        "sha256": "af0bc9647897db71497217739b941ca0315e49e52001b7fc2756b4571d57b622",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9833,
+          "changedBox": [
+            282,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9833,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing/tsukasa_crying.png",
+        "bytes": 8843,
+        "sha256": "0498614ab2c59508d9f393c4771a99d6ca14da751e088285c33c4cd3bc1b3322",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 523,
+          "changedBox": [
+            94,
+            49,
+            134,
+            86
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 659,
+          "changedBox": [
+            94,
+            49,
+            134,
+            86
+          ],
+          "outside": 0
+        }
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/original/crying.png",
+        "bytes": 2366817,
+        "sha256": "f06b058e2f82f3551f73cb1022d6d49cf2dff5519e4f644c9456586daa0acfda",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "input": [
+        "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png"
+      ],
+      "generation": {
+        "file": "exec-bb90bf2e-12c1-432a-a96a-8d537b3e91f3.png",
+        "prompt": "Use case: precise-object-edit. Edit this one intentional square close-up crop of our ORIGINAL Japanese game character Tsukasa for an expression sprite. Input 1 is the exact 300x300 edit target from our key art. Lock it like an animation cel. Change ONLY facial expression lines inside the face (eyes, brows, mouth, blush). Output one square illustration registered to the input.\nPreserve the IDENTICAL tight crop, head angle (viewer left eye higher, right eye lower), placement and scale of all features, bangs between eyes, pink hair, red flower and crossed hairpins on viewer right, fair pale skin, nose, chin, outline, hand, choker, delicate thin line art, pink-magenta eye color and cel shading. Preserve transparent exterior. No mirroring, no zoom, no changes of pose, no text, no extra symbols or accessories. Keep the expression soft and cute. Expression: Silently sniffling, holding back tears, soft quiet little sob (しくしく). Both big OPEN soft magenta eyes glistening, wet tear beads pooled visibly on lower lids and ONE tiny teardrop on a cheek. Delicately raised inner brows, slight pink blush and a tiny CLOSED trembling wavy sad mouth. Very gentle, cute vulnerable look. No streams of tears, no waterfalls, no open mouth, absolutely no wailing or drama."
+      },
+      "registrationXYdXdY": [
+        [
+          70,
+          92,
+          0,
+          -0.5
+        ],
+        [
+          75,
+          56,
+          0,
+          0
+        ],
+        [
+          137,
+          65,
+          0,
+          0
+        ],
+        [
+          164,
+          82,
+          0.25,
+          -0.75
+        ],
+        [
+          159,
+          148,
+          0.25,
+          0.75
+        ],
+        [
+          205,
+          112,
+          1.75,
+          0.5
+        ],
+        [
+          184,
+          167,
+          -0.25,
+          0.5
+        ],
+        [
+          239,
+          113,
+          0.25,
+          0
+        ],
+        [
+          254,
+          151,
+          0.25,
+          0
+        ],
+        [
+          51,
+          165,
+          -0.25,
+          0
+        ],
+        [
+          76,
+          183,
+          0,
+          0.75
+        ],
+        [
+          82,
+          221,
+          0,
+          0.25
+        ],
+        [
+          120,
+          244,
+          0.75,
+          0.75
+        ],
+        [
+          157,
+          246,
+          0.25,
+          0
+        ],
+        [
+          202,
+          225,
+          -0.25,
+          0.5
+        ],
+        [
+          228,
+          197,
+          0.5,
+          0.25
+        ]
+      ],
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/webp/standing_hd/tsukasa_crying.webp",
+        "bytes": 65242,
+        "sha256": "bb21ea8d7e45d4104a13fecb8d40272df14c6832310ecb2fd4db03f994ed108b",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      }
+    },
+    {
+      "order": 22,
+      "id": "sleepy",
+      "label": "眠そう",
+      "revised": true,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing_hd/tsukasa_sleepy.png",
+        "bytes": 357961,
+        "sha256": "bbe813d9e4ebe246ea621f8b85ea9bc4a11d556fa74ed685edd324064fc6afa7",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9823,
+          "changedBox": [
+            282,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9762,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/standing/tsukasa_sleepy.png",
+        "bytes": 8807,
+        "sha256": "3a4a17e283dd9fbec1eb7f04d0192e4ff753afd2b6e9379de918e86851f8be1b",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 549,
+          "changedBox": [
+            94,
+            49,
+            134,
+            86
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0,
+        "vsPrevious": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 514,
+          "changedBox": [
+            94,
+            49,
+            134,
+            86
+          ],
+          "outside": 0
+        }
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/original/sleepy.png",
+        "bytes": 2288354,
+        "sha256": "9e27f2e7556d7ee9baaec71f89b0870ecca26c1d90e67398842b47c465c6187b",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "input": [
+        "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png"
+      ],
+      "generation": {
+        "file": "exec-231991da-1faf-41db-a351-d3bc96ee710e.png",
+        "prompt": "Use case: precise-object-edit. Edit this one intentional square close-up crop of our ORIGINAL Japanese game character Tsukasa for an expression sprite. Input 1 is the exact 300x300 edit target from our key art. Lock it like an animation cel. Change ONLY facial expression lines inside the face (eyes, brows, mouth, blush). Output one square illustration registered to the input.\nPreserve the IDENTICAL tight crop, head angle (viewer left eye higher, right eye lower), placement and scale of all features, bangs between eyes, pink hair, red flower and crossed hairpins on viewer right, fair pale skin, nose, chin, outline, hand, choker, delicate thin line art, pink-magenta eye color and cel shading. Preserve transparent exterior. No mirroring, no zoom, no changes of pose, no text, no extra symbols or accessories. Keep the expression soft and cute. Expression: Cutely drowsy but still awake, a tiny yawn. BOTH eyes are MOSTLY OPEN, 75 percent open, plenty of bright pink iris visible, just gently heavier relaxed upper lids than the alert reference and a soft unfocused gaze. Rounded, thin relaxed brows. Tiny slightly open, rounded yawning mouth and rosy cheeks. Not narrow slits, not half-closed eyes, no sleepy symbols or props."
+      },
+      "registrationXYdXdY": [
+        [
+          70,
+          92,
+          -0.25,
+          -0.5
+        ],
+        [
+          75,
+          56,
+          0,
+          0
+        ],
+        [
+          137,
+          65,
+          -0.5,
+          1.25
+        ],
+        [
+          164,
+          82,
+          1,
+          -2.25
+        ],
+        [
+          159,
+          148,
+          0,
+          2
+        ],
+        [
+          205,
+          112,
+          0.75,
+          4.5
+        ],
+        [
+          184,
+          167,
+          -1.5,
+          0
+        ],
+        [
+          239,
+          113,
+          0.25,
+          0.25
+        ],
+        [
+          254,
+          151,
+          0.75,
+          0
+        ],
+        [
+          51,
+          165,
+          0,
+          0.25
+        ],
+        [
+          76,
+          183,
+          0.75,
+          0.75
+        ],
+        [
+          82,
+          221,
+          0.25,
+          0.75
+        ],
+        [
+          120,
+          244,
+          -0.5,
+          0.5
+        ],
+        [
+          157,
+          246,
+          1.75,
+          0
+        ],
+        [
+          202,
+          225,
+          -1.75,
+          0.75
+        ],
+        [
+          228,
+          197,
+          0.5,
+          0.75
+        ]
+      ],
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-tsukasa-expressions2/webp/standing_hd/tsukasa_sleepy.webp",
+        "bytes": 65098,
+        "sha256": "d33b9394c017db86664a79318ede15c746861e56782ce89f30b81257e0ca9e42",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      }
+    },
+    {
+      "order": 23,
+      "id": "calm",
+      "label": "穏やかな閉眼",
+      "revised": false,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing_hd/tsukasa_calm.png",
+        "bytes": 392002,
+        "sha256": "6fcba3f6f1bd65b436ec4a43abe33637df9c2e3c0806e2dfa97bb2b1fc2197b6",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9939,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing/tsukasa_calm.png",
+        "bytes": 9150,
+        "sha256": "1e8c4f49751d0cbed6ad8156cf67271007b741cd4d3921fde68e45dc1c5fc9a0",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 554,
+          "changedBox": [
+            96,
+            49,
+            134,
+            85
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      }
+    },
+    {
+      "order": 24,
+      "id": "relieved",
+      "label": "安堵",
+      "revised": false,
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing_hd/tsukasa_relieved.png",
+        "bytes": 392941,
+        "sha256": "1d84020fba7786c7ebb59c90825f77a03d962c697c5f5feea2f4b4a24afc26a4",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            60,
+            54,
+            539,
+            863
+          ],
+          "alpha1": [
+            60,
+            54,
+            540,
+            863
+          ],
+          "differences": 9948,
+          "changedBox": [
+            281,
+            148,
+            403,
+            261
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-15-tsukasa-expressions/standing/tsukasa_relieved.png",
+        "bytes": 9146,
+        "sha256": "7299b22fb22b9f18304e3f9b35fd6c2cb460e0da51c50fa6ac21b205e8c37fcb",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "alpha1": [
+            20,
+            18,
+            179,
+            287
+          ],
+          "differences": 548,
+          "changedBox": [
+            96,
+            49,
+            134,
+            85
+          ],
+          "outside": 0
+        },
+        "outsideVsNormal": 0
+      }
+    }
+  ],
+  "review": [
+    {
+      "file": "docs/agent-log/2026-12-16-tsukasa-expressions2/tsukasa-before-after.png",
+      "bytes": 3320346,
+      "sha256": "8a89e087b6ecffb6556ae0ffbd6c5fbbd1093bb1f72659a129350c211d098f93",
+      "size": [
+        912,
+        4096
+      ],
+      "type": 6
+    },
+    {
+      "file": "docs/agent-log/2026-12-16-tsukasa-expressions2/tsukasa-expressions.png",
+      "bytes": 2730758,
+      "sha256": "96e8a4d5333d0dcc92874c39592306fe36232e9bf698945660c41162adaef11e",
+      "size": [
+        1152,
+        3840
+      ],
+      "type": 6
+    },
+    {
+      "file": "docs/agent-log/2026-12-16-tsukasa-expressions2/tsukasa-switch.gif",
+      "bytes": 979271,
+      "sha256": "7f7abf3c9d367d135ba1d1414e7f8d552db830dfc7e22d4a10e3ede1cefa9e32",
+      "size": [
+        1080,
+        936
+      ]
+    }
+  ],
+  "gif": {
+    "frames": 24,
+    "delaysInHundredths": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "decodedOutsideFaceVsNormal": [
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      }
+    ]
+  },
+  "byteCounts": {
+    "liveHDCount": 6,
+    "liveHD": 394772,
+    "liveDotCount": 7,
+    "liveDot": 87448,
+    "live": 482220,
+    "old11": {
+      "hdPNG": 4340122,
+      "dotPNG": 101580,
+      "hdWebP": 716022,
+      "asPng": 4441702,
+      "asWebPAndDot": 817602
+    },
+    "new11": {
+      "hdPNG": 3931638,
+      "dotPNG": 96918,
+      "hdWebP": 716694,
+      "asPng": 4028556,
+      "asWebPAndDot": 813612
+    },
+    "old24": {
+      "hdPNG": 9467830,
+      "dotPNG": 221503,
+      "hdWebP": 1562836,
+      "asPng": 9689333,
+      "asWebPAndDot": 1784339
+    },
+    "new24": {
+      "hdPNG": 9059346,
+      "dotPNG": 216841,
+      "hdWebP": 1563508,
+      "asPng": 9276187,
+      "asWebPAndDot": 1780349
+    },
+    "prototypeDeploymentDelta": 0,
+    "originals": 25181238,
+    "reviews": 7030375,
+    "delta11": -3990,
+    "delta24vsLive": 1298129
+  }
+}
