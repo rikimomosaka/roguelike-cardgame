@@ -23,7 +23,7 @@
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 9
+            "amount": 11
           },
           {
             "action": "attack",

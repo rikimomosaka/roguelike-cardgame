@@ -25,13 +25,13 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 9
+            "amount": 12
           },
           {
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 9,
+            "amount": 6,
             "maxComboMin": 4
           }
         ],
@@ -40,13 +40,13 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 13
+            "amount": 15
           },
           {
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 13,
+            "amount": 8,
             "maxComboMin": 4
           }
         ],

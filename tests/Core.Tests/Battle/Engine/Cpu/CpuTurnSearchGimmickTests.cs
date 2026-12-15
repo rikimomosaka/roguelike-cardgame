@@ -233,7 +233,7 @@ public class CpuTurnSearchGimmickTests
         Assert.Contains(FinishingSlash, played);
         Assert.Contains(HazyAfterglow, played);
         Assert.True(HeroSeat(result.State).MaxComboThisTurn >= 4);
-        // 抜き打ち 2 + 攻撃の基本 5 + 袈裟斬り 13 + 決着斬り 9×2 = 38。残光でもう一度 = 76。
+        // 抜き打ち 2 + 攻撃の基本 5 + 袈裟斬り 13 + 決着斬り (12 + 6) = 38。残光でもう一度 = 76。
         Assert.True(
             end.Enemies[0].CurrentHp <= 200 - 76,
             $"enemy hp {end.Enemies[0].CurrentHp}; played [{string.Join(", ", played)}]");
@@ -401,7 +401,7 @@ public class CpuTurnSearchGimmickTests
     public void Recovers_the_card_it_can_use_best_from_the_discard_pile()
     {
         // 再構成（捨札から 1 枚を選んで手札へ）。残りエナジー 3 で一番効くのは袈裟斬り（13）。
-        // 決着斬り（3 コスト・乗勢なしでは 9）でも、候補の先頭の防御の基本でもない。
+        // 決着斬り（3 コスト・乗勢なしでは 12）でも、候補の先頭の防御の基本でもない。
         string[] hand = { Reconstruction };
         var state = NewCharacterBattle(
             Game, Sera, hand, discardPile: new[] { Defense, Kesa, FinishingSlash, Quickdraw },

@@ -29,25 +29,40 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 /// </summary>
 public sealed class StrikerBattleSimulationTests
 {
+    private static readonly string[] OverrideRoots = ResolveOverrideRoots();
     private static readonly DataCatalog Catalog = LoadSimulationCatalog();
     private static readonly string[] Strikers = SimulationCharacters();
 
     /// <summary>
-    /// 環境変数 RCG_SIM_OVERRIDES があれば、そのフォルダーの上書き（cards/*.json・characters/*.json。
-    /// 形は data-local/dev-overrides と同じ）を組込データに重ねて戦わせる（組込データは書き換えない）。
-    /// 「;」で区切って並べると、後ろのフォルダーが勝つ。使い道は 2 つ:
-    /// 管理画面で保存した正式な変更（data-local/dev-overrides）を入れて測る・数値の案を、決める前に比べる。
-    /// 例: RCG_SIM_OVERRIDES=C:/repo/data-local/dev-overrides;C:/tmp/variant-a
+    /// 既定は管理画面の正式な上書き。フォルダーのない環境と RCG_SIM_OVERRIDES=none は組込のみ。
+    /// フォルダーを明示した場合は従来どおり指定分だけを順に重ね、後の指定を優先する。
     /// </summary>
+    private static string[] ResolveOverrideRoots()
+    {
+        string? configured = Environment.GetEnvironmentVariable("RCG_SIM_OVERRIDES")?.Trim();
+        if (string.Equals(configured, "none", StringComparison.OrdinalIgnoreCase)) return [];
+        if (!string.IsNullOrEmpty(configured))
+            return configured.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        // dotnet test の実行ディレクトリがプロジェクト直下とは限らない。
+        foreach (string start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
+        {
+            for (var dir = new DirectoryInfo(start); dir is not null; dir = dir.Parent)
+            {
+                if (!File.Exists(Path.Combine(dir.FullName, "RoguelikeCardGame.slnx"))) continue;
+                string path = Path.Combine(dir.FullName, "data-local", "dev-overrides");
+                return Directory.Exists(path) ? [path] : [];
+            }
+        }
+        return [];
+    }
+
     private static DataCatalog LoadSimulationCatalog()
     {
-        string[] roots = (Environment.GetEnvironmentVariable("RCG_SIM_OVERRIDES") ?? "")
-            .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (roots.Length == 0) return EmbeddedDataLoader.LoadCatalog();
-
+        if (OverrideRoots.Length == 0) return EmbeddedDataLoader.LoadCatalog();
         var cards = new Dictionary<string, string>(StringComparer.Ordinal);
         var characters = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (string root in roots)
+        foreach (string root in OverrideRoots)
         {
             if (!Directory.Exists(root))
                 throw new InvalidOperationException($"RCG_SIM_OVERRIDES: フォルダー '{root}' がありません。");
@@ -153,7 +168,7 @@ public sealed class StrikerBattleSimulationTests
         text.AppendLine($"cpu={CpuMode}; battles={battles}; elapsed={elapsed.TotalSeconds:0.0}s; " +
             $"weights={Environment.GetEnvironmentVariable("RCG_SIM_WEIGHTS") ?? "default"}; " +
             $"limits={Environment.GetEnvironmentVariable("RCG_SIM_LIMITS") ?? "default"}; " +
-            $"overrides={Environment.GetEnvironmentVariable("RCG_SIM_OVERRIDES") ?? "none"}; " +
+            $"overrides={(OverrideRoots.Length == 0 ? "none" : string.Join(";", OverrideRoots))}; " +
             $"characters={string.Join(",", Strikers)}");
         text.AppendLine($"ally: plans={statistics.AllyPlans}; nodes={statistics.AllyNodes}; " +
             $"nodes/plan={(statistics.AllyPlans == 0 ? 0 : (double)statistics.AllyNodes / statistics.AllyPlans):0.0}");

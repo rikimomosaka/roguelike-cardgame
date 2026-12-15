@@ -142,12 +142,11 @@ describe('cardValue（カードの査定。監査ツールと管理画面が同�
     expect(value.extras).toEqual([])
   })
 
-  it('prices the sacrifice and exhaust keywords at -1 each', () => {
-    expect(pointsOf({ keywords: ['sacrifice'] }).parts.map(formatPart)).toEqual(['代償1 (-1)'])
+  it('prices each sacrifice at -2 and keeps exhaust at -1', () => {
+    expect(pointsOf({ keywords: ['sacrifice'] }).parts.map(formatPart)).toEqual(['代償1 (-2)'])
     expect(pointsOf({ keywords: ['exhaust'] }).parts.map(formatPart)).toEqual(['喪失 (-1)'])
-    // 代償 N は −1×N（代償ではない「ランダムに複数枚除外」の効果は 1 枚あたり 0 点のまま）。
-    expect(pointsOf({ keywords: ['sacrifice', 'sacrifice'] }).parts.map(formatPart)).toEqual(['代償2 (-2)'])
-    expect(pointsOf({ keywords: ['sacrifice', 'sacrifice', 'sacrifice'] }).parts.map(formatPart)).toEqual(['代償3 (-3)'])
+    expect(pointsOf({ keywords: ['sacrifice', 'sacrifice'] }).parts.map(formatPart)).toEqual(['代償2 (-4)'])
+    expect(pointsOf({ keywords: ['sacrifice', 'sacrifice', 'sacrifice'] }).parts.map(formatPart)).toEqual(['代償3 (-6)'])
   })
 
   it('keeps discarding a pure cost: random -1 per card, chosen -0.5 per card', () => {

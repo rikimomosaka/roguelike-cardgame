@@ -6,7 +6,7 @@ using Xunit;
 namespace RoguelikeCardGame.Core.Tests.Data;
 
 /// <summary>
-/// 終撃つき・除外の数で伸びるフィニッシュ札の火力（2026-12-13 に上げた）。
+/// 終撃つき・除外の数で伸びるフィニッシュ札の火力。
 /// 終撃は査定で 0 点のままなので、カードごとの火力で予算に近づける（docs/current-card-value-baseline.md）。
 /// </summary>
 public class FinisherCardPowerTests
@@ -15,17 +15,17 @@ public class FinisherCardPowerTests
 
     [Theory]
     // カード, 強化, 書いてある数のアタック（並び順）
-    [InlineData("striker_basic_finishing_slash", false, new[] { 9, 9 })]    // 決着斬り（前は 7・乗勢 4 で 7）
-    [InlineData("striker_basic_finishing_slash", true, new[] { 13, 13 })]   // （前は 10・10）
+    [InlineData("striker_basic_finishing_slash", false, new[] { 12, 6 })]   // 決着斬り（乗勢 4 で追撃）
+    [InlineData("striker_basic_finishing_slash", true, new[] { 15, 8 })]
     [InlineData("striker_basic_twin_palm", false, new[] { 8, 8 })]          // 双掌打（前は 6×2）
     [InlineData("striker_basic_twin_palm", true, new[] { 11, 11 })]         // （前は 8×2）
-    [InlineData("striker_sera_ext_blade_gale", false, new[] { 10 })]        // 刃風（前は全体 7）
+    [InlineData("striker_sera_ext_blade_gale", false, new[] { 11 })]        // 刃風
     [InlineData("striker_sera_ext_blade_gale", true, new[] { 14 })]         // （前は 10）
     [InlineData("striker_basic_beheading", false, new[] { 12 })]            // 断頭（前は 10）
     [InlineData("striker_basic_beheading", true, new[] { 16 })]             // （前は 13）
     [InlineData("striker_cain_condemnation", false, new[] { 24 })]          // 断罪（前は 20）
     [InlineData("striker_cain_condemnation", true, new[] { 31 })]           // （前は 26）
-    [InlineData("striker_cain_ext_funeral_march", false, new[] { 9 })]      // 葬送（前は全体 6）
+    [InlineData("striker_cain_ext_funeral_march", false, new[] { 11 })]     // 葬送
     [InlineData("striker_cain_ext_funeral_march", true, new[] { 14 })]      // （前は 9）
     public void Fixed_attack_amounts(string cardId, bool upgraded, int[] expected)
     {

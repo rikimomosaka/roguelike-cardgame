@@ -109,7 +109,7 @@ const POINTS = {
   phase: { calm: 1, motion: 2 } as Record<string, number>, invertPhase: 0,
   heal: 1,                       // HP 1 あたり
   curseToHand: 1, curseToPile: -2,
-  sacrifice: -1,                 // 代償 1 つ（キーワードを N 個並べると代償 N = −1×N）
+  sacrifice: -2,                 // 代償 N は −2×N。カースがないときに次の手を失うリスクを反映。
   // 除外はデッキを薄くする得がある（選べるなら得、全部は枚数によらず決まった点）。捨てるのは純粋な損。
   exhaustChosen: 1, exhaustAll: 2, discardRandom: -1, discardChosen: -0.5,
   engrave: 3, effectEngraveRate: 0.7,
@@ -119,7 +119,7 @@ const POINTS = {
 const drawPoints = (count: number): number =>
   count <= 0 ? 0 : count === 1 ? 3 : count === 2 ? 7 : 12 + 5 * (count - 3)
 /**
- * 代償ではない「手札をランダムに除外」の効果: 1 枚は大事なカードを失うおそれの分だけ −1（代償 1 と同じ）、
+ * 代償ではない「手札をランダムに除外」の効果: 1 枚は大事なカードを失うおそれの分だけ −1、
  * 2 枚以上はデッキが薄くなる得と打ち消し合うと見て、1 枚あたり 0。
  */
 const randomExhaustPoints = (count: number): number => (count === 1 ? -1 : 0)

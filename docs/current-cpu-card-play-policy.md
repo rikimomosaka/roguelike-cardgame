@@ -304,9 +304,11 @@ CPU がカードを使う場面は、全部同じ探索を使う。キャラご�
 - カード寄与の表（報酬カードを 1 種ずつ、初期デッキに 2 枚足した時の差）: `RCG_SIM_CARDS_OUT=<書き出し先.md>` を付ける
   （ボス以外の最初の層 × 40 回。10.8 万戦で 70 分ほど。`RCG_SIM_CARDS_ONLY=id,id` でそのカードだけ、`RCG_SIM_CARDS_UPGRADED=1` で強化済みを足す）。
 - `RCG_SIM_RUNS=<回数>` で、1 つの戦闘を流す回数を変える（既定 200）。表の隣に、探索の計測（`.stats.txt`）も書く。
-- `RCG_SIM_OVERRIDES=<フォルダー>;<フォルダー>…` で、上書きのデータ（`cards/*.json`・`characters/*.json`。ゲームデータ管理画面の上書きと同じ形）を、書いた順に重ねて読む（2026-12-13〜）。
-  付けなければ組込データだけ（管理画面で保存した正式な上書きは入らない）。正式な上書き込みで測る時は `data-local/dev-overrides` を、
-  数値の案を試す時は、その後ろに案のフォルダーを書く（データは書き換えない）。`RCG_SIM_CHARACTERS=<id>,<id>` で測るキャラを絞る。
+- 2026-12-16 から、`RCG_SIM_OVERRIDES` が未指定または空のときは、組込データに正式な `data-local/dev-overrides` の `cards/*.json` と `characters/*.json` を重ねる。
+  フォルダーがない場合は組込データだけを使う。従来の組込のみの計測に戻すには `RCG_SIM_OVERRIDES=none` を指定する。
+  フォルダーを指定すると、その一覧だけを左から順に読み、同じ ID では後の指定を優先する。明示したフォルダーの欠落はエラーになる。
+  正式な上書きの上に案を重ねる例は `RCG_SIM_OVERRIDES=C:/repo/data-local/dev-overrides;C:/tmp/variant-a`。実際に使ったフォルダーは `.stats.txt` の `overrides` 欄に残る。
+  `RCG_SIM_CHARACTERS=<id>,<id>` で測るキャラを絞る。
   使い方の例は [agent-log/2026-12-13-claude-balance-prep-report.md](agent-log/2026-12-13-claude-balance-prep-report.md)。
 - `RCG_SIM_WEIGHTS=<項目名>=<値>,…` で、評価の重み（`CpuEvaluationWeights`）をその回だけ差し替える（§5.3 の比較用。本番の値は変わらない）。
 - `RCG_SIM_LIMITS=<項目名>=<値>,…` で、探索の上限（`CpuSearchLimits`）をその回だけ差し替える
