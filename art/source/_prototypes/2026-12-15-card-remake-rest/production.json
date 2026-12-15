@@ -1,0 +1,2895 @@
+{
+  "date": "2026-12-15",
+  "base": "e04ed58ab234e984e0710f4506e16cc4c99914e8",
+  "preview": "未強化状態の静的再構成。左が現行、右が試作。reference=true は現行維持。",
+  "references": [
+    {
+      "file": "art/source/standing_hd/default.png",
+      "width": 600,
+      "height": 870,
+      "bytes": 512289,
+      "sha256": "ba104c948bc15bda464035a0de2c1dff08e248abbd0bc461dee959a8c8872d2a"
+    },
+    {
+      "file": "src/Client/public/assets/actors/heroes/default/stand.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 2092,
+      "sha256": "910fc14609d962b33fe387722a15824f403daf5604bfa16eba171ed2530d2c56"
+    }
+  ],
+  "previews": [
+    {
+      "file": "docs/agent-log/2026-12-15-card-remake-rest/shared-sera.png",
+      "width": 1048,
+      "height": 9944,
+      "bytes": 690598,
+      "sha256": "09d463bb9b8d77813b7eeba818491e619a9d1ac08d49f8e3150ff7d5f264800f"
+    },
+    {
+      "file": "docs/agent-log/2026-12-15-card-remake-rest/shared-shion-cain.png",
+      "width": 1048,
+      "height": 12368,
+      "bytes": 868412,
+      "sha256": "ebbd5f66c466ad7a9bb8479df927200c0144c5cb5b605b82b33f2ea57426b397"
+    },
+    {
+      "file": "docs/agent-log/2026-12-15-card-remake-rest/striker.png",
+      "width": 1048,
+      "height": 14792,
+      "bytes": 1060190,
+      "sha256": "9f888570aebae9d5f048aa43fd0f5bf6cbe0e73883d0f2951285b58809d2c570"
+    },
+    {
+      "file": "docs/agent-log/2026-12-15-card-remake-rest/universal-attack.png",
+      "width": 1048,
+      "height": 7520,
+      "bytes": 522075,
+      "sha256": "d2910a2a51cd3469c96895ebae247c0fb7e6fd41cc196e306c1ed25cfd337d6a"
+    },
+    {
+      "file": "docs/agent-log/2026-12-15-card-remake-rest/universal-skill.png",
+      "width": 1048,
+      "height": 12368,
+      "bytes": 903407,
+      "sha256": "9b0dfd499f8205a7349d3732345a10e3b71f3d4e37ba0fb95c632192de9b64c8"
+    },
+    {
+      "file": "docs/agent-log/2026-12-15-card-remake-rest/common.png",
+      "width": 1048,
+      "height": 9944,
+      "bytes": 687953,
+      "sha256": "c1f9e7e995708f3c578b4327b431035dbe4885cdca1d18efab4ca2e8d4b06e7b"
+    },
+    {
+      "file": "docs/agent-log/2026-12-15-card-remake-rest/curse.png",
+      "width": 1048,
+      "height": 9944,
+      "bytes": 775022,
+      "sha256": "37f2ff76c4c147c5668e7b9f647ea785661b6bf1efed91a9d35a9dbb9eb5fc25"
+    },
+    {
+      "file": "docs/agent-log/2026-12-15-card-remake-rest/legend.png",
+      "width": 1048,
+      "height": 8248,
+      "bytes": 674624,
+      "sha256": "315a2f258b3057092b244cb74a44c4e636579362e79e044b47653b2c0711977a"
+    }
+  ],
+  "cards": [
+    {
+      "id": "striker_sera_ext_afterglow_flash",
+      "name": "残光閃",
+      "code": "S1KCA01",
+      "file": "striker_sera_ext_afterglow_flash.png",
+      "reference": false,
+      "composition": "竹林を真横に貫く赤い一閃と、少し遅れて走る白い残光。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 93,
+        "left": 3,
+        "top": 7,
+        "strength": 0.85
+      },
+      "position": 1,
+      "classification": "共有",
+      "owner": "セラ由来",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/shared-sera.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_sera_ext_afterglow_flash.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5222,
+        "sha256": "41a8d4558c611e31a61b2f598e97d979509f895f23ab078e10f290a2f963aff1"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_sera_ext_afterglow_flash.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1638918,
+        "sha256": "46cbef0ef8a18c535d72409cfecdf0d6a97c779b89a5e6a40deb6b9b73bcc208"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_sera_ext_afterglow_flash.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3346,
+        "sha256": "51455d255aa1377dc99e20a5d5fb01ac2b4b0d8e54f624c7e907ae17551a3251"
+      },
+      "deltaBytes": -1876
+    },
+    {
+      "id": "striker_sera_ext_scabbard_ring",
+      "name": "鞘鳴り",
+      "code": "S1KCS01",
+      "file": "striker_sera_ext_scabbard_ring.png",
+      "reference": false,
+      "composition": "抜きかけた刃と鞘のわずかな隙間から、金色の音の輪が広がる。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 96,
+        "left": 5,
+        "top": 5,
+        "strength": 0.79
+      },
+      "position": 2,
+      "classification": "共有",
+      "owner": "セラ由来",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/shared-sera.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_sera_ext_scabbard_ring.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4892,
+        "sha256": "3963bea1998c92056ef44b45bc6f9e5ff439b50cef99f5ccee894223011d61e8"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_sera_ext_scabbard_ring.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1853187,
+        "sha256": "56bd365340da94342b9c8bf13a8a2bd79f92fe7473786914065803f681eb381b"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_sera_ext_scabbard_ring.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3841,
+        "sha256": "2cb5048f61f7580691adcc1b05a99d8f15db85706dacb34b527a9af4938cb335"
+      },
+      "deltaBytes": -1051
+    },
+    {
+      "id": "striker_sera_ext_afterimage_form",
+      "name": "残像の型",
+      "code": "S1KCS02",
+      "file": "striker_sera_ext_afterimage_form.png",
+      "reference": false,
+      "composition": "朱色の三日月が淡い残像を残しながら、夜桜の庭を守る。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 96,
+        "left": 4,
+        "top": 5,
+        "strength": 0.77
+      },
+      "position": 3,
+      "classification": "共有",
+      "owner": "セラ由来",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/shared-sera.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_sera_ext_afterimage_form.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4300,
+        "sha256": "8faba996fb74bcbf4490ea05ffd9a3f548d75cc683406f9ecb0fc485be48e9e4"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_sera_ext_afterimage_form.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1964107,
+        "sha256": "6281e59dee2512990954571418fdcfe11cc62d5ccdecede9f81f82f761218439"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_sera_ext_afterimage_form.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3893,
+        "sha256": "5640f0e3b78e277e0d2f128d66db8081b9e7243e92dc82c172b3afb9928472a0"
+      },
+      "deltaBytes": -407
+    },
+    {
+      "id": "striker_sera_ext_moonshadow_breath",
+      "name": "月影の呼吸",
+      "code": "S1KRS02",
+      "file": "striker_sera_ext_moonshadow_breath.png",
+      "reference": false,
+      "composition": "水面に映る大きな月を、吐息のような銀の霧が横切る。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 91,
+        "left": 6,
+        "top": 9,
+        "strength": 0.8
+      },
+      "position": 4,
+      "classification": "共有",
+      "owner": "セラ由来",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/shared-sera.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_sera_ext_moonshadow_breath.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3629,
+        "sha256": "d99f3be156b6bbcd10465693ebdc83da7e7d59ab8fc947dc07254e3c8bf25f72"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_sera_ext_moonshadow_breath.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1888829,
+        "sha256": "35a835212d339dcae750240e4d0b25af9888ab41884c10518d8e737c90437a74"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_sera_ext_moonshadow_breath.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3656,
+        "sha256": "f5c45fb1cae6c2e8e5d53dc46842794b21b1b77195911595f8cf58f36556158a"
+      },
+      "deltaBytes": 27
+    },
+    {
+      "id": "striker_sera_ext_sheathing",
+      "name": "納刀",
+      "code": "S1KRS01",
+      "file": "striker_sera_ext_sheathing.png",
+      "reference": false,
+      "composition": "緋色の鞘へ戻る刃の先端で一粒の光が消える。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 89,
+        "left": 10,
+        "top": 1,
+        "strength": 0.8
+      },
+      "position": 5,
+      "classification": "共有",
+      "owner": "セラ由来",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/shared-sera.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_sera_ext_sheathing.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3100,
+        "sha256": "ab6ebb1b0fec668fc95751a24369c1fda365459c9c10e90d0e10af5d4d8f12d2"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_sera_ext_sheathing.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1694284,
+        "sha256": "639a8833169d6a99f1b040a01dd31d5a3f0158ff93c36688205d3ec49d89e7df"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_sera_ext_sheathing.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3563,
+        "sha256": "55d3f702a1c984f64337f3333ddcce63fd64be3fa1090bc6f1531191b5aa862a"
+      },
+      "deltaBytes": 463
+    },
+    {
+      "id": "striker_sera_ext_radiant_flash",
+      "name": "光芒一閃",
+      "code": "S1KEA01",
+      "file": "striker_sera_ext_radiant_flash.png",
+      "reference": false,
+      "composition": "雲間からの陽光と鋭い斬光が重なり、空を斜めに割る。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 100,
+        "left": 2,
+        "top": 3,
+        "strength": 0.84
+      },
+      "position": 6,
+      "classification": "共有",
+      "owner": "セラ由来",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/shared-sera.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_sera_ext_radiant_flash.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3986,
+        "sha256": "3891070958198765ffcac912b2459bcbb5c42934bbf1048549c172c6f55afba8"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_sera_ext_radiant_flash.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1730869,
+        "sha256": "f0b233fa38d07b322afe57fd23428ecff041d8845e8aab4190eec1f5cbbe0b08"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_sera_ext_radiant_flash.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4249,
+        "sha256": "ac7d84a9aab49686ebe8dc02547881948eeffa5bdb3e720f49fc6e607b0053d0"
+      },
+      "deltaBytes": 263
+    },
+    {
+      "id": "striker_epic_battle_breath",
+      "name": "闘気循環",
+      "code": "S1KES01",
+      "file": "striker_epic_battle_breath.png",
+      "reference": false,
+      "composition": "夕陽の下、三筋の気が山門の中央で渦を作る。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 96,
+        "left": 5,
+        "top": 4,
+        "strength": 0.79
+      },
+      "position": 7,
+      "classification": "共有",
+      "owner": "セラ由来",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/shared-sera.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_epic_battle_breath.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5682,
+        "sha256": "c4f0ad3394edae38fe265fbb2ee344b43a137730b35bee388965106459d1c35a"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_epic_battle_breath.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2022456,
+        "sha256": "438bd8645b7ff4a400d632c260fa45d2f258af95842d0f8171d32bd8f98e1403"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_epic_battle_breath.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4435,
+        "sha256": "7f0804b2bfb35ef5a097a081753587c41dc9001b8996c7cba14216629bd6d2b4"
+      },
+      "deltaBytes": -1247
+    },
+    {
+      "id": "striker_sera_ext_afterglow_link",
+      "name": "残光連携",
+      "code": "S1KES02",
+      "file": "striker_sera_ext_afterglow_link.png",
+      "reference": false,
+      "composition": "重なる二つの残光が石橋を包み込んで防壁になる。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 95,
+        "left": 6,
+        "top": 7,
+        "strength": 0.8
+      },
+      "position": 8,
+      "classification": "共有",
+      "owner": "セラ由来",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/shared-sera.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_sera_ext_afterglow_link.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4921,
+        "sha256": "17b81eb9d4411842ada44aca7202930c058d22d9293054fd956c037bc91b9e67"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_sera_ext_afterglow_link.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2031214,
+        "sha256": "9204613806934229cf173c43dd18f9772fb9a679c260d320b458431a154facae"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_sera_ext_afterglow_link.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4325,
+        "sha256": "00f8b5d907bdcbd391e0afce72f12dcf6a712e4598e4e46fbe3d05aef62d2908"
+      },
+      "deltaBytes": -596
+    },
+    {
+      "id": "striker_phase_blazing_step",
+      "name": "烈火の踏み込み",
+      "code": "S2KCA01",
+      "file": "striker_phase_blazing_step.png",
+      "reference": false,
+      "composition": "拳が踏み込んだように石畳がえぐれ、赤い炎が前へ噴く。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 99,
+        "left": 6,
+        "top": 3,
+        "strength": 0.79
+      },
+      "position": 1,
+      "classification": "共有",
+      "owner": "シオン由来",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/shared-shion-cain.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_phase_blazing_step.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5219,
+        "sha256": "1576158351ab1f61d9f1e3543c6a487e2fcce0f303cfabe0959b42dbe0fbfeb1"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_phase_blazing_step.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1817121,
+        "sha256": "506fa84aeecd95ecd77c27d31c084b3c1fd087f2dd7328b13a3b9657f603e534"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_phase_blazing_step.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3751,
+        "sha256": "e59fdc83b66ac0d9b613a94ca98cacf37e61a8b04d35c61027eda1a15e958877"
+      },
+      "deltaBytes": -1468
+    },
+    {
+      "id": "striker_phase_calm_form",
+      "name": "静水の構え",
+      "code": "S2KCS01",
+      "file": "striker_phase_calm_form.png",
+      "reference": false,
+      "composition": "一滴の落下に呼応し、青い波紋が半球状に立ち上がる。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 96,
+        "left": 6,
+        "top": 6,
+        "strength": 0.84
+      },
+      "position": 2,
+      "classification": "共有",
+      "owner": "シオン由来",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/shared-shion-cain.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_phase_calm_form.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3324,
+        "sha256": "6c545264899043648bd184f0052a66c8009fd35f45f67caf4fa596c618faced0"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_phase_calm_form.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1853996,
+        "sha256": "693d4f4b544883f0f474dfa759e0feb3730d53097880c58eff2b499b8ee80226"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_phase_calm_form.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3951,
+        "sha256": "60162bf69299a6d5149a9fcafe2ba0e3d8aa791830dc0db330680e2a09f71147"
+      },
+      "deltaBytes": 627
+    },
+    {
+      "id": "striker_phase_surge",
+      "name": "怒涛",
+      "code": "S2KRA01",
+      "file": "striker_phase_surge.png",
+      "reference": false,
+      "composition": "逆巻く大波が岩に当たり、拳のように迫る。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 96,
+        "left": 3,
+        "top": 5,
+        "strength": 0.76
+      },
+      "position": 3,
+      "classification": "共有",
+      "owner": "シオン由来",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/shared-shion-cain.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_phase_surge.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5925,
+        "sha256": "102b7292fba37483fe91a2fde50d2299c586e3b38c54e209357abc7cb8d08eae"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_phase_surge.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2144194,
+        "sha256": "0e42a33fc8ac14c3c1043b8ea7b7ff3dee95376df1e201d2b1f183d81f75a312"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_phase_surge.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4343,
+        "sha256": "b4e76e8b577a45eaa4c6c73681f9f2f3a267af694744a94244707c5bcb750391"
+      },
+      "deltaBytes": -1582
+    },
+    {
+      "id": "striker_phase_principle",
+      "name": "静動の理",
+      "code": "S2KRS01",
+      "file": "striker_phase_principle.png",
+      "reference": false,
+      "composition": "対になる気流を石の輪で受け止め、交点に金色の光を宿す。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 90,
+        "left": 8,
+        "top": 5,
+        "strength": 0.8
+      },
+      "position": 4,
+      "classification": "共有",
+      "owner": "シオン由来",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/shared-shion-cain.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_phase_principle.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5007,
+        "sha256": "49f94d62ed0e108345e3678d70d547c5d146ece1c589707b4e1d0737dff49203"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_phase_principle.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2277659,
+        "sha256": "dcc95963eb7d75855ccc2b0498808b61ba51161ee01321384f784478c42ab315"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_phase_principle.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4029,
+        "sha256": "1de0c3d08dff503e61c5185771b5fee75a3fb2e7fe5646a8bfec43389d7e008d"
+      },
+      "deltaBytes": -978
+    },
+    {
+      "id": "striker_phase_yin_yang",
+      "name": "陰陽流転",
+      "code": "S2KES01",
+      "file": "striker_phase_yin_yang.png",
+      "reference": false,
+      "composition": "炎と水の二匹の鯉が、月明かりの下で円を描いて泳ぐ。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 95,
+        "left": 6,
+        "top": 6,
+        "strength": 0.86
+      },
+      "position": 5,
+      "classification": "共有",
+      "owner": "シオン由来",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/shared-shion-cain.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_phase_yin_yang.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3989,
+        "sha256": "e19b5f6ff1bc8966fbeacf5b346b331adc53e2f14dc5909c88c55b346cb0cb7e"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_phase_yin_yang.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1811180,
+        "sha256": "af5abb6c4077d2ef6bb8ee9b03c88c086704a03b1995bb012dee6205f6bf07f9"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_phase_yin_yang.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3541,
+        "sha256": "6e10053e843f3acc613e0586ddf4cf3faa7a38ca235b1a48adaee85040c1fa25"
+      },
+      "deltaBytes": -448
+    },
+    {
+      "id": "striker_cain_ext_blood_edge",
+      "name": "血刃",
+      "code": "S3KCA01",
+      "file": "striker_cain_ext_blood_edge.png",
+      "reference": false,
+      "composition": "黒い羽根をかすめて弧を引く赤熱した鎌の刃。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 88,
+        "left": 8,
+        "top": 8,
+        "strength": 0.83
+      },
+      "position": 6,
+      "classification": "共有",
+      "owner": "カイン由来",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/shared-shion-cain.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_ext_blood_edge.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3518,
+        "sha256": "ba1901a45b042430b9aee3b1620203978be200d354b0a7ac7c31fa566325a3aa"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_cain_ext_blood_edge.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1929943,
+        "sha256": "d61b0e07258c4dae24adade848de31c3b35d7c692e8c48253ed35de061f036ec"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_cain_ext_blood_edge.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3065,
+        "sha256": "f8a5b8ab78873b5c91498e694545eff8399210f7a2a6c57377fcaa5b42f82610"
+      },
+      "deltaBytes": -453
+    },
+    {
+      "id": "striker_cain_ext_karma_guard",
+      "name": "業の盾",
+      "code": "S3KCS01",
+      "file": "striker_cain_ext_karma_guard.png",
+      "reference": false,
+      "composition": "幾重もの鎖を束ねた円い盾に、砕けた枷の火が残る。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 96,
+        "left": 4,
+        "top": 5,
+        "strength": 0.85
+      },
+      "position": 7,
+      "classification": "共有",
+      "owner": "カイン由来",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/shared-shion-cain.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_ext_karma_guard.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5799,
+        "sha256": "2f488cc8ab883caa4d407e6861771406116f9d13f62463f9ecb1f187f9743a52"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_cain_ext_karma_guard.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2380309,
+        "sha256": "e1c5030526cc47917bb6a8549aef38ba29c8666066177a9014b2314e75179339"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_cain_ext_karma_guard.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4860,
+        "sha256": "5798e6e89e704e3e9259e1b5e2333c12e9b66dfd09e859b49f54c72adc576835"
+      },
+      "deltaBytes": -939
+    },
+    {
+      "id": "striker_cain_ext_gravestone",
+      "name": "墓標",
+      "code": "S3KRS01",
+      "file": "striker_cain_ext_gravestone.png",
+      "reference": false,
+      "composition": "三日月形の鎌に弔いの白百合を添えた墓。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 93,
+        "left": 7,
+        "top": 8,
+        "strength": 0.82
+      },
+      "position": 8,
+      "classification": "共有",
+      "owner": "カイン由来",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/shared-shion-cain.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_ext_gravestone.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4319,
+        "sha256": "e9a42d779a8c3d5e8d3013e45fc33c3dedd522bcc09aceebf65e18e43a05c1b9"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_cain_ext_gravestone.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2013289,
+        "sha256": "5dc22ba89c21d7788df60d858aedb5fb04b554d93d6fc819be28babb7093fcda"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_cain_ext_gravestone.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3457,
+        "sha256": "f528621147d100d742b45728bf8c47e4e99e1e168fb9dae690bc09aa975d6889"
+      },
+      "deltaBytes": -862
+    },
+    {
+      "id": "striker_cain_ext_sinners_prayer",
+      "name": "咎人の祈り",
+      "code": "S3KES01",
+      "file": "striker_cain_ext_sinners_prayer.png",
+      "reference": false,
+      "composition": "高窓の光を受け、割れた仮面の横で鎖がほどける。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 94,
+        "left": 5,
+        "top": -3,
+        "strength": 0.85
+      },
+      "position": 9,
+      "classification": "共有",
+      "owner": "カイン由来",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/shared-shion-cain.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_ext_sinners_prayer.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4551,
+        "sha256": "3c21796c62eb71caa5b04a40bfce6255f36555bbfa8050f2d93be4f5b3340be0"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_cain_ext_sinners_prayer.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1863284,
+        "sha256": "3d59ee049aeb13ab9a98fec0c3aa2c8570abfdbd4cc3ae23fd0117befc584841"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_cain_ext_sinners_prayer.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4090,
+        "sha256": "19bb6593122cd37cf4a7548eace3a64e420f6163d82002ab1a5bb392bd45d947"
+      },
+      "deltaBytes": -461
+    },
+    {
+      "id": "striker_cain_ext_funeral_march",
+      "name": "葬送",
+      "code": "S3KEA01",
+      "file": "striker_cain_ext_funeral_march.png",
+      "reference": false,
+      "composition": "霊火が連なる葬列の上を、鎌の残光が横切る。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 95,
+        "left": 5,
+        "top": 1,
+        "strength": 0.85
+      },
+      "position": 10,
+      "classification": "共有",
+      "owner": "カイン由来",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/shared-shion-cain.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_ext_funeral_march.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4383,
+        "sha256": "515eb52fc8380fb36ae54de54a01ab0983100b8934d9ac26b4a73e7bd39519c3"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_cain_ext_funeral_march.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1909365,
+        "sha256": "45647544a7ae3f5bf49c3da24e7fd904dd73c9fb5b1fffc56a793743305cdeae"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_cain_ext_funeral_march.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3864,
+        "sha256": "f65ab76e5452e961b87313bfc2223ddc6a28e513c3362224ec4bf15e33f25fae"
+      },
+      "deltaBytes": -519
+    },
+    {
+      "id": "striker_common_step_in",
+      "name": "先駆け",
+      "code": "SXWCA01",
+      "file": "striker_common_step_in.png",
+      "reference": false,
+      "composition": "峠道を突き抜ける一筋の光が先頭で弾ける。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 89,
+        "left": 3,
+        "top": 6,
+        "strength": 0.75
+      },
+      "position": 1,
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/striker.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_common_step_in.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3247,
+        "sha256": "07f105eb5096434d2c1ffe2241128a545c2809ceb0280f8bec9957088b1aa7a3"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_common_step_in.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2019557,
+        "sha256": "ea73b88ccf9cdef423518ba638942781ad4d85e9e4988f8c93760250313f5926"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_common_step_in.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4531,
+        "sha256": "bc638163854f95f2ad8ca4970e68005ebdd25c7b84bdb9fe82871890dbcfa1ef"
+      },
+      "deltaBytes": 1284
+    },
+    {
+      "id": "striker_common_chain_fang",
+      "name": "連牙",
+      "code": "SXWCA02",
+      "file": "striker_common_chain_fang.png",
+      "reference": false,
+      "composition": "獣の二本の牙を思わせる白銀の二連撃。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 91,
+        "left": 5,
+        "top": -3,
+        "strength": 0.8
+      },
+      "position": 2,
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/striker.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_common_chain_fang.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4981,
+        "sha256": "b25dd069175219ab37ff87912e14284af1f48883c4f6a5cfcc3e045352d96056"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_common_chain_fang.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2245728,
+        "sha256": "650057535d40ba0bcfc0dc90207875dbbb6f56c56d0c11a7bcf314ddddfec1e5"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_common_chain_fang.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4237,
+        "sha256": "745cf56ff2c7be84817cf73401984e479d64a528d64da11b3877bcc3af3c5076"
+      },
+      "deltaBytes": -744
+    },
+    {
+      "id": "striker_common_ukemi",
+      "name": "受け身",
+      "code": "SXWCS01",
+      "file": "striker_common_ukemi.png",
+      "reference": false,
+      "composition": "苔むした地面に落ちた衝撃を円い風が受け流す。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 92,
+        "left": 4,
+        "top": 4,
+        "strength": 0.8
+      },
+      "position": 3,
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/striker.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_common_ukemi.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4753,
+        "sha256": "ee4726cd40e12561acefa4a670098d5890ff767eb6d4c30b6fbd74ed32d9a34b"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_common_ukemi.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2230680,
+        "sha256": "348d3eb3e6cbe1754d300684bdb8b0c1a33c913ba1d7b7aa26b386d2e060be8e"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_common_ukemi.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4751,
+        "sha256": "9630c2332c1ba577be6c6621f00866bbf09e002bce4e322750047b8b3eeb606b"
+      },
+      "deltaBytes": -2
+    },
+    {
+      "id": "striker_common_rising_break",
+      "name": "昇破",
+      "code": "SXWCS03",
+      "file": "striker_common_rising_break.png",
+      "reference": false,
+      "composition": "石床から噴き上がる衝撃波が、頭上の落石を弾き返す。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 92,
+        "left": 7,
+        "top": 9,
+        "strength": 0.84
+      },
+      "position": 4,
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/striker.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_common_rising_break.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4774,
+        "sha256": "4a635c59369139302b1fd8592937cc822df41e24216098793cb0be8afeb81119"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_common_rising_break.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1898492,
+        "sha256": "6add24a7c11725ce4e0ad5fd6e1ab3dba2e2d8d888a99e71bee13a908c8044b8"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_common_rising_break.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3680,
+        "sha256": "d8b3b8b89c831f562ce56c544d215109beb10b08329443abd1fa2b44e1a0af7a"
+      },
+      "deltaBytes": -1094
+    },
+    {
+      "id": "striker_rare_spinning_slash",
+      "name": "回転斬り",
+      "code": "SXWRA01",
+      "file": "striker_rare_spinning_slash.png",
+      "reference": false,
+      "composition": "一周する白金の刃が草原を丸く刈り分ける。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 87,
+        "left": 9,
+        "top": 7,
+        "strength": 0.8
+      },
+      "position": 5,
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/striker.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_rare_spinning_slash.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5568,
+        "sha256": "6c31c27552018ade5e43466ad3e81c0c71743a371a1c5fb25b27ac0d1462d6a3"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_rare_spinning_slash.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2453401,
+        "sha256": "5e0eee2a16de5609d0eca37428671bfe6ad0b60f30137324490d7700af6f78d3"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_rare_spinning_slash.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4697,
+        "sha256": "fae4a0f41743ffac849f6ccfcdbeec637288d0c7cfb6a2c90a7d56376490a63f"
+      },
+      "deltaBytes": -871
+    },
+    {
+      "id": "striker_rare_rising_flurry",
+      "name": "刻み上げ",
+      "code": "SXWRA02",
+      "file": "striker_rare_rising_flurry.png",
+      "reference": false,
+      "composition": "斜めに駆け上る三段の斬撃が崖を刻む。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 86,
+        "left": 8,
+        "top": 6,
+        "strength": 0.85
+      },
+      "position": 6,
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/striker.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_rare_rising_flurry.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4678,
+        "sha256": "52df0cd9426993cbf4d44ee4849f02529c4659b63b9f840328e39eb2b0cbe81f"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_rare_rising_flurry.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1875892,
+        "sha256": "e4abd5650648ce02bd347b44f4731e44c9f119d8a57c9e60290c64034ca1f9eb"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_rare_rising_flurry.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4045,
+        "sha256": "472d7c0dca423e2ba27bb8321957987ddc77419a01f579716ed966ba34c196a5"
+      },
+      "deltaBytes": -633
+    },
+    {
+      "id": "striker_rare_converging_slash",
+      "name": "収束斬",
+      "code": "SXWRA04",
+      "file": "striker_rare_converging_slash.png",
+      "reference": false,
+      "composition": "三方向の細い斬光が一点に集まり、岩の芯を貫く。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 98,
+        "left": 5,
+        "top": 6,
+        "strength": 0.79
+      },
+      "position": 7,
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/striker.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_rare_converging_slash.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5666,
+        "sha256": "0b735993b798318f9abaea2f4fdcb199e3e82ecfeb49801f544d2b6c1f0811c3"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_rare_converging_slash.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1822356,
+        "sha256": "93e353f627ac6552dda4b781814b5d81f34c9db80d9e99dbc65fa4ad55997bca"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_rare_converging_slash.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3898,
+        "sha256": "70c518fbb5301022e574770c5abf029daf52def2c8200b86d177ccf6a4587162"
+      },
+      "deltaBytes": -1768
+    },
+    {
+      "id": "striker_rare_meet_head_on",
+      "name": "迎え撃ち",
+      "code": "SXWRS02",
+      "file": "striker_rare_meet_head_on.png",
+      "reference": false,
+      "composition": "黒鉄の盾で弾いた衝撃が、反対側へ金色の弧を返す。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 96,
+        "left": 5,
+        "top": 8,
+        "strength": 0.76
+      },
+      "position": 8,
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/striker.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_rare_meet_head_on.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5496,
+        "sha256": "1f104c15d258f6dabb9044a9f62bb23edc3ec8449439edea3e0bc5ee481a7c26"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_rare_meet_head_on.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1801991,
+        "sha256": "88dde75765950fe65447830dea7ae77973166a7b37114e8c46e9acb13db27e6c"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_rare_meet_head_on.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3453,
+        "sha256": "f9c21ed32f0891bc0ae566ea9543b310f66d3a0c192f2a6372ba7fca7bf5ce38"
+      },
+      "deltaBytes": -2043
+    },
+    {
+      "id": "striker_rare_sunder",
+      "name": "気炎",
+      "code": "SXWRS01",
+      "file": "striker_rare_sunder.png",
+      "reference": false,
+      "composition": "砦の篝火を一気に大きくする金色の火柱。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 86,
+        "left": 10,
+        "top": 5,
+        "strength": 0.8
+      },
+      "position": 9,
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/striker.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_rare_sunder.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4215,
+        "sha256": "f185ed50cc05aa3467eb0c955c7fca687b58fd517efb37bba2fee95191c1a2b7"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_rare_sunder.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1817508,
+        "sha256": "58b3b27aabac1821f1da69f7322947fce1c6a8015d47b37fd0c3f861c20b8100"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_rare_sunder.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3811,
+        "sha256": "e56678a84e71b8b8319697a9d7b96c6fb6be1b0536b55930614e4434e4dccaf6"
+      },
+      "deltaBytes": -404
+    },
+    {
+      "id": "striker_epic_flash_finale",
+      "name": "一閃終幕",
+      "code": "SXWEA01",
+      "file": "striker_epic_flash_finale.png",
+      "reference": false,
+      "composition": "地平線を一刀で割る白金の閃光。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 96,
+        "left": 5,
+        "top": 4,
+        "strength": 0.79
+      },
+      "position": 10,
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/striker.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_epic_flash_finale.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4092,
+        "sha256": "d0a73aeacf8c01c62e057c87bcae54a2b9b95b710df68f0742912df24eaa07e9"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_epic_flash_finale.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1777483,
+        "sha256": "3b8ce5edbf0374da235430b35423972e33ea3b96fc7173432a63919708eb408d"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_epic_flash_finale.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3534,
+        "sha256": "212053ce31c5aa02e7ea5f2c933bc49008491211f5863933b5cb390b6ffd7f7c"
+      },
+      "deltaBytes": -558
+    },
+    {
+      "id": "striker_epic_immovable",
+      "name": "不動の構え",
+      "code": "SXWES01",
+      "file": "striker_epic_immovable.png",
+      "reference": false,
+      "composition": "波と嵐に耐え、一筋も動かない大岩。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 94,
+        "left": 6,
+        "top": 4,
+        "strength": 0.8
+      },
+      "position": 11,
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/striker.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_epic_immovable.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5538,
+        "sha256": "2118fcff7d5c87f458a83037dd1018060731296233f046555522e0c15e7cea92"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_epic_immovable.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2025514,
+        "sha256": "350cc3e37d46846c37cb75ccb197786758d41e3bf158271d4c910b00719d32e0"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_epic_immovable.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4110,
+        "sha256": "49876dfd609ffabd2550117c0007388768341504aede0483474a294b301680c2"
+      },
+      "deltaBytes": -1428
+    },
+    {
+      "id": "striker_epic_dance_finale",
+      "name": "乱舞終式",
+      "code": "SXWEP01",
+      "file": "striker_epic_dance_finale.png",
+      "reference": false,
+      "composition": "風で舞い上がる軍旗を、金の斬光の輪が束ねる。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 92,
+        "left": 6,
+        "top": 5,
+        "strength": 0.82
+      },
+      "position": 12,
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/striker.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_epic_dance_finale.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5550,
+        "sha256": "a1b50851d6239f229feb784f8179749a913ba94628313cb223c4ff1ae91d6cd5"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_epic_dance_finale.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2030859,
+        "sha256": "7efda1569c5d65e92c1557017c6ff2a5105889cc4f0158133aa150ddb6c58a6c"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_epic_dance_finale.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4082,
+        "sha256": "59ebf5aa1807d792c5824e4eb407e215dd11a1af13c9d048a6c2dc8b7f505a50"
+      },
+      "deltaBytes": -1468
+    },
+    {
+      "id": "universal_common_full_force",
+      "name": "力任せ",
+      "code": "UXWCA04",
+      "file": "universal_common_full_force.png",
+      "reference": false,
+      "composition": "振り抜かれた鉄槌が岩を真っ二つにする。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 94,
+        "left": 6,
+        "top": 3,
+        "strength": 0.8
+      },
+      "position": 1,
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/universal-attack.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_common_full_force.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5050,
+        "sha256": "55be02c8390a82c1fcb921983fa4cca664b2ea148f5428ca4e03b4bc74934282"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_common_full_force.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1829158,
+        "sha256": "6b335f7c8c93a0d8cbde67d86ab3a86397c49809ac2c68488da9d7e50324c633"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_common_full_force.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3773,
+        "sha256": "cd5efb1119eec12445eafb5124a55152510387cb1356f43992b1f82bf462b7fd"
+      },
+      "deltaBytes": -1277
+    },
+    {
+      "id": "universal_rare_sweeping_cut",
+      "name": "なぎ払い",
+      "code": "UXWRA02",
+      "file": "universal_rare_sweeping_cut.png",
+      "reference": false,
+      "composition": "草の穂を撫でる半月形の一撃。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 95,
+        "left": 5,
+        "top": 4,
+        "strength": 0.79
+      },
+      "position": 2,
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/universal-attack.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_rare_sweeping_cut.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4178,
+        "sha256": "751d2f6171d996b41eeeb2b9174f4ca3479c765828803ca02129c3eb6d171a08"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_rare_sweeping_cut.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2070012,
+        "sha256": "e24bbad118cb84daa4b7b018f8305dce9bc3ab8fdf4b8b3cf3a17613ebdb409f"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_rare_sweeping_cut.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3722,
+        "sha256": "dd91cc2fdeb92d611a2e2e6c200675b42548695482bd915a3d4aed9af0fe680a"
+      },
+      "deltaBytes": -456
+    },
+    {
+      "id": "universal_rare_sweep",
+      "name": "露払い",
+      "code": "UXWRA03",
+      "file": "universal_rare_sweep.png",
+      "reference": false,
+      "composition": "夜明けの道を塞いでいた茨を風の一撃が払いのける。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 95,
+        "left": 6,
+        "top": -2,
+        "strength": 0.78
+      },
+      "position": 3,
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/universal-attack.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_rare_sweep.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4924,
+        "sha256": "3a19ea1d1393bf9e2f6eaaefe12ef1437f7a3a56efbd2b175719c14303597385"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_rare_sweep.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2347282,
+        "sha256": "eaed8f4c333138b95a49c2d5fff9eaf1eebb87b95860c8b7977f4fc72891cec4"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_rare_sweep.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4757,
+        "sha256": "df8c84c62c805e23db268c483fdc733d0939fb4bd1f5f42bfc31a4aa0901e282"
+      },
+      "deltaBytes": -167
+    },
+    {
+      "id": "universal_rare_triple_thrust",
+      "name": "三段突き",
+      "code": "UXWRA04",
+      "file": "universal_rare_triple_thrust.png",
+      "reference": false,
+      "composition": "三つの鋭い突きが奥から手前へ迫る。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 82,
+        "left": 10,
+        "top": 3,
+        "strength": 0.76
+      },
+      "position": 4,
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/universal-attack.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_rare_triple_thrust.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5195,
+        "sha256": "5226029a20684a0151428e4656d44c7df5482292d266f089dafdbb04da317daf"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_rare_triple_thrust.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1745106,
+        "sha256": "6ecabbf6adf77d1592c2c3dab4e47d17f922c313ec41e2c8babcce38228bf041"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_rare_triple_thrust.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 2568,
+        "sha256": "cc7b391a6f8cc0ad2a5c969153cbd4afc2f96b39171ab226f4e2a9fbed45d29a"
+      },
+      "deltaBytes": -2627
+    },
+    {
+      "id": "universal_epic_all_in",
+      "name": "渾身の一撃",
+      "code": "UXWEA03",
+      "file": "universal_epic_all_in.png",
+      "reference": false,
+      "composition": "渾身の力が隕石のように落ち、地表ごと砕く。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 91,
+        "left": 10,
+        "top": 1,
+        "strength": 0.77
+      },
+      "position": 5,
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/universal-attack.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_epic_all_in.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4704,
+        "sha256": "939b085e89ca5373a046fe99f5fe3b9b7497eb9946949e7c567bede19bcb12c8"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_epic_all_in.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2168358,
+        "sha256": "f960b0dec0262aacc82b011be9ca931d82542181cd501af968b8869e2c535371"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_epic_all_in.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4323,
+        "sha256": "c0d25e3c966f77dbd151c7a057524cd1314a95535c7a09467512cc75af45d864"
+      },
+      "deltaBytes": -381
+    },
+    {
+      "id": "universal_epic_whirlwind",
+      "name": "旋風斬",
+      "code": "UXWEA02",
+      "file": "universal_epic_whirlwind.png",
+      "reference": false,
+      "composition": "空中を駆ける銀の刃が風の竜巻を作る。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 91,
+        "left": 9,
+        "top": 7,
+        "strength": 0.78
+      },
+      "position": 6,
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/universal-attack.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_epic_whirlwind.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5265,
+        "sha256": "f9b4f4fdef89044638b54b18b03fb8af8629bfc4adc1c22b9f48a6862dc38720"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_epic_whirlwind.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2064036,
+        "sha256": "562c359df098f8dc9930c667c99ae6687964049792b0323a5ba1790e2dfc185c"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_epic_whirlwind.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4650,
+        "sha256": "59cf655885431526d92e5a409feb387fab931ed3912be924a6b3491eb8a8dc90"
+      },
+      "deltaBytes": -615
+    },
+    {
+      "id": "universal_common_rebrace",
+      "name": "構え直し",
+      "code": "UXWCS03",
+      "file": "universal_common_rebrace.png",
+      "reference": false,
+      "composition": "割れた地面に盾を立て直し、崩れた防壁の光が戻る。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 4,
+        "strength": 0.79
+      },
+      "position": 1,
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/universal-skill.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_common_rebrace.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5512,
+        "sha256": "6940e9811637f869a4c4e15c3967864636397fb834b8f3f778c4af18fac6ccd8"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_common_rebrace.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2500058,
+        "sha256": "52f9cfb42659e13f3eb8da0f3dc5c296d5928ac6c4e8e702a39908d5e7fad5c0"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_common_rebrace.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4944,
+        "sha256": "fd29a79ce64d65030839bc89a641502f95b73bdb94331972cb915537b6aef237"
+      },
+      "deltaBytes": -568
+    },
+    {
+      "id": "universal_rare_equipment_check",
+      "name": "装備点検",
+      "code": "UXWRS01",
+      "file": "universal_rare_equipment_check.png",
+      "reference": false,
+      "composition": "ランタンの光を受け、点検を終えた革帯と鋼の留め具が光る。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 93,
+        "left": 7,
+        "top": 4,
+        "strength": 0.84
+      },
+      "position": 2,
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/universal-skill.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_rare_equipment_check.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4060,
+        "sha256": "e6fdcd5a3da4d723ccb99bded2fb2002affa25050c82c0e41f76798de72021e6"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_rare_equipment_check.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1986891,
+        "sha256": "f88eb4aebfcd324bd985a9ce21ddc8c780148d794f3bb3eaa8e51a0ca1b045ed"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_rare_equipment_check.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4038,
+        "sha256": "78fae81354adb73b116872e7d0e61fdd6384248d15b3ed642feb4d88ccf94f21"
+      },
+      "deltaBytes": -22
+    },
+    {
+      "id": "universal_rare_preparatory_motion",
+      "name": "予備動作",
+      "code": "UXWRS02",
+      "file": "universal_rare_preparatory_motion.png",
+      "reference": false,
+      "composition": "引き絞った弓のしなりと、弦が震える一瞬。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 80,
+        "left": 11,
+        "top": 8,
+        "strength": 0.86
+      },
+      "position": 3,
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/universal-skill.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_rare_preparatory_motion.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4358,
+        "sha256": "9a6a62631280e407db182c9b96bae90c7b742407dcb839c685cff193df4ded04"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_rare_preparatory_motion.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1801762,
+        "sha256": "3a944fbe2f9d1af2b7af3ac0a52889d179d1811a94f40485d97705e66e0c50b3"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_rare_preparatory_motion.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3858,
+        "sha256": "844fafb7e93a8b30a2c9cd078d0aa14ae14ecf363e43bc4e28995fdcffc93905"
+      },
+      "deltaBytes": -500
+    },
+    {
+      "id": "universal_rare_readiness",
+      "name": "備え",
+      "code": "UXWRS03",
+      "file": "universal_rare_readiness.png",
+      "reference": false,
+      "composition": "夜営の灯のそばに、盾と水筒、結んだ荷を備える。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 94,
+        "left": 6,
+        "top": 4,
+        "strength": 0.81
+      },
+      "position": 4,
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/universal-skill.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_rare_readiness.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4285,
+        "sha256": "e5b67a6c3e1e9ab40e81bbda21477a8cdc08c6991b1c5191cf91eeac62271cad"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_rare_readiness.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1983664,
+        "sha256": "ebccefc3cda18fec32d8c9e63c63bea598d9e03f7021ce8067d86db32047a58f"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_rare_readiness.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3815,
+        "sha256": "85f918abd987dc271754f64d1d49aa7724d5ff2f2adcead3f1c04ab1d43f54c5"
+      },
+      "deltaBytes": -470
+    },
+    {
+      "id": "universal_rare_iron_wall",
+      "name": "鉄壁",
+      "code": "UXWRS04",
+      "file": "universal_rare_iron_wall.png",
+      "reference": false,
+      "composition": "分厚い鉄の円盾が並び、一つの壁になる。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 100,
+        "left": 3,
+        "top": 4,
+        "strength": 0.78
+      },
+      "position": 5,
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/universal-skill.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_rare_iron_wall.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5338,
+        "sha256": "7bb8ba0a3a22c9c0108d548fead6c83760b57633062ce0d9f20cdd0375e56081"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_rare_iron_wall.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2126225,
+        "sha256": "b8372eabcd0c08fbcea22920629b67b6faa663ae349cc59c1e8bf77745d33ba0"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_rare_iron_wall.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4281,
+        "sha256": "88b721fc5c0fe5aef6e53f6d7dbdb30e248a8610442b896cdf50a553d0e1fd62"
+      },
+      "deltaBytes": -1057
+    },
+    {
+      "id": "universal_epic_second_wind",
+      "name": "一息",
+      "code": "UXWES03",
+      "file": "universal_epic_second_wind.png",
+      "reference": false,
+      "composition": "岩間から湧く澄んだ泉と二粒の光で回復を表す。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 95,
+        "left": 5,
+        "top": 5,
+        "strength": 0.82
+      },
+      "position": 6,
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/universal-skill.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_epic_second_wind.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 2784,
+        "sha256": "32ecc2da56c3c89aa8c2535e7235dd13cf7d04eac28dd8d4821a98306ddb0825"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_epic_second_wind.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2326379,
+        "sha256": "237fc9b47d9e38f4d0026c5028e5a2638f008b8135afe45f5905236ab2a67996"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_epic_second_wind.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4641,
+        "sha256": "6b00298a4b2220fb86651846668a80652aa61f1f6587a5685628ba6b04beb9e1"
+      },
+      "deltaBytes": 1857
+    },
+    {
+      "id": "universal_epic_reconstruction",
+      "name": "再構成",
+      "code": "UXWES01",
+      "file": "universal_epic_reconstruction.png",
+      "reference": false,
+      "composition": "ばらばらの金色の破片が、球形の羅針盤に戻っていく。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 82,
+        "left": 13,
+        "top": 7,
+        "strength": 0.83
+      },
+      "position": 7,
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/universal-skill.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_epic_reconstruction.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5778,
+        "sha256": "781e0958ddea7ae166d0780f97f1a8bcebea6b66b945b10e93d99ebfda3c5649"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_epic_reconstruction.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1822245,
+        "sha256": "82583348144a27c556d63adbd61e2edaf870d144352eddf87e63ac0fe58efc4b"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_epic_reconstruction.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3974,
+        "sha256": "ee32b82a0092e80d66c9875faac47b435b4bb4421a759de11e1c58cc2980ad5c"
+      },
+      "deltaBytes": -1804
+    },
+    {
+      "id": "universal_epic_free_link",
+      "name": "自由連結",
+      "code": "UXWES02",
+      "file": "universal_epic_free_link.png",
+      "reference": false,
+      "composition": "異なる金属の三つの輪が自由に組み合わさる。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 84,
+        "left": 10,
+        "top": 6,
+        "strength": 0.82
+      },
+      "position": 8,
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/universal-skill.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_epic_free_link.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5515,
+        "sha256": "2159064a1975813111e20581d99812931672e646751a4f28757349abbaef2f0c"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_epic_free_link.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1854169,
+        "sha256": "f122ffd655cf2eabd72ad1ab3d9d1d9f01504145307d86e3e282fa9117fc4405"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_epic_free_link.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3297,
+        "sha256": "2fd8183aea3a847ad3e6927b9445d4ad4e1aaedc7083d027336cef5897ce0e9c"
+      },
+      "deltaBytes": -2218
+    },
+    {
+      "id": "universal_epic_fortress_stance",
+      "name": "要塞の構え",
+      "code": "UXWES04",
+      "file": "universal_epic_fortress_stance.png",
+      "reference": false,
+      "composition": "大城門の前で、空気が琥珀の防壁へ変わる。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 94,
+        "left": 6,
+        "top": 3,
+        "strength": 0.8
+      },
+      "position": 9,
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/universal-skill.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_epic_fortress_stance.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5283,
+        "sha256": "3d53e6ba78b6133da1dc8d2cfa5b780579f8c31193cda3a1f2be8ecfd686b684"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_epic_fortress_stance.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2259592,
+        "sha256": "dd173a1bc4e6a9acbd54edae132284e083d750aae5718f8327b511ec226a374d"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_epic_fortress_stance.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4624,
+        "sha256": "351af73c81569bad9e927831ea2052936907dd8ca978af13273838f129c0a4a7"
+      },
+      "deltaBytes": -659
+    },
+    {
+      "id": "universal_epic_total_defense",
+      "name": "総力防御",
+      "code": "UXWES05",
+      "file": "universal_epic_total_defense.png",
+      "reference": false,
+      "composition": "星のように集まる幾重もの防壁が砦全体を覆う。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 91,
+        "left": 7,
+        "top": 6,
+        "strength": 0.86
+      },
+      "position": 10,
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/universal-skill.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_epic_total_defense.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5374,
+        "sha256": "6a3bad045e2cc4716639df1cb02d6cdc817ef987dcdf84e324503f5a8cf3f614"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_epic_total_defense.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2212998,
+        "sha256": "46e8551758710d13f320b71d6ce06810dcc3b8d4dd67ee9f98f7f7ceb2fc6bee"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_epic_total_defense.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3605,
+        "sha256": "074d25b14b2941163d4e97ac013fed843222cd41454c711775a9362142f5ae8b"
+      },
+      "deltaBytes": -1769
+    },
+    {
+      "id": "universal_basic_attack",
+      "name": "攻撃の基本",
+      "code": "UXDCA01",
+      "file": "universal_basic_attack.png",
+      "reference": true,
+      "composition": "朝の練武場で、セラが横に踏み込んで一撃を振り抜く。",
+      "full": false,
+      "hero": "default",
+      "sampling": {
+        "width": 94,
+        "left": 4,
+        "top": 5,
+        "strength": 0.81
+      },
+      "position": 1,
+      "classification": "基本攻防",
+      "owner": "全7人",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/common.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_basic_attack.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3244,
+        "sha256": "ecdae2427861bbdf6f4f29a2635921b085a6911f25b770c87e9b474b789d0d30"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_basic_attack.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1964967,
+        "sha256": "fbb9c4e008d8ac85e745704d534b8c30de7a0f8fc79e9146610a1cb5eb3a88b8"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_basic_attack.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4679,
+        "sha256": "bbd55c0da6114e8408ce65be4fc7902964573cb035320b9b3e7bad11fbdac486"
+      },
+      "deltaBytes": 1435
+    },
+    {
+      "id": "universal_basic_defense",
+      "name": "防御の基本",
+      "code": "UXDCS01",
+      "file": "universal_basic_defense.png",
+      "reference": true,
+      "composition": "橋の上でセラが刀を斜めに構え、飛んでくる光を弾く。",
+      "full": false,
+      "hero": "default",
+      "sampling": {
+        "width": 96,
+        "left": 3,
+        "top": 5,
+        "strength": 0.79
+      },
+      "position": 2,
+      "classification": "基本攻防",
+      "owner": "全7人",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/common.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_basic_defense.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 2024,
+        "sha256": "a7405e27b840c93d9ce5ccbd623d9a6f847a35164b7c90c7b3cce171fb7aa2f1"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_basic_defense.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2106712,
+        "sha256": "066cb03de0c6cb7cac533f1c494d2033292723e7af33dbd87f820aee297d698d"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_basic_defense.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4763,
+        "sha256": "192e92e0000e67bafa5f88cc4c79c6e72a5007651b1f923b84153dfb7ece7477"
+      },
+      "deltaBytes": 2739
+    },
+    {
+      "id": "universal_common_jab",
+      "name": "小突き",
+      "code": "UXWCA01",
+      "file": "universal_common_jab.png",
+      "reference": true,
+      "composition": "丸い木の訓練標的に、ごく小さな一点の衝撃が走る。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 95,
+        "left": 6,
+        "top": 6,
+        "strength": 0.81
+      },
+      "position": 3,
+      "classification": "ユニバーサル",
+      "owner": "全員・つかさ初期",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/common.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_common_jab.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4573,
+        "sha256": "dd091d2db76685e023568f926bddf5d47ac551371772a74b167a64999ea66096"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_common_jab.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2367832,
+        "sha256": "7efb4e16e60f175130ab35a1ddc094330945fc96e8514d6de7b3fae0b5f62ebe"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_common_jab.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4133,
+        "sha256": "e418ff4f56f8365fd666050bda2840455585a6fde1feb425ca720990ec93ba14"
+      },
+      "deltaBytes": -440
+    },
+    {
+      "id": "universal_common_heavy_strike",
+      "name": "重い一撃",
+      "code": "UXWCA03",
+      "file": "universal_common_heavy_strike.png",
+      "reference": true,
+      "composition": "重い鉄球の一撃で石柱が砕ける。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 92,
+        "left": 4,
+        "top": 6,
+        "strength": 0.8
+      },
+      "position": 4,
+      "classification": "ユニバーサル",
+      "owner": "全員・つかさ初期",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/common.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_common_heavy_strike.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5148,
+        "sha256": "022ab7fbf1d51b5ccdf0bf4833598fbfa09b998ab658ba450dc8f4b2886347ee"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_common_heavy_strike.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2014351,
+        "sha256": "23d92d37417132f6858e852f4e04d62056afe28975546557e22d9dd5201bb419"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_common_heavy_strike.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4517,
+        "sha256": "fa70a53fd3c1c7b4202488a86d82279b84e7ccb8ca9343927b250a57889bab5d"
+      },
+      "deltaBytes": -631
+    },
+    {
+      "id": "universal_common_brace",
+      "name": "身構え",
+      "code": "UXWCS01",
+      "file": "universal_common_brace.png",
+      "reference": true,
+      "composition": "地面に打ち込んだ杭に縄を張り、衝撃に備える。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 90,
+        "left": 8,
+        "top": 6,
+        "strength": 0.82
+      },
+      "position": 5,
+      "classification": "ユニバーサル",
+      "owner": "全員・つかさ初期",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/common.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_common_brace.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5098,
+        "sha256": "8095140f763bf4152806e49d9eed4100d780e1972e297f9129dc3d910d1198e3"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_common_brace.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2095267,
+        "sha256": "683cfe5dc0508df16881084dec7673021d0880705c501b378b0da90be5f3a98f"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_common_brace.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3727,
+        "sha256": "32b76f700f1d7cc03178068296393e5fcf3aed2439b5ac7cd9a15c57b3e27d7c"
+      },
+      "deltaBytes": -1371
+    },
+    {
+      "id": "universal_common_immediate_response",
+      "name": "即応",
+      "code": "UXWCS02",
+      "file": "universal_common_immediate_response.png",
+      "reference": true,
+      "composition": "小さな警鐘が光を放ち、瞬時に二重の防壁が開く。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 87,
+        "left": 11,
+        "top": 4,
+        "strength": 0.8
+      },
+      "position": 6,
+      "classification": "ユニバーサル",
+      "owner": "全員・つかさ初期",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/common.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_common_immediate_response.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5010,
+        "sha256": "6a4ffee591bed3b3146a5841670669f7add5c5c663fa558a934fb9e66c1e65d0"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_common_immediate_response.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1826685,
+        "sha256": "726252817a54a29de4d74b619c3f6eb22ea07be6d6f5bfa3835ab377041375af"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_common_immediate_response.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3657,
+        "sha256": "96df7b7b5a60b5695ed5963ed478b4f98dfb46c9f50de8fe9ab93cb4015f3a1e"
+      },
+      "deltaBytes": -1353
+    },
+    {
+      "id": "universal_rare_deterrence",
+      "name": "牽制",
+      "code": "UXWRA01",
+      "file": "universal_rare_deterrence.png",
+      "reference": true,
+      "composition": "青白い火花が行く手を遮り、射線を逸らす。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 91,
+        "left": 11,
+        "top": 4,
+        "strength": 0.82
+      },
+      "position": 7,
+      "classification": "ユニバーサル",
+      "owner": "全員・つかさ初期",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/common.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_rare_deterrence.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4979,
+        "sha256": "3c4cd7f5e44a2f882c25c24f71ca872fdff36bd80314c31374bc548c50234085"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_rare_deterrence.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1652505,
+        "sha256": "62d229f9856f748202801257948837aa13c171cc7e14d2e3df0f0c4da2ffe0a4"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_rare_deterrence.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 2996,
+        "sha256": "026f97bba36c383188b4d20a037082ea139b6689a2c3206e79566d348ba731de"
+      },
+      "deltaBytes": -1983
+    },
+    {
+      "id": "universal_epic_breakthrough",
+      "name": "突破口",
+      "code": "UXWEA01",
+      "file": "universal_epic_breakthrough.png",
+      "reference": true,
+      "composition": "円形の防壁に穴が開き、朝の光が差す。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 94,
+        "left": 5,
+        "top": 3,
+        "strength": 0.81
+      },
+      "position": 8,
+      "classification": "ユニバーサル",
+      "owner": "全員・つかさ初期",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/common.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_epic_breakthrough.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5240,
+        "sha256": "208df33fc69d116c1d9b78d3a7b426c839d46fb878c26d72a8a92a1db0de86b9"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_epic_breakthrough.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2152018,
+        "sha256": "bd820920603eb429842d1f14d59c22c1134da4f17d9efb75e96dad8c9d59abbd"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_epic_breakthrough.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3975,
+        "sha256": "fb34636d0f9da5ef3a5731147ad019650a83d77c2342df0008c8aa5d172478d4"
+      },
+      "deltaBytes": -1265
+    },
+    {
+      "id": "curse_brand",
+      "name": "烙印",
+      "code": "XXHXH01",
+      "file": "curse_brand.png",
+      "reference": false,
+      "composition": "焼けた鉄の刻印が黒石に三叉の火跡を残す。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 95,
+        "left": 6,
+        "top": 1,
+        "strength": 0.78
+      },
+      "position": 1,
+      "classification": "カース",
+      "owner": "特殊",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/curse.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/curse_brand.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4545,
+        "sha256": "83a269a2d0a0c15cabbd3a352bc1aff4cac6d5d34f46dfe30dd83ca3b9720b89"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/curse_brand.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1924646,
+        "sha256": "b3af26e389bcbe3eac86e672c4c53c73734f52d1abe45d34143e712b98e037d5"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/curse_brand.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3944,
+        "sha256": "667a72d491ff23b3ace9626f18b99a1369173aac789f4390392e523f4ffdde14"
+      },
+      "deltaBytes": -601
+    },
+    {
+      "id": "curse_regret",
+      "name": "後悔",
+      "code": "XXHXH02",
+      "file": "curse_regret.png",
+      "reference": false,
+      "composition": "ひび割れた銀の懐中時計を雨粒と枯れた薔薇が囲む。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 95,
+        "left": 7,
+        "top": 4,
+        "strength": 0.81
+      },
+      "position": 2,
+      "classification": "カース",
+      "owner": "特殊",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/curse.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/curse_regret.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5537,
+        "sha256": "10e820c386eb93f31d6379b6e27283824c05912c8fa06c65ed3f8f74cbf29bfe"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/curse_regret.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2151261,
+        "sha256": "586ce940528f6e7325602c388e14a9fc4ac77b21db8f77ef87e9fa633b17d290"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/curse_regret.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4755,
+        "sha256": "297406598c5f75765ac9b651c04c83373d1a053f51c2d9e0a7ec3edcdbb0f87e"
+      },
+      "deltaBytes": -782
+    },
+    {
+      "id": "curse_burden",
+      "name": "重荷",
+      "code": "XXHXH03",
+      "file": "curse_burden.png",
+      "reference": false,
+      "composition": "巨大な鉄球に引かれ、石橋がたわんで崩れ始める。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 91,
+        "left": 8,
+        "top": 7,
+        "strength": 0.78
+      },
+      "position": 3,
+      "classification": "カース",
+      "owner": "特殊",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/curse.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/curse_burden.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5497,
+        "sha256": "5af2ab37da53d9fdfa8fd817340402ad7c99b8e8622e29327c5945646e120d17"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/curse_burden.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2082272,
+        "sha256": "ddd5d57350997d79e30f78921b4fe5d610b812cb06030de31ceba641963ae5e7"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/curse_burden.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3842,
+        "sha256": "f93f08b1b75430e5c7750a72d5a9935a5e5b17a667ac626367f3374c188c832c"
+      },
+      "deltaBytes": -1655
+    },
+    {
+      "id": "curse_avarice",
+      "name": "強欲",
+      "code": "XXHXH04",
+      "file": "curse_avarice.png",
+      "reference": false,
+      "composition": "黄金の硬貨を黒い鎖が締め上げ、毒色の煙が漏れる。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 95,
+        "left": 5,
+        "top": 7,
+        "strength": 0.78
+      },
+      "position": 4,
+      "classification": "カース",
+      "owner": "特殊",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/curse.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/curse_avarice.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5463,
+        "sha256": "42441216fdb371eaa20b56b4ef4cb844548146f329d9eaa760447b7b3e2864a6"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/curse_avarice.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1957842,
+        "sha256": "771da58cb9edf0aec0d446b86c7cd745a764658fabe0eea00bea4a31b649496c"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/curse_avarice.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4095,
+        "sha256": "4cc433e0033e6389a1f1c8d6aa551d9e6335f3ceb4acafee56d79b053f06f3c9"
+      },
+      "deltaBytes": -1368
+    },
+    {
+      "id": "curse_vertigo",
+      "name": "眩暈",
+      "code": "XXHXH06",
+      "file": "curse_vertigo.png",
+      "reference": false,
+      "composition": "ねじれた螺旋階段が紫の渦へ落ち込む。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 91,
+        "left": 7,
+        "top": 2,
+        "strength": 0.76
+      },
+      "position": 5,
+      "classification": "カース",
+      "owner": "特殊",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/curse.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/curse_vertigo.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5493,
+        "sha256": "3758d845eea03115b75b87a574fbd8468f21ad01ab068f1767c2fc06ebe1916a"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/curse_vertigo.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2011142,
+        "sha256": "1915e6c4d4e75960a81a4790a917e99610316917faf4509f843a9a643e62806a"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/curse_vertigo.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4336,
+        "sha256": "b4b339516e5f79a57e47598c409e7236326753147ae1ab0e6901a35b3e6f4bbd"
+      },
+      "deltaBytes": -1157
+    },
+    {
+      "id": "curse_ache",
+      "name": "鈍痛",
+      "code": "XXHXH07",
+      "file": "curse_ache.png",
+      "reference": false,
+      "composition": "棘の輪が赤い心臓石に食い込み、亀裂が鈍く脈打つ。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 4,
+        "strength": 0.75
+      },
+      "position": 6,
+      "classification": "カース",
+      "owner": "特殊",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/curse.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/curse_ache.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 5154,
+        "sha256": "ec213c082422adfd10b09eaf7fa21e3879fdd201f8405ce72d6a7d0d11dd2f61"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/curse_ache.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1698193,
+        "sha256": "07c1085f67d526e7134be5c68c4f79c6bf057a3e37e93ec4fcd44267122f346d"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/curse_ache.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3686,
+        "sha256": "e0ecd217b502674da8d31b47e046e9a126ee9cf0a475d198e06b31731a698fa2"
+      },
+      "deltaBytes": -1468
+    },
+    {
+      "id": "curse_oblivion",
+      "name": "忘却",
+      "code": "XXHXH08",
+      "file": "curse_oblivion.png",
+      "reference": false,
+      "composition": "砂時計からこぼれた紫の砂が闇へ溶ける。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 91,
+        "left": 10,
+        "top": 4,
+        "strength": 0.83
+      },
+      "position": 7,
+      "classification": "カース",
+      "owner": "特殊",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/curse.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/curse_oblivion.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4613,
+        "sha256": "a367cb0432f3ba38a921b9e4010232436222821113e9cce04ff69bbf1e987a6a"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/curse_oblivion.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2055950,
+        "sha256": "c66e05268dc2df16453ab0f10479fa7d94d5834388009caaf44ddf51751dedd7"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/curse_oblivion.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 2847,
+        "sha256": "7227f9ba663637b0e7e092ce2305a4a5f385ca979cfa0fc426e37e3de8644f83"
+      },
+      "deltaBytes": -1766
+    },
+    {
+      "id": "curse_severance",
+      "name": "断絶",
+      "code": "XXHXH09",
+      "file": "curse_severance.png",
+      "reference": false,
+      "composition": "引き裂かれた鎖の両端から赤い火花と黒い瘴気が逆流する。",
+      "full": false,
+      "hero": "monster",
+      "sampling": {
+        "width": 98,
+        "left": 2,
+        "top": 4,
+        "strength": 0.83
+      },
+      "position": 8,
+      "classification": "カース",
+      "owner": "特殊",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/curse.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/curse_severance.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 4329,
+        "sha256": "8c1a718c86dc36df57f2a34d71e60d8deee06229f9ae19d79f5220cda4a3c7c5"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/curse_severance.png",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1791127,
+        "sha256": "c462dc95e268e2addcb6367eee44b22758e088873acf98462d016654d469a7c9"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/curse_severance.png",
+        "width": 106,
+        "height": 80,
+        "bytes": 3885,
+        "sha256": "23b3df5a44d3155fb0e508055b193b3c489c5b9148f16bf74af48ca2323b0367"
+      },
+      "deltaBytes": -444
+    },
+    {
+      "id": "striker_legend_peerless",
+      "name": "天下無双",
+      "code": "SXVLA01",
+      "file": "striker_legend_peerless.png",
+      "reference": false,
+      "composition": "嵐の山脈を貫く天地一線の斬撃と、左右へ割れる雲海。",
+      "full": true,
+      "hero": "monster",
+      "sampling": {
+        "width": 107,
+        "left": 2,
+        "top": 1,
+        "strength": 0.82
+      },
+      "position": 1,
+      "classification": "クラス伝説",
+      "owner": "ストライカー",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/legend.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art-full/striker_legend_peerless.png",
+        "width": 112,
+        "height": 157,
+        "bytes": 7537,
+        "sha256": "3a0695ec1e8d879c06467338c8ef19819e9fa8cb8337f529d2492597473585f5"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/striker_legend_peerless.png",
+        "width": 1060,
+        "height": 1484,
+        "bytes": 2020246,
+        "sha256": "10d00b1bf4ac7a4bfe4f23188554df09d0f7e500282f36d13933f8b8544aeee5"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/striker_legend_peerless.png",
+        "width": 112,
+        "height": 157,
+        "bytes": 7962,
+        "sha256": "613f7d40aa4cfef8bd270a2420f31d9c2b43af9724384cd3f4223cfede34a556"
+      },
+      "deltaBytes": 425
+    },
+    {
+      "id": "guardian_legend_bastion",
+      "name": "不落の城塞",
+      "code": "GXVLS01",
+      "file": "guardian_legend_bastion.png",
+      "reference": false,
+      "composition": "城塞の両翼を覆う守護の光と、岩を砕く大瀑布。",
+      "full": true,
+      "hero": "monster",
+      "sampling": {
+        "width": 98,
+        "left": 7,
+        "top": 14,
+        "strength": 0.8
+      },
+      "position": 2,
+      "classification": "クラス伝説",
+      "owner": "ガーディアン",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/legend.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art-full/guardian_legend_bastion.png",
+        "width": 112,
+        "height": 157,
+        "bytes": 8578,
+        "sha256": "8024d81aa934c6f9d47e87d5ebc2cb092a31903073e91470c54d99bd16cb42f7"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/guardian_legend_bastion.png",
+        "width": 1060,
+        "height": 1484,
+        "bytes": 2171708,
+        "sha256": "a4448ebaceda42c3a8e7d127af126382e6862da17939f1a785c791e0b7815e9f"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/guardian_legend_bastion.png",
+        "width": 112,
+        "height": 157,
+        "bytes": 7471,
+        "sha256": "4c8b0ce225f8abc837f39c671991bb36b0132f3916aacee41da32a359025451d"
+      },
+      "deltaBytes": -1107
+    },
+    {
+      "id": "tactician_legend_stratagem",
+      "name": "神算鬼謀",
+      "code": "TXVLS01",
+      "file": "tactician_legend_stratagem.png",
+      "reference": false,
+      "composition": "天球儀から森の地形へ、三つの星を結ぶ勝ち筋が浮かぶ。",
+      "full": true,
+      "hero": "monster",
+      "sampling": {
+        "width": 94,
+        "left": 9,
+        "top": 16,
+        "strength": 0.84
+      },
+      "position": 3,
+      "classification": "クラス伝説",
+      "owner": "タクティシャン",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/legend.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art-full/tactician_legend_stratagem.png",
+        "width": 112,
+        "height": 157,
+        "bytes": 6816,
+        "sha256": "d285ce85f7463d70716eca606cc6120bd39ce6b2a35d595064529b60cb591502"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/tactician_legend_stratagem.png",
+        "width": 1060,
+        "height": 1484,
+        "bytes": 2256838,
+        "sha256": "35220406dcc5e227fdb20947672425a816805e4ec3f2b97677383fa2c35f2efc"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/tactician_legend_stratagem.png",
+        "width": 112,
+        "height": 157,
+        "bytes": 7437,
+        "sha256": "0b26fbc2b5d0f5c985bfb6f781f69f617cf83379c11158df1b099362044893cf"
+      },
+      "deltaBytes": 621
+    },
+    {
+      "id": "enhancer_legend_hymn",
+      "name": "天上の讃歌",
+      "code": "EXVLP01",
+      "file": "enhancer_legend_hymn.png",
+      "reference": false,
+      "composition": "高天に浮かぶ金鐘から、光の波が雲の聖堂へ広がる。",
+      "full": true,
+      "hero": "monster",
+      "sampling": {
+        "width": 96,
+        "left": 8,
+        "top": 15,
+        "strength": 0.8
+      },
+      "position": 4,
+      "classification": "クラス伝説",
+      "owner": "エンハンサー",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/legend.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art-full/enhancer_legend_hymn.png",
+        "width": 112,
+        "height": 157,
+        "bytes": 9878,
+        "sha256": "5e834a2007e5611e177d0be2ec46ad8f8f5228b0f29b6d2529213d11169d1496"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/enhancer_legend_hymn.png",
+        "width": 1060,
+        "height": 1484,
+        "bytes": 2144581,
+        "sha256": "a382e82d11eb1fe4947e6ddf78c68fb2f5a3a772d204661ebd4bb625198367c0"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/enhancer_legend_hymn.png",
+        "width": 112,
+        "height": 157,
+        "bytes": 8122,
+        "sha256": "fa024186bcca83957abf606ff9cfac9d065a0ebeb404300f8f864adc7e43155f"
+      },
+      "deltaBytes": -1756
+    },
+    {
+      "id": "universal_legend_golden_dawn",
+      "name": "黄金の夜明け",
+      "code": "UXVLS01",
+      "file": "universal_legend_golden_dawn.png",
+      "reference": false,
+      "composition": "黄金の朝日を受けた一本の剣と、地平線へ延びる光の道。",
+      "full": true,
+      "hero": "monster",
+      "sampling": {
+        "width": 93,
+        "left": 9,
+        "top": 18,
+        "strength": 0.84
+      },
+      "position": 5,
+      "classification": "共通伝説",
+      "owner": "全クラス",
+      "preview": "docs/agent-log/2026-12-15-card-remake-rest/legend.png",
+      "current": {
+        "file": "src/Client/public/assets/cards/art-full/universal_legend_golden_dawn.png",
+        "width": 112,
+        "height": 157,
+        "bytes": 9243,
+        "sha256": "832225d91010497e8e1a9ebec25211eb35112169500f750887e400d7aff9b93d"
+      },
+      "original": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/original/universal_legend_golden_dawn.png",
+        "width": 1060,
+        "height": 1484,
+        "bytes": 1897124,
+        "sha256": "fe896f74c854962a2a0d6b526e315873ae08231add9b6ab28bba0f873c96c4e2"
+      },
+      "pixel": {
+        "file": "art/source/_prototypes/2026-12-15-card-remake-rest/pixel/universal_legend_golden_dawn.png",
+        "width": 112,
+        "height": 157,
+        "bytes": 6734,
+        "sha256": "a440c906a67177769f5834bcb06b6ad6c9e2917fe128564a007529de85143795"
+      },
+      "deltaBytes": -2509
+    }
+  ]
+}

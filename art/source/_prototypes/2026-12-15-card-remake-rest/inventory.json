@@ -1,0 +1,5833 @@
+{
+  "date": "2026-12-15",
+  "base": "e04ed58ab234e984e0710f4506e16cc4c99914e8",
+  "counts": {
+    "definitions": 233,
+    "withFixed": 119,
+    "withoutFixed": 114,
+    "regular": 125,
+    "full": 8,
+    "coveredFiles": 66,
+    "proposed": 59,
+    "referenceOnly": 8
+  },
+  "prototypes": [
+    "art/source/_prototypes/2026-12-15-sera-card-art",
+    "art/source/_prototypes/2026-12-15-starter-card-art",
+    "art/source/_prototypes/2026-12-15-character-card-art",
+    "art/source/_prototypes/2026-12-15-card-pool-audit",
+    "art/source/_prototypes/2026-12-15-card-adopt-decisions",
+    "art/source/_prototypes/2026-12-15-cain-miasma"
+  ],
+  "cards": [
+    {
+      "id": "enhancer_basic_self_attunement",
+      "name": "自己調律",
+      "code": "E1DCP01",
+      "classification": "初期デッキ",
+      "owner": "リラ",
+      "poolClass": "Enhancer",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "enhancer_lyra"
+      ],
+      "deckOwners": [
+        "enhancer_lyra"
+      ],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/enhancer_basic_self_attunement.png"
+      ]
+    },
+    {
+      "id": "enhancer_basic_preparation",
+      "name": "予備調律",
+      "code": "E1DCS01",
+      "classification": "初期デッキ",
+      "owner": "リラ",
+      "poolClass": "Enhancer",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "enhancer_lyra"
+      ],
+      "deckOwners": [
+        "enhancer_lyra"
+      ],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/enhancer_basic_preparation.png"
+      ]
+    },
+    {
+      "id": "enhancer_basic_afterglow_hymn",
+      "name": "余韻の賛歌",
+      "code": "E1DCS02",
+      "classification": "初期デッキ",
+      "owner": "リラ",
+      "poolClass": "Enhancer",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "enhancer_lyra"
+      ],
+      "deckOwners": [
+        "enhancer_lyra"
+      ],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/enhancer_basic_afterglow_hymn.png"
+      ]
+    },
+    {
+      "id": "guardian_basic_foothold",
+      "name": "足固め",
+      "code": "G1DCS01",
+      "classification": "初期デッキ",
+      "owner": "ミレイユ",
+      "poolClass": "Guardian",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "guardian_mireille"
+      ],
+      "deckOwners": [
+        "guardian_mireille"
+      ],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/guardian_basic_foothold.png"
+      ]
+    },
+    {
+      "id": "guardian_basic_defensive_form",
+      "name": "堅陣構え",
+      "code": "G1DCS02",
+      "classification": "初期デッキ",
+      "owner": "ミレイユ",
+      "poolClass": "Guardian",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "guardian_mireille"
+      ],
+      "deckOwners": [
+        "guardian_mireille"
+      ],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/guardian_basic_defensive_form.png"
+      ]
+    },
+    {
+      "id": "guardian_basic_cover_line",
+      "name": "護衛線",
+      "code": "G1DCS03",
+      "classification": "初期デッキ",
+      "owner": "ミレイユ",
+      "poolClass": "Guardian",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "guardian_mireille"
+      ],
+      "deckOwners": [
+        "guardian_mireille"
+      ],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/guardian_basic_cover_line.png"
+      ]
+    },
+    {
+      "id": "striker_basic_quickdraw",
+      "name": "抜き打ち",
+      "code": "S1DCA01",
+      "classification": "初期デッキ",
+      "owner": "セラ",
+      "poolClass": "Striker",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [
+        "default"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_basic_quickdraw",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_basic_quickdraw.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3814,
+            "sha256": "4a058e18ff3a7368da8c6d4ba65e4699b5edb803dce0e363ec7a1247ec290fe7"
+          },
+          "archive": "art/source/cards/art/striker_basic_quickdraw.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-sera-card-art/pixel/striker_basic_quickdraw.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_basic_kesa_slash",
+      "name": "袈裟斬り",
+      "code": "S1DCA02",
+      "classification": "初期デッキ",
+      "owner": "セラ",
+      "poolClass": "Striker",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [
+        "default"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_basic_kesa_slash",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_basic_kesa_slash.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 2959,
+            "sha256": "106b1bb9e1dd5d3b377a1c95fe9e8f8f4f88c40eb9e476413e7a62ec0dbc3bfc"
+          },
+          "archive": "art/source/cards/art/striker_basic_kesa_slash.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-sera-card-art/pixel/striker_basic_kesa_slash.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_basic_finishing_slash",
+      "name": "決着斬り",
+      "code": "S1DCA03",
+      "classification": "初期デッキ",
+      "owner": "セラ",
+      "poolClass": "Striker",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [
+        "default"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_basic_finishing_slash",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_basic_finishing_slash.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 2992,
+            "sha256": "9b1c1fc097373f4746c2547fbd593df1b6a2610fe1ede3bc066e945932826624"
+          },
+          "archive": "art/source/cards/art/striker_basic_finishing_slash.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-sera-card-art/pixel/striker_basic_finishing_slash.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_basic_parry",
+      "name": "見切り",
+      "code": "S1DCS01",
+      "classification": "初期デッキ",
+      "owner": "セラ",
+      "poolClass": "Striker",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [
+        "default"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_basic_parry",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_basic_parry.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 2994,
+            "sha256": "f67f232491e3f8ea0cdf20740ea9c470a20b94be402cf7d8ca0cdd94fe36aa89"
+          },
+          "archive": "art/source/cards/art/striker_basic_parry.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-sera-card-art/pixel/striker_basic_parry.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_basic_step",
+      "name": "踏み込み",
+      "code": "S1DCS02",
+      "classification": "初期デッキ",
+      "owner": "セラ",
+      "poolClass": "Striker",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [
+        "default"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_basic_step",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_basic_step.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 2689,
+            "sha256": "33995f7a91ec553cba0af943982cf9923f51e607184185ed92fffd929f820cc5"
+          },
+          "archive": "art/source/cards/art/striker_basic_step.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-sera-card-art/pixel/striker_basic_step.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_basic_inch_strike",
+      "name": "寸勁",
+      "code": "S2DCA01",
+      "classification": "初期デッキ",
+      "owner": "シオン",
+      "poolClass": "Striker",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [
+        "striker_shion"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_basic_inch_strike",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_basic_inch_strike.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3562,
+            "sha256": "878b3af3b38a272853a08100200952ae32fded00bb7b5056aef92502c0c8b1c5"
+          },
+          "archive": "art/source/cards/art/striker_basic_inch_strike.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_inch_strike.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_basic_motion_form",
+      "name": "動の型",
+      "code": "S2DCA02",
+      "classification": "初期デッキ",
+      "owner": "シオン",
+      "poolClass": "Striker",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [
+        "striker_shion"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_basic_motion_form",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_basic_motion_form.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3777,
+            "sha256": "d606c5528a58559ce993ea416a1ba525f8063e24a57c70c64231845d4921fdb7"
+          },
+          "archive": "art/source/cards/art/striker_basic_motion_form.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_motion_form.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_basic_crushing_fist",
+      "name": "崩拳",
+      "code": "S2DCA03",
+      "classification": "初期デッキ",
+      "owner": "シオン",
+      "poolClass": "Striker",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [
+        "striker_shion"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_basic_crushing_fist",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_basic_crushing_fist.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3500,
+            "sha256": "45a2f01282e4bf424e67d97e30b24405357728c1f12d3e7e460596747594b637"
+          },
+          "archive": "art/source/cards/art/striker_basic_crushing_fist.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_crushing_fist.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_basic_twin_palm",
+      "name": "双掌打",
+      "code": "S2DCA04",
+      "classification": "初期デッキ",
+      "owner": "シオン",
+      "poolClass": "Striker",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [
+        "striker_shion"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_basic_twin_palm",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_basic_twin_palm.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3297,
+            "sha256": "35db30db8dd53a153842e9ab8de240b9d85cb22a0e0eacba67ad513294af122d"
+          },
+          "archive": "art/source/cards/art/striker_basic_twin_palm.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_twin_palm.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_basic_calm_form",
+      "name": "静の型",
+      "code": "S2DCS01",
+      "classification": "初期デッキ",
+      "owner": "シオン",
+      "poolClass": "Striker",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [
+        "striker_shion"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_basic_calm_form",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_basic_calm_form.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 2242,
+            "sha256": "efa5fc76fda5d9a58f8b0e48a9c6392bdfbfc694b9211cfc4f7ba7e18cbb226e"
+          },
+          "archive": "art/source/cards/art/striker_basic_calm_form.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_calm_form.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_basic_blade_of_guilt",
+      "name": "罪科の刃",
+      "code": "S3DCA01",
+      "classification": "初期デッキ",
+      "owner": "カイン",
+      "poolClass": "Striker",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [
+        "striker_cain"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_basic_blade_of_guilt",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_basic_blade_of_guilt.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 2664,
+            "sha256": "bb2b1f44e7cbd997bad4a2906f069e50aff979e220acd7cbee4d0abc3ce410c6"
+          },
+          "archive": "art/source/cards/art/striker_basic_blade_of_guilt.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_blade_of_guilt.png",
+            "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_basic_blade_of_guilt.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_basic_beheading",
+      "name": "断頭",
+      "code": "S3DCA02",
+      "classification": "初期デッキ",
+      "owner": "カイン",
+      "poolClass": "Striker",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [
+        "striker_cain"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_basic_beheading",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_basic_beheading.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3136,
+            "sha256": "506fe3ee6baf89c16921184d2c58e8b6c3dd00bbfbb67dbaeaa6d2096e404276"
+          },
+          "archive": "art/source/cards/art/striker_basic_beheading.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_beheading.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_basic_reaping_sweep",
+      "name": "刈り払い",
+      "code": "S3DCA03",
+      "classification": "初期デッキ",
+      "owner": "カイン",
+      "poolClass": "Striker",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [
+        "striker_cain"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_basic_reaping_sweep",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_basic_reaping_sweep.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3606,
+            "sha256": "f73e22df6abe6a0de5412806566240a6312ed401daa2f78791044de0c087f9d8"
+          },
+          "archive": "art/source/cards/art/striker_basic_reaping_sweep.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_reaping_sweep.png",
+            "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_basic_reaping_sweep.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_basic_deathly_stance",
+      "name": "死出の構え",
+      "code": "S3DCS01",
+      "classification": "初期デッキ",
+      "owner": "カイン",
+      "poolClass": "Striker",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [
+        "striker_cain"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_basic_deathly_stance",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_basic_deathly_stance.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 2663,
+            "sha256": "aa17e9daaa1cae2b97b2f7168c3639e5daa4d9195eb2b95160306e1a878aaec0"
+          },
+          "archive": "art/source/cards/art/striker_basic_deathly_stance.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_deathly_stance.png",
+            "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_basic_deathly_stance.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_basic_grudge_veil",
+      "name": "怨嗟の帳",
+      "code": "S3DCS02",
+      "classification": "初期デッキ",
+      "owner": "カイン",
+      "poolClass": "Striker",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [
+        "striker_cain"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_basic_grudge_veil",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_basic_grudge_veil.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 2914,
+            "sha256": "9443bca6f25974a1d2daa0589873e1a86d088f0e07c90b1eb38bed5829a1887a"
+          },
+          "archive": "art/source/cards/art/striker_basic_grudge_veil.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_grudge_veil.png",
+            "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_basic_grudge_veil.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "tactician_basic_disrupting_shot",
+      "name": "攪乱射撃",
+      "code": "T1DCA01",
+      "classification": "初期デッキ",
+      "owner": "ユノ",
+      "poolClass": "Tactician",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "tactician_yuno"
+      ],
+      "deckOwners": [
+        "tactician_yuno"
+      ],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/tactician_basic_disrupting_shot.png"
+      ]
+    },
+    {
+      "id": "tactician_basic_counterplan",
+      "name": "迎撃伏策",
+      "code": "T1DCS01",
+      "classification": "初期デッキ",
+      "owner": "ユノ",
+      "poolClass": "Tactician",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "tactician_yuno"
+      ],
+      "deckOwners": [
+        "tactician_yuno"
+      ],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/tactician_basic_counterplan.png"
+      ]
+    },
+    {
+      "id": "tactician_basic_recursive_plan",
+      "name": "反復計画",
+      "code": "T1DCS02",
+      "classification": "初期デッキ",
+      "owner": "ユノ",
+      "poolClass": "Tactician",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [
+        "tactician_yuno"
+      ],
+      "deckOwners": [
+        "tactician_yuno"
+      ],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/tactician_basic_recursive_plan.png"
+      ]
+    },
+    {
+      "id": "universal_basic_attack",
+      "name": "攻撃の基本",
+      "code": "UXDCA01",
+      "classification": "基本攻防",
+      "owner": "全7人",
+      "poolClass": "Universal",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [],
+      "deckOwners": [
+        "default",
+        "enhancer_lyra",
+        "guardian_mireille",
+        "striker_cain",
+        "striker_shion",
+        "tactician_yuno",
+        "tutorial_tsukasa"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_basic_attack",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_basic_attack.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3244,
+            "sha256": "ecdae2427861bbdf6f4f29a2635921b085a6911f25b770c87e9b474b789d0d30"
+          },
+          "archive": "art/source/cards/art/universal_basic_attack.png",
+          "previous": [],
+          "result": "参考・共通絵維持"
+        },
+        {
+          "key": "universal_basic_attack__default",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_basic_attack__default.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3244,
+            "sha256": "ecdae2427861bbdf6f4f29a2635921b085a6911f25b770c87e9b474b789d0d30"
+          },
+          "archive": "art/source/cards/art/universal_basic_attack__default.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-sera-card-art/pixel/universal_basic_attack__default.png"
+          ],
+          "result": "試作済み"
+        },
+        {
+          "key": "universal_basic_attack__enhancer_lyra",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_basic_attack__enhancer_lyra.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3543,
+            "sha256": "6ab16ed48083b0665718f2cd836b43b985e6ef2af1a60c143dcf84f59e31e626"
+          },
+          "archive": "art/source/cards/art/universal_basic_attack__enhancer_lyra.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/universal_basic_attack__enhancer_lyra.png"
+          ],
+          "result": "試作済み"
+        },
+        {
+          "key": "universal_basic_attack__guardian_mireille",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_basic_attack__guardian_mireille.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 2545,
+            "sha256": "433719fc707aa171ac4c5ebbc5274140fae0b6c41aaffbf55e50ba9f90e0a434"
+          },
+          "archive": "art/source/cards/art/universal_basic_attack__guardian_mireille.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/universal_basic_attack__guardian_mireille.png"
+          ],
+          "result": "試作済み"
+        },
+        {
+          "key": "universal_basic_attack__striker_cain",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_basic_attack__striker_cain.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 2574,
+            "sha256": "c2b8dd509562b440994ae782b308298ef659af124b06786eae58f9437de00574"
+          },
+          "archive": "art/source/cards/art/universal_basic_attack__striker_cain.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-starter-card-art/pixel/universal_basic_attack__striker_cain.png"
+          ],
+          "result": "試作済み"
+        },
+        {
+          "key": "universal_basic_attack__striker_shion",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_basic_attack__striker_shion.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3649,
+            "sha256": "046e12cd14b3516167c87def1cf157a031526ab0cf164e0e217f7f36c78d3e1d"
+          },
+          "archive": "art/source/cards/art/universal_basic_attack__striker_shion.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-starter-card-art/pixel/universal_basic_attack__striker_shion.png"
+          ],
+          "result": "試作済み"
+        },
+        {
+          "key": "universal_basic_attack__tactician_yuno",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_basic_attack__tactician_yuno.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 2985,
+            "sha256": "f6dd8aa8a3ea142c9bc2a68123ce83d084506958ee113b0793306465cf2faddc"
+          },
+          "archive": "art/source/cards/art/universal_basic_attack__tactician_yuno.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/universal_basic_attack__tactician_yuno.png"
+          ],
+          "result": "試作済み"
+        },
+        {
+          "key": "universal_basic_attack__tutorial_tsukasa",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_basic_attack__tutorial_tsukasa.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3258,
+            "sha256": "2a71b1d4d871e8c27b0f87db80e5a87078c7817146263dd71b5e07d8ca194f36"
+          },
+          "archive": "art/source/cards/art/universal_basic_attack__tutorial_tsukasa.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-starter-card-art/pixel/universal_basic_attack__tutorial_tsukasa.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_basic_defense",
+      "name": "防御の基本",
+      "code": "UXDCS01",
+      "classification": "基本攻防",
+      "owner": "全7人",
+      "poolClass": "Universal",
+      "kind": [
+        "Basic"
+      ],
+      "eligible": [],
+      "deckOwners": [
+        "default",
+        "enhancer_lyra",
+        "guardian_mireille",
+        "striker_cain",
+        "striker_shion",
+        "tactician_yuno",
+        "tutorial_tsukasa"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_basic_defense",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_basic_defense.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 2024,
+            "sha256": "a7405e27b840c93d9ce5ccbd623d9a6f847a35164b7c90c7b3cce171fb7aa2f1"
+          },
+          "archive": "art/source/cards/art/universal_basic_defense.png",
+          "previous": [],
+          "result": "参考・共通絵維持"
+        },
+        {
+          "key": "universal_basic_defense__default",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_basic_defense__default.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 2024,
+            "sha256": "a7405e27b840c93d9ce5ccbd623d9a6f847a35164b7c90c7b3cce171fb7aa2f1"
+          },
+          "archive": "art/source/cards/art/universal_basic_defense__default.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-sera-card-art/pixel/universal_basic_defense__default.png"
+          ],
+          "result": "試作済み"
+        },
+        {
+          "key": "universal_basic_defense__enhancer_lyra",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_basic_defense__enhancer_lyra.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3579,
+            "sha256": "ada3a3d9ed5e41e789b95e2788f5b90358da5ae839f1382a375cae0c02e23793"
+          },
+          "archive": "art/source/cards/art/universal_basic_defense__enhancer_lyra.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/universal_basic_defense__enhancer_lyra.png"
+          ],
+          "result": "試作済み"
+        },
+        {
+          "key": "universal_basic_defense__guardian_mireille",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_basic_defense__guardian_mireille.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3649,
+            "sha256": "81d65de82b0ca911675d4e2d5b4e2da63d6732309f7546a8601a82eafca872c8"
+          },
+          "archive": "art/source/cards/art/universal_basic_defense__guardian_mireille.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/universal_basic_defense__guardian_mireille.png"
+          ],
+          "result": "試作済み"
+        },
+        {
+          "key": "universal_basic_defense__striker_cain",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_basic_defense__striker_cain.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3318,
+            "sha256": "880a2593c28577e0d30f511989ce974f3b161cef8a12215d96d30ba4372e63bf"
+          },
+          "archive": "art/source/cards/art/universal_basic_defense__striker_cain.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-starter-card-art/pixel/universal_basic_defense__striker_cain.png"
+          ],
+          "result": "試作済み"
+        },
+        {
+          "key": "universal_basic_defense__striker_shion",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_basic_defense__striker_shion.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 2438,
+            "sha256": "8fd143d6e69cd77f74acb39eb5b0948f2c89b6749d34a49e3c5bbfa4bade9b77"
+          },
+          "archive": "art/source/cards/art/universal_basic_defense__striker_shion.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-starter-card-art/pixel/universal_basic_defense__striker_shion.png"
+          ],
+          "result": "試作済み"
+        },
+        {
+          "key": "universal_basic_defense__tactician_yuno",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_basic_defense__tactician_yuno.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3994,
+            "sha256": "7489801343ca8fe3c434fd7f5a8be58fa8754647fc10d607bbaccee232ac90dc"
+          },
+          "archive": "art/source/cards/art/universal_basic_defense__tactician_yuno.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/universal_basic_defense__tactician_yuno.png"
+          ],
+          "result": "試作済み"
+        },
+        {
+          "key": "universal_basic_defense__tutorial_tsukasa",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_basic_defense__tutorial_tsukasa.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3770,
+            "sha256": "e4094df7b2edb4beba59288dd56d6e08e7781f5acab8b921a13ad84d3997676c"
+          },
+          "archive": "art/source/cards/art/universal_basic_defense__tutorial_tsukasa.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-starter-card-art/pixel/universal_basic_defense__tutorial_tsukasa.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "enhancer_common_tuning",
+      "name": "調律",
+      "code": "E1PCS01",
+      "classification": "固有",
+      "owner": "リラ",
+      "poolClass": "Enhancer",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "enhancer_lyra"
+      ],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/enhancer_common_tuning.png"
+      ]
+    },
+    {
+      "id": "enhancer_epic_grand_resonance",
+      "name": "大共鳴",
+      "code": "E1PES01",
+      "classification": "固有",
+      "owner": "リラ",
+      "poolClass": "Enhancer",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "enhancer_lyra"
+      ],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/enhancer_epic_grand_resonance.png"
+      ]
+    },
+    {
+      "id": "enhancer_rare_resonation",
+      "name": "共振",
+      "code": "E1PRS01",
+      "classification": "固有",
+      "owner": "リラ",
+      "poolClass": "Enhancer",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "enhancer_lyra"
+      ],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/enhancer_rare_resonation.png"
+      ]
+    },
+    {
+      "id": "guardian_common_support_posture",
+      "name": "援護姿勢",
+      "code": "G1PCS01",
+      "classification": "固有",
+      "owner": "ミレイユ",
+      "poolClass": "Guardian",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "guardian_mireille"
+      ],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/guardian_common_support_posture.png"
+      ]
+    },
+    {
+      "id": "guardian_epic_unfallen",
+      "name": "不落",
+      "code": "G1PES01",
+      "classification": "固有",
+      "owner": "ミレイユ",
+      "poolClass": "Guardian",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "guardian_mireille"
+      ],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/guardian_epic_unfallen.png"
+      ]
+    },
+    {
+      "id": "guardian_rare_covering_hand",
+      "name": "かばい手",
+      "code": "G1PRS01",
+      "classification": "固有",
+      "owner": "ミレイユ",
+      "poolClass": "Guardian",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "guardian_mireille"
+      ],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/guardian_rare_covering_hand.png"
+      ]
+    },
+    {
+      "id": "striker_sera_crimson_draw",
+      "name": "紅蓮抜刀",
+      "code": "S1PCA01",
+      "classification": "固有",
+      "owner": "セラ",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_sera_crimson_draw",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_sera_crimson_draw.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4801,
+            "sha256": "b3267a51ae4ca7829b0286769dfa6085086f1c47da91af12dd1091e7ac99062c"
+          },
+          "archive": "art/source/cards/art/striker_sera_crimson_draw.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_sera_crimson_draw.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_common_offensive_breath",
+      "name": "攻めの呼吸",
+      "code": "S1PCS01",
+      "classification": "固有",
+      "owner": "セラ",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_common_offensive_breath",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_common_offensive_breath.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4684,
+            "sha256": "6dfb9e1cd35ef74dedb039a061f4c0fa3f7a0729892a352e066a800710608c0c"
+          },
+          "archive": "art/source/cards/art/striker_common_offensive_breath.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_common_offensive_breath.png",
+            "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_common_offensive_breath.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_sera_afterglow_bloom",
+      "name": "乱れ咲き",
+      "code": "S1PEA01",
+      "classification": "固有",
+      "owner": "セラ",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_sera_afterglow_bloom",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_sera_afterglow_bloom.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4578,
+            "sha256": "90c9fa443fe5b5d48b0d593d3ee41e30add332178ca0282a27c80a2ef53fc218"
+          },
+          "archive": "art/source/cards/art/striker_sera_afterglow_bloom.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_sera_afterglow_bloom.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_epic_form_copy",
+      "name": "型写し",
+      "code": "S1PES01",
+      "classification": "固有",
+      "owner": "セラ",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_epic_form_copy",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_epic_form_copy.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4983,
+            "sha256": "b2dce3df2188a20b78e621228b21acd634c2e9afac3883917422199c8835329e"
+          },
+          "archive": "art/source/cards/art/striker_epic_form_copy.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_epic_form_copy.png",
+            "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_epic_form_copy.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_rare_composure",
+      "name": "残心",
+      "code": "S1PRA01",
+      "classification": "固有",
+      "owner": "セラ",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_rare_composure",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_rare_composure.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3755,
+            "sha256": "93e64a7daea45e3df3ec7281720d164ecacf770e25cbbf837684d62c92378548"
+          },
+          "archive": "art/source/cards/art/striker_rare_composure.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_rare_composure.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_sera_hazy_afterglow",
+      "name": "朧残光",
+      "code": "S1PRS01",
+      "classification": "固有",
+      "owner": "セラ",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_sera_hazy_afterglow",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_sera_hazy_afterglow.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4073,
+            "sha256": "32932c16bbf7aee13082e33558cb760ee6d2666f189dff6949598407383f7b43"
+          },
+          "archive": "art/source/cards/art/striker_sera_hazy_afterglow.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_sera_hazy_afterglow.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_shion_twin_qi_palm",
+      "name": "双気掌",
+      "code": "S2PCA01",
+      "classification": "固有",
+      "owner": "シオン",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_shion_twin_qi_palm",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_shion_twin_qi_palm.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4725,
+            "sha256": "b2d5089b0ea74f4eef7b94469ed84cca9deb448c0a965391815a715a8534e5bc"
+          },
+          "archive": "art/source/cards/art/striker_shion_twin_qi_palm.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_shion_twin_qi_palm.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_shion_breath_shift",
+      "name": "転息",
+      "code": "S2PCS01",
+      "classification": "固有",
+      "owner": "シオン",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_shion_breath_shift",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_shion_breath_shift.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3181,
+            "sha256": "89d7cbc46e0e689a739b95141b37fc20da80f7ab9d4d617db4007b948d583435"
+          },
+          "archive": "art/source/cards/art/striker_shion_breath_shift.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_shion_breath_shift.png",
+            "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_shion_breath_shift.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_shion_heaven_earth",
+      "name": "天地返し",
+      "code": "S2PEA01",
+      "classification": "固有",
+      "owner": "シオン",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_shion_heaven_earth",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_shion_heaven_earth.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4847,
+            "sha256": "b2914a3cc2f5ff8493b3cef1dce8b1cfc93dd880c6c8d0b277e4b839c777e398"
+          },
+          "archive": "art/source/cards/art/striker_shion_heaven_earth.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_shion_heaven_earth.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_shion_clear_mirror",
+      "name": "明鏡止水",
+      "code": "S2PES01",
+      "classification": "固有",
+      "owner": "シオン",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_shion_clear_mirror",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_shion_clear_mirror.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3154,
+            "sha256": "3cca3c0cf816ec6b4eb5761101b16a98cdb9d22b360054f688561f572f6b3290"
+          },
+          "archive": "art/source/cards/art/striker_shion_clear_mirror.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_shion_clear_mirror.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_shion_whirlwind_kick",
+      "name": "旋風脚",
+      "code": "S2PRA01",
+      "classification": "固有",
+      "owner": "シオン",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_shion_whirlwind_kick",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_shion_whirlwind_kick.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4708,
+            "sha256": "03e30110a7c45edbfc08e8ef4be182ca5c41a9160f1beaf1db5686ca0abc0028"
+          },
+          "archive": "art/source/cards/art/striker_shion_whirlwind_kick.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_shion_whirlwind_kick.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_shion_still_motion",
+      "name": "静動一如",
+      "code": "S2PRS01",
+      "classification": "固有",
+      "owner": "シオン",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_shion_still_motion",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_shion_still_motion.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3388,
+            "sha256": "93dc5071332a7c71b8b764879429826d3a736ee7cba9620e187c805d6d427009"
+          },
+          "archive": "art/source/cards/art/striker_shion_still_motion.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_shion_still_motion.png",
+            "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_shion_still_motion.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_cain_headhunt",
+      "name": "首狩り",
+      "code": "S3PCA01",
+      "classification": "固有",
+      "owner": "カイン",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_cain_headhunt",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_cain_headhunt.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5142,
+            "sha256": "0378ffd70d1ffde20d951175121fb96add314d937f0f4ded227ea2cbe9514ec7"
+          },
+          "archive": "art/source/cards/art/striker_cain_headhunt.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_headhunt.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_cain_curse_ward",
+      "name": "呪詛の護り",
+      "code": "S3PCS01",
+      "classification": "固有",
+      "owner": "カイン",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_cain_curse_ward",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_cain_curse_ward.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4977,
+            "sha256": "015985c801f6b0e3fb6c5d84244ff8b1cc5a0ce5cee6fdaf84224b090437d071"
+          },
+          "archive": "art/source/cards/art/striker_cain_curse_ward.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_curse_ward.png",
+            "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_cain_curse_ward.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_cain_condemnation",
+      "name": "断罪",
+      "code": "S3PEA01",
+      "classification": "固有",
+      "owner": "カイン",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_cain_condemnation",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_cain_condemnation.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4216,
+            "sha256": "5120c2c4ba6e02eeacb89d89c192035d73779dc89ba11e4f9a7d6e33428134b4"
+          },
+          "archive": "art/source/cards/art/striker_cain_condemnation.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_condemnation.png",
+            "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_cain_condemnation.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_cain_netherworld",
+      "name": "冥府送り",
+      "code": "S3PES01",
+      "classification": "固有",
+      "owner": "カイン",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_cain_netherworld",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_cain_netherworld.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4434,
+            "sha256": "e8be23f7a89868c2dd92088b88ba9f25358bc550a4606aed0e12e21d6361ef5c"
+          },
+          "archive": "art/source/cards/art/striker_cain_netherworld.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_netherworld.png",
+            "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_cain_netherworld.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_cain_joint_guilt",
+      "name": "連座",
+      "code": "S3PRA01",
+      "classification": "固有",
+      "owner": "カイン",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_cain_joint_guilt",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_cain_joint_guilt.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4844,
+            "sha256": "bdbffb1570322907b67c36daddd3287db44784b5cf59903041c6e5ad2ba5f27b"
+          },
+          "archive": "art/source/cards/art/striker_cain_joint_guilt.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_joint_guilt.png",
+            "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_cain_joint_guilt.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_cain_grudge_chains",
+      "name": "怨念の鎖",
+      "code": "S3PRS01",
+      "classification": "固有",
+      "owner": "カイン",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_cain_grudge_chains",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_cain_grudge_chains.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5330,
+            "sha256": "f4357f69eb8b5aca540c40da508744bb9a867b6299251d2745db799d85553fbc"
+          },
+          "archive": "art/source/cards/art/striker_cain_grudge_chains.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_grudge_chains.png",
+            "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_cain_grudge_chains.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "tactician_common_hidden_blade",
+      "name": "伏刃",
+      "code": "T1PCS01",
+      "classification": "固有",
+      "owner": "ユノ",
+      "poolClass": "Tactician",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "tactician_yuno"
+      ],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/tactician_common_hidden_blade.png"
+      ]
+    },
+    {
+      "id": "tactician_epic_recover_scheme",
+      "name": "計略回収",
+      "code": "T1PES01",
+      "classification": "固有",
+      "owner": "ユノ",
+      "poolClass": "Tactician",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "tactician_yuno"
+      ],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/tactician_epic_recover_scheme.png",
+        "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/tactician_epic_recover_scheme.png"
+      ]
+    },
+    {
+      "id": "tactician_rare_dawn_scheme",
+      "name": "夜明けの策",
+      "code": "T1PRS01",
+      "classification": "固有",
+      "owner": "ユノ",
+      "poolClass": "Tactician",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [
+        "tactician_yuno"
+      ],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/tactician_rare_dawn_scheme.png",
+        "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/tactician_rare_dawn_scheme.png"
+      ]
+    },
+    {
+      "id": "striker_sera_legend_crimson_heaven",
+      "name": "緋天一閃",
+      "code": "SXVLA02",
+      "classification": "固有伝説",
+      "owner": "セラ",
+      "poolClass": "Striker",
+      "kind": [
+        "Legend"
+      ],
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_sera_legend_crimson_heaven",
+          "current": {
+            "file": "src/Client/public/assets/cards/art-full/striker_sera_legend_crimson_heaven.png",
+            "width": 112,
+            "height": 157,
+            "bytes": 7683,
+            "sha256": "b1cfd7fefcaf1f3111157a5b47c2c02053ceba10b76adbfa862176c6ef3eaeda"
+          },
+          "archive": "art/source/cards/art-full/striker_sera_legend_crimson_heaven.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_sera_legend_crimson_heaven.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_shion_legend_two_heavens",
+      "name": "双龍天翔",
+      "code": "SXVLA03",
+      "classification": "固有伝説",
+      "owner": "シオン",
+      "poolClass": "Striker",
+      "kind": [
+        "Legend"
+      ],
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_shion_legend_two_heavens",
+          "current": {
+            "file": "src/Client/public/assets/cards/art-full/striker_shion_legend_two_heavens.png",
+            "width": 112,
+            "height": 157,
+            "bytes": 9558,
+            "sha256": "2ffac493090fc9ec00d1194e3ed86c644e221bd1cdcdcd24a1be802bba1c5a53"
+          },
+          "archive": "art/source/cards/art-full/striker_shion_legend_two_heavens.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_shion_legend_two_heavens.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_cain_legend_final_guillotine",
+      "name": "終焉の断頭台",
+      "code": "SXVLA04",
+      "classification": "固有伝説",
+      "owner": "カイン",
+      "poolClass": "Striker",
+      "kind": [
+        "Legend"
+      ],
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_cain_legend_final_guillotine",
+          "current": {
+            "file": "src/Client/public/assets/cards/art-full/striker_cain_legend_final_guillotine.png",
+            "width": 112,
+            "height": 157,
+            "bytes": 8049,
+            "sha256": "efa4fefc1a27ff828b2c58838470f233517e52c33a4291ba203ccbaf335e28e5"
+          },
+          "archive": "art/source/cards/art-full/striker_cain_legend_final_guillotine.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_legend_final_guillotine.png",
+            "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_cain_legend_final_guillotine.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_sera_ext_afterglow_flash",
+      "name": "残光閃",
+      "code": "S1KCA01",
+      "classification": "共有",
+      "owner": "セラ由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_sera_ext_afterglow_flash",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_sera_ext_afterglow_flash.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5222,
+            "sha256": "41a8d4558c611e31a61b2f598e97d979509f895f23ab078e10f290a2f963aff1"
+          },
+          "archive": "art/source/cards/art/striker_sera_ext_afterglow_flash.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_sera_ext_scabbard_ring",
+      "name": "鞘鳴り",
+      "code": "S1KCS01",
+      "classification": "共有",
+      "owner": "セラ由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_sera_ext_scabbard_ring",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_sera_ext_scabbard_ring.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4892,
+            "sha256": "3963bea1998c92056ef44b45bc6f9e5ff439b50cef99f5ccee894223011d61e8"
+          },
+          "archive": "art/source/cards/art/striker_sera_ext_scabbard_ring.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_sera_ext_afterimage_form",
+      "name": "残像の型",
+      "code": "S1KCS02",
+      "classification": "共有",
+      "owner": "セラ由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_sera_ext_afterimage_form",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_sera_ext_afterimage_form.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4300,
+            "sha256": "8faba996fb74bcbf4490ea05ffd9a3f548d75cc683406f9ecb0fc485be48e9e4"
+          },
+          "archive": "art/source/cards/art/striker_sera_ext_afterimage_form.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_sera_ext_radiant_flash",
+      "name": "光芒一閃",
+      "code": "S1KEA01",
+      "classification": "共有",
+      "owner": "セラ由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_sera_ext_radiant_flash",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_sera_ext_radiant_flash.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3986,
+            "sha256": "3891070958198765ffcac912b2459bcbb5c42934bbf1048549c172c6f55afba8"
+          },
+          "archive": "art/source/cards/art/striker_sera_ext_radiant_flash.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_epic_battle_breath",
+      "name": "闘気循環",
+      "code": "S1KES01",
+      "classification": "共有",
+      "owner": "セラ由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_epic_battle_breath",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_epic_battle_breath.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5682,
+            "sha256": "c4f0ad3394edae38fe265fbb2ee344b43a137730b35bee388965106459d1c35a"
+          },
+          "archive": "art/source/cards/art/striker_epic_battle_breath.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_sera_ext_afterglow_link",
+      "name": "残光連携",
+      "code": "S1KES02",
+      "classification": "共有",
+      "owner": "セラ由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_sera_ext_afterglow_link",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_sera_ext_afterglow_link.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4921,
+            "sha256": "17b81eb9d4411842ada44aca7202930c058d22d9293054fd956c037bc91b9e67"
+          },
+          "archive": "art/source/cards/art/striker_sera_ext_afterglow_link.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_sera_ext_swallow_return",
+      "name": "燕返し",
+      "code": "S1KRA01",
+      "classification": "共有",
+      "owner": "セラ由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_sera_ext_swallow_return",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_sera_ext_swallow_return.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4997,
+            "sha256": "91f850ea0e3eb78450e644a8c624462120acd582c46015e52c21144effe2569c"
+          },
+          "archive": "art/source/cards/art/striker_sera_ext_swallow_return.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_sera_ext_swallow_return.png",
+            "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_sera_ext_swallow_return.png"
+          ],
+          "result": "決定済み・現行維持"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_sera_ext_sheathing",
+      "name": "納刀",
+      "code": "S1KRS01",
+      "classification": "共有",
+      "owner": "セラ由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_sera_ext_sheathing",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_sera_ext_sheathing.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3100,
+            "sha256": "ab6ebb1b0fec668fc95751a24369c1fda365459c9c10e90d0e10af5d4d8f12d2"
+          },
+          "archive": "art/source/cards/art/striker_sera_ext_sheathing.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_sera_ext_moonshadow_breath",
+      "name": "月影の呼吸",
+      "code": "S1KRS02",
+      "classification": "共有",
+      "owner": "セラ由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_sera_ext_moonshadow_breath",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_sera_ext_moonshadow_breath.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3629,
+            "sha256": "d99f3be156b6bbcd10465693ebdc83da7e7d59ab8fc947dc07254e3c8bf25f72"
+          },
+          "archive": "art/source/cards/art/striker_sera_ext_moonshadow_breath.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_phase_blazing_step",
+      "name": "烈火の踏み込み",
+      "code": "S2KCA01",
+      "classification": "共有",
+      "owner": "シオン由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_phase_blazing_step",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_phase_blazing_step.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5219,
+            "sha256": "1576158351ab1f61d9f1e3543c6a487e2fcce0f303cfabe0959b42dbe0fbfeb1"
+          },
+          "archive": "art/source/cards/art/striker_phase_blazing_step.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_phase_calm_form",
+      "name": "静水の構え",
+      "code": "S2KCS01",
+      "classification": "共有",
+      "owner": "シオン由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_phase_calm_form",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_phase_calm_form.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3324,
+            "sha256": "6c545264899043648bd184f0052a66c8009fd35f45f67caf4fa596c618faced0"
+          },
+          "archive": "art/source/cards/art/striker_phase_calm_form.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_epic_hundred_blows",
+      "name": "百裂打ち",
+      "code": "S2KEA01",
+      "classification": "共有",
+      "owner": "シオン由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_epic_hundred_blows",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_epic_hundred_blows.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 6035,
+            "sha256": "4931999df69375ea195214b76813fe0f97a6e5bccd38e17f0769cf0bc7826b42"
+          },
+          "archive": "art/source/cards/art/striker_epic_hundred_blows.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_epic_hundred_blows.png",
+            "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_epic_hundred_blows.png"
+          ],
+          "result": "決定済み・比較案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_phase_yin_yang",
+      "name": "陰陽流転",
+      "code": "S2KES01",
+      "classification": "共有",
+      "owner": "シオン由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_phase_yin_yang",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_phase_yin_yang.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3989,
+            "sha256": "e19b5f6ff1bc8966fbeacf5b346b331adc53e2f14dc5909c88c55b346cb0cb7e"
+          },
+          "archive": "art/source/cards/art/striker_phase_yin_yang.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_phase_surge",
+      "name": "怒涛",
+      "code": "S2KRA01",
+      "classification": "共有",
+      "owner": "シオン由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_phase_surge",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_phase_surge.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5925,
+            "sha256": "102b7292fba37483fe91a2fde50d2299c586e3b38c54e209357abc7cb8d08eae"
+          },
+          "archive": "art/source/cards/art/striker_phase_surge.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_phase_principle",
+      "name": "静動の理",
+      "code": "S2KRS01",
+      "classification": "共有",
+      "owner": "シオン由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_phase_principle",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_phase_principle.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5007,
+            "sha256": "49f94d62ed0e108345e3678d70d547c5d146ece1c589707b4e1d0737dff49203"
+          },
+          "archive": "art/source/cards/art/striker_phase_principle.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_cain_ext_blood_edge",
+      "name": "血刃",
+      "code": "S3KCA01",
+      "classification": "共有",
+      "owner": "カイン由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_cain_ext_blood_edge",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_cain_ext_blood_edge.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3518,
+            "sha256": "ba1901a45b042430b9aee3b1620203978be200d354b0a7ac7c31fa566325a3aa"
+          },
+          "archive": "art/source/cards/art/striker_cain_ext_blood_edge.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_cain_ext_karma_guard",
+      "name": "業の盾",
+      "code": "S3KCS01",
+      "classification": "共有",
+      "owner": "カイン由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_cain_ext_karma_guard",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_cain_ext_karma_guard.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5799,
+            "sha256": "2f488cc8ab883caa4d407e6861771406116f9d13f62463f9ecb1f187f9743a52"
+          },
+          "archive": "art/source/cards/art/striker_cain_ext_karma_guard.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_cain_ext_funeral_march",
+      "name": "葬送",
+      "code": "S3KEA01",
+      "classification": "共有",
+      "owner": "カイン由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_cain_ext_funeral_march",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_cain_ext_funeral_march.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4383,
+            "sha256": "515eb52fc8380fb36ae54de54a01ab0983100b8934d9ac26b4a73e7bd39519c3"
+          },
+          "archive": "art/source/cards/art/striker_cain_ext_funeral_march.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_cain_ext_sinners_prayer",
+      "name": "咎人の祈り",
+      "code": "S3KES01",
+      "classification": "共有",
+      "owner": "カイン由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_cain_ext_sinners_prayer",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_cain_ext_sinners_prayer.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4551,
+            "sha256": "3c21796c62eb71caa5b04a40bfce6255f36555bbfa8050f2d93be4f5b3340be0"
+          },
+          "archive": "art/source/cards/art/striker_cain_ext_sinners_prayer.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_cain_ext_offering_slash",
+      "name": "贄斬り",
+      "code": "S3KRA01",
+      "classification": "共有",
+      "owner": "カイン由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_cain_ext_offering_slash",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_cain_ext_offering_slash.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5185,
+            "sha256": "02bf460a406bad920d8c84f7d95e44febe671fc24c70b6fa31b57c9517c447f0"
+          },
+          "archive": "art/source/cards/art/striker_cain_ext_offering_slash.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-cain-miasma/pixel/striker_cain_ext_offering_slash.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_cain_ext_gravestone",
+      "name": "墓標",
+      "code": "S3KRS01",
+      "classification": "共有",
+      "owner": "カイン由来",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_cain_ext_gravestone",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_cain_ext_gravestone.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4319,
+            "sha256": "e9a42d779a8c3d5e8d3013e45fc33c3dedd522bcc09aceebf65e18e43a05c1b9"
+          },
+          "archive": "art/source/cards/art/striker_cain_ext_gravestone.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "enhancer_common_afterglow_guard",
+      "name": "余韻の護り",
+      "code": "EXWCS01",
+      "classification": "クラス汎用",
+      "owner": "エンハンサー",
+      "poolClass": "Enhancer",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enhancer_common_first_aid",
+      "name": "応急処置",
+      "code": "EXWCS02",
+      "classification": "クラス汎用",
+      "owner": "エンハンサー",
+      "poolClass": "Enhancer",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enhancer_common_vitality_infusion",
+      "name": "活力注入",
+      "code": "EXWCS03",
+      "classification": "クラス汎用",
+      "owner": "エンハンサー",
+      "poolClass": "Enhancer",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enhancer_epic_resonance_chamber",
+      "name": "共鳴槽",
+      "code": "EXWEP01",
+      "classification": "クラス汎用",
+      "owner": "エンハンサー",
+      "poolClass": "Enhancer",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enhancer_epic_immortal_afterglow",
+      "name": "不滅の余韻",
+      "code": "EXWES01",
+      "classification": "クラス汎用",
+      "owner": "エンハンサー",
+      "poolClass": "Enhancer",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enhancer_epic_lifeline",
+      "name": "命綱",
+      "code": "EXWES02",
+      "classification": "クラス汎用",
+      "owner": "エンハンサー",
+      "poolClass": "Enhancer",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enhancer_rare_regeneration_treatment",
+      "name": "再生処置",
+      "code": "EXWRS01",
+      "classification": "クラス汎用",
+      "owner": "エンハンサー",
+      "poolClass": "Enhancer",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enhancer_rare_afterglow_barrier",
+      "name": "残響結界",
+      "code": "EXWRS02",
+      "classification": "クラス汎用",
+      "owner": "エンハンサー",
+      "poolClass": "Enhancer",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enhancer_rare_excitation_wave",
+      "name": "励起波",
+      "code": "EXWRS03",
+      "classification": "クラス汎用",
+      "owner": "エンハンサー",
+      "poolClass": "Enhancer",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "guardian_common_shield_bash",
+      "name": "盾撃",
+      "code": "GXWCA01",
+      "classification": "クラス汎用",
+      "owner": "ガーディアン",
+      "poolClass": "Guardian",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "guardian_common_parry",
+      "name": "受け流し",
+      "code": "GXWCA02",
+      "classification": "クラス汎用",
+      "owner": "ガーディアン",
+      "poolClass": "Guardian",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "guardian_common_defensive_stance",
+      "name": "受けの型",
+      "code": "GXWCS01",
+      "classification": "クラス汎用",
+      "owner": "ガーディアン",
+      "poolClass": "Guardian",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "guardian_epic_fortress_breaker",
+      "name": "城塞砕き",
+      "code": "GXWEA01",
+      "classification": "クラス汎用",
+      "owner": "ガーディアン",
+      "poolClass": "Guardian",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "guardian_epic_fortification",
+      "name": "要塞化",
+      "code": "GXWEP01",
+      "classification": "クラス汎用",
+      "owner": "ガーディアン",
+      "poolClass": "Guardian",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "guardian_epic_guarding_zone",
+      "name": "守護圏",
+      "code": "GXWES01",
+      "classification": "クラス汎用",
+      "owner": "ガーディアン",
+      "poolClass": "Guardian",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "guardian_rare_shield_line",
+      "name": "横陣",
+      "code": "GXWRA01",
+      "classification": "クラス汎用",
+      "owner": "ガーディアン",
+      "poolClass": "Guardian",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "guardian_rare_counteroffensive",
+      "name": "反攻",
+      "code": "GXWRS01",
+      "classification": "クラス汎用",
+      "owner": "ガーディアン",
+      "poolClass": "Guardian",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "guardian_rare_endure",
+      "name": "持ち堪え",
+      "code": "GXWRS02",
+      "classification": "クラス汎用",
+      "owner": "ガーディアン",
+      "poolClass": "Guardian",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_common_step_in",
+      "name": "先駆け",
+      "code": "SXWCA01",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_common_step_in",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_common_step_in.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3247,
+            "sha256": "07f105eb5096434d2c1ffe2241128a545c2809ceb0280f8bec9957088b1aa7a3"
+          },
+          "archive": "art/source/cards/art/striker_common_step_in.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_common_chain_fang",
+      "name": "連牙",
+      "code": "SXWCA02",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_common_chain_fang",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_common_chain_fang.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4981,
+            "sha256": "b25dd069175219ab37ff87912e14284af1f48883c4f6a5cfcc3e045352d96056"
+          },
+          "archive": "art/source/cards/art/striker_common_chain_fang.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_phase_calm_blade",
+      "name": "静の太刀",
+      "code": "SXWCA03",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_phase_calm_blade",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_phase_calm_blade.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4579,
+            "sha256": "8e2df2c054c840d17f7e912170dbe131848033d9e2007f777d326b37ed5992aa"
+          },
+          "archive": "art/source/cards/art/striker_phase_calm_blade.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_phase_calm_blade.png"
+          ],
+          "result": "決定済み・比較案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_phase_return_edge",
+      "name": "返し刃",
+      "code": "SXWCA04",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_phase_return_edge",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_phase_return_edge.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5345,
+            "sha256": "8cd741ac251a639b7ac92fcf22dd853193e45f87f215903b69fd1b43a80681f9"
+          },
+          "archive": "art/source/cards/art/striker_phase_return_edge.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_phase_return_edge.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_common_ukemi",
+      "name": "受け身",
+      "code": "SXWCS01",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_common_ukemi",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_common_ukemi.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4753,
+            "sha256": "ee4726cd40e12561acefa4a670098d5890ff767eb6d4c30b6fbd74ed32d9a34b"
+          },
+          "archive": "art/source/cards/art/striker_common_ukemi.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_phase_flowing_stance",
+      "name": "流転の構え",
+      "code": "SXWCS02",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_phase_flowing_stance",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_phase_flowing_stance.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4847,
+            "sha256": "529e527503fdb020453a0cb065ad2b91ea34898e5d33531de4eddb7f2b101cd8"
+          },
+          "archive": "art/source/cards/art/striker_phase_flowing_stance.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_phase_flowing_stance.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_common_rising_break",
+      "name": "昇破",
+      "code": "SXWCS03",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_common_rising_break",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_common_rising_break.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4774,
+            "sha256": "4a635c59369139302b1fd8592937cc822df41e24216098793cb0be8afeb81119"
+          },
+          "archive": "art/source/cards/art/striker_common_rising_break.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_phase_honing",
+      "name": "研ぎ澄まし",
+      "code": "SXWCS04",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_phase_honing",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_phase_honing.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4772,
+            "sha256": "32c9d367d5f5ce14dd5b6acc76417b67c79e8de212878c750e417b19d2ea9c89"
+          },
+          "archive": "art/source/cards/art/striker_phase_honing.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_phase_honing.png",
+            "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_phase_honing.png",
+            "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_phase_honing.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_phase_motion_form",
+      "name": "奔流の構え",
+      "code": "SXWCS05",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_phase_motion_form",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_phase_motion_form.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5668,
+            "sha256": "ce703c7722feea460c7ce45631781f91676ad46823ef72d53928d8971c5c80ff"
+          },
+          "archive": "art/source/cards/art/striker_phase_motion_form.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_phase_motion_form.png",
+            "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_phase_motion_form.png"
+          ],
+          "result": "決定済み・現行維持"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_phase_quelling_shout",
+      "name": "鎮めの一喝",
+      "code": "SXWCS06",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_phase_quelling_shout",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_phase_quelling_shout.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 3809,
+            "sha256": "6bc0860dc14be761253595710cce00fe0a756224ae367d461113b2a5dddda983"
+          },
+          "archive": "art/source/cards/art/striker_phase_quelling_shout.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_phase_quelling_shout.png"
+          ],
+          "result": "決定済み・現行維持"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_common_guard_form",
+      "name": "備えの型",
+      "code": "SXWCS07",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_common_guard_form",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_common_guard_form.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5312,
+            "sha256": "5e387dc5b29800c53ed425d6d24f09df6352eba2eeb18d8e931f6621e6a2edf6"
+          },
+          "archive": "art/source/cards/art/striker_common_guard_form.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_common_guard_form.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_epic_flash_finale",
+      "name": "一閃終幕",
+      "code": "SXWEA01",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_epic_flash_finale",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_epic_flash_finale.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4092,
+            "sha256": "d0a73aeacf8c01c62e057c87bcae54a2b9b95b710df68f0742912df24eaa07e9"
+          },
+          "archive": "art/source/cards/art/striker_epic_flash_finale.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_epic_dance_finale",
+      "name": "乱舞終式",
+      "code": "SXWEP01",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_epic_dance_finale",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_epic_dance_finale.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5550,
+            "sha256": "a1b50851d6239f229feb784f8179749a913ba94628313cb223c4ff1ae91d6cd5"
+          },
+          "archive": "art/source/cards/art/striker_epic_dance_finale.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_sera_ext_afterglow_dance",
+      "name": "残光の舞",
+      "code": "SXWEP02",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_sera_ext_afterglow_dance",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_sera_ext_afterglow_dance.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5948,
+            "sha256": "e1164c31f74c3efbe975daf67141b9975622e6a4d2f5c664b2e5164ad96fd9ee"
+          },
+          "archive": "art/source/cards/art/striker_sera_ext_afterglow_dance.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_sera_ext_afterglow_dance.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_epic_immovable",
+      "name": "不動の構え",
+      "code": "SXWES01",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_epic_immovable",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_epic_immovable.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5538,
+            "sha256": "2118fcff7d5c87f458a83037dd1018060731296233f046555522e0c15e7cea92"
+          },
+          "archive": "art/source/cards/art/striker_epic_immovable.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_rare_spinning_slash",
+      "name": "回転斬り",
+      "code": "SXWRA01",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_rare_spinning_slash",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_rare_spinning_slash.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5568,
+            "sha256": "6c31c27552018ade5e43466ad3e81c0c71743a371a1c5fb25b27ac0d1462d6a3"
+          },
+          "archive": "art/source/cards/art/striker_rare_spinning_slash.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_rare_rising_flurry",
+      "name": "刻み上げ",
+      "code": "SXWRA02",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_rare_rising_flurry",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_rare_rising_flurry.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4678,
+            "sha256": "52df0cd9426993cbf4d44ee4849f02529c4659b63b9f840328e39eb2b0cbe81f"
+          },
+          "archive": "art/source/cards/art/striker_rare_rising_flurry.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_sera_ext_blade_gale",
+      "name": "刃風",
+      "code": "SXWRA03",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_sera_ext_blade_gale",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_sera_ext_blade_gale.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4873,
+            "sha256": "c457f132c401810745f57db943f8a1ba4fe447bdbf87bbce018b5b61f4a46510"
+          },
+          "archive": "art/source/cards/art/striker_sera_ext_blade_gale.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_sera_ext_blade_gale.png"
+          ],
+          "result": "決定済み・比較案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_rare_converging_slash",
+      "name": "収束斬",
+      "code": "SXWRA04",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_rare_converging_slash",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_rare_converging_slash.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5666,
+            "sha256": "0b735993b798318f9abaea2f4fdcb199e3e82ecfeb49801f544d2b6c1f0811c3"
+          },
+          "archive": "art/source/cards/art/striker_rare_converging_slash.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_rare_fighting_spirit",
+      "name": "闘志",
+      "code": "SXWRP01",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_rare_fighting_spirit",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_rare_fighting_spirit.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4206,
+            "sha256": "1893da4d2a9d51f0088dff5a1d9a9ebb23b992e8b2d67354f776fb3883d8e4fc"
+          },
+          "archive": "art/source/cards/art/striker_rare_fighting_spirit.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_rare_fighting_spirit.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_rare_sunder",
+      "name": "気炎",
+      "code": "SXWRS01",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_rare_sunder",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_rare_sunder.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4215,
+            "sha256": "f185ed50cc05aa3467eb0c955c7fca687b58fd517efb37bba2fee95191c1a2b7"
+          },
+          "archive": "art/source/cards/art/striker_rare_sunder.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_rare_meet_head_on",
+      "name": "迎え撃ち",
+      "code": "SXWRS02",
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_rare_meet_head_on",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/striker_rare_meet_head_on.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5496,
+            "sha256": "1f104c15d258f6dabb9044a9f62bb23edc3ec8449439edea3e0bc5ee481a7c26"
+          },
+          "archive": "art/source/cards/art/striker_rare_meet_head_on.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "tactician_common_foresight",
+      "name": "先読み",
+      "code": "TXWCS01",
+      "classification": "クラス汎用",
+      "owner": "タクティシャン",
+      "poolClass": "Tactician",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "tactician_common_prepared_shield",
+      "name": "仕込み盾",
+      "code": "TXWCS02",
+      "classification": "クラス汎用",
+      "owner": "タクティシャン",
+      "poolClass": "Tactician",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "tactician_common_smokescreen",
+      "name": "煙幕",
+      "code": "TXWCS03",
+      "classification": "クラス汎用",
+      "owner": "タクティシャン",
+      "poolClass": "Tactician",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "tactician_epic_layered_defense",
+      "name": "重層防衛",
+      "code": "TXWEA01",
+      "classification": "クラス汎用",
+      "owner": "タクティシャン",
+      "poolClass": "Tactician",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "tactician_epic_venomous_finale",
+      "name": "毒計終幕",
+      "code": "TXWES01",
+      "classification": "クラス汎用",
+      "owner": "タクティシャン",
+      "poolClass": "Tactician",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "tactician_epic_bind_time",
+      "name": "時を束ねる",
+      "code": "TXWES02",
+      "classification": "クラス汎用",
+      "owner": "タクティシャン",
+      "poolClass": "Tactician",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "tactician_rare_virulent_shot",
+      "name": "猛毒射撃",
+      "code": "TXWRA01",
+      "classification": "クラス汎用",
+      "owner": "タクティシャン",
+      "poolClass": "Tactician",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "tactician_rare_signal",
+      "name": "合図",
+      "code": "TXWRP01",
+      "classification": "クラス汎用",
+      "owner": "タクティシャン",
+      "poolClass": "Tactician",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "tactician_rare_chain_plan",
+      "name": "連環の計",
+      "code": "TXWRS01",
+      "classification": "クラス汎用",
+      "owner": "タクティシャン",
+      "poolClass": "Tactician",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enhancer_legend_hymn",
+      "name": "天上の讃歌",
+      "code": "EXVLP01",
+      "classification": "クラス伝説",
+      "owner": "エンハンサー",
+      "poolClass": "Enhancer",
+      "kind": [
+        "Legend"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "enhancer_legend_hymn",
+          "current": {
+            "file": "src/Client/public/assets/cards/art-full/enhancer_legend_hymn.png",
+            "width": 112,
+            "height": 157,
+            "bytes": 9878,
+            "sha256": "5e834a2007e5611e177d0be2ec46ad8f8f5228b0f29b6d2529213d11169d1496"
+          },
+          "archive": "art/source/cards/art-full/enhancer_legend_hymn.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "guardian_legend_bastion",
+      "name": "不落の城塞",
+      "code": "GXVLS01",
+      "classification": "クラス伝説",
+      "owner": "ガーディアン",
+      "poolClass": "Guardian",
+      "kind": [
+        "Legend"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "guardian_legend_bastion",
+          "current": {
+            "file": "src/Client/public/assets/cards/art-full/guardian_legend_bastion.png",
+            "width": 112,
+            "height": 157,
+            "bytes": 8578,
+            "sha256": "8024d81aa934c6f9d47e87d5ebc2cb092a31903073e91470c54d99bd16cb42f7"
+          },
+          "archive": "art/source/cards/art-full/guardian_legend_bastion.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "striker_legend_peerless",
+      "name": "天下無双",
+      "code": "SXVLA01",
+      "classification": "クラス伝説",
+      "owner": "ストライカー",
+      "poolClass": "Striker",
+      "kind": [
+        "Legend"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "striker_legend_peerless",
+          "current": {
+            "file": "src/Client/public/assets/cards/art-full/striker_legend_peerless.png",
+            "width": 112,
+            "height": 157,
+            "bytes": 7537,
+            "sha256": "3a0695ec1e8d879c06467338c8ef19819e9fa8cb8337f529d2492597473585f5"
+          },
+          "archive": "art/source/cards/art-full/striker_legend_peerless.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "tactician_legend_stratagem",
+      "name": "神算鬼謀",
+      "code": "TXVLS01",
+      "classification": "クラス伝説",
+      "owner": "タクティシャン",
+      "poolClass": "Tactician",
+      "kind": [
+        "Legend"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "tactician_legend_stratagem",
+          "current": {
+            "file": "src/Client/public/assets/cards/art-full/tactician_legend_stratagem.png",
+            "width": 112,
+            "height": 157,
+            "bytes": 6816,
+            "sha256": "d285ce85f7463d70716eca606cc6120bd39ce6b2a35d595064529b60cb591502"
+          },
+          "archive": "art/source/cards/art-full/tactician_legend_stratagem.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_common_jab",
+      "name": "小突き",
+      "code": "UXWCA01",
+      "classification": "ユニバーサル",
+      "owner": "全員・つかさ初期",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [
+        "tutorial_tsukasa"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_common_jab",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_common_jab.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4573,
+            "sha256": "dd091d2db76685e023568f926bddf5d47ac551371772a74b167a64999ea66096"
+          },
+          "archive": "art/source/cards/art/universal_common_jab.png",
+          "previous": [],
+          "result": "参考・共通絵維持"
+        }
+      ],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-starter-card-art/pixel/universal_common_jab__tutorial_tsukasa.png"
+      ]
+    },
+    {
+      "id": "universal_common_precise_strike",
+      "name": "気合い打ち",
+      "code": "UXWCA02",
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_common_precise_strike",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_common_precise_strike.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4410,
+            "sha256": "47af5a2488c82270b69e7c7d4b5edb5307cfbae555b7bb2181a6c1d1ff8b9d3b"
+          },
+          "archive": "art/source/cards/art/universal_common_precise_strike.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/universal_common_precise_strike.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_common_heavy_strike",
+      "name": "重い一撃",
+      "code": "UXWCA03",
+      "classification": "ユニバーサル",
+      "owner": "全員・つかさ初期",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [
+        "tutorial_tsukasa"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_common_heavy_strike",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_common_heavy_strike.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5148,
+            "sha256": "022ab7fbf1d51b5ccdf0bf4833598fbfa09b998ab658ba450dc8f4b2886347ee"
+          },
+          "archive": "art/source/cards/art/universal_common_heavy_strike.png",
+          "previous": [],
+          "result": "参考・共通絵維持"
+        }
+      ],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-starter-card-art/pixel/universal_common_heavy_strike__tutorial_tsukasa.png"
+      ]
+    },
+    {
+      "id": "universal_common_full_force",
+      "name": "力任せ",
+      "code": "UXWCA04",
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_common_full_force",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_common_full_force.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5050,
+            "sha256": "55be02c8390a82c1fcb921983fa4cca664b2ea148f5428ca4e03b4bc74934282"
+          },
+          "archive": "art/source/cards/art/universal_common_full_force.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_common_brace",
+      "name": "身構え",
+      "code": "UXWCS01",
+      "classification": "ユニバーサル",
+      "owner": "全員・つかさ初期",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [
+        "tutorial_tsukasa"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_common_brace",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_common_brace.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5098,
+            "sha256": "8095140f763bf4152806e49d9eed4100d780e1972e297f9129dc3d910d1198e3"
+          },
+          "archive": "art/source/cards/art/universal_common_brace.png",
+          "previous": [],
+          "result": "参考・共通絵維持"
+        }
+      ],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-starter-card-art/pixel/universal_common_brace__tutorial_tsukasa.png"
+      ]
+    },
+    {
+      "id": "universal_common_immediate_response",
+      "name": "即応",
+      "code": "UXWCS02",
+      "classification": "ユニバーサル",
+      "owner": "全員・つかさ初期",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [
+        "tutorial_tsukasa"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_common_immediate_response",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_common_immediate_response.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5010,
+            "sha256": "6a4ffee591bed3b3146a5841670669f7add5c5c663fa558a934fb9e66c1e65d0"
+          },
+          "archive": "art/source/cards/art/universal_common_immediate_response.png",
+          "previous": [],
+          "result": "参考・共通絵維持"
+        }
+      ],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-starter-card-art/pixel/universal_common_immediate_response__tutorial_tsukasa.png"
+      ]
+    },
+    {
+      "id": "universal_common_rebrace",
+      "name": "構え直し",
+      "code": "UXWCS03",
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_common_rebrace",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_common_rebrace.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5512,
+            "sha256": "6940e9811637f869a4c4e15c3967864636397fb834b8f3f778c4af18fac6ccd8"
+          },
+          "archive": "art/source/cards/art/universal_common_rebrace.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_common_hold_ground",
+      "name": "踏ん張り",
+      "code": "UXWCS04",
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_common_hold_ground",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_common_hold_ground.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5558,
+            "sha256": "ca958f434943cdf03bf04e21a1fe78862be1dbea22887fa2868b3b9445fc44f1"
+          },
+          "archive": "art/source/cards/art/universal_common_hold_ground.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/universal_common_hold_ground.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_epic_breakthrough",
+      "name": "突破口",
+      "code": "UXWEA01",
+      "classification": "ユニバーサル",
+      "owner": "全員・つかさ初期",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [
+        "tutorial_tsukasa"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_epic_breakthrough",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_epic_breakthrough.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5240,
+            "sha256": "208df33fc69d116c1d9b78d3a7b426c839d46fb878c26d72a8a92a1db0de86b9"
+          },
+          "archive": "art/source/cards/art/universal_epic_breakthrough.png",
+          "previous": [],
+          "result": "参考・共通絵維持"
+        }
+      ],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-starter-card-art/pixel/universal_epic_breakthrough__tutorial_tsukasa.png"
+      ]
+    },
+    {
+      "id": "universal_epic_whirlwind",
+      "name": "旋風斬",
+      "code": "UXWEA02",
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_epic_whirlwind",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_epic_whirlwind.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5265,
+            "sha256": "f9b4f4fdef89044638b54b18b03fb8af8629bfc4adc1c22b9f48a6862dc38720"
+          },
+          "archive": "art/source/cards/art/universal_epic_whirlwind.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_epic_all_in",
+      "name": "渾身の一撃",
+      "code": "UXWEA03",
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_epic_all_in",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_epic_all_in.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4704,
+            "sha256": "939b085e89ca5373a046fe99f5fe3b9b7497eb9946949e7c567bede19bcb12c8"
+          },
+          "archive": "art/source/cards/art/universal_epic_all_in.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_epic_reconstruction",
+      "name": "再構成",
+      "code": "UXWES01",
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_epic_reconstruction",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_epic_reconstruction.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5778,
+            "sha256": "781e0958ddea7ae166d0780f97f1a8bcebea6b66b945b10e93d99ebfda3c5649"
+          },
+          "archive": "art/source/cards/art/universal_epic_reconstruction.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_epic_free_link",
+      "name": "自由連結",
+      "code": "UXWES02",
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_epic_free_link",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_epic_free_link.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5515,
+            "sha256": "2159064a1975813111e20581d99812931672e646751a4f28757349abbaef2f0c"
+          },
+          "archive": "art/source/cards/art/universal_epic_free_link.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_epic_second_wind",
+      "name": "一息",
+      "code": "UXWES03",
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_epic_second_wind",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_epic_second_wind.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 2784,
+            "sha256": "32ecc2da56c3c89aa8c2535e7235dd13cf7d04eac28dd8d4821a98306ddb0825"
+          },
+          "archive": "art/source/cards/art/universal_epic_second_wind.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_epic_fortress_stance",
+      "name": "要塞の構え",
+      "code": "UXWES04",
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_epic_fortress_stance",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_epic_fortress_stance.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5283,
+            "sha256": "3d53e6ba78b6133da1dc8d2cfa5b780579f8c31193cda3a1f2be8ecfd686b684"
+          },
+          "archive": "art/source/cards/art/universal_epic_fortress_stance.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_epic_total_defense",
+      "name": "総力防御",
+      "code": "UXWES05",
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_epic_total_defense",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_epic_total_defense.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5374,
+            "sha256": "6a3bad045e2cc4716639df1cb02d6cdc817ef987dcdf84e324503f5a8cf3f614"
+          },
+          "archive": "art/source/cards/art/universal_epic_total_defense.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_rare_deterrence",
+      "name": "牽制",
+      "code": "UXWRA01",
+      "classification": "ユニバーサル",
+      "owner": "全員・つかさ初期",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [
+        "tutorial_tsukasa"
+      ],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_rare_deterrence",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_rare_deterrence.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4979,
+            "sha256": "3c4cd7f5e44a2f882c25c24f71ca872fdff36bd80314c31374bc548c50234085"
+          },
+          "archive": "art/source/cards/art/universal_rare_deterrence.png",
+          "previous": [],
+          "result": "参考・共通絵維持"
+        }
+      ],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-starter-card-art/pixel/universal_rare_deterrence__tutorial_tsukasa.png"
+      ]
+    },
+    {
+      "id": "universal_rare_sweeping_cut",
+      "name": "なぎ払い",
+      "code": "UXWRA02",
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_rare_sweeping_cut",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_rare_sweeping_cut.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4178,
+            "sha256": "751d2f6171d996b41eeeb2b9174f4ca3479c765828803ca02129c3eb6d171a08"
+          },
+          "archive": "art/source/cards/art/universal_rare_sweeping_cut.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_rare_sweep",
+      "name": "露払い",
+      "code": "UXWRA03",
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_rare_sweep",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_rare_sweep.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4924,
+            "sha256": "3a19ea1d1393bf9e2f6eaaefe12ef1437f7a3a56efbd2b175719c14303597385"
+          },
+          "archive": "art/source/cards/art/universal_rare_sweep.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_rare_triple_thrust",
+      "name": "三段突き",
+      "code": "UXWRA04",
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_rare_triple_thrust",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_rare_triple_thrust.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5195,
+            "sha256": "5226029a20684a0151428e4656d44c7df5482292d266f089dafdbb04da317daf"
+          },
+          "archive": "art/source/cards/art/universal_rare_triple_thrust.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_rare_equipment_check",
+      "name": "装備点検",
+      "code": "UXWRS01",
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_rare_equipment_check",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_rare_equipment_check.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4060,
+            "sha256": "e6fdcd5a3da4d723ccb99bded2fb2002affa25050c82c0e41f76798de72021e6"
+          },
+          "archive": "art/source/cards/art/universal_rare_equipment_check.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_rare_preparatory_motion",
+      "name": "予備動作",
+      "code": "UXWRS02",
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_rare_preparatory_motion",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_rare_preparatory_motion.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4358,
+            "sha256": "9a6a62631280e407db182c9b96bae90c7b742407dcb839c685cff193df4ded04"
+          },
+          "archive": "art/source/cards/art/universal_rare_preparatory_motion.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_rare_readiness",
+      "name": "備え",
+      "code": "UXWRS03",
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_rare_readiness",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_rare_readiness.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4285,
+            "sha256": "e5b67a6c3e1e9ab40e81bbda21477a8cdc08c6991b1c5191cf91eeac62271cad"
+          },
+          "archive": "art/source/cards/art/universal_rare_readiness.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_rare_iron_wall",
+      "name": "鉄壁",
+      "code": "UXWRS04",
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "poolClass": "Universal",
+      "kind": [
+        "Reward"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_rare_iron_wall",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/universal_rare_iron_wall.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5338,
+            "sha256": "7bb8ba0a3a22c9c0108d548fead6c83760b57633062ce0d9f20cdd0375e56081"
+          },
+          "archive": "art/source/cards/art/universal_rare_iron_wall.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "universal_legend_golden_dawn",
+      "name": "黄金の夜明け",
+      "code": "UXVLS01",
+      "classification": "共通伝説",
+      "owner": "全クラス",
+      "poolClass": "Universal",
+      "kind": [
+        "Legend"
+      ],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "universal_legend_golden_dawn",
+          "current": {
+            "file": "src/Client/public/assets/cards/art-full/universal_legend_golden_dawn.png",
+            "width": 112,
+            "height": 157,
+            "bytes": 9243,
+            "sha256": "832225d91010497e8e1a9ebec25211eb35112169500f750887e400d7aff9b93d"
+          },
+          "archive": "art/source/cards/art-full/universal_legend_golden_dawn.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "starter_summon_3",
+      "name": "ウィスプ",
+      "code": "UXVCU01",
+      "classification": "召喚",
+      "owner": "ユニバーサル・特殊",
+      "poolClass": "Universal",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "wisp_will_o_wisp",
+      "name": "鬼火",
+      "code": "MXZXA01",
+      "classification": "ユニット行動",
+      "owner": "ウィスプ",
+      "poolClass": null,
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "wisp_spark",
+      "name": "火花",
+      "code": "MXZXA02",
+      "classification": "ユニット行動",
+      "owner": "ウィスプ",
+      "poolClass": null,
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "wisp_scatterflame",
+      "name": "散火",
+      "code": "MXZXA03",
+      "classification": "ユニット行動",
+      "owner": "ウィスプ",
+      "poolClass": null,
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "wisp_aegis",
+      "name": "燐盾",
+      "code": "MXZXS01",
+      "classification": "ユニット行動",
+      "owner": "ウィスプ",
+      "poolClass": null,
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "curse_brand",
+      "name": "烙印",
+      "code": "XXHXH01",
+      "classification": "カース",
+      "owner": "特殊",
+      "poolClass": null,
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "curse_brand",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/curse_brand.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4545,
+            "sha256": "83a269a2d0a0c15cabbd3a352bc1aff4cac6d5d34f46dfe30dd83ca3b9720b89"
+          },
+          "archive": "art/source/cards/art/curse_brand.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "curse_regret",
+      "name": "後悔",
+      "code": "XXHXH02",
+      "classification": "カース",
+      "owner": "特殊",
+      "poolClass": null,
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "curse_regret",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/curse_regret.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5537,
+            "sha256": "10e820c386eb93f31d6379b6e27283824c05912c8fa06c65ed3f8f74cbf29bfe"
+          },
+          "archive": "art/source/cards/art/curse_regret.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "curse_burden",
+      "name": "重荷",
+      "code": "XXHXH03",
+      "classification": "カース",
+      "owner": "特殊",
+      "poolClass": null,
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "curse_burden",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/curse_burden.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5497,
+            "sha256": "5af2ab37da53d9fdfa8fd817340402ad7c99b8e8622e29327c5945646e120d17"
+          },
+          "archive": "art/source/cards/art/curse_burden.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "curse_avarice",
+      "name": "強欲",
+      "code": "XXHXH04",
+      "classification": "カース",
+      "owner": "特殊",
+      "poolClass": null,
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "curse_avarice",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/curse_avarice.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5463,
+            "sha256": "42441216fdb371eaa20b56b4ef4cb844548146f329d9eaa760447b7b3e2864a6"
+          },
+          "archive": "art/source/cards/art/curse_avarice.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "curse_dread",
+      "name": "恐怖",
+      "code": "XXHXH05",
+      "classification": "カース",
+      "owner": "特殊",
+      "poolClass": null,
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "curse_dread",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/curse_dread.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5428,
+            "sha256": "1ed6e448ad823f68aea5654140b4cc1cb8529d353f4e7a6228682e9d30fa5b78"
+          },
+          "archive": "art/source/cards/art/curse_dread.png",
+          "previous": [
+            "art/source/_prototypes/2026-12-15-character-card-art/pixel/curse_dread.png"
+          ],
+          "result": "試作済み"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "curse_vertigo",
+      "name": "眩暈",
+      "code": "XXHXH06",
+      "classification": "カース",
+      "owner": "特殊",
+      "poolClass": null,
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "curse_vertigo",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/curse_vertigo.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5493,
+            "sha256": "3758d845eea03115b75b87a574fbd8468f21ad01ab068f1767c2fc06ebe1916a"
+          },
+          "archive": "art/source/cards/art/curse_vertigo.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "curse_ache",
+      "name": "鈍痛",
+      "code": "XXHXH07",
+      "classification": "カース",
+      "owner": "特殊",
+      "poolClass": null,
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "curse_ache",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/curse_ache.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 5154,
+            "sha256": "ec213c082422adfd10b09eaf7fa21e3879fdd201f8405ce72d6a7d0d11dd2f61"
+          },
+          "archive": "art/source/cards/art/curse_ache.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "curse_oblivion",
+      "name": "忘却",
+      "code": "XXHXH08",
+      "classification": "カース",
+      "owner": "特殊",
+      "poolClass": null,
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "curse_oblivion",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/curse_oblivion.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4613,
+            "sha256": "a367cb0432f3ba38a921b9e4010232436222821113e9cce04ff69bbf1e987a6a"
+          },
+          "archive": "art/source/cards/art/curse_oblivion.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "curse_severance",
+      "name": "断絶",
+      "code": "XXHXH09",
+      "classification": "カース",
+      "owner": "特殊",
+      "poolClass": null,
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": true,
+      "fixed": [
+        {
+          "key": "curse_severance",
+          "current": {
+            "file": "src/Client/public/assets/cards/art/curse_severance.png",
+            "width": 106,
+            "height": 80,
+            "bytes": 4329,
+            "sha256": "8c1a718c86dc36df57f2a34d71e60d8deee06229f9ae19d79f5220cda4a3c7c5"
+          },
+          "archive": "art/source/cards/art/curse_severance.png",
+          "previous": [],
+          "result": "今回の本案"
+        }
+      ],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_guardian_golem_fierce_bash",
+      "name": "猛撃",
+      "code": "M1BXA01",
+      "classification": "敵行動",
+      "owner": "ガーディアン・ゴーレム",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_guardian_golem_twin_slam",
+      "name": "双撃",
+      "code": "M1BXA02",
+      "classification": "敵行動",
+      "owner": "ガーディアン・ゴーレム",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_six_ghost_divider",
+      "name": "分裂",
+      "code": "M1BXA03",
+      "classification": "敵行動",
+      "owner": "シックスゴースト",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_six_ghost_inferno",
+      "name": "業火",
+      "code": "M1BXA04",
+      "classification": "敵行動",
+      "owner": "シックスゴースト",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_slime_king_slam",
+      "name": "叩き潰し",
+      "code": "M1BXA05",
+      "classification": "敵行動",
+      "owner": "キング・スライム",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_guardian_golem_defensive_mode",
+      "name": "防御形態",
+      "code": "M1BXS01",
+      "classification": "敵行動",
+      "owner": "ガーディアン・ゴーレム",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_six_ghost_embolden",
+      "name": "鼓舞",
+      "code": "M1BXS02",
+      "classification": "敵行動",
+      "owner": "シックスゴースト",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_slime_king_divide",
+      "name": "分裂",
+      "code": "M1BXS03",
+      "classification": "敵行動",
+      "owner": "キング・スライム",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_slime_king_roar",
+      "name": "咆哮",
+      "code": "M1BXS04",
+      "classification": "敵行動",
+      "owner": "キング・スライム",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_six_ghost_grudge",
+      "name": "怨嗟",
+      "code": "M1BXS05",
+      "classification": "敵行動",
+      "owner": "シックスゴースト・開幕",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/enemy_six_ghost_grudge.png"
+      ]
+    },
+    {
+      "id": "enemy_hobgoblin_rush",
+      "name": "突進",
+      "code": "M1FXA01",
+      "classification": "敵行動",
+      "owner": "ホブゴブリン",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_iron_golem_a_iron_fist",
+      "name": "鉄拳",
+      "code": "M1FXA02",
+      "classification": "敵行動",
+      "owner": "アイアン・ゴーレム A",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_iron_golem_b_hammer_swing",
+      "name": "鉄槌",
+      "code": "M1FXA03",
+      "classification": "敵行動",
+      "owner": "アイアン・ゴーレム B",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_iron_golem_c_fortify",
+      "name": "要塞化",
+      "code": "M1FXA04",
+      "classification": "敵行動",
+      "owner": "アイアン・ゴーレム C",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_iron_golem_c_ground_pound",
+      "name": "地鳴らし",
+      "code": "M1FXA05",
+      "classification": "敵行動",
+      "owner": "アイアン・ゴーレム C",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_sleeping_dragon_fire_breath",
+      "name": "火炎の息",
+      "code": "M1FXA06",
+      "classification": "敵行動",
+      "owner": "眠れる竜",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_sleeping_dragon_tail_swipe",
+      "name": "尾の一撃",
+      "code": "M1FXA07",
+      "classification": "敵行動",
+      "owner": "眠れる竜",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_hobgoblin_bellow",
+      "name": "咆哮",
+      "code": "M1FXS01",
+      "classification": "敵行動",
+      "owner": "ホブゴブリン",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_iron_golem_a_plating",
+      "name": "装甲",
+      "code": "M1FXS02",
+      "classification": "敵行動",
+      "owner": "アイアン・ゴーレム A",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_iron_golem_b_overheat",
+      "name": "過熱",
+      "code": "M1FXS03",
+      "classification": "敵行動",
+      "owner": "アイアン・ゴーレム B",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_sleeping_dragon_slumber",
+      "name": "まどろみ",
+      "code": "M1FXS04",
+      "classification": "敵行動",
+      "owner": "眠れる竜・開幕",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_bandit_backstab",
+      "name": "背刺し",
+      "code": "M1ZXA01",
+      "classification": "敵行動",
+      "owner": "バンディット",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_big_slime_bounce",
+      "name": "跳ね回り",
+      "code": "M1ZXA02",
+      "classification": "敵行動",
+      "owner": "ビッグ・スライム",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_cave_bat_b_dive",
+      "name": "急降下",
+      "code": "M1ZXA03",
+      "classification": "敵行動",
+      "owner": "ケーブ・バット B",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_dark_cultist_dark_strike",
+      "name": "闇の一撃",
+      "code": "M1ZXA04",
+      "classification": "敵行動",
+      "owner": "ダーク・カルティスト",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_goblin_c_throw_knife",
+      "name": "投げナイフ",
+      "code": "M1ZXA05",
+      "classification": "敵行動",
+      "owner": "ゴブリン C",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_ogre_club_smash",
+      "name": "棍棒打ち",
+      "code": "M1ZXA06",
+      "classification": "敵行動",
+      "owner": "オーガ",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_slime_spike_s_flame_tackle",
+      "name": "火炎体当たり",
+      "code": "M1ZXA07",
+      "classification": "敵行動",
+      "owner": "スパイク・スライム",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_blue_orc_war_cry",
+      "name": "雄叫び",
+      "code": "M1ZXS01",
+      "classification": "敵行動",
+      "owner": "ブルー・オーク",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_cave_bat_a_screech",
+      "name": "金切り声",
+      "code": "M1ZXS02",
+      "classification": "敵行動",
+      "owner": "ケーブ・バット A",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_dark_cultist_incantation",
+      "name": "詠唱",
+      "code": "M1ZXS03",
+      "classification": "敵行動",
+      "owner": "ダーク・カルティスト・開幕",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_dire_wolf_howl",
+      "name": "遠吠え",
+      "code": "M1ZXS04",
+      "classification": "敵行動",
+      "owner": "ダイア・ウルフ",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_goblin_a_taunt",
+      "name": "挑発",
+      "code": "M1ZXS05",
+      "classification": "敵行動",
+      "owner": "ゴブリン A",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_goblin_b_hide",
+      "name": "隠れる",
+      "code": "M1ZXS06",
+      "classification": "敵行動",
+      "owner": "ゴブリン B",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_jaw_worm_bellow",
+      "name": "咆哮",
+      "code": "M1ZXS07",
+      "classification": "敵行動",
+      "owner": "ジョウ・ワーム",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_louse_red_curl",
+      "name": "丸まる",
+      "code": "M1ZXS08",
+      "classification": "敵行動",
+      "owner": "レッド・ラウス",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_mushroom_a_spore_cloud",
+      "name": "胞子雲",
+      "code": "M1ZXS09",
+      "classification": "敵行動",
+      "owner": "マッシュルーム A",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_mushroom_b_sporecoat",
+      "name": "胞子の衣",
+      "code": "M1ZXS10",
+      "classification": "敵行動",
+      "owner": "マッシュルーム B",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_red_orc_rage",
+      "name": "激昂",
+      "code": "M1ZXS11",
+      "classification": "敵行動",
+      "owner": "レッド・オーク",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_slime_acid_s_lick",
+      "name": "舐める",
+      "code": "M1ZXS12",
+      "classification": "敵行動",
+      "owner": "アシッド・スライム",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_bandit_pickpocket",
+      "name": "すり取り",
+      "code": "M1ZXS13",
+      "classification": "敵行動",
+      "owner": "バンディット・開幕",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_act2_boss_charge",
+      "name": "突撃",
+      "code": "M2BXA01",
+      "classification": "敵行動",
+      "owner": "機兵隊長",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_act2_boss_volley",
+      "name": "一斉射撃",
+      "code": "M2BXA02",
+      "classification": "敵行動",
+      "owner": "機兵隊長",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_act2_boss_fortify",
+      "name": "要塞化",
+      "code": "M2BXS01",
+      "classification": "敵行動",
+      "owner": "機兵隊長",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_act2_elite_heavy",
+      "name": "重撃",
+      "code": "M2FXA01",
+      "classification": "敵行動",
+      "owner": "重装機兵",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_act2_elite_stance",
+      "name": "構え",
+      "code": "M2FXS01",
+      "classification": "敵行動",
+      "owner": "重装機兵",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_act2_brute_smash",
+      "name": "叩きつけ",
+      "code": "M2ZXA01",
+      "classification": "敵行動",
+      "owner": "剛拳",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_act2_grunt_slash",
+      "name": "斬撃",
+      "code": "M2ZXA02",
+      "classification": "敵行動",
+      "owner": "鋼兵",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_act3_boss_storm",
+      "name": "嵐撃",
+      "code": "M3BXA01",
+      "classification": "敵行動",
+      "owner": "終焉の王",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_act3_boss_wrath",
+      "name": "憤怒",
+      "code": "M3BXA02",
+      "classification": "敵行動",
+      "owner": "終焉の王",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_act3_boss_bulwark",
+      "name": "防壁",
+      "code": "M3BXS01",
+      "classification": "敵行動",
+      "owner": "終焉の王",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_act3_elite_execute",
+      "name": "処刑",
+      "code": "M3FXA01",
+      "classification": "敵行動",
+      "owner": "深淵の執行者",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_act3_elite_rampart",
+      "name": "城壁",
+      "code": "M3FXS01",
+      "classification": "敵行動",
+      "owner": "深淵の執行者",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_act3_elite_verdict",
+      "name": "宣告",
+      "code": "M3FXS02",
+      "classification": "敵行動",
+      "owner": "深淵の執行者・開幕",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_act3_brute_crush",
+      "name": "粉砕",
+      "code": "M3ZXA01",
+      "classification": "敵行動",
+      "owner": "闇鎧騎士",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_act3_grunt_pierce",
+      "name": "刺突",
+      "code": "M3ZXA02",
+      "classification": "敵行動",
+      "owner": "闇兵",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_common_attack",
+      "name": "通常攻撃",
+      "code": "MXWXA01",
+      "classification": "敵行動",
+      "owner": "共通34体",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_common_double_attack",
+      "name": "連続攻撃",
+      "code": "MXWXA02",
+      "classification": "敵行動",
+      "owner": "共通6体",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_common_heavy_attack",
+      "name": "強攻撃",
+      "code": "MXWXA03",
+      "classification": "敵行動",
+      "owner": "共通10体",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_common_prepare",
+      "name": "臨戦態勢",
+      "code": "MXWXS01",
+      "classification": "敵行動",
+      "owner": "共通13体",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": [
+        "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/enemy_common_prepare.png"
+      ]
+    },
+    {
+      "id": "enemy_common_defend",
+      "name": "通常防御",
+      "code": "MXWXS02",
+      "classification": "敵行動",
+      "owner": "共通34体",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_common_heavy_defend",
+      "name": "強防御",
+      "code": "MXWXS03",
+      "classification": "敵行動",
+      "owner": "共通8体",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_common_strengthen",
+      "name": "攻勢強化",
+      "code": "MXWXS04",
+      "classification": "敵行動",
+      "owner": "共通5体",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    },
+    {
+      "id": "enemy_common_weaken",
+      "name": "萎縮付与",
+      "code": "MXWXS05",
+      "classification": "敵行動",
+      "owner": "共通5体",
+      "poolClass": "Enemy",
+      "kind": [],
+      "eligible": [],
+      "deckOwners": [],
+      "hasFixed": false,
+      "fixed": [],
+      "otherTrials": []
+    }
+  ]
+}
