@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>キャラクター固有UI｜The Karmic Summoner</title>
+<link rel="stylesheet" href="insignia.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#150c0b;color:#fff3d6;font:16px/1.65 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:24px 12px 64px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(21px,4vw,32px);letter-spacing:.06em}
+h2{font-size:20px}
+small,p{color:#daba8c}
+.switch{position:sticky;top:0;z-index:1;display:flex;justify-content:center;gap:20px;background:#1d100af7;border-block:1px solid #ab7739;margin:16px 0;padding:12px}
+label{cursor:pointer;padding:4px 8px}
+input{accent-color:#be8038}
+a{color:#ffdb93}
+a:focus-visible,input:focus-visible{outline:3px solid white;outline-offset:3px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(308px,100%),1fr));gap:14px}
+article{background:linear-gradient(#362015,#1e1112);border:1px solid #80552e;box-shadow:inset 0 0 0 3px #21110c,inset 0 0 0 4px #583516;padding:18px 12px}
+header,.group,.credit{display:flex;align-items:center;gap:10px;justify-content:center}
+header{border-bottom:1px solid #724e31;padding-bottom:12px;justify-content:start}
+header img{width:72px;height:72px;image-rendering:pixelated;background:#190f10;border:1px solid #af804f}
+.group{margin:14px auto 10px;gap:6px}
+.part{position:relative;display:inline-grid;place-items:center;background-position:center;background-size:100% 100%;background-repeat:no-repeat;font-weight:800;line-height:1;letter-spacing:.05em}
+.part>i{position:absolute;inset:0;--crest-width:100%;--crest-height:100%}
+.part>span{position:relative;text-shadow:1px 1px 1px black,-1px -1px 1px black,0 0 4px black}
+.energy{width:92px;height:92px;color:#ffdc8a;font-size:34px}
+.energy em{font:normal 16px sans-serif;color:white}
+.ready{width:152px;height:60px;font:700 16px monospace;letter-spacing:.14em}
+.skill{width:88px;height:60px;font-size:20px}
+.skill b{position:absolute;bottom:2px;right:2px;display:grid;place-items:center;width:19px;height:19px;border:1px solid #e6b562;border-radius:50%;background:#291507;color:white;font-size:13px}
+.credit{justify-content:space-evenly;font-size:14px;color:#ffdfb1}
+.credit span{min-width:34%;text-align:center}
+article p{font-size:14px;margin:16px 6px 0}
+footer{margin-top:16px;text-align:center;font-size:14px}
+.switch:has(#current:checked)~.gallery i{display:none}
+.switch:has(#current:checked)~.gallery .part{background-image:var(--old);image-rendering:pixelated}
+.switch:has(#current:checked)~.gallery .ready{background:linear-gradient(#f4bd78 6%,#a34525 10%,#601b0f 56%,#872e15 88%,#f4bd78 94%);clip-path:polygon(0 50%,9% 7%,42% 7%,50% 0,58% 7%,91% 7%,100% 50%,91% 93%,58% 93%,50% 100%,42% 93%,9% 93%)}
+.switch:has(#proposal:checked)~.gallery .skill span{padding-top:4px}
+</style>
+<main data-crest-ui="on">
+<small>THE KARMIC SUMMONER</small>
+<h1>キャラクター固有UI</h1>
+<p>エナジー・ターン終了・戦技・奥義の原寸見本です。選択はこのページ内だけに反映されます。</p>
+<div class="switch" role="radiogroup" aria-label="表示の比較">
+<label><input type="radio" name="ui" id="current"> 金縁の現行</label>
+<label><input type="radio" name="ui" id="proposal" checked> 固有UI案</label>
+</div>
+<section class="gallery">
+<article data-crest-owner="default">
+<header><img src="../../../../src/Client/public/assets/actors/heroes/default/stand.png" alt=""><div><h2>残光剣士セラ</h2><small>特性　残光の軌跡</small></div></header>
+<div class="group"><div class="part energy" style="--old:url('../../../../src/Client/public/assets/ui/heroes/default/energy.png')"><i aria-hidden="true" data-crest-part="energy"></i><span>2<em>/3</em></span></div><div class="part ready"><i aria-hidden="true" data-crest-part="ready"></i><span>READY</span></div></div>
+<div class="group"><div class="part tactical skill" style="--old:url('../../../../src/Client/public/assets/ui/heroes/default/tactical.png')"><i aria-hidden="true" data-crest-part="tactical"></i><span>戦技</span><b>3</b></div><div class="part ultimate skill" style="--old:url('../../../../src/Client/public/assets/ui/heroes/default/ultimate.png')"><i aria-hidden="true" data-crest-part="ultimate"></i><span>奥義</span><b>6</b></div></div>
+<div class="credit"><span>瞬歩</span><span>残光乱舞</span></div>
+<p>銀髪と紺の外套を地色に、緋の一閃を白い残光が追う。<br>剣の軌跡を二度重ね、終撃で保存した順に光が戻る。</p>
+<footer><a href="../../../../docs/agent-log/2026-12-15-character-ui/01-sera.png">戦闘画面を含む比較PNG</a></footer>
+</article>
+<article data-crest-owner="striker_shion">
+<header><img src="../../../../src/Client/public/assets/actors/heroes/striker_shion/stand.png" alt=""><div><h2>転相拳士シオン</h2><small>特性　呼吸転換</small></div></header>
+<div class="group"><div class="part energy" style="--old:url('../../../../src/Client/public/assets/ui/heroes/striker_shion/energy.png')"><i aria-hidden="true" data-crest-part="energy"></i><span>2<em>/3</em></span></div><div class="part ready"><i aria-hidden="true" data-crest-part="ready"></i><span>READY</span></div></div>
+<div class="group"><div class="part tactical skill" style="--old:url('../../../../src/Client/public/assets/ui/heroes/striker_shion/tactical.png')"><i aria-hidden="true" data-crest-part="tactical"></i><span>戦技</span><b>1</b></div><div class="part ultimate skill" style="--old:url('../../../../src/Client/public/assets/ui/heroes/striker_shion/ultimate.png')"><i aria-hidden="true" data-crest-part="ultimate"></i><span>奥義</span><b>7</b></div></div>
+<div class="credit"><span>転身</span><span>両極拳</span></div>
+<p>髪と手甲に合わせて左に朱、右に青。二つの流れを結ぶ。<br>静は低い二重の波紋、動は跳ね上がる三本の線で読む。</p>
+<footer><a href="../../../../docs/agent-log/2026-12-15-character-ui/02-shion.png">戦闘画面を含む比較PNG</a></footer>
+</article>
+<article data-crest-owner="striker_cain">
+<header><img src="../../../../src/Client/public/assets/actors/heroes/striker_cain/stand.png" alt=""><div><h2>断絶鎌魔カイン</h2><small>特性　断絶の鎌</small></div></header>
+<div class="group"><div class="part energy" style="--old:url('../../../../src/Client/public/assets/ui/heroes/striker_cain/energy.png')"><i aria-hidden="true" data-crest-part="energy"></i><span>2<em>/3</em></span></div><div class="part ready"><i aria-hidden="true" data-crest-part="ready"></i><span>READY</span></div></div>
+<div class="group"><div class="part tactical skill" style="--old:url('../../../../src/Client/public/assets/ui/heroes/striker_cain/tactical.png')"><i aria-hidden="true" data-crest-part="tactical"></i><span>戦技</span><b>2</b></div><div class="part ultimate skill" style="--old:url('../../../../src/Client/public/assets/ui/heroes/striker_cain/ultimate.png')"><i aria-hidden="true" data-crest-part="ultimate"></i><span>奥義</span><b>6</b></div></div>
+<div class="credit"><span>業招き</span><span>処刑執行</span></div>
+<p>黒鉄と白い仮面に、刃の赤と紫の瘴気を細く通す。<br>切れた鎖は断絶。業招きは瘴気、処刑執行は大鎌で示す。</p>
+<footer><a href="../../../../docs/agent-log/2026-12-15-character-ui/03-cain.png">戦闘画面を含む比較PNG</a></footer>
+</article>
+<article data-crest-owner="tutorial_tsukasa">
+<header><img src="../../../../src/Client/public/assets/actors/heroes/tutorial_tsukasa/stand.png" alt=""><div><h2>歌言つかさ</h2><small>特性　声援　チュートリアル</small></div></header>
+<div class="group"><div class="part energy" style="--old:url('../../../../src/Client/public/assets/ui/heroes/tutorial_tsukasa/energy.png')"><i aria-hidden="true" data-crest-part="energy"></i><span>2<em>/3</em></span></div><div class="part ready"><i aria-hidden="true" data-crest-part="ready"></i><span>READY</span></div></div>
+<div class="group"><div class="part tactical skill" style="--old:url('../../../../src/Client/public/assets/ui/heroes/tutorial_tsukasa/tactical.png')"><i aria-hidden="true" data-crest-part="tactical"></i><span>戦技</span><b>3</b></div><div class="part ultimate skill" style="--old:url('../../../../src/Client/public/assets/ui/heroes/tutorial_tsukasa/ultimate.png')"><i aria-hidden="true" data-crest-part="ultimate"></i><span>奥義</span><b>5</b></div></div>
+<div class="credit"><span>エール</span><span>アンコール</span></div>
+<p>衣装の苺色とミントを、白い縁と片側の結び目で束ねる。<br>声援は外に広がる波、アンコールは返ってくる星の軌道。</p>
+<footer><a href="../../../../docs/agent-log/2026-12-15-character-ui/04-tsukasa.png">戦闘画面を含む比較PNG</a></footer>
+</article>
+<article data-crest-owner="guardian_mireille">
+<header><img src="../../../../src/Client/public/assets/actors/heroes/guardian_mireille/stand.png" alt=""><div><h2>鉄衛騎士ミレイユ</h2><small>特性　積層装甲　準備中</small></div></header>
+<div class="group"><div class="part energy" style="--old:url('../../../../src/Client/public/assets/ui/heroes/guardian_mireille/energy.png')"><i aria-hidden="true" data-crest-part="energy"></i><span>2<em>/3</em></span></div><div class="part ready"><i aria-hidden="true" data-crest-part="ready"></i><span>READY</span></div></div>
+<div class="group"><div class="part tactical skill" style="--old:url('../../../../src/Client/public/assets/ui/heroes/guardian_mireille/tactical.png')"><i aria-hidden="true" data-crest-part="tactical"></i><span>戦技</span><b>3</b></div><div class="part ultimate skill" style="--old:url('../../../../src/Client/public/assets/ui/heroes/guardian_mireille/ultimate.png')"><i aria-hidden="true" data-crest-part="ultimate"></i><span>奥義</span><b>6</b></div></div>
+<div class="credit"><span>守護配置</span><span>鉄壁反攻</span></div>
+<p>青い盾に銀の翼と金の縁。髪飾りの白花を留め金に。<br>積み重ねた装甲を盾の段差に、反攻を上向きの剣にした。</p>
+<footer><a href="../../../../docs/agent-log/2026-12-15-character-ui/05-mireille.png">戦闘画面を含む比較PNG</a></footer>
+</article>
+<article data-crest-owner="tactician_yuno">
+<header><img src="../../../../src/Client/public/assets/actors/heroes/tactician_yuno/stand.png" alt=""><div><h2>作戦参謀ユノ</h2><small>特性　策応　準備中</small></div></header>
+<div class="group"><div class="part energy" style="--old:url('../../../../src/Client/public/assets/ui/heroes/tactician_yuno/energy.png')"><i aria-hidden="true" data-crest-part="energy"></i><span>2<em>/3</em></span></div><div class="part ready"><i aria-hidden="true" data-crest-part="ready"></i><span>READY</span></div></div>
+<div class="group"><div class="part tactical skill" style="--old:url('../../../../src/Client/public/assets/ui/heroes/tactician_yuno/tactical.png')"><i aria-hidden="true" data-crest-part="tactical"></i><span>戦技</span><b>3</b></div><div class="part ultimate skill" style="--old:url('../../../../src/Client/public/assets/ui/heroes/tactician_yuno/ultimate.png')"><i aria-hidden="true" data-crest-part="ultimate"></i><span>奥義</span><b>9</b></div></div>
+<div class="credit"><span>継戦指揮</span><span>連環毒計</span></div>
+<p>深緑の外套と革帯、真鍮の弩を方眼の上に配した。<br>伏策は折れ線の節、連環毒計は連なる環と毒の一滴。</p>
+<footer><a href="../../../../docs/agent-log/2026-12-15-character-ui/06-yuno.png">戦闘画面を含む比較PNG</a></footer>
+</article>
+<article data-crest-owner="enhancer_lyra">
+<header><img src="../../../../src/Client/public/assets/actors/heroes/enhancer_lyra/stand.png" alt=""><div><h2>調律師リラ</h2><small>特性　調和　準備中</small></div></header>
+<div class="group"><div class="part energy" style="--old:url('../../../../src/Client/public/assets/ui/heroes/enhancer_lyra/energy.png')"><i aria-hidden="true" data-crest-part="energy"></i><span>2<em>/3</em></span></div><div class="part ready"><i aria-hidden="true" data-crest-part="ready"></i><span>READY</span></div></div>
+<div class="group"><div class="part tactical skill" style="--old:url('../../../../src/Client/public/assets/ui/heroes/enhancer_lyra/tactical.png')"><i aria-hidden="true" data-crest-part="tactical"></i><span>戦技</span><b>2</b></div><div class="part ultimate skill" style="--old:url('../../../../src/Client/public/assets/ui/heroes/enhancer_lyra/ultimate.png')"><i aria-hidden="true" data-crest-part="ultimate"></i><span>奥義</span><b>8</b></div></div>
+<div class="credit"><span>治癒の音色</span><span>生命交響曲</span></div>
+<p>薄紫の髪と白いレース、杖先の竪琴を金の弦でつなぐ。<br>治癒の一音から、仲間を包む幾重もの響きへと広げる。</p>
+<footer><a href="../../../../docs/agent-log/2026-12-15-character-ui/07-lyra.png">戦闘画面を含む比較PNG</a></footer>
+</article>
+</section>
+<footer>採用検討用の静的見本です。ゲーム本体の設定・データは変更しません。</footer>
+</main>
+</html>

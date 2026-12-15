@@ -1,0 +1,204 @@
+/* 提案専用の装飾レイヤー。数値、状態、選択判定は元のUIに置く。 */
+[data-crest-ui="on"] [data-crest-owner] {
+  --crest-sheet: none;
+  --crest-light: #fff0cd;
+  --crest-accent: #ffd28a;
+}
+[data-crest-ui="on"] [data-crest-owner="default"] {
+  --crest-sheet: url("./default.svg");
+  --crest-light: #f4f9ff;
+  --crest-accent: #ff9ca9;
+  --crest-secondary: #86dcef;
+  --crest-enamel: #19203a;
+}
+[data-crest-ui="on"] [data-crest-owner="striker_shion"] {
+  --crest-sheet: url("./striker_shion.svg");
+  --crest-light: #ebfaff;
+  --crest-accent: #ffa17a;
+  --crest-secondary: #6edbff;
+  --crest-enamel: #141c32;
+}
+[data-crest-ui="on"] [data-crest-owner="striker_cain"] {
+  --crest-sheet: url("./striker_cain.svg");
+  --crest-light: #ffe9ce;
+  --crest-accent: #ff8381;
+  --crest-secondary: #c596ff;
+  --crest-enamel: #211524;
+}
+[data-crest-ui="on"] [data-crest-owner="tutorial_tsukasa"] {
+  --crest-sheet: url("./tutorial_tsukasa.svg");
+  --crest-light: #fff4ed;
+  --crest-accent: #ffb0d0;
+  --crest-secondary: #78f7ee;
+  --crest-enamel: #411631;
+}
+[data-crest-ui="on"] [data-crest-owner="guardian_mireille"] {
+  --crest-sheet: url("./guardian_mireille.svg");
+  --crest-light: #ecf9ff;
+  --crest-accent: #90caff;
+  --crest-secondary: #ffd472;
+  --crest-enamel: #101f3a;
+}
+[data-crest-ui="on"] [data-crest-owner="tactician_yuno"] {
+  --crest-sheet: url("./tactician_yuno.svg");
+  --crest-light: #f3ffdb;
+  --crest-accent: #c9f784;
+  --crest-secondary: #ffcc76;
+  --crest-enamel: #102a25;
+}
+[data-crest-ui="on"] [data-crest-owner="enhancer_lyra"] {
+  --crest-sheet: url("./enhancer_lyra.svg");
+  --crest-light: #fff5ff;
+  --crest-accent: #e0baff;
+  --crest-secondary: #ffda83;
+  --crest-enamel: #271943;
+}
+[data-crest-ui="on"] [data-crest-part] {
+  display: inline-block;
+  pointer-events: none;
+  flex: none;
+  vertical-align: middle;
+  background-image: var(--crest-sheet, none);
+  background-repeat: no-repeat;
+  background-size: var(--crest-size);
+  background-position: var(--crest-position);
+  width: var(--crest-width, var(--crest-natural-width));
+  height: var(--crest-height, var(--crest-natural-height));
+}
+/* 専用の状態を他のキャラの空き領域から拾わない。 */
+[data-crest-ui="on"] [data-crest-owner]:not([data-crest-owner="striker_shion"]) :is([data-crest-part="calm"],[data-crest-part="motion"]),
+[data-crest-ui="on"] [data-crest-owner]:not([data-crest-owner="default"]) [data-crest-part="saved"] {
+  background-image: none;
+}
+[data-crest-ui="on"] [data-crest-part="crest"] {
+  --crest-position: 0.669643% 0.669643%;
+  --crest-size: 800% 800%;
+  --crest-natural-width: 64px;
+  --crest-natural-height: 64px;
+}
+[data-crest-ui="on"] [data-crest-part="tacticMark"] {
+  --crest-position: 15.625% 0.669643%;
+  --crest-size: 800% 800%;
+  --crest-natural-width: 64px;
+  --crest-natural-height: 64px;
+}
+[data-crest-ui="on"] [data-crest-part="ultimateMark"] {
+  --crest-position: 30.803571% 0.669643%;
+  --crest-size: 800% 800%;
+  --crest-natural-width: 64px;
+  --crest-natural-height: 64px;
+}
+[data-crest-ui="on"] [data-crest-part="energy"] {
+  --crest-position: 52.5% 0.75%;
+  --crest-size: 457.142857% 457.142857%;
+  --crest-natural-width: 112px;
+  --crest-natural-height: 112px;
+}
+[data-crest-ui="on"] [data-crest-part="tactical"] {
+  --crest-position: 76.886792% 0.663717%;
+  --crest-size: 581.818182% 853.333333%;
+  --crest-natural-width: 88px;
+  --crest-natural-height: 60px;
+}
+[data-crest-ui="on"] [data-crest-part="ultimate"] {
+  --crest-position: 98.820755% 0.663717%;
+  --crest-size: 581.818182% 853.333333%;
+  --crest-natural-width: 88px;
+  --crest-natural-height: 60px;
+}
+[data-crest-ui="on"] [data-crest-part="ready"] {
+  --crest-position: 0.833333% 15.929204%;
+  --crest-size: 336.842105% 853.333333%;
+  --crest-natural-width: 152px;
+  --crest-natural-height: 60px;
+}
+[data-crest-ui="on"] [data-crest-part="combo"] {
+  --crest-position: 0.914634% 31.944444%;
+  --crest-size: 278.26087% 640%;
+  --crest-natural-width: 184px;
+  --crest-natural-height: 80px;
+}
+[data-crest-ui="on"] [data-crest-part="gauge"] {
+  --crest-position: 0.914634% 46.280992%;
+  --crest-size: 278.26087% 1828.571429%;
+  --crest-natural-width: 184px;
+  --crest-natural-height: 28px;
+}
+[data-crest-ui="on"] [data-crest-part="segment"] {
+  --crest-position: 33.064516% 15.182186%;
+  --crest-size: 3200% 2844.444444%;
+  --crest-natural-width: 16px;
+  --crest-natural-height: 18px;
+}
+[data-crest-ui="on"] [data-crest-part="hint"] {
+  --crest-position: 75.462963% 14.285714%;
+  --crest-size: 640% 2327.272727%;
+  --crest-natural-width: 80px;
+  --crest-natural-height: 22px;
+}
+[data-crest-ui="on"] [data-crest-part="aim"] {
+  --crest-position: 94.292237% 14.375%;
+  --crest-size: 691.891892% 1600%;
+  --crest-natural-width: 74px;
+  --crest-natural-height: 32px;
+}
+[data-crest-ui="on"] [data-crest-part="intent"] {
+  --crest-position: 52.34375% 25.744681%;
+  --crest-size: 400% 1219.047619%;
+  --crest-natural-width: 128px;
+  --crest-natural-height: 42px;
+}
+[data-crest-ui="on"] [data-crest-part="name"] {
+  --crest-position: 98.529412% 24.472574%;
+  --crest-size: 297.674419% 1347.368421%;
+  --crest-natural-width: 172px;
+  --crest-natural-height: 38px;
+}
+[data-crest-ui="on"] [data-crest-part="avatar"] {
+  --crest-position: 0.688073% 59.40367%;
+  --crest-size: 673.684211% 673.684211%;
+  --crest-natural-width: 76px;
+  --crest-natural-height: 76px;
+}
+[data-crest-ui="on"] [data-crest-part="seal"] {
+  --crest-position: 53.888889% 47.222222%;
+  --crest-size: 336.842105% 336.842105%;
+  --crest-natural-width: 152px;
+  --crest-natural-height: 152px;
+}
+[data-crest-ui="on"] [data-crest-part="record"] {
+  --crest-position: 97.527473% 36.382979%;
+  --crest-size: 345.945946% 1219.047619%;
+  --crest-natural-width: 148px;
+  --crest-natural-height: 42px;
+}
+[data-crest-ui="on"] [data-crest-part="focus"] {
+  --crest-position: 99.147727% 46.848739%;
+  --crest-size: 320% 1422.222222%;
+  --crest-natural-width: 160px;
+  --crest-natural-height: 36px;
+}
+[data-crest-ui="on"] [data-crest-part="cutin"] {
+  --crest-position: 46.703297% 75.688073%;
+  --crest-size: 155.151515% 673.684211%;
+  --crest-natural-width: 330px;
+  --crest-natural-height: 76px;
+}
+[data-crest-ui="on"] [data-crest-part="calm"] {
+  --crest-position: 1.136364% 93.468468%;
+  --crest-size: 320% 752.941176%;
+  --crest-natural-width: 160px;
+  --crest-natural-height: 68px;
+}
+[data-crest-ui="on"] [data-crest-part="motion"] {
+  --crest-position: 49.147727% 93.468468%;
+  --crest-size: 320% 752.941176%;
+  --crest-natural-width: 160px;
+  --crest-natural-height: 68px;
+}
+[data-crest-ui="on"] [data-crest-part="saved"] {
+  --crest-position: 0.909091% 90.04329%;
+  --crest-size: 281.318681% 1024%;
+  --crest-natural-width: 182px;
+  --crest-natural-height: 50px;
+}

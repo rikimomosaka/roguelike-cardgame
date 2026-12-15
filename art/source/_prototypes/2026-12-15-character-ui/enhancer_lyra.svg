@@ -1,0 +1,324 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" preserveAspectRatio="none">
+<defs>
+<linearGradient id="gold" x2="0" y2="1"><stop offset="0.000" stop-color="#fff3c8"/><stop offset="0.250" stop-color="#e6b169"/><stop offset="0.500" stop-color="#7f4121"/><stop offset="0.750" stop-color="#ffc978"/><stop offset="1.000" stop-color="#9c5a30"/></linearGradient>
+<linearGradient id="metal" x2="0" y2="1"><stop offset="0.000" stop-color="#fff5ff"/><stop offset="0.250" stop-color="#b49ad6"/><stop offset="0.500" stop-color="#52414d"/><stop offset="0.750" stop-color="#fff5ff"/><stop offset="1.000" stop-color="#b49ad6"/></linearGradient>
+<linearGradient id="enamel" x2="0" y2="1"><stop offset="0.000" stop-color="#53317d"/><stop offset="0.333" stop-color="#271943"/><stop offset="0.667" stop-color="#100f1d"/><stop offset="1.000" stop-color="#271943"/></linearGradient>
+<linearGradient id="pop" x2="0" y2="1"><stop offset="0.000" stop-color="#fff5ff"/><stop offset="0.333" stop-color="#e0baff"/><stop offset="0.667" stop-color="#a87ee6"/><stop offset="1.000" stop-color="#53317d"/></linearGradient>
+<linearGradient id="side" x2="0" y2="1"><stop offset="0.000" stop-color="#ffda83"/><stop offset="0.500" stop-color="#b49ad6"/><stop offset="1.000" stop-color="#53317d"/></linearGradient>
+</defs>
+<g id="crest" transform="translate(3 3)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M15 11 Q-7 27 15 42 Q32 50 31 58 M49 11 Q71 27 49 42 Q34 50 33 58" fill="none" stroke="url(#gold)" stroke-width="6"/>
+<path d="M15 12 49 12 M20 55 44 55" fill="none" stroke="#e8b76a" stroke-width="4"/>
+<path d="M21 14 21 38 M28 14 28 42 M36 14 36 42 M43 14 43 38" fill="none" stroke="#fff5ff" stroke-width="2"/>
+<path d="M7 12 Q7 7 12 7 Q17 7 17 12 Q17 17 12 17 Q7 17 7 12Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M47 12 Q47 7 52 7 Q57 7 57 12 Q57 17 52 17 Q47 17 47 12Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M32 34 40 44 32 54 24 44Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M32 35 39 44 32 53 25 44Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M32 37.52 37.04 44 32 50.48 26.96 44Z" fill="#a87ee6" fill-rule="evenodd"/>
+<path d="M30.6 39.32 32.49 42.2 30.6 45.08 28.71 42.2Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M32 0.88 33.13 9.88 39.88 11 33.13 12.13 32 21.13 30.88 12.13 24.13 11 30.88 9.88Z" fill="#fff5ff" fill-rule="evenodd"/>
+</g>
+<g id="tacticMark" transform="translate(70 3)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M22 46 22 13 54 5 54 41 49 41 49 18 28 24 28 46Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M6 47 Q6 39 17 39 Q28 39 28 47 Q28 55 17 55 Q6 55 6 47Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M32 41 Q32 33 43 33 Q54 33 54 41 Q54 49 43 49 Q32 49 32 41Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M13 1.63 14.38 12.63 22.63 14 14.38 15.38 13 26.38 11.63 15.38 3.38 14 11.63 12.63Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M13 12 13 29 M5 21 21 21" fill="none" stroke="#fff5ff" stroke-width="4"/>
+</g>
+<g id="ultimateMark" transform="translate(138 3)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M22.45 16.36 Q8.59 28.52 22.45 39.92 Q33.16 46 32.53 52.08 M43.87 16.36 Q57.73 28.52 43.87 39.92 Q34.42 46 33.79 52.08" fill="none" stroke="url(#gold)" stroke-width="4.17"/>
+<path d="M22.45 17.12 43.87 17.12 M25.6 49.8 40.72 49.8" fill="none" stroke="#e8b76a" stroke-width="2.78"/>
+<path d="M26.23 18.64 26.23 36.88 M30.64 18.64 30.64 39.92 M35.68 18.64 35.68 39.92 M40.09 18.64 40.09 36.88" fill="none" stroke="#fff5ff" stroke-width="1.39"/>
+<path d="M17.41 17.12 Q17.41 13.32 20.56 13.32 Q23.71 13.32 23.71 17.12 Q23.71 20.92 20.56 20.92 Q17.41 20.92 17.41 17.12Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M42.61 17.12 Q42.61 13.32 45.76 13.32 Q48.91 13.32 48.91 17.12 Q48.91 20.92 45.76 20.92 Q42.61 20.92 42.61 17.12Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M33.16 33.84 38.2 41.44 33.16 49.04 28.12 41.44Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M33.16 34.6 37.57 41.44 33.16 48.28 28.75 41.44Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M33.16 36.52 36.34 41.44 33.16 46.36 29.98 41.44Z" fill="#a87ee6" fill-rule="evenodd"/>
+<path d="M32.28 37.88 33.47 40.07 32.28 42.26 31.09 40.07Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M33.16 8.66 33.87 15.5 38.12 16.36 33.87 17.21 33.16 24.05 32.45 17.21 28.2 16.36 32.45 15.5Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M8 15 Q-5 42 19 54 M56 15 Q69 42 45 54 M12 25 Q9 37 19 45 M52 25 Q55 37 45 45" fill="none" stroke="#e0baff" stroke-width="3"/>
+<path d="M32 39.75 33.25 49.75 40.75 51 33.25 52.25 32 62.25 30.75 52.25 23.25 51 30.75 49.75Z" fill="#fff5ff" fill-rule="evenodd"/>
+</g>
+<g id="energy" transform="translate(210 3)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M11 51 Q5 23 39 17 L56 5 73 17 Q104 23 101 51 Q98 81 73 92 L56 105 37 92 Q10 81 11 51Z" fill="url(#enamel)" fill-rule="evenodd"/>
+<path d="M11 51 Q5 23 39 17 L56 5 73 17 Q104 23 101 51 Q98 81 73 92 L56 105 37 92 Q10 81 11 51Z" fill="none" stroke="#100b12" stroke-width="10"/>
+<path d="M11 51 Q5 23 39 17 L56 5 73 17 Q104 23 101 51 Q98 81 73 92 L56 105 37 92 Q10 81 11 51Z" fill="none" stroke="url(#gold)" stroke-width="8"/>
+<path d="M11 51 Q5 23 39 17 L56 5 73 17 Q104 23 101 51 Q98 81 73 92 L56 105 37 92 Q10 81 11 51Z" fill="none" stroke="#100b12" stroke-width="4"/>
+<path d="M11 51 Q5 23 39 17 L56 5 73 17 Q104 23 101 51 Q98 81 73 92 L56 105 37 92 Q10 81 11 51Z" fill="none" stroke="url(#gold)" stroke-width="0.95"/>
+<path d="M21 33 39 23 74 23 90 34 M24 77 41 88 71 88 86 77" fill="none" stroke="#b49ad6" stroke-width="1" opacity="0.63"/>
+<path d="M12 26 Q-2 71 38 93 L56 107 74 93 Q119 60 99 22 M6 31 Q12 89 54 89 Q100 91 105 31" fill="none" stroke="#ffda83" stroke-width="2"/>
+<path d="M8 39 Q8 36 11 36 Q14 36 14 39 Q14 42 11 42 Q8 42 8 39Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M96 39 Q96 36 99 36 Q102 36 102 39 Q102 42 99 42 Q96 42 96 39Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M10 63 Q10 60 13 60 Q16 60 16 63 Q16 66 13 66 Q10 66 10 63Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M96 63 Q96 60 99 60 Q102 60 102 63 Q102 66 99 66 Q96 66 96 63Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M23 85 Q23 82 26 82 Q29 82 29 85 Q29 88 26 88 Q23 88 23 85Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M83 85 Q83 82 86 82 Q89 82 89 85 Q89 88 86 88 Q83 88 83 85Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M56 90 64 98 56 106 48 98Z" fill="url(#pop)" fill-rule="evenodd"/>
+<path d="M20 18 21 26 27 27 21 28 20 36 19 28 13 27 19 26Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M92 23.38 92.63 28.38 96.38 29 92.63 29.63 92 34.63 91.38 29.63 87.63 29 91.38 28.38Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M56 0 74 16 56 32 38 16Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M56 2 72 16 56 30 40 16Z" fill="url(#enamel)" fill-rule="evenodd"/>
+<path d="M48.03 6.16 Q37.72 13.66 48.03 20.69 Q56 24.44 55.53 28.19 M63.97 6.16 Q74.28 13.66 63.97 20.69 Q56.94 24.44 56.47 28.19" fill="none" stroke="url(#gold)" stroke-width="2.81"/>
+<path d="M48.03 6.63 63.97 6.63 M50.38 26.78 61.63 26.78" fill="none" stroke="#e8b76a" stroke-width="1.88"/>
+<path d="M50.84 7.56 50.84 18.81 M54.13 7.56 54.13 20.69 M57.88 7.56 57.88 20.69 M61.16 7.56 61.16 18.81" fill="none" stroke="#fff5ff" stroke-width="0.94"/>
+<path d="M44.28 6.63 Q44.28 4.28 46.63 4.28 Q48.97 4.28 48.97 6.63 Q48.97 8.97 46.63 8.97 Q44.28 8.97 44.28 6.63Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M63.03 6.63 Q63.03 4.28 65.38 4.28 Q67.72 4.28 67.72 6.63 Q67.72 8.97 65.38 8.97 Q63.03 8.97 63.03 6.63Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M56 16.94 59.75 21.63 56 26.31 52.25 21.63Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M56 17.41 59.28 21.63 56 25.84 52.72 21.63Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M56 18.59 58.36 21.63 56 24.66 53.64 21.63Z" fill="#a87ee6" fill-rule="evenodd"/>
+<path d="M55.34 19.43 56.23 20.78 55.34 22.13 54.46 20.78Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M56 1.41 56.53 5.63 59.69 6.16 56.53 6.69 56 10.9 55.48 6.69 52.31 6.16 55.48 5.63Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M56 86 63 95 56 104 49 95Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M56 87 62 95 56 103 50 95Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M56 89.24 60.32 95 56 100.76 51.68 95Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M54.8 90.84 56.42 93.4 54.8 95.96 53.18 93.4Z" fill="#fff5ff" fill-rule="evenodd"/>
+</g>
+<g id="tactical" transform="translate(326 3)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M4 30 Q3 13 26 13 L44 7 64 13 Q85 13 84 30 L81 44 Q77 53 59 52 L44 56 28 52 Q4 52 4 39Z" fill="url(#enamel)" fill-rule="evenodd"/>
+<path d="M4 30 Q3 13 26 13 L44 7 64 13 Q85 13 84 30 L81 44 Q77 53 59 52 L44 56 28 52 Q4 52 4 39Z" fill="none" stroke="#100b12" stroke-width="6.5"/>
+<path d="M4 30 Q3 13 26 13 L44 7 64 13 Q85 13 84 30 L81 44 Q77 53 59 52 L44 56 28 52 Q4 52 4 39Z" fill="none" stroke="url(#metal)" stroke-width="4.5"/>
+<path d="M4 30 Q3 13 26 13 L44 7 64 13 Q85 13 84 30 L81 44 Q77 53 59 52 L44 56 28 52 Q4 52 4 39Z" fill="none" stroke="#100b12" stroke-width="2.25"/>
+<path d="M4 30 Q3 13 26 13 L44 7 64 13 Q85 13 84 30 L81 44 Q77 53 59 52 L44 56 28 52 Q4 52 4 39Z" fill="none" stroke="url(#metal)" stroke-width="0.95"/>
+<path d="M6 25 Q16 38 25 36 M65 34 Q77 34 82 25" fill="none" stroke="#ffda83" stroke-width="1.1" opacity="0.8"/>
+<path d="M6 29 Q16 42 25 40 M65 38 Q77 38 82 29" fill="none" stroke="#ffda83" stroke-width="1.1" opacity="0.8"/>
+<path d="M6 33 Q16 46 25 44 M65 42 Q77 42 82 33" fill="none" stroke="#ffda83" stroke-width="1.1" opacity="0.8"/>
+<path d="M11 27 Q11 25 13 25 Q15 25 15 27 Q15 29 13 29 Q11 29 11 27Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M72 32 Q72 30 74 30 Q76 30 76 32 Q76 34 74 34 Q72 34 72 32Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M23 13 44 1 65 13 54 21 34 21Z" fill="#271943" fill-rule="evenodd"/>
+<path d="M40.25 15.81 40.25 4.47 52.25 1.72 52.25 14.09 50.38 14.09 50.38 6.19 42.5 8.25 42.5 15.81Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M34.25 16.16 Q34.25 13.41 38.38 13.41 Q42.5 13.41 42.5 16.16 Q42.5 18.91 38.38 18.91 Q34.25 18.91 34.25 16.16Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M44 14.09 Q44 11.34 48.13 11.34 Q52.25 11.34 52.25 14.09 Q52.25 16.84 48.13 16.84 Q44 16.84 44 14.09Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M36.88 0.56 37.39 4.34 40.49 4.81 37.39 5.29 36.88 9.07 36.36 5.29 33.27 4.81 36.36 4.34Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M36.88 4.13 36.88 9.97 M33.88 7.22 39.88 7.22" fill="none" stroke="#fff5ff" stroke-width="1.44"/>
+</g>
+<g id="ultimate" transform="translate(419 3)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M1 5 22 13 19 26 7 23Z M87 5 65 13 69 26 81 23Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M4 30 Q3 13 26 13 L44 7 64 13 Q85 13 84 30 L81 44 Q77 53 59 52 L44 56 28 52 Q4 52 4 39Z" fill="url(#enamel)" fill-rule="evenodd"/>
+<path d="M4 30 Q3 13 26 13 L44 7 64 13 Q85 13 84 30 L81 44 Q77 53 59 52 L44 56 28 52 Q4 52 4 39Z" fill="none" stroke="#100b12" stroke-width="6.5"/>
+<path d="M4 30 Q3 13 26 13 L44 7 64 13 Q85 13 84 30 L81 44 Q77 53 59 52 L44 56 28 52 Q4 52 4 39Z" fill="none" stroke="url(#gold)" stroke-width="4.5"/>
+<path d="M4 30 Q3 13 26 13 L44 7 64 13 Q85 13 84 30 L81 44 Q77 53 59 52 L44 56 28 52 Q4 52 4 39Z" fill="none" stroke="#100b12" stroke-width="2.25"/>
+<path d="M4 30 Q3 13 26 13 L44 7 64 13 Q85 13 84 30 L81 44 Q77 53 59 52 L44 56 28 52 Q4 52 4 39Z" fill="none" stroke="url(#gold)" stroke-width="0.95"/>
+<path d="M6 25 Q16 38 25 36 M65 34 Q77 34 82 25" fill="none" stroke="#ffda83" stroke-width="1.1" opacity="0.8"/>
+<path d="M6 29 Q16 42 25 40 M65 38 Q77 38 82 29" fill="none" stroke="#ffda83" stroke-width="1.1" opacity="0.8"/>
+<path d="M6 33 Q16 46 25 44 M65 42 Q77 42 82 33" fill="none" stroke="#ffda83" stroke-width="1.1" opacity="0.8"/>
+<path d="M11 27 Q11 25 13 25 Q15 25 15 27 Q15 29 13 29 Q11 29 11 27Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M72 32 Q72 30 74 30 Q76 30 76 32 Q76 34 74 34 Q72 34 72 32Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M23 13 44 1 65 13 54 21 34 21Z" fill="#271943" fill-rule="evenodd"/>
+<path d="M40.42 5.62 Q35.22 9.8 40.42 13.72 Q44.44 15.81 44.2 17.9 M48.45 5.62 Q53.65 9.8 48.45 13.72 Q44.91 15.81 44.67 17.9" fill="none" stroke="url(#gold)" stroke-width="1.5"/>
+<path d="M40.42 5.89 48.45 5.89 M41.6 17.12 47.27 17.12" fill="none" stroke="#e8b76a" stroke-width="1"/>
+<path d="M41.84 6.41 41.84 12.68 M43.49 6.41 43.49 13.72 M45.38 6.41 45.38 13.72 M47.03 6.41 47.03 12.68" fill="none" stroke="#fff5ff" stroke-width="0.5"/>
+<path d="M38.53 5.89 Q38.53 4.58 39.71 4.58 Q40.89 4.58 40.89 5.89 Q40.89 7.19 39.71 7.19 Q38.53 7.19 38.53 5.89Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M47.98 5.89 Q47.98 4.58 49.16 4.58 Q50.34 4.58 50.34 5.89 Q50.34 7.19 49.16 7.19 Q47.98 7.19 47.98 5.89Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M44.44 11.63 46.33 14.24 44.44 16.86 42.55 14.24Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M44.44 11.89 46.09 14.24 44.44 16.6 42.78 14.24Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M44.44 12.55 45.63 14.24 44.44 15.94 43.24 14.24Z" fill="#a87ee6" fill-rule="evenodd"/>
+<path d="M44.11 13.02 44.55 13.77 44.11 14.53 43.66 13.77Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M44.44 2.98 44.7 5.33 46.3 5.62 44.7 5.92 44.44 8.27 44.17 5.92 42.58 5.62 44.17 5.33Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M35 5.16 Q30.13 14.44 39.13 18.56 M53 5.16 Q57.88 14.44 48.88 18.56 M36.5 8.59 Q35.38 12.72 39.13 15.47 M51.5 8.59 Q52.63 12.72 48.88 15.47" fill="none" stroke="#e0baff" stroke-width="1.08"/>
+<path d="M44 13.66 44.47 17.1 47.28 17.53 44.47 17.96 44 21.4 43.53 17.96 40.72 17.53 43.53 17.1Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M23 7.38 23.63 12.38 27.38 13 23.63 13.63 23 18.63 22.38 13.63 18.63 13 22.38 12.38Z" fill="#fff3c8" fill-rule="evenodd"/>
+<path d="M64 8.38 64.63 13.38 68.38 14 64.63 14.63 64 19.63 63.38 14.63 59.63 14 63.38 13.38Z" fill="#fff3c8" fill-rule="evenodd"/>
+<path d="M44 48 49 52 44 56 39 52Z" fill="url(#gold)" fill-rule="evenodd"/>
+</g>
+<g id="ready" transform="translate(3 72)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M6 30 Q8 8 33 10 L74 4 121 10 Q146 8 146 30 Q146 51 122 49 L76 56 31 50 Q6 52 6 30Z" fill="url(#enamel)" fill-rule="evenodd"/>
+<path d="M6 30 Q8 8 33 10 L74 4 121 10 Q146 8 146 30 Q146 51 122 49 L76 56 31 50 Q6 52 6 30Z" fill="none" stroke="#100b12" stroke-width="8"/>
+<path d="M6 30 Q8 8 33 10 L74 4 121 10 Q146 8 146 30 Q146 51 122 49 L76 56 31 50 Q6 52 6 30Z" fill="none" stroke="url(#gold)" stroke-width="6"/>
+<path d="M6 30 Q8 8 33 10 L74 4 121 10 Q146 8 146 30 Q146 51 122 49 L76 56 31 50 Q6 52 6 30Z" fill="none" stroke="#100b12" stroke-width="3"/>
+<path d="M6 30 Q8 8 33 10 L74 4 121 10 Q146 8 146 30 Q146 51 122 49 L76 56 31 50 Q6 52 6 30Z" fill="none" stroke="url(#gold)" stroke-width="0.95"/>
+<path d="M39 15 114 15 M39 44 109 44" fill="none" stroke="#b49ad6" stroke-width="1"/>
+<path d="M107 31 Q128 46 147 16" fill="none" stroke="#e8b76a" stroke-width="1.3"/>
+<path d="M107 35 Q128 50 147 20" fill="none" stroke="#e8b76a" stroke-width="1.3"/>
+<path d="M107 39 Q128 54 147 24" fill="none" stroke="#e8b76a" stroke-width="1.3"/>
+<path d="M18.27 19.33 Q7.61 27.08 18.27 34.34 Q26.5 38.22 26.02 42.09 M34.73 19.33 Q45.39 27.08 34.73 34.34 Q27.47 38.22 26.98 42.09" fill="none" stroke="url(#gold)" stroke-width="2.91"/>
+<path d="M18.27 19.81 34.73 19.81 M20.69 40.64 32.31 40.64" fill="none" stroke="#e8b76a" stroke-width="1.94"/>
+<path d="M21.17 20.78 21.17 32.41 M24.56 20.78 24.56 34.34 M28.44 20.78 28.44 34.34 M31.83 20.78 31.83 32.41" fill="none" stroke="#fff5ff" stroke-width="0.97"/>
+<path d="M14.39 19.81 Q14.39 17.39 16.81 17.39 Q19.23 17.39 19.23 19.81 Q19.23 22.23 16.81 22.23 Q14.39 22.23 14.39 19.81Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M33.77 19.81 Q33.77 17.39 36.19 17.39 Q38.61 17.39 38.61 19.81 Q38.61 22.23 36.19 22.23 Q33.77 22.23 33.77 19.81Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M26.5 30.47 30.38 35.31 26.5 40.16 22.63 35.31Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M26.5 30.95 29.89 35.31 26.5 39.67 23.11 35.31Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M26.5 32.17 28.94 35.31 26.5 38.45 24.06 35.31Z" fill="#a87ee6" fill-rule="evenodd"/>
+<path d="M25.82 33.05 26.74 34.44 25.82 35.84 24.91 34.44Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M26.5 14.43 27.05 18.79 30.32 19.33 27.05 19.88 26.5 24.23 25.96 19.88 22.69 19.33 25.96 18.79Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M123 22 129 30 123 38 117 30Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M123 23 128 30 123 37 118 30Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M123 24.96 126.6 30 123 35.04 119.4 30Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M122 26.36 123.35 28.6 122 30.84 120.65 28.6Z" fill="#fff5ff" fill-rule="evenodd"/>
+</g>
+<g id="combo" transform="translate(3 138)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M3 32 Q22 60 64 40 Q20 70 3 32Z M120 42 Q160 52 181 24 Q160 62 120 42Z" fill="#a87ee6" fill-rule="evenodd"/>
+<path d="M12 12 48 12 M136 12 172 12" fill="none" stroke="#e8b76a" stroke-width="1.5"/>
+<path d="M48 9.5 50.5 12 48 14.5 45.5 12Z" fill="#fff3c8" fill-rule="evenodd"/>
+<path d="M136 9.5 138.5 12 136 14.5 133.5 12Z" fill="#fff3c8" fill-rule="evenodd"/>
+<path d="M24.28 44.41 24.28 30.48 37.78 27.11 37.78 42.3 35.67 42.3 35.67 32.59 26.81 35.13 26.81 44.41Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M17.53 44.83 Q17.53 41.45 22.17 41.45 Q26.81 41.45 26.81 44.83 Q26.81 48.2 22.17 48.2 Q17.53 48.2 17.53 44.83Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M28.5 42.3 Q28.5 38.92 33.14 38.92 Q37.78 38.92 37.78 42.3 Q37.78 45.67 33.14 45.67 Q28.5 45.67 28.5 42.3Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M20.48 25.69 21.07 30.33 24.55 30.91 21.07 31.49 20.48 36.13 19.91 31.49 16.43 30.91 19.91 30.33Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M20.48 30.06 20.48 37.23 M17.11 33.86 23.86 33.86" fill="none" stroke="#fff5ff" stroke-width="1.69"/>
+<path d="M149.56 30.81 Q139.94 37.81 149.56 44.38 Q157 47.88 156.56 51.38 M164.44 30.81 Q174.06 37.81 164.44 44.38 Q157.88 47.88 157.44 51.38" fill="none" stroke="url(#gold)" stroke-width="2.63"/>
+<path d="M149.56 31.25 164.44 31.25 M151.75 50.06 162.25 50.06" fill="none" stroke="#e8b76a" stroke-width="1.75"/>
+<path d="M152.19 32.13 152.19 42.63 M155.25 32.13 155.25 44.38 M158.75 32.13 158.75 44.38 M161.81 32.13 161.81 42.63" fill="none" stroke="#fff5ff" stroke-width="0.88"/>
+<path d="M146.06 31.25 Q146.06 29.06 148.25 29.06 Q150.44 29.06 150.44 31.25 Q150.44 33.44 148.25 33.44 Q146.06 33.44 146.06 31.25Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M163.56 31.25 Q163.56 29.06 165.75 29.06 Q167.94 29.06 167.94 31.25 Q167.94 33.44 165.75 33.44 Q163.56 33.44 163.56 31.25Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M157 40.88 160.5 45.25 157 49.63 153.5 45.25Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M157 41.31 160.06 45.25 157 49.19 153.94 45.25Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M157 42.42 159.2 45.25 157 48.08 154.79 45.25Z" fill="#a87ee6" fill-rule="evenodd"/>
+<path d="M156.39 43.2 157.21 44.46 156.39 45.72 155.56 44.46Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M157 26.39 157.49 30.32 160.45 30.81 157.49 31.31 157 35.24 156.51 31.31 153.56 30.81 156.51 30.32Z" fill="#fff5ff" fill-rule="evenodd"/>
+</g>
+<g id="gauge" transform="translate(3 224)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M4 5 13 2.5 171 2.5 181 6 181 22 171 25.5 13 25.5 3 22Z" fill="url(#enamel)" fill-rule="evenodd"/>
+<path d="M4 5 13 2.5 171 2.5 181 6 181 22 171 25.5 13 25.5 3 22Z" fill="none" stroke="#100b12" stroke-width="4.5"/>
+<path d="M4 5 13 2.5 171 2.5 181 6 181 22 171 25.5 13 25.5 3 22Z" fill="none" stroke="url(#gold)" stroke-width="2.5"/>
+<path d="M4 5 13 2.5 171 2.5 181 6 181 22 171 25.5 13 25.5 3 22Z" fill="none" stroke="#100b12" stroke-width="1.25"/>
+<path d="M4 5 13 2.5 171 2.5 181 6 181 22 171 25.5 13 25.5 3 22Z" fill="none" stroke="url(#gold)" stroke-width="0.95"/>
+<path d="M4 7 8 14 4 21 0 14Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M4 8 7 14 4 20 1 14Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M4 9.68 6.16 14 4 18.32 1.84 14Z" fill="#e0baff" fill-rule="evenodd"/>
+<path d="M3.4 10.88 4.21 12.8 3.4 14.72 2.59 12.8Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M180 7 184 14 180 21 176 14Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M180 8 183 14 180 20 177 14Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M180 9.68 182.16 14 180 18.32 177.84 14Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M179.4 10.88 180.21 12.8 179.4 14.72 178.59 12.8Z" fill="#fff5ff" fill-rule="evenodd"/>
+</g>
+<g id="segment" transform="translate(164 75)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M2 3 8 1 14 3 14 15 8 17 2 15Z" fill="url(#pop)" fill-rule="evenodd"/>
+<path d="M7 3 7 14" fill="none" stroke="#ffda83" stroke-width="1.6"/>
+</g>
+<g id="hint" transform="translate(326 70)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M2 11 10 2 70 2 78 11 69 20 11 20Z" fill="url(#enamel)" fill-rule="evenodd"/>
+<path d="M2 11 10 2 70 2 78 11 69 20 11 20Z" fill="none" stroke="#100b12" stroke-width="4"/>
+<path d="M2 11 10 2 70 2 78 11 69 20 11 20Z" fill="none" stroke="url(#gold)" stroke-width="2"/>
+<path d="M2 11 10 2 70 2 78 11 69 20 11 20Z" fill="none" stroke="#100b12" stroke-width="1"/>
+<path d="M2 11 10 2 70 2 78 11 69 20 11 20Z" fill="none" stroke="url(#gold)" stroke-width="0.95"/>
+<path d="M8 7 10 11 8 15 6 11Z" fill="#e0baff" fill-rule="evenodd"/>
+</g>
+<g id="aim" transform="translate(413 69)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M19 4 29 7 37 1 45 7 55 4 37 31Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M23 7 37 12 52 7 37 27Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M5 9 18 12 26 20 M48 20 57 11 68 9" fill="none" stroke="#e8b76a" stroke-width="2.5"/>
+<path d="M37 4 43 12 37 20 31 12Z" fill="#a87ee6" fill-rule="evenodd"/>
+<path d="M37 8 40 11 37 14 34 11Z" fill="#fff5ff" fill-rule="evenodd"/>
+</g>
+<g id="intent" transform="translate(201 121)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M3 7 14 2 116 2 126 7 124 34 112 39 18 39 3 29Z" fill="#100b12" fill-rule="evenodd" opacity="0.83"/>
+<path d="M2 18 6 6 27 3 M99 3 121 6 126 18 M2 27 13 36 48 39 M85 39 118 36 125 27" fill="none" stroke="#e8b76a" stroke-width="1.5"/>
+<path d="M1 7 23 1 5 17Z M127 7 123 16 107 1Z" fill="#b49ad6" fill-rule="evenodd"/>
+<path d="M64 35 69 38 64 41 59 38Z" fill="#e0baff" fill-rule="evenodd"/>
+</g>
+<g id="name" transform="translate(335 116)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M4 19 17 6 149 6 167 19 153 32 19 32Z" fill="url(#enamel)" fill-rule="evenodd"/>
+<path d="M4 19 17 6 149 6 167 19 153 32 19 32Z" fill="none" stroke="#100b12" stroke-width="4.75"/>
+<path d="M4 19 17 6 149 6 167 19 153 32 19 32Z" fill="none" stroke="url(#gold)" stroke-width="2.75"/>
+<path d="M4 19 17 6 149 6 167 19 153 32 19 32Z" fill="none" stroke="#100b12" stroke-width="1.38"/>
+<path d="M4 19 17 6 149 6 167 19 153 32 19 32Z" fill="none" stroke="url(#gold)" stroke-width="0.95"/>
+<path d="M33 9 142 9 M32 29 140 29" fill="none" stroke="#b49ad6" stroke-width="0.9" opacity="0.63"/>
+<path d="M19 2 37 19 19 36 1 19Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M11.56 9.81 Q1.94 16.81 11.56 23.38 Q19 26.88 18.56 30.38 M26.44 9.81 Q36.06 16.81 26.44 23.38 Q19.88 26.88 19.44 30.38" fill="none" stroke="url(#gold)" stroke-width="2.63"/>
+<path d="M11.56 10.25 26.44 10.25 M13.75 29.06 24.25 29.06" fill="none" stroke="#e8b76a" stroke-width="1.75"/>
+<path d="M14.19 11.13 14.19 21.63 M17.25 11.13 17.25 23.38 M20.75 11.13 20.75 23.38 M23.81 11.13 23.81 21.63" fill="none" stroke="#fff5ff" stroke-width="0.88"/>
+<path d="M8.06 10.25 Q8.06 8.06 10.25 8.06 Q12.44 8.06 12.44 10.25 Q12.44 12.44 10.25 12.44 Q8.06 12.44 8.06 10.25Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M25.56 10.25 Q25.56 8.06 27.75 8.06 Q29.94 8.06 29.94 10.25 Q29.94 12.44 27.75 12.44 Q25.56 12.44 25.56 10.25Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M19 19.88 22.5 24.25 19 28.63 15.5 24.25Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M19 20.31 22.06 24.25 19 28.19 15.94 24.25Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M19 21.42 21.2 24.25 19 27.08 16.8 24.25Z" fill="#a87ee6" fill-rule="evenodd"/>
+<path d="M18.39 22.2 19.21 23.46 18.39 24.72 17.56 23.46Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M19 5.38 19.49 9.32 22.45 9.81 19.49 10.31 19 14.24 18.51 10.31 15.56 9.81 18.51 9.32Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M154 12 159 19 154 26 149 19Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M154 13 158 19 154 25 150 19Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M154 14.68 156.88 19 154 23.32 151.12 19Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M153.2 15.88 154.28 17.8 153.2 19.72 152.12 17.8Z" fill="#fff5ff" fill-rule="evenodd"/>
+</g>
+<g id="avatar" transform="translate(3 259)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M4 16 17 4 59 4 72 17 72 57 60 71 16 71 4 59Z" fill="none" stroke="#100b12" stroke-width="7"/>
+<path d="M4 16 17 4 59 4 72 17 72 57 60 71 16 71 4 59Z" fill="none" stroke="url(#gold)" stroke-width="4.5"/>
+<path d="M4 16 17 4 59 4 72 17 72 57 60 71 16 71 4 59Z" fill="none" stroke="#271943" stroke-width="2"/>
+<path d="M6 35 6 17 18 6 43 6 M33 69 59 69 70 55 70 33" fill="none" stroke="#e0baff" stroke-width="2.5"/>
+<path d="M63 45 76 60 63 75 50 60Z" fill="#271943" fill-rule="evenodd"/>
+<path d="M56.63 52.13 Q48.38 58.13 56.63 63.75 Q63 66.75 62.63 69.75 M69.38 52.13 Q77.63 58.13 69.38 63.75 Q63.75 66.75 63.38 69.75" fill="none" stroke="url(#gold)" stroke-width="2.25"/>
+<path d="M56.63 52.5 69.38 52.5 M58.5 68.63 67.5 68.63" fill="none" stroke="#e8b76a" stroke-width="1.5"/>
+<path d="M58.88 53.25 58.88 62.25 M61.5 53.25 61.5 63.75 M64.5 53.25 64.5 63.75 M67.13 53.25 67.13 62.25" fill="none" stroke="#fff5ff" stroke-width="0.75"/>
+<path d="M53.63 52.5 Q53.63 50.63 55.5 50.63 Q57.38 50.63 57.38 52.5 Q57.38 54.38 55.5 54.38 Q53.63 54.38 53.63 52.5Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M68.63 52.5 Q68.63 50.63 70.5 50.63 Q72.38 50.63 72.38 52.5 Q72.38 54.38 70.5 54.38 Q68.63 54.38 68.63 52.5Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M63 60.75 66 64.5 63 68.25 60 64.5Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M63 61.13 65.63 64.5 63 67.88 60.38 64.5Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M63 62.07 64.89 64.5 63 66.93 61.11 64.5Z" fill="#a87ee6" fill-rule="evenodd"/>
+<path d="M62.48 62.75 63.18 63.83 62.48 64.91 61.77 63.83Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M63 48.33 63.42 51.7 65.95 52.13 63.42 52.55 63 55.92 62.58 52.55 60.05 52.13 62.58 51.7Z" fill="#fff5ff" fill-rule="evenodd"/>
+</g>
+<g id="seal" transform="translate(194 170)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M76 8 Q130.4 8 141.73 60.13 Q153.07 112.27 107.73 134.93 Q64.67 157.6 26.13 121.33 Q-3.33 87.33 14.8 48.8 Q32.93 8 76 8Z" fill="none" stroke="#e8b76a" stroke-width="2"/>
+<path d="M76 13 Q126.4 13 136.9 61.3 Q147.4 109.6 105.4 130.6 Q65.5 151.6 29.8 118 Q2.5 86.5 19.3 50.8 Q36.1 13 76 13Z" fill="none" stroke="#b49ad6" stroke-width="1"/>
+<path d="M76 3 81 8 76 13 71 8Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M110 15 112 17 110 19 108 17Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M135 40 137 42 135 44 133 42Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M144 71 149 76 144 81 139 76Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M135 108 137 110 135 112 133 110Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M110 133 112 135 110 137 108 135Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M76 139 81 144 76 149 71 144Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M42 133 44 135 42 137 40 135Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M17 108 19 110 17 112 15 110Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M8 71 13 76 8 81 3 76Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M17 40 19 42 17 44 15 42Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M42 15 44 17 42 19 40 17Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M76 24 Q117.6 24 126.27 63.87 Q134.93 103.73 100.27 121.07 Q67.33 138.4 37.87 110.67 Q15.33 84.67 29.2 55.2 Q43.07 24 76 24Z" fill="none" stroke="#ffda83" stroke-width="2"/>
+<path d="M76 19 Q121.6 19 131.1 62.7 Q140.6 106.4 102.6 125.4 Q66.5 144.4 34.2 114 Q9.5 85.5 24.7 53.2 Q39.9 19 76 19Z" fill="none" stroke="#e0baff" stroke-width="1.5"/>
+<path d="M37 13.88 38.13 22.88 44.88 24 38.13 25.13 37 34.13 35.88 25.13 29.13 24 35.88 22.88Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M114 114.63 115.38 125.63 123.63 127 115.38 128.38 114 139.38 112.63 128.38 104.38 127 112.63 125.63Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M56.34 51.72 Q30.91 70.22 56.34 87.56 Q76 96.81 74.84 106.06 M95.66 51.72 Q121.09 70.22 95.66 87.56 Q78.31 96.81 77.16 106.06" fill="none" stroke="url(#gold)" stroke-width="6.94"/>
+<path d="M56.34 52.88 95.66 52.88 M62.13 102.59 89.88 102.59" fill="none" stroke="#e8b76a" stroke-width="4.63"/>
+<path d="M63.28 55.19 63.28 82.94 M71.38 55.19 71.38 87.56 M80.63 55.19 80.63 87.56 M88.72 55.19 88.72 82.94" fill="none" stroke="#fff5ff" stroke-width="2.31"/>
+<path d="M47.09 52.88 Q47.09 47.09 52.88 47.09 Q58.66 47.09 58.66 52.88 Q58.66 58.66 52.88 58.66 Q47.09 58.66 47.09 52.88Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M93.34 52.88 Q93.34 47.09 99.13 47.09 Q104.91 47.09 104.91 52.88 Q104.91 58.66 99.13 58.66 Q93.34 58.66 93.34 52.88Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M76 78.31 85.25 89.88 76 101.44 66.75 89.88Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M76 79.47 84.09 89.88 76 100.28 67.91 89.88Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M76 82.38 81.83 89.88 76 97.37 70.17 89.88Z" fill="#a87ee6" fill-rule="evenodd"/>
+<path d="M74.38 84.46 76.57 87.79 74.38 91.12 72.2 87.79Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M76 40.02 77.31 50.42 85.11 51.72 77.31 53.03 76 63.43 74.7 53.03 66.9 51.72 74.7 50.42Z" fill="#fff5ff" fill-rule="evenodd"/>
+</g>
+<g id="record" transform="translate(355 171)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M4 11 14 4 130 4 144 13 144 32 131 38 16 38 4 30Z" fill="url(#enamel)" fill-rule="evenodd"/>
+<path d="M4 11 14 4 130 4 144 13 144 32 131 38 16 38 4 30Z" fill="none" stroke="#100b12" stroke-width="5"/>
+<path d="M4 11 14 4 130 4 144 13 144 32 131 38 16 38 4 30Z" fill="none" stroke="url(#gold)" stroke-width="3"/>
+<path d="M4 11 14 4 130 4 144 13 144 32 131 38 16 38 4 30Z" fill="none" stroke="#100b12" stroke-width="1.5"/>
+<path d="M4 11 14 4 130 4 144 13 144 32 131 38 16 38 4 30Z" fill="none" stroke="url(#gold)" stroke-width="0.95"/>
+<path d="M12.03 11.16 Q1.72 18.66 12.03 25.69 Q20 29.44 19.53 33.19 M27.97 11.16 Q38.28 18.66 27.97 25.69 Q20.94 29.44 20.47 33.19" fill="none" stroke="url(#gold)" stroke-width="2.81"/>
+<path d="M12.03 11.63 27.97 11.63 M14.38 31.78 25.63 31.78" fill="none" stroke="#e8b76a" stroke-width="1.88"/>
+<path d="M14.84 12.56 14.84 23.81 M18.13 12.56 18.13 25.69 M21.88 12.56 21.88 25.69 M25.16 12.56 25.16 23.81" fill="none" stroke="#fff5ff" stroke-width="0.94"/>
+<path d="M8.28 11.63 Q8.28 9.28 10.63 9.28 Q12.97 9.28 12.97 11.63 Q12.97 13.97 10.63 13.97 Q8.28 13.97 8.28 11.63Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M27.03 11.63 Q27.03 9.28 29.38 9.28 Q31.72 9.28 31.72 11.63 Q31.72 13.97 29.38 13.97 Q27.03 13.97 27.03 11.63Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M20 21.94 23.75 26.63 20 31.31 16.25 26.63Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M20 22.41 23.28 26.63 20 30.84 16.72 26.63Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M20 23.59 22.36 26.63 20 29.66 17.64 26.63Z" fill="#a87ee6" fill-rule="evenodd"/>
+<path d="M19.34 24.43 20.23 25.78 19.34 27.13 18.46 25.78Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M20 6.41 20.53 10.63 23.69 11.16 20.53 11.69 20 15.9 19.48 11.69 16.31 11.16 19.48 10.63Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M36 8 125 8 M36 34 119 34" fill="none" stroke="#a87ee6" stroke-width="1.2"/>
+<path d="M135 15 140 20 135 25 130 20Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M135 16 139 20 135 24 131 20Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M135 17.12 137.88 20 135 22.88 132.12 20Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M134.2 17.92 135.28 19.2 134.2 20.48 133.12 19.2Z" fill="#fff5ff" fill-rule="evenodd"/>
+</g>
+<g id="focus" transform="translate(349 223)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M26 4 9 6 2 17 10 29 27 31 M133 4 151 6 158 17 150 29 134 31" fill="none" stroke="#fff3c8" stroke-width="3"/>
+<path d="M26 10 15 12 9 17 15 24 25 26 M133 10 145 12 151 17 146 24 134 26" fill="none" stroke="#e8b76a" stroke-width="2"/>
+<path d="M12 12 17 17 12 22 7 17Z" fill="#e8b76a" fill-rule="evenodd"/>
+<path d="M148 12 153 17 148 22 143 17Z" fill="#e8b76a" fill-rule="evenodd"/>
+</g>
+<g id="cutin" transform="translate(85 330)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M1 67 30 10 293 4 329 24 307 60 61 74Z" fill="url(#enamel)" fill-rule="evenodd"/>
+<path d="M5 61 30 13 105 5 289 6 M50 72 306 58 327 30" fill="none" stroke="url(#gold)" stroke-width="2"/>
+<path d="M4 60 38 3 57 6 29 19Z M301 51 328 18 321 45 287 63Z" fill="#a87ee6" fill-rule="evenodd"/>
+<path d="M23.95 21.77 Q6.42 34.52 23.95 46.47 Q37.5 52.84 36.7 59.22 M51.05 21.77 Q68.58 34.52 51.05 46.47 Q39.09 52.84 38.3 59.22" fill="none" stroke="url(#gold)" stroke-width="4.78"/>
+<path d="M23.95 22.56 51.05 22.56 M27.94 56.83 47.06 56.83" fill="none" stroke="#e8b76a" stroke-width="3.19"/>
+<path d="M28.73 24.16 28.73 43.28 M34.31 24.16 34.31 46.47 M40.69 24.16 40.69 46.47 M46.27 24.16 46.27 43.28" fill="none" stroke="#fff5ff" stroke-width="1.59"/>
+<path d="M17.58 22.56 Q17.58 18.58 21.56 18.58 Q25.55 18.58 25.55 22.56 Q25.55 26.55 21.56 26.55 Q17.58 26.55 17.58 22.56Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M49.45 22.56 Q49.45 18.58 53.44 18.58 Q57.42 18.58 57.42 22.56 Q57.42 26.55 53.44 26.55 Q49.45 26.55 49.45 22.56Z" fill="#ffda83" fill-rule="evenodd"/>
+<path d="M37.5 40.09 43.88 48.06 37.5 56.03 31.13 48.06Z" fill="#100b12" fill-rule="evenodd"/>
+<path d="M37.5 40.89 43.08 48.06 37.5 55.23 31.92 48.06Z" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M37.5 42.9 41.52 48.06 37.5 53.23 33.48 48.06Z" fill="#a87ee6" fill-rule="evenodd"/>
+<path d="M36.38 44.33 37.89 46.63 36.38 48.92 34.88 46.63Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M37.5 13.7 38.4 20.87 43.78 21.77 38.4 22.67 37.5 29.84 36.61 22.67 31.23 21.77 36.61 20.87Z" fill="#fff5ff" fill-rule="evenodd"/>
+<path d="M60 57 271 53 309 34" fill="none" stroke="#b49ad6" stroke-width="1.5"/>
+<path d="M284 38.25 284.75 44.25 289.25 45 284.75 45.75 284 51.75 283.25 45.75 278.75 45 283.25 44.25Z" fill="#fff5ff" fill-rule="evenodd"/>
+</g>
+</svg>

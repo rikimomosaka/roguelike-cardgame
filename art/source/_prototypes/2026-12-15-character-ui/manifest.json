@@ -1,0 +1,1020 @@
+{
+  "version": 1,
+  "approval": "提案・未組み込み",
+  "artboard": [
+    512,
+    512
+  ],
+  "rectFormat": [
+    "x",
+    "y",
+    "width",
+    "height"
+  ],
+  "rectangles": {
+    "crest": [
+      3,
+      3,
+      64,
+      64
+    ],
+    "tacticMark": [
+      70,
+      3,
+      64,
+      64
+    ],
+    "ultimateMark": [
+      138,
+      3,
+      64,
+      64
+    ],
+    "energy": [
+      210,
+      3,
+      112,
+      112
+    ],
+    "tactical": [
+      326,
+      3,
+      88,
+      60
+    ],
+    "ultimate": [
+      419,
+      3,
+      88,
+      60
+    ],
+    "ready": [
+      3,
+      72,
+      152,
+      60
+    ],
+    "combo": [
+      3,
+      138,
+      184,
+      80
+    ],
+    "gauge": [
+      3,
+      224,
+      184,
+      28
+    ],
+    "segment": [
+      164,
+      75,
+      16,
+      18
+    ],
+    "hint": [
+      326,
+      70,
+      80,
+      22
+    ],
+    "aim": [
+      413,
+      69,
+      74,
+      32
+    ],
+    "intent": [
+      201,
+      121,
+      128,
+      42
+    ],
+    "name": [
+      335,
+      116,
+      172,
+      38
+    ],
+    "avatar": [
+      3,
+      259,
+      76,
+      76
+    ],
+    "seal": [
+      194,
+      170,
+      152,
+      152
+    ],
+    "record": [
+      355,
+      171,
+      148,
+      42
+    ],
+    "focus": [
+      349,
+      223,
+      160,
+      36
+    ],
+    "cutin": [
+      85,
+      330,
+      330,
+      76
+    ],
+    "calm": [
+      4,
+      415,
+      160,
+      68
+    ],
+    "motion": [
+      173,
+      415,
+      160,
+      68
+    ],
+    "saved": [
+      3,
+      416,
+      182,
+      50
+    ]
+  },
+  "styles": {
+    "path": "art/source/_prototypes/2026-12-15-character-ui/insignia.css",
+    "bytes": 6740,
+    "sha256": "8e371e4d1a01529b7bd72eaf740d6934a7bdf33a6d144d9dddd0cc595f9cc709",
+    "gzipBytes": 1494
+  },
+  "heroes": [
+    {
+      "id": "default",
+      "name": "残光剣士セラ",
+      "trait": "残光の軌跡",
+      "skills": [
+        {
+          "name": "瞬歩",
+          "cost": 3
+        },
+        {
+          "name": "残光乱舞",
+          "cost": 6
+        }
+      ],
+      "slug": "01-sera",
+      "motif": [
+        "残光の二重線",
+        "銀髪と紺の外套を地色に、緋の一閃を白い残光が追う。",
+        "剣の軌跡を二度重ね、終撃で保存した順に光が戻る。"
+      ],
+      "art": [
+        "剣光",
+        "抜刀",
+        "交差する残光"
+      ],
+      "colors": [
+        "19203a",
+        "394368",
+        "9baed5",
+        "f4f9ff",
+        "f63c56",
+        "ff9ca9",
+        "86dcef"
+      ],
+      "parts": [
+        "crest",
+        "tacticMark",
+        "ultimateMark",
+        "energy",
+        "tactical",
+        "ultimate",
+        "ready",
+        "combo",
+        "gauge",
+        "segment",
+        "hint",
+        "aim",
+        "intent",
+        "name",
+        "avatar",
+        "seal",
+        "record",
+        "focus",
+        "cutin",
+        "saved"
+      ],
+      "svg": {
+        "path": "art/source/_prototypes/2026-12-15-character-ui/default.svg",
+        "bytes": 25994,
+        "sha256": "d45e7e66fa3c88658e75b9da21053b1db4059a68960848ca801e76d278719060",
+        "gzipBytes": 5573
+      },
+      "preview": {
+        "path": "docs/agent-log/2026-12-15-character-ui/01-sera.png",
+        "bytes": 741099,
+        "sha256": "d8005424beec9e411b2fd5d3d6c8adf8456512520ce019e970336bc16080f1a4",
+        "width": 1280,
+        "height": 5024
+      },
+      "current": [
+        {
+          "path": "src/Client/public/assets/ui/heroes/default/combo.png",
+          "bytes": 390,
+          "sha256": "7ae08d0d6ed8bf5e3848e63581cad8b0dc9eb58c4b4c540106d77eb26d97c37b"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/default/energy.png",
+          "bytes": 405,
+          "sha256": "dfe6519ebd61e7486da6c0991ef108eacff8f1f7981ae5b1374ed220006ad4d3"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/default/intent_plate.png",
+          "bytes": 256,
+          "sha256": "e26554a984e311d2dcb131ef73fbf738c23648ffd06066d94f2cd20c93e57257"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/default/ready.png",
+          "bytes": 375,
+          "sha256": "2236a5e3cd73ff1924eec07cce9e5c9f0383b96d179bb3bfb9d96fd06675ba8d"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/default/tactical.png",
+          "bytes": 346,
+          "sha256": "ba23e5a998efd4cfbec80847e589436dc39bd34745d5af85ee75a59594a8ac83"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/default/ultimate.png",
+          "bytes": 350,
+          "sha256": "de3bc190cf9f14cc14c40e85b39804ba577693a55c9c4c988880a5f06d7c7648"
+        }
+      ],
+      "reference": [
+        {
+          "path": "art/source/standing_hd/default.png",
+          "bytes": 512289,
+          "sha256": "ba104c948bc15bda464035a0de2c1dff08e248abbd0bc461dee959a8c8872d2a"
+        },
+        {
+          "path": "src/Client/public/assets/actors/heroes/default/stand.png",
+          "bytes": 2092,
+          "sha256": "910fc14609d962b33fe387722a15824f403daf5604bfa16eba171ed2530d2c56"
+        },
+        {
+          "path": "src/Client/public/assets/portraits/default.png",
+          "bytes": 5929,
+          "sha256": "604f925e795bde3c41ae0403446faa318950f821470f4bf65eee69fd46cf79aa"
+        },
+        {
+          "path": "src/Client/public/assets/actors/heroes/default/battle.png",
+          "bytes": 127044,
+          "sha256": "b86472b72f26a8b7869e391a44356aef6b8425bbf4b2a02735517d7f3fdcb744"
+        }
+      ]
+    },
+    {
+      "id": "striker_shion",
+      "name": "転相拳士シオン",
+      "trait": "呼吸転換",
+      "skills": [
+        {
+          "name": "転身",
+          "cost": 1
+        },
+        {
+          "name": "両極拳",
+          "cost": 7
+        }
+      ],
+      "slug": "02-shion",
+      "motif": [
+        "静と動の双環",
+        "髪と手甲に合わせて左に朱、右に青。二つの流れを結ぶ。",
+        "静は低い二重の波紋、動は跳ね上がる三本の線で読む。"
+      ],
+      "art": [
+        "双環",
+        "転換",
+        "両拳"
+      ],
+      "colors": [
+        "141c32",
+        "30456b",
+        "619beb",
+        "ebfaff",
+        "f4503f",
+        "ffa17a",
+        "6edbff"
+      ],
+      "parts": [
+        "crest",
+        "tacticMark",
+        "ultimateMark",
+        "energy",
+        "tactical",
+        "ultimate",
+        "ready",
+        "combo",
+        "gauge",
+        "segment",
+        "hint",
+        "aim",
+        "intent",
+        "name",
+        "avatar",
+        "seal",
+        "record",
+        "focus",
+        "cutin",
+        "calm",
+        "motion"
+      ],
+      "svg": {
+        "path": "art/source/_prototypes/2026-12-15-character-ui/striker_shion.svg",
+        "bytes": 25118,
+        "sha256": "450f7e398b6155a0263c3e31ee40dd73168abe46637a92d31bd770bba59abf4b",
+        "gzipBytes": 5559
+      },
+      "preview": {
+        "path": "docs/agent-log/2026-12-15-character-ui/02-shion.png",
+        "bytes": 742443,
+        "sha256": "b3c88c4f5b408920996ffa114b33f809864ad70c070b01c3018177a9c44d2882",
+        "width": 1280,
+        "height": 5124
+      },
+      "current": [
+        {
+          "path": "src/Client/public/assets/ui/heroes/striker_shion/combo.png",
+          "bytes": 385,
+          "sha256": "93318cc4bb7dc9b8af038fc30e042d5598e860936cfffb7f4626eb01c612c328"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/striker_shion/energy.png",
+          "bytes": 418,
+          "sha256": "c844f143605f341c0a34a4f8b1256a431583d3868ea995d0cef9ce28c1554ee8"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/striker_shion/intent_plate.png",
+          "bytes": 229,
+          "sha256": "ab0614024246a6e1bd71cb10815844039903aec269c1420d3398e80a6a21627c"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/striker_shion/ready.png",
+          "bytes": 357,
+          "sha256": "40b2d9dbf4138453c6c10b1d893e373ad6a07ac5c8ffa5803a405ad5d3201ccc"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/striker_shion/tactical.png",
+          "bytes": 357,
+          "sha256": "28f93582bcb5770f6551e1203d7de544b58241c441ff2435fe4b6a5571f467d2"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/striker_shion/ultimate.png",
+          "bytes": 362,
+          "sha256": "9f58b1e0a04a6ff73e80e3856a9b4eaa4f78477386c0a386fb50fa2b2c3fe9b0"
+        }
+      ],
+      "reference": [
+        {
+          "path": "art/source/standing_hd/striker_shion.png",
+          "bytes": 385341,
+          "sha256": "386013f8b0ca45ccd0921f482fbbd16fd44e7f060a74c902f01367565b52fd9e"
+        },
+        {
+          "path": "src/Client/public/assets/actors/heroes/striker_shion/stand.png",
+          "bytes": 1928,
+          "sha256": "687d0d6e6b842912afbe61586aae4c3a8e20f6cac2d0a37826ae9ee6e8164407"
+        },
+        {
+          "path": "src/Client/public/assets/portraits/striker_shion.png",
+          "bytes": 5123,
+          "sha256": "9dc959a9d46fef1bd4684f0de3378487fbdd524eec9ff307a72577eb14bf68c1"
+        },
+        {
+          "path": "src/Client/public/assets/actors/heroes/striker_shion/battle.png",
+          "bytes": 119123,
+          "sha256": "a7fe557da12f7e4d5660165c725cead29f0d5adf5beffb70c660cb12c87bb8d2"
+        }
+      ]
+    },
+    {
+      "id": "striker_cain",
+      "name": "断絶鎌魔カイン",
+      "trait": "断絶の鎌",
+      "skills": [
+        {
+          "name": "業招き",
+          "cost": 2
+        },
+        {
+          "name": "処刑執行",
+          "cost": 6
+        }
+      ],
+      "slug": "03-cain",
+      "motif": [
+        "断ち切った鎖",
+        "黒鉄と白い仮面に、刃の赤と紫の瘴気を細く通す。",
+        "切れた鎖は断絶。業招きは瘴気、処刑執行は大鎌で示す。"
+      ],
+      "art": [
+        "仮面",
+        "瘴気",
+        "大鎌"
+      ],
+      "colors": [
+        "211524",
+        "412639",
+        "968198",
+        "ffe9ce",
+        "d72c49",
+        "ff8381",
+        "c596ff"
+      ],
+      "parts": [
+        "crest",
+        "tacticMark",
+        "ultimateMark",
+        "energy",
+        "tactical",
+        "ultimate",
+        "ready",
+        "combo",
+        "gauge",
+        "segment",
+        "hint",
+        "aim",
+        "intent",
+        "name",
+        "avatar",
+        "seal",
+        "record",
+        "focus",
+        "cutin"
+      ],
+      "svg": {
+        "path": "art/source/_prototypes/2026-12-15-character-ui/striker_cain.svg",
+        "bytes": 24751,
+        "sha256": "344701ff91c4523dd9c8fb686ad9f7ca8c194ad919c6db1e1636e5ad3c6f4ceb",
+        "gzipBytes": 5157
+      },
+      "preview": {
+        "path": "docs/agent-log/2026-12-15-character-ui/03-cain.png",
+        "bytes": 744612,
+        "sha256": "c462f016b72b1535f82107a40d1de2f7ccdb36175517b39473a773e098c4b0a9",
+        "width": 1280,
+        "height": 4574
+      },
+      "current": [
+        {
+          "path": "src/Client/public/assets/ui/heroes/striker_cain/combo.png",
+          "bytes": 314,
+          "sha256": "91f443422b0023531410db890c1be72879e5aaf7f08c716ea256c29c00fa790a"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/striker_cain/energy.png",
+          "bytes": 411,
+          "sha256": "fb175e16e07a725941505f4b8e4e49b3220bb3a45461110d0acdda8b03b9ad95"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/striker_cain/intent_plate.png",
+          "bytes": 218,
+          "sha256": "0a23c044c54c85a66cee778d0d4da3a89db038afa3d45d5278396b620fd66e48"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/striker_cain/ready.png",
+          "bytes": 328,
+          "sha256": "153adf4b77f0d3fb6277fc4f67a6ab3cc85cb3e8cceda832cfedb5f68193414e"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/striker_cain/tactical.png",
+          "bytes": 350,
+          "sha256": "77e6f51c8a5d8dcf6aecec7097e5bb1d78fa9249618c9239cc333be7818e0ede"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/striker_cain/ultimate.png",
+          "bytes": 358,
+          "sha256": "ad60bf8eeb48c2f6d797dbb4c2c0800c5de6b391ac1e4bf05d498d524cdb3ebb"
+        }
+      ],
+      "reference": [
+        {
+          "path": "art/source/standing_hd/striker_cain.png",
+          "bytes": 657051,
+          "sha256": "09af60ecc97c4bab5c1ed599908c8ef20acc9e8a6abe0a33ac0a9ffcc96ac88f"
+        },
+        {
+          "path": "src/Client/public/assets/actors/heroes/striker_cain/stand.png",
+          "bytes": 2799,
+          "sha256": "d56a3bfc7a6b287d4e59c00e0f49ff613086bf11c017d66fc7fd42fe0529b581"
+        },
+        {
+          "path": "src/Client/public/assets/portraits/striker_cain.png",
+          "bytes": 6278,
+          "sha256": "a72c4944ad4d14aca97b16d8cf1400fead2bf92f122dfe4fafa519757aa6dc57"
+        },
+        {
+          "path": "src/Client/public/assets/actors/heroes/striker_cain/battle.png",
+          "bytes": 145670,
+          "sha256": "eb7fe403a26ef6356d1dbd75b1645a38d5998d0a315a6a3c2512068ed4e55914"
+        }
+      ]
+    },
+    {
+      "id": "tutorial_tsukasa",
+      "name": "歌言つかさ",
+      "trait": "声援",
+      "skills": [
+        {
+          "name": "エール",
+          "cost": 3
+        },
+        {
+          "name": "アンコール",
+          "cost": 5
+        }
+      ],
+      "slug": "04-tsukasa",
+      "motif": [
+        "リボンと応援の星",
+        "衣装の苺色とミントを、白い縁と片側の結び目で束ねる。",
+        "声援は外に広がる波、アンコールは返ってくる星の軌道。"
+      ],
+      "art": [
+        "髪飾り",
+        "声援",
+        "星の反復"
+      ],
+      "colors": [
+        "411631",
+        "862849",
+        "ff91bb",
+        "fff4ed",
+        "f53670",
+        "ffb0d0",
+        "78f7ee"
+      ],
+      "parts": [
+        "crest",
+        "tacticMark",
+        "ultimateMark",
+        "energy",
+        "tactical",
+        "ultimate",
+        "ready",
+        "combo",
+        "gauge",
+        "segment",
+        "hint",
+        "aim",
+        "intent",
+        "name",
+        "avatar",
+        "seal",
+        "record",
+        "focus",
+        "cutin"
+      ],
+      "svg": {
+        "path": "art/source/_prototypes/2026-12-15-character-ui/tutorial_tsukasa.svg",
+        "bytes": 28552,
+        "sha256": "e941e41e8ad1e5c0dd1f5d70cf63e34dc1f85084dbc818ba622d3a5be94859e6",
+        "gzipBytes": 6563
+      },
+      "preview": {
+        "path": "docs/agent-log/2026-12-15-character-ui/04-tsukasa.png",
+        "bytes": 699748,
+        "sha256": "e9caea494c97e4a961262f202fe8156d9fabfc0bfa8d3583d48205b612e58c62",
+        "width": 1280,
+        "height": 4574
+      },
+      "current": [
+        {
+          "path": "src/Client/public/assets/ui/heroes/tutorial_tsukasa/combo.png",
+          "bytes": 276,
+          "sha256": "07b70c9b66edfe510f54a8460a689137fdc2c05b0cba1b5ab2ab2f750c025e69"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/tutorial_tsukasa/energy.png",
+          "bytes": 408,
+          "sha256": "655715e2595b51a729c035f232d2d740d201d9b65f5bb8d9559cd38fea81aace"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/tutorial_tsukasa/intent_plate.png",
+          "bytes": 163,
+          "sha256": "d684b2679358b0eb946214e2459425fc0211114de3e1377598bf9f33cfc0fd49"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/tutorial_tsukasa/ready.png",
+          "bytes": 360,
+          "sha256": "de01f0a56b92e9c2e5a4ae6c395106be640b4b2388d846c69cc3bfd47ec1bef5"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/tutorial_tsukasa/tactical.png",
+          "bytes": 348,
+          "sha256": "401b99bd2e598f61a917add853f1b43ac8fe6c2ac0d6308a22814fa480f40703"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/tutorial_tsukasa/ultimate.png",
+          "bytes": 355,
+          "sha256": "0be593aee213c878145ec93b07411ce178dcbf039b1a811831c9e8e4f775e26d"
+        }
+      ],
+      "reference": [
+        {
+          "path": "art/source/standing_hd/tsukasa.png",
+          "bytes": 432266,
+          "sha256": "574c8f1deafa91c9260345c01941ff2ca3a03f707aa9bbeb0597d0324f0f907c"
+        },
+        {
+          "path": "src/Client/public/assets/actors/heroes/tutorial_tsukasa/stand.png",
+          "bytes": 4474,
+          "sha256": "d67b59c14e9f8fb510d667ee7896323d752dff30795c96a095c780248553c280"
+        },
+        {
+          "path": "src/Client/public/assets/portraits/tutorial_tsukasa.png",
+          "bytes": 5600,
+          "sha256": "7f4039b5cb1079e18d4071bbe4a094bf2a0061d5e47721e5f6c080c19ea805e9"
+        },
+        {
+          "path": "src/Client/public/assets/actors/heroes/tutorial_tsukasa/battle.png",
+          "bytes": 246052,
+          "sha256": "dfcdb7df38765a1f233295de75259ceed308b597be4e4da6bec94c8b1467492f"
+        }
+      ]
+    },
+    {
+      "id": "guardian_mireille",
+      "name": "鉄衛騎士ミレイユ",
+      "trait": "積層装甲",
+      "skills": [
+        {
+          "name": "守護配置",
+          "cost": 3
+        },
+        {
+          "name": "鉄壁反攻",
+          "cost": 6
+        }
+      ],
+      "slug": "05-mireille",
+      "motif": [
+        "重なる盾と白翼",
+        "青い盾に銀の翼と金の縁。髪飾りの白花を留め金に。",
+        "積み重ねた装甲を盾の段差に、反攻を上向きの剣にした。"
+      ],
+      "art": [
+        "翼盾",
+        "かばう盾",
+        "反攻剣"
+      ],
+      "colors": [
+        "101f3a",
+        "254d83",
+        "87b1e9",
+        "ecf9ff",
+        "3578d6",
+        "90caff",
+        "ffd472"
+      ],
+      "parts": [
+        "crest",
+        "tacticMark",
+        "ultimateMark",
+        "energy",
+        "tactical",
+        "ultimate",
+        "ready",
+        "combo",
+        "gauge",
+        "segment",
+        "hint",
+        "aim",
+        "intent",
+        "name",
+        "avatar",
+        "seal",
+        "record",
+        "focus",
+        "cutin"
+      ],
+      "svg": {
+        "path": "art/source/_prototypes/2026-12-15-character-ui/guardian_mireille.svg",
+        "bytes": 27411,
+        "sha256": "d198545cf1cc25c64ad02642a9979c35f8b8fd1c240fb047ae84be640cb7b115",
+        "gzipBytes": 5800
+      },
+      "preview": {
+        "path": "docs/agent-log/2026-12-15-character-ui/05-mireille.png",
+        "bytes": 735969,
+        "sha256": "f6f279d8923d15250686a8f31538334dfc62a7eb080dd3b18a5331d2f8ae3d9c",
+        "width": 1280,
+        "height": 4574
+      },
+      "current": [
+        {
+          "path": "src/Client/public/assets/ui/heroes/guardian_mireille/combo.png",
+          "bytes": 382,
+          "sha256": "beaabd351b369a972970dfe83adc67e3e47b6883302a216337e270830d608944"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/guardian_mireille/energy.png",
+          "bytes": 410,
+          "sha256": "31bd0052df33dfc8c1f8be94deecb78b7b12f006326fc7b0490f95fb6a70bc03"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/guardian_mireille/intent_plate.png",
+          "bytes": 226,
+          "sha256": "cecdbd53eb6a943dd1aa28ca594462f90cbea425d4e89fd102c295950c3cc366"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/guardian_mireille/ready.png",
+          "bytes": 352,
+          "sha256": "d85fe32d55ce2b1a8272517e7292f7322aeb554266dd09deab74f12027e34442"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/guardian_mireille/tactical.png",
+          "bytes": 350,
+          "sha256": "85bf157bd72ad44eb1ce8292cc7a8dd6e4aaa950360a17c17018f42b7f23fba3"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/guardian_mireille/ultimate.png",
+          "bytes": 356,
+          "sha256": "06b3fc06fb7a6788f69554e7ac1fc7a50c2da381292b69cf2ff600e441c3c6db"
+        }
+      ],
+      "reference": [
+        {
+          "path": "art/source/standing_hd/guardian_mireille.png",
+          "bytes": 711747,
+          "sha256": "c2e5d93a37618a1ca1f1b9a255f6b8ee8ebd8a4f0dcb62052fe2cb238fda75ba"
+        },
+        {
+          "path": "src/Client/public/assets/actors/heroes/guardian_mireille/stand.png",
+          "bytes": 1589,
+          "sha256": "cff433140fa211e0d11e99c724efc888ec94855b4c8265e267bb282acf7fa19f"
+        },
+        {
+          "path": "src/Client/public/assets/portraits/guardian_mireille.png",
+          "bytes": 6658,
+          "sha256": "d11bf21bdb5d536cb0a3f36c49be3e9ed6eab1cd332473d0e6e1401885f1c428"
+        },
+        {
+          "path": "art-work/mireille/concept_02.png",
+          "bytes": 1930906,
+          "sha256": "151a97cea8858b9d5d1d886d80218118ecdd094a2cfc7a92fe95d4e4631694ae"
+        }
+      ]
+    },
+    {
+      "id": "tactician_yuno",
+      "name": "作戦参謀ユノ",
+      "trait": "策応",
+      "skills": [
+        {
+          "name": "継戦指揮",
+          "cost": 3
+        },
+        {
+          "name": "連環毒計",
+          "cost": 9
+        }
+      ],
+      "slug": "06-yuno",
+      "motif": [
+        "伏線を結ぶ照準",
+        "深緑の外套と革帯、真鍮の弩を方眼の上に配した。",
+        "伏策は折れ線の節、連環毒計は連なる環と毒の一滴。"
+      ],
+      "art": [
+        "弩",
+        "伏策",
+        "連環の毒"
+      ],
+      "colors": [
+        "102a25",
+        "245341",
+        "7ea780",
+        "f3ffdb",
+        "7dbc48",
+        "c9f784",
+        "ffcc76"
+      ],
+      "parts": [
+        "crest",
+        "tacticMark",
+        "ultimateMark",
+        "energy",
+        "tactical",
+        "ultimate",
+        "ready",
+        "combo",
+        "gauge",
+        "segment",
+        "hint",
+        "aim",
+        "intent",
+        "name",
+        "avatar",
+        "seal",
+        "record",
+        "focus",
+        "cutin"
+      ],
+      "svg": {
+        "path": "art/source/_prototypes/2026-12-15-character-ui/tactician_yuno.svg",
+        "bytes": 29229,
+        "sha256": "69fbd6a89f6f6b038ae7f2e754321b830c70223870194ff47bf6d57198267d8f",
+        "gzipBytes": 5998
+      },
+      "preview": {
+        "path": "docs/agent-log/2026-12-15-character-ui/06-yuno.png",
+        "bytes": 689441,
+        "sha256": "7981f49419dff87d33c12085ba2d2dcde35b4dadb8db5fdac52ab1e7240c2394",
+        "width": 1280,
+        "height": 4574
+      },
+      "current": [
+        {
+          "path": "src/Client/public/assets/ui/heroes/tactician_yuno/combo.png",
+          "bytes": 430,
+          "sha256": "099a7a16a2e6aa036f29bbeac99fd5249ebc5f6ea04f552dacf16cc0b231819c"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/tactician_yuno/energy.png",
+          "bytes": 407,
+          "sha256": "b2585a122f5858ed900b37e6b979b802a22ee7ea21bff3919b2c10677ab13347"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/tactician_yuno/intent_plate.png",
+          "bytes": 208,
+          "sha256": "3c9f023e6aac826d8f3866e80092a160b1a4e2126d588c49b8774dd9094b515c"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/tactician_yuno/ready.png",
+          "bytes": 393,
+          "sha256": "1b5b4d586deddd347e17df5a8b2b2c73f8c07b85e908d6bba001cb80a72e614b"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/tactician_yuno/tactical.png",
+          "bytes": 350,
+          "sha256": "80a622a6f30fcf98e5958b93acc9e452f62a7e4040211110e4f811ac24cb6f88"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/tactician_yuno/ultimate.png",
+          "bytes": 355,
+          "sha256": "c9dd88dd8b6052627b533877386e4198e31badb8b2fe79b316ce9cd4aeb374cd"
+        }
+      ],
+      "reference": [
+        {
+          "path": "art/source/standing_hd/tactician_yuno.png",
+          "bytes": 519357,
+          "sha256": "66dac4281191611c0b31f41e40e155411a33b033392b95892449a1829f1feea0"
+        },
+        {
+          "path": "src/Client/public/assets/actors/heroes/tactician_yuno/stand.png",
+          "bytes": 1232,
+          "sha256": "2e8f03c37d8c822ec3ebf9f69805497c378df1f384d2165cd071972d17ea5ef1"
+        },
+        {
+          "path": "src/Client/public/assets/portraits/tactician_yuno.png",
+          "bytes": 5552,
+          "sha256": "f26ed8c292de271d4ed198fbfba96566b8e5a41bbbcfaf023d25f97c5d552749"
+        }
+      ]
+    },
+    {
+      "id": "enhancer_lyra",
+      "name": "調律師リラ",
+      "trait": "調和",
+      "skills": [
+        {
+          "name": "治癒の音色",
+          "cost": 2
+        },
+        {
+          "name": "生命交響曲",
+          "cost": 8
+        }
+      ],
+      "slug": "07-lyra",
+      "motif": [
+        "金の竪琴と共鳴",
+        "薄紫の髪と白いレース、杖先の竪琴を金の弦でつなぐ。",
+        "治癒の一音から、仲間を包む幾重もの響きへと広げる。"
+      ],
+      "art": [
+        "竪琴",
+        "癒しの音",
+        "響き合う和音"
+      ],
+      "colors": [
+        "271943",
+        "53317d",
+        "b49ad6",
+        "fff5ff",
+        "a87ee6",
+        "e0baff",
+        "ffda83"
+      ],
+      "parts": [
+        "crest",
+        "tacticMark",
+        "ultimateMark",
+        "energy",
+        "tactical",
+        "ultimate",
+        "ready",
+        "combo",
+        "gauge",
+        "segment",
+        "hint",
+        "aim",
+        "intent",
+        "name",
+        "avatar",
+        "seal",
+        "record",
+        "focus",
+        "cutin"
+      ],
+      "svg": {
+        "path": "art/source/_prototypes/2026-12-15-character-ui/enhancer_lyra.svg",
+        "bytes": 34957,
+        "sha256": "5c362da5114ca94f485676b5ba56c9d4907bde7d8bbf92a08548d6e8854c6816",
+        "gzipBytes": 7572
+      },
+      "preview": {
+        "path": "docs/agent-log/2026-12-15-character-ui/07-lyra.png",
+        "bytes": 778745,
+        "sha256": "a81ea439102d82098ab6f4a2ba58e9923f539a05cc6d5f760b8ce75153bb1ced",
+        "width": 1280,
+        "height": 4574
+      },
+      "current": [
+        {
+          "path": "src/Client/public/assets/ui/heroes/enhancer_lyra/combo.png",
+          "bytes": 346,
+          "sha256": "cbdae6b3a9ef57aac927d995cb2df64b60519659ecbb109c332a64ab7af24111"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/enhancer_lyra/energy.png",
+          "bytes": 408,
+          "sha256": "19e8d79b35bec73077bae649571afffa65d0f0b87955d7ac733ef184889d51b0"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/enhancer_lyra/intent_plate.png",
+          "bytes": 171,
+          "sha256": "f895056cf56b89172e443f72c8d662f4ac6783192db4fe5bed12058d0de8e7c4"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/enhancer_lyra/ready.png",
+          "bytes": 369,
+          "sha256": "a733eeee5e2b4243fdfc14088d49bfddd101733a6c2db20497a8400b4f4c95f5"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/enhancer_lyra/tactical.png",
+          "bytes": 344,
+          "sha256": "cfdfede09837372174288f56cda1292eb6bb3627a0aa73917de764e1460bce61"
+        },
+        {
+          "path": "src/Client/public/assets/ui/heroes/enhancer_lyra/ultimate.png",
+          "bytes": 352,
+          "sha256": "8904b8ceee4721dba85b5856c0570bf9aef135440d3dba01d4a627ba6617714f"
+        }
+      ],
+      "reference": [
+        {
+          "path": "art/source/standing_hd/enhancer_lyra.png",
+          "bytes": 833451,
+          "sha256": "8b6a62ca297804e90c61b3419dbbaab7f9e8b8be1759d9db8183eb53684f0162"
+        },
+        {
+          "path": "src/Client/public/assets/actors/heroes/enhancer_lyra/stand.png",
+          "bytes": 1751,
+          "sha256": "4f8bc3a9af121470dd4e6dc8b3c816f2b5bb4d296257acb7ca93216204362255"
+        },
+        {
+          "path": "src/Client/public/assets/portraits/enhancer_lyra.png",
+          "bytes": 7963,
+          "sha256": "73f885893befebd7efcff6d133f6e3f2f3359149a9c0dc8ead519c73f10d4d44"
+        }
+      ]
+    }
+  ],
+  "sizes": {
+    "parts": 136,
+    "previousBytes": 14328,
+    "svgBytes": 196012,
+    "cssBytes": 6740,
+    "transferBytes": 202752,
+    "gzipBytes": 43716,
+    "previews": 5132057,
+    "currentDelta": 0
+  }
+}
