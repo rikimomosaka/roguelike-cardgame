@@ -91,11 +91,11 @@ export const portraitHd = (characterId: string | null | undefined): { src: strin
     : { src: portrait(characterId), hd: false }
 
 export type ActorKind = 'heroes' | 'units' | 'enemies'
-/** 戦闘キャラのモーション（128×128 のコマを横に並べたシート）。 */
+/** 戦闘キャラの画像（立ち絵、横一列のシート、または共有アトラス）。 */
 export const actorSheet = (kind: ActorKind, id: string, motion = 'stand') =>
   `${ROOT}/actors/${kind}/${safe(id, 'unknown')}/${motion}.png`
 
-/** 戦闘キャラ共通キャンバス（docs/current-art-asset-spec.md §3）。 */
+/** 戦闘キャラ共通の論理座標（docs/current-art-asset-spec.md §3）。 */
 export const ACTOR_CANVAS = { size: 128, footRow: 123, scale: 2 } as const
 
 export type ActorMetrics = {
@@ -113,7 +113,13 @@ export type ActorMetrics = {
 const ACTOR_METRICS = actorAssets.actors as Record<string, ActorMetrics>
 export const actorMetrics = (kind: ActorKind, id: string): ActorMetrics | undefined => ACTOR_METRICS[`${kind}/${id}`]
 
-export type HeroMotionInfo = { frames: number; durationMs: number; loop: boolean }
+export type HeroAtlas = {
+  size: number
+  columns: number
+  indices: readonly number[]
+  frameMs?: readonly number[]
+}
+export type HeroMotionInfo = { frames: number; durationMs: number; loop: boolean; atlas?: HeroAtlas }
 const HERO_MOTIONS = actorAssets.heroes as Record<string, Record<string, HeroMotionInfo>>
 /** 主人公ごとに用意されているモーション（ビルド時に生成）。 */
 export const heroMotions = (heroId: string): Record<string, HeroMotionInfo> | undefined => HERO_MOTIONS[heroId]

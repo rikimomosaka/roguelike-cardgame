@@ -119,26 +119,26 @@ describe('toCharacterDemo', () => {
     // 攻撃B・奥義・ダウンの追加分は actorVisualManifest.test.ts で確認する。
     expect(demo.animations).toMatchObject({
       idle: {
-        src: '/assets/actors/heroes/default/idle.png',
+        src: '/assets/actors/heroes/default/battle.png',
         frameWidth: 128,
         frameHeight: 128,
-        frameCount: 8,
+        frameCount: 12,
         durationMs: 1200,
         loop: true,
       },
       attack: {
-        src: '/assets/actors/heroes/default/attack.png',
+        src: '/assets/actors/heroes/default/battle.png',
         frameWidth: 128,
         frameHeight: 128,
-        frameCount: 6,
+        frameCount: 12,
         durationMs: 600,
         loop: false,
       },
       hurt: {
-        src: '/assets/actors/heroes/default/hurt.png',
+        src: '/assets/actors/heroes/default/battle.png',
         frameWidth: 128,
         frameHeight: 128,
-        frameCount: 4,
+        frameCount: 8,
         durationMs: 400,
         loop: false,
       },

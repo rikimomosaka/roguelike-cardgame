@@ -1,0 +1,99 @@
+{
+  "id": "striker_shion",
+  "sourceCommit": "d807aa3a",
+  "source": "docs/agent-log/2026-12-15-striker-animation/shion-sprites-v1.png",
+  "frameSize": 128,
+  "footRow": 123,
+  "columns": 16,
+  "motions": {
+    "idle": {
+      "row": 0,
+      "frames": 12,
+      "durationMs": 1200,
+      "loop": true
+    },
+    "still": {
+      "row": 1,
+      "frames": 3,
+      "durationMs": 1600,
+      "loop": false,
+      "holdFrame": 1,
+      "frameMs": [
+        100,
+        1400,
+        100
+      ]
+    },
+    "attack": {
+      "row": 2,
+      "frames": 12,
+      "durationMs": 600,
+      "loop": false
+    },
+    "attack_alt": {
+      "row": 3,
+      "frames": 12,
+      "durationMs": 600,
+      "loop": false
+    },
+    "attack_third": {
+      "row": 4,
+      "frames": 12,
+      "durationMs": 600,
+      "loop": false
+    },
+    "guard": {
+      "row": 5,
+      "frames": 12,
+      "durationMs": 720,
+      "loop": false
+    },
+    "cast": {
+      "row": 6,
+      "frames": 12,
+      "durationMs": 720,
+      "loop": false
+    },
+    "tactical": {
+      "row": 7,
+      "frames": 16,
+      "durationMs": 800,
+      "loop": false,
+      "ability": "tactical",
+      "fromPhase": "calm",
+      "toPhase": "motion"
+    },
+    "skill": {
+      "row": 8,
+      "frames": 16,
+      "durationMs": 800,
+      "loop": false,
+      "ability": "ultimate"
+    },
+    "hurt": {
+      "row": 9,
+      "frames": 8,
+      "durationMs": 400,
+      "loop": false
+    },
+    "down": {
+      "row": 10,
+      "frames": 12,
+      "durationMs": 720,
+      "loop": false
+    },
+    "tactical_return": {
+      "row": 11,
+      "frames": 16,
+      "durationMs": 800,
+      "loop": false,
+      "ability": "tactical",
+      "fromPhase": "motion",
+      "toPhase": "calm"
+    }
+  },
+  "abilities": {
+    "tactical": "転身",
+    "ultimate": "両極拳"
+  }
+}

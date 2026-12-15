@@ -9,7 +9,7 @@ import {
 } from '../../presentation/assets'
 
 /**
- * 戦闘キャラの表示（128×128 共通キャンバス、×2 表示）。規格: docs/current-art-asset-spec.md §3。
+ * 戦闘キャラの表示（128×128 論理座標、256px 表示）。規格: docs/current-art-asset-spec.md §3。
  * 大きさ・空中の位置は絵の中に描かれているので、表示側では拡大縮小・持ち上げをしない。
  */
 export type ActorStage = {
@@ -110,6 +110,9 @@ const MOTION_FILES: Readonly<Record<string, CharacterMotion>> = {
   idle: 'idle',
   attack: 'attack',
   attack_alt: 'attackAlt',
+  attack_third: 'attackThird',
+  tactical: 'tactical',
+  tactical_return: 'tacticalReturn',
   skill: 'skill',
   guard: 'guard',
   cast: 'cast',
@@ -125,9 +128,10 @@ function heroVisual(id: HeroId): ActorVisual {
     const info = motions[file]
     if (!info) continue
     animations[motion] = {
-      src: actorSheet('heroes', id, file),
-      frameWidth: ACTOR_CANVAS.size,
-      frameHeight: ACTOR_CANVAS.size,
+      src: actorSheet('heroes', id, info.atlas ? 'battle' : file),
+      atlas: info.atlas,
+      frameWidth: info.atlas?.size ?? ACTOR_CANVAS.size,
+      frameHeight: info.atlas?.size ?? ACTOR_CANVAS.size,
       frameCount: info.frames,
       durationMs: info.durationMs,
       loop: info.loop,

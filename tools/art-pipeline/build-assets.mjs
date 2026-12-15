@@ -78,12 +78,14 @@ function buildPixelize(rule, srcDir, outDir) {
 function recordActor(key, img) {
   const b = stats(img).bounds
   if (!b) return
+  // 寸法は全キャラ共通の論理座標に換算する。下端は次の行の境界から戻す。
+  const scale = ACTOR.size / img.height
   generated.actors[key] = {
-    centerY: +(((b.minY + b.maxY + 1) / 2) / ACTOR.size).toFixed(3),
-    footprint: b.maxX - b.minX + 1,
-    left: b.minX,
-    top: b.minY,
-    bottom: b.maxY,
+    centerY: +(((b.minY + b.maxY + 1) / 2) / img.height).toFixed(3),
+    footprint: (b.maxX - b.minX + 1) * scale,
+    left: b.minX * scale,
+    top: b.minY * scale,
+    bottom: (b.maxY + 1) * scale - 1,
   }
 }
 
@@ -112,11 +114,62 @@ function buildActors(rule, srcDir, outDir) {
   }
 }
 
+/** 承認済みの正方形セル。再減色・反転・拡縮を行わず、同一コマだけを共有する。 */
+function buildHeroAtlas(id, dir, outDir) {
+  const def = JSON.parse(fs.readFileSync(path.join(dir, 'battle.json'), 'utf8'))
+  const src = readPng(path.join(dir, 'battle.png'))
+  const size = def.frameSize
+  if (def.id !== id || src.width !== def.columns * size || src.height % size !== 0) {
+    throw new Error(`${id}: battle.json とシートの寸法を確認してください`)
+  }
+  // 承認シートの最大は透明色を除き110色。通常の32色シートには従来の規格を適用する。
+  const colors = 110
+  const columns = 8
+  const cells = []
+  const info = {}
+  for (const [name, motion] of Object.entries(def.motions)) {
+    const { row, frames, durationMs, loop, frameMs, holdFrame } = motion
+    if (row < 0 || row >= src.height / size || frames < 1 || frames > def.columns
+        || (frameMs && (frameMs.length !== frames || frameMs.some(ms => ms <= 0)
+          || frameMs.reduce((a, b) => a + b, 0) !== durationMs))
+        || (holdFrame != null && (holdFrame < 0 || holdFrame >= frames))) {
+      throw new Error(`${id}/${name}: コマ割りが不正です`)
+    }
+    const indices = Array.from({ length: frames }, (_, i) => {
+      const cell = sub(src, i * size, row * size, size, size)
+      const found = cells.findIndex(other => other.data.equals(cell.data))
+      if (found >= 0) return found
+      cells.push(cell)
+      return cells.length - 1
+    })
+    // 静・眠りは時間制限なし。移植用の原本には閉じ始めと開き終わりも残す。
+    info[name] = {
+      frames: holdFrame == null ? frames : 1,
+      durationMs, loop: loop || holdFrame != null,
+      atlas: { size, columns, indices: holdFrame == null ? indices : [indices[holdFrame]],
+        ...(frameMs && holdFrame == null ? { frameMs } : {}) },
+    }
+  }
+
+  const stand = cells[info.idle.atlas.indices[0]]
+  if (stats(stand).bounds?.maxY !== def.footRow) throw new Error(`${id}: 足元が基準行と違います`)
+  const atlas = createImage(columns * size, Math.ceil(cells.length / columns) * size)
+  cells.forEach((cell, i) => paste(atlas, cell, i % columns * size, Math.floor(i / columns) * size))
+  save(path.join(outDir, id, 'battle.png'), atlas, { w: atlas.width, h: atlas.height, colors })
+  save(path.join(outDir, id, 'stand.png'), stand, { w: size, h: size, colors })
+  generated.heroes[id] = { ...info, stand: { frames: 1, durationMs: 0, loop: false } }
+  recordActor(`heroes/${id}`, stand)
+}
+
 /** 主人公: character.json に従ってモーションを 128×128 のコマへ並べ直す。 */
 function buildHeroes(rule, srcDir, outDir) {
   for (const id of fs.readdirSync(srcDir).filter(d => fs.existsSync(path.join(srcDir, d, 'character.json')))) {
     if (only && id !== only) continue
     const dir = path.join(srcDir, id)
+    if (fs.existsSync(path.join(dir, 'battle.json'))) {
+      buildHeroAtlas(id, dir, outDir)
+      continue
+    }
     const def = JSON.parse(fs.readFileSync(path.join(dir, 'character.json'), 'utf8'))
     const S = ACTOR.size
     const sheets = {}

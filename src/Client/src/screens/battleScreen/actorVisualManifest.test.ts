@@ -12,7 +12,7 @@ import actorAssets from '../../presentation/generated/actor-assets.json'
 const metrics = actorAssets.actors as Record<string, { centerY: number; footprint: number; top: number; bottom: number }>
 
 describe('actorVisualManifest', () => {
-  it.each(PLAYABLE_ACTOR_VISUAL_IDS)('provides 128x128 sheets and stage metrics for %s', (id) => {
+  it.each(PLAYABLE_ACTOR_VISUAL_IDS)('provides square sheets and stage metrics for %s', (id) => {
     const visual = resolveActorVisual({
       isHero: true,
       characterId: id,
@@ -21,38 +21,43 @@ describe('actorVisualManifest', () => {
 
     expect(visual?.image).toBe(`/assets/actors/heroes/${id}/stand.png`)
     expect(visual?.portrait).toBe(`/assets/portraits/${id}.png`)
-    // 全主人公が待機・攻撃・被弾を持ち、コマは 128×128。
+    const adopted = ['default', 'striker_shion', 'striker_cain', 'tutorial_tsukasa'].includes(id)
+    const size = id === 'tutorial_tsukasa' ? 256 : 128
     for (const motion of ['idle', 'attack', 'hurt'] as const) {
       const sheet = visual?.animations?.[motion]
-      expect(sheet?.src).toBe(`/assets/actors/heroes/${id}/${motion}.png`)
-      expect(sheet?.frameWidth).toBe(128)
-      expect(sheet?.frameHeight).toBe(128)
+      expect(sheet?.src).toBe(`/assets/actors/heroes/${id}/${adopted ? 'battle' : motion}.png`)
+      expect(sheet?.frameWidth).toBe(size)
+      expect(sheet?.frameHeight).toBe(size)
     }
     expect(visual?.animations?.idle?.loop).toBe(true)
-    // 表示は全キャラ共通の ×2（256px）。
+    expect(visual?.stage?.footGap).toBe(8)
     expect(visual?.stage?.displayHeight).toBe(256)
   })
 
-  it('uses the standard motions for every hero (Sera and the 2026-11-27 remakes)', () => {
-    const sera = resolveActorVisual({ isHero: true, characterId: 'default', side: 'Ally' })
-    expect(sera?.animations?.idle).toMatchObject({ frameCount: 8, durationMs: 1200 })
-    expect(sera?.animations?.attack).toMatchObject({ frameCount: 6, durationMs: 600 })
-    expect(sera?.animations?.attackAlt).toMatchObject({
-      src: '/assets/actors/heroes/default/attack_alt.png', frameCount: 6, durationMs: 600,
-    })
-    expect(sera?.animations?.skill).toMatchObject({ frameCount: 8, durationMs: 800, frameHeight: 128 })
-    expect(sera?.animations?.guard).toMatchObject({
-      src: '/assets/actors/heroes/default/guard.png', frameCount: 6, durationMs: 720, loop: false,
-    })
-    expect(sera?.animations?.cast).toMatchObject({
-      src: '/assets/actors/heroes/default/cast.png', frameCount: 6, durationMs: 720, loop: false,
-    })
-    expect(sera?.animations?.still).toMatchObject({
-      src: '/assets/actors/heroes/default/still.png', frameCount: 1, loop: true,
-    })
-    expect(sera?.animations?.hurt).toMatchObject({ frameCount: 4, durationMs: 400 })
-    expect(sera?.animations?.down).toMatchObject({ frameCount: 6, durationMs: 720, loop: false })
+  it.each(['default', 'striker_shion', 'striker_cain', 'tutorial_tsukasa'])('maps approved frames for %s', id => {
+    const anim = resolveActorVisual({ isHero: true, characterId: id, side: 'Ally' })?.animations
+    const tsukasa = id === 'tutorial_tsukasa'
+    expect(anim?.idle).toMatchObject({ frameCount: tsukasa ? 14 : 12, durationMs: 1200 })
+    expect(anim?.still).toMatchObject({ frameCount: 1, loop: true })
+    for (const name of ['attack', 'attackAlt', 'attackThird'] as const) {
+      expect(anim?.[name]).toMatchObject({ frameCount: 12, durationMs: 600, loop: false })
+    }
+    for (const name of ['guard', 'cast', 'down'] as const) {
+      expect(anim?.[name]).toMatchObject({ frameCount: 12, durationMs: 720, loop: false })
+    }
+    expect(anim?.hurt).toMatchObject({ frameCount: 8, durationMs: 400 })
+    expect(anim?.skill).toMatchObject({ frameCount: 16, durationMs: 800 })
+    expect(anim?.tactical).toMatchObject({ frameCount: tsukasa ? 12 : 16, durationMs: tsukasa ? 720 : 800 })
+    if (id === 'striker_shion') {
+      expect(anim?.tacticalReturn).toMatchObject({ frameCount: 16, durationMs: 800 })
+      expect(anim?.tacticalReturn?.atlas?.indices).not.toEqual(anim?.tactical?.atlas?.indices)
+    }
+    for (const sheet of Object.values(anim ?? {})) {
+      expect(sheet.atlas?.indices).toHaveLength(sheet.frameCount)
+    }
+  })
 
+  it('keeps the single-row motions for the other heroes', () => {
     for (const id of ['guardian_mireille', 'tactician_yuno', 'enhancer_lyra']) {
       const hero = resolveActorVisual({ isHero: true, characterId: id, side: 'Ally' })
       expect(hero?.animations?.idle).toMatchObject({ frameCount: 8, durationMs: 1200 })

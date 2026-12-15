@@ -141,6 +141,8 @@ import {
   toAttackIntentSummarySegments,
 } from './battleScreen/intentSummary'
 import { CardChoiceModal } from './battleScreen/CardChoiceModal'
+import type { HeroAtlas } from '../presentation/assets'
+import { HeroAtlasImage } from './battleScreen/HeroAtlasImage'
 import { idlePhaseFor } from './battleScreen/idlePhase'
 import { BattleLogModal, RecordButtons } from './battleScreen/FinisherRecordModal'
 import { pickTargetAtPoint, readTargetRegions } from './battleScreen/targetHitTest'
@@ -317,14 +319,15 @@ export type IntentDemo = {
 export type SpriteKind = 'hero' | 'ally' | 'enemy' | 'elite'
 
 /** Character animation state. New sprite sheets can be added without changing Slot markup. */
-export type CharacterMotion = 'idle' | 'attack' | 'attackAlt' | 'skill' | 'guard' | 'cast' | 'hurt' | 'down' | 'still'
+export type CharacterMotion = 'idle' | AttackMotion | SkillMotion | 'guard' | 'cast' | 'hurt' | 'down' | 'still'
+export type AttackMotion = 'attack' | 'attackAlt' | 'attackThird'
+/** skill は従来の奥義。転身の動→静だけは専用の行を持つ。 */
+type SkillMotion = 'skill' | 'tactical' | 'tacticalReturn'
 
-/** 攻撃時に使う攻撃モーション。attackAlt が無いキャラは常に attack を使う。 */
-export type AttackMotion = 'attack' | 'attackAlt'
-
-/** Metadata for a horizontal, equally-sized sprite sheet. */
+/** 横一列のシート、または複数の動きでセルを共有するアトラス。 */
 export type SpriteSheetDemo = {
   src: string
+  atlas?: HeroAtlas
   frameWidth: number
   frameHeight: number
   frameCount: number
@@ -525,7 +528,7 @@ function heroUiStyle(heroId: string | undefined): CSSProperties | undefined {
  * キャンバス下端を 198 に置く（slot 高 260 − bottom 62）。
  */
 const STAGE_CANVAS_BOTTOM_Y = 198
-/** 奥義モーションで技を放つ位置（8 コマ中 5 コマ目の頭）。 */
+/** 戦技・奥義の効果を出す時点。コマ数が異なっても従来の割合を保つ。 */
 const SKILL_RELEASE_RATIO = 5 / 8
 /** カードに能力（双究など）が付くときの光の長さ。半分の時点で付与後の見た目に差し替える。 */
 /** カードに能力が付く光の長さ。CSS の card-augment-glow と同じ。 */
@@ -572,10 +575,10 @@ function sleep(ms: number): Promise<void> {
 type SlotAnim = {
   attackerId?: string
   attackerSide?: 'Ally' | 'Enemy'
-  /** 攻撃者が使う攻撃モーション（同じキャラの攻撃ごとに A/B を交互）。 */
+  /** 攻撃者が持っている型を順番に再生する。 */
   attackMotion?: AttackMotion
   /** 戦技・奥義の発動モーションを再生中のキャラ。 */
-  skillCasterId?: string
+  skill?: { casterId: string; motion: SkillMotion }
   /** スキルカードを使い、そのモーション（防御 / それ以外）を再生中のキャラ。 */
   cardMotion?: { casterId: string; motion: CardMotion }
   hitIds?: ReadonlyArray<string>
@@ -840,10 +843,10 @@ type SlotProps = {
   /** Why: 攻撃中 / 被弾中の演出クラス付与用 (死亡演出は廃止)。 */
   attackingDir?: 'toward-enemy' | 'toward-ally'
   richEffects?: boolean
-  /** 攻撃中に使う攻撃モーション（A/B の交互）。省略時は attack。 */
+  /** 攻撃中に使うモーション。省略時は attack。 */
   attackMotion?: AttackMotion
   /** 戦技・奥義の発動モーション中。 */
-  isSkill?: boolean
+  skillMotion?: SkillMotion
   /** スキルカードのモーション中（防御効果あり = guard、それ以外 = cast）。 */
   cardMotion?: CardMotion | null
   isHit?: boolean
@@ -1171,9 +1174,9 @@ type CharacterMotionFlags = {
   /** 攻撃中なら使う攻撃モーション。攻撃していなければ null。 */
   attack: AttackMotion | null
   isHit: boolean
-  isSkill: boolean
+  skillMotion?: SkillMotion
   cardMotion: CardMotion | null
-  /** 静の位相: 待機・被弾・奥義の動きをせず、目を閉じたコマ（still）で止まる。 */
+  /** 静の位相・休眠中は目を閉じたコマで止まる。 */
   isStill: boolean
   /** HP 0 で倒れている（down シートを持つキャラだけ表示が残る）。 */
   isDown: boolean
@@ -1263,8 +1266,8 @@ function readableMotionDuration(
  */
 /**
  * 再生候補のモーション（優先順）。
- * 優先度: ダウン > 被弾 > 奥義 > スキルカード（防御 / 発動）> 攻撃（指定の型 → 基本の attack）> 待機。
- * 静の位相では被弾・奥義・待機の動きをせず、目を閉じたコマ（still）で止まる。
+ * 優先度: ダウン > 被弾 > 戦技・奥義 > スキルカード > 攻撃 > 待機。
+ * 静の位相では、発動中の専用モーションを除き、目を閉じたコマ（still）で止まる。
  * 攻撃の実行・ダウン・静を解くカードのモーション（cardMotion は呼び出し側で絞り込み済み）は再生する。
  */
 // eslint-disable-next-line react-refresh/only-export-components
@@ -1272,7 +1275,7 @@ export function characterMotionCandidates(flags: CharacterMotionFlags): Characte
   const candidates: CharacterMotion[] = []
   if (flags.isDown) candidates.push('down')
   if (flags.isHit && !flags.isStill) candidates.push('hurt')
-  if (flags.isSkill && !flags.isStill) candidates.push('skill')
+  if (flags.skillMotion && !flags.isStill) candidates.push(flags.skillMotion)
   if (flags.cardMotion) candidates.push(flags.cardMotion)
   if (flags.attack) candidates.push(flags.attack, 'attack')
   candidates.push(flags.isStill ? 'still' : 'idle')
@@ -1327,7 +1330,7 @@ function Slot({
   attackingDir,
   richEffects,
   attackMotion = 'attack',
-  isSkill = false,
+  skillMotion,
   cardMotion = null,
   isHit,
   isBlocked,
@@ -1367,9 +1370,8 @@ function Slot({
   )
   // モーションの画像は、出てきた時点でまとめて先に読み込む。初めて攻撃・被弾した時に画像を取りに行くと、
   // 届くまでキャラが一瞬消えて見えるため（2026-12-05 修正。presentation/imagePreload.ts）。
-  const animationSourcesKey = Object.values(char.animations ?? {})
-    .map(sheet => sheet?.src ?? '')
-    .join('|')
+  const animationSourcesKey = [...new Set(Object.values(char.animations ?? {})
+    .map(sheet => sheet?.src ?? ''))].join('|')
   useEffect(() => {
     preloadImages(animationSourcesKey.split('|'))
   }, [animationSourcesKey])
@@ -1385,13 +1387,14 @@ function Slot({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [failedAnimationSources, char.animations, imageReadyVersion])
   // 静の位相・休眠の間は、目を閉じたコマ（still）で止まる。コマの無いキャラは待機の揺れを止める。
-  const isStill = char.phase === 'calm' || (char.sleep ?? 0) > 0
+  // 転身などを静から発動した時も専用の動きを見せ、休眠中は閉眼を優先する。
+  const isStill = (char.sleep ?? 0) > 0 || (char.phase === 'calm' && !skillMotion)
   const activeAnimation = selectCharacterAnimation(
     char.animations,
     {
       attack: attackingDir !== undefined ? attackMotion : null,
       isHit: isHit === true,
-      isSkill,
+      skillMotion,
       cardMotion,
       isStill,
       isDown: char.hpCur <= 0,
@@ -1429,7 +1432,7 @@ function Slot({
     displayHeight,
     char.stage ? STAGE_CANVAS_BOTTOM_Y : undefined,
   )
-  const oneShotPlaybackSpeed = attackingDir !== undefined || isHit || isBlocked || isSkill || cardMotion !== null
+  const oneShotPlaybackSpeed = attackingDir !== undefined || isHit || isBlocked || skillMotion || cardMotion !== null
     ? normalizeMotionPlaybackSpeed(motionPlaybackSpeed)
     : 1
   const animationFrameAspect = activeAnimation !== null
@@ -1662,7 +1665,7 @@ function Slot({
           --tier-height CSS 変数で高さを段階制御 (1〜10)。 */}
       {activeAnimation || char.image ? (
         <div
-          className={`sprite sprite--image sprite--${char.spriteKind}${char.stage ? ' sprite--stage' : ''}${char.mirrored ? ' sprite--mirrored' : ''}`}
+          className={`sprite sprite--image sprite--${char.spriteKind}${char.stage ? ' sprite--stage' : ''}${char.mirrored && char.spriteKind !== 'hero' ? ' sprite--mirrored' : ''}`}
           // 静・休眠で止まる時は、コマの無いキャラ（敵・召喚）も揺らさない（still は待機の揺れの対象外）。
           data-motion={activeAnimation?.motion ?? (isStill ? 'still' : 'idle')}
           {...(char.stage ? {} : {
@@ -1695,16 +1698,31 @@ function Slot({
           {activeAnimation ? (
             <div className="sprite-sheet__frame">
               <div className="sprite-sheet__viewport">
-                <img
-                  key={`${activeAnimation.motion}:${activeAnimation.sheet.src}`}
-                  className="sprite-sheet__image"
-                  src={activeAnimation.sheet.src}
-                  alt={char.name}
-                  draggable={false}
-                  // 切り替えた最初のコマで絵が抜けないよう、描く時にその場で展開させる。
-                  decoding="sync"
-                  onError={() => handleAnimationError(activeAnimation.sheet.src)}
-                />
+                {activeAnimation.sheet.atlas ? (
+                  <HeroAtlasImage
+                    key={`${activeAnimation.motion}:${activeAnimation.sheet.src}`}
+                    src={activeAnimation.sheet.src}
+                    alt={char.name}
+                    atlas={activeAnimation.sheet.atlas}
+                    displayHeight={displayHeight}
+                    durationMs={activeAnimation.sheet.durationMs}
+                    loop={activeAnimation.sheet.loop}
+                    idlePhase={idlePhase}
+                    playbackSpeed={oneShotPlaybackSpeed}
+                    onError={() => handleAnimationError(activeAnimation.sheet.src)}
+                  />
+                ) : (
+                  <img
+                    key={`${activeAnimation.motion}:${activeAnimation.sheet.src}`}
+                    className="sprite-sheet__image"
+                    src={activeAnimation.sheet.src}
+                    alt={char.name}
+                    draggable={false}
+                    // 切り替えた最初のコマで絵が抜けないよう、描く時にその場で展開させる。
+                    decoding="sync"
+                    onError={() => handleAnimationError(activeAnimation.sheet.src)}
+                  />
+                )}
               </div>
             </div>
           ) : char.image ? (
@@ -2781,7 +2799,7 @@ function BattleScreenInner({
   // Why: ターン終了時 attack アニメーションの transient state。
   // attackerId: slide 中の slot、hitId: 赤点滅の被弾 slot、dyingIds: 撃破点滅中。
   const [slotAnim, setSlotAnim] = useState<SlotAnim>({})
-  // キャラごとの攻撃回数。攻撃モーション A/B の交互切り替えに使う（戦闘をまたいでも続く）。
+  // キャラごとの攻撃回数。モーションの切り替えに使う（戦闘をまたいでも続く）。
   const attackMotionCountRef = useRef(new Map<string, number>())
   // Why: MVP 仕様で step.snapshotAfter は全 step が「最終 state」と同一なため、
   // burst 終了時に setState を呼ぶと一気に最終 HP / dead に飛んでしまう。
@@ -3508,8 +3526,9 @@ function BattleScreenInner({
         await pause(Math.round(durationMs * motionScale / playbackSpeed))
         return !isCancelled()
       }
-      // スキルカードのモーションが終わる時刻。最後の片付けで途中のコマが消えないよう、ここまで待つ。
+      // 戻りのコマと効果を並行させる。次の動作や片付けで途中のコマを切らない。
       let cardMotionEndsAt = 0
+      let skillEndsAt = 0
       /**
        * カードの使用・伏策の発動のモーションを再生し、効果を出す位置（release）まで待つ。
        * 残りのコマは並行して流す。中断されたら false。シートが無い・モーション off なら何もしない。
@@ -3530,8 +3549,8 @@ function BattleScreenInner({
         }, restMs)
         return true
       }
-      const finishCardMotion = async () => {
-        const restMs = cardMotionEndsAt - performance.now()
+      const finishActionMotion = async () => {
+        const restMs = Math.max(cardMotionEndsAt, skillEndsAt) - performance.now()
         if (restMs > 0) await pause(restMs)
       }
       const clearTransientPresentation = () => {
@@ -3608,10 +3627,12 @@ function BattleScreenInner({
       const isSkillCard = (cardId: string | null) =>
         !!cardId && (cardCatalog?.[cardId]?.cardType ?? '').toLowerCase() === 'skill'
       const nextAttackMotion = (actorInstanceId: string | undefined): AttackMotion => {
-        if (!actorInstanceId || !actorAnimations(actorInstanceId)?.attackAlt) return 'attack'
+        const sheets = actorAnimations(actorInstanceId)
+        if (!actorInstanceId || !sheets?.attackAlt) return 'attack'
         const count = attackMotionCountRef.current.get(actorInstanceId) ?? 0
         attackMotionCountRef.current.set(actorInstanceId, count + 1)
-        return count % 2 === 0 ? 'attack' : 'attackAlt'
+        const index = count % (sheets.attackThird ? 3 : 2)
+        return index === 2 ? 'attackThird' : index === 1 ? 'attackAlt' : 'attack'
       }
       const currentBlockState = (actorInstanceId: string) => {
         if (Object.prototype.hasOwnProperty.call(blockStateByActor, actorInstanceId)) {
@@ -3908,22 +3929,26 @@ function BattleScreenInner({
               clearTransientPresentation()
               return
             }
-            // カットインの後、発動したキャラが奥義モーションを再生する。
-            // 放つ瞬間（release、8 コマ中 5 コマ目）まで待ってから効果へ進み、残りは効果と並行して流す。
+            // 静→動と動→静は発動直前の位相で選ぶ。専用の戦技がないキャラは従来の動作を維持する。
             const casterId = ev.casterInstanceId ?? undefined
-            const skillSheet = actorAnimations(casterId)?.skill
-            // 静のキャラは奥義の動きもしない（カットインと効果はそのまま）。
+            const sheets = actorAnimations(casterId)
+            const phase = casterId ? currentBlockState(casterId).phase : null
+            const motion: SkillMotion = kind === 'tactical' && sheets?.tactical
+              ? (phase === 'motion' && sheets.tacticalReturn ? 'tacticalReturn' : 'tactical')
+              : 'skill'
+            const skillSheet = sheets?.[motion]
             if (casterId && skillSheet && effectiveMotionLevel !== 'off'
-              && baselineActor(casterId)?.phase !== 'calm') {
+              && (sheets?.tactical || phase !== 'calm')) {
               const skillDurationMs = readableMotionDuration(skillSheet, 1)
               const releaseMs = Math.round(skillDurationMs * SKILL_RELEASE_RATIO)
-              const action = { skillCasterId: casterId, playbackSpeed }
+              const action = { skill: { casterId, motion }, playbackSpeed }
               setSlotAnim(action)
               if (!await waitForPresentation(releaseMs)) {
                 clearTransientPresentation()
                 return
               }
               const restMs = Math.round((skillDurationMs - releaseMs) * motionScale / playbackSpeed)
+              if (skillSheet.atlas) skillEndsAt = performance.now() + restMs
               window.setTimeout(() => {
                 setSlotAnim(current => current === action ? {} : current)
               }, restMs)
@@ -4077,6 +4102,15 @@ function BattleScreenInner({
             i++
             continue
           }
+          // 攻撃音と踏み込みを同時に始めるため、両方の前で戦技・奥義の残りだけ待つ。
+          const remaining = skillEndsAt - performance.now()
+          if (remaining > 0) {
+            await pause(remaining)
+            if (isCancelled()) {
+              clearTransientPresentation()
+              return
+            }
+          }
           const casterId = hit.casterId
           const firstTargetActor = hit.targets[0]
             ? baselineActor(hit.targets[0].targetId)
@@ -4108,7 +4142,6 @@ function BattleScreenInner({
           const blockedTargets = Array.from(new Set(
             hit.targets.filter(target => target.blockConsumed > 0).map(target => target.targetId),
           ))
-          // 攻撃モーションは同じキャラの攻撃ごとに A/B を交互に使う（attackAlt が無いキャラは A のみ）。
           const attackMotion = nextAttackMotion(casterId)
           const attackDurationMs = actorMotionDuration(
             casterId,
@@ -4922,7 +4955,7 @@ function BattleScreenInner({
         if (shouldStage) {
           // Why: HP overlay 等は events ループで累積済み。staging 用 setState は
           //  resp.state ベースなので、ここでクリアして二重適用を避ける。
-          await finishCardMotion()
+          await finishActionMotion()
           setSlotAnim({})
           setDamageOverlay({})
           setBlockOverlay({})
@@ -5016,7 +5049,7 @@ function BattleScreenInner({
       }
 
       // 全 event 処理完了 → 最終 state に確定 + overlay クリア
-      await finishCardMotion()
+      await finishActionMotion()
       setSlotAnim({})
       setDamageOverlay({})
       setBlockOverlay({})
@@ -7194,8 +7227,10 @@ function BattleScreenInner({
                     attackingDir={attackingDir}
                     richEffects={richEffects && flashesEnabled}
                     attackMotion={attackingDir ? slotAnim.attackMotion : undefined}
-                    isSkill={!!(showTransientBattleAnimation && actor
-                      && slotAnim.skillCasterId === actor.instanceId)}
+                    skillMotion={showTransientBattleAnimation && actor
+                      && slotAnim.skill?.casterId === actor.instanceId
+                      ? slotAnim.skill.motion
+                      : undefined}
                     cardMotion={showTransientBattleAnimation && actor
                       && slotAnim.cardMotion?.casterId === actor.instanceId
                       ? slotAnim.cardMotion.motion
@@ -7276,8 +7311,10 @@ function BattleScreenInner({
                     attackingDir={attackingDir}
                     richEffects={richEffects && flashesEnabled}
                     attackMotion={attackingDir ? slotAnim.attackMotion : undefined}
-                    isSkill={!!(showTransientBattleAnimation && actor
-                      && slotAnim.skillCasterId === actor.instanceId)}
+                    skillMotion={showTransientBattleAnimation && actor
+                      && slotAnim.skill?.casterId === actor.instanceId
+                      ? slotAnim.skill.motion
+                      : undefined}
                     cardMotion={showTransientBattleAnimation && actor
                       && slotAnim.cardMotion?.casterId === actor.instanceId
                       ? slotAnim.cardMotion.motion

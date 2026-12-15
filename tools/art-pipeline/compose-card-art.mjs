@@ -5,10 +5,9 @@
 // 作ったあとは node tools/art-pipeline/build-assets.mjs cards/art で表示用に変換する。
 import fs from 'node:fs'
 import path from 'node:path'
-import { readPng, writePng, createImage } from './png.mjs'
+import { readPng, writePng, createImage, stats } from './png.mjs'
 import { sub } from './lib/pixel.mjs'
 import { CARD_ART, CARD_ART_ACTORS, CARD_ART_SIZE } from './card-art-prompts.mjs'
-import actorAssets from '../../src/Client/src/presentation/generated/actor-assets.json' with { type: 'json' }
 
 const OUT = 'art/source/cards/art'
 const HEROES = 'src/Client/public/assets/actors/heroes'
@@ -27,9 +26,12 @@ function compose(backdrop, actor) {
     img.data[i + 2] = backdrop.data[i + 2] * 0.82
     img.data[i + 3] = 255
   }
-  const sheet = readPng(path.join(HEROES, actor.hero, `${actor.sheet}.png`))
+  // 既存カードの指定は旧128pxシートのコマ番号。戦闘用の差し替え後も同じ原画と頭頂を使う。
+  const archived = path.join('art/source/_archive/battle-before-20261215', actor.hero)
+  const dir = fs.existsSync(archived) ? archived : path.join(HEROES, actor.hero)
+  const sheet = readPng(path.join(dir, `${actor.sheet}.png`))
   const frame = sub(sheet, actor.frame * FRAME, 0, FRAME, FRAME)
-  const top = actorAssets.actors[`heroes/${actor.hero}`]?.top ?? 48
+  const top = stats(readPng(path.join(dir, 'stand.png'))).bounds?.minY ?? 48
   const dx = WINDOW_CENTER_X - FRAME / 2 + (actor.dx ?? 0)
   const dy = HEAD_TOP_Y - top + (actor.dy ?? 0)
   // キャラを等倍で重ねる（窓の下端より下＝膝から下はマスクで隠れる）。

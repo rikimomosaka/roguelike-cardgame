@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { characterMotionCandidates, playedCardReleasesCalm } from './BattleScreen'
 
-const base = { attack: null, isHit: false, isSkill: false, cardMotion: null, isDown: false, isStill: false } as const
+const base = { attack: null, isHit: false, cardMotion: null, isDown: false, isStill: false } as const
 
 describe('characterMotionCandidates', () => {
   it('idles normally', () => {
@@ -9,7 +9,7 @@ describe('characterMotionCandidates', () => {
   })
 
   it('holds the still (eyes closed) frame in calm instead of idling, flinching or casting', () => {
-    expect(characterMotionCandidates({ ...base, isStill: true, isHit: true, isSkill: true })).toEqual(['still'])
+    expect(characterMotionCandidates({ ...base, isStill: true, isHit: true, skillMotion: 'skill' })).toEqual(['still'])
   })
 
   it('still attacks and goes down in calm', () => {
