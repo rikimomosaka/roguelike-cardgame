@@ -1,0 +1,289 @@
+{
+  "generator": "OpenAI image_gen, transparent_background=true",
+  "images": [
+    {
+      "key": "auto",
+      "file": "exec-1a193ca1-d2a3-4b3b-a679-a1442d243be7.png",
+      "prompt": "Use case: stylized-concept. Production 2D fantasy RPG HUD inventory sprite. Create ONE standalone, front facing, orthographic, fully finished illustrated game UI element isolated on a genuinely transparent background. Hand-painted Japanese fantasy pixel RPG master art, clean dark-brown silhouette outline, chunky brilliant highlights and restrained warm metal shadows, elegant proportions for later conversion into pixel art. The entire isolated asset is one short, wide horizontal AUTOMATIC MODE TOGGLE BUTTON, aspect ratio 3:1. Carved warm brown leather inset with a dull rich dark espresso interior, restrained solid antique gold rim with two thin bevels and clean clipped corners. At far left inside the button is a little brass clockwork cog with glossy emerald green jewel embedded in its hub. The remaining 70 percent, entire center and right part are blank dark flat smooth brown leather, deliberately empty for a label to be added later. No wings or extensions. A compact beautiful legible silhouette that reads at 112 by 38 px. Centered, visible in full, tight crop with slight transparent margin. No color background, shadow, lettering, typography, numbers, labels, logo, placeholder text, gradients behind the object, bloom, people, characters, portraits, or accompanying extra objects. No sheet or layout.",
+      "refs": [],
+      "path": "original/auto.png",
+      "bytes": 2218379,
+      "dimensions": [
+        2172,
+        724
+      ],
+      "sha256": "9f0f4e84ea9db3f8a615c97641343289b14144d03ed92a4cc899d630363f9ee7"
+    },
+    {
+      "key": "focus",
+      "file": "exec-938f0738-2fa5-43c5-8307-23a2949d8d5a.png",
+      "prompt": "Use case: stylized-concept. Production 2D fantasy RPG HUD inventory sprite. Create ONE standalone, front facing, orthographic, fully finished illustrated game UI element isolated on a genuinely transparent background. Hand-painted Japanese fantasy pixel RPG master art, clean dark-brown silhouette outline, chunky brilliant highlights and restrained warm metal shadows, elegant proportions for later conversion into pixel art. The entire isolated asset is a single universal downward pointing selection cursor. A clear compact solid golden thick arrowhead pointing straight DOWN with a single lower tip, no shaft. Golden ivory enamel polished face with a tiny inset aqua gemstone in the broad upper facet. Deep umber dark outline and clean bevels. Symmetrical wide arrowhead, twice as wide as high. No attached tails, flames, rings, rays, effects, ornaments, pedestal, or other objects. Must be crystal clear when reduced to width 36 pixels. Centered, visible in full, tight crop with slight transparent margin. No color background, shadow, lettering, typography, numbers, labels, logo, placeholder text, gradients behind the object, bloom, people, characters, portraits, or accompanying extra objects. No sheet or layout.",
+      "refs": [],
+      "path": "original/focus.png",
+      "bytes": 886118,
+      "dimensions": [
+        1774,
+        887
+      ],
+      "sha256": "f6949c3113336d0ff6a42145def9610647b62c466b066ebfa48e5e28ff6ba03c"
+    },
+    {
+      "key": "segment",
+      "file": "exec-72b3d0ff-fb62-4bf2-a48c-af4592b5d973.png",
+      "prompt": "Use case: stylized-concept. Production 2D fantasy RPG HUD inventory sprite. Create ONE standalone, front facing, orthographic, fully finished illustrated game UI element isolated on a genuinely transparent background. Hand-painted Japanese fantasy pixel RPG master art, clean dark-brown silhouette outline, chunky brilliant highlights and restrained warm metal shadows, elegant proportions for later conversion into pixel art. The entire asset is a single, simple very luminous rectangular tile for a charge meter. STRICTLY FRONT VIEW. Vertical rectangle, width 80% of height. Straight parallel sides and stubby clipped corners. Light buttery yellow gold face with a crisp bright ivory highlight along its TOP AND LEFT, deep butterscotch gold edge at the base. Very solid, bright center. Smooth raised bevel. No protruding parts, no inner frame, no edging scrolls, no icon, no engravings or center symbols. Very legible when reduced to 12 by 16 pixels. Absolutely ONE TILE ONLY. Centered, visible in full, tight crop with slight transparent margin. No color background, shadow, lettering, typography, numbers, labels, logo, placeholder text, gradients behind the object, bloom, people, characters, portraits, or accompanying extra objects. No sheet or layout.",
+      "refs": [],
+      "path": "original/segment.png",
+      "bytes": 1286504,
+      "dimensions": [
+        1122,
+        1402
+      ],
+      "sha256": "2a31fcd0f0dfd9ff1dd3c425ea86839fff86df7949d511666ea3e70150cff7b8"
+    },
+    {
+      "key": "sera-tacticMark",
+      "file": "exec-f895acc3-cc72-47da-a2c5-8f62ca4b50bb.png",
+      "prompt": "Use case: stylized-concept. Production 2D fantasy RPG HUD inventory sprite. Create ONE standalone, front facing, orthographic, fully finished illustrated game UI element isolated on a genuinely transparent background. Hand-painted Japanese fantasy pixel RPG master art, clean dark-brown silhouette outline, chunky brilliant highlights and restrained warm metal shadows, elegant proportions for later conversion into pixel art. One silver knight's boot with a navy inset and crimson ankle ribbon in a split second DASH, trailing exactly two graceful clean parallel curved white and crimson afterimage streaks. Only an empty fantasy boot and the streaks. No leg. No flames or resemblance to fire. Centered, visible in full, tight crop with slight transparent margin. No color background, shadow, lettering, typography, numbers, labels, logo, placeholder text, gradients behind the object, bloom, people, characters, portraits, or accompanying extra objects. No sheet or layout.",
+      "refs": [],
+      "path": "original/sera-tacticMark.png",
+      "bytes": 926969,
+      "dimensions": [
+        1312,
+        1199
+      ],
+      "sha256": "baca24e19c7a614aa2695e75e772a2d2a4824214ae5c9ac1740c698defd8f6f3"
+    },
+    {
+      "key": "sera-ultimateMark",
+      "file": "exec-3d8d1afd-52e9-497e-8d89-c22224c92206.png",
+      "prompt": "Use case: stylized-concept. Production 2D fantasy RPG HUD inventory sprite. Create ONE standalone, front facing, orthographic, fully finished illustrated game UI element isolated on a genuinely transparent background. Hand-painted Japanese fantasy pixel RPG master art, clean dark-brown silhouette outline, chunky brilliant highlights and restrained warm metal shadows, elegant proportions for later conversion into pixel art. A gleaming silver saber with a dark navy hilt swathed in a bright scarlet silk ribbon. The emblem is a pair of scintillating diagonal crescent slashes at the tip, a thin white trail and a crimson double AFTERIMAGE stroke following the graceful blade. Crisp ice-white and red, no fire, no flames. Centered, visible in full, tight crop with slight transparent margin. No color background, shadow, lettering, typography, numbers, labels, logo, placeholder text, gradients behind the object, bloom, people, characters, portraits, or accompanying extra objects. No sheet or layout.",
+      "refs": [],
+      "path": "original/sera-ultimateMark.png",
+      "bytes": 1621617,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "81741f29e6c307f8e308b9d3baacbd6a9d78955cb66b583a717639af80c1b310"
+    },
+    {
+      "key": "cain-crest",
+      "file": "exec-94d36ed0-046b-47cc-95e2-d25518acc437.png",
+      "prompt": "Use case: stylized-concept. Production 2D fantasy RPG HUD inventory sprite. Create ONE standalone, front facing, orthographic, fully finished illustrated game UI element isolated on a genuinely transparent background. Hand-painted Japanese fantasy pixel RPG master art, clean dark-brown silhouette outline, chunky brilliant highlights and restrained warm metal shadows, elegant proportions for later conversion into pixel art. One lonely elegant angular snow-white broken porcelain masquerade mask with empty black eye cutouts seen at a slant, chips on one side, a snapped dark iron chain dangling from its edge and a short wisp of brilliant violet miasma. Mask only, no head, no hood, no robes or body, no cards. Centered, visible in full, tight crop with slight transparent margin. No color background, shadow, lettering, typography, numbers, labels, logo, placeholder text, gradients behind the object, bloom, people, characters, portraits, or accompanying extra objects. No sheet or layout.",
+      "refs": [],
+      "path": "original/cain-crest.png",
+      "bytes": 1181395,
+      "dimensions": [
+        1312,
+        1199
+      ],
+      "sha256": "7d65527b3f11f4fd8a82c951870589a914d72142f1943d4a9c89f090dc3e8c0d"
+    },
+    {
+      "key": "sera-gauge",
+      "file": "exec-f55254f6-0213-4da8-b509-ab91940ca142.png",
+      "prompt": "Use case: stylized-concept. Production 2D fantasy RPG HUD inventory sprite. Create ONE standalone, front facing, orthographic, fully finished illustrated game UI element isolated on a genuinely transparent background. Hand-painted Japanese fantasy pixel RPG master art, clean dark-brown silhouette outline, chunky brilliant highlights and restrained warm metal shadows, elegant proportions for later conversion into pixel art. Create ONE extremely long THIN HORIZONTAL FRAME for a single resource meter, landscape, use 3:1 canvas. The artwork itself has aspect ratio about 6:1 or wider (use transparent space above and below). A rigid straight very long empty rectangular near-black recessed trough with parallel upper and lower edges and thin gleaming gold trim. The center 80 percent of the frame MUST BE EMPTY solid dark, to accept ten identical indicator lamps later. There is NOTHING inside the meter: no ticks, no divisions, no ridges, no numbers, no meter fill. Compact distinctive jewel-like caps ONLY on the outer LEFT AND RIGHT ends with the motif of polished silver over midnight navy with crimson silk and twin long slim streaks of white and scarlet afterimage, elegant blade motif. NO flames, fire or sparks. Keep everything very short vertically and the top and bottom thin and clean across the full width. No ornament overlapping the trough. A compact silhouette readable at 240px wide by 36px tall. Centered, visible in full, tight crop with slight transparent margin. No color background, shadow, lettering, typography, numbers, labels, logo, placeholder text, gradients behind the object, bloom, people, characters, portraits, or accompanying extra objects. No sheet or layout.",
+      "refs": [],
+      "path": "original/sera-gauge.png",
+      "bytes": 347318,
+      "dimensions": [
+        2172,
+        724
+      ],
+      "sha256": "74bc455d95cfb2cb5cb1923a5fec86883a2c7a830b1ffad7121b481596429210"
+    },
+    {
+      "key": "shion-gauge",
+      "file": "exec-d5130d63-999a-4874-ad91-5181eabfa24c.png",
+      "prompt": "Use case: stylized-concept. Production 2D fantasy RPG HUD inventory sprite. Create ONE standalone, front facing, orthographic, fully finished illustrated game UI element isolated on a genuinely transparent background. Hand-painted Japanese fantasy pixel RPG master art, clean dark-brown silhouette outline, chunky brilliant highlights and restrained warm metal shadows, elegant proportions for later conversion into pixel art. Create ONE extremely long THIN HORIZONTAL FRAME for a single resource meter, landscape, use 3:1 canvas. The artwork itself has aspect ratio about 6:1 or wider (use transparent space above and below). A rigid straight very long empty rectangular near-black recessed trough with parallel upper and lower edges and thin gleaming gold trim. The center 80 percent of the frame MUST BE EMPTY solid dark, to accept ten identical indicator lamps later. There is NOTHING inside the meter: no ticks, no divisions, no ridges, no numbers, no meter fill. Compact distinctive jewel-like caps ONLY on the outer LEFT AND RIGHT ends with the motif of yin and yang styled crimson red satin on the left, deep cobalt blue water on the right, woven handwrap and bright brass closures. Keep everything very short vertically and the top and bottom thin and clean across the full width. No ornament overlapping the trough. A compact silhouette readable at 240px wide by 36px tall. Centered, visible in full, tight crop with slight transparent margin. No color background, shadow, lettering, typography, numbers, labels, logo, placeholder text, gradients behind the object, bloom, people, characters, portraits, or accompanying extra objects. No sheet or layout.",
+      "refs": [],
+      "path": "original/shion-gauge.png",
+      "bytes": 416545,
+      "dimensions": [
+        2172,
+        724
+      ],
+      "sha256": "f1b51f7a6eaaef27b733142eb6c6242904731aa61832652b6bd8604a73ba2639"
+    },
+    {
+      "key": "cain-gauge",
+      "file": "exec-fbc4ad5f-6915-41b8-b895-d445723c095e.png",
+      "prompt": "Use case: stylized-concept. Production 2D fantasy RPG HUD inventory sprite. Create ONE standalone, front facing, orthographic, fully finished illustrated game UI element isolated on a genuinely transparent background. Hand-painted Japanese fantasy pixel RPG master art, clean dark-brown silhouette outline, chunky brilliant highlights and restrained warm metal shadows, elegant proportions for later conversion into pixel art. Create ONE extremely long THIN HORIZONTAL FRAME for a single resource meter, landscape, use 3:1 canvas. The artwork itself has aspect ratio about 6:1 or wider (use transparent space above and below). A rigid straight very long empty rectangular near-black recessed trough with parallel upper and lower edges and thin gleaming gold trim. The center 80 percent of the frame MUST BE EMPTY solid dark, to accept ten identical indicator lamps later. There is NOTHING inside the meter: no ticks, no divisions, no ridges, no numbers, no meter fill. Compact distinctive jewel-like caps ONLY on the outer LEFT AND RIGHT ends with the motif of dark iron blackened steel, fractured chains threaded with purple miasma, ivory mask-like inlay without a face; no playing card imagery. Keep everything very short vertically and the top and bottom thin and clean across the full width. No ornament overlapping the trough. A compact silhouette readable at 240px wide by 36px tall. Centered, visible in full, tight crop with slight transparent margin. No color background, shadow, lettering, typography, numbers, labels, logo, placeholder text, gradients behind the object, bloom, people, characters, portraits, or accompanying extra objects. No sheet or layout.",
+      "refs": [],
+      "path": "original/cain-gauge.png",
+      "bytes": 433057,
+      "dimensions": [
+        2172,
+        724
+      ],
+      "sha256": "fadea7c1dd8363f98fd58cc94cea3f21c64a583543b0ffa98f878df9b4d2ba47"
+    },
+    {
+      "key": "tsukasa-gauge",
+      "file": "exec-f1f07461-e361-4066-a6a5-4187aa98c3f2.png",
+      "prompt": "Use case: stylized-concept. Production 2D fantasy RPG HUD inventory sprite. Create ONE standalone, front facing, orthographic, fully finished illustrated game UI element isolated on a genuinely transparent background. Hand-painted Japanese fantasy pixel RPG master art, clean dark-brown silhouette outline, chunky brilliant highlights and restrained warm metal shadows, elegant proportions for later conversion into pixel art. Create ONE extremely long THIN HORIZONTAL FRAME for a single resource meter, landscape, use 3:1 canvas. The artwork itself has aspect ratio about 6:1 or wider (use transparent space above and below). A rigid straight very long empty rectangular near-black recessed trough with parallel upper and lower edges and thin gleaming gold trim. The center 80 percent of the frame MUST BE EMPTY solid dark, to accept ten identical indicator lamps later. There is NOTHING inside the meter: no ticks, no divisions, no ridges, no numbers, no meter fill. Compact distinctive jewel-like caps ONLY on the outer LEFT AND RIGHT ends with the motif of one strawberry-red satin idol bow with mint-green back lining and a star at the knot on the left, little gold and mint echo of a star on the right. Asymmetric. Keep everything very short vertically and the top and bottom thin and clean across the full width. No ornament overlapping the trough. A compact silhouette readable at 240px wide by 36px tall. Centered, visible in full, tight crop with slight transparent margin. No color background, shadow, lettering, typography, numbers, labels, logo, placeholder text, gradients behind the object, bloom, people, characters, portraits, or accompanying extra objects. No sheet or layout.",
+      "refs": [],
+      "path": "original/tsukasa-gauge.png",
+      "bytes": 418181,
+      "dimensions": [
+        2172,
+        724
+      ],
+      "sha256": "28ef9ee6e0c0011631726b73646fda447c3fadc5959b4e7d6813b1c6ce974496"
+    },
+    {
+      "key": "mireille-gauge",
+      "file": "exec-8231c507-d550-449e-aedc-913e4684e630.png",
+      "prompt": "Use case: stylized-concept. Production 2D fantasy RPG HUD inventory sprite. Create ONE standalone, front facing, orthographic, fully finished illustrated game UI element isolated on a genuinely transparent background. Hand-painted Japanese fantasy pixel RPG master art, clean dark-brown silhouette outline, chunky brilliant highlights and restrained warm metal shadows, elegant proportions for later conversion into pixel art. Create ONE extremely long THIN HORIZONTAL FRAME for a single resource meter, landscape, use 3:1 canvas. The artwork itself has aspect ratio about 6:1 or wider (use transparent space above and below). A rigid straight very long empty rectangular near-black recessed trough with parallel upper and lower edges and thin gleaming gold trim. The center 80 percent of the frame MUST BE EMPTY solid dark, to accept ten identical indicator lamps later. There is NOTHING inside the meter: no ticks, no divisions, no ridges, no numbers, no meter fill. Compact distinctive jewel-like caps ONLY on the outer LEFT AND RIGHT ends with the motif of sapphire winged shield motif and layered silver feather-shaped armor plates, a white flower inset in blue enamel. Keep everything very short vertically and the top and bottom thin and clean across the full width. No ornament overlapping the trough. A compact silhouette readable at 240px wide by 36px tall. Centered, visible in full, tight crop with slight transparent margin. No color background, shadow, lettering, typography, numbers, labels, logo, placeholder text, gradients behind the object, bloom, people, characters, portraits, or accompanying extra objects. No sheet or layout.",
+      "refs": [],
+      "path": "original/mireille-gauge.png",
+      "bytes": 498089,
+      "dimensions": [
+        2172,
+        724
+      ],
+      "sha256": "e3231ced0698db607e8deae54ff466ba7c78b6e91aae62f91b189c1c0d13b2a5"
+    },
+    {
+      "key": "yuno-gauge",
+      "file": "exec-9ce39f8a-d11a-4dd9-a45b-92bb22a3715b.png",
+      "prompt": "Use case: stylized-concept. Production 2D fantasy RPG HUD inventory sprite. Create ONE standalone, front facing, orthographic, fully finished illustrated game UI element isolated on a genuinely transparent background. Hand-painted Japanese fantasy pixel RPG master art, clean dark-brown silhouette outline, chunky brilliant highlights and restrained warm metal shadows, elegant proportions for later conversion into pixel art. Create ONE extremely long THIN HORIZONTAL FRAME for a single resource meter, landscape, use 3:1 canvas. The artwork itself has aspect ratio about 6:1 or wider (use transparent space above and below). A rigid straight very long empty rectangular near-black recessed trough with parallel upper and lower edges and thin gleaming gold trim. The center 80 percent of the frame MUST BE EMPTY solid dark, to accept ten identical indicator lamps later. There is NOTHING inside the meter: no ticks, no divisions, no ridges, no numbers, no meter fill. Compact distinctive jewel-like caps ONLY on the outer LEFT AND RIGHT ends with the motif of deep emerald forest green enamel and brass crossbow motif with a single vivid acid-lime venom bead and gold filigree. Keep everything very short vertically and the top and bottom thin and clean across the full width. No ornament overlapping the trough. A compact silhouette readable at 240px wide by 36px tall. Centered, visible in full, tight crop with slight transparent margin. No color background, shadow, lettering, typography, numbers, labels, logo, placeholder text, gradients behind the object, bloom, people, characters, portraits, or accompanying extra objects. No sheet or layout.",
+      "refs": [],
+      "path": "original/yuno-gauge.png",
+      "bytes": 434514,
+      "dimensions": [
+        2172,
+        724
+      ],
+      "sha256": "639f1b36dd9729420a33d749f9f762b70b4e9984e5e61bbdb60a93a19f7abffd"
+    },
+    {
+      "key": "lyra-gauge",
+      "file": "exec-fd911ef8-d1cc-4948-8422-7efa2c061200.png",
+      "prompt": "Use case: stylized-concept. Production 2D fantasy RPG HUD inventory sprite. Create ONE standalone, front facing, orthographic, fully finished illustrated game UI element isolated on a genuinely transparent background. Hand-painted Japanese fantasy pixel RPG master art, clean dark-brown silhouette outline, chunky brilliant highlights and restrained warm metal shadows, elegant proportions for later conversion into pixel art. Create ONE extremely long THIN HORIZONTAL FRAME for a single resource meter, landscape, use 3:1 canvas. The artwork itself has aspect ratio about 6:1 or wider (use transparent space above and below). A rigid straight very long empty rectangular near-black recessed trough with parallel upper and lower edges and thin gleaming gold trim. The center 80 percent of the frame MUST BE EMPTY solid dark, to accept ten identical indicator lamps later. There is NOTHING inside the meter: no ticks, no divisions, no ridges, no numbers, no meter fill. Compact distinctive jewel-like caps ONLY on the outer LEFT AND RIGHT ends with the motif of lilac amethyst and ivory enamel with fine gold lyre strings, accents of soft lavender resonance and star-like sparkles. Keep everything very short vertically and the top and bottom thin and clean across the full width. No ornament overlapping the trough. A compact silhouette readable at 240px wide by 36px tall. Centered, visible in full, tight crop with slight transparent margin. No color background, shadow, lettering, typography, numbers, labels, logo, placeholder text, gradients behind the object, bloom, people, characters, portraits, or accompanying extra objects. No sheet or layout.",
+      "refs": [],
+      "path": "original/lyra-gauge.png",
+      "bytes": 393941,
+      "dimensions": [
+        2172,
+        724
+      ],
+      "sha256": "118c38d21795fd13f7cee539727e34d37ddc1ffafc4f72e048befeb135a11d4e"
+    },
+    {
+      "key": "cain-ultimateMark",
+      "file": "exec-c6ffca28-23ee-403b-bbcf-484fb18a3fdb.png",
+      "prompt": "Use case: stylized-concept. Production 2D fantasy RPG HUD inventory sprite. Create ONE standalone, front facing, orthographic, fully finished illustrated game UI element isolated on a genuinely transparent background. Hand-painted Japanese fantasy pixel RPG master art, clean dark-brown silhouette outline, chunky brilliant highlights and restrained warm metal shadows, elegant proportions for later conversion into pixel art. An ability icon of one silver-edged deep black fantasy crescent scythe arcing down through jagged plum and luminous violet wisps of miasma, the downward cleave shatters a dark chain. Very clean unified silhouette and strong value contrast. Scythe and miasma ONLY. No cards, person, hood, eyes, figure, head, robe or personification. Centered, visible in full, tight crop with slight transparent margin. No color background, shadow, lettering, typography, numbers, labels, logo, placeholder text, gradients behind the object, bloom, people, characters, portraits, or accompanying extra objects. No sheet or layout.",
+      "refs": [],
+      "path": "original/cain-ultimateMark.png",
+      "bytes": 1791046,
+      "dimensions": [
+        1312,
+        1199
+      ],
+      "sha256": "352b9354ea1467a03916860851ad4d1517f30ac018940fb7c0df6105028d4faa"
+    },
+    {
+      "key": "shion-calm",
+      "file": "exec-3c96ea56-0f3f-461e-a0e1-a7d18a5932da.png",
+      "prompt": "Use case: stylized-concept. Production 2D fantasy RPG HUD inventory sprite. Create ONE standalone, front facing, orthographic, fully finished illustrated game UI element isolated on a genuinely transparent background. Hand-painted Japanese fantasy pixel RPG master art, clean dark-brown silhouette outline, chunky brilliant highlights and restrained warm metal shadows, elegant proportions for later conversion into pixel art. One vertical transparent fantasy sprite effect of quiet, rising royal-blue and icy cyan qi current, a single gently swaying S-shaped spire of water curling upward in one direction with three isolated glints. Simple broad graphic gradient steps, very narrow, tapering at both the top and the bottom, resembling the motion of a koi tail. This artwork will float beside someone's shoulder. Purely abstract energy, no fish, no enclosing circle, no ring, no frame, no floor, no ground, no object or pedestal. Centered, visible in full, tight crop with slight transparent margin. No color background, shadow, lettering, typography, numbers, labels, logo, placeholder text, gradients behind the object, bloom, people, characters, portraits, or accompanying extra objects. No sheet or layout.",
+      "refs": [],
+      "path": "original/shion-calm.png",
+      "bytes": 1229607,
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "sha256": "803521f2732d5010c9b878dfa39a814defc2a448f98aef4f702f90dd95247c13"
+    },
+    {
+      "key": "shion-motion",
+      "file": "exec-9f228558-575a-440c-a481-720463ffd2c5.png",
+      "prompt": "Use case: stylized-concept. Production 2D fantasy RPG HUD inventory sprite. Create ONE standalone, front facing, orthographic, fully finished illustrated game UI element isolated on a genuinely transparent background. Hand-painted Japanese fantasy pixel RPG master art, clean dark-brown silhouette outline, chunky brilliant highlights and restrained warm metal shadows, elegant proportions for later conversion into pixel art. One narrow vertical transparent sprite effect for a fantasy video game. Dynamic rising vermilion red chi! A cluster of 3 short red angular caligraphic speed marks surging with a few little golden sparks, sharply torn tips. A slanted bolt of red energy, narrow on top and bottom. This artwork will float beside someone's shoulder. Purely abstract energy, no enclosing circle, no ring, no frame, no floor, no ground, no object or pedestal. Centered, visible in full, tight crop with slight transparent margin. No color background, shadow, lettering, typography, numbers, labels, logo, placeholder text, gradients behind the object, bloom, people, characters, portraits, or accompanying extra objects. No sheet or layout.",
+      "refs": [],
+      "path": "original/shion-motion.png",
+      "bytes": 1477444,
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "sha256": "7ad43e2c81bbc313f39cd85c8e49971b4c8585868718049c67cf4193a9e3c5d3"
+    },
+    {
+      "key": "shion-cutin",
+      "file": "exec-71b32b05-6994-4e0f-bbaa-55c35260a314.png",
+      "prompt": "Use case: illustration-story. Draw one panoramic JRPG ULTIMATE ABILITY CUT-IN banner, a finished transparent raster asset in wide 3:1 landscape, very high resolution. Image 1 is the original character model reference. Preserve face, hair, colors, asymmetry and clothing. New dynamic action scene, crisp finely inked anime illustration with jewel tones and bright selective rimlight, collectible game quality. Compose as a SINGLE horizontal ribbon. The character's detailed bust occupies the extreme LEFT THIRD ONLY, face large, looking to the right, the rest of the banner is a long unbroken dark empty title field extending to a decorative tapered right tip. The character merges with the lower edge of the ribbon. Elegant thematic streaks and golden edging sweep ABOVE and BELOW the title field. An intense young martial artist lunges forward with two rising spirals of silk, one crimson, one electric blue. Viewer-left red eye and red streak in black hair, viewer-right blue eye and blue streak. White sleeveless vest, a foreshortened clenched gauntlet, stern focus, a dramatic blue and crimson crossing of two currents with narrow gold edges around a deep ink navy space. Generous dark empty negative space at x=40%-84%, y=36%-64% for the title which I will add later. Asset fully visible, floating in transparent negative space including around hair. NO text, letters, UI symbols, placeholder words, framing rectangle, captions, badges, stage, or background outside the cut-in. No full body, no second character. No mirroring.",
+      "refs": [
+        "art/source/standing_hd/striker_shion.png"
+      ],
+      "path": "original/shion-cutin.png",
+      "bytes": 1849953,
+      "dimensions": [
+        2172,
+        724
+      ],
+      "sha256": "d56b0f8445e447c2510b2377a19fbccd577811920bdf51ecaf78a80d891af138"
+    },
+    {
+      "key": "tsukasa-cutin",
+      "file": "exec-a27611f9-b78f-4d6e-b4d5-d7097673851f.png",
+      "prompt": "Use case: illustration-story. Draw one panoramic JRPG ULTIMATE ABILITY CUT-IN banner, a finished transparent raster asset in wide 3:1 landscape, very high resolution. Image 1 is the original character model reference. Preserve face, hair, colors, asymmetry and clothing. New dynamic action scene, crisp finely inked anime illustration with jewel tones and bright selective rimlight, collectible game quality. Compose as a SINGLE horizontal ribbon. The character's detailed bust occupies the extreme LEFT THIRD ONLY, face large, looking to the right, the rest of the banner is a long unbroken dark empty title field extending to a decorative tapered right tip. The character merges with the lower edge of the ribbon. Elegant thematic streaks and golden edging sweep ABOVE and BELOW the title field. A joyful pink-haired singer cheers with a raised strawberry-pink microphone and a wide bright open smile. Very short hair tails tucked almost entirely behind the red ribbons, pale complexion and magenta eyes. The tiny strawberry and crossed multicolored hairpins MUST be on VIEWER RIGHT TEMPLE just like reference; no mirroring. The strawberry red and mint ribbons trail into a star echo around a deep berry field. Generous dark empty negative space at x=40%-84%, y=36%-64% for the title which I will add later. Asset fully visible, floating in transparent negative space including around hair. NO text, letters, UI symbols, placeholder words, framing rectangle, captions, badges, stage, or background outside the cut-in. No full body, no second character. No mirroring.",
+      "refs": [
+        "art/source/standing_hd/tsukasa.png"
+      ],
+      "path": "original/tsukasa-cutin.png",
+      "bytes": 1833326,
+      "dimensions": [
+        2172,
+        724
+      ],
+      "sha256": "a81e15e578a3659d15dc2396f01c2464785557c6b02a894189188fa7b6b31c0b"
+    },
+    {
+      "key": "mireille-cutin",
+      "file": "exec-966d1605-d17e-4908-83ce-41c76d9b67db.png",
+      "prompt": "Use case: illustration-story. Draw one panoramic JRPG ULTIMATE ABILITY CUT-IN banner, a finished transparent raster asset in wide 3:1 landscape, very high resolution. Image 1 is the original character model reference. Preserve face, hair, colors, asymmetry and clothing. New dynamic action scene, crisp finely inked anime illustration with jewel tones and bright selective rimlight, collectible game quality. Compose as a SINGLE horizontal ribbon. The character's detailed bust occupies the extreme LEFT THIRD ONLY, face large, looking to the right, the rest of the banner is a long unbroken dark empty title field extending to a decorative tapered right tip. The character merges with the lower edge of the ribbon. Elegant thematic streaks and golden edging sweep ABOVE and BELOW the title field. A composed royal guardian braces behind her blue shield with the white winged bird crest, long loose blonde hair flowing back, brilliant blue eyes, her single small white flower and blue ribbon on the VIEWER LEFT at her temple, layered silver armor, royal blue cloak. Windblown white and gold-tipped feathers sweep around a deep sapphire field. No tied hair, no ponytail. Discard the pink background. Generous dark empty negative space at x=40%-84%, y=36%-64% for the title which I will add later. Asset fully visible, floating in transparent negative space including around hair. NO text, letters, UI symbols, placeholder words, framing rectangle, captions, badges, stage, or background outside the cut-in. No full body, no second character. No mirroring.",
+      "refs": [
+        "art-work/mireille/concept_02.png"
+      ],
+      "path": "original/mireille-cutin.png",
+      "bytes": 2218914,
+      "dimensions": [
+        2172,
+        724
+      ],
+      "sha256": "3ca0305f5c47538530de536decc691eeae02634411f2b619773a69f7b3c23861"
+    },
+    {
+      "key": "yuno-cutin",
+      "file": "exec-b2430ce0-e435-425a-85c6-45d09a02938d.png",
+      "prompt": "Use case: illustration-story. Draw one panoramic JRPG ULTIMATE ABILITY CUT-IN banner, a finished transparent raster asset in wide 3:1 landscape, very high resolution. Image 1 is the original character model reference. Preserve face, hair, colors, asymmetry and clothing. New dynamic action scene, crisp finely inked anime illustration with jewel tones and bright selective rimlight, collectible game quality. Compose as a SINGLE horizontal ribbon. The character's detailed bust occupies the extreme LEFT THIRD ONLY, face large, looking to the right, the rest of the banner is a long unbroken dark empty title field extending to a decorative tapered right tip. The character merges with the lower edge of the ribbon. Elegant thematic streaks and golden edging sweep ABOVE and BELOW the title field. A clever young green-haired strategist in his deep-green, gold-trimmed military coat with a high collar, sly confident smile and brilliant green eyes, brass crossbow at the lower edge of his portrait, quiver behind him, filigree green venom trails and brass arrowheads extending along a deep forest-green field. Generous dark empty negative space at x=40%-84%, y=36%-64% for the title which I will add later. Asset fully visible, floating in transparent negative space including around hair. NO text, letters, UI symbols, placeholder words, framing rectangle, captions, badges, stage, or background outside the cut-in. No full body, no second character. No mirroring.",
+      "refs": [
+        "art/source/standing_hd/tactician_yuno.png"
+      ],
+      "path": "original/yuno-cutin.png",
+      "bytes": 1983470,
+      "dimensions": [
+        2172,
+        724
+      ],
+      "sha256": "e2292b4cb7a980364af3fd19a28a0fbf264d07cf3bb8f2635b740c1a91a235d7"
+    },
+    {
+      "key": "lyra-cutin",
+      "file": "exec-35661f6f-3072-41fd-ac20-98110cf49d6b.png",
+      "prompt": "Use case: illustration-story. Draw one panoramic JRPG ULTIMATE ABILITY CUT-IN banner, a finished transparent raster asset in wide 3:1 landscape, very high resolution. Image 1 is the original character model reference. Preserve face, hair, colors, asymmetry and clothing. New dynamic action scene, crisp finely inked anime illustration with jewel tones and bright selective rimlight, collectible game quality. Compose as a SINGLE horizontal ribbon. The character's detailed bust occupies the extreme LEFT THIRD ONLY, face large, looking to the right, the rest of the banner is a long unbroken dark empty title field extending to a decorative tapered right tip. The character merges with the lower edge of the ribbon. Elegant thematic streaks and golden edging sweep ABOVE and BELOW the title field. A tender but resolute orchestral mage with purple eyes, flowing silver lilac hair with a little side braid and a dark violet bow on the viewer's LEFT, amethyst neck piece and lyre-topped staff. Soft ivory ribbons, luminous amethyst musical resonance and fine gold lyre strings that frame a deep plum field. Generous dark empty negative space at x=40%-84%, y=36%-64% for the title which I will add later. Asset fully visible, floating in transparent negative space including around hair. NO text, letters, UI symbols, placeholder words, framing rectangle, captions, badges, stage, or background outside the cut-in. No full body, no second character. No mirroring.",
+      "refs": [
+        "art/source/standing_hd/enhancer_lyra.png"
+      ],
+      "path": "original/lyra-cutin.png",
+      "bytes": 2328133,
+      "dimensions": [
+        2172,
+        724
+      ],
+      "sha256": "3e701c2287378e2b4d1e5a8d3e0e1ef8b782332192f6f40e03abfb0c713c494a"
+    }
+  ],
+  "previousSources": "art/source/_prototypes/2026-12-15-character-ui2/prompts.json"
+}

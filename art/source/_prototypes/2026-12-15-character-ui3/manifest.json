@@ -1,0 +1,1694 @@
+{
+  "date": "2026-12-15",
+  "version": 3,
+  "scope": "金縁の戦闘画面の静的な試作。未採用。",
+  "rights": "原画・人物は当プロジェクトの既存素材またはそれらを参照したOpenAI ImageGenの生成物。適用される原画の権利・サービス条件に従う。新たな公開ライセンスなし。書体はDotGothic16とSilkscreen（OFL 1.1）、制作処理はfflate（MIT）。",
+  "source2": "art/source/_prototypes/2026-12-15-character-ui2/",
+  "method": "OpenAI image_gen 透過原画をアルファ境界でトリミング後、面積平均、周辺の明暗補正、減色、インデックスカラーPNG化。新規原画21枚。第2案から透過ドット60点を継承、カットイン2点は元の原画から再加工。",
+  "heroes": [
+    {
+      "id": "default",
+      "name": "残光剣士セラ",
+      "trait": "残光の軌跡",
+      "skills": [
+        [
+          "瞬歩",
+          3
+        ],
+        [
+          "残光乱舞",
+          6
+        ]
+      ],
+      "idea": [
+        "二重の残光",
+        "紺と銀に緋の剣線を重ね、瞬歩の軌跡と斬撃を描き分けた。"
+      ],
+      "preview": "docs/agent-log/2026-12-15-character-ui3/01-sera.png",
+      "bytes": 178546,
+      "count": 12,
+      "cutinBytes": 153749,
+      "withCommon": 195867,
+      "review": {
+        "bytes": 959562,
+        "dimensions": [
+          1440,
+          5984
+        ],
+        "sha256": "990ff22ab0d5bc6a0575bbd8d30bb1e28b7bfea06d847f9a76b019853232b6aa",
+        "counts": [
+          0,
+          3,
+          7,
+          10
+        ],
+        "matchingGround": 99398,
+        "allLowerPixels": 217600,
+        "cursorMismatch": 0,
+        "shadowMismatchBeforeOcclusion": 0,
+        "coveredByNewSprite": 0
+      }
+    },
+    {
+      "id": "striker_shion",
+      "name": "転相拳士シオン",
+      "trait": "呼吸転換",
+      "skills": [
+        [
+          "転身",
+          1
+        ],
+        [
+          "両極拳",
+          7
+        ]
+      ],
+      "idea": [
+        "静と動",
+        "青い水の流れと赤い連撃を肩の横に置き、位相を文字でも示した。"
+      ],
+      "preview": "docs/agent-log/2026-12-15-character-ui3/02-shion.png",
+      "bytes": 129789,
+      "count": 13,
+      "cutinBytes": 102173,
+      "withCommon": 147110,
+      "review": {
+        "bytes": 908986,
+        "dimensions": [
+          1440,
+          6108
+        ],
+        "sha256": "432870643994695258fca7910634b7908f48ea6e1afdd01b0e809e3b8f3d5ec4",
+        "counts": [
+          0,
+          3,
+          7,
+          10
+        ],
+        "matchingGround": 98113,
+        "allLowerPixels": 217600,
+        "cursorMismatch": 0,
+        "shadowMismatchBeforeOcclusion": 0,
+        "coveredByNewSprite": 0
+      }
+    },
+    {
+      "id": "striker_cain",
+      "name": "断絶鎌魔カイン",
+      "trait": "断絶の鎌",
+      "skills": [
+        [
+          "業招き",
+          2
+        ],
+        [
+          "処刑執行",
+          6
+        ]
+      ],
+      "idea": [
+        "断ち切る鎖",
+        "白い仮面と黒鉄の鎖。紫の瘴気と大鎌で断絶を伝える。"
+      ],
+      "preview": "docs/agent-log/2026-12-15-character-ui3/03-cain.png",
+      "bytes": 159943,
+      "count": 11,
+      "cutinBytes": 136300,
+      "withCommon": 177264,
+      "review": {
+        "bytes": 899659,
+        "dimensions": [
+          1440,
+          5512
+        ],
+        "sha256": "83f9c8318094490137d862d9c96b0165b85c29ca28c3b9f4d98b741c88043424",
+        "counts": [
+          0,
+          3,
+          7,
+          10
+        ],
+        "matchingGround": 98813,
+        "allLowerPixels": 217600,
+        "cursorMismatch": 0,
+        "shadowMismatchBeforeOcclusion": 0,
+        "coveredByNewSprite": 0
+      }
+    },
+    {
+      "id": "tutorial_tsukasa",
+      "name": "歌言つかさ",
+      "trait": "声援",
+      "skills": [
+        [
+          "エール",
+          3
+        ],
+        [
+          "アンコール",
+          5
+        ]
+      ],
+      "idea": [
+        "星のエール",
+        "苺色のリボンとミントの裏地に、声援が星になって返る軌跡を添えた。"
+      ],
+      "preview": "docs/agent-log/2026-12-15-character-ui3/04-tsukasa.png",
+      "bytes": 124565,
+      "count": 11,
+      "cutinBytes": 100610,
+      "withCommon": 141886,
+      "review": {
+        "bytes": 858510,
+        "dimensions": [
+          1440,
+          5512
+        ],
+        "sha256": "71c92fa86eac234cf0dabcce448e4bbc892196935a2a6b7ab996078f2bd4666a",
+        "counts": [
+          0,
+          3,
+          7,
+          10
+        ],
+        "matchingGround": 98204,
+        "allLowerPixels": 217600,
+        "cursorMismatch": 0,
+        "shadowMismatchBeforeOcclusion": 0,
+        "coveredByNewSprite": 0
+      }
+    },
+    {
+      "id": "guardian_mireille",
+      "name": "鉄衛騎士ミレイユ",
+      "trait": "積層装甲",
+      "skills": [
+        [
+          "守護配置",
+          3
+        ],
+        [
+          "鉄壁反攻",
+          6
+        ]
+      ],
+      "idea": [
+        "重なる翼盾",
+        "青い盾と銀の羽を重ね、守りを固めて反撃する流れを表した。"
+      ],
+      "preview": "docs/agent-log/2026-12-15-character-ui3/05-mireille.png",
+      "bytes": 147860,
+      "count": 11,
+      "cutinBytes": 123687,
+      "withCommon": 165181,
+      "review": {
+        "bytes": 915207,
+        "dimensions": [
+          1440,
+          5512
+        ],
+        "sha256": "1770d6b2a8d6c726160763a8261e78d10e5d894b0786014aa117203e848b231a",
+        "counts": [
+          0,
+          3,
+          7,
+          10
+        ],
+        "matchingGround": 98398,
+        "allLowerPixels": 217600,
+        "cursorMismatch": 0,
+        "shadowMismatchBeforeOcclusion": 0,
+        "coveredByNewSprite": 146
+      }
+    },
+    {
+      "id": "tactician_yuno",
+      "name": "作戦参謀ユノ",
+      "trait": "策応",
+      "skills": [
+        [
+          "継戦指揮",
+          3
+        ],
+        [
+          "連環毒計",
+          9
+        ]
+      ],
+      "idea": [
+        "伏策と毒",
+        "深緑に真鍮の弩。潜ませた毒を黄緑の一滴で示した。"
+      ],
+      "preview": "docs/agent-log/2026-12-15-character-ui3/06-yuno.png",
+      "bytes": 131399,
+      "count": 11,
+      "cutinBytes": 107847,
+      "withCommon": 148720,
+      "review": {
+        "bytes": 849009,
+        "dimensions": [
+          1440,
+          5512
+        ],
+        "sha256": "7add6514c288da35b2488175b4f1f3e6a6ab3be91f2c86c19e60b71c31204d85",
+        "counts": [
+          0,
+          3,
+          7,
+          10
+        ],
+        "matchingGround": 98355,
+        "allLowerPixels": 217600,
+        "cursorMismatch": 0,
+        "shadowMismatchBeforeOcclusion": 0,
+        "coveredByNewSprite": 0
+      }
+    },
+    {
+      "id": "enhancer_lyra",
+      "name": "調律師リラ",
+      "trait": "調和",
+      "skills": [
+        [
+          "治癒の音色",
+          2
+        ],
+        [
+          "生命交響曲",
+          8
+        ]
+      ],
+      "idea": [
+        "弦の共鳴",
+        "象牙色と薄紫の中で、金の竪琴から音の波が広がる。"
+      ],
+      "preview": "docs/agent-log/2026-12-15-character-ui3/07-lyra.png",
+      "bytes": 165540,
+      "count": 11,
+      "cutinBytes": 140189,
+      "withCommon": 182861,
+      "review": {
+        "bytes": 929132,
+        "dimensions": [
+          1440,
+          5512
+        ],
+        "sha256": "ce1c6df75d91d47f1d6ac77bbab4bd87cc363dc288792358a1472c678f22e344",
+        "counts": [
+          0,
+          3,
+          7,
+          10
+        ],
+        "matchingGround": 98691,
+        "allLowerPixels": 217600,
+        "cursorMismatch": 0,
+        "shadowMismatchBeforeOcclusion": 0,
+        "coveredByNewSprite": 0
+      }
+    }
+  ],
+  "commonUsage": {
+    "focus": "頭上の共通カーソル。足元の選択輪は使用しない。",
+    "auto": "AUTO / QUEUE AUTO",
+    "autoWait": "AUTO QUEUED",
+    "autoBusy": "AUTO REPLAY / THINKING…",
+    "autoDisabled": "操作できない状態。予約済みの表示を優先。",
+    "segment": "点灯",
+    "segmentEmpty": "空き"
+  },
+  "gauge": {
+    "frame": [
+      244,
+      46
+    ],
+    "cell": [
+      14,
+      18
+    ],
+    "origin": [
+      35,
+      14
+    ],
+    "stepX": 17,
+    "extraAfterFifth": 6,
+    "positions": [
+      35,
+      52,
+      69,
+      86,
+      103,
+      126,
+      143,
+      160,
+      177,
+      194
+    ],
+    "values": [
+      0,
+      3,
+      7,
+      10
+    ],
+    "label": "数値は外枠の右に別描画。マスは全員で同じ画像を使用。",
+    "adjust": "初回244×42の外枠の内窓（上、下、左、右）を[12,34,31,213]に合わせ、各軸3領域に分け境界ごとに最近傍で寸法調整。"
+  },
+  "processing": {
+    "base": "art/source/_prototypes/2026-12-15-character-ui2/pixelize.mjs",
+    "cutin": "パレット算出用には11画素ごとにサンプリング。ハイライト係数0.44を0.046に調整。描き下ろしの肌色と陰影を優先する。",
+    "variants": "variant('auto','autoWait',(r,g,b,x)=>{let v=(r*.3+g*.5+b*.2);return x<.227?[r,g,b]:[v*.79,Math.min(255,v*1.18+12),Math.min(255,v*1.26+22)]})\nvariant('auto','autoBusy',(r,g,b,x)=>{let v=(r*.3+g*.5+b*.2);return x<.23?[r,g,b]:[Math.min(255,v*1.4+32),v*.83+7,v*.31]})\nvariant('auto','autoDisabled',(r,g,b)=>{let v=(r*.3+g*.5+b*.2)*.76;return [v*1.09,v,v*.96]})\nvariant('segment','segmentEmpty',(r,g,b)=>{let h=Math.max(0,Math.min(1,b/130)),v=(r*.26+g*.64+b*.10);return [v*.21+h*14,v*.23+h*16,v*.26+h*23]})\n"
+  },
+  "originals": "prompts.json",
+  "parts": {
+    "pixel/common/auto.png": {
+      "key": "auto",
+      "options": {
+        "contain": false,
+        "lift": 1,
+        "sharpen": 0.53
+      },
+      "crop": [
+        20,
+        71,
+        2128,
+        563
+      ],
+      "palette": 127,
+      "orig": [
+        2172,
+        724
+      ],
+      "bytes": 3753,
+      "dimensions": [
+        144,
+        42
+      ],
+      "sha256": "91d8e5ab9699f7fed0dc6bb9eee53eec4d9772762ad2a662a6ac32c93880e20d",
+      "source": "original/auto.png",
+      "initialRaster": [
+        144,
+        42
+      ]
+    },
+    "pixel/common/autoBusy.png": {
+      "key": "autoBusy",
+      "from": "auto",
+      "bytes": 4142,
+      "dimensions": [
+        144,
+        42
+      ],
+      "sha256": "4273c9495f7c86a3ee61e161257c9604a4aeb2f1a32ae5d02740e5414309227d",
+      "source": "pixel/common/auto.png"
+    },
+    "pixel/common/autoDisabled.png": {
+      "key": "autoDisabled",
+      "from": "auto",
+      "bytes": 3619,
+      "dimensions": [
+        144,
+        42
+      ],
+      "sha256": "9e760a798bc5dad6dc5b40a7397a2ce632712a06a648d3266c53175d22972748",
+      "source": "pixel/common/auto.png"
+    },
+    "pixel/common/autoWait.png": {
+      "key": "autoWait",
+      "from": "auto",
+      "bytes": 4250,
+      "dimensions": [
+        144,
+        42
+      ],
+      "sha256": "f0c2b0e45fb1c2be64be75824e254923735cce57e49f00b27ee2e76e58059d87",
+      "source": "pixel/common/auto.png"
+    },
+    "pixel/common/focus.png": {
+      "key": "focus",
+      "options": {
+        "contain": false,
+        "lift": 1,
+        "sharpen": 0.53
+      },
+      "crop": [
+        143,
+        180,
+        1489,
+        645
+      ],
+      "palette": 127,
+      "orig": [
+        1774,
+        887
+      ],
+      "bytes": 955,
+      "dimensions": [
+        48,
+        24
+      ],
+      "sha256": "1fac5905facf90d684699a24c0d7cd8cecd8fcfb0cb1c9b1f1d66b027d295a19",
+      "source": "original/focus.png",
+      "initialRaster": [
+        48,
+        24
+      ]
+    },
+    "pixel/common/segment.png": {
+      "key": "segment",
+      "options": {
+        "edge": 0,
+        "sharpen": 0.26,
+        "lift": 0.9
+      },
+      "crop": [
+        151,
+        75,
+        819,
+        1254
+      ],
+      "palette": 44,
+      "orig": [
+        1122,
+        1402
+      ],
+      "bytes": 304,
+      "dimensions": [
+        14,
+        18
+      ],
+      "sha256": "712f31b3e2a19dc34825a8809679d1517175bc1507e7e9501a83882b457d768c",
+      "source": "original/segment.png",
+      "initialRaster": [
+        14,
+        18
+      ]
+    },
+    "pixel/common/segmentEmpty.png": {
+      "key": "segmentEmpty",
+      "from": "segment",
+      "bytes": 298,
+      "dimensions": [
+        14,
+        18
+      ],
+      "sha256": "7f57dbd0adacf9d994d43b3c159d99e4b7ee5927e9ad2682e0400bb341da236a",
+      "source": "pixel/common/segment.png"
+    },
+    "pixel/default/combo.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/default/combo.png",
+      "bytes": 3442,
+      "dimensions": [
+        138,
+        60
+      ],
+      "sha256": "da54b3325fe0672975c8d54ddc9f437d52f39e051433ca88da6742af7649984a"
+    },
+    "pixel/default/crest.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/default/crest.png",
+      "bytes": 2056,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "ba935fe592f419f221961f3d2f6d8dac622facda1bd8ea19da623aba655357ff"
+    },
+    "pixel/default/cutin.png": {
+      "key": "sera-cutin",
+      "options": {
+        "contain": true,
+        "lift": 1,
+        "sharpen": 0.26
+      },
+      "crop": [
+        5,
+        14,
+        2160,
+        695
+      ],
+      "palette": 255,
+      "orig": [
+        2172,
+        724
+      ],
+      "bytes": 153749,
+      "dimensions": [
+        1008,
+        336
+      ],
+      "sha256": "6855178b2eeb33ec2147305e606f62319b3635e6f688580cba500b1f1e5bfd73",
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/original/default/cutin.png",
+      "sourceSha256": "0653e215585244156625ae3ce761bed836ffb09e4213f52e09f71571afb3396d",
+      "initialRaster": [
+        1008,
+        336
+      ]
+    },
+    "pixel/default/energy.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/default/energy.png",
+      "bytes": 2115,
+      "dimensions": [
+        69,
+        69
+      ],
+      "sha256": "e2e3d40b7f7782b03a0a0153f8a1e53b39ae7db253a0e95849dcff3b5dc9fa24"
+    },
+    "pixel/default/gauge.png": {
+      "key": "sera-gauge",
+      "options": {
+        "lift": 1.06,
+        "sharpen": 0.75
+      },
+      "crop": [
+        9,
+        286,
+        2154,
+        150
+      ],
+      "palette": 127,
+      "orig": [
+        2172,
+        724
+      ],
+      "inner": [
+        11,
+        31,
+        31,
+        213
+      ],
+      "bytes": 3599,
+      "dimensions": [
+        244,
+        46
+      ],
+      "sha256": "779653a8e624212d9680da15e6886e90390ca798889381c799217832fa992dbe",
+      "source": "original/sera-gauge.png",
+      "initialRaster": [
+        244,
+        42
+      ]
+    },
+    "pixel/default/hint.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/default/hint.png",
+      "bytes": 1146,
+      "dimensions": [
+        80,
+        22
+      ],
+      "sha256": "1847dad7dc77ed7849966ad2816fcb7dc005d91b6741313a11ca90104630e00b"
+    },
+    "pixel/default/ready.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/default/ready.png",
+      "bytes": 2764,
+      "dimensions": [
+        114,
+        45
+      ],
+      "sha256": "0bd7c2898664e114241d5b6b6e197831a034825b9d6ff37efe4cbe0543f5c1fd"
+    },
+    "pixel/default/saved.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/default/saved.png",
+      "bytes": 3684,
+      "dimensions": [
+        182,
+        50
+      ],
+      "sha256": "f269dfa795b237a8697b73f8321c6207d7fbef25d4fc0166e3aa00a657184f1e"
+    },
+    "pixel/default/tacticMark.png": {
+      "key": "sera-tacticMark",
+      "options": {
+        "contain": true,
+        "lift": 1,
+        "sharpen": 0.53
+      },
+      "crop": [
+        126,
+        114,
+        1151,
+        948
+      ],
+      "palette": 127,
+      "orig": [
+        1312,
+        1199
+      ],
+      "bytes": 1563,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "5141044ebdc129e0fe1aeb46b6bffef985aa907514bc60294117968486084bfc",
+      "source": "original/sera-tacticMark.png",
+      "initialRaster": [
+        64,
+        64
+      ]
+    },
+    "pixel/default/tactical.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/default/tactical.png",
+      "bytes": 1728,
+      "dimensions": [
+        66,
+        45
+      ],
+      "sha256": "9c69f881024c93dc94e98b39eb0bdf6b30d68f41cecbca5ae9c0c5d62cd783cd"
+    },
+    "pixel/default/ultimate.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/default/ultimate.png",
+      "bytes": 1682,
+      "dimensions": [
+        66,
+        45
+      ],
+      "sha256": "64489252784ec8d41567bc923d353965f02a4a9d87e6092ed5b412474cc71bd1"
+    },
+    "pixel/default/ultimateMark.png": {
+      "key": "sera-ultimateMark",
+      "options": {
+        "contain": true,
+        "lift": 1,
+        "sharpen": 0.53
+      },
+      "crop": [
+        15,
+        54,
+        1486,
+        933
+      ],
+      "palette": 127,
+      "orig": [
+        1536,
+        1024
+      ],
+      "bytes": 1018,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "1a1594b0861b840d13abea352d739dda1aeed535a839a095f856ea3bcebe4679",
+      "source": "original/sera-ultimateMark.png",
+      "initialRaster": [
+        64,
+        64
+      ]
+    },
+    "pixel/enhancer_lyra/combo.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/enhancer_lyra/combo.png",
+      "bytes": 3759,
+      "dimensions": [
+        138,
+        60
+      ],
+      "sha256": "8a60132736d4e17dcac2fbbc6022c0a9b0cb505fb9876cd633f888ff1f25eb16"
+    },
+    "pixel/enhancer_lyra/crest.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/enhancer_lyra/crest.png",
+      "bytes": 2599,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "663fb08449c1b5b0f48508126841ea29b09393ce63f08d4f0d51000baf0ceabf"
+    },
+    "pixel/enhancer_lyra/cutin.png": {
+      "key": "lyra-cutin",
+      "options": {
+        "contain": true,
+        "lift": 1,
+        "sharpen": 0.26
+      },
+      "crop": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "palette": 255,
+      "orig": [
+        2172,
+        724
+      ],
+      "bytes": 140189,
+      "dimensions": [
+        1008,
+        336
+      ],
+      "sha256": "3976b8a2a7006774af83246a25b00a463609b72ed2ab9f429e84951fed5d039b",
+      "source": "original/lyra-cutin.png",
+      "initialRaster": [
+        1008,
+        336
+      ]
+    },
+    "pixel/enhancer_lyra/energy.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/enhancer_lyra/energy.png",
+      "bytes": 2482,
+      "dimensions": [
+        69,
+        69
+      ],
+      "sha256": "8e65fc9c13fbaa146f07eb54aa38dede52a0f8a81e2f8a0eae9cef1e56089ead"
+    },
+    "pixel/enhancer_lyra/gauge.png": {
+      "key": "lyra-gauge",
+      "options": {
+        "lift": 1.06,
+        "sharpen": 0.75
+      },
+      "crop": [
+        18,
+        269,
+        2136,
+        169
+      ],
+      "palette": 127,
+      "orig": [
+        2172,
+        724
+      ],
+      "inner": [
+        14,
+        32,
+        26,
+        217
+      ],
+      "bytes": 3251,
+      "dimensions": [
+        244,
+        46
+      ],
+      "sha256": "2d194406a8faf1dc290b273143aa9128df41e3513fa421e714dfa4549a50c964",
+      "source": "original/lyra-gauge.png",
+      "initialRaster": [
+        244,
+        42
+      ]
+    },
+    "pixel/enhancer_lyra/hint.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/enhancer_lyra/hint.png",
+      "bytes": 1134,
+      "dimensions": [
+        80,
+        22
+      ],
+      "sha256": "aca0247c2b6b637f6eab9db1c659491f488e5da9088e248e7a006b782bacb373"
+    },
+    "pixel/enhancer_lyra/ready.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/enhancer_lyra/ready.png",
+      "bytes": 2712,
+      "dimensions": [
+        114,
+        45
+      ],
+      "sha256": "f4e6f8acc4beafa18681baaaa712c7b7e8fdc341fc6372b83cf76d946ae11929"
+    },
+    "pixel/enhancer_lyra/tacticMark.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/enhancer_lyra/tacticMark.png",
+      "bytes": 2891,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "e7e4074a41fba2805679f1194695d7c07139f054d381d0e2c19fb036ff6c7504"
+    },
+    "pixel/enhancer_lyra/tactical.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/enhancer_lyra/tactical.png",
+      "bytes": 1736,
+      "dimensions": [
+        66,
+        45
+      ],
+      "sha256": "78046ab65b0530603ce88475b17f33e0f8189d2b02c6789a2433f43005adf757"
+    },
+    "pixel/enhancer_lyra/ultimate.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/enhancer_lyra/ultimate.png",
+      "bytes": 1802,
+      "dimensions": [
+        66,
+        45
+      ],
+      "sha256": "ad1785e2fa96bf120cd10dbdae9ff07e4bdfb260940a148059bf0f9505750777"
+    },
+    "pixel/enhancer_lyra/ultimateMark.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/enhancer_lyra/ultimateMark.png",
+      "bytes": 2985,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "cd2aefc1bea88be99baa527dfc0c251ad92e6ab112716502c19f0e456d2f06ea"
+    },
+    "pixel/guardian_mireille/combo.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/guardian_mireille/combo.png",
+      "bytes": 3201,
+      "dimensions": [
+        138,
+        60
+      ],
+      "sha256": "dbec99cc68f589a724722a63751a931aab9139e71b900e4f4434c97c131dbc9b"
+    },
+    "pixel/guardian_mireille/crest.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/guardian_mireille/crest.png",
+      "bytes": 2497,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "71f821c72c37d777dfee34ba29a4d17360dc2978aaa64fafb3b0850336b542c3"
+    },
+    "pixel/guardian_mireille/cutin.png": {
+      "key": "mireille-cutin",
+      "options": {
+        "contain": true,
+        "lift": 1,
+        "sharpen": 0.26
+      },
+      "crop": [
+        4,
+        2,
+        2164,
+        714
+      ],
+      "palette": 255,
+      "orig": [
+        2172,
+        724
+      ],
+      "bytes": 123687,
+      "dimensions": [
+        1008,
+        336
+      ],
+      "sha256": "84f24979256b79f93ec8abc1942df99e8c2cf438e27ceb8855d7769a504edc49",
+      "source": "original/mireille-cutin.png",
+      "initialRaster": [
+        1008,
+        336
+      ]
+    },
+    "pixel/guardian_mireille/energy.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/guardian_mireille/energy.png",
+      "bytes": 2446,
+      "dimensions": [
+        69,
+        69
+      ],
+      "sha256": "3fe7e2f191c295ab4cb9ce9c4293e2667b511e8cef10dee3a21288f031c606f1"
+    },
+    "pixel/guardian_mireille/gauge.png": {
+      "key": "mireille-gauge",
+      "options": {
+        "lift": 1.06,
+        "sharpen": 0.75
+      },
+      "crop": [
+        17,
+        242,
+        2139,
+        220
+      ],
+      "palette": 127,
+      "orig": [
+        2172,
+        724
+      ],
+      "inner": [
+        14,
+        32,
+        33,
+        211
+      ],
+      "bytes": 3142,
+      "dimensions": [
+        244,
+        46
+      ],
+      "sha256": "93a279a57afd43cb120f2caafefa59ad158b57c0e2fe13a808d1e54d72fbc6e9",
+      "source": "original/mireille-gauge.png",
+      "initialRaster": [
+        244,
+        42
+      ]
+    },
+    "pixel/guardian_mireille/hint.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/guardian_mireille/hint.png",
+      "bytes": 1056,
+      "dimensions": [
+        80,
+        22
+      ],
+      "sha256": "fdf3caef64e3823585c19f21a1b593b5f42bc190e77967e447bf3e769a904d52"
+    },
+    "pixel/guardian_mireille/ready.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/guardian_mireille/ready.png",
+      "bytes": 2774,
+      "dimensions": [
+        114,
+        45
+      ],
+      "sha256": "c4f30e92fe44fb193e79fd704b686d1a96a8138179aa42e3cd05d73246585318"
+    },
+    "pixel/guardian_mireille/tacticMark.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/guardian_mireille/tacticMark.png",
+      "bytes": 2716,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "c3342fabe7d1bc51fd20faab06192447fcaea08007b52fd96037a3121944b193"
+    },
+    "pixel/guardian_mireille/tactical.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/guardian_mireille/tactical.png",
+      "bytes": 1656,
+      "dimensions": [
+        66,
+        45
+      ],
+      "sha256": "7d28ccd6a6764149bc33b89253371325d83fe8bfa6cac3f06f9eada03bd71408"
+    },
+    "pixel/guardian_mireille/ultimate.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/guardian_mireille/ultimate.png",
+      "bytes": 1750,
+      "dimensions": [
+        66,
+        45
+      ],
+      "sha256": "44bb24cb45d0e87c1c652998f4300a7c5f5192a7a2812850a9fd45e250fba672"
+    },
+    "pixel/guardian_mireille/ultimateMark.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/guardian_mireille/ultimateMark.png",
+      "bytes": 2935,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "dddb9fcc61c05c04b14ebe4b1af5693e2821a2913994aa0a6c91a8d8a3da4696"
+    },
+    "pixel/striker_cain/combo.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/striker_cain/combo.png",
+      "bytes": 3554,
+      "dimensions": [
+        138,
+        60
+      ],
+      "sha256": "6099b5394db11c4060c981e01f3feea771c90c06c9a95527723585e750cc2c42"
+    },
+    "pixel/striker_cain/crest.png": {
+      "key": "cain-crest",
+      "options": {
+        "contain": true,
+        "lift": 1,
+        "sharpen": 0.53
+      },
+      "crop": [
+        60,
+        54,
+        1136,
+        1078
+      ],
+      "palette": 127,
+      "orig": [
+        1312,
+        1199
+      ],
+      "bytes": 1832,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "b3881a53fc22ba84b259adb69622ba966e0268fbd881d6105004096492d7d838",
+      "source": "original/cain-crest.png",
+      "initialRaster": [
+        64,
+        64
+      ]
+    },
+    "pixel/striker_cain/cutin.png": {
+      "key": "cain-cutin",
+      "options": {
+        "contain": true,
+        "lift": 1,
+        "sharpen": 0.26
+      },
+      "crop": [
+        5,
+        5,
+        2160,
+        706
+      ],
+      "palette": 255,
+      "orig": [
+        2172,
+        724
+      ],
+      "bytes": 136300,
+      "dimensions": [
+        1008,
+        336
+      ],
+      "sha256": "227122b252b2f6ac68c2b6af185b9fee65bb23cf9aae9f8468cb97876af21816",
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/original/striker_cain/cutin.png",
+      "sourceSha256": "5ecb55479608f8679f8d4d3628ab0d52909c8ea4fb05b0fc091fce584bd85cdb",
+      "initialRaster": [
+        1008,
+        336
+      ]
+    },
+    "pixel/striker_cain/energy.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/striker_cain/energy.png",
+      "bytes": 2386,
+      "dimensions": [
+        69,
+        69
+      ],
+      "sha256": "0ed3115c8c3d96acae22f54849ee71f700f816e4383382c3d87fae466841580e"
+    },
+    "pixel/striker_cain/gauge.png": {
+      "key": "cain-gauge",
+      "options": {
+        "lift": 1.06,
+        "sharpen": 0.75
+      },
+      "crop": [
+        12,
+        276,
+        2148,
+        168
+      ],
+      "palette": 127,
+      "orig": [
+        2172,
+        724
+      ],
+      "inner": [
+        12,
+        31,
+        28,
+        215
+      ],
+      "bytes": 3870,
+      "dimensions": [
+        244,
+        46
+      ],
+      "sha256": "1fee6aa9c23c3270992ef05fcbcfc5be639cf10299dc9022d0a1e06cd5dbc24f",
+      "source": "original/cain-gauge.png",
+      "initialRaster": [
+        244,
+        42
+      ]
+    },
+    "pixel/striker_cain/hint.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/striker_cain/hint.png",
+      "bytes": 922,
+      "dimensions": [
+        80,
+        22
+      ],
+      "sha256": "d7e4147b33e1b3d19ace1ec35b10177f2439e6c348bd434d2207a1497cf6eaf5"
+    },
+    "pixel/striker_cain/ready.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/striker_cain/ready.png",
+      "bytes": 2529,
+      "dimensions": [
+        114,
+        45
+      ],
+      "sha256": "d113e987f9a75aa525f636d2135473c91efd61e7ec7e5ce2016fdb2e1a523372"
+    },
+    "pixel/striker_cain/tacticMark.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/striker_cain/tacticMark.png",
+      "bytes": 2790,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "10a3347d9beeba0415ca932a1be6d89b88701f2492992297f71c37c6019c2083"
+    },
+    "pixel/striker_cain/tactical.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/striker_cain/tactical.png",
+      "bytes": 1648,
+      "dimensions": [
+        66,
+        45
+      ],
+      "sha256": "57b8d724652480c897e253868e27d4cf96b540f6d6c7d512721035b52a52efc1"
+    },
+    "pixel/striker_cain/ultimate.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/striker_cain/ultimate.png",
+      "bytes": 1734,
+      "dimensions": [
+        66,
+        45
+      ],
+      "sha256": "af97ce578bb21992bcaa26201d09c546e6d9506415bf008d0f9a530812eb669b"
+    },
+    "pixel/striker_cain/ultimateMark.png": {
+      "key": "cain-ultimateMark",
+      "options": {
+        "contain": true,
+        "lift": 1,
+        "sharpen": 0.53
+      },
+      "crop": [
+        32,
+        23,
+        1241,
+        1151
+      ],
+      "palette": 127,
+      "orig": [
+        1312,
+        1199
+      ],
+      "bytes": 2378,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "62ca6e43237e9a791756f3647c2fb473d008294b66a454c1139f0e5a511349bd",
+      "source": "original/cain-ultimateMark.png",
+      "initialRaster": [
+        64,
+        64
+      ]
+    },
+    "pixel/striker_shion/calm.png": {
+      "key": "shion-calm",
+      "options": {
+        "contain": false,
+        "lift": 1,
+        "sharpen": 0.53
+      },
+      "crop": [
+        257,
+        7,
+        478,
+        1433
+      ],
+      "palette": 127,
+      "orig": [
+        1024,
+        1536
+      ],
+      "bytes": 1400,
+      "dimensions": [
+        42,
+        82
+      ],
+      "sha256": "9e62128d86cda8ce80f0d67f2b233a48b1e8d83d7a0cb1828f319e6896f445d6",
+      "source": "original/shion-calm.png",
+      "initialRaster": [
+        42,
+        82
+      ]
+    },
+    "pixel/striker_shion/combo.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/striker_shion/combo.png",
+      "bytes": 3469,
+      "dimensions": [
+        138,
+        60
+      ],
+      "sha256": "72ad177c1dcf7d25106d402824ae7b8431d90855b4679e722235393585ea46e6"
+    },
+    "pixel/striker_shion/crest.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/striker_shion/crest.png",
+      "bytes": 2270,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "ef1a8a5eb5a224358adefcfbf0d7efbe9f937f8658bc4df194b579892a7618e2"
+    },
+    "pixel/striker_shion/cutin.png": {
+      "key": "shion-cutin",
+      "options": {
+        "contain": true,
+        "lift": 1,
+        "sharpen": 0.26
+      },
+      "crop": [
+        2,
+        2,
+        2168,
+        720
+      ],
+      "palette": 255,
+      "orig": [
+        2172,
+        724
+      ],
+      "bytes": 102173,
+      "dimensions": [
+        1008,
+        336
+      ],
+      "sha256": "bff49d42d0afcd65341d5a2db0be009817a9241e5d91848edb5b7144fe0edf7d",
+      "source": "original/shion-cutin.png",
+      "initialRaster": [
+        1008,
+        336
+      ]
+    },
+    "pixel/striker_shion/energy.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/striker_shion/energy.png",
+      "bytes": 2283,
+      "dimensions": [
+        69,
+        69
+      ],
+      "sha256": "47e8a50a00210b64eb3561fc0da74a04437fe0cd742df1ea2c5e29d49f04b322"
+    },
+    "pixel/striker_shion/gauge.png": {
+      "key": "shion-gauge",
+      "options": {
+        "lift": 1.06,
+        "sharpen": 0.75
+      },
+      "crop": [
+        10,
+        281,
+        2152,
+        163
+      ],
+      "palette": 127,
+      "orig": [
+        2172,
+        724
+      ],
+      "inner": [
+        12,
+        30,
+        30,
+        214
+      ],
+      "bytes": 3712,
+      "dimensions": [
+        244,
+        46
+      ],
+      "sha256": "c944d864984c3bf0dc30388580a5aad77452855a6d1a3e18fdbe905749a0829d",
+      "source": "original/shion-gauge.png",
+      "initialRaster": [
+        244,
+        42
+      ]
+    },
+    "pixel/striker_shion/hint.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/striker_shion/hint.png",
+      "bytes": 939,
+      "dimensions": [
+        80,
+        22
+      ],
+      "sha256": "19a9486a27de88600f2942e9711ac0be9fe2005fc36b5f6747bad7281a165608"
+    },
+    "pixel/striker_shion/motion.png": {
+      "key": "shion-motion",
+      "options": {
+        "contain": false,
+        "lift": 1,
+        "sharpen": 0.53
+      },
+      "crop": [
+        173,
+        21,
+        706,
+        1487
+      ],
+      "palette": 127,
+      "orig": [
+        1024,
+        1536
+      ],
+      "bytes": 1169,
+      "dimensions": [
+        42,
+        82
+      ],
+      "sha256": "0f1a8f4774d16db33df9272096b9a7b45a948d17b436572bf3349b9612567caf",
+      "source": "original/shion-motion.png",
+      "initialRaster": [
+        42,
+        82
+      ]
+    },
+    "pixel/striker_shion/ready.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/striker_shion/ready.png",
+      "bytes": 2694,
+      "dimensions": [
+        114,
+        45
+      ],
+      "sha256": "7d6d01c14c92029dc1fbf6789dcd9b5f32ca4734ea25beedc5bc899f8679d754"
+    },
+    "pixel/striker_shion/tacticMark.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/striker_shion/tacticMark.png",
+      "bytes": 2999,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "9cef5f2e1105451a1584a18eced40440a5efb04b2d6ee93864c984a465c72ebe"
+    },
+    "pixel/striker_shion/tactical.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/striker_shion/tactical.png",
+      "bytes": 1728,
+      "dimensions": [
+        66,
+        45
+      ],
+      "sha256": "5eb8db220346b2aa36069c6698b871b5cf6635958c4d8c43663a7cf0f6eb4453"
+    },
+    "pixel/striker_shion/ultimate.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/striker_shion/ultimate.png",
+      "bytes": 1875,
+      "dimensions": [
+        66,
+        45
+      ],
+      "sha256": "63f00036b5530c10a57e524f566367175b72edbf8c543ceca0e7c711f56949a6"
+    },
+    "pixel/striker_shion/ultimateMark.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/striker_shion/ultimateMark.png",
+      "bytes": 3078,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "d3178ae9aba84fb8a94a67f1183116f45151f6c583fd84dd51357833b13f431b"
+    },
+    "pixel/tactician_yuno/combo.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/tactician_yuno/combo.png",
+      "bytes": 3258,
+      "dimensions": [
+        138,
+        60
+      ],
+      "sha256": "f4ccd4d0b8b4570400c0ff5bbc9372859d2ea3f4a9c37de6bf7bbc7c028734cb"
+    },
+    "pixel/tactician_yuno/crest.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/tactician_yuno/crest.png",
+      "bytes": 2186,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "e8dfb23551a93a64fc18c13c43e14ab54128958e1cd544a0f4c5760841a5d5f1"
+    },
+    "pixel/tactician_yuno/cutin.png": {
+      "key": "yuno-cutin",
+      "options": {
+        "contain": true,
+        "lift": 1,
+        "sharpen": 0.26
+      },
+      "crop": [
+        3,
+        1,
+        2167,
+        722
+      ],
+      "palette": 255,
+      "orig": [
+        2172,
+        724
+      ],
+      "bytes": 107847,
+      "dimensions": [
+        1008,
+        336
+      ],
+      "sha256": "a71bba1dd7d2033e79c50ecf5aa8186852a38ef194a6d9cef9fe1f94621ffeb5",
+      "source": "original/yuno-cutin.png",
+      "initialRaster": [
+        1008,
+        336
+      ]
+    },
+    "pixel/tactician_yuno/energy.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/tactician_yuno/energy.png",
+      "bytes": 2081,
+      "dimensions": [
+        69,
+        69
+      ],
+      "sha256": "3d20d08fd940ef5e5348019452fe485d2c2e09cb3d624e1c85aefe1d9a59c91c"
+    },
+    "pixel/tactician_yuno/gauge.png": {
+      "key": "yuno-gauge",
+      "options": {
+        "lift": 1.06,
+        "sharpen": 0.75
+      },
+      "crop": [
+        12,
+        278,
+        2148,
+        163
+      ],
+      "palette": 127,
+      "orig": [
+        2172,
+        724
+      ],
+      "inner": [
+        10,
+        33,
+        34,
+        209
+      ],
+      "bytes": 4199,
+      "dimensions": [
+        244,
+        46
+      ],
+      "sha256": "00c70bae70096a4e8b7350d330782d38cc2449f911232186a8c29bd29fd8e9c7",
+      "source": "original/yuno-gauge.png",
+      "initialRaster": [
+        244,
+        42
+      ]
+    },
+    "pixel/tactician_yuno/hint.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/tactician_yuno/hint.png",
+      "bytes": 1060,
+      "dimensions": [
+        80,
+        22
+      ],
+      "sha256": "b10edd31fa87c5c6723bca28b0020035dcac30a19c53b558b427908973da2716"
+    },
+    "pixel/tactician_yuno/ready.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/tactician_yuno/ready.png",
+      "bytes": 2665,
+      "dimensions": [
+        114,
+        45
+      ],
+      "sha256": "8ea11bc3ac788de6e005886190f52a0ab8cb891a9da3d336d25e37ebfd0aa680"
+    },
+    "pixel/tactician_yuno/tacticMark.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/tactician_yuno/tacticMark.png",
+      "bytes": 2678,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "99923d929479039177e125f43b1edeec6dcb34bf75e4837a91c6fbe59a839ba1"
+    },
+    "pixel/tactician_yuno/tactical.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/tactician_yuno/tactical.png",
+      "bytes": 1572,
+      "dimensions": [
+        66,
+        45
+      ],
+      "sha256": "dc7df85cb8015629d41feccfc531ddc27ffec5db40bdfe05aa52fa170140b0a1"
+    },
+    "pixel/tactician_yuno/ultimate.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/tactician_yuno/ultimate.png",
+      "bytes": 1513,
+      "dimensions": [
+        66,
+        45
+      ],
+      "sha256": "635c413e77cb3ca30087afacab89492191635af3695e04c38f14cbf74898c0f3"
+    },
+    "pixel/tactician_yuno/ultimateMark.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/tactician_yuno/ultimateMark.png",
+      "bytes": 2340,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "1d92845a04fbecb2753c1d1a868f0bfe3e291df0e8f709eb3aa161fb4425fae4"
+    },
+    "pixel/tutorial_tsukasa/combo.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/tutorial_tsukasa/combo.png",
+      "bytes": 3733,
+      "dimensions": [
+        138,
+        60
+      ],
+      "sha256": "5f96867fc5e99578941e83d3cf576883b3694ece71955897fdaf60ad5caa475d"
+    },
+    "pixel/tutorial_tsukasa/crest.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/tutorial_tsukasa/crest.png",
+      "bytes": 2292,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "c80df2f4ba7a7e226bd41b8494eefaa7f74044a4053a08e7d7c85f2041df3965"
+    },
+    "pixel/tutorial_tsukasa/cutin.png": {
+      "key": "tsukasa-cutin",
+      "options": {
+        "contain": true,
+        "lift": 1,
+        "sharpen": 0.26
+      },
+      "crop": [
+        9,
+        7,
+        2156,
+        709
+      ],
+      "palette": 255,
+      "orig": [
+        2172,
+        724
+      ],
+      "bytes": 100610,
+      "dimensions": [
+        1008,
+        336
+      ],
+      "sha256": "25f96ad4acdb11729a532ea72af4d92e4704011cf9ec12d39d264c57b00c3e1b",
+      "source": "original/tsukasa-cutin.png",
+      "initialRaster": [
+        1008,
+        336
+      ]
+    },
+    "pixel/tutorial_tsukasa/energy.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/tutorial_tsukasa/energy.png",
+      "bytes": 2190,
+      "dimensions": [
+        69,
+        69
+      ],
+      "sha256": "742c83a7f5acec8516d06938546be5564d6b52e6a1ee401d33b9a9aa94b60ae3"
+    },
+    "pixel/tutorial_tsukasa/gauge.png": {
+      "key": "tsukasa-gauge",
+      "options": {
+        "lift": 1.06,
+        "sharpen": 0.75
+      },
+      "crop": [
+        44,
+        268,
+        2085,
+        213
+      ],
+      "palette": 127,
+      "orig": [
+        2172,
+        724
+      ],
+      "inner": [
+        12,
+        26,
+        37,
+        228
+      ],
+      "bytes": 2688,
+      "dimensions": [
+        244,
+        46
+      ],
+      "sha256": "2c3dbff330c45a5c0611090cfe6d35980034cd26b242e3c47d26c0b60994a704",
+      "source": "original/tsukasa-gauge.png",
+      "initialRaster": [
+        244,
+        42
+      ]
+    },
+    "pixel/tutorial_tsukasa/hint.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/tutorial_tsukasa/hint.png",
+      "bytes": 1072,
+      "dimensions": [
+        80,
+        22
+      ],
+      "sha256": "4bd4d6a2b76224344a4d2699270982f18f8dd8a5b258b94c4a07d3f8ef260870"
+    },
+    "pixel/tutorial_tsukasa/ready.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/tutorial_tsukasa/ready.png",
+      "bytes": 2679,
+      "dimensions": [
+        114,
+        45
+      ],
+      "sha256": "1c58a5a54820290241f5dd56c743cc3f662ef9c75aa3656431832bf4041d6955"
+    },
+    "pixel/tutorial_tsukasa/tacticMark.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/tutorial_tsukasa/tacticMark.png",
+      "bytes": 2761,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "d8a81fc9f70fc44c59c86e16b84aab86c8e5328ce1e21331e19c8025055f79a6"
+    },
+    "pixel/tutorial_tsukasa/tactical.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/tutorial_tsukasa/tactical.png",
+      "bytes": 2041,
+      "dimensions": [
+        66,
+        45
+      ],
+      "sha256": "53d5445ceaa0e8a94fab73aa26d84c7dcd7ea44d64873b20ab996db58dc4d441"
+    },
+    "pixel/tutorial_tsukasa/ultimate.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/tutorial_tsukasa/ultimate.png",
+      "bytes": 1775,
+      "dimensions": [
+        66,
+        45
+      ],
+      "sha256": "585936345269841e0b0df59f6180a4a4c86ab0c90826d7a0a3d098b28233efdf"
+    },
+    "pixel/tutorial_tsukasa/ultimateMark.png": {
+      "source": "art/source/_prototypes/2026-12-15-character-ui2/pixel/tutorial_tsukasa/ultimateMark.png",
+      "bytes": 2724,
+      "dimensions": [
+        64,
+        64
+      ],
+      "sha256": "cf021a4500a0e991b16b68e87564d9f890fc41f1a33ccc9ec5ea921b1c914790"
+    }
+  },
+  "measurements": {
+    "total": 1054963,
+    "common": 17321,
+    "cutins": 864555,
+    "excludingCutins": 190408,
+    "originals": 25774520,
+    "expandedRGBA": 11033332,
+    "previous": 349173,
+    "differenceFromUI2": 705790,
+    "currentPublicChange": 0,
+    "reviewBytes": 6320065
+  },
+  "references": [
+    "docs/agent-log/2026-12-15-character-ui2/",
+    "src/Client/public/assets/backgrounds/battle/battle_forest.png",
+    "art/source/_prototypes/2026-12-15-mireille/delivery/actors/heroes/guardian_mireille/stand.png",
+    "art-work/mireille/concept_02.png",
+    "src/Core/Data/Characters/"
+  ]
+}
