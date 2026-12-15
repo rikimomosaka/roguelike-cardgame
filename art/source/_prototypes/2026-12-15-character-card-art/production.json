@@ -1,0 +1,3784 @@
+{
+  "date": "2026-12-15",
+  "status": "prototype",
+  "format": "64-color indexed opaque PNG",
+  "bytesInPublic": 4769633,
+  "budgets": {
+    "figure": {
+      "count": 24,
+      "old": 111983,
+      "new": 129207,
+      "delta": 17224
+    },
+    "ambiguous": {
+      "count": 9,
+      "old": 45402,
+      "new": 41667,
+      "delta": -3735
+    },
+    "ownerPreview": {
+      "count": 65,
+      "old": 0,
+      "new": 324667,
+      "delta": 324667
+    },
+    "normal": {
+      "count": 30,
+      "old": 132095,
+      "new": 142343,
+      "delta": 10248
+    },
+    "legendary": {
+      "count": 3,
+      "old": 25290,
+      "new": 28531,
+      "delta": 3241
+    },
+    "fixed": {
+      "count": 33,
+      "old": 157385,
+      "new": 170874,
+      "delta": 13489
+    },
+    "all": {
+      "count": 98,
+      "old": 157385,
+      "new": 495541,
+      "delta": 338156
+    },
+    "shared": {
+      "count": 8,
+      "old": 0,
+      "new": 40794,
+      "delta": 40794
+    },
+    "specific": {
+      "count": 56,
+      "old": 0,
+      "new": 278727,
+      "delta": 278727
+    },
+    "summon": {
+      "count": 1,
+      "old": 0,
+      "new": 5146,
+      "delta": 5146
+    }
+  },
+  "references": {
+    "art/source/standing_hd/striker_cain.png": {
+      "bytes": 657051,
+      "width": 600,
+      "height": 870,
+      "sha256": "09af60ecc97c4bab5c1ed599908c8ef20acc9e8a6abe0a33ac0a9ffcc96ac88f"
+    },
+    "src/Client/public/assets/actors/heroes/striker_cain/stand.png": {
+      "bytes": 2799,
+      "width": 128,
+      "height": 128,
+      "sha256": "d56a3bfc7a6b287d4e59c00e0f49ff613086bf11c017d66fc7fd42fe0529b581"
+    },
+    "art/source/standing_hd/default.png": {
+      "bytes": 512289,
+      "width": 600,
+      "height": 870,
+      "sha256": "ba104c948bc15bda464035a0de2c1dff08e248abbd0bc461dee959a8c8872d2a"
+    },
+    "src/Client/public/assets/actors/heroes/default/stand.png": {
+      "bytes": 2092,
+      "width": 128,
+      "height": 128,
+      "sha256": "910fc14609d962b33fe387722a15824f403daf5604bfa16eba171ed2530d2c56"
+    },
+    "art/source/standing_hd/striker_shion.png": {
+      "bytes": 385341,
+      "width": 600,
+      "height": 870,
+      "sha256": "386013f8b0ca45ccd0921f482fbbd16fd44e7f060a74c902f01367565b52fd9e"
+    },
+    "src/Client/public/assets/actors/heroes/striker_shion/stand.png": {
+      "bytes": 1928,
+      "width": 128,
+      "height": 128,
+      "sha256": "687d0d6e6b842912afbe61586aae4c3a8e20f6cac2d0a37826ae9ee6e8164407"
+    },
+    "art/source/standing_hd/enhancer_lyra.png": {
+      "bytes": 833451,
+      "width": 600,
+      "height": 870,
+      "sha256": "8b6a62ca297804e90c61b3419dbbaab7f9e8b8be1759d9db8183eb53684f0162"
+    },
+    "src/Client/public/assets/actors/heroes/enhancer_lyra/stand.png": {
+      "bytes": 1751,
+      "width": 128,
+      "height": 128,
+      "sha256": "4f8bc3a9af121470dd4e6dc8b3c816f2b5bb4d296257acb7ca93216204362255"
+    },
+    "art-work/mireille/concept_02.png": {
+      "bytes": 1930906,
+      "width": 1024,
+      "height": 1535,
+      "sha256": "151a97cea8858b9d5d1d886d80218118ecdd094a2cfc7a92fe95d4e4631694ae"
+    },
+    "src/Client/public/assets/actors/heroes/guardian_mireille/stand.png": {
+      "bytes": 1589,
+      "width": 128,
+      "height": 128,
+      "sha256": "cff433140fa211e0d11e99c724efc888ec94855b4c8265e267bb282acf7fa19f"
+    },
+    "art/source/standing_hd/tactician_yuno.png": {
+      "bytes": 519357,
+      "width": 600,
+      "height": 870,
+      "sha256": "66dac4281191611c0b31f41e40e155411a33b033392b95892449a1829f1feea0"
+    },
+    "src/Client/public/assets/actors/heroes/tactician_yuno/stand.png": {
+      "bytes": 1232,
+      "width": 128,
+      "height": 128,
+      "sha256": "2e8f03c37d8c822ec3ebf9f69805497c378df1f384d2165cd071972d17ea5ef1"
+    },
+    "src/Client/public/assets/actors/enemies/act2_boss/stand.png": {
+      "bytes": 4781,
+      "width": 128,
+      "height": 128,
+      "sha256": "e32d455d188e60008f42b59bc38c7158213920a6650f71f4f7b824e76a373589"
+    },
+    "src/Client/public/assets/actors/enemies/act2_brute/stand.png": {
+      "bytes": 2781,
+      "width": 128,
+      "height": 128,
+      "sha256": "ddd45f2426a4a183140c23648e0265bf624135c7ed6c1430253ec11059d45788"
+    },
+    "src/Client/public/assets/actors/enemies/act2_elite/stand.png": {
+      "bytes": 2348,
+      "width": 128,
+      "height": 128,
+      "sha256": "d5ebcf2c3775dc49720ae06373ced1274cf993a10d0c72741af83b6da621c2b1"
+    },
+    "src/Client/public/assets/actors/enemies/act2_grunt/stand.png": {
+      "bytes": 1076,
+      "width": 128,
+      "height": 128,
+      "sha256": "e16dc29c21a6e89b172f1aed628a995daec78724d6b55d50a1f1416a8c614e0e"
+    },
+    "src/Client/public/assets/actors/enemies/act3_boss/stand.png": {
+      "bytes": 3802,
+      "width": 128,
+      "height": 128,
+      "sha256": "7c6d956364f783d2db9388c36084c08bf1ec342b1c30859353de0cc4f9a4e3da"
+    },
+    "src/Client/public/assets/actors/enemies/act3_brute/stand.png": {
+      "bytes": 2589,
+      "width": 128,
+      "height": 128,
+      "sha256": "e1f62841dd4cd9f8e14840060487b985aea927900a75e1011cae124782075cd9"
+    },
+    "src/Client/public/assets/actors/enemies/act3_elite/stand.png": {
+      "bytes": 2581,
+      "width": 128,
+      "height": 128,
+      "sha256": "5c373087344d071b4349743f8d68ba60e8adb05171cbca055a78405863c8be38"
+    },
+    "src/Client/public/assets/actors/enemies/act3_grunt/stand.png": {
+      "bytes": 1107,
+      "width": 128,
+      "height": 128,
+      "sha256": "ea9c49f47d2cdd452a4ccf16a0863596131878b1a6465c923eeab72a4f91b1ff"
+    },
+    "src/Client/public/assets/actors/enemies/bandit/stand.png": {
+      "bytes": 1442,
+      "width": 128,
+      "height": 128,
+      "sha256": "55b0626b5586e7a9acab22179cffa6fbbefa88e8c362f6f4707246ee5df7e301"
+    },
+    "src/Client/public/assets/actors/enemies/slime_big/stand.png": {
+      "bytes": 951,
+      "width": 128,
+      "height": 128,
+      "sha256": "be0a37e0a2fccdaf69003956f75a89da8042389f5f48ea33a5c154ffd3a92c96"
+    },
+    "src/Client/public/assets/actors/enemies/orc_blue/stand.png": {
+      "bytes": 2390,
+      "width": 128,
+      "height": 128,
+      "sha256": "6fcec1444cfdc4f5603c2925655a8c6ca475e094ebb22dabef2891d75fb19ee4"
+    },
+    "src/Client/public/assets/actors/enemies/cave_bat_a/stand.png": {
+      "bytes": 590,
+      "width": 128,
+      "height": 128,
+      "sha256": "af95c7426bef471e1b91070a9fcc629be2f2a6b11e1e92d02341f48b34c6477e"
+    },
+    "src/Client/public/assets/actors/enemies/cave_bat_b/stand.png": {
+      "bytes": 586,
+      "width": 128,
+      "height": 128,
+      "sha256": "8aa594a3a2cb62580ab89d82d9ea293d9590d1a6b5233e4180ed1227b6d9881c"
+    },
+    "src/Client/public/assets/actors/enemies/guardian_golem/stand.png": {
+      "bytes": 3970,
+      "width": 128,
+      "height": 128,
+      "sha256": "ef249a93014249661ec498d792f27f36daf3a805d54f98cb2b011783ca04d796"
+    },
+    "src/Client/public/assets/actors/enemies/goblin_a/stand.png": {
+      "bytes": 1162,
+      "width": 128,
+      "height": 128,
+      "sha256": "51576bfd6aba5cf4aa8f237298f50a389216531ccb0dcb65d8f58f00dcd521f4"
+    },
+    "src/Client/public/assets/actors/enemies/dragon_sleep/stand.png": {
+      "bytes": 4291,
+      "width": 128,
+      "height": 128,
+      "sha256": "060df6892cd9261bca59379abf74a8c325eba5200f79fe7f493c7ee8e0fb8bc9"
+    },
+    "src/Client/public/assets/actors/enemies/slime_king/stand.png": {
+      "bytes": 3049,
+      "width": 128,
+      "height": 128,
+      "sha256": "cf475652dfad91f7824bf5b0ce171337127772bb885ccd4414b9d129ba8cf460"
+    },
+    "src/Client/public/assets/actors/enemies/wolf_dire/stand.png": {
+      "bytes": 1640,
+      "width": 128,
+      "height": 128,
+      "sha256": "2d39ea3c2ef3e7f1aeb7d32d3a88799797219e04f75990d5b75743d1bdfb264b"
+    },
+    "src/Client/public/assets/actors/enemies/ogre/stand.png": {
+      "bytes": 2848,
+      "width": 128,
+      "height": 128,
+      "sha256": "90570b7860e993dfa34cd6b84f7a499873602dff4ebec26118512aae5fd11a57"
+    },
+    "src/Client/public/assets/actors/enemies/six_ghost/stand.png": {
+      "bytes": 3690,
+      "width": 128,
+      "height": 128,
+      "sha256": "447fae09dfcec773e7959348a83f611965c634bfe71625a860210d4ea6189ae3"
+    },
+    "src/Client/public/assets/actors/enemies/cultist_dark/stand.png": {
+      "bytes": 1669,
+      "width": 128,
+      "height": 128,
+      "sha256": "113ba7b79a57d9fb69a06560be5fec72b1bb554e1911bd354b9d7d089f24c4be"
+    },
+    "src/Client/public/assets/actors/enemies/goblin_b/stand.png": {
+      "bytes": 1058,
+      "width": 128,
+      "height": 128,
+      "sha256": "90625deb1ce86169e9a900d2f90c947aed32a87a8e44673c199f4049ecd0c1da"
+    },
+    "src/Client/public/assets/actors/enemies/goblin_c/stand.png": {
+      "bytes": 1147,
+      "width": 128,
+      "height": 128,
+      "sha256": "d9981a9bd10d7be8fa72681769c2eff88027413ce9d12a28c0c418279aae3be9"
+    },
+    "src/Client/public/assets/actors/enemies/hobgoblin/stand.png": {
+      "bytes": 2296,
+      "width": 128,
+      "height": 128,
+      "sha256": "3b86e6e42eda4f92e19f9418ccf8e8fb2a275b9d2123ea139dcb135f5c5014d0"
+    },
+    "src/Client/public/assets/actors/enemies/iron_golem_a/stand.png": {
+      "bytes": 3271,
+      "width": 128,
+      "height": 128,
+      "sha256": "7f9a1acc19abf2ff5df10aa0209eb3b53a28193fbf6b3784e1e3f1e3040e1cec"
+    },
+    "src/Client/public/assets/actors/enemies/iron_golem_b/stand.png": {
+      "bytes": 3752,
+      "width": 128,
+      "height": 128,
+      "sha256": "b71e2fc09d491933d5f16b1884b26387c52847fc06f5094bac15408a7be9200e"
+    },
+    "src/Client/public/assets/actors/enemies/iron_golem_c/stand.png": {
+      "bytes": 3712,
+      "width": 128,
+      "height": 128,
+      "sha256": "683f007da6e9172ad793e5eda6c9c4aa2f1bd067b345270893379b8ad662f984"
+    },
+    "src/Client/public/assets/actors/enemies/jaw_worm/stand.png": {
+      "bytes": 1476,
+      "width": 128,
+      "height": 128,
+      "sha256": "be4ee237ecaf0d370b793df107e651e2cad5b02cac87368cd7a9f289dd51dd6b"
+    },
+    "src/Client/public/assets/actors/enemies/louse_red/stand.png": {
+      "bytes": 678,
+      "width": 128,
+      "height": 128,
+      "sha256": "0552f3d3b0000018cde12df3c3688dc176d716ab2398fd26b8c4f4c5b1a3dd29"
+    },
+    "src/Client/public/assets/actors/enemies/mushroom_a/stand.png": {
+      "bytes": 1457,
+      "width": 128,
+      "height": 128,
+      "sha256": "b5fe44e6975bfe1ab2197bf6f1ec881c20e589a3d97b0fb6dc1c138186d804a4"
+    },
+    "src/Client/public/assets/actors/enemies/mushroom_b/stand.png": {
+      "bytes": 1568,
+      "width": 128,
+      "height": 128,
+      "sha256": "17c9aa522dfc20386c0304883da41d95a2bfb4fb9d30a10124f58674a7d852cc"
+    },
+    "src/Client/public/assets/actors/enemies/orc_red/stand.png": {
+      "bytes": 2394,
+      "width": 128,
+      "height": 128,
+      "sha256": "baa2846293b31009c2d495189d2c7db23207a4b067c49ec6f594c0cb560db4da"
+    },
+    "src/Client/public/assets/actors/enemies/slime_green_s/stand.png": {
+      "bytes": 681,
+      "width": 128,
+      "height": 128,
+      "sha256": "861766c3a9cf8c4fb42690b3760ab8b49e76d1095a10be55c2e17f3637b6d395"
+    },
+    "src/Client/public/assets/actors/enemies/slime_spike_s/stand.png": {
+      "bytes": 557,
+      "width": 128,
+      "height": 128,
+      "sha256": "681aae3abee78050d4323a5a2b5687bd9fc3e69bf2c257dbb445b717d4077f25"
+    },
+    "src/Client/public/assets/actors/units/wisp/stand.png": {
+      "bytes": 678,
+      "width": 128,
+      "height": 128,
+      "sha256": "f7828dac2f7471fa115e0db10e828180267d90d562c2ff1deedb86b67e0e9445"
+    }
+  },
+  "cards": [
+    {
+      "id": "curse_dread",
+      "key": "curse_dread",
+      "file": "curse_dread.png",
+      "name": "恐怖",
+      "code": "XXHXH05",
+      "decision": "ambiguous",
+      "hero": "shadow",
+      "actor": null,
+      "actorName": null,
+      "full": false,
+      "composition": "枯木の間に潜む紫の双眸と人影の輪郭。複数の視線が迫る恐れを描く。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1676713,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "9b725862308df36bfe5b3bb6f8d3bb4c183021f3a14b66f7cd633ce0116c51cb"
+      },
+      "pixel": {
+        "bytes": 4455,
+        "width": 106,
+        "height": 80,
+        "sha256": "913b15a644383ffbd3fde5a0d18e3963f9cb22e6eafc62b6047efcfd5b2f113a"
+      },
+      "preview": "details.png",
+      "position": 9,
+      "priorBytes": 5428,
+      "description": "[K:exhaust]\n自身に[S:vulnerable][N:2]を付与。"
+    },
+    {
+      "id": "striker_cain_condemnation",
+      "key": "striker_cain_condemnation",
+      "file": "striker_cain_condemnation.png",
+      "name": "断罪",
+      "code": "S3PEA01",
+      "decision": "figure",
+      "hero": "striker_cain",
+      "actor": null,
+      "actorName": "カイン",
+      "full": false,
+      "composition": "割れた審判の大鐘を背に、上から見下ろした鎌の円で終撃を示す。",
+      "sampling": {
+        "width": 94,
+        "left": 6,
+        "top": 2,
+        "strength": 0.81
+      },
+      "original": {
+        "bytes": 1885983,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "40e7ef51c8071f82aa5b9e21df888edef44934f54b69b7ec6a3bdbae4576cd36"
+      },
+      "pixel": {
+        "bytes": 4413,
+        "width": 106,
+        "height": 80,
+        "sha256": "fbb1743c7f11254dbec3cd8ea169bd936967cf16f7f6ade624a3c78d365011ad"
+      },
+      "preview": "cain.png",
+      "position": 1,
+      "priorBytes": 4216,
+      "description": "[K:finisher]\n敵単体に[N:24]アタック。\n敵単体に[V:X|除外の数×3]アタック。"
+    },
+    {
+      "id": "striker_cain_curse_ward",
+      "key": "striker_cain_curse_ward",
+      "file": "striker_cain_curse_ward.png",
+      "name": "呪詛の護り",
+      "code": "S3PCS01",
+      "decision": "figure",
+      "hero": "striker_cain",
+      "actor": null,
+      "actorName": "カイン",
+      "full": false,
+      "composition": "片膝をつき、黒札が紫の障壁に変わる場所を掌で支える。",
+      "sampling": {
+        "width": 91,
+        "left": 6,
+        "top": 6,
+        "strength": 0.84
+      },
+      "original": {
+        "bytes": 2049846,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "3d92dda78d4172b53df8b75c3da5d0374a03757159f95cd7e38c79569e4bd4e7"
+      },
+      "pixel": {
+        "bytes": 4735,
+        "width": 106,
+        "height": 80,
+        "sha256": "84041e8f2ebae73c54dde75178289082d213cbc322a00b3bc30e2674e33b5110"
+      },
+      "preview": "cain.png",
+      "position": 2,
+      "priorBytes": 4977,
+      "description": "[K:sacrifice]\n自身に[N:9]ブロック。"
+    },
+    {
+      "id": "striker_cain_grudge_chains",
+      "key": "striker_cain_grudge_chains",
+      "file": "striker_cain_grudge_chains.png",
+      "name": "怨念の鎖",
+      "code": "S3PRS01",
+      "decision": "figure",
+      "hero": "striker_cain",
+      "actor": null,
+      "actorName": "カイン",
+      "full": false,
+      "composition": "仮面に寄り、左右の掌から伸びる鎖と二枚の黒札を対で描く。",
+      "sampling": {
+        "width": 88,
+        "left": 9,
+        "top": 3,
+        "strength": 0.83
+      },
+      "original": {
+        "bytes": 2045205,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "fb8911605bf04ba768b3f7a2e01bbd7cfe192ab5b64745a06a03a981013340a3"
+      },
+      "pixel": {
+        "bytes": 4739,
+        "width": 106,
+        "height": 80,
+        "sha256": "022e634d41102ed7afbf663e021aa1cc88e434658a207d86b8e50f9a99e002f1"
+      },
+      "preview": "cain.png",
+      "position": 3,
+      "priorBytes": 5330,
+      "description": "[K:exhaust]\n[C:curse_severance]を手札に[N:2]枚加える。"
+    },
+    {
+      "id": "striker_cain_headhunt",
+      "key": "striker_cain_headhunt",
+      "file": "striker_cain_headhunt.png",
+      "name": "首狩り",
+      "code": "S3PCA01",
+      "decision": "figure",
+      "hero": "striker_cain",
+      "actor": null,
+      "actorName": "カイン",
+      "full": false,
+      "composition": "青い月をかすめる赤い弧と、獲物を探すように振り向く横顔。",
+      "sampling": {
+        "width": 83,
+        "left": 10,
+        "top": 4,
+        "strength": 0.83
+      },
+      "original": {
+        "bytes": 1883822,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "ac688c78c94552287f8d7d0ac70220e89351623a8d8365be1b90ead82a925e41"
+      },
+      "pixel": {
+        "bytes": 4010,
+        "width": 106,
+        "height": 80,
+        "sha256": "bc106ce2c6bf32cb2bfcc88ac54c46b3def6d9b26c6721461902aa1c3f9ee75a"
+      },
+      "preview": "cain.png",
+      "position": 4,
+      "priorBytes": 5142,
+      "description": "敵単体に[N:5]アタック。\n敵単体に[V:X|除外の数]アタック。"
+    },
+    {
+      "id": "striker_cain_joint_guilt",
+      "key": "striker_cain_joint_guilt",
+      "file": "striker_cain_joint_guilt.png",
+      "name": "連座",
+      "code": "S3PRA01",
+      "decision": "figure",
+      "hero": "striker_cain",
+      "actor": null,
+      "actorName": "カイン",
+      "full": false,
+      "composition": "二度の斬光が石廊で交差し、中央で札が砕ける。",
+      "sampling": {
+        "width": 85,
+        "left": 10,
+        "top": 1,
+        "strength": 0.82
+      },
+      "original": {
+        "bytes": 2099285,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "bdadc09ec2789ed8e2cf21506bc2d53c17ed46d4ac55f6916c8eeaf4b0f949db"
+      },
+      "pixel": {
+        "bytes": 5235,
+        "width": 106,
+        "height": 80,
+        "sha256": "e760ced322480d223e2f164dc494cea63376a746b09a3c92df9f3dfad214ee97"
+      },
+      "preview": "cain.png",
+      "position": 5,
+      "priorBytes": 4844,
+      "description": "[K:sacrifice]\n敵単体に[N:6]アタック×[N:2]。"
+    },
+    {
+      "id": "striker_cain_netherworld",
+      "key": "striker_cain_netherworld",
+      "file": "striker_cain_netherworld.png",
+      "name": "冥府送り",
+      "code": "S3PES01",
+      "decision": "figure",
+      "hero": "striker_cain",
+      "actor": null,
+      "actorName": "カイン",
+      "full": false,
+      "composition": "門を押し開く片腕の先で札を霧に還し、光る三枚を呼び戻す。",
+      "sampling": {
+        "width": 94,
+        "left": 5,
+        "top": 6,
+        "strength": 0.78
+      },
+      "original": {
+        "bytes": 2127603,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "c21563a538a4a866d69124d340d4138e963622ce2c227bd42b19f65364654344"
+      },
+      "pixel": {
+        "bytes": 4605,
+        "width": 106,
+        "height": 80,
+        "sha256": "db9eac416eef2c06731cf2a9c2e7d76dc670ed27371fab2324cdcfeb794cd819"
+      },
+      "preview": "cain.png",
+      "position": 6,
+      "priorBytes": 4434,
+      "description": "ターン中1度だけ使用可能(0/1)。\n手札を全て除外。\n[N:3]枚引く。"
+    },
+    {
+      "id": "striker_common_guard_form",
+      "key": "striker_common_guard_form",
+      "file": "striker_common_guard_form.png",
+      "name": "備えの型",
+      "code": "SXWCS07",
+      "decision": "ambiguous",
+      "hero": "monster",
+      "actor": null,
+      "actorName": null,
+      "full": false,
+      "composition": "稽古場の木漏れ日を背に、無名の武人が交差させた革手甲を金の弧で守る。",
+      "sampling": {
+        "width": 96,
+        "left": 5,
+        "top": 6,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1937872,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "274ea1a80663a305872e747eff87aa6de2ae2c8a310a9503d2d8bcf5e780c4ef"
+      },
+      "pixel": {
+        "bytes": 5013,
+        "width": 106,
+        "height": 80,
+        "sha256": "a4d418b71640bc82d49bd42e211360054607f77458bdf265be3b13ee168e8d10"
+      },
+      "preview": "details.png",
+      "position": 1,
+      "priorBytes": 5312,
+      "description": "自身に[V:D100|自身のD]ブロック。\n自身に[S:dexterity][N:1]を付与。"
+    },
+    {
+      "id": "striker_common_offensive_breath",
+      "key": "striker_common_offensive_breath",
+      "file": "striker_common_offensive_breath.png",
+      "name": "攻めの呼吸",
+      "code": "S1PCS01",
+      "decision": "ambiguous",
+      "hero": "default",
+      "actor": null,
+      "actorName": "セラ",
+      "full": false,
+      "composition": "競技場の影を背に気息を整えるセラ。金の息吹がカードの形を結ぶ。",
+      "sampling": {
+        "width": 92,
+        "left": 6,
+        "top": 8,
+        "strength": 0.75
+      },
+      "original": {
+        "bytes": 2000534,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "3c0a359510da6f55f0248954018db643472e0fe555047efe2348905aa012cdf3"
+      },
+      "pixel": {
+        "bytes": 4959,
+        "width": 106,
+        "height": 80,
+        "sha256": "a1af9ac7877284d9fa4e6ea6295e646427d858b7f2ffc5d02142b80ed00df808"
+      },
+      "preview": "details.png",
+      "position": 2,
+      "priorBytes": 4684,
+      "description": "ターン中1度だけ使用可能(0/1)。\n手札のランダムなアタック[N:1]枚に[K:enhance]【[K:bipolar]】する。\n[N:1]枚引く。"
+    },
+    {
+      "id": "striker_epic_hundred_blows",
+      "key": "striker_epic_hundred_blows",
+      "file": "striker_epic_hundred_blows.png",
+      "name": "百裂打ち",
+      "code": "S2KEA01",
+      "decision": "ambiguous",
+      "hero": "monster",
+      "actor": null,
+      "actorName": null,
+      "full": false,
+      "composition": "霞む拳士の姿を奥に置き、光の五拳を中央へ向かって放射状に迫らせる。",
+      "sampling": {
+        "width": 84,
+        "left": 11,
+        "top": 2,
+        "strength": 0.78
+      },
+      "original": {
+        "bytes": 2016070,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "52d48189a4f3be07edb2622bf52ef2a7ba7d392343c98cc293d9c38417f7d411"
+      },
+      "pixel": {
+        "bytes": 4316,
+        "width": 106,
+        "height": 80,
+        "sha256": "693713755ad6b30408e2080f503c96f7bae616da6ea6edea8fc56adb7a7b64cf"
+      },
+      "preview": "details.png",
+      "position": 3,
+      "priorBytes": 6035,
+      "description": "敵単体に[N:4]アタック×[N:5]。"
+    },
+    {
+      "id": "striker_phase_honing",
+      "key": "striker_phase_honing",
+      "file": "striker_phase_honing.png",
+      "name": "研ぎ澄まし",
+      "code": "SXWCS04",
+      "decision": "ambiguous",
+      "hero": "monster",
+      "actor": null,
+      "actorName": null,
+      "full": false,
+      "composition": "無名の修行者が締める布の拳を大写しにし、赤と青の気を拳の両側へ集める。",
+      "sampling": {
+        "width": 91,
+        "left": 8,
+        "top": 6,
+        "strength": 0.8
+      },
+      "original": {
+        "bytes": 1807057,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "81f84f00d5c817e8fbd3915d13446b36fd26560ea5d5be746eb798258e039a28"
+      },
+      "pixel": {
+        "bytes": 3767,
+        "width": 106,
+        "height": 80,
+        "sha256": "6ae986633cea8187a51b8dbac3fc366c4c605cf223e95329211aee722768c2b6"
+      },
+      "preview": "details.png",
+      "position": 4,
+      "priorBytes": 4772,
+      "description": "捨札のランダムなアタック[N:2]枚に[K:enhance]【[K:bipolar]】する。"
+    },
+    {
+      "id": "striker_rare_fighting_spirit",
+      "key": "striker_rare_fighting_spirit",
+      "file": "striker_rare_fighting_spirit.png",
+      "name": "闘志",
+      "code": "SXWRP01",
+      "decision": "ambiguous",
+      "hero": "monster",
+      "actor": null,
+      "actorName": null,
+      "full": false,
+      "composition": "夕暮れの訓練場で無名の重装兵が掲げた鉄拳に赤い闘気を集める。",
+      "sampling": {
+        "width": 88,
+        "left": 9,
+        "top": 8,
+        "strength": 0.8
+      },
+      "original": {
+        "bytes": 2009161,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "8d26bec984d96b0afab44664fe730db74069641a3d558532e52271904c9359ae"
+      },
+      "pixel": {
+        "bytes": 4596,
+        "width": 106,
+        "height": 80,
+        "sha256": "ce5918ab4c34ca1c04e37376cec42a3388051ab44d9bfd4cb635a841bd87a061"
+      },
+      "preview": "details.png",
+      "position": 5,
+      "priorBytes": 4206,
+      "description": "自身に[S:strength][N:1]を付与。"
+    },
+    {
+      "id": "striker_sera_afterglow_bloom",
+      "key": "striker_sera_afterglow_bloom",
+      "file": "striker_sera_afterglow_bloom.png",
+      "name": "乱れ咲き",
+      "code": "S1PEA01",
+      "decision": "figure",
+      "hero": "default",
+      "actor": null,
+      "actorName": "セラ",
+      "full": false,
+      "composition": "花霞の渓谷を俯瞰し、片脚を軸に回る全身を三重の花弁状の斬光で囲う。",
+      "sampling": {
+        "width": 90,
+        "left": 9,
+        "top": 3,
+        "strength": 0.82
+      },
+      "original": {
+        "bytes": 2178822,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "96cc2a6170c3d646f192766afd2cfdfd66a560d2d8a4fd9a2dde22df833f68e9"
+      },
+      "pixel": {
+        "bytes": 5046,
+        "width": 106,
+        "height": 80,
+        "sha256": "4d61579ba95186d19ef4469472aac2cc71d909974d3794fb0457c9ea90532652"
+      },
+      "preview": "sera.png",
+      "position": 1,
+      "priorBytes": 4578,
+      "description": "ターン中1度だけ使用可能(0/1)。\n[K:finisher]\n敵全体に[N:10]アタック。\n[N:1]枚引く。\n[K:momentum][N:3]：エナジー+[N:3]。"
+    },
+    {
+      "id": "striker_sera_crimson_draw",
+      "key": "striker_sera_crimson_draw",
+      "file": "striker_sera_crimson_draw.png",
+      "name": "紅蓮抜刀",
+      "code": "S1PCA01",
+      "decision": "figure",
+      "hero": "default",
+      "actor": null,
+      "actorName": "セラ",
+      "full": false,
+      "composition": "熾火の鍛冶場で目と鍔に寄り、抜きかけの一線が蓮の炎を開く。",
+      "sampling": {
+        "width": 96,
+        "left": 4,
+        "top": 1,
+        "strength": 0.74
+      },
+      "original": {
+        "bytes": 1993258,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "e706ec9464e97de2d4fc8cef73a2b93add08eebc7a332717efda2b944fa9af0b"
+      },
+      "pixel": {
+        "bytes": 4613,
+        "width": 106,
+        "height": 80,
+        "sha256": "b453054f5914f9d7479ebfc839345ad771ff314df2c0f9c129a1c53cb1dde770"
+      },
+      "preview": "sera.png",
+      "position": 2,
+      "priorBytes": 4801,
+      "description": "ターン中1度だけ使用可能(0/1)。\n敵単体に[N:2]アタック。\n[K:momentum][N:3]：[N:2]枚引く。"
+    },
+    {
+      "id": "striker_sera_ext_swallow_return",
+      "key": "striker_sera_ext_swallow_return",
+      "file": "striker_sera_ext_swallow_return.png",
+      "name": "燕返し",
+      "code": "S1KRA01",
+      "decision": "ambiguous",
+      "hero": "monster",
+      "actor": null,
+      "actorName": null,
+      "full": false,
+      "composition": "白い燕と折り返す斬光を重ね、月の下で反転する影を添えた。",
+      "sampling": {
+        "width": 93,
+        "left": 8,
+        "top": 6,
+        "strength": 0.74
+      },
+      "original": {
+        "bytes": 1862772,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "c3a3cd3f5f831efcf792ec80cb05d41ea74db45e7a64e323e0ddcf80526c6257"
+      },
+      "pixel": {
+        "bytes": 4646,
+        "width": 106,
+        "height": 80,
+        "sha256": "85a86c770800ce02acab121fc1b369559c7a518cdbbe699c92cc3eba53671943"
+      },
+      "preview": "details.png",
+      "position": 6,
+      "priorBytes": 4997,
+      "description": "敵単体に[N:3]アタック×[N:2]。\n[K:momentum][N:4]：敵単体に[N:3]アタック。"
+    },
+    {
+      "id": "striker_sera_hazy_afterglow",
+      "key": "striker_sera_hazy_afterglow",
+      "file": "striker_sera_hazy_afterglow.png",
+      "name": "朧残光",
+      "code": "S1PRS01",
+      "decision": "figure",
+      "hero": "default",
+      "actor": null,
+      "actorName": "セラ",
+      "full": false,
+      "composition": "月下の霧林で姿勢を低くし、ずらした赤い残像で身をかわす瞬間を描く。",
+      "sampling": {
+        "width": 93,
+        "left": 4,
+        "top": 6,
+        "strength": 0.82
+      },
+      "original": {
+        "bytes": 2037357,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "7178b707f57fb0470d2097b14a18b3a0454b4edb60dbbd91c4d00f55d9d1a87e"
+      },
+      "pixel": {
+        "bytes": 4493,
+        "width": 106,
+        "height": 80,
+        "sha256": "a298d77e9836912032fbb46adc16d2d0327412919da44041d51a1399e3d7e1b3"
+      },
+      "preview": "sera.png",
+      "position": 3,
+      "priorBytes": 4073,
+      "description": "自身に[N:3]ブロック。\n自身に[S:afterimage][N:1]を付与。"
+    },
+    {
+      "id": "striker_shion_breath_shift",
+      "key": "striker_shion_breath_shift",
+      "file": "striker_shion_breath_shift.png",
+      "name": "転息",
+      "code": "S2PCS01",
+      "decision": "figure",
+      "hero": "striker_shion",
+      "actor": null,
+      "actorName": "シオン",
+      "full": false,
+      "composition": "丹田から頬に寄り、吐く息に合わせて赤い流れと青い流れを交差させる。",
+      "sampling": {
+        "width": 90,
+        "left": 8,
+        "top": 2,
+        "strength": 0.81
+      },
+      "original": {
+        "bytes": 2037892,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "5599f3cf99de56fd5b1a1c5266aef839b1f0630be567f8913f7413673f660948"
+      },
+      "pixel": {
+        "bytes": 4347,
+        "width": 106,
+        "height": 80,
+        "sha256": "34b60401973d94973023a11c9b2d468cc863d68d5f9977986dbfe3385627f234"
+      },
+      "preview": "shion.png",
+      "position": 1,
+      "priorBytes": 3181,
+      "description": "ターン中1度だけ使用可能(0/1)。\n自身に[N:5]ブロック。\n位相を[K:invert]する。\n[N:1]枚引く。"
+    },
+    {
+      "id": "striker_shion_clear_mirror",
+      "key": "striker_shion_clear_mirror",
+      "file": "striker_shion_clear_mirror.png",
+      "name": "明鏡止水",
+      "code": "S2PES01",
+      "decision": "figure",
+      "hero": "striker_shion",
+      "actor": null,
+      "actorName": "シオン",
+      "full": false,
+      "composition": "水平な鏡面の湖に低く片膝をつき、ひとさし指と水面の接点だけを光らせる。",
+      "sampling": {
+        "width": 88,
+        "left": 9,
+        "top": 2,
+        "strength": 0.85
+      },
+      "original": {
+        "bytes": 2088607,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "97deb0682ea23c7ed13e56b2aad3e5f88e893b77c435149a072c08e0d46dfb62"
+      },
+      "pixel": {
+        "bytes": 4518,
+        "width": 106,
+        "height": 80,
+        "sha256": "1c67c15ea93493701fc02a9a4fad7cecbb2f6fe0b3fa78c771d259a682047901"
+      },
+      "preview": "shion.png",
+      "position": 2,
+      "priorBytes": 3154,
+      "description": "自身に[N:14]ブロック。\n位相を[P:calm]にする。\n手札の全アタックに[K:enhance]【[K:bipolar]】する。"
+    },
+    {
+      "id": "striker_shion_heaven_earth",
+      "key": "striker_shion_heaven_earth",
+      "file": "striker_shion_heaven_earth.png",
+      "name": "天地返し",
+      "code": "S2PEA01",
+      "decision": "figure",
+      "hero": "striker_shion",
+      "actor": null,
+      "actorName": "シオン",
+      "full": false,
+      "composition": "崩れた石庭を天地逆転させる跳ね上げと、弧を描く朱青の気流。",
+      "sampling": {
+        "width": 91,
+        "left": 7,
+        "top": 4,
+        "strength": 0.78
+      },
+      "original": {
+        "bytes": 2248691,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "6ef16b1476e6470525fa44841db8283b2fa1ca5e42ed870a18a919f564396ade"
+      },
+      "pixel": {
+        "bytes": 5183,
+        "width": 106,
+        "height": 80,
+        "sha256": "15de0b19178b79c560931d4bd894d9f8483886ff3e21e2dbacd495c5addb44e8"
+      },
+      "preview": "shion.png",
+      "position": 3,
+      "priorBytes": 4847,
+      "description": "[K:superwild]\n敵全体に[N:10]アタック。\n位相を[P:motion]にする。"
+    },
+    {
+      "id": "striker_shion_still_motion",
+      "key": "striker_shion_still_motion",
+      "file": "striker_shion_still_motion.png",
+      "name": "静動一如",
+      "code": "S2PRS01",
+      "decision": "figure",
+      "hero": "striker_shion",
+      "actor": null,
+      "actorName": "シオン",
+      "full": false,
+      "composition": "山頂で結んだ手の上下に炎と水を浮かべ、呼吸の安定を対称構図で示す。",
+      "sampling": {
+        "width": 96,
+        "left": 5,
+        "top": 6,
+        "strength": 0.74
+      },
+      "original": {
+        "bytes": 1955773,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "c864f8782692fd6eb9ea0cb944e98ff4f757e30626408e39d2c212ce6f441e6e"
+      },
+      "pixel": {
+        "bytes": 3905,
+        "width": 106,
+        "height": 80,
+        "sha256": "07e416995d0879f4776b0c6db6f4b6091ca4f3f857261e76b2226abef8c9e0d3"
+      },
+      "preview": "shion.png",
+      "position": 4,
+      "priorBytes": 3388,
+      "description": "ターン中1度だけ使用可能(0/1)。\n手札のランダムなカード[N:1]枚に[K:enhance]【位相を[P:motion]にする】する。\n位相を[P:calm]にする。\n[N:1]枚引く。"
+    },
+    {
+      "id": "striker_shion_twin_qi_palm",
+      "key": "striker_shion_twin_qi_palm",
+      "file": "striker_shion_twin_qi_palm.png",
+      "name": "双気掌",
+      "code": "S2PCA01",
+      "decision": "figure",
+      "hero": "striker_shion",
+      "actor": null,
+      "actorName": "シオン",
+      "full": false,
+      "composition": "灯籠の回廊で掌を前後にずらし、赤と青の二撃を異なる奥行きに置く。",
+      "sampling": {
+        "width": 85,
+        "left": 11,
+        "top": 5,
+        "strength": 0.86
+      },
+      "original": {
+        "bytes": 2147373,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "b8c9e8cdafa4cc085357e7673fd8a1383c11187d113ad6ac43f518648b720b33"
+      },
+      "pixel": {
+        "bytes": 4935,
+        "width": 106,
+        "height": 80,
+        "sha256": "a018ac5789f7d25e48b81f38a1b493c51a275789bd3f17199efbcdc43fc38b0b"
+      },
+      "preview": "shion.png",
+      "position": 5,
+      "priorBytes": 4725,
+      "description": "ターン中1度だけ使用可能(0/1)。\n敵単体に[N:3]アタック×[N:2]。\n位相を[K:invert]する。\n[N:1]枚引く。"
+    },
+    {
+      "id": "striker_shion_whirlwind_kick",
+      "key": "striker_shion_whirlwind_kick",
+      "file": "striker_shion_whirlwind_kick.png",
+      "name": "旋風脚",
+      "code": "S2PRA01",
+      "decision": "figure",
+      "hero": "striker_shion",
+      "actor": null,
+      "actorName": "シオン",
+      "full": false,
+      "composition": "夕暮れの竹林を横切る回し蹴り。足先の火と竹の葉を横長に流す。",
+      "sampling": {
+        "width": 85,
+        "left": 10,
+        "top": 6,
+        "strength": 0.84
+      },
+      "original": {
+        "bytes": 2061575,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "3264c14f0da2f8c737011ead263d9c61dab76f25ec87ccdf3db27a9b24ce85ff"
+      },
+      "pixel": {
+        "bytes": 4785,
+        "width": 106,
+        "height": 80,
+        "sha256": "0203ed03e307f193f02d304d8386d539d6822e218aa9a3a4b1a0082911015050"
+      },
+      "preview": "shion.png",
+      "position": 6,
+      "priorBytes": 4708,
+      "description": "敵全体に[N:6]アタック。\n位相を[P:motion]にする。"
+    },
+    {
+      "id": "universal_basic_attack",
+      "key": "universal_basic_attack__enhancer_lyra",
+      "file": "universal_basic_attack__enhancer_lyra.png",
+      "name": "攻撃の基本",
+      "code": "UXDCA01",
+      "decision": "figure",
+      "hero": "enhancer_lyra",
+      "actor": null,
+      "actorName": "リラ",
+      "full": false,
+      "composition": "教会の逆光を受け、竪琴の一弦から鋭い紫の音を飛ばす。",
+      "sampling": {
+        "width": 90,
+        "left": 8,
+        "top": 3,
+        "strength": 0.85
+      },
+      "original": {
+        "bytes": 2316984,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "4990052f06978ebf083b25efaf4dddf264ba5e49e0f4593bb09d986570cc294e"
+      },
+      "pixel": {
+        "bytes": 5306,
+        "width": 106,
+        "height": 80,
+        "sha256": "d8d74b994ed735eaf6d3700c50156d8f142022d9bc7a5730562dda9b91c245cf"
+      },
+      "preview": "basics.png",
+      "position": 5,
+      "priorBytes": 3543,
+      "description": "敵単体に[V:A100|自身のA]アタック。"
+    },
+    {
+      "id": "universal_basic_attack",
+      "key": "universal_basic_attack__guardian_mireille",
+      "file": "universal_basic_attack__guardian_mireille.png",
+      "name": "攻撃の基本",
+      "code": "UXDCA01",
+      "decision": "figure",
+      "hero": "guardian_mireille",
+      "actor": null,
+      "actorName": "ミレイユ",
+      "full": false,
+      "composition": "城壁の朝日に長い金髪を流し、剣先を迫らせた踏み込み。",
+      "sampling": {
+        "width": 87,
+        "left": 9,
+        "top": 6,
+        "strength": 0.81
+      },
+      "original": {
+        "bytes": 2511602,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "0ea3e67e0c008d32fe38722f33db5edcd8c4c0aa794da72318d88cbef5a0be79"
+      },
+      "pixel": {
+        "bytes": 5265,
+        "width": 106,
+        "height": 80,
+        "sha256": "a5b57a1587fc609977426e3b35c0bf7fabd85aa345f37d504adf68b5747cb246"
+      },
+      "preview": "basics.png",
+      "position": 1,
+      "priorBytes": 2545,
+      "description": "敵単体に[V:A100|自身のA]アタック。"
+    },
+    {
+      "id": "universal_basic_attack",
+      "key": "universal_basic_attack__tactician_yuno",
+      "file": "universal_basic_attack__tactician_yuno.png",
+      "name": "攻撃の基本",
+      "code": "UXDCA01",
+      "decision": "figure",
+      "hero": "tactician_yuno",
+      "actor": null,
+      "actorName": "ユノ",
+      "full": false,
+      "composition": "梢から見下ろす視点。緑の瞳と飛び出す光矢を斜めに重ねた。",
+      "sampling": {
+        "width": 88,
+        "left": 9,
+        "top": 3,
+        "strength": 0.85
+      },
+      "original": {
+        "bytes": 2185584,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "4f82bf7ee5fc4f1adce498ad9cfaea5fb1464a87286af03386d8e735cc4a9f3c"
+      },
+      "pixel": {
+        "bytes": 5113,
+        "width": 106,
+        "height": 80,
+        "sha256": "e8396ddc056b083e54e82d4b88cd7de4c1b0452ac213d8fb3159e536b6d0ad93"
+      },
+      "preview": "basics.png",
+      "position": 3,
+      "priorBytes": 2985,
+      "description": "敵単体に[V:A100|自身のA]アタック。"
+    },
+    {
+      "id": "universal_basic_defense",
+      "key": "universal_basic_defense__enhancer_lyra",
+      "file": "universal_basic_defense__enhancer_lyra.png",
+      "name": "防御の基本",
+      "code": "UXDCS01",
+      "decision": "figure",
+      "hero": "enhancer_lyra",
+      "actor": null,
+      "actorName": "リラ",
+      "full": false,
+      "composition": "薄明の水庭で目を閉じ、両手で包んだ和音が丸い障壁になる。",
+      "sampling": {
+        "width": 88,
+        "left": 9,
+        "top": 3,
+        "strength": 0.84
+      },
+      "original": {
+        "bytes": 2428289,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "2132892692deda3e60bbc77e6a8e2927b67f1268454ef161b4149e0b1e0aafda"
+      },
+      "pixel": {
+        "bytes": 5454,
+        "width": 106,
+        "height": 80,
+        "sha256": "77058082772147554702b8f2cef7318c87795da8ffa6ebb235c6c9718db0fae1"
+      },
+      "preview": "basics.png",
+      "position": 6,
+      "priorBytes": 3579,
+      "description": "自身に[V:D100|自身のD]ブロック。"
+    },
+    {
+      "id": "universal_basic_defense",
+      "key": "universal_basic_defense__guardian_mireille",
+      "file": "universal_basic_defense__guardian_mireille.png",
+      "name": "防御の基本",
+      "code": "UXDCS01",
+      "decision": "figure",
+      "hero": "guardian_mireille",
+      "actor": null,
+      "actorName": "ミレイユ",
+      "full": false,
+      "composition": "夕闇の城門で身をかがめ、白い鳥の盾で光を受ける。",
+      "sampling": {
+        "width": 91,
+        "left": 6,
+        "top": 5,
+        "strength": 0.82
+      },
+      "original": {
+        "bytes": 2401867,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "9a2831897f75c02bca6cb4e0bd569912fb1443e82012463f03523a51b60618e1"
+      },
+      "pixel": {
+        "bytes": 5208,
+        "width": 106,
+        "height": 80,
+        "sha256": "eabb6944f5bddd8fc4a0641ed67b09fccdf25f1dc5e6c1a0a82a9cf37d1259e2"
+      },
+      "preview": "basics.png",
+      "position": 2,
+      "priorBytes": 3649,
+      "description": "自身に[V:D100|自身のD]ブロック。"
+    },
+    {
+      "id": "universal_basic_defense",
+      "key": "universal_basic_defense__tactician_yuno",
+      "file": "universal_basic_defense__tactician_yuno.png",
+      "name": "防御の基本",
+      "code": "UXDCS01",
+      "decision": "figure",
+      "hero": "tactician_yuno",
+      "actor": null,
+      "actorName": "ユノ",
+      "full": false,
+      "composition": "霧の野営地で身を引き、指の間から展開した緑の格子で軌道をそらす。",
+      "sampling": {
+        "width": 95,
+        "left": 6,
+        "top": 6,
+        "strength": 0.81
+      },
+      "original": {
+        "bytes": 2142752,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "ef85751d0386dd91d4f99d45ac0a1864bd29fb129f6777e1039fea6a0d9b5069"
+      },
+      "pixel": {
+        "bytes": 4768,
+        "width": 106,
+        "height": 80,
+        "sha256": "305d2dbd50611243f953cf0b2b0ab3bfa8c2b34f3b9d37002c9c734e4d9c0047"
+      },
+      "preview": "basics.png",
+      "position": 4,
+      "priorBytes": 3994,
+      "description": "自身に[V:D100|自身のD]ブロック。"
+    },
+    {
+      "id": "universal_common_hold_ground",
+      "key": "universal_common_hold_ground",
+      "file": "universal_common_hold_ground.png",
+      "name": "踏ん張り",
+      "code": "UXWCS04",
+      "decision": "ambiguous",
+      "hero": "monster",
+      "actor": null,
+      "actorName": null,
+      "full": false,
+      "composition": "無名の旅人の革靴を手前に据え、ひび割れる地面と姿勢で重心を伝える。",
+      "sampling": {
+        "width": 84,
+        "left": 11,
+        "top": 2,
+        "strength": 0.87
+      },
+      "original": {
+        "bytes": 2195892,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "9ecf80c6eb8056f2ed66a26f41ebe50d056437629aa3e68f1304336b3da66b2e"
+      },
+      "pixel": {
+        "bytes": 4900,
+        "width": 106,
+        "height": 80,
+        "sha256": "92df17a2f150bf2a3593e5fe7c48be5ba3bc7465d7863d26be9cd5f4f293086a"
+      },
+      "preview": "details.png",
+      "position": 7,
+      "priorBytes": 5558,
+      "description": "自身に[V:D200|自身のD×2]ブロック。"
+    },
+    {
+      "id": "universal_common_precise_strike",
+      "key": "universal_common_precise_strike",
+      "file": "universal_common_precise_strike.png",
+      "name": "気合い打ち",
+      "code": "UXWCA02",
+      "decision": "ambiguous",
+      "hero": "monster",
+      "actor": null,
+      "actorName": null,
+      "full": false,
+      "composition": "訓練場の的へ拳を走らせる一瞬を横から捉え、金色の爆発で気合いを示す。",
+      "sampling": {
+        "width": 85,
+        "left": 14,
+        "top": 5,
+        "strength": 0.82
+      },
+      "original": {
+        "bytes": 2154017,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "1816bf8d8d97fcd8685cdba243c72b8de030e099253e7febe9c0e35327991cc3"
+      },
+      "pixel": {
+        "bytes": 5015,
+        "width": 106,
+        "height": 80,
+        "sha256": "72938b588a933064d08fce78b654f7985a2522ad1e2c42ae225a3948f3cd9907"
+      },
+      "preview": "details.png",
+      "position": 8,
+      "priorBytes": 4410,
+      "description": "敵単体に[N:3]アタック。\n自身に[S:vigor][N:1]を付与。"
+    },
+    {
+      "id": "striker_cain_legend_final_guillotine",
+      "key": "striker_cain_legend_final_guillotine",
+      "file": "striker_cain_legend_final_guillotine.png",
+      "name": "終焉の断頭台",
+      "code": "SXVLA04",
+      "decision": "figure",
+      "hero": "striker_cain",
+      "actor": null,
+      "actorName": "カイン",
+      "full": true,
+      "composition": "崩れる黒札と鎖の中で鎌を掲げ、赤い日食と縦の落光を重ねる。",
+      "sampling": {
+        "width": 105,
+        "left": 3,
+        "top": -16,
+        "strength": 0.78
+      },
+      "original": {
+        "bytes": 1998283,
+        "width": 1060,
+        "height": 1484,
+        "sha256": "b8bffe808b129709626fc818198cd3e038dc4f14a0ea3732226e1ecc86e00d06"
+      },
+      "pixel": {
+        "bytes": 8381,
+        "width": 112,
+        "height": 157,
+        "sha256": "3f7101f2749db7227051937cec79b00fbc0c63e2ca74345305aedaba0769bffc"
+      },
+      "preview": "cain.png",
+      "position": 7,
+      "priorBytes": 8049,
+      "description": "[K:finisher]/[K:exhaust]\n自身に[S:execution][N:2]を付与。\n手札を全て除外。\n敵単体に[V:X|除外の数×2]アタック。"
+    },
+    {
+      "id": "striker_sera_legend_crimson_heaven",
+      "key": "striker_sera_legend_crimson_heaven",
+      "file": "striker_sera_legend_crimson_heaven.png",
+      "name": "緋天一閃",
+      "code": "SXVLA02",
+      "decision": "figure",
+      "hero": "default",
+      "actor": null,
+      "actorName": "セラ",
+      "full": true,
+      "composition": "紅月を斜めに断つ白熱の刀線。跳躍するセラの後ろから赤い残光が谷底まで流れる。",
+      "sampling": {
+        "width": 111,
+        "left": 1,
+        "top": 5,
+        "strength": 0.72
+      },
+      "original": {
+        "bytes": 2327980,
+        "width": 1060,
+        "height": 1484,
+        "sha256": "4581a70433708a6f38c1d89e954abf51610e11f92ee44655ab738ff988c0f2f6"
+      },
+      "pixel": {
+        "bytes": 10319,
+        "width": 112,
+        "height": 157,
+        "sha256": "dcacb3a737f38431b72018478b30f9101ac9675456aec0a0700bbdf1d4aa26e5"
+      },
+      "preview": "sera.png",
+      "position": 4,
+      "priorBytes": 7683,
+      "description": "[K:finisher]\n敵単体に[N:20]アタック。\n自身に[S:afterimage][N:1]を付与。"
+    },
+    {
+      "id": "striker_shion_legend_two_heavens",
+      "key": "striker_shion_legend_two_heavens",
+      "file": "striker_shion_legend_two_heavens.png",
+      "name": "双龍天翔",
+      "code": "SXVLA03",
+      "decision": "figure",
+      "hero": "striker_shion",
+      "actor": null,
+      "actorName": "シオン",
+      "full": true,
+      "composition": "群青の雷雲を跳び上がる拳士を、炎龍と水龍の二重螺旋で包む。",
+      "sampling": {
+        "width": 97,
+        "left": 7,
+        "top": -1,
+        "strength": 0.8
+      },
+      "original": {
+        "bytes": 2498335,
+        "width": 1060,
+        "height": 1484,
+        "sha256": "367d7d2aa77c5ce6cf4b55a339e4f726c62720ac3fa751da30f1ce1b72a6d313"
+      },
+      "pixel": {
+        "bytes": 9831,
+        "width": 112,
+        "height": 157,
+        "sha256": "44915443461e89e79f1ca41a869d2869906e3f9b0057a128496839da36aa0693"
+      },
+      "preview": "shion.png",
+      "position": 7,
+      "priorBytes": 9558,
+      "description": "[K:finisher]\n位相を[P:motion]にする。\n敵単体に[N:22]アタック。\n自身に[S:barrier][N:1]を付与。"
+    },
+    {
+      "id": "enemy_act2_boss_charge",
+      "key": "enemy_act2_boss_charge",
+      "file": "enemy_act2_boss_charge.png",
+      "name": "突撃",
+      "code": "M2BXA01",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "act2_boss",
+      "actorName": "機兵隊長",
+      "full": false,
+      "composition": "凍った橋を低く滑空し、氷の衝撃を広げる。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2660647,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "51539318fea2444fb35af6c8d1252e5b601a618322e5afa0901bae6fd012bf4b"
+      },
+      "pixel": {
+        "bytes": 5621,
+        "width": 106,
+        "height": 80,
+        "sha256": "3dbe4e8f8c3f9603dd8fa4da1b9339ca9157bb0fa1a52e0850f6f0b4b2232498"
+      },
+      "preview": "enemies-1.png",
+      "position": 1,
+      "priorBytes": 0,
+      "description": "敵全体に[N:22]アタック。"
+    },
+    {
+      "id": "enemy_act2_boss_fortify",
+      "key": "enemy_act2_boss_fortify",
+      "file": "enemy_act2_boss_fortify.png",
+      "name": "要塞化",
+      "code": "M2BXS01",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "act2_boss",
+      "actorName": "機兵隊長",
+      "full": false,
+      "composition": "翼を畳んで氷壁に変える。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2397709,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "2140482978bad4499fce9650539cd804c8e44606bfa12c3ecbe01eb1432adb41"
+      },
+      "pixel": {
+        "bytes": 5963,
+        "width": 106,
+        "height": 80,
+        "sha256": "7dc554399f091d17cbf48548ea03a26c0b5bba9450c0afa03afdeb3510e594b4"
+      },
+      "preview": "enemies-1.png",
+      "position": 2,
+      "priorBytes": 0,
+      "description": "自身に[N:20]ブロック。"
+    },
+    {
+      "id": "enemy_act2_boss_volley",
+      "key": "enemy_act2_boss_volley",
+      "file": "enemy_act2_boss_volley.png",
+      "name": "一斉射撃",
+      "code": "M2BXA02",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "act2_boss",
+      "actorName": "機兵隊長",
+      "full": false,
+      "composition": "杖をかざし氷晶を三方向へ放つ。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2221997,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "0d318893bf6b89647e5a317d88e54e8d47279aa5ccad2c629a322cc264f85816"
+      },
+      "pixel": {
+        "bytes": 5389,
+        "width": 106,
+        "height": 80,
+        "sha256": "2d9223755d49ef934cfe2d18434a80159301b83fb4be5dae51823f23d502f59c"
+      },
+      "preview": "enemies-1.png",
+      "position": 3,
+      "priorBytes": 0,
+      "description": "敵全体に[N:8]アタック×[N:3]。"
+    },
+    {
+      "id": "enemy_act2_brute_smash",
+      "key": "enemy_act2_brute_smash",
+      "file": "enemy_act2_brute_smash.png",
+      "name": "叩きつけ",
+      "code": "M2ZXA01",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "act2_brute",
+      "actorName": "剛拳",
+      "full": false,
+      "composition": "突き下ろす剛拳を俯瞰し、溶岩を跳ね上げる。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2255129,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "0ae2b16cc3f957fa67e5d07e8efcdec21bec7d45dc8cfa8bae3dbd16729eb2c6"
+      },
+      "pixel": {
+        "bytes": 5379,
+        "width": 106,
+        "height": 80,
+        "sha256": "4e58be757e69556c9f984e4cc4500567e9d4bcaa8e62b593ba91efd3f839ac66"
+      },
+      "preview": "enemies-1.png",
+      "position": 4,
+      "priorBytes": 0,
+      "description": "敵全体に[N:15]アタック。"
+    },
+    {
+      "id": "enemy_act2_elite_heavy",
+      "key": "enemy_act2_elite_heavy",
+      "file": "enemy_act2_elite_heavy.png",
+      "name": "重撃",
+      "code": "M2FXA01",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "act2_elite",
+      "actorName": "重装機兵",
+      "full": false,
+      "composition": "青い重装兵の全体重を落とす斬光。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2245978,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "50282e95b8f50cf582c5e9537909ed7e3c8906b2bf2acb31a215caba4675a5ce"
+      },
+      "pixel": {
+        "bytes": 5791,
+        "width": 106,
+        "height": 80,
+        "sha256": "edde983f0a5f8407e0bd5b3f308051b22a14a81a100f80c85d3cdd390c1b4360"
+      },
+      "preview": "enemies-1.png",
+      "position": 5,
+      "priorBytes": 0,
+      "description": "敵全体に[N:19]アタック。"
+    },
+    {
+      "id": "enemy_act2_elite_stance",
+      "key": "enemy_act2_elite_stance",
+      "file": "enemy_act2_elite_stance.png",
+      "name": "構え",
+      "code": "M2FXS01",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "act2_elite",
+      "actorName": "重装機兵",
+      "full": false,
+      "composition": "吹雪に逆らい、刃を縦に構える。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2626113,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "2a4dbca59b10e61fe746d7318dc38819c33d7e00862f60cc6f76fc9467076f4a"
+      },
+      "pixel": {
+        "bytes": 5812,
+        "width": 106,
+        "height": 80,
+        "sha256": "b44eb620579d3e9559271486f3a0ea8b81f7026edec3f8a2b57cf3faf5dc5dc3"
+      },
+      "preview": "enemies-1.png",
+      "position": 6,
+      "priorBytes": 0,
+      "description": "自身に[N:18]ブロック。"
+    },
+    {
+      "id": "enemy_act2_grunt_slash",
+      "key": "enemy_act2_grunt_slash",
+      "file": "enemy_act2_grunt_slash.png",
+      "name": "斬撃",
+      "code": "M2ZXA02",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "act2_grunt",
+      "actorName": "鋼兵",
+      "full": false,
+      "composition": "燃える炉の前を横一文字の光が抜ける。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1772416,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "817113eb339e624d0159d75541aa42baac188cb6dee7d482e7df7e35c5660d6d"
+      },
+      "pixel": {
+        "bytes": 4416,
+        "width": 106,
+        "height": 80,
+        "sha256": "24777abc821a44a8009da9c4122e328f3f0f8f770e36f07851bd4c707ab28903"
+      },
+      "preview": "enemies-1.png",
+      "position": 7,
+      "priorBytes": 0,
+      "description": "敵全体に[N:9]アタック。"
+    },
+    {
+      "id": "enemy_act3_boss_bulwark",
+      "key": "enemy_act3_boss_bulwark",
+      "file": "enemy_act3_boss_bulwark.png",
+      "name": "防壁",
+      "code": "M3BXS01",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "act3_boss",
+      "actorName": "終焉の王",
+      "full": false,
+      "composition": "王冠の周囲を紫の眼の魔法陣で囲う。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2444904,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "0ed7570c135fb8b4786892fe5efaa2a6585c85ae480d86691082b59fe426859b"
+      },
+      "pixel": {
+        "bytes": 5587,
+        "width": 106,
+        "height": 80,
+        "sha256": "43a537a08604fe6ccddd239dc5205f7dfb1b5d9f5eb91383de1f7deb36183bc3"
+      },
+      "preview": "enemies-1.png",
+      "position": 8,
+      "priorBytes": 0,
+      "description": "自身に[N:26]ブロック。"
+    },
+    {
+      "id": "enemy_act3_boss_storm",
+      "key": "enemy_act3_boss_storm",
+      "file": "enemy_act3_boss_storm.png",
+      "name": "嵐撃",
+      "code": "M3BXA01",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "act3_boss",
+      "actorName": "終焉の王",
+      "full": false,
+      "composition": "四本の雷が王の手から渦を巻く。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2357314,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "f9358feea3b9bbd4afb14f45fd6d051737b16f7666654f82c201a9104214227e"
+      },
+      "pixel": {
+        "bytes": 5329,
+        "width": 106,
+        "height": 80,
+        "sha256": "18a19004f4a6c6e79c007bd9f742c67affe048c26d450e26a5d8cba128eb5746"
+      },
+      "preview": "enemies-1.png",
+      "position": 9,
+      "priorBytes": 0,
+      "description": "敵全体に[N:12]アタック×[N:4]。"
+    },
+    {
+      "id": "enemy_act3_boss_wrath",
+      "key": "enemy_act3_boss_wrath",
+      "file": "enemy_act3_boss_wrath.png",
+      "name": "憤怒",
+      "code": "M3BXA02",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "act3_boss",
+      "actorName": "終焉の王",
+      "full": false,
+      "composition": "押し寄せる闇を王の両眼で照らす。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2293036,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "0911fb3df2b2c9f4bbd76dcb43f751f0a82c031f39e0c0929b9fa5dd7b08c2e6"
+      },
+      "pixel": {
+        "bytes": 5214,
+        "width": 106,
+        "height": 80,
+        "sha256": "bf077666a88a2cba6b77b54b48a33b164fba117b21e3b3f54b41f2f53aa821a0"
+      },
+      "preview": "enemies-1.png",
+      "position": 10,
+      "priorBytes": 0,
+      "description": "敵全体に[N:30]アタック。"
+    },
+    {
+      "id": "enemy_act3_brute_crush",
+      "key": "enemy_act3_brute_crush",
+      "file": "enemy_act3_brute_crush.png",
+      "name": "粉砕",
+      "code": "M3ZXA01",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "act3_brute",
+      "actorName": "闇鎧騎士",
+      "full": false,
+      "composition": "鉄鎚の衝撃から赤い亀裂と呪いが走る。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2251886,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "be1c2936322a4de77ab48d94ec7deec34775d5f9e1db9c697e38d07bf883fcea"
+      },
+      "pixel": {
+        "bytes": 4998,
+        "width": 106,
+        "height": 80,
+        "sha256": "0461f805ec381050345c1c71e206125676e029540ef7709d9c161ba6fd46cab9"
+      },
+      "preview": "enemies-2.png",
+      "position": 1,
+      "priorBytes": 0,
+      "description": "敵全体に[N:21]アタック。\n[C:curse_ache]を敵の捨札に[N:1]枚加える。"
+    },
+    {
+      "id": "enemy_act3_elite_execute",
+      "key": "enemy_act3_elite_execute",
+      "file": "enemy_act3_elite_execute.png",
+      "name": "処刑",
+      "code": "M3FXA01",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "act3_elite",
+      "actorName": "深淵の執行者",
+      "full": false,
+      "composition": "闇翼の執行者と落ちる紫の光。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2161339,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "de6cd515f13901dd32a3064bd4396d147658eb9117cb6c6e5b9c243a31ae10aa"
+      },
+      "pixel": {
+        "bytes": 4851,
+        "width": 106,
+        "height": 80,
+        "sha256": "89d60d9d986b524b1dcd1278faeb4cf1b96dde0a207cd0604a1fee59db9e1f62"
+      },
+      "preview": "enemies-2.png",
+      "position": 2,
+      "priorBytes": 0,
+      "description": "敵全体に[N:27]アタック。"
+    },
+    {
+      "id": "enemy_act3_elite_rampart",
+      "key": "enemy_act3_elite_rampart",
+      "file": "enemy_act3_elite_rampart.png",
+      "name": "城壁",
+      "code": "M3FXS01",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "act3_elite",
+      "actorName": "深淵の執行者",
+      "full": false,
+      "composition": "鎧と翼が左右から閉じて城壁になる。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2283176,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "00a4fcac31a745e1f0a337007f18c819ac8bf53e7fc190f95d186394a69b9376"
+      },
+      "pixel": {
+        "bytes": 4790,
+        "width": 106,
+        "height": 80,
+        "sha256": "4945c7ac2bd9de6ac7036785a6387742eb32abb8e19b6b93b1a5a7348d2bea60"
+      },
+      "preview": "enemies-2.png",
+      "position": 3,
+      "priorBytes": 0,
+      "description": "自身に[N:22]ブロック。"
+    },
+    {
+      "id": "enemy_act3_elite_verdict",
+      "key": "enemy_act3_elite_verdict",
+      "file": "enemy_act3_elite_verdict.png",
+      "name": "宣告",
+      "code": "M3FXS02",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "act3_elite",
+      "actorName": "深淵の執行者",
+      "full": false,
+      "composition": "二枚の光る割れた鏡を翼の間に浮かべる。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2329646,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "433febea55ab6f15397d2a042b5e66c6ae3e2e0cb04a32163f30eb0d2ca78a7d"
+      },
+      "pixel": {
+        "bytes": 5076,
+        "width": 106,
+        "height": 80,
+        "sha256": "82ded4dfd02b3b2b02e5704ee52d2a97d9e7e10cb7446e0efb412c29c4c1a868"
+      },
+      "preview": "enemies-2.png",
+      "position": 4,
+      "priorBytes": 0,
+      "description": "[C:curse_regret]を敵の山札に[N:2]枚加える。"
+    },
+    {
+      "id": "enemy_act3_grunt_pierce",
+      "key": "enemy_act3_grunt_pierce",
+      "file": "enemy_act3_grunt_pierce.png",
+      "name": "刺突",
+      "code": "M3ZXA02",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "act3_grunt",
+      "actorName": "闇兵",
+      "full": false,
+      "composition": "盾越しに紫の切っ先を突き出す。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1842948,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "6669f522c4e41d15b4d8b004cec3a522c92bd1cc4b40d319c7e0a0817e5eb8f1"
+      },
+      "pixel": {
+        "bytes": 4703,
+        "width": 106,
+        "height": 80,
+        "sha256": "660d34c7bc5f1183548b0f590e0a99a36148d3b17cdb7bc2719cf309d906fc4e"
+      },
+      "preview": "enemies-2.png",
+      "position": 5,
+      "priorBytes": 0,
+      "description": "敵全体に[N:13]アタック。"
+    },
+    {
+      "id": "enemy_bandit_backstab",
+      "key": "enemy_bandit_backstab",
+      "file": "enemy_bandit_backstab.png",
+      "name": "背刺し",
+      "code": "M1ZXA01",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "bandit",
+      "actorName": "バンディット",
+      "full": false,
+      "composition": "赤い布を翻して影から跳び出す。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1817388,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "a9089ab7161fdd53d4408cd1876355956ce7fca48ae6da0817abb9b83969a805"
+      },
+      "pixel": {
+        "bytes": 4359,
+        "width": 106,
+        "height": 80,
+        "sha256": "a5fc3751f3d9189b0e253f5012c7b9195f293f1cda6089a00c2a8a9695aa7893"
+      },
+      "preview": "enemies-2.png",
+      "position": 6,
+      "priorBytes": 0,
+      "description": "敵全体に[N:12]アタック。"
+    },
+    {
+      "id": "enemy_bandit_pickpocket",
+      "key": "enemy_bandit_pickpocket",
+      "file": "enemy_bandit_pickpocket.png",
+      "name": "すり取り",
+      "code": "M1ZXS13",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "bandit",
+      "actorName": "バンディット",
+      "full": false,
+      "composition": "指先で金貨を弾き、紫の鎖で包む。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2109185,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "1a12b3a64cda16151d7614fe6df77c84f9e492e49419838bae3a1363118c1781"
+      },
+      "pixel": {
+        "bytes": 5124,
+        "width": 106,
+        "height": 80,
+        "sha256": "69e062e65362b890e154f2ef15e6232e8aea061229146fac115fbac1bd8d73a1"
+      },
+      "preview": "enemies-2.png",
+      "position": 7,
+      "priorBytes": 0,
+      "description": "[C:curse_avarice]を敵の山札に[N:1]枚加える。"
+    },
+    {
+      "id": "enemy_big_slime_bounce",
+      "key": "enemy_big_slime_bounce",
+      "file": "enemy_big_slime_bounce.png",
+      "name": "跳ね回り",
+      "code": "M1ZXA02",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "slime_big",
+      "actorName": "ビッグ・スライム",
+      "full": false,
+      "composition": "弾む水色の体と波紋を水面すれすれから捉える。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1953568,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "8306f5118c89e3935b13dd8262da75dee3c5da4433504d17d471b1b34044721e"
+      },
+      "pixel": {
+        "bytes": 4650,
+        "width": 106,
+        "height": 80,
+        "sha256": "d1dfb3be7752d94050ed95bc285ceb424a22ccb118e06d5d5969a04b83147236"
+      },
+      "preview": "enemies-2.png",
+      "position": 8,
+      "priorBytes": 0,
+      "description": "敵全体に[N:5]アタック。\n自身に[N:5]ブロック。"
+    },
+    {
+      "id": "enemy_blue_orc_war_cry",
+      "key": "enemy_blue_orc_war_cry",
+      "file": "enemy_blue_orc_war_cry.png",
+      "name": "雄叫び",
+      "code": "M1ZXS01",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "orc_blue",
+      "actorName": "ブルー・オーク",
+      "full": false,
+      "composition": "胸を張った咆哮に合わせて赤金の波が広がる。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2168560,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "5768edb75227b7dbed913ef6e8a50b6125da641361a2d263d4da85a7831d67d8"
+      },
+      "pixel": {
+        "bytes": 5140,
+        "width": 106,
+        "height": 80,
+        "sha256": "3d5c478417cd301723995d071423154019b842d5237812901b6d4bcadd558445"
+      },
+      "preview": "enemies-2.png",
+      "position": 9,
+      "priorBytes": 0,
+      "description": "自身に[S:strength][N:1]を付与。"
+    },
+    {
+      "id": "enemy_cave_bat_a_screech",
+      "key": "enemy_cave_bat_a_screech",
+      "file": "enemy_cave_bat_a_screech.png",
+      "name": "金切り声",
+      "code": "M1ZXS02",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "cave_bat_a",
+      "actorName": "ケーブ・バット A",
+      "full": false,
+      "composition": "翼から広がる金切り声を渦にする。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1995366,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "b453f7049b709f84d2c0eb84923fbd7e46886e1c9341c1674b95467c7ed616be"
+      },
+      "pixel": {
+        "bytes": 4670,
+        "width": 106,
+        "height": 80,
+        "sha256": "68538e04ac2822b414de183f75f2b4016d0f1bc36bed7c6f64c46506e83e4d09"
+      },
+      "preview": "enemies-2.png",
+      "position": 10,
+      "priorBytes": 0,
+      "description": "敵全体に[S:weak][N:1]を付与。\n[C:curse_vertigo]を敵の捨札に[N:1]枚加える。"
+    },
+    {
+      "id": "enemy_cave_bat_b_dive",
+      "key": "enemy_cave_bat_b_dive",
+      "file": "enemy_cave_bat_b_dive.png",
+      "name": "急降下",
+      "code": "M1ZXA03",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "cave_bat_b",
+      "actorName": "ケーブ・バット B",
+      "full": false,
+      "composition": "翼を畳んで紫の流星のように降下する。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1771662,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "558916b2d6b9900ee702a312adc90c886a98c1a9b8345a538b7f7f344056fdd2"
+      },
+      "pixel": {
+        "bytes": 4154,
+        "width": 106,
+        "height": 80,
+        "sha256": "46c34b3d0ebf284472b9ad55189d8da8b096de2b935bc860b5bb7df3b12a8120"
+      },
+      "preview": "enemies-2.png",
+      "position": 11,
+      "priorBytes": 0,
+      "description": "敵全体に[N:6]アタック。"
+    },
+    {
+      "id": "enemy_common_attack",
+      "key": "enemy_common_attack",
+      "file": "enemy_common_attack.png",
+      "name": "通常攻撃",
+      "code": "MXWXA01",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "act2_grunt",
+      "actorName": "鋼兵",
+      "full": false,
+      "composition": "鋼兵の一歩と短い白の一閃。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2172363,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "fb02b3e08711d58b3b122ade4387555dbee6cf82483836f4c21e071e0a079d1a"
+      },
+      "pixel": {
+        "bytes": 5365,
+        "width": 106,
+        "height": 80,
+        "sha256": "dd1f3b52fbf129c8de1f1a11651a3569c1404e74380cbeb822d932569d01ef29"
+      },
+      "preview": "owners.png",
+      "position": 1,
+      "priorBytes": 0,
+      "description": "敵全体に[V:A100|自身のA]アタック。"
+    },
+    {
+      "id": "enemy_common_defend",
+      "key": "enemy_common_defend",
+      "file": "enemy_common_defend.png",
+      "name": "通常防御",
+      "code": "MXWXS02",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "guardian_golem",
+      "actorName": "ガーディアン・ゴーレム",
+      "full": false,
+      "composition": "苔の腕を盾にする。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2331551,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "1a2ad2c099f9ec184faff5e1dd1386364eb8f37e74a72c6d2d693f3c0ebdc7b2"
+      },
+      "pixel": {
+        "bytes": 5515,
+        "width": 106,
+        "height": 80,
+        "sha256": "ccea54b1c6d71266a3ee35a2fb08da16a68292cf8f74651d8fda3f56520fcef6"
+      },
+      "preview": "owners.png",
+      "position": 2,
+      "priorBytes": 0,
+      "description": "自身に[V:D100|自身のD]ブロック。"
+    },
+    {
+      "id": "enemy_common_double_attack",
+      "key": "enemy_common_double_attack",
+      "file": "enemy_common_double_attack.png",
+      "name": "連続攻撃",
+      "code": "MXWXA02",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "goblin_a",
+      "actorName": "ゴブリン A",
+      "full": false,
+      "composition": "赤い布をなびかせ二本の軌跡で飛び込む。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1896483,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "6ffc3c48176bb1b9d20b9f4cad4f59daabb0f484e7b6ca97f3cda03c273c5cc9"
+      },
+      "pixel": {
+        "bytes": 4556,
+        "width": 106,
+        "height": 80,
+        "sha256": "b04b8292dac89b9511679f6a429016fa4f6aa331074a01334aefb79125a7f0d1"
+      },
+      "preview": "owners.png",
+      "position": 3,
+      "priorBytes": 0,
+      "description": "敵全体に[V:A60|自身のA×0.6]アタック×[N:2]。"
+    },
+    {
+      "id": "enemy_common_heavy_attack",
+      "key": "enemy_common_heavy_attack",
+      "file": "enemy_common_heavy_attack.png",
+      "name": "強攻撃",
+      "code": "MXWXA03",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "dragon_sleep",
+      "actorName": "眠れる竜",
+      "full": false,
+      "composition": "氷竜が洞窟に叩きつける前脚と氷片。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2472701,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "225af07677b70fb6a8f99003775b52ecf13f6a31e74214f16f763419bad80c66"
+      },
+      "pixel": {
+        "bytes": 5340,
+        "width": 106,
+        "height": 80,
+        "sha256": "73f097b0003435f50f76f2d1d17a340cde6661bf4127809f11ee8eae44874b7e"
+      },
+      "preview": "owners.png",
+      "position": 4,
+      "priorBytes": 0,
+      "description": "敵全体に[V:A150|自身のA×1.5]アタック。"
+    },
+    {
+      "id": "enemy_common_heavy_defend",
+      "key": "enemy_common_heavy_defend",
+      "file": "enemy_common_heavy_defend.png",
+      "name": "強防御",
+      "code": "MXWXS03",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "slime_king",
+      "actorName": "キング・スライム",
+      "full": false,
+      "composition": "厚い体を覆う半球の障壁。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2160339,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "98a45def9e4e9317290358c0c39a12ff7e26e9726b8c4adbc816ed40bf1b67e4"
+      },
+      "pixel": {
+        "bytes": 4804,
+        "width": 106,
+        "height": 80,
+        "sha256": "9d8565f8d6209cb72fd638e08fc9b74c6138a5e65366f25f223d7f690a6f7e29"
+      },
+      "preview": "owners.png",
+      "position": 5,
+      "priorBytes": 0,
+      "description": "自身に[V:D150|自身のD×1.5]ブロック。"
+    },
+    {
+      "id": "enemy_common_prepare",
+      "key": "enemy_common_prepare",
+      "file": "enemy_common_prepare.png",
+      "name": "臨戦態勢",
+      "code": "MXWXS01",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "wolf_dire",
+      "actorName": "ダイア・ウルフ",
+      "full": false,
+      "composition": "森の裂け目を駆け出す狼と二片の光。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2093779,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "57661e70a134db35acf1f2ff12e41421d91127ba18677a1c5e53faf87ed4ac7e"
+      },
+      "pixel": {
+        "bytes": 5128,
+        "width": 106,
+        "height": 80,
+        "sha256": "65d7c94696f52b8166e1573cd498f8f815c918b0c8347f761a16521556350251"
+      },
+      "preview": "owners.png",
+      "position": 6,
+      "priorBytes": 0,
+      "description": "ターン中1度だけ使用可能(0/1)。\n[N:2]枚引く。"
+    },
+    {
+      "id": "enemy_common_strengthen",
+      "key": "enemy_common_strengthen",
+      "file": "enemy_common_strengthen.png",
+      "name": "攻勢強化",
+      "code": "MXWXS04",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "ogre",
+      "actorName": "オーガ",
+      "full": false,
+      "composition": "棍棒を背に吠え、攻勢の赤を肩に宿す。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2061894,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "d51763dcccde0d3b70922e2630b0e972ceef458b66e3c97f40d6f3ed844a6e25"
+      },
+      "pixel": {
+        "bytes": 4742,
+        "width": 106,
+        "height": 80,
+        "sha256": "35d38de5880b800063544cdbeceba2cd1e1b9cb477d780b24b98570478aa9a5e"
+      },
+      "preview": "owners.png",
+      "position": 7,
+      "priorBytes": 0,
+      "description": "自身に[S:strength][N:1]を付与。"
+    },
+    {
+      "id": "enemy_common_weaken",
+      "key": "enemy_common_weaken",
+      "file": "enemy_common_weaken.png",
+      "name": "萎縮付与",
+      "code": "MXWXS05",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "six_ghost",
+      "actorName": "シックスゴースト",
+      "full": false,
+      "composition": "吹きつける六つの吐息が紫に沈む。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2262853,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "ccd719e6a1a71ed4b6d44bc241997021ed4e0b554ced749233e1bb3212cec5c7"
+      },
+      "pixel": {
+        "bytes": 5344,
+        "width": 106,
+        "height": 80,
+        "sha256": "ab8dcc970dca23c45a25c03d2991df9dab69814cbd41a69a6b88ea75e9b1681c"
+      },
+      "preview": "owners.png",
+      "position": 8,
+      "priorBytes": 0,
+      "description": "敵全体に[S:weak][N:1]を付与。"
+    },
+    {
+      "id": "enemy_dark_cultist_dark_strike",
+      "key": "enemy_dark_cultist_dark_strike",
+      "file": "enemy_dark_cultist_dark_strike.png",
+      "name": "闇の一撃",
+      "code": "M1ZXA04",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "cultist_dark",
+      "actorName": "ダーク・カルティスト",
+      "full": false,
+      "composition": "掌から放つ闇の衝撃。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1908691,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "8a3d315025f65a38862b9148f62a049bac153a595277acb75084839daf5a4e30"
+      },
+      "pixel": {
+        "bytes": 4928,
+        "width": 106,
+        "height": 80,
+        "sha256": "a4a3d942a05224c54af743ad47a24cf0912fb8e3a1b0e3dc71549e1340aecc80"
+      },
+      "preview": "enemies-3.png",
+      "position": 1,
+      "priorBytes": 0,
+      "description": "敵全体に[N:6]アタック。"
+    },
+    {
+      "id": "enemy_dark_cultist_incantation",
+      "key": "enemy_dark_cultist_incantation",
+      "file": "enemy_dark_cultist_incantation.png",
+      "name": "詠唱",
+      "code": "M1ZXS03",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "cultist_dark",
+      "actorName": "ダーク・カルティスト",
+      "full": false,
+      "composition": "朱の眼を掲げ、三連の光輪で詠唱。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1662153,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "2ecd510d5423f598b2b00f0f81d59b487044f3e47b6180cad10688c502bba643"
+      },
+      "pixel": {
+        "bytes": 4172,
+        "width": 106,
+        "height": 80,
+        "sha256": "c4e97cab286656809270601f0b242481697ee09b47ef4d389585405f0f8ec7e8"
+      },
+      "preview": "enemies-3.png",
+      "position": 2,
+      "priorBytes": 0,
+      "description": "自身に[S:strength][N:3]を付与。"
+    },
+    {
+      "id": "enemy_dire_wolf_howl",
+      "key": "enemy_dire_wolf_howl",
+      "file": "enemy_dire_wolf_howl.png",
+      "name": "遠吠え",
+      "code": "M1ZXS04",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "wolf_dire",
+      "actorName": "ダイア・ウルフ",
+      "full": false,
+      "composition": "月を仰いだ遠吠えから紫の目が現れる。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2014830,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "62c409aa43c6526acfce6fa8d23ae187fdf5f62aa59d65d913cc2da54863068b"
+      },
+      "pixel": {
+        "bytes": 4446,
+        "width": 106,
+        "height": 80,
+        "sha256": "ed9b6d0127cf2be81720a536c8982e17f3ea2bdf10703fe5f873d2abf2d9500e"
+      },
+      "preview": "enemies-3.png",
+      "position": 3,
+      "priorBytes": 0,
+      "description": "自身に[S:strength][N:2]を付与。\n[C:curse_dread]を敵の捨札に[N:1]枚加える。"
+    },
+    {
+      "id": "enemy_goblin_a_taunt",
+      "key": "enemy_goblin_a_taunt",
+      "file": "enemy_goblin_a_taunt.png",
+      "name": "挑発",
+      "code": "M1ZXS05",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "goblin_a",
+      "actorName": "ゴブリン A",
+      "full": false,
+      "composition": "挑発する顔をレンズ近くに。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1995798,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "6a31d12f2a0d225ae590dd10b644bb5f5b4915e833726d1737c74aafe9d35448"
+      },
+      "pixel": {
+        "bytes": 4400,
+        "width": 106,
+        "height": 80,
+        "sha256": "73fbb3e6c207ba02aba0161d15a89dea8ac8eaa05296dbf75f61961cdb3492cb"
+      },
+      "preview": "enemies-3.png",
+      "position": 4,
+      "priorBytes": 0,
+      "description": "敵全体に[S:weak][N:1]を付与。"
+    },
+    {
+      "id": "enemy_goblin_b_hide",
+      "key": "enemy_goblin_b_hide",
+      "file": "enemy_goblin_b_hide.png",
+      "name": "隠れる",
+      "code": "M1ZXS06",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "goblin_b",
+      "actorName": "ゴブリン B",
+      "full": false,
+      "composition": "倒木越しに目だけをのぞかせる。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1887241,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "39616ceba5e83c6a1df0d5d436297511f78a0c48451b67693162d82e67c1fad3"
+      },
+      "pixel": {
+        "bytes": 4417,
+        "width": 106,
+        "height": 80,
+        "sha256": "9ba6d131f65e83e6a8689db4545180118cb670388e67fbc93dd805831e78eab4"
+      },
+      "preview": "enemies-3.png",
+      "position": 5,
+      "priorBytes": 0,
+      "description": "自身に[N:6]ブロック。"
+    },
+    {
+      "id": "enemy_goblin_c_throw_knife",
+      "key": "enemy_goblin_c_throw_knife",
+      "file": "enemy_goblin_c_throw_knife.png",
+      "name": "投げナイフ",
+      "code": "M1ZXA05",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "goblin_c",
+      "actorName": "ゴブリン C",
+      "full": false,
+      "composition": "青緑の弧が二本に分かれる。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2158917,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "f3b162eebff80dff5d1e872bce084d28b86ccaaaf0ddaf45d3d112526d093bea"
+      },
+      "pixel": {
+        "bytes": 4936,
+        "width": 106,
+        "height": 80,
+        "sha256": "0c57cf1ef96ab744da35ebd1b8d53b8ac88fbcecd97815426b4be84194c2e3ab"
+      },
+      "preview": "enemies-3.png",
+      "position": 6,
+      "priorBytes": 0,
+      "description": "敵全体に[N:3]アタック×[N:2]。"
+    },
+    {
+      "id": "enemy_guardian_golem_defensive_mode",
+      "key": "enemy_guardian_golem_defensive_mode",
+      "file": "enemy_guardian_golem_defensive_mode.png",
+      "name": "防御形態",
+      "code": "M1BXS01",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "guardian_golem",
+      "actorName": "ガーディアン・ゴーレム",
+      "full": false,
+      "composition": "石板が重なり核を隠す。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2292049,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "32de88c19d0d1b71e69c7f765b9613c2b827b29dc5f813aad5480a12962d1d6c"
+      },
+      "pixel": {
+        "bytes": 5213,
+        "width": 106,
+        "height": 80,
+        "sha256": "28dce4f4d311654e22afe2a2e3ea127f1a0707b118b12eb9ed5e3ba02d2321cc"
+      },
+      "preview": "enemies-3.png",
+      "position": 7,
+      "priorBytes": 0,
+      "description": "自身に[N:20]ブロック。"
+    },
+    {
+      "id": "enemy_guardian_golem_fierce_bash",
+      "key": "enemy_guardian_golem_fierce_bash",
+      "file": "enemy_guardian_golem_fierce_bash.png",
+      "name": "猛撃",
+      "code": "M1BXA01",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "guardian_golem",
+      "actorName": "ガーディアン・ゴーレム",
+      "full": false,
+      "composition": "巨大な岩拳を極端な遠近で。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2442341,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "80947e798dde134648f4e608c238c805a5a6a5fe19cbaa8290ea260c25ccb3db"
+      },
+      "pixel": {
+        "bytes": 5098,
+        "width": 106,
+        "height": 80,
+        "sha256": "fe22b6d5036b1210471b2d02d313c93426616c6de8319fbbcb5e32196a3d6f88"
+      },
+      "preview": "enemies-3.png",
+      "position": 8,
+      "priorBytes": 0,
+      "description": "敵全体に[N:32]アタック。"
+    },
+    {
+      "id": "enemy_guardian_golem_twin_slam",
+      "key": "enemy_guardian_golem_twin_slam",
+      "file": "enemy_guardian_golem_twin_slam.png",
+      "name": "双撃",
+      "code": "M1BXA02",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "guardian_golem",
+      "actorName": "ガーディアン・ゴーレム",
+      "full": false,
+      "composition": "左右の拳が泉に二つの水柱を立てる。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2692221,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "8485d4e95f47c02883717546cc1fa81966df11f97cfd9aace4988bb44be74783"
+      },
+      "pixel": {
+        "bytes": 5776,
+        "width": 106,
+        "height": 80,
+        "sha256": "46cb6f456e30ba512ae98cc178e93cc00e2cb781030d52129f582320788a6712"
+      },
+      "preview": "enemies-3.png",
+      "position": 9,
+      "priorBytes": 0,
+      "description": "敵全体に[N:16]アタック×[N:2]。"
+    },
+    {
+      "id": "enemy_hobgoblin_bellow",
+      "key": "enemy_hobgoblin_bellow",
+      "file": "enemy_hobgoblin_bellow.png",
+      "name": "咆哮",
+      "code": "M1FXS01",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "hobgoblin",
+      "actorName": "ホブゴブリン",
+      "full": false,
+      "composition": "赤い顔を横から捉えた咆哮。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2274775,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "6c4de6d82bf29c0ccd6eae720e339c2c1a64f8285cb56150af6ab15cd0e368cc"
+      },
+      "pixel": {
+        "bytes": 5356,
+        "width": 106,
+        "height": 80,
+        "sha256": "a505f00631a420c235f0d35cd6d6dd83901b244c558bed7418dd8c3df251d2a6"
+      },
+      "preview": "enemies-3.png",
+      "position": 10,
+      "priorBytes": 0,
+      "description": "自身に[S:strength][N:2]を付与。"
+    },
+    {
+      "id": "enemy_hobgoblin_rush",
+      "key": "enemy_hobgoblin_rush",
+      "file": "enemy_hobgoblin_rush.png",
+      "name": "突進",
+      "code": "M1FXA01",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "hobgoblin",
+      "actorName": "ホブゴブリン",
+      "full": false,
+      "composition": "風と砂を割る前傾姿勢。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2215994,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "578f5d0d6d46d6161fc6ac9fb19d02372a9cd55af965e125f98ff6db327d1803"
+      },
+      "pixel": {
+        "bytes": 4757,
+        "width": 106,
+        "height": 80,
+        "sha256": "f3c3803fd48fb94ac5e9c72fd9ec0c301aeeb6313ed4f5952555a0afb64a36e6"
+      },
+      "preview": "enemies-3.png",
+      "position": 11,
+      "priorBytes": 0,
+      "description": "敵全体に[N:14]アタック。"
+    },
+    {
+      "id": "enemy_iron_golem_a_iron_fist",
+      "key": "enemy_iron_golem_a_iron_fist",
+      "file": "enemy_iron_golem_a_iron_fist.png",
+      "name": "鉄拳",
+      "code": "M1FXA02",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "iron_golem_a",
+      "actorName": "アイアン・ゴーレム A",
+      "full": false,
+      "composition": "工房からせり出す錆色の一撃。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2129383,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "5bfe8b87b7f2aea95c0e7c710c228e008b60d35258c3c2dec45a25cc21598663"
+      },
+      "pixel": {
+        "bytes": 5367,
+        "width": 106,
+        "height": 80,
+        "sha256": "cb7f6cf965c45e14db47b3a26f1a6edcd5460b533e91a9e6d08133085ca564f4"
+      },
+      "preview": "enemies-4.png",
+      "position": 1,
+      "priorBytes": 0,
+      "description": "敵全体に[N:9]アタック。"
+    },
+    {
+      "id": "enemy_iron_golem_a_plating",
+      "key": "enemy_iron_golem_a_plating",
+      "file": "enemy_iron_golem_a_plating.png",
+      "name": "装甲",
+      "code": "M1FXS02",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "iron_golem_a",
+      "actorName": "アイアン・ゴーレム A",
+      "full": false,
+      "composition": "肩の金属板が閉じる瞬間の反射。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2128830,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "3230a58c8e4b7351d5fcb2f12b2754d2dda5591dc72a4f09e07e7da11befdb0b"
+      },
+      "pixel": {
+        "bytes": 4593,
+        "width": 106,
+        "height": 80,
+        "sha256": "d47114ebdb25c139ec79e4685570cb37de73026d1d5451c6607f11ec03e98624"
+      },
+      "preview": "enemies-4.png",
+      "position": 2,
+      "priorBytes": 0,
+      "description": "自身に[N:9]ブロック。"
+    },
+    {
+      "id": "enemy_iron_golem_b_hammer_swing",
+      "key": "enemy_iron_golem_b_hammer_swing",
+      "file": "enemy_iron_golem_b_hammer_swing.png",
+      "name": "鉄槌",
+      "code": "M1FXA03",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "iron_golem_b",
+      "actorName": "アイアン・ゴーレム B",
+      "full": false,
+      "composition": "圧し落とす両拳を低い視点で。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2178771,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "12ff69f30427494824bb244c782b62cd51e68f7077335cc068ba222573159159"
+      },
+      "pixel": {
+        "bytes": 5054,
+        "width": 106,
+        "height": 80,
+        "sha256": "c6ecd10633066015ca5d51b560977cfb534c5ee51edfb1af0d0f5a9a5b976dfe"
+      },
+      "preview": "enemies-4.png",
+      "position": 3,
+      "priorBytes": 0,
+      "description": "敵全体に[N:10]アタック。"
+    },
+    {
+      "id": "enemy_iron_golem_b_overheat",
+      "key": "enemy_iron_golem_b_overheat",
+      "file": "enemy_iron_golem_b_overheat.png",
+      "name": "過熱",
+      "code": "M1FXS03",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "iron_golem_b",
+      "actorName": "アイアン・ゴーレム B",
+      "full": false,
+      "composition": "装甲の隙間が白熱する。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2091297,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "e844430f4f6c5d213d46f87077804c49832cd478647f4f4c54d35afc222c77ec"
+      },
+      "pixel": {
+        "bytes": 5125,
+        "width": 106,
+        "height": 80,
+        "sha256": "6d716116e3c5d4ddb9c9c4c7aea211ba5b0ecf896d7551503a22a68a823c7c20"
+      },
+      "preview": "enemies-4.png",
+      "position": 4,
+      "priorBytes": 0,
+      "description": "自身に[S:strength][N:1]を付与。"
+    },
+    {
+      "id": "enemy_iron_golem_c_fortify",
+      "key": "enemy_iron_golem_c_fortify",
+      "file": "enemy_iron_golem_c_fortify.png",
+      "name": "要塞化",
+      "code": "M1FXA04",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "iron_golem_c",
+      "actorName": "アイアン・ゴーレム C",
+      "full": false,
+      "composition": "青の盾と一歩押し出す肩。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2222383,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "3d2043c98c9b2718eb9565c0e8ae61e0c4cfa8457abddb97d4531041ada55da1"
+      },
+      "pixel": {
+        "bytes": 5087,
+        "width": 106,
+        "height": 80,
+        "sha256": "8bc735ea8710f67b56b7d6ebff60caba08de86af9a15a6fd91a6debea22491ef"
+      },
+      "preview": "enemies-4.png",
+      "position": 5,
+      "priorBytes": 0,
+      "description": "敵全体に[N:4]アタック。\n自身に[N:8]ブロック。"
+    },
+    {
+      "id": "enemy_iron_golem_c_ground_pound",
+      "key": "enemy_iron_golem_c_ground_pound",
+      "file": "enemy_iron_golem_c_ground_pound.png",
+      "name": "地鳴らし",
+      "code": "M1FXA05",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "iron_golem_c",
+      "actorName": "アイアン・ゴーレム C",
+      "full": false,
+      "composition": "足元へ広がる青い衝撃波。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2658334,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "8f482aa5f087bddaa7affe7e836b3ff816f9f566beaefb94bae5e71a7e1fc80c"
+      },
+      "pixel": {
+        "bytes": 5636,
+        "width": 106,
+        "height": 80,
+        "sha256": "2a18bfc5fc172fc458d681c5d20de061e3d9209af829519440aa898e5dd9194f"
+      },
+      "preview": "enemies-4.png",
+      "position": 6,
+      "priorBytes": 0,
+      "description": "敵全体に[N:8]アタック。"
+    },
+    {
+      "id": "enemy_jaw_worm_bellow",
+      "key": "enemy_jaw_worm_bellow",
+      "file": "enemy_jaw_worm_bellow.png",
+      "name": "咆哮",
+      "code": "M1ZXS07",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "jaw_worm",
+      "actorName": "ジョウ・ワーム",
+      "full": false,
+      "composition": "環状の口と赤い音圧を同心円に。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1963003,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "7461335b2f9e455e80d236e040be2451cb66895e8bdd96730d0df507d3cab43a"
+      },
+      "pixel": {
+        "bytes": 4564,
+        "width": 106,
+        "height": 80,
+        "sha256": "91ce4c5fbad67452987f795348c3289e508cf06aec567dc99430eee2c4a34b84"
+      },
+      "preview": "enemies-4.png",
+      "position": 7,
+      "priorBytes": 0,
+      "description": "自身に[S:strength][N:4]を付与。\n自身に[N:6]ブロック。"
+    },
+    {
+      "id": "enemy_louse_red_curl",
+      "key": "enemy_louse_red_curl",
+      "file": "enemy_louse_red_curl.png",
+      "name": "丸まる",
+      "code": "M1ZXS08",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "louse_red",
+      "actorName": "レッド・ラウス",
+      "full": false,
+      "composition": "丸く収まる赤い甲殻の隙間に光。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1790435,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "a5a701ad01669a0d1861a420fbc837aea70a687f7db6410e624fd1fd3d501138"
+      },
+      "pixel": {
+        "bytes": 3846,
+        "width": 106,
+        "height": 80,
+        "sha256": "c2085b4719fcf58b0bea55c2f2c509fe0f239f822827c7c8b90d9e82f5fc7003"
+      },
+      "preview": "enemies-4.png",
+      "position": 8,
+      "priorBytes": 0,
+      "description": "自身に[N:3]ブロック。"
+    },
+    {
+      "id": "enemy_mushroom_a_spore_cloud",
+      "key": "enemy_mushroom_a_spore_cloud",
+      "file": "enemy_mushroom_a_spore_cloud.png",
+      "name": "胞子雲",
+      "code": "M1ZXS09",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "mushroom_a",
+      "actorName": "マッシュルーム A",
+      "full": false,
+      "composition": "赤い傘から眩暈を誘う黄の胞子。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1981664,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "bf6392da72b9673dbd2900e7941d68fa599b25987d338afd691fb90c37312f79"
+      },
+      "pixel": {
+        "bytes": 4833,
+        "width": 106,
+        "height": 80,
+        "sha256": "858e744c370af8df02907278edc0919ce1a2739528a84c2899cb906f3f307614"
+      },
+      "preview": "enemies-4.png",
+      "position": 9,
+      "priorBytes": 0,
+      "description": "敵全体に[S:vulnerable][N:2]を付与。"
+    },
+    {
+      "id": "enemy_mushroom_b_sporecoat",
+      "key": "enemy_mushroom_b_sporecoat",
+      "file": "enemy_mushroom_b_sporecoat.png",
+      "name": "胞子の衣",
+      "code": "M1ZXS10",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "mushroom_b",
+      "actorName": "マッシュルーム B",
+      "full": false,
+      "composition": "紫の傘と緑の胞子の繭。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2041097,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "79bea51300145ebfec01fd618c69176aa9517aa2842d7426a13e30715198e985"
+      },
+      "pixel": {
+        "bytes": 4580,
+        "width": 106,
+        "height": 80,
+        "sha256": "5af159ca4574cb8753e5f127eff4bf90fd5b77c6a111928aa075f87c6d70afcd"
+      },
+      "preview": "enemies-4.png",
+      "position": 10,
+      "priorBytes": 0,
+      "description": "自身に[N:6]ブロック。"
+    },
+    {
+      "id": "enemy_ogre_club_smash",
+      "key": "enemy_ogre_club_smash",
+      "file": "enemy_ogre_club_smash.png",
+      "name": "棍棒打ち",
+      "code": "M1ZXA06",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "ogre",
+      "actorName": "オーガ",
+      "full": false,
+      "composition": "棍棒を横に振り抜く土煙の弧。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2160313,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "5c96fdac85f9187d616ae07fc7738a52c1d089e9cb689e704312eb2762cca864"
+      },
+      "pixel": {
+        "bytes": 5234,
+        "width": 106,
+        "height": 80,
+        "sha256": "6648496476bc6b9bbcf8e3d08537e1982c616427b4d9913bb88a3fa8aca2ce60"
+      },
+      "preview": "enemies-4.png",
+      "position": 11,
+      "priorBytes": 0,
+      "description": "敵全体に[N:14]アタック。"
+    },
+    {
+      "id": "enemy_red_orc_rage",
+      "key": "enemy_red_orc_rage",
+      "file": "enemy_red_orc_rage.png",
+      "name": "激昂",
+      "code": "M1ZXS11",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "orc_red",
+      "actorName": "レッド・オーク",
+      "full": false,
+      "composition": "オークの赤い装甲を染める怒りの炎。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2128633,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "262b9eb13c95b66e29c8e49458ad87e1cdd87072f5774616eb23084310c4b445"
+      },
+      "pixel": {
+        "bytes": 5094,
+        "width": 106,
+        "height": 80,
+        "sha256": "e02a995008845178b38df530337dbb76f74873473f20196094b15c5d3f78312d"
+      },
+      "preview": "enemies-4.png",
+      "position": 12,
+      "priorBytes": 0,
+      "description": "自身に[S:strength][N:2]を付与。"
+    },
+    {
+      "id": "enemy_six_ghost_divider",
+      "key": "enemy_six_ghost_divider",
+      "file": "enemy_six_ghost_divider.png",
+      "name": "分裂",
+      "code": "M1BXA03",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "six_ghost",
+      "actorName": "シックスゴースト",
+      "full": false,
+      "composition": "青白い六つの魂を放射状に解く。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1939570,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "9dfb2030e5dd20cce6b8bab2b6637f30f5e7c65f03c681318f8e1e234615c3d4"
+      },
+      "pixel": {
+        "bytes": 4789,
+        "width": 106,
+        "height": 80,
+        "sha256": "3a5b68613e3877aa80b97c501665b6243d9b63607e2b7845bf581107942015ff"
+      },
+      "preview": "enemies-5.png",
+      "position": 1,
+      "priorBytes": 0,
+      "description": "敵全体に[N:6]アタック×[N:6]。"
+    },
+    {
+      "id": "enemy_six_ghost_embolden",
+      "key": "enemy_six_ghost_embolden",
+      "file": "enemy_six_ghost_embolden.png",
+      "name": "鼓舞",
+      "code": "M1BXS02",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "six_ghost",
+      "actorName": "シックスゴースト",
+      "full": false,
+      "composition": "螺旋に連なる六霊が火を灯す。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2358964,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "552371604f06959e7036bdae9b87fe54bc8248e42cac15edd5ea2d71baa12e64"
+      },
+      "pixel": {
+        "bytes": 5131,
+        "width": 106,
+        "height": 80,
+        "sha256": "4d46573ed540dbfbb43a62a8c5836cd7e8ee7870881856191807f75ab234148e"
+      },
+      "preview": "enemies-5.png",
+      "position": 2,
+      "priorBytes": 0,
+      "description": "自身に[S:strength][N:1]を付与。"
+    },
+    {
+      "id": "enemy_six_ghost_grudge",
+      "key": "enemy_six_ghost_grudge",
+      "file": "enemy_six_ghost_grudge.png",
+      "name": "怨嗟",
+      "code": "M1BXS05",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "six_ghost",
+      "actorName": "シックスゴースト",
+      "full": false,
+      "composition": "忘却の書を霊が包み込む。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2428821,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "561e6029f665a5f9252abc6e8226902b520514d055835c68d6158a7e90668f14"
+      },
+      "pixel": {
+        "bytes": 5325,
+        "width": 106,
+        "height": 80,
+        "sha256": "48fb033e8af11897bcc13448b6feda1a9773ca9e329393ee74876d428853909c"
+      },
+      "preview": "enemies-5.png",
+      "position": 3,
+      "priorBytes": 0,
+      "description": "[C:curse_oblivion]を敵の山札に[N:1]枚加える。"
+    },
+    {
+      "id": "enemy_six_ghost_inferno",
+      "key": "enemy_six_ghost_inferno",
+      "file": "enemy_six_ghost_inferno.png",
+      "name": "業火",
+      "code": "M1BXA04",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "six_ghost",
+      "actorName": "シックスゴースト",
+      "full": false,
+      "composition": "六つの霊火を一点から噴き上げる。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2244418,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "93bc92c4e9427eabd02ddec0b902fee7161448fe90632c6889bd3b5c79e50869"
+      },
+      "pixel": {
+        "bytes": 5031,
+        "width": 106,
+        "height": 80,
+        "sha256": "5df6262f7a7d6aa5504896f4070ab5600973cc25d2658ee8137ebd3ed65cb00e"
+      },
+      "preview": "enemies-5.png",
+      "position": 4,
+      "priorBytes": 0,
+      "description": "敵全体に[N:2]アタック×[N:6]。"
+    },
+    {
+      "id": "enemy_sleeping_dragon_fire_breath",
+      "key": "enemy_sleeping_dragon_fire_breath",
+      "file": "enemy_sleeping_dragon_fire_breath.png",
+      "name": "火炎の息",
+      "code": "M1FXA06",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "dragon_sleep",
+      "actorName": "眠れる竜",
+      "full": false,
+      "composition": "青い顎から広がる扇状の炎。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2122867,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "4d4ee6eacc6d263368726417a38ae41ea9df00cff1375fbde84ad7010a35d5f6"
+      },
+      "pixel": {
+        "bytes": 5031,
+        "width": 106,
+        "height": 80,
+        "sha256": "952ed7feac0ce6e5671059b0e84806609bdf80c3451efdc7b1db3a90a290d732"
+      },
+      "preview": "enemies-5.png",
+      "position": 5,
+      "priorBytes": 0,
+      "description": "敵全体に[N:18]アタック。"
+    },
+    {
+      "id": "enemy_sleeping_dragon_slumber",
+      "key": "enemy_sleeping_dragon_slumber",
+      "file": "enemy_sleeping_dragon_slumber.png",
+      "name": "まどろみ",
+      "code": "M1FXS04",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "dragon_sleep",
+      "actorName": "眠れる竜",
+      "full": false,
+      "composition": "眠る竜の鼻先に青い寝息が漂う。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1872019,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "df5d9adb5c1c9d95f85751035ada814db75ce9f8527f7ca7a74310cde2054916"
+      },
+      "pixel": {
+        "bytes": 4612,
+        "width": 106,
+        "height": 80,
+        "sha256": "863a1140a403a12d9350a40f694bc1bb376204b3c561ed73141594b7d4e7c70a"
+      },
+      "preview": "enemies-5.png",
+      "position": 6,
+      "priorBytes": 0,
+      "description": "自身に[S:sleep][N:5]を付与。"
+    },
+    {
+      "id": "enemy_sleeping_dragon_tail_swipe",
+      "key": "enemy_sleeping_dragon_tail_swipe",
+      "file": "enemy_sleeping_dragon_tail_swipe.png",
+      "name": "尾の一撃",
+      "code": "M1FXA07",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "dragon_sleep",
+      "actorName": "眠れる竜",
+      "full": false,
+      "composition": "肩越しに振り向き、尾を二重の弧に。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2130979,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "868df9c0860de9a89aa51cd8669a969ada03a74eb9868fef1deff41ca9689a86"
+      },
+      "pixel": {
+        "bytes": 5021,
+        "width": 106,
+        "height": 80,
+        "sha256": "4afe187db92787a1dfc2d068024dec753cbe0ea55ab3c74a20a07988e15e172a"
+      },
+      "preview": "enemies-5.png",
+      "position": 7,
+      "priorBytes": 0,
+      "description": "敵全体に[N:8]アタック×[N:2]。"
+    },
+    {
+      "id": "enemy_slime_acid_s_lick",
+      "key": "enemy_slime_acid_s_lick",
+      "file": "enemy_slime_acid_s_lick.png",
+      "name": "舐める",
+      "code": "M1ZXS12",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "slime_green_s",
+      "actorName": "アシッド・スライム",
+      "full": false,
+      "composition": "黄緑の体と伸びる舌、残る鉄球。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1950558,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "5371fa9bb9700aa35e1039bb3f82d6a148648956964383cede112173dcbbaaa6"
+      },
+      "pixel": {
+        "bytes": 4551,
+        "width": 106,
+        "height": 80,
+        "sha256": "63f4f774f1d9dbc5f7c104b433615850707d2466f88acaba26dce51c8bda7d81"
+      },
+      "preview": "enemies-5.png",
+      "position": 8,
+      "priorBytes": 0,
+      "description": "敵全体に[S:weak][N:1]を付与。\n[C:curse_burden]を敵の捨札に[N:1]枚加える。"
+    },
+    {
+      "id": "enemy_slime_king_divide",
+      "key": "enemy_slime_king_divide",
+      "file": "enemy_slime_king_divide.png",
+      "name": "分裂",
+      "code": "M1BXS03",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "slime_king",
+      "actorName": "キング・スライム",
+      "full": false,
+      "composition": "青い雫が二つに分かれる直前。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2303527,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "47c9120f3d805b94eb798779f4ffe7ad6b251147f2e4d5b7c602c5bed21790ce"
+      },
+      "pixel": {
+        "bytes": 5002,
+        "width": 106,
+        "height": 80,
+        "sha256": "5541ba043535731b0d04bd6cb8ea2adb87a2e9c96847b4a877a75666e68ef77e"
+      },
+      "preview": "enemies-5.png",
+      "position": 9,
+      "priorBytes": 0,
+      "description": "自身に[S:strength][N:1]を付与。"
+    },
+    {
+      "id": "enemy_slime_king_roar",
+      "key": "enemy_slime_king_roar",
+      "file": "enemy_slime_king_roar.png",
+      "name": "咆哮",
+      "code": "M1BXS04",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "slime_king",
+      "actorName": "キング・スライム",
+      "full": false,
+      "composition": "宝冠を押し上げる五重の光。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2182001,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "0c542d1499fe95c655bc7eb46dde9b987771f20563a1393372bfee7f4a259402"
+      },
+      "pixel": {
+        "bytes": 5071,
+        "width": 106,
+        "height": 80,
+        "sha256": "032456d2f156eb58097cfbbd5d57e48ba65edcd6b6d9ace064799ab865a2a474"
+      },
+      "preview": "enemies-5.png",
+      "position": 10,
+      "priorBytes": 0,
+      "description": "自身に[S:strength][N:5]を付与。"
+    },
+    {
+      "id": "enemy_slime_king_slam",
+      "key": "enemy_slime_king_slam",
+      "file": "enemy_slime_king_slam.png",
+      "name": "叩き潰し",
+      "code": "M1BXA05",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "slime_king",
+      "actorName": "キング・スライム",
+      "full": false,
+      "composition": "降下する巨体と放射状の水柱。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2316582,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "71c18a269a4b202479b6241940ab08f0b9cc39c96144398ededa7868277e64b3"
+      },
+      "pixel": {
+        "bytes": 4977,
+        "width": 106,
+        "height": 80,
+        "sha256": "bd2df2783c4b91d84416a6f2a3076c8ece43b2a7749d3f718c7a602b08c25412"
+      },
+      "preview": "enemies-5.png",
+      "position": 11,
+      "priorBytes": 0,
+      "description": "敵全体に[N:35]アタック。"
+    },
+    {
+      "id": "enemy_slime_spike_s_flame_tackle",
+      "key": "enemy_slime_spike_s_flame_tackle",
+      "file": "enemy_slime_spike_s_flame_tackle.png",
+      "name": "火炎体当たり",
+      "code": "M1ZXA07",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "slime_spike_s",
+      "actorName": "スパイク・スライム",
+      "full": false,
+      "composition": "深紅の棘を包む炎の彗星。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1895968,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "a390c4eaf378fc87d59d094f75837056303aaa6084e848a06eb7fb5c71cb1097"
+      },
+      "pixel": {
+        "bytes": 4658,
+        "width": 106,
+        "height": 80,
+        "sha256": "bc59c4ba639424aa01d20b16bbdc0b3eee09fd990f4c0bdc89eeafed09b6ef47"
+      },
+      "preview": "enemies-5.png",
+      "position": 12,
+      "priorBytes": 0,
+      "description": "敵全体に[N:5]アタック。"
+    },
+    {
+      "id": "starter_summon_3",
+      "key": "starter_summon_3",
+      "file": "starter_summon_3.png",
+      "name": "ウィスプ",
+      "code": "UXVCU01",
+      "decision": "ownerPreview",
+      "hero": "monster",
+      "actor": "wisp",
+      "actorName": "ウィスプ",
+      "full": false,
+      "composition": "炎の小さな顔を呼び出す金輪。",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2286460,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "563e22bceef4165e87e983d8c62a017a73c6d48dfdf9a4288ddd5aef58017908"
+      },
+      "pixel": {
+        "bytes": 5146,
+        "width": 106,
+        "height": 80,
+        "sha256": "2e3e1ec587a024b34d98c2f8132588f42d8ed4f423c921cdd3ac3a4ee5173c75"
+      },
+      "preview": "owners.png",
+      "position": 9,
+      "priorBytes": 0,
+      "description": "[K:wild]\n[U:wisp]を[K:summon]。"
+    }
+  ]
+}
