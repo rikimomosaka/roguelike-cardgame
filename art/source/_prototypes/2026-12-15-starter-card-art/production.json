@@ -1,0 +1,862 @@
+{
+  "date": "2026-12-15",
+  "status": "prototype",
+  "sourceRevision": "f186b07dd43c484c4d8727eb3599bdfcec4ff3af",
+  "generator": "OpenAI built-in image generation",
+  "target": {
+    "width": 106,
+    "height": 80,
+    "colors": 64,
+    "format": "indexed PNG, opaque"
+  },
+  "mirrored": false,
+  "decks": {
+    "striker_shion": [
+      "striker_basic_inch_strike",
+      "universal_basic_attack",
+      "universal_basic_attack",
+      "universal_basic_defense",
+      "universal_basic_defense",
+      "striker_basic_calm_form",
+      "striker_basic_motion_form",
+      "striker_basic_crushing_fist",
+      "striker_basic_crushing_fist",
+      "striker_basic_twin_palm"
+    ],
+    "striker_cain": [
+      "striker_basic_beheading",
+      "universal_basic_attack",
+      "universal_basic_attack",
+      "universal_basic_defense",
+      "universal_basic_defense",
+      "striker_basic_reaping_sweep",
+      "striker_basic_blade_of_guilt",
+      "striker_basic_blade_of_guilt",
+      "striker_basic_grudge_veil",
+      "striker_basic_deathly_stance"
+    ],
+    "tutorial_tsukasa": [
+      "universal_common_jab",
+      "universal_basic_attack",
+      "universal_common_heavy_strike",
+      "universal_basic_defense",
+      "universal_basic_defense",
+      "universal_rare_deterrence",
+      "universal_epic_breakthrough",
+      "universal_basic_attack",
+      "universal_basic_defense",
+      "universal_common_brace",
+      "universal_common_immediate_response",
+      "universal_common_jab",
+      "universal_basic_attack",
+      "universal_common_heavy_strike",
+      "universal_basic_defense",
+      "universal_common_brace"
+    ]
+  },
+  "references": {
+    "striker_shion": {
+      "version": "v1",
+      "artCommit": "d807aa3a",
+      "files": [
+        {
+          "path": "art/source/standing_hd/striker_shion.png",
+          "bytes": 385341,
+          "sha256": "386013f8b0ca45ccd0921f482fbbd16fd44e7f060a74c902f01367565b52fd9e"
+        },
+        {
+          "path": "src/Client/public/assets/actors/heroes/striker_shion/stand.png",
+          "bytes": 1928,
+          "sha256": "687d0d6e6b842912afbe61586aae4c3a8e20f6cac2d0a37826ae9ee6e8164407"
+        }
+      ]
+    },
+    "striker_cain": {
+      "version": "v1",
+      "artCommit": "d807aa3a",
+      "files": [
+        {
+          "path": "art/source/standing_hd/striker_cain.png",
+          "bytes": 657051,
+          "sha256": "09af60ecc97c4bab5c1ed599908c8ef20acc9e8a6abe0a33ac0a9ffcc96ac88f"
+        },
+        {
+          "path": "src/Client/public/assets/actors/heroes/striker_cain/stand.png",
+          "bytes": 2799,
+          "sha256": "d56a3bfc7a6b287d4e59c00e0f49ff613086bf11c017d66fc7fd42fe0529b581"
+        }
+      ]
+    },
+    "tutorial_tsukasa": {
+      "version": "v7",
+      "artCommit": "e5693d73",
+      "files": [
+        {
+          "path": "art/source/standing_hd/tsukasa_gentle.png",
+          "bytes": 447799,
+          "sha256": "e4c72efd33392e73369413243472d81519b2db2ff8b4bec07fdc844c7665c9b6"
+        },
+        {
+          "path": "src/Client/public/assets/actors/heroes/tutorial_tsukasa/stand.png",
+          "bytes": 4474,
+          "sha256": "d67b59c14e9f8fb510d667ee7896323d752dff30795c96a095c780248553c280"
+        }
+      ]
+    }
+  },
+  "cards": [
+    {
+      "hero": "striker_shion",
+      "id": "striker_basic_inch_strike",
+      "name": "寸勁",
+      "code": "S2DCA01",
+      "count": 1,
+      "cost": 0,
+      "type": "Attack",
+      "rarity": 1,
+      "pool": "Striker",
+      "desc": "[K:wild]\n敵単体に[N:2]アタック。",
+      "file": "striker_basic_inch_strike.png",
+      "frame": "striker",
+      "action": "replace",
+      "oldPublic": {
+        "file": "striker_basic_inch_strike.png",
+        "bytes": 3562,
+        "sha256": "878b3af3b38a272853a08100200952ae32fded00bb7b5056aef92502c0c8b1c5"
+      },
+      "original": {
+        "bytes": 1968580,
+        "sha256": "21dc7137dad52083750f69ee4bfdc21c3f47c3ecfc370d23a0d231c600a74094"
+      },
+      "pixel": {
+        "bytes": 4442,
+        "sha256": "4c3906a56d20e86138ef68d42a563c7961850b2aa6397f75e02467bd2023babc"
+      },
+      "sampling": {
+        "width": 93,
+        "left": 5,
+        "top": 5,
+        "strength": 0.77
+      }
+    },
+    {
+      "hero": "striker_shion",
+      "id": "universal_basic_attack",
+      "name": "攻撃の基本",
+      "code": "UXDCA01",
+      "count": 2,
+      "cost": 1,
+      "type": "Attack",
+      "rarity": 1,
+      "pool": "Universal",
+      "desc": "敵単体に[V:A100|自身のA]アタック。",
+      "file": "universal_basic_attack__striker_shion.png",
+      "frame": "striker",
+      "action": "replace",
+      "oldPublic": {
+        "file": "universal_basic_attack__striker_shion.png",
+        "bytes": 3649,
+        "sha256": "046e12cd14b3516167c87def1cf157a031526ab0cf164e0e217f7f36c78d3e1d"
+      },
+      "original": {
+        "bytes": 1970533,
+        "sha256": "b34ea2e352c6e92bb137c9267fbec2fefb07f709d9c8d9da85a7bebd557e779c"
+      },
+      "pixel": {
+        "bytes": 4152,
+        "sha256": "b2d7f2614321ef49235903c05c91aba6a2de84bcd4354faa0b571067825b2d53"
+      },
+      "sampling": {
+        "width": 90,
+        "left": 10,
+        "top": 4,
+        "strength": 0.73
+      }
+    },
+    {
+      "hero": "striker_shion",
+      "id": "universal_basic_defense",
+      "name": "防御の基本",
+      "code": "UXDCS01",
+      "count": 2,
+      "cost": 1,
+      "type": "Skill",
+      "rarity": 1,
+      "pool": "Universal",
+      "desc": "自身に[V:D100|自身のD]ブロック。",
+      "file": "universal_basic_defense__striker_shion.png",
+      "frame": "striker",
+      "action": "replace",
+      "oldPublic": {
+        "file": "universal_basic_defense__striker_shion.png",
+        "bytes": 2438,
+        "sha256": "8fd143d6e69cd77f74acb39eb5b0948f2c89b6749d34a49e3c5bbfa4bade9b77"
+      },
+      "original": {
+        "bytes": 2036910,
+        "sha256": "f035136d481a5ac769481f586956c2683f6c54d422cb37ea2b3961c409e25b8a"
+      },
+      "pixel": {
+        "bytes": 4586,
+        "sha256": "8b6a7f0f50e932891520d1ae03976ceed6c9a8414e1028341933d7542b81265c"
+      },
+      "sampling": {
+        "width": 95,
+        "left": 5,
+        "top": 4,
+        "strength": 0.72
+      }
+    },
+    {
+      "hero": "striker_shion",
+      "id": "striker_basic_calm_form",
+      "name": "静の型",
+      "code": "S2DCS01",
+      "count": 1,
+      "cost": 1,
+      "type": "Skill",
+      "rarity": 1,
+      "pool": "Striker",
+      "desc": "自身に[N:4]ブロック。\n位相を[P:calm]にする。",
+      "file": "striker_basic_calm_form.png",
+      "frame": "striker",
+      "action": "replace",
+      "oldPublic": {
+        "file": "striker_basic_calm_form.png",
+        "bytes": 2242,
+        "sha256": "efa5fc76fda5d9a58f8b0e48a9c6392bdfbfc694b9211cfc4f7ba7e18cbb226e"
+      },
+      "original": {
+        "bytes": 1923801,
+        "sha256": "d10f51eb678cabe2ce25269272c16644dfeab1e73664768166d1b6c3e36e067b"
+      },
+      "pixel": {
+        "bytes": 4204,
+        "sha256": "f51438c4d08178979ded3a45cf79c403947c35a72fd6e65dea6d3239259f612f"
+      },
+      "sampling": {
+        "width": 95,
+        "left": 5,
+        "top": 4,
+        "strength": 0.78
+      }
+    },
+    {
+      "hero": "striker_shion",
+      "id": "striker_basic_motion_form",
+      "name": "動の型",
+      "code": "S2DCA02",
+      "count": 1,
+      "cost": 1,
+      "type": "Attack",
+      "rarity": 1,
+      "pool": "Striker",
+      "desc": "敵単体に[N:4]アタック。\n位相を[P:motion]にする。",
+      "file": "striker_basic_motion_form.png",
+      "frame": "striker",
+      "action": "replace",
+      "oldPublic": {
+        "file": "striker_basic_motion_form.png",
+        "bytes": 3777,
+        "sha256": "d606c5528a58559ce993ea416a1ba525f8063e24a57c70c64231845d4921fdb7"
+      },
+      "original": {
+        "bytes": 2118577,
+        "sha256": "819bed125d2409db1f9664efdb5d5f8808053eaf75d5883de15740362fa7359e"
+      },
+      "pixel": {
+        "bytes": 4727,
+        "sha256": "18dce18b7d26a22d84723930df1a0bd855fd55ce279c56084c1bbafd7f30df61"
+      },
+      "sampling": {
+        "width": 93,
+        "left": 7,
+        "top": 5,
+        "strength": 0.72
+      }
+    },
+    {
+      "hero": "striker_shion",
+      "id": "striker_basic_crushing_fist",
+      "name": "崩拳",
+      "code": "S2DCA03",
+      "count": 2,
+      "cost": 2,
+      "type": "Attack",
+      "rarity": 1,
+      "pool": "Striker",
+      "desc": "敵単体に[N:13]アタック。",
+      "file": "striker_basic_crushing_fist.png",
+      "frame": "striker",
+      "action": "replace",
+      "oldPublic": {
+        "file": "striker_basic_crushing_fist.png",
+        "bytes": 3500,
+        "sha256": "45a2f01282e4bf424e67d97e30b24405357728c1f12d3e7e460596747594b637"
+      },
+      "original": {
+        "bytes": 2138082,
+        "sha256": "f85fa94718151feab3404058a28279798eb3bb90c5b53845330d4723d102ddf1"
+      },
+      "pixel": {
+        "bytes": 4488,
+        "sha256": "f1457f796950392c9aaa989d5f8a235dac4d6d386f48f7ac33d885fcb3e7b2d0"
+      },
+      "sampling": {
+        "width": 85,
+        "left": 11,
+        "top": 1,
+        "strength": 0.81
+      }
+    },
+    {
+      "hero": "striker_shion",
+      "id": "striker_basic_twin_palm",
+      "name": "双掌打",
+      "code": "S2DCA04",
+      "count": 1,
+      "cost": 3,
+      "type": "Attack",
+      "rarity": 1,
+      "pool": "Striker",
+      "desc": "[K:finisher]\n敵単体に[N:8]アタック×[N:2]。",
+      "file": "striker_basic_twin_palm.png",
+      "frame": "striker",
+      "action": "replace",
+      "oldPublic": {
+        "file": "striker_basic_twin_palm.png",
+        "bytes": 3297,
+        "sha256": "35db30db8dd53a153842e9ab8de240b9d85cb22a0e0eacba67ad513294af122d"
+      },
+      "original": {
+        "bytes": 2277261,
+        "sha256": "cb6777489b824ade605412039528b12c06531b0cb9b09c3a701357a2cfa722e9"
+      },
+      "pixel": {
+        "bytes": 4839,
+        "sha256": "fc62b9c8c8c6e30af1c8911229e8dcd3a899538b6686e582dedd74551b8484a0"
+      },
+      "sampling": {
+        "width": 90,
+        "left": 8,
+        "top": 5,
+        "strength": 0.77
+      }
+    },
+    {
+      "hero": "striker_cain",
+      "id": "striker_basic_beheading",
+      "name": "断頭",
+      "code": "S3DCA02",
+      "count": 1,
+      "cost": 2,
+      "type": "Attack",
+      "rarity": 1,
+      "pool": "Striker",
+      "desc": "[K:finisher]\n敵単体に[N:12]アタック。\n敵単体に[V:X|除外の数]アタック。",
+      "file": "striker_basic_beheading.png",
+      "frame": "striker",
+      "action": "replace",
+      "oldPublic": {
+        "file": "striker_basic_beheading.png",
+        "bytes": 3136,
+        "sha256": "506fe3ee6baf89c16921184d2c58e8b6c3dd00bbfbb67dbaeaa6d2096e404276"
+      },
+      "original": {
+        "bytes": 1945884,
+        "sha256": "8779d345b64bb053e88fca09d7a2571418198c65f7c1f9e7753d8bceadfb972b"
+      },
+      "pixel": {
+        "bytes": 4521,
+        "sha256": "7050d4bda20857da5e9d7fc1d91b37c9cc337f6d7e6c33e2740c9092ecc9485f"
+      },
+      "sampling": {
+        "width": 89,
+        "left": 8,
+        "top": 2,
+        "strength": 0.74
+      }
+    },
+    {
+      "hero": "striker_cain",
+      "id": "universal_basic_attack",
+      "name": "攻撃の基本",
+      "code": "UXDCA01",
+      "count": 2,
+      "cost": 1,
+      "type": "Attack",
+      "rarity": 1,
+      "pool": "Universal",
+      "desc": "敵単体に[V:A100|自身のA]アタック。",
+      "file": "universal_basic_attack__striker_cain.png",
+      "frame": "striker",
+      "action": "replace",
+      "oldPublic": {
+        "file": "universal_basic_attack__striker_cain.png",
+        "bytes": 2574,
+        "sha256": "c2b8dd509562b440994ae782b308298ef659af124b06786eae58f9437de00574"
+      },
+      "original": {
+        "bytes": 1963912,
+        "sha256": "a8565dc8e53599a7faf52146020662dfe0d8e424f50d846b4b3cf3440bb88987"
+      },
+      "pixel": {
+        "bytes": 4538,
+        "sha256": "57cfc90507f894594b610c738eeb31b203539c41c7852df9f7dc4801ed62342d"
+      },
+      "sampling": {
+        "width": 86,
+        "left": 9,
+        "top": 1,
+        "strength": 0.84
+      }
+    },
+    {
+      "hero": "striker_cain",
+      "id": "universal_basic_defense",
+      "name": "防御の基本",
+      "code": "UXDCS01",
+      "count": 2,
+      "cost": 1,
+      "type": "Skill",
+      "rarity": 1,
+      "pool": "Universal",
+      "desc": "自身に[V:D100|自身のD]ブロック。",
+      "file": "universal_basic_defense__striker_cain.png",
+      "frame": "striker",
+      "action": "replace",
+      "oldPublic": {
+        "file": "universal_basic_defense__striker_cain.png",
+        "bytes": 3318,
+        "sha256": "880a2593c28577e0d30f511989ce974f3b161cef8a12215d96d30ba4372e63bf"
+      },
+      "original": {
+        "bytes": 2173972,
+        "sha256": "c9cc1b1943f66377c8688db713ee3916a52de67e078e3215ea8197df9015f83a"
+      },
+      "pixel": {
+        "bytes": 5167,
+        "sha256": "22bda6ca3e2a5fd8e77ddda78e7cbb18a661cf47e2fc1fa2fca70a85123ce458"
+      },
+      "sampling": {
+        "width": 97,
+        "left": 5,
+        "top": 4,
+        "strength": 0.81
+      }
+    },
+    {
+      "hero": "striker_cain",
+      "id": "striker_basic_reaping_sweep",
+      "name": "刈り払い",
+      "code": "S3DCA03",
+      "count": 1,
+      "cost": 2,
+      "type": "Attack",
+      "rarity": 1,
+      "pool": "Striker",
+      "desc": "敵全体に[N:7]アタック。\n[C:curse_severance]を捨札に[N:1]枚加える。",
+      "file": "striker_basic_reaping_sweep.png",
+      "frame": "striker",
+      "action": "replace",
+      "oldPublic": {
+        "file": "striker_basic_reaping_sweep.png",
+        "bytes": 3606,
+        "sha256": "f73e22df6abe6a0de5412806566240a6312ed401daa2f78791044de0c087f9d8"
+      },
+      "original": {
+        "bytes": 2156806,
+        "sha256": "ac6628201839d91d776639dbd0e10951d5fc641b261b309cbd79a63312ab6371"
+      },
+      "pixel": {
+        "bytes": 4704,
+        "sha256": "a2b7e00dc5b0ad1a605f3bb820b59fe52cfd4ac746455209437696be40e31841"
+      },
+      "sampling": {
+        "width": 88,
+        "left": 8,
+        "top": 6,
+        "strength": 0.85
+      }
+    },
+    {
+      "hero": "striker_cain",
+      "id": "striker_basic_blade_of_guilt",
+      "name": "罪科の刃",
+      "code": "S3DCA01",
+      "count": 2,
+      "cost": 1,
+      "type": "Attack",
+      "rarity": 1,
+      "pool": "Striker",
+      "desc": "[K:sacrifice]\n敵単体に[N:10]アタック。",
+      "file": "striker_basic_blade_of_guilt.png",
+      "frame": "striker",
+      "action": "replace",
+      "oldPublic": {
+        "file": "striker_basic_blade_of_guilt.png",
+        "bytes": 2664,
+        "sha256": "bb2b1f44e7cbd997bad4a2906f069e50aff979e220acd7cbee4d0abc3ce410c6"
+      },
+      "original": {
+        "bytes": 2028607,
+        "sha256": "e5e5284096d9846a761db55ece0e1844307a5e45627b0326ceaaf3fd05efbc68"
+      },
+      "pixel": {
+        "bytes": 4958,
+        "sha256": "85fdfaf3de8677555682f920eb27f8c33dce303e629ca34fb7fe6b448ebf95fe"
+      },
+      "sampling": {
+        "width": 94,
+        "left": 7,
+        "top": 1,
+        "strength": 0.86
+      }
+    },
+    {
+      "hero": "striker_cain",
+      "id": "striker_basic_grudge_veil",
+      "name": "怨嗟の帳",
+      "code": "S3DCS02",
+      "count": 1,
+      "cost": 1,
+      "type": "Skill",
+      "rarity": 1,
+      "pool": "Striker",
+      "desc": "自身に[N:8]ブロック。\n[C:curse_severance]を手札に[N:1]枚加える。",
+      "file": "striker_basic_grudge_veil.png",
+      "frame": "striker",
+      "action": "replace",
+      "oldPublic": {
+        "file": "striker_basic_grudge_veil.png",
+        "bytes": 2914,
+        "sha256": "9443bca6f25974a1d2daa0589873e1a86d088f0e07c90b1eb38bed5829a1887a"
+      },
+      "original": {
+        "bytes": 1911582,
+        "sha256": "f0dd030ec864f702ff55e2fec10c5bff7fb1590fbe57317690fc2ddf61dab138"
+      },
+      "pixel": {
+        "bytes": 4679,
+        "sha256": "b289f0fbd87fe78bc34455acbdc221548e69916cba24f89a962eedfb94c070f0"
+      },
+      "sampling": {
+        "width": 94,
+        "left": 4,
+        "top": 9,
+        "strength": 0.8
+      }
+    },
+    {
+      "hero": "striker_cain",
+      "id": "striker_basic_deathly_stance",
+      "name": "死出の構え",
+      "code": "S3DCS01",
+      "count": 1,
+      "cost": 1,
+      "type": "Skill",
+      "rarity": 1,
+      "pool": "Striker",
+      "desc": "ターン中1度だけ使用可能(0/1)。\n自身に[N:5]ブロック。\n[N:1]枚引く。",
+      "file": "striker_basic_deathly_stance.png",
+      "frame": "striker",
+      "action": "replace",
+      "oldPublic": {
+        "file": "striker_basic_deathly_stance.png",
+        "bytes": 2663,
+        "sha256": "aa17e9daaa1cae2b97b2f7168c3639e5daa4d9195eb2b95160306e1a878aaec0"
+      },
+      "original": {
+        "bytes": 2160967,
+        "sha256": "d65a6f4c2c696f8ea4896a2e45d97bc8ae01ca9d7bcf5eb98587040c4359dd9b"
+      },
+      "pixel": {
+        "bytes": 4246,
+        "sha256": "1fbc92938e8e6484c6f814ae3700ec81ed2cb11cc0c8cb6ea5024f4c31cfe329"
+      },
+      "sampling": {
+        "width": 91,
+        "left": 8,
+        "top": 10,
+        "strength": 0.78
+      }
+    },
+    {
+      "hero": "tutorial_tsukasa",
+      "id": "universal_common_jab",
+      "name": "小突き",
+      "code": "UXWCA01",
+      "count": 2,
+      "cost": 0,
+      "type": "Attack",
+      "rarity": 1,
+      "pool": "Universal",
+      "desc": "敵単体に[N:4]アタック。",
+      "file": "universal_common_jab__tutorial_tsukasa.png",
+      "frame": "universal",
+      "action": "add-hero-variant",
+      "oldPublic": {
+        "file": "universal_common_jab.png",
+        "bytes": 4573,
+        "sha256": "dd091d2db76685e023568f926bddf5d47ac551371772a74b167a64999ea66096"
+      },
+      "original": {
+        "bytes": 2087350,
+        "sha256": "5032d0aec11034775bbd78df7a197ef0dde219b1e6bc58a668690181da8c929c"
+      },
+      "pixel": {
+        "bytes": 4617,
+        "sha256": "6a17371128b9dd346d6d946d98d039ed2f7c0bc673b49dabb278498a87fd558b"
+      },
+      "sampling": {
+        "width": 91,
+        "left": 12,
+        "top": 8,
+        "strength": 0.74
+      }
+    },
+    {
+      "hero": "tutorial_tsukasa",
+      "id": "universal_basic_attack",
+      "name": "攻撃の基本",
+      "code": "UXDCA01",
+      "count": 3,
+      "cost": 1,
+      "type": "Attack",
+      "rarity": 1,
+      "pool": "Universal",
+      "desc": "敵単体に[V:A100|自身のA]アタック。",
+      "file": "universal_basic_attack__tutorial_tsukasa.png",
+      "frame": "universal",
+      "action": "replace",
+      "oldPublic": {
+        "file": "universal_basic_attack__tutorial_tsukasa.png",
+        "bytes": 3258,
+        "sha256": "2a71b1d4d871e8c27b0f87db80e5a87078c7817146263dd71b5e07d8ca194f36"
+      },
+      "original": {
+        "bytes": 2090015,
+        "sha256": "73f8e33cbeb1a661785144c59f926df84ed938c69120fb82599177cc3a339c59"
+      },
+      "pixel": {
+        "bytes": 4674,
+        "sha256": "097637872856d8424b7fce8eab27ff310e0e972cc11a251d7def5960fdeb2b9a"
+      },
+      "sampling": {
+        "width": 91,
+        "left": 9,
+        "top": 8,
+        "strength": 0.78
+      }
+    },
+    {
+      "hero": "tutorial_tsukasa",
+      "id": "universal_common_heavy_strike",
+      "name": "重い一撃",
+      "code": "UXWCA03",
+      "count": 2,
+      "cost": 2,
+      "type": "Attack",
+      "rarity": 1,
+      "pool": "Universal",
+      "desc": "敵単体に[N:14]アタック。",
+      "file": "universal_common_heavy_strike__tutorial_tsukasa.png",
+      "frame": "universal",
+      "action": "add-hero-variant",
+      "oldPublic": {
+        "file": "universal_common_heavy_strike.png",
+        "bytes": 5148,
+        "sha256": "022ab7fbf1d51b5ccdf0bf4833598fbfa09b998ab658ba450dc8f4b2886347ee"
+      },
+      "original": {
+        "bytes": 1889199,
+        "sha256": "3ee19c39865f8ebcaa679fab1c7e55fa116f032c5d4c6791ff7bda17773a61dd"
+      },
+      "pixel": {
+        "bytes": 3506,
+        "sha256": "b2fc84db29c4b3475da412a73f8f2a6eca542382141dd11e79ed7ce464050e00"
+      },
+      "sampling": {
+        "width": 99,
+        "left": 4,
+        "top": 10,
+        "strength": 0.83
+      }
+    },
+    {
+      "hero": "tutorial_tsukasa",
+      "id": "universal_basic_defense",
+      "name": "防御の基本",
+      "code": "UXDCS01",
+      "count": 4,
+      "cost": 1,
+      "type": "Skill",
+      "rarity": 1,
+      "pool": "Universal",
+      "desc": "自身に[V:D100|自身のD]ブロック。",
+      "file": "universal_basic_defense__tutorial_tsukasa.png",
+      "frame": "universal",
+      "action": "replace",
+      "oldPublic": {
+        "file": "universal_basic_defense__tutorial_tsukasa.png",
+        "bytes": 3770,
+        "sha256": "e4094df7b2edb4beba59288dd56d6e08e7781f5acab8b921a13ad84d3997676c"
+      },
+      "original": {
+        "bytes": 2095882,
+        "sha256": "cd02f80ab2ad1848b907d0ab8eb0ed6f287f65af009cc08dd376426a57263a95"
+      },
+      "pixel": {
+        "bytes": 4750,
+        "sha256": "7cba7eca2e07714141b0070e77880396b3d0bbe1c6a96acb9f132997937743fa"
+      },
+      "sampling": {
+        "width": 96,
+        "left": 5,
+        "top": 4,
+        "strength": 0.77
+      }
+    },
+    {
+      "hero": "tutorial_tsukasa",
+      "id": "universal_rare_deterrence",
+      "name": "牽制",
+      "code": "UXWRA01",
+      "count": 1,
+      "cost": 1,
+      "type": "Attack",
+      "rarity": 2,
+      "pool": "Universal",
+      "desc": "敵単体に[N:6]アタック。\n敵単体に[S:weak][N:1]を付与。",
+      "file": "universal_rare_deterrence__tutorial_tsukasa.png",
+      "frame": "universal",
+      "action": "add-hero-variant",
+      "oldPublic": {
+        "file": "universal_rare_deterrence.png",
+        "bytes": 4979,
+        "sha256": "3c4cd7f5e44a2f882c25c24f71ca872fdff36bd80314c31374bc548c50234085"
+      },
+      "original": {
+        "bytes": 2136631,
+        "sha256": "29416eea963ddea263582c103216f218c2351c2f46638f974afa189670b8b8c7"
+      },
+      "pixel": {
+        "bytes": 4603,
+        "sha256": "04e0ef5e1766024bb12a6c0be0474f646b7cff7768237499b5eb3b88e9167478"
+      },
+      "sampling": {
+        "width": 93,
+        "left": 10,
+        "top": -2,
+        "strength": 0.83
+      }
+    },
+    {
+      "hero": "tutorial_tsukasa",
+      "id": "universal_epic_breakthrough",
+      "name": "突破口",
+      "code": "UXWEA01",
+      "count": 1,
+      "cost": 2,
+      "type": "Attack",
+      "rarity": 3,
+      "pool": "Universal",
+      "desc": "敵単体に[N:15]アタック。\n敵単体に[S:vulnerable][N:3]を付与。",
+      "file": "universal_epic_breakthrough__tutorial_tsukasa.png",
+      "frame": "universal",
+      "action": "add-hero-variant",
+      "oldPublic": {
+        "file": "universal_epic_breakthrough.png",
+        "bytes": 5240,
+        "sha256": "208df33fc69d116c1d9b78d3a7b426c839d46fb878c26d72a8a92a1db0de86b9"
+      },
+      "original": {
+        "bytes": 2327120,
+        "sha256": "42f0a0bc4d497d7b7144490bc16d2786c8d6fab4e462558eb82523ee16547e54"
+      },
+      "pixel": {
+        "bytes": 4813,
+        "sha256": "1005244459d51cf7ae2a6a147f5d194ea612764f7487801b5e70c46e9438fd59"
+      },
+      "sampling": {
+        "width": 87,
+        "left": 9,
+        "top": 5,
+        "strength": 0.77
+      }
+    },
+    {
+      "hero": "tutorial_tsukasa",
+      "id": "universal_common_brace",
+      "name": "身構え",
+      "code": "UXWCS01",
+      "count": 2,
+      "cost": 0,
+      "type": "Skill",
+      "rarity": 1,
+      "pool": "Universal",
+      "desc": "自身に[N:3]ブロック。",
+      "file": "universal_common_brace__tutorial_tsukasa.png",
+      "frame": "universal",
+      "action": "add-hero-variant",
+      "oldPublic": {
+        "file": "universal_common_brace.png",
+        "bytes": 5098,
+        "sha256": "8095140f763bf4152806e49d9eed4100d780e1972e297f9129dc3d910d1198e3"
+      },
+      "original": {
+        "bytes": 1919393,
+        "sha256": "0923963e066d6edf082d5f9f0497a1b4cd65767766877a9fb1079cb6c4d8dd47"
+      },
+      "pixel": {
+        "bytes": 3830,
+        "sha256": "a506779afa225025f850073a9f76c8dfe3b0072b3cd006f203c2d017b28c727b"
+      },
+      "sampling": {
+        "width": 103,
+        "left": 2,
+        "top": 2,
+        "strength": 0.86
+      }
+    },
+    {
+      "hero": "tutorial_tsukasa",
+      "id": "universal_common_immediate_response",
+      "name": "即応",
+      "code": "UXWCS02",
+      "count": 1,
+      "cost": 0,
+      "type": "Skill",
+      "rarity": 1,
+      "pool": "Universal",
+      "desc": "[K:wild]\n自身に[N:2]ブロック。",
+      "file": "universal_common_immediate_response__tutorial_tsukasa.png",
+      "frame": "universal",
+      "action": "add-hero-variant",
+      "oldPublic": {
+        "file": "universal_common_immediate_response.png",
+        "bytes": 5010,
+        "sha256": "6a4ffee591bed3b3146a5841670669f7add5c5c663fa558a934fb9e66c1e65d0"
+      },
+      "original": {
+        "bytes": 2091090,
+        "sha256": "84bfb8a25b4872c8fd29dbb0f6c1a01f114e4c9a09602fe409a4c8ca94cad01d"
+      },
+      "pixel": {
+        "bytes": 3720,
+        "sha256": "3211a890e29f8fd95e98393c5ff7e0f7a6c7ed2f71cfc1d011f54d1f305c3a31"
+      },
+      "sampling": {
+        "width": 87,
+        "left": 10,
+        "top": 8,
+        "strength": 0.81
+      }
+    }
+  ],
+  "sizeBytes": {
+    "public": 4769633,
+    "changeThisPrototype": 0,
+    "potentialPngIncrease": 48396
+  }
+}
