@@ -1,0 +1,1346 @@
+{
+  "date": "2026-12-15",
+  "stage": "prototype",
+  "format": "106x80 opaque 64-color PNG",
+  "references": {
+    "art-work/mireille/concept_02.png": {
+      "bytes": 1930906,
+      "width": 1024,
+      "height": 1535,
+      "sha256": "151a97cea8858b9d5d1d886d80218118ecdd094a2cfc7a92fe95d4e4631694ae"
+    },
+    "src/Client/public/assets/actors/heroes/guardian_mireille/stand.png": {
+      "bytes": 1589,
+      "width": 128,
+      "height": 128,
+      "sha256": "cff433140fa211e0d11e99c724efc888ec94855b4c8265e267bb282acf7fa19f"
+    },
+    "art/source/standing_hd/tactician_yuno.png": {
+      "bytes": 519357,
+      "width": 600,
+      "height": 870,
+      "sha256": "66dac4281191611c0b31f41e40e155411a33b033392b95892449a1829f1feea0"
+    },
+    "src/Client/public/assets/actors/heroes/tactician_yuno/stand.png": {
+      "bytes": 1232,
+      "width": 128,
+      "height": 128,
+      "sha256": "2e8f03c37d8c822ec3ebf9f69805497c378df1f384d2165cd071972d17ea5ef1"
+    },
+    "art/source/standing_hd/enhancer_lyra.png": {
+      "bytes": 833451,
+      "width": 600,
+      "height": 870,
+      "sha256": "8b6a62ca297804e90c61b3419dbbaab7f9e8b8be1759d9db8183eb53684f0162"
+    },
+    "src/Client/public/assets/actors/heroes/enhancer_lyra/stand.png": {
+      "bytes": 1751,
+      "width": 128,
+      "height": 128,
+      "sha256": "4f8bc3a9af121470dd4e6dc8b3c816f2b5bb4d296257acb7ca93216204362255"
+    },
+    "art/source/standing_hd/default.png": {
+      "bytes": 512289,
+      "width": 600,
+      "height": 870,
+      "sha256": "ba104c948bc15bda464035a0de2c1dff08e248abbd0bc461dee959a8c8872d2a"
+    },
+    "src/Client/public/assets/actors/heroes/default/stand.png": {
+      "bytes": 2092,
+      "width": 128,
+      "height": 128,
+      "sha256": "910fc14609d962b33fe387722a15824f403daf5604bfa16eba171ed2530d2c56"
+    }
+  },
+  "cards": [
+    {
+      "id": "guardian_basic_foothold",
+      "file": "guardian_basic_foothold.png",
+      "name": "足固め",
+      "code": "G1DCS01",
+      "rarity": 1,
+      "type": "Skill",
+      "cost": 0,
+      "description": "自身に[N:3]ブロック。",
+      "hero": "guardian_mireille",
+      "category": "新規",
+      "composition": "石畳に踏み込む脚と低く構えた盾。青い輪が足元を固める。",
+      "full": false,
+      "preview": "mireille.png",
+      "position": 1,
+      "loc": "ミ1",
+      "sampling": {
+        "width": 84,
+        "left": 1,
+        "top": 1,
+        "strength": 0.88
+      },
+      "original": {
+        "bytes": 2486407,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "f9da65bc47cb65a3bb192c197d8f2da9bce1190a53a4c9e9ccf7c682e0089131"
+      },
+      "pixel": {
+        "bytes": 5502,
+        "width": 106,
+        "height": 80,
+        "sha256": "d36f63a23de02fc73834096f2f01cabda5f49e8b2e642f8d1880feee32f06dd3"
+      },
+      "oldBytes": 0,
+      "deltaBytes": 5502,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/guardian_basic_foothold.png",
+      "palette": "guardian_mireille"
+    },
+    {
+      "id": "guardian_basic_defensive_form",
+      "file": "guardian_basic_defensive_form.png",
+      "name": "堅陣構え",
+      "code": "G1DCS02",
+      "rarity": 1,
+      "type": "Skill",
+      "cost": 2,
+      "description": "[K:wild]\n自身に[N:7]ブロック。\n自身に[S:defensiveStance][N:1]を付与。",
+      "hero": "guardian_mireille",
+      "category": "新規",
+      "composition": "胸元の剣を軸に六角形の障壁を結ぶ。",
+      "full": false,
+      "preview": "mireille.png",
+      "position": 2,
+      "loc": "ミ2",
+      "sampling": {
+        "width": 90,
+        "left": 8,
+        "top": 6,
+        "strength": 0.8
+      },
+      "original": {
+        "bytes": 2344530,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "ccdd2a662222f8816bc806dbf7b33d06641939ab46b105f32dcaa65e9bbdbdd7"
+      },
+      "pixel": {
+        "bytes": 5505,
+        "width": 106,
+        "height": 80,
+        "sha256": "eef5ee72a14b43464e66c99a1ef7955a39c1be469de1371919b145dbe33954c1"
+      },
+      "oldBytes": 0,
+      "deltaBytes": 5505,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/guardian_basic_defensive_form.png",
+      "palette": "guardian_mireille"
+    },
+    {
+      "id": "guardian_basic_cover_line",
+      "file": "guardian_basic_cover_line.png",
+      "name": "護衛線",
+      "code": "G1DCS03",
+      "rarity": 1,
+      "type": "Skill",
+      "cost": 3,
+      "description": "自身に[N:9]ブロック。\n自身に[S:cover][N:1]を付与。",
+      "hero": "guardian_mireille",
+      "category": "新規",
+      "composition": "橋を横切る白青の防衛線。横向きの盾で守る範囲を広げる。",
+      "full": false,
+      "preview": "mireille.png",
+      "position": 3,
+      "loc": "ミ3",
+      "sampling": {
+        "width": 97,
+        "left": 4,
+        "top": 2,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2298346,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "a2a6b63588ae1874448cd52da53298d571731d28f911638f16c084f6fd3394bf"
+      },
+      "pixel": {
+        "bytes": 4903,
+        "width": 106,
+        "height": 80,
+        "sha256": "177b9abaf7f94ea62885ae8318116723ee7370f813e4a2e6abf3f6f0ca8c9ce6"
+      },
+      "oldBytes": 0,
+      "deltaBytes": 4903,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/guardian_basic_cover_line.png",
+      "palette": "guardian_mireille"
+    },
+    {
+      "id": "guardian_common_support_posture",
+      "file": "guardian_common_support_posture.png",
+      "name": "援護姿勢",
+      "code": "G1PCS01",
+      "rarity": 1,
+      "type": "Skill",
+      "cost": 0,
+      "description": "自身に[N:3]ブロック。",
+      "hero": "guardian_mireille",
+      "category": "新規",
+      "composition": "振り返り、背後の味方に進路を示す。青い外套の縁を灯りが照らす。",
+      "full": false,
+      "preview": "mireille.png",
+      "position": 4,
+      "loc": "ミ4",
+      "sampling": {
+        "width": 92,
+        "left": 6,
+        "top": 6,
+        "strength": 0.83
+      },
+      "original": {
+        "bytes": 2129444,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "02bc2f36a21d6da4dd0aeb9dafd945728e83d1dca8d851001d23d101ad97dd5a"
+      },
+      "pixel": {
+        "bytes": 5343,
+        "width": 106,
+        "height": 80,
+        "sha256": "809373d025bba0ba06a8697e64afeb823400e76a79d3dc2fd6aca26ded851d52"
+      },
+      "oldBytes": 0,
+      "deltaBytes": 5343,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/guardian_common_support_posture.png",
+      "palette": "guardian_mireille"
+    },
+    {
+      "id": "guardian_rare_covering_hand",
+      "file": "guardian_rare_covering_hand.png",
+      "name": "かばい手",
+      "code": "G1PRS01",
+      "rarity": 2,
+      "type": "Skill",
+      "cost": 1,
+      "description": "味方単体に[N:8]ブロック。\n自身に[S:cover][N:2]を付与。",
+      "hero": "guardian_mireille",
+      "category": "新規",
+      "composition": "伸ばした掌と白い鳥の加護を、守られる側の視点から描く。",
+      "full": false,
+      "preview": "mireille.png",
+      "position": 5,
+      "loc": "ミ5",
+      "sampling": {
+        "width": 87,
+        "left": 8,
+        "top": 1,
+        "strength": 0.82
+      },
+      "original": {
+        "bytes": 2266945,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "eb3776ac62e26d69b1d4c43f051330ec201a355a851a611bfa7627fe12772830"
+      },
+      "pixel": {
+        "bytes": 4864,
+        "width": 106,
+        "height": 80,
+        "sha256": "7ef731b259bb64a28a0e21e90de0fc182034f3f2463dddf87733357880b4ca7c"
+      },
+      "oldBytes": 0,
+      "deltaBytes": 4864,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/guardian_rare_covering_hand.png",
+      "palette": "guardian_mireille"
+    },
+    {
+      "id": "guardian_epic_unfallen",
+      "file": "guardian_epic_unfallen.png",
+      "name": "不落",
+      "code": "G1PES01",
+      "rarity": 3,
+      "type": "Skill",
+      "cost": 2,
+      "description": "エナジー+[N:3]。",
+      "hero": "guardian_mireille",
+      "category": "新規",
+      "composition": "崩れる砦で剣を掲げ、三筋の金光が立ちのぼる。",
+      "full": false,
+      "preview": "mireille.png",
+      "position": 6,
+      "loc": "ミ6",
+      "sampling": {
+        "width": 96,
+        "left": 3,
+        "top": 12,
+        "strength": 0.85
+      },
+      "original": {
+        "bytes": 2462352,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "c5091226c53c88f6d673bdbaf8ba8a09005f766fedcae9e6862213a18c2772bb"
+      },
+      "pixel": {
+        "bytes": 5551,
+        "width": 106,
+        "height": 80,
+        "sha256": "a101af8365864b33ddf5455ac36ab221f456a493161349b7656e52281efa6afe"
+      },
+      "oldBytes": 0,
+      "deltaBytes": 5551,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/guardian_epic_unfallen.png",
+      "palette": "guardian_mireille"
+    },
+    {
+      "id": "tactician_basic_disrupting_shot",
+      "file": "tactician_basic_disrupting_shot.png",
+      "name": "攪乱射撃",
+      "code": "T1DCA01",
+      "rarity": 1,
+      "type": "Attack",
+      "cost": 0,
+      "description": "敵単体に[N:3]アタック。\n敵単体に[S:disruption][N:1]を付与。",
+      "hero": "tactician_yuno",
+      "category": "新規",
+      "composition": "傾いた構図で弩を振り抜き、交差する翠の軌道で敵を惑わせる。",
+      "full": false,
+      "preview": "yuno.png",
+      "position": 1,
+      "loc": "ユ1",
+      "sampling": {
+        "width": 96,
+        "left": 3,
+        "top": 4,
+        "strength": 0.82
+      },
+      "original": {
+        "bytes": 2194200,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "7ec74b1973f3b0a432161efebc659c5065e95ba6d4455651c318233502388618"
+      },
+      "pixel": {
+        "bytes": 5232,
+        "width": 106,
+        "height": 80,
+        "sha256": "d6758419f85108da6a88b9cdc9d7872ce0666a1c9bf027fda71690c986c35e8d"
+      },
+      "oldBytes": 0,
+      "deltaBytes": 5232,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/tactician_basic_disrupting_shot.png",
+      "palette": "tactician_yuno"
+    },
+    {
+      "id": "tactician_basic_counterplan",
+      "file": "tactician_basic_counterplan.png",
+      "name": "迎撃伏策",
+      "code": "T1DCS01",
+      "rarity": 1,
+      "type": "Skill",
+      "cost": 2,
+      "description": "[K:wild]\n[K:contingency]：相手のアタック時。\n自身に[N:8]ブロック。",
+      "hero": "tactician_yuno",
+      "category": "新規",
+      "composition": "引き寄せた光糸が格子を作り、飛んできた矢を止める。",
+      "full": false,
+      "preview": "yuno.png",
+      "position": 2,
+      "loc": "ユ2",
+      "sampling": {
+        "width": 99,
+        "left": 6,
+        "top": 3,
+        "strength": 0.83
+      },
+      "original": {
+        "bytes": 2252636,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "ff489889722a5f13508681f6f423857f7a087a5e8853b0f68c0dd464daefb8f5"
+      },
+      "pixel": {
+        "bytes": 5402,
+        "width": 106,
+        "height": 80,
+        "sha256": "23a9e24aac4bf64b2c471bc45b69e9b93ecb402b6b11319676b985c4c5031b8a"
+      },
+      "oldBytes": 0,
+      "deltaBytes": 5402,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/tactician_basic_counterplan.png",
+      "palette": "tactician_yuno"
+    },
+    {
+      "id": "tactician_basic_recursive_plan",
+      "file": "tactician_basic_recursive_plan.png",
+      "name": "反復計画",
+      "code": "T1DCS02",
+      "rarity": 1,
+      "type": "Skill",
+      "cost": 3,
+      "description": "ターン中1度だけ使用可能(0/1)。\n自身に[S:insight][N:1]・[S:comboCarryover][N:1]を付与。\n[K:reprise]：コスト[N:2]以下のアタック・スキル。",
+      "hero": "tactician_yuno",
+      "category": "新規",
+      "composition": "地図を上からのぞき、前に打った一手を環状の光でたどり直す。",
+      "full": false,
+      "preview": "yuno.png",
+      "position": 3,
+      "loc": "ユ3",
+      "sampling": {
+        "width": 82,
+        "left": 12,
+        "top": 1,
+        "strength": 0.84
+      },
+      "original": {
+        "bytes": 2303759,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "42217c501451d8660cecf7a6649c50092e8408c9ab3fda2725b7474c2077a901"
+      },
+      "pixel": {
+        "bytes": 4766,
+        "width": 106,
+        "height": 80,
+        "sha256": "93af77d91521079f9c10352c962da728de9b38628a67b9a37ee218755c876f09"
+      },
+      "oldBytes": 0,
+      "deltaBytes": 4766,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/tactician_basic_recursive_plan.png",
+      "palette": "tactician_yuno"
+    },
+    {
+      "id": "tactician_common_hidden_blade",
+      "file": "tactician_common_hidden_blade.png",
+      "name": "伏刃",
+      "code": "T1PCS01",
+      "rarity": 1,
+      "type": "Skill",
+      "cost": 2,
+      "description": "[K:contingency]：相手のアタック時。\nランダムな敵に[N:10]アタック。",
+      "hero": "tactician_yuno",
+      "category": "新規",
+      "composition": "夜の路地の物陰で振り返り、袖口に伏せた短剣が一瞬だけ光る。",
+      "full": false,
+      "preview": "yuno.png",
+      "position": 4,
+      "loc": "ユ4",
+      "sampling": {
+        "width": 89,
+        "left": 8,
+        "top": 6,
+        "strength": 0.84
+      },
+      "original": {
+        "bytes": 2098877,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "e3b909f96692946498b9c766fa8b58e73d2f13e755a7a4c2e85a36b501bb6e45"
+      },
+      "pixel": {
+        "bytes": 4655,
+        "width": 106,
+        "height": 80,
+        "sha256": "952ab2eb88ced26cc33bc9d4f791c262dc88ee0d58aac99ce09ddc84dd416a8c"
+      },
+      "oldBytes": 0,
+      "deltaBytes": 4655,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/tactician_common_hidden_blade.png",
+      "palette": "tactician_yuno"
+    },
+    {
+      "id": "tactician_rare_dawn_scheme",
+      "file": "tactician_rare_dawn_scheme.png",
+      "name": "夜明けの策",
+      "code": "T1PRS01",
+      "rarity": 2,
+      "type": "Skill",
+      "cost": 1,
+      "description": "ターン中1度だけ使用可能(0/1)。\n[K:contingency]：ターン開始時。\n[N:2]枚引く。\n自身に[S:comboCarryover][N:1]を付与。",
+      "hero": "tactician_yuno",
+      "category": "新規",
+      "composition": "朝日を背に二枚の策を開く。光の線が次の一手へ続く。",
+      "full": false,
+      "preview": "yuno.png",
+      "position": 5,
+      "loc": "ユ5",
+      "sampling": {
+        "width": 99,
+        "left": 0,
+        "top": 4,
+        "strength": 0.8
+      },
+      "original": {
+        "bytes": 2148188,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "c2799ee29f8814b91331c31c307a53e72ccd856a72c7df62df5b6b7d121a8e93"
+      },
+      "pixel": {
+        "bytes": 4629,
+        "width": 106,
+        "height": 80,
+        "sha256": "55a7b4920145a76b8fc2c050e51d99659f2270e5bbd4c40df53f43fbc4934bcf"
+      },
+      "oldBytes": 0,
+      "deltaBytes": 4629,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/tactician_rare_dawn_scheme.png",
+      "palette": "tactician_yuno"
+    },
+    {
+      "id": "tactician_epic_recover_scheme",
+      "file": "tactician_epic_recover_scheme.png",
+      "name": "計略回収",
+      "code": "T1PES01",
+      "rarity": 3,
+      "type": "Skill",
+      "cost": 3,
+      "description": "ターン中1度だけ使用可能(0/1)。\n[K:exhaust]\n除外から選んで[N:1]枚、手札に戻す。\n自身に[N:5]ブロック。",
+      "hero": "tactician_yuno",
+      "category": "新規",
+      "composition": "消えかけた札を光の糸で引き戻し、手前に緑の防壁を展開する。",
+      "full": false,
+      "preview": "yuno.png",
+      "position": 6,
+      "loc": "ユ6",
+      "sampling": {
+        "width": 90,
+        "left": 9,
+        "top": 6,
+        "strength": 0.84
+      },
+      "original": {
+        "bytes": 2284448,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "fbdfa6aaf7c4eebf46378e9f5330ca464fd034eee7758e07c26a43a37b131a31"
+      },
+      "pixel": {
+        "bytes": 5195,
+        "width": 106,
+        "height": 80,
+        "sha256": "e85a610848296fc13b9237808840b230b71d8f5038df8a6d26e888df3cbccd95"
+      },
+      "oldBytes": 0,
+      "deltaBytes": 5195,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/tactician_epic_recover_scheme.png",
+      "palette": "tactician_yuno"
+    },
+    {
+      "id": "enhancer_basic_self_attunement",
+      "file": "enhancer_basic_self_attunement.png",
+      "name": "自己調律",
+      "code": "E1DCP01",
+      "rarity": 1,
+      "type": "Power",
+      "cost": 2,
+      "description": "自身に[S:vigor][N:1]・[S:strength][N:1]を付与。",
+      "hero": "enhancer_lyra",
+      "category": "新規",
+      "composition": "胸元の二つの光を呼吸で揃える。背景は葡萄色の静かな礼拝堂。",
+      "full": false,
+      "preview": "lyra.png",
+      "position": 1,
+      "loc": "リ1",
+      "sampling": {
+        "width": 90,
+        "left": 9,
+        "top": 5,
+        "strength": 0.77
+      },
+      "original": {
+        "bytes": 2174621,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "2016f4216035fa302822351f387cb3d017f1ba75d5a9c2102e8623e563532f81"
+      },
+      "pixel": {
+        "bytes": 4833,
+        "width": 106,
+        "height": 80,
+        "sha256": "c5602395f6393901e0fe6a97b765df78198c1f1618a790d9d96c63c715321220"
+      },
+      "oldBytes": 0,
+      "deltaBytes": 4833,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/enhancer_basic_self_attunement.png",
+      "palette": "enhancer_lyra"
+    },
+    {
+      "id": "enhancer_basic_preparation",
+      "file": "enhancer_basic_preparation.png",
+      "name": "予備調律",
+      "code": "E1DCS01",
+      "rarity": 1,
+      "type": "Skill",
+      "cost": 0,
+      "description": "自身に[N:2]ブロック。\n自身に[S:insight][N:1]を付与。",
+      "hero": "enhancer_lyra",
+      "category": "新規",
+      "composition": "調律の直前、杖の弦に耳を寄せて小さな金の波を聴く。",
+      "full": false,
+      "preview": "lyra.png",
+      "position": 2,
+      "loc": "リ2",
+      "sampling": {
+        "width": 89,
+        "left": 7,
+        "top": 6,
+        "strength": 0.78
+      },
+      "original": {
+        "bytes": 2218518,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "9fa5d47e0b909ed6ca085e775593054e97fad9c5a784da934c6d9813f1d1f5cb"
+      },
+      "pixel": {
+        "bytes": 5159,
+        "width": 106,
+        "height": 80,
+        "sha256": "e0fb489c9198792ea50705d852fedf896bb17ec2f94d65f611b41ef26f6b515c"
+      },
+      "oldBytes": 0,
+      "deltaBytes": 5159,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/enhancer_basic_preparation.png",
+      "palette": "enhancer_lyra"
+    },
+    {
+      "id": "enhancer_basic_afterglow_hymn",
+      "file": "enhancer_basic_afterglow_hymn.png",
+      "name": "余韻の賛歌",
+      "code": "E1DCS02",
+      "rarity": 1,
+      "type": "Skill",
+      "cost": 3,
+      "description": "[K:wild]\n自身に[S:afterglow][N:1]を付与。",
+      "hero": "enhancer_lyra",
+      "category": "新規",
+      "composition": "星空の野外舞台で歌い、弧を描く余韻がひとすじ長く残る。",
+      "full": false,
+      "preview": "lyra.png",
+      "position": 3,
+      "loc": "リ3",
+      "sampling": {
+        "width": 93,
+        "left": 5,
+        "top": 4,
+        "strength": 0.81
+      },
+      "original": {
+        "bytes": 2356900,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "fd638b38d76540b99ba8e700e9d2ca9291e57069ff90c7c62ff88daee82a86a6"
+      },
+      "pixel": {
+        "bytes": 4998,
+        "width": 106,
+        "height": 80,
+        "sha256": "88a4c0d4c23189a21b1bc5a703e5d10a43a6bfe93e0a42f048311d9bb8c1005c"
+      },
+      "oldBytes": 0,
+      "deltaBytes": 4998,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/enhancer_basic_afterglow_hymn.png",
+      "palette": "enhancer_lyra"
+    },
+    {
+      "id": "enhancer_common_tuning",
+      "file": "enhancer_common_tuning.png",
+      "name": "調律",
+      "code": "E1PCS01",
+      "rarity": 1,
+      "type": "Skill",
+      "cost": 0,
+      "description": "自身に[N:3]ブロック。\n自身に[S:resonance][N:1]を付与。",
+      "hero": "enhancer_lyra",
+      "category": "新規",
+      "composition": "一弦を引く指に寄り、紫の波が円い守りへ変わる瞬間。",
+      "full": false,
+      "preview": "lyra.png",
+      "position": 4,
+      "loc": "リ4",
+      "sampling": {
+        "width": 90,
+        "left": 8,
+        "top": 6,
+        "strength": 0.82
+      },
+      "original": {
+        "bytes": 2480182,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "eb5824ca6f128530e3807686d5bcf11ed28b794cdd9bed98bf32261182d1e628"
+      },
+      "pixel": {
+        "bytes": 5725,
+        "width": 106,
+        "height": 80,
+        "sha256": "e94c21d5b502a1d2d4d50be3a0c0c8e730ea390a7eb49ad9ced8ca92008016e9"
+      },
+      "oldBytes": 0,
+      "deltaBytes": 5725,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/enhancer_common_tuning.png",
+      "palette": "enhancer_lyra"
+    },
+    {
+      "id": "enhancer_rare_resonation",
+      "file": "enhancer_rare_resonation.png",
+      "name": "共振",
+      "code": "E1PRS01",
+      "rarity": 2,
+      "type": "Skill",
+      "cost": 1,
+      "description": "自身に[S:resonance][N:1]を付与。\n自身に[S:vigor][N:1]を付与。",
+      "hero": "enhancer_lyra",
+      "category": "新規",
+      "composition": "湖上で身をひねる舞。杖と水面の波紋が中央で響き合う。",
+      "full": false,
+      "preview": "lyra.png",
+      "position": 5,
+      "loc": "リ5",
+      "sampling": {
+        "width": 85,
+        "left": 10,
+        "top": 2,
+        "strength": 0.88
+      },
+      "original": {
+        "bytes": 2284199,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "fab225a3cbc45c9dcfad26fa18f9ce8ea0faa3a3efd0a8bd9b330aadcaecdffb"
+      },
+      "pixel": {
+        "bytes": 4848,
+        "width": 106,
+        "height": 80,
+        "sha256": "3ea1a49d7db04f357d2c5e9fa417f9dc3b30c52e948eafc514102427b571a65f"
+      },
+      "oldBytes": 0,
+      "deltaBytes": 4848,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/enhancer_rare_resonation.png",
+      "palette": "enhancer_lyra"
+    },
+    {
+      "id": "enhancer_epic_grand_resonance",
+      "file": "enhancer_epic_grand_resonance.png",
+      "name": "大共鳴",
+      "code": "E1PES01",
+      "rarity": 3,
+      "type": "Skill",
+      "cost": 2,
+      "description": "[K:exhaust]\n自身に[S:resonance][N:2]を付与。\n自身に[S:vigor][N:1]を付与。",
+      "hero": "enhancer_lyra",
+      "category": "新規",
+      "composition": "廃聖堂を見下ろし、杖を振り上げるリラと紫と金の二重の共鳴を描く。",
+      "full": false,
+      "preview": "lyra.png",
+      "position": 6,
+      "loc": "リ6",
+      "sampling": {
+        "width": 99,
+        "left": 4,
+        "top": 4,
+        "strength": 0.83
+      },
+      "original": {
+        "bytes": 2394473,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "993fad4fc5b6672b450464dc2d9cb7a5b38c95c572d6e650395f5543a59df83b"
+      },
+      "pixel": {
+        "bytes": 5657,
+        "width": 106,
+        "height": 80,
+        "sha256": "cdb12acea044234af486d89804d58cd59765fb61339af8d92a5ad17cd2f7aeec"
+      },
+      "oldBytes": 0,
+      "deltaBytes": 5657,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/enhancer_epic_grand_resonance.png",
+      "palette": "enhancer_lyra"
+    },
+    {
+      "id": "striker_rare_composure",
+      "file": "striker_rare_composure.png",
+      "name": "残心",
+      "code": "S1PRA01",
+      "rarity": 2,
+      "type": "Attack",
+      "cost": 1,
+      "description": "敵単体に[N:2]アタック×[N:3]。\n自身に[N:2]ブロック。",
+      "hero": "default",
+      "category": "差し替え",
+      "composition": "三連斬りの余波を背に、腰を落として視線を戻すセラ。",
+      "full": false,
+      "preview": "striker.png",
+      "position": 2,
+      "loc": "ス2",
+      "sampling": {
+        "width": 82,
+        "left": 18,
+        "top": 11,
+        "strength": 0.88
+      },
+      "original": {
+        "bytes": 2099620,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "d1390f36e6f9316d7da00e6dd4a5f63f9047a8afb660af97367109e3b7e28d01"
+      },
+      "pixel": {
+        "bytes": 4397,
+        "width": 106,
+        "height": 80,
+        "sha256": "a4264b9dbe91b41905ac3bab7d5d69c1aaeea29d6693a42ced031c1b2a9c9d3e"
+      },
+      "oldBytes": 3755,
+      "deltaBytes": 642,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_rare_composure.png",
+      "palette": "default"
+    },
+    {
+      "id": "striker_epic_form_copy",
+      "file": "striker_epic_form_copy.png",
+      "name": "型写し",
+      "code": "S1PES01",
+      "rarity": 3,
+      "type": "Skill",
+      "cost": 2,
+      "description": "ターン中1度だけ使用可能(0/1)。\n[N:2]枚引く。\n[K:reprise]：コスト[N:2]以下のアタック。",
+      "hero": "default",
+      "category": "差し替え",
+      "composition": "セラの刃に紫の光剣を交差させ、二枚の札を重ねる。",
+      "full": false,
+      "preview": "striker.png",
+      "position": 3,
+      "loc": "ス3",
+      "sampling": {
+        "width": 88,
+        "left": 8,
+        "top": 6,
+        "strength": 0.85
+      },
+      "original": {
+        "bytes": 2108868,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "af38906f7c7622e2b5fc550d9809a6944b1ade881e0feffe8ba83989be05780f"
+      },
+      "pixel": {
+        "bytes": 4758,
+        "width": 106,
+        "height": 80,
+        "sha256": "a7751a8be18a09164ab67b59d48b938b6eecfc753a99f1e1d4b55a657c50f754"
+      },
+      "oldBytes": 4983,
+      "deltaBytes": -225,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_epic_form_copy.png",
+      "palette": "default"
+    },
+    {
+      "id": "striker_sera_ext_swallow_return",
+      "file": "striker_sera_ext_swallow_return.png",
+      "name": "燕返し",
+      "code": "S1KRA01",
+      "rarity": 2,
+      "type": "Attack",
+      "cost": 1,
+      "description": "敵単体に[N:3]アタック×[N:2]。\n[K:momentum][N:4]：敵単体に[N:3]アタック。",
+      "hero": null,
+      "category": "比較案",
+      "composition": "白燕と紅い折り返しの斬光に絞り、遠景の人影をなくす。",
+      "full": false,
+      "preview": "striker.png",
+      "position": 4,
+      "loc": "ス4",
+      "sampling": {
+        "width": 90,
+        "left": 9,
+        "top": 4,
+        "strength": 0.82
+      },
+      "original": {
+        "bytes": 2020795,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "d84e7f16293bb6571343e3a413255c9d50598fa1d5e203a37cdca7eb103a04e1"
+      },
+      "pixel": {
+        "bytes": 4974,
+        "width": 106,
+        "height": 80,
+        "sha256": "3a2a081ffefb63c13c06a6e3721682506d375795df00f46b83ea8e9901d69f67"
+      },
+      "oldBytes": 4997,
+      "deltaBytes": -23,
+      "prototype": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_sera_ext_swallow_return.png",
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_sera_ext_swallow_return.png",
+      "palette": "neutral"
+    },
+    {
+      "id": "striker_epic_hundred_blows",
+      "file": "striker_epic_hundred_blows.png",
+      "name": "百裂打ち",
+      "code": "S2KEA01",
+      "rarity": 3,
+      "type": "Attack",
+      "cost": 3,
+      "description": "敵単体に[N:4]アタック×[N:5]。",
+      "hero": null,
+      "category": "比較案",
+      "composition": "五つの光拳だけを放射状に迫らせ、奥の拳士を取り除く。",
+      "full": false,
+      "preview": "striker.png",
+      "position": 5,
+      "loc": "ス5",
+      "sampling": {
+        "width": 77,
+        "left": 16,
+        "top": 10,
+        "strength": 0.78
+      },
+      "original": {
+        "bytes": 2277196,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "865d86a98a714ae705581e97626294b7cd75e47583ad26cc2a360fcc05b405e0"
+      },
+      "pixel": {
+        "bytes": 4949,
+        "width": 106,
+        "height": 80,
+        "sha256": "3ef397bf037ff94897b4bb6e445f817fe01c2126d802e70d616d61d74678e63e"
+      },
+      "oldBytes": 6035,
+      "deltaBytes": -1086,
+      "prototype": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_epic_hundred_blows.png",
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_epic_hundred_blows.png",
+      "palette": "neutral"
+    },
+    {
+      "id": "striker_phase_flowing_stance",
+      "file": "striker_phase_flowing_stance.png",
+      "name": "流転の構え",
+      "code": "SXWCS02",
+      "rarity": 1,
+      "type": "Skill",
+      "cost": 0,
+      "description": "ターン中1度だけ使用可能(0/1)。\n位相を[K:invert]する。",
+      "hero": null,
+      "category": "差し替え",
+      "composition": "輪の内外で流れを入れ替える水と砂。二色の気流を使わずに反転を示す。",
+      "full": false,
+      "preview": "striker.png",
+      "position": 6,
+      "loc": "ス6",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2496303,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "050ce8c103e05d5ead1e9f81af8352d53fb14f84aa67433aae782209cdfa3e83"
+      },
+      "pixel": {
+        "bytes": 4947,
+        "width": 106,
+        "height": 80,
+        "sha256": "5a79afb92efa6d629e3cbe3e81e509c372612adbf7845affdd7f5df4f20570ce"
+      },
+      "oldBytes": 4847,
+      "deltaBytes": 100,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_phase_flowing_stance.png",
+      "palette": "neutral"
+    },
+    {
+      "id": "striker_phase_honing",
+      "file": "striker_phase_honing.png",
+      "name": "研ぎ澄まし",
+      "code": "SXWCS04",
+      "rarity": 1,
+      "type": "Skill",
+      "cost": 1,
+      "description": "捨札のランダムなアタック[N:2]枚に[K:enhance]【[K:bipolar]】する。",
+      "hero": null,
+      "category": "差し替え",
+      "composition": "二枚の金属札を砥石で磨く。双究を対になる刻印で表現。",
+      "full": false,
+      "preview": "striker.png",
+      "position": 7,
+      "loc": "ス7",
+      "sampling": {
+        "width": 92,
+        "left": 7,
+        "top": 4,
+        "strength": 0.8
+      },
+      "original": {
+        "bytes": 2231415,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "0dca6d74e4c73e2a5a3bfbee4b79103257394488597852f8ba80ad634e040634"
+      },
+      "pixel": {
+        "bytes": 3897,
+        "width": 106,
+        "height": 80,
+        "sha256": "95c7849bac6c10f746b6b33cebb14c13c0f0da269fb1601bf2f76a3bd680dace"
+      },
+      "oldBytes": 4772,
+      "deltaBytes": -875,
+      "prototype": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_phase_honing.png",
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_phase_honing.png",
+      "palette": "neutral"
+    },
+    {
+      "id": "striker_phase_return_edge",
+      "file": "striker_phase_return_edge.png",
+      "name": "返し刃",
+      "code": "SXWCA04",
+      "rarity": 1,
+      "type": "Attack",
+      "cost": 1,
+      "description": "敵単体に[N:6]アタック。\n位相を[K:invert]する。",
+      "hero": null,
+      "category": "差し替え",
+      "composition": "同じ銀の軌跡が石柱をかすめて鋭角に折り返す。",
+      "full": false,
+      "preview": "striker.png",
+      "position": 8,
+      "loc": "ス8",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2076353,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "91d2eea9e0a9af5b04799bd24c70740568c9b91f5961b7bd5fe1131d3451233f"
+      },
+      "pixel": {
+        "bytes": 4517,
+        "width": 106,
+        "height": 80,
+        "sha256": "ac782e38fce4592796a16ffa3d3509eb636eaf100c9b495647641c42b18d0860"
+      },
+      "oldBytes": 5345,
+      "deltaBytes": -828,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_phase_return_edge.png",
+      "palette": "neutral"
+    },
+    {
+      "id": "striker_sera_ext_afterglow_dance",
+      "file": "striker_sera_ext_afterglow_dance.png",
+      "name": "残光の舞",
+      "code": "SXWEP02",
+      "rarity": 3,
+      "type": "Power",
+      "cost": 3,
+      "description": "[T:OnTurnStart]に自身に[S:afterimage][N:1]を付与。",
+      "hero": null,
+      "category": "差し替え",
+      "composition": "無人の回廊にずれた菱形の光を残し、反復で残光を示す。",
+      "full": false,
+      "preview": "striker.png",
+      "position": 9,
+      "loc": "ス9",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 1979022,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "93f4651219aba3af2306213f866e2b1c46c846ac77b8329640d1571427d4a7e3"
+      },
+      "pixel": {
+        "bytes": 4987,
+        "width": 106,
+        "height": 80,
+        "sha256": "7b62816fc38b883af8b2bd6eb03deaed4af94a01edc2998946f88aa9244e885b"
+      },
+      "oldBytes": 5948,
+      "deltaBytes": -961,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_sera_ext_afterglow_dance.png",
+      "palette": "neutral"
+    },
+    {
+      "id": "striker_phase_calm_blade",
+      "file": "striker_phase_calm_blade.png",
+      "name": "静の太刀",
+      "code": "SXWCA03",
+      "rarity": 1,
+      "type": "Attack",
+      "cost": 1,
+      "description": "敵単体に[N:7]アタック。\n位相を[P:calm]にする。",
+      "hero": null,
+      "category": "比較案",
+      "composition": "葦原の静かな水面で、しずくを断つ白銀の一閃を見せる。",
+      "full": false,
+      "preview": "striker.png",
+      "position": 10,
+      "loc": "ス10",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.8
+      },
+      "original": {
+        "bytes": 1806447,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "1ab71ccc399aecbc5baf800523b01c2e4e64bf5395fd1ebf9c8900c520d67ea1"
+      },
+      "pixel": {
+        "bytes": 4052,
+        "width": 106,
+        "height": 80,
+        "sha256": "b71983931c9fc762057b1c6d6dd620be7d25b4147aba2924ab61042a4ff2f63b"
+      },
+      "oldBytes": 4579,
+      "deltaBytes": -527,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_phase_calm_blade.png",
+      "palette": "neutral"
+    },
+    {
+      "id": "striker_phase_motion_form",
+      "file": "striker_phase_motion_form.png",
+      "name": "奔流の構え",
+      "code": "SXWCS05",
+      "rarity": 1,
+      "type": "Skill",
+      "cost": 1,
+      "description": "ターン中1度だけ使用可能(0/1)。\n[N:1]枚引く。\n位相を[P:motion]にする。",
+      "hero": null,
+      "category": "比較案",
+      "composition": "堰を越える琥珀色の激流。斜めの勢いだけで動を伝える。",
+      "full": false,
+      "preview": "striker.png",
+      "position": 11,
+      "loc": "ス11",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2610607,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "72a9d32d739d71c2ebeab5d750d9421682927d1db6e4160fb807b1dca5474c2c"
+      },
+      "pixel": {
+        "bytes": 5831,
+        "width": 106,
+        "height": 80,
+        "sha256": "178d1cdb3db7af3e067d15a557a2dde67ceb515e4c9562d4223a8a4d2f1267de"
+      },
+      "oldBytes": 5668,
+      "deltaBytes": 163,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_phase_motion_form.png",
+      "palette": "neutral"
+    },
+    {
+      "id": "striker_phase_quelling_shout",
+      "file": "striker_phase_quelling_shout.png",
+      "name": "鎮めの一喝",
+      "code": "SXWCS06",
+      "rarity": 1,
+      "type": "Skill",
+      "cost": 1,
+      "description": "敵単体に[S:weak][N:1]を付与。\n自身に[N:4]ブロック。",
+      "hero": null,
+      "category": "比較案",
+      "composition": "音圧が砂塵を押し戻す。円弧を境に止まる砂で防御も見せる。",
+      "full": false,
+      "preview": "striker.png",
+      "position": 12,
+      "loc": "ス12",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2158314,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "d957b9a2346da47fca73abbea09be8d0cdbd881e07a2c5eb2129d3edd66ca12b"
+      },
+      "pixel": {
+        "bytes": 5231,
+        "width": 106,
+        "height": 80,
+        "sha256": "cf2aaa83b5fa0ad2c5943a2d281a0e0e8bcab1c3c631dd1741bbb2d1c7e22b5c"
+      },
+      "oldBytes": 3809,
+      "deltaBytes": 1422,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_phase_quelling_shout.png",
+      "palette": "neutral"
+    },
+    {
+      "id": "striker_sera_ext_blade_gale",
+      "file": "striker_sera_ext_blade_gale.png",
+      "name": "刃風",
+      "code": "SXWRA03",
+      "rarity": 2,
+      "type": "Attack",
+      "cost": 2,
+      "description": "[K:finisher]\n敵全体に[N:10]アタック。",
+      "hero": null,
+      "category": "比較案",
+      "composition": "渓谷に吹き抜ける白い風の刃。黄葉を巻き込み画面の奥まで広げる。",
+      "full": false,
+      "preview": "striker.png",
+      "position": 13,
+      "loc": "ス13",
+      "sampling": {
+        "width": 93,
+        "left": 6,
+        "top": 5,
+        "strength": 0.79
+      },
+      "original": {
+        "bytes": 2296733,
+        "width": 1448,
+        "height": 1086,
+        "sha256": "9f536ae1b9380e4ce36f5c9d4908c4ce934ecaa25513c3ddab37b8235db87087"
+      },
+      "pixel": {
+        "bytes": 5121,
+        "width": 106,
+        "height": 80,
+        "sha256": "17d924ae7e7dddf22242bacfd856b99bdf02cb123c148fa39ab77059a3b6b79e"
+      },
+      "oldBytes": 4873,
+      "deltaBytes": 248,
+      "prototype": null,
+      "newArt": "art/source/_prototypes/2026-12-15-card-pool-audit/pixel/striker_sera_ext_blade_gale.png",
+      "palette": "neutral"
+    }
+  ],
+  "previews": {
+    "mireille": {
+      "bytes": 370650,
+      "width": 1112,
+      "height": 4448,
+      "sha256": "032d8fb7b52e7a99add91f86f35db7d6bab414b7eeb28b2655d4fa6e31778195"
+    },
+    "yuno": {
+      "bytes": 365525,
+      "width": 1112,
+      "height": 4448,
+      "sha256": "329d5052503cbad40d39052744b87875e10648644f07e865a35b461ac02c93cb"
+    },
+    "lyra": {
+      "bytes": 369627,
+      "width": 1112,
+      "height": 4448,
+      "sha256": "1b68885fd4be91b16a8ab98c6a4a3f5f58c336895b227a6aa398721d2f0ac5b5"
+    },
+    "striker": {
+      "bytes": 761209,
+      "width": 1112,
+      "height": 9320,
+      "sha256": "c1b945ca0650f48977e0955db44cfaf87e102abbfd7dbc17d07f732d53d64f74"
+    }
+  },
+  "reusedPreview": {
+    "id": "striker_common_offensive_breath",
+    "source": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_common_offensive_breath.png",
+    "sha256": "a1af9ac7877284d9fa4e6ea6295e646427d858b7f2ffc5d02142b80ed00df808",
+    "preview": "striker.png",
+    "position": 1
+  },
+  "budgets": {
+    "新規": {
+      "count": 18,
+      "old": 0,
+      "new": 92767,
+      "delta": 92767
+    },
+    "固有差替": {
+      "count": 2,
+      "old": 8738,
+      "new": 9155,
+      "delta": 417
+    },
+    "汎用差替": {
+      "count": 4,
+      "old": 20912,
+      "new": 18348,
+      "delta": -2564
+    },
+    "要対応": {
+      "count": 24,
+      "old": 29650,
+      "new": 120270,
+      "delta": 90620
+    },
+    "共有比較": {
+      "count": 2,
+      "old": 11032,
+      "new": 9923,
+      "delta": -1109
+    },
+    "汎用比較": {
+      "count": 4,
+      "old": 18929,
+      "new": 20235,
+      "delta": 1306
+    },
+    "比較": {
+      "count": 6,
+      "old": 29961,
+      "new": 30158,
+      "delta": 197
+    },
+    "合計": {
+      "count": 30,
+      "old": 59611,
+      "new": 150428,
+      "delta": 90817
+    }
+  },
+  "bytes": {
+    "generated": 67340698,
+    "sheets": 1867011,
+    "public": 4769633,
+    "priorSevenDelta": 25364
+  }
+}

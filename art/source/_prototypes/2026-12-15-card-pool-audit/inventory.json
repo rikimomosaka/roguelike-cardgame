@@ -1,0 +1,4947 @@
+{
+  "date": "2026-12-15",
+  "base": "65ee60a8ca246f7be84ffec805962bfb8454245f",
+  "currentPngs": 133,
+  "priorPngs": 127,
+  "counts": {
+    "本人不足": 21,
+    "適合": 93,
+    "未収録": 27,
+    "境界": 4,
+    "要修正": 4,
+    "共通適合／初期不足": 6,
+    "対象外": 78
+  },
+  "cards": [
+    {
+      "id": "enhancer_basic_self_attunement",
+      "name": "自己調律",
+      "code": "E1DCP01",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Enhancer",
+      "eligible": [
+        "enhancer_lyra"
+      ],
+      "deckOwners": [
+        "enhancer_lyra"
+      ],
+      "classification": "初期デッキ",
+      "owner": "リラ",
+      "current": "本人不足",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回新規・リ1",
+      "drawing": "胸元の二つの光を呼吸で揃える。背景は葡萄色の静かな礼拝堂。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "enhancer_basic_preparation",
+      "name": "予備調律",
+      "code": "E1DCS01",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Enhancer",
+      "eligible": [
+        "enhancer_lyra"
+      ],
+      "deckOwners": [
+        "enhancer_lyra"
+      ],
+      "classification": "初期デッキ",
+      "owner": "リラ",
+      "current": "本人不足",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回新規・リ2",
+      "drawing": "調律の直前、杖の弦に耳を寄せて小さな金の波を聴く。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "enhancer_basic_afterglow_hymn",
+      "name": "余韻の賛歌",
+      "code": "E1DCS02",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Enhancer",
+      "eligible": [
+        "enhancer_lyra"
+      ],
+      "deckOwners": [
+        "enhancer_lyra"
+      ],
+      "classification": "初期デッキ",
+      "owner": "リラ",
+      "current": "本人不足",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回新規・リ3",
+      "drawing": "星空の野外舞台で歌い、弧を描く余韻がひとすじ長く残る。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "guardian_basic_foothold",
+      "name": "足固め",
+      "code": "G1DCS01",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Guardian",
+      "eligible": [
+        "guardian_mireille"
+      ],
+      "deckOwners": [
+        "guardian_mireille"
+      ],
+      "classification": "初期デッキ",
+      "owner": "ミレイユ",
+      "current": "本人不足",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回新規・ミ1",
+      "drawing": "石畳に踏み込む脚と低く構えた盾。青い輪が足元を固める。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "guardian_basic_defensive_form",
+      "name": "堅陣構え",
+      "code": "G1DCS02",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Guardian",
+      "eligible": [
+        "guardian_mireille"
+      ],
+      "deckOwners": [
+        "guardian_mireille"
+      ],
+      "classification": "初期デッキ",
+      "owner": "ミレイユ",
+      "current": "本人不足",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回新規・ミ2",
+      "drawing": "胸元の剣を軸に六角形の障壁を結ぶ。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "guardian_basic_cover_line",
+      "name": "護衛線",
+      "code": "G1DCS03",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Guardian",
+      "eligible": [
+        "guardian_mireille"
+      ],
+      "deckOwners": [
+        "guardian_mireille"
+      ],
+      "classification": "初期デッキ",
+      "owner": "ミレイユ",
+      "current": "本人不足",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回新規・ミ3",
+      "drawing": "橋を横切る白青の防衛線。横向きの盾で守る範囲を広げる。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "striker_basic_quickdraw",
+      "name": "抜き打ち",
+      "code": "S1DCA01",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [
+        "default"
+      ],
+      "classification": "初期デッキ",
+      "owner": "セラ",
+      "current": "適合",
+      "observation": "セラ本人",
+      "previous": "適合・セラ本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_basic_quickdraw"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_basic_kesa_slash",
+      "name": "袈裟斬り",
+      "code": "S1DCA02",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [
+        "default"
+      ],
+      "classification": "初期デッキ",
+      "owner": "セラ",
+      "current": "適合",
+      "observation": "セラ本人",
+      "previous": "適合・セラ本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_basic_kesa_slash"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_basic_finishing_slash",
+      "name": "決着斬り",
+      "code": "S1DCA03",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [
+        "default"
+      ],
+      "classification": "初期デッキ",
+      "owner": "セラ",
+      "current": "適合",
+      "observation": "セラ本人",
+      "previous": "適合・セラ本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_basic_finishing_slash"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_basic_parry",
+      "name": "見切り",
+      "code": "S1DCS01",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [
+        "default"
+      ],
+      "classification": "初期デッキ",
+      "owner": "セラ",
+      "current": "適合",
+      "observation": "セラ本人",
+      "previous": "適合・セラ本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_basic_parry"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_basic_step",
+      "name": "踏み込み",
+      "code": "S1DCS02",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [
+        "default"
+      ],
+      "classification": "初期デッキ",
+      "owner": "セラ",
+      "current": "適合",
+      "observation": "セラ本人",
+      "previous": "適合・セラ本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_basic_step"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_basic_inch_strike",
+      "name": "寸勁",
+      "code": "S2DCA01",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [
+        "striker_shion"
+      ],
+      "classification": "初期デッキ",
+      "owner": "シオン",
+      "current": "適合",
+      "observation": "シオン本人",
+      "previous": "適合・シオン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_basic_inch_strike"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_basic_motion_form",
+      "name": "動の型",
+      "code": "S2DCA02",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [
+        "striker_shion"
+      ],
+      "classification": "初期デッキ",
+      "owner": "シオン",
+      "current": "適合",
+      "observation": "シオン本人",
+      "previous": "適合・シオン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_basic_motion_form"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_basic_crushing_fist",
+      "name": "崩拳",
+      "code": "S2DCA03",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [
+        "striker_shion"
+      ],
+      "classification": "初期デッキ",
+      "owner": "シオン",
+      "current": "適合",
+      "observation": "シオン本人",
+      "previous": "適合・シオン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_basic_crushing_fist"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_basic_twin_palm",
+      "name": "双掌打",
+      "code": "S2DCA04",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [
+        "striker_shion"
+      ],
+      "classification": "初期デッキ",
+      "owner": "シオン",
+      "current": "適合",
+      "observation": "シオン本人",
+      "previous": "適合・シオン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_basic_twin_palm"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_basic_calm_form",
+      "name": "静の型",
+      "code": "S2DCS01",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [
+        "striker_shion"
+      ],
+      "classification": "初期デッキ",
+      "owner": "シオン",
+      "current": "適合",
+      "observation": "シオン本人",
+      "previous": "適合・シオン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_basic_calm_form"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_basic_blade_of_guilt",
+      "name": "罪科の刃",
+      "code": "S3DCA01",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [
+        "striker_cain"
+      ],
+      "classification": "初期デッキ",
+      "owner": "カイン",
+      "current": "適合",
+      "observation": "カイン本人",
+      "previous": "適合・カイン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_basic_blade_of_guilt"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_basic_beheading",
+      "name": "断頭",
+      "code": "S3DCA02",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [
+        "striker_cain"
+      ],
+      "classification": "初期デッキ",
+      "owner": "カイン",
+      "current": "適合",
+      "observation": "カイン本人",
+      "previous": "適合・カイン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_basic_beheading"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_basic_reaping_sweep",
+      "name": "刈り払い",
+      "code": "S3DCA03",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [
+        "striker_cain"
+      ],
+      "classification": "初期デッキ",
+      "owner": "カイン",
+      "current": "適合",
+      "observation": "カイン本人",
+      "previous": "適合・カイン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_basic_reaping_sweep"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_basic_deathly_stance",
+      "name": "死出の構え",
+      "code": "S3DCS01",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [
+        "striker_cain"
+      ],
+      "classification": "初期デッキ",
+      "owner": "カイン",
+      "current": "適合",
+      "observation": "カイン本人",
+      "previous": "適合・カイン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_basic_deathly_stance"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_basic_grudge_veil",
+      "name": "怨嗟の帳",
+      "code": "S3DCS02",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [
+        "striker_cain"
+      ],
+      "classification": "初期デッキ",
+      "owner": "カイン",
+      "current": "適合",
+      "observation": "カイン本人",
+      "previous": "適合・カイン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_basic_grudge_veil"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "tactician_basic_disrupting_shot",
+      "name": "攪乱射撃",
+      "code": "T1DCA01",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Tactician",
+      "eligible": [
+        "tactician_yuno"
+      ],
+      "deckOwners": [
+        "tactician_yuno"
+      ],
+      "classification": "初期デッキ",
+      "owner": "ユノ",
+      "current": "本人不足",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回新規・ユ1",
+      "drawing": "傾いた構図で弩を振り抜き、交差する翠の軌道で敵を惑わせる。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "tactician_basic_counterplan",
+      "name": "迎撃伏策",
+      "code": "T1DCS01",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Tactician",
+      "eligible": [
+        "tactician_yuno"
+      ],
+      "deckOwners": [
+        "tactician_yuno"
+      ],
+      "classification": "初期デッキ",
+      "owner": "ユノ",
+      "current": "本人不足",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回新規・ユ2",
+      "drawing": "引き寄せた光糸が格子を作り、飛んできた矢を止める。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "tactician_basic_recursive_plan",
+      "name": "反復計画",
+      "code": "T1DCS02",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Tactician",
+      "eligible": [
+        "tactician_yuno"
+      ],
+      "deckOwners": [
+        "tactician_yuno"
+      ],
+      "classification": "初期デッキ",
+      "owner": "ユノ",
+      "current": "本人不足",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回新規・ユ3",
+      "drawing": "地図を上からのぞき、前に打った一手を環状の光でたどり直す。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "universal_basic_attack",
+      "name": "攻撃の基本",
+      "code": "UXDCA01",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [
+        "default",
+        "enhancer_lyra",
+        "guardian_mireille",
+        "striker_cain",
+        "striker_shion",
+        "tactician_yuno",
+        "tutorial_tsukasa"
+      ],
+      "classification": "基本攻防",
+      "owner": "全7人",
+      "current": "適合",
+      "observation": "7人全員に本人差分。共通絵はセラと同一",
+      "previous": "適合・7人の絵違い",
+      "plan": "キャラ別の絵・クラス枠を維持",
+      "drawing": "",
+      "proposalKeys": [
+        "universal_basic_attack__default",
+        "universal_basic_attack__striker_shion",
+        "universal_basic_attack__striker_cain",
+        "universal_basic_attack__tutorial_tsukasa",
+        "universal_basic_attack__enhancer_lyra",
+        "universal_basic_attack__guardian_mireille",
+        "universal_basic_attack__tactician_yuno"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "universal_basic_defense",
+      "name": "防御の基本",
+      "code": "UXDCS01",
+      "kind": [
+        "Basic"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [
+        "default",
+        "enhancer_lyra",
+        "guardian_mireille",
+        "striker_cain",
+        "striker_shion",
+        "tactician_yuno",
+        "tutorial_tsukasa"
+      ],
+      "classification": "基本攻防",
+      "owner": "全7人",
+      "current": "適合",
+      "observation": "7人全員に本人差分。共通絵はセラと同一",
+      "previous": "適合・7人の絵違い",
+      "plan": "キャラ別の絵・クラス枠を維持",
+      "drawing": "",
+      "proposalKeys": [
+        "universal_basic_defense__default",
+        "universal_basic_defense__striker_shion",
+        "universal_basic_defense__striker_cain",
+        "universal_basic_defense__tutorial_tsukasa",
+        "universal_basic_defense__enhancer_lyra",
+        "universal_basic_defense__guardian_mireille",
+        "universal_basic_defense__tactician_yuno"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enhancer_common_tuning",
+      "name": "調律",
+      "code": "E1PCS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Enhancer",
+      "eligible": [
+        "enhancer_lyra"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "リラ",
+      "current": "本人不足",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回新規・リ4",
+      "drawing": "一弦を引く指に寄り、紫の波が円い守りへ変わる瞬間。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "enhancer_epic_grand_resonance",
+      "name": "大共鳴",
+      "code": "E1PES01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Enhancer",
+      "eligible": [
+        "enhancer_lyra"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "リラ",
+      "current": "本人不足",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回新規・リ6",
+      "drawing": "廃聖堂を見下ろし、杖を振り上げるリラと紫と金の二重の共鳴を描く。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "enhancer_rare_resonation",
+      "name": "共振",
+      "code": "E1PRS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Enhancer",
+      "eligible": [
+        "enhancer_lyra"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "リラ",
+      "current": "本人不足",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回新規・リ5",
+      "drawing": "湖上で身をひねる舞。杖と水面の波紋が中央で響き合う。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "guardian_common_support_posture",
+      "name": "援護姿勢",
+      "code": "G1PCS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Guardian",
+      "eligible": [
+        "guardian_mireille"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "ミレイユ",
+      "current": "本人不足",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回新規・ミ4",
+      "drawing": "振り返り、背後の味方に進路を示す。青い外套の縁を灯りが照らす。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "guardian_epic_unfallen",
+      "name": "不落",
+      "code": "G1PES01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Guardian",
+      "eligible": [
+        "guardian_mireille"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "ミレイユ",
+      "current": "本人不足",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回新規・ミ6",
+      "drawing": "崩れる砦で剣を掲げ、三筋の金光が立ちのぼる。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "guardian_rare_covering_hand",
+      "name": "かばい手",
+      "code": "G1PRS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Guardian",
+      "eligible": [
+        "guardian_mireille"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "ミレイユ",
+      "current": "本人不足",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回新規・ミ5",
+      "drawing": "伸ばした掌と白い鳥の加護を、守られる側の視点から描く。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "striker_sera_crimson_draw",
+      "name": "紅蓮抜刀",
+      "code": "S1PCA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "セラ",
+      "current": "適合",
+      "observation": "セラ本人",
+      "previous": "適合・セラ本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_sera_crimson_draw"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_common_offensive_breath",
+      "name": "攻めの呼吸",
+      "code": "S1PCS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "セラ",
+      "current": "本人不足",
+      "observation": "闘技場の渦だけ。手前の影はセラを識別できない",
+      "previous": "適合・セラ本人",
+      "plan": "前回案を使用",
+      "drawing": "セラ本人を描く",
+      "proposalKeys": [
+        "striker_common_offensive_breath"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_sera_afterglow_bloom",
+      "name": "乱れ咲き",
+      "code": "S1PEA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "セラ",
+      "current": "適合",
+      "observation": "セラ本人",
+      "previous": "適合・セラ本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_sera_afterglow_bloom"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_epic_form_copy",
+      "name": "型写し",
+      "code": "S1PES01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "セラ",
+      "current": "本人不足",
+      "observation": "交差する光剣のみ。セラ不在",
+      "previous": "—",
+      "plan": "今回差し替え・ス3",
+      "drawing": "セラの刃に紫の光剣を交差させ、二枚の札を重ねる。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "striker_rare_composure",
+      "name": "残心",
+      "code": "S1PRA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "セラ",
+      "current": "本人不足",
+      "observation": "月下の刀掛けだけ。セラ不在",
+      "previous": "—",
+      "plan": "今回差し替え・ス2",
+      "drawing": "三連斬りの余波を背に、腰を落として視線を戻すセラ。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "striker_sera_hazy_afterglow",
+      "name": "朧残光",
+      "code": "S1PRS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "セラ",
+      "current": "適合",
+      "observation": "セラ本人",
+      "previous": "適合・セラ本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_sera_hazy_afterglow"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_shion_twin_qi_palm",
+      "name": "双気掌",
+      "code": "S2PCA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "シオン",
+      "current": "適合",
+      "observation": "シオン本人",
+      "previous": "適合・シオン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_shion_twin_qi_palm"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_shion_breath_shift",
+      "name": "転息",
+      "code": "S2PCS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "シオン",
+      "current": "適合",
+      "observation": "シオン本人",
+      "previous": "適合・シオン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_shion_breath_shift"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_shion_heaven_earth",
+      "name": "天地返し",
+      "code": "S2PEA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "シオン",
+      "current": "適合",
+      "observation": "シオン本人",
+      "previous": "適合・シオン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_shion_heaven_earth"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_shion_clear_mirror",
+      "name": "明鏡止水",
+      "code": "S2PES01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "シオン",
+      "current": "適合",
+      "observation": "シオン本人",
+      "previous": "適合・シオン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_shion_clear_mirror"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_shion_whirlwind_kick",
+      "name": "旋風脚",
+      "code": "S2PRA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "シオン",
+      "current": "適合",
+      "observation": "シオン本人",
+      "previous": "適合・シオン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_shion_whirlwind_kick"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_shion_still_motion",
+      "name": "静動一如",
+      "code": "S2PRS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "シオン",
+      "current": "適合",
+      "observation": "シオン本人",
+      "previous": "適合・シオン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_shion_still_motion"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_cain_headhunt",
+      "name": "首狩り",
+      "code": "S3PCA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "カイン",
+      "current": "適合",
+      "observation": "カイン本人",
+      "previous": "適合・カイン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_cain_headhunt"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_cain_curse_ward",
+      "name": "呪詛の護り",
+      "code": "S3PCS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "カイン",
+      "current": "適合",
+      "observation": "カイン本人",
+      "previous": "適合・カイン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_cain_curse_ward"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_cain_condemnation",
+      "name": "断罪",
+      "code": "S3PEA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "カイン",
+      "current": "適合",
+      "observation": "カイン本人",
+      "previous": "適合・カイン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_cain_condemnation"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_cain_netherworld",
+      "name": "冥府送り",
+      "code": "S3PES01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "カイン",
+      "current": "適合",
+      "observation": "カイン本人",
+      "previous": "適合・カイン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_cain_netherworld"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_cain_joint_guilt",
+      "name": "連座",
+      "code": "S3PRA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "カイン",
+      "current": "適合",
+      "observation": "カイン本人",
+      "previous": "適合・カイン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_cain_joint_guilt"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_cain_grudge_chains",
+      "name": "怨念の鎖",
+      "code": "S3PRS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "カイン",
+      "current": "適合",
+      "observation": "カイン本人",
+      "previous": "適合・カイン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_cain_grudge_chains"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "tactician_common_hidden_blade",
+      "name": "伏刃",
+      "code": "T1PCS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Tactician",
+      "eligible": [
+        "tactician_yuno"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "ユノ",
+      "current": "本人不足",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回新規・ユ4",
+      "drawing": "夜の路地の物陰で振り返り、袖口に伏せた短剣が一瞬だけ光る。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "tactician_epic_recover_scheme",
+      "name": "計略回収",
+      "code": "T1PES01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Tactician",
+      "eligible": [
+        "tactician_yuno"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "ユノ",
+      "current": "本人不足",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回新規・ユ6",
+      "drawing": "消えかけた札を光の糸で引き戻し、手前に緑の防壁を展開する。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "tactician_rare_dawn_scheme",
+      "name": "夜明けの策",
+      "code": "T1PRS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Tactician",
+      "eligible": [
+        "tactician_yuno"
+      ],
+      "deckOwners": [],
+      "classification": "固有",
+      "owner": "ユノ",
+      "current": "本人不足",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回新規・ユ5",
+      "drawing": "朝日を背に二枚の策を開く。光の線が次の一手へ続く。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "striker_sera_legend_crimson_heaven",
+      "name": "緋天一閃",
+      "code": "SXVLA02",
+      "kind": [
+        "Legend"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "default"
+      ],
+      "deckOwners": [],
+      "classification": "固有伝説",
+      "owner": "セラ",
+      "current": "適合",
+      "observation": "セラ本人・全面",
+      "previous": "適合・セラ本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_sera_legend_crimson_heaven"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_shion_legend_two_heavens",
+      "name": "双龍天翔",
+      "code": "SXVLA03",
+      "kind": [
+        "Legend"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_shion"
+      ],
+      "deckOwners": [],
+      "classification": "固有伝説",
+      "owner": "シオン",
+      "current": "適合",
+      "observation": "シオン本人・全面",
+      "previous": "適合・シオン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_shion_legend_two_heavens"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_cain_legend_final_guillotine",
+      "name": "終焉の断頭台",
+      "code": "SXVLA04",
+      "kind": [
+        "Legend"
+      ],
+      "poolClass": "Striker",
+      "eligible": [
+        "striker_cain"
+      ],
+      "deckOwners": [],
+      "classification": "固有伝説",
+      "owner": "カイン",
+      "current": "適合",
+      "observation": "カイン本人・全面",
+      "previous": "適合・カイン本人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_cain_legend_final_guillotine"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_sera_ext_afterglow_flash",
+      "name": "残光閃",
+      "code": "S1KCA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "セラ由来",
+      "current": "適合",
+      "observation": "紅い残光とリボン",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_sera_ext_scabbard_ring",
+      "name": "鞘鳴り",
+      "code": "S1KCS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "セラ由来",
+      "current": "適合",
+      "observation": "鞘と波紋",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_sera_ext_afterimage_form",
+      "name": "残像の型",
+      "code": "S1KCS02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "セラ由来",
+      "current": "適合",
+      "observation": "刀と三つの軌跡",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_sera_ext_radiant_flash",
+      "name": "光芒一閃",
+      "code": "S1KEA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "セラ由来",
+      "current": "適合",
+      "observation": "空を割る閃光",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_epic_battle_breath",
+      "name": "闘気循環",
+      "code": "S1KES01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "セラ由来",
+      "current": "適合",
+      "observation": "橙の闘気の渦",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_sera_ext_afterglow_link",
+      "name": "残光連携",
+      "code": "S1KES02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "セラ由来",
+      "current": "適合",
+      "observation": "交差する斬光と紅い帯",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_sera_ext_swallow_return",
+      "name": "燕返し",
+      "code": "S1KRA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "セラ由来",
+      "current": "適合",
+      "observation": "白い燕と斬光のみ",
+      "previous": "要注意・月下に笠姿の小さな剣士",
+      "plan": "人影なしの比較案・ス4",
+      "drawing": "白燕と紅い折り返しの斬光に絞り、遠景の人影をなくす。",
+      "proposalKeys": [
+        "striker_sera_ext_swallow_return"
+      ],
+      "proposed": true
+    },
+    {
+      "id": "striker_sera_ext_sheathing",
+      "name": "納刀",
+      "code": "S1KRS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "セラ由来",
+      "current": "適合",
+      "observation": "刀と朱の緒",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_sera_ext_moonshadow_breath",
+      "name": "月影の呼吸",
+      "code": "S1KRS02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "セラ由来",
+      "current": "適合",
+      "observation": "月と帯のような風",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_phase_blazing_step",
+      "name": "烈火の踏み込み",
+      "code": "S2KCA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "シオン由来",
+      "current": "適合",
+      "observation": "炎の足跡",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_phase_calm_form",
+      "name": "静水の構え",
+      "code": "S2KCS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "シオン由来",
+      "current": "適合",
+      "observation": "道場の静かな水面",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_epic_hundred_blows",
+      "name": "百裂打ち",
+      "code": "S2KEA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "シオン由来",
+      "current": "適合",
+      "observation": "光の拳のみ",
+      "previous": "要注意・黒髪の拳士の影と赤青の帯",
+      "plan": "人影なしの比較案・ス5",
+      "drawing": "五つの光拳だけを放射状に迫らせ、奥の拳士を取り除く。",
+      "proposalKeys": [
+        "striker_epic_hundred_blows"
+      ],
+      "proposed": true
+    },
+    {
+      "id": "striker_phase_yin_yang",
+      "name": "陰陽流転",
+      "code": "S2KES01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "シオン由来",
+      "current": "適合",
+      "observation": "陰陽の二つの流れ",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_phase_surge",
+      "name": "怒涛",
+      "code": "S2KRA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "シオン由来",
+      "current": "適合",
+      "observation": "二色の波",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_phase_principle",
+      "name": "静動の理",
+      "code": "S2KRS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "シオン由来",
+      "current": "適合",
+      "observation": "炎と水の陰陽",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_cain_ext_blood_edge",
+      "name": "血刃",
+      "code": "S3KCA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "カイン由来",
+      "current": "適合",
+      "observation": "血色の刃だけ",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_cain_ext_karma_guard",
+      "name": "業の盾",
+      "code": "S3KCS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "カイン由来",
+      "current": "適合",
+      "observation": "鉄鎖の盾",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_cain_ext_funeral_march",
+      "name": "葬送",
+      "code": "S3KEA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "カイン由来",
+      "current": "適合",
+      "observation": "墓地の灯火",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_cain_ext_sinners_prayer",
+      "name": "咎人の祈り",
+      "code": "S3KES01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "カイン由来",
+      "current": "適合",
+      "observation": "祭壇の髑髏",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_cain_ext_offering_slash",
+      "name": "贄斬り",
+      "code": "S3KRA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "カイン由来",
+      "current": "適合",
+      "observation": "祭壇の赤い筋",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_cain_ext_gravestone",
+      "name": "墓標",
+      "code": "S3KRS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共有",
+      "owner": "カイン由来",
+      "current": "適合",
+      "observation": "墓石と鎌",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "enhancer_common_afterglow_guard",
+      "name": "余韻の護り",
+      "code": "EXWCS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Enhancer",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "エンハンサー",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "enhancer_common_first_aid",
+      "name": "応急処置",
+      "code": "EXWCS02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Enhancer",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "エンハンサー",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "enhancer_common_vitality_infusion",
+      "name": "活力注入",
+      "code": "EXWCS03",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Enhancer",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "エンハンサー",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "enhancer_epic_resonance_chamber",
+      "name": "共鳴槽",
+      "code": "EXWEP01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Enhancer",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "エンハンサー",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "enhancer_epic_immortal_afterglow",
+      "name": "不滅の余韻",
+      "code": "EXWES01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Enhancer",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "エンハンサー",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "enhancer_epic_lifeline",
+      "name": "命綱",
+      "code": "EXWES02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Enhancer",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "エンハンサー",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "enhancer_rare_regeneration_treatment",
+      "name": "再生処置",
+      "code": "EXWRS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Enhancer",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "エンハンサー",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "enhancer_rare_afterglow_barrier",
+      "name": "残響結界",
+      "code": "EXWRS02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Enhancer",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "エンハンサー",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "enhancer_rare_excitation_wave",
+      "name": "励起波",
+      "code": "EXWRS03",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Enhancer",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "エンハンサー",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "guardian_common_shield_bash",
+      "name": "盾撃",
+      "code": "GXWCA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Guardian",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ガーディアン",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "guardian_common_parry",
+      "name": "受け流し",
+      "code": "GXWCA02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Guardian",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ガーディアン",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "guardian_common_defensive_stance",
+      "name": "受けの型",
+      "code": "GXWCS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Guardian",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ガーディアン",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "guardian_epic_fortress_breaker",
+      "name": "城塞砕き",
+      "code": "GXWEA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Guardian",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ガーディアン",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "guardian_epic_fortification",
+      "name": "要塞化",
+      "code": "GXWEP01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Guardian",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ガーディアン",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "guardian_epic_guarding_zone",
+      "name": "守護圏",
+      "code": "GXWES01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Guardian",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ガーディアン",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "guardian_rare_shield_line",
+      "name": "横陣",
+      "code": "GXWRA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Guardian",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ガーディアン",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "guardian_rare_counteroffensive",
+      "name": "反攻",
+      "code": "GXWRS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Guardian",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ガーディアン",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "guardian_rare_endure",
+      "name": "持ち堪え",
+      "code": "GXWRS02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Guardian",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ガーディアン",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_common_step_in",
+      "name": "先駆け",
+      "code": "SXWCA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "適合",
+      "observation": "直進する閃光",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_common_chain_fang",
+      "name": "連牙",
+      "code": "SXWCA02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "適合",
+      "observation": "闘技場に二本の牙形の軌跡。紅白だけで固有装備なし",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_phase_calm_blade",
+      "name": "静の太刀",
+      "code": "SXWCA03",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "境界",
+      "observation": "雨を切る青い弧。静の青一色で個人性は弱い",
+      "previous": "—",
+      "plan": "比較案・ス10",
+      "drawing": "葦原の静かな水面で、しずくを断つ白銀の一閃を見せる。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "striker_phase_return_edge",
+      "name": "返し刃",
+      "code": "SXWCA04",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "要修正",
+      "observation": "赤から青へ折り返す二色の気。シオンの二相を想起",
+      "previous": "—",
+      "plan": "今回差し替え・ス8",
+      "drawing": "同じ銀の軌跡が石柱をかすめて鋭角に折り返す。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "striker_common_ukemi",
+      "name": "受け身",
+      "code": "SXWCS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "適合",
+      "observation": "道場の砂塵",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_phase_flowing_stance",
+      "name": "流転の構え",
+      "code": "SXWCS02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "要修正",
+      "observation": "山門の上で対をなす朱青の気。シオンの静動を想起",
+      "previous": "—",
+      "plan": "今回差し替え・ス6",
+      "drawing": "輪の内外で流れを入れ替える水と砂。二色の気流を使わずに反転を示す。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "striker_common_rising_break",
+      "name": "昇破",
+      "code": "SXWCS03",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "適合",
+      "observation": "砕けた地面と上昇光",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_phase_honing",
+      "name": "研ぎ澄まし",
+      "code": "SXWCS04",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "要修正",
+      "observation": "包帯の拳と左右の朱青。シオンの拳法の特徴が重なる",
+      "previous": "要注意・無名の僧。朱青の指定あり",
+      "plan": "今回差し替え・ス7",
+      "drawing": "二枚の金属札を砥石で磨く。双究を対になる刻印で表現。",
+      "proposalKeys": [
+        "striker_phase_honing"
+      ],
+      "proposed": true
+    },
+    {
+      "id": "striker_phase_motion_form",
+      "name": "奔流の構え",
+      "code": "SXWCS05",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "境界",
+      "observation": "赤い激流。動の赤一色で個人性は弱い",
+      "previous": "—",
+      "plan": "比較案・ス11",
+      "drawing": "堰を越える琥珀色の激流。斜めの勢いだけで動を伝える。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "striker_phase_quelling_shout",
+      "name": "鎮めの一喝",
+      "code": "SXWCS06",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "境界",
+      "observation": "青い衝撃波と下の小さな炎。二色の対比は弱い",
+      "previous": "—",
+      "plan": "比較案・ス12",
+      "drawing": "音圧が砂塵を押し戻す。円弧を境に止まる砂で防御も見せる。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "striker_common_guard_form",
+      "name": "備えの型",
+      "code": "SXWCS07",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "適合",
+      "observation": "交差する革手甲。固有の配色・紋章なし",
+      "previous": "適合・無名の武人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_common_guard_form"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_epic_flash_finale",
+      "name": "一閃終幕",
+      "code": "SXWEA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "適合",
+      "observation": "夕景を横切る白光と旗",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_epic_dance_finale",
+      "name": "乱舞終式",
+      "code": "SXWEP01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "適合",
+      "observation": "無数の剣風",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_sera_ext_afterglow_dance",
+      "name": "残光の舞",
+      "code": "SXWEP02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "要修正",
+      "observation": "紅いリボン状の残光と赤い花弁。セラの意匠が重なる",
+      "previous": "—",
+      "plan": "今回差し替え・ス9",
+      "drawing": "無人の回廊にずれた菱形の光を残し、反復で残光を示す。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "striker_epic_immovable",
+      "name": "不動の構え",
+      "code": "SXWES01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "適合",
+      "observation": "波に耐える岩",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_rare_spinning_slash",
+      "name": "回転斬り",
+      "code": "SXWRA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "適合",
+      "observation": "金の回転軌道",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_rare_rising_flurry",
+      "name": "刻み上げ",
+      "code": "SXWRA02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "適合",
+      "observation": "階段状の斬跡",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_sera_ext_blade_gale",
+      "name": "刃風",
+      "code": "SXWRA03",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "境界",
+      "observation": "白い風刃と赤い花畑。セラ由来だが固有装備なし",
+      "previous": "—",
+      "plan": "比較案・ス13",
+      "drawing": "渓谷に吹き抜ける白い風の刃。黄葉を巻き込み画面の奥まで広げる。",
+      "proposalKeys": [],
+      "proposed": true
+    },
+    {
+      "id": "striker_rare_converging_slash",
+      "name": "収束斬",
+      "code": "SXWRA04",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "適合",
+      "observation": "金の収束光",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_rare_fighting_spirit",
+      "name": "闘志",
+      "code": "SXWRP01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "適合",
+      "observation": "鉄拳と赤い炎。固有の装具なし",
+      "previous": "適合・無名の全身甲冑",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "striker_rare_fighting_spirit"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "striker_rare_sunder",
+      "name": "気炎",
+      "code": "SXWRS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "適合",
+      "observation": "炎の噴出",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_rare_meet_head_on",
+      "name": "迎え撃ち",
+      "code": "SXWRS02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "ストライカー",
+      "current": "適合",
+      "observation": "一般の剣の交差",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "tactician_common_foresight",
+      "name": "先読み",
+      "code": "TXWCS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Tactician",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "タクティシャン",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "tactician_common_prepared_shield",
+      "name": "仕込み盾",
+      "code": "TXWCS02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Tactician",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "タクティシャン",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "tactician_common_smokescreen",
+      "name": "煙幕",
+      "code": "TXWCS03",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Tactician",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "タクティシャン",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "tactician_epic_layered_defense",
+      "name": "重層防衛",
+      "code": "TXWEA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Tactician",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "タクティシャン",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "tactician_epic_venomous_finale",
+      "name": "毒計終幕",
+      "code": "TXWES01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Tactician",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "タクティシャン",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "tactician_epic_bind_time",
+      "name": "時を束ねる",
+      "code": "TXWES02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Tactician",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "タクティシャン",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "tactician_rare_virulent_shot",
+      "name": "猛毒射撃",
+      "code": "TXWRA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Tactician",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "タクティシャン",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "tactician_rare_signal",
+      "name": "合図",
+      "code": "TXWRP01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Tactician",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "タクティシャン",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "tactician_rare_chain_plan",
+      "name": "連環の計",
+      "code": "TXWRS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Tactician",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス汎用",
+      "owner": "タクティシャン",
+      "current": "未収録",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "今回対象外",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "enhancer_legend_hymn",
+      "name": "天上の讃歌",
+      "code": "EXVLP01",
+      "kind": [
+        "Legend"
+      ],
+      "poolClass": "Enhancer",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス伝説",
+      "owner": "エンハンサー",
+      "current": "適合",
+      "observation": "鐘と紫の光",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "guardian_legend_bastion",
+      "name": "不落の城塞",
+      "code": "GXVLS01",
+      "kind": [
+        "Legend"
+      ],
+      "poolClass": "Guardian",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス伝説",
+      "owner": "ガーディアン",
+      "current": "適合",
+      "observation": "城塞と結界",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "striker_legend_peerless",
+      "name": "天下無双",
+      "code": "SXVLA01",
+      "kind": [
+        "Legend"
+      ],
+      "poolClass": "Striker",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス伝説",
+      "owner": "ストライカー",
+      "current": "適合",
+      "observation": "火山の噴火",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "tactician_legend_stratagem",
+      "name": "神算鬼謀",
+      "code": "TXVLS01",
+      "kind": [
+        "Legend"
+      ],
+      "poolClass": "Tactician",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "クラス伝説",
+      "owner": "タクティシャン",
+      "current": "適合",
+      "observation": "星座と盤面",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "universal_common_jab",
+      "name": "小突き",
+      "code": "UXWCA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [
+        "tutorial_tsukasa"
+      ],
+      "classification": "ユニバーサル",
+      "owner": "全員・つかさ初期",
+      "current": "共通適合／初期不足",
+      "observation": "木の訓練標的",
+      "previous": "適合・つかさ差分",
+      "plan": "前回の専用絵を追加。共通絵維持",
+      "drawing": "つかさ使用時だけ本人の専用絵",
+      "proposalKeys": [
+        "universal_common_jab__tutorial_tsukasa"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "universal_common_precise_strike",
+      "name": "気合い打ち",
+      "code": "UXWCA02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "current": "適合",
+      "observation": "標的を打つ腕のみ",
+      "previous": "適合・無名の拳士",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "universal_common_precise_strike"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "universal_common_heavy_strike",
+      "name": "重い一撃",
+      "code": "UXWCA03",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [
+        "tutorial_tsukasa"
+      ],
+      "classification": "ユニバーサル",
+      "owner": "全員・つかさ初期",
+      "current": "共通適合／初期不足",
+      "observation": "鉄槌",
+      "previous": "適合・つかさ差分",
+      "plan": "前回の専用絵を追加。共通絵維持",
+      "drawing": "つかさ使用時だけ本人の専用絵",
+      "proposalKeys": [
+        "universal_common_heavy_strike__tutorial_tsukasa"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "universal_common_full_force",
+      "name": "力任せ",
+      "code": "UXWCA04",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "current": "適合",
+      "observation": "地を割る槌",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "universal_common_brace",
+      "name": "身構え",
+      "code": "UXWCS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [
+        "tutorial_tsukasa"
+      ],
+      "classification": "ユニバーサル",
+      "owner": "全員・つかさ初期",
+      "current": "共通適合／初期不足",
+      "observation": "壁際の丸盾",
+      "previous": "適合・つかさ差分",
+      "plan": "前回の専用絵を追加。共通絵維持",
+      "drawing": "つかさ使用時だけ本人の専用絵",
+      "proposalKeys": [
+        "universal_common_brace__tutorial_tsukasa"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "universal_common_immediate_response",
+      "name": "即応",
+      "code": "UXWCS02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [
+        "tutorial_tsukasa"
+      ],
+      "classification": "ユニバーサル",
+      "owner": "全員・つかさ初期",
+      "current": "共通適合／初期不足",
+      "observation": "盾と閃光",
+      "previous": "適合・つかさ差分",
+      "plan": "前回の専用絵を追加。共通絵維持",
+      "drawing": "つかさ使用時だけ本人の専用絵",
+      "proposalKeys": [
+        "universal_common_immediate_response__tutorial_tsukasa"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "universal_common_rebrace",
+      "name": "構え直し",
+      "code": "UXWCS03",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "current": "適合",
+      "observation": "石壁と盾",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "universal_common_hold_ground",
+      "name": "踏ん張り",
+      "code": "UXWCS04",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "current": "適合",
+      "observation": "踏み込む脚のみ",
+      "previous": "適合・無名の旅人",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [
+        "universal_common_hold_ground"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "universal_epic_breakthrough",
+      "name": "突破口",
+      "code": "UXWEA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [
+        "tutorial_tsukasa"
+      ],
+      "classification": "ユニバーサル",
+      "owner": "全員・つかさ初期",
+      "current": "共通適合／初期不足",
+      "observation": "門を貫く光",
+      "previous": "適合・つかさ差分",
+      "plan": "前回の専用絵を追加。共通絵維持",
+      "drawing": "つかさ使用時だけ本人の専用絵",
+      "proposalKeys": [
+        "universal_epic_breakthrough__tutorial_tsukasa"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "universal_epic_whirlwind",
+      "name": "旋風斬",
+      "code": "UXWEA02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "current": "適合",
+      "observation": "竜巻",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "universal_epic_all_in",
+      "name": "渾身の一撃",
+      "code": "UXWEA03",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "current": "適合",
+      "observation": "山頂の剣",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "universal_epic_reconstruction",
+      "name": "再構成",
+      "code": "UXWES01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "current": "適合",
+      "observation": "回転する札",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "universal_epic_free_link",
+      "name": "自由連結",
+      "code": "UXWES02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "current": "適合",
+      "observation": "光る鎖",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "universal_epic_second_wind",
+      "name": "一息",
+      "code": "UXWES03",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "current": "適合",
+      "observation": "夕日の風",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "universal_epic_fortress_stance",
+      "name": "要塞の構え",
+      "code": "UXWES04",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "current": "適合",
+      "observation": "城壁の結界",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "universal_epic_total_defense",
+      "name": "総力防御",
+      "code": "UXWES05",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "current": "適合",
+      "observation": "盾のドーム",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "universal_rare_deterrence",
+      "name": "牽制",
+      "code": "UXWRA01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [
+        "tutorial_tsukasa"
+      ],
+      "classification": "ユニバーサル",
+      "owner": "全員・つかさ初期",
+      "current": "共通適合／初期不足",
+      "observation": "森に向けた槍先",
+      "previous": "適合・つかさ差分",
+      "plan": "前回の専用絵を追加。共通絵維持",
+      "drawing": "つかさ使用時だけ本人の専用絵",
+      "proposalKeys": [
+        "universal_rare_deterrence__tutorial_tsukasa"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "universal_rare_sweeping_cut",
+      "name": "なぎ払い",
+      "code": "UXWRA02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "current": "適合",
+      "observation": "草原を払う斬光",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "universal_rare_sweep",
+      "name": "露払い",
+      "code": "UXWRA03",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "current": "適合",
+      "observation": "露と弧状の光",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "universal_rare_triple_thrust",
+      "name": "三段突き",
+      "code": "UXWRA04",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "current": "適合",
+      "observation": "三本の光",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "universal_rare_equipment_check",
+      "name": "装備点検",
+      "code": "UXWRS01",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "current": "適合",
+      "observation": "整備用具",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "universal_rare_preparatory_motion",
+      "name": "予備動作",
+      "code": "UXWRS02",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "current": "適合",
+      "observation": "稽古場の風",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "universal_rare_readiness",
+      "name": "備え",
+      "code": "UXWRS03",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "current": "適合",
+      "observation": "盾と書付",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "universal_rare_iron_wall",
+      "name": "鉄壁",
+      "code": "UXWRS04",
+      "kind": [
+        "Reward"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニバーサル",
+      "owner": "全クラス",
+      "current": "適合",
+      "observation": "盾の列",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "universal_legend_golden_dawn",
+      "name": "黄金の夜明け",
+      "code": "UXVLS01",
+      "kind": [
+        "Legend"
+      ],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "共通伝説",
+      "owner": "全クラス",
+      "current": "適合",
+      "observation": "朝日と剣",
+      "previous": "—",
+      "plan": "維持",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "starter_summon_3",
+      "name": "ウィスプ",
+      "code": "UXVCU01",
+      "kind": [],
+      "poolClass": "Universal",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "召喚",
+      "owner": "ユニバーサル・特殊",
+      "current": "対象外",
+      "observation": "召喚先の自動絵",
+      "previous": "対象外・ウィスプ",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "starter_summon_3"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "wisp_will_o_wisp",
+      "name": "鬼火",
+      "code": "MXZXA01",
+      "kind": [],
+      "poolClass": null,
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニット行動",
+      "owner": "ウィスプ",
+      "current": "対象外",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "wisp_spark",
+      "name": "火花",
+      "code": "MXZXA02",
+      "kind": [],
+      "poolClass": null,
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニット行動",
+      "owner": "ウィスプ",
+      "current": "対象外",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "wisp_scatterflame",
+      "name": "散火",
+      "code": "MXZXA03",
+      "kind": [],
+      "poolClass": null,
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニット行動",
+      "owner": "ウィスプ",
+      "current": "対象外",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "wisp_aegis",
+      "name": "燐盾",
+      "code": "MXZXS01",
+      "kind": [],
+      "poolClass": null,
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "ユニット行動",
+      "owner": "ウィスプ",
+      "current": "対象外",
+      "observation": "固定絵なし",
+      "previous": "—",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "curse_brand",
+      "name": "烙印",
+      "code": "XXHXH01",
+      "kind": [],
+      "poolClass": null,
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "カース",
+      "owner": "特殊",
+      "current": "対象外",
+      "observation": "烙印",
+      "previous": "—",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "curse_regret",
+      "name": "後悔",
+      "code": "XXHXH02",
+      "kind": [],
+      "poolClass": null,
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "カース",
+      "owner": "特殊",
+      "current": "対象外",
+      "observation": "壊れた懐中時計",
+      "previous": "—",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "curse_burden",
+      "name": "重荷",
+      "code": "XXHXH03",
+      "kind": [],
+      "poolClass": null,
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "カース",
+      "owner": "特殊",
+      "current": "対象外",
+      "observation": "鉄球と鎖",
+      "previous": "—",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "curse_avarice",
+      "name": "強欲",
+      "code": "XXHXH04",
+      "kind": [],
+      "poolClass": null,
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "カース",
+      "owner": "特殊",
+      "current": "対象外",
+      "observation": "髑髏の錠",
+      "previous": "—",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "curse_dread",
+      "name": "恐怖",
+      "code": "XXHXH05",
+      "kind": [],
+      "poolClass": null,
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "カース",
+      "owner": "特殊",
+      "current": "対象外",
+      "observation": "暗い森の目",
+      "previous": "対象外・森の影",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "curse_dread"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "curse_vertigo",
+      "name": "眩暈",
+      "code": "XXHXH06",
+      "kind": [],
+      "poolClass": null,
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "カース",
+      "owner": "特殊",
+      "current": "対象外",
+      "observation": "螺旋の階段",
+      "previous": "—",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "curse_ache",
+      "name": "鈍痛",
+      "code": "XXHXH07",
+      "kind": [],
+      "poolClass": null,
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "カース",
+      "owner": "特殊",
+      "current": "対象外",
+      "observation": "棘に覆われた心臓",
+      "previous": "—",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "curse_oblivion",
+      "name": "忘却",
+      "code": "XXHXH08",
+      "kind": [],
+      "poolClass": null,
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "カース",
+      "owner": "特殊",
+      "current": "対象外",
+      "observation": "散る本",
+      "previous": "—",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "curse_severance",
+      "name": "断絶",
+      "code": "XXHXH09",
+      "kind": [],
+      "poolClass": null,
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "カース",
+      "owner": "特殊",
+      "current": "対象外",
+      "observation": "断たれた鎖",
+      "previous": "—",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [],
+      "proposed": false
+    },
+    {
+      "id": "enemy_guardian_golem_fierce_bash",
+      "name": "猛撃",
+      "code": "M1BXA01",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "ガーディアン・ゴーレム",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・ガーディアン・ゴーレムの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_guardian_golem_fierce_bash"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_guardian_golem_twin_slam",
+      "name": "双撃",
+      "code": "M1BXA02",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "ガーディアン・ゴーレム",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・ガーディアン・ゴーレムの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_guardian_golem_twin_slam"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_six_ghost_divider",
+      "name": "分裂",
+      "code": "M1BXA03",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "シックスゴースト",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・シックスゴーストの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_six_ghost_divider"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_six_ghost_inferno",
+      "name": "業火",
+      "code": "M1BXA04",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "シックスゴースト",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・シックスゴーストの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_six_ghost_inferno"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_slime_king_slam",
+      "name": "叩き潰し",
+      "code": "M1BXA05",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "キング・スライム",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・キング・スライムの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_slime_king_slam"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_guardian_golem_defensive_mode",
+      "name": "防御形態",
+      "code": "M1BXS01",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "ガーディアン・ゴーレム",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・ガーディアン・ゴーレムの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_guardian_golem_defensive_mode"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_six_ghost_embolden",
+      "name": "鼓舞",
+      "code": "M1BXS02",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "シックスゴースト",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・シックスゴーストの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_six_ghost_embolden"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_slime_king_divide",
+      "name": "分裂",
+      "code": "M1BXS03",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "キング・スライム",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・キング・スライムの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_slime_king_divide"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_slime_king_roar",
+      "name": "咆哮",
+      "code": "M1BXS04",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "キング・スライム",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・キング・スライムの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_slime_king_roar"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_six_ghost_grudge",
+      "name": "怨嗟",
+      "code": "M1BXS05",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "シックスゴースト・開幕",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・シックスゴーストの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_six_ghost_grudge"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_hobgoblin_rush",
+      "name": "突進",
+      "code": "M1FXA01",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "ホブゴブリン",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・ホブゴブリンの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_hobgoblin_rush"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_iron_golem_a_iron_fist",
+      "name": "鉄拳",
+      "code": "M1FXA02",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "アイアン・ゴーレム A",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・アイアン・ゴーレム Aの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_iron_golem_a_iron_fist"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_iron_golem_b_hammer_swing",
+      "name": "鉄槌",
+      "code": "M1FXA03",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "アイアン・ゴーレム B",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・アイアン・ゴーレム Bの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_iron_golem_b_hammer_swing"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_iron_golem_c_fortify",
+      "name": "要塞化",
+      "code": "M1FXA04",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "アイアン・ゴーレム C",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・アイアン・ゴーレム Cの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_iron_golem_c_fortify"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_iron_golem_c_ground_pound",
+      "name": "地鳴らし",
+      "code": "M1FXA05",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "アイアン・ゴーレム C",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・アイアン・ゴーレム Cの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_iron_golem_c_ground_pound"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_sleeping_dragon_fire_breath",
+      "name": "火炎の息",
+      "code": "M1FXA06",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "眠れる竜",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・眠れる竜の案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_sleeping_dragon_fire_breath"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_sleeping_dragon_tail_swipe",
+      "name": "尾の一撃",
+      "code": "M1FXA07",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "眠れる竜",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・眠れる竜の案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_sleeping_dragon_tail_swipe"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_hobgoblin_bellow",
+      "name": "咆哮",
+      "code": "M1FXS01",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "ホブゴブリン",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・ホブゴブリンの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_hobgoblin_bellow"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_iron_golem_a_plating",
+      "name": "装甲",
+      "code": "M1FXS02",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "アイアン・ゴーレム A",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・アイアン・ゴーレム Aの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_iron_golem_a_plating"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_iron_golem_b_overheat",
+      "name": "過熱",
+      "code": "M1FXS03",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "アイアン・ゴーレム B",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・アイアン・ゴーレム Bの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_iron_golem_b_overheat"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_sleeping_dragon_slumber",
+      "name": "まどろみ",
+      "code": "M1FXS04",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "眠れる竜・開幕",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・眠れる竜の案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_sleeping_dragon_slumber"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_bandit_backstab",
+      "name": "背刺し",
+      "code": "M1ZXA01",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "バンディット",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・バンディットの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_bandit_backstab"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_big_slime_bounce",
+      "name": "跳ね回り",
+      "code": "M1ZXA02",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "ビッグ・スライム",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・ビッグ・スライムの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_big_slime_bounce"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_cave_bat_b_dive",
+      "name": "急降下",
+      "code": "M1ZXA03",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "ケーブ・バット B",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・ケーブ・バット Bの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_cave_bat_b_dive"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_dark_cultist_dark_strike",
+      "name": "闇の一撃",
+      "code": "M1ZXA04",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "ダーク・カルティスト",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・ダーク・カルティストの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_dark_cultist_dark_strike"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_goblin_c_throw_knife",
+      "name": "投げナイフ",
+      "code": "M1ZXA05",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "ゴブリン C",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・ゴブリン Cの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_goblin_c_throw_knife"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_ogre_club_smash",
+      "name": "棍棒打ち",
+      "code": "M1ZXA06",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "オーガ",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・オーガの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_ogre_club_smash"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_slime_spike_s_flame_tackle",
+      "name": "火炎体当たり",
+      "code": "M1ZXA07",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "スパイク・スライム",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・スパイク・スライムの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_slime_spike_s_flame_tackle"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_blue_orc_war_cry",
+      "name": "雄叫び",
+      "code": "M1ZXS01",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "ブルー・オーク",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・ブルー・オークの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_blue_orc_war_cry"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_cave_bat_a_screech",
+      "name": "金切り声",
+      "code": "M1ZXS02",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "ケーブ・バット A",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・ケーブ・バット Aの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_cave_bat_a_screech"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_dark_cultist_incantation",
+      "name": "詠唱",
+      "code": "M1ZXS03",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "ダーク・カルティスト・開幕",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・ダーク・カルティストの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_dark_cultist_incantation"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_dire_wolf_howl",
+      "name": "遠吠え",
+      "code": "M1ZXS04",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "ダイア・ウルフ",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・ダイア・ウルフの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_dire_wolf_howl"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_goblin_a_taunt",
+      "name": "挑発",
+      "code": "M1ZXS05",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "ゴブリン A",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・ゴブリン Aの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_goblin_a_taunt"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_goblin_b_hide",
+      "name": "隠れる",
+      "code": "M1ZXS06",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "ゴブリン B",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・ゴブリン Bの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_goblin_b_hide"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_jaw_worm_bellow",
+      "name": "咆哮",
+      "code": "M1ZXS07",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "ジョウ・ワーム",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・ジョウ・ワームの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_jaw_worm_bellow"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_louse_red_curl",
+      "name": "丸まる",
+      "code": "M1ZXS08",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "レッド・ラウス",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・レッド・ラウスの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_louse_red_curl"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_mushroom_a_spore_cloud",
+      "name": "胞子雲",
+      "code": "M1ZXS09",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "マッシュルーム A",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・マッシュルーム Aの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_mushroom_a_spore_cloud"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_mushroom_b_sporecoat",
+      "name": "胞子の衣",
+      "code": "M1ZXS10",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "マッシュルーム B",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・マッシュルーム Bの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_mushroom_b_sporecoat"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_red_orc_rage",
+      "name": "激昂",
+      "code": "M1ZXS11",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "レッド・オーク",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・レッド・オークの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_red_orc_rage"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_slime_acid_s_lick",
+      "name": "舐める",
+      "code": "M1ZXS12",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "アシッド・スライム",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・アシッド・スライムの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_slime_acid_s_lick"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_bandit_pickpocket",
+      "name": "すり取り",
+      "code": "M1ZXS13",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "バンディット・開幕",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・バンディットの案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_bandit_pickpocket"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_act2_boss_charge",
+      "name": "突撃",
+      "code": "M2BXA01",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "機兵隊長",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・機兵隊長の案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_act2_boss_charge"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_act2_boss_volley",
+      "name": "一斉射撃",
+      "code": "M2BXA02",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "機兵隊長",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・機兵隊長の案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_act2_boss_volley"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_act2_boss_fortify",
+      "name": "要塞化",
+      "code": "M2BXS01",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "機兵隊長",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・機兵隊長の案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_act2_boss_fortify"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_act2_elite_heavy",
+      "name": "重撃",
+      "code": "M2FXA01",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "重装機兵",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・重装機兵の案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_act2_elite_heavy"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_act2_elite_stance",
+      "name": "構え",
+      "code": "M2FXS01",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "重装機兵",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・重装機兵の案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_act2_elite_stance"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_act2_brute_smash",
+      "name": "叩きつけ",
+      "code": "M2ZXA01",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "剛拳",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・剛拳の案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_act2_brute_smash"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_act2_grunt_slash",
+      "name": "斬撃",
+      "code": "M2ZXA02",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "鋼兵",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・鋼兵の案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_act2_grunt_slash"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_act3_boss_storm",
+      "name": "嵐撃",
+      "code": "M3BXA01",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "終焉の王",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・終焉の王の案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_act3_boss_storm"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_act3_boss_wrath",
+      "name": "憤怒",
+      "code": "M3BXA02",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "終焉の王",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・終焉の王の案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_act3_boss_wrath"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_act3_boss_bulwark",
+      "name": "防壁",
+      "code": "M3BXS01",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "終焉の王",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・終焉の王の案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_act3_boss_bulwark"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_act3_elite_execute",
+      "name": "処刑",
+      "code": "M3FXA01",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "深淵の執行者",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・深淵の執行者の案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_act3_elite_execute"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_act3_elite_rampart",
+      "name": "城壁",
+      "code": "M3FXS01",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "深淵の執行者",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・深淵の執行者の案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_act3_elite_rampart"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_act3_elite_verdict",
+      "name": "宣告",
+      "code": "M3FXS02",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "深淵の執行者・開幕",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・深淵の執行者の案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_act3_elite_verdict"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_act3_brute_crush",
+      "name": "粉砕",
+      "code": "M3ZXA01",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "闇鎧騎士",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・闇鎧騎士の案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_act3_brute_crush"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_act3_grunt_pierce",
+      "name": "刺突",
+      "code": "M3ZXA02",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "闇兵",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・闇兵の案",
+      "plan": "変更なし",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_act3_grunt_pierce"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_common_attack",
+      "name": "通常攻撃",
+      "code": "MXWXA01",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "共通34体",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・鋼兵の案",
+      "plan": "持ち主単位の案",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_common_attack"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_common_double_attack",
+      "name": "連続攻撃",
+      "code": "MXWXA02",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "共通6体",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・ゴブリン Aの案",
+      "plan": "持ち主単位の案",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_common_double_attack"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_common_heavy_attack",
+      "name": "強攻撃",
+      "code": "MXWXA03",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "共通10体",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・眠れる竜の案",
+      "plan": "持ち主単位の案",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_common_heavy_attack"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_common_prepare",
+      "name": "臨戦態勢",
+      "code": "MXWXS01",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "共通13体",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・ダイア・ウルフの案",
+      "plan": "持ち主単位の案",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_common_prepare"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_common_defend",
+      "name": "通常防御",
+      "code": "MXWXS02",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "共通34体",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・ガーディアン・ゴーレムの案",
+      "plan": "持ち主単位の案",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_common_defend"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_common_heavy_defend",
+      "name": "強防御",
+      "code": "MXWXS03",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "共通8体",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・キング・スライムの案",
+      "plan": "持ち主単位の案",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_common_heavy_defend"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_common_strengthen",
+      "name": "攻勢強化",
+      "code": "MXWXS04",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "共通5体",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・オーガの案",
+      "plan": "持ち主単位の案",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_common_strengthen"
+      ],
+      "proposed": false
+    },
+    {
+      "id": "enemy_common_weaken",
+      "name": "萎縮付与",
+      "code": "MXWXS05",
+      "kind": [],
+      "poolClass": "Enemy",
+      "eligible": [],
+      "deckOwners": [],
+      "classification": "敵行動",
+      "owner": "共通5体",
+      "current": "対象外",
+      "observation": "持ち主の自動絵",
+      "previous": "対象外・シックスゴーストの案",
+      "plan": "持ち主単位の案",
+      "drawing": "",
+      "proposalKeys": [
+        "enemy_common_weaken"
+      ],
+      "proposed": false
+    }
+  ]
+}
