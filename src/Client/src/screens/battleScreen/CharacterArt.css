@@ -1,0 +1,124 @@
+/* 第5案。操作領域・ゲージ・コンボ・行動ログは各テーマの配置を引き継ぐ。 */
+.battle-screen[data-art-theme="character"] {
+  .battle__pattern {
+    background: linear-gradient(#10090555, transparent 22% 75%, #10090533);
+  }
+
+  .battle__pattern::before,
+  .battle__pattern::after,
+  .hand-wrap::before,
+  .hand-wrap::after,
+  .end-turn::after,
+  .battle__slot.is-targeted .status-hp::after {
+    content: none;
+  }
+
+  .pile,
+  .pile .pile__num,
+  .battle__side .status-replay-button,
+  .battle__side .status-replay-button[data-feed-state="ready"],
+  .battle__side .slot-action-label__text {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: white;
+    text-shadow: -1px -1px #100906, 1px -1px #100906, -1px 1px #100906, 1px 1px #100906, 0 2px 2px #100906;
+  }
+
+  .battle__side .slot-action-label__text {
+    border-image: none;
+    line-height: 1.25;
+  }
+
+  .pile .pile__num {
+    font: bold 19px/1 var(--font-body);
+    -webkit-text-stroke: 3px #100906;
+    paint-order: stroke fill;
+  }
+
+  .pile__sym--img { filter: drop-shadow(0 2px 2px #130b09); }
+  .battle__side .status-replay-button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+    color: #ffdc82;
+    text-decoration: underline;
+  }
+
+  .end-turn {
+    background: none;
+    clip-path: none;
+    padding-left: 34px;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 2px #05040a, 0 0 4px black;
+  }
+  .end-turn::before {
+    inset: 0;
+    background: var(--hero-ui-ready, url('/assets/ui/heroes/default_frame/ready.png')) center / 100% 100% no-repeat;
+  }
+  .end-turn.is-ready:not(:disabled) { filter: brightness(1.15) drop-shadow(0 0 5px #afffc0); }
+
+  .combo-skill-button__name { padding-top: 5px; }
+  .energy__val { align-items: center; }
+  .energy__recovery { align-self: flex-end; font-size: 16px; padding-bottom: 2px; }
+
+  /* オーラは影とキャラの手前に出さない。基準は足元のY=190。 */
+  .shion-phase {
+    position: absolute;
+    left: 50%;
+    top: 148px;
+    width: 160px;
+    height: 68px;
+    transform: translateX(-50%);
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+  [data-shion-phase="motion"] .shion-phase { top: 139px; }
+  [data-shion-phase] :is(.status-hp, .status-block) { translate: 0 22px; }
+  [data-shion-phase] .status-buffs { translate: 0 3px; }
+  [data-shion-phase] .status-hp::before {
+    content: "静";
+    position: absolute;
+    left: 106px;
+    top: 0;
+    color: #b5eaff;
+    font: bold 16px/20px var(--font-body);
+    text-shadow: 1px 1px 1px black, -1px -1px 1px black;
+  }
+  [data-shion-phase="motion"] .status-hp::before { content: "動"; color: #ffac93; }
+
+  .character-skill-burst[data-illustrated] {
+    display: grid;
+    place-items: center;
+    background: #07060b99;
+  }
+  .character-skill-burst[data-illustrated]::before,
+  .character-skill-burst[data-illustrated]::after,
+  .character-skill-burst[data-illustrated] :is(.character-skill-burst__rays, .character-skill-burst__sigil) {
+    display: none;
+  }
+  .character-skill-burst__art {
+    position: relative;
+    width: 1008px;
+    height: 336px;
+    z-index: 2;
+    image-rendering: auto;
+    animation: character-art-enter var(--skill-burst-duration) ease-out both;
+  }
+  .character-skill-burst[data-illustrated] .character-skill-burst__copy {
+    right: calc(50% - 405px);
+    top: calc(50% - 68px);
+    width: 480px;
+    height: 136px;
+    padding: 0;
+    justify-content: center;
+    align-items: center;
+    clip-path: none;
+    background: none;
+    z-index: 3;
+  }
+  .character-skill-burst[data-illustrated] .character-skill-burst__bar { width: 80%; }
+}
+@keyframes character-art-enter {
+  from { opacity: 0; transform: translateX(-140px); }
+  14%, 86% { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(70px); }
+}
+html:not([data-motion="full"]) .character-skill-burst__art { animation: none; }

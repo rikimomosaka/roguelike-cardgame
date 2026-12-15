@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { cardArt, cardArtFull, cardOwnerImageId } from '../../presentation/assets'
 import actorAssets from '../../presentation/generated/actor-assets.json'
 import type { DevContentSummary } from '../../api/devContent'
 
@@ -114,15 +115,21 @@ export function CardArtPanel({ cardId, dirty, cards }: {
     return hero ? `${cardName}（${hero} 用）` : cardName
   }
   const disabled = busy || dirty
+  const full = cardArtFull(cardId)
+  const owner = cardOwnerImageId(cardId)
+  const ownerArt = owner && cardArt(cardId, null, 'character', owner)
 
   return (
     <section className="card-art-panel" aria-label="カードイラスト">
       <h3>カードイラスト</h3>
+      {full && <figure><img src={full} alt="全面イラスト" /><figcaption>全面イラスト（112×157）</figcaption></figure>}
+      {ownerArt && <figure><img src={ownerArt} alt="持ち主専用イラスト" />
+        <figcaption>持ち主専用（{owner}）。通常絵を登録するとそちらが優先されます。</figcaption></figure>}
       <p className="card-art-panel__spec">
         ゲームは <code>/assets/cards/art/&lt;カードID&gt;.png</code> を表示し、遊んでいるキャラ用の絵違い
         <code>&lt;カードID&gt;__&lt;キャラID&gt;.png</code> があればそちらを優先します。規格: {info?.spec ?? '106×80'}
       </p>
-      {info && info.entries.length === 0 && <p className="card-art-panel__empty">イラスト未設定（仮の絵で表示されます）。</p>}
+      {info && !full && !ownerArt && info.entries.length === 0 && <p className="card-art-panel__empty">イラスト未設定（仮の絵で表示されます）。</p>}
       <ul className="card-art-panel__list">
         {info?.entries.map(entry => (
           <li key={entry.name}>

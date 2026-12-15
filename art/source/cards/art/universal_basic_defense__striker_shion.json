@@ -1,10 +1,5 @@
 {
-  "note": "tools/art-pipeline/compose-card-art.mjs が生成（指示文は card-art-prompts.mjs）",
-  "kind": "backdrop",
-  "seed": 2,
-  "actor": {
-    "hero": "striker_shion",
-    "sheet": "guard",
-    "frame": 3
-  }
+  "kind": "採用原画からのドット版",
+  "mode": "native",
+  "source": "art/source/_prototypes/2026-12-15-starter-card-art/pixel/universal_basic_defense__striker_shion.png"
 }

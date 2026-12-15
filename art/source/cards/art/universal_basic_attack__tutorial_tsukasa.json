@@ -1,10 +1,5 @@
 {
-  "note": "tools/art-pipeline/compose-card-art.mjs が生成（指示文は card-art-prompts.mjs）",
-  "kind": "backdrop",
-  "seed": 2,
-  "actor": {
-    "hero": "tutorial_tsukasa",
-    "sheet": "attack",
-    "frame": 2
-  }
+  "kind": "採用原画からのドット版",
+  "mode": "native",
+  "source": "art/source/_prototypes/2026-12-15-starter-card-art/pixel/universal_basic_attack__tutorial_tsukasa.png"
 }

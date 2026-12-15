@@ -1,12 +1,11 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { TITLE_LOGO, heroStandingHd, portraitHd, standingImage } from './assets'
+import { TSUKASA_EXPRESSIONS, TITLE_LOGO, heroStandingHd, portraitHd, standingImage } from './assets'
 
 const PUBLIC = path.resolve(__dirname, '../../public')
 const HEROES = ['default', 'striker_shion', 'striker_cain', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa']
 const STANDING = ['default', 'striker_shion', 'striker_cain', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tsukasa']
-const TSUKASA_EXPRESSIONS = ['normal', 'smile', 'gentle', 'wink', 'surprise', 'trouble']
 /** ドット絵ではない大きな絵 1 枚の上限。PNG のままだと 400 KB〜2 MB あり、回線の遠い人には重い（2026-12-12）。 */
 const MAX_BYTES = 200 * 1024
 
@@ -33,7 +32,13 @@ describe('ドット絵ではない大きな絵（きれいな立ち絵・顔絵�
       expect(image.hd).toBe(true)
       expectLightWebp(image.src)
     }
-    for (const expression of TSUKASA_EXPRESSIONS) expectLightWebp(standingImage('tsukasa', expression).src)
+    expect(Object.keys(TSUKASA_EXPRESSIONS)).toHaveLength(24)
+    for (const expression of Object.keys(TSUKASA_EXPRESSIONS)) {
+      const { src, hd, fallback } = standingImage('tsukasa', expression)
+      expect(hd).toBe(true)
+      expectLightWebp(src)
+      expect(fs.existsSync(path.join(PUBLIC, fallback!))).toBe(true)
+    }
     for (const id of HEROES) expectLightWebp(heroStandingHd(id)!)
   })
 
@@ -49,7 +54,7 @@ describe('ドット絵ではない大きな絵（きれいな立ち絵・顔絵�
   })
 
   it('きれいな絵が無い表情・キャラは、今までどおりドット絵（PNG）', () => {
-    expect(standingImage('tsukasa', 'angry')).toEqual({ src: '/assets/standing/tsukasa_angry.png', hd: false })
+    expect(standingImage('tsukasa', 'angry', 'original')).toEqual({ src: '/assets/standing/tsukasa_angry.png', hd: false })
     expect(portraitHd('new_hero_test')).toEqual({ src: '/assets/portraits/new_hero_test.png', hd: false })
   })
 })

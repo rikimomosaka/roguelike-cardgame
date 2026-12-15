@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { usePresentationSettings } from '../presentation/PresentationContext'
 import { actorBottom, speakerName, stageAt, standingSrc } from './stage'
 import { stageSize } from '../stage'
 import type { DialogueFocusRect, DialogueLogEntry, DialogueResult, DialogueScene } from './types'
@@ -381,6 +382,12 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
 
 /** 立ち絵。きれいな絵はなめらかに、ドット絵は画素のまま拡大する。 */
 function ActorImage({ id, expression }: { id: string; expression?: string }) {
-  const { src, hd } = standingSrc(id, expression)
-  return <img src={src} className={hd ? 'is-hd' : undefined} alt="" draggable={false} />
+  const { settings: { artTheme } } = usePresentationSettings()
+  const { src, hd, fallback } = standingSrc(id, expression, artTheme)
+  return <img src={src} className={hd ? 'is-hd' : undefined} alt="" draggable={false}
+    onError={({ currentTarget }) => {
+      if (!fallback || currentTarget.getAttribute('src') === fallback) return
+      currentTarget.classList.remove('is-hd')
+      currentTarget.src = fallback
+    }} />
 }

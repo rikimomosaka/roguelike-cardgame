@@ -1,3 +1,5 @@
+import { usePresentationSettings } from '../../presentation/PresentationContext'
+import type { ArtTheme } from '../../presentation/presentationSettings'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { getBattleReplay } from '../../api/battle'
 import { actorMetrics, actorSheet, cardArt, cardBack, heroUi, potionIcon } from '../../presentation/assets'
@@ -80,16 +82,16 @@ type Action = {
   ability?: BattleReplayEntryDto['ability']
 }
 
-function cardAction({ playSequence, card }: FinisherRecordCardDto, heroId?: string): Action {
+function cardAction({ playSequence, card }: FinisherRecordCardDto, theme: ArtTheme, heroId?: string, ownerId?: string): Action {
   return {
     sequence: playSequence, kind: 'カード', name: card.displayName,
-    image: cardArt(card.definitionId, heroId) ?? cardBack(), card,
+    image: cardArt(card.definitionId, heroId, theme, ownerId) ?? cardBack(), card,
   }
 }
 
-function logAction(entry: BattleReplayEntryDto, heroId?: string): Action | null {
+function logAction(entry: BattleReplayEntryDto, theme: ArtTheme, heroId?: string, ownerId?: string): Action | null {
   const { kind, card, sequence, ability, source } = entry
-  if (kind === 'playCard' && card) return cardAction({ playSequence: sequence, card }, heroId)
+  if (kind === 'playCard' && card) return cardAction({ playSequence: sequence, card }, theme, heroId, ownerId)
   const id = ability?.definitionId ?? source?.actionDefinitionId ?? entry.note
   const name = ability?.displayName ?? source?.actionDisplayName
   if (kind === 'usePotion') {
@@ -98,7 +100,7 @@ function logAction(entry: BattleReplayEntryDto, heroId?: string): Action | null 
   if (kind === 'useCharacterSkill') {
     const ultimate = id === 'ultimate'
     const label = ultimate ? '奥義' : '戦技'
-    return { sequence, kind: label, name: name ?? label, image: heroUi(heroId, ultimate ? 'ultimate' : 'tactical'), ability }
+    return { sequence, kind: label, name: name ?? label, image: heroUi(heroId, ultimate ? 'ultimate' : 'tactical', theme), ability }
   }
   return null
 }
@@ -160,6 +162,8 @@ export function BattleLogModal({ accountId, participantId, actorInstanceId, turn
   plannedIntent?: ReactNode
   onClose: () => void
 }) {
+  const { settings: { artTheme } } = usePresentationSettings()
+  const ownerId = useCardArtOwner()?.imageId
   const [log, setLog] = useState<Map<number, Action[]> | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, retry] = useState(0)
@@ -176,7 +180,7 @@ export function BattleLogModal({ accountId, participantId, actorInstanceId, turn
         if (entry.viewKind !== 'action') continue
         if (participantId && entry.participantId !== participantId) continue
         if (actorInstanceId && entry.actorInstanceId !== actorInstanceId) continue
-        const action = logAction(entry, heroId)
+        const action = logAction(entry, artTheme, heroId, ownerId)
         if (!action) continue
         const actions = turns.get(entry.turn) ?? []
         actions.push(action)
@@ -185,7 +189,7 @@ export function BattleLogModal({ accountId, participantId, actorInstanceId, turn
       setLog(turns)
     }).catch(() => { if (!cancelled) setFailed(true) })
     return () => { cancelled = true }
-  }, [accountId, participantId, actorInstanceId, heroId, attempt])
+  }, [accountId, participantId, actorInstanceId, heroId, attempt, artTheme, ownerId])
 
   // 初回と非同期取得後だけ末尾へ。閲覧中に過去のターンから引き戻さない。
   useLayoutEffect(() => {
@@ -208,7 +212,7 @@ export function BattleLogModal({ accountId, participantId, actorInstanceId, turn
   const current = groups.get(turn) ?? []
   const recorded = current.filter(action => action.card).length
   if (history.length > recorded) {
-    groups.set(turn, [...current, ...history.slice(recorded).map(item => cardAction(item, heroId))])
+    groups.set(turn, [...current, ...history.slice(recorded).map(item => cardAction(item, artTheme, heroId, ownerId))])
   }
   const count = planCount(record, afterimage)
   const stand = actorImage ?? (heroId && actorMetrics('heroes', heroId) ? actorSheet('heroes', heroId) : undefined)

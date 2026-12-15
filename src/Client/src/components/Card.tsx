@@ -8,6 +8,7 @@ import { CardDesc } from './CardDesc'
 import { useCardCatalog } from '../hooks/useCardCatalog'
 import { useUnitCatalog } from '../hooks/useUnitCatalog'
 import type { CardPoolClass } from '../api/catalog'
+import { usePresentationSettings } from '../presentation/PresentationContext'
 import { cardArt, cardArtFull, cardFrame } from '../presentation/assets'
 import { AmbientScene } from './ambient/AmbientScene'
 import { legendaryCardScene } from './ambient/legendaryCardScenes'
@@ -146,14 +147,15 @@ export function Card({
   const typeFrameSrc = cardFrame('types', type)
   const costFrameSrc = cardFrame('costs', frameAffiliation)
   // レジェンダリーで全面の絵があるカードは、所属の枠・窓の絵の代わりに、全面の絵と外の縁だけの枠で出す。
+  const { settings: { artTheme } } = usePresentationSettings()
   const fullArtSrc = legendaryFrame && !art
-    ? cardArtFull(cardId)
+    ? cardArtFull(cardId, artTheme)
     : null
-  const artSrc = cardArt(cardId, useCardArtHero())
   // 敵カードで専用のイラストが無い時は、持ち主の敵のドット絵を色付きの背景で出す。
   const artOwner = useCardArtOwner()
   // サモンカードは、呼ぶ相手のドット絵を、レアリティごとの背景の上に出す（敵は味方の向きに反転）。
   const summonInfo = useCardCatalog().catalog?.[cardId ?? '']?.summon
+  const artSrc = cardArt(cardId, useCardArtHero(), artTheme, summonInfo?.imageId ?? artOwner?.imageId)
   const summonTone = SUMMON_ART_TONES[rarity] ?? 'summon-c'
   const ownerArt = art || artSrc
     ? null

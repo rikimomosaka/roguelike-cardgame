@@ -302,6 +302,52 @@ describe('BattleScreen character skill integration', () => {
     vi.unstubAllGlobals()
   })
 
+  it.each(['calm', 'motion'] as const)('shows Shion’s %s aura behind the shadow and keeps the common gauge', async phase => {
+    const initial = battleState({
+      allies: [{ ...actor('hero-1', 'hero', 'Ally'), phase }],
+      participants: [participant({ characterId: 'striker_shion', comboGauge: 7 })],
+    })
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify(initial), { status: 200 }))
+    const { container } = renderBattle()
+    const aura = await screen.findByAltText(phase === 'calm' ? '静' : '動')
+    expect(aura).toHaveAttribute('src', `/assets/ui/battle/striker_shion/${phase}.png`)
+    expect(aura.parentElement?.querySelector('.sprite-shadow')).not.toBeNull()
+    expect(container.querySelector('.combo-gauge')).not.toBeNull()
+    const battle = container.querySelector<HTMLElement>('.battle')!
+    for (const part of ['energy', 'tactical', 'ultimate', 'ready']) {
+      expect(battle.style.getPropertyValue('--hero-ui-' + part)).toContain('/assets/ui/battle/striker_shion/' + part)
+    }
+  })
+
+  it('plays the 4-column miasma sheet for Cain’s tactical action only', async () => {
+    const cain = participant({ characterId: 'striker_cain', comboGauge: 10 })
+    const initial = battleState({ participants: [cain] })
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.endsWith('/runs/current/battle')) return new Response(JSON.stringify(initial))
+      if (url.endsWith('/runs/current/battle/use-tactical-skill')) {
+        return new Response(JSON.stringify({
+          state: initial,
+          steps: [{
+            event: {
+              kind: 'UseCharacterSkill', order: 0, casterInstanceId: 'hero-1', targetInstanceId: null,
+              amount: 2, cardId: null, note: 'tactical', blockedAmount: null, hitIndex: null,
+            },
+            snapshotAfter: initial,
+          }],
+        } satisfies BattleActionResponseDto))
+      }
+      throw new Error(url)
+    })
+    const { container } = renderBattle()
+    fireEvent.click(await screen.findByRole('button', { name: /^戦技/ }))
+    await waitFor(() => {
+      expect(container.querySelector('[data-motion="tactical"] img')).toHaveAttribute(
+        'src', '/assets/actors/heroes/striker_cain/miasma.png')
+    }, { timeout: 3500 })
+    await waitFor(() => expect(container.querySelector('img[src$="/miasma.png"]')).toBeNull())
+  }, 6000)
+
   it('signals armed Contingencies on the Exhaust pile and its card face', async () => {
     const base = battleState()
     const initial = battleState({
@@ -419,7 +465,7 @@ describe('BattleScreen character skill integration', () => {
       name: 'LOG（保存されたアクション1枚）',
     }))
 
-    fireEvent.click(await screen.findByRole('button', { name: /保存されたアクション/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /^保存されたアクション · 1$/ }))
     expect(await screen.findByRole('dialog', { name: '保存されたアクション' })).toBeInTheDocument()
     expect(container.querySelector('.finisher-record__cards .card__name')).toHaveTextContent('決着斬り')
     expect(container.querySelector('[data-afterimage-order="1"]')).not.toBeNull()
@@ -679,8 +725,11 @@ describe('BattleScreen character skill integration', () => {
     expect(cutin.style.getPropertyValue('--skill-burst-duration')).toBe('2400ms')
     expect(cutin).toHaveTextContent('奥義')
     expect(cutin).toHaveTextContent('鉄壁反攻')
+    const illustration = cutin.querySelector<HTMLImageElement>('.character-skill-burst__art')
+    expect(illustration).toHaveAttribute('src', '/assets/ui/battle/guardian_mireille/cutin.png')
+    fireEvent.error(illustration!)
     const portrait = cutin.querySelector<HTMLImageElement>('.character-skill-burst__portrait')
-    // 奥義はきれいな立ち絵を、会話と同じ左の位置に出す。読めなければ顔絵、それも読めなければ既定の顔絵。
+    // 専用絵がないときは立ち絵 → 顔絵 → 既定の顔絵。
     expect(portrait).toHaveAttribute('src', '/assets/standing_hd/guardian_mireille.webp')
     expect(portrait).toHaveClass('is-standing')
     expect(screen.queryByText('攻勢を1付与')).toBeNull()

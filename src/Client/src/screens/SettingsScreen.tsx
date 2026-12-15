@@ -245,6 +245,16 @@ function SettingsScreenInner({ onBack, embedded, onOpenDev }: InnerProps) {
               ]}
               onChange={screenFrame => updatePresentationSettings({ screenFrame })}
             />
+            <ChoiceRow<'character' | 'original'>
+              label="イラスト・戦闘装飾"
+              ariaLabel="イラスト・戦闘装飾"
+              value={presentation.artTheme}
+              options={[
+                { value: 'character', label: 'キャラ別' },
+                { value: 'original', label: '従来' },
+              ]}
+              onChange={artTheme => updatePresentationSettings({ artTheme })}
+            />
             <ChoiceRow<BattleTheme>
               label="戦闘UI"
               ariaLabel="戦闘UI"

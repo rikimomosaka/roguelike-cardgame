@@ -4,6 +4,8 @@
  * コードから画像パスを直接書かず、必ずここの関数を通す。
  * 表示用ファイルは tools/art-pipeline/build-assets.mjs が art/source/ から生成する。
  */
+import art from './generated/adopted-art.json'
+import type { ArtTheme } from './presentationSettings'
 import actorAssets from './generated/actor-assets.json'
 
 const ROOT = '/assets'
@@ -58,18 +60,33 @@ const CARD_ART_IDS: ReadonlySet<string> = new Set((actorAssets as { cardArt?: st
  * カードのイラスト。heroId を渡すと、そのキャラ用の絵違い（<カード ID>__<キャラ ID>）があればそちらを使う
  * （全クラス共通の基本カード「攻撃の基本」等を、遊んでいるキャラの絵にする）。
  */
-export const cardArt = (cardId: string | null | undefined, heroId?: string | null): string | null => {
+export function cardArt(
+  cardId: string | null | undefined, heroId?: string | null, theme: ArtTheme = 'character',
+  ownerId?: string,
+): string | null {
   if (!cardId) return null
+  const original = theme === 'original'
   const variant = heroId ? `${cardId}__${heroId}` : null
-  if (variant && CARD_ART_IDS.has(variant)) return `${ROOT}/cards/art/${variant}.png`
-  return CARD_ART_IDS.has(cardId) ? `${ROOT}/cards/art/${cardId}.png` : null
+  const key = variant && CARD_ART_IDS.has(variant) && !(original && art.added.includes(variant)) ? variant : cardId
+  if (original && art.replaced.includes(key)) return `${ROOT}/original/cards/art/${key}.png`
+  if (CARD_ART_IDS.has(key) && !(original && art.added.includes(key))) return `${ROOT}/cards/art/${key}.png`
+  // 同じ行動でも使い手が違えば、従来の持ち主ドットに任せる。
+  const actor = cardOwnerImageId(cardId)
+  if (original || !actor) return null
+  // 固有行動と固定のウィスプは図鑑でも出せる。共通行動に限り実際の持ち主が必須。
+  if (cardId !== 'starter_summon_3' && (ownerId || cardId.startsWith('enemy_common_')) && actor !== ownerId) return null
+  return `${ROOT}/cards/owners/${cardId}.png`
 }
+
+const owners: Readonly<Record<string, string>> = art.owners
+export const cardOwnerImageId = (id: string) => Object.hasOwn(owners, id) ? owners[id] : undefined
 
 /** レジェンダリーカードの全面の絵（112×157）がある ID。 */
 const CARD_ART_FULL_IDS: ReadonlySet<string> = new Set((actorAssets as { cardArtFull?: string[] }).cardArtFull ?? [])
 /** カード全面の絵（レジェンダリー）。無いカードは null（ふつうのカードの見た目で出す）。 */
-export const cardArtFull = (cardId: string | null | undefined): string | null =>
-  cardId && CARD_ART_FULL_IDS.has(cardId) ? `${ROOT}/cards/art-full/${cardId}.png` : null
+export const cardArtFull = (cardId: string | null | undefined, theme: ArtTheme = 'character'): string | null =>
+  cardId && CARD_ART_FULL_IDS.has(cardId)
+    ? `${ROOT}${theme === 'original' && art.full.includes(cardId) ? '/original' : ''}/cards/art-full/${cardId}.png` : null
 
 // ---- キャラクター ----
 export const DEFAULT_HERO_ID = 'default'
@@ -129,13 +146,25 @@ export const heroMotions = (heroId: string): Record<string, HeroMotionInfo> | un
 export const TITLE_LOGO = `${ROOT}/ui/title/logo.webp`
 export type HeroUiPart = 'combo' | 'tactical' | 'ultimate' | 'ready' | 'energy' | 'intent_plate'
 /**
- * 主人公ごとの戦闘操作UI（tools/art-pipeline/gen-hero-ui.mjs がキャラの配色・モチーフで描く、2026-12-02）。
+ * 主人公ごとの戦闘操作UI。キャラ別の採用素材は ui/battle、従来版は ui/heroes を使う。
  * 専用の絵が無い主人公（新キャラの試作中・設定抜け）は汎用の枠（default_frame）。
  */
 export const HEROES_WITH_OWN_UI: ReadonlySet<string> = new Set<string>([
   'default', 'striker_shion', 'striker_cain', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa',
 ])
-export const heroUi = (heroId: string | null | undefined, part: HeroUiPart) => {
+export const heroUiPhase = (phase: 'calm' | 'motion') => `${ROOT}/ui/battle/striker_shion/${phase}.png`
+
+export const heroCutin = (id: string | undefined, theme: ArtTheme) =>
+  theme === 'character' && id && HEROES_WITH_OWN_UI.has(id) ? `${ROOT}/ui/battle/${id}/cutin.png` : null
+
+export function battlePile(id: 'draw' | 'discard' | 'exhaust', theme: ArtTheme) {
+  return theme === 'character' ? `${ROOT}/ui/battle/common/pile_${id}.png` : battleIcon(`pile_${id}`)
+}
+
+export const heroUi = (heroId: string | null | undefined, part: HeroUiPart, theme: ArtTheme = 'character') => {
+  if (theme === 'character' && heroId && HEROES_WITH_OWN_UI.has(heroId) && part !== 'combo' && part !== 'intent_plate') {
+    return `${ROOT}/ui/battle/${heroId}/${part}.png`
+  }
   const id = heroId && HEROES_WITH_OWN_UI.has(heroId) ? heroId : 'default_frame'
   return `${ROOT}/ui/heroes/${id}/${part}.png`
 }
@@ -148,14 +177,29 @@ export const heroUiGlow = (heroId: string | null | undefined): string => (heroId
 /**
  * きれいな立ち絵（ドット絵にしない版、tools/art-pipeline/standing-hd.mjs、2026-12-02）がある立ち絵 ID と、その絵で出せる表情。
  * null は表情の指定なし（元の絵）だけ。normal は元の絵、それ以外の表情は `<id>_<表情>.webp`（元の絵と顔の位置をそろえてある）。
- * きれいな絵が無い表情（つかさの angry など）は、その表情だけドット絵のまま出す。
+ * 従来版でHDがない表情にはドット絵を使う。
  */
 const HD_STANDING: Readonly<Record<string, readonly string[] | null>> = {
   default: null, striker_shion: null, striker_cain: null, guardian_mireille: null, tactician_yuno: null, enhancer_lyra: null,
   tsukasa: ['normal', 'smile', 'gentle', 'wink', 'surprise', 'trouble'],
 }
-/** 会話・カットインの立ち絵。hd はきれいな絵（ぼかして拡大してよい）、それ以外はドット絵。 */
-export function standingImage(actorId: string, expression?: string): { src: string; hd: boolean } {
+export const TSUKASA_EXPRESSIONS = art.expressions
+
+/** 第二稿はHD・ドットとも下中央を固定。旧版にない表情は通常に戻す。 */
+export function standingImage(actorId: string, expression?: string, theme: ArtTheme = 'character'): {
+  src: string; hd: boolean; fallback?: string
+} {
+  if (actorId === 'tsukasa') expression ||= 'normal'
+  if (actorId === 'tsukasa' && expression && Object.hasOwn(TSUKASA_EXPRESSIONS, expression)) {
+    if (theme === 'character') {
+      const suffix = expression === 'normal' ? '' : '_' + expression
+      return {
+        src: `${ROOT}/dialogue/tsukasa${suffix}.webp`, hd: true,
+        fallback: `${ROOT}/dialogue/tsukasa_${expression}.png`,
+      }
+    }
+    if (expression !== 'angry' && !HD_STANDING.tsukasa?.includes(expression)) expression = 'normal'
+  }
   const hd = HD_STANDING[actorId]
   if (hd !== undefined && (!expression || (hd ?? []).includes(expression))) {
     const name = !expression || expression === 'normal' ? actorId : `${actorId}_${expression}`

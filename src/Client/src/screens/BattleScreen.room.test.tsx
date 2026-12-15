@@ -161,7 +161,7 @@ function snapshot(myMemberId: string | null = 'player:1'): RunSnapshotDto {
 
 /** 設定の「戦闘UI」を「従来」にした時の表示・演出設定（ほかは既定のまま）。 */
 const classicPresentation: PresentationContextValue = {
-  settings: { ...DEFAULT_PRESENTATION_SETTINGS, battleTheme: 'classic' },
+  settings: { ...DEFAULT_PRESENTATION_SETTINGS, battleTheme: 'classic', artTheme: 'original' },
   systemReducedMotion: false,
   effectiveMotionLevel: DEFAULT_PRESENTATION_SETTINGS.motionLevel,
   screenShakeEnabled: DEFAULT_PRESENTATION_SETTINGS.screenShake,
@@ -814,9 +814,18 @@ describe('BattleScreen: ルームの戦闘', () => {
     expect(container.querySelector('.battle-wait')).toBeNull()
   })
 
-  it('味方の足元の名前は、それぞれの席の名前で出す（全員を自分の名前にしない）', async () => {
+  it('キャラ別装飾では足元に名札を出さず影を残す', async () => {
     serve(battleState())
     const { container } = renderBattle()
+    await ready(container)
+    expect(container.querySelector('.status-name')).toBeNull()
+    expect(container.querySelector('.battle__side--player .sprite-shadow')).not.toBeNull()
+    expect(container.querySelector('.pile--draw img')).toHaveAttribute('src', '/assets/ui/battle/common/pile_draw.png')
+  })
+
+  it('従来版では各席の名前を味方の足元に出す', async () => {
+    serve(battleState())
+    const { container } = renderBattle('player:1', 'classic')
     await ready(container)
     const names = Array.from(container.querySelectorAll('.battle__side--player .battle__slot'))
       .map(slot => slot.textContent ?? '')

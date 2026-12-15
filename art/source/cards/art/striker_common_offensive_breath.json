@@ -1,4 +1,5 @@
 {
-  "note": "PixelLab の一枚絵（tools/art-pipeline/gen-striker-pool-art.mjs）。106×80 をそのまま使う。",
-  "mode": "native"
+  "kind": "採用原画からのドット版",
+  "mode": "native",
+  "source": "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_common_offensive_breath.png"
 }

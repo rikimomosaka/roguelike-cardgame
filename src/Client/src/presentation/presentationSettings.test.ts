@@ -24,6 +24,7 @@ describe('presentation settings', () => {
     expect(sanitizePresentationSettings({
       screenFrame: 'classic',
       battleEffects: 'classic',
+      artTheme: 'original',
       battleTheme: 'classic',
       motionLevel: 'off',
       screenShake: false,
@@ -32,6 +33,7 @@ describe('presentation settings', () => {
     })).toEqual({
       screenFrame: 'classic',
       battleEffects: 'classic',
+      artTheme: 'original',
       battleTheme: 'classic',
       motionLevel: 'off',
       screenShake: false,

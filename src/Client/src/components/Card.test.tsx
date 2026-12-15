@@ -199,7 +199,10 @@ describe('Card', () => {
     expect(container).not.toHaveTextContent('TOKEN')
     expect(cardCss).not.toMatch(/\.card--rarity-[crelt] \.card__(?:cost|illust)/)
     expect(cardCss).not.toMatch(/\.card__bg|--card-frame-pattern|--card-illust-clip/)
-    expect(cardCss).not.toMatch(/\.card--pool-(?:striker|guardian|tactician|enhancer|universal)\s*\{/)
+    // 所属の差は説明欄の色と紋章の位置だけに限定する。
+    for (const pool of ['striker', 'guardian', 'tactician', 'enhancer', 'universal']) {
+      expect(cssRule('.card--pool-' + pool)).toMatch(/^\s*--card-panel:\s*#[0-9a-f]{6};\s*--card-sigil:\s*-?\d+(px)?;\s*$/)
+    }
   })
 
   it('keeps selection, playability and contingency above the raster composition', () => {
@@ -560,7 +563,8 @@ describe('Card', () => {
         const body = match[2]
         if (selector.includes('.card__')) {
           violations.push(`${file}: internal selector ${selector}`)
-        } else if (cardClassToken.test(selector) && forbiddenGeometry.test(body)) {
+        } else if (selector.split(',').some(part => cardClassToken.test(part)
+          && !/\+\s*\.hand__probe(?:[:(]|$)/.test(part.trim())) && forbiddenGeometry.test(body)) {
           violations.push(`${file}: geometry override ${selector}`)
         }
       }

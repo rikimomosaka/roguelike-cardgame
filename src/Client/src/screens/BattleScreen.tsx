@@ -251,7 +251,7 @@ import {
   statusFeedbackText,
 } from './battleScreen/statusFeedback'
 import { attackGainFeedbackText } from './battleScreen/attackGainFeedback'
-import { HEROES_WITH_OWN_UI, battleIcon, heroStandingHd, heroStandingId, heroUi, heroUiGlow, intentIcon, potionIcon, statusIcon, type HeroUiPart } from '../presentation/assets'
+import { HEROES_WITH_OWN_UI, actorSheet, battlePile, heroCutin, heroUiPhase, heroStandingHd, heroStandingId, heroUi, heroUiGlow, intentIcon, potionIcon, statusIcon, type HeroUiPart } from '../presentation/assets'
 import { actorBottom } from '../dialogue/stage'
 import type { BattleTutorialControl } from './battleScreen/tutorialControl'
 import { cardFlightMs, handLayout, PLAY_LIFT_PX } from './battleScreen/handPresentation'
@@ -260,6 +260,8 @@ import './BattleAstral.css'
 import { StrikeAccent, SkillSeal, FinishTrim } from './battleScreen/BattleAccents'
 import './BattleGilded.css'
 import './battleScreen/BattleEffects.css'
+import './battleScreen/CharacterArt.css'
+import type { ArtTheme } from '../presentation/presentationSettings'
 import { stageSize } from '../stage'
 
 // -------------------- Exported intermediate types --------------------
@@ -339,6 +341,13 @@ export type SpriteSheetDemo = {
    * frameHeight の方が大きいシートは、足元をそろえたまま上にはみ出して描く（剣を振り上げる奥義など）。
    */
   baseFrameHeight?: number
+}
+
+// 業招きのみ専用の4列シート。従来と同じ16コマ・800ms。
+const miasma: SpriteSheetDemo = {
+  src: actorSheet('heroes', 'striker_cain', 'miasma'),
+  atlas: { size: 128, columns: 4, indices: Array.from({ length: 16 }, (_, i) => i) },
+  frameWidth: 128, frameHeight: 128, frameCount: 16, durationMs: 800, loop: false,
 }
 
 export type CharacterDemo = {
@@ -514,12 +523,12 @@ const HAND_LEAVE_READ_MS = 420
 // 自然消滅するため、後追い blink は入れない。
 // 例外: down シートを持つキャラ（新規格で作ったキャラ）は HP 0 でも残り、倒れる姿勢で止まる。
 /** 主人公専用の戦闘操作UIを CSS 変数で渡す（専用UIが無い主人公は共通の枠のまま）。 */
-function heroUiStyle(heroId: string | undefined): CSSProperties | undefined {
+function heroUiStyle(heroId: string | undefined, theme: ArtTheme): CSSProperties | undefined {
   if (!heroId) return undefined
   const glow = { '--hero-ui-glow': heroUiGlow(heroId) }
   if (!HEROES_WITH_OWN_UI.has(heroId)) return glow as CSSProperties
   const parts: readonly HeroUiPart[] = ['combo', 'tactical', 'ultimate', 'ready', 'energy']
-  return { ...glow, ...Object.fromEntries(parts.map(part => [`--hero-ui-${part}`, `url('${heroUi(heroId, part)}')`])) } as CSSProperties
+  return { ...glow, ...Object.fromEntries(parts.map(part => [`--hero-ui-${part}`, `url('${heroUi(heroId, part, theme)}')`])) } as CSSProperties
 }
 
 /**
@@ -1348,6 +1357,9 @@ function Slot({
   summoning = false,
 }: SlotProps) {
   // 特性・登場時行動と今の位相（名前と効果）をまとめて出す。
+  const { settings: { artTheme } } = usePresentationSettings()
+  const characterArt = artTheme === 'character'
+  const shion = characterArt && char.image === actorSheet('heroes', 'striker_shion')
   const { catalog: tipCardCatalog } = useCardCatalog()
   const traitTip = useTip(slotTooltipContent({
     ...char,
@@ -1370,7 +1382,11 @@ function Slot({
   )
   // モーションの画像は、出てきた時点でまとめて先に読み込む。初めて攻撃・被弾した時に画像を取りに行くと、
   // 届くまでキャラが一瞬消えて見えるため（2026-12-05 修正。presentation/imagePreload.ts）。
-  const animationSourcesKey = [...new Set(Object.values(char.animations ?? {})
+  const cain = characterArt && char.image === actorSheet('heroes', 'striker_cain')
+  const animations = useMemo(() => cain && char.animations?.tactical && !failedAnimationSources.has(miasma.src)
+    ? { ...char.animations, tactical: miasma }
+    : char.animations, [cain, char.animations, failedAnimationSources])
+  const animationSourcesKey = [...new Set(Object.values(animations ?? {})
     .map(sheet => sheet?.src ?? ''))].join('|')
   useEffect(() => {
     preloadImages(animationSourcesKey.split('|'))
@@ -1378,19 +1394,19 @@ function Slot({
   const imageReadyVersion = useImageReadyVersion()
   // 待機の絵が出せるようになった後は、まだ届いていない動きの画像は使わず、届くまで今の絵（待機など）のままにする。
   const unavailableAnimationSources = useMemo(() => {
-    if (!isImageReady(char.animations?.idle?.src)) return failedAnimationSources
-    const pending = Object.values(char.animations ?? {})
+    if (!isImageReady(animations?.idle?.src)) return failedAnimationSources
+    const pending = Object.values(animations ?? {})
       .map(sheet => sheet?.src)
       .filter((src): src is string => !!src && !isImageReady(src))
     return pending.length === 0 ? failedAnimationSources : new Set([...failedAnimationSources, ...pending])
     // imageReadyVersion: 先読みが済むたびに作り直す。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [failedAnimationSources, char.animations, imageReadyVersion])
+  }, [failedAnimationSources, animations, imageReadyVersion])
   // 静の位相・休眠の間は、目を閉じたコマ（still）で止まる。コマの無いキャラは待機の揺れを止める。
   // 転身などを静から発動した時も専用の動きを見せ、休眠中は閉眼を優先する。
   const isStill = (char.sleep ?? 0) > 0 || (char.phase === 'calm' && !skillMotion)
   const activeAnimation = selectCharacterAnimation(
-    char.animations,
+    animations,
     {
       attack: attackingDir !== undefined ? attackMotion : null,
       isHit: isHit === true,
@@ -1567,6 +1583,7 @@ function Slot({
       className={cls}
       data-occupied="1"
       data-actor-id={char.instanceId}
+      data-shion-phase={shion ? char.phase : undefined}
       data-targetable={onClick ? '1' : undefined}
       data-body-width={char.stage ? Math.round(char.stage.bodyWidth) : undefined}
       data-size-class={actorSizeClass}
@@ -1590,12 +1607,16 @@ function Slot({
           <i className="summon-fx__spark" /><i className="summon-fx__spark" /><i className="summon-fx__spark" />
         </span>
       ) : null}
-      <PhaseAura
-        phase={char.phase}
-        style={char.stage
-          ? phaseRingStyle(char.stage)
-          : phaseRingStyle({ bodyWidth: (shadowWidth ?? 78) / 0.8, footGap: 8 })}
-      />
+      {shion && char.phase ? (
+        <img className="shion-phase" src={heroUiPhase(char.phase)} alt={char.phase === 'calm' ? '静' : '動'} draggable={false} />
+      ) : !characterArt && (
+        <PhaseAura
+          phase={char.phase}
+          style={char.stage
+            ? phaseRingStyle(char.stage)
+            : phaseRingStyle({ bodyWidth: (shadowWidth ?? 78) / 0.8, footGap: 8 })}
+        />
+      )}
       {char.stage ? (
         // カーソルの当たり枠: ドットのある範囲だけで説明を出す（画像の透明な部分では反応しない）。
         <span
@@ -1771,7 +1792,7 @@ function Slot({
       </div>
       {(char.blockValue > 0 || (char.blockBase ?? 0) > 0)
         && <StatusBlock value={char.blockValue} base={char.blockBase} phase={char.phase} />}
-      <StatusName name={char.name} />
+      {!characterArt && <StatusName name={char.name} />}
       {replayUnderIntent ? null : replayButton}
       {/* Why: バフ/デバフ/ブロック値が現れてもキャラ位置が動かないよう、常に
           status-buffs 行を確保。空配列ならエンプティ row として min-height だけ
@@ -2685,7 +2706,7 @@ function BattleScreenInner({
   const tutorialRef = useRef(tutorial)
   useEffect(() => { tutorialRef.current = tutorial }, [tutorial])
   const { playComboTone, playSe, playLayeredSe, duckBgm } = useAudio()
-  const { effectiveMotionLevel, settings: { battleTheme, battleEffects }, flashesEnabled } = usePresentationSettings()
+  const { effectiveMotionLevel, settings: { battleTheme, battleEffects, artTheme }, flashesEnabled } = usePresentationSettings()
   const richEffects = battleEffects === 'rich' && effectiveMotionLevel === 'full'
   const fanLayout = useCallback((count: number) => handLayout(count, battleTheme), [battleTheme])
   const battleNodeId = snapshot.run.currentNodeId
@@ -2879,9 +2900,9 @@ function BattleScreenInner({
   // 奥義のカットインで出すきれいな立ち絵は大きいので、戦闘を開いた時に先に読み込んでおく（出だしで絵が遅れないように）。
   const heroIdForPreload = snapshot.run.characterId
   useEffect(() => {
-    const src = heroStandingHd(heroIdForPreload)
+    const src = heroCutin(heroIdForPreload, artTheme) ?? heroStandingHd(heroIdForPreload)
     if (src) new Image().src = src
-  }, [heroIdForPreload])
+  }, [heroIdForPreload, artTheme])
   const [characterSkillBurst, setCharacterSkillBurst] = useState<CharacterSkillBurst | null>(null)
   const skillBurstSequenceRef = useRef(0)
   // ルームの戦闘: ほかの人の戦技・奥義は、全面のカットインにせず、小さな知らせで出す（自分の操作の邪魔をしない）。
@@ -7026,6 +7047,7 @@ function BattleScreenInner({
     <div
       className="battle-screen"
       data-battle-theme={battleTheme}
+      data-art-theme={artTheme}
       data-battle-effects={richEffects ? 'rich' : undefined}
       data-sparks={richEffects && flashesEnabled ? 'on' : undefined}
       data-battle-layout={battleTheme !== 'classic' ? 'fan' : undefined}
@@ -7069,7 +7091,7 @@ function BattleScreenInner({
         className={`battle${((slotAnim.hitIds?.length ?? 0) + (slotAnim.blockedIds?.length ?? 0)) > 0 ? ' is-impacting' : ''}`}
         data-act={snapshot.run.currentAct}
         // 主人公ごとの戦闘操作UI（コンボ・戦技・奥義・READY）の画像。CSS が var(--hero-ui-*) で使う。
-        style={heroUiStyle(displayedSkillOwnerId)}
+        style={heroUiStyle(displayedSkillOwnerId, artTheme)}
         // 敵の行動再生中はプレイヤーUIを敵用の装飾に切り替える。
         data-ui-owner={replayView?.actor.side === 'Enemy' ? 'enemy' : undefined}
         // ルーム: 操作できない間（待機中の表示が出ている間）は、手札を暗くする。
@@ -7372,7 +7394,7 @@ function BattleScreenInner({
             onClick={() => setPileOpen('draw')}
             aria-label={`山札 (${displayedState.drawPile.length}枚) を表示`}
           >
-            <img className="pile__sym pile__sym--img" src={battleIcon('pile_draw')} alt="" draggable={false} />
+            <img className="pile__sym pile__sym--img" src={battlePile('draw', artTheme)} alt="" draggable={false} />
             <span className="pile__num">{displayedState.drawPile.length}</span>
           </button>
           <button
@@ -7387,7 +7409,7 @@ function BattleScreenInner({
               ? `除外 (${displayedState.exhaustPile.length}枚、伏策待機中${armedContingencyCount}枚) を表示`
               : `除外 (${displayedState.exhaustPile.length}枚) を表示`}
           >
-            <img className="pile__sym pile__sym--img" src={battleIcon('pile_exhaust')} alt="" draggable={false} />
+            <img className="pile__sym pile__sym--img" src={battlePile('exhaust', artTheme)} alt="" draggable={false} />
             <span className="pile__num">{displayedState.exhaustPile.length}</span>
             {armedContingencyCount > 0 ? (
               <span className="pile__armed">SET {armedContingencyCount}</span>
@@ -7400,7 +7422,7 @@ function BattleScreenInner({
             onClick={() => setPileOpen('discard')}
             aria-label={`捨札 (${displayedState.discardPile.length}枚) を表示`}
           >
-            <img className="pile__sym pile__sym--img" src={battleIcon('pile_discard')} alt="" draggable={false} />
+            <img className="pile__sym pile__sym--img" src={battlePile('discard', artTheme)} alt="" draggable={false} />
             <span className="pile__num">{displayedState.discardPile.length}</span>
           </button>
 
@@ -8110,6 +8132,9 @@ function BattleScreenInner({
  */
 function CharacterSkillCutin({ burst, rich }: { burst: CharacterSkillBurst; rich: boolean }) {
   const ultimate = burst.kind === 'ultimate'
+  const { settings: { artTheme } } = usePresentationSettings()
+  const [failed, setFailed] = useState(false)
+  const cutin = ultimate && !failed ? heroCutin(burst.characterId, artTheme) : null
   const standing = ultimate ? heroStandingHd(burst.characterId) : null
   const sigil = burst.characterClass === 'Guardian' ? '◆'
     : burst.characterClass === 'Tactician' ? '⌖'
@@ -8123,6 +8148,7 @@ function CharacterSkillCutin({ burst, rich }: { burst: CharacterSkillBurst; rich
       ].join(' ')}
       data-character-id={burst.characterId}
       data-skill-kind={burst.kind}
+      data-illustrated={cutin ? 'true' : undefined}
       style={{
         '--skill-burst-duration': `${burst.durationMs}ms`,
         '--skill-glow': heroUiGlow(burst.characterId),
@@ -8130,12 +8156,14 @@ function CharacterSkillCutin({ burst, rich }: { burst: CharacterSkillBurst; rich
       role="status"
       aria-live="polite"
     >
-      {rich && <SkillSeal ultimate={ultimate} />}
+      {rich && !cutin && <SkillSeal ultimate={ultimate} />}
       {ultimate ? <span className="character-skill-burst__rays" aria-hidden="true" /> : (
         <span className="character-skill-burst__slashes" aria-hidden="true"><i /><i /><i /></span>
       )}
       <span className="character-skill-burst__flash" data-presentation="flash" aria-hidden="true" />
-      <span
+      {cutin ? (
+        <img className="character-skill-burst__art" src={cutin} alt="" draggable={false} onError={() => setFailed(true)} />
+      ) : <span
         className="character-skill-burst__portrait-wrap"
         aria-hidden="true"
         style={standing ? { bottom: `${actorBottom(heroStandingId(burst.characterId))}px` } : undefined}
@@ -8152,7 +8180,7 @@ function CharacterSkillCutin({ burst, rich }: { burst: CharacterSkillBurst; rich
             if (!img.src.endsWith(DEFAULT_CHARACTER_PORTRAIT)) img.src = DEFAULT_CHARACTER_PORTRAIT
           }}
         />
-      </span>
+      </span>}
       <span className="character-skill-burst__copy">
         <span className="character-skill-burst__kind">{ultimate ? '奥義' : '戦技'}</span>
         <span className="character-skill-burst__name">{burst.name}</span>

@@ -1,3 +1,4 @@
+import type { ArtTheme } from '../presentation/presentationSettings'
 import { standingImage } from '../presentation/assets'
 import type { DialogueActor, DialogueScene, DialogueSide } from './types'
 
@@ -13,8 +14,8 @@ export function actorBottom(actorId: string): number {
 }
 
 /** 立ち絵の画像（きれいな絵があればそれ。表情差分がドット絵しか無い表情はドット絵）。 */
-export function standingSrc(actorId: string, expression: string | undefined): { src: string; hd: boolean } {
-  return standingImage(actorId, expression)
+export function standingSrc(actorId: string, expression: string | undefined, theme?: ArtTheme) {
+  return standingImage(actorId, expression, theme)
 }
 
 export type StagedActor = DialogueActor & { side: DialogueSide; expression?: string }

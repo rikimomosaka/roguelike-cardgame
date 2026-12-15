@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useDialogue, type DialogueScene } from '../dialogue'
 import { TUTORIAL_BATTLE_ROWS, TUTORIAL_OFFER_SCENE, TSUKASA, tutorialScene } from '../dialogue/scripts/tutorialBattle'
+import { TSUKASA_EXPRESSIONS } from '../presentation/assets'
+import { usePresentationSettings } from '../presentation/PresentationContext'
 import './DialogueLabScreen.css'
 
 /**
@@ -31,7 +33,7 @@ const DUO: DialogueScene = {
   ],
 }
 
-/** 表情の確認: 7 種類を順に出す。 */
+/** 従来の表情は7種類。 */
 const EXPRESSIONS: DialogueScene = {
   id: 'lab-expressions',
   cast: { center: TSUKASA },
@@ -55,6 +57,16 @@ const BAND_SAMPLE = TUTORIAL_BATTLE_ROWS.find(row => row.band)?.band ?? '「小�
 
 export function DialogueLabScreen({ onBack }: { onBack: () => void }) {
   const dialogue = useDialogue()
+  const { settings: { artTheme } } = usePresentationSettings()
+  const scenes = artTheme === 'original' ? SCENES : [
+    ...SCENES.filter(item => item.label !== '表情'),
+    { label: '表情（24種）', scene: () => ({
+      ...EXPRESSIONS,
+      lines: Object.entries(TSUKASA_EXPRESSIONS).map(([expression, label], i) => ({
+        side: 'center' as const, expression, text: `${i + 1} / 24　${label}`,
+      })),
+    }) },
+  ]
   const [lastResult, setLastResult] = useState<string>('')
   const [band, setBand] = useState(false)
   const [clicks, setClicks] = useState(0)
@@ -83,7 +95,7 @@ export function DialogueLabScreen({ onBack }: { onBack: () => void }) {
 
       {/* 開発用: 場面の切り替え（本番には出ない） */}
       <div className="dlg-lab__switch">
-        {SCENES.map(item => (
+        {scenes.map(item => (
           <button key={item.label} type="button" onClick={() => void play(item.scene())}>{item.label}</button>
         ))}
         <button type="button" className={band ? 'is-on' : ''} onClick={toggleBand}>操作待ちの帯</button>

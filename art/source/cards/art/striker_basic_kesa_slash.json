@@ -1,10 +1,5 @@
 {
-  "note": "tools/art-pipeline/compose-card-art.mjs が生成（指示文は card-art-prompts.mjs）",
-  "kind": "backdrop",
-  "seed": 1,
-  "actor": {
-    "hero": "default",
-    "sheet": "attack_alt",
-    "frame": 1
-  }
+  "kind": "採用原画からのドット版",
+  "mode": "native",
+  "source": "art/source/_prototypes/2026-12-15-sera-card-art/pixel/striker_basic_kesa_slash.png"
 }

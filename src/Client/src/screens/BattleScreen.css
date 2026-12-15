@@ -3314,7 +3314,7 @@ html[data-motion='off'] .card-spawn-sprite {
 }
 
 
-   敵が使ったカード名を頭上に札で表示する（行動ボタン▼より上）。 */
+/* 敵が使ったカード名を頭上に表示する（行動ボタン▼より上）。 */
 .slot-action-label {
   position: absolute;
   top: -150px;
