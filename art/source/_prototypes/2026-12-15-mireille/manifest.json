@@ -1,0 +1,2201 @@
+{
+  "source": "art-work/mireille/concept_02.png",
+  "method": "OpenAI ImageGen (built-in)",
+  "images": [
+    {
+      "key": "standing",
+      "file": "exec-0a9e6473-7658-425c-851d-f8b7750346db.png",
+      "prompt": "Use case: stylized-concept. The supplied picture is the owner-approved model for Mireille, the original heroine of our fantasy game. Faithfully match the EXACT cute chibi anime proportions (about three heads tall), sapphire eyes and pale warm wheat blonde hair worn fully DOWN in long thick loose wavy tresses, a white lily with gold feathers, sapphire and small royal-blue streamers clipped to the viewer's LEFT temple. No gathered hair, NO ponytail, no top bow. White articulated plate armor edged with gold over black mail, royal blue scarf and gold piped blue tabard and windblown deep-blue cape, brown pouch, silver boots. Always holds a straight slim silver sword with gold guard in the hand at screen LEFT, and a large blue pointed gold-edged kite shield with central WHITE outstretched eagle crest on the arm at screen RIGHT. Never mirror. Precise confident dark outlines and clean saturated Japanese cel-shading, solid big shadow clusters for legibility at game sprite scale. No magenta, NO background, true transparent alpha, no ground or cast shadow, no cards or writing.\n\nOne immaculate official standing illustration, portrait canvas. Reproduce the reference exactly on a fully transparent background. Keep her regular relaxed stance, both open blue eyes, confident small smile, free-flowing loose golden hair and flower, her sword lowered diagonally to the bottom left, eagle shield on the right. Entire body and sword in frame with margins. No effects.",
+      "alpha": true,
+      "path": "original/standing.png",
+      "size": [
+        1025,
+        1535
+      ],
+      "sha256": "961c6dcaa33bbb9dee86a7f5c247085a1124114ca87b3f6b7aff7b7c5ff4aee6"
+    },
+    {
+      "key": "portrait",
+      "file": "exec-e1730c33-56c6-4288-b0fb-2d0bc65ca3b5.png",
+      "prompt": "Use case: stylized-concept. The supplied picture is the owner-approved model for Mireille, the original heroine of our fantasy game. Faithfully match the EXACT cute chibi anime proportions (about three heads tall), sapphire eyes and pale warm wheat blonde hair worn fully DOWN in long thick loose wavy tresses, a white lily with gold feathers, sapphire and small royal-blue streamers clipped to the viewer's LEFT temple. No gathered hair, NO ponytail, no top bow. White articulated plate armor edged with gold over black mail, royal blue scarf and gold piped blue tabard and windblown deep-blue cape, brown pouch, silver boots. Always holds a straight slim silver sword with gold guard in the hand at screen LEFT, and a large blue pointed gold-edged kite shield with central WHITE outstretched eagle crest on the arm at screen RIGHT. Never mirror. Precise confident dark outlines and clean saturated Japanese cel-shading, solid big shadow clusters for legibility at game sprite scale. No magenta, NO background, true transparent alpha, no ground or cast shadow, no cards or writing.\n\nA single finely detailed, face-prioritized vertical 3:4 PORTRAIT from chest up for her dialogue UI. Three quarter view toward screen right, eyes looking at the viewer, calm reassuring smile. Show her face very large with both glistening sapphire eyes, flower and streaming loose hair, head entirely in frame. Both shoulders and blue scarf and a glimpse of her shield along the bottom right edge. Cut at chest, NO sword blade in this close up.",
+      "alpha": true,
+      "path": "original/portrait.png",
+      "size": [
+        1086,
+        1448
+      ],
+      "sha256": "72e1ae22e64b5c2ff1d85961fb0763601805d726156ba0e5240de8f03faa7630"
+    },
+    {
+      "key": "idle",
+      "file": "exec-6afc8dc5-bfda-46a8-96a6-40fe8c4f3f1c.png",
+      "prompt": "Use case: stylized-concept. The supplied picture is the owner-approved model for Mireille, the original heroine of our fantasy game. Faithfully match the EXACT cute chibi anime proportions (about three heads tall), sapphire eyes and pale warm wheat blonde hair worn fully DOWN in long thick loose wavy tresses, a white lily with gold feathers, sapphire and small royal-blue streamers clipped to the viewer's LEFT temple. No gathered hair, NO ponytail, no top bow. White articulated plate armor edged with gold over black mail, royal blue scarf and gold piped blue tabard and windblown deep-blue cape, brown pouch, silver boots. Always holds a straight slim silver sword with gold guard in the hand at screen LEFT, and a large blue pointed gold-edged kite shield with central WHITE outstretched eagle crest on the arm at screen RIGHT. Never mirror. Precise confident dark outlines and clean saturated Japanese cel-shading, solid big shadow clusters for legibility at game sprite scale. No magenta, NO background, true transparent alpha, no ground or cast shadow, no cards or writing.\nCreate ONE landscape 3 columns x 2 rows evenly spaced ANIMATION KEYFRAME SHEET of exactly SIX separate FULL BODY poses of this SAME character facing screen RIGHT. Each square cell has one independent isolated sprite centered INSIDE its own cell, consistent head size, outfit and equipment. Put three complete characters across top row then three across bottom. Include boots and entire blade and hair and every effect inside each cell with margins of empty transparency. No touching or overlap between cells. No borders, labels, dividers, scenes or extra objects. Draw as six sequential frames by a professional game animator, clear changes in silhouette and realistic weight, not duplicate stamps. Movement always to our right. Keep shield forward, all actions in 3/4 side view looking toward RIGHT. Keyframes read left to right then down:\n\nIdle breathing loop and closing eyelids. Locked camera, exactly same feet, pose, gear, proportions in all six. Keep her sword pointing down left, shield carried loosely at right. 1 natural upright calm ready stance eyes OPEN; 2 breathe IN shoulders slightly lifted and loose hair puffing left eyes OPEN; 3 at the top of the breath, scarf and locks waft gently left eyes OPEN. 4 exhaling, eyes OPEN and hair starts to fall; 5 same as first, eyes HALF CLOSED for a blink. 6 same standing upright with BOTH EYES COMPLETELY CLOSED, curved black eyelids serene sleep, no visible irises, mouth closed. No effects.",
+      "alpha": true,
+      "path": "original/idle.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "541c02019b8ff7e1c5a1abd84b314b4de58feceaff687c91fb7c12a4c04dec98"
+    },
+    {
+      "key": "attack",
+      "file": "exec-e6d1140e-9843-4b4e-977a-22aa10787ec6.png",
+      "prompt": "Use case: stylized-concept. The supplied picture is the owner-approved model for Mireille, the original heroine of our fantasy game. Faithfully match the EXACT cute chibi anime proportions (about three heads tall), sapphire eyes and pale warm wheat blonde hair worn fully DOWN in long thick loose wavy tresses, a white lily with gold feathers, sapphire and small royal-blue streamers clipped to the viewer's LEFT temple. No gathered hair, NO ponytail, no top bow. White articulated plate armor edged with gold over black mail, royal blue scarf and gold piped blue tabard and windblown deep-blue cape, brown pouch, silver boots. Always holds a straight slim silver sword with gold guard in the hand at screen LEFT, and a large blue pointed gold-edged kite shield with central WHITE outstretched eagle crest on the arm at screen RIGHT. Never mirror. Precise confident dark outlines and clean saturated Japanese cel-shading, solid big shadow clusters for legibility at game sprite scale. No magenta, NO background, true transparent alpha, no ground or cast shadow, no cards or writing.\nCreate ONE landscape 3 columns x 2 rows evenly spaced ANIMATION KEYFRAME SHEET of exactly SIX separate FULL BODY poses of this SAME character facing screen RIGHT. Each square cell has one independent isolated sprite centered INSIDE its own cell, consistent head size, outfit and equipment. Put three complete characters across top row then three across bottom. Include boots and entire blade and hair and every effect inside each cell with margins of empty transparency. No touching or overlap between cells. No borders, labels, dividers, scenes or extra objects. Draw as six sequential frames by a professional game animator, clear changes in silhouette and realistic weight, not duplicate stamps. Movement always to our right. Keep shield forward, all actions in 3/4 side view looking toward RIGHT. Keyframes read left to right then down:\n\nA single fast diagonal sword cut to upper right then down. 1 bends knees to prepare; 2 coils lifting sword overhead up left; 3 overhead hard downswing to right with narrow icy white trail; 4 sword extended to the right slashing down in a bright arc during the lunge; 5 low follow-through blade tip bottom right, cape whips; 6 returns standing with lowered sword. Shield always carried.",
+      "alpha": true,
+      "path": "original/attack.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "dd5fd2bad004d7f2d7c3cde5f1e8cd03ab08c3cd99532fdc9886a33f10109d8e"
+    },
+    {
+      "key": "attack_alt",
+      "file": "exec-1cec4778-99de-4e1e-8d8d-81fd7b44d698.png",
+      "prompt": "Use case: stylized-concept. The supplied picture is the owner-approved model for Mireille, the original heroine of our fantasy game. Faithfully match the EXACT cute chibi anime proportions (about three heads tall), sapphire eyes and pale warm wheat blonde hair worn fully DOWN in long thick loose wavy tresses, a white lily with gold feathers, sapphire and small royal-blue streamers clipped to the viewer's LEFT temple. No gathered hair, NO ponytail, no top bow. White articulated plate armor edged with gold over black mail, royal blue scarf and gold piped blue tabard and windblown deep-blue cape, brown pouch, silver boots. Always holds a straight slim silver sword with gold guard in the hand at screen LEFT, and a large blue pointed gold-edged kite shield with central WHITE outstretched eagle crest on the arm at screen RIGHT. Never mirror. Precise confident dark outlines and clean saturated Japanese cel-shading, solid big shadow clusters for legibility at game sprite scale. No magenta, NO background, true transparent alpha, no ground or cast shadow, no cards or writing.\nCreate ONE landscape 3 columns x 2 rows evenly spaced ANIMATION KEYFRAME SHEET of exactly SIX separate FULL BODY poses of this SAME character facing screen RIGHT. Each square cell has one independent isolated sprite centered INSIDE its own cell, consistent head size, outfit and equipment. Put three complete characters across top row then three across bottom. Include boots and entire blade and hair and every effect inside each cell with margins of empty transparency. No touching or overlap between cells. No borders, labels, dividers, scenes or extra objects. Draw as six sequential frames by a professional game animator, clear changes in silhouette and realistic weight, not duplicate stamps. Movement always to our right. Keep shield forward, all actions in 3/4 side view looking toward RIGHT. Keyframes read left to right then down:\n\nA single forward shield bash, NOT a sword attack. Keep sword lowered behind, focus on the eagle shield facing the viewer. 1 bends her knees; 2 crouches behind shield; 3 springs forward right; 4 forcefully RAMS the shield right into an unseen foe, bright compact yellow impact flare just against shield rim at right; 5 planted wide, leaning into bash, hair flying backward; 6 eases back to stance.",
+      "alpha": true,
+      "path": "original/attack_alt.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "819ad054dffa8106bc035d8dca9d8703a30c2c887acebd9c1eacd41943ff2990"
+    },
+    {
+      "key": "attack_third",
+      "file": "exec-6634e762-dfda-4981-a87a-ba53e67bed8e.png",
+      "prompt": "Use case: stylized-concept. The supplied picture is the owner-approved model for Mireille, the original heroine of our fantasy game. Faithfully match the EXACT cute chibi anime proportions (about three heads tall), sapphire eyes and pale warm wheat blonde hair worn fully DOWN in long thick loose wavy tresses, a white lily with gold feathers, sapphire and small royal-blue streamers clipped to the viewer's LEFT temple. No gathered hair, NO ponytail, no top bow. White articulated plate armor edged with gold over black mail, royal blue scarf and gold piped blue tabard and windblown deep-blue cape, brown pouch, silver boots. Always holds a straight slim silver sword with gold guard in the hand at screen LEFT, and a large blue pointed gold-edged kite shield with central WHITE outstretched eagle crest on the arm at screen RIGHT. Never mirror. Precise confident dark outlines and clean saturated Japanese cel-shading, solid big shadow clusters for legibility at game sprite scale. No magenta, NO background, true transparent alpha, no ground or cast shadow, no cards or writing.\nCreate ONE landscape 3 columns x 2 rows evenly spaced ANIMATION KEYFRAME SHEET of exactly SIX separate FULL BODY poses of this SAME character facing screen RIGHT. Each square cell has one independent isolated sprite centered INSIDE its own cell, consistent head size, outfit and equipment. Put three complete characters across top row then three across bottom. Include boots and entire blade and hair and every effect inside each cell with margins of empty transparency. No touching or overlap between cells. No borders, labels, dividers, scenes or extra objects. Draw as six sequential frames by a professional game animator, clear changes in silhouette and realistic weight, not duplicate stamps. Movement always to our right. Keep shield forward, all actions in 3/4 side view looking toward RIGHT. Keyframes read left to right then down:\n\nPrecision horizontal thrust with sword. 1 draws sword back to her waist; 2 bends deeply with sword pointing right shield held back; 3 drives forward with her sword horizontal; 4 explosive full fencing lunge, back leg straight, tip to far RIGHT trailing white blue streaks; 5 retracts the blade and bends knee; 6 relaxes and resumes ready posture. Keep tip fully inside each isolated sprite.",
+      "alpha": true,
+      "path": "original/attack_third.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "7ba236b436892eba589841dcb98290b3d8e9616c62428d90983c89b89f15b4a3"
+    },
+    {
+      "key": "guard",
+      "file": "exec-ac304b83-04dc-4b14-aeb9-5c6708a20b55.png",
+      "prompt": "Use case: stylized-concept. The supplied picture is the owner-approved model for Mireille, the original heroine of our fantasy game. Faithfully match the EXACT cute chibi anime proportions (about three heads tall), sapphire eyes and pale warm wheat blonde hair worn fully DOWN in long thick loose wavy tresses, a white lily with gold feathers, sapphire and small royal-blue streamers clipped to the viewer's LEFT temple. No gathered hair, NO ponytail, no top bow. White articulated plate armor edged with gold over black mail, royal blue scarf and gold piped blue tabard and windblown deep-blue cape, brown pouch, silver boots. Always holds a straight slim silver sword with gold guard in the hand at screen LEFT, and a large blue pointed gold-edged kite shield with central WHITE outstretched eagle crest on the arm at screen RIGHT. Never mirror. Precise confident dark outlines and clean saturated Japanese cel-shading, solid big shadow clusters for legibility at game sprite scale. No magenta, NO background, true transparent alpha, no ground or cast shadow, no cards or writing.\nCreate ONE landscape 3 columns x 2 rows evenly spaced ANIMATION KEYFRAME SHEET of exactly SIX separate FULL BODY poses of this SAME character facing screen RIGHT. Each square cell has one independent isolated sprite centered INSIDE its own cell, consistent head size, outfit and equipment. Put three complete characters across top row then three across bottom. Include boots and entire blade and hair and every effect inside each cell with margins of empty transparency. No touching or overlap between cells. No borders, labels, dividers, scenes or extra objects. Draw as six sequential frames by a professional game animator, clear changes in silhouette and realistic weight, not duplicate stamps. Movement always to our right. Keep shield forward, all actions in 3/4 side view looking toward RIGHT. Keyframes read left to right then down:\n\nA defensive brace against an unseen attack. Keep feet in place. 1 shield lifted; 2 shield pulled across chest as she crouches; 3 shoulders hunkered fully behind shield, with eyes visible over it; 4 impact! tiny bright white sparks bounce off upper shield edge, her cape blows behind; 5 hold low with shield still up; 6 rises with shield returning to her side. No large magical effects.",
+      "alpha": true,
+      "path": "original/guard.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "e2ec73f6dc4f1effac7facd6601f7a62604209f368e5e86ac7f9835118b1cb02"
+    },
+    {
+      "key": "cast",
+      "file": "exec-243c3255-6b26-4680-8acd-67909bfe710d.png",
+      "prompt": "Use case: stylized-concept. The supplied picture is the owner-approved model for Mireille, the original heroine of our fantasy game. Faithfully match the EXACT cute chibi anime proportions (about three heads tall), sapphire eyes and pale warm wheat blonde hair worn fully DOWN in long thick loose wavy tresses, a white lily with gold feathers, sapphire and small royal-blue streamers clipped to the viewer's LEFT temple. No gathered hair, NO ponytail, no top bow. White articulated plate armor edged with gold over black mail, royal blue scarf and gold piped blue tabard and windblown deep-blue cape, brown pouch, silver boots. Always holds a straight slim silver sword with gold guard in the hand at screen LEFT, and a large blue pointed gold-edged kite shield with central WHITE outstretched eagle crest on the arm at screen RIGHT. Never mirror. Precise confident dark outlines and clean saturated Japanese cel-shading, solid big shadow clusters for legibility at game sprite scale. No magenta, NO background, true transparent alpha, no ground or cast shadow, no cards or writing.\nCreate ONE landscape 3 columns x 2 rows evenly spaced ANIMATION KEYFRAME SHEET of exactly SIX separate FULL BODY poses of this SAME character facing screen RIGHT. Each square cell has one independent isolated sprite centered INSIDE its own cell, consistent head size, outfit and equipment. Put three complete characters across top row then three across bottom. Include boots and entire blade and hair and every effect inside each cell with margins of empty transparency. No touching or overlap between cells. No borders, labels, dividers, scenes or extra objects. Draw as six sequential frames by a professional game animator, clear changes in silhouette and realistic weight, not duplicate stamps. Movement always to our right. Keep shield forward, all actions in 3/4 side view looking toward RIGHT. Keyframes read left to right then down:\n\nInspiring rally, a non-defense supporting skill, nobody else. 1 looks up; 2 draws sword close pointing up; 3 crosses the sword before blue breastplate, bows with eyes closed in prayer; 4 blue and gold glints illuminate her chest and swirl upward around her, eyes shut; 5 raises chin and opens eyes, gentle glints rise; 6 light dissipates and sword lowers. Shield low throughout.",
+      "alpha": true,
+      "path": "original/cast.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "868ec721ad26ad1e7798397db05a769550b172338dae9ab15882d502e65a75e7"
+    },
+    {
+      "key": "tactical",
+      "file": "exec-4a270457-268d-4a79-81c5-f1148a5c9e44.png",
+      "prompt": "Use case: stylized-concept. The supplied picture is the owner-approved model for Mireille, the original heroine of our fantasy game. Faithfully match the EXACT cute chibi anime proportions (about three heads tall), sapphire eyes and pale warm wheat blonde hair worn fully DOWN in long thick loose wavy tresses, a white lily with gold feathers, sapphire and small royal-blue streamers clipped to the viewer's LEFT temple. No gathered hair, NO ponytail, no top bow. White articulated plate armor edged with gold over black mail, royal blue scarf and gold piped blue tabard and windblown deep-blue cape, brown pouch, silver boots. Always holds a straight slim silver sword with gold guard in the hand at screen LEFT, and a large blue pointed gold-edged kite shield with central WHITE outstretched eagle crest on the arm at screen RIGHT. Never mirror. Precise confident dark outlines and clean saturated Japanese cel-shading, solid big shadow clusters for legibility at game sprite scale. No magenta, NO background, true transparent alpha, no ground or cast shadow, no cards or writing.\nCreate ONE landscape 3 columns x 2 rows evenly spaced ANIMATION KEYFRAME SHEET of exactly SIX separate FULL BODY poses of this SAME character facing screen RIGHT. Each square cell has one independent isolated sprite centered INSIDE its own cell, consistent head size, outfit and equipment. Put three complete characters across top row then three across bottom. Include boots and entire blade and hair and every effect inside each cell with margins of empty transparency. No touching or overlap between cells. No borders, labels, dividers, scenes or extra objects. Draw as six sequential frames by a professional game animator, clear changes in silhouette and realistic weight, not duplicate stamps. Movement always to our right. Keep shield forward, all actions in 3/4 side view looking toward RIGHT. Keyframes read left to right then down:\n\nGuardian's protective interception. She steps across to protect an unseen teammate on her left. 1 bends knees; 2 swift step toward the right cape flowing left; 3 raises her shield before her chest while her sword stays low; 4 a radiant cyan translucent wing-shaped barrier sprouts from the shield and sweeps up OVER HER to shelter behind her; 5 holds firm with smaller blue feather glow; 6 straightens and relaxes. Make the wing silhouette clean, broad, brilliant and unmistakable. Not a rectangular barrier. Just one girl per cell.",
+      "alpha": true,
+      "path": "original/tactical.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "5a3b59505e9a6f20db7ed4bdf4704bc9b563041b748259c6d70926f1f396b0fc"
+    },
+    {
+      "key": "skill",
+      "file": "exec-3cba3e6f-fd4e-4313-97fd-b079dec242b0.png",
+      "prompt": "Use case: stylized-concept. The supplied picture is the owner-approved model for Mireille, the original heroine of our fantasy game. Faithfully match the EXACT cute chibi anime proportions (about three heads tall), sapphire eyes and pale warm wheat blonde hair worn fully DOWN in long thick loose wavy tresses, a white lily with gold feathers, sapphire and small royal-blue streamers clipped to the viewer's LEFT temple. No gathered hair, NO ponytail, no top bow. White articulated plate armor edged with gold over black mail, royal blue scarf and gold piped blue tabard and windblown deep-blue cape, brown pouch, silver boots. Always holds a straight slim silver sword with gold guard in the hand at screen LEFT, and a large blue pointed gold-edged kite shield with central WHITE outstretched eagle crest on the arm at screen RIGHT. Never mirror. Precise confident dark outlines and clean saturated Japanese cel-shading, solid big shadow clusters for legibility at game sprite scale. No magenta, NO background, true transparent alpha, no ground or cast shadow, no cards or writing.\nCreate ONE landscape 3 columns x 2 rows evenly spaced ANIMATION KEYFRAME SHEET of exactly SIX separate FULL BODY poses of this SAME character facing screen RIGHT. Each square cell has one independent isolated sprite centered INSIDE its own cell, consistent head size, outfit and equipment. Put three complete characters across top row then three across bottom. Include boots and entire blade and hair and every effect inside each cell with margins of empty transparency. No touching or overlap between cells. No borders, labels, dividers, scenes or extra objects. Draw as six sequential frames by a professional game animator, clear changes in silhouette and realistic weight, not duplicate stamps. Movement always to our right. Keep shield forward, all actions in 3/4 side view looking toward RIGHT. Keyframes read left to right then down:\n\nUltimate counterattack empowered by layers of defense. 1 crouches with eagle shield held firmly ahead; 2 shield and her armor glow with warm golden aura and rising blue feathers; 3 luminous gold-white eagle wings flare above her as sword pulls back to strike; 4 a massive upward slashing RIPOSTE aimed upper right with one beautiful broad golden crescent sword trail, lunging, cape billowing left; 5 stops high with blade pointed skyward, glowing white eagle lifting off shield toward upper right; 6 afterglow dissolves as she recovers. Make this spectacular but fully contained in each cell, no text no cards.",
+      "alpha": true,
+      "path": "original/skill.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "4046c281b0b5c2fbb36d6727682f14446ba77dce0740b9c393d0f641ede7c2a3"
+    },
+    {
+      "key": "hurt",
+      "file": "exec-bb70b1c4-52f5-4b98-ab96-5ba053d6edf2.png",
+      "prompt": "Use case: stylized-concept. The supplied picture is the owner-approved model for Mireille, the original heroine of our fantasy game. Faithfully match the EXACT cute chibi anime proportions (about three heads tall), sapphire eyes and pale warm wheat blonde hair worn fully DOWN in long thick loose wavy tresses, a white lily with gold feathers, sapphire and small royal-blue streamers clipped to the viewer's LEFT temple. No gathered hair, NO ponytail, no top bow. White articulated plate armor edged with gold over black mail, royal blue scarf and gold piped blue tabard and windblown deep-blue cape, brown pouch, silver boots. Always holds a straight slim silver sword with gold guard in the hand at screen LEFT, and a large blue pointed gold-edged kite shield with central WHITE outstretched eagle crest on the arm at screen RIGHT. Never mirror. Precise confident dark outlines and clean saturated Japanese cel-shading, solid big shadow clusters for legibility at game sprite scale. No magenta, NO background, true transparent alpha, no ground or cast shadow, no cards or writing.\nCreate ONE landscape 3 columns x 2 rows evenly spaced ANIMATION KEYFRAME SHEET of exactly SIX separate FULL BODY poses of this SAME character facing screen RIGHT. Each square cell has one independent isolated sprite centered INSIDE its own cell, consistent head size, outfit and equipment. Put three complete characters across top row then three across bottom. Include boots and entire blade and hair and every effect inside each cell with margins of empty transparency. No touching or overlap between cells. No borders, labels, dividers, scenes or extra objects. Draw as six sequential frames by a professional game animator, clear changes in silhouette and realistic weight, not duplicate stamps. Movement always to our right. Keep shield forward, all actions in 3/4 side view looking toward RIGHT. Keyframes read left to right then down:\n\nRecoiling from ONE incoming blow from right, no blood. 1 startled from stance; 2 a few amber sparks on shield, eyes squeeze shut; 3 her torso and head snap backwards to left, long blonde hair flares to right, boots skid; 4 staggers leaning back, shield drops; 5 leans forward, knees bent, recovering balance; 6 returns to determined ready stance. No enemy.",
+      "alpha": true,
+      "path": "original/hurt.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "fd681933539cd78e67d00b4228cc12de7ec9582ff528d16e5fc6636a564cd154"
+    },
+    {
+      "key": "down",
+      "file": "exec-9abf22ae-9308-436e-b353-7b2c7d45941e.png",
+      "prompt": "Use case: stylized-concept. The supplied picture is the owner-approved model for Mireille, the original heroine of our fantasy game. Faithfully match the EXACT cute chibi anime proportions (about three heads tall), sapphire eyes and pale warm wheat blonde hair worn fully DOWN in long thick loose wavy tresses, a white lily with gold feathers, sapphire and small royal-blue streamers clipped to the viewer's LEFT temple. No gathered hair, NO ponytail, no top bow. White articulated plate armor edged with gold over black mail, royal blue scarf and gold piped blue tabard and windblown deep-blue cape, brown pouch, silver boots. Always holds a straight slim silver sword with gold guard in the hand at screen LEFT, and a large blue pointed gold-edged kite shield with central WHITE outstretched eagle crest on the arm at screen RIGHT. Never mirror. Precise confident dark outlines and clean saturated Japanese cel-shading, solid big shadow clusters for legibility at game sprite scale. No magenta, NO background, true transparent alpha, no ground or cast shadow, no cards or writing.\nCreate ONE landscape 3 columns x 2 rows evenly spaced ANIMATION KEYFRAME SHEET of exactly SIX separate FULL BODY poses of this SAME character facing screen RIGHT. Each square cell has one independent isolated sprite centered INSIDE its own cell, consistent head size, outfit and equipment. Put three complete characters across top row then three across bottom. Include boots and entire blade and hair and every effect inside each cell with margins of empty transparency. No touching or overlap between cells. No borders, labels, dividers, scenes or extra objects. Draw as six sequential frames by a professional game animator, clear changes in silhouette and realistic weight, not duplicate stamps. Movement always to our right. Keep shield forward, all actions in 3/4 side view looking toward RIGHT. Keyframes read left to right then down:\n\nExhaustion and collapse onto knees, NOT death. 1 begins to falter, head bowed; 2 droops and bends both knees; 3 sinks to one knee, sword points down for support; 4 falls on both knees with cape pooling on ground; 5 both knees down, shield lowered resting at right, body slumps forward; 6 finish fully kneeling, eyes closed, head hanging low with shoulders slumped, sword resting on the ground to left and shield resting at right. Final frame LOW silhouette. Keep her hair long and loose. No effects.",
+      "alpha": true,
+      "path": "original/down.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "04f2e42d54766954b8ec64714abeaaafc30fd3ca0e07692fdffa3712640c2fb2"
+    },
+    {
+      "key": "universal_basic_attack__guardian_mireille",
+      "file": "exec-aa26ceed-4bef-4745-885a-32eb222bbb14.png",
+      "prompt": "Use case: illustration-story. Repaint the reference character as the sole subject of one polished original Japanese anime fantasy RPG illustration. Landscape 4:3, borderless, FULL BLEED scenery across the whole canvas. The model reference is the owner's official knight Mireille: long loose wavy light golden hair flowing FREE down her back, NOT tied, no ponytail. White lily and little gold wing with sapphire and blue ribbons on viewer LEFT temple; bright blue eyes, royal blue scarf, white and gold layered plate armor and blue cloak, pointed blue kite shield bearing white eagle. Keep her cute and heroic just like model, compact chibi anime proportions. Vivid clean cel shading with bold ink shapes for a 106x80 thumbnail. Keep her FACE large in the central 50 percent with EYES near the centre, avoiding corners. Single action with strong silhouette. No words, no borders, no UI, no cards, slips, rectangular shards of light, talismans, plates of paper, rectangles or text, no magenta background. Do not mirror.\nBasic attack: a determined sword cut sweeping up from lower left to upper right. Medium shot, one luminous slim silver sword streak, blonde hair flying behind, hint of eagle shield to the far right. Teal forest, morning light.",
+      "alpha": false,
+      "path": "original/universal_basic_attack__guardian_mireille.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "sha256": "a99d5857ef240afb9cf286c0fb4491590850c10beed07b26b807c82eac51bf74"
+    },
+    {
+      "key": "universal_basic_defense__guardian_mireille",
+      "file": "exec-b232e312-b82e-4ccb-a8d2-4695a1060507.png",
+      "prompt": "Use case: illustration-story. Repaint the reference character as the sole subject of one polished original Japanese anime fantasy RPG illustration. Landscape 4:3, borderless, FULL BLEED scenery across the whole canvas. The model reference is the owner's official knight Mireille: long loose wavy light golden hair flowing FREE down her back, NOT tied, no ponytail. White lily and little gold wing with sapphire and blue ribbons on viewer LEFT temple; bright blue eyes, royal blue scarf, white and gold layered plate armor and blue cloak, pointed blue kite shield bearing white eagle. Keep her cute and heroic just like model, compact chibi anime proportions. Vivid clean cel shading with bold ink shapes for a 106x80 thumbnail. Keep her FACE large in the central 50 percent with EYES near the centre, avoiding corners. Single action with strong silhouette. No words, no borders, no UI, no cards, slips, rectangular shards of light, talismans, plates of paper, rectangles or text, no magenta background. Do not mirror.\nBasic defense: confidently guarding in a stone courtyard, crouched behind the large blue eagle shield at lower right, bright sparks glance away from its rim. Face upper left in focus, shield eagle visible, angled camera.",
+      "alpha": false,
+      "path": "original/universal_basic_defense__guardian_mireille.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "sha256": "168dabc95f104172f04d51daf45c5b813248161bb6b55997c5badfd23c714189"
+    },
+    {
+      "key": "guardian_basic_foothold",
+      "file": "exec-49b76e7c-8717-4b03-87e7-684585e22932.png",
+      "prompt": "Use case: illustration-story. Repaint the reference character as the sole subject of one polished original Japanese anime fantasy RPG illustration. Landscape 4:3, borderless, FULL BLEED scenery across the whole canvas. The model reference is the owner's official knight Mireille: long loose wavy light golden hair flowing FREE down her back, NOT tied, no ponytail. White lily and little gold wing with sapphire and blue ribbons on viewer LEFT temple; bright blue eyes, royal blue scarf, white and gold layered plate armor and blue cloak, pointed blue kite shield bearing white eagle. Keep her cute and heroic just like model, compact chibi anime proportions. Vivid clean cel shading with bold ink shapes for a 106x80 thumbnail. Keep her FACE large in the central 50 percent with EYES near the centre, avoiding corners. Single action with strong silhouette. No words, no borders, no UI, no cards, slips, rectangular shards of light, talismans, plates of paper, rectangles or text, no magenta background. Do not mirror.\nPlanting her feet to brace: dramatic low angle three quarter view of her armored boot hitting the cobbled floor at bottom left with a single golden circular ripple, her face strong and in focus above, blue shield at her right, blue skies and soaring pale towers.",
+      "alpha": false,
+      "path": "original/guardian_basic_foothold.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "sha256": "3a212be0ac2adc25ec4a61aedfe4d473eab2031d6d87817ce75331185ded8dcd"
+    },
+    {
+      "key": "guardian_basic_defensive_form",
+      "file": "exec-74be65e4-e93c-4b3b-ac35-0586f052615f.png",
+      "prompt": "Use case: illustration-story. Repaint the reference character as the sole subject of one polished original Japanese anime fantasy RPG illustration. Landscape 4:3, borderless, FULL BLEED scenery across the whole canvas. The model reference is the owner's official knight Mireille: long loose wavy light golden hair flowing FREE down her back, NOT tied, no ponytail. White lily and little gold wing with sapphire and blue ribbons on viewer LEFT temple; bright blue eyes, royal blue scarf, white and gold layered plate armor and blue cloak, pointed blue kite shield bearing white eagle. Keep her cute and heroic just like model, compact chibi anime proportions. Vivid clean cel shading with bold ink shapes for a 106x80 thumbnail. Keep her FACE large in the central 50 percent with EYES near the centre, avoiding corners. Single action with strong silhouette. No words, no borders, no UI, no cards, slips, rectangular shards of light, talismans, plates of paper, rectangles or text, no magenta background. Do not mirror.\nDefensive formation: close up, very determined blue eyes. Her silver sword stands like a vertical line of light in front on left, edge of eagle shield lower right, concentric arcs of brilliant ice blue protection surging around her. Cool indigo background.",
+      "alpha": false,
+      "path": "original/guardian_basic_defensive_form.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "sha256": "d3c97ea459906dbdce8ec81e3b3761f907d3264eb3c74640cc104f6ece056651"
+    },
+    {
+      "key": "guardian_basic_cover_line",
+      "file": "exec-667c6565-b7c4-402d-a187-9740f8471715.png",
+      "prompt": "Use case: illustration-story. Repaint the reference character as the sole subject of one polished original Japanese anime fantasy RPG illustration. Landscape 4:3, borderless, FULL BLEED scenery across the whole canvas. The model reference is the owner's official knight Mireille: long loose wavy light golden hair flowing FREE down her back, NOT tied, no ponytail. White lily and little gold wing with sapphire and blue ribbons on viewer LEFT temple; bright blue eyes, royal blue scarf, white and gold layered plate armor and blue cloak, pointed blue kite shield bearing white eagle. Keep her cute and heroic just like model, compact chibi anime proportions. Vivid clean cel shading with bold ink shapes for a 106x80 thumbnail. Keep her FACE large in the central 50 percent with EYES near the centre, avoiding corners. Single action with strong silhouette. No words, no borders, no UI, no cards, slips, rectangular shards of light, talismans, plates of paper, rectangles or text, no magenta background. Do not mirror.\nConvoy line: in profile she’s leading a rapid protective dash toward the right, carrying the eagle shield before her, a glowing curving rampart of pale blue sweeps behind her, hair and deep blue cape blowing out to left, scarlet sunset on fortress bridge.",
+      "alpha": false,
+      "path": "original/guardian_basic_cover_line.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "sha256": "11141144f917223131e95ee6dc8cc32abadc7c70f4a4f24a045f2838f6374e3e"
+    },
+    {
+      "key": "guardian_common_support_posture",
+      "file": "exec-44dff495-4919-4c5a-b3d5-6192adf1aea9.png",
+      "prompt": "Use case: illustration-story. Repaint the reference character as the sole subject of one polished original Japanese anime fantasy RPG illustration. Landscape 4:3, borderless, FULL BLEED scenery across the whole canvas. The model reference is the owner's official knight Mireille: long loose wavy light golden hair flowing FREE down her back, NOT tied, no ponytail. White lily and little gold wing with sapphire and blue ribbons on viewer LEFT temple; bright blue eyes, royal blue scarf, white and gold layered plate armor and blue cloak, pointed blue kite shield bearing white eagle. Keep her cute and heroic just like model, compact chibi anime proportions. Vivid clean cel shading with bold ink shapes for a 106x80 thumbnail. Keep her FACE large in the central 50 percent with EYES near the centre, avoiding corners. Single action with strong silhouette. No words, no borders, no UI, no cards, slips, rectangular shards of light, talismans, plates of paper, rectangles or text, no magenta background. Do not mirror.\nSupport stance: the knight vigilant in a moonlit stone archway, turns her head to look back over her shoulder at us with a reassuring smile, gripping her shield. Indigo night and warm torchlight picking up her gold locks, elegant close-up.",
+      "alpha": false,
+      "path": "original/guardian_common_support_posture.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "sha256": "1ca146176ee3404410f9a8a37a146246cc21da9b21612c624c064342b103a584"
+    },
+    {
+      "key": "guardian_rare_covering_hand",
+      "file": "exec-da2dddfb-8eab-41e6-9337-8f11311a2b46.png",
+      "prompt": "Use case: illustration-story. Repaint the reference character as the sole subject of one polished original Japanese anime fantasy RPG illustration. Landscape 4:3, borderless, FULL BLEED scenery across the whole canvas. The model reference is the owner's official knight Mireille: long loose wavy light golden hair flowing FREE down her back, NOT tied, no ponytail. White lily and little gold wing with sapphire and blue ribbons on viewer LEFT temple; bright blue eyes, royal blue scarf, white and gold layered plate armor and blue cloak, pointed blue kite shield bearing white eagle. Keep her cute and heroic just like model, compact chibi anime proportions. Vivid clean cel shading with bold ink shapes for a 106x80 thumbnail. Keep her FACE large in the central 50 percent with EYES near the centre, avoiding corners. Single action with strong silhouette. No words, no borders, no UI, no cards, slips, rectangular shards of light, talismans, plates of paper, rectangles or text, no magenta background. Do not mirror.\nCovering hand: bold foreshortening! her open silver gauntlet reaches toward us out of lower left, the large blue eagle shield turned outward to intercept sparks on right. She looks directly into the viewers eyes protecting them, powerful updraft of hair. Warm and tender golden backlight amid violet shadows.",
+      "alpha": false,
+      "path": "original/guardian_rare_covering_hand.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "sha256": "ee038f9f9ef3f6493be27b5afc6efea50d12fe04bab2414dbe86e3e3aa481804"
+    },
+    {
+      "key": "guardian_epic_unfallen",
+      "file": "exec-9c749a96-d521-49b9-8f25-080e01371d0b.png",
+      "prompt": "Use case: illustration-story. Repaint the reference character as the sole subject of one polished original Japanese anime fantasy RPG illustration. Landscape 4:3, borderless, FULL BLEED scenery across the whole canvas. The model reference is the owner's official knight Mireille: long loose wavy light golden hair flowing FREE down her back, NOT tied, no ponytail. White lily and little gold wing with sapphire and blue ribbons on viewer LEFT temple; bright blue eyes, royal blue scarf, white and gold layered plate armor and blue cloak, pointed blue kite shield bearing white eagle. Keep her cute and heroic just like model, compact chibi anime proportions. Vivid clean cel shading with bold ink shapes for a 106x80 thumbnail. Keep her FACE large in the central 50 percent with EYES near the centre, avoiding corners. Single action with strong silhouette. No words, no borders, no UI, no cards, slips, rectangular shards of light, talismans, plates of paper, rectangles or text, no magenta background. Do not mirror.\nUnfallen: she stands triumphant as an aurora of brilliant gold and white eagle wings bursts from her back, three glowing spherical gold energy pearls in a curve overhead. Blue eyes blazing with resolve, shield below the chin. Deep midnight citadel, royal blue and gold. Epic localized light.",
+      "alpha": false,
+      "path": "original/guardian_epic_unfallen.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "sha256": "0a64348bbf1862f2eea1635f05237b5abb2e5189ebf1cff3c8018dd391be69b3"
+    }
+  ],
+  "frames": [
+    {
+      "source": "idle",
+      "poses": [
+        {
+          "crop": [
+            74,
+            10,
+            379,
+            490
+          ],
+          "w": 59,
+          "h": 76,
+          "off": 31,
+          "top": 48
+        },
+        {
+          "crop": [
+            560,
+            9,
+            389,
+            491
+          ],
+          "w": 61,
+          "h": 77,
+          "off": 29,
+          "top": 47
+        },
+        {
+          "crop": [
+            1040,
+            9,
+            409,
+            490
+          ],
+          "w": 65,
+          "h": 78,
+          "off": 25,
+          "top": 46
+        },
+        {
+          "crop": [
+            66,
+            522,
+            388,
+            489
+          ],
+          "w": 60,
+          "h": 76,
+          "off": 30,
+          "top": 48
+        },
+        {
+          "crop": [
+            572,
+            523,
+            378,
+            489
+          ],
+          "w": 59,
+          "h": 76,
+          "off": 31,
+          "top": 48
+        },
+        {
+          "crop": [
+            1069,
+            523,
+            385,
+            489
+          ],
+          "w": 60,
+          "h": 76,
+          "off": 30,
+          "top": 48
+        }
+      ]
+    },
+    {
+      "source": "attack",
+      "poses": [
+        {
+          "crop": [
+            23,
+            82,
+            405,
+            409
+          ],
+          "w": 68,
+          "h": 69,
+          "off": 25,
+          "top": 55
+        },
+        {
+          "crop": [
+            537,
+            12,
+            401,
+            481
+          ],
+          "w": 68,
+          "h": 81,
+          "off": 22,
+          "top": 43
+        },
+        {
+          "crop": [
+            1055,
+            30,
+            462,
+            463
+          ],
+          "w": 76,
+          "h": 76,
+          "off": 26,
+          "top": 48
+        },
+        {
+          "crop": [
+            19,
+            568,
+            510,
+            418
+          ],
+          "w": 85,
+          "h": 70,
+          "off": 30,
+          "top": 54
+        },
+        {
+          "crop": [
+            542,
+            584,
+            468,
+            402
+          ],
+          "w": 79,
+          "h": 68,
+          "off": 30,
+          "top": 56
+        },
+        {
+          "crop": [
+            1065,
+            541,
+            392,
+            458
+          ],
+          "w": 65,
+          "h": 76,
+          "off": 30,
+          "top": 48
+        }
+      ]
+    },
+    {
+      "source": "attack_alt",
+      "poses": [
+        {
+          "crop": [
+            33,
+            14,
+            380,
+            469
+          ],
+          "w": 62,
+          "h": 76,
+          "off": 29,
+          "top": 48
+        },
+        {
+          "crop": [
+            538,
+            54,
+            405,
+            426
+          ],
+          "w": 66,
+          "h": 69,
+          "off": 24,
+          "top": 55
+        },
+        {
+          "crop": [
+            1043,
+            15,
+            459,
+            453
+          ],
+          "w": 74,
+          "h": 73,
+          "off": 28,
+          "top": 47
+        },
+        {
+          "crop": [
+            17,
+            540,
+            480,
+            437
+          ],
+          "w": 78,
+          "h": 71,
+          "off": 34,
+          "top": 53
+        },
+        {
+          "crop": [
+            518,
+            551,
+            489,
+            425
+          ],
+          "w": 81,
+          "h": 70,
+          "off": 30,
+          "top": 54
+        },
+        {
+          "crop": [
+            1062,
+            530,
+            398,
+            453
+          ],
+          "w": 66,
+          "h": 75,
+          "off": 29,
+          "top": 49
+        }
+      ]
+    },
+    {
+      "source": "attack_third",
+      "poses": [
+        {
+          "crop": [
+            22,
+            20,
+            387,
+            465
+          ],
+          "w": 63,
+          "h": 76,
+          "off": 28,
+          "top": 48
+        },
+        {
+          "crop": [
+            537,
+            56,
+            430,
+            424
+          ],
+          "w": 71,
+          "h": 70,
+          "off": 21,
+          "top": 54
+        },
+        {
+          "crop": [
+            1053,
+            56,
+            475,
+            423
+          ],
+          "w": 79,
+          "h": 70,
+          "off": 26,
+          "top": 54
+        },
+        {
+          "crop": [
+            9,
+            589,
+            557,
+            400
+          ],
+          "w": 93,
+          "h": 67,
+          "off": 27,
+          "top": 57
+        },
+        {
+          "crop": [
+            574,
+            579,
+            402,
+            413
+          ],
+          "w": 67,
+          "h": 69,
+          "off": 35,
+          "top": 55
+        },
+        {
+          "crop": [
+            1063,
+            537,
+            394,
+            459
+          ],
+          "w": 65,
+          "h": 76,
+          "off": 29,
+          "top": 48
+        }
+      ]
+    },
+    {
+      "source": "guard",
+      "poses": [
+        {
+          "crop": [
+            38,
+            11,
+            393,
+            469
+          ],
+          "w": 64,
+          "h": 76,
+          "off": 28,
+          "top": 48
+        },
+        {
+          "crop": [
+            534,
+            34,
+            400,
+            446
+          ],
+          "w": 65,
+          "h": 72,
+          "off": 28,
+          "top": 52
+        },
+        {
+          "crop": [
+            1035,
+            78,
+            448,
+            403
+          ],
+          "w": 73,
+          "h": 66,
+          "off": 23,
+          "top": 58
+        },
+        {
+          "crop": [
+            16,
+            587,
+            439,
+            410
+          ],
+          "w": 71,
+          "h": 66,
+          "off": 22,
+          "top": 58
+        },
+        {
+          "crop": [
+            513,
+            583,
+            450,
+            414
+          ],
+          "w": 73,
+          "h": 67,
+          "off": 22,
+          "top": 57
+        },
+        {
+          "crop": [
+            1038,
+            526,
+            425,
+            471
+          ],
+          "w": 69,
+          "h": 76,
+          "off": 26,
+          "top": 48
+        }
+      ]
+    },
+    {
+      "source": "cast",
+      "poses": [
+        {
+          "crop": [
+            32,
+            14,
+            407,
+            464
+          ],
+          "w": 67,
+          "h": 76,
+          "off": 27,
+          "top": 48
+        },
+        {
+          "crop": [
+            532,
+            15,
+            399,
+            464
+          ],
+          "w": 65,
+          "h": 76,
+          "off": 28,
+          "top": 48
+        },
+        {
+          "crop": [
+            1050,
+            16,
+            387,
+            463
+          ],
+          "w": 63,
+          "h": 75,
+          "off": 28,
+          "top": 49
+        },
+        {
+          "crop": [
+            15,
+            528,
+            401,
+            471
+          ],
+          "w": 66,
+          "h": 77,
+          "off": 26,
+          "top": 47
+        },
+        {
+          "crop": [
+            527,
+            527,
+            412,
+            472
+          ],
+          "w": 67,
+          "h": 77,
+          "off": 26,
+          "top": 47
+        },
+        {
+          "crop": [
+            1058,
+            530,
+            409,
+            469
+          ],
+          "w": 66,
+          "h": 76,
+          "off": 27,
+          "top": 48
+        }
+      ]
+    },
+    {
+      "source": "tactical",
+      "poses": [
+        {
+          "crop": [
+            20,
+            52,
+            404,
+            406
+          ],
+          "w": 69,
+          "h": 69,
+          "off": 24,
+          "top": 55
+        },
+        {
+          "crop": [
+            522,
+            49,
+            472,
+            409
+          ],
+          "w": 81,
+          "h": 70,
+          "off": 25,
+          "top": 51
+        },
+        {
+          "crop": [
+            1062,
+            30,
+            426,
+            432
+          ],
+          "w": 72,
+          "h": 73,
+          "off": 33,
+          "top": 51
+        },
+        {
+          "crop": [
+            15,
+            514,
+            490,
+            480
+          ],
+          "w": 84,
+          "h": 82,
+          "off": 28,
+          "top": 42
+        },
+        {
+          "crop": [
+            545,
+            545,
+            455,
+            448
+          ],
+          "w": 78,
+          "h": 77,
+          "off": 30,
+          "top": 47
+        },
+        {
+          "crop": [
+            1056,
+            548,
+            403,
+            448
+          ],
+          "w": 68,
+          "h": 76,
+          "off": 29,
+          "top": 48
+        }
+      ]
+    },
+    {
+      "source": "skill",
+      "poses": [
+        {
+          "crop": [
+            48,
+            138,
+            381,
+            324
+          ],
+          "w": 80,
+          "h": 68,
+          "off": 18,
+          "top": 56
+        },
+        {
+          "crop": [
+            547,
+            138,
+            424,
+            326
+          ],
+          "w": 90,
+          "h": 69,
+          "off": 14,
+          "top": 55
+        },
+        {
+          "crop": [
+            1025,
+            12,
+            508,
+            455
+          ],
+          "w": 108,
+          "h": 97,
+          "off": 5,
+          "top": 27
+        },
+        {
+          "crop": [
+            16,
+            545,
+            488,
+            456
+          ],
+          "w": 103,
+          "h": 96,
+          "off": 16,
+          "top": 28
+        },
+        {
+          "crop": [
+            512,
+            513,
+            496,
+            485
+          ],
+          "w": 104,
+          "h": 102,
+          "off": 13,
+          "top": 22
+        },
+        {
+          "crop": [
+            1046,
+            636,
+            366,
+            357
+          ],
+          "w": 77,
+          "h": 75,
+          "off": 23,
+          "top": 49
+        }
+      ]
+    },
+    {
+      "source": "hurt",
+      "poses": [
+        {
+          "crop": [
+            26,
+            11,
+            409,
+            458
+          ],
+          "w": 68,
+          "h": 76,
+          "off": 26,
+          "top": 48
+        },
+        {
+          "crop": [
+            535,
+            14,
+            430,
+            453
+          ],
+          "w": 70,
+          "h": 74,
+          "off": 23,
+          "top": 50
+        },
+        {
+          "crop": [
+            1029,
+            28,
+            480,
+            431
+          ],
+          "w": 79,
+          "h": 71,
+          "off": 15,
+          "top": 53
+        },
+        {
+          "crop": [
+            18,
+            547,
+            495,
+            444
+          ],
+          "w": 81,
+          "h": 73,
+          "off": 12,
+          "top": 51
+        },
+        {
+          "crop": [
+            528,
+            551,
+            437,
+            439
+          ],
+          "w": 72,
+          "h": 72,
+          "off": 16,
+          "top": 52
+        },
+        {
+          "crop": [
+            1045,
+            534,
+            442,
+            463
+          ],
+          "w": 73,
+          "h": 76,
+          "off": 21,
+          "top": 48
+        }
+      ]
+    },
+    {
+      "source": "down",
+      "poses": [
+        {
+          "crop": [
+            34,
+            8,
+            396,
+            491
+          ],
+          "w": 61,
+          "h": 76,
+          "off": 30,
+          "top": 48
+        },
+        {
+          "crop": [
+            542,
+            32,
+            407,
+            465
+          ],
+          "w": 63,
+          "h": 72,
+          "off": 29,
+          "top": 52
+        },
+        {
+          "crop": [
+            1063,
+            66,
+            417,
+            432
+          ],
+          "w": 67,
+          "h": 69,
+          "off": 26,
+          "top": 55
+        },
+        {
+          "crop": [
+            24,
+            567,
+            430,
+            441
+          ],
+          "w": 64,
+          "h": 66,
+          "off": 26,
+          "top": 58
+        },
+        {
+          "crop": [
+            514,
+            588,
+            467,
+            406
+          ],
+          "w": 70,
+          "h": 61,
+          "off": 22,
+          "top": 63
+        },
+        {
+          "crop": [
+            1018,
+            640,
+            503,
+            367
+          ],
+          "w": 77,
+          "h": 56,
+          "off": 18,
+          "top": 68
+        }
+      ]
+    }
+  ],
+  "sequence": {
+    "idle": [
+      0,
+      0,
+      1,
+      1,
+      2,
+      2,
+      1,
+      3,
+      4,
+      5,
+      4,
+      0
+    ],
+    "still": [
+      4,
+      5,
+      4
+    ],
+    "attack": [
+      -1,
+      0,
+      1,
+      1,
+      2,
+      3,
+      3,
+      4,
+      4,
+      5,
+      5,
+      -1
+    ],
+    "attack_alt": [
+      -1,
+      0,
+      1,
+      1,
+      2,
+      3,
+      3,
+      4,
+      4,
+      5,
+      5,
+      -1
+    ],
+    "attack_third": [
+      -1,
+      0,
+      1,
+      1,
+      2,
+      3,
+      3,
+      4,
+      4,
+      5,
+      5,
+      -1
+    ],
+    "guard": [
+      -1,
+      0,
+      1,
+      2,
+      3,
+      3,
+      4,
+      4,
+      2,
+      1,
+      5,
+      -1
+    ],
+    "cast": [
+      -1,
+      0,
+      1,
+      1,
+      2,
+      2,
+      3,
+      3,
+      4,
+      4,
+      5,
+      -1
+    ],
+    "tactical": [
+      -1,
+      0,
+      0,
+      1,
+      1,
+      2,
+      2,
+      3,
+      3,
+      3,
+      4,
+      4,
+      4,
+      5,
+      5,
+      -1
+    ],
+    "skill": [
+      -1,
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      2,
+      3,
+      3,
+      3,
+      4,
+      4,
+      4,
+      5,
+      -1
+    ],
+    "hurt": [
+      -1,
+      1,
+      2,
+      2,
+      3,
+      4,
+      5,
+      -1
+    ],
+    "down": [
+      -1,
+      0,
+      0,
+      1,
+      1,
+      2,
+      3,
+      3,
+      4,
+      4,
+      5,
+      5
+    ]
+  },
+  "palette": [
+    [
+      17,
+      55,
+      128
+    ],
+    [
+      88,
+      86,
+      91
+    ],
+    [
+      47,
+      87,
+      164
+    ],
+    [
+      255,
+      234,
+      180
+    ],
+    [
+      41,
+      91,
+      184
+    ],
+    [
+      200,
+      247,
+      255
+    ],
+    [
+      85,
+      165,
+      216
+    ],
+    [
+      224,
+      189,
+      144
+    ],
+    [
+      34,
+      23,
+      13
+    ],
+    [
+      242,
+      241,
+      247
+    ],
+    [
+      152,
+      146,
+      147
+    ],
+    [
+      239,
+      199,
+      148
+    ],
+    [
+      20,
+      78,
+      184
+    ],
+    [
+      238,
+      191,
+      127
+    ],
+    [
+      254,
+      247,
+      222
+    ],
+    [
+      19,
+      66,
+      153
+    ],
+    [
+      242,
+      209,
+      163
+    ],
+    [
+      217,
+      197,
+      168
+    ],
+    [
+      166,
+      187,
+      219
+    ],
+    [
+      217,
+      168,
+      107
+    ],
+    [
+      185,
+      145,
+      84
+    ],
+    [
+      219,
+      217,
+      228
+    ],
+    [
+      169,
+      168,
+      184
+    ],
+    [
+      254,
+      204,
+      58
+    ],
+    [
+      33,
+      65,
+      128
+    ],
+    [
+      254,
+      222,
+      169
+    ],
+    [
+      11,
+      21,
+      43
+    ],
+    [
+      186,
+      181,
+      189
+    ],
+    [
+      33,
+      32,
+      33
+    ],
+    [
+      25,
+      44,
+      83
+    ],
+    [
+      245,
+      228,
+      208
+    ],
+    [
+      120,
+      119,
+      129
+    ],
+    [
+      111,
+      76,
+      41
+    ],
+    [
+      33,
+      77,
+      161
+    ],
+    [
+      165,
+      147,
+      122
+    ],
+    [
+      155,
+      103,
+      68
+    ],
+    [
+      95,
+      125,
+      174
+    ],
+    [
+      32,
+      113,
+      235
+    ],
+    [
+      125,
+      89,
+      51
+    ],
+    [
+      182,
+      166,
+      144
+    ],
+    [
+      155,
+      153,
+      170
+    ],
+    [
+      180,
+      124,
+      49
+    ],
+    [
+      204,
+      145,
+      45
+    ],
+    [
+      124,
+      112,
+      95
+    ],
+    [
+      63,
+      83,
+      124
+    ],
+    [
+      7,
+      15,
+      33
+    ],
+    [
+      67,
+      67,
+      75
+    ],
+    [
+      252,
+      199,
+      93
+    ],
+    [
+      55,
+      206,
+      255
+    ],
+    [
+      134,
+      172,
+      202
+    ],
+    [
+      91,
+      61,
+      30
+    ],
+    [
+      15,
+      9,
+      6
+    ],
+    [
+      161,
+      123,
+      84
+    ],
+    [
+      229,
+      172,
+      77
+    ],
+    [
+      133,
+      104,
+      72
+    ],
+    [
+      12,
+      31,
+      69
+    ],
+    [
+      146,
+      129,
+      106
+    ],
+    [
+      77,
+      105,
+      155
+    ],
+    [
+      186,
+      152,
+      114
+    ],
+    [
+      254,
+      221,
+      125
+    ],
+    [
+      40,
+      168,
+      253
+    ],
+    [
+      203,
+      146,
+      101
+    ],
+    [
+      114,
+      95,
+      74
+    ],
+    [
+      205,
+      181,
+      145
+    ],
+    [
+      145,
+      95,
+      47
+    ],
+    [
+      199,
+      168,
+      125
+    ],
+    [
+      98,
+      83,
+      67
+    ],
+    [
+      255,
+      237,
+      146
+    ],
+    [
+      127,
+      233,
+      255
+    ],
+    [
+      18,
+      18,
+      20
+    ],
+    [
+      147,
+      114,
+      82
+    ],
+    [
+      170,
+      136,
+      100
+    ],
+    [
+      37,
+      75,
+      147
+    ],
+    [
+      70,
+      47,
+      25
+    ],
+    [
+      13,
+      44,
+      104
+    ],
+    [
+      198,
+      147,
+      68
+    ],
+    [
+      206,
+      156,
+      115
+    ],
+    [
+      73,
+      59,
+      45
+    ],
+    [
+      53,
+      49,
+      51
+    ],
+    [
+      255,
+      246,
+      200
+    ],
+    [
+      255,
+      236,
+      195
+    ],
+    [
+      163,
+      240,
+      255
+    ],
+    [
+      52,
+      36,
+      20
+    ],
+    [
+      252,
+      212,
+      152
+    ],
+    [
+      157,
+      113,
+      51
+    ],
+    [
+      89,
+      71,
+      52
+    ],
+    [
+      232,
+      229,
+      237
+    ],
+    [
+      208,
+      205,
+      215
+    ],
+    [
+      102,
+      102,
+      112
+    ],
+    [
+      204,
+      162,
+      85
+    ],
+    [
+      222,
+      175,
+      126
+    ],
+    [
+      134,
+      133,
+      147
+    ],
+    [
+      35,
+      82,
+      172
+    ],
+    [
+      30,
+      56,
+      109
+    ],
+    [
+      180,
+      126,
+      87
+    ],
+    [
+      235,
+      186,
+      103
+    ],
+    [
+      122,
+      144,
+      185
+    ],
+    [
+      195,
+      192,
+      206
+    ],
+    [
+      60,
+      109,
+      191
+    ],
+    [
+      3,
+      7,
+      21
+    ],
+    [
+      174,
+      113,
+      75
+    ],
+    [
+      253,
+      211,
+      109
+    ],
+    [
+      190,
+      136,
+      99
+    ],
+    [
+      1,
+      1,
+      4
+    ],
+    [
+      96,
+      218,
+      254
+    ],
+    [
+      254,
+      254,
+      253
+    ],
+    [
+      39,
+      32,
+      55
+    ],
+    [
+      233,
+      213,
+      182
+    ],
+    [
+      254,
+      226,
+      181
+    ]
+  ],
+  "atlas": {
+    "idle": [
+      0,
+      0,
+      1,
+      1,
+      2,
+      2,
+      1,
+      3,
+      4,
+      5,
+      4,
+      0
+    ],
+    "still": [
+      4,
+      5,
+      4
+    ],
+    "attack": [
+      0,
+      6,
+      7,
+      7,
+      8,
+      9,
+      9,
+      10,
+      10,
+      11,
+      11,
+      0
+    ],
+    "attack_alt": [
+      0,
+      12,
+      13,
+      13,
+      14,
+      15,
+      15,
+      16,
+      16,
+      17,
+      17,
+      0
+    ],
+    "attack_third": [
+      0,
+      18,
+      19,
+      19,
+      20,
+      21,
+      21,
+      22,
+      22,
+      23,
+      23,
+      0
+    ],
+    "guard": [
+      0,
+      24,
+      25,
+      26,
+      27,
+      27,
+      28,
+      28,
+      26,
+      25,
+      29,
+      0
+    ],
+    "cast": [
+      0,
+      30,
+      31,
+      31,
+      32,
+      32,
+      33,
+      33,
+      34,
+      34,
+      35,
+      0
+    ],
+    "tactical": [
+      0,
+      36,
+      36,
+      37,
+      37,
+      38,
+      38,
+      39,
+      39,
+      39,
+      40,
+      40,
+      40,
+      41,
+      41,
+      0
+    ],
+    "skill": [
+      0,
+      42,
+      42,
+      43,
+      43,
+      43,
+      44,
+      44,
+      45,
+      45,
+      45,
+      46,
+      46,
+      46,
+      47,
+      0
+    ],
+    "hurt": [
+      0,
+      48,
+      49,
+      49,
+      50,
+      51,
+      52,
+      0
+    ],
+    "down": [
+      0,
+      53,
+      53,
+      54,
+      54,
+      55,
+      56,
+      56,
+      57,
+      57,
+      58,
+      58
+    ]
+  },
+  "timing": {
+    "count": 318,
+    "total": 3510,
+    "schedule": [
+      [
+        "idle",
+        0,
+        0
+      ],
+      [
+        "still",
+        240,
+        23
+      ],
+      [
+        "attack",
+        460,
+        28
+      ],
+      [
+        "attack_alt",
+        795,
+        64
+      ],
+      [
+        "attack_third",
+        1130,
+        100
+      ],
+      [
+        "guard",
+        1465,
+        136
+      ],
+      [
+        "cast",
+        1824,
+        170
+      ],
+      [
+        "tactical",
+        2183,
+        200
+      ],
+      [
+        "skill",
+        2558,
+        242
+      ],
+      [
+        "hurt",
+        2933,
+        280
+      ],
+      [
+        "down",
+        3228,
+        308
+      ]
+    ]
+  },
+  "sourceSha256": "151a97cea8858b9d5d1d886d80218118ecdd094a2cfc7a92fe95d4e4631694ae",
+  "note": "座標は左上原点、0始まり。cropは原画のx,y,幅,高さ。w,hは縮小寸法、off,topは128pxセル内の配置。sequenceの-1は待機先頭、stillはidleの絵を参照。atlasは重複を除いた8列シートの通し番号。timingの時間は1/100秒。",
+  "samples": "docs/agent-log/2026-12-15-mireille",
+  "license": "本プロジェクトの提供デザインと画像生成に利用したOpenAIサービスの適用条件に従う。外部配布やVRChatでの公開許諾を新たに付与するものではない。",
+  "cards": [
+    {
+      "key": "universal_basic_attack__guardian_mireille",
+      "cardId": "universal_basic_attack",
+      "label": "攻撃の基本",
+      "version": "v1",
+      "rarity": 1,
+      "cost": 1,
+      "scope": "基本攻防の本人差分",
+      "current": true
+    },
+    {
+      "key": "universal_basic_defense__guardian_mireille",
+      "cardId": "universal_basic_defense",
+      "label": "防御の基本",
+      "version": "v1",
+      "rarity": 1,
+      "cost": 1,
+      "scope": "基本攻防の本人差分",
+      "current": true
+    },
+    {
+      "key": "guardian_basic_foothold",
+      "cardId": "guardian_basic_foothold",
+      "label": "足固め",
+      "version": "v1",
+      "rarity": 1,
+      "cost": 0,
+      "scope": "初期デッキ",
+      "current": false
+    },
+    {
+      "key": "guardian_basic_defensive_form",
+      "cardId": "guardian_basic_defensive_form",
+      "label": "堅陣構え",
+      "version": "v1",
+      "rarity": 1,
+      "cost": 2,
+      "scope": "初期デッキ",
+      "current": false
+    },
+    {
+      "key": "guardian_basic_cover_line",
+      "cardId": "guardian_basic_cover_line",
+      "label": "護衛線",
+      "version": "v1",
+      "rarity": 1,
+      "cost": 3,
+      "scope": "初期デッキ",
+      "current": false
+    },
+    {
+      "key": "guardian_common_support_posture",
+      "cardId": "guardian_common_support_posture",
+      "label": "援護姿勢",
+      "version": "v2",
+      "rarity": 1,
+      "cost": 0,
+      "scope": "固有報酬",
+      "current": false
+    },
+    {
+      "key": "guardian_rare_covering_hand",
+      "cardId": "guardian_rare_covering_hand",
+      "label": "かばい手",
+      "version": "v1",
+      "rarity": 2,
+      "cost": 1,
+      "scope": "固有報酬",
+      "current": false
+    },
+    {
+      "key": "guardian_epic_unfallen",
+      "cardId": "guardian_epic_unfallen",
+      "label": "不落",
+      "version": "v2",
+      "rarity": 3,
+      "cost": 2,
+      "scope": "固有報酬",
+      "current": false
+    }
+  ],
+  "outputs": [
+    {
+      "path": "art/source/_prototypes/2026-12-15-mireille/delivery/actors/heroes/guardian_mireille/battle.png",
+      "sha256": "c1affa4dcd4bb186b723f808c4cd15f7cf81a257df8ff753a584222d8fab710e",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 177396,
+      "colors": 109
+    },
+    {
+      "path": "art/source/_prototypes/2026-12-15-mireille/delivery/actors/heroes/guardian_mireille/stand.png",
+      "sha256": "0b6a1734e3f2ebd0c720f7f5ee3fab8bfbce0d33929a187c9beecb8662a1f6fb",
+      "size": [
+        128,
+        128
+      ],
+      "bytes": 3030,
+      "colors": 104
+    },
+    {
+      "path": "art/source/_prototypes/2026-12-15-mireille/source/actors/heroes/guardian_mireille/battle.png",
+      "sha256": "13fcc162890d8a978b814804b57714e407b79df8c0846a5149014ca14aa855e9",
+      "size": [
+        2048,
+        1408
+      ],
+      "bytes": 224891,
+      "colors": 109
+    },
+    {
+      "path": "art/source/_prototypes/2026-12-15-mireille/source/cards/art/guardian_basic_cover_line.png",
+      "sha256": "da0524a751e8588534a9d379e631d65683caf6a44e4f10b2b81b8e2e7d2d956d",
+      "size": [
+        106,
+        80
+      ],
+      "bytes": 5812,
+      "colors": 64
+    },
+    {
+      "path": "art/source/_prototypes/2026-12-15-mireille/source/cards/art/guardian_basic_defensive_form.png",
+      "sha256": "2352ad9bb073511e97a04011e7c4b3a0084c56c517ffb1b56b36ecedbd438039",
+      "size": [
+        106,
+        80
+      ],
+      "bytes": 6123,
+      "colors": 64
+    },
+    {
+      "path": "art/source/_prototypes/2026-12-15-mireille/source/cards/art/guardian_basic_foothold.png",
+      "sha256": "74755b583fca7bb0bdeaedc66868a245e34cc3898d0ad246e13c44596d0d975e",
+      "size": [
+        106,
+        80
+      ],
+      "bytes": 5949,
+      "colors": 64
+    },
+    {
+      "path": "art/source/_prototypes/2026-12-15-mireille/source/cards/art/guardian_common_support_posture.png",
+      "sha256": "238198a7695687766d672939171e442fbff6eab64a9ab8f0750e60125ab5696b",
+      "size": [
+        106,
+        80
+      ],
+      "bytes": 6028,
+      "colors": 64
+    },
+    {
+      "path": "art/source/_prototypes/2026-12-15-mireille/source/cards/art/guardian_epic_unfallen.png",
+      "sha256": "ca7a54f8c4c74c3a7a4320a075d2d7f7d556b145c2c30ed586253288495e052a",
+      "size": [
+        106,
+        80
+      ],
+      "bytes": 6187,
+      "colors": 64
+    },
+    {
+      "path": "art/source/_prototypes/2026-12-15-mireille/source/cards/art/guardian_rare_covering_hand.png",
+      "sha256": "efbb19e3ba236c2d98915558b37f8d2a298887d29d47793aa49a478b343edf62",
+      "size": [
+        106,
+        80
+      ],
+      "bytes": 6069,
+      "colors": 64
+    },
+    {
+      "path": "art/source/_prototypes/2026-12-15-mireille/source/cards/art/universal_basic_attack__guardian_mireille.png",
+      "sha256": "9a591959a72ad09536d9b94fc4f43c8ff5521df991e45437043cc218adbb2d55",
+      "size": [
+        106,
+        80
+      ],
+      "bytes": 5793,
+      "colors": 64
+    },
+    {
+      "path": "art/source/_prototypes/2026-12-15-mireille/source/cards/art/universal_basic_defense__guardian_mireille.png",
+      "sha256": "e07bc96d8f6210c5e0de902e89811d0082836ab216c2a54292d5e1dfe45fe353",
+      "size": [
+        106,
+        80
+      ],
+      "bytes": 6041,
+      "colors": 64
+    },
+    {
+      "path": "art/source/_prototypes/2026-12-15-mireille/source/portraits/guardian_mireille.png",
+      "sha256": "dc8a089944610aaf93abb6be946fed151eb5e8719030c318fe43dcf683a40dc1",
+      "size": [
+        120,
+        160
+      ],
+      "bytes": 9768,
+      "colors": 48
+    },
+    {
+      "path": "art/source/_prototypes/2026-12-15-mireille/source/portraits_hd/guardian_mireille.png",
+      "sha256": "442df9d04cf36bf229fddbdc209c7429544b101ecaf1cf59fcd1c15c0746e66f",
+      "size": [
+        480,
+        640
+      ],
+      "bytes": 644477
+    },
+    {
+      "path": "art/source/_prototypes/2026-12-15-mireille/source/standing_hd/guardian_mireille.png",
+      "sha256": "7764e3e3358e30db05c0c68247dfc981a42cccf6ecb44b1f2f515b7520cc7157",
+      "size": [
+        600,
+        870
+      ],
+      "bytes": 725143
+    },
+    {
+      "path": "docs/agent-log/2026-12-15-mireille/mireille-illustrations.png",
+      "sha256": "dab63fd891a8236abd4e1f22f63a7b7807fac6e93ab39cc013e660762a53b35b",
+      "size": [
+        1112,
+        8480
+      ],
+      "bytes": 2233993
+    },
+    {
+      "path": "docs/agent-log/2026-12-15-mireille/mireille-sprites.png",
+      "sha256": "13fcc162890d8a978b814804b57714e407b79df8c0846a5149014ca14aa855e9",
+      "size": [
+        2048,
+        1408
+      ],
+      "bytes": 224891,
+      "colors": 109
+    },
+    {
+      "path": "docs/agent-log/2026-12-15-mireille/mireille-comparison.gif",
+      "sha256": "9d1227d5411a5542d2c6691a3af857040e74fb227aaed52a7a241ad3fba56e6d",
+      "size": [
+        608,
+        408
+      ],
+      "bytes": 2414178
+    }
+  ],
+  "byteCounts": {
+    "currentActors": 48947,
+    "newActors": 180426,
+    "currentCards": 6194,
+    "newCards": 48002,
+    "currentFace": 6658,
+    "newFace": 9768,
+    "currentNonHD": 61799,
+    "newNonHD": 238196,
+    "deltaNonHD": 176397,
+    "currentWebP": 182982,
+    "currentSourceHD": 1239957,
+    "newSourceHD": 1369620,
+    "oldTotal": 244781,
+    "newIfPNG": 1607816,
+    "pngDelta": 1363035,
+    "originals": 52147061,
+    "review": 4873062
+  }
+}
