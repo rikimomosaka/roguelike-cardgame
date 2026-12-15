@@ -1,0 +1,6573 @@
+{
+  "actor": "striker_shion",
+  "name": "シオン",
+  "date": "2026-12-16",
+  "status": "会話用・左置き右向きの未採用試作。左右反転なし。全パスはリポジトリルート基準。",
+  "reference": {
+    "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/reference.png",
+    "bytes": 298069,
+    "sha256": "0480d204fb3beb82224580511e9de1044e445b003b87775974145ff563940fff",
+    "size": [
+      389,
+      389
+    ],
+    "type": 6
+  },
+  "source": {
+    "file": "art-work/standing/shion_keyed.png",
+    "bytes": 2004067,
+    "sha256": "cba2581d820d8a3e4caa62c232f6f9a56023dc3658bbd501a8c6c845757ca7eb",
+    "size": [
+      1024,
+      1536
+    ],
+    "type": 6
+  },
+  "existing": {
+    "hd": {
+      "file": "art/source/standing_hd/striker_shion.png",
+      "bytes": 385341,
+      "sha256": "386013f8b0ca45ccd0921f482fbbd16fd44e7f060a74c902f01367565b52fd9e",
+      "size": [
+        600,
+        870
+      ],
+      "type": 6
+    },
+    "sd": {
+      "file": "art/source/standing/striker_shion.png",
+      "bytes": 10838,
+      "sha256": "53e6a13a13be1a8cd5eb191b35e085b5791d4521fdc71ce37351a6035be040b5",
+      "size": [
+        200,
+        290
+      ],
+      "type": 6
+    },
+    "basePixel": {
+      "file": "art/source/actors/heroes/striker_shion/base.png",
+      "bytes": 1645,
+      "sha256": "06c69421cad60b71e00b23edced44b6ded1f7394fb44044b16e77ec3039d560b",
+      "size": [
+        80,
+        80
+      ],
+      "type": 6
+    },
+    "adoptedPixel": {
+      "file": "art/source/actors/heroes/striker_shion/battle.png",
+      "bytes": 157099,
+      "sha256": "048466d054b0b0679b18431e745e0733d1e9441c5c95c6d31c542f6baa639a2e",
+      "size": [
+        2048,
+        1536
+      ],
+      "type": 3
+    },
+    "adoptedStand": {
+      "file": "src/Client/public/assets/actors/heroes/striker_shion/stand.png",
+      "bytes": 1928,
+      "sha256": "687d0d6e6b842912afbe61586aae4c3a8e20f6cac2d0a37826ae9ee6e8164407",
+      "size": [
+        128,
+        128
+      ],
+      "type": 3
+    }
+  },
+  "cropXYWH": [
+    309,
+    276,
+    389,
+    389
+  ],
+  "hdScale": 0.48893360160965793,
+  "hdOrigin": [
+    200.83501006036218,
+    258.7002012072435
+  ],
+  "method": "OpenAI image_gen / キャラクター原画の顔を参照編集し、顔内部で特徴点照合、境界をぼかし3×3サンプリング。ドットは3分の1縮小と既存48色への減色。WebPはFFmpeg 7.1のlibwebp、画質90・圧縮6・picture。",
+  "rights": "既存キャラクター・原画の権利と生成時の利用条件に従う。新規の再配布許諾なし。確認用文字はDotGothic16・Silkscreen（SIL OFL 1.1）。作業記録参照。",
+  "windows": {
+    "hd": [
+      222,
+      307,
+      378,
+      415
+    ],
+    "sd": [
+      74,
+      102,
+      126,
+      138
+    ]
+  },
+  "boxConvention": "left, top, right, bottom in pixels inclusive",
+  "summary": {
+    "hd": {
+      "union": [
+        224,
+        309,
+        376,
+        413
+      ],
+      "unique": 24,
+      "same": [
+        "normal"
+      ],
+      "alpha128": [
+        61,
+        135,
+        538,
+        863
+      ],
+      "alpha1": [
+        61,
+        135,
+        539,
+        863
+      ]
+    },
+    "sd": {
+      "union": [
+        74,
+        103,
+        124,
+        137
+      ],
+      "unique": 24,
+      "same": [
+        "normal"
+      ],
+      "alpha128": [
+        20,
+        45,
+        178,
+        287
+      ],
+      "alpha1": [
+        20,
+        45,
+        178,
+        287
+      ]
+    }
+  },
+  "expressions": [
+    {
+      "order": 1,
+      "id": "normal",
+      "label": "通常",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion.png",
+        "bytes": 314074,
+        "sha256": "6b9f55046cc83c0e0836847d46fc52143dc53b106f9c77b97ceb2426d9396599",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11063,
+          "changedBox": [
+            224,
+            310,
+            376,
+            413
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 0,
+          "changedBox": null,
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_normal.png",
+        "bytes": 7837,
+        "sha256": "a4664e19658c6c04b822ad0b7e0e556b49b6b851850ddda9dd28e5c54ff3fc46",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 595,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 0,
+          "changedBox": null,
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion.webp",
+        "bytes": 58874,
+        "sha256": "934a99fc559052e8bcf577bbac22d78dfe8db2c5372dfd33091ccf94f7b0458e",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: A neutral, level, everyday listening face. Relax the frown, composed bright open eyes looking to screen right and a tiny straight closed mouth. Calm, attentive. His calm side: quiet and thoughtful, with minimalistic clean linework.",
+      "generated": "exec-7d9e944f-8fc2-44d7-911d-f9298c9e441b.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/normal.png",
+        "bytes": 1872244,
+        "sha256": "9dec6ed7e5fb47442e432968e0f780261cb6edfad9de9f7f41335d62c8ed4d73",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          0,
+          -0.25
+        ],
+        [
+          84,
+          122,
+          -0.5,
+          0
+        ],
+        [
+          113,
+          107,
+          1.25,
+          -1.75
+        ],
+        [
+          170,
+          100,
+          1,
+          0
+        ],
+        [
+          166,
+          149,
+          1.5,
+          0.75
+        ],
+        [
+          181,
+          221,
+          0.75,
+          0.5
+        ],
+        [
+          223,
+          183,
+          1.25,
+          0.25
+        ],
+        [
+          260,
+          136,
+          1.25,
+          0.25
+        ],
+        [
+          302,
+          112,
+          2.75,
+          -3.25
+        ],
+        [
+          349,
+          157,
+          2.75,
+          0.75
+        ],
+        [
+          316,
+          237,
+          0.75,
+          2.5
+        ],
+        [
+          299,
+          281,
+          0.25,
+          0.75
+        ],
+        [
+          264,
+          303,
+          2.25,
+          0.25
+        ],
+        [
+          193,
+          326,
+          -0.25,
+          0.5
+        ],
+        [
+          140,
+          312,
+          1.5,
+          1
+        ],
+        [
+          100,
+          294,
+          -0.25,
+          0.5
+        ],
+        [
+          62,
+          261,
+          -0.25,
+          0.25
+        ],
+        [
+          66,
+          234,
+          0.5,
+          1.75
+        ],
+        [
+          35,
+          221,
+          1,
+          0.5
+        ],
+        [
+          44,
+          175,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 2,
+      "id": "talk",
+      "label": "話し笑顔",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_talk.png",
+        "bytes": 315312,
+        "sha256": "5663cd0aab46aeb58a17a89ee8ad23643d951ff361eb557c06960344c49d3069",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11046,
+          "changedBox": [
+            224,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 10886,
+          "changedBox": [
+            224,
+            309,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_talk.png",
+        "bytes": 7861,
+        "sha256": "d8cc1d68bccb3ac3e718aac8f83862cd9c4be52f5a0c1f99c9f40444428f52c8",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 584,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 486,
+          "changedBox": [
+            76,
+            104,
+            124,
+            135
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_talk.webp",
+        "bytes": 59120,
+        "sha256": "c844a5f8dcb0564cf9117b5a521e3093d9fbf7c1a32f6a62ad65eb2f0b03f4ff",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Friendly animated talking smile, eyes open and lively, brows relaxed. A small open smiling mouth showing pink inside, as if mid-sentence. His active side: energetic, spirited and boyishly expressive.",
+      "generated": "exec-43f59f80-d5e7-4926-ad22-e9a36447cfb9.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/talk.png",
+        "bytes": 1976751,
+        "sha256": "aedf6e9f2882e071fa0c8809fd2fb24f16517032f31050c6175c5f0eae818af4",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          0,
+          -0.25
+        ],
+        [
+          84,
+          122,
+          0,
+          -0.25
+        ],
+        [
+          113,
+          107,
+          0.75,
+          -0.25
+        ],
+        [
+          170,
+          100,
+          0.75,
+          -2.25
+        ],
+        [
+          166,
+          149,
+          1.25,
+          1.25
+        ],
+        [
+          181,
+          221,
+          1.5,
+          0.5
+        ],
+        [
+          223,
+          183,
+          0.5,
+          1.5
+        ],
+        [
+          260,
+          136,
+          0.5,
+          0.25
+        ],
+        [
+          302,
+          112,
+          0.75,
+          -2
+        ],
+        [
+          349,
+          157,
+          0.75,
+          -0.5
+        ],
+        [
+          316,
+          237,
+          0.25,
+          1.5
+        ],
+        [
+          299,
+          281,
+          0.25,
+          0.25
+        ],
+        [
+          264,
+          303,
+          2.5,
+          -0.25
+        ],
+        [
+          193,
+          326,
+          1.25,
+          0.75
+        ],
+        [
+          140,
+          312,
+          0.5,
+          0.5
+        ],
+        [
+          100,
+          294,
+          -0.25,
+          0.25
+        ],
+        [
+          62,
+          261,
+          -0.25,
+          0
+        ],
+        [
+          66,
+          234,
+          0.5,
+          1
+        ],
+        [
+          35,
+          221,
+          0.25,
+          0
+        ],
+        [
+          44,
+          175,
+          0.25,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 3,
+      "id": "gentle",
+      "label": "やさしい微笑み",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_gentle.png",
+        "bytes": 314926,
+        "sha256": "646624aa96b6b909aeb81b7989fb4c362d1a08e9032730c7fefc09b878245f06",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11066,
+          "changedBox": [
+            224,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 10623,
+          "changedBox": [
+            224,
+            309,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_gentle.png",
+        "bytes": 7834,
+        "sha256": "81d82aea068b7d8cfd0b610181ff8424f7357c597b1109f11d19133e4ddab1fd",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 563,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 469,
+          "changedBox": [
+            76,
+            104,
+            123,
+            132
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_gentle.webp",
+        "bytes": 58930,
+        "sha256": "3e756436192184bae33522789d6de093709877c77ba1e04e32bac214fc426435",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Uncharacteristically tender, reassuring. Both eyes softly open, subtle pink cheeks, gentle small closed upcurved smile. His calm side: quiet and thoughtful, with minimalistic clean linework.",
+      "generated": "exec-40ed96db-d51e-4b86-a1b7-e348546bb679.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/gentle.png",
+        "bytes": 2046741,
+        "sha256": "72a936a1101c6af054c372174dd478a6e4ceb053758191a2c7b078b93e30f1a5",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          0,
+          0
+        ],
+        [
+          84,
+          122,
+          0,
+          0
+        ],
+        [
+          113,
+          107,
+          0.75,
+          -0.5
+        ],
+        [
+          170,
+          100,
+          1.25,
+          -1.75
+        ],
+        [
+          166,
+          149,
+          2,
+          0.5
+        ],
+        [
+          181,
+          221,
+          0.75,
+          1
+        ],
+        [
+          223,
+          183,
+          1.75,
+          0.25
+        ],
+        [
+          260,
+          136,
+          1.25,
+          0.75
+        ],
+        [
+          302,
+          112,
+          1,
+          0.25
+        ],
+        [
+          349,
+          157,
+          1.75,
+          -1.25
+        ],
+        [
+          316,
+          237,
+          0.25,
+          1
+        ],
+        [
+          299,
+          281,
+          -2.25,
+          2.5
+        ],
+        [
+          264,
+          303,
+          2,
+          0
+        ],
+        [
+          193,
+          326,
+          -2.25,
+          0.25
+        ],
+        [
+          140,
+          312,
+          1.5,
+          1.5
+        ],
+        [
+          100,
+          294,
+          -1.5,
+          0
+        ],
+        [
+          62,
+          261,
+          -0.25,
+          0.25
+        ],
+        [
+          66,
+          234,
+          1,
+          1
+        ],
+        [
+          35,
+          221,
+          0.25,
+          -0.25
+        ],
+        [
+          44,
+          175,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 4,
+      "id": "smile",
+      "label": "にっこり",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_smile.png",
+        "bytes": 313189,
+        "sha256": "f8e70cdc8af57888faa77e7025da0e4fd953b80580fa45bda5bd6747aa7a8bcc",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11071,
+          "changedBox": [
+            224,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 10998,
+          "changedBox": [
+            224,
+            309,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_smile.png",
+        "bytes": 7747,
+        "sha256": "3cbc043272e6f03e11f32c105daab4e1c52cab3478618d72807b8afbe40610bd",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 644,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 528,
+          "changedBox": [
+            75,
+            104,
+            123,
+            132
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_smile.webp",
+        "bytes": 58418,
+        "sha256": "06e9be9b1f59f1034255f2e0f564fbe329002c19e09c3fb12d274f72b8e91a26",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: A charming smile with both eyes CLOSED into two clean happy upward arches and a small CLOSED curved happy mouth, blush. His calm side: quiet and thoughtful, with minimalistic clean linework.",
+      "generated": "exec-7a49b662-548c-4139-9a06-9b722c8db53a.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/smile.png",
+        "bytes": 1989870,
+        "sha256": "0c7a6199abe8a0de0cc739522bd52757f92ee3151e97fa5ae0671d7369ebb354",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          0,
+          0
+        ],
+        [
+          84,
+          122,
+          0,
+          0
+        ],
+        [
+          113,
+          107,
+          0.25,
+          -0.25
+        ],
+        [
+          170,
+          100,
+          1,
+          -1.75
+        ],
+        [
+          166,
+          149,
+          2,
+          -5.75
+        ],
+        [
+          181,
+          221,
+          0.5,
+          1.25
+        ],
+        [
+          223,
+          183,
+          0.25,
+          0.5
+        ],
+        [
+          260,
+          136,
+          1.25,
+          0.5
+        ],
+        [
+          302,
+          112,
+          2.25,
+          1
+        ],
+        [
+          349,
+          157,
+          1.25,
+          0.5
+        ],
+        [
+          316,
+          237,
+          0,
+          0.5
+        ],
+        [
+          299,
+          281,
+          0.25,
+          0.5
+        ],
+        [
+          264,
+          303,
+          0.75,
+          0.25
+        ],
+        [
+          193,
+          326,
+          -0.25,
+          0.25
+        ],
+        [
+          140,
+          312,
+          1.5,
+          0.75
+        ],
+        [
+          100,
+          294,
+          0.5,
+          0.25
+        ],
+        [
+          62,
+          261,
+          -0.5,
+          -0.5
+        ],
+        [
+          66,
+          234,
+          2,
+          1.25
+        ],
+        [
+          35,
+          221,
+          0.5,
+          0
+        ],
+        [
+          44,
+          175,
+          0.25,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 5,
+      "id": "beam",
+      "label": "満面の笑み",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_beam.png",
+        "bytes": 314045,
+        "sha256": "3c483ba6b9de7ea68d29177cb43466d49137623fe26de11a1f1a8ff6e3616cb5",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11079,
+          "changedBox": [
+            224,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 10973,
+          "changedBox": [
+            224,
+            309,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_beam.png",
+        "bytes": 7802,
+        "sha256": "0e9198e36ca157ba6148c917852eb999c74116f1282de158e8dc6d1028d85404",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 697,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 612,
+          "changedBox": [
+            75,
+            104,
+            124,
+            136
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_beam.webp",
+        "bytes": 58632,
+        "sha256": "9a3d7d6aaf9cd9c25cd883cccca06815a64d50122722b813247867f03afa1758",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Genuine delighted laughter, joyous closed crescent eyes, lifted cheeks, a medium open D-shaped happy mouth, hint of upper teeth and pink tongue. Not oversized. His active side: energetic, spirited and boyishly expressive.",
+      "generated": "exec-b8a4b900-896a-4bb7-8095-fc161dd9fd1e.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/beam.png",
+        "bytes": 2069981,
+        "sha256": "49dd029a119840fa729caf0804e45899f3424b1ff208fedc4e10089ba11ebcd0",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          0.25,
+          0.25
+        ],
+        [
+          84,
+          122,
+          0.5,
+          0
+        ],
+        [
+          113,
+          107,
+          1.25,
+          -1.25
+        ],
+        [
+          170,
+          100,
+          0.5,
+          -1.25
+        ],
+        [
+          166,
+          149,
+          2,
+          1
+        ],
+        [
+          181,
+          221,
+          2.5,
+          2.75
+        ],
+        [
+          223,
+          183,
+          1,
+          1.5
+        ],
+        [
+          260,
+          136,
+          1.25,
+          0.75
+        ],
+        [
+          302,
+          112,
+          0.25,
+          2.5
+        ],
+        [
+          349,
+          157,
+          0.25,
+          0.25
+        ],
+        [
+          316,
+          237,
+          0.25,
+          2
+        ],
+        [
+          299,
+          281,
+          0.75,
+          1.25
+        ],
+        [
+          264,
+          303,
+          3.25,
+          0.25
+        ],
+        [
+          193,
+          326,
+          -0.25,
+          1
+        ],
+        [
+          140,
+          312,
+          3.25,
+          2.5
+        ],
+        [
+          100,
+          294,
+          -0.5,
+          0.5
+        ],
+        [
+          62,
+          261,
+          -0.5,
+          0
+        ],
+        [
+          66,
+          234,
+          1,
+          0.75
+        ],
+        [
+          35,
+          221,
+          1.75,
+          1.25
+        ],
+        [
+          44,
+          175,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 6,
+      "id": "wink",
+      "label": "ウインク",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_wink.png",
+        "bytes": 314202,
+        "sha256": "0f67e7e32a5ee51e1baa617f16c8670c7ee8e415c4de349db7fee4cf5d1eefb1",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11063,
+          "changedBox": [
+            224,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11011,
+          "changedBox": [
+            224,
+            309,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_wink.png",
+        "bytes": 7855,
+        "sha256": "fd25d1217efd0f98d16f0b4523a20569313b1cca76ce9a0b8f786ce198ae82df",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 637,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 531,
+          "changedBox": [
+            75,
+            104,
+            123,
+            136
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_wink.webp",
+        "bytes": 58832,
+        "sha256": "162820ad4758e212056d65fa275eca81909a0536007659889d332d122b1e2c8c",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: One playful wink: close only the eye on viewer LEFT tightly into a cheerful arch, keep the far viewer RIGHT eye OPEN and bright. Lively teasing open smile. His calm side: quiet and thoughtful, with minimalistic clean linework.",
+      "generated": "exec-371774cc-59ce-4252-9b7b-dbcc106186f4.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/wink.png",
+        "bytes": 1966822,
+        "sha256": "0d17daffc41f330465d76a1d877705fb241ee7e69089cd4419370fee3a6c3f92",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          0,
+          -0.25
+        ],
+        [
+          84,
+          122,
+          0,
+          0
+        ],
+        [
+          113,
+          107,
+          2.5,
+          0.75
+        ],
+        [
+          170,
+          100,
+          1.25,
+          0.5
+        ],
+        [
+          166,
+          149,
+          2,
+          1.25
+        ],
+        [
+          181,
+          221,
+          0.5,
+          1.25
+        ],
+        [
+          223,
+          183,
+          1.25,
+          0.75
+        ],
+        [
+          260,
+          136,
+          1.25,
+          0.25
+        ],
+        [
+          302,
+          112,
+          1.5,
+          -1.5
+        ],
+        [
+          349,
+          157,
+          1.25,
+          1.25
+        ],
+        [
+          316,
+          237,
+          1.5,
+          0.5
+        ],
+        [
+          299,
+          281,
+          0.5,
+          0.25
+        ],
+        [
+          264,
+          303,
+          0.75,
+          0.75
+        ],
+        [
+          193,
+          326,
+          1,
+          0.75
+        ],
+        [
+          140,
+          312,
+          0.75,
+          1
+        ],
+        [
+          100,
+          294,
+          -0.25,
+          0.5
+        ],
+        [
+          62,
+          261,
+          0.25,
+          -0.25
+        ],
+        [
+          66,
+          234,
+          0.75,
+          0.25
+        ],
+        [
+          35,
+          221,
+          1,
+          0.25
+        ],
+        [
+          44,
+          175,
+          0.25,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 7,
+      "id": "cheer",
+      "label": "応援",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_cheer.png",
+        "bytes": 315761,
+        "sha256": "a8c0848f4503c508c6961478e03c2c3ede8818f4dce32b5c62ee5e4a5b06fc2e",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11067,
+          "changedBox": [
+            224,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 10792,
+          "changedBox": [
+            224,
+            309,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_cheer.png",
+        "bytes": 7891,
+        "sha256": "c9e60e6fa285dc1a16485a4c557a52b5ae5ab26bbb0df126d1f03ab043e2c2c7",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 593,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 519,
+          "changedBox": [
+            75,
+            104,
+            123,
+            136
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_cheer.webp",
+        "bytes": 59336,
+        "sha256": "40f628ffa4dc3a58d93032cf793bfb253b585fff53d29c3403f3fa658d5afb28",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Calling out encouragement to a friend, warm determined eyebrows, large sparkling OPEN eyes, a medium open confident cheering grin. Keep it kind and encouraging, not angry. His active side: energetic, spirited and boyishly expressive.",
+      "generated": "exec-e26a7e36-094c-419e-b258-266183eeac47.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/cheer.png",
+        "bytes": 2033652,
+        "sha256": "0eeb191ec05be529f12174d82e91723b24b2a36d17a745687bfcd5bf972c7b37",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          0,
+          0
+        ],
+        [
+          84,
+          122,
+          -0.75,
+          0.75
+        ],
+        [
+          113,
+          107,
+          0.5,
+          0.25
+        ],
+        [
+          170,
+          100,
+          0.25,
+          0.25
+        ],
+        [
+          166,
+          149,
+          0,
+          3
+        ],
+        [
+          181,
+          221,
+          -0.5,
+          1.25
+        ],
+        [
+          223,
+          183,
+          1.25,
+          0.25
+        ],
+        [
+          260,
+          136,
+          1.25,
+          0.75
+        ],
+        [
+          302,
+          112,
+          1.5,
+          -0.75
+        ],
+        [
+          349,
+          157,
+          0.75,
+          0.75
+        ],
+        [
+          316,
+          237,
+          -0.25,
+          2.25
+        ],
+        [
+          299,
+          281,
+          0,
+          1.25
+        ],
+        [
+          264,
+          303,
+          2.25,
+          0.25
+        ],
+        [
+          193,
+          326,
+          -0.5,
+          1.25
+        ],
+        [
+          140,
+          312,
+          1.5,
+          1.25
+        ],
+        [
+          100,
+          294,
+          -0.75,
+          0.25
+        ],
+        [
+          62,
+          261,
+          -0.25,
+          -0.5
+        ],
+        [
+          66,
+          234,
+          0.75,
+          1.5
+        ],
+        [
+          35,
+          221,
+          0.75,
+          0
+        ],
+        [
+          44,
+          175,
+          -0.25,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 8,
+      "id": "sparkle",
+      "label": "期待",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_sparkle.png",
+        "bytes": 315249,
+        "sha256": "7aed12097779eb009a54242d98a94d08a35016dd035e208704fa51398ae7e2bc",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11093,
+          "changedBox": [
+            224,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11058,
+          "changedBox": [
+            224,
+            309,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_sparkle.png",
+        "bytes": 7859,
+        "sha256": "25425a40804da2788053c970f8de9c217f4e5dae1879b962d8d31dac305c87bb",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 592,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 502,
+          "changedBox": [
+            75,
+            104,
+            123,
+            134
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_sparkle.webp",
+        "bytes": 60170,
+        "sha256": "9cb2e2dfde3144c474cc765959fe9a37f6a0aea409bd2050a342b8fd0e223058",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Fascinated anticipation. Open the eyes wide in delight, a distinct golden four-point star catchlight INSIDE EACH colored iris. Raised brows. Tiny awed o mouth. No marks outside the iris. His calm side: quiet and thoughtful, with minimalistic clean linework.",
+      "generated": "exec-e5d5b154-6988-4a33-b14f-135d1d7d3ce8.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/sparkle.png",
+        "bytes": 2040420,
+        "sha256": "cfd43b6bbc6d85cc0f99627e01cea0fabb31594338c59c65e1a0e07c3ed3355e",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          -0.25,
+          0
+        ],
+        [
+          84,
+          122,
+          -0.5,
+          -0.25
+        ],
+        [
+          113,
+          107,
+          2,
+          -5
+        ],
+        [
+          170,
+          100,
+          1.25,
+          -2
+        ],
+        [
+          166,
+          149,
+          1.5,
+          -2
+        ],
+        [
+          181,
+          221,
+          0.75,
+          2.25
+        ],
+        [
+          223,
+          183,
+          0.25,
+          0.25
+        ],
+        [
+          260,
+          136,
+          1,
+          0.5
+        ],
+        [
+          302,
+          112,
+          1.75,
+          -5.75
+        ],
+        [
+          349,
+          157,
+          1,
+          0.75
+        ],
+        [
+          316,
+          237,
+          1.25,
+          1.75
+        ],
+        [
+          299,
+          281,
+          0.75,
+          1.25
+        ],
+        [
+          264,
+          303,
+          2.5,
+          -0.25
+        ],
+        [
+          193,
+          326,
+          1.25,
+          0.75
+        ],
+        [
+          140,
+          312,
+          2.25,
+          1.5
+        ],
+        [
+          100,
+          294,
+          -0.5,
+          0.5
+        ],
+        [
+          62,
+          261,
+          -0.75,
+          -0.25
+        ],
+        [
+          66,
+          234,
+          0.5,
+          1.75
+        ],
+        [
+          35,
+          221,
+          -0.5,
+          -0.25
+        ],
+        [
+          44,
+          175,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 9,
+      "id": "proud",
+      "label": "得意げ",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_proud.png",
+        "bytes": 312582,
+        "sha256": "0dc00cdacbc48e6a0680275a3a08ed8a8459f3445b5109d68720ff7e0e5f966c",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11050,
+          "changedBox": [
+            224,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11001,
+          "changedBox": [
+            224,
+            309,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_proud.png",
+        "bytes": 7742,
+        "sha256": "17ffd540fcdf9ed0734b6744e4e38051ebbd595599090d398325bb94783957e3",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 637,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 526,
+          "changedBox": [
+            75,
+            104,
+            124,
+            132
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_proud.webp",
+        "bytes": 58242,
+        "sha256": "71e417d3ed0a1367e073911ef4490190606be90d879c02109fd028bbe951a9be",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Quietly very proud, smug satisfaction, BOTH eyes gently CLOSED in relaxed downward curves, brows tilted up, tiny self-assured asymmetrical W shaped closed smile. His active side: energetic, spirited and boyishly expressive.",
+      "generated": "exec-1e5266c6-dcb5-4b7e-8910-20f9b7d10e94.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/proud.png",
+        "bytes": 1995008,
+        "sha256": "0c79e06df2e28087d68d3f0cba02475570edd239469f94e99c2a8eb1bcc307ee",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          -0.25,
+          0
+        ],
+        [
+          84,
+          122,
+          0,
+          -0.25
+        ],
+        [
+          113,
+          107,
+          1,
+          -2.25
+        ],
+        [
+          170,
+          100,
+          0.5,
+          -1.25
+        ],
+        [
+          166,
+          149,
+          2.5,
+          0.75
+        ],
+        [
+          181,
+          221,
+          3.5,
+          3
+        ],
+        [
+          223,
+          183,
+          2,
+          2
+        ],
+        [
+          260,
+          136,
+          2.25,
+          1
+        ],
+        [
+          302,
+          112,
+          2,
+          0.75
+        ],
+        [
+          349,
+          157,
+          0,
+          0.75
+        ],
+        [
+          316,
+          237,
+          0.5,
+          1.75
+        ],
+        [
+          299,
+          281,
+          -0.5,
+          0.25
+        ],
+        [
+          264,
+          303,
+          -0.5,
+          0.5
+        ],
+        [
+          193,
+          326,
+          -0.25,
+          0
+        ],
+        [
+          140,
+          312,
+          1.75,
+          1.25
+        ],
+        [
+          100,
+          294,
+          -0.5,
+          0.5
+        ],
+        [
+          62,
+          261,
+          -0.5,
+          0
+        ],
+        [
+          66,
+          234,
+          0.75,
+          2.5
+        ],
+        [
+          35,
+          221,
+          0.75,
+          0.5
+        ],
+        [
+          44,
+          175,
+          0.25,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 10,
+      "id": "surprise",
+      "label": "驚き",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_surprise.png",
+        "bytes": 313725,
+        "sha256": "0c49270839dfa0285c503526a9a76b9ec4d021b86603c6fd8121caf7f35afb10",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11074,
+          "changedBox": [
+            224,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 10333,
+          "changedBox": [
+            224,
+            309,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_surprise.png",
+        "bytes": 7822,
+        "sha256": "8d95a9fdb2d78831ed44a673702ce8d3d005bbf8dfce3008ed4211e81b8148c1",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 597,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 466,
+          "changedBox": [
+            75,
+            103,
+            123,
+            132
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_surprise.webp",
+        "bytes": 58672,
+        "sha256": "12319cb5d206c756eeb66c50e3a4c07900b553334ce4bf1a76d02a26cc31ed9b",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Surprised: lifted eyebrows, wide round eyes with smaller colored irises and white visible around them. An extremely small perfectly round o mouth like a little dot. Not panic. His calm side: quiet and thoughtful, with minimalistic clean linework.",
+      "generated": "exec-e9fa7780-356d-4e7c-b2e3-fafd76ab5c27.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/surprise.png",
+        "bytes": 1976791,
+        "sha256": "b53aacb813ded26304618734cec734dec2662e0b01dfa45e48774e61615a059f",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          0,
+          0
+        ],
+        [
+          84,
+          122,
+          0,
+          0.25
+        ],
+        [
+          113,
+          107,
+          1,
+          -1.75
+        ],
+        [
+          170,
+          100,
+          0.75,
+          -3.25
+        ],
+        [
+          166,
+          149,
+          2,
+          -1.5
+        ],
+        [
+          181,
+          221,
+          -0.5,
+          3.25
+        ],
+        [
+          223,
+          183,
+          1.75,
+          1.5
+        ],
+        [
+          260,
+          136,
+          -0.25,
+          0
+        ],
+        [
+          302,
+          112,
+          1,
+          -5.75
+        ],
+        [
+          349,
+          157,
+          1.75,
+          -0.25
+        ],
+        [
+          316,
+          237,
+          0.5,
+          3.75
+        ],
+        [
+          299,
+          281,
+          0,
+          0.25
+        ],
+        [
+          264,
+          303,
+          0.5,
+          0.75
+        ],
+        [
+          193,
+          326,
+          -1.25,
+          0.25
+        ],
+        [
+          140,
+          312,
+          2.75,
+          1.75
+        ],
+        [
+          100,
+          294,
+          -0.25,
+          0.25
+        ],
+        [
+          62,
+          261,
+          -0.5,
+          0.25
+        ],
+        [
+          66,
+          234,
+          1,
+          0.75
+        ],
+        [
+          35,
+          221,
+          0.5,
+          0.5
+        ],
+        [
+          44,
+          175,
+          -0.25,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 11,
+      "id": "panic",
+      "label": "大慌て",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_panic.png",
+        "bytes": 314219,
+        "sha256": "7f555bb93e81730a3efea91d7441b993ad6410125014e5d4a53f929e654b698e",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11073,
+          "changedBox": [
+            224,
+            310,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 10988,
+          "changedBox": [
+            224,
+            310,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_panic.png",
+        "bytes": 7843,
+        "sha256": "d07e495d6daa8a4db5b093eb80e49671a7a3cb8e3df520160c845b6381590a2c",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 744,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 620,
+          "changedBox": [
+            75,
+            104,
+            124,
+            135
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_panic.webp",
+        "bytes": 58896,
+        "sha256": "4a170957404da0e1ec77c419b603cf7c06874673f11a812037497d16967e19b7",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Comic flustered panic, tiny colored pupils inside round wide white eyes, high worried brows, medium wide open zigzag panicking mouth and ONE little sweat bead on cheek. No marks outside face. His calm side: quiet and thoughtful, with minimalistic clean linework.",
+      "generated": "exec-f65b3a08-8ac5-4ae5-a9ff-45e4df6f535c.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/panic.png",
+        "bytes": 2000701,
+        "sha256": "90118deab3087ba8fab2813ef51a9269fc487d6a6a145aa824a54469ac1ea45f",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          0.25,
+          -0.25
+        ],
+        [
+          84,
+          122,
+          -0.25,
+          0.25
+        ],
+        [
+          113,
+          107,
+          0.5,
+          1.5
+        ],
+        [
+          170,
+          100,
+          1,
+          -0.25
+        ],
+        [
+          166,
+          149,
+          4.25,
+          2.75
+        ],
+        [
+          181,
+          221,
+          -0.75,
+          2.25
+        ],
+        [
+          223,
+          183,
+          0.75,
+          1.25
+        ],
+        [
+          260,
+          136,
+          2,
+          -1.75
+        ],
+        [
+          302,
+          112,
+          0.5,
+          -0.5
+        ],
+        [
+          349,
+          157,
+          1,
+          0.25
+        ],
+        [
+          316,
+          237,
+          1,
+          2
+        ],
+        [
+          299,
+          281,
+          -2.25,
+          3.5
+        ],
+        [
+          264,
+          303,
+          3.5,
+          -0.75
+        ],
+        [
+          193,
+          326,
+          -0.75,
+          -0.25
+        ],
+        [
+          140,
+          312,
+          3.75,
+          2.5
+        ],
+        [
+          100,
+          294,
+          -0.75,
+          0.5
+        ],
+        [
+          62,
+          261,
+          -1.25,
+          -1
+        ],
+        [
+          66,
+          234,
+          0.75,
+          1
+        ],
+        [
+          35,
+          221,
+          0.75,
+          0.25
+        ],
+        [
+          44,
+          175,
+          0.25,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 12,
+      "id": "trouble",
+      "label": "困り顔",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_trouble.png",
+        "bytes": 314759,
+        "sha256": "281af7efa1fc81610678699cd2d7638a4ff713132024f9256922b29bb03eb113",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11082,
+          "changedBox": [
+            224,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11065,
+          "changedBox": [
+            224,
+            309,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_trouble.png",
+        "bytes": 7852,
+        "sha256": "36e1099c41e2815d6414797ed55cdf8c438c67e2c44be1f94afc149b9b76b343",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 584,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 454,
+          "changedBox": [
+            75,
+            104,
+            123,
+            133
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_trouble.webp",
+        "bytes": 58880,
+        "sha256": "6097ffbf5c3d58307313eac5e554d1829495e1eff6da36837638eff0a63b8c9b",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Anxiously troubled and apologetic. Raised inner eyebrows, soft open worried eyes and slightly wobbly closed downturned mouth, one tiny translucent sweat drop on one cheek. His calm side: quiet and thoughtful, with minimalistic clean linework.",
+      "generated": "exec-18090d7e-eb81-445a-8977-829aeb862efe.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/trouble.png",
+        "bytes": 2025121,
+        "sha256": "8b16a75b9cd185552e84c0572e6f32e852ea0bb07c881acd50d9dcde85961d24",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          0,
+          -0.25
+        ],
+        [
+          84,
+          122,
+          0,
+          -0.25
+        ],
+        [
+          113,
+          107,
+          1.75,
+          -2
+        ],
+        [
+          170,
+          100,
+          0.75,
+          -1.25
+        ],
+        [
+          166,
+          149,
+          1,
+          2.75
+        ],
+        [
+          181,
+          221,
+          1,
+          2.75
+        ],
+        [
+          223,
+          183,
+          0.75,
+          1.25
+        ],
+        [
+          260,
+          136,
+          0.5,
+          0.25
+        ],
+        [
+          302,
+          112,
+          2,
+          -0.25
+        ],
+        [
+          349,
+          157,
+          0.75,
+          0.75
+        ],
+        [
+          316,
+          237,
+          -0.25,
+          2
+        ],
+        [
+          299,
+          281,
+          -2,
+          2.5
+        ],
+        [
+          264,
+          303,
+          4.5,
+          -1.25
+        ],
+        [
+          193,
+          326,
+          0.75,
+          0
+        ],
+        [
+          140,
+          312,
+          2.25,
+          1.5
+        ],
+        [
+          100,
+          294,
+          -0.5,
+          0.5
+        ],
+        [
+          62,
+          261,
+          0.25,
+          0.5
+        ],
+        [
+          66,
+          234,
+          -0.25,
+          0.25
+        ],
+        [
+          35,
+          221,
+          1,
+          0.5
+        ],
+        [
+          44,
+          175,
+          0.25,
+          -0.25
+        ]
+      ]
+    },
+    {
+      "order": 13,
+      "id": "thinking",
+      "label": "考え中",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_thinking.png",
+        "bytes": 313826,
+        "sha256": "4ca2c88746a8147c4a094cc14508f6b11e42700683c7e7a80815ffb34e6c89d2",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11081,
+          "changedBox": [
+            224,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 10903,
+          "changedBox": [
+            224,
+            309,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_thinking.png",
+        "bytes": 7811,
+        "sha256": "3002b6740287fee00bf70ec0a259ab62f4d4c9a8757cfede332c0b6cc596eb94",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 630,
+          "changedBox": [
+            74,
+            103,
+            123,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 480,
+          "changedBox": [
+            75,
+            104,
+            124,
+            132
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_thinking.webp",
+        "bytes": 58704,
+        "sha256": "cfa3aa33fc8a45dbf7836436cc76b6dfab3cecdf57ec92e76855f1558a74a6af",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Pensive, thinking hard. Eyes glance up to the viewer's RIGHT, one eyebrow slightly raised, one slightly lowered. Small pursed lips shifted to one side. No props or hand. His calm side: quiet and thoughtful, with minimalistic clean linework.",
+      "generated": "exec-d9192116-1457-49a3-9830-84f1cf67f5df.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/thinking.png",
+        "bytes": 1979528,
+        "sha256": "177000b4682fe514bfd555509c6ee963eb97b2b56cfa560e32ab5ea44c496a49",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          0,
+          -0.25
+        ],
+        [
+          84,
+          122,
+          0.75,
+          0
+        ],
+        [
+          113,
+          107,
+          0.25,
+          2.25
+        ],
+        [
+          170,
+          100,
+          1,
+          0.75
+        ],
+        [
+          166,
+          149,
+          2.75,
+          3
+        ],
+        [
+          181,
+          221,
+          2.75,
+          1.5
+        ],
+        [
+          223,
+          183,
+          1.75,
+          0.75
+        ],
+        [
+          260,
+          136,
+          1.25,
+          -0.75
+        ],
+        [
+          302,
+          112,
+          1,
+          -3
+        ],
+        [
+          349,
+          157,
+          1,
+          0.25
+        ],
+        [
+          316,
+          237,
+          0.25,
+          1.25
+        ],
+        [
+          299,
+          281,
+          0.5,
+          0.25
+        ],
+        [
+          264,
+          303,
+          3.25,
+          -0.75
+        ],
+        [
+          193,
+          326,
+          -1.5,
+          0
+        ],
+        [
+          140,
+          312,
+          3.75,
+          2.5
+        ],
+        [
+          100,
+          294,
+          0,
+          0.75
+        ],
+        [
+          62,
+          261,
+          -0.75,
+          -0.25
+        ],
+        [
+          66,
+          234,
+          0.75,
+          1.25
+        ],
+        [
+          35,
+          221,
+          0.75,
+          0.75
+        ],
+        [
+          44,
+          175,
+          0.25,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 14,
+      "id": "serious",
+      "label": "真剣",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_serious.png",
+        "bytes": 314069,
+        "sha256": "4733d4e8077507e672ff55938cf0ff906a0232592903cbbf1805248491de8d0c",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11053,
+          "changedBox": [
+            224,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11018,
+          "changedBox": [
+            224,
+            309,
+            375,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_serious.png",
+        "bytes": 7813,
+        "sha256": "6493c4bf30c86095517d320f5659078e56131d6a044668967d9885c3b65377c3",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 613,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 437,
+          "changedBox": [
+            75,
+            104,
+            123,
+            132
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_serious.webp",
+        "bytes": 58854,
+        "sha256": "e6066e91cfb8450b642330ce67ce5a0c32ad8e6b3e7ce7806dfaa5b6e007bdf1",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Deeply focused and serious, both eyes narrowed just a little and intensely looking to the right, inner brows slanted slightly down and lips pressed firmly together into a thin stern line. No yelling. His calm side: quiet and thoughtful, with minimalistic clean linework.",
+      "generated": "exec-6cf55c5e-cd5b-4000-b65e-f185e2839ef5.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/serious.png",
+        "bytes": 1972700,
+        "sha256": "55275e87a1fe861f6216b13cc03c5a75538dc8ecb1432b87dce96bbb2215225c",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          0.25,
+          0
+        ],
+        [
+          84,
+          122,
+          0,
+          0
+        ],
+        [
+          113,
+          107,
+          0.5,
+          1.5
+        ],
+        [
+          170,
+          100,
+          -0.5,
+          -0.25
+        ],
+        [
+          166,
+          149,
+          0,
+          0.5
+        ],
+        [
+          181,
+          221,
+          2.5,
+          2.75
+        ],
+        [
+          223,
+          183,
+          0,
+          0.25
+        ],
+        [
+          260,
+          136,
+          2.25,
+          1
+        ],
+        [
+          302,
+          112,
+          2.25,
+          2
+        ],
+        [
+          349,
+          157,
+          1,
+          0.75
+        ],
+        [
+          316,
+          237,
+          0.25,
+          2.5
+        ],
+        [
+          299,
+          281,
+          0.5,
+          0.25
+        ],
+        [
+          264,
+          303,
+          2.75,
+          -0.25
+        ],
+        [
+          193,
+          326,
+          -1.25,
+          0.5
+        ],
+        [
+          140,
+          312,
+          0.75,
+          1.25
+        ],
+        [
+          100,
+          294,
+          -0.5,
+          0.75
+        ],
+        [
+          62,
+          261,
+          -1.25,
+          -1
+        ],
+        [
+          66,
+          234,
+          0.5,
+          1.25
+        ],
+        [
+          35,
+          221,
+          0,
+          -0.25
+        ],
+        [
+          44,
+          175,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 15,
+      "id": "fedup",
+      "label": "呆れ",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_fedup.png",
+        "bytes": 312624,
+        "sha256": "8c4c980f4ab6a48d3eb1550987048836e351f2d8313cf3a59599b939a3c4bd61",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11015,
+          "changedBox": [
+            224,
+            310,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11017,
+          "changedBox": [
+            224,
+            310,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_fedup.png",
+        "bytes": 7797,
+        "sha256": "dadabba3c68ddf9218339d0295c82cfc5e26b04d6868e5f25cd9a04f6081ee11",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 606,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 467,
+          "changedBox": [
+            75,
+            104,
+            124,
+            133
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_fedup.webp",
+        "bytes": 58466,
+        "sha256": "c3d983c901761abf7d87495c736795cf5fb3164c0e204dc300e39f0aea889530",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Deadpan \"really...?\" exasperated. Both eyes equally partly open, eyelids flat and nearly horizontal in perspective, small narrow open sighing mouth, bored straight eyebrows. His calm side: quiet and thoughtful, with minimalistic clean linework.",
+      "generated": "exec-e32aa15e-f07b-488b-ae5e-495678c54b5d.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/fedup.png",
+        "bytes": 1989381,
+        "sha256": "413d3a8c4ea060772c05229740af8378afb20d43dc2b7563055cd02e5f5f5ab7",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          -0.25,
+          0
+        ],
+        [
+          84,
+          122,
+          0,
+          0
+        ],
+        [
+          113,
+          107,
+          0.5,
+          0.25
+        ],
+        [
+          170,
+          100,
+          1,
+          1
+        ],
+        [
+          166,
+          149,
+          2.25,
+          2.25
+        ],
+        [
+          181,
+          221,
+          5.25,
+          -0.5
+        ],
+        [
+          223,
+          183,
+          2.25,
+          0.75
+        ],
+        [
+          260,
+          136,
+          1.25,
+          0.25
+        ],
+        [
+          302,
+          112,
+          1.25,
+          0.5
+        ],
+        [
+          349,
+          157,
+          2.25,
+          0.5
+        ],
+        [
+          316,
+          237,
+          1.25,
+          3
+        ],
+        [
+          299,
+          281,
+          -2,
+          3
+        ],
+        [
+          264,
+          303,
+          2.25,
+          0.25
+        ],
+        [
+          193,
+          326,
+          -0.25,
+          0
+        ],
+        [
+          140,
+          312,
+          2.75,
+          1.5
+        ],
+        [
+          100,
+          294,
+          -0.25,
+          0.5
+        ],
+        [
+          62,
+          261,
+          -0.25,
+          0
+        ],
+        [
+          66,
+          234,
+          0.75,
+          1.75
+        ],
+        [
+          35,
+          221,
+          0.75,
+          0.5
+        ],
+        [
+          44,
+          175,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 16,
+      "id": "angry",
+      "label": "怒り",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_angry.png",
+        "bytes": 315092,
+        "sha256": "aea5d8106f27e1ef800513abe8ed24d771dad5b57069f4731d3845318983d80b",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11071,
+          "changedBox": [
+            225,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 10883,
+          "changedBox": [
+            224,
+            309,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_angry.png",
+        "bytes": 7865,
+        "sha256": "5e60b42a5fcf2eac45d05c56cdb68c5523662037bb128240aa948dfda9f3a194",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 596,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 525,
+          "changedBox": [
+            75,
+            104,
+            123,
+            135
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_angry.webp",
+        "bytes": 59082,
+        "sha256": "095c594dca20f3061a52a4badf813e676e8046ffd4f1760635b3c788703399db",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Angry protest. Brows drawn down towards the center, eyes intent with irises visible. Medium open frustrated shouting mouth, slightly downturned. No scary teeth, no wrinkles, still cute. His active side: energetic, spirited and boyishly expressive.",
+      "generated": "exec-20df27ad-69b4-4ebf-9412-78b0b0ecc454.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/angry.png",
+        "bytes": 1948285,
+        "sha256": "76a6c571ac8bb80ae5502cf5310d84655d437067119db2382096465c7bd90680",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          -0.25,
+          -0.25
+        ],
+        [
+          84,
+          122,
+          0,
+          0
+        ],
+        [
+          113,
+          107,
+          0.5,
+          -0.5
+        ],
+        [
+          170,
+          100,
+          0.25,
+          0
+        ],
+        [
+          166,
+          149,
+          0.75,
+          -0.25
+        ],
+        [
+          181,
+          221,
+          0,
+          0.25
+        ],
+        [
+          223,
+          183,
+          0.75,
+          0.25
+        ],
+        [
+          260,
+          136,
+          0.75,
+          0
+        ],
+        [
+          302,
+          112,
+          0.75,
+          0.25
+        ],
+        [
+          349,
+          157,
+          0.75,
+          -0.25
+        ],
+        [
+          316,
+          237,
+          0.25,
+          0.75
+        ],
+        [
+          299,
+          281,
+          0.75,
+          0
+        ],
+        [
+          264,
+          303,
+          1,
+          0
+        ],
+        [
+          193,
+          326,
+          1.25,
+          0.75
+        ],
+        [
+          140,
+          312,
+          1.75,
+          1
+        ],
+        [
+          100,
+          294,
+          0,
+          0
+        ],
+        [
+          62,
+          261,
+          -0.75,
+          -0.5
+        ],
+        [
+          66,
+          234,
+          1,
+          1
+        ],
+        [
+          35,
+          221,
+          0,
+          -0.5
+        ],
+        [
+          44,
+          175,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 17,
+      "id": "pout",
+      "label": "ふくれっ面",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_pout.png",
+        "bytes": 314821,
+        "sha256": "2f977bf2a445750fe4b0549318c1ffdaa8fc43ae449ff7a8ce238ef30b7bfe6b",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11076,
+          "changedBox": [
+            224,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11003,
+          "changedBox": [
+            224,
+            309,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_pout.png",
+        "bytes": 7827,
+        "sha256": "7d24039cfbe1bc138ba1f4ac922c7e253a487c636a456d0d13a43ebe23d67a0a",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 649,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 447,
+          "changedBox": [
+            75,
+            104,
+            123,
+            132
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_pout.webp",
+        "bytes": 58916,
+        "sha256": "d13ae3ce9ac11cfc20d0be41b8491ca9a2846e81d5c75ca1fe5fd5c39aae5e4e",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Sulking and puffing cheeks: eyes open looking a little away, slightly lowered brows, soft round patches of pink blush, tiny tightly pursed up-pointing pout. No cheek wrinkles. His calm side: quiet and thoughtful, with minimalistic clean linework.",
+      "generated": "exec-e135c333-7f5f-4ada-9954-7490e1480952.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/pout.png",
+        "bytes": 2023211,
+        "sha256": "f1f812f98e0da66702dec4414631f12f8e3686ef7d4796d3bfcc7e66b989f515",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          0.5,
+          0
+        ],
+        [
+          84,
+          122,
+          0.25,
+          0.25
+        ],
+        [
+          113,
+          107,
+          1.25,
+          -0.75
+        ],
+        [
+          170,
+          100,
+          0.5,
+          -1.25
+        ],
+        [
+          166,
+          149,
+          3.75,
+          0.25
+        ],
+        [
+          181,
+          221,
+          1.5,
+          3.25
+        ],
+        [
+          223,
+          183,
+          1.25,
+          1.5
+        ],
+        [
+          260,
+          136,
+          1.5,
+          0.5
+        ],
+        [
+          302,
+          112,
+          2,
+          0.5
+        ],
+        [
+          349,
+          157,
+          1.75,
+          -0.25
+        ],
+        [
+          316,
+          237,
+          1.5,
+          0.5
+        ],
+        [
+          299,
+          281,
+          5.25,
+          5.25
+        ],
+        [
+          264,
+          303,
+          1.25,
+          4
+        ],
+        [
+          193,
+          326,
+          0,
+          -1.25
+        ],
+        [
+          140,
+          312,
+          1,
+          0.75
+        ],
+        [
+          100,
+          294,
+          -1,
+          1.25
+        ],
+        [
+          62,
+          261,
+          -0.25,
+          0.25
+        ],
+        [
+          66,
+          234,
+          -0.5,
+          -0.25
+        ],
+        [
+          35,
+          221,
+          -0.25,
+          -0.5
+        ],
+        [
+          44,
+          175,
+          0.25,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 18,
+      "id": "squeeze",
+      "label": "しょんぼり",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_squeeze.png",
+        "bytes": 312261,
+        "sha256": "1abd57087b4f268d0da7f5e4b8a8e276685f70a0b09b16021ad8b2c2c96a3d5a",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11048,
+          "changedBox": [
+            224,
+            310,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 10872,
+          "changedBox": [
+            224,
+            310,
+            375,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_squeeze.png",
+        "bytes": 7753,
+        "sha256": "36b39c5385de62bd125d23549043a77f24e3c0a3ab8fc7a4ca76f4dc7314ecb4",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 646,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 522,
+          "changedBox": [
+            76,
+            104,
+            123,
+            132
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_squeeze.webp",
+        "bytes": 58336,
+        "sha256": "0d82762c2ef6e2fed134b93283dd946df7120ca92bc99468917b7e8aaa5bde09",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Disappointed wince. Both eyes tightly shut drawn as LONG dark horizontal chevrons like ＞＜ whose pointy inner tips almost meet near the bridge of nose. Sad raised inner brows and a tiny trembling downturned squiggle mouth. No irises. His calm side: quiet and thoughtful, with minimalistic clean linework.",
+      "generated": "exec-669d066c-60f0-4c12-bbc3-6f6dbc71e50f.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/squeeze.png",
+        "bytes": 2026339,
+        "sha256": "751ca7f7472470abe6371aaf99b6d156d1b7c4d93e207634c8a4967c646d50de",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          0,
+          -0.25
+        ],
+        [
+          84,
+          122,
+          0,
+          0
+        ],
+        [
+          113,
+          107,
+          0.75,
+          0.5
+        ],
+        [
+          170,
+          100,
+          0.5,
+          -1.25
+        ],
+        [
+          166,
+          149,
+          2.25,
+          0.25
+        ],
+        [
+          181,
+          221,
+          2,
+          3.25
+        ],
+        [
+          223,
+          183,
+          -0.25,
+          0
+        ],
+        [
+          260,
+          136,
+          2.25,
+          0.5
+        ],
+        [
+          302,
+          112,
+          1.25,
+          2
+        ],
+        [
+          349,
+          157,
+          0.75,
+          0.75
+        ],
+        [
+          316,
+          237,
+          0.5,
+          1.25
+        ],
+        [
+          299,
+          281,
+          0.25,
+          1.25
+        ],
+        [
+          264,
+          303,
+          4.25,
+          -0.75
+        ],
+        [
+          193,
+          326,
+          1.25,
+          0.75
+        ],
+        [
+          140,
+          312,
+          1,
+          1
+        ],
+        [
+          100,
+          294,
+          0.25,
+          0.5
+        ],
+        [
+          62,
+          261,
+          -0.75,
+          -0.25
+        ],
+        [
+          66,
+          234,
+          1.25,
+          1.5
+        ],
+        [
+          35,
+          221,
+          -0.25,
+          -0.25
+        ],
+        [
+          44,
+          175,
+          0.25,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 19,
+      "id": "blush",
+      "label": "照れ",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_blush.png",
+        "bytes": 316322,
+        "sha256": "48c705d0a050e38d8d5901358edd98174beda46e72996e116819e80531dee185",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11076,
+          "changedBox": [
+            224,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11062,
+          "changedBox": [
+            224,
+            309,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_blush.png",
+        "bytes": 7823,
+        "sha256": "6160b7bfa59d8906db6e2dae9a6f315e0746c7f339179ff53c34fb3fcd641789",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 898,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 770,
+          "changedBox": [
+            75,
+            104,
+            123,
+            132
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_blush.webp",
+        "bytes": 59048,
+        "sha256": "dc60ad3252a983559b1eaeda531620d8146526712b7e90caeb4b83b5ecd0a439",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Flustered and shy. Eyes glance away, a strong unmistakable rosy blush across both cheeks and bridge of the nose with short diagonal hatch lines, nervous embarrassed tiny smile. His calm side: quiet and thoughtful, with minimalistic clean linework.",
+      "generated": "exec-88af62dd-686e-459c-8b5e-6229da5a36be.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/blush.png",
+        "bytes": 2024197,
+        "sha256": "eb218c9127bc54ffe50d9745e63bf7e058d34ce8f4d54b9d6e0202c562f48c87",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          0.5,
+          0.25
+        ],
+        [
+          84,
+          122,
+          0.25,
+          0
+        ],
+        [
+          113,
+          107,
+          1.25,
+          -0.25
+        ],
+        [
+          170,
+          100,
+          1.5,
+          -0.75
+        ],
+        [
+          166,
+          149,
+          2.5,
+          -5
+        ],
+        [
+          181,
+          221,
+          2.75,
+          5.5
+        ],
+        [
+          223,
+          183,
+          0.25,
+          0.25
+        ],
+        [
+          260,
+          136,
+          1.5,
+          0.5
+        ],
+        [
+          302,
+          112,
+          1.75,
+          1
+        ],
+        [
+          349,
+          157,
+          0.75,
+          -0.25
+        ],
+        [
+          316,
+          237,
+          -0.75,
+          4
+        ],
+        [
+          299,
+          281,
+          1.25,
+          0.75
+        ],
+        [
+          264,
+          303,
+          2,
+          0
+        ],
+        [
+          193,
+          326,
+          1,
+          1
+        ],
+        [
+          140,
+          312,
+          1.5,
+          1.5
+        ],
+        [
+          100,
+          294,
+          -1.75,
+          0
+        ],
+        [
+          62,
+          261,
+          -0.25,
+          0
+        ],
+        [
+          66,
+          234,
+          1.5,
+          1.75
+        ],
+        [
+          35,
+          221,
+          1.25,
+          1
+        ],
+        [
+          44,
+          175,
+          0,
+          -0.25
+        ]
+      ]
+    },
+    {
+      "order": 20,
+      "id": "sad",
+      "label": "悲しみ",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_sad.png",
+        "bytes": 313972,
+        "sha256": "9b8556b315931424d2d9fbeb74500bbce35cd7b26e1bf01a2ca380feef7e03c9",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11048,
+          "changedBox": [
+            224,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11000,
+          "changedBox": [
+            224,
+            309,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_sad.png",
+        "bytes": 7796,
+        "sha256": "0a72957073bd635fd1ae68cd25d7085bb7072706ffea950e3ac5360b193ed492",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 628,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 545,
+          "changedBox": [
+            75,
+            103,
+            124,
+            133
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_sad.webp",
+        "bytes": 58564,
+        "sha256": "a92fcfc9be95ef772104ad24ae46b7ca9839a20f606dd6aadc9af34d54922063",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Quiet sadness: eyes downcast, brows lifted near the bridge and eyelids drooping, less light in eyes. Small downturned closed lip, holding back grief. No tears yet. His calm side: quiet and thoughtful, with minimalistic clean linework.",
+      "generated": "exec-1ea845ca-5175-49a0-96ec-b1921c568281.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/sad.png",
+        "bytes": 1968009,
+        "sha256": "3ae9b211a4034d94cfd3b07d12f9e232d94001e563bcb5bfd195f1255cb2371f",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          -0.25,
+          0
+        ],
+        [
+          84,
+          122,
+          0,
+          0
+        ],
+        [
+          113,
+          107,
+          1,
+          2.75
+        ],
+        [
+          170,
+          100,
+          1.25,
+          1.75
+        ],
+        [
+          166,
+          149,
+          2.5,
+          -4.75
+        ],
+        [
+          181,
+          221,
+          2.75,
+          5.75
+        ],
+        [
+          223,
+          183,
+          0.75,
+          0.5
+        ],
+        [
+          260,
+          136,
+          1.5,
+          0.75
+        ],
+        [
+          302,
+          112,
+          1.5,
+          3
+        ],
+        [
+          349,
+          157,
+          0.75,
+          0.75
+        ],
+        [
+          316,
+          237,
+          0,
+          2.5
+        ],
+        [
+          299,
+          281,
+          0.25,
+          0.25
+        ],
+        [
+          264,
+          303,
+          0.75,
+          0.25
+        ],
+        [
+          193,
+          326,
+          -0.25,
+          0.25
+        ],
+        [
+          140,
+          312,
+          0.75,
+          0.75
+        ],
+        [
+          100,
+          294,
+          -0.25,
+          0
+        ],
+        [
+          62,
+          261,
+          -0.25,
+          0
+        ],
+        [
+          66,
+          234,
+          0.5,
+          1.75
+        ],
+        [
+          35,
+          221,
+          0.5,
+          0.25
+        ],
+        [
+          44,
+          175,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 21,
+      "id": "crying",
+      "label": "泣き顔",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_crying.png",
+        "bytes": 315077,
+        "sha256": "2d36ed9305e1a38d9419bef47f7b4c67f066aefcfd07ed6004532641319d43f9",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11047,
+          "changedBox": [
+            224,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 10981,
+          "changedBox": [
+            224,
+            309,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_crying.png",
+        "bytes": 7854,
+        "sha256": "2af5c1c15f927840ce7a79a60443e905c089fa036d27ec3c2f1b3d7c88f8d169",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 617,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 514,
+          "changedBox": [
+            75,
+            104,
+            124,
+            136
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_crying.webp",
+        "bytes": 58956,
+        "sha256": "aac16925bfcf2642a23f870726d7f5fca7e679e94d8ef57ed427daa316a3e234",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Quietly crying, vulnerable. Large sad OPEN eyes brimming with clearly visible pale blue-white tears pooled on lower eyelids. A small tear falling down a cheek. Sad inner brows and a small tightly CLOSED trembling mouth. No wailing. His calm side: quiet and thoughtful, with minimalistic clean linework.",
+      "generated": "exec-6cc86a26-467f-4400-aab9-c024c3ba36f2.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/crying.png",
+        "bytes": 2068786,
+        "sha256": "2ec38534d9f5ada3a189914e4404dbcc346fea510e8846c5c7a81adab53e5a40",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          0,
+          0
+        ],
+        [
+          84,
+          122,
+          0.5,
+          0
+        ],
+        [
+          113,
+          107,
+          2.75,
+          -2
+        ],
+        [
+          170,
+          100,
+          1.5,
+          -1.5
+        ],
+        [
+          166,
+          149,
+          2.25,
+          2.75
+        ],
+        [
+          181,
+          221,
+          3,
+          2
+        ],
+        [
+          223,
+          183,
+          -0.5,
+          -0.25
+        ],
+        [
+          260,
+          136,
+          2,
+          0.25
+        ],
+        [
+          302,
+          112,
+          1.75,
+          3.25
+        ],
+        [
+          349,
+          157,
+          1.5,
+          0.75
+        ],
+        [
+          316,
+          237,
+          -0.25,
+          2.25
+        ],
+        [
+          299,
+          281,
+          -0.25,
+          1.5
+        ],
+        [
+          264,
+          303,
+          2.75,
+          -0.5
+        ],
+        [
+          193,
+          326,
+          -1.25,
+          0.25
+        ],
+        [
+          140,
+          312,
+          1.25,
+          1.25
+        ],
+        [
+          100,
+          294,
+          -1.25,
+          0.25
+        ],
+        [
+          62,
+          261,
+          -0.25,
+          0
+        ],
+        [
+          66,
+          234,
+          1,
+          1.25
+        ],
+        [
+          35,
+          221,
+          0.25,
+          0.25
+        ],
+        [
+          44,
+          175,
+          0,
+          -0.25
+        ]
+      ]
+    },
+    {
+      "order": 22,
+      "id": "sleepy",
+      "label": "眠そう",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_sleepy.png",
+        "bytes": 314111,
+        "sha256": "36c0983302d44a0e014f5f492d27e7b1408c5d920572d66197508c8f5f1180a8",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11057,
+          "changedBox": [
+            224,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11045,
+          "changedBox": [
+            224,
+            309,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_sleepy.png",
+        "bytes": 7827,
+        "sha256": "e46de18c75cc30162b6053fd6c1db6e38701ccaefb5e934228ee2aa667530f81",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 632,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 494,
+          "changedBox": [
+            75,
+            104,
+            123,
+            135
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_sleepy.webp",
+        "bytes": 58658,
+        "sha256": "d09b79b407e99174cae18a9062f3d5d68ed3933f60f88860cc0455c9dab2453a",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Sleepy but awake. Eyes still 70 percent open, visible colored irises with relaxed heavy lids. Gentle brows, slightly open mouth in a small round yawn. His calm side: quiet and thoughtful, with minimalistic clean linework.",
+      "generated": "exec-8fb8b2b2-de46-4b31-84ee-86ba00733387.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/sleepy.png",
+        "bytes": 2000038,
+        "sha256": "36c67a634eed76edf90d510858cab01127c50a204680138f3fbcbf9b92413cf0",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          -0.25,
+          -0.25
+        ],
+        [
+          84,
+          122,
+          0,
+          0
+        ],
+        [
+          113,
+          107,
+          1.5,
+          -1.75
+        ],
+        [
+          170,
+          100,
+          1.25,
+          -0.25
+        ],
+        [
+          166,
+          149,
+          1,
+          0.75
+        ],
+        [
+          181,
+          221,
+          2.25,
+          0.5
+        ],
+        [
+          223,
+          183,
+          1.25,
+          1
+        ],
+        [
+          260,
+          136,
+          1.5,
+          0.25
+        ],
+        [
+          302,
+          112,
+          1.75,
+          0.25
+        ],
+        [
+          349,
+          157,
+          1.25,
+          1.25
+        ],
+        [
+          316,
+          237,
+          0,
+          2.75
+        ],
+        [
+          299,
+          281,
+          0.5,
+          0.5
+        ],
+        [
+          264,
+          303,
+          1.75,
+          0.25
+        ],
+        [
+          193,
+          326,
+          -0.25,
+          0.25
+        ],
+        [
+          140,
+          312,
+          2.25,
+          1.5
+        ],
+        [
+          100,
+          294,
+          0.25,
+          0.5
+        ],
+        [
+          62,
+          261,
+          -0.25,
+          0.25
+        ],
+        [
+          66,
+          234,
+          0.75,
+          1.25
+        ],
+        [
+          35,
+          221,
+          0,
+          0.5
+        ],
+        [
+          44,
+          175,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 23,
+      "id": "calm",
+      "label": "穏やかな閉眼",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_calm.png",
+        "bytes": 311330,
+        "sha256": "d01753957a6c97fed691384c9108e46c8cfa643df6dadfb80cf2965493b80246",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11063,
+          "changedBox": [
+            224,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 10908,
+          "changedBox": [
+            224,
+            309,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_calm.png",
+        "bytes": 7705,
+        "sha256": "09be9c8c30ba235f176a6fb7d364e0df5fddbc22f6d3b2ecb5ad3409d574fab9",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 611,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 479,
+          "changedBox": [
+            75,
+            104,
+            122,
+            132
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_calm.webp",
+        "bytes": 58034,
+        "sha256": "300ebebbc8da5c54d1f1f97fbc7251027ffc1c0b5f205684bb6c15b665a430e0",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: Serene peaceful eyes fully CLOSED as gentle relaxed downward arcs with no irises visible. Level brows and a tiny straight relaxed closed mouth as in a quiet breath. No blush. His calm side: quiet and thoughtful, with minimalistic clean linework.",
+      "generated": "exec-5290fccc-2331-4210-9351-f3ed8d91dea6.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/calm.png",
+        "bytes": 1996326,
+        "sha256": "2cf29a7b64027576d0bc6e6d91c1e48fed80f6f1336be5d600251970e8043096",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          -0.25,
+          -0.25
+        ],
+        [
+          84,
+          122,
+          0,
+          0
+        ],
+        [
+          113,
+          107,
+          1,
+          -0.25
+        ],
+        [
+          170,
+          100,
+          1.25,
+          -0.75
+        ],
+        [
+          166,
+          149,
+          1.5,
+          2.75
+        ],
+        [
+          181,
+          221,
+          1.75,
+          1.75
+        ],
+        [
+          223,
+          183,
+          1.25,
+          0.5
+        ],
+        [
+          260,
+          136,
+          1.25,
+          0.25
+        ],
+        [
+          302,
+          112,
+          1.25,
+          -0.5
+        ],
+        [
+          349,
+          157,
+          1.25,
+          1.25
+        ],
+        [
+          316,
+          237,
+          0,
+          0.75
+        ],
+        [
+          299,
+          281,
+          1,
+          0.5
+        ],
+        [
+          264,
+          303,
+          0.75,
+          0.75
+        ],
+        [
+          193,
+          326,
+          -0.25,
+          0.5
+        ],
+        [
+          140,
+          312,
+          0,
+          0.75
+        ],
+        [
+          100,
+          294,
+          -0.25,
+          0.25
+        ],
+        [
+          62,
+          261,
+          0,
+          0.25
+        ],
+        [
+          66,
+          234,
+          1,
+          1
+        ],
+        [
+          35,
+          221,
+          0.5,
+          0.5
+        ],
+        [
+          44,
+          175,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 24,
+      "id": "relieved",
+      "label": "安堵",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing_hd/striker_shion_relieved.png",
+        "bytes": 312836,
+        "sha256": "5f2002eaebdde655192abd9832bb6cf760fc359c0c5aa8c16a72b5a6f3d316cf",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11077,
+          "changedBox": [
+            225,
+            309,
+            376,
+            412
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            61,
+            135,
+            538,
+            863
+          ],
+          "alpha1": [
+            61,
+            135,
+            539,
+            863
+          ],
+          "differences": 11012,
+          "changedBox": [
+            224,
+            309,
+            376,
+            413
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/standing/striker_shion_relieved.png",
+        "bytes": 7756,
+        "sha256": "120d6010123b350fd23b1a8cdc6eb18710599debe88d76a4316279a32143efd2",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 654,
+          "changedBox": [
+            74,
+            103,
+            124,
+            137
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "alpha1": [
+            20,
+            45,
+            178,
+            287
+          ],
+          "differences": 538,
+          "changedBox": [
+            75,
+            104,
+            123,
+            134
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/webp/standing_hd/striker_shion_relieved.webp",
+        "bytes": 58368,
+        "sha256": "b9c05e7423950a8488efdaac019e5f6774583447e001910e5bb5ff841bc93297",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Shion, chibi boy, both composed and energetic, with the same short dark hair. Keep the ASYMMETRY: viewer LEFT hair streak AND eye are RED; viewer RIGHT hair streak AND eye are BLUE. Do NOT swap or unify colors. Keep his boyish charm. Expression: A visible relieved sigh, both eyelids peacefully fully closed and curved down, eyebrows curved up in the middle with a trace of worry going away. Slight pink cheeks, tiny open smiling mouth breathing out, relaxed. His calm side: quiet and thoughtful, with minimalistic clean linework.",
+      "generated": "exec-36a673d8-8b77-452a-bc39-ff63311e5dba.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/shion/original/relieved.png",
+        "bytes": 2043725,
+        "sha256": "b290c73cf8f200fbc3a914e240f93496a8a02e4531da80aa3304fbb2397061fa",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          50,
+          150,
+          -0.25,
+          -0.25
+        ],
+        [
+          84,
+          122,
+          0,
+          0
+        ],
+        [
+          113,
+          107,
+          1.25,
+          1
+        ],
+        [
+          170,
+          100,
+          1,
+          -0.5
+        ],
+        [
+          166,
+          149,
+          2,
+          1.5
+        ],
+        [
+          181,
+          221,
+          0.25,
+          3.5
+        ],
+        [
+          223,
+          183,
+          -0.25,
+          0
+        ],
+        [
+          260,
+          136,
+          2,
+          0.25
+        ],
+        [
+          302,
+          112,
+          2.5,
+          0
+        ],
+        [
+          349,
+          157,
+          1.25,
+          1.25
+        ],
+        [
+          316,
+          237,
+          0,
+          3
+        ],
+        [
+          299,
+          281,
+          0.75,
+          0.25
+        ],
+        [
+          264,
+          303,
+          2.25,
+          0
+        ],
+        [
+          193,
+          326,
+          0.25,
+          0.75
+        ],
+        [
+          140,
+          312,
+          1,
+          1
+        ],
+        [
+          100,
+          294,
+          0.5,
+          0.75
+        ],
+        [
+          62,
+          261,
+          -0.25,
+          0.25
+        ],
+        [
+          66,
+          234,
+          1.5,
+          1.75
+        ],
+        [
+          35,
+          221,
+          1.25,
+          0.75
+        ],
+        [
+          44,
+          175,
+          0.25,
+          0
+        ]
+      ]
+    }
+  ],
+  "review": [
+    {
+      "file": "docs/agent-log/2026-12-16-striker-expressions/shion-expressions.png",
+      "bytes": 2399601,
+      "sha256": "cd1c6124ec40b8186e9a4422154793979ad5043f20252db716ab249ac6956aa1",
+      "size": [
+        1152,
+        3840
+      ],
+      "type": 6
+    },
+    {
+      "file": "docs/agent-log/2026-12-16-striker-expressions/shion-switch.gif",
+      "bytes": 927695,
+      "sha256": "075b0cad319ee2d281df7418a444f005978628adcdca69af0d4003159f9c9f89",
+      "size": [
+        1080,
+        936
+      ]
+    }
+  ],
+  "gif": {
+    "frames": 24,
+    "delaysInHundredths": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "decodedOutsideFaceVsNormal": [
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      }
+    ]
+  },
+  "byteCounts": {
+    "hdPNG": 7538384,
+    "dotPNG": 187572,
+    "hdWebP": 1410988,
+    "liveHD": 60020,
+    "liveDot": 10838,
+    "proposed": 1598560,
+    "deltaVsLive": 1527702,
+    "deltaKeepingLegacyDot": 1538540,
+    "originals": 48034627,
+    "review": 3327296,
+    "actualDelta": 0
+  }
+}

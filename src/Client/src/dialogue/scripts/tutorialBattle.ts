@@ -26,7 +26,7 @@ export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
   { id: "0-2", focus: null, expression: "normal", text: "The Karmic Summonerの世界へようこそ！\n「かるさも」案内人の歌言つかさです！", band: null },
   { id: "0-3", focus: null, expression: "smile", text: "このゲームのクリア条件はボスを倒して戻ってくること！\nマップを進み、報酬やイベントでデッキを育てよう！", band: null },
   { id: "0-4", focus: null, expression: "wink", text: "さぁ、いよいよバトルスタート！\n強敵、ホブゴブリンと勝負だよ～！", band: null },
-  { id: "1-1", focus: "敵の行動予告", expression: "gentle", text: "敵の頭上に注目！このターンの行動予告だよ。\n剣はアタック、縦はブロックの予定値！今回は６アタック＆３ブロックだね！", band: null },
+  { id: "1-1", focus: "敵の行動予告", expression: "gentle", text: "敵の頭上に注目！このターンの行動予告だよ。\n剣はアタック、盾はブロックの予定値！今回は６アタック＆３ブロックだね！", band: null },
   { id: "1-2a", focus: "敵", expression: "normal", text: "わたしにも敵にも、HP、手札、エナジー、攻撃力、守備力があるよ。\nキャラクターにカーソルを合わせると、能力値や手札の枚数を確認できるの。", band: null },
   { id: "1-2b", focus: "敵の行動ボタン", expression: "gentle", text: "操作の番に、敵の「行動」から「再生」を押してみて。\n今のターンの予定をカードごとに見られるよ。右上の「×」で戻ろう。", band: null },
   { id: "1-3", focus: "自分の HP", expression: "normal", text: "これがわたしのHP。０になったらゲームオーバー！\n戦闘が終わっても、基本的にHPは回復しないよ。", band: null },

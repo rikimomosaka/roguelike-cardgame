@@ -1,0 +1,6861 @@
+{
+  "actor": "default",
+  "name": "セラ",
+  "date": "2026-12-16",
+  "status": "会話用・左置き右向きの未採用試作。左右反転なし。全パスはリポジトリルート基準。",
+  "reference": {
+    "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/reference.png",
+    "bytes": 164051,
+    "sha256": "ed8a7f823d1d9b209f414aad2c4d9bfbea052ce7c21e1fa48c9a2f1112b29035",
+    "size": [
+      264,
+      264
+    ],
+    "type": 6
+  },
+  "source": {
+    "file": "art-work/sera/concept/concept_02_keyed.png",
+    "bytes": 2060597,
+    "sha256": "47729d27251c41db27a517ddbdf30e3cdb9cd0c5c34665ed676f94003bcb8987",
+    "size": [
+      1024,
+      1536
+    ],
+    "type": 6
+  },
+  "existing": {
+    "hd": {
+      "file": "art/source/standing_hd/default.png",
+      "bytes": 512289,
+      "sha256": "ba104c948bc15bda464035a0de2c1dff08e248abbd0bc461dee959a8c8872d2a",
+      "size": [
+        600,
+        870
+      ],
+      "type": 6
+    },
+    "sd": {
+      "file": "art/source/standing/default.png",
+      "bytes": 14780,
+      "sha256": "56fd4e9d91e190adcb30ef6b3d2f35d18967f90db14268cc049801f33753318a",
+      "size": [
+        200,
+        290
+      ],
+      "type": 6
+    },
+    "basePixel": {
+      "file": "art/source/actors/heroes/default/base.png",
+      "bytes": 1652,
+      "sha256": "1e7482ed1e76664b91d8a70d8ca863eaa6966e045964af4fd3d76cf13f802d93",
+      "size": [
+        80,
+        80
+      ],
+      "type": 6
+    },
+    "adoptedPixel": {
+      "file": "art/source/actors/heroes/default/battle.png",
+      "bytes": 168627,
+      "sha256": "7a8c999c3b1517a061c1dd1a5973d21ef8b7ce4ad771a7608478c165fcd0b3bb",
+      "size": [
+        2048,
+        1408
+      ],
+      "type": 3
+    },
+    "adoptedStand": {
+      "file": "src/Client/public/assets/actors/heroes/default/stand.png",
+      "bytes": 2092,
+      "sha256": "910fc14609d962b33fe387722a15824f403daf5604bfa16eba171ed2530d2c56",
+      "size": [
+        128,
+        128
+      ],
+      "type": 3
+    }
+  },
+  "cropXYWH": [
+    474,
+    406,
+    264,
+    264
+  ],
+  "hdScale": 0.6442516268980477,
+  "hdOrigin": [
+    278.7396963123644,
+    164.93709327548808
+  ],
+  "method": "OpenAI image_gen / キャラクター原画の顔を参照編集し、顔内部で特徴点照合、境界をぼかし3×3サンプリング。ドットは3分の1縮小と既存48色への減色。WebPはFFmpeg 7.1のlibwebp、画質90・圧縮6・picture。",
+  "rights": "既存キャラクター・原画の権利と生成時の利用条件に従う。新規の再配布許諾なし。確認用文字はDotGothic16・Silkscreen（SIL OFL 1.1）。作業記録参照。",
+  "windows": {
+    "hd": [
+      300,
+      195,
+      433,
+      302
+    ],
+    "sd": [
+      100,
+      65,
+      144,
+      100
+    ]
+  },
+  "boxConvention": "left, top, right, bottom in pixels inclusive",
+  "summary": {
+    "hd": {
+      "union": [
+        303,
+        197,
+        430,
+        300
+      ],
+      "unique": 24,
+      "same": [
+        "normal"
+      ],
+      "alpha128": [
+        3,
+        29,
+        596,
+        863
+      ],
+      "alpha1": [
+        3,
+        29,
+        596,
+        863
+      ]
+    },
+    "sd": {
+      "union": [
+        101,
+        65,
+        143,
+        99
+      ],
+      "unique": 24,
+      "same": [
+        "normal"
+      ],
+      "alpha128": [
+        1,
+        10,
+        197,
+        287
+      ],
+      "alpha1": [
+        1,
+        10,
+        197,
+        287
+      ]
+    }
+  },
+  "expressions": [
+    {
+      "order": 1,
+      "id": "normal",
+      "label": "通常",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default.png",
+        "bytes": 417232,
+        "sha256": "5c3e5e6e4302d142ba59b6b10cca50a076a768e9f4f85099e491d9956f5b2e26",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9658,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 0,
+          "changedBox": null,
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_normal.png",
+        "bytes": 10822,
+        "sha256": "817746bdce4ecc22320a42aa3b91db3bf79f7e87cc401f2d449c745dc0d96204",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 588,
+          "changedBox": [
+            101,
+            65,
+            143,
+            98
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 0,
+          "changedBox": null,
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default.webp",
+        "bytes": 78320,
+        "sha256": "27aa5874e7f731bd33e74db933c59beaddb959eda3552f9e9fe0e8f6fc5061f1",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: A neutral, level, everyday listening face. Relax the frown, composed bright open eyes looking to screen right and a tiny straight closed mouth. Calm, attentive.",
+      "generated": "exec-63f6e0f0-c345-425b-8c21-59d0ea349ac3.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/normal.png",
+        "bytes": 2092320,
+        "sha256": "8c35d512edac2fe0c1fb593887e9010175f8960c11b083bdefb4777d0bf59485",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          0,
+          1.5
+        ],
+        [
+          42,
+          99,
+          0.25,
+          0.5
+        ],
+        [
+          63,
+          63,
+          0,
+          0.75
+        ],
+        [
+          88,
+          50,
+          0.75,
+          -0.75
+        ],
+        [
+          116,
+          36,
+          0.25,
+          1.25
+        ],
+        [
+          126,
+          80,
+          0.5,
+          1.5
+        ],
+        [
+          145,
+          112,
+          0.75,
+          0.25
+        ],
+        [
+          133,
+          144,
+          0.5,
+          0.5
+        ],
+        [
+          161,
+          138,
+          -1,
+          1
+        ],
+        [
+          190,
+          97,
+          0,
+          0.5
+        ],
+        [
+          201,
+          61,
+          0.5,
+          -1.25
+        ],
+        [
+          218,
+          106,
+          1,
+          0.25
+        ],
+        [
+          223,
+          142,
+          -0.25,
+          1.5
+        ],
+        [
+          200,
+          172,
+          0,
+          1
+        ],
+        [
+          190,
+          195,
+          0.25,
+          1.25
+        ],
+        [
+          155,
+          213,
+          -1.5,
+          2
+        ],
+        [
+          94,
+          211,
+          -0.25,
+          1.25
+        ],
+        [
+          64,
+          188,
+          -0.5,
+          0
+        ],
+        [
+          55,
+          166,
+          0,
+          -0.5
+        ],
+        [
+          48,
+          141,
+          0,
+          -0.5
+        ],
+        [
+          34,
+          121,
+          -0.25,
+          -0.5
+        ],
+        [
+          48,
+          158,
+          0,
+          -0.5
+        ]
+      ]
+    },
+    {
+      "order": 2,
+      "id": "talk",
+      "label": "話し笑顔",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_talk.png",
+        "bytes": 418098,
+        "sha256": "67935e77ba371fcfb1307c3a83615d659cee4a968fd3cf2138c03c48215ec1d0",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9635,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9427,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_talk.png",
+        "bytes": 10838,
+        "sha256": "2f965fc6e6665141b6a4ba36c3eb7d599a81201088e26d6119b43ed80a7191c2",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 581,
+          "changedBox": [
+            101,
+            65,
+            143,
+            99
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 432,
+          "changedBox": [
+            101,
+            67,
+            142,
+            99
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_talk.webp",
+        "bytes": 78320,
+        "sha256": "54870bbb36c56be7be2795be2eca4501886e72b0092226352a31f0ae61c62f53",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Friendly animated talking smile, eyes open and lively, brows relaxed. A small open smiling mouth showing pink inside, as if mid-sentence.",
+      "generated": "exec-54fc2c01-86ca-4057-a629-9d78cfcb10e5.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/talk.png",
+        "bytes": 2088460,
+        "sha256": "50824bfa366b5e8a0b1b5b89fe665e60869043de87a56e9fba4c4ed3b85b7769",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          0,
+          1
+        ],
+        [
+          42,
+          99,
+          0.25,
+          0.25
+        ],
+        [
+          63,
+          63,
+          -0.25,
+          0.75
+        ],
+        [
+          88,
+          50,
+          0,
+          0.25
+        ],
+        [
+          116,
+          36,
+          0,
+          0.75
+        ],
+        [
+          126,
+          80,
+          0.25,
+          -2.25
+        ],
+        [
+          145,
+          112,
+          0.25,
+          -0.5
+        ],
+        [
+          133,
+          144,
+          0.25,
+          0.75
+        ],
+        [
+          161,
+          138,
+          0.75,
+          0.25
+        ],
+        [
+          190,
+          97,
+          0.75,
+          0.5
+        ],
+        [
+          201,
+          61,
+          0.75,
+          0.25
+        ],
+        [
+          218,
+          106,
+          1.25,
+          1.25
+        ],
+        [
+          223,
+          142,
+          0.25,
+          0.75
+        ],
+        [
+          200,
+          172,
+          -0.75,
+          2
+        ],
+        [
+          190,
+          195,
+          -0.25,
+          -0.5
+        ],
+        [
+          155,
+          213,
+          0.5,
+          2.75
+        ],
+        [
+          94,
+          211,
+          -0.5,
+          1.5
+        ],
+        [
+          64,
+          188,
+          1,
+          1.25
+        ],
+        [
+          55,
+          166,
+          0.5,
+          0.75
+        ],
+        [
+          48,
+          141,
+          0.75,
+          0.25
+        ],
+        [
+          34,
+          121,
+          0,
+          -0.5
+        ],
+        [
+          48,
+          158,
+          0.25,
+          0.25
+        ]
+      ]
+    },
+    {
+      "order": 3,
+      "id": "gentle",
+      "label": "やさしい微笑み",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_gentle.png",
+        "bytes": 417506,
+        "sha256": "3f385d9b627e57166256c1742a8380da62b7fcb44a633900f2aba2debc1bb6fa",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9676,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9614,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_gentle.png",
+        "bytes": 10821,
+        "sha256": "9516139a4b4eda8159a5f54ce8c284659e8bd87dcb1825c461d23c7355377bd5",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 550,
+          "changedBox": [
+            101,
+            65,
+            143,
+            98
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 467,
+          "changedBox": [
+            102,
+            67,
+            142,
+            96
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_gentle.webp",
+        "bytes": 78312,
+        "sha256": "3a74e78bc5026d23bf62d7cbb0613e02c5a3ad04f4d5ee2fdb90c7d5a041801b",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Uncharacteristically tender, reassuring. Both eyes softly open, subtle pink cheeks, gentle small closed upcurved smile.",
+      "generated": "exec-94fbe40a-3352-4b4d-830c-805653877e82.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/gentle.png",
+        "bytes": 2141921,
+        "sha256": "77377a77876b085a0f5c5f4a39bcb7544c2d228d9b09621610568cbb165c0bcb",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          -0.25,
+          -0.25
+        ],
+        [
+          42,
+          99,
+          0,
+          -1.25
+        ],
+        [
+          63,
+          63,
+          0,
+          0.25
+        ],
+        [
+          88,
+          50,
+          0.25,
+          1.25
+        ],
+        [
+          116,
+          36,
+          0.25,
+          0.25
+        ],
+        [
+          126,
+          80,
+          1,
+          1.5
+        ],
+        [
+          145,
+          112,
+          1,
+          -0.25
+        ],
+        [
+          133,
+          144,
+          -0.25,
+          1.5
+        ],
+        [
+          161,
+          138,
+          0.5,
+          -0.25
+        ],
+        [
+          190,
+          97,
+          0.75,
+          -0.75
+        ],
+        [
+          201,
+          61,
+          0.5,
+          0.75
+        ],
+        [
+          218,
+          106,
+          0.75,
+          0
+        ],
+        [
+          223,
+          142,
+          0.25,
+          2
+        ],
+        [
+          200,
+          172,
+          -0.25,
+          3.25
+        ],
+        [
+          190,
+          195,
+          0.25,
+          -0.75
+        ],
+        [
+          155,
+          213,
+          0.75,
+          2
+        ],
+        [
+          94,
+          211,
+          -0.25,
+          1.25
+        ],
+        [
+          64,
+          188,
+          1.25,
+          1.5
+        ],
+        [
+          55,
+          166,
+          0,
+          -1
+        ],
+        [
+          48,
+          141,
+          1.75,
+          0.25
+        ],
+        [
+          34,
+          121,
+          0,
+          -0.25
+        ],
+        [
+          48,
+          158,
+          -0.25,
+          -1
+        ]
+      ]
+    },
+    {
+      "order": 4,
+      "id": "smile",
+      "label": "にっこり",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_smile.png",
+        "bytes": 416385,
+        "sha256": "5726fde8cec4882d9df8d2ad5b11e6764a9501da07df8fecd390b3b79e36ee16",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9659,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9470,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_smile.png",
+        "bytes": 10759,
+        "sha256": "ad4133f5e7efe6ebafe30edd7d4cc1f9345708d369c4951fc63b093e7ccb9022",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 601,
+          "changedBox": [
+            101,
+            65,
+            143,
+            98
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 499,
+          "changedBox": [
+            101,
+            66,
+            142,
+            96
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_smile.webp",
+        "bytes": 77790,
+        "sha256": "c6e9199de669769f7d4ba3bd6df7e18aa14da5773029dfda35b958cb86b2c1b9",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: A charming smile with both eyes CLOSED into two clean happy upward arches and a small CLOSED curved happy mouth, blush.",
+      "generated": "exec-258b1317-57c5-4cab-a42c-51474fb1e8a0.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/smile.png",
+        "bytes": 2107008,
+        "sha256": "3917157e044c40452e4c0431e19b87e5233a1e0a977a5ffb239be6f69da18cef",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          0,
+          1.25
+        ],
+        [
+          42,
+          99,
+          0.25,
+          0.5
+        ],
+        [
+          63,
+          63,
+          0,
+          1
+        ],
+        [
+          88,
+          50,
+          0,
+          1.5
+        ],
+        [
+          116,
+          36,
+          0.5,
+          0.25
+        ],
+        [
+          126,
+          80,
+          1,
+          1
+        ],
+        [
+          145,
+          112,
+          0.75,
+          0
+        ],
+        [
+          133,
+          144,
+          -0.5,
+          1.75
+        ],
+        [
+          161,
+          138,
+          -0.25,
+          0.5
+        ],
+        [
+          190,
+          97,
+          0.75,
+          -0.25
+        ],
+        [
+          201,
+          61,
+          0.5,
+          -0.25
+        ],
+        [
+          218,
+          106,
+          0.5,
+          1.25
+        ],
+        [
+          223,
+          142,
+          0,
+          3.75
+        ],
+        [
+          200,
+          172,
+          0,
+          -0.25
+        ],
+        [
+          190,
+          195,
+          -0.25,
+          1.75
+        ],
+        [
+          155,
+          213,
+          -0.5,
+          2.25
+        ],
+        [
+          94,
+          211,
+          -0.25,
+          1.25
+        ],
+        [
+          64,
+          188,
+          0.25,
+          0
+        ],
+        [
+          55,
+          166,
+          0.25,
+          0.25
+        ],
+        [
+          48,
+          141,
+          1.25,
+          0.75
+        ],
+        [
+          34,
+          121,
+          0.25,
+          -0.5
+        ],
+        [
+          48,
+          158,
+          0.25,
+          0.75
+        ]
+      ]
+    },
+    {
+      "order": 5,
+      "id": "beam",
+      "label": "満面の笑み",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_beam.png",
+        "bytes": 416811,
+        "sha256": "0634bf9ac4290410486b9f0cce9b0efd5ce3cf6b1fc19d686e477e55c83fe1c6",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9627,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9559,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_beam.png",
+        "bytes": 10785,
+        "sha256": "0f32347a8aef30eb3fbb59be3876ea57c2496df78666c74e5c540e2a74bdb0a5",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 633,
+          "changedBox": [
+            101,
+            65,
+            143,
+            99
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 540,
+          "changedBox": [
+            101,
+            65,
+            142,
+            99
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_beam.webp",
+        "bytes": 78046,
+        "sha256": "476aa728e72e47e9af20312870486c49142e9fd344feb0ef4fc73367f830bb0e",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Genuine delighted laughter, joyous closed crescent eyes, lifted cheeks, a medium open D-shaped happy mouth, hint of upper teeth and pink tongue. Not oversized.",
+      "generated": "exec-4a2b53d3-2180-4f4d-9e8f-af6e78b8d859.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/beam.png",
+        "bytes": 2019136,
+        "sha256": "7ec5554158f2f47f51ede83daa30590503dfbf855ebd8d510408f396221782df",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          0.25,
+          2.25
+        ],
+        [
+          42,
+          99,
+          1.25,
+          0
+        ],
+        [
+          63,
+          63,
+          0.75,
+          0.5
+        ],
+        [
+          88,
+          50,
+          0,
+          1
+        ],
+        [
+          116,
+          36,
+          0.25,
+          0.25
+        ],
+        [
+          126,
+          80,
+          0.75,
+          1
+        ],
+        [
+          145,
+          112,
+          1.25,
+          0.25
+        ],
+        [
+          133,
+          144,
+          1.5,
+          2.75
+        ],
+        [
+          161,
+          138,
+          1.25,
+          1.25
+        ],
+        [
+          190,
+          97,
+          0.75,
+          0.75
+        ],
+        [
+          201,
+          61,
+          0.75,
+          1
+        ],
+        [
+          218,
+          106,
+          1,
+          -0.75
+        ],
+        [
+          223,
+          142,
+          0,
+          2.75
+        ],
+        [
+          200,
+          172,
+          0.25,
+          2.5
+        ],
+        [
+          190,
+          195,
+          0.25,
+          1.5
+        ],
+        [
+          155,
+          213,
+          1,
+          2
+        ],
+        [
+          94,
+          211,
+          1.5,
+          3
+        ],
+        [
+          64,
+          188,
+          0,
+          1.25
+        ],
+        [
+          55,
+          166,
+          -1,
+          -3.75
+        ],
+        [
+          48,
+          141,
+          2.25,
+          1.25
+        ],
+        [
+          34,
+          121,
+          0.75,
+          -0.25
+        ],
+        [
+          48,
+          158,
+          -0.5,
+          -2.25
+        ]
+      ]
+    },
+    {
+      "order": 6,
+      "id": "wink",
+      "label": "ウインク",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_wink.png",
+        "bytes": 417415,
+        "sha256": "3e35e21125319db98eb6122c453ae57d8cb33767fa94bf9cef16771fdebe41d9",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9665,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9586,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_wink.png",
+        "bytes": 10813,
+        "sha256": "50858eaffd772a8f25656e9815cea5b9ea9844ed6c9d7093f64b8043bf54bbb7",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 608,
+          "changedBox": [
+            101,
+            65,
+            143,
+            99
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 523,
+          "changedBox": [
+            101,
+            66,
+            142,
+            99
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_wink.webp",
+        "bytes": 78142,
+        "sha256": "0d6e65ed13605a3b3bf69fd6dad39254def58ca4c51450221b5cfab73c98bb64",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: One playful wink: close only the eye on viewer LEFT tightly into a cheerful arch, keep the far viewer RIGHT eye OPEN and bright. Lively teasing open smile.",
+      "generated": "exec-6079a6d3-0efd-4d4d-90dd-d461b8228eb8.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/wink.png",
+        "bytes": 2143639,
+        "sha256": "ec3e9d01f14a0a64418564c977004b1e4d358e6296b8b57fb7d299261fd25c12",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          0.75,
+          -1.25
+        ],
+        [
+          42,
+          99,
+          2.25,
+          0
+        ],
+        [
+          63,
+          63,
+          1.5,
+          0.5
+        ],
+        [
+          88,
+          50,
+          0.75,
+          -0.25
+        ],
+        [
+          116,
+          36,
+          0.25,
+          0.75
+        ],
+        [
+          126,
+          80,
+          0.75,
+          1.25
+        ],
+        [
+          145,
+          112,
+          0.75,
+          1.25
+        ],
+        [
+          133,
+          144,
+          -0.25,
+          1
+        ],
+        [
+          161,
+          138,
+          0.25,
+          0.75
+        ],
+        [
+          190,
+          97,
+          1.25,
+          -0.25
+        ],
+        [
+          201,
+          61,
+          0.75,
+          0.75
+        ],
+        [
+          218,
+          106,
+          1,
+          0
+        ],
+        [
+          223,
+          142,
+          0,
+          1
+        ],
+        [
+          200,
+          172,
+          -0.25,
+          1.5
+        ],
+        [
+          190,
+          195,
+          0.25,
+          0.25
+        ],
+        [
+          155,
+          213,
+          0.25,
+          0.25
+        ],
+        [
+          94,
+          211,
+          -0.25,
+          0.25
+        ],
+        [
+          64,
+          188,
+          1,
+          1.5
+        ],
+        [
+          55,
+          166,
+          -0.25,
+          0.5
+        ],
+        [
+          48,
+          141,
+          3,
+          2.75
+        ],
+        [
+          34,
+          121,
+          0,
+          -1
+        ],
+        [
+          48,
+          158,
+          -1,
+          -0.25
+        ]
+      ]
+    },
+    {
+      "order": 7,
+      "id": "cheer",
+      "label": "応援",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_cheer.png",
+        "bytes": 418717,
+        "sha256": "44e013756fc13675f0e7075c10f586a5cfb7dc49d0a7cf593fcec07f12943398",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9659,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9564,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_cheer.png",
+        "bytes": 10862,
+        "sha256": "3c124f02f826c12c725dc8cf9548515be8897ddd2e7e8c5b72a37ad9f75efd55",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 623,
+          "changedBox": [
+            101,
+            65,
+            143,
+            99
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 443,
+          "changedBox": [
+            101,
+            66,
+            141,
+            99
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_cheer.webp",
+        "bytes": 78686,
+        "sha256": "0905e555cb6099ae1bdb88f7367acb99d44d5fec9e298a0c16ce8708be86079c",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Calling out encouragement to a friend, warm determined eyebrows, large sparkling OPEN eyes, a medium open confident cheering grin. Keep it kind and encouraging, not angry.",
+      "generated": "exec-86e19102-b68d-4396-8d60-db3d6a463d68.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/cheer.png",
+        "bytes": 2112633,
+        "sha256": "5f3f31f63a7b2a98f1f4a1d72f7d9245e62488a53feaa8e4a4623ca64fb2a5c9",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          -0.25,
+          0.5
+        ],
+        [
+          42,
+          99,
+          0.25,
+          -1.25
+        ],
+        [
+          63,
+          63,
+          1,
+          -2
+        ],
+        [
+          88,
+          50,
+          0,
+          -0.5
+        ],
+        [
+          116,
+          36,
+          0.5,
+          -0.25
+        ],
+        [
+          126,
+          80,
+          1,
+          0
+        ],
+        [
+          145,
+          112,
+          1.25,
+          0.25
+        ],
+        [
+          133,
+          144,
+          0.75,
+          0
+        ],
+        [
+          161,
+          138,
+          0.5,
+          -0.75
+        ],
+        [
+          190,
+          97,
+          0.25,
+          0.75
+        ],
+        [
+          201,
+          61,
+          1,
+          0
+        ],
+        [
+          218,
+          106,
+          1.5,
+          -0.75
+        ],
+        [
+          223,
+          142,
+          0.5,
+          -0.75
+        ],
+        [
+          200,
+          172,
+          0,
+          2.25
+        ],
+        [
+          190,
+          195,
+          -0.25,
+          1.25
+        ],
+        [
+          155,
+          213,
+          0.75,
+          2
+        ],
+        [
+          94,
+          211,
+          -0.25,
+          1
+        ],
+        [
+          64,
+          188,
+          0.25,
+          0.25
+        ],
+        [
+          55,
+          166,
+          0.25,
+          -1
+        ],
+        [
+          48,
+          141,
+          1.25,
+          0.5
+        ],
+        [
+          34,
+          121,
+          0.5,
+          -0.25
+        ],
+        [
+          48,
+          158,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "order": 8,
+      "id": "sparkle",
+      "label": "期待",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_sparkle.png",
+        "bytes": 417729,
+        "sha256": "927b263e1da85e065be026093835e88fab67ad66a63311c3f1ec0f6fd5924462",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9655,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9423,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_sparkle.png",
+        "bytes": 10823,
+        "sha256": "1366aeebf255d25a7a14776c4d7330b7830e419fe71333c1149892de2f06b73d",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 617,
+          "changedBox": [
+            101,
+            65,
+            143,
+            98
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 459,
+          "changedBox": [
+            101,
+            66,
+            142,
+            97
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_sparkle.webp",
+        "bytes": 78486,
+        "sha256": "5677fecab5742fccb2b65d100c709b49c5af5a7cf2faa9da1af6e87104901df9",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Fascinated anticipation. Open the eyes wide in delight, a distinct golden four-point star catchlight INSIDE EACH colored iris. Raised brows. Tiny awed o mouth. No marks outside the iris.",
+      "generated": "exec-19cc59b3-5bca-4fcd-adaa-f153d91d12b1.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/sparkle.png",
+        "bytes": 2066880,
+        "sha256": "d5030d706d647b270b7dc2885c4be788eff003cd387809d3f446420de6efef5d",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          0.25,
+          0.25
+        ],
+        [
+          42,
+          99,
+          0.5,
+          -4.25
+        ],
+        [
+          63,
+          63,
+          0.25,
+          0.25
+        ],
+        [
+          88,
+          50,
+          -0.25,
+          -0.5
+        ],
+        [
+          116,
+          36,
+          0.5,
+          -2.25
+        ],
+        [
+          126,
+          80,
+          0.75,
+          -1.25
+        ],
+        [
+          145,
+          112,
+          1.5,
+          -0.25
+        ],
+        [
+          133,
+          144,
+          0.75,
+          1.75
+        ],
+        [
+          161,
+          138,
+          1,
+          0.5
+        ],
+        [
+          190,
+          97,
+          1.5,
+          -0.75
+        ],
+        [
+          201,
+          61,
+          1.25,
+          -2.25
+        ],
+        [
+          218,
+          106,
+          2.75,
+          0.75
+        ],
+        [
+          223,
+          142,
+          1,
+          0
+        ],
+        [
+          200,
+          172,
+          -1.25,
+          4.5
+        ],
+        [
+          190,
+          195,
+          -0.5,
+          1.25
+        ],
+        [
+          155,
+          213,
+          1.75,
+          4
+        ],
+        [
+          94,
+          211,
+          0.75,
+          3.5
+        ],
+        [
+          64,
+          188,
+          1.25,
+          4.25
+        ],
+        [
+          55,
+          166,
+          0.25,
+          -0.25
+        ],
+        [
+          48,
+          141,
+          1,
+          1
+        ],
+        [
+          34,
+          121,
+          -0.25,
+          -0.5
+        ],
+        [
+          48,
+          158,
+          0.5,
+          0.25
+        ]
+      ]
+    },
+    {
+      "order": 9,
+      "id": "proud",
+      "label": "得意げ",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_proud.png",
+        "bytes": 415445,
+        "sha256": "96bf21ae70c1e620b5e28e7b4de42f9516ae95dff0f3834e6b4f7e12fa5eb642",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9661,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9512,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_proud.png",
+        "bytes": 10736,
+        "sha256": "2aa75bedba7edc62d128209a64139f36ed62357360f2e206a3c6f3002abc3e11",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 608,
+          "changedBox": [
+            101,
+            65,
+            143,
+            98
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 472,
+          "changedBox": [
+            101,
+            66,
+            142,
+            96
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_proud.webp",
+        "bytes": 78176,
+        "sha256": "997f644029c9d0ec1d97079d93df6fe090bff382398c8b92af65860627134b24",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Quietly very proud, smug satisfaction, BOTH eyes gently CLOSED in relaxed downward curves, brows tilted up, tiny self-assured asymmetrical W shaped closed smile.",
+      "generated": "exec-c25f46aa-e69a-46b1-b05a-3c42335d3841.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/proud.png",
+        "bytes": 2056412,
+        "sha256": "7123e826429a4a7272aa0e63a2c6e5e0a9a63314774e9416ab3a5c85fcc24543",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          -0.25,
+          0.75
+        ],
+        [
+          42,
+          99,
+          0.5,
+          -0.25
+        ],
+        [
+          63,
+          63,
+          0,
+          1
+        ],
+        [
+          88,
+          50,
+          0,
+          1
+        ],
+        [
+          116,
+          36,
+          0.5,
+          0.25
+        ],
+        [
+          126,
+          80,
+          0.75,
+          0.5
+        ],
+        [
+          145,
+          112,
+          0.75,
+          0.75
+        ],
+        [
+          133,
+          144,
+          1,
+          1.25
+        ],
+        [
+          161,
+          138,
+          0,
+          0.75
+        ],
+        [
+          190,
+          97,
+          1.75,
+          -2.75
+        ],
+        [
+          201,
+          61,
+          0.75,
+          2
+        ],
+        [
+          218,
+          106,
+          1.5,
+          3.25
+        ],
+        [
+          223,
+          142,
+          -0.25,
+          1.5
+        ],
+        [
+          200,
+          172,
+          -1.75,
+          2.25
+        ],
+        [
+          190,
+          195,
+          0.25,
+          -0.25
+        ],
+        [
+          155,
+          213,
+          2.75,
+          2
+        ],
+        [
+          94,
+          211,
+          -0.5,
+          1.75
+        ],
+        [
+          64,
+          188,
+          0,
+          1.5
+        ],
+        [
+          55,
+          166,
+          0.25,
+          1
+        ],
+        [
+          48,
+          141,
+          2,
+          0.75
+        ],
+        [
+          34,
+          121,
+          0,
+          -0.5
+        ],
+        [
+          48,
+          158,
+          0.25,
+          1
+        ]
+      ]
+    },
+    {
+      "order": 10,
+      "id": "surprise",
+      "label": "驚き",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_surprise.png",
+        "bytes": 416743,
+        "sha256": "f9954a9ce35b45e0a918959e6b1229c381139915bd88b853fb2aaa1948b487ea",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9660,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9562,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_surprise.png",
+        "bytes": 10801,
+        "sha256": "e7c0d5bcb015e9c518960af81d815c108a7f4be6f2b73b9389beed503ac2be70",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 609,
+          "changedBox": [
+            101,
+            65,
+            143,
+            98
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 485,
+          "changedBox": [
+            101,
+            65,
+            142,
+            97
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_surprise.webp",
+        "bytes": 78074,
+        "sha256": "d4f7fbb3a7928bd3cffc03cd44e7bc066e8e54b8f3b43ad471b4cb6dafc851e8",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Surprised: lifted eyebrows, wide round eyes with smaller colored irises and white visible around them. An extremely small perfectly round o mouth like a little dot. Not panic.",
+      "generated": "exec-00abf53e-92c8-49b4-871f-5854e6b46c10.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/surprise.png",
+        "bytes": 2054262,
+        "sha256": "66015017c1dd3e2d253451b0f80ee6873610a734ca4543898eb39b70efffc6fb",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          0,
+          0.25
+        ],
+        [
+          42,
+          99,
+          0.25,
+          -2.25
+        ],
+        [
+          63,
+          63,
+          0.25,
+          0
+        ],
+        [
+          88,
+          50,
+          1.25,
+          -3
+        ],
+        [
+          116,
+          36,
+          0,
+          1.5
+        ],
+        [
+          126,
+          80,
+          1,
+          1.25
+        ],
+        [
+          145,
+          112,
+          0.75,
+          1
+        ],
+        [
+          133,
+          144,
+          0.25,
+          1.25
+        ],
+        [
+          161,
+          138,
+          1.5,
+          -0.25
+        ],
+        [
+          190,
+          97,
+          0.75,
+          0.25
+        ],
+        [
+          201,
+          61,
+          1,
+          1
+        ],
+        [
+          218,
+          106,
+          1.5,
+          2
+        ],
+        [
+          223,
+          142,
+          0.75,
+          -1
+        ],
+        [
+          200,
+          172,
+          -0.25,
+          2.25
+        ],
+        [
+          190,
+          195,
+          0.25,
+          1.75
+        ],
+        [
+          155,
+          213,
+          0.75,
+          3
+        ],
+        [
+          94,
+          211,
+          0.5,
+          2.25
+        ],
+        [
+          64,
+          188,
+          0.75,
+          1.25
+        ],
+        [
+          55,
+          166,
+          0.25,
+          0
+        ],
+        [
+          48,
+          141,
+          1,
+          0
+        ],
+        [
+          34,
+          121,
+          -0.25,
+          -0.5
+        ],
+        [
+          48,
+          158,
+          -0.25,
+          -0.25
+        ]
+      ]
+    },
+    {
+      "order": 11,
+      "id": "panic",
+      "label": "大慌て",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_panic.png",
+        "bytes": 417410,
+        "sha256": "bfe342a44929ad2882a8ad03d5cab1b2e99e8d4d6b9ecf37f5ed9c89ca04961e",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9661,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9610,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_panic.png",
+        "bytes": 10846,
+        "sha256": "1f8ef76d05112845c5728307f09a91c9ad8db46b7b9aec788cb30275191acb3b",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 683,
+          "changedBox": [
+            101,
+            65,
+            143,
+            99
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 559,
+          "changedBox": [
+            101,
+            65,
+            142,
+            99
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_panic.webp",
+        "bytes": 78450,
+        "sha256": "c13e9f6e7e9cc2adcbbb957edac20d0fd8defdd9392f91bbd72ecc4fc2580446",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Comic flustered panic, tiny colored pupils inside round wide white eyes, high worried brows, medium wide open zigzag panicking mouth and ONE little sweat bead on cheek. No marks outside face.",
+      "generated": "exec-782b2fa8-df85-4044-86c5-a467d2e03851.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/panic.png",
+        "bytes": 2089667,
+        "sha256": "96003d9fbb42963df27343c95d44e61bcb3d27c2bc4d866ff36e1a419f661525",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          0,
+          1.25
+        ],
+        [
+          42,
+          99,
+          0.25,
+          1.5
+        ],
+        [
+          63,
+          63,
+          0.75,
+          -0.25
+        ],
+        [
+          88,
+          50,
+          1.25,
+          0.25
+        ],
+        [
+          116,
+          36,
+          0.5,
+          0.25
+        ],
+        [
+          126,
+          80,
+          2,
+          2.75
+        ],
+        [
+          145,
+          112,
+          1,
+          0.25
+        ],
+        [
+          133,
+          144,
+          0.25,
+          1
+        ],
+        [
+          161,
+          138,
+          2,
+          -1
+        ],
+        [
+          190,
+          97,
+          0,
+          1.25
+        ],
+        [
+          201,
+          61,
+          1,
+          2
+        ],
+        [
+          218,
+          106,
+          2,
+          -1.5
+        ],
+        [
+          223,
+          142,
+          1.25,
+          0.25
+        ],
+        [
+          200,
+          172,
+          0.25,
+          1.25
+        ],
+        [
+          190,
+          195,
+          -0.25,
+          1.75
+        ],
+        [
+          155,
+          213,
+          -0.5,
+          1.75
+        ],
+        [
+          94,
+          211,
+          -0.25,
+          1.25
+        ],
+        [
+          64,
+          188,
+          1.5,
+          1.5
+        ],
+        [
+          55,
+          166,
+          0.25,
+          -1.25
+        ],
+        [
+          48,
+          141,
+          1,
+          0.25
+        ],
+        [
+          34,
+          121,
+          0.25,
+          -0.5
+        ],
+        [
+          48,
+          158,
+          0.5,
+          -0.75
+        ]
+      ]
+    },
+    {
+      "order": 12,
+      "id": "trouble",
+      "label": "困り顔",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_trouble.png",
+        "bytes": 417449,
+        "sha256": "0cc473aa728070e2a6856a09b32060025dd047046255e04075298612851683cb",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9668,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9475,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_trouble.png",
+        "bytes": 10828,
+        "sha256": "bc0e4ff720b76b40502eb725b8b6979d61edf764dacb2cb8d43c2b4f6c17c303",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 560,
+          "changedBox": [
+            101,
+            65,
+            143,
+            98
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 430,
+          "changedBox": [
+            101,
+            66,
+            141,
+            97
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_trouble.webp",
+        "bytes": 78320,
+        "sha256": "e95f1bd2c1a7b9d48876a89fda4d6e21ee7f2bdea4fa88dcdb10f65a9eb1beab",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Anxiously troubled and apologetic. Raised inner eyebrows, soft open worried eyes and slightly wobbly closed downturned mouth, one tiny translucent sweat drop on one cheek.",
+      "generated": "exec-50e5ee65-dc31-49ca-81c7-d8f547ac2699.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/trouble.png",
+        "bytes": 2057753,
+        "sha256": "b97469154b711b933bf5d4d010f7a891273292664c5d82e3f994d21c46761cd6",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          0,
+          0.75
+        ],
+        [
+          42,
+          99,
+          0,
+          0.75
+        ],
+        [
+          63,
+          63,
+          0.25,
+          0.75
+        ],
+        [
+          88,
+          50,
+          0.25,
+          1.5
+        ],
+        [
+          116,
+          36,
+          0.5,
+          0.25
+        ],
+        [
+          126,
+          80,
+          1,
+          1
+        ],
+        [
+          145,
+          112,
+          0.75,
+          -0.25
+        ],
+        [
+          133,
+          144,
+          -0.5,
+          1.25
+        ],
+        [
+          161,
+          138,
+          0.5,
+          0.25
+        ],
+        [
+          190,
+          97,
+          2.25,
+          0.5
+        ],
+        [
+          201,
+          61,
+          0.5,
+          0.75
+        ],
+        [
+          218,
+          106,
+          1.25,
+          0.75
+        ],
+        [
+          223,
+          142,
+          0,
+          -0.5
+        ],
+        [
+          200,
+          172,
+          -1.25,
+          2.75
+        ],
+        [
+          190,
+          195,
+          -0.25,
+          -0.75
+        ],
+        [
+          155,
+          213,
+          -1.5,
+          2
+        ],
+        [
+          94,
+          211,
+          -0.25,
+          0.75
+        ],
+        [
+          64,
+          188,
+          1,
+          0.25
+        ],
+        [
+          55,
+          166,
+          0.5,
+          0.25
+        ],
+        [
+          48,
+          141,
+          1,
+          0.5
+        ],
+        [
+          34,
+          121,
+          0.25,
+          -0.25
+        ],
+        [
+          48,
+          158,
+          0.25,
+          0.25
+        ]
+      ]
+    },
+    {
+      "order": 13,
+      "id": "thinking",
+      "label": "考え中",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_thinking.png",
+        "bytes": 416760,
+        "sha256": "f5ed81bd66e0aa880862cff31a58d16c78ba028ef856a4dd23b696dd290bb40c",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9655,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9190,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_thinking.png",
+        "bytes": 10787,
+        "sha256": "9fbd90056cefe3b51feaf8c13323b1f20f5a1effa96afcce969ad4fa3f691b6d",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 606,
+          "changedBox": [
+            101,
+            65,
+            143,
+            98
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 470,
+          "changedBox": [
+            101,
+            65,
+            142,
+            96
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_thinking.webp",
+        "bytes": 78172,
+        "sha256": "caf67f58dabc11ff365394221a4e2677216a1ff7fd6ca593ecf7ed129c56f060",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Pensive, thinking hard. Eyes glance up to the viewer's RIGHT, one eyebrow slightly raised, one slightly lowered. Small pursed lips shifted to one side. No props or hand.",
+      "generated": "exec-65d232cf-d2fe-431a-842f-b8381b6ff6de.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/thinking.png",
+        "bytes": 2153953,
+        "sha256": "43ff945e5a82468743c4bfbc7a0eac55c356ad4463f38ebd7db24aaabaaa5212",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          0,
+          1.5
+        ],
+        [
+          42,
+          99,
+          0.5,
+          1
+        ],
+        [
+          63,
+          63,
+          0.75,
+          0.25
+        ],
+        [
+          88,
+          50,
+          0.25,
+          0.25
+        ],
+        [
+          116,
+          36,
+          0.5,
+          -0.75
+        ],
+        [
+          126,
+          80,
+          1.75,
+          2.25
+        ],
+        [
+          145,
+          112,
+          1,
+          0.25
+        ],
+        [
+          133,
+          144,
+          2,
+          1
+        ],
+        [
+          161,
+          138,
+          2,
+          -2.5
+        ],
+        [
+          190,
+          97,
+          0.75,
+          -1.25
+        ],
+        [
+          201,
+          61,
+          1,
+          1.25
+        ],
+        [
+          218,
+          106,
+          1.25,
+          -2.25
+        ],
+        [
+          223,
+          142,
+          -1.25,
+          1.5
+        ],
+        [
+          200,
+          172,
+          -1.75,
+          3.5
+        ],
+        [
+          190,
+          195,
+          -1,
+          -0.5
+        ],
+        [
+          155,
+          213,
+          -0.75,
+          1
+        ],
+        [
+          94,
+          211,
+          0.25,
+          0
+        ],
+        [
+          64,
+          188,
+          1,
+          0
+        ],
+        [
+          55,
+          166,
+          -0.25,
+          -2
+        ],
+        [
+          48,
+          141,
+          1,
+          0.5
+        ],
+        [
+          34,
+          121,
+          0,
+          -0.25
+        ],
+        [
+          48,
+          158,
+          -0.25,
+          -1.5
+        ]
+      ]
+    },
+    {
+      "order": 14,
+      "id": "serious",
+      "label": "真剣",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_serious.png",
+        "bytes": 417101,
+        "sha256": "92db17118c7400f58fb39200ec703565a99165fee717317cf07741cf78a926ef",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9645,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9522,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_serious.png",
+        "bytes": 10806,
+        "sha256": "93a8151f6a991149cd7392ba18fe273592b47ba8ae56a2638d2ca6a0cc22e1d2",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 558,
+          "changedBox": [
+            101,
+            65,
+            143,
+            98
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 419,
+          "changedBox": [
+            102,
+            66,
+            142,
+            97
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_serious.webp",
+        "bytes": 78072,
+        "sha256": "2658110b2e490788cad6a8582ed509759083d148c6c09bdba15845a661ad8d8a",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Deeply focused and serious, both eyes narrowed just a little and intensely looking to the right, inner brows slanted slightly down and lips pressed firmly together into a thin stern line. No yelling.",
+      "generated": "exec-dbfb6b25-b660-4b9e-9e24-d337c873d03a.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/serious.png",
+        "bytes": 2114635,
+        "sha256": "9f9b9838bb0ffb932b336b5f1ce960c79df8f433bbdd1e1ca2cd3a41771595d2",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          0.25,
+          0.5
+        ],
+        [
+          42,
+          99,
+          0.5,
+          -0.75
+        ],
+        [
+          63,
+          63,
+          0,
+          0
+        ],
+        [
+          88,
+          50,
+          0,
+          1
+        ],
+        [
+          116,
+          36,
+          0,
+          2
+        ],
+        [
+          126,
+          80,
+          0.25,
+          -0.25
+        ],
+        [
+          145,
+          112,
+          0,
+          0
+        ],
+        [
+          133,
+          144,
+          -0.25,
+          0.75
+        ],
+        [
+          161,
+          138,
+          -1,
+          -0.75
+        ],
+        [
+          190,
+          97,
+          0.5,
+          0.75
+        ],
+        [
+          201,
+          61,
+          0.5,
+          2.75
+        ],
+        [
+          218,
+          106,
+          0.25,
+          0.5
+        ],
+        [
+          223,
+          142,
+          -0.5,
+          1.75
+        ],
+        [
+          200,
+          172,
+          0,
+          0.5
+        ],
+        [
+          190,
+          195,
+          -0.25,
+          -0.75
+        ],
+        [
+          155,
+          213,
+          0.25,
+          1.25
+        ],
+        [
+          94,
+          211,
+          -0.25,
+          0.75
+        ],
+        [
+          64,
+          188,
+          1.5,
+          1.5
+        ],
+        [
+          55,
+          166,
+          0.75,
+          0
+        ],
+        [
+          48,
+          141,
+          1,
+          0.25
+        ],
+        [
+          34,
+          121,
+          1,
+          -0.25
+        ],
+        [
+          48,
+          158,
+          1,
+          0.5
+        ]
+      ]
+    },
+    {
+      "order": 15,
+      "id": "fedup",
+      "label": "呆れ",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_fedup.png",
+        "bytes": 416020,
+        "sha256": "2334dcb052bfc3a5c0b8578ef8a1a3ae7181d0be813ef85bc520d1c344846fea",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9656,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9153,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_fedup.png",
+        "bytes": 10798,
+        "sha256": "c749fe1ccc1523264775b88d3ec528e051ca55b22f5732b59ffa0b280905e3e7",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 597,
+          "changedBox": [
+            101,
+            65,
+            143,
+            98
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 486,
+          "changedBox": [
+            101,
+            65,
+            142,
+            98
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_fedup.webp",
+        "bytes": 78194,
+        "sha256": "e1613ace1b848f434e77c98f9c7dcddc4986ca35080bafd9a6efcecb080d5bbc",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Deadpan \"really...?\" exasperated. Both eyes equally partly open, eyelids flat and nearly horizontal in perspective, small narrow open sighing mouth, bored straight eyebrows.",
+      "generated": "exec-4abec592-0595-4bf1-b50b-0795f10d12fb.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/fedup.png",
+        "bytes": 2022074,
+        "sha256": "db1a9561ca764de442bfea2595af9b0e2765e28f6280e3126e51f4bcc1890590",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          1,
+          0.25
+        ],
+        [
+          42,
+          99,
+          1,
+          -1.5
+        ],
+        [
+          63,
+          63,
+          1,
+          0
+        ],
+        [
+          88,
+          50,
+          0.75,
+          -0.25
+        ],
+        [
+          116,
+          36,
+          0.25,
+          0.75
+        ],
+        [
+          126,
+          80,
+          0.25,
+          -0.25
+        ],
+        [
+          145,
+          112,
+          1.25,
+          1
+        ],
+        [
+          133,
+          144,
+          0.5,
+          1.5
+        ],
+        [
+          161,
+          138,
+          0,
+          -0.25
+        ],
+        [
+          190,
+          97,
+          1.25,
+          0.5
+        ],
+        [
+          201,
+          61,
+          0.25,
+          1.75
+        ],
+        [
+          218,
+          106,
+          2.25,
+          0.25
+        ],
+        [
+          223,
+          142,
+          0,
+          3.75
+        ],
+        [
+          200,
+          172,
+          0.75,
+          2
+        ],
+        [
+          190,
+          195,
+          0.5,
+          0.25
+        ],
+        [
+          155,
+          213,
+          1,
+          2
+        ],
+        [
+          94,
+          211,
+          -0.25,
+          1.5
+        ],
+        [
+          64,
+          188,
+          0.25,
+          1
+        ],
+        [
+          55,
+          166,
+          -0.5,
+          -0.25
+        ],
+        [
+          48,
+          141,
+          0.75,
+          1.25
+        ],
+        [
+          34,
+          121,
+          0,
+          -0.5
+        ],
+        [
+          48,
+          158,
+          -0.25,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 16,
+      "id": "angry",
+      "label": "怒り",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_angry.png",
+        "bytes": 417958,
+        "sha256": "6ebc8897a98c08c80fcdadee5eb81d2ece820c1359caea6801965e3f58a068e7",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9675,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9464,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_angry.png",
+        "bytes": 10842,
+        "sha256": "832fffecbe2f994eaa3e89cdc6ff26bd1fbcd16d276007ec3110a0ef135f46bd",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 569,
+          "changedBox": [
+            101,
+            65,
+            143,
+            99
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 480,
+          "changedBox": [
+            101,
+            67,
+            142,
+            99
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_angry.webp",
+        "bytes": 78516,
+        "sha256": "01101f9e249479f8367d2cb58088936a934225387da162b7cf0dc2460744b217",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Angry protest. Brows drawn down towards the center, eyes intent with irises visible. Medium open frustrated shouting mouth, slightly downturned. No scary teeth, no wrinkles, still cute.",
+      "generated": "exec-96f54643-24bf-494c-b4a4-e4496b90f59b.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/angry.png",
+        "bytes": 2128587,
+        "sha256": "6b0fc215c74411c368e7feb64ee365f39eabbae8532868905c115b8800de0533",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          0,
+          1.75
+        ],
+        [
+          42,
+          99,
+          0.5,
+          -0.75
+        ],
+        [
+          63,
+          63,
+          0,
+          1.25
+        ],
+        [
+          88,
+          50,
+          0.5,
+          -0.25
+        ],
+        [
+          116,
+          36,
+          0,
+          1.25
+        ],
+        [
+          126,
+          80,
+          0.75,
+          0.25
+        ],
+        [
+          145,
+          112,
+          1.25,
+          0.5
+        ],
+        [
+          133,
+          144,
+          0.5,
+          2.25
+        ],
+        [
+          161,
+          138,
+          0.25,
+          1
+        ],
+        [
+          190,
+          97,
+          0.75,
+          0
+        ],
+        [
+          201,
+          61,
+          0.5,
+          1.75
+        ],
+        [
+          218,
+          106,
+          0,
+          -1.75
+        ],
+        [
+          223,
+          142,
+          -0.5,
+          0.5
+        ],
+        [
+          200,
+          172,
+          0,
+          1.25
+        ],
+        [
+          190,
+          195,
+          0.25,
+          0.75
+        ],
+        [
+          155,
+          213,
+          0.25,
+          2
+        ],
+        [
+          94,
+          211,
+          -0.25,
+          1.25
+        ],
+        [
+          64,
+          188,
+          1.25,
+          2.25
+        ],
+        [
+          55,
+          166,
+          0.75,
+          1
+        ],
+        [
+          48,
+          141,
+          1,
+          0.75
+        ],
+        [
+          34,
+          121,
+          0,
+          -0.25
+        ],
+        [
+          48,
+          158,
+          -0.25,
+          -0.5
+        ]
+      ]
+    },
+    {
+      "order": 17,
+      "id": "pout",
+      "label": "ふくれっ面",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_pout.png",
+        "bytes": 417734,
+        "sha256": "a1b67b44fffa142c68759d270470b571f09f9929d3833da562059a90a05d76fd",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9667,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9602,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_pout.png",
+        "bytes": 10813,
+        "sha256": "5b683d75ab12efef8e23d4b8b739dd838139ea6f40eb1c38f3a82facd6ddb1f8",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 604,
+          "changedBox": [
+            101,
+            65,
+            143,
+            98
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 491,
+          "changedBox": [
+            101,
+            67,
+            142,
+            96
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_pout.webp",
+        "bytes": 78294,
+        "sha256": "bd1db31e6548acfba20ae59fd9791c4832fa03a5a6467e2712a98a6d5c33e025",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Sulking and puffing cheeks: eyes open looking a little away, slightly lowered brows, soft round patches of pink blush, tiny tightly pursed up-pointing pout. No cheek wrinkles.",
+      "generated": "exec-6e7241f3-e140-4bfa-bb97-53767e4fdb4d.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/pout.png",
+        "bytes": 2091204,
+        "sha256": "4302c4041f09ebc392659a046896df2bbc78b627690a7cf9676a4d4a6370bb03",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          0,
+          1
+        ],
+        [
+          42,
+          99,
+          0.75,
+          -0.75
+        ],
+        [
+          63,
+          63,
+          0,
+          1.25
+        ],
+        [
+          88,
+          50,
+          0.5,
+          0.75
+        ],
+        [
+          116,
+          36,
+          0.5,
+          1.25
+        ],
+        [
+          126,
+          80,
+          0.75,
+          0.75
+        ],
+        [
+          145,
+          112,
+          0.75,
+          0.25
+        ],
+        [
+          133,
+          144,
+          0.75,
+          0.25
+        ],
+        [
+          161,
+          138,
+          0.75,
+          -1.75
+        ],
+        [
+          190,
+          97,
+          0.75,
+          0.75
+        ],
+        [
+          201,
+          61,
+          0.75,
+          0.75
+        ],
+        [
+          218,
+          106,
+          1.5,
+          -3.25
+        ],
+        [
+          223,
+          142,
+          0.25,
+          1.25
+        ],
+        [
+          200,
+          172,
+          1,
+          0.75
+        ],
+        [
+          190,
+          195,
+          1.25,
+          3.25
+        ],
+        [
+          155,
+          213,
+          0.25,
+          1.75
+        ],
+        [
+          94,
+          211,
+          0.25,
+          1
+        ],
+        [
+          64,
+          188,
+          1,
+          1.25
+        ],
+        [
+          55,
+          166,
+          1,
+          -0.75
+        ],
+        [
+          48,
+          141,
+          1.75,
+          0.5
+        ],
+        [
+          34,
+          121,
+          1,
+          -0.5
+        ],
+        [
+          48,
+          158,
+          1.5,
+          0.25
+        ]
+      ]
+    },
+    {
+      "order": 18,
+      "id": "squeeze",
+      "label": "しょんぼり",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_squeeze.png",
+        "bytes": 415211,
+        "sha256": "29ccbbfc6e51644c1c95fac8998de278b78e9ea30c97e1e840a55823f97f9ca7",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9660,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9470,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_squeeze.png",
+        "bytes": 10748,
+        "sha256": "ffbe8677ef50156afbdbabf7e5b8f245c030844f861a87c241b41abb8b02a68e",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 609,
+          "changedBox": [
+            101,
+            65,
+            143,
+            98
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 503,
+          "changedBox": [
+            101,
+            66,
+            142,
+            97
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_squeeze.webp",
+        "bytes": 77838,
+        "sha256": "528278e89f8c7fc61f3a2d3029b42bbb82cd309fe6448819c8c27e1e7502b4de",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Disappointed wince. Both eyes tightly shut drawn as LONG dark horizontal chevrons like ＞＜ whose pointy inner tips almost meet near the bridge of nose. Sad raised inner brows and a tiny trembling downturned squiggle mouth. No irises.",
+      "generated": "exec-87b58fbd-3cd2-4580-adb2-ba5eb72a27a3.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/squeeze.png",
+        "bytes": 2048550,
+        "sha256": "91ff9db19dd72555adef71b8935be0d368b310d3943fc66982c9e264db0da1fd",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          0.5,
+          1.25
+        ],
+        [
+          42,
+          99,
+          1.5,
+          0.75
+        ],
+        [
+          63,
+          63,
+          0,
+          0.25
+        ],
+        [
+          88,
+          50,
+          0,
+          1
+        ],
+        [
+          116,
+          36,
+          0,
+          2
+        ],
+        [
+          126,
+          80,
+          1,
+          2.5
+        ],
+        [
+          145,
+          112,
+          1.25,
+          1.5
+        ],
+        [
+          133,
+          144,
+          1.75,
+          3.5
+        ],
+        [
+          161,
+          138,
+          0.75,
+          -1
+        ],
+        [
+          190,
+          97,
+          0.5,
+          1.5
+        ],
+        [
+          201,
+          61,
+          0.5,
+          -1.25
+        ],
+        [
+          218,
+          106,
+          2,
+          3.5
+        ],
+        [
+          223,
+          142,
+          1,
+          2.5
+        ],
+        [
+          200,
+          172,
+          -0.75,
+          3.25
+        ],
+        [
+          190,
+          195,
+          -0.5,
+          1
+        ],
+        [
+          155,
+          213,
+          1.25,
+          1.25
+        ],
+        [
+          94,
+          211,
+          0.5,
+          2
+        ],
+        [
+          64,
+          188,
+          1.5,
+          2.75
+        ],
+        [
+          55,
+          166,
+          1,
+          0.25
+        ],
+        [
+          48,
+          141,
+          2.75,
+          1.5
+        ],
+        [
+          34,
+          121,
+          1,
+          -0.25
+        ],
+        [
+          48,
+          158,
+          0.75,
+          -0.25
+        ]
+      ]
+    },
+    {
+      "order": 19,
+      "id": "blush",
+      "label": "照れ",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_blush.png",
+        "bytes": 418850,
+        "sha256": "7328fe74d8ee51d145724062593b40387992ce83db658f1d37806b9c20178a6a",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9657,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9674,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_blush.png",
+        "bytes": 10828,
+        "sha256": "171f363592563554ca6e3374e00ce754c739a44218baf13dd4ac53b8ea42a06e",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 746,
+          "changedBox": [
+            101,
+            65,
+            143,
+            98
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 701,
+          "changedBox": [
+            102,
+            67,
+            142,
+            97
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_blush.webp",
+        "bytes": 78450,
+        "sha256": "ddb296965cc1f29b476afab1ce880debb9860cff8c94109d603edda3a5a2f92e",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Flustered and shy. Eyes glance away, a strong unmistakable rosy blush across both cheeks and bridge of the nose with short diagonal hatch lines, nervous embarrassed tiny smile.",
+      "generated": "exec-4d9957e4-b3ed-4504-9592-e41963308d14.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/blush.png",
+        "bytes": 2093799,
+        "sha256": "20081bffeb91732ead4c8ba23aad9d67a7a5278fefb609c384a22351380e8227",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          0.25,
+          0.5
+        ],
+        [
+          42,
+          99,
+          0.75,
+          4
+        ],
+        [
+          63,
+          63,
+          0.75,
+          0.25
+        ],
+        [
+          88,
+          50,
+          0,
+          0.75
+        ],
+        [
+          116,
+          36,
+          0.5,
+          0.75
+        ],
+        [
+          126,
+          80,
+          1.25,
+          -0.25
+        ],
+        [
+          145,
+          112,
+          1.25,
+          1.5
+        ],
+        [
+          133,
+          144,
+          -0.25,
+          3.75
+        ],
+        [
+          161,
+          138,
+          1.5,
+          0.5
+        ],
+        [
+          190,
+          97,
+          3,
+          -0.25
+        ],
+        [
+          201,
+          61,
+          1,
+          2.5
+        ],
+        [
+          218,
+          106,
+          2,
+          0.25
+        ],
+        [
+          223,
+          142,
+          1,
+          1.25
+        ],
+        [
+          200,
+          172,
+          -0.25,
+          1.25
+        ],
+        [
+          190,
+          195,
+          -1,
+          -1.5
+        ],
+        [
+          155,
+          213,
+          -0.5,
+          1.25
+        ],
+        [
+          94,
+          211,
+          0.25,
+          -0.25
+        ],
+        [
+          64,
+          188,
+          1,
+          0.25
+        ],
+        [
+          55,
+          166,
+          -0.25,
+          -3.25
+        ],
+        [
+          48,
+          141,
+          2,
+          -0.5
+        ],
+        [
+          34,
+          121,
+          0.25,
+          -0.5
+        ],
+        [
+          48,
+          158,
+          -0.25,
+          -2.75
+        ]
+      ]
+    },
+    {
+      "order": 20,
+      "id": "sad",
+      "label": "悲しみ",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_sad.png",
+        "bytes": 416611,
+        "sha256": "9c4ae01e061035745bfa3c5cb3949606127bfe982b23695730e42e25c88d5118",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9658,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9521,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_sad.png",
+        "bytes": 10776,
+        "sha256": "1ee3483947a76a3190824f3378ceadcb7d7be83337295b8f5594c773a623ae94",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 565,
+          "changedBox": [
+            101,
+            65,
+            143,
+            98
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 470,
+          "changedBox": [
+            101,
+            66,
+            141,
+            97
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_sad.webp",
+        "bytes": 78006,
+        "sha256": "1cc3c9d2f5eb997575f1c2824fa049cb0fbb5fe342be4fcf70c75a753d48f50a",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Quiet sadness: eyes downcast, brows lifted near the bridge and eyelids drooping, less light in eyes. Small downturned closed lip, holding back grief. No tears yet.",
+      "generated": "exec-5b0a612a-1683-4117-8553-84a1c3f93e64.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/sad.png",
+        "bytes": 2059056,
+        "sha256": "b600b3ca117b24f338d7541f3fe8fc7045c4bfd61cf59f56bdf33dee3e47a619",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          0.25,
+          1.25
+        ],
+        [
+          42,
+          99,
+          1,
+          -0.25
+        ],
+        [
+          63,
+          63,
+          0.75,
+          0.25
+        ],
+        [
+          88,
+          50,
+          0.25,
+          1.25
+        ],
+        [
+          116,
+          36,
+          -0.25,
+          3.25
+        ],
+        [
+          126,
+          80,
+          1,
+          1.25
+        ],
+        [
+          145,
+          112,
+          1,
+          3.25
+        ],
+        [
+          133,
+          144,
+          0.5,
+          2.5
+        ],
+        [
+          161,
+          138,
+          2,
+          1.5
+        ],
+        [
+          190,
+          97,
+          1.25,
+          2.25
+        ],
+        [
+          201,
+          61,
+          1,
+          2
+        ],
+        [
+          218,
+          106,
+          1,
+          3.5
+        ],
+        [
+          223,
+          142,
+          1,
+          2.25
+        ],
+        [
+          200,
+          172,
+          0,
+          2.25
+        ],
+        [
+          190,
+          195,
+          0.75,
+          -1.5
+        ],
+        [
+          155,
+          213,
+          0.5,
+          2.25
+        ],
+        [
+          94,
+          211,
+          -0.5,
+          0.75
+        ],
+        [
+          64,
+          188,
+          1.25,
+          1.5
+        ],
+        [
+          55,
+          166,
+          1.5,
+          1.75
+        ],
+        [
+          48,
+          141,
+          2,
+          2
+        ],
+        [
+          34,
+          121,
+          0.75,
+          0.25
+        ],
+        [
+          48,
+          158,
+          1.75,
+          1.75
+        ]
+      ]
+    },
+    {
+      "order": 21,
+      "id": "crying",
+      "label": "泣き顔",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_crying.png",
+        "bytes": 418575,
+        "sha256": "fa089c5e061d83dece8e9c56d6021f93d6fe0548b86f305b9a0dd00cb150540a",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9673,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9665,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_crying.png",
+        "bytes": 10838,
+        "sha256": "b097e72fcd980a5d0aa905af027ae9074e560225bfd812fbc9b0dd6ae8014026",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 621,
+          "changedBox": [
+            101,
+            65,
+            143,
+            98
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 479,
+          "changedBox": [
+            102,
+            66,
+            141,
+            98
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_crying.webp",
+        "bytes": 78440,
+        "sha256": "61e50a9a003057d107701d47971125237b61ba92d4a892608fffc70c1ad15f9e",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Quietly crying, vulnerable. Large sad OPEN eyes brimming with clearly visible pale blue-white tears pooled on lower eyelids. A small tear falling down a cheek. Sad inner brows and a small tightly CLOSED trembling mouth. No wailing.",
+      "generated": "exec-09ca6e4e-e7a5-4447-a1ca-34660a60f893.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/crying.png",
+        "bytes": 2080522,
+        "sha256": "0c1bf31c1e8de8e98d574473c2df922d93ee99a8b6733d408eb5bfff17c711a9",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          0,
+          0.5
+        ],
+        [
+          42,
+          99,
+          0.25,
+          0.25
+        ],
+        [
+          63,
+          63,
+          1,
+          0.75
+        ],
+        [
+          88,
+          50,
+          0.25,
+          2.25
+        ],
+        [
+          116,
+          36,
+          0.25,
+          0.25
+        ],
+        [
+          126,
+          80,
+          0.75,
+          -1.25
+        ],
+        [
+          145,
+          112,
+          1.75,
+          -2.75
+        ],
+        [
+          133,
+          144,
+          0,
+          0.25
+        ],
+        [
+          161,
+          138,
+          -0.25,
+          0.5
+        ],
+        [
+          190,
+          97,
+          0,
+          0.5
+        ],
+        [
+          201,
+          61,
+          0.5,
+          -0.25
+        ],
+        [
+          218,
+          106,
+          0.75,
+          -0.75
+        ],
+        [
+          223,
+          142,
+          -0.5,
+          0.75
+        ],
+        [
+          200,
+          172,
+          -1,
+          2
+        ],
+        [
+          190,
+          195,
+          -1,
+          0.25
+        ],
+        [
+          155,
+          213,
+          2.25,
+          0
+        ],
+        [
+          94,
+          211,
+          0.25,
+          0.5
+        ],
+        [
+          64,
+          188,
+          0.25,
+          0
+        ],
+        [
+          55,
+          166,
+          -0.5,
+          -2.5
+        ],
+        [
+          48,
+          141,
+          1,
+          -0.25
+        ],
+        [
+          34,
+          121,
+          0.5,
+          -0.75
+        ],
+        [
+          48,
+          158,
+          -0.75,
+          -2.75
+        ]
+      ]
+    },
+    {
+      "order": 22,
+      "id": "sleepy",
+      "label": "眠そう",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_sleepy.png",
+        "bytes": 416803,
+        "sha256": "85c622b5307ec1ea4033b222723d5ea9d19c94b479f772a28e2b4dd11bfb83d8",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9660,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9369,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_sleepy.png",
+        "bytes": 10794,
+        "sha256": "80f58585dedfd7e671d827c71a386779d9522145502f8ffcbaebd0ce2fa3f296",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 573,
+          "changedBox": [
+            101,
+            65,
+            143,
+            98
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 437,
+          "changedBox": [
+            101,
+            66,
+            142,
+            98
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_sleepy.webp",
+        "bytes": 78110,
+        "sha256": "4a8fcfee62606fc8c9d06bbeb9ca73610b825cea19a3d1ace0ce571e42cf268b",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Sleepy but awake. Eyes still 70 percent open, visible colored irises with relaxed heavy lids. Gentle brows, slightly open mouth in a small round yawn.",
+      "generated": "exec-a490ef4a-3d5c-46e6-b5a4-6bde28c77956.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/sleepy.png",
+        "bytes": 2038501,
+        "sha256": "67366ba76e7d4b169e27787b2cca69da2aa305288e4565db04bbea20886a78bd",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          0,
+          1.75
+        ],
+        [
+          42,
+          99,
+          0,
+          4.25
+        ],
+        [
+          63,
+          63,
+          -0.25,
+          0.5
+        ],
+        [
+          88,
+          50,
+          0,
+          0.75
+        ],
+        [
+          116,
+          36,
+          0.25,
+          0.25
+        ],
+        [
+          126,
+          80,
+          0.25,
+          0.75
+        ],
+        [
+          145,
+          112,
+          0.5,
+          0.5
+        ],
+        [
+          133,
+          144,
+          0.25,
+          0.5
+        ],
+        [
+          161,
+          138,
+          0.75,
+          0.5
+        ],
+        [
+          190,
+          97,
+          0.25,
+          0.5
+        ],
+        [
+          201,
+          61,
+          0.75,
+          0.75
+        ],
+        [
+          218,
+          106,
+          0.5,
+          -1.25
+        ],
+        [
+          223,
+          142,
+          -0.25,
+          1.75
+        ],
+        [
+          200,
+          172,
+          -0.25,
+          1.75
+        ],
+        [
+          190,
+          195,
+          -0.25,
+          -0.5
+        ],
+        [
+          155,
+          213,
+          -0.5,
+          2.25
+        ],
+        [
+          94,
+          211,
+          -0.5,
+          1.25
+        ],
+        [
+          64,
+          188,
+          0.25,
+          1.25
+        ],
+        [
+          55,
+          166,
+          0.75,
+          1.25
+        ],
+        [
+          48,
+          141,
+          0.75,
+          0.75
+        ],
+        [
+          34,
+          121,
+          0,
+          -0.5
+        ],
+        [
+          48,
+          158,
+          0.5,
+          0.75
+        ]
+      ]
+    },
+    {
+      "order": 23,
+      "id": "calm",
+      "label": "穏やかな閉眼",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_calm.png",
+        "bytes": 415099,
+        "sha256": "dbd9bfa910d1da6c8cff7eb42ff6aa13a7ef0649a0873081e793a1a05d3ff140",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9663,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9493,
+          "changedBox": [
+            303,
+            197,
+            430,
+            299
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_calm.png",
+        "bytes": 10722,
+        "sha256": "9f9c99d07eab7e00665af0187bb1664fe47edd3e6b2765666d5af591c3eb2ca6",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 590,
+          "changedBox": [
+            101,
+            65,
+            143,
+            98
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 490,
+          "changedBox": [
+            101,
+            65,
+            142,
+            97
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_calm.webp",
+        "bytes": 78188,
+        "sha256": "1902805c54d29a3c84622e331aec7a83cfc7ac893939faf671edaac94f0a6e9d",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: Serene peaceful eyes fully CLOSED as gentle relaxed downward arcs with no irises visible. Level brows and a tiny straight relaxed closed mouth as in a quiet breath. No blush.",
+      "generated": "exec-27f8cd96-4e76-48b5-b37d-04182c42daa6.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/calm.png",
+        "bytes": 2076572,
+        "sha256": "448e66caf5c8a49ee4e66bc2e09be3038c7d765d722321fe4f198a59bdf4ceec",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          -0.25,
+          1.75
+        ],
+        [
+          42,
+          99,
+          0.5,
+          1
+        ],
+        [
+          63,
+          63,
+          0.75,
+          0.5
+        ],
+        [
+          88,
+          50,
+          0.25,
+          2.25
+        ],
+        [
+          116,
+          36,
+          -0.25,
+          2.5
+        ],
+        [
+          126,
+          80,
+          1.25,
+          2.5
+        ],
+        [
+          145,
+          112,
+          1.5,
+          1.5
+        ],
+        [
+          133,
+          144,
+          1.25,
+          1
+        ],
+        [
+          161,
+          138,
+          1.25,
+          -1.5
+        ],
+        [
+          190,
+          97,
+          1.75,
+          -0.25
+        ],
+        [
+          201,
+          61,
+          0.5,
+          2.75
+        ],
+        [
+          218,
+          106,
+          1,
+          3
+        ],
+        [
+          223,
+          142,
+          0.25,
+          2.5
+        ],
+        [
+          200,
+          172,
+          0.5,
+          0.5
+        ],
+        [
+          190,
+          195,
+          -0.75,
+          1.75
+        ],
+        [
+          155,
+          213,
+          0.5,
+          2
+        ],
+        [
+          94,
+          211,
+          -0.25,
+          1.25
+        ],
+        [
+          64,
+          188,
+          0.75,
+          1.25
+        ],
+        [
+          55,
+          166,
+          0,
+          0.25
+        ],
+        [
+          48,
+          141,
+          1,
+          1.25
+        ],
+        [
+          34,
+          121,
+          0,
+          -0.25
+        ],
+        [
+          48,
+          158,
+          -1,
+          -1
+        ]
+      ]
+    },
+    {
+      "order": 24,
+      "id": "relieved",
+      "label": "安堵",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing_hd/default_relieved.png",
+        "bytes": 415734,
+        "sha256": "6ea6de55da2fd9718626bf3c31bd589f275f9fc8cf128cec638e5764032af4a3",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9656,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            29,
+            596,
+            863
+          ],
+          "differences": 9532,
+          "changedBox": [
+            303,
+            197,
+            430,
+            300
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/standing/default_relieved.png",
+        "bytes": 10765,
+        "sha256": "9e3d5265fb0e93bbe567b14e6a94615a5e64d071d933f665893b0a83e5e568a6",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 606,
+          "changedBox": [
+            101,
+            65,
+            143,
+            98
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "alpha1": [
+            1,
+            10,
+            197,
+            287
+          ],
+          "differences": 553,
+          "changedBox": [
+            101,
+            65,
+            142,
+            98
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/webp/standing_hd/default_relieved.webp",
+        "bytes": 77874,
+        "sha256": "e90e5e8b431334b50d31aefe2e49f8a90e487c90e3225ef85bef98bdd106ea5f",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One expression cel for dialogue in our original anime game. Edit this exact square face crop only, intentionally tightly framed. Preserve the exact crop, head tilt, three quarter pose facing SCREEN RIGHT, eye locations and face proportions. Only change the facial expression. NEVER MIRROR or zoom out. Preserve the hair shape and overlapping bangs, jaw, nose, skin color and collar, clean fine chibi ink and original cel shading. Preserve outer transparency, no background, no lettering, no icons, no extra objects. Exactly one square image. Reference is Sera, reserved decisive young woman with silvery-white hair and both eyes red-orange. Keep her delicate sharp eyes and understated personality. No fire, embers or flame motif. Expression: A visible relieved sigh, both eyelids peacefully fully closed and curved down, eyebrows curved up in the middle with a trace of worry going away. Slight pink cheeks, tiny open smiling mouth breathing out, relaxed.",
+      "generated": "exec-931e9a7a-d60d-41ac-97aa-e4dab7a64e8c.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/sera/original/relieved.png",
+        "bytes": 2097841,
+        "sha256": "ffbbf5b3688fd1eb74f1bca77962b7c382534b1583a5aefb3aa69085ab63a539",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          45,
+          68,
+          0,
+          2.5
+        ],
+        [
+          42,
+          99,
+          0.75,
+          0
+        ],
+        [
+          63,
+          63,
+          0.75,
+          0.5
+        ],
+        [
+          88,
+          50,
+          1,
+          1.25
+        ],
+        [
+          116,
+          36,
+          0.75,
+          -0.5
+        ],
+        [
+          126,
+          80,
+          1.75,
+          0.5
+        ],
+        [
+          145,
+          112,
+          2.5,
+          1.75
+        ],
+        [
+          133,
+          144,
+          1.75,
+          2.5
+        ],
+        [
+          161,
+          138,
+          -0.25,
+          1.25
+        ],
+        [
+          190,
+          97,
+          2,
+          -1.25
+        ],
+        [
+          201,
+          61,
+          1,
+          1.25
+        ],
+        [
+          218,
+          106,
+          1.25,
+          3.25
+        ],
+        [
+          223,
+          142,
+          0,
+          3
+        ],
+        [
+          200,
+          172,
+          0.25,
+          1.25
+        ],
+        [
+          190,
+          195,
+          -0.75,
+          2.25
+        ],
+        [
+          155,
+          213,
+          0.75,
+          1.75
+        ],
+        [
+          94,
+          211,
+          -0.5,
+          1.25
+        ],
+        [
+          64,
+          188,
+          1.25,
+          1.25
+        ],
+        [
+          55,
+          166,
+          -0.75,
+          -0.5
+        ],
+        [
+          48,
+          141,
+          2.25,
+          2.5
+        ],
+        [
+          34,
+          121,
+          -1.25,
+          0.5
+        ],
+        [
+          48,
+          158,
+          -1.25,
+          -0.25
+        ]
+      ]
+    }
+  ],
+  "review": [
+    {
+      "file": "docs/agent-log/2026-12-16-striker-expressions/sera-expressions.png",
+      "bytes": 2643501,
+      "sha256": "24514435882fc87b3cb48ea9c08a5bddba1cec96fb03425fce51414fcb7d6e04",
+      "size": [
+        1152,
+        3840
+      ],
+      "type": 6
+    },
+    {
+      "file": "docs/agent-log/2026-12-16-striker-expressions/sera-switch.gif",
+      "bytes": 1025627,
+      "sha256": "910980db24293bac1db470b941ecaa61c83d02011623274777840b2738faa717",
+      "size": [
+        1080,
+        936
+      ]
+    }
+  ],
+  "gif": {
+    "frames": 24,
+    "delaysInHundredths": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "decodedOutsideFaceVsNormal": [
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      }
+    ]
+  },
+  "byteCounts": {
+    "hdPNG": 10009396,
+    "dotPNG": 259251,
+    "hdWebP": 1877276,
+    "liveHD": 78356,
+    "liveDot": 14780,
+    "proposed": 2136527,
+    "deltaVsLive": 2043391,
+    "deltaKeepingLegacyDot": 2058171,
+    "originals": 50035385,
+    "review": 3669128,
+    "actualDelta": 0
+  }
+}

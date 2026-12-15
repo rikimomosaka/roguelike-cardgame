@@ -1,0 +1,5879 @@
+{
+  "actor": "striker_cain",
+  "name": "カイン",
+  "date": "2026-12-16",
+  "status": "会話用・左置き右向きの未採用試作。左右反転なし。全パスはリポジトリルート基準。",
+  "reference": {
+    "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/reference.png",
+    "bytes": 71299,
+    "sha256": "952227494e9769e33e5d36b54985fc0d0569ea371792687b6fba2049d3e0043d",
+    "size": [
+      190,
+      190
+    ],
+    "type": 6
+  },
+  "source": {
+    "file": "art-work/reaper/work/keyed.png",
+    "bytes": 2234331,
+    "sha256": "1b775bbe6e0c66baa9a106e991fbed2879b291e77da375b6c8f8d9ef7dc10706",
+    "size": [
+      1024,
+      1536
+    ],
+    "type": 6
+  },
+  "existing": {
+    "hd": {
+      "file": "art/source/standing_hd/striker_cain.png",
+      "bytes": 657051,
+      "sha256": "09af60ecc97c4bab5c1ed599908c8ef20acc9e8a6abe0a33ac0a9ffcc96ac88f",
+      "size": [
+        600,
+        870
+      ],
+      "type": 6
+    },
+    "sd": {
+      "file": "art/source/standing/striker_cain.png",
+      "bytes": 16345,
+      "sha256": "b0ffea657cb2492984ae5723ec10ed28b7ce610e15d6e9eed6fa8c6589c21238",
+      "size": [
+        200,
+        290
+      ],
+      "type": 6
+    },
+    "basePixel": {
+      "file": "art/source/actors/heroes/striker_cain/base.png",
+      "bytes": 2640,
+      "sha256": "003dc73395440dbbba36a663fefee5f8527ae09309183a50849161b8fda541a4",
+      "size": [
+        96,
+        96
+      ],
+      "type": 6
+    },
+    "adoptedPixel": {
+      "file": "art/source/actors/heroes/striker_cain/battle.png",
+      "bytes": 196402,
+      "sha256": "1ac5116953dd7ab334f9f5e609d780876ada2ecf79d6d2188c480346fa7c6602",
+      "size": [
+        2048,
+        1408
+      ],
+      "type": 3
+    },
+    "adoptedStand": {
+      "file": "src/Client/public/assets/actors/heroes/striker_cain/stand.png",
+      "bytes": 2799,
+      "sha256": "d56a3bfc7a6b287d4e59c00e0f49ff613086bf11c017d66fc7fd42fe0529b581",
+      "size": [
+        128,
+        128
+      ],
+      "type": 3
+    }
+  },
+  "cropXYWH": [
+    520,
+    559,
+    190,
+    190
+  ],
+  "hdScale": 0.674233825198638,
+  "hdOrigin": [
+    288.8751418842225,
+    264.11123723042
+  ],
+  "method": "OpenAI image_gen / キャラクター原画の顔を参照編集し、顔内部で特徴点照合、境界をぼかし3×3サンプリング。ドットは3分の1縮小と既存48色への減色。WebPはFFmpeg 7.1のlibwebp、画質90・圧縮6・picture。",
+  "rights": "既存キャラクター・原画の権利と生成時の利用条件に従う。新規の再配布許諾なし。確認用文字はDotGothic16・Silkscreen（SIL OFL 1.1）。作業記録参照。",
+  "windows": {
+    "hd": [
+      310,
+      291,
+      396,
+      376
+    ],
+    "sd": [
+      103,
+      97,
+      132,
+      125
+    ]
+  },
+  "boxConvention": "left, top, right, bottom in pixels inclusive",
+  "summary": {
+    "hd": {
+      "union": [
+        312,
+        293,
+        394,
+        374
+      ],
+      "unique": 24,
+      "same": [
+        "normal"
+      ],
+      "alpha128": [
+        3,
+        76,
+        596,
+        863
+      ],
+      "alpha1": [
+        3,
+        76,
+        596,
+        864
+      ]
+    },
+    "sd": {
+      "union": [
+        104,
+        97,
+        131,
+        123
+      ],
+      "unique": 24,
+      "same": [
+        "normal"
+      ],
+      "alpha128": [
+        1,
+        25,
+        198,
+        287
+      ],
+      "alpha1": [
+        1,
+        25,
+        198,
+        287
+      ]
+    }
+  },
+  "expressions": [
+    {
+      "order": 1,
+      "id": "normal",
+      "label": "通常",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain.png",
+        "bytes": 657051,
+        "sha256": "09af60ecc97c4bab5c1ed599908c8ef20acc9e8a6abe0a33ac0a9ffcc96ac88f",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 0,
+          "changedBox": null,
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 0,
+          "changedBox": null,
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_normal.png",
+        "bytes": 12403,
+        "sha256": "9fb44f5bc9e0e8a52bd4c4d7b623396507ff00b52ae462968af3df0537697bc0",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 0,
+          "changedBox": null,
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 0,
+          "changedBox": null,
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain.webp",
+        "bytes": 82290,
+        "sha256": "2b8acafd95eb8b882a5defa004be2d55893bc30f6574fb684e7273b9cb908f6a",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "reuse": true,
+      "reason": "元の仮面と両目の赤い光を保持した基準の通常姿。"
+    },
+    {
+      "order": 2,
+      "id": "talk",
+      "label": "話し笑顔",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_talk.png",
+        "bytes": 512469,
+        "sha256": "ee3e5d0b59cf1b5c90dad6e79499284c959b7b868a8744b6e598a049b63f1194",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3852,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3852,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_talk.png",
+        "bytes": 12390,
+        "sha256": "d8caef50fcf187a23a3ba5f8d8899fdec1140272194145568dba501b93af3e51",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 181,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 181,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_talk.webp",
+        "bytes": 82338,
+        "sha256": "b0682a8b29cb6a67965af1e2ccd33f32ec3f99afa1cd96c23b9ee650ebfc14f3",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Conversation. Brighten both orbs into clear warm yellow-white softly rounded dots inside their red-orange glow, a thin red outline at the inner rim of each socket as if softly pulsing.",
+      "generated": "exec-be6415c4-586e-4983-bc4a-66c709a7bb17.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/talk.png",
+        "bytes": 1939691,
+        "sha256": "32bd73a3ba2676d67ea07e688bc61d931efe1a8f28b054e26fc01e22754ace55",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          0.25,
+          0.5
+        ],
+        [
+          52,
+          72,
+          0.5,
+          -0.25
+        ],
+        [
+          83,
+          58,
+          0.5,
+          -0.5
+        ],
+        [
+          112,
+          34,
+          0,
+          0
+        ],
+        [
+          144,
+          36,
+          0,
+          0
+        ],
+        [
+          160,
+          62,
+          -0.25,
+          -0.25
+        ],
+        [
+          160,
+          91,
+          0,
+          0.75
+        ],
+        [
+          147,
+          118,
+          0.25,
+          1
+        ],
+        [
+          121,
+          142,
+          1,
+          0.25
+        ],
+        [
+          98,
+          166,
+          0.5,
+          1.25
+        ],
+        [
+          82,
+          164,
+          0,
+          1
+        ],
+        [
+          49,
+          140,
+          -0.25,
+          -0.25
+        ],
+        [
+          36,
+          113,
+          0.25,
+          0.25
+        ],
+        [
+          66,
+          125,
+          0,
+          0.5
+        ],
+        [
+          118,
+          111,
+          0.5,
+          0
+        ],
+        [
+          105,
+          58,
+          0,
+          -0.5
+        ]
+      ]
+    },
+    {
+      "order": 3,
+      "id": "gentle",
+      "label": "やさしい微笑み",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_gentle.png",
+        "bytes": 512115,
+        "sha256": "458a84b30cf5563f20f1f5f9273e6499b81d6e77e5d7423d8d7905af43106027",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3867,
+          "changedBox": [
+            312,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3867,
+          "changedBox": [
+            312,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_gentle.png",
+        "bytes": 12368,
+        "sha256": "5579e8f51ab68b019cb46d54d7d381a6c4c4028cb4a26b7be25cc9de122883e3",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 192,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 192,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_gentle.webp",
+        "bytes": 82326,
+        "sha256": "1c75be4dee2a23b119f3ddbf8431ba58d41d7a3e9a9a03667e72961b93d8f827",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. A gentle, kind, understated smile. The two lights become thin warm softly glowing orange happy crescents like tiny arches curving up, in the center of their original black eye sockets.",
+      "generated": "exec-d0481ed2-b45f-497a-aa50-280d408e1ce2.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/gentle.png",
+        "bytes": 1902336,
+        "sha256": "09a52f58bcc4099485c8c6d53b327d9d8d9497e8c1e1cd4afdc3723fa8945e2b",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          -0.25,
+          0.25
+        ],
+        [
+          52,
+          72,
+          0,
+          0.25
+        ],
+        [
+          83,
+          58,
+          0.25,
+          -0.25
+        ],
+        [
+          112,
+          34,
+          0.25,
+          0
+        ],
+        [
+          144,
+          36,
+          0.25,
+          -0.25
+        ],
+        [
+          160,
+          62,
+          -0.25,
+          0.25
+        ],
+        [
+          160,
+          91,
+          -0.25,
+          1.25
+        ],
+        [
+          147,
+          118,
+          0.5,
+          -0.5
+        ],
+        [
+          121,
+          142,
+          -0.75,
+          1.5
+        ],
+        [
+          98,
+          166,
+          0,
+          0.75
+        ],
+        [
+          82,
+          164,
+          -1.25,
+          -0.5
+        ],
+        [
+          49,
+          140,
+          -0.5,
+          0.25
+        ],
+        [
+          36,
+          113,
+          0.25,
+          0.75
+        ],
+        [
+          66,
+          125,
+          0.25,
+          0.75
+        ],
+        [
+          118,
+          111,
+          -0.25,
+          0
+        ],
+        [
+          105,
+          58,
+          0,
+          0.75
+        ]
+      ]
+    },
+    {
+      "order": 4,
+      "id": "smile",
+      "label": "にっこり",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_smile.png",
+        "bytes": 512201,
+        "sha256": "7d4e17230b8faf1c7dbcc2d5d862eec32ac6fbdf03ff058d71593fab16abaf30",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3826,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3826,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_smile.png",
+        "bytes": 12384,
+        "sha256": "e3ce1230e4e5a0a1362d3433b8b5a34a6d381ece057fda113b023533a93ed067",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 166,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 166,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_smile.webp",
+        "bytes": 82360,
+        "sha256": "9a3a2582b69343c1ec2cbd530f7f5974a7be0ebf3d43632501cab7cf2380ffbe",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Closed-eye smile. Two clearly readable thick curved red-orange glowing upward happy arches like ^ ^ INSIDE the black circular eye sockets. No mouth, no pupils.",
+      "generated": "exec-84cfccf2-47d7-4c69-883b-a78ee08521f1.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/smile.png",
+        "bytes": 1939256,
+        "sha256": "f0d5dec1ec60d2e8b52b5cbbccbab7a89d5d4dde77de0f8032e6dd7db16e6270",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          0.25,
+          0
+        ],
+        [
+          52,
+          72,
+          -0.25,
+          0.5
+        ],
+        [
+          83,
+          58,
+          0,
+          0
+        ],
+        [
+          112,
+          34,
+          0.25,
+          0
+        ],
+        [
+          144,
+          36,
+          -0.25,
+          0
+        ],
+        [
+          160,
+          62,
+          0,
+          0.5
+        ],
+        [
+          160,
+          91,
+          0.5,
+          0.5
+        ],
+        [
+          147,
+          118,
+          0.75,
+          1
+        ],
+        [
+          121,
+          142,
+          -0.5,
+          1.5
+        ],
+        [
+          98,
+          166,
+          -0.25,
+          1
+        ],
+        [
+          82,
+          164,
+          -0.5,
+          1
+        ],
+        [
+          49,
+          140,
+          -0.5,
+          -0.25
+        ],
+        [
+          36,
+          113,
+          0.5,
+          0.75
+        ],
+        [
+          66,
+          125,
+          0,
+          0.25
+        ],
+        [
+          118,
+          111,
+          0,
+          0.5
+        ],
+        [
+          105,
+          58,
+          0.5,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 5,
+      "id": "beam",
+      "label": "満面の笑み",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_beam.png",
+        "bytes": 512543,
+        "sha256": "dec89bf15ea130b4ed704f93fa5a46b949e30ae8cd822f4df5d26b2be6cbea96",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3843,
+          "changedBox": [
+            313,
+            294,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3843,
+          "changedBox": [
+            313,
+            294,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_beam.png",
+        "bytes": 12397,
+        "sha256": "4cebc71193bbcb92972278cfffd22e06e9f87d7e86d5f7fb9950f0015e0f81ef",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 179,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 179,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_beam.webp",
+        "bytes": 82364,
+        "sha256": "c7ac37a2911bd67b1d57a3bf877d6acd11b75c7952e32f17a59b6bb6dddebd5e",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Laughing with joy. Two brilliant golden crescents in an upward arc filling the black eye sockets like happy eyes squeezed shut, a tiny warm blush of three diagonal red ticks directly under each on the mask. No mouth.",
+      "generated": "exec-99f72712-3daf-44f1-94f5-93b2c757c62c.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/beam.png",
+        "bytes": 1984339,
+        "sha256": "c35b9d080dbfa2b0bc1436ef9269df71ca9be14c0264dec70140021bd564e847",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          0.25,
+          0.25
+        ],
+        [
+          52,
+          72,
+          -0.25,
+          0.25
+        ],
+        [
+          83,
+          58,
+          -0.25,
+          0
+        ],
+        [
+          112,
+          34,
+          -0.25,
+          0.5
+        ],
+        [
+          144,
+          36,
+          1,
+          0.5
+        ],
+        [
+          160,
+          62,
+          0.25,
+          -0.25
+        ],
+        [
+          160,
+          91,
+          0.5,
+          0.5
+        ],
+        [
+          147,
+          118,
+          1.5,
+          -1.75
+        ],
+        [
+          121,
+          142,
+          -0.75,
+          1.25
+        ],
+        [
+          98,
+          166,
+          0,
+          0
+        ],
+        [
+          82,
+          164,
+          -0.25,
+          -0.25
+        ],
+        [
+          49,
+          140,
+          -0.25,
+          -0.25
+        ],
+        [
+          36,
+          113,
+          0,
+          0.5
+        ],
+        [
+          66,
+          125,
+          -0.5,
+          0.25
+        ],
+        [
+          118,
+          111,
+          0.25,
+          0.25
+        ],
+        [
+          105,
+          58,
+          0.25,
+          -0.25
+        ]
+      ]
+    },
+    {
+      "order": 6,
+      "id": "wink",
+      "label": "ウインク",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_wink.png",
+        "bytes": 512092,
+        "sha256": "cc20abfa32e5ab23c5affac97abb92e31ce13f89a70b0f3766cb1f7f0e3abce1",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3871,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3871,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_wink.png",
+        "bytes": 12383,
+        "sha256": "b48c7bf96518c9dcff64af949fad48b279dc3f1cf5a500f7e9516647dd1edcda",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 173,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 173,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_wink.webp",
+        "bytes": 82280,
+        "sha256": "0a4ae9a7f1fe613cab460da1a1f605a7e8dbacd6445b481b7563ba9d7314745a",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Wink. Inside the larger socket on viewer LEFT the glowing eye is CLOSED, a single thin bright red-orange curved wink line across its black interior. Keep the other eye on viewer RIGHT wide and glowing as in reference.",
+      "generated": "exec-f444c731-7ae7-43ed-a18b-3fca9a653ef5.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/wink.png",
+        "bytes": 1917476,
+        "sha256": "f157174453fa899b4d42c57f9dd09f72f39226d489ff3063078ab875506be25c",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          0.5,
+          0.25
+        ],
+        [
+          52,
+          72,
+          0.25,
+          0
+        ],
+        [
+          83,
+          58,
+          -0.25,
+          0.75
+        ],
+        [
+          112,
+          34,
+          1.25,
+          0.5
+        ],
+        [
+          144,
+          36,
+          -0.25,
+          0
+        ],
+        [
+          160,
+          62,
+          0,
+          0.25
+        ],
+        [
+          160,
+          91,
+          0.25,
+          1.25
+        ],
+        [
+          147,
+          118,
+          0,
+          1
+        ],
+        [
+          121,
+          142,
+          -0.5,
+          1.5
+        ],
+        [
+          98,
+          166,
+          -0.25,
+          1
+        ],
+        [
+          82,
+          164,
+          -0.75,
+          0.25
+        ],
+        [
+          49,
+          140,
+          0,
+          0.5
+        ],
+        [
+          36,
+          113,
+          0.25,
+          0.25
+        ],
+        [
+          66,
+          125,
+          0.25,
+          0.75
+        ],
+        [
+          118,
+          111,
+          0,
+          -0.25
+        ],
+        [
+          105,
+          58,
+          0.25,
+          0.25
+        ]
+      ]
+    },
+    {
+      "order": 7,
+      "id": "cheer",
+      "label": "応援",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_cheer.png",
+        "bytes": 512607,
+        "sha256": "c48a099cb17b6ee2ccac8d07852ec77177d665091919afbe97a9676ca8e78891",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3855,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3855,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_cheer.png",
+        "bytes": 12416,
+        "sha256": "e7226e4b8e4d79c96242680ce29e254709a13b9f2c5a7b6f171e299456325e8d",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 183,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 183,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_cheer.webp",
+        "bytes": 82438,
+        "sha256": "dfc58a41e93126bd6460605f7e07e67c22784a6b60a7431ebdd1825f2dcbf9f4",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Cheering, energized and supportive. Both glowing red eye lights look confident and determined with a tilted orange flare inside each socket, streaks angled up toward the outside. Add two short red accent strokes just below each socket.",
+      "generated": "exec-53118e11-d4ab-45f5-a973-84a115c3f791.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/cheer.png",
+        "bytes": 1930828,
+        "sha256": "b4349f8515f40db90f881756426e5512b30785a90af1858a62cbff032b18efdc",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          0.25,
+          0.25
+        ],
+        [
+          52,
+          72,
+          0,
+          0.25
+        ],
+        [
+          83,
+          58,
+          -0.25,
+          0.5
+        ],
+        [
+          112,
+          34,
+          -0.25,
+          0.5
+        ],
+        [
+          144,
+          36,
+          -0.25,
+          -0.25
+        ],
+        [
+          160,
+          62,
+          0,
+          0.25
+        ],
+        [
+          160,
+          91,
+          0.25,
+          0.5
+        ],
+        [
+          147,
+          118,
+          0.75,
+          -0.5
+        ],
+        [
+          121,
+          142,
+          0.5,
+          0.5
+        ],
+        [
+          98,
+          166,
+          0,
+          1
+        ],
+        [
+          82,
+          164,
+          0,
+          1
+        ],
+        [
+          49,
+          140,
+          -0.5,
+          0.25
+        ],
+        [
+          36,
+          113,
+          0,
+          0.25
+        ],
+        [
+          66,
+          125,
+          -0.25,
+          0.25
+        ],
+        [
+          118,
+          111,
+          0,
+          0.25
+        ],
+        [
+          105,
+          58,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "order": 8,
+      "id": "sparkle",
+      "label": "期待",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_sparkle.png",
+        "bytes": 512595,
+        "sha256": "152e00f1b0bfcb2e8a2c303817d2502317d50fc802f55f928799986ad57db29b",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3887,
+          "changedBox": [
+            313,
+            294,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3887,
+          "changedBox": [
+            313,
+            294,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_sparkle.png",
+        "bytes": 12403,
+        "sha256": "3636b4c6bf5da38437bea869a2e036dbd886356a48029f3f243c63a7f17dfb39",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 194,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 194,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_sparkle.webp",
+        "bytes": 82440,
+        "sha256": "91168e133ccbd9b2286e377cdcdd8d3df9e015bd01b082e9e1090619f6611059",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Eager anticipation. A large sharply defined four-pointed brilliant yellow star of light INSIDE each of the two original black sockets, orange rim glow. No orbs, very legible.",
+      "generated": "exec-11a7af4b-cda1-48ca-9918-289535750826.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/sparkle.png",
+        "bytes": 1954195,
+        "sha256": "c85bc6bc17013f3fb05d95f6e2e83654db900de29b51992fecad37b27f997f5d",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          0,
+          0
+        ],
+        [
+          52,
+          72,
+          1.5,
+          -0.75
+        ],
+        [
+          83,
+          58,
+          -0.25,
+          0.25
+        ],
+        [
+          112,
+          34,
+          0,
+          0
+        ],
+        [
+          144,
+          36,
+          -0.75,
+          0.75
+        ],
+        [
+          160,
+          62,
+          -0.5,
+          0.25
+        ],
+        [
+          160,
+          91,
+          -0.25,
+          0.75
+        ],
+        [
+          147,
+          118,
+          0.5,
+          -0.75
+        ],
+        [
+          121,
+          142,
+          -1,
+          2.25
+        ],
+        [
+          98,
+          166,
+          0.25,
+          1
+        ],
+        [
+          82,
+          164,
+          0.25,
+          0.5
+        ],
+        [
+          49,
+          140,
+          0,
+          0.25
+        ],
+        [
+          36,
+          113,
+          0,
+          0
+        ],
+        [
+          66,
+          125,
+          1,
+          1.75
+        ],
+        [
+          118,
+          111,
+          0.25,
+          0.25
+        ],
+        [
+          105,
+          58,
+          0,
+          -0.25
+        ]
+      ]
+    },
+    {
+      "order": 9,
+      "id": "proud",
+      "label": "得意げ",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_proud.png",
+        "bytes": 512068,
+        "sha256": "41541335b02b8c20bf04035d44eec6dc999188a017d462837bf7b0209adf5259",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3843,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3843,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_proud.png",
+        "bytes": 12381,
+        "sha256": "95ac1cbce71f57311992b4ad89083ac1d9db18591be86fbf6a6191921309e306",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 186,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 186,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_proud.webp",
+        "bytes": 82334,
+        "sha256": "3281b32eef7ce9cf73133fa3e4a34c42607565f134bc3bdd4e0db35908c19e4f",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Smug pride. Each black socket contains a single confidently upturned tilted crescent of orange-red light, with the left one a little higher. Keep it minimalist and dry.",
+      "generated": "exec-2d79e1a1-a94b-4562-93ac-086541b8acd2.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/proud.png",
+        "bytes": 1901248,
+        "sha256": "bd50f7abb5a2d5ab5448f96623bb49772ce98b6f47378bea3d24b0129882b145",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          0.25,
+          -0.25
+        ],
+        [
+          52,
+          72,
+          0.25,
+          -0.5
+        ],
+        [
+          83,
+          58,
+          -0.5,
+          0.25
+        ],
+        [
+          112,
+          34,
+          -0.25,
+          0.25
+        ],
+        [
+          144,
+          36,
+          -0.25,
+          0
+        ],
+        [
+          160,
+          62,
+          -0.25,
+          -0.25
+        ],
+        [
+          160,
+          91,
+          -1.25,
+          3.5
+        ],
+        [
+          147,
+          118,
+          0.75,
+          -0.75
+        ],
+        [
+          121,
+          142,
+          0.5,
+          0.25
+        ],
+        [
+          98,
+          166,
+          -0.5,
+          1.25
+        ],
+        [
+          82,
+          164,
+          0.25,
+          1.75
+        ],
+        [
+          49,
+          140,
+          -0.75,
+          -0.5
+        ],
+        [
+          36,
+          113,
+          0.25,
+          0
+        ],
+        [
+          66,
+          125,
+          -0.25,
+          0.5
+        ],
+        [
+          118,
+          111,
+          0,
+          -0.25
+        ],
+        [
+          105,
+          58,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 10,
+      "id": "surprise",
+      "label": "驚き",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_surprise.png",
+        "bytes": 511976,
+        "sha256": "0d4b96c1836b31c7a6f0daa6a8d07b423ea0b9e3934d8e40f3b4d35eef52b8e4",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3865,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3865,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_surprise.png",
+        "bytes": 12342,
+        "sha256": "e4227702e0fd8ff30dfae47f86bd4bf9655cb707309523077c3377513f06e5f1",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 199,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 199,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_surprise.webp",
+        "bytes": 82310,
+        "sha256": "5402ee516afb01530d0328c2eda9dab6839def5dd9ad603959221e4f422506fb",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Startled! VERY small bright amber pinpoints of light centered in much wider round pure black eye sockets, surrounded by thin orange glowing rings, a comically wide stare. No other marks.",
+      "generated": "exec-951b15ae-d2be-472b-88c1-8f5fb974752c.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/surprise.png",
+        "bytes": 1896335,
+        "sha256": "09c17e2608e9af1a3dd1530145f3196a57cb4acaeb1e3e6069f60da2126ce039",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          -0.25,
+          0.5
+        ],
+        [
+          52,
+          72,
+          0.25,
+          0.25
+        ],
+        [
+          83,
+          58,
+          -0.25,
+          0.25
+        ],
+        [
+          112,
+          34,
+          0.25,
+          0
+        ],
+        [
+          144,
+          36,
+          0.25,
+          0
+        ],
+        [
+          160,
+          62,
+          -0.25,
+          -0.5
+        ],
+        [
+          160,
+          91,
+          -0.25,
+          1.25
+        ],
+        [
+          147,
+          118,
+          0.5,
+          0.25
+        ],
+        [
+          121,
+          142,
+          0.5,
+          0.5
+        ],
+        [
+          98,
+          166,
+          -0.25,
+          1
+        ],
+        [
+          82,
+          164,
+          -0.5,
+          1
+        ],
+        [
+          49,
+          140,
+          -0.75,
+          0.5
+        ],
+        [
+          36,
+          113,
+          -0.5,
+          0.25
+        ],
+        [
+          66,
+          125,
+          -0.5,
+          0.25
+        ],
+        [
+          118,
+          111,
+          0.25,
+          0.25
+        ],
+        [
+          105,
+          58,
+          0.25,
+          0.25
+        ]
+      ]
+    },
+    {
+      "order": 11,
+      "id": "panic",
+      "label": "大慌て",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_panic.png",
+        "bytes": 512792,
+        "sha256": "64bd8b6e562d8a3d2329dbe9b3252bbb2030c7379e1c20552d69b6af25531a68",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3856,
+          "changedBox": [
+            313,
+            294,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3856,
+          "changedBox": [
+            313,
+            294,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_panic.png",
+        "bytes": 12407,
+        "sha256": "331355ba43fef9c68f34fa113d9c4ba19c38be20f570a5a9046ae2bbd3d085a7",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 181,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 181,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_panic.webp",
+        "bytes": 82646,
+        "sha256": "193edbb6c57261e08efd28a337e492fde96f7e32025be61f5cffff2c93dbe5f1",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Comical panic: glowing red-orange SPIRALS instead of pupils inside both round black sockets. Add one small silver-blue illustrated sweat drop on the ivory mask to the lower left of the larger eye. No other additions.",
+      "generated": "exec-0f074c02-14b1-4f9b-9a8d-7a3efbe79ac9.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/panic.png",
+        "bytes": 1967526,
+        "sha256": "10c50941d6560201ee6566c2381a1bda30045888ca2dfc669e47de7f7015f519",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          0,
+          0
+        ],
+        [
+          52,
+          72,
+          0,
+          0
+        ],
+        [
+          83,
+          58,
+          0,
+          0
+        ],
+        [
+          112,
+          34,
+          0.25,
+          0.5
+        ],
+        [
+          144,
+          36,
+          -0.25,
+          0
+        ],
+        [
+          160,
+          62,
+          0,
+          0.25
+        ],
+        [
+          160,
+          91,
+          0.25,
+          0.5
+        ],
+        [
+          147,
+          118,
+          0,
+          1
+        ],
+        [
+          121,
+          142,
+          -0.25,
+          1
+        ],
+        [
+          98,
+          166,
+          -0.75,
+          1
+        ],
+        [
+          82,
+          164,
+          0.5,
+          1.5
+        ],
+        [
+          49,
+          140,
+          0,
+          0.5
+        ],
+        [
+          36,
+          113,
+          0.25,
+          0.75
+        ],
+        [
+          66,
+          125,
+          -0.5,
+          1.75
+        ],
+        [
+          118,
+          111,
+          -0.5,
+          -0.25
+        ],
+        [
+          105,
+          58,
+          0.25,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 12,
+      "id": "trouble",
+      "label": "困り顔",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_trouble.png",
+        "bytes": 512263,
+        "sha256": "0c3647cda7161c615bbeb3092dcdd13994885abf628b5efb54c61b8ce73e85c6",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3865,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3865,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_trouble.png",
+        "bytes": 12393,
+        "sha256": "2f881d008ed9e276edfa49cce6ec5bb5bd3307dce53d022f2a722cce53212830",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 184,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 184,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_trouble.webp",
+        "bytes": 82340,
+        "sha256": "76eac73d805618e42eb2ad247fffda70fa3dcd24eebdae399950c95bc334f35f",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Mild anxious distress. Sad tilted drooping orange bars inside the sockets. A single clearly visible cool grey-blue anime sweat drop on one cheek of the mask. No face.",
+      "generated": "exec-4c05b94f-bc0b-43d6-80a1-a7d22c07c2ad.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/trouble.png",
+        "bytes": 1999054,
+        "sha256": "057666cfd09b767b95ae079d73819566ad98fe0f35ea99cf665708b20d121cbe",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          0.25,
+          0
+        ],
+        [
+          52,
+          72,
+          -0.25,
+          0.5
+        ],
+        [
+          83,
+          58,
+          -0.5,
+          0.5
+        ],
+        [
+          112,
+          34,
+          0.25,
+          0
+        ],
+        [
+          144,
+          36,
+          0,
+          0
+        ],
+        [
+          160,
+          62,
+          0,
+          -0.25
+        ],
+        [
+          160,
+          91,
+          0,
+          2.25
+        ],
+        [
+          147,
+          118,
+          -1.25,
+          2.25
+        ],
+        [
+          121,
+          142,
+          0.5,
+          0.75
+        ],
+        [
+          98,
+          166,
+          -0.25,
+          1.5
+        ],
+        [
+          82,
+          164,
+          0.25,
+          1.5
+        ],
+        [
+          49,
+          140,
+          -0.5,
+          0.5
+        ],
+        [
+          36,
+          113,
+          0.25,
+          -0.25
+        ],
+        [
+          66,
+          125,
+          -0.5,
+          0.75
+        ],
+        [
+          118,
+          111,
+          0.25,
+          -0.25
+        ],
+        [
+          105,
+          58,
+          0,
+          0.25
+        ]
+      ]
+    },
+    {
+      "order": 13,
+      "id": "thinking",
+      "label": "考え中",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_thinking.png",
+        "bytes": 512114,
+        "sha256": "59c3ac629b07b3a855cd50f3c1d04d14435e252264d0c108fbcb63e2f89b4abe",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3870,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3870,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_thinking.png",
+        "bytes": 12390,
+        "sha256": "7e44ee40cf5269093c652d9136e4343b9672e8a65f8266aa33eaa2703cebbfae",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 183,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 183,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_thinking.webp",
+        "bytes": 82228,
+        "sha256": "436cea0da4957ad6cb0541e67eaa739cbed3b89ab08deb0f9072d92e53487d4f",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Thinking, looking thoughtfully upwards to image right. Small orange pupils moved to the TOP RIGHT edge INSIDE both dark sockets, one a little smaller than the other. A single very thin angled burgundy engraved line just above larger eye.",
+      "generated": "exec-00087eb4-08d1-41a0-82b3-48e478f4e07d.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/thinking.png",
+        "bytes": 1894879,
+        "sha256": "113a7190132fddc59907afca05578ab182748039c4314a18cd93980dc5bab7e6",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          -0.25,
+          0
+        ],
+        [
+          52,
+          72,
+          -0.25,
+          0.25
+        ],
+        [
+          83,
+          58,
+          0,
+          0
+        ],
+        [
+          112,
+          34,
+          -0.25,
+          0.5
+        ],
+        [
+          144,
+          36,
+          0,
+          0.25
+        ],
+        [
+          160,
+          62,
+          0,
+          -0.25
+        ],
+        [
+          160,
+          91,
+          0.75,
+          -2.5
+        ],
+        [
+          147,
+          118,
+          0.75,
+          -1.25
+        ],
+        [
+          121,
+          142,
+          0.25,
+          0.25
+        ],
+        [
+          98,
+          166,
+          0,
+          0.25
+        ],
+        [
+          82,
+          164,
+          0.75,
+          1
+        ],
+        [
+          49,
+          140,
+          -0.5,
+          0.25
+        ],
+        [
+          36,
+          113,
+          0.25,
+          0.25
+        ],
+        [
+          66,
+          125,
+          0,
+          0.25
+        ],
+        [
+          118,
+          111,
+          0.25,
+          -0.25
+        ],
+        [
+          105,
+          58,
+          1.25,
+          -0.75
+        ]
+      ]
+    },
+    {
+      "order": 14,
+      "id": "serious",
+      "label": "真剣",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_serious.png",
+        "bytes": 512124,
+        "sha256": "20dcb45b02b6fc42e0baeb9da8b0751261fb5ec83ad0a9cb36223864e2d97eae",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3862,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3862,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_serious.png",
+        "bytes": 12369,
+        "sha256": "bc1566e6d367bcd15db97a46bd5c8eb2b65083c40e0afdf957116747febdee41",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 165,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 165,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_serious.webp",
+        "bytes": 82304,
+        "sha256": "e6617d01a9c0c42bb725290ef654a5b850d99ffae008b7acfebe64d4a45544c6",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Serious and sharply focused. Narrow the lights to bright straight RED vertical feline slit pupils glowing in the black sockets. No extra marks.",
+      "generated": "exec-a699e0c8-4430-49b8-b157-db4025a45798.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/serious.png",
+        "bytes": 1956449,
+        "sha256": "2721fcd1948b5b77fd78c5f48597debd04adc9322c8f2eaf11a7c7a5c7c12daa",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          0.5,
+          0.25
+        ],
+        [
+          52,
+          72,
+          -0.5,
+          0.75
+        ],
+        [
+          83,
+          58,
+          0,
+          0.25
+        ],
+        [
+          112,
+          34,
+          -0.25,
+          0.5
+        ],
+        [
+          144,
+          36,
+          0,
+          0
+        ],
+        [
+          160,
+          62,
+          0,
+          0.25
+        ],
+        [
+          160,
+          91,
+          0.25,
+          0.75
+        ],
+        [
+          147,
+          118,
+          0.25,
+          0
+        ],
+        [
+          121,
+          142,
+          -0.5,
+          1.5
+        ],
+        [
+          98,
+          166,
+          0,
+          0.5
+        ],
+        [
+          82,
+          164,
+          0.25,
+          0.75
+        ],
+        [
+          49,
+          140,
+          0.25,
+          0.25
+        ],
+        [
+          36,
+          113,
+          0,
+          0
+        ],
+        [
+          66,
+          125,
+          0,
+          -0.5
+        ],
+        [
+          118,
+          111,
+          0,
+          0.25
+        ],
+        [
+          105,
+          58,
+          -0.5,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 15,
+      "id": "fedup",
+      "label": "呆れ",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_fedup.png",
+        "bytes": 511797,
+        "sha256": "dae0daabf3dcf643cb141f4cab1c6330e300520b664df47b6906af139bf19cf3",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3901,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3901,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_fedup.png",
+        "bytes": 12334,
+        "sha256": "4a9f587e066ab014ffb82c3fbfbd6400b268006bf37c0e8616defafc2788ff79",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 189,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 189,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_fedup.webp",
+        "bytes": 82234,
+        "sha256": "dd9358d05e6cc91fb8a93804e0bbec3748dfda2e6836667311a1aa8423e8d6d0",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Totally deadpan. Replace both lights by two flat horizontal parallel orange-red lines across the otherwise dark black sockets, like two little minus signs. A few short grey vertical gloom hatches at left temple just under hood.",
+      "generated": "exec-6dd669d8-1e3d-4d35-b8ab-e3b778ccb228.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/fedup.png",
+        "bytes": 1912791,
+        "sha256": "d295874f05b811f44a9b3f7d0ec73fa9cdc1bad51da41249f2eb538d7b1cb457",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          -0.25,
+          0.25
+        ],
+        [
+          52,
+          72,
+          0,
+          -0.25
+        ],
+        [
+          83,
+          58,
+          -0.5,
+          0.5
+        ],
+        [
+          112,
+          34,
+          0.75,
+          0
+        ],
+        [
+          144,
+          36,
+          0,
+          0
+        ],
+        [
+          160,
+          62,
+          0,
+          0
+        ],
+        [
+          160,
+          91,
+          -0.25,
+          1.5
+        ],
+        [
+          147,
+          118,
+          0,
+          0
+        ],
+        [
+          121,
+          142,
+          1,
+          -0.75
+        ],
+        [
+          98,
+          166,
+          -0.5,
+          0.75
+        ],
+        [
+          82,
+          164,
+          -0.25,
+          0.75
+        ],
+        [
+          49,
+          140,
+          -0.5,
+          -0.5
+        ],
+        [
+          36,
+          113,
+          0,
+          0.25
+        ],
+        [
+          66,
+          125,
+          -0.25,
+          0
+        ],
+        [
+          118,
+          111,
+          0.25,
+          0.5
+        ],
+        [
+          105,
+          58,
+          0.25,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 16,
+      "id": "angry",
+      "label": "怒り",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_angry.png",
+        "bytes": 512264,
+        "sha256": "c830fa70524c4c3875052c2e37357bff5e9b6b77ce450aa97091d79e4ecc3dd9",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3885,
+          "changedBox": [
+            313,
+            293,
+            394,
+            374
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3885,
+          "changedBox": [
+            313,
+            293,
+            394,
+            374
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_angry.png",
+        "bytes": 12385,
+        "sha256": "6488130b6b7b6c74b7abf4706e9f39d94444677f986b22ea984b42b07088b4f5",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 195,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 195,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_angry.webp",
+        "bytes": 82402,
+        "sha256": "2167c72918a9341b3ed88f06e2e60a72684bc44fee18164720f1fe70e710090a",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Angry glare. Both dark sockets now hold intense luminous scarlet red slanted sharp wedges, outer corners thicker and higher and inner tips lower, creating a threatening V-like glance. Thin angular dark crimson etched creases on the porcelain above the eye sockets. No other marks.",
+      "generated": "exec-1d71d906-9cee-4ccd-b716-f5bc26d1907a.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/angry.png",
+        "bytes": 1962445,
+        "sha256": "0c3c2d7db6ade67ee014bdea8751fc08da888bf524bb1f4e3403315d603669f3",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          0.75,
+          0.25
+        ],
+        [
+          52,
+          72,
+          -0.25,
+          0.25
+        ],
+        [
+          83,
+          58,
+          0,
+          0.25
+        ],
+        [
+          112,
+          34,
+          0.5,
+          0.5
+        ],
+        [
+          144,
+          36,
+          1,
+          0
+        ],
+        [
+          160,
+          62,
+          0,
+          0
+        ],
+        [
+          160,
+          91,
+          0.75,
+          -0.75
+        ],
+        [
+          147,
+          118,
+          -0.5,
+          -1.5
+        ],
+        [
+          121,
+          142,
+          -1.25,
+          2.25
+        ],
+        [
+          98,
+          166,
+          -0.25,
+          1.5
+        ],
+        [
+          82,
+          164,
+          0.75,
+          1.75
+        ],
+        [
+          49,
+          140,
+          -1,
+          0
+        ],
+        [
+          36,
+          113,
+          -0.75,
+          0.25
+        ],
+        [
+          66,
+          125,
+          -0.25,
+          -0.25
+        ],
+        [
+          118,
+          111,
+          -0.25,
+          -0.5
+        ],
+        [
+          105,
+          58,
+          2.25,
+          -1.5
+        ]
+      ]
+    },
+    {
+      "order": 17,
+      "id": "pout",
+      "label": "ふくれっ面",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_pout.png",
+        "bytes": 511985,
+        "sha256": "32efeef0c3f051d982be4ff5d40dd8ee586318c30e6aa4ff21a4d096433473df",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3876,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3876,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_pout.png",
+        "bytes": 12380,
+        "sha256": "8c607ca54ca58b87d682064a9d4941ade0b249e8d4c14f997e584d5083c8e29a",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 184,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 184,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_pout.webp",
+        "bytes": 82192,
+        "sha256": "57190814388d82433419c3132c1ff1a340e1b626e961086c1c9c7ba45ff20262",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Sulking. Tilt both tiny orange pupil-glows to look away to the viewer LEFT edges of the sockets. Two very small oblique pink-red blush hatches beneath each eye socket. No human features.",
+      "generated": "exec-7afd76ff-2cc9-4b7a-8506-6268358a56f8.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/pout.png",
+        "bytes": 1922005,
+        "sha256": "f74398ce0b2cbf886fb679fa73d786c3c6716931f2066dd771bcc4889b2492c3",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          0.25,
+          0
+        ],
+        [
+          52,
+          72,
+          0.25,
+          -0.5
+        ],
+        [
+          83,
+          58,
+          0.25,
+          -0.25
+        ],
+        [
+          112,
+          34,
+          -0.25,
+          0.5
+        ],
+        [
+          144,
+          36,
+          0,
+          0
+        ],
+        [
+          160,
+          62,
+          0,
+          -0.25
+        ],
+        [
+          160,
+          91,
+          -0.25,
+          2.75
+        ],
+        [
+          147,
+          118,
+          1,
+          -0.25
+        ],
+        [
+          121,
+          142,
+          0.25,
+          0.5
+        ],
+        [
+          98,
+          166,
+          -0.25,
+          1
+        ],
+        [
+          82,
+          164,
+          -0.75,
+          0.25
+        ],
+        [
+          49,
+          140,
+          -0.5,
+          0.5
+        ],
+        [
+          36,
+          113,
+          -0.25,
+          0.5
+        ],
+        [
+          66,
+          125,
+          0,
+          0
+        ],
+        [
+          118,
+          111,
+          0.25,
+          0
+        ],
+        [
+          105,
+          58,
+          0.25,
+          -0.5
+        ]
+      ]
+    },
+    {
+      "order": 18,
+      "id": "squeeze",
+      "label": "しょんぼり",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_squeeze.png",
+        "bytes": 512253,
+        "sha256": "e2ea9037d7d5b50b41c951a91898a24bfa2e1c671797f9e9a37f9954c4a05da0",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3856,
+          "changedBox": [
+            313,
+            293,
+            394,
+            372
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3856,
+          "changedBox": [
+            313,
+            293,
+            394,
+            372
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_squeeze.png",
+        "bytes": 12386,
+        "sha256": "9a08fc7439a6e69f944e928ff3ea0802f9eb748e13682c962dcb95388c170fb5",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 184,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 184,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_squeeze.webp",
+        "bytes": 82350,
+        "sha256": "b77c234bc94da69f00a2ce516c92fbf37e60dc172643427b7b3816352a23a789",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Dejected squeezing eyes shut. Two long sharply angular glowing orange chevrons like > < replacing the two pupils, one in each dark socket pointing toward mask center. No additional symbols.",
+      "generated": "exec-de218d24-def8-4a83-b34a-f82316e2d422.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/squeeze.png",
+        "bytes": 1901685,
+        "sha256": "5bfdc5739c77396c7b459f822c3cec28baa7bc54557bb4087a7f801b9404f682",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          0.5,
+          -0.25
+        ],
+        [
+          52,
+          72,
+          -0.5,
+          0.25
+        ],
+        [
+          83,
+          58,
+          -0.5,
+          0.25
+        ],
+        [
+          112,
+          34,
+          -0.25,
+          0.5
+        ],
+        [
+          144,
+          36,
+          0.75,
+          0
+        ],
+        [
+          160,
+          62,
+          0,
+          -0.25
+        ],
+        [
+          160,
+          91,
+          0,
+          1.25
+        ],
+        [
+          147,
+          118,
+          0,
+          0.75
+        ],
+        [
+          121,
+          142,
+          -0.25,
+          0.75
+        ],
+        [
+          98,
+          166,
+          -0.5,
+          0.75
+        ],
+        [
+          82,
+          164,
+          -0.25,
+          0.5
+        ],
+        [
+          49,
+          140,
+          0,
+          0.5
+        ],
+        [
+          36,
+          113,
+          -0.25,
+          0
+        ],
+        [
+          66,
+          125,
+          0,
+          -0.5
+        ],
+        [
+          118,
+          111,
+          -0.25,
+          -0.25
+        ],
+        [
+          105,
+          58,
+          0.25,
+          -0.5
+        ]
+      ]
+    },
+    {
+      "order": 19,
+      "id": "blush",
+      "label": "照れ",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_blush.png",
+        "bytes": 513062,
+        "sha256": "362ec15fc54ee974d23fd7efe1ce360f7719362ff21097e3c3076b10c3e73d7e",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3851,
+          "changedBox": [
+            313,
+            294,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3851,
+          "changedBox": [
+            313,
+            294,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_blush.png",
+        "bytes": 12408,
+        "sha256": "30db22fc931f48c095d6fb725d96d04a20846978f4e8a4dd07ea72ea198a52d2",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 192,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 192,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_blush.webp",
+        "bytes": 82404,
+        "sha256": "9c4284b00417e62b1a598bcd5bbe6b87e722b8d2cabd1ee2d02a16e039d9a95d",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Very embarrassed. Add three to four unmistakable diagonal thin deep pink blush marks across each ivory cheek under the eye sockets with a soft pink bloom behind the lines. Eyes glow with shy small pink offset dots in the sockets.",
+      "generated": "exec-61948d8e-84d3-4108-aa6e-49ea82c6fe40.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/blush.png",
+        "bytes": 1901361,
+        "sha256": "3fc1aa0ea69ab2585d349542975c005aa1a492b9e8f00490b1578ce11027b870",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          0.75,
+          0
+        ],
+        [
+          52,
+          72,
+          0,
+          0.25
+        ],
+        [
+          83,
+          58,
+          0.25,
+          -0.25
+        ],
+        [
+          112,
+          34,
+          0.25,
+          0
+        ],
+        [
+          144,
+          36,
+          0.25,
+          0
+        ],
+        [
+          160,
+          62,
+          -0.25,
+          -0.25
+        ],
+        [
+          160,
+          91,
+          0,
+          1
+        ],
+        [
+          147,
+          118,
+          2,
+          -2.75
+        ],
+        [
+          121,
+          142,
+          -0.5,
+          1.25
+        ],
+        [
+          98,
+          166,
+          -0.25,
+          0.75
+        ],
+        [
+          82,
+          164,
+          -0.75,
+          0.25
+        ],
+        [
+          49,
+          140,
+          -0.5,
+          0.5
+        ],
+        [
+          36,
+          113,
+          0.25,
+          0
+        ],
+        [
+          66,
+          125,
+          -0.25,
+          1.25
+        ],
+        [
+          118,
+          111,
+          0.25,
+          0.25
+        ],
+        [
+          105,
+          58,
+          0,
+          0.25
+        ]
+      ]
+    },
+    {
+      "order": 20,
+      "id": "sad",
+      "label": "悲しみ",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_sad.png",
+        "bytes": 511731,
+        "sha256": "de6119b8b6c3bd2aa815457680d8eaa103067a6cd5c64909e47effb56195178b",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3852,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3852,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_sad.png",
+        "bytes": 12333,
+        "sha256": "eec28806805efb141b067ca85d82e1fc1ecd5608e4f9dad965d6aa4b678f630a",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 182,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 182,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_sad.webp",
+        "bytes": 82182,
+        "sha256": "19298e7ed5b550d2eee97239db99c862fbf771d71b593fb1036eb4116c5f6c66",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Quiet sadness, very dim, tiny red lights at the very bottom of both dark sockets like fading embers, three short desaturated purple-grey vertical shadow lines just below the hood and left of the larger eye on the mask. No tears.",
+      "generated": "exec-d198bce8-5748-424b-b6da-5d2b9b4c1a97.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/sad.png",
+        "bytes": 1908040,
+        "sha256": "d95dad5385401e466f4406e5475035138bd65ac1c4f441b71cafde8654f4e5da",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          0.5,
+          0
+        ],
+        [
+          52,
+          72,
+          0,
+          0
+        ],
+        [
+          83,
+          58,
+          -0.25,
+          0.25
+        ],
+        [
+          112,
+          34,
+          0.5,
+          0.25
+        ],
+        [
+          144,
+          36,
+          0.5,
+          0.25
+        ],
+        [
+          160,
+          62,
+          0.5,
+          0.25
+        ],
+        [
+          160,
+          91,
+          0.25,
+          0.75
+        ],
+        [
+          147,
+          118,
+          0.25,
+          0.75
+        ],
+        [
+          121,
+          142,
+          0,
+          1.25
+        ],
+        [
+          98,
+          166,
+          0.25,
+          0.75
+        ],
+        [
+          82,
+          164,
+          -0.25,
+          0.25
+        ],
+        [
+          49,
+          140,
+          0,
+          0.5
+        ],
+        [
+          36,
+          113,
+          0,
+          -0.5
+        ],
+        [
+          66,
+          125,
+          -0.25,
+          0.5
+        ],
+        [
+          118,
+          111,
+          0.5,
+          0
+        ],
+        [
+          105,
+          58,
+          0.5,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 21,
+      "id": "crying",
+      "label": "泣き顔",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_crying.png",
+        "bytes": 512344,
+        "sha256": "e4ee1b78aab19de9535e087239c869f2c90d4d0eb4c457130d74060905e04395",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3873,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3873,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_crying.png",
+        "bytes": 12355,
+        "sha256": "087e87f30496932e5c9daa2d9c8ae5ff8581cb6ae1e7447db0321bc2b2e199d4",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 183,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 183,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_crying.webp",
+        "bytes": 82314,
+        "sha256": "64b7e8c3c068c29ad843a116ac0d087014f1ef10709cc5250ac8d350678788ca",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Quietly weeping. Dim orange dots at the bottom of the black sockets, clear icy pale blue stylized tears gathered on the lower black eye rims, one small bright outlined little teardrop trail down one cheek of the rigid mask, no flood.",
+      "generated": "exec-175e2c7c-1702-4bf7-85bf-fa149b869cd2.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/crying.png",
+        "bytes": 1954388,
+        "sha256": "faf8c444b525a2d2453d1f647b92e187d9c0d1e8303ceae732f4f0f8dbc9b0bd",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          0.5,
+          0.25
+        ],
+        [
+          52,
+          72,
+          0.25,
+          0.5
+        ],
+        [
+          83,
+          58,
+          -0.5,
+          0.5
+        ],
+        [
+          112,
+          34,
+          -0.25,
+          0.5
+        ],
+        [
+          144,
+          36,
+          0,
+          -0.25
+        ],
+        [
+          160,
+          62,
+          0,
+          0
+        ],
+        [
+          160,
+          91,
+          0.5,
+          0.25
+        ],
+        [
+          147,
+          118,
+          1.25,
+          -2.25
+        ],
+        [
+          121,
+          142,
+          -0.5,
+          0.75
+        ],
+        [
+          98,
+          166,
+          -0.25,
+          0.75
+        ],
+        [
+          82,
+          164,
+          -0.25,
+          0.75
+        ],
+        [
+          49,
+          140,
+          -0.5,
+          -0.25
+        ],
+        [
+          36,
+          113,
+          0.75,
+          0.5
+        ],
+        [
+          66,
+          125,
+          0.25,
+          0.25
+        ],
+        [
+          118,
+          111,
+          -0.5,
+          -0.25
+        ],
+        [
+          105,
+          58,
+          -0.25,
+          0.25
+        ]
+      ]
+    },
+    {
+      "order": 22,
+      "id": "sleepy",
+      "label": "眠そう",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_sleepy.png",
+        "bytes": 512125,
+        "sha256": "3c2dfe0eb314f1429c6b308f2186467b645af81421dc2663d8fb6d632285db2b",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3863,
+          "changedBox": [
+            313,
+            293,
+            394,
+            374
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3863,
+          "changedBox": [
+            313,
+            293,
+            394,
+            374
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_sleepy.png",
+        "bytes": 12379,
+        "sha256": "259bebd3b05977d43c67d297db5716fc3b821d2a0331fe038b0bda4a1ac8d5af",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 172,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 172,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_sleepy.webp",
+        "bytes": 82188,
+        "sha256": "db65d9e20ff4b5a68e99513f95dc2e1f920130f62d6556aae183a1f32a993928",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Drowsy. Two very faint downward-curving dark red glowing crescents at the bottom of the black sockets. No pupils. No other marks.",
+      "generated": "exec-d7ee5575-9e81-4164-b56b-bb1b317610ff.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/sleepy.png",
+        "bytes": 1898183,
+        "sha256": "48124e8bca19b3e45f9c7b3f74ec2f300ca506f3b89c24afeb602b4b5d147ea5",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          0.25,
+          0.25
+        ],
+        [
+          52,
+          72,
+          0,
+          0.25
+        ],
+        [
+          83,
+          58,
+          0.25,
+          0
+        ],
+        [
+          112,
+          34,
+          -0.25,
+          0.5
+        ],
+        [
+          144,
+          36,
+          0.25,
+          0
+        ],
+        [
+          160,
+          62,
+          -0.25,
+          -0.25
+        ],
+        [
+          160,
+          91,
+          0,
+          1.25
+        ],
+        [
+          147,
+          118,
+          -0.25,
+          1.75
+        ],
+        [
+          121,
+          142,
+          -0.25,
+          1.5
+        ],
+        [
+          98,
+          166,
+          0,
+          1.25
+        ],
+        [
+          82,
+          164,
+          -0.25,
+          0.75
+        ],
+        [
+          49,
+          140,
+          -0.75,
+          -0.5
+        ],
+        [
+          36,
+          113,
+          0.25,
+          0.75
+        ],
+        [
+          66,
+          125,
+          0,
+          0.5
+        ],
+        [
+          118,
+          111,
+          0.25,
+          0.25
+        ],
+        [
+          105,
+          58,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "order": 23,
+      "id": "calm",
+      "label": "穏やかな閉眼",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_calm.png",
+        "bytes": 511392,
+        "sha256": "af1d674bb6a34635147711e569aca8f363c8170af47a5c741f23b053d84af922",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3858,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3858,
+          "changedBox": [
+            313,
+            293,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_calm.png",
+        "bytes": 12323,
+        "sha256": "69cc77733e783d388550612f21a1cfa78e6ed10174fb1f5d20e76ff639122f13",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 192,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 192,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_calm.webp",
+        "bytes": 82194,
+        "sha256": "3f9427803fecdb688b86e1f8d7625390e1e7d52972ede1e3b7eb561444f67614",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Peaceful, both eyes closed. Both light sources extinguished, eyes uniformly near-black empty sockets. A single very thin dull red downward arc very low in each black socket like a closed eye. No human face.",
+      "generated": "exec-93c30d1e-cc4f-4f4d-a43e-e155be44e888.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/calm.png",
+        "bytes": 1958322,
+        "sha256": "d43480e69ce6640bfc689ca65a1b2f384f9004944e51cc573f0a0bf854c7bccd",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          0.25,
+          0
+        ],
+        [
+          52,
+          72,
+          -0.5,
+          0.5
+        ],
+        [
+          83,
+          58,
+          -0.25,
+          0.25
+        ],
+        [
+          112,
+          34,
+          -0.5,
+          0.5
+        ],
+        [
+          144,
+          36,
+          0.25,
+          0
+        ],
+        [
+          160,
+          62,
+          -0.25,
+          0.25
+        ],
+        [
+          160,
+          91,
+          -0.75,
+          2
+        ],
+        [
+          147,
+          118,
+          -1,
+          2
+        ],
+        [
+          121,
+          142,
+          0,
+          1
+        ],
+        [
+          98,
+          166,
+          0,
+          0.25
+        ],
+        [
+          82,
+          164,
+          0.25,
+          0.25
+        ],
+        [
+          49,
+          140,
+          -0.5,
+          -0.25
+        ],
+        [
+          36,
+          113,
+          0,
+          0.75
+        ],
+        [
+          66,
+          125,
+          -0.25,
+          -0.25
+        ],
+        [
+          118,
+          111,
+          0,
+          0.5
+        ],
+        [
+          105,
+          58,
+          0.5,
+          -0.25
+        ]
+      ]
+    },
+    {
+      "order": 24,
+      "id": "relieved",
+      "label": "安堵",
+      "hd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing_hd/striker_cain_relieved.png",
+        "bytes": 512171,
+        "sha256": "83aa2273b86ecbfd9ec43f087928066c683b227418c8fbe419e8efbe13c6d8db",
+        "size": [
+          600,
+          870
+        ],
+        "type": 6,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3876,
+          "changedBox": [
+            313,
+            294,
+            394,
+            373
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            3,
+            76,
+            596,
+            863
+          ],
+          "alpha1": [
+            3,
+            76,
+            596,
+            864
+          ],
+          "differences": 3876,
+          "changedBox": [
+            313,
+            294,
+            394,
+            373
+          ],
+          "outside": 0
+        }
+      },
+      "sd": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/standing/striker_cain_relieved.png",
+        "bytes": 12385,
+        "sha256": "f322918fc39960deea4a4c324d9fc47539189dc15cb7c8a1ad596918d9cbf18a",
+        "size": [
+          200,
+          290
+        ],
+        "type": 3,
+        "vsBase": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 190,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        },
+        "vsNormal": {
+          "alphaChanges": 0,
+          "alpha128": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "alpha1": [
+            1,
+            25,
+            198,
+            287
+          ],
+          "differences": 190,
+          "changedBox": [
+            104,
+            97,
+            131,
+            123
+          ],
+          "outside": 0
+        }
+      },
+      "webp": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/webp/standing_hd/striker_cain_relieved.webp",
+        "bytes": 82326,
+        "sha256": "309dc5429bb828be394316c8b41cd1ae4dcd1e8839b08d9e5028fb3038d45503",
+        "size": [
+          600,
+          870
+        ],
+        "alphaChanges": 0
+      },
+      "prompt": "Use case: precise-object-edit. One in-place expression cel for Cain, our original chibi masked game character. This reference image is EXACTLY the intentional tight square cropped edit target. Change ONLY the luminous eyes and subtle expression marks on his rigid ivory mask. Keep EXACT same canvas crop, size, character facing screen RIGHT, unaltered dark hood and costume, design and asymmetric mask perspective, planes and shading. Keep both sockets at their original positions: larger round one on image LEFT, smaller and narrower on image RIGHT. Black sockets with red-orange luminescence. Preserve chibi graphic cel rendering. No human face, mouth, nose, eyebrows or fleshy eyelids, no skull teeth, writing, glyphs, effects outside mask, no reframing or mirroring. Exactly one square image, keep background transparent. Emotion conveyed exclusively by eye light and minimal graphic accents. Quiet relief. Warm, gently down-curving luminous orange arcs inside otherwise black eye sockets like soft closed eyes, and one tiny sweat drop drawn in pale blue at temple on the mask.",
+      "generated": "exec-2a862a87-f990-42ec-a651-9d875930dbf6.png",
+      "original": {
+        "file": "art/source/_prototypes/2026-12-16-striker-expressions/cain/original/relieved.png",
+        "bytes": 1872485,
+        "sha256": "a8b69407f1dc34feed1a0ed04f66502fae30aa0edfae403dbe4da939063e7aac",
+        "size": [
+          1254,
+          1254
+        ],
+        "type": 6
+      },
+      "anchorsXYdXdY": [
+        [
+          26,
+          86,
+          0.5,
+          0.75
+        ],
+        [
+          52,
+          72,
+          0.25,
+          -0.25
+        ],
+        [
+          83,
+          58,
+          0.25,
+          -0.5
+        ],
+        [
+          112,
+          34,
+          -0.75,
+          -0.25
+        ],
+        [
+          144,
+          36,
+          0.25,
+          0.25
+        ],
+        [
+          160,
+          62,
+          0.25,
+          -0.75
+        ],
+        [
+          160,
+          91,
+          0.75,
+          2.75
+        ],
+        [
+          147,
+          118,
+          1.75,
+          2
+        ],
+        [
+          121,
+          142,
+          0.25,
+          2.25
+        ],
+        [
+          98,
+          166,
+          -0.25,
+          2.5
+        ],
+        [
+          82,
+          164,
+          -0.25,
+          2.25
+        ],
+        [
+          49,
+          140,
+          0,
+          0.5
+        ],
+        [
+          36,
+          113,
+          0.5,
+          1.25
+        ],
+        [
+          66,
+          125,
+          0.25,
+          1.25
+        ],
+        [
+          118,
+          111,
+          0,
+          0
+        ],
+        [
+          105,
+          58,
+          -0.5,
+          -0.25
+        ]
+      ]
+    }
+  ],
+  "review": [
+    {
+      "file": "docs/agent-log/2026-12-16-striker-expressions/cain-expressions.png",
+      "bytes": 1998316,
+      "sha256": "c1e74e6643fb80cf46399c7c9c9f6e28646e2c305fde906051677df500f8daf2",
+      "size": [
+        1152,
+        3840
+      ],
+      "type": 6
+    },
+    {
+      "file": "docs/agent-log/2026-12-16-striker-expressions/cain-switch.gif",
+      "bytes": 710852,
+      "sha256": "18e1d1f0fe9ab5e6291e3bf3acdb86482ef7085b46e5ac745567f51db89fdd9f",
+      "size": [
+        1080,
+        936
+      ]
+    }
+  ],
+  "gif": {
+    "frames": 24,
+    "delaysInHundredths": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "decodedOutsideFaceVsNormal": [
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      },
+      {
+        "hd": 0,
+        "sd": 0
+      }
+    ]
+  },
+  "byteCounts": {
+    "hdPNG": 12438134,
+    "dotPNG": 297094,
+    "hdWebP": 1975784,
+    "liveHD": 82290,
+    "liveDot": 0,
+    "proposed": 2272878,
+    "deltaVsLive": 2190588,
+    "deltaKeepingLegacyDot": 2190588,
+    "originals": 44375317,
+    "review": 2709168,
+    "actualDelta": 0
+  }
+}
