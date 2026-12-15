@@ -1,0 +1,5907 @@
+{
+  "version": 2,
+  "date": "2026-12-15",
+  "status": "提案のみ。未採用、ゲームへの組み込みなし。",
+  "generation": "OpenAI ImageGen / transparent_background=true / 1 part per image",
+  "sources": "prompts.json",
+  "cropFormat": [
+    "x",
+    "y",
+    "width",
+    "height"
+  ],
+  "palette": "キャラ単位127色以内、先頭15色は共通。PNGは各部品で使う色のみ格納、透明はインデックス0。",
+  "heroes": [
+    {
+      "id": "default",
+      "name": "残光剣士セラ",
+      "trait": "残光の軌跡",
+      "concept": "二重の残光　紺の軍装を縁取る銀。緋の剣線を白い残光が追う。",
+      "skills": [
+        [
+          "瞬歩",
+          3
+        ],
+        [
+          "残光乱舞",
+          6
+        ]
+      ],
+      "preview": "docs/agent-log/2026-12-15-character-ui2/01-sera.png",
+      "palette": [
+        "#100c15",
+        "#24161a",
+        "#513024",
+        "#875132",
+        "#ba7948",
+        "#e2a862",
+        "#ffdc98",
+        "#fff2c7",
+        "#fffaff",
+        "#191922",
+        "#383241",
+        "#685767",
+        "#ac97a1",
+        "#c7c9d6",
+        "#f1e9dd",
+        "#1b0406",
+        "#fd6d5e",
+        "#fad4e0",
+        "#ae050f",
+        "#ad855b",
+        "#fc5f43",
+        "#5b3e48",
+        "#ca9257",
+        "#886466",
+        "#f41f2a",
+        "#88604c",
+        "#bf0c19",
+        "#191a35",
+        "#6f1119",
+        "#d02d2c",
+        "#990812",
+        "#842a34",
+        "#570209",
+        "#964c1a",
+        "#a5292a",
+        "#0d0d1d",
+        "#b25e25",
+        "#84020a",
+        "#6f4f39",
+        "#1b0d14",
+        "#d66166",
+        "#755f77",
+        "#fb4b44",
+        "#30243b",
+        "#fffed1",
+        "#5e2c3c",
+        "#6d040c",
+        "#ba99b4",
+        "#fde5f7",
+        "#f2060c",
+        "#925b31",
+        "#f77c82",
+        "#a15f29",
+        "#850d17",
+        "#280e0e",
+        "#fc998e",
+        "#fbaaae",
+        "#c76c2f",
+        "#cf4f48",
+        "#a2464e",
+        "#473b5c",
+        "#b77a7e",
+        "#fb3e2c",
+        "#0d0404",
+        "#442631",
+        "#050412",
+        "#d2805f",
+        "#6e2e14",
+        "#891c1c",
+        "#ce9b97",
+        "#cfacb8",
+        "#efc2ac",
+        "#fbaa53",
+        "#2e0206",
+        "#fa353b",
+        "#a86868",
+        "#a4151e",
+        "#e59442",
+        "#fc8c60",
+        "#430208",
+        "#bf1d21",
+        "#cf3c37",
+        "#7e4450",
+        "#5b1926",
+        "#e1b68b",
+        "#b27234",
+        "#fbc3cd",
+        "#f4151d",
+        "#fecc6a",
+        "#e0bbd3",
+        "#371e1f",
+        "#b1859b",
+        "#674a5b",
+        "#997e8d",
+        "#5e341e",
+        "#813e17",
+        "#b69381",
+        "#f9b867",
+        "#fc2928",
+        "#fabe86",
+        "#2a2b50",
+        "#410d1b",
+        "#8d707e",
+        "#dd1f27",
+        "#6d3e22",
+        "#a36c44",
+        "#0d0815",
+        "#cd8239",
+        "#d5a471",
+        "#ac3f2f",
+        "#fff48b",
+        "#3d1207",
+        "#572810",
+        "#281c2f",
+        "#47200e",
+        "#fcd7b8",
+        "#580b14",
+        "#2c151f",
+        "#141223",
+        "#fed382",
+        "#824628",
+        "#fffbae",
+        "#fffdeb",
+        "#010001",
+        "#ffffff",
+        "#d0050f",
+        "#d8121e"
+      ],
+      "parts": {
+        "energy": {
+          "label": "エナジー",
+          "display": [
+            92,
+            92
+          ],
+          "raster": [
+            69,
+            69
+          ],
+          "original": "original/default/energy.png",
+          "pixel": "pixel/default/energy.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            38,
+            5,
+            1168,
+            1244
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": true
+          },
+          "sourceBytes": 1828756,
+          "sourceSha256": "b4d35c033381ee379eb82d712f732fa828dc7baafa3cbe9e8a73d60fdf56f54d",
+          "pixelBytes": 2115,
+          "pixelSha256": "e2e3d40b7f7782b03a0a0153f8a1e53b39ae7db253a0e95849dcff3b5dc9fa24",
+          "colors": 120
+        },
+        "tactical": {
+          "label": "戦技",
+          "display": [
+            88,
+            60
+          ],
+          "raster": [
+            66,
+            45
+          ],
+          "original": "original/default/tactical.png",
+          "pixel": "pixel/default/tactical.png",
+          "sourceSize": [
+            1586,
+            992
+          ],
+          "crop": [
+            1,
+            0,
+            1585,
+            977
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2271342,
+          "sourceSha256": "4d53eeb082ba8f960f46d1629c4c1c5bcdf3d873a262590ba878be37c9348eaa",
+          "pixelBytes": 1728,
+          "pixelSha256": "9c69f881024c93dc94e98b39eb0bdf6b30d68f41cecbca5ae9c0c5d62cd783cd",
+          "colors": 120
+        },
+        "ultimate": {
+          "label": "奥義",
+          "display": [
+            88,
+            60
+          ],
+          "raster": [
+            66,
+            45
+          ],
+          "original": "original/default/ultimate.png",
+          "pixel": "pixel/default/ultimate.png",
+          "sourceSize": [
+            1586,
+            992
+          ],
+          "crop": [
+            2,
+            3,
+            1581,
+            975
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2140762,
+          "sourceSha256": "28516d0548efbbb69e7aa7efeed6f8ea153fcb1eeee9013ff56697bc5014679a",
+          "pixelBytes": 1682,
+          "pixelSha256": "64489252784ec8d41567bc923d353965f02a4a9d87e6092ed5b412474cc71bd1",
+          "colors": 119
+        },
+        "crest": {
+          "label": "本人の紋章",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/default/crest.png",
+          "pixel": "pixel/default/crest.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            6,
+            12,
+            1215,
+            1230
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 1697122,
+          "sourceSha256": "98b374a8f40d2bfb750da3d28612e76e08e7de9af62fbc09c2460eef2c2c1361",
+          "pixelBytes": 2056,
+          "pixelSha256": "ba935fe592f419f221961f3d2f6d8dac622facda1bd8ea19da623aba655357ff",
+          "colors": 120
+        },
+        "tacticMark": {
+          "label": "戦技の絵",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/default/tacticMark.png",
+          "pixel": "pixel/default/tacticMark.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            6,
+            15,
+            1168,
+            1226
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 2124321,
+          "sourceSha256": "e4b72d672903bc826af3fa3070a25a518ec536515bd611ecb4343b7d91811a96",
+          "pixelBytes": 2534,
+          "pixelSha256": "4417e00acb2f8b96ab22891ab2b3b55ac8b1241682b04082d502a0aafb202b35",
+          "colors": 127
+        },
+        "ultimateMark": {
+          "label": "奥義の絵",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/default/ultimateMark.png",
+          "pixel": "pixel/default/ultimateMark.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            7,
+            2,
+            1239,
+            1251
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 2927284,
+          "sourceSha256": "e9d5710d78b4867f83999b232abbf6552df205c11b35e0e3db6b426646413a91",
+          "pixelBytes": 3030,
+          "pixelSha256": "d4997e351afe11c53453572f7c2aae7a9cf2a8ae25039d408c7d077097c7e37c",
+          "colors": 127
+        },
+        "avatar": {
+          "label": "肖像",
+          "display": [
+            76,
+            76
+          ],
+          "raster": [
+            76,
+            76
+          ],
+          "original": "original/default/avatar.png",
+          "pixel": "pixel/default/avatar.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            8,
+            2,
+            1228,
+            1251
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.59,
+            "lift": 1.01,
+            "contain": true
+          },
+          "sourceBytes": 2684763,
+          "sourceSha256": "ee067f3cfa3d8e31952da8894e17c529e69ef54c98dd69400eb5745a305e306d",
+          "pixelBytes": 3789,
+          "pixelSha256": "c10a03d36ceb3bcfdbcaa7204b5be808b00cb8cd04ae6918365349dcc94b0fc2",
+          "colors": 126
+        },
+        "seal": {
+          "label": "カットインの背景",
+          "display": [
+            152,
+            152
+          ],
+          "raster": [
+            114,
+            114
+          ],
+          "original": "original/default/seal.png",
+          "pixel": "pixel/default/seal.png",
+          "sourceSize": [
+            1292,
+            1218
+          ],
+          "crop": [
+            3,
+            2,
+            1277,
+            1213
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": true
+          },
+          "sourceBytes": 1699789,
+          "sourceSha256": "838848442367d3480e2dc300d399df444ad0905ad20d940e8d7d4dc53a7097df",
+          "pixelBytes": 4966,
+          "pixelSha256": "d4d353664789f05f78c50f530244197361e815f35b6e4aec683a8a1bbeeacdb6",
+          "colors": 127
+        },
+        "ready": {
+          "label": "READY",
+          "display": [
+            152,
+            60
+          ],
+          "raster": [
+            114,
+            45
+          ],
+          "original": "original/default/ready.png",
+          "pixel": "pixel/default/ready.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            8,
+            16,
+            2154,
+            670
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2144794,
+          "sourceSha256": "bac2e818e208de34895aa92670aa907eeb0162f49ccedbc5e1dd5a17c2adee6d",
+          "pixelBytes": 2764,
+          "pixelSha256": "0bd7c2898664e114241d5b6b6e197831a034825b9d6ff37efe4cbe0543f5c1fd",
+          "colors": 120
+        },
+        "combo": {
+          "label": "コンボ",
+          "display": [
+            184,
+            80
+          ],
+          "raster": [
+            138,
+            60
+          ],
+          "original": "original/default/combo.png",
+          "pixel": "pixel/default/combo.png",
+          "sourceSize": [
+            1983,
+            793
+          ],
+          "crop": [
+            7,
+            8,
+            1971,
+            776
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1587613,
+          "sourceSha256": "e2babedb722446df9ae5e93735f0e4d125fcd994d1a6c3f21a48eb4d86f688c5",
+          "pixelBytes": 3442,
+          "pixelSha256": "da54b3325fe0672975c8d54ddc9f437d52f39e051433ca88da6742af7649984a",
+          "colors": 123
+        },
+        "gauge": {
+          "label": "ゲージ外周",
+          "display": [
+            184,
+            26
+          ],
+          "raster": [
+            184,
+            26
+          ],
+          "original": "original/default/gauge.png",
+          "pixel": "pixel/default/gauge.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            9,
+            206,
+            2154,
+            290
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 664678,
+          "sourceSha256": "121806a530ecc6adf124c57e9e751173096d532fb702629b0f0dbdc8bb09a385",
+          "pixelBytes": 1756,
+          "pixelSha256": "ad93dd35b346c5c408ff5d39382d1bd039f11e6ea668df30b72bcbfa329fe826",
+          "colors": 113
+        },
+        "segment": {
+          "label": "ゲージ1目盛り",
+          "display": [
+            16,
+            18
+          ],
+          "raster": [
+            16,
+            18
+          ],
+          "original": "original/default/segment.png",
+          "pixel": "pixel/default/segment.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            177,
+            199,
+            889,
+            850
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.28,
+            "lift": 0.92,
+            "contain": false
+          },
+          "sourceBytes": 1392207,
+          "sourceSha256": "e5cffe8089e8b1490a6d65561be8f9bb5e2c77f5d62ec1b38ca8130066860092",
+          "pixelBytes": 460,
+          "pixelSha256": "142f7af1e81fca66f27af4071bbc567c2ba09bbcec9d68158525d1a812c2141b",
+          "colors": 56
+        },
+        "hint": {
+          "label": "MAX・NEXT・WILD",
+          "display": [
+            80,
+            22
+          ],
+          "raster": [
+            80,
+            22
+          ],
+          "original": "original/default/hint.png",
+          "pixel": "pixel/default/hint.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            6,
+            5,
+            2161,
+            712
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1731162,
+          "sourceSha256": "63acc746b43216aefb9921ae0a6766f823ea27b5e1da9d4bd13a3feae86a1ea5",
+          "pixelBytes": 1146,
+          "pixelSha256": "1847dad7dc77ed7849966ad2816fcb7dc005d91b6741313a11ca90104630e00b",
+          "colors": 124
+        },
+        "aim": {
+          "label": "対象矢印",
+          "display": [
+            74,
+            32
+          ],
+          "raster": [
+            74,
+            32
+          ],
+          "original": "original/default/aim.png",
+          "pixel": "pixel/default/aim.png",
+          "sourceSize": [
+            1774,
+            887
+          ],
+          "crop": [
+            7,
+            8,
+            1760,
+            866
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1582214,
+          "sourceSha256": "e5785a067a44c01026e2a5620c498bf9808964a8a4ef99533adc60f8d176478b",
+          "pixelBytes": 1429,
+          "pixelSha256": "a48ebd4cbc91c62446d14930f342a11f38433987b092fe3ebb570ad7a71fd4cc",
+          "colors": 121
+        },
+        "intent": {
+          "label": "行動予告",
+          "display": [
+            128,
+            42
+          ],
+          "raster": [
+            128,
+            42
+          ],
+          "original": "original/default/intent.png",
+          "pixel": "pixel/default/intent.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            15,
+            8,
+            2142,
+            668
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1791683,
+          "sourceSha256": "98130d538dba8fcd2d486fe4d56c0e536685464100d99d7647adece4211918a6",
+          "pixelBytes": 1731,
+          "pixelSha256": "92d4bead08704bd500abcf5712ab23188d4f30c09c4a185bdd3a6dfccb84bd9c",
+          "colors": 107
+        },
+        "name": {
+          "label": "名前",
+          "display": [
+            172,
+            38
+          ],
+          "raster": [
+            172,
+            38
+          ],
+          "original": "original/default/name.png",
+          "pixel": "pixel/default/name.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            25,
+            31,
+            2133,
+            525
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1157696,
+          "sourceSha256": "d99bac52b15e957a4afefc5b360fb46e81ac3cf97f8d6bf50f63ea5fc4f3ff6a",
+          "pixelBytes": 2211,
+          "pixelSha256": "455eca20bbb84ced175125684e4f79385bdbcc164deb4fc6d42e23947c12f3c3",
+          "colors": 126
+        },
+        "record": {
+          "label": "行動ログ",
+          "display": [
+            148,
+            42
+          ],
+          "raster": [
+            148,
+            42
+          ],
+          "original": "original/default/record.png",
+          "pixel": "pixel/default/record.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            21,
+            76,
+            2131,
+            539
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1757329,
+          "sourceSha256": "d5e2ea2de6f4f46ac58619e6e929875b90ee3ae0331a4d4670f820946361e2e5",
+          "pixelBytes": 2368,
+          "pixelSha256": "9d3c0440b1405010f9ef98cbed62e69ce3d216e55cde2fa8a4ace4ea1b604919",
+          "colors": 115
+        },
+        "focus": {
+          "label": "足元の選択印",
+          "display": [
+            160,
+            36
+          ],
+          "raster": [
+            160,
+            36
+          ],
+          "original": "original/default/focus.png",
+          "pixel": "pixel/default/focus.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            12,
+            175,
+            2148,
+            368
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 739871,
+          "sourceSha256": "e49006a5f78f2b8a5a2553db1ee148ea07fd1f6e9c700e6884f7dff155c8e98d",
+          "pixelBytes": 2046,
+          "pixelSha256": "f062a3dbbdfef0aaf80439569370886e20e155f1f11ed7974dcba37e0e5757e8",
+          "colors": 115
+        },
+        "cutin": {
+          "label": "技名帯",
+          "display": [
+            330,
+            76
+          ],
+          "raster": [
+            248,
+            57
+          ],
+          "original": "original/default/cutin.png",
+          "pixel": "pixel/default/cutin.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            5,
+            14,
+            2160,
+            695
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2488995,
+          "sourceSha256": "0653e215585244156625ae3ce761bed836ffb09e4213f52e09f71571afb3396d",
+          "pixelBytes": 6906,
+          "pixelSha256": "34d4b88f2d14c13b9de2190ba3593ef26e6e31ea8fc6755660b9f0bf53258521",
+          "colors": 125
+        },
+        "saved": {
+          "label": "残光再実行",
+          "display": [
+            182,
+            50
+          ],
+          "raster": [
+            182,
+            50
+          ],
+          "original": "original/default/saved.png",
+          "pixel": "pixel/default/saved.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            35,
+            90,
+            2106,
+            488
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1385898,
+          "sourceSha256": "125af3166618942ed292aef6a706192719f8f2f461e8564fcab2afbd0a2f219c",
+          "pixelBytes": 3684,
+          "pixelSha256": "f269dfa795b237a8697b73f8321c6207d7fbef25d4fc0166e3aa00a657184f1e",
+          "colors": 121
+        }
+      },
+      "bytes": 51843
+    },
+    {
+      "id": "striker_shion",
+      "name": "転相拳士シオン",
+      "trait": "呼吸転換",
+      "concept": "静と動の呼吸　静の青い水面と、動の赤い気流を両拳に宿す。",
+      "skills": [
+        [
+          "転身",
+          1
+        ],
+        [
+          "両極拳",
+          7
+        ]
+      ],
+      "preview": "docs/agent-log/2026-12-15-character-ui2/02-shion.png",
+      "palette": [
+        "#100c15",
+        "#24161a",
+        "#513024",
+        "#875132",
+        "#ba7948",
+        "#e2a862",
+        "#ffdc98",
+        "#fff2c7",
+        "#fffaff",
+        "#191922",
+        "#383241",
+        "#685767",
+        "#ac97a1",
+        "#c7c9d6",
+        "#f1e9dd",
+        "#813466",
+        "#d67c3e",
+        "#fb2107",
+        "#fe3d04",
+        "#b70403",
+        "#985d2c",
+        "#2d68e5",
+        "#fe5b09",
+        "#6d3011",
+        "#9df0fe",
+        "#2752c8",
+        "#483132",
+        "#fedbb6",
+        "#7e100e",
+        "#764c2b",
+        "#d80401",
+        "#b68a73",
+        "#06174c",
+        "#670e0d",
+        "#930202",
+        "#42d9ff",
+        "#220609",
+        "#9a1612",
+        "#fd6c3f",
+        "#9f796a",
+        "#82431c",
+        "#502410",
+        "#6af5ff",
+        "#fff976",
+        "#2045ad",
+        "#fbb179",
+        "#902b1b",
+        "#0984f1",
+        "#2d468d",
+        "#fece6e",
+        "#e39845",
+        "#f7c4a0",
+        "#f50901",
+        "#32242b",
+        "#b05e21",
+        "#523e45",
+        "#211210",
+        "#e8cbc8",
+        "#407bd0",
+        "#056de4",
+        "#ffffc7",
+        "#c68c46",
+        "#fffee4",
+        "#0445e6",
+        "#060e31",
+        "#ae6e37",
+        "#4e0909",
+        "#deb49b",
+        "#360907",
+        "#c3712a",
+        "#475e9f",
+        "#7e5a46",
+        "#7d6e86",
+        "#1fc2ff",
+        "#9a6b45",
+        "#193891",
+        "#db7b1c",
+        "#8d9cbd",
+        "#fffc9e",
+        "#381d14",
+        "#03279a",
+        "#d29065",
+        "#b64135",
+        "#954917",
+        "#fc8e5c",
+        "#1e3071",
+        "#6996e2",
+        "#171a36",
+        "#0346ac",
+        "#4a4f72",
+        "#1b2450",
+        "#74befa",
+        "#071e69",
+        "#ffd040",
+        "#44a3fa",
+        "#fc4d2e",
+        "#353a64",
+        "#6279b1",
+        "#d81c10",
+        "#2d64bb",
+        "#683e25",
+        "#d74d2b",
+        "#0361c8",
+        "#b54510",
+        "#ffef47",
+        "#130708",
+        "#042f7e",
+        "#664a44",
+        "#ffb723",
+        "#e0a77b",
+        "#3885f6",
+        "#b71f18",
+        "#f89032",
+        "#caa08a",
+        "#f93222",
+        "#fe7a0b",
+        "#da2e1d",
+        "#87675e",
+        "#0fa0fa",
+        "#0352bc",
+        "#fd9d0d",
+        "#023e97",
+        "#fcb14f",
+        "#030103",
+        "#cffcfe",
+        "#040617",
+        "#11101f"
+      ],
+      "parts": {
+        "energy": {
+          "label": "エナジー",
+          "display": [
+            92,
+            92
+          ],
+          "raster": [
+            69,
+            69
+          ],
+          "original": "original/striker_shion/energy.png",
+          "pixel": "pixel/striker_shion/energy.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            18,
+            4,
+            1218,
+            1246
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": true
+          },
+          "sourceBytes": 2166741,
+          "sourceSha256": "decd662e728e29092079b28ea317e3557cabd2404eedeb82acb55742ac3ead07",
+          "pixelBytes": 2283,
+          "pixelSha256": "47e8a50a00210b64eb3561fc0da74a04437fe0cd742df1ea2c5e29d49f04b322",
+          "colors": 103
+        },
+        "tactical": {
+          "label": "戦技",
+          "display": [
+            88,
+            60
+          ],
+          "raster": [
+            66,
+            45
+          ],
+          "original": "original/striker_shion/tactical.png",
+          "pixel": "pixel/striker_shion/tactical.png",
+          "sourceSize": [
+            1586,
+            992
+          ],
+          "crop": [
+            9,
+            10,
+            1564,
+            931
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2359289,
+          "sourceSha256": "75dd3cfd6da704b27b3b2d4e7b183f67819fb8f33f0cc6e66661f6c4c7d51e8d",
+          "pixelBytes": 1728,
+          "pixelSha256": "5eb8db220346b2aa36069c6698b871b5cf6635958c4d8c43663a7cf0f6eb4453",
+          "colors": 106
+        },
+        "ultimate": {
+          "label": "奥義",
+          "display": [
+            88,
+            60
+          ],
+          "raster": [
+            66,
+            45
+          ],
+          "original": "original/striker_shion/ultimate.png",
+          "pixel": "pixel/striker_shion/ultimate.png",
+          "sourceSize": [
+            1586,
+            992
+          ],
+          "crop": [
+            6,
+            7,
+            1575,
+            919
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2403975,
+          "sourceSha256": "ac18f1f9ac17f95feec3368c2cef736e70576e294aeed43208fe892f7a7bb385",
+          "pixelBytes": 1875,
+          "pixelSha256": "63f00036b5530c10a57e524f566367175b72edbf8c543ceca0e7c711f56949a6",
+          "colors": 111
+        },
+        "crest": {
+          "label": "本人の紋章",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/striker_shion/crest.png",
+          "pixel": "pixel/striker_shion/crest.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            85,
+            35,
+            1074,
+            1188
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 1962118,
+          "sourceSha256": "2e7c53b8738d367206faa5b570aff61a5deef069e18e94a355b9aa52c0390f3d",
+          "pixelBytes": 2270,
+          "pixelSha256": "ef1a8a5eb5a224358adefcfbf0d7efbe9f937f8658bc4df194b579892a7618e2",
+          "colors": 102
+        },
+        "tacticMark": {
+          "label": "戦技の絵",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/striker_shion/tacticMark.png",
+          "pixel": "pixel/striker_shion/tacticMark.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            17,
+            18,
+            1220,
+            1231
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 2660454,
+          "sourceSha256": "7cc8f9f030ea6849689dee07bcad7060717a0e6930032ec0952a4c4871c61a2b",
+          "pixelBytes": 2999,
+          "pixelSha256": "9cef5f2e1105451a1584a18eced40440a5efb04b2d6ee93864c984a465c72ebe",
+          "colors": 126
+        },
+        "ultimateMark": {
+          "label": "奥義の絵",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/striker_shion/ultimateMark.png",
+          "pixel": "pixel/striker_shion/ultimateMark.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            1,
+            2,
+            1252,
+            1250
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 3022020,
+          "sourceSha256": "9cd5428024b8ba738334bfc8388d7b1f5f4a089310c034d1c197dabcb6b5a487",
+          "pixelBytes": 3078,
+          "pixelSha256": "d3178ae9aba84fb8a94a67f1183116f45151f6c583fd84dd51357833b13f431b",
+          "colors": 127
+        },
+        "avatar": {
+          "label": "肖像",
+          "display": [
+            76,
+            76
+          ],
+          "raster": [
+            76,
+            76
+          ],
+          "original": "original/striker_shion/avatar.png",
+          "pixel": "pixel/striker_shion/avatar.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            2,
+            1,
+            1246,
+            1253
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.59,
+            "lift": 1.01,
+            "contain": true
+          },
+          "sourceBytes": 2572338,
+          "sourceSha256": "1da44fe19dbd4de13e44b7ab07a111a6094fa24d70cb8f742bced55be9f6e449",
+          "pixelBytes": 3473,
+          "pixelSha256": "8d4179ea7059318cade4f329de4e503fbc5f03e5c784f615ba443f5e110cb937",
+          "colors": 112
+        },
+        "seal": {
+          "label": "カットインの背景",
+          "display": [
+            152,
+            152
+          ],
+          "raster": [
+            114,
+            114
+          ],
+          "original": "original/striker_shion/seal.png",
+          "pixel": "pixel/striker_shion/seal.png",
+          "sourceSize": [
+            1312,
+            1199
+          ],
+          "crop": [
+            7,
+            4,
+            1298,
+            1189
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": true
+          },
+          "sourceBytes": 2002103,
+          "sourceSha256": "d00ca67d8849f4b7b4e13cac45abefaa314eea14742b27f2145b5b6f421c32a3",
+          "pixelBytes": 5261,
+          "pixelSha256": "cf0418fa65274c831f33cd34c97ed9f721f0cc17ca4c2cdc08a13c1c07cf91d6",
+          "colors": 119
+        },
+        "ready": {
+          "label": "READY",
+          "display": [
+            152,
+            60
+          ],
+          "raster": [
+            114,
+            45
+          ],
+          "original": "original/striker_shion/ready.png",
+          "pixel": "pixel/striker_shion/ready.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            2,
+            1,
+            2169,
+            719
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2464873,
+          "sourceSha256": "53cd618fd8594f24f910fb62ab4a46f4254db80acb2110ccd124540e8e9be9c4",
+          "pixelBytes": 2694,
+          "pixelSha256": "7d6d01c14c92029dc1fbf6789dcd9b5f32ca4734ea25beedc5bc899f8679d754",
+          "colors": 108
+        },
+        "combo": {
+          "label": "コンボ",
+          "display": [
+            184,
+            80
+          ],
+          "raster": [
+            138,
+            60
+          ],
+          "original": "original/striker_shion/combo.png",
+          "pixel": "pixel/striker_shion/combo.png",
+          "sourceSize": [
+            1983,
+            793
+          ],
+          "crop": [
+            5,
+            5,
+            1973,
+            780
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1782139,
+          "sourceSha256": "27b8b31b362e9722b741316e5c40c6b46a21fd91a182418bd2c983c717020bdd",
+          "pixelBytes": 3469,
+          "pixelSha256": "72ad177c1dcf7d25106d402824ae7b8431d90855b4679e722235393585ea46e6",
+          "colors": 119
+        },
+        "gauge": {
+          "label": "ゲージ外周",
+          "display": [
+            184,
+            26
+          ],
+          "raster": [
+            184,
+            26
+          ],
+          "original": "original/striker_shion/gauge.png",
+          "pixel": "pixel/striker_shion/gauge.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            8,
+            145,
+            2158,
+            417
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 992414,
+          "sourceSha256": "84c829f9212cef3215cb5e77f5d61d0b757eb04e47b3b030d1507ee245092370",
+          "pixelBytes": 1969,
+          "pixelSha256": "30e42949fec0a207a363a960464c9ef8b063c73b7735414048f1efe168db535d",
+          "colors": 112
+        },
+        "segment": {
+          "label": "ゲージ1目盛り",
+          "display": [
+            16,
+            18
+          ],
+          "raster": [
+            16,
+            18
+          ],
+          "original": "original/striker_shion/segment.png",
+          "pixel": "pixel/striker_shion/segment.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            84,
+            96,
+            1076,
+            1070
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.28,
+            "lift": 0.92,
+            "contain": false
+          },
+          "sourceBytes": 2150823,
+          "sourceSha256": "85021fff9e4b091b29e578bc9e1366024c01df9cf21bac6ba642bb9c6cee51f4",
+          "pixelBytes": 561,
+          "pixelSha256": "dd12e467dbd3cde7979be95d58f444845569a421c596b35b660e1c6293be4167",
+          "colors": 80
+        },
+        "hint": {
+          "label": "MAX・NEXT・WILD",
+          "display": [
+            80,
+            22
+          ],
+          "raster": [
+            80,
+            22
+          ],
+          "original": "original/striker_shion/hint.png",
+          "pixel": "pixel/striker_shion/hint.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            92,
+            160,
+            1983,
+            425
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1160593,
+          "sourceSha256": "8494104e97fe3ba9cad27f30c3623ba89450b2289c07d3f6113a5014ebd2a076",
+          "pixelBytes": 939,
+          "pixelSha256": "19a9486a27de88600f2942e9711ac0be9fe2005fc36b5f6747bad7281a165608",
+          "colors": 83
+        },
+        "aim": {
+          "label": "対象矢印",
+          "display": [
+            74,
+            32
+          ],
+          "raster": [
+            74,
+            32
+          ],
+          "original": "original/striker_shion/aim.png",
+          "pixel": "pixel/striker_shion/aim.png",
+          "sourceSize": [
+            1774,
+            887
+          ],
+          "crop": [
+            14,
+            5,
+            1745,
+            874
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1878149,
+          "sourceSha256": "badac105a612e834d486cfc0eddf106361f45059af2c734f740914e56723ddf2",
+          "pixelBytes": 1461,
+          "pixelSha256": "eb63d19ead31ecb286eebfd862181287274e8ca98387201d4321391d1415da0f",
+          "colors": 107
+        },
+        "intent": {
+          "label": "行動予告",
+          "display": [
+            128,
+            42
+          ],
+          "raster": [
+            128,
+            42
+          ],
+          "original": "original/striker_shion/intent.png",
+          "pixel": "pixel/striker_shion/intent.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            6,
+            8,
+            2159,
+            639
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1809730,
+          "sourceSha256": "9e6ddd50cff6e2d982bdbfaec1b8a59d147f668e70a84bae8da5ab0e974f984f",
+          "pixelBytes": 1821,
+          "pixelSha256": "89ec20593fe01909c1fac63476f5159311aecbb4592b83be9d0dc7fdfb48b8cc",
+          "colors": 94
+        },
+        "name": {
+          "label": "名前",
+          "display": [
+            172,
+            38
+          ],
+          "raster": [
+            172,
+            38
+          ],
+          "original": "original/striker_shion/name.png",
+          "pixel": "pixel/striker_shion/name.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            13,
+            36,
+            2147,
+            632
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1568033,
+          "sourceSha256": "15a4ac5fee05f1266eabb827baf0c5c73cee12b64b79be27eaef2fef614834a3",
+          "pixelBytes": 2146,
+          "pixelSha256": "24223d483bd8ce67b05357ddd75a3576858e5a9ae27fbdcdc091c8ce2fca4460",
+          "colors": 103
+        },
+        "record": {
+          "label": "行動ログ",
+          "display": [
+            148,
+            42
+          ],
+          "raster": [
+            148,
+            42
+          ],
+          "original": "original/striker_shion/record.png",
+          "pixel": "pixel/striker_shion/record.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            4,
+            104,
+            2163,
+            516
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1748057,
+          "sourceSha256": "cdbb52286bd1b078eb896e3903c86e5c5b52bcb83992c13d8d54b54eedc4fdfa",
+          "pixelBytes": 2518,
+          "pixelSha256": "493db90863849cc1cf55d19cab9d02ff0580d117aefa3fdc7acd279bd273cc86",
+          "colors": 102
+        },
+        "focus": {
+          "label": "足元の選択印",
+          "display": [
+            160,
+            36
+          ],
+          "raster": [
+            160,
+            36
+          ],
+          "original": "original/striker_shion/focus.png",
+          "pixel": "pixel/striker_shion/focus.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            39,
+            205,
+            2093,
+            317
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 682099,
+          "sourceSha256": "894cee9a866d89b1b392902380d3f5d32b982545024cb11ae047e85192a03b5b",
+          "pixelBytes": 2122,
+          "pixelSha256": "d86b67fde1b99f1353581238aa948d5f603ca6c851e866320a33e052e2fcca15",
+          "colors": 106
+        },
+        "cutin": {
+          "label": "技名帯",
+          "display": [
+            330,
+            76
+          ],
+          "raster": [
+            248,
+            57
+          ],
+          "original": "original/striker_shion/cutin.png",
+          "pixel": "pixel/striker_shion/cutin.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            19,
+            40,
+            2140,
+            625
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2147910,
+          "sourceSha256": "bd9b25d931492c6f8841ea07ed98459382d5e428e83bbd3957630c954ffdb88c",
+          "pixelBytes": 6183,
+          "pixelSha256": "4afc55479ff66d2de1526d8673bb2a0ed8112f42ff46a167f488163bff8d2312",
+          "colors": 124
+        },
+        "calm": {
+          "label": "静の位相",
+          "display": [
+            160,
+            68
+          ],
+          "raster": [
+            120,
+            51
+          ],
+          "original": "original/striker_shion/calm.png",
+          "pixel": "pixel/striker_shion/calm.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            29,
+            221,
+            2113,
+            288
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 755666,
+          "sourceSha256": "0472782df73de45f30cd4eea3774599df167b2d62aa9475663139aea7d996855",
+          "pixelBytes": 2425,
+          "pixelSha256": "8e0206dd9d531f23e3d89c2caf65fc36f8d16c706540db30afcbf256b78aaaba",
+          "colors": 66
+        },
+        "motion": {
+          "label": "動の位相",
+          "display": [
+            160,
+            68
+          ],
+          "raster": [
+            120,
+            51
+          ],
+          "original": "original/striker_shion/motion.png",
+          "pixel": "pixel/striker_shion/motion.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            21,
+            30,
+            2131,
+            483
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1598715,
+          "sourceSha256": "b771ce5a9427298598f73d736c1defd4562d006c1dca40efe0ec49b134137ae9",
+          "pixelBytes": 1729,
+          "pixelSha256": "78d8b19bcf928ab31281af16ac32dd1221fe68f6bb970d30a7eb0bd5bf1b3dc9",
+          "colors": 33
+        }
+      },
+      "bytes": 53004
+    },
+    {
+      "id": "striker_cain",
+      "name": "断絶鎌魔カイン",
+      "trait": "断絶の鎌",
+      "concept": "断ち切る鎖　白い仮面と黒鉄の鎌。切れた鎖に紫の瘴気が残る。",
+      "skills": [
+        [
+          "業招き",
+          2
+        ],
+        [
+          "処刑執行",
+          6
+        ]
+      ],
+      "preview": "docs/agent-log/2026-12-15-character-ui2/03-cain.png",
+      "palette": [
+        "#100c15",
+        "#24161a",
+        "#513024",
+        "#875132",
+        "#ba7948",
+        "#e2a862",
+        "#ffdc98",
+        "#fff2c7",
+        "#fffaff",
+        "#191922",
+        "#383241",
+        "#685767",
+        "#ac97a1",
+        "#c7c9d6",
+        "#f1e9dd",
+        "#ef84bb",
+        "#c3585e",
+        "#751f6f",
+        "#fb514b",
+        "#f3986f",
+        "#c48c84",
+        "#370e2a",
+        "#96582c",
+        "#773c63",
+        "#ba6a9e",
+        "#5e3031",
+        "#41151e",
+        "#e27f2c",
+        "#b830a3",
+        "#491d0f",
+        "#e61f2e",
+        "#4f2d3a",
+        "#ce0e20",
+        "#ffbafc",
+        "#9f2b80",
+        "#ffca55",
+        "#711b33",
+        "#f47060",
+        "#a87254",
+        "#93232e",
+        "#6f0612",
+        "#b36837",
+        "#030001",
+        "#833044",
+        "#571b2f",
+        "#a83046",
+        "#6d1f5a",
+        "#c7212f",
+        "#da9d81",
+        "#060712",
+        "#5b0510",
+        "#712f17",
+        "#f4993c",
+        "#942c9a",
+        "#44282f",
+        "#9c653b",
+        "#371913",
+        "#71484d",
+        "#86574e",
+        "#b00617",
+        "#ab5320",
+        "#fbc7ae",
+        "#4f1443",
+        "#8a4d6f",
+        "#190b0e",
+        "#16030a",
+        "#936557",
+        "#2a1313",
+        "#612c4d",
+        "#4a0912",
+        "#492422",
+        "#7a5032",
+        "#fbae51",
+        "#5e1850",
+        "#210f12",
+        "#b31624",
+        "#b1252e",
+        "#8b411c",
+        "#f1b790",
+        "#df40b2",
+        "#39070c",
+        "#ca7231",
+        "#c7926c",
+        "#841722",
+        "#a0534e",
+        "#fe86fa",
+        "#9c1825",
+        "#7e4947",
+        "#210712",
+        "#fc1a25",
+        "#2f1820",
+        "#fffca5",
+        "#d13f3a",
+        "#5b2814",
+        "#fffee9",
+        "#fff781",
+        "#d82b3a",
+        "#ec0818",
+        "#663c25",
+        "#f92d42",
+        "#d443d3",
+        "#970919",
+        "#fbba6e",
+        "#431535",
+        "#ffffca",
+        "#af3fb0",
+        "#392124",
+        "#d7904c",
+        "#ffd677",
+        "#280505",
+        "#9e6c6b",
+        "#9e5587",
+        "#5f111b",
+        "#f55aef",
+        "#764525",
+        "#830716",
+        "#b37d6e",
+        "#c7834f",
+        "#2c0919",
+        "#673e47",
+        "#daa893",
+        "#0d0205",
+        "#872677",
+        "#fb3b32",
+        "#72131e",
+        "#5d3a3a",
+        "#6f4238"
+      ],
+      "parts": {
+        "energy": {
+          "label": "エナジー",
+          "display": [
+            92,
+            92
+          ],
+          "raster": [
+            69,
+            69
+          ],
+          "original": "original/striker_cain/energy.png",
+          "pixel": "pixel/striker_cain/energy.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            13,
+            1,
+            1231,
+            1250
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": true
+          },
+          "sourceBytes": 2203913,
+          "sourceSha256": "8b714243e908dc559595d330d93522c3efe903c337a71a9557fb81dcdf9bc6d2",
+          "pixelBytes": 2386,
+          "pixelSha256": "0ed3115c8c3d96acae22f54849ee71f700f816e4383382c3d87fae466841580e",
+          "colors": 102
+        },
+        "tactical": {
+          "label": "戦技",
+          "display": [
+            88,
+            60
+          ],
+          "raster": [
+            66,
+            45
+          ],
+          "original": "original/striker_cain/tactical.png",
+          "pixel": "pixel/striker_cain/tactical.png",
+          "sourceSize": [
+            1586,
+            992
+          ],
+          "crop": [
+            5,
+            5,
+            1577,
+            938
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2204491,
+          "sourceSha256": "89cdd6ff93c357dcc8b0d218f8b5207c58832b91a1bab89346c3bd09132dc545",
+          "pixelBytes": 1648,
+          "pixelSha256": "57b8d724652480c897e253868e27d4cf96b540f6d6c7d512721035b52a52efc1",
+          "colors": 104
+        },
+        "ultimate": {
+          "label": "奥義",
+          "display": [
+            88,
+            60
+          ],
+          "raster": [
+            66,
+            45
+          ],
+          "original": "original/striker_cain/ultimate.png",
+          "pixel": "pixel/striker_cain/ultimate.png",
+          "sourceSize": [
+            1586,
+            992
+          ],
+          "crop": [
+            6,
+            6,
+            1573,
+            980
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2213358,
+          "sourceSha256": "fd94c0fcf28c30871688b50b8bee68a1380ce1de43f7a4087cc7be3178e82965",
+          "pixelBytes": 1734,
+          "pixelSha256": "af97ce578bb21992bcaa26201d09c546e6d9506415bf008d0f9a530812eb669b",
+          "colors": 118
+        },
+        "crest": {
+          "label": "本人の紋章",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/striker_cain/crest.png",
+          "pixel": "pixel/striker_cain/crest.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            9,
+            10,
+            1236,
+            1234
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 2291621,
+          "sourceSha256": "de7fb43806709e4de2c384ae808b624478f7c1ef094791298fe1fea107aada9d",
+          "pixelBytes": 2627,
+          "pixelSha256": "a736f8b0ec85bf1e89d3e2a6224896c89f72654a3620bfbce6e21fad3c1610e8",
+          "colors": 112
+        },
+        "tacticMark": {
+          "label": "戦技の絵",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/striker_cain/tacticMark.png",
+          "pixel": "pixel/striker_cain/tacticMark.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            9,
+            1,
+            1240,
+            1253
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 2399254,
+          "sourceSha256": "8b2e6a953108bf2b63f9cf04a30bbdcdb84d1859b2326decbb34920c4705e37d",
+          "pixelBytes": 2790,
+          "pixelSha256": "10a3347d9beeba0415ca932a1be6d89b88701f2492992297f71c37c6019c2083",
+          "colors": 111
+        },
+        "ultimateMark": {
+          "label": "奥義の絵",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/striker_cain/ultimateMark.png",
+          "pixel": "pixel/striker_cain/ultimateMark.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            3,
+            6,
+            1247,
+            1246
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 3072878,
+          "sourceSha256": "a5e69ad29fdf09196789ce76fe3119706c7d06151c9e1672bac13114e0a3873a",
+          "pixelBytes": 3289,
+          "pixelSha256": "3df5ede5b6bc1fab14cbca6fa5e94019cbf3aafff5291b09d80dc1bf516fa31c",
+          "colors": 124
+        },
+        "avatar": {
+          "label": "肖像",
+          "display": [
+            76,
+            76
+          ],
+          "raster": [
+            76,
+            76
+          ],
+          "original": "original/striker_cain/avatar.png",
+          "pixel": "pixel/striker_cain/avatar.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            19,
+            0,
+            1209,
+            1253
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.59,
+            "lift": 1.01,
+            "contain": true
+          },
+          "sourceBytes": 2636943,
+          "sourceSha256": "d10ca129fbdf4a9763f48c20a8f6cea7f00a14d47b66952ad8bc090fde0d0a84",
+          "pixelBytes": 3614,
+          "pixelSha256": "e0632835fdb072c9ac33a4eec56a32f5ccffe5e188b0b4d61153f7fd61c07ce5",
+          "colors": 103
+        },
+        "seal": {
+          "label": "カットインの背景",
+          "display": [
+            152,
+            152
+          ],
+          "raster": [
+            114,
+            114
+          ],
+          "original": "original/striker_cain/seal.png",
+          "pixel": "pixel/striker_cain/seal.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            15,
+            1,
+            1232,
+            1251
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": true
+          },
+          "sourceBytes": 1960982,
+          "sourceSha256": "6fdbf65962e3cc19b697ed0f6aeed92cbe757a4431110a2dfd77971108759dcc",
+          "pixelBytes": 5772,
+          "pixelSha256": "8260f4ce1ebd5ac169558819a8d5fc4e27969ab30be6b00bc88b21adcdca9542",
+          "colors": 115
+        },
+        "ready": {
+          "label": "READY",
+          "display": [
+            152,
+            60
+          ],
+          "raster": [
+            114,
+            45
+          ],
+          "original": "original/striker_cain/ready.png",
+          "pixel": "pixel/striker_cain/ready.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            1,
+            1,
+            2170,
+            722
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2169466,
+          "sourceSha256": "671a55e1e4b1d05a3b57b7a522d2a407b7dd81b760db50c16c349a8ce4cd88d5",
+          "pixelBytes": 2529,
+          "pixelSha256": "d113e987f9a75aa525f636d2135473c91efd61e7ec7e5ce2016fdb2e1a523372",
+          "colors": 91
+        },
+        "combo": {
+          "label": "コンボ",
+          "display": [
+            184,
+            80
+          ],
+          "raster": [
+            138,
+            60
+          ],
+          "original": "original/striker_cain/combo.png",
+          "pixel": "pixel/striker_cain/combo.png",
+          "sourceSize": [
+            1983,
+            793
+          ],
+          "crop": [
+            7,
+            3,
+            1967,
+            783
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1686561,
+          "sourceSha256": "6225008dda2911c5cfed247f84c59ecc1b68ef0ce50f56dedbfc0549495a9a8d",
+          "pixelBytes": 3554,
+          "pixelSha256": "6099b5394db11c4060c981e01f3feea771c90c06c9a95527723585e750cc2c42",
+          "colors": 121
+        },
+        "gauge": {
+          "label": "ゲージ外周",
+          "display": [
+            184,
+            26
+          ],
+          "raster": [
+            184,
+            26
+          ],
+          "original": "original/striker_cain/gauge.png",
+          "pixel": "pixel/striker_cain/gauge.png",
+          "sourceSize": [
+            2148,
+            732
+          ],
+          "crop": [
+            7,
+            6,
+            2136,
+            652
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1313575,
+          "sourceSha256": "4f230f1a4e22ffb884db9f4fa5e4edb52b38d231c9de247016f5be4791b5b73a",
+          "pixelBytes": 1688,
+          "pixelSha256": "66c0b5acee996d0a40e1791efb4bf3a058173590a276b87fc40a2b126e805b62",
+          "colors": 88
+        },
+        "segment": {
+          "label": "ゲージ1目盛り",
+          "display": [
+            16,
+            18
+          ],
+          "raster": [
+            16,
+            18
+          ],
+          "original": "original/striker_cain/segment.png",
+          "pixel": "pixel/striker_cain/segment.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            59,
+            73,
+            1139,
+            1133
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.28,
+            "lift": 0.92,
+            "contain": false
+          },
+          "sourceBytes": 2261340,
+          "sourceSha256": "ed8d191d863ffd99b01328f4257894d1026292b3fc0bd092a876f9ee0eae3975",
+          "pixelBytes": 420,
+          "pixelSha256": "bd2868eff94e400f93696a771779ba9914e5b38a8610ce1649051b05610b7230",
+          "colors": 46
+        },
+        "hint": {
+          "label": "MAX・NEXT・WILD",
+          "display": [
+            80,
+            22
+          ],
+          "raster": [
+            80,
+            22
+          ],
+          "original": "original/striker_cain/hint.png",
+          "pixel": "pixel/striker_cain/hint.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            10,
+            9,
+            2153,
+            712
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1716080,
+          "sourceSha256": "6a73fbd3cb15c7dac2eb6fab5877a4a1c7a7293056614078d928bd231eba3776",
+          "pixelBytes": 922,
+          "pixelSha256": "d7e4147b33e1b3d19ace1ec35b10177f2439e6c348bd434d2207a1497cf6eaf5",
+          "colors": 84
+        },
+        "aim": {
+          "label": "対象矢印",
+          "display": [
+            74,
+            32
+          ],
+          "raster": [
+            74,
+            32
+          ],
+          "original": "original/striker_cain/aim.png",
+          "pixel": "pixel/striker_cain/aim.png",
+          "sourceSize": [
+            1774,
+            887
+          ],
+          "crop": [
+            11,
+            7,
+            1749,
+            871
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1559646,
+          "sourceSha256": "4ffc841d98ad64b19d977420a265af6ad23104fc01d6c2b4f6fcbc778d2c1cf9",
+          "pixelBytes": 1270,
+          "pixelSha256": "c7b4f5d1c1b8b9c967d25145e5f6a25ffcbe5c404d6760027dedc61f9eb91e81",
+          "colors": 99
+        },
+        "intent": {
+          "label": "行動予告",
+          "display": [
+            128,
+            42
+          ],
+          "raster": [
+            128,
+            42
+          ],
+          "original": "original/striker_cain/intent.png",
+          "pixel": "pixel/striker_cain/intent.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            1,
+            0,
+            2170,
+            708
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1800659,
+          "sourceSha256": "704ccd0de03645f95839e2176589fb07a7fc1fea1647acad7d3db22c9e246a6e",
+          "pixelBytes": 1705,
+          "pixelSha256": "59523e4031c2943c58c08b35ea5163aefd182615b5db61ab8cd0d04d55e026ce",
+          "colors": 82
+        },
+        "name": {
+          "label": "名前",
+          "display": [
+            172,
+            38
+          ],
+          "raster": [
+            172,
+            38
+          ],
+          "original": "original/striker_cain/name.png",
+          "pixel": "pixel/striker_cain/name.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            17,
+            21,
+            2144,
+            686
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1649755,
+          "sourceSha256": "22643b66eb350f4c1188a67e8e7ca9d10e19f201dad21d4c4e18b4fc13dc8381",
+          "pixelBytes": 2231,
+          "pixelSha256": "01904358de3a5e61bdf9957cc5c4528edb66d9a64e7d1ea1123baaf5a0ccdcd0",
+          "colors": 90
+        },
+        "record": {
+          "label": "行動ログ",
+          "display": [
+            148,
+            42
+          ],
+          "raster": [
+            148,
+            42
+          ],
+          "original": "original/striker_cain/record.png",
+          "pixel": "pixel/striker_cain/record.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            1,
+            63,
+            2170,
+            570
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1843743,
+          "sourceSha256": "1b103752ba582f438d5f739e086117de10887f691127cc86c7b5b392c8b5d02c",
+          "pixelBytes": 2639,
+          "pixelSha256": "68cd6c5fbf1c66025f3347899ab02cec266426eb9b50ac35dd49f81948025997",
+          "colors": 87
+        },
+        "focus": {
+          "label": "足元の選択印",
+          "display": [
+            160,
+            36
+          ],
+          "raster": [
+            160,
+            36
+          ],
+          "original": "original/striker_cain/focus.png",
+          "pixel": "pixel/striker_cain/focus.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            24,
+            148,
+            2125,
+            434
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 944472,
+          "sourceSha256": "8a0efd10138fdaa8d06e9944f2c0d40332033352fba054e232cacb911a98eec4",
+          "pixelBytes": 2213,
+          "pixelSha256": "d3b8cb63016e4bccaa9b3dc5a2a9b2172b39bc5cd2acb76b2b2b3150d1b9cf0b",
+          "colors": 105
+        },
+        "cutin": {
+          "label": "技名帯",
+          "display": [
+            330,
+            76
+          ],
+          "raster": [
+            248,
+            57
+          ],
+          "original": "original/striker_cain/cutin.png",
+          "pixel": "pixel/striker_cain/cutin.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            5,
+            5,
+            2160,
+            706
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2265667,
+          "sourceSha256": "5ecb55479608f8679f8d4d3628ab0d52909c8ea4fb05b0fc091fce584bd85cdb",
+          "pixelBytes": 6053,
+          "pixelSha256": "8e85711f2d50fe25cd8dcd0035376285c89869844e87d9ecafb68b9207184ad5",
+          "colors": 124
+        }
+      },
+      "bytes": 49084
+    },
+    {
+      "id": "tutorial_tsukasa",
+      "name": "歌言つかさ",
+      "trait": "声援",
+      "concept": "星の反響　苺色のリボンから、ミント色の声援と星が広がる。",
+      "skills": [
+        [
+          "エール",
+          3
+        ],
+        [
+          "アンコール",
+          5
+        ]
+      ],
+      "preview": "docs/agent-log/2026-12-15-character-ui2/04-tsukasa.png",
+      "palette": [
+        "#100c15",
+        "#24161a",
+        "#513024",
+        "#875132",
+        "#ba7948",
+        "#e2a862",
+        "#ffdc98",
+        "#fff2c7",
+        "#fffaff",
+        "#191922",
+        "#383241",
+        "#685767",
+        "#ac97a1",
+        "#c7c9d6",
+        "#f1e9dd",
+        "#c30c2b",
+        "#650f21",
+        "#fe81a5",
+        "#7b2d11",
+        "#ffffc5",
+        "#e88122",
+        "#e4ba9d",
+        "#fd6784",
+        "#ab1631",
+        "#fd537e",
+        "#ef354c",
+        "#cf1a3c",
+        "#9c081f",
+        "#ffd5e6",
+        "#841024",
+        "#780414",
+        "#ef9545",
+        "#4a6952",
+        "#430314",
+        "#e5535c",
+        "#5a0408",
+        "#fc2f57",
+        "#e2a18b",
+        "#933a11",
+        "#fda522",
+        "#fc3f64",
+        "#bf8475",
+        "#e57d7c",
+        "#37a086",
+        "#41261a",
+        "#687a5e",
+        "#330215",
+        "#d83e5e",
+        "#f79469",
+        "#c74d56",
+        "#d9601d",
+        "#b22b51",
+        "#ba581b",
+        "#6a3023",
+        "#db8646",
+        "#c9fbdc",
+        "#fa7763",
+        "#c6665c",
+        "#88ac8c",
+        "#bf6c2b",
+        "#9d272c",
+        "#e05776",
+        "#e90e33",
+        "#d69262",
+        "#030208",
+        "#300305",
+        "#9f373d",
+        "#a24f4a",
+        "#9efff7",
+        "#ffe319",
+        "#4ed8bc",
+        "#934827",
+        "#fffddc",
+        "#dd7960",
+        "#a74a1a",
+        "#84232f",
+        "#bdb58b",
+        "#cce4ba",
+        "#fffb93",
+        "#554d38",
+        "#d1314c",
+        "#fca87a",
+        "#bc553f",
+        "#e2fee3",
+        "#ce743d",
+        "#bc2f38",
+        "#de273e",
+        "#390e16",
+        "#a09e78",
+        "#813d26",
+        "#f15a46",
+        "#fec89d",
+        "#ffa6c7",
+        "#ffd96c",
+        "#a1582e",
+        "#52061e",
+        "#fe9699",
+        "#c89c82",
+        "#fffeed",
+        "#fdb597",
+        "#64200c",
+        "#fec3c6",
+        "#67fae1",
+        "#868967",
+        "#724a39",
+        "#c78457",
+        "#bfc9a2",
+        "#86634c",
+        "#9cbc99",
+        "#fea7ae",
+        "#f42146",
+        "#fe7e88",
+        "#fef8ae",
+        "#fff66f",
+        "#fec44f",
+        "#74987b",
+        "#fd526a",
+        "#fdd8b9",
+        "#20020d",
+        "#fbab57",
+        "#4a1617",
+        "#a6d6b1",
+        "#160307",
+        "#fec076",
+        "#fffffe",
+        "#a96741",
+        "#a67662"
+      ],
+      "parts": {
+        "energy": {
+          "label": "エナジー",
+          "display": [
+            92,
+            92
+          ],
+          "raster": [
+            69,
+            69
+          ],
+          "original": "original/tutorial_tsukasa/energy.png",
+          "pixel": "pixel/tutorial_tsukasa/energy.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            6,
+            8,
+            1241,
+            1239
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": true
+          },
+          "sourceBytes": 2226974,
+          "sourceSha256": "2ee49ed3e85beccb53b74b8082dc522e585c7837a3858540502f1d6434361ac4",
+          "pixelBytes": 2190,
+          "pixelSha256": "742c83a7f5acec8516d06938546be5564d6b52e6a1ee401d33b9a9aa94b60ae3",
+          "colors": 111
+        },
+        "tactical": {
+          "label": "戦技",
+          "display": [
+            88,
+            60
+          ],
+          "raster": [
+            66,
+            45
+          ],
+          "original": "original/tutorial_tsukasa/tactical.png",
+          "pixel": "pixel/tutorial_tsukasa/tactical.png",
+          "sourceSize": [
+            1586,
+            992
+          ],
+          "crop": [
+            3,
+            4,
+            1582,
+            936
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2508907,
+          "sourceSha256": "f4eb0685c2233bc5abb5d20f00c658672f8613893ccfdd319ccaf5d2ddbc166c",
+          "pixelBytes": 2041,
+          "pixelSha256": "53d5445ceaa0e8a94fab73aa26d84c7dcd7ea44d64873b20ab996db58dc4d441",
+          "colors": 116
+        },
+        "ultimate": {
+          "label": "奥義",
+          "display": [
+            88,
+            60
+          ],
+          "raster": [
+            66,
+            45
+          ],
+          "original": "original/tutorial_tsukasa/ultimate.png",
+          "pixel": "pixel/tutorial_tsukasa/ultimate.png",
+          "sourceSize": [
+            1586,
+            992
+          ],
+          "crop": [
+            4,
+            4,
+            1578,
+            901
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2317779,
+          "sourceSha256": "189c31678464704efb9e3744dda6907c9069cedb2186030702ebac2bd1a207ed",
+          "pixelBytes": 1775,
+          "pixelSha256": "585936345269841e0b0df59f6180a4a4c86ab0c90826d7a0a3d098b28233efdf",
+          "colors": 119
+        },
+        "crest": {
+          "label": "本人の紋章",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/tutorial_tsukasa/crest.png",
+          "pixel": "pixel/tutorial_tsukasa/crest.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            17,
+            16,
+            1220,
+            1223
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 2032367,
+          "sourceSha256": "9aee1993e938d318737eb88d4e440a9d0df14d391c5260956f6a4e8e956bc8df",
+          "pixelBytes": 2292,
+          "pixelSha256": "c80df2f4ba7a7e226bd41b8494eefaa7f74044a4053a08e7d7c85f2041df3965",
+          "colors": 112
+        },
+        "tacticMark": {
+          "label": "戦技の絵",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/tutorial_tsukasa/tacticMark.png",
+          "pixel": "pixel/tutorial_tsukasa/tacticMark.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            9,
+            9,
+            1234,
+            1230
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 2672061,
+          "sourceSha256": "96cd514b6c55f996af286b4862df3b42b630598d4a738e1d85f3ee67fd400f78",
+          "pixelBytes": 2761,
+          "pixelSha256": "d8a81fc9f70fc44c59c86e16b84aab86c8e5328ce1e21331e19c8025055f79a6",
+          "colors": 116
+        },
+        "ultimateMark": {
+          "label": "奥義の絵",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/tutorial_tsukasa/ultimateMark.png",
+          "pixel": "pixel/tutorial_tsukasa/ultimateMark.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            8,
+            7,
+            1239,
+            1241
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 2736938,
+          "sourceSha256": "a4002b6330dadee878bd0fe2d333976f69bca7b35824ceb854b45266286dc411",
+          "pixelBytes": 2724,
+          "pixelSha256": "cf021a4500a0e991b16b68e87564d9f890fc41f1a33ccc9ec5ea921b1c914790",
+          "colors": 110
+        },
+        "avatar": {
+          "label": "肖像",
+          "display": [
+            76,
+            76
+          ],
+          "raster": [
+            76,
+            76
+          ],
+          "original": "original/tutorial_tsukasa/avatar.png",
+          "pixel": "pixel/tutorial_tsukasa/avatar.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            29,
+            1,
+            1182,
+            1252
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.59,
+            "lift": 1.01,
+            "contain": true
+          },
+          "sourceBytes": 2765625,
+          "sourceSha256": "4023836d1565d3a2a40a5c68211a4b3fa2212cae3910d07eeabccca5796657e7",
+          "pixelBytes": 3710,
+          "pixelSha256": "b7b4cb14f5cd30960cf2d0ccf502913ede347f06ca412270a6d87e405757812e",
+          "colors": 118
+        },
+        "seal": {
+          "label": "カットインの背景",
+          "display": [
+            152,
+            152
+          ],
+          "raster": [
+            114,
+            114
+          ],
+          "original": "original/tutorial_tsukasa/seal.png",
+          "pixel": "pixel/tutorial_tsukasa/seal.png",
+          "sourceSize": [
+            1312,
+            1199
+          ],
+          "crop": [
+            5,
+            3,
+            1300,
+            1192
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": true
+          },
+          "sourceBytes": 2075369,
+          "sourceSha256": "e9f16780cfa76321f5562280e2a6ddef8c11b4bf7d78d923effda1febb0b585b",
+          "pixelBytes": 5658,
+          "pixelSha256": "c7c725d3ef722d9bc0932cc821cd242b08b9c5e413e0e360007939fb453e964d",
+          "colors": 115
+        },
+        "ready": {
+          "label": "READY",
+          "display": [
+            152,
+            60
+          ],
+          "raster": [
+            114,
+            45
+          ],
+          "original": "original/tutorial_tsukasa/ready.png",
+          "pixel": "pixel/tutorial_tsukasa/ready.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            9,
+            9,
+            2155,
+            684
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2288982,
+          "sourceSha256": "53d4a9e9aa386db7ac2f76eee5a234067466fe0ac9a00f063259b00779472b9d",
+          "pixelBytes": 2679,
+          "pixelSha256": "1c58a5a54820290241f5dd56c743cc3f662ef9c75aa3656431832bf4041d6955",
+          "colors": 110
+        },
+        "combo": {
+          "label": "コンボ",
+          "display": [
+            184,
+            80
+          ],
+          "raster": [
+            138,
+            60
+          ],
+          "original": "original/tutorial_tsukasa/combo.png",
+          "pixel": "pixel/tutorial_tsukasa/combo.png",
+          "sourceSize": [
+            1983,
+            793
+          ],
+          "crop": [
+            13,
+            14,
+            1958,
+            766
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1891146,
+          "sourceSha256": "8c9bab2e58306fc532b5a1653e8a6a4253d67b5e1863a8e7418add5b26253e66",
+          "pixelBytes": 3733,
+          "pixelSha256": "5f96867fc5e99578941e83d3cf576883b3694ece71955897fdaf60ad5caa475d",
+          "colors": 119
+        },
+        "gauge": {
+          "label": "ゲージ外周",
+          "display": [
+            184,
+            26
+          ],
+          "raster": [
+            184,
+            26
+          ],
+          "original": "original/tutorial_tsukasa/gauge.png",
+          "pixel": "pixel/tutorial_tsukasa/gauge.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            6,
+            8,
+            2160,
+            708
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1201440,
+          "sourceSha256": "3cb4aabb541691c7a103f3e1b7ba0d92fec8c80bc3213d92b6424f8ce1f4d53b",
+          "pixelBytes": 1501,
+          "pixelSha256": "a8be6d7467c421d5b8b0b037a95f067630bd290240470f4afc9bab630ab8243a",
+          "colors": 115
+        },
+        "segment": {
+          "label": "ゲージ1目盛り",
+          "display": [
+            16,
+            18
+          ],
+          "raster": [
+            16,
+            18
+          ],
+          "original": "original/tutorial_tsukasa/segment.png",
+          "pixel": "pixel/tutorial_tsukasa/segment.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            49,
+            54,
+            1086,
+            1133
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.28,
+            "lift": 0.92,
+            "contain": false
+          },
+          "sourceBytes": 2147165,
+          "sourceSha256": "8e3c987950ca5b447019ca1f991f530b3b597a0e0b7fb52254860421e3f5757d",
+          "pixelBytes": 429,
+          "pixelSha256": "32ada54d75ac92c2459a7c39e66136cc0e82f85a79402fa9e60e616862761780",
+          "colors": 49
+        },
+        "hint": {
+          "label": "MAX・NEXT・WILD",
+          "display": [
+            80,
+            22
+          ],
+          "raster": [
+            80,
+            22
+          ],
+          "original": "original/tutorial_tsukasa/hint.png",
+          "pixel": "pixel/tutorial_tsukasa/hint.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            16,
+            2,
+            2138,
+            681
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2092331,
+          "sourceSha256": "f25002148e49eb184361f8e020c5f72a225054f061054d0d52ec3155080edad9",
+          "pixelBytes": 1072,
+          "pixelSha256": "4bd4d6a2b76224344a4d2699270982f18f8dd8a5b258b94c4a07d3f8ef260870",
+          "colors": 108
+        },
+        "aim": {
+          "label": "対象矢印",
+          "display": [
+            74,
+            32
+          ],
+          "raster": [
+            74,
+            32
+          ],
+          "original": "original/tutorial_tsukasa/aim.png",
+          "pixel": "pixel/tutorial_tsukasa/aim.png",
+          "sourceSize": [
+            1774,
+            887
+          ],
+          "crop": [
+            8,
+            3,
+            1759,
+            880
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1980208,
+          "sourceSha256": "f7c2ab2ad719805dbfcebf5a01d1307c3b84524ed4c3348b45acfe786b27d2be",
+          "pixelBytes": 1492,
+          "pixelSha256": "8adde0b4ec9e063f014238896d6c101a2fd14496c6d34672a7f8deae65bf7cab",
+          "colors": 112
+        },
+        "intent": {
+          "label": "行動予告",
+          "display": [
+            128,
+            42
+          ],
+          "raster": [
+            128,
+            42
+          ],
+          "original": "original/tutorial_tsukasa/intent.png",
+          "pixel": "pixel/tutorial_tsukasa/intent.png",
+          "sourceSize": [
+            2126,
+            740
+          ],
+          "crop": [
+            12,
+            8,
+            2100,
+            719
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2124263,
+          "sourceSha256": "79087aa3af0b75d09fc96e8e8109dae3ffec454e98faaef21f9dc76c03492d6f",
+          "pixelBytes": 2069,
+          "pixelSha256": "f4e7b655cc5bde763ef74c4b93a3219996c534c520806f28d10b92c8ad09efae",
+          "colors": 109
+        },
+        "name": {
+          "label": "名前",
+          "display": [
+            172,
+            38
+          ],
+          "raster": [
+            172,
+            38
+          ],
+          "original": "original/tutorial_tsukasa/name.png",
+          "pixel": "pixel/tutorial_tsukasa/name.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            13,
+            13,
+            2152,
+            698
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1940730,
+          "sourceSha256": "a6ea331b69dce78f36fe5c078595a4d2875c781bda9a618e7be3ed1d8dd9a54b",
+          "pixelBytes": 2260,
+          "pixelSha256": "0fe0cd84ac24361ffb11444c53dceaeb0e69ec6e716136ea3578439bed573f94",
+          "colors": 117
+        },
+        "record": {
+          "label": "行動ログ",
+          "display": [
+            148,
+            42
+          ],
+          "raster": [
+            148,
+            42
+          ],
+          "original": "original/tutorial_tsukasa/record.png",
+          "pixel": "pixel/tutorial_tsukasa/record.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            2,
+            6,
+            2170,
+            629
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2153040,
+          "sourceSha256": "792c55fb6343f3d76293addebc0e177dbd908cbeebba2d90c41e77d9bc8f51ff",
+          "pixelBytes": 2536,
+          "pixelSha256": "561d220fe340f57b98c60943f3ec887ae7cc93a35a17ef173b6f21ae1c369357",
+          "colors": 121
+        },
+        "focus": {
+          "label": "足元の選択印",
+          "display": [
+            160,
+            36
+          ],
+          "raster": [
+            160,
+            36
+          ],
+          "original": "original/tutorial_tsukasa/focus.png",
+          "pixel": "pixel/tutorial_tsukasa/focus.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            30,
+            46,
+            2112,
+            593
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2297616,
+          "sourceSha256": "66f5c1cfbbd3b8178682f7f0f499dcdca7fbe1fadbc98c72d9b52aa6a4f1eeab",
+          "pixelBytes": 2162,
+          "pixelSha256": "59d79504e173e707940c6d8ba7aae0acc13a0df40d5b476e68129bd7a1759cce",
+          "colors": 104
+        },
+        "cutin": {
+          "label": "技名帯",
+          "display": [
+            330,
+            76
+          ],
+          "raster": [
+            248,
+            57
+          ],
+          "original": "original/tutorial_tsukasa/cutin.png",
+          "pixel": "pixel/tutorial_tsukasa/cutin.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            5,
+            10,
+            2163,
+            705
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2353454,
+          "sourceSha256": "5206296e0d5663ee57a287039aeec1e4409d9af02c12ff57c4288c95a5977ef7",
+          "pixelBytes": 6416,
+          "pixelSha256": "69155ef6460065447e6e03f856a5360c76f8db866617eebf1dcbd23b99e04b52",
+          "colors": 119
+        }
+      },
+      "bytes": 49500
+    },
+    {
+      "id": "guardian_mireille",
+      "name": "鉄衛騎士ミレイユ",
+      "trait": "積層装甲",
+      "concept": "重なる翼盾　青い盾に銀の翼を重ね、守りの厚みを見せる。",
+      "skills": [
+        [
+          "守護配置",
+          3
+        ],
+        [
+          "鉄壁反攻",
+          6
+        ]
+      ],
+      "preview": "docs/agent-log/2026-12-15-character-ui2/05-mireille.png",
+      "palette": [
+        "#100c15",
+        "#24161a",
+        "#513024",
+        "#875132",
+        "#ba7948",
+        "#e2a862",
+        "#ffdc98",
+        "#fff2c7",
+        "#fffaff",
+        "#191922",
+        "#383241",
+        "#685767",
+        "#ac97a1",
+        "#c7c9d6",
+        "#f1e9dd",
+        "#fadcd0",
+        "#86cdff",
+        "#aa5f16",
+        "#c0f8ff",
+        "#dcad84",
+        "#572e11",
+        "#db7c0c",
+        "#7e3e0a",
+        "#64a0fd",
+        "#f2e3f7",
+        "#0b69e4",
+        "#02051d",
+        "#ecbe97",
+        "#030c37",
+        "#fbad2a",
+        "#eecabc",
+        "#453c5b",
+        "#c29d8a",
+        "#894c16",
+        "#2346b8",
+        "#6a3e19",
+        "#cbd0fb",
+        "#ad6a28",
+        "#654c4e",
+        "#f4981c",
+        "#082fbb",
+        "#693006",
+        "#febb46",
+        "#a78986",
+        "#886a67",
+        "#a8b3f1",
+        "#3a1604",
+        "#bf680e",
+        "#ffe5af",
+        "#4e2106",
+        "#ac8268",
+        "#090305",
+        "#fcc67e",
+        "#1b1f51",
+        "#210904",
+        "#15319a",
+        "#0b0f27",
+        "#212967",
+        "#f0ab65",
+        "#283d9e",
+        "#7f5c4b",
+        "#2a2037",
+        "#29347f",
+        "#c59567",
+        "#4362d6",
+        "#956a4a",
+        "#543a38",
+        "#8596e6",
+        "#fff96f",
+        "#617ad7",
+        "#5183f7",
+        "#d78423",
+        "#3a221c",
+        "#ffe258",
+        "#178af1",
+        "#ffeb87",
+        "#e69535",
+        "#a87b4d",
+        "#0d3dcf",
+        "#d48d45",
+        "#2c62f8",
+        "#2b1713",
+        "#03249d",
+        "#5b69b9",
+        "#9f9bc7",
+        "#7e84c0",
+        "#0a47f4",
+        "#ffdb76",
+        "#9f4d04",
+        "#021981",
+        "#694633",
+        "#fbb963",
+        "#c0884c",
+        "#a7703b",
+        "#f8ab4b",
+        "#2450ec",
+        "#cf8634",
+        "#040e43",
+        "#6c689a",
+        "#635d81",
+        "#13267f",
+        "#2c51cc",
+        "#97602d",
+        "#061258",
+        "#ffce3c",
+        "#ea9f49",
+        "#d69a52",
+        "#4452a4",
+        "#d7b6b0",
+        "#08196a",
+        "#7b4d24",
+        "#bd7c34",
+        "#43467f",
+        "#bfa7b2",
+        "#c27425",
+        "#3774f9",
+        "#98561a",
+        "#ffcb62",
+        "#fffd97",
+        "#fffeb6",
+        "#fffed3",
+        "#141434",
+        "#fffff5",
+        "#fffde7",
+        "#ffffff",
+        "#91757b",
+        "#8e809d"
+      ],
+      "parts": {
+        "energy": {
+          "label": "エナジー",
+          "display": [
+            92,
+            92
+          ],
+          "raster": [
+            69,
+            69
+          ],
+          "original": "original/guardian_mireille/energy.png",
+          "pixel": "pixel/guardian_mireille/energy.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            9,
+            3,
+            1232,
+            1246
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": true
+          },
+          "sourceBytes": 2291498,
+          "sourceSha256": "de0421dd81a8202447d9ab5bbf7a600385a87d0e8078ea816f870a3237377fc4",
+          "pixelBytes": 2446,
+          "pixelSha256": "3fe7e2f191c295ab4cb9ce9c4293e2667b511e8cef10dee3a21288f031c606f1",
+          "colors": 119
+        },
+        "tactical": {
+          "label": "戦技",
+          "display": [
+            88,
+            60
+          ],
+          "raster": [
+            66,
+            45
+          ],
+          "original": "original/guardian_mireille/tactical.png",
+          "pixel": "pixel/guardian_mireille/tactical.png",
+          "sourceSize": [
+            1586,
+            992
+          ],
+          "crop": [
+            1,
+            5,
+            1582,
+            975
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2405438,
+          "sourceSha256": "bfaa5fd251741f69bab2b2e07987f7a7a87bcc8bf0776278dae2b69a9befa7b0",
+          "pixelBytes": 1656,
+          "pixelSha256": "7d28ccd6a6764149bc33b89253371325d83fe8bfa6cac3f06f9eada03bd71408",
+          "colors": 120
+        },
+        "ultimate": {
+          "label": "奥義",
+          "display": [
+            88,
+            60
+          ],
+          "raster": [
+            66,
+            45
+          ],
+          "original": "original/guardian_mireille/ultimate.png",
+          "pixel": "pixel/guardian_mireille/ultimate.png",
+          "sourceSize": [
+            1586,
+            992
+          ],
+          "crop": [
+            1,
+            1,
+            1584,
+            989
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2369280,
+          "sourceSha256": "b6e7df41e6ae0def160c087fa879cd57a306acf42f43b70848fdca9ab5d00d9f",
+          "pixelBytes": 1750,
+          "pixelSha256": "44bb24cb45d0e87c1c652998f4300a7c5f5192a7a2812850a9fd45e250fba672",
+          "colors": 119
+        },
+        "crest": {
+          "label": "本人の紋章",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/guardian_mireille/crest.png",
+          "pixel": "pixel/guardian_mireille/crest.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            34,
+            10,
+            1165,
+            1233
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 2293362,
+          "sourceSha256": "235a4d162b56004d890f3368697557268515aad2b02db2f43743ae57870d9bc9",
+          "pixelBytes": 2497,
+          "pixelSha256": "71f821c72c37d777dfee34ba29a4d17360dc2978aaa64fafb3b0850336b542c3",
+          "colors": 126
+        },
+        "tacticMark": {
+          "label": "戦技の絵",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/guardian_mireille/tacticMark.png",
+          "pixel": "pixel/guardian_mireille/tacticMark.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            25,
+            3,
+            1205,
+            1249
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 2683943,
+          "sourceSha256": "6ddfd23cb23f8ce6f3b1b028e8a3dc932ae6a70eccd46d01023a8227f3c399d6",
+          "pixelBytes": 2716,
+          "pixelSha256": "c3342fabe7d1bc51fd20faab06192447fcaea08007b52fd96037a3121944b193",
+          "colors": 127
+        },
+        "ultimateMark": {
+          "label": "奥義の絵",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/guardian_mireille/ultimateMark.png",
+          "pixel": "pixel/guardian_mireille/ultimateMark.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            0,
+            2,
+            1253,
+            1251
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 2910994,
+          "sourceSha256": "edd71867601cf7585dc2b0dbe00eb551590bbfb7eb7137cde0d702da091546b5",
+          "pixelBytes": 2935,
+          "pixelSha256": "dddb9fcc61c05c04b14ebe4b1af5693e2821a2913994aa0a6c91a8d8a3da4696",
+          "colors": 124
+        },
+        "avatar": {
+          "label": "肖像",
+          "display": [
+            76,
+            76
+          ],
+          "raster": [
+            76,
+            76
+          ],
+          "original": "original/guardian_mireille/avatar.png",
+          "pixel": "pixel/guardian_mireille/avatar.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            1,
+            0,
+            1246,
+            1254
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.59,
+            "lift": 1.01,
+            "contain": true
+          },
+          "sourceBytes": 2962000,
+          "sourceSha256": "9f317baa89a4711b742572da0f97d52eb8ea4331559e3111a8da2f9c64d775b9",
+          "pixelBytes": 3884,
+          "pixelSha256": "644ee1883f320fd4078bb214e8894fa20be62309ab97d78d910e6ec43215279b",
+          "colors": 120
+        },
+        "seal": {
+          "label": "カットインの背景",
+          "display": [
+            152,
+            152
+          ],
+          "raster": [
+            114,
+            114
+          ],
+          "original": "original/guardian_mireille/seal.png",
+          "pixel": "pixel/guardian_mireille/seal.png",
+          "sourceSize": [
+            1312,
+            1199
+          ],
+          "crop": [
+            3,
+            4,
+            1305,
+            1191
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": true
+          },
+          "sourceBytes": 2199340,
+          "sourceSha256": "da4df871ed88366dc5e5871b356950834a59e77709b40cee5029e8a0b28b3c65",
+          "pixelBytes": 5687,
+          "pixelSha256": "6291abe5d38767f0867d88e72b9e582a8082ea88c4a45f9e3a99e4240a3b130b",
+          "colors": 126
+        },
+        "ready": {
+          "label": "READY",
+          "display": [
+            152,
+            60
+          ],
+          "raster": [
+            114,
+            45
+          ],
+          "original": "original/guardian_mireille/ready.png",
+          "pixel": "pixel/guardian_mireille/ready.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            8,
+            9,
+            2157,
+            684
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2406823,
+          "sourceSha256": "e300199d7b5472e034dc2aa14ac3094520becae245310bc2fb4dff3af3abdfee",
+          "pixelBytes": 2774,
+          "pixelSha256": "c4f30e92fe44fb193e79fd704b686d1a96a8138179aa42e3cd05d73246585318",
+          "colors": 119
+        },
+        "combo": {
+          "label": "コンボ",
+          "display": [
+            184,
+            80
+          ],
+          "raster": [
+            138,
+            60
+          ],
+          "original": "original/guardian_mireille/combo.png",
+          "pixel": "pixel/guardian_mireille/combo.png",
+          "sourceSize": [
+            1983,
+            793
+          ],
+          "crop": [
+            21,
+            12,
+            1938,
+            774
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1554380,
+          "sourceSha256": "78d36bcbe6484eceb5d8bc0263bea427ac456e09522f0d46ea585c3c3c040386",
+          "pixelBytes": 3201,
+          "pixelSha256": "dbec99cc68f589a724722a63751a931aab9139e71b900e4f4434c97c131dbc9b",
+          "colors": 125
+        },
+        "gauge": {
+          "label": "ゲージ外周",
+          "display": [
+            184,
+            26
+          ],
+          "raster": [
+            184,
+            26
+          ],
+          "original": "original/guardian_mireille/gauge.png",
+          "pixel": "pixel/guardian_mireille/gauge.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            10,
+            66,
+            2152,
+            561
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1106452,
+          "sourceSha256": "9614d274de5d1774456de7669bdb8449942096657f1237a51fcdf2fb77ae9a21",
+          "pixelBytes": 1633,
+          "pixelSha256": "428162ebc212ab5b2134fde7cbaaae0bcf70c1bfa160f6400e085595f77994d2",
+          "colors": 105
+        },
+        "segment": {
+          "label": "ゲージ1目盛り",
+          "display": [
+            16,
+            18
+          ],
+          "raster": [
+            16,
+            18
+          ],
+          "original": "original/guardian_mireille/segment.png",
+          "pixel": "pixel/guardian_mireille/segment.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            78,
+            87,
+            1097,
+            1084
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.28,
+            "lift": 0.92,
+            "contain": false
+          },
+          "sourceBytes": 2240193,
+          "sourceSha256": "ee65a69604da973ac9686ca66b7ccb95f245e479b4ec37525722144d51c22446",
+          "pixelBytes": 519,
+          "pixelSha256": "d28c93ef0d325a35b24429de3fda5d7faa8115f343aac7a1453067a43b7d7b50",
+          "colors": 69
+        },
+        "hint": {
+          "label": "MAX・NEXT・WILD",
+          "display": [
+            80,
+            22
+          ],
+          "raster": [
+            80,
+            22
+          ],
+          "original": "original/guardian_mireille/hint.png",
+          "pixel": "pixel/guardian_mireille/hint.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            15,
+            14,
+            2141,
+            695
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1837623,
+          "sourceSha256": "99ee7591e9794dff847a82002c22a0c9b36e148e543397d1b065f7a60ccb7a09",
+          "pixelBytes": 1056,
+          "pixelSha256": "fdf3caef64e3823585c19f21a1b593b5f42bc190e77967e447bf3e769a904d52",
+          "colors": 105
+        },
+        "aim": {
+          "label": "対象矢印",
+          "display": [
+            74,
+            32
+          ],
+          "raster": [
+            74,
+            32
+          ],
+          "original": "original/guardian_mireille/aim.png",
+          "pixel": "pixel/guardian_mireille/aim.png",
+          "sourceSize": [
+            1774,
+            887
+          ],
+          "crop": [
+            10,
+            11,
+            1753,
+            865
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1697401,
+          "sourceSha256": "682e83bb75220faa5db06194d6e596d6a82ae96424012d61a8b69c4bc5ffbc20",
+          "pixelBytes": 1411,
+          "pixelSha256": "4d7f7e5be9f42738ac9554c0f7cc6d44372b89449e2f9c329b399b14c019bd85",
+          "colors": 118
+        },
+        "intent": {
+          "label": "行動予告",
+          "display": [
+            128,
+            42
+          ],
+          "raster": [
+            128,
+            42
+          ],
+          "original": "original/guardian_mireille/intent.png",
+          "pixel": "pixel/guardian_mireille/intent.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            14,
+            9,
+            2146,
+            695
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1896500,
+          "sourceSha256": "560ea83033984a0d8b11b3ebed8b2f14d0ce97b35eaea27e95073d8f7cc35045",
+          "pixelBytes": 1625,
+          "pixelSha256": "5bb8e58674d32a9381161845047156d8a19c67791b4a9d910ffd5e89375411ec",
+          "colors": 100
+        },
+        "name": {
+          "label": "名前",
+          "display": [
+            172,
+            38
+          ],
+          "raster": [
+            172,
+            38
+          ],
+          "original": "original/guardian_mireille/name.png",
+          "pixel": "pixel/guardian_mireille/name.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            5,
+            74,
+            2165,
+            608
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1474317,
+          "sourceSha256": "c4737e593c094a2db3cbe66da063e9a0b3abacbd05476f9d5b4ec7ac6ebefe92",
+          "pixelBytes": 2088,
+          "pixelSha256": "5e342e2a589c7d39c5949225d1946ae896df6687c91df384257e7894275142f1",
+          "colors": 111
+        },
+        "record": {
+          "label": "行動ログ",
+          "display": [
+            148,
+            42
+          ],
+          "raster": [
+            148,
+            42
+          ],
+          "original": "original/guardian_mireille/record.png",
+          "pixel": "pixel/guardian_mireille/record.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            23,
+            104,
+            2130,
+            556
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1920185,
+          "sourceSha256": "405eef4eaac432931d893971a8c6a8e302ae628b03db4ccc84320817cc6b4c0c",
+          "pixelBytes": 2574,
+          "pixelSha256": "f75e70329ca8dfff0159f2acfcfe416b82c100670d1a8ed5be9caf24253ff1a0",
+          "colors": 104
+        },
+        "focus": {
+          "label": "足元の選択印",
+          "display": [
+            160,
+            36
+          ],
+          "raster": [
+            160,
+            36
+          ],
+          "original": "original/guardian_mireille/focus.png",
+          "pixel": "pixel/guardian_mireille/focus.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            5,
+            180,
+            2163,
+            367
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 787914,
+          "sourceSha256": "2dcad7646defd76c45df374421f8ff1771ddb88779cd2d729e9045bb6dd7496c",
+          "pixelBytes": 2174,
+          "pixelSha256": "34e4e03ee04313a044aa76a8c671e96cd28064e161e2a954b7479ee4680f457b",
+          "colors": 108
+        },
+        "cutin": {
+          "label": "技名帯",
+          "display": [
+            330,
+            76
+          ],
+          "raster": [
+            248,
+            57
+          ],
+          "original": "original/guardian_mireille/cutin.png",
+          "pixel": "pixel/guardian_mireille/cutin.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            8,
+            2,
+            2151,
+            709
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2254600,
+          "sourceSha256": "52897bc6d6322e7fcdf491e69746c9a80b8d345682e1a769d606e7f4172cb1e5",
+          "pixelBytes": 5886,
+          "pixelSha256": "eae96df26709136c4b3909416adae411a57840e156586b6f9780216c92b7018f",
+          "colors": 122
+        }
+      },
+      "bytes": 48512
+    },
+    {
+      "id": "tactician_yuno",
+      "name": "作戦参謀ユノ",
+      "trait": "策応",
+      "concept": "深緑の伏策　真鍮の弩に張った弦と、照準の先の毒の一滴。",
+      "skills": [
+        [
+          "継戦指揮",
+          3
+        ],
+        [
+          "連環毒計",
+          9
+        ]
+      ],
+      "preview": "docs/agent-log/2026-12-15-character-ui2/06-yuno.png",
+      "palette": [
+        "#100c15",
+        "#24161a",
+        "#513024",
+        "#875132",
+        "#ba7948",
+        "#e2a862",
+        "#ffdc98",
+        "#fff2c7",
+        "#fffaff",
+        "#191922",
+        "#383241",
+        "#685767",
+        "#ac97a1",
+        "#c7c9d6",
+        "#f1e9dd",
+        "#72390b",
+        "#f39c36",
+        "#8d5d2a",
+        "#210d04",
+        "#3d3415",
+        "#676014",
+        "#899054",
+        "#957d35",
+        "#4b670c",
+        "#50bc27",
+        "#c16e33",
+        "#e7c39a",
+        "#050202",
+        "#565522",
+        "#9dad3d",
+        "#c59f76",
+        "#fbc67e",
+        "#e6ca63",
+        "#734719",
+        "#62310d",
+        "#c1915b",
+        "#d06513",
+        "#fde17b",
+        "#2c951d",
+        "#de9049",
+        "#f1a155",
+        "#8e581d",
+        "#75652b",
+        "#35530b",
+        "#743d20",
+        "#09180d",
+        "#1a701a",
+        "#ffffc6",
+        "#633d1d",
+        "#aa6521",
+        "#8d962f",
+        "#341504",
+        "#b8b963",
+        "#d9c244",
+        "#a1531a",
+        "#88694c",
+        "#e9f511",
+        "#3b4423",
+        "#573519",
+        "#ffffe2",
+        "#d2a056",
+        "#d89d42",
+        "#b9883d",
+        "#b6a042",
+        "#4d2104",
+        "#9e7249",
+        "#7e9b0d",
+        "#a97031",
+        "#e9aa49",
+        "#462713",
+        "#100603",
+        "#cb812f",
+        "#53452a",
+        "#785220",
+        "#1a2f14",
+        "#8e6536",
+        "#e98e0f",
+        "#1d2213",
+        "#532d0e",
+        "#75c810",
+        "#89460d",
+        "#104a13",
+        "#aa8660",
+        "#787f32",
+        "#fef965",
+        "#69830b",
+        "#e9f344",
+        "#5d7222",
+        "#4e4216",
+        "#2e1c10",
+        "#b96e1f",
+        "#fffda2",
+        "#684b2e",
+        "#b6d50e",
+        "#fcba56",
+        "#fffa84",
+        "#17140b",
+        "#27170d",
+        "#b67a2d",
+        "#506338",
+        "#9f6733",
+        "#fcaf3e",
+        "#ffdc61",
+        "#ddb183",
+        "#382315",
+        "#101f14",
+        "#3c1f0a",
+        "#ca8d41",
+        "#2a2f1a",
+        "#b9d03e",
+        "#3f532f",
+        "#ad7c3e",
+        "#df8a31",
+        "#fde6a7",
+        "#864c1e",
+        "#7b4e2c",
+        "#9eb30f",
+        "#2c3e1d",
+        "#9b6523",
+        "#08100a",
+        "#fecc3d",
+        "#f0b568",
+        "#0c0e1b",
+        "#fecb63",
+        "#dbb45f",
+        "#79593e",
+        "#647442"
+      ],
+      "parts": {
+        "energy": {
+          "label": "エナジー",
+          "display": [
+            92,
+            92
+          ],
+          "raster": [
+            69,
+            69
+          ],
+          "original": "original/tactician_yuno/energy.png",
+          "pixel": "pixel/tactician_yuno/energy.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            21,
+            8,
+            1173,
+            1237
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": true
+          },
+          "sourceBytes": 2073303,
+          "sourceSha256": "cfc3aaa2226eeb4cb24eaa80a2250cc8ea5e63a01e299e1b6324e64eb7e1e334",
+          "pixelBytes": 2081,
+          "pixelSha256": "3d20d08fd940ef5e5348019452fe485d2c2e09cb3d624e1c85aefe1d9a59c91c",
+          "colors": 112
+        },
+        "tactical": {
+          "label": "戦技",
+          "display": [
+            88,
+            60
+          ],
+          "raster": [
+            66,
+            45
+          ],
+          "original": "original/tactician_yuno/tactical.png",
+          "pixel": "pixel/tactician_yuno/tactical.png",
+          "sourceSize": [
+            1586,
+            992
+          ],
+          "crop": [
+            5,
+            7,
+            1571,
+            927
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2321634,
+          "sourceSha256": "01e872ff66217350071e11323e07fdd7d09e9bb99fcb45976f527c0cc29fce5e",
+          "pixelBytes": 1572,
+          "pixelSha256": "dc7df85cb8015629d41feccfc531ddc27ffec5db40bdfe05aa52fa170140b0a1",
+          "colors": 100
+        },
+        "ultimate": {
+          "label": "奥義",
+          "display": [
+            88,
+            60
+          ],
+          "raster": [
+            66,
+            45
+          ],
+          "original": "original/tactician_yuno/ultimate.png",
+          "pixel": "pixel/tactician_yuno/ultimate.png",
+          "sourceSize": [
+            1586,
+            992
+          ],
+          "crop": [
+            5,
+            1,
+            1575,
+            977
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2070813,
+          "sourceSha256": "7864e1c2dac8eeeb921512d6d35f42374c0745c1dba7275a3bbb48e2230b3248",
+          "pixelBytes": 1513,
+          "pixelSha256": "635c413e77cb3ca30087afacab89492191635af3695e04c38f14cbf74898c0f3",
+          "colors": 101
+        },
+        "crest": {
+          "label": "本人の紋章",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/tactician_yuno/crest.png",
+          "pixel": "pixel/tactician_yuno/crest.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            13,
+            14,
+            1219,
+            1200
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 1978449,
+          "sourceSha256": "30e3350038e348e89bc7e66b6cf94636a6dedc0c948741190f427ec25a34f125",
+          "pixelBytes": 2186,
+          "pixelSha256": "e8dfb23551a93a64fc18c13c43e14ab54128958e1cd544a0f4c5760841a5d5f1",
+          "colors": 109
+        },
+        "tacticMark": {
+          "label": "戦技の絵",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/tactician_yuno/tacticMark.png",
+          "pixel": "pixel/tactician_yuno/tacticMark.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            35,
+            21,
+            1184,
+            1218
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 2340022,
+          "sourceSha256": "d8812ee74812aca6904fb108a33b003184650293edb8c43c69c1ec6e48b610bc",
+          "pixelBytes": 2678,
+          "pixelSha256": "99923d929479039177e125f43b1edeec6dcb34bf75e4837a91c6fbe59a839ba1",
+          "colors": 106
+        },
+        "ultimateMark": {
+          "label": "奥義の絵",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/tactician_yuno/ultimateMark.png",
+          "pixel": "pixel/tactician_yuno/ultimateMark.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            0,
+            0,
+            1221,
+            1245
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 2085473,
+          "sourceSha256": "c261134337d19d83e2992354c03ac0ee5b9cda24ddcff60e3752ab79a7382caf",
+          "pixelBytes": 2340,
+          "pixelSha256": "1d92845a04fbecb2753c1d1a868f0bfe3e291df0e8f709eb3aa161fb4425fae4",
+          "colors": 114
+        },
+        "avatar": {
+          "label": "肖像",
+          "display": [
+            76,
+            76
+          ],
+          "raster": [
+            76,
+            76
+          ],
+          "original": "original/tactician_yuno/avatar.png",
+          "pixel": "pixel/tactician_yuno/avatar.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            17,
+            0,
+            1210,
+            1252
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.59,
+            "lift": 1.01,
+            "contain": true
+          },
+          "sourceBytes": 2453333,
+          "sourceSha256": "a0dd772b09bba4ce8540054550ecca1a41ba014484acf8998b9be7a7f4a9d023",
+          "pixelBytes": 3511,
+          "pixelSha256": "1bc8fb8b5c7305a04e794d1a4085c40b800fa2833c6fa97ead252088403bc0e0",
+          "colors": 117
+        },
+        "seal": {
+          "label": "カットインの背景",
+          "display": [
+            152,
+            152
+          ],
+          "raster": [
+            114,
+            114
+          ],
+          "original": "original/tactician_yuno/seal.png",
+          "pixel": "pixel/tactician_yuno/seal.png",
+          "sourceSize": [
+            1312,
+            1199
+          ],
+          "crop": [
+            25,
+            9,
+            1245,
+            1180
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": true
+          },
+          "sourceBytes": 2003888,
+          "sourceSha256": "c4286b637f232130fe46d1a26ad60baad8a460b4c9df5c5d2266c1a58131015b",
+          "pixelBytes": 5578,
+          "pixelSha256": "046dd49fddef6fc966d5cd8e988d25e11910f4c58775781731a5520bb68b6981",
+          "colors": 116
+        },
+        "ready": {
+          "label": "READY",
+          "display": [
+            152,
+            60
+          ],
+          "raster": [
+            114,
+            45
+          ],
+          "original": "original/tactician_yuno/ready.png",
+          "pixel": "pixel/tactician_yuno/ready.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            6,
+            9,
+            2161,
+            681
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2194875,
+          "sourceSha256": "2c1301e8e6db5d3a3185deb81ce1ce369b207b07d9a3967e54cf42a359d80540",
+          "pixelBytes": 2665,
+          "pixelSha256": "8ea11bc3ac788de6e005886190f52a0ab8cb891a9da3d336d25e37ebfd0aa680",
+          "colors": 112
+        },
+        "combo": {
+          "label": "コンボ",
+          "display": [
+            184,
+            80
+          ],
+          "raster": [
+            138,
+            60
+          ],
+          "original": "original/tactician_yuno/combo.png",
+          "pixel": "pixel/tactician_yuno/combo.png",
+          "sourceSize": [
+            1983,
+            793
+          ],
+          "crop": [
+            19,
+            18,
+            1935,
+            769
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1478973,
+          "sourceSha256": "a3191e741c296922ffe89d01a75afc15897435be5e0d167e723df6feba4798c7",
+          "pixelBytes": 3258,
+          "pixelSha256": "f4ccd4d0b8b4570400c0ff5bbc9372859d2ea3f4a9c37de6bf7bbc7c028734cb",
+          "colors": 120
+        },
+        "gauge": {
+          "label": "ゲージ外周",
+          "display": [
+            184,
+            26
+          ],
+          "raster": [
+            184,
+            26
+          ],
+          "original": "original/tactician_yuno/gauge.png",
+          "pixel": "pixel/tactician_yuno/gauge.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            16,
+            18,
+            2148,
+            686
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1056198,
+          "sourceSha256": "c5047308e8020a923e7ad705844c8c21bd6d02bbfc75e8a3d43f3c333cbee68a",
+          "pixelBytes": 1369,
+          "pixelSha256": "5ac82c3668edb2ef82daee231989eba51f1432009d1c65ac436efc8891d42e80",
+          "colors": 90
+        },
+        "segment": {
+          "label": "ゲージ1目盛り",
+          "display": [
+            16,
+            18
+          ],
+          "raster": [
+            16,
+            18
+          ],
+          "original": "original/tactician_yuno/segment.png",
+          "pixel": "pixel/tactician_yuno/segment.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            151,
+            171,
+            946,
+            921
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.28,
+            "lift": 0.92,
+            "contain": false
+          },
+          "sourceBytes": 1676060,
+          "sourceSha256": "2d12ab4c7be5759b84d0312dbdf0b93aa91ffa411d4f336157238fdb2e14fbad",
+          "pixelBytes": 408,
+          "pixelSha256": "e6aade925975bb9357f851169d0c938f17153293a09c3b87d7711dbe171e9760",
+          "colors": 45
+        },
+        "hint": {
+          "label": "MAX・NEXT・WILD",
+          "display": [
+            80,
+            22
+          ],
+          "raster": [
+            80,
+            22
+          ],
+          "original": "original/tactician_yuno/hint.png",
+          "pixel": "pixel/tactician_yuno/hint.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            9,
+            10,
+            2151,
+            700
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2117457,
+          "sourceSha256": "72a18ec212f3bad1abebef3bd1441b8bb0d3fd6b8eb811754b6b8dd2096b7a08",
+          "pixelBytes": 1060,
+          "pixelSha256": "b10edd31fa87c5c6723bca28b0020035dcac30a19c53b558b427908973da2716",
+          "colors": 95
+        },
+        "aim": {
+          "label": "対象矢印",
+          "display": [
+            74,
+            32
+          ],
+          "raster": [
+            74,
+            32
+          ],
+          "original": "original/tactician_yuno/aim.png",
+          "pixel": "pixel/tactician_yuno/aim.png",
+          "sourceSize": [
+            1774,
+            887
+          ],
+          "crop": [
+            30,
+            2,
+            1703,
+            881
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1665165,
+          "sourceSha256": "d4a028aad7807bdf3835267c7f0e264b4dec8167317ee8890f25d21f53aa8f82",
+          "pixelBytes": 1326,
+          "pixelSha256": "746a860ab00303ba4066f1af01bd53fee1d5194083682909de64cd0a54dea87d",
+          "colors": 100
+        },
+        "intent": {
+          "label": "行動予告",
+          "display": [
+            128,
+            42
+          ],
+          "raster": [
+            128,
+            42
+          ],
+          "original": "original/tactician_yuno/intent.png",
+          "pixel": "pixel/tactician_yuno/intent.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            11,
+            15,
+            2148,
+            683
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1875189,
+          "sourceSha256": "94887260faff29af707821991471000a65cd0a4128cfd7f118212a54ec23884a",
+          "pixelBytes": 1881,
+          "pixelSha256": "239a3674b393f1a494a3b8e29bb4b24e28288f88cb09ee4c7f8520a6bac2e346",
+          "colors": 102
+        },
+        "name": {
+          "label": "名前",
+          "display": [
+            172,
+            38
+          ],
+          "raster": [
+            172,
+            38
+          ],
+          "original": "original/tactician_yuno/name.png",
+          "pixel": "pixel/tactician_yuno/name.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            14,
+            56,
+            2144,
+            622
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1293059,
+          "sourceSha256": "1b0b9d50b5d854db01c2fa6b6ec2c0db01820833561618c8dd7817b35b944ca7",
+          "pixelBytes": 2139,
+          "pixelSha256": "60879001faf0932068130639fa7d16bf45c47ba0978627a61f73a88ef259c9ea",
+          "colors": 106
+        },
+        "record": {
+          "label": "行動ログ",
+          "display": [
+            148,
+            42
+          ],
+          "raster": [
+            148,
+            42
+          ],
+          "original": "original/tactician_yuno/record.png",
+          "pixel": "pixel/tactician_yuno/record.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            0,
+            1,
+            2172,
+            664
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2088717,
+          "sourceSha256": "5a4ad63bd6fd05eaf68f8272fbd21d06fff8cbc7440273a322f7fd865da37f6e",
+          "pixelBytes": 2632,
+          "pixelSha256": "dd0558af18c55637a6a0c28070a98d56da89a326dfaee47704b9084e1098f5ea",
+          "colors": 106
+        },
+        "focus": {
+          "label": "足元の選択印",
+          "display": [
+            160,
+            36
+          ],
+          "raster": [
+            160,
+            36
+          ],
+          "original": "original/tactician_yuno/focus.png",
+          "pixel": "pixel/tactician_yuno/focus.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            98,
+            216,
+            1972,
+            295
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 562995,
+          "sourceSha256": "2b9ad093c33f6617d7ed8d7855fd0282149ca820d808df9f534b452a3f4d3f59",
+          "pixelBytes": 1844,
+          "pixelSha256": "7588ee597f7763ce71fd6a11c4f777bb074292547975bcd79c510d7060c359d1",
+          "colors": 101
+        },
+        "cutin": {
+          "label": "技名帯",
+          "display": [
+            330,
+            76
+          ],
+          "raster": [
+            248,
+            57
+          ],
+          "original": "original/tactician_yuno/cutin.png",
+          "pixel": "pixel/tactician_yuno/cutin.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            13,
+            16,
+            2141,
+            691
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1924392,
+          "sourceSha256": "fa46adf24c8d5076717b8f07b492bcdbd8d7e31664a94f431052b1dd7649f7b2",
+          "pixelBytes": 5750,
+          "pixelSha256": "a833aea30790b2c084050f49ce5ce1e728263533498f0fbaec79204f83f1deaf",
+          "colors": 116
+        }
+      },
+      "bytes": 45791
+    },
+    {
+      "id": "enhancer_lyra",
+      "name": "調律師リラ",
+      "trait": "調和",
+      "concept": "弦の共鳴　金の竪琴から、薄紫の響きが象牙色の花へ届く。",
+      "skills": [
+        [
+          "治癒の音色",
+          2
+        ],
+        [
+          "生命交響曲",
+          8
+        ]
+      ],
+      "preview": "docs/agent-log/2026-12-15-character-ui2/07-lyra.png",
+      "palette": [
+        "#100c15",
+        "#24161a",
+        "#513024",
+        "#875132",
+        "#ba7948",
+        "#e2a862",
+        "#ffdc98",
+        "#fff2c7",
+        "#fffaff",
+        "#191922",
+        "#383241",
+        "#685767",
+        "#ac97a1",
+        "#c7c9d6",
+        "#f1e9dd",
+        "#330f0c",
+        "#c36893",
+        "#491b0f",
+        "#d79fdb",
+        "#3a1a2b",
+        "#f2aed5",
+        "#a84c95",
+        "#cd91b6",
+        "#a25821",
+        "#883fa3",
+        "#b17182",
+        "#f59afb",
+        "#ffd3fc",
+        "#963194",
+        "#f3b5a5",
+        "#cb8d95",
+        "#c542e0",
+        "#611a84",
+        "#fcc6da",
+        "#ffe0da",
+        "#ffd967",
+        "#9d617c",
+        "#b27566",
+        "#915b96",
+        "#e7a980",
+        "#cc7321",
+        "#8f4b73",
+        "#db9376",
+        "#a05d63",
+        "#7e2e75",
+        "#a066ab",
+        "#ffec7a",
+        "#9c2dbe",
+        "#c5867a",
+        "#fdceb9",
+        "#7b4186",
+        "#864755",
+        "#faa940",
+        "#310445",
+        "#12001d",
+        "#6c246a",
+        "#eb912d",
+        "#e160e4",
+        "#9c470d",
+        "#c38a60",
+        "#672e47",
+        "#7e22ab",
+        "#e883cd",
+        "#2e0d36",
+        "#cb7855",
+        "#95574d",
+        "#62316b",
+        "#230429",
+        "#773f66",
+        "#17080e",
+        "#391047",
+        "#733e43",
+        "#b646b7",
+        "#fecb90",
+        "#c686e0",
+        "#86443a",
+        "#551b68",
+        "#fec158",
+        "#05010c",
+        "#d08a4c",
+        "#f9b374",
+        "#9b714e",
+        "#d06ab4",
+        "#f9ad5a",
+        "#532335",
+        "#b6631f",
+        "#be66e9",
+        "#57214f",
+        "#40095e",
+        "#570e6d",
+        "#a148c8",
+        "#5d240b",
+        "#602b21",
+        "#fcb8fb",
+        "#b0694d",
+        "#78228d",
+        "#b55dc9",
+        "#dd965a",
+        "#f77cf9",
+        "#2d1526",
+        "#e99eb7",
+        "#823911",
+        "#975b36",
+        "#d780fb",
+        "#e69847",
+        "#914d22",
+        "#d78637",
+        "#6e3111",
+        "#e29e96",
+        "#c47a37",
+        "#fdc579",
+        "#6f3927",
+        "#fffb93",
+        "#b178ab",
+        "#260234",
+        "#a86337",
+        "#ba81c5",
+        "#804522",
+        "#b56f34",
+        "#ffe8fd",
+        "#fffcb0",
+        "#1c0223",
+        "#ffffcd",
+        "#fffde7",
+        "#ffffff",
+        "#491239",
+        "#471454"
+      ],
+      "parts": {
+        "energy": {
+          "label": "エナジー",
+          "display": [
+            92,
+            92
+          ],
+          "raster": [
+            69,
+            69
+          ],
+          "original": "original/enhancer_lyra/energy.png",
+          "pixel": "pixel/enhancer_lyra/energy.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            10,
+            4,
+            1233,
+            1242
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": true
+          },
+          "sourceBytes": 2229116,
+          "sourceSha256": "8c9671626df7a2110c10ed073842a73a8a89bd12f4a4536b408cbe4d38bfca8d",
+          "pixelBytes": 2482,
+          "pixelSha256": "8e65fc9c13fbaa146f07eb54aa38dede52a0f8a81e2f8a0eae9cef1e56089ead",
+          "colors": 125
+        },
+        "tactical": {
+          "label": "戦技",
+          "display": [
+            88,
+            60
+          ],
+          "raster": [
+            66,
+            45
+          ],
+          "original": "original/enhancer_lyra/tactical.png",
+          "pixel": "pixel/enhancer_lyra/tactical.png",
+          "sourceSize": [
+            1586,
+            992
+          ],
+          "crop": [
+            5,
+            2,
+            1577,
+            979
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2258628,
+          "sourceSha256": "d92b3b83d9a7e1dad63d0de6d141576fac75dbb64ee030c9d855e4cfee824d72",
+          "pixelBytes": 1736,
+          "pixelSha256": "78046ab65b0530603ce88475b17f33e0f8189d2b02c6789a2433f43005adf757",
+          "colors": 117
+        },
+        "ultimate": {
+          "label": "奥義",
+          "display": [
+            88,
+            60
+          ],
+          "raster": [
+            66,
+            45
+          ],
+          "original": "original/enhancer_lyra/ultimate.png",
+          "pixel": "pixel/enhancer_lyra/ultimate.png",
+          "sourceSize": [
+            1586,
+            992
+          ],
+          "crop": [
+            6,
+            7,
+            1574,
+            941
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2181250,
+          "sourceSha256": "db9df2b5879752cbfd82de7dbe4206c7d06ecdadbaea61ce88c7fa58716e5dc8",
+          "pixelBytes": 1802,
+          "pixelSha256": "ad1785e2fa96bf120cd10dbdae9ff07e4bdfb260940a148059bf0f9505750777",
+          "colors": 118
+        },
+        "crest": {
+          "label": "本人の紋章",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/enhancer_lyra/crest.png",
+          "pixel": "pixel/enhancer_lyra/crest.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            38,
+            17,
+            1147,
+            1219
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 2341737,
+          "sourceSha256": "392c54e3aa92f9d9c94d40e22df64cebd57699805e84ceff401aaa5ade073d6f",
+          "pixelBytes": 2599,
+          "pixelSha256": "663fb08449c1b5b0f48508126841ea29b09393ce63f08d4f0d51000baf0ceabf",
+          "colors": 116
+        },
+        "tacticMark": {
+          "label": "戦技の絵",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/enhancer_lyra/tacticMark.png",
+          "pixel": "pixel/enhancer_lyra/tacticMark.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            3,
+            20,
+            1237,
+            1218
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 2637571,
+          "sourceSha256": "cf34d7cf320f832e6b315ebbf445b4bd3feaad3e553ed0b60948741b34f36ef8",
+          "pixelBytes": 2891,
+          "pixelSha256": "e7e4074a41fba2805679f1194695d7c07139f054d381d0e2c19fb036ff6c7504",
+          "colors": 119
+        },
+        "ultimateMark": {
+          "label": "奥義の絵",
+          "display": [
+            64,
+            64
+          ],
+          "raster": [
+            64,
+            64
+          ],
+          "original": "original/enhancer_lyra/ultimateMark.png",
+          "pixel": "pixel/enhancer_lyra/ultimateMark.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            2,
+            3,
+            1251,
+            1248
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.07,
+            "contain": true
+          },
+          "sourceBytes": 2856380,
+          "sourceSha256": "4c5a2852d0ec15dfba8b843ece9cea3ac5052bfc31e60384824365f40660b312",
+          "pixelBytes": 2985,
+          "pixelSha256": "cd2aefc1bea88be99baa527dfc0c251ad92e6ab112716502c19f0e456d2f06ea",
+          "colors": 115
+        },
+        "avatar": {
+          "label": "肖像",
+          "display": [
+            76,
+            76
+          ],
+          "raster": [
+            76,
+            76
+          ],
+          "original": "original/enhancer_lyra/avatar.png",
+          "pixel": "pixel/enhancer_lyra/avatar.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            27,
+            0,
+            1188,
+            1254
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.59,
+            "lift": 1.01,
+            "contain": true
+          },
+          "sourceBytes": 2869352,
+          "sourceSha256": "9ed6dc35d565dbcecd8a2152e73e5ea86267b9a849a33323ae425c848f7f7fde",
+          "pixelBytes": 3706,
+          "pixelSha256": "939cf40bb9f848eb0e0bdaad6d6239d4c669b85509c0fc0c7f2d5b103a26f130",
+          "colors": 124
+        },
+        "seal": {
+          "label": "カットインの背景",
+          "display": [
+            152,
+            152
+          ],
+          "raster": [
+            114,
+            114
+          ],
+          "original": "original/enhancer_lyra/seal.png",
+          "pixel": "pixel/enhancer_lyra/seal.png",
+          "sourceSize": [
+            1312,
+            1199
+          ],
+          "crop": [
+            5,
+            6,
+            1301,
+            1177
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": true
+          },
+          "sourceBytes": 2013632,
+          "sourceSha256": "48a432ef22a29c1f754c08408aa5327fd19d2ad12cc8c8bd1342cfd08b76093a",
+          "pixelBytes": 5293,
+          "pixelSha256": "ad590227124bcc9e35415f76182a808bdcfa26e9537ea9ac9114b9e64467d53b",
+          "colors": 124
+        },
+        "ready": {
+          "label": "READY",
+          "display": [
+            152,
+            60
+          ],
+          "raster": [
+            114,
+            45
+          ],
+          "original": "original/enhancer_lyra/ready.png",
+          "pixel": "pixel/enhancer_lyra/ready.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            13,
+            11,
+            2148,
+            701
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2290121,
+          "sourceSha256": "cb68040124c9a654b055449bf24fc313233f607beec497b6f378bae5bc49bb40",
+          "pixelBytes": 2712,
+          "pixelSha256": "f4e6f8acc4beafa18681baaaa712c7b7e8fdc341fc6372b83cf76d946ae11929",
+          "colors": 120
+        },
+        "combo": {
+          "label": "コンボ",
+          "display": [
+            184,
+            80
+          ],
+          "raster": [
+            138,
+            60
+          ],
+          "original": "original/enhancer_lyra/combo.png",
+          "pixel": "pixel/enhancer_lyra/combo.png",
+          "sourceSize": [
+            1983,
+            793
+          ],
+          "crop": [
+            6,
+            2,
+            1970,
+            789
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1996531,
+          "sourceSha256": "c01db724169f673d508d84249801451c38149d518702e421d663b364c97f7e81",
+          "pixelBytes": 3759,
+          "pixelSha256": "8a60132736d4e17dcac2fbbc6022c0a9b0cb505fb9876cd633f888ff1f25eb16",
+          "colors": 120
+        },
+        "gauge": {
+          "label": "ゲージ外周",
+          "display": [
+            184,
+            26
+          ],
+          "raster": [
+            184,
+            26
+          ],
+          "original": "original/enhancer_lyra/gauge.png",
+          "pixel": "pixel/enhancer_lyra/gauge.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            5,
+            5,
+            2163,
+            713
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2014566,
+          "sourceSha256": "6692595dfffefe76cc99290dcd6cde8a4451c7bfd37f278abb4d9f3d90964ccf",
+          "pixelBytes": 2319,
+          "pixelSha256": "92842f12d72c258dfc169f17023e9cbfb9b36d4fac966e2cc6212e2ad51426e7",
+          "colors": 119
+        },
+        "segment": {
+          "label": "ゲージ1目盛り",
+          "display": [
+            16,
+            18
+          ],
+          "raster": [
+            16,
+            18
+          ],
+          "original": "original/enhancer_lyra/segment.png",
+          "pixel": "pixel/enhancer_lyra/segment.png",
+          "sourceSize": [
+            1254,
+            1254
+          ],
+          "crop": [
+            84,
+            106,
+            1083,
+            1045
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.28,
+            "lift": 0.92,
+            "contain": false
+          },
+          "sourceBytes": 2358305,
+          "sourceSha256": "dadbca594e57be402375820e8da20cdeebf71bb65f3761910272643bb6fca5b8",
+          "pixelBytes": 543,
+          "pixelSha256": "9fa9fb8861f22261a7a8e5b46903e6bced44fbf43b58c0c7c98f59e0efb4efe4",
+          "colors": 76
+        },
+        "hint": {
+          "label": "MAX・NEXT・WILD",
+          "display": [
+            80,
+            22
+          ],
+          "raster": [
+            80,
+            22
+          ],
+          "original": "original/enhancer_lyra/hint.png",
+          "pixel": "pixel/enhancer_lyra/hint.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            34,
+            2,
+            2103,
+            713
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1873406,
+          "sourceSha256": "3887e67c1de72d282be6b0c4c0f5e75dba29caec5f011433eb4dd205885244e1",
+          "pixelBytes": 1134,
+          "pixelSha256": "aca0247c2b6b637f6eab9db1c659491f488e5da9088e248e7a006b782bacb373",
+          "colors": 110
+        },
+        "aim": {
+          "label": "対象矢印",
+          "display": [
+            74,
+            32
+          ],
+          "raster": [
+            74,
+            32
+          ],
+          "original": "original/enhancer_lyra/aim.png",
+          "pixel": "pixel/enhancer_lyra/aim.png",
+          "sourceSize": [
+            1774,
+            887
+          ],
+          "crop": [
+            10,
+            10,
+            1754,
+            857
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1853359,
+          "sourceSha256": "6d27f4758033330dd0a76f42021f204586f3301f4c13297f76e53391d0516718",
+          "pixelBytes": 1478,
+          "pixelSha256": "84795f1a43e9d718631b6b731da18641b8ba8a5883ab5e6b13c052e6e3034011",
+          "colors": 116
+        },
+        "intent": {
+          "label": "行動予告",
+          "display": [
+            128,
+            42
+          ],
+          "raster": [
+            128,
+            42
+          ],
+          "original": "original/enhancer_lyra/intent.png",
+          "pixel": "pixel/enhancer_lyra/intent.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            8,
+            9,
+            2157,
+            673
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1925944,
+          "sourceSha256": "32d5b51c9f25ce24a10bb2f4b7b40f42e62105e75de7518c68bf79f77af9a373",
+          "pixelBytes": 2012,
+          "pixelSha256": "c9c37e36edec3a4bbf0f87b6a1b39f1a8ebdb577a00110d97bfb7d43fd28bc51",
+          "colors": 109
+        },
+        "name": {
+          "label": "名前",
+          "display": [
+            172,
+            38
+          ],
+          "raster": [
+            172,
+            38
+          ],
+          "original": "original/enhancer_lyra/name.png",
+          "pixel": "pixel/enhancer_lyra/name.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            0,
+            1,
+            2172,
+            722
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1920820,
+          "sourceSha256": "2b3acb9bc0bbd29682829c0cce32822f41935b7aecb8ce0c7f3311b67f0da9e6",
+          "pixelBytes": 2400,
+          "pixelSha256": "85bc789149389244f9205cc254e3f24c41a8d20d9e333c7f3141f2700513198b",
+          "colors": 121
+        },
+        "record": {
+          "label": "行動ログ",
+          "display": [
+            148,
+            42
+          ],
+          "raster": [
+            148,
+            42
+          ],
+          "original": "original/enhancer_lyra/record.png",
+          "pixel": "pixel/enhancer_lyra/record.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            0,
+            13,
+            2172,
+            696
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2214530,
+          "sourceSha256": "c481c9860eb5f3d9893c0601109c326dffb5bd5cde9f25ca9068477e4ab9c4fd",
+          "pixelBytes": 2412,
+          "pixelSha256": "2c3858b91e89a424a857136d30e056762c08e4054c766197abe5f5fcf15c0b98",
+          "colors": 113
+        },
+        "focus": {
+          "label": "足元の選択印",
+          "display": [
+            160,
+            36
+          ],
+          "raster": [
+            160,
+            36
+          ],
+          "original": "original/enhancer_lyra/focus.png",
+          "pixel": "pixel/enhancer_lyra/focus.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            7,
+            177,
+            2159,
+            420
+          ],
+          "options": {
+            "cutoff": 58,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 1041128,
+          "sourceSha256": "7a31b445b3c0cf434af13d04ed38c0cd8a59920bf604be8409c0ee5422ab6323",
+          "pixelBytes": 2718,
+          "pixelSha256": "7d3e0de71824640e3c80cbb5b8d86f79cbee34de59d34e83941c11e7730e451a",
+          "colors": 117
+        },
+        "cutin": {
+          "label": "技名帯",
+          "display": [
+            330,
+            76
+          ],
+          "raster": [
+            248,
+            57
+          ],
+          "original": "original/enhancer_lyra/cutin.png",
+          "pixel": "pixel/enhancer_lyra/cutin.png",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "crop": [
+            6,
+            9,
+            2161,
+            699
+          ],
+          "options": {
+            "cutoff": 90,
+            "edge": 1,
+            "sharpen": 0.56,
+            "lift": 1.04,
+            "contain": false
+          },
+          "sourceBytes": 2371969,
+          "sourceSha256": "c9eab5c02e1e63a71b5bdcdf8dc7294f7d028e1aecd84810e6164c579562fb9f",
+          "pixelBytes": 6458,
+          "pixelSha256": "ce56c0822c680ce950794b23a6baa40b3695f9b56fcbaa3140f07a1b7c51fa6e",
+          "colors": 123
+        }
+      },
+      "bytes": 51439
+    }
+  ],
+  "bytes": 349173,
+  "sourceBytes": 271487900,
+  "references": [
+    {
+      "path": "art-work/mireille/concept_02.png",
+      "sha256": "151a97cea8858b9d5d1d886d80218118ecdd094a2cfc7a92fe95d4e4631694ae"
+    },
+    {
+      "path": "art/source/_prototypes/2026-12-15-character-ui2/original/default/energy.png",
+      "sha256": "b4d35c033381ee379eb82d712f732fa828dc7baafa3cbe9e8a73d60fdf56f54d"
+    },
+    {
+      "path": "art/source/_prototypes/2026-12-15-character-ui2/original/guardian_mireille/energy.png",
+      "sha256": "de0421dd81a8202447d9ab5bbf7a600385a87d0e8078ea816f870a3237377fc4"
+    },
+    {
+      "path": "art/source/_prototypes/2026-12-15-character-ui2/original/striker_cain/energy.png",
+      "sha256": "8b714243e908dc559595d330d93522c3efe903c337a71a9557fb81dcdf9bc6d2"
+    },
+    {
+      "path": "art/source/_prototypes/2026-12-15-character-ui2/original/striker_shion/calm.png",
+      "sha256": "0472782df73de45f30cd4eea3774599df167b2d62aa9475663139aea7d996855"
+    },
+    {
+      "path": "art/source/_prototypes/2026-12-15-character-ui2/original/striker_shion/energy.png",
+      "sha256": "decd662e728e29092079b28ea317e3557cabd2404eedeb82acb55742ac3ead07"
+    },
+    {
+      "path": "art/source/_prototypes/2026-12-15-character-ui2/original/tutorial_tsukasa/energy.png",
+      "sha256": "2ee49ed3e85beccb53b74b8082dc522e585c7837a3858540502f1d6434361ac4"
+    },
+    {
+      "path": "art/source/standing_hd/default.png",
+      "sha256": "ba104c948bc15bda464035a0de2c1dff08e248abbd0bc461dee959a8c8872d2a"
+    },
+    {
+      "path": "art/source/standing_hd/enhancer_lyra.png",
+      "sha256": "8b6a62ca297804e90c61b3419dbbaab7f9e8b8be1759d9db8183eb53684f0162"
+    },
+    {
+      "path": "art/source/standing_hd/guardian_mireille.png",
+      "sha256": "c2e5d93a37618a1ca1f1b9a255f6b8ee8ebd8a4f0dcb62052fe2cb238fda75ba"
+    },
+    {
+      "path": "art/source/standing_hd/striker_cain.png",
+      "sha256": "09af60ecc97c4bab5c1ed599908c8ef20acc9e8a6abe0a33ac0a9ffcc96ac88f"
+    },
+    {
+      "path": "art/source/standing_hd/striker_shion.png",
+      "sha256": "386013f8b0ca45ccd0921f482fbbd16fd44e7f060a74c902f01367565b52fd9e"
+    },
+    {
+      "path": "art/source/standing_hd/tactician_yuno.png",
+      "sha256": "66dac4281191611c0b31f41e40e155411a33b033392b95892449a1829f1feea0"
+    },
+    {
+      "path": "art/source/standing_hd/tsukasa.png",
+      "sha256": "574c8f1deafa91c9260345c01941ff2ca3a03f707aa9bbeb0597d0324f0f907c"
+    },
+    {
+      "path": "src/Client/public/assets/actors/heroes/default/stand.png",
+      "sha256": "910fc14609d962b33fe387722a15824f403daf5604bfa16eba171ed2530d2c56"
+    },
+    {
+      "path": "src/Client/public/assets/actors/heroes/enhancer_lyra/stand.png",
+      "sha256": "4f8bc3a9af121470dd4e6dc8b3c816f2b5bb4d296257acb7ca93216204362255"
+    },
+    {
+      "path": "src/Client/public/assets/actors/heroes/guardian_mireille/stand.png",
+      "sha256": "cff433140fa211e0d11e99c724efc888ec94855b4c8265e267bb282acf7fa19f"
+    },
+    {
+      "path": "src/Client/public/assets/actors/heroes/striker_cain/stand.png",
+      "sha256": "d56a3bfc7a6b287d4e59c00e0f49ff613086bf11c017d66fc7fd42fe0529b581"
+    },
+    {
+      "path": "src/Client/public/assets/actors/heroes/striker_shion/stand.png",
+      "sha256": "687d0d6e6b842912afbe61586aae4c3a8e20f6cac2d0a37826ae9ee6e8164407"
+    },
+    {
+      "path": "src/Client/public/assets/actors/heroes/tactician_yuno/stand.png",
+      "sha256": "2e8f03c37d8c822ec3ebf9f69805497c378df1f384d2165cd071972d17ea5ef1"
+    },
+    {
+      "path": "src/Client/public/assets/actors/heroes/tutorial_tsukasa/stand.png",
+      "sha256": "d67b59c14e9f8fb510d667ee7896323d752dff30795c96a095c780248553c280"
+    }
+  ]
+}
