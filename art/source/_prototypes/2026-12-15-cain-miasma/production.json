@@ -1,0 +1,1021 @@
+{
+  "date": "2026-12-15",
+  "mode": "prototype",
+  "base": "f17cde28fe5ef07e5645eae625e84d9ebad98007",
+  "generator": "OpenAI image generation (built-in)",
+  "illustrations": [
+    {
+      "id": "altar",
+      "path": "original/striker_cain_ext_offering_slash.png",
+      "prompt": "Use case: illustration-story. One original edge-to-edge 4:3 LANDSCAPE dark fantasy Japanese RPG action painting, the art only. NO text or letters, border, UI, frame, game elements or watermark. NO people, shadows of people, characters, hands, faces, costumes or living things. Strict visual rule, absolutely NO cards, paper, books, slips, scraps, tiles, talismans, runes, tags, emblems or flat rectangular shapes, floating or on the ground. No loose debris.\nThe offering cleaved in two. Dramatic low three-quarter view, deep in a ruined stone crypt lit by amber candles at the far sides. A single immense luminous crimson crescent slash sweeps diagonally upward from bottom left to upper right, slicing across a thick low ROUND ancient stone altar wrapped in a taut black iron chain in the CENTER of the painting. A single large round link snaps in two in a concentrated white-hot starburst at the exact center, revealing a molten glowing red fissure splitting the massive cylindrical altar. A coil of violet-black cursed vapor spills out and curls upwards from the fissure, a few hot red embers rise into the darkness. Clean strong graphic cel-shaded forms, thick contours, flaring red arc and warm orange rim light on the iron and strong cool deep shadows. Silhouetted gothic arches in background. Shapes large enough to read even at 106x80 pixels. Keep broken link, slash and altar in middle 58% width and 48% height, as the corners, upper band and bottom center will be cropped.",
+      "references": [],
+      "transparent": false,
+      "sha256": "ed6c1a1ba7ccfe025c81c6d7ae5b2b7fe6c698b774d241eb7dc81f207d3a9502"
+    },
+    {
+      "id": "mist",
+      "path": "original/miasma.png",
+      "prompt": "Use case: game asset. Create a SQUARE transparent effects sprite sheet of EXACTLY 9 distinct isolated two-dimensional VFX sprites for a dark fantasy JRPG. Perfectly spaced 3 x 3 equal cell grid, generous clear margins in each cell so no effects touch each other. NO grid lines or frames, UI, lettering, backdrop, checkerboard or shadow. No people, no hands, no figures or objects at all. Only gestural dramatic cursing smoke. It is thick, oily ink-black purple MIASMA carved into calligraphic tendrils with electric violet edges, a few narrow bright luminous lilac inner highlights. Broad legible shapes, clean stylized anime cel shading, deep shadows. Designed to read in low resolution. NOT a ball of fire or a laser. Absolutely no paper, glyphs, symbols, playing cards, talismans, angular or geometric shapes.\nTop row: Three different small serpentine trails of purple-black toxic smoke for suction. Each within its own cell has a bright tapered head on BOTTOM LEFT side and two or three organic purple smoky wisps curling towards the TOP RIGHT.\nMiddle row: Three different compact swirls of rolling shadow, inward spiralling plumes of violet smoke around a glowing white-violet little concentrated nucleus.\nBottom row: Three distinct horizontal wide crescent trails of thick violet shadow fog with upward curling tips, like swirling purple smoke wrapping around an invisible torso. Large void in center. Each variation has its own distinct smoke curls. Full effect inside each cell, do not cut anything off. Silhouettes clear and crisp for compositing on transparent background.",
+      "references": [],
+      "transparent": true,
+      "sha256": "309a9f4967674410db607cf26dc66d7b1b5b4bab3e428637546b54abf8ea7dba"
+    },
+    {
+      "id": "body",
+      "path": "original/cain.png",
+      "prompt": "Use case: identity-preserve. Generate ONE SQUARE transparent animation keyframe sheet for the original JRPG character Cain. EXACTLY NINE separate full-body drawings in a perfectly regular 3 column x 3 row grid. Transparent air between each whole figure, no shading on floor. No numbering, text, frames, props or guides. Completely clear gaps. Image 1: original character design. Image 2: previous 4 x 4 animation, match figure style, proportions and scale of the third row exactly but output 3 x 3 this time. Fixed camera, three-quarter facing screen RIGHT always, short stylized chibi at 3.4 heads tall. One pointy charcoal hood, tiny angular ivory mask tapering to a point, exactly two ROUND black eye sockets with hot red glowing dots and NO mouth, no skin. Black gloved hands with shackles and chain links. Black ragged cloak with deep red lining flowing left. Sturdy boots. In ALL NINE poses the near hand on screen LEFT steadily holds the same VERTICAL long dark scythe planted on the ground just left of the near boot, one riveted iron crescent with crimson edge arches overhead and points RIGHT like in frame 9 of the second reference. Feet constantly planted apart with BOTH boots level on the same baseline. Full scythe and boots visibly within every cell. No flips. Polished bold cel shaded anime outlines.\nAnimate one smooth continuous beckoning action changing the position of the EMPTY gloved hand on the RIGHT side of the image, gazing at it while absorbing a curse through the palm, then drawing it into his chest. Draw the body and facial expressions, the billowing cloak, NO magical effects, no mist, no energy, no floating objects: I will add those separately. Absolutely no cards, paper, tags or talismans.\nRow 1: (1) bow hood down slightly and reach forward and downward, (2) stretch out the hand ahead to screen right, fingers splayed, (3) extend FULLY, palm up like a bowl at shoulder height. \nRow 2: (4) raise the open palm as if catching something from above, (5) curl fingers around invisible power, (6) start to pull closed fist inward toward the mask, eyes flare.\nRow 3: (7) reel that fist in halfway, cape billowing LEFT, (8) lean back a little with the fist now pressed to the sternum, intense eyes, (9) bow hood towards the fist over the heart, settling. Do not obscure the mask.",
+      "references": [
+        "art/source/standing_hd/striker_cain.png",
+        "art/source/_prototypes/2026-12-15-cain-miasma/reference/cain-B.png"
+      ],
+      "transparent": true,
+      "sha256": "38239159d0a38cda257279d18035d75a6b2df60ed3e9f637df588e8aab4a79c3"
+    }
+  ],
+  "skill": {
+    "id": "tactical",
+    "name": "業招き",
+    "preview": "docs/agent-log/2026-12-15-cain-miasma/comparison.gif",
+    "file": "docs/agent-log/2026-12-15-cain-miasma/tactical.png",
+    "columns": 4,
+    "rows": 4,
+    "size": 128,
+    "footRow": 123,
+    "frames": 16,
+    "durationMs": 800,
+    "loop": false,
+    "replaceRow": 7,
+    "source": "art/source/actors/heroes/striker_cain/battle.png",
+    "poseAndEyeX": [
+      [
+        "v1",
+        0
+      ],
+      [
+        "B5",
+        71
+      ],
+      [
+        "B6",
+        71
+      ],
+      [
+        "C1",
+        77
+      ],
+      [
+        "C2",
+        76
+      ],
+      [
+        "C3",
+        75
+      ],
+      [
+        "C4",
+        73
+      ],
+      [
+        "C5",
+        73
+      ],
+      [
+        "C6",
+        76
+      ],
+      [
+        "C7",
+        74
+      ],
+      [
+        "C8",
+        70
+      ],
+      [
+        "C8",
+        70
+      ],
+      [
+        "C9",
+        75
+      ],
+      [
+        "B6",
+        71
+      ],
+      [
+        "B5",
+        71
+      ],
+      [
+        "v1",
+        0
+      ]
+    ],
+    "eyesXY": [
+      260,
+      168,
+      665,
+      145,
+      1070,
+      132,
+      242,
+      543,
+      656,
+      545,
+      1075,
+      565,
+      250,
+      977,
+      637,
+      950,
+      1073,
+      1003
+    ],
+    "scales": [
+      0.233,
+      0.233,
+      0.233,
+      0.233,
+      0.233,
+      0.233,
+      0.233,
+      0.233,
+      0.233
+    ],
+    "smokeLayers": [
+      [],
+      [],
+      [
+        [
+          2,
+          112,
+          53,
+          14,
+          22,
+          0.77
+        ]
+      ],
+      [
+        [
+          1,
+          104,
+          43,
+          24,
+          33,
+          1.06
+        ],
+        [
+          3,
+          98,
+          89,
+          25,
+          22,
+          0.85,
+          false,
+          -59
+        ]
+      ],
+      [
+        [
+          2,
+          95,
+          37,
+          32,
+          42,
+          1.1
+        ],
+        [
+          1,
+          99,
+          70,
+          23,
+          38,
+          1.05,
+          false,
+          108
+        ],
+        [
+          4,
+          91,
+          69,
+          16,
+          15,
+          1.14
+        ]
+      ],
+      [
+        [
+          3,
+          92,
+          32,
+          35,
+          36,
+          1.16
+        ],
+        [
+          1,
+          99,
+          62,
+          28,
+          28,
+          1.16,
+          false,
+          77
+        ],
+        [
+          5,
+          87,
+          46,
+          26,
+          26,
+          1.23
+        ]
+      ],
+      [
+        [
+          1,
+          89,
+          28,
+          36,
+          34,
+          1.1
+        ],
+        [
+          2,
+          95,
+          53,
+          32,
+          24,
+          1.04,
+          false,
+          53
+        ],
+        [
+          6,
+          81,
+          39,
+          31,
+          31,
+          1.2
+        ]
+      ],
+      [
+        [
+          2,
+          90,
+          33,
+          34,
+          31,
+          1
+        ],
+        [
+          4,
+          78,
+          46,
+          28,
+          28,
+          1.15
+        ]
+      ],
+      [
+        [
+          3,
+          81,
+          39,
+          35,
+          38,
+          1.1
+        ],
+        [
+          5,
+          78,
+          60,
+          24,
+          25,
+          1.35
+        ]
+      ],
+      [
+        [
+          4,
+          75,
+          62,
+          20,
+          21,
+          1.5
+        ],
+        [
+          7,
+          55,
+          57,
+          49,
+          39,
+          1.1,
+          true
+        ]
+      ],
+      [
+        [
+          8,
+          23,
+          38,
+          92,
+          82,
+          1.16,
+          true
+        ],
+        [
+          6,
+          66,
+          66,
+          24,
+          24,
+          1.45
+        ],
+        [
+          9,
+          45,
+          57,
+          59,
+          44,
+          1.35
+        ]
+      ],
+      [
+        [
+          6,
+          15,
+          30,
+          103,
+          99,
+          1.08,
+          true
+        ],
+        [
+          8,
+          15,
+          38,
+          102,
+          84,
+          1.21
+        ],
+        [
+          4,
+          69,
+          69,
+          14,
+          15,
+          1.4
+        ]
+      ],
+      [
+        [
+          5,
+          10,
+          20,
+          109,
+          98,
+          1.05,
+          true
+        ],
+        [
+          7,
+          14,
+          27,
+          108,
+          93,
+          1.23
+        ],
+        [
+          9,
+          30,
+          51,
+          70,
+          69,
+          1.02
+        ]
+      ],
+      [
+        [
+          4,
+          15,
+          18,
+          94,
+          98,
+          1,
+          true
+        ],
+        [
+          9,
+          17,
+          31,
+          93,
+          84,
+          1.12
+        ]
+      ],
+      [
+        [
+          8,
+          27,
+          34,
+          76,
+          70,
+          0.95,
+          true
+        ],
+        [
+          7,
+          28,
+          51,
+          67,
+          54,
+          0.85
+        ]
+      ],
+      []
+    ],
+    "layerFields": [
+      "1-based tile",
+      "left",
+      "top",
+      "width",
+      "height",
+      "intensity (default 1)",
+      "behind (default false)",
+      "angle deg (default 0)"
+    ],
+    "smokePalette": [
+      "#190f25",
+      "#30163e",
+      "#482055",
+      "#612978",
+      "#7e3398",
+      "#9f45c7",
+      "#be59ed",
+      "#da80ff",
+      "#edafff",
+      "#ffdeff",
+      "#fff7ff"
+    ],
+    "loopGifMs": [
+      300,
+      800,
+      900
+    ]
+  },
+  "card": {
+    "key": "striker_cain_ext_offering_slash",
+    "preview": "docs/agent-log/2026-12-15-cain-miasma/cards.png",
+    "sampling": {
+      "width": 96,
+      "left": 5,
+      "top": 1,
+      "strength": 0.82,
+      "hero": "striker_cain"
+    }
+  },
+  "references": [
+    {
+      "file": "art/source/standing_hd/striker_cain.png",
+      "bytes": 657051,
+      "width": 600,
+      "height": 870,
+      "sha256": "09af60ecc97c4bab5c1ed599908c8ef20acc9e8a6abe0a33ac0a9ffcc96ac88f"
+    },
+    {
+      "file": "art/source/_prototypes/2026-12-15-cain-miasma/reference/cain-B.png",
+      "bytes": 1968072,
+      "width": 1254,
+      "height": 1254,
+      "sha256": "71530d5f57c8128814d0560412d33dfee8dc5ff587914bc2451b28bc1ed97ab0"
+    },
+    {
+      "file": "art/source/actors/heroes/striker_cain/battle.png",
+      "bytes": 196402,
+      "width": 2048,
+      "height": 1408,
+      "sha256": "1ac5116953dd7ab334f9f5e609d780876ada2ecf79d6d2188c480346fa7c6602"
+    },
+    {
+      "file": "src/Client/public/assets/actors/heroes/striker_cain/battle.png",
+      "bytes": 145670,
+      "width": 1024,
+      "height": 1408,
+      "sha256": "eb7fe403a26ef6356d1dbd75b1645a38d5998d0a315a6a3c2512068ed4e55914"
+    },
+    {
+      "file": "src/Client/public/assets/actors/heroes/striker_cain/stand.png",
+      "bytes": 2799,
+      "width": 128,
+      "height": 128,
+      "sha256": "d56a3bfc7a6b287d4e59c00e0f49ff613086bf11c017d66fc7fd42fe0529b581"
+    },
+    {
+      "file": "src/Client/public/assets/backgrounds/battle/battle_forest.png",
+      "bytes": 79061,
+      "width": 640,
+      "height": 360,
+      "sha256": "16770c4205808c416c3498d17993b6f1f2b93038163aff75f48d2c5c7285c9af"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "art/source/_prototypes/2026-12-15-cain-miasma/pixel/striker_cain_ext_offering_slash.png",
+      "bytes": 5147,
+      "width": 106,
+      "height": 80,
+      "sha256": "292289be18832e7b766e78d208eac07f2099c94a0e03dc8a6ac279c8fd7a0a1f"
+    },
+    {
+      "file": "docs/agent-log/2026-12-15-cain-miasma/cards.png",
+      "bytes": 667625,
+      "width": 1112,
+      "height": 8124,
+      "sha256": "f14e00616dc35fcc825d305de5f88d357b15c73cea5d178b8e91957924962554"
+    },
+    {
+      "file": "docs/agent-log/2026-12-15-cain-miasma/comparison.gif",
+      "bytes": 318913,
+      "width": 608,
+      "height": 408,
+      "sha256": "8537e6777899248d3062f56f1db6f44fadc985991d20a704880922e4fb9144b1"
+    },
+    {
+      "file": "docs/agent-log/2026-12-15-cain-miasma/tactical.png",
+      "bytes": 47138,
+      "width": 512,
+      "height": 512,
+      "sha256": "2880559e80514c3542adca8a31187c8b115378858b0fdc581648661706638e6a"
+    }
+  ],
+  "cards": [
+    {
+      "id": "striker_basic_beheading",
+      "key": "striker_basic_beheading",
+      "name": "断頭",
+      "code": "S3DCA02",
+      "group": "初期",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_basic_beheading.png",
+        "bytes": 3136,
+        "width": 106,
+        "height": 80,
+        "sha256": "506fe3ee6baf89c16921184d2c58e8b6c3dd00bbfbb67dbaeaa6d2096e404276"
+      },
+      "early": "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_beheading.png",
+      "assessment": "現行・試作ともなし",
+      "observation": "石畳で鎌を振り下ろす。札なし。",
+      "preview": null,
+      "proposal": null,
+      "delta": null
+    },
+    {
+      "id": "striker_basic_blade_of_guilt",
+      "key": "striker_basic_blade_of_guilt",
+      "name": "罪科の刃",
+      "code": "S3DCA01",
+      "group": "初期",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_basic_blade_of_guilt.png",
+        "bytes": 2664,
+        "width": 106,
+        "height": 80,
+        "sha256": "bb2b1f44e7cbd997bad4a2906f069e50aff979e220acd7cbee4d0abc3ce410c6"
+      },
+      "early": "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_blade_of_guilt.png",
+      "assessment": "旧試作のみ",
+      "observation": "手の黒札を掌から刃に移る呪火に変更。",
+      "preview": 3,
+      "proposal": {
+        "file": "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_basic_blade_of_guilt.png",
+        "bytes": 4439,
+        "width": 106,
+        "height": 80,
+        "sha256": "588e0c5cfa93032a977fc1ee4d4ea76137ef0ac0fcd23e119454118707427898"
+      },
+      "delta": 1775
+    },
+    {
+      "id": "striker_basic_deathly_stance",
+      "key": "striker_basic_deathly_stance",
+      "name": "死出の構え",
+      "code": "S3DCS01",
+      "group": "初期",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_basic_deathly_stance.png",
+        "bytes": 2663,
+        "width": 106,
+        "height": 80,
+        "sha256": "aa17e9daaa1cae2b97b2f7168c3639e5daa4d9195eb2b95160306e1a878aaec0"
+      },
+      "early": "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_deathly_stance.png",
+      "assessment": "旧試作のみ",
+      "observation": "金札・紙片を円陣と丸い鬼火に変更。現行の青い灯は水辺の鬼火。",
+      "preview": 5,
+      "proposal": {
+        "file": "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_basic_deathly_stance.png",
+        "bytes": 4623,
+        "width": 106,
+        "height": 80,
+        "sha256": "a4ce6a376fc8613d854ccaccdde82f661708d82b7f1f79f567a2eaf6e125d99c"
+      },
+      "delta": 1960
+    },
+    {
+      "id": "striker_basic_grudge_veil",
+      "key": "striker_basic_grudge_veil",
+      "name": "怨嗟の帳",
+      "code": "S3DCS02",
+      "group": "初期",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_basic_grudge_veil.png",
+        "bytes": 2914,
+        "width": 106,
+        "height": 80,
+        "sha256": "9443bca6f25974a1d2daa0589873e1a86d088f0e07c90b1eb38bed5829a1887a"
+      },
+      "early": "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_grudge_veil.png",
+      "assessment": "旧試作のみ",
+      "observation": "掌の黒札を両腕と外套を巡る紫の霊炎に変更。",
+      "preview": 4,
+      "proposal": {
+        "file": "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_basic_grudge_veil.png",
+        "bytes": 4773,
+        "width": 106,
+        "height": 80,
+        "sha256": "eacc7a6d30150935d68a98ef676adbb0021365d1db9eb9900d357275f2d6f1fa"
+      },
+      "delta": 1859
+    },
+    {
+      "id": "striker_basic_reaping_sweep",
+      "key": "striker_basic_reaping_sweep",
+      "name": "刈り払い",
+      "code": "S3DCA03",
+      "group": "初期",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_basic_reaping_sweep.png",
+        "bytes": 3606,
+        "width": 106,
+        "height": 80,
+        "sha256": "f73e22df6abe6a0de5412806566240a6312ed401daa2f78791044de0c087f9d8"
+      },
+      "early": "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_reaping_sweep.png",
+      "assessment": "旧試作で予防対応",
+      "observation": "月前の飛片は布にも見えるが、旧指示が羊皮紙。麦穂と赤い弧に変更。",
+      "preview": 2,
+      "proposal": {
+        "file": "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_basic_reaping_sweep.png",
+        "bytes": 4821,
+        "width": 106,
+        "height": 80,
+        "sha256": "f4bc99599494a4d2e6d814f2e167c2f73434bcb45764c06b1fd9a67240afa55c"
+      },
+      "delta": 1215
+    },
+    {
+      "id": "striker_cain_condemnation",
+      "key": "striker_cain_condemnation",
+      "name": "断罪",
+      "code": "S3PEA01",
+      "group": "固有",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_condemnation.png",
+        "bytes": 4216,
+        "width": 106,
+        "height": 80,
+        "sha256": "5120c2c4ba6e02eeacb89d89c192035d73779dc89ba11e4f9a7d6e33428134b4"
+      },
+      "early": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_condemnation.png",
+      "assessment": "旧試作のみ",
+      "observation": "鐘前の長方形の黒い紙を除去し、割れた鐘と二重の軌跡に変更。現行は飛石。",
+      "preview": 6,
+      "proposal": {
+        "file": "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_cain_condemnation.png",
+        "bytes": 4734,
+        "width": 106,
+        "height": 80,
+        "sha256": "878798d0a4de61948b935ac003a756081c95132407c72d77a89b890a37e2dd2b"
+      },
+      "delta": 518
+    },
+    {
+      "id": "striker_cain_curse_ward",
+      "key": "striker_cain_curse_ward",
+      "name": "呪詛の護り",
+      "code": "S3PCS01",
+      "group": "固有",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_curse_ward.png",
+        "bytes": 4977,
+        "width": 106,
+        "height": 80,
+        "sha256": "015985c801f6b0e3fb6c5d84244ff8b1cc5a0ce5cee6fdaf84224b090437d071"
+      },
+      "early": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_curse_ward.png",
+      "assessment": "旧試作のみ",
+      "observation": "短冊状の黒札を掌からの結界と波紋に変更。",
+      "preview": 7,
+      "proposal": {
+        "file": "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_cain_curse_ward.png",
+        "bytes": 4839,
+        "width": 106,
+        "height": 80,
+        "sha256": "e19f1e7375ff677ed175c8c0c20d1ec8f380d92fa9743278d9cdd33b5d437156"
+      },
+      "delta": -138
+    },
+    {
+      "id": "striker_cain_ext_blood_edge",
+      "key": "striker_cain_ext_blood_edge",
+      "name": "血刃",
+      "code": "S3KCA01",
+      "group": "共有",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_ext_blood_edge.png",
+        "bytes": 3518,
+        "width": 106,
+        "height": 80,
+        "sha256": "ba1901a45b042430b9aee3b1620203978be200d354b0a7ac7c31fa566325a3aa"
+      },
+      "early": null,
+      "assessment": "現行になし",
+      "observation": "刃と赤い軌跡、黒い羽根。",
+      "preview": null,
+      "proposal": null,
+      "delta": null
+    },
+    {
+      "id": "striker_cain_ext_funeral_march",
+      "key": "striker_cain_ext_funeral_march",
+      "name": "葬送",
+      "code": "S3KEA01",
+      "group": "共有",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_ext_funeral_march.png",
+        "bytes": 4383,
+        "width": 106,
+        "height": 80,
+        "sha256": "515eb52fc8380fb36ae54de54a01ab0983100b8934d9ac26b4a73e7bd39519c3"
+      },
+      "early": null,
+      "assessment": "現行になし",
+      "observation": "墓地に並ぶ灯火と赤い軌跡。",
+      "preview": null,
+      "proposal": null,
+      "delta": null
+    },
+    {
+      "id": "striker_cain_ext_gravestone",
+      "key": "striker_cain_ext_gravestone",
+      "name": "墓標",
+      "code": "S3KRS01",
+      "group": "共有",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_ext_gravestone.png",
+        "bytes": 4319,
+        "width": 106,
+        "height": 80,
+        "sha256": "e9a42d779a8c3d5e8d3013e45fc33c3dedd522bcc09aceebf65e18e43a05c1b9"
+      },
+      "early": null,
+      "assessment": "現行になし",
+      "observation": "月下の墓石と鎌。",
+      "preview": null,
+      "proposal": null,
+      "delta": null
+    },
+    {
+      "id": "striker_cain_ext_karma_guard",
+      "key": "striker_cain_ext_karma_guard",
+      "name": "業の盾",
+      "code": "S3KCS01",
+      "group": "共有",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_ext_karma_guard.png",
+        "bytes": 5799,
+        "width": 106,
+        "height": 80,
+        "sha256": "2f488cc8ab883caa4d407e6861771406116f9d13f62463f9ecb1f187f9743a52"
+      },
+      "early": null,
+      "assessment": "現行になし",
+      "observation": "門に張った鉄鎖と枷。",
+      "preview": null,
+      "proposal": null,
+      "delta": null
+    },
+    {
+      "id": "striker_cain_ext_offering_slash",
+      "key": "striker_cain_ext_offering_slash",
+      "name": "贄斬り",
+      "code": "S3KRA01",
+      "group": "共有",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_ext_offering_slash.png",
+        "bytes": 5185,
+        "width": 106,
+        "height": 80,
+        "sha256": "02bf460a406bad920d8c84f7d95e44febe671fc24c70b6fa31b57c9517c447f0"
+      },
+      "early": null,
+      "assessment": "現行の原指示にあり・今回新規",
+      "observation": "祭壇の下に散る小片は縮小後には不鮮明。原指示が燃える札なので、丸い祭壇の鎖を断ち、紫の瘴気が漏れる構図に一新。共有枠のため人物なし。",
+      "preview": 1,
+      "proposal": {
+        "file": "art/source/_prototypes/2026-12-15-cain-miasma/pixel/striker_cain_ext_offering_slash.png",
+        "bytes": 5147,
+        "width": 106,
+        "height": 80,
+        "sha256": "292289be18832e7b766e78d208eac07f2099c94a0e03dc8a6ac279c8fd7a0a1f"
+      },
+      "delta": -38
+    },
+    {
+      "id": "striker_cain_ext_sinners_prayer",
+      "key": "striker_cain_ext_sinners_prayer",
+      "name": "咎人の祈り",
+      "code": "S3KES01",
+      "group": "共有",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_ext_sinners_prayer.png",
+        "bytes": 4551,
+        "width": 106,
+        "height": 80,
+        "sha256": "3c21796c62eb71caa5b04a40bfce6255f36555bbfa8050f2d93be4f5b3340be0"
+      },
+      "early": null,
+      "assessment": "現行になし",
+      "observation": "光の差す祭壇の仮面。",
+      "preview": null,
+      "proposal": null,
+      "delta": null
+    },
+    {
+      "id": "striker_cain_grudge_chains",
+      "key": "striker_cain_grudge_chains",
+      "name": "怨念の鎖",
+      "code": "S3PRS01",
+      "group": "固有",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_grudge_chains.png",
+        "bytes": 5330,
+        "width": 106,
+        "height": 80,
+        "sha256": "f4357f69eb8b5aca540c40da508744bb9a867b6299251d2745db799d85553fbc"
+      },
+      "early": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_grudge_chains.png",
+      "assessment": "旧試作のみ",
+      "observation": "鎖の黒札2枚を両拳に灯る赤い炎に変更。",
+      "preview": 8,
+      "proposal": {
+        "file": "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_cain_grudge_chains.png",
+        "bytes": 4716,
+        "width": 106,
+        "height": 80,
+        "sha256": "a09415744b0088d0f0b67b43d05fedab596a8cdd6d6185ec50f9eba0d1cc743c"
+      },
+      "delta": -614
+    },
+    {
+      "id": "striker_cain_headhunt",
+      "key": "striker_cain_headhunt",
+      "name": "首狩り",
+      "code": "S3PCA01",
+      "group": "固有",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_headhunt.png",
+        "bytes": 5142,
+        "width": 106,
+        "height": 80,
+        "sha256": "0378ffd70d1ffde20d951175121fb96add314d937f0f4ded227ea2cbe9514ec7"
+      },
+      "early": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_headhunt.png",
+      "assessment": "現行・試作ともなし",
+      "observation": "月夜の鎌と弧状の斬光。",
+      "preview": null,
+      "proposal": null,
+      "delta": null
+    },
+    {
+      "id": "striker_cain_joint_guilt",
+      "key": "striker_cain_joint_guilt",
+      "name": "連座",
+      "code": "S3PRA01",
+      "group": "固有",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_joint_guilt.png",
+        "bytes": 4844,
+        "width": 106,
+        "height": 80,
+        "sha256": "bdbffb1570322907b67c36daddd3287db44784b5cf59903041c6e5ad2ba5f27b"
+      },
+      "early": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_joint_guilt.png",
+      "assessment": "旧試作のみ",
+      "observation": "中央で裂ける黒札を交差する斬光と火花に変更。",
+      "preview": 9,
+      "proposal": {
+        "file": "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_cain_joint_guilt.png",
+        "bytes": 4844,
+        "width": 106,
+        "height": 80,
+        "sha256": "0849b72710c64d7cd5e8c0d0521408accb1b6033971d4615bc59cb1818db230e"
+      },
+      "delta": 0
+    },
+    {
+      "id": "striker_cain_netherworld",
+      "key": "striker_cain_netherworld",
+      "name": "冥府送り",
+      "code": "S3PES01",
+      "group": "固有",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/striker_cain_netherworld.png",
+        "bytes": 4434,
+        "width": 106,
+        "height": 80,
+        "sha256": "e8be23f7a89868c2dd92088b88ba9f25358bc550a4606aed0e12e21d6361ef5c"
+      },
+      "early": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_netherworld.png",
+      "assessment": "現行と旧試作",
+      "observation": "門に吸われる札を黒い霧と戻る3つの魂に変更。",
+      "preview": 10,
+      "proposal": {
+        "file": "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_cain_netherworld.png",
+        "bytes": 4793,
+        "width": 106,
+        "height": 80,
+        "sha256": "13509f50f0e3160f1ebe2e33706bd75f1292acd10028572ed39be831fe0cfb60"
+      },
+      "delta": 359
+    },
+    {
+      "id": "universal_basic_attack",
+      "key": "universal_basic_attack__striker_cain",
+      "name": "攻撃の基本",
+      "code": "UXDCA01",
+      "group": "初期",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_basic_attack__striker_cain.png",
+        "bytes": 2574,
+        "width": 106,
+        "height": 80,
+        "sha256": "c2b8dd509562b440994ae782b308298ef659af124b06786eae58f9437de00574"
+      },
+      "early": "art/source/_prototypes/2026-12-15-starter-card-art/pixel/universal_basic_attack__striker_cain.png",
+      "assessment": "現行・試作ともなし",
+      "observation": "カイン用差分。鎌の一振り。",
+      "preview": null,
+      "proposal": null,
+      "delta": null
+    },
+    {
+      "id": "universal_basic_defense",
+      "key": "universal_basic_defense__striker_cain",
+      "name": "防御の基本",
+      "code": "UXDCS01",
+      "group": "初期",
+      "current": {
+        "file": "src/Client/public/assets/cards/art/universal_basic_defense__striker_cain.png",
+        "bytes": 3318,
+        "width": 106,
+        "height": 80,
+        "sha256": "880a2593c28577e0d30f511989ce974f3b161cef8a12215d96d30ba4372e63bf"
+      },
+      "early": "art/source/_prototypes/2026-12-15-starter-card-art/pixel/universal_basic_defense__striker_cain.png",
+      "assessment": "現行・試作ともなし",
+      "observation": "カイン用差分。柄や両腕と鎖で身を守る。",
+      "preview": null,
+      "proposal": null,
+      "delta": null
+    },
+    {
+      "id": "striker_cain_legend_final_guillotine",
+      "key": "striker_cain_legend_final_guillotine",
+      "name": "終焉の断頭台",
+      "code": "SXVLA04",
+      "group": "伝説",
+      "current": {
+        "file": "src/Client/public/assets/cards/art-full/striker_cain_legend_final_guillotine.png",
+        "bytes": 8049,
+        "width": 112,
+        "height": 157,
+        "sha256": "efa4fefc1a27ff828b2c58838470f233517e52c33a4291ba203ccbaf335e28e5"
+      },
+      "early": "art/source/_prototypes/2026-12-15-character-card-art/pixel/striker_cain_legend_final_guillotine.png",
+      "assessment": "現行と旧試作",
+      "observation": "燃える札を日食の下で鎖を断つ落光に変更。全面絵。",
+      "preview": 11,
+      "proposal": {
+        "file": "art/source/_prototypes/2026-12-15-card-adopt-decisions/pixel/striker_cain_legend_final_guillotine.png",
+        "bytes": 9548,
+        "width": 112,
+        "height": 157,
+        "sha256": "a77e190d22e0ed291654e8670735c4b2fbf6b3a94a86f0be767025aaa04dee3a"
+      },
+      "delta": 1499
+    }
+  ]
+}
