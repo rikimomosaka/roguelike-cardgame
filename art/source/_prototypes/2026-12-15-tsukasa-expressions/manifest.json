@@ -1,0 +1,2449 @@
+{
+  "date": "2026-12-15",
+  "actor": "歌言つかさ / tsukasa",
+  "stage": "確認用試作。未採用・ゲーム未組み込み",
+  "source": "プロジェクトの既存原画。外部の画像・新規の第三者素材は使用していない。原画の権利と利用条件を引き継ぐ。",
+  "generation": "OpenAI image_gen / 参照画像を用いた透過編集。各表情の生成元ファイル名と指示全文は expressions の file と prompt に記載。",
+  "reference": "reference-face.png",
+  "cropXYWH": [
+    412,
+    284,
+    300,
+    300
+  ],
+  "processing": "共通HDを基準に顔内部を16点で位置補正、境界をぼかし9点で縮小。ドット版は3×3縮小後に元の48色へ減色。反転なし。作業記録参照。",
+  "expressions": [
+    {
+      "order": 1,
+      "id": "normal",
+      "label": "通常",
+      "reason": "普段の案内や聞き役",
+      "file": "exec-d15ca1c8-ff04-42ae-93d7-21fbe994d2be.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: A very small relaxed close-lipped smile. Happy open eyes, just as in reference. Replace the open mouth with a short delicate upward-curved closed lip line. NO open mouth.",
+      "raw": "original/normal.png",
+      "hd": "standing_hd/tsukasa.png",
+      "sd": "standing/tsukasa_normal.png",
+      "outputs": {
+        "original/normal.png": {
+          "bytes": 2268571,
+          "sha256": "cb7e3ec762f7314daf651636e75f9d2c5e2580e52caf5be13391ef6b7b53053a",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa.png": {
+          "bytes": 395056,
+          "sha256": "67e88a3a4071cbb5a396636f96ad35d332ef3fcb4d0f8d6d280c8505798fc0d7",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_normal.png": {
+          "bytes": 9254,
+          "sha256": "4b2a5cfce010f3efdf942534c7802da429a2b2c41235401b76ec78e94893e0d2",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 2,
+      "id": "talk",
+      "label": "話し笑顔",
+      "reason": "明るい説明や返事",
+      "file": "exec-beac6afd-fb3e-41ea-8e4c-8d9eeca35e98.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Bright friendly speaking smile. Both big sparkling eyes open, very natural upbeat brows, smile with parted lips like reference, a little bit of tongue. An ordinary conversational happy smile.",
+      "raw": "original/smile.png",
+      "hd": "standing_hd/tsukasa_talk.png",
+      "sd": "standing/tsukasa_talk.png",
+      "outputs": {
+        "original/smile.png": {
+          "bytes": 2271960,
+          "sha256": "3effa263cee67f268c0b7be05fc5ed5922bac9398a4741af858b640d3cf59428",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_talk.png": {
+          "bytes": 395446,
+          "sha256": "0143b0cfcb9f9e1352a987e0ce5a12ea7a4ed87126ab4029d8e6c1d1c9284995",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_talk.png": {
+          "bytes": 9259,
+          "sha256": "bf7ddf824cae62c0869dc2a9799011261f1448085ee780cb7d4ef445dc5ec134",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 3,
+      "id": "gentle",
+      "label": "やさしい微笑み",
+      "reason": "初心者を安心させる声かけ",
+      "file": "exec-8febe56a-19fa-4166-9a8c-28c47f653d65.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Warm and tender reassuring expression, soften both eyes to about 65% open, downturned gentle eyebrows, slightly pink cheeks. Small, very slightly parted smiling lips, like quietly speaking.",
+      "raw": "original/gentle.png",
+      "hd": "standing_hd/tsukasa_gentle.png",
+      "sd": "standing/tsukasa_gentle.png",
+      "outputs": {
+        "original/gentle.png": {
+          "bytes": 2320806,
+          "sha256": "59bb201af0235ff6f94a942f01325ca02b5406be29e2ac3184b3f368457209ca",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_gentle.png": {
+          "bytes": 394896,
+          "sha256": "857e7e01c4d716ff4a401541cdde7a584cdcaf2c57fad8d2115896f145af316d",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_gentle.png": {
+          "bytes": 9232,
+          "sha256": "8267a4c6b2cae44e6750ff10facaaa4b423bb7cce8c46c98c70f6a3bf67c835b",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 4,
+      "id": "smile",
+      "label": "にっこり",
+      "reason": "現行の目を閉じた笑顔を受け継ぐ",
+      "file": "exec-f90eaa09-f456-4fb0-ab97-bbafd1d0f52a.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Bright, gentle closed-eye smile. BOTH eyelids absolutely closed, softly curved in cheerful upward arcs, no irises, gently blushing. Mouth is a small relaxed happy open smile like the reference, no teeth visible. Not a wide laugh.",
+      "raw": "original/laugh.png",
+      "hd": "standing_hd/tsukasa_smile.png",
+      "sd": "standing/tsukasa_smile.png",
+      "outputs": {
+        "original/laugh.png": {
+          "bytes": 2248837,
+          "sha256": "da42a8647d64d3aff864d43b9b3b4d06be2de5f93ba707926c7019f5499ffd3c",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_smile.png": {
+          "bytes": 393248,
+          "sha256": "cec23f0ba9e19b11fe0f9c36a747b832bbb11bda9a3982e916d7aec92bcb995a",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_smile.png": {
+          "bytes": 9185,
+          "sha256": "e3dadf48badbad3e2558dc231797b0a83d230523223e1e9d45e6ce051cc04790",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 5,
+      "id": "beam",
+      "label": "満面の笑み",
+      "reason": "成功・勝利の喜び",
+      "file": "exec-4081776e-2e80-463b-ad7d-d3fd6fd3e3a9.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Laughing happily, BOTH eyes completely squeezed shut in large happy upward arcs, pink cheeks, very broad open laughing mouth, top teeth and tongue. Absolutely no visible irises.",
+      "raw": "original/beam.png",
+      "hd": "standing_hd/tsukasa_beam.png",
+      "sd": "standing/tsukasa_beam.png",
+      "outputs": {
+        "original/beam.png": {
+          "bytes": 2328875,
+          "sha256": "36d9dfe3797fae457b5c545d985c654eeb9f6b8c2900c4bba6e84e256d567b04",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_beam.png": {
+          "bytes": 395077,
+          "sha256": "5476ef45d0fa3c2f46e08016cccdcdc02ada6c641f9bb71d45040ce2c13909d0",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_beam.png": {
+          "bytes": 9266,
+          "sha256": "0e7994f8bbb11fe3c33919b160fac0cd7e3466bfdc763a2fd8bbb4bc4771269e",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 6,
+      "id": "wink",
+      "label": "ウインク",
+      "reason": "ヒントや軽い冗談",
+      "file": "exec-da2326e4-6076-4bbd-880c-c6a5097d674b.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Playful WINK. The eye on viewer LEFT is completely shut with a curved lash, the viewer RIGHT eye open and sparkling pink. Open smile. A decisive single-eye wink.",
+      "raw": "original/wink.png",
+      "hd": "standing_hd/tsukasa_wink.png",
+      "sd": "standing/tsukasa_wink.png",
+      "outputs": {
+        "original/wink.png": {
+          "bytes": 2311507,
+          "sha256": "80c18b2a943957fdc890ed613d8ee8b8cce8eb7c183a71c5f3c005bb91f2defb",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_wink.png": {
+          "bytes": 394177,
+          "sha256": "378df7861a88327c5ccbd467fa0349ee187d09fbb911f87474759a968bbb724d",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_wink.png": {
+          "bytes": 9214,
+          "sha256": "24e64331c526e0522a8c665acbe55174169cf7d8ac16be94b00e08826af681e8",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 7,
+      "id": "cheer",
+      "label": "応援",
+      "reason": "勝負どころでの掛け声",
+      "file": "exec-b79534d0-7455-4946-8f15-a597c969ca44.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Energetic determined cheering smile! Both pink eyes wide open, eyebrows strongly angled down toward the bridge of her nose in enthusiastic resolve. Wide joyful shouting grin with visible top teeth.",
+      "raw": "original/cheer.png",
+      "hd": "standing_hd/tsukasa_cheer.png",
+      "sd": "standing/tsukasa_cheer.png",
+      "outputs": {
+        "original/cheer.png": {
+          "bytes": 2399309,
+          "sha256": "96fa059b5e411c92bc7661ddeaa53ffe4c1273e7b501b63e5e753f7320c9c51a",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_cheer.png": {
+          "bytes": 395793,
+          "sha256": "aeef33326e7161edfc1aa25f37f8e76e32946b53988de95be68dafdcc1aaacc0",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_cheer.png": {
+          "bytes": 9293,
+          "sha256": "8e166f2da2a9cf7efd11ba9bd2247dfb761452703fc788048b262cd53f5d5196",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 8,
+      "id": "sparkle",
+      "label": "期待",
+      "reason": "宝箱や新しい発見",
+      "file": "exec-90504a9f-6a46-4e7e-9b0b-6aa9c98487dc.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Amazed with excitement and awe. Wide eyes with large luminous yellow four-point star reflections INSIDE the pink irises, high eyebrows, small open excited mouth. Stars only in irises.",
+      "raw": "original/sparkle.png",
+      "hd": "standing_hd/tsukasa_sparkle.png",
+      "sd": "standing/tsukasa_sparkle.png",
+      "outputs": {
+        "original/sparkle.png": {
+          "bytes": 2223917,
+          "sha256": "583c6f662afdc87b65df060d5c6a795df70c11ee8f69ba4d00b06d7086fe8cc4",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_sparkle.png": {
+          "bytes": 395538,
+          "sha256": "18c536ca96c08fc898b85f22e5c629eb8b3664f68719d037a4f63a14c19710a9",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_sparkle.png": {
+          "bytes": 9278,
+          "sha256": "8845e87f8416016873b5e716fb566e575d84fe81ed0f047fb67b6ed846f3f530",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 9,
+      "id": "proud",
+      "label": "得意げ",
+      "reason": "作戦の成功や自慢",
+      "file": "exec-5d94b6f9-a7c5-40c0-98a4-e4342dc58604.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Very smug and self-satisfied. Half-lidded knowing eyes, one raised eyebrow, small asymmetrical catlike closed-lip smirk. No fangs.",
+      "raw": "original/proud.png",
+      "hd": "standing_hd/tsukasa_proud.png",
+      "sd": "standing/tsukasa_proud.png",
+      "outputs": {
+        "original/proud.png": {
+          "bytes": 2260127,
+          "sha256": "6c39333f62e590cac2703d492bc6681a24ced80d3a10bf4ef8ec5e7e3a5fa858",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_proud.png": {
+          "bytes": 393982,
+          "sha256": "5888d3bdc823c713ac14d576c47dc7ea5c1bc16772279e71a41a984cdc96c3cb",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_proud.png": {
+          "bytes": 9205,
+          "sha256": "b9329b5af30588ad31ff74db5d6258e8c67e820390e5cbf06aba585e22952c9c",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 10,
+      "id": "surprise",
+      "label": "驚き",
+      "reason": "予想外の展開",
+      "file": "exec-4c5bdacb-b031-4964-abce-c8c7a1b1c7cd.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Startled and surprised. Both eyes VERY wide round with visibly smaller irises and white space around them, raised brows, open round O of surprise. Not smiling.",
+      "raw": "original/surprise.png",
+      "hd": "standing_hd/tsukasa_surprise.png",
+      "sd": "standing/tsukasa_surprise.png",
+      "outputs": {
+        "original/surprise.png": {
+          "bytes": 2262357,
+          "sha256": "ab77d74b42ff0e658b8ed79e9813063d458d015f7a7fb483588447cfaca26e41",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_surprise.png": {
+          "bytes": 393855,
+          "sha256": "162ca11cdb333b28e2367004f2cde9f8b2d7c67a87a032c1003e9877f63e7c83",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_surprise.png": {
+          "bytes": 9252,
+          "sha256": "101bd38a0b129ac9a2d97bc748e089487799f78253c64650a289647cb29e7794",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 11,
+      "id": "panic",
+      "label": "大慌て",
+      "reason": "絶体絶命の展開",
+      "file": "exec-9612f9d0-5bbb-40f9-962c-dec6dc6a17eb.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Frantic alarm, panicked wide eyes with tiny pupils, inner eyebrows sharply raised in worry and a big wobbly open gasping mouth. A couple of small sweat beads on cheeks.",
+      "raw": "original/panic.png",
+      "hd": "standing_hd/tsukasa_panic.png",
+      "sd": "standing/tsukasa_panic.png",
+      "outputs": {
+        "original/panic.png": {
+          "bytes": 2250005,
+          "sha256": "e7f88d3d66b5f13b97fb2d84b11add2357595a04d2a48b2a6832fbf20375aae8",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_panic.png": {
+          "bytes": 395062,
+          "sha256": "edc8f2d088fdc7017fdca65d8cf66dc215280404179195c90088d1a06a018082",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_panic.png": {
+          "bytes": 9316,
+          "sha256": "e6acb2b9f312c2280fdffd852e3cec5370f03df42dc179a077a2efa56291af7f",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 12,
+      "id": "trouble",
+      "label": "困り顔",
+      "reason": "ミスやピンチへの反応",
+      "file": "exec-8dd78b3c-ba28-4de1-8023-4dd38f7a4bbf.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Flustered worried face with high inner sad eyebrows, both eyes open, a small awkward wavy mouth, one tiny sweat drop at the side of her cheek. Not smiling.",
+      "raw": "original/trouble.png",
+      "hd": "standing_hd/tsukasa_trouble.png",
+      "sd": "standing/tsukasa_trouble.png",
+      "outputs": {
+        "original/trouble.png": {
+          "bytes": 2311206,
+          "sha256": "717682d92fbc668a324f75218e1e97ed6f765891c7f81e2b6c0f51d4e2189f77",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_trouble.png": {
+          "bytes": 395323,
+          "sha256": "2a34905420c59a55ba8aed331496c200d2d778b57a2cd0b10cff82a963b28389",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_trouble.png": {
+          "bytes": 9242,
+          "sha256": "57107d79a2707c6cf6ac808f029cfbca081ed748f8a5c57545f5479bad0100f6",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 13,
+      "id": "thinking",
+      "label": "考え中",
+      "reason": "次の行動を検討",
+      "file": "exec-9381016c-cdd2-4cc7-8533-18fa3ee26a6d.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Pensive and curious: both eyes look off UP to viewer LEFT, one eyebrow lifted in thought and the other lowered. Small thoughtful pursed lips slightly to one side. Do not move head or hand.",
+      "raw": "original/thinking.png",
+      "hd": "standing_hd/tsukasa_thinking.png",
+      "sd": "standing/tsukasa_thinking.png",
+      "outputs": {
+        "original/thinking.png": {
+          "bytes": 2297759,
+          "sha256": "ea8d4f07181778917868236827b9afb0375cf8559f83210d9be1a90822b06984",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_thinking.png": {
+          "bytes": 393741,
+          "sha256": "c26cc78d11b7e5cefb77650644fe7760e977297649669340f63f36879d4f3684",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_thinking.png": {
+          "bytes": 9205,
+          "sha256": "60a4356d967d649791e6d0e492d253f6d284f04105b6725f9c938b73097d1f1e",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 14,
+      "id": "serious",
+      "label": "真剣",
+      "reason": "ルールや危険の注意",
+      "file": "exec-5d61c694-0f58-4ba3-8320-becf44bcff2a.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Quietly serious, resolute and attentive. Firm straight eyebrows slightly lowered in concentration. Eyes looking directly at us. Closed mouth a small taut straight line, absolutely no smile.",
+      "raw": "original/serious.png",
+      "hd": "standing_hd/tsukasa_serious.png",
+      "sd": "standing/tsukasa_serious.png",
+      "outputs": {
+        "original/serious.png": {
+          "bytes": 2307375,
+          "sha256": "3b189cd095d64e5fc31fa5591a7b28676711f6303dc8b82538b83c2d81e73512",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_serious.png": {
+          "bytes": 394672,
+          "sha256": "66d0e1c819ae8df2dc1c3820dfa06004ee0d5579003330ef74df8db84009f3d5",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_serious.png": {
+          "bytes": 9216,
+          "sha256": "ed1a293b076f239f1c50b2b34693135107fb0a78d11892e638e97b072bdc4e1c",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 15,
+      "id": "fedup",
+      "label": "呆れ",
+      "reason": "軽いツッコミ",
+      "file": "exec-c68253ab-1913-4bc1-a271-bddb36af175d.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Deadpan unimpressed, both eyes very half-lidded with FLAT lashes and straight brows, eyes looking straight ahead in disbelief, short flat slightly open mouth, not smiling.",
+      "raw": "original/fedup.png",
+      "hd": "standing_hd/tsukasa_fedup.png",
+      "sd": "standing/tsukasa_fedup.png",
+      "outputs": {
+        "original/fedup.png": {
+          "bytes": 2204977,
+          "sha256": "fa837532145be22c4bcfa0bfbc1cd62f10c2eaa332547781dafe49719ce42022",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_fedup.png": {
+          "bytes": 392961,
+          "sha256": "a270b7542d6d706ee03445b2b4d2e30675933ab3bd9de228939e26b4d0bc6b3b",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_fedup.png": {
+          "bytes": 9187,
+          "sha256": "15c066f617dc9d8e5370a1bd70dc4a0a5d47bbddf6471f27067d18067e691014",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 16,
+      "id": "angry",
+      "label": "怒り",
+      "reason": "抗議やたしなめ",
+      "file": "exec-c18265e2-1ad5-439f-bf87-d53cebb01779.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Angrily scolding with a raised voice! Brows tightly knitted down toward nose, both eyes glaring, mouth open wide with downturned corners, teeth at top. No floating emote marks.",
+      "raw": "original/angry.png",
+      "hd": "standing_hd/tsukasa_angry.png",
+      "sd": "standing/tsukasa_angry.png",
+      "outputs": {
+        "original/angry.png": {
+          "bytes": 2396746,
+          "sha256": "afc27b595b8bc9bd2b4fbe605fdbbd81359d0434989ab6c0b1d584c038fcbb30",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_angry.png": {
+          "bytes": 396006,
+          "sha256": "5548c0ba546ce0a63428afef47de36851cd6effb04485980c1d007d07bef3857",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_angry.png": {
+          "bytes": 9265,
+          "sha256": "6e207b0d01a1787d04ff1ef88c134d22083ff87d3e8414c12a2e56fee160d653",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 17,
+      "id": "pout",
+      "label": "ふくれっ面",
+      "reason": "不満をこぼす軽い抗議",
+      "file": "exec-0ef42c4b-7301-4588-b748-77ca7137cf70.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Pouting crossly. Brows knitted down toward nose. Cheeks rosy and puffed up; keep face size. An exaggerated tiny closed puckered pout in an inverted V shape. Both eyes squeezed hard shut like > <. No emote symbols.",
+      "raw": "original/pout.png",
+      "hd": "standing_hd/tsukasa_pout.png",
+      "sd": "standing/tsukasa_pout.png",
+      "outputs": {
+        "original/pout.png": {
+          "bytes": 2330368,
+          "sha256": "b3fd7175383ac095fe23661887c5bbf3d2b34d501d9e9623207c8db90522595d",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_pout.png": {
+          "bytes": 394674,
+          "sha256": "b1c993804e8305d0d061ad09222c82bcafa84726b10c828cbb657d63eca30daf",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_pout.png": {
+          "bytes": 9213,
+          "sha256": "8b470c84bb5795f2bcc495c577da56e01817947cc27284fcf36ff22b3d93c582",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 18,
+      "id": "squeeze",
+      "label": "しょんぼり",
+      "reason": "困って言葉に詰まるとき",
+      "file": "exec-8b5a1891-f27b-45b4-bc01-00cade120cc3.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: A comic flustered worried GROAN! Both eyes scrunched tightly shut in unmistakable anime > < chevron shape, no irises. Small pink open wavy mouth downturned in worry, distressed eyebrows. Not laughing.",
+      "raw": "original/squeeze.png",
+      "hd": "standing_hd/tsukasa_squeeze.png",
+      "sd": "standing/tsukasa_squeeze.png",
+      "outputs": {
+        "original/squeeze.png": {
+          "bytes": 2220866,
+          "sha256": "dc796ee4183d2c218ed31f32d6539943446397b4470ab0214cf2dd2d5c5287d8",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_squeeze.png": {
+          "bytes": 393541,
+          "sha256": "f5a15dc6adf969f09bacca5449ae77243dd9272da89fc7213badcaa0b0bba619",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_squeeze.png": {
+          "bytes": 9198,
+          "sha256": "708af13f0a3c4ab957b05077d22fb8327ab6f0fe06a64bc2456d76c325722a31",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 19,
+      "id": "blush",
+      "label": "照れ",
+      "reason": "褒められたとき",
+      "file": "exec-6efaba7d-ef33-4317-ac1d-6575faf7a177.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Embarrassed, both eyes glancing aside shyly to viewer right and down, strong rosy pink blush hatching across both cheeks and bridge of nose. A bashful short closed-mouth smile. No tears.",
+      "raw": "original/blush.png",
+      "hd": "standing_hd/tsukasa_blush.png",
+      "sd": "standing/tsukasa_blush.png",
+      "outputs": {
+        "original/blush.png": {
+          "bytes": 2294143,
+          "sha256": "f542a768171e14089499f88f89b885b6e46fbd6c49a7ed825da830f1df20fba6",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_blush.png": {
+          "bytes": 396387,
+          "sha256": "d9d1b35176b617204b665271f61655802aac9bd81cc22355f1f051cd31f056a6",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_blush.png": {
+          "bytes": 9239,
+          "sha256": "50bbbc43dd4aa43db9ebbad2de268187e62d0f184e651977d97fd797ef60f94a",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 20,
+      "id": "sad",
+      "label": "悲しみ",
+      "reason": "敗北や残念な知らせ",
+      "file": "exec-41358e3c-625e-4924-8939-772546b8a490.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Quiet sadness, eyes lowered and moist, trembling eyebrows high in center, small downturned closed mouth. NOT crying yet. Very little blush.",
+      "raw": "original/sad.png",
+      "hd": "standing_hd/tsukasa_sad.png",
+      "sd": "standing/tsukasa_sad.png",
+      "outputs": {
+        "original/sad.png": {
+          "bytes": 2263948,
+          "sha256": "ef32762ebacaf0b050fd4738de9eb0b0d27291d367afbd06478425da307ff2ec",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_sad.png": {
+          "bytes": 394115,
+          "sha256": "a0247c087ef0dcc9b37c606cac44f9a783372fb9045c77d790dbd0eb4cf44567",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_sad.png": {
+          "bytes": 9219,
+          "sha256": "4e28b903c86fbe31af53861d0b1ccc876df0394f4c9f57a23b65bb8931b86bf9",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 21,
+      "id": "crying",
+      "label": "泣き顔",
+      "reason": "感情がこぼれる場面",
+      "file": "exec-941e77bf-4c13-487c-baa3-70dd875159d6.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Bawling her eyes out. BOTH eyes squeezed shut with distinct pools of bright tears on the lashes and glossy blue-white tear streaks running down both cheeks. Open anguished downturned wailing mouth. Not laughing.",
+      "raw": "original/crying.png",
+      "hd": "standing_hd/tsukasa_crying.png",
+      "sd": "standing/tsukasa_crying.png",
+      "outputs": {
+        "original/crying.png": {
+          "bytes": 2376972,
+          "sha256": "c9269f8f3ac3693bca9dfd52e53ce2b33a8ef32c72a7607c2db01017d357a9b8",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_crying.png": {
+          "bytes": 396537,
+          "sha256": "057936a1f94cbf55be2ddc75c601c6192f1c43785573b14c798a9b1f96e35a39",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_crying.png": {
+          "bytes": 9294,
+          "sha256": "f41cd5803291af39859860f32de15843b3ea6ff4f248792a2642096bb753f9d8",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 22,
+      "id": "sleepy",
+      "label": "眠そう",
+      "reason": "休憩、気の抜けた一言",
+      "file": "exec-2cf60563-a556-4ab9-a74e-e40ae1ad540a.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Very sleepy, drowsy. Both pink eyes almost closed with just a sliver of iris, low drooping eyelids, eyebrows raised in the middle, yawning with a small tall O mouth. No tears.",
+      "raw": "original/sleepy.png",
+      "hd": "standing_hd/tsukasa_sleepy.png",
+      "sd": "standing/tsukasa_sleepy.png",
+      "outputs": {
+        "original/sleepy.png": {
+          "bytes": 2308424,
+          "sha256": "f8e96843856b65106023d54c0bbe18b5e328ba93ee7ed4c0ce019eb84c9a0fd8",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_sleepy.png": {
+          "bytes": 392800,
+          "sha256": "79e80bd1b2959081d71d6fc68125852a28fae6fd597a57f4701a61fda6eff14e",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_sleepy.png": {
+          "bytes": 9175,
+          "sha256": "788ce6ef295d6e2a805292a474a8a98f0c45d887cd3e56508bec2ab16a4b4b5b",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 23,
+      "id": "calm",
+      "label": "穏やかな閉眼",
+      "reason": "落ち着いた相づち・瞬き",
+      "file": "exec-930c2c05-c7ba-4980-9ee5-cbbb3758e968.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Serenely content. BOTH eyes fully gently closed, relaxed curved downward eyelash lines like sleeping, no irises. A tiny closed-mouth peaceful smile. No tears.",
+      "raw": "original/calm.png",
+      "hd": "standing_hd/tsukasa_calm.png",
+      "sd": "standing/tsukasa_calm.png",
+      "outputs": {
+        "original/calm.png": {
+          "bytes": 2270877,
+          "sha256": "7afe76cc44c195685fcbf232f298e9a9011fe55de0219e8a8f9841a6b0d4d6c9",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_calm.png": {
+          "bytes": 392002,
+          "sha256": "6fcba3f6f1bd65b436ec4a43abe33637df9c2e3c0806e2dfa97bb2b1fc2197b6",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_calm.png": {
+          "bytes": 9150,
+          "sha256": "1e8c4f49751d0cbed6ad8156cf67271007b741cd4d3921fde68e45dc1c5fc9a0",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    },
+    {
+      "order": 24,
+      "id": "relieved",
+      "label": "安堵",
+      "reason": "危機を乗り越えたとき",
+      "file": "exec-cd9ac1f7-6973-488c-9e3e-585da8bac514.png",
+      "prompt": "Use case: precise-object-edit. One square expression variant for our original Japanese anime game dialogue. The supplied 300x300px square is the EXACT edit target, an intentional tight crop. Keep the original image pixel-perfectly registered as if using a locked animation cel. Edit ONLY facial expression lines inside the face — eyes, brows, cheek accents and mouth.\nDo not zoom out or reframe. Preserve the cropped square close-up, exact tilted head angle (left eye higher, right lower), positions of chin, eyes and nose, hair, individual bangs crossing face, outline, red flower and crossed hairpins on viewer right, hand, choker, fair skin, fine inking, saturated magenta eyes and original cel shading. No mirroring. No extra items, text, symbols, or alternate versions. Preserve transparent exterior. One single image. Expression: Sigh of great relief. Both eyes closed drooping downward, eyebrows arched and raised toward the center like a worried look, tiny softly open smiling mouth as she breathes out. Soft blush.",
+      "raw": "original/relieved.png",
+      "hd": "standing_hd/tsukasa_relieved.png",
+      "sd": "standing/tsukasa_relieved.png",
+      "outputs": {
+        "original/relieved.png": {
+          "bytes": 2249199,
+          "sha256": "f09ac0c367cbb7a3b9555ed482e3d5cd93a3e2cc6df9dff7c9a86b93ed976831",
+          "size": [
+            1254,
+            1254
+          ]
+        },
+        "standing_hd/tsukasa_relieved.png": {
+          "bytes": 392941,
+          "sha256": "1d84020fba7786c7ebb59c90825f77a03d962c697c5f5feea2f4b4a24afc26a4",
+          "size": [
+            600,
+            870
+          ]
+        },
+        "standing/tsukasa_relieved.png": {
+          "bytes": 9146,
+          "sha256": "7299b22fb22b9f18304e3f9b35fd6c2cb460e0da51c50fa6ac21b205e8c37fcb",
+          "size": [
+            200,
+            290
+          ]
+        }
+      }
+    }
+  ],
+  "originalInventory": [
+    {
+      "k": "normal",
+      "bounds": [
+        60,
+        54,
+        539,
+        863,
+        480,
+        810
+      ],
+      "dotBox": [
+        20,
+        18,
+        179,
+        287,
+        160,
+        270
+      ],
+      "oldDotDelta": 0,
+      "oldDotDeltaBounds": null,
+      "tracks": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "cost": 0
+        },
+        {
+          "dx": 0,
+          "dy": 0,
+          "cost": 0
+        },
+        {
+          "dx": 0,
+          "dy": 0,
+          "cost": 0
+        },
+        {
+          "dx": 0,
+          "dy": 0,
+          "cost": 0
+        }
+      ]
+    },
+    {
+      "k": "smile",
+      "bounds": [
+        64,
+        48,
+        537,
+        865,
+        474,
+        818
+      ],
+      "dotBox": [
+        20,
+        18,
+        179,
+        287,
+        160,
+        270
+      ],
+      "oldDotDelta": 215,
+      "oldDotDeltaBounds": [
+        97,
+        59,
+        132,
+        74
+      ],
+      "tracks": [
+        {
+          "dx": -1,
+          "dy": -4,
+          "cost": 24.74
+        },
+        {
+          "dx": 0,
+          "dy": 1,
+          "cost": 25.72
+        },
+        {
+          "dx": 2,
+          "dy": 2,
+          "cost": 32.43
+        },
+        {
+          "dx": 0,
+          "dy": 1,
+          "cost": 49.69
+        }
+      ]
+    },
+    {
+      "k": "gentle",
+      "bounds": [
+        60,
+        42,
+        537,
+        867,
+        478,
+        826
+      ],
+      "dotBox": [
+        20,
+        18,
+        179,
+        287,
+        160,
+        270
+      ],
+      "oldDotDelta": 56,
+      "oldDotDeltaBounds": [
+        108,
+        77,
+        117,
+        84
+      ],
+      "tracks": [
+        {
+          "dx": -1,
+          "dy": -4,
+          "cost": 23.2
+        },
+        {
+          "dx": 0,
+          "dy": 2,
+          "cost": 23.82
+        },
+        {
+          "dx": -2,
+          "dy": 3,
+          "cost": 32.66
+        },
+        {
+          "dx": 1,
+          "dy": 0,
+          "cost": 39.86
+        }
+      ]
+    },
+    {
+      "k": "surprise",
+      "bounds": [
+        61,
+        46,
+        535,
+        865,
+        475,
+        820
+      ],
+      "dotBox": [
+        20,
+        18,
+        179,
+        287,
+        160,
+        270
+      ],
+      "oldDotDelta": 57,
+      "oldDotDeltaBounds": [
+        108,
+        77,
+        117,
+        84
+      ],
+      "tracks": [
+        {
+          "dx": -1,
+          "dy": -4,
+          "cost": 26.82
+        },
+        {
+          "dx": -2,
+          "dy": 2,
+          "cost": 22.89
+        },
+        {
+          "dx": -2,
+          "dy": 1,
+          "cost": 26.22
+        },
+        {
+          "dx": 0,
+          "dy": 1,
+          "cost": 39.69
+        }
+      ]
+    },
+    {
+      "k": "trouble",
+      "bounds": [
+        60,
+        50,
+        537,
+        861,
+        478,
+        812
+      ],
+      "dotBox": [
+        20,
+        18,
+        179,
+        287,
+        160,
+        270
+      ],
+      "oldDotDelta": 180,
+      "oldDotDeltaBounds": [
+        97,
+        59,
+        132,
+        84
+      ],
+      "tracks": [
+        {
+          "dx": 0,
+          "dy": 3,
+          "cost": 28.14
+        },
+        {
+          "dx": -2,
+          "dy": 0,
+          "cost": 25.89
+        },
+        {
+          "dx": -2,
+          "dy": -3,
+          "cost": 29.54
+        },
+        {
+          "dx": 0,
+          "dy": 0,
+          "cost": 45.26
+        }
+      ]
+    },
+    {
+      "k": "wink",
+      "bounds": [
+        60,
+        49,
+        538,
+        869,
+        479,
+        821
+      ],
+      "dotBox": [
+        20,
+        18,
+        179,
+        287,
+        160,
+        270
+      ],
+      "oldDotDelta": 98,
+      "oldDotDeltaBounds": [
+        121,
+        66,
+        132,
+        74
+      ],
+      "tracks": [
+        {
+          "dx": -1,
+          "dy": -1,
+          "cost": 29.05
+        },
+        {
+          "dx": -1,
+          "dy": 1,
+          "cost": 19.71
+        },
+        {
+          "dx": 0,
+          "dy": 4,
+          "cost": 45.13
+        },
+        {
+          "dx": 0,
+          "dy": 2,
+          "cost": 38.49
+        }
+      ]
+    },
+    {
+      "k": "angry",
+      "bounds": null,
+      "dotBox": [
+        20,
+        18,
+        179,
+        287,
+        160,
+        270
+      ],
+      "oldDotDelta": 266,
+      "oldDotDeltaBounds": [
+        97,
+        59,
+        132,
+        84
+      ],
+      "tracks": null
+    }
+  ],
+  "boundsInfo": "alpha>=128, [left,top,right,bottom,width,height], inclusive. tracks = [hairpin,chest,shoe,sleeve] vs normal in pixels. box1 uses alpha>=1.",
+  "checks": {
+    "hd": {
+      "bounds": [
+        281,
+        148,
+        403,
+        261
+      ],
+      "totalAffected": 10067,
+      "entries": [
+        {
+          "id": "normal",
+          "nonTransparent": 170057,
+          "againstOriginal": 9921,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 0,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "talk",
+          "nonTransparent": 170057,
+          "againstOriginal": 9935,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9837,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "gentle",
+          "nonTransparent": 170057,
+          "againstOriginal": 9953,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9849,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "smile",
+          "nonTransparent": 170057,
+          "againstOriginal": 9940,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9830,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "beam",
+          "nonTransparent": 170057,
+          "againstOriginal": 9996,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9943,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "wink",
+          "nonTransparent": 170057,
+          "againstOriginal": 9935,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9913,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "cheer",
+          "nonTransparent": 170057,
+          "againstOriginal": 9978,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9895,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "sparkle",
+          "nonTransparent": 170057,
+          "againstOriginal": 9943,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9927,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "proud",
+          "nonTransparent": 170057,
+          "againstOriginal": 9964,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9851,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "surprise",
+          "nonTransparent": 170057,
+          "againstOriginal": 9959,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9788,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "panic",
+          "nonTransparent": 170057,
+          "againstOriginal": 9930,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9790,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "trouble",
+          "nonTransparent": 170057,
+          "againstOriginal": 9937,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9641,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "thinking",
+          "nonTransparent": 170057,
+          "againstOriginal": 9965,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9894,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "serious",
+          "nonTransparent": 170057,
+          "againstOriginal": 9960,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9966,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "fedup",
+          "nonTransparent": 170057,
+          "againstOriginal": 9976,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9967,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "angry",
+          "nonTransparent": 170057,
+          "againstOriginal": 9927,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9880,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "pout",
+          "nonTransparent": 170057,
+          "againstOriginal": 9974,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9928,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "squeeze",
+          "nonTransparent": 170057,
+          "againstOriginal": 9908,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9821,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "blush",
+          "nonTransparent": 170057,
+          "againstOriginal": 9957,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9885,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "sad",
+          "nonTransparent": 170057,
+          "againstOriginal": 9943,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9882,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "crying",
+          "nonTransparent": 170057,
+          "againstOriginal": 9954,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9932,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "sleepy",
+          "nonTransparent": 170057,
+          "againstOriginal": 9940,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9885,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "calm",
+          "nonTransparent": 170057,
+          "againstOriginal": 9939,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9723,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        },
+        {
+          "id": "relieved",
+          "nonTransparent": 170057,
+          "againstOriginal": 9948,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 9900,
+          "box128": [
+            60,
+            54,
+            539,
+            863,
+            480,
+            810
+          ],
+          "box1": [
+            60,
+            54,
+            540,
+            863,
+            481,
+            810
+          ]
+        }
+      ]
+    },
+    "sd": {
+      "bounds": [
+        94,
+        49,
+        134,
+        86
+      ],
+      "totalAffected": 1017,
+      "entries": [
+        {
+          "id": "normal",
+          "nonTransparent": 18650,
+          "againstOriginal": 389,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 0,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "talk",
+          "nonTransparent": 18650,
+          "againstOriginal": 433,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 367,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "gentle",
+          "nonTransparent": 18650,
+          "againstOriginal": 509,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 452,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "smile",
+          "nonTransparent": 18650,
+          "againstOriginal": 528,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 489,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "beam",
+          "nonTransparent": 18650,
+          "againstOriginal": 632,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 604,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "wink",
+          "nonTransparent": 18650,
+          "againstOriginal": 505,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 431,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "cheer",
+          "nonTransparent": 18650,
+          "againstOriginal": 493,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 464,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "sparkle",
+          "nonTransparent": 18650,
+          "againstOriginal": 522,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 463,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "proud",
+          "nonTransparent": 18650,
+          "againstOriginal": 564,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 483,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "surprise",
+          "nonTransparent": 18650,
+          "againstOriginal": 531,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 502,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "panic",
+          "nonTransparent": 18650,
+          "againstOriginal": 586,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 554,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "trouble",
+          "nonTransparent": 18650,
+          "againstOriginal": 463,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 366,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "thinking",
+          "nonTransparent": 18650,
+          "againstOriginal": 517,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 457,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "serious",
+          "nonTransparent": 18650,
+          "againstOriginal": 516,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 436,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "fedup",
+          "nonTransparent": 18650,
+          "againstOriginal": 562,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 495,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "angry",
+          "nonTransparent": 18650,
+          "againstOriginal": 586,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 583,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "pout",
+          "nonTransparent": 18650,
+          "againstOriginal": 648,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 604,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "squeeze",
+          "nonTransparent": 18650,
+          "againstOriginal": 568,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 495,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "blush",
+          "nonTransparent": 18650,
+          "againstOriginal": 694,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 616,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "sad",
+          "nonTransparent": 18650,
+          "againstOriginal": 561,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 476,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "crying",
+          "nonTransparent": 18650,
+          "againstOriginal": 632,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 627,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "sleepy",
+          "nonTransparent": 18650,
+          "againstOriginal": 558,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 488,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "calm",
+          "nonTransparent": 18650,
+          "againstOriginal": 554,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 449,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        },
+        {
+          "id": "relieved",
+          "nonTransparent": 18650,
+          "againstOriginal": 548,
+          "alphaChanges": 0,
+          "outside": 0,
+          "againstNormal": 500,
+          "box128": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ],
+          "box1": [
+            20,
+            18,
+            179,
+            287,
+            160,
+            270
+          ]
+        }
+      ]
+    }
+  },
+  "assets": {
+    "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png": {
+      "bytes": 191035,
+      "sha256": "ad343f45dabc3d67a6b3402830a239b1b21267f2ac2dbe6fbb2bf68964bb544c",
+      "size": [
+        300,
+        300
+      ]
+    },
+    "art/source/standing_hd/tsukasa.png": {
+      "bytes": 432266,
+      "sha256": "574c8f1deafa91c9260345c01941ff2ca3a03f707aa9bbeb0597d0324f0f907c",
+      "size": [
+        600,
+        870
+      ]
+    },
+    "src/Client/public/assets/standing/tsukasa_normal.png": {
+      "bytes": 12577,
+      "sha256": "3cc6b0dd7d33e3f3b433024fff2a129a67069cac747e7defd977f493203c420c",
+      "size": [
+        200,
+        290
+      ]
+    },
+    "docs/agent-log/2026-12-15-tsukasa-expressions/tsukasa-expressions.png": {
+      "bytes": 2181274,
+      "sha256": "b4bf9334a9dc0c7282909e4e510994ebcbfb61e9e873aba7a9008971b021d877",
+      "size": [
+        1152,
+        3840
+      ]
+    },
+    "docs/agent-log/2026-12-15-tsukasa-expressions/tsukasa-switch.gif": {
+      "bytes": 928103,
+      "sha256": "d69e7013e570c159959d81827a864fe53521c5265cddb768c949f871df43a93b"
+    },
+    "art-work/standing/tsukasa_keyed.png": {
+      "bytes": 1910397,
+      "sha256": "8ffd8e7e46f39f4040e469a6b7c4c0fbfa60a4e8a7182cab3cc4156157dd1c5e",
+      "size": [
+        1024,
+        1536
+      ]
+    }
+  },
+  "byteCounts": {
+    "oldHDsource": 2637422,
+    "oldHDwebp": 394772,
+    "oldDot": 87448,
+    "oldPublic": 482220,
+    "newHDpng": 9467830,
+    "newDot": 221503,
+    "dotDelta": 134055,
+    "hdSourceDelta": 6830408,
+    "newPNG": 9689333,
+    "ifPNGdelta": 9207113,
+    "deltaPlusNewHDWebP": -260717,
+    "prototypesDeploymentDelta": 0,
+    "originalGenerations": 54979131,
+    "reviews": 3109377
+  }
+}
