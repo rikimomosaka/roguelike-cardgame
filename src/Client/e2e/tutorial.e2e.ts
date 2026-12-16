@@ -1,95 +1,159 @@
-import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
-import { TUTORIAL_BATTLE_ROWS, TUTORIAL_WAITS } from '../src/dialogue/scripts/tutorialBattle'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { TUTORIAL_BATTLE_ROWS, TUTORIAL_WAITS, type TutorialWait } from '../src/dialogue/scripts/tutorialBattle'
 
-test.setTimeout(300_000)
+test.use({ actionTimeout: 10_000 })
 
-/** 帯の文から、台本のその行で待っている操作を引く。 */
-function waitForBand(band: string) {
-  const row = TUTORIAL_BATTLE_ROWS.find(candidate => candidate.band === band)
-  return row ? TUTORIAL_WAITS[row.id] : undefined
+// 早送りは会話ごとに解除される。会話が続く場合も、操作待ちが直結する場合も、
+// 次の操作先が見えて会話の層が消えるまで待つ。SKIP は練習を終了するので使わない。
+async function advanceTo(page: Page, target: Locator) {
+  const dialogue = page.getByTestId('dialogue-layer')
+  const fast = dialogue.getByRole('button', { name: /早送り/, pressed: false })
+  await expect.poll(async () => {
+    if (await fast.isVisible()) await fast.click()
+    return !(await dialogue.isVisible()) && await target.isVisible()
+  }, { message: `会話後の操作先: ${target}`, timeout: 20_000, intervals: [100, 200] }).toBe(true)
 }
 
-async function perform(page: Page, band: string) {
-  const wait = waitForBand(band)
-  if (!wait) throw new Error(`no tutorial action for the band "${band}"`)
+async function perform(page: Page, wait: TutorialWait) {
   switch (wait.kind) {
     case 'play-card':
       await page.locator(`.hand [data-card-def="${wait.cardId}"]`).first().click()
       break
     case 'ready':
-      await page.getByRole('button', { name: 'READY' }).click()
+      await page.getByRole('button', { name: 'READY', exact: true }).click()
       break
     case 'tactical':
-      await page.locator('.combo-skill-control--tactical button').first().click()
-      break
     case 'ultimate':
-      await page.locator('.combo-skill-control--ultimate button').first().click()
+      await page.locator(`.combo-skill-control--${wait.kind}`).getByRole('button').click()
       break
     case 'potion': {
       // ポーションを押す →「使う」→ 使う相手（つかさ）を押す。
       await page.locator('.topbar__potions .potion-slot:not(.potion-slot--empty) .potion-slot__icon').first().click()
       await page.getByRole('menu').getByRole('button', { name: '使う' }).click()
       // 狙っている間は画面全体を覆う層がクリックを受けて、その位置の相手を選ぶ。
-      await page.locator('.battle__side--player .battle__slot[data-occupied="1"]').first().click({ force: true })
+      await expect(page.getByRole('dialog', { name: 'ポーションを使う相手を選ぶ' })).toBeVisible()
+      const hero = page.locator('.battle__side--player .battle__slot[data-occupied="1"]')
+      await expect(hero).toBeVisible()
+      const used = page.waitForResponse('**/api/v1/runs/current/battle/use-potion', { timeout: 10_000 })
+      await hero.click({ force: true })
+      const response = await used
+      expect(response.ok()).toBe(true)
+      expect(response.request().postDataJSON()).toMatchObject({ potionId: wait.potionId })
       break
     }
   }
 }
 
-// チュートリアルを台本どおりに最後まで進める: 会話は「次へ」で送り、帯が出たらその操作をする。
-// ワイルドのカード（即応）とポーションの使い方を含む全部の操作待ちを通り、メインメニューに戻る。
+async function enterBattle(page: Page) {
+  const tsukasa = page.getByRole('button', { name: '歌言つかさを選択', exact: true })
+  await advanceTo(page, tsukasa)
+  const start = page.getByRole('button', { name: 'このキャラクターで開始' })
+  await expect(start).toBeDisabled()
+  await tsukasa.click()
+  await expect(page.getByRole('button', { name: '歌言つかさを選択解除' })).toBeVisible()
+  await start.click()
+
+  const entry = page.locator('[data-start-entry="true"]')
+  await advanceTo(page, entry)
+  await expect(page.locator('[data-selectable="true"]')).toHaveCount(0)
+  // マスは常に脈動するため、会話が閉じた後に位置を指定して押す。
+  await entry.click({ force: true })
+  const relics = page.getByRole('dialog', { name: 'レリックを選ぶ' })
+  const lens = relics.getByRole('button', { name: '賢者のレンズ' })
+  await advanceTo(page, lens)
+  await lens.click()
+  await expect(lens).toHaveAttribute('aria-pressed', 'true')
+  await relics.getByRole('button', { name: '決定' }).click()
+
+  const elite = page.locator('[data-selectable="true"]')
+  await advanceTo(page, elite)
+  await expect(relics).toBeHidden()
+  await expect(elite).toHaveAccessibleName(/強敵との戦闘/)
+  await elite.click({ force: true })
+}
+
+async function collectRewards(page: Page) {
+  const reward = page.getByRole('dialog', { name: '報酬', exact: true })
+  const gold = reward.getByRole('button', { name: /30 ゴールド/ })
+  await advanceTo(page, gold)
+  const balance = page.locator('.topbar__gold .topbar__num')
+  const before = Number(await balance.innerText())
+  await gold.click()
+  const potion = reward.getByRole('button', { name: 'ヘルスポーション' })
+  await advanceTo(page, potion)
+  await expect(balance).toHaveText(String(before + 30))
+  await potion.click()
+  const cards = reward.getByRole('button', { name: 'カード報酬' })
+  await advanceTo(page, cards)
+  await expect(reward.locator('.rw-row--potion.is-claimed').getByRole('button', { name: 'ヘルスポーション' })).toBeDisabled()
+  await cards.click()
+
+  const picker = page.getByRole('dialog', { name: 'カードを選ぶ' })
+  await advanceTo(page, picker)
+  await expect(picker.locator('.rw-picker__card')).toHaveCount(4)
+  await picker.getByRole('button', { name: '三段突き' }).click()
+  const reveal = reward.getByRole('button', { name: 'サモンカードを表示' })
+  await advanceTo(page, reveal)
+  await reveal.click()
+  const summon = page.getByRole('dialog', { name: 'サモンカード' })
+  const take = summon.getByRole('button', { name: '入手する' })
+  await advanceTo(page, take)
+  await expect(summon).toContainText('ホブゴブリン')
+  await take.click()
+  const close = reward.getByRole('button', { name: '閉じる', exact: true })
+  await advanceTo(page, close)
+  await expect(reward.locator('.rw-row.is-claimed')).toHaveCount(4)
+  await close.click()
+
+  const finish = page.getByRole('button', { name: '練習を終える' })
+  await advanceTo(page, finish)
+  await page.getByLabel(/^デッキ \([0-9]+枚\)/).click()
+  const deck = page.getByRole('dialog', { name: '現在のデッキ' })
+  await expect(deck.locator('.card__name').filter({ hasText: '三段突き' })).toBeVisible()
+  await expect(deck.locator('.card__name').filter({ hasText: 'ホブゴブリン' })).toBeVisible()
+  await deck.getByRole('button', { name: 'デッキを閉じる' }).click()
+  await finish.click()
+}
+
 test('the tutorial can be played from the first line to the end, including the potion step', async ({ page }) => {
+  test.setTimeout(150_000)
   await page.goto('/')
   await page.getByLabel('アカウント ID').fill(`tutorial-e2e-${Date.now()}`)
   await page.getByLabel('パスワード').fill('e2e-password')
   await page.getByRole('button', { name: 'アカウント作成' }).click()
-
   const dialogue = page.getByTestId('dialogue-layer')
-  const advance = dialogue.getByRole('button', { name: '次へ' })
-  const accept = dialogue.getByRole('button', { name: 'やる！' })
+  await dialogue.getByRole('button', { name: '次へ' }).click()
+  await dialogue.getByRole('button', { name: 'やる！' }).click()
+
+  await test.step('つかさを選び、開始マスで賢者のレンズを取って強敵へ進む', () => enterBattle(page))
+
   const band = page.getByTestId('dialogue-band')
-  const menuEntry = page.getByRole('button', { name: /チュートリアル/ })
-
-  await expect(dialogue).toBeVisible()
-  await expect(async () => {
-    if (!(await accept.isVisible())) await advance.click({ timeout: 500 })
-    await expect(accept).toBeVisible({ timeout: 500 })
-  }).toPass()
-  await accept.click()
-
   const done: string[] = []
-  let sawPotionStep = false
-  let started = false
-  const deadline = Date.now() + 270_000
-  while (Date.now() < deadline) {
-    const guide = page.getByRole('region', { name: '冒険の手引き' })
-    if (await guide.isVisible()) {
-      const tsukasa = guide.getByRole('button', { name: /歌言つかさ/ })
-      if (await tsukasa.isVisible()) await tsukasa.click()
-      await guide.getByRole('button', { name: /^(マップへ|戦闘へ|練習を終える)$/ }).click()
-    } else if (await band.isVisible()) {
-      started = true
-      const text = (await band.innerText()).trim()
-      // 指示以外の操作への一言（帯の文が一時的に替わる）は、台本の帯ではないので何もしない。
-      if (waitForBand(text)) {
-        if (waitForBand(text)?.kind === 'potion') sawPotionStep = true
-        await perform(page, text)
-        // 最後の連続操作では会話を挟まず次の帯に切り替わる。
-        await expect(band.filter({ hasText: text })).toBeHidden({ timeout: 15_000 })
-        done.push(text)
-      }
-    } else if (await advance.isVisible()) {
-      started = true
-      await advance.click({ timeout: 1_000 }).catch(() => { /* 送った直後に消えることがある */ })
-    } else if (started && await menuEntry.isVisible()) {
-      break
-    }
-    await page.waitForTimeout(120)
+  let usedPotion = false
+  for (const { id, band: instruction } of TUTORIAL_BATTLE_ROWS) {
+    if (!instruction) continue
+    await test.step(`${id} ${instruction}`, async () => {
+      await advanceTo(page, band)
+      await expect(band).toHaveText(instruction)
+      const text = await band.innerText()
+      const wait = TUTORIAL_WAITS[id]
+      await perform(page, wait)
+      if (wait.kind === 'potion') usedPotion = true
+      await expect(band.filter({ hasText: instruction })).toBeHidden()
+      done.push(text.trim())
+    })
   }
+  expect(done).toHaveLength(20)
+  expect(done).toEqual(TUTORIAL_BATTLE_ROWS.flatMap(row => row.band ? [row.band] : []))
+  expect(usedPotion).toBe(true)
 
-  const expected = TUTORIAL_BATTLE_ROWS.filter(row => row.band).map(row => row.band!)
-  expect(done).toEqual(expected)
-  expect(sawPotionStep).toBe(true)
-  await expect(menuEntry).toBeVisible()
+  await test.step('勝利後の報酬を順に受け取り、デッキを確認して練習を終える', () => collectRewards(page))
+  const menu = page.getByRole('button', { name: /チュートリアル/ })
+  await advanceTo(page, menu)
+
+  // 途中終了でもメニューに戻れる。再読み込み後にサーバーが勝利を記録したことも確認する。
+  const status = page.waitForResponse('**/api/v1/tutorial/status', { timeout: 10_000 })
+  await page.reload()
+  await expect(menu).toBeVisible()
+  expect(await (await status).json()).toMatchObject({ offered: true, completed: true })
 })
