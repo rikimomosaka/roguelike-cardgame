@@ -1,14 +1,18 @@
 import { render, fireEvent, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { BackpackDto, PackItem } from '../api/types'
+import * as stage from '../stage'
 import { BackpackButton, BackpackWindow } from './Backpack'
 import { cells, fits, needsSorting, spaceLeft } from './packLayout'
 
 vi.mock('../hooks/useCardCatalog', () => ({
-  useCardCatalog: () => ({ catalog: {}, names: { strike: '一閃' } }),
+  useCardCatalog: () => ({ catalog: { strike: {
+    name: '一閃', cost: 2, upgradedCost: 1, cardType: 'Attack', rarity: 2, poolClass: 'Striker',
+    description: '敵に6ダメージ', upgradedDescription: '敵に9ダメージ',
+  } }, names: { strike: '一閃' } }),
   usePotionCatalog: () => ({ catalog: {
-    health_potion: { name: '回復薬', usableOutsideBattle: true },
-    fire_potion: { name: '火炎瓶', usableOutsideBattle: false },
+    health_potion: { name: '回復薬', usableOutsideBattle: true, description: 'HPを回復する' },
+    fire_potion: { name: '火炎瓶', usableOutsideBattle: false, description: '敵を燃やす' },
   } }),
 }))
 
@@ -22,6 +26,23 @@ const card: PackItem = {
 }
 const pack = (...items: PackItem[]): BackpackDto => ({ width: 3, height: 3, items })
 const button = (name: string) => screen.getByRole('button', { name })
+
+// jsdom には実際のヒットテストがない。キャプチャ中のイベントは掴んだボタンへ届く。
+function startDrag(source: HTMLElement, target: Element | null) {
+  const hit = vi.fn(() => target)
+  Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: hit })
+  fireEvent.pointerDown(source, { pointerId: 7, button: 0, clientX: 10, clientY: 10 })
+  fireEvent.pointerMove(source, { pointerId: 7, clientX: 100, clientY: 80 })
+  return hit
+}
+function drop(source: HTMLElement) {
+  fireEvent.pointerUp(source, { pointerId: 7, clientX: 100, clientY: 80 })
+  fireEvent.click(source, { detail: 1 })
+}
+afterEach(() => {
+  vi.restoreAllMocks()
+  Reflect.deleteProperty(document, 'elementFromPoint')
+})
 
 describe('バックパック', () => {
   it.each([false, true])('旧サーバーで情報がない時も閉じられ、空のバッグとは区別する（戦闘 %s）', battle => {
@@ -69,6 +90,124 @@ describe('バックパック', () => {
     render(<BackpackWindow bag={pack(potion, card)} onEdit={onEdit} onClose={vi.fn()} />)
     fireEvent.click(button('空き 1列 1行'))
     expect(onEdit).toHaveBeenCalledWith({ action: 'move', itemId: card.id, position: { x: 0, y: 0 } })
+  })
+
+  it('最後に選んだ品の説明を保ち、掴んでいる間だけその品を優先する', () => {
+    const fire = { ...potion, id: 14, definitionId: 'fire_potion', position: null }
+    const onEdit = vi.fn()
+    render(<BackpackWindow bag={pack(potion, fire)} onEdit={onEdit} onClose={vi.fn()} />)
+    fireEvent.click(button('回復薬 3列 1行'))
+    const source = button('火炎瓶')
+    fireEvent.mouseEnter(source)
+    expect(screen.getByText('HPを回復する')).toBeVisible()
+    expect(screen.queryByText('敵を燃やす')).toBeNull()
+    startDrag(source, button('空き 1列 1行'))
+    expect(screen.getByText('敵を燃やす')).toBeVisible()
+    expect(screen.queryByText('HPを回復する')).toBeNull()
+    fireEvent.pointerCancel(source, { pointerId: 7 })
+    expect(screen.getByText('HPを回復する')).toBeVisible()
+    expect(onEdit).not.toHaveBeenCalled()
+  })
+
+  it('仮置きの報酬カードを実際のカードの姿で掴み、6マスを予告して1回だけ収納する', () => {
+    const onEdit = vi.fn().mockResolvedValue(undefined)
+    const { container } = render(<BackpackWindow bag={pack(potion, card)} onEdit={onEdit} onClose={vi.fn()} />)
+    const source = button('一閃')
+    expect(source.querySelector('.card--type-attack.card--pool-striker .card__name')).toHaveTextContent('一閃')
+    startDrag(source, button('空き 1列 1行'))
+    expect(container.querySelectorAll('[data-preview]')).toHaveLength(6)
+    expect(container.querySelector('.pack-drag .card__cost-n')).toHaveTextContent('2')
+    drop(source)
+    expect(onEdit).toHaveBeenCalledTimes(1)
+    expect(onEdit).toHaveBeenCalledWith({ action: 'move', itemId: card.id, position: { x: 0, y: 0 } })
+  })
+
+  it('縮小した画面で仮置きのカードを右上から掴んでも、指したマスと左下の位置が一致する', () => {
+    vi.spyOn(stage, 'stageScale').mockReturnValue(0.5)
+    const onEdit = vi.fn().mockResolvedValue(undefined)
+    const { container } = render(<BackpackWindow bag={pack(potion, card)} onEdit={onEdit} onClose={vi.fn()} />)
+    const source = button('一閃')
+    vi.spyOn(source, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 16, 36))
+    vi.spyOn(container.querySelector('.pack-layer')!, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 640, 360))
+    startDrag(source, button('空き 2列 3行'))
+    expect(container.querySelector('.pack-drag')).toHaveStyle({ left: '104px', bottom: '400px' })
+    expect(button('空き 1列 1行')).toHaveAttribute('data-preview', 'valid')
+    drop(source)
+    expect(onEdit).toHaveBeenCalledWith({ action: 'move', itemId: card.id, position: { x: 0, y: 0 } })
+  })
+
+  it('短いクリックは選択し、続けて自分の上のマスを押せば重なる位置にも移せる', () => {
+    const onEdit = vi.fn().mockResolvedValue(undefined)
+    render(<BackpackWindow bag={pack(potion, card)} onEdit={onEdit} onClose={vi.fn()} />)
+    const source = button('回復薬 3列 2行')
+    fireEvent.pointerDown(source, { pointerId: 7, button: 0, clientX: 99, clientY: 81 })
+    expect(screen.getByText('HPを回復する')).toBeVisible()
+    fireEvent.pointerMove(source, { pointerId: 7, clientX: 100, clientY: 80 })
+    drop(source)
+    expect(screen.getByText('HPを回復する')).toBeVisible()
+    expect(onEdit).not.toHaveBeenCalled()
+    fireEvent.click(source)
+    expect(onEdit).toHaveBeenCalledWith({ action: 'move', itemId: potion.id, position: { x: 2, y: 1 } })
+  })
+
+  it('キャプチャを失ったドラッグを破棄し、次のクリックを受け付ける', () => {
+    const onEdit = vi.fn()
+    const { container } = render(<BackpackWindow bag={pack(potion, card)} onEdit={onEdit} onClose={vi.fn()} />)
+    const source = button('回復薬 3列 2行')
+    startDrag(source, button('空き 1列 2行'))
+    fireEvent.lostPointerCapture(source, { pointerId: 7 })
+    expect(container.querySelector('.pack-drag')).toBeNull()
+    drop(source)
+    expect(screen.getByRole('button', { name: '一閃' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.pointerDown(source, { button: 0, pointerId: 7 })
+    drop(source)
+    expect(screen.getByText('HPを回復する')).toBeVisible()
+    expect(onEdit).not.toHaveBeenCalled()
+  })
+
+  it('上のマスを掴んで盤面内を移動し、離した時点の左下を送る', () => {
+    const onEdit = vi.fn().mockResolvedValue(undefined)
+    render(<BackpackWindow bag={pack(potion)} onEdit={onEdit} onClose={vi.fn()} />)
+    const source = button('回復薬 3列 2行')
+    const hit = startDrag(source, button('空き 1列 2行'))
+    hit.mockReturnValue(button('空き 2列 3行'))
+    drop(source)
+    expect(onEdit).toHaveBeenCalledTimes(1)
+    expect(onEdit).toHaveBeenCalledWith({ action: 'move', itemId: potion.id, position: { x: 1, y: 1 } })
+  })
+
+  it('収納カードは戦闘中のコストと強化後の説明を使い、どのマスからも仮置きへ出せる', () => {
+    const stored = { ...card, position: { x: 0, y: 0 }, card: { id: 'strike', upgraded: true }, consumable: true }
+    const bag = { ...pack(stored), cards: { 21: {
+      instanceId: 'c', cardDefinitionId: 'strike', isUpgraded: true, currentCost: 0, originalCost: 2,
+      costOverride: 0, adjustedDescription: '敵に8ダメージ', adjustedUpgradedDescription: '敵に11ダメージ',
+    } } }
+    const onEdit = vi.fn().mockResolvedValue(undefined)
+    const { container } = render(<BackpackWindow battle bag={bag} onEdit={onEdit} onClose={vi.fn()} />)
+    expect(container.querySelectorAll('.pack-board .card')).toHaveLength(1)
+    expect(container.querySelector('.card__cost--current')).toHaveTextContent('0')
+    expect(container.querySelector('.card__desc')).toHaveTextContent('敵に11ダメージ')
+    expect(container.querySelector('.pack-info')).toHaveTextContent('敵に11ダメージ')
+    const source = button('一閃+ 2列 3行')
+    startDrag(source, screen.getByText('仮置き'))
+    drop(source)
+    expect(onEdit).toHaveBeenCalledWith({ action: 'move', itemId: card.id, position: null })
+  })
+
+  it('重なり・はみ出し・元の場所・窓外・操作禁止時には移動も閉じる操作もしない', () => {
+    const small = { ...potion, id: 14, shape: '#', position: { x: 0, y: 0 } }
+    const props = { bag: pack(potion, small), onEdit: vi.fn(), onClose: vi.fn() }
+    const { rerender } = render(<BackpackWindow {...props} />)
+    const source = button('回復薬 3列 2行')
+    for (const target of [button('空き 1列 2行'), button('空き 2列 1行'), source, null]) {
+      startDrag(source, target)
+      drop(source)
+    }
+    rerender(<BackpackWindow {...props} locked="投票済み" />)
+    startDrag(source, button('空き 2列 2行'))
+    drop(source)
+    expect(props.onEdit).not.toHaveBeenCalled()
+    expect(props.onClose).not.toHaveBeenCalled()
   })
 
   it('Esc でも外の既存品と新規品をまとめて確認し、承認した個体だけを送る', () => {
