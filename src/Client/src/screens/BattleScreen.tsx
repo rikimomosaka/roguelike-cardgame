@@ -8036,6 +8036,7 @@ function BattleScreenInner({
       )}
       {!potionAim && !viewingReplay && (packOpen || needsSorting(displayedState.backpack)) && (
         <BackpackWindow battle bag={displayedState.backpack} initialId={aimedItem}
+          potionUsesThisTurn={displayedState.potionUsesThisTurn}
           locked={primaryIsReady ? 'READY を解除してから操作してください' : interactionsDisabled ? '今は操作できません' : undefined}
           onClose={() => setPackOpen(false)} onUse={handleRequestPotion}
           onEdit={async edit => {

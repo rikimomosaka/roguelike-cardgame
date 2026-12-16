@@ -1,9 +1,13 @@
-import { render, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, render, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { BackpackDto, PackItem } from '../api/types'
 import * as stage from '../stage'
 import { BackpackButton, BackpackWindow } from './Backpack'
 import { cells, fits, needsSorting, spaceLeft } from './packLayout'
+import { TooltipHost } from './Tooltip'
+
+vi.mock('../hooks/useUnitCatalog', () => ({ useUnitCatalog: () => ({ names: {} }) }))
 
 vi.mock('../hooks/useCardCatalog', () => ({
   useCardCatalog: () => ({ catalog: { strike: {
@@ -12,7 +16,7 @@ vi.mock('../hooks/useCardCatalog', () => ({
   } }, names: { strike: '一閃' } }),
   usePotionCatalog: () => ({ catalog: {
     health_potion: { name: '回復薬', usableOutsideBattle: true, description: 'HPを回復する' },
-    fire_potion: { name: '火炎瓶', usableOutsideBattle: false, description: '敵を燃やす' },
+    fire_potion: { name: '火炎瓶', usableOutsideBattle: false, description: '(0/2) 敵を燃やす', usesPerTurn: 2 },
   } }),
 }))
 
@@ -52,7 +56,7 @@ describe('バックパック', () => {
     const onClose = vi.fn()
     const onEdit = vi.fn()
     const { rerender } = render(<BackpackButton battle={battle} onClick={vi.fn()} />)
-    expect(button('バックパック')).toHaveTextContent('空き —')
+    expect(button('バックパック')).toHaveTextContent(/^—$/)
 
     const props = { battle, onClose, onEdit }
     rerender(<BackpackWindow {...props} bag={undefined} />)
@@ -64,9 +68,25 @@ describe('バックパック', () => {
     expect(onEdit).not.toHaveBeenCalled()
 
     rerender(<BackpackWindow {...props} bag={pack()} />)
-    expect(dialog).toHaveTextContent('空き 9 / 9')
-    expect(dialog).toHaveTextContent('中は空です')
+    expect(dialog).toHaveTextContent('9/9')
+    expect(dialog).not.toHaveTextContent('中は空です')
     expect(button('空き 1列 1行')).toBeEnabled()
+  })
+
+  it.each([false, true])('入口と見出しは仮置きと穴を除いた残りマス数を表示する（戦闘 %s）', battle => {
+    const { rerender } = render(<></>)
+    for (const [bag, label] of [
+      [pack(), '9/9'],
+      [{ ...pack({ ...potion, shape: '##/#.' }, card), width: 4 }, '9/12'],
+      [pack(storedCard, potion, { ...potion, id: 14, shape: '#', position: { x: 2, y: 2 } }), '0/9'],
+    ] as const) {
+      rerender(<>
+        <BackpackButton battle={battle} bag={bag} onClick={vi.fn()} />
+        <BackpackWindow battle={battle} bag={bag} onClose={vi.fn()} onEdit={vi.fn()} />
+      </>)
+      expect(button('バックパック').textContent).toBe(label)
+      expect(screen.getByRole('dialog').querySelector('header span')?.textContent).toBe(label)
+    }
   })
 
   it('左下原点で、自分の占有位置を除いて別の品と境界を判定する', () => {
@@ -79,6 +99,42 @@ describe('バックパック', () => {
     expect(cells({ ...potion, shape: '.#/##' }, { x: 0, y: 0 }))
       .toEqual([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }])
     expect(needsSorting(pack({ ...card, position: { x: 0, y: 0 }, consumable: true }))).toBe(true)
+  })
+
+  it.each([false, true])('空・選択・制限・確認で窓と盤面の寸法を変えず、拡張時も中央に収める（戦闘 %s）', battle => {
+    // jsdom にはレイアウト計算がないので、実際のスタイルシートの固定寸法と配置を検査する。
+    const css = readFileSync('src/components/Backpack.css', 'utf8')
+    const view = (bag: BackpackDto, locked?: string) => <>
+      <style>{css}</style>
+      <BackpackWindow bag={bag} battle={battle} locked={locked} onEdit={vi.fn()} onClose={vi.fn()} />
+    </>
+    const { container, rerender } = render(view(pack()))
+    const panel = screen.getByRole('dialog')
+    const board = container.querySelector<HTMLElement>('.pack-board')!
+    const dimensions = () => {
+      const style = getComputedStyle(panel)
+      return [style.width, style.height, style.gridTemplateRows, board.style.gridAutoRows]
+    }
+    const initial = dimensions()
+    const [width, height, rows] = initial
+    const [header, controls, , tray] = rows.split(' ').map(parseFloat)
+    expect(header + controls).toBe(tray)
+    expect(getComputedStyle(board).placeSelf).toBe('center')
+    rerender(view(pack(potion, card)))
+    fireEvent.click(button('回復薬 3列 2行'))
+    expect(dimensions()).toEqual(initial)
+    rerender(view(pack(potion, card), '長い操作制限の説明'.repeat(10)))
+    expect(dimensions()).toEqual(initial)
+    fireEvent.click(button('閉じる'))
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument()
+    expect(dimensions()).toEqual(initial)
+    fireEvent.click(button('戻る'))
+    rerender(view({ ...pack(potion, card), width: 9, height: 9 }))
+    expect(dimensions().slice(0, 3)).toEqual([width, height, rows])
+    const side = 9 * parseFloat(board.style.gridAutoRows) + 2 * parseFloat(getComputedStyle(board).borderTopWidth)
+    const style = getComputedStyle(panel)
+    expect(side).toBeLessThan(parseFloat(width) - 2 * parseFloat(style.paddingLeft))
+    expect(side).toBeLessThan(parseFloat(height) - 2 * (tray + parseFloat(style.paddingTop)))
   })
 
   it('収納前にも報酬カードを選び直せる', () => {
@@ -95,21 +151,44 @@ describe('バックパック', () => {
     expect(onEdit).toHaveBeenCalledWith({ action: 'move', itemId: card.id, position: { x: 0, y: 0 } })
   })
 
-  it('最後に選んだ品の説明を保ち、掴んでいる間だけその品を優先する', () => {
+  it('選択を変えずに盤面と仮置きの品の説明を出し、離れた時とドラッグ中は隠す', () => {
     const fire = { ...potion, id: 14, definitionId: 'fire_potion', position: null }
     const onEdit = vi.fn()
-    render(<BackpackWindow bag={pack(potion, fire)} onEdit={onEdit} onClose={vi.fn()} />)
-    fireEvent.click(button('回復薬 3列 1行'))
+    render(<TooltipHost>
+      <BackpackWindow battle bag={pack(potion, fire)} potionUsesThisTurn={{ fire_potion: 1 }}
+        onEdit={onEdit} onClose={vi.fn()} />
+    </TooltipHost>)
+    const selected = button('回復薬 3列 1行')
+    fireEvent.click(selected)
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    expect(screen.getByRole('dialog')).not.toHaveTextContent(/HPを回復する|敵を燃やす/)
+    fireEvent.mouseEnter(button('回復薬 3列 2行'))
+    expect(screen.getByRole('tooltip')).toHaveTextContent('HPを回復する')
+    fireEvent.mouseLeave(button('回復薬 3列 2行'))
+    expect(screen.queryByRole('tooltip')).toBeNull()
     const source = button('火炎瓶')
     fireEvent.mouseEnter(source)
-    expect(screen.getByText('HPを回復する')).toBeVisible()
-    expect(screen.queryByText('敵を燃やす')).toBeNull()
+    expect(screen.getByRole('tooltip')).toHaveTextContent('(1/2) 敵を燃やす')
+    expect(selected).toHaveAttribute('data-active')
     startDrag(source, button('空き 1列 1行'))
-    expect(screen.getByText('敵を燃やす')).toBeVisible()
-    expect(screen.queryByText('HPを回復する')).toBeNull()
+    fireEvent.mouseMove(source)
+    expect(screen.queryByRole('tooltip')).toBeNull()
     fireEvent.pointerCancel(source, { pointerId: 7 })
-    expect(screen.getByText('HPを回復する')).toBeVisible()
+    expect(selected).toHaveAttribute('data-active')
     expect(onEdit).not.toHaveBeenCalled()
+  })
+
+  it('仮置きのカードの収納時の注意はフォーカス中だけ共通の説明に出す', () => {
+    render(<TooltipHost><BackpackWindow bag={pack(card)} onEdit={vi.fn()} onClose={vi.fn()} /></TooltipHost>)
+    const source = button('一閃')
+    expect(screen.getByRole('dialog')).not.toHaveTextContent('収納すると消耗')
+    fireEvent.focus(source)
+    const tip = screen.getByRole('tooltip')
+    expect(source).toHaveAttribute('aria-describedby', tip.id)
+    expect(tip).toHaveTextContent('収納すると消耗')
+    expect(tip).toHaveTextContent('敵に6ダメージ')
+    fireEvent.blur(source)
+    expect(screen.queryByRole('tooltip')).toBeNull()
   })
 
   it('仮置きの報酬カードを実際のカードの姿で掴み、6マスを予告して1回だけ収納する', () => {
@@ -119,6 +198,7 @@ describe('バックパック', () => {
     expect(source.querySelector('.card--type-attack.card--pool-striker .card__name')).toHaveTextContent('一閃')
     startDrag(source, button('空き 1列 1行'))
     expect(container.querySelectorAll('[data-preview]')).toHaveLength(6)
+    expect(container.querySelectorAll('.pack-drag-cell')).toHaveLength(6)
     expect(container.querySelector('.pack-drag .card__cost-n')).toHaveTextContent('2')
     drop(source)
     expect(onEdit).toHaveBeenCalledTimes(1)
@@ -132,8 +212,15 @@ describe('バックパック', () => {
     const source = button('一閃')
     vi.spyOn(source, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 16, 36))
     vi.spyOn(container.querySelector('.pack-layer')!, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 640, 360))
-    startDrag(source, button('空き 2列 3行'))
-    expect(container.querySelector('.pack-drag')).toHaveStyle({ left: '104px', bottom: '400px' })
+    const hit = startDrag(source, null)
+    const size = parseFloat((container.querySelector('.pack-board') as HTMLElement).style.gridAutoRows)
+    expect(container.querySelector('.pack-drag')).toHaveStyle({
+      left: (200 - 1.5 * size) + 'px', bottom: (560 - 2.5 * size) + 'px',
+      width: 2 * size + 'px', height: 3 * size + 'px',
+    })
+    hit.mockReturnValue(button('空き 2列 3行'))
+    fireEvent.pointerMove(source, { pointerId: 7, clientX: 100, clientY: 80 })
+    expect(container.querySelector('.pack-board .pack-drag')).toHaveStyle({ left: '0px', bottom: '0px' })
     expect(button('空き 1列 1行')).toHaveAttribute('data-preview', 'valid')
     drop(source)
     expect(onEdit).toHaveBeenCalledWith({ action: 'move', itemId: card.id, position: { x: 0, y: 0 } })
@@ -144,10 +231,10 @@ describe('バックパック', () => {
     render(<BackpackWindow bag={pack(potion, card)} onEdit={onEdit} onClose={vi.fn()} />)
     const source = button('回復薬 3列 2行')
     fireEvent.pointerDown(source, { pointerId: 7, button: 0, clientX: 99, clientY: 81 })
-    expect(screen.getByText('HPを回復する')).toBeVisible()
+    expect(source).toHaveAttribute('data-active')
     fireEvent.pointerMove(source, { pointerId: 7, clientX: 100, clientY: 80 })
     drop(source)
-    expect(screen.getByText('HPを回復する')).toBeVisible()
+    expect(source).toHaveAttribute('data-active')
     expect(onEdit).not.toHaveBeenCalled()
     fireEvent.click(source)
     expect(onEdit).toHaveBeenCalledWith({ action: 'move', itemId: potion.id, position: { x: 2, y: 1 } })
@@ -164,16 +251,23 @@ describe('バックパック', () => {
     expect(screen.getByRole('button', { name: '一閃' })).toHaveAttribute('aria-pressed', 'true')
     fireEvent.pointerDown(source, { button: 0, pointerId: 7 })
     drop(source)
-    expect(screen.getByText('HPを回復する')).toBeVisible()
+    expect(source).toHaveAttribute('data-active')
     expect(onEdit).not.toHaveBeenCalled()
   })
 
   it('上のマスを掴んで盤面内を移動し、離した時点の左下を送る', () => {
     const onEdit = vi.fn().mockResolvedValue(undefined)
-    render(<BackpackWindow bag={pack(potion)} onEdit={onEdit} onClose={vi.fn()} />)
+    const { container } = render(<BackpackWindow bag={pack(potion)} onEdit={onEdit} onClose={vi.fn()} />)
     const source = button('回復薬 3列 2行')
-    const hit = startDrag(source, button('空き 1列 2行'))
+    const hit = startDrag(source, source)
+    expect(container.querySelector('.pack-drag')).toHaveAttribute('data-fit', 'invalid')
+    expect(container.querySelectorAll('.pack-drag-cell')).toHaveLength(2)
     hit.mockReturnValue(button('空き 2列 3行'))
+    fireEvent.pointerMove(source, { pointerId: 7, clientX: 110, clientY: 90 })
+    const board = container.querySelector<HTMLElement>('.pack-board')!
+    const unit = board.style.gridAutoRows
+    expect(board.querySelector('.pack-drag')).toHaveStyle({ left: unit, bottom: unit })
+    expect(board.querySelector('.pack-drag')).toHaveAttribute('data-fit', 'valid')
     drop(source)
     expect(onEdit).toHaveBeenCalledTimes(1)
     expect(onEdit).toHaveBeenCalledWith({ action: 'move', itemId: potion.id, position: { x: 1, y: 1 } })
@@ -185,10 +279,13 @@ describe('バックパック', () => {
       costOverride: null, adjustedDescription: 'ターン中1度だけ使用可能(1/1)。\n[K:wild]/[K:exhaust]\n攻撃。',
       adjustedUpgradedDescription: null,
     } } }
-    const { container } = render(<BackpackWindow bag={bag} onEdit={vi.fn()} onClose={vi.fn()} />)
-    for (const selector of ['.pack-board', '.pack-description']) {
-      const lines = container.querySelectorAll(selector + ' .card-desc-line')
-      expect([...lines].map(line => line.textContent)).toEqual(['ターン中1度だけ使用可能(1/1)。', 'ワイルド/喪失/消耗', '攻撃。'])
+    const { container } = render(<TooltipHost>
+      <BackpackWindow bag={bag} onEdit={vi.fn()} onClose={vi.fn()} />
+    </TooltipHost>)
+    fireEvent.mouseEnter(button('一閃 1列 2行'))
+    for (const selector of ['.pack-board .card-desc-line', '.tip__desc .card-desc-line-plain']) {
+      const lines = container.querySelectorAll(selector)
+      expect([...lines].map(line => line.textContent?.trim())).toEqual(['ターン中1度だけ使用可能(1/1)。', 'ワイルド/喪失/消耗', '攻撃。'])
       expect(lines[0]).toHaveClass('card-desc-line--usage-limit-reached')
     }
     expect(screen.queryByRole('button', { name: '手札に加える' })).toBeNull()
@@ -253,12 +350,17 @@ describe('バックパック', () => {
       costOverride: 0, adjustedDescription: '敵に8ダメージ', adjustedUpgradedDescription: '敵に11ダメージ',
     } } }
     const onEdit = vi.fn().mockResolvedValue(undefined)
-    const { container } = render(<BackpackWindow battle bag={bag} onEdit={onEdit} onClose={vi.fn()} />)
+    const { container } = render(<TooltipHost>
+      <BackpackWindow battle bag={bag} onEdit={onEdit} onClose={vi.fn()} />
+    </TooltipHost>)
     expect(container.querySelectorAll('.pack-board .card')).toHaveLength(1)
     expect(container.querySelector('.card__cost--current')).toHaveTextContent('0')
     expect(container.querySelector('.card__desc')).toHaveTextContent('敵に11ダメージ')
-    expect(container.querySelector('.pack-info')).toHaveTextContent('敵に11ダメージ')
     const source = button('一閃+ 2列 3行')
+    fireEvent.mouseEnter(source)
+    expect(screen.getByRole('tooltip')).toHaveTextContent('コスト 0')
+    expect(screen.getByRole('tooltip')).toHaveTextContent('敵に11ダメージ')
+    expect(screen.getByRole('tooltip')).toHaveTextContent('消耗')
     startDrag(source, screen.getByText('仮置き'))
     drop(source)
     expect(onEdit).toHaveBeenCalledWith({ action: 'move', itemId: card.id, position: null })
@@ -278,6 +380,33 @@ describe('バックパック', () => {
     drop(source)
     expect(props.onEdit).not.toHaveBeenCalled()
     expect(props.onClose).not.toHaveBeenCalled()
+  })
+
+  it('盤外でもL字の穴を塗らず、盤上では重なりとはみ出しを全形で示す', () => {
+    const small = { ...potion, id: 14, shape: '#', position: { x: 1, y: 0 } }
+    const outside = { ...potion, shape: '##/#.', position: null }
+    const onEdit = vi.fn()
+    const { container } = render(<BackpackWindow bag={pack(small, outside)} onEdit={onEdit} onClose={vi.fn()} />)
+    const source = button('回復薬')
+    const board = container.querySelector<HTMLElement>('.pack-board')!
+    const unit = parseFloat(board.style.gridAutoRows)
+    const hit = startDrag(source, null)
+    const footprint = () => [...container.querySelectorAll<HTMLElement>('.pack-drag-cell')].map(({ style }) =>
+      [style.left, style.bottom, style.width, style.height].map(v => parseFloat(v) / unit))
+    const shape = [[0, 0, 1, 1], [0, 1, 1, 1], [1, 1, 1, 1]]
+    expect(footprint()).toEqual(shape)
+    for (const [cell, fit] of [
+      ['空き 1列 1行', 'valid'], ['回復薬 2列 1行', 'invalid'], ['空き 3列 3行', 'invalid'],
+    ]) {
+      hit.mockReturnValue(button(cell))
+      fireEvent.pointerMove(source, { pointerId: 7, clientX: 100, clientY: 80 })
+      expect(board.querySelector('.pack-drag')).toHaveAttribute('data-fit', fit)
+      expect(footprint()).toEqual(shape)
+    }
+    drop(source)
+    expect(onEdit).not.toHaveBeenCalled()
+    expect(screen.getByRole('status')).toHaveTextContent('ここには置けません')
+    expect(container.querySelector('.pack-drag')).toBeNull()
   })
 
   it('Esc でも外の既存品と新規品をまとめて確認し、承認した個体だけを送る', () => {
@@ -313,5 +442,22 @@ describe('バックパック', () => {
     rerender(<BackpackWindow {...props} bag={{ ...bag, targets: { 13: 'Ally' } }} />)
     fireEvent.click(button('使う'))
     expect(props.onUse).toHaveBeenCalledWith(potion.id)
+  })
+
+  it('長押し待ちの間に5pxドラッグしたら、指を止めても説明が盤面にかぶらない', () => {
+    vi.useFakeTimers()
+    try {
+      render(<TooltipHost><BackpackWindow bag={pack(potion)} onEdit={vi.fn()} onClose={vi.fn()} /></TooltipHost>)
+      const source = button('回復薬 3列 1行')
+      Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: () => source })
+      fireEvent.pointerDown(source, { pointerId: 7, button: 0, clientX: 10, clientY: 10 })
+      fireEvent.touchStart(source, { touches: [{ clientX: 10, clientY: 10 }] })
+      fireEvent.pointerMove(source, { pointerId: 7, clientX: 15, clientY: 10 })
+      fireEvent.touchMove(source, { touches: [{ clientX: 15, clientY: 10 }] })
+      act(() => { vi.advanceTimersByTime(400) })
+      expect(screen.queryByRole('tooltip')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

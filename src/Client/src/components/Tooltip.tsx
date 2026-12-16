@@ -381,10 +381,12 @@ export function useTooltipTarget(rawContent: TooltipContent | null) {
     if (pressRef.current) window.clearTimeout(pressRef.current.timer)
     pressRef.current = null
   }
+  // 長押しの判定を待つ間にドラッグ開始などで説明が無効になった時もタイマーを破棄する。
+  const hasContent = content !== null
   useEffect(() => () => {
     if (pressRef.current) window.clearTimeout(pressRef.current.timer)
     pressRef.current = null
-  }, [])
+  }, [hasContent])
   return useMemo(
     () => ({
       onMouseEnter: (e: MouseEvent) => {
