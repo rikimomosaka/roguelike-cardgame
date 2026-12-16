@@ -1,7 +1,7 @@
 import { render, fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { BackpackDto, PackItem } from '../api/types'
-import { BackpackWindow } from './Backpack'
+import { BackpackButton, BackpackWindow } from './Backpack'
 import { cells, fits, needsSorting, spaceLeft } from './packLayout'
 
 vi.mock('../hooks/useCardCatalog', () => ({
@@ -24,6 +24,27 @@ const pack = (...items: PackItem[]): BackpackDto => ({ width: 3, height: 3, item
 const button = (name: string) => screen.getByRole('button', { name })
 
 describe('バックパック', () => {
+  it.each([false, true])('旧サーバーで情報がない時も閉じられ、空のバッグとは区別する（戦闘 %s）', battle => {
+    const onClose = vi.fn()
+    const onEdit = vi.fn()
+    const { rerender } = render(<BackpackButton battle={battle} onClick={vi.fn()} />)
+    expect(button('バックパック')).toHaveTextContent('空き —')
+
+    const props = { battle, onClose, onEdit }
+    rerender(<BackpackWindow {...props} bag={undefined} />)
+    const dialog = screen.getByRole('dialog', { name: 'バックパック' })
+    expect(dialog).toHaveTextContent('バックパックの情報が届いていません')
+    expect(button('空き 1列 1行')).toBeDisabled()
+    fireEvent.click(within(dialog).getByRole('button', { name: '閉じる' }))
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(onEdit).not.toHaveBeenCalled()
+
+    rerender(<BackpackWindow {...props} bag={pack()} />)
+    expect(dialog).toHaveTextContent('空き 9 / 9')
+    expect(dialog).toHaveTextContent('中は空です')
+    expect(button('空き 1列 1行')).toBeEnabled()
+  })
+
   it('左下原点で、自分の占有位置を除いて別の品と境界を判定する', () => {
     const bag = pack(potion, card)
     expect(spaceLeft(bag)).toBe(7)

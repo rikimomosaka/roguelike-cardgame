@@ -6,10 +6,10 @@ import { CardDesc } from './CardDesc'
 import { cells, emptyPack, fits, needsSorting, spaceLeft } from './packLayout'
 import './Backpack.css'
 
-export function BackpackButton({ bag = emptyPack, battle, onClick }: {
+export function BackpackButton({ bag, battle, onClick }: {
   bag?: BackpackDto; battle?: boolean; onClick: () => void
 }) {
-  const free = spaceLeft(bag)
+  const free = bag ? spaceLeft(bag) : '—'
   return <button type="button" aria-label="バックパック" onClick={onClick}
     className={'pack-button' + (battle ? ' pack-button--battle' : '')}>
     <img src={relicIcon('wide_backpack')} alt="" draggable={false} />
@@ -18,7 +18,7 @@ export function BackpackButton({ bag = emptyPack, battle, onClick }: {
 }
 
 type Props = {
-  bag: BackpackDto
+  bag: BackpackDto | undefined
   battle?: boolean
   initialId?: number
   locked?: string
@@ -27,7 +27,9 @@ type Props = {
   onClose: () => void
 }
 
-export function BackpackWindow({ bag, battle, initialId, locked, onEdit, onUse, onClose }: Props) {
+export function BackpackWindow({ bag: receivedBag, battle, initialId, locked, onEdit, onUse, onClose }: Props) {
+  // 旧サーバーは backpack を送らない。空の盤面は表示用にだけ使う。
+  const bag = receivedBag ?? emptyPack
   const { catalog: potions } = usePotionCatalog()
   const { catalog: cards, names } = useCardCatalog()
   const outside = bag.items.filter(i => !i.position)
@@ -120,7 +122,7 @@ export function BackpackWindow({ bag, battle, initialId, locked, onEdit, onUse, 
     onClick={event => { event.stopPropagation(); if (event.target === event.currentTarget) closeWindow() }}>
     <section ref={panel} role="dialog" aria-modal="true" aria-label="バックパック" className="pack-panel">
       <header inert={!!confirmation}><img src={relicIcon('wide_backpack')} alt="" />バックパック
-        <span>空き {spaceLeft(bag)} / {bag.width * bag.height}</span>
+        <span>空き {receivedBag ? `${spaceLeft(bag)} / ${bag.width * bag.height}` : '—'}</span>
         <button type="button" autoFocus disabled={busy} onClick={closeWindow}>閉じる</button>
       </header>
       <div className="pack-layout" inert={!!confirmation}>
@@ -130,7 +132,7 @@ export function BackpackWindow({ bag, battle, initialId, locked, onEdit, onUse, 
             const held = ownerAt(p)
             const anchor = held?.position && isSame(cells(held, held.position)[0], p)
             const valid = item && !locked && !isSame(item.position, p) && fits(bag, item, p)
-            return <button type="button" key={p.x + '-' + p.y} disabled={busy}
+            return <button type="button" key={p.x + '-' + p.y} disabled={busy || !receivedBag}
               aria-label={(held ? name(held) : '空き') + ' ' + (p.x + 1) + '列 ' + (p.y + 1) + '行'}
               data-held={held ? held.card ? 'card' : 'item' : undefined}
               data-active={held && item?.id === held.id || undefined}
@@ -162,16 +164,18 @@ export function BackpackWindow({ bag, battle, initialId, locked, onEdit, onUse, 
               {reward && <button type="button" disabled={busy || !!locked}
                 onClick={() => void commit({ action: 'reselect', itemId: reward.id }, true)}>選び直す</button>}
             </div>
-          </> : <p>中は空です。<br />報酬で消耗品やカードを探しましょう。</p>}
+          </> : receivedBag
+            ? <p>中は空です。<br />報酬で消耗品やカードを探しましょう。</p>
+            : <p>バックパックの情報が届いていません。<br />サーバーの更新後に再読み込みしてください。</p>}
         </div>
       </div>
-      <div className="pack-tray" inert={!!confirmation}>
+      {receivedBag && <div className="pack-tray" inert={!!confirmation}>
         <strong>仮置き</strong>
         {outside.length === 0 && <span>ここに出した品は閉じると失います</span>}
         {outside.map(i => <button key={i.id} type="button" aria-pressed={item?.id === i.id}
           onClick={() => select(i.id)}><img alt="" src={image(i)} />{name(i)}</button>)}
-      </div>
-      <footer>{error || locked || (outside.length ? '失いたくない品は閉じる前に収納してください。' : '品を選び、移動先の左下のマスを押してください。')}</footer>
+      </div>}
+      {receivedBag && <footer>{error || locked || (outside.length ? '失いたくない品は閉じる前に収納してください。' : '品を選び、移動先の左下のマスを押してください。')}</footer>}
       {confirmation && <div className="pack-confirm" role="alertdialog" aria-label="外の品の確認">
         <strong>外の品を手放しますか？</strong>
         <p>{confirmation.map(name).join('、')}</p>
