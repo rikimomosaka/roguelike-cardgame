@@ -131,9 +131,14 @@ internal static class CpuStateFingerprint
         Add(ref hash, Unordered(participant.ExhaustPile));
         Add(ref hash, Unordered(participant.SummonHeld));
         Add(ref hash, Unordered(participant.PowerCards));
-        Add(ref hash, Unordered(participant.ConsumedPowers));
-        Add(ref hash, participant.Backpack.Width);
-        Add(ref hash, participant.Backpack.Height);
+        // 通常の初期状態では、既存の探索の同点時の優先順を変えない。
+        if (!participant.ConsumedPowers.IsDefaultOrEmpty)
+            Add(ref hash, Unordered(participant.ConsumedPowers));
+        if (participant.Backpack.Width != 3 || participant.Backpack.Height != 3)
+        {
+            Add(ref hash, participant.Backpack.Width);
+            Add(ref hash, participant.Backpack.Height);
+        }
         foreach (var item in participant.Backpack.Items)
         {
             Add(ref hash, item.Id);
@@ -214,7 +219,7 @@ internal static class CpuStateFingerprint
         ulong hash = OffsetBasis;
         Add(ref hash, card.InstanceId);
         Add(ref hash, card.CardDefinitionId);
-        Add(ref hash, card.Consumable ? 1 : 0);
+        if (card.Consumable) Add(ref hash, 1);
         Add(ref hash, card.IsUpgraded ? 1 : 0);
         Add(ref hash, card.CostOverride ?? -1);
         foreach (var modifier in card.EffectiveCostModifiers)
