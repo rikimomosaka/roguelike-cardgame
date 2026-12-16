@@ -168,19 +168,14 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
 
   // 句読点の後に短い間を置く。連続した感嘆符や改行で間を重ねない。
   useEffect(() => {
-    if (entering || logOpen || confirmingSkip) return
-    if (fast) {
-      setShown(fullLength)
-      return
-    }
-    if (!typing) return
+    if (entering || logOpen || confirmingSkip || !typing) return
     const previous = shown ? chars[start + shown - 1] : ''
     const next = chars[start + shown]
     const pause = /[！？!?。、」\n]/.test(next) ? 0
       : /[。！？!?\n]/.test(previous) ? 70 : /[、…]/.test(previous) ? 36 : 0
     const timer = window.setTimeout(() => setShown(shown + 1), DIALOGUE_CHAR_MS + pause)
     return () => window.clearTimeout(timer)
-  }, [chars, start, typing, shown, entering, logOpen, confirmingSkip, fast, fullLength])
+  }, [chars, start, typing, shown, entering, logOpen, confirmingSkip])
 
   // 早送り中は、出し終えたら自動で次へ。
   useEffect(() => {
@@ -212,20 +207,24 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
         if (!event.repeat) advance()
       }
     }
+    const releaseCtrl = () => {
+      // 押している間にページが進んでいても、止めたページの全文を残す。
+      if (ctrlHeld) setShown(fullLength)
+      setCtrlHeld(false)
+    }
     const onKeyUp = (event: KeyboardEvent) => {
       event.stopPropagation()
-      if (event.key === 'Control') setCtrlHeld(false)
+      if (event.key === 'Control') releaseCtrl()
     }
-    const onBlur = () => setCtrlHeld(false)
     window.addEventListener('keydown', onKeyDown, true)
     window.addEventListener('keyup', onKeyUp, true)
-    window.addEventListener('blur', onBlur)
+    window.addEventListener('blur', releaseCtrl)
     return () => {
       window.removeEventListener('keydown', onKeyDown, true)
       window.removeEventListener('keyup', onKeyUp, true)
-      window.removeEventListener('blur', onBlur)
+      window.removeEventListener('blur', releaseCtrl)
     }
-  }, [advance, logOpen, confirmingSkip, fullLength])
+  }, [advance, logOpen, confirmingSkip, fullLength, ctrlHeld])
 
   if (!line) return null
   const textClass = `dlg__text${line.shout ? ' dlg__text--shout' : ''}`

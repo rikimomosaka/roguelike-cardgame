@@ -223,7 +223,7 @@ export function BattleLogModal({ accountId, participantId, actorInstanceId, turn
       </button>
     }>
       <p className="finisher-record__note">
-        {subject && `${subject}　·　`}
+        {subject && `${subject}\u3000·\u3000`}
         {unavailable ? '全ターンの記録を取得できません。現在のターンのカードのみ表示します。'
           : log ? 'カード、ポーション、戦技、奥義を使用順に表示します。' : '記録を読み込み中…'}
         {failed && <button type="button" onClick={() => { setFailed(false); retry(n => n + 1) }}>RETRY</button>}
@@ -263,7 +263,7 @@ export function ReplayPlanModal({ record, afterimage, onClose, onBack, plannedIn
         <p className="finisher-record__note">
           {record?.savedByFinisher && '終撃で保存　·　'}
           {stacks > 0
-            ? `残光${stacks}　攻撃終了時に、${cards.length}枚を番号順に${stacks}回ずつ再実行します。`
+            ? `残光${stacks}\u3000攻撃終了時に、${cards.length}枚を番号順に${stacks}回ずつ再実行します。`
             : '残光を得ると、攻撃終了時に番号順に再実行します。'}
         </p>
       ) : <p className="finisher-record__empty">保存されたアクションはありません。</p>}

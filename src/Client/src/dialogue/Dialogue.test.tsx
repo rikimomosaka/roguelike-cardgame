@@ -96,6 +96,19 @@ describe('会話ウインドウ', () => {
     expect(result()).toEqual({ status: 'done' })
   })
 
+  it.each(['keyup', 'blur'])('Ctrl で次の行まで早送りした後、%s で止めても全文が残る', stop => {
+    setup()
+    startScene(DUO)
+    fireEvent.keyDown(window, { key: 'Control' })
+    act(() => { vi.advanceTimersByTime(DIALOGUE_FAST_HOLD_MS) })
+    expect(text()).toBe('かき')
+    if (stop === 'keyup') fireEvent.keyUp(window, { key: 'Control' })
+    else fireEvent.blur(window)
+    expect(text()).toBe('かき')
+    act(() => { vi.advanceTimersByTime(DIALOGUE_FAST_HOLD_MS) })
+    expect(text()).toBe('かき')
+  })
+
   it('SKIP はシーンを終える。確認の文があれば確認してから終える', async () => {
     setup()
     const first = startScene(DUO)

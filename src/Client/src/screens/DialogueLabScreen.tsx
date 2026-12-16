@@ -63,7 +63,7 @@ export function DialogueLabScreen({ onBack }: { onBack: () => void }) {
     { label: '表情（24種）', scene: () => ({
       ...EXPRESSIONS,
       lines: Object.entries(TSUKASA_EXPRESSIONS).map(([expression, label], i) => ({
-        side: 'center' as const, expression, text: `${i + 1} / 24　${label}`,
+        side: 'center' as const, expression, text: `${i + 1} / 24\u3000${label}`,
       })),
     }) },
   ]

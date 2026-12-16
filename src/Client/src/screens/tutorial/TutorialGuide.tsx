@@ -12,7 +12,8 @@ import { useRelicCatalog } from '../../hooks/useRelicCatalog'
 import { useSummonCardCatalog } from '../../hooks/useSummonCardCatalog'
 import { ActStartRelicScreen } from '../ActStartRelicScreen'
 import { CharacterPickScreen } from '../CharacterPickScreen'
-import { MapBoard, useMapViewport } from '../MapScreen'
+import { MapBoard } from '../MapScreen'
+import { useMapViewport } from '../useMapViewport'
 import { RewardPopup } from '../RewardPopup'
 
 type Props = {
