@@ -11,7 +11,7 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 
 /// <summary>
 /// CPU の探索の広げ方（2026-12-13〜。docs/current-cpu-card-play-policy.md）:
-/// 攻撃の対象は「予約済みの攻撃を解決した後の残り HP」で選ぶこと・対象の候補は少しずつ増やすこと・
+/// 攻撃の対象は 1 ターンに 1 体で、予約済みの分と合わせた結果で選ぶこと・対象の候補は少しずつ増やすこと・
 /// 貪欲法の続きを読んで深い手順を落とさないこと・どれだけ読んだかを数えて報告できること。
 /// </summary>
 public class CpuTurnSearchTargetAndRolloutTests
@@ -30,9 +30,10 @@ public class CpuTurnSearchTargetAndRolloutTests
     // ------------------------------------------------------------------
 
     [Fact]
-    public void Spreads_its_attacks_instead_of_hitting_an_enemy_that_is_already_finished()
+    public void Puts_all_its_attacks_on_the_enemy_that_wastes_the_least()
     {
-        // 敵 A（HP 6）と敵 B（HP 12）。6 ダメージが 3 枚: A に 1 枚、B に 2 枚で両方倒せる（アタックはターンの終わりにまとめて解決する）。
+        // 敵 A（HP 6）と敵 B（HP 12）。6 ダメージが 3 枚。単体アタックは 1 ターンに 1 体へまとめて当たる（手動と同じ。2026-12-16〜）ので、
+        // 両方は倒せない。前は A に 1 枚・B に 2 枚と分けて、両方倒していた（手動ではできない動き）。
         var catalog = Catalog(new[] { Strike });
         var state = NewBattle(
             catalog,
@@ -42,10 +43,41 @@ public class CpuTurnSearchTargetAndRolloutTests
         var search = Plan(state, catalog);
         var greedy = PlanGreedy(state, catalog);
 
-        // 貪欲法は「このカード 1 枚で倒せる敵」を毎回選ぶので、3 枚とも A へ（2 枚は空振り）。
+        // 貪欲法は「最初の 1 枚で倒せる敵」に決めて、3 枚とも A へ（2 枚は空振り）。
         Assert.Equal(new int?[] { 0, 0, 0 }, Targets(greedy));
-        // 探索は、予約済みの攻撃で倒れる敵にはもう撃たない。
-        Assert.Equal(new int?[] { 0, 1, 1 }, Targets(search).OrderBy(index => index).ToArray());
+        // 探索は、2 枚でちょうど倒せる B へ。余る 3 枚目は使わない。
+        Assert.Equal(new int?[] { 1, 1 }, Targets(search));
+    }
+
+    [Theory]
+    [InlineData(24, 1)]
+    [InlineData(0, 0)]
+    public void The_target_polish_moves_the_whole_plan_when_the_search_is_cut_short(int targetVariants, int expectedTarget)
+    {
+        // 違うアタック 8 枚（合計 52）・敵 A（HP 50・何もしない）・敵 B（HP 52・10 ダメージを予告）。どちらも 8 枚全部で倒せる。
+        // 上限 40 ノードでは、対象の 2 番目の候補まで読めない。最初の 1 枚の時点では残りの少ない A が良く見えるが、
+        // B を倒せば攻撃が来ない。仕上げは、計画ごと B へ移して確かめる。
+        var cards = Enumerable.Range(0, 8)
+            .Select(index => Card($"t_card_{index}", 1, CardType.Attack, Hit(3 + index)))
+            .ToArray();
+        var catalog = Catalog(cards, new[] { EnemyHit10 });
+        var state = NewBattle(
+            catalog,
+            hand: cards.Select(card => card.Id).ToArray(),
+            energy: 8,
+            enemies: new[] { new EnemySpec(50), new EnemySpec(52, "e_hit10") });
+        var limits = CpuSearchLimits.Default with
+        {
+            MaxNodesPerPlan = 40, MaxMillisecondsPerCall = 0, ThrowOnSearchError = true,
+            MaxTargetVariants = targetVariants,
+        };
+
+        var plan = PlanOnce(state, catalog, limits);
+
+        Assert.True(plan.Truncated);
+        Assert.Equal(targetVariants > 0, plan.TargetsReassigned);
+        Assert.InRange(plan.NodesUsed, 1, limits.MaxNodesPerPlan);
+        Assert.Equal(new int?[] { expectedTarget }, plan.Steps.Select(step => step.TargetEnemyIndex).Distinct());
     }
 
     [Fact]

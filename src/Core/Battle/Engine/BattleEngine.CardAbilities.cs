@@ -302,7 +302,8 @@ public static partial class BattleEngine
         IRng rng,
         DataCatalog catalog)
     {
-        var s = state;
+        // カード 1 枚の対象は、始める時に 1 回だけ決める（アタックも弱体も同じ 1 体。選択待ちの後の続きでは決め直さない）。
+        var s = startIndex == 0 ? CardTargetRules.BeginAllyCard(state) : state;
         var events = new List<BattleEvent>();
         catalog.TryGetCard(snapshot.CardDefinitionId, out var snapshotDefinition);
         var snapshotPoolClass = snapshot.EffectivePoolClass(snapshotDefinition);

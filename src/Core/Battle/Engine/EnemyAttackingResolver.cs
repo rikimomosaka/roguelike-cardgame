@@ -391,9 +391,12 @@ internal static class EnemyAttackingResolver
                     // buff / debuff / heal / draw / discard / etc. は EffectApplier に委譲。
                     // EffectApplier.ResolveTargets は caster 視点で side を解釈するので、
                     // 敵 move の "side: enemy" は state.Allies に正しく着弾する。
+                    // 単体の弱体などは、この行動のアタックと同じ味方に付ける（プレイヤーが選んでいる味方ではない）。
+                    int? playerAllySelection = state.TargetAllyIndex;
                     var (afterApply, applyEvents) = EffectApplier.Apply(
-                        state, currentEnemyState, eff, rng, catalog, source);
-                    state = afterApply;
+                        CardTargetRules.AimEnemyAction(state, singleTargetId),
+                        currentEnemyState, eff, rng, catalog, source);
+                    state = afterApply with { TargetAllyIndex = playerAllySelection };
                     foreach (var ev in applyEvents)
                         events.Add(ev with
                         {

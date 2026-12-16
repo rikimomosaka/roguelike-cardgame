@@ -30,6 +30,8 @@ internal static class EnemyOpeningActions
         var result = ApplyEnemies(state, events, ref order, rng, catalog);
         if (result.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
             return result;
+        // 敵の登場時行動の間に（反射などで）選んでいる敵が倒れていたら、味方のカードの対象を先に決め直す。
+        result = TargetingAutoSwitch.Apply(result);
         result = ApplyAllies(result, events, ref order, rng, catalog);
         return TargetingAutoSwitch.Apply(result);
     }

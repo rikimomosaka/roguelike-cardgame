@@ -94,7 +94,8 @@ public static class CharacterTraitRuntime
         if (caster is null)
             return (state, Array.Empty<BattleEvent>());
 
-        var next = state with
+        // 選んでいる敵がもう倒れていれば、この特性の対象（アタックも弱体も同じ 1 体）を決め直す。
+        var next = CardTargetRules.BeginAllyCard(state) with
         {
             CharacterTraitUsesThisTurn =
                 state.CharacterTraitUsesThisTurn.SetItem(usageKey, useCount + 1),

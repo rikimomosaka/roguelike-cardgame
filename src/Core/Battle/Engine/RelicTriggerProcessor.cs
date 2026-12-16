@@ -234,7 +234,8 @@ internal static class RelicTriggerProcessor
 
                 int? oldEnemyTarget = current.TargetEnemyIndex;
                 int? oldAllyTarget = current.TargetAllyIndex;
-                int enemyIndex = FindIndex(current.Enemies, targetInstanceId);
+                int enemyIndex = CardTargetRules.OnHitEnemyIndex(
+                    current, FindIndex(current.Enemies, targetInstanceId), definition.Effects);
                 int allyIndex = FindIndex(current.Allies, targetInstanceId);
                 if (enemyIndex >= 0)
                     current = current with { TargetEnemyIndex = enemyIndex };
@@ -284,10 +285,11 @@ internal static class RelicTriggerProcessor
         int orderStart, string? playingCardInstanceId)
     {
         var events = new List<BattleEvent>();
-        var current = state;
+        // 敵を倒した時など、選んでいる敵がもう倒れていれば、対象（アタックも弱体も同じ 1 体）を決め直す。
+        var current = CardTargetRules.BeginAllyCard(state);
         int order = orderStart;
         var caster = FindLivingAlly(current, actorInstanceId);
-        if (caster is null) return (current, events);
+        if (caster is null) return (state, events);
 
         foreach (var relicId in current.OwnedRelicIds.ToArray())
         {

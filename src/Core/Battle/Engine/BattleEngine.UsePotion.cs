@@ -112,9 +112,15 @@ public static partial class BattleEngine
 
         var s = state with
         {
-            TargetEnemyIndex = targetEnemyIndex ?? state.TargetEnemyIndex,
             TargetAllyIndex = targetAllyIndex ?? state.TargetAllyIndex,
         };
+        // カードと同じく、ポーションと一緒に渡された対象も「対象を選び直してから使う」のと同じ。
+        if (targetEnemyIndex is { } selectedEnemy)
+        {
+            s = SelectEnemyTarget(s, selectedEnemy, caster.InstanceId);
+            caster = s.Allies.First(actor =>
+                string.Equals(actor.InstanceId, caster.InstanceId, StringComparison.Ordinal));
+        }
         s = PotionUsageTracker.MarkUsed(s, def.Id, def.UsesPerTurn);
 
         var useSource = new CombatSource(

@@ -497,7 +497,8 @@ internal static class PlayerAttackingResolver
         DataCatalog catalog,
         IRng rng)
     {
-        // Each hit keeps the selection captured when its card was committed.
+        // Every hit carries the actor's selection at READY: changing the target
+        // during the turn moves the hits already queued (SelectEnemyTarget).
         // Targets unavailable before this actor starts may retarget once;
         // deaths during this actor's chain make only that target's later hits fizzle.
         var aliveAtChainStart = SnapshotEnemyAliveIds(state);
@@ -514,8 +515,8 @@ internal static class PlayerAttackingResolver
 
             int targetIndex = FindEnemyIndex(state, targetId);
             // A target that died after this actor chain began stays dead for
-            // the rest of that locked chain. Continue because a later card
-            // may have committed its hits against a different enemy.
+            // the rest of that chain: the remaining hits are wasted and never
+            // move on to another enemy.
             if (targetIndex < 0 || !state.Enemies[targetIndex].IsAlive) continue;
 
             var attacker = FindAlly(state, ally.InstanceId);
@@ -1104,18 +1105,10 @@ internal static class PlayerAttackingResolver
                 state, actorInstanceId, out var participant))
             selectedIndex = participant.TargetEnemyIndex;
 
-        if (selectedIndex is { } index
-            && index >= 0
-            && index < state.Enemies.Length
-            && state.Enemies[index].IsAlive)
-            return state.Enemies[index].InstanceId;
-
-        return retargetIfUnavailable
-            ? state.Enemies
-                .Where(enemy => enemy.IsAlive)
-                .OrderBy(enemy => enemy.SlotIndex)
-                .Select(enemy => enemy.InstanceId)
-                .FirstOrDefault()
+        // 弱体や条件と同じ決まりで選ぶ（カード 1 枚の対象は、いつも同じ 1 体）。
+        int? livingIndex = CardTargetRules.LivingEnemyIndex(state, selectedIndex);
+        return livingIndex is { } index && (retargetIfUnavailable || index == selectedIndex)
+            ? state.Enemies[index].InstanceId
             : null;
     }
 

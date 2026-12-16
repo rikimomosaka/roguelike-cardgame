@@ -73,12 +73,9 @@ internal static class EffectConditionEvaluator
     private static CombatActor? Target(BattleState state, CombatActor caster)
     {
         if (caster.Side == ActorSide.Ally)
-        {
-            if (state.TargetEnemyIndex is int index && index >= 0 && index < state.Enemies.Length
-                && state.Enemies[index].IsAlive)
-                return state.Enemies[index];
-            return state.Enemies.Where(enemy => enemy.IsAlive).OrderBy(enemy => enemy.SlotIndex).FirstOrDefault();
-        }
+            return CardTargetRules.LivingEnemyIndex(state, state.TargetEnemyIndex) is { } index
+                ? state.Enemies[index]
+                : null;
         return state.Allies.Where(ally => ally.IsAlive).OrderBy(ally => ally.SlotIndex).FirstOrDefault();
     }
 }

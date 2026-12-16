@@ -232,6 +232,8 @@ internal static class ContingencyResolutionEngine
         // snapshot on the event: presentation must not try to reconstruct the
         // card after it has moved out of the exhaust pile.
         s = RemoveArmedRecord(s, armed);
+        // 選んでいる敵がもう倒れていれば、このカードの対象（アタックも弱体も同じ 1 体）を決め直す。
+        s = CardTargetRules.BeginAllyCard(s);
         events.Add(new BattleEvent(
             BattleEventKind.ContingencyTriggered,
             Order: order++,

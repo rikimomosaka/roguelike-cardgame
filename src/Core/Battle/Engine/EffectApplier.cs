@@ -999,8 +999,9 @@ internal static class EffectApplier
             causeChain ?? DamageCauseChain.Empty)
         {
             // PlayCard projects the acting participant into the legacy root
-            // fields before effects run. Capture that command-time selection
-            // here so later target changes cannot redirect an earlier card.
+            // fields before effects run, so this is that participant's own
+            // selection. When the participant selects another enemy later in
+            // the turn, BattleEngine.SelectEnemyTarget moves the queued hits.
             TargetInstanceId = effect.Scope == EffectScope.Single
                 ? GetSelectedEnemyInstanceId(state)
                 : null,
@@ -1280,6 +1281,8 @@ internal static class EffectApplier
                     throw new InvalidOperationException(
                         $"effect '{effect.Action}' Scope=Single requires non-null Side");
                 {
+                    // 効果ごとには選び直さない。対象はカードの実行を始める時に 1 回だけ決めてある
+                    // （CardTargetRules。アタックの対象もここと同じ番号から決まる）。
                     bool poolIsAllies = SideResolvesToAllies(caster, effect.Side.Value);
                     if (poolIsAllies)
                         return state.TargetAllyIndex is { } ai && ai < state.Allies.Length

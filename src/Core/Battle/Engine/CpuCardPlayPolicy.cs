@@ -297,8 +297,15 @@ public static class CpuCardPlayPolicy
                 && effect.Scope == EffectScope.Single)
             .ToArray();
 
-        if (singleAttacks.Length == 0)
-            return FirstLivingIndex(state.Enemies);
+        // 対象を選び直すと、予約済みの単体アタックも付いていく（手動と同じ）。敵を選ばないカード・もう単体アタックを
+        // 予約してあるターンは、今の対象のまま動かさない。
+        if (singleAttacks.Length == 0 || !actor.AttackSingle.Hits.IsEmpty)
+        {
+            if (CurrentLivingTarget(state) is { } current)
+                return current;
+            if (singleAttacks.Length == 0)
+                return FirstLivingIndex(state.Enemies);
+        }
 
         return state.Enemies
             .Select((enemy, index) => new
@@ -316,43 +323,15 @@ public static class CpuCardPlayPolicy
             .FirstOrDefault();
     }
 
-    /// <summary>
-    /// 敵 1 体を狙うカードの対象の候補（生きている敵の番号）を、貪欲法が選ぶ順に並べる（2026-12-13〜。探索が候補を広げる順に使う）。
-    /// 単体アタックがあれば「倒せる → HP が少ない → 前の枠」、無ければ番号の順。先頭は <see cref="SelectEnemyTargetIndex"/> と同じ。
-    /// </summary>
-    internal static List<int> EnemyTargetsByPreference(
-        BattleState state,
-        CombatActor actor,
-        CardDefinition definition,
-        bool upgraded)
-    {
-        var effects = upgraded && definition.UpgradedEffects is not null
-            ? definition.UpgradedEffects
-            : definition.Effects;
-        var singleAttacks = effects
-            .Where(effect => effect.Action == "attack"
-                && effect.Scope == EffectScope.Single)
-            .ToArray();
-        var living = state.Enemies
-            .Select((enemy, index) => (Enemy: enemy, Index: index))
-            .Where(candidate => candidate.Enemy.IsAlive);
-        if (singleAttacks.Length == 0)
-            return living.Select(candidate => candidate.Index).ToList();
-
-        return living
-            .Select(candidate => new
-            {
-                candidate.Enemy,
-                candidate.Index,
-                Defeated = WouldDefeat(actor, candidate.Enemy, singleAttacks),
-            })
-            .OrderByDescending(candidate => candidate.Defeated)
-            .ThenBy(candidate => candidate.Enemy.CurrentHp)
-            .ThenBy(candidate => candidate.Enemy.SlotIndex)
-            .ThenBy(candidate => candidate.Index)
-            .Select(candidate => candidate.Index)
-            .ToList();
-    }
+    /// <summary>その参加者が今選んでいる敵の番号（生きている時だけ）。</summary>
+    /// <param name="projected">その参加者を root へ投影した state。</param>
+    internal static int? CurrentLivingTarget(BattleState projected) =>
+        projected.TargetEnemyIndex is { } index
+        && index >= 0
+        && index < projected.Enemies.Length
+        && projected.Enemies[index].IsAlive
+            ? index
+            : null;
 
     internal static bool WouldDefeat(
         CombatActor actor,

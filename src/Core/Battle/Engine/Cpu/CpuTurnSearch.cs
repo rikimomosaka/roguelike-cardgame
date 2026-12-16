@@ -307,6 +307,56 @@ internal sealed class CpuTurnSearch
 
         /// <summary>攻撃対象の仕上げで作った。</summary>
         public bool FromPolish;
+
+        /// <summary>
+        /// この計画の中で、もう単体アタックの対象を決めた（続きの単体アタックは、同じ相手へ重ねるだけ）。
+        /// 対象を変えると予約済みの分も付いてくるので、途中で変える手順は「最初からその相手を狙う」手順と同じ結果になる。
+        /// 間に別の相手を選ぶ弱体などを挟んだ後は、選び直せるように外す。
+        /// </summary>
+        public bool AttackTargetChosen;
+    }
+
+    /// <summary>そのカードが、敵 1 体を選ぶか。選ぶなら、単体アタックがあるか。</summary>
+    private enum EnemySelection
+    {
+        None,
+        EffectOnly,
+        Attack,
+    }
+
+    private static IReadOnlyList<CardEffect> EffectsOf(CardDefinition definition, bool upgraded) =>
+        upgraded && definition.UpgradedEffects is not null ? definition.UpgradedEffects : definition.Effects;
+
+    private static EnemySelection SelectionOf(IReadOnlyList<CardEffect> effects)
+    {
+        var selection = EnemySelection.None;
+        foreach (var effect in effects)
+        {
+            if (effect.Scope != EffectScope.Single) continue;
+            if (effect.Action == "attack") return EnemySelection.Attack;
+            if (effect.Side == EffectSide.Enemy) selection = EnemySelection.EffectOnly;
+        }
+        return selection;
+    }
+
+    private EnemySelection SelectionOf(BattleState before, string cardDefinitionId, string cardInstanceId)
+    {
+        if (!_catalog.TryGetCard(cardDefinitionId, out var definition)) return EnemySelection.None;
+        var participant = _context.FindParticipant(before);
+        var card = participant is null ? null : FindCard(participant, cardInstanceId);
+        return SelectionOf(EffectsOf(definition, card is { IsUpgraded: true }));
+    }
+
+    /// <summary>この手を使った後に、単体アタックの対象が決まっているか（<see cref="Node.AttackTargetChosen"/>）。</summary>
+    private bool AttackTargetChosenAfter(Node before, CandidateAction action)
+    {
+        if (_isEnemy || action.Kind != CpuPlannedStepKind.Card) return before.AttackTargetChosen;
+        return SelectionOf(before.State, action.CardDefinitionId, action.CardInstanceId) switch
+        {
+            EnemySelection.Attack => true,
+            EnemySelection.EffectOnly => false,
+            _ => before.AttackTargetChosen,
+        };
     }
 
     private readonly record struct CandidateAction(
@@ -820,6 +870,7 @@ internal sealed class CpuTurnSearch
             Bonus = bonus,
             Step = step,
             FromPolish = _polishing,
+            AttackTargetChosen = AttackTargetChosenAfter(parent, action),
         };
         _seen[key] = child;
 
@@ -870,7 +921,8 @@ internal sealed class CpuTurnSearch
     /// 使えるカードが無くなったら奥義 → 戦技を使い、また使えるカードを続ける）で使えなくなるまで使った時の点。
     /// 途中の状態は先読みせず、「カードだけ使い切った所」と「最後」の 2 回だけ先読みして、高い方を取る（ノード 1〜2 個分の計算で済む）。
     /// コンボをつなげて最後にフィニッシュ・奥義で大きく取る、といった「途中の点は低いが最後に伸びる」枝を、候補から落とさないために使う。
-    /// 対象は、今までの予約分と、この続きの中で使ったアタックの見積もりを引いた残り HP で選ぶ。
+    /// 攻撃の対象は、最初の単体アタックで決めた 1 体のまま（<see cref="Node.AttackTargetChosen"/>）。
+    /// 弱体などの対象は、今までの予約分と、この続きの中で使ったアタックの見積もりを引いた残り HP で選ぶ。
     /// 戦技・奥義を先に使う順番は、木の方の枝（戦技・奥義を使った後のノードからの続き）が受け持つ。
     /// </summary>
     private double Dive(Node start)
@@ -880,6 +932,7 @@ internal sealed class CpuTurnSearch
             State = start.State,
             Unknown = start.Unknown,
             PreviewedOpponents = start.PreviewedOpponents,
+            AttackTargetChosen = start.AttackTargetChosen,
         };
         double bonus = start.Bonus;
         var rng = new CpuSearchRng(CpuSearchRng.Mix(_seed, CpuSearchRng.Mix(start.Fingerprint, 0xD17EUL)));
@@ -922,6 +975,7 @@ internal sealed class CpuTurnSearch
                 State = next,
                 Unknown = unknown,
                 PreviewedOpponents = AfterDiveAttack(probe, action),
+                AttackTargetChosen = AttackTargetChosenAfter(probe, action),
             };
         }
         // 何も使えない: ここで終えるのと同じ（先読みし直さない）。
@@ -1126,15 +1180,16 @@ internal sealed class CpuTurnSearch
     /// <summary>入れ替えて良くなった時に、その計画からもう一度入れ替えを試す回数の上限。</summary>
     private const int MaxPolishRounds = 3;
 
-    /// <summary>対象の入れ替え 1 通り。Second が −1 なら、First 番目の手の対象を変えるだけ。</summary>
-    private readonly record struct TargetVariant(int First, string FirstTargetId, int Second, string SecondTargetId);
+    /// <summary>対象の入れ替え 1 通り。Step が −1 なら、相手 1 体を狙う手を全部 TargetId へ移す。0 以上なら、その番号の手だけ。</summary>
+    private readonly record struct TargetVariant(int Step, string TargetId);
 
     /// <summary>
-    /// 攻撃対象の仕上げ: 探索が上限に当たって途中までしか読めなかった時に、今いちばん良い計画の「相手 1 体を狙う手」の対象を
-    /// 入れ替えた計画を確かめる（1 手だけ別の相手へ移す・2 手の対象を交換する）。良くなった計画は、ほかの候補と同じに扱う。
-    /// 幅を広げる 2 回目（対象の 2 番目の候補を読む回）まで届かなかった探索は、カードごとに「その時点で一番良さそうな相手」
-    /// しか見ていないので、同じ相手へ攻撃を重ねて余らせる・あと少しで倒せる相手を残す、という取りこぼしが出る。それを拾う。
-    /// 読み切れた探索は、対象の組み合わせも全部見ているので、何もしない。
+    /// 攻撃対象の仕上げ: 探索が上限に当たって途中までしか読めなかった時に、今いちばん良い計画の攻撃対象を別の相手にした計画を確かめる。
+    /// 単体アタックは 1 ターンに 1 体へまとめて当たる（途中で対象を変えても、予約済みの分が付いてくる）ので、手ごとには分けず、
+    /// 計画ごと別の相手へ移す。良くなった計画は、ほかの候補と同じに扱う。
+    /// 幅を広げる 2 回目（対象の 2 番目の候補を読む回）まで届かなかった探索は、最初のアタックを使う時点で一番良さそうな相手しか
+    /// 見ていないので、このターンの攻撃を全部足せば倒せる相手を見落とすことがある。それを拾う。
+    /// 読み切れた探索は、どの相手を狙う計画も見ているので、何もしない。
     /// </summary>
     private void PolishTargets(Node root, bool rootPending)
     {
@@ -1178,14 +1233,16 @@ internal sealed class CpuTurnSearch
 
     /// <summary>
     /// 入れ替えの候補を、効きそうな順に並べる（相手の残り HP は、この計画を最後まで解決した後の値）:
-    ///   1. 計画の終わりに倒れている相手を狙った手を、まだ残る相手へ移す（余らせた分を回す。残り HP の少ない相手から）
-    ///   2. 2 手の対象を交換する（大きい攻撃を HP の多い相手へ）
-    ///   3. 残る相手を狙った手を、別の残る相手へ移す（攻撃を 1 体へ集めて倒し切る）
+    ///   1. 相手 1 体を狙う手を全部、まだ残る別の相手へ移す（残り HP の少ない相手から）
+    ///   2. 同じく全部、この計画で倒れる別の相手へ移す（今の HP の多い相手から）。残光の再実行や、後から攻撃する味方は、
+    ///      始める時に対象がいなければ別の相手へ当たる。どの相手から狙うかで、その分が届く相手が変わる
+    ///   3. 弱体など、アタック以外で相手 1 体を選ぶ手だけを、まだ残る別の相手へ移す
     /// </summary>
     private List<TargetVariant> TargetVariants(List<Node> path)
     {
         var best = path[^1];
-        var targeted = new List<(int Step, string TargetId, bool TargetFalls)>();
+        var variants = new List<TargetVariant>();
+        var targeted = new List<(int Step, string TargetId, bool Attacks)>();
         for (int i = 0; i + 1 < path.Count; i++)
         {
             var step = path[i + 1].Step!;
@@ -1193,15 +1250,16 @@ internal sealed class CpuTurnSearch
             if (step.Kind != CpuPlannedStepKind.Card
                 || step.TargetEnemyIndex is not { } index
                 || index < 0
-                || index >= enemies.Length
-                || !SelectsEnemy(path[i], step))
+                || index >= enemies.Length)
                 continue;
-            targeted.Add((i, enemies[index].InstanceId, HpAfterQueuedAttacks(best, enemies[index]) <= 0));
+            var selection = SelectionOf(path[i].State, step.CardDefinitionId, step.CardInstanceId);
+            if (selection != EnemySelection.None)
+                targeted.Add((i, enemies[index].InstanceId, selection == EnemySelection.Attack));
         }
-        var ranked = new List<(int Group, int Rank, int Step, TargetVariant Variant)>();
-        if (targeted.Count == 0) return new List<TargetVariant>();
+        if (targeted.Count == 0) return variants;
 
         var remaining = new List<(string Id, int HpLeft, int Index)>();
+        var falling = new List<(string Id, int Hp, int Index)>();
         var rootEnemies = path[0].State.Enemies;
         for (int index = 0; index < rootEnemies.Length; index++)
         {
@@ -1209,58 +1267,42 @@ internal sealed class CpuTurnSearch
             int hpLeft = HpAfterQueuedAttacks(best, rootEnemies[index]);
             if (hpLeft > 0)
                 remaining.Add((rootEnemies[index].InstanceId, hpLeft, index));
+            else
+                falling.Add((rootEnemies[index].InstanceId, rootEnemies[index].CurrentHp, index));
         }
+        falling.Sort((left, right) =>
+        {
+            int order = right.Hp.CompareTo(left.Hp);
+            return order != 0 ? order : left.Index.CompareTo(right.Index);
+        });
         remaining.Sort((left, right) =>
         {
             int order = left.HpLeft.CompareTo(right.HpLeft);
             return order != 0 ? order : left.Index.CompareTo(right.Index);
         });
 
-        foreach (var (step, targetId, targetFalls) in targeted)
+        foreach (var enemy in remaining)
         {
-            for (int rank = 0; rank < remaining.Count; rank++)
+            if (targeted.Any(entry => entry.TargetId != enemy.Id))
+                variants.Add(new TargetVariant(-1, enemy.Id));
+        }
+        foreach (var enemy in falling)
+        {
+            if (targeted.Any(entry => entry.TargetId != enemy.Id))
+                variants.Add(new TargetVariant(-1, enemy.Id));
+        }
+        // 相手を狙う手が 1 つだけなら、上の「全部移す」と同じ。
+        if (targeted.Count == 1) return variants;
+        foreach (var (step, targetId, attacks) in targeted)
+        {
+            if (attacks) continue;
+            foreach (var enemy in remaining)
             {
-                if (remaining[rank].Id == targetId) continue;
-                ranked.Add((
-                    targetFalls ? 0 : 2, rank, step,
-                    new TargetVariant(step, remaining[rank].Id, -1, string.Empty)));
+                if (enemy.Id != targetId)
+                    variants.Add(new TargetVariant(step, enemy.Id));
             }
         }
-        for (int a = 0; a < targeted.Count; a++)
-        {
-            for (int b = a + 1; b < targeted.Count; b++)
-            {
-                if (targeted[a].TargetId == targeted[b].TargetId) continue;
-                ranked.Add((
-                    1, 0, targeted[a].Step,
-                    new TargetVariant(targeted[a].Step, targeted[b].TargetId, targeted[b].Step, targeted[a].TargetId)));
-            }
-        }
-        return ranked
-            .Select((entry, order) => (entry, order))
-            .OrderBy(item => item.entry.Group)
-            .ThenBy(item => item.entry.Rank)
-            .ThenBy(item => item.entry.Step)
-            .ThenBy(item => item.order)
-            .Select(item => item.entry.Variant)
-            .ToList();
-    }
-
-    /// <summary>その手のカードが、相手 1 体を選ぶ効果を持っているか。</summary>
-    private bool SelectsEnemy(Node before, CpuPlannedStep step)
-    {
-        if (!_catalog.TryGetCard(step.CardDefinitionId, out var definition)) return false;
-        var participant = _context.FindParticipant(before.State);
-        var card = participant is null ? null : FindCard(participant, step.CardInstanceId);
-        var effects = card is { IsUpgraded: true } && definition.UpgradedEffects is not null
-            ? definition.UpgradedEffects
-            : definition.Effects;
-        foreach (var effect in effects)
-        {
-            if (effect.Scope == EffectScope.Single && (effect.Action == "attack" || effect.Side == EffectSide.Enemy))
-                return true;
-        }
-        return false;
+        return variants;
     }
 
     /// <summary>
@@ -1270,16 +1312,19 @@ internal sealed class CpuTurnSearch
     /// <returns>手順の終わりのノード。途中の手が使えなくなったら null。</returns>
     private Node? FollowVariant(List<Node> path, TargetVariant variant)
     {
-        var node = path[variant.First];
-        for (int i = variant.First; i + 1 < path.Count; i++)
+        int first = Math.Max(0, variant.Step);
+        var node = path[first];
+        for (int i = first; i + 1 < path.Count; i++)
         {
             var step = path[i + 1].Step!;
             int? target = step.TargetEnemyIndex;
-            string? wanted = i == variant.First ? variant.FirstTargetId
-                : i == variant.Second ? variant.SecondTargetId
-                : null;
-            if (wanted is not null)
+            bool moves = variant.Step >= 0
+                ? i == variant.Step
+                : step.Kind == CpuPlannedStepKind.Card
+                    && SelectionOf(path[i].State, step.CardDefinitionId, step.CardInstanceId) != EnemySelection.None;
+            if (moves)
             {
+                string wanted = variant.TargetId;
                 target = null;
                 var enemies = node.State.Enemies;
                 for (int index = 0; index < enemies.Length; index++)
@@ -1817,30 +1862,34 @@ internal sealed class CpuTurnSearch
         if (!_cardsAllowed) return result;
         foreach (var candidate in PlayableCards(node, projected, actor))
         {
-            var effects = candidate.Card.IsUpgraded && candidate.Definition.UpgradedEffects is not null
-                ? candidate.Definition.UpgradedEffects
-                : candidate.Definition.Effects;
-            bool selectsEnemy = false;
+            var effects = EffectsOf(candidate.Definition, candidate.Card.IsUpgraded);
+            var selection = SelectionOf(effects);
             bool selectsAlly = false;
             foreach (var effect in effects)
             {
-                if (effect.Scope != EffectScope.Single) continue;
-                if (effect.Action == "attack" || effect.Side == EffectSide.Enemy) selectsEnemy = true;
-                else if (effect.Side == EffectSide.Ally) selectsAlly = true;
+                if (effect.Scope == EffectScope.Single && effect.Action != "attack" && effect.Side == EffectSide.Ally)
+                    selectsAlly = true;
             }
 
             List<int?> enemyTargets;
-            if (selectsEnemy)
+            if (selection != EnemySelection.None)
             {
-                var all = DistinctEnemyTargets(node, projected, actor, candidate, effects);
+                // 単体アタックの対象は、この計画の最初の 1 枚で決める。続きのアタックで別の敵を選んでも、予約済みの分ごと
+                // 動くだけで「最初からその敵を狙う」計画と同じになるので、枝を増やさない。
+                var all = selection == EnemySelection.Attack
+                    && node.AttackTargetChosen
+                    && CpuCardPlayPolicy.CurrentLivingTarget(projected) is { } chosen
+                        ? new List<int?> { chosen }
+                        : DistinctEnemyTargets(node, projected, actor, effects);
                 if (all.Count > toTarget) moreTargets = true;
                 if (fromTarget >= all.Count) continue;
                 enemyTargets = all.GetRange(fromTarget, Math.Min(toTarget, all.Count) - fromTarget);
             }
             else
             {
+                // 敵を選ばないカードは対象を渡さない（渡すと、予約済みの単体アタックがその敵へ動く）。
                 if (fromTarget > 0) continue;
-                enemyTargets = new List<int?> { FirstLivingIndex(projected.Enemies) };
+                enemyTargets = new List<int?> { null };
             }
             var allyTargets = selectsAlly
                 ? AllyTargets(projected, actorIndex)
@@ -1869,14 +1918,15 @@ internal sealed class CpuTurnSearch
 
     /// <summary>
     /// 単体を狙うカードの対象の候補（生きている敵）を、良さそうな順に並べる。見分けの付かない敵（同じ種類・同じ HP・同じ状態）は
-    /// 1 体だけ候補にする。順番は「今までに予約した攻撃を解決した後（このノードの先読みの結果）の残り HP」で決める:
-    ///   アタック: このカードで倒し切れる相手（残り HP の少ない順）→ まだ残る相手（残り HP の少ない順）→ 予約分だけでもう倒れる相手
-    ///   アタック以外（弱体など）: 残る相手（残り HP の多い順 = 長く効く）→ 予約分だけでもう倒れる相手
-    /// 予約した攻撃は今の HP には入っていないので、今の HP だけで選ぶと同じ相手へ攻撃を重ねて無駄にしやすい。
+    /// 1 体だけ候補にする。対象を選び直すと、自分の予約済みの単体アタックも付いてくる（手動と同じ）ので、順番は
+    /// 「その相手を選んだら、予約済みの分とこのカードを合わせてどうなるか」で決める（ほかの攻撃は、このノードの先読みの結果に入っている）:
+    ///   アタック: 合わせて倒し切れる相手（削れる HP の多い順 = 無駄が少ない）→ まだ残る相手（残り HP の少ない順）
+    ///     → ほかの攻撃だけでもう倒れる相手
+    ///   アタック以外（弱体など）: 予約済みの単体アタックがあれば今の対象（動かさない）→ 残る相手（残り HP の多い順 = 長く効く）
+    ///     → もう倒れる相手
     /// </summary>
-    private List<int?> DistinctEnemyTargets(
-        Node node, BattleState projected, CombatActor actor, CardCandidate candidate,
-        IReadOnlyList<CardEffect> effects)
+    private static List<int?> DistinctEnemyTargets(
+        Node node, BattleState projected, CombatActor actor, IReadOnlyList<CardEffect> effects)
     {
         var singleAttacks = new List<CardEffect>();
         foreach (var effect in effects)
@@ -1885,24 +1935,55 @@ internal sealed class CpuTurnSearch
                 singleAttacks.Add(effect);
         }
         bool attacks = singleAttacks.Count > 0;
-        var living = new List<(int Index, int Group, int HpLeft, int Slot)>();
+        bool hasQueued = !actor.AttackSingle.Hits.IsEmpty;
+        int? current = hasQueued ? CpuCardPlayPolicy.CurrentLivingTarget(projected) : null;
+        var queuedAndThis = singleAttacks;
+        if (attacks && hasQueued)
+        {
+            queuedAndThis = actor.AttackSingle.HitAmounts
+                .Select(amount => new CardEffect("attack", EffectScope.Single, EffectSide.Enemy, amount))
+                .Concat(singleAttacks)
+                .ToList();
+        }
+
+        // Order は小さいほど先。
+        var living = new List<(int Index, int Group, int Order, int Slot)>();
         for (int index = 0; index < projected.Enemies.Length; index++)
         {
             var enemy = projected.Enemies[index];
             if (!enemy.IsAlive) continue;
+            bool isCurrent = index == current;
             int hpLeft = HpAfterQueuedAttacks(node, enemy);
-            int group = hpLeft <= 0
-                ? 2
-                : attacks && CpuCardPlayPolicy.WouldDefeat(actor, enemy with { CurrentHp = hpLeft }, singleAttacks)
-                    ? 0
-                    : 1;
-            living.Add((index, group, hpLeft, enemy.SlotIndex));
+            if (!attacks)
+            {
+                living.Add((index, isCurrent ? 0 : hpLeft > 0 ? 1 : 2, -hpLeft, enemy.SlotIndex));
+                continue;
+            }
+            if (hpLeft <= 0)
+            {
+                // 今の対象なら、自分の予約分で倒れる相手（このまま狙えば倒せる）。それ以外は、狙わなくても倒れる相手。
+                living.Add((index, isCurrent ? 0 : 2, isCurrent ? -enemy.CurrentHp : 0, enemy.SlotIndex));
+                continue;
+            }
+            var after = CpuCardPlayPolicy.AfterSingleAttacks(
+                actor,
+                // 今の対象のブロックは、予約分がもう削っている前提で数えない。
+                isCurrent
+                    ? enemy with { CurrentHp = hpLeft, Block = BlockPool.Empty }
+                    : enemy with { CurrentHp = hpLeft },
+                isCurrent ? singleAttacks : queuedAndThis);
+            living.Add(after.IsAlive
+                ? (index, 1, after.CurrentHp, enemy.SlotIndex)
+                : (index, 0, isCurrent ? -enemy.CurrentHp : -hpLeft, enemy.SlotIndex));
         }
         living.Sort((left, right) =>
         {
             int result = left.Group.CompareTo(right.Group);
             if (result != 0) return result;
-            result = attacks ? left.HpLeft.CompareTo(right.HpLeft) : right.HpLeft.CompareTo(left.HpLeft);
+            result = left.Order.CompareTo(right.Order);
+            if (result != 0) return result;
+            // 同じなら、今の対象のまま動かさない。
+            result = (right.Index == current).CompareTo(left.Index == current);
             if (result != 0) return result;
             result = left.Slot.CompareTo(right.Slot);
             return result != 0 ? result : left.Index.CompareTo(right.Index);

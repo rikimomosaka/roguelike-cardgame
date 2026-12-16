@@ -68,11 +68,25 @@ public static partial class BattleEngine
         if (side == ActorSide.Ally)
             return state with { TargetAllyIndex = slotIndex };
 
-        // 単体アタックは READY 時点で選んでいる敵に当たる（2026-11-29〜）。このターンに予約済みの
-        // 自分の単体アタックも、新しい対象に付け替える。味方 CPU・召喚の予約はそれぞれの対象のまま。
-        var targeted = state with { TargetEnemyIndex = slotIndex };
-        if (actorInstanceId is null) return targeted;
-        var newTargetId = pool[slotIndex].InstanceId;
+        return SelectEnemyTarget(state, slotIndex, actorInstanceId);
+    }
+
+    /// <summary>
+    /// 敵の対象を選び直す。単体アタックは READY 時点で選んでいる敵に当たる（2026-11-29〜）ので、このターンに予約済みの
+    /// 自分の単体アタックも、新しい対象に付け替える。味方 CPU・召喚の予約はそれぞれの対象のまま。
+    /// 対象を変える入口（対象の切り替え・カードやポーションと一緒に渡された対象）は、全部ここを通す。
+    /// 通さないと、CPU だけが 1 ターンの攻撃を複数の敵へ分けられてしまう（2026-12-16 に修正）。
+    /// </summary>
+    private static BattleState SelectEnemyTarget(
+        BattleState state, int enemyIndex, string? actorInstanceId)
+    {
+        var targeted = state with { TargetEnemyIndex = enemyIndex };
+        if (actorInstanceId is null
+            || enemyIndex < 0
+            || enemyIndex >= state.Enemies.Length
+            || !state.Enemies[enemyIndex].IsAlive)
+            return targeted;
+        var newTargetId = state.Enemies[enemyIndex].InstanceId;
         int actorIndex = -1;
         for (int i = 0; i < targeted.Allies.Length; i++)
             if (targeted.Allies[i].InstanceId == actorInstanceId) { actorIndex = i; break; }

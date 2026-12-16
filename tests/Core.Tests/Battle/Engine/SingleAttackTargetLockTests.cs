@@ -73,8 +73,9 @@ public class SingleAttackTargetLockTests
     }
 
     [Fact]
-    public void Cards_committed_to_different_targets_keep_their_own_targets()
+    public void Playing_a_card_at_another_enemy_moves_the_attacks_already_queued()
     {
+        // 2026-12-16: カードと一緒に対象を渡した時も、対象の切り替え（上のテスト）と同じ。前は別々の敵に当たっていた。
         var first = BattleFixtures.Goblin(slotIndex: 0);
         var second = BattleFixtures.Goblin(slotIndex: 1);
         var state = State(
@@ -95,7 +96,7 @@ public class SingleAttackTargetLockTests
             Rng(), catalog);
 
         Assert.Equal(
-            new[] { first.InstanceId, second.InstanceId },
+            new[] { second.InstanceId, second.InstanceId },
             afterSecond.Allies[0].AttackSingle.Hits
                 .Select(hit => hit.TargetInstanceId));
 
@@ -103,8 +104,8 @@ public class SingleAttackTargetLockTests
             afterSecond with { Phase = BattlePhase.PlayerAttacking },
             Rng(), catalog);
 
-        Assert.Equal(14, resolved.Enemies[0].CurrentHp);
-        Assert.Equal(14, resolved.Enemies[1].CurrentHp);
+        Assert.Equal(20, resolved.Enemies[0].CurrentHp);
+        Assert.Equal(8, resolved.Enemies[1].CurrentHp);
     }
 
     [Fact]

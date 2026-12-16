@@ -426,19 +426,18 @@ public class CpuTurnSearchGimmickTests
     }
 
     // ------------------------------------------------------------------
-    // 攻撃の対象（倒せる敵を倒し切り、余らせない）
+    // 攻撃の対象（単体アタックは 1 ターンに 1 体。その中で、倒し切れて余らない相手を選ぶ）
     // ------------------------------------------------------------------
 
     private const string Beheading = "striker_basic_beheading";
     private const string ReapingSweep = "striker_basic_reaping_sweep";
 
     /// <summary>
-    /// 敵 A 28・B 20・C 32。断頭（13）・罪科の刃（10）・刈り払い（全体 7）を使える。
-    /// 断頭を B・罪科の刃を A へ撃てば、刈り払いで B がちょうど倒れ、A は 11 まで減る。
-    /// 両方を B へ撃つと B に 10 余り、両方を A へ撃つと倒れるのは HP の多い A だけになる。
+    /// 敵 A 28・B 20・C 32。断頭・罪科の刃（どちらも単体）・刈り払い（全体）を使える。
+    /// 単体の 2 枚は同じ敵へまとまるので、B へ撃つと余る。
     /// </summary>
     /// <returns>計画どおりに使って、このターンを解決した後の状態と、使った手（カード@対象）。</returns>
-    private static (BattleState End, string Line) ThreeEnemiesTwoSingleAttacks(int nodesPerPlan, int targetVariants)
+    private static (BattleState End, int?[] SingleTargets, string Line) ThreeEnemiesTwoSingleAttacks(int nodesPerPlan)
     {
         var state = NewCharacterBattle(
             Game, Cain,
@@ -452,7 +451,6 @@ public class CpuTurnSearchGimmickTests
             ThrowOnSearchError = true,
             MaxNodesPerPlan = nodesPerPlan,
             MaxNodesPerTurn = nodesPerPlan * 4,
-            MaxTargetVariants = targetVariants,
         };
 
         BattleCpuPlanningResult result;
@@ -460,31 +458,28 @@ public class CpuTurnSearchGimmickTests
             result = Plan(state, Game);
         string line = string.Join(", ", result.Actions.Select(
             action => action.CardDefinitionId + "@" + action.TargetEnemyIndex));
-        return (EndOfTurn(result), $"[{line}]");
+        var end = EndOfTurn(result);
+        var singleTargets = result.Actions
+            .Where(action => action.CardDefinitionId is Beheading or BladeOfGuilt)
+            .Select(action => action.TargetEnemyIndex)
+            .ToArray();
+        return (end, singleTargets, $"[{line}] enemy hp {string.Join("/", end.Enemies.Select(enemy => enemy.CurrentHp))}");
     }
 
     [Theory]
     [InlineData(60)]
     [InlineData(150)]
     [InlineData(600)]
-    public void Splits_its_single_attacks_so_that_none_is_wasted_even_when_the_search_is_cut_short(int nodesPerPlan)
+    public void Aims_every_single_attack_at_one_enemy_that_wastes_none_of_them(int nodesPerPlan)
     {
-        // 探索が上限で途中までしか読めなかった時（上限 60・150）も、決めた手順の対象を入れ替えて確かめるので取りこぼさない。
-        var (end, line) = ThreeEnemiesTwoSingleAttacks(
-            nodesPerPlan, CpuSearchLimits.Default.MaxTargetVariants);
+        // 探索が上限で途中までしか読めなかった時（上限 60・150）も、単体アタックは 1 体にまとまる（手動と同じ）。
+        // B（いちばん HP が少ない）を狙えば 10 余るので、受け止められる HP のある敵を選ぶ。B は刈り払いの 7 だけ減る。
+        var (end, singleTargets, line) = ThreeEnemiesTwoSingleAttacks(nodesPerPlan);
 
-        Assert.False(end.Enemies[1].IsAlive, $"enemy B survived: {line}");
-        Assert.True(end.Enemies[0].CurrentHp <= 11, $"enemy A hp {end.Enemies[0].CurrentHp}: {line}");
-    }
-
-    [Fact]
-    public void A_cut_short_search_wastes_an_attack_when_the_target_polish_is_off()
-    {
-        // 上のテストが「対象の仕上げ」を確かめていることの裏付け: 仕上げを切って上限 60 で読むと、
-        // 2 枚とも B へ撃って 10 余らせる（A は刈り払いの 7 しか減らない）。
-        var (end, line) = ThreeEnemiesTwoSingleAttacks(nodesPerPlan: 60, targetVariants: 0);
-
-        Assert.True(end.Enemies[0].CurrentHp > 11, $"enemy A hp {end.Enemies[0].CurrentHp}: {line}");
+        Assert.True(singleTargets.Length >= 2, line);
+        int? target = Assert.Single(singleTargets.Distinct());
+        Assert.True(target is 0 or 2, line);
+        Assert.True(end.Enemies[1].CurrentHp == 13, line);
     }
 
     // ------------------------------------------------------------------
