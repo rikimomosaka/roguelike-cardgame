@@ -1074,11 +1074,11 @@ function battleCardDescription(
 function battleCardDestination(
   card: BattleCardInstanceDto,
   catalog: CardCatalog | null,
-): 'discard' | 'exhaust' {
+): 'discard' | 'exhaust' | 'consume' {
   const description = battleCardDescription(card, catalog)
-  return /\[K:(?:exhaust|contingency)\]/.test(description)
-    ? 'exhaust'
-    : 'discard'
+  if (description.includes('[K:contingency]')) return 'exhaust'
+  if (card.consumable) return 'consume'
+  return description.includes('[K:exhaust]') ? 'exhaust' : 'discard'
 }
 
 function findPendingContingencyCard(
@@ -1827,7 +1827,7 @@ type HandCardProps = {
    *  'discard': 既存の捨札方向への縮小フェード (位置移動あり)。
    *  'exhaust': その場で高速回転しながら縮小消滅 (位置移動なし)。
    */
-  leavingMode?: 'discard' | 'exhaust'
+  leavingMode?: ReturnType<typeof battleCardDestination>
   /** 親が DOM 要素を識別 (rect 計測) するための callback。 */
   onCardElement?: (el: HTMLDivElement | null) => void
   /**
@@ -2994,7 +2994,7 @@ function BattleScreenInner({
     fan: { x: number; y: number; r: number }
     destDx: number
     destDy: number
-    destination: 'discard' | 'exhaust'
+    destination: ReturnType<typeof battleCardDestination>
   }
   const [leavingHand, setLeavingHand] = useState<LeavingHandEntry[]>([])
   type ExhaustingCardEntry = {
@@ -5748,15 +5748,6 @@ function BattleScreenInner({
     }
   }
 
-  // Phase 10.5.M6.6: 行先パイルを判定する。
-  //  formatter は exhaustSelf action / "exhaust" keyword を共に [K:exhaust]
-  //  marker として description に出力するため、それを含むかで判定する。
-  //  これで「使ったら喪失」系カードは playing-card overlay の Stage 3 で
-  //  data-leaving-mode="exhaust" になり、その場回転縮小消滅アニメに切替わる。
-  function destinationFor(card: BattleCardInstanceDto): 'discard' | 'exhaust' {
-    return battleCardDestination(card, cardCatalog)
-  }
-
   async function handlePlayCard(handIndex: number) {
     // Why: コスト不足 / 範囲外の hand クリックでサーバー 400 が頻発するのは UX
     // 上ノイズなので、Client 側で事前にプレイ可否を判定して握り潰す。Server は
@@ -5823,8 +5814,8 @@ function BattleScreenInner({
     const centerX = stageSize().width / 2
     const centerY = stageSize().height / 2
 
-    const dest = destinationFor(card)
-    const destEl = dest === 'exhaust' ? exhaustPileRef.current : discardPileRef.current
+    const dest = battleCardDestination(card, cardCatalog)
+    const destEl = dest === 'consume' ? null : dest === 'exhaust' ? exhaustPileRef.current : discardPileRef.current
     let destX = centerX
     let destY = centerY
     if (destEl) {
@@ -5851,7 +5842,7 @@ function BattleScreenInner({
     // centering のスタイルだけになって transition 発火せず瞬間移動。idle で
     // mount → 2 RAF 待って初期フレーム commit → centering に flip で
     // transform interpolation が確実に走る。
-    const flight = cardFlightMs(battleTheme, effectiveMotionLevel, dest)
+    const flight = cardFlightMs(battleTheme, effectiveMotionLevel, dest === 'consume' ? 'exhaust' : dest)
     setPlayingCard({
       flight,
       entry,
@@ -5881,7 +5872,7 @@ function BattleScreenInner({
     await playSteps(resp)
     // Stage 3: leaving (パイル中心 / 喪失なら回転縮小消滅)
     //   discard/exhaust: centre -> destination pile (CSS と一致)。
-    playBattleCue(dest === 'exhaust' ? 'cardExhaust' : 'cardDiscard', card.instanceId)
+    if (dest !== 'consume') playBattleCue(dest === 'exhaust' ? 'cardExhaust' : 'cardDiscard', card.instanceId)
     setPlayingCard(p => (p ? { ...p, stage: 'leaving' } : null))
     await sleep(flight.leave)
     } catch (e) {
@@ -7854,7 +7845,7 @@ function BattleScreenInner({
           data-remote-action={remoteActionSeat !== null ? 'card' : undefined}
           data-overhead-actor={replayActionCard.overhead?.actorId}
           data-play-stage={replayActionCard.stage}
-          data-leaving-mode="discard"
+          data-leaving-mode={replayActionCard.demo.description?.includes('[K:consumable]') ? 'consume' : 'discard'}
           style={(replayActionCard.overhead ? {
             // 使ったキャラの頭上: その場に出て、その場で消える（手札・捨札へは動かさない）。
             '--center-x': `${replayActionCard.overhead.x}px`,
@@ -8065,8 +8056,7 @@ function BattleScreenInner({
           potionId={potionAim.potionId}
           from={potionAim.from}
           to={potionAim.to}
-          card={!!displayedState.backpack.cards?.[potionAim.itemId]}
-          tooltip={displayedState.backpack.cards?.[potionAim.itemId] ? null : potionTooltipContent(
+          tooltip={potionTooltipContent(
             potionAim.potionId,
             potionCatalog,
             displayedState.potionUsesThisTurn?.[potionAim.potionId] ?? 0,

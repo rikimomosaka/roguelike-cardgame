@@ -25,7 +25,17 @@
   position:absolute; inset:0; z-index:1300; display:flex; justify-content:center; align-items:center;
   background:#0c0917a1; color:#fff0ce; font:16px/1.5 var(--font-body);
 }
-.pack-layer.is-compact { justify-content:flex-start; align-items:flex-end; padding:0 0 194px 136px; background:#08061230 }
+/* 最大盤面でも手札の上に窓を収める。空の手札にも同じ範囲で落とせる。 */
+.pack-layer.is-battle { padding-bottom:194px; background:#08061230 }
+.pack-layer.is-compact { justify-content:flex-start; align-items:flex-end; padding-left:136px }
+.pack-hand-drop {
+  position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:720px; height:182px;
+  display:flex; justify-content:center; align-items:flex-start; padding:8px;
+  border:2px dashed #99d7c9; border-radius:12px; background:#18373355; color:#d4f8e7;
+}
+.pack-hand-drop span { padding:3px 16px; border-radius:12px; background:#172b33; pointer-events:none }
+.pack-hand-drop[data-drop] { border:2px solid #aeffdb; box-shadow:inset 0 0 36px #6cedb960; background:#24705566 }
+.pack-layer:not([data-dragging]) .pack-hand-drop { opacity:0 }
 .pack-panel {
   position:relative; border:2px solid #d1a868; border-radius:9px; padding:18px 22px 12px;
   background:linear-gradient(135deg,#352637,#1d192b 55%,#211826);
@@ -75,13 +85,13 @@
 .pack-confirm strong { font-size:21px; color:#ffcc89 }
 .pack-confirm p { max-height:145px; margin:0; overflow:auto }
 .pack-actions .pack-danger { background:#7f343a }
-.is-compact .pack-panel { padding:12px 16px; font-size:15px }
-.is-compact .pack-layout { margin:12px 0; gap:16px; min-height:168px }
-.is-compact .pack-tray { height:108px }
-.is-compact .pack-info { width:274px; max-height:168px; gap:3px }
-.is-compact .pack-panel header,.is-compact .pack-name { font-size:17px }
-.is-compact .pack-panel header { padding-bottom:6px }
-.is-compact .pack-description { max-height:48px }
+.is-battle .pack-panel { padding:12px 16px; font-size:15px }
+.is-battle .pack-layout { margin:12px 0; gap:16px; min-height:168px }
+.is-battle .pack-tray { height:108px }
+.is-battle .pack-info { width:274px; max-height:168px; gap:3px }
+.is-battle .pack-panel header,.is-battle .pack-name { font-size:17px }
+.is-battle .pack-panel header { padding-bottom:6px }
+.is-battle .pack-description { max-height:70px }
 
 /* 縦持ちの回転表示・横長の舞台でもメンバーの札の右側を使う。 */
 .battle-screen:has(.room-members) .pack-layer.is-compact { padding-left:calc(var(--stage-vw, 1vw) * 14.55 + 16px) }

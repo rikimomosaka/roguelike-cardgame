@@ -23,6 +23,7 @@ import type {
 } from '../../api/catalog'
 import type { CardRarity, CardType } from '../../components/Card'
 import { STATUS_DEFS } from '../../components/CardDesc'
+import { withConsumableKeyword } from '../../components/cardDisplay'
 import { rarityCodeFromName, rarityCodeFromNumber } from '../../components/rarity'
 import type {
   BuffDemo,
@@ -620,18 +621,18 @@ export function toHandCardDemo(
   //   するようになった。null (戦闘外 catalog 等) のときは catalog の static description
   //   にフォールバックする。adjustedDescription/adjustedUpgradedDescription は marker
   //   `[N:N|up]` `[N:N|down]` を含み得るので、CardDesc で赤/青に色分けされる。
-  const marker = card.consumable ? '[K:consumable] ' : ''
-  const description = card.adjustedDescription ?? def?.description ?? ''
-  const upgradedDescription =
-    card.adjustedUpgradedDescription ?? def?.upgradedDescription ?? null
+  const normal = card.adjustedDescription ?? def?.description ?? ''
+  const upgraded = card.adjustedUpgradedDescription ?? def?.upgradedDescription ?? null
+  const description = card.consumable ? withConsumableKeyword(normal) : normal
+  const upgradedDescription = card.consumable && upgraded ? withConsumableKeyword(upgraded) : upgraded
   return {
     cardId: card.cardDefinitionId,
     name: def?.displayName ?? def?.name ?? card.cardDefinitionId,
     upgraded: card.isUpgraded,
     // Why: 右クリック長押しトグル用に通常 / 強化両方のテキストを保持。
     //  Card 側の useTooltipTarget が effectiveUpgraded に応じて切替える。
-    description: marker + description,
-    upgradedDescription: upgradedDescription && marker + upgradedDescription,
+    description,
+    upgradedDescription,
     cost: currentCost ?? 'X',
     costOriginal: originalCost,
     costChanges: card.costChanges ?? [],

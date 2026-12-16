@@ -467,7 +467,7 @@ export type BackpackDto = {
 export type PackEdit =
   | { action: 'move'; itemId: number; position: PackPosition | null }
   | { action: 'close'; confirmed: number[]; rewardCardId?: number }
-  | { action: 'reselect' | 'use'; itemId: number }
+  | { action: 'reselect' | 'use' | 'addToHand'; itemId: number }
   | { action: 'chooseCard'; cardId: string }
 
 export type BattleCardInstanceDto = {

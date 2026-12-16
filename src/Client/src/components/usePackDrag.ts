@@ -15,14 +15,15 @@ type Drag = {
   id: number
   left: number
   bottom: number
-  // null は仮置き、undefined はどちらの領域にも入っていない。
-  position: PackPosition | null | undefined
+  // null は仮置き、undefined は移動先の外。
+  position: PackPosition | 'hand' | null | undefined
 }
 
-function destination(event: PointerEvent, grip: Grip) {
+function destination(event: PointerEvent, grip: Grip): Drag['position'] {
   // ポインターを掴み元でキャプチャしているため、event.target は移動先にならない。
   const hit = document.elementFromPoint(event.clientX, event.clientY)
   if (!hit || !event.currentTarget.contains(hit)) return
+  if (hit.closest('.pack-hand-drop')) return 'hand'
   if (hit.closest('.pack-tray')) return null
   const cell = hit.closest<HTMLElement>('[data-pack-x]')
   if (cell) return {
@@ -32,7 +33,7 @@ function destination(event: PointerEvent, grip: Grip) {
 }
 
 export function usePackDrag(cellSize: number, disabled: boolean,
-  move: (id: number, position: PackPosition | null) => void) {
+  move: (id: number, position: PackPosition | 'hand' | null) => void) {
   const grip = useRef<Grip | null>(null)
   const [heldId, setHeldId] = useState<number>()
   const [drag, setDrag] = useState<Drag>()

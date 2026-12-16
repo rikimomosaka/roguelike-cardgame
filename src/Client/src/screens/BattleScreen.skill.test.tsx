@@ -1223,6 +1223,44 @@ describe('BattleScreen character skill integration', () => {
     })
   })
 
+  it('手札が空でも収納カードを取り出せる。使用時だけ手札からプレイし、その場で消える', async () => {
+    const added = { ...card('pack:player:0:7', 'expensive_a'), consumable: true }
+    const initial = battleState({
+      hand: [], energy: 5, actionRevision: 10,
+      backpack: {
+        width: 3, height: 3, items: [{
+          id: 7, definitionId: 'expensive_a', position: { x: 0, y: 0 }, origin: 'Stored', shape: '##/##/##',
+          consumable: true, card: { id: 'expensive_a', upgraded: false },
+        }],
+        cards: { 7: added },
+      },
+    })
+    const taken = battleState({ hand: [added], energy: 5, actionRevision: 11 })
+    const played = battleState({ hand: [], energy: 0, actionRevision: 12 })
+    const posts: { path: string; body: unknown }[] = []
+    fetchMock.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (init?.method === 'GET') return new Response(JSON.stringify(initial))
+      posts.push({ path: url.split('/battle/')[1], body: JSON.parse(String(init?.body)) })
+      return new Response(JSON.stringify({ state: posts.length === 1 ? taken : played, steps: [] }))
+    })
+    const { container } = renderBattle()
+    fireEvent.click(await screen.findByRole('button', { name: 'バックパック' }))
+    fireEvent.click(screen.getByRole('button', { name: '手札に加える' }))
+    await waitFor(() => expect(container.querySelector('.pack-layer')).toBeNull())
+    expect(posts).toEqual([{ path: 'backpack', body: expect.objectContaining({
+      action: 'addToHand', itemId: 7, expectedRevision: 10,
+    }) }])
+    const hand = container.querySelector<HTMLElement>('.hand .card')!
+    expect(hand).toHaveTextContent('消耗')
+    fireEvent.click(hand)
+    await waitFor(() => expect(container.querySelector('.playing-card')).toHaveAttribute('data-leaving-mode', 'consume'))
+    await waitFor(() => expect(container.querySelector('.playing-card')).toBeNull(), { timeout: 2000 })
+    expect(posts).toHaveLength(2)
+    expect(posts[1]).toMatchObject({ path: 'play-card', body: { handIndex: 0, cardInstanceId: added.instanceId, expectedRevision: 11 } })
+    expect(container.querySelector('.hand .card')).toBeNull()
+  })
+
   it('uses the DTO description to spin a Contingency into Exhaust before catalog data exists', async () => {
     const fallbackCard: BattleCardInstanceDto = {
       instanceId: 'dto-only-contingency',

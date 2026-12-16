@@ -5,7 +5,7 @@ import { useCardCatalog, usePotionCatalog } from '../hooks/useCardCatalog'
 import { potionIcon, relicIcon } from '../presentation/assets'
 import { Card } from './Card'
 import { CardDesc } from './CardDesc'
-import { cardDisplay } from './cardDisplay'
+import { cardDisplay, withConsumableKeyword } from './cardDisplay'
 import { cells, emptyPack, fits, needsSorting, spaceLeft } from './packLayout'
 import { usePackDrag } from './usePackDrag'
 import './Backpack.css'
@@ -51,7 +51,7 @@ function packCard(i: PackItem, catalog: CardCatalog | null, bag: BackpackDto) {
     comboRingHighlighted: runtime?.comboRingHighlighted,
     costUnavailable: runtime?.cardUsageLimitReached || runtime?.cardPlayRestricted,
     wildDisabled: runtime?.wildDisabled,
-    description: (i.consumable ? '[K:consumable] ' : '') + description,
+    description: i.consumable ? withConsumableKeyword(description) : description,
     upgradedDescription: null,
   }
 }
@@ -75,7 +75,7 @@ export function BackpackWindow({ bag: receivedBag, battle, initialId, locked, on
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const compact = battle && Math.max(bag.width, bag.height) <= 5
-  const size = compact ? 50 : Math.min(64, Math.floor(440 / bag.height))
+  const size = battle ? Math.min(50, Math.floor(288 / bag.height)) : Math.min(64, Math.floor(440 / bag.height))
   const disabled = busy || !!locked || !!confirmation || !receivedBag
   const { heldId, drag, grab, cancel, handlers } = usePackDrag(size, disabled, move)
   const item = bag.items.find(i => i.id === (heldId ?? selected)) ?? outside.at(-1) ?? reward ?? bag.items[0]
@@ -85,6 +85,7 @@ export function BackpackWindow({ bag: receivedBag, battle, initialId, locked, on
     ? outside.length ? '外の品を片付けてください' : bag.restrictions?.[item.id]
     : null)
   const battleOnly = !battle && !potion?.usableOutsideBattle
+  const canTake = !!(battle && item?.position && card && !disabled && !restriction)
   // 掴んだ品が同じ間は、ポインターの移動ごとに全マスの配置判定を繰り返さない。
   const board = useMemo(() => {
     const owners = new Map<number, PackItem>()
@@ -98,7 +99,7 @@ export function BackpackWindow({ bag: receivedBag, battle, initialId, locked, on
       return { p, owner, valid }
     })
   }, [bag, item])
-  const target = drag ? drag.position : hover
+  const target = !drag ? hover : drag.position === 'hand' ? undefined : drag.position
   const validDrop = target && item && fits(bag, item, target)
   const preview = !disabled && target && item && (drag || validDrop) ? cells(item, target) : []
   const name = (i: PackItem) => i.card
@@ -163,9 +164,13 @@ export function BackpackWindow({ bag: receivedBag, battle, initialId, locked, on
     return () => window.removeEventListener('keydown', key, true)
   })
 
-  function move(id: number, position: PackPosition | null) {
+  function move(id: number, position: PackPosition | 'hand' | null) {
     const moving = bag.items.find(i => i.id === id)
     if (!moving || disabled) return
+    if (position === 'hand') {
+      if (canTake && id === item.id) void commit({ action: 'addToHand', itemId: id }, true)
+      return
+    }
     if (position ? isSame(moving.position, position) : !moving.position) return
     if (position && !fits(bag, moving, position)) {
       setError('ここには置けません。')
@@ -180,8 +185,8 @@ export function BackpackWindow({ bag: receivedBag, battle, initialId, locked, on
     select(i.id)
   }
 
-  const traySize = compact ? 28 : 34
-  return <div className={'pack-layer' + (compact ? ' is-compact' : '')} {...handlers}
+  const traySize = battle ? 28 : 34
+  return <div className={'pack-layer' + (battle ? ' is-battle' : '') + (compact ? ' is-compact' : '')} {...handlers}
     data-dragging={!!drag || undefined}
     onClick={event => { event.stopPropagation(); if (event.target === event.currentTarget) closeWindow() }}>
     <section ref={panel} role="dialog" aria-modal="true" aria-label="バックパック" className="pack-panel">
@@ -233,9 +238,11 @@ export function BackpackWindow({ bag: receivedBag, battle, initialId, locked, on
             {card?.comboContinues && <div className="pack-keyword">コンボ継続</div>}
             {(error || restriction) && <div className="pack-reason" role="status">{error || restriction}</div>}
             <div className="pack-actions">
-              <button type="button" className="pack-primary" disabled={busy || !!restriction || battleOnly}
-                title={battleOnly ? '戦闘中のみ使用できます' : undefined}
-                onClick={() => onUse ? onUse(item.id) : void commit({ action: 'use', itemId: item.id })}>使う</button>
+              {card ? battle && <button type="button" className="pack-primary" disabled={!canTake}
+                onClick={() => move(item.id, 'hand')}>手札に加える</button>
+                : <button type="button" className="pack-primary" disabled={busy || !!restriction || battleOnly}
+                  title={battleOnly ? '戦闘中のみ使用できます' : undefined}
+                  onClick={() => onUse ? onUse(item.id) : void commit({ action: 'use', itemId: item.id })}>使う</button>}
               {item.position && <button type="button" disabled={disabled}
                 onClick={() => move(item.id, null)}>外に出す</button>}
               {reward?.id === item.id && <button type="button" disabled={disabled}
@@ -268,6 +275,10 @@ export function BackpackWindow({ bag: receivedBag, battle, initialId, locked, on
             onClick={() => finish(confirmation)}>手放して閉じる</button></div>
       </div>}
     </section>
+    {canTake && heldId === item.id && <div className="pack-hand-drop" aria-hidden="true"
+      data-drop={drag?.position === 'hand' || undefined}>
+      <span>手札に加える</span>
+    </div>}
     {drag && item?.id === drag.id && <div className="pack-drag" aria-hidden="true"
       style={{ left: drag.left, bottom: drag.bottom, ...dimensions(item, size) }}>
       {face(item, size)}

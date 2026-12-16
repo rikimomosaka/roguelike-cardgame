@@ -1,4 +1,4 @@
-import { render, fireEvent, screen, within } from '@testing-library/react'
+import { render, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { BackpackDto, PackItem } from '../api/types'
 import * as stage from '../stage'
@@ -23,6 +23,9 @@ const potion: PackItem = {
 const card: PackItem = {
   id: 21, origin: 'RewardCard', definitionId: 'strike', consumable: false,
   card: { id: 'strike', upgraded: false }, position: null, shape: '##/##/##',
+}
+const storedCard: PackItem = {
+  ...card, origin: 'Stored', consumable: true, position: { x: 0, y: 0 },
 }
 const pack = (...items: PackItem[]): BackpackDto => ({ width: 3, height: 3, items })
 const button = (name: string) => screen.getByRole('button', { name })
@@ -174,6 +177,73 @@ describe('バックパック', () => {
     drop(source)
     expect(onEdit).toHaveBeenCalledTimes(1)
     expect(onEdit).toHaveBeenCalledWith({ action: 'move', itemId: potion.id, position: { x: 1, y: 1 } })
+  })
+
+  it('マップでもカードと説明の使用回数・キーワード・効果を別々の行に表示する', () => {
+    const bag = { ...pack(storedCard), cards: { 21: {
+      instanceId: 'c', cardDefinitionId: 'strike', isUpgraded: false, currentCost: 2, originalCost: 2,
+      costOverride: null, adjustedDescription: 'ターン中1度だけ使用可能(1/1)。\n[K:wild]/[K:exhaust]\n攻撃。',
+      adjustedUpgradedDescription: null,
+    } } }
+    const { container } = render(<BackpackWindow bag={bag} onEdit={vi.fn()} onClose={vi.fn()} />)
+    for (const selector of ['.pack-board', '.pack-description']) {
+      const lines = container.querySelectorAll(selector + ' .card-desc-line')
+      expect([...lines].map(line => line.textContent)).toEqual(['ターン中1度だけ使用可能(1/1)。', 'ワイルド/喪失/消耗', '攻撃。'])
+      expect(lines[0]).toHaveClass('card-desc-line--usage-limit-reached')
+    }
+    expect(screen.queryByRole('button', { name: '手札に加える' })).toBeNull()
+  })
+
+  it.each(['ボタン', 'ドラッグ'])('%sで収納カードだけを手札に加え、成功時に閉じる', async method => {
+    const props = { battle: true, onUse: vi.fn(), onEdit: vi.fn().mockResolvedValue(undefined), onClose: vi.fn() }
+    const { container } = render(<BackpackWindow {...props} bag={pack(potion, storedCard)} />)
+    const source = button('一閃 2列 3行')
+    if (method === 'ドラッグ') {
+      const hit = startDrag(source, null)
+      const hand = container.querySelector('.pack-hand-drop')
+      expect(hand).not.toBeNull()
+      hit.mockReturnValue(hand)
+      fireEvent.pointerMove(source, { pointerId: 7, clientX: 620, clientY: 655 })
+      expect(hand).toHaveAttribute('data-drop', 'true')
+      drop(source)
+    } else {
+      fireEvent.click(source)
+      expect(screen.queryByRole('button', { name: '使う' })).toBeNull()
+      fireEvent.click(button('手札に加える'))
+    }
+    await waitFor(() => expect(props.onClose).toHaveBeenCalledOnce())
+    expect(props.onUse).not.toHaveBeenCalled()
+    expect(props.onEdit).toHaveBeenCalledOnce()
+    expect(props.onEdit).toHaveBeenCalledWith({ action: 'addToHand', itemId: storedCard.id })
+  })
+
+  it('満杯、整理中、READY後、薬のドラッグには手札への移動先が出ない', () => {
+    const props = { battle: true, onEdit: vi.fn(), onClose: vi.fn() }
+    const { container, rerender } = render(<BackpackWindow {...props} bag={pack(potion)} />)
+    for (const [bag, locked] of [
+      [{ ...pack(storedCard), restrictions: { 21: '手札がいっぱいです' } }, undefined],
+      [pack(storedCard, { ...potion, position: null }), undefined],
+      [pack(storedCard), 'READY'],
+      [pack(potion), undefined],
+    ] as const) {
+      rerender(<BackpackWindow {...props} bag={bag} locked={locked} initialId={21} />)
+      const source = button(bag.items[0].card ? '一閃 2列 3行' : '回復薬 3列 1行')
+      fireEvent.click(source)
+      if (bag.items[0].card) expect(button('手札に加える')).toBeDisabled()
+      startDrag(source, container.querySelector('.pack-layer'))
+      expect(container.querySelector('.pack-hand-drop')).toBeNull()
+      drop(source)
+    }
+    expect(props.onEdit).not.toHaveBeenCalled()
+  })
+
+  it('手札へ移せなかった場合は窓を閉じない', async () => {
+    const onClose = vi.fn()
+    const onEdit = vi.fn().mockRejectedValue(new Error('手札がいっぱいです'))
+    render(<BackpackWindow battle bag={pack(storedCard)} onEdit={onEdit} onClose={onClose} />)
+    fireEvent.click(button('手札に加える'))
+    expect(await screen.findByRole('status')).toHaveTextContent('手札がいっぱいです')
+    expect(onClose).not.toHaveBeenCalled()
   })
 
   it('収納カードは戦闘中のコストと強化後の説明を使い、どのマスからも仮置きへ出せる', () => {

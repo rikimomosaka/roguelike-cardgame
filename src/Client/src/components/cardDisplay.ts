@@ -27,6 +27,18 @@ export type CardInstanceText = {
   upgradedDescription?: string | null
 }
 
+// 戦闘外のカタログと旧形式の説明には、個体の「消耗」がまだ含まれていない。
+// 伏策や乗勢など、キーワードから始まる本文は見出しに含めない。
+export function withConsumableKeyword(text: string): string {
+  const marker = '[K:consumable]'
+  if (text.includes(marker)) return text
+  const lines = text ? text.split(/\r?\n|\\n/) : []
+  const index = /^(?:ターン中|1ターンに)\d+度だけ使用可能/.test(lines[0] ?? '') ? 1 : 0
+  if (/^\[K:[^\]]+\](?:\/\[K:[^\]]+\])*$/.test(lines[index] ?? '')) lines[index] += '/' + marker
+  else lines.splice(index, 0, marker)
+  return lines.join('\n')
+}
+
 /** 削除したカード（2026-12-02）。昔の履歴・図鑑に ID が残っていても、名前で出す。 */
 const RETIRED_CARD_NAMES: Readonly<Record<string, string>> = { strike: 'ストライク', defend: '防御' }
 

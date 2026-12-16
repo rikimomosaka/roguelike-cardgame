@@ -449,6 +449,26 @@ const comboCatalog: CardCatalog = {
 }
 
 describe('combo cost presentation', () => {
+  it('消耗は使用回数の次に既存キーワードと並べ、強化後も伏策の本文とは別にする', () => {
+    const demo = toHandCardDemo({
+      ...battleCard('normal_5', 5, 5, true), consumable: true,
+      adjustedDescription: 'ターン中1度だけ使用可能(1/1)。\n[K:wild]/[K:sacrifice|2]\n攻撃。',
+      adjustedUpgradedDescription: 'ターン中1度だけ使用可能(0/1)。\n[K:contingency]：相手のアタック時。',
+    }, comboCatalog, 5)
+    expect(demo.description).toBe('ターン中1度だけ使用可能(1/1)。\n[K:wild]/[K:sacrifice|2]/[K:consumable]\n攻撃。')
+    expect(demo.upgradedDescription).toBe('ターン中1度だけ使用可能(0/1)。\n[K:consumable]\n[K:contingency]：相手のアタック時。')
+    expect(demo.desc).toBe(demo.upgradedDescription)
+  })
+
+  it('サーバーの消耗見出しを重複させず、見出しがない時は本文の前に1行追加する', () => {
+    const demo = toHandCardDemo({
+      ...battleCard('normal_0', 0), consumable: true,
+      adjustedDescription: '[K:wait]/[K:consumable]\n防御。', adjustedUpgradedDescription: '防御。',
+    }, comboCatalog, 5)
+    expect(demo.description).toBe('[K:wait]/[K:consumable]\n防御。')
+    expect(demo.upgradedDescription).toBe('[K:consumable]\n防御。')
+  })
+
   it('preserves the authoritative armed Contingency marker', () => {
     const armed = battleCard('normal_5', 5)
     armed.isContingencyArmed = true
