@@ -83,10 +83,11 @@ public class AutoTargetingParityTests
         var state = BattleFixtures.MinimalState(
             enemies: ImmutableArray.Create(BattleFixtures.Goblin(slotIndex: 0), BattleFixtures.Goblin(slotIndex: 1)),
             hand: Kit.Cards("hand", new[] { "t_strike" }),
-            potions: ImmutableArray.Create("t_bomb", "", ""));
+            potions: ImmutableArray.Create(bomb.Id));
 
         state = BattleEngine.PlayCard(state, 0, 0, null, QuietRng(), catalog).Item1;
-        state = BattleEngine.UsePotion(state, 0, 1, null, QuietRng(), catalog).Item1;
+        var item = Assert.Single(state.Backpack.Items);
+        state = BattleEngine.UsePotion(state, item.Id, 1, null, QuietRng(), catalog).Item1;
 
         string second = state.Enemies[1].InstanceId;
         Assert.Equal(new[] { second, second }, SingleTargets(state));

@@ -198,7 +198,7 @@ export function RewardPopup(p: Props) {
             rarity={disp.rarity} poolClass={disp.poolClass} description={disp.description}
             upgradedDescription={disp.upgradedDescription} />
           <div><strong>デッキ</strong><p>ほかのカードと一緒に引きます。</p>
-            <strong>バックパック　2×3</strong>
+            <strong>バックパック{'\u3000'}2×3</strong>
             <p>手札に引かずに使えます。<br />収納すると「消耗」が付き、使うと消滅します。</p>
             <small>整理を終えるまでは選び直せます。</small></div>
         </div>
