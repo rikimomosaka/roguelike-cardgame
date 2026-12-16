@@ -34,7 +34,7 @@ function member(slot: number, over: Partial<RunPartyMemberStateDto> = {}): RunPa
     memberId: `player:${slot}`, slotIndex: slot,
     characterId: ['default', 'striker_shion', 'striker_cain'][slot],
     controlMode: 'Human', currentHp: 60 + slot, maxHp: 80, gold: 100 + slot,
-    deck: [], potions: ['', '', ''], potionSlotCount: 3, relics: [],
+    deck: [], backpack: { width: 3, height: 3, items: [] }, relics: [],
     activeReward: null, activeMerchant: null, activeEvent: null,
     activeRestPending: false, activeRestCompleted: false, activeActStartRelicChoice: null,
     restHealPreview: null, discardUsesSoFar: 0,
@@ -48,7 +48,7 @@ function snapshot(members: RunPartyMemberStateDto[]): RunSnapshotDto {
     run: {
       schemaVersion: 10, currentAct: 1, currentNodeId: 0, visitedNodeIds: [0], unknownResolutions: {},
       characterId: host.characterId, currentHp: host.currentHp, maxHp: host.maxHp, gold: host.gold,
-      deck: host.deck, relics: host.relics, potions: host.potions, potionSlotCount: 3,
+      deck: host.deck, relics: host.relics, backpack: host.backpack,
       activeBattle: null, activeReward: host.activeReward, activeMerchant: host.activeMerchant,
       activeEvent: host.activeEvent, activeRestPending: host.activeRestPending,
       activeRestCompleted: host.activeRestCompleted, playSeconds: 0, savedAtUtc: '2026-12-06T00:00:00Z',

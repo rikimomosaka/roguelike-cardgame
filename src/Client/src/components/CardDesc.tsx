@@ -10,6 +10,7 @@ import './CardDesc.css'
 // Shared immutable description data is intentionally colocated with its renderer.
 // eslint-disable-next-line react-refresh/only-export-components
 export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
+  consumable: { name: '消耗', desc: '効果の処理が終わると消滅する。除外されない。' },
   bipolar: {
     name: '双究',
     // X は表示する双究の数に置き換える（keywordDesc）。
@@ -131,7 +132,7 @@ export const STATUS_DEFS: Record<string, { name: string; desc: string }> = {
   bind: { name: '束縛', desc: 'アタックカードを使用できない。ターン終了時に[S:bind]が1減少する。' },
   silence: { name: '沈黙', desc: 'アタック以外のカードを使用できない。ターン終了時に[S:silence]が1減少する。' },
   seal: { name: '封印', desc: '戦技・奥義を使用できない。ターン終了時に[S:seal]が1減少する。' },
-  exhaustion: { name: '消耗', desc: 'ターン開始時にエナジーを[N:X]失い、[S:exhaustion]が1減少する。' },
+  exhaustion: { name: '疲労', desc: 'ターン開始時にエナジーを[N:X]失い、[S:exhaustion]が1減少する。' },
   distress: { name: '動揺', desc: 'カードを使用することでコンボが途切れた時、エナジーとゲージを0にする。ターン終了時に[S:distress]が1減少する。' },
   afterimage: { name: '残光', desc: '自身の攻撃後、このターン最後のアタックカードを[N:X]回再実行し、[S:afterimage]が消滅する。' },
   steadfast: { name: '堅持', desc: 'ターン終了時に消滅するブロックの[N:50]%を次のターンに持ち越す。ターン終了時に[S:steadfast]が1減少する。' },

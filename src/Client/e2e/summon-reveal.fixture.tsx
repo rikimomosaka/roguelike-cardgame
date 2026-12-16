@@ -64,14 +64,11 @@ export async function mountSummonRewardFixture(cardId: string) {
         summonCardId: cardId,
         summonCardClaimed: false,
       }}
-      potions={['', '', '']}
-      potionSlotCount={3}
       onClaimGold={done}
       onClaimPotion={done}
       onPickCard={done}
       onSkipCard={done}
       onProceed={() => undefined}
-      onDiscardPotion={done}
       onClaimRelic={done}
       onClaimSummonCard={done}
       summonRevealRng={() => 0.99}

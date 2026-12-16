@@ -8,14 +8,12 @@ function baseProps(overrides: Partial<Parameters<typeof TopBar>[0]> = {}) {
     currentHp: 80,
     maxHp: 80,
     gold: 99,
-    potions: ['', '', ''],
     deck: [
       { id: 'card_strike', upgraded: false },
       { id: 'card_defend', upgraded: false },
       { id: 'card_strike', upgraded: false },
     ] as CardInstanceDto[],
     relics: [] as string[],
-    onDiscardPotion: vi.fn(),
     onOpenMenu: vi.fn(),
     ...overrides,
   }

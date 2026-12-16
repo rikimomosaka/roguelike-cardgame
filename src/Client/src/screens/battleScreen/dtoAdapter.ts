@@ -514,7 +514,7 @@ function statusMeta(id: string, amount: number): {
       return { kind: 'debuff', icon: statusIcon('seal'), name: '封印',
                desc: `戦技・奥義を使用できない。ターン終了時に${amount}が1減少する。` }
     case 'exhaustion':
-      return { kind: 'debuff', icon: statusIcon('exhaustion'), name: '消耗',
+      return { kind: 'debuff', icon: statusIcon('exhaustion'), name: '疲労',
                desc: `ターン開始時にエナジーを${amount}失い、${amount}が1減少する。` }
     case 'distress':
       return { kind: 'debuff', icon: statusIcon('distress'), name: '動揺',
@@ -620,6 +620,7 @@ export function toHandCardDemo(
   //   するようになった。null (戦闘外 catalog 等) のときは catalog の static description
   //   にフォールバックする。adjustedDescription/adjustedUpgradedDescription は marker
   //   `[N:N|up]` `[N:N|down]` を含み得るので、CardDesc で赤/青に色分けされる。
+  const marker = card.consumable ? '[K:consumable] ' : ''
   const description = card.adjustedDescription ?? def?.description ?? ''
   const upgradedDescription =
     card.adjustedUpgradedDescription ?? def?.upgradedDescription ?? null
@@ -629,8 +630,8 @@ export function toHandCardDemo(
     upgraded: card.isUpgraded,
     // Why: 右クリック長押しトグル用に通常 / 強化両方のテキストを保持。
     //  Card 側の useTooltipTarget が effectiveUpgraded に応じて切替える。
-    description,
-    upgradedDescription,
+    description: marker + description,
+    upgradedDescription: upgradedDescription && marker + upgradedDescription,
     cost: currentCost ?? 'X',
     costOriginal: originalCost,
     costChanges: card.costChanges ?? [],

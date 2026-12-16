@@ -17,7 +17,7 @@ vi.mock('./BattleScreen', async () => {
     }) => {
       useEffect(() => {
         if (battleStub.reportLoaded) {
-          onBattleStateChange?.({ allies: [], potions: ['', '', ''], ownedRelicIds: [] })
+          onBattleStateChange?.({ allies: [], backpack: { width: 3, height: 3, items: [] }, ownedRelicIds: [] })
         }
       }, [onBattleStateChange])
       return <div data-testid="battle-screen-stub">battle:{accountId}</div>
@@ -37,8 +37,7 @@ function sampleSnapshot(
       unknownResolutions: {},
       characterId: 'ironclad',
       currentHp: 80, maxHp: 80, gold: 99,
-      deck: [] as CardInstanceDto[], relics: [], potions: ['', '', ''],
-      potionSlotCount: 3,
+      deck: [] as CardInstanceDto[], relics: [], backpack: { width: 3, height: 3, items: [] },
       activeBattle: null,
       activeReward: null,
       activeMerchant: null,

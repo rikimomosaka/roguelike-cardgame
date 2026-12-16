@@ -33,7 +33,6 @@
 :root :is(
   .popup__panel,
   .topbar__deck-menu,
-  .potion-slot__menu,
   .pile-modal,
   .character-pick__deck-modal,
   .finisher-record__modal,
@@ -75,7 +74,6 @@
 :root :is(
   .topbar__group,
   .topbar__relics,
-  .topbar__potions,
   .map-screen__act-badge,
   .map-screen__controls,
   .map-screen__travel-status,
@@ -169,7 +167,6 @@
   .map-screen__controls button,
   .map-screen__controls output,
   .finisher-record__header button,
-  .potion-slot__menu button,
   .pile-modal__close,
   .character-pick__deck-modal-header button,
   .achievements__back,
@@ -193,7 +190,6 @@
   .im-confirm-btn--cancel:hover:not(:disabled),
   .map-screen__controls button:hover,
   .map-screen__controls button:focus-visible,
-  .potion-slot__menu button:hover,
   .pile-modal__close:hover,
   .achievements__back:hover,
   .achievements__filter-chip:hover,
@@ -303,12 +299,6 @@
 :root :is(.rr__journey-node, .rr__trail-legend .lg__sym) {
   border-color: transparent;
   background: url('/assets/ui/common/node_default.png') center / 100% 100% no-repeat;
-}
-
-/* ポーションの枠。 */
-:root .potion-slot {
-  border-color: transparent;
-  background: url('/assets/ui/common/slot_round.png') center / 100% 100% no-repeat;
 }
 
 /* 戦闘のエナジーの枠（主人公ごとのデザイン。BattleScreen が --hero-ui-energy を設定）。

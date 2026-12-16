@@ -60,10 +60,10 @@ function baseHandlers() {
   return {
     onClaimGold: vi.fn().mockResolvedValue(undefined),
     onClaimPotion: vi.fn().mockResolvedValue(undefined),
+    onPackCard: vi.fn().mockResolvedValue(undefined),
     onPickCard: vi.fn().mockResolvedValue(undefined),
     onSkipCard: vi.fn().mockResolvedValue(undefined),
     onProceed: vi.fn(),
-    onDiscardPotion: vi.fn().mockResolvedValue(undefined),
     onClaimRelic: vi.fn().mockResolvedValue(undefined),
   }
 }
@@ -74,13 +74,23 @@ describe('RewardPopup', () => {
     relicHookState.names = {}
   })
 
+  it('カードの行き先を戻してからバックパックを選べる', async () => {
+    const handlers = baseHandlers()
+    render(<RewardPopup reward={baseReward()} {...handlers} />)
+    fireEvent.click(screen.getByText('カード報酬'))
+    fireEvent.click(screen.getByText('card_strike'))
+    fireEvent.click(screen.getByText('戻る'))
+    fireEvent.click(screen.getByText('card_bash'))
+    fireEvent.click(screen.getByText('バックパックに加える'))
+    await waitFor(() => expect(handlers.onPackCard).toHaveBeenCalledWith('card_bash'))
+    expect(handlers.onPickCard).not.toHaveBeenCalled()
+  })
+
   it('進む is always enabled and invokes onProceed even with nothing claimed', () => {
     const handlers = baseHandlers()
     render(
       <RewardPopup
         reward={baseReward()}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
       />,
     )
@@ -96,8 +106,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={reward}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
       />,
     )
@@ -110,8 +118,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={reward}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
       />,
     )
@@ -120,6 +126,7 @@ describe('RewardPopup', () => {
     expect(cardBtn.disabled).toBe(false)
     fireEvent.click(cardBtn)
     fireEvent.click(screen.getByText('card_strike'))
+    fireEvent.click(screen.getByText('デッキに加える'))
     await waitFor(() =>
       expect(handlers.onPickCard).toHaveBeenCalledWith('card_strike'),
     )
@@ -131,14 +138,13 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={reward}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
       />,
     )
     fireEvent.click(screen.getByText('カード報酬'))
     expect(screen.getByText('カードを選ぶ')).toBeDefined()
     fireEvent.click(screen.getByText('card_strike'))
+    fireEvent.click(screen.getByText('デッキに加える'))
     await waitFor(() => {
       expect(handlers.onPickCard).toHaveBeenCalledWith('card_strike')
       expect(screen.queryByText('カードを選ぶ')).toBeNull()
@@ -151,8 +157,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={reward}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
       />,
     )
@@ -166,8 +170,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={reward}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
       />,
     )
@@ -180,7 +182,7 @@ describe('RewardPopup', () => {
     const handlers = baseHandlers()
     handlers.onClaimGold.mockImplementation(() => new Promise<void>(resolve => { finish = resolve }))
     render(
-      <RewardPopup reward={baseReward()} potions={[]} potionSlotCount={3} {...handlers} />,
+      <RewardPopup reward={baseReward()} {...handlers} />,
     )
     const gold = screen.getByRole('button', { name: /15 ゴールド/ })
     fireEvent.click(gold)
@@ -211,8 +213,6 @@ describe('RewardPopup', () => {
       <TooltipHost>
         <RewardPopup
           reward={baseReward({ relicId: 'coin_purse', relicClaimed: false })}
-          potions={['', '', '']}
-          potionSlotCount={3}
           {...handlers}
         />
       </TooltipHost>,
@@ -249,8 +249,6 @@ describe('RewardPopup', () => {
       <TooltipHost>
         <RewardPopup
           reward={baseReward({ relicId: 'coin_purse', relicClaimed: false })}
-          potions={['', '', '']}
-          potionSlotCount={3}
           {...baseHandlers()}
         />
       </TooltipHost>,
@@ -284,8 +282,6 @@ describe('RewardPopup', () => {
       <TooltipHost>
         <RewardPopup
           reward={baseReward({ relicId: 'bell_earring', relicClaimed: false })}
-          potions={['', '', '']}
-          potionSlotCount={3}
           {...baseHandlers()}
         />
       </TooltipHost>,
@@ -303,8 +299,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={baseReward()}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
       />,
     )
@@ -317,8 +311,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={reward}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
       />,
     )
@@ -331,8 +323,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={baseReward({ gold: 0 })}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
       />,
     )
@@ -345,8 +335,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={reward}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
       />,
     )
@@ -360,8 +348,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={reward}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
       />,
     )
@@ -374,8 +360,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={baseReward({ goldClaimed: true })}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
       />,
     )
@@ -389,8 +373,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={baseReward({ goldClaimed: true })}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
       />,
     )
@@ -408,8 +390,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={baseReward({ goldClaimed: true, cardStatus: 'Skipped' })}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
       />,
     )
@@ -430,8 +410,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={baseReward({ rerollAvailable: true, rerollUsed: false })}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
         onRerollCard={onRerollCard}
       />,
@@ -446,8 +424,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={baseReward({ rerollAvailable: false, rerollUsed: false })}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
         onRerollCard={onRerollCard}
       />,
@@ -462,8 +438,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={baseReward({ rerollAvailable: true, rerollUsed: true })}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
         onRerollCard={onRerollCard}
       />,
@@ -478,8 +452,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={baseReward({ rerollAvailable: true, rerollUsed: false })}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
         onRerollCard={onRerollCard}
       />,
@@ -499,8 +471,6 @@ describe('RewardPopup', () => {
           rerollUsed: false,
           cardStatus: 'Skipped',
         })}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
         onRerollCard={onRerollCard}
       />,
@@ -515,8 +485,6 @@ describe('RewardPopup', () => {
       <TooltipHost>
         <RewardPopup
           reward={baseReward({ potionId: 'health_potion', potionClaimed: false })}
-          potions={['', '', '']}
-          potionSlotCount={3}
           {...handlers}
         />
       </TooltipHost>,
@@ -526,7 +494,7 @@ describe('RewardPopup', () => {
     fireEvent.mouseEnter(row, { clientX: 120, clientY: 100 })
     const tooltip = screen.getByRole('tooltip')
     expect(within(tooltip).getByText('health_potion')).toBeInTheDocument()
-    expect(within(tooltip).getByText('ポーションの効果情報はありません。')).toBeInTheDocument()
+    expect(within(tooltip).getByText('消耗品の効果情報はありません。')).toBeInTheDocument()
     fireEvent.mouseLeave(row)
     expect(screen.queryByRole('tooltip')).toBeNull()
   })
@@ -537,8 +505,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={baseReward({ isBossReward: true })}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
         onReturnHome={onReturnHome}
       />,
@@ -559,8 +525,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={baseReward({ summonCardId: SUMMON_CARD, summonCardClaimed: false })}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
         onClaimSummonCard={onClaimSummonCard}
       />,
@@ -589,8 +553,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={baseReward({ summonCardId: SUMMON_CARD, summonCardClaimed: false })}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
         onClaimSummonCard={onClaimSummonCard}
       />,
@@ -612,8 +574,6 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup
         reward={baseReward({ summonCardId: SUMMON_CARD, summonCardClaimed: false })}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
         onClaimSummonCard={onClaimSummonCard}
       />,
@@ -641,8 +601,6 @@ describe('RewardPopup', () => {
       <TooltipHost>
         <RewardPopup
           reward={baseReward({ summonCardId: SUMMON_CARD, summonCardClaimed: false })}
-          potions={['', '', '']}
-          potionSlotCount={3}
           {...handlers}
           onClaimSummonCard={vi.fn().mockResolvedValue(undefined)}
         />
@@ -671,8 +629,6 @@ describe('RewardPopup', () => {
     const { rerender } = render(
       <RewardPopup
         reward={baseReward({ isBossReward: true })}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
         onReturnHome={onReturnHome}
       />,
@@ -685,8 +641,6 @@ describe('RewardPopup', () => {
     rerender(
       <RewardPopup
         reward={baseReward({ isBossReward: false })}
-        potions={['', '', '']}
-        potionSlotCount={3}
         {...handlers}
         onReturnHome={onReturnHome}
       />,

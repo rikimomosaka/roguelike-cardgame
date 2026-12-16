@@ -269,7 +269,9 @@ export function MerchantScreen(p: Props) {
               aria-atomic="true"
             >
               {selectedOffer
-                ? 'こちらをお買い上げになりますか？'
+                ? selectedOffer.kind === 'potion'
+                  ? '購入後は仮置きへ。手放しても返金はできません。'
+                  : 'こちらをお買い上げになりますか？'
                 : purchased
                   ? 'ありがとうございます。'
                   : 'いらっしゃいませ。'}
@@ -336,7 +338,7 @@ export function MerchantScreen(p: Props) {
       </section>
 
       <section className="mc-section">
-        <div className="mc-section__label">POTIONS</div>
+        <div className="mc-section__label">消耗品</div>
         <ul className="mc-tile-grid">
           {p.inventory.potions.map(o => (
             <RelicPotionTile

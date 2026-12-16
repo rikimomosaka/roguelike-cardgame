@@ -1,3 +1,5 @@
+import { BackpackButton, BackpackWindow } from '../../components/Backpack'
+import { needsSorting } from '../../components/packLayout'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { MapNodeDto, RewardStateDto, RunSnapshotDto } from '../../api/types'
 import { useAudio } from '../../audio'
@@ -110,7 +112,9 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
   const [reward, setReward] = useState<RewardStateDto>(example)
   const [known, setKnown] = useState(false)
   const [deck, setDeck] = useState(run.deck)
-  const [potions, setPotions] = useState(run.potions)
+  const [bag, setBag] = useState(run.backpack)
+  const [packOpen, setPackOpen] = useState(false)
+  const [hp, setHp] = useState(run.currentHp)
   const meta = useSummonCardCatalog()
   const available = !!meta.sources.hobgoblin
   const gold = run.gold + (reward.goldClaimed ? reward.gold : 0)
@@ -161,9 +165,25 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
     setDeck(previous => [...previous, { id, upgraded: false }])
     return claim(id === example.summonCardId ? { summonCardClaimed: true } : { cardStatus: 'Claimed' }, id, message)
   }
-  async function discard(index: number) {
-    if (!rewards) return explain('ポーションは戦闘で使うから、今は取っておこう。', 'trouble')
-    setPotions(previous => previous.map((id, i) => i === index ? '' : id))
+  function receive(id: string, card = false) {
+    setBag(previous => ({ ...previous, items: [...previous.items, {
+      id: Math.max(0, ...previous.items.map(i => i.id)) + 1, definitionId: id,
+      position: null, shape: card ? '##/##/##' : '#/#', origin: card ? 'RewardCard' : 'Reward',
+      card: card ? { id, upgraded: false } : null, consumable: false,
+    }] }))
+  }
+  async function editPracticeBag(edit: import('../../api/types').PackEdit) {
+    if (!rewards) throw new Error('ポーションは戦闘で使うから、今は取っておこう。')
+    if (edit.action === 'move') {
+      setBag({ ...bag, items: bag.items.map(i => i.id !== edit.itemId ? i :
+        { ...i, position: edit.position, consumable: i.consumable || !!(edit.position && i.card) }) })
+    } else if (edit.action === 'close') {
+      setBag({ ...bag, items: bag.items.filter(i => !!i.position).map(i => ({ ...i, origin: 'Stored' })) })
+      if (edit.rewardCardId) await claim({ cardStatus: 'Claimed' }, 'tutorial-card', '次はサモンカードの「表示」を押そう！')
+    } else if (edit.action === 'reselect' || edit.action === 'use') {
+      if (edit.action === 'use') setHp(Math.min(run.maxHp, hp + 15))
+      setBag({ ...bag, items: bag.items.filter(i => i.id !== edit.itemId) })
+    }
   }
 
   function closeReward() {
@@ -176,10 +196,13 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
     <CardArtHeroProvider heroId={run.characterId}>
       <CardStatProvider stats={run.heroStats}>
         <main className="map-screen lesson-map" inert={!!travel}>
-          <TopBar currentHp={run.currentHp} maxHp={run.maxHp} gold={gold} potions={potions}
+          {(packOpen || needsSorting(bag)) && <BackpackWindow bag={bag}
+            onClose={() => setPackOpen(false)} onEdit={editPracticeBag} />}
+          <TopBar currentHp={hp} maxHp={run.maxHp} gold={gold}
+            backpack={<BackpackButton bag={bag} onClick={() => setPackOpen(true)} />}
             deck={deck} relics={relicId ? [relicId] : []} playSeconds={run.playSeconds}
             hero={{ characterId: run.characterId, controllerLabel: accountId, maxHp: run.maxHp, stats: run.heroStats ?? null }}
-            onOpenMenu={onExit} onDiscardPotion={discard} peekDisabled />
+            onOpenMenu={onExit} peekDisabled />
           <div className="map-screen__body" data-act={run.currentAct}>
             <MapBoard snap={snap} viewport={viewport} isSelectable={canMove} isActStartEntry={isEntry}
               isCurrentReopenable={canReopen} reopenReward={rewards && !open}
@@ -206,10 +229,10 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
               explain('黄色い道の先の「強敵」を押そう！\nルームでは、みんなで同じ行き先に投票するよ。', 'wink')
               void playSe(selectSe('reward', id))
             }} onClose={() => setChoosing(false)} />}
-          {open && <RewardPopup reward={reward} potions={potions} potionSlotCount={run.potionSlotCount}
+          {open && <RewardPopup reward={reward} onPackCard={async id => receive(id, true)}
             tutorial={{ next, revealed: known, canFinish,
               onPass: () => explain(`「見送る」を押しても、移動前なら同じ結果を見られるよ。\n${closeHint}`),
-              onPicker: () => explain('「賢者のレンズ」で候補が４枚に増えたよ。\n好きな１枚をデッキに加えよう。'),
+              onPicker: () => explain('「賢者のレンズ」で候補が４枚に増えたよ。\n好きな１枚の行き先を選ぼう。'),
               onReveal: () => {
                 setKnown(true)
                 explain([
@@ -219,14 +242,12 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
               },
             }}
             onClaimGold={() => claim({ goldClaimed: true }, 'tutorial-gold',
-              '次はヘルスポーションを押そう。上の空き枠に入るよ。')}
+              '次はヘルスポーションを押そう。仮置きから空きマスを押して収納しよう。')}
             onClaimPotion={async () => {
-              const slot = potions.indexOf('')
-              if (slot < 0) throw new Error('空きがありません')
-              setPotions(potions.map((id, i) => i === slot ? example.potionId : id))
+              receive(example.potionId)
               return claim({ potionClaimed: true }, example.potionId, '次は「カード報酬」を押そう。')
             }}
-            onDiscardPotion={discard} onClaimRelic={async () => {}}
+            onClaimRelic={async () => {}}
             onPickCard={id => takeCard(id, available
               ? '最後はサモンカード！「表示」を押すと、敵、レアリティ、コスト、\n追加効果の順に抽選結果が分かるよ。'
               : '表示できないときは「閉じる」で戻ろう。')}

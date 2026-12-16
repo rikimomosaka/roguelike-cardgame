@@ -41,9 +41,7 @@ export function MemberInfo({ member, seatName, characterName, color, isSelf, hp,
     () => [...member.deck].sort((a, b) => (names[a.id] ?? a.id).localeCompare(names[b.id] ?? b.id, 'ja')),
     [member.deck, names],
   )
-  const slots = Array.from(
-    { length: Math.max(member.potionSlotCount, member.potions.length) }, (_, i) => member.potions[i] ?? '')
-  const heldPotions = slots.filter(id => id !== '').length
+  const stored = member.backpack.items.filter(i => i.position)
   return (
     <Popup
       open
@@ -91,9 +89,10 @@ export function MemberInfo({ member, seatName, characterName, color, isSelf, hp,
       </section>
 
       <section className="member-info__section">
-        <h3>ポーション ({heldPotions}/{slots.length})</h3>
-        <ul className="member-info__potions" aria-label={`ポーション (${heldPotions}/${slots.length})`}>
-          {slots.map((id, i) => <li key={i}><PotionView potionId={id} /></li>)}
+        <h3>バックパック ({stored.length}個)</h3>
+        <ul className="member-info__potions" aria-label="バックパック">
+          {stored.map(i => <li key={i.id}>{i.card ? names[i.definitionId] ?? i.definitionId
+            : <PotionView potionId={i.definitionId} />}</li>)}
         </ul>
       </section>
 

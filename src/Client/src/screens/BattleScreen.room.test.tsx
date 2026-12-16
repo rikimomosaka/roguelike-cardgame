@@ -102,7 +102,7 @@ function participant(slot: number, overrides: Partial<BattleParticipantDto> = {}
     comboCount: 0, maxComboThisTurn: 0, comboGauge: 0, lastPlayedOrigCost: null,
     nextCardComboFreePass: false, wildUsedInCurrentCombo: false,
     usedCharacterSkillIdsThisTurn: [], characterSkillUsesThisTurn: {}, cardUsesThisTurn: {},
-    cardUseLockedThisTurn: false, ownedRelicIds: [], potions: [], potionUsesThisTurn: {},
+    cardUseLockedThisTurn: false, ownedRelicIds: [], backpack: { width: 3, height: 3, items: [] }, potionUsesThisTurn: {},
     pendingCardPlay: null, characterSkillsRestricted: false, cpuCardPlaysThisTurn: 0,
     isReady: false, humanOwned: true, pendingControllerKind: null,
     ...overrides,
@@ -121,7 +121,7 @@ function battleState(
     targetAllyIndex: 0, targetEnemyIndex: 0, energy: host.energy, energyPerTurn: 3,
     drawPile: [], hand: host.hand, discardPile: [], exhaustPile: [], summonHeld: [], powerCards: [],
     comboCount: 0, maxComboThisTurn: 0, comboGauge: 0, usedCharacterSkillIdsThisTurn: [],
-    lastPlayedOrigCost: null, nextCardComboFreePass: false, ownedRelicIds: [], potions: [],
+    lastPlayedOrigCost: null, nextCardComboFreePass: false, ownedRelicIds: [], backpack: { width: 3, height: 3, items: [] },
     encounterId: 'test-encounter', pendingCardPlay: null, participants, actionRevision: 1,
     ...overrides,
   }
@@ -132,14 +132,14 @@ function snapshot(myMemberId: string | null = 'player:1'): RunSnapshotDto {
   return {
     run: {
       schemaVersion: 10, currentAct: 1, currentNodeId: 1, visitedNodeIds: [0, 1], unknownResolutions: {},
-      characterId: 'sera', currentHp: 80, maxHp: 80, gold: 99, deck: [], potions: [], potionSlotCount: 0,
+      characterId: 'sera', currentHp: 80, maxHp: 80, gold: 99, deck: [], backpack: { width: 3, height: 3, items: [] },
       activeBattle: null, activeReward: null, activeMerchant: null, activeEvent: null,
       activeRestPending: false, activeRestCompleted: false, relics: [], playSeconds: 0,
       progress: 'InProgress', savedAtUtc: '2026-12-06T00:00:00Z', activeActStartRelicChoice: null,
       partyMembers: [0, 1].map(slot => ({
         memberId: `player:${slot}`, slotIndex: slot, characterId: slot === 0 ? 'sera' : 'shion',
         controlMode: 'Human', currentHp: 80, maxHp: 80, gold: 100 + slot,
-        deck: [{ id: 'universal_basic_attack', upgraded: false }], potions: ['', '', ''], potionSlotCount: 3, relics: [],
+        deck: [{ id: 'universal_basic_attack', upgraded: false }], backpack: { width: 3, height: 3, items: [] }, relics: [],
         activeReward: null, activeMerchant: null, activeEvent: null,
         activeRestPending: false, activeRestCompleted: false, activeActStartRelicChoice: null,
         restHealPreview: null, discardUsesSoFar: 0,

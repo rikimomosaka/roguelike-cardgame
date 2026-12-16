@@ -24,9 +24,9 @@
   box-sizing: border-box;
   display: grid;
   grid-template:
-    "hero hp   relics crest potions time actions" 28px
-    "hero gold relics crest potions time actions" 24px
-    / 48px 144px minmax(0, 1fr) 304px minmax(142px, max-content) 116px 190px;
+    "hero hp   relics crest . time actions" 28px
+    "hero gold relics crest . time actions" 24px
+    / 48px 144px minmax(0, 1fr) 304px 142px 116px 190px;
   gap: 0 8px;
   align-content: center;
   padding: 0 16px;
@@ -68,7 +68,7 @@
   box-shadow: 0 1px 2px #120703;
 }
 [data-battle-theme="gilded"] .topbar__gold .topbar__num { min-width: 0; }
-[data-battle-theme="gilded"] :is(.topbar__relics, .topbar__potions) {
+[data-battle-theme="gilded"] .topbar__relics {
   min-height: 46px;
   padding: 4px 8px;
   background: var(--recess);
@@ -76,11 +76,6 @@
   box-shadow: var(--inlay);
 }
 [data-battle-theme="gilded"] .topbar__relics { grid-area: relics; }
-[data-battle-theme="gilded"] .topbar__potions {
-  grid-area: potions;
-  justify-content: center;
-  gap: 5px;
-}
 [data-battle-theme="gilded"] .topbar__timer {
   grid-area: time;
 }

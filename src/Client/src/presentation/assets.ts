@@ -40,9 +40,14 @@ export const systemIcon = (id: SystemIconId) => `${ROOT}/icons/system/${id}.png`
 /** 戦闘画面の大きいアイコン（山札・捨札・除外）。32×32（×2 表示）。 */
 export type BattleIconId = 'pile_draw' | 'pile_discard' | 'pile_exhaust'
 export const battleIcon = (id: BattleIconId) => `${ROOT}/icons/battle/${id}.png`
-export const relicIcon = (relicId: string) => `${ROOT}/icons/relics/${safe(relicId, 'unknown')}.png`
+const itemIcons: Record<string, string> = {
+  wide_backpack: 'big_bag', tall_backpack: 'magic_pouch',
+  big_bag: 'scholar_lens', magic_pouch: 'gamble_dice',
+  ward_token: 'honeycomb_stone', quick_leaf: 'iron_feather', spark_candy: 'nice_acorn',
+}
+export const relicIcon = (relicId: string) => `${ROOT}/icons/relics/${safe(itemIcons[relicId] ?? relicId, 'unknown')}.png`
 /** ポーションのアイコン。強化形態（ID の末尾が "+"）は元のポーションと同じ絵。 */
-export const potionIcon = (potionId: string) =>
+export const potionIcon = (potionId: string) => itemIcons[potionId] ? relicIcon(potionId) :
   `${ROOT}/icons/potions/${safe(potionId.replace(/\+$/, ''), 'unknown')}.png`
 export type MapIconId = 'boss' | 'elite' | 'enemy' | 'event' | 'merchant' | 'rest' | 'start' | 'treasure' | 'unknown'
 export const mapIcon = (id: MapIconId) => `${ROOT}/icons/map/${id}.png`

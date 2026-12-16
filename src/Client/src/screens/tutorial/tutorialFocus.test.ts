@@ -71,9 +71,9 @@ describe('チュートリアルの台本と操作待ち', () => {
     const wait = TUTORIAL_WAITS['3-0b']
     expect(wait).toEqual({ kind: 'potion', potionId: 'health_potion', label: 'ヘルスポーション' })
     const first = { mistakesHere: 0, mistakesTotal: 0, skillLater: true }
-    expect(tutorialReaction(wait, 'card', first).text).toContain('画面の上のポーション')
+    expect(tutorialReaction(wait, 'card', first).text).toContain('左下のバックパック')
     expect(tutorialReaction(TUTORIAL_WAITS['1-5'], 'potion', first).text).toBe('ポーションはまだ取っておこう！ 今は「小突き」を使ってみて。')
-    expect(focusSelector('ポーション')).toBe('.topbar__potions .potion-slot:not(.potion-slot--empty)')
+    expect(focusSelector('ポーション')).toBe('.pack-button--battle')
     expect(focusSelector('手札の即応')).toBe('.hand [data-card-def="universal_common_immediate_response"]')
   })
   it('ポーションを捨てようとすると、注意 → 別の言い方の注意 →「こら～！！！」の順で返す', () => {

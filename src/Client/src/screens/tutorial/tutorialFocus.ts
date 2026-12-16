@@ -30,8 +30,8 @@ const FOCUS_SELECTORS: Record<string, string> = {
   奥義ボタン: '.combo-skill-control--ultimate',
   自分の攻勢: '.battle__side--player .status-buffs',
   敵の状態: '.battle__side--enemy .status-buffs',
-  // 持っているポーション（空の枠は囲まない）。
-  ポーション: '.topbar__potions .potion-slot:not(.potion-slot--empty)',
+  // エナジーの上のバックパック。
+  ポーション: '.pack-button--battle',
 }
 
 export function focusSelector(focus: string | null): string | null {

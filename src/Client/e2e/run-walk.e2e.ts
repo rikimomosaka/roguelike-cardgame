@@ -74,12 +74,17 @@ function createWalker(page: Page, tag: string, roomSeatName: string | null = nul
       const skip = page.getByRole('button', { name: '演出を進める' })
       if (await skip.isVisible().catch(() => false)) await skip.click(SHORT).catch(() => {})
       else await page.getByRole('button', { name: '入手する' }).click(SHORT).catch(() => {})
+    } else if (await visible(page, '.pack-panel')) {
+      if (await visible(page, '.pack-danger')) await page.locator('.pack-danger').click(SHORT)
+      else await page.locator('.pack-panel header button').click(SHORT)
+    } else if (await visible(page, '.rw-destination')) {
+      await page.getByRole('button', { name: 'デッキに加える' }).click(SHORT)
     } else if (await visible(page, '.rw-picker__card')) {
       // カード報酬: 左の 1 枚を取る。
       await mark('card-pick')
       await page.locator('.rw-picker__card').first().click(SHORT).catch(() => {})
     } else if (await reward.isVisible().catch(() => false)) {
-      // 報酬: 受け取れるものを上から 1 回ずつ押し（ポーションは枠が一杯だと断られる）、押す物が無くなったら閉じる。
+      // 報酬: 受け取れるものを上から 1 回ずつ押し、押す物が無くなったら閉じる。
       await mark('reward')
       const tiles = reward.locator('.rw-tile:enabled')
       let clicked = false

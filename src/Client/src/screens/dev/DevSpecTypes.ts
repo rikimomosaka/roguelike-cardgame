@@ -475,6 +475,8 @@ export const EFFECT_ACTION_FIELDS: Record<string, (keyof CardEffect)[]> = {
 
   // Run-state actions used by relics. They remain in the shared editor because
   // the same CardEffect contract backs cards, relics, potions and skills.
+  expandBackpackRight: ['amount', 'trigger'],
+  expandBackpackUp: ['amount', 'trigger'],
   gainMaxHp: ['amount', 'trigger'],
   gainGold: ['amount', 'trigger'],
   healHp: ['amount', 'trigger'],

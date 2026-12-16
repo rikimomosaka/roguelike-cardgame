@@ -41,7 +41,7 @@ function participant(slot: number, over: Partial<BattleParticipantDto> = {}): Ba
     comboCount: 0, maxComboThisTurn: 0, comboGauge: slot, lastPlayedOrigCost: null,
     nextCardComboFreePass: false, wildUsedInCurrentCombo: false,
     usedCharacterSkillIdsThisTurn: [], characterSkillUsesThisTurn: {}, cardUsesThisTurn: {},
-    cardUseLockedThisTurn: false, ownedRelicIds: [], potions: [`potion_${slot}`],
+    cardUseLockedThisTurn: false, ownedRelicIds: [], backpack: { width: 3, height: 3, items: [{ id: 1, definitionId: `potion_${slot}`, origin: 'Stored', shape: '#/#', position: { x: 0, y: 0 }, consumable: false }] },
     potionUsesThisTurn: {}, pendingCardPlay: null, characterSkillsRestricted: false,
     cpuCardPlaysThisTurn: 0, isReady: false, humanOwned: true, pendingControllerKind: null,
     ...over,
@@ -52,7 +52,7 @@ function battle(participants: BattleParticipantDto[], allies: CombatActorDto[]):
   const first = participants[0]
   return {
     turn: 1, phase: 'PlayerInput', outcome: 'Pending', allies, enemies: [],
-    hand: first.hand, energy: first.energy, potions: first.potions, comboGauge: first.comboGauge,
+    hand: first.hand, energy: first.energy, backpack: first.backpack, comboGauge: first.comboGauge,
     drawPile: [], discardPile: [], exhaustPile: [], participants, actionRevision: 0,
   } as unknown as BattleStateDto
 }
@@ -106,7 +106,7 @@ describe('partyControl', () => {
 
     expect(view.hand).toEqual([{ instanceId: 'card_2', cardDefinitionId: 'strike' }])
     expect(view.energy).toBe(5)
-    expect(view.potions).toEqual(['potion_2'])
+    expect(view.backpack.items.map(i => i.definitionId)).toEqual(['potion_2'])
     expect(view.comboGauge).toBe(2)
     expect(view.participants).toBe(state.participants)
     expect(view.controlledParticipantId).toBe('player:2')

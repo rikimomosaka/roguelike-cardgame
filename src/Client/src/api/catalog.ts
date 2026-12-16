@@ -43,6 +43,8 @@ export type PotionCatalogEntry = {
   name: string
   rarity: number
   usableOutsideBattle: boolean
+  shape?: string
+  isPotion?: boolean
   description: string
   usesPerTurn?: number
   /** 対象を選んで使うポーションの側。対象を取らなければ null。 */

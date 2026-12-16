@@ -110,7 +110,7 @@ export function snapshotParticipant(
     characterSkillUsesThisTurn: { ...participant.characterSkillUsesThisTurn },
     cardUsesThisTurn: { ...participant.cardUsesThisTurn },
     ownedRelicIds: participant.ownedRelicIds.slice(),
-    potions: participant.potions.slice(),
+    backpack: participant.backpack,
     potionUsesThisTurn: { ...participant.potionUsesThisTurn },
     finisherRecord: snapshotFinisherRecord(participant.finisherRecord),
   }
@@ -195,7 +195,7 @@ export function snapshotBattleState(state: BattleStateDto): BattleStateDto {
       ? { ...state.characterSkillUsesThisTurn }
       : state.characterSkillUsesThisTurn,
     ownedRelicIds: state.ownedRelicIds.slice(),
-    potions: state.potions.slice(),
+    backpack: state.backpack,
     potionUsesThisTurn: state.potionUsesThisTurn
       ? { ...state.potionUsesThisTurn }
       : state.potionUsesThisTurn,
@@ -326,7 +326,7 @@ export function projectParticipantForDisplay(
       ?? state.comboCarryoverPending
       ?? false,
     ownedRelicIds: participant.ownedRelicIds,
-    potions: participant.potions,
+    backpack: participant.backpack,
     potionUsesThisTurn: participant.potionUsesThisTurn,
     pendingCardPlay: participant.pendingCardPlay,
     characterSkillsRestricted: participant.characterSkillsRestricted

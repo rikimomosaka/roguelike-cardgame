@@ -67,7 +67,7 @@ function member(slot: number, over: Partial<RunPartyMemberStateDto> = {}): RunPa
     memberId: `player:${slot}`, slotIndex: slot,
     characterId: ['default', 'striker_shion', 'striker_cain'][slot],
     controlMode: 'Human', currentHp: 60 + slot, maxHp: 80, gold: 100 + slot,
-    deck: [], potions: ['', '', ''], potionSlotCount: 3, relics: [],
+    deck: [], backpack: { width: 3, height: 3, items: [] }, relics: [],
     activeReward: null, activeMerchant: null, activeEvent: null,
     activeRestPending: false, activeRestCompleted: false, activeActStartRelicChoice: null,
     restHealPreview: null, discardUsesSoFar: 0,
@@ -83,7 +83,7 @@ function snapshot(members: RunPartyMemberStateDto[], room: RoomPart = {}): RunSn
     run: {
       schemaVersion: 10, currentAct: 1, currentNodeId: 0, visitedNodeIds: [0], unknownResolutions: {},
       characterId: host.characterId, currentHp: host.currentHp, maxHp: host.maxHp, gold: host.gold,
-      deck: host.deck, relics: host.relics, potions: host.potions, potionSlotCount: 3,
+      deck: host.deck, relics: host.relics, backpack: host.backpack,
       activeBattle: null, activeReward: host.activeReward, activeMerchant: host.activeMerchant,
       activeEvent: host.activeEvent, activeRestPending: host.activeRestPending,
       activeRestCompleted: host.activeRestCompleted, playSeconds: 0, savedAtUtc: '2026-12-06T00:00:00Z',
@@ -183,7 +183,7 @@ describe('MapScreen: ルームのラン', () => {
       member(0, {
         gold: 123,
         deck: [{ id: 'universal_basic_attack', upgraded: false }, { id: 'universal_basic_defense', upgraded: true }],
-        relics: ['relic_a'], potions: ['potion_a', '', ''],
+        relics: ['relic_a'], backpack: { width: 3, height: 3, items: [{ id: 1, definitionId: 'potion_a', origin: 'Stored', shape: '#/#', position: { x: 0, y: 0 }, consumable: false }] },
       } as Partial<RunPartyMemberStateDto>),
       member(1),
     ]))
@@ -195,7 +195,7 @@ describe('MapScreen: ルームのラン', () => {
     expect(dialog).toHaveTextContent('123')
     expect(within(dialog).getByRole('list', { name: 'デッキ (2枚)' }).children).toHaveLength(2)
     expect(within(dialog).getByRole('list', { name: 'レリック (1個)' }).children).toHaveLength(1)
-    expect(within(dialog).getByRole('list', { name: 'ポーション (1/3)' }).children).toHaveLength(3)
+    expect(within(dialog).getByRole('list', { name: 'バックパック' }).children).toHaveLength(1)
     // 開いた時は「閉じる」に合わせる（レリックに合うと、その説明が開いた瞬間に出てしまう）。
     await waitFor(() => expect(within(dialog).getByRole('button', { name: '閉じる' })).toHaveFocus())
 

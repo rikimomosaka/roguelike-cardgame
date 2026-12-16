@@ -310,7 +310,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       if (victory) {
         const hero = victory.allies.find(actor => actor.definitionId === 'hero')
         setSnapshot({ ...started, run: {
-          ...started.run, currentHp: hero?.currentHp ?? started.run.currentHp, potions: victory.potions,
+          ...started.run, currentHp: hero?.currentHp ?? started.run.currentHp, backpack: victory.backpack,
         } })
       }
       await showGuide(true)

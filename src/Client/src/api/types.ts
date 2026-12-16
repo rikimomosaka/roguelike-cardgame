@@ -188,8 +188,7 @@ export type RunStateDto = {
   maxHp: number
   gold: number
   deck: CardInstanceDto[]
-  potions: string[]
-  potionSlotCount: number
+  backpack: BackpackDto
   activeBattle: BattlePlaceholderStateDto | null
   activeReward: RewardStateDto | null
   activeMerchant: MerchantInventoryDto | null
@@ -245,8 +244,7 @@ export type RunPartyMemberStateDto = {
   maxHp: number
   gold: number
   deck: CardInstanceDto[]
-  potions: string[]
-  potionSlotCount: number
+  backpack: BackpackDto
   relics: string[]
   activeReward: RewardStateDto | null
   activeMerchant: MerchantInventoryDto | null
@@ -448,7 +446,32 @@ export type CombatActorDto = {
   intent: IntentDto | null
 }
 
+export type PackPosition = { x: number; y: number; rotation?: number }
+export type PackItem = {
+  id: number
+  definitionId: string
+  position: PackPosition | null
+  shape: string
+  origin: 'Stored' | 'Event' | 'Merchant' | 'Reward' | 'RewardCard'
+  card?: CardInstanceDto | null
+  consumable: boolean
+}
+export type BackpackDto = {
+  width: number
+  height: number
+  items: PackItem[]
+  cards?: Record<number, BattleCardInstanceDto>
+  restrictions?: Record<number, string | null>
+  targets?: Record<number, ActorSide | null>
+}
+export type PackEdit =
+  | { action: 'move'; itemId: number; position: PackPosition | null }
+  | { action: 'close'; confirmed: number[]; rewardCardId?: number }
+  | { action: 'reselect' | 'use'; itemId: number }
+  | { action: 'chooseCard'; cardId: string }
+
 export type BattleCardInstanceDto = {
+  consumable?: boolean
   instanceId: string
   cardDefinitionId: string
   isUpgraded: boolean
@@ -606,7 +629,7 @@ export type BattleStateDto = {
   lastPlayedOrigCost: number | null
   nextCardComboFreePass: boolean
   ownedRelicIds: string[]
-  potions: string[]
+  backpack: BackpackDto
   potionUsesThisTurn?: Record<string, number>
   encounterId: string
   /** Phase 10.5.M2-Choose: choose 中なら non-null。modal を表示。 */
@@ -688,7 +711,7 @@ export type BattleParticipantDto = {
   cardUsesThisTurn: Record<string, number>
   cardUseLockedThisTurn: boolean
   ownedRelicIds: string[]
-  potions: string[]
+  backpack: BackpackDto
   potionUsesThisTurn: Record<string, number>
   pendingCardPlay: PendingCardPlayDto | null
   characterSkillsRestricted?: boolean

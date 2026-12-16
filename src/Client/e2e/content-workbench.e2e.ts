@@ -62,7 +62,7 @@ test('all game data layers open in the full-viewport content workbench', async (
   await expect(page.getByRole('button', { name: /^v1（使用中）\s*approved-v2/ })).toHaveAttribute('aria-expanded', 'true')
 
   const kinds = [
-    'ポーション', 'レリック', '敵キャラクター', '召喚キャラクター',
+    '消耗品', 'レリック', '敵キャラクター', '召喚キャラクター',
     '敵編成', 'イベント', '各層の報酬プール', '各層の開始レリック', '商店価格', 'マップ生成',
   ]
   for (const label of kinds) {

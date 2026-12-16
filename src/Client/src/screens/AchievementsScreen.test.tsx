@@ -177,7 +177,7 @@ describe('AchievementsScreen', () => {
     expect(screen.getByText('該当するキャラクターはいません。')).toBeInTheDocument()
     search('キャラクター', '')
 
-    for (const [tabName, label] of [[/キャラクター/, 'キャラクター'], [/レリック/, 'レリック'], [/ポーション/, 'ポーション'], [/モンスター/, 'モンスター']] as const) {
+    for (const [tabName, label] of [[/キャラクター/, 'キャラクター'], [/レリック/, 'レリック'], [/消耗品/, '消耗品'], [/モンスター/, 'モンスター']] as const) {
       fireEvent.click(screen.getByRole('tab', { name: tabName }))
       const toggle = await screen.findByRole('button', { name: /^絞り込み/ })
       expect(toggle).toHaveAttribute('aria-expanded', 'true')
@@ -478,7 +478,7 @@ describe('AchievementsScreen', () => {
     fireEvent.mouseEnter(relicImage.closest('.achievements__tile-cell')!)
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('tab', { name: /^ポーション/ }))
+    fireEvent.click(screen.getByRole('tab', { name: /^消耗品/ }))
     await waitFor(() => expect(container.querySelector(
       '.achievements__tile-cell.is-locked img[src="/assets/icons/potions/fire_potion.png"]',
     )).not.toBeNull())
