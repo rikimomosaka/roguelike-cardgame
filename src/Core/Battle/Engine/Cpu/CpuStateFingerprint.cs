@@ -131,6 +131,26 @@ internal static class CpuStateFingerprint
         Add(ref hash, Unordered(participant.ExhaustPile));
         Add(ref hash, Unordered(participant.SummonHeld));
         Add(ref hash, Unordered(participant.PowerCards));
+        Add(ref hash, Unordered(participant.ConsumedPowers));
+        Add(ref hash, participant.Backpack.Width);
+        Add(ref hash, participant.Backpack.Height);
+        foreach (var item in participant.Backpack.Items)
+        {
+            Add(ref hash, item.Id);
+            Add(ref hash, item.DefinitionId);
+            Add(ref hash, item.Shape);
+            Add(ref hash, item.Position?.X ?? -1);
+            Add(ref hash, item.Position?.Y ?? -1);
+            Add(ref hash, item.Consumable ? 1 : 0);
+            if (item.Card is not { } stored) continue;
+            Add(ref hash, stored.Upgraded ? 1 : 0);
+            foreach (var mark in stored.EffectiveAugments)
+            {
+                Add(ref hash, mark.KeywordId ?? string.Empty);
+                Add(ref hash, mark.Count);
+                Add(ref hash, mark.EffectJson ?? string.Empty);
+            }
+        }
 
         ulong uses = 0;
         foreach (var use in participant.CardUsesThisTurn)
@@ -194,6 +214,7 @@ internal static class CpuStateFingerprint
         ulong hash = OffsetBasis;
         Add(ref hash, card.InstanceId);
         Add(ref hash, card.CardDefinitionId);
+        Add(ref hash, card.Consumable ? 1 : 0);
         Add(ref hash, card.IsUpgraded ? 1 : 0);
         Add(ref hash, card.CostOverride ?? -1);
         foreach (var modifier in card.EffectiveCostModifiers)

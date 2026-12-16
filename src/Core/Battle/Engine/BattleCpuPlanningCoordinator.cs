@@ -397,6 +397,8 @@ public static class BattleCpuPlanningCoordinator
                     step = candidate;
                     skillId = candidate.SkillId;
                 }
+                else if (candidate.BackpackItemId is { } id && decidingNow.Backpack.Items.Any(i => i.Id == id))
+                    step = candidate;
                 else if (candidate.Kind == CpuPlannedStepKind.Card
                     && BattleParticipantAccess.TryGet(current, participantId, out var holder))
                 {
@@ -422,7 +424,8 @@ public static class BattleCpuPlanningCoordinator
                 // 使えるカード・戦技が 1 つも無い時は、今までどおり NoLegalAction。
                 bool canStillAct = GetLegalActionKeys(current, participantId, catalog)
                     .Any(key => key.StartsWith("card:", StringComparison.Ordinal)
-                        || key.StartsWith("skill:", StringComparison.Ordinal));
+                        || key.StartsWith("skill:", StringComparison.Ordinal)
+                        || key.StartsWith("backpack:", StringComparison.Ordinal));
                 current = CommitStop(
                     current,
                     participantId,
@@ -491,7 +494,22 @@ public static class BattleCpuPlanningCoordinator
             var actionEvents = new List<BattleEvent>();
             try
             {
-                if (handIndex >= 0)
+                if (step?.BackpackItemId is { } itemId)
+                {
+                    var item = projectedBefore.Backpack.Get(itemId);
+                    if (item.Card != null && catalog.TryGetCard(item.DefinitionId, out cardDefinition))
+                    {
+                        cardSnapshot = BattleEngine.BackpackCard(item, participantId);
+                        costBreakdown = BattleCardCostCalculator.EvaluateForHand(
+                            projectedBefore, cardSnapshot, cardDefinition, actorBefore);
+                        usesBefore = projectedBefore.CardUsesThisTurn.GetValueOrDefault(cardDefinition.Id);
+                    }
+                    var used = BattleEngine.UseBackpack(current, participantId, itemId,
+                        targetEnemyIndex, targetAllyIndex, rng, catalog);
+                    current = used.Item1;
+                    AppendEvents(actionEvents, used.Item2);
+                }
+                else if (handIndex >= 0)
                 {
                     cardSnapshot = projectedBefore.Hand[handIndex];
                     if (!catalog.TryGetCard(cardSnapshot.CardDefinitionId, out cardDefinition))
@@ -640,15 +658,16 @@ public static class BattleCpuPlanningCoordinator
             actions.Add(new CpuCommittedAction(
                 participantId,
                 actingActorId,
-                cardSnapshot?.InstanceId ?? string.Empty,
-                cardSnapshot?.CardDefinitionId ?? string.Empty,
+                cardSnapshot?.InstanceId ?? step?.CardInstanceId ?? string.Empty,
+                cardSnapshot?.CardDefinitionId ?? step?.CardDefinitionId ?? string.Empty,
                 costBreakdown?.PayableCost ?? 0,
-                handIndex >= 0 ? targetEnemyIndex : null,
-                handIndex >= 0 ? targetAllyIndex : null,
+                targetEnemyIndex,
+                targetAllyIndex,
                 debugReason,
                 actionEvents.ToImmutableArray())
             {
                 SkillId = handIndex >= 0 ? null : skillId,
+                BackpackItemId = step?.BackpackItemId,
                 CardSnapshot = cardSnapshot,
                 CostBreakdown = costBreakdown,
                 UsesBefore = usesBefore,
@@ -927,13 +946,8 @@ public static class BattleCpuPlanningCoordinator
 
         foreach (var item in projected.Backpack.Items)
         {
-            string potionId = item.DefinitionId;
-            if (string.IsNullOrEmpty(potionId)
-                || !catalog.TryGetPotion(potionId, out var potion)
-                || PotionUsageTracker.HasReachedLimit(
-                    projected, potion.Id, potion.UsesPerTurn))
-                continue;
-            result.Add($"potion:{item.Id}:{potion.Id}");
+            if (BattleEngine.BackpackRestriction(projected, actor, item, catalog) == null)
+                result.Add($"backpack:{item.Id}:{item.DefinitionId}");
         }
 
         return result;
@@ -1349,6 +1363,7 @@ public sealed record CpuCommittedAction(
 
     /// <summary>The battle turn on which this decision was committed.</summary>
     public int Turn { get; init; }
+    public int? BackpackItemId { get; init; }
     public BattleCardInstance? CardSnapshot { get; init; }
     public CardCostBreakdown? CostBreakdown { get; init; }
     public int UsesBefore { get; init; }

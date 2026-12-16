@@ -19,6 +19,7 @@ internal enum CpuPlannedStepKind
 
     /// <summary>計画を始めた時に残っていた、カードの選択待ちに答える。</summary>
     Choice,
+    Backpack,
 }
 
 /// <summary>計画の 1 手。カードは手札の番号ではなくカード個体の ID で覚える（実行する時の手札から探し直す）。</summary>
@@ -34,7 +35,8 @@ internal sealed record CpuPlannedStep(
     string? SkillId,
     ImmutableArray<ImmutableArray<string>> ChoiceSelections,
     ulong PredictedFingerprint,
-    bool RevealsHiddenInfo);
+    bool RevealsHiddenInfo,
+    int? BackpackItemId = null);
 
 /// <summary>1 回の計画の結果。Steps が空なら「これ以上は使わない」。</summary>
 /// <param name="Value">選んだ計画の点（ランダムな効果がある時は標本の平均）。</param>
@@ -316,7 +318,8 @@ internal sealed class CpuTurnSearch
         string CardDefinitionId,
         int? TargetEnemyIndex,
         int? TargetAllyIndex,
-        string? SkillId);
+        string? SkillId,
+        int? BackpackItemId = null);
 
     private CpuTurnPlan Run(BattleState rootState)
     {
@@ -689,6 +692,9 @@ internal sealed class CpuTurnSearch
                 return BattleEngine.PlayCard(
                     state, _participantId, action.HandIndex,
                     action.TargetEnemyIndex, action.TargetAllyIndex, rng, _catalog).Item1;
+            case CpuPlannedStepKind.Backpack:
+                return BattleEngine.UseBackpack(state, _participantId, action.BackpackItemId!.Value,
+                    action.TargetEnemyIndex, action.TargetAllyIndex, rng, _catalog).Item1;
             case CpuPlannedStepKind.Skill:
                 return BattleEngine.UseCharacterSkill(
                     state, _participantId, action.SkillId!, _catalog, rng).Item1;
@@ -775,7 +781,7 @@ internal sealed class CpuTurnSearch
             action.SkillId,
             selections,
             fingerprint,
-            RevealsHiddenInfo: newlyDrawn > 0 || usedRandom);
+            RevealsHiddenInfo: newlyDrawn > 0 || usedRandom, BackpackItemId: action.BackpackItemId);
 
         ulong key = SeenKey(fingerprint, unknown);
         if (_seen.TryGetValue(key, out var existing))
@@ -949,7 +955,7 @@ internal sealed class CpuTurnSearch
         action.SkillId,
         ImmutableArray<ImmutableArray<string>>.Empty,
         PredictedFingerprint: 0UL,
-        RevealsHiddenInfo: false);
+        RevealsHiddenInfo: false, BackpackItemId: action.BackpackItemId);
 
     /// <summary>
     /// 貪欲法の続きの次の 1 手: 価値のあるカードを貪欲法の順で。使えるカードが無ければ、奥義 → 戦技（使えるなら）。
@@ -1351,6 +1357,11 @@ internal sealed class CpuTurnSearch
                 CpuPlannedStepKind.Card, handIndex, step.CardInstanceId, step.CardDefinitionId,
                 targetEnemyIndex, step.TargetAllyIndex, null);
         }
+        else if (step.BackpackItemId is { } itemId)
+        {
+            action = new CandidateAction(step.Kind, -1, step.CardInstanceId, step.CardDefinitionId,
+                targetEnemyIndex, step.TargetAllyIndex, null, itemId);
+        }
         else if (step.Kind == CpuPlannedStepKind.Skill)
         {
             action = new CandidateAction(
@@ -1607,6 +1618,11 @@ internal sealed class CpuTurnSearch
                 CpuPlannedStepKind.Card, handIndex, step.CardInstanceId, step.CardDefinitionId,
                 step.TargetEnemyIndex, step.TargetAllyIndex, null), rng);
         }
+        else if (step.BackpackItemId is { } itemId)
+        {
+            next = ApplyAction(state, new CandidateAction(step.Kind, -1, step.CardInstanceId,
+                step.CardDefinitionId, step.TargetEnemyIndex, step.TargetAllyIndex, null, itemId), rng);
+        }
         else if (step.Kind == CpuPlannedStepKind.Skill)
         {
             next = ApplyAction(state, new CandidateAction(
@@ -1777,6 +1793,32 @@ internal sealed class CpuTurnSearch
     /// fromTarget 番目から toTarget 番目の手前までを作る（対象を選ばない手は fromTarget が 0 の時だけ）。
     /// </summary>
     /// <param name="moreTargets">toTarget 番目より後ろにも、対象の候補がある。</param>
+    private void AddBackpackActions(BattleState projected, CombatActor actor, int actorIndex,
+        List<CandidateAction> actions)
+    {
+        foreach (var item in projected.Backpack.Items)
+        {
+            if (BattleEngine.BackpackRestriction(projected, actor, item, _catalog) != null) continue;
+            IEnumerable<CardEffect> effects;
+            if (item.Card is { } card && _catalog.TryGetCard(item.DefinitionId, out var def))
+                effects = (card.Upgraded ? def.UpgradedEffects ?? def.Effects : def.Effects)
+                    .Concat(BattleEngine.BackpackCard(item, _participantId).AugmentedEffects());
+            else if (_catalog.TryGetPotion(item.DefinitionId, out var potion)) effects = potion.Effects;
+            else continue;
+
+            var single = effects.Where(e => e.Scope == EffectScope.Single).ToArray();
+            IEnumerable<int?> enemies = single.Any(e => e.Side == EffectSide.Enemy || e.Action == "attack")
+                ? Enumerable.Range(0, projected.Enemies.Length).Where(i => projected.Enemies[i].IsAlive)
+                    .Select(i => (int?)i) : [null];
+            IEnumerable<int?> allies = single.Any(e => e.Side == EffectSide.Ally && e.Action != "attack")
+                ? AllyTargets(projected, actorIndex) : [null];
+            foreach (var enemy in enemies)
+            foreach (var ally in allies)
+                actions.Add(new CandidateAction(CpuPlannedStepKind.Backpack, -1,
+                    $"pack:{_participantId}:{item.Id}", item.DefinitionId, enemy, ally, null, item.Id));
+        }
+    }
+
     private List<CandidateAction> EnumerateAllyActions(
         Node node, int fromTarget, int toTarget, out bool moreTargets)
     {
@@ -1815,6 +1857,7 @@ internal sealed class CpuTurnSearch
         }
 
         if (!_cardsAllowed) return result;
+        if (fromTarget == 0) AddBackpackActions(projected, actor, actorIndex, result);
         foreach (var candidate in PlayableCards(node, projected, actor))
         {
             var effects = candidate.Card.IsUpgraded && candidate.Definition.UpgradedEffects is not null

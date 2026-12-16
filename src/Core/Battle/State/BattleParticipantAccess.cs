@@ -347,6 +347,7 @@ public static class BattleParticipantAccess
             PendingCardPlay: state.PendingCardPlay,
             IsReady: false)
         {
+            ConsumedPowers = state.ConsumedPowers,
             PlayedCardHistoryThisTurn = state.PlayedCardHistoryThisTurn,
             RepriseEligibleHistory = state.RepriseEligibleHistory,
             CurrentComboCardHistory = state.CurrentComboCardHistory,
@@ -391,6 +392,7 @@ public static class BattleParticipantAccess
         PotionUsesThisTurn = primary.PotionUsesThisTurn,
         PendingCardPlay = primary.PendingCardPlay,
         CharacterId = primary.CharacterId,
+        ConsumedPowers = primary.ConsumedPowers,
         PlayedCardHistoryThisTurn = primary.PlayedCardHistoryThisTurn,
         RepriseEligibleHistory = primary.RepriseEligibleHistory,
         CurrentComboCardHistory = primary.CurrentComboCardHistory,
@@ -434,6 +436,7 @@ public static class BattleParticipantAccess
         PotionUsesThisTurn = state.PotionUsesThisTurn,
         PendingCardPlay = state.PendingCardPlay,
         CharacterId = state.CharacterId,
+        ConsumedPowers = state.ConsumedPowers,
         PlayedCardHistoryThisTurn = state.PlayedCardHistoryThisTurn,
         RepriseEligibleHistory = state.RepriseEligibleHistory,
         CurrentComboCardHistory = state.CurrentComboCardHistory,

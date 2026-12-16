@@ -155,6 +155,7 @@ internal sealed class CpuEvaluationContext
     public Dictionary<string, bool> OwnAliveAtRoot { get; } = new(StringComparer.Ordinal);
 
     /// <summary>計画を始めた時のデッキの質（ここからの増減だけを点にする）。</summary>
+    public int RootItemCount { get; private set; }
     public double RootDeckQuality { get; private set; }
 
     /// <summary>ゲージで使う戦技・奥義（ゲージのコストと、ゲージの素の価値を上回る分）。</summary>
@@ -205,6 +206,7 @@ internal sealed class CpuEvaluationContext
             context.ExpectedDrawWorthByEnergy = CpuCardWorth.ExpectedDrawWorthByEnergy(
                 hidden, actor, catalog, out double averageCost);
             context.AverageHiddenCost = Math.Max(0.5, averageCost);
+            context.RootItemCount = participant.Backpack.Items.Length;
             context.RootDeckQuality = context.DeckQuality(participant);
         }
         return context;
@@ -378,7 +380,10 @@ internal static class CpuStateEvaluator
         var own = allyView ? state.Allies : state.Enemies;
         var opponents = allyView ? state.Enemies : state.Allies;
 
-        double value = 0;
+        // 失う消耗品1つにつき、平常時のHP約10点分を温存価値とする。勝敗・戦闘不能を優先。
+        int spent = allyView && context.RootItemCount > 0 && context.FindParticipant(state) is { } owner
+            ? context.RootItemCount - owner.Backpack.Items.Length : 0;
+        double value = -spent * 10 * weights.OwnHp;
         bool terminal = state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending;
         if (state.Outcome == RoguelikeCardGame.Core.Battle.State.BattleOutcome.Victory)
             value += allyView ? weights.Win : -weights.Win;

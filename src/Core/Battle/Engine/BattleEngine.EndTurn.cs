@@ -49,6 +49,7 @@ public static partial class BattleEngine
     {
         if (state.Phase != BattlePhase.PlayerInput)
             throw new InvalidOperationException($"EndTurn requires Phase=PlayerInput, got {state.Phase}");
+        if (state.Backpack.HasOutside) throw new InvalidOperationException("整理を終えてください。");
         RejectWhileCardChoiceIsPending(state, "EndTurn");
 
         var events = new List<BattleEvent>

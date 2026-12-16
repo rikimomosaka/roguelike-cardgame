@@ -157,6 +157,8 @@ public static partial class BattleEngine
         if (!IsParticipantActorAlive(state, participant))
             throw new InvalidOperationException(
                 $"Battle participant '{participantId}' has no living actor.");
+        if (participant.Backpack.HasOutside || participant.IsReady)
+            throw new InvalidOperationException("整理を終え、READYを解除してください。");
         if (participant.PendingCardPlay is not null)
             throw new InvalidOperationException(
                 $"Battle participant '{participantId}' must resolve its card choice before auto play.");
@@ -231,6 +233,8 @@ public static partial class BattleEngine
         if (participant.IsReady && participant.PendingControllerKind == BattleParticipantControllerKind.Cpu)
             return (state, false);
 
+        if (participant.Backpack.HasOutside)
+            state = BattleParticipantAccess.Replace(state, participant with { Backpack = participant.Backpack.SettleCpu() });
         var current = participant.PendingControllerKind == BattleParticipantControllerKind.Cpu
             ? state
             : RequestController(state, participantId, BattleParticipantControllerKind.Cpu);

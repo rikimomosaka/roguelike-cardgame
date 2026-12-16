@@ -59,6 +59,7 @@ public static partial class BattleEngine
         if (!IsParticipantActorAlive(initialized, participant))
             throw new InvalidOperationException(
                 $"Battle participant '{participantId}' has no living actor.");
+        if (participant.Backpack.HasOutside) throw new InvalidOperationException("整理を終えてください。");
         if (participant.PendingCardPlay is not null)
             throw new InvalidOperationException(
                 $"Battle participant '{participantId}' must resolve its card choice before Ready.");

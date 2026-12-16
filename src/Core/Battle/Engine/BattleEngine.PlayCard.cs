@@ -818,7 +818,12 @@ public static partial class BattleEngine
                 $"FinalizeCardPlay: card '{card.InstanceId}' not in Hand at finalize time");
         s = s with { Hand = s.Hand.RemoveAt(handIdx) };
 
-        if (hasExhaustSelf)
+        if (card.Consumable && !isUnit)
+        {
+            // アーツは発動元だけ保持し、喪失・retainSelf より消耗を優先する。
+            return isPower ? s with { ConsumedPowers = s.ConsumedPowers.Add(card) } : s;
+        }
+        if (hasExhaustSelf && !card.Consumable)
         {
             s = s with { ExhaustPile = s.ExhaustPile.Add(card) };
         }

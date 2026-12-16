@@ -297,7 +297,7 @@ internal static class PowerTriggerProcessor
         var caster = FindLivingAlly(current, actorInstanceId);
         if (caster is null) return (current, events);
 
-        foreach (var card in current.PowerCards.ToArray())
+        foreach (var card in current.PowerCards.Concat(current.ConsumedPowers).ToArray())
         {
             if (!catalog.Cards.TryGetValue(
                     card.CardDefinitionId, out var definition))
@@ -369,7 +369,7 @@ internal static class PowerTriggerProcessor
         var caster = FindLivingAlly(current, actorInstanceId);
         if (caster is null) return (current, events);
 
-        foreach (var card in current.PowerCards.ToArray())
+        foreach (var card in current.PowerCards.Concat(current.ConsumedPowers).ToArray())
         {
             if (!catalog.Cards.TryGetValue(
                     card.CardDefinitionId, out var definition))

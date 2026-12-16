@@ -40,6 +40,9 @@ public sealed record BattleState(
     /// <summary>Phase 10.5.M2-Choose: choose 中の保留状態。null=非保留。</summary>
     PendingCardPlay? PendingCardPlay = null)
 {
+    /// <summary>消耗したアーツの発動元。パイル操作の対象にはならない。</summary>
+    public ImmutableArray<BattleCardInstance> ConsumedPowers { get; init; } = [];
+
     /// <summary>
     /// Independently controlled card-resource owners in stable turn order.
     /// Empty/default is a supported legacy solo snapshot; use
