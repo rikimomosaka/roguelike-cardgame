@@ -355,8 +355,8 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
   const hostUnready = host.page.getByRole('button', { name: 'READY 解除', exact: true })
   await expect(hostUnready).toHaveText('UNDO')
   // READY でほかの人を待っている間は、そのことが出る（操作できない間は「待機中」）。操作できるゲストには出ない。
-  await expect(host.page.locator('.battle-wait')).toContainText('待機中')
-  await expect(host.page.locator('.battle-wait')).toContainText('ほかのプレイヤーを待っています')
+  await expect(host.page.locator('.battle-wait')).toContainText('WAITING')
+  await expect(host.page.locator('.battle-wait')).toContainText('For other players')
   await expect(guest.page.locator('.battle-wait')).toHaveCount(0)
   await host.page.screenshot({ path: 'test-results/room-battle-auto.png' })
   await hostUnready.click()
@@ -387,7 +387,7 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
   await expect(host.page.locator('.battle-state-ribbon__turn')).toHaveText('TURN 1')
   await pressReady(host.page)
   // ターンの解決を流している間は操作できないので、「待機中」が出る（流し終わると消える）。
-  await expect(guest.page.locator('.battle-wait')).toContainText('ターンの進行中', { timeout: 15_000 })
+  await expect(guest.page.locator('.battle-wait')).toContainText('Resolving turn', { timeout: 15_000 })
   await guest.page.screenshot({ path: 'test-results/room-battle-wait.png' })
   for (const seat of [host, guest]) {
     await expect(seat.page.locator('.battle-state-ribbon__turn')).toHaveText('TURN 2', { timeout: 30_000 })
