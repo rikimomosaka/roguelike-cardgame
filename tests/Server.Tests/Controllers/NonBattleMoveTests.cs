@@ -164,6 +164,7 @@ public class NonBattleMoveTests : IClassFixture<TempDataFactory>
                 {
                     (await client.PostAsync("/api/v1/runs/current/reward/potion", null))
                         .EnsureSuccessStatusCode();
+                    await BattleTestHelpers.CloseRewardItemAsync(client);
                 }
 
                 // Card choice: skip if present (cards may be empty for non-battle).
@@ -201,8 +202,7 @@ public class NonBattleMoveTests : IClassFixture<TempDataFactory>
         var repo = _factory.Services.GetRequiredService<ISaveRepository>();
         var s = await repo.TryLoadAsync(accountId, CancellationToken.None);
         if (s is null) return;
-        var empty = ImmutableArray.CreateRange(System.Linq.Enumerable.Repeat("", s.PotionSlotCount));
-        await repo.SaveAsync(accountId, s with { Potions = empty }, CancellationToken.None);
+        await repo.SaveAsync(accountId, s with { Backpack = Core.BackpackState.Empty }, CancellationToken.None);
     }
 
     private async Task<(HttpClient client, List<int> path, MapInfo map)?> SetupWalkAsync(

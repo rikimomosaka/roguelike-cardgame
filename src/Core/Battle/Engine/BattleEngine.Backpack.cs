@@ -61,6 +61,16 @@ public static partial class BattleEngine
             enemy, ally, rng, catalog);
     }
 
+    public static EffectSide? BackpackTarget(PackItem item, DataCatalog data)
+    {
+        if (item.Card is not { } card)
+            return data.TryGetPotion(item.DefinitionId, out var potion) ? potion.TargetSide : null;
+        if (!data.TryGetCard(card.Id, out var def)) return null;
+        var effects = card.Upgraded ? def.UpgradedEffects ?? def.Effects : def.Effects;
+        var target = effects.FirstOrDefault(e => e.Scope == EffectScope.Single);
+        return target?.Action == "attack" ? EffectSide.Enemy : target?.Side;
+    }
+
     public static string? BackpackRestriction(BattleState projected, CombatActor actor, PackItem item,
         DataCatalog catalog)
     {

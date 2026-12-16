@@ -1,7 +1,7 @@
 namespace RoguelikeCardGame.Server.Dtos;
 
 public sealed record UsePotionRequestDto(
-    int PotionIndex,
+    int ItemId,
     int? TargetEnemyIndex,
     int? TargetAllyIndex,
     string? ParticipantId = null,

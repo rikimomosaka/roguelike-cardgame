@@ -33,7 +33,7 @@ public sealed record BattleParticipantDto(
     IReadOnlyDictionary<string, int> CardUsesThisTurn,
     bool CardUseLockedThisTurn,
     IReadOnlyList<string> OwnedRelicIds,
-    IReadOnlyList<string> Potions,
+    BattleBackpackDto Backpack,
     IReadOnlyDictionary<string, int> PotionUsesThisTurn,
     PendingCardPlayDto? PendingCardPlay,
     bool CharacterSkillsRestricted,

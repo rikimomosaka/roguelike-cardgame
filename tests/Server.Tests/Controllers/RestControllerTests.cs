@@ -83,8 +83,7 @@ public class RestControllerTests : IClassFixture<TempDataFactory>
         var repo = _factory.Services.GetRequiredService<ISaveRepository>();
         var s = await repo.TryLoadAsync(accountId, CancellationToken.None);
         if (s is null) return;
-        var empty = ImmutableArray.CreateRange(System.Linq.Enumerable.Repeat("", s.PotionSlotCount));
-        await repo.SaveAsync(accountId, s with { Potions = empty }, CancellationToken.None);
+        await repo.SaveAsync(accountId, s with { Backpack = Core.BackpackState.Empty }, CancellationToken.None);
     }
 
     private async Task DrainBattleAndRewardAsync(HttpClient client, string accountId)
@@ -115,6 +114,7 @@ public class RestControllerTests : IClassFixture<TempDataFactory>
                 {
                     (await client.PostAsync("/api/v1/runs/current/reward/potion", null))
                         .EnsureSuccessStatusCode();
+                    await BattleTestHelpers.CloseRewardItemAsync(client);
                 }
 
                 snap = await GetSnapshotAsync(client);

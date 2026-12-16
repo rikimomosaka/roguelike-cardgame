@@ -365,7 +365,7 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
                 participant => participant with
                 {
                     Hand = ImmutableArray.Create(candidate),
-                    Potions = ImmutableArray.Create("health_potion"),
+                    Backpack = Core.BackpackState.FromItems(["health_potion"]),
                     PendingCardPlay = pending,
                 });
             var participant = BattleParticipantAccess.GetPrimary(original.State);
@@ -373,7 +373,7 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
             using var potionConflict = await client.PostAsJsonAsync(
                 "/api/v1/runs/current/battle/use-potion",
                 new UsePotionRequestDto(
-                    PotionIndex: 0,
+                    ItemId: 1,
                     TargetEnemyIndex: null,
                     TargetAllyIndex: 0,
                     ParticipantId: participant.ParticipantId,
@@ -447,14 +447,14 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
                 accountId,
                 participant => participant with
                 {
-                    Potions = ImmutableArray.Create("health_potion", "strength_potion"),
+                    Backpack = Core.BackpackState.FromItems(["health_potion", "strength_potion"]),
                     IsReady = false,
                 },
                 rng);
             var participant = BattleParticipantAccess.GetPrimary(original.State);
             const string commandId = "potion-full-payload";
             var request = new UsePotionRequestDto(
-                PotionIndex: 0,
+                ItemId: 1,
                 TargetEnemyIndex: null,
                 TargetAllyIndex: 0,
                 ParticipantId: participant.ParticipantId,
@@ -471,7 +471,7 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
 
             using var slotConflict = await client.PostAsJsonAsync(
                 "/api/v1/runs/current/battle/use-potion",
-                request with { PotionIndex = 1, PotionId = "strength_potion" });
+                request with { ItemId = 2, PotionId = "strength_potion" });
             Assert.Equal(HttpStatusCode.Conflict, slotConflict.StatusCode);
             AssertUnchanged(accountId, afterAccepted, rng, rngCalls);
 

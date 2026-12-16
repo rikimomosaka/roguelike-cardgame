@@ -61,8 +61,7 @@ internal static class BattleControllerFixtures
             throw new InvalidOperationException(
                 $"SetupRunWithPotionAsync: run not found for accountId={accountId}");
 
-        var newPotions = run.Potions.SetItem(0, potionId);
-        var updated = run with { Potions = newPotions };
+        var updated = run with { Backpack = Core.BackpackState.FromItems([potionId]) };
         await saves.SaveAsync(accountId, updated, CancellationToken.None);
 
         return (client, accountId);

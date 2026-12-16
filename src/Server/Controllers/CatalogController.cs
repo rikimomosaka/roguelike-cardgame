@@ -69,7 +69,8 @@ public sealed class CatalogController : ControllerBase
         string Description,
         int UsesPerTurn = 0,
         // 対象を選んで使うポーションの側（"Enemy" / "Ally"）。対象を取らなければ null。
-        string? TargetSide = null);
+        string? TargetSide = null,
+        string Shape = "#", bool IsPotion = true);
 
     public sealed record EnemyCatalogEntryDto(
         string Id,
@@ -234,7 +235,7 @@ public sealed class CatalogController : ControllerBase
                     entry.IsUsableOutsideBattle,
                     DescribePotionEffects(entry),
                     entry.UsesPerTurn,
-                    entry.TargetSide?.ToString());
+                    entry.TargetSide?.ToString(), entry.Shape, entry.IsPotion);
             }
         }
         return Ok(result);

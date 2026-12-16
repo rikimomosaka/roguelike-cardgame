@@ -165,6 +165,7 @@ public class RewardEndpointsTests : IClassFixture<TempDataFactory>
         if (potionEl.ValueKind != JsonValueKind.Null)
         {
             (await client.PostAsync("/api/v1/runs/current/reward/potion", null)).EnsureSuccessStatusCode();
+                    await BattleTestHelpers.CloseRewardItemAsync(client);
         }
         // Skip card
         (await client.PostAsJsonAsync("/api/v1/runs/current/reward/card", new { skip = true })).EnsureSuccessStatusCode();

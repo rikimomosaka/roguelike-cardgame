@@ -851,11 +851,34 @@ public sealed class BattleController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// spec §2-6: ポーション使用。BattleEngine.UsePotion 呼出。
-    /// PlayerInput 限定 / 空 slot / 範囲外などはすべて 400 に変換 (broad catch)。
-    /// session.Rng を再利用し決定論を維持する。
-    /// </summary>
+    [HttpPost("backpack")]
+    public async Task<IActionResult> EditBackpack([FromBody] BattleBackpackRequestDto body, CancellationToken ct)
+    {
+        var (accountId, err) = await ResolveAccountAsync(ct);
+        if (err != null) return err;
+        if (!_sessions.TryGet(accountId, out var session)) return Conflict();
+        try
+        {
+            var before = session.State;
+            string owner = ResolveParticipantId(before, body.ParticipantId);
+            var fingerprint = CreateCommandFingerprint(before, owner, body.ActorInstanceId, body.ExpectedRevision,
+                "backpack", ("itemId", body.ItemId), ("x", body.Position?.X), ("y", body.Position?.Y),
+                ("rotation", body.Position?.Rotation), ("confirmed", body.Confirmed == null ? null : string.Join(",", body.Confirmed)));
+            if (ValidateCommandEnvelope(session, owner, body.ActorInstanceId, body.CommandId,
+                body.ExpectedRevision, "backpack", fingerprint, false, out var commandId) is { } rejected) return rejected;
+            var after = BattleEngine.EditBackpack(before, owner, body.ItemId, body.Position, body.Confirmed);
+            var draft = BattleActionJournalComposer.Command(before, after, "backpack", owner, [], commandId, catalog: _data);
+            _sessions.Set(accountId, session with
+            {
+                State = after,
+                CommandReceipts = BattleCommandReceiptStore.Add(session.CommandReceipts, commandId, fingerprint),
+                ActionJournal = session.ActionJournal.AppendSuccessfulCommands([draft]),
+            });
+            return Ok(BattleStateDtoMapper.ToActionResponse(after, [], _data));
+        }
+        catch (InvalidOperationException ex) { return Problem(statusCode: 409, title: ex.Message); }
+    }
+
     [HttpPost("use-potion")]
     public async Task<IActionResult> UsePotion(
         [FromBody] UsePotionRequestDto body, CancellationToken ct)
@@ -874,7 +897,7 @@ public sealed class BattleController : ControllerBase
             string commandFingerprint = CreateCommandFingerprint(
                 before, participantId, body.ActorInstanceId, body.ExpectedRevision,
                 "usePotion",
-                ("potionIndex", body.PotionIndex),
+                ("itemId", body.ItemId),
                 ("targetEnemyIndex", body.TargetEnemyIndex),
                 ("targetAllyIndex", body.TargetAllyIndex),
                 ("potionId", body.PotionId));
@@ -892,25 +915,16 @@ public sealed class BattleController : ControllerBase
             if (RejectIfPending(session, participantId) is { } pendingResponse)
                 return pendingResponse;
             BattleParticipantAccess.TryGet(before, participantId, out var participant);
-            string? actualPotionId = body.PotionIndex >= 0
-                && body.PotionIndex < participant.Potions.Length
-                ? participant.Potions[body.PotionIndex]
-                : null;
-            if (body.PotionId is not null
-                && !string.Equals(body.PotionId, actualPotionId, StringComparison.Ordinal))
-                return StaleCommandTarget(body.PotionId, actualPotionId);
-            var (commandState, commandEvents) = string.IsNullOrWhiteSpace(body.ParticipantId)
-                ? BattleEngine.UsePotion(
-                    before, body.PotionIndex,
-                    body.TargetEnemyIndex, body.TargetAllyIndex,
-                    session.Rng, _data)
-                : BattleEngine.UsePotion(
-                    before, participantId, body.PotionIndex,
-                    body.TargetEnemyIndex, body.TargetAllyIndex,
-                    session.Rng, _data);
-            var draft = BattleActionJournalComposer.Potion(
-                before, commandState, participantId, body.PotionIndex,
-                commandEvents, _data, commandId);
+            var item = participant.Backpack.Get(body.ItemId);
+            if (body.PotionId != null && body.PotionId != item.DefinitionId)
+                return StaleCommandTarget(body.PotionId, item.DefinitionId);
+            var (commandState, commandEvents) = BattleEngine.UseBackpack(before, participantId, item.Id,
+                body.TargetEnemyIndex, body.TargetAllyIndex, session.Rng, _data);
+            var draft = item.Card == null
+                ? BattleActionJournalComposer.Potion(before, commandState, participantId, item.Id,
+                    commandEvents, _data, commandId)
+                : BattleActionJournalComposer.CardPlay(before, commandState, participantId, -1,
+                    commandEvents, _data, commandId, BattleEngine.BackpackCard(item, participantId));
             var completed = CompleteExternalCommand(
                 session, before, commandState, participantId,
                 commandEvents, draft, commandId, commandFingerprint);
@@ -1240,6 +1254,7 @@ public sealed class BattleController : ControllerBase
                     type: "/errors/battle-command-id-conflict");
             }
 
+            HttpContext.Items["DuplicateBattleCommand"] = true;
             return stateOnlyResponse
                 ? Ok(BattleStateDtoMapper.ToDto(session.State, _data))
                 : Ok(BattleStateDtoMapper.ToActionResponse(

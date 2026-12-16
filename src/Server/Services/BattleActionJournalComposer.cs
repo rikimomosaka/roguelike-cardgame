@@ -20,7 +20,8 @@ internal static class BattleActionJournalComposer
         int handIndex,
         IReadOnlyList<BattleEvent> events,
         DataCatalog catalog,
-        string commandId)
+        string commandId,
+        BattleCardInstance? stored = null)
     {
         var participant = GetParticipant(before, participantId);
         var participantAfter = BattleParticipantAccess.TryGet(
@@ -32,6 +33,7 @@ internal static class BattleActionJournalComposer
             : handIndex >= 0 && handIndex < before.Hand.Length
                 ? before.Hand[handIndex]
                 : null;
+        card ??= stored;
         var playEvent = events.FirstOrDefault(entry =>
                 entry.Kind == BattleEventKind.PlayCard
                 && string.Equals(entry.CasterInstanceId, participant.ActorInstanceId,
@@ -206,7 +208,7 @@ internal static class BattleActionJournalComposer
         BattleState before,
         BattleState after,
         string participantId,
-        int potionIndex,
+        int itemId,
         IReadOnlyList<BattleEvent> events,
         DataCatalog catalog,
         string commandId)
@@ -214,9 +216,8 @@ internal static class BattleActionJournalComposer
         var participant = GetParticipant(before, participantId);
         BattleAbilityDecisionSnapshot? ability = null;
         IReadOnlyList<string> targets = [];
-        if (potionIndex >= 0
-            && potionIndex < participant.Potions.Length
-            && catalog.TryGetPotion(participant.Potions[potionIndex], out var potion))
+        if (participant.Backpack.Items.FirstOrDefault(i => i.Id == itemId) is { } item
+            && catalog.TryGetPotion(item.DefinitionId, out var potion))
         {
             int uses = participant.PotionUsesThisTurn.GetValueOrDefault(potion.Id);
             ability = new BattleAbilityDecisionSnapshot(
@@ -242,7 +243,7 @@ internal static class BattleActionJournalComposer
 
         return Command(
             before, after, "usePotion", participantId, events, commandId,
-            ability: ability,
+            ability: ability, note: $"item:{itemId}",
             targetActorInstanceIds: targets,
             catalog: catalog);
     }
@@ -331,6 +332,17 @@ internal static class BattleActionJournalComposer
                     ?? planning.StateBeforePlanning
                     ?? before;
                 var stateAfter = action.StateAfter ?? planning.State;
+                if (action.BackpackItemId is { } itemId && action.CardSnapshot == null)
+                {
+                    drafts.Add(Potion(stateBefore, stateAfter, action.ParticipantId, itemId,
+                        action.Events, catalog, $"{commandPrefix}:cpu:{journalOrdinal++}") with
+                    {
+                        FeedChanges = action.ReopenedParticipantIds
+                            .Select(id => new BattleReplayFeedChange(id, IsReady: false, IsComplete: null)).ToArray(),
+                    });
+                    revision = Math.Max(revision, action.RevisionAfter);
+                    continue;
+                }
                 if (action.SkillId is { } skillId)
                 {
                     // CPU が使った戦技・奥義（2026-12-08〜）: 人が使った時と同じ形の記録にする（カード無し・技の情報つき）。

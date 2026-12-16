@@ -270,14 +270,14 @@ public class BattleControllerTests : IClassFixture<TempDataFactory>
 
             var resp = await client.PostAsJsonAsync(
                 "/api/v1/runs/current/battle/use-potion",
-                new UsePotionRequestDto(0, 0, null));
+                new UsePotionRequestDto(1, 0, null));
 
             Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
             var body = await resp.Content.ReadFromJsonAsync<BattleActionResponseDto>();
             Assert.NotNull(body);
             Assert.Contains(body!.Steps, s => s.Event.Kind == "UsePotion");
             // BattleEngine.UsePotion は使用後 slot を "" に置換 (Phase 10.2.E spec §4)。
-            Assert.Equal("", body.State.Potions[0]);
+            Assert.Empty(body.State.Backpack.Items);
         }
         finally
         {
@@ -434,7 +434,7 @@ public class BattleControllerTests : IClassFixture<TempDataFactory>
             // fire_potion は single enemy attack (slot 0)。
             var useResp = await client.PostAsJsonAsync(
                 "/api/v1/runs/current/battle/use-potion",
-                new UsePotionRequestDto(0, 0, null));
+                new UsePotionRequestDto(1, 0, null));
             Assert.Equal(HttpStatusCode.OK, useResp.StatusCode);
 
             BattleControllerFixtures.ForceSessionVictory(_factory.Services, accountId);
@@ -445,7 +445,7 @@ public class BattleControllerTests : IClassFixture<TempDataFactory>
             // RunSnapshot から RunState.Potions を取得し、slot 0 が空文字に置換されていることを確認。
             var body = await resp.Content.ReadFromJsonAsync<RunSnapshotDto>(JsonOpts);
             Assert.NotNull(body);
-            Assert.Equal("", body!.Run.Potions[0]);
+            Assert.Empty(body!.Run.Backpack.Items);
         }
         finally
         {

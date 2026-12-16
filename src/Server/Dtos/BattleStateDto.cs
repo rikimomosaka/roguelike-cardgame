@@ -26,7 +26,7 @@ public sealed record BattleStateDto(
     int? LastPlayedOrigCost,
     bool NextCardComboFreePass,
     IReadOnlyList<string> OwnedRelicIds,
-    IReadOnlyList<string> Potions,
+    BattleBackpackDto Backpack,
     IReadOnlyDictionary<string, int> PotionUsesThisTurn,
     string EncounterId,
     PendingCardPlayDto? PendingCardPlay = null,

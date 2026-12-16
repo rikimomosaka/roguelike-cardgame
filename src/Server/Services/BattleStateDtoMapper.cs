@@ -30,7 +30,7 @@ internal static class BattleStateDtoMapper
                 primary.ActorInstanceId,
                 System.StringComparison.Ordinal))
             ?? ProvisionalSoloHeroOwnerResolver.Resolve(state)?.Hero;
-        var heroContext = BuildHeroContext(hero, primary.ExhaustPile.IsDefault ? 0 : primary.ExhaustPile.Length);
+        var heroContext = BuildHeroContext(hero, primary.ExhaustPile.IsDefault ? 0 : primary.ExhaustPile.Length, state.Backpack);
         return new BattleStateDto(
             Turn: state.Turn,
             Phase: state.Phase.ToString(),
@@ -85,7 +85,7 @@ internal static class BattleStateDtoMapper
             LastPlayedOrigCost: state.LastPlayedOrigCost,
             NextCardComboFreePass: state.NextCardComboFreePass,
             OwnedRelicIds: state.OwnedRelicIds.ToList(),
-            Potions: state.Potions.ToList(),
+            Backpack: ToBackpack(state, primary, hero, data),
             PotionUsesThisTurn: state.PotionUsesThisTurn
                 .OrderBy(pair => pair.Key, System.StringComparer.Ordinal)
                 .ToDictionary(pair => pair.Key, pair => pair.Value, System.StringComparer.Ordinal),
@@ -131,7 +131,7 @@ internal static class BattleStateDtoMapper
     {
         if (participant.PlayedCardHistoryThisTurn.IsDefaultOrEmpty)
             return Array.Empty<FinisherRecordCardDto>();
-        var context = BuildHeroContext(owner, ExhaustCountOf(participant));
+        var context = BuildHeroContext(owner, ExhaustCountOf(participant), participant.Backpack);
         return participant.PlayedCardHistoryThisTurn
             .OrderBy(snapshot => snapshot.PlaySequence)
             .Select(snapshot => new FinisherRecordCardDto(
@@ -174,7 +174,7 @@ internal static class BattleStateDtoMapper
                 actor.InstanceId,
                 participant.ActorInstanceId,
                 System.StringComparison.Ordinal));
-        var context = BuildHeroContext(owner, ExhaustCountOf(participant));
+        var context = BuildHeroContext(owner, ExhaustCountOf(participant), participant.Backpack);
 
         IReadOnlyList<BattleCardInstanceDto> Cards(
             System.Collections.Immutable.ImmutableArray<BattleCardInstance> cards,
@@ -229,7 +229,7 @@ internal static class BattleStateDtoMapper
                     System.StringComparer.Ordinal),
             CardUseLockedThisTurn: participant.CardUseLockedThisTurn,
             OwnedRelicIds: participant.OwnedRelicIds.ToList(),
-            Potions: participant.Potions.ToList(),
+            Backpack: ToBackpack(projected, participant, owner, data),
             PotionUsesThisTurn: participant.PotionUsesThisTurn
                 .OrderBy(pair => pair.Key, System.StringComparer.Ordinal)
                 .ToDictionary(
@@ -257,7 +257,7 @@ internal static class BattleStateDtoMapper
         if (participant.LastFinisherRecord.IsDefaultOrEmpty)
             return null;
 
-        var context = BuildHeroContext(owner, ExhaustCountOf(participant));
+        var context = BuildHeroContext(owner, ExhaustCountOf(participant), participant.Backpack);
         var cards = participant.LastFinisherRecord
             .OrderBy(snapshot => snapshot.PlaySequence)
             .Select(snapshot => new FinisherRecordCardDto(
@@ -334,10 +334,30 @@ internal static class BattleStateDtoMapper
                     CandidateInstanceIds: pending.Choice.CandidateInstanceIds.ToArray()));
 
     /// <summary>除外にあるカードの枚数（「攻撃力×除外の数」の今の値を説明に出すため）。</summary>
+    private static BattleBackpackDto ToBackpack(BattleState projected, BattleParticipantState participant,
+        CombatActor? actor, DataCatalog data)
+    {
+        var bag = participant.Backpack;
+        var cards = new Dictionary<int, BattleCardInstanceDto>();
+        var reasons = new Dictionary<int, string?>();
+        var targets = new Dictionary<int, string?>();
+        foreach (var item in bag.Items)
+        {
+            targets[item.Id] = BattleEngine.BackpackTarget(item, data)?.ToString();
+            reasons[item.Id] = actor is not { IsAlive: true } ? "戦闘不能"
+                : BattleEngine.BackpackRestriction(projected, actor, item, data);
+            if (item.Card == null || !item.Consumable || item.Position == null) continue;
+            var context = BuildHeroContext(actor, ExhaustCountOf(participant), bag.Remove(item.Id));
+            cards[item.Id] = ToCardDto(BattleEngine.BackpackCard(item, participant.ParticipantId),
+                data, context, actor, projected, isInHand: true);
+        }
+        return new(bag.Width, bag.Height, bag.Items, cards, reasons, targets);
+    }
+
     private static int ExhaustCountOf(BattleParticipantState participant) =>
         participant.ExhaustPile.IsDefault ? 0 : participant.ExhaustPile.Length;
 
-    private static CardActorContext BuildHeroContext(CombatActor? hero, int? exhaustCount = null)
+    private static CardActorContext BuildHeroContext(CombatActor? hero, int? exhaustCount = null, Core.BackpackState? bag = null)
     {
         return hero is null
             ? CardActorContext.Empty
@@ -349,6 +369,8 @@ internal static class BattleStateDtoMapper
                 AttackPower = hero.AttackPower,
                 DefensePower = hero.DefensePower,
                 ExhaustCount = exhaustCount,
+                BackpackFreeCells = bag?.FreeCells,
+                BackpackOccupiedCells = bag?.OccupiedCells,
                 Vigor = hero.GetStatus("vigor"),
                 Phase = hero.Phase,
             };
@@ -528,6 +550,7 @@ internal static class BattleStateDtoMapper
             cardUsageLimitReached,
             CardPlayRestricted: cardPlayRestrictionReason is not null,
             CardPlayRestrictionReason: cardPlayRestrictionReason,
+            Consumable: card.Consumable,
             CostChanges: costChanges,
             PoolClass: poolClass,
             IsContingencyArmed: armedContingency is not null,

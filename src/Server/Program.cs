@@ -254,11 +254,7 @@ app.Use(async (context, next) =>
         await Results.Problem(statusCode: refusal.Status, title: refusal.Title).ExecuteAsync(context);
         return;
     }
-    // 操作（GET 以外）をした時刻を覚える。画面が自動で取り直す GET は「操作」に数えない。
     var roomAccess = RunAccess.Of(context);
-    if (roomAccess is not null && isApiMutation)
-        context.RequestServices.GetRequiredService<RoomPresence>().Touch(account.Id);
-
     if (!isApiMutation)
     {
         await next();
@@ -273,8 +269,13 @@ app.Use(async (context, next) =>
 
     // ルームのランへの変更が成功したら、同じルームの全員へ「変わった」と知らせる（画面は取り直す）。
     if (roomAccess is not null && context.Response.StatusCode is >= 200 and < 300)
+    {
+        if (!context.Items.ContainsKey("DuplicateBattleCommand")
+            && !request.Path.Value!.EndsWith("/heartbeat", StringComparison.OrdinalIgnoreCase))
+            context.RequestServices.GetRequiredService<RoomPresence>().Touch(account.Id);
         await context.RequestServices.GetRequiredService<RoomNotifier>()
             .AfterRunMutationAsync(roomAccess, request.Path);
+    }
 });
 
 // ルームのハブ: 席にいる本人だけがつなげる。
