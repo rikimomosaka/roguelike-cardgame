@@ -1788,11 +1788,7 @@ internal sealed class CpuTurnSearch
         return builder.ToString();
     }
 
-    /// <summary>
-    /// 使える手（戦技・奥義・カード）を、貪欲法が選ぶ順に並べる。単体を狙うカードは、対象の候補の
-    /// fromTarget 番目から toTarget 番目の手前までを作る（対象を選ばない手は fromTarget が 0 の時だけ）。
-    /// </summary>
-    /// <param name="moreTargets">toTarget 番目より後ろにも、対象の候補がある。</param>
+    // 所持品の同名の別個体も、それぞれの ID で再生できるように列挙する。
     private void AddBackpackActions(BattleState projected, CombatActor actor, int actorIndex,
         List<CandidateAction> actions)
     {
@@ -1819,6 +1815,11 @@ internal sealed class CpuTurnSearch
         }
     }
 
+    /// <summary>
+    /// 使える手（戦技・奥義・カード）を、貪欲法が選ぶ順に並べる。単体を狙うカードは、対象の候補の
+    /// fromTarget 番目から toTarget 番目の手前までを作る（対象を選ばない手は fromTarget が 0 の時だけ）。
+    /// </summary>
+    /// <param name="moreTargets">toTarget 番目より後ろにも、対象の候補がある。</param>
     private List<CandidateAction> EnumerateAllyActions(
         Node node, int fromTarget, int toTarget, out bool moreTargets)
     {

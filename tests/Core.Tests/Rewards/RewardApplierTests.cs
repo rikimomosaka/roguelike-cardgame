@@ -28,6 +28,32 @@ public class RewardApplierTests
     }
 
     [Fact]
+    public void RewardDestinationCanChangeBeforeCloseWithoutRollingBackOtherItems()
+    {
+        var state = StateWithReward(new RewardState(0, true, null, true,
+            [ChoiceOne, ChoiceTwo], CardRewardStatus.Pending)) with
+        {
+            Backpack = BackpackState.FromItems(["health_potion"]),
+        };
+        var staged = BackpackActions.ChooseCard(state, ChoiceOne, Cat);
+        Assert.Throws<InvalidOperationException>(() => RewardApplier.PickCard(staged, ChoiceTwo, Cat));
+        Assert.Throws<InvalidOperationException>(() => RewardApplier.Proceed(staged));
+        var moved = BackpackActions.Move(BackpackActions.Move(staged, 1, new(2, 0)), 2, new(0, 0));
+        var restored = RunStateSerializer.Deserialize(RunStateSerializer.Serialize(moved));
+        var retry = BackpackActions.Reselect(restored, 2);
+        Assert.Equal(new PackPosition(2, 0), retry.Backpack.Get(1).Position);
+        Assert.Single(retry.Backpack.Items);
+        Assert.Equal(ChoiceTwo, RewardApplier.PickCard(retry, ChoiceTwo, Cat).Deck.Last().Id);
+
+        var closed = BackpackActions.Close(restored, [], 2);
+        Assert.Equal(CardRewardStatus.Claimed, closed.ActiveReward!.CardStatus);
+        Assert.True(closed.Backpack.Get(2).Consumable);
+        Assert.Equal(state.Deck.Length, closed.Deck.Length);
+        Assert.Throws<InvalidOperationException>(() => BackpackActions.Reselect(closed, 2));
+        Assert.Throws<InvalidOperationException>(() => RewardApplier.PickCard(closed, ChoiceTwo, Cat));
+    }
+
+    [Fact]
     public void ApplyGold_AddsGoldAndMarksClaimed()
     {
         var s = StateWithReward(new RewardState(15, false, null, true,

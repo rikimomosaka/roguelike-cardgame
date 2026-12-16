@@ -10,6 +10,25 @@ namespace RoguelikeCardGame.Core.Tests.Run;
 public class BackpackTests
 {
     [Fact]
+    public void RealContentAndExpansionPreserveBottomLeftCoordinates()
+    {
+        var catalog = EmbeddedDataLoader.LoadCatalog();
+        Assert.Equal(15, catalog.Potions.Values.Count(p => p.IsPotion));
+        Assert.All(catalog.Potions.Values, p => Assert.Equal(p.IsPotion ? "#/#" : "#", p.Shape));
+        Assert.Equal(3, catalog.Potions.Values.Count(p => !p.IsPotion));
+        var run = TestRunStates.FreshDefault(catalog) with
+        {
+            Backpack = BackpackState.FromItems(["health_potion"]),
+        };
+        var right = global::RoguelikeCardGame.Core.Relics.NonBattleRelicEffects.ApplyOnPickup(run, "wide_backpack", catalog);
+        var top = global::RoguelikeCardGame.Core.Relics.NonBattleRelicEffects.ApplyOnPickup(right, "tall_backpack", catalog);
+        Assert.Equal((4, 3), (right.Backpack.Width, right.Backpack.Height));
+        Assert.Equal((4, 4), (top.Backpack.Width, top.Backpack.Height));
+        Assert.Equal(run.Backpack.Get(1), top.Backpack.Get(1));
+        Assert.Throws<InvalidOperationException>(() => top.Backpack.Expand(false, 6));
+    }
+
+    [Fact]
     public void MovesCountRealCellsAndMarkCardOnlyOnce()
     {
         var b = BackpackState.Empty.ReceiveCard(new CardInstance("test", true));

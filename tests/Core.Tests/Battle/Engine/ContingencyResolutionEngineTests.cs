@@ -17,6 +17,22 @@ public sealed class ContingencyResolutionEngineTests
         new FakeRng(new int[64], new double[16]);
 
     [Fact]
+    public void Stored_contingency_counts_as_exhausted_only_until_triggered()
+    {
+        var def = Contingency("stored", ContingencyTriggerTiming.TurnStart,
+            new CardEffect("gainEnergy", EffectScope.Self, null, 1));
+        var card = Card(def, "stored-1") with { Consumable = true };
+        var state = ArmedState([card], [Armed(card, ContingencyTriggerTiming.TurnStart, 1)]) with { Energy = 0 };
+        Assert.Single(state.ExhaustPile);
+        var result = ContingencyResolutionEngine.ResolveTurnStart(state, Rng(),
+            BattleFixtures.MinimalCatalog(cards: [def]));
+        Assert.Equal(1, result.State.Energy);
+        Assert.Empty(result.State.ExhaustPile);
+        Assert.Empty(result.State.ArmedContingencies);
+        Assert.Empty(result.State.DiscardPile);
+    }
+
+    [Fact]
     public void TurnStart_resolves_in_arming_order_and_moves_cards_to_discard()
     {
         var first = Contingency(

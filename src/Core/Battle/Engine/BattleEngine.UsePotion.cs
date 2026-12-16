@@ -107,9 +107,10 @@ public static partial class BattleEngine
         if (caster is null)
             throw new InvalidOperationException("potion owner is not available");
 
+        // 効果中の X はこの個体を消費した後のマス数を使う。
+        state = state with { Backpack = state.Backpack.UsePotion(itemId) };
         var s = state with
         {
-            Backpack = state.Backpack.UsePotion(itemId),
             TargetEnemyIndex = targetEnemyIndex ?? state.TargetEnemyIndex,
             TargetAllyIndex = targetAllyIndex ?? state.TargetAllyIndex,
         };
