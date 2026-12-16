@@ -496,15 +496,7 @@ public static class BattleCpuPlanningCoordinator
             {
                 if (step?.BackpackItemId is { } itemId)
                 {
-                    var item = projectedBefore.Backpack.Get(itemId);
-                    if (item.Card != null && catalog.TryGetCard(item.DefinitionId, out cardDefinition))
-                    {
-                        cardSnapshot = BattleEngine.BackpackCard(item, participantId);
-                        costBreakdown = BattleCardCostCalculator.EvaluateForHand(
-                            projectedBefore, cardSnapshot, cardDefinition, actorBefore);
-                        usesBefore = projectedBefore.CardUsesThisTurn.GetValueOrDefault(cardDefinition.Id);
-                    }
-                    var used = BattleEngine.UseBackpack(current, participantId, itemId,
+                    var used = BattleEngine.ApplyCpuBackpackAction(current, participantId, itemId,
                         targetEnemyIndex, targetAllyIndex, rng, catalog);
                     current = used.Item1;
                     AppendEvents(actionEvents, used.Item2);

@@ -711,8 +711,9 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
             changed.EnsureSuccessStatusCode();
             var bag = (await changed.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("state").GetProperty("backpack");
             Assert.Equal("Stored", bag.GetProperty("items")[0].GetProperty("origin").GetString());
-            Assert.Equal("Enemy", bag.GetProperty("targets").GetProperty("1").GetString());
+            Assert.Null(bag.GetProperty("targets").GetProperty("1").GetString());
             Assert.Equal(1, bag.GetProperty("cards").GetProperty("1").GetProperty("currentCost").GetInt32());
+            Assert.Contains("[K:consumable]", bag.GetProperty("cards").GetProperty("1").GetProperty("adjustedDescription").GetString());
             using var retry = await client.PostAsJsonAsync(path, request);
             retry.EnsureSuccessStatusCode();
             Assert.True(Store.TryGet(accountId, out var moved));
@@ -722,16 +723,43 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
 
             var use = new UsePotionRequestDto(1, 0, null, owner.ParticipantId, owner.ActorInstanceId,
                 card, "use-card", moved.State.ActionRevision);
+            using var direct = await client.PostAsJsonAsync("/api/v1/runs/current/battle/use-potion", use);
+            Assert.Equal(HttpStatusCode.BadRequest, direct.StatusCode);
+            var take = request with
+            {
+                Action = "addToHand", Position = null, CommandId = "take-card",
+                ExpectedRevision = moved.State.ActionRevision,
+            };
+            using var malformed = await client.PostAsJsonAsync(path, take with { Position = new(0, 0) });
+            Assert.Equal(HttpStatusCode.Conflict, malformed.StatusCode);
             for (int i = 0; i < 2; i++)
             {
-                using var accepted = await client.PostAsJsonAsync("/api/v1/runs/current/battle/use-potion", use);
+                using var accepted = await client.PostAsJsonAsync(path, take);
                 accepted.EnsureSuccessStatusCode();
             }
+            using var conflict = await client.PostAsJsonAsync(path, take with { Action = "move" });
+            Assert.Equal(HttpStatusCode.Conflict, conflict.StatusCode);
+            Assert.True(Store.TryGet(accountId, out var taken));
+            Assert.Equal(moved.State.ActionRevision + 1, taken.State.ActionRevision);
+            Assert.Empty(taken.State.Backpack.Items);
+            Assert.Equal(3, taken.State.Energy);
+            Assert.Equal(owner.Hand.Length + 1, taken.State.Hand.Length);
+            var added = taken.State.Hand[^1];
+            Assert.True(added.Consumable);
+            Assert.Equal(card, added.CardDefinitionId);
+            Assert.Equal("backpack", Assert.Single(taken.ActionJournal.Entries
+                .Where(e => e.CommandId == take.CommandId)).Kind);
+            var play = PlayRequest(owner, added.InstanceId, "play-taken", taken.State.ActionRevision)
+                with { HandIndex = owner.Hand.Length, TargetEnemyIndex = 0, TargetAllyIndex = null };
+            using var acceptedPlay = await client.PostAsJsonAsync(PlayCardPath, play);
+            acceptedPlay.EnsureSuccessStatusCode();
             Assert.True(Store.TryGet(accountId, out var played));
             Assert.Empty(played.State.Backpack.Items);
             Assert.Equal(2, played.State.Energy);
             Assert.Equal<BattleCardInstance>(owner.Hand, played.State.Hand);
             Assert.DoesNotContain(played.State.DiscardPile, c => c.Consumable);
+            Assert.Contains("[K:consumable]", Assert.Single(played.ActionJournal.Entries
+                .Where(e => e.CommandId == "play-taken")).Card!.Description);
         }
     }
 

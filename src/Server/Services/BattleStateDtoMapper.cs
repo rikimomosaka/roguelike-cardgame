@@ -343,7 +343,8 @@ internal static class BattleStateDtoMapper
         var targets = new Dictionary<int, string?>();
         foreach (var item in bag.Items)
         {
-            targets[item.Id] = BattleEngine.BackpackTarget(item, data)?.ToString();
+            targets[item.Id] = item.Card == null && data.TryGetPotion(item.DefinitionId, out var potion)
+                ? potion.TargetSide?.ToString() : null;
             reasons[item.Id] = actor is not { IsAlive: true } ? "戦闘不能"
                 : BattleEngine.BackpackRestriction(projected, actor, item, data);
             if (item.Card == null || !item.Consumable || item.Position == null) continue;
@@ -484,11 +485,11 @@ internal static class BattleStateDtoMapper
             var augmentedKeywords = card.AugmentedKeywords();
             var augmentedEffects = card.AugmentedEffects();
             adjustedDescription = CardTextFormatter.FormatWithUsageCount(
-                definition, upgraded: false, heroContext, usageCount, augmentedKeywords, augmentedEffects);
+                definition, upgraded: false, heroContext, usageCount, augmentedKeywords, augmentedEffects, card.Consumable);
             if (definition.IsUpgradable)
             {
                 adjustedUpgradedDescription = CardTextFormatter.FormatWithUsageCount(
-                    definition, upgraded: true, heroContext, usageCount, augmentedKeywords, augmentedEffects);
+                    definition, upgraded: true, heroContext, usageCount, augmentedKeywords, augmentedEffects, card.Consumable);
             }
 
             var cost = isInHand && owner is not null

@@ -20,8 +20,7 @@ internal static class BattleActionJournalComposer
         int handIndex,
         IReadOnlyList<BattleEvent> events,
         DataCatalog catalog,
-        string commandId,
-        BattleCardInstance? stored = null)
+        string commandId)
     {
         var participant = GetParticipant(before, participantId);
         var participantAfter = BattleParticipantAccess.TryGet(
@@ -33,7 +32,6 @@ internal static class BattleActionJournalComposer
             : handIndex >= 0 && handIndex < before.Hand.Length
                 ? before.Hand[handIndex]
                 : null;
-        card ??= stored;
         var playEvent = events.FirstOrDefault(entry =>
                 entry.Kind == BattleEventKind.PlayCard
                 && string.Equals(entry.CasterInstanceId, participant.ActorInstanceId,
@@ -332,10 +330,14 @@ internal static class BattleActionJournalComposer
                     ?? planning.StateBeforePlanning
                     ?? before;
                 var stateAfter = action.StateAfter ?? planning.State;
-                if (action.BackpackItemId is { } itemId && action.CardSnapshot == null)
+                if (action.BackpackItemId is { } itemId)
                 {
-                    drafts.Add(Potion(stateBefore, stateAfter, action.ParticipantId, itemId,
-                        action.Events, catalog, $"{commandPrefix}:cpu:{journalOrdinal++}") with
+                    var commandId = $"{commandPrefix}:cpu:{journalOrdinal++}";
+                    var itemBefore = GetParticipant(stateBefore, action.ParticipantId).Backpack.Get(itemId);
+                    var draft = itemBefore.Card == null
+                        ? Potion(stateBefore, stateAfter, action.ParticipantId, itemId, action.Events, catalog, commandId)
+                        : Command(stateBefore, stateAfter, "backpack", action.ParticipantId, action.Events, commandId, catalog: catalog);
+                    drafts.Add(draft with
                     {
                         FeedChanges = action.ReopenedParticipantIds
                             .Select(id => new BattleReplayFeedChange(id, IsReady: false, IsComplete: null)).ToArray(),
@@ -596,7 +598,7 @@ internal static class BattleActionJournalComposer
             CurrentCost: breakdown.PayableCost ?? Math.Max(0, paidCost),
             PaidCost: Math.Max(0, paidCost),
             Description: CardTextFormatter.FormatWithUsageCount(
-                definition, card.IsUpgraded, context, uses),
+                definition, card.IsUpgraded, context, uses, consumable: card.Consumable),
             CostChanges: breakdown.Changes.Select(change =>
                 new BattleCardCostChangeSnapshot(
                     change.Kind.ToString(),
@@ -643,7 +645,7 @@ internal static class BattleActionJournalComposer
             CurrentCost: breakdown.PayableCost ?? Math.Max(0, action.PaidEnergy),
             PaidCost: Math.Max(0, action.PaidEnergy),
             Description: CardTextFormatter.FormatWithUsageCount(
-                definition, card.IsUpgraded, context, action.UsesBefore),
+                definition, card.IsUpgraded, context, action.UsesBefore, consumable: card.Consumable),
             CostChanges: breakdown.Changes.Select(change =>
                 new BattleCardCostChangeSnapshot(
                     change.Kind.ToString(),

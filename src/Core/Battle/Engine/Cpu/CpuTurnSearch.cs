@@ -743,7 +743,7 @@ internal sealed class CpuTurnSearch
                     state, _participantId, action.HandIndex,
                     action.TargetEnemyIndex, action.TargetAllyIndex, rng, _catalog).Item1;
             case CpuPlannedStepKind.Backpack:
-                return BattleEngine.UseBackpack(state, _participantId, action.BackpackItemId!.Value,
+                return BattleEngine.ApplyCpuBackpackAction(state, _participantId, action.BackpackItemId!.Value,
                     action.TargetEnemyIndex, action.TargetAllyIndex, rng, _catalog).Item1;
             case CpuPlannedStepKind.Skill:
                 return BattleEngine.UseCharacterSkill(
@@ -1806,12 +1806,12 @@ internal sealed class CpuTurnSearch
             return left.HandIndex.CompareTo(right.HandIndex);
         });
 
-        // 同じ中身のカード（同じ定義・強化・コスト変更・刻印）は、どれを使っても同じなので 1 枚だけ候補にする。
+        // 消耗は使用後の行き先が異なるので、デッキの同名カードと区別する。
         var unique = new List<CardCandidate>(cards.Count);
-        var signatures = new HashSet<string>(StringComparer.Ordinal);
+        var signatures = new HashSet<(string, bool)>();
         foreach (var candidate in cards)
         {
-            if (signatures.Add(CardSignature(candidate.Card)))
+            if (signatures.Add((CardSignature(candidate.Card), candidate.Card.Consumable)))
                 unique.Add(candidate);
         }
         return unique;
@@ -1840,14 +1840,15 @@ internal sealed class CpuTurnSearch
         foreach (var item in projected.Backpack.Items)
         {
             if (BattleEngine.BackpackRestriction(projected, actor, item, _catalog) != null) continue;
-            IEnumerable<CardEffect> effects;
-            if (item.Card is { } card && _catalog.TryGetCard(item.DefinitionId, out var def))
-                effects = (card.Upgraded ? def.UpgradedEffects ?? def.Effects : def.Effects)
-                    .Concat(BattleEngine.BackpackCard(item, _participantId).AugmentedEffects());
-            else if (_catalog.TryGetPotion(item.DefinitionId, out var potion)) effects = potion.Effects;
-            else continue;
-
-            var single = effects.Where(e => e.Scope == EffectScope.Single).ToArray();
+            if (item.Card != null)
+            {
+                // 対象と支払いは、この後の通常の手札探索で決める。
+                actions.Add(new CandidateAction(CpuPlannedStepKind.Backpack, -1,
+                    $"pack:{_participantId}:{item.Id}", item.DefinitionId, null, null, null, item.Id));
+                continue;
+            }
+            if (!_catalog.TryGetPotion(item.DefinitionId, out var potion)) continue;
+            var single = potion.Effects.Where(e => e.Scope == EffectScope.Single).ToArray();
             IEnumerable<int?> enemies = single.Any(e => e.Side == EffectSide.Enemy || e.Action == "attack")
                 ? Enumerable.Range(0, projected.Enemies.Length).Where(i => projected.Enemies[i].IsAlive)
                     .Select(i => (int?)i) : [null];

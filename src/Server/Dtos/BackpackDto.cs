@@ -12,4 +12,5 @@ public sealed record BackpackRequestDto(
 
 public sealed record BattleBackpackRequestDto(
     int? ItemId, Core.PackPosition? Position, int[]? Confirmed,
-    string? ParticipantId, string? ActorInstanceId, string CommandId, long? ExpectedRevision);
+    string? ParticipantId, string? ActorInstanceId, string CommandId, long? ExpectedRevision,
+    string? Action = null);

@@ -203,6 +203,31 @@ public sealed class BattleActionJournalComposerTests
     }
 
     [Fact]
+    public void Cpu_backpack_card_transfer_is_recorded_without_a_play_or_a_potion()
+    {
+        var cpu = Participant("cpu", "hero-1", handCard: null, targetEnemyIndex: 0,
+            controller: BattleParticipantControllerKind.Cpu) with
+        {
+            Backpack = Core.BackpackState.Empty.ReceiveCard(new("universal_basic_attack")).Move(1, new(0, 0)).Close([]),
+        };
+        var before = State([Actor("hero-1", ActorSide.Ally, 0)], [Actor("enemy-1", ActorSide.Enemy, 0)], [cpu]);
+        var after = BattleEngine.AddBackpackCardToHand(before, cpu.ParticipantId, 1, new Core.Random.SequentialRng(1), Catalog);
+        var card = Assert.Single(after.Hand);
+        var transfer = new CpuCommittedAction(cpu.ParticipantId, cpu.ActorInstanceId, card.InstanceId,
+            card.CardDefinitionId, 0, null, null, "backpack", [])
+        {
+            BackpackItemId = 1, StateBefore = before, StateAfter = after, RevisionAfter = after.ActionRevision,
+        };
+
+        var draft = Assert.Single(BattleActionJournalComposer.CpuPlanning(
+            before, new BattleCpuPlanningResult(after, [transfer], [], []), Catalog, "transfer"));
+        Assert.Equal("backpack", draft.Kind);
+        Assert.Null(draft.Ability);
+        Assert.Null(draft.Card);
+        Assert.True(Assert.Single(draft.StateAfter!.Hand).Consumable);
+    }
+
+    [Fact]
     public void Cpu_skill_use_is_journaled_as_a_character_skill_action()
     {
         var cpu = Participant(

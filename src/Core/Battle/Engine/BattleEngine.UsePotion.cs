@@ -88,6 +88,9 @@ public static partial class BattleEngine
         var item = state.Backpack.Get(itemId);
         if (item.Card != null || state.Backpack.HasOutside)
             throw new InvalidOperationException("消耗品を使える状態ではありません。");
+        if (targetEnemyIndex is { } e && (e < 0 || e >= state.Enemies.Length || !state.Enemies[e].IsAlive)
+            || targetAllyIndex is { } a && (a < 0 || a >= state.Allies.Length || !state.Allies[a].IsAlive))
+            throw new InvalidOperationException("対象がいません。");
         var potionId = item.DefinitionId;
 
         if (!catalog.TryGetPotion(potionId, out var def))

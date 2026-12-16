@@ -1458,7 +1458,7 @@ internal static class EffectApplier
             committedTarget, actingParticipant.ParticipantId);
     }
 
-    private static int ResolveHandLimit(
+    internal static int ResolveHandLimit(
         BattleState state,
         CombatActor owner,
         DataCatalog catalog)

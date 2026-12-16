@@ -43,7 +43,8 @@ public static class CardTextFormatter
         bool upgraded,
         CardActorContext context,
         IReadOnlyList<(string Id, int Count)>? augmentedKeywords = null,
-        IReadOnlyList<CardEffect>? augmentedEffects = null)
+        IReadOnlyList<CardEffect>? augmentedEffects = null,
+        bool consumable = false)
     {
         string? manual = upgraded ? def.UpgradedDescription : def.Description;
         var keywords = MergeAugmentedKeywords(def.EffectiveKeywords(upgraded), augmentedKeywords);
@@ -76,7 +77,8 @@ public static class CardTextFormatter
                 mainBody,
                 conditionalBody,
                 keywords,
-                def.EffectiveAbilities(upgraded)),
+                def.EffectiveAbilities(upgraded),
+                consumable),
             augmentedEffects);
 
         var limit = def.EffectiveUsesPerTurn(upgraded);
@@ -98,9 +100,10 @@ public static class CardTextFormatter
         CardActorContext context,
         int usageCount,
         IReadOnlyList<(string Id, int Count)>? augmentedKeywords = null,
-        IReadOnlyList<CardEffect>? augmentedEffects = null)
+        IReadOnlyList<CardEffect>? augmentedEffects = null,
+        bool consumable = false)
     {
-        var text = Format(def, upgraded, context, augmentedKeywords, augmentedEffects);
+        var text = Format(def, upgraded, context, augmentedKeywords, augmentedEffects, consumable);
         var limit = def.EffectiveUsesPerTurn(upgraded);
         if (limit <= 0) return text;
 
@@ -291,7 +294,8 @@ public static class CardTextFormatter
         string mainBody,
         string conditionalBody,
         IReadOnlyList<string>? keywords,
-        IReadOnlyList<CardAbilityDefinition> abilities)
+        IReadOnlyList<CardAbilityDefinition> abilities,
+        bool consumable)
     {
         var lines = new List<string>();
 
@@ -311,6 +315,9 @@ public static class CardTextFormatter
         {
             headerKeywordIds.Add("finisher");
         }
+
+        if (consumable && !headerKeywordIds.Contains("consumable"))
+            headerKeywordIds.Add("consumable");
 
         if (headerKeywordIds.Count > 0)
         {

@@ -66,6 +66,39 @@ public class BattleEngineFinalizeTests
         Assert.Throws<System.InvalidOperationException>(() => BattleEngine.Finalize(bs, run));
     }
 
+    [Theory]
+    [InlineData("hand")]
+    [InlineData("discard")]
+    [InlineData("exhaust")]
+    [InlineData("draw")]
+    public void UnplayedBackpackCardStaysInItsBattlePileButNeverEntersRunDeck(string pile)
+    {
+        var run = MakeRun() with
+        {
+            Backpack = BackpackState.Empty.ReceiveCard(new("defend")).Move(1, new(0, 0)).Close([]),
+        };
+        var catalog = BattleFixtures.MinimalCatalog(cards: [BattleFixtures.Defend()]);
+        var rng = new Core.Random.SequentialRng(1);
+        var start = BattleParticipantAccess.InitializePrimary(
+            BattleFixtures.MinimalState() with { Backpack = run.Backpack });
+        var s = BattleEngine.AddBackpackCardToHand(start, start.Participants[0].ParticipantId, 1, rng, catalog);
+        var card = Assert.Single(s.Hand);
+        if (pile == "discard")
+            s = EffectApplier.Apply(s, s.Allies[0], new("discard", EffectScope.All, null, 1), rng, catalog).Item1;
+        if (pile is "exhaust" or "draw")
+            s = EffectApplier.Apply(s, s.Allies[0], new("exhaustCard", EffectScope.Self, null, 1, Pile: "hand"), rng, catalog).Item1;
+        if (pile == "draw")
+            s = EffectApplier.Apply(s, s.Allies[0], new("recoverFromExhaust", EffectScope.Self, null, 1, Pile: "draw"), rng, catalog).Item1;
+        Assert.Equal(card, Assert.Single(pile switch
+        {
+            "hand" => s.Hand, "discard" => s.DiscardPile, "draw" => s.DrawPile, _ => s.ExhaustPile,
+        }));
+        s = BattleParticipantAccess.CommitRootToParticipant(s, start.Participants[0].ParticipantId);
+        var (after, _) = BattleEngine.Finalize(s with { Phase = BattlePhase.Resolved, Outcome = BattleOutcome.Victory }, run);
+        Assert.Empty(after.Backpack.Items);
+        Assert.Equal<CardInstance>(run.Deck, after.Deck);
+    }
+
     [Fact] public void Victory_returns_run_with_updated_hp_and_progress_inprogress()
     {
         var run = MakeRun(hp: 70);

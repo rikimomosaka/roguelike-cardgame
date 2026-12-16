@@ -131,6 +131,17 @@ public sealed class CardAbilityTextFormatterTests
     }
 
     [Fact]
+    public void Consumable_shares_the_keyword_line_below_the_usage_count()
+    {
+        var card = Card(effects: [new CardEffect("block", EffectScope.Self, null, 5)],
+            abilities: [], keywords: ["wild", "exhaust"], usesPerTurn: 1);
+        Assert.Equal("ターン中1度だけ使用可能(1/1)。\n[K:wild]/[K:exhaust]/[K:consumable]\n自身に[N:5]ブロック。",
+            CardTextFormatter.FormatWithUsageCount(card, false, CardActorContext.Empty, 1, consumable: true));
+        Assert.Equal("ターン中1度だけ使用可能(0/1)。\n[K:consumable]\n自身に[N:5]ブロック。",
+            CardTextFormatter.Format(card with { Keywords = null }, false, CardActorContext.Empty, consumable: true));
+    }
+
+    [Fact]
     public void Card_sections_follow_the_canonical_display_order()
     {
         var card = Card(

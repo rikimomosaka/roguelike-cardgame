@@ -25,7 +25,13 @@ public class BackpackBattleTests
         var catalog = Catalog([def, BattleFixtures.Strike()]);
         var s = WithBag(NewBattle(catalog, ["strike", "strike"]), Packed(def.Id));
         var rng = new SequentialRng(1);
-        var (paused, _) = BattleEngine.UseBackpack(s, Hero, 1, null, null, rng, catalog);
+        var taken = BattleEngine.AddBackpackCardToHand(s, Hero, 1, rng, catalog);
+        Assert.Equal(3, taken.Energy);
+        Assert.Equal(0, taken.ComboCount);
+        Assert.Null(taken.PendingCardPlay);
+        Assert.Empty(taken.Backpack.Items);
+        Assert.True(taken.Hand[2].Consumable);
+        var (paused, _) = BattleEngine.PlayCard(taken, Hero, 2, null, null, rng, catalog);
         Assert.Equal(1, paused.Energy);
         Assert.Equal(9, paused.Backpack.FreeCells);
         Assert.Equal(2, paused.PendingCardPlay!.Choice.CandidateInstanceIds.Length);
@@ -37,6 +43,68 @@ public class BackpackBattleTests
         Assert.Single(done.Hand);
         Assert.Empty(done.DiscardPile);
         Assert.False(Assert.Single(done.ExhaustPile).Consumable);
+    }
+
+    [Fact]
+    public void TransferNeedsNoEnergyAndAppliesHandEntryStatusOnce()
+    {
+        var catalog = Catalog([BattleFixtures.Strike()]);
+        var stored = new CardInstance("strike", true).AddAugment(new("keyword", "bipolar"));
+        var bag = BackpackState.Empty.ReceiveCard(stored).Move(1, new(0, 0)).Close([]);
+        var s = WithBag(NewBattle(catalog, [], energy: 0), bag);
+        s = s with { Allies = [BattleFixtures.WithStatus(s.Allies[0], "confusion", 1)] };
+        var rng = new SequentialRng(2);
+        var after = BattleEngine.AddBackpackCardToHand(s, Hero, 1, rng, catalog);
+        var card = Assert.Single(after.Hand);
+        Assert.True(card.IsUpgraded);
+        Assert.True(card.Consumable);
+        Assert.Equal("bipolar", Assert.Single(card.EffectiveAugments).KeywordId);
+        Assert.InRange(card.CostOverride!.Value, 0, 3);
+        Assert.Equal(s.ActionRevision + 1, after.ActionRevision);
+        Assert.Equal(0, after.Energy);
+        Assert.Empty(after.CardUsesThisTurn);
+        Assert.Empty(after.Backpack.UsedPotions);
+        Assert.Throws<InvalidOperationException>(() => BattleEngine.AddBackpackCardToHand(after, Hero, 1, rng, catalog));
+    }
+
+    [Fact]
+    public void OnlyTheActingMemberMovesACardEvenWithMatchingItemIds()
+    {
+        var catalog = Catalog([BattleFixtures.Strike(), BattleFixtures.Defend()]);
+        var s = WithBag(NewBattle(catalog, ["strike"]), Packed("strike"));
+        var other = BattleFixtures.Hero(slotIndex: 1) with { InstanceId = "hero2" };
+        var guest = BattleParticipantAccess.GetPrimary(s) with
+        {
+            ParticipantId = "player:1", ActorInstanceId = other.InstanceId, OwnerPlayerSlot = 1,
+            ControllerKind = BattleParticipantControllerKind.Human,
+            Backpack = Packed("defend"), Hand = [], Energy = 0,
+        };
+        s = BattleParticipantAccess.Add(s with { Allies = s.Allies.Add(other) }, guest);
+        var result = BattleEngine.AddBackpackCardToHand(s, guest.ParticipantId, 1, new SequentialRng(1), catalog);
+        Assert.Equal(s.Backpack, result.Backpack);
+        Assert.Equal(s.Hand, result.Hand);
+        Assert.True(BattleParticipantAccess.TryGet(result, guest.ParticipantId, out var after));
+        Assert.Empty(after.Backpack.Items);
+        Assert.Equal("defend", Assert.Single(after.Hand).CardDefinitionId);
+    }
+
+    [Fact]
+    public void TransferRequiresSpaceAndAnAvailableStoredCard()
+    {
+        var catalog = Catalog([BattleFixtures.Strike()]);
+        var s = WithBag(NewBattle(catalog, []), Packed("strike"));
+        var owner = BattleParticipantAccess.GetPrimary(s);
+        var rng = new SequentialRng(1);
+        void Reject(BattleState state) => Assert.Throws<InvalidOperationException>(
+            () => BattleEngine.AddBackpackCardToHand(state, Hero, 1, rng, catalog));
+        Reject(BattleParticipantAccess.Replace(s, owner with { IsReady = true }));
+        Reject(s with { Phase = BattlePhase.Resolved });
+        Reject(WithBag(s, s.Backpack.Move(1, null)));
+        Reject(WithBag(s, BackpackState.FromItems(["p"])));
+        var full = WithBag(NewBattle(catalog, Enumerable.Repeat("strike", DrawHelper.HandCap).ToArray()), s.Backpack);
+        Reject(full);
+        Assert.Equal("strike", full.Backpack.Get(1).DefinitionId);
+        Assert.Throws<InvalidOperationException>(() => BattleEngine.UsePotion(s, Hero, 1, 0, null, rng, catalog));
     }
 
     [Fact]
@@ -75,6 +143,15 @@ public class BackpackBattleTests
         var s = WithBag(NewBattle(catalog, [], enemies: [new(40, "lethal")]), Packed("finisher"));
         var result = Plan(s, catalog);
         Assert.Empty(result.State.Backpack.Items);
-        Assert.Equal(1, Assert.Single(result.Actions).PaidEnergy);
+        Assert.Equal(2, result.Actions.Length);
+        var transfer = result.Actions[0];
+        Assert.Equal(1, transfer.BackpackItemId);
+        Assert.Equal(0, transfer.PaidEnergy);
+        Assert.Null(transfer.TargetEnemyIndex);
+        var card = Assert.Single(transfer.StateAfter!.Hand);
+        Assert.True(card.Consumable);
+        Assert.Equal(card.InstanceId, result.Actions[1].CardInstanceId);
+        Assert.Equal(1, result.Actions[1].PaidEnergy);
+        Assert.Empty(result.State.Hand);
     }
 }

@@ -861,12 +861,24 @@ public sealed class BattleController : ControllerBase
         {
             var before = session.State;
             string owner = ResolveParticipantId(before, body.ParticipantId);
+            // 旧クライアントの整理命令は action を省略できる。手札への移動は明示した時だけ。
+            string action = body.Action ?? (body.Confirmed == null ? "move" : "close");
             var fingerprint = CreateCommandFingerprint(before, owner, body.ActorInstanceId, body.ExpectedRevision,
-                "backpack", ("itemId", body.ItemId), ("x", body.Position?.X), ("y", body.Position?.Y),
+                "backpack", ("action", action), ("itemId", body.ItemId), ("x", body.Position?.X), ("y", body.Position?.Y),
                 ("rotation", body.Position?.Rotation), ("confirmed", body.Confirmed == null ? null : string.Join(",", body.Confirmed)));
             if (ValidateCommandEnvelope(session, owner, body.ActorInstanceId, body.CommandId,
                 body.ExpectedRevision, "backpack", fingerprint, false, out var commandId) is { } rejected) return rejected;
-            var after = BattleEngine.EditBackpack(before, owner, body.ItemId, body.Position, body.Confirmed);
+            RequireHumanParticipant(before, owner);
+            var after = (action, body.ItemId, body.Position, body.Confirmed) switch
+            {
+                ("addToHand", { } id, null, null) =>
+                    BattleEngine.AddBackpackCardToHand(before, owner, id, session.Rng, _data),
+                ("move", { } id, var position, null) =>
+                    BattleEngine.EditBackpack(before, owner, id, position, null),
+                ("close", null, null, { } confirmed) =>
+                    BattleEngine.EditBackpack(before, owner, null, null, confirmed),
+                _ => throw new InvalidOperationException("バックパックの操作が不正です。"),
+            };
             var draft = BattleActionJournalComposer.Command(before, after, "backpack", owner, [], commandId, catalog: _data);
             _sessions.Set(accountId, session with
             {
@@ -918,13 +930,10 @@ public sealed class BattleController : ControllerBase
             var item = participant.Backpack.Get(body.ItemId);
             if (body.PotionId != null && body.PotionId != item.DefinitionId)
                 return StaleCommandTarget(body.PotionId, item.DefinitionId);
-            var (commandState, commandEvents) = BattleEngine.UseBackpack(before, participantId, item.Id,
+            var (commandState, commandEvents) = BattleEngine.UsePotion(before, participantId, item.Id,
                 body.TargetEnemyIndex, body.TargetAllyIndex, session.Rng, _data);
-            var draft = item.Card == null
-                ? BattleActionJournalComposer.Potion(before, commandState, participantId, item.Id,
-                    commandEvents, _data, commandId)
-                : BattleActionJournalComposer.CardPlay(before, commandState, participantId, -1,
-                    commandEvents, _data, commandId, BattleEngine.BackpackCard(item, participantId));
+            var draft = BattleActionJournalComposer.Potion(before, commandState, participantId, item.Id,
+                commandEvents, _data, commandId);
             var completed = CompleteExternalCommand(
                 session, before, commandState, participantId,
                 commandEvents, draft, commandId, commandFingerprint);
