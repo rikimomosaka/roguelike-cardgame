@@ -391,7 +391,7 @@ public sealed class BattleReplayDtoMapperTests
             LastPlayedOrigCost: sourceCombo == 0 ? null : 1,
             NextCardComboFreePass: false,
             OwnedRelicIds: [],
-            Potions: [],
+            Backpack: new(3, 3, [], new Dictionary<int, BattleCardInstanceDto>(), new Dictionary<int, string?>()),
             PotionUsesThisTurn: new Dictionary<string, int>(),
             EncounterId: "replay-test",
             Participants: [source, target]);
@@ -434,7 +434,7 @@ public sealed class BattleReplayDtoMapperTests
             CardUsesThisTurn: new Dictionary<string, int>(),
             CardUseLockedThisTurn: false,
             OwnedRelicIds: [],
-            Potions: [],
+            Backpack: new(3, 3, [], new Dictionary<int, BattleCardInstanceDto>(), new Dictionary<int, string?>()),
             PotionUsesThisTurn: new Dictionary<string, int>(),
             PendingCardPlay: null,
             CharacterSkillsRestricted: false,

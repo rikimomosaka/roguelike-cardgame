@@ -70,7 +70,7 @@ internal static class EmbeddedDataCatalogValidator
     // NonBattleRelicEffects handles exactly these actions.
     private static readonly HashSet<string> NonBattleActions = new(StringComparer.Ordinal)
     {
-        "gainMaxHp",
+        "expandBackpackRight", "expandBackpackUp", "gainMaxHp",
         "gainGold",
         "healHp",
     };

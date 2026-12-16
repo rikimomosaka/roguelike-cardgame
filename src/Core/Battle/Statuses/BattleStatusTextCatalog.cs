@@ -52,7 +52,7 @@ public static class BattleStatusTextCatalog
             [BattleStatusIds.Bind] = new("束縛", "アタックカードを使用できない。ターン終了時に[S:bind]が1減少する。"),
             [BattleStatusIds.Silence] = new("沈黙", "アタック以外のカードを使用できない。ターン終了時に[S:silence]が1減少する。"),
             [BattleStatusIds.Seal] = new("封印", "戦技・奥義を使用できない。ターン終了時に[S:seal]が1減少する。"),
-            [BattleStatusIds.Exhaustion] = new("消耗", "ターン開始時にエナジーを[N:X]失い、[S:exhaustion]が1減少する。"),
+            [BattleStatusIds.Exhaustion] = new("疲労", "ターン開始時にエナジーを[N:X]失い、[S:exhaustion]が1減少する。"),
             [BattleStatusIds.Distress] = new("動揺", "カードを使用することでコンボが途切れた時、エナジーとゲージを0にする。ターン終了時に[S:distress]が1減少する。"),
             [BattleStatusIds.Disruption] = new("攪乱", "自身の全てのアタックをランダム攻撃に変更し、全ての行動がX％の確率で失敗する(Xは攪乱の数×10、最大50％)。ターン終了時に[S:disruption]が1減少する。"),
             [BattleStatusIds.Sleep] = new("休眠", "カード・戦技・奥義を使用できず、アタックを行わない。ダメージを受けた時に1撃につき[S:sleep]が1減少する。ターン終了時に[S:sleep]が1減少する。"),

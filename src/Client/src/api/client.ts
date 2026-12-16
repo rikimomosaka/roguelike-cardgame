@@ -88,8 +88,7 @@ function isRunApi(path: string): boolean {
 
 const MEMBER_SCOPED_PATHS = [
   '/runs/current/reward/',
-  '/runs/current/potion/',
-  '/runs/current/use-potion',
+  '/runs/current/backpack',
   '/merchant/',
   '/event/',
   '/rest/',

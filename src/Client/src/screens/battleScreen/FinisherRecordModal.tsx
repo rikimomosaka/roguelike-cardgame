@@ -75,7 +75,7 @@ function RecordDialog({ title, onClose, children, navigation, onBack }: {
 
 type Action = {
   sequence: number
-  kind: 'カード' | 'ポーション' | '戦技' | '奥義'
+  kind: 'カード' | '消耗品' | '戦技' | '奥義'
   name: string
   image: string
   card?: BattleReplayEntryDto['card']
@@ -95,7 +95,7 @@ function logAction(entry: BattleReplayEntryDto, theme: ArtTheme, heroId?: string
   const id = ability?.definitionId ?? source?.actionDefinitionId ?? entry.note
   const name = ability?.displayName ?? source?.actionDisplayName
   if (kind === 'usePotion') {
-    return { sequence, kind: 'ポーション', name: name ?? 'ポーション', image: potionIcon(id ?? 'unknown'), ability }
+    return { sequence, kind: '消耗品', name: name ?? '消耗品', image: potionIcon(id ?? 'unknown'), ability }
   }
   if (kind === 'useCharacterSkill') {
     const ultimate = id === 'ultimate'
@@ -225,7 +225,7 @@ export function BattleLogModal({ accountId, participantId, actorInstanceId, turn
       <p className="finisher-record__note">
         {subject && `${subject}\u3000·\u3000`}
         {unavailable ? '全ターンの記録を取得できません。現在のターンのカードのみ表示します。'
-          : log ? 'カード、ポーション、戦技、奥義を使用順に表示します。' : '記録を読み込み中…'}
+          : log ? 'カード、消耗品、戦技、奥義を使用順に表示します。' : '記録を読み込み中…'}
         {failed && <button type="button" onClick={() => { setFailed(false); retry(n => n + 1) }}>RETRY</button>}
       </p>
       <div className="battle-log-list" ref={list}>

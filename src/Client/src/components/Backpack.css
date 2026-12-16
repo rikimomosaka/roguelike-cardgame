@@ -1,0 +1,82 @@
+.pack-button, .pack-panel button {
+  font: inherit;
+  color: var(--fg, #f7eed2);
+  border: 1px solid #94734b;
+  background: linear-gradient(#403344, #211b2d);
+  border-radius: 5px;
+  cursor: pointer;
+  padding: 7px 14px;
+  box-shadow: inset 0 1px #ffffff1f, 0 2px #100d13;
+}
+.pack-button {
+  display:flex; align-items:center; gap:5px; font-size:15px;
+  height:38px; padding:0 9px; color:#ffdf95; flex-shrink:0;
+}
+.pack-button--battle {
+  position:absolute; bottom:141px; left:142px; width:92px; z-index:var(--z-hud);
+  background:linear-gradient(#453247,#20182b); font: bold 14px var(--font-body); padding:0 5px;
+}
+.pack-button img, .pack-panel img { image-rendering:pixelated; width:30px; height:30px; object-fit:contain; pointer-events:none }
+.pack-panel button:hover:not(:disabled), .pack-button:hover, .pack-panel button[aria-pressed=true] {
+  border-color:#ffe4a0; color:#ffdc80; filter:brightness(1.18);
+}
+.pack-panel button:disabled { cursor:default; opacity:.54 }
+.pack-layer {
+  position:absolute; inset:0; z-index:1300; display:flex; justify-content:center; align-items:center;
+  background:#0c0917a1; color:#fff0ce; font:16px/1.5 var(--font-body);
+}
+.pack-layer.is-compact { justify-content:flex-start; align-items:flex-end; padding:0 0 194px 136px; background:#08061230 }
+.pack-panel {
+  position:relative; border:2px solid #d1a868; border-radius:9px; padding:18px 22px 12px;
+  background:linear-gradient(135deg,#352637,#1d192b 55%,#211826);
+  box-shadow:0 0 0 4px #120d19,inset 0 0 0 4px #291c27,inset 0 0 0 5px #71563b,0 14px 44px #080513bc;
+}
+.pack-panel header,.pack-tray,.pack-name,.pack-actions { display:flex; align-items:center; gap:10px }
+.pack-panel header { padding-bottom:10px; border-bottom:1px solid #805c406e; font-size:21px; color:#ffda85; font-weight:bold }
+.pack-panel header span { color:#e2caa6; font-size:15px; margin-left:auto }
+.pack-panel header button { font-size:15px; padding:4px 12px }
+.pack-layout { display:flex; align-items:center; gap:22px; margin:16px 0 }
+.pack-board { display:grid; border:3px solid #785636; box-shadow:0 0 0 3px #100c19; flex:none; box-sizing:content-box }
+.pack-board button {
+  aspect-ratio:1; display:block; position:relative; border-radius:0;
+  padding:0; background:#171222; border:1px solid #483a46; box-shadow:inset 0 0 9px #0006;
+}
+.pack-board button[data-held=item] { background:#293747; border-color:#526d76 }
+.pack-board button[data-held=card] { background:#4c3243; border-color:#7f5662 }
+.pack-board button[data-active] { background:#634625; border-color:#af8247 }
+.pack-board button[data-possible]::after { content:''; display:block; position:absolute; inset:40%; border:1px solid #84d4b1; transform:rotate(45deg) }
+.pack-board button[data-preview] { background:#255449; border-color:#92e8c4 }
+.pack-board button img { position:absolute; bottom:0; left:0; z-index:2; padding:4px; box-sizing:border-box; max-width:none; max-height:none; }
+.pack-board button[data-held=card] img { object-fit:cover; border-radius:9px }
+.pack-panel .pack-board button:hover:not(:disabled) { filter:none; outline:2px solid #ffdc80; outline-offset:-2px }
+.pack-info { width:300px; display:flex; flex-direction:column; gap:5px; align-self:stretch; justify-content:center }
+.pack-name { font-size:20px; font-weight:bold; color:#ffe3a2 }
+.pack-name img { width:40px; height:40px }
+.pack-description { max-height:116px; overflow:auto; line-height:1.55 }
+.pack-kind,.pack-panel footer,.pack-tray span { font-size:14px; color:#c6b6a7 }
+.pack-keyword { color:#ffba76; font-size:15px }
+.pack-reason { color:#a3d5cb; font-size:14px }
+.pack-actions { gap:7px; margin-top:5px }
+.pack-actions button { padding:6px 12px; white-space:nowrap }
+.pack-actions .pack-primary { color:#ffe8ab; background:linear-gradient(#3e6761,#1b403d); border-color:#89b9a2 }
+.pack-tray { flex-wrap:wrap; padding:10px; border:1px dashed #836648; border-radius:5px; background:#100e1b; max-width:620px; max-height:96px; overflow:auto }
+.pack-tray strong { color:#e9b475; font-size:15px }
+.pack-tray button { display:flex; gap:5px; align-items:center; padding:3px 8px; font-size:15px }
+.pack-panel footer { padding:8px 0 0; text-align:center }
+.pack-confirm { position:absolute; inset:0; background:#161220f7; border-radius:8px; z-index:4; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:10px; padding:26px }
+.pack-confirm strong { font-size:21px; color:#ffcc89 }
+.pack-confirm p { max-height:145px; margin:0; overflow:auto }
+.pack-actions .pack-danger { background:#7f343a }
+.is-compact .pack-panel { padding:12px 16px; font-size:15px }
+.is-compact .pack-layout { margin:10px 0; gap:16px }
+.is-compact .pack-tray { max-width:460px; padding:6px 10px }
+.is-compact .pack-info { width:274px; gap:2px }
+.is-compact .pack-panel header,.is-compact .pack-name { font-size:17px }
+.is-compact .pack-panel header { padding-bottom:6px }
+.is-compact .pack-description { max-height:70px }
+
+/* 縦持ちの回転表示・横長の舞台でもメンバーの札の右側を使う。 */
+.battle-screen:has(.room-members) .pack-layer.is-compact { padding-left:calc(var(--stage-vw, 1vw) * 14.55 + 16px) }
+.pack-panel { max-height:calc(var(--stage-vh, 1vh) * 100 - 24px); overflow:auto }
+.pack-button span { white-space:nowrap }
+.pack-panel :focus-visible { outline:2px solid #ffd67d; outline-offset:1px }

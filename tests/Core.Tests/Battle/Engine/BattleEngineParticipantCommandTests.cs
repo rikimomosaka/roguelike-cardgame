@@ -190,7 +190,7 @@ public class BattleEngineParticipantCommandTests
         var (state, primaryBefore) = MakeParticipantBattle([], energy: 0);
         var cpu = state.Participants[1] with
         {
-            Potions = ImmutableArray.Create("wisp-potion"),
+            Backpack = BackpackState.FromItems(["wisp-potion"]),
         };
         state = BattleParticipantAccess.Replace(state, cpu);
         var catalog = BattleFixtures.MinimalCatalog(
@@ -199,14 +199,14 @@ public class BattleEngineParticipantCommandTests
         var (next, events) = BattleEngine.UsePotion(
             state,
             CpuParticipantId,
-            potionIndex: 0,
+            itemId: 1,
             targetEnemyIndex: 0,
             targetAllyIndex: 1,
             rng: Rng(),
             catalog: catalog);
 
-        Assert.Equal("", next.Participants[1].Potions[0]);
-        Assert.Equal(primaryBefore.Potions, next.Potions);
+        Assert.Empty(next.Participants[1].Backpack.Items);
+        Assert.Equal(primaryBefore.Backpack, next.Backpack);
         Assert.Equal(3, next.Allies.Single(
             actor => actor.InstanceId == "wisp_inst").Block.Sum);
         Assert.Equal(0, next.Allies.Single(
@@ -343,7 +343,7 @@ public class BattleEngineParticipantCommandTests
             CardUsesThisTurn = ImmutableDictionary<string, int>.Empty,
             CardUseLockedThisTurn = false,
             OwnedRelicIds = ImmutableArray<string>.Empty,
-            Potions = ImmutableArray<string>.Empty,
+            Backpack = BackpackState.Empty,
             PotionUsesThisTurn = ImmutableDictionary<string, int>.Empty,
             PendingCardPlay = null,
             IsReady = false,

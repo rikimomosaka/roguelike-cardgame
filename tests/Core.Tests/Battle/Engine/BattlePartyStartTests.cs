@@ -150,13 +150,13 @@ public class BattlePartyStartTests
     {
         var run = WithMember(PartyRun(Trio), "player:2", m => m with
         {
-            Potions = m.Potions.SetItem(0, Catalog.Potions.Keys.OrderBy(k => k, StringComparer.Ordinal).First()),
+            Backpack = BackpackState.FromItems([Catalog.Potions.Keys.OrderBy(k => k, StringComparer.Ordinal).First()]),
         });
 
         var state = Start(run);
 
-        Assert.All(state.Participants[0].Potions, p => Assert.Equal("", p));
-        Assert.NotEqual("", state.Participants[2].Potions[0]);
+        Assert.Empty(state.Participants[0].Backpack.Items);
+        Assert.NotEqual("", state.Participants[2].Backpack.Items[0].DefinitionId);
     }
 
     [Fact]

@@ -153,7 +153,7 @@ public class CpuCardPlayPolicyTests
             MaxComboThisTurn = lastPlayedOriginalCost is null ? 0 : 1,
             LastPlayedOrigCost = lastPlayedOriginalCost,
             OwnedRelicIds = [],
-            Potions = [],
+            Backpack = BackpackState.Empty,
             IsReady = false,
         };
         state = BattleParticipantAccess.Add(state, secondary);

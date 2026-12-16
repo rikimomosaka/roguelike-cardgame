@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, ty
 import type { CardInstanceDto } from '../api/types'
 import { Card } from './Card'
 import { cardDisplay } from './cardDisplay'
-import { PotionSlot } from './PotionSlot'
 import { RelicIcon } from './RelicIcon'
 import { useCardCatalog } from '../hooks/useCardCatalog'
 import { useRelicCatalog } from '../hooks/useRelicCatalog'
@@ -113,16 +112,9 @@ type Props = {
   currentHp: number
   maxHp: number
   gold: number
-  potions: string[]
+  backpack?: ReactNode
   deck: CardInstanceDto[]
   relics: string[]
-  onDiscardPotion: (slotIndex: number) => void
-  /** 戦闘中の potion 使用ハンドラ。指定されると menu に「使う」が出る。 */
-  onUsePotion?: (slotIndex: number) => void
-  /** 使えるポーションを枠から直接ドラッグし始めた（戦闘中）。 */
-  onDragUsePotion?: (slotIndex: number, clientX: number, clientY: number) => void
-  outsideBattlePotionUseOnly?: boolean
-  potionUsesThisTurn?: Record<string, number>
   onOpenMenu: () => void
   menuActive?: boolean
   onTogglePeek?: () => void
@@ -173,14 +165,9 @@ export function TopBar({
   currentHp,
   maxHp,
   gold,
-  potions,
+  backpack,
   deck,
   relics,
-  onDiscardPotion,
-  onUsePotion,
-  onDragUsePotion,
-  outsideBattlePotionUseOnly,
-  potionUsesThisTurn,
   onOpenMenu,
   menuActive,
   onTogglePeek,
@@ -267,20 +254,7 @@ export function TopBar({
           </li>
         ))}
       </ul>
-      <div className="topbar__potions">
-        {potions.map((id, i) => (
-          <PotionSlot
-            key={i}
-            slotIndex={i}
-            potionId={id}
-            onDiscard={() => onDiscardPotion(i)}
-            onUse={onUsePotion ? () => onUsePotion(i) : undefined}
-            onDragUse={onDragUsePotion ? (x, y) => onDragUsePotion(i, x, y) : undefined}
-            outsideBattleUseOnly={outsideBattlePotionUseOnly}
-            usesThisTurn={potionUsesThisTurn?.[id] ?? 0}
-          />
-        ))}
-      </div>
+      {backpack}
       {battleStatus}
       <div className="topbar__actions">
         <div className="topbar__deck-wrap">

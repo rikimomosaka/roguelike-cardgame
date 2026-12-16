@@ -99,26 +99,6 @@ html[data-motion='reduced'] .potion-aim--on-target .potion-aim__potion {
 }
 
 html[data-motion='reduced'] .potion-aim__line,
-html[data-motion='reduced'] .potion-aim__potion,
-html[data-motion='reduced'] .potion-slot.is-aiming::after {
+html[data-motion='reduced'] .potion-aim__potion {
   animation: none;
-}
-
-/* 投げ始めのポーション枠: 枠のドットの輪の位置が金色に光って脈打つ（線は引かず、元の輪の絵は隠さない）。
-   BattleScreen が狙っている間だけ枠に is-aiming を付ける。 */
-.potion-slot.is-aiming::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  pointer-events: none;
-  box-shadow:
-    0 0 4px 1px rgba(255, 217, 106, 0.95),
-    0 0 12px 3px rgba(255, 190, 80, 0.6),
-    inset 0 0 4px 1px rgba(255, 217, 106, 0.75);
-  animation: potion-aim-slot-glow 1.1s ease-in-out infinite;
-}
-@keyframes potion-aim-slot-glow {
-  0%, 100% { opacity: 0.45; }
-  50% { opacity: 1; }
 }

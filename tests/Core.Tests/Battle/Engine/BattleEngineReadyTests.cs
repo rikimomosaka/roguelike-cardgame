@@ -251,7 +251,7 @@ public sealed class BattleEngineReadyTests
             SummonHeld = [],
             PowerCards = [],
             OwnedRelicIds = [],
-            Potions = [],
+            Backpack = BackpackState.Empty,
             PendingCardPlay = null,
             IsReady = false,
         };

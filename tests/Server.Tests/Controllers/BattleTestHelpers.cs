@@ -12,6 +12,16 @@ namespace RoguelikeCardGame.Server.Tests.Controllers;
 
 internal static class BattleTestHelpers
 {
+    public static async System.Threading.Tasks.Task CloseRewardItemAsync(System.Net.Http.HttpClient client)
+    {
+        using var snapshot = System.Text.Json.JsonDocument.Parse(await client.GetStringAsync("/api/v1/runs/current"));
+        var outside = snapshot.RootElement.GetProperty("run").GetProperty("backpack").GetProperty("items")
+            .EnumerateArray().Where(i => i.GetProperty("position").ValueKind == System.Text.Json.JsonValueKind.Null)
+            .Select(i => i.GetProperty("id").GetInt32()).ToArray();
+        (await client.PostAsJsonAsync("/api/v1/runs/current/backpack", new { action = "close", confirmed = outside }))
+            .EnsureSuccessStatusCode();
+    }
+
     public static HttpClient WithAccount(HttpClient client, string id)
     {
         client.DefaultRequestHeaders.Remove("X-Account-Id");

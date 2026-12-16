@@ -1,6 +1,7 @@
 {
   "id": "poison_potion",
   "name": "ポイズンポーション",
+  "shape": "#/#",
   "rarity": 2,
   "effects": [{ "action": "debuff", "scope": "single", "side": "enemy", "name": "poison", "amount": 6, "battleOnly": true }]
 }

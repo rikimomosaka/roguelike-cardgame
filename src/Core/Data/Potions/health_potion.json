@@ -1,6 +1,7 @@
 {
   "id": "health_potion",
   "name": "ヘルスポーション",
+  "shape": "#/#",
   "rarity": 1,
   "effects": [
     {

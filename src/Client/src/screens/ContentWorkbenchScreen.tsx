@@ -859,7 +859,7 @@ function ContentPreview({ kind, id, displayName, document, meta, references }: {
           {' / '}永続: {document.isPermanent ? 'する' : 'しない'}
         </p>
       )}
-      {kind === 'effectDefinitions' && <p>カード、ポーション、レリック、固有スキル、敵行動、召喚行動で共通利用します。</p>}
+      {kind === 'effectDefinitions' && <p>カード、消耗品、レリック、固有スキル、敵行動、召喚行動で共通利用します。</p>}
       {meta.kinds.find(item => item.id === kind)?.supportsGamePreview === false && <small>専用ビジュアルプレビューは未実装です。保存・検証・ゲーム反映には対応しています。</small>}
     </div>
   )

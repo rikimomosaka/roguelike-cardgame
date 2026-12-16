@@ -1,6 +1,7 @@
 {
   "id": "strength_potion",
   "name": "ストレングスポーション",
+  "shape": "#/#",
   "rarity": 2,
   "effects": [
     {

@@ -111,7 +111,7 @@ public class BattleControllerPendingLockdownTests : IClassFixture<TempDataFactor
 
             var resp = await client.PostAsJsonAsync(
                 "/api/v1/runs/current/battle/use-potion",
-                new UsePotionRequestDto(0, 0, null));
+                new UsePotionRequestDto(1, 0, null));
             Assert.Equal(HttpStatusCode.Conflict, resp.StatusCode);
         }
         finally

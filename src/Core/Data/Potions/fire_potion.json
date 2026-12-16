@@ -1,6 +1,7 @@
 {
   "id": "fire_potion",
   "name": "ファイアポーション",
+  "shape": "#/#",
   "rarity": 1,
   "effects": [
     {

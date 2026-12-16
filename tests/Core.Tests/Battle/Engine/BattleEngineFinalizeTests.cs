@@ -19,7 +19,7 @@ public class BattleEngineFinalizeTests
             UnknownResolutions: ImmutableDictionary<int, RoguelikeCardGame.Core.Map.TileKind>.Empty,
             CharacterId: "default", CurrentHp: hp, MaxHp: 70, Gold: 0,
             Deck: ImmutableArray.Create(new CardInstance("strike", false)),
-            Potions: ImmutableArray<string>.Empty, PotionSlotCount: 0,
+            Backpack: BackpackState.Empty,
             ActiveBattle: null, ActiveReward: null,
             EncounterQueueWeak: ImmutableArray<string>.Empty,
             EncounterQueueStrong: ImmutableArray<string>.Empty,
@@ -56,7 +56,7 @@ public class BattleEngineFinalizeTests
         LastPlayedOrigCost: null,
         NextCardComboFreePass: false,
         OwnedRelicIds: ImmutableArray<string>.Empty,
-        Potions: ImmutableArray<string>.Empty,
+        Backpack: BackpackState.Empty,
         EncounterId: "enc_test");
 
     [Fact] public void Throws_when_battle_not_resolved()

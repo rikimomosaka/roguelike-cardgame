@@ -30,18 +30,8 @@ export async function proceedReward(accountId: string, elapsedSeconds: number): 
   })
 }
 
-export async function discardPotion(accountId: string, slotIndex: number): Promise<void> {
-  await apiRequest<void>('POST', '/runs/current/potion/discard', {
-    accountId,
-    body: { slotIndex },
-  })
-}
-
-export async function consumePotionOutsideBattle(accountId: string, slotIndex: number): Promise<void> {
-  await apiRequest<void>('POST', '/runs/current/use-potion', {
-    accountId,
-    body: { slotIndex },
-  })
+export async function editBackpack(accountId: string, body: import('./types').PackEdit): Promise<void> {
+  await apiRequest<void>('POST', '/runs/current/backpack', { accountId, body })
 }
 
 export async function claimRelic(accountId: string): Promise<void> {

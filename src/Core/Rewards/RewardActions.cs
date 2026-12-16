@@ -53,6 +53,7 @@ public static class RewardActions
         ArgumentNullException.ThrowIfNull(sourcePool);
         ArgumentNullException.ThrowIfNull(table);
 
+        BackpackActions.RequireSettled(s);
         var r = s.ActiveReward
             ?? throw new InvalidOperationException("No ActiveReward to reroll");
         if (r.CardPoolKind != CardRewardPoolKind.Class)

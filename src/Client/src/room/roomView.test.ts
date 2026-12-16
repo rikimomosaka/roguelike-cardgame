@@ -14,7 +14,7 @@ function event(over: Partial<EventInstanceDto> = {}): EventInstanceDto {
 function member(slot: number, over: Partial<RunPartyMemberStateDto> = {}): RunPartyMemberStateDto {
   return {
     memberId: `player:${slot}`, slotIndex: slot, characterId: 'default', controlMode: 'Human',
-    currentHp: 50, maxHp: 80, gold: 0, deck: [], potions: [], potionSlotCount: 3, relics: [],
+    currentHp: 50, maxHp: 80, gold: 0, deck: [], backpack: { width: 3, height: 3, items: [] }, relics: [],
     activeReward: null, activeMerchant: null, activeEvent: null, activeRestPending: false,
     activeRestCompleted: false, activeActStartRelicChoice: null, restHealPreview: null, discardUsesSoFar: 0,
     ...over,

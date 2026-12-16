@@ -179,7 +179,7 @@ public sealed class BattleActionJournalComposerTests
         {
             CharacterSkillUsesThisTurn =
                 ImmutableDictionary<string, int>.Empty.Add("tactical", 1),
-            Potions = ["energy_potion"],
+            Backpack = Core.BackpackState.FromItems(["energy_potion"]),
             PotionUsesThisTurn =
                 ImmutableDictionary<string, int>.Empty.Add("energy_potion", 1),
         };
@@ -190,7 +190,7 @@ public sealed class BattleActionJournalComposerTests
         var skill = BattleActionJournalComposer.CharacterSkill(
             before, after, "p1", "tactical", [], Catalog, "skill-command");
         var potion = BattleActionJournalComposer.Potion(
-            before, after, "p1", 0, [], Catalog, "potion-command");
+            before, after, "p1", 1, [], Catalog, "potion-command");
 
         Assert.Equal("characterSkill", skill.Ability!.Kind);
         Assert.Equal("tactical", skill.Ability.DefinitionId);
@@ -754,7 +754,7 @@ public sealed class BattleActionJournalComposerTests
             LastPlayedOrigCost: null,
             NextCardComboFreePass: false,
             OwnedRelicIds: [],
-            Potions: [],
+            Backpack: Core.BackpackState.Empty,
             EncounterId: "test")
         {
             Participants = participants,
@@ -814,7 +814,7 @@ public sealed class BattleActionJournalComposerTests
             CardUsesThisTurn: ImmutableDictionary<string, int>.Empty,
             CardUseLockedThisTurn: false,
             OwnedRelicIds: [],
-            Potions: [],
+            Backpack: Core.BackpackState.Empty,
             PotionUsesThisTurn: ImmutableDictionary<string, int>.Empty,
             PendingCardPlay: null,
             IsReady: false);

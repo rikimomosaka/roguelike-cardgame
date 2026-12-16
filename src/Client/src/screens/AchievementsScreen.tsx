@@ -241,7 +241,7 @@ export function AchievementsScreen({ accountId, onBack }: Props) {
             active={tab === 'cards'} onClick={() => setTab('cards')} />
           <TabButton label="レリック" count={`${counts.relics.found} / ${counts.relics.total}`}
             active={tab === 'relics'} onClick={() => setTab('relics')} />
-          <TabButton label="ポーション" count={`${counts.potions.found} / ${counts.potions.total}`}
+          <TabButton label="消耗品" count={`${counts.potions.found} / ${counts.potions.total}`}
             active={tab === 'potions'} onClick={() => setTab('potions')} />
           <TabButton label="モンスター" count={`${counts.enemies.found} / ${counts.enemies.total}`}
             active={tab === 'enemies'} onClick={() => setTab('enemies')} />
@@ -270,7 +270,7 @@ export function AchievementsScreen({ accountId, onBack }: Props) {
           )}
           {tab === 'potions' && (
             <TilesTab
-              title="ポーション"
+              title="消耗品"
               kind="potion"
               allIds={bestiary.allKnownPotionIds}
               discovered={new Set(bestiary.discoveredPotionIds)} />
@@ -1597,7 +1597,7 @@ function HistoryDetail({ run }: { run: RunResultDto }) {
       <p>最終レリック数: {run.finalRelics.length}</p>
       <p>見たカード: {run.seenCardBaseIds.length === 0 ? '（なし）' : run.seenCardBaseIds.join(', ')}</p>
       <p>入手レリック: {run.acquiredRelicIds.length === 0 ? '（なし）' : run.acquiredRelicIds.join(', ')}</p>
-      <p>入手ポーション: {run.acquiredPotionIds.length === 0 ? '（なし）' : run.acquiredPotionIds.join(', ')}</p>
+      <p>入手消耗品: {run.acquiredPotionIds.length === 0 ? '（なし）' : run.acquiredPotionIds.join(', ')}</p>
       <p>遭遇敵: {run.encounteredEnemyIds.length === 0 ? '（なし）' : run.encounteredEnemyIds.join(', ')}</p>
     </div>
   )

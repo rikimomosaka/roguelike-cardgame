@@ -216,7 +216,7 @@ public sealed class GeneratedCardPoolProjectionTests
             LastPlayedOrigCost: null,
             NextCardComboFreePass: false,
             OwnedRelicIds: [],
-            Potions: [],
+            Backpack: Core.BackpackState.Empty,
             EncounterId: "test");
 
     private static ImmutableArray<BattleCardInstance> EmptyIfDefault(

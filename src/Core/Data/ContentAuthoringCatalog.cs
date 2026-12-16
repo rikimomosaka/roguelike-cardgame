@@ -78,6 +78,7 @@ public static class ContentAuthoringCatalog
             ["actions:upgrade"] = "カード強化", ["actions:summon"] = "召喚", ["actions:selfDamage"] = "自傷",
             ["actions:addCard"] = "カード追加", ["actions:recoverFromDiscard"] = "捨札回収",
             ["actions:recoverFromExhaust"] = "除外回収",
+            ["actions:expandBackpackRight"] = "バックパックを右に拡張", ["actions:expandBackpackUp"] = "バックパックを上に拡張",
             ["actions:modifyCardCost"] = "カードコスト変更", ["actions:setPhase"] = "位相変更", ["actions:invertPhase"] = "位相反転", ["actions:augmentCards"] = "カードに能力付与", ["actions:saveComboAttacks"] = "残光で再実行するカードをコンボから保存", ["actions:resetCombo"] = "現在コンボを0にする", ["actions:gainMaxHp"] = "最大HP増加",
             ["actions:gainGold"] = "ゴールド獲得", ["actions:healHp"] = "HP回復",
             ["actions:energyPerTurnBonus"] = "ターン開始エナジー補正",
@@ -116,6 +117,7 @@ public static class ContentAuthoringCatalog
             ["triggers:Passive"] = "常時",
 
             ["amountSources:handCount"] = "手札枚数", ["amountSources:drawPileCount"] = "山札枚数",
+            ["amountSources:backpackFreeCells"] = "バックパックの空きマス数", ["amountSources:backpackOccupiedCells"] = "バックパックの占有マス数",
             ["amountSources:discardPileCount"] = "捨札枚数", ["amountSources:exhaustPileCount"] = "除外枚数",
             ["amountSources:selfHp"] = "自身の現在HP", ["amountSources:selfHpLost"] = "自身の減少HP",
             ["amountSources:selfBlock"] = "自身のブロック", ["amountSources:comboCount"] = "現在コンボ",
@@ -142,7 +144,7 @@ public static class ContentAuthoringCatalog
             ["eventEffectTypes:duplicateCard"] = "カード複製", ["eventEffectTypes:transformCard"] = "カード変化", ["eventEffectTypes:engraveCard"] = "カードに刻印",
             ["eventEffectTypes:gainPotion"] = "ポーション入手", ["eventEffectTypes:losePotion"] = "ポーションを失う",
             ["eventEffectTypes:upgradePotion"] = "ポーション強化",
-            ["eventEffectTypes:modifyPotionSlots"] = "ポーション枠の増減",
+            ["eventEffectTypes:expandBackpack"] = "バックパックを上に拡張",
             ["eventEffectTypes:nextBattle"] = "次の戦闘への持ち越し効果",
             ["eventEffectTypes:chance"] = "確率で分岐",
             ["eventEffectTypes:continue"] = "次の場面へ続く（多段イベント）",
@@ -158,7 +160,7 @@ public static class ContentAuthoringCatalog
             ["eventConditionTypes:minDeckSize"] = "デッキの枚数",
             ["eventConditionTypes:character"] = "キャラクター", ["eventConditionTypes:characterClass"] = "クラス",
             ["eventConditionTypes:act"] = "層",
-            ["eventConditionTypes:hasPotion"] = "ポーションを所持", ["eventConditionTypes:hasEmptyPotionSlot"] = "ポーションの空き枠あり",
+            ["eventConditionTypes:hasPotion"] = "ポーションを所持", ["eventConditionTypes:canExpandBackpack"] = "バックパックを上に拡張可能",
             ["eventConditionTypes:all"] = "全て満たす", ["eventConditionTypes:any"] = "どれかを満たす",
             ["eventConditionTypes:not"] = "満たさない",
             ["eventStats:attack"] = "攻撃力", ["eventStats:defense"] = "守備力",
@@ -183,7 +185,7 @@ public static class ContentAuthoringCatalog
             ["statuses:virulentPoison"] = "猛毒", ["statuses:stagnation"] = "停滞", ["statuses:burn"] = "火傷",
             ["statuses:scorch"] = "灼痕",
             ["statuses:confusion"] = "混乱", ["statuses:curse"] = "呪縛", ["statuses:bind"] = "束縛",
-            ["statuses:silence"] = "沈黙", ["statuses:seal"] = "封印", ["statuses:exhaustion"] = "消耗",
+            ["statuses:silence"] = "沈黙", ["statuses:seal"] = "封印", ["statuses:exhaustion"] = "疲労",
             ["statuses:distress"] = "動揺", ["statuses:disruption"] = "攪乱", ["statuses:sleep"] = "休眠",
         });
 
@@ -192,7 +194,7 @@ public static class ContentAuthoringCatalog
         "attack", "block", "buff", "debuff", "heal", "draw", "discard",
         "gainEnergy", "gainComboGauge", "gainMaxEnergy", "exhaustCard", "upgrade", "summon",
         "selfDamage", "addCard", "recoverFromDiscard", "recoverFromExhaust", "modifyCardCost", "setPhase", "invertPhase", "augmentCards", "saveComboAttacks", "resetCombo",
-        "gainMaxHp", "gainGold", "healHp", "energyPerTurnBonus",
+        "expandBackpackRight", "expandBackpackUp", "gainMaxHp", "gainGold", "healHp", "energyPerTurnBonus",
         "cardsDrawnPerTurnBonus", "goldRewardMultiplier", "shopPriceMultiplier",
         "rewardCardChoicesBonus", "rewardRerollAvailable", "unknownTileWeightDelta",
         "restHealBonus", "attackPowerBonus", "defensePowerBonus",
@@ -214,7 +216,7 @@ public static class ContentAuthoringCatalog
 
     public static IReadOnlyList<string> AmountSources { get; } = Array.AsReadOnly(new[]
     {
-        "handCount", "drawPileCount", "discardPileCount", "exhaustPileCount",
+        "handCount", "drawPileCount", "discardPileCount", "exhaustPileCount", "backpackFreeCells", "backpackOccupiedCells",
         "selfHp", "selfHpLost", "selfBlock", "comboCount", "maxComboThisTurn", "energy", "powerCardCount",
         "selfAttack", "selfDefense", "selfAttackTimesExhaustCount",
         // modifyCardCost only: resolve once per selected card so "set cost to zero"
@@ -228,7 +230,7 @@ public static class ContentAuthoringCatalog
         "takeDamage", "takeDamagePercent", "gainMaxHp", "loseMaxHp", "modifyStat",
         "gainRelic", "loseRelic", "gainRelicRandom",
         "grantCardReward", "gainCard", "removeCard", "upgradeCard", "duplicateCard", "transformCard", "engraveCard",
-        "gainPotion", "losePotion", "upgradePotion", "modifyPotionSlots",
+        "gainPotion", "losePotion", "upgradePotion", "expandBackpack",
         "nextBattle", "chance", "continue", "startBattle", "revealMap", "setUnknownRooms",
     });
 
@@ -236,7 +238,7 @@ public static class ContentAuthoringCatalog
     {
         "minGold", "minHp", "minMaxHp", "hpPercentAtLeast", "hpPercentAtMost",
         "hasRelic", "lacksRelic", "minRelicCount", "deckCount", "minDeckSize",
-        "character", "characterClass", "act", "hasPotion", "hasEmptyPotionSlot",
+        "character", "characterClass", "act", "hasPotion", "canExpandBackpack",
         "all", "any", "not",
     });
 

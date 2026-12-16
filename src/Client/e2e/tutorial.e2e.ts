@@ -28,8 +28,8 @@ async function perform(page: Page, wait: TutorialWait) {
       break
     case 'potion': {
       // ポーションを押す →「使う」→ 使う相手（つかさ）を押す。
-      await page.locator('.topbar__potions .potion-slot:not(.potion-slot--empty) .potion-slot__icon').first().click()
-      await page.getByRole('menu').getByRole('button', { name: '使う' }).click()
+      await page.locator('.pack-button--battle').first().click()
+      await page.locator('.pack-panel').getByRole('button', { name: '使う' }).click()
       // 狙っている間は画面全体を覆う層がクリックを受けて、その位置の相手を選ぶ。
       await expect(page.getByRole('dialog', { name: 'ポーションを使う相手を選ぶ' })).toBeVisible()
       const hero = page.locator('.battle__side--player .battle__slot[data-occupied="1"]')

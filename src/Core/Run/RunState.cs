@@ -26,8 +26,7 @@ public sealed record RunState(
     int MaxHp,
     int Gold,
     ImmutableArray<CardInstance> Deck,
-    ImmutableArray<string> Potions,
-    int PotionSlotCount,
+    BackpackState Backpack,
     BattlePlaceholderState? ActiveBattle,
     RewardState? ActiveReward,
     ImmutableArray<string> EncounterQueueWeak,
@@ -65,7 +64,7 @@ public sealed record RunState(
     int DiscardUsesSoFar = 0)
 {
     /// <summary>JSON スキーマバージョン。v8 = パーティメンバー所有状態を追加。</summary>
-    public const int CurrentSchemaVersion = 10;
+    public const int CurrentSchemaVersion = 11;
 
     /// <summary>The representative member used by the legacy root projection.</summary>
     public string HostMemberId { get; init; } = string.Empty;
@@ -117,10 +116,6 @@ public sealed record RunState(
                 throw new InvalidOperationException(
                     $"Character \"{characterId}\" のデッキが参照するカード ID \"{id}\" が存在しません");
 
-        var potionBuilder = ImmutableArray.CreateBuilder<string>(ch.PotionSlotCount);
-        for (int i = 0; i < ch.PotionSlotCount; i++) potionBuilder.Add("");
-        var potions = potionBuilder.ToImmutable();
-
         if (!catalog.RewardTables.TryGetValue("act1", out var rt))
             throw new InvalidOperationException("RewardTable \"act1\" が DataCatalog に存在しません");
 
@@ -137,8 +132,7 @@ public sealed record RunState(
             MaxHp: ch.MaxHp,
             Gold: ch.StartingGold,
             Deck: deck,
-            Potions: potions,
-            PotionSlotCount: ch.PotionSlotCount,
+            Backpack: BackpackState.Empty,
             ActiveBattle: null,
             ActiveReward: null,
             EncounterQueueWeak: encounterQueueWeak,
@@ -241,9 +235,7 @@ public sealed record RunState(
                 Gold: character.StartingGold,
                 Deck: ImmutableArray.CreateRange(
                     character.Deck.Select(id => new CardInstance(id, false))),
-                Potions: ImmutableArray.CreateRange(
-                    Enumerable.Repeat(string.Empty, character.PotionSlotCount)),
-                PotionSlotCount: character.PotionSlotCount,
+                Backpack: BackpackState.Empty,
                 Relics: ImmutableArray<string>.Empty,
                 RewardRngState: new RewardRngState(
                     rewardTable.PotionDynamic.InitialPercent,
@@ -283,8 +275,7 @@ public sealed record RunState(
             if (kv.Value is TileKind.Unknown or TileKind.Start or TileKind.Boss)
                 return $"UnknownResolutions[{kv.Key}]={kv.Value} is not a valid resolved kind";
         }
-        if (Potions.Length != PotionSlotCount)
-            return $"Potions.Length ({Potions.Length}) != PotionSlotCount ({PotionSlotCount})";
+        if (!Backpack.IsValid()) return "Invalid backpack";
 
         var members = RunPartyAccess.EffectiveMembers(this);
         if (members.Length is < 1 or > 4)
@@ -316,14 +307,9 @@ public sealed record RunState(
                 return $"Party member '{member.MemberId}' CurrentHp must be between 0 and MaxHp";
             if (member.Gold < 0)
                 return $"Party member '{member.MemberId}' Gold must not be negative";
-            if (member.PotionSlotCount < 0)
-                return $"Party member '{member.MemberId}' PotionSlotCount must not be negative";
             if (member.Deck.IsDefault)
                 return $"Party member '{member.MemberId}' Deck must not be default";
-            if (member.Potions.IsDefault)
-                return $"Party member '{member.MemberId}' Potions must not be default";
-            if (member.Potions.Length != member.PotionSlotCount)
-                return $"Party member '{member.MemberId}' potion count does not match PotionSlotCount";
+            if (!member.Backpack.IsValid()) return $"Invalid backpack for {member.MemberId}";
             if (member.Relics.IsDefault)
                 return $"Party member '{member.MemberId}' Relics must not be default";
             if (member.SeenCardBaseIds.IsDefault

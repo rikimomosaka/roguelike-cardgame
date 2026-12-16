@@ -580,6 +580,8 @@ const effectSchemas: Record<string, EffectSchema> = {
     required: ['scope', 'amount', 'pile', 'select', 'cardCount', 'costDuration'],
     optional: ['side', 'amountSource', 'comboMin', 'maxComboMin', 'trigger', 'battleOnly'],
   },
+  expandBackpackUp: { required: ['scope', 'amount', 'trigger'] },
+  expandBackpackRight: { required: ['scope', 'amount', 'trigger'] },
   gainMaxHp: { required: ['scope', 'amount', 'trigger'] },
   gainGold: { required: ['scope', 'amount', 'trigger'] },
   healHp: { required: ['scope', 'amount', 'trigger'] },
@@ -616,7 +618,7 @@ const passiveActions = new Set([
   'unknownTileWeightDelta', 'restHealBonus',
 ])
 
-const nonBattleActions = new Set(['gainMaxHp', 'gainGold', 'healHp'])
+const nonBattleActions = new Set(['expandBackpackRight', 'expandBackpackUp', 'gainMaxHp', 'gainGold', 'healHp'])
 
 const selfOnlyActions = new Set([
   'exhaustCard', 'upgrade', 'summon', 'selfDamage', 'addCard', 'recoverFromDiscard', 'recoverFromExhaust',
@@ -1047,7 +1049,11 @@ function knownPropertiesFor(
       add('condition', buildEffectConditionForType({}, 'targetHasStatus', meta))
   }
 
-  if (contentKind === 'potions' && path === '$') add('usesPerTurn', 1)
+  if (contentKind === 'potions' && path === '$') {
+    add('usesPerTurn', 1)
+    add('shape', '#')
+    add('isPotion', true)
+  }
 
   if (contentKind === 'characters' && /\.skills\[\d+\]$/.test(path)) {
     add('oncePerTurn', false)
@@ -1478,7 +1484,7 @@ const LABELS: Record<string, string> = {
   characterClass: 'キャラクタークラス', poolKinds: '用途（入手プール）', poolClass: '所属（枠の種類）',
   eligibleCharacterIds: '取得可能キャラクター',
   trait: '特性', threshold: '発動しきい値', passives: '常時の効果（条件を満たす間ずっと効く）',
-  skills: '固有スキル', choices: '選択肢', pools: 'プール', relicIds: 'レリックID', ownedRelicIds: '所持レリック', potions: '所持ポーション', enemyIds: '敵ID',
+  skills: '固有スキル', choices: '選択肢', pools: 'プール', relicIds: 'レリックID', ownedRelicIds: '所持レリック', potions: '所持消耗品', enemyIds: '敵ID',
   action: '効果種別', scope: '範囲', side: '対象側', amount: '数値', trigger: '発動条件', usesPerTurn: '本体の1ターン使用回数', upgradedUsesPerTurn: '強化版本体の1ターン使用回数',
   amountSource: '参照する変数', type: 'イベント処理', cardRefId: '参照カード', unitId: '召喚キャラクター',
   select: '選択方法', pile: '対象領域', cardCount: '対象カード枚数', costDuration: 'コスト変更期限',
@@ -1495,12 +1501,13 @@ const LABELS: Record<string, string> = {
   initialEnergy: '初期エナジー', energyPerTurn: 'ターン開始時エナジー回復量', drawPerTurn: 'ターン開始時ドロー枚数', handLimit: '手札上限',
   aiProfileId: 'CPU行動方針', traitDescription: '特性説明',
   implemented: '実装済み', condition: '選択条件', imageId: '画像ID', startingGold: '初期ゴールド',
-  potionSlotCount: 'ポーション枠数', releaseWave: '実装の陣（並び順）', createdAt: '作成日時', version: 'バージョンID', label: '管理ラベル',
+  potionSlotCount: '旧ポーション枠数（未使用）', releaseWave: '実装の陣（並び順）', createdAt: '作成日時', version: 'バージョンID', label: '管理ラベル',
   attack: '攻撃力', defense: '守備力', openingActions: '登場時行動', clauses: '追加の発動条件',
   // イベント
   percent: '割合（%）', stat: '能力値', mode: '選び方',
   pool: 'カードの種類（共通・自クラス）', keyword: 'キーワード', basic: '基本カード',
-  potionId: 'ポーション', battles: '何回の戦闘まで', selfStatuses: '自分に付ける状態（戦闘開始時）',
+  shape: '形状（# は占有、. は空き、/ で改行）', isPotion: '薬（工房で強化・売却可能）',
+  potionId: '消耗品', battles: '何回の戦闘まで', selfStatuses: '自分に付ける状態（戦闘開始時）',
   enemyStatuses: '敵に付ける状態（戦闘開始時）', enemyHpPercent: '敵のHP（%）', outcomes: '結果の候補',
   message: '本文', encounterId: '敵編成', conditions: '条件の一覧',
   characterIds: 'キャラクター', hideWhenUnmet: '条件を満たさない時は選択肢を隠す',
@@ -1515,8 +1522,8 @@ const LABELS: Record<string, string> = {
   // 報酬プール
   act1: '第1層', act2: '第2層', act3: '第3層', elite: '強敵', boss: 'ボス',
   nonBattle: '戦闘以外', event: 'イベント', treasure: '宝箱',
-  potionBase: 'ポーションが出る基本確率', rarityDist: 'レア度の出方', common: 'コモン', rare: 'レア', epic: 'エピック',
-  potionDynamic: 'ポーションの出やすさの変動', initialPercent: '初期値（%）', step: '1回ごとの増減',
+  potionBase: '消耗品が出る基本確率', rarityDist: 'レア度の出方', common: 'コモン', rare: 'レア', epic: 'エピック',
+  potionDynamic: '消耗品の出やすさの変動', initialPercent: '初期値（%）', step: '1回ごとの増減',
   min: '最小', max: '最大', epicChance: 'エピックの確率', initialBonus: '初期ボーナス',
   perBattleIncrement: '戦闘ごとの増加', enemyPoolRouting: '敵プールの振り分け', weakRowsThreshold: '弱い敵だけが出る階数',
   // 商店

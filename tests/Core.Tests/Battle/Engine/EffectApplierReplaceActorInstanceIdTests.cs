@@ -32,7 +32,7 @@ public class EffectApplierReplaceActorInstanceIdTests
         LastPlayedOrigCost: null,
         NextCardComboFreePass: false,
         OwnedRelicIds: ImmutableArray<string>.Empty,
-        Potions: ImmutableArray<string>.Empty,
+        Backpack: BackpackState.Empty,
         EncounterId: "enc_test");
 
     [Fact] public void Apply_attack_then_block_on_same_caster_succeeds()

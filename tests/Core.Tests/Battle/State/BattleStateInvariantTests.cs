@@ -43,7 +43,7 @@ public class BattleStateInvariantTests
             LastPlayedOrigCost: null,
             NextCardComboFreePass: false,
             OwnedRelicIds: ImmutableArray<string>.Empty,
-            Potions: ImmutableArray<string>.Empty,
+            Backpack: BackpackState.Empty,
             EncounterId: "enc1");
 
     [Fact] public void Allies_count_at_least_one_at_most_four()
@@ -245,7 +245,7 @@ public class BattleStateInvariantTests
     [Fact]
     public void Potions_can_be_set_via_MinimalState_helper()
     {
-        var s = BattleFixtures.MinimalState(potions: ImmutableArray.Create("", "", ""));
-        Assert.Equal(3, s.Potions.Length);
+        var s = BattleFixtures.MinimalState(potions: ImmutableArray.Create("a", "", "b"));
+        Assert.Equal(2, s.Backpack.Items.Length);
     }
 }

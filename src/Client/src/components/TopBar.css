@@ -204,18 +204,6 @@
   flex-shrink: 0;
 }
 
-.topbar__potions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border: 1px solid var(--border-dark);
-  border-radius: var(--radius-sm);
-  background: var(--bg-panel);
-  min-height: 50px;
-  box-sizing: border-box;
-}
-
 .topbar__actions {
   display: flex;
   align-items: center;

@@ -52,7 +52,7 @@ export const EVENT_EFFECT_SCHEMAS: Record<string, EventFieldSchema> = {
   },
   gainPotion: { required: { mode: 'random' }, optional: { count: 1, potionId: firstId('potions') } },
   losePotion: { required: { mode: 'random' } },
-  modifyPotionSlots: { required: { amount: 1 } },
+  expandBackpack: { required: { amount: 1 } },
   nextBattle: {
     required: { battles: 1 },
     optional: {
@@ -94,7 +94,7 @@ export const EVENT_CONDITION_SCHEMAS: Record<string, EventFieldSchema> = {
   characterClass: { required: { characterClass: 'Striker' } },
   act: { required: { min: 1, max: 3 } },
   hasPotion: { required: {}, optional: { potionId: firstId('potions') } },
-  hasEmptyPotionSlot: { required: {} },
+  canExpandBackpack: { required: {} },
   all: { required: { conditions: [{ type: 'minGold', amount: 50 }] } },
   any: { required: { conditions: [{ type: 'minGold', amount: 50 }] } },
   not: { required: { condition: { type: 'minGold', amount: 50 } } },

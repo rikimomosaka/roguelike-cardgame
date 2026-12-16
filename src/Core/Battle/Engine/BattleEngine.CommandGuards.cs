@@ -29,7 +29,10 @@ public static partial class BattleEngine
         string commandName)
     {
         if (state.Participants.IsDefaultOrEmpty)
+        {
+            if (state.Backpack.HasOutside) throw new InvalidOperationException("整理を終えてください。");
             return;
+        }
 
         BattleParticipantState participant;
         if (string.IsNullOrWhiteSpace(participantId))
@@ -43,6 +46,7 @@ public static partial class BattleEngine
                 $"Battle participant '{participantId}' does not exist.");
         }
 
+        if (participant.Backpack.HasOutside) throw new InvalidOperationException("整理を終えてください。");
         if (participant.IsReady)
             throw new InvalidOperationException(
                 $"{commandName} cannot run while participant " +

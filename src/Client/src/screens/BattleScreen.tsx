@@ -1,3 +1,5 @@
+import { BackpackButton, BackpackWindow } from '../components/Backpack'
+import { emptyPack, needsSorting } from '../components/packLayout'
 // src/Client/src/screens/BattleScreen.tsx
 //
 // Phase 10.3-MVP Task 14: 本番 API 接続版 BattleScreen。
@@ -39,6 +41,7 @@ import {
   setBattleTarget,
   setBattleReady,
   startBattle,
+  editBattleBackpack,
   usePotion as consumeBattlePotion,
   useTacticalSkill as activateTacticalSkill,
   useUltimateSkill as activateUltimateSkill,
@@ -922,7 +925,7 @@ function enemyReplayParticipant(summary: EnemyParticipantSummaryDto): BattlePart
     cardUsesThisTurn: {},
     cardUseLockedThisTurn: false,
     ownedRelicIds: [],
-    potions: [],
+    backpack: emptyPack,
     potionUsesThisTurn: {},
     pendingCardPlay: null,
     cpuCardPlaysThisTurn: 0,
@@ -1165,8 +1168,8 @@ type BattleCommands = {
   ) => void
   toggleReady: () => void
   auto: (participantId: string) => void
-  usePotion: (potionIndex: number, potionId: string) => void
-  usePotionOn: (potionIndex: number, potionId: string, side: ActorSide, actorInstanceId: string) => void
+  usePotion: (itemId: number, potionId: string) => void
+  usePotionOn: (itemId: number, potionId: string, side: ActorSide, actorInstanceId: string) => void
   tactical: () => void
   ultimate: () => void
   setTarget: (side: ActorSide, actorInstanceId: string) => void
@@ -3040,22 +3043,19 @@ function BattleScreenInner({
   // ドラッグ中・ポーションで狙っている間に「通った」キャラ。離した時・使った時にサーバーの対象へ確定する。
   const [aimTarget, setAimTarget] = useState<{ side: ActorSide; index: number } | null>(null)
   const aimTargetRef = useRef<{ side: ActorSide; index: number } | null>(null)
-  // 対象を取るポーションを「使う」にした後、相手をクリックするまでの狙い（2026-12-04〜）。
+  // 対象を選ぶ間だけ整理窓を畳み、キャンセルしたら同じ品に戻る。
+  const [packOpen, setPackOpen] = useState(false)
+  const [aimedItem, setAimedItem] = useState<number>()
   const [potionAim, setPotionAim] = useState<{
-    potionIndex: number
+    itemId: number
     potionId: string
-    /** 対象の側。対象を取らないポーション（枠からドラッグした時だけ狙う）は null。 */
-    side: ActorSide | null
-    /** click: 「使う」の後にクリックで選ぶ。drag: 枠から直接ドラッグし、離して使う（2026-12-05〜）。 */
-    mode: 'click' | 'drag'
-    /** 投げ始めの位置（舞台の座標。ポーションの枠の中心）。 */
+    side: ActorSide
+    /** バックパックのボタンの中心（舞台座標）。 */
     from: { x: number; y: number }
     /** カーソルの位置（舞台の座標）。 */
     to: { x: number; y: number }
     /** 出した時のカーソルの画面座標（説明のウインドウの最初の位置）。 */
     startClient: { x: number; y: number }
-    /** 対象を取らないポーションで、今離せば使える所（上の帯の外）にいるか。 */
-    overDropZone: boolean
   } | null>(null)
 
   // Why: 多段階 play アニメ (centering → holding → leaving) の transient state。
@@ -6164,16 +6164,13 @@ function BattleScreenInner({
           ?.find(candidate => candidate.participantId === participantId)
         if (participant) handleAutoButton(participant)
       },
-      usePotion: (potionIndex, potionId) => {
-        if (current.potions[potionIndex] === potionId) void handleUsePotion(potionIndex)
+      usePotion: (itemId, potionId) => {
+        if (current.backpack.items.find(i => i.id === itemId)?.definitionId === potionId) void handleUsePotion(itemId)
       },
-      usePotionOn: (potionIndex, potionId, side, actorInstanceId) => {
+      usePotionOn: (itemId, potionId, side, actorInstanceId) => {
         const aim = aimAt(side, actorInstanceId)
-        if (!aim || current.potions[potionIndex] !== potionId) return
-        void (async () => {
-          await commitAimTarget(aim)
-          await handleUsePotion(potionIndex)
-        })()
+        if (!aim || current.backpack.items.find(i => i.id === itemId)?.definitionId !== potionId) return
+        void handleUsePotion(itemId, aim)
       },
       tactical: () => void handleUseTacticalSkill(),
       ultimate: () => void handleUseUltimateSkill(),
@@ -6259,15 +6256,17 @@ function BattleScreenInner({
     })
   }
 
-  async function handleUsePotion(potionIndex: number) {
-    const usedPotionId = state?.potions[potionIndex] ?? ''
-    if (yieldRemotePlayback(commands => commands.usePotion(potionIndex, usedPotionId))) return
+  async function handleUsePotion(itemId: number, target?: { side: ActorSide; index: number }) {
+    const usedPotionId = state?.backpack.items.find(i => i.id === itemId)?.definitionId ?? ''
+    if (yieldRemotePlayback(commands => commands.usePotion(itemId, usedPotionId))) return
     if (tutorialRef.current && !tutorialRef.current.allow({ kind: 'potion', potionId: usedPotionId })) return
     await withBusy(async () => {
       const commandParticipant = state ? findPrimaryParticipant(state) : null
       const resp = await consumeBattlePotion(accountId, {
-        potionIndex,
-        potionId: state?.potions[potionIndex],
+        itemId,
+        potionId: usedPotionId,
+        targetEnemyIndex: target?.side === 'Enemy' ? target.index : undefined,
+        targetAllyIndex: target?.side === 'Ally' ? target.index : undefined,
         ...commandContext('use-potion', commandParticipant),
       })
       await playSteps(resp)
@@ -6391,17 +6390,19 @@ function BattleScreenInner({
   }
 
   /** ポーションの「使う」。対象を取るものは、相手をクリックするまで狙う。 */
-  function handleRequestPotion(potionIndex: number) {
-    const potionId = displayedState.potions[potionIndex]
+  function handleRequestPotion(itemId: number) {
+    const potionId = displayedState.backpack.items.find(i => i.id === itemId)?.definitionId
     // チュートリアル: 今使うポーションでなければ、狙い始める前に止める（合っていても、まだ「操作した」ことにはしない）。
     if (potionId && tutorialRef.current && !tutorialRef.current.allow({ kind: 'potion', potionId }, true)) return
-    const side = potionId ? potionCatalog?.[potionId]?.targetSide ?? null : null
+    setAimedItem(itemId)
+    setPackOpen(false)
+    const side = displayedState.backpack.targets?.[itemId] ?? null
     if (!potionId || !side) {
-      void handleUsePotion(potionIndex)
+      void handleUsePotion(itemId)
       return
     }
     const root = battleScreenRef.current
-    const slotEl = root?.querySelectorAll<HTMLElement>('.topbar__potions .potion-slot')[potionIndex] ?? null
+    const slotEl = root?.querySelector<HTMLElement>('.pack-button--battle') ?? null
     const slotRect = slotEl?.getBoundingClientRect()
     const from = root && slotRect
       ? toLocalPoint(root, slotRect.left + slotRect.width / 2, slotRect.top + slotRect.height / 2)
@@ -6411,58 +6412,17 @@ function BattleScreenInner({
       : { x: 0, y: 0 }
     const to = root ? toLocalPoint(root, startClient.x, startClient.y) : { x: from.x + 40, y: from.y + 60 }
     updateAimTarget(null)
-    setPotionAim({ potionIndex, potionId, side, mode: 'click', from, to, startClient, overDropZone: false })
+    setPotionAim({ itemId, potionId, side, from, to, startClient })
   }
-
-  /** 上の帯（ポーションの枠がある所）の上か。対象を取らないポーションは、帯の外で離すと使う。 */
-  function isOverTopBar(clientY: number): boolean {
-    const bar = battleScreenRef.current?.querySelector<HTMLElement>('.topbar')
-    if (!bar) return false
-    return clientY <= bar.getBoundingClientRect().bottom
-  }
-
-  /** 使えるポーションを枠から直接ドラッグし始めた（「使う」を押さずに、2026-12-05〜）。 */
-  function handleDragPotion(potionIndex: number, clientX: number, clientY: number) {
-    const potionId = displayedState.potions[potionIndex]
-    const root = battleScreenRef.current
-    if (!potionId || !root) return
-    if (tutorialRef.current && !tutorialRef.current.allow({ kind: 'potion', potionId }, true)) return
-    const side = potionCatalog?.[potionId]?.targetSide ?? null
-    const slotEl = root.querySelectorAll<HTMLElement>('.topbar__potions .potion-slot')[potionIndex] ?? null
-    const slotRect = slotEl?.getBoundingClientRect()
-    const to = toLocalPoint(root, clientX, clientY)
-    const from = slotRect
-      ? toLocalPoint(root, slotRect.left + slotRect.width / 2, slotRect.top + slotRect.height / 2)
-      : to
-    updateAimTarget(side ? hitTestTarget(clientX, clientY, [side]) : null)
-    setPotionAim({
-      potionIndex, potionId, side, mode: 'drag', from, to,
-      startClient: { x: clientX, y: clientY },
-      overDropZone: !side && !isOverTopBar(clientY),
-    })
-  }
-
-  // 狙っている間は、使うポーションの枠（ドットの輪）を光らせる（PotionAimOverlay.css の .potion-slot.is-aiming）。
-  const aimingPotionIndex = potionAim?.potionIndex ?? null
-  useEffect(() => {
-    if (aimingPotionIndex === null) return
-    const slotEl = battleScreenRef.current
-      ?.querySelectorAll<HTMLElement>('.topbar__potions .potion-slot')[aimingPotionIndex] ?? null
-    slotEl?.classList.add('is-aiming')
-    return () => slotEl?.classList.remove('is-aiming')
-  }, [aimingPotionIndex])
 
   function cancelPotionAim() {
+    setPackOpen(true)
     setPotionAim(null)
     updateAimTarget(null)
   }
 
   function handlePotionAimMove(clientX: number, clientY: number, local: { x: number; y: number }) {
     if (!potionAim) return
-    if (!potionAim.side) {
-      setPotionAim({ ...potionAim, to: local, overDropZone: !isOverTopBar(clientY) })
-      return
-    }
     setPotionAim({ ...potionAim, to: local })
     // ポーションは対象の側のキャラだけを狙える。カーソルの下にいる間だけ対象として表示する。
     updateAimTarget(hitTestTarget(clientX, clientY, [potionAim.side]))
@@ -6471,28 +6431,21 @@ function BattleScreenInner({
   async function handlePotionAimPick(clientX: number, clientY: number) {
     if (!potionAim) return
     const aim = potionAim
-    if (!aim.side) {
-      // 対象を取らないポーション（ドラッグした時だけ）: 上の帯の外で離せば使う。
-      setPotionAim(null)
-      updateAimTarget(null)
-      if (!isOverTopBar(clientY)) await handleUsePotion(aim.potionIndex)
-      return
-    }
     const hit = hitTestTarget(clientX, clientY, [aim.side])
     setPotionAim(null)
     if (!hit) {
+      setPackOpen(true)
       updateAimTarget(null)
       return
     }
     const hitActorId = actorsOnSide(hit.side)[hit.index]?.instanceId
     if (hitActorId && yieldRemotePlayback(
-      commands => commands.usePotionOn(aim.potionIndex, aim.potionId, hit.side, hitActorId))) {
+      commands => commands.usePotionOn(aim.itemId, aim.potionId, hit.side, hitActorId))) {
       updateAimTarget(null)
       return
     }
-    await commitAimTarget(hit)
     updateAimTarget(null)
-    await handleUsePotion(aim.potionIndex)
+    await handleUsePotion(aim.itemId, hit)
   }
 
   /** 画面に出ている、その側のキャラ（対象の位置は、この並びの番号）。 */
@@ -6706,7 +6659,7 @@ function BattleScreenInner({
         drawPerTurn: primaryParticipant?.drawPerTurn,
       }
     : null
-  // Why: HP / relics / potions は TopBar に集約済 (battle__hud 撤去済)。
+  // Why: HP / relics は TopBar に集約済 (battle__hud 撤去済)。
   // 旧 demo 用の hpPct / relicDemos / potionDemos は不要になったため削除。
 
   // Why: BattleEngine は死亡した actor を state.Allies / Enemies から削除せず、
@@ -7060,20 +7013,8 @@ function BattleScreenInner({
         maxHp={heroHp.max}
         instantHp={replayActionInProgress}
         gold={snapshot.run.gold}
-        potions={displayedState.potions}
-        potionUsesThisTurn={displayedState.potionUsesThisTurn}
         deck={snapshot.run.deck}
         relics={displayedState.ownedRelicIds}
-        onDiscardPotion={() => {
-          // battle 中は discard 不可。チュートリアルでは、つかさが止める。
-          tutorialRef.current?.allow({ kind: 'discard-potion' })
-        }}
-        onUsePotion={
-          interactionsDisabled
-            ? () => { /* lockdown: pendingCardPlay / busy / animating 中は無視 */ }
-            : (i) => handleRequestPotion(i)
-        }
-        onDragUsePotion={interactionsDisabled ? undefined : handleDragPotion}
         onOpenMenu={onOpenMenu ?? (() => {})}
         menuActive={menuOpen ?? false}
         onTogglePeek={onTogglePeek}
@@ -7373,6 +7314,7 @@ function BattleScreenInner({
           </div>
 
           {/* Energy orb */}
+          {!viewingReplay && <BackpackButton battle bag={displayedState.backpack} onClick={() => setPackOpen(true)} />}
           <EnergyOrb cur={displayedState.energy} recoveryPerTurn={displayedState.energyPerTurn} />
 
           <RecordButtons record={displayedState.finisherRecord} afterimage={afterimage} onOpen={() => setLogOpen(true)} />
@@ -8101,19 +8043,36 @@ function BattleScreenInner({
           ))}
         </div>
       )}
+      {!potionAim && !viewingReplay && (packOpen || needsSorting(displayedState.backpack)) && (
+        <BackpackWindow battle bag={displayedState.backpack} initialId={aimedItem}
+          locked={primaryIsReady ? 'READY を解除してから操作してください' : interactionsDisabled ? '今は操作できません' : undefined}
+          onClose={() => setPackOpen(false)} onUse={handleRequestPotion}
+          onEdit={async edit => {
+            if (tutorialRef.current) {
+              tutorialRef.current.allow({ kind: 'discard-potion' })
+              throw new Error('練習では「使う」を選んでください。')
+            }
+            const result = await withBusy(async () => {
+              const response = await editBattleBackpack(accountId, { ...edit, ...commandContext('backpack') })
+              await playSteps(response)
+              return response
+            })
+            if (!result) throw new Error('整理できません。最新の状態で再度お試しください。')
+          }} />
+      )}
       {potionAim && !interactionsDisabled ? (
         <PotionAimOverlay
           potionId={potionAim.potionId}
           from={potionAim.from}
           to={potionAim.to}
-          mode={potionAim.mode}
-          tooltip={potionTooltipContent(
+          card={!!displayedState.backpack.cards?.[potionAim.itemId]}
+          tooltip={displayedState.backpack.cards?.[potionAim.itemId] ? null : potionTooltipContent(
             potionAim.potionId,
             potionCatalog,
             displayedState.potionUsesThisTurn?.[potionAim.potionId] ?? 0,
           )}
           startClient={potionAim.startClient}
-          overTarget={potionAim.side ? aimTarget !== null : potionAim.overDropZone}
+          overTarget={aimTarget !== null}
           onMove={handlePotionAimMove}
           onPick={(x, y) => void handlePotionAimPick(x, y)}
           onCancel={cancelPotionAim}

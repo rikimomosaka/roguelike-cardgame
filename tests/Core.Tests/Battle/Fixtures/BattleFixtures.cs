@@ -188,7 +188,7 @@ public static class BattleFixtures
             PowerCards: ImmutableArray<BattleCardInstance>.Empty,
             ComboCount: 0, LastPlayedOrigCost: null, NextCardComboFreePass: false,
             OwnedRelicIds: ownedRelicIds ?? ImmutableArray<string>.Empty,
-            Potions: potions ?? ImmutableArray<string>.Empty,
+            Backpack: BackpackState.FromItems(potions ?? []),
             EncounterId: "enc_test");
     }
 

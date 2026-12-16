@@ -28,8 +28,7 @@ public class BattleEngineStartRelicTests
             UnknownResolutions: System.Collections.Immutable.ImmutableDictionary<int, TileKind>.Empty,
             CharacterId: "default", CurrentHp: 70, MaxHp: 70, Gold: 0,
             Deck: ImmutableArray.Create(new CardInstance("strike", false)),
-            Potions: p,
-            PotionSlotCount: p.Length,
+            Backpack: BackpackState.FromItems(p),
             ActiveBattle: null, ActiveReward: null,
             EncounterQueueWeak: ImmutableArray<string>.Empty,
             EncounterQueueStrong: ImmutableArray<string>.Empty,
@@ -134,10 +133,9 @@ public class BattleEngineStartRelicTests
 
         var (state, _) = BattleEngine.Start(run, "enc_test", MakeRng(), catalog);
 
-        Assert.Equal(3, state.Potions.Length);
-        Assert.Equal("p1", state.Potions[0]);
-        Assert.Equal("", state.Potions[1]);
-        Assert.Equal("p2", state.Potions[2]);
+        Assert.Equal(2, state.Backpack.Items.Length);
+        Assert.Equal("p1", state.Backpack.Items[0].DefinitionId);
+        Assert.Equal("p2", state.Backpack.Items[1].DefinitionId);
     }
 
     [Fact]

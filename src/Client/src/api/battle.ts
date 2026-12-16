@@ -144,10 +144,16 @@ export async function getBattleReplay(
   })
 }
 
+export async function editBattleBackpack(
+  accountId: string, body: import('./types').PackEdit & BattleCommandContext,
+) {
+  return apiRequest<BattleActionResponseDto>('POST', '/runs/current/battle/backpack', { accountId, body })
+}
+
 export async function usePotion(
   accountId: string,
   body: {
-    potionIndex: number
+    itemId: number
     targetEnemyIndex?: number
     targetAllyIndex?: number
     potionId?: string

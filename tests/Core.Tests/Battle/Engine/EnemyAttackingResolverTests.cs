@@ -30,7 +30,7 @@ public class EnemyAttackingResolverTests
         LastPlayedOrigCost: null,
         NextCardComboFreePass: false,
         OwnedRelicIds: ImmutableArray<string>.Empty,
-        Potions: ImmutableArray<string>.Empty,
+        Backpack: BackpackState.Empty,
         EncounterId: "enc_test");
 
     private static BattleState MakePartyState(
@@ -304,7 +304,7 @@ public class EnemyAttackingResolverTests
             LastPlayedOrigCost: null,
             NextCardComboFreePass: false,
             OwnedRelicIds: ImmutableArray<string>.Empty,
-            Potions: ImmutableArray<string>.Empty,
+            Backpack: BackpackState.Empty,
             EncounterId: "enc_test");
         var cat = BattleFixtures.MinimalCatalog(
             enemies: new[] { BattleFixtures.GoblinDef(hp: 20, attack: 5) });

@@ -1,0 +1,16 @@
+{
+  "id": "spark_candy",
+  "name": "火花の飴",
+  "rarity": 1,
+  "shape": "#",
+  "isPotion": false,
+  "effects": [
+    {
+      "action": "gainEnergy",
+      "scope": "single",
+      "side": "ally",
+      "amount": 1,
+      "battleOnly": true
+    }
+  ]
+}

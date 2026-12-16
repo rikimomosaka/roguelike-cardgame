@@ -30,6 +30,8 @@ public sealed record CardActorContext(
     public int? DefensePower { get; init; }
 
     /// <summary>使用者の除外にあるカードの枚数（分かる場合）。"selfAttackTimesExhaustCount" の今の値を出す。</summary>
+    public int? BackpackFreeCells { get; init; }
+    public int? BackpackOccupiedCells { get; init; }
     public int? ExhaustCount { get; init; }
 
     /// <summary>使用者の元気（アタック 1.5 倍）。2026-12-03〜、カードの数値にも反映する。</summary>

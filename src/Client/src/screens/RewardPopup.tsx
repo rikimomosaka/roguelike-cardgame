@@ -4,7 +4,6 @@ import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { cardDisplay } from '../components/cardDisplay'
 import { Popup } from '../components/Popup'
-import { PotionSlot } from '../components/PotionSlot'
 import { getRelicTooltipContent } from '../components/relicTooltip'
 import { useTooltipTarget } from '../components/Tooltip'
 import { rarityCodeFromNumber } from '../components/rarity'
@@ -31,14 +30,12 @@ type Props = {
     canFinish: boolean
   }
   roomRun?: boolean
-  potions: string[]
-  potionSlotCount: number
+  onPackCard?: (cardId: string) => Promise<void>
   onClaimGold: () => Promise<void>
   onClaimPotion: () => Promise<void>
   onPickCard: (cardId: string) => Promise<void>
   onSkipCard: () => Promise<void>
   onProceed: () => void
-  onDiscardPotion: (slotIndex: number) => Promise<void>
   onClaimRelic: () => Promise<void>
   onRerollCard?: () => Promise<void>  // Phase 10.6.B T7: relic 所持時のみ提供される
   /** サモンカード（倒した敵が落とした物）を受け取る。中身の演出を見終えてから、プレイヤーが選んだ時に呼ぶ。 */
@@ -50,6 +47,7 @@ type Props = {
 }
 
 export function RewardPopup(p: Props) {
+  const [destination, setDestination] = useState<string | null>(null)
   const [cardView, setCardView] = useState(false)
   const [pending, setPending] = useState<string | null>(null)
   const [justClaimed, setJustClaimed] = useState<string | null>(null)
@@ -78,7 +76,7 @@ export function RewardPopup(p: Props) {
       return {
         name: entry?.name ?? r.potionId,
         rarity: entry !== undefined ? rarityCodeFromNumber(entry.rarity) : undefined,
-        desc: entry?.description ?? 'ポーションの効果情報はありません。',
+        desc: entry?.description ?? '消耗品の効果情報はありません。',
       }
     },
     [r.potionId, potionCatalog],
@@ -180,6 +178,35 @@ export function RewardPopup(p: Props) {
     )
   }
 
+  if (cardView && !cardResolved && destination && p.onPackCard) {
+    const disp = cardDisplay(destination, cardCatalog, cardLabel(destination))
+    async function choose(id: string, pack: boolean) {
+      if (await runAction('card:' + id, () => pack ? p.onPackCard!(id) : p.onPickCard(id))) {
+        setDestination(null)
+        if (!pack) setCardView(false)
+      }
+    }
+    return (
+      <Popup open variant="picker" title="どこに加えますか？" width={680} footerAlign="center"
+        footer={<div className="rw-picker__footer-actions">
+          <Button disabled={!!pending} onClick={() => void choose(destination, false)}>デッキに加える</Button>
+          <Button disabled={!!pending} onClick={() => void choose(destination, true)}>バックパックに加える</Button>
+          <Button variant="secondary" disabled={!!pending} onClick={() => setDestination(null)}>戻る</Button>
+        </div>}>
+        <div className="rw-destination">
+          <Card cardId={destination} name={disp.name} cost={disp.cost} type={disp.type}
+            rarity={disp.rarity} poolClass={disp.poolClass} description={disp.description}
+            upgradedDescription={disp.upgradedDescription} />
+          <div><strong>デッキ</strong><p>ほかのカードと一緒に引きます。</p>
+            <strong>バックパック　2×3</strong>
+            <p>手札に引かずに使えます。<br />収納すると「消耗」が付き、使うと消滅します。</p>
+            <small>整理を終えるまでは選び直せます。</small></div>
+        </div>
+        {actionError && <p className="rw-error" role="alert">{actionError}</p>}
+      </Popup>
+    )
+  }
+
   if (cardView && !cardResolved) {
     return (
       <Popup
@@ -227,6 +254,7 @@ export function RewardPopup(p: Props) {
                 type="button"
                 className="rw-picker__card"
                 onClick={async () => {
+                  if (p.onPackCard) { setDestination(cid); return }
                   const succeeded = await runAction(`card:${cid}`, () => p.onPickCard(cid))
                   if (succeeded) setCardView(false)
                 }}
@@ -392,18 +420,6 @@ export function RewardPopup(p: Props) {
           </li>
         )}
       </ul>
-      {p.potions.length > 0 && (
-        <div className="rw-potion-slots">
-          {p.potions.map((id, i) => (
-            <PotionSlot
-              key={i}
-              slotIndex={i}
-              potionId={id}
-              onDiscard={() => p.onDiscardPotion(i)}
-            />
-          ))}
-        </div>
-      )}
     </Popup>
   )
 }

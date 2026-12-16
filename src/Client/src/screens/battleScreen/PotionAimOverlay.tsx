@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { useCursorTooltip } from '../../components/Tooltip'
 import type { TooltipContent } from '../../components/Tooltip'
-import { potionIcon } from '../../presentation/assets'
+import { cardArt, potionIcon, systemIcon } from '../../presentation/assets'
 import './PotionAimOverlay.css'
 
 /**
@@ -20,7 +20,8 @@ export type PotionAimPoint = { x: number; y: number }
 
 type Props = {
   potionId: string
-  /** 投げ始め（ポーションの枠の中心）。枠そのものの発光は BattleScreen が枠に is-aiming を付けて出す。 */
+  card?: boolean
+  /** 投げ始め（バックパックのボタンの中心）。 */
   from: PotionAimPoint
   /** カーソルの位置。 */
   to: PotionAimPoint
@@ -84,7 +85,7 @@ export function aimCurve(from: PotionAimPoint, to: PotionAimPoint) {
 
 
 export function PotionAimOverlay({
-  potionId, from, to, overTarget, mode = 'click', tooltip = null, startClient, onMove, onPick, onCancel,
+  potionId, card, from, to, overTarget, mode = 'click', tooltip = null, startClient, onMove, onPick, onCancel,
 }: Props) {
   const rootRef = useRef<HTMLDivElement | null>(null)
   // 説明は描くたびに作り直されても同じ中身なら同じもの（ウインドウを出し直さない）。
@@ -145,10 +146,13 @@ export function PotionAimOverlay({
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCancel()
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      onCancel()
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
   }, [onCancel])
 
   const handleMove = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -196,7 +200,7 @@ export function PotionAimOverlay({
       </svg>
       <img
         className="potion-aim__potion"
-        src={potionIcon(potionId)}
+        src={card ? cardArt(potionId) ?? systemIcon('deck') : potionIcon(potionId)}
         alt=""
         draggable={false}
         style={{ left: to.x, top: to.y }}

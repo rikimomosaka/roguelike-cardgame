@@ -54,6 +54,8 @@ public static class NonBattleRelicEffects
             if (eff.Trigger != trigger) continue;
             s = eff.Action switch
             {
+                "expandBackpackRight" => s with { Backpack = s.Backpack.Expand(true, eff.Amount) },
+                "expandBackpackUp" => s with { Backpack = s.Backpack.Expand(false, eff.Amount) },
                 "gainMaxHp" => s with { MaxHp = s.MaxHp + eff.Amount, CurrentHp = s.CurrentHp + eff.Amount },
                 "gainGold"  => s with { Gold = s.Gold + eff.Amount },
                 "healHp"    => s with { CurrentHp = System.Math.Min(s.MaxHp, s.CurrentHp + eff.Amount) },

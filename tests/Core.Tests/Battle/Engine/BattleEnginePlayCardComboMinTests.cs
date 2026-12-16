@@ -34,7 +34,7 @@ public class BattleEnginePlayCardComboMinTests
             LastPlayedOrigCost: lastOrigCost,
             NextCardComboFreePass: freePass,
             OwnedRelicIds: ImmutableArray<string>.Empty,
-            Potions: ImmutableArray<string>.Empty,
+            Backpack: BackpackState.Empty,
             EncounterId: "enc_test");
 
     private static CardDefinition WithEffects(string id, int cost, params CardEffect[] effects) =>

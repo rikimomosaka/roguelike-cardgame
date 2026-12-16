@@ -11,6 +11,7 @@ import './EventScreen.css'
 import './RestScreen.css'
 
 type Props = {
+  bottleSpace?: boolean
   event: EventInstanceDto
   onChoose: (choiceIndex: number) => void | Promise<void>
   onClose: () => void
@@ -34,7 +35,7 @@ type Props = {
 }
 
 export function EventScreen({
-  event, onChoose, onClose, votes, myPick, onTap, overlay,
+  event, bottleSpace = true, onChoose, onClose, votes, myPick, onTap, overlay,
   onSelectCards, onChooseRelic, relicNames, relicEffectTexts, relicFlavors,
 }: Props) {
   const resolved = event.chosenIndex !== null
@@ -130,6 +131,8 @@ export function EventScreen({
                     >
                       <span className="ev-choice__label">
                         {c.label}
+                        {!resolved && !bottleSpace && event.eventId === 'alchemist_workshop' && index === 0
+                          && <strong>　縦2マスの空きがありません。整理が必要です。</strong>}
                         {!isShadyMerchant && c.conditionSummary ? `（${c.conditionSummary}）` : ''}
                       </span>
                       {!resolved && votes?.[index]?.length ? (

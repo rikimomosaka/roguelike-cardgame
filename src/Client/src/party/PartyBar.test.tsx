@@ -6,7 +6,7 @@ import { PartyBar } from './PartyBar'
 function member(slot: number, characterId: string, hp: number): RunPartyMemberStateDto {
   return {
     memberId: `player:${slot}`, slotIndex: slot, characterId, controlMode: 'Human',
-    currentHp: hp, maxHp: 80, gold: 0, deck: [], potions: [], potionSlotCount: 3, relics: [],
+    currentHp: hp, maxHp: 80, gold: 0, deck: [], backpack: { width: 3, height: 3, items: [] }, relics: [],
     activeReward: null, activeMerchant: null, activeEvent: null,
     activeRestPending: false, activeRestCompleted: false, activeActStartRelicChoice: null,
     restHealPreview: null, discardUsesSoFar: 0,

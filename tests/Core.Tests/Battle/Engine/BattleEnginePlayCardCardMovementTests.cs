@@ -38,7 +38,7 @@ public class BattleEnginePlayCardCardMovementTests
             LastPlayedOrigCost: null,
             NextCardComboFreePass: false,
             OwnedRelicIds: ImmutableArray<string>.Empty,
-            Potions: ImmutableArray<string>.Empty,
+            Backpack: BackpackState.Empty,
             EncounterId: "enc_test");
 
     [Fact] public void Default_routing_to_discard()

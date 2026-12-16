@@ -59,7 +59,7 @@ public static class TutorialBattle
             characterId: CharacterId,
             runId: "tutorial");
         run = run with { Relics = ImmutableArray.Create(RelicId) };
-        if (run.Potions.Length > 0) run = run with { Potions = run.Potions.SetItem(0, PotionId) };
+        run = run with { Backpack = BackpackState.FromItems([PotionId]) };
         return BattlePlaceholder.StartEncounter(run, EncounterId, catalog);
     }
 }

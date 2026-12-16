@@ -116,7 +116,7 @@ public class FileSaveRepositoryTests : IDisposable
     public async Task Save_InvalidState_ThrowsAndPreservesExistingSave()
     {
         await _repo.SaveAsync("valid", FreshRun(seed: 10), CancellationToken.None);
-        var invalid = FreshRun(seed: 20) with { PotionSlotCount = 2 };
+        var invalid = FreshRun(seed: 20) with { Backpack = Core.BackpackState.Empty with { Width = 2 } };
 
         await Assert.ThrowsAsync<RunStateSerializerException>(() =>
             _repo.SaveAsync("valid", invalid, CancellationToken.None));

@@ -17,14 +17,16 @@ public class RewardApplierBestiaryTests
     {
         var s = TestRunStates.FreshDefault(Cat) with
         {
-            Potions = ImmutableArray.Create("", "", ""),
+            Backpack = BackpackState.FromItems(["", "", ""]),
             ActiveReward = new RewardState(
                 Gold: 0, GoldClaimed: true,
                 PotionId: "fire_potion", PotionClaimed: false,
                 CardChoices: ImmutableArray<string>.Empty,
                 CardStatus: CardRewardStatus.Claimed),
         };
-        var after = RewardApplier.ApplyPotion(s);
+        var after = RewardApplier.ApplyPotion(s, Cat);
+        Assert.Empty(after.AcquiredPotionIds);
+        after = BackpackActions.Move(after, 1, new(0, 0));
         Assert.Contains("fire_potion", after.AcquiredPotionIds);
     }
 

@@ -1,6 +1,6 @@
 {
     "id":  "big_bag",
-    "name":  "大きなバッグ",
+    "name":  "先読みの眼鏡",
     "displayName":  null,
     "activeVersion":  "v1",
     "versions":  [
@@ -10,7 +10,7 @@
                          "label":  "original",
                          "spec":  {
                                       "rarity":  1,
-                                      "description":  "容量たっぷりの大型カバン。なんでも詰め込める安心感が、肩の力を抜いてくれる。",
+                                      "description":  "次の一手が見える眼鏡。毎ターン、カードを追加で1枚引く。",
                                       "effects":  [
                                                       {
                                                           "action": "cardsDrawnPerTurnBonus",

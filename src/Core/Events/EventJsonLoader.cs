@@ -115,7 +115,7 @@ public static class EventJsonLoader
                 ParseEnum<CharacterClass>(GetString(el, "characterClass"), eventId, "characterClass")),
             "act" => new EventCondition.ActRange(OptInt(el, "min") ?? 1, OptInt(el, "max") ?? 3),
             "hasPotion" => new EventCondition.HasPotion(OptString(el, "potionId") is { Length: > 0 } pid ? pid : null),
-            "hasEmptyPotionSlot" => new EventCondition.HasEmptyPotionSlot(),
+            "canExpandBackpack" => new EventCondition.CanExpandBackpack(),
             "all" => new EventCondition.All(ParseConditionArray(el, eventId)),
             "any" => new EventCondition.Any(ParseConditionArray(el, eventId)),
             "not" => new EventCondition.Not(el.TryGetProperty("condition", out var inner) && inner.ValueKind == JsonValueKind.Object
@@ -184,7 +184,7 @@ public static class EventJsonLoader
                 "upgradePotion" => new EventEffect.UpgradePotion(
                     ParseMode(e, eventId, EventPickMode.Random),
                     OptInt(e, "count") ?? 1),
-                "modifyPotionSlots" => new EventEffect.ModifyPotionSlots(GetInt(e, "amount")),
+                "expandBackpack" => new EventEffect.ExpandBackpack(GetInt(e, "amount")),
                 "nextBattle" => new EventEffect.NextBattle(new PendingBattleEffect(
                     Battles: OptInt(e, "battles") ?? 1,
                     Attack: OptInt(e, "attack") ?? 0,

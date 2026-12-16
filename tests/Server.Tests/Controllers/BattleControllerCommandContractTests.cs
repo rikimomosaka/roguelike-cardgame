@@ -365,7 +365,7 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
                 participant => participant with
                 {
                     Hand = ImmutableArray.Create(candidate),
-                    Potions = ImmutableArray.Create("health_potion"),
+                    Backpack = Core.BackpackState.FromItems(["health_potion"]),
                     PendingCardPlay = pending,
                 });
             var participant = BattleParticipantAccess.GetPrimary(original.State);
@@ -373,7 +373,7 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
             using var potionConflict = await client.PostAsJsonAsync(
                 "/api/v1/runs/current/battle/use-potion",
                 new UsePotionRequestDto(
-                    PotionIndex: 0,
+                    ItemId: 1,
                     TargetEnemyIndex: null,
                     TargetAllyIndex: 0,
                     ParticipantId: participant.ParticipantId,
@@ -447,14 +447,14 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
                 accountId,
                 participant => participant with
                 {
-                    Potions = ImmutableArray.Create("health_potion", "strength_potion"),
+                    Backpack = Core.BackpackState.FromItems(["health_potion", "strength_potion"]),
                     IsReady = false,
                 },
                 rng);
             var participant = BattleParticipantAccess.GetPrimary(original.State);
             const string commandId = "potion-full-payload";
             var request = new UsePotionRequestDto(
-                PotionIndex: 0,
+                ItemId: 1,
                 TargetEnemyIndex: null,
                 TargetAllyIndex: 0,
                 ParticipantId: participant.ParticipantId,
@@ -471,7 +471,7 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
 
             using var slotConflict = await client.PostAsJsonAsync(
                 "/api/v1/runs/current/battle/use-potion",
-                request with { PotionIndex = 1, PotionId = "strength_potion" });
+                request with { ItemId = 2, PotionId = "strength_potion" });
             Assert.Equal(HttpStatusCode.Conflict, slotConflict.StatusCode);
             AssertUnchanged(accountId, afterAccepted, rng, rngCalls);
 
@@ -688,6 +688,52 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
 
     private BattleSessionStore Store =>
         _factory.Services.GetRequiredService<BattleSessionStore>();
+
+    [Fact]
+    public async Task Backpack_edit_and_card_play_are_item_specific_and_idempotent()
+    {
+        const string path = "/api/v1/runs/current/battle/backpack";
+        const string card = "universal_basic_attack";
+        var (client, accountId) = await StartBattleAsync("command-backpack");
+        using (client)
+        {
+            var original = SetPrimaryResource(accountId, p => p with
+            {
+                Energy = 3,
+                Backpack = Core.BackpackState.Empty.ReceiveCard(new(card)).Move(1, new(0, 0)).Close([]),
+            });
+            var owner = BattleParticipantAccess.GetPrimary(original.State);
+            var request = new BattleBackpackRequestDto(1, new(1, 0), null, owner.ParticipantId,
+                owner.ActorInstanceId, "move-card", original.State.ActionRevision);
+            using var stale = await client.PostAsJsonAsync(path, request with { ActorInstanceId = "stale" });
+            Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+            using var changed = await client.PostAsJsonAsync(path, request);
+            changed.EnsureSuccessStatusCode();
+            var bag = (await changed.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("state").GetProperty("backpack");
+            Assert.Equal("Stored", bag.GetProperty("items")[0].GetProperty("origin").GetString());
+            Assert.Equal("Enemy", bag.GetProperty("targets").GetProperty("1").GetString());
+            Assert.Equal(1, bag.GetProperty("cards").GetProperty("1").GetProperty("currentCost").GetInt32());
+            using var retry = await client.PostAsJsonAsync(path, request);
+            retry.EnsureSuccessStatusCode();
+            Assert.True(Store.TryGet(accountId, out var moved));
+            Assert.Equal(original.State.ActionRevision + 1, moved.State.ActionRevision);
+            Assert.Equal(1, moved.State.Backpack.Get(1).Position!.Value.X);
+            Assert.Equal(3, moved.State.Energy);
+
+            var use = new UsePotionRequestDto(1, 0, null, owner.ParticipantId, owner.ActorInstanceId,
+                card, "use-card", moved.State.ActionRevision);
+            for (int i = 0; i < 2; i++)
+            {
+                using var accepted = await client.PostAsJsonAsync("/api/v1/runs/current/battle/use-potion", use);
+                accepted.EnsureSuccessStatusCode();
+            }
+            Assert.True(Store.TryGet(accountId, out var played));
+            Assert.Empty(played.State.Backpack.Items);
+            Assert.Equal(2, played.State.Energy);
+            Assert.Equal<BattleCardInstance>(owner.Hand, played.State.Hand);
+            Assert.DoesNotContain(played.State.DiscardPile, c => c.Consumable);
+        }
+    }
 
     private async Task<(HttpClient Client, string AccountId)> StartBattleAsync(
         string accountId)

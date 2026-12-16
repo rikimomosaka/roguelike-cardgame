@@ -1,6 +1,7 @@
 {
   "id": "energy_potion",
   "name": "エナジーポーション",
+  "shape": "#/#",
   "rarity": 1,
   "effects": [
     {

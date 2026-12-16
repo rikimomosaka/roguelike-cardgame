@@ -24,8 +24,7 @@ public class BattleEngineFinalizeConsumedPotionTests
             UnknownResolutions: System.Collections.Immutable.ImmutableDictionary<int, TileKind>.Empty,
             CharacterId: "default", CurrentHp: 70, MaxHp: 70, Gold: 0,
             Deck: ImmutableArray.Create(new CardInstance("strike", false)),
-            Potions: potions,
-            PotionSlotCount: potions.Length,
+            Backpack: BackpackState.FromItems(potions),
             ActiveBattle: null, ActiveReward: null,
             EncounterQueueWeak: ImmutableArray<string>.Empty,
             EncounterQueueStrong: ImmutableArray<string>.Empty,
@@ -60,7 +59,7 @@ public class BattleEngineFinalizeConsumedPotionTests
         var (nextRun, summary) = BattleEngine.Finalize(state, before);
 
         Assert.Empty(summary.ConsumedPotionIds);
-        Assert.Equal<IEnumerable<string>>(before.Potions, nextRun.Potions);
+        Assert.Equal<PackItem>(before.Backpack.Items, nextRun.Backpack.Items);
     }
 
     [Fact]
@@ -68,7 +67,8 @@ public class BattleEngineFinalizeConsumedPotionTests
     {
         var before = MakeRun(ImmutableArray.Create("p1", "p2", ""));
         var state = BattleFixtures.MinimalState(
-            potions: ImmutableArray.Create("", "p2", "")) with {  // p1 消費
+            ) with {
+            Backpack = before.Backpack.UsePotion(1),
             Phase = BattlePhase.Resolved,
             Outcome = RoguelikeCardGame.Core.Battle.State.BattleOutcome.Victory,
         };
@@ -77,8 +77,7 @@ public class BattleEngineFinalizeConsumedPotionTests
 
         Assert.Single(summary.ConsumedPotionIds);
         Assert.Equal("p1", summary.ConsumedPotionIds[0]);
-        Assert.Equal("", nextRun.Potions[0]);
-        Assert.Equal("p2", nextRun.Potions[1]);
+        Assert.Equal("p2", Assert.Single(nextRun.Backpack.Items).DefinitionId);
     }
 
     [Fact]
@@ -86,7 +85,8 @@ public class BattleEngineFinalizeConsumedPotionTests
     {
         var before = MakeRun(ImmutableArray.Create("p1", "p1", ""));
         var state = BattleFixtures.MinimalState(
-            potions: ImmutableArray.Create("", "", "")) with {
+            ) with {
+            Backpack = before.Backpack.UsePotion(1).UsePotion(2),
             Phase = BattlePhase.Resolved,
             Outcome = RoguelikeCardGame.Core.Battle.State.BattleOutcome.Victory,
         };
@@ -110,7 +110,7 @@ public class BattleEngineFinalizeConsumedPotionTests
 
         var (nextRun, _) = BattleEngine.Finalize(state, before);
 
-        Assert.Equal<IEnumerable<string>>(state.Potions, nextRun.Potions);
+        Assert.Equal<PackItem>(state.Backpack.Items, nextRun.Backpack.Items);
     }
 
     [Fact]

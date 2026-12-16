@@ -23,8 +23,7 @@ describe('apiRequest: 操作するメンバーの指定', () => {
   it.each([
     '/runs/current/reward/gold',
     '/runs/current/reward/proceed',
-    '/runs/current/potion/discard',
-    '/runs/current/use-potion',
+    '/runs/current/backpack',
     '/merchant/buy',
     '/merchant/inventory',
     '/event/choose',

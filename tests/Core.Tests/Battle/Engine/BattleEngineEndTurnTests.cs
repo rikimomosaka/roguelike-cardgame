@@ -36,7 +36,7 @@ public class BattleEngineEndTurnTests
             LastPlayedOrigCost: null,
             NextCardComboFreePass: false,
             OwnedRelicIds: ImmutableArray<string>.Empty,
-            Potions: ImmutableArray<string>.Empty,
+            Backpack: BackpackState.Empty,
             EncounterId: "enc_test");
 
     private static IRng Rng(params int[] ints) => new FakeRng(ints, new double[0]);
@@ -342,7 +342,7 @@ public class BattleEngineEndTurnTests
             LastPlayedOrigCost: lastOrigCost,
             NextCardComboFreePass: freePass,
             OwnedRelicIds: ImmutableArray<string>.Empty,
-            Potions: ImmutableArray<string>.Empty,
+            Backpack: BackpackState.Empty,
             EncounterId: "enc_test",
             WildUsedInCurrentCombo: wildUsed);
     }

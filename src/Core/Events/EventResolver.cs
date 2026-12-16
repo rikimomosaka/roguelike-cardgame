@@ -236,8 +236,8 @@ public static class EventResolver
                 return LosePotion(s, lose, rng);
             case EventEffect.UpgradePotion upgrade:
                 return UpgradePotion(s, upgrade, rng);
-            case EventEffect.ModifyPotionSlots slots:
-                return ModifyPotionSlots(s, slots.Amount);
+            case EventEffect.ExpandBackpack slots:
+                return s with { Backpack = s.Backpack.Expand(false, slots.Amount) };
             case EventEffect.NextBattle next:
                 return s with
                 {
@@ -555,24 +555,20 @@ public static class EventResolver
 
     private static RunState GainPotion(RunState s, EventEffect.GainPotion gain, DataCatalog catalog, IRng rng)
     {
-        var acquired = new List<string>();
         for (int n = 0; n < Math.Max(1, gain.Count); n++)
         {
-            int slot = s.Potions.IndexOf("");
-            if (slot < 0) break;
             string? id = gain.Mode == EventPickMode.Specific
                 ? (gain.PotionId is { Length: > 0 } pid && catalog.Potions.ContainsKey(pid) ? pid : null)
                 : RandomPotion(catalog, rng);
             if (id is null) break;
-            s = s with { Potions = s.Potions.SetItem(slot, id) };
-            acquired.Add(id);
+            s = s with { Backpack = s.Backpack.Receive(catalog.Potions[id], Receipt.Event) };
         }
-        return acquired.Count == 0 ? s : BestiaryTracker.NotePotionsAcquired(s, acquired);
+        return s;
     }
 
     private static string? RandomPotion(DataCatalog catalog, IRng rng)
     {
-        var pool = catalog.Potions.Values
+        var pool = catalog.Potions.Values.Where(p => p.IsPotion)
             .Where(p => p.Rarity is CardRarity.Common or CardRarity.Rare or CardRarity.Epic or CardRarity.Legendary)
             .Select(p => p.Id)
             .OrderBy(id => id, StringComparer.Ordinal)
@@ -582,18 +578,17 @@ public static class EventResolver
 
     private static RunState LosePotion(RunState s, EventEffect.LosePotion lose, IRng rng)
     {
-        var filled = Enumerable.Range(0, s.Potions.Length).Where(i => s.Potions[i] != "").ToArray();
+        var filled = s.Backpack.Items.Where(i => i.IsPotion).ToArray();
         if (filled.Length == 0) return s;
-        if (lose.Mode == EventPickMode.All)
-            return s with { Potions = ImmutableArray.CreateRange(Enumerable.Repeat("", s.Potions.Length)) };
-        return s with { Potions = s.Potions.SetItem(filled[rng.NextInt(0, filled.Length)], "") };
+        if (lose.Mode != EventPickMode.All) filled = [filled[rng.NextInt(0, filled.Length)]];
+        return s with { Backpack = filled.Aggregate(s.Backpack, (b, item) => b.Remove(item.Id)) };
     }
 
     private static RunState UpgradePotion(RunState s, EventEffect.UpgradePotion upgrade, IRng rng)
     {
         // まだ強化していないポーションだけが対象。
-        var candidates = Enumerable.Range(0, s.Potions.Length)
-            .Where(i => s.Potions[i] != "" && !PotionDefinition.IsUpgradedId(s.Potions[i]))
+        var candidates = s.Backpack.Items
+            .Where(i => i.IsPotion && !PotionDefinition.IsUpgradedId(i.DefinitionId)).Select(i => i.Id)
             .ToList();
         if (candidates.Count == 0) return s;
         var picked = new List<int>();
@@ -610,29 +605,9 @@ public static class EventResolver
                 candidates.RemoveAt(at);
             }
         }
-        var potions = s.Potions;
-        foreach (int i in picked) potions = potions.SetItem(i, PotionDefinition.UpgradedIdOf(potions[i]));
-        return s with { Potions = potions };
-    }
-
-    private static RunState ModifyPotionSlots(RunState s, int amount)
-    {
-        if (amount == 0) return s;
-        var potions = s.Potions.ToList();
-        if (amount > 0)
-        {
-            for (int i = 0; i < amount; i++) potions.Add("");
-        }
-        else
-        {
-            for (int i = 0; i < -amount && potions.Count > 0; i++)
-            {
-                // 空き枠から先に減らす。全部埋まっていれば最後のポーションごと失う。
-                int empty = potions.LastIndexOf("");
-                potions.RemoveAt(empty >= 0 ? empty : potions.Count - 1);
-            }
-        }
-        return s with { Potions = potions.ToImmutableArray(), PotionSlotCount = potions.Count };
+        var items = s.Backpack.Items.Select(i => picked.Contains(i.Id)
+            ? i with { DefinitionId = PotionDefinition.UpgradedIdOf(i.DefinitionId) } : i);
+        return s with { Backpack = s.Backpack with { Items = items.ToImmutableArray() } };
     }
 
     // ---------------------------------------------------------------- マップ・戦闘

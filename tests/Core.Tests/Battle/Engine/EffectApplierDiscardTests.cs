@@ -28,7 +28,7 @@ public class EffectApplierDiscardTests
             PowerCards: ImmutableArray<BattleCardInstance>.Empty,
             ComboCount: 0, LastPlayedOrigCost: null, NextCardComboFreePass: false,
             OwnedRelicIds: ImmutableArray<string>.Empty,
-            Potions: ImmutableArray<string>.Empty,
+            Backpack: BackpackState.Empty,
             EncounterId: "enc_test");
 
     [Fact] public void Discard_random_picks_via_rng()

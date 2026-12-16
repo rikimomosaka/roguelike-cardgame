@@ -1,6 +1,7 @@
 {
   "id": "reflection_potion",
   "name": "反射ポーション",
+  "shape": "#/#",
   "rarity": 2,
   "effects": [
     {

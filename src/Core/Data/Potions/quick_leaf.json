@@ -1,0 +1,16 @@
+{
+  "id": "quick_leaf",
+  "name": "早風の葉",
+  "rarity": 1,
+  "shape": "#",
+  "isPotion": false,
+  "effects": [
+    {
+      "action": "draw",
+      "scope": "single",
+      "side": "ally",
+      "amount": 1,
+      "battleOnly": true
+    }
+  ]
+}

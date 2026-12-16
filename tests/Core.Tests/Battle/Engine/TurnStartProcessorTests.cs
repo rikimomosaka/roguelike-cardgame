@@ -31,7 +31,7 @@ public class TurnStartProcessorTests
             LastPlayedOrigCost: null,
             NextCardComboFreePass: false,
             OwnedRelicIds: ImmutableArray<string>.Empty,
-            Potions: ImmutableArray<string>.Empty,
+            Backpack: BackpackState.Empty,
             EncounterId: "enc_test");
 
     private static ImmutableArray<BattleCardInstance> Deck(int n) =>

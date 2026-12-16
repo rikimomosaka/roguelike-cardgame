@@ -1,6 +1,7 @@
 {
   "id": "barrier_potion",
   "name": "バリアポーション",
+  "shape": "#/#",
   "rarity": 2,
   "effects": [
     {

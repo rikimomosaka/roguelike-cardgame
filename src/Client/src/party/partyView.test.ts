@@ -21,8 +21,7 @@ function member(slot: number, over: Partial<RunPartyMemberStateDto> = {}): RunPa
     maxHp: 80,
     gold: 100 + slot,
     deck: [{ id: `card_${slot}`, upgraded: false }],
-    potions: ['', '', ''],
-    potionSlotCount: 3,
+    backpack: { width: 3, height: 3, items: [] },
     relics: [`relic_${slot}`],
     activeReward: null,
     activeMerchant: null,
@@ -153,21 +152,21 @@ describe('liveBattleViewOf（戦闘中にマップを覗いた時の、上のバ
       { instanceId: 'hero_inst_1', definitionId: 'hero', currentHp: 12, maxHp: 70 },
     ],
     // 直下は「戦闘で操作していたキャラ」の写しで、見ているメンバーの物とは限らない。
-    potions: ['root_potion'], ownedRelicIds: ['root_relic'],
+    backpack: { width: 3, height: 3, items: [{ id: 1, definitionId: 'root_potion', origin: 'Stored', shape: '#/#', position: { x: 0, y: 0 }, consumable: false }] }, ownedRelicIds: ['root_relic'],
     participants: [
-      { participantId: 'player:0', actorInstanceId: 'hero_inst', potions: ['p0'], ownedRelicIds: ['r0'] },
-      { participantId: 'player:1', actorInstanceId: 'hero_inst_1', potions: ['p1'], ownedRelicIds: ['r1'] },
+      { participantId: 'player:0', actorInstanceId: 'hero_inst', backpack: { width: 3, height: 3, items: [{ id: 1, definitionId: 'p0', origin: 'Stored', shape: '#/#', position: { x: 0, y: 0 }, consumable: false }] }, ownedRelicIds: ['r0'] },
+      { participantId: 'player:1', actorInstanceId: 'hero_inst_1', backpack: { width: 3, height: 3, items: [{ id: 1, definitionId: 'p1', origin: 'Stored', shape: '#/#', position: { x: 0, y: 0 }, consumable: false }] }, ownedRelicIds: ['r1'] },
     ],
   } as unknown as BattleStateDto
 
   it('見ているメンバーの主人公の HP・ポーション・レリックを出す', () => {
-    expect(liveBattleViewOf(battle, 'player:1')).toEqual({ hp: 12, maxHp: 70, potions: ['p1'], relics: ['r1'] })
-    expect(liveBattleViewOf(battle, 'player:0')).toEqual({ hp: 31, maxHp: 80, potions: ['p0'], relics: ['r0'] })
+    expect(liveBattleViewOf(battle, 'player:1')).toEqual({ hp: 12, maxHp: 70, backpack: { width: 3, height: 3, items: [{ id: 1, definitionId: 'p1', origin: 'Stored', shape: '#/#', position: { x: 0, y: 0 }, consumable: false }] }, relics: ['r1'] })
+    expect(liveBattleViewOf(battle, 'player:0')).toEqual({ hp: 31, maxHp: 80, backpack: { width: 3, height: 3, items: [{ id: 1, definitionId: 'p0', origin: 'Stored', shape: '#/#', position: { x: 0, y: 0 }, consumable: false }] }, relics: ['r0'] })
   })
 
   it('参加者の記録が無い（古い・1 人の戦闘）時は、最初の主人公と直下の物', () => {
     const solo = { ...battle, participants: undefined } as unknown as BattleStateDto
-    expect(liveBattleViewOf(solo, 'player:0')).toEqual({ hp: 31, maxHp: 80, potions: ['root_potion'], relics: ['root_relic'] })
+    expect(liveBattleViewOf(solo, 'player:0')).toEqual({ hp: 31, maxHp: 80, backpack: { width: 3, height: 3, items: [{ id: 1, definitionId: 'root_potion', origin: 'Stored', shape: '#/#', position: { x: 0, y: 0 }, consumable: false }] }, relics: ['root_relic'] })
   })
 
   it('戦闘の状態が無ければ null', () => {

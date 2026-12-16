@@ -1,3 +1,4 @@
+import { needsSorting } from '../components/packLayout'
 import type { BattleStateDto } from '../api/types'
 import type { RunPartyMemberStateDto, RunSnapshotDto } from '../api/types'
 
@@ -35,8 +36,7 @@ export function projectSnapshotToMember(snapshot: RunSnapshotDto, memberId: stri
       maxHp: member.maxHp,
       gold: member.gold,
       deck: member.deck,
-      potions: member.potions,
-      potionSlotCount: member.potionSlotCount,
+      backpack: member.backpack,
       relics: member.relics,
       activeReward: member.activeReward,
       activeMerchant: member.activeMerchant,
@@ -51,7 +51,7 @@ export function projectSnapshotToMember(snapshot: RunSnapshotDto, memberId: stri
 }
 
 function isUnsettled(member: RunPartyMemberStateDto): boolean {
-  return member.activeReward !== null
+  return needsSorting(member.backpack) || member.activeReward !== null
     || (member.activeEvent !== null && member.activeEvent.chosenIndex === null)
     || (member.activeRestPending && !member.activeRestCompleted)
     || member.activeActStartRelicChoice !== null
@@ -81,7 +81,7 @@ export function membersNeedingAction(run: Run, rewardSeenBy: ReadonlySet<string>
     const eventOpen = event !== null && event.chosenIndex === null
     const waitingForVotes = eventOpen && event.sharedDecision === true && event.voteIndex != null
     const rewardToSee = member.activeReward !== null && !rewardSeenBy.has(memberId)
-    return rewardToSee
+    return needsSorting(member.backpack) || rewardToSee
       || (eventOpen && !waitingForVotes)
       || (member.activeRestPending && !member.activeRestCompleted)
       || member.activeActStartRelicChoice !== null
@@ -95,7 +95,7 @@ export function membersNeedingAction(run: Run, rewardSeenBy: ReadonlySet<string>
 export function membersBlockingMove(run: Run): string[] {
   return unsettledMemberIds(run).filter(memberId => {
     const member = findMember(run, memberId)!
-    return (member.activeEvent !== null && member.activeEvent.chosenIndex === null)
+    return needsSorting(member.backpack) || (member.activeEvent !== null && member.activeEvent.chosenIndex === null)
       || (member.activeRestPending && !member.activeRestCompleted)
       || member.activeActStartRelicChoice !== null
   })
@@ -137,7 +137,7 @@ export function eventVotesByChoice(run: Run): Record<number, string[]> {
 export function liveBattleViewOf(
   battle: BattleStateDto | null,
   memberId: string,
-): { hp: number; maxHp: number; potions: string[]; relics: string[] } | null {
+): { hp: number; maxHp: number; backpack: import('../api/types').BackpackDto; relics: string[] } | null {
   if (!battle) return null
   const participant = battle.participants?.find(candidate => candidate.participantId === memberId) ?? null
   const hero = battle.allies.find(actor => participant
@@ -147,7 +147,7 @@ export function liveBattleViewOf(
   return {
     hp: hero.currentHp,
     maxHp: hero.maxHp,
-    potions: participant?.potions ?? battle.potions,
+    backpack: participant?.backpack ?? battle.backpack,
     relics: participant?.ownedRelicIds ?? battle.ownedRelicIds,
   }
 }

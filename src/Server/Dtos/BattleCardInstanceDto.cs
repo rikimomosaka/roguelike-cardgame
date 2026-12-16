@@ -44,7 +44,8 @@ public sealed record BattleCardInstanceDto(
     /// ターン終了時に手札へ残るカード（待機・自己保持）。クライアントのドロー演出で、
     /// ターンをまたいで手札に残った札と、捨札→山札→再ドローされた札を区別するために使う。
     /// </summary>
-    bool RetainsAtTurnEnd = false);
+    bool RetainsAtTurnEnd = false,
+    bool Consumable = false);
 
 /// <summary>
 /// Ordered, authoritative step in the payable-cost calculation.

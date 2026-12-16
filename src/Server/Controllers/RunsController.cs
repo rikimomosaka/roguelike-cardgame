@@ -306,7 +306,7 @@ public sealed class RunsController : ControllerBase
 
     [HttpPost("current/reward/potion")]
     public async Task<IActionResult> PostRewardPotion(CancellationToken ct)
-        => await ApplyReward(s => RewardApplier.ApplyPotion(s), ct);
+        => await ApplyReward(s => RewardApplier.ApplyPotion(s, _data), ct);
 
     private async Task<IActionResult> ApplyReward(Func<RunState, RunState> action, CancellationToken ct)
     {
@@ -553,66 +553,38 @@ public sealed class RunsController : ControllerBase
         return Ok(RunSnapshotDtoMapper.From(updated, rerollMap, _data));
     }
 
-    [HttpPost("current/potion/discard")]
-    public async Task<IActionResult> PostPotionDiscard([FromBody] PotionDiscardRequestDto body, CancellationToken ct)
+    [HttpPost("current/backpack")]
+    public async Task<IActionResult> PostBackpack([FromBody] BackpackRequestDto body, CancellationToken ct)
     {
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
-        if (body is null) return BadRequest();
         if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
-            return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
-
-        var s = RunMemberScope.Enter(
-            await _saves.TryLoadAsync(accountId, ct), Request, out var memberId, out var scopeError);
-        if (scopeError is not null)
-            return Problem(statusCode: StatusCodes.Status400BadRequest, title: scopeError);
-        if (s is null || s.Progress != RunProgress.InProgress)
-            return Problem(statusCode: StatusCodes.Status409Conflict, title: "進行中のランがありません。");
-
-        RunState updated;
-        try { updated = RewardApplier.DiscardPotion(s, body.SlotIndex); }
-        catch (ArgumentException ex)
-        { return Problem(statusCode: StatusCodes.Status400BadRequest, title: ex.Message); }
-
-        updated = updated with { SavedAtUtc = DateTimeOffset.UtcNow };
-        updated = RunMemberScope.Leave(updated, memberId);
-        await _saves.SaveAsync(accountId, updated, ct);
-        return NoContent();
-    }
-
-    [HttpPost("current/potion/use")]
-    [HttpPost("current/use-potion")]
-    public async Task<IActionResult> PostPotionUse(
-        [FromBody] RunPotionUseRequestDto body, CancellationToken ct)
-    {
-        if (!TryGetAccountId(out var accountId, out var err)) return err!;
-        if (body is null) return BadRequest();
-        if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
-            return Problem(statusCode: StatusCodes.Status404NotFound, title: $"アカウントが見つかりません: {accountId}");
-
+            return NotFound();
         var state = RunMemberScope.Enter(
             await _saves.TryLoadAsync(accountId, ct), Request, out var memberId, out var scopeError);
-        if (scopeError is not null)
-            return Problem(statusCode: StatusCodes.Status400BadRequest, title: scopeError);
-        if (state is null || state.Progress != RunProgress.InProgress)
-            return Problem(statusCode: StatusCodes.Status409Conflict, title: "進行中のランがありません。");
-
-        RunState updated;
+        if (scopeError != null) return BadRequest(scopeError);
+        if (state == null || state.ActiveBattle != null || _sessions.TryGet(accountId, out _))
+            return Problem(statusCode: 409, title: "今はマップで操作できません。");
+        if (Services.Rooms.RunAccess.Of(HttpContext) is { } access &&
+            HttpContext.RequestServices.GetRequiredService<Services.Rooms.RoomService>()
+                .DestinationVotes(access.Room.Code).ContainsKey(memberId))
+            return Problem(statusCode: 409, title: "行き先の票を取り消してください。");
         try
         {
-            updated = RunPotionActions.UseOutsideBattle(state, body.SlotIndex, _data);
+            var updated = body.Action switch
+            {
+                "move" when body.ItemId is { } id => BackpackActions.Move(state, id, body.Position),
+                "close" when body.Confirmed != null => BackpackActions.Close(state, body.Confirmed, body.RewardCardId),
+                "use" when body.ItemId is { } id => RunPotionActions.UseOutsideBattle(state, id, _data),
+                "chooseCard" when body.CardId != null => BackpackActions.ChooseCard(state, body.CardId, _data),
+                "reselect" when body.ItemId is { } id => BackpackActions.Reselect(state, id),
+                _ => throw new ArgumentException("操作を指定してください。"),
+            };
+            updated = RunMemberScope.Leave(updated with { SavedAtUtc = DateTimeOffset.UtcNow }, memberId);
+            await _saves.SaveAsync(accountId, updated, ct);
+            return NoContent();
         }
-        catch (ArgumentOutOfRangeException ex)
-        {
-            return Problem(statusCode: StatusCodes.Status400BadRequest, title: ex.Message);
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Problem(statusCode: StatusCodes.Status409Conflict, title: ex.Message);
-        }
-
-        updated = RunMemberScope.Leave(updated, memberId);
-        await _saves.SaveAsync(accountId, updated, ct);
-        return NoContent();
+        catch (ArgumentException ex) { return Problem(statusCode: 400, title: ex.Message); }
+        catch (InvalidOperationException ex) { return Problem(statusCode: 409, title: ex.Message); }
     }
 
     [HttpPost("current/abandon")]

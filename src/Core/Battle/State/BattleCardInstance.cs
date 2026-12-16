@@ -31,6 +31,9 @@ public sealed record BattleCardInstance(
     /// </summary>
     public CardPoolClass? PoolClassOverride { get; init; }
 
+    /// <summary>消耗。刻印を消しても伏策を回収しても個体に残る。</summary>
+    public bool Consumable { get; init; }
+
     /// <summary>旧state/fixtureの null を安全に空配列として扱う。</summary>
     public ImmutableArray<CardCostModifier> EffectiveCostModifiers =>
         CostModifiers is { } modifiers && !modifiers.IsDefault
@@ -174,6 +177,7 @@ public sealed record BattleCardInstance(
         other is not null
         && InstanceId == other.InstanceId
         && CardDefinitionId == other.CardDefinitionId
+        && Consumable == other.Consumable
         && IsUpgraded == other.IsUpgraded
         && CostOverride == other.CostOverride
         && PoolClassOverride == other.PoolClassOverride
@@ -185,6 +189,7 @@ public sealed record BattleCardInstance(
         var hash = new HashCode();
         hash.Add(InstanceId, StringComparer.Ordinal);
         hash.Add(CardDefinitionId, StringComparer.Ordinal);
+        hash.Add(Consumable);
         hash.Add(IsUpgraded);
         hash.Add(CostOverride);
         hash.Add(PoolClassOverride);

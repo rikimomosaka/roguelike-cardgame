@@ -1,6 +1,7 @@
 {
   "id": "mastery_potion",
   "name": "熟練ポーション",
+  "shape": "#/#",
   "rarity": 2,
   "effects": [
     {

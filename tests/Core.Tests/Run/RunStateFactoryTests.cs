@@ -46,9 +46,8 @@ public class RunStateFactoryTests
         Assert.Equal(1, state.Deck.Count(ci => ci.Id == "striker_basic_step"));
         Assert.Equal(2, state.Deck.Count(ci => ci.Id == "striker_basic_kesa_slash"));
         Assert.Equal(1, state.Deck.Count(ci => ci.Id == "striker_basic_finishing_slash"));
-        Assert.Equal(3, state.PotionSlotCount);
-        Assert.Equal(3, state.Potions.Length);
-        Assert.All(state.Potions, p => Assert.Equal("", p));
+        Assert.Equal(9, state.Backpack.FreeCells);
+        Assert.Empty(state.Backpack.Items);
         Assert.Null(state.ActiveBattle);
         Assert.Null(state.ActiveReward);
         Assert.Empty(state.Relics);

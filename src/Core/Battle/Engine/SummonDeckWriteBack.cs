@@ -45,6 +45,17 @@ internal static class SummonDeckWriteBack
             foreach (var lostId in state.LostSummonCardInstanceIds)
                 Record(lostId, Lost);
         }
+        // 通常は別枠のサモン報酬。元デッキに場所のない消耗個体だけ、生存時に追加で戻す。
+        foreach (var owner in BattleParticipantAccess.EffectiveParticipants(state))
+        foreach (var card in owner.SummonHeld.Where(c => c.Consumable && SummonCardId.IsSummonCardId(c.CardDefinitionId)))
+        {
+            var alive = state.Allies.FirstOrDefault(a => a.IsAlive && a.AssociatedSummonHeldInstanceId == card.InstanceId);
+            if (alive == null) continue;
+            var returned = new CardInstance(SummonCardId.WithCurrentHp(card.CardDefinitionId,
+                alive.CurrentHp == alive.MaxHp ? null : alive.CurrentHp), card.IsUpgraded);
+            var projected = RunPartyAccess.ProjectMemberToRoot(RunPartyAccess.CaptureRootIntoHost(run), owner.ParticipantId);
+            run = RunPartyAccess.CommitRootToMember(projected with { Deck = projected.Deck.Add(returned) }, owner.ParticipantId);
+        }
         if (changes.Count == 0) return run;
 
         var members = RunPartyAccess.EffectiveMembers(run);

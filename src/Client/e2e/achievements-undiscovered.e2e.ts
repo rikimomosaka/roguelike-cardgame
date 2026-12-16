@@ -69,7 +69,7 @@ test('archive obscures undiscovered art and keeps real keyword lines inside thei
   await expect(relic).toHaveAttribute('src', /\/icons\/relics\/.+\.png$/)
   await expect(page.getByRole('tooltip')).toHaveCount(0)
 
-  await page.getByRole('tab', { name: /^ポーション/ }).click()
+  await page.getByRole('tab', { name: /^消耗品/ }).click()
   const potion = page.locator('.achievements__tile-cell.is-locked img').first()
   await expect(potion).toBeVisible()
   await expect(potion).toHaveAttribute('src', /\/icons\/potions\/.+\.png$/)

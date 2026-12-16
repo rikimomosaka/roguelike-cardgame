@@ -51,7 +51,11 @@ public static class PotionJsonLoader
                     ? ParseEffects(root, "upgradedEffects", id)
                     : null;
 
-                return new PotionDefinition(id, name, rarity, effects, usesPerTurn, upgradedEffects);
+                var shape = root.TryGetProperty("shape", out var shapeEl) ? shapeEl.GetString() : "#";
+                if (shape == null || !PackShape.Valid(shape))
+                    throw new PotionJsonException($"形状は # と . で表し、/ で行を区切ります。全マスを上下左右でつなげてください ({id})。");
+                bool potion = !root.TryGetProperty("isPotion", out var kind) || kind.GetBoolean();
+                return new PotionDefinition(id, name, rarity, effects, usesPerTurn, upgradedEffects, shape, potion);
             }
             catch (PotionJsonException)
             {

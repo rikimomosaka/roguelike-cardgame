@@ -1,6 +1,7 @@
 {
   "id": "regeneration_potion",
   "name": "再生ポーション",
+  "shape": "#/#",
   "rarity": 1,
   "effects": [
     {

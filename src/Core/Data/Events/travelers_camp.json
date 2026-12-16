@@ -40,9 +40,6 @@
     },
     {
       "label": "旅人と薬を分け合う（ランダムなポーション）",
-      "condition": {
-        "type": "hasEmptyPotionSlot"
-      },
       "effects": [
         {
           "type": "gainPotion",

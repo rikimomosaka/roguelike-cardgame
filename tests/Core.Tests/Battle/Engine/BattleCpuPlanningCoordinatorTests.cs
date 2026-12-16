@@ -52,7 +52,7 @@ public sealed class BattleCpuPlanningCoordinatorTests
         Assert.Empty(cpu.DiscardPile);
         Assert.Empty(cpu.ExhaustPile);
         Assert.Empty(cpu.OwnedRelicIds);
-        Assert.Empty(cpu.Potions);
+        Assert.Empty(cpu.Backpack.Items);
         Assert.False(cpu.IsReady);
         Assert.Equal(primaryBefore, BattleParticipantAccess.GetPrimary(initialized));
         Assert.Equal(primaryBefore.Energy, initialized.Energy);
@@ -128,7 +128,7 @@ public sealed class BattleCpuPlanningCoordinatorTests
             candidate.ParticipantId == "cpu:loadout-instance");
 
         Assert.Equal(relic.Id, Assert.Single(participant.OwnedRelicIds));
-        Assert.Equal(potion.Id, Assert.Single(participant.Potions));
+        Assert.Equal(potion.Id, Assert.Single(participant.Backpack.Items).DefinitionId);
 
         var (afterSkill, _) = BattleEngine.UseCharacterSkill(
             initialized, participant.ParticipantId, skill.Id, catalog, new MinimumRng());
@@ -138,12 +138,12 @@ public sealed class BattleCpuPlanningCoordinatorTests
         Assert.Equal(1, skillOwner.CharacterSkillUsesThisTurn[skill.Id]);
 
         var (afterPotion, _) = BattleEngine.UsePotion(
-            afterSkill, participant.ParticipantId, potionIndex: 0,
+            afterSkill, participant.ParticipantId, itemId: 1,
             targetEnemyIndex: null, targetAllyIndex: null,
             new MinimumRng(), catalog);
         var potionOwner = afterPotion.Participants.Single(candidate =>
             candidate.ParticipantId == participant.ParticipantId);
-        Assert.Equal(string.Empty, Assert.Single(potionOwner.Potions));
+        Assert.Empty(potionOwner.Backpack.Items);
         Assert.Equal(1, afterPotion.Allies.Single(candidate =>
             candidate.InstanceId == actor.InstanceId).GetStatus("dexterity"));
     }

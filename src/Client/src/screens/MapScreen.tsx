@@ -1,3 +1,5 @@
+import { BackpackButton, BackpackWindow } from '../components/Backpack'
+import { canFitBottle, needsSorting } from '../components/packLayout'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { setActiveRunMember } from '../api/client'
 import { fetchCharacterCatalog, peekCharacterCatalog } from '../api/catalog'
@@ -48,12 +50,11 @@ import {
   claimPotion,
   claimRelic,
   claimSummonCard,
-  discardPotion,
+  editBackpack,
   pickCard,
   proceedReward,
   rerollCardChoices,
   skipCard,
-  consumePotionOutsideBattle,
 } from '../api/rewards'
 import { buyFromMerchant, discardAtMerchant, leaveMerchant } from '../api/merchant'
 import { chooseEvent, chooseEventRelic, selectEventCards } from '../api/event'
@@ -236,6 +237,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   const relicFlavors = relicCatalog
     ? Object.fromEntries(Object.entries(relicCatalog).map(([k, v]) => [k, v.flavor]))
     : undefined
+  const [packOpen, setPackOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [shopMessage, setShopMessage] = useState<string | null>(null)
@@ -246,7 +248,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   const [cardChangeReveal, setCardChangeReveal] = useState<CardChangeSet | null>(null)
   const [restDismissed, setRestDismissed] = useState(false)
   const [peekMap, setPeekMap] = useState(false)
-  // Why: バトル中は live battle state (HP / potions) を TopBar に表示する。
+  // Why: バトル中は live battle state (HP) を TopBar に表示する。
   // peek でマップへ切り替えても snap.run の戦闘前の値ではなくここに保持した
   // 直近 battle state を使い続ける (ユーザ要望)。
   const [livefBattleState, setLivefBattleState] = useState<import('../api/types').BattleStateDto | null>(null)
@@ -807,16 +809,10 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     onRunFinished?.(result, rawSnapRef.current)
   }
 
-  async function handleDiscardPotion(slotIndex: number) {
-    if (!accountId) return
-    await discardPotion(accountId, slotIndex)
-    await refresh()
-  }
-
-  async function handleUsePotionOutsideBattle(slotIndex: number) {
-    if (!accountId || activeBattle) return
-    await consumePotionOutsideBattle(accountId, slotIndex)
-    void playSe(selectSe('potion', slotIndex))
+  async function handlePack(edit: import('../api/types').PackEdit) {
+    if (!accountId || activeBattle) throw new Error('今は整理できません')
+    await editBackpack(accountId, edit)
+    if (edit.action === 'use') void playSe(selectSe('potion', edit.itemId))
     await refresh()
   }
 
@@ -1018,12 +1014,11 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
   }
 
   // Why: peek 中も TopBar に live battle state を表示する (ユーザ要望)。
-  // 直近受け取った livefBattleState の hero HP / potions を優先使用。
+  // 直近受け取った livefBattleState の hero HP を優先使用。
   // 複数キャラのランでは、見ているメンバーの主人公の物を出す。
   const live = liveBattleViewOf(livefBattleState, viewedMemberId)
   const liveHp = live?.hp ?? snap.run.currentHp
   const liveMaxHp = live?.maxHp ?? snap.run.maxHp
-  const livePotions = live?.potions ?? snap.run.potions
   const liveRelics = live?.relics ?? snap.run.relics
   const partyTodo = isParty ? membersNeedingAction(rawSnap.run, rewardSeenBy) : []
   // ---- ルームのランの表示 ----
@@ -1098,6 +1093,11 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
       <CardArtHeroProvider heroId={snap.run.characterId}>
       <CardStatProvider stats={snap.run.heroStats}>
       <main className="map-screen">
+        {!activeBattle && (packOpen || needsSorting(snap.run.backpack)) && (
+          <BackpackWindow key={viewedMemberId} bag={snap.run.backpack}
+            locked={rawSnap.run.room?.destinationVotes[viewedMemberId] != null ? '行き先の票を取り消すと整理できます' : undefined}
+            onEdit={handlePack} onClose={() => setPackOpen(false)} />
+        )}
         {battleShutter}
         {isParty && roomRun && (
           // ルーム: 参加者の一覧（戦闘の画面と同じ部品・同じ位置）。押すと、その人の様子を見る窓が開く。
@@ -1119,12 +1119,9 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
           currentHp={liveHp}
           maxHp={liveMaxHp}
           gold={snap.run.gold}
-          potions={livePotions}
+          backpack={!activeBattle && <BackpackButton bag={snap.run.backpack} onClick={() => setPackOpen(true)} />}
           deck={snap.run.deck}
           relics={liveRelics}
-          onDiscardPotion={handleDiscardPotion}
-          onUsePotion={activeBattle ? undefined : handleUsePotionOutsideBattle}
-          outsideBattlePotionUseOnly
           onOpenMenu={toggleMenu}
           menuActive={menuOpen}
           onTogglePeek={activeBattle ? () => setPeekMap(v => !v) : () => {}}
@@ -1182,14 +1179,12 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
           <RewardPopup
             reward={activeReward}
             roomRun={roomRun}
-            potions={snap.run.potions}
-            potionSlotCount={snap.run.potionSlotCount}
+            onPackCard={cardId => handlePack({ action: 'chooseCard', cardId })}
             onClaimGold={handleClaimGold}
             onClaimPotion={handleClaimPotion}
             onPickCard={handlePickCard}
             onSkipCard={handleSkipCard}
             onProceed={handleProceed}
-            onDiscardPotion={handleDiscardPotion}
             onClaimRelic={handleClaimRelic}
             onRerollCard={handleRerollCard}
             onClaimSummonCard={handleClaimSummonCard}
@@ -1218,6 +1213,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
         {eventVisible && activeEvent && (
           <EventScreen
             event={activeEvent}
+            bottleSpace={canFitBottle(snap.run.backpack)}
             votes={roomRun
               ? Object.fromEntries(Object.entries(roomEventPicksByChoice(rawSnap.run))
                 .map(([choice, memberIds]) => [

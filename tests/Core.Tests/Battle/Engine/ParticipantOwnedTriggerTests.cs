@@ -482,7 +482,7 @@ public class ParticipantOwnedTriggerTests
             CardUsesThisTurn = ImmutableDictionary<string, int>.Empty,
             CardUseLockedThisTurn = false,
             OwnedRelicIds = Normalize(secondaryRelics),
-            Potions = ImmutableArray<string>.Empty,
+            Backpack = BackpackState.Empty,
             PotionUsesThisTurn = ImmutableDictionary<string, int>.Empty,
             PendingCardPlay = null,
             IsReady = false,

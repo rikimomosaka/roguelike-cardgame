@@ -59,7 +59,7 @@ export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
   { id: "2-14", focus: "手札の身構え", expression: "normal", text: "「身構え」はコスト 0 のブロック。「即応」の分も合わせて、これで 9 ブロック。", band: "「身構え」でブロックを重ねよう" },
   { id: "2-16", focus: "READY ボタン", expression: "gentle", text: "14ダメージに９ブロック。今回は５ダメージを受けるよ。\nどこまで受けるかを考えるのも大事。準備ができたら「READY」！", band: "「READY」でターンを終えよう" },
   { id: "2-18", focus: "自分の HP", expression: "trouble", text: "手薄の1.5倍、効いたね！ ……いたた、こっちもHPが５減ったよ。", band: null },
-  { id: "3-0a", focus: "ポーション", expression: "surprise", text: "そうだ、上にポーションがあった！\n自分のターンならエナジーなしで使えるよ。使い切りだから、ここぞという時にね！", band: null },
+  { id: "3-0a", focus: "ポーション", expression: "surprise", text: "左下、エナジーの上のバックパックを開こう！\nポーションは自分のターンならエナジーなしで使えるよ。使い切りだから、ここぞという時にね！", band: null },
   { id: "3-0b", focus: "ポーション", expression: "smile", text: "「ヘルスポーション」はHPを15回復するよ。\n「使う」を選んで、わたしを押してみて！", band: "「ヘルスポーション」をつかさに使おう" },
   { id: "3-2", focus: "奥義ボタン", expression: "wink", text: "ふぅ、元気いっぱい！ たまったゲージで奥義「アンコール」を使おう！\nそのあとは、元のコストが０、１、２の順にアタックカードをつないでみて。\n３コンボで「READY」！ 一気に決めよう！", band: "「奥義」を使おう" },
   { id: "3-4", focus: "手札の小突き", expression: "normal", text: "コスト０の「小突き」でコンボを始めよう！", band: "元のコスト０　「小突き」で始めよう", reviewOnly: true },
@@ -67,7 +67,7 @@ export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
   { id: "3-6", focus: "手札の重い一撃", expression: "smile", text: "最後はコスト２の「重い一撃」で３コンボ！", band: "元のコスト２　「重い一撃」で３コンボ！", reviewOnly: true },
   { id: "3-7", focus: "READY ボタン", expression: "wink", text: "準備完了！ 「READY」で予約したアタックを決めよう！", band: "３コンボ達成！　「READY」で決めよう", reviewOnly: true },
   { id: "4-1", focus: null, expression: "smile", text: "やったー！ ３コンボで大勝利！", band: null },
-  { id: "4-2a", focus: null, expression: "smile", text: "さあ、戦闘後のお楽しみ！報酬を見てみよ～！\nゴールドやポーション、カード報酬が獲得できるよ！\n運が良ければ倒した敵がサモンカードとしてドロップすることも！", band: null },
+  { id: "4-2a", focus: null, expression: "smile", text: "さあ、戦闘後のお楽しみ！報酬を見てみよ～！\nゴールドや消耗品、カード報酬が獲得できるよ！\n運が良ければ倒した敵がサモンカードとしてドロップすることも！", band: null },
   { id: "4-4", focus: null, expression: "gentle", text: "これで冒険の準備はばっちり！\nまた練習したくなったら、メインメニューの「チュートリアル」で呼んでね。", band: null },
   { id: "4-5", focus: null, expression: "normal", text: "それじゃあ、いってらっしゃい！", band: null },
 ]
@@ -200,7 +200,7 @@ export function tutorialReaction(
   }
   if (attempted === 'ready') return { text: `まだ終わらないで〜！ 先に「${wait.label}」を使おう。` }
   if (attempted === 'potion') return { text: `ポーションはまだ取っておこう！ 今は「${wait.label}」を${verb}。` }
-  if (wait.kind === 'potion') return { text: `その前に「${wait.label}」！ 画面の上のポーションを押してみて。` }
+  if (wait.kind === 'potion') return { text: `その前に「${wait.label}」！ 左下のバックパックを開いてみて。` }
   if (mistakesHere > 0) return { text: ANGRY_REACTIONS[(mistakesHere - 1) % ANGRY_REACTIONS.length](wait.label) }
   return { text: `そのカードはまた今度！ 今は「${wait.label}」を${verb}。` }
 }

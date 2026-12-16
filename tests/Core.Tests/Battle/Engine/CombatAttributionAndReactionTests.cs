@@ -187,7 +187,7 @@ public class CombatAttributionAndReactionTests
             SummonHeld = [],
             PowerCards = [],
             OwnedRelicIds = [],
-            Potions = [],
+            Backpack = BackpackState.Empty,
         });
 
         var (next, events) = PlayerAttackingResolver.Resolve(

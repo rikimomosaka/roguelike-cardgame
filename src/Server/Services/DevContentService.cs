@@ -74,7 +74,7 @@ public sealed class DevContentService
     public static IReadOnlyList<DevContentKind> Kinds { get; } = new[]
     {
         new DevContentKind("cards", "カード", "プレイヤー", "src/Core/Data/Cards", "cards", SupportsGamePreview: true),
-        new DevContentKind("potions", "ポーション", "プレイヤー", "src/Core/Data/Potions", "potions", SupportsGamePreview: true),
+        new DevContentKind("potions", "消耗品", "プレイヤー", "src/Core/Data/Potions", "potions", SupportsGamePreview: true),
         new DevContentKind("relics", "レリック", "プレイヤー", "src/Core/Data/Relics", "relics", SupportsGamePreview: true),
         new DevContentKind("characters", "キャラクター", "登場キャラクター", "src/Core/Data/Characters", "characters", SupportsGamePreview: true),
         new DevContentKind("enemies", "敵キャラクター", "登場キャラクター", "src/Core/Data/Enemies", "enemies", SupportsGamePreview: true),

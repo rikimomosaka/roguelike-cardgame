@@ -32,55 +32,40 @@ public class PotionDiscardTests : IClassFixture<TempDataFactory>
         var repo = _factory.Services.GetRequiredService<ISaveRepository>();
         var s = await repo.TryLoadAsync(accountId, CancellationToken.None);
         Assert.NotNull(s);
-        await repo.SaveAsync(accountId, s! with { Potions = potions }, CancellationToken.None);
+        await repo.SaveAsync(accountId, s! with { Backpack = Core.BackpackState.FromItems(potions) }, CancellationToken.None);
     }
 
     [Fact]
-    public async Task PotionDiscard_EmptySlot_Returns400()
+    public async Task UnknownItem_ReturnsConflict()
     {
         var client = await StartRunAsync("alice");
-        await OverwritePotionsAsync("alice", ImmutableArray.Create("health_potion", "", ""));
-        var res = await client.PostAsJsonAsync("/api/v1/runs/current/potion/discard", new { slotIndex = 1 });
-        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        await OverwritePotionsAsync("alice", ["health_potion"]);
+        var res = await client.PostAsJsonAsync(Path, new { action = "move", itemId = 99 });
+        Assert.Equal(HttpStatusCode.Conflict, res.StatusCode);
     }
 
-    [Fact]
-    public async Task PotionDiscard_OutOfRange_Returns400()
-    {
-        var client = await StartRunAsync("bob");
-        var res = await client.PostAsJsonAsync("/api/v1/runs/current/potion/discard", new { slotIndex = 99 });
-        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
-    }
+    private const string Path = "/api/v1/runs/current/backpack";
 
     [Fact]
-    public async Task PotionDiscard_OccupiedSlot_Returns204_AndSlotBecomesEmpty()
+    public async Task DiscardRequiresExactConfirmationAndSurvivesReload()
     {
         var client = await StartRunAsync("carol");
-        await OverwritePotionsAsync("carol", ImmutableArray.Create("health_potion", "swift_potion", ""));
-        var res = await client.PostAsJsonAsync("/api/v1/runs/current/potion/discard", new { slotIndex = 0 });
-        Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
-
-        var cur = await client.GetAsync("/api/v1/runs/current");
-        var doc = JsonDocument.Parse(await cur.Content.ReadAsStringAsync());
-        var potions = doc.RootElement.GetProperty("run").GetProperty("potions");
-        Assert.Equal("", potions[0].GetString());
-        Assert.Equal("swift_potion", potions[1].GetString());
+        await OverwritePotionsAsync("carol", ["health_potion", "health_potion"]);
+        (await client.PostAsJsonAsync(Path, new { action = "move", itemId = 1 })).EnsureSuccessStatusCode();
+        var wrong = await client.PostAsJsonAsync(Path, new { action = "close", confirmed = new[] { 2 } });
+        Assert.Equal(HttpStatusCode.Conflict, wrong.StatusCode);
+        (await client.PostAsJsonAsync(Path, new { action = "close", confirmed = new[] { 1 } })).EnsureSuccessStatusCode();
+        var repo = _factory.Services.GetRequiredService<ISaveRepository>();
+        var updated = await repo.TryLoadAsync("carol", CancellationToken.None);
+        Assert.Equal(2, Assert.Single(updated!.Backpack.Items).Id);
     }
 
     [Fact]
-    public async Task PotionDiscard_ThenReceivePotion_Succeeds()
+    public async Task ActiveBattleBlocksAllRunEdits()
     {
-        var client = await StartRunAsync("dave");
-        // Fill all 3 slots
-        await OverwritePotionsAsync("dave", ImmutableArray.Create("health_potion", "swift_potion", "energy_potion"));
-        // Discard one
-        var disc = await client.PostAsJsonAsync("/api/v1/runs/current/potion/discard", new { slotIndex = 1 });
-        Assert.Equal(HttpStatusCode.NoContent, disc.StatusCode);
-        // Verify slot 1 is empty
-        var after = await client.GetAsync("/api/v1/runs/current");
-        var potions = JsonDocument.Parse(await after.Content.ReadAsStringAsync())
-            .RootElement.GetProperty("run").GetProperty("potions");
-        Assert.Equal("", potions[1].GetString());
+        var (client, _) = await Fixtures.BattleControllerFixtures.SetupRunWithPotionAsync(_factory, potionId: "health_potion");
+        foreach (var action in new[] { "use", "move", "close", "chooseCard" })
+            Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync(Path, new { action, itemId = 1 })).StatusCode);
     }
 
     [Fact]
@@ -93,17 +78,17 @@ public class PotionDiscardTests : IClassFixture<TempDataFactory>
         await repo.SaveAsync("erin", state! with
         {
             CurrentHp = 40,
-            Potions = ImmutableArray.Create("health_potion", "", ""),
+            Backpack = Core.BackpackState.FromItems(["health_potion", "", ""]),
         }, CancellationToken.None);
 
         var response = await client.PostAsJsonAsync(
-            "/api/v1/runs/current/potion/use", new { slotIndex = 0 });
+            Path, new { action = "use", itemId = 1 });
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var updated = await repo.TryLoadAsync("erin", CancellationToken.None);
         Assert.NotNull(updated);
         Assert.Equal(55, updated!.CurrentHp);
-        Assert.Equal("", updated.Potions[0]);
+        Assert.Empty(updated.Backpack.Items);
     }
 
     [Fact]
@@ -113,17 +98,17 @@ public class PotionDiscardTests : IClassFixture<TempDataFactory>
         await OverwritePotionsAsync("frank", ImmutableArray.Create("fire_potion", "", ""));
 
         var response = await client.PostAsJsonAsync(
-            "/api/v1/runs/current/potion/use", new { slotIndex = 0 });
+            Path, new { action = "use", itemId = 1 });
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         var repo = _factory.Services.GetRequiredService<ISaveRepository>();
         var updated = await repo.TryLoadAsync("frank", CancellationToken.None);
         Assert.NotNull(updated);
-        Assert.Equal("fire_potion", updated!.Potions[0]);
+        Assert.Equal("fire_potion", updated!.Backpack.Get(1).DefinitionId);
     }
 
     [Fact]
-    public async Task PotionUse_CompatibilityAlias_UsesSameOutsideBattleFlow()
+    public async Task PotionUse_NewOutsideItem_RecordsAcquisition()
     {
         var client = await StartRunAsync("grace");
         var repo = _factory.Services.GetRequiredService<ISaveRepository>();
@@ -132,15 +117,16 @@ public class PotionDiscardTests : IClassFixture<TempDataFactory>
         await repo.SaveAsync("grace", state! with
         {
             CurrentHp = 20,
-            Potions = ImmutableArray.Create("health_potion", "", ""),
+            Backpack = Core.BackpackState.Empty.Receive("health_potion", "#/#", true, Core.Receipt.Merchant),
         }, CancellationToken.None);
 
         var response = await client.PostAsJsonAsync(
-            "/api/v1/runs/current/use-potion", new { slotIndex = 0 });
+            Path, new { action = "use", itemId = 1 });
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var updated = await repo.TryLoadAsync("grace", CancellationToken.None);
         Assert.Equal(35, updated!.CurrentHp);
-        Assert.Equal("", updated.Potions[0]);
+        Assert.Empty(updated.Backpack.Items);
+        Assert.Contains("health_potion", updated.AcquiredPotionIds);
     }
 }

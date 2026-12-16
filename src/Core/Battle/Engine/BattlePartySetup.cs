@@ -146,7 +146,7 @@ internal static class BattlePartySetup
             CardUsesThisTurn: ImmutableDictionary<string, int>.Empty,
             CardUseLockedThisTurn: false,
             OwnedRelicIds: memberRun.Relics.ToImmutableArray(),
-            Potions: memberRun.Potions,
+            Backpack: memberRun.Backpack,
             PotionUsesThisTurn: ImmutableDictionary<string, int>.Empty,
             PendingCardPlay: null,
             IsReady: false);

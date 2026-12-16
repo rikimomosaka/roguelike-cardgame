@@ -158,7 +158,7 @@ html[data-frame="gilded"] [data-portrait="striker_cain"] { --gf-aura: linear-gra
 
 /* 共通窓。寸法・スクロール領域とモーダルの重なり順は既存のまま。 */
 html[data-frame="gilded"] :is(.popup__panel, .main-menu__dialog, .pile-modal, .character-pick__deck-modal,
-        .finisher-record__modal, .topbar__deck-menu, .potion-slot__menu, .dev-modal) {
+        .finisher-record__modal, .topbar__deck-menu, .dev-modal) {
   border-image: none;
   border-color: #edbe77;
   background: var(--gf-leather);
@@ -318,7 +318,7 @@ html[data-frame="gilded"] .map-screen .topbar {
   background: var(--gf-edge) bottom / 100% 3px no-repeat, var(--gf-wood);
   box-shadow: 0 4px 12px #160703bf;
 }
-html[data-frame="gilded"] .map-screen :is(.topbar__group, .topbar__relics, .topbar__potions) {
+html[data-frame="gilded"] .map-screen :is(.topbar__group, .topbar__relics, .pack-button) {
   border-image: none;
   border-color: #a97039;
   background: #1a0c06bd;

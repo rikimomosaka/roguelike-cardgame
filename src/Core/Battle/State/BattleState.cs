@@ -27,7 +27,7 @@ public sealed record BattleState(
     int? LastPlayedOrigCost,
     bool NextCardComboFreePass,
     ImmutableArray<string> OwnedRelicIds,         // ← 10.2.E 追加
-    ImmutableArray<string> Potions,               // ← 10.2.E 追加
+    BackpackState Backpack,
     string EncounterId,
     /// <summary>
     /// 現在のコンボ中で Wild が既に発動済みか。
@@ -40,6 +40,9 @@ public sealed record BattleState(
     /// <summary>Phase 10.5.M2-Choose: choose 中の保留状態。null=非保留。</summary>
     PendingCardPlay? PendingCardPlay = null)
 {
+    /// <summary>消耗したアーツの発動元。パイル操作の対象にはならない。</summary>
+    public ImmutableArray<BattleCardInstance> ConsumedPowers { get; init; } = [];
+
     /// <summary>
     /// Independently controlled card-resource owners in stable turn order.
     /// Empty/default is a supported legacy solo snapshot; use

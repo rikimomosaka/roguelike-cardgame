@@ -117,7 +117,7 @@ internal static class EnemyCardPlanner
                 CardUsesThisTurn: ImmutableDictionary<string, int>.Empty,
                 CardUseLockedThisTurn: false,
                 OwnedRelicIds: ImmutableArray<string>.Empty,
-                Potions: ImmutableArray<string>.Empty,
+                Backpack: BackpackState.Empty,
                 PotionUsesThisTurn: ImmutableDictionary<string, int>.Empty,
                 PendingCardPlay: null,
                 IsReady: true);

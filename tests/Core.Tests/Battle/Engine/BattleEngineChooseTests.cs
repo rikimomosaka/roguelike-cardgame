@@ -165,7 +165,7 @@ public class BattleEngineChooseTests
         var endTurn = Assert.Throws<System.InvalidOperationException>(() =>
             BattleEngine.EndTurn(state, Rng(), catalog));
         var potion = Assert.Throws<System.InvalidOperationException>(() =>
-            BattleEngine.UsePotion(state, 0, null, null, Rng(), catalog));
+            BattleEngine.UsePotion(state, 1, null, null, Rng(), catalog));
         var target = Assert.Throws<System.InvalidOperationException>(() =>
             BattleEngine.SetTarget(state, ActorSide.Enemy, 0));
 

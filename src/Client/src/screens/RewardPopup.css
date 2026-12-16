@@ -193,14 +193,6 @@
   outline-offset: 4px;
 }
 
-/* ---------- Potion slots row (kept as bottom strip) ---------- */
-.rw-potion-slots {
-  display: flex;
-  gap: 8px;
-  padding: 6px 2px 2px;
-  justify-content: flex-start;
-}
-
 /* ---------- Picker footer button row (reroll + skip) ---------- */
 .popup__panel--picker .popup__foot { justify-content: center; }
 
@@ -287,3 +279,17 @@
   letter-spacing: 0;
   line-height: 1.5;
 }
+
+.rw-destination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 28px;
+  padding: 12px;
+  line-height: 1.6;
+}
+.rw-destination > div:last-child { max-width: 285px; }
+.rw-destination strong { color: #ffe09c; }
+.rw-destination p { margin: 4px 0 16px; }
+.rw-destination small { color: #b9c9e6; }
