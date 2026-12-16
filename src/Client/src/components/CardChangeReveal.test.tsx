@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CardChangeReveal } from './CardChangeReveal'
 import type { CardChangeSet } from './cardChanges'
@@ -61,7 +61,9 @@ describe('CardChangeReveal', () => {
 
     act(() => { vi.advanceTimersByTime(2000) })
     expect(cards(container)[0]).toHaveAttribute('data-upgraded', 'true')
-    expect(screen.getByLabelText('変更の内容')).toHaveTextContent('防御 → 防御+')
+    const summary = screen.getByLabelText('変更の内容')
+    expect(summary).toHaveTextContent('防御 → 防御')
+    expect(within(summary).getByRole('img', { name: '強化済み' })).toBeInTheDocument()
   })
 
   it('remove: the card burns away and the reveal names what was removed', () => {

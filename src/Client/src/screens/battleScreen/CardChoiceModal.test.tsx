@@ -145,7 +145,7 @@ describe('CardChoiceModal Hand mode', () => {
 })
 
 // Phase 10.5.M2-Choose T8: pile=draw / discard 用 List モード。
-//  カード名のみの縦リスト。upgraded は名前末尾に "+" を付ける。
+//  強化したカードには強化済みのバッジが付く。
 const drawPending: PendingCardPlayDto = {
   cardInstanceId: 'play_card',
   effectIndex: 0,
@@ -193,9 +193,8 @@ describe('CardChoiceModal List mode', () => {
       />,
     )
     expect(screen.getByText('炎')).toBeTruthy()
-    // upgraded → 名前末尾に "+"
-    expect(screen.getByText('氷')).toBeTruthy()
-    expect(screen.getByText('+')).toBeTruthy()
+    const badge = screen.getByRole('img', { name: '強化済み' })
+    expect(badge.closest('.ccm-list__row')).toContainElement(screen.getByText('氷'))
   })
 
   it('clicking row selects, confirm sends id', async () => {

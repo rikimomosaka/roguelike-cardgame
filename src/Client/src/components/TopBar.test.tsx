@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { CardInstanceDto } from '../api/types'
 import { TopBar } from './TopBar'
@@ -51,7 +51,7 @@ describe('TopBar', () => {
     expect(screen.getByText('デッキは空です')).toBeDefined()
   })
 
-  it('appends "+" to upgraded cards in the deck list', () => {
+  it('shows the upgrade badge only on the upgraded copy in the deck list', () => {
     render(
       <TopBar
         {...baseProps({
@@ -64,9 +64,11 @@ describe('TopBar', () => {
     )
     fireEvent.click(screen.getByLabelText('デッキ (2枚)'))
     const dialog = screen.getByRole('dialog', { name: '現在のデッキ' })
-    const items = Array.from(dialog.querySelectorAll('li')).map((li) => li.textContent ?? '')
-    expect(items.some(t => /card_strike(?!\+)/.test(t))).toBe(true)
-    expect(items.some(t => t.includes('card_strike+'))).toBe(true)
+    const [base, upgraded] = within(dialog).getAllByRole('listitem')
+    expect(base).toHaveTextContent('card_strike')
+    expect(upgraded).toHaveTextContent('card_strike')
+    expect(within(base).queryByRole('img', { name: '強化済み' })).toBeNull()
+    expect(within(upgraded).getByRole('img', { name: '強化済み' })).toBeInTheDocument()
   })
 
   it('invokes onOpenMenu when the gear button is clicked', () => {

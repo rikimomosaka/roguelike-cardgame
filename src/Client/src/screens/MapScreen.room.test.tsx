@@ -472,10 +472,18 @@ describe('MapScreen: ルームのラン', () => {
       expect(clear).toHaveBeenCalledWith('player:1')
     })
 
-    it('ルームでないランには、線の道具を出さない', () => {
+    it('ルームでないランでは、ペンの線を地図に描いてもルームに送らない', () => {
+      const drawStroke = vi.fn()
+      roomHub.drawStroke = drawStroke
       renderMap(snapshot([member(0), member(1)], null))
 
-      expect(screen.queryByRole('button', { name: 'ペン' })).toBeNull()
+      fireEvent.click(screen.getByRole('button', { name: 'ペン' }))
+      fireEvent.pointerDown(stage(), { button: 0, pointerId: 1, clientX: 100, clientY: 100 })
+      fireEvent.pointerMove(stage(), { pointerId: 1, clientX: 400, clientY: 100 })
+      fireEvent.pointerUp(stage(), { button: 0, pointerId: 1, clientX: 400, clientY: 100 })
+
+      expect(stage().querySelector('.map-drawings polyline')).toBeInTheDocument()
+      expect(drawStroke).not.toHaveBeenCalled()
     })
   })
 
