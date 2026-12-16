@@ -132,7 +132,7 @@ export function EventScreen({
                       <span className="ev-choice__label">
                         {c.label}
                         {!resolved && !bottleSpace && event.eventId === 'alchemist_workshop' && index === 0
-                          && <strong>　縦2マスの空きがありません。整理が必要です。</strong>}
+                          && <strong>{'\u3000'}縦2マスの空きがありません。整理が必要です。</strong>}
                         {!isShadyMerchant && c.conditionSummary ? `（${c.conditionSummary}）` : ''}
                       </span>
                       {!resolved && votes?.[index]?.length ? (
