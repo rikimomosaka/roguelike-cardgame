@@ -44,8 +44,7 @@ test('energy orb keeps one-digit, two-digit, and capped values inside the orb', 
     .toHaveText('エナジー')
   await expect(tooltip.locator('.tip__status'))
     .toHaveText('(現在9 ターン開始時に3まで回復)')
-  // docs/current-energy-spec.md: 規定値に満たなければ規定値まで回復し、多く残っていればそのまま持ち越す。
-  await expect(tooltip.locator('.tip__desc')).toContainText('規定値まで回復')
-  await expect(tooltip.locator('.tip__desc')).toContainText('そのまま持ち越され')
-  await expect(tooltip.locator('.tip__desc')).not.toContainText('最大値まで回復')
+  await expect(tooltip.locator('.tip__desc')).toHaveText(
+    'カードをプレイするのに必要なリソース。ターン開始時、規定値に満たなければ規定値まで回復する。',
+  )
 })

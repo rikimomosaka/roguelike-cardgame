@@ -148,199 +148,109 @@ async function hasPlayableTwoHitSequence(page: Page) {
   return followUps.some(name => name !== '決着斬り')
 }
 
-async function observeHeroAttackSlides(page: Page) {
-  await page.evaluate(() => {
-    const observedWindow = window as Window & {
-      __rcgHeroAttackSlides?: number
-      __rcgHeroAttackMotions?: number
-      __rcgHeroHurtMotions?: number
-      __rcgHeroAttackSources?: string[]
-      __rcgHeroHurtSources?: string[]
-      __rcgHeroAttackTimings?: string[]
-      __rcgHeroAttackDurations?: string[]
-      __rcgHeroHurtDurations?: string[]
-      __rcgHeroAttackFrameChanges?: number
-      __rcgHeroHurtFrameChanges?: number
-      __rcgHeroAttackObserver?: MutationObserver
-      __rcgHeroMotionObserver?: MutationObserver
-    }
-    observedWindow.__rcgHeroAttackSlides = 0
-    observedWindow.__rcgHeroAttackMotions = 0
-    observedWindow.__rcgHeroHurtMotions = 0
-    observedWindow.__rcgHeroAttackSources = []
-    observedWindow.__rcgHeroHurtSources = []
-    observedWindow.__rcgHeroAttackTimings = []
-    observedWindow.__rcgHeroAttackDurations = []
-    observedWindow.__rcgHeroHurtDurations = []
-    observedWindow.__rcgHeroAttackFrameChanges = 0
-    observedWindow.__rcgHeroHurtFrameChanges = 0
+const heroSheet = '/assets/actors/heroes/default/battle.png'
 
-    const hero = document.querySelector(
-      '.battle__side--player .battle__slot[data-occupied="1"]',
-    )
-    if (!hero) throw new Error('hero battle slot was not found')
-    const sprite = hero.querySelector('.sprite[data-motion]')
-    if (!sprite) throw new Error('hero animated sprite was not found')
+async function observeHeroMotions(page: Page) {
+  const observation = await page.evaluateHandle(() => {
+    const hero = document.querySelector('.battle__side--player .battle__slot[data-occupied="1"]')
+    const sprite = hero?.querySelector('.sprite[data-motion]')
+    if (!hero || !sprite) throw new Error('hero sprite was not found')
 
-    // コマが進んだかどうか: 動きが始まった時の位置から変わるまで、描画のたびに見る。
-    // 決まった時刻に 1 回だけ見ると、短い動き（軽減では 1 コマ 50ms ほど）で描画の開始が少し遅れただけで見逃す。
-    const watchFrameChange = (image: Element, onChanged: () => void) => {
-      const firstTransform = getComputedStyle(image).transform
-      const durationMs = Number.parseFloat(getComputedStyle(image).animationDuration) * 1_000
-      const deadline = performance.now() + durationMs + 250
+    // 攻撃も被弾も同じ画像を使う。動作名、再生するセルの順番、実際の表示位置を別々に記録する。
+    const motions: HeroMotion[] = []
+    const result = { slides: 0, motions }
+    let attacking = hero.classList.contains('is-attacking-enemy')
+    new MutationObserver(() => {
+      const next = hero.classList.contains('is-attacking-enemy')
+      if (next && !attacking) result.slides++
+      attacking = next
+    }).observe(hero, { attributes: true, attributeFilter: ['class'] })
+
+    let previous = sprite.getAttribute('data-motion')
+    new MutationObserver(() => {
+      const motion = sprite.getAttribute('data-motion')
+      if (motion === previous) return
+      previous = motion
+      if (motion !== 'attack' && motion !== 'attackAlt' && motion !== 'attackThird' && motion !== 'hurt') return
+      const image = sprite.querySelector('.sprite-sheet__viewport > img')
+      if (!image) throw new Error(`no image for ${motion}`)
+      const effect = image.getAnimations()[0]?.effect as KeyframeEffect | undefined
+      // HeroAtlasImage は末尾に、最終セルを保持するための offset=1 のキーを追加する。
+      const frames = effect?.getKeyframes().slice(0, -1) ?? []
+      const record = {
+        motion,
+        source: image.getAttribute('src'),
+        duration: Number(effect?.getTiming().duration ?? 0),
+        frames: frames.map(frame => String(frame.objectPosition)),
+        stepped: frames.every(frame => /^(step-end|steps\(1(, (jump-)?end)?\))$/.test(frame.easing)),
+        advanced: false,
+      }
+      motions.push(record)
+      const initial = getComputedStyle(image).objectPosition
       const sample = () => {
         if (!image.isConnected) return
-        if (getComputedStyle(image).transform !== firstTransform) {
-          onChanged()
-          return
-        }
-        if (performance.now() < deadline) requestAnimationFrame(sample)
+        if (getComputedStyle(image).objectPosition !== initial) record.advanced = true
+        else if (image.getAnimations()[0]?.playState === 'running') requestAnimationFrame(sample)
       }
       requestAnimationFrame(sample)
-    }
-
-    let wasAttacking = hero.classList.contains('is-attacking-enemy')
-    observedWindow.__rcgHeroAttackObserver?.disconnect()
-    observedWindow.__rcgHeroAttackObserver = new MutationObserver(() => {
-      const isAttacking = hero.classList.contains('is-attacking-enemy')
-      if (isAttacking && !wasAttacking) observedWindow.__rcgHeroAttackSlides!++
-      wasAttacking = isAttacking
-    })
-    observedWindow.__rcgHeroAttackObserver.observe(hero, {
-      attributes: true,
-      attributeFilter: ['class'],
-    })
-
-    let previousMotion = sprite.getAttribute('data-motion')
-    observedWindow.__rcgHeroMotionObserver?.disconnect()
-    observedWindow.__rcgHeroMotionObserver = new MutationObserver(() => {
-      const motion = sprite.getAttribute('data-motion')
-      if (motion !== previousMotion) {
-        const source = sprite.querySelector('.sprite-sheet__image')?.getAttribute('src') ?? ''
-        // 攻撃モーションは同じキャラの攻撃ごとに A（attack）と B（attackAlt）を交互に使う。
-        if (motion === 'attack' || motion === 'attackAlt') {
-          observedWindow.__rcgHeroAttackMotions!++
-          observedWindow.__rcgHeroAttackSources!.push(source)
-          const image = sprite.querySelector('.sprite-sheet__image')
-          observedWindow.__rcgHeroAttackTimings!.push(
-            image ? getComputedStyle(image).animationTimingFunction : '',
-          )
-          observedWindow.__rcgHeroAttackDurations!.push(
-            image ? getComputedStyle(image).animationDuration : '',
-          )
-          if (image) {
-            watchFrameChange(image, () => { observedWindow.__rcgHeroAttackFrameChanges!++ })
-          }
-        }
-        if (motion === 'hurt') {
-          observedWindow.__rcgHeroHurtMotions!++
-          observedWindow.__rcgHeroHurtSources!.push(source)
-          const image = sprite.querySelector('.sprite-sheet__image')
-          observedWindow.__rcgHeroHurtDurations!.push(
-            image ? getComputedStyle(image).animationDuration : '',
-          )
-          if (image) {
-            watchFrameChange(image, () => { observedWindow.__rcgHeroHurtFrameChanges!++ })
-          }
-        }
-        previousMotion = motion
-      }
-    })
-    observedWindow.__rcgHeroMotionObserver.observe(sprite, {
-      attributes: true,
-      attributeFilter: ['data-motion'],
-    })
+    }).observe(sprite, { attributes: true, attributeFilter: ['data-motion'] })
+    return result
   })
+
+  const read = async () => {
+    const { slides, motions } = await observation.jsonValue()
+    return {
+      slides,
+      attacks: motions.filter(m => m.motion !== 'hurt'),
+      hurts: motions.filter(m => m.motion === 'hurt'),
+    }
+  }
+  return read
 }
 
-async function assertHeroIdleAnimation(page: Page) {
-  const sheet = page.locator(
-    '.battle__side--player .sprite[data-motion="idle"] .sprite-sheet__image',
-  )
-  await expect(sheet).toBeVisible()
+type HeroMotion = {
+  motion: string
+  source: string | null
+  duration: number
+  frames: string[]
+  stepped: boolean
+  advanced: boolean
+}
 
-  // 前半は標準、後半は軽減の CSS で確かめ、最後に入ってきた時の設定へ戻す。
-  const motionLevelAtEntry = await setCssMotionLevel(page, 'full')
-  const result = await sheet.evaluate(async element => {
-    const image = element as HTMLImageElement
+function assertHeroMotion(record: HeroMotion) {
+  expect(record.source).toBe(heroSheet)
+  expect(record.duration).toBeGreaterThan(0)
+  expect(record.stepped).toBe(true)
+  expect(record.frames).toHaveLength(record.motion === 'hurt' ? 8 : 12)
+  expect(new Set(record.frames).size).toBeGreaterThanOrEqual(3)
+}
+
+async function assertHeroIdleAnimation(page: Page, duration: number) {
+  const sheet = page.locator('.battle__side--player .sprite[data-motion="idle"] .sprite-sheet__viewport > img')
+  await expect(sheet).toBeVisible()
+  await expect(sheet).toHaveAttribute('src', heroSheet)
+  const idle = await sheet.evaluate(async (image: HTMLImageElement) => {
     await image.decode()
     const animation = image.getAnimations()[0]
-    if (!animation) throw new Error('hero idle CSS animation was not found')
-
+    if (!animation) throw new Error('hero idle animation was not found')
     await animation.ready
-    const initialComputed = getComputedStyle(image)
-    const durationMs = Number.parseFloat(initialComputed.animationDuration) * 1_000
-    const frameCount = Math.max(
-      1,
-      Number.parseInt(initialComputed.getPropertyValue('--sprite-step-count'), 10) || 1,
-    )
-    const naturalFirstTransform = getComputedStyle(image).transform
-    await new Promise(resolve => setTimeout(resolve, Math.min(350, Math.max(80, durationMs / frameCount * 1.35))))
-    const naturalSecondTransform = getComputedStyle(image).transform
-    const naturalPlayState = animation.playState
-    animation.pause()
-    animation.currentTime = 0
-    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
-    const firstFrameTransform = getComputedStyle(image).transform
-    animation.currentTime = Math.min(durationMs - 1, durationMs / frameCount * 1.35)
-    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
-    const secondFrameTransform = getComputedStyle(image).transform
-    const computed = getComputedStyle(image)
-    const frame = image.closest('.sprite-sheet__frame')
-    if (!frame) throw new Error('hero idle sprite frame was not found')
-    const frameComputed = getComputedStyle(frame)
-    animation.play()
-
+    const timing = animation.effect!.getTiming()
+    const frame = image.closest('.sprite-sheet__frame')!
     return {
-      naturalWidth: image.naturalWidth,
-      naturalHeight: image.naturalHeight,
-      animationName: computed.animationName,
-      animationDuration: computed.animationDuration,
-      animationIterationCount: computed.animationIterationCount,
-      frameCount,
-      frameAnimationName: frameComputed.animationName,
-      naturalFirstTransform,
-      naturalSecondTransform,
-      naturalPlayState,
-      firstFrameTransform,
-      secondFrameTransform,
+      size: [image.naturalWidth, image.naturalHeight],
+      frameAnimation: getComputedStyle(frame).animationName,
+      duration: timing.duration,
+      loops: timing.iterations === Infinity,
+      state: animation.playState,
+      position: getComputedStyle(image).objectPosition,
     }
   })
-
-  expect(result).toMatchObject({
-    animationName: 'character-sprite-sheet',
-    animationIterationCount: 'infinite',
-    // The authored eight-frame sheet owns breathing/sway; an additional
-    // container scale made the hero jump in size between poses.
-    frameAnimationName: 'none',
+  expect(idle).toMatchObject({
+    size: [1024, 1408], frameAnimation: 'none', duration, loops: true, state: 'running',
   })
-  expect(result.naturalWidth).toBeGreaterThan(result.naturalHeight)
-  expect(result.naturalHeight).toBeGreaterThan(0)
-  expect(result.frameCount).toBeGreaterThanOrEqual(2)
-  expect(Number.parseFloat(result.animationDuration)).toBeGreaterThan(0)
-  expect(result.naturalPlayState).toBe('running')
-  expect(result.naturalSecondTransform).not.toBe(result.naturalFirstTransform)
-  expect(result.secondFrameTransform).not.toBe(result.firstFrameTransform)
-
-  await setCssMotionLevel(page, 'reduced')
-  const reducedMotion = await sheet.evaluate(element => {
-    const image = element as HTMLImageElement
-    const frame = image.closest('.sprite-sheet__frame')
-    if (!frame) throw new Error('hero idle sprite frame was not found')
-    return {
-      sheetAnimationName: getComputedStyle(image).animationName,
-      sheetAnimationDuration: getComputedStyle(image).animationDuration,
-      sheetAnimationIterationCount: getComputedStyle(image).animationIterationCount,
-      frameAnimationName: getComputedStyle(frame).animationName,
-    }
-  })
-  expect(reducedMotion).toMatchObject({
-    sheetAnimationName: 'character-sprite-sheet',
-    sheetAnimationIterationCount: 'infinite',
-    frameAnimationName: 'none',
-  })
-  expect(Number.parseFloat(reducedMotion.sheetAnimationDuration)).toBeGreaterThan(0)
-  await setCssMotionLevel(page, motionLevelAtEntry)
+  // 同じセルを連続して使う区間もある。固定の時刻に 2 回だけ読むと見逃す。
+  await expect.poll(() => sheet.evaluate(image => getComputedStyle(image).objectPosition),
+    { intervals: [50, 100] }).not.toBe(idle.position)
 }
 
 test('card geometry and cost centering stay identical while the completed card scales', async ({ page }) => {
@@ -445,7 +355,7 @@ test('card geometry and cost centering stay identical while the completed card s
   expect(hovered.costFontSize).toBe(normal.costFontSize)
 
   const rootScale = hovered.card.width / normal.card.width
-  expect(rootScale).toBeCloseTo(1.06, 2)
+  expect(rootScale).toBeCloseTo(1.035, 3)
   const hoveredCostOffset = Math.hypot(
     hovered.cost.centerX - hovered.digit.centerX,
     hovered.cost.centerY - hovered.digit.centerY,
@@ -536,9 +446,9 @@ test('battle controls use transparent generated artwork without exposing skill-d
 
   // セラ（キャラ ID は default）専用の絵。専用の絵が無いキャラだけ汎用の枠（default_frame）になる。
   const expectedImages = {
-    tactical: '/assets/ui/heroes/default/tactical.png',
-    ultimate: '/assets/ui/heroes/default/ultimate.png',
-    ready: '/assets/ui/heroes/default/ready.png',
+    tactical: '/assets/ui/battle/default/tactical.png',
+    ultimate: '/assets/ui/battle/default/ultimate.png',
+    ready: '/assets/ui/battle/default/ready.png',
   } as const
   for (const [kind, control] of Object.entries(presentation)) {
     expect(control.image).toContain(expectedImages[kind as keyof typeof expectedImages])
@@ -552,9 +462,9 @@ test('battle controls use transparent generated artwork without exposing skill-d
 
   // ドット絵の原寸（docs/current-art-asset-spec.md）。画面では 1 ドットを数 px に拡大して出す。
   const rasterSpecs = {
-    tactical: { source: expectedImages.tactical, width: 44, height: 28 },
-    ultimate: { source: expectedImages.ultimate, width: 44, height: 28 },
-    ready: { source: expectedImages.ready, width: 76, height: 32 },
+    tactical: { source: expectedImages.tactical, width: 66, height: 45 },
+    ultimate: { source: expectedImages.ultimate, width: 66, height: 45 },
+    ready: { source: expectedImages.ready, width: 114, height: 45 },
   }
   const rasterPresentation = await page.evaluate(async specs => Object.fromEntries(
     await Promise.all(Object.entries(specs).map(async ([kind, spec]) => {
@@ -587,7 +497,7 @@ test('battle controls use transparent generated artwork without exposing skill-d
         ],
         transparentRatio: transparentPixels / (canvas.width * canvas.height),
         visibleRatio: visiblePixels / (canvas.width * canvas.height),
-      }]
+      }] as const
     })),
   ), rasterSpecs)
   for (const [kind, raster] of Object.entries(rasterPresentation)) {
@@ -689,7 +599,7 @@ test('two queued card attacks display and resolve as two real browser hits', asy
   await presetMotionLevel(page, 'reduced')
   let beforeResolution = (await createRunAndEnterFirstBattle(page)).state
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
-  await assertHeroIdleAnimation(page)
+  await assertHeroIdleAnimation(page, 2400)
 
   // 初期デッキ 10 枚のアタックは 6 枚（攻撃の基本 2・抜き打ち 1・袈裟斬り 2・決着斬り 1）。
   // 1 ターン目と 2 ターン目の手札でデッキを 5 枚ずつに分けるので、「攻撃の基本 + 続けて
@@ -749,7 +659,7 @@ test('two queued card attacks display and resolve as two real browser hits', asy
     .toHaveText(String(beforeResolution.comboCount))
   if (beforeResolution.maxComboThisTurn > beforeResolution.comboCount) {
     await expect(comboChip.locator('.battle__combo-max'))
-      .toHaveText(`(MAX${beforeResolution.maxComboThisTurn})`)
+      .toHaveText(`MAX ${beforeResolution.maxComboThisTurn}`)
   } else {
     await expect(comboChip.locator('.battle__combo-max')).toHaveCount(0)
   }
@@ -779,7 +689,7 @@ test('two queued card attacks display and resolve as two real browser hits', asy
   expect(tooltipOrderAndColor.statusBeforeDescription).toBe(true)
   expect(tooltipOrderAndColor.statusColor).toBe('rgb(255, 210, 122)')
 
-  await observeHeroAttackSlides(page)
+  const read = await observeHeroMotions(page)
   const resolved = await endTurn(page)
   const heroId = beforeResolution.allies[0].instanceId
   const enemyIds = new Set(beforeResolution.enemies.map(enemy => enemy.instanceId))
@@ -819,56 +729,21 @@ test('two queued card attacks display and resolve as two real browser hits', asy
   const actualHpLoss = cardDamage.reduce((sum, event) => sum + (event.actualHpLoss ?? 0), 0)
   expect(hpBefore - hpAfter).toBe(actualHpLoss)
 
-  // The UI must animate once per HitIndex, not once for the accumulated total.
-  await expect.poll(
-    () => page.evaluate(() => (window as Window & { __rcgHeroAttackSlides?: number })
-      .__rcgHeroAttackSlides ?? 0),
-    { timeout: 20_000 },
-  ).toBe(2)
-  expect(await page.evaluate(() => (window as Window & { __rcgHeroAttackSources?: string[] })
-    .__rcgHeroAttackSources ?? [])).toEqual([
-    '/assets/actors/heroes/default/attack.png',
-    '/assets/actors/heroes/default/attack_alt.png',
-  ])
-  const attackTimings = await page.evaluate(() => (
-    window as Window & { __rcgHeroAttackTimings?: string[] }
-  ).__rcgHeroAttackTimings ?? [])
-  expect(attackTimings).toHaveLength(2)
-  for (const timing of attackTimings) expect(timing).toMatch(/^steps\(\d+, jump-none\)$/)
-  const attackDurations = await page.evaluate(() => (
-    window as Window & { __rcgHeroAttackDurations?: string[] }
-  ).__rcgHeroAttackDurations ?? [])
-  expect(attackDurations).toHaveLength(2)
-  for (const duration of attackDurations) {
-    expect(Number.parseFloat(duration)).toBeGreaterThan(0)
-  }
-  await expect.poll(
-    () => page.evaluate(() => (window as Window & { __rcgHeroAttackMotions?: number })
-      .__rcgHeroAttackMotions ?? 0),
-    { timeout: 20_000 },
-  ).toBe(2)
-  await expect.poll(
-    () => page.evaluate(() => (window as Window & { __rcgHeroAttackFrameChanges?: number })
-      .__rcgHeroAttackFrameChanges ?? 0),
-    { timeout: 5_000 },
-  ).toBeGreaterThanOrEqual(1)
+  // 攻撃の合計値だけでなく、2 回の踏み込みと A → B の別々のコマ列を確認する。
+  await expect.poll(async () => (await read()).slides, { timeout: 20_000 }).toBe(2)
+  await expect.poll(async () => (await read()).attacks.map(m => m.motion)).toEqual(['attack', 'attackAlt'])
+  const { attacks } = await read()
+  attacks.forEach(assertHeroMotion)
+  expect(attacks[0].frames).not.toEqual(attacks[1].frames)
+  await expect.poll(async () => (await read()).attacks.some(m => m.advanced)).toBe(true)
 
   const heroTookAttackDamage = resolved.steps.some(step => step.event.kind === 'DealDamage'
     && step.event.targetInstanceId === heroId
     && step.event.damageType === 'Attack'
     && (step.event.actualHpLoss ?? 0) > 0)
   if (heroTookAttackDamage) {
-    await expect.poll(
-      () => page.evaluate(() => (window as Window & { __rcgHeroHurtMotions?: number })
-        .__rcgHeroHurtMotions ?? 0),
-      { timeout: 20_000 },
-    ).toBeGreaterThanOrEqual(1)
-    expect(await page.evaluate(() => (window as Window & { __rcgHeroHurtSources?: string[] })
-      .__rcgHeroHurtSources ?? [])).toContain('/assets/actors/heroes/default/hurt.png')
-    const hurtDurations = await page.evaluate(() => (
-      window as Window & { __rcgHeroHurtDurations?: string[] }
-    ).__rcgHeroHurtDurations ?? [])
-    expect(hurtDurations.some(duration => Number.parseFloat(duration) > 0)).toBe(true)
+    await expect.poll(async () => (await read()).hurts.length, { timeout: 20_000 }).toBeGreaterThan(0)
+    assertHeroMotion((await read()).hurts[0])
   }
 })
 
@@ -876,6 +751,7 @@ test('normal motion visibly advances the hero attack sheet during the forward lu
   await createRunAndEnterFirstBattle(page)
   // 何も設定していなければ「モーション量: 標準」。
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'full')
+  await assertHeroIdleAnimation(page, 1200)
   await page.evaluate(() => {
     const observed = window as Window & { __rcgEnemyStaticHurtAnimations?: string[] }
     observed.__rcgEnemyStaticHurtAnimations = []
@@ -891,33 +767,22 @@ test('normal motion visibly advances the hero attack sheet during the forward lu
   const attack = playableAttacks(page).first()
   await expect(attack).toBeVisible()
   await playCard(page, attack)
-  await observeHeroAttackSlides(page)
+  const read = await observeHeroMotions(page)
   await endTurn(page)
 
-  await expect.poll(
-    () => page.evaluate(() => (window as Window & { __rcgHeroAttackMotions?: number })
-      .__rcgHeroAttackMotions ?? 0),
-    { timeout: 20_000 },
-  ).toBeGreaterThanOrEqual(1)
-  expect((await page.evaluate(() => (
-    window as Window & { __rcgHeroAttackDurations?: string[] }
-  ).__rcgHeroAttackDurations ?? [])).some(duration => Number.parseFloat(duration) > 0)).toBe(true)
-  await expect.poll(
-    () => page.evaluate(() => (window as Window & { __rcgHeroAttackFrameChanges?: number })
-      .__rcgHeroAttackFrameChanges ?? 0),
-    { timeout: 5_000 },
-  ).toBeGreaterThanOrEqual(1)
+  await expect.poll(async () => (await read()).attacks.some(m => m.advanced), { timeout: 20_000 }).toBe(true)
+  assertHeroMotion((await read()).attacks[0])
   await expect.poll(() => page.evaluate(() => ((
     window as Window & { __rcgEnemyStaticHurtAnimations?: string[] }
   ).__rcgEnemyStaticHurtAnimations ?? []).includes('static-actor-hurt'))).toBe(true)
 })
 
-test('reduced motion keeps the shortened four-frame hero hurt reaction visible', async ({ page }) => {
+test('reduced motion keeps the shortened eight-frame hero hurt reaction visible', async ({ page }) => {
   await presetMotionLevel(page, 'reduced')
   const started = await createRunAndEnterFirstBattle(page)
   const heroId = started.state.allies[0].instanceId
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
-  await observeHeroAttackSlides(page)
+  const read = await observeHeroMotions(page)
   await page.evaluate(() => {
     const observed = window as Window & { __rcgEnemyStaticAttackAnimations?: string[] }
     observed.__rcgEnemyStaticAttackAnimations = []
@@ -944,22 +809,10 @@ test('reduced motion keeps the shortened four-frame hero hurt reaction visible',
   }
   expect(tookAttackDamage).toBe(true)
 
-  await expect.poll(
-    () => page.evaluate(() => (window as Window & { __rcgHeroHurtMotions?: number })
-      .__rcgHeroHurtMotions ?? 0),
-    { timeout: 20_000 },
-  ).toBeGreaterThanOrEqual(1)
-  expect(await page.evaluate(() => (window as Window & { __rcgHeroHurtSources?: string[] })
-    .__rcgHeroHurtSources ?? [])).toContain('/assets/actors/heroes/default/hurt.png')
-  expect((await page.evaluate(() => (
-    window as Window & { __rcgHeroHurtDurations?: string[] }
-  ).__rcgHeroHurtDurations ?? [])).some(duration => Number.parseFloat(duration) > 0)).toBe(true)
-  // コマが進んだかどうかは、被弾の開始から少し後に測っている。測り終わるまで待つ。
-  await expect.poll(
-    () => page.evaluate(() => (window as Window & { __rcgHeroHurtFrameChanges?: number })
-      .__rcgHeroHurtFrameChanges ?? 0),
-    { timeout: 5_000 },
-  ).toBeGreaterThanOrEqual(1)
+  await expect.poll(async () => (await read()).hurts.some(m => m.advanced), { timeout: 20_000 }).toBe(true)
+  const { hurts } = await read()
+  assertHeroMotion(hurts[0])
+  expect(hurts[0].duration).toBeLessThan(400)
   await expect.poll(() => page.evaluate(() => ((
     window as Window & { __rcgEnemyStaticAttackAnimations?: string[] }
   ).__rcgEnemyStaticAttackAnimations ?? []).includes('static-actor-attack'))).toBe(true)

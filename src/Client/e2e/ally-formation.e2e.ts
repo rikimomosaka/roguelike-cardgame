@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+import { PRESENTATION_SETTINGS_STORAGE_KEY, type ArtTheme } from '../src/presentation/presentationSettings'
 
 type Box = { id: string; back: boolean; left: number; right: number; top: number; bottom: number }
 
@@ -9,25 +10,39 @@ function overlaps(a: Box, b: Box): boolean {
 
 // 味方 8 体（主人公 4 人 + 呼んだユニット 4 体）が並んでも、HP・名前・状態の表示が互いに重ならない。
 // ユニットの表示は主人公の HP バーより上の帯に収め（状態のアイコンが下端）、主人公と主人公の間に出す。
-test('eight allies: heroes in front, units behind, and nobody’s HP / name / statuses overlap', async ({ page }) => {
+for (const theme of ['character', 'original'] as const) {
+  test(`eight allies: heroes in front, units behind, and no overlapping status displays (${theme})`, async ({ page }) => {
+    await checkFormation(page, theme)
+  })
+}
+
+async function checkFormation(page: Page, theme: ArtTheme) {
+  await page.addInitScript(({ key, artTheme }) => {
+    localStorage.setItem(key, JSON.stringify({ artTheme }))
+  }, { key: PRESENTATION_SETTINGS_STORAGE_KEY, artTheme: theme })
+  const fixturePath = '/e2e/ally-formation.fixture.tsx'
   await page.route('**/api/v1/runs/current/battle', async route => {
-    const state = await page.evaluate(async () => (await import('/e2e/ally-formation.fixture.tsx')).state)
+    const state = await page.evaluate(async path => (await import(path)).state, fixturePath)
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(state) })
   })
 
   await page.goto('/')
-  await page.evaluate(async () => {
-    const fixture = await import('/e2e/ally-formation.fixture.tsx')
+  await page.evaluate(async path => {
+    const fixture = await import(path)
     await fixture.mountAllyFormationFixture()
-  })
+  }, fixturePath)
   await page.waitForFunction(() => document.documentElement.dataset.allyFormationReady === 'true')
   const slots = page.locator('.battle__side--player > .battle__slot[data-occupied="1"]')
   await expect(slots).toHaveCount(8)
+  await expect(page.locator('.battle-screen')).toHaveAttribute('data-art-theme', theme)
+  // キャラ別の絵では足元の名前欄を出さない。従来版では全員分の幅と重なりを確認する。
+  await expect(slots.locator('.status-name')).toHaveCount(theme === 'original' ? 8 : 0)
+  await expect(slots.locator('.sprite img[alt]:not([alt=""])')).toHaveCount(8)
   await expect(page.locator('.battle__side--player .battle__slot--back')).toHaveCount(4)
   // 絵が出そろうまで待つ。
   await expect(page.locator('.battle__side--player .battle__slot--back .sprite').first()).toBeVisible()
   await page.waitForTimeout(600)
-  await page.screenshot({ path: 'test-results/ally-formation-eight.png' })
+  await page.screenshot({ path: `test-results/ally-formation-eight-${theme}.png` })
 
   const measured = await page.evaluate(() => {
     const box = (slot: Element, selector: string) => {
@@ -49,7 +64,7 @@ test('eight allies: heroes in front, units behind, and nobody’s HP / name / st
     return {
       viewport: { width: window.innerWidth, height: window.innerHeight },
       hp: slotEls.map(slot => box(slot, '.status-hp')!),
-      names: slotEls.map(slot => box(slot, '.status-name')!),
+      names: slotEls.map(slot => box(slot, '.status-name')).filter(b => b !== null),
       buffs: slotEls.map(slot => {
         const icons = buffIcons(slot)
         return {
@@ -68,6 +83,7 @@ test('eight allies: heroes in front, units behind, and nobody’s HP / name / st
     }
   })
 
+  for (const name of measured.names) expect(name.right - name.left, name.id).toBeGreaterThanOrEqual(99)
   // 8 体ぶんの HP バー・名前・状態が、どれも画面の中にある。
   for (const b of [...measured.hp, ...measured.names, ...measured.buffs]) {
     expect(b.left, `${b.id} が画面の左に出ている`).toBeGreaterThanOrEqual(0)
@@ -129,7 +145,7 @@ test('eight allies: heroes in front, units behind, and nobody’s HP / name / st
     hud.left < control.right + 2 && control.left < hud.right + 2 && hud.top < control.bottom + 2 && control.top < hud.bottom + 2))
   expect(controlClashes.map(hud => hud.id)).toEqual([])
 
-  // 味方の側: 中央の操作・エナジーと、味方の表示が重ならない。エナジーは山札の真上。
+  // 味方の側: 中央の操作・エナジーと、味方の表示が重ならない。左下には LOG・山札とエナジーが並ぶ。
   const playerSide = await page.evaluate(() => {
     const rect = (el: Element) => {
       const r = el.getBoundingClientRect()
@@ -146,6 +162,8 @@ test('eight allies: heroes in front, units behind, and nobody’s HP / name / st
       energy: rect(document.querySelector('.energy')!),
       draw: rect(document.querySelector('.pile--draw')!),
       record: rect(document.querySelector('.finisher-record-button')!),
+      skills: rect(document.querySelector('.battle__combo-controls')!),
+      hand: rect(document.querySelector('.hand-wrap')!),
       controls: [...document.querySelectorAll(
         '.battle__combo-controls [data-combo-skill], .battle__combo, .combo-gauge, .finisher-record-button')].map(rect),
     }
@@ -154,14 +172,15 @@ test('eight allies: heroes in front, units behind, and nobody’s HP / name / st
     a.left < b.right + pad && b.left < a.right + pad && a.top < b.bottom + pad && b.top < a.bottom + pad
   expect(playerSide.huds.filter(hud => hits(hud, playerSide.energy)).map(hud => hud.id)).toEqual([])
   expect(playerSide.huds.filter(hud => playerSide.controls.some(control => hits(hud, control, 2))).map(hud => hud.id)).toEqual([])
-  // エナジーは山札の真上（左右の中心がそろう）。
-  expect(playerSide.energy.bottom).toBeLessThanOrEqual(playerSide.draw.top + 1)
-  expect(Math.abs((playerSide.energy.left + playerSide.energy.right) / 2 - (playerSide.draw.left + playerSide.draw.right) / 2)).toBeLessThanOrEqual(14)
-  // 中央の操作のいちばん下（プレイ履歴の下端）は、主人公の状態の 2 行目のあたりまで下げる。
-  // ぴったり下端にそろえると手札のカードの下に隠れるので、手札の上端の手前（40px ほど上）で止めてある（room-run で手札と重ならないことを見る）。
-  const heroBuffBottom = Math.max(...playerSide.huds.filter(hud => !hud.back).map(hud => hud.bottom))
-  expect(playerSide.record.bottom).toBeLessThanOrEqual(heroBuffBottom + 2)
-  expect(playerSide.record.bottom).toBeGreaterThanOrEqual(heroBuffBottom - 45)
+  // 左下は山札の上に LOG、その右にエナジー。中央の戦技・奥義は手札より上。
+  const { record, draw, energy, skills, hand } = playerSide
+  expect(record.bottom).toBeLessThan(draw.top)
+  expect(Math.abs((record.left + record.right) / 2 - (draw.left + draw.right) / 2)).toBeLessThanOrEqual(3)
+  expect(Math.max(record.right, draw.right)).toBeLessThan(energy.left)
+  expect(energy.top).toBeLessThan(draw.bottom)
+  expect(energy.bottom).toBeGreaterThan(draw.top)
+  expect(skills.bottom).toBeLessThan(hand.top)
+  expect(skills.bottom).toBeGreaterThanOrEqual(hand.top - 45)
 
   // 「行動」のボタンは頭上にあり、名前の欄にかぶらない（味方も敵と同じ。2026-12-10〜）。
   const replayButtons = await page.evaluate(() =>
@@ -170,7 +189,6 @@ test('eight allies: heroes in front, units behind, and nobody’s HP / name / st
       if (!button) return []
       const b = button.getBoundingClientRect()
       const hp = slot.querySelector('.status-hp')!.getBoundingClientRect()
-      const name = slot.querySelector('.status-name')!.getBoundingClientRect()
       const ready = slot.querySelector('.status-readiness')?.getBoundingClientRect()
       const intent = slot.querySelector('.intent')?.getBoundingClientRect()
       return [{
@@ -181,7 +199,6 @@ test('eight allies: heroes in front, units behind, and nobody’s HP / name / st
         overIntent: !!intent && b.left < intent.right && intent.left < b.right && b.top < intent.bottom && intent.top < b.bottom,
         belowIntent: intent ? b.top - intent.bottom : 0,
         aboveHp: hp.top - b.bottom,
-        nameWidth: name.width,
         overReadiness: !!ready && b.left < ready.right && ready.left < b.right && b.top < ready.bottom && ready.top < b.bottom,
       }]
     }))
@@ -207,7 +224,6 @@ test('eight allies: heroes in front, units behind, and nobody’s HP / name / st
   }
   for (const button of replayButtons) {
     expect(button.aboveHp, `${button.id} の「行動」が足元にある`).toBeGreaterThan(100)
-    expect(button.nameWidth, `${button.id} の名前の欄が狭いまま`).toBeGreaterThanOrEqual(99)
     expect(button.overReadiness, `${button.id} の「行動」が「行動中…」にかぶる`).toBe(false)
     // 行動予告の窓にかぶらない（数が読めなくなる）。呼んだユニットの「行動」は、予告の窓のすぐ下に出す。
     expect(button.overIntent, `${button.id} の「行動」が行動予告にかぶる`).toBe(false)
@@ -224,4 +240,4 @@ test('eight allies: heroes in front, units behind, and nobody’s HP / name / st
     if (slot.back) expect(slot.z).toBe('auto')
     else expect(Number(slot.z)).toBeGreaterThan(0)
   }
-})
+}

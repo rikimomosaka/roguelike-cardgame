@@ -632,7 +632,7 @@ test('finisher record modal remains inside the fixed-height game stage on tall v
   expect(metrics.modalBottom).toBeLessThanOrEqual(metrics.stageBottom)
 })
 
-test('only overflowing text is squeezed and titles remain centered on the card', async ({ page }) => {
+test('only overflowing text is squeezed and titles stay centered in the space beside the cost', async ({ page }) => {
   await mountFixture(page)
 
   const description = await cardAt(page, 'long-text').evaluate(element => {
@@ -792,7 +792,12 @@ test('only overflowing text is squeezed and titles remain centered on the card',
     expect(line.fittedWidth).toBeLessThanOrEqual(line.availableWidth + 0.01)
   }
 
-  for (const context of ['name-five', 'name-seven', 'name-long']) {
+  // 5 文字から右の余白を使う。左右の余白差の半分だけ、文字列の中心が右に寄る。
+  for (const [context, offset, fontSize] of [
+    ['name-five', 3.5, '14px'],
+    ['name-seven', 7.5, '11px'],
+    ['name-long', 7.5, '8.5px'],
+  ] as const) {
     const metrics = await cardAt(page, context).evaluate(element => {
       const cardRect = element.getBoundingClientRect()
       const name = element.querySelector<HTMLElement>('.card__name')!
@@ -830,13 +835,10 @@ test('only overflowing text is squeezed and titles remain centered on the card',
     expect(metrics.textRight, `${context} clips at title right`).toBeLessThanOrEqual(
       metrics.nameRight,
     )
-    expect(metrics.textCenter, `${context} title centering`).toBeCloseTo(metrics.nameCenter, 0)
+    expect(metrics.textCenter, `${context} title centering`).toBeCloseTo(metrics.nameCenter + offset, 0)
+    expect(metrics.fontSize, `${context} title font size`).toBe(fontSize)
     expect(metrics.nameCenter, `${context} card centering`).toBeCloseTo(metrics.cardCenter, 5)
   }
-
-  await expect(cardAt(page, 'name-five').locator('.card__name')).toHaveCSS('font-size', '13px')
-  await expect(cardAt(page, 'name-seven').locator('.card__name')).toHaveCSS('font-size', '9px')
-  await expect(cardAt(page, 'name-long').locator('.card__name')).toHaveCSS('font-size', '7px')
 
   const comboAura = await cardAt(page, 'combo-aura').evaluate(element => {
     const aura = getComputedStyle(element, '::before')
