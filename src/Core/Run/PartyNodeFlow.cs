@@ -89,7 +89,7 @@ public static class PartyNodeFlow
         return synced.PartyMembers
             .Where(member => member.ControlMode == RunMemberControlMode.Human)
             .Where(member =>
-                member.ActiveReward is not null
+                member.Backpack.NeedsSorting || member.ActiveReward is not null
                 || member.ActiveEvent is { ChosenIndex: null }
                 || (member.ActiveRestPending && !member.ActiveRestCompleted)
                 || member.ActiveActStartRelicChoice is not null)
@@ -263,6 +263,7 @@ public static class PartyNodeFlow
 
     private static RunState SettleOne(RunState member, DataCatalog data, IRng rng)
     {
+        member = BackpackActions.SettleCpu(member);
         if (member.ActiveActStartRelicChoice is { RelicIds.Length: > 0 } actStart)
         {
             member = ActStartActions.ChooseRelic(
@@ -302,9 +303,12 @@ public static class PartyNodeFlow
             var current = member;
             var choices = Enumerable.Range(0, active.Choices.Length)
                 .Where(i => active.Choices[i].Condition?.IsSatisfied(current, data) ?? true)
+                .Where(i => !active.Choices[i].Effects.OfType<EventEffect.GainPotion>().Any()
+                    || current.Backpack.FindSpace(PackShape.Bottle) != null)
                 .ToArray();
             if (choices.Length == 0) break; // 選べる物が無い時は、選ばないまま進む
             member = EventResolver.ApplyChoice(member, choices[rng.NextInt(0, choices.Length)], data, rng);
+            member = BackpackActions.SettleCpu(member);
         }
 
         if (member.ActiveRestPending && !member.ActiveRestCompleted)
@@ -316,7 +320,7 @@ public static class PartyNodeFlow
                 ? Rest.RestActions.UpgradeCard(member, upgradable[rng.NextInt(0, upgradable.Length)], data)
                 : Rest.RestActions.Heal(member, data);
         }
-        return member;
+        return BackpackActions.SettleCpu(member);
     }
 
     /// <summary>

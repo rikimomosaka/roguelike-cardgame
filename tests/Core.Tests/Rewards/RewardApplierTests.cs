@@ -38,12 +38,14 @@ public class RewardApplierTests
     }
 
     [Fact]
-    public void ApplyPotion_FullSlots_Throws()
+    public void ApplyPotion_FullBag_StagesOutside()
     {
         var s = StateWithReward(new RewardState(0, true, "health_potion", false,
             ImmutableArray<string>.Empty, CardRewardStatus.Claimed));
-        s = s with { Potions = ImmutableArray.Create("a", "b", "c") };
-        Assert.Throws<System.InvalidOperationException>(() => RewardApplier.ApplyPotion(s));
+        s = s with { Backpack = BackpackState.FromItems(["a", "b", "c"]) };
+        var staged = RewardApplier.ApplyPotion(s, Cat);
+        Assert.Null(staged.Backpack.Get(4).Position);
+        Assert.Empty(BackpackActions.Close(staged, [4], null).AcquiredPotionIds);
     }
 
     [Fact]
@@ -51,9 +53,9 @@ public class RewardApplierTests
     {
         var s = StateWithReward(new RewardState(0, true, "health_potion", false,
             ImmutableArray<string>.Empty, CardRewardStatus.Claimed));
-        s = s with { Potions = ImmutableArray.Create("a", "", "") };
-        var next = RewardApplier.ApplyPotion(s);
-        Assert.Equal("health_potion", next.Potions[1]);
+        s = s with { Backpack = BackpackState.FromItems(["a", "", ""]) };
+        var next = RewardApplier.ApplyPotion(s, Cat);
+        Assert.Equal("health_potion", next.Backpack.Items[1].DefinitionId);
         Assert.True(next.ActiveReward!.PotionClaimed);
     }
 
@@ -115,20 +117,20 @@ public class RewardApplierTests
     }
 
     [Fact]
-    public void DiscardPotion_EmptySlot_Throws()
+    public void Move_UnknownItem_Throws()
     {
         var s = TestRunStates.FreshDefault(Cat) with
-        { Potions = ImmutableArray.Create("health_potion", "", "") };
-        Assert.Throws<System.ArgumentException>(() => RewardApplier.DiscardPotion(s, 1));
+        { Backpack = BackpackState.FromItems(["health_potion", "", ""]) };
+        Assert.Throws<System.InvalidOperationException>(() => BackpackActions.Move(s, 2, null));
     }
 
     [Fact]
-    public void DiscardPotion_OccupiedSlot_Empties()
+    public void Close_RemovesConfirmedItemOnly()
     {
         var s = TestRunStates.FreshDefault(Cat) with
-        { Potions = ImmutableArray.Create("health_potion", "swift_potion", "") };
-        var next = RewardApplier.DiscardPotion(s, 0);
-        Assert.Equal("", next.Potions[0]);
+        { Backpack = BackpackState.FromItems(["health_potion", "swift_potion", ""]) };
+        var next = BackpackActions.Close(BackpackActions.Move(s, 1, null), [1], null);
+        Assert.Equal("swift_potion", Assert.Single(next.Backpack.Items).DefinitionId);
     }
 
     [Fact]

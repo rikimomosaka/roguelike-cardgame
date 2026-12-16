@@ -83,10 +83,10 @@ public sealed class TutorialBattleTests
         Assert.Equal(3, state.Turn);
         // 14 ダメージを 9 ブロックで受けて 5 ダメージ（台本 2-15）。ポーションで元に戻す（台本 3-0b）。
         Assert.Equal(75, Hero(state).CurrentHp);
-        Assert.Equal(TutorialBattle.PotionId, state.Potions[0]);
-        (state, _) = BattleEngine.UsePotion(state, 0, null, 0, rng, Catalog);
+        Assert.Equal(TutorialBattle.PotionId, state.Backpack.Items[0].DefinitionId);
+        (state, _) = BattleEngine.UsePotion(state, 1, null, 0, rng, Catalog);
         Assert.Equal(80, Hero(state).CurrentHp);
-        Assert.Equal(string.Empty, state.Potions[0]);
+        Assert.Empty(state.Backpack.Items);
         Assert.Equal(new[] { Jab, Attack, Heavy, Defense, Brace }, HandIds(state));
         Assert.True(state.ComboGauge >= 5, $"奥義にはゲージ 5 が要る（今 {state.ComboGauge}）");
         (state, _) = BattleEngine.UseCharacterSkill(state, BattleEngine.UltimateSkillId, Catalog, rng);

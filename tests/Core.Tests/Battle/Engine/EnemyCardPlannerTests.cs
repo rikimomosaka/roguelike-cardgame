@@ -96,7 +96,7 @@ public class EnemyCardPlannerTests
             CardUsesThisTurn: ImmutableDictionary<string, int>.Empty,
             CardUseLockedThisTurn: false,
             OwnedRelicIds: ImmutableArray<string>.Empty,
-            Potions: ImmutableArray<string>.Empty,
+            Backpack: BackpackState.Empty,
             PotionUsesThisTurn: ImmutableDictionary<string, int>.Empty,
             PendingCardPlay: null,
             IsReady: true);
@@ -601,7 +601,7 @@ public class EnemyCardPlannerTests
         UnknownResolutions: ImmutableDictionary<int, RoguelikeCardGame.Core.Map.TileKind>.Empty,
         CharacterId: "default", CurrentHp: 70, MaxHp: 70, Gold: 0,
         Deck: deck.Select(id => new CardInstance(id, false)).ToImmutableArray(),
-        Potions: ImmutableArray<string>.Empty, PotionSlotCount: 0,
+        Backpack: BackpackState.Empty,
         ActiveBattle: null, ActiveReward: null,
         EncounterQueueWeak: ImmutableArray<string>.Empty,
         EncounterQueueStrong: ImmutableArray<string>.Empty,

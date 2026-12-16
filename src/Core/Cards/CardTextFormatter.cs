@@ -778,6 +778,8 @@ public static class CardTextFormatter
                 "selfAttack" => context.AttackPower,
                 "selfDefense" => context.DefensePower,
                 // 攻撃力と除外の枚数が両方わかる時（戦闘中）は、今の値を出す。
+                "backpackFreeCells" => context.BackpackFreeCells,
+                "backpackOccupiedCells" => context.BackpackOccupiedCells,
                 "selfAttackTimesExhaustCount" =>
                     context.AttackPower is { } attackPower && context.ExhaustCount is { } exhaustCount
                         ? (int)System.Math.Min(int.MaxValue, (long)attackPower * exhaustCount)
@@ -850,6 +852,8 @@ public static class CardTextFormatter
         "handCount" => "手札の数",
         "drawPileCount" => "山札の数",
         "discardPileCount" => "捨札の数",
+        "backpackFreeCells" => "バックパックの空きマス数",
+        "backpackOccupiedCells" => "バックパックの占有マス数",
         "exhaustPileCount" => "除外の数",
         "selfHp" => "自身のHP",
         "selfHpLost" => "自身の失ったHP",

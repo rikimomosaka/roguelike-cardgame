@@ -158,7 +158,7 @@ public sealed class CharacterTraitRuntimeTests
             LastPlayedOrigCost: null,
             NextCardComboFreePass: false,
             OwnedRelicIds: ImmutableArray<string>.Empty,
-            Potions: ImmutableArray<string>.Empty,
+            Backpack: BackpackState.Empty,
             EncounterId: "enc_test")
         {
             CharacterId = "trait_character",

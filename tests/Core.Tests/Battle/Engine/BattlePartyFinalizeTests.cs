@@ -38,19 +38,19 @@ public class BattlePartyFinalizeTests
     [Fact]
     public void Victory_writes_hp_and_potions_back_to_each_member()
     {
-        var run = WithMember(PartyRun(Trio), "player:1", m => m with { Potions = m.Potions.SetItem(0, PotionId) });
+        var run = WithMember(PartyRun(Trio), "player:1", m => m with { Backpack = BackpackState.FromItems([PotionId]) });
         var state = Resolved(run, RoguelikeCardGame.Core.Battle.State.BattleOutcome.Victory,
             ("hero_inst", 40), ("hero_inst_1", 25), ("hero_inst_2", 9));
         // player:1 が戦闘中にポーションを使った。
         var guest = state.Participants[1];
-        state = BattleParticipantAccess.Replace(state, guest with { Potions = guest.Potions.SetItem(0, "") });
+        state = BattleParticipantAccess.Replace(state, guest with { Backpack = guest.Backpack.UsePotion(1) });
 
         var (after, summary) = BattleEngine.Finalize(state, run);
 
         Assert.Equal(40, Member(after, "player:0").CurrentHp);
         Assert.Equal(25, Member(after, "player:1").CurrentHp);
         Assert.Equal(9, Member(after, "player:2").CurrentHp);
-        Assert.Equal("", Member(after, "player:1").Potions[0]);
+        Assert.Empty(Member(after, "player:1").Backpack.Items);
         Assert.Equal(40, after.CurrentHp); // 直下はホストの写し
         Assert.Null(after.ActiveBattle);
         Assert.Equal(RunProgress.InProgress, after.Progress);
@@ -97,15 +97,15 @@ public class BattlePartyFinalizeTests
     [Fact]
     public void Solo_finalize_is_unchanged()
     {
-        var run = WithMember(PartyRun("default"), "player:0", m => m with { Potions = m.Potions.SetItem(0, PotionId) });
+        var run = WithMember(PartyRun("default"), "player:0", m => m with { Backpack = BackpackState.FromItems([PotionId]) });
         run = RunPartyAccess.ProjectMemberToRoot(run, "player:0");
         var state = Resolved(run, RoguelikeCardGame.Core.Battle.State.BattleOutcome.Victory, ("hero_inst", 31));
-        state = state with { Potions = state.Potions.SetItem(0, "") };
+        state = state with { Backpack = state.Backpack.UsePotion(1) };
 
         var (after, summary) = BattleEngine.Finalize(state, run);
 
         Assert.Equal(31, after.CurrentHp);
-        Assert.Equal("", after.Potions[0]);
+        Assert.Empty(after.Backpack.Items);
         Assert.Equal(31, summary.FinalHeroHp);
         Assert.Equal(new[] { PotionId }, summary.ConsumedPotionIds);
         var only = Assert.Single(summary.Members);

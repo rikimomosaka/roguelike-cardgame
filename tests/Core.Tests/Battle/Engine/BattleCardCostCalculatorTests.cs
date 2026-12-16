@@ -129,7 +129,7 @@ public sealed class BattleCardCostCalculatorTests
             LastPlayedOrigCost: null,
             NextCardComboFreePass: false,
             OwnedRelicIds: [],
-            Potions: [],
+            Backpack: BackpackState.Empty,
             EncounterId: "first-wild",
             WildUsedInCurrentCombo: false);
 

@@ -19,6 +19,8 @@ internal static class AmountSourceEvaluator
     {
         return source switch
         {
+            "backpackFreeCells" => state.Backpack.FreeCells,
+            "backpackOccupiedCells" => state.Backpack.OccupiedCells,
             "handCount"        => state.Hand.Length,
             "drawPileCount"    => state.DrawPile.Length,
             "discardPileCount" => state.DiscardPile.Length,

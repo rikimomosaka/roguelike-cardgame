@@ -19,13 +19,13 @@ public class RunPotionActionsTests
         var state = TestRunStates.FreshDefault(Catalog) with
         {
             CurrentHp = 40,
-            Potions = ImmutableArray.Create("health_potion", "", ""),
+            Backpack = BackpackState.FromItems(["health_potion", "", ""]),
         };
 
-        var updated = RunPotionActions.UseOutsideBattle(state, 0, Catalog);
+        var updated = RunPotionActions.UseOutsideBattle(state, 1, Catalog);
 
         Assert.Equal(55, updated.CurrentHp);
-        Assert.Equal("", updated.Potions[0]);
+        Assert.Empty(updated.Backpack.Items);
     }
 
     [Fact]
@@ -35,13 +35,13 @@ public class RunPotionActionsTests
         {
             CurrentHp = 75,
             MaxHp = 80,
-            Potions = ImmutableArray.Create("health_potion", "", ""),
+            Backpack = BackpackState.FromItems(["health_potion", "", ""]),
         };
 
-        var updated = RunPotionActions.UseOutsideBattle(state, 0, Catalog);
+        var updated = RunPotionActions.UseOutsideBattle(state, 1, Catalog);
 
         Assert.Equal(80, updated.CurrentHp);
-        Assert.Equal("", updated.Potions[0]);
+        Assert.Empty(updated.Backpack.Items);
     }
 
     [Fact]
@@ -49,12 +49,12 @@ public class RunPotionActionsTests
     {
         var state = TestRunStates.FreshDefault(Catalog) with
         {
-            Potions = ImmutableArray.Create("fire_potion", "", ""),
+            Backpack = BackpackState.FromItems(["fire_potion", "", ""]),
         };
 
         Assert.Throws<InvalidOperationException>(
-            () => RunPotionActions.UseOutsideBattle(state, 0, Catalog));
-        Assert.Equal("fire_potion", state.Potions[0]);
+            () => RunPotionActions.UseOutsideBattle(state, 1, Catalog));
+        Assert.Equal("fire_potion", state.Backpack.Items[0].DefinitionId);
     }
 
     [Fact]
@@ -73,12 +73,12 @@ public class RunPotionActionsTests
         var state = TestRunStates.FreshDefault(catalog) with
         {
             CurrentHp = 30,
-            Potions = ImmutableArray.Create(potionId, "", ""),
+            Backpack = BackpackState.FromItems([potionId, "", ""]),
         };
 
-        var updated = RunPotionActions.UseOutsideBattle(state, 0, catalog);
+        var updated = RunPotionActions.UseOutsideBattle(state, 1, catalog);
 
         Assert.Equal(42, updated.CurrentHp);
-        Assert.Equal("", updated.Potions[0]);
+        Assert.Empty(updated.Backpack.Items);
     }
 }

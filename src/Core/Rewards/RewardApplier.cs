@@ -20,23 +20,18 @@ public static class RewardApplier
         };
     }
 
-    public static RunState ApplyPotion(RunState s)
+    public static RunState ApplyPotion(RunState s, DataCatalog catalog)
     {
         var r = Require(s);
         if (r.PotionClaimed) throw new InvalidOperationException("Potion already claimed");
         if (r.PotionId is null) throw new InvalidOperationException("No potion to claim");
 
-        int idx = -1;
-        for (int i = 0; i < s.Potions.Length; i++) if (s.Potions[i] == "") { idx = i; break; }
-        if (idx < 0) throw new InvalidOperationException("All potion slots are full");
-
-        var newPotions = s.Potions.SetItem(idx, r.PotionId);
-        var next = s with
+        if (!catalog.TryGetPotion(r.PotionId, out var def)) throw new InvalidOperationException("Unknown consumable");
+        return s with
         {
-            Potions = newPotions,
+            Backpack = s.Backpack.Receive(def, Receipt.Reward),
             ActiveReward = r with { PotionClaimed = true },
         };
-        return Bestiary.BestiaryTracker.NotePotionsAcquired(next, new[] { r.PotionId });
     }
 
     public static RunState PickCard(RunState s, string cardId, DataCatalog catalog)
@@ -68,15 +63,6 @@ public static class RewardApplier
         return s with { ActiveReward = null };
     }
 
-    public static RunState DiscardPotion(RunState s, int slotIndex)
-    {
-        if (slotIndex < 0 || slotIndex >= s.Potions.Length)
-            throw new ArgumentOutOfRangeException(nameof(slotIndex));
-        if (s.Potions[slotIndex] == "")
-            throw new ArgumentException("Slot is already empty", nameof(slotIndex));
-        return s with { Potions = s.Potions.SetItem(slotIndex, "") };
-    }
-
     public static RunState ClaimRelic(RunState s, DataCatalog catalog)
     {
         var r = Require(s);
@@ -106,5 +92,8 @@ public static class RewardApplier
     }
 
     private static RewardState Require(RunState s)
-        => s.ActiveReward ?? throw new InvalidOperationException("No ActiveReward");
+    {
+        BackpackActions.RequireSettled(s);
+        return s.ActiveReward ?? throw new InvalidOperationException("No ActiveReward");
+    }
 }

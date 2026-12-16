@@ -32,7 +32,7 @@ namespace RoguelikeCardGame.Core.Events;
 [JsonDerivedType(typeof(GainPotion), typeDiscriminator: "gainPotion")]
 [JsonDerivedType(typeof(LosePotion), typeDiscriminator: "losePotion")]
 [JsonDerivedType(typeof(UpgradePotion), typeDiscriminator: "upgradePotion")]
-[JsonDerivedType(typeof(ModifyPotionSlots), typeDiscriminator: "modifyPotionSlots")]
+[JsonDerivedType(typeof(ExpandBackpack), typeDiscriminator: "expandBackpack")]
 [JsonDerivedType(typeof(NextBattle), typeDiscriminator: "nextBattle")]
 [JsonDerivedType(typeof(Chance), typeDiscriminator: "chance")]
 [JsonDerivedType(typeof(Continue), typeDiscriminator: "continue")]
@@ -115,7 +115,7 @@ public abstract record EventEffect
     /// </summary>
     public sealed record UpgradePotion(EventPickMode Mode, int Count = 1) : EventEffect;
 
-    public sealed record ModifyPotionSlots(int Amount) : EventEffect;
+    public sealed record ExpandBackpack(int Amount) : EventEffect;
 
     /// <summary>次の Battles 回の戦闘に効果を持ち越す（戦闘開始時に適用）。</summary>
     public sealed record NextBattle(PendingBattleEffect Effect) : EventEffect;

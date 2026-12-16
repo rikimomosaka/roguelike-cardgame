@@ -66,6 +66,7 @@ public static class RunActions
             throw new InvalidOperationException("Cannot move after the run has ended");
         if (state.ActiveBattle is not null)
             throw new InvalidOperationException("Cannot leave the current node while a battle is active");
+        BackpackActions.RequireSettled(state);
         if (state.ActiveReward is not null)
             throw new InvalidOperationException("Cannot leave the current node while a reward is pending");
         if (state.ActiveEvent is { ChosenIndex: null })

@@ -24,7 +24,7 @@ namespace RoguelikeCardGame.Core.Events;
 [JsonDerivedType(typeof(CharacterClassIs), typeDiscriminator: "characterClass")]
 [JsonDerivedType(typeof(ActRange), typeDiscriminator: "act")]
 [JsonDerivedType(typeof(HasPotion), typeDiscriminator: "hasPotion")]
-[JsonDerivedType(typeof(HasEmptyPotionSlot), typeDiscriminator: "hasEmptyPotionSlot")]
+[JsonDerivedType(typeof(CanExpandBackpack), typeDiscriminator: "canExpandBackpack")]
 [JsonDerivedType(typeof(All), typeDiscriminator: "all")]
 [JsonDerivedType(typeof(Any), typeDiscriminator: "any")]
 [JsonDerivedType(typeof(Not), typeDiscriminator: "not")]
@@ -116,14 +116,12 @@ public abstract record EventCondition
     public sealed record HasPotion(string? PotionId = null) : EventCondition
     {
         public override bool IsSatisfied(RunState s, DataCatalog? catalog = null) =>
-            PotionId is null
-                ? s.Potions.Any(potion => potion != "")
-                : s.Potions.Contains(PotionId);
+            s.Backpack.Items.Any(i => i.IsPotion && (PotionId == null || i.DefinitionId == PotionId));
     }
 
-    public sealed record HasEmptyPotionSlot() : EventCondition
+    public sealed record CanExpandBackpack() : EventCondition
     {
-        public override bool IsSatisfied(RunState s, DataCatalog? catalog = null) => s.Potions.Any(potion => potion == "");
+        public override bool IsSatisfied(RunState s, DataCatalog? catalog = null) => s.Backpack.Height < 9;
     }
 
     public sealed record All(ImmutableArray<EventCondition> Conditions) : EventCondition

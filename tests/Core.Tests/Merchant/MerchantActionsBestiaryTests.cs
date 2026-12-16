@@ -38,10 +38,12 @@ public class MerchantActionsBestiaryTests
         var s = TestRunStates.FreshDefault(Cat) with
         {
             Gold = 999,
-            Potions = ImmutableArray.Create("", "", ""),
+            Backpack = BackpackState.FromItems(["", "", ""]),
             ActiveMerchant = inv
         };
         var after = MerchantActions.BuyPotion(s, potionId, Cat);
+        Assert.Empty(after.AcquiredPotionIds);
+        after = BackpackActions.Move(after, 1, new(0, 0));
         Assert.Contains(potionId, after.AcquiredPotionIds);
     }
 }

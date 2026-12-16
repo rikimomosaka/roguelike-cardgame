@@ -68,6 +68,7 @@ public static class RunStateSerializer
         if (version == 7) { obj = MigrateV7ToV8(obj); version = 8; }
         if (version == 8) { obj = MigrateV8ToV9(obj); version = 9; }
         if (version == 9) { obj = MigrateV9ToV10(obj); version = 10; }
+        if (version == 10) { MigrateV10ToV11(obj); version = 11; }
         if (version != RunState.CurrentSchemaVersion)
             throw new RunStateSerializerException(
                 $"未対応の schemaVersion: {version} (対応: {RunState.CurrentSchemaVersion})");
@@ -85,6 +86,52 @@ public static class RunStateSerializer
         if (state is null) throw new RunStateSerializerException("RunState JSON が null でした。");
         ValidateState(state, "after deserialization");
         return state;
+    }
+
+    private static void MigrateV10ToV11(JsonObject root)
+    {
+        // イベントは選択肢・保留効果も保存済み。抽選や支払いを再実行せず、型へ戻す前に置換する。
+        static void MigrateEvent(JsonNode? node)
+        {
+            if (node is JsonArray array)
+            {
+                foreach (var child in array) MigrateEvent(child);
+                return;
+            }
+            if (node is not JsonObject obj) return;
+            if (obj["$type"]?.ToString() == "modifyPotionSlots") obj["$type"] = "expandBackpack";
+            if (obj["condition"] is JsonObject condition)
+            {
+                if (condition["$type"]?.ToString() == "hasEmptyPotionSlot") obj["condition"] = null;
+                else if (condition["conditions"] is JsonArray conditions)
+                    for (int i = conditions.Count - 1; i >= 0; i--)
+                        if (conditions[i]?["$type"]?.ToString() == "hasEmptyPotionSlot") conditions.RemoveAt(i);
+                if (obj["label"]?.ToString().Contains("ポーション枠") == true)
+                {
+                    obj["label"] = "バックパックを上に1行広げる（70 ゴールド）";
+                    obj["resultMessage"] = "バックパックが上に1行広がった。";
+                    obj["condition"] = new JsonObject
+                    {
+                        ["$type"] = "all",
+                        ["conditions"] = new JsonArray(condition.DeepClone(),
+                            new JsonObject { ["$type"] = "canExpandBackpack" }),
+                    };
+                }
+            }
+            foreach (var pair in obj) MigrateEvent(pair.Value);
+        }
+
+        static void Reset(JsonObject owner)
+        {
+            owner.Remove("potions");
+            owner.Remove("potionSlotCount");
+            owner["backpack"] = JsonSerializer.SerializeToNode(BackpackState.Empty, JsonOptions.Default);
+            MigrateEvent(owner["activeEvent"]);
+        }
+        Reset(root);
+        if (root["partyMembers"] is JsonArray members)
+            foreach (var node in members.OfType<JsonObject>()) Reset(node);
+        root["schemaVersion"] = 11;
     }
 
     private static void ValidateState(RunState state, string phase)

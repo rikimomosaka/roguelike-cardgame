@@ -27,7 +27,7 @@ public sealed record BattleState(
     int? LastPlayedOrigCost,
     bool NextCardComboFreePass,
     ImmutableArray<string> OwnedRelicIds,         // ← 10.2.E 追加
-    ImmutableArray<string> Potions,               // ← 10.2.E 追加
+    BackpackState Backpack,
     string EncounterId,
     /// <summary>
     /// 現在のコンボ中で Wild が既に発動済みか。

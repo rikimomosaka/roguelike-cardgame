@@ -1,6 +1,6 @@
 {
     "id":  "magic_pouch",
-    "name":  "魔法の袋",
+    "name":  "運命の銀貨",
     "displayName":  null,
     "activeVersion":  "v1",
     "versions":  [
@@ -10,7 +10,7 @@
                          "label":  "original",
                          "spec":  {
                                       "rarity":  1,
-                                      "description":  "必要なものが必ず入っている魔法じみた小袋。覗くたび中身が違うような気もする。",
+                                      "description":  "裏返すと別の未来を選べる銀貨。カード報酬をもう1回引き直せる。",
                                       "effects":  [
                                                       {
                                                           "action": "rewardRerollAvailable",

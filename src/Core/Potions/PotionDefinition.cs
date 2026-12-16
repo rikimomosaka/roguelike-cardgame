@@ -11,10 +11,12 @@ public sealed record PotionDefinition(
     CardRarity Rarity,
     IReadOnlyList<CardEffect> Effects,
     int UsesPerTurn = 0,
-    IReadOnlyList<CardEffect>? UpgradedEffects = null)
+    IReadOnlyList<CardEffect>? UpgradedEffects = null,
+    string Shape = "#",
+    bool IsPotion = true)
 {
     // ===== 強化形態（2026-12-05〜） =====
-    // ポーションもカードと同じく強化形態を持つ。持ち物（RunState.Potions）では ID の末尾に "+" を付けて表す
+    // ポーションもカードと同じく強化形態を持つ。持ち物（BackpackState）では ID の末尾に "+" を付けて表す
     // （例: "energy_potion+"）。名前の末尾にも "+" が付く。
     // 強化後の効果は upgradedEffects で決められる。決めていなければ、強化前の効果を 2 回繰り返す
     // （エナジー+2 なら、エナジー+2 をもう一度で結果的に +4）。

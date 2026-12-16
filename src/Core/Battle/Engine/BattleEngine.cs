@@ -121,7 +121,7 @@ public static partial class BattleEngine
             LastPlayedOrigCost: null,             // 10.2.C
             NextCardComboFreePass: false,         // 10.2.C
             OwnedRelicIds: run.Relics.ToImmutableArray(),   // 10.2.E
-            Potions: run.Potions,                           // 10.2.E (already ImmutableArray<string>)
+            Backpack: run.Backpack,                           // 10.2.E (already ImmutableArray<string>)
             EncounterId: encounterId,
             WildUsedInCurrentCombo: false,
             DrawPerTurn: drawPerTurnFinal)

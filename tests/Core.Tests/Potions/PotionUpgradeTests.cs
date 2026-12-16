@@ -102,23 +102,23 @@ public class PotionUpgradeTests
             0, Catalog, new SequentialRng(3UL));
 
     private static RunState WithPotions(params string[] potions) =>
-        Base() with { Potions = ImmutableArray.Create(potions), PotionSlotCount = potions.Length };
+        Base() with { Backpack = BackpackState.FromItems(potions)};
 
     [Fact]
     public void UpgradePotion_All_UpgradesEveryFilledSlotOnce()
     {
         var s = Choose(WithPotions("energy_potion", "", "fire_potion+"), new EventEffect.UpgradePotion(EventPickMode.All));
-        Assert.Equal(new[] { "energy_potion+", "", "fire_potion+" }, s.Potions.ToArray());
+        Assert.Equal(new[] { "energy_potion+", "fire_potion+" }, s.Backpack.Items.Select(i => i.DefinitionId).ToArray());
     }
 
     [Fact]
     public void UpgradePotion_Random_UpgradesOnlyNotYetUpgradedPotions()
     {
         var s = Choose(WithPotions("energy_potion+", "fire_potion", ""), new EventEffect.UpgradePotion(EventPickMode.Random));
-        Assert.Equal(new[] { "energy_potion+", "fire_potion+", "" }, s.Potions.ToArray());
+        Assert.Equal(new[] { "energy_potion+", "fire_potion+" }, s.Backpack.Items.Select(i => i.DefinitionId).ToArray());
 
         var none = Choose(WithPotions("energy_potion+", ""), new EventEffect.UpgradePotion(EventPickMode.Random));
-        Assert.Equal(new[] { "energy_potion+", "" }, none.Potions.ToArray());
+        Assert.Equal(new[] { "energy_potion+" }, none.Backpack.Items.Select(i => i.DefinitionId).ToArray());
     }
 
     [Fact]

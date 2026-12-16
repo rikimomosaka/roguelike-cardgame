@@ -1,6 +1,7 @@
 {
   "id": "block_potion",
   "name": "ブロックポーション",
+  "shape": "#/#",
   "rarity": 1,
   "effects": [
     {

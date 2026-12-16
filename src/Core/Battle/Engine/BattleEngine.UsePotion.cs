@@ -13,12 +13,12 @@ public static partial class BattleEngine
     /// <summary>
     /// 戦闘内でポーションを使用する。第 6 公開 API。
     /// Phase=PlayerInput 限定、cost なし、コンボ更新なし、捨札移動なし。
-    /// effects は EffectApplier.Apply で順次適用、消費スロットは空文字に置換。
+    /// effects は EffectApplier.Apply で順次適用、効果の前に個体を取り出す。
     /// 親 spec §7-3 / §8-1 / 10.2.E spec §4 参照。
     /// </summary>
     public static (BattleState, IReadOnlyList<BattleEvent>) UsePotion(
         BattleState state,
-        int potionIndex,
+        int itemId,
         int? targetEnemyIndex,
         int? targetAllyIndex,
         IRng rng,
@@ -28,7 +28,7 @@ public static partial class BattleEngine
         var (next, events) = UsePotionForActor(
             state,
             casterActorInstanceId: null,
-            potionIndex,
+            itemId,
             targetEnemyIndex,
             targetAllyIndex,
             rng,
@@ -45,7 +45,7 @@ public static partial class BattleEngine
     public static (BattleState, IReadOnlyList<BattleEvent>) UsePotion(
         BattleState state,
         string participantId,
-        int potionIndex,
+        int itemId,
         int? targetEnemyIndex,
         int? targetAllyIndex,
         IRng rng,
@@ -59,7 +59,7 @@ public static partial class BattleEngine
         var (processed, events) = UsePotionForActor(
             projected,
             participant.ActorInstanceId,
-            potionIndex,
+            itemId,
             targetEnemyIndex,
             targetAllyIndex,
             rng,
@@ -74,7 +74,7 @@ public static partial class BattleEngine
     private static (BattleState, IReadOnlyList<BattleEvent>) UsePotionForActor(
         BattleState state,
         string? casterActorInstanceId,
-        int potionIndex,
+        int itemId,
         int? targetEnemyIndex,
         int? targetAllyIndex,
         IRng rng,
@@ -85,13 +85,10 @@ public static partial class BattleEngine
                 $"UsePotion requires Phase=PlayerInput, got {state.Phase}");
         RejectWhileCardChoiceIsPending(state, "UsePotion");
 
-        if (potionIndex < 0 || potionIndex >= state.Potions.Length)
-            throw new InvalidOperationException(
-                $"potionIndex {potionIndex} out of range [0, {state.Potions.Length})");
-
-        var potionId = state.Potions[potionIndex];
-        if (potionId == "")
-            throw new InvalidOperationException($"potion slot {potionIndex} is empty");
+        var item = state.Backpack.Get(itemId);
+        if (item.Card != null || state.Backpack.HasOutside)
+            throw new InvalidOperationException("消耗品を使える状態ではありません。");
+        var potionId = item.DefinitionId;
 
         if (!catalog.TryGetPotion(potionId, out var def))
             throw new InvalidOperationException($"potion '{potionId}' not in catalog");
@@ -112,6 +109,7 @@ public static partial class BattleEngine
 
         var s = state with
         {
+            Backpack = state.Backpack.UsePotion(itemId),
             TargetEnemyIndex = targetEnemyIndex ?? state.TargetEnemyIndex,
             TargetAllyIndex = targetAllyIndex ?? state.TargetAllyIndex,
         };
@@ -128,7 +126,7 @@ public static partial class BattleEngine
             new(BattleEventKind.UsePotion, Order: 0,
                 CasterInstanceId: caster.InstanceId,
                 CardId: def.Id,
-                Amount: potionIndex,
+                Amount: itemId,
                 Source: useSource),
         };
         int order = 1;
@@ -160,8 +158,6 @@ public static partial class BattleEngine
                     StringComparison.Ordinal));
             if (caster is null) break;
         }
-
-        s = s with { Potions = s.Potions.SetItem(potionIndex, "") };
 
         return (s, events);
     }

@@ -77,7 +77,7 @@ public class BattlePartyCpuHeroTests
     {
         var run = PartyRun("default", "striker_shion");
         string potion = Catalog.Potions.Keys.OrderBy(k => k, System.StringComparer.Ordinal).First();
-        run = WithMember(run, "player:1", m => m with { Potions = m.Potions.SetItem(0, potion) });
+        run = WithMember(run, "player:1", m => m with { Backpack = BackpackState.FromItems([potion]) });
         var state = BattleEngine.Start(run, Encounter, new SequentialRng(7UL), Catalog).Item1;
         BattleParticipantAccess.TryGet(state, "player:1", out var guest);
         state = BattleParticipantAccess.Replace(state, guest with { ComboGauge = 10 });
@@ -87,7 +87,7 @@ public class BattlePartyCpuHeroTests
 
         BattleParticipantAccess.TryGet(result.StateAfterReady, "player:1", out var after);
         // ポーションは使わない（人間の判断に残す）。
-        Assert.Equal(potion, after.Potions[0]);
+        Assert.Equal(potion, after.Backpack.Items[0].DefinitionId);
         // 戦技・奥義は、使える条件を満たしていれば使う（2026-12-08〜）。シオンの戦技は位相が要るので、ここで使うのは奥義。
         Assert.True(after.ComboGauge < 10, "ゲージが足りているのに、奥義を使っていない");
         Assert.Contains(result.CpuActionsBeforeResolution, a => a.ParticipantId == "player:1" && a.SkillId == "ultimate");

@@ -53,7 +53,7 @@ internal static class TurnStartProcessor
 
         // Regeneration and other beneficial start effects resolve before
         // Burn/Poison so their ordering is deterministic and visible.
-        // 加速・消耗のエナジー増減は、規定値までの回復（ApplyStartToAllParticipants）の後に適用する。
+        // 加速・疲労のエナジー増減は、規定値までの回復（ApplyStartToAllParticipants）の後に適用する。
         // 先に足すと「規定値まで回復」に吸収されてしまうため。
         var pendingEnergy = new Dictionary<string, int>(StringComparer.Ordinal);
         s = ApplyTurnStartStatuses(s, events, ref order, rng, catalog, pendingEnergy);

@@ -1,0 +1,25 @@
+{
+  "id": "wide_backpack",
+  "name": "大きなバッグ",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-16T08:00:00Z",
+      "label": "original",
+      "spec": {
+        "rarity": 2,
+        "description": "入手時にバックパックを右に1列広げる。",
+        "effects": [
+          {
+            "action": "expandBackpackRight",
+            "scope": "self",
+            "amount": 1,
+            "trigger": "OnPickup"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
+}

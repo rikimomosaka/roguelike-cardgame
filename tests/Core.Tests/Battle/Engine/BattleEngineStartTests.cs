@@ -23,7 +23,7 @@ public class BattleEngineStartTests
             VisitedNodeIds: ImmutableArray<int>.Empty,
             UnknownResolutions: ImmutableDictionary<int, RoguelikeCardGame.Core.Map.TileKind>.Empty,
             CharacterId: "default", CurrentHp: 70, MaxHp: 70, Gold: 0,
-            Deck: deckArr, Potions: ImmutableArray<string>.Empty, PotionSlotCount: 0,
+            Deck: deckArr, Backpack: BackpackState.Empty,
             ActiveBattle: null, ActiveReward: null,
             EncounterQueueWeak: ImmutableArray<string>.Empty,
             EncounterQueueStrong: ImmutableArray<string>.Empty,
@@ -187,7 +187,7 @@ public class BattleEngineStartTests
         Assert.Equal(state.Energy, participant.Energy);
         Assert.Equal(state.ComboCount, participant.ComboCount);
         Assert.Equal(state.OwnedRelicIds, participant.OwnedRelicIds);
-        Assert.Equal(state.Potions, participant.Potions);
+        Assert.Equal(state.Backpack, participant.Backpack);
         Assert.False(participant.IsReady);
         Assert.Equal(0, state.ActionRevision);
     }
@@ -226,13 +226,12 @@ public class BattleEngineStartTests
     {
         var run = MakeRun("strike") with
         {
-            Potions = ImmutableArray.Create("potion_heal", "potion_str"),
-            PotionSlotCount = 2
+            Backpack = BackpackState.FromItems(["potion_heal", "potion_str"])
         };
         var catalog = BattleFixtures.MinimalCatalog();
 
         var (state, _) = BattleEngine.Start(run, "enc_test", Rng(), catalog);
 
-        Assert.Equal(run.Potions, state.Potions);
+        Assert.Equal(run.Backpack, state.Backpack);
     }
 }

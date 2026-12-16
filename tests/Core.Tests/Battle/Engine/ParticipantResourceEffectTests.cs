@@ -312,7 +312,7 @@ public sealed class ParticipantResourceEffectTests
             SummonHeld = [],
             PowerCards = [],
             OwnedRelicIds = [],
-            Potions = [],
+            Backpack = BackpackState.Empty,
         };
         state = BattleParticipantAccess.Add(state, cpu);
         var unit = new UnitDefinition(

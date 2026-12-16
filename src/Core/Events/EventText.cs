@@ -24,7 +24,7 @@ public static class EventText
         EventCondition.CharacterClassIs c => $"{Label("characterClasses", c.Class.ToString())}のみ",
         EventCondition.ActRange c => c.Min == c.Max ? $"第{c.Min}層" : $"第{c.Min}〜{c.Max}層",
         EventCondition.HasPotion c => c.PotionId is null ? "ポーションを所持" : $"「{PotionName(c.PotionId, catalog)}」を所持",
-        EventCondition.HasEmptyPotionSlot => "ポーションの空き枠あり",
+        EventCondition.CanExpandBackpack => "バックパックを上に拡張可能",
         EventCondition.All c => string.Join("、", c.Conditions.Select(inner => DescribeCondition(inner, catalog))),
         EventCondition.Any c => string.Join(" または ", c.Conditions.Select(inner => DescribeCondition(inner, catalog))),
         EventCondition.Not c => $"「{DescribeCondition(c.Condition, catalog)}」ではない",
@@ -69,7 +69,7 @@ public static class EventText
         EventEffect.UpgradePotion e => e.Mode == EventPickMode.All
             ? "ポーションを全て強化"
             : $"ランダムなポーションを{(e.Count > 1 ? $"{e.Count}つ" : "1つ")}強化",
-        EventEffect.ModifyPotionSlots e => $"ポーション枠{Signed(e.Amount)}",
+        EventEffect.ExpandBackpack e => $"バックパック上に{e.Amount}行追加",
         EventEffect.NextBattle e => DescribeNextBattle(e.Effect),
         EventEffect.Chance e => $"確率で分岐（{e.Outcomes.Length}通り）",
         EventEffect.Continue => "次の場面へ",

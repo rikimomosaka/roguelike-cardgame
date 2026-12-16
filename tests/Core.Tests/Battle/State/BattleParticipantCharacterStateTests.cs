@@ -95,7 +95,7 @@ public sealed class BattleParticipantCharacterStateTests
         LastPlayedOrigCost: null,
         NextCardComboFreePass: false,
         OwnedRelicIds: ImmutableArray<string>.Empty,
-        Potions: ImmutableArray<string>.Empty,
+        Backpack: BackpackState.Empty,
         EncounterId: "enc_test");
 
     private static PlayedCardEffectSnapshot Snapshot(string id, long sequence) =>

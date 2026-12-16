@@ -165,7 +165,7 @@ public class BattleParticipantTurnLifecycleTests
             LastPlayedOrigCost = 2,
             CardUsesThisTurn = ImmutableDictionary<string, int>.Empty.Add("strike", 1),
             OwnedRelicIds = [],
-            Potions = [],
+            Backpack = BackpackState.Empty,
             IsReady = isReady,
         };
         state = BattleParticipantAccess.Add(state, secondary);

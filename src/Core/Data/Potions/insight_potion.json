@@ -1,6 +1,7 @@
 {
   "id": "insight_potion",
   "name": "洞察ポーション",
+  "shape": "#/#",
   "rarity": 1,
   "effects": [
     {

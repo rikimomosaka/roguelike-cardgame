@@ -43,7 +43,7 @@ public class BattleEnginePlayCardComboTests
             LastPlayedOrigCost: lastOrigCost,
             NextCardComboFreePass: freePass,
             OwnedRelicIds: ImmutableArray<string>.Empty,
-            Potions: ImmutableArray<string>.Empty,
+            Backpack: BackpackState.Empty,
             EncounterId: "enc_test",
             WildUsedInCurrentCombo: wildUsed);
 

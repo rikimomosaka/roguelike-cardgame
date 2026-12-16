@@ -35,7 +35,7 @@ public sealed record BattleParticipantState(
     ImmutableDictionary<string, int> CardUsesThisTurn,
     bool CardUseLockedThisTurn,
     ImmutableArray<string> OwnedRelicIds,
-    ImmutableArray<string> Potions,
+    BackpackState Backpack,
     ImmutableDictionary<string, int> PotionUsesThisTurn,
     PendingCardPlay? PendingCardPlay,
     bool IsReady)

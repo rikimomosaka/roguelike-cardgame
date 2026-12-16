@@ -1,0 +1,16 @@
+{
+  "id": "ward_token",
+  "name": "守りの護符",
+  "rarity": 1,
+  "shape": "#",
+  "isPotion": false,
+  "effects": [
+    {
+      "action": "block",
+      "scope": "single",
+      "side": "ally",
+      "amount": 6,
+      "battleOnly": true
+    }
+  ]
+}

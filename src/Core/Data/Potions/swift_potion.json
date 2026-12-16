@@ -1,6 +1,7 @@
 {
   "id": "swift_potion",
   "name": "スウィフトポーション",
+  "shape": "#/#",
   "rarity": 1,
   "effects": [
     {

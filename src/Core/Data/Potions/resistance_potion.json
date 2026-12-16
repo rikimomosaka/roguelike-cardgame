@@ -1,6 +1,7 @@
 {
   "id": "resistance_potion",
   "name": "耐性ポーション",
+  "shape": "#/#",
   "rarity": 1,
   "effects": [
     {

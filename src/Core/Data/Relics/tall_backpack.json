@@ -1,0 +1,25 @@
+{
+  "id": "tall_backpack",
+  "name": "継ぎ足しの革帯",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-16T08:00:00Z",
+      "label": "original",
+      "spec": {
+        "rarity": 2,
+        "description": "入手時にバックパックを上に1行広げる。",
+        "effects": [
+          {
+            "action": "expandBackpackUp",
+            "scope": "self",
+            "amount": 1,
+            "trigger": "OnPickup"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
+}

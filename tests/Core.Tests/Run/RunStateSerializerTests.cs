@@ -41,8 +41,8 @@ public class RunStateSerializerTests
         Assert.Equal(70, loaded.MaxHp); // セラの最大HP（2026-12-02〜）
         Assert.Equal(99, loaded.Gold);
         Assert.Equal(original.Deck.AsEnumerable(), loaded.Deck.AsEnumerable());
-        Assert.Equal(original.Potions.AsEnumerable(), loaded.Potions.AsEnumerable());
-        Assert.Equal(3, loaded.PotionSlotCount);
+        Assert.Equal(original.Backpack.Items.AsEnumerable(), loaded.Backpack.Items.AsEnumerable());
+        Assert.Equal(3, loaded.Backpack.Width);
         Assert.Null(loaded.ActiveBattle);
         Assert.Null(loaded.ActiveReward);
         Assert.Equal(original.EncounterQueueWeak.AsEnumerable(), loaded.EncounterQueueWeak.AsEnumerable());
@@ -140,13 +140,13 @@ public class RunStateSerializerTests
     [Fact]
     public void Serialize_InvalidState_ThrowsBeforeWritingJson()
     {
-        var invalid = SampleV4() with { PotionSlotCount = 2 };
+        var invalid = SampleV4() with { Backpack = BackpackState.Empty with { Height = 2 } };
 
         var ex = Assert.Throws<RunStateSerializerException>(() =>
             RunStateSerializer.Serialize(invalid));
 
         Assert.Contains("before serialization", ex.Message);
-        Assert.Contains("Potion", ex.Message);
+        Assert.Contains("backpack", ex.Message);
     }
 
     [Fact]
@@ -154,13 +154,13 @@ public class RunStateSerializerTests
     {
         var json = RunStateSerializer.Serialize(SampleV4());
         json = System.Text.RegularExpressions.Regex.Replace(
-            json, "\"potionSlotCount\":3", "\"potionSlotCount\":2");
+            json, "\"height\":3", "\"height\":2");
 
         var ex = Assert.Throws<RunStateSerializerException>(() =>
             RunStateSerializer.Deserialize(json));
 
         Assert.Contains("after deserialization", ex.Message);
-        Assert.Contains("Potion", ex.Message);
+        Assert.Contains("backpack", ex.Message);
     }
 
     [Fact]

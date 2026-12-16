@@ -26,7 +26,7 @@ public class PlayerAttackingResolverStatusTests
         LastPlayedOrigCost: null,
         NextCardComboFreePass: false,
         OwnedRelicIds: ImmutableArray<string>.Empty,
-        Potions: ImmutableArray<string>.Empty,
+        Backpack: BackpackState.Empty,
         EncounterId: "enc_test");
 
     private static IRng Rng() => new FakeRng(new int[0], new double[0]);

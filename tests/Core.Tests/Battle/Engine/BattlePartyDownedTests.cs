@@ -84,12 +84,12 @@ public class BattlePartyDownedTests
         string potion = Catalog.Potions.Keys.OrderBy(k => k, StringComparer.Ordinal).First();
         state = BattleParticipantAccess.Replace(state, guest with
         {
-            Energy = 9, ComboGauge = 99, Potions = guest.Potions.SetItem(0, potion),
+            Energy = 9, ComboGauge = 99, Backpack = BackpackState.FromItems([potion]),
         });
         var rng = new SequentialRng(3UL);
 
         Assert.Throws<InvalidOperationException>(() => BattleEngine.PlayCard(state, "player:1", 0, null, null, rng, Catalog));
-        Assert.Throws<InvalidOperationException>(() => BattleEngine.UsePotion(state, "player:1", 0, 0, null, rng, Catalog));
+        Assert.Throws<InvalidOperationException>(() => BattleEngine.UsePotion(state, "player:1", 1, 0, null, rng, Catalog));
         Assert.Throws<InvalidOperationException>(() => BattleEngine.UseTacticalSkill(state, "player:1"));
         Assert.Throws<InvalidOperationException>(() => BattleEngine.UseUltimateSkill(state, "player:1", Catalog));
         Assert.Throws<InvalidOperationException>(() => BattleEngine.SetParticipantReady(state, "player:1", true, rng, Catalog));

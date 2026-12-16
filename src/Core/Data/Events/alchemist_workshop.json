@@ -10,18 +10,10 @@
   "startMessage": "煙の立ちこめる工房で、錬金術師が瓶を並べている。「薬がご入用かね。鞄の手入れもできるよ」",
   "choices": [
     {
-      "label": "薬を買う（35 ゴールド、ランダムなポーション）",
+      "label": "薬を買う（35 ゴールド・ランダム・返金なし）",
       "condition": {
-        "type": "all",
-        "conditions": [
-          {
-            "type": "minGold",
-            "amount": 35
-          },
-          {
-            "type": "hasEmptyPotionSlot"
-          }
-        ]
+        "type": "minGold",
+        "amount": 35
       },
       "effects": [
         {
@@ -36,10 +28,18 @@
       "resultMessage": "錬金術師は棚から一本を選び、栓を確かめてから手渡してくれた。"
     },
     {
-      "label": "鞄を改造してもらう（70 ゴールド、ポーション枠 +1）",
+      "label": "バックパックを上に1行広げる（70 ゴールド）",
       "condition": {
-        "type": "minGold",
-        "amount": 70
+        "type": "all",
+        "conditions": [
+          {
+            "type": "minGold",
+            "amount": 70
+          },
+          {
+            "type": "canExpandBackpack"
+          }
+        ]
       },
       "effects": [
         {
@@ -47,11 +47,11 @@
           "amount": 70
         },
         {
-          "type": "modifyPotionSlots",
+          "type": "expandBackpack",
           "amount": 1
         }
       ],
-      "resultMessage": "鞄の内側に、瓶を差し込む革の仕切りが一つ増えた。"
+      "resultMessage": "革を継ぎ足し、バックパックが上に1行広がった。"
     },
     {
       "label": "薬を煮詰めてもらう（40 ゴールド、ランダムなポーションを1つ強化）",

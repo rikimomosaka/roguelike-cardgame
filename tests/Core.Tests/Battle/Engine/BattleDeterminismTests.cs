@@ -22,7 +22,7 @@ public class BattleDeterminismTests
         UnknownResolutions: ImmutableDictionary<int, RoguelikeCardGame.Core.Map.TileKind>.Empty,
         CharacterId: "default", CurrentHp: 70, MaxHp: 70, Gold: 0,
         Deck: Enumerable.Range(0, 10).Select(i => new CardInstance("strike", false)).ToImmutableArray(),
-        Potions: ImmutableArray<string>.Empty, PotionSlotCount: 0,
+        Backpack: BackpackState.Empty,
         ActiveBattle: null, ActiveReward: null,
         EncounterQueueWeak: ImmutableArray<string>.Empty,
         EncounterQueueStrong: ImmutableArray<string>.Empty,
@@ -273,8 +273,7 @@ public class BattleDeterminismTests
             UnknownResolutions: System.Collections.Immutable.ImmutableDictionary<int, RoguelikeCardGame.Core.Map.TileKind>.Empty,
             CharacterId: "default", CurrentHp: 30, MaxHp: 70, Gold: 0,
             Deck: ImmutableArray.Create(new CardInstance("strike", false), new CardInstance("defend", false)),
-            Potions: ImmutableArray.Create("heal_p", "", ""),
-            PotionSlotCount: 3,
+            Backpack: BackpackState.FromItems(ImmutableArray.Create("heal_p", "", "")),
             ActiveBattle: null, ActiveReward: null,
             EncounterQueueWeak: ImmutableArray<string>.Empty,
             EncounterQueueStrong: ImmutableArray<string>.Empty,
@@ -298,7 +297,7 @@ public class BattleDeterminismTests
         BattleState Play()
         {
             var (state, _) = BattleEngine.Start(MakeRunWithRelicAndPotion(), "enc_test", new FakeRng(new int[20], System.Array.Empty<double>()), catalog);
-            var (afterPotion, _) = BattleEngine.UsePotion(state, 0, null, null, new FakeRng(new int[20], System.Array.Empty<double>()), catalog);
+            var (afterPotion, _) = BattleEngine.UsePotion(state, 1, null, null, new FakeRng(new int[20], System.Array.Empty<double>()), catalog);
             return afterPotion;
         }
 

@@ -194,15 +194,12 @@ public class EventExpansionTests
     {
         var s0 = Base();
         var gained = Choose(s0, new EventEffect.GainPotion(EventPickMode.Random, Count: 10));
-        Assert.All(gained.Potions, p => Assert.NotEqual("", p)); // 空き枠の分だけ
-        var widened = Choose(gained, new EventEffect.ModifyPotionSlots(1));
-        Assert.Equal(gained.PotionSlotCount + 1, widened.PotionSlotCount);
-        Assert.Equal(widened.PotionSlotCount, widened.Potions.Length);
-        Assert.Equal("", widened.Potions[^1]);
-        var narrowed = Choose(widened, new EventEffect.ModifyPotionSlots(-1));
-        Assert.Equal(gained.Potions.ToArray(), narrowed.Potions.ToArray()); // 空き枠から減る
+        Assert.Equal(10, gained.Backpack.Items.Length);
+        var widened = Choose(gained, new EventEffect.ExpandBackpack(1));
+        Assert.Equal(4, widened.Backpack.Height);
+        Assert.Throws<InvalidOperationException>(() => Choose(widened, new EventEffect.ExpandBackpack(-1)));
         var lost = Choose(gained, new EventEffect.LosePotion(EventPickMode.All));
-        Assert.All(lost.Potions, p => Assert.Equal("", p));
+        Assert.Empty(lost.Backpack.Items);
     }
 
     [Fact]
@@ -284,7 +281,7 @@ public class EventExpansionTests
         Assert.True(new EventCondition.Character(ImmutableArray.Create("default")).IsSatisfied(s));
         Assert.True(new EventCondition.CharacterClassIs(CharacterClass.Striker).IsSatisfied(s, Catalog));
         Assert.True(new EventCondition.ActRange(1, 1).IsSatisfied(s));
-        Assert.True(new EventCondition.HasEmptyPotionSlot().IsSatisfied(s));
+        Assert.True(new EventCondition.CanExpandBackpack().IsSatisfied(s));
         Assert.False(new EventCondition.HasPotion().IsSatisfied(s));
         Assert.True(new EventCondition.All(ImmutableArray.Create<EventCondition>(
             new EventCondition.MinGold(50), new EventCondition.Not(new EventCondition.MinHp(41)))).IsSatisfied(s));

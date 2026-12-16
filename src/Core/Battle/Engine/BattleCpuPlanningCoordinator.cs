@@ -925,15 +925,15 @@ public static class BattleCpuPlanningCoordinator
         foreach (var skill in CpuCardPlayPolicy.UsableSkills(projected, participant.CharacterId, actor, catalog))
             result.Add($"skill:{skill.Id}");
 
-        for (int index = 0; index < projected.Potions.Length; index++)
+        foreach (var item in projected.Backpack.Items)
         {
-            string potionId = projected.Potions[index];
+            string potionId = item.DefinitionId;
             if (string.IsNullOrEmpty(potionId)
                 || !catalog.TryGetPotion(potionId, out var potion)
                 || PotionUsageTracker.HasReachedLimit(
                     projected, potion.Id, potion.UsesPerTurn))
                 continue;
-            result.Add($"potion:{index}:{potion.Id}");
+            result.Add($"potion:{item.Id}:{potion.Id}");
         }
 
         return result;
@@ -1012,7 +1012,7 @@ public static class BattleCpuPlanningCoordinator
                 CardUsesThisTurn: ImmutableDictionary<string, int>.Empty,
                 CardUseLockedThisTurn: false,
                 OwnedRelicIds: unit.EffectiveOwnedRelicIds.ToImmutableArray(),
-                Potions: unit.EffectivePotions.ToImmutableArray(),
+                Backpack: BackpackState.FromItems(unit.EffectivePotions, catalog),
                 PotionUsesThisTurn: ImmutableDictionary<string, int>.Empty,
                 PendingCardPlay: null,
                 IsReady: false);
@@ -1264,7 +1264,7 @@ public static class BattleCpuPlanningCoordinator
             AppendCards(builder, participant.ExhaustPile);
             AppendCards(builder, participant.SummonHeld);
             AppendCards(builder, participant.PowerCards);
-            foreach (string potion in participant.Potions)
+            foreach (var potion in participant.Backpack.Items)
                 builder.Append("potion=").Append(potion).Append(',');
             foreach (string relic in participant.OwnedRelicIds)
                 builder.Append("relic=").Append(relic).Append(',');

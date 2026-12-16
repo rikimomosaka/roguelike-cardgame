@@ -1,6 +1,7 @@
 {
   "id": "frenzy_potion",
   "name": "猛攻ポーション",
+  "shape": "#/#",
   "rarity": 2,
   "effects": [
     {

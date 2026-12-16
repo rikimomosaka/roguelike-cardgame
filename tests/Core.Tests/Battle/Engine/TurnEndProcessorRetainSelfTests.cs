@@ -45,7 +45,7 @@ public class TurnEndProcessorRetainSelfTests
             PowerCards: ImmutableArray<BattleCardInstance>.Empty,
             ComboCount: 0, LastPlayedOrigCost: null, NextCardComboFreePass: false,
             OwnedRelicIds: ImmutableArray<string>.Empty,
-            Potions: ImmutableArray<string>.Empty,
+            Backpack: BackpackState.Empty,
             EncounterId: "enc_test");
 
     [Fact]

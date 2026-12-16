@@ -55,19 +55,16 @@ public static class MerchantActions
         var (inv, offer, idx) = RequireOffer(s, "potion", potionId);
         if (s.Gold < offer.Price)
             throw new InvalidOperationException($"Not enough gold ({s.Gold} < {offer.Price})");
-        if (!catalog.TryGetPotion(potionId, out _))
+        if (!catalog.TryGetPotion(potionId, out var definition))
             throw new ArgumentException($"unknown potion id \"{potionId}\"", nameof(potionId));
-        int slot = -1;
-        for (int i = 0; i < s.Potions.Length; i++) if (s.Potions[i] == "") { slot = i; break; }
-        if (slot < 0) throw new InvalidOperationException("All potion slots full");
         var soldOffer = offer with { Sold = true };
         var next = s with
         {
             Gold = s.Gold - offer.Price,
-            Potions = s.Potions.SetItem(slot, potionId),
+            Backpack = s.Backpack.Receive(definition, Receipt.Merchant),
             ActiveMerchant = inv with { Potions = inv.Potions.SetItem(idx, soldOffer) },
         };
-        return BestiaryTracker.NotePotionsAcquired(next, new[] { potionId });
+        return next;
     }
 
     public static RunState DiscardCard(RunState s, int deckIndex, DataCatalog? catalog = null)
@@ -105,6 +102,7 @@ public static class MerchantActions
     private static (MerchantInventory inv, MerchantOffer offer, int index) RequireOffer(
         RunState s, string kind, string id)
     {
+        BackpackActions.RequireSettled(s);
         var inv = RequireInventory(s);
         var list = kind switch
         {

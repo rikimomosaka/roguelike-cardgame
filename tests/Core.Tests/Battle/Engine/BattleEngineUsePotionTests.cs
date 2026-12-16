@@ -25,7 +25,7 @@ public class BattleEngineUsePotionTests
             potions: ImmutableArray.Create("p1", "", "")) with { Phase = BattlePhase.PlayerAttacking };
 
         Assert.Throws<InvalidOperationException>(() =>
-            BattleEngine.UsePotion(state, 0, null, null, MakeRng(), catalog));
+            BattleEngine.UsePotion(state, 1, null, null, MakeRng(), catalog));
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public class BattleEngineUsePotionTests
             potions: ImmutableArray.Create("", "", ""));
 
         Assert.Throws<InvalidOperationException>(() =>
-            BattleEngine.UsePotion(state, 0, null, null, MakeRng(), catalog));
+            BattleEngine.UsePotion(state, 1, null, null, MakeRng(), catalog));
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public class BattleEngineUsePotionTests
             potions: ImmutableArray.Create("missing", "", ""));
 
         Assert.Throws<InvalidOperationException>(() =>
-            BattleEngine.UsePotion(state, 0, null, null, MakeRng(), catalog));
+            BattleEngine.UsePotion(state, 1, null, null, MakeRng(), catalog));
     }
 
     [Fact]
@@ -72,10 +72,10 @@ public class BattleEngineUsePotionTests
             allies: ImmutableArray.Create(injuredHero),
             potions: ImmutableArray.Create("heal_p", "", ""));
 
-        var (after, events) = BattleEngine.UsePotion(state, 0, null, null, MakeRng(), catalog);
+        var (after, events) = BattleEngine.UsePotion(state, 1, null, null, MakeRng(), catalog);
 
         Assert.Equal(40, after.Allies[0].CurrentHp);
-        Assert.Equal("", after.Potions[0]);
+        Assert.Empty(after.Backpack.Items);
         Assert.Contains(events, e => e.Kind == BattleEventKind.UsePotion);
     }
 
@@ -88,7 +88,7 @@ public class BattleEngineUsePotionTests
         var state = BattleFixtures.MinimalState(
             potions: ImmutableArray.Create("atk_p", "", ""));
 
-        var (after, useEvents) = BattleEngine.UsePotion(state, 0, null, null, MakeRng(), catalog);
+        var (after, useEvents) = BattleEngine.UsePotion(state, 1, null, null, MakeRng(), catalog);
 
         Assert.Equal(3, after.Allies[0].AttackAll.Sum);
         var hit = Assert.Single(after.Allies[0].AttackAll.Hits);
@@ -122,7 +122,7 @@ public class BattleEngineUsePotionTests
         var state = BattleFixtures.MinimalState(
             potions: ImmutableArray.Create("p", "", "")) with { Energy = 2 };
 
-        var (after, _) = BattleEngine.UsePotion(state, 0, null, null, MakeRng(), catalog);
+        var (after, _) = BattleEngine.UsePotion(state, 1, null, null, MakeRng(), catalog);
 
         Assert.Equal(2, after.Energy);
     }
@@ -140,7 +140,7 @@ public class BattleEngineUsePotionTests
             NextCardComboFreePass = true,
         };
 
-        var (after, _) = BattleEngine.UsePotion(state, 0, null, null, MakeRng(), catalog);
+        var (after, _) = BattleEngine.UsePotion(state, 1, null, null, MakeRng(), catalog);
 
         Assert.Equal(5, after.ComboCount);
         Assert.Equal(2, after.LastPlayedOrigCost);
@@ -159,7 +159,7 @@ public class BattleEngineUsePotionTests
                 BattleFixtures.Goblin(slotIndex: 1)),
             potions: ImmutableArray.Create("p", "", ""));
 
-        var (after, _) = BattleEngine.UsePotion(state, 0, targetEnemyIndex: 1, null, MakeRng(), catalog);
+        var (after, _) = BattleEngine.UsePotion(state, 1, targetEnemyIndex: 1, null, MakeRng(), catalog);
 
         Assert.Equal(1, after.TargetEnemyIndex);
     }
@@ -173,13 +173,13 @@ public class BattleEngineUsePotionTests
         var state = BattleFixtures.MinimalState(
             potions: ImmutableArray.Create("p", "", "")) with { TargetEnemyIndex = 0 };
 
-        var (after, _) = BattleEngine.UsePotion(state, 0, null, null, MakeRng(), catalog);
+        var (after, _) = BattleEngine.UsePotion(state, 1, null, null, MakeRng(), catalog);
 
         Assert.Equal(0, after.TargetEnemyIndex);
     }
 
     [Fact]
-    public void UsePotion_event_fires_with_potion_id_and_slot_index()
+    public void UsePotion_event_fires_with_potion_id_and_item_id()
     {
         var potion = BattleFixtures.Potion("p",
             new CardEffect("heal", EffectScope.Self, null, 1));
@@ -211,12 +211,11 @@ public class BattleEngineUsePotionTests
             allies: ImmutableArray.Create(injuredHero),
             potions: ImmutableArray.Create("p1", "p2", ""));
 
-        var (after1, _) = BattleEngine.UsePotion(state, 0, null, null, MakeRng(), catalog);
-        var (after2, _) = BattleEngine.UsePotion(after1, 1, null, null, MakeRng(), catalog);
+        var (after1, _) = BattleEngine.UsePotion(state, 1, null, null, MakeRng(), catalog);
+        var (after2, _) = BattleEngine.UsePotion(after1, 2, null, null, MakeRng(), catalog);
 
         Assert.Equal(42, after2.Allies[0].CurrentHp);
-        Assert.Equal("", after2.Potions[0]);
-        Assert.Equal("", after2.Potions[1]);
+        Assert.Empty(after2.Backpack.Items);
     }
 
     [Fact]
@@ -229,12 +228,12 @@ public class BattleEngineUsePotionTests
             potions: ImmutableArray.Create("limited", "limited", ""));
 
         var (afterFirst, _) = BattleEngine.UsePotion(
-            state, 0, null, null, MakeRng(), catalog);
+            state, 1, null, null, MakeRng(), catalog);
 
         Assert.Equal(1, afterFirst.PotionUsesThisTurn["limited"]);
         Assert.Throws<InvalidOperationException>(() => BattleEngine.UsePotion(
-            afterFirst, 1, null, null, MakeRng(), catalog));
-        Assert.Equal("limited", afterFirst.Potions[1]);
+            afterFirst, 2, null, null, MakeRng(), catalog));
+        Assert.Equal("limited", afterFirst.Backpack.Items[0].DefinitionId);
     }
 
     [Fact]
@@ -256,7 +255,7 @@ public class BattleEngineUsePotionTests
             potions: ImmutableArray.Create("heal_owner"));
 
         var (after, events) = BattleEngine.UsePotion(
-            state, 0, null, null, MakeRng(), catalog);
+            state, 1, null, null, MakeRng(), catalog);
 
         Assert.Equal(20, after.Allies[0].CurrentHp);
         Assert.Equal(40, after.Allies[1].CurrentHp);

@@ -8,21 +8,15 @@ namespace RoguelikeCardGame.Core.Run;
 /// <summary>戦闘外で使用できるポーションをラン状態へ適用する。</summary>
 public static class RunPotionActions
 {
-    public static RunState UseOutsideBattle(RunState state, int slotIndex, DataCatalog catalog)
+    public static RunState UseOutsideBattle(RunState state, int itemId, DataCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(catalog);
 
-        if (state.Progress != RunProgress.InProgress)
-            throw new InvalidOperationException("進行中のランではありません。");
-        if (state.ActiveBattle is not null)
-            throw new InvalidOperationException("戦闘中は戦闘用のポーション操作を使用してください。");
-        if (slotIndex < 0 || slotIndex >= state.Potions.Length)
-            throw new ArgumentOutOfRangeException(nameof(slotIndex));
-
-        var potionId = state.Potions[slotIndex];
-        if (string.IsNullOrEmpty(potionId))
-            throw new InvalidOperationException($"ポーションスロット {slotIndex} は空です。");
+        BackpackActions.RequireAccess(state);
+        var item = state.Backpack.Get(itemId);
+        if (item.Card != null) throw new InvalidOperationException("カードは戦闘中に使用してください。");
+        var potionId = item.DefinitionId;
         if (!catalog.TryGetPotion(potionId, out var definition))
             throw new InvalidOperationException($"ポーション '{potionId}' が見つかりません。");
 
@@ -30,13 +24,13 @@ public static class RunPotionActions
         if (effects.Length == 0)
             throw new InvalidOperationException($"ポーション '{potionId}' は戦闘外では使用できません。");
 
-        var updated = state;
+        var updated = Bestiary.BestiaryTracker.NotePotionsAcquired(state, [potionId]);
         foreach (var effect in effects)
             updated = ApplyOutsideBattleEffect(updated, effect, potionId);
 
         return updated with
         {
-            Potions = updated.Potions.SetItem(slotIndex, ""),
+            Backpack = updated.Backpack.Remove(itemId),
             SavedAtUtc = DateTimeOffset.UtcNow,
         };
     }

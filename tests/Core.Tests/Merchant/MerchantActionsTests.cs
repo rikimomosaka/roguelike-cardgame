@@ -153,26 +153,22 @@ public class MerchantActionsTests
     }
 
     [Fact]
-    public void BuyPotion_AddsToFirstEmptySlot()
+    public void BuyPotion_StagesOutside()
     {
         var s0 = BaseWithInventory(500);
         var s1 = MerchantActions.BuyPotion(s0, "health_potion", Catalog);
         Assert.Equal(450, s1.Gold);
-        Assert.Equal("health_potion", s1.Potions[0]);
+        Assert.Equal("health_potion", s1.Backpack.Items[0].DefinitionId);
     }
 
     [Fact]
-    public void BuyPotion_AllSlotsFull_Throws()
+    public void BuyPotion_WhenFull_PaysImmediatelyWithoutRefund()
     {
-        var s0 = BaseWithInventory(500);
-        var full = s0 with
-        {
-            Potions = s0.Potions.SetItem(0, "swift_potion")
-                                 .SetItem(1, "swift_potion")
-                                 .SetItem(2, "swift_potion"),
-        };
-        Assert.Throws<InvalidOperationException>(() =>
-            MerchantActions.BuyPotion(full, "health_potion", Catalog));
+        var full = BaseWithInventory(500) with { Backpack = BackpackState.FromItems(["a","b","c"]) };
+        var paid = MerchantActions.BuyPotion(full, "health_potion", Catalog);
+        Assert.True(paid.ActiveMerchant!.Potions[0].Sold);
+        Assert.True(paid.Gold < full.Gold);
+        Assert.Equal(paid.Gold, BackpackActions.Close(paid, [4], null).Gold);
     }
 
     [Fact]

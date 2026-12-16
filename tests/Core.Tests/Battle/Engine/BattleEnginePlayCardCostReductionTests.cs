@@ -34,7 +34,7 @@ public class BattleEnginePlayCardCostReductionTests
             LastPlayedOrigCost: lastOrigCost,
             NextCardComboFreePass: freePass,
             OwnedRelicIds: ImmutableArray<string>.Empty,
-            Potions: ImmutableArray<string>.Empty,
+            Backpack: BackpackState.Empty,
             EncounterId: "enc_test");
 
     private static CardDefinition CardWithCost(string id, int cost) =>
