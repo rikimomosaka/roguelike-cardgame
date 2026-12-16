@@ -45,7 +45,10 @@ test('account creation unlocks the first route after choosing an act-start relic
       return {
         animationName: computed.animationName,
         borderColor: computed.borderColor,
-        markerAboveNode: markerRect.bottom < nodeRect.top,
+        markerRight: markerRect.right,
+        nodeLeft: nodeRect.left,
+        markerCenterY: markerRect.top + markerRect.height / 2,
+        nodeCenterY: nodeRect.top + nodeRect.height / 2,
       }
     }),
     nextNode.evaluate((element) => {
@@ -59,7 +62,9 @@ test('account creation unlocks the first route after choosing an act-start relic
   ])
 
   expect(currentVisual.animationName).toContain('map-current-arrive')
-  expect(currentVisual.markerAboveNode).toBe(true)
+  // 金縁のマップでは、縦に連なる次のマスと重ならないよう現在地の左にタグを置く。
+  expect(currentVisual.markerRight).toBeLessThan(currentVisual.nodeLeft)
+  expect(currentVisual.markerCenterY).toBeCloseTo(currentVisual.nodeCenterY, 0)
   expect(nextVisual.animationName).toContain('map-next-pulse')
   expect(nextVisual.hasCurrentMarker).toBe(false)
   expect(currentVisual.borderColor).not.toBe(nextVisual.borderColor)

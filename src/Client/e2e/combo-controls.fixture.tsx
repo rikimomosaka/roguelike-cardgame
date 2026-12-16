@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { TooltipHost } from '../src/components/Tooltip'
 import { BattleComboControls } from '../src/screens/BattleScreen'
+import { RecordButtons } from '../src/screens/battleScreen/FinisherRecordModal'
 
 type ComboControlsFixtureOptions = {
   /** 現在コンボ（既定 4。最大コンボは 6 か、それより多ければ同じ数）。 */
@@ -32,6 +33,7 @@ export async function mountComboControlsFixture(options: ComboControlsFixtureOpt
     <TooltipHost>
       <div
         className="battle__stage"
+        data-battle-layout="fan"
         data-combo-layout-stage="true"
         style={{ flex: 'none', width: 1200, height: 675 }}
       >
@@ -45,7 +47,9 @@ export async function mountComboControlsFixture(options: ComboControlsFixtureOpt
           ultimateDisabled={options.ultimateDisabled ?? true}
           onUseTactical={() => {}}
           onUseUltimate={() => {}}
-          finisherRecord={options.withFinisherRecord ? {
+        />
+        <RecordButtons
+          record={options.withFinisherRecord ? {
             afterimageStacks: 1,
             cards: [{
               playSequence: 1,
@@ -65,11 +69,11 @@ export async function mountComboControlsFixture(options: ComboControlsFixtureOpt
             }],
             plannedAfterimageIntent: null,
             isPlannedAfterimageIntentAvailable: false,
-            // 終撃が保存した記録の時だけ、プレイ履歴ボタンに「残光 N」が付く。
+            // 終撃が保存した記録の枚数が LOG に付く。
             savedByFinisher: true,
           } : null}
-          playHistoryCount={options.withFinisherRecord ? 1 : 0}
-          onOpenFinisherRecord={() => {}}
+          afterimage={options.withFinisherRecord ? 1 : 0}
+          onOpen={() => {}}
         />
         <div className="hand-wrap" data-layout-obstacle="hand" />
         <button type="button" className="end-turn" data-layout-obstacle="end-turn">

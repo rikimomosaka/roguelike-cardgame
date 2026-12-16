@@ -72,8 +72,9 @@ test('Cain starts a battle with the zero-combo cost reduction, and it ends after
   expect(costed.flatMap(card => card.costChanges ?? []).find(change => change.kind === 'trait')?.sourceName).toBe('断絶の鎌')
 
   // カインの戦闘の絵が出ている。
-  const heroSprite = page.locator('.battle__side--player .battle__slot[data-occupied="1"] .sprite-sheet__image').first()
-  await expect(heroSprite).toHaveAttribute('src', /actors\/heroes\/striker_cain\//)
+  const heroSprite = page.locator('.battle__side--player .battle__slot[data-occupied="1"] .sprite-sheet__viewport > img')
+  await expect(heroSprite).toBeVisible()
+  await expect(heroSprite).toHaveAttribute('src', '/assets/actors/heroes/striker_cain/battle.png')
   await page.screenshot({ path: 'test-results/cain-battle.png' })
 
   // 戦技の説明: 「断絶」は文章ではなく、カードの絵柄で横に出る。

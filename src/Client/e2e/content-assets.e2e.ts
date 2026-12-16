@@ -110,7 +110,7 @@ test('added content is catalogued and every pixel-art PNG decodes at its spec si
   }
 })
 
-test('all playable-character motion sheets use 128x128 frames that are genuinely animated', async ({ page }) => {
+test('all playable-character motions use correctly sized, genuinely animated frames', async ({ page }) => {
   await page.goto('/')
   const heroIds = [
     'default', 'striker_shion', 'striker_cain', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa',
@@ -124,54 +124,69 @@ test('all playable-character motion sheets use 128x128 frames that are genuinely
   ]
 
   const results = await page.evaluate(async ({ heroIds, motions }) => {
-    const SIZE = 128
+    const load = (path: string) => import(path)
+    const { heroMotions } = await load('/src/presentation/assets.ts') as typeof import('../src/presentation/assets')
     return await Promise.all(heroIds.flatMap(heroId => motions.map(async motion => {
-      const source = `/assets/actors/heroes/${heroId}/${motion.name}.png`
+      const info = heroMotions(heroId)?.[motion.name]
+      if (!info) throw new Error(`Missing motion: ${heroId} ${motion.name}`)
+      const { atlas } = info
+      const source = `/assets/actors/heroes/${heroId}/${atlas ? 'battle' : motion.name}.png`
       const image = new Image()
       image.src = source
       await image.decode()
+      const size = atlas?.size ?? 128
+      const columns = atlas?.columns ?? info.frames
+      // 共有シートは動作ごとの再生順で読む。ほかの動作の絵を数えてしまわないようにする。
+      const cells = atlas?.indices ?? Array.from({ length: info.frames }, (_, index) => index)
       const canvas = document.createElement('canvas')
-      canvas.width = image.naturalWidth
-      canvas.height = image.naturalHeight
+      canvas.width = canvas.height = size
       const context = canvas.getContext('2d', { willReadFrequently: true })
       if (!context) throw new Error('2D canvas context is unavailable')
-      context.drawImage(image, 0, 0)
-      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
       const hashes = new Set<number>()
       const footRows: number[] = []
-      const frameCount = Math.floor(canvas.width / SIZE)
-      for (let frame = 0; frame < frameCount; frame++) {
+      for (const cell of cells) {
+        const left = (cell % columns) * size
+        const top = Math.floor(cell / columns) * size
+        if (!Number.isInteger(cell) || cell < 0 || top + size > image.naturalHeight || left + size > image.naturalWidth) {
+          throw new Error(`${source} ${motion.name}: invalid cell ${cell}`)
+        }
+        context.clearRect(0, 0, size, size)
+        context.drawImage(image, left, top, size, size, 0, 0, size, size)
+        const pixels = context.getImageData(0, 0, size, size).data
         let hash = 2166136261
         let maxY = -1
-        for (let y = 0; y < SIZE; y++) {
-          for (let x = 0; x < SIZE; x++) {
-            const offset = (y * canvas.width + frame * SIZE + x) * 4
-            for (let channel = 0; channel < 4; channel++) hash = Math.imul(hash ^ pixels[offset + channel], 16777619)
-            if (pixels[offset + 3] > 0) maxY = Math.max(maxY, y)
-          }
+        for (let i = 0; i < pixels.length; i++) {
+          hash = Math.imul(hash ^ pixels[i], 16777619)
+          if (i % 4 === 3 && pixels[i] > 0) maxY = Math.floor(i / (size * 4))
         }
         hashes.add(hash >>> 0)
         footRows.push(maxY)
       }
       return {
-        source,
-        width: canvas.width,
-        height: canvas.height,
-        minimumDistinct: motion.minimumDistinct,
-        distinctFrames: hashes.size,
-        footRows,
+        heroId, source, motion: motion.name, size, columns, frameCount: info.frames, footRows,
+        width: image.naturalWidth, height: image.naturalHeight,
+        minimumDistinct: motion.minimumDistinct, distinctFrames: hashes.size,
       }
     })))
   }, { heroIds, motions })
 
   expect(results).toHaveLength(heroIds.length * motions.length)
   for (const result of results) {
-    expect(result.height, result.source).toBe(128)
-    expect(result.width % 128, result.source).toBe(0)
-    expect(result.distinctFrames, result.source).toBeGreaterThanOrEqual(result.minimumDistinct)
-    // 足元は地面の線（123 行目）付近にそろう。
-    expect(result.footRows[0], result.source).toBeGreaterThanOrEqual(118)
-    expect(result.footRows[0], result.source).toBeLessThanOrEqual(124)
+    const label = `${result.source} ${result.motion}`
+    const shared = ['default', 'striker_shion', 'striker_cain', 'tutorial_tsukasa'].includes(result.heroId)
+    const size = result.heroId === 'tutorial_tsukasa' ? 256 : 128
+    expect(result.size, label).toBe(size)
+    expect(result.width, label).toBe((shared ? 8 : result.frameCount) * size)
+    expect(result.columns, label).toBe(shared ? 8 : result.frameCount)
+    if (shared) expect(result.height % size, label).toBe(0)
+    else expect(result.height, label).toBe(size)
+    expect(result.footRows, label).toHaveLength(result.frameCount)
+    expect(Math.min(...result.footRows), label).toBeGreaterThanOrEqual(0)
+    expect(result.distinctFrames, label).toBeGreaterThanOrEqual(result.minimumDistinct)
+    // つかさの 256px のセルも共通の論理座標（足元 123 行目）で確認する。
+    const foot = Math.floor(result.footRows[0] * 128 / size)
+    expect(foot, label).toBeGreaterThanOrEqual(118)
+    expect(foot, label).toBeLessThanOrEqual(124)
   }
 })
 
@@ -233,17 +248,19 @@ test('affiliation artwork backing covers every distinct type aperture', async ({
         }
       }
 
-      let opaqueEdgePixels = 0
+      // gen-affiliation-frames.mjs の 5 系統は外周を線で囲み、その内側を地金用に抜く。
+      // 従来の Curse だけは画像の外周が透明。
+      const edgeAlpha = new Set<number>()
       for (let x = 0; x < frame.width; x++) {
-        if (frame.alpha[x] > 0) opaqueEdgePixels++
-        if (frame.alpha[(frame.height - 1) * frame.width + x] > 0) opaqueEdgePixels++
+        edgeAlpha.add(frame.alpha[x])
+        edgeAlpha.add(frame.alpha[(frame.height - 1) * frame.width + x])
       }
       for (let y = 1; y < frame.height - 1; y++) {
-        if (frame.alpha[y * frame.width] > 0) opaqueEdgePixels++
-        if (frame.alpha[y * frame.width + frame.width - 1] > 0) opaqueEdgePixels++
+        edgeAlpha.add(frame.alpha[y * frame.width])
+        edgeAlpha.add(frame.alpha[(y + 1) * frame.width - 1])
       }
-
-      return { id, nonOpaqueAperturePixels, opaqueEdgePixels }
+      const rim = Array.from(frame.alpha.slice(40 * frame.width, 40 * frame.width + 4))
+      return { id, nonOpaqueAperturePixels, edgeAlpha: [...edgeAlpha], rim }
     }))
 
     return { affiliations, pairDifferences }
@@ -257,6 +274,8 @@ test('affiliation artwork backing covers every distinct type aperture', async ({
   }
   for (const affiliation of result.affiliations) {
     expect(affiliation.nonOpaqueAperturePixels, affiliation.id).toBe(0)
-    expect(affiliation.opaqueEdgePixels, affiliation.id).toBe(0)
+    const curse = affiliation.id === 'curse'
+    expect(affiliation.edgeAlpha, affiliation.id).toEqual(curse ? [0] : [255])
+    if (!curse) expect(affiliation.rim, affiliation.id).toEqual([255, 0, 0, 255])
   }
 })

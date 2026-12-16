@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import type { BattleParticipantDto, BattleStateDto, CombatActorDto, IntentDto } from '../src/api/types'
 import { TooltipHost } from '../src/components/Tooltip'
+import { PresentationProvider } from '../src/presentation'
 import { BattleScreen } from '../src/screens/BattleScreen'
 import { before, primary, snapshot } from './participant-replay.fixture'
 
@@ -70,14 +71,16 @@ export async function mountAllyFormationFixture() {
   Object.assign(host.style, { position: 'fixed', inset: '0', zIndex: '1' })
   document.body.append(host)
   createRoot(host).render(
-    <TooltipHost>
-      <BattleScreen
-        accountId="formation-e2e"
-        snapshot={snapshot}
-        onBattleResolved={() => {}}
-        onTogglePeek={() => {}}
-      />
-    </TooltipHost>,
+    <PresentationProvider>
+      <TooltipHost>
+        <BattleScreen
+          accountId="formation-e2e"
+          snapshot={snapshot}
+          onBattleResolved={() => {}}
+          onTogglePeek={() => {}}
+        />
+      </TooltipHost>
+    </PresentationProvider>,
   )
   await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
   document.documentElement.dataset.allyFormationReady = 'true'

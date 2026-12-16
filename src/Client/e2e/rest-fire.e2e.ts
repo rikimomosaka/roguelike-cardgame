@@ -85,7 +85,6 @@ async function inspectPng(image: Locator) {
 test('rest fire layers a six-frame flame sprite in front of static logs', async ({ page }) => {
   await mountFixture(page)
   const fire = page.locator('.rs-fire')
-  const stage = page.locator('.rs-stage')
   const flameViewport = fire.locator('.rs-fire__flame-viewport')
   const flame = fire.locator('.rs-fire__flame')
   const logs = fire.locator('.rs-fire__logs')
@@ -103,13 +102,24 @@ test('rest fire layers a six-frame flame sprite in front of static logs', async 
   )
   expect(titleIsNotClipped).toBe(true)
 
-  const fireRect = await fire.boundingBox()
-  const stageRect = await stage.boundingBox()
+  // ポップアップの入場中にも、薪・炎と親要素を同じ描画フレームで比較する。
+  const { fireRect, stageRect, viewportRect, logsRect } = await fire.evaluate(element => {
+    const rect = (el: Element) => {
+      const { x, y, width, height } = el.getBoundingClientRect()
+      return { x, y, width, height }
+    }
+    return {
+      fireRect: rect(element),
+      stageRect: rect(element.closest('.rs-stage')!),
+      viewportRect: rect(element.querySelector('.rs-fire__flame-viewport')!),
+      logsRect: rect(element.querySelector('.rs-fire__logs')!),
+    }
+  })
   expect(page.viewportSize()).toEqual({ width: 1280, height: 720 })
-  expect(fireRect?.width).toBeCloseTo(192, 2)
-  expect(fireRect?.height).toBeCloseTo(192, 2)
-  expect(fireRect!.x + fireRect!.width / 2).toBeCloseTo(
-    stageRect!.x + stageRect!.width / 2,
+  expect(fireRect.width).toBeCloseTo(192, 2)
+  expect(fireRect.height).toBeCloseTo(192, 2)
+  expect(fireRect.x + fireRect.width / 2).toBeCloseTo(
+    stageRect.x + stageRect.width / 2,
     1,
   )
 
@@ -161,19 +171,17 @@ test('rest fire layers a six-frame flame sprite in front of static logs', async 
   expect(layers.logsFirst).toBe(true)
   expect(layers.flameSecond).toBe(true)
 
-  const viewportRect = await flameViewport.boundingBox()
-  const logsRect = await logs.boundingBox()
-  expect(viewportRect?.width).toBeCloseTo(192, 2)
-  expect(viewportRect?.height).toBeCloseTo(192, 2)
-  expect(viewportRect!.y - fireRect!.y).toBeCloseTo(-12, 2)
-  expect(logsRect!.y - fireRect!.y).toBeCloseTo(18, 2)
-  expect(logsRect!.y - viewportRect!.y).toBeCloseTo(30, 2)
-  expect(viewportRect!.x + viewportRect!.width / 2).toBeCloseTo(
-    fireRect!.x + fireRect!.width / 2,
+  expect(viewportRect.width).toBeCloseTo(192, 2)
+  expect(viewportRect.height).toBeCloseTo(192, 2)
+  expect(viewportRect.y - fireRect.y).toBeCloseTo(-12, 2)
+  expect(logsRect.y - fireRect.y).toBeCloseTo(18, 2)
+  expect(logsRect.y - viewportRect.y).toBeCloseTo(30, 2)
+  expect(viewportRect.x + viewportRect.width / 2).toBeCloseTo(
+    fireRect.x + fireRect.width / 2,
     1,
   )
-  expect(logsRect!.x + logsRect!.width / 2).toBeCloseTo(
-    fireRect!.x + fireRect!.width / 2,
+  expect(logsRect.x + logsRect.width / 2).toBeCloseTo(
+    fireRect.x + fireRect.width / 2,
     1,
   )
 

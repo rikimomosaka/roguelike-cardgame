@@ -351,9 +351,9 @@ test('two accounts: lobby, relics, a destination vote, a battle with one hero ea
   await expect.poll(() => playedCards(guest.page), { timeout: 30_000 }).toEqual(hostSaw)
   await expect(guest.page.locator('.room-members .room-member.is-cpu')).toHaveCount(0, { timeout: 15_000 })
   await expect(host.page.locator('.battle-state-ribbon__turn')).toHaveText('TURN 1')
-  // READY は自分で外せる（字は「解除」だけ）。外すと、そのまま自分で続けられる。
+  // READY は自分で外せる（表示は「UNDO」）。外すと、そのまま自分で続けられる。
   const hostUnready = host.page.getByRole('button', { name: 'READY 解除', exact: true })
-  await expect(hostUnready).toHaveText('解除')
+  await expect(hostUnready).toHaveText('UNDO')
   // READY でほかの人を待っている間は、そのことが出る（操作できない間は「待機中」）。操作できるゲストには出ない。
   await expect(host.page.locator('.battle-wait')).toContainText('待機中')
   await expect(host.page.locator('.battle-wait')).toContainText('ほかのプレイヤーを待っています')
@@ -493,9 +493,11 @@ test('a guest who drops is played by the CPU and can come back', async ({ browse
   await expect(backStrip.locator('.room-member.is-self')).toBeVisible()
   await back.page.screenshot({ path: 'test-results/room-guest-back.png' })
 
-  // 戻った人の操作は次のターンから（見張りが気付くと、一覧に「次から手動」が出る）。
+  // 戻った人の操作は次のターンから（見張りが気付くと、一覧に「NEXT · MANUAL」が出る）。
   // ホストが READY にするとターンが進み、ゲストが自分で READY を押せる。
-  await expect(host.page.locator('.room-members').getByText('次から手動')).toBeVisible({ timeout: 20_000 })
+  const returningGuest = hostBar.locator('.room-member.is-cpu .room-member__tag--pending')
+  await expect(returningGuest).toBeVisible({ timeout: 20_000 })
+  await expect(returningGuest).toHaveText('NEXT · MANUAL')
   await hostReady.click()
   await expect(back.page.locator('.battle-state-ribbon__turn')).toHaveText('TURN 2', { timeout: 30_000 })
   const backReady = back.page.getByRole('button', { name: 'READY', exact: true })

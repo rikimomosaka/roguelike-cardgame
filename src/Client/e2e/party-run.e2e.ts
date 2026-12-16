@@ -91,10 +91,10 @@ test('a two-character run: both pick relics, fight with per-character control, a
   await expect(turn).toHaveText('TURN 1')
   // READY になったので、操作はホストへ替わる。
   await expect(hostChip).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 })
-  // ゲストへ戻ると、READY を自分で外せる（字は「解除」だけ）。外すと、そのまま自分で続けられる。
+  // ゲストへ戻ると、READY を自分で外せる（表示は「UNDO」）。外すと、そのまま自分で続けられる。
   await guestChip.click()
   const unready = page.getByRole('button', { name: 'READY 解除', exact: true })
-  await expect(unready).toHaveText('解除')
+  await expect(unready).toHaveText('UNDO')
   await page.screenshot({ path: 'test-results/party-battle-guest-auto.png' })
   await unready.click()
   await expect(ready).toBeEnabled({ timeout: 15_000 })

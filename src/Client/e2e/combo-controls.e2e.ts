@@ -37,8 +37,8 @@ function overlaps(
     && a.y + a.height > b.y
 }
 
-// 並び（2026-12-09〜）: 上の段に戦技・奥義が左右に並び、その下にコンボ表示・ゲージ・プレイ履歴が同じ幅（戦技 + 奥義の幅）で縦に並ぶ。
-test('combo on top, skills side by side below it, then the gauge, and controls avoid hand and turn end', async ({ page }) => {
+// コンボ、ゲージ、戦技・奥義の順に並び、プレイ履歴は左下に独立する。
+test('combo above the gauge, skills side by side below it, and controls avoid hand and turn end', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
   await mountFixture(page)
   const artifactDirectory = path.resolve(process.cwd(), '..', '..', '.artifacts', 'visual-qa')
@@ -55,11 +55,11 @@ test('combo on top, skills side by side below it, then the gauge, and controls a
   const [controlsBox, tacticalBox, comboBox, gaugeBox, ultimateBox, handBox, endTurnBox] =
     await Promise.all([controls, tactical, combo, gauge, ultimate, hand, endTurn].map(box))
 
-  // 上から コンボ表示 → 戦技（左）・奥義（右） → ゲージ。戦技と奥義は同じ高さで横に並ぶ。
+  // 上から コンボ表示 → ゲージ → 戦技（左）・奥義（右）。戦技と奥義は同じ高さで横に並ぶ。
   expect(tacticalBox.x + tacticalBox.width).toBeLessThanOrEqual(ultimateBox.x)
   expect(tacticalBox.y).toBeCloseTo(ultimateBox.y, 1)
-  expect(comboBox.y + comboBox.height).toBeLessThanOrEqual(tacticalBox.y)
-  expect(tacticalBox.y + tacticalBox.height).toBeLessThanOrEqual(gaugeBox.y)
+  expect(comboBox.y + comboBox.height).toBeLessThanOrEqual(gaugeBox.y)
+  expect(gaugeBox.y + gaugeBox.height).toBeLessThanOrEqual(tacticalBox.y)
   // 「戦技」「奥義」の字は大きく、ボタンの中央にある。消費は数だけのバッジ。
   const skillName = await tactical.locator('.combo-skill-button__name').evaluate(element => {
     const rect = element.getBoundingClientRect()
@@ -78,22 +78,26 @@ test('combo on top, skills side by side below it, then the gauge, and controls a
   expect(Math.abs(comboBox.width - skillsWidth)).toBeLessThanOrEqual(2)
   expect(Math.abs(gaugeBox.width - skillsWidth)).toBeLessThanOrEqual(2)
   expect(comboBox.x).toBeCloseTo(tacticalBox.x, 0)
-  expect(gaugeBox.y).toBeGreaterThanOrEqual(comboBox.y + comboBox.height)
   expect(gaugeBox.x + gaugeBox.width / 2).toBeCloseTo(comboBox.x + comboBox.width / 2, 3)
-  void handBox
+  expect(overlaps(controlsBox, handBox)).toBe(false)
   expect(overlaps(controlsBox, endTurnBox)).toBe(false)
 
-  const [currentComboBox, maxComboBox] = await Promise.all([
+  const [currentComboBox, maxComboBox, nextBox] = await Promise.all([
     box(combo.locator('.battle__combo-current')),
     box(combo.locator('.battle__combo-max')),
+    box(combo.locator('.battle__combo-next')),
   ])
-  // MAX is independently right-aligned: it must never shift the large current
-  // count away from the physical center of the fixed combo box.
-  // （数は斜めの字なので、囲む箱の中心は 1px ほどずれる。）
+  // 中央の数の下に、最大値と次のコストを左右に分けて並べる。
+  await expect(combo.locator('.battle__combo-max')).toHaveText('MAX 6')
+  await expect(combo.locator('.battle__combo-next b')).toHaveText('3')
   expect(Math.abs(currentComboBox.x + currentComboBox.width / 2 - (comboBox.x + comboBox.width / 2)))
     .toBeLessThanOrEqual(2)
-  expect(maxComboBox.x).toBeGreaterThan(currentComboBox.x + currentComboBox.width)
-  expect(maxComboBox.x + maxComboBox.width).toBeLessThan(comboBox.x + comboBox.width)
+  expect(maxComboBox.x).toBeGreaterThanOrEqual(comboBox.x)
+  expect(maxComboBox.x + maxComboBox.width).toBeLessThan(nextBox.x)
+  expect(nextBox.x + nextBox.width).toBeLessThanOrEqual(comboBox.x + comboBox.width)
+  expect(maxComboBox.y).toBeCloseTo(nextBox.y, 1)
+  expect(maxComboBox.y).toBeGreaterThan(currentComboBox.y + currentComboBox.height / 2)
+  expect(maxComboBox.y + maxComboBox.height).toBeLessThanOrEqual(gaugeBox.y)
 
   const comboLabelStyle = await combo.locator('.battle__combo-k').evaluate(element => {
     const style = getComputedStyle(element)
@@ -169,15 +173,15 @@ test('combo on top, skills side by side below it, then the gauge, and controls a
   })
 })
 
-test('play history button sits below the gauge and marks a saved afterimage without moving tactical, combo, or ultimate controls', async ({ page }) => {
+test('LOG shows the saved action count without moving combo or skill controls', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
   await mountFixture(page)
 
-  // プレイ履歴ボタンは、どのクラスでもゲージの下に常に出る。
   const controls = page.locator('.battle__combo-controls')
-  const emptyHistory = controls.getByRole('button', { name: 'このターンのプレイ履歴を表示（0枚）' })
+  const emptyHistory = page.getByRole('button', { name: 'LOG', exact: true })
   await expect(emptyHistory).toBeVisible()
-  await expect(emptyHistory).not.toHaveClass(/is-afterimage-saved/)
+  await expect(emptyHistory).toHaveText('LOG')
+  const emptyBox = await box(emptyHistory)
   const selectors = [
     '[data-combo-skill="tactical"]',
     '.battle__combo',
@@ -194,19 +198,16 @@ test('play history button sits below the gauge and marks a saved afterimage with
     expect(geometry.y).toBeCloseTo(before[index].y, 3)
   })
 
-  // 終撃で残光が保存されている間は、同じボタンが「残光 N」付きの強調表示になる。
-  const record = afterControls.getByRole('button', {
-    name: 'このターンのプレイ履歴を表示（1枚、残光保存1枚）',
-  })
-  await expect(record).toHaveClass(/is-afterimage-saved/)
-  await expect(record.locator('.finisher-record-button__saved')).toHaveText('残光 1')
-  const [recordBox, gaugeBox] = await Promise.all([
-    box(record),
-    box(afterControls.locator('.combo-gauge')),
-  ])
-  expect(recordBox.y).toBeGreaterThanOrEqual(gaugeBox.y + gaugeBox.height)
-  // プレイ履歴も、ゲージと同じ幅。
-  expect(Math.abs(recordBox.width - gaugeBox.width)).toBeLessThanOrEqual(2)
+  // 現在は画面左下の独立したボタン。記録が増えても位置・大きさを変えない。
+  const record = page.getByRole('button', { name: 'LOG（保存されたアクション1枚）' })
+  await expect(record).toHaveAttribute('aria-haspopup', 'dialog')
+  await expect(record.locator('b')).toHaveText('1')
+  const recordBox = await box(record)
+  expect(recordBox).toEqual(emptyBox)
+  const controlsBox = await box(afterControls)
+  expect(recordBox.x + recordBox.width).toBeLessThan(controlsBox.x)
+  expect(recordBox.y).toBeGreaterThan(controlsBox.y + controlsBox.height)
+  expect(overlaps(recordBox, await box(page.locator('[data-layout-obstacle="hand"]')))).toBe(false)
 })
 
 // コンボ表示は枠が無く、コンボが 1 つ増えるごとに派手になる（5 以上が最高の演出）。
