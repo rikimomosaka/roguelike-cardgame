@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>歌言つかさ ｜ ピック画面の右手を選ぶ</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #170e10; color: #fff0db; font: 16px/1.6 "Yu Gothic",Meiryo,sans-serif }
+  main { width: min(1240px,94%); margin: 28px auto 60px }
+  h1, p, fieldset, figure { margin: 0 }
+  h1 { font-size: clamp(23px,3.4vw,35px); letter-spacing: .04em }
+  p { color: #dec4ae; font-size: 14px }
+  header { padding-bottom: 20px; border-bottom: 1px solid #68432d }
+  header small { color: #f6bf7e; letter-spacing: .13em; font-weight: bold }
+  fieldset { padding: 0; border: none; min-width: 0 }
+  legend { padding: 18px 0 10px; font-weight: bold }
+  .choices { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px }
+  label { background: #29191a; display: block; border: 2px solid #714631; cursor: pointer; border-radius: 8px; overflow: hidden }
+  label:hover { border-color: #d29566 }
+  label:has(:checked) { border-color: #ffd284; background: #493023 }
+  label:focus-within { outline: 2px solid white; outline-offset: 3px }
+  input { accent-color: #da8635; margin: 0; width: 16px; height: 16px }
+  .crop { overflow: hidden; display: block; aspect-ratio: 1.45; position: relative; background: radial-gradient(ellipse at 35% 40%,#643324,#180e10) }
+  .crop img { position: absolute; width: 167%; right: 0; top: -55% }
+  b { color: #ffd284; font-family: ui-monospace,monospace; font-size: 18px }
+  .name { display: flex; gap: 9px; align-items: center; padding: 10px 12px; font-size: 15px; font-weight: bold }
+  .toolbar { margin: 20px 0 12px; display: flex; align-items: center; flex-wrap: wrap; gap: 12px }
+  output { font-weight: bold; margin-right: auto; color: #ffdc95 }
+  a { color: #ffdfac; text-underline-offset: 4px; font-size: 14px }
+  button { cursor: pointer; font: inherit; font-size: 14px; padding: 7px 14px; color: #ffe0b1; border: 1px solid #ab714a; border-radius: 4px; background: #39251f }
+  button:hover,button[aria-pressed=true] { background: #ffdb95; color: #321912 }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid #8b5d3d }
+  figcaption { margin: 7px 0 16px; color: #e4c9b2; font-size: 14px }
+  @media (max-width:900px) {
+    .choices { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px }
+    .name { gap: 5px; font-size: 13px; padding: 8px 5px }
+    b { font-size: 15px }
+    .toolbar { gap: 9px }
+    output { flex-basis: 100% }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <small>キャラクター選択　／　歌言つかさ</small>
+    <h1>振り向きピースの右手</h1>
+    <p>手の向きと顔からの距離を見比べてください。候補を選ぶと下の実画面が切り替わります。</p>
+  </header>
+  <fieldset>
+    <legend>候補を選ぶ</legend>
+    <div class="choices">
+      <label><span class="crop"><img src="pick-H1.png" alt=""></span><span class="name"><input type="radio" name="hand" value="H1" checked><b>H1</b>手のひら・縦</span></label>
+      <label><span class="crop"><img src="pick-H2.png" alt=""></span><span class="name"><input type="radio" name="hand" value="H2"><b>H2</b>手のひら・頬の横</span></label>
+      <label><span class="crop"><img src="pick-H3.png" alt=""></span><span class="name"><input type="radio" name="hand" value="H3"><b>H3</b>手の甲・頬の横</span></label>
+      <label><span class="crop"><img src="pick-H4.png" alt=""></span><span class="name"><input type="radio" name="hand" value="H4"><b>H4</b>手の甲・高め</span></label>
+    </div>
+  </fieldset>
+  <div class="toolbar">
+    <output id="selected"></output>
+    <a id="png" href="pick-H1.png">透過PNG</a>
+    <a id="webp" href="pick-H1.webp">配信用WebP</a>
+    <button type="button" aria-pressed="false">現行と比較</button>
+  </div>
+  <figure>
+    <a id="full" href="screen-H1.png" target="_blank" rel="noopener"><img id="screen" src="screen-H1.png" width="1920" height="1080" alt="H1 のピック画面"></a>
+    <figcaption>実画面を押すと原寸で開けます。左上のキャラクター枠と左下の選択済み欄に同じ絵が入ります。</figcaption>
+  </figure>
+  <p>採用したい案の番号をお知らせください。選択はこのページ内でのみ有効です。ゲームの画像は変更されません。</p>
+</main>
+<script>
+  const choice = document.querySelector('fieldset')
+  const compare = document.querySelector('button')
+  const screenImage = document.getElementById('screen')
+  function show(original) {
+    const id = choice.querySelector(':checked').value
+    const title = original ? '現行の中央案' : id
+    const path = original ? 'screen-current.png' : 'screen-' + id + '.png'
+    document.getElementById('selected').textContent = '選択中　' + id + '　／　表示中　' + title
+    document.getElementById('png').href = 'pick-' + id + '.png'
+    document.getElementById('webp').href = 'pick-' + id + '.webp'
+    document.getElementById('full').href = path
+    screenImage.src = path
+    screenImage.alt = title + ' のピック画面'
+    compare.setAttribute('aria-pressed',String(original))
+    compare.textContent = original ? id + ' に戻す' : '現行と比較'
+  }
+  choice.addEventListener('change', () => show(false))
+  compare.addEventListener('click', () => show(compare.getAttribute('aria-pressed') === 'false'))
+  show(false)
+</script>
+</body>
+</html>
