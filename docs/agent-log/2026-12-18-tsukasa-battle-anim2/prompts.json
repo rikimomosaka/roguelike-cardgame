@@ -1,0 +1,216 @@
+{
+  "tool": "OpenAI image_gen",
+  "transparent_background": true,
+  "reference": {
+    "file": "docs/agent-log/2026-12-17-tsukasa-art2/poses-01-04.png",
+    "pose": "P01",
+    "crop": {
+      "x": 100,
+      "y": 0,
+      "width": 544,
+      "height": 724
+    }
+  },
+  "instructions": "全シートでP01の切り出し1枚を参照した。生成指示は prefix と各 prompt を順に連結。sha256 はドット化前の原画、used は左から数えた採用コマ（1始まり）。待機とまばたきはP01版を使用。星・音符・光・盾・ハートは前回の fx 原画を再利用。",
+  "effects": "docs/agent-log/2026-12-17-tsukasa-battle-anim/prompts.json#fx",
+  "prefix": "Use case: identity-preserve. Create a wide landscape animation atlas for our own 2D RPG. The image is the exact P01 starting sprite for reference. Redraw the SAME idol in the specified successive FULL BODY poses, each including its expression. Match her beautiful Japanese anime pixel art, crisp fine plum outline, clear luminous cel shading. EXACTLY FOUR separate figures spaced evenly from left to right in ONE HORIZONTAL ROW on genuine transparency. Full silhouettes from ahoge to shoes with clear gaps all around. Fixed eye level camera, SAME head size and body proportions in every frame (3.4 heads tall). Three-quarter view facing screen RIGHT toward enemies unless turning. Ivory white skin, pink bob with one curved ahoge, two huge deep red bows hiding almost all of her tiny twin tails, strawberry and crossed aqua/gold hairpins on viewer's RIGHT only. Off shoulder pink top and pink detached sleeves, white cuffs, red chest bow and choker, stars, two round badges on turquoise pleated skirt with white frill, gold bow on viewer's right hip, long red waist ribbon sweeping back, single red strap ONLY on screen LEFT thigh, white crew socks, star high-top sneakers like reference. No mirroring. Compact correct hands. OMIT MOUTH COMPLETELY in every pose, NO nose, only eyes and faint blush, clear blank skin below eyes. No eyebrows for shut eyes. NO props, effects, sparkles, shadow, lines of action, labels, text, borders, backgrounds. Let the hair tips, ribbons and skirt flutter behind her action. ",
+  "sheets": [
+    {
+      "name": "punch",
+      "prompt": "A playful, snappy step-in straight punch at screen RIGHT like an idol's dance move. Bright determined open magenta eyes, NO MOUTH in all 4. 1) Bends both knees a little, small fists raised near her ribs, feet still apart as in reference. 2) Sinks low over rear leg drawing her far fist back, near fist close to chest, front foot lifted to step. 3) In-between: steps her front foot far to screen RIGHT, torso pitched forward and far fist half extended to right, near fist by her waist. 4) Impact: REALLY LEAN into a wide low running lunge at screen RIGHT, front knee bent, rear leg straight behind pushing off the toes, far arm fully extended HORIZONTALLY PUNCHING TO THE RIGHT with a small clenched fist far past her face. Near fist pulled back at the hip. Clear athletic action and strong diagonal line from trailing leg through body.",
+      "sha256": "388f222ae3359323139cf8aa81312e69f6b761cc47518a90b36911b820716594",
+      "used": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "kick",
+      "prompt": "A joyous airborne front KICK to screen RIGHT with her far leg (the one without the strap), like a skipping dance. Large sparkling magenta eyes wide open, NO MOUTH throughout. Arms out to either side for balance. 1) Dips forward bending BOTH knees deeply in a springy squat ready to leap, arms streaming behind. 2) Rising, balancing on strapped leg, lifting far knee up in front with foot tucked. 3) Jump, leaning back slightly, raised front knee beginning to straighten to the right, her near leg swinging back. 4) A dramatic flying KICK at screen RIGHT. One straight horizontal leg shooting far forward to screen right, the sole of that sneaker kicks the right edge of the canvas at waist height, other leg bent back behind, arms thrown outward, head tilting back, skirt and sash flying behind, striking pose! Keep skirt modest. All four figures entirely visible.",
+      "sha256": "a7190288e5e2401404ae0bb24c09c0c0f64d74f1feb7b8257705b7ee447bb5df",
+      "used": [
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "turn",
+      "prompt": "Four consecutive phases of one graceful, fast dancer's pirouette, rotating to her own left, pivot foot always the same: keep her leg WITH a red thigh strap as the supporting leg, free foot sweeps behind her. Arms stretched out to the sides. 1) Lean and twist into a RIGHT facing profile with bent knees, arms just spreading, eyes open, waist bow streams left. 2) Three quarter BACK view turning away towards right, almost no face visible, arms out, skirt lifting, hair ribbons swinging. 3) FULL BACK VIEW of her mid twirl, facing AWAY from the viewer entirely. Show the big red bow on her lower back and the back of her pink hair. Arms outstretched, one leg raised bent behind, balanced on one toe. 4) Continuing to turn, presents her LEFT-facing profile, just coming back into view, front knee lifted, skirt whirling out, arms out. Show correct angles, WITHOUT flipping the asymmetric costume. No hairpins on visible side in 4. No mouth.",
+      "sha256": "82a694f73a49bc8b87eef2fbf3e69c45087ad18a94560f90619d702b09e476c8",
+      "used": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "guard",
+      "prompt": "Four consecutive frames of ducking down into a low blocking pose against a gust coming from screen RIGHT. Each pose lower than the previous one. 1) Bends knees a little and steps feet further apart, forearms lifting towards chest. Wide magenta eyes. 2) Weight shifts back, legs spread further, bends knees, arms cross in an X in front of her chest. Focused eyes. 3) Strong crouch, hips low, her two sleeves now crossed tightly at chin level making an X bracing herself, determined narrowed eyes. 4) At her lowest, hunkered down with one knee nearly touching ground, head slightly ducked behind raised crossed forearms just below her eyes, eyes clenched shut as two little > < lashes. No eyebrows on closed eyes. Bows blowing backwards. Protecting herself in a cute way. NO MOUTH throughout, no shield, no FX.",
+      "sha256": "c37da58c2af0e44e5a310e7fc5ad42e8466651b7f940c915056524cbce30e7cd",
+      "used": [
+        3
+      ]
+    },
+    {
+      "name": "cast",
+      "prompt": "A very cute girlish \"sending a wish\" dance, bending her whole body forward with one foot lifting high behind, a sweet idol fan service gesture. Compact hair tucked INSIDE bows. 1) Rocking back slightly, both hands gathering at waist, knees bent and feet close together, round open eyes. 2) bend knees inward into a little curtsey and tilt head, both hands clasped against heart, closed eyes like little U shapes. 3) leaning forward on the front foot, back heel rising, clasped hands coming up to chin, bright eyes open again. 4) dips a long way forward like an arabesque balance on front foot, trailing leg bent up high behind, back almost horizontal, tilts her face up and extends both arms straight out to screen right with palms together cupped upwards as if blowing a kiss. Eyes closed in joy like two happy ^ ^ arcs, NO eyebrows. NO MOUTH in all four, don't draw hearts.",
+      "sha256": "cdbc75f3c7784a0beedc4804a59fa3ddc73f0d1e06108c3753c6b5f864b9c0f1",
+      "used": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "cheer",
+      "prompt": "Idol cheerleader skipping from side to side, pumping one fist high, different dynamic weight shift each time. Keep hair compact under bows. Front, with both big sparkling raspberry eyes OPEN and no mouth. 1) Bouncy bent knees low gather, fists either side of chest. 2) Hop on screen LEFT leg and bend other leg to side with foot tucked back behind, tilt body to screen LEFT in a jaunty pose, left of image arm reaches high in diagonal above her head with fist playfully punching the air, other fist on waist. 3) Bouncing down into a wide feet apart bent-knees position with both fists beside cheeks, head slightly tilted. 4) Now lean towards screen RIGHT, weight solely on screen RIGHT leg, other leg tucked up behind, her arm on image RIGHT thrust triumphantly diagonally up above head into sky with clenched fist, other fist at waist! No mirroring her hair and costume. Omit mouth, clear skin below eyes.",
+      "sha256": "1ffe33e85568dfdcc8b0321a4a684f62e4ccc1cda38c84776d921b52efff9f4a",
+      "used": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "leap",
+      "prompt": "Idol's grand finale: a joyful star jump, identical small compact hair under bows and NO MOUTH. 1) A deep dip, knees together bent deeply, feet together, eyes closed gently, gathering both fists in front of her heart. 2) Leaps straight upwards on pointed toes, arms spreading wide, bright magenta eyes. 3) Airborne, throws both open arms high in a V, both legs kicked out in a V, starfish silhouette, looking right at viewer with bright, joyful wide eyes, buoyant ribbons flying. 4) Apex of jump, both knees bent with heels kicked up and apart, arms reaching diagonally up with open hands waving above both shoulders, head leaning into a strongly joyful tilt, eyes like two happy closed ^ ^ arcs. Hair bounces. No eyebrows for closed eyes. No mouth drawn on ANY frame. Full figure including fingertips.",
+      "sha256": "5df3abaf64933142a35981d0d84e3bab7089bd0934a0e17c758c6bfcd4408e11",
+      "used": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "hurt",
+      "prompt": "Four frames of a big startled recoil BACKWARDS hit by something from the RIGHT. Keep compact hair. NO eyebrows or mouth, only shut lashes on every frame. 1) Startle upright with shoulders hunched, flinching with eyes shut, elbows bent, arms coming up. 2) Reeling backwards, sway hard to screen LEFT, chest and face tipped up, both sleeves and palms fly forward reflexively, legs begin to buckle, skirt sways, shut eyes. 3) Maximum off balance, leaning back at 45 degrees to screen LEFT, weight thrown back onto her back heel, her front foot flies up, arms flailing to sides, hair and waist ribbon flowing to right, eyes squeezed tight > <. 4) Catching herself in a low crouch, hunched forward, bent knees wide apart, both hands braced on thighs, lashes down. Comical surprise, no injury. NO eyebrow strokes, NO mouth at all.",
+      "sha256": "6ead7f0a1486651eaecbae1a524878ed5c7a851793ece562791d632e14d6a81b",
+      "used": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "down",
+      "prompt": "Progressive tired, drowsy sink to the ground. Keep compact hair tucked under her bows, head always the same size. Shut eyes with TWO fine dark U curved lashes only, NO brows NO mouth on ALL faces. Show clearly changing silhouettes. 1) Standing, wilting forward with knees bending, head drooping, arms hanging limp. 2) Knees buckle, midway to ground, legs half folded, leaning forwards, arms hanging down past knees. 3) Fallen on BOTH knees facing to the right with shins on ground and both hands hanging, rounded back, head bowed down. 4) Slumped all the way to the floor on BOTH knees AND both hands, knees under her belly, exhausted and drooping forward, nose near floor on screen RIGHT, shoes tucked behind on left. Side view. Ground line identical for all figures. No props, no floor. Omit mouth and eyebrows.",
+      "sha256": "3a4bc2fc65383ef6f88a5cbb4483e2abe9d7bfb18cae65cbe2bc65cbb89687dc",
+      "used": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "finish",
+      "prompt": "A snappy twirling uppercut to screen RIGHT, at the end of a fun spinning idol dance. Iris color magenta, open sparkling eyes, NO MOUTH, compact hair within bows. 1) Turning to face straight towards the camera, arms out at sides, skirt flaring, one knee raised. 2) From a low twisting dip to the RIGHT with her fist tucked low at her waist, knees bent, other arm out behind her, 3) springs up, driving a tight little fist diagonally upwards toward screen right at face height, front knee lifted high, other fist swinging back. 4) At apex, a cute dramatic jumping uppercut with far arm stretched perfectly straight at a 55 degree angle to upper right, fist far above and past her head to upper right, face aimed at fist, front knee bent high, rear leg straight down on tiptoe, trailing arm extended behind her, red ribbon flying to left. Full figure including fists. No lower face lines.",
+      "sha256": "27ca4bf949abc6ffd188de3ec3ca1a6185322a8c2a29f54564c76a6eb6222121",
+      "used": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "land",
+      "prompt": "Four different full body in-betweens for the landing from a flying kick to screen right. Twin tails extra tiny and hidden. Open sparkling eyes, no mouth. Hands relaxed with fingers together. 1) Just before landing: sideways facing to the RIGHT, arms reaching wide horizontally, her front knee raised and bent 90 degrees, leg with the red strap stretching down for landing, toes pointed to the ground. 2) Lands, facing right: one foot just behind the other, both bent knees, arms outstretched on a low diagonal for balance, waist sash, bows and skirt floating a little. 3) Squashing into a soft deep crouch both feet flat, both knees very bent, torso leaning forward 30 degrees with hands sweeping behind. 4) Settling back up into the reference pose with knees only slightly bent and arms slightly spread in a low arc, elbows straight. Keep the feet positions close to reference for 2,3,4. No mouth on any.",
+      "sha256": "7dc2f7781966118f88d7a02abda6b3fa924ce338a11fb7175c9d6a0f0f680f54",
+      "used": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "jab",
+      "prompt": "Four full body inbetweens for one cute jab using the FAR FIST (screen right). Side view slightly three-quarter facing screen RIGHT. Keep hair short hidden in bows. Both bright eyes open, NO MOUTH. 1) Bends knees a tiny bit. Matches P01 with closed hands, elbows just starting to bend at her sides and fists at waist, feet same as reference. 2) Lower with bent knees, turns torso to wind up, steps forward with front leg, pulls away with far fist clenched by neck, near hand in front of waist. 3) Shifts weight onto front foot with a wider stance, far fist moving forward to punch screen right, elbow bent at 90 degrees, fist just in front of her chin. 4) Punch 75% extended, wide lunge to right, far fist punching forward almost horizontally to the right but ELBOW STILL SLIGHTLY BENT. Other arm by waist. Correct fingers curled up into tiny fists, NO mouth.",
+      "sha256": "e71535ab3925be984a7dbeb40fe21d146d49a90d7f76dbc0d6faf04145da37f0",
+      "used": [
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "rest",
+      "prompt": "Very wide sheet. FOUR successive frames of her collapsing cutely in exhaustion on her bent knees on the same floor plane. FULL BODY in near side view facing screen RIGHT. Both eyes gently shut, two curved dark lashes dipping in middle, NO eyebrows, NO mouth. In all frames shins on the ground, shoes tucked behind, near thigh with strap. 1) Kneeling position, bows forward reaching with both hands down toward floor in front of knees. 2) Kneeling on ground, hips dropped down onto her heels, head low and cheek coming down to rest on her elbows. 3) Folded down small on her knees, completely face down with forehead on her hands, showing top of head and bows, back horizontal. 4) Still crumpled down low, now rests one cheek upon her folded arms and her face turned toward the viewer, eyes gently closed, skirt covering body, very peaceful. Keep head size identical. No mouth, no eyebrows. Clear gaps between, four small figures. No pillows, no floor drawn.",
+      "sha256": "8a01c3bc37efcd2c097b6f21c697d9fcbb6035cf20b0236f3944a1ff2471fdbc",
+      "used": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "wave",
+      "prompt": "A side skip with a playful big wave to the viewer. Shows FRONT OF COSTUME. Hands waving in a pair, both palms facing viewer, thumbs on the inside, four fingers held together neatly per hand. Compact hair mostly hidden by bows. NO MOUTH, no nose. 1) both hands up close to chest, legs apart and knees bent a little. 2) both hands up beside her cheeks, leaning toward screen LEFT and shifting weight to the leg on the left, heel rising on her other foot. 3) Happy lean towards LEFT of screen on ONE leg, the leg with strap, and a huge joyous wave, raises BOTH hands high over shoulders to wave, other foot bent back into air on the right, head tilted left, eyes closed laughing ^ ^ without brows. 4) Turns back to the right, hands dropping to shoulder level, eyes wide open, both legs bent as though just landing. Correct asymmetry as in reference. No mouth.",
+      "sha256": "b06168ab401b371d385a03d768466fa04fe2b29d44a725c63f80defc9ed06e85",
+      "used": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "wish",
+      "prompt": "Four smooth INBETWEEN frames of leaning forward to offer sparkling energy from two cupped hands. Hair almost completely hidden in bows. Weight is on the forward leg without red strap, that shoe firmly planted. Back leg gradually lifts into air behind. Sparkling happy open magenta eyes at first then eyes squeezed shut with joy. NO MOUTH. 1) Slightly bent knees and clasped hands at waist, open eyes. 2) her body is tipping forward, back heel rising, offers two cupped hands in front of her breast with bent elbows, looking directly at hands. 3) leans more, raises back foot off floor a little, soft smile with wide open bright eyes WITHOUT any mouth, open cupped palms reaching forward 3/4 of the way to screen RIGHT. 4) Leaning way forward on front foot, back leg with red strap lifted behind her knee height, both arms stretching out fully to screen RIGHT with open palms facing up, eyes shut happily with ^ ^ lashes, no eyebrows. All frames no mouth.",
+      "sha256": "3da3cb9b4be7d84303cdd708be623335f4b1804f9de93fc7f5490295926597a4",
+      "used": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "sleep",
+      "prompt": "Sleepy standing animation. Four frames of a growing sleepy head tilt resting her cheek on joined hands. OMIT EYEBROWS AND MOUTH, only two gently closed dark down-curving U shaped eyelashes on clear skin with slight blush. Eyes are shut in all 4 frames. Compact hair tucked inside bows. Start close to reference's standing position, both shoes planted at same spacing on ground throughout. 1) relax her shoulders as her hands gather low in front. 2) fold both hands together in front of chest, bending her knees a little, shoulders starting to lean sideways. 3) Raise both joined hands to her cheek on the LEFT of the picture and tilt her head to rest on them like a pillow, hips shifting towards the right. 4) Cute extreme sleepy pose, weight mostly on her right leg on screen RIGHT, other knee bent, both feet on ground, leans her torso on a diagonal to screen LEFT with her head tilted very far to rest on the palms of both hands held together. No symbols, no mouth or eyebrow lines in any figure.",
+      "sha256": "b2d6761a2845d5d54cebcf2730ea58fdb0adf159fcf700d2300361272e9713bc",
+      "used": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "block",
+      "prompt": "CUTE duck and cover in slow motion. Her hair is a COMPACT BOB. No visible twin tails, no flying tufts behind her head, hidden by the huge bows. Four progressively lower crouching frames, reducing the height precisely by bending knees more and more. 1) wide stance, knees somewhat bent, fists in front of collarbone, eyes determined. 2) drop lower, leans forward a little, forearms crossed with fists covering heart. 3) drops much LOWER with back knee close to the floor, bent front knee, guarding with crossed arms in front of chest, face lowered a little, bright eyes open. 4) little kneeling pose, down on ONE knee completely, front knee up, head tucked down behind X shaped forearms held across chest, eyes shut as cute > <, no eyebrows. Hair stays short and round like reference while red sash floats up. Blank lower face: no mouth anywhere. No shield or effects.",
+      "sha256": "09814239458352f625100b77f3a3b3e064a4721ec964ed0423835c4297dd98a4",
+      "used": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "lift",
+      "prompt": "Four full body drawings for a bouncy leap toward the RIGHT. SHORT HAIR with tiny tied tufts INSIDE bows. Open bright eyes on every frame, pink irises looking to screen right, no mouth and no nose. Each is a different stage BETWEEN a deep squat and a kick. 1) crouched, knees deeply flexed, both arms swept a little behind. 2) Inbetween: leaning forward with arm sleeves just starting to spread, knees bent, rear leg WITH strap pressing into floor, front leg without strap swings forward just a bit off floor with knee slightly raised. 3) Front leg (no strap) lifted with knee bent and toes pointed down, arms spread wide on low diagonals, rear leg bent and almost ready to push off ground. 4) descending from kick, facing screen right with knee still raised lower than hip; near leg with strap stretched diagonally down-left for landing, toe pointing straight down; both arms wide for balance, fingers together. NO mouths, no lines on lower faces.",
+      "sha256": "92dd5337db4ba935e471f89da39a28753c80a7b7718b3fd07531421549bc5487",
+      "used": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "pivot",
+      "prompt": "We need 4 poses from the SECOND HALF of a dancer's turn on ONE FOOT, moving from rear view to facing front by turning via SCREEN LEFT. Her standing leg with the red thigh strap MUST be straight and be the support leg ON THE FLOOR in EVERY pose. Her leg without strap is lifted BEHIND with heel kicked up toward her back. Both arms stretched out at shoulder height like an airplane for the entire turn, hands flat with natural fingers together. Keep her hair short and mostly hidden beneath ribbons. 1) back view looking away toward LEFT, large red bow centered on her back, arms to both sides. 2) Three-quarter rear view TURNING LEFT, showing her cheek and the back of her shoulder on the right of image, her supporting foot points LEFT, bent leg and big back bow trailing to the RIGHT. 3) true LEFT facing SIDE PROFILE, FACE, BODY, standing SHOE, and knee ALL pointing to LEFT edge. Free foot lifted BEHIND at RIGHT, ribbon above it on RIGHT. Hairpins hidden behind head from this angle. 4) Almost facing the camera, slight turn to LEFT OF IMAGE; leg with strap on viewer left STILL planted straight down, arm on each side, floating skirt. Do not mirror original. Open eyes. No mouth, no lines below eyes.",
+      "sha256": "bb86d5ef69c7e6f6ca6c2b31529b32f21fd46ff9d2a164c0d0df7d7fff769d6b",
+      "used": [
+        3,
+        4
+      ]
+    }
+  ]
+}

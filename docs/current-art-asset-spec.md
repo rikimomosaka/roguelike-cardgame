@@ -71,7 +71,7 @@
 
 - 配布用の `battle.png` は同じ絵を共有する8列のシート。`actor-assets.json` の `atlas.indices` が再生順を示す。立ち絵と読み込み失敗時は `stand.png` を使う。
 - 戦技は `tactical`、シオンの動から静への転身は `tactical_return`、奥義は `skill`。攻撃は3種類。静・休眠中は閉眼の1コマ、ダウンは最終姿勢を保持する。
-- つかさの[戦闘シートと等速見本](agent-log/2026-12-17-codex-tsukasa-battle-anim-report.md)は、姿勢と微笑みの両方にP01を使用。まばたき・閉眼中は眉と口を省く。待機・静のほか、防御・スキル・戦技・ダウンにも `frameMs` がある。旧版は [v7の原本と時間表](../art/source/_archive/battle-v7-20261217/tutorial_tsukasa/)に保存。
+- つかさの[戦闘シートと等速比較](agent-log/2026-12-18-codex-tsukasa-battle-anim2-report.md)は、P01「自然な立ち姿」を基準に全コマで口を省き、まばたき・閉眼中は眉も省く。攻撃は踏み込みパンチ、跳び蹴り、回転アッパーの順。奥義以外は `frameMs` を参照する。差し替え前の[微笑みのあるP01版](../art/source/_archive/battle-p01-20261218/tutorial_tsukasa/)と[v7版](../art/source/_archive/battle-v7-20261217/tutorial_tsukasa/)の原本と時間表も保存している。
 - 差し替えは原本2点を更新し、`node tools/art-pipeline/build-assets.mjs actors/heroes --only <id>` で再生成する。[採用版の対応表と制作記録](agent-log/2026-12-15-codex-animation-adopt-worklog.md)
 
 ### 3.2 従来の横一列のシート

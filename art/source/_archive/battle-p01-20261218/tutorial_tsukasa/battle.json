@@ -1,0 +1,164 @@
+{
+  "id": "tutorial_tsukasa",
+  "sourceCommit": "80bb9a68",
+  "source": "docs/agent-log/2026-12-17-tsukasa-art2/poses-01-04.png",
+  "frameSize": 256,
+  "footRow": 247,
+  "columns": 16,
+  "motions": {
+    "idle": {
+      "row": 0,
+      "frames": 14,
+      "durationMs": 1200,
+      "loop": true,
+      "frameMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        50,
+        50,
+        100,
+        50,
+        50,
+        100,
+        100
+      ]
+    },
+    "still": {
+      "row": 1,
+      "frames": 5,
+      "durationMs": 1600,
+      "loop": false,
+      "holdFrame": 2,
+      "frameMs": [
+        50,
+        50,
+        1400,
+        50,
+        50
+      ]
+    },
+    "attack": {
+      "row": 2,
+      "frames": 12,
+      "durationMs": 600,
+      "loop": false
+    },
+    "attack_alt": {
+      "row": 3,
+      "frames": 12,
+      "durationMs": 600,
+      "loop": false
+    },
+    "attack_third": {
+      "row": 4,
+      "frames": 12,
+      "durationMs": 600,
+      "loop": false
+    },
+    "guard": {
+      "row": 5,
+      "frames": 12,
+      "durationMs": 720,
+      "loop": false,
+      "frameMs": [
+        50,
+        50,
+        50,
+        50,
+        70,
+        80,
+        70,
+        80,
+        70,
+        50,
+        50,
+        50
+      ]
+    },
+    "cast": {
+      "row": 6,
+      "frames": 12,
+      "durationMs": 720,
+      "loop": false,
+      "frameMs": [
+        50,
+        50,
+        50,
+        50,
+        70,
+        80,
+        70,
+        80,
+        70,
+        50,
+        50,
+        50
+      ]
+    },
+    "tactical": {
+      "row": 7,
+      "frames": 12,
+      "durationMs": 720,
+      "loop": false,
+      "ability": "tactical",
+      "frameMs": [
+        50,
+        50,
+        50,
+        50,
+        70,
+        80,
+        70,
+        80,
+        70,
+        50,
+        50,
+        50
+      ]
+    },
+    "skill": {
+      "row": 8,
+      "frames": 16,
+      "durationMs": 800,
+      "loop": false,
+      "ability": "ultimate"
+    },
+    "hurt": {
+      "row": 9,
+      "frames": 8,
+      "durationMs": 400,
+      "loop": false
+    },
+    "down": {
+      "row": 10,
+      "frames": 12,
+      "durationMs": 720,
+      "loop": false,
+      "frameMs": [
+        70,
+        80,
+        70,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        80,
+        70,
+        50
+      ]
+    }
+  },
+  "abilities": {
+    "tactical": "エール",
+    "ultimate": "アンコール"
+  },
+  "referencePose": "P01",
+  "production": "docs/agent-log/2026-12-17-codex-tsukasa-battle-anim-report.md"
+}
