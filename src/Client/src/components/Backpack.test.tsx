@@ -33,6 +33,7 @@ const storedCard: PackItem = {
 }
 const pack = (...items: PackItem[]): BackpackDto => ({ width: 3, height: 3, items })
 const button = (name: string) => screen.getByRole('button', { name })
+const css = readFileSync('src/components/Backpack.css', 'utf8')
 
 // jsdom には実際のヒットテストがない。キャプチャ中のイベントは掴んだボタンへ届く。
 function startDrag(source: HTMLElement, target: Element | null) {
@@ -129,7 +130,6 @@ describe('バックパック', () => {
 
   it.each([false, true])('3×3から6×6までマスと窓の寸法を保ち、盤面を中央に収める（戦闘 %s）', battle => {
     // jsdom にはレイアウト計算がないので、実際のスタイルシートの固定寸法と配置を検査する。
-    const css = readFileSync('src/components/Backpack.css', 'utf8')
     const view = (bag: BackpackDto, locked?: string) => <>
       <style>{css}</style>
       <BackpackWindow bag={bag} battle={battle} locked={locked} onEdit={vi.fn()} onClose={vi.fn()} />
@@ -232,6 +232,23 @@ describe('バックパック', () => {
     expect(tip).toHaveTextContent('敵に6ダメージ')
     fireEvent.blur(source)
     expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+
+  it.each([
+    ['一閃', '.pack-card'],
+    ['回復薬 3列 1行', '.pack-icon'],
+  ])('ドラッグ中の「%s」は占有マスの塗りと枠より手前に、薄めずに表示する', (source, selector) => {
+    const { container } = render(<>
+      <style>{css}</style>
+      <BackpackWindow bag={pack(potion, card)} onEdit={vi.fn()} onClose={vi.fn()} />
+    </>)
+    startDrag(button(source), button('空き 1列 1行'))
+    const drag = container.querySelector('.pack-drag')!
+    const face = getComputedStyle(drag.querySelector(selector)!)
+    const cell = getComputedStyle(drag.querySelector('.pack-drag-cell')!)
+    expect(face.opacity || '1').toBe('1')
+    expect(Number(face.zIndex)).toBeGreaterThan(Number(cell.zIndex) || 0)
+    expect(cell.boxShadow).toContain('inset')
   })
 
   it('廃棄ゾーンの報酬カードを実際のカードの姿で掴み、6マスを予告して1回だけ収納する', () => {

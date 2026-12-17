@@ -72,11 +72,10 @@
 }
 .pack-drag[data-fit=valid] { --pack-fill:#5debb450; --pack-edge:#9effda }
 .pack-drag[data-fit=invalid] { --pack-fill:#ff564e59; --pack-edge:#ff9488 }
-.pack-drag .pack-card, .pack-drag .pack-icon { opacity:.72 }
-/* 絵の上にも境界を出す。穴の部分には背景も枠も置かない。 */
-.pack-drag-cell { position:absolute; background:var(--pack-fill) }
-.pack-drag-cell::after {
-  content:''; position:absolute; inset:0; z-index:1;
+/* 占有マスの塗りと枠は絵の背面にまとめ、穴の部分は空けておく。 */
+.pack-drag .pack-card, .pack-drag .pack-icon { position:relative; z-index:1 }
+.pack-drag-cell {
+  position:absolute; background:var(--pack-fill);
   box-shadow:inset 0 0 0 1.5px var(--pack-edge);
 }
 .pack-layer:not([data-dragging]) .pack-board button:hover:not(:disabled) { filter:none; outline:2px solid #ffdc80; outline-offset:-2px }
