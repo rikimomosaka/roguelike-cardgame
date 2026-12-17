@@ -33,8 +33,9 @@ export function HeroAtlasImage({
     const { indices, frameMs } = atlas
     if (!image?.animate || effectiveMotionLevel === 'off' || indices.length < 2) return
     const reduced = effectiveMotionLevel === 'reduced'
+    // まばたきまでに複数回揺れる待機も、演出軽減時は同じ比率でゆっくり再生する。
     const duration = loop
-      ? (reduced ? 2400 : durationMs)
+      ? durationMs * (reduced ? 2 : 1)
       : scaledOneShotMotionDuration(durationMs * (reduced ? 0.48 : 1), startSpeed)
     let elapsed = 0
     const frames: Keyframe[] = indices.map((cell, i) => {

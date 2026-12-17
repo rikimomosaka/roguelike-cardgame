@@ -37,7 +37,7 @@ describe('actorVisualManifest', () => {
   it.each(['default', 'striker_shion', 'striker_cain', 'tutorial_tsukasa'])('maps approved frames for %s', id => {
     const anim = resolveActorVisual({ isHero: true, characterId: id, side: 'Ally' })?.animations
     const tsukasa = id === 'tutorial_tsukasa'
-    expect(anim?.idle).toMatchObject({ frameCount: tsukasa ? 14 : 12, durationMs: 1200 })
+    expect(anim?.idle).toMatchObject({ frameCount: tsukasa ? 16 : 12, durationMs: tsukasa ? 3600 : 1200 })
     expect(anim?.still).toMatchObject({ frameCount: 1, loop: true })
     for (const name of ['attack', 'attackAlt', 'attackThird'] as const) {
       expect(anim?.[name]).toMatchObject({ frameCount: 12, durationMs: 600, loop: false })

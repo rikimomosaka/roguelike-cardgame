@@ -8,24 +8,26 @@
   "motions": {
     "idle": {
       "row": 0,
-      "frames": 14,
-      "durationMs": 1200,
+      "frames": 16,
+      "durationMs": 3600,
       "loop": true,
       "frameMs": [
+        200,
         100,
+        300,
         100,
+        700,
         100,
-        100,
-        100,
-        100,
-        100,
-        50,
-        50,
+        300,
         100,
         50,
-        50,
         100,
-        100
+        50,
+        500,
+        100,
+        300,
+        100,
+        500
       ]
     },
     "still": {
@@ -237,5 +239,5 @@
     "ultimate": "アンコール"
   },
   "referencePose": "P01",
-  "production": "docs/agent-log/2026-12-18-codex-tsukasa-battle-anim4-report.md"
+  "production": "docs/agent-log/2026-12-18-codex-tsukasa-blink2-report.md"
 }
