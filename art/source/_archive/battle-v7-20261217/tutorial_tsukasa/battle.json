@@ -1,0 +1,106 @@
+{
+  "id": "tutorial_tsukasa",
+  "sourceCommit": "e5693d73",
+  "source": "docs/agent-log/2026-12-15-tsukasa-hair2/tsukasa-sprites-v7.png",
+  "frameSize": 256,
+  "footRow": 247,
+  "columns": 16,
+  "motions": {
+    "idle": {
+      "row": 0,
+      "frames": 14,
+      "durationMs": 1200,
+      "loop": true,
+      "frameMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        50,
+        50,
+        100,
+        50,
+        50,
+        100,
+        100
+      ]
+    },
+    "still": {
+      "row": 1,
+      "frames": 5,
+      "durationMs": 1600,
+      "loop": false,
+      "holdFrame": 2,
+      "frameMs": [
+        50,
+        50,
+        1400,
+        50,
+        50
+      ]
+    },
+    "attack": {
+      "row": 2,
+      "frames": 12,
+      "durationMs": 600,
+      "loop": false
+    },
+    "attack_alt": {
+      "row": 3,
+      "frames": 12,
+      "durationMs": 600,
+      "loop": false
+    },
+    "attack_third": {
+      "row": 4,
+      "frames": 12,
+      "durationMs": 600,
+      "loop": false
+    },
+    "guard": {
+      "row": 5,
+      "frames": 12,
+      "durationMs": 720,
+      "loop": false
+    },
+    "cast": {
+      "row": 6,
+      "frames": 12,
+      "durationMs": 720,
+      "loop": false
+    },
+    "tactical": {
+      "row": 7,
+      "frames": 12,
+      "durationMs": 720,
+      "loop": false,
+      "ability": "tactical"
+    },
+    "skill": {
+      "row": 8,
+      "frames": 16,
+      "durationMs": 800,
+      "loop": false,
+      "ability": "ultimate"
+    },
+    "hurt": {
+      "row": 9,
+      "frames": 8,
+      "durationMs": 400,
+      "loop": false
+    },
+    "down": {
+      "row": 10,
+      "frames": 12,
+      "durationMs": 720,
+      "loop": false
+    }
+  },
+  "abilities": {
+    "tactical": "エール",
+    "ultimate": "アンコール"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "tool": "OpenAI image_gen",
+  "transparent_background": true,
+  "reference": {
+    "file": "docs/agent-log/2026-12-17-tsukasa-art2/poses-01-04.png",
+    "pose": "P01",
+    "crop": {
+      "x": 100,
+      "y": 0,
+      "width": 544,
+      "height": 724
+    }
+  },
+  "instructions": "人物の各シートには、P01の切り出しを1枚だけ入力し、prefix に各シートの prompt を連結した。fx は参照画像も prefix も使わず、prompt 単独。SHA-256 は減色前の生成原画。",
+  "prefix": "Use case: identity-preserve. Create one production animation sprite sheet, transparent background, wide landscape. Reference image is the exact first frame P01 from our own game. Redraw the specified successive FULL BODY frames, including faces, in exactly that beautiful clean Japanese chibi pixel-art style, crisp fine dark plum outline, flat cel shading and luminous pastel colors. Layout: ONE horizontal row, equally spaced isolated figures, all completely visible with margins including the antenna hair curl, bows, fingertips and shoes. Keep the same scale, same head size, same three-quarter view facing screen RIGHT, no camera movement. Match reference exactly: pale white porcelain skin, about 3.4 heads tall, short pink bob, tiny twin tails almost completely hidden under big deep red bows, little curved ahoge, strawberry and crossed golden and aqua pins ONLY on viewer's right, red choker, soft pink off-shoulder top, red chest bow, gold stars, aqua pleated skirt with two round badges, yellow bow on viewer right, red long waist ribbon trailing left, single red garter ONLY on viewer's LEFT thigh, white socks, matching star high-top sneakers. Keep the stance and feet exactly planted like reference unless specified. Small elegant correct hands, fingers together. No text, labels, dividers, scenery, props, notes, sparkles, magic, ground shadows or any effects. ",
+  "sheets": [
+    {
+      "name": "blink",
+      "sha256": "3bd626d224c86530ed5d97a0ccc42392ede6557e8e884941de8b3380a3b4faa3",
+      "prompt": "EXACTLY THREE figures, side by side. Micro animation of blinking. ALL THREE identical to reference P01, relaxed arms down and slightly open, unmoving, same gentle standing pose. On ALL three faces omit the mouth entirely, omit eyebrows entirely, nose invisible, just eyes and two subtle cheek blushes. 1) both eyes half lowered mid-blink, pink irises still peeking out. 2) both eyes completely shut, two delicate U-shaped dark eyelash arcs dipping slightly at the center, serene, blank skin below eyelashes. 3) both eyes completely shut with head tipped down very slightly, two soft closed eyelash curves. Absolutely no mouth, no eyebrow strokes, no line below eyes in any frame."
+    },
+    {
+      "name": "reach",
+      "sha256": "195e8a34ad7ede2eb953c22b01cfc45cb4e9c6f591cdec05d879c8ab6fa79e06",
+      "prompt": "EXACTLY FIVE consecutive standing poses side by side of a graceful idol sending a musical note out toward the right with her far arm. Throughout, keep identical face and head position as P01: both magenta eyes wide open, same tiny gentle closed-lip smile. The near arm on screen left trails gracefully down as reference. Animate ONLY the far arm on viewer's RIGHT, from low to high in a continuous arc. 1) hand gathering in front of waist. 2) elbow bent, open palm now at chest. 3) extend arm halfway toward screen-right, palm up. 4) extend fully out to screen right horizontally palm up, fingers together. 5) sweep this arm diagonally up pointing to the upper right with an open palm. No fists, no fighting or punching poses. Feet remain in place."
+    },
+    {
+      "name": "sweep",
+      "sha256": "5feddcf724bfa1a449bc1417da3fdfd7d70652bb34192e187fd2669af2c749bc",
+      "prompt": "EXACTLY FIVE consecutive full-body keyframes side by side of one elegant idol gesture. Maintain P01's exact head design, both magenta eyes wide open, tiny closed-lip gentle smile. Feet stay firmly planted as in P01. No fists, no fighting poses. Animate her NEAR arm, the pink sleeve on viewer's LEFT, smoothly lifting and sweeping across her chest to the right with a delicate open-handed flourish like a conductor. 1) palm at the waist in front of stomach, 2) palm over heart, 3) fingertips near her lips just in front of chin as if sending a wish, 4) hand sweeps across chest toward the right, 5) near arm fully extended OUT to the right with hand open, palm up, torso turning slightly to follow. The OTHER hand stays relaxed near skirt. Emphasis on distinct successive arm positions and clear fingers."
+    },
+    {
+      "name": "wish",
+      "sha256": "09ef8d447245d2e541cd8935178c5a60785ce238df63df22ec9ea54d789115cf",
+      "prompt": "EXACTLY FIVE consecutive full-body keyframes side by side of one elegant idol gesture. Maintain P01's exact head design, both magenta eyes wide open, tiny closed-lip gentle smile. Feet stay firmly planted as in P01. No fists, no fighting poses. BOTH hands gather and cup at heart then she presents a gift in both hands toward the right. 1) both arms coming slightly inward from the resting pose at skirt level, hands nearly touch at front. 2) both hands overlapping gently just above her waist. 3) press both open hands crossed over the bow on her chest, like a heartfelt wish, small head tilt down. 4) both hands cupped together in front of chest away from torso as if holding a small bird. 5) both arms extend presenting the invisible gift on her two palms out to the right at chest height together, slight soft bow. Hands anatomically small and natural, fingers together."
+    },
+    {
+      "name": "cheer",
+      "sha256": "89866e682a9ee010de8ae761f73cfcc4b22a288117b646cb5c50fc11e6cc0b99",
+      "prompt": "EXACTLY FIVE consecutive full-body keyframes side by side of one elegant idol gesture. Maintain P01's exact head design, both magenta eyes wide open, tiny closed-lip gentle smile. Feet stay firmly planted as in P01. No fists, no fighting poses. A gradual two-arm RAISE, hands far apart, like cheering in an idol concert. 1) both arms spread a little farther than in P01, lowered diagonally. 2) both arms now spread outwards below horizontal. 3) both arms stretched out wide horizontally to left and right at shoulder level, palms open. 4) both arms sweeping up above shoulders. 5) both arms high up overhead making a big victorious Y, palms open to the sky, elegant and joyful. Maintain precise face, feet firmly on ground, no jumping, no props, no expression change. Make all five distinct and never touching."
+    },
+    {
+      "name": "wave",
+      "sha256": "68828497943fe840ad4a456c6a7d96a241174633e7e21647d20f0ce6d481b9e6",
+      "prompt": "EXACTLY FIVE sequential frames, a stage idol giving a cute energetic encouragement wave. Keep exact P01 gentle closed-mouth smile, magenta eyes open. Lightly tilt her head and lean slightly toward screen right. Animate a friendly waving gesture with her far hand, viewer's right, palm facing audience, fingers held close together. Near hand rests on heart. 1) raise rightmost hand to chest, other hand at heart. 2) begin to wave at shoulder height. 3) hand raised near right ear, palm open facing audience. 4) wave high to screen right. 5) hand reaches up high at 55 degree angle diagonally toward upper right, elegant cheerful open hand. Keep both feet planted, arms graceful and fingers correct, no clenched fist. Head and torso and skirt gently follow the wave."
+    },
+    {
+      "name": "dance",
+      "sha256": "59c2cbdf4c3eeb5aa92be7c6f32f7dbd71720312745b16fbb3f93197f244f3a0",
+      "prompt": "EXACTLY FIVE distinct full-length frames side by side showing the final big gesture of a joyful idol dance, moving progressively from left to right. All faces P01 smile, magenta eyes wide open and gentle tiny curved mouth. Animate an elegant slight dip then rise with hands sweeping from low near skirt to a big wide Y overhead, ankle lifting delicately behind, like a ballerina. 1. shallow curtsy with both hands low in front. 2. knees soft, start opening arms outwards. 3. rise with arms wide out to sides below horizontal. 4. arms wide, slightly above horizontal, palms upwards. 5. arms stretched high above head in a triumphant V with open hands and fingers together, her chin tilted up. Keep weight anchored to one straight leg (screen right), as heel of viewer's LEFT leg lifts up gracefully behind her in 4 and 5. The left leg keeps its garter. Modest flaring skirt, bow trails left, no jumping or kicking. No weapons. Beautiful delicate open hands never grasping."
+    },
+    {
+      "name": "hurt",
+      "sha256": "dc5d619eb4e95a72b28e57d7b54a0e9dc8c845c2c9bc924b0095f0da4cfbd492",
+      "prompt": "EXACTLY FOUR frames in a horizontal strip. Her eyes are shut throughout, only a pair of dark lash curves and blush, no brows, NO MOUTH, completely BLANK SKIN below the eyes, same as a simple sleep face. Feet stay firmly planted like reference. Nonviolent reaction to a sudden gust blowing at her from screen right, knees bend and body recoils to screen left. 1) slight flinch, shoulders lift, hands still low. 2) leaning back a little, hands open in front of body. 3) stronger recoil arched backwards, shoulders and head pulled back to left, hands raised protectively, hair and ribbons blow left. 4) recovering balance bending gently forward, hands near waist, head bowed. No clenched fists. No impact effects."
+    },
+    {
+      "name": "fall",
+      "sha256": "25335a79aa69d087fb5d59b40a89d21a07ec63a0f408787bd752e98dce0a96b9",
+      "prompt": "EXACTLY FIVE distinct frames, left to right, a non-violent sequence of losing strength, dropping to both knees, then resting on her arms. Whole body in each frame. Same baseline for contact with floor and same head size throughout; leave more empty transparent space ABOVE later poses as she gradually becomes lower. ALL frames have closed eyes with just two dark lash curves, completely blank below, NO mouth and NO eyebrows. (1) Still standing, knees just bending, shoulders flinch and lean back, hands pulled inward. (2) knees buckle halfway, hands reaching down, head bowed toward right. (3) kneeling seated on heels, torso upright but head down, hands on lap. (4) kneeling and leaning well forward toward the RIGHT with hands on ground, head halfway down. (5) completely collapsed resting on floor on her folded sleeves in front, head and cheek on arms at floor level on RIGHT, legs tucked under skirt on LEFT. Modest skirt covers lap throughout. Never mirror."
+    },
+    {
+      "name": "dip",
+      "sha256": "7213e78812c9226d6bae54dbb6b7612bf8da480e945c896402bee992fc5f6067",
+      "prompt": "EXACTLY FOUR distinct frames, showing ONLY the kneeling portion of her descent to rest. No upright standing figures. All with eyes closed, just two smooth U-shaped lash curves, no eyebrows, no mouth, completely blank skin below eyelashes. All facing screen right. She is on BOTH knees on the floor at all times, legs tucked under skirt and shoes to left. (1) on both knees, bottom above heels, head bowed and hands reaching down. (2) sitting on heels bending forward to the right, reaching to the ground. (3) lower, on both knees and leaning far over forward onto both forearms, arms resting on the ground, face just above arms. (4) lying exhausted face down on her folded sleeves on floor in front of her, head to right, curling up. Keep the same head size in all frames and leave more space above fourth frame. No tears. Modest, skirt always covers lap."
+    },
+    {
+      "name": "fx",
+      "sha256": "aca77aa6b3bf25d9772eca9df662c9cad70e70bfaf8b3391586d5856e522f950",
+      "prompt": "Use case: stylized-concept. One sheet of isolated mini pixel-art game effects for an idol's magic, transparent PNG. A precise 3 by 3 grid with exactly NINE small SEPARATE icons, each fully visible and centered at the same scale, lots of empty space around them. No borders, labels, gridlines, ground shadows or loose background particles. Bold luminous anime game sprite style, crisp chunky pixel shapes with dark purple 1 pixel outlines, jewel-like shading, white specular highlights and saturated pink, turquoise, buttery gold. Must read well at 16 pixels. Row 1 left to right: a single solid rose-pink eighth musical note, a single golden eighth musical note, two aqua eighth musical notes beamed together. Row 2 left to right: a luminous pink heart, a golden five-pointed star with no face, a bright aqua faceted crystal shield with a gold rim and tiny gold four-point star inside. Row 3 left to right: a bright golden four-point flare, a luminous pink four-point twinkle, a blue-white four-point sparkle. Only these nine effects, no other objects or characters."
+    }
+  ]
+}

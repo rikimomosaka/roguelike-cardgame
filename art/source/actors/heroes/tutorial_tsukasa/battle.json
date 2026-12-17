@@ -1,7 +1,7 @@
 {
   "id": "tutorial_tsukasa",
-  "sourceCommit": "e5693d73",
-  "source": "docs/agent-log/2026-12-15-tsukasa-hair2/tsukasa-sprites-v7.png",
+  "sourceCommit": "80bb9a68",
+  "source": "docs/agent-log/2026-12-17-tsukasa-art2/poses-01-04.png",
   "frameSize": 256,
   "footRow": 247,
   "columns": 16,
@@ -64,20 +64,62 @@
       "row": 5,
       "frames": 12,
       "durationMs": 720,
-      "loop": false
+      "loop": false,
+      "frameMs": [
+        50,
+        50,
+        50,
+        50,
+        70,
+        80,
+        70,
+        80,
+        70,
+        50,
+        50,
+        50
+      ]
     },
     "cast": {
       "row": 6,
       "frames": 12,
       "durationMs": 720,
-      "loop": false
+      "loop": false,
+      "frameMs": [
+        50,
+        50,
+        50,
+        50,
+        70,
+        80,
+        70,
+        80,
+        70,
+        50,
+        50,
+        50
+      ]
     },
     "tactical": {
       "row": 7,
       "frames": 12,
       "durationMs": 720,
       "loop": false,
-      "ability": "tactical"
+      "ability": "tactical",
+      "frameMs": [
+        50,
+        50,
+        50,
+        50,
+        70,
+        80,
+        70,
+        80,
+        70,
+        50,
+        50,
+        50
+      ]
     },
     "skill": {
       "row": 8,
@@ -96,11 +138,27 @@
       "row": 10,
       "frames": 12,
       "durationMs": 720,
-      "loop": false
+      "loop": false,
+      "frameMs": [
+        70,
+        80,
+        70,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        80,
+        70,
+        50
+      ]
     }
   },
   "abilities": {
     "tactical": "エール",
     "ultimate": "アンコール"
-  }
+  },
+  "referencePose": "P01",
+  "production": "docs/agent-log/2026-12-17-codex-tsukasa-battle-anim-report.md"
 }
