@@ -80,7 +80,9 @@ describe('バックパック', () => {
     for (const [bag, label] of [
       [pack(), '0/9'],
       [pack(potion, card), '2/9'],
+      [pack(potion, { ...storedCard, origin: 'RewardCard' }), '8/9'],
       [pack(storedCard, potion), '8/9'],
+      [pack(storedCard, { ...potion, position: null }), '6/9'],
       [{ ...pack({ ...potion, shape: '##/#.' }, card), width: 4 }, '3/12'],
       [pack(storedCard, potion, { ...potion, id: 14, shape: '#', position: { x: 2, y: 2 } }), '9/9'],
     ] as const) {
