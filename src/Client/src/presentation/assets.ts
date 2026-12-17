@@ -112,6 +112,11 @@ export const portraitHd = (characterId: string | null | undefined): { src: strin
     ? { src: `${ROOT}/portraits_hd/${characterId}.webp`, hd: true }
     : { src: portrait(characterId), hd: false }
 
+/** 選択画面のつかさだけ振り向きの絵。図鑑やマップでは従来の顔絵を使う。 */
+export const pickPortrait = (id: string) => id === 'tutorial_tsukasa'
+  ? { src: `${ROOT}/portraits_hd/tutorial_tsukasa_pick.webp`, hd: true }
+  : portraitHd(id)
+
 export type ActorKind = 'heroes' | 'units' | 'enemies'
 /** 戦闘キャラの画像（立ち絵、横一列のシート、または共有アトラス）。 */
 export const actorSheet = (kind: ActorKind, id: string, motion = 'stand') =>

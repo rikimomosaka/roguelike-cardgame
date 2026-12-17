@@ -11,7 +11,7 @@ import {
   DEFAULT_CHARACTER_PORTRAIT,
   resolveCharacterPortrait,
 } from '../presentation/playableCharacterVisuals'
-import { portraitHd } from '../presentation/assets'
+import { pickPortrait } from '../presentation/assets'
 import { cardNames, charactersForPick, toArchiveCharacter } from './characterPickCatalog'
 import { CharacterTile } from './AchievementsScreen'
 import './AchievementsScreen.css'
@@ -200,6 +200,7 @@ export function CharacterPickScreen(props: Props) {
                     >
                       <CharacterTile
                         character={toArchiveCharacter(character)}
+                        portraitOverride={pickPortrait(character.id)}
                         cardNames={cardNames(cards)}
                         onOpenDeck={() => {}}
                       />
@@ -232,6 +233,7 @@ export function CharacterPickScreen(props: Props) {
                   >
                     <CharacterTile
                       character={toArchiveCharacter(character)}
+                      portraitOverride={pickPortrait(character.id)}
                       cardNames={cardNames(cards)}
                       onOpenDeck={() => setDeckPreviewCharacterId(character.id)}
                     />
@@ -253,8 +255,8 @@ export function CharacterPickScreen(props: Props) {
               {selectedIds.map(id => (
                 <span key={id} className="character-pick__party-member">
                   <img
-                    src={portraitHd(id).src}
-                    data-hd={portraitHd(id).hd ? '' : undefined}
+                    src={pickPortrait(id).src}
+                    data-hd={pickPortrait(id).hd ? '' : undefined}
                     alt=""
                     draggable={false}
                     onError={(event) => {

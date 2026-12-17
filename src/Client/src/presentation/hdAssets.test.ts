@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { TSUKASA_EXPRESSIONS, TITLE_LOGO, heroStandingHd, portraitHd, standingImage } from './assets'
+import { TSUKASA_EXPRESSIONS, TITLE_LOGO, heroStandingHd, pickPortrait, portraitHd, standingImage } from './assets'
 
 const PUBLIC = path.resolve(__dirname, '../../public')
 const HEROES = ['default', 'striker_shion', 'striker_cain', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa']
@@ -23,6 +23,12 @@ describe('ドット絵ではない大きな絵（きれいな立ち絵・顔絵�
       const image = portraitHd(id)
       expect(image.hd).toBe(true)
       expectLightWebp(image.src)
+      if (id === 'tutorial_tsukasa') {
+        expect(image.src).toBe('/assets/portraits_hd/tutorial_tsukasa.webp')
+        expectLightWebp(pickPortrait(id).src)
+      } else {
+        expect(pickPortrait(id)).toEqual(image)
+      }
     }
   })
 

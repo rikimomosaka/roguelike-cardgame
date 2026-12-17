@@ -125,6 +125,24 @@ describe('CharacterPickScreen', () => {
     vi.mocked(fetchPartyLimit).mockResolvedValue(1)
   })
 
+  it('練習のつかさは選択枠と選択後の表示にピック専用の絵を使う', async () => {
+    const id = 'tutorial_tsukasa'
+    vi.mocked(fetchCharacterCatalog).mockResolvedValue({
+      [id]: { ...characters.default, id, name: '歌言つかさ', hidden: true },
+    })
+    const { container } = renderPicker({
+      tutorial: { heroId: id, onSelect: vi.fn(), onOther: vi.fn(), onStart: vi.fn(), onSkip: vi.fn() },
+    })
+    const tile = await screen.findByRole('button', { name: '歌言つかさを選択' })
+    const image = tile.querySelector('.achievements__character-portrait img')!
+    const pick = '/assets/portraits_hd/tutorial_tsukasa_pick.webp'
+    expect(image).toHaveAttribute('src', pick)
+    fireEvent.click(tile)
+    expect(container.querySelector('.character-pick__party-member img')).toHaveAttribute('src', pick)
+    fireEvent.error(image)
+    expect(image).toHaveAttribute('src', '/assets/portraits/tutorial_tsukasa.png')
+  })
+
   // 複数キャラのラン（2026-12-06〜）: 押した順がスロット順。
   describe('複数キャラを選ぶ', () => {
     const trio = {

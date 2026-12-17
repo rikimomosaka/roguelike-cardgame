@@ -722,15 +722,16 @@ function CharactersTab({ players }: {
 }
 
 /** キャラクターの枠（立ち絵・名札・能力値・説明・特性・戦技・奥義・初期デッキ）。キャラクター選択画面でも使う。 */
-export function CharacterTile({ character, cardNames, onOpenDeck }: {
+export function CharacterTile({ character, cardNames, onOpenDeck, portraitOverride }: {
   character: BestiaryCharacterDto
   cardNames: Record<string, string>
   onOpenDeck: () => void
+  portraitOverride?: ReturnType<typeof portraitHd>
 }) {
   const deck = aggregateDeck(character.deck ?? [], cardNames)
   const characterClass = character.characterClass ?? null
   // プレイヤーの顔絵は原画をなめらかに縮めたきれいな版（無ければドット絵の顔絵）。
-  const playerPortrait = character.kind === 'player' ? portraitHd(character.id) : null
+  const playerPortrait = character.kind === 'player' ? portraitOverride ?? portraitHd(character.id) : null
   const image = playerPortrait
     ? playerPortrait.src
     : character.imageId

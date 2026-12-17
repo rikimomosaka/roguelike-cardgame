@@ -115,6 +115,10 @@
     z-index: 3;
   }
   .character-skill-burst[data-illustrated] .character-skill-burst__bar { width: 80%; }
+  /* つかさの帯は上の金縁が中央で下がるので、「奥義」を内側に収める。 */
+  .character-skill-burst[data-illustrated][data-character-id="tutorial_tsukasa"] .character-skill-burst__copy {
+    top: calc(50% - 55px);
+  }
 }
 @keyframes character-art-enter {
   from { opacity: 0; transform: translateX(-140px); }
