@@ -107,7 +107,7 @@ describe('バックパック', () => {
     expect(needsSorting(pack({ ...card, position: { x: 0, y: 0 }, consumable: true }))).toBe(true)
   })
 
-  it.each([false, true])('廃棄ゾーンの下で外に出すと閉じるを両端に固定し、選択に応じて中央だけ切り替える（戦闘 %s）', async battle => {
+  it.each([false, true])('廃棄へはドラッグで移し、下には選択中の操作と閉じるだけを表示する（戦闘 %s）', async battle => {
     const props = { battle, onEdit: vi.fn(), onClose: vi.fn() }
     const { rerender } = render(<BackpackWindow {...props} bag={pack()} />)
     const panel = screen.getByRole('dialog')
@@ -115,22 +115,20 @@ describe('バックパック', () => {
     expect(panel.querySelector('.pack-board')?.nextElementSibling).toHaveTextContent('廃棄')
     expect(screen.getByText('廃棄').parentElement?.nextElementSibling).toBe(footer)
     expect(panel).not.toHaveTextContent('仮置き')
-    const outside = button('外に出す')
     const close = button('閉じる')
     const actions = () => within(footer).getAllByRole('button')
-    expect(actions()).toEqual([outside, close])
-    expect(outside).toBeDisabled()
+    expect(actions()).toEqual([close])
     expect(close).toHaveFocus()
     rerender(<BackpackWindow {...props} bag={pack(storedCard, potion)} />)
-    expect(actions()).toEqual(battle ? [outside, button('手札に加える'), close] : [outside, close])
-    expect(outside).toBeEnabled()
-    fireEvent.click(button('回復薬 3列 2行'))
-    expect(actions()).toEqual([outside, button('使う'), close])
-    await act(async () => { fireEvent.click(outside) })
+    expect(actions()).toEqual(battle ? [button('手札に加える'), close] : [close])
+    const source = button('回復薬 3列 2行')
+    fireEvent.click(source)
+    expect(actions()).toEqual([button('使う'), close])
+    startDrag(source, screen.getByText('廃棄'))
+    await act(async () => { drop(source) })
     expect(props.onEdit).toHaveBeenCalledWith({ action: 'move', itemId: potion.id, position: null })
     rerender(<BackpackWindow {...props} bag={pack(storedCard, { ...potion, position: null })} />)
-    expect(actions()).toEqual([outside, button('使う'), close])
-    expect(outside).toBeDisabled()
+    expect(actions()).toEqual([button('使う'), close])
   })
 
   it.each([false, true])('3×3から6×6までマスと窓の寸法を保ち、盤面を中央に収める（戦闘 %s）', battle => {
@@ -154,7 +152,7 @@ describe('バックパック', () => {
     const actions = getComputedStyle(panel.querySelector('.pack-controls .pack-actions')!)
     expect(actions.display).toBe('grid')
     expect(actions.gridTemplateColumns).toBe('1fr auto 1fr')
-    expect(actions.justifyItems).toBe('start')
+    expect(getComputedStyle(panel.querySelector('.pack-context')!).gridColumn).toBe('2')
     expect(getComputedStyle(button('閉じる')).justifySelf).toBe('end')
     rerender(view(pack(potion, card)))
     fireEvent.click(button('回復薬 3列 2行'))
@@ -239,16 +237,16 @@ describe('バックパック', () => {
     expect(button('火炎瓶').querySelector('.pack-tray-cell .pack-icon')).toBeInTheDocument()
   })
 
-  it('収納前にも報酬カードを選び直せる', async () => {
+  it('報酬カードだけが廃棄にある時は閉じるだけで確認なしに選択へ戻る', async () => {
     const onEdit = vi.fn().mockResolvedValue(undefined)
-    render(<BackpackWindow bag={pack(potion, card)} onEdit={onEdit} onClose={vi.fn()} />)
+    const onClose = vi.fn()
+    render(<BackpackWindow bag={pack(potion, card)} onEdit={onEdit} onClose={onClose} />)
     expect(within(screen.getByRole('dialog').querySelector('footer')!).getAllByRole('button').map(b => b.textContent))
-      .toEqual(['外に出す', '選び直す', '閉じる'])
-    expect(button('外に出す')).toBeDisabled()
-    fireEvent.click(button('外に出す'))
-    expect(onEdit).not.toHaveBeenCalled()
-    await act(async () => { fireEvent.click(button('選び直す')) })
-    expect(onEdit).toHaveBeenCalledWith({ action: 'reselect', itemId: card.id })
+      .toEqual(['閉じる'])
+    await act(async () => { fireEvent.click(button('閉じる')) })
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(onEdit).toHaveBeenCalledWith({ action: 'close', confirmed: [card.id], rewardCardId: card.id })
+    expect(onClose).toHaveBeenCalledOnce()
   })
 
   it('イベントの消耗カードは選び直せず、閉じても廃棄を尋ねない', async () => {

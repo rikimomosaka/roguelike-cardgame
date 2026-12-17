@@ -213,11 +213,17 @@ export function RewardPopup(p: Props) {
         footer={
           <div className="rw-picker__footer-actions">
             {selectedCard ? <>
-              <Button disabled={!!pending} onClick={() => void choose('deck')}>デッキに加える</Button>
               {p.onPackCard && (
-                <Button disabled={!!pending} onClick={() => void choose('pack')}>バックパックに加える</Button>
+                <Button disabled={!!pending} onClick={() => void choose('pack')}>
+                  <img src={relicIcon('wide_backpack')} alt="" draggable={false} />
+                  バックパックへ
+                </Button>
               )}
-              <Button variant="secondary" disabled={!!pending} onClick={() => selectCard(null)}>戻る</Button>
+              <Button data-center variant="secondary" disabled={!!pending} onClick={() => selectCard(null)}>戻る</Button>
+              <Button disabled={!!pending} onClick={() => void choose('deck')}>
+                <img src={systemIcon('deck')} alt="" draggable={false} />
+                デッキへ
+              </Button>
             </> : <>
               {canReroll && (
                 <Button
@@ -230,6 +236,7 @@ export function RewardPopup(p: Props) {
                 </Button>
               )}
               <Button
+                data-center
                 variant="secondary"
                 onClick={async () => {
                   const succeeded = r.cardStatus !== 'Pending'

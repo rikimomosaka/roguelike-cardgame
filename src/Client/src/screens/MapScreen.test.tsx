@@ -472,7 +472,18 @@ describe('MapScreen', () => {
     expect(next).toBeEnabled()
   })
 
-  it('shows DEBUG -10HP button and fires onDebugDamage', () => {
+  it.each(['alice', 'Test', 'test1'])('hides DEBUG -10HP for account %s', accountId => {
+    localStorage.setItem('rcg.accountId', accountId)
+    render(
+      <AccountProvider>
+        <MapScreen snapshot={sampleSnapshot()} onExitToMenu={vi.fn()} onAbandon={vi.fn()} />
+      </AccountProvider>,
+    )
+    expect(screen.queryByRole('button', { name: 'DEBUG -10HP' })).toBeNull()
+  })
+
+  it('shows DEBUG -10HP and fires onDebugDamage for the test account', () => {
+    localStorage.setItem('rcg.accountId', 'test')
     const onDebugDamage = vi.fn()
     render(
       <AccountProvider>

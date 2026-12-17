@@ -89,7 +89,12 @@ describe('RewardPopup', () => {
     expect(picker.querySelectorAll('.rw-picker__card')).toHaveLength(3)
     expect(picker).not.toHaveTextContent(/1 枚選択|どこに加えますか|収納すると|整理を終える/)
     expect(strike).toHaveAttribute('aria-pressed', 'true')
-    expect(actions()).toEqual(['デッキに加える', 'バックパックに加える', '戻る'])
+    expect(actions()).toEqual(['バックパックへ', '戻る', 'デッキへ'])
+    for (const [name, icon] of [['バックパックへ', 'relics/big_bag'], ['デッキへ', 'system/deck']]) {
+      const image = screen.getByRole('button', { name }).querySelector('img')
+      expect(image).toHaveAttribute('src', `/assets/icons/${icon}.png`)
+      expect(image).toHaveAttribute('alt', '')
+    }
     fireEvent.click(bash)
     expect(strike).toHaveAttribute('aria-pressed', 'false')
     expect(bash).toHaveAttribute('aria-pressed', 'true')
@@ -109,7 +114,7 @@ describe('RewardPopup', () => {
     render(<RewardPopup reward={baseReward()} {...handlers} />)
     fireEvent.click(screen.getByText('カード報酬'))
     fireEvent.click(screen.getByText('card_strike'))
-    fireEvent.click(screen.getByText('デッキに加える'))
+    fireEvent.click(screen.getByText('デッキへ'))
     expect(screen.getByText('戻る')).toBeDisabled()
     expect(await screen.findByRole('alert')).toHaveTextContent('報酬を受け取れませんでした')
     expect(screen.getByRole('button', { name: 'card_strike' })).toHaveAttribute('aria-pressed', 'true')
@@ -124,7 +129,7 @@ describe('RewardPopup', () => {
     fireEvent.click(screen.getByText('card_strike'))
     fireEvent.click(screen.getByText('戻る'))
     fireEvent.click(screen.getByText('card_bash'))
-    fireEvent.click(screen.getByText('バックパックに加える'))
+    fireEvent.click(screen.getByText('バックパックへ'))
     await waitFor(() => expect(screen.getByText('閉じる')).toBeEnabled())
     expect(handlers.onPackCard).toHaveBeenCalledWith('card_bash')
     expect(screen.getByRole('button', { name: 'card_bash' })).toHaveAttribute('aria-pressed', 'false')
@@ -171,7 +176,7 @@ describe('RewardPopup', () => {
     expect(cardBtn.disabled).toBe(false)
     fireEvent.click(cardBtn)
     fireEvent.click(screen.getByText('card_strike'))
-    fireEvent.click(screen.getByText('デッキに加える'))
+    fireEvent.click(screen.getByText('デッキへ'))
     await waitFor(() =>
       expect(handlers.onPickCard).toHaveBeenCalledWith('card_strike'),
     )
@@ -189,7 +194,7 @@ describe('RewardPopup', () => {
     fireEvent.click(screen.getByText('カード報酬'))
     expect(screen.getByText('カードを選ぶ')).toBeDefined()
     fireEvent.click(screen.getByText('card_strike'))
-    fireEvent.click(screen.getByText('デッキに加える'))
+    fireEvent.click(screen.getByText('デッキへ'))
     await waitFor(() => {
       expect(handlers.onPickCard).toHaveBeenCalledWith('card_strike')
       expect(screen.queryByText('カードを選ぶ')).toBeNull()

@@ -35,7 +35,7 @@ async function perform(page: Page, wait: TutorialWait) {
       await expect(guide).toContainText('横２×縦３マス')
       await expect(guide).toContainText('そのバトルが終わると消える')
       await expect(guide.locator('[data-current=true]')).toContainText('「使う」')
-      await pack.getByRole('button', { name: '外に出す' }).click()
+      await pack.getByRole('button', { name: /ヘルスポーション .*列/ }).first().dragTo(pack.locator('.pack-tray'))
       await pack.getByRole('button', { name: 'ヘルスポーション', exact: true }).click()
       await expect(guide.locator('[data-current=true]')).toContainText('緑のマス')
       await expect(pack.getByRole('button', { name: '使う' })).toBeDisabled()
@@ -90,6 +90,13 @@ async function collectRewards(page: Page) {
   const gold = reward.getByRole('button', { name: /30 ゴールド/ })
   await advanceTo(page, gold)
   const balance = page.locator('.topbar__gold .topbar__num')
+  const bar = page.locator('.topbar')
+  const packBox = (await bar.getByRole('button', { name: 'バックパック' }).boundingBox())!
+  for (const selector of ['.topbar__relics', '.topbar__btn--deck']) {
+    const neighbor = (await bar.locator(selector).boundingBox())!
+    expect(packBox.height).toBeCloseTo(neighbor.height, 1)
+    expect(packBox.y).toBeCloseTo(neighbor.y, 1)
+  }
   const before = Number(await balance.innerText())
   await gold.click()
   const potion = reward.getByRole('button', { name: 'ヘルスポーション' })
@@ -120,10 +127,26 @@ async function collectRewards(page: Page) {
   const picker = page.getByRole('dialog', { name: 'カードを選ぶ' })
   await advanceTo(page, picker)
   await expect(picker.locator('.rw-picker__card')).toHaveCount(4)
-  await picker.getByRole('button', { name: '三段突き' }).click()
+  const closeBox = (await picker.getByRole('button', { name: '閉じる' }).boundingBox())!
+  const card = picker.getByRole('button', { name: '三段突き' })
+  await card.click()
   await expect(picker.locator('.rw-picker__card')).toHaveCount(4)
-  await expect(picker.getByRole('button', { name: '三段突き' })).toHaveAttribute('aria-pressed', 'true')
-  await picker.getByRole('button', { name: 'デッキに加える' }).click()
+  await expect(card).toHaveAttribute('aria-pressed', 'true')
+  const toPack = picker.getByRole('button', { name: 'バックパックへ' })
+  const toDeck = picker.getByRole('button', { name: 'デッキへ' })
+  const backBox = (await picker.getByRole('button', { name: '戻る' }).boundingBox())!
+  expect(backBox).toEqual(closeBox)
+  expect((await toPack.boundingBox())!.x).toBeLessThan(backBox.x)
+  expect((await toDeck.boundingBox())!.x).toBeGreaterThan(backBox.x)
+
+  // 報酬カードだけを「廃棄」に残して閉じると、同じ候補から選び直せる。
+  await toPack.click()
+  await expect(pack.getByRole('button', { name: '三段突き' })).toBeVisible()
+  await pack.getByRole('button', { name: '閉じる' }).click()
+  await expect(pack).toBeHidden()
+  await expect(card).toHaveAttribute('aria-pressed', 'false')
+  await card.click()
+  await toDeck.click()
   const reveal = reward.getByRole('button', { name: 'サモンカードを表示' })
   await advanceTo(page, reveal)
   await reveal.click()

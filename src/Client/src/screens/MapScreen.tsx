@@ -1169,7 +1169,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
           </div>
         )}
 
-        {import.meta.env.DEV && (
+        {import.meta.env.DEV && accountId === 'test' && (
           <div className="map-screen__debug">
             <Button onClick={onDebugDamage ?? internalDebugDamage} aria-label="DEBUG -10HP">DEBUG -10HP</Button>
           </div>

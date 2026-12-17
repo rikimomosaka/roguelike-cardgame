@@ -10,10 +10,10 @@
 }
 .pack-button {
   display:flex; align-items:center; justify-content:center; gap:5px; font-size:15px; min-width:98px;
-  height:38px; padding:0 9px; color:#ffdf95; flex-shrink:0;
+  padding:0 9px; color:#ffdf95; flex-shrink:0;
 }
 .pack-button--battle {
-  position:absolute; bottom:141px; left:142px; z-index:var(--z-hud);
+  position:absolute; bottom:141px; left:142px; height:38px; z-index:var(--z-hud);
   background:linear-gradient(#453247,#20182b); font: bold 14px var(--font-body); padding:0 5px;
 }
 .pack-button img, .pack-panel header img { image-rendering:pixelated; width:30px; height:30px; object-fit:contain; pointer-events:none }
@@ -85,8 +85,8 @@
 .pack-actions { gap:7px; flex:none }
 .pack-actions button { padding:6px 11px; white-space:nowrap }
 /* 両端の列を同じ幅にして、選択で変わる操作だけを窓の中央に置く。 */
-.pack-controls .pack-actions { display:grid; grid-template-columns:1fr auto 1fr; justify-items:start }
-.pack-context { display:flex; gap:inherit }
+.pack-controls .pack-actions { display:grid; grid-template-columns:1fr auto 1fr }
+.pack-context { grid-column:2 }
 .pack-actions .pack-close { justify-self:end }
 .pack-actions .pack-primary { color:#ffe8ab; background:linear-gradient(#3e6761,#1b403d); border-color:#89b9a2 }
 .pack-tray { min-height:0; padding:0 12px; border:1px dashed #987245; border-radius:5px; background:#100e1b }

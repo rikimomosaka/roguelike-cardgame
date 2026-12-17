@@ -183,10 +183,10 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
       if (bag.items.some(i => i.position && i.origin === 'Reward')) await finishPotion()
       if (bag.items.some(i => i.position && i.origin === 'RewardCard'))
         await claim({ cardStatus: 'Claimed' }, 'tutorial-card', '次はサモンカードの「表示」を押そう！')
-    } else if (edit.action === 'reselect' || edit.action === 'use') {
-      if (edit.action === 'use') setHp(Math.min(run.maxHp, hp + 15))
+    } else if (edit.action === 'use') {
+      setHp(Math.min(run.maxHp, hp + 15))
       setBag({ ...bag, items: bag.items.filter(i => i.id !== edit.itemId) })
-      if (edit.action === 'use' && bag.items.some(i => i.id === edit.itemId && i.origin === 'Reward'))
+      if (bag.items.some(i => i.id === edit.itemId && i.origin === 'Reward'))
         await finishPotion()
     }
   }

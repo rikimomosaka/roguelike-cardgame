@@ -205,9 +205,26 @@
 .popup__panel--picker .popup__foot { justify-content: center; }
 
 .rw-picker__footer-actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 104px 1fr;
+  width: min(100%, 548px);
+  gap: 14px;
+}
+
+/* リロールや収納先の有無にかかわらず「閉じる」と「戻る」は同じ位置。 */
+.rw-picker__footer-actions [data-center] { grid-column: 2; }
+
+.rw-picker__footer-actions .btn {
+  min-height: 48px;
   gap: 8px;
-  justify-content: center;
+  padding: 6px 10px;
+}
+
+.rw-picker__footer-actions img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  image-rendering: pixelated;
 }
 
 .rw-feedback {

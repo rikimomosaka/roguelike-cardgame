@@ -5,6 +5,7 @@
    ============================================================= */
 
 .topbar {
+  --topbar-control-height: 50px;
   position: relative;
   z-index: var(--z-topbar);
   display: flex;
@@ -33,7 +34,7 @@
   font-family: var(--font-body);
   font-size: 18px;
   font-variant-numeric: tabular-nums;
-  min-height: 50px;
+  min-height: var(--topbar-control-height);
   box-sizing: border-box;
 }
 
@@ -181,7 +182,7 @@
   cursor: grab;
   -webkit-user-select: none;
   user-select: none;
-  min-height: 50px;
+  min-height: var(--topbar-control-height);
   box-sizing: border-box;
   /* Hide native scrollbar but keep horizontal scrolling. */
 }
@@ -204,6 +205,10 @@
   flex-shrink: 0;
 }
 
+.topbar > .pack-button {
+  min-height: var(--topbar-control-height);
+}
+
 .topbar__actions {
   display: flex;
   align-items: center;
@@ -221,7 +226,7 @@
   letter-spacing: var(--ls-wide);
   cursor: pointer;
   transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
-  min-height: 50px;
+  min-height: var(--topbar-control-height);
   box-sizing: border-box;
 }
 
