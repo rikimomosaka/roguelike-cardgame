@@ -1,0 +1,94 @@
+{
+  "faces-1.png": {
+    "prompt": "Use case: identity-preserve. Image 1 is the exact face and angle to edit, image 2 shows the full costume and hair. Create one high resolution square Japanese anime game facial-expression comparison sheet, exactly THREE equal columns by FOUR equal rows, 12 close-up head portraits. Fill every cell, no borders, no text, no numbering, pale cream background. A row is ONE emotion with three visibly different performances left to right. Each cell tightly crops the SAME Tsukasa at forehead to red choker, soft short pink bob, red bows, two crossed pastel hairpins and strawberry on viewer RIGHT only, matching dark fine lashes, jewel magenta irises and pink highlights. Keep the exact head tilt, face proportions, eye spacing, art fidelity and camera of the close reference everywhere. No hands. Meticulous professional fine ink, delicate clean cel shading. Vary only eyes brows blush mouth. Maintain her appealing warm personality. Each performance must read clearly small. Follow these rows precisely from top down: 1 normal friendly attentive at rest (small parted lips / neutral soft smile / tiny open smile). 2 talking happily (small speaking e / round o / joyful speaking a), eyes open. 3 gentle kindly micro-smile lips closed (attentive / softened eyelids / lifted brows and warm cheeks). 4 bright smile (big open grin / happy crescent eyes closed mouth / beaming with teeth glint).",
+    "referenced_image_paths": [
+      "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png",
+      "art/source/standing_hd/tsukasa.png"
+    ],
+    "transparent_background": false
+  },
+  "faces-2.png": {
+    "prompt": "Use case: identity-preserve. Image 1 is the exact face and angle to edit, image 2 shows the full costume and hair. Create one high resolution square Japanese anime game facial-expression comparison sheet, exactly THREE equal columns by FOUR equal rows, 12 close-up head portraits. Fill every cell, no borders, no text, no numbering, pale cream background. A row is ONE emotion with three visibly different performances left to right. Each cell tightly crops the SAME Tsukasa at forehead to red choker, soft short pink bob, red bows, two crossed pastel hairpins and strawberry on viewer RIGHT only, matching dark fine lashes, jewel magenta irises and pink highlights. Keep the exact head tilt, face proportions, eye spacing, art fidelity and camera of the close reference everywhere. No hands. Meticulous professional fine ink, delicate clean cel shading. Vary only eyes brows blush mouth. Maintain her appealing warm personality. Each performance must read clearly small. Follow these rows precisely from top down: 1 delighted laughing eyes closed in arcs (small laugh / wide happy laugh / blush with fangless grin). 2 playful single wink (closed smile / open mouth / other eye winks). 3 cheering someone on, determined and encouraging (energetic open smile / fist-pump spirit shout / confident grin). 4 eager anticipation with sparkling wide eyes (small o / open excited smile / twinkling star pupils).",
+    "referenced_image_paths": [
+      "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png",
+      "art/source/standing_hd/tsukasa.png"
+    ],
+    "transparent_background": false
+  },
+  "faces-3.png": {
+    "prompt": "Use case: identity-preserve. Image 1 is the exact face and angle to edit, image 2 shows the full costume and hair. Create one high resolution square Japanese anime game facial-expression comparison sheet, exactly THREE equal columns by FOUR equal rows, 12 close-up head portraits. Fill every cell, no borders, no text, no numbering, pale cream background. A row is ONE emotion with three visibly different performances left to right. Each cell tightly crops the SAME Tsukasa at forehead to red choker, soft short pink bob, red bows, two crossed pastel hairpins and strawberry on viewer RIGHT only, matching dark fine lashes, jewel magenta irises and pink highlights. Keep the exact head tilt, face proportions, eye spacing, art fidelity and camera of the close reference everywhere. No hands. Meticulous professional fine ink, delicate clean cel shading. Vary only eyes brows blush mouth. Maintain her appealing warm personality. Each performance must read clearly small. Follow these rows precisely from top down: 1 proud smug success (eyes gently closed smug smile / one brow up / confident half-smile). 2 surprised raised brows with small round mouth (tiny gasp / wider gasp / stunned closed lips). 3 flustered panic (sweat drop frantic eyes / wide startled cry / alarmed brows and grimace). 4 worried and troubled (awkward apologetic smile / small wavy frown / concerned mouth parted).",
+    "referenced_image_paths": [
+      "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png",
+      "art/source/standing_hd/tsukasa.png"
+    ],
+    "transparent_background": false
+  },
+  "faces-4.png": {
+    "prompt": "Use case: identity-preserve. Image 1 is the exact face and angle to edit, image 2 shows the full costume and hair. Create one high resolution square Japanese anime game facial-expression comparison sheet, exactly THREE equal columns by FOUR equal rows, 12 close-up head portraits. Fill every cell, no borders, no text, no numbering, pale cream background. A row is ONE emotion with three visibly different performances left to right. Each cell tightly crops the SAME Tsukasa at forehead to red choker, soft short pink bob, red bows, two crossed pastel hairpins and strawberry on viewer RIGHT only, matching dark fine lashes, jewel magenta irises and pink highlights. Keep the exact head tilt, face proportions, eye spacing, art fidelity and camera of the close reference everywhere. No hands. Meticulous professional fine ink, delicate clean cel shading. Vary only eyes brows blush mouth. Maintain her appealing warm personality. Each performance must read clearly small. Follow these rows precisely from top down: 1 thinking, looking off to side (upwards / sideways / downward), small thoughtful pursed lips. 2 serious focused, eyes forward (concentrating / resolute / firm speaking). 3 fed up, level half-lidded eyes (flat mouth / small sigh / skeptical side eye). 4 mildly angry scolding, furrowed brows (small protest / annoyed closed frown / sharp open reprimand), stay cute.",
+    "referenced_image_paths": [
+      "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png",
+      "art/source/standing_hd/tsukasa.png"
+    ],
+    "transparent_background": false
+  },
+  "faces-5.png": {
+    "prompt": "Use case: identity-preserve. Image 1 is the exact face and angle to edit, image 2 shows the full costume and hair. Create one high resolution square Japanese anime game facial-expression comparison sheet, exactly THREE equal columns by FOUR equal rows, 12 close-up head portraits. Fill every cell, no borders, no text, no numbering, pale cream background. A row is ONE emotion with three visibly different performances left to right. Each cell tightly crops the SAME Tsukasa at forehead to red choker, soft short pink bob, red bows, two crossed pastel hairpins and strawberry on viewer RIGHT only, matching dark fine lashes, jewel magenta irises and pink highlights. Keep the exact head tilt, face proportions, eye spacing, art fidelity and camera of the close reference everywhere. No hands. Meticulous professional fine ink, delicate clean cel shading. Vary only eyes brows blush mouth. Maintain her appealing warm personality. Each performance must read clearly small. Follow these rows precisely from top down: 1 slight pout: just small pursed downturned lips and rosy cheeks (looking at us / side glance / eyes closed). NO swelling, NO change in jaw contour, NO cheek lines. 2 dismayed squeezed-shut eyes in gentle > < shape, delicate line work (small wavy mouth / small o / soft closed frown). 3 bashful blush (looking away shyly / shy gentle smile / eyes softly closed blushing). 4 quiet sadness no tears, warm sorrowful eyes, raised inner brows (small frown / parted lips / downward gaze). Gentle naturally drawn expressions, never distort the face shape.",
+    "referenced_image_paths": [
+      "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png",
+      "art/source/standing_hd/tsukasa.png"
+    ],
+    "transparent_background": false
+  },
+  "faces-6.png": {
+    "prompt": "Use case: identity-preserve. Image 1 is the exact face and angle to edit, image 2 shows the full costume and hair. Create one high resolution square Japanese anime game facial-expression comparison sheet, exactly THREE equal columns by FOUR equal rows, 12 close-up head portraits. Fill every cell, no borders, no text, no numbering, pale cream background. A row is ONE emotion with three visibly different performances left to right. Each cell tightly crops the SAME Tsukasa at forehead to red choker, soft short pink bob, red bows, two crossed pastel hairpins and strawberry on viewer RIGHT only, matching dark fine lashes, jewel magenta irises and pink highlights. Keep the exact head tilt, face proportions, eye spacing, art fidelity and camera of the close reference everywhere. No hands. Meticulous professional fine ink, delicate clean cel shading. Vary only eyes brows blush mouth. Maintain her appealing warm personality. Each performance must read clearly small. Follow these rows precisely from top down: 1 crying visible tears (eyes brimming / one tear rolling on cheek / sobbing eyes closed). 2 sleepy heavy eyelids (drowsy / little yawn / almost asleep). 3 serene eyes gently closed (peaceful neutral / faint smile / meditative breath). 4 relief after worry, soft brows lifted at center (sigh / grateful open eyes smiling / relieved closed eye smile with sweat bead).",
+    "referenced_image_paths": [
+      "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png",
+      "art/source/standing_hd/tsukasa.png"
+    ],
+    "transparent_background": false
+  },
+  "battle-bases.png": {
+    "prompt": "Use case: stylized-concept. A landscape comparison sheet of THREE separate alternative full-body idle key poses for the same original Japanese RPG fighter. Image 1 Tsukasa exact character reference, image 2 existing sprite for costume colors, image 3 another fighter for pixel craft, facing and weight only. Three evenly spaced alternatives on one horizontal baseline, same scale, all looking RIGHT, clear gaps, huge readable silhouettes, no ground, no text, solid flat desaturated dark blue background. Premium crisp hand-placed pixel art like a 96-pixel tall tactical RPG unit enlarged nearest neighbor. Angular hard-edged pixel clusters, deep plum outlines, controlled cel highlights, no smoothing. Keep rosy short bob above shoulders, small ahoge, crimson hair ribbons, strawberry cross clips, raspberry eyes, red choker, sailor pink top with loose sleeves, large chest bow, mint skirt and badges, white sports socks, teal and pink sneakers, long trailing scarlet waist bow. Athletic unarmed cheerful idol fighter, no props, about four heads tall. LEFT springy boxer orthodox guard with lead fist forward, rear fist cheek, knees softly bent, staggered feet. CENTER low wide martial open palm stance, weight back, facing opponent to the right, forward arm extends bent, rear fist chambered. RIGHT lively dance-inspired ready bounce with high fists, rear heel lifted, leaning forward, one foot ahead, balanced. Each entire character fits inside frame including ribbons and shoes.",
+    "referenced_image_paths": [
+      "art/source/standing_hd/tsukasa.png",
+      "src/Client/public/assets/actors/heroes/tutorial_tsukasa/stand.png",
+      "src/Client/public/assets/actors/heroes/striker_shion/stand.png"
+    ],
+    "transparent_background": false
+  },
+  "battle-actions.png": {
+    "prompt": "Use case: stylized-concept. Image 1 Tsukasa identity costume. Image 2 current standing sprite. Image 3 reference for direction and scale only. ONE landscape 3 column x 2 row sheet of six action key drawings for the SAME character in professional colorful Japanese fighting RPG pixel art. Distinct sharp pixel clusters dark plum outlines, limited palette, 4 heads tall expressive chibi. Full length each, consistent scale, large space between figures. Flat solid dark blue. No text or frames or effects. All 6 face and fight towards screen RIGHT. Pink bob, red hair bows, short ahoge, magenta eyes, pastel cross clips, pink loose sleeves and sailor collar, red bows, aqua skirt with pins, long trailing crimson ribbons, white socks and aqua high tops. Row one, from left: (1) low lean stepping into a fast straight rightwards punch, (2) pivot and high front kick to the RIGHT foot horizontal, (3) blocking with crossed forearms and bent knees. Row two: (4) fist high cheer, (5) spinning leap sweeping arms releasing encore magic, (6) recoiling back to the left from a hit. Clear anatomy, each exactly two hands two feet, no weapons, no motion streaks.",
+    "referenced_image_paths": [
+      "art/source/standing_hd/tsukasa.png",
+      "src/Client/public/assets/actors/heroes/tutorial_tsukasa/stand.png",
+      "src/Client/public/assets/actors/heroes/striker_shion/stand.png"
+    ],
+    "transparent_background": false
+  },
+  "pick.png": {
+    "prompt": "Use case: identity-preserve. Create one landscape comparison sheet of THREE separate alternative character selection portraits side by side with wide clear margins. Image 1 character Tsukasa exact outfit, image 2 old portrait for identity only, image 3 another hero for matching high quality chibi proportions, dynamic perspective and framing. All three portray Tsukasa, magenta eyes with gorgeous painted highlights, pink bob, tiny ahoge, two large ruby ribbons, strawberry with crossed pastel hairclips viewer right, red choker, loose pink sailor sleeves, chest bow, two gold stars, turquoise pleated skirt with two badges, red waist bow trails. Three expressive energetic new poses in foreshortened three-quarter view cropped at upper thighs. Left confidently leans forward with a fist extended at camera, smiling eyes focused, other fist back. Middle mid-twirl looking back to viewer giving a lively victory sign near cheek with a wink, fluttering ribbons. Right raises a pink mic high belting a cheer, free hand reaches toward viewer palm up. Clean fine ink, high-end Japanese mobile game rendering, vivid cel shading. Same scale. Nothing overlaps between portraits. Transparent background, no text, no panels, no props except the third mic.",
+    "referenced_image_paths": [
+      "art/source/standing_hd/tsukasa.png",
+      "art/source/portraits_hd/tutorial_tsukasa.png",
+      "art/source/portraits_hd/striker_shion.png"
+    ],
+    "transparent_background": true
+  },
+  "cutin.png": {
+    "prompt": "Use case: identity-preserve. Produce ONE square comparison sheet with 3 separate horizontal full skill banners stacked vertically, exactly three rows with breathing space, transparent background. Image 1 Tsukasa identity. Image 2 old banner for colors and frame. Image 3 other hero for the dynamic foreshortened angle, level of detail and horizontal composition. All three banners are Tsukasa in DIFFERENT action poses, pink short bob, tiny ahoge, red hair bows, magenta eyes, strawberry and crossed pastel pins on viewer right, red choker, loose pink sailor sleeves, chest bow. Exactly match original layout with head & arms breaking frame on LEFT THIRD, tapered EMPTY deep burgundy space spans right 60% for game lettering, luminous rose and aqua ribbons with gold trim star tips, jewel glints. No writing of any kind. First: plunging forward into a powerful punch, motion in ribbons, determined eyes. Second: belting into a pink microphone, eyes closed with joy in a dramatic tilted singing leap, other fist raised overhead. Third: spinning into camera sweeping a sparkling open palm forward, playful wink. Polished sharp detailed anime RPG key visuals with rich rim lighting and speed, consistent scale and identity. All three tips and heads fully visible, rows strictly separate.",
+    "referenced_image_paths": [
+      "art/source/standing_hd/tsukasa.png",
+      "src/Client/public/assets/ui/battle/tutorial_tsukasa/cutin.png",
+      "src/Client/public/assets/ui/battle/striker_shion/cutin.png"
+    ],
+    "transparent_background": true
+  },
+  "faces-extra.png": {
+    "prompt": "Use case: identity-preserve. Image 1 is the exact face and angle to edit, image 2 shows the full costume and hair. Create one high resolution square Japanese anime game facial-expression comparison sheet, exactly THREE equal columns by FOUR equal rows, 12 close-up head portraits. Fill every cell, no borders, no text, no numbering, pale cream background. A row is ONE emotion with three visibly different performances left to right. Each cell tightly crops the SAME Tsukasa at forehead to red choker, soft short pink bob, red bows, two crossed pastel hairpins and strawberry on viewer RIGHT only, matching dark fine lashes, jewel magenta irises and pink highlights. Keep the exact head tilt, face proportions, eye spacing, art fidelity and camera of the close reference everywhere. No hands. Meticulous professional fine ink, delicate clean cel shading. Vary only eyes brows blush mouth. Maintain her appealing warm personality. Each performance must read clearly small. Follow these rows precisely from top down: 1 warm supportive cheer with a joyful open smile, eyebrows BOTH lifted and friendly, not angry (smile / encouragement / smile with happy shining eyes). 2 quietly proud success, brows soft, mouth closed (gentle eyes closed smug smile / open eyes confident / eyes half closed content). 3 gentle comic exasperation, no sneering, even eyelids (flat lips / sigh / sideways glance). 4 soft mild cute scolding like 'oh come on', round warm eyes open, only subtle brow movements, absolutely no glare (tiny open protest / soft pout / little exclamation).",
+    "referenced_image_paths": [
+      "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png",
+      "art/source/standing_hd/tsukasa.png"
+    ],
+    "transparent_background": false
+  }
+}
