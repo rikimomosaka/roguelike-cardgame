@@ -1,5 +1,7 @@
 {
   "kind": "採用原画からのドット版",
   "mode": "native",
-  "source": "art/source/_prototypes/2026-12-15-starter-card-art/pixel/striker_basic_beheading.png"
+  "source": "art/source/_prototypes/2026-12-18-cain-beheading/original/striker_basic_beheading.png",
+  "sampling": { "width": 94, "left": 5, "top": 1, "strength": 0.84 },
+  "production": "docs/agent-log/2026-12-18-codex-tsukasa-blink2-report.md"
 }
