@@ -371,9 +371,10 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
         <p data-current={!!outside.length}>① 「廃棄」の薬を選んで緑のマスへ。<br />
           マスを押すか、ドラッグで入れよう！</p>
         <p data-current={!outside.length}>② 全部しまったら、中の薬を選ぼう。<br />
-          「使う」を押して、回復する相手を選んでね！</p>
-        <p>カード報酬も横２×縦３マスでしまえるよ。<br />
-          「手札に加える」で取り出したら、そのバトル限りの使い切りだよ。</p>
+          「使う」で回復する相手を選んでね！</p>
+        <p>報酬のカードも横２×縦３マスに入るよ。<br />
+          「手札に加える」で取り出したカードは、<br />
+          そのバトルが終わると消えるよ。</p>
       </aside>}
     </section>
     {canTake && heldId === item.id && <div className="pack-hand-drop" aria-hidden="true"

@@ -31,12 +31,17 @@ async function perform(page: Page, wait: TutorialWait) {
       // 廃棄から収納し直し、バッグの中から使用する。
       await page.locator('.pack-button--battle').first().click()
       const pack = page.locator('.pack-panel')
-      await expect(pack.getByLabel('バックパックの使い方')).toContainText('手札に加える')
+      const guide = pack.getByLabel('バックパックの使い方')
+      await expect(guide).toContainText('横２×縦３マス')
+      await expect(guide).toContainText('そのバトルが終わると消える')
+      await expect(guide.locator('[data-current=true]')).toContainText('「使う」')
       await pack.getByRole('button', { name: '外に出す' }).click()
       await pack.getByRole('button', { name: 'ヘルスポーション', exact: true }).click()
+      await expect(guide.locator('[data-current=true]')).toContainText('緑のマス')
       await expect(pack.getByRole('button', { name: '使う' })).toBeDisabled()
       await pack.getByRole('button', { name: '空き 2列 1行' }).click()
       await expect(pack.getByRole('button', { name: 'ヘルスポーション 2列' })).toHaveCount(2)
+      await expect(guide.locator('[data-current=true]')).toContainText('「使う」')
       await pack.getByRole('button', { name: '使う' }).click()
       // 狙っている間は画面全体を覆う層がクリックを受けて、その位置の相手を選ぶ。
       await expect(page.getByRole('dialog', { name: 'ポーションを使う相手を選ぶ' })).toBeVisible()
