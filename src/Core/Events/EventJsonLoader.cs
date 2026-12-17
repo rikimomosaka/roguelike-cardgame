@@ -171,6 +171,7 @@ public static class EventJsonLoader
                     OptString(e, "keyword") is { Length: > 0 } kw ? kw : null),
                 "gainCard" => new EventEffect.GainCard(
                     GetString(e, "cardId"), OptInt(e, "count") ?? 1, OptBool(e, "upgraded") ?? false),
+                "gainLegendaryConsumable" => new EventEffect.GainLegendaryConsumable(),
                 "removeCard" => ParseDeckOperation(e, EventDeckOperation.Remove, eventId),
                 "upgradeCard" => ParseDeckOperation(e, EventDeckOperation.Upgrade, eventId),
                 "duplicateCard" => ParseDeckOperation(e, EventDeckOperation.Duplicate, eventId),

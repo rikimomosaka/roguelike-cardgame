@@ -41,6 +41,7 @@ export const EVENT_EFFECT_SCHEMAS: Record<string, EventFieldSchema> = {
   gainRelicRandom: { required: { rarity: 1 } },
   grantCardReward: { required: {}, optional: { pool: 'universal', rarity: 1, cardType: 'Attack', keyword: '' } },
   gainCard: { required: { cardId: firstId('cards') }, optional: { count: 1, upgraded: false } },
+  gainLegendaryConsumable: { required: {} },
   removeCard: DECK_OPERATION,
   upgradeCard: DECK_OPERATION,
   duplicateCard: DECK_OPERATION,

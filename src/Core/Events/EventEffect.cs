@@ -28,6 +28,7 @@ namespace RoguelikeCardGame.Core.Events;
 [JsonDerivedType(typeof(LoseRelic), typeDiscriminator: "loseRelic")]
 [JsonDerivedType(typeof(GrantCardReward), typeDiscriminator: "grantCardReward")]
 [JsonDerivedType(typeof(GainCard), typeDiscriminator: "gainCard")]
+[JsonDerivedType(typeof(GainLegendaryConsumable), typeDiscriminator: "gainLegendaryConsumable")]
 [JsonDerivedType(typeof(ModifyDeck), typeDiscriminator: "modifyDeck")]
 [JsonDerivedType(typeof(GainPotion), typeDiscriminator: "gainPotion")]
 [JsonDerivedType(typeof(LosePotion), typeDiscriminator: "losePotion")]
@@ -90,6 +91,9 @@ public abstract record EventEffect
         string? Keyword = null) : EventEffect;
 
     public sealed record GainCard(string CardId, int Count = 1, bool Upgraded = false) : EventEffect;
+
+    /// <summary>クラス・キャラクターを問わず、レジェンダリーを1枚抽選してバックパックで受け取る。</summary>
+    public sealed record GainLegendaryConsumable() : EventEffect;
 
     /// <summary>
     /// デッキのカードへの操作（削除・強化・複製・変化・刻印）。

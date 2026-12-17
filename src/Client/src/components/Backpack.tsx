@@ -309,7 +309,7 @@ export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, i
       {confirmation && <div className="pack-confirm" role="alertdialog" aria-label="外の品の確認">
         <strong>外の品を手放しますか？</strong>
         <p>{confirmation.map(name).join('、')}</p>
-        {confirmation.some(i => i.origin === 'Merchant' || i.origin === 'Event') && <span>支払ったゴールドは戻りません。</span>}
+        {confirmation.some(i => i.origin === 'Merchant' || (i.origin === 'Event' && !i.card)) && <span>支払ったゴールドは戻りません。</span>}
         <div className="pack-actions"><button type="button" autoFocus disabled={busy} onClick={() => confirm(undefined)}>戻る</button>
           <button type="button" className="pack-danger" disabled={busy || !!locked}
             onClick={() => finish(confirmation)}>手放して閉じる</button></div>

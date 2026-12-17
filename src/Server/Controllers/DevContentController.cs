@@ -345,6 +345,7 @@ public sealed class DevContentController : ControllerBase
         EventEffect.GainRelicRandom value => $"{value.Rarity}レリックを獲得",
         EventEffect.GrantCardReward => "カード報酬を獲得",
         EventEffect.GainCard value => $"カード「{value.CardId}」を獲得",
+        EventEffect.GainLegendaryConsumable => EventText.DescribeEffect(effect, null),
         _ => effect.GetType().Name,
     };
 

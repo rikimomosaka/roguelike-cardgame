@@ -187,6 +187,17 @@ describe('バックパック', () => {
     expect(onEdit).toHaveBeenCalledWith({ action: 'reselect', itemId: card.id })
   })
 
+  it('イベントの消耗カードは選び直せず、手放す時に購入の注意を出さない', () => {
+    const bag = pack({ ...card, origin: 'Event', consumable: true })
+    render(<BackpackWindow bag={bag} onEdit={vi.fn()} onClose={vi.fn()} />)
+    expect(button('一閃')).toHaveTextContent('消耗')
+    expect(screen.queryByRole('button', { name: '選び直す' })).toBeNull()
+    fireEvent.click(button('閉じる'))
+    const confirm = screen.getByRole('alertdialog')
+    expect(confirm).toHaveTextContent('一閃')
+    expect(confirm).not.toHaveTextContent('ゴールド')
+  })
+
   it('見た目の位置から個体番号と左下の座標を送信する', () => {
     const onEdit = vi.fn().mockResolvedValue(undefined)
     render(<BackpackWindow bag={pack(potion, card)} onEdit={onEdit} onClose={vi.fn()} />)

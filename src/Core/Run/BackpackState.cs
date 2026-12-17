@@ -82,8 +82,9 @@ public sealed record BackpackState(int Width, int Height, int NextId, ImmutableA
     public BackpackState Receive(string id, string shape, bool potion, Receipt origin) =>
         Add(new(NextId, id, shape, potion, origin));
 
-    public BackpackState ReceiveCard(CardInstance card) =>
-        Add(new(NextId, card.Id, PackShape.Card, false, Receipt.RewardCard, Card: card));
+    // イベントで直接受け取るカードは、整理前から消耗付きで選び直しもない。
+    public BackpackState ReceiveCard(CardInstance card, Receipt origin = Receipt.RewardCard) =>
+        Add(new(NextId, card.Id, PackShape.Card, false, origin, Card: card, Consumable: origin == Receipt.Event));
 
     private BackpackState Add(PackItem item) =>
         this with { Items = Items.Add(item), NextId = checked(NextId + 1) };

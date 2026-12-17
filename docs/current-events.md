@@ -1,6 +1,6 @@
 # イベント 現行仕様
 
-> 更新日: 2026-11-29
+> 2026-12-17 更新
 > 定義は `src/Core/Data/Events/<id>.json`（正）。数値は仮で、あとから調整する前提。
 > 管理画面（ゲームデータ管理 → 各層イベント）から、下の効果・条件をすべて日本語の選択肢で編集できる。
 > 背景は `art/source/backgrounds/events/<id>.png`（480×320）。`backgroundId` を書くと別のイベントの背景を流用する（省略時はイベント ID）。
@@ -31,6 +31,7 @@
 | gainRelicRandom | 旧形式（ランダム・レア度指定）。新しい定義は gainRelic を使う | rarity |
 | grantCardReward | カード報酬（3 枚から 1 枚） | pool（universal 共通／class 自クラス／any 両方）、rarity・cardType・keyword（任意。指定すると条件に合うカードだけ） |
 | gainCard | 指定のカードを得る | cardId、count、upgraded |
+| gainLegendaryConsumable | 全レジェンダリーからクラス・キャラクターを問わず1枚を等確率で抽選し、[バックパック](current-backpack-spec.md)で消耗カードとして受け取る。デッキには加わらない | — |
 | removeCard / upgradeCard / duplicateCard / transformCard | デッキのカードを削除／強化／複製／変化 | mode（choose＝プレイヤーが選ぶ／random／all）、count、filter（任意） |
 | engraveCard | デッキのカードに刻印する（2026-11-30〜）。刻印はデッキに残り、毎バトル最初から付いている（使えばそのバトルの間だけ消える） | mode・count・filter（上と同じ）、keyword（例 `bipolar`）か effect（カード効果。例 `{"action":"draw","scope":"self","amount":1}`）のどちらか。effect があれば keyword は無視。双究は元から持つ・刻印済みのカードには刻めない（対象外） |
 | gainPotion | ポーション入手（空き枠の分だけ） | mode（random／specific＝potionId）、count |
@@ -127,6 +128,7 @@
 | forgotten_forge | 忘れられた鍛冶場 | 1・2 | common | （自分） | 炉に技を捧げる（最大HP -4、カード報酬） ／ 残された道具を売る（80ゴールド獲得） ／ 炉で技を鍛え直す（カード1枚を強化） ／ 炉を消して立ち去る |
 | fortune_teller | 占い師の天幕 | 1・2・3 | rare | （自分） | 運命を占ってもらう（50 ゴールド支払い、ランダムなレリック） ／ 手相を見てもらう（最大HP +3） ／ 運命を選ばせてもらう（90 ゴールド支払い、3つのレリックから1つ選ぶ） ／ 立ち去る |
 | gamblers_table | 賭博師の卓 | 1・2・3 | uncommon | shady_merchant | 50ゴールド賭ける（半々で 120 ゴールド） ／ 持ち物を賭ける（ランダムなレリックを失う、半々でレリック2つ） ／ 立ち去る |
+| heroic_chronicle | 一戦の英雄譚 | 1・2・3 | rare | （自分） | 栞を引き抜く（レジェンダリー消耗カード1枚） ／ 表紙の金具を外して売る（ゴールド +40） ／ 本を閉じて立ち去る |
 | lava_altar | 溶岩の祭壇 | 3 | uncommon | （自分） | 血を捧げる（最大HP -6、ランダムなレリック） ／ 祭壇の黄金を剥ぎ取る（HP -15、ゴールド +110） ／ 炎の誓いを立てる（最大HP -12、毎ターンのエナジー +1） ／ 立ち去る |
 | lost_caravan | 迷子の隊商 | 1・2 | uncommon | （自分） | 車輪を直して謝礼を探す（45ゴールド獲得） ／ 散らばった荷を調べる（6ダメージ、カード報酬） ／ 封印箱の代金を置く（75ゴールド支払う） ／ 持ち主を待たず立ち去る |
 | moonlit_garden | 月夜の庭園 | 1・2・3 | common | （自分） | 銀の果実を食べる（HP +20） ／ 黄金の根を引き抜く（8ダメージ、最大HP +6） ／ 月光の下で眠る（次の戦闘で守勢 +2） ／ 花を踏まないよう立ち去る |
@@ -148,6 +150,6 @@
 
 | 幕 | イベント数 |
 |---|---|
-| 1 | 15 |
-| 2 | 18 |
-| 3 | 14 |
+| 1 | 19 |
+| 2 | 24 |
+| 3 | 19 |

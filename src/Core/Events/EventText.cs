@@ -61,6 +61,7 @@ public static class EventText
         },
         EventEffect.GrantCardReward e => $"{CardRewardWhat(e)}カード報酬（3枚から1枚）",
         EventEffect.GainCard e => $"「{CardName(e.CardId, catalog)}」{(e.Upgraded ? "+" : "")}を{(e.Count > 1 ? $"{e.Count}枚" : "")}得る",
+        EventEffect.GainLegendaryConsumable => "全レジェンダリーからランダムに1枚を消耗カードとしてバックパックに加える",
         EventEffect.ModifyDeck e => DescribeDeck(e, catalog),
         EventEffect.GainPotion e => e.Mode == EventPickMode.Specific
             ? $"「{PotionName(e.PotionId ?? "", catalog)}」を入手"

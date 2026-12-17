@@ -283,8 +283,8 @@ public class EmbeddedDataLoaderTests
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
 
-        Assert.Equal(28, catalog.Events.Count);
-        foreach (var id in new[] { "forgotten_forge", "moonlit_garden", "sealed_vault", "lost_caravan" })
+        Assert.Equal(29, catalog.Events.Count);
+        foreach (var id in new[] { "forgotten_forge", "moonlit_garden", "sealed_vault", "lost_caravan", "heroic_chronicle" })
         {
             var definition = catalog.Events[id];
             Assert.NotEmpty(definition.Tiers);

@@ -228,6 +228,8 @@ public static class EventResolver
                 return GrantCardReward(s, reward, catalog, rng);
             case EventEffect.GainCard gc:
                 return GainCard(s, gc, catalog);
+            case EventEffect.GainLegendaryConsumable:
+                return GainLegendaryConsumable(s, catalog, rng);
             case EventEffect.ModifyDeck deck:
                 return ModifyDeck(s, deck, catalog, rng);
             case EventEffect.GainPotion potion:
@@ -382,6 +384,21 @@ public static class EventResolver
                 s = s with { Deck = s.Deck.SetItem(last, CardUpgrade.Upgrade(s.Deck[last])) };
         }
         return BestiaryTracker.NoteCardsSeen(s, new[] { gc.CardId });
+    }
+
+    private static RunState GainLegendaryConsumable(RunState s, DataCatalog catalog, IRng rng)
+    {
+        // ボス報酬のクラス・専用キャラ条件やデッキとの重複除外は適用しない。
+        var pool = catalog.Cards.Values
+            .Where(card => card.Rarity == CardRarity.Legendary && !card.IsEnemyCard)
+            .Select(card => card.Id)
+            .OrderBy(id => id, StringComparer.Ordinal)
+            .ToArray();
+        if (pool.Length == 0) return s;
+
+        var id = pool[rng.NextInt(0, pool.Length)];
+        var bag = s.Backpack.ReceiveCard(new(id), Receipt.Event);
+        return BestiaryTracker.NoteCardsSeen(s with { Backpack = bag }, [id]);
     }
 
     private static RunState ModifyDeck(RunState s, EventEffect.ModifyDeck deck, DataCatalog catalog, IRng rng)

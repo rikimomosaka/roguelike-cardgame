@@ -305,6 +305,8 @@ public static class PartyNodeFlow
                 .Where(i => active.Choices[i].Condition?.IsSatisfied(current, data) ?? true)
                 .Where(i => !active.Choices[i].Effects.OfType<EventEffect.GainPotion>().Any()
                     || current.Backpack.FindSpace(PackShape.Bottle) != null)
+                .Where(i => !active.Choices[i].Effects.OfType<EventEffect.GainLegendaryConsumable>().Any()
+                    || current.Backpack.FindSpace(PackShape.Card) != null)
                 .ToArray();
             if (choices.Length == 0) break; // 選べる物が無い時は、選ばないまま進む
             member = EventResolver.ApplyChoice(member, choices[rng.NextInt(0, choices.Length)], data, rng);

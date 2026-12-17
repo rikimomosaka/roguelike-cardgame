@@ -140,6 +140,7 @@ public static class ContentAuthoringCatalog
             ["eventEffectTypes:loseRelic"] = "レリックを失う",
             ["eventEffectTypes:grantCardReward"] = "カード報酬獲得",
             ["eventEffectTypes:gainCard"] = "指定カード獲得",
+            ["eventEffectTypes:gainLegendaryConsumable"] = "レジェンダリー消耗カード入手",
             ["eventEffectTypes:removeCard"] = "カード削除", ["eventEffectTypes:upgradeCard"] = "カード強化",
             ["eventEffectTypes:duplicateCard"] = "カード複製", ["eventEffectTypes:transformCard"] = "カード変化", ["eventEffectTypes:engraveCard"] = "カードに刻印",
             ["eventEffectTypes:gainPotion"] = "ポーション入手", ["eventEffectTypes:losePotion"] = "ポーションを失う",
@@ -229,7 +230,8 @@ public static class ContentAuthoringCatalog
         "gainGold", "payGold", "payGoldPercent", "heal", "healPercent", "fullHeal",
         "takeDamage", "takeDamagePercent", "gainMaxHp", "loseMaxHp", "modifyStat",
         "gainRelic", "loseRelic", "gainRelicRandom",
-        "grantCardReward", "gainCard", "removeCard", "upgradeCard", "duplicateCard", "transformCard", "engraveCard",
+        "grantCardReward", "gainCard", "gainLegendaryConsumable",
+        "removeCard", "upgradeCard", "duplicateCard", "transformCard", "engraveCard",
         "gainPotion", "losePotion", "upgradePotion", "expandBackpack",
         "nextBattle", "chance", "continue", "startBattle", "revealMap", "setUnknownRooms",
     });
