@@ -175,6 +175,65 @@ describe('バックパック', () => {
     }
   })
 
+  it('縦2マスの薬は最上段まで緑にし、最上段から予告した位置に収納できる', async () => {
+    const onEdit = vi.fn()
+    const bag = pack(storedCard, { ...potion, position: null })
+    const { container } = render(<BackpackWindow bag={bag} onEdit={onEdit} onClose={vi.fn()} />)
+    const top = button('空き 3列 3行')
+    fireEvent.click(button('回復薬'))
+    expect(container.querySelectorAll('[data-possible]')).toHaveLength(3)
+    expect(top).toHaveAttribute('data-possible')
+    fireEvent.mouseEnter(top)
+    expect(top).toHaveAttribute('data-preview', 'valid')
+    expect(button('空き 3列 2行')).toHaveAttribute('data-preview', 'valid')
+    expect(button('空き 3列 1行')).not.toHaveAttribute('data-preview')
+    await act(async () => { fireEvent.click(top) })
+    expect(onEdit).toHaveBeenCalledWith({ action: 'move', itemId: potion.id, position: { x: 2, y: 1 } })
+  })
+
+  it('ドラッグ中もカードが収まる6マスだけを緑にし、右上の孤立した空きマスは含めない', () => {
+    const { container } = render(<BackpackWindow bag={pack(potion, card)} onEdit={vi.fn()} onClose={vi.fn()} />)
+    const possible = () => container.querySelectorAll('[data-possible]')
+    expect(possible()).toHaveLength(6)
+    const hit = startDrag(button('一閃'), null)
+    expect(possible()).toHaveLength(6)
+    hit.mockReturnValue(button('空き 1列 1行'))
+    fireEvent.pointerMove(button('一閃'), { pointerId: 7, clientX: 110, clientY: 100 })
+    expect(possible()).toHaveLength(6)
+    expect(button('空き 2列 3行')).toHaveAttribute('data-possible')
+    expect(button('空き 3列 3行')).not.toHaveAttribute('data-possible')
+  })
+
+  it('L字の穴と、他の品が塞いで全体が収まらない空きマスは緑にしない', () => {
+    const bag = { width: 2, height: 2, items: [{ ...potion, position: null, shape: '##/#.' }] }
+    const props = { onEdit: vi.fn(), onClose: vi.fn() }
+    const { container, rerender } = render(<BackpackWindow {...props} bag={bag} />)
+    expect(container.querySelectorAll('[data-possible]')).toHaveLength(3)
+    expect(button('空き 2列 1行')).not.toHaveAttribute('data-possible')
+    const blocker = { ...potion, id: 14, shape: '#', position: { x: 1, y: 1 } }
+    rerender(<BackpackWindow {...props} bag={{ ...bag, items: [...bag.items, blocker] }} />)
+    expect(container.querySelectorAll('[data-possible]')).toHaveLength(0)
+  })
+
+  it.each([false, true])('廃棄ゾーンでも占有マスは正方形で、穴には絵も枠も置かない（戦闘 %s）', battle => {
+    const bag = pack(card, { ...potion, position: null },
+      { ...potion, id: 14, definitionId: 'fire_potion', position: null, shape: '##/#.' })
+    render(<><style>{css}</style><BackpackWindow bag={bag} battle={battle} onEdit={vi.fn()} onClose={vi.fn()} /></>)
+    for (const [name, cols, rows, count] of [['回復薬', 1, 2, 2], ['一閃', 2, 3, 6], ['火炎瓶', 2, 2, 3]] as const) {
+      const slot = button(name)
+      const unit = parseFloat(slot.style.width) / cols
+      expect(parseFloat(slot.style.height)).toBe(rows * unit)
+      const tiles = slot.querySelectorAll<HTMLElement>('.pack-tray-cell')
+      expect(tiles).toHaveLength(count)
+      for (const tile of tiles) {
+        expect(tile).toHaveStyle({ width: unit + 'px', height: unit + 'px' })
+        expect(getComputedStyle(tile).boxShadow).toContain('inset')
+        if (name === '火炎瓶') expect([tile.style.left, tile.style.bottom]).not.toEqual([unit + 'px', '0px'])
+      }
+    }
+    expect(button('火炎瓶').querySelector('.pack-tray-cell .pack-icon')).toBeInTheDocument()
+  })
+
   it('収納前にも報酬カードを選び直せる', async () => {
     const onEdit = vi.fn().mockResolvedValue(undefined)
     render(<BackpackWindow bag={pack(potion, card)} onEdit={onEdit} onClose={vi.fn()} />)

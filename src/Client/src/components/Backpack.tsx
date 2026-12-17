@@ -126,11 +126,26 @@ export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, i
     for (const i of bag.items) {
       if (i.position) for (const p of cells(i, i.position)) owners.set(p.y * bag.width + p.x, i)
     }
+    // 置ける形が覆う各マスから、クリック時に使う左下座標を引けるようにする。
+    // 下から上、左から右へ上書きすると、押したマス自体を左下にできる場合は必ずそれが残る。
+    const placements = new Map<number, PackPosition>()
+    if (item) {
+      for (let y = 0; y < bag.height; y++) {
+        for (let x = 0; x < bag.width; x++) {
+          const origin = { x, y }
+          if (isSame(item.position, origin) || !fits(bag, item, origin)) continue
+          for (const p of cells(item, origin)) placements.set(p.y * bag.width + p.x, origin)
+        }
+      }
+    }
     return Array.from({ length: bag.width * bag.height }, (_, n) => {
       const p = { x: n % bag.width, y: bag.height - 1 - Math.floor(n / bag.width) }
-      const owner = owners.get(p.y * bag.width + p.x)
-      const valid = item && !isSame(item.position, p) && fits(bag, item, p)
-      return { p, owner, valid }
+      const key = p.y * bag.width + p.x
+      const owner = owners.get(key)
+      const placement = placements.get(key)
+      // 空きマスだけを補正する。収納済みの品を押した時は、従来どおり選択を優先する。
+      const clickTarget = owner ? p : placement ?? p
+      return { p, owner, placement, clickTarget }
     })
   }, [bag, item])
   const target = !drag ? hover : drag.position === 'hand' ? undefined : drag.position
@@ -219,7 +234,21 @@ export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, i
     select(i.id)
   }
 
-  const traySize = battle ? 28 : 32
+  function footprint(i: PackItem, unit: number, mode: 'tray' | 'drag') {
+    const irregular = i.shape.includes('.')
+    // 廃棄ゾーンではカードの四辺からマスの区切りが見えるように余白を取る。
+    const artSize = mode === 'tray' && i.card ? unit * 0.78 : unit
+    return <>
+      {cells(i, { x: 0, y: 0 }).map(({ x, y }, index) => (
+        <div key={index} className={`pack-${mode}-cell`}
+          style={{ left: x * unit, bottom: y * unit, width: unit, height: unit }}>
+          {index === 0 && irregular && face(i, unit)}
+        </div>
+      ))}
+      {!irregular && face(i, artSize)}
+    </>
+  }
+
   // 盤上ではドロップと同じ左下座標に吸着。盤外では掴んだマスをカーソルの下に置く。
   const ghost = drag && item?.id === drag.id && <div className="pack-drag" aria-hidden="true"
     data-fit={target ? validDrop ? 'valid' : 'invalid' : undefined}
@@ -228,13 +257,7 @@ export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, i
       bottom: target ? target.y * size : drag.bottom,
       ...dimensions(item, size),
     }}>
-    {cells(item, { x: 0, y: 0 }).map(({ x, y }, index) => (
-      <div key={index} className="pack-drag-cell"
-        style={{ left: x * size, bottom: y * size, width: size, height: size }}>
-        {index === 0 && item.shape.includes('.') && face(item, size)}
-      </div>
-    ))}
-    {!item.shape.includes('.') && face(item, size)}
+    {footprint(item, size, 'drag')}
   </div>
   return <div className={'pack-layer' + (battle ? ' is-battle' : '') + (compact ? ' is-compact' : '')} {...handlers}
     data-dragging={!!drag || undefined}
@@ -245,20 +268,20 @@ export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, i
       </header>
       <div className="pack-board" inert={!!confirmation} onMouseLeave={() => setHover(undefined)}
         style={{ gridTemplateColumns: 'repeat(' + bag.width + ', ' + size + 'px)', gridAutoRows: size }}>
-        {board.map(({ p, owner, valid }) => (
+        {board.map(({ p, owner, placement, clickTarget }) => (
           <PackSlot key={p.x + '-' + p.y} tooltip={tooltip(owner)} disabled={busy || !receivedBag}
             aria-label={(owner ? name(owner) : '空き') + ' ' + (p.x + 1) + '列 ' + (p.y + 1) + '行'}
             data-pack-x={p.x} data-pack-y={p.y}
             data-held={owner ? owner.card ? 'card' : 'item' : undefined}
             data-active={owner && item?.id === owner.id || undefined}
-            data-possible={valid && !disabled && !drag && (!owner || owner.id === selected) || undefined}
+            data-possible={!!placement && !disabled || undefined}
             data-preview={preview.some(c => isSame(c, p)) ? validDrop ? 'valid' : 'invalid' : undefined}
-            onMouseEnter={() => setHover(owner && owner.id !== selected ? undefined : p)}
+            onMouseEnter={() => setHover(owner && owner.id !== selected ? undefined : clickTarget)}
             onPointerDown={event => { if (owner) grab(event, owner, p) }}
             onClick={() => {
               // 選択済みの品は、自身と一部重なる場所にもクリックでずらせる。
-              if (owner && (owner.id !== selected || !valid)) pick(owner)
-              else if (item) move(item.id, p)
+              if (owner && (owner.id !== selected || !isSame(placement ?? null, p))) pick(owner)
+              else if (item) move(item.id, clickTarget)
             }} />
         ))}
         {bag.items.map(i => {
@@ -278,13 +301,16 @@ export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, i
         data-drop={drag?.position === null && !!item?.position || undefined}>
         <strong>廃棄</strong>
         <div className="pack-tray-items">
-          {outside.map(i => <PackSlot key={i.id} tooltip={tooltip(i)} disabled={busy}
-            aria-label={name(i)} aria-pressed={item?.id === i.id}
-            data-lifted={drag?.id === i.id || undefined}
-            style={dimensions(i, traySize)}
-            onPointerDown={event => grab(event, i)} onClick={() => pick(i)}>
-            {face(i, traySize)}
-          </PackSlot>)}
+          {outside.map(i => {
+            const unit = Math.min(44, Math.floor((battle ? 84 : 96) / i.shape.split('/').length))
+            return <PackSlot key={i.id} tooltip={tooltip(i)} disabled={busy}
+              aria-label={name(i)} aria-pressed={item?.id === i.id}
+              data-lifted={drag?.id === i.id || undefined}
+              style={dimensions(i, unit)}
+              onPointerDown={event => grab(event, i)} onClick={() => pick(i)}>
+              {footprint(i, unit, 'tray')}
+            </PackSlot>
+          })}
         </div>
       </div> : <div className="pack-reason" role="status">
         バックパックの情報が届いていません。<br />サーバーの更新後に再読み込みしてください。

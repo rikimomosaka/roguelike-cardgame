@@ -47,7 +47,7 @@ type Props = {
 }
 
 export function RewardPopup(p: Props) {
-  const [destination, setDestination] = useState<string | null>(null)
+  const [selectedCard, setSelectedCard] = useState<string | null>(null)
   const [cardView, setCardView] = useState(false)
   const [pending, setPending] = useState<string | null>(null)
   const [justClaimed, setJustClaimed] = useState<string | null>(null)
@@ -178,70 +178,60 @@ export function RewardPopup(p: Props) {
     )
   }
 
-  if (cardView && !cardResolved && destination && p.onPackCard) {
-    const disp = cardDisplay(destination, cardCatalog, cardLabel(destination))
-    async function choose(id: string, pack: boolean) {
-      if (await runAction('card:' + id, () => pack ? p.onPackCard!(id) : p.onPickCard(id))) {
-        setDestination(null)
-        if (!pack) setCardView(false)
+  if (cardView && !cardResolved) {
+    function selectCard(id: string | null) {
+      setActionError(null)
+      setSelectedCard(selectedCard === id ? null : id)
+    }
+
+    async function choose(destination: 'deck' | 'pack') {
+      const receive = destination === 'deck' ? p.onPickCard : p.onPackCard
+      if (!selectedCard || !receive) return
+      if (await runAction('card:' + selectedCard, () => receive(selectedCard))) {
+        setSelectedCard(null)
+        if (destination === 'deck') setCardView(false)
       }
     }
-    return (
-      <Popup open variant="picker" title="どこに加えますか？" width={680} footerAlign="center"
-        footer={<div className="rw-picker__footer-actions">
-          <Button disabled={!!pending} onClick={() => void choose(destination, false)}>デッキに加える</Button>
-          <Button disabled={!!pending} onClick={() => void choose(destination, true)}>バックパックに加える</Button>
-          <Button variant="secondary" disabled={!!pending} onClick={() => setDestination(null)}>戻る</Button>
-        </div>}>
-        <div className="rw-destination">
-          <Card cardId={destination} name={disp.name} cost={disp.cost} type={disp.type}
-            rarity={disp.rarity} poolClass={disp.poolClass} description={disp.description}
-            upgradedDescription={disp.upgradedDescription} />
-          <div><strong>デッキ</strong><p>ほかのカードと一緒に引きます。</p>
-            <strong>バックパック{'\u3000'}2×3</strong>
-            <p>収納すると「消耗」が付きます。<br />手札に加えた後は、引き直せばまた使えます。使わなくても、そのバトル終了時に消滅します。</p>
-            <small>整理を終えるまでは選び直せます。</small></div>
-        </div>
-        {actionError && <p className="rw-error" role="alert">{actionError}</p>}
-      </Popup>
-    )
-  }
 
-  if (cardView && !cardResolved) {
     return (
       <Popup
         open
         variant="picker"
         title="カードを選ぶ"
-        subtitle="1 枚選択"
         width={680}
         footerAlign="center"
         footer={
           <div className="rw-picker__footer-actions">
-            {canReroll && (
+            {selectedCard ? <>
+              <Button disabled={!!pending} onClick={() => void choose('deck')}>デッキに加える</Button>
+              {p.onPackCard && (
+                <Button disabled={!!pending} onClick={() => void choose('pack')}>バックパックに加える</Button>
+              )}
+              <Button variant="secondary" disabled={!!pending} onClick={() => selectCard(null)}>戻る</Button>
+            </> : <>
+              {canReroll && (
+                <Button
+                  variant="secondary"
+                  onClick={() => void runAction('reroll', p.onRerollCard!)}
+                  aria-label="リロール"
+                  disabled={pending !== null}
+                >
+                  {pending === 'reroll' ? '再抽選中…' : 'リロール'}
+                </Button>
+              )}
               <Button
                 variant="secondary"
                 onClick={async () => {
-                  await runAction('reroll', p.onRerollCard!)
+                  const succeeded = r.cardStatus !== 'Pending'
+                    || await runAction('skip-card', p.onSkipCard)
+                  if (succeeded) setCardView(false)
                 }}
-                aria-label="リロール"
+                aria-label="閉じる"
                 disabled={pending !== null}
               >
-                {pending === 'reroll' ? '再抽選中…' : 'リロール'}
+                閉じる
               </Button>
-            )}
-            <Button
-              variant="secondary"
-              onClick={async () => {
-                const succeeded = r.cardStatus !== 'Pending'
-                  || await runAction('skip-card', p.onSkipCard)
-                if (succeeded) setCardView(false)
-              }}
-              aria-label="閉じる"
-              disabled={pending !== null}
-            >
-              閉じる
-            </Button>
+            </>}
           </div>
         }
       >
@@ -253,16 +243,14 @@ export function RewardPopup(p: Props) {
                 key={cid}
                 type="button"
                 className="rw-picker__card"
-                onClick={async () => {
-                  if (p.onPackCard) { setDestination(cid); return }
-                  const succeeded = await runAction(`card:${cid}`, () => p.onPickCard(cid))
-                  if (succeeded) setCardView(false)
-                }}
+                onClick={() => selectCard(cid)}
+                aria-pressed={selectedCard === cid}
                 aria-label={cardLabel(cid)}
                 disabled={pending !== null}
               >
                 <Card
                   cardId={cid}
+                  selected={selectedCard === cid}
                   name={disp.name}
                   cost={disp.cost}
                   type={disp.type}
@@ -274,6 +262,7 @@ export function RewardPopup(p: Props) {
               </button>
             )
           })}
+          {actionError && <p className="rw-error" role="alert">{actionError}</p>}
         </div>
       </Popup>
     )

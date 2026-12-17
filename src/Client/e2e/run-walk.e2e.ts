@@ -77,7 +77,7 @@ function createWalker(page: Page, tag: string, roomSeatName: string | null = nul
     } else if (await visible(page, '.pack-panel')) {
       if (await visible(page, '.pack-danger')) await page.locator('.pack-danger').click(SHORT)
       else await page.locator('.pack-panel').getByRole('button', { name: '閉じる', exact: true }).click(SHORT)
-    } else if (await visible(page, '.rw-destination')) {
+    } else if (await visible(page, '.rw-picker__card[aria-pressed="true"]')) {
       await page.getByRole('button', { name: 'デッキに加える' }).click(SHORT)
     } else if (await visible(page, '.rw-picker__card')) {
       // カード報酬: 左の 1 枚を取る。

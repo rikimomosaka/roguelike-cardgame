@@ -55,7 +55,8 @@
 .pack-board button[data-held=item] { background:#293747; border-color:#526d76 }
 .pack-board button[data-held=card] { background:#4c3243; border-color:#7f5662 }
 .pack-board button[data-active] { background:#634625; border-color:#af8247 }
-.pack-board button[data-possible]::after { content:''; display:block; position:absolute; inset:40%; border:1px solid #84d4b1; transform:rotate(45deg) }
+.pack-board button[data-possible]:not([data-held], [data-preview]) { background:#193537; border-color:#45776c }
+.pack-board button[data-possible]:not([data-preview])::after { content:''; position:absolute; inset:40%; border:1px solid #92e8c4; transform:rotate(45deg) }
 .pack-board button[data-preview=valid], .pack-tray[data-drop] { background:#255449; border-color:#92e8c4 }
 .pack-board button[data-preview=invalid] { background:#722f37; border-color:#ff9282 }
 .pack-piece,.pack-drag,.pack-tray-items button { display:flex; align-items:center; justify-content:center }
@@ -73,8 +74,8 @@
 .pack-drag[data-fit=valid] { --pack-fill:#5debb450; --pack-edge:#9effda }
 .pack-drag[data-fit=invalid] { --pack-fill:#ff564e59; --pack-edge:#ff9488 }
 /* 占有マスの塗りと枠は絵の背面にまとめ、穴の部分は空けておく。 */
-.pack-drag .pack-card, .pack-drag .pack-icon { position:relative; z-index:1 }
-.pack-drag-cell {
+.pack-drag .pack-card, .pack-drag .pack-icon, .pack-tray-items .pack-icon { position:relative; z-index:1 }
+.pack-drag-cell, .pack-tray-cell {
   position:absolute; background:var(--pack-fill);
   box-shadow:inset 0 0 0 1.5px var(--pack-edge);
 }
@@ -91,8 +92,11 @@
 .pack-tray { min-height:0; padding:0 12px; border:1px dashed #987245; border-radius:5px; background:#100e1b }
 .pack-tray strong { color:#e9b475; font-size:15px; padding-right:12px; border-right:1px solid #805c40 }
 .pack-tray-items { display:flex; align-items:safe center; flex:1 1 0; width:0; height:100%; gap:9px; padding:0 4px; overflow:auto }
-.pack-tray-items button { padding:0; flex:none; min-width:44px; min-height:44px; overflow:hidden }
-.pack-tray-items button[aria-pressed=true] { background:#604323; box-shadow:0 0 5px #ffcd7740 }
+.pack-tray-items button {
+  --pack-fill:#342b40; --pack-edge:#94734b;
+  position:relative; flex:none; padding:0; border:0; background:none; box-shadow:none; overflow:hidden;
+}
+.pack-tray-items button[aria-pressed=true] { --pack-fill:#604323; --pack-edge:#ffda85 }
 .pack-confirm { position:absolute; inset:0; background:#161220f7; border-radius:8px; z-index:4; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:10px; padding:26px }
 .pack-confirm strong { font-size:21px; color:#ffcc89 }
 .pack-confirm p { max-height:145px; margin:0; overflow:auto }
