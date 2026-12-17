@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { BackpackDto, PackItem } from '../api/types'
 import * as stage from '../stage'
 import { BackpackButton, BackpackWindow } from './Backpack'
-import { cells, fits, needsSorting, spaceLeft } from './packLayout'
+import { cells, fits, needsSorting, occupiedCellCount } from './packLayout'
 import { TooltipHost } from './Tooltip'
 
 vi.mock('../hooks/useUnitCatalog', () => ({ useUnitCatalog: () => ({ names: {} }) }))
@@ -62,6 +62,7 @@ describe('バックパック', () => {
     const props = { battle, onClose, onEdit }
     rerender(<BackpackWindow {...props} bag={undefined} />)
     const dialog = screen.getByRole('dialog', { name: 'バックパック' })
+    expect(dialog.querySelector('header span')?.textContent).toBe('—')
     expect(dialog).toHaveTextContent('バックパックの情報が届いていません')
     expect(button('空き 1列 1行')).toBeDisabled()
     fireEvent.click(within(dialog).getByRole('button', { name: '閉じる' }))
@@ -69,17 +70,19 @@ describe('バックパック', () => {
     expect(onEdit).not.toHaveBeenCalled()
 
     rerender(<BackpackWindow {...props} bag={pack()} />)
-    expect(dialog).toHaveTextContent('9/9')
+    expect(dialog).toHaveTextContent('0/9')
     expect(dialog).not.toHaveTextContent('中は空です')
     expect(button('空き 1列 1行')).toBeEnabled()
   })
 
-  it.each([false, true])('入口と見出しは廃棄ゾーンと穴を除いた残りマス数を表示する（戦闘 %s）', battle => {
+  it.each([false, true])('入口と見出しは廃棄ゾーンと穴を除いた使用中のマス数を表示する（戦闘 %s）', battle => {
     const { rerender } = render(<></>)
     for (const [bag, label] of [
-      [pack(), '9/9'],
-      [{ ...pack({ ...potion, shape: '##/#.' }, card), width: 4 }, '9/12'],
-      [pack(storedCard, potion, { ...potion, id: 14, shape: '#', position: { x: 2, y: 2 } }), '0/9'],
+      [pack(), '0/9'],
+      [pack(potion, card), '2/9'],
+      [pack(storedCard, potion), '8/9'],
+      [{ ...pack({ ...potion, shape: '##/#.' }, card), width: 4 }, '3/12'],
+      [pack(storedCard, potion, { ...potion, id: 14, shape: '#', position: { x: 2, y: 2 } }), '9/9'],
     ] as const) {
       rerender(<>
         <BackpackButton battle={battle} bag={bag} onClick={vi.fn()} />
@@ -92,7 +95,7 @@ describe('バックパック', () => {
 
   it('左下原点で、自分の占有位置を除いて別の品と境界を判定する', () => {
     const bag = pack(potion, card)
-    expect(spaceLeft(bag)).toBe(7)
+    expect(occupiedCellCount(bag)).toBe(2)
     expect(fits(bag, card, { x: 0, y: 0 })).toBe(true)
     expect(fits(bag, card, { x: 1, y: 0 })).toBe(false)
     expect(fits(bag, card, { x: 0, y: 1 })).toBe(false)

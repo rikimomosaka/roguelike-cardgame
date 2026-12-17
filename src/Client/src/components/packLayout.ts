@@ -11,8 +11,8 @@ export function cells(item: Pick<PackItem, 'shape'>, pos: PackPosition) {
     [...row].flatMap((v, dx) => v === '#' ? [{ x: pos.x + dx, y: pos.y + dy }] : []))
 }
 
-export function spaceLeft(bag: BackpackDto) {
-  return bag.width * bag.height - bag.items.reduce((n, i) =>
+export function occupiedCellCount(bag: BackpackDto) {
+  return bag.items.reduce((n, i) =>
     n + (i.position ? cells(i, i.position).length : 0), 0)
 }
 

@@ -5,7 +5,7 @@ import { useCardCatalog, usePotionCatalog } from '../hooks/useCardCatalog'
 import { potionIcon, relicIcon } from '../presentation/assets'
 import { Card } from './Card'
 import { cardDisplay, withConsumableKeyword } from './cardDisplay'
-import { cells, emptyPack, fits, needsSorting, spaceLeft } from './packLayout'
+import { cells, emptyPack, fits, needsSorting, occupiedCellCount } from './packLayout'
 import { potionTooltipContent } from './potionTooltip'
 import { useTooltipTarget, type TooltipContent } from './Tooltip'
 import { UpgradeBadge } from './UpgradeBadge'
@@ -13,7 +13,7 @@ import { usePackDrag } from './usePackDrag'
 import './Backpack.css'
 
 function capacity(bag?: BackpackDto) {
-  return bag ? `${spaceLeft(bag)}/${bag.width * bag.height}` : '—'
+  return bag ? `${occupiedCellCount(bag)}/${bag.width * bag.height}` : '—'
 }
 
 export function BackpackButton({ bag, battle, onClick }: {
