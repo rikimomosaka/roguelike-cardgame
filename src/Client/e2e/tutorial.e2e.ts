@@ -147,6 +147,9 @@ async function collectRewards(page: Page) {
   await expect(card).toHaveAttribute('aria-pressed', 'false')
   await card.click()
   await toDeck.click()
+  // 受取直後に報酬一覧が復帰し、デッキへの移動演出が終わってから次の会話が始まる。
+  const arrivalDialogue = page.getByTestId('dialogue-layer')
+  await expect(arrivalDialogue).toBeVisible()
   const reveal = reward.getByRole('button', { name: 'サモンカードを表示' })
   await advanceTo(page, reveal)
   await reveal.click()
@@ -155,6 +158,7 @@ async function collectRewards(page: Page) {
   await advanceTo(page, take)
   await expect(summon).toContainText('ホブゴブリン')
   await take.click()
+  await expect(arrivalDialogue).toBeVisible()
   const close = reward.getByRole('button', { name: '閉じる', exact: true })
   await advanceTo(page, close)
   await expect(reward.locator('.rw-row.is-claimed')).toHaveCount(4)
