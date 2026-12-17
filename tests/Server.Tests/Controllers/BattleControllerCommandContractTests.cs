@@ -757,9 +757,59 @@ public sealed class BattleControllerCommandContractTests : IClassFixture<TempDat
             Assert.Empty(played.State.Backpack.Items);
             Assert.Equal(2, played.State.Energy);
             Assert.Equal<BattleCardInstance>(owner.Hand, played.State.Hand);
-            Assert.DoesNotContain(played.State.DiscardPile, c => c.Consumable);
-            Assert.Contains("[K:consumable]", Assert.Single(played.ActionJournal.Entries
-                .Where(e => e.CommandId == "play-taken")).Card!.Description);
+            Assert.Equal(added, Assert.Single(played.State.DiscardPile, c => c.Consumable));
+            var entry = Assert.Single(played.ActionJournal.Entries, e => e.CommandId == "play-taken");
+            Assert.Contains("[K:consumable]", entry.Card!.Description);
+            var discarded = Assert.Single(entry.StateAfter!.DiscardPile, c => c.InstanceId == added.InstanceId);
+            Assert.True(discarded.Consumable);
+            Assert.Contains("[K:consumable]", discarded.AdjustedDescription);
+            Assert.Contains("[K:consumable]", Assert.Single(entry.StateAfter.PlayHistoryThisTurn!,
+                play => play.Card.CardInstanceId == added.InstanceId).Card.Description);
+        }
+    }
+
+    [Fact]
+    public async Task Redrawn_backpack_card_accepts_a_new_play_but_not_a_duplicate_charge()
+    {
+        var (client, accountId) = await StartBattleAsync("command-backpack-redraw");
+        using (client)
+        {
+            var start = SetPrimaryResource(accountId, p => p with
+            {
+                Energy = 3, DrawPile = [], DiscardPile = [],
+                Hand = [Card("parry", "striker_basic_parry")],
+                Backpack = Core.BackpackState.Empty.ReceiveCard(new("striker_phase_calm_blade")).Move(1, new(0, 0)).Close([]),
+            });
+            var owner = BattleParticipantAccess.GetPrimary(start.State);
+            using var take = await client.PostAsJsonAsync("/api/v1/runs/current/battle/backpack",
+                new BattleBackpackRequestDto(1, null, null, owner.ParticipantId, owner.ActorInstanceId,
+                    "take", start.State.ActionRevision, Action: "addToHand"));
+            take.EnsureSuccessStatusCode();
+            Assert.True(Store.TryGet(accountId, out var taken));
+            var blade = taken.State.Hand[1];
+
+            async Task<BattleSession> Play(PlayCardRequestDto request)
+            {
+                using var response = await client.PostAsJsonAsync(PlayCardPath, request);
+                response.EnsureSuccessStatusCode();
+                Assert.True(Store.TryGet(accountId, out var session));
+                return session;
+            }
+
+            var first = PlayRequest(owner, blade.InstanceId, "blade-1", taken.State.ActionRevision)
+                with { HandIndex = 1, TargetEnemyIndex = 0, TargetAllyIndex = null };
+            var played = await Play(first);
+            Assert.Equal(blade, Assert.Single(played.State.DiscardPile));
+            var redrawn = await Play(PlayRequest(owner, "parry", "redraw", played.State.ActionRevision));
+            Assert.Equal(blade, Assert.Single(redrawn.State.Hand));
+            var retry = await Play(first);
+            Assert.Equal(redrawn.State.ActionRevision, retry.State.ActionRevision);
+            Assert.Equal(redrawn.State.Energy, retry.State.Energy);
+            var twice = await Play(first with { HandIndex = 0, CommandId = "blade-2", ExpectedRevision = retry.State.ActionRevision });
+            Assert.Empty(twice.State.Backpack.Items);
+            Assert.Empty(twice.State.Hand);
+            Assert.Contains(blade, twice.State.DiscardPile);
+            Assert.Equal(2, twice.ActionJournal.Entries.Count(e => e.Card?.CardInstanceId == blade.InstanceId));
         }
     }
 

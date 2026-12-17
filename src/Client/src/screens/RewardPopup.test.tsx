@@ -81,6 +81,7 @@ describe('RewardPopup', () => {
     fireEvent.click(screen.getByText('card_strike'))
     fireEvent.click(screen.getByText('戻る'))
     fireEvent.click(screen.getByText('card_bash'))
+    expect(screen.getByText(/収納すると「消耗」/)).toHaveTextContent('バトル終了時に消滅')
     fireEvent.click(screen.getByText('バックパックに加える'))
     await waitFor(() => expect(handlers.onPackCard).toHaveBeenCalledWith('card_bash'))
     expect(handlers.onPickCard).not.toHaveBeenCalled()

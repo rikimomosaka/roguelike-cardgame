@@ -36,6 +36,30 @@ public class BattlePartyFinalizeTests
         run.PartyMembers.Single(m => m.MemberId == id);
 
     [Fact]
+    public void Only_the_guest_loses_their_taken_card_after_save_and_reload()
+    {
+        var bag = BackpackState.Empty.ReceiveCard(new("universal_basic_attack")).Move(1, new(0, 0)).Close([]);
+        var run = WithMember(AllHuman(PartyRun(Trio)), "player:1", m => m with { Backpack = bag })
+            with { Backpack = bag };
+        run = RunStateSerializer.Deserialize(RunStateSerializer.Serialize(run));
+        var rng = new SequentialRng(7UL);
+        var (start, _) = BattleEngine.Start(run, Encounter, rng, Catalog);
+        var taken = BattleEngine.AddBackpackCardToHand(start, "player:1", 1, rng, Catalog);
+        var guest = taken.Participants[1];
+        var (played, _) = BattleEngine.PlayCard(taken, guest.ParticipantId, guest.Hand.Length - 1, 0, null, rng, Catalog);
+        Assert.Contains(guest.Hand[^1], played.Participants[1].DiscardPile);
+        Assert.DoesNotContain(played.DiscardPile, c => c.Consumable);
+
+        var (after, _) = BattleEngine.Finalize(played with { Phase = BattlePhase.Resolved, Outcome = BattleOutcome.Victory }, run);
+        var saved = RunStateSerializer.Deserialize(RunStateSerializer.Serialize(after));
+        Assert.True(saved.Backpack.Get(1).Consumable);
+        Assert.True(Member(saved, "player:0").Backpack.Get(1).Consumable);
+        Assert.Empty(Member(saved, "player:1").Backpack.Items);
+        foreach (var member in run.PartyMembers)
+            Assert.Equal<Core.Cards.CardInstance>(member.Deck, Member(saved, member.MemberId).Deck);
+    }
+
+    [Fact]
     public void Victory_writes_hp_and_potions_back_to_each_member()
     {
         var run = WithMember(PartyRun(Trio), "player:1", m => m with { Backpack = BackpackState.FromItems([PotionId]) });

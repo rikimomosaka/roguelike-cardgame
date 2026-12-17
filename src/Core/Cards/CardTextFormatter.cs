@@ -316,8 +316,8 @@ public static class CardTextFormatter
             headerKeywordIds.Add("finisher");
         }
 
-        if (consumable && !headerKeywordIds.Contains("consumable"))
-            headerKeywordIds.Add("consumable");
+        if (consumable && !headerKeywordIds.Contains(CardKeywords.Consumable))
+            headerKeywordIds.Add(CardKeywords.Consumable);
 
         if (headerKeywordIds.Count > 0)
         {

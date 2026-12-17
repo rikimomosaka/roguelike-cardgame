@@ -32,8 +32,7 @@ public static partial class BattleEngine
             originalCost,
             paidCost,
             card.IsUpgraded,
-            (definition.EffectiveKeywords(card.IsUpgraded)
-                ?? Array.Empty<string>()).ToImmutableArray(),
+            card.SnapshotKeywords(definition),
             effects.ToImmutableArray(),
             sequence)
         {

@@ -40,9 +40,6 @@ public sealed record BattleParticipantState(
     PendingCardPlay? PendingCardPlay,
     bool IsReady)
 {
-    /// <summary>消耗したアーツの発動元。パイル操作の対象にはならない。</summary>
-    public ImmutableArray<BattleCardInstance> ConsumedPowers { get; init; } = [];
-
     /// <summary>
     /// この主人公の持ち主が人間か（戦闘開始時に、メンバーが居る = true、不在で CPU が代わっている = false）。
     /// 敗北は「持ち主が人間の主人公が 1 人も生きていない」で決まる。自分のキャラを CPU に任せても true のまま。

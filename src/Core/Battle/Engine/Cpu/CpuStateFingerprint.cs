@@ -131,9 +131,6 @@ internal static class CpuStateFingerprint
         Add(ref hash, Unordered(participant.ExhaustPile));
         Add(ref hash, Unordered(participant.SummonHeld));
         Add(ref hash, Unordered(participant.PowerCards));
-        // 通常の初期状態では、既存の探索の同点時の優先順を変えない。
-        if (!participant.ConsumedPowers.IsDefaultOrEmpty)
-            Add(ref hash, Unordered(participant.ConsumedPowers));
         if (participant.Backpack.Width != 3 || participant.Backpack.Height != 3)
         {
             Add(ref hash, participant.Backpack.Width);

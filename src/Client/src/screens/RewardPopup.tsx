@@ -199,7 +199,7 @@ export function RewardPopup(p: Props) {
             upgradedDescription={disp.upgradedDescription} />
           <div><strong>デッキ</strong><p>ほかのカードと一緒に引きます。</p>
             <strong>バックパック{'\u3000'}2×3</strong>
-            <p>収納すると「消耗」が付きます。<br />戦闘中に手札に加え、使うと消滅します。取り出したカードは使わなくても戦闘後に失います。</p>
+            <p>収納すると「消耗」が付きます。<br />手札に加えた後は、引き直せばまた使えます。使わなくても、そのバトル終了時に消滅します。</p>
             <small>整理を終えるまでは選び直せます。</small></div>
         </div>
         {actionError && <p className="rw-error" role="alert">{actionError}</p>}

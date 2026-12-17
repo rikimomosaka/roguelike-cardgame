@@ -10,7 +10,7 @@ import './CardDesc.css'
 // Shared immutable description data is intentionally colocated with its renderer.
 // eslint-disable-next-line react-refresh/only-export-components
 export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
-  consumable: { name: '消耗', desc: '効果の処理が終わると消滅する。除外されない。' },
+  consumable: { name: '消耗', desc: 'バトル終了時に消滅する。バックパックに残したカードは持ち越せる。' },
   bipolar: {
     name: '双究',
     // X は表示する双究の数に置き換える（keywordDesc）。

@@ -31,8 +31,17 @@ public sealed record BattleCardInstance(
     /// </summary>
     public CardPoolClass? PoolClassOverride { get; init; }
 
-    /// <summary>消耗。刻印を消しても伏策を回収しても個体に残る。</summary>
+    /// <summary>消耗。バトル終了時に消滅する個体の表示用。使用時の行き先には影響しない。</summary>
     public bool Consumable { get; init; }
+
+    /// <summary>使用履歴や伏策の発動記録にも、定義のキーワードと個体の消耗を残す。</summary>
+    internal ImmutableArray<string> SnapshotKeywords(CardDefinition definition)
+    {
+        var keywords = (definition.EffectiveKeywords(IsUpgraded) ?? Array.Empty<string>()).ToImmutableArray();
+        return Consumable && !keywords.Contains(CardKeywords.Consumable)
+            ? keywords.Add(CardKeywords.Consumable)
+            : keywords;
+    }
 
     /// <summary>旧state/fixtureの null を安全に空配列として扱う。</summary>
     public ImmutableArray<CardCostModifier> EffectiveCostModifiers =>

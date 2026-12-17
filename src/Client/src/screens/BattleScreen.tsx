@@ -957,7 +957,8 @@ type BattleReplayViewState = {
 type ReplayActionCardState = {
   demo: HandCardDemo
   stage: 'idle' | 'centering' | 'holding' | 'leaving'
-  /** .app-stage (1280×720) ローカル座標。手札位置 → 中央 → 捨札。 */
+  destination: ReturnType<typeof battleCardDestination>
+  /** .app-stage ローカル座標。手札位置 → 中央 → 捨札または除外。 */
   startX: number
   startY: number
   destX: number
@@ -1071,14 +1072,8 @@ function battleCardDescription(
     : card.adjustedDescription ?? definition?.description ?? ''
 }
 
-function battleCardDestination(
-  card: BattleCardInstanceDto,
-  catalog: CardCatalog | null,
-): 'discard' | 'exhaust' | 'consume' {
-  const description = battleCardDescription(card, catalog)
-  if (description.includes('[K:contingency]')) return 'exhaust'
-  if (card.consumable) return 'consume'
-  return description.includes('[K:exhaust]') ? 'exhaust' : 'discard'
+function battleCardDestination(description: string): 'discard' | 'exhaust' {
+  return description.includes('[K:contingency]') || description.includes('[K:exhaust]') ? 'exhaust' : 'discard'
 }
 
 function findPendingContingencyCard(
@@ -5387,7 +5382,7 @@ function BattleScreenInner({
         setReplayActionCard({
           demo: replayDemo,
           stage: 'idle',
-          ...measureReplayCardPath(replayDemo.instanceId),
+          ...measureReplayCardPath(entry.card.description, replayDemo.instanceId),
         })
         if (!await waitReplay(16)) return
         setReplayActionCard(current => current ? { ...current, stage: 'centering' } : null)
@@ -5462,8 +5457,8 @@ function BattleScreenInner({
   ])
 
   // 再生カードの移動経路を .app-stage ローカル座標 (1280×720) で求める。
-  // 手札にあるカードはその位置から、無ければ手札中央付近から出し、捨札へ送る。
-  function measureReplayCardPath(cardInstanceId: string | undefined) {
+  // 手札にあるカードはその位置から、無ければ手札中央付近から出す。
+  function measureReplayCardPath(description: string, cardInstanceId?: string) {
     const appRect = (document.querySelector('.app-stage') as HTMLElement | null)
       ?.getBoundingClientRect()
     const toLocal = (rect: DOMRect) => ({
@@ -5472,9 +5467,10 @@ function BattleScreenInner({
     })
     const handEl = cardInstanceId ? handCardRefs.current.get(cardInstanceId) : undefined
     const start = handEl ? toLocal(handEl.getBoundingClientRect()) : { x: stageSize().width / 2, y: stageSize().height - 100 }
-    const discardEl = discardPileRef.current
-    const dest = discardEl ? toLocal(discardEl.getBoundingClientRect()) : { x: 120, y: 640 }
-    return { startX: start.x, startY: start.y, destX: dest.x, destY: dest.y }
+    const destination = battleCardDestination(description)
+    const pile = destination === 'exhaust' ? exhaustPileRef.current : discardPileRef.current
+    const dest = pile ? toLocal(pile.getBoundingClientRect()) : { x: 120, y: 640 }
+    return { destination, startX: start.x, startY: start.y, destX: dest.x, destY: dest.y }
   }
 
   /** 自分が受けた物の知らせを出す（数秒で消える。続けて届いたら並べる）。 */
@@ -5516,7 +5512,7 @@ function BattleScreenInner({
         setReplayActionCard({
           demo: toReplayCardDemo(entry.card, cardCatalog),
           stage: 'idle',
-          ...measureReplayCardPath(undefined),
+          ...measureReplayCardPath(entry.card.description),
           // ほかの人のカードは、使ったキャラの頭上に小さく出す（画面の中央に出すと、自分の操作の邪魔になる）。
           ...(() => {
             const head = origin === 'remote' ? actorHeadPoint(entry.actorInstanceId) : null
@@ -5814,8 +5810,8 @@ function BattleScreenInner({
     const centerX = stageSize().width / 2
     const centerY = stageSize().height / 2
 
-    const dest = battleCardDestination(card, cardCatalog)
-    const destEl = dest === 'consume' ? null : dest === 'exhaust' ? exhaustPileRef.current : discardPileRef.current
+    const dest = battleCardDestination(battleCardDescription(card, cardCatalog))
+    const destEl = dest === 'exhaust' ? exhaustPileRef.current : discardPileRef.current
     let destX = centerX
     let destY = centerY
     if (destEl) {
@@ -5842,7 +5838,7 @@ function BattleScreenInner({
     // centering のスタイルだけになって transition 発火せず瞬間移動。idle で
     // mount → 2 RAF 待って初期フレーム commit → centering に flip で
     // transform interpolation が確実に走る。
-    const flight = cardFlightMs(battleTheme, effectiveMotionLevel, dest === 'consume' ? 'exhaust' : dest)
+    const flight = cardFlightMs(battleTheme, effectiveMotionLevel, dest)
     setPlayingCard({
       flight,
       entry,
@@ -5872,7 +5868,7 @@ function BattleScreenInner({
     await playSteps(resp)
     // Stage 3: leaving (パイル中心 / 喪失なら回転縮小消滅)
     //   discard/exhaust: centre -> destination pile (CSS と一致)。
-    if (dest !== 'consume') playBattleCue(dest === 'exhaust' ? 'cardExhaust' : 'cardDiscard', card.instanceId)
+    playBattleCue(dest === 'exhaust' ? 'cardExhaust' : 'cardDiscard', card.instanceId)
     setPlayingCard(p => (p ? { ...p, stage: 'leaving' } : null))
     await sleep(flight.leave)
     } catch (e) {
@@ -7845,7 +7841,7 @@ function BattleScreenInner({
           data-remote-action={remoteActionSeat !== null ? 'card' : undefined}
           data-overhead-actor={replayActionCard.overhead?.actorId}
           data-play-stage={replayActionCard.stage}
-          data-leaving-mode={replayActionCard.demo.description?.includes('[K:consumable]') ? 'consume' : 'discard'}
+          data-leaving-mode={replayActionCard.destination}
           style={(replayActionCard.overhead ? {
             // 使ったキャラの頭上: その場に出て、その場で消える（手札・捨札へは動かさない）。
             '--center-x': `${replayActionCard.overhead.x}px`,

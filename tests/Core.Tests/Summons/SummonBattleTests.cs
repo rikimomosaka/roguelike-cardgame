@@ -169,6 +169,24 @@ public class SummonBattleTests
     }
 
     [Fact]
+    public void Surviving_backpack_summon_never_adds_a_card_to_the_deck()
+    {
+        var run = SoloRun(Worm) with
+        {
+            Backpack = BackpackState.Empty.ReceiveCard(new(Worm)).Move(1, new(0, 0)).Close([]),
+        };
+        var rng = new SequentialRng(3UL);
+        var taken = BattleEngine.AddBackpackCardToHand(Start(run), "player:0", 1, rng, Catalog);
+        var (state, _) = BattleEngine.PlayCard(taken, "player:0", taken.Hand.Length - 1, null, null, rng, Catalog);
+        Assert.Equal(taken.Hand[^1].InstanceId, Assert.Single(Summons(state)).AssociatedSummonHeldInstanceId);
+
+        var (after, _) = BattleEngine.Finalize(Resolve(state), run);
+
+        Assert.Empty(after.Backpack.Items);
+        Assert.Equal<CardInstance>(run.Deck, after.Deck);
+    }
+
+    [Fact]
     public void Surviving_summon_writes_its_hp_back_to_the_deck_card()
     {
         var run = SoloRun(Worm);

@@ -2782,11 +2782,6 @@ html[data-motion='off'] .combo-gauge__delta {
   opacity: 0;
 }
 
-/* 消耗はどのパイルにも飛ばさず、中央で消す。 */
-.playing-card[data-play-stage="leaving"][data-leaving-mode="consume"] {
-  transform: translate3d(var(--center-x, 50%), var(--center-y, 50%), 0) translate(-50%, -50%) scale(.65);
-}
-
 /* Phase 10.5.M6.6: 喪失行きはその場で高速回転しながら縮小消滅。
    centering で center-x/y + scale(1.6) に到達した後、leaving では位置を
    そのまま固定して transform のみ rotate(720deg) + scale(0) に遷移。

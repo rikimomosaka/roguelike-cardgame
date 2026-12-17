@@ -17,7 +17,7 @@ public class BackpackBattleTests
         BattleParticipantAccess.Replace(s, BattleParticipantAccess.GetPrimary(s) with { Backpack = bag });
 
     [Fact]
-    public void StoredCardPaysOnceAndDisappearsAfterChoosing()
+    public void StoredCardPaysOnceAndExhaustsAfterChoosing()
     {
         var def = Card("choice", 2, CardType.Skill, ["exhaust"],
             new CardEffect("exhaustCard", EffectScope.Self, null, 1, Pile: "hand", Select: "choose"),
@@ -42,7 +42,67 @@ public class BackpackBattleTests
         Assert.Equal(9, done.Allies[0].EffectiveBlock());
         Assert.Single(done.Hand);
         Assert.Empty(done.DiscardPile);
-        Assert.False(Assert.Single(done.ExhaustPile).Consumable);
+        Assert.Equal(2, done.ExhaustPile.Length);
+        Assert.Contains(taken.Hand[2], done.ExhaustPile);
+        Assert.Contains(done.ExhaustPile, c => c.InstanceId == paused.PendingCardPlay.Choice.CandidateInstanceIds[0]);
+    }
+
+    [Fact]
+    public void StoredCardCanBeRedrawnAndPlayedAgainWithoutSpendingAnotherItem()
+    {
+        var guard = Card("guard", 1, CardType.Skill, Block(4)) with { UsesPerTurn = 2 };
+        var catalog = Catalog([guard, Card("redraw", 0, CardType.Skill, Draw(1))]);
+        var start = WithBag(NewBattle(catalog, ["redraw"]), Packed(guard.Id));
+        var rng = new SequentialRng(1);
+        var taken = BattleEngine.AddBackpackCardToHand(start, Hero, 1, rng, catalog);
+        var card = taken.Hand[1];
+        var (once, _) = BattleEngine.PlayCard(taken, Hero, 1, null, null, rng, catalog);
+        Assert.Equal(card, Assert.Single(once.DiscardPile));
+        var (redrawn, _) = BattleEngine.PlayCard(once, Hero, 0, null, null, rng, catalog);
+        Assert.Equal(card, Assert.Single(redrawn.Hand));
+        var (twice, _) = BattleEngine.PlayCard(redrawn, Hero, 0, null, null, rng, catalog);
+        Assert.Equal(8, twice.Allies[0].EffectiveBlock());
+        Assert.Equal(2, twice.CardUsesThisTurn[guard.Id]);
+        Assert.Contains(card, twice.DiscardPile);
+        Assert.Empty(twice.Backpack.Items);
+
+        // AUTO の温存価値は取り出しの1個分だけ。使用回数では増えない。
+        CpuEvaluationContext Context(BattleState root) =>
+            CpuEvaluationContext.Create(root, ActorSide.Ally, start.Allies[0].InstanceId, Hero, catalog);
+        var packed = Context(start);
+        var empty = Context(WithBag(start, BackpackState.Empty));
+        foreach (var state in new[] { taken, once, twice })
+            Assert.Equal(10 * packed.Weights.OwnHp,
+                CpuStateEvaluator.Evaluate(state, empty) - CpuStateEvaluator.Evaluate(state, packed), 6);
+    }
+
+    [Fact]
+    public void StoredPowerJoinsTheUsualPowerCardsAndTriggersOncePerPlay()
+    {
+        var power = Card("power", 1, CardType.Power, Block(2) with { Trigger = "OnPlayCard" });
+        var catalog = Catalog([power, Card("next", 0, CardType.Skill, Block(1))]);
+        var start = WithBag(NewBattle(catalog, ["next"]), Packed(power.Id));
+        var rng = new SequentialRng(1);
+        var taken = BattleEngine.AddBackpackCardToHand(start, Hero, 1, rng, catalog);
+        var (active, _) = BattleEngine.PlayCard(taken, Hero, 1, null, null, rng, catalog);
+        Assert.Equal(taken.Hand[1], Assert.Single(active.PowerCards));
+        Assert.Equal(2, active.Allies[0].EffectiveBlock());
+        var (next, _) = BattleEngine.PlayCard(active, Hero, 0, null, null, rng, catalog);
+        Assert.Equal(5, next.Allies[0].EffectiveBlock());
+    }
+
+    [Fact]
+    public void StoredCardReturnsToHandButStillRespectsTheTurnLimit()
+    {
+        var def = Card("return", 1, CardType.Skill, new CardEffect("retainSelf", EffectScope.Self, null, 0))
+            with { UsesPerTurn = 1 };
+        var catalog = Catalog([def]);
+        var start = WithBag(NewBattle(catalog, []), Packed(def.Id));
+        var rng = new SequentialRng(1);
+        var taken = BattleEngine.AddBackpackCardToHand(start, Hero, 1, rng, catalog);
+        var (after, _) = BattleEngine.PlayCard(taken, Hero, 0, null, null, rng, catalog);
+        Assert.Equal(Assert.Single(taken.Hand), Assert.Single(after.Hand));
+        Assert.Throws<InvalidOperationException>(() => BattleEngine.PlayCard(after, Hero, 0, null, null, rng, catalog));
     }
 
     [Fact]
@@ -153,5 +213,6 @@ public class BackpackBattleTests
         Assert.Equal(card.InstanceId, result.Actions[1].CardInstanceId);
         Assert.Equal(1, result.Actions[1].PaidEnergy);
         Assert.Empty(result.State.Hand);
+        Assert.Contains(card, result.State.DiscardPile);
     }
 }

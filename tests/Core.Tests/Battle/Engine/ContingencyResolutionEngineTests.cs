@@ -16,20 +16,38 @@ public sealed class ContingencyResolutionEngineTests
     private static IRng Rng() =>
         new FakeRng(new int[64], new double[16]);
 
-    [Fact]
-    public void Stored_contingency_counts_as_exhausted_only_until_triggered()
+    [Theory]
+    [InlineData(false, "discard")]
+    [InlineData(true, "exhaust")]
+    public void Recovered_stored_contingency_can_be_rearmed_and_resolves_normally(bool exhaust, string destination)
     {
         var def = Contingency("stored", ContingencyTriggerTiming.TurnStart,
-            new CardEffect("gainEnergy", EffectScope.Self, null, 1));
+            new CardEffect("gainEnergy", EffectScope.Self, null, 1), keywords: exhaust ? ["exhaust"] : null);
+        var recovery = BattlePartyStartTests.Catalog.Cards["tactician_epic_recover_scheme"];
+        var catalog = BattleFixtures.MinimalCatalog(cards: [def, recovery]);
         var card = Card(def, "stored-1") with { Consumable = true };
-        var state = ArmedState([card], [Armed(card, ContingencyTriggerTiming.TurnStart, 1)]) with { Energy = 0 };
-        Assert.Single(state.ExhaustPile);
-        var result = ContingencyResolutionEngine.ResolveTurnStart(state, Rng(),
-            BattleFixtures.MinimalCatalog(cards: [def]));
-        Assert.Equal(1, result.State.Energy);
-        Assert.Empty(result.State.ExhaustPile);
+        var other = Card(def, "other");
+        var state = ArmedState([card, other], [Armed(card, ContingencyTriggerTiming.TurnStart, 1)]) with
+        {
+            Hand = [Card(recovery, "recover")], Energy = 3,
+        };
+        var (choice, _) = BattleEngine.PlayCard(state, 0, null, null, Rng(), catalog);
+        Assert.Contains(card.InstanceId, choice.PendingCardPlay!.Choice.CandidateInstanceIds);
+        var (recovered, _) = BattleEngine.ResolveCardChoice(choice, [card.InstanceId], Rng(), catalog);
+        Assert.Equal(card, Assert.Single(recovered.Hand));
+        Assert.Empty(recovered.ArmedContingencies);
+        var (rearmed, _) = BattleEngine.PlayCard(recovered, 0, null, null, Rng(), catalog);
+        Assert.Equal(card.InstanceId, Assert.Single(rearmed.ArmedContingencies).CardInstanceId);
+        Assert.Contains(card, rearmed.ExhaustPile);
+
+        var result = ContingencyResolutionEngine.ResolveTurnStart(rearmed, Rng(), catalog);
+        Assert.Equal(rearmed.Energy + 1, result.State.Energy);
         Assert.Empty(result.State.ArmedContingencies);
-        Assert.Empty(result.State.DiscardPile);
+        Assert.Equal(exhaust, result.State.ExhaustPile.Contains(card));
+        Assert.Equal(!exhaust, result.State.DiscardPile.Contains(card));
+        var resolved = Assert.Single(result.Events, e => e.Kind == BattleEventKind.ContingencyResolved);
+        Assert.Equal(destination, resolved.Note);
+        Assert.Contains("consumable", resolved.ReenactedCard!.Keywords);
     }
 
     [Fact]

@@ -593,7 +593,7 @@ public sealed class BattleActionJournalComposerTests
             OriginalCost: 1,
             PaidCost: 0,
             IsUpgraded: true,
-            Keywords: ImmutableArray<string>.Empty,
+            Keywords: ["consumable"],
             Effects: Catalog.Cards["universal_basic_attack"].UpgradedEffects!
                 .ToImmutableArray(),
             PlaySequence: 7);
@@ -618,6 +618,7 @@ public sealed class BattleActionJournalComposerTests
         Assert.Equal("armed-basic-attack", effect.CardInstanceId);
         Assert.Equal("armed-basic-attack", effect.Card!.CardInstanceId);
         Assert.True(effect.Card.IsUpgraded);
+        Assert.Contains("[K:consumable]", effect.Card.Description);
     }
 
     [Fact]

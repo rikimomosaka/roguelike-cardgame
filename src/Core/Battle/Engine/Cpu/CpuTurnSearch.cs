@@ -1806,7 +1806,7 @@ internal sealed class CpuTurnSearch
             return left.HandIndex.CompareTo(right.HandIndex);
         });
 
-        // 消耗は使用後の行き先が異なるので、デッキの同名カードと区別する。
+        // 同名でもデッキ由来とバックパック由来では戦闘後の扱いが異なる（サモンの生存・喪失など）。
         var unique = new List<CardCandidate>(cards.Count);
         var signatures = new HashSet<(string, bool)>();
         foreach (var candidate in cards)

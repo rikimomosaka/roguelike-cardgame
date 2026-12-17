@@ -9,6 +9,9 @@ namespace RoguelikeCardGame.Core.Cards;
 /// </summary>
 public static class CardKeywords
 {
+    /// <summary>消耗。収納した個体だけに付くため、カード定義用の一覧には含めない。</summary>
+    public const string Consumable = "consumable";
+
     /// <summary>双究（位相のキーワード。カードに後から付く）。</summary>
     public const string Bipolar = "bipolar";
 

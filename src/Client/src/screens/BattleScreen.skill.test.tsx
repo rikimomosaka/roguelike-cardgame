@@ -1223,8 +1223,11 @@ describe('BattleScreen character skill integration', () => {
     })
   })
 
-  it('手札が空でも収納カードを取り出せる。使用時だけ手札からプレイし、その場で消える', async () => {
-    const added = { ...card('pack:player:0:7', 'expensive_a'), consumable: true }
+  it.each(['discard', 'exhaust'] as const)('空の手札に取り出した消耗カードを使うと通常の行き先（%s）へ移る', async destination => {
+    const added = {
+      ...card('pack:player:0:7', 'expensive_a'), consumable: true,
+      adjustedDescription: destination === 'exhaust' ? '[K:exhaust]/[K:consumable]' : '[K:consumable]',
+    }
     const initial = battleState({
       hand: [], energy: 5, actionRevision: 10,
       backpack: {
@@ -1236,7 +1239,10 @@ describe('BattleScreen character skill integration', () => {
       },
     })
     const taken = battleState({ hand: [added], energy: 5, actionRevision: 11 })
-    const played = battleState({ hand: [], energy: 0, actionRevision: 12 })
+    const played = battleState({
+      hand: [], energy: 0, actionRevision: 12,
+      ...(destination === 'exhaust' ? { exhaustPile: [added] } : { discardPile: [added] }),
+    })
     const posts: { path: string; body: unknown }[] = []
     fetchMock.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
@@ -1254,7 +1260,7 @@ describe('BattleScreen character skill integration', () => {
     const hand = container.querySelector<HTMLElement>('.hand .card')!
     expect(hand).toHaveTextContent('消耗')
     fireEvent.click(hand)
-    await waitFor(() => expect(container.querySelector('.playing-card')).toHaveAttribute('data-leaving-mode', 'consume'))
+    await waitFor(() => expect(container.querySelector('.playing-card')).toHaveAttribute('data-leaving-mode', destination))
     await waitFor(() => expect(container.querySelector('.playing-card')).toBeNull(), { timeout: 2000 })
     expect(posts).toHaveLength(2)
     expect(posts[1]).toMatchObject({ path: 'play-card', body: { handIndex: 0, cardInstanceId: added.instanceId, expectedRevision: 11 } })
@@ -1686,7 +1692,7 @@ describe('BattleScreen participant Ready and replay integration', () => {
     const wisp = { ...actor('wisp-1', 'wisp', 'Ally'), slotIndex: 1, currentHp: 30, maxHp: 30 }
     const enemyBefore = { ...actor('enemy-1', 'slime', 'Enemy'), currentHp: 30, blockDisplay: 2 }
     const enemyAfter = { ...enemyBefore, currentHp: 18, blockDisplay: 0 }
-    const cpuCard = card('spark-1', 'expensive_a', 1)
+    const cpuCard = { ...card('spark-1', 'expensive_a', 1), consumable: true }
     const primary = participant({ hand: battleState().hand })
     const cpuBefore = participant({
       participantId: 'cpu:wisp-1',
@@ -1762,7 +1768,7 @@ describe('BattleScreen participant Ready and replay integration', () => {
             originalCost: 1,
             currentCost: 1,
             paidCost: 1,
-            description: '敵単体に9アタック。',
+            description: '[K:consumable]\n敵単体に9アタック。',
             costChanges: [],
           },
           targetActorInstanceIds: ['enemy-1'],
@@ -1855,6 +1861,8 @@ describe('BattleScreen participant Ready and replay integration', () => {
       return element as HTMLElement
     }, { timeout: 2_500 })
     expect(replayCard.querySelector('.card__name')).toHaveTextContent('火花')
+    expect(replayCard).toHaveAttribute('data-leaving-mode', 'discard')
+    expect(replayCard.querySelector('.card__desc')).toHaveTextContent('消耗')
     expect(replayCard.querySelector('.card__desc')).toHaveTextContent('敵単体に9アタック。')
     // The source card is already represented by the central playback card;
     // it must not remain duplicated in the participant hand.

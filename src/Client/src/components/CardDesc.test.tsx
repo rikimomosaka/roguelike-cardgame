@@ -22,6 +22,12 @@ describe('CardDesc', () => {
     expect(kw?.getAttribute('data-keyword')).toBe('wild')
   })
 
+  it('消耗の説明は取り出したバトルの終了時を示す', () => {
+    expect(extractCardDescRefs('[K:consumable]')[0]).toMatchObject({
+      name: '消耗', desc: 'バトル終了時に消滅する。バックパックに残したカードは持ち越せる。',
+    })
+  })
+
   it('renders a counted keyword as name plus a yellow count', () => {
     const { container } = render(<CardDesc text="[K:bipolar|2]" />)
     const kw = container.querySelector('.card-desc-keyword')

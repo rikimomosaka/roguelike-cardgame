@@ -397,13 +397,6 @@ internal static class ContingencyResolutionEngine
             throw new InvalidOperationException(
                 $"Contingency card definition '{card.CardDefinitionId}' does not exist.");
 
-        if (card.Consumable)
-            return new CardDestinationCompletion(
-                BattleEngine.PruneArmedContingencies(state with
-                {
-                    ExhaustPile = state.ExhaustPile.RemoveAt(exhaustIndex),
-                }), "consumed");
-
         bool hasExhaust = definition.EffectiveKeywords(card.IsUpgraded)
             ?.Contains("exhaust", StringComparer.Ordinal) == true;
         if (hasExhaust)
@@ -457,8 +450,7 @@ internal static class ContingencyResolutionEngine
             originalCost,
             PaidCost: 0,
             card.IsUpgraded,
-            (definition.EffectiveKeywords(card.IsUpgraded)
-                ?? Array.Empty<string>()).ToImmutableArray(),
+            card.SnapshotKeywords(definition),
             effects.ToImmutableArray(),
             PlaySequence: armed.ArmedOrdinal)
         {

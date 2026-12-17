@@ -683,7 +683,8 @@ internal static class BattleActionJournalComposer
             OriginalCost: originalCost,
             CurrentCost: Math.Max(0, paidCost),
             PaidCost: Math.Max(0, paidCost),
-            Description: CardTextFormatter.Format(definition, upgraded: false),
+            Description: CardTextFormatter.Format(definition, upgraded: false, CardActorContext.Empty,
+                consumable: card?.Consumable == true),
             PoolClass: (card?.EffectivePoolClass(definition)
                 ?? definition.PoolClass
                 ?? CardPoolClass.Universal).ToString());
@@ -779,7 +780,8 @@ internal static class BattleActionJournalComposer
             CurrentCost: snapshot.OriginalCost,
             PaidCost: 0,
             Description: CardTextFormatter.Format(
-                definition, upgraded: snapshot.IsUpgraded),
+                definition, snapshot.IsUpgraded, CardActorContext.Empty,
+                consumable: !snapshot.Keywords.IsDefaultOrEmpty && snapshot.Keywords.Contains(CardKeywords.Consumable)),
             PoolClass: snapshot.EffectivePoolClass(definition).ToString());
     }
 
