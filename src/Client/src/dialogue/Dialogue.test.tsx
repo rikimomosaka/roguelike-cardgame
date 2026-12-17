@@ -54,13 +54,14 @@ describe('会話ウインドウ', () => {
       id: 'tsukasa-fallback',
       cast: { center: { id: 'tsukasa', name: 'つかさ' } },
       lines: [
-        { side: 'center', expression: 'sparkle_small', text: '期待' },
+        { side: 'center', expression: 'sparkle', text: '期待' },
         { side: 'center', expression: 'blush_g', text: '照れ' },
       ],
     })
     const face = () => document.querySelector('.dlg__actor--center img')!
+    expect(face().getAttribute('src')).toBe('/assets/dialogue/tsukasa_sparkle.webp')
     fireEvent.error(face())
-    expect(face().getAttribute('src')).toBe('/assets/dialogue/tsukasa_sparkle_small.png')
+    expect(face().getAttribute('src')).toBe('/assets/dialogue/tsukasa_sparkle.png')
     expect(face().classList.contains('is-hd')).toBe(false)
 
     typeChars(2)

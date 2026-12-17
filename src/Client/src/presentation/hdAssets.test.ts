@@ -41,10 +41,13 @@ describe('ドット絵ではない大きな絵（きれいな立ち絵・顔絵�
     for (const id of HEROES) expectLightWebp(heroStandingHd(id)!)
   })
 
-  it('つかさの会話用28表情には、それぞれ専用のHDと代替のドット絵がある', () => {
+  it('つかさの会話用27表情には、それぞれ専用のHDと代替のドット絵がある', () => {
     const expressions = Object.keys(TSUKASA_EXPRESSIONS)
-    expect(expressions).toHaveLength(28)
-    expect(expressions).toEqual(expect.arrayContaining(['sparkle', 'squeeze', 'blush', 'sparkle_small', 'blush_g', 'blush_i', 'blush_j']))
+    expect(expressions).toHaveLength(27)
+    expect(expressions[7]).toBe('sparkle')
+    expect(TSUKASA_EXPRESSIONS.sparkle).toBe('期待')
+    expect(expressions.slice(17, 19)).toEqual(['squeeze', 'blush'])
+    expect(expressions.slice(24)).toEqual(['blush_g', 'blush_i', 'blush_j'])
     for (const expression of expressions) {
       const { src, hd, fallback } = standingImage('tsukasa', expression)
       expect(hd).toBe(true)
@@ -56,7 +59,7 @@ describe('ドット絵ではない大きな絵（きれいな立ち絵・顔絵�
   })
 
   it('従来版に追加表情を指定した場合は従来の通常顔を使う', () => {
-    for (const expression of ['sparkle_small', 'blush_g', 'blush_i', 'blush_j']) {
+    for (const expression of ['blush_g', 'blush_i', 'blush_j']) {
       expect(standingImage('tsukasa', expression, 'original')).toEqual(standingImage('tsukasa', 'normal', 'original'))
     }
   })

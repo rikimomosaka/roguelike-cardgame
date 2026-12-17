@@ -314,6 +314,7 @@ node tools/art-pipeline/build-assets.mjs icons/relics   # 種類を指定
   タイトルロゴは `key-logo.mjs` が緑を抜いた絵（`art/source/ui/title/logo.png`、1414×933）を横 880 に縮めて WebP にする
   （画面では横 440 で出す。舞台は窓に合わせて拡大するので、その 2 倍を持つ）。ドット絵は元から小さいので PNG のまま。
 - キャラ別テーマのつかさの会話には `presentation/assets.ts` の `TSUKASA_EXPRESSIONS` を使う。
+  [基本24種と照れの追加3種](current-dialogue-spec.md)の計27種。期待の顔は口を小さくした08J＋（`sparkle.png`）に統一する。
   通常は `dialogue/tsukasa.webp`、ほかは `dialogue/tsukasa_<表情>.webp`、代替は通常も含め `dialogue/tsukasa_<表情>.png`。
   [位置合わせ済みの顔](../art/source/dialogue/tsukasa/faces/)は126×126。HD立ち絵の左上から (279, 135) に重ね、ドット版では42×42に縮めて (93, 45) に重ねる。
   `node tools/art-pipeline/tsukasa-dialogue.mjs --ffmpeg <ffmpeg>` で両方を書き出す。切り替え時の色の揺れを防ぐため、HDの共通部分のRGBを5刻みに揃え、顔と合成してから可逆WebPにする。
