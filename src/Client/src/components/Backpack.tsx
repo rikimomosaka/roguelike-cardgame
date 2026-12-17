@@ -292,17 +292,17 @@ export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, i
       <footer className="pack-controls" inert={!!confirmation}>
         {item && (error || restriction) && <div className="pack-reason" role="status">{error || restriction}</div>}
         <div className="pack-actions">
-          {item && <>
-            {item.card ? battle && <button type="button" className="pack-primary" disabled={!canTake}
+          <button type="button" disabled={disabled || !item?.position}
+            onClick={() => move(item.id, null)}>外に出す</button>
+          <div className="pack-context">
+            {item && (item.card ? battle && <button type="button" className="pack-primary" disabled={!canTake}
               onClick={() => move(item.id, 'hand')}>手札に加える</button>
               : <button type="button" className="pack-primary" disabled={busy || !!restriction || battleOnly}
                 title={battleOnly ? '戦闘中のみ使用できます' : undefined}
-                onClick={() => onUse ? onUse(item.id) : void commit({ action: 'use', itemId: item.id })}>使う</button>}
-            {item.position && <button type="button" disabled={disabled}
-              onClick={() => move(item.id, null)}>外に出す</button>}
-            {reward?.id === item.id && <button type="button" disabled={disabled}
+                onClick={() => onUse ? onUse(item.id) : void commit({ action: 'use', itemId: item.id })}>使う</button>)}
+            {reward && reward.id === item?.id && <button type="button" disabled={disabled}
               onClick={() => void commit({ action: 'reselect', itemId: reward.id }, true)}>選び直す</button>}
-          </>}
+          </div>
           <button type="button" className="pack-close" autoFocus disabled={busy} onClick={closeWindow}>閉じる</button>
         </div>
       </footer>

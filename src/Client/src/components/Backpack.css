@@ -84,7 +84,10 @@
 .pack-reason { color:#a3d5cb; font-size:14px; line-height:20px; text-align:center; overflow:auto; overflow-wrap:anywhere; max-width:100% }
 .pack-actions { gap:7px; flex:none }
 .pack-actions button { padding:6px 11px; white-space:nowrap }
-.pack-actions .pack-close { margin-left:auto }
+/* 両端の列を同じ幅にして、選択で変わる操作だけを窓の中央に置く。 */
+.pack-controls .pack-actions { display:grid; grid-template-columns:1fr auto 1fr; justify-items:start }
+.pack-context { display:flex; gap:inherit }
+.pack-actions .pack-close { justify-self:end }
 .pack-actions .pack-primary { color:#ffe8ab; background:linear-gradient(#3e6761,#1b403d); border-color:#89b9a2 }
 .pack-tray { min-height:0; padding:0 12px; border:1px dashed #987245; border-radius:5px; background:#100e1b }
 .pack-tray strong { color:#e9b475; font-size:15px; padding-right:12px; border-right:1px solid #805c40 }
