@@ -20,6 +20,8 @@
 .screen-transition__veil {
   position: absolute;
   inset: 0;
+  /* 退場した幕の分までスクロールすると、報酬選択時にバックパックが画面外にずれる。 */
+  overflow: hidden;
   z-index: var(--z-screen-transition);
   pointer-events: none;
   opacity: 0;
