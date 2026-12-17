@@ -22,10 +22,11 @@ describe('CardDesc', () => {
     expect(kw?.getAttribute('data-keyword')).toBe('wild')
   })
 
-  it('消耗の説明は取り出したバトルの終了時を示す', () => {
-    expect(extractCardDescRefs('[K:consumable]')[0]).toMatchObject({
-      name: '消耗', desc: 'バトル終了時に消滅する。バックパックに残したカードは持ち越せる。',
-    })
+  it('喪失と消耗はそれぞれ除外と消滅の説明だけを表示する', () => {
+    expect(extractCardDescRefs('[K:exhaust]/[K:consumable]')).toMatchObject([
+      { name: '喪失', desc: 'このカードを除外する。' },
+      { name: '消耗', desc: 'バトル終了時に消滅する。' },
+    ])
   })
 
   it('renders a counted keyword as name plus a yellow count', () => {

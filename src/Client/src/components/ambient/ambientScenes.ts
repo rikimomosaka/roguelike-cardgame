@@ -247,17 +247,15 @@ export const AMBIENT_SCENES: Readonly<Record<string, AmbientScene>> = {
   },
   event_heroic_chronicle: {
     src: EVENT('heroic_chronicle'), width: 480, height: 320,
-    rays: [{ x: 245, y: 40, w: 54, h: 200, angle: 0, color: 'rgba(170, 214, 255, 1)', min: 0.08, max: 0.19, period: 12 }],
+    rays: [{ x: 72, y: 46, w: 68, h: 164, angle: -44, color: 'rgba(125, 222, 255, 1)', min: 0.06, max: 0.16, period: 12 }],
     glows: [
-      { x: 100, y: 80, r: 16, color: '#ffc66a', min: 0.18, max: 0.32, period: 2.2 },
-      { x: 385, y: 80, r: 16, color: '#ffc66a', min: 0.18, max: 0.32, period: 2.6, delay: -1 },
-      { x: 40, y: 165, r: 16, color: '#ffc66a', min: 0.18, max: 0.32, period: 2.4, delay: -0.5 },
-      { x: 195, y: 185, r: 14, color: '#ffc66a', min: 0.16, max: 0.3, period: 2.9, delay: -1.6 },
-      { x: 415, y: 175, r: 16, color: '#ffc66a', min: 0.18, max: 0.32, period: 2.1, delay: -0.8 },
-      { x: 233, y: 238, r: 40, ry: 14, color: '#ffda77', min: 0.12, max: 0.28, period: 3.2, style: 'pulse' },
+      { x: 68, y: 47, r: 46, color: '#73e2ff', min: 0.06, max: 0.16, period: 12, style: 'pulse' },
+      { x: 269, y: 147, r: 55, ry: 28, color: '#ffbd53', min: 0.06, max: 0.24, period: 5, style: 'pulse' },
+      { x: 289, y: 237, r: 14, color: '#ffe08b', min: 0.08, max: 0.28, period: 5, delay: -1, style: 'pulse' },
     ],
     particles: [
-      { kind: 'mote', count: 18, area: { x: 190, y: 40, w: 110, h: 200 }, colors: ['#ffeab4', '#d6ecff'], duration: 13, opacity: 0.74 },
+      { kind: 'mote', count: 10, area: { x: 82, y: 65, w: 94, h: 77 }, colors: ['#b8eeff'], duration: 13, opacity: 0.6 },
+      { kind: 'sparkle', count: 8, area: { x: 207, y: 99, w: 130, h: 41 }, colors: ['#ffeab4', '#ffd475'], duration: 5, opacity: 0.8 },
     ],
   },
   event_old_library: {
