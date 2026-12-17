@@ -30,22 +30,14 @@
     },
     "still": {
       "row": 1,
-      "frames": 13,
+      "frames": 5,
       "durationMs": 1600,
       "loop": false,
-      "holdFrame": 6,
+      "holdFrame": 2,
       "frameMs": [
         50,
         50,
-        50,
-        50,
-        50,
-        50,
-        1000,
-        50,
-        50,
-        50,
-        50,
+        1400,
         50,
         50
       ]
@@ -251,5 +243,5 @@
     "ultimate": "アンコール"
   },
   "referencePose": "P01",
-  "production": "docs/agent-log/2026-12-18-codex-tsukasa-battle-anim2-report.md"
+  "production": "docs/agent-log/2026-12-18-codex-tsukasa-battle-anim3-report.md"
 }
