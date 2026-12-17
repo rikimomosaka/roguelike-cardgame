@@ -164,27 +164,21 @@
     },
     "tactical": {
       "row": 7,
-      "frames": 16,
+      "frames": 10,
       "durationMs": 720,
       "loop": false,
       "ability": "tactical",
       "frameMs": [
-        30,
+        50,
+        50,
+        80,
         40,
-        30,
+        80,
+        100,
         50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        20,
-        50
+        100,
+        70,
+        100
       ]
     },
     "skill": {
@@ -243,5 +237,5 @@
     "ultimate": "アンコール"
   },
   "referencePose": "P01",
-  "production": "docs/agent-log/2026-12-18-codex-tsukasa-battle-anim3-report.md"
+  "production": "docs/agent-log/2026-12-18-codex-tsukasa-battle-anim4-report.md"
 }

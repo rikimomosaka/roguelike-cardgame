@@ -71,7 +71,7 @@
 
 - 配布用の `battle.png` は同じ絵を共有する8列のシート。`actor-assets.json` の `atlas.indices` が再生順を示す。立ち絵と読み込み失敗時は `stand.png` を使う。
 - 戦技は `tactical`、シオンの動から静への転身は `tactical_return`、奥義は `skill`。攻撃は3種類。静・休眠中は閉眼の1コマ、ダウンは最終姿勢を保持する。
-- つかさの[戦闘シートと等速見本](agent-log/2026-12-18-codex-tsukasa-battle-anim3-report.md)は、P01「自然な立ち姿」を基準に全コマで口を省き、まばたき・閉眼中は眉も省く。静・眠りはP01の閉眼姿勢を共有する。攻撃は左腕の踏み込みパンチ、軸足をつけた前蹴り、右ストレートの順。奥義以外は `frameMs` を参照する。[anim2版](../art/source/_archive/battle-anim2-20261218/tutorial_tsukasa/)、[微笑みのあるP01版](../art/source/_archive/battle-p01-20261218/tutorial_tsukasa/)、[v7版](../art/source/_archive/battle-v7-20261217/tutorial_tsukasa/)の原本と時間表も保存している。
+- つかさの[戦闘シートと等速見本](agent-log/2026-12-18-codex-tsukasa-battle-anim4-report.md)は、P01「自然な立ち姿」を基準に全コマで口を省き、まばたき・閉眼中は眉も省く。静・眠りはP01の閉眼姿勢を共有する。攻撃は左腕の踏み込みパンチ、軸足をつけた前蹴り、右ストレートの順。戦技「エール」は両手を広げて一度だけ跳び、着地してP01に戻る。奥義以外は `frameMs` を参照する。[anim3版](../art/source/_archive/battle-anim3-20261218/tutorial_tsukasa/)、[anim2版](../art/source/_archive/battle-anim2-20261218/tutorial_tsukasa/)、[微笑みのあるP01版](../art/source/_archive/battle-p01-20261218/tutorial_tsukasa/)、[v7版](../art/source/_archive/battle-v7-20261217/tutorial_tsukasa/)の原本と時間表も保存している。
 - 差し替えは原本2点を更新し、`node tools/art-pipeline/build-assets.mjs actors/heroes --only <id>` で再生成する。[採用版の対応表と制作記録](agent-log/2026-12-15-codex-animation-adopt-worklog.md)
 
 ### 3.2 従来の横一列のシート
