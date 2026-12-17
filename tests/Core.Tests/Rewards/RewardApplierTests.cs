@@ -71,7 +71,39 @@ public class RewardApplierTests
         s = s with { Backpack = BackpackState.FromItems(["a", "b", "c"]) };
         var staged = RewardApplier.ApplyPotion(s, Cat);
         Assert.Null(staged.Backpack.Get(4).Position);
-        Assert.Empty(BackpackActions.Close(staged, [4], null).AcquiredPotionIds);
+        var skipped = BackpackActions.Close(staged, [4], null);
+        Assert.Empty(skipped.AcquiredPotionIds);
+        Assert.False(skipped.ActiveReward!.PotionClaimed);
+        Assert.Null(RewardApplier.Proceed(skipped).ActiveReward);
+        var retry = RewardApplier.ApplyPotion(skipped, Cat);
+        Assert.Equal("health_potion", retry.Backpack.Get(5).DefinitionId);
+        Assert.Throws<InvalidOperationException>(() => BackpackActions.Close(retry, [4], null));
+        var used = RunPotionActions.UseOutsideBattle(retry, 5, Cat);
+        Assert.True(used.ActiveReward!.PotionClaimed);
+        Assert.Throws<InvalidOperationException>(() => RewardApplier.ApplyPotion(used, Cat));
+    }
+
+    [Fact]
+    public void OnlyTheNewItemCanBeClaimedAgainAfterMixedDiscardAndReload()
+    {
+        var state = StateWithReward(new RewardState(0, true, "health_potion", false,
+            [ChoiceOne], CardRewardStatus.Pending)) with { Backpack = BackpackState.FromItems(["health_potion"]) };
+        var staged = RewardApplier.ApplyPotion(state, Cat);
+        var moved = BackpackActions.Move(BackpackActions.Move(staged, 2, new(1, 0)), 2, null);
+        var outside = BackpackActions.Move(moved, 1, null);
+        var restored = RunStateSerializer.Deserialize(RunStateSerializer.Serialize(outside));
+        Assert.Throws<InvalidOperationException>(() => BackpackActions.Close(restored, [2], null));
+        var retry = BackpackActions.Close(restored, [1, 2], null);
+        Assert.Empty(retry.Backpack.Items);
+        Assert.Empty(retry.AcquiredPotionIds);
+        var placed = BackpackActions.Move(RewardApplier.ApplyPotion(retry, Cat), 3, new(0, 0));
+        var saved = BackpackActions.Close(placed, [], null);
+        Assert.True(saved.ActiveReward!.PotionClaimed);
+        Assert.Contains("health_potion", saved.AcquiredPotionIds);
+        var withCard = BackpackActions.ChooseCard(saved, ChoiceOne, Cat);
+        var returned = BackpackActions.Close(withCard, [4], 4);
+        Assert.Equal(CardRewardStatus.Pending, returned.ActiveReward!.CardStatus);
+        Assert.Equal(ChoiceOne, RewardApplier.PickCard(returned, ChoiceOne, Cat).Deck.Last().Id);
     }
 
     [Fact]

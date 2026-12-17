@@ -22,10 +22,7 @@ public static class BackpackActions
     public static RunState Move(RunState s, int id, PackPosition? position)
     {
         RequireAccess(s);
-        var item = s.Backpack.Get(id);
-        var moved = s with { Backpack = s.Backpack.Move(id, position) };
-        return position != null && item.Card == null && item.Origin != Receipt.Stored
-            ? BestiaryTracker.NotePotionsAcquired(moved, [item.DefinitionId]) : moved;
+        return s with { Backpack = s.Backpack.Move(id, position) };
     }
 
     public static RunState ChooseCard(RunState s, string cardId, DataCatalog catalog)
@@ -51,23 +48,42 @@ public static class BackpackActions
         RequireAccess(s);
         if (!s.Backpack.NeedsSorting || s.Backpack.RewardCard?.Id != rewardCardId)
             throw new InvalidOperationException("バックパックの状態が変わりました。");
-        return Commit(s, s.Backpack.Close(confirmed));
+        // 抽選・支払い済みのイベント品は同じ個体を再提示する。未整理の間は移動不可。
+        var bag = s.Backpack.Close(confirmed);
+        var pending = s.Backpack.Items.Where(i => i.Origin == Receipt.Event && i.Position == null);
+        return Commit(s, bag with { Items = bag.Items.AddRange(pending) });
     }
 
     private static RunState Commit(RunState s, BackpackState bag)
     {
-        // 外で見送ったカードもこの報酬では再取得できない。選び直しは閉じる前だけ。
-        if (s.Backpack.RewardCard != null && s.ActiveReward is { } reward)
-            s = s with { ActiveReward = reward with { CardStatus = CardRewardStatus.Claimed } };
-        return s with { Backpack = bag };
+        // 受取元と個体番号で照合する。同名の既存品を捨てても報酬を復活させない。
+        var acquired = new List<string>();
+        foreach (var item in s.Backpack.Items.Where(i => i.Origin != Receipt.Stored))
+        {
+            if (bag.Items.Any(i => i.Id == item.Id && i.Origin == Receipt.Stored))
+            {
+                if (item.Card == null) acquired.Add(item.DefinitionId);
+                if (item.Origin == Receipt.RewardCard && s.ActiveReward is { } cards)
+                    s = s with { ActiveReward = cards with { CardStatus = CardRewardStatus.Claimed } };
+            }
+            else if (item.Origin == Receipt.Reward && s.ActiveReward is { } reward)
+                s = s with { ActiveReward = reward with { PotionClaimed = false } };
+            else if (item.Origin == Receipt.Merchant && s.ActiveMerchant is { } shop)
+            {
+                var offer = shop.Potions.First(p => p.Id == item.DefinitionId && p.Sold);
+                s = s with
+                {
+                    Gold = s.Gold + offer.Price,
+                    ActiveMerchant = shop with { Potions = shop.Potions.Replace(offer, offer with { Sold = false }) },
+                };
+            }
+        }
+        return BestiaryTracker.NotePotionsAcquired(s with { Backpack = bag }, acquired);
     }
 
     public static RunState SettleCpu(RunState s)
     {
         if (!s.Backpack.NeedsSorting) return s;
-        var bag = s.Backpack.SettleCpu();
-        var acquired = bag.Items.Where(i => i.Card == null && s.Backpack.Get(i.Id).Origin != Receipt.Stored)
-            .Select(i => i.DefinitionId);
-        return BestiaryTracker.NotePotionsAcquired(Commit(s, bag), acquired);
+        return Commit(s, s.Backpack.SettleCpu());
     }
 }

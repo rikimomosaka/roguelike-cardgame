@@ -10,7 +10,8 @@ async function advanceTo(page: Page, target: Locator) {
   const fast = dialogue.getByRole('button', { name: /早送り/, pressed: false })
   await expect.poll(async () => {
     if (await fast.isVisible()) await fast.click()
-    return !(await dialogue.isVisible()) && await target.isVisible()
+    return !(await dialogue.isVisible()) && !(await page.locator('[data-storage-flight]').isVisible())
+      && await target.isVisible()
   }, { message: `会話後の操作先: ${target}`, timeout: 20_000, intervals: [100, 200] }).toBe(true)
 }
 
@@ -27,9 +28,16 @@ async function perform(page: Page, wait: TutorialWait) {
       await page.locator(`.combo-skill-control--${wait.kind}`).getByRole('button').click()
       break
     case 'potion': {
-      // ポーションを押す →「使う」→ 使う相手（つかさ）を押す。
+      // 廃棄から収納し直し、バッグの中から使用する。
       await page.locator('.pack-button--battle').first().click()
-      await page.locator('.pack-panel').getByRole('button', { name: '使う' }).click()
+      const pack = page.locator('.pack-panel')
+      await expect(pack.getByLabel('バックパックの使い方')).toContainText('手札に加える')
+      await pack.getByRole('button', { name: '外に出す' }).click()
+      await pack.getByRole('button', { name: 'ヘルスポーション', exact: true }).click()
+      await expect(pack.getByRole('button', { name: '使う' })).toBeDisabled()
+      await pack.getByRole('button', { name: '空き 2列 1行' }).click()
+      await expect(pack.getByRole('button', { name: 'ヘルスポーション 2列' })).toHaveCount(2)
+      await pack.getByRole('button', { name: '使う' }).click()
       // 狙っている間は画面全体を覆う層がクリックを受けて、その位置の相手を選ぶ。
       await expect(page.getByRole('dialog', { name: 'ポーションを使う相手を選ぶ' })).toBeVisible()
       const hero = page.locator('.battle__side--player .battle__slot[data-occupied="1"]')
@@ -85,7 +93,14 @@ async function collectRewards(page: Page) {
   await potion.click()
 
   const pack = page.getByRole('dialog', { name: 'バックパック' })
-  await advanceTo(page, pack)
+  await expect(pack).toBeVisible()
+  await expect(page.getByTestId('dialogue-layer')).toBeHidden()
+  await pack.getByRole('button', { name: '閉じる', exact: true }).click()
+  await expect(pack).toBeHidden()
+  await expect(reward.getByRole('button', { name: 'カード報酬' })).toBeDisabled()
+  await potion.click()
+  await expect(pack).toBeVisible()
+  await expect(page.getByTestId('dialogue-layer')).toBeHidden()
   await pack.getByRole('button', { name: 'ヘルスポーション', exact: true }).click()
   await pack.getByRole('button', { name: '空き 1列 1行' }).click()
   await expect(pack.getByRole('button', { name: 'ヘルスポーション 1列' })).toHaveCount(2)

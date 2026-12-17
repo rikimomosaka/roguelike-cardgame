@@ -139,7 +139,14 @@ public class LegendaryConsumableEventTests
         Assert.Null(card.Position);
         Assert.Throws<InvalidOperationException>(() => BackpackActions.Close(pending, [], null));
         var after = BackpackActions.Close(pending, [card.Id], null);
-        Assert.Equal<PackItem>(bag.Items, after.Backpack.Items);
+        Assert.Equal(card, after.Backpack.Get(card.Id));
+        Assert.True(after.Backpack.NeedsSorting);
+        Assert.Throws<InvalidOperationException>(() => BackpackActions.RequireSettled(after));
+        var freed = BackpackActions.Move(BackpackActions.Move(after, 1, null), 2, null);
+        var placed = BackpackActions.Move(freed, card.Id, new(0, 0));
+        var stored = BackpackActions.Close(placed, [1, 2], null);
+        Assert.False(stored.Backpack.NeedsSorting);
+        Assert.Equal(Receipt.Stored, stored.Backpack.Get(card.Id).Origin);
         Assert.Equal<CardInstance>(before.Deck, after.Deck);
     }
 }

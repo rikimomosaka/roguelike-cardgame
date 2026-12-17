@@ -162,13 +162,19 @@ public class MerchantActionsTests
     }
 
     [Fact]
-    public void BuyPotion_WhenFull_PaysImmediatelyWithoutRefund()
+    public void BuyPotion_WhenFull_ReturnsUnstoredOfferForRepurchase()
     {
         var full = BaseWithInventory(500) with { Backpack = BackpackState.FromItems(["a","b","c"]) };
         var paid = MerchantActions.BuyPotion(full, "health_potion", Catalog);
         Assert.True(paid.ActiveMerchant!.Potions[0].Sold);
         Assert.True(paid.Gold < full.Gold);
-        Assert.Equal(paid.Gold, BackpackActions.Close(paid, [4], null).Gold);
+        var returned = BackpackActions.Close(paid, [4], null);
+        Assert.Equal(full.Gold, returned.Gold);
+        Assert.False(returned.ActiveMerchant!.Potions[0].Sold);
+        var retried = MerchantActions.BuyPotion(returned, "health_potion", Catalog);
+        var used = RunPotionActions.UseOutsideBattle(retried, 5, Catalog);
+        Assert.Equal(paid.Gold, used.Gold);
+        Assert.True(used.ActiveMerchant!.Potions[0].Sold);
     }
 
     [Fact]

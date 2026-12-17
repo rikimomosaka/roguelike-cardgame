@@ -157,14 +157,14 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
   }, [travel, onContinue])
 
   // 練習の所持品は画面を閉じるまで保持する。通常ランの報酬・履歴には送らない。
-  async function claim(change: Partial<RewardStateDto>, id: string, message: string) {
+  async function claim(change: Partial<RewardStateDto>, id: string, message?: string) {
     setReward(previous => ({ ...previous, ...change }))
     void playSe(selectSe('reward', id))
-    explain(message)
+    if (message) explain(message)
   }
-  function takeCard(id: string, message: string) {
+  function takeCard(id: string) {
     setDeck(previous => [...previous, { id, upgraded: false }])
-    return claim(id === example.summonCardId ? { summonCardClaimed: true } : { cardStatus: 'Claimed' }, id, message)
+    return claim(id === example.summonCardId ? { summonCardClaimed: true } : { cardStatus: 'Claimed' }, id)
   }
   function receive(id: string, card = false) {
     setBag(previous => ({ ...previous, items: [...previous.items, {
@@ -180,11 +180,19 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
         { ...i, position: edit.position, consumable: i.consumable || !!(edit.position && i.card) }) })
     } else if (edit.action === 'close') {
       setBag({ ...bag, items: bag.items.filter(i => !!i.position).map(i => ({ ...i, origin: 'Stored' })) })
-      if (edit.rewardCardId) await claim({ cardStatus: 'Claimed' }, 'tutorial-card', '次はサモンカードの「表示」を押そう！')
+      if (bag.items.some(i => i.position && i.origin === 'Reward')) await finishPotion()
+      if (bag.items.some(i => i.position && i.origin === 'RewardCard'))
+        await claim({ cardStatus: 'Claimed' }, 'tutorial-card', '次はサモンカードの「表示」を押そう！')
     } else if (edit.action === 'reselect' || edit.action === 'use') {
       if (edit.action === 'use') setHp(Math.min(run.maxHp, hp + 15))
       setBag({ ...bag, items: bag.items.filter(i => i.id !== edit.itemId) })
+      if (edit.action === 'use' && bag.items.some(i => i.id === edit.itemId && i.origin === 'Reward'))
+        await finishPotion()
     }
+  }
+
+  function finishPotion() {
+    return claim({ potionClaimed: true }, example.potionId, '次は「カード報酬」を押そう。')
   }
 
   function closeReward() {
@@ -232,6 +240,9 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
             }} onClose={() => setChoosing(false)} />}
           {open && <RewardPopup reward={reward} onPackCard={async id => receive(id, true)}
             tutorial={{ next, revealed: known, canFinish,
+              onDeckArrival: summon => explain(summon ? closeHint : available
+                ? '最後はサモンカード！「表示」を押すと、敵、レアリティ、コスト、\n追加効果の順に抽選結果が分かるよ。'
+                : '表示できないときは「閉じる」で戻ろう。'),
               onPass: () => explain(`「見送る」を押しても、移動前なら同じ結果を見られるよ。\n${closeHint}`),
               onPicker: () => explain('「賢者のレンズ」で候補が４枚に増えたよ。\n好きな１枚の行き先を選ぼう。'),
               onReveal: () => {
@@ -244,17 +255,12 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
             }}
             onClaimGold={() => claim({ goldClaimed: true }, 'tutorial-gold',
               '次はヘルスポーションを押そう。「廃棄」にある薬を選んで、空きマスを押すと収納できるよ。')}
-            onClaimPotion={async () => {
-              receive(example.potionId)
-              return claim({ potionClaimed: true }, example.potionId, '次は「カード報酬」を押そう。')
-            }}
+            onClaimPotion={async () => receive(example.potionId)}
             onClaimRelic={async () => {}}
-            onPickCard={id => takeCard(id, available
-              ? '最後はサモンカード！「表示」を押すと、敵、レアリティ、コスト、\n追加効果の順に抽選結果が分かるよ。'
-              : '表示できないときは「閉じる」で戻ろう。')}
+            onPickCard={takeCard}
             onSkipCard={async () => setReward(previous => ({ ...previous, cardStatus: 'Skipped' }))}
             onClaimSummonCard={available
-              ? () => takeCard(example.summonCardId, closeHint)
+              ? () => takeCard(example.summonCardId)
               : undefined}
             onProceed={closeReward} />}
         </main>

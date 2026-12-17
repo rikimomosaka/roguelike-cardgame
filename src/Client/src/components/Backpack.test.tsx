@@ -159,7 +159,7 @@ describe('バックパック', () => {
     rerender(view(pack(potion, card)))
     fireEvent.click(button('回復薬 3列 2行'))
     expect(dimensions()).toEqual(initial)
-    rerender(view(pack(potion, card), '長い操作制限の説明'.repeat(10)))
+    rerender(view(pack(potion, { ...storedCard, position: null }), '長い操作制限の説明'.repeat(10)))
     expect(dimensions()).toEqual(initial)
     fireEvent.click(button('閉じる'))
     expect(screen.getByRole('alertdialog')).toBeInTheDocument()
@@ -251,15 +251,36 @@ describe('バックパック', () => {
     expect(onEdit).toHaveBeenCalledWith({ action: 'reselect', itemId: card.id })
   })
 
-  it('イベントの消耗カードは選び直せず、手放す時に購入の注意を出さない', () => {
+  it('イベントの消耗カードは選び直せず、閉じても廃棄を尋ねない', async () => {
     const bag = pack({ ...card, origin: 'Event', consumable: true })
     render(<BackpackWindow bag={bag} onEdit={vi.fn()} onClose={vi.fn()} />)
     expect(button('一閃')).toHaveTextContent('消耗')
     expect(screen.queryByRole('button', { name: '選び直す' })).toBeNull()
+    await act(async () => fireEvent.click(button('閉じる')))
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+
+  it.each(['Reward', 'Event', 'Merchant'] as const)('%s の新しい品だけなら確認なしで閉じる', async origin => {
+    const onEdit = vi.fn().mockResolvedValue(undefined)
+    const onClose = vi.fn()
+    render(<BackpackWindow bag={pack({ ...potion, origin, position: null })} onEdit={onEdit} onClose={onClose} />)
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(onEdit).toHaveBeenCalledWith({ action: 'close', confirmed: [13] })
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce())
+  })
+
+  it('必須のイベント品を閉じると同じ品を受け取り直せる', async () => {
+    const bag = pack({ ...potion, origin: 'Event', position: null })
+    const onEdit = vi.fn().mockResolvedValue(undefined)
+    render(<BackpackWindow bag={bag} onEdit={onEdit} onClose={vi.fn()} />)
     fireEvent.click(button('閉じる'))
-    const confirm = screen.getByRole('alertdialog')
-    expect(confirm).toHaveTextContent('一閃')
-    expect(confirm).not.toHaveTextContent('ゴールド')
+    expect(await screen.findByRole('dialog', { name: '受け取り待ち' })).toHaveTextContent('回復薬')
+    fireEvent.click(button('受け取る'))
+    expect(button('回復薬')).toBeEnabled()
+    expect(onEdit).toHaveBeenCalledOnce()
+    fireEvent.click(button('空き 1列 1行'))
+    expect(onEdit).toHaveBeenLastCalledWith({ action: 'move', itemId: 13, position: { x: 0, y: 0 } })
   })
 
   it('見た目の位置から個体番号と左下の座標を送信する', () => {
@@ -544,16 +565,18 @@ describe('バックパック', () => {
     expect(container.querySelector('.pack-drag')).toBeNull()
   })
 
-  it('Esc でも外の既存品と新規品をまとめて確認し、承認した個体だけを送る', () => {
+  it('Esc でも廃棄する既存品だけを確認し、外の全個体番号を照合する', () => {
     const onEdit = vi.fn().mockResolvedValue(undefined)
     render(<BackpackWindow bag={pack({ ...potion, position: null }, card)} onEdit={onEdit} onClose={vi.fn()} />)
     fireEvent.keyDown(window, { key: 'Escape' })
     const confirm = screen.getByRole('alertdialog')
-    expect(within(confirm).getByText('回復薬、一閃')).toBeInTheDocument()
+    expect(confirm).toHaveTextContent('廃棄しますか？')
+    expect(confirm).toHaveTextContent('回復薬')
+    expect(confirm).not.toHaveTextContent('一閃')
     fireEvent.click(button('戻る'))
     expect(onEdit).not.toHaveBeenCalled()
     fireEvent.click(button('閉じる'))
-    fireEvent.click(button('手放して閉じる'))
+    fireEvent.click(button('廃棄して閉じる'))
     expect(onEdit).toHaveBeenCalledWith({ action: 'close', confirmed: [13, 21], rewardCardId: 21 })
   })
 

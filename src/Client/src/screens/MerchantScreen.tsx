@@ -4,6 +4,7 @@ import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import type { CardRarity } from '../components/Card'
 import { cardDisplay } from '../components/cardDisplay'
+import { prepareDeckFlight } from '../components/storageMotion'
 import { optionalRarityCodeFromNumber, rarityCodeFromName } from '../components/rarity'
 import { Popup } from '../components/Popup'
 import { useTooltipTarget } from '../components/Tooltip'
@@ -60,8 +61,10 @@ export function MerchantScreen(p: Props) {
   async function handleBuy(kind: 'card' | 'relic' | 'potion', id: string) {
     if (!beginAction(`${kind}:${id}`)) return
     setActionError(null)
+    const fly = kind === 'card' ? prepareDeckFlight('.mc-card-slot__btn[aria-pressed=true] .card') : null
     try {
       await p.onBuy(kind, id)
+      void fly?.()
       setPurchased(true)
       setSelectedOffer(null)
     } catch {
@@ -270,7 +273,7 @@ export function MerchantScreen(p: Props) {
             >
               {selectedOffer
                 ? selectedOffer.kind === 'potion'
-                  ? '購入後は「廃棄」から収納してください。手放しても返金はできません。'
+                  ? '「廃棄」から収納してください。入れずに閉じると購入を取り消せます。'
                   : 'こちらをお買い上げになりますか？'
                 : purchased
                   ? 'ありがとうございます。'

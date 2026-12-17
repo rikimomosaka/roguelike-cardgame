@@ -8031,14 +8031,14 @@ function BattleScreenInner({
         </div>
       )}
       {!potionAim && !viewingReplay && (packOpen || needsSorting(displayedState.backpack)) && (
-        <BackpackWindow battle bag={displayedState.backpack} initialId={aimedItem}
+        <BackpackWindow battle tutorial={!!tutorial} bag={displayedState.backpack} initialId={aimedItem}
           potionUsesThisTurn={displayedState.potionUsesThisTurn}
           locked={primaryIsReady ? 'READY を解除してから操作してください' : interactionsDisabled ? '今は操作できません' : undefined}
           onClose={() => setPackOpen(false)} onUse={handleRequestPotion}
           onEdit={async edit => {
-            if (tutorialRef.current) {
+            if (tutorialRef.current && edit.action !== 'move') {
               tutorialRef.current.allow({ kind: 'discard-potion' })
-              throw new Error('練習では「使う」を選んでください。')
+              throw new Error('練習では薬を捨てずに緑のマスに戻そう。')
             }
             const result = await withBusy(async () => {
               const response = await editBattleBackpack(accountId, { ...edit, ...commandContext('backpack') })

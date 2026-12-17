@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes } from 'react'
+import { flyIntoPack } from './storageMotion'
 import type { CardCatalog } from '../api/catalog'
 import type { BackpackDto, PackEdit, PackItem, PackPosition } from '../api/types'
 import { useCardCatalog, usePotionCatalog } from '../hooks/useCardCatalog'
@@ -29,6 +30,7 @@ export function BackpackButton({ bag, battle, onClick }: {
 type Props = {
   bag: BackpackDto | undefined
   battle?: boolean
+  tutorial?: boolean
   potionUsesThisTurn?: Record<string, number>
   initialId?: number
   locked?: string
@@ -90,7 +92,7 @@ function PackSlot({ tooltip, onMouseEnter, ...props }: ButtonHTMLAttributes<HTML
   }} />
 }
 
-export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, initialId, locked, onEdit, onUse, onClose }: Props) {
+export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesThisTurn, initialId, locked, onEdit, onUse, onClose }: Props) {
   // 旧サーバーは backpack を送らない。空の盤面は表示用にだけ使う。
   const bag = receivedBag ?? emptyPack
   const { catalog: potions } = usePotionCatalog()
@@ -98,9 +100,19 @@ export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, i
   const outside = bag.items.filter(i => !i.position)
   const reward = bag.items.find(i => i.origin === 'RewardCard')
   const panel = useRef<HTMLElement>(null)
+  const transfer = useRef<{ id: number; from: DOMRect } | null>(null)
+  useLayoutEffect(() => {
+    const pending = transfer.current
+    if (!pending) return
+    const piece = panel.current?.querySelector<HTMLElement>(`.pack-piece[data-item-id="${pending.id}"]`)
+    if (!piece) return
+    transfer.current = null
+    flyIntoPack(piece, pending.from)
+  }, [bag])
   const [selected, select] = useState<number | undefined>(initialId)
   const [hover, setHover] = useState<PackPosition>()
   const [confirmation, confirm] = useState<PackItem[]>()
+  const [awaitingReceipt, setAwaitingReceipt] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const longestSide = Math.max(bag.width, bag.height)
@@ -171,8 +183,10 @@ export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, i
     setHover(undefined)
     try {
       await onEdit(edit)
+      if (edit.action === 'close' && outside.some(i => i.origin === 'Event')) setAwaitingReceipt(true)
       if (close) onClose()
     } catch (err) {
+      transfer.current = null
       setError(err instanceof Error ? err.message : '操作に失敗しました。')
     } finally {
       setBusy(false)
@@ -186,12 +200,12 @@ export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, i
     } else onClose()
   }
   function closeWindow() {
-    if (busy) return
+    if (busy || awaitingReceipt) return
     cancel()
     if (confirmation) confirm(undefined)
     else if (locked && !outside.length) onClose()
-    else if (outside.length) confirm(outside)
-    else finish([])
+    else if (outside.some(i => i.origin === 'Stored')) confirm(outside)
+    else finish(outside)
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
@@ -226,6 +240,10 @@ export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, i
       return
     }
     select(id)
+    if (position && !moving.position) {
+      const tray = panel.current?.querySelector<HTMLElement>(`.pack-tray [data-item-id="${id}"]`)
+      if (tray) transfer.current = { id, from: tray.getBoundingClientRect() }
+    }
     void commit({ action: 'move', itemId: id, position })
   }
 
@@ -259,6 +277,13 @@ export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, i
     }}>
     {footprint(item, size, 'drag')}
   </div>
+  if (awaitingReceipt) return <div className="pack-layer">
+    <section ref={panel} className="pack-panel pack-receipt" role="dialog" aria-modal="true" aria-label="受け取り待ち">
+      <strong>{outside.map(name).join('、')}</strong>
+      <span>先に進むには、受け取りを済ませてください。</span>
+      <button type="button" className="pack-primary" autoFocus onClick={() => setAwaitingReceipt(false)}>受け取る</button>
+    </section>
+  </div>
   return <div className={'pack-layer' + (battle ? ' is-battle' : '') + (compact ? ' is-compact' : '')} {...handlers}
     data-dragging={!!drag || undefined}
     onClick={event => { event.stopPropagation(); if (event.target === event.currentTarget) closeWindow() }}>
@@ -290,7 +315,7 @@ export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, i
           const irregular = i.shape.includes('.')
           const anchor = irregular ? cells(i, i.position)[0] : i.position
           const bounds = irregular ? { width: size, height: size } : dimensions(i, size)
-          return <div key={i.id} className="pack-piece" data-lifted={drag?.id === i.id || undefined}
+          return <div key={i.id} className="pack-piece" data-item-id={i.id} data-lifted={drag?.id === i.id || undefined}
             style={{ left: anchor.x * size, bottom: anchor.y * size, ...bounds }}>
             {face(i, size)}
           </div>
@@ -303,7 +328,7 @@ export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, i
         <div className="pack-tray-items">
           {outside.map(i => {
             const unit = Math.min(44, Math.floor((battle ? 84 : 96) / i.shape.split('/').length))
-            return <PackSlot key={i.id} tooltip={tooltip(i)} disabled={busy}
+            return <PackSlot key={i.id} data-item-id={i.id} tooltip={tooltip(i)} disabled={busy}
               aria-label={name(i)} aria-pressed={item?.id === i.id}
               data-lifted={drag?.id === i.id || undefined}
               style={dimensions(i, unit)}
@@ -333,13 +358,23 @@ export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, i
         </div>
       </footer>
       {confirmation && <div className="pack-confirm" role="alertdialog" aria-label="外の品の確認">
-        <strong>外の品を手放しますか？</strong>
-        <p>{confirmation.map(name).join('、')}</p>
-        {confirmation.some(i => i.origin === 'Merchant' || (i.origin === 'Event' && !i.card)) && <span>支払ったゴールドは戻りません。</span>}
+        <strong>この品を廃棄しますか？</strong>
+        <p>{confirmation.filter(i => i.origin === 'Stored').map(name).join('、')}</p>
         <div className="pack-actions"><button type="button" autoFocus disabled={busy} onClick={() => confirm(undefined)}>戻る</button>
           <button type="button" className="pack-danger" disabled={busy || !!locked}
-            onClick={() => finish(confirmation)}>手放して閉じる</button></div>
+            onClick={() => finish(confirmation)}>廃棄して閉じる</button></div>
       </div>}
+      {tutorial && <aside className="pack-lesson" aria-label="バックパックの使い方">
+        <strong>歌言つかさ</strong>
+        <p>新しい品は、まず下の「廃棄」に届くよ。<br />
+          中の品も「外に出す」でここに移せるよ。</p>
+        <p data-current={!!outside.length}>① 「廃棄」の薬を選んで緑のマスへ。<br />
+          マスを押すか、ドラッグで入れよう！</p>
+        <p data-current={!outside.length}>② 全部しまったら、中の薬を選ぼう。<br />
+          「使う」を押して、回復する相手を選んでね！</p>
+        <p>カード報酬も横２×縦３マスでしまえるよ。<br />
+          「手札に加える」で取り出したら、そのバトル限りの使い切りだよ。</p>
+      </aside>}
     </section>
     {canTake && heldId === item.id && <div className="pack-hand-drop" aria-hidden="true"
       data-drop={drag?.position === 'hand' || undefined}>

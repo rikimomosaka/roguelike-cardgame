@@ -10,7 +10,8 @@ function present(url: string | null) {
 }
 
 describe('採用イラストと従来版', () => {
-  it.each(['rare_deterrence', 'common_immediate_response'])('つかさの %s だけを差し替える', suffix => {
+  it.each(['rare_deterrence', 'common_immediate_response', 'common_jab', 'common_heavy_strike',
+    'common_brace', 'epic_breakthrough'])('つかさの %s だけを差し替える', suffix => {
     const id = 'universal_' + suffix
     const shared = '/assets/cards/art/' + id + '.png'
     const variant = cardArt(id, 'tutorial_tsukasa')
@@ -22,13 +23,6 @@ describe('採用イラストと従来版', () => {
       if (hero !== 'tutorial_tsukasa') expect(cardArt(id, hero)).toBe(shared)
     }
   })
-
-  it.each(['common_jab', 'common_heavy_strike', 'common_brace', 'epic_breakthrough'])(
-    '現行維持の %s に専用絵を使わない', suffix => {
-      const id = 'universal_' + suffix
-      expect(cardArt(id, 'tutorial_tsukasa')).toBe('/assets/cards/art/' + id + '.png')
-    },
-  )
 
   it('基本攻防は全員に絵違いがあり、従来版に戻せる', () => {
     for (const hero of HEROES_WITH_OWN_UI) {

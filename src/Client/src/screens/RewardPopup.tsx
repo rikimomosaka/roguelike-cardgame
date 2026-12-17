@@ -3,6 +3,7 @@ import type { RewardStateDto } from '../api/types'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { cardDisplay } from '../components/cardDisplay'
+import { prepareDeckFlight } from '../components/storageMotion'
 import { Popup } from '../components/Popup'
 import { getRelicTooltipContent } from '../components/relicTooltip'
 import { useTooltipTarget } from '../components/Tooltip'
@@ -26,6 +27,7 @@ type Props = {
     revealed: boolean
     onPicker: () => void
     onReveal: () => void
+    onDeckArrival?: (summon: boolean) => void
     onPass: () => void
     canFinish: boolean
   }
@@ -128,7 +130,7 @@ export function RewardPopup(p: Props) {
     setSummonRevealOpen(true)
   }
 
-  async function runAction(key: string, action: () => void | Promise<void>): Promise<boolean> {
+  async function runAction(key: string, action: () => void | Promise<void>, fly?: () => Promise<void>): Promise<boolean> {
     if (pending !== null) return false
     setActionError(null)
     setJustClaimed(null)
@@ -136,6 +138,7 @@ export function RewardPopup(p: Props) {
     try {
       await action()
       setJustClaimed(key)
+      if (fly) await fly().catch(() => { /* 受取済み。演出が中断されても次の案内へ進む。 */ })
       return true
     } catch {
       setActionError('報酬を受け取れませんでした。もう一度お試しください。')
@@ -165,8 +168,11 @@ export function RewardPopup(p: Props) {
         }}
         onTake={() => {
           if (!p.onClaimSummonCard) return
-          void runAction('summon', p.onClaimSummonCard).then(succeeded => {
-            if (succeeded) setSummonRevealOpen(false)
+          const fly = prepareDeckFlight('.summon-reveal__card-face .card')
+          void runAction('summon', p.onClaimSummonCard, fly).then(succeeded => {
+            if (!succeeded) return
+            setSummonRevealOpen(false)
+            p.tutorial?.onDeckArrival?.(true)
           })
         }}
         onClose={() => {
@@ -187,9 +193,13 @@ export function RewardPopup(p: Props) {
     async function choose(destination: 'deck' | 'pack') {
       const receive = destination === 'deck' ? p.onPickCard : p.onPackCard
       if (!selectedCard || !receive) return
-      if (await runAction('card:' + selectedCard, () => receive(selectedCard))) {
+      const fly = destination === 'deck' ? prepareDeckFlight('.rw-picker__card[aria-pressed=true] .card') : undefined
+      if (await runAction('card:' + selectedCard, () => receive(selectedCard), fly)) {
         setSelectedCard(null)
-        if (destination === 'deck') setCardView(false)
+        if (destination === 'deck') {
+          setCardView(false)
+          p.tutorial?.onDeckArrival?.(false)
+        }
       }
     }
 

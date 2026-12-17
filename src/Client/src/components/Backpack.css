@@ -111,3 +111,16 @@
 .battle-screen:has(.room-members) .pack-layer.is-compact { padding-left:calc(var(--stage-vw, 1vw) * 14.55 + 16px) }
 .pack-button span, .pack-panel header span { white-space:nowrap; font-variant-numeric:tabular-nums }
 .pack-panel :focus-visible { outline:2px solid #ffd67d; outline-offset:1px }
+.pack-panel.pack-receipt {
+  height:auto; display:flex; flex-direction:column; gap:18px; align-items:center; text-align:center;
+}
+.pack-lesson {
+  position:absolute; left:calc(100% + 24px); top:50%; transform:translateY(-50%);
+  width:416px; padding:20px 22px; border:2px solid #bf876e; border-radius:10px;
+  background:linear-gradient(130deg,#392237,#171326 75%); box-shadow:0 6px 20px #09041699;
+  font-size:17px; line-height:1.6; line-break:strict;
+}
+.pack-lesson strong { color:#ffadc3; font-size:20px }
+.pack-lesson p { margin:10px 0 0 }
+.pack-lesson p[data-current] { padding:7px 10px; border-left:3px solid #71563b }
+.pack-lesson p[data-current=true] { background:#49353d; border-color:#ffda85; color:#ffe699 }
