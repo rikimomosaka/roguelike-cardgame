@@ -383,10 +383,8 @@ export function DialogueLayer({ scene, log, onLine, onFinish, focus = null }: Pr
 function ActorImage({ id, expression }: { id: string; expression?: string }) {
   const { settings: { artTheme } } = usePresentationSettings()
   const { src, hd, fallback } = standingSrc(id, expression, artTheme)
-  return <img src={src} className={hd ? 'is-hd' : undefined} alt="" draggable={false}
-    onError={({ currentTarget }) => {
-      if (!fallback || currentTarget.getAttribute('src') === fallback) return
-      currentTarget.classList.remove('is-hd')
-      currentTarget.src = fallback
-    }} />
+  const [failedSrc, setFailedSrc] = useState<string>()
+  const substitute = failedSrc === src ? fallback : undefined
+  return <img src={substitute ?? src} className={hd && !substitute ? 'is-hd' : undefined} alt="" draggable={false}
+    onError={fallback && !substitute ? () => setFailedSrc(src) : undefined} />
 }

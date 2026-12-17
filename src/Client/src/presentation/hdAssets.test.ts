@@ -38,14 +38,27 @@ describe('ドット絵ではない大きな絵（きれいな立ち絵・顔絵�
       expect(image.hd).toBe(true)
       expectLightWebp(image.src)
     }
-    expect(Object.keys(TSUKASA_EXPRESSIONS)).toHaveLength(24)
-    for (const expression of Object.keys(TSUKASA_EXPRESSIONS)) {
+    for (const id of HEROES) expectLightWebp(heroStandingHd(id)!)
+  })
+
+  it('つかさの会話用28表情には、それぞれ専用のHDと代替のドット絵がある', () => {
+    const expressions = Object.keys(TSUKASA_EXPRESSIONS)
+    expect(expressions).toHaveLength(28)
+    expect(expressions).toEqual(expect.arrayContaining(['sparkle', 'squeeze', 'blush', 'sparkle_small', 'blush_g', 'blush_i', 'blush_j']))
+    for (const expression of expressions) {
       const { src, hd, fallback } = standingImage('tsukasa', expression)
       expect(hd).toBe(true)
+      expect(src).toBe(expression === 'normal' ? '/assets/dialogue/tsukasa.webp' : `/assets/dialogue/tsukasa_${expression}.webp`)
+      expect(fallback).toBe(`/assets/dialogue/tsukasa_${expression}.png`)
       expectLightWebp(src)
       expect(fs.existsSync(path.join(PUBLIC, fallback!))).toBe(true)
     }
-    for (const id of HEROES) expectLightWebp(heroStandingHd(id)!)
+  })
+
+  it('従来版に追加表情を指定した場合は従来の通常顔を使う', () => {
+    for (const expression of ['sparkle_small', 'blush_g', 'blush_i', 'blush_j']) {
+      expect(standingImage('tsukasa', expression, 'original')).toEqual(standingImage('tsukasa', 'normal', 'original'))
+    }
   })
 
   it('タイトルロゴは WebP で、200 KB 未満', () => {

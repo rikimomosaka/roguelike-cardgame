@@ -43,6 +43,14 @@ const EXPRESSIONS: DialogueScene = {
   ].map(([expression, label]) => ({ side: 'center' as const, expression, text: `表情：${label}` })),
 }
 
+const faces = Object.entries(TSUKASA_EXPRESSIONS)
+const CHARACTER_EXPRESSIONS: DialogueScene = {
+  ...EXPRESSIONS,
+  lines: faces.map(([expression, label], i) => ({
+    side: 'center', expression, text: `${i + 1} / ${faces.length}\u3000${label}`,
+  })),
+}
+
 const SCENES: { label: string; scene: () => DialogueScene }[] = [
   { label: '1人（左）', scene: () => SINGLE },
   { label: '掛け合い（左右）', scene: () => DUO },
@@ -50,7 +58,6 @@ const SCENES: { label: string; scene: () => DialogueScene }[] = [
   { label: 'チュートリアル 1ターン目', scene: () => tutorialScene('1-1', '1-5') },
   { label: 'チュートリアル おわり', scene: () => tutorialScene('4-1', '4-5') },
   { label: '選択肢（初回）', scene: () => TUTORIAL_OFFER_SCENE },
-  { label: '表情', scene: () => EXPRESSIONS },
 ]
 
 const BAND_SAMPLE = TUTORIAL_BATTLE_ROWS.find(row => row.band)?.band ?? '「小突き」を使ってみよう'
@@ -58,15 +65,7 @@ const BAND_SAMPLE = TUTORIAL_BATTLE_ROWS.find(row => row.band)?.band ?? '「小�
 export function DialogueLabScreen({ onBack }: { onBack: () => void }) {
   const dialogue = useDialogue()
   const { settings: { artTheme } } = usePresentationSettings()
-  const scenes = artTheme === 'original' ? SCENES : [
-    ...SCENES.filter(item => item.label !== '表情'),
-    { label: '表情（24種）', scene: () => ({
-      ...EXPRESSIONS,
-      lines: Object.entries(TSUKASA_EXPRESSIONS).map(([expression, label], i) => ({
-        side: 'center' as const, expression, text: `${i + 1} / 24\u3000${label}`,
-      })),
-    }) },
-  ]
+  const expressions = artTheme === 'original' ? EXPRESSIONS : CHARACTER_EXPRESSIONS
   const [lastResult, setLastResult] = useState<string>('')
   const [band, setBand] = useState(false)
   const [clicks, setClicks] = useState(0)
@@ -95,9 +94,12 @@ export function DialogueLabScreen({ onBack }: { onBack: () => void }) {
 
       {/* 開発用: 場面の切り替え（本番には出ない） */}
       <div className="dlg-lab__switch">
-        {scenes.map(item => (
+        {SCENES.map(item => (
           <button key={item.label} type="button" onClick={() => void play(item.scene())}>{item.label}</button>
         ))}
+        <button type="button" onClick={() => void play(expressions)}>
+          {artTheme === 'original' ? '表情' : `表情（${faces.length}種）`}
+        </button>
         <button type="button" className={band ? 'is-on' : ''} onClick={toggleBand}>操作待ちの帯</button>
         <button type="button" onClick={onBack}>戻る</button>
         {lastResult && <span className="dlg-lab__result">{lastResult}</span>}

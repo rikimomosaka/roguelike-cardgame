@@ -195,7 +195,7 @@ const HD_STANDING: Readonly<Record<string, readonly string[] | null>> = {
 }
 export const TSUKASA_EXPRESSIONS = art.expressions
 
-/** 第二稿はHD・ドットとも下中央を固定。旧版にない表情は通常に戻す。 */
+/** つかさの会話用立ち絵はHD・ドットとも下中央を固定。旧版にない表情は通常に戻す。 */
 export function standingImage(actorId: string, expression?: string, theme: ArtTheme = 'character'): {
   src: string; hd: boolean; fallback?: string
 } {

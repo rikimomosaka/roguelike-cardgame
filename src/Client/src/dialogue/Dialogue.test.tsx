@@ -48,6 +48,27 @@ describe('会話ウインドウ', () => {
   beforeEach(() => { vi.useFakeTimers() })
   afterEach(() => { vi.useRealTimers() })
 
+  it('つかさのHDが読めない行だけ同じ表情のドット絵を使い、次の表情でHDに戻る', () => {
+    setup()
+    startScene({
+      id: 'tsukasa-fallback',
+      cast: { center: { id: 'tsukasa', name: 'つかさ' } },
+      lines: [
+        { side: 'center', expression: 'sparkle_small', text: '期待' },
+        { side: 'center', expression: 'blush_g', text: '照れ' },
+      ],
+    })
+    const face = () => document.querySelector('.dlg__actor--center img')!
+    fireEvent.error(face())
+    expect(face().getAttribute('src')).toBe('/assets/dialogue/tsukasa_sparkle_small.png')
+    expect(face().classList.contains('is-hd')).toBe(false)
+
+    typeChars(2)
+    fireEvent.click(advanceArea())
+    expect(face().getAttribute('src')).toBe('/assets/dialogue/tsukasa_blush_g.webp')
+    expect(face().classList.contains('is-hd')).toBe(true)
+  })
+
   it('文字を順に出し、クリックで全文 → 次の行 → 終わる', async () => {
     setup()
     const result = startScene(DUO)
