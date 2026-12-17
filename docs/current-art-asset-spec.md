@@ -313,8 +313,12 @@ node tools/art-pipeline/build-assets.mjs icons/relics   # 種類を指定
   立ち絵・顔絵・ロゴを作り直した後は、これも実行する。表示用の場所に PNG は置かない（`presentation/hdAssets.test.ts` が、WebP であること・1 枚 200 KB 未満を確かめる）。
   タイトルロゴは `key-logo.mjs` が緑を抜いた絵（`art/source/ui/title/logo.png`、1414×933）を横 880 に縮めて WebP にする
   （画面では横 440 で出す。舞台は窓に合わせて拡大するので、その 2 倍を持つ）。ドット絵は元から小さいので PNG のまま。
-- どの立ち絵 ID・表情にきれいな絵があるかは `presentation/assets.ts` の `HD_STANDING`。
-  表情差分は `standing_hd/<id>_<表情>.webp`。つかさは normal・smile・gentle・wink・surprise・trouble がきれいな絵（angry は帯の反応だけで立ち絵に出ないのでドット絵のまま）。
+- キャラ別テーマのつかさの会話には `presentation/assets.ts` の `TSUKASA_EXPRESSIONS` を使う。
+  通常は `dialogue/tsukasa.webp`、ほかは `dialogue/tsukasa_<表情>.webp`、代替は通常も含め `dialogue/tsukasa_<表情>.png`。
+  [位置合わせ済みの顔](../art/source/dialogue/tsukasa/faces/)は126×126。HD立ち絵の左上から (279, 135) に重ね、ドット版では42×42に縮めて (93, 45) に重ねる。
+  `node tools/art-pipeline/tsukasa-dialogue.mjs --ffmpeg <ffmpeg>` で両方を書き出す。切り替え時の色の揺れを防ぐため、HDの共通部分のRGBを5刻みに揃え、顔と合成してから可逆WebPにする。
+- その他のHD立ち絵の対応は `presentation/assets.ts` の `HD_STANDING`。
+  表情差分は `standing_hd/<id>_<表情>.webp`。従来版のつかさは normal・smile・gentle・wink・surprise・trouble がきれいな絵で、angry はドット絵。
   表情差分の原画は 1 枚ずつ体の位置・大きさが少しずつ違うので、`tools/art-pipeline/align-to.mjs` で顔まわり（髪・リボン）が元の絵に重なる倍率とずれを探して合わせ、
   元の絵と同じ置き方で縮める（表情を切り替えても顔が動かない）。原画は `art-work/tsukasa/expr/`（git 管理外）。
 - ミレイユ・ユノ・リラにも作った（会話にはまだ出ていないが、奥義のカットインで使う）。

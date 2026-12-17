@@ -1,0 +1,27 @@
+{
+  "tool": "image_gen",
+  "selected": [
+    {
+      "asset": "art/source/dialogue/tsukasa/original/squeeze.png",
+      "input": "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png",
+      "prompt": "Use case: identity-preserve. Make one square edited version of this exact anime game face crop. Change facial expression only, to very unmistakable Japanese しょんぼり, discouraged and crestfallen, like a puppy who got gently scolded. Her eyes are open, round and glassy, with BOTH magenta pupils turned visibly DOWN and a little to the side, the top of each iris slips below the upper lashes, soft white sclera visible above, curved drooping upper lids falling at the outer corners. Big dewy jewel highlights in subdued magenta irises. Inner brow ends lifted high with the outer ends dipping in dismay. Lips closed in a small wobbly downturned frown, soft flushed cheeks. No flowing tears, no sleepy horizontal eyelids, no comedy > < eyes, no anger, no smile. Keep original angle, position of the nose, size and shape of the entire head, hairline, all bangs, strawberry clips, choker, hand and green background unchanged down to the edges. Faithfully match the original Japanese cel art with clean fine ink and painterly highlights. Single image, no words, no symbols."
+    },
+    {
+      "asset": "art/source/dialogue/tsukasa/original/sparkle_small.png",
+      "input": "docs/agent-log/2026-12-17-tsukasa-art2/faces-07-08.png",
+      "crop": {
+        "x": 1190,
+        "y": 397,
+        "width": 396,
+        "height": 396
+      },
+      "prompt": "Use case: precise-object-edit. Edit image 1 in place. The ONLY change is making the open happy pink mouth slightly smaller: scale it to about 76% of its current width and height around the same center on the face. Retain the distinctive cheerful open smile shape with small darker red corner and soft pink shading, same angle. Preserve both yellow star-shaped glints in her pink eyes, expression of excited anticipation, eyebrows, nose dot, blush, hair, choker, clips, original cel shading, pose, color and square crop exactly. No new objects, no text. Return one square image as close as possible to the original."
+    }
+  ],
+  "unused": [
+    {
+      "input": "art/source/_prototypes/2026-12-15-tsukasa-expressions/reference-face.png",
+      "prompt": "Use case: identity-preserve. Image 1 is the exact edit target. Produce a single square closeup of this same pink-haired Japanese game character, identical framing and tilt. Change her facial expression only to しょんぼり, quietly dejected after a small disappointment, as if murmuring “oh...”. The important feature is the EYES: soft drooping upper lids, both eyes still half open and looking DOWN, visible subdued jewel-magenta irises partly hidden by the lashes, brows raised near the nose and sloping sadly down toward the temples. Small closed downturned trembling mouth. Faint warm blush. Endearing, crestfallen, not angry or sleepy. No tears, no sweat, no squeezed > < eyes, no symbols, text or effects. Match the original thin crisp linework and painted cel shading. Keep original face size, nose position, chin, skin tone, bangs, hair, clips, hand, choker, background and every crop edge EXACTLY fixed."
+    }
+  ]
+}
