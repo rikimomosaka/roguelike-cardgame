@@ -76,7 +76,7 @@ function createWalker(page: Page, tag: string, roomSeatName: string | null = nul
       else await page.getByRole('button', { name: '入手する' }).click(SHORT).catch(() => {})
     } else if (await visible(page, '.pack-panel')) {
       if (await visible(page, '.pack-danger')) await page.locator('.pack-danger').click(SHORT)
-      else await page.locator('.pack-panel header button').click(SHORT)
+      else await page.locator('.pack-panel').getByRole('button', { name: '閉じる', exact: true }).click(SHORT)
     } else if (await visible(page, '.rw-destination')) {
       await page.getByRole('button', { name: 'デッキに加える' }).click(SHORT)
     } else if (await visible(page, '.rw-picker__card')) {

@@ -15,7 +15,7 @@ type Drag = {
   id: number
   left: number
   bottom: number
-  // null は仮置き、undefined は移動先の外。
+  // null は廃棄ゾーン、undefined は移動先の外。
   position: PackPosition | 'hand' | null | undefined
 }
 

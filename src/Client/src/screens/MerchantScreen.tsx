@@ -270,7 +270,7 @@ export function MerchantScreen(p: Props) {
             >
               {selectedOffer
                 ? selectedOffer.kind === 'potion'
-                  ? '購入後は仮置きへ。手放しても返金はできません。'
+                  ? '購入後は「廃棄」から収納してください。手放しても返金はできません。'
                   : 'こちらをお買い上げになりますか？'
                 : purchased
                   ? 'ありがとうございます。'

@@ -37,9 +37,9 @@
 .pack-hand-drop[data-drop] { border:2px solid #aeffdb; box-shadow:inset 0 0 36px #6cedb960; background:#24705566 }
 .pack-layer:not([data-dragging]) .pack-hand-drop { opacity:0 }
 .pack-panel {
-  /* 見出し＋操作と仮置きに同じ高さを確保し、盤面の中心を窓の中心に揃える。 */
+  /* 見出しと廃棄ゾーンの間に、6×6まで同じマスの大きさで収まる領域を確保する。 */
   position:relative; flex:none; box-sizing:border-box; width:448px; height:584px;
-  display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:48px 68px 1fr 116px;
+  display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:48px 1fr 116px 68px;
   border:2px solid #d1a868; border-radius:9px; padding:18px 22px;
   background:linear-gradient(135deg,#352637,#1d192b 55%,#211826);
   box-shadow:0 0 0 4px #120d19,inset 0 0 0 4px #291c27,inset 0 0 0 5px #71563b,0 14px 44px #080513bc;
@@ -47,7 +47,6 @@
 .pack-panel header,.pack-tray,.pack-actions { display:flex; align-items:center; gap:10px }
 .pack-panel header { padding-bottom:10px; border-bottom:1px solid #805c406e; font-size:21px; color:#ffda85; font-weight:bold }
 .pack-panel header span { color:#e2caa6; font-size:15px; margin-left:auto }
-.pack-panel header button { font-size:15px; padding:4px 12px }
 .pack-board { display:grid; place-self:center; position:relative; border:3px solid #987245; box-shadow:0 0 0 3px #100c19; box-sizing:content-box }
 .pack-board button {
   width:100%; height:100%; display:block; position:relative; border-radius:0;
@@ -81,10 +80,11 @@
   box-shadow:inset 0 0 0 1.5px var(--pack-edge);
 }
 .pack-layer:not([data-dragging]) .pack-board button:hover:not(:disabled) { filter:none; outline:2px solid #ffdc80; outline-offset:-2px }
-.pack-controls { display:flex; flex-direction:column; align-items:center; gap:2px; padding-top:5px }
-.pack-reason { color:#a3d5cb; font-size:14px; line-height:1.3; text-align:center; overflow:auto; overflow-wrap:anywhere; max-width:100% }
+.pack-controls { display:flex; flex-direction:column; justify-content:flex-end; gap:2px; padding-top:4px }
+.pack-reason { color:#a3d5cb; font-size:14px; line-height:20px; text-align:center; overflow:auto; overflow-wrap:anywhere; max-width:100% }
 .pack-actions { gap:7px; flex:none }
 .pack-actions button { padding:6px 11px; white-space:nowrap }
+.pack-actions .pack-close { margin-left:auto }
 .pack-actions .pack-primary { color:#ffe8ab; background:linear-gradient(#3e6761,#1b403d); border-color:#89b9a2 }
 .pack-tray { min-height:0; padding:0 12px; border:1px dashed #987245; border-radius:5px; background:#100e1b }
 .pack-tray strong { color:#e9b475; font-size:15px; padding-right:12px; border-right:1px solid #805c40 }
@@ -97,7 +97,7 @@
 .pack-actions .pack-danger { background:#7f343a }
 .is-battle .pack-panel {
   width:396px; height:508px; padding:12px 16px; font-size:15px;
-  grid-template-rows:40px 64px 1fr 104px;
+  grid-template-rows:40px 1fr 104px 64px;
 }
 .is-battle .pack-panel header { font-size:17px; padding-bottom:6px }
 

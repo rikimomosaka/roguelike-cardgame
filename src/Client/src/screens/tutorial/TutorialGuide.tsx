@@ -243,7 +243,7 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
               },
             }}
             onClaimGold={() => claim({ goldClaimed: true }, 'tutorial-gold',
-              '次はヘルスポーションを押そう。仮置きから空きマスを押して収納しよう。')}
+              '次はヘルスポーションを押そう。「廃棄」にある薬を選んで、空きマスを押すと収納できるよ。')}
             onClaimPotion={async () => {
               receive(example.potionId)
               return claim({ potionClaimed: true }, example.potionId, '次は「カード報酬」を押そう。')

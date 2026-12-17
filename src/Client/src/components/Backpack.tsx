@@ -79,7 +79,7 @@ function cardTooltipContent(i: PackItem, catalog: CardCatalog | null, bag: Backp
   }
 }
 
-// 絵はポインターを通す。盤面のどの占有マスでも仮置きでも同じ説明を開く。
+// 絵はポインターを通す。盤面のどの占有マスでも廃棄ゾーンでも同じ説明を開く。
 function PackSlot({ tooltip, onMouseEnter, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & {
   tooltip: TooltipContent | null
 }) {
@@ -105,8 +105,8 @@ export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, i
   const [error, setError] = useState('')
   const longestSide = Math.max(bag.width, bag.height)
   const compact = battle && longestSide <= 5
-  // 窓の中央の固定領域に収める。品の数や選択状態はマスの大きさに影響しない。
-  const size = Math.min(battle ? 64 : 80, Math.floor((battle ? 248 : 288) / longestSide))
+  // 最初から6×6の領域を確保する。内部上限までの大きな盤面も全マスを操作できるようにする。
+  const size = Math.floor((battle ? 248 : 288) / Math.max(6, longestSide))
   const disabled = busy || !!locked || !!confirmation || !receivedBag
   const { heldId, drag, grab, cancel, handlers } = usePackDrag(size, disabled, move)
   const item = bag.items.find(i => i.id === (heldId ?? selected)) ?? outside.at(-1) ?? reward ?? bag.items[0]
@@ -242,27 +242,7 @@ export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, i
     <section ref={panel} role="dialog" aria-modal="true" aria-label="バックパック" className="pack-panel">
       <header inert={!!confirmation}><img src={relicIcon('wide_backpack')} alt="" />バックパック
         <span>{capacity(receivedBag)}</span>
-        <button type="button" autoFocus disabled={busy} onClick={closeWindow}>閉じる</button>
       </header>
-      <div className="pack-controls" inert={!!confirmation}>
-        {!receivedBag && <div className="pack-reason" role="status">
-          バックパックの情報が届いていません。<br />サーバーの更新後に再読み込みしてください。
-        </div>}
-        {item && <>
-          <div className="pack-actions">
-            {item.card ? battle && <button type="button" className="pack-primary" disabled={!canTake}
-              onClick={() => move(item.id, 'hand')}>手札に加える</button>
-              : <button type="button" className="pack-primary" disabled={busy || !!restriction || battleOnly}
-                title={battleOnly ? '戦闘中のみ使用できます' : undefined}
-                onClick={() => onUse ? onUse(item.id) : void commit({ action: 'use', itemId: item.id })}>使う</button>}
-            {item.position && <button type="button" disabled={disabled}
-              onClick={() => move(item.id, null)}>外に出す</button>}
-            {reward?.id === item.id && <button type="button" disabled={disabled}
-              onClick={() => void commit({ action: 'reselect', itemId: reward.id }, true)}>選び直す</button>}
-          </div>
-          {(error || restriction) && <div className="pack-reason" role="status">{error || restriction}</div>}
-        </>}
-      </div>
       <div className="pack-board" inert={!!confirmation} onMouseLeave={() => setHover(undefined)}
         style={{ gridTemplateColumns: 'repeat(' + bag.width + ', ' + size + 'px)', gridAutoRows: size }}>
         {board.map(({ p, owner, valid }) => (
@@ -294,9 +274,9 @@ export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, i
         })}
         {target && ghost}
       </div>
-      {receivedBag && <div className="pack-tray" inert={!!confirmation}
+      {receivedBag ? <div className="pack-tray" inert={!!confirmation}
         data-drop={drag?.position === null && !!item?.position || undefined}>
-        <strong>仮置き</strong>
+        <strong>廃棄</strong>
         <div className="pack-tray-items">
           {outside.map(i => <PackSlot key={i.id} tooltip={tooltip(i)} disabled={busy}
             aria-label={name(i)} aria-pressed={item?.id === i.id}
@@ -306,7 +286,26 @@ export function BackpackWindow({ bag: receivedBag, battle, potionUsesThisTurn, i
             {face(i, traySize)}
           </PackSlot>)}
         </div>
+      </div> : <div className="pack-reason" role="status">
+        バックパックの情報が届いていません。<br />サーバーの更新後に再読み込みしてください。
       </div>}
+      <footer className="pack-controls" inert={!!confirmation}>
+        {item && (error || restriction) && <div className="pack-reason" role="status">{error || restriction}</div>}
+        <div className="pack-actions">
+          {item && <>
+            {item.card ? battle && <button type="button" className="pack-primary" disabled={!canTake}
+              onClick={() => move(item.id, 'hand')}>手札に加える</button>
+              : <button type="button" className="pack-primary" disabled={busy || !!restriction || battleOnly}
+                title={battleOnly ? '戦闘中のみ使用できます' : undefined}
+                onClick={() => onUse ? onUse(item.id) : void commit({ action: 'use', itemId: item.id })}>使う</button>}
+            {item.position && <button type="button" disabled={disabled}
+              onClick={() => move(item.id, null)}>外に出す</button>}
+            {reward?.id === item.id && <button type="button" disabled={disabled}
+              onClick={() => void commit({ action: 'reselect', itemId: reward.id }, true)}>選び直す</button>}
+          </>}
+          <button type="button" className="pack-close" autoFocus disabled={busy} onClick={closeWindow}>閉じる</button>
+        </div>
+      </footer>
       {confirmation && <div className="pack-confirm" role="alertdialog" aria-label="外の品の確認">
         <strong>外の品を手放しますか？</strong>
         <p>{confirmation.map(name).join('、')}</p>
