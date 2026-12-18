@@ -1,6 +1,6 @@
 {
   "id": "tutorial_tsukasa",
-  "sourceCommit": "43720622",
+  "sourceCommit": "5a7f31d5",
   "source": "art/source/actors/heroes/tutorial_tsukasa/battle.png",
   "frameSize": 128,
   "footRow": 123,
@@ -239,5 +239,5 @@
     "ultimate": "アンコール"
   },
   "referencePose": "P01",
-  "production": "docs/agent-log/2026-12-18-codex-tsukasa-style-adopt-report.md"
+  "production": "docs/agent-log/2026-12-18-codex-tsukasa-eyes-report.md"
 }

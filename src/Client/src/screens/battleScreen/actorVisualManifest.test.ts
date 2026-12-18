@@ -66,6 +66,17 @@ describe('actorVisualManifest', () => {
     expect(anim.still!.atlas!.indices).toEqual([indices[9]])
   })
 
+  it('reuses Tsukasa’s open-eyed idle pose at motion boundaries outside the original punch', () => {
+    const anim = resolveActorVisual({ isHero: true, characterId: 'tutorial_tsukasa', side: 'Ally' })!.animations!
+    const idlePose = anim.idle!.atlas!.indices[0]
+    for (const name of ['attackAlt', 'attackThird', 'guard', 'cast', 'tactical', 'skill', 'hurt'] as const) {
+      const cells = anim[name]!.atlas!.indices
+      expect(cells[0], name).toBe(idlePose)
+      expect(cells.at(-1), name).toBe(idlePose)
+    }
+    expect(anim.down!.atlas!.indices[0]).toBe(idlePose)
+  })
+
   it('keeps the single-row motions for the other heroes', () => {
     for (const id of ['guardian_mireille', 'tactician_yuno', 'enhancer_lyra']) {
       const hero = resolveActorVisual({ isHero: true, characterId: id, side: 'Ally' })
