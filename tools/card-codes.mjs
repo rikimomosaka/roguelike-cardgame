@@ -210,27 +210,25 @@ out.push('`node tools/card-codes.mjs` が組込データから作る。**手で�
 out.push('')
 out.push('## キャラクター別の報酬')
 out.push('')
-out.push('同じクラスの共有を全て含み、初期デッキ専用は除く。★は別抽選のレジェンダリー（各行の所属のみ）。各目標は通常報酬のレア度ごとに適用し、ユニバーサルは★も含む。')
+out.push('通常報酬はクラス汎用・解放済み全員の共有・本人専用の合計。つかさは共有なし。ユニバーサルの通常報酬は別枠。')
+out.push('★はボス報酬の候補数。各キャラの行にはユニバーサル固定 1 種も含む。目標と差はコモン・レア・エピックだけで比べる。')
 out.push('')
-out.push('| 対象 | コモン | レア | エピック | ★ | 各目標 | 差 |')
+out.push('| 対象 | コモン | レア | エピック | ★ | 通常各目標 | 差 |')
 out.push('|---|---:|---:|---:|---:|---:|---|')
 function rewardRow(name, poolClass, characterId, target) {
   const eligible = entries.filter(({ card: { json } }) =>
-    json.poolClass === poolClass
-    && (!json.eligibleCharacterIds?.length || json.eligibleCharacterIds.includes(characterId)))
+    !json.eligibleCharacterIds?.length || json.eligibleCharacterIds.includes(characterId))
   const tiers = ['コモン', 'レア', 'エピック']
   const counts = tiers.map((_, i) => eligible.filter(e =>
-    e.card.json.poolKinds?.includes('Reward') && e.spec.rarity === i + 1).length)
-  const legends = eligible.filter(e => e.card.json.poolKinds?.includes('Legend') && e.spec.rarity === 4).length
-  if (poolClass === 'Universal') {
-    tiers.push('★')
-    counts.push(legends)
-  }
+    e.card.json.poolClass === poolClass && e.card.json.poolKinds?.includes('Reward') && e.spec.rarity === i + 1).length)
+  const legends = eligible.filter(({ card: { json }, spec }) =>
+    (json.poolClass === poolClass || json.poolClass === 'Universal')
+    && json.poolKinds?.includes('Legend') && spec.rarity === 4).length
   const diff = counts.flatMap((n, i) => n === target ? [] : [
     tiers[i] + (n > target ? ' +' : ' −') + Math.abs(n - target),
   ]).join('、')
   if (diff) problems.push(name + ' ' + diff)
-  out.push('| ' + [name, ...counts.slice(0, 3), legends, target, diff || '一致'].join(' | ') + ' |')
+  out.push('| ' + [name, ...counts, legends, target, diff || '一致'].join(' | ') + ' |')
 }
 for (const c of characters) rewardRow(c.name, c.characterClass, c.id, CLASS_TARGET)
 rewardRow(CLASS_NAME.U, 'Universal', null, UNIVERSAL_TARGET)

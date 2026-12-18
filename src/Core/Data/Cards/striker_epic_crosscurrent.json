@@ -23,12 +23,12 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 4
+            "amount": 5
           },
           {
             "action": "block",
             "scope": "self",
-            "amount": 3
+            "amount": 4
           }
         ],
         "upgradedEffects": [

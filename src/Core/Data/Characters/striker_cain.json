@@ -5,12 +5,12 @@
   "characterClass": "Striker",
   "releaseWave": 3,
   "description": "業を背負い、咎人の首を刈る仮面の処刑人。人ならざる身に宿したカースを「断絶」の鎌に変え、連なりを断ち切るたびに重い一撃を軽々と振るう。葬った札の数だけ、その刃は重くなる。",
-  "maxHp": 75,
+  "maxHp": 66,
   "startingGold": 99,
   "potionSlotCount": 3,
   "heightTier": 6,
-  "energyPerTurn": 3,
-  "drawPerTurn": 5,
+  "energyPerTurn": 4,
+  "drawPerTurn": 4,
   "trait": {
     "id": "severing_scythe",
     "name": "断絶の鎌",
@@ -84,6 +84,6 @@
     "striker_basic_grudge_veil",
     "striker_basic_deathly_stance"
   ],
-  "attack": 5,
-  "defense": 3
+  "attack": 6,
+  "defense": 4
 }

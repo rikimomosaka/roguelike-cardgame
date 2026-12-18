@@ -148,7 +148,7 @@
 
 - 効果量 `amountSource: "selfAttackTimesExhaustCount"`（自身の攻撃力 × 除外の数）: カインの奥義。攻勢などはアタックの通常の計算で後から加わる。
   戦闘中は説明文に今の値を出す。
-- 除外の数 × N は既存の `exhaustPileCount` + 倍率で書く（墓標・葬送・断罪）。
+- 除外の数 × N は既存の `exhaustPileCount` + 倍率で書く（贄斬り・葬送・断罪）。
 
 ### 再演（`abilities: reprise`）
 

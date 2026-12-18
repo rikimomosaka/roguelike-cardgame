@@ -4,18 +4,19 @@
 
 ## キャラクター別の報酬
 
-同じクラスの共有を全て含み、初期デッキ専用は除く。★は別抽選のレジェンダリー（各行の所属のみ）。各目標は通常報酬のレア度ごとに適用し、ユニバーサルは★も含む。
+通常報酬はクラス汎用・解放済み全員の共有・本人専用の合計。つかさは共有なし。ユニバーサルの通常報酬は別枠。
+★はボス報酬の候補数。各キャラの行にはユニバーサル固定 1 種も含む。目標と差はコモン・レア・エピックだけで比べる。
 
-| 対象 | コモン | レア | エピック | ★ | 各目標 | 差 |
+| 対象 | コモン | レア | エピック | ★ | 通常各目標 | 差 |
 |---|---:|---:|---:|---:|---:|---|
-| 残光剣士セラ | 20 | 20 | 20 | 2 | 20 | 一致 |
-| 調律師リラ | 4 | 4 | 4 | 1 | 20 | コモン −16、レア −16、エピック −16 |
-| 鉄衛騎士ミレイユ | 4 | 4 | 4 | 1 | 20 | コモン −16、レア −16、エピック −16 |
-| 断絶鎌魔カイン | 20 | 20 | 20 | 2 | 20 | 一致 |
-| 転相拳士シオン | 20 | 20 | 20 | 2 | 20 | 一致 |
-| 作戦参謀ユノ | 4 | 4 | 4 | 1 | 20 | コモン −16、レア −16、エピック −16 |
-| 歌言つかさ | 20 | 20 | 20 | 1 | 20 | 一致 |
-| ユニバーサル | 10 | 10 | 10 | 10 | 10 | 一致 |
+| 残光剣士セラ | 20 | 20 | 20 | 3 | 20 | 一致 |
+| 調律師リラ | 4 | 4 | 4 | 2 | 20 | コモン −16、レア −16、エピック −16 |
+| 鉄衛騎士ミレイユ | 4 | 4 | 4 | 2 | 20 | コモン −16、レア −16、エピック −16 |
+| 断絶鎌魔カイン | 20 | 20 | 20 | 3 | 20 | 一致 |
+| 転相拳士シオン | 20 | 20 | 20 | 3 | 20 | 一致 |
+| 作戦参謀ユノ | 4 | 4 | 4 | 2 | 20 | コモン −16、レア −16、エピック −16 |
+| 歌言つかさ | 20 | 20 | 20 | 2 | 20 | 一致 |
+| ユニバーサル | 10 | 10 | 10 | 1 | 10 | 一致 |
 
 ## 枠ごとの枚数
 
@@ -47,7 +48,7 @@
 | `EXV` | エンハンサー 特別枠（Legend 等） | 1 | – | – |
 | `UXD` | ユニバーサル 基本（全クラス共通） | 2 | 2 種 | 一致 |
 | `UXW` | ユニバーサル 汎用 | 30 | – | – |
-| `UXV` | ユニバーサル 特別枠（Legend 等） | 10 | – | – |
+| `UXV` | ユニバーサル 特別枠（Legend 等） | 1 | – | – |
 | `XXH` | カース | 9 | – | – |
 | `M1B` | 階層 1 のボスの固有行動 | 10 | – | – |
 | `M1F` | 階層 1 の強敵の固有行動 | 11 | – | – |
@@ -133,7 +134,7 @@
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
-| `S1KCA01` | 残光閃 | 1 | `striker_sera_ext_afterglow_flash` |
+| `S1KCA01` | 烈紅閃 | 1 | `striker_sera_ext_afterglow_flash` |
 | `S1KCS01` | 鞘鳴り | 0 | `striker_sera_ext_scabbard_ring` |
 | `S1KCS02` | 残像の型 | 1 | `striker_sera_ext_afterimage_form` |
 | `S1KRA01` | 燕返し | 1 | `striker_sera_ext_swallow_return` |
@@ -345,7 +346,7 @@
 | `UXWCS02` | 即応 | 0 | `universal_common_immediate_response` |
 | `UXWCS03` | 構え直し | 1 | `universal_common_rebrace` |
 | `UXWCS04` | 踏ん張り | 2 | `universal_common_hold_ground` |
-| `UXWCS05` | 眠り胞子 | 1 | `universal_common_foxfire` |
+| `UXWCS05` | 惑わしの胞子 | 1 | `universal_common_foxfire` |
 | `UXWCS06` | 磨き上げ | 1 | `universal_common_polish` |
 | `UXWRA01` | 牽制 | 1 | `universal_rare_deterrence` |
 | `UXWRA02` | なぎ払い | 1 | `universal_rare_sweeping_cut` |
@@ -368,20 +369,11 @@
 | `UXWES06` | 月の泉 | 1 | `universal_epic_moonwell` |
 | `UXWES07` | 破音の鐘 | 2 | `universal_epic_glass_bell` |
 
-## `UXV` ユニバーサル 特別枠（Legend 等）（10）
+## `UXV` ユニバーサル 特別枠（Legend 等）（1）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
-| `UXVLA01` | 黒日蝕 | 3 | `universal_legend_black_sun` |
 | `UXVLS01` | 黄金の夜明け | 1 | `universal_legend_golden_dawn` |
-| `UXVLS02` | 星辰の巡り | 2 | `universal_legend_orrery` |
-| `UXVLS03` | 星を打つ炉 | 1 | `universal_legend_star_forge` |
-| `UXVLS04` | 逆さ砂時計 | 1 | `universal_legend_timekeeper` |
-| `UXVLS05` | 永久氷晶 | 2 | `universal_legend_eternal_ice` |
-| `UXVLS06` | 審判の天秤 | 2 | `universal_legend_judgement` |
-| `UXVLS07` | 不死鳥の羽化 | 2 | `universal_legend_phoenix` |
-| `UXVLS08` | 双龍の祝福 | 2 | `universal_legend_twin_dragons` |
-| `UXVLS09` | 世界樹の庇護 | 2 | `universal_legend_world_tree` |
 
 ## `XXH` カース（9）
 

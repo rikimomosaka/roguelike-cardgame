@@ -29,8 +29,16 @@
             "action": "debuff",
             "scope": "single",
             "side": "enemy",
-            "name": "vulnerable",
-            "amount": 2
+            "statusChanges": [
+              {
+                "name": "vulnerable",
+                "amount": 1
+              },
+              {
+                "name": "weak",
+                "amount": 1
+              }
+            ]
           }
         ],
         "upgradedEffects": [
@@ -44,8 +52,16 @@
             "action": "debuff",
             "scope": "single",
             "side": "enemy",
-            "name": "vulnerable",
-            "amount": 2
+            "statusChanges": [
+              {
+                "name": "vulnerable",
+                "amount": 1
+              },
+              {
+                "name": "weak",
+                "amount": 1
+              }
+            ]
           }
         ]
       }

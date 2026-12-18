@@ -16,8 +16,12 @@
           {
             "action": "debuff",
             "scope": "self",
-            "name": "handCostIncrease",
-            "amount": 1
+            "statusChanges": [
+              {
+                "name": "handCostIncrease",
+                "amount": 2
+              }
+            ]
           }
         ],
         "keywords": [

@@ -32,10 +32,11 @@
             ]
           },
           {
-            "action": "attack",
-            "scope": "single",
-            "side": "enemy",
-            "amount": 16
+            "action": "exhaustCard",
+            "scope": "self",
+            "amount": 1,
+            "pile": "hand",
+            "select": "all"
           },
           {
             "action": "attack",
@@ -43,7 +44,7 @@
             "side": "enemy",
             "amount": 0,
             "amountSource": "exhaustPileCount",
-            "amountScalePercent": 300
+            "amountScalePercent": 200
           }
         ],
         "upgradedEffects": [
@@ -58,10 +59,11 @@
             ]
           },
           {
-            "action": "attack",
-            "scope": "all",
-            "side": "enemy",
-            "amount": 16
+            "action": "exhaustCard",
+            "scope": "self",
+            "amount": 1,
+            "pile": "hand",
+            "select": "all"
           },
           {
             "action": "attack",
@@ -72,8 +74,12 @@
             "amountScalePercent": 300
           }
         ],
-        "keywords": [],
-        "upgradedKeywords": [],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ],
         "abilities": [
           {
             "type": "finisher"

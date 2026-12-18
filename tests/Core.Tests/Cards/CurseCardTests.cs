@@ -37,9 +37,22 @@ public class CurseCardTests
         Assert.False(CardKeywords.IsPermanent(Catalog.Cards["curse_regret"]));
     }
 
-    // 2026-12-05 に足した 5 枚: どれもエナジーを払えば使えて、使うと喪失する（そのバトルから消える）代わりに、悪い効果を受ける。
+    // 鈍痛は手札に残すとダメージを受ける。使っても喪失しない。
+    [Fact]
+    public void Ache_only_hurts_at_turn_end_in_hand()
+    {
+        var card = Catalog.Cards["curse_ache"];
+        Assert.Equal(CardType.Curse, card.CardType);
+        Assert.Equal(1, card.Cost);
+        Assert.False(card.IsUpgradable);
+        Assert.Empty(card.EffectivePoolKinds);
+        Assert.DoesNotContain("exhaust", card.Keywords ?? []);
+        var text = CardTextFormatter.Format(card, upgraded: false);
+        Assert.Contains("[T:OnSelfTurnEndInHand]", text);
+        Assert.Contains("[N:10]ダメージ", text);
+    }
+
     [Theory]
-    [InlineData("curse_ache", 1, "ダメージ")]
     [InlineData("curse_vertigo", 0, "[S:weak]")]
     [InlineData("curse_dread", 0, "[S:vulnerable]")]
     [InlineData("curse_oblivion", 1, "捨て")]

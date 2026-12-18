@@ -56,6 +56,7 @@ public sealed class CainCharacterTests
         var cain = Catalog.Characters["striker_cain"];
 
         Assert.Equal(CharacterClass.Striker, cain.CharacterClass);
+        Assert.Equal((66, 6, 4), (cain.MaxHp, cain.Attack, cain.Defense));
         var passive = Assert.Single(cain.Trait!.EffectivePassives);
         Assert.Equal("modifyCardCost", passive.Action);
         Assert.Equal(-1, passive.Amount);
@@ -583,7 +584,7 @@ public sealed class CainCharacterTests
         Assert.StartsWith("[K:sacrifice]", CardTextFormatter.Format(Catalog.Cards["striker_basic_blade_of_guilt"], false));
         Assert.Contains("ゲージ-[N:1]", CardTextFormatter.Format(Catalog.Cards["curse_severance"], false));
         Assert.Contains("[C:curse_severance]を手札に[N:1]枚加える", CardTextFormatter.Format(Catalog.Cards["striker_basic_grudge_veil"], false));
-        Assert.Contains("[V:X|除外の数×2]", CardTextFormatter.Format(Catalog.Cards["striker_cain_ext_gravestone"], false));
+        Assert.Contains("[V:X|除外の数×2]", CardTextFormatter.Format(Catalog.Cards["striker_cain_ext_offering_slash"], false));
         var ultimate = Catalog.Characters["striker_cain"].EffectiveSkills.Single(skill => skill.Id == "ultimate");
         Assert.Contains("[S:execution]", CardTextFormatter.FormatEffects(ultimate.Effects));
         // 除外の数で伸びるフィニッシュ札: 初期デッキ・コモン・レア・エピックにある。

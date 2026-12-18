@@ -25,7 +25,7 @@ public sealed record CharacterDefinition(
     bool Hidden = false,
     // 実装の陣（1 = 初期の 4 人、2 = 第二陣…）。図鑑・キャラ選択の並び順に使う（2026-12-04〜）。
     int ReleaseWave = 1,
-    // カードの管理番号に使う、クラスの中での番号（セラ = 1 → "S1"）。0 は番号だけ確保（専用カード無し）。
+    // カードの管理番号に使う、クラスの中での番号（セラ = 1 → "S1"、チュートリアルのつかさ = 0 → "S0"）。
     int CardCodeNumber = 0)
 {
     /// <summary>

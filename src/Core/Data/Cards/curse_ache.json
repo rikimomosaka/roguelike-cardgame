@@ -16,12 +16,11 @@
           {
             "action": "selfDamage",
             "scope": "self",
-            "amount": 3
+            "amount": 10,
+            "trigger": "OnSelfTurnEndInHand"
           }
         ],
-        "keywords": [
-          "exhaust"
-        ]
+        "keywords": []
       }
     }
   ]

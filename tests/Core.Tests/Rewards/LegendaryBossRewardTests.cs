@@ -62,18 +62,14 @@ public class LegendaryBossRewardTests
     [InlineData("striker_cain", "striker_cain_legend_final_guillotine")]
     public void Boss_rewards_offer_only_the_class_universal_and_own_legendaries(string characterId, string ownLegendary)
     {
-        var allowed = Catalog.Cards.Values
-            .Where(c => c.Rarity == CardRarity.Legendary && c.PoolClass == CardPoolClass.Universal)
-            .Select(c => c.Id)
-            .ToHashSet();
-        Assert.Equal(10, allowed.Count);
-        allowed.Add("striker_legend_peerless");
-        allowed.Add(ownLegendary);
+        var allowed = new[] { "striker_legend_peerless", "universal_legend_golden_dawn", ownLegendary };
+        var eligible = Catalog.Cards.Values.Where(c => CardPoolRules.IsLegendRewardFor(c, Catalog.Characters[characterId]));
+        Assert.Equal(allowed.Order(), eligible.Select(c => c.Id).Order());
 
         var rolls = Roll(characterId, 1, EnemyTier.Boss, 3000);
         var seen = rolls.SelectMany(r => r).Where(IsLegendary).ToHashSet();
 
-        Assert.Equal(allowed.OrderBy(x => x), seen.OrderBy(x => x));
+        Assert.Equal(allowed.Order(), seen.Order());
         // 5% × 3 枠なので、1 回の報酬に 1 枚以上出るのは約 14%。
         int withLegendary = rolls.Count(r => r.Any(IsLegendary));
         Assert.InRange(withLegendary, 3000 * 10 / 100, 3000 * 19 / 100);
@@ -126,7 +122,7 @@ public class LegendaryBossRewardTests
     public void Legendaries_stay_out_of_the_normal_reward_pools()
     {
         var legendaries = Catalog.Cards.Values.Where(c => c.Rarity == CardRarity.Legendary).ToList();
-        Assert.Equal(17, legendaries.Count);
+        Assert.Equal(8, legendaries.Count);
         Assert.All(legendaries, card =>
         {
             Assert.Equal(new[] { CardPoolKind.Legend }, card.EffectivePoolKinds);
@@ -138,14 +134,22 @@ public class LegendaryBossRewardTests
         });
     }
 
-    [Fact]
-    public void Cain_legendary_grants_execution_and_scales_with_exiled_cards()
+    [Theory]
+    [InlineData(false, EffectScope.Single, 200)]
+    [InlineData(true, EffectScope.All, 300)]
+    public void Cain_legendary_grants_execution_and_scales_with_exiled_cards(bool upgraded, EffectScope scope, int scale)
     {
         var card = Catalog.Cards["striker_cain_legend_final_guillotine"];
         Assert.Equal(CardType.Attack, card.CardType);
         Assert.Equal(3, card.Cost);
         Assert.Equal(new[] { "striker_cain" }, card.EffectiveEligibleCharacterIds);
-        Assert.Contains(card.Effects, e => e.Action == "buff");
-        Assert.Contains(card.Effects, e => e.Action == "attack" && e.AmountSource == "exhaustPileCount");
+        Assert.Contains("exhaust", card.EffectiveKeywords(upgraded)!);
+        var effects = upgraded ? card.UpgradedEffects! : card.Effects;
+        Assert.Equal(["buff", "exhaustCard", "attack"], effects.Select(e => e.Action));
+        Assert.Contains(new StatusChange("execution", 2), effects[0].EffectiveStatusChanges());
+        Assert.Equal(("hand", "all"), (effects[1].Pile, effects[1].Select));
+        Assert.Equal(scope, effects[2].Scope);
+        Assert.Equal("exhaustPileCount", effects[2].AmountSource);
+        Assert.Equal(scale, effects[2].AmountScalePercent);
     }
 }

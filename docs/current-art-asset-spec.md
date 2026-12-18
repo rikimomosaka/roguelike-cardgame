@@ -201,7 +201,8 @@
 - 絵の作り方: `node tools/art-pipeline/gen-legendary-art.mjs [カードID]`（PixelLab で 1 枚につき 4 案、`art-work/cardart/full_<ID>/`）→
   選んだ物を `art/source/cards/art-full/<ID>.png` に置く → `node tools/art-pipeline/build-assets.mjs cards/art-full`。
   主役は絵の枠の窓（x14–98・y33–90）に入るように、上寄りの中央に置く。誰を描くかの決まりは §4.5 と同じ。
-- 今あるレジェンダリーは 17 枚（各クラス 1 枚 + ユニバーサル 10 枚 + セラ・シオン・カインの専用 3 枚）。
+- 今あるレジェンダリーは 8 枚（各クラス 1 枚 + ユニバーサル 1 枚 + セラ・シオン・カインの専用 3 枚）。
+  2026-12-19 の拡張から外したユニバーサル 9 枚は、[原画・付随情報・配信絵・当時の定義](../art/source/_archive/2026-12-19/universal-legends/)を同じ ID で保管している。
   効果はユーザーがゲームデータ管理画面で調整し、それを正式版にする（2026-12-05）。
   - 入手方法（2026-12-06〜）: 各層のボスを倒した報酬に低い確率で出る。決まりは [current-character-class-card-pool-spec.md](current-character-class-card-pool-spec.md) §3.4。
   - セラ専用「緋天一閃」・シオン専用「双龍天翔」・カイン専用「終焉の断頭台」は本人を描いた絵で、データ上の持ち主（`eligibleCharacterIds`）もその本人。

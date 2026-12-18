@@ -42,8 +42,8 @@ public class EmbeddedDataLoaderTests
         // カース 9 枚とユニットの行動 4 枚。
         Assert.Equal(13, catalog.Cards.Values.Count(card =>
             card.EffectivePoolKinds.Count == 0 && !card.Id.StartsWith("enemy_", System.StringComparison.Ordinal)));
-        // クラス 4、ユニバーサル 10、セラ／シオン／カイン専用 3。
-        Assert.Equal(17, catalog.Cards.Values.Count(card => card.EffectivePoolKinds.Contains(CardPoolKind.Legend)));
+        // クラス 4、ユニバーサル 1、セラ／シオン／カイン専用 3。
+        Assert.Equal(8, catalog.Cards.Values.Count(card => card.EffectivePoolKinds.Contains(CardPoolKind.Legend)));
         // 敵の行動カードはトークンで、報酬・収集の対象外。
         foreach (var enemyCard in catalog.Cards.Values.Where(card =>
                      card.Id.StartsWith("enemy_", System.StringComparison.Ordinal)))

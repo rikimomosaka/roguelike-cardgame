@@ -49,7 +49,7 @@ dotnet test
   キャラ選択と図鑑に姿と説明は出るが、選べず、初期デッキは非公開（サーバーが渡さない）。遊べるようにする時はこの設定にクラスを足す。E2E 用のサーバーは全クラスを開けてある。
 - vite の開発サーバーで画面が真っ白になり、コンソールに「does not provide an export named …」と出る時は、ファイルを書き換えている途中を読んだ古い変換結果が残っている。vite を再起動すれば直る（コードの問題ではない）。
 - 開発サーバーと Server.Tests は `data-local/dev-overrides/`（git 管理外）の上書きデータを読み込む。
-  上書きはエントリ全体を置き換えるので、定義に項目を追加したら上書きファイル側も更新する。
+  オーナーの手動調整は正式な変更として扱い、[AGENTS.md](AGENTS.md) の「カードと管理画面」に従って組込データへ取り込む。カードはバージョンを合成し、キャラは定義全体を置き換える。
 
 ## 技術スタック
 
@@ -113,12 +113,12 @@ roguelike-cardgame/
   キーワード「代償」（手札をランダムに 1 枚除外。カースがあればそれから。手札がそれ 1 枚ならデメリットなし。`sacrifice` を N 個並べると「代償N」= N 枚除外）、カース「断絶」（コスト 1・使った時にゲージ −1・喪失・除外された時に現在コンボを 0 にする。除外の効果は、使っても、代償などで除外されても発動。2026-12-08 に弱めた。前はコスト 2・使った時に 1 枚引く）、奥義はバフ「執行」（ある間、除外の枚数だけ攻勢が上がる。ターン終了時に 1 減る）、除外の数で伸びるフィニッシュ札（初期デッキと各レアリティに置く）。
   「断絶」を加える先: 山札・捨札はデメリット、手札はコンボの部品（強い札向け）。除外・山札の一番上へ加える札は作らない（2026-12-06 決定）。
   一覧は [docs/current-characters-and-class-cards.md](docs/current-characters-and-class-cards.md)、代償などの決まりは [docs/current-class-card-abilities-spec.md](docs/current-class-card-abilities-spec.md)、絵の作り方は [docs/art/characters/striker_cain.md](docs/art/characters/striker_cain.md)。
-  カードの数値・能力値は仮（試遊で調整）。カードの絵は 2026-12-06 に PixelLab で作り直した。モーションは全部 PixelLab 製（防御・詠唱・被弾は 2026-12-06 に、行き先の姿を先に描く方法で大きく動くよう作り直した）。正式名称は「カース」（「呪い」と書かない）。
+  管理画面で調整した最大 HP 66、攻撃力 6、守備力 4、エナジー 4、ドロー 4 を組込データに反映済み。カードの絵は 2026-12-06 に PixelLab で作り直した。モーションは全部 PixelLab 製（防御・詠唱・被弾は 2026-12-06 に、行き先の姿を先に描く方法で大きく動くよう作り直した）。正式名称は「カース」（「呪い」と書かない）。
 - **効果の条件・カード自身の発動タイミング・初動／霧散**（2026-12-08 実装）: [docs/current-class-card-abilities-spec.md](docs/current-class-card-abilities-spec.md) §2・§3・§4。
   効果に `condition`（対象や自身の状態異常・HP の %・ほかの手札／除外／捨札の枚数・このターン何枚目か）を付けると、満たした時だけ実行する。
   カード自身の発動タイミングは「除外された時」に加えて「引いた時」「効果で捨てられた時」「ターン終了時に手札にあると」（`OnSelfDrawn`・`OnSelfDiscarded`・`OnSelfTurnEndInHand`）。
   キーワード「初動」（`innate` = 最初の手札に来る）・「霧散」（`ethereal` = ターン終了時に手札にあると除外。敵の行動デッキでも、使わなかったカードは除外される）。使えないカードはコストを「なし」にする（前からある）。
-  どれもデータ管理画面で選べる。まだ使っているカードは無い（選択肢として足しただけ）。「とどめ」（この効果で倒したら）は作っていない（アタックは後でまとめて解決するため）。
+  どれもデータ管理画面で選べる。鈍痛は `OnSelfTurnEndInHand` を使う。「とどめ」（この効果で倒したら）は作っていない（アタックは後でまとめて解決するため）。
 - **特性・戦技・奥義の説明は自動**（2026-12-09〜）: キャラクターの特性・戦技・奥義は、カードと同じ効果のデータで書き、説明は効果から作る（Core の `CharacterAbilityTextFormatter`。図鑑・キャラ選択・戦闘・データ管理画面のプレビューが同じ文）。
   手書きの説明（`traitDescription`・`trait.description`・`skills[].description`）はキャラクターのデータに書かない（テストで弾く）。効果の条件（`condition`）は特性・戦技・奥義の効果でも効く。
   決まりは [docs/current-content-workbench-spec.md](docs/current-content-workbench-spec.md) の「キャラクターの特性・戦技・奥義」。
@@ -128,7 +128,7 @@ roguelike-cardgame/
 - **ストライカーのキャラ構成・カードプール**（2026-11-27 相談開始、未承認）: [docs/proposed-striker-roster.md](docs/proposed-striker-roster.md)。カードは当面設計だけ。
 - **カードの管理番号と枠の定数**（2026-12-05〜）: [docs/current-card-code-spec.md](docs/current-card-code-spec.md)。カードは内部の ID（今までどおり）のほかに管理番号（例 `SXWCA01` = 所属 3 文字 + レアリティ + タイプ + 連番 2 桁）を持つ。
   カードを足した・消した・レアリティやタイプを変えた後は `node tools/card-codes.mjs` を実行する（番号と一覧表 [docs/current-card-pool-list.md](docs/current-card-pool-list.md) を作り直す。しないと Core のテストが落ちる）。
-  枠の定数は全クラス共通（汎用 18・共有 6・専用 6、初期デッキは基本 2 種 + 固有 5 種）。
+  コモン・レア・エピックの目標は選択キャラごとに各 20 種、ユニバーサルは別枠で各 10 種。[取得規則](docs/current-character-class-card-pool-spec.md)を参照。ストライカーは汎用 11・共有 7・本人専用 2。つかさに共有枠は作らない。
   「攻撃の基本」「防御の基本」は全クラス共通のユニバーサルの 2 枚（`universal_basic_attack`・`universal_basic_defense`、番号 `UXD`。2026-12-05 にクラスごとの 8 枚をまとめた。絵は遊ぶキャラごとの絵違い。古いセーブの ID は読み込む時に読み替える）。足りないカードはストライカーから作る（3 人目のストライカー = カインは 2026-12-06 に実装）。
 - **チュートリアル**（2026-12-01〜、実装中）: 台本 [docs/proposed-tutorial-script.md](docs/proposed-tutorial-script.md)（データは `src/Client/src/dialogue/scripts/tutorialBattle.ts`）。
   案内役は歌言つかさ（`tutorial_tsukasa`、非表示のチュートリアル専用ストライカー）。デッキはユニバーサルのカードだけで組む（特定のキャラのカードを使わない）。ポーションの使い方も教える（2026-12-05〜）。実装順: ①戦闘キャラ（済）②会話ウインドウ（済）③チュートリアルの戦闘 ④入口・済みの記録（どちらも済、[docs/current-tutorial-spec.md](docs/current-tutorial-spec.md)）。

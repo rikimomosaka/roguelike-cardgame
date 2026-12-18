@@ -266,7 +266,7 @@ public class CpuTurnSearchGimmickTests
         // 重い一撃から始めれば 1 + 0 + 2 = 3 で全部使える。
         string[] hand = { Jab, HeavyStrike, HeavyStrike };
         BattleState NewState() => NewCharacterBattle(
-            Game, Cain, hand, drawPile: PlainDrawPile, enemies: new EnemySpec(100));
+            Game, Cain, hand, drawPile: PlainDrawPile, energy: 3, enemies: new EnemySpec(100));
 
         string[] played = Played(Plan(NewState(), Game));
 
@@ -316,17 +316,19 @@ public class CpuTurnSearchGimmickTests
         Assert.True(greedy.Count(id => id == HeavyStrike) < 2);
     }
 
-    [Fact]
-    public void Cain_uses_the_sacrifice_card_last_when_there_is_no_curse_to_feed_it()
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void Cain_uses_the_sacrifice_card_last_when_there_is_no_curse_to_feed_it(int energy)
     {
         // 呪詛の護り（代償・ブロック 9）: 手札がそれ 1 枚ならデメリットなし。カースが無い時は、最後に使う。
         string[] hand = { CurseWard, Attack, HeavyStrike };
         BattleState NewState() => NewCharacterBattle(
-            Game, Cain, hand, enemies: new EnemySpec(100, "e_hit9"));
+            Game, Cain, hand, energy: energy, enemies: new EnemySpec(100, "e_hit9"));
 
         string[] played = Played(Plan(NewState(), Game));
 
-        Assert.Equal(new[] { Attack, HeavyStrike, CurseWard }, played.OrderBy(id => IndexOf(played, id)).ToArray());
+        Assert.Equal(hand.Order(), played.Order());
         Assert.Equal(CurseWard, played[^1]);
         Assert.Equal(CurseWard, Played(PlanGreedy(NewState(), Game))[0]);
     }
@@ -334,7 +336,7 @@ public class CpuTurnSearchGimmickTests
     [Fact]
     public void Cain_lets_the_sacrifice_take_the_curse_while_it_holds_one()
     {
-        // 鈍痛（使うと自分に 3 ダメージ）を持っている。呪詛の護りを先に使えば、代償が鈍痛を除外する（自分で使わずに済む）。
+        // 呪詛の護りの代償で鈍痛を除外すれば、ターン終了時のダメージも再ドローも防げる。
         string[] hand = { Ache, CurseWard, Attack, HeavyStrike };
         var state = NewCharacterBattle(
             Game, Cain, hand, drawPile: PlainDrawPile, enemies: new EnemySpec(100, "e_hit9"));
@@ -348,17 +350,16 @@ public class CpuTurnSearchGimmickTests
     }
 
     [Fact]
-    public void Keeps_a_harmful_curse_in_hand_rather_than_paying_hp_to_exile_it()
+    public void Plays_ache_to_avoid_ten_damage_at_turn_end()
     {
-        // 鈍痛は使えば除外できるが、自分に 3 ダメージ。被ダメージを減らす方が先なので、使わずに持っておく
-        // （除外する手段が手札にあれば、そちらで片付ける = 上と下のテスト）。
+        // 除外手段が無ければ、1 エナジーで使って手札から外す。
         string[] hand = { Ache, Attack, Defense };
         var state = NewCharacterBattle(
             Game, Sera, hand, drawPile: PlainDrawPile, enemies: new EnemySpec(100, "e_hit6"));
 
         string[] played = Played(Plan(state, Game));
 
-        Assert.DoesNotContain(Ache, played);
+        Assert.Contains(Ache, played);
         Assert.Contains(Attack, played);
     }
 

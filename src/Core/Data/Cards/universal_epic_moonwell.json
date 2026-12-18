@@ -31,6 +31,11 @@
             "scope": "self",
             "amount": 1,
             "name": "resistance"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 2
           }
         ],
         "upgradedEffects": [
@@ -46,10 +51,21 @@
             "scope": "self",
             "amount": 2,
             "name": "resistance"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 2
           }
         ],
         "usesPerTurn": 1,
-        "upgradedUsesPerTurn": 1
+        "upgradedUsesPerTurn": 1,
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
       }
     }
   ]

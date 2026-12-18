@@ -29,7 +29,13 @@
           {
             "action": "gainEnergy",
             "scope": "self",
-            "amount": 1
+            "amount": 1,
+            "maxComboMin": 2
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 2
           }
         ],
         "upgradedEffects": [
@@ -43,12 +49,13 @@
           {
             "action": "gainEnergy",
             "scope": "self",
-            "amount": 1
+            "amount": 1,
+            "maxComboMin": 2
           },
           {
             "action": "block",
             "scope": "self",
-            "amount": 2
+            "amount": 4
           }
         ],
         "usesPerTurn": 1,

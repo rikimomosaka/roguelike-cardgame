@@ -68,7 +68,7 @@ public class PlaytestRunTests : IClassFixture<TempDataFactory>
         var legends = EmbeddedDataLoader.LoadCatalog().Cards.Values
             .Where(card => card.Rarity == CardRarity.Legendary && !card.IsEnemyCard)
             .Select(card => card.Id).ToArray();
-        Assert.Equal(17, legends.Length);
+        Assert.Equal(8, legends.Length);
         foreach (var legendary in legends)
             Assert.Single(deck, id => id == legendary);
 

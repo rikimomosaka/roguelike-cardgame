@@ -20,32 +20,28 @@
         "cost": 1,
         "effects": [
           {
-            "action": "block",
+            "action": "draw",
             "scope": "self",
-            "amount": 5
-          },
-          {
-            "action": "block",
-            "scope": "self",
-            "amount": 0,
-            "amountSource": "exhaustPileCount",
-            "amountScalePercent": 200
+            "amount": 2
           }
         ],
         "upgradedEffects": [
           {
-            "action": "block",
+            "action": "draw",
             "scope": "self",
-            "amount": 8
-          },
-          {
-            "action": "block",
-            "scope": "self",
-            "amount": 0,
-            "amountSource": "exhaustPileCount",
-            "amountScalePercent": 200
+            "amount": 3
           }
-        ]
+        ],
+        "usesPerTurn": 1,
+        "keywords": [
+          "sacrifice",
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "sacrifice",
+          "exhaust"
+        ],
+        "upgradedUsesPerTurn": 1
       }
     }
   ]

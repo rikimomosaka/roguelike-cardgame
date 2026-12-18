@@ -32,11 +32,6 @@
             "action": "draw",
             "scope": "self",
             "amount": 3
-          },
-          {
-            "action": "gainEnergy",
-            "scope": "self",
-            "amount": 1
           }
         ],
         "upgradedEffects": [
@@ -51,11 +46,6 @@
             "action": "draw",
             "scope": "self",
             "amount": 4
-          },
-          {
-            "action": "gainEnergy",
-            "scope": "self",
-            "amount": 1
           }
         ],
         "usesPerTurn": 1,

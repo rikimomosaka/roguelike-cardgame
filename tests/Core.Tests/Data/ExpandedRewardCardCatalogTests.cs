@@ -256,6 +256,56 @@ public sealed class ExpandedRewardCardCatalogTests
     }
 
     [Fact]
+    public void Tutorial_striker_has_no_shared_cards_and_other_strikers_cannot_draw_her_cards()
+    {
+        var catalog = EmbeddedDataLoader.LoadCatalog();
+        var tsukasa = catalog.Characters["tutorial_tsukasa"];
+        Assert.True(tsukasa.Hidden);
+        Assert.DoesNotContain(catalog.Cards.Values, c => c.Code?.StartsWith("S0K", StringComparison.Ordinal) == true);
+        var cards = catalog.Cards.Values.Where(c => c.Code?.StartsWith("S0P", StringComparison.Ordinal) == true).ToArray();
+        Assert.Equal(6, cards.Length);
+        Assert.All(cards, card =>
+        {
+            Assert.Equal([tsukasa.Id], card.EffectiveEligibleCharacterIds);
+            Assert.True(CardPoolRules.IsClassRewardFor(card, tsukasa));
+            foreach (var other in catalog.Characters.Values.Where(c =>
+                         c.CharacterClass == CharacterClass.Striker && c.Id != tsukasa.Id))
+                Assert.False(CardPoolRules.IsClassRewardFor(card, other));
+        });
+        Assert.Equal(["striker_legend_peerless", "universal_legend_golden_dawn"],
+            catalog.Cards.Values.Where(c => CardPoolRules.IsLegendRewardFor(c, tsukasa)).Select(c => c.Id).Order());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Fault_line_applies_both_debuffs_to_the_same_enemy(bool upgraded)
+    {
+        var card = EmbeddedDataLoader.LoadCatalog().Cards["striker_rare_fault_line"];
+        var effects = upgraded ? card.UpgradedEffects! : card.Effects;
+        var debuff = effects.Single(e => e.Action == "debuff");
+        Assert.Equal((EffectScope.Single, EffectSide.Enemy), (debuff.Scope, debuff.Side));
+        Assert.Equal([(BattleStatusIds.Vulnerable, 1), (BattleStatusIds.Weak, 1)],
+            debuff.EffectiveStatusChanges().Select(c => (c.Name, c.Amount)));
+    }
+
+    [Fact]
+    public void Reward_names_match_the_published_cards()
+    {
+        var cards = EmbeddedDataLoader.LoadCatalog().Cards;
+        Assert.Equal("烈紅閃", cards["striker_sera_ext_afterglow_flash"].Name);
+        Assert.Equal("惑わしの胞子", cards["universal_common_foxfire"].Name);
+    }
+
+    [Fact]
+    public void Crosscurrent_remains_epic_with_five_attack_and_four_block()
+    {
+        var crosscurrent = EmbeddedDataLoader.LoadCatalog().Cards["striker_epic_crosscurrent"];
+        Assert.Equal(CardRarity.Epic, crosscurrent.Rarity);
+        Assert.Equal([("attack", 5), ("block", 4)], crosscurrent.Effects.Select(e => (e.Action, e.Amount)));
+    }
+
+    [Fact]
     public void Immediate_draw_attacks_and_skills_are_limited_in_both_versions()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
@@ -348,8 +398,8 @@ public sealed class ExpandedRewardCardCatalogTests
         Assert.Equal(6, catalog.Characters.Values.Count(character => !character.Hidden));
         foreach (var character in catalog.Characters.Values.Where(character => !character.Hidden))
         {
-            Assert.Equal(3, character.EnergyPerTurn);
-            Assert.Equal(character.Id == "tactician_yuno" ? 6 : 5, character.DrawPerTurn); // ユノだけ 6（2026-12-02〜）
+            Assert.Equal(character.Id == "striker_cain" ? 4 : 3, character.EnergyPerTurn);
+            Assert.Equal(character.Id switch { "striker_cain" => 4, "tactician_yuno" => 6, _ => 5 }, character.DrawPerTurn);
             Assert.Equal(10, character.Deck.Count);
             Assert.NotNull(character.Trait);
 

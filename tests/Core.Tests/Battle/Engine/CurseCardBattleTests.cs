@@ -37,17 +37,22 @@ public class CurseCardBattleTests
     }
 
     [Fact]
-    public void Ache_costs_one_energy_and_three_hp()
+    public void Ache_can_be_discarded_for_one_energy_to_avoid_ten_damage_at_turn_end()
     {
         var (before, after) = Play("curse_ache");
-        AssertSpentAndExhausted(before, after, 1);
-        Assert.Equal(before.Allies[0].CurrentHp - 3, after.Allies[0].CurrentHp);
+        Assert.Equal(before.Energy - 1, after.Energy);
+        Assert.Contains(after.DiscardPile, card => card.InstanceId == "curse");
+        Assert.Equal(before.Allies[0].CurrentHp, after.Allies[0].CurrentHp);
+
+        var (held, _) = BattleEngine.EndTurn(before, Rng(), Embedded);
+        var (played, _) = BattleEngine.EndTurn(after, Rng(), Embedded);
+        Assert.Equal(played.Allies[0].CurrentHp - 10, held.Allies[0].CurrentHp);
     }
 
     [Theory]
     [InlineData("curse_vertigo", "weak", 2)]
     [InlineData("curse_dread", "vulnerable", 2)]
-    [InlineData("curse_avarice", "handCostIncrease", 1)]
+    [InlineData("curse_avarice", "handCostIncrease", 2)]
     public void Free_curses_put_a_debuff_on_the_player(string curseId, string status, int amount)
     {
         var (before, after) = Play(curseId);

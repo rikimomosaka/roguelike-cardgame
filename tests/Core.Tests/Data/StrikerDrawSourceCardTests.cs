@@ -77,6 +77,25 @@ public class StrikerDrawSourceCardTests
     }
 
     [Fact]
+    public void Gravestone_draws_with_sacrifice_and_exhaust_while_netherworld_draws_without_refunding_energy()
+    {
+        var gravestone = Catalog.Cards["striker_cain_ext_gravestone"];
+        var netherworld = Catalog.Cards["striker_cain_netherworld"];
+        foreach (bool upgraded in new[] { false, true })
+        {
+            var graveEffects = upgraded ? gravestone.UpgradedEffects! : gravestone.Effects;
+            Assert.Equal(upgraded ? 3 : 2, DrawAmount(graveEffects));
+            Assert.Equal(["sacrifice", "exhaust"], gravestone.EffectiveKeywords(upgraded));
+            Assert.Equal(1, gravestone.EffectiveUsesPerTurn(upgraded));
+
+            var effects = upgraded ? netherworld.UpgradedEffects! : netherworld.Effects;
+            Assert.Equal(["exhaustCard", "draw"], effects.Select(e => e.Action));
+            Assert.Equal("all", effects[0].Select);
+            Assert.Equal(upgraded ? 4 : 3, DrawAmount(effects));
+        }
+    }
+
+    [Fact]
     public void Cain_exclusive_cards_gain_no_draw()
     {
         // カインにはドロー源を足さない（2026-12-12 の調整の前から引く札は対象外）。
