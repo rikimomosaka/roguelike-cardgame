@@ -26,9 +26,8 @@ import { BattleScreen } from './BattleScreen'
 import type { BattleTutorialControl, TutorialBattleAction } from './battleScreen/tutorialControl'
 import { TutorialGuide } from './tutorial/TutorialGuide'
 import { focusSelector } from './tutorial/tutorialFocus'
-import type { ArtTheme } from '../presentation/presentationSettings'
 import { usePresentationSettings } from '../presentation/PresentationContext'
-import { standingImage, type TSUKASA_EXPRESSIONS } from '../presentation/assets'
+import { standingImage } from '../presentation/assets'
 import './TutorialBattleScreen.css'
 
 /**
@@ -204,7 +203,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       cast: { center: TSUKASA },
       skipConfirm: TUTORIAL_SKIP_CONFIRM,
       entrance: options.entrance,
-      lines: rows.map(row => ({ side: 'center' as const, expression: faceFor(row, artTheme), text: row.text, shout: row.shout })),
+      lines: rows.map(row => ({ side: 'center' as const, expression: row.expression, text: row.text, shout: row.shout })),
       onLineStart: (index) => {
         const selector = focusSelector(rows[index]?.focus ?? null)
         setFocus(selector ? { selector, mode: 'talk' } : null)
@@ -213,7 +212,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
     const result = await dialogue.play(scene)
     setFocus(null)
     if (result.status === 'skipped') throw new TutorialAborted()
-  }, [dialogue, artTheme])
+  }, [dialogue])
 
   // 帯で操作を待つ。指示どおりの操作が始まったら解決する。
   const awaitAction = useCallback((rowId: string, wait: TutorialWait, band: string, focusName: string | null) =>
@@ -256,7 +255,7 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
     })
     const run = async () => {
       // 登場の演出で出す立ち絵（きれいな絵は大きい）を、背景が出ている間に読み込んでおく。
-      for (const expression of new Set(TUTORIAL_BATTLE_ROWS.map(row => faceFor(row, artTheme)))) {
+      for (const expression of new Set(TUTORIAL_BATTLE_ROWS.map(row => row.expression))) {
         new Image().src = standingImage('tsukasa', expression, artTheme).src
       }
       setBattleRunSlot('tutorial')
@@ -370,19 +369,6 @@ export function TutorialBattleScreen({ accountId, onExit }: Props) {
       {focus && !listWindowOpen && <TutorialSpotlight selector={focus.selector} mode={focus.mode} />}
     </div>
   )
-}
-
-// 表情だけ行に合わせて変える。従来版は元の台本の表情を使う。
-const faces: Readonly<Partial<Record<string, keyof typeof TSUKASA_EXPRESSIONS>>> = {
-  '0-2': 'talk', '0-4': 'cheer', '1-3': 'serious', '1-5': 'talk', '1-9': 'sparkle',
-  '1-11': 'proud', '1-14': 'serious', '1-17': 'beam', '2-1': 'talk', '2-2': 'panic',
-  '2-3': 'cheer', '2-6': 'proud', '2-10': 'thinking', '2-13': 'sparkle', '2-16': 'squeeze',
-  '2-18': 'pout', '3-2': 'relieved', '3-6': 'cheer', '4-1': 'beam', '4-2a': 'sparkle',
-  '4-4': 'calm', '4-5': 'cheer',
-}
-
-function faceFor(row: TutorialRow, theme: ArtTheme) {
-  return theme === 'character' ? faces[row.id] ?? row.expression : row.expression
 }
 
 function tutorialRows(fromId: string, toId: string): TutorialRow[] {

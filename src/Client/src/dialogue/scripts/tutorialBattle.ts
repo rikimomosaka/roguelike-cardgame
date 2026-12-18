@@ -3,6 +3,7 @@
  * 行ごとに 注目する部品（focus）・表情・台詞・帯（操作待ちの案内）を持つ。言い回しの調整はこのファイルで行う。
  * 注目の部品と待つ操作の結び付けはチュートリアルの戦闘（手順 3）で行う。
  */
+import type { TSUKASA_EXPRESSIONS } from '../../presentation/assets'
 import type { DialogueActor, DialogueScene } from '../types'
 
 export const TSUKASA: DialogueActor = { id: 'tsukasa', name: '歌言つかさ', expression: 'normal' }
@@ -11,7 +12,7 @@ export type TutorialRow = {
   id: string
   /** 注目する画面の部品（台本の表の「注目」）。null は注目なし。 */
   focus: string | null
-  expression: string
+  expression: keyof typeof TSUKASA_EXPRESSIONS
   text: string
   /** 操作待ちの帯。null はクリックで次へ進む行。 */
   band: string | null
@@ -22,54 +23,57 @@ export type TutorialRow = {
 }
 
 export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
-  { id: "0-1", focus: null, expression: "normal", text: "つかさだよ～！", band: null, shout: true },
-  { id: "0-2", focus: null, expression: "normal", text: "The Karmic Summonerの世界へようこそ！\n「かるさも」案内人の歌言つかさです！", band: null },
-  { id: "0-3", focus: null, expression: "smile", text: "このゲームのクリア条件はボスを倒して戻ってくること！\nマップを進み、報酬やイベントでデッキを育てよう！", band: null },
-  { id: "0-4", focus: null, expression: "wink", text: "さぁ、いよいよバトルスタート！\n強敵、ホブゴブリンと勝負だよ～！", band: null },
-  { id: "1-1", focus: "敵の行動予告", expression: "gentle", text: "敵の頭上に注目！このターンの行動予告だよ。\n剣はアタック、盾はブロックの予定値！今回は６アタック＆３ブロックだね！", band: null },
+  { id: "0-1", focus: null, expression: "sparkle", text: "つかさだよ～！", band: null, shout: true },
+  { id: "0-2", focus: null, expression: "wink", text: "The Karmic Summonerの世界へようこそ！\n「かるさも」案内人の歌言つかさです！", band: null },
+  { id: "0-3", focus: null, expression: "smile", text: "クリア条件はボスを倒して戻ってくること！\n報酬やイベントでデッキを育てながら進もう！", band: null },
+  { id: "0-4", focus: null, expression: "beam", text: "さぁ、いよいよバトルスタート！\n強敵、ホブゴブリンと勝負だよ～！", band: null },
+  { id: "1-1", focus: "敵の行動予告", expression: "normal", text: "敵の頭上に注目！このターンの行動予告だよ。\n剣はアタック、盾はブロックの予定値！今回は６アタック＆３ブロックだね！", band: null },
   { id: "1-2a", focus: "敵", expression: "normal", text: "わたしにも敵にも、HP、手札、エナジー、攻撃力、守備力があるよ。\nキャラクターにカーソルを合わせると、能力値や手札の枚数を確認できるの。", band: null },
-  { id: "1-2b", focus: "敵の行動ボタン", expression: "gentle", text: "操作の番に、敵の「行動」から「再生」を押してみて。\n今のターンの予定をカードごとに見られるよ。右上の「×」で戻ろう。", band: null },
-  { id: "1-3", focus: "自分の HP", expression: "normal", text: "これがわたしのHP。０になったらゲームオーバー！\n戦闘が終わっても、基本的にHPは回復しないよ。", band: null },
-  { id: "1-4", focus: "エナジー", expression: "normal", text: "左下のエナジーは、カード左上の使用コストの分だけ減るよ。\nわたしはターンの最初に３まで戻るの。", band: null },
-  { id: "1-4a", focus: "レリック", expression: "wink", text: "上にあるのが、持っているだけで効果を発揮するレリック！\n「賢者のレンズ」は、戦闘後のカード報酬の候補を１枚増やしてくれるよ。", band: null },
-  { id: "1-5", focus: "手札の小突き", expression: "smile", text: "まずはカードを使ってみよう！ 「小突き」はコスト 0 だから、エナジーは減らないよ。", band: "「小突き」を使ってみよう" },
-  { id: "1-6", focus: "自分の上の予約表示", expression: "surprise", text: "……あれ、まだ当たってない？\n実はアタックはここに予約されて、ターンの最後にまとめて当たるんだ！", band: null },
-  { id: "1-7", focus: "コンボの表示", expression: "gentle", text: "元のコストが１ずつ大きくなるようにカードを使うと、コンボがつながるよ。\n次につながるカードは光っているよ！", band: null },
-  { id: "1-8", focus: "手札の攻撃の基本", expression: "normal", text: "「小突き」はコスト０。次はコスト１の「攻撃の基本」！\n使う人の攻撃力がアタックの値になるよ。わたしは攻撃力５だから５アタック！", band: "「攻撃の基本」でコンボをつなげよう" },
-  { id: "1-9", focus: "エナジー", expression: "smile", text: "みてみて！エナジーが減ってない！ コンボがつながると、コストが 1 軽くなるんだ～。", band: null },
-  { id: "1-10", focus: "手札の重い一撃", expression: "normal", text: "0、1 と来たから、次は 2！ 「重い一撃」で 3 コンボだよ。", band: "「重い一撃」で 3 コンボ！" },
-  { id: "1-11", focus: "ゲージ", expression: "surprise", text: "３コンボ！ 下のゲージを見てみて。\nターン中の最大コンボが伸びるたびに、ゲージがたまるの。使い道はあとでね！", band: null },
-  { id: "1-12", focus: "敵の行動予告", expression: "trouble", text: "うーん、このままだと 6 ダメージ受けちゃう……。そんなときは「ブロック」！", band: null },
-  { id: "1-13", focus: "手札の防御の基本（1 枚目）", expression: "normal", text: "「防御の基本」は使う人の守備力の分だけブロックを得るよ。\nわたしは守備力４だから４ブロック。受けるダメージを４減らせるね！", band: "「防御の基本」でブロックしよう" },
-  { id: "1-14", focus: "手札の防御の基本（2 枚目）", expression: "gentle", text: "コンボは途切れちゃうけど、守りも大事だからね。もう 1 枚使えば 8 ブロックで、6 ダメージを全部防げるね。", band: "もう 1 枚「防御の基本」を使おう" },
-  { id: "1-15", focus: "READY ボタン", expression: "normal", text: "エナジーを使い切ったね。最後に右下の「READY」でターンを終わらせよう。", band: "「READY」でターンを終えよう" },
+  { id: "1-2b", focus: "敵の行動ボタン", expression: "talk", text: "敵の頭上の「行動」から「再生」を押してみて。\n今のターンの予定をカードごとに見られるよ。右上の「×」で戻ろう。", band: null },
+  { id: "1-3", focus: "自分の HP", expression: "serious", text: "これがわたしのHP。０になったらゲームオーバー！\n戦闘が終わっても、基本的にHPは回復しないよ。", band: null },
+  { id: "1-4", focus: "エナジー", expression: "proud", text: "左下のエナジーは、カード左上の使用コストの分だけ減るよ。\nわたしはターンの最初に３まで戻るの。", band: null },
+  { id: "1-4a", focus: "レリック", expression: "talk", text: "上にあるのが、持っているだけで効果を発揮するレリック！\n「賢者のレンズ」は、戦闘後のカード報酬の候補を１枚増やしてくれるよ。", band: null },
+  { id: "1-5", focus: "手札の小突き", expression: "sparkle", text: "まずはカードを使ってみよう！ 「小突き」はコスト 0 だから、エナジーは減らないよ。", band: "「小突き」を使ってみよう" },
+  { id: "1-6", focus: "自分の上の予約表示", expression: "surprise", text: "……あれ、まだ当たってない？\nなーんて！", band: null },
+  { id: "1-6b", focus: "自分の上の予約表示", expression: "proud", text: "実はアタックはここに予約されて、ターンの最後にまとめて当たるんだ！", band: null },
+  { id: "1-7", focus: "コンボの表示", expression: "talk", text: "元のコストが１ずつ大きくなるようにカードを使うと、コンボがつながるよ。\nコンボつながるカードは枠が光るからチェックだよ！", band: null },
+  { id: "1-8", focus: "手札の攻撃の基本", expression: "serious", text: "使った「小突き」はコスト０。次はコスト１の「攻撃の基本」！\nステータスが反映されるカードもあるよ。わたしは攻撃力５だから今回は５アタック！", band: "「攻撃の基本」でコンボをつなげよう" },
+  { id: "1-9", focus: "エナジー", expression: "proud", text: "みてみて！エナジーが減ってない！ コンボがつながると、コストが 1 軽くなるんだ～。", band: null },
+  { id: "1-10", focus: "手札の重い一撃", expression: "sparkle", text: "0、1 と来たから、次は 2！ 「重い一撃」で 3 コンボだよ。", band: "「重い一撃」で 3 コンボ！" },
+  { id: "1-11", focus: "ゲージ", expression: "proud", text: "３コンボ！ 下のゲージを見てみて。\nターン中の最大コンボが伸びるたびに、ゲージがたまるの。使い道はあとでね！", band: null },
+  { id: "1-12", focus: "敵の行動予告", expression: "thinking", text: "うーん、このままだと 6 ダメージ受けちゃう……。そんなときは「ブロック」！", band: null },
+  { id: "1-13", focus: "手札の防御の基本（1 枚目）", expression: "talk", text: "「防御の基本」は使う人の守備力の分だけブロックを得るよ。\nわたしは守備力４だから４ブロック。受けるダメージを４減らせるね！", band: "「防御の基本」でブロックしよう" },
+  { id: "1-14", focus: "手札の防御の基本（2 枚目）", expression: "normal", text: "コンボは途切れちゃうけど、守りも大事だからね。もう 1 枚使えば 8 ブロックで、6 ダメージを全部防げるね。", band: "もう 1 枚「防御の基本」を使おう" },
+  { id: "1-15", focus: "READY ボタン", expression: "smile", text: "エナジーを使い切ったね。最後に右下の「READY」でターンを終わらせよう。", band: "「READY」でターンを終えよう" },
   { id: "1-17", focus: "自分の HP", expression: "wink", text: "やった！ 予約したアタックが決まって、こっちはダメージなし！\n余ったブロックは次のターンに持ち越せないよ。", band: null },
-  { id: "1-18", focus: "敵のブロック", expression: "trouble", text: "敵のブロックは敵が次に行動するまで残るよ。\nわたしたちのアタックは、まずこのブロックを削るの。", band: null },
-  { id: "2-1", focus: "ゲージ", expression: "normal", text: "ターン開始！わたしの特性「声援」で、ターンの最初にゲージが 1 増えるんだ。これでゲージは 5！", band: null },
-  { id: "2-2", focus: "敵の行動予告", expression: "trouble", text: "今度のアタックは14と６で、合計20！\nここが気合いの入れどころだよっ！", band: null },
-  { id: "2-3", focus: "戦技ボタン", expression: "smile", text: "ゲージを使って、戦技「エール」を発動しよう！\nカードを１枚引いて、攻勢も上がるよ。", band: "「戦技」を使ってみよう" },
-  { id: "2-4", focus: "自分の攻勢", expression: "gentle", text: "攻勢があると、アタック 1 回ごとのダメージが増えるよ。カードも 1 枚増えたね。", band: null },
+  { id: "1-18", focus: "敵のブロック", expression: "serious", text: "敵のブロックは敵が次に行動するまで残るよ。\n先にブロックを削らないと、HPを削れないよ！", band: null },
+  { id: "2-1", focus: "ゲージ", expression: "talk", text: "ターン開始！わたしの特性「声援」で、ターンの最初にゲージが 1 増えるんだ。これでゲージは 5！", band: null },
+  { id: "2-2", focus: "敵の行動予告", expression: "panic", text: "敵の行動は、アタック14と6で合計20！？\nこれはピンチ！気合いの入れどころだよっ！", band: null },
+  { id: "2-3", focus: "戦技ボタン", expression: "wink", text: "まずはゲージを使って、戦技「エール」を発動しよう！\nカードを１枚引けて、バフの攻勢も付くよ！", band: "「戦技」を使ってみよう" },
+  { id: "2-4", focus: "自分の攻勢", expression: "proud", text: "攻勢があると、アタック 1 回ごとのダメージが増えるよ。カードも 1 枚増えたね。", band: null },
   { id: "2-5", focus: "手札の牽制", expression: "normal", text: "まずは「牽制」。相手に「萎縮」をつけると、相手のアタックが弱くなるの。", band: "「牽制」で相手を萎縮させよう" },
-  { id: "2-6", focus: "敵の行動予告", expression: "smile", text: "見て！予告の数字が減った！ 合わせて 20 が 14 になったよ。", band: null },
-  { id: "2-7", focus: "手札の突破口", expression: "normal", text: "次は 1 の次の 2、「突破口」。これは相手に「手薄」をつけるよ。", band: "「突破口」でコンボをつなげよう" },
-  { id: "2-8", focus: "敵の状態", expression: "wink", text: "手薄がついた相手は、アタックで受けるダメージが 1.5 倍。\n予約したアタックは全部ターンの終わりに当たるから、今まで予約した分も強くなるんだよ。", band: null },
-  { id: "2-10", focus: "手札の即応", expression: "smile", text: "次はコスト３……手札にないね。ここで「ワイルド」！\n元のコストに関係なく、前後のカードとコンボをつなげられるよ。\n「即応」はコスト０で、ブロックも得られるの！", band: "「即応」でコンボをつなげよう" },
-  { id: "2-11", focus: "手札の攻撃の基本", expression: "normal", text: "だから次の「攻撃の基本」もコンボがつながって、コストも 1 軽くなるよ。", band: "「攻撃の基本」で 4 コンボ！" },
-  { id: "2-13", focus: "手札の防御の基本", expression: "gentle", text: "すごい、４コンボ！ 残りのエナジーで守りを固めよう。", band: "「防御の基本」でブロックしよう" },
+  { id: "2-6", focus: "敵の行動予告", expression: "sparkle", text: "見て！予告の数字が減った！  20 だったのが 14 になったよ！", band: null },
+  { id: "2-7", focus: "手札の突破口", expression: "smile", text: "1 の次は 2、「突破口」！これは相手に「手薄」をつけるよ。", band: "「突破口」でコンボをつなげよう" },
+  { id: "2-8", focus: "敵の状態", expression: "talk", text: "手薄がついた相手は、アタックで受けるダメージが 1.5 倍。\n予約したアタックは全部ターンの終わりに当たるから、今まで予約した分も強くなるんだよ。", band: null },
+  { id: "2-10a", focus: "手札の即応", expression: "thinking", text: "コンボするなら次はコスト３……でも、手札にないね。", band: null },
+  { id: "2-10", focus: "手札の即応", expression: "proud", text: "そんなときは「ワイルド」！\n元のコストに関係なく、前後のカードとコンボをつなげられるよ。\n「即応」はコスト０のワイルドカードで、ブロックも得られるの！", band: "「即応」でコンボをつなげよう" },
+  { id: "2-11", focus: "手札の攻撃の基本", expression: "proud", text: "だから次の「攻撃の基本」もコンボがつながって、コストも 1 軽くなるよ。", band: "「攻撃の基本」で 4 コンボ！" },
+  { id: "2-13", focus: "手札の防御の基本", expression: "sparkle", text: "すごい、４コンボ！ 残りのエナジーで守りを固めよう。", band: "「防御の基本」でブロックしよう" },
   { id: "2-14", focus: "手札の身構え", expression: "normal", text: "「身構え」はコスト 0 のブロック。「即応」の分も合わせて、これで 9 ブロック。", band: "「身構え」でブロックを重ねよう" },
-  { id: "2-16", focus: "READY ボタン", expression: "gentle", text: "14ダメージに９ブロック。今回は５ダメージを受けるよ。\nどこまで受けるかを考えるのも大事。準備ができたら「READY」！", band: "「READY」でターンを終えよう" },
-  { id: "2-18", focus: "自分の HP", expression: "trouble", text: "手薄の1.5倍、効いたね！ ……いたた、こっちもHPが５減ったよ。", band: null },
-  { id: "3-0a", focus: "ポーション", expression: "surprise", text: "左下、エナジーの上のバックパックを開こう！\nポーションは自分のターンならエナジーなしで使えるよ。使い切りだから、ここぞという時にね！", band: null },
-  { id: "3-0b", focus: "ポーション", expression: "smile", text: "「ヘルスポーション」はHPを15回復するよ。\n「使う」を選んで、わたしを押してみて！", band: "「ヘルスポーション」をつかさに使おう" },
-  { id: "3-2", focus: "奥義ボタン", expression: "wink", text: "ふぅ、元気いっぱい！ たまったゲージで奥義「アンコール」を使おう！\nそのあとは、元のコストが０、１、２の順にアタックカードをつないでみて。\n３コンボで「READY」！ 一気に決めよう！", band: "「奥義」を使おう" },
-  { id: "3-4", focus: "手札の小突き", expression: "normal", text: "コスト０の「小突き」でコンボを始めよう！", band: "元のコスト０　「小突き」で始めよう", reviewOnly: true },
-  { id: "3-5", focus: "手札の攻撃の基本", expression: "normal", text: "コスト０の次は１。「攻撃の基本」でつなごう！", band: "元のコスト１　「攻撃の基本」でつなごう", reviewOnly: true },
-  { id: "3-6", focus: "手札の重い一撃", expression: "smile", text: "最後はコスト２の「重い一撃」で３コンボ！", band: "元のコスト２　「重い一撃」で３コンボ！", reviewOnly: true },
+  { id: "2-16", focus: "READY ボタン", expression: "pout", text: "14ダメージに対して９ブロック。今回は５ダメージ受けちゃうかぁ。\nしょうがない、準備ができたら「READY」！", band: "「READY」でターンを終えよう" },
+  { id: "2-18", focus: "自分の HP", expression: "talk", text: "手薄の1.5倍、効いたね！", band: null },
+  { id: "2-18b", focus: "自分の HP", expression: "sad", text: "……いたた、こっちもHPが５減ったよ。", band: null },
+  { id: "3-0a", focus: "ポーション", expression: "normal", text: "左下、エナジーの上のバックパックを開こう！\n消耗品が入ってるよ！その名の通り使い切りだから、ここぞという時にね！", band: null },
+  { id: "3-0b", focus: "ポーション", expression: "talk", text: "この「ヘルスポーション」はHPを15回復できるよ。\n「使う」を選んで、わたしに使ってみて！", band: "「ヘルスポーション」をつかさに使おう" },
+  { id: "3-2", focus: "奥義ボタン", expression: "beam", text: "ふぅ、元気いっぱい！ たまったゲージで奥義「アンコール」を使おう！\nそのあとは、元のコストが０、１、２の順にアタックカードをつないでみて。\n３コンボで「READY」！ 一気に決めよう！", band: "「奥義」を使おう" },
+  { id: "3-4", focus: "手札の小突き", expression: "smile", text: "コスト０の「小突き」でコンボを始めよう！", band: "元のコスト０　「小突き」で始めよう", reviewOnly: true },
+  { id: "3-5", focus: "手札の攻撃の基本", expression: "talk", text: "コスト０の次は１。「攻撃の基本」でつなごう！", band: "元のコスト１　「攻撃の基本」でつなごう", reviewOnly: true },
+  { id: "3-6", focus: "手札の重い一撃", expression: "sparkle", text: "最後はコスト２の「重い一撃」で３コンボ！", band: "元のコスト２　「重い一撃」で３コンボ！", reviewOnly: true },
   { id: "3-7", focus: "READY ボタン", expression: "wink", text: "準備完了！ 「READY」で予約したアタックを決めよう！", band: "３コンボ達成！　「READY」で決めよう", reviewOnly: true },
-  { id: "4-1", focus: null, expression: "smile", text: "やったー！ ３コンボで大勝利！", band: null },
-  { id: "4-2a", focus: null, expression: "smile", text: "さあ、戦闘後のお楽しみ！報酬を見てみよ～！\nゴールドや消耗品、カード報酬が獲得できるよ！\n運が良ければ倒した敵がサモンカードとしてドロップすることも！", band: null },
-  { id: "4-4", focus: null, expression: "gentle", text: "これで冒険の準備はばっちり！\nまた練習したくなったら、メインメニューの「チュートリアル」で呼んでね。", band: null },
-  { id: "4-5", focus: null, expression: "normal", text: "それじゃあ、いってらっしゃい！", band: null },
+  { id: "4-1", focus: null, expression: "beam", text: "やったー！ 大勝利！", band: null },
+  { id: "4-2a", focus: null, expression: "sparkle", text: "さあ、戦闘後のお楽しみ！報酬を見てみよ～！\nゴールドや消耗品、カード報酬が獲得できるよ！\n運が良ければ倒した敵がサモンカードとしてドロップすることも！", band: null },
+  { id: "4-4", focus: null, expression: "smile", text: "これで冒険の準備はばっちり！\nまた練習したくなったら、メインメニューの「チュートリアル」で呼んでね。", band: null },
+  { id: "4-5", focus: null, expression: "wink", text: "それじゃあ、いってらっしゃい！", band: null },
 ]
 
 export const TUTORIAL_SKIP_CONFIRM = 'チュートリアルを終えて、メインメニューに戻る？'
@@ -159,7 +163,7 @@ export type TutorialAttempt = 'card' | 'ready' | 'tactical' | 'ultimate' | 'poti
 /** ポーションを捨てようとした時の台詞（注意 → 別の言い方の注意 →「こら～！！！」の順で回す）。 */
 const DISCARD_POTION_REACTIONS: readonly TutorialReactionText[] = [
   { text: 'わわっ、捨てちゃだめ〜！ ポーションは大事な回復なんだよ。' },
-  { text: 'もうっ、捨てないでってば〜！ もったいないでしょ！' },
+  { text: 'もうっ、捨てないで〜！ 大事なのっ！' },
   { text: TUTORIAL_SHOUT, shout: true },
 ]
 export type TutorialReactionText = { text: string; shout?: boolean }
@@ -195,7 +199,7 @@ export function tutorialReaction(
   }
   if (attempted === 'tactical' || attempted === 'ultimate') {
     return skillLater
-      ? { text: 'それはもうちょっと後で使うよ。' }
+      ? { text: 'それはまたあとでねっ！' }
       : { text: `今回は${SKILL_NAMES[attempted]}の出番はもう終わり！ 今は「${wait.label}」を${verb}。` }
   }
   if (attempted === 'ready') return { text: `まだ終わらないで〜！ 先に「${wait.label}」を使おう。` }

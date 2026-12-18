@@ -3,6 +3,20 @@ import { TUTORIAL_BATTLE_ROWS, TUTORIAL_WAITS, type TutorialWait } from '../src/
 
 test.use({ actionTimeout: 10_000 })
 
+// 指定時だけ、文字送りが終わった実画面を保存する。
+const screenshotDir = process.env.TUTORIAL_SCREENSHOTS
+async function checkPage(page: Page, name: string, text: string, expression: string) {
+  await expect(page.getByTestId('dialogue-text')).toHaveText(text, { timeout: 20_000 })
+  await expect(page.locator('.dlg__actor img')).toHaveAttribute('src', `/assets/dialogue/tsukasa_${expression}.webp`)
+  if (screenshotDir) await page.screenshot({ path: `${screenshotDir}/${name}.png` })
+  await page.getByTestId('dialogue-layer').getByRole('button', { name: '次へ' }).click()
+}
+
+async function checkBattlePage(page: Page, name: string, id: string) {
+  const row = TUTORIAL_BATTLE_ROWS.find(row => row.id === id)!
+  await checkPage(page, name, row.text, row.expression)
+}
+
 // 早送りは会話ごとに解除される。会話が続く場合も、操作待ちが直結する場合も、
 // 次の操作先が見えて会話の層が消えるまで待つ。SKIP は練習を終了するので使わない。
 async function advanceTo(page: Page, target: Locator) {
@@ -26,22 +40,31 @@ async function perform(page: Page, wait: TutorialWait) {
     case 'tactical':
     case 'ultimate':
       await page.locator(`.combo-skill-control--${wait.kind}`).getByRole('button').click()
+      if (wait.kind === 'tactical') {
+        await expect(page.locator('.character-skill-burst--tactical .character-skill-burst__portrait'))
+          .toHaveAttribute('src', '/assets/portraits_hd/tutorial_tsukasa_pick.webp')
+        if (screenshotDir) {
+          await page.waitForTimeout(650) // 帯と立ち絵が入り切った時点
+          await page.screenshot({ path: `${screenshotDir}/L52-cutin.png` })
+        }
+      }
       break
     case 'potion': {
       // 廃棄から収納し直し、バッグの中から使用する。
       await page.locator('.pack-button--battle').first().click()
       const pack = page.locator('.pack-panel')
       const guide = pack.getByLabel('バックパックの使い方')
-      await expect(guide).toContainText('横２×縦３マス')
-      await expect(guide).toContainText('そのバトルが終わると消える')
-      await expect(guide.locator('[data-current=true]')).toContainText('「使う」')
+      await expect(guide).toContainText('消耗品を手に入れると、まず下の領域に出るよ。')
+      await expect(guide).toContainText('バトル中に「手札に加える」で取り出せるの！')
+      await expect(guide).toContainText('そのバトルが終わると消えちゃうんだ～。')
+      await expect(guide.locator('[data-current=true]')).toContainText('「使用」')
       await pack.getByRole('button', { name: /ヘルスポーション .*列/ }).first().dragTo(pack.locator('.pack-tray'))
       await pack.getByRole('button', { name: 'ヘルスポーション', exact: true }).click()
       await expect(guide.locator('[data-current=true]')).toContainText('緑のマス')
       await expect(pack.getByRole('button', { name: '使う' })).toBeDisabled()
       await pack.getByRole('button', { name: '空き 2列 1行' }).click()
       await expect(pack.getByRole('button', { name: 'ヘルスポーション 2列' })).toHaveCount(2)
-      await expect(guide.locator('[data-current=true]')).toContainText('「使う」')
+      await expect(guide.locator('[data-current=true]')).toContainText('「使用」')
       await pack.getByRole('button', { name: '使う' }).click()
       // 狙っている間は画面全体を覆う層がクリックを受けて、その位置の相手を選ぶ。
       await expect(page.getByRole('dialog', { name: 'ポーションを使う相手を選ぶ' })).toBeVisible()
@@ -77,12 +100,15 @@ async function enterBattle(page: Page) {
   await lens.click()
   await expect(lens).toHaveAttribute('aria-pressed', 'true')
   await relics.getByRole('button', { name: '決定' }).click()
+  await checkPage(page, 'L16-1', '好きな道を選んで先に進めるよ～！', 'talk')
+  await checkPage(page, 'L16-2', 'でも今回は、黄色い道の先の「強敵」を押そう！', 'talk')
 
   const elite = page.locator('[data-selectable="true"]')
   await advanceTo(page, elite)
   await expect(relics).toBeHidden()
   await expect(elite).toHaveAccessibleName(/強敵との戦闘/)
   await elite.click({ force: true })
+  await checkBattlePage(page, 'L17', '0-4')
 }
 
 async function collectRewards(page: Page) {
@@ -183,6 +209,7 @@ test('the tutorial can be played from the first line to the end, including the p
   const dialogue = page.getByTestId('dialogue-layer')
   await dialogue.getByRole('button', { name: '次へ' }).click()
   await dialogue.getByRole('button', { name: 'やる！' }).click()
+  await checkBattlePage(page, 'L03', '0-1')
 
   await test.step('つかさを選び、開始マスで賢者のレンズを取って強敵へ進む', () => enterBattle(page))
 
@@ -199,6 +226,17 @@ test('the tutorial can be played from the first line to the end, including the p
       await perform(page, wait)
       if (wait.kind === 'potion') usedPotion = true
       await expect(band.filter({ hasText: instruction })).toBeHidden()
+      if (id === '1-5') {
+        await checkBattlePage(page, 'L38-1', '1-6')
+        await checkBattlePage(page, 'L38-2', '1-6b')
+      } else if (id === '2-7') {
+        await checkBattlePage(page, 'L58', '2-8')
+        await checkBattlePage(page, 'L59-1', '2-10a')
+        await checkBattlePage(page, 'L59-2', '2-10')
+      } else if (id === '2-16') {
+        await checkBattlePage(page, 'L64', '2-18')
+        await checkBattlePage(page, 'L65', '2-18b')
+      }
       done.push(text.trim())
     })
   }

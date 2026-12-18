@@ -318,9 +318,8 @@ describe('BattleScreen character skill integration', () => {
     }
   })
 
-  it('plays the 4-column miasma sheet for Cain’s tactical action only', async () => {
-    const cain = participant({ characterId: 'striker_cain', comboGauge: 10 })
-    const initial = battleState({ participants: [cain] })
+  async function activateTactical(characterId: string) {
+    const initial = battleState({ participants: [participant({ characterId, comboGauge: 10 })] })
     fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
       const url = String(input)
       if (url.endsWith('/runs/current/battle')) return new Response(JSON.stringify(initial))
@@ -340,6 +339,28 @@ describe('BattleScreen character skill integration', () => {
     })
     const { container } = renderBattle()
     fireEvent.click(await screen.findByRole('button', { name: /^戦技/ }))
+    return container
+  }
+
+  it('uses Tsukasa’s HD pick portrait for her tactical cut-in and falls back to the original portrait', async () => {
+    const container = await activateTactical('tutorial_tsukasa')
+    const image = await waitFor(() => {
+      const portrait = container.querySelector<HTMLImageElement>('.character-skill-burst--tactical .character-skill-burst__portrait')
+      expect(portrait).toHaveAttribute('src', '/assets/portraits_hd/tutorial_tsukasa_pick.webp')
+      return portrait!
+    })
+    expect(image).toHaveClass('is-hd')
+    fireEvent.error(image)
+    expect(image).toHaveAttribute('src', '/assets/portraits/tutorial_tsukasa.png')
+    expect(image).not.toHaveClass('is-hd')
+    fireEvent.error(image)
+    expect(image).toHaveAttribute('src', '/assets/portraits/default.png')
+  })
+
+  it('plays the 4-column miasma sheet for Cain’s tactical action only', async () => {
+    const container = await activateTactical('striker_cain')
+    await waitFor(() => expect(container.querySelector('.character-skill-burst--tactical .character-skill-burst__portrait'))
+      .toHaveAttribute('src', '/assets/portraits/striker_cain.png'))
     await waitFor(() => {
       expect(container.querySelector('[data-motion="tactical"] img')).toHaveAttribute(
         'src', '/assets/actors/heroes/striker_cain/miasma.png')

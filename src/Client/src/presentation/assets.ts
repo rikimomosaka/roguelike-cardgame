@@ -112,10 +112,13 @@ export const portraitHd = (characterId: string | null | undefined): { src: strin
     ? { src: `${ROOT}/portraits_hd/${characterId}.webp`, hd: true }
     : { src: portrait(characterId), hd: false }
 
-/** 選択画面のつかさだけ振り向きの絵。図鑑やマップでは従来の顔絵を使う。 */
+/** 選択画面と戦技「エール」は同じつかさの絵。図鑑やマップでは従来の顔絵を使う。 */
+const TSUKASA_PICK_PORTRAIT = `${ROOT}/portraits_hd/tutorial_tsukasa_pick.webp`
 export const pickPortrait = (id: string) => id === 'tutorial_tsukasa'
-  ? { src: `${ROOT}/portraits_hd/tutorial_tsukasa_pick.webp`, hd: true }
+  ? { src: TSUKASA_PICK_PORTRAIT, hd: true }
   : portraitHd(id)
+
+export const tacticalPortraitHd = (id: string) => id === 'tutorial_tsukasa' ? TSUKASA_PICK_PORTRAIT : null
 
 export type ActorKind = 'heroes' | 'units' | 'enemies'
 /** 戦闘キャラの画像（立ち絵、横一列のシート、または共有アトラス）。 */

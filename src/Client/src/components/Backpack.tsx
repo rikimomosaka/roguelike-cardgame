@@ -362,15 +362,15 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
       </div>}
       {tutorial && <aside className="pack-lesson" aria-label="バックパックの使い方">
         <strong>歌言つかさ</strong>
-        <p>新しい品は、まず下の「廃棄」に届くよ。<br />
-          中の品もここにドラッグして出せるよ。</p>
-        <p data-current={!!outside.length}>① 「廃棄」の薬を選んで緑のマスへ。<br />
-          マスを押すか、ドラッグで入れよう！</p>
-        <p data-current={!outside.length}>② 全部しまったら、中の薬を選ぼう。<br />
-          「使う」で回復する相手を選んでね！</p>
-        <p>報酬のカードも横２×縦３マスに入るよ。<br />
-          「手札に加える」で取り出したカードは、<br />
-          そのバトルが終わると消えるよ。</p>
+        <p>消耗品を手に入れると、まず下の領域に出るよ。<br />
+          それを上のバックパックに入れると保存できるの！</p>
+        <p data-current={!!outside.length}>① 下の領域の薬を選んで緑のマスへ。<br />
+          入れるマスを押すか、ドラッグで入れよう！</p>
+        <p data-current={!outside.length}>② しまったら、中の消耗品を使ってみよう。<br />
+          選んで「使用」！回復するキャラを選んでね！</p>
+        <p>カードも入手方法によってはここに入れられるよ！<br />
+          バトル中に「手札に加える」で取り出せるの！<br />
+          そのかわり、そのバトルが終わると消えちゃうんだ～。</p>
       </aside>}
     </section>
     {canTake && heldId === item.id && <div className="pack-hand-drop" aria-hidden="true"

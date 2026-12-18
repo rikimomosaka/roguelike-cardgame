@@ -254,7 +254,7 @@ import {
   statusFeedbackText,
 } from './battleScreen/statusFeedback'
 import { attackGainFeedbackText } from './battleScreen/attackGainFeedback'
-import { HEROES_WITH_OWN_UI, actorSheet, battlePile, heroCutin, heroUiPhase, heroStandingHd, heroStandingId, heroUi, heroUiGlow, intentIcon, potionIcon, statusIcon, type HeroUiPart } from '../presentation/assets'
+import { HEROES_WITH_OWN_UI, actorSheet, battlePile, heroCutin, heroUiPhase, heroStandingHd, heroStandingId, heroUi, heroUiGlow, intentIcon, potionIcon, statusIcon, tacticalPortraitHd, type HeroUiPart } from '../presentation/assets'
 import { actorBottom } from '../dialogue/stage'
 import type { BattleTutorialControl } from './battleScreen/tutorialControl'
 import { cardFlightMs, handLayout, PLAY_LIFT_PX } from './battleScreen/handPresentation'
@@ -2895,11 +2895,13 @@ function BattleScreenInner({
   // Map screen の ACT START と同じ 2 秒帯フォーマットで画面中央にオーバーレイ。
   // banner 表示中は他のアニメーション/入力を遅延させる (await showBanner)。
   const [phaseBanner, setPhaseBanner] = useState<string | null>(null)
-  // 奥義のカットインで出すきれいな立ち絵は大きいので、戦闘を開いた時に先に読み込んでおく（出だしで絵が遅れないように）。
+  // 戦技・奥義のカットイン用の大きな絵は戦闘を開いた時に先に読み込んでおく。
   const heroIdForPreload = snapshot.run.characterId
   useEffect(() => {
     const src = heroCutin(heroIdForPreload, artTheme) ?? heroStandingHd(heroIdForPreload)
     if (src) new Image().src = src
+    const tactical = tacticalPortraitHd(heroIdForPreload)
+    if (tactical) new Image().src = tactical
   }, [heroIdForPreload, artTheme])
   const [characterSkillBurst, setCharacterSkillBurst] = useState<CharacterSkillBurst | null>(null)
   const skillBurstSequenceRef = useRef(0)
@@ -8081,6 +8083,7 @@ function CharacterSkillCutin({ burst, rich }: { burst: CharacterSkillBurst; rich
   const { settings: { artTheme } } = usePresentationSettings()
   const [failed, setFailed] = useState(false)
   const cutin = ultimate && !failed ? heroCutin(burst.characterId, artTheme) : null
+  const tactical = !ultimate && !failed ? tacticalPortraitHd(burst.characterId) : null
   const standing = ultimate ? heroStandingHd(burst.characterId) : null
   const sigil = burst.characterClass === 'Guardian' ? '◆'
     : burst.characterClass === 'Tactician' ? '⌖'
@@ -8115,13 +8118,14 @@ function CharacterSkillCutin({ burst, rich }: { burst: CharacterSkillBurst; rich
         style={standing ? { bottom: `${actorBottom(heroStandingId(burst.characterId))}px` } : undefined}
       >
         <img
-          className={`character-skill-burst__portrait${standing ? ' is-standing' : ''}`}
-          src={standing ?? burst.portrait}
+          className={`character-skill-burst__portrait${standing ? ' is-standing' : tactical ? ' is-hd' : ''}`}
+          src={standing ?? tactical ?? burst.portrait}
           alt=""
           draggable={false}
           onError={(event) => {
             const img = event.currentTarget
-            // きれいな立ち絵が読めなければ顔絵、顔絵も読めなければ既定の顔絵。
+            // 戦技・奥義の絵が読めなければ顔絵、顔絵も読めなければ既定の顔絵。
+            if (tactical) { setFailed(true); return }
             if (standing && img.src.endsWith(standing)) { img.src = burst.portrait; img.classList.remove('is-standing'); return }
             if (!img.src.endsWith(DEFAULT_CHARACTER_PORTRAIT)) img.src = DEFAULT_CHARACTER_PORTRAIT
           }}

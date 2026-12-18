@@ -120,6 +120,8 @@
   background:linear-gradient(130deg,#392237,#171326 75%); box-shadow:0 6px 20px #09041699;
   font-size:17px; line-height:1.6; line-break:strict;
 }
+/* 練習の3×3バッグは左に寄るので、右側に説明の最長行（全角25字）を収める。 */
+.is-compact .pack-lesson { width:480px }
 .pack-lesson strong { color:#ffadc3; font-size:20px }
 .pack-lesson p { margin:10px 0 0 }
 .pack-lesson p[data-current] { padding:7px 10px; border-left:3px solid #71563b }

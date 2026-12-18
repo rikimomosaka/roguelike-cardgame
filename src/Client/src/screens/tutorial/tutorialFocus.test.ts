@@ -23,6 +23,28 @@ describe('チュートリアルの台本と操作待ち', () => {
     expect(segments[0].rows.map(row => row.id)).toEqual(['1-1', '1-2a', '1-2b', '1-3', '1-4', '1-4a', '1-5'])
   })
 
+  it('予約・ワイルド・被ダメージは同じ場所に注目したまま２ページに分け、操作待ちを増やさない', () => {
+    const [reservation] = tutorialSegments('1-6', '1-8')
+    expect(reservation.rows.slice(0, 2)).toMatchObject([
+      { expression: 'surprise', text: '……あれ、まだ当たってない？\nなーんて！', band: null },
+      { expression: 'proud', text: '実はアタックはここに予約されて、ターンの最後にまとめて当たるんだ！', band: null },
+    ])
+    const [wild] = tutorialSegments('2-8', '2-10')
+    expect(wild.rows.slice(-2)).toMatchObject([
+      { expression: 'thinking', text: 'コンボするなら次はコスト３……でも、手札にないね。', band: null },
+      { expression: 'proud', text: 'そんなときは「ワイルド」！\n元のコストに関係なく、前後のカードとコンボをつなげられるよ。\n「即応」はコスト０のワイルドカードで、ブロックも得られるの！' },
+    ])
+    expect(wild.wait).toEqual(TUTORIAL_WAITS['2-10'])
+    const [damage] = tutorialSegments('2-18', '3-0b')
+    expect(damage.rows.slice(0, 2)).toMatchObject([
+      { expression: 'talk', text: '手薄の1.5倍、効いたね！', band: null },
+      { expression: 'sad', text: '……いたた、こっちもHPが５減ったよ。', band: null },
+    ])
+    for (const pair of [reservation.rows, wild.rows.slice(-2), damage.rows]) {
+      expect(pair[0].focus).toBe(pair[1].focus)
+    }
+  })
+
   it('台本の注目はすべて画面の部品に結び付く', () => {
     const missing = TUTORIAL_BATTLE_ROWS
       .filter(row => row.focus && !focusSelector(row.focus))
@@ -65,7 +87,7 @@ describe('チュートリアルの台本と操作待ち', () => {
     expect(tutorialReaction(jab3, 'tactical', { mistakesHere: 0, mistakesTotal: 0, skillLater: false }).text)
       .toBe('今回は戦技の出番はもう終わり！ 今は「小突き」を使ってみて。')
     expect(tutorialReaction(jab3, 'ultimate', { mistakesHere: 0, mistakesTotal: 0, skillLater: true }).text)
-      .toBe('それはもうちょっと後で使うよ。')
+      .toBe('それはまたあとでねっ！')
   })
   it('ポーションの使い方（3-0b）: ヘルスポーションを待ち、ほかの操作には一言返す。ポーションの枠に注目する', () => {
     const wait = TUTORIAL_WAITS['3-0b']
@@ -83,7 +105,7 @@ describe('チュートリアルの台本と操作待ち', () => {
     const second = tutorialReaction(wait, 'discard-potion', at(1))
     const third = tutorialReaction(wait, 'discard-potion', at(2))
     expect(first.text).toContain('捨てちゃだめ')
-    expect(second.text).toContain('捨てないでってば')
+    expect(second.text).toBe('もうっ、捨てないで〜！ 大事なのっ！')
     expect(second.text).not.toBe(first.text)
     expect(third).toEqual({ text: TUTORIAL_SHOUT, shout: true })
     // 4 回目からはまた最初から回す。ほかの操作待ちの時（カードを使う所）でも同じ台詞。

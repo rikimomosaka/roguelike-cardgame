@@ -5,7 +5,7 @@ import type { MapNodeDto, RewardStateDto, RunSnapshotDto } from '../../api/types
 import { useAudio } from '../../audio'
 import { selectSe } from '../../audio/audioManifest'
 import { useDialogue } from '../../dialogue'
-import { TSUKASA, TUTORIAL_SKIP_CONFIRM } from '../../dialogue/scripts/tutorialBattle'
+import { TSUKASA, TUTORIAL_SKIP_CONFIRM, type TutorialRow } from '../../dialogue/scripts/tutorialBattle'
 import { Button } from '../../components/Button'
 import { CardArtHeroProvider } from '../../components/CardArtOwner'
 import { CardStatProvider } from '../../components/CardStatRefs'
@@ -26,9 +26,11 @@ type Props = {
   onExit: () => void
 }
 
-type Speech = string | string[]
-type Explain = (text: Speech, expression?: string, side?: 'left' | 'right') => void
-const pick = '今回はクラス「ストライカー」のわたし「歌言つかさ」を選んでね！\n選んだら、「このキャラクターで開始」を選んでしゅっぱーつ！'
+type GuideLine = Pick<TutorialRow, 'expression' | 'text'>
+type Explain = (speech: GuideLine | GuideLine[], side?: 'left' | 'right') => void
+const line = (expression: GuideLine['expression'], text: string): GuideLine => ({ expression, text })
+const pickHint = '今回はクラス「ストライカー」のわたし「歌言つかさ」を選んでね！\n'
+const pick = line('talk', pickHint + '選んだら、「このキャラクターで開始」を選んでしゅっぱーつ！')
 const closeHint = '「閉じる」でマップに戻ろう！'
 
 export function TutorialGuide(props: Props) {
@@ -37,11 +39,11 @@ export function TutorialGuide(props: Props) {
   const [map, setMap] = useState(false)
   const { play, playing } = useDialogue()
   const started = useRef(false)
-  const explain = useCallback((speech: Speech, expression = 'smile', side: 'left' | 'right' = 'left', confirm = false) => {
+  const explain = useCallback((speech: GuideLine | GuideLine[], side: 'left' | 'right' = 'left', confirm = false) => {
     void play({
       id: 'tutorial-guide', cast: { [side]: TSUKASA }, skipConfirm: TUTORIAL_SKIP_CONFIRM,
-      lines: (typeof speech === 'string' ? [speech] : speech).map(text => ({
-        side, text, expression, choices: confirm
+      lines: (Array.isArray(speech) ? speech : [speech]).map(page => ({
+        side, ...page, choices: confirm
           ? [{ id: 'stay', label: '続ける' }, { id: 'exit', label: '終了する' }] : undefined,
       })),
     }).then(result => { if (result.status === 'skipped' || result.choice === 'exit') onExit() })
@@ -51,36 +53,36 @@ export function TutorialGuide(props: Props) {
     if (started.current) return
     started.current = true
     if (rewards) explain([
-      '運がいいことに、今回は報酬にサモンカードもあるね～！',
-      '上から順に受け取ってみよう。まずはゴールドを押してね。\n練習で入手したものは保存されないよ。',
+      line('smile', '運がいいことに、今回は報酬にサモンカードもあるね～！'),
+      line('talk', '上から順に受け取ってみよう。まずはゴールドを押してね。\n練習で入手したものは保存されないよ。'),
     ])
     else explain([
-      'まずは冒険を始める前にキャラピックだよ！',
-      '４種類のクラスに色んなキャラクターがいるよ！\nステータスや得意なこともそれぞれぜんぜん違うんだ～！\nこの画面から初期デッキのリストを見ることもできるよ！',
+      line('talk', 'まずは冒険を始める前にキャラピックだよ！'),
+      line('normal', '４種類のクラスに色んなキャラクターがいるよ！\nステータスや得意なこともそれぞれぜんぜん違うんだ～！\nこの画面から初期デッキのリストを見ることもできるよ！'),
       pick,
-    ], 'wink', 'right')
+    ], 'right')
   }, [rewards, explain])
 
-  const askExit = () => explain(TUTORIAL_SKIP_CONFIRM + '\n練習の結果は保存されないよ。', 'gentle', 'left', true)
+  const askExit = () => explain(line('surprise', TUTORIAL_SKIP_CONFIRM + '\n練習の結果は保存されないよ。'), 'left', true)
   const heroId = snapshot.run.characterId
 
   return (
     <div className="lesson-guide" inert={playing}>
       {rewards || map ? (
         <MapLesson {...props} explain={explain} onExit={askExit}
-          onBack={() => { setMap(false); explain(pick, 'wink', 'right') }} />
+          onBack={() => { setMap(false); explain(pick, 'right') }} />
       ) : (
         <CharacterPickScreen onBack={askExit} tutorial={{
           heroId,
           onSelect: () => void playSe(selectSe('uiConfirm', heroId)),
-          onOther: () => explain(pick, 'wink', 'right'),
+          onOther: () => explain(line('smile', pickHint + '選んだら、「このキャラクターで開始」で始めよう！'), 'right'),
           onSkip: onContinue,
           onStart: () => {
             void playSe(selectSe('move', 'tutorial-map'))
             setMap(true)
             explain([
-              'これが地図、マップだよ！\nどういうルートでクリアを目指すか計画しようね！\nマップはゲーム中いつでも確認できるよ～！',
-              '右の凡例にカーソルを合わせると、説明が見られるよ！\n指で操作するなら長押ししてね。\n見終わったら、最初のマスを選んで、最初のレリックをゲットだよ～！',
+              line('normal', 'これが地図、マップだよ！\nどういうルートでクリアを目指すか計画しようね！\nマップはゲーム中いつでも確認できるよ～！'),
+              line('smile', '右の凡例にカーソルを合わせると、説明が見られるよ！\n指で操作するなら長押ししてね。\n見終わったら、最初のマスを選んで、最初のレリックをゲットだよ～！'),
             ])
           },
         }} />
@@ -143,7 +145,7 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
     if (canReopen(node)) setOpen(true)
     else if (isEntry(node)) {
       setChoosing(true)
-      explain(relicHint)
+      explain(line('gentle', relicHint))
     } else if (canMove(node)) {
       void playSe(selectSe('move', node.id))
       setTravel({ fromId: start.id, toId: node.id })
@@ -157,7 +159,7 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
   }, [travel, onContinue])
 
   // 練習の所持品は画面を閉じるまで保持する。通常ランの報酬・履歴には送らない。
-  async function claim(change: Partial<RewardStateDto>, id: string, message?: string) {
+  async function claim(change: Partial<RewardStateDto>, id: string, message?: GuideLine) {
     setReward(previous => ({ ...previous, ...change }))
     void playSe(selectSe('reward', id))
     if (message) explain(message)
@@ -182,7 +184,7 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
       setBag({ ...bag, items: bag.items.filter(i => !!i.position).map(i => ({ ...i, origin: 'Stored' })) })
       if (bag.items.some(i => i.position && i.origin === 'Reward')) await finishPotion()
       if (bag.items.some(i => i.position && i.origin === 'RewardCard'))
-        await claim({ cardStatus: 'Claimed' }, 'tutorial-card', '次はサモンカードの「表示」を押そう！')
+        await claim({ cardStatus: 'Claimed' }, 'tutorial-card', line('talk', '次はサモンカードの「表示」を押そう！'))
     } else if (edit.action === 'use') {
       setHp(Math.min(run.maxHp, hp + 15))
       setBag({ ...bag, items: bag.items.filter(i => i.id !== edit.itemId) })
@@ -192,13 +194,13 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
   }
 
   function finishPotion() {
-    return claim({ potionClaimed: true }, example.potionId, '次は「カード報酬」を押そう。')
+    return claim({ potionClaimed: true }, example.potionId, line('talk', '次は「カード報酬」を押そう。'))
   }
 
   function closeReward() {
     setOpen(false)
-    if (!canFinish) explain('現在地の「報酬を開く」で続きを受け取ろう。')
-    else explain('上のデッキでカードを確認して「練習を終える」を押そう！\n本番でも移動前に受け取ってね。', 'wink')
+    if (!canFinish) explain(line('normal', '現在地の「報酬を開く」で続きを受け取ろう。'))
+    else explain(line('normal', '上のデッキでカードを確認して「練習を終える」を押そう！\n本番でも移動前に受け取ってね。'))
   }
 
   return (
@@ -230,31 +232,34 @@ function MapLesson({ snapshot, accountId, rewards, explain, onBack, onExit, onCo
             )}
           </div>
           {choosing && <ActStartRelicScreen choices={relics}
-            tutorial={{ target: lens, onOther: () => explain(relicHint, 'trouble') }}
+            tutorial={{ target: lens, onOther: () => explain(line('cheer', relicHint)) }}
             relicNames={{ act1_start_01: 'アンカー', [lens]: '賢者のレンズ', act1_start_02: '古びたコイン', ...names }}
             relicDescriptions={Object.fromEntries(relics.map(id => [id, catalog?.[id]?.effectText ?? '']))}
             onChoose={id => {
               setRelicId(id)
-              explain('黄色い道の先の「強敵」を押そう！\nルームでは、みんなで同じ行き先に投票するよ。', 'wink')
+              explain([
+                line('talk', '好きな道を選んで先に進めるよ～！'),
+                line('talk', 'でも今回は、黄色い道の先の「強敵」を押そう！'),
+              ])
               void playSe(selectSe('reward', id))
             }} onClose={() => setChoosing(false)} />}
           {open && <RewardPopup reward={reward} onPackCard={async id => receive(id, true)}
             tutorial={{ next, revealed: known, canFinish,
-              onDeckArrival: summon => explain(summon ? closeHint : available
-                ? '最後はサモンカード！「表示」を押すと、敵、レアリティ、コスト、\n追加効果の順に抽選結果が分かるよ。'
-                : '表示できないときは「閉じる」で戻ろう。'),
-              onPass: () => explain(`「見送る」を押しても、移動前なら同じ結果を見られるよ。\n${closeHint}`),
-              onPicker: () => explain('「賢者のレンズ」で候補が４枚に増えたよ。\n好きな１枚の行き先を選ぼう。'),
+              onDeckArrival: summon => explain(summon ? line('talk', closeHint) : available
+                ? line('wink', '最後はサモンカード！「表示」を押すと、敵、レアリティ、コスト、\n追加効果の順に抽選結果が分かるよ。')
+                : line('normal', '表示できないときは「閉じる」で戻ろう。')),
+              onPass: () => explain(line('talk', `「見送る」を押しても、移動前なら同じ結果を見られるよ。\n${closeHint}`)),
+              onPicker: () => explain(line('smile', '「賢者のレンズ」で候補が４枚に増えたよ。\n好きな１枚を受け取ってみよう。')),
               onReveal: () => {
                 setKnown(true)
                 explain([
-                  '「入手する」「見送る」のどちらかを選ぼう！\n入手したらデッキに入って、バトル中に味方として召喚できるようになるんだ～！',
-                  '注意点として、召喚したキャラクターの体力が０になるとカードは消えちゃうから気を付けてねっ。\nそれとゲームクリア時にデッキに入っていたサモンカードはコレクションとして持ち帰れるんだよ～！',
-                ], 'wink', 'right')
+                  line('smile', '「入手する」「見送る」のどちらかを選ぼう！\n入手したらデッキに入って、バトル中に味方として召喚できるようになるんだ～！'),
+                  line('proud', '注意点として、召喚したキャラクターの体力が０になるとカードは消えちゃうから気を付けてねっ。\nそれとゲームクリア時にデッキに入っていたサモンカードはコレクションとして持ち帰れるんだよ～！'),
+                ], 'right')
               },
             }}
             onClaimGold={() => claim({ goldClaimed: true }, 'tutorial-gold',
-              '次はヘルスポーションを押そう。「廃棄」にある薬を選んで、空きマスを押すと収納できるよ。')}
+              line('normal', '次はヘルスポーションを押そう。下からバックパックに動かして収納できるよ。'))}
             onClaimPotion={async () => receive(example.potionId)}
             onClaimRelic={async () => {}}
             onPickCard={takeCard}

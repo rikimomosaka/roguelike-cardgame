@@ -222,10 +222,12 @@ describe('立ち絵の配置', () => {
 })
 
 describe('チュートリアルの台本', () => {
-  it('練習の台本（見直し用を含む 48 行）と、行の範囲からのシーンを持つ', () => {
-    expect(TUTORIAL_BATTLE_ROWS).toHaveLength(48)
+  it('練習の台本（見直し用を含む 51 行）と、行の範囲からのシーンを持つ', () => {
+    expect(TUTORIAL_BATTLE_ROWS).toHaveLength(51)
+    expect(new Set(TUTORIAL_BATTLE_ROWS.map(row => row.id)).size).toBe(TUTORIAL_BATTLE_ROWS.length)
     const intro = tutorialScene('0-1', '0-4')
-    expect(intro.lines).toHaveLength(4)
+    expect(intro.lines.map(line => line.expression)).toEqual(['sparkle', 'wink', 'smile', 'beam'])
+    expect(intro.lines[2].text).toBe('クリア条件はボスを倒して戻ってくること！\n報酬やイベントでデッキを育てながら進もう！')
     expect(intro.cast.center?.id).toBe('tsukasa')
     expect(intro.skipConfirm).toBeTruthy()
     expect(intro.lines[3].text).toContain('\n')
