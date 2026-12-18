@@ -28,7 +28,7 @@
 | 戦闘背景 | `backgrounds/battle/` | 640×360 | ×2 | 96 | 画面全体 |
 | マップ背景 | `backgrounds/map/` | 640×360 | ×2 | 96 | |
 | イベント背景 | `backgrounds/events/` | 480×320 | 表示枠に合わせる | 96 | 3:2 |
-| 戦闘キャラ（主人公・味方・敵） | `actors/<区分>/<id>/` | 128×128 | ×2 | 通常32、採用シート110 | §3 |
+| 戦闘キャラ（主人公・味方・敵） | `actors/<区分>/<id>/` | 128×128、つかさは256×256 | ×2、つかさは等倍 | 通常32、採用シート110 | §3 |
 | 立ち絵（カットイン等） | `portraits/` | 120×160 | ×2 以上 | 48 | 3:4 |
 | 会話の立ち絵（ドット絵） | `standing/` | 200×290 | ×3 | 48 | 表情差分は `<id>_<表情>.png` |
 | 会話・奥義のきれいな立ち絵 | `standing_hd/` | 600×870 | ×1 | — | ドット絵にしない例外（§4.7）。表示用は WebP |
@@ -51,8 +51,8 @@
 
 ## 3. 戦闘キャラ（表示枠は共通の256×256px）
 
-- **128×128 ドット**、表示 ×2（256×256px）。
-- **地面の線は 123 行目**（足の一番下のドットが 123 行目）。横の中心は 64 列目。
+- 原則 **128×128 ドット**、表示 ×2（256×256px）。つかさは256×256ドットを等倍で表示する。
+- **地面の線は論理座標で 123 行目**（足の一番下のドット）。横の中心は 64 列目。
 - **大きさはキャンバスの中で描き分ける**。小さい敵はキャンバスの下の方に小さく描く。
   目安の身長（ドット）: 小型 24〜60 / 中型 64〜90 / 大型 95〜120。主人公は約 76。16 ドット未満にはしない（形が読めない）。
   2026-12-02 に、基本サイズの敵（ホブゴブリン・オークなどの人型）が主人公と近い大きさになるよう全体を描き直した
@@ -62,17 +62,17 @@
 - 影の幅・効果の中心はビルドが測り、128×128の論理座標に揃えて `src/Client/src/presentation/generated/actor-assets.json` に書く。
 - **飛んでいるキャラ**は、体の中心を 72 行目あたり（地面から約 50 ドット上）に置く。影は表示側が地面に描く。
 - 正面方向: 主人公・味方は右向き、敵は左向き。
-### 3.1 採用済み戦闘シート（2026-12-18）
+### 3.1 採用済み戦闘シート（2026-12-19）
 
 セラ・シオン・カイン・つかさは `art/source/actors/heroes/<id>/battle.png` と同名の JSON を優先する。
 原本は16列、行・列・閉眼の静止位置は0始まり。時間はミリ秒で記録し、`frameMs` がない動作は均等割りする。
-4人とも待機時の足元は123行目で、表示枠の下に8pxを空ける。
+待機時の足元はつかさが247行目、ほかの3人が123行目。いずれも表示枠の下に8pxを空ける。
 原画の向きと色を維持し、採用版だけはシート全体で透明色を除き最大110色とする。
 
 - 配布用の `battle.png` は同じ絵を共有する8列のシート。`actor-assets.json` の `atlas.indices` が再生順を示す。立ち絵と読み込み失敗時は `stand.png` を使う。
 - 戦技は `tactical`、シオンの動から静への転身は `tactical_return`、奥義は `skill`。攻撃は3種類。静・休眠中は閉眼の1コマ、ダウンは最終姿勢を保持する。
-- つかさは[採用版](agent-log/2026-12-18-codex-tsukasa-style-adopt-report.md)の約3頭身を保ち、[開眼時の目元](agent-log/2026-12-18-codex-tsukasa-eyes-report.md)は踏み込みパンチで腕を伸ばし切った姿を基準とする。P01「自然な立ち姿」を基準に全コマで口を省き、まばたき・閉眼中は眉も省く。静・眠りはP01の閉眼姿勢を共有する。攻撃は左腕の踏み込みパンチ、軸足をつけた前蹴り、右ストレートの順。戦技「エール」は両手を広げて一度だけ跳び、着地してP01に戻る。奥義以外は `frameMs` を参照する。
-- 旧版の原本と時間表は[開眼調整前の128角版](../art/source/_archive/battle-style-adopt-20261218/tutorial_tsukasa/)、[256角のまばたき調整版](../art/source/_archive/battle-blink2-20261218/tutorial_tsukasa/)、[anim3版](../art/source/_archive/battle-anim3-20261218/tutorial_tsukasa/)、[anim2版](../art/source/_archive/battle-anim2-20261218/tutorial_tsukasa/)、[微笑みのあるP01版](../art/source/_archive/battle-p01-20261218/tutorial_tsukasa/)、[v7版](../art/source/_archive/battle-v7-20261217/tutorial_tsukasa/)を保存している。
+- つかさは[G blink2版](agent-log/2026-12-19-codex-tsukasa-blink2-restore-report.md)を使用する。P01「自然な立ち姿」を基準に全コマで口を省き、まばたき・閉眼中は眉も省く。静・眠りはP01の閉眼姿勢を共有する。攻撃は左腕の踏み込みパンチ、軸足をつけた前蹴り、右ストレートの順。戦技「エール」は両手を広げて一度だけ跳び、着地してP01に戻る。奥義以外は `frameMs` を参照する。
+- 原本と時間表は[G blink2版](../art/source/_archive/battle-blink2-20261218/tutorial_tsukasa/)、[復元直前の128角版](../art/source/_archive/battle-current-20261219/tutorial_tsukasa/)、[開眼調整前の128角版](../art/source/_archive/battle-style-adopt-20261218/tutorial_tsukasa/)、[anim3版](../art/source/_archive/battle-anim3-20261218/tutorial_tsukasa/)、[anim2版](../art/source/_archive/battle-anim2-20261218/tutorial_tsukasa/)、[微笑みのあるP01版](../art/source/_archive/battle-p01-20261218/tutorial_tsukasa/)、[v7版](../art/source/_archive/battle-v7-20261217/tutorial_tsukasa/)を保存している。
 - [つかさの待機](agent-log/2026-12-18-codex-tsukasa-blink2-report.md)は、1.2秒の揺れ3回を16コマにまとめ、2回目だけまばたきする。通常時は3.6秒、演出軽減時は7.2秒で一周する。[変更前の原本と時間表](../art/source/_archive/battle-anim4-20261218/tutorial_tsukasa/)
 - 差し替えは原本2点を更新し、`node tools/art-pipeline/build-assets.mjs actors/heroes --only <id>` で再生成する。[採用版の対応表と制作記録](agent-log/2026-12-15-codex-animation-adopt-worklog.md)
 

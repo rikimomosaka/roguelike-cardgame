@@ -174,7 +174,8 @@ test('all playable-character motions use correctly sized, genuinely animated fra
   for (const result of results) {
     const label = `${result.source} ${result.motion}`
     const shared = ['default', 'striker_shion', 'striker_cain', 'tutorial_tsukasa'].includes(result.heroId)
-    const size = 128
+    const tsukasa = result.heroId === 'tutorial_tsukasa'
+    const size = tsukasa ? 256 : 128
     expect(result.size, label).toBe(size)
     expect(result.width, label).toBe((shared ? 8 : result.frameCount) * size)
     expect(result.columns, label).toBe(shared ? 8 : result.frameCount)
@@ -183,8 +184,9 @@ test('all playable-character motions use correctly sized, genuinely animated fra
     expect(result.footRows, label).toHaveLength(result.frameCount)
     expect(Math.min(...result.footRows), label).toBeGreaterThanOrEqual(0)
     expect(result.distinctFrames, label).toBeGreaterThanOrEqual(result.minimumDistinct)
-    const foot = result.footRows[0]
-    if (result.motion === 'idle') expect(foot, label).toBe(123)
+    if (result.motion === 'idle') expect(result.footRows[0], label).toBe(tsukasa ? 247 : 123)
+    // つかさの256角も共通の128角の論理座標で比較する。
+    const foot = Math.floor(result.footRows[0] * 128 / size)
     expect(foot, label).toBeGreaterThanOrEqual(118)
     expect(foot, label).toBeLessThanOrEqual(124)
   }

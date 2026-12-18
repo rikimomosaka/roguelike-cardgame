@@ -22,11 +22,12 @@ describe('actorVisualManifest', () => {
     expect(visual?.image).toBe(`/assets/actors/heroes/${id}/stand.png`)
     expect(visual?.portrait).toBe(`/assets/portraits/${id}.png`)
     const adopted = ['default', 'striker_shion', 'striker_cain', 'tutorial_tsukasa'].includes(id)
+    const size = id === 'tutorial_tsukasa' ? 256 : 128
     for (const motion of ['idle', 'attack', 'hurt'] as const) {
       const sheet = visual?.animations?.[motion]
       expect(sheet?.src).toBe(`/assets/actors/heroes/${id}/${adopted ? 'battle' : motion}.png`)
-      expect(sheet?.frameWidth).toBe(128)
-      expect(sheet?.frameHeight).toBe(128)
+      expect(sheet?.frameWidth).toBe(size)
+      expect(sheet?.frameHeight).toBe(size)
     }
     expect(visual?.animations?.idle?.loop).toBe(true)
     expect(visual?.stage?.footGap).toBe(8)
@@ -66,10 +67,10 @@ describe('actorVisualManifest', () => {
     expect(anim.still!.atlas!.indices).toEqual([indices[9]])
   })
 
-  it('reuses Tsukasa’s open-eyed idle pose at motion boundaries outside the original punch', () => {
+  it('reuses Tsukasa’s open-eyed idle pose at motion boundaries', () => {
     const anim = resolveActorVisual({ isHero: true, characterId: 'tutorial_tsukasa', side: 'Ally' })!.animations!
     const idlePose = anim.idle!.atlas!.indices[0]
-    for (const name of ['attackAlt', 'attackThird', 'guard', 'cast', 'tactical', 'skill', 'hurt'] as const) {
+    for (const name of ['attack', 'attackAlt', 'attackThird', 'guard', 'cast', 'tactical', 'skill', 'hurt'] as const) {
       const cells = anim[name]!.atlas!.indices
       expect(cells[0], name).toBe(idlePose)
       expect(cells.at(-1), name).toBe(idlePose)
