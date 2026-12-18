@@ -1,9 +1,9 @@
 {
   "id": "tutorial_tsukasa",
-  "sourceCommit": "80bb9a68",
-  "source": "docs/agent-log/2026-12-17-tsukasa-art2/poses-01-04.png",
-  "frameSize": 256,
-  "footRow": 247,
+  "sourceCommit": "43720622",
+  "source": "art/source/actors/heroes/tutorial_tsukasa/battle.png",
+  "frameSize": 128,
+  "footRow": 123,
   "columns": 16,
   "motions": {
     "idle": {
@@ -239,5 +239,5 @@
     "ultimate": "アンコール"
   },
   "referencePose": "P01",
-  "production": "docs/agent-log/2026-12-18-codex-tsukasa-blink2-report.md"
+  "production": "docs/agent-log/2026-12-18-codex-tsukasa-style-adopt-report.md"
 }

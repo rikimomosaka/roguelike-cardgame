@@ -22,12 +22,11 @@ describe('actorVisualManifest', () => {
     expect(visual?.image).toBe(`/assets/actors/heroes/${id}/stand.png`)
     expect(visual?.portrait).toBe(`/assets/portraits/${id}.png`)
     const adopted = ['default', 'striker_shion', 'striker_cain', 'tutorial_tsukasa'].includes(id)
-    const size = id === 'tutorial_tsukasa' ? 256 : 128
     for (const motion of ['idle', 'attack', 'hurt'] as const) {
       const sheet = visual?.animations?.[motion]
       expect(sheet?.src).toBe(`/assets/actors/heroes/${id}/${adopted ? 'battle' : motion}.png`)
-      expect(sheet?.frameWidth).toBe(size)
-      expect(sheet?.frameHeight).toBe(size)
+      expect(sheet?.frameWidth).toBe(128)
+      expect(sheet?.frameHeight).toBe(128)
     }
     expect(visual?.animations?.idle?.loop).toBe(true)
     expect(visual?.stage?.footGap).toBe(8)
@@ -40,14 +39,14 @@ describe('actorVisualManifest', () => {
     expect(anim?.idle).toMatchObject({ frameCount: tsukasa ? 16 : 12, durationMs: tsukasa ? 3600 : 1200 })
     expect(anim?.still).toMatchObject({ frameCount: 1, loop: true })
     for (const name of ['attack', 'attackAlt', 'attackThird'] as const) {
-      expect(anim?.[name]).toMatchObject({ frameCount: 12, durationMs: 600, loop: false })
+      expect(anim?.[name]).toMatchObject({ frameCount: tsukasa ? 16 : 12, durationMs: 600, loop: false })
     }
     for (const name of ['guard', 'cast', 'down'] as const) {
-      expect(anim?.[name]).toMatchObject({ frameCount: 12, durationMs: 720, loop: false })
+      expect(anim?.[name]).toMatchObject({ frameCount: tsukasa ? 16 : 12, durationMs: 720, loop: false })
     }
-    expect(anim?.hurt).toMatchObject({ frameCount: 8, durationMs: 400 })
+    expect(anim?.hurt).toMatchObject({ frameCount: tsukasa ? 11 : 8, durationMs: 400 })
     expect(anim?.skill).toMatchObject({ frameCount: 16, durationMs: 800 })
-    expect(anim?.tactical).toMatchObject({ frameCount: tsukasa ? 12 : 16, durationMs: tsukasa ? 720 : 800 })
+    expect(anim?.tactical).toMatchObject({ frameCount: tsukasa ? 10 : 16, durationMs: tsukasa ? 720 : 800 })
     if (id === 'striker_shion') {
       expect(anim?.tacticalReturn).toMatchObject({ frameCount: 16, durationMs: 800 })
       expect(anim?.tacticalReturn?.atlas?.indices).not.toEqual(anim?.tactical?.atlas?.indices)
@@ -55,6 +54,16 @@ describe('actorVisualManifest', () => {
     for (const sheet of Object.values(anim ?? {})) {
       expect(sheet.atlas?.indices).toHaveLength(sheet.frameCount)
     }
+  })
+
+  it('blinks once per Tsukasa idle loop and holds the same closed eyes for still', () => {
+    const anim = resolveActorVisual({ isHero: true, characterId: 'tutorial_tsukasa', side: 'Ally' })!.animations!
+    const { indices, frameMs } = anim.idle!.atlas!
+    expect(frameMs).toEqual([200, 100, 300, 100, 700, 100, 300, 100, 50, 100, 50, 500, 100, 300, 100, 500])
+    expect(indices[8]).toBe(indices[10])
+    expect(indices.filter(cell => cell === indices[8])).toHaveLength(2)
+    expect(indices.filter(cell => cell === indices[9])).toHaveLength(1)
+    expect(anim.still!.atlas!.indices).toEqual([indices[9]])
   })
 
   it('keeps the single-row motions for the other heroes', () => {

@@ -281,10 +281,10 @@
       "bottom": 123
     },
     "heroes/tutorial_tsukasa": {
-      "centerY": 0.68,
-      "footprint": 34.5,
-      "left": 46,
-      "top": 50,
+      "centerY": 0.672,
+      "footprint": 44,
+      "left": 41,
+      "top": 48,
       "bottom": 123
     },
     "units/wisp": {
@@ -1244,7 +1244,7 @@
         "durationMs": 3600,
         "loop": true,
         "atlas": {
-          "size": 256,
+          "size": 128,
           "columns": 8,
           "indices": [
             0,
@@ -1289,7 +1289,7 @@
         "durationMs": 1600,
         "loop": true,
         "atlas": {
-          "size": 256,
+          "size": 128,
           "columns": 8,
           "indices": [
             4
@@ -1301,10 +1301,9 @@
         "durationMs": 600,
         "loop": false,
         "atlas": {
-          "size": 256,
+          "size": 128,
           "columns": 8,
           "indices": [
-            0,
             5,
             6,
             7,
@@ -1319,7 +1318,8 @@
             16,
             17,
             18,
-            0
+            19,
+            5
           ],
           "frameMs": [
             30,
@@ -1346,11 +1346,10 @@
         "durationMs": 600,
         "loop": false,
         "atlas": {
-          "size": 256,
+          "size": 128,
           "columns": 8,
           "indices": [
-            0,
-            19,
+            5,
             20,
             21,
             22,
@@ -1364,7 +1363,8 @@
             30,
             31,
             32,
-            0
+            20,
+            5
           ],
           "frameMs": [
             30,
@@ -1391,12 +1391,12 @@
         "durationMs": 600,
         "loop": false,
         "atlas": {
-          "size": 256,
+          "size": 128,
           "columns": 8,
           "indices": [
-            0,
+            5,
             33,
-            19,
+            20,
             34,
             35,
             36,
@@ -1409,7 +1409,7 @@
             43,
             44,
             45,
-            0
+            5
           ],
           "frameMs": [
             30,
@@ -1436,10 +1436,10 @@
         "durationMs": 720,
         "loop": false,
         "atlas": {
-          "size": 256,
+          "size": 128,
           "columns": 8,
           "indices": [
-            0,
+            5,
             46,
             47,
             48,
@@ -1454,7 +1454,7 @@
             57,
             58,
             59,
-            0
+            5
           ],
           "frameMs": [
             30,
@@ -1481,10 +1481,10 @@
         "durationMs": 720,
         "loop": false,
         "atlas": {
-          "size": 256,
+          "size": 128,
           "columns": 8,
           "indices": [
-            0,
+            5,
             60,
             61,
             62,
@@ -1499,7 +1499,7 @@
             71,
             72,
             73,
-            0
+            5
           ],
           "frameMs": [
             30,
@@ -1526,10 +1526,10 @@
         "durationMs": 720,
         "loop": false,
         "atlas": {
-          "size": 256,
+          "size": 128,
           "columns": 8,
           "indices": [
-            0,
+            5,
             74,
             75,
             76,
@@ -1538,7 +1538,7 @@
             79,
             80,
             74,
-            0
+            5
           ],
           "frameMs": [
             50,
@@ -1559,10 +1559,10 @@
         "durationMs": 800,
         "loop": false,
         "atlas": {
-          "size": 256,
+          "size": 128,
           "columns": 8,
           "indices": [
-            0,
+            5,
             46,
             81,
             82,
@@ -1577,7 +1577,7 @@
             91,
             92,
             93,
-            0
+            5
           ]
         }
       },
@@ -1586,10 +1586,10 @@
         "durationMs": 400,
         "loop": false,
         "atlas": {
-          "size": 256,
+          "size": 128,
           "columns": 8,
           "indices": [
-            0,
+            5,
             94,
             95,
             96,
@@ -1599,7 +1599,7 @@
             100,
             101,
             102,
-            0
+            5
           ],
           "frameMs": [
             30,
@@ -1621,10 +1621,10 @@
         "durationMs": 720,
         "loop": false,
         "atlas": {
-          "size": 256,
+          "size": 128,
           "columns": 8,
           "indices": [
-            0,
+            5,
             3,
             4,
             103,
@@ -1638,8 +1638,8 @@
             111,
             112,
             113,
-            114,
-            114
+            113,
+            113
           ],
           "frameMs": [
             50,
