@@ -93,6 +93,7 @@ import type {
   BattleReplayEntryDto,
   BattleStateDto,
   CombatActorDto,
+  PackEdit,
   RunResultDto,
   RunSnapshotDto,
 } from '../api/types'
@@ -3042,6 +3043,7 @@ function BattleScreenInner({
   const aimTargetRef = useRef<{ side: ActorSide; index: number } | null>(null)
   // 対象を選ぶ間だけ整理窓を畳み、キャンセルしたら同じ品に戻る。
   const [packOpen, setPackOpen] = useState(false)
+  const tutorialPackOpened = useRef(false)
   const [aimedItem, setAimedItem] = useState<number>()
   const [potionAim, setPotionAim] = useState<{
     itemId: number
@@ -6378,7 +6380,27 @@ function BattleScreenInner({
     if (inPlayZone && playable) await handlePlayCard(handIndex)
   }
 
-  /** ポーションの「使う」。対象を取るものは、相手をクリックするまで狙う。 */
+  function submitBackpackEdit(edit: PackEdit) {
+    return withBusy(async () => {
+      const response = await editBattleBackpack(accountId, { ...edit, ...commandContext('backpack') })
+      await playSteps(response)
+      return response
+    })
+  }
+
+  async function openBackpack() {
+    // 戦闘開始時から外に出すと整理が終わるまでカードも READY も使えない。
+    // 練習用の薬は初めて開く時だけ廃棄領域へ移し、収納後は選んだ位置を保つ。
+    if (tutorial && !tutorialPackOpened.current) {
+      if (interactionsDisabled) return
+      const potion = displayedState.backpack?.items.find(i => !i.card && i.position)
+      if (potion && !await submitBackpackEdit({ action: 'move', itemId: potion.id, position: null })) return
+      tutorialPackOpened.current = true
+    }
+    setPackOpen(true)
+  }
+
+  /** ポーションの「使用」。対象を取るものは、相手をクリックするまで狙う。 */
   function handleRequestPotion(itemId: number) {
     const potionId = displayedState.backpack.items.find(i => i.id === itemId)?.definitionId
     // チュートリアル: 今使うポーションでなければ、狙い始める前に止める（合っていても、まだ「操作した」ことにはしない）。
@@ -7303,7 +7325,7 @@ function BattleScreenInner({
           </div>
 
           {/* Energy orb */}
-          {!viewingReplay && <BackpackButton battle bag={displayedState.backpack} onClick={() => setPackOpen(true)} />}
+          {!viewingReplay && <BackpackButton battle bag={displayedState.backpack} onClick={openBackpack} />}
           <EnergyOrb cur={displayedState.energy} recoveryPerTurn={displayedState.energyPerTurn} />
 
           <RecordButtons record={displayedState.finisherRecord} afterimage={afterimage} onOpen={() => setLogOpen(true)} />
@@ -8042,11 +8064,7 @@ function BattleScreenInner({
               tutorialRef.current.allow({ kind: 'discard-potion' })
               throw new Error('練習では薬を捨てずに緑のマスに戻そう。')
             }
-            const result = await withBusy(async () => {
-              const response = await editBattleBackpack(accountId, { ...edit, ...commandContext('backpack') })
-              await playSteps(response)
-              return response
-            })
+            const result = await submitBackpackEdit(edit)
             if (!result) throw new Error('整理できません。最新の状態で再度お試しください。')
           }} />
       )}

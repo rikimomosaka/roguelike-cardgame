@@ -121,14 +121,19 @@ describe('バックパック', () => {
     expect(close).toHaveFocus()
     rerender(<BackpackWindow {...props} bag={pack(storedCard, potion)} />)
     expect(actions()).toEqual(battle ? [button('手札に加える'), close] : [close])
+    const frame = () => panel.querySelector<SVGSVGElement>('.pack-selection')
+    expect(frame()).toHaveAttribute('viewBox', '0 0 2 3')
     const source = button('回復薬 3列 2行')
     fireEvent.click(source)
-    expect(actions()).toEqual([button('使う'), close])
+    expect(actions()).toEqual([button('使用'), close])
+    expect(frame()).toHaveAttribute('viewBox', '0 0 1 2')
     startDrag(source, screen.getByText('廃棄'))
+    expect(frame()).toBeNull()
     await act(async () => { drop(source) })
     expect(props.onEdit).toHaveBeenCalledWith({ action: 'move', itemId: potion.id, position: null })
     rerender(<BackpackWindow {...props} bag={pack(storedCard, { ...potion, position: null })} />)
-    expect(actions()).toEqual([button('使う'), close])
+    expect(actions()).toEqual([button('使用'), close])
+    expect(button('回復薬')).toContainElement(frame())
   })
 
   it.each([false, true])('3×3から6×6までマスと窓の寸法を保ち、盤面を中央に収める（戦闘 %s）', battle => {
@@ -459,7 +464,7 @@ describe('バックパック', () => {
       drop(source)
     } else {
       fireEvent.click(source)
-      expect(screen.queryByRole('button', { name: '使う' })).toBeNull()
+      expect(screen.queryByRole('button', { name: '使用' })).toBeNull()
       fireEvent.click(button('手札に加える'))
     }
     await waitFor(() => expect(props.onClose).toHaveBeenCalledOnce())
@@ -582,11 +587,11 @@ describe('バックパック', () => {
     const bag = pack({ ...potion, position: null, origin: 'Event' })
     const props = { bag, onEdit: vi.fn().mockResolvedValue(undefined), onClose: vi.fn() }
     const { rerender } = render(<BackpackWindow {...props} locked="投票済み" />)
-    expect(button('使う')).toBeDisabled()
+    expect(button('使用')).toBeDisabled()
     rerender(<BackpackWindow {...props} battle />)
-    expect(button('使う')).toBeDisabled()
+    expect(button('使用')).toBeDisabled()
     rerender(<BackpackWindow {...props} />)
-    fireEvent.click(button('使う'))
+    fireEvent.click(button('使用'))
     expect(props.onEdit).toHaveBeenCalledWith({ action: 'use', itemId: potion.id })
   })
 
@@ -594,9 +599,9 @@ describe('バックパック', () => {
     const props = { battle: true, onUse: vi.fn(), onEdit: vi.fn(), onClose: vi.fn() }
     const bag = pack(potion)
     const { rerender } = render(<BackpackWindow {...props} bag={{ ...bag, restrictions: { 13: '使用上限' } }} />)
-    expect(button('使う')).toBeDisabled()
+    expect(button('使用')).toBeDisabled()
     rerender(<BackpackWindow {...props} bag={{ ...bag, targets: { 13: 'Ally' } }} />)
-    fireEvent.click(button('使う'))
+    fireEvent.click(button('使用'))
     expect(props.onUse).toHaveBeenCalledWith(potion.id)
   })
 

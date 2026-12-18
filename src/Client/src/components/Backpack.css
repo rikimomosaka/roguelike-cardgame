@@ -61,6 +61,11 @@
 .pack-board button[data-preview=invalid] { background:#722f37; border-color:#ff9282 }
 .pack-piece,.pack-drag,.pack-tray-items button { display:flex; align-items:center; justify-content:center }
 .pack-piece,.pack-drag { position:absolute; pointer-events:none }
+.pack-selection {
+  position:absolute; z-index:2; pointer-events:none; overflow:visible;
+  fill:none; stroke:#ffe794; stroke-width:.1; stroke-linecap:round;
+  filter:drop-shadow(0 0 1px #522500) drop-shadow(0 0 4px #ffad25);
+}
 .pack-icon { width:100%; height:100%; object-fit:contain; padding:4px }
 .pack-card { flex:none }
 .pack-piece *, .pack-drag *, .pack-tray-items button * { pointer-events:none }

@@ -69,6 +69,26 @@ function dimensions(i: PackItem, size: number) {
   return { width: rows[0].length * size, height: rows.length * size }
 }
 
+// 絵の上に占有マスの外周だけを描く。隣り合うマスの境界や、くぼみに置いた別の品は囲まない。
+function selectionFrame(i: PackItem, unit: number) {
+  const rows = i.shape.split('/')
+  const { x, y } = i.position ?? { x: 0, y: 0 }
+  let edges = ''
+  for (const [r, row] of rows.entries()) {
+    for (let c = 0; c < row.length; c++) {
+      if (row[c] !== '#') continue
+      if (rows[r - 1]?.[c] !== '#') edges += `M${c} ${r}h1`
+      if (rows[r + 1]?.[c] !== '#') edges += `M${c} ${r + 1}h1`
+      if (row[c - 1] !== '#') edges += `M${c} ${r}v1`
+      if (row[c + 1] !== '#') edges += `M${c + 1} ${r}v1`
+    }
+  }
+  return <svg className="pack-selection" aria-hidden="true" viewBox={`0 0 ${rows[0].length} ${rows.length}`}
+    style={{ left: x * unit, bottom: y * unit, ...dimensions(i, unit) }}>
+    <path d={edges} />
+  </svg>
+}
+
 function cardTooltipContent(i: PackItem, catalog: CardCatalog | null, bag: BackpackDto): TooltipContent {
   const card = packCard(i, catalog, bag)
   return {
@@ -320,6 +340,7 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
             {face(i, size)}
           </div>
         })}
+        {item?.position && !drag && selectionFrame(item, size)}
         {target && ghost}
       </div>
       {receivedBag ? <div className="pack-tray" inert={!!confirmation}
@@ -334,6 +355,7 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
               style={dimensions(i, unit)}
               onPointerDown={event => grab(event, i)} onClick={() => pick(i)}>
               {footprint(i, unit, 'tray')}
+              {item?.id === i.id && !drag && selectionFrame(i, unit)}
             </PackSlot>
           })}
         </div>
@@ -348,7 +370,7 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
               onClick={() => move(item.id, 'hand')}>手札に加える</button>
               : <button type="button" className="pack-primary" disabled={busy || !!restriction || battleOnly}
                 title={battleOnly ? '戦闘中のみ使用できます' : undefined}
-                onClick={() => onUse ? onUse(item.id) : void commit({ action: 'use', itemId: item.id })}>使う</button>)}
+                onClick={() => onUse ? onUse(item.id) : void commit({ action: 'use', itemId: item.id })}>使用</button>)}
           </div>
           <button type="button" className="pack-close" autoFocus disabled={busy} onClick={closeWindow}>閉じる</button>
         </div>
