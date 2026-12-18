@@ -1,0 +1,64 @@
+{
+  "id": "striker_rare_riptide",
+  "code": "SXWRA05",
+  "name": "逆巻き",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ストライカー汎用拡張",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 6
+          },
+          {
+            "action": "invertPhase",
+            "scope": "self",
+            "amount": 0
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1,
+            "maxComboMin": 2
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 8
+          },
+          {
+            "action": "invertPhase",
+            "scope": "self",
+            "amount": 0
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1,
+            "maxComboMin": 2
+          }
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
+      }
+    }
+  ]
+}

@@ -33,7 +33,6 @@
     "striker_cain_joint_guilt",
     "striker_cain_netherworld",
     "striker_common_chain_fang",
-    "striker_common_guard_form",
     "striker_common_offensive_breath",
     "striker_common_rising_break",
     "striker_common_step_in",
@@ -49,7 +48,6 @@
     "striker_phase_yin_yang",
     "striker_rare_composure",
     "striker_rare_converging_slash",
-    "striker_rare_fighting_spirit",
     "striker_rare_meet_head_on",
     "striker_rare_rising_flurry",
     "striker_rare_spinning_slash",
@@ -58,7 +56,6 @@
     "striker_sera_crimson_draw",
     "striker_sera_ext_afterglow_dance",
     "striker_sera_ext_afterglow_flash",
-    "striker_sera_ext_afterimage_form",
     "striker_sera_ext_blade_gale",
     "striker_sera_ext_moonshadow_breath",
     "striker_sera_ext_scabbard_ring",
@@ -83,8 +80,6 @@
     "universal_basic_defense__striker_shion",
     "universal_basic_defense__tactician_yuno",
     "universal_basic_defense__tutorial_tsukasa",
-    "universal_common_hold_ground",
-    "universal_common_precise_strike",
     "universal_common_rebrace",
     "universal_epic_all_in",
     "universal_epic_fortress_stance",
@@ -197,8 +192,7 @@
     "enemy_slime_king_divide": "slime_king",
     "enemy_slime_king_roar": "slime_king",
     "enemy_slime_king_slam": "slime_king",
-    "enemy_slime_spike_s_flame_tackle": "slime_spike_s",
-    "starter_summon_3": "wisp"
+    "enemy_slime_spike_s_flame_tackle": "slime_spike_s"
   },
   "expressions": {
     "normal": "通常",

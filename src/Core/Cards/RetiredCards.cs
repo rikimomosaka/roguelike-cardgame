@@ -26,7 +26,9 @@ public static class RetiredCards
         {
             KeyValuePair.Create($"{prefix}_basic_attack", BasicAttackId),
             KeyValuePair.Create($"{prefix}_basic_defense", BasicDefenseId),
-        }));
+        }))
+        // 旧固定召喚が残るランは、手札・召喚中を含めて同じコストの現行サモン形式に移す。
+        .Add("starter_summon_3", "summon.wisp.r1.c3.hf");
 
     public const string BasicAttackId = "universal_basic_attack";
     public const string BasicDefenseId = "universal_basic_defense";

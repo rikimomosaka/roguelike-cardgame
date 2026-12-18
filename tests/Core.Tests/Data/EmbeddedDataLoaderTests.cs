@@ -20,12 +20,9 @@ public class EmbeddedDataLoaderTests
         Assert.Equal(CharacterClass.Guardian, catalog.Characters["guardian_mireille"].CharacterClass);
         Assert.Equal(CharacterClass.Tactician, catalog.Characters["tactician_yuno"].CharacterClass);
         Assert.Equal(CharacterClass.Enhancer, catalog.Characters["enhancer_lyra"].CharacterClass);
-        // 60 枚 + 位相カード 8 枚 + ストライカーのキャラ別カード 12 枚。
-        // 2026-12-06: カインの共有 6 枚・専用 6 枚で 118 枚。
-        // 2026-12-12: 残光をスキルで得るカード 3 枚（残像の型・月影の呼吸・残光連携）で 121 枚。
-        Assert.Equal(121, catalog.Cards.Values.Count(CardPoolRules.IsReward));
-        // 2026-11-30 にユニバーサル 12 枚を追加。
-        Assert.Equal(24, catalog.Cards.Values.Count(card =>
+        // ストライカー 78、他 3 クラス各 12、ユニバーサル 30。
+        Assert.Equal(144, catalog.Cards.Values.Count(CardPoolRules.IsReward));
+        Assert.Equal(30, catalog.Cards.Values.Count(card =>
             CardPoolRules.IsReward(card) && card.PoolClass == CardPoolClass.Universal));
         foreach (var poolClass in new[]
                  {
@@ -35,21 +32,18 @@ public class EmbeddedDataLoaderTests
                      CardPoolClass.Enhancer,
                  })
         {
-            // ストライカーは位相カード 8 枚・キャラ別カード 12 枚・共有の追加 6 枚を足している。
-            // 2026-12-12: 残光をスキルで得るカード 3 枚で 61 枚。
-            Assert.Equal(poolClass == CardPoolClass.Striker ? 61 : 12, catalog.Cards.Values.Count(card =>
+            // 汎用 33、共有 21、専用 6 × 4 人。
+            Assert.Equal(poolClass == CardPoolClass.Striker ? 78 : 12, catalog.Cards.Values.Count(card =>
                 CardPoolRules.IsReward(card) && card.PoolClass == poolClass));
         }
         // 攻撃の基本・防御の基本はユニバーサルの 2 枚（クラスごとの 8 枚をまとめた。2026-12-05）。
         // 2026-12-06: カインの初期カード 5 種で 26 枚。
         Assert.Equal(26, catalog.Cards.Values.Count(CardPoolRules.IsBasic));
-        // 呪い 8 枚（後悔・重荷・烙印 + 2026-12-05 に足した鈍痛・眩暈・恐怖・忘却・強欲）・ウィスプとその召喚カード（旧ストライク／防御は 2026-12-02 に削除）、
-        // 2026-12-06: カース「断絶」（カインのカードが作る）を足した。
-        // レジェンダリーは用途 Legend（ボス報酬）になったので、ここからは外れて 14 枚。
-        Assert.Equal(14, catalog.Cards.Values.Count(card =>
+        // カース 9 枚とユニットの行動 4 枚。
+        Assert.Equal(13, catalog.Cards.Values.Count(card =>
             card.EffectivePoolKinds.Count == 0 && !card.Id.StartsWith("enemy_", System.StringComparison.Ordinal)));
-        // レジェンダリー 8 枚（クラス 4・ユニバーサル 1・セラ／シオン／カインの専用 3）。
-        Assert.Equal(8, catalog.Cards.Values.Count(card => card.EffectivePoolKinds.Contains(CardPoolKind.Legend)));
+        // クラス 4、ユニバーサル 10、セラ／シオン／カイン専用 3。
+        Assert.Equal(17, catalog.Cards.Values.Count(card => card.EffectivePoolKinds.Contains(CardPoolKind.Legend)));
         // 敵の行動カードはトークンで、報酬・収集の対象外。
         foreach (var enemyCard in catalog.Cards.Values.Where(card =>
                      card.Id.StartsWith("enemy_", System.StringComparison.Ordinal)))
@@ -67,7 +61,6 @@ public class EmbeddedDataLoaderTests
 
         Assert.Equal(CardPoolClass.Universal, catalog.Cards["universal_basic_attack"].PoolClass);
         Assert.Equal(CardPoolClass.Striker, catalog.Cards["striker_basic_quickdraw"].PoolClass);
-        Assert.Empty(catalog.Cards["starter_summon_3"].EffectivePoolKinds);
         Assert.Empty(catalog.Cards["wisp_spark"].EffectivePoolKinds);
     }
 

@@ -1,0 +1,65 @@
+{
+  "id": "universal_legend_timekeeper",
+  "code": "UXVLS04",
+  "name": "逆さ砂時計",
+  "displayName": null,
+  "poolKinds": [
+    "Legend"
+  ],
+  "poolClass": "Universal",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ユニバーサル拡張",
+      "spec": {
+        "rarity": 4,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "recoverFromExhaust",
+            "scope": "self",
+            "amount": 1,
+            "pile": "hand",
+            "select": "choose"
+          },
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "recoverFromExhaust",
+            "scope": "self",
+            "amount": 1,
+            "pile": "hand",
+            "select": "choose"
+          },
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 1
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
+      }
+    }
+  ]
+}

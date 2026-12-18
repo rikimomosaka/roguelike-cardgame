@@ -26,7 +26,7 @@ public sealed class CpuSearchBenchmarkTests
 {
     private static readonly DataCatalog Catalog = EmbeddedDataLoader.LoadCatalog();
     private static readonly string[] Strikers = { "default", "striker_shion", "striker_cain" };
-    private const string SummonCardId = "starter_summon_3";
+    private const string SummonCardId = "summon.wisp.r1.c3.hf";
     private const int MaxTurns = 30;
 
     /// <summary>測る場面。</summary>

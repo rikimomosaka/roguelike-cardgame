@@ -62,7 +62,13 @@ public class LegendaryBossRewardTests
     [InlineData("striker_cain", "striker_cain_legend_final_guillotine")]
     public void Boss_rewards_offer_only_the_class_universal_and_own_legendaries(string characterId, string ownLegendary)
     {
-        var allowed = new HashSet<string> { "striker_legend_peerless", "universal_legend_golden_dawn", ownLegendary };
+        var allowed = Catalog.Cards.Values
+            .Where(c => c.Rarity == CardRarity.Legendary && c.PoolClass == CardPoolClass.Universal)
+            .Select(c => c.Id)
+            .ToHashSet();
+        Assert.Equal(10, allowed.Count);
+        allowed.Add("striker_legend_peerless");
+        allowed.Add(ownLegendary);
 
         var rolls = Roll(characterId, 1, EnemyTier.Boss, 3000);
         var seen = rolls.SelectMany(r => r).Where(IsLegendary).ToHashSet();
@@ -97,18 +103,30 @@ public class LegendaryBossRewardTests
         pools[EnemyTier.Boss] = pools[EnemyTier.Boss] with { LegendaryPercent = 100 };
         var table = baseTable with { Pools = pools };
 
-        // カインの候補はちょうど 3 枚。
-        Assert.All(Roll("striker_cain", 1, EnemyTier.Boss, 20, table), r =>
-            Assert.Equal(
-                new[] { "striker_cain_legend_final_guillotine", "striker_legend_peerless", "universal_legend_golden_dawn" },
-                r.OrderBy(x => x, StringComparer.Ordinal)));
+        Assert.All(Roll("striker_cain", 1, EnemyTier.Boss, 20, table), choices =>
+        {
+            Assert.Equal(3, choices.Distinct().Count());
+            Assert.All(choices, id => Assert.True(IsLegendary(id)));
+        });
+
+        // ユニバーサルを既出にして候補を 2 種に絞ると、最後の枠はエピックに戻る。
+        var excluded = Catalog.Cards.Values
+            .Where(c => c.PoolClass == CardPoolClass.Universal && c.Rarity == CardRarity.Legendary)
+            .Select(c => c.Id).ToImmutableArray();
+        var result = RewardGenerator.RegenerateCardChoicesForReward(
+            new EnemyPool(1, EnemyTier.Boss), new RewardRngState(0, 0), excluded, table,
+            Catalog, new SequentialRng(1UL), RunAs("striker_cain"));
+        Assert.Equal(3, result.Length);
+        Assert.Contains("striker_legend_peerless", result);
+        Assert.Contains("striker_cain_legend_final_guillotine", result);
+        Assert.Equal(CardRarity.Epic, Catalog.Cards[result[2]].Rarity);
     }
 
     [Fact]
     public void Legendaries_stay_out_of_the_normal_reward_pools()
     {
         var legendaries = Catalog.Cards.Values.Where(c => c.Rarity == CardRarity.Legendary).ToList();
-        Assert.Equal(8, legendaries.Count);
+        Assert.Equal(17, legendaries.Count);
         Assert.All(legendaries, card =>
         {
             Assert.Equal(new[] { CardPoolKind.Legend }, card.EffectivePoolKinds);

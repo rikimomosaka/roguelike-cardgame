@@ -1,0 +1,66 @@
+{
+  "id": "universal_legend_phoenix",
+  "code": "UXVLS07",
+  "name": "不死鳥の羽化",
+  "displayName": null,
+  "poolKinds": [
+    "Legend"
+  ],
+  "poolClass": "Universal",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ユニバーサル拡張",
+      "spec": {
+        "rarity": 4,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "all",
+            "side": "ally",
+            "statusChanges": [
+              {
+                "name": "regeneration",
+                "amount": 2
+              },
+              {
+                "name": "resistance",
+                "amount": 1
+              }
+            ]
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "all",
+            "side": "ally",
+            "statusChanges": [
+              {
+                "name": "regeneration",
+                "amount": 2
+              },
+              {
+                "name": "resistance",
+                "amount": 2
+              }
+            ]
+          }
+        ],
+        "keywords": [
+          "wait",
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "wait",
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "striker_tsukasa_refrain",
+  "code": "S0PRS01",
+  "name": "リフレイン",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [
+    "tutorial_tsukasa"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "歌言つかさ専用",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "recoverFromDiscard",
+            "scope": "self",
+            "amount": 1,
+            "pile": "hand",
+            "select": "choose"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "comboCarryover"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1,
+            "maxComboMin": 3
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "recoverFromDiscard",
+            "scope": "self",
+            "amount": 1,
+            "pile": "hand",
+            "select": "choose"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "comboCarryover"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
+      }
+    }
+  ]
+}

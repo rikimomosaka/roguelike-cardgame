@@ -1,0 +1,60 @@
+{
+  "id": "universal_legend_star_forge",
+  "code": "UXVLS03",
+  "name": "星を打つ炉",
+  "displayName": null,
+  "poolKinds": [
+    "Legend"
+  ],
+  "poolClass": "Universal",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ユニバーサル拡張",
+      "spec": {
+        "rarity": 4,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "upgrade",
+            "scope": "self",
+            "amount": 2,
+            "pile": "hand",
+            "select": "choose"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "vigor"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "upgrade",
+            "scope": "self",
+            "amount": 3,
+            "pile": "hand",
+            "select": "choose"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "vigor"
+          }
+        ],
+        "keywords": [
+          "wait"
+        ],
+        "upgradedKeywords": [
+          "wait"
+        ]
+      }
+    }
+  ]
+}

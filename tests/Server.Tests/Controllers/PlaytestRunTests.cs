@@ -6,6 +6,8 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using RoguelikeCardGame.Core.Cards;
+using RoguelikeCardGame.Core.Data;
 using Xunit;
 
 namespace RoguelikeCardGame.Server.Tests.Controllers;
@@ -61,14 +63,13 @@ public class PlaytestRunTests : IClassFixture<TempDataFactory>
         var run = snapshot.GetProperty("run");
         Assert.Equal("tutorial_tsukasa", run.GetProperty("characterId").GetString());
         var deck = run.GetProperty("deck").EnumerateArray().Select(card => card.GetProperty("id").GetString()).ToList();
-        // つかさの初期デッキ（攻撃の基本など）に、レジェンダリーが 1 枚ずつ全部入る（専用の 2 枚も）。
+        // つかさの初期デッキに、他クラス・専用を含む全レジェンダリーが 1 枚ずつ入る。
         Assert.Contains("universal_basic_attack", deck);
-        foreach (var legendary in new[]
-                 {
-                     "striker_legend_peerless", "guardian_legend_bastion", "tactician_legend_stratagem",
-                     "enhancer_legend_hymn", "universal_legend_golden_dawn",
-                     "striker_sera_legend_crimson_heaven", "striker_shion_legend_two_heavens",
-                 })
+        var legends = EmbeddedDataLoader.LoadCatalog().Cards.Values
+            .Where(card => card.Rarity == CardRarity.Legendary && !card.IsEnemyCard)
+            .Select(card => card.Id).ToArray();
+        Assert.Equal(17, legends.Length);
+        foreach (var legendary in legends)
             Assert.Single(deck, id => id == legendary);
 
         // 保存されていて、続きから遊べる。もう一度始めると最初からになる（進行中のランを上書きする）。

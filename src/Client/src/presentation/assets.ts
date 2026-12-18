@@ -78,8 +78,8 @@ export function cardArt(
   // 同じ行動でも使い手が違えば、従来の持ち主ドットに任せる。
   const actor = cardOwnerImageId(cardId)
   if (original || !actor) return null
-  // 固有行動と固定のウィスプは図鑑でも出せる。共通行動に限り実際の持ち主が必須。
-  if (cardId !== 'starter_summon_3' && (ownerId || cardId.startsWith('enemy_common_')) && actor !== ownerId) return null
+  // 固有行動は図鑑でも出せる。共通行動に限り実際の持ち主が必須。
+  if ((ownerId || cardId.startsWith('enemy_common_')) && actor !== ownerId) return null
   return `${ROOT}/cards/owners/${cardId}.png`
 }
 

@@ -1,0 +1,67 @@
+{
+  "id": "striker_epic_pulse",
+  "code": "SXWES02",
+  "name": "陣太鼓",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ストライカー汎用拡張",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "vigor"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 1,
+            "name": "comboCarryover",
+            "side": "ally",
+            "maxComboMin": 3
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "vigor"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 1,
+            "name": "comboCarryover",
+            "side": "ally"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
+      }
+    }
+  ]
+}

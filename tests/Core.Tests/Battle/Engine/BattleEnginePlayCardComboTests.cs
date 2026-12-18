@@ -434,11 +434,19 @@ public class BattleEnginePlayCardComboTests
     }
 
     [Fact]
-    public void Embedded_upgraded_wisp_summon_uses_its_superwild_keyword()
+    public void Upgraded_summon_uses_its_superwild_keyword()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
+        // 現行のサモンは強化不可。強化でワイルドが変わる例をこのテスト内だけに用意する。
+        var summon = catalog.Cards["summon.wisp.r1.c3.hf"] with
+        {
+            Id = "test_wild_summon",
+            Keywords = ["wild"],
+            UpgradedKeywords = ["superwild"],
+        };
+        catalog = catalog with { Cards = catalog.Cards.ToImmutableDictionary().Add(summon.Id, summon) };
         var hand = ImmutableArray.Create(
-            new BattleCardInstance("wisp_card", "starter_summon_3", true, null));
+            new BattleCardInstance("wisp_card", summon.Id, true, null));
         var state = Make(hand, lastOrigCost: 1, combo: 1);
 
         var (afterFirst, _) = BattleEngine.PlayCard(state, 0, 0, 0, Rng(), catalog);
@@ -447,13 +455,13 @@ public class BattleEnginePlayCardComboTests
         Assert.True(afterFirst.NextCardComboFreePass);
         Assert.False(afterFirst.WildUsedInCurrentCombo);
         Assert.Equal(7, afterFirst.Energy);
-        Assert.Contains(afterFirst.SummonHeld, card => card.CardDefinitionId == "starter_summon_3");
+        Assert.Contains(afterFirst.SummonHeld, card => card.CardDefinitionId == summon.Id);
 
         var (afterSecond, _) = BattleEngine.PlayCard(
             afterFirst with
             {
                 Hand = ImmutableArray.Create(
-                    new BattleCardInstance("wisp_card_2", "starter_summon_3", true, null)),
+                    new BattleCardInstance("wisp_card_2", summon.Id, true, null)),
             },
             0, 0, 0, Rng(), catalog);
 

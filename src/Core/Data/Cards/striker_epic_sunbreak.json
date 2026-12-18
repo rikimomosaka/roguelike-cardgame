@@ -1,0 +1,66 @@
+{
+  "id": "striker_epic_sunbreak",
+  "code": "SXWEA04",
+  "name": "暁光破",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ストライカー汎用拡張",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 12
+          },
+          {
+            "action": "setPhase",
+            "scope": "self",
+            "amount": 0,
+            "name": "motion"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "vigor",
+            "maxComboMin": 3
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 16
+          },
+          {
+            "action": "setPhase",
+            "scope": "self",
+            "amount": 0,
+            "name": "motion"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "vigor",
+            "maxComboMin": 3
+          }
+        ]
+      }
+    }
+  ]
+}

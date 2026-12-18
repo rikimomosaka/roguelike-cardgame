@@ -1,0 +1,58 @@
+{
+  "id": "universal_rare_tailwind",
+  "code": "UXWRS06",
+  "name": "追い風",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Universal",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ユニバーサル拡張",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          },
+          {
+            "action": "modifyCardCost",
+            "scope": "self",
+            "amount": -1,
+            "pile": "hand",
+            "select": "choose",
+            "cardCount": 1,
+            "costDuration": "untilPlayed"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 2
+          },
+          {
+            "action": "modifyCardCost",
+            "scope": "self",
+            "amount": -1,
+            "pile": "hand",
+            "select": "choose",
+            "cardCount": 1,
+            "costDuration": "untilPlayed"
+          }
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
+      }
+    }
+  ]
+}

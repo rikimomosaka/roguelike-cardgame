@@ -1,0 +1,56 @@
+{
+  "id": "universal_rare_firebrand",
+  "code": "UXWRS05",
+  "name": "螺旋焼印",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Universal",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ユニバーサル拡張",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 5
+          },
+          {
+            "action": "augmentCards",
+            "scope": "self",
+            "amount": 1,
+            "pile": "hand",
+            "select": "choose",
+            "cardCount": 1,
+            "name": "wild"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 7
+          },
+          {
+            "action": "augmentCards",
+            "scope": "self",
+            "amount": 1,
+            "pile": "hand",
+            "select": "choose",
+            "cardCount": 1,
+            "name": "wild"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -161,7 +161,7 @@ public sealed class BattleControllerParticipantTests : IClassFixture<TempDataFac
                 Energy = 10,
                 Hand = ImmutableArray.Create(new BattleCardInstance(
                     "forced-wisp-summon",
-                    "starter_summon_3",
+                    "summon.wisp.r1.c3.hf",
                     IsUpgraded: false,
                     CostOverride: null)),
             };

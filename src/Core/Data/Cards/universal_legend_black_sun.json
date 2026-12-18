@@ -1,0 +1,60 @@
+{
+  "id": "universal_legend_black_sun",
+  "code": "UXVLA01",
+  "name": "黒日蝕",
+  "displayName": null,
+  "poolKinds": [
+    "Legend"
+  ],
+  "poolClass": "Universal",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ユニバーサル拡張",
+      "spec": {
+        "rarity": 4,
+        "cardType": "Attack",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 22
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "side": "enemy",
+            "name": "vulnerable",
+            "amount": 2
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 28
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "side": "enemy",
+            "name": "vulnerable",
+            "amount": 2
+          }
+        ],
+        "keywords": [
+          "wait"
+        ],
+        "upgradedKeywords": [
+          "wait"
+        ]
+      }
+    }
+  ]
+}

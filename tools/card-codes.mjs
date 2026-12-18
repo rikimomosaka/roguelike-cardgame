@@ -24,17 +24,13 @@ const CLASS_NAME = { S: 'ストライカー', G: 'ガーディアン', T: 'タ�
 const RARITY_LETTER = { 1: 'C', 2: 'R', 3: 'E', 4: 'L', 5: 'X' }
 const TYPE_LETTER = { Attack: 'A', Skill: 'S', Power: 'P', Unit: 'U', Status: 'J', Curse: 'H' }
 const SCOPE_NAME = {
-  W: '汎用', K: '共有', P: '専用', D: '初期デッキ', V: 'イベント限定', H: '商人限定', N: '戦闘中の生成',
+  W: '汎用', K: '共有', P: '専用', D: '初期デッキ', V: '特別枠（Legend 等）', H: '商人限定', N: '戦闘中の生成',
 }
 const TIER_LETTER = { Weak: 'Z', Strong: 'Z', Elite: 'F', Boss: 'B' }
 
-// 枠ごとの定数（レアリティ → タイプ → 枚数）。docs/current-card-code-spec.md と同じ値にする。
-const QUOTA = {
-  W: { C: { A: 4, S: 4 }, R: { A: 3, S: 2, P: 1 }, E: { A: 1, S: 1, P: 2 } },
-  K: { C: { A: 1, S: 1 }, R: { A: 1, S: 1 }, E: { A: 1, S: 1 } },
-  P: { C: { A: 1, S: 1 }, R: { A: 1, S: 1 }, E: { A: 1, S: 1 } },
-  UXW: { C: { A: 4, S: 4 }, R: { A: 4, S: 4 }, E: { A: 4, S: 4 } },
-}
+// 報酬は枠ごとのタイプ数ではなく、同じクラスの共有を全て含むときの選択肢で数える。
+const CLASS_TARGET = 20
+const UNIVERSAL_TARGET = 10
 const BASIC_KINDS = 2 // クラスの基本（?XD）
 const STARTER_KINDS = 5 // キャラの固有の初期カード（?nD）
 
@@ -193,12 +189,6 @@ function prefixLabel(prefix) {
   const scopeName = scope === 'D' && who === 'X' ? (group === 'U' ? '基本（全クラス共通）' : 'クラスの基本') : SCOPE_NAME[scope] ?? scope
   return `${owner} ${scopeName}`
 }
-function quotaFor(prefix) {
-  if (QUOTA[prefix]) return QUOTA[prefix]
-  if ('SGTE'.includes(prefix[0]) && QUOTA[prefix[2]]) return QUOTA[prefix[2]]
-  return null
-}
-
 const byPrefix = new Map()
 for (const entry of entries) {
   if (!byPrefix.has(entry.prefix)) byPrefix.set(entry.prefix, [])
@@ -218,50 +208,48 @@ out.push('# カードプール一覧（管理番号順）')
 out.push('')
 out.push('`node tools/card-codes.mjs` が組込データから作る。**手で直さない。** 管理番号の決まりは [current-card-code-spec.md](current-card-code-spec.md)。')
 out.push('')
-out.push('## 枠ごとの枚数と定数')
+out.push('## キャラクター別の報酬')
 out.push('')
-out.push('A = アタック、S = スキル、P = アーツ、U = ユニット、H = カース。「差」は定数に対する過不足（+ は多い、− は足りない）。')
+out.push('同じクラスの共有を全て含み、初期デッキ専用は除く。★は別抽選のレジェンダリー（各行の所属のみ）。各目標は通常報酬のレア度ごとに適用し、ユニバーサルは★も含む。')
+out.push('')
+out.push('| 対象 | コモン | レア | エピック | ★ | 各目標 | 差 |')
+out.push('|---|---:|---:|---:|---:|---:|---|')
+function rewardRow(name, poolClass, characterId, target) {
+  const eligible = entries.filter(({ card: { json } }) =>
+    json.poolClass === poolClass
+    && (!json.eligibleCharacterIds?.length || json.eligibleCharacterIds.includes(characterId)))
+  const tiers = ['コモン', 'レア', 'エピック']
+  const counts = tiers.map((_, i) => eligible.filter(e =>
+    e.card.json.poolKinds?.includes('Reward') && e.spec.rarity === i + 1).length)
+  const legends = eligible.filter(e => e.card.json.poolKinds?.includes('Legend') && e.spec.rarity === 4).length
+  if (poolClass === 'Universal') {
+    tiers.push('★')
+    counts.push(legends)
+  }
+  const diff = counts.flatMap((n, i) => n === target ? [] : [
+    tiers[i] + (n > target ? ' +' : ' −') + Math.abs(n - target),
+  ]).join('、')
+  if (diff) problems.push(name + ' ' + diff)
+  out.push('| ' + [name, ...counts.slice(0, 3), legends, target, diff || '一致'].join(' | ') + ' |')
+}
+for (const c of characters) rewardRow(c.name, c.characterClass, c.id, CLASS_TARGET)
+rewardRow(CLASS_NAME.U, 'Universal', null, UNIVERSAL_TARGET)
+out.push('')
+out.push('## 枠ごとの枚数')
 out.push('')
 out.push('| 所属 | 枠 | 枚数 | 定数 | 差 |')
 out.push('|---|---|---|---|---|')
 for (const prefix of prefixes) {
   const list = byPrefix.get(prefix)
-  const quota = quotaFor(prefix)
   let quotaText = '–'
   let diffText = '–'
-  if (quota) {
-    const diffs = []
-    let total = 0
-    for (const [rarity, types] of Object.entries(quota)) {
-      for (const [type, want] of Object.entries(types)) {
-        total += want
-        const have = list.filter(e => e.code[3] === rarity && e.code[4] === type).length
-        if (have !== want) diffs.push(`${{ C: 'コモン', R: 'レア', E: 'エピック' }[rarity]}${type} ${have > want ? '+' : '−'}${Math.abs(have - want)}`)
-      }
-    }
-    for (const entry of list) {
-      if (quota[entry.code[3]]?.[entry.code[4]] === undefined) diffs.push(`${entry.code} は定数に無い条件`)
-    }
-    quotaText = String(total)
-    diffText = diffs.length ? diffs.join('、') : '一致'
-    if (diffs.length) problems.push(`${prefix}: ${diffs.join(', ')}`)
-  } else if ('SGTEU'.includes(prefix[0]) && prefix[2] === 'D') {
+  if ('SGTEU'.includes(prefix[0]) && prefix[2] === 'D') {
     const want = prefix[1] === 'X' ? BASIC_KINDS : STARTER_KINDS
     quotaText = `${want} 種`
     diffText = list.length === want ? '一致' : `${list.length > want ? '+' : '−'}${Math.abs(list.length - want)} 種`
     if (list.length !== want) problems.push(`${prefix}: ${diffText}`)
   }
   out.push(`| \`${prefix}\` | ${prefixLabel(prefix)} | ${list.length} | ${quotaText} | ${diffText} |`)
-}
-// まだ 1 枚も無い共有・専用の枠も、足りないものとして出す。
-for (const [id, prefix] of characterPrefix) {
-  const character = characters.find(c => c.id === id)
-  if (character.hidden) continue
-  for (const scope of ['K', 'P']) {
-    if (byPrefix.has(`${prefix}${scope}`)) continue
-    out.push(`| \`${prefix}${scope}\` | ${character.name} ${SCOPE_NAME[scope]} | 0 | 6 | 全部足りない |`)
-    problems.push(`${prefix}${scope}: empty`)
-  }
 }
 out.push('')
 for (const prefix of prefixes) {

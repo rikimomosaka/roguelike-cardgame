@@ -1,0 +1,66 @@
+{
+  "id": "universal_epic_glass_bell",
+  "code": "UXWES07",
+  "name": "破音の鐘",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Universal",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ユニバーサル拡張",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "side": "enemy",
+            "statusChanges": [
+              {
+                "name": "vulnerable",
+                "amount": 2
+              },
+              {
+                "name": "weak",
+                "amount": 2
+              },
+              {
+                "name": "disruption",
+                "amount": 1
+              }
+            ]
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "side": "enemy",
+            "statusChanges": [
+              {
+                "name": "vulnerable",
+                "amount": 3
+              },
+              {
+                "name": "weak",
+                "amount": 2
+              },
+              {
+                "name": "disruption",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

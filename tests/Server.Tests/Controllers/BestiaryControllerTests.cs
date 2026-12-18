@@ -127,8 +127,7 @@ public class BestiaryControllerTests : IClassFixture<TempDataFactory>
             action.Category == "行動カード"
             && action.Name == "鬼火 ×2"
             && action.Description.Contains("[N:1]"));
-        Assert.Contains(ally.SummonCards, card =>
-            card.Id == "starter_summon_3" && card.Name == "ウィスプ");
+        Assert.Empty(ally.SummonCards);
         Assert.DoesNotContain("wisp_will_o_wisp", dto.AllKnownCardBaseIds);
         // 敵専用のカードはカードの一覧に並べない。呪い・基本カードは並べる（画面側で絞り込む）。
         Assert.DoesNotContain(dto.AllKnownCardBaseIds, id => id.StartsWith("enemy_", StringComparison.Ordinal));
@@ -187,7 +186,7 @@ public class BestiaryControllerTests : IClassFixture<TempDataFactory>
         var repo = _factory.Services.GetRequiredService<IBestiaryRepository>();
         var seeded = BestiaryState.Empty with
         {
-            DiscoveredCardBaseIds = ImmutableHashSet.Create("starter_summon_3"),
+            DiscoveredCardBaseIds = ImmutableHashSet.Create("summon.wisp.r1.c3.hf"),
         };
         await repo.SaveAsync(acc, seeded, CancellationToken.None);
 

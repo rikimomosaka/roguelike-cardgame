@@ -1,0 +1,58 @@
+{
+  "id": "universal_common_foxfire",
+  "code": "UXWCS05",
+  "name": "眠り胞子",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Universal",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ユニバーサル拡張",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "side": "enemy",
+            "statusChanges": [
+              {
+                "name": "weak",
+                "amount": 2
+              },
+              {
+                "name": "disruption",
+                "amount": 1
+              }
+            ]
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "side": "enemy",
+            "statusChanges": [
+              {
+                "name": "weak",
+                "amount": 3
+              },
+              {
+                "name": "disruption",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

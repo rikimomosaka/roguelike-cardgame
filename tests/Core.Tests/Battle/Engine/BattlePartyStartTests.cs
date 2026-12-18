@@ -178,7 +178,7 @@ public class BattlePartyStartTests
         var state = Start(AllHuman(PartyRun(Trio)));
         // player:1 の手札にウィスプ（コスト 3 の召喚）を足し、払えるだけのエナジーを持たせる。
         var guest = state.Participants[1];
-        var wisp = new BattleCardInstance("guest_wisp", "starter_summon_3", false, null);
+        var wisp = new BattleCardInstance("guest_wisp", "summon.wisp.r1.c3.hf", false, null);
         state = BattleParticipantAccess.Replace(state, guest with { Hand = guest.Hand.Add(wisp), Energy = 3 });
         int handIndex = state.Participants[1].Hand.Length - 1;
 

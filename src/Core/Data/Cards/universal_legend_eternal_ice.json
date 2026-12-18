@@ -1,0 +1,70 @@
+{
+  "id": "universal_legend_eternal_ice",
+  "code": "UXVLS05",
+  "name": "永久氷晶",
+  "displayName": null,
+  "poolKinds": [
+    "Legend"
+  ],
+  "poolClass": "Universal",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ユニバーサル拡張",
+      "spec": {
+        "rarity": 4,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 14
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "steadfast"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "side": "enemy",
+            "name": "weak",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 19
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "steadfast"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "side": "enemy",
+            "name": "weak",
+            "amount": 1
+          }
+        ],
+        "keywords": [
+          "wait"
+        ],
+        "upgradedKeywords": [
+          "wait"
+        ]
+      }
+    }
+  ]
+}

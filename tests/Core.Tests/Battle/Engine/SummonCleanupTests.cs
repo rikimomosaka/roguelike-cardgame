@@ -234,7 +234,7 @@ public class SummonCleanupTests
                 "dead-wisp", "wisp", 1, hp: 30, associatedCardId: "summon-card")
             with { CurrentHp = 0 };
         var summonCard = BattleFixtures.MakeBattleCard(
-            "starter_summon_3", "summon-card");
+            "summon.wisp.r1.c3.hf", "summon-card");
         var state = MakeState(
             ImmutableArray.Create(hero, wisp),
             ImmutableArray.Create(summonCard));

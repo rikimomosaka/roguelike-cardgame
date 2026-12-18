@@ -166,6 +166,31 @@ public sealed class ExpandedRewardCardCatalogTests
         "universal_epic_breakthrough",
         "universal_epic_total_defense",
         "universal_epic_reconstruction",
+
+        // 2026-12-19 つかさ専用、ストライカー汎用、ユニバーサルの通常報酬。
+        "striker_tsukasa_downbeat",
+        "striker_tsukasa_count_in",
+        "striker_tsukasa_syncope",
+        "striker_tsukasa_refrain",
+        "striker_tsukasa_starfall",
+        "striker_tsukasa_ovation",
+        "striker_rare_riptide",
+        "striker_rare_fault_line",
+        "striker_rare_tempering",
+        "striker_rare_silk_step",
+        "striker_epic_storm_front",
+        "striker_epic_sunbreak",
+        "striker_epic_falling_peak",
+        "striker_epic_crosscurrent",
+        "striker_epic_pulse",
+        "striker_epic_wind_gate",
+        "striker_epic_iron_vow",
+        "universal_common_polish",
+        "universal_common_foxfire",
+        "universal_rare_tailwind",
+        "universal_rare_firebrand",
+        "universal_epic_moonwell",
+        "universal_epic_glass_bell",
     ];
 
     [Fact]
@@ -188,9 +213,9 @@ public sealed class ExpandedRewardCardCatalogTests
             .Select(id => catalog.Cards[id])
             .ToArray();
         // 攻撃の基本・防御の基本はユニバーサルの 1 枚ずつ（2026-12-05 にクラスごとの 8 枚をまとめた）。名前は重複しない。
-        Assert.Equal(147, approved.Length);
-        Assert.Equal(147, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
-        Assert.Equal(147, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(170, approved.Length);
+        Assert.Equal(170, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(170, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
         Assert.All(approved, card =>
         {
             Assert.NotNull(card.UpgradedEffects);
@@ -201,38 +226,29 @@ public sealed class ExpandedRewardCardCatalogTests
     }
 
     [Fact]
-    public void Reward_pool_has_four_cards_per_class_and_rarity()
+    public void Reward_counts_match_the_choices_available_to_each_character()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
         var rewardCards = catalog.Cards.Values.Where(CardPoolRules.IsReward).ToArray();
-
-        foreach (var poolClass in Enum.GetValues<CardPoolClass>().Where(pool => pool != CardPoolClass.Enemy))
+        var strikers = catalog.Characters.Values.Where(c => c.CharacterClass == CharacterClass.Striker).ToArray();
+        Assert.Equal(4, strikers.Length);
+        foreach (var rarity in new[] { CardRarity.Common, CardRarity.Rare, CardRarity.Epic })
         {
-            foreach (var rarity in new[]
-                     {
-                         CardRarity.Common,
-                         CardRarity.Rare,
-                         CardRarity.Epic,
-                     })
+            var tier = rewardCards.Where(card => card.Rarity == rarity).ToArray();
+            foreach (var character in strikers)
             {
-                Assert.Equal(4, rewardCards.Count(card =>
-                    card.PoolClass == poolClass && card.Rarity == rarity
-                    && !ExtraStrikerRewardIds.Contains(card.Id)));
+                var choices = tier.Where(card => CardPoolRules.IsClassRewardFor(card, character)).ToArray();
+                Assert.Equal(20, choices.Length);
+                Assert.Equal(2, choices.Count(card => card.EffectiveEligibleCharacterIds.Count == 1));
+                Assert.Equal(7, choices.Count(card => card.Code![2] == 'K'));
+                Assert.Equal(11, choices.Count(card => card.Code![2] == 'W'));
             }
-        }
-
-        foreach (var poolClass in new[]
-                 {
-                     CardPoolClass.Striker,
-                     CardPoolClass.Guardian,
-                     CardPoolClass.Tactician,
-                     CardPoolClass.Enhancer,
-                 })
-        {
-            // ストライカーはセラ固有 6 枚・シオン固有 6 枚・カイン固有 6 枚。
-            Assert.Equal(poolClass == CardPoolClass.Striker ? 18 : 3, rewardCards.Count(card =>
-                card.PoolClass == poolClass &&
-                card.EffectiveEligibleCharacterIds.Count == 1));
+            foreach (var character in catalog.Characters.Values)
+            {
+                Assert.Equal(10, tier.Count(card => CardPoolRules.IsUniversalRewardFor(card, character)));
+                if (character.CharacterClass != CharacterClass.Striker)
+                    Assert.Equal(4, tier.Count(card => CardPoolRules.IsClassRewardFor(card, character)));
+            }
         }
         Assert.DoesNotContain(rewardCards, card =>
             card.PoolClass == CardPoolClass.Universal &&
@@ -357,13 +373,12 @@ public sealed class ExpandedRewardCardCatalogTests
     }
 
     [Fact]
-    public void Obsolete_trials_and_wisp_content_stay_outside_normal_pools()
+    public void Unit_actions_stay_outside_normal_pools()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
 
         foreach (var id in new[]
                  {
-                     "starter_summon_3",
                      "wisp_spark",
                      "wisp_aegis",
                      "wisp_scatterflame",
@@ -373,7 +388,7 @@ public sealed class ExpandedRewardCardCatalogTests
             Assert.Empty(catalog.Cards[id].EffectivePoolKinds);
         }
 
-        Assert.Equal("ウィスプ", catalog.Cards["starter_summon_3"].Name);
+        Assert.DoesNotContain(catalog.Cards.Values, card => card.Name == "ウィスプ");
     }
 
     private static bool HasImmediateDraw(IEnumerable<CardEffect> effects) =>

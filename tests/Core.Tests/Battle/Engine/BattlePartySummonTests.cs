@@ -13,7 +13,7 @@ public class BattlePartySummonTests
     private static BattleState Summon(BattleState state, string participantId, string cardInstanceId)
     {
         BattleParticipantAccess.TryGet(state, participantId, out var participant);
-        var wisp = new BattleCardInstance(cardInstanceId, "starter_summon_3", false, null);
+        var wisp = new BattleCardInstance(cardInstanceId, "summon.wisp.r1.c3.hf", false, null);
         state = BattleParticipantAccess.Replace(state, participant with { Hand = participant.Hand.Add(wisp), Energy = 3 });
         BattleParticipantAccess.TryGet(state, participantId, out participant);
         return BattleEngine.PlayCard(

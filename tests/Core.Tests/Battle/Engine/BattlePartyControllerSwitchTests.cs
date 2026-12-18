@@ -289,7 +289,7 @@ public class BattlePartyControllerSwitchTests
     {
         var state = Start();
         var host = P(state, "player:0");
-        var wisp = new BattleCardInstance("wisp_a", "starter_summon_3", false, null);
+        var wisp = new BattleCardInstance("wisp_a", "summon.wisp.r1.c3.hf", false, null);
         state = BattleParticipantAccess.Replace(state, host with { Hand = host.Hand.Add(wisp), Energy = 3 });
         state = BattleEngine.PlayCard(
             state, "player:0", host.Hand.Length, null, null, new SequentialRng(3UL), Catalog).Item1;

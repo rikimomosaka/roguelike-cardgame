@@ -1,0 +1,64 @@
+{
+  "id": "striker_rare_tempering",
+  "code": "SXWRS04",
+  "name": "焼き締め",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ストライカー汎用拡張",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 5
+          },
+          {
+            "action": "augmentCards",
+            "scope": "self",
+            "amount": 1,
+            "pile": "hand",
+            "select": "choose",
+            "cardCount": 1,
+            "effect": {
+              "action": "block",
+              "scope": "self",
+              "amount": 4
+            }
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 7
+          },
+          {
+            "action": "augmentCards",
+            "scope": "self",
+            "amount": 1,
+            "pile": "hand",
+            "select": "choose",
+            "cardCount": 1,
+            "effect": {
+              "action": "block",
+              "scope": "self",
+              "amount": 4
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

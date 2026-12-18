@@ -1,0 +1,54 @@
+{
+  "id": "striker_epic_falling_peak",
+  "code": "SXWEA05",
+  "name": "落峰",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ストライカー汎用拡張",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 24
+          },
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 3,
+            "maxComboMin": 4
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 31
+          },
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 3,
+            "maxComboMin": 4
+          }
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
+      }
+    }
+  ]
+}

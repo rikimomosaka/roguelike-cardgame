@@ -1,0 +1,80 @@
+{
+  "id": "striker_epic_storm_front",
+  "code": "SXWEA03",
+  "name": "三連雷",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ストライカー汎用拡張",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "random",
+            "side": "enemy",
+            "amount": 4
+          },
+          {
+            "action": "attack",
+            "scope": "random",
+            "side": "enemy",
+            "amount": 4
+          },
+          {
+            "action": "attack",
+            "scope": "random",
+            "side": "enemy",
+            "amount": 4
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "side": "enemy",
+            "name": "weak",
+            "amount": 2,
+            "maxComboMin": 3
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "random",
+            "side": "enemy",
+            "amount": 5
+          },
+          {
+            "action": "attack",
+            "scope": "random",
+            "side": "enemy",
+            "amount": 5
+          },
+          {
+            "action": "attack",
+            "scope": "random",
+            "side": "enemy",
+            "amount": 5
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "side": "enemy",
+            "name": "weak",
+            "amount": 3,
+            "maxComboMin": 3
+          }
+        ]
+      }
+    }
+  ]
+}

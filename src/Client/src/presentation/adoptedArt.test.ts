@@ -37,7 +37,7 @@ describe('採用イラストと従来版', () => {
     }
   })
 
-  it('共有行動の敵を取り違えず、単独のウィスプも解決する', () => {
+  it('共有行動は実際の持ち主の絵だけを使う', () => {
     for (const [id, actor] of Object.entries(art.owners)) {
       present(cardArt(id, null, 'character', actor))
       expect(cardArt(id, null, 'original', actor)).toBeNull()
@@ -46,7 +46,6 @@ describe('採用イラストと従来版', () => {
         expect(cardArt(id, null, 'character', 'other')).toBeNull()
       }
     }
-    present(cardArt('starter_summon_3'))
   })
 
   it('全面絵と旧版を保持し、比較6件のうち現行維持の3件を上書きしない', () => {

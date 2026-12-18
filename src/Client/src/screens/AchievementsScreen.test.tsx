@@ -9,14 +9,14 @@ import { TooltipHost } from '../components/Tooltip'
 
 const emptyBestiary: BestiaryDto = {
   schemaVersion: 1,
-  discoveredCardBaseIds: ['strike', 'starter_summon_3'],
+  discoveredCardBaseIds: ['strike', 'sample_summon'],
   discoveredRelicIds: [],
   discoveredPotionIds: [],
   encounteredEnemyIds: [],
   allKnownCardBaseIds: [
     // striker_basic_attack は、基本カードをユニバーサルにまとめる前（〜2026-12-05）の ID。古い記録に残っていても 1 枚にまとめる。
     'curse_brand', 'defend', 'enemy_bite', 'guardian_basic_foothold',
-    'starter_summon_3', 'strike', 'striker_basic_attack', 'universal_basic_attack', 'zap',
+    'sample_summon', 'strike', 'striker_basic_attack', 'universal_basic_attack', 'zap',
   ],
   allKnownRelicIds: ['burning_blood'],
   allKnownPotionIds: ['fire_potion'],
@@ -37,10 +37,7 @@ const emptyBestiary: BestiaryDto = {
     imageId: 'wisp', heightTier: 3, lifetimeTurns: 3, isDiscovered: true,
     description: '', traitDescription: '',
     actions: [{ category: '毎ターンの行動', name: '行動', description: '敵単体に[N:4]アタック。', energyCost: 0, comboGaugeCost: 0 }],
-    summonCards: [{
-      id: 'starter_summon_3', name: 'ウィスプ召喚', rarity: 1, cardType: 'Unit',
-      cost: 3, description: '[K:wild]\n[U:wisp]を召喚。', upgradedDescription: null,
-    }],
+    summonCards: [],
   }],
 }
 
@@ -86,10 +83,10 @@ describe('AchievementsScreen', () => {
         cost: 1, upgradedCost: 1, upgradable: true, description: '自身を強化する。',
         upgradedDescription: null, poolClass: 'Guardian', poolKinds: ['Reward'],
       },
-      starter_summon_3: {
-        id: 'starter_summon_3', name: 'ウィスプ召喚', displayName: null,
+      sample_summon: {
+        id: 'sample_summon', name: '試験用召喚', displayName: null,
         rarity: 1, cardType: 'Unit', cost: 3, upgradedCost: 3, upgradable: true,
-        description: '[K:wild]\n[U:wisp]を召喚。', upgradedDescription: null,
+        description: '[K:wild]\n味方を召喚。', upgradedDescription: null,
         poolClass: 'Universal', poolKinds: [],
       },
       curse_brand: {
@@ -223,8 +220,8 @@ describe('AchievementsScreen', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: /^カード/ }))
     only(await screen.findByRole('group', { name: 'カードタイプで絞り込み' }), 'サモン')
-    expect(await screen.findByText('ウィスプ召喚')).toBeInTheDocument()
-    expect(screen.queryByText(/starter_summon_3/)).not.toBeInTheDocument()
+    expect(await screen.findByText('試験用召喚')).toBeInTheDocument()
+    expect(screen.queryByText(/sample_summon/)).not.toBeInTheDocument()
   })
 
   it('クラスを 1 つだけ選ぶと、クラスの行とタイプの行の間にキャラクターの行が出て、選ぶとそのキャラのプールに絞る', async () => {
@@ -270,7 +267,7 @@ describe('AchievementsScreen', () => {
     expect(screen.queryByText('ストライク')).not.toBeInTheDocument()
 
     only(poolFilters, 'プール外')
-    expect(screen.getByText('ウィスプ召喚')).toBeInTheDocument()
+    expect(screen.getByText('試験用召喚')).toBeInTheDocument()
     const typeFilters = screen.getByRole('group', { name: 'カードタイプで絞り込み' })
     only(typeFilters, 'スキル')
     expect(screen.getByText('該当するカードはありません。')).toBeInTheDocument()
@@ -359,12 +356,12 @@ describe('AchievementsScreen', () => {
     const poolFilters = screen.getByRole('group', { name: 'カードのクラスで絞り込み' })
     const cells = () => container.querySelectorAll('.achievements__card-cell').length
     only(poolFilters, 'プール外')
-    // 烙印（カース・未発見）とウィスプ召喚（イベント限定）の 2 枚。
+    // 烙印（カース・未発見）と試験用召喚（イベント限定）の 2 枚。
     expect(cells()).toBe(2)
-    expect(screen.getByText('ウィスプ召喚')).toBeInTheDocument()
+    expect(screen.getByText('試験用召喚')).toBeInTheDocument()
     // プール外のカードは、枠がユニバーサルでも「ユニバーサル」には入れない。
     only(poolFilters, 'ユニバーサル')
-    expect(screen.queryByText('ウィスプ召喚')).toBeNull()
+    expect(screen.queryByText('試験用召喚')).toBeNull()
 
     fireEvent.click(within(poolFilters).getByRole('button', { name: '全て' }))
     const typeFilters = screen.getByRole('group', { name: 'カードタイプで絞り込み' })
@@ -404,19 +401,19 @@ describe('AchievementsScreen', () => {
     await screen.findByText('ストライク')
     fireEvent.change(screen.getByRole('searchbox', { name: 'カードを検索' }), { target: { value: 'ストライク' } })
     expect(screen.getByText('ストライク')).toBeInTheDocument()
-    expect(screen.queryByText('ウィスプ召喚')).toBeNull()
+    expect(screen.queryByText('試験用召喚')).toBeNull()
     const search = (value: string) =>
       fireEvent.change(screen.getByRole('searchbox', { name: 'カードを検索' }), { target: { value } })
     // 名前の途中からでも当たる。
     search('ライク')
     expect(screen.getByText('ストライク')).toBeInTheDocument()
-    expect(screen.queryByText('ウィスプ召喚')).toBeNull()
+    expect(screen.queryByText('試験用召喚')).toBeNull()
     // カードに見えている説明文でも当たる（印はカードの上の言葉に直してから探す）。
     search('を召喚')
-    expect(screen.getByText('ウィスプ召喚')).toBeInTheDocument()
+    expect(screen.getByText('試験用召喚')).toBeInTheDocument()
     expect(screen.queryByText('ストライク')).toBeNull()
     search('ワイルド')
-    expect(screen.getByText('ウィスプ召喚')).toBeInTheDocument()
+    expect(screen.getByText('試験用召喚')).toBeInTheDocument()
     expect(screen.queryByText('ストライク')).toBeNull()
     // 印の中身（内部の名前）では当たらない。
     search('wild')

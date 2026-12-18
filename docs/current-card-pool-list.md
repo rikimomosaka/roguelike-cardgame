@@ -2,38 +2,52 @@
 
 `node tools/card-codes.mjs` が組込データから作る。**手で直さない。** 管理番号の決まりは [current-card-code-spec.md](current-card-code-spec.md)。
 
-## 枠ごとの枚数と定数
+## キャラクター別の報酬
 
-A = アタック、S = スキル、P = アーツ、U = ユニット、H = カース。「差」は定数に対する過不足（+ は多い、− は足りない）。
+同じクラスの共有を全て含み、初期デッキ専用は除く。★は別抽選のレジェンダリー（各行の所属のみ）。各目標は通常報酬のレア度ごとに適用し、ユニバーサルは★も含む。
+
+| 対象 | コモン | レア | エピック | ★ | 各目標 | 差 |
+|---|---:|---:|---:|---:|---:|---|
+| 残光剣士セラ | 20 | 20 | 20 | 2 | 20 | 一致 |
+| 調律師リラ | 4 | 4 | 4 | 1 | 20 | コモン −16、レア −16、エピック −16 |
+| 鉄衛騎士ミレイユ | 4 | 4 | 4 | 1 | 20 | コモン −16、レア −16、エピック −16 |
+| 断絶鎌魔カイン | 20 | 20 | 20 | 2 | 20 | 一致 |
+| 転相拳士シオン | 20 | 20 | 20 | 2 | 20 | 一致 |
+| 作戦参謀ユノ | 4 | 4 | 4 | 1 | 20 | コモン −16、レア −16、エピック −16 |
+| 歌言つかさ | 20 | 20 | 20 | 1 | 20 | 一致 |
+| ユニバーサル | 10 | 10 | 10 | 10 | 10 | 一致 |
+
+## 枠ごとの枚数
 
 | 所属 | 枠 | 枚数 | 定数 | 差 |
 |---|---|---|---|---|
 | `S1D` | 残光剣士セラ 初期デッキ | 5 | 5 種 | 一致 |
 | `S2D` | 転相拳士シオン 初期デッキ | 5 | 5 種 | 一致 |
 | `S3D` | 断絶鎌魔カイン 初期デッキ | 5 | 5 種 | 一致 |
-| `SXW` | ストライカー 汎用 | 22 | 18 | コモンS +3、レアA +1 |
-| `S1K` | 残光剣士セラ 共有 | 9 | 6 | コモンS +1、レアS +1、エピックS +1 |
-| `S2K` | 転相拳士シオン 共有 | 6 | 6 | 一致 |
-| `S3K` | 断絶鎌魔カイン 共有 | 6 | 6 | 一致 |
-| `S1P` | 残光剣士セラ 専用 | 6 | 6 | 一致 |
-| `S2P` | 転相拳士シオン 専用 | 6 | 6 | 一致 |
-| `S3P` | 断絶鎌魔カイン 専用 | 6 | 6 | 一致 |
-| `SXV` | ストライカー イベント限定 | 4 | – | – |
+| `SXW` | ストライカー 汎用 | 33 | – | – |
+| `S1K` | 残光剣士セラ 共有 | 9 | – | – |
+| `S2K` | 転相拳士シオン 共有 | 6 | – | – |
+| `S3K` | 断絶鎌魔カイン 共有 | 6 | – | – |
+| `S0P` | 歌言つかさ 専用 | 6 | – | – |
+| `S1P` | 残光剣士セラ 専用 | 6 | – | – |
+| `S2P` | 転相拳士シオン 専用 | 6 | – | – |
+| `S3P` | 断絶鎌魔カイン 専用 | 6 | – | – |
+| `SXV` | ストライカー 特別枠（Legend 等） | 4 | – | – |
 | `G1D` | 鉄衛騎士ミレイユ 初期デッキ | 3 | 5 種 | −2 種 |
-| `GXW` | ガーディアン 汎用 | 9 | 18 | コモンA −2、コモンS −3、レアA −2、レアP −1、エピックP −1 |
-| `G1P` | 鉄衛騎士ミレイユ 専用 | 3 | 6 | コモンA −1、レアA −1、エピックA −1 |
-| `GXV` | ガーディアン イベント限定 | 1 | – | – |
+| `GXW` | ガーディアン 汎用 | 9 | – | – |
+| `G1P` | 鉄衛騎士ミレイユ 専用 | 3 | – | – |
+| `GXV` | ガーディアン 特別枠（Legend 等） | 1 | – | – |
 | `T1D` | 作戦参謀ユノ 初期デッキ | 3 | 5 種 | −2 種 |
-| `TXW` | タクティシャン 汎用 | 9 | 18 | コモンA −4、コモンS −1、レアA −2、レアS −1、エピックS +1、エピックP −2 |
-| `T1P` | 作戦参謀ユノ 専用 | 3 | 6 | コモンA −1、レアA −1、エピックA −1 |
-| `TXV` | タクティシャン イベント限定 | 1 | – | – |
+| `TXW` | タクティシャン 汎用 | 9 | – | – |
+| `T1P` | 作戦参謀ユノ 専用 | 3 | – | – |
+| `TXV` | タクティシャン 特別枠（Legend 等） | 1 | – | – |
 | `E1D` | 調律師リラ 初期デッキ | 3 | 5 種 | −2 種 |
-| `EXW` | エンハンサー 汎用 | 9 | 18 | コモンA −4、コモンS −1、レアA −3、レアS +1、レアP −1、エピックA −1、エピックS +1、エピックP −1 |
-| `E1P` | 調律師リラ 専用 | 3 | 6 | コモンA −1、レアA −1、エピックA −1 |
-| `EXV` | エンハンサー イベント限定 | 1 | – | – |
+| `EXW` | エンハンサー 汎用 | 9 | – | – |
+| `E1P` | 調律師リラ 専用 | 3 | – | – |
+| `EXV` | エンハンサー 特別枠（Legend 等） | 1 | – | – |
 | `UXD` | ユニバーサル 基本（全クラス共通） | 2 | 2 種 | 一致 |
-| `UXW` | ユニバーサル 汎用 | 24 | 24 | エピックA −1、エピックS +1 |
-| `UXV` | ユニバーサル イベント限定 | 2 | – | – |
+| `UXW` | ユニバーサル 汎用 | 30 | – | – |
+| `UXV` | ユニバーサル 特別枠（Legend 等） | 10 | – | – |
 | `XXH` | カース | 9 | – | – |
 | `M1B` | 階層 1 のボスの固有行動 | 10 | – | – |
 | `M1F` | 階層 1 の強敵の固有行動 | 11 | – | – |
@@ -46,9 +60,6 @@ A = アタック、S = スキル、P = アーツ、U = ユニット、H = カー
 | `M3Z` | 階層 3 の雑魚・ユニットの固有行動 | 2 | – | – |
 | `MXW` | 全ての敵が共通で使う行動 | 8 | – | – |
 | `MXZ` | 雑魚・ユニットの固有行動 | 4 | – | – |
-| `E1K` | 調律師リラ 共有 | 0 | 6 | 全部足りない |
-| `G1K` | 鉄衛騎士ミレイユ 共有 | 0 | 6 | 全部足りない |
-| `T1K` | 作戦参謀ユノ 共有 | 0 | 6 | 全部足りない |
 
 ## `S1D` 残光剣士セラ 初期デッキ（5）
 
@@ -80,7 +91,7 @@ A = アタック、S = スキル、P = アーツ、U = ユニット、H = カー
 | `S3DCS01` | 死出の構え | 1 | `striker_basic_deathly_stance` |
 | `S3DCS02` | 怨嗟の帳 | 1 | `striker_basic_grudge_veil` |
 
-## `SXW` ストライカー 汎用（22）
+## `SXW` ストライカー 汎用（33）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
@@ -99,11 +110,22 @@ A = アタック、S = スキル、P = アーツ、U = ユニット、H = カー
 | `SXWRA02` | 刻み上げ | 2 | `striker_rare_rising_flurry` |
 | `SXWRA03` | 刃風 | 2 | `striker_sera_ext_blade_gale` |
 | `SXWRA04` | 収束斬 | 3 | `striker_rare_converging_slash` |
+| `SXWRA05` | 逆巻き | 1 | `striker_rare_riptide` |
+| `SXWRA06` | 崩し割り | 2 | `striker_rare_fault_line` |
 | `SXWRS01` | 気炎 | 1 | `striker_rare_sunder` |
 | `SXWRS02` | 迎え撃ち | 2 | `striker_rare_meet_head_on` |
+| `SXWRS03` | 水切り | 0 | `striker_rare_silk_step` |
+| `SXWRS04` | 焼き締め | 1 | `striker_rare_tempering` |
 | `SXWRP01` | 闘志 | 1 | `striker_rare_fighting_spirit` |
 | `SXWEA01` | 一閃終幕 | 3 | `striker_epic_flash_finale` |
+| `SXWEA02` | 双流交差 | 1 | `striker_epic_crosscurrent` |
+| `SXWEA03` | 三連雷 | 2 | `striker_epic_storm_front` |
+| `SXWEA04` | 暁光破 | 2 | `striker_epic_sunbreak` |
+| `SXWEA05` | 落峰 | 3 | `striker_epic_falling_peak` |
 | `SXWES01` | 不動の構え | 3 | `striker_epic_immovable` |
+| `SXWES02` | 陣太鼓 | 1 | `striker_epic_pulse` |
+| `SXWES03` | 風の門 | 1 | `striker_epic_wind_gate` |
+| `SXWES04` | 鉄の契り | 2 | `striker_epic_iron_vow` |
 | `SXWEP01` | 乱舞終式 | 2 | `striker_epic_dance_finale` |
 | `SXWEP02` | 残光の舞 | 3 | `striker_sera_ext_afterglow_dance` |
 
@@ -143,6 +165,17 @@ A = アタック、S = スキル、P = アーツ、U = ユニット、H = カー
 | `S3KEA01` | 葬送 | 2 | `striker_cain_ext_funeral_march` |
 | `S3KES01` | 咎人の祈り | 1 | `striker_cain_ext_sinners_prayer` |
 
+## `S0P` 歌言つかさ 専用（6）
+
+| 管理番号 | 名前 | コスト | 内部の ID |
+|---|---|---|---|
+| `S0PCA01` | 一拍目 | 1 | `striker_tsukasa_downbeat` |
+| `S0PCS01` | カウントイン | 1 | `striker_tsukasa_count_in` |
+| `S0PRA01` | 裏拍旋回 | 2 | `striker_tsukasa_syncope` |
+| `S0PRS01` | リフレイン | 1 | `striker_tsukasa_refrain` |
+| `S0PEA01` | 流星ライブ | 3 | `striker_tsukasa_starfall` |
+| `S0PES01` | 喝采の虹 | 2 | `striker_tsukasa_ovation` |
+
 ## `S1P` 残光剣士セラ 専用（6）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
@@ -176,7 +209,7 @@ A = アタック、S = スキル、P = アーツ、U = ユニット、H = カー
 | `S3PEA01` | 断罪 | 3 | `striker_cain_condemnation` |
 | `S3PES01` | 冥府送り | 1 | `striker_cain_netherworld` |
 
-## `SXV` ストライカー イベント限定（4）
+## `SXV` ストライカー 特別枠（Legend 等）（4）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
@@ -215,7 +248,7 @@ A = アタック、S = スキル、P = アーツ、U = ユニット、H = カー
 | `G1PRS01` | かばい手 | 1 | `guardian_rare_covering_hand` |
 | `G1PES01` | 不落 | 2 | `guardian_epic_unfallen` |
 
-## `GXV` ガーディアン イベント限定（1）
+## `GXV` ガーディアン 特別枠（Legend 等）（1）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
@@ -251,7 +284,7 @@ A = アタック、S = スキル、P = アーツ、U = ユニット、H = カー
 | `T1PRS01` | 夜明けの策 | 1 | `tactician_rare_dawn_scheme` |
 | `T1PES01` | 計略回収 | 3 | `tactician_epic_recover_scheme` |
 
-## `TXV` タクティシャン イベント限定（1）
+## `TXV` タクティシャン 特別枠（Legend 等）（1）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
@@ -287,7 +320,7 @@ A = アタック、S = スキル、P = アーツ、U = ユニット、H = カー
 | `E1PRS01` | 共振 | 1 | `enhancer_rare_resonation` |
 | `E1PES01` | 大共鳴 | 2 | `enhancer_epic_grand_resonance` |
 
-## `EXV` エンハンサー イベント限定（1）
+## `EXV` エンハンサー 特別枠（Legend 等）（1）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
@@ -300,7 +333,7 @@ A = アタック、S = スキル、P = アーツ、U = ユニット、H = カー
 | `UXDCA01` | 攻撃の基本 | 1 | `universal_basic_attack` |
 | `UXDCS01` | 防御の基本 | 1 | `universal_basic_defense` |
 
-## `UXW` ユニバーサル 汎用（24）
+## `UXW` ユニバーサル 汎用（30）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
@@ -312,6 +345,8 @@ A = アタック、S = スキル、P = アーツ、U = ユニット、H = カー
 | `UXWCS02` | 即応 | 0 | `universal_common_immediate_response` |
 | `UXWCS03` | 構え直し | 1 | `universal_common_rebrace` |
 | `UXWCS04` | 踏ん張り | 2 | `universal_common_hold_ground` |
+| `UXWCS05` | 眠り胞子 | 1 | `universal_common_foxfire` |
+| `UXWCS06` | 磨き上げ | 1 | `universal_common_polish` |
 | `UXWRA01` | 牽制 | 1 | `universal_rare_deterrence` |
 | `UXWRA02` | なぎ払い | 1 | `universal_rare_sweeping_cut` |
 | `UXWRA03` | 露払い | 2 | `universal_rare_sweep` |
@@ -320,6 +355,8 @@ A = アタック、S = スキル、P = アーツ、U = ユニット、H = カー
 | `UXWRS02` | 予備動作 | 1 | `universal_rare_preparatory_motion` |
 | `UXWRS03` | 備え | 1 | `universal_rare_readiness` |
 | `UXWRS04` | 鉄壁 | 3 | `universal_rare_iron_wall` |
+| `UXWRS05` | 螺旋焼印 | 1 | `universal_rare_firebrand` |
+| `UXWRS06` | 追い風 | 1 | `universal_rare_tailwind` |
 | `UXWEA01` | 突破口 | 2 | `universal_epic_breakthrough` |
 | `UXWEA02` | 旋風斬 | 2 | `universal_epic_whirlwind` |
 | `UXWEA03` | 渾身の一撃 | 3 | `universal_epic_all_in` |
@@ -328,13 +365,23 @@ A = アタック、S = スキル、P = アーツ、U = ユニット、H = カー
 | `UXWES03` | 一息 | 1 | `universal_epic_second_wind` |
 | `UXWES04` | 要塞の構え | 2 | `universal_epic_fortress_stance` |
 | `UXWES05` | 総力防御 | 3 | `universal_epic_total_defense` |
+| `UXWES06` | 月の泉 | 1 | `universal_epic_moonwell` |
+| `UXWES07` | 破音の鐘 | 2 | `universal_epic_glass_bell` |
 
-## `UXV` ユニバーサル イベント限定（2）
+## `UXV` ユニバーサル 特別枠（Legend 等）（10）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
-| `UXVCU01` | ウィスプ | 3 | `starter_summon_3` |
+| `UXVLA01` | 黒日蝕 | 3 | `universal_legend_black_sun` |
 | `UXVLS01` | 黄金の夜明け | 1 | `universal_legend_golden_dawn` |
+| `UXVLS02` | 星辰の巡り | 2 | `universal_legend_orrery` |
+| `UXVLS03` | 星を打つ炉 | 1 | `universal_legend_star_forge` |
+| `UXVLS04` | 逆さ砂時計 | 1 | `universal_legend_timekeeper` |
+| `UXVLS05` | 永久氷晶 | 2 | `universal_legend_eternal_ice` |
+| `UXVLS06` | 審判の天秤 | 2 | `universal_legend_judgement` |
+| `UXVLS07` | 不死鳥の羽化 | 2 | `universal_legend_phoenix` |
+| `UXVLS08` | 双龍の祝福 | 2 | `universal_legend_twin_dragons` |
+| `UXVLS09` | 世界樹の庇護 | 2 | `universal_legend_world_tree` |
 
 ## `XXH` カース（9）
 

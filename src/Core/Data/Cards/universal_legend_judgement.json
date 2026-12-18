@@ -1,0 +1,72 @@
+{
+  "id": "universal_legend_judgement",
+  "code": "UXVLS06",
+  "name": "審判の天秤",
+  "displayName": null,
+  "poolKinds": [
+    "Legend"
+  ],
+  "poolClass": "Universal",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ユニバーサル拡張",
+      "spec": {
+        "rarity": 4,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "side": "enemy",
+            "name": "disruption",
+            "amount": 2
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 1,
+            "name": "barrier",
+            "side": "ally"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "side": "enemy",
+            "name": "disruption",
+            "amount": 2
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "side": "ally",
+            "statusChanges": [
+              {
+                "name": "barrier",
+                "amount": 1
+              },
+              {
+                "name": "resistance",
+                "amount": 1
+              }
+            ]
+          }
+        ],
+        "keywords": [
+          "wait",
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "wait",
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

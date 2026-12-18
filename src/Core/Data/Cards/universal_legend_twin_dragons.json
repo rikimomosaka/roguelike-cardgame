@@ -1,0 +1,76 @@
+{
+  "id": "universal_legend_twin_dragons",
+  "code": "UXVLS08",
+  "name": "双龍の祝福",
+  "displayName": null,
+  "poolKinds": [
+    "Legend"
+  ],
+  "poolClass": "Universal",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ユニバーサル拡張",
+      "spec": {
+        "rarity": 4,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "statusChanges": [
+              {
+                "name": "strength",
+                "amount": 1
+              },
+              {
+                "name": "dexterity",
+                "amount": 1
+              },
+              {
+                "name": "vigor",
+                "amount": 1
+              }
+            ]
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "statusChanges": [
+              {
+                "name": "strength",
+                "amount": 1
+              },
+              {
+                "name": "dexterity",
+                "amount": 1
+              },
+              {
+                "name": "vigor",
+                "amount": 1
+              },
+              {
+                "name": "barrier",
+                "amount": 1
+              }
+            ]
+          }
+        ],
+        "keywords": [
+          "wait",
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "wait",
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

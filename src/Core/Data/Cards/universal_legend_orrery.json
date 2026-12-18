@@ -1,0 +1,66 @@
+{
+  "id": "universal_legend_orrery",
+  "code": "UXVLS02",
+  "name": "星辰の巡り",
+  "displayName": null,
+  "poolKinds": [
+    "Legend"
+  ],
+  "poolClass": "Universal",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ユニバーサル拡張",
+      "spec": {
+        "rarity": 4,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 3
+          },
+          {
+            "action": "modifyCardCost",
+            "scope": "self",
+            "amount": -1,
+            "pile": "hand",
+            "select": "choose",
+            "cardCount": 2,
+            "costDuration": "untilPlayed"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 4
+          },
+          {
+            "action": "modifyCardCost",
+            "scope": "self",
+            "amount": -1,
+            "pile": "hand",
+            "select": "choose",
+            "cardCount": 2,
+            "costDuration": "untilPlayed"
+          }
+        ],
+        "keywords": [
+          "wait",
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "wait",
+          "exhaust"
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
+      }
+    }
+  ]
+}

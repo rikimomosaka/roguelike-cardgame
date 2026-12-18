@@ -1,0 +1,66 @@
+{
+  "id": "universal_legend_world_tree",
+  "code": "UXVLS09",
+  "name": "世界樹の庇護",
+  "displayName": null,
+  "poolKinds": [
+    "Legend"
+  ],
+  "poolClass": "Universal",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ユニバーサル拡張",
+      "spec": {
+        "rarity": 4,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "all",
+            "side": "ally",
+            "statusChanges": [
+              {
+                "name": "barrier",
+                "amount": 1
+              },
+              {
+                "name": "fortify",
+                "amount": 5
+              }
+            ]
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "all",
+            "side": "ally",
+            "statusChanges": [
+              {
+                "name": "barrier",
+                "amount": 1
+              },
+              {
+                "name": "fortify",
+                "amount": 8
+              }
+            ]
+          }
+        ],
+        "keywords": [
+          "wait",
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "wait",
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

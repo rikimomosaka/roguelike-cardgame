@@ -145,7 +145,7 @@ public static partial class BattleEngine
             throw new InvalidOperationException(
                 $"insufficient combo gauge: have {state.ComboGauge}, need {comboGaugeCost}");
 
-        // Why: 強化により獲得するキーワード (例: starter_summon_3+ で superwild) を反映するため、
+        // Why: 強化により獲得するキーワード (例: striker_basic_quickdraw+ で superwild) を反映するため、
         // 単一 Keywords ではなく EffectiveKeywords(IsUpgraded) を参照する。
         var keywords = def.EffectiveKeywords(card.IsUpgraded);
         bool hasWild = keywords?.Contains("wild") == true;
