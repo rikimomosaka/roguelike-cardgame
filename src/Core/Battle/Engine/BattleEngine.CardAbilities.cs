@@ -299,11 +299,23 @@ public static partial class BattleEngine
         string causeDefinitionId,
         ref int order,
         IRng rng,
-        DataCatalog catalog)
+        DataCatalog catalog,
+        PendingEffectExecution? resumedAfterimage = null)
     {
         // カード 1 枚の対象は、始める時に 1 回だけ決める（アタックも弱体も同じ 1 体。選択待ちの後の続きでは決め直さない）。
         var s = startIndex == 0 ? CardTargetRules.BeginAllyCard(state) : state;
         var events = new List<BattleEvent>();
+        bool afterimage = kind == EffectExecutionKind.Afterimage;
+        PlayerAttackingResolver.AttackPoolCounts before = default;
+        if (afterimage)
+        {
+            before = resumedAfterimage is null
+                ? PlayerAttackingResolver.AttackPoolCounts.From(caster)
+                : new(resumedAfterimage.BeforeSingleAttackCount, resumedAfterimage.BeforeRandomAttackCount,
+                    resumedAfterimage.BeforeAllAttackCount);
+            if (startIndex == 0 && snapshot.CardType == CardType.Attack)
+                s = PhaseRules.MarkExitOnUse(s, caster.InstanceId, snapshot.CardType);
+        }
         catalog.TryGetCard(snapshot.CardDefinitionId, out var snapshotDefinition);
         var snapshotPoolClass = snapshot.EffectivePoolClass(snapshotDefinition);
         string? excludedHandCardInstanceId = kind == EffectExecutionKind.Reprise
@@ -328,6 +340,14 @@ public static partial class BattleEngine
                 continue;
             if (!EffectConditionEvaluator.IsMet(s, caster, effect, playingCardInstanceId))
                 continue;
+
+            // 残光の「アタック → 自身の位相変更」は変更前に当てる。先に位相を得るカードはそのまま。
+            if (afterimage && effect is { Scope: EffectScope.Self, Action: "setPhase" or "invertPhase" })
+            {
+                s = ResolveAfterimageHits(s, caster, before, rng, catalog, ref order, events);
+                caster = FindParticipantCaster(s, caster.InstanceId) ?? caster;
+                before = PlayerAttackingResolver.AttackPoolCounts.From(caster);
+            }
 
             if (EffectApplier.NeedsPlayerChoice(
                     s, effect, catalog, excludedHandCardInstanceId))
@@ -380,7 +400,12 @@ public static partial class BattleEngine
                         kind,
                         snapshot,
                         caster.InstanceId,
-                        causeDefinitionId),
+                        causeDefinitionId)
+                    {
+                        BeforeSingleAttackCount = before.Single,
+                        BeforeRandomAttackCount = before.Random,
+                        BeforeAllAttackCount = before.All,
+                    },
                 };
                 return (
                     s with { PendingCardPlay = pending },
@@ -414,7 +439,30 @@ public static partial class BattleEngine
             caster = FindParticipantCaster(s, caster.InstanceId) ?? caster;
         }
 
+        if (afterimage)
+        {
+            s = ResolveAfterimageHits(s, caster, before, rng, catalog, ref order, events);
+            s = PhaseRules.ResolvePendingExit(s, caster.InstanceId, ref order, events);
+        }
         return (s, events, false);
+    }
+
+    private static BattleState ResolveAfterimageHits(
+        BattleState projected, CombatActor caster, PlayerAttackingResolver.AttackPoolCounts before,
+        IRng rng, DataCatalog catalog, ref int order, List<BattleEvent> events)
+    {
+        if (PlayerAttackingResolver.AttackPoolCounts.From(caster) == before)
+            return projected;
+
+        // 命中時の発動で参加者の資源が再投影されるので、選択結果などを先に書き戻す。
+        // 対象はカードの開始時に確定済み。位相変更を挟んでも、途中で倒れた敵から移さない。
+        var (resolved, hits) = PlayerAttackingResolver.ResolveAddedAttacks(
+            CommitCasterRoot(projected, caster.InstanceId), caster.InstanceId,
+            before.Single, before.Random, before.All, rng, catalog, order, targetAlreadyChosen: true);
+        foreach (var hit in hits)
+            events.Add(hit with { Order = order++ });
+        // 撃破時の誘発効果が別の敵を選んでも、このカードの残りは元の相手に固定する。
+        return ProjectCasterRoot(resolved, caster.InstanceId) with { TargetEnemyIndex = projected.TargetEnemyIndex };
     }
 
     /// <summary>
@@ -510,33 +558,33 @@ public static partial class BattleEngine
         for (int cycle = 0; cycle < afterimage; cycle++)
             sequence.AddRange(participant.LastFinisherRecord);
 
-        for (int index = 0; index < sequence.Count; index++)
+        var (resolved, paused) = ReplayAfterimageCards(
+            s, actorInstanceId, sequence.MoveToImmutable(), rng, catalog, ref order, events);
+        return (resolved, events, paused);
+    }
+
+    private static (BattleState State, bool Paused) ReplayAfterimageCards(
+        BattleState s, string actorInstanceId, ImmutableArray<PlayedCardEffectSnapshot> sequence,
+        IRng rng, DataCatalog catalog, ref int order, List<BattleEvent> events, bool continued = false)
+    {
+        for (int index = 0; index < sequence.Length; index++)
         {
             if (BattleOutcomeResolver.Evaluate(s)
                 != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
                 break;
 
             var sourceCard = sequence[index];
-            if (!BattleParticipantAccess.TryGetByActor(
-                    s, actorInstanceId, out var currentParticipant))
-                break;
-            var projected = s.Participants.IsDefaultOrEmpty
-                ? s
-                : BattleParticipantAccess.ProjectToRoot(
-                    s, currentParticipant.ParticipantId);
+            var projected = ProjectCasterRoot(s, actorInstanceId);
             var caster = FindParticipantCaster(projected, actorInstanceId);
             if (caster is null || !caster.IsAlive)
                 break;
 
-            int beforeSingle = caster.AttackSingle.AddCount;
-            int beforeRandom = caster.AttackRandom.AddCount;
-            int beforeAll = caster.AttackAll.AddCount;
             events.Add(new BattleEvent(
                 BattleEventKind.ReenactCardEffects,
                 Order: order++,
                 CasterInstanceId: actorInstanceId,
                 CardId: sourceCard.CardDefinitionId,
-                Note: $"afterimage:{index + 1}/{sequence.Count}",
+                Note: continued ? "afterimage:continued" : $"afterimage:{index + 1}/{sequence.Length}",
                 Source: CreateReenactSource(caster, sourceCard),
                 ReenactedCard: sourceCard));
 
@@ -561,9 +609,6 @@ public static partial class BattleEngine
                     RemainingCards = sequence
                         .Skip(index + 1)
                         .ToImmutableArray(),
-                    BeforeSingleAttackCount = beforeSingle,
-                    BeforeRandomAttackCount = beforeRandom,
-                    BeforeAllAttackCount = beforeAll,
                 };
                 afterEffects = afterEffects with
                 {
@@ -572,37 +617,13 @@ public static partial class BattleEngine
                         EffectExecution = continuation,
                     },
                 };
-                s = s.Participants.IsDefaultOrEmpty
-                    ? afterEffects
-                    : BattleParticipantAccess.CommitRootToParticipant(
-                        afterEffects, currentParticipant.ParticipantId);
-                return (s, events, true);
             }
-
-            s = s.Participants.IsDefaultOrEmpty
-                ? afterEffects
-                : BattleParticipantAccess.CommitRootToParticipant(
-                    afterEffects, currentParticipant.ParticipantId);
-            var (afterAttacks, attackEvents) =
-                PlayerAttackingResolver.ResolveAddedAttacks(
-                    s,
-                    actorInstanceId,
-                    beforeSingle,
-                    beforeRandom,
-                    beforeAll,
-                    rng,
-                    catalog,
-                    order);
-            s = afterAttacks;
-            foreach (var battleEvent in attackEvents)
-                events.Add(battleEvent with { Order = order++ });
-
-            if (BattleOutcomeResolver.Evaluate(s)
-                != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
-                break;
+            s = CommitCasterRoot(afterEffects, actorInstanceId);
+            if (paused)
+                return (s, true);
         }
 
-        return (s, events, false);
+        return (s, false);
     }
 
     private static (BattleState state, IReadOnlyList<BattleEvent> events)
@@ -658,139 +679,31 @@ public static partial class BattleEngine
             return (s, events);
 
         caster = FindParticipantCaster(s, caster.InstanceId) ?? caster;
-        var (afterRemainingEffects, remainingEffectEvents, paused) =
-            ApplyEffectSnapshotFrom(
-                s,
-                caster,
-                continuation.SourceCard,
-                pending.EffectIndex + 1,
-                continuation.SourceCard.CardInstanceId,
-                ImmutableArray<string>.Empty,
-                EffectExecutionKind.Afterimage,
-                continuation.CauseDefinitionId,
-                ref order,
-                rng,
-                catalog);
-        s = afterRemainingEffects;
-        events.AddRange(remainingEffectEvents);
+        var (afterEffects, effectEvents, paused) = ApplyEffectSnapshotFrom(
+            s, caster, continuation.SourceCard, pending.EffectIndex + 1,
+            continuation.SourceCard.CardInstanceId, ImmutableArray<string>.Empty,
+            EffectExecutionKind.Afterimage, continuation.CauseDefinitionId,
+            ref order, rng, catalog, resumedAfterimage: continuation);
+        events.AddRange(effectEvents);
         if (paused)
         {
-            var nextPending = s.PendingCardPlay!;
-            s = s with
+            var nextPending = afterEffects.PendingCardPlay!;
+            return (afterEffects with
             {
                 PendingCardPlay = nextPending with
                 {
                     EffectExecution = nextPending.EffectExecution! with
                     {
                         RemainingCards = continuation.RemainingCards,
-                        BeforeSingleAttackCount = continuation.BeforeSingleAttackCount,
-                        BeforeRandomAttackCount = continuation.BeforeRandomAttackCount,
-                        BeforeAllAttackCount = continuation.BeforeAllAttackCount,
                     },
                 },
-            };
-            return (s, events);
+            }, events);
         }
 
-        // 攻撃の解決ではレリック等の発動で参加者の資源を root へ投影し直すので、先に root の変更（選択の結果など）を書き戻す。
-        // 通常の残光（ResolveAfterimageAtActorEnd）と同じ手順。これが無いと、捨てた札・選択待ちが元に戻っていた（2026-12-01）。
-        s = CommitCasterRoot(s, caster.InstanceId);
-        var (afterCurrentAttacks, currentAttackEvents) =
-            PlayerAttackingResolver.ResolveAddedAttacks(
-                s,
-                caster.InstanceId,
-                continuation.BeforeSingleAttackCount,
-                continuation.BeforeRandomAttackCount,
-                continuation.BeforeAllAttackCount,
-                rng,
-                catalog,
-                order);
-        s = afterCurrentAttacks;
-        foreach (var battleEvent in currentAttackEvents)
-            events.Add(battleEvent with { Order = order++ });
-
-        if (BattleOutcomeResolver.Evaluate(s)
-            != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
-            return (s, events);
-
-        for (int index = 0; index < continuation.RemainingCards.Length; index++)
-        {
-            if (BattleOutcomeResolver.Evaluate(s)
-                != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
-                break;
-
-            caster = FindParticipantCaster(s, caster.InstanceId) ?? caster;
-            if (!caster.IsAlive)
-                break;
-            var sourceCard = continuation.RemainingCards[index];
-            int beforeSingle = caster.AttackSingle.AddCount;
-            int beforeRandom = caster.AttackRandom.AddCount;
-            int beforeAll = caster.AttackAll.AddCount;
-            events.Add(new BattleEvent(
-                BattleEventKind.ReenactCardEffects,
-                Order: order++,
-                CasterInstanceId: caster.InstanceId,
-                CardId: sourceCard.CardDefinitionId,
-                Note: "afterimage:continued",
-                Source: CreateReenactSource(caster, sourceCard),
-                ReenactedCard: sourceCard));
-            s = ProjectCasterRoot(s, caster.InstanceId);
-            var (afterEffects, effectEvents, nextPaused) = ApplyEffectSnapshotFrom(
-                s,
-                caster,
-                sourceCard,
-                0,
-                sourceCard.CardInstanceId,
-                ImmutableArray<string>.Empty,
-                EffectExecutionKind.Afterimage,
-                continuation.CauseDefinitionId,
-                ref order,
-                rng,
-                catalog);
-            s = afterEffects;
-            events.AddRange(effectEvents);
-            if (nextPaused)
-            {
-                var nextPending = s.PendingCardPlay!;
-                s = s with
-                {
-                    PendingCardPlay = nextPending with
-                    {
-                        EffectExecution = nextPending.EffectExecution! with
-                        {
-                            RemainingCards = continuation.RemainingCards
-                                .Skip(index + 1)
-                                .ToImmutableArray(),
-                            BeforeSingleAttackCount = beforeSingle,
-                            BeforeRandomAttackCount = beforeRandom,
-                            BeforeAllAttackCount = beforeAll,
-                        },
-                    },
-                };
-                return (s, events);
-            }
-
-            s = CommitCasterRoot(s, caster.InstanceId);
-            var (afterAttacks, attackEvents) =
-                PlayerAttackingResolver.ResolveAddedAttacks(
-                    s,
-                    caster.InstanceId,
-                    beforeSingle,
-                    beforeRandom,
-                    beforeAll,
-                    rng,
-                    catalog,
-                    order);
-            s = afterAttacks;
-            foreach (var battleEvent in attackEvents)
-                events.Add(battleEvent with { Order = order++ });
-
-            if (BattleOutcomeResolver.Evaluate(s)
-                != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
-                break;
-        }
-
-        return (s, events);
+        var (resolved, _) = ReplayAfterimageCards(
+            CommitCasterRoot(afterEffects, caster.InstanceId), caster.InstanceId,
+            continuation.RemainingCards, rng, catalog, ref order, events, continued: true);
+        return (ProjectCasterRoot(resolved, caster.InstanceId), events);
     }
 
     private static (BattleState state, IReadOnlyList<BattleEvent> events)

@@ -61,12 +61,51 @@ public static class AfterimageIntentProjector
         int randomHits = 0;
         int allHits = 0;
         bool pileCountsAreUnknown = false;
+        var attacks = ImmutableArray.CreateBuilder<CardEffect>();
+
+        // 実際の残光と同じく、自身の位相を変える直前とカードの最後に、それまでの攻撃を確定する。
+        void ProjectHits(CombatActor attacker)
+        {
+            if (attacks.Count == 0) return;
+            int strength = attacker.GetStatus(BattleStatusIds.Strength);
+            int weak = attacker.GetStatus(BattleStatusIds.Weak);
+            int vigor = attacker.GetStatus(BattleStatusIds.Vigor);
+            int omnistrike = attacker.GetStatus(BattleStatusIds.Omnistrike);
+            int disruption = attacker.GetStatus(BattleStatusIds.Disruption);
+            foreach (var attack in attacks)
+            {
+                int adjusted = AttackDamageMath.AdjustForAttacker(
+                    attack.Amount, strength, weak, vigor,
+                    attacker.Phase);
+                switch (AttackScopeRules.Resolve(
+                    attack.Scope, omnistrike, disruption))
+                {
+                    case EffectScope.Single:
+                        single = unchecked(single + adjusted);
+                        singleHits++;
+                        break;
+                    case EffectScope.Random:
+                        random = unchecked(random + adjusted);
+                        randomHits++;
+                        break;
+                    case EffectScope.All:
+                        all = unchecked(all + adjusted);
+                        allHits++;
+                        break;
+                }
+            }
+            attacks.Clear();
+        }
 
         for (int cycle = 0; cycle < stacks; cycle++)
         {
             foreach (var snapshot in participant.LastFinisherRecord)
             {
-                var attacks = ImmutableArray.CreateBuilder<CardEffect>();
+                if (snapshot.CardType == CardType.Attack)
+                {
+                    projected = PhaseRules.MarkExitOnUse(projected, actor.InstanceId, snapshot.CardType);
+                    virtualActor = FindActor(projected, actor.InstanceId) ?? virtualActor;
+                }
                 foreach (var effect in snapshot.Effects)
                 {
                     if (!string.IsNullOrEmpty(effect.Trigger)
@@ -107,6 +146,9 @@ public static class AfterimageIntentProjector
                         continue;
                     }
 
+                    if (effect is { Scope: EffectScope.Self, Action: "setPhase" or "invertPhase" })
+                        ProjectHits(virtualActor);
+
                     if (!TryApplyDeterministicSelfEffect(
                             projected,
                             virtualActor,
@@ -120,10 +162,7 @@ public static class AfterimageIntentProjector
                     }
                     projected = ReplaceActor(
                         projected, virtualActor.InstanceId, virtualActor);
-                    // Runtime still walks the remainder of this snapshot, but
-                    // ResolveAddedAttacks rejects a dead caster and the outer
-                    // replay stops before the next saved card. No queued attack
-                    // from this snapshot can therefore contribute to intent.
+                    // A dead caster cannot resolve the hits that are still queued.
                     if (!virtualActor.IsAlive)
                     {
                         attacks.Clear();
@@ -134,32 +173,11 @@ public static class AfterimageIntentProjector
                 if (!virtualActor.IsAlive)
                     break;
 
-                int strength = virtualActor.GetStatus(BattleStatusIds.Strength);
-                int weak = virtualActor.GetStatus(BattleStatusIds.Weak);
-                int vigor = virtualActor.GetStatus(BattleStatusIds.Vigor);
-                int omnistrike = virtualActor.GetStatus(BattleStatusIds.Omnistrike);
-                int disruption = virtualActor.GetStatus(BattleStatusIds.Disruption);
-                foreach (var attack in attacks)
+                ProjectHits(virtualActor);
+                if (virtualActor.PhaseExitPending)
                 {
-                    int adjusted = AttackDamageMath.AdjustForAttacker(
-                        attack.Amount, strength, weak, vigor,
-                        virtualActor.Phase);
-                    switch (AttackScopeRules.Resolve(
-                        attack.Scope, omnistrike, disruption))
-                    {
-                        case EffectScope.Single:
-                            single = unchecked(single + adjusted);
-                            singleHits++;
-                            break;
-                        case EffectScope.Random:
-                            random = unchecked(random + adjusted);
-                            randomHits++;
-                            break;
-                        case EffectScope.All:
-                            all = unchecked(all + adjusted);
-                            allHits++;
-                            break;
-                    }
+                    virtualActor = virtualActor with { Phase = ActorPhase.None, PhaseExitPending = false };
+                    projected = ReplaceActor(projected, virtualActor.InstanceId, virtualActor);
                 }
             }
 
@@ -224,6 +242,16 @@ public static class AfterimageIntentProjector
         if (targetRelation == ActorTargetRelation.None
             && effect.Action != "selfDamage")
         {
+            return true;
+        }
+
+        if (effect.Action is "setPhase" or "invertPhase")
+        {
+            projectedActor = actor with
+            {
+                Phase = effect.Action == "invertPhase" ? PhaseRules.Invert(actor.Phase) : PhaseRules.Parse(effect.Name!),
+                PhaseExitPending = false,
+            };
             return true;
         }
 

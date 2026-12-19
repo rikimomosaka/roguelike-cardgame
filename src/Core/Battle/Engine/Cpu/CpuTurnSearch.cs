@@ -66,7 +66,7 @@ internal sealed record CpuTurnPlan(
 /// CPU のターン内探索（2026-12-13〜。docs/current-cpu-card-play-policy.md）。
 /// 状態は不変なので「複製」は参照を持つだけで済み、エンジンの本物の処理（カードの使用・戦技・選択・ターンの解決）を
 /// 探索用の乱数で進めて結果を比べる。味方（主人公・召喚）も敵も同じ探索を使い、違うのは
-/// 「カードを使う入口」と「どちらの目線で点を付けるか」だけ。
+/// 「カードを使う入口」と「どちらの目線で点を付けるか」。消耗品は味方だけが使う。
 ///
 /// 知らない物は使わない:
 /// - 本番の乱数を受け取らない（引数に無い）。探索用の乱数の種は、見えている物だけから作る。
@@ -86,6 +86,7 @@ internal sealed class CpuTurnSearch
     private readonly string _actorId;
     private readonly IReadOnlyDictionary<string, int> _priorities;
     private readonly bool _cardsAllowed;
+    private readonly ImmutableArray<CombatActor> _alliesAtRoot;
     /// <summary>木を広げるのに使えるノードの数（全体の上限から、仕上げの分を引いた数）。</summary>
     private readonly int _nodeCap;
 
@@ -127,6 +128,7 @@ internal sealed class CpuTurnSearch
         _actorId = actorId;
         _priorities = priorities;
         _cardsAllowed = cardsAllowed;
+        _alliesAtRoot = root.Allies;
         _totalCap = Math.Max(0, Math.Min(limits.MaxNodesPerPlan, nodeBudget));
         // 仕上げに使う分を、最初から取っておく（上限に当たらずに読み切れた探索では、どちらも使わない）:
         //   攻撃対象の入れ替え（1 通り = 1 ノード）。生きている相手が 2 体以上いる時だけ。
@@ -265,6 +267,10 @@ internal sealed class CpuTurnSearch
 
         /// <summary>ここで終えた時の点。</summary>
         public double StopValue;
+
+        /// <summary>消耗品を使った手順の比較用。計画開始時に生きていた味方の分だけ数える。</summary>
+        public (int Down, long HpLost) AllyLoss;
+        public int ItemsSpent;
 
         /// <summary>候補を残す時の並べ替え用（ここで終えた点 + まだ使える手札の見込みと、貪欲法で使い切った点の大きい方）。</summary>
         public double RankValue;
@@ -445,6 +451,9 @@ internal sealed class CpuTurnSearch
             MaterializeBestDive(root, rootPending);
             PolishTargets(root, rootPending);
         }
+        // 勝利点で温存条件が覆らないように、1 手目ごとの最善を決める前に絞る。
+        if (!_isEnemy && _context.RootItemCount > 0)
+            FilterConsumablePlans(root, rootPending);
         var bestByRoot = new Dictionary<int, Node>();
         foreach (var node in _all)
         {
@@ -538,6 +547,49 @@ internal sealed class CpuTurnSearch
             truncated,
             _polishTried,
             reassigned);
+    }
+
+    // 使う数が少ない手順よりも、戦闘不能か、同じ戦闘不能数での HP 減少を抑えられる時だけ使う。
+    // 手札・戦技だけで防ぐ手順や、もう 1 個使わなくても防げる手順も比較に含む。
+    private void FilterConsumablePlans(Node root, bool rootPending)
+    {
+        var best = new (int Down, long HpLost)[_context.RootItemCount + 1];
+        Array.Fill(best, (int.MaxValue, long.MaxValue));
+        if (!rootPending) best[0] = root.AllyLoss;
+        foreach (var node in _all)
+        {
+            if (node.AllyLoss.CompareTo(best[node.ItemsSpent]) < 0)
+                best[node.ItemsSpent] = node.AllyLoss;
+        }
+        for (int i = 1; i < best.Length; i++)
+        {
+            if (best[i - 1].CompareTo(best[i]) < 0)
+                best[i] = best[i - 1];
+        }
+        _all.RemoveAll(node => node.ItemsSpent > 0
+            && node.AllyLoss.CompareTo(best[node.ItemsSpent - 1]) >= 0);
+    }
+
+    private (int Down, long HpLost) AllyLoss(BattleState previewed)
+    {
+        if (_isEnemy || _context.RootItemCount == 0) return default;
+        int down = 0;
+        long lost = 0;
+        foreach (var ally in _alliesAtRoot)
+        {
+            if (!ally.IsAlive) continue;
+            int hp = 0;
+            foreach (var after in previewed.Allies)
+            {
+                if (after.InstanceId != ally.InstanceId) continue;
+                hp = Math.Max(0, after.CurrentHp);
+                break;
+            }
+            if (hp == 0) down++;
+            // 古傷を治した分で別の味方の被ダメージを相殺しない。
+            lost += Math.Max(0, ally.CurrentHp - hp);
+        }
+        return (down, lost);
     }
 
     /// <summary>味方の子を 1 つ作る時に数えるノードの最大（点を付ける先読み 1 + 貪欲法の続きの先読み 最大 2）。</summary>
@@ -875,6 +927,7 @@ internal sealed class CpuTurnSearch
             UsedRandom = parent.UsedRandom || usedRandom,
             Bonus = bonus,
             Step = step,
+            ItemsSpent = parent.ItemsSpent + (action.Kind == CpuPlannedStepKind.Backpack ? 1 : 0),
             FromPolish = _polishing,
             AttackTargetChosen = AttackTargetChosenAfter(parent, action),
         };
@@ -885,6 +938,7 @@ internal sealed class CpuTurnSearch
         {
             // その場で勝敗が付いた（自傷などで）。先読みは要らない。
             child.Terminal = true;
+            child.AllyLoss = AllyLoss(state);
             child.StopValue = CpuStateEvaluator.Evaluate(state, _context) + child.Bonus;
             child.RankValue = child.StopValue;
         }
@@ -1438,6 +1492,7 @@ internal sealed class CpuTurnSearch
     {
         double value = Preview(node.State, sample, strata: 1, out bool previewUsedRandom, out var previewed);
         node.PreviewedOpponents = _isEnemy ? previewed.Allies : previewed.Enemies;
+        node.AllyLoss = AllyLoss(previewed);
         var participant = _context.FindParticipant(node.State);
         value += CpuStateEvaluator.UnknownDrawValue(node.Unknown.Count, participant?.Energy ?? 0, _context);
         value += node.Bonus;
@@ -1904,7 +1959,9 @@ internal sealed class CpuTurnSearch
         }
 
         if (!_cardsAllowed) return result;
-        if (fromTarget == 0) AddBackpackActions(projected, actor, actorIndex, result);
+        // ここで終えて無傷なら、消耗品を足す必要はない。
+        if (fromTarget == 0 && node.AllyLoss != default)
+            AddBackpackActions(projected, actor, actorIndex, result);
         foreach (var candidate in PlayableCards(node, projected, actor))
         {
             var effects = EffectsOf(candidate.Definition, candidate.Card.IsUpgraded);

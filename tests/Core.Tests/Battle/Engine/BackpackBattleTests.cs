@@ -16,6 +16,12 @@ public class BackpackBattleTests
     private static BattleState WithBag(BattleState s, BackpackState bag) =>
         BattleParticipantAccess.Replace(s, BattleParticipantAccess.GetPrimary(s) with { Backpack = bag });
 
+    private static BattleState Manual(BattleState s) =>
+        BattleParticipantAccess.Replace(s, BattleParticipantAccess.GetPrimary(s) with
+        {
+            ControllerKind = BattleParticipantControllerKind.Human,
+        });
+
     [Fact]
     public void StoredCardPaysOnceAndExhaustsAfterChoosing()
     {
@@ -180,6 +186,99 @@ public class BackpackBattleTests
         Assert.Throws<InvalidOperationException>(() => BattleEngine.SetParticipantReady(outside, Hero, true, rng, catalog));
         var (restored, _) = BattleEngine.PrepareHandOverToCpu(outside, Hero, rng, catalog);
         Assert.NotNull(restored.Backpack.Get(1).Position);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(12)]
+    public void AutoSavesAWinningStoredAttackWhenTheHandCanPreventAllDamage(int damage)
+    {
+        var catalog = Catalog([Card("win", 1, CardType.Attack, Hit(40)), Card("guard", 1, CardType.Skill, Block(12))],
+            [Card("incoming", 1, CardType.Attack, Hit(damage))]);
+        var state = Manual(WithBag(NewBattle(catalog, ["guard"], enemies: [new(40, "incoming")]), Packed("win")));
+
+        // 同じ盤面で収納カードを使えば、今ターン中に勝てる。
+        var taken = BattleEngine.AddBackpackCardToHand(state, Hero, 1, QuietRng(), catalog);
+        var (played, _) = BattleEngine.PlayCard(taken, Hero, 1, 0, null, QuietRng(), catalog);
+        var (won, _) = BattleEngine.SetParticipantReady(played, Hero, true, QuietRng(), catalog);
+        Assert.Equal(RoguelikeCardGame.Core.Battle.State.BattleOutcome.Victory, won.Outcome);
+
+        var result = BattleEngine.AutoPlayTurn(state, Hero, QuietRng(), catalog);
+
+        Assert.Equal(state.Backpack, result.State.Backpack);
+        Assert.DoesNotContain(result.CpuActionsBeforeResolution, action => action.BackpackItemId != null);
+        Assert.Equal(70, result.State.Allies[0].CurrentHp);
+        Assert.Equal(40, result.State.Enemies[0].CurrentHp);
+    }
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(70, true)]
+    public void AutoUsesEnergyForALethalAttackOnlyWhenItPreventsDamage(int damage, bool spend)
+    {
+        var catalog = GameCatalog(Card("incoming", 1, CardType.Attack, Hit(damage)),
+            Card("finishing_hit", 1, CardType.Attack, Hit(10)));
+        var state = Manual(WithBag(NewBattle(catalog, ["finishing_hit"], energy: 0, enemies: [new(10, "incoming")]),
+            BackpackState.FromItems(["spark_candy"], catalog)));
+
+        var result = BattleEngine.AutoPlayTurn(state, Hero, QuietRng(), catalog);
+
+        Assert.Equal(spend, result.State.Backpack.Items.IsEmpty);
+        Assert.Equal(spend, result.State.Outcome == RoguelikeCardGame.Core.Battle.State.BattleOutcome.Victory);
+        Assert.Equal(70, result.State.Allies[0].CurrentHp);
+    }
+
+    [Theory]
+    [InlineData(0, 50)]
+    [InlineData(14, 51)]
+    public void AutoHealsOnlyToOffsetIncomingDamage(int damage, int expectedHp)
+    {
+        var catalog = GameCatalog(Card("incoming", 1, CardType.Attack, Hit(damage)));
+        var state = Manual(WithBag(NewBattle(catalog, [], heroHp: 50, enemies: [new(100, "incoming")]),
+            BackpackState.FromItems(["health_potion"], catalog)));
+
+        var result = BattleEngine.AutoPlayTurn(state, Hero, QuietRng(), catalog);
+
+        Assert.Equal(expectedHp, result.State.Allies[0].CurrentHp);
+        Assert.Equal(damage > 0, result.State.Backpack.Items.IsEmpty);
+    }
+
+    [Fact]
+    public void CpuSavesAnAttackThatCannotReduceTheDamage()
+    {
+        var catalog = Catalog([Card("hit", 1, CardType.Attack, Hit(80))],
+            [Card("incoming", 1, CardType.Attack, Hit(14))]);
+        var state = WithBag(NewBattle(catalog, [], enemies: [new(100, "incoming")]), Packed("hit"));
+
+        var result = Plan(state, catalog);
+
+        Assert.Empty(result.Actions);
+        Assert.Equal(state.Backpack, result.State.Backpack);
+    }
+
+    [Fact]
+    public void CpuMemberProtectsTheFrontHeroWithoutAlsoHealingOldDamage()
+    {
+        var catalog = GameCatalog(Card("incoming", 1, CardType.Attack, Hit(12)));
+        var state = Manual(NewBattle(catalog, [], enemies: [new(100, "incoming")]));
+        var other = BattleFixtures.Hero(30, 70, slotIndex: 1) with { InstanceId = "hero2" };
+        var guest = BattleParticipantAccess.GetPrimary(state) with
+        {
+            ParticipantId = "player:1", ActorInstanceId = other.InstanceId, OwnerPlayerSlot = 1,
+            ControllerKind = BattleParticipantControllerKind.Cpu,
+            Backpack = BackpackState.FromItems(["block_potion", "health_potion"], catalog),
+        };
+        state = BattleParticipantAccess.Add(state with { Allies = state.Allies.Add(other) }, guest);
+
+        var result = Plan(state, catalog);
+
+        var action = Assert.Single(result.Actions);
+        Assert.Equal(guest.ParticipantId, action.ParticipantId);
+        Assert.Equal(1, action.BackpackItemId);
+        Assert.Equal(0, action.TargetAllyIndex);
+        Assert.Equal(12, result.State.Allies[0].EffectiveBlock());
+        Assert.Equal(30, result.State.Allies[1].CurrentHp);
+        Assert.Equal("health_potion", Assert.Single(result.State.Participants[1].Backpack.Items).DefinitionId);
     }
 
     [Theory]

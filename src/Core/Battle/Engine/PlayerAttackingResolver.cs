@@ -159,7 +159,8 @@ internal static class PlayerAttackingResolver
         DataCatalog catalog,
         int orderStart,
         int hitIndexStart = 0,
-        bool deferEnemyDeathTriggers = false)
+        bool deferEnemyDeathTriggers = false,
+        bool targetAlreadyChosen = false)
     {
         var actor = FindAlly(state, actorInstanceId)
             ?? throw new System.InvalidOperationException(
@@ -212,7 +213,7 @@ internal static class PlayerAttackingResolver
         // its committed target, with the same one-time chain-start fallback.
         var aliveAtChainStart = SnapshotEnemyAliveIds(s);
         string? fallbackTargetId = GetSelectedEnemyId(
-            s, actorInstanceId, retargetIfUnavailable: true);
+            s, actorInstanceId, retargetIfUnavailable: !targetAlreadyChosen);
         foreach (var hit in singleHits)
         {
             if (ResolutionShouldStop(s)) break;
@@ -1048,7 +1049,7 @@ internal static class PlayerAttackingResolver
         return state;
     }
 
-    private readonly record struct AttackPoolCounts(int Single, int Random, int All)
+    internal readonly record struct AttackPoolCounts(int Single, int Random, int All)
     {
         public static AttackPoolCounts From(CombatActor? actor) => actor is null
             ? default

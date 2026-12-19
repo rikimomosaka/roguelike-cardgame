@@ -3,6 +3,7 @@ using System.Linq;
 using RoguelikeCardGame.Core.Battle.Definitions;
 using RoguelikeCardGame.Core.Battle.Engine;
 using RoguelikeCardGame.Core.Battle.Events;
+using RoguelikeCardGame.Core.Battle.Projection;
 using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Battle.Statuses;
 using RoguelikeCardGame.Core.Cards;
@@ -14,6 +15,104 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 
 public sealed class PlayerAttackingAfterimageHookTests
 {
+    [Theory]
+    [InlineData(true, 1, new[] { 15 }, ActorPhase.Calm)]
+    [InlineData(false, 1, new[] { 15 }, ActorPhase.Motion)]
+    [InlineData(false, 2, new[] { 15, 15 }, ActorPhase.Calm)]
+    [InlineData(false, 3, new[] { 15, 15, 5 }, ActorPhase.None)]
+    public void Afterimage_resolves_each_attack_before_changing_or_releasing_phase(
+        bool single, int count, int[] expectedDamage, ActorPhase expectedPhase)
+    {
+        var hero = BattleFixtures.WithStatus(
+            BattleFixtures.Hero(), BattleStatusIds.Afterimage, 1) with { Phase = ActorPhase.Motion };
+        var attack = AttackSnapshot(hero.InstanceId, 10);
+        var change = attack with
+        {
+            CardDefinitionId = "turning-attack",
+            CardInstanceId = "turning-attack-1",
+            Effects = attack.Effects.Add(new CardEffect("invertPhase", EffectScope.Self, null, 0)),
+            PlaySequence = single ? 1 : 2,
+        };
+        // 連続時は同じ保存列を各段まで実行し、中間の位相も実際の状態で確かめる。
+        var state = BattleFixtures.MinimalState(
+            allies: [hero], enemies: [BattleFixtures.Goblin(hp: 100)],
+            phase: BattlePhase.PlayerAttacking) with
+        {
+            LastFinisherRecord = single ? [change] : new[]
+            {
+                attack, change, attack with { CardInstanceId = "saved-attack-2", PlaySequence = 3 },
+            }.Take(count).ToImmutableArray(),
+        };
+
+        var (next, events) = PlayerAttackingResolver.Resolve(state, Rng(), BattleFixtures.MinimalCatalog());
+
+        Assert.Equal(expectedPhase, next.Allies[0].Phase);
+        Assert.Equal(expectedDamage, events.Where(e => e.Kind == BattleEventKind.DealDamage)
+            .Select(e => e.Amount.GetValueOrDefault()));
+        Assert.Equal(100 - expectedDamage.Sum(), next.Enemies[0].CurrentHp);
+        Assert.False(next.Allies[0].PhaseExitPending);
+        Assert.Equal(expectedDamage.Sum(), AfterimageIntentProjector.Project(state, hero)?.AttackSingle);
+    }
+
+    [Fact]
+    public void Afterimage_keeps_the_same_target_across_a_phase_change()
+    {
+        var hero = BattleFixtures.WithStatus(BattleFixtures.Hero(), BattleStatusIds.Afterimage, 1)
+            with { Phase = ActorPhase.Calm };
+        var attack = AttackSnapshot(hero.InstanceId, 10);
+        var state = BattleFixtures.MinimalState(
+            allies: [hero], enemies: [BattleFixtures.Goblin(0, 15), BattleFixtures.Goblin(1, 50)],
+            phase: BattlePhase.PlayerAttacking) with
+        {
+            LastFinisherRecord = [attack with
+            {
+                Effects = [
+                    new CardEffect("setPhase", EffectScope.Self, null, 0, Name: "motion"),
+                    attack.Effects[0],
+                    new CardEffect("invertPhase", EffectScope.Self, null, 0),
+                    attack.Effects[0],
+                ],
+            }],
+        };
+
+        var (next, _) = PlayerAttackingResolver.Resolve(state, Rng(), BattleFixtures.MinimalCatalog());
+
+        Assert.Equal(0, next.Enemies[0].CurrentHp);
+        Assert.Equal(50, next.Enemies[1].CurrentHp);
+        Assert.Equal(ActorPhase.Calm, next.Allies[0].Phase);
+        Assert.Equal(20, AfterimageIntentProjector.Project(state, hero)?.AttackSingle);
+    }
+
+    [Fact]
+    public void Afterimage_choice_resumes_without_repeating_hits_or_losing_the_phase_exit()
+    {
+        var hero = BattleFixtures.WithStatus(BattleFixtures.Hero(), BattleStatusIds.Afterimage, 1)
+            with { Phase = ActorPhase.Motion };
+        var attack = AttackSnapshot(hero.InstanceId, 10);
+        var choose = new CardEffect("discard", EffectScope.Self, null, 1, Pile: "hand", Select: "choose");
+        var filler = BattleFixtures.Defend();
+        var catalog = BattleFixtures.MinimalCatalog(cards: [filler]);
+        var state = BattleFixtures.MinimalState(
+            allies: [hero], enemies: [BattleFixtures.Goblin(hp: 100)],
+            hand: [BattleFixtures.MakeBattleCard(filler.Id, "a"), BattleFixtures.MakeBattleCard(filler.Id, "b")]) with
+        {
+            LastFinisherRecord = [
+                attack with { Effects = [attack.Effects[0], new CardEffect("invertPhase", EffectScope.Self, null, 0), choose] },
+                attack with { CardInstanceId = "saved-attack-2", PlaySequence = 2 },
+            ],
+        };
+
+        var (paused, _) = BattleEngine.EndTurn(state, Rng(), catalog);
+        Assert.NotNull(paused.PendingCardPlay);
+        Assert.Equal(85, paused.Enemies[0].CurrentHp);
+        Assert.Equal(ActorPhase.Calm, paused.Allies[0].Phase);
+
+        var (next, _) = BattleEngine.ResolveCardChoice(paused, ["a"], Rng(), catalog);
+        Assert.Null(next.PendingCardPlay);
+        Assert.Equal(80, next.Enemies[0].CurrentHp);
+        Assert.Equal(ActorPhase.None, next.Allies[0].Phase);
+    }
+
     [Fact]
     public void Repeated_afterimage_random_ally_blocks_use_the_callers_rng_sequence()
     {
