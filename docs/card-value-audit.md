@@ -32,7 +32,7 @@
 | 踏み込み <br><small>striker_basic_step</small> | 初期・コモン（default専用） | スキル | 2 | ブロック6、エナジー+1 | 14 / 14 | +0% |  | ×1.25 |
 | 決着斬り <br><small>striker_basic_finishing_slash</small> | 初期・コモン（default専用） | アタック | 3 | 単体12、乗勢4: 単体6、終撃 | 14.1 / 21 | -33% ▲ |  | ×1.26 |
 | 双掌打 <br><small>striker_basic_twin_palm</small> | 初期・コモン（striker_shion専用） | アタック | 3 | 単体8×2、終撃 | 17.8 / 21 | -15% △ |  | ×1.37 |
-| 先駆け <br><small>striker_common_step_in</small> | 報酬・コモン | アタック | 0 | 単体4 | 4 / 4 | +0% |  | ×1.25 |
+| 速突き <br><small>striker_common_step_in</small> | 報酬・コモン | アタック | 0 | 単体4 | 4 / 4 | +0% |  | ×1.25 |
 | 流転の構え <br><small>striker_phase_flowing_stance</small> | 報酬・コモン | スキル | 0 | 位相を反転 | 0 / 4 | -100% ▲ |  | — |
 | 紅蓮抜刀 <br><small>striker_sera_crimson_draw</small> | 報酬・コモン（default専用） | アタック | 0 | 単体2、乗勢3: 2枚引く | 5.5 / 4 | +38% ▲ |  | ×1.18 |
 | 鞘鳴り <br><small>striker_sera_ext_scabbard_ring</small> | 報酬・コモン | スキル | 0 | ワイルド | 2 / 4 | -50% ▲ | 自身に節制1 | ×1.50 |

@@ -152,6 +152,8 @@ export const previewContentDocument = (kind: string, document: Record<string, un
     traitName?: string | null
     /** 特性の文（効果のデータから自動で作ったもの。ゲームの中と同じ）。 */
     traitEffects?: string | null
+    classTraitName?: string | null
+    classTraitEffects?: string | null
     /** 戦技・奥義の文（同じく自動）。 */
     skills?: ContentPreviewSkill[]
   }>(

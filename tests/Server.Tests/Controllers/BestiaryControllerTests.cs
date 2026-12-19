@@ -139,6 +139,8 @@ public class BestiaryControllerTests : IClassFixture<TempDataFactory>
         Assert.Equal(4, player.Defense);
         Assert.Equal("残光の軌跡", player.TraitName);
         Assert.Contains("[S:afterimage]", player.TraitEffects);
+        Assert.Equal("先駆け", player.ClassTraitName);
+        Assert.Contains("ゲージ+[N:1]", player.ClassTraitEffects);
         Assert.Equal(10, player.Deck!.Count);
         Assert.Contains("universal_basic_attack", player.Deck);
         Assert.Contains(player.Actions, action => action.Category == "戦技");

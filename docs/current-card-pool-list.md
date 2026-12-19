@@ -95,7 +95,7 @@
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
-| `SXWCA01` | 先駆け | 0 | `striker_common_step_in` |
+| `SXWCA01` | 速突き | 0 | `striker_common_step_in` |
 | `SXWCA02` | 連牙 | 1 | `striker_common_chain_fang` |
 | `SXWCA03` | 静の太刀 | 1 | `striker_phase_calm_blade` |
 | `SXWCA04` | 返し刃 | 1 | `striker_phase_return_edge` |

@@ -274,6 +274,8 @@ public sealed class DevContentController : ControllerBase
             initialDeck = character.Deck,
             character.EnergyPerTurn,
             character.DrawPerTurn,
+            classTraitName = ClassTraitDefinition.For(character.CharacterClass).Name,
+            classTraitEffects = CharacterAbilityTextFormatter.FormatClassTrait(character.CharacterClass),
             traitName = character.Trait?.Name,
             traitEffects = CharacterAbilityTextFormatter.FormatTrait(character.Trait),
         };

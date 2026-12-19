@@ -40,6 +40,10 @@ public sealed record CombatActor(
     /// 召喚・敵は null（古い保存の主人公も null。その時は <see cref="BattleState.CharacterId"/> を使う）。
     /// </summary>
     public string? CharacterId { get; init; }
+    public Data.CharacterClass? CharacterClass { get; init; }
+
+    /// <summary>自身のアタックで敵のHPを減らしたか。選択待ちを挟んでもターン終了まで維持する。</summary>
+    public bool DealtAttackDamageThisTurn { get; init; }
 
     /// <summary>
     /// Last positive applier for each status. This init-only optional property keeps

@@ -689,6 +689,8 @@ function ContentPreview({ kind, id, displayName, document, meta, references }: {
     drawPerTurn?: number
     traitName?: string | null
     traitEffects?: string | null
+    classTraitName?: string | null
+    classTraitEffects?: string | null
     skills?: ContentPreviewSkill[]
   }>({ description: '' })
   const activeSpec = activeVersionSpec(document)
@@ -824,6 +826,12 @@ function ContentPreview({ kind, id, displayName, document, meta, references }: {
           ターン開始時: エナジー {preview.energyPerTurn ?? number(document.energyPerTurn ?? 3)}
           {' / '}ドロー {preview.drawPerTurn ?? number(document.drawPerTurn ?? 5)}枚
         </p>
+      )}
+      {kind === 'characters' && preview.classTraitEffects && (
+        <div className="content-preview-generic__effect">
+          <strong>クラス特性：{preview.classTraitName}</strong>
+          <CardDesc text={preview.classTraitEffects} cardNames={cardNames} unitNames={unitNames} compress={false} renderTerm={renderPreviewTerm} />
+        </div>
       )}
       {kind === 'characters' && preview.traitName && (
         <div className="content-preview-generic__effect">

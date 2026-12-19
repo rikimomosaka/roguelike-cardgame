@@ -44,14 +44,46 @@ public static class CharacterAbilityTextFormatter
         _ => string.Empty,
     };
 
+    public static string? ClassTraitNotice(string? id, int? amount)
+    {
+        if (ClassTraitDefinition.Find(id) is not { } trait) return null;
+        string message = trait.Effect.Action switch
+        {
+            "gainComboGauge" => $"味方にゲージ+{amount}",
+            "spendBlock" => $"ブロック{amount}消費",
+            "buff" => $"味方に{ContentAuthoringCatalog.DisplayNames[$"statuses:{trait.Effect.Name}"]}{amount}",
+            "reviveAlly" => $"HP{amount}で復活",
+            _ => throw new InvalidOperationException(trait.Id),
+        };
+        return $"{trait.Name}\n{message}";
+    }
+
+    public static string FormatClassTrait(CharacterClass owner)
+    {
+        var trait = ClassTraitDefinition.For(owner);
+        string others = ContentAuthoringCatalog.DisplayNames[$"characterClasses:{owner}"] + "以外の";
+        var text = trait.Trigger switch
+        {
+            ClassTraitTrigger.OnTurnEndAfterAttackDamage =>
+                "自身のアタックで敵のHPを減らしたターンの終了時、" + others,
+            ClassTraitTrigger.OnCharacterSkillUsed => "戦技・奥義を使用した時、" + others,
+            ClassTraitTrigger.OnAllyAttacked => others + "味方が敵のアタックを受ける時、",
+            ClassTraitTrigger.OnFirstAllyHeroDown => others + "味方キャラが最初にダウンした時、",
+            _ => throw new ArgumentOutOfRangeException(nameof(owner)),
+        };
+        return WithTurnLimit(text + CardTextFormatter.FormatEffects([trait.Effect]), trait.UsesPerTurn);
+    }
+
     private static string FormatTraitClause(CharacterTraitClause clause)
     {
         var text = TraitTriggerText(clause.Trigger, clause.Threshold)
             + CardTextFormatter.FormatEffects(clause.Effects, CardActorContext.Empty);
-        return clause.UsesPerTurn > 0
-            ? $"{text}\n1ターンに[N:{clause.UsesPerTurn}]度だけ発動する。"
-            : text;
+        return WithTurnLimit(text, clause.UsesPerTurn);
     }
+
+    private static string WithTurnLimit(string text, int uses) => uses > 0
+        ? $"{text}\n1ターンに[N:{uses}]度だけ発動する。"
+        : text;
 
     /// <summary>
     /// 戦技・奥義の文（使用回数の行なし）。共通の効果の後に、位相ごとの効果を「位相なし：」「静：」「動：」の行で並べる。

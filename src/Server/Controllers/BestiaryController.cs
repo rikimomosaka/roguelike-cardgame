@@ -108,6 +108,8 @@ public sealed class BestiaryController : ControllerBase
                 Defense: character.Defense,
                 TraitName: character.Trait?.Name,
                 TraitEffects: CharacterAbilityTextFormatter.FormatTrait(character.Trait),
+                ClassTraitName: ClassTraitDefinition.For(character.CharacterClass).Name,
+                ClassTraitEffects: CharacterAbilityTextFormatter.FormatClassTrait(character.CharacterClass),
                 // 準備中のキャラ（まだ遊べないクラス）の初期デッキは見せない。
                 Deck: _availability.IsPlayable(character) ? character.Deck.ToArray() : Array.Empty<string>(),
                 Playable: _availability.IsPlayable(character)))

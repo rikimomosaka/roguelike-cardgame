@@ -655,6 +655,7 @@ function CharactersTab({ players }: {
       // 名前のほか、説明・特性・戦技・奥義の文でも探せる。
       || (character.isDiscovered && searchTextOf(
         character.name, character.description, character.traitName,
+        character.classTraitName, character.classTraitEffects,
         character.traitEffects?.trim() || character.traitDescription,
         ...character.actions.flatMap(action => [action.name, action.description]),
       ).includes(normalizedQuery))
@@ -817,6 +818,10 @@ export function CharacterTile({ character, cardNames, onOpenDeck, portraitOverri
               || character.traitDescription?.trim()
               || '特性は未実装です。'
             } />
+            {character.classTraitEffects && <>
+              <strong>クラス特性：{character.classTraitName}</strong>
+              <CharacterAbilityDescription text={character.classTraitEffects} />
+            </>}
           </CharacterTextSection>
           {character.actions.map(action => (
             <CharacterTextSection

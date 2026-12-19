@@ -54,6 +54,8 @@ export function slotTooltipContent(char: {
   }
   traitName?: string
   traitDescription?: string
+  classTraitName?: string
+  classTraitEffects?: string
   /** 登場時行動のカード（記載順）。名前と効果テキスト。 */
   openingActions?: readonly { name: string; description: string }[]
   /** 場に出ている持続効果（アーツカード。闘気循環など）。名前と効果テキスト。 */
@@ -74,6 +76,10 @@ export function slotTooltipContent(char: {
   )
   const desc: string[] = []
   if (char.traitDescription) desc.push(char.traitDescription)
+  if (char.classTraitEffects) {
+    if (desc.length) desc.push('')
+    desc.push(`クラス特性：${char.classTraitName}`, char.classTraitEffects)
+  }
   // 登場時行動は戦闘開始時に一度だけなので、後から何をしたか分かるよう説明に残す。
   // バフ・デバフ以外で付いている効果（アーツカードの持続効果）。
   for (const power of char.powers ?? []) {

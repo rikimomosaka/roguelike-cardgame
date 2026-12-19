@@ -3349,6 +3349,13 @@ html[data-motion='off'] .card-spawn-sprite {
   box-shadow: 0 0 0 1px #000, 0 4px 14px rgba(0, 0, 0, 0.7), 0 0 16px rgba(230, 50, 80, 0.5);
 }
 
+.battle__side--player .slot-action-label__text {
+  white-space: pre;
+  font-size: 15px;
+  line-height: 1.3;
+  padding: 4px 8px;
+}
+
 @keyframes slot-action-label-in {
   0%   { opacity: 0; transform: translate(-50%, 10px) scale(0.86); }
   14%  { opacity: 1; transform: translate(-50%, 0) scale(1.06); }

@@ -140,7 +140,9 @@ public sealed class CatalogController : ControllerBase
         bool Hidden = false,
         int ReleaseWave = 1,
         // false = 準備中（表示はするが選べない。初期デッキも渡さない）。
-        bool Playable = true);
+        bool Playable = true,
+        string? ClassTraitName = null,
+        string? ClassTraitEffects = null);
 
     public sealed record CharacterSkillCatalogEntryDto(
         string Id,
@@ -349,7 +351,9 @@ public sealed class CatalogController : ControllerBase
                 def.Defense,
                 def.Hidden,
                 def.ReleaseWave,
-                playable);
+                playable,
+                ClassTraitDefinition.For(def.CharacterClass).Name,
+                CharacterAbilityTextFormatter.FormatClassTrait(def.CharacterClass));
         }
         return Ok(result);
     }

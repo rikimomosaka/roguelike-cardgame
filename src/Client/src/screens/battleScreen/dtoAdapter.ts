@@ -209,6 +209,8 @@ export function toCharacterDemo(
     heightTier,
     stage: visual?.stage,
     traitName: characterDef?.traitName ?? undefined,
+    classTraitName: characterDef?.classTraitName ?? undefined,
+    classTraitEffects: characterDef?.classTraitEffects ?? undefined,
     openingActions: enemyDef?.openingActions?.length ? [...enemyDef.openingActions] : undefined,
     traitDescription: characterDef?.traitEffects
       ?? characterDef?.traitDescription

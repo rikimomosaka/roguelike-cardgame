@@ -41,6 +41,8 @@ export function toArchiveCharacter(character: CharacterCatalog[string]): Bestiar
     traitDescription: character.traitDescription ?? '',
     traitName: character.traitName ?? null,
     traitEffects: character.traitEffects ?? null,
+    classTraitName: character.classTraitName,
+    classTraitEffects: character.classTraitEffects,
     actions,
     summonCards: [],
     characterClass: character.characterClass ?? 'Striker',

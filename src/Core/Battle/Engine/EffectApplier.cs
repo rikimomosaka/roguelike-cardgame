@@ -436,6 +436,8 @@ internal static class EffectApplier
         var next = state;
         foreach (var target in targets)
         {
+            if (effect.Amount > 0 && target.GetStatus(BattleStatusIds.Stagnation) > 0)
+                continue;
             int actualChange = 0;
             next = ApplyToParticipantResources(
                 next, caster, target,
@@ -537,7 +539,8 @@ internal static class EffectApplier
                 Amount: updated.CurrentHp,
                 Note: BattleStatusIds.Revive));
         }
-        else if (current.IsAlive && !updated.IsAlive)
+        else if (current.IsAlive && !updated.IsAlive &&
+            !ClassTraitRuntime.TryRescue(ref next, updated, events, ref order))
         {
             events.Add(new BattleEvent(
                 BattleEventKind.ActorDeath, Order: order++,
@@ -1311,7 +1314,8 @@ internal static class EffectApplier
                     throw new InvalidOperationException(
                         $"effect '{effect.Action}' Scope=All requires non-null Side");
                 return ResolveSidePool(state, caster, effect.Side.Value)
-                    .Where(a => a.IsAlive).ToList();
+                    .Where(a => a.IsAlive && (!effect.ExcludeCasterClass || a.CharacterClass != caster.CharacterClass))
+                    .ToList();
             }
         }
         return Array.Empty<CombatActor>();
@@ -1362,6 +1366,7 @@ internal static class EffectApplier
             // therefore must not enter an All result or a Random draw.
             var candidates = ResolveSidePool(state, caster, effect.Side!.Value)
                 .Where(target => target.IsAlive
+                    && (!effect.ExcludeCasterClass || target.CharacterClass != caster.CharacterClass)
                     && OwnsParticipantResources(state, target))
                 .ToList();
             if (effect.Scope == EffectScope.All)

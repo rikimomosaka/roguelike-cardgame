@@ -453,6 +453,8 @@ public static class CardTextFormatter
         "draw" => DescribeDraw(e, context),
         "drawCards" => DescribeDraw(e, context),
         "discard" => DescribeDiscard(e, context),
+        "spendBlock" => "自身のブロックを消費してその分だけダメージを防ぐ。複数いる場合はブロックが多い順に消費する",
+        "reviveAlly" => $"HP{AmountToken(e, context)}で復活させる。戦闘中、味方全体で[N:1]度だけ発動する。召喚ユニットは対象外",
         "buff" => DescribeStatusChange(e, context, isDebuff: false),
         "debuff" => DescribeStatusChange(e, context, isDebuff: true),
         "heal" => DescribeHeal(e, context),

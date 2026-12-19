@@ -18,7 +18,8 @@ public sealed record BattleEventDto(
     bool? HitLanded,
     BattleReplayCardDto? Card = null,
     int? ComboCountAfter = null,
-    BattlePileSnapshotDto? Piles = null);
+    BattlePileSnapshotDto? Piles = null,
+    string? ClassTraitNotice = null);
 
 /// <summary>
 /// その記録の直後の手札・山札・捨札・除外（OwnerInstanceId のキャラ）。

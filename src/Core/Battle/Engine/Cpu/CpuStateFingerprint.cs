@@ -23,6 +23,7 @@ internal static class CpuStateFingerprint
         Add(ref hash, (int)state.Phase);
         Add(ref hash, (int)state.Outcome);
         Add(ref hash, state.NextGeneratedCardOrdinal);
+        if (state.RescueUsed) Add(ref hash, "rescue");
 
         foreach (var actor in state.Allies) AddActor(ref hash, actor);
         Add(ref hash, 0x5EAD);
@@ -44,6 +45,7 @@ internal static class CpuStateFingerprint
     {
         Add(ref hash, actor.InstanceId);
         Add(ref hash, actor.DefinitionId);
+        if (actor.DealtAttackDamageThisTurn) Add(ref hash, "attackDamage");
         Add(ref hash, actor.CurrentHp);
         Add(ref hash, actor.MaxHp);
         Add(ref hash, actor.Block.Sum);

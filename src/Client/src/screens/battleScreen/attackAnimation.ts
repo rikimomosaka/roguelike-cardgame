@@ -5,6 +5,7 @@ export type AttackAnimationTarget = {
   targetId: string
   damage: number
   blockConsumed: number
+  coverPayment?: boolean
 }
 
 export type AttackAnimationHit = {
@@ -12,6 +13,7 @@ export type AttackAnimationHit = {
   hitIndex: number | null
   targets: AttackAnimationTarget[]
   /** Non-primary state changes emitted while this logical hit resolves. */
+  classTraits: { actorId: string; text: string }[]
   stateChanges: AttackAnimationStateChange[]
   nextStepIndex: number
 }
@@ -135,6 +137,7 @@ export function readAttackAnimationHit(
   // consecutive old AttackFire/DealDamage pairs remain separate hits.
   const hitIndex = first.hitIndex ?? null
   const targets: AttackAnimationTarget[] = []
+  const classTraits: AttackAnimationHit['classTraits'] = []
   const stateChanges: AttackAnimationStateChange[] = []
   let pendingFireAmount = 0
   let pendingFireTargetId: string | undefined
@@ -152,6 +155,12 @@ export function readAttackAnimationHit(
       ? !consumedLegacyPair
       : event.hitIndex === hitIndex)
 
+    // かばう・救護の発動者は攻撃者とは異なる。同じヒット内の支払い・回復を分断しない。
+    if (event.classTraitNotice && event.casterInstanceId && hitIndex !== null && event.hitIndex === hitIndex) {
+      classTraits.push({ actorId: event.casterInstanceId, text: event.classTraitNotice })
+      index++
+      continue
+    }
     if (event.kind === 'AttackFire' && !belongsToHit) break
     if (index !== startStepIndex && (
       event.kind === 'BattleStart'
@@ -208,6 +217,7 @@ export function readAttackAnimationHit(
           targetId,
           damage: 0,
           blockConsumed: Math.max(0, event.amount ?? 0),
+          coverPayment: true,
         })
       }
       index++
@@ -299,5 +309,5 @@ export function readAttackAnimationHit(
     break
   }
 
-  return { casterId, hitIndex, targets, stateChanges, nextStepIndex: index }
+  return { casterId, hitIndex, targets, classTraits, stateChanges, nextStepIndex: index }
 }

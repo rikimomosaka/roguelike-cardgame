@@ -25,11 +25,10 @@ internal static class TurnEndProcessor
         // クリアすると即時無効化されてしまう。敵 block は EnemyAttackingResolver
         // 内で「自分の move 実行直前」にリセットする (= 次の自分のターンが来る
         // まで保持される)。
-        var allies = state.Allies.Select(ResetActor).ToImmutableArray();
-        var s = state with { Allies = allies };
-
         var events = new List<BattleEvent>();
-        int order = 0;
+        var s = ClassTraitRuntime.OnTurnEnd(state, catalog, rng, events);
+        s = s with { Allies = s.Allies.Select(ResetActor).ToImmutableArray() };
+        int order = events.Count;
 
         // Step 3: OnTurnEnd レリック発動 (10.2.E / 10.5.L1.5: 文字列 trigger に変更)
         var (afterRelic, evsRelic) =
@@ -93,9 +92,10 @@ internal static class TurnEndProcessor
         var carried = GuardianTurnEndRules.ApplyBlockCarry(a);
         return carried with
         {
-        AttackSingle = AttackPool.Empty,
-        AttackRandom = AttackPool.Empty,
-        AttackAll = AttackPool.Empty,
+            DealtAttackDamageThisTurn = false,
+            AttackSingle = AttackPool.Empty,
+            AttackRandom = AttackPool.Empty,
+            AttackAll = AttackPool.Empty,
         };
     }
 

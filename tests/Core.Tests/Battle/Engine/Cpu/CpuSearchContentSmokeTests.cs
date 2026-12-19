@@ -225,6 +225,7 @@ public class CpuSearchContentSmokeTests
     {
         // サモンカードは、倒した敵をそのまま味方として呼ぶ（敵のデッキを、味方の探索が使う）。元からの召喚ユニットも同じ入口。
         const int Turns = 8;
+        Assert.NotNull(Catalog.Units);
         var sources = Catalog.Enemies.Keys.Concat(Catalog.Units.Keys)
             .Distinct(StringComparer.Ordinal)
             .OrderBy(id => id, StringComparer.Ordinal)

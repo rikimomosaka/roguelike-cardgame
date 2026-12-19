@@ -135,6 +135,12 @@ URL の `?dev=` と同じく開発用のビルドの時だけ効く（本番の�
   `src/Client/public/assets/cards/art/` に `tools/art-pipeline/build-assets.mjs` で自動変換する。イラストを変えると、イラストのある ID の一覧
   （`presentation/generated/actor-assets.json`）が更新されて画面が読み込み直されるので、未保存の編集がある間は操作できない。
 
+## クラス特性（2026-12-19）
+
+[4クラスの共通定義](../src/Core/Data/Party/class-traits.json) はクラス名をキーに、個人特性と同じ `id`・`name`・`trigger`・`effects`・必要なら `usesPerTurn` を書く。各契機に効果は1件。対象は味方側で同クラスを除く。先駆けと号令は通常の `gainComboGauge` と `buff`、かばうと救護はヒットとダウンの処理に結び付く `spendBlock`（消費量は実際に防いだ値）と `reviveAlly` を使う。
+
+変更時は `ClassTraitDefinition` の契機と効果の対応、`CharacterAbilityTextFormatter` と `CardTextFormatter` の翻訳、`ClassTraitTests` の期待値を照合する。管理画面ではキャラのクラスに対応する説明をプレビューする。個人特性の編集候補やキャラごとの保存データには加えない。
+
 ## キャラクターの特性・戦技・奥義（2026-12-09 追加）
 
 特性・戦技・奥義は、カードと同じ「効果」のデータで書き、説明の文は効果から自動で作る。手書きの説明は持たない。

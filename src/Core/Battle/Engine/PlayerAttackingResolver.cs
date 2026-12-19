@@ -832,6 +832,12 @@ internal static class PlayerAttackingResolver
         int actualHpLoss = damageEvents
             .FirstOrDefault(e => e.Kind == BattleEventKind.DealDamage)?.ActualHpLoss ?? 0;
         var attacker = FindActor(state, attackerId);
+        if (actualHpLoss > 0 && attacker is { DealtAttackDamageThisTurn: false } &&
+            ClassTraitRuntime.HasTrigger(attacker, ClassTraitTrigger.OnTurnEndAfterAttackDamage))
+        {
+            attacker = attacker with { DealtAttackDamageThisTurn = true };
+            state = ReplaceActor(state, attackerId, attacker);
+        }
         var target = FindActor(state, targetId);
         bool hitLanded = damageEvents.Any(
             e => e.Kind == BattleEventKind.AttackFire && e.HitLanded == true);
@@ -938,7 +944,8 @@ internal static class PlayerAttackingResolver
                     Amount: reflected.CurrentHp,
                     Note: BattleStatusIds.Revive));
             }
-            else if (!reflected.IsAlive)
+            else if (!reflected.IsAlive &&
+                !ClassTraitRuntime.TryRescue(ref state, reflected, events, ref order, context.HitIndex))
             {
                 events.Add(new BattleEvent(
                     BattleEventKind.ActorDeath, Order: order++,

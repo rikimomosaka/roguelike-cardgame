@@ -201,10 +201,37 @@ describe('readAttackAnimationHit', () => {
     const hit = readAttackAnimationHit(steps, 0)
 
     expect(hit?.targets).toEqual([
-      { targetId: 'front-guard', damage: 0, blockConsumed: 5 },
-      { targetId: 'rear-guard', damage: 0, blockConsumed: 3 },
+      { targetId: 'front-guard', damage: 0, blockConsumed: 5, coverPayment: true },
+      { targetId: 'rear-guard', damage: 0, blockConsumed: 3, coverPayment: true },
       { targetId: 'target', damage: 0, blockConsumed: 2 },
     ])
+  })
+
+  it('かばう・救護を着弾に含め、全体アタックを分割せずターン終了の先駆けは別にする', () => {
+    const notice = (actor: string, text: string, index: number | null) => {
+      const activation = step('CharacterTraitTriggered', 'ally', 1, index)
+      activation.event.casterInstanceId = actor
+      activation.event.classTraitNotice = text
+      return activation
+    }
+    const hit = readAttackAnimationHit([
+      step('AttackFire', 'ally', 6, 0),
+      notice('guard', 'かばう\nブロック4消費', 0),
+      step('CoverBlockSpent', 'guard', 4, 0),
+      step('DealDamage', 'ally', 2, 0, 0),
+      notice('healer', '救護\nHP1で復活', 0),
+      step('Heal', 'ally', 1, 0),
+      step('AttackFire', 'second', 6, 0),
+      step('DealDamage', 'second', 6, 0, 0),
+      notice('striker', '先駆け\n味方にゲージ+1', null),
+    ], 0)
+    expect(hit?.nextStepIndex).toBe(8)
+    expect(hit?.classTraits).toEqual([
+      { actorId: 'guard', text: 'かばう\nブロック4消費' },
+      { actorId: 'healer', text: '救護\nHP1で復活' },
+    ])
+    expect(hit?.targets.map(target => target.targetId)).toEqual(['guard', 'ally', 'second'])
+    expect(hit?.stateChanges).toContainEqual({ targetId: 'ally', hpDelta: 1, blockDelta: 0 })
   })
 
   it('keeps the legacy subtraction only as a fallback for old responses', () => {

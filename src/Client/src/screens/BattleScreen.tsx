@@ -392,6 +392,8 @@ export type CharacterDemo = {
   traitName?: string
   /** Marker-bearing passive text rendered with the common card tooltip. */
   traitDescription?: string
+  classTraitName?: string
+  classTraitEffects?: string
   /** 登場時行動（戦闘開始時に使うカード ID、記載順）。説明に名前を出す。 */
   openingActions?: string[]
   /** 場に出ている持続効果（アーツカード。闘気循環など）。バフ・デバフ以外の効果をカーソルの説明に出す。 */
@@ -3894,6 +3896,10 @@ function BattleScreenInner({
         const step = steps[i]
         const ev = step.event
 
+        if (ev.classTraitNotice && ev.casterInstanceId) {
+          showActionLabel(ev.casterInstanceId, ev.classTraitNotice, 1400)
+        }
+
         // Live card-zone sounds are owned by the animation that actually moves
         // the card. Replay presentation has no live zone watcher, so its
         // journal events remain audible here.
@@ -4195,6 +4201,18 @@ function BattleScreenInner({
             return
           }
           const hitCues = new Set<BattleAudioCue>()
+          // 全体攻撃の1ヒットで同じ人が複数回かばう場合も、先の支払いを上書きしない。
+          const labels = new Map<string, string>()
+          for (const notice of hit.classTraits) {
+            const previous = labels.get(notice.actorId)
+            labels.set(notice.actorId, previous
+              ? previous + '\n' + notice.text.split('\n').at(-1)
+              : notice.text)
+          }
+          for (const [actorId, text] of labels) {
+            showActionLabel(actorId, text, 1400)
+            hitCues.add('trait')
+          }
           for (const change of hit.stateChanges) {
             if (change.hpDelta > 0) hitCues.add('heal')
             if (change.hpDelta < 0) hitCues.add('hurt')
@@ -4224,7 +4242,7 @@ function BattleScreenInner({
             }
             if (target.damage > 0) {
               pushCombatFeedback(target.targetId, 'damage', `-${target.damage}`)
-            } else if (target.blockConsumed > 0) {
+            } else if (target.blockConsumed > 0 && !target.coverPayment) {
               pushCombatFeedback(target.targetId, 'guard', '完全防御')
             }
             if (target.damage > 0) {

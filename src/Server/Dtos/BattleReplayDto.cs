@@ -102,7 +102,8 @@ public sealed record BattleReplayEffectDto(
     bool? HitLanded,
     string? CardDefinitionId = null,
     string? CardInstanceId = null,
-    BattleReplayCardDto? Card = null);
+    BattleReplayCardDto? Card = null,
+    string? ClassTraitNotice = null);
 
 public sealed record BattleReplayIntentDto(
     string Kind,

@@ -168,6 +168,8 @@ public static partial class BattleEngine
                 events.Add(effectEvent with { Order = order++ });
         }
 
+        if (skillId is TacticalSkillId or UltimateSkillId)
+            next = ClassTraitRuntime.OnSkillUsed(next, hero, catalog, rng, events);
         return (next, events);
     }
 }

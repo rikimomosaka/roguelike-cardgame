@@ -40,6 +40,8 @@ function TopBarHeroIcon({ hero }: { hero: TopBarHero }) {
       energyPerTurn: hero.stats?.energyPerTurn ?? entry?.energyPerTurn,
     },
     traitName: entry?.traitName ?? undefined,
+    classTraitName: entry?.classTraitName ?? undefined,
+    classTraitEffects: entry?.classTraitEffects ?? undefined,
     traitDescription: entry?.traitEffects?.trim() || entry?.traitDescription?.trim() || undefined,
   })
   const tip = useTooltipTarget(content)

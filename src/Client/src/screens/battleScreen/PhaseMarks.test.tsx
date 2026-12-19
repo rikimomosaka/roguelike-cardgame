@@ -57,6 +57,14 @@ describe('sleepZzzStyle', () => {
 describe('slotTooltipContent', () => {
   const base = { name: 'phasetest1', charName: '作戦参謀ユノ', hpCur: 74, hpMax: 74 }
 
+  it('個人特性の下にクラス特性の名前と書式付き説明を残す', () => {
+    const tip = slotTooltipContent({
+      ...base, traitName: '策応', traitDescription: 'エナジー+[N:1]。',
+      classTraitName: '号令', classTraitEffects: 'タクティシャン以外の味方全体に[S:insight][N:1]を付与。',
+    })
+    expect(tip.desc).toBe('エナジー+[N:1]。\n\nクラス特性：号令\nタクティシャン以外の味方全体に[S:insight][N:1]を付与。')
+  })
+
   it('titles the tooltip with the character name and controlling account', () => {
     expect(slotTooltipContent({ ...base, controllerLabel: 'phasetest1' }).name).toBe('作戦参謀ユノ(phasetest1)')
     expect(slotTooltipContent({ ...base, charName: undefined, name: 'ダイア・ウルフ' }).name).toBe('ダイア・ウルフ')

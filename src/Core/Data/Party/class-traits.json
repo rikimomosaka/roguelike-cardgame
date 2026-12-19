@@ -1,0 +1,35 @@
+{
+  "Striker": {
+    "id": "class_vanguard",
+    "name": "先駆け",
+    "trigger": "OnTurnEndAfterAttackDamage",
+    "effects": [
+      { "action": "gainComboGauge", "scope": "all", "side": "ally", "amount": 1 }
+    ]
+  },
+  "Guardian": {
+    "id": "class_cover",
+    "name": "かばう",
+    "trigger": "OnAllyAttacked",
+    "effects": [
+      { "action": "spendBlock", "scope": "single", "side": "ally", "amount": 0 }
+    ]
+  },
+  "Tactician": {
+    "id": "class_command",
+    "name": "号令",
+    "trigger": "OnCharacterSkillUsed",
+    "usesPerTurn": 1,
+    "effects": [
+      { "action": "buff", "scope": "all", "side": "ally", "name": "insight", "amount": 1 }
+    ]
+  },
+  "Enhancer": {
+    "id": "class_rescue",
+    "name": "救護",
+    "trigger": "OnFirstAllyHeroDown",
+    "effects": [
+      { "action": "reviveAlly", "scope": "single", "side": "ally", "amount": 1 }
+    ]
+  }
+}

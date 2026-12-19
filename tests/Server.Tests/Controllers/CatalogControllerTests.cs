@@ -227,6 +227,11 @@ public class CatalogControllerTests : IClassFixture<TempDataFactory>
         resp.EnsureSuccessStatusCode();
         using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
 
+        Assert.Equal("先駆け", doc.RootElement.GetProperty("default").GetProperty("classTraitName").GetString());
+        Assert.Contains("ストライカー以外の味方全体のゲージ+[N:1]",
+            doc.RootElement.GetProperty("striker_shion").GetProperty("classTraitEffects").GetString());
+        Assert.Contains("[S:insight][N:1]",
+            doc.RootElement.GetProperty("tactician_yuno").GetProperty("classTraitEffects").GetString());
         var striker = doc.RootElement.GetProperty("default").GetProperty("traitEffects").GetString();
         Assert.Equal(
             "[K:finisher]を使用したターン、[S:afterimage]によって再実行するカードを、このコンボ中に使用した全てのアタックカードにする。",

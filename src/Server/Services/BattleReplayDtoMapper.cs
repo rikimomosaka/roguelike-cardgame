@@ -1,3 +1,4 @@
+using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Server.Dtos;
 
 namespace RoguelikeCardGame.Server.Services;
@@ -77,7 +78,10 @@ public static class BattleReplayDtoMapper
                 HitLanded: effect.HitLanded,
                 CardDefinitionId: effect.CardDefinitionId,
                 CardInstanceId: effect.CardInstanceId,
-                Card: ToCardDto(effect.Card)))
+                Card: ToCardDto(effect.Card),
+                ClassTraitNotice: effect.Kind == "CharacterTraitTriggered"
+                    ? CharacterAbilityTextFormatter.ClassTraitNotice(effect.Description, effect.Amount)
+                    : null))
             .ToList();
         var intents = record.Intents
             .Where(intent => isSourceView || IsIntentVisible(intent, filter))

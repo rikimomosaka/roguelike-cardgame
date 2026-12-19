@@ -460,7 +460,8 @@ internal static class TurnStartProcessor
                         BattleEventKind.Heal, order++, actorId, actorId,
                         Amount: afterRevive.CurrentHp, Note: BattleStatusIds.Revive));
                 }
-                else if (!afterRevive.IsAlive)
+                else if (!afterRevive.IsAlive &&
+                    !ClassTraitRuntime.TryRescue(ref s, afterRevive, events, ref order))
                 {
                     events.Add(new BattleEvent(
                         BattleEventKind.ActorDeath, order++, actorId, actorId,
@@ -694,7 +695,8 @@ internal static class TurnStartProcessor
                     TargetInstanceId: aid, Amount: updated.CurrentHp,
                     Note: BattleStatusIds.Revive));
             }
-            else if (wasAlive && !updated.IsAlive)
+            else if (wasAlive && !updated.IsAlive &&
+                !ClassTraitRuntime.TryRescue(ref s, updated, events, ref order))
             {
                 events.Add(new BattleEvent(
                     BattleEventKind.ActorDeath, Order: order++,

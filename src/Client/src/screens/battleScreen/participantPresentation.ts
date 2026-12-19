@@ -49,6 +49,7 @@ export function replayEntryToActionResponse(
           ?? entry.card?.definitionId
           ?? null,
         note: effect.description,
+        classTraitNotice: effect.classTraitNotice,
         blockedAmount: effect.blockedAmount ?? null,
         hitIndex: effect.hitIndex ?? null,
         actualHpLoss: effect.actualHpLoss ?? null,

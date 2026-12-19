@@ -683,7 +683,10 @@ internal static class BattleStateDtoMapper
             HitLanded: battleEvent.HitLanded,
             Card: card,
             ComboCountAfter: battleEvent.ComboCountAfter,
-            Piles: piles);
+            Piles: piles,
+            ClassTraitNotice: battleEvent.Kind == BattleEventKind.CharacterTraitTriggered
+                ? CharacterAbilityTextFormatter.ClassTraitNotice(battleEvent.Note, battleEvent.Amount)
+                : null);
 
     /// <summary>記録に添えた手札などを画面用に変える（説明文・コストは応答の最終状態を基準にする）。</summary>
     private static BattlePileSnapshotDto? ToPileSnapshotDto(

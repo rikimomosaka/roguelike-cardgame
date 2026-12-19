@@ -3,6 +3,7 @@ using System.Linq;
 using RoguelikeCardGame.Core.Battle.Events;
 using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Battle.Statuses;
+using RoguelikeCardGame.Core.Data;
 
 namespace RoguelikeCardGame.Core.Battle.Engine;
 
@@ -53,11 +54,17 @@ internal static class GuardianCombatRules
         // Higher ally slots are closer to the enemy in the S1,S2,S3,P1..P4
         // formation.  Snapshot only identities/order; every actor is re-fetched
         // before paying so an earlier guard's live Block is authoritative.
+        // かばうは実効ブロックの多い順。同量なら護衛と同じ前衛順。
+        // 同じ人の護衛と重なる時は一度だけ支払い、対象が同クラスなら通常の護衛だけが働く。
+        bool CanCoverByClass(CombatActor actor) =>
+            actor.CharacterClass != originalTarget.CharacterClass &&
+            ClassTraitRuntime.HasTrigger(actor, ClassTraitTrigger.OnAllyAttacked);
         var guardIds = s.Allies
             .Where(actor => actor.IsAlive
                 && actor.InstanceId != targetInstanceId
-                && actor.GetStatus(BattleStatusIds.Cover) > 0)
-            .OrderByDescending(actor => actor.SlotIndex)
+                && (CanCoverByClass(actor) || actor.GetStatus(BattleStatusIds.Cover) > 0))
+            .OrderByDescending(actor => CanCoverByClass(actor) ? actor.EffectiveBlock() : -1)
+            .ThenByDescending(actor => actor.SlotIndex)
             .ThenBy(actor => actor.InstanceId, System.StringComparer.Ordinal)
             .Select(actor => actor.InstanceId)
             .ToList();
@@ -69,13 +76,17 @@ internal static class GuardianCombatRules
             int guardIndex = FindAllyIndex(s, guardId);
             if (guardIndex < 0) continue;
             var guard = s.Allies[guardIndex];
-            if (!guard.IsAlive || guard.GetStatus(BattleStatusIds.Cover) <= 0)
+            bool byClass = CanCoverByClass(guard);
+            if (!guard.IsAlive || (!byClass && guard.GetStatus(BattleStatusIds.Cover) <= 0))
                 continue;
 
             var guarded = DealDamageHelper.ApplyBlock(guard, remaining);
             if (guarded.Absorbed <= 0) continue;
 
             s = s with { Allies = s.Allies.SetItem(guardIndex, guarded.UpdatedActor) };
+            if (byClass)
+                coverBlockEvents.Add(ClassTraitRuntime.Activation(
+                    guard, 0, guarded.Absorbed, targetInstanceId, hitIndex));
             coverBlockEvents.Add(new BattleEvent(
                 BattleEventKind.CoverBlockSpent,
                 Order: 0,
@@ -131,6 +142,19 @@ internal static class GuardianCombatRules
                 });
             }
             events = attributed;
+        }
+
+        if (diedNow)
+        {
+            var rescue = new List<BattleEvent>();
+            int deathOrder = events.Single(e => e.Kind == BattleEventKind.ActorDeath).Order;
+            if (ClassTraitRuntime.TryRescue(ref s, updatedTarget, rescue, ref deathOrder, hitIndex))
+            {
+                // このヒットの末尾の ActorDeath を救護・回復に置き換える。
+                events = events.Where(e => e.Kind != BattleEventKind.ActorDeath).Concat(rescue).ToArray();
+                updatedTarget = s.Allies[FindAllyIndex(s, targetInstanceId)];
+                diedNow = false;
+            }
         }
 
         return new EnemyAttackResolution(

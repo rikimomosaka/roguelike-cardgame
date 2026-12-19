@@ -318,7 +318,7 @@ describe('BattleScreen character skill integration', () => {
     }
   })
 
-  async function activateTactical(characterId: string) {
+  async function activateTactical(characterId: string, classTraitNotice?: string) {
     const initial = battleState({ participants: [participant({ characterId, comboGauge: 10 })] })
     fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
       const url = String(input)
@@ -332,7 +332,13 @@ describe('BattleScreen character skill integration', () => {
               amount: 2, cardId: null, note: 'tactical', blockedAmount: null, hitIndex: null,
             },
             snapshotAfter: initial,
-          }],
+          }, ...(classTraitNotice ? [{
+            event: {
+              kind: 'CharacterTraitTriggered' as const, order: 1, casterInstanceId: 'hero-1', targetInstanceId: null,
+              amount: 1, cardId: null, note: 'class_command', blockedAmount: null, hitIndex: null, classTraitNotice,
+            },
+            snapshotAfter: initial,
+          }] : [])],
         } satisfies BattleActionResponseDto))
       }
       throw new Error(url)
@@ -341,6 +347,12 @@ describe('BattleScreen character skill integration', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^戦技/ }))
     return container
   }
+
+  it('戦技の後に号令の名前と一言を発動者の頭上に出す', async () => {
+    const container = await activateTactical('tactician_yuno', '号令\n味方に洞察1')
+    await waitFor(() => expect(container.querySelector('.battle__side--player .slot-action-label'))
+      .toHaveTextContent('号令 味方に洞察1'), { timeout: 3500 })
+  }, 6000)
 
   it('uses Tsukasa’s HD pick portrait for her tactical cut-in and falls back to the original portrait', async () => {
     const container = await activateTactical('tutorial_tsukasa')

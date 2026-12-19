@@ -46,6 +46,7 @@ internal static class BattlePartySetup
             OwnerPlayerSlot = slotIndex,
             OwnerActorInstanceId = instanceId,
             CharacterId = memberRun.CharacterId,
+            CharacterClass = character?.CharacterClass,
             // 基礎値（キャラクター定義）+ レリックの補正 + イベント等の補正。
             AttackPower = Math.Max(0, Relics.PassiveModifiers.ApplyAttackPowerBonus(
                 character?.Attack ?? 0, memberRun, catalog) + bonuses.Attack),

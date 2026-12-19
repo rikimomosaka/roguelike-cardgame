@@ -91,6 +91,9 @@ public sealed record BattleState(
     public ImmutableArray<string> LostSummonCardInstanceIds { get; init; } =
         ImmutableArray<string>.Empty;
 
+    /// <summary>救護は戦闘中に全員で一度だけ。参加者の切り替えやターン更新では戻さない。</summary>
+    public bool RescueUsed { get; init; }
+
     /// <summary>Battle owner character definition used to resolve data-driven skills.</summary>
     public string CharacterId { get; init; } = "default";
 

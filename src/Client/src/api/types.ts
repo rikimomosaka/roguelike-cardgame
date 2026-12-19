@@ -320,6 +320,8 @@ export type BestiaryCharacterDto = {
   /** 特性名と書式付き効果文（[K:..]/[S:..] マーカー入り）。 */
   traitName?: string | null
   traitEffects?: string | null
+  classTraitName?: string | null
+  classTraitEffects?: string | null
   /** 操作キャラの初期デッキ（カード ID。重複あり）。 */
   deck?: string[] | null
   /** エナジー（ターン開始時の規定値）。 */
@@ -543,6 +545,7 @@ export type BattleEventDto = {
   overkill?: number | null
   /** ダメージが0でも、対象へヒット自体が成立したか。 */
   hitLanded?: boolean | null
+  classTraitNotice?: string | null
   /** Exact effect-only card face for Reprise/Afterimage presentation. */
   card?: BattleReplayCardDto | null
 }
@@ -834,6 +837,7 @@ export type BattleReplayEffectDto = {
   blockedAmount?: number | null
   hitIndex?: number | null
   hitLanded?: boolean | null
+  classTraitNotice?: string | null
   cardDefinitionId?: string | null
   cardInstanceId?: string | null
   /** Decision-time card face captured for ReenactCardEffects. */
@@ -956,6 +960,8 @@ export type CharacterCatalogEntryDto = {
   traitName?: string | null
   /** Marker-bearing passive effect text formatted by the server like a card description. */
   traitEffects?: string | null
+  classTraitName?: string | null
+  classTraitEffects?: string | null
   attack?: number
   defense?: number
   /** キャラ選択・図鑑に出さない（チュートリアル専用キャラ）。 */

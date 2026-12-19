@@ -21,7 +21,7 @@ const edits = {
   '崩拳': { effects: [atk(13)], upgradedEffects: [atk(16)] },
   '袈裟斬り': { effects: [atk(13)], upgradedEffects: [atk(16)] },
   '踏み込み': { effects: [block(6), energy(1)], upgradedEffects: [block(9), energy(1)] },
-  '先駆け': { effects: [atk(4)], upgradedEffects: [atk(5)] },
+  '速突き': { effects: [atk(4)], upgradedEffects: [atk(5)] },
   '攻めの呼吸': { effects: [draw(2)], upgradedEffects: [draw(2)], keywords: ['exhaust'], upgradedKeywords: [] }, // 強化で喪失が外れる
   '連牙': { effects: atks(3, 2), upgradedEffects: atks(4, 2) },
   '昇破': { effects: [block(6)], upgradedEffects: [block(8)] },
