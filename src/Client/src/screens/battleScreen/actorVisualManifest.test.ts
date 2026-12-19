@@ -57,6 +57,12 @@ describe('actorVisualManifest', () => {
     }
   })
 
+  it.each(['default', 'striker_shion', 'striker_cain'])('uses the closed pose once per idle loop for %s', id => {
+    const anim = resolveActorVisual({ isHero: true, characterId: id, side: 'Ally' })!.animations!
+    const [closed] = anim.still!.atlas!.indices
+    expect(anim.idle!.atlas!.indices.filter(cell => cell === closed)).toHaveLength(1)
+  })
+
   it('blinks once per Tsukasa idle loop and holds the same closed eyes for still', () => {
     const anim = resolveActorVisual({ isHero: true, characterId: 'tutorial_tsukasa', side: 'Ally' })!.animations!
     const { indices, frameMs } = anim.idle!.atlas!

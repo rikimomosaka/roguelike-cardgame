@@ -1,0 +1,1401 @@
+{
+  "date": "2026-12-16",
+  "base": "77699750abdaa1c228eb63e9d38fc9fe94b94cd5",
+  "sourceCommit": "dc039abc21ad80ea776c1c95dd37e20baef5e0ef",
+  "sourceAtlas": "art/source/_prototypes/2026-12-16-pixellab-icons/icons.png",
+  "generator": {
+    "service": "PixelLab",
+    "endpoint": "https://api.pixellab.ai/v2/create-image-pixflux",
+    "engine": "pixflux",
+    "no_background": true,
+    "reference_images": [],
+    "usageUnit": "subscription generations",
+    "rawArchive": "pixellab-originals.zip",
+    "promptField": "prompt",
+    "seedField": "seed",
+    "imageSize": "size × size px",
+    "at": "UTC"
+  },
+  "icons": [
+    {
+      "no": 81,
+      "id": "relics/moon_harp",
+      "name": "月庭の竪琴",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/moon_harp.png",
+      "sourceRect": [
+        0,
+        160,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "b016",
+        "file": "b016.png",
+        "at": "2026-12-16T03:08:10.984Z",
+        "seed": 162216,
+        "size": 32,
+        "prompt": "A small ornate golden lyre with four white vertical strings between two tall curved arms, blue jewel at bottom, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 82,
+      "id": "relics/night_moth",
+      "name": "月喰い蛾",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/night_moth.png",
+      "sourceRect": [
+        32,
+        160,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a082",
+        "file": "a082.png",
+        "at": "2026-12-16T02:59:32.522Z",
+        "seed": 161282,
+        "size": 32,
+        "prompt": "An indigo moth brooch, gold wing edges with two glowing moon spots, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 83,
+      "id": "relics/dream_catcher",
+      "name": "夢渡りの輪",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/dream_catcher.png",
+      "sourceRect": [
+        64,
+        160,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a083",
+        "file": "a083.png",
+        "at": "2026-12-16T02:59:33.057Z",
+        "seed": 161283,
+        "size": 32,
+        "prompt": "A circular golden dreamcatcher with violet web and three blue feathers dangling, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 84,
+      "id": "relics/rose_crown",
+      "name": "棘の花冠",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/rose_crown.png",
+      "sourceRect": [
+        96,
+        160,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a084",
+        "file": "a084.png",
+        "at": "2026-12-16T02:59:30.368Z",
+        "seed": 161284,
+        "size": 32,
+        "prompt": "A wreath crown of twisted green thorns with one large crimson rose, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 85,
+      "id": "relics/fairy_boot",
+      "name": "妖精の長靴",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/fairy_boot.png",
+      "sourceRect": [
+        128,
+        160,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a085",
+        "file": "a085.png",
+        "at": "2026-12-16T02:59:43.127Z",
+        "seed": 161285,
+        "size": 32,
+        "prompt": "Tiny green curled toe elven boot with pale wings and a brass buckle, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 86,
+      "id": "relics/owl_clock",
+      "name": "夜番のフクロウ",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/owl_clock.png",
+      "sourceRect": [
+        160,
+        160,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a086",
+        "file": "a086.png",
+        "at": "2026-12-16T02:59:44.018Z",
+        "seed": 161286,
+        "size": 32,
+        "prompt": "A carved wooden owl clock with round golden eyes and small swinging pendulum, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 87,
+      "id": "relics/star_scope",
+      "name": "星読みの遠眼鏡",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/star_scope.png",
+      "sourceRect": [
+        192,
+        160,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a087",
+        "file": "a087.png",
+        "at": "2026-12-16T02:59:47.225Z",
+        "seed": 161287,
+        "size": 32,
+        "prompt": "An extended brass spyglass with deep blue lens pointing diagonally up, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 88,
+      "id": "relics/hollow_lantern",
+      "name": "蒼月の灯",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/hollow_lantern.png",
+      "sourceRect": [
+        224,
+        160,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a088",
+        "file": "a088.png",
+        "at": "2026-12-16T02:59:40.522Z",
+        "seed": 161288,
+        "size": 32,
+        "prompt": "An openwork gold lantern shaped like a crescent moon holding a blue flame, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 89,
+      "id": "relics/fox_mask",
+      "name": "社の狐面",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/fox_mask.png",
+      "sourceRect": [
+        256,
+        160,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a089",
+        "file": "a089.png",
+        "at": "2026-12-16T02:59:47.759Z",
+        "seed": 161289,
+        "size": 32,
+        "prompt": "A ceramic white fox mask with pointed ears and vermilion markings, golden eyes, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 90,
+      "id": "relics/silver_flute",
+      "name": "銀風の横笛",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/silver_flute.png",
+      "sourceRect": [
+        288,
+        160,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "c021",
+        "file": "c021.png",
+        "at": "2026-12-16T03:09:44.456Z",
+        "seed": 163221,
+        "size": 32,
+        "prompt": "Polished bright silver flute with six prominent black finger holes, a red tassel on the end, angled diagonally, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 91,
+      "id": "relics/furnace_heart",
+      "name": "炉心の鼓動",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/furnace_heart.png",
+      "sourceRect": [
+        320,
+        160,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a091",
+        "file": "a091.png",
+        "at": "2026-12-16T02:59:54.524Z",
+        "seed": 161291,
+        "size": 32,
+        "prompt": "Iron mechanical heart glowing orange through cracked black metal plates, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 92,
+      "id": "relics/forge_ember",
+      "name": "炉守りの火種",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/forge_ember.png",
+      "sourceRect": [
+        352,
+        160,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a092",
+        "file": "a092.png",
+        "at": "2026-12-16T03:00:01.285Z",
+        "seed": 161292,
+        "size": 32,
+        "prompt": "Heavy blacksmith tongs holding a single glowing orange coal, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 93,
+      "id": "relics/sun_cog",
+      "name": "太陽の歯車",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/sun_cog.png",
+      "sourceRect": [
+        384,
+        160,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a093",
+        "file": "a093.png",
+        "at": "2026-12-16T03:00:01.721Z",
+        "seed": 161293,
+        "size": 32,
+        "prompt": "A large weathered copper gear wheel with a golden blazing sun at center, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 94,
+      "id": "relics/brass_arm",
+      "name": "からくりの腕",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/brass_arm.png",
+      "sourceRect": [
+        416,
+        160,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a094",
+        "file": "a094.png",
+        "at": "2026-12-16T03:00:08.751Z",
+        "seed": 161294,
+        "size": 32,
+        "prompt": "A bent bronze clockwork arm with articulated fist and a single big cog, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 95,
+      "id": "relics/smelting_pot",
+      "name": "溶岩るつぼ",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/smelting_pot.png",
+      "sourceRect": [
+        448,
+        160,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a095",
+        "file": "a095.png",
+        "at": "2026-12-16T03:00:07.382Z",
+        "seed": 161295,
+        "size": 32,
+        "prompt": "A squat cast iron cauldron overflowing with glowing lava, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 96,
+      "id": "relics/coal_canary",
+      "name": "炭鉱のカナリア",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/coal_canary.png",
+      "sourceRect": [
+        480,
+        160,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a096",
+        "file": "a096.png",
+        "at": "2026-12-16T03:00:14.355Z",
+        "seed": 161296,
+        "size": 32,
+        "prompt": "A gilded yellow mechanical canary with one blue glass eye, perched side profile, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 97,
+      "id": "relics/crucible_boot",
+      "name": "灰踏みの鉄靴",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/crucible_boot.png",
+      "sourceRect": [
+        0,
+        192,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a097",
+        "file": "a097.png",
+        "at": "2026-12-16T03:00:15.080Z",
+        "seed": 161297,
+        "size": 32,
+        "prompt": "Chunky charcoal armored boot with glowing orange seams and brass rivets, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 98,
+      "id": "relics/forge_apron",
+      "name": "鍛冶師の前掛け",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/forge_apron.png",
+      "sourceRect": [
+        32,
+        192,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "c017",
+        "file": "c017.png",
+        "at": "2026-12-16T03:09:34.499Z",
+        "seed": 163217,
+        "size": 32,
+        "prompt": "Dark brown leather blacksmith apron front view, thick neck loop, crossed golden hammers motif, waist ties, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 99,
+      "id": "relics/wind_bellows",
+      "name": "嵐のふいご",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/wind_bellows.png",
+      "sourceRect": [
+        64,
+        192,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "c018",
+        "file": "c018.png",
+        "at": "2026-12-16T03:09:56.306Z",
+        "seed": 163218,
+        "size": 32,
+        "prompt": "Wooden and red leather fire bellows for a fireplace, long gold nozzle on the bottom left and two brown handles top right, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 100,
+      "id": "relics/obsidian_ram",
+      "name": "黒曜の雄羊",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/obsidian_ram.png",
+      "sourceRect": [
+        96,
+        192,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a100",
+        "file": "a100.png",
+        "at": "2026-12-16T03:00:27.874Z",
+        "seed": 161300,
+        "size": 32,
+        "prompt": "Black obsidian ram head sculpture with large curling gold horns, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 101,
+      "id": "relics/whisper_shell",
+      "name": "ささやく巻貝",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/whisper_shell.png",
+      "sourceRect": [
+        128,
+        192,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a101",
+        "file": "a101.png",
+        "at": "2026-12-16T03:00:28.945Z",
+        "seed": 161301,
+        "size": 32,
+        "prompt": "A luminous teal spiral conch shell with pearly pink flared opening, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 102,
+      "id": "relics/lake_pearl",
+      "name": "湖底の真珠",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/lake_pearl.png",
+      "sourceRect": [
+        160,
+        192,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a102",
+        "file": "a102.png",
+        "at": "2026-12-16T03:00:35.514Z",
+        "seed": 161302,
+        "size": 32,
+        "prompt": "A giant luminous blue pearl floating in an open scallop shell, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 103,
+      "id": "relics/tidal_crown",
+      "name": "潮騒の冠",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/tidal_crown.png",
+      "sourceRect": [
+        192,
+        192,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a103",
+        "file": "a103.png",
+        "at": "2026-12-16T03:00:33.713Z",
+        "seed": 161303,
+        "size": 32,
+        "prompt": "A turquoise coral crown with tall branching prongs, gold headband and white pearls, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 104,
+      "id": "relics/blue_jelly",
+      "name": "星海クラゲ",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/blue_jelly.png",
+      "sourceRect": [
+        224,
+        192,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a104",
+        "file": "a104.png",
+        "at": "2026-12-16T03:00:38.606Z",
+        "seed": 161304,
+        "size": 32,
+        "prompt": "A translucent sapphire jellyfish with dangling pale tendrils and golden dots, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 105,
+      "id": "relics/rain_boots",
+      "name": "雨待ちの長靴",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/rain_boots.png",
+      "sourceRect": [
+        256,
+        192,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a105",
+        "file": "a105.png",
+        "at": "2026-12-16T03:00:52.102Z",
+        "seed": 161305,
+        "size": 32,
+        "prompt": "A pair of bright yellow rain boots with blue wave patterns, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 106,
+      "id": "relics/fisher_lure",
+      "name": "幸運の浮き",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/fisher_lure.png",
+      "sourceRect": [
+        288,
+        192,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a106",
+        "file": "a106.png",
+        "at": "2026-12-16T03:00:58.776Z",
+        "seed": 161306,
+        "size": 32,
+        "prompt": "A red and white fishing float with curved gold hook hanging below, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 107,
+      "id": "relics/mist_bottle",
+      "name": "霧海の瓶詰船",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/mist_bottle.png",
+      "sourceRect": [
+        320,
+        192,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a107",
+        "file": "a107.png",
+        "at": "2026-12-16T03:00:49.503Z",
+        "seed": 161307,
+        "size": 32,
+        "prompt": "Round corked bottle trapping a miniature sailboat on blue waves, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 108,
+      "id": "relics/ice_rose",
+      "name": "氷晶の薔薇",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/ice_rose.png",
+      "sourceRect": [
+        352,
+        192,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a108",
+        "file": "a108.png",
+        "at": "2026-12-16T03:00:54.202Z",
+        "seed": 161308,
+        "size": 32,
+        "prompt": "Single ice blue crystal rose in full bloom with two dark blue leaves, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 109,
+      "id": "relics/turtle_brooch",
+      "name": "翡翠の亀",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/turtle_brooch.png",
+      "sourceRect": [
+        384,
+        192,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "b018",
+        "file": "b018.png",
+        "at": "2026-12-16T03:08:17.981Z",
+        "seed": 162218,
+        "size": 32,
+        "prompt": "Adorable green turtle with four little legs and a large jade turtle shell, gold hexagonal plates, top down, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 110,
+      "id": "relics/drowned_bell",
+      "name": "水底の鐘",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/drowned_bell.png",
+      "sourceRect": [
+        416,
+        192,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a110",
+        "file": "a110.png",
+        "at": "2026-12-16T03:01:05.884Z",
+        "seed": 161310,
+        "size": 32,
+        "prompt": "A tarnished bronze temple bell with blue green patina and clinging kelp, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 111,
+      "id": "relics/snail_home",
+      "name": "旅する宿屋",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/snail_home.png",
+      "sourceRect": [
+        448,
+        192,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a111",
+        "file": "a111.png",
+        "at": "2026-12-16T03:01:09.093Z",
+        "seed": 161311,
+        "size": 32,
+        "prompt": "A tiny golden snail carrying a brown spiral cottage with a lit window on its back, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 112,
+      "id": "relics/wood_spirit",
+      "name": "切り株の精",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/wood_spirit.png",
+      "sourceRect": [
+        480,
+        192,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a112",
+        "file": "a112.png",
+        "at": "2026-12-16T03:01:17.585Z",
+        "seed": 161312,
+        "size": 32,
+        "prompt": "A cute tree stump idol with big glowing eyes and green leafy sprout on top, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 113,
+      "id": "relics/deer_antler",
+      "name": "森王の角",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/deer_antler.png",
+      "sourceRect": [
+        0,
+        224,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a113",
+        "file": "a113.png",
+        "at": "2026-12-16T03:01:11.959Z",
+        "seed": 161313,
+        "size": 32,
+        "prompt": "One elegant branching white antler wrapped with a forest green ribbon, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 114,
+      "id": "relics/pine_jewel",
+      "name": "緑銅の松ぼっくり",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/pine_jewel.png",
+      "sourceRect": [
+        32,
+        224,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a114",
+        "file": "a114.png",
+        "at": "2026-12-16T03:01:19.704Z",
+        "seed": 161314,
+        "size": 32,
+        "prompt": "A polished copper pinecone with green crystal tips, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 115,
+      "id": "relics/honey_jar",
+      "name": "森番の蜜壺",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/honey_jar.png",
+      "sourceRect": [
+        64,
+        224,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a115",
+        "file": "a115.png",
+        "at": "2026-12-16T03:01:24.368Z",
+        "seed": 161315,
+        "size": 32,
+        "prompt": "A round honey jar with golden honey spilling over and a striped wooden dipper, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 116,
+      "id": "relics/sleeping_mouse",
+      "name": "眠りヤマネ",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/sleeping_mouse.png",
+      "sourceRect": [
+        96,
+        224,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a116",
+        "file": "a116.png",
+        "at": "2026-12-16T03:01:24.534Z",
+        "seed": 161316,
+        "size": 32,
+        "prompt": "A curled sleeping cinnamon dormouse with pink ears inside a walnut shell, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 117,
+      "id": "relics/seed_sling",
+      "name": "森番のパチンコ",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/seed_sling.png",
+      "sourceRect": [
+        128,
+        224,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "c019",
+        "file": "c019.png",
+        "at": "2026-12-16T03:09:41.168Z",
+        "seed": 163219,
+        "size": 32,
+        "prompt": "A big Y shaped wooden slingshot with a stretched yellow rubber band across the top, brown wood grip, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 118,
+      "id": "relics/wind_pinwheel",
+      "name": "追い風の風車",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/wind_pinwheel.png",
+      "sourceRect": [
+        160,
+        224,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a118",
+        "file": "a118.png",
+        "at": "2026-12-16T03:01:32.444Z",
+        "seed": 161318,
+        "size": 32,
+        "prompt": "A red and yellow four blade toy pinwheel on a short wood stick, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 119,
+      "id": "relics/spider_silk",
+      "name": "銀糸の蜘蛛",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/spider_silk.png",
+      "sourceRect": [
+        192,
+        224,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a119",
+        "file": "a119.png",
+        "at": "2026-12-16T03:01:37.860Z",
+        "seed": 161319,
+        "size": 32,
+        "prompt": "Silver spiderweb brooch with a single red jeweled spider in the middle, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 120,
+      "id": "relics/fern_fossil",
+      "name": "古代シダの化石",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/fern_fossil.png",
+      "sourceRect": [
+        224,
+        224,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "c022",
+        "file": "c022.png",
+        "at": "2026-12-16T03:09:50.192Z",
+        "seed": 163222,
+        "size": 32,
+        "prompt": "A brown stone slab shaped like an oval rock with an embedded pale fossil imprint of a detailed fern leaf, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 121,
+      "id": "relics/oracle_orb",
+      "name": "星雲の水晶球",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/oracle_orb.png",
+      "sourceRect": [
+        256,
+        224,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a121",
+        "file": "a121.png",
+        "at": "2026-12-16T03:01:37.772Z",
+        "seed": 161321,
+        "size": 32,
+        "prompt": "A violet fortune teller crystal ball with a tiny galaxy inside on a bronze stand, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 122,
+      "id": "relics/loaded_wheel",
+      "name": "勝負師の輪",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/loaded_wheel.png",
+      "sourceRect": [
+        288,
+        224,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a122",
+        "file": "a122.png",
+        "at": "2026-12-16T03:01:45.324Z",
+        "seed": 161322,
+        "size": 32,
+        "prompt": "Round red and black roulette wheel with gold spinner, tilted top view, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 123,
+      "id": "relics/lucky_horse",
+      "name": "福呼びの蹄鉄",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/lucky_horse.png",
+      "sourceRect": [
+        320,
+        224,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "c020",
+        "file": "c020.png",
+        "at": "2026-12-16T03:09:39.994Z",
+        "seed": 163220,
+        "size": 32,
+        "prompt": "A big upright U shaped golden horseshoe with dark holes and a tiny bright green clover near bottom, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 124,
+      "id": "relics/raven_quill",
+      "name": "禁書の羽根ペン",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/raven_quill.png",
+      "sourceRect": [
+        352,
+        224,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a124",
+        "file": "a124.png",
+        "at": "2026-12-16T03:01:45.170Z",
+        "seed": 161324,
+        "size": 32,
+        "prompt": "A deep purple raven feather quill dipped into a golden inkwell, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 125,
+      "id": "relics/echo_horn",
+      "name": "反響の角笛",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/echo_horn.png",
+      "sourceRect": [
+        384,
+        224,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a125",
+        "file": "a125.png",
+        "at": "2026-12-16T03:01:55.342Z",
+        "seed": 161325,
+        "size": 32,
+        "prompt": "A curved ivory hunting horn bound in gold and crimson cord, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 126,
+      "id": "relics/false_crown",
+      "name": "道化の王冠",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/false_crown.png",
+      "sourceRect": [
+        416,
+        224,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a126",
+        "file": "a126.png",
+        "at": "2026-12-16T03:01:58.899Z",
+        "seed": 161326,
+        "size": 32,
+        "prompt": "A tilted golden jester crown with three red and purple floppy tips and bells, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 127,
+      "id": "relics/broken_mask",
+      "name": "継ぎ目の仮面",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/broken_mask.png",
+      "sourceRect": [
+        448,
+        224,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "b019",
+        "file": "b019.png",
+        "at": "2026-12-16T03:08:23.124Z",
+        "seed": 162219,
+        "size": 32,
+        "prompt": "A half broken opera mask, pale teal porcelain with jagged missing right half exposing darkness, bright gold cracks, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 128,
+      "id": "relics/ledger_abacus",
+      "name": "商人の算盤",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/ledger_abacus.png",
+      "sourceRect": [
+        480,
+        224,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a128",
+        "file": "a128.png",
+        "at": "2026-12-16T03:01:56.275Z",
+        "seed": 161328,
+        "size": 32,
+        "prompt": "An antique rectangular red wood abacus with gold and jade beads, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 129,
+      "id": "relics/bluebird_cage",
+      "name": "青い鳥の籠",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/bluebird_cage.png",
+      "sourceRect": [
+        0,
+        256,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a129",
+        "file": "a129.png",
+        "at": "2026-12-16T03:02:14.540Z",
+        "seed": 161329,
+        "size": 32,
+        "prompt": "A tiny round domed golden birdcage with open door and blue feather, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 130,
+      "id": "relics/clockwork_eye",
+      "name": "時計師の義眼",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/clockwork_eye.png",
+      "sourceRect": [
+        32,
+        256,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a130",
+        "file": "a130.png",
+        "at": "2026-12-16T03:02:15.410Z",
+        "seed": 161330,
+        "size": 32,
+        "prompt": "An ornate brass mechanical eyeball with round blue iris and tiny gears, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 131,
+      "id": "relics/grave_candle",
+      "name": "墓守の蝋燭",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/grave_candle.png",
+      "sourceRect": [
+        64,
+        256,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a131",
+        "file": "a131.png",
+        "at": "2026-12-16T03:02:14.157Z",
+        "seed": 161331,
+        "size": 32,
+        "prompt": "Thick melting black candle with bright ghostly turquoise flame, skull base, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 132,
+      "id": "relics/ivory_cup",
+      "name": "亡者の酒杯",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/ivory_cup.png",
+      "sourceRect": [
+        96,
+        256,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a132",
+        "file": "a132.png",
+        "at": "2026-12-16T03:02:11.160Z",
+        "seed": 161332,
+        "size": 32,
+        "prompt": "A small white skull goblet with a gold stem filled with purple fluid, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 133,
+      "id": "relics/bat_cloak",
+      "name": "宵闇の外套",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/bat_cloak.png",
+      "sourceRect": [
+        128,
+        256,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a133",
+        "file": "a133.png",
+        "at": "2026-12-16T03:02:19.756Z",
+        "seed": 161333,
+        "size": 32,
+        "prompt": "A dark violet hooded cloak with scalloped bat wing hem and ruby clasp, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 134,
+      "id": "relics/bone_hand",
+      "name": "亡霊の握り石",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/bone_hand.png",
+      "sourceRect": [
+        160,
+        256,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a134",
+        "file": "a134.png",
+        "at": "2026-12-16T03:02:22.903Z",
+        "seed": 161334,
+        "size": 32,
+        "prompt": "A white skeletal hand holding a shining violet crystal, black cuff, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 135,
+      "id": "relics/phantom_chain",
+      "name": "亡霊の鎖",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/phantom_chain.png",
+      "sourceRect": [
+        192,
+        256,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "b020",
+        "file": "b020.png",
+        "at": "2026-12-16T03:08:19.002Z",
+        "seed": 162220,
+        "size": 32,
+        "prompt": "Two large heavy silver metal chain links snapping apart, surrounded by bright green spectral light, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 136,
+      "id": "relics/black_lily",
+      "name": "冥府の百合",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/black_lily.png",
+      "sourceRect": [
+        224,
+        256,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a136",
+        "file": "a136.png",
+        "at": "2026-12-16T03:02:25.651Z",
+        "seed": 161336,
+        "size": 32,
+        "prompt": "A deep indigo lily flower with radiant golden stamens and curling petals, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 137,
+      "id": "relics/keeper_helm",
+      "name": "門番の角兜",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/keeper_helm.png",
+      "sourceRect": [
+        256,
+        256,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a137",
+        "file": "a137.png",
+        "at": "2026-12-16T03:02:33.679Z",
+        "seed": 161337,
+        "size": 32,
+        "prompt": "An eerie dark bronze full helmet with curling ivory horns and purple eye slit, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 138,
+      "id": "relics/hollow_coffer",
+      "name": "腹ペコの小箱",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/hollow_coffer.png",
+      "sourceRect": [
+        288,
+        256,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a138",
+        "file": "a138.png",
+        "at": "2026-12-16T03:02:35.102Z",
+        "seed": 161338,
+        "size": 32,
+        "prompt": "A small grinning purple wooden mimic treasure chest with white teeth and red tongue, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 139,
+      "id": "relics/phoenix_plume",
+      "name": "火の鳥の尾羽",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/phoenix_plume.png",
+      "sourceRect": [
+        320,
+        256,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a139",
+        "file": "a139.png",
+        "at": "2026-12-16T03:02:38.861Z",
+        "seed": 161339,
+        "size": 32,
+        "prompt": "A single curved blazing phoenix feather, flowing scarlet and golden flame tips, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    },
+    {
+      "no": 140,
+      "id": "relics/dawn_censer",
+      "name": "暁の香炉",
+      "kind": "reserve",
+      "category": "relics",
+      "file": "relics/dawn_censer.png",
+      "sourceRect": [
+        352,
+        256,
+        32,
+        32
+      ],
+      "generation": {
+        "code": "a140",
+        "file": "a140.png",
+        "at": "2026-12-16T03:02:36.076Z",
+        "seed": 161340,
+        "size": 32,
+        "prompt": "An ornate gold incense burner with blue smoke curling from its pierced lid, small fantasy RPG inventory icon, polished 16-bit pixel art, bold dark outline, chunky silhouette, rich jewel colors, bright highlights from top left, centered isolated object, no text or frame",
+        "usage": 1
+      }
+    }
+  ]
+}

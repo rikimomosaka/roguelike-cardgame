@@ -110,7 +110,7 @@ test('added content is catalogued and every pixel-art PNG decodes at its spec si
   }
 })
 
-test('all playable-character motions use correctly sized, genuinely animated frames', async ({ page }) => {
+test('playable characters have correctly sized animations and a closed-eye still frame', async ({ page }) => {
   await page.goto('/')
   const heroIds = [
     'default', 'striker_shion', 'striker_cain', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa',
@@ -119,6 +119,7 @@ test('all playable-character motions use correctly sized, genuinely animated fra
   // 髪の揺れが入っているキャラは 4 種類になる（2026-12-05 時点でユノだけ揺れが無く 3 種類）。
   const motions = [
     { name: 'idle', minimumDistinct: 3 },
+    { name: 'still', minimumDistinct: 1 },
     { name: 'attack', minimumDistinct: 4 },
     { name: 'hurt', minimumDistinct: 3 },
   ]
@@ -184,6 +185,7 @@ test('all playable-character motions use correctly sized, genuinely animated fra
     expect(result.footRows, label).toHaveLength(result.frameCount)
     expect(Math.min(...result.footRows), label).toBeGreaterThanOrEqual(0)
     expect(result.distinctFrames, label).toBeGreaterThanOrEqual(result.minimumDistinct)
+    if (result.motion === 'still') expect(result.frameCount, label).toBe(1)
     if (result.motion === 'idle') expect(result.footRows[0], label).toBe(tsukasa ? 247 : 123)
     // つかさの256角も共通の128角の論理座標で比較する。
     const foot = Math.floor(result.footRows[0] * 128 / size)
