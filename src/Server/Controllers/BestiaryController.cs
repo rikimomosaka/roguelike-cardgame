@@ -152,7 +152,7 @@ public sealed class BestiaryController : ControllerBase
 
         var dto = new BestiaryDto(
             SchemaVersion: state.SchemaVersion,
-            DiscoveredCardBaseIds: Sorted(state.DiscoveredCardBaseIds),
+            DiscoveredCardBaseIds: Sorted(state.DiscoveredCardBaseIds.Except(RetiredCards.ArchivedPoolIds)),
             DiscoveredRelicIds: Sorted(state.DiscoveredRelicIds),
             DiscoveredPotionIds: Sorted(state.DiscoveredPotionIds),
             EncounteredEnemyIds: Sorted(state.EncounteredEnemyIds),

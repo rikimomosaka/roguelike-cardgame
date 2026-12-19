@@ -69,7 +69,7 @@ public class BattlePartyHandOverTests
         // 手札の先頭を「選ぶ」効果のあるカードにして使い、選択待ちにする。
         var template = guest.Hand[0];
         var hand = ImmutableArray.Create(
-            template with { InstanceId = "choose_card", CardDefinitionId = "striker_common_offensive_breath", IsUpgraded = true },
+            template with { InstanceId = "choose_card", CardDefinitionId = "striker_phase_principle", IsUpgraded = true },
             template with { InstanceId = "attack_a", CardDefinitionId = "universal_basic_attack" },
             template with { InstanceId = "attack_b", CardDefinitionId = "universal_basic_attack" },
             template with { InstanceId = "attack_c", CardDefinitionId = "universal_basic_attack" });

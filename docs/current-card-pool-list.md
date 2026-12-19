@@ -4,7 +4,7 @@
 
 ## キャラクター別の報酬
 
-通常報酬はクラス汎用・解放済み全員の共有・本人専用の合計。つかさは共有なし。ユニバーサルの通常報酬は別枠。
+通常報酬はクラス汎用・解放済み全員の共有・本人専用の合計。つかさはチュートリアル専用で共有・専用なし。非表示キャラの開発用ランは目標の対象外。ユニバーサルの通常報酬は別枠。
 ★はボス報酬の候補数。各キャラの行にはユニバーサル固定 1 種も含む。目標と差はコモン・レア・エピックだけで比べる。
 
 | 対象 | コモン | レア | エピック | ★ | 通常各目標 | 差 |
@@ -15,7 +15,7 @@
 | 断絶鎌魔カイン | 20 | 20 | 20 | 3 | 20 | 一致 |
 | 転相拳士シオン | 20 | 20 | 20 | 3 | 20 | 一致 |
 | 作戦参謀ユノ | 4 | 4 | 4 | 2 | 20 | コモン −16、レア −16、エピック −16 |
-| 歌言つかさ | 20 | 20 | 20 | 2 | 20 | 一致 |
+| 歌言つかさ | 18 | 18 | 18 | 2 | – | – |
 | ユニバーサル | 10 | 10 | 10 | 1 | 10 | 一致 |
 
 ## 枠ごとの枚数
@@ -29,7 +29,6 @@
 | `S1K` | 残光剣士セラ 共有 | 9 | – | – |
 | `S2K` | 転相拳士シオン 共有 | 6 | – | – |
 | `S3K` | 断絶鎌魔カイン 共有 | 6 | – | – |
-| `S0P` | 歌言つかさ 専用 | 6 | – | – |
 | `S1P` | 残光剣士セラ 専用 | 6 | – | – |
 | `S2P` | 転相拳士シオン 専用 | 6 | – | – |
 | `S3P` | 断絶鎌魔カイン 専用 | 6 | – | – |
@@ -100,33 +99,33 @@
 | `SXWCA02` | 連牙 | 1 | `striker_common_chain_fang` |
 | `SXWCA03` | 静の太刀 | 1 | `striker_phase_calm_blade` |
 | `SXWCA04` | 返し刃 | 1 | `striker_phase_return_edge` |
-| `SXWCS01` | 受け身 | 0 | `striker_common_ukemi` |
-| `SXWCS02` | 流転の構え | 0 | `striker_phase_flowing_stance` |
-| `SXWCS03` | 昇破 | 1 | `striker_common_rising_break` |
-| `SXWCS04` | 研ぎ澄まし | 1 | `striker_phase_honing` |
-| `SXWCS05` | 奔流の構え | 1 | `striker_phase_motion_form` |
-| `SXWCS06` | 鎮めの一喝 | 1 | `striker_phase_quelling_shout` |
-| `SXWCS07` | 備えの型 | 2 | `striker_common_guard_form` |
+| `SXWCA05` | 隼の急襲 | 1 | `striker_common_falcon_dive` |
+| `SXWCS01` | 流転の構え | 0 | `striker_phase_flowing_stance` |
+| `SXWCS02` | 昇破 | 1 | `striker_common_rising_break` |
+| `SXWCS03` | 研ぎ澄まし | 1 | `striker_phase_honing` |
+| `SXWCS04` | 奔流の構え | 1 | `striker_phase_motion_form` |
+| `SXWCS05` | 鎮めの一喝 | 1 | `striker_phase_quelling_shout` |
+| `SXWCS06` | 朝露の活力 | 1 | `striker_common_morning_dew` |
 | `SXWRA01` | 回転斬り | 1 | `striker_rare_spinning_slash` |
 | `SXWRA02` | 刻み上げ | 2 | `striker_rare_rising_flurry` |
 | `SXWRA03` | 刃風 | 2 | `striker_sera_ext_blade_gale` |
 | `SXWRA04` | 収束斬 | 3 | `striker_rare_converging_slash` |
-| `SXWRA05` | 逆巻き | 1 | `striker_rare_riptide` |
-| `SXWRA06` | 崩し割り | 2 | `striker_rare_fault_line` |
+| `SXWRA05` | 崩し割り | 2 | `striker_rare_fault_line` |
+| `SXWRA06` | 双瀑 | 2 | `striker_rare_twin_falls` |
 | `SXWRS01` | 気炎 | 1 | `striker_rare_sunder` |
 | `SXWRS02` | 迎え撃ち | 2 | `striker_rare_meet_head_on` |
 | `SXWRS03` | 水切り | 0 | `striker_rare_silk_step` |
-| `SXWRS04` | 焼き締め | 1 | `striker_rare_tempering` |
+| `SXWRS04` | 返り風 | 1 | `striker_rare_returning_wind` |
 | `SXWRP01` | 闘志 | 1 | `striker_rare_fighting_spirit` |
 | `SXWEA01` | 一閃終幕 | 3 | `striker_epic_flash_finale` |
 | `SXWEA02` | 双流交差 | 1 | `striker_epic_crosscurrent` |
 | `SXWEA03` | 三連雷 | 2 | `striker_epic_storm_front` |
 | `SXWEA04` | 暁光破 | 2 | `striker_epic_sunbreak` |
-| `SXWEA05` | 落峰 | 3 | `striker_epic_falling_peak` |
+| `SXWEA05` | 氷嵐 | 3 | `striker_epic_hailstorm` |
 | `SXWES01` | 不動の構え | 3 | `striker_epic_immovable` |
 | `SXWES02` | 陣太鼓 | 1 | `striker_epic_pulse` |
 | `SXWES03` | 風の門 | 1 | `striker_epic_wind_gate` |
-| `SXWES04` | 鉄の契り | 2 | `striker_epic_iron_vow` |
+| `SXWES04` | 進軍の角笛 | 2 | `striker_epic_war_horn` |
 | `SXWEP01` | 乱舞終式 | 2 | `striker_epic_dance_finale` |
 | `SXWEP02` | 残光の舞 | 3 | `striker_sera_ext_afterglow_dance` |
 
@@ -166,23 +165,12 @@
 | `S3KEA01` | 葬送 | 2 | `striker_cain_ext_funeral_march` |
 | `S3KES01` | 咎人の祈り | 1 | `striker_cain_ext_sinners_prayer` |
 
-## `S0P` 歌言つかさ 専用（6）
-
-| 管理番号 | 名前 | コスト | 内部の ID |
-|---|---|---|---|
-| `S0PCA01` | 一拍目 | 1 | `striker_tsukasa_downbeat` |
-| `S0PCS01` | カウントイン | 1 | `striker_tsukasa_count_in` |
-| `S0PRA01` | 裏拍旋回 | 2 | `striker_tsukasa_syncope` |
-| `S0PRS01` | リフレイン | 1 | `striker_tsukasa_refrain` |
-| `S0PEA01` | 流星ライブ | 3 | `striker_tsukasa_starfall` |
-| `S0PES01` | 喝采の虹 | 2 | `striker_tsukasa_ovation` |
-
 ## `S1P` 残光剣士セラ 専用（6）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `S1PCA01` | 紅蓮抜刀 | 0 | `striker_sera_crimson_draw` |
-| `S1PCS01` | 攻めの呼吸 | 0 | `striker_common_offensive_breath` |
+| `S1PCS01` | 攻めの呼吸 | 1 | `striker_common_offensive_breath` |
 | `S1PRA01` | 残心 | 1 | `striker_rare_composure` |
 | `S1PRS01` | 朧残光 | 1 | `striker_sera_hazy_afterglow` |
 | `S1PEA01` | 乱れ咲き | 3 | `striker_sera_afterglow_bloom` |

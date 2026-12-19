@@ -47,6 +47,39 @@ public class RetiredCardsTests
         Assert.Equal("universal_basic_defense", run["activeReward"]!["cardChoices"]![0]!.GetValue<string>());
     }
 
+    [Theory]
+    [InlineData("striker_tsukasa_downbeat", "striker_common_ukemi", "striker_common_falcon_dive")]
+    [InlineData("striker_tsukasa_count_in", "striker_common_guard_form", "striker_common_morning_dew")]
+    [InlineData("striker_tsukasa_syncope", "striker_rare_riptide", "striker_rare_twin_falls")]
+    [InlineData("striker_tsukasa_refrain", "striker_rare_tempering", "striker_rare_returning_wind")]
+    [InlineData("striker_tsukasa_starfall", "striker_epic_falling_peak", "striker_epic_hailstorm")]
+    [InlineData("striker_tsukasa_ovation", "striker_epic_iron_vow", "striker_epic_war_horn")]
+    public void Archived_striker_slots_migrate_to_live_class_cards(string personal, string former, string current)
+    {
+        var run = JsonNode.Parse($$"""
+            {
+              "partyMembers": [{ "deck": [{ "id": "{{personal}}", "upgraded": true }] }],
+              "activeBattle": { "hand": [{ "cardDefinitionId": "{{former}}" }] },
+              "activeReward": { "cardChoices": ["{{personal}}"] },
+              "activeMerchant": { "cards": [{ "id": "{{former}}" }] }
+            }
+            """)!.AsObject();
+
+        Assert.True(RetiredCards.SanitizeRunJson(run));
+        var card = run["partyMembers"]![0]!["deck"]![0]!;
+        Assert.Equal(current, card["id"]!.GetValue<string>());
+        Assert.True(card["upgraded"]!.GetValue<bool>());
+        Assert.Equal(current, run["activeBattle"]!["hand"]![0]!["cardDefinitionId"]!.GetValue<string>());
+        Assert.Equal(current, run["activeReward"]!["cardChoices"]![0]!.GetValue<string>());
+        Assert.Equal(current, run["activeMerchant"]!["cards"]![0]!["id"]!.GetValue<string>());
+        Assert.False(RetiredCards.SanitizeRunJson(run));
+
+        var catalog = RoguelikeCardGame.Core.Data.EmbeddedDataLoader.LoadCatalog();
+        Assert.DoesNotContain(personal, catalog.Cards.Keys);
+        Assert.DoesNotContain(former, catalog.Cards.Keys);
+        Assert.StartsWith("SXW", catalog.Cards[current].Code);
+    }
+
     [Fact]
     public void Strike_and_defend_become_the_universal_basics()
     {

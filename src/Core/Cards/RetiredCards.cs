@@ -4,9 +4,9 @@ using System.Text.Json.Nodes;
 namespace RoguelikeCardGame.Core.Cards;
 
 /// <summary>
-/// 削除したカード（2026-12-02）。どのキャラのデッキ・報酬・イベント・敵からも使われていない旧カード（ストライク・防御）。
+/// 廃止・統合したカードの ID を管理する。
 /// 古いセーブ（ラン）に残っていても読めるように、読み込む時に置き換える（<see cref="SanitizeRunJson"/>）。
-/// 図鑑・履歴に残った ID はそのまま（表示側は名前だけ出す）。
+/// 図鑑・履歴の保存内容は変更しない。
 /// </summary>
 public static class RetiredCards
 {
@@ -16,6 +16,28 @@ public static class RetiredCards
         KeyValuePair.Create("strike", "ストライク"),
         KeyValuePair.Create("defend", "防御"),
     });
+
+    // つかさ専用と入れ替え前の汎用。旧ランでは同じレア度の新しい汎用に移す。
+    private static readonly ImmutableDictionary<string, string> StrikerReplacements = ImmutableDictionary<string, string>.Empty
+        .Add("striker_tsukasa_downbeat", "striker_common_falcon_dive")
+        .Add("striker_tsukasa_count_in", "striker_common_morning_dew")
+        .Add("striker_tsukasa_syncope", "striker_rare_twin_falls")
+        .Add("striker_tsukasa_refrain", "striker_rare_returning_wind")
+        .Add("striker_tsukasa_starfall", "striker_epic_hailstorm")
+        .Add("striker_tsukasa_ovation", "striker_epic_war_horn")
+        .Add("striker_common_ukemi", "striker_common_falcon_dive")
+        .Add("striker_common_guard_form", "striker_common_morning_dew")
+        .Add("striker_rare_riptide", "striker_rare_twin_falls")
+        .Add("striker_rare_tempering", "striker_rare_returning_wind")
+        .Add("striker_epic_falling_peak", "striker_epic_hailstorm")
+        .Add("striker_epic_iron_vow", "striker_epic_war_horn");
+
+    /// <summary>図鑑の応答から外す旧プールの ID。ユニバーサルの旧レジェンダリーに後継はない。</summary>
+    public static readonly ImmutableHashSet<string> ArchivedPoolIds = ImmutableHashSet.Create(
+        "universal_legend_black_sun", "universal_legend_eternal_ice", "universal_legend_judgement",
+        "universal_legend_orrery", "universal_legend_phoenix", "universal_legend_star_forge",
+        "universal_legend_timekeeper", "universal_legend_twin_dragons", "universal_legend_world_tree")
+        .Union(StrikerReplacements.Keys);
 
     /// <summary>
     /// ID を付け替えたカード（2026-12-05）。「攻撃の基本」「防御の基本」はクラスごとに同じ内容の 4 枚があったのを、
@@ -28,7 +50,8 @@ public static class RetiredCards
             KeyValuePair.Create($"{prefix}_basic_defense", BasicDefenseId),
         }))
         // 旧固定召喚が残るランは、手札・召喚中を含めて同じコストの現行サモン形式に移す。
-        .Add("starter_summon_3", "summon.wisp.r1.c3.hf");
+        .Add("starter_summon_3", "summon.wisp.r1.c3.hf")
+        .AddRange(StrikerReplacements);
 
     public const string BasicAttackId = "universal_basic_attack";
     public const string BasicDefenseId = "universal_basic_defense";

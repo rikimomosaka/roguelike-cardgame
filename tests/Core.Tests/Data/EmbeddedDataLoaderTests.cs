@@ -20,8 +20,8 @@ public class EmbeddedDataLoaderTests
         Assert.Equal(CharacterClass.Guardian, catalog.Characters["guardian_mireille"].CharacterClass);
         Assert.Equal(CharacterClass.Tactician, catalog.Characters["tactician_yuno"].CharacterClass);
         Assert.Equal(CharacterClass.Enhancer, catalog.Characters["enhancer_lyra"].CharacterClass);
-        // ストライカー 78、他 3 クラス各 12、ユニバーサル 30。
-        Assert.Equal(144, catalog.Cards.Values.Count(CardPoolRules.IsReward));
+        // ストライカー 72、他 3 クラス各 12、ユニバーサル 30。
+        Assert.Equal(138, catalog.Cards.Values.Count(CardPoolRules.IsReward));
         Assert.Equal(30, catalog.Cards.Values.Count(card =>
             CardPoolRules.IsReward(card) && card.PoolClass == CardPoolClass.Universal));
         foreach (var poolClass in new[]
@@ -32,8 +32,8 @@ public class EmbeddedDataLoaderTests
                      CardPoolClass.Enhancer,
                  })
         {
-            // 汎用 33、共有 21、専用 6 × 4 人。
-            Assert.Equal(poolClass == CardPoolClass.Striker ? 78 : 12, catalog.Cards.Values.Count(card =>
+            // 汎用 33、共有 21、専用 6 × 3 人。
+            Assert.Equal(poolClass == CardPoolClass.Striker ? 72 : 12, catalog.Cards.Values.Count(card =>
                 CardPoolRules.IsReward(card) && card.PoolClass == poolClass));
         }
         // 攻撃の基本・防御の基本はユニバーサルの 2 枚（クラスごとの 8 枚をまとめた。2026-12-05）。

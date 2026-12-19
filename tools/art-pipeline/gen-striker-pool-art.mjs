@@ -6,6 +6,7 @@ import fs from 'node:fs'
 
 const BASE = 'pixel art card illustration for a fantasy card game, full scene with background, dramatic lighting, no text, no border'
 const NO_PEOPLE = 'no people, no characters, no faces'
+const GENERIC = `${NO_PEOPLE}, no body parts, weapons, costumes, cards, paper or rectangular lights`
 const SERA_REF = 'src/Client/public/assets/portraits/default.png::the swordswoman character design (silver hair, red ribbon ponytail, red and black coat, katana)'
 const SHION_REF = 'src/Client/public/assets/portraits/striker_shion.png::the martial artist character design (black hair with red and blue streaks, white and blue outfit, wrapped fists)'
 
@@ -16,7 +17,12 @@ const jobs = {
   // ---- 基本プール（キャラに依存しない） ----
   striker_common_chain_fang: `two curved fang-shaped slash marks biting in quick succession, red and white claw slash trails over a ruined arena at night, ${NO_PEOPLE}`,
   striker_common_rising_break: `an upward rising slash breaking the stone ground, rock shards flying up, a vertical pillar of light, ${NO_PEOPLE}`,
-  striker_common_offensive_breath: `a swirl of glowing orange fighting spirit breath rising from a training ground at dawn, drifting embers, ${NO_PEOPLE}`,
+  striker_common_falcon_dive: `A single peregrine falcon stooping at great speed diagonally toward the lower right, swept wings, golden eye centered, ivory chest and midnight blue feathers. Strong white wind streaks above distant amber canyon spires under an apricot sky. ${GENERIC}`,
+  striker_common_morning_dew: `One large bead of morning dew sparkling with concentrated golden sunlight on the tip of a curling young leaf in the center. Rich emerald leaves, droplets fling upward as the shoot unfurls, deep green forest floor, golden dawn beams. ${GENERIC}`,
+  striker_rare_twin_falls: `Two towering parallel waterfalls crash down in a double impact into a cobalt pool, two distinct curling plumes of luminous turquoise spray explode towards each other like horns, violet basalt cliffs, low dramatic perspective. ${GENERIC}`,
+  striker_rare_returning_wind: `A tight curling gust lifts a trail of ochre maple leaves from the floor of a windswept autumn gorge back up into the sky. One vivid orange leaf large and clear at the center of the spiral, twisting pale gusts, deep teal dusk. ${GENERIC}`,
+  striker_epic_hailstorm: `A devastating storm of jagged icy spears of hail plunging diagonally down from a turquoise polar sky onto purple mountain crags. A huge central cluster of three glowing blue ice spikes with sharp white facets detonating on the ridge in a burst of flying shards. Wide destruction, dramatic perspective. ${GENERIC}`,
+  striker_epic_war_horn: `A single ornate curved golden hunting horn with a wide flared bell facing up and to the right, resting high on a sunlit rocky outcrop. Two expanding circular pulses of bright yellow sound radiate from its opening across a vast sea of clouds at sunrise, deep magenta and indigo shadows. ${GENERIC}`,
   striker_rare_rising_flurry: `many small rapid cuts rising upward like a staircase of light streaks, sparks scattering, dark cave, ${NO_PEOPLE}`,
   striker_rare_sunder: `a massive overhead strike splitting a huge boulder in two with a crack of light, debris and dust, ${NO_PEOPLE}`,
   striker_rare_converging_slash: `multiple glowing slash lines converging into one bright point of light, energy gathering, night sky, ${NO_PEOPLE}`,
@@ -42,6 +48,7 @@ const jobs = {
   striker_sera_ext_radiant_flash: `a single blinding beam of light cutting the night sky in two, crimson afterglow, ${NO_PEOPLE}`,
   striker_sera_ext_afterglow_dance: `dancing ribbons of crimson afterimage light circling in the dark, scattered red petals, ${NO_PEOPLE}`,
   // ---- セラ固有（セラを描く） ----
+  striker_common_offensive_breath: { fresh: 'v2', desc: 'Sera in a moonlit bamboo grove, close-up, silver high ponytail with red bow, focused amber eyes, mouth closed, red cape, two thin trails of red light only on the low sword blade, no flames, no smoke, no breath effects, no cards', ref: SERA_REF },
   striker_sera_crimson_draw: { desc: 'a silver-haired girl swordswoman with a red ribbon ponytail and a red and black coat, drawing her katana in a flash of crimson flames', ref: SERA_REF },
   striker_sera_hazy_afterglow: { desc: 'a silver-haired girl swordswoman with a red ribbon ponytail surrounded by faint crimson afterimages of herself on a misty moonlit night', ref: SERA_REF },
   striker_sera_afterglow_bloom: { desc: 'a silver-haired girl swordswoman with a red ribbon ponytail at the center of a storm of crimson blade trails and falling petals, finale', ref: SERA_REF },

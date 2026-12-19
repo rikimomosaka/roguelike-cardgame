@@ -61,10 +61,10 @@ public class DataCatalogPhase5Tests
             CardPoolRules.IsReward(c) && c.Rarity == RoguelikeCardGame.Core.Cards.CardRarity.Rare);
         int epic = cat.Cards.Values.Count(c =>
             CardPoolRules.IsReward(c) && c.Rarity == RoguelikeCardGame.Core.Cards.CardRarity.Epic);
-        // 組込定義の全件。ストライカー全員分 26 ＋ 他 3 クラス各 4 ＋ ユニバーサル 10。
-        Assert.Equal(48, common);
-        Assert.Equal(48, rare);
-        Assert.Equal(48, epic);
+        // ストライカー全員分 24（汎用11＋共有7＋専用2×3）＋ 他3クラス各4 ＋ ユニバーサル10。
+        Assert.Equal(46, common);
+        Assert.Equal(46, rare);
+        Assert.Equal(46, epic);
     }
 
     [Fact]

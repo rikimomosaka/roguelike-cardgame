@@ -1,0 +1,66 @@
+{
+  "id": "striker_epic_war_horn",
+  "code": "SXWES04",
+  "name": "進軍の角笛",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Striker",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-19T00:00:00Z",
+      "label": "ストライカー汎用",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 1,
+            "name": "vigor",
+            "side": "ally"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 2
+          },
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 1,
+            "maxComboMin": 2
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 1,
+            "name": "vigor",
+            "side": "ally"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 3
+          },
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 1,
+            "maxComboMin": 2
+          }
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
+      }
+    }
+  ]
+}

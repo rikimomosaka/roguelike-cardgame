@@ -31,13 +31,21 @@ public class StrikerDrawSourceCardTests
     }
 
     [Fact]
-    public void Offensive_breath_still_engraves_one_attack()
+    public void Offensive_breath_rewards_seras_combo_with_afterimage()
     {
         var card = Catalog.Cards["striker_common_offensive_breath"];
 
-        Assert.Equal(0, card.Cost);
-        Assert.Equal("random", card.Effects.Single(effect => effect.Action == "augmentCards").Select);
-        Assert.Equal("choose", card.UpgradedEffects!.Single(effect => effect.Action == "augmentCards").Select);
+        Assert.Equal((1, CardType.Skill, CardRarity.Common), (card.Cost, card.CardType, card.Rarity));
+        Assert.Equal(["default"], card.EffectiveEligibleCharacterIds);
+        foreach (bool upgraded in new[] { false, true })
+        {
+            var effects = upgraded ? card.UpgradedEffects! : card.Effects;
+            Assert.Equal(["draw", "buff"], effects.Select(e => e.Action));
+            Assert.Null(effects[0].MaxComboMin);
+            var buff = effects[1];
+            Assert.Equal(("afterimage", EffectScope.Self, 1), (buff.Name, buff.Scope, buff.Amount));
+            Assert.Equal(upgraded ? 2 : 3, buff.MaxComboMin);
+        }
     }
 
     [Fact]

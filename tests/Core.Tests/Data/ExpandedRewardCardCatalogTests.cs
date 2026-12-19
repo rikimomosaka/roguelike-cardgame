@@ -71,7 +71,7 @@ public sealed class ExpandedRewardCardCatalogTests
         "universal_common_jab", "universal_common_brace", "universal_common_full_force", "universal_common_hold_ground",
         "universal_rare_sweeping_cut", "universal_rare_iron_wall", "universal_rare_triple_thrust", "universal_rare_readiness",
         "universal_epic_all_in", "universal_epic_fortress_stance", "universal_epic_whirlwind", "universal_epic_second_wind",
-        "striker_common_ukemi", "striker_common_guard_form", "striker_rare_meet_head_on", "striker_rare_spinning_slash",
+        "striker_rare_meet_head_on", "striker_rare_spinning_slash",
         "striker_epic_immovable", "striker_epic_hundred_blows",
     ];
 
@@ -167,24 +167,20 @@ public sealed class ExpandedRewardCardCatalogTests
         "universal_epic_total_defense",
         "universal_epic_reconstruction",
 
-        // 2026-12-19 つかさ専用、ストライカー汎用、ユニバーサルの通常報酬。
-        "striker_tsukasa_downbeat",
-        "striker_tsukasa_count_in",
-        "striker_tsukasa_syncope",
-        "striker_tsukasa_refrain",
-        "striker_tsukasa_starfall",
-        "striker_tsukasa_ovation",
-        "striker_rare_riptide",
+        // 2026-12-19 ストライカー汎用、ユニバーサルの通常報酬。
+        "striker_common_falcon_dive",
+        "striker_common_morning_dew",
+        "striker_rare_twin_falls",
+        "striker_rare_returning_wind",
         "striker_rare_fault_line",
-        "striker_rare_tempering",
         "striker_rare_silk_step",
         "striker_epic_storm_front",
         "striker_epic_sunbreak",
-        "striker_epic_falling_peak",
+        "striker_epic_hailstorm",
         "striker_epic_crosscurrent",
         "striker_epic_pulse",
         "striker_epic_wind_gate",
-        "striker_epic_iron_vow",
+        "striker_epic_war_horn",
         "universal_common_polish",
         "universal_common_foxfire",
         "universal_rare_tailwind",
@@ -213,9 +209,9 @@ public sealed class ExpandedRewardCardCatalogTests
             .Select(id => catalog.Cards[id])
             .ToArray();
         // 攻撃の基本・防御の基本はユニバーサルの 1 枚ずつ（2026-12-05 にクラスごとの 8 枚をまとめた）。名前は重複しない。
-        Assert.Equal(170, approved.Length);
-        Assert.Equal(170, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
-        Assert.Equal(170, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(164, approved.Length);
+        Assert.Equal(164, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(164, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
         Assert.All(approved, card =>
         {
             Assert.NotNull(card.UpgradedEffects);
@@ -230,8 +226,8 @@ public sealed class ExpandedRewardCardCatalogTests
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
         var rewardCards = catalog.Cards.Values.Where(CardPoolRules.IsReward).ToArray();
-        var strikers = catalog.Characters.Values.Where(c => c.CharacterClass == CharacterClass.Striker).ToArray();
-        Assert.Equal(4, strikers.Length);
+        var strikers = catalog.Characters.Values.Where(c => c.CharacterClass == CharacterClass.Striker && !c.Hidden).ToArray();
+        Assert.Equal(3, strikers.Length);
         foreach (var rarity in new[] { CardRarity.Common, CardRarity.Rare, CardRarity.Epic })
         {
             var tier = rewardCards.Where(card => card.Rarity == rarity).ToArray();
@@ -256,24 +252,35 @@ public sealed class ExpandedRewardCardCatalogTests
     }
 
     [Fact]
-    public void Tutorial_striker_has_no_shared_cards_and_other_strikers_cannot_draw_her_cards()
+    public void Tutorial_striker_has_no_shared_or_personal_cards()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
         var tsukasa = catalog.Characters["tutorial_tsukasa"];
         Assert.True(tsukasa.Hidden);
-        Assert.DoesNotContain(catalog.Cards.Values, c => c.Code?.StartsWith("S0K", StringComparison.Ordinal) == true);
-        var cards = catalog.Cards.Values.Where(c => c.Code?.StartsWith("S0P", StringComparison.Ordinal) == true).ToArray();
-        Assert.Equal(6, cards.Length);
-        Assert.All(cards, card =>
-        {
-            Assert.Equal([tsukasa.Id], card.EffectiveEligibleCharacterIds);
-            Assert.True(CardPoolRules.IsClassRewardFor(card, tsukasa));
-            foreach (var other in catalog.Characters.Values.Where(c =>
-                         c.CharacterClass == CharacterClass.Striker && c.Id != tsukasa.Id))
-                Assert.False(CardPoolRules.IsClassRewardFor(card, other));
-        });
+        Assert.DoesNotContain(catalog.Cards.Values, c =>
+            c.Code?.StartsWith("S0", StringComparison.Ordinal) == true ||
+            c.EffectiveEligibleCharacterIds.Contains(tsukasa.Id) ||
+            c.Id.StartsWith("striker_tsukasa_", StringComparison.Ordinal));
+        Assert.All(tsukasa.Deck, id => Assert.Equal(CardPoolClass.Universal, catalog.Cards[id].PoolClass));
+        foreach (var rarity in new[] { CardRarity.Common, CardRarity.Rare, CardRarity.Epic })
+            Assert.Equal(18, catalog.Cards.Values.Count(c => c.Rarity == rarity && CardPoolRules.IsClassRewardFor(c, tsukasa)));
         Assert.Equal(["striker_legend_peerless", "universal_legend_golden_dawn"],
             catalog.Cards.Values.Where(c => CardPoolRules.IsLegendRewardFor(c, tsukasa)).Select(c => c.Id).Order());
+    }
+
+    [Fact]
+    public void Only_tactician_cards_grant_combo_carryover_in_either_form()
+    {
+        static bool GrantsCarryover(CardEffect effect) =>
+            effect.Name == BattleStatusIds.ComboCarryover ||
+            effect.StatusChanges?.Any(change => change.Name == BattleStatusIds.ComboCarryover) == true ||
+            (effect.AugmentEffect is not null && GrantsCarryover(effect.AugmentEffect));
+
+        var cards = EmbeddedDataLoader.LoadCatalog().Cards.Values
+            .Where(c => c.Effects.Concat(c.UpgradedEffects ?? []).Any(GrantsCarryover)).ToArray();
+        Assert.All(cards, c => Assert.Equal(CardPoolClass.Tactician, c.PoolClass));
+        Assert.Equal(["tactician_basic_recursive_plan", "tactician_epic_bind_time", "tactician_rare_dawn_scheme"],
+            cards.Select(c => c.Id).Order());
     }
 
     [Theory]

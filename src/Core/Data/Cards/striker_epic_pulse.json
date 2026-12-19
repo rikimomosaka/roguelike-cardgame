@@ -29,7 +29,7 @@
             "action": "buff",
             "scope": "all",
             "amount": 1,
-            "name": "comboCarryover",
+            "name": "resistance",
             "side": "ally",
             "maxComboMin": 3
           },
@@ -50,7 +50,7 @@
             "action": "buff",
             "scope": "all",
             "amount": 1,
-            "name": "comboCarryover",
+            "name": "resistance",
             "side": "ally"
           },
           {

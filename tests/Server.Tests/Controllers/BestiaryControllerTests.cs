@@ -58,6 +58,40 @@ public class BestiaryControllerTests : IClassFixture<TempDataFactory>
     }
 
     [Fact]
+    public async Task Archived_pool_cards_do_not_reappear_in_bestiary_or_catalog_for_an_old_account()
+    {
+        _factory.ResetData();
+        const string acc = "archive-pool";
+        var client = WithAccount(_factory.CreateClient(), acc);
+        await EnsureAccountAsync(client, acc);
+        var repo = _factory.Services.GetRequiredService<IBestiaryRepository>();
+        const string dawn = "universal_legend_golden_dawn";
+        var archived = ImmutableHashSet.Create(
+            "universal_legend_black_sun", "universal_legend_eternal_ice", "universal_legend_judgement",
+            "universal_legend_orrery", "universal_legend_phoenix", "universal_legend_star_forge",
+            "universal_legend_timekeeper", "universal_legend_twin_dragons", "universal_legend_world_tree",
+            "striker_tsukasa_count_in", "striker_tsukasa_downbeat", "striker_tsukasa_ovation",
+            "striker_tsukasa_refrain", "striker_tsukasa_starfall", "striker_tsukasa_syncope",
+            "striker_common_ukemi", "striker_common_guard_form", "striker_rare_riptide",
+            "striker_rare_tempering", "striker_epic_falling_peak", "striker_epic_iron_vow");
+        var seeded = BestiaryState.Empty with { DiscoveredCardBaseIds = archived.Add(dawn) };
+        await repo.SaveAsync(acc, seeded, CancellationToken.None);
+
+        var dto = await client.GetFromJsonAsync<BestiaryDto>("/api/v1/bestiary");
+        var catalog = await client.GetFromJsonAsync<System.Text.Json.JsonElement>("/api/v1/catalog/cards");
+        Assert.Equal([dawn], dto!.DiscoveredCardBaseIds);
+        Assert.Equal([dawn], dto.AllKnownCardBaseIds.Where(id => id.StartsWith("universal_legend_", StringComparison.Ordinal)));
+        Assert.Equal([dawn], catalog.EnumerateObject().Select(p => p.Name)
+            .Where(id => id.StartsWith("universal_legend_", StringComparison.Ordinal)));
+        Assert.All(archived, id =>
+        {
+            Assert.DoesNotContain(id, dto.AllKnownCardBaseIds);
+            Assert.False(catalog.TryGetProperty(id, out _));
+        });
+        Assert.True(seeded.DiscoveredCardBaseIds.SetEquals((await repo.LoadAsync(acc, CancellationToken.None)).DiscoveredCardBaseIds));
+    }
+
+    [Fact]
     public async Task Get_WithoutHeader_Returns400()
     {
         _factory.ResetData();

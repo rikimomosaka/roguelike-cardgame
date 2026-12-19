@@ -32,7 +32,7 @@ dotnet test
 2. 確定分は `src/Core/Data/` に取り込む。カードは `CardOverrideMerger` の規則に従い旧バージョンと有効版を保つ。キャラは定義全体を照合する。反映後に一致を確認した重複分だけをローカルに退避し、上書きなしでテストする。`data-local/` 自体は Git に入れない。
 3. 追加・削除・改名・分類変更後は `node tools/card-codes.mjs` と `node tools/card-codes.mjs --check` で[管理番号と一覧](docs/current-card-pool-list.md)を更新・検査する。内部 ID はセーブでも参照される。変更・廃止時は `RetiredCards` と既存ランへの影響を確認する。
 4. 効果や枚数の変更後は Node 22.18 以降で `node tools/card-value-audit.mjs > docs/card-value-audit.md` を実行して UTF-8 で保存する。[査定基準](docs/current-card-value-baseline.md)と管理画面は `src/Client/src/cardValue/cardValue.ts` を共有する。
-5. [取得規則](docs/current-character-class-card-pool-spec.md)に従い、コモン・レア・エピックだけを選択キャラごとに各 20 種、ユニバーサル別枠を各 10 種とする。ストライカーは汎用 11 ＋ 共有 7 ＋ 本人専用 2。つかさはチュートリアル専用で共有枠を作らない。ボスのレジェンダリーはユニバーサル固定 1 ＋ クラス固定 1 ＋ 設計済みの本人専用 1。初期カード・絵違い・強化版を重複集計しない。
+5. [取得規則](docs/current-character-class-card-pool-spec.md)に従い、コモン・レア・エピックだけを選択キャラごとに各 20 種、ユニバーサル別枠を各 10 種とする。ストライカーは汎用 11 ＋ 共有 7 ＋ 本人専用 2。つかさはチュートリアル専用で共有・専用の報酬枠を作らない。カードでの連環付与はタクティシャン限定。ボスのレジェンダリーはユニバーサル固定 1 ＋ クラス固定 1 ＋ 設計済みの本人専用 1。初期カード・絵違い・強化版を重複集計しない。
 
 ## 戦闘と表示
 

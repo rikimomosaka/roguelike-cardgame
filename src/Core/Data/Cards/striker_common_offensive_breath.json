@@ -19,37 +19,33 @@
       "spec": {
         "rarity": 1,
         "cardType": "Skill",
-        "cost": 0,
+        "cost": 1,
         "effects": [
-          {
-            "action": "augmentCards",
-            "scope": "self",
-            "name": "bipolar",
-            "amount": 1,
-            "pile": "hand",
-            "select": "random",
-            "cardTypeFilter": "Attack"
-          },
           {
             "action": "draw",
             "scope": "self",
             "amount": 1
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "afterimage",
+            "maxComboMin": 3
           }
         ],
         "upgradedEffects": [
           {
-            "action": "augmentCards",
-            "scope": "self",
-            "name": "bipolar",
-            "amount": 1,
-            "pile": "hand",
-            "select": "choose",
-            "cardTypeFilter": "Attack"
-          },
-          {
             "action": "draw",
             "scope": "self",
             "amount": 1
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "afterimage",
+            "maxComboMin": 2
           }
         ],
         "keywords": [],

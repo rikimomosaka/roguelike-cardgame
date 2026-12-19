@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { cardArt, cardArtFull, heroCutin, HEROES_WITH_OWN_UI, heroUi, standingImage } from './assets'
 import art from './generated/adopted-art.json'
+import { cardArt as artIds, cardArtFull as fullArtIds } from './generated/actor-assets.json'
 
 function present(url: string | null) {
   expect(url).not.toBeNull()
@@ -68,6 +69,20 @@ describe('採用イラストと従来版', () => {
     for (const id of ['striker_epic_hundred_blows', 'striker_phase_calm_blade', 'striker_sera_ext_blade_gale']) {
       expect(cardArt(id)).not.toBe(cardArt(id, null, 'original'))
     }
+  })
+
+  it('汎用6種は全員同じ絵を使い、つかさの専用と旧レジェンダリーを一覧に残さない', () => {
+    for (const id of [
+      'striker_common_falcon_dive', 'striker_common_morning_dew',
+      'striker_rare_twin_falls', 'striker_rare_returning_wind',
+      'striker_epic_hailstorm', 'striker_epic_war_horn',
+    ]) {
+      const shared = cardArt(id)
+      present(shared)
+      for (const hero of HEROES_WITH_OWN_UI) expect(cardArt(id, hero)).toBe(shared)
+    }
+    expect(artIds.filter(id => id.startsWith('striker_tsukasa_'))).toEqual([])
+    expect(fullArtIds.filter(id => id.startsWith('universal_legend_'))).toEqual(['universal_legend_golden_dawn'])
   })
 
   it('試作の立ち絵は会話に登録しない', () => {

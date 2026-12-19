@@ -40,7 +40,7 @@ export const CARD_ART = {
   striker_common_step_in: { kind: 'scene', desc: `silhouette of an unknown swordsman dashing forward across a grass field at dawn, long speed lines, ${STYLE}` },
   striker_common_chain_fang: { kind: 'scene', desc: `two curved fang-shaped sword slash marks striking in a row, white and red energy, dark background, ${STYLE}` },
   striker_common_rising_break: { kind: 'scene', desc: `upward rising sword slash shockwave bursting from cracked ground, rocks flying up, ${STYLE}` },
-  striker_common_offensive_breath: { kind: 'scene', desc: `close-up of a gloved hand gripping a sword hilt tightly, glowing red breath mist swirling around it, ${STYLE}` },
+  // セラ専用「攻めの呼吸」と 2026-12-19 の汎用 6 種は gen-striker-pool-art.mjs を使う。
   striker_rare_rising_flurry: { kind: 'scene', desc: `a katana blade leaving a zigzag trail of many quick red cuts climbing upward into the air, sparks, dark background, ${STYLE}` },
   striker_rare_sunder: { kind: 'scene', desc: `a sword slash splitting a heavy iron tower shield cleanly in two halves, sparks flying, dark background, ${STYLE}` },
   striker_rare_converging_slash: { kind: 'scene', desc: `several sword trails converging into one blinding point of red light, radial lines, dark background, ${STYLE}` },

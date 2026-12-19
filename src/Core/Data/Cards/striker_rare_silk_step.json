@@ -20,31 +20,23 @@
         "cost": 0,
         "effects": [
           {
-            "action": "buff",
+            "action": "draw",
             "scope": "self",
-            "amount": 1,
-            "name": "comboCarryover"
+            "amount": 1
           }
         ],
         "upgradedEffects": [
           {
-            "action": "buff",
-            "scope": "self",
-            "amount": 1,
-            "name": "comboCarryover"
-          },
-          {
             "action": "draw",
             "scope": "self",
-            "amount": 1,
-            "maxComboMin": 3
+            "amount": 1
           }
         ],
         "keywords": [
           "wild"
         ],
         "upgradedKeywords": [
-          "wild"
+          "superwild"
         ],
         "usesPerTurn": 1,
         "upgradedUsesPerTurn": 1

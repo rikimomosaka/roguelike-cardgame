@@ -210,7 +210,7 @@ out.push('`node tools/card-codes.mjs` が組込データから作る。**手で�
 out.push('')
 out.push('## キャラクター別の報酬')
 out.push('')
-out.push('通常報酬はクラス汎用・解放済み全員の共有・本人専用の合計。つかさは共有なし。ユニバーサルの通常報酬は別枠。')
+out.push('通常報酬はクラス汎用・解放済み全員の共有・本人専用の合計。つかさはチュートリアル専用で共有・専用なし。非表示キャラの開発用ランは目標の対象外。ユニバーサルの通常報酬は別枠。')
 out.push('★はボス報酬の候補数。各キャラの行にはユニバーサル固定 1 種も含む。目標と差はコモン・レア・エピックだけで比べる。')
 out.push('')
 out.push('| 対象 | コモン | レア | エピック | ★ | 通常各目標 | 差 |')
@@ -224,13 +224,13 @@ function rewardRow(name, poolClass, characterId, target) {
   const legends = eligible.filter(({ card: { json }, spec }) =>
     (json.poolClass === poolClass || json.poolClass === 'Universal')
     && json.poolKinds?.includes('Legend') && spec.rarity === 4).length
-  const diff = counts.flatMap((n, i) => n === target ? [] : [
+  const diff = target == null ? '–' : counts.flatMap((n, i) => n === target ? [] : [
     tiers[i] + (n > target ? ' +' : ' −') + Math.abs(n - target),
   ]).join('、')
-  if (diff) problems.push(name + ' ' + diff)
-  out.push('| ' + [name, ...counts, legends, target, diff || '一致'].join(' | ') + ' |')
+  if (target != null && diff) problems.push(name + ' ' + diff)
+  out.push('| ' + [name, ...counts, legends, target ?? '–', diff || '一致'].join(' | ') + ' |')
 }
-for (const c of characters) rewardRow(c.name, c.characterClass, c.id, CLASS_TARGET)
+for (const c of characters) rewardRow(c.name, c.characterClass, c.id, c.hidden ? null : CLASS_TARGET)
 rewardRow(CLASS_NAME.U, 'Universal', null, UNIVERSAL_TARGET)
 out.push('')
 out.push('## 枠ごとの枚数')
