@@ -258,6 +258,40 @@ describe('AchievementsScreen', () => {
     expect(screen.queryByText(/sample_summon/)).not.toBeInTheDocument()
   })
 
+  it('全表示でも絞り込み後でも、レアリティごとにクラス順で並び、同じクラス内の順は保つ', async () => {
+    const card = (id: string, poolClass: catalogApi.CardPoolClass, rarity = 1): catalogApi.CardCatalogEntry => ({
+      id, name: id, displayName: null, poolClass, poolKinds: ['Reward'], rarity, cardType: 'Attack',
+      cost: 1, upgradedCost: 1, upgradable: true, description: '', upgradedDescription: null,
+    })
+    const cards = [
+      { ...card('カース', 'Universal', 5), poolClass: null, poolKinds: [], cardType: 'Curse' },
+      card('戦術・レジェンダリー', 'Tactician', 4), card('防御・エピック', 'Guardian', 3),
+      card('強化・レア', 'Enhancer', 2), card('強化', 'Enhancer'), card('防御', 'Guardian'),
+      card('攻撃1', 'Striker'), card('攻撃・レア', 'Striker', 2), card('攻撃2', 'Striker'),
+      card('戦術', 'Tactician'), card('共通', 'Universal'),
+    ]
+    const ids = cards.map(entry => entry.id)
+    vi.mocked(bestiaryApi.getBestiary).mockResolvedValue({
+      ...emptyBestiary, allKnownCardBaseIds: ids, discoveredCardBaseIds: ids,
+    })
+    vi.mocked(catalogApi.getCardCatalog).mockResolvedValue(Object.fromEntries(cards.map(entry => [entry.id, entry])))
+
+    const { container } = render(<AchievementsScreen accountId="a" onBack={() => { }} />)
+    fireEvent.click(await screen.findByRole('tab', { name: 'カード' }))
+    const names = () => Array.from(container.querySelectorAll('.achievements__card-grid .card__name'), el => el.textContent)
+    await waitFor(() => expect(names()).toEqual([
+      '攻撃1', '攻撃2', '防御', '戦術', '強化', '共通',
+      '攻撃・レア', '強化・レア', '防御・エピック', '戦術・レジェンダリー', 'カース',
+    ]))
+
+    const pools = screen.getByRole('group', { name: 'カードのクラスで絞り込み' })
+    only(pools, 'エンハンサー')
+    fireEvent.click(within(pools).getByRole('button', { name: 'ストライカー' }))
+    await waitFor(() => expect(names()).toEqual(['攻撃1', '攻撃2', '強化', '攻撃・レア', '強化・レア']))
+    fireEvent.change(screen.getByRole('searchbox', { name: 'カードを検索' }), { target: { value: 'レア' } })
+    expect(names()).toEqual(['攻撃・レア', '強化・レア'])
+  })
+
   it('クラスを 1 つだけ選ぶと、クラスの行とタイプの行の間にキャラクターの行が出て、選ぶとそのキャラのプールに絞る', async () => {
     render(<AchievementsScreen accountId="a" onBack={() => { }} />)
     fireEvent.click(await screen.findByRole('tab', { name: /^カード/ }))

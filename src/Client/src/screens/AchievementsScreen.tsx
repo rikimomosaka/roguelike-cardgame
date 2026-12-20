@@ -70,6 +70,12 @@ const CARD_POOL_FILTERS: { value: CardPoolFilter; label: string }[] = [
   { value: 'unpooled', label: 'プール外' },
 ]
 
+// 絞り込み前にボタンと同じ順で安定ソートし、各レアリティ内でも同じクラス順を保つ。
+const CARD_CLASS_ORDER = new Map<string, number>(CARD_POOL_FILTERS.map(({ value }, index) => [value, index]))
+function cardClassOrder(poolClass: CardPoolClass | null): number {
+  return CARD_CLASS_ORDER.get(poolClass ?? 'unpooled') ?? CARD_CLASS_ORDER.size
+}
+
 const CARD_RARITY_FILTERS: { value: CardRarity; label: string }[] = [
   { value: 'c', label: 'コモン' },
   { value: 'r', label: 'レア' },
@@ -432,7 +438,8 @@ function CardsTab({ allIds, discovered, players = [] }: {
       // 検索に使う文字: 名前と、一覧のカードに見えている説明文（強化後の文は見えていないので含めない）。
       searchText: (disp.name + ' ' + cardDescPlainText(disp.description, searchCardNames)).toLocaleLowerCase('ja'),
     }
-  }), [allIds, cardCatalog, discovered, searchCardNames])
+  }).sort((a, b) => cardClassOrder(a.poolClass) - cardClassOrder(b.poolClass)),
+  [allIds, cardCatalog, discovered, searchCardNames])
 
   const codeOwners = useMemo(() => cardCodeOwners(cardCatalog), [cardCatalog])
   // 登場済み = 遊べるキャラ（準備中のキャラの共有は、まだプールに出ない）。
