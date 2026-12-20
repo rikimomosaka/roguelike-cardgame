@@ -3,7 +3,11 @@ import { createAccountAndOpenMenu } from './account'
 
 async function checkCharacterRows(page: Page) {
   const cells = page.locator('.achievements__character-cell')
-  await expect(cells.nth(2)).toBeVisible()
+  await expect.poll(() => cells.locator('[data-portrait]').evaluateAll(items =>
+    items.map(item => item.getAttribute('data-portrait')))).toEqual([
+    'default', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra',
+    'striker_shion', 'striker_cain', 'tactician_arle',
+  ])
   await page.evaluate(() => document.fonts.ready)
   // スクロール前から次の行の立ち絵が見える。
   await expect(cells.nth(2).locator('.achievements__character-portrait')).toBeInViewport({ ratio: 0.1 })

@@ -13,7 +13,7 @@ export function TitlePortraits() {
         <path d="M-232 0H232M-204 0 0-113 204 0 0 113Z" />
         <path fill="currentColor" d="M-240 0l13-6 13 6-13 6zM240 0l-13-6-13 6 13 6zM0 96l8 16-8 8-8-8z" />
       </svg>
-      {['striker_shion', 'default', 'striker_cain'].map(id => (
+      {['default', 'striker_shion', 'striker_cain'].map(id => (
         <div className="title-portraits__leaf" key={id} data-portrait={id}>
           <img src={resolveCharacterPortrait(id)} alt="" draggable={false} />
         </div>

@@ -64,7 +64,7 @@ public static class CharacterJsonLoader
 
             // "hidden": true でキャラ選択・図鑑に出さない（チュートリアル専用キャラ用）。
             bool hidden = r.TryGetProperty("hidden", out var hiddenEl) && hiddenEl.ValueKind == JsonValueKind.True;
-            // "releaseWave": 実装の陣（省略時 1）。並び順に使う。
+            // "releaseWave": 実装の陣（省略時 1）。表示順が未指定の場合に使う。
             int releaseWave = ParseOptionalIntInRange(r, "releaseWave", 1, 1, int.MaxValue, id);
 
             int cardCodeNumber = ParseOptionalIntInRange(r, "cardCodeNumber", 0, 0, 9, id);

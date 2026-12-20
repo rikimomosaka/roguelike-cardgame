@@ -17,7 +17,9 @@ import { CharacterTile } from './AchievementsScreen'
 import './AchievementsScreen.css'
 import './CharacterPickScreen.css'
 
-const CHARACTER_CLASSES: Array<{ id: CharacterClass; label: string }> = [
+type ClassFilter = CharacterClass | 'all'
+const CHARACTER_CLASSES: Array<{ id: ClassFilter; label: string }> = [
+  { id: 'all', label: '全員' },
   { id: 'Striker', label: 'ストライカー' },
   { id: 'Guardian', label: 'ガーディアン' },
   { id: 'Tactician', label: 'タクティシャン' },
@@ -43,7 +45,7 @@ export function CharacterPickScreen(props: Props) {
   const practiceId = tutorial?.heroId
   const [characters, setCharacters] = useState<CharacterCatalog | null>(null)
   const [cards, setCards] = useState<CardCatalog | null>(null)
-  const [activeClass, setActiveClass] = useState<CharacterClass>('Striker')
+  const [activeClass, setActiveClass] = useState<ClassFilter>(tutorial ? 'Striker' : 'all')
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [loadError, setLoadError] = useState<string | null>(null)
   const [startError, setStartError] = useState<string | null>(null)
@@ -74,7 +76,7 @@ export function CharacterPickScreen(props: Props) {
           // サーバーに旧版の紹介が残っていても、つかさは案内役の一文だけを表示する。
           const intro = 'チュートリアルの案内役。'
           visible[practiceId] = {
-            ...hero, hidden: false, releaseWave: 0,
+            ...hero, hidden: false,
             description: hero.description?.startsWith(intro) ? intro : hero.description,
           }
         }
@@ -88,11 +90,16 @@ export function CharacterPickScreen(props: Props) {
     return () => { cancelled = true }
   }, [reloadKey, practiceId])
 
-  const visibleCharacters = useMemo(() => Object.values(characters ?? {})
-    .filter(character => !character.hidden && (character.characterClass ?? 'Striker') === activeClass)
-    // 並びは実装の陣の順（同じ陣の中はサーバーが返す順 = ID 順）。2026-12-04〜。
-    .sort((left, right) => (left.releaseWave ?? 1) - (right.releaseWave ?? 1)),
-  [activeClass, characters])
+  const roster = useMemo(() => {
+    const heroes = Object.values(characters ?? {}).filter(character => !character.hidden)
+    // 通常はカタログ順。練習中だけ案内役を先頭に置く。
+    return practiceId && characters?.[practiceId]
+      ? [characters[practiceId], ...heroes.filter(character => character.id !== practiceId)]
+      : heroes
+  }, [characters, practiceId])
+  const byClass = (id: ClassFilter) => id === 'all' ? roster
+    : roster.filter(character => (character.characterClass ?? 'Striker') === id)
+  const visibleCharacters = byClass(activeClass)
 
   const ready = tutorial ? selectedIds[0] === practiceId : selectedIds.length > 0
 
@@ -144,7 +151,7 @@ export function CharacterPickScreen(props: Props) {
       </header>
 
       <nav className="character-pick__tabs" aria-label="クラス" role="tablist">
-        {CHARACTER_CLASSES.map(characterClass => (
+        {CHARACTER_CLASSES.filter(item => !tutorial || item.id !== 'all').map(characterClass => (
           <button
             key={characterClass.id}
             type="button"
@@ -155,8 +162,7 @@ export function CharacterPickScreen(props: Props) {
             disabled={starting}
           >
             {characterClass.label}
-            <span>{Object.values(characters ?? {}).filter(character =>
-              !character.hidden && (character.characterClass ?? 'Striker') === characterClass.id).length}</span>
+            <span>{byClass(characterClass.id).length}</span>
           </button>
         ))}
       </nav>
@@ -296,6 +302,6 @@ export function CharacterPickScreen(props: Props) {
   )
 }
 
-function classLabel(characterClass: CharacterClass): string {
+function classLabel(characterClass: ClassFilter): string {
   return CHARACTER_CLASSES.find(entry => entry.id === characterClass)?.label ?? characterClass
 }

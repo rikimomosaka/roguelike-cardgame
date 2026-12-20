@@ -78,8 +78,7 @@ export function RoomLobbyScreen({ accountId, onStarted, onLeft }: Props) {
   }
 
   const pickable = useMemo(() => Object.values(characters ?? {})
-    .filter(character => !character.hidden && character.playable !== false)
-    .sort((left, right) => (left.releaseWave ?? 1) - (right.releaseWave ?? 1)),
+    .filter(character => !character.hidden && character.playable !== false),
   [characters])
 
   async function run(action: () => Promise<RoomDto | void>) {

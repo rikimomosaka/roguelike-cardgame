@@ -323,7 +323,7 @@ public sealed class CatalogController : ControllerBase
     public IActionResult GetCharacters()
     {
         var result = new Dictionary<string, CharacterCatalogEntryDto>(_data.Characters.Count);
-        // 辞書の並びも表示順（実装の陣 → クラス）にしておく。
+        // キャラ選択とルームはこの順を保って絞り込む。
         foreach (var def in CharacterDefinition.InDisplayOrder(_data.Characters.Values))
         {
             var id = def.Id;

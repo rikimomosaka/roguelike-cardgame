@@ -37,6 +37,12 @@ describe('LoginScreen', () => {
     vi.unstubAllGlobals()
   })
 
+  it('タイトルの立ち絵もセラ、シオン、カインの順に並べる', () => {
+    const { container } = renderScreen()
+    expect(Array.from(container.querySelectorAll('.title-portraits__leaf'), item => item.getAttribute('data-portrait')))
+      .toEqual(['default', 'striker_shion', 'striker_cain'])
+  })
+
   it('renders both tabs', () => {
     renderScreen()
     expect(screen.getByRole('tab', { name: '新規作成' })).toBeInTheDocument()

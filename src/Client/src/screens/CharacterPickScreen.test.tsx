@@ -127,15 +127,36 @@ describe('CharacterPickScreen', () => {
     vi.mocked(fetchPartyLimit).mockResolvedValue(1)
   })
 
+  it('全員からクラスを絞ってもカタログ順を保ち、準備中と非表示を区別する', async () => {
+    vi.mocked(fetchCharacterCatalog).mockResolvedValue({
+      ...characters,
+      guardian_mireille: { ...characters.default, id: 'guardian_mireille', name: 'ミレイユ', characterClass: 'Guardian', playable: false },
+      striker_cain: { ...characters.default, id: 'striker_cain', name: 'カイン', releaseWave: 3 },
+      tactician_arle: { ...characters.default, id: 'tactician_arle', name: 'アルル', characterClass: 'Tactician', releaseWave: 2 },
+      tutorial_tsukasa: { ...characters.default, id: 'tutorial_tsukasa', name: 'つかさ', hidden: true },
+    })
+    const { container } = renderPicker()
+    await screen.findByLabelText('ミレイユ（準備中・選択できません）')
+    const ids = () => Array.from(container.querySelectorAll('[data-portrait]'), item => item.getAttribute('data-portrait'))
+    expect(ids()).toEqual(['default', 'guardian_mireille', 'striker_cain', 'tactician_arle'])
+    fireEvent.click(screen.getByRole('tab', { name: /ストライカー/ }))
+    expect(ids()).toEqual(['default', 'striker_cain'])
+    fireEvent.click(screen.getByRole('tab', { name: /全員/ }))
+    expect(ids()).toHaveLength(4)
+  })
+
   it('練習のつかさは選択枠と選択後の表示にピック専用の絵を使う', async () => {
     const id = 'tutorial_tsukasa'
     vi.mocked(fetchCharacterCatalog).mockResolvedValue({
+      ...characters,
       [id]: { ...characters.default, id, name: '歌言つかさ', hidden: true },
     })
     const { container } = renderPicker({
       tutorial: { heroId: id, onSelect: vi.fn(), onOther: vi.fn(), onStart: vi.fn(), onSkip: vi.fn() },
     })
     const tile = await screen.findByRole('button', { name: '歌言つかさを選択' })
+    expect(container.querySelector('.character-pick__tile')).toBe(tile)
+    expect(screen.queryByRole('tab', { name: /全員/ })).toBeNull()
     const image = tile.querySelector('.achievements__character-portrait img')!
     const pick = '/assets/portraits_hd/tutorial_tsukasa_pick.webp'
     expect(image).toHaveAttribute('src', pick)

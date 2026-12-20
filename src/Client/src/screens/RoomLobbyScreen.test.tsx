@@ -87,6 +87,20 @@ describe('RoomLobbyScreen', () => {
     })
   })
 
+  it('選べるキャラを実装の陣で並べ直さずにカタログ順で表示する', async () => {
+    vi.mocked(fetchCharacterCatalog).mockResolvedValue({
+      ...characters,
+      striker_cain: { ...character('striker_cain', 'カイン'), releaseWave: 3 },
+      tactician_arle: { ...character('tactician_arle', 'アルル'), characterClass: 'Tactician', releaseWave: 2 },
+      tutorial_tsukasa: { ...character('tutorial_tsukasa', 'つかさ'), hidden: true },
+      guardian_mireille: { ...character('guardian_mireille', 'ミレイユ'), playable: false },
+    })
+    const { container } = renderLobby()
+    await screen.findByRole('button', { name: 'アルルを選択' })
+    expect(Array.from(container.querySelectorAll('[data-portrait]'), item => item.getAttribute('data-portrait')))
+      .toEqual(['default', 'striker_shion', 'striker_cain', 'tactician_arle'])
+  })
+
   it('ルーム番号と席の一覧を出す。ホストには印が付く', async () => {
     renderLobby()
     expect(await screen.findByText('123456')).toBeInTheDocument()

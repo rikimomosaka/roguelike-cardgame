@@ -97,6 +97,22 @@ public sealed class DevContentControllerTests : IClassFixture<DevWebApplicationF
     }
 
     [Fact]
+    public async Task Workbench_and_art_variants_preserve_catalog_order()
+    {
+        var client = _factory.CreateClient();
+        var catalog = await client.GetFromJsonAsync<JsonElement>("/api/v1/catalog/characters");
+        var ids = catalog.EnumerateObject().Select(property => property.Name).ToArray();
+        var characters = await client.GetFromJsonAsync<JsonElement>("/api/dev/content/characters");
+        Assert.Equal(ids, characters.EnumerateArray().Select(item => item.GetProperty("id").GetString()));
+
+        var art = await client.GetFromJsonAsync<JsonElement>("/api/dev/card-art/universal_basic_attack");
+        Assert.Equal(ids, art.GetProperty("variantOptions").EnumerateArray().Select(item => item.GetProperty("id").GetString()));
+        var variants = art.GetProperty("entries").EnumerateArray()
+            .Select(entry => entry.GetProperty("variant").GetString()).Where(id => id != null).ToArray();
+        Assert.Equal(ids.Where(id => variants.Contains(id)), variants);
+    }
+
+    [Fact]
     public async Task Lists_expose_classification_needed_by_workbench_filters()
     {
         var client = _factory.CreateClient();

@@ -145,7 +145,7 @@ html[data-frame="gilded"] [data-portrait="striker_cain"] { --gf-aura: linear-gra
   width: 120px;
   image-rendering: pixelated;
 }
-.title-portraits__leaf[data-portrait="default"] { z-index: 1; translate: 0 -17px; }
+.title-portraits__leaf:nth-of-type(2) { z-index: 1; translate: 0 -17px; }
 .title-portraits__leaf:first-of-type { rotate: -10deg; }
 .title-portraits__leaf:last-child { rotate: 10deg; }
 .title-portraits__leaf::after {

@@ -87,18 +87,28 @@ public sealed class CharacterFoundationJsonTests
     }
 
     [Fact]
-    public void Characters_are_listed_by_release_wave_then_class()
+    public void Visible_characters_follow_roster_order_without_placeholders()
     {
-        // 並び順（2026-12-04〜）: 実装の陣 → ストライカー・ガーディアン・タクティシャン・エンハンサー。
-        // 初期の 4 人（セラ・ミレイユ・ユノ・リラ）の後に、第二陣のシオン・アルル。
         var catalog = EmbeddedDataLoader.LoadCatalog();
         var ids = CharacterDefinition.InDisplayOrder(catalog.Characters.Values)
             .Where(c => !c.Hidden).Select(c => c.Id).ToArray();
-        // 第三陣は断絶鎌魔カイン（2026-12-06）。
-        Assert.Equal(new[] { "default", "guardian_mireille", "tactician_yuno", "enhancer_lyra", "striker_shion", "tactician_arle", "striker_cain" }, ids);
+        Assert.Equal(new[] { "default", "guardian_mireille", "tactician_yuno", "enhancer_lyra", "striker_shion", "striker_cain", "tactician_arle" }, ids);
         Assert.Equal(3, catalog.Characters["striker_cain"].ReleaseWave);
         Assert.Equal(2, catalog.Characters["striker_shion"].ReleaseWave);
         Assert.Equal(1, CharacterJsonLoader.Parse(
             """{"id":"c","name":"c","maxHp":50,"startingGold":0,"potionSlotCount":3,"deck":["strike"]}""").ReleaseWave);
+    }
+
+    [Fact]
+    public void Roster_order_precedes_release_wave_and_keeps_other_ids()
+    {
+        string[] ids = [
+            "default", "guardian_mireille", "tactician_yuno", "enhancer_lyra",
+            "striker_shion", "guardian_sylvie", "tactician_theo", "enhancer_ceres",
+            "striker_cain", "guardian_baldo", "tactician_arle", "enhancer_lilith",
+            "extra_a", "extra_b",
+        ];
+        var characters = ids.Reverse().Select(id => new CharacterDefinition(id, id, 50, 0, 3, []));
+        Assert.Equal(ids, CharacterDefinition.InDisplayOrder(characters).Select(c => c.Id));
     }
 }

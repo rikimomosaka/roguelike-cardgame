@@ -971,7 +971,7 @@ export type CharacterCatalogEntryDto = {
   defense?: number
   /** キャラ選択・図鑑に出さない（チュートリアル専用キャラ）。 */
   hidden?: boolean
-  /** 実装の陣（1 = 初期の 4 人）。並び順に使う。 */
+  /** 実装の陣。表示にはサーバーのカタログ順を使う。 */
   releaseWave?: number
   /** false = 準備中（表示はするが選べない。初期デッキも届かない）。 */
   playable?: boolean

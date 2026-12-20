@@ -71,7 +71,6 @@ public sealed class BestiaryController : ControllerBase
             .Select(effect => effect.UnitId!)
             .ToHashSet(StringComparer.Ordinal);
 
-        // 並びは実装の陣 → クラス順（CharacterDefinition.InDisplayOrder）。
         var players = CharacterDefinition.InDisplayOrder(_data.Characters.Values)
             .Where(character => !character.Hidden)
             .Select(character => new BestiaryCharacterDto(

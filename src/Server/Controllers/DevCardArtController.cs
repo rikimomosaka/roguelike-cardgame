@@ -158,9 +158,8 @@ public sealed class DevCardArtController : ControllerBase
                 System.IO.File.Exists(Path.Combine(_repoRoot, PublicDir, name + ".png")),
                 System.IO.File.Exists(SourcePng(name)),
                 note);
-        }).ToList();
-        var variants = _data.Characters.Values
-            .OrderBy(c => c.Id, StringComparer.Ordinal)
+        }).OrderBy(entry => entry.Variant is null ? -1 : CharacterDefinition.DisplayRank(entry.Variant)).ToList();
+        var variants = CharacterDefinition.InDisplayOrder(_data.Characters.Values)
             .Select(c => new VariantOptionDto(c.Id, c.Name))
             .ToList();
         return new CardArtInfoDto(cardId, entries, variants,

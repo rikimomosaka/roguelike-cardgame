@@ -92,7 +92,8 @@
 .character-pick__tabs {
   margin: 0 30px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   border-inline: 1px solid var(--border-dark);
 }
 

@@ -9,6 +9,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
 using RoguelikeCardGame.Core.Cards;
+using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Relics;
 
 namespace RoguelikeCardGame.Server.Services;
@@ -97,6 +98,7 @@ public sealed class DevContentService
         var baseDocuments = ReadBaseDocuments(info);
         var overrides = DevOverrideLoader.Load(_catalogProvider.OverrideRoot, info.OverrideDirectory);
         var ids = baseDocuments.Keys.Concat(overrides.Keys).Distinct(StringComparer.Ordinal).OrderBy(id => id, StringComparer.Ordinal);
+        if (info.Id == "characters") ids = ids.OrderBy(CharacterDefinition.DisplayRank);
         return ids.Select(id =>
         {
             baseDocuments.TryGetValue(id, out var baseJson);
