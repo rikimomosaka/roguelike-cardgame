@@ -92,7 +92,7 @@
 
 .achievements__tab {
   position: relative;
-  padding: 7px 22px 9px;
+  padding: 4px 22px 6px;
   cursor: pointer;
   font-family: 'Cinzel', serif;
   font-size: 15px;
@@ -100,9 +100,8 @@
   color: color-mix(in srgb, var(--gold-deep) 78%, transparent);
   background: transparent;
   border: none;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
+  white-space: nowrap;
+  line-height: 1.3;
   transition: color 0.12s ease;
 }
 
@@ -122,17 +121,6 @@
   bottom: -1px;
   height: 2px;
   background: linear-gradient(90deg, transparent, var(--gold-deep), transparent);
-}
-
-.achievements__tab-count {
-  font-family: var(--font-label);
-  font-size: var(--fs-sm);
-  color: var(--fg-dim);
-  letter-spacing: 1px;
-}
-
-.achievements__tab--active .achievements__tab-count {
-  color: var(--gold-deep);
 }
 
 /* ---------- Content area (scroll host) ---------- */
@@ -1156,14 +1144,12 @@
   object-position: center bottom;
 }
 
-/* ---------- 1 画面に左右 2 体がちょうど収まる高さ ----------
-   スクロール領域の高さ（コンテナクエリ）から 1 枠の高さを決める。
-   3 体目以降はスクロールで見る。 */
+/* モンスターとルームでは、左右 2 体でスクロール領域の高さを使う。 */
 .achievements__scroll {
   container-type: size;
 }
 
-/* 1 行に収まる時（ストライカーだけ等）も、わずかにスクロールできる状態にしておく。
+/* 1 行で領域を使い切る時も、わずかにスクロールできる状態にしておく。
  * ブラウザはスクロールできる枠を別の描き方にするため、スクロールの有無で中身が
  * 1 ピクセル弱ずれて見える（拡大率 125% などで目立つ）。常に同じ描き方にしてずれを防ぐ（2026-12-04）。 */
 .achievements__character-grid {
@@ -1227,8 +1213,46 @@
   align-content: start;
 }
 
+/* 図鑑とキャラ選択は左列の自然な高さで 1 行を決め、次の行の立ち絵を見せる。
+   右列の長文は行の高さに含めず、各欄の中でスクロールする。 */
+.achievements__character-grid--players {
+  row-gap: 8px;
+  align-items: stretch;
+}
+
+.achievements__character-grid--players .achievements__character-cell {
+  height: auto;
+}
+
+.achievements__character-grid--players .achievements__character-summary {
+  padding-block: 12px 7px;
+  gap: 5px;
+}
+
+.achievements__character-grid--players .achievements__character-portrait {
+  width: 114px;
+}
+
+.achievements__character-grid--players .achievements__character-summary .actor-stats__item {
+  padding-block: 0;
+}
+
+.achievements__character-grid--players .achievements__character-details--player {
+  contain: size;
+  padding-block: 7px;
+  grid-template-rows: 1.2fr 1fr 1fr;
+}
+
+.achievements__character-grid--players .achievements__character-section {
+  padding-block: 4px;
+}
+
+.achievements__character-grid--players :is(.achievements__character-section h3, .achievements__deck-open) {
+  margin-bottom: 2px;
+}
+
 /* ---------- 名札（2026-11-29） ----------
-   立ち絵の枠（126px）より広い不透明な枠を、立ち絵の下端に重ねる。立ち絵の下の切れ目と余った下端を隠す。
+   立ち絵の枠より広い不透明な枠を、立ち絵の下端に重ねる。立ち絵の下の切れ目と余った下端を隠す。
    名前の上に、クラス名（モンスターは種別）を小さく中央揃えで出す。 */
 .achievements__nameplate {
   --name-color: var(--gold-soft);

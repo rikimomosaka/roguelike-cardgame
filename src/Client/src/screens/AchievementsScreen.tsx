@@ -203,27 +203,6 @@ export function AchievementsScreen({ accountId, onBack }: Props) {
     </main>
   )
 
-  // カードの数は、図鑑に並べる物（敵専用を除き、全クラス共通の基本カードを 1 枚にまとめた後）で数える。
-  const discoveredCards = new Set(bestiary.discoveredCardBaseIds)
-  const cardEntries = bestiaryCardEntries(bestiary.allKnownCardBaseIds, null)
-  const cardCounts = {
-    found: cardEntries.filter(entry => entry.memberIds.some(id => discoveredCards.has(id))).length,
-    total: cardEntries.length,
-  }
-  const counts = {
-    characters: {
-      // 数えるのは操作キャラだけ（味方専用のキャラは並べない）。
-      found: bestiary.playerCharacters.filter(character => character.isDiscovered).length,
-      total: bestiary.playerCharacters.length,
-    },
-    cards: cardCounts,
-    relics: { found: bestiary.discoveredRelicIds.length, total: bestiary.allKnownRelicIds.length },
-    potions: { found: bestiary.discoveredPotionIds.length, total: bestiary.allKnownPotionIds.length },
-    enemies: { found: bestiary.encounteredEnemyIds.length, total: bestiary.allKnownEnemyIds.length },
-    collection: bestiary.summonCollection?.length ?? 0,
-    history: history.length,
-  }
-
   return (
     <main className="achievements">
       <div className="achievements__pattern" aria-hidden="true" />
@@ -235,20 +214,13 @@ export function AchievementsScreen({ accountId, onBack }: Props) {
         </header>
 
         <div className="achievements__tabs" role="tablist">
-          <TabButton label="キャラクター" count={`${counts.characters.found} / ${counts.characters.total}`}
-            active={tab === 'characters'} onClick={() => setTab('characters')} />
-          <TabButton label="カード" count={`${counts.cards.found} / ${counts.cards.total}`}
-            active={tab === 'cards'} onClick={() => setTab('cards')} />
-          <TabButton label="レリック" count={`${counts.relics.found} / ${counts.relics.total}`}
-            active={tab === 'relics'} onClick={() => setTab('relics')} />
-          <TabButton label="消耗品" count={`${counts.potions.found} / ${counts.potions.total}`}
-            active={tab === 'potions'} onClick={() => setTab('potions')} />
-          <TabButton label="モンスター" count={`${counts.enemies.found} / ${counts.enemies.total}`}
-            active={tab === 'enemies'} onClick={() => setTab('enemies')} />
-          <TabButton label="コレクション" count={`${counts.collection}`}
-            active={tab === 'collection'} onClick={() => setTab('collection')} />
-          <TabButton label="履歴" count={`${counts.history}`}
-            active={tab === 'history'} onClick={() => setTab('history')} />
+          <TabButton label="キャラクター" active={tab === 'characters'} onClick={() => setTab('characters')} />
+          <TabButton label="カード" active={tab === 'cards'} onClick={() => setTab('cards')} />
+          <TabButton label="レリック" active={tab === 'relics'} onClick={() => setTab('relics')} />
+          <TabButton label="消耗品" active={tab === 'potions'} onClick={() => setTab('potions')} />
+          <TabButton label="モンスター" active={tab === 'enemies'} onClick={() => setTab('enemies')} />
+          <TabButton label="コレクション" active={tab === 'collection'} onClick={() => setTab('collection')} />
+          <TabButton label="履歴" active={tab === 'history'} onClick={() => setTab('history')} />
         </div>
 
         <section className="achievements__content">
@@ -288,8 +260,8 @@ export function AchievementsScreen({ accountId, onBack }: Props) {
   )
 }
 
-function TabButton({ label, count, active, onClick }: {
-  label: string; count?: string; active: boolean; onClick: () => void
+function TabButton({ label, active, onClick }: {
+  label: string; active: boolean; onClick: () => void
 }) {
   return (
     <button
@@ -298,8 +270,7 @@ function TabButton({ label, count, active, onClick }: {
       onClick={onClick}
       className={'achievements__tab' + (active ? ' achievements__tab--active' : '')}
     >
-      <span>{label}</span>
-      {count !== undefined && <span className="achievements__tab-count">{count}</span>}
+      {label}
     </button>
   )
 }
@@ -697,7 +668,7 @@ function CharactersTab({ players }: {
       </>)}
       <div className="achievements__scroll">
         {characters.length === 0 && <p className="achievements__empty">該当するキャラクターはいません。</p>}
-        <div className="achievements__character-grid">
+        <div className="achievements__character-grid achievements__character-grid--players">
           {characters.map(character => (
             <CharacterTile
               key={character.id}

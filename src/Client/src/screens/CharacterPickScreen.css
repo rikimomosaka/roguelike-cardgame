@@ -297,17 +297,17 @@
   html[data-motion='reduced'] .character-pick__tab { animation: none; transition: none; }
 
 
-/* 1 画面に左右 2 体がちょうど収まる高さ（本文領域の高さに合わせる）。 */
-.character-pick__body {
-  container-type: size;
-}
-
 /* ---------- アーカイブと同じキャラクター枠（2026-11-29〜） ----------
    枠は AchievementsScreen.css の .achievements__character-cell。ここでは選択の見た目だけを足す。 */
 .character-pick__body:has(.character-pick__scroll) {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  padding-block: 6px;
+}
+/* 選択表示の分を左右共通で確保し、能力値とデッキの下端をそろえる。 */
+.character-pick__body .achievements__character-cell {
+  padding-bottom: 34px;
 }
 .character-pick__scroll {
   flex: 1;

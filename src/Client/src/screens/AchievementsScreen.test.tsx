@@ -157,7 +157,7 @@ describe('AchievementsScreen', () => {
     expect(screen.queryByRole('tab', { name: '味方' })).toBeNull()
     expect(screen.queryByRole('tab', { name: 'プレイヤー' })).toBeNull()
     expect(screen.queryByText('ウィスプ')).toBeNull()
-    expect(screen.getByRole('tab', { name: /キャラクター/ })).toHaveTextContent('1 / 1')
+    expect(screen.getByText('1 / 1 発見')).toBeInTheDocument()
   })
 
   it('どのタブも検索・絞り込みをたためて、名前のほか効果の文でも探せる', async () => {
@@ -193,10 +193,8 @@ describe('AchievementsScreen', () => {
       summonCollection: ['summon.wisp.r1.c1.hf', 'summon.wisp.r1.c1.hf', 'summon.jaw_worm.r2.c1.hf'],
     })
     const { container } = render(<AchievementsScreen accountId="a" onBack={() => { }} />)
-    const tab = await screen.findByRole('tab', { name: /コレクション/ })
-    expect(tab.textContent).toContain('3')
-
-    fireEvent.click(tab)
+    fireEvent.click(await screen.findByRole('tab', { name: 'コレクション' }))
+    expect(screen.getByText('3 枚')).toBeInTheDocument()
     await waitFor(() => expect(container.querySelectorAll('.achievements__card-cell')).toHaveLength(3))
   })
 
@@ -207,16 +205,11 @@ describe('AchievementsScreen', () => {
   })
 
   it('places the card archive between characters and relics and filters summon cards', async () => {
-    const { container } = render(<AchievementsScreen accountId="a" onBack={() => { }} />)
-    await screen.findByRole('tab', { name: /キャラクター/ })
-
-    const topLabels = Array.from(
-      container.querySelectorAll('.achievements__tabs > .achievements__tab'),
-      element => element.textContent?.replace(/\s+/g, ' ').trim(),
-    )
-    expect(topLabels[0]).toMatch(/^キャラクター/)
-    expect(topLabels[1]).toMatch(/^カード/)
-    expect(topLabels[2]).toMatch(/^レリック/)
+    render(<AchievementsScreen accountId="a" onBack={() => { }} />)
+    const tabs = await screen.findAllByRole('tab')
+    expect(tabs.map(tab => tab.textContent)).toEqual([
+      'キャラクター', 'カード', 'レリック', '消耗品', 'モンスター', 'コレクション', '履歴',
+    ])
 
     fireEvent.click(screen.getByRole('tab', { name: /^カード/ }))
     only(await screen.findByRole('group', { name: 'カードタイプで絞り込み' }), 'サモン')
@@ -373,9 +366,7 @@ describe('AchievementsScreen', () => {
 
   it('基本カードはチェックを入れた時だけ並び、攻撃の基本は古い ID の分もまとめて 1 枚、ユニバーサルの枠で出す', async () => {
     const { container } = render(<AchievementsScreen accountId="a" onBack={() => { }} />)
-    // タブの枚数は、敵専用を除き・攻撃の基本を 1 枚にまとめた数（9 種のうち 7 枚）。
-    expect(await screen.findByRole('tab', { name: /^カード/ })).toHaveTextContent('2 / 7')
-    fireEvent.click(screen.getByRole('tab', { name: /^カード/ }))
+    fireEvent.click(await screen.findByRole('tab', { name: 'カード' }))
     await screen.findByText('ストライク')
     const cells = () => container.querySelectorAll('.achievements__card-cell').length
     // カードのカタログを読み込むまでは基本カードかどうか分からない（一瞬 7 枚並ぶ）ので、読み込みを待つ。
@@ -384,6 +375,7 @@ describe('AchievementsScreen', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: '基本カードを表示' }))
     // 攻撃の基本（古い ID の分も 1 枚に）と足固めが増える。
     expect(cells()).toBe(7)
+    expect(screen.getByText('2 / 7 発見')).toBeInTheDocument()
     const poolFilters = screen.getByRole('group', { name: 'カードのクラスで絞り込み' })
     only(poolFilters, 'ユニバーサル')
     // 防御（ユニバーサル）と、まとめた攻撃の基本。

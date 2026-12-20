@@ -184,7 +184,7 @@ export function CharacterPickScreen(props: Props) {
         ) : (
           // 表示はアーカイブ（実績画面）のキャラクター枠と同じ。枠を押すと選択、もう一度で解除。
           <div className="achievements__scroll character-pick__scroll">
-            <div className="achievements__character-grid">
+            <div className="achievements__character-grid achievements__character-grid--players">
               {visibleCharacters.map(character => {
                 const order = selectedIds.indexOf(character.id)
                 const selected = order >= 0
