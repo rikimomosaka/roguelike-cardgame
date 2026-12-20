@@ -504,7 +504,7 @@ public static class CardTextFormatter
         // retainSelf は Phase 10.5.M2 で「待機」キーワード化された。後方互換のため
         // formatter は文言を残すが、新規カードではキーワードを使うことを推奨。
         "retainSelf" => "[K:wait]",
-        "expandBattleBackpackUp" => $"この戦闘中、自身のバックパックを上に{AmountToken(e, context)}行拡張する",
+        "expandBattleBackpackUp" => $"自身のバックパックを戦闘終了まで上に{AmountToken(e, context)}行拡張する",
         "brewReagent" => "ランダムな「試薬」を[N:1]つ調合する",
         "fillReagents" => "ランダムな「試薬」を可能な限り調合する",
         "gainEnergy" => $"{ResourceOwnerPrefix(e)}エナジー+{AmountToken(e, context)}",

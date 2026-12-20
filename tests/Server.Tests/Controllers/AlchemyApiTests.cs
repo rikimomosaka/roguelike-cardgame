@@ -78,7 +78,14 @@ public class AlchemyApiTests(TempDataFactory factory) : IClassFixture<TempDataFa
         await BattleTestHelpers.EnsureAccountAsync(client, account);
         BattleTestHelpers.WithAccount(client, account);
         var chars = await client.GetFromJsonAsync<JsonElement>("/api/v1/catalog/characters");
-        Assert.True(chars.GetProperty(Alchemy.Character).GetProperty("playable").GetBoolean());
+        var arle = chars.GetProperty(Alchemy.Character);
+        Assert.True(arle.GetProperty("playable").GetBoolean());
+        var description = arle.GetProperty("traitEffects").GetString();
+        Assert.Contains("戦闘開始時、自身のバックパックを戦闘終了まで上に[N:1]行拡張する。", description);
+        Assert.Contains("「[K:brewed]」を持つ消耗品", description);
+        var tactical = arle.GetProperty("skills").EnumerateArray().Single(s => s.GetProperty("id").GetString() == "tactical");
+        Assert.Equal(1, tactical.GetProperty("comboGaugeCost").GetInt32());
+        Assert.Equal(2, tactical.GetProperty("usesPerTurn").GetInt32());
         var potions = await client.GetFromJsonAsync<JsonElement>("/api/v1/catalog/potions");
         Assert.Equal(10, potions.EnumerateObject().Count(p => p.Name.StartsWith("arle_")));
         Assert.Contains("vigor", potions.GetProperty(Alchemy.Star).GetProperty("description").GetString());
