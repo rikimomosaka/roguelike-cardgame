@@ -8,7 +8,7 @@ public class StatusDefinitionTests
 {
     [Fact] public void All_contains_supported_statuses()
     {
-        Assert.Equal(43, StatusDefinition.All.Count);
+        Assert.Equal(45, StatusDefinition.All.Count);
         Assert.Contains(BattleStatusIds.Execution, StatusDefinition.All.Select(s => s.Id));
         Assert.Contains(BattleStatusIds.Sleep, StatusDefinition.All.Select(s => s.Id));
         var ids = StatusDefinition.All.Select(s => s.Id).ToHashSet();
@@ -53,6 +53,8 @@ public class StatusDefinitionTests
         Assert.Contains(BattleStatusIds.Distress, ids);
         Assert.Contains(BattleStatusIds.Scorch, ids);
         Assert.Contains(BattleStatusIds.Disruption, ids);
+        Assert.Equal("攻勢減少", BattleStatusTextCatalog.All[BattleStatusIds.SparkRecoil].Name);
+        Assert.Equal("守勢減少", BattleStatusTextCatalog.All[BattleStatusIds.FrostRecoil].Name);
         Assert.True(ids.SetEquals(BattleStatusTextCatalog.All.Keys));
         Assert.All(BattleStatusTextCatalog.All.Values, text =>
         {

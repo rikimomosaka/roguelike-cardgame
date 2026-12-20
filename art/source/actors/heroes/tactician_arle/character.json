@@ -1,0 +1,30 @@
+{
+  "id": "tactician_arle",
+  "mode": "native",
+  "motions": {
+    "idle": {
+      "file": "still.png",
+      "frameWidth": 49,
+      "frameHeight": 76,
+      "frames": 1,
+      "anchorX": 24.5,
+      "footRow": 75
+    },
+    "attack": {
+      "file": "still.png",
+      "frameWidth": 49,
+      "frameHeight": 76,
+      "frames": 1,
+      "anchorX": 24.5,
+      "footRow": 75
+    },
+    "hurt": {
+      "file": "still.png",
+      "frameWidth": 49,
+      "frameHeight": 76,
+      "frames": 1,
+      "anchorX": 24.5,
+      "footRow": 75
+    }
+  }
+}

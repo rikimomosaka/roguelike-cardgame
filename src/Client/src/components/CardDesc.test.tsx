@@ -224,7 +224,10 @@ describe('CardDesc', () => {
   })
 
   it('defines every expanded status with the canonical Japanese wording', () => {
-    expect(Object.keys(STATUS_DEFS)).toHaveLength(43)
+    expect(Object.keys(STATUS_DEFS)).toHaveLength(45)
+    expect(STATUS_DEFS.sparkRecoil.name).toBe('攻勢減少')
+    expect(STATUS_DEFS.frostRecoil.name).toBe('守勢減少')
+    expect(KEYWORD_DEFS.brewed.name).toBe('調合')
     expect(STATUS_DEFS.execution.name).toBe('執行')
     expect(STATUS_DEFS.poison.desc).toBe('ターン開始時に[N:X]ダメージを受け、[S:poison]が1減少する。')
     expect(STATUS_DEFS.reflect.desc).toBe(

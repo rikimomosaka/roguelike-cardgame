@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Events;
+using RoguelikeCardGame.Core.Potions;
 using RoguelikeCardGame.Server.Dtos;
 
 namespace RoguelikeCardGame.Server.Controllers;
@@ -225,10 +226,10 @@ public sealed class CatalogController : ControllerBase
     public IActionResult GetPotions()
     {
         var result = new Dictionary<string, PotionCatalogEntryDto>(_data.Potions.Count);
-        foreach (var (id, def) in _data.Potions)
+        foreach (var (id, def) in _data.Potions.Concat(Alchemy.Medicines))
         {
             // 強化形態（ID・名前の末尾に "+"）も並べて返す。持ち物の ID でそのまま引ける（2026-12-05〜）。
-            foreach (var entry in new[] { def, def.AsUpgraded() })
+            foreach (var entry in Alchemy.Medicines.ContainsKey(id) ? new[] { def } : new[] { def, def.AsUpgraded() })
             {
                 result[entry.Id] = new PotionCatalogEntryDto(
                     entry.Id,
@@ -409,6 +410,7 @@ public sealed class CatalogController : ControllerBase
 
     private static string DescribePotionEffects(Core.Potions.PotionDefinition def)
     {
+        if (Alchemy.RandomEffectText(def.Id) is { } text) return text;
         var prefix = def.IsUsableOutsideBattle ? "" : "[戦闘中] ";
         return prefix + CardTextFormatter.FormatUsableEffects(
             def.Effects, null, CardActorContext.Empty, def.UsesPerTurn);

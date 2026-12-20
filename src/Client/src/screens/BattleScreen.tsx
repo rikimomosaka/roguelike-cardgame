@@ -6934,7 +6934,7 @@ function BattleScreenInner({
     ultimateUsesPerTurn: ultimateSkill?.usesPerTurn ?? (ultimateSkill?.oncePerTurn ? 1 : 0),
     tacticalGaugeCost: tacticalSkill?.comboGaugeCost,
     ultimateGaugeCost: ultimateSkill?.comboGaugeCost,
-    skillsRestricted: displayedState.characterSkillsRestricted ?? false,
+    skillsRestricted: !!(displayedState.characterSkillsRestricted || displayedState.backpack?.brewingBlocked),
     tacticalEnergyCost: tacticalSkill?.energyCost,
     ultimateEnergyCost: ultimateSkill?.energyCost,
     ultimateRequiresHand: false,
@@ -6956,10 +6956,12 @@ function BattleScreenInner({
         ? 'カード選択中'
         : displayedState.phase !== 'PlayerInput'
           ? '計画フェーズ外'
-          : displayedState.characterSkillsRestricted
-            // 休眠でも戦技・奥義は使えない（2026-12-05〜）。封印と区別して理由を出す。
-            ? ((heroActorRaw?.statuses?.sleep ?? 0) > 0 ? '休眠中のため使用できません' : '戦技・奥義が封印中')
-            : undefined
+          : displayedState.backpack?.brewingBlocked
+            ? 'バックパックに縦2マスの空きが必要です'
+            : displayedState.characterSkillsRestricted
+              // 休眠でも戦技・奥義は使えない（2026-12-05〜）。封印と区別して理由を出す。
+              ? ((heroActorRaw?.statuses?.sleep ?? 0) > 0 ? '休眠中のため使用できません' : '戦技・奥義が封印中')
+              : undefined
   const skillDisabledReason = (
     kind: ComboSkillKind,
     disabled: boolean,
@@ -8095,6 +8097,7 @@ function BattleScreenInner({
             potionAim.potionId,
             potionCatalog,
             displayedState.potionUsesThisTurn?.[potionAim.potionId] ?? 0,
+            displayedState.backpack?.items.find(i => i.id === potionAim.itemId)?.brewed,
           )}
           startClient={potionAim.startClient}
           overTarget={aimTarget !== null}

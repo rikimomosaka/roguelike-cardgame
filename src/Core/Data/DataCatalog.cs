@@ -214,7 +214,7 @@ public sealed record DataCatalog(
     /// </summary>
     public bool TryGetPotion(string id, [MaybeNullWhen(false)] out PotionDefinition def)
     {
-        if (Potions.TryGetValue(id, out def)) return true;
+        if (Potions.TryGetValue(id, out def) || Alchemy.Medicines.TryGetValue(id, out def)) return true;
         if (PotionDefinition.IsUpgradedId(id)
             && Potions.TryGetValue(PotionDefinition.BaseIdOf(id), out var baseDef))
         {

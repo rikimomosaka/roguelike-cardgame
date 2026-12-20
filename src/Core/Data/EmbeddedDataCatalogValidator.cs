@@ -50,6 +50,7 @@ internal static class EmbeddedDataCatalogValidator
         "draw",
         "drawCards",
         "discard",
+        "brewReagent", "fillReagents",
         "gainEnergy",
         "gainComboGauge",
         "exhaustCard",
@@ -251,6 +252,8 @@ internal static class EmbeddedDataCatalogValidator
                 RequireParticipantResourceTarget(location, effect);
                 break;
 
+            case "brewReagent":
+            case "fillReagents":
             case "augmentCards":
             case "selfDamage":
             case "summon":

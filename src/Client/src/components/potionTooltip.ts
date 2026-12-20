@@ -11,6 +11,7 @@ export function potionTooltipContent(
   potionId: string,
   catalog: PotionCatalog | null | undefined,
   usesThisTurn = 0,
+  brewed = false,
 ): TooltipContent | null {
   if (!potionId) return null
   const entry = catalog?.[potionId]
@@ -22,5 +23,5 @@ export function potionTooltipContent(
   ) ?? '—'
   const rarity: CardRarity | undefined =
     entry !== undefined ? rarityCodeFromNumber(entry.rarity) : undefined
-  return { name, rarity, desc }
+  return { name, rarity, desc: brewed ? '[K:brewed]　戦闘終了後に消滅する。\n' + desc : desc }
 }

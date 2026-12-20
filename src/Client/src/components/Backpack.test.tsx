@@ -15,7 +15,8 @@ vi.mock('../hooks/useCardCatalog', () => ({
     description: '敵に6ダメージ', upgradedDescription: '敵に9ダメージ',
   } }, names: { strike: '一閃' } }),
   usePotionCatalog: () => ({ catalog: {
-    health_potion: { name: '回復薬', usableOutsideBattle: true, description: 'HPを回復する' },
+    arle_dawn: { id: 'arle_dawn', name: '暁光の神薬', description: '神薬' },
+    health_potion: { id: 'health_potion', name: '回復薬', usableOutsideBattle: true, description: 'HPを回復する' },
     fire_potion: { name: '火炎瓶', usableOutsideBattle: false, description: '(0/2) 敵を燃やす', usesPerTurn: 2 },
   } }),
 }))
@@ -53,6 +54,29 @@ afterEach(() => {
 })
 
 describe('バックパック', () => {
+  it('専用薬からだけ調合を開き、複製・抽選の条件を確認して2本目の個体を送る', async () => {
+    const dawn = { ...potion, id: 1, definitionId: 'arle_dawn', brewed: true, position: { x: 0, y: 0 } }
+    const bag: BackpackDto = {
+      ...pack(dawn, { ...dawn, id: 2, position: { x: 1, y: 0 } }, potion),
+      recipes: { 1: {
+        2: { resultId: null, copy: false, draw: true },
+        13: { resultId: 'health_potion', copy: true, draw: false },
+      } },
+    }
+    const onEdit = vi.fn().mockResolvedValue(undefined)
+    render(<BackpackWindow battle bag={bag} onClose={vi.fn()} onEdit={onEdit} />)
+    fireEvent.click(button('回復薬 3列 1行'))
+    expect(screen.queryByRole('button', { name: '調合' })).toBeNull()
+    fireEvent.click(button('暁光の神薬 1列 1行'))
+    fireEvent.click(button('調合'))
+    expect(button('調合する')).toBeDisabled()
+    expect(screen.getByText(/図鑑でポーションを解放/)).toBeVisible()
+    fireEvent.click(within(screen.getByRole('dialog', { name: '調合' })).getByRole('button', { name: /回復薬/ }))
+    expect(screen.getByText('回復薬を複製')).toBeVisible()
+    fireEvent.click(button('調合する'))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: '調合' })).toBeNull())
+    expect(onEdit).toHaveBeenCalledWith({ action: 'mix', itemId: 1, secondItemId: 13 })
+  })
   it.each([false, true])('旧サーバーで情報がない時も閉じられ、空のバッグとは区別する（戦闘 %s）', battle => {
     const onClose = vi.fn()
     const onEdit = vi.fn()

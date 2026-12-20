@@ -13,6 +13,8 @@ public static class BattleStatusTextCatalog
     public static IReadOnlyDictionary<string, BattleStatusText> All { get; } =
         new Dictionary<string, BattleStatusText>(System.StringComparer.Ordinal)
         {
+            [BattleStatusIds.SparkRecoil] = new("攻勢減少", "ターン終了時に[S:strength]を[N:X]減らし、消滅する。"),
+            [BattleStatusIds.FrostRecoil] = new("守勢減少", "ターン終了時に[S:dexterity]を[N:X]減らし、消滅する。"),
             [BattleStatusIds.Strength] = new("攻勢", "アタックで与えるダメージが[N:X]増加する。"),
             [BattleStatusIds.Dexterity] = new("守勢", "得るブロックが[N:X]増加する。"),
             [BattleStatusIds.Omnistrike] = new("拡散", "全ての攻撃を全体攻撃に変更する。ターン終了時に[S:omnistrike]が1減少する。"),

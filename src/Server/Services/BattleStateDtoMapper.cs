@@ -8,6 +8,7 @@ using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Battle.Statuses;
 using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
+using RoguelikeCardGame.Core.Potions;
 using RoguelikeCardGame.Server.Dtos;
 
 namespace RoguelikeCardGame.Server.Services;
@@ -352,7 +353,23 @@ internal static class BattleStateDtoMapper
             cards[item.Id] = ToCardDto(BattleEngine.BackpackCard(item, participant.ParticipantId),
                 data, context, actor, projected, isInHand: true);
         }
-        return new(bag.Width, bag.Height, bag.Items, cards, reasons, targets);
+        Dictionary<int, Dictionary<int, Alchemy.Recipe>>? recipes = null;
+        bool alchemist = participant.CharacterId == Alchemy.Character;
+        if (alchemist && actor is { IsAlive: true } && !bag.HasOutside && !participant.IsReady
+            && participant.ControllerKind == BattleParticipantControllerKind.Human
+            && participant.PendingCardPlay == null && projected.Phase == BattlePhase.PlayerInput)
+        {
+            recipes = new();
+            foreach (var first in bag.Items.Where(i => Alchemy.Medicines.ContainsKey(i.DefinitionId)))
+            {
+                var options = recipes[first.Id] = new();
+                foreach (var second in bag.Items)
+                    if (Alchemy.Preview(first, second, data) is { } recipe)
+                        options[second.Id] = recipe;
+            }
+        }
+        return new(bag.Width, bag.Height, bag.Items, cards, reasons, targets,
+            recipes, !participant.AlchemyPool.IsDefaultOrEmpty, alchemist && !Alchemy.CanBrew(bag));
     }
 
     private static int ExhaustCountOf(BattleParticipantState participant) =>

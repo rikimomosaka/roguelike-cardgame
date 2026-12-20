@@ -47,6 +47,9 @@ public sealed record BattleParticipantState(
     /// </summary>
     public bool HumanOwned { get; init; }
 
+    // 戦闘開始時に本人の図鑑から確定。抽選前にほかの参加者へ一覧を渡さない。
+    public ImmutableArray<string> AlchemyPool { get; init; } = [];
+
     /// <summary>
     /// 手動／CPU の切り替えの予約。次のターンの開始で <see cref="ControllerKind"/> に移す（確定済みの行動は巻き戻さない）。
     /// </summary>

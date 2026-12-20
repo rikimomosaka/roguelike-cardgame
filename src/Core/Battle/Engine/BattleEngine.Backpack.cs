@@ -8,6 +8,19 @@ namespace RoguelikeCardGame.Core.Battle.Engine;
 
 public static partial class BattleEngine
 {
+    public static BattleState MixPotions(BattleState state, string participantId, int first, int second,
+        IRng rng, DataCatalog catalog)
+    {
+        if (state.Phase != BattlePhase.PlayerInput
+            || !BattleParticipantAccess.TryGet(state, participantId, out var owner)
+            || owner.CharacterId != Potions.Alchemy.Character || owner.Backpack.HasOutside
+            || owner.ControllerKind != BattleParticipantControllerKind.Human
+            || owner.PendingCardPlay != null || owner.IsReady || !IsParticipantActorAlive(state, owner))
+            throw new InvalidOperationException("今は調合できません。");
+        var bag = Potions.Alchemy.Mix(owner.Backpack, first, second, owner.AlchemyPool, rng, catalog);
+        return IncrementActionRevision(BattleParticipantAccess.Replace(state, owner with { Backpack = bag }));
+    }
+
     public static BattleState EditBackpack(BattleState state, string participantId,
         int? itemId, PackPosition? position, IReadOnlyList<int>? confirmed)
     {

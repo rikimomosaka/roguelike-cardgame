@@ -456,6 +456,12 @@ function statusMeta(id: string, amount: number): {
     case 'execution':
       return { kind: 'buff', icon: statusIcon('execution'), name: '執行',
                desc: `自身の除外にあるカードの枚数だけ[S:strength]が上がる。ターン終了時に${amount}が1減少する。` }
+    case 'sparkRecoil':
+      return { kind: 'debuff', icon: statusIcon('spark_recoil'), name: '攻勢減少',
+               desc: `ターン終了時に[S:strength]を[N:${amount}]減らし、消滅する。` }
+    case 'frostRecoil':
+      return { kind: 'debuff', icon: statusIcon('frost_recoil'), name: '守勢減少',
+               desc: `ターン終了時に[S:dexterity]を[N:${amount}]減らし、消滅する。` }
     case 'vigor':
       return { kind: 'buff', icon: statusIcon('vigor'), name: '元気',
                desc: `アタックで与えるダメージが1.5倍になる。ターン終了時に${amount}が1減少する。` }

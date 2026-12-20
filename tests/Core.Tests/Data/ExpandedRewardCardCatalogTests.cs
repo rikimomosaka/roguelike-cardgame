@@ -243,7 +243,8 @@ public sealed class ExpandedRewardCardCatalogTests
             {
                 Assert.Equal(10, tier.Count(card => CardPoolRules.IsUniversalRewardFor(card, character)));
                 if (character.CharacterClass != CharacterClass.Striker)
-                    Assert.Equal(4, tier.Count(card => CardPoolRules.IsClassRewardFor(card, character)));
+                    Assert.Equal(character.Id == "tactician_arle" ? 3 : 4,
+                        tier.Count(card => CardPoolRules.IsClassRewardFor(card, character)));
             }
         }
         Assert.DoesNotContain(rewardCards, card =>
@@ -402,7 +403,7 @@ public sealed class ExpandedRewardCardCatalogTests
         var catalog = EmbeddedDataLoader.LoadCatalog();
 
         // 選べるキャラだけが対象（チュートリアル専用の非表示キャラは固定の手札で戦うので除く）。
-        Assert.Equal(6, catalog.Characters.Values.Count(character => !character.Hidden));
+        Assert.Equal(7, catalog.Characters.Values.Count(character => !character.Hidden));
         foreach (var character in catalog.Characters.Values.Where(character => !character.Hidden))
         {
             Assert.Equal(character.Id == "striker_cain" ? 4 : 3, character.EnergyPerTurn);
@@ -413,6 +414,13 @@ public sealed class ExpandedRewardCardCatalogTests
             var ownedCards = character.Deck.Select(id => catalog.Cards[id]).ToArray();
             // 断絶鎌魔カインはコンボを繋がないキャラなので、初期デッキにワイルドを持たない（2026-12-06）。
             if (character.Id == "striker_cain") continue;
+            if (character.Id == "tactician_arle")
+            {
+                // 仮デッキのワイルドはユノ専用の迎撃伏策を使わず、即応で補う。
+                Assert.All(ownedCards, card => Assert.Equal(CardPoolClass.Universal, card.PoolClass));
+                Assert.Equal(2, ownedCards.Count(card => card.Id == "universal_common_immediate_response"));
+                continue;
+            }
             Assert.Contains(ownedCards, card =>
                 card.EffectiveKeywords(upgraded: false)?.Contains("wild") == true &&
                 card.EffectiveKeywords(upgraded: true)?.Contains("superwild") == true);

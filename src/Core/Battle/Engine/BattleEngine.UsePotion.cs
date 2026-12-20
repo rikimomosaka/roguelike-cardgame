@@ -95,6 +95,11 @@ public static partial class BattleEngine
 
         if (!catalog.TryGetPotion(potionId, out var def))
             throw new InvalidOperationException($"potion '{potionId}' not in catalog");
+        if (Potions.Alchemy.Medicines.ContainsKey(def.Id)
+            && (def.TargetSide == Cards.EffectSide.Enemy
+                ? targetEnemyIndex == null || targetAllyIndex != null
+                : targetAllyIndex == null || targetEnemyIndex != null))
+            throw new InvalidOperationException("薬の対象を選んでください。");
         if (PotionUsageTracker.HasReachedLimit(state, def.Id, def.UsesPerTurn))
             throw new InvalidOperationException(
                 $"potion '{def.Id}' has reached its per-turn usage limit");
@@ -141,9 +146,19 @@ public static partial class BattleEngine
         };
         int order = 1;
 
-        for (int effectIndex = 0; effectIndex < def.Effects.Count; effectIndex++)
+        if (def.Name.Contains("ポーション") || def.Name.Contains('薬'))
         {
-            var eff = def.Effects[effectIndex];
+            var trait = CharacterTraitRuntime.TryTrigger(s, caster.InstanceId,
+                CharacterTraitTrigger.OnMedicineUsed, catalog, rng, orderStart: order);
+            s = trait.State;
+            events.AddRange(trait.Events);
+            order += trait.Events.Count;
+        }
+
+        var effects = Potions.Alchemy.RollEffects(def, rng);
+        for (int effectIndex = 0; effectIndex < effects.Count; effectIndex++)
+        {
+            var eff = effects[effectIndex];
             var source = useSource with
             {
                 EffectIndex = effectIndex,

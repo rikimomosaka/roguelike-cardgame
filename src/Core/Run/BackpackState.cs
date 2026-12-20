@@ -57,7 +57,7 @@ public static class PackShape
 public sealed record PackItem(
     int Id, string DefinitionId, string Shape, bool IsPotion, Receipt Origin,
     PackPosition? Position = null, PackPosition? LastStored = null,
-    CardInstance? Card = null, bool Consumable = false)
+    CardInstance? Card = null, bool Consumable = false, bool Brewed = false)
 {
     public IEnumerable<(int, int)> CellsAt(PackPosition p) =>
         PackShape.Cells(Shape, p.Rotation).Select(c => (p.X + c.X, p.Y + c.Y));
@@ -76,8 +76,8 @@ public sealed record BackpackState(int Width, int Height, int NextId, ImmutableA
     public PackItem Get(int id) => Items.FirstOrDefault(i => i.Id == id)
         ?? throw new InvalidOperationException("その品はありません。");
 
-    public BackpackState Receive(PotionDefinition definition, Receipt origin) =>
-        Receive(definition.Id, definition.Shape, definition.IsPotion, origin);
+    public BackpackState Receive(PotionDefinition definition, Receipt origin, bool brewed = false) =>
+        Add(new(NextId, definition.Id, definition.Shape, definition.IsPotion, origin, Brewed: brewed));
 
     public BackpackState Receive(string id, string shape, bool potion, Receipt origin) =>
         Add(new(NextId, id, shape, potion, origin));

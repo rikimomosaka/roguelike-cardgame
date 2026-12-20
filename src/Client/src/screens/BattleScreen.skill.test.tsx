@@ -96,7 +96,10 @@ vi.mock('../hooks/useCardCatalog', () => ({
     catalog: cardCatalog,
     names: Object.fromEntries(Object.entries(cardCatalog).map(([id, card]) => [id, card.name])),
   }),
-  usePotionCatalog: () => ({ catalog: null, names: {} }),
+  usePotionCatalog: () => ({ catalog: {
+    arle_spark: { id: 'arle_spark', name: '火花の試薬', description: '攻勢1、攻勢減少1。' },
+    arle_blaze: { id: 'arle_blaze', name: '紅蓮の霊薬', description: '味方単体に攻勢1。' },
+  }, names: {} }),
 }))
 
 vi.mock('../hooks/useRelicCatalog', () => ({
@@ -316,6 +319,48 @@ describe('BattleScreen character skill integration', () => {
     for (const part of ['energy', 'tactical', 'ultimate', 'ready']) {
       expect(battle.style.getPropertyValue('--hero-ui-' + part)).toContain('/assets/ui/battle/striker_shion/' + part)
     }
+  })
+
+  it('アルルは満杯なら戦技を使えず、調合の取消と確定後の空きが操作に反映される', async () => {
+    const items = [1, 2, 3].map(id => ({
+      id, definitionId: 'arle_spark', position: { x: id - 1, y: 0 }, shape: '#/#',
+      origin: 'Stored' as const, brewed: true, consumable: false,
+    }))
+    const bag = {
+      width: 3, height: 3, items, brewingBlocked: true,
+      recipes: { 1: { 2: { resultId: 'arle_blaze', copy: false, draw: false } } },
+    }
+    const arle = participant({ characterId: 'tactician_arle', comboGauge: 10, backpack: bag })
+    const initial = battleState({ participants: [arle], backpack: bag })
+    const mixed = { ...bag, brewingBlocked: false, recipes: {},
+      items: [{ ...items[0], definitionId: 'arle_blaze' }, items[2]] }
+    const submit = vi.fn()
+    fetchMock.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).endsWith('/battle/backpack')) {
+        submit(JSON.parse(String(init?.body)))
+        return new Response(JSON.stringify({
+          state: { ...initial, participants: [{ ...arle, backpack: mixed }], backpack: mixed }, steps: [],
+        }))
+      }
+      return new Response(JSON.stringify(initial))
+    })
+    renderBattle()
+    const skill = await screen.findByRole('button', { name: /^戦技/ })
+    expect(skill).toBeDisabled()
+    const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+    click('バックパック')
+    click('調合')
+    expect(screen.getByText('紅蓮の霊薬')).toBeVisible()
+    click('取消')
+    expect(submit).not.toHaveBeenCalled()
+    click('調合')
+    click('調合する')
+    await waitFor(() => expect(submit).toHaveBeenCalledWith(expect.objectContaining({
+      action: 'mix', itemId: 1, secondItemId: 2, participantId: 'player:0',
+    })))
+    await screen.findByRole('button', { name: '紅蓮の霊薬 1列 1行' })
+    click('閉じる')
+    await waitFor(() => expect(skill).toBeEnabled())
   })
 
   async function activateTactical(characterId: string, classTraitNotice?: string) {

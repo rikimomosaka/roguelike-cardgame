@@ -1,0 +1,57 @@
+{
+  "id": "tactician_arle",
+  "cardCodeNumber": 2,
+  "name": "錬成術師アルル",
+  "characterClass": "Tactician",
+  "releaseWave": 2,
+  "description": "旅の薬箱を背負う錬成術師。火花と霜花の試薬を調合し、仲間を支える神薬や敵を弱らせる劇薬を作る。",
+  "maxHp": 60,
+  "startingGold": 99,
+  "potionSlotCount": 3,
+  "heightTier": 5,
+  "energyPerTurn": 3,
+  "drawPerTurn": 5,
+  "attack": 4,
+  "defense": 4,
+  "trait": {
+    "id": "travel_medicine_chest",
+    "name": "旅の薬箱",
+    "trigger": "OnTurnStart",
+    "effects": [{ "action": "brewReagent", "scope": "self", "amount": 1 }],
+    "clauses": [{
+      "trigger": "OnMedicineUsed",
+      "usesPerTurn": 1,
+      "effects": [{ "action": "gainEnergy", "scope": "self", "amount": 1 }]
+    }]
+  },
+  "skills": [
+    {
+      "id": "tactical",
+      "name": "追い焚き",
+      "comboGaugeCost": 2,
+      "usesPerTurn": 1,
+      "oncePerTurn": true,
+      "effects": [{ "action": "brewReagent", "scope": "self", "amount": 1 }]
+    },
+    {
+      "id": "ultimate",
+      "name": "百花繚乱",
+      "comboGaugeCost": 6,
+      "usesPerTurn": 1,
+      "oncePerTurn": true,
+      "effects": [{ "action": "fillReagents", "scope": "self", "amount": 1 }]
+    }
+  ],
+  "deck": [
+    "universal_common_heavy_strike",
+    "universal_common_heavy_strike",
+    "universal_basic_attack",
+    "universal_basic_attack",
+    "universal_basic_attack",
+    "universal_common_immediate_response",
+    "universal_common_immediate_response",
+    "universal_basic_defense",
+    "universal_basic_defense",
+    "universal_basic_defense"
+  ]
+}

@@ -12,8 +12,8 @@ public class EmbeddedDataLoaderTests
     public void Embedded_cards_and_four_characters_have_approved_acquisition_metadata()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
-        // 選べるキャラは 6 人（2026-12-06 に断絶鎌魔カインを足した）。ほかにチュートリアル専用の歌言つかさ（非表示）がいる。
-        Assert.Equal(6, catalog.Characters.Values.Count(character => !character.Hidden));
+        // 表示するキャラは試遊のアルルを含む 7 人。ほかにチュートリアル専用の歌言つかさ（非表示）がいる。
+        Assert.Equal(7, catalog.Characters.Values.Count(character => !character.Hidden));
         Assert.True(catalog.Characters["tutorial_tsukasa"].Hidden);
         Assert.Equal(CharacterClass.Striker, catalog.Characters["default"].CharacterClass);
         Assert.Equal(CharacterClass.Striker, catalog.Characters["striker_shion"].CharacterClass);

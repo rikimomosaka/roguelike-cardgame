@@ -107,7 +107,7 @@ public class CpuSearchContentSmokeTests
             }
             catch (Exception error)
             {
-                failures.Add($"{describe(jobs[index])}: {error.GetType().Name}: {error.Message}");
+                failures.Add($"{describe(jobs[index])}: {error}");
             }
         });
         Assert.True(
@@ -185,13 +185,13 @@ public class CpuSearchContentSmokeTests
     [Fact]
     public void Every_character_of_every_class_plays_on_the_search()
     {
-        // 遊べるのは今はストライカーだけだが、CPU のメンバー・ルームの相手としてほかのクラスも動く。特性・戦技・奥義・初期デッキを通す。
+        // 試遊中のアルルを含め、CPU のメンバー・ルームの相手として全クラスを動かす。特性・戦技・奥義・初期デッキを通す。
         const int Turns = 8;
         var jobs = (
             from characterId in Catalog.Characters.Keys.OrderBy(id => id, StringComparer.Ordinal)
             from encounterId in new[] { "enc_s_goblin_gang", "enc_e_golems" }
             select (characterId, encounterId)).ToArray();
-        Assert.True(Catalog.Characters.Count >= 7, $"characters: {Catalog.Characters.Count}");
+        Assert.True(Catalog.Characters.Count >= 8, $"characters: {Catalog.Characters.Count}");
 
         RunAll(jobs, job => $"{job.characterId} vs {job.encounterId}", (job, index) =>
         {

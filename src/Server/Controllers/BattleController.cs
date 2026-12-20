@@ -13,6 +13,8 @@ using RoguelikeCardGame.Core.Bestiary;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.History;
 using RoguelikeCardGame.Core.Random;
+using RoguelikeCardGame.Core.Potions;
+using Microsoft.Extensions.Configuration;
 using RoguelikeCardGame.Core.Rewards;
 using RoguelikeCardGame.Core.Run;
 using RoguelikeCardGame.Core.Tutorial;
@@ -39,6 +41,7 @@ public sealed class BattleController : ControllerBase
     private readonly RunStartService _runStart;
     private readonly IHistoryRepository _history;
     private readonly IBestiaryRepository _bestiary;
+    private readonly HashSet<string> _fullyUnlockedAccountIds;
 
     public BattleController(
         IAccountRepository accounts,
@@ -47,7 +50,7 @@ public sealed class BattleController : ControllerBase
         BattleSessionStore sessions,
         RunStartService runStart,
         IHistoryRepository history,
-        IBestiaryRepository bestiary)
+        IBestiaryRepository bestiary, IConfiguration? configuration = null)
     {
         _accounts = accounts;
         _saves = saves;
@@ -56,6 +59,9 @@ public sealed class BattleController : ControllerBase
         _runStart = runStart;
         _history = history;
         _bestiary = bestiary;
+        _fullyUnlockedAccountIds = new(
+            configuration?.GetSection("Bestiary:FullyUnlockedAccountIds").Get<string[]>() ?? [],
+            StringComparer.OrdinalIgnoreCase);
     }
 
     [HttpPost("start")]
@@ -84,6 +90,18 @@ public sealed class BattleController : ControllerBase
         var startOptions = IsTutorialSlot() ? TutorialBattle.StartOptions : null;
         var (startedState, startEvents) = BattleEngine.Start(
             run, run.ActiveBattle.EncounterId, rng, _data, out var preOpeningState, startOptions);
+        // ルームの保存キーや開始操作をした人の図鑑を、別の席の抽選に使わない。
+        var room = Services.Rooms.RunAccess.Of(HttpContext)?.Room;
+        foreach (var member in startedState.Participants.Where(p => p.CharacterId == Alchemy.Character))
+        {
+            var account = room == null ? accountId
+                : room.Seats.FirstOrDefault(s => s.MemberId == member.ParticipantId)?.AccountId;
+            if (account == null) continue;
+            IEnumerable<string> discovered = _fullyUnlockedAccountIds.Contains(account)
+                ? _data.Potions.Keys : (await _bestiary.LoadAsync(account, ct)).DiscoveredPotionIds;
+            startedState = BattleParticipantAccess.Replace(startedState,
+                member with { AlchemyPool = Alchemy.DrawPool(_data, discovered) });
+        }
         var initialCpu = BattleCpuPlanningCoordinator.PlanUntilReady(
             startedState, rng, _data);
         var state = initialCpu.State;
@@ -864,13 +882,17 @@ public sealed class BattleController : ControllerBase
             // 旧クライアントの整理命令は action を省略できる。手札への移動は明示した時だけ。
             string action = body.Action ?? (body.Confirmed == null ? "move" : "close");
             var fingerprint = CreateCommandFingerprint(before, owner, body.ActorInstanceId, body.ExpectedRevision,
-                "backpack", ("action", action), ("itemId", body.ItemId), ("x", body.Position?.X), ("y", body.Position?.Y),
+                "backpack", ("action", action), ("itemId", body.ItemId), ("secondItemId", body.SecondItemId), ("x", body.Position?.X), ("y", body.Position?.Y),
                 ("rotation", body.Position?.Rotation), ("confirmed", body.Confirmed == null ? null : string.Join(",", body.Confirmed)));
             if (ValidateCommandEnvelope(session, owner, body.ActorInstanceId, body.CommandId,
                 body.ExpectedRevision, "backpack", fingerprint, false, out var commandId) is { } rejected) return rejected;
             RequireHumanParticipant(before, owner);
+            if (action != "mix" && body.SecondItemId != null)
+                throw new InvalidOperationException("2本目を指定できるのは調合時だけです。");
             var after = (action, body.ItemId, body.Position, body.Confirmed) switch
             {
+                ("mix", { } id, null, null) when body.SecondItemId is { } second =>
+                    BattleEngine.MixPotions(before, owner, id, second, session.Rng, _data),
                 ("addToHand", { } id, null, null) =>
                     BattleEngine.AddBackpackCardToHand(before, owner, id, session.Rng, _data),
                 ("move", { } id, var position, null) =>

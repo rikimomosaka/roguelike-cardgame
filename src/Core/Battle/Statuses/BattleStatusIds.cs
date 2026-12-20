@@ -7,6 +7,8 @@ namespace RoguelikeCardGame.Core.Battle.Statuses;
 /// </summary>
 public static class BattleStatusIds
 {
+    public const string SparkRecoil = "sparkRecoil";
+    public const string FrostRecoil = "frostRecoil";
     public const string Strength = "strength";
     public const string Dexterity = "dexterity";
     public const string Omnistrike = "omnistrike";

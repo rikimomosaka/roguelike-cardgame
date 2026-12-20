@@ -452,7 +452,7 @@ internal sealed class CpuTurnSearch
             PolishTargets(root, rootPending);
         }
         // 勝利点で温存条件が覆らないように、1 手目ごとの最善を決める前に絞る。
-        if (!_isEnemy && _context.RootItemCount > 0)
+        if (!_isEnemy && _context.CanSpendItems)
             FilterConsumablePlans(root, rootPending);
         var bestByRoot = new Dictionary<int, Node>();
         foreach (var node in _all)
@@ -553,7 +553,11 @@ internal sealed class CpuTurnSearch
     // 手札・戦技だけで防ぐ手順や、もう 1 個使わなくても防げる手順も比較に含む。
     private void FilterConsumablePlans(Node root, bool rootPending)
     {
-        var best = new (int Down, long HpLost)[_context.RootItemCount + 1];
+        // 探索中にも調合で増えるため、開始時の所持数を超えて使える。
+        int maxSpent = 0;
+        foreach (var node in _all) maxSpent = Math.Max(maxSpent, node.ItemsSpent);
+        if (maxSpent == 0) return;
+        var best = new (int Down, long HpLost)[maxSpent + 1];
         Array.Fill(best, (int.MaxValue, long.MaxValue));
         if (!rootPending) best[0] = root.AllyLoss;
         foreach (var node in _all)
@@ -572,7 +576,7 @@ internal sealed class CpuTurnSearch
 
     private (int Down, long HpLost) AllyLoss(BattleState previewed)
     {
-        if (_isEnemy || _context.RootItemCount == 0) return default;
+        if (_isEnemy || !_context.CanSpendItems) return default;
         int down = 0;
         long lost = 0;
         foreach (var ally in _alliesAtRoot)

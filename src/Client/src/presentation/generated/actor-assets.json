@@ -273,6 +273,13 @@
       "top": 48,
       "bottom": 123
     },
+    "heroes/tactician_arle": {
+      "centerY": 0.672,
+      "footprint": 49,
+      "left": 39,
+      "top": 48,
+      "bottom": 123
+    },
     "heroes/tactician_yuno": {
       "centerY": 0.672,
       "footprint": 44,
@@ -1179,6 +1186,28 @@
             0
           ]
         }
+      },
+      "stand": {
+        "frames": 1,
+        "durationMs": 0,
+        "loop": false
+      }
+    },
+    "tactician_arle": {
+      "idle": {
+        "frames": 1,
+        "durationMs": 1200,
+        "loop": true
+      },
+      "attack": {
+        "frames": 1,
+        "durationMs": 600,
+        "loop": false
+      },
+      "hurt": {
+        "frames": 1,
+        "durationMs": 400,
+        "loop": false
       },
       "stand": {
         "frames": 1,

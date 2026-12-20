@@ -457,6 +457,7 @@ export type PackItem = {
   origin: 'Stored' | 'Event' | 'Merchant' | 'Reward' | 'RewardCard'
   card?: CardInstanceDto | null
   consumable: boolean
+  brewed?: boolean
 }
 export type BackpackDto = {
   width: number
@@ -465,8 +466,12 @@ export type BackpackDto = {
   cards?: Record<number, BattleCardInstanceDto>
   restrictions?: Record<number, string | null>
   targets?: Record<number, ActorSide | null>
+  recipes?: Record<number, Record<number, { resultId: string | null; copy: boolean; draw: boolean }>> | null
+  canDrawPotions?: boolean
+  brewingBlocked?: boolean
 }
 export type PackEdit =
+  | { action: 'mix'; itemId: number; secondItemId: number }
   | { action: 'move'; itemId: number; position: PackPosition | null }
   | { action: 'close'; confirmed: number[]; rewardCardId?: number }
   | { action: 'reselect' | 'use' | 'addToHand'; itemId: number }

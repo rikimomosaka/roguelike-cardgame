@@ -87,9 +87,16 @@ internal static class TurnEndProcessor
         return (s, events);
     }
 
+    private static CombatActor ApplyRecoil(CombatActor actor, string recoil, string stat) =>
+        actor.GetStatus(recoil) is > 0 and var amount
+            ? BattleStatusRules.AddSaturating(BattleStatusRules.Clear(actor, recoil), stat, -amount)
+            : actor;
+
     private static CombatActor ResetActor(CombatActor a)
     {
         var carried = GuardianTurnEndRules.ApplyBlockCarry(a);
+        carried = ApplyRecoil(carried, "sparkRecoil", "strength");
+        carried = ApplyRecoil(carried, "frostRecoil", "dexterity");
         return carried with
         {
             DealtAttackDamageThisTurn = false,

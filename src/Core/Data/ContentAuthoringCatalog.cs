@@ -61,6 +61,7 @@ public static class ContentAuthoringCatalog
             ["characterTraitTriggers:OnMotionEntered"] = "動になった時",
             ["characterTraitTriggers:OnFinisherUsed"] = "終撃使用時",
             ["characterTraitTriggers:OnCardExiled"] = "カードが除外された時",
+            ["characterTraitTriggers:OnMedicineUsed"] = "自分がポーションか薬を使った時",
             ["characterTraitTriggers:OnCurseExiled"] = "カースが除外された時",
             ["traitPassiveActions:modifyCardCost"] = "手札のカードのコスト増減（負の数で軽減）",
             ["characterTraitTriggers:OnBattleStart"] = "戦闘開始時",
@@ -73,6 +74,7 @@ public static class ContentAuthoringCatalog
             ["actions:attack"] = "攻撃", ["actions:block"] = "ブロック", ["actions:buff"] = "バフ",
             ["actions:debuff"] = "デバフ", ["actions:heal"] = "回復", ["actions:draw"] = "ドロー",
             ["actions:discard"] = "捨てる", ["actions:gainEnergy"] = "エナジー獲得",
+            ["actions:brewReagent"] = "試薬を1本調合", ["actions:fillReagents"] = "試薬を入るだけ調合",
             ["actions:gainComboGauge"] = "ゲージ獲得",
             ["actions:gainMaxEnergy"] = "ターン開始エナジー増加", ["actions:exhaustCard"] = "カード除外",
             ["actions:upgrade"] = "カード強化", ["actions:summon"] = "召喚", ["actions:selfDamage"] = "自傷",
@@ -171,6 +173,7 @@ public static class ContentAuthoringCatalog
             ["eventCardPools:universal"] = "共通カード", ["eventCardPools:class"] = "自クラスのカード",
             ["eventCardPools:any"] = "共通・自クラスの両方",
 
+            ["statuses:sparkRecoil"] = "攻勢減少", ["statuses:frostRecoil"] = "守勢減少",
             ["statuses:strength"] = "攻勢", ["statuses:dexterity"] = "守勢", ["statuses:omnistrike"] = "拡散",
             ["statuses:vulnerable"] = "手薄", ["statuses:weak"] = "萎縮", ["statuses:poison"] = "毒",
             ["statuses:barrier"] = "バリア", ["statuses:lifesteal"] = "吸血", ["statuses:reflect"] = "反射",
@@ -193,7 +196,7 @@ public static class ContentAuthoringCatalog
     public static IReadOnlyList<string> EffectActions { get; } = Array.AsReadOnly(new[]
     {
         "attack", "block", "buff", "debuff", "heal", "draw", "discard",
-        "gainEnergy", "gainComboGauge", "gainMaxEnergy", "exhaustCard", "upgrade", "summon",
+        "brewReagent", "fillReagents", "gainEnergy", "gainComboGauge", "gainMaxEnergy", "exhaustCard", "upgrade", "summon",
         "selfDamage", "addCard", "recoverFromDiscard", "recoverFromExhaust", "modifyCardCost", "setPhase", "invertPhase", "augmentCards", "saveComboAttacks", "resetCombo",
         "expandBackpackRight", "expandBackpackUp", "gainMaxHp", "gainGold", "healHp", "energyPerTurnBonus",
         "cardsDrawnPerTurnBonus", "goldRewardMultiplier", "shopPriceMultiplier",

@@ -471,6 +471,8 @@ public static class CardTextFormatter
         // retainSelf は Phase 10.5.M2 で「待機」キーワード化された。後方互換のため
         // formatter は文言を残すが、新規カードではキーワードを使うことを推奨。
         "retainSelf" => "[K:wait]",
+        "brewReagent" => "ランダムな試薬を[N:1]本調合する",
+        "fillReagents" => "バックパックに入るだけ、ランダムな試薬を調合する",
         "gainEnergy" => $"{ResourceOwnerPrefix(e)}エナジー+{AmountToken(e, context)}",
         // 負の値は「ゲージ-1」（ゲージを減らす。カース「断絶」など）。
         "gainComboGauge" when string.IsNullOrEmpty(e.AmountSource) && e.Amount < 0

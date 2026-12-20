@@ -16,6 +16,8 @@ public sealed record StatusDefinition(
 {
     public static IReadOnlyList<StatusDefinition> All { get; } = new[]
     {
+        new StatusDefinition("sparkRecoil", StatusKind.Debuff, false, StatusTickDirection.None),
+        new StatusDefinition("frostRecoil", StatusKind.Debuff, false, StatusTickDirection.None),
         new StatusDefinition("strength",   StatusKind.Buff,   IsPermanent: true,  StatusTickDirection.None),
         new StatusDefinition("dexterity",  StatusKind.Buff,   IsPermanent: true,  StatusTickDirection.None),
         new StatusDefinition("omnistrike", StatusKind.Buff,   IsPermanent: false, StatusTickDirection.Decrement),

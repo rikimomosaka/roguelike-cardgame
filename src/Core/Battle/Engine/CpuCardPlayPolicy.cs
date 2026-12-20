@@ -133,6 +133,8 @@ public static class CpuCardPlayPolicy
                     : Array.Empty<CharacterSkillDefinition>();
         return skills.Where(skill =>
             skill.Cost.IsValid
+            && (!skill.Effects.Any(e => e.Action is "brewReagent" or "fillReagents")
+                || Potions.Alchemy.CanBrew(projected.Backpack))
             && projected.Energy >= skill.Cost.Energy
             && projected.ComboGauge >= skill.Cost.ComboGauge
             && (!skill.RequiresCardsInHand || !projected.Hand.IsEmpty)

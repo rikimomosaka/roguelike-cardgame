@@ -131,6 +131,9 @@ public static partial class BattleEngine
                 $"Character skill '{skill.Id}' requires a phase (calm or motion)");
         // 位相ごとの効果は、使用を始めた時点の位相で選ぶ。
         var skillEffects = skill.EffectsForPhase(PhaseRules.Name(hero.Phase));
+        if (skillEffects.Any(e => e.Action is "brewReagent" or "fillReagents")
+            && !Potions.Alchemy.CanBrew(state.Backpack))
+            throw new InvalidOperationException("バックパックに縦2マスの空きが必要です。");
         var source = CharacterSkillSource(hero, skill.Id);
         var remainingGauge = state.ComboGauge - skill.Cost.ComboGauge;
         var useState = MarkCharacterSkillUsed(state, skill.Id, skill.EffectiveUsesPerTurn);

@@ -55,6 +55,7 @@ const HERO_IDS = [
   'default',
   'guardian_mireille',
   'tactician_yuno',
+  'tactician_arle',
   'enhancer_lyra',
   'striker_shion',
   'striker_cain',

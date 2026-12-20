@@ -154,8 +154,15 @@ internal sealed class CpuEvaluationContext
     /// </summary>
     public Dictionary<string, bool> OwnAliveAtRoot { get; } = new(StringComparer.Ordinal);
 
+    public bool CanSpendItems { get; private set; }
+    private int _rootItemCount;
+    private int _rootNextItemId;
+
+    // 戦技・奥義による生成数を足す。補充で使用を帳消しにしたり、生成だけで加点したりしない。
+    public int ItemsSpent(BackpackState bag) =>
+        _rootItemCount + (bag.NextId - _rootNextItemId) - bag.Items.Length;
+
     /// <summary>計画を始めた時のデッキの質（ここからの増減だけを点にする）。</summary>
-    public int RootItemCount { get; private set; }
     public double RootDeckQuality { get; private set; }
 
     /// <summary>ゲージで使う戦技・奥義（ゲージのコストと、ゲージの素の価値を上回る分）。</summary>
@@ -206,7 +213,9 @@ internal sealed class CpuEvaluationContext
             context.ExpectedDrawWorthByEnergy = CpuCardWorth.ExpectedDrawWorthByEnergy(
                 hidden, actor, catalog, out double averageCost);
             context.AverageHiddenCost = Math.Max(0.5, averageCost);
-            context.RootItemCount = participant.Backpack.Items.Length;
+            context._rootItemCount = participant.Backpack.Items.Length;
+            context._rootNextItemId = participant.Backpack.NextId;
+            context.CanSpendItems |= context._rootItemCount > 0;
             context.RootDeckQuality = context.DeckQuality(participant);
         }
         return context;
@@ -302,6 +311,7 @@ internal sealed class CpuEvaluationContext
                     : Array.Empty<CharacterSkillDefinition>();
         foreach (var skill in skills)
         {
+            CanSpendItems |= skill.Effects.Any(e => e.Action is "brewReagent" or "fillReagents");
             if (!skill.Cost.IsValid || skill.Cost.ComboGauge <= 0)
                 continue;
             double worth = CpuCardWorth.EffectsWorth(skill.Effects, _rootActor, Catalog);
@@ -381,8 +391,8 @@ internal static class CpuStateEvaluator
         var opponents = allyView ? state.Enemies : state.Allies;
 
         // 失う消耗品1つにつき、平常時のHP約10点分を温存価値とする。勝敗・戦闘不能を優先。
-        int spent = allyView && context.RootItemCount > 0 && context.FindParticipant(state) is { } owner
-            ? context.RootItemCount - owner.Backpack.Items.Length : 0;
+        int spent = allyView && context.CanSpendItems && context.FindParticipant(state) is { } owner
+            ? context.ItemsSpent(owner.Backpack) : 0;
         double value = -spent * 10 * weights.OwnHp;
         bool terminal = state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending;
         if (state.Outcome == RoguelikeCardGame.Core.Battle.State.BattleOutcome.Victory)

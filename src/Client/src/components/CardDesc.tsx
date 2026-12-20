@@ -10,6 +10,7 @@ import './CardDesc.css'
 // Shared immutable description data is intentionally colocated with its renderer.
 // eslint-disable-next-line react-refresh/only-export-components
 export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
+  brewed: { name: '調合', desc: '戦闘終了後に消滅する。' },
   consumable: { name: '消耗', desc: 'バトル終了時に消滅する。' },
   bipolar: {
     name: '双究',
@@ -112,6 +113,8 @@ export const STATUS_DEFS: Record<string, { name: string; desc: string }> = {
     desc: '手札のカードの使用コストを[N:X]増加する。カードの使用時に[S:handCostIncrease]が1減少する。',
   },
   execution: { name: '執行', desc: '自身の除外にあるカードの枚数だけ[S:strength]が上がる。ターン終了時に[S:execution]が1減少する。' },
+  sparkRecoil: { name: '攻勢減少', desc: 'ターン終了時に[S:strength]を[N:X]減らし、消滅する。' },
+  frostRecoil: { name: '守勢減少', desc: 'ターン終了時に[S:dexterity]を[N:X]減らし、消滅する。' },
   vigor: { name: '元気', desc: 'アタックで与えるダメージが1.5倍になる。ターン終了時に[S:vigor]が1減少する。' },
   pursuit: { name: '追撃', desc: '攻撃直前に、「敵全体に[N:X]アタック。」を得て、[S:pursuit]が1減少する。' },
   regeneration: { name: '再生', desc: 'ターン開始時にHPを[N:X]回復し、[S:regeneration]が1減少する。' },

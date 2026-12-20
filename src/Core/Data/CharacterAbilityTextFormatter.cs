@@ -26,6 +26,7 @@ public static class CharacterAbilityTextFormatter
     /// <summary>発動条件の書き出し（「自身のターン開始時、」など）。</summary>
     public static string TraitTriggerText(CharacterTraitTrigger trigger, int threshold = 0) => trigger switch
     {
+        CharacterTraitTrigger.OnMedicineUsed => "自身が名前に「ポーション」か「薬」を含む消耗品を使った時、対象を問わず",
         CharacterTraitTrigger.OnTurnStart => "自身のターン開始時、",
         CharacterTraitTrigger.OnComboReached => $"自身の最大コンボが[N:{threshold}]以上になった時、",
         CharacterTraitTrigger.OnContingencyTriggered => "自身の除外状態の[K:contingency]が発動した時、",
