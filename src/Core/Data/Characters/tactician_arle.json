@@ -16,11 +16,10 @@
   "trait": {
     "id": "travel_medicine_chest",
     "name": "旅の薬箱",
-    "trigger": "OnTurnStart",
-    "effects": [{ "action": "brewReagent", "scope": "self", "amount": 1 }],
+    "trigger": "OnBattleStart",
+    "effects": [{ "action": "expandBattleBackpackUp", "scope": "self", "amount": 1 }],
     "clauses": [{
-      "trigger": "OnMedicineUsed",
-      "usesPerTurn": 1,
+      "trigger": "OnBrewedItemUsed",
       "effects": [{ "action": "gainEnergy", "scope": "self", "amount": 1 }]
     }]
   },
@@ -28,9 +27,9 @@
     {
       "id": "tactical",
       "name": "追い焚き",
-      "comboGaugeCost": 2,
-      "usesPerTurn": 1,
-      "oncePerTurn": true,
+      "comboGaugeCost": 1,
+      "usesPerTurn": 2,
+      "oncePerTurn": false,
       "effects": [{ "action": "brewReagent", "scope": "self", "amount": 1 }]
     },
     {

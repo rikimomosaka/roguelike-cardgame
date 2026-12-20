@@ -350,11 +350,12 @@ describe('BattleScreen character skill integration', () => {
     const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
     click('バックパック')
     click('調合')
-    expect(screen.getByText('紅蓮の霊薬')).toBeVisible()
+    expect(screen.getByRole('group', { name: '調合領域' })).toBeVisible()
     click('取消')
     expect(submit).not.toHaveBeenCalled()
     click('調合')
-    click('調合する')
+    click('火花の試薬 2列 1行')
+    fireEvent.click(screen.getByText('紅蓮の霊薬'))
     await waitFor(() => expect(submit).toHaveBeenCalledWith(expect.objectContaining({
       action: 'mix', itemId: 1, secondItemId: 2, participantId: 'player:0',
     })))

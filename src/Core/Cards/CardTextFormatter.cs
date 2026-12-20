@@ -152,7 +152,30 @@ public static class CardTextFormatter
 
         // 連続する完全同一 spec を 1 個にまとめて " × [N:N] 回" 表記。
         var grouped = GroupConsecutive(effects);
-        var sentences = grouped.Select(g => DescribeGroup(g.Effect, g.Count, context));
+        var sentences = new List<string>();
+        for (int i = 0; i < grouped.Count; i++)
+        {
+            var (effect, count) = grouped[i];
+            // 同じ対象への連続した付与は表示だけまとめる。抽選・耐性判定や解決順は変えない。
+            if (CanJoinStatuses(grouped[i]))
+            {
+                int end = i + 1;
+                while (end < grouped.Count && CanJoinStatuses(grouped[end])
+                    && grouped[end].Effect.Scope == effect.Scope && grouped[end].Effect.Side == effect.Side
+                    && grouped[end].Effect.BattleOnly == effect.BattleOnly)
+                    end++;
+                if (end > i + 1)
+                {
+                    effect = effect with
+                    {
+                        StatusChanges = grouped.GetRange(i, end - i)
+                            .SelectMany(g => g.Effect.EffectiveStatusChanges()).ToArray(),
+                    };
+                    i = end - 1;
+                }
+            }
+            sentences.Add(DescribeGroup(effect, count, context));
+        }
         return string.Join("\n", sentences);
     }
 
@@ -195,7 +218,15 @@ public static class CardTextFormatter
 
     private record EffectGroup(CardEffect Effect, int Count);
 
-    private static IEnumerable<EffectGroup> GroupConsecutive(IReadOnlyList<CardEffect> effects)
+    private static bool CanJoinStatuses(EffectGroup group) =>
+        group.Count == 1 && group.Effect is
+        {
+            Action: "buff" or "debuff", Scope: EffectScope.Self or EffectScope.Single or EffectScope.All,
+            Trigger: null, ChancePercent: null, Condition: null, ComboMin: null, MaxComboMin: null,
+            AmountSource: null, AmountScalePercent: null,
+        } e && (e.StatusChanges is { Count: > 0 } || !string.IsNullOrEmpty(e.Name));
+
+    private static List<EffectGroup> GroupConsecutive(IReadOnlyList<CardEffect> effects)
     {
         var result = new List<EffectGroup>();
         foreach (var e in effects)
@@ -218,6 +249,8 @@ public static class CardTextFormatter
         && a.Side == b.Side
         && a.Amount == b.Amount
         && a.Name == b.Name
+        && a.BattleOnly == b.BattleOnly
+        && Equals(a.Condition, b.Condition)
         && a.UnitId == b.UnitId
         && a.ComboMin == b.ComboMin
         && a.MaxComboMin == b.MaxComboMin
@@ -471,8 +504,9 @@ public static class CardTextFormatter
         // retainSelf は Phase 10.5.M2 で「待機」キーワード化された。後方互換のため
         // formatter は文言を残すが、新規カードではキーワードを使うことを推奨。
         "retainSelf" => "[K:wait]",
-        "brewReagent" => "ランダムな試薬を[N:1]本調合する",
-        "fillReagents" => "バックパックに入るだけ、ランダムな試薬を調合する",
+        "expandBattleBackpackUp" => $"この戦闘中、自身のバックパックを上に{AmountToken(e, context)}行拡張する",
+        "brewReagent" => "ランダムな「試薬」を[N:1]つ調合する",
+        "fillReagents" => "ランダムな「試薬」を可能な限り調合する",
         "gainEnergy" => $"{ResourceOwnerPrefix(e)}エナジー+{AmountToken(e, context)}",
         // 負の値は「ゲージ-1」（ゲージを減らす。カース「断絶」など）。
         "gainComboGauge" when string.IsNullOrEmpty(e.AmountSource) && e.Amount < 0

@@ -5,7 +5,6 @@ import type { BackpackDto, PackEdit, PackItem, PackPosition } from '../api/types
 import { useCardCatalog, usePotionCatalog } from '../hooks/useCardCatalog'
 import { potionIcon, relicIcon } from '../presentation/assets'
 import { Card } from './Card'
-import { CardDesc } from './CardDesc'
 import { cardDisplay, withConsumableKeyword } from './cardDisplay'
 import { cells, emptyPack, fits, needsSorting, occupiedCellCount } from './packLayout'
 import { potionTooltipContent } from './potionTooltip'
@@ -142,37 +141,38 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
   const compact = battle && longestSide <= 5
   // 最初から6×6の領域を確保する。内部上限までの大きな盤面も全マスを操作できるようにする。
   const size = Math.floor((battle ? 248 : 288) / Math.max(6, longestSide))
-  const first = battle && mixing != null ? bag.items.find(i => i.id === mixing) : undefined
-  const recipes = first && bag.recipes?.[first.id]
-  const options = recipes ? bag.items.filter(i => recipes[i.id]) : []
-  const ingredient = options.find(i => i.id === second) ?? options[0]
+  const recipes = battle && mixing != null ? bag.recipes?.[mixing] : undefined
+  const first = recipes ? bag.items.find(i => i.id === mixing) : undefined
+  const modal = !!confirmation
+  const disabled = busy || !!locked || modal || !receivedBag
+  const { heldId, drag, grab, cancel, handlers } = usePackDrag(size, disabled, move)
+  const ingredient = first && bag.items.find(i => i.id === (heldId ?? second))
   const recipe = ingredient && recipes?.[ingredient.id]
   const product = recipe?.resultId && potions?.[recipe.resultId]
   const drawBlocked = recipe?.draw && !bag.canDrawPotions
-  const modal = !!confirmation || !!recipe
-  const disabled = busy || !!locked || modal || !receivedBag
-  const { heldId, drag, grab, cancel, handlers } = usePackDrag(size, disabled, move)
   const item = bag.items.find(i => i.id === (heldId ?? selected)) ?? outside.at(-1) ?? reward ?? bag.items[0]
   const tips = useMemo(() => new Map(bag.items.map(i => [i.id, i.card
     ? cardTooltipContent(i, cards, bag)
     : potionTooltipContent(i.definitionId, potions, potionUsesThisTurn?.[i.definitionId], i.brewed),
   ])), [bag, cards, potions, potionUsesThisTurn])
   const tooltip = (i?: PackItem) => i && !drag && !busy && !modal ? tips.get(i.id) ?? null : null
-  const restriction = locked || (battle && item
+  const mixRestriction = drawBlocked ? '図鑑でポーションを解放してください。' : null
+  const useRestriction = battle && item
     ? outside.length ? '外の品を片付けてください' : bag.restrictions?.[item.id]
-    : null)
+    : null
+  const restriction = locked || (first ? mixRestriction : useRestriction)
   const battleOnly = !battle && item && !potions?.[item.definitionId]?.usableOutsideBattle
-  const canTake = !!(battle && item?.position && item.card && !disabled && !restriction)
+  const canTake = !!(battle && !first && item?.position && item.card && !disabled && !restriction)
   // 掴んだ品が同じ間は、ポインターの移動ごとに全マスの配置判定を繰り返さない。
   const board = useMemo(() => {
     const owners = new Map<number, PackItem>()
     for (const i of bag.items) {
-      if (i.position) for (const p of cells(i, i.position)) owners.set(p.y * bag.width + p.x, i)
+      if (i.position && i !== first) for (const p of cells(i, i.position)) owners.set(p.y * bag.width + p.x, i)
     }
     // 置ける形が覆う各マスから、クリック時に使う左下座標を引けるようにする。
     // 下から上、左から右へ上書きすると、押したマス自体を左下にできる場合は必ずそれが残る。
     const placements = new Map<number, PackPosition>()
-    if (item) {
+    if (item && !first) {
       for (let y = 0; y < bag.height; y++) {
         for (let x = 0; x < bag.width; x++) {
           const origin = { x, y }
@@ -190,8 +190,8 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
       const clickTarget = owner ? p : placement ?? p
       return { p, owner, placement, clickTarget }
     })
-  }, [bag, item])
-  const target = !drag ? hover : drag.position === 'hand' ? undefined : drag.position
+  }, [bag, item, first])
+  const target = first ? undefined : !drag ? hover : drag.position === 'hand' ? undefined : drag.position
   const validDrop = target && item && !isSame(item.position, target) && fits(bag, item, target)
   const preview = !disabled && target && item && (drag || validDrop) ? cells(item, target) : []
   const name = (i: PackItem) => i.card
@@ -214,7 +214,10 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
     setHover(undefined)
     try {
       await onEdit(edit)
-      if (edit.action === 'mix') setMixing(undefined)
+      if (edit.action === 'mix') {
+        setMixing(undefined)
+        select(edit.itemId)
+      }
       if (edit.action === 'close' && outside.some(i => i.origin === 'Event')) setAwaitingReceipt(true)
       if (close) onClose()
     } catch (err) {
@@ -234,8 +237,10 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
   function closeWindow() {
     if (busy || awaitingReceipt) return
     cancel()
-    if (recipes) setMixing(undefined)
-    else if (confirmation) confirm(undefined)
+    if (first) {
+      setError('')
+      setMixing(undefined)
+    } else if (confirmation) confirm(undefined)
     else if (locked && !outside.length) onClose()
     else if (outside.some(i => i.origin === 'Stored')) confirm(outside)
     else finish(outside)
@@ -263,6 +268,17 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
   function move(id: number, position: PackPosition | 'hand' | null) {
     const moving = bag.items.find(i => i.id === id)
     if (!moving || disabled) return
+    // 1本目は確定まで表示だけ移し、2本の変更を1命令で保存する。
+    if (first) {
+      if (position !== null) return
+      const pair = recipes?.[id]
+      if (!pair || (pair.draw && !bag.canDrawPotions)) {
+        setError(pair?.draw ? '図鑑でポーションを解放してください。' : 'この素材は調合できません。')
+        return
+      }
+      void commit({ action: 'mix', itemId: first.id, secondItemId: id })
+      return
+    }
     if (position === 'hand') {
       if (canTake && id === item.id) void commit({ action: 'addToHand', itemId: id }, true)
       return
@@ -327,23 +343,29 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
       <div className="pack-board" inert={modal} onMouseLeave={() => setHover(undefined)}
         style={{ gridTemplateColumns: 'repeat(' + bag.width + ', ' + size + 'px)', gridAutoRows: size }}>
         {board.map(({ p, owner, placement, clickTarget }) => (
-          <PackSlot key={p.x + '-' + p.y} tooltip={tooltip(owner)} disabled={busy || !receivedBag}
+          <PackSlot key={p.x + '-' + p.y} tooltip={tooltip(owner)} disabled={busy || !receivedBag || (!!first && (!owner || !recipes?.[owner.id]))}
             aria-label={(owner ? name(owner) : '空き') + ' ' + (p.x + 1) + '列 ' + (p.y + 1) + '行'}
             data-pack-x={p.x} data-pack-y={p.y}
             data-held={owner ? owner.card ? 'card' : 'item' : undefined}
-            data-active={owner && item?.id === owner.id || undefined}
+            data-active={owner && (first ? ingredient : item)?.id === owner.id || undefined}
+            data-ingredient={owner && !!recipes?.[owner.id] || undefined}
             data-possible={!!placement && !disabled || undefined}
             data-preview={preview.some(c => isSame(c, p)) ? validDrop ? 'valid' : 'invalid' : undefined}
             onMouseEnter={() => setHover(owner && owner.id !== selected ? undefined : clickTarget)}
             onPointerDown={event => { if (owner) grab(event, owner, p) }}
             onClick={() => {
+              if (first) {
+                setError('')
+                setSecond(owner?.id)
+                return
+              }
               // 選択済みの品は、自身と一部重なる場所にもクリックでずらせる。
               if (owner && (owner.id !== selected || !isSame(placement ?? null, p))) pick(owner)
               else if (item) move(item.id, clickTarget)
             }} />
         ))}
         {bag.items.map(i => {
-          if (!i.position) return null
+          if (!i.position || i === first) return null
           // 穴のある品は最初の占有マスにだけ絵を置き、穴に入った別の品を隠さない。
           const irregular = i.shape.includes('.')
           const anchor = irregular ? cells(i, i.position)[0] : i.position
@@ -354,10 +376,28 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
             {i.brewed && <span className="pack-brewed">調合</span>}
           </div>
         })}
-        {item?.position && !drag && selectionFrame(item, size)}
+        {!drag && (first ? ingredient && selectionFrame(ingredient, size) : item?.position && selectionFrame(item, size))}
         {target && ghost}
       </div>
-      {receivedBag ? <div className="pack-tray" inert={modal}
+      {first ? <div className="pack-tray pack-mixer" role="group" aria-label="調合領域"
+        data-drop={drag?.position === null && !!recipe && !drawBlocked || undefined}>
+        <strong>調合</strong>
+        <div className="pack-tray-items">
+          <PackSlot data-item-id={first.id} tooltip={tooltip(first)} aria-label={name(first)}
+            style={dimensions(first, 38)} title="調合を取り消す" onClick={closeWindow}>
+            {footprint(first, 38, 'tray')}
+          </PackSlot>
+        </div>
+        <span aria-hidden="true">＋</span>
+        <button type="button" className="pack-product" aria-live="polite"
+          disabled={disabled || !recipe || drawBlocked}
+          onClick={() => ingredient && move(ingredient.id, null)}>
+          <span>素材をここにドラッグ</span>
+          {recipe?.draw ? <b>ポーションを2本抽選</b> : product
+            ? <b><img src={potionIcon(product.id)} alt="" />{product.name}{recipe?.copy && 'を複製'}</b>
+            : <small>または素材を選んでここを押す</small>}
+        </button>
+      </div> : receivedBag ? <div className="pack-tray" inert={modal}
         data-drop={drag?.position === null && !!item?.position || undefined}>
         <strong>廃棄</strong>
         <div className="pack-tray-items">
@@ -380,48 +420,19 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
         {item && (error || restriction) && <div className="pack-reason" role="status">{error || restriction}</div>}
         <div className="pack-actions">
           <div className="pack-context">
-            {item && (item.card ? battle && <button type="button" className="pack-primary" disabled={!canTake}
+            {!first && item && (item.card ? battle && <button type="button" className="pack-primary" disabled={!canTake}
               onClick={() => move(item.id, 'hand')}>手札に加える</button>
               : <button type="button" className="pack-primary" disabled={busy || !!restriction || battleOnly}
                 title={battleOnly ? '戦闘中のみ使用できます' : undefined}
                 onClick={() => onUse ? onUse(item.id) : void commit({ action: 'use', itemId: item.id })}>使用</button>)}
-            {battle && item && bag.recipes?.[item.id] && <button type="button" className="pack-mix"
+            {!first && battle && item && bag.recipes?.[item.id] && <button type="button" className="pack-mix"
               disabled={disabled || !Object.keys(bag.recipes[item.id]).length}
-              title="別の薬を1本選んで調合する"
+              title="調合領域に移す"
               onClick={() => { setError(''); setSecond(undefined); setMixing(item.id) }}>調合</button>}
           </div>
-          <button type="button" className="pack-close" autoFocus disabled={busy} onClick={closeWindow}>閉じる</button>
+          <button type="button" className="pack-close" autoFocus disabled={busy} onClick={closeWindow}>{first ? '取消' : '閉じる'}</button>
         </div>
       </footer>
-      {first && recipes && recipe && <div className="pack-confirm pack-mixer" role="dialog" aria-label="調合">
-        <strong>{name(first)}と調合</strong>
-        <span>2本目を選択</span>
-        <div className="pack-ingredients">
-          {options.map(i => <button type="button" key={i.id} aria-pressed={ingredient.id === i.id}
-            disabled={busy} onClick={() => setSecond(i.id)}>
-            <img src={potionIcon(i.definitionId)} alt="" />
-            <span>{name(i)}{i.brewed && '（調合）'}</span>
-            <small>{i.position!.x + 1}列 {i.position!.y + 1}行</small>
-          </button>)}
-        </div>
-        <div className="pack-product" aria-live="polite">
-          {recipe.draw ? <>
-            <b>ポーションを2本抽選</b>
-            <div>{drawBlocked ? '図鑑でポーションを解放してください。' : '解放済みの通常版から1本ずつ抽選。同じ薬が出ることもあります。'}</div>
-          </> : product && <>
-            <b><img src={potionIcon(product.id)} alt="" />{product.name}{recipe.copy && 'を複製'}</b>
-            <div><CardDesc text={product.description} /></div>
-            <div>{recipe.copy ? '暁光だけが変化し、元の薬は残ります。' : '2本目を消費し、1本目の位置に作ります。'}</div>
-          </>}
-          <small>調合で作った薬は戦闘終了後に消えます。</small>
-        </div>
-        {error && <div role="alert">{error}</div>}
-        <div className="pack-actions">
-          <button type="button" autoFocus disabled={busy} onClick={closeWindow}>取消</button>
-          <button type="button" className="pack-primary" disabled={busy || !!locked || drawBlocked || (!recipe.draw && !product)}
-            onClick={() => void commit({ action: 'mix', itemId: first.id, secondItemId: ingredient.id })}>調合する</button>
-        </div>
-      </div>}
       {confirmation && <div className="pack-confirm" role="alertdialog" aria-label="外の品の確認">
         <strong>この品を廃棄しますか？</strong>
         <p>{confirmation.filter(i => i.origin === 'Stored').map(name).join('、')}</p>

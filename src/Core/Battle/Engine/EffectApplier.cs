@@ -111,6 +111,10 @@ internal static class EffectApplier
             "exhaustSelf" => ApplyExhaustSelf(
                 state, caster, rng, catalog, playingCardInstanceId),
             "retainSelf"  => (state, Array.Empty<BattleEvent>()),
+            "expandBattleBackpackUp" => (state with
+            {
+                Backpack = state.Backpack.ExpandForBattle(resolved.Amount),
+            }, Array.Empty<BattleEvent>()),
             "brewReagent" or "fillReagents" => (state with
             {
                 Backpack = Potions.Alchemy.Brew(state.Backpack, resolved.Action == "fillReagents", rng),

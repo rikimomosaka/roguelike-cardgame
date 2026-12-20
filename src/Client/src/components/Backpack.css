@@ -97,22 +97,19 @@
   position:absolute; bottom:2px; color:#ffe6ac; background:#36213bea; border-radius:3px;
   font-size:11px; line-height:14px; padding:0 2px; white-space:nowrap;
 }
-.pack-panel .pack-mixer { align-items:stretch; gap:9px; text-align:center; padding:18px 22px }
-.pack-mixer .pack-actions { justify-content:center; gap:18px }
-.pack-mixer .pack-actions button { min-width:95px }
-.pack-ingredients { display:grid; gap:4px; overflow:auto; min-height:50px; max-height:138px }
-.pack-panel .pack-ingredients button {
-  display:flex; align-items:center; gap:8px; padding:4px 9px; font-size:15px; text-align:left;
+.pack-board button[data-ingredient] { background:#21453f; border-color:#83cbb6 }
+.pack-tray.pack-mixer { gap:8px; border:1px solid #9dcfb8; background:#14272d; color:#b8e4cf }
+.pack-mixer .pack-tray-items { flex:0 0 46px }
+.pack-mixer .pack-tray-items button { cursor:pointer; --pack-edge:#e7c67f }
+.pack-mixer .pack-product {
+  display:flex; flex:1; min-width:0; height:80px; flex-direction:column; justify-content:center; gap:4px;
+  align-items:center; border:1px dashed #83cbb6; padding:0 4px; color:#ddfff3; background:#233941;
 }
-.pack-ingredients small { margin-left:auto; color:#d8c7b6 }
-.pack-panel .pack-ingredients button[aria-pressed=true] { background:#294943; border-color:#a9e5be }
-.pack-mixer img { width:30px; height:30px; image-rendering:pixelated }
-.pack-product {
-  padding:10px; line-height:1.5; font-size:15px; background:#100d1999; border:1px solid #745d48;
-  border-radius:5px; overflow:auto; min-height:108px; text-align:left;
-}
-.pack-product b { display:flex; gap:6px; align-items:center; color:#ffde90; font-size:17px }
-.pack-product small { color:#bfddcc }
+.pack-mixer .pack-product:disabled { opacity:1 }
+.pack-mixer[data-drop] .pack-product { background:#285748; border-style:solid }
+.pack-product b { display:flex; gap:4px; align-items:center; color:#ffde90; font-size:14px }
+.pack-product img { width:26px; height:28px; object-fit:contain; image-rendering:pixelated }
+.pack-product small { font-size:12px; color:#b0cec8 }
 .pack-actions .pack-close { justify-self:end }
 .pack-actions .pack-primary { color:#ffe8ab; background:linear-gradient(#3e6761,#1b403d); border-color:#89b9a2 }
 .pack-tray { min-height:0; padding:0 12px; border:1px dashed #987245; border-radius:5px; background:#100e1b }

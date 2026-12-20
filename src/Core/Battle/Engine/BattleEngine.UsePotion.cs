@@ -146,10 +146,10 @@ public static partial class BattleEngine
         };
         int order = 1;
 
-        if (def.Name.Contains("ポーション") || def.Name.Contains('薬'))
+        if (item.Brewed)
         {
             var trait = CharacterTraitRuntime.TryTrigger(s, caster.InstanceId,
-                CharacterTraitTrigger.OnMedicineUsed, catalog, rng, orderStart: order);
+                CharacterTraitTrigger.OnBrewedItemUsed, catalog, rng, orderStart: order);
             s = trait.State;
             events.AddRange(trait.Events);
             order += trait.Events.Count;

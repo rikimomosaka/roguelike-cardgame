@@ -92,7 +92,7 @@ export function MemberInfo({ member, seatName, characterName, color, isSelf, hp,
         <h3>バックパック ({stored.length}個)</h3>
         <ul className="member-info__potions" aria-label="バックパック">
           {stored.map(i => <li key={i.id}>{i.card ? names[i.definitionId] ?? i.definitionId
-            : <PotionView potionId={i.definitionId} />}</li>)}
+            : <PotionView potionId={i.definitionId} brewed={i.brewed} />}</li>)}
         </ul>
       </section>
 
@@ -130,9 +130,9 @@ export function MemberInfo({ member, seatName, characterName, color, isSelf, hp,
 }
 
 /** ポーション 1 つ（見るだけ。使う・捨てるは出さない）。 */
-function PotionView({ potionId }: { potionId: string }) {
+function PotionView({ potionId, brewed }: { potionId: string; brewed?: boolean }) {
   const { catalog } = usePotionCatalog()
-  const content = useMemo(() => potionTooltipContent(potionId, catalog), [catalog, potionId])
+  const content = useMemo(() => potionTooltipContent(potionId, catalog, 0, brewed), [catalog, potionId, brewed])
   const tip = useTooltipTarget(content)
   if (potionId === '') return <span className="member-info__potion member-info__potion--empty" aria-label="空" />
   return (

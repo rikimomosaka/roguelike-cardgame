@@ -96,6 +96,32 @@ public sealed record BackpackState(int Width, int Height, int NextId, ImmutableA
         return right ? this with { Width = Width + amount } : this with { Height = Height + amount };
     }
 
+    internal BackpackState ExpandForBattle(int rows) =>
+        rows <= 0 || Height == 9 ? this : Expand(false, Math.Min(rows, 9 - Height));
+
+    internal BackpackState EndBattle(BackpackState original)
+    {
+        var bag = this with { UsedPotions = [], Items = Items.RemoveAll(i => i.Brewed) };
+        return bag.Width == original.Width && bag.Height == original.Height
+            ? bag : bag.RestoreSize(original);
+    }
+
+    // 縮小時は品全体が収まるかを確認する。整理中の復帰用座標は全品を同じ時点にそろえ、
+    // 拡張前の場所に別の品を置いた場合も重ならないようにする。消費済みの個体は戻さない。
+    internal BackpackState RestoreSize(BackpackState original)
+    {
+        var resized = this with { Width = original.Width, Height = original.Height };
+        var items = Items.Select(item =>
+            item.Position is { } p && item.CellsAt(p).Any(c => c.Item1 >= resized.Width || c.Item2 >= resized.Height)
+                ? item with { Position = null } : item).ToImmutableArray();
+        if (items.Any(i => i.Origin == Receipt.Stored && i.Position is null))
+        {
+            items = items.Select(i => i.Origin == Receipt.Stored
+                ? i with { LastStored = original.Get(i.Id).LastStored } : i).ToImmutableArray();
+        }
+        return resized.Checkpoint(items);
+    }
+
     public bool CanPlace(string shape, PackPosition p, int? moving = null)
     {
         if (p.Rotation != 0 || p.X < 0 || p.Y < 0 || p.X >= Width || p.Y >= Height) return false;

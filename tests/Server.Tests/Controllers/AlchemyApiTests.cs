@@ -11,6 +11,8 @@ using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Bestiary;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Potions;
+using RoguelikeCardGame.Core.Run;
+using RoguelikeCardGame.Server.Tests.Fixtures;
 using RoguelikeCardGame.Server.Abstractions;
 using RoguelikeCardGame.Server.Dtos;
 using RoguelikeCardGame.Server.Services;
@@ -28,6 +30,46 @@ public class AlchemyApiTests(TempDataFactory factory) : IClassFixture<TempDataFa
     };
 
     [Fact]
+    public async Task Victory_saves_overflow_for_sorting_before_rewards()
+    {
+        factory.ResetData();
+        const string account = "arle-overflow";
+        using var client = factory.CreateClient();
+        await BattleTestHelpers.EnsureAccountAsync(client, account);
+        BattleTestHelpers.WithAccount(client, account);
+        await BattleTestHelpers.StartRunAndMoveToEnemyAsync(client, factory.Services, account, [Alchemy.Character]);
+        var saves = factory.Services.GetRequiredService<ISaveRepository>();
+        var run = (await saves.TryLoadAsync(account, CancellationToken.None))!;
+        var prepared = run with { Backpack = BackpackState.FromItems(["health_potion"]) };
+        await saves.SaveAsync(account, RunPartyAccess.CommitRootToMember(prepared,
+            RunPartyAccess.EffectiveHostMemberId(run)), CancellationToken.None);
+
+        (await client.PostAsync(Battle + "/start", null)).EnsureSuccessStatusCode();
+        (await client.PostAsJsonAsync(Battle + "/backpack", new
+        {
+            action = "move", itemId = 1, position = new PackPosition(0, 2), commandId = "lift",
+        })).EnsureSuccessStatusCode();
+        BattleControllerFixtures.ForceSessionVictory(factory.Services, account);
+        (await client.PostAsync(Battle + "/finalize", null)).EnsureSuccessStatusCode();
+
+        var saved = (await saves.TryLoadAsync(account, CancellationToken.None))!;
+        Assert.NotNull(saved.ActiveReward);
+        Assert.Equal(3, saved.Backpack.Height);
+        Assert.True(saved.Backpack.NeedsSorting);
+        var outside = Assert.Single(saved.Backpack.Items);
+        Assert.Equal(Receipt.Stored, outside.Origin);
+        Assert.Null(outside.Position);
+        Assert.Equal("health_potion", outside.DefinitionId);
+        (await client.PostAsJsonAsync("/api/v1/runs/current/backpack", new
+        {
+            action = "move", itemId = outside.Id, position = new PackPosition(1, 0),
+        })).EnsureSuccessStatusCode();
+        var sorted = (await saves.TryLoadAsync(account, CancellationToken.None))!;
+        Assert.False(sorted.Backpack.NeedsSorting);
+        Assert.Equal(new PackPosition(1, 0), Assert.Single(sorted.Backpack.Items).Position);
+    }
+
+    [Fact]
     public async Task Trial_character_can_start_mix_and_use_a_potion()
     {
         factory.ResetData();
@@ -40,6 +82,8 @@ public class AlchemyApiTests(TempDataFactory factory) : IClassFixture<TempDataFa
         var potions = await client.GetFromJsonAsync<JsonElement>("/api/v1/catalog/potions");
         Assert.Equal(10, potions.EnumerateObject().Count(p => p.Name.StartsWith("arle_")));
         Assert.Contains("vigor", potions.GetProperty(Alchemy.Star).GetProperty("description").GetString());
+        Assert.Equal("[K:battleOnly]\n味方単体に[S:strength][N:1]・[S:sparkRecoil][N:1]を付与。",
+            potions.GetProperty(Alchemy.Spark).GetProperty("description").GetString());
         var catalog = factory.Services.GetRequiredService<DataCatalog>();
         Assert.DoesNotContain(catalog.Potions.Keys, Alchemy.Medicines.ContainsKey);
         await BattleTestHelpers.StartRunAndMoveToEnemyAsync(client, factory.Services, account, [Alchemy.Character]);
@@ -51,7 +95,8 @@ public class AlchemyApiTests(TempDataFactory factory) : IClassFixture<TempDataFa
         var start = await client.PostAsync(Battle + "/start", null);
         start.EnsureSuccessStatusCode();
         var state = (await start.Content.ReadFromJsonAsync<BattleActionResponseDto>(JsonOpts))!.State;
-        Assert.True(Assert.Single(state.Backpack.Items).Brewed);
+        Assert.Empty(state.Backpack.Items);
+        Assert.Equal(4, state.Backpack.Height);
         var sessions = factory.Services.GetRequiredService<BattleSessionStore>();
         Assert.True(sessions.TryGet(account, out var session));
         var p = session.State.Participants[0];

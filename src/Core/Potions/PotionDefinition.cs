@@ -15,6 +15,17 @@ public sealed record PotionDefinition(
     string Shape = "#",
     bool IsPotion = true)
 {
+    public string Describe(CardActorContext context, int usesThisTurn = 0, bool brewed = false)
+    {
+        var keywords = new List<string>();
+        if (!IsUsableOutsideBattle) keywords.Add("battleOnly");
+        if (brewed) keywords.Add("brewed");
+        var randomText = Alchemy.RandomEffectText(Id);
+        var text = CardTextFormatter.FormatUsableEffects(
+            randomText == null ? Effects : [], keywords, context, UsesPerTurn, usesThisTurn);
+        return randomText == null ? text : text + "\n" + randomText;
+    }
+
     // ===== 強化形態（2026-12-05〜） =====
     // ポーションもカードと同じく強化形態を持つ。持ち物（BackpackState）では ID の末尾に "+" を付けて表す
     // （例: "energy_potion+"）。名前の末尾にも "+" が付く。

@@ -146,6 +146,7 @@ internal static class CpuStateFingerprint
             Add(ref hash, item.Position?.X ?? -1);
             Add(ref hash, item.Position?.Y ?? -1);
             Add(ref hash, item.Consumable ? 1 : 0);
+            if (item.Brewed) Add(ref hash, "brewed");
             if (item.Card is not { } stored) continue;
             Add(ref hash, stored.Upgraded ? 1 : 0);
             foreach (var mark in stored.EffectiveAugments)

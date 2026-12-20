@@ -10,6 +10,7 @@ import './CardDesc.css'
 // Shared immutable description data is intentionally colocated with its renderer.
 // eslint-disable-next-line react-refresh/only-export-components
 export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
+  battleOnly: { name: '戦闘中', desc: '戦闘中のみ使用できる。' },
   brewed: { name: '調合', desc: '戦闘終了後に消滅する。' },
   consumable: { name: '消耗', desc: 'バトル終了時に消滅する。' },
   bipolar: {

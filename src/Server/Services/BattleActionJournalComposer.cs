@@ -222,13 +222,7 @@ internal static class BattleActionJournalComposer
                 DefinitionId: potion.Id,
                 DisplayName: potion.Name,
                 Kind: "potion",
-                Description: (item.Brewed ? "[K:brewed]\n" : "")
-                    + (Core.Potions.Alchemy.RandomEffectText(potion.Id) ?? CardTextFormatter.FormatUsableEffects(
-                        potion.Effects,
-                        keywords: null,
-                        ActorContext(before, participant.ActorInstanceId),
-                        potion.UsesPerTurn,
-                        uses)),
+                Description: potion.Describe(ActorContext(before, participant.ActorInstanceId), uses, item.Brewed),
                 EnergyCost: 0,
                 ComboGaugeCost: 0,
                 UsesBefore: uses,

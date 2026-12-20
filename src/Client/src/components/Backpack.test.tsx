@@ -15,7 +15,7 @@ vi.mock('../hooks/useCardCatalog', () => ({
     description: '敵に6ダメージ', upgradedDescription: '敵に9ダメージ',
   } }, names: { strike: '一閃' } }),
   usePotionCatalog: () => ({ catalog: {
-    arle_dawn: { id: 'arle_dawn', name: '暁光の神薬', description: '神薬' },
+    arle_dawn: { id: 'arle_dawn', name: '暁光の神薬', description: '[K:battleOnly]\n神薬' },
     health_potion: { id: 'health_potion', name: '回復薬', usableOutsideBattle: true, description: 'HPを回復する' },
     fire_potion: { name: '火炎瓶', usableOutsideBattle: false, description: '(0/2) 敵を燃やす', usesPerTurn: 2 },
   } }),
@@ -69,14 +69,38 @@ describe('バックパック', () => {
     expect(screen.queryByRole('button', { name: '調合' })).toBeNull()
     fireEvent.click(button('暁光の神薬 1列 1行'))
     fireEvent.click(button('調合'))
-    expect(button('調合する')).toBeDisabled()
+    const tray = screen.getByRole('group', { name: '調合領域' })
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
+    expect(screen.queryByText('廃棄')).toBeNull()
+    expect(within(tray).getByRole('button', { name: '暁光の神薬' })).toBeVisible()
+    expect(button('空き 1列 1行')).toBeDisabled()
+    const blocked = button('暁光の神薬 2列 1行')
+    startDrag(blocked, tray)
     expect(screen.getByText(/図鑑でポーションを解放/)).toBeVisible()
-    fireEvent.click(within(screen.getByRole('dialog', { name: '調合' })).getByRole('button', { name: /回復薬/ }))
+    drop(blocked)
+    expect(onEdit).not.toHaveBeenCalled()
+    const source = button('回復薬 3列 1行')
+    startDrag(source, button('空き 1列 1行'))
+    drop(source)
+    expect(onEdit).not.toHaveBeenCalled()
+    startDrag(source, tray)
     expect(screen.getByText('回復薬を複製')).toBeVisible()
-    fireEvent.click(button('調合する'))
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: '調合' })).toBeNull())
+    drop(source)
+    await waitFor(() => expect(screen.getByText('廃棄')).toBeVisible())
+    expect(onEdit).toHaveBeenCalledTimes(1)
     expect(onEdit).toHaveBeenCalledWith({ action: 'mix', itemId: 1, secondItemId: 13 })
   })
+  it('調合と戦闘中の補足は本文に重ねず、説明ポップだけに出す', () => {
+    const dawn = { ...potion, definitionId: 'arle_dawn', brewed: true }
+    render(<TooltipHost><BackpackWindow battle bag={pack(dawn)} onEdit={vi.fn()} onClose={vi.fn()} /></TooltipHost>)
+    fireEvent.mouseEnter(button('暁光の神薬 3列 1行'))
+    const tip = screen.getByRole('tooltip')
+    expect(tip.querySelector('.tip__desc')).toHaveTextContent('戦闘中/調合')
+    expect(tip.querySelector('.tip__desc')).not.toHaveTextContent('消滅')
+    expect(tip.querySelector('.tip__refs')).toHaveTextContent('戦闘終了後に消滅する。')
+    expect(tip.querySelector('.tip__refs')).toHaveTextContent('戦闘中のみ使用できる。')
+  })
+
   it.each([false, true])('旧サーバーで情報がない時も閉じられ、空のバッグとは区別する（戦闘 %s）', battle => {
     const onClose = vi.fn()
     const onEdit = vi.fn()

@@ -142,6 +142,24 @@ describe('MapScreen', () => {
     expect(screen.getByTestId('map-node-2')).toHaveAttribute('data-selectable', 'false')
   })
 
+  it('戦闘後にはみ出した既存品があれば報酬と一緒に整理画面が開き、廃棄には確認が要る', () => {
+    const snapshot = sampleSnapshot({
+      characterId: 'tactician_arle', activeReward: sampleReward(),
+      backpack: { width: 3, height: 3, items: [{
+        id: 7, definitionId: 'health_potion', shape: '#/#', position: null, origin: 'Stored', consumable: false,
+      }] },
+    })
+    render(<AccountProvider>
+      <MapScreen snapshot={snapshot} onExitToMenu={() => {}} onAbandon={() => {}} />
+    </AccountProvider>)
+    const pack = screen.getByRole('dialog', { name: 'バックパック' })
+    expect(pack.querySelector('.pack-tray [data-item-id="7"]')).toBeVisible()
+    fireEvent.click(within(pack).getByRole('button', { name: '閉じる' }))
+    expect(within(pack).getByRole('alertdialog')).toHaveTextContent('この品を廃棄しますか？')
+    fireEvent.click(within(pack).getByRole('button', { name: '戻る' }))
+    expect(pack.querySelector('.pack-tray [data-item-id="7"]')).toBeVisible()
+  })
+
   it('calls move API when clicking a selectable node', async () => {
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 })) // move
     fetchMock.mockResolvedValueOnce(

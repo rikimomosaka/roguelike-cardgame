@@ -1,6 +1,7 @@
 import type { PotionCatalog } from '../api/catalog'
 import type { CardRarity } from './Card'
 import { rarityCodeFromNumber } from './rarity'
+import { withItemKeyword } from './cardDisplay'
 import type { TooltipContent } from './Tooltip'
 
 /**
@@ -23,5 +24,5 @@ export function potionTooltipContent(
   ) ?? '—'
   const rarity: CardRarity | undefined =
     entry !== undefined ? rarityCodeFromNumber(entry.rarity) : undefined
-  return { name, rarity, desc: brewed ? '[K:brewed]　戦闘終了後に消滅する。\n' + desc : desc }
+  return { name, rarity, desc: brewed ? withItemKeyword(desc, 'brewed') : desc }
 }

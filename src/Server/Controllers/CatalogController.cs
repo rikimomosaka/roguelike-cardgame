@@ -236,7 +236,7 @@ public sealed class CatalogController : ControllerBase
                     entry.Name,
                     (int)entry.Rarity,
                     entry.IsUsableOutsideBattle,
-                    DescribePotionEffects(entry),
+                    entry.Describe(CardActorContext.Empty),
                     entry.UsesPerTurn,
                     entry.TargetSide?.ToString(), entry.Shape, entry.IsPotion);
             }
@@ -406,13 +406,5 @@ public sealed class CatalogController : ControllerBase
                 .ToList()))
             .ToList();
         return Ok(list);
-    }
-
-    private static string DescribePotionEffects(Core.Potions.PotionDefinition def)
-    {
-        if (Alchemy.RandomEffectText(def.Id) is { } text) return text;
-        var prefix = def.IsUsableOutsideBattle ? "" : "[戦闘中] ";
-        return prefix + CardTextFormatter.FormatUsableEffects(
-            def.Effects, null, CardActorContext.Empty, def.UsesPerTurn);
     }
 }

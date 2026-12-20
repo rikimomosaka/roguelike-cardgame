@@ -42,11 +42,7 @@ public static partial class BattleEngine
             bool fell = !defeat && hp <= 0;
             if (fell) hp = 1;
 
-            bagsAfter[member.MemberId] = bag with
-            {
-                UsedPotions = [],
-                Items = bag.Items.RemoveAll(i => i.Brewed),
-            };
+            bagsAfter[member.MemberId] = bag.EndBattle(isHost ? before.Backpack : member.Backpack);
             results.Add(new BattleMemberResult(member.MemberId, hp, fell, bag.UsedPotions));
         }
 

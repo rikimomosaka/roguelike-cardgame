@@ -30,7 +30,11 @@ export type CardInstanceText = {
 // 戦闘外のカタログと旧形式の説明には、個体の「消耗」がまだ含まれていない。
 // 伏策や乗勢など、キーワードから始まる本文は見出しに含めない。
 export function withConsumableKeyword(text: string): string {
-  const marker = '[K:consumable]'
+  return withItemKeyword(text, 'consumable')
+}
+
+export function withItemKeyword(text: string, keyword: 'consumable' | 'brewed'): string {
+  const marker = `[K:${keyword}]`
   if (text.includes(marker)) return text
   const lines = text ? text.split(/\r?\n|\\n/) : []
   const index = /^(?:ターン中|1ターンに)\d+度だけ使用可能/.test(lines[0] ?? '') ? 1 : 0

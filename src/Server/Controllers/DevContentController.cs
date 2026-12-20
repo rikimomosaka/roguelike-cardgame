@@ -247,8 +247,7 @@ public sealed class DevContentController : ControllerBase
         var potion = PotionJsonLoader.Parse(json);
         return new
         {
-            description = CardTextFormatter.FormatUsableEffects(
-                potion.Effects, null, CardActorContext.Empty, potion.UsesPerTurn),
+            description = potion.Describe(CardActorContext.Empty),
             upgradedDescription = (string?)null,
         };
     }
