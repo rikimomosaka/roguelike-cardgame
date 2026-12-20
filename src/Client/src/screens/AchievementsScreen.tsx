@@ -162,7 +162,16 @@ function BackButton({ onBack }: { onBack: () => void }) {
 }
 
 
-type Tab = 'characters' | 'cards' | 'relics' | 'potions' | 'enemies' | 'collection' | 'history'
+const TAB_LABELS = {
+  characters: 'キャラクター',
+  cards: 'カード',
+  relics: 'レリック',
+  potions: '消耗品',
+  enemies: 'モンスター',
+  collection: 'コレクション',
+  history: '履歴',
+}
+type Tab = keyof typeof TAB_LABELS
 
 type Props = {
   accountId: string
@@ -214,13 +223,9 @@ export function AchievementsScreen({ accountId, onBack }: Props) {
         </header>
 
         <div className="achievements__tabs" role="tablist">
-          <TabButton label="キャラクター" active={tab === 'characters'} onClick={() => setTab('characters')} />
-          <TabButton label="カード" active={tab === 'cards'} onClick={() => setTab('cards')} />
-          <TabButton label="レリック" active={tab === 'relics'} onClick={() => setTab('relics')} />
-          <TabButton label="消耗品" active={tab === 'potions'} onClick={() => setTab('potions')} />
-          <TabButton label="モンスター" active={tab === 'enemies'} onClick={() => setTab('enemies')} />
-          <TabButton label="コレクション" active={tab === 'collection'} onClick={() => setTab('collection')} />
-          <TabButton label="履歴" active={tab === 'history'} onClick={() => setTab('history')} />
+          {(Object.keys(TAB_LABELS) as Tab[]).map(id => (
+            <TabButton key={id} label={TAB_LABELS[id]} active={tab === id} onClick={() => setTab(id)} />
+          ))}
         </div>
 
         <section className="achievements__content">
@@ -235,14 +240,14 @@ export function AchievementsScreen({ accountId, onBack }: Props) {
           )}
           {tab === 'relics' && (
             <TilesTab
-              title="レリック"
+              title={TAB_LABELS.relics}
               kind="relic"
               allIds={bestiary.allKnownRelicIds}
               discovered={new Set(bestiary.discoveredRelicIds)} />
           )}
           {tab === 'potions' && (
             <TilesTab
-              title="消耗品"
+              title={TAB_LABELS.potions}
               kind="potion"
               allIds={bestiary.allKnownPotionIds}
               discovered={new Set(bestiary.discoveredPotionIds)} />
@@ -474,7 +479,7 @@ function CardsTab({ allIds, discovered, players = [] }: {
   return (
     <div className="achievements__panel">
       <div className="achievements__panel-title-row">
-        <div className="achievements__panel-title">▸ CARDS</div>
+        <div className="achievements__panel-title">▸ {TAB_LABELS.cards}</div>
         <p className="achievements__count">{discoveredCount} / {filtered.length} 発見</p>
         <FilterToggle open={filtersOpen} narrowed={narrowed} onToggle={toggleFilters} />
       </div>
@@ -579,7 +584,7 @@ function CollectionTab({ cardIds }: { cardIds: string[] }) {
   return (
     <div className="achievements__panel">
       <div className="achievements__panel-title-row">
-        <div className="achievements__panel-title">▸ COLLECTION</div>
+        <div className="achievements__panel-title">▸ {TAB_LABELS.collection}</div>
         <p className="achievements__count">{cardIds.length} 枚</p>
       </div>
       <div className="achievements__scroll">
@@ -638,7 +643,7 @@ function CharactersTab({ players }: {
   return (
     <div className="achievements__panel">
       <div className="achievements__panel-title-row">
-        <div className="achievements__panel-title">▸ CHARACTERS</div>
+        <div className="achievements__panel-title">▸ {TAB_LABELS.characters}</div>
         <p className="achievements__count">{discoveredCount} / {characters.length} 発見</p>
         <FilterToggle open={filtersOpen} narrowed={narrowed} onToggle={toggleFilters} />
       </div>
@@ -752,11 +757,8 @@ export function CharacterTile({ character, cardNames, onOpenDeck, portraitOverri
             <span className="achievements__character-glyph" aria-hidden="true" hidden>✦</span>
           ) : null}
         </div>
-        {/* 名札: 立ち絵の枠より広い不透明な枠を、立ち絵の下端に重ねる（立ち絵の下の切れ目を隠す）。クラス名は名前の上に小さく。 */}
+        {/* 名札を立ち絵の下端に重ね、絵の切れ目を隠す。 */}
         <div className="achievements__nameplate" data-hero={character.kind === 'player' ? character.id : undefined}>
-          {character.isDiscovered && character.kind === 'player' && characterClass ? (
-            <span className="achievements__nameplate-class">{characterClassLabel(characterClass)}</span>
-          ) : null}
           <strong className="achievements__character-name">
             <FitText>{character.isDiscovered ? character.name : '???'}</FitText>
           </strong>
@@ -765,6 +767,13 @@ export function CharacterTile({ character, cardNames, onOpenDeck, portraitOverri
           {character.isDiscovered && (
             <ActorStats
               className="achievements__character-stats"
+              classValue={character.kind === 'player' && characterClass && (
+                <CharacterClassValue
+                  label={characterClassLabel(characterClass)}
+                  traitName={character.classTraitName}
+                  effects={character.classTraitEffects}
+                />
+              )}
               stats={{
                 hp: character.maxHp,
                 energyPerTurn: character.energyPerTurn,
@@ -789,10 +798,6 @@ export function CharacterTile({ character, cardNames, onOpenDeck, portraitOverri
               || character.traitDescription?.trim()
               || '特性は未実装です。'
             } />
-            {character.classTraitEffects && <>
-              <strong>クラス特性：{character.classTraitName}</strong>
-              <CharacterAbilityDescription text={character.classTraitEffects} />
-            </>}
           </CharacterTextSection>
           {character.actions.map(action => (
             <CharacterTextSection
@@ -995,6 +1000,21 @@ function cardTypeCode(value: string): CardType {
   }
 }
 
+function CharacterClassValue({ label, traitName, effects }: {
+  label: string
+  traitName?: string | null
+  effects?: string | null
+}) {
+  const tip = useTooltipTarget(effects ? {
+    name: traitName ? `クラス特性：${traitName}` : 'クラス特性',
+    desc: effects,
+  } : null)
+  const value = <FitText>{label}</FitText>
+  return effects
+    ? <span className="achievements__character-term" tabIndex={0} {...tip}>{value}</span>
+    : value
+}
+
 function characterClassLabel(value: CharacterClass): string {
   return CHARACTER_CLASS_FILTERS.find(option => option.value === value)?.label ?? value
 }
@@ -1065,7 +1085,7 @@ function TilesTab({ title, kind, allIds, discovered }: {
   return (
     <div className={`achievements__panel achievements__panel--${kind}`}>
       <div className="achievements__panel-title-row">
-        <div className="achievements__panel-title">▸ {title.toUpperCase()}</div>
+        <div className="achievements__panel-title">▸ {title}</div>
         <p className="achievements__count">{discovered.size} / {allIds.length} 発見</p>
         <FilterToggle open={filtersOpen} narrowed={narrowed} onToggle={toggleFilters} />
       </div>
@@ -1267,7 +1287,7 @@ function MonstersTab({ allIds, discovered }: { allIds: string[]; discovered: Set
   return (
     <div className="achievements__panel achievements__panel--monsters">
       <div className="achievements__panel-title-row">
-        <div className="achievements__panel-title">▸ MONSTERS</div>
+        <div className="achievements__panel-title">▸ {TAB_LABELS.enemies}</div>
         <p className="achievements__count">{discoveredCount} / {monsters.length} 発見</p>
         <FilterToggle open={filtersOpen} narrowed={narrowed} onToggle={toggleFilters} />
       </div>
@@ -1523,7 +1543,7 @@ function HistoryList({ history }: { history: RunResultDto[] }) {
     return (
       <div className="achievements__panel">
         <div className="achievements__panel-title-row">
-          <div className="achievements__panel-title">▸ RUN HISTORY</div>
+          <div className="achievements__panel-title">▸ {TAB_LABELS.history}</div>
           <p className="achievements__count">0 件</p>
         </div>
         <p className="achievements__history-empty">履歴なし</p>
@@ -1533,7 +1553,7 @@ function HistoryList({ history }: { history: RunResultDto[] }) {
   return (
     <div className="achievements__panel">
       <div className="achievements__panel-title-row">
-        <div className="achievements__panel-title">▸ RUN HISTORY</div>
+        <div className="achievements__panel-title">▸ {TAB_LABELS.history}</div>
         <p className="achievements__count">{history.length} 件</p>
       </div>
       <div className="achievements__scroll">

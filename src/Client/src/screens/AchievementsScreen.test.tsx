@@ -160,6 +160,47 @@ describe('AchievementsScreen', () => {
     expect(screen.getByText('1 / 1 発見')).toBeInTheDocument()
   })
 
+  it('全タブの一覧見出しにタブと同じ日本語名を出す', async () => {
+    render(<AchievementsScreen accountId="a" onBack={() => { }} />)
+    for (const tab of await screen.findAllByRole('tab')) {
+      fireEvent.click(tab)
+      expect(screen.getByText(`▸ ${tab.textContent}`)).toHaveClass('achievements__panel-title')
+    }
+  })
+
+  it.each([
+    ['Striker', 'ストライカー', '先駆け', 'ゲージ+[N:1]。', 'ゲージ+1。'],
+    ['Guardian', 'ガーディアン', 'かばう', 'ブロックを消費。', 'ブロックを消費。'],
+    ['Tactician', 'タクティシャン', '号令', '[S:insight][N:1]を付与。', '洞察1を付与。'],
+    ['Enhancer', 'エンハンサー', '救護', 'HP[N:1]で復活。', 'HP1で復活。'],
+  ] as const)('%sのクラス特性はHPの上のクラス名にカーソルを合わせた時に表示する', async (
+    characterClass, label, classTraitName, classTraitEffects, expected,
+  ) => {
+    vi.mocked(bestiaryApi.getBestiary).mockResolvedValueOnce({
+      ...emptyBestiary,
+      playerCharacters: [{
+        ...emptyBestiary.playerCharacters[0], characterClass, classTraitName, classTraitEffects,
+        traitName: '個人特性', traitEffects: '自身にブロック[N:2]。',
+      }],
+    })
+    const { container } = render(<TooltipHost><AchievementsScreen accountId="a" onBack={() => { }} /></TooltipHost>)
+    const stats = await screen.findByLabelText('能力値')
+    expect(stats.children[0]).toHaveTextContent(`クラス${label}`)
+    expect(stats.children[1]).toHaveTextContent('HP80')
+    expect(container.querySelector('.achievements__nameplate')).not.toHaveTextContent(label)
+    const details = container.querySelector('.achievements__character-details')
+    expect(details).toHaveTextContent('特性：個人特性自身にブロック2。')
+    expect(details).not.toHaveTextContent(classTraitName)
+    expect(details).not.toHaveTextContent(expected)
+    const value = within(stats).getByText(label)
+    fireEvent.mouseEnter(value)
+    const tip = await screen.findByRole('tooltip')
+    expect(tip).toHaveTextContent(`クラス特性：${classTraitName}`)
+    expect(tip).toHaveTextContent(expected)
+    fireEvent.mouseLeave(value)
+    expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+
   it('どのタブも検索・絞り込みをたためて、名前のほか効果の文でも探せる', async () => {
     window.localStorage.removeItem('achievements.filtersOpen')
     render(<AchievementsScreen accountId="a" onBack={() => { }} />)
@@ -590,6 +631,7 @@ describe('AchievementsScreen', () => {
     await screen.findByRole('tab', { name: /履歴/ })
     fireEvent.click(screen.getByRole('tab', { name: /履歴/ }))
     await screen.findByText('履歴なし')
+    expect(screen.getByText('▸ 履歴')).toBeInTheDocument()
   })
 
   it('history row expands on click to show acquired/encountered sets', async () => {

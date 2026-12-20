@@ -37,6 +37,8 @@ const characters = {
     deck: ['strike', 'strike', 'defend'],
     description: '攻撃を得意とする冒険者。',
     traitName: '連閃',
+    classTraitName: '先駆け',
+    classTraitEffects: '味方のゲージ+[N:1]。',
     traitDescription: '最大コンボ4で残光を得る。',
     traitEffects: '自身の最大コンボが[N:4]以上になった時、自身に[S:afterimage][N:1]を付与する。',
     energyPerTurn: 3,
@@ -213,6 +215,21 @@ describe('CharacterPickScreen', () => {
       expect(screen.getByRole('button', { name: 'カインを選択解除' })).toHaveTextContent('選択中')
       expect(screen.getByText('1/1')).toBeInTheDocument()
     })
+  })
+
+  it('クラス名にフォーカスするとクラス特性を表示し、選択状態は変えない', async () => {
+    renderPicker()
+    const tile = await screen.findByRole('button', { name: '冒険者を選択' })
+    expect(tile).not.toHaveTextContent('先駆け')
+    const target = tile.querySelector('.actor-stats__item--class [tabindex="0"]')!
+    expect(target).toHaveTextContent('ストライカー')
+    fireEvent.focus(target)
+    const tip = await screen.findByRole('tooltip')
+    expect(tip).toHaveTextContent('クラス特性：先駆け')
+    expect(tip).toHaveTextContent('味方のゲージ+1。')
+    fireEvent.blur(target)
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    expect(tile).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('shows character identity, class, descriptions, and aggregated starting deck', async () => {

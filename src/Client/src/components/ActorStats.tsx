@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import './ActorStats.css'
 
 /**
@@ -36,15 +37,22 @@ export function formatActorStats(stats: ActorStatValues): string {
 }
 
 /** 能力値を 1 行 1 項目で表示する（キャラ選択・アーカイブス共通）。 */
-export function ActorStats({ stats, className }: {
+export function ActorStats({ stats, className, classValue }: {
   stats: ActorStatValues
   className?: string
+  classValue?: ReactNode
 }) {
   return (
     <dl
       className={`actor-stats${className ? ` ${className}` : ''}`}
       aria-label="能力値"
     >
+      {classValue && (
+        <div className="actor-stats__item actor-stats__item--class">
+          <dt>クラス</dt>
+          <dd>{classValue}</dd>
+        </div>
+      )}
       {STAT_ROWS.map(row => (
         <div key={row.key} className={`actor-stats__item actor-stats__item--${row.key}`} title={row.hint}>
           <dt>{row.label}</dt>

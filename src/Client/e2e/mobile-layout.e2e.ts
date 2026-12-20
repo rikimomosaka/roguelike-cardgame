@@ -40,7 +40,7 @@ test('phone-sized screen keeps the bestiary layout and scales the description po
 
   // 説明のポップ: 舞台と同じ割合で縮む（等倍の 300px のままだと、画面の半分近くを覆ってしまう）。
   // （新しいアカウントでも見える、キャラクターの説明文の中の用語で確かめる。）
-  const term = cell.locator('.achievements__character-term').first()
+  const term = cell.locator('.achievements__character-details .achievements__character-term').first()
   await expect(term).toBeVisible()
   await term.hover()
   const tip = page.getByRole('tooltip')

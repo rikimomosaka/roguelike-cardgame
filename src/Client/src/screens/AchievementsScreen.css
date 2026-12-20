@@ -1186,7 +1186,7 @@
    文章が多くても枠は伸びず、それぞれの項目の中でスクロールする。 */
 .achievements__character-grid .achievements__character-details--player {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.95fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr)) minmax(0, 0.95fr);
   align-content: stretch;
   gap: 5px;
   padding: 8px 10px;
@@ -1240,7 +1240,6 @@
 .achievements__character-grid--players .achievements__character-details--player {
   contain: size;
   padding-block: 7px;
-  grid-template-rows: 1.2fr 1fr 1fr;
 }
 
 .achievements__character-grid--players .achievements__character-section {
@@ -1253,7 +1252,7 @@
 
 /* ---------- 名札（2026-11-29） ----------
    立ち絵の枠より広い不透明な枠を、立ち絵の下端に重ねる。立ち絵の下の切れ目と余った下端を隠す。
-   名前の上に、クラス名（モンスターは種別）を小さく中央揃えで出す。 */
+   モンスターのみ、名前の上に種別を小さく中央揃えで出す。 */
 .achievements__nameplate {
   --name-color: var(--gold-soft);
   position: relative;
@@ -1373,4 +1372,20 @@
 
 .achievements__character-summary .actor-stats__item dd {
   font-size: 18px;
+}
+
+/* 数値と同じ右端にそろえ、長いクラス名は残り幅に合わせて字幅を詰める。 */
+.achievements__character-summary .actor-stats__item--class {
+  gap: 4px;
+}
+
+.achievements__character-summary .actor-stats__item--class dd {
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--character-accent) 75%, #fff);
+}
+
+.actor-stats__item--class .achievements__character-term {
+  display: block;
 }
