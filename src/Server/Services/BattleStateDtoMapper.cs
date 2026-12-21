@@ -102,6 +102,7 @@ internal static class BattleStateDtoMapper
                         Count: state.PendingCardPlay.Choice.Count,
                         CandidateInstanceIds: state.PendingCardPlay.Choice
                             .CandidateInstanceIds.ToArray())),
+            SkillRestrictions: SkillRestrictions(state, hero, data),
             CharacterSkillsRestricted: hero is not null && SleepRules.CharacterSkillsRestricted(hero),
             ActionRevision: state.ActionRevision,
             Participants: ParticipantDtos(state, data, replayEnemyParticipantId),
@@ -156,6 +157,17 @@ internal static class BattleStateDtoMapper
             list.Add(ToParticipantDto(state, enemyParticipant, data, isEnemy: true));
         }
         return list;
+    }
+
+    private static IReadOnlyDictionary<string, string>? SkillRestrictions(
+        BattleState state, CombatActor? owner, DataCatalog data)
+    {
+        if (owner is null || !data.TryGetCharacter(state.CharacterId, out var character)) return null;
+        Dictionary<string, string>? reasons = null;
+        foreach (var skill in character.EffectiveSkills)
+            if (BattleEngine.SkillEffectRestriction(state, owner, skill, data) is { } reason)
+                (reasons ??= new())[skill.Id] = reason;
+        return reasons;
     }
 
     private static BattleParticipantDto ToParticipantDto(
@@ -238,6 +250,7 @@ internal static class BattleStateDtoMapper
                     pair => pair.Value,
                     System.StringComparer.Ordinal),
             PendingCardPlay: ToPendingDto(participant.PendingCardPlay),
+            SkillRestrictions: isEnemy ? null : SkillRestrictions(projected, owner, data),
             CharacterSkillsRestricted: owner is not null && SleepRules.CharacterSkillsRestricted(owner),
             CpuCardPlaysThisTurn: participant.CpuCardPlaysThisTurn,
             IsReady: participant.IsReady,
@@ -501,6 +514,7 @@ internal static class BattleStateDtoMapper
                 : null;
 
             var augmentedKeywords = card.AugmentedKeywords();
+            if (card.IntrinsicExhaust) augmentedKeywords = augmentedKeywords.Append(("exhaust", 1)).ToArray();
             var augmentedEffects = card.AugmentedEffects();
             adjustedDescription = CardTextFormatter.FormatWithUsageCount(
                 definition, upgraded: false, heroContext, usageCount, augmentedKeywords, augmentedEffects, card.Consumable);
@@ -540,9 +554,8 @@ internal static class BattleStateDtoMapper
                     SourceName: ResolveCostChangeSourceName(
                         change, battleState, data)))
                 .ToList();
-            var keywords = definition.EffectiveKeywords(card.IsUpgraded);
-            wildDisabled = keywords?.Contains("wild") == true
-                && keywords?.Contains("superwild") != true
+            wildDisabled = card.HasKeyword(definition, "wild")
+                && !card.HasKeyword(definition, "superwild")
                 && battleState.WildUsedInCurrentCombo;
 
             // Legacy client compatibility only. Old clients apply the combo -1

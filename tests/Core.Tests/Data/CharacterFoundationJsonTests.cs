@@ -92,7 +92,7 @@ public sealed class CharacterFoundationJsonTests
         var catalog = EmbeddedDataLoader.LoadCatalog();
         var ids = CharacterDefinition.InDisplayOrder(catalog.Characters.Values)
             .Where(c => !c.Hidden).Select(c => c.Id).ToArray();
-        Assert.Equal(new[] { "default", "guardian_mireille", "tactician_yuno", "enhancer_lyra", "striker_shion", "guardian_sylvie", "striker_cain", "guardian_baldo", "tactician_arle" }, ids);
+        Assert.Equal(new[] { "default", "guardian_mireille", "tactician_yuno", "enhancer_lyra", "striker_shion", "guardian_sylvie", "tactician_theo", "striker_cain", "guardian_baldo", "tactician_arle", "enhancer_lilith" }, ids);
         Assert.Equal(3, catalog.Characters["striker_cain"].ReleaseWave);
         Assert.Equal(2, catalog.Characters["striker_shion"].ReleaseWave);
         Assert.Equal(1, CharacterJsonLoader.Parse(

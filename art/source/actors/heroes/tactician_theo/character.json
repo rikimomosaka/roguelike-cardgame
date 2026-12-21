@@ -1,0 +1,30 @@
+{
+  "id": "tactician_theo",
+  "mode": "native",
+  "motions": {
+    "idle": {
+      "file": "still.png",
+      "frameWidth": 50,
+      "frameHeight": 74,
+      "frames": 1,
+      "anchorX": 25,
+      "footRow": 72
+    },
+    "attack": {
+      "file": "still.png",
+      "frameWidth": 50,
+      "frameHeight": 74,
+      "frames": 1,
+      "anchorX": 25,
+      "footRow": 72
+    },
+    "hurt": {
+      "file": "still.png",
+      "frameWidth": 50,
+      "frameHeight": 74,
+      "frames": 1,
+      "anchorX": 25,
+      "footRow": 72
+    }
+  }
+}

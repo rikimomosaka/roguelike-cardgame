@@ -1878,9 +1878,10 @@ internal sealed class CpuTurnSearch
 
     private static string CardSignature(BattleCardInstance card)
     {
-        if (card.CostOverride is null && card.EffectiveCostModifiers.IsEmpty && card.EffectiveAugments.IsEmpty)
+        if (!card.IntrinsicExhaust && card.CostOverride is null && card.EffectiveCostModifiers.IsEmpty && card.EffectiveAugments.IsEmpty)
             return card.IsUpgraded ? card.CardDefinitionId + "+" : card.CardDefinitionId;
         var builder = new System.Text.StringBuilder(card.CardDefinitionId);
+        if (card.IntrinsicExhaust) builder.Append("|exhaust");
         builder.Append(card.IsUpgraded ? '+' : '-').Append(card.CostOverride).Append('|');
         foreach (var modifier in card.EffectiveCostModifiers)
             builder.Append(modifier.Amount).Append('@').Append((int)modifier.Duration).Append(',');

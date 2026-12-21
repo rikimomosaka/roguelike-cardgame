@@ -1,0 +1,30 @@
+{
+  "id": "enhancer_lilith",
+  "mode": "native",
+  "motions": {
+    "idle": {
+      "file": "still.png",
+      "frameWidth": 48,
+      "frameHeight": 74,
+      "frames": 1,
+      "anchorX": 24,
+      "footRow": 73
+    },
+    "attack": {
+      "file": "still.png",
+      "frameWidth": 48,
+      "frameHeight": 74,
+      "frames": 1,
+      "anchorX": 24,
+      "footRow": 73
+    },
+    "hurt": {
+      "file": "still.png",
+      "frameWidth": 48,
+      "frameHeight": 74,
+      "frames": 1,
+      "anchorX": 24,
+      "footRow": 73
+    }
+  }
+}

@@ -48,9 +48,9 @@ public sealed class FourClassVerticalSliceTests
             [
                 "universal_basic_attack", "universal_basic_attack",
                 "universal_basic_defense", "universal_basic_defense",
-                "tactician_basic_disrupting_shot", "tactician_basic_disrupting_shot",
-                "tactician_basic_counterplan", "tactician_basic_counterplan",
-                "tactician_basic_recursive_plan", "tactician_basic_recursive_plan",
+                "universal_basic_attack", "universal_basic_defense",
+                "tactician_basic_counterplan", "tactician_rare_dawn_scheme",
+                "universal_common_immediate_response", "universal_common_immediate_response",
             ]
         },
         {
@@ -151,25 +151,16 @@ public sealed class FourClassVerticalSliceTests
     }
 
     [Fact]
-    public void Tactician_tactical_carries_combo_and_ultimate_uses_turn_maximum_for_poison()
+    public void Tactician_search_moves_a_real_contingency_without_drawing()
     {
-        var tacticalReady = StartBattle("tactician_yuno") with { ComboGauge = 3 };
-
-        var (afterTactical, _) = BattleEngine.UseCharacterSkill(
-            tacticalReady, "tactical", Catalog, Rng());
-
-        Assert.Equal(8, afterTactical.Hand.Length); // ドロー 6 + 戦技で 2 枚
-        Assert.Equal(1, afterTactical.Allies[0].GetStatus(BattleStatusIds.ComboCarryover));
-
-        var ultimateReady = StartBattle("tactician_yuno") with
-        {
-            ComboGauge = 9,
-            MaxComboThisTurn = 7,
-        };
-        var (afterUltimate, _) = BattleEngine.UseCharacterSkill(
-            ultimateReady, "ultimate", Catalog, Rng());
-
-        Assert.Equal(7, afterUltimate.Enemies[0].GetStatus(BattleStatusIds.Poison));
+        var card = new BattleCardInstance("armed", "tactician_basic_counterplan", true, 1);
+        var ready = StartBattle("tactician_yuno") with { ComboGauge = 2, DrawPile = [card] };
+        var (next, events) = BattleEngine.UseCharacterSkill(ready, "tactical", Catalog, Rng());
+        Assert.Equal(7, next.Hand.Length);
+        Assert.Equal(card, next.Hand[^1]);
+        Assert.Empty(next.DrawPile);
+        Assert.Equal(0, next.ComboGauge);
+        Assert.DoesNotContain(events, ev => ev.Kind == RoguelikeCardGame.Core.Battle.Events.BattleEventKind.Draw);
     }
 
     [Fact]

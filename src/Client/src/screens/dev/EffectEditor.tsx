@@ -101,7 +101,15 @@ export function EffectEditor({ effect, meta, allCardIds, onChange, onRemove, exc
               // engine 側で Self を要求するため (例: gainEnergy / draw / summon 等)、
               // scope='self' を強制セットして 400 エラーを防ぐ。
               const newFields = EFFECT_ACTION_FIELDS[newAction] ?? []
-              if (!newFields.includes('scope')) {
+              if (newAction === 'stealBuff') {
+                patch.scope = 'single'
+                patch.side = 'enemy'
+                patch.amount = 1
+              } else if (newAction === 'healAttackDamagePercent') {
+                patch.scope = 'all'
+                patch.side = 'ally'
+                patch.amount = 50
+              } else if (!newFields.includes('scope')) {
                 patch.scope = 'self'
                 patch.side = null
               } else if (PARTICIPANT_RESOURCE_ACTIONS.has(newAction)) {
@@ -596,6 +604,11 @@ function actionJp(a: string): string {
     case 'attack':            return `アタック (${a})`
     case 'temporaryBlock':    return `ターン終了までブロック (${a})`
     case 'nextAttackBlock':   return `次の被アタック時にブロック補充 (${a})`
+    case 'searchContingency': return '山札から伏策を手札に加える'
+    case 'copyContingencies': return '発動待ちの伏策をコピー'
+    case 'drawWithWild': return '引いたカードにワイルドを刻印'
+    case 'stealBuff': return '敵のバフを奪う'
+    case 'healAttackDamagePercent': return `アタックで減らしたHPの${a}%を回復`
     case 'spendAllBlock':     return `自身のブロックを全て消費 (${a})`
     case 'block':             return `ブロック (${a})`
     case 'buff':              return `バフ付与 (${a})`

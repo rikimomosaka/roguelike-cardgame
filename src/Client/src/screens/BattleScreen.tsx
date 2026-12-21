@@ -6960,10 +6960,11 @@ function BattleScreenInner({
   })
   // READY にしている間は、戦技・奥義を押せない（押してもサーバーが断る。READY を外すと使える）。
   const skillsLockedByReady = !viewingReplay && primaryIsReady
+  const restrictions = displayedState.skillRestrictions
   const comboSkillAvailability = {
     ...rawComboSkillAvailability,
-    tacticalDisabled: rawComboSkillAvailability.tacticalDisabled || tacticalNeedsPhase || tacticalNeedsBlock || skillsLockedByReady,
-    ultimateDisabled: rawComboSkillAvailability.ultimateDisabled || ultimateNeedsPhase || ultimateNeedsBlock || skillsLockedByReady,
+    tacticalDisabled: rawComboSkillAvailability.tacticalDisabled || tacticalNeedsPhase || tacticalNeedsBlock || !!restrictions?.tactical || skillsLockedByReady,
+    ultimateDisabled: rawComboSkillAvailability.ultimateDisabled || ultimateNeedsPhase || ultimateNeedsBlock || !!restrictions?.ultimate || skillsLockedByReady,
   }
   const sharedSkillDisabledReason = viewingReplay
     ? 'リプレイ表示中'
@@ -7004,7 +7005,7 @@ function BattleScreenInner({
     }
     if (kind === 'tactical' ? tacticalNeedsBlock : ultimateNeedsBlock) return 'ブロックが1以上必要です'
     if (kind === 'tactical' ? tacticalNeedsPhase : ultimateNeedsPhase) return '位相がないため使用できません'
-    return '現在使用できません'
+    return restrictions?.[kind] ?? '現在使用できません'
   }
   const tacticalDisabledReason = skillDisabledReason(
     'tactical',

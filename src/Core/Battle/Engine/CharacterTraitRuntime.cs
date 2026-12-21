@@ -137,7 +137,8 @@ public static class CharacterTraitRuntime
                 continue;
 
             var (afterEffect, effectEvents) = EffectApplier.Apply(
-                next, currentCaster, effect, rng, catalog, source: source);
+                next, currentCaster, effect, rng, catalog, source: source,
+                attackHpLoss: trigger == CharacterTraitTrigger.OnAttackHpLossDealt ? currentValue : 0);
             next = afterEffect;
             foreach (var effectEvent in effectEvents)
             {

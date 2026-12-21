@@ -39,6 +39,8 @@ public static class CharacterAbilityTextFormatter
         CharacterTraitTrigger.OnBattleStart => "戦闘開始時、",
         CharacterTraitTrigger.OnTurnEnd => "自身のターン終了時、",
         CharacterTraitTrigger.OnPlayCard => "カードを使用した時、",
+        CharacterTraitTrigger.OnWildActivated => "使用したカードの[K:wild]か[K:superwild]が有効な時、",
+        CharacterTraitTrigger.OnAttackHpLossDealt => "自身のアタックで敵のHPを減らすたび、",
         CharacterTraitTrigger.OnFullBlock => "自身のブロックで敵のアタックを完全防御するたび、",
         CharacterTraitTrigger.OnEnemyAttackHpLoss => "敵のアタックで自身のHPが減るたび、",
         CharacterTraitTrigger.OnDamageReceived => "ダメージを受けた時、",

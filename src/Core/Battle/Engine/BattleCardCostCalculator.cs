@@ -208,10 +208,7 @@ public static class BattleCardCostCalculator
         CardDefinition definition)
     {
         bool matchesNormal = IsNormalComboSuccessor(state, card, definition);
-        var keywords = definition.EffectiveKeywords(card.IsUpgraded);
-        bool hasWild = keywords?.Contains("wild") == true;
-        bool hasSuperWild = keywords?.Contains("superwild") == true;
-        bool wildEffective = hasWild && !hasSuperWild && !state.WildUsedInCurrentCombo;
+        var (wildEffective, hasSuperWild) = ActiveWild(state, card, definition);
         // A Wild/SuperWild starts a combo, but is not itself a continuation
         // when it is the first card of the turn/combo.
         bool comboAlreadyStarted = state.LastPlayedOrigCost is not null;
@@ -241,15 +238,18 @@ public static class BattleCardCostCalculator
             || IsNormalComboSuccessor(state, card, definition))
             return false;
 
-        var keywords = definition.EffectiveKeywords(card.IsUpgraded);
-        bool hasSuperWild = keywords?.Contains("superwild") == true;
-        bool wildEffective = keywords?.Contains("wild") == true
-            && !hasSuperWild
-            && !state.WildUsedInCurrentCombo;
+        var (wildEffective, hasSuperWild) = ActiveWild(state, card, definition);
         if (hasSuperWild || wildEffective)
             return false;
 
         return owner?.GetStatus(BattleStatusIds.Continuity) > 0;
+    }
+
+    internal static (bool Wild, bool SuperWild) ActiveWild(
+        BattleState state, BattleCardInstance card, CardDefinition definition)
+    {
+        bool super = card.HasKeyword(definition, "superwild");
+        return (!super && !state.WildUsedInCurrentCombo && card.HasKeyword(definition, "wild"), super);
     }
 
     public static bool IsNormalComboSuccessor(

@@ -6,7 +6,7 @@ async function checkCharacterRows(page: Page) {
   await expect.poll(() => cells.locator('[data-portrait]').evaluateAll(items =>
     items.map(item => item.getAttribute('data-portrait')))).toEqual([
     'default', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra',
-    'striker_shion', 'guardian_sylvie', 'striker_cain', 'guardian_baldo', 'tactician_arle',
+    'striker_shion', 'guardian_sylvie', 'tactician_theo', 'striker_cain', 'guardian_baldo', 'tactician_arle', 'enhancer_lilith',
   ])
   await page.evaluate(() => document.fonts.ready)
   // スクロール前から次の行の立ち絵が見える。

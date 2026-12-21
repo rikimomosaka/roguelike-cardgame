@@ -816,6 +816,29 @@ internal static class PlayerAttackingResolver
             DamageType.Attack, source, parentChain.Add(attackFrame), hitIndex);
     }
 
+    private static (BattleState, IReadOnlyList<BattleEvent>) TriggerAttackDamageTrait(
+        BattleState state, string attackerId, int hpLoss, DataCatalog catalog, IRng rng, int order)
+    {
+        const CharacterTraitTrigger trigger = CharacterTraitTrigger.OnAttackHpLossDealt;
+        string? participantId = null;
+        if (state.Participants.IsDefaultOrEmpty)
+        {
+            if (ProvisionalSoloHeroOwnerResolver.Resolve(state)?.Hero.InstanceId != attackerId) return (state, []);
+        }
+        else
+        {
+            if (!BattleParticipantAccess.TryGetByActor(state, attackerId, out var owner)
+                || !catalog.TryGetCharacter(owner.CharacterId, out var character)
+                || character.Trait?.HasTrigger(trigger) != true) return (state, []);
+            participantId = owner.ParticipantId;
+        }
+        var projected = participantId is null ? state : BattleParticipantAccess.ProjectToRoot(state, participantId);
+        var result = CharacterTraitRuntime.TryTrigger(
+            projected, attackerId, trigger, catalog, rng, currentValue: hpLoss, orderStart: order);
+        return (participantId is null ? result.State :
+            BattleParticipantAccess.CommitRootToParticipant(result.State, participantId), result.Events);
+    }
+
     private static BattleState ApplyPostHitReactions(
         BattleState state,
         string attackerId,
@@ -867,6 +890,14 @@ internal static class PlayerAttackingResolver
             state = ResolveTriggeredAttacks(
                 state, powerCaster?.InstanceId, powerCounts,
                 events, ref order, ref hitIndex, catalog, rng);
+        }
+
+        if (actualHpLoss > 0 && attacker is { Side: ActorSide.Ally } && target is { Side: ActorSide.Enemy })
+        {
+            var (afterTrait, traitEvents) = TriggerAttackDamageTrait(state, attackerId, actualHpLoss, catalog, rng, order);
+            state = afterTrait;
+            events.AddRange(traitEvents);
+            order += traitEvents.Count;
         }
 
         // OnHit effects may mutate either actor; reactions continue from latest state.

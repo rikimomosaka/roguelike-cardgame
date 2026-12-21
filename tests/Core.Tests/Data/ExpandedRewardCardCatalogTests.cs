@@ -243,7 +243,7 @@ public sealed class ExpandedRewardCardCatalogTests
             {
                 Assert.Equal(10, tier.Count(card => CardPoolRules.IsUniversalRewardFor(card, character)));
                 if (character.CharacterClass != CharacterClass.Striker)
-                    Assert.Equal(character.Id is "tactician_arle" or "guardian_sylvie" or "guardian_baldo" ? 3 : 4,
+                    Assert.Equal(character.Id is "tactician_arle" or "guardian_sylvie" or "guardian_baldo" or "tactician_theo" or "enhancer_lilith" ? 3 : 4,
                         tier.Count(card => CardPoolRules.IsClassRewardFor(card, character)));
             }
         }
@@ -403,7 +403,7 @@ public sealed class ExpandedRewardCardCatalogTests
         var catalog = EmbeddedDataLoader.LoadCatalog();
 
         // 選べるキャラだけが対象（チュートリアル専用の非表示キャラは固定の手札で戦うので除く）。
-        Assert.Equal(9, catalog.Characters.Values.Count(character => !character.Hidden));
+        Assert.Equal(11, catalog.Characters.Values.Count(character => !character.Hidden));
         foreach (var character in catalog.Characters.Values.Where(character => !character.Hidden))
         {
             Assert.Equal(character.Id == "striker_cain" ? 4 : 3, character.EnergyPerTurn);
@@ -414,9 +414,9 @@ public sealed class ExpandedRewardCardCatalogTests
             var ownedCards = character.Deck.Select(id => catalog.Cards[id]).ToArray();
             // 断絶鎌魔カインはコンボを繋がないキャラなので、初期デッキにワイルドを持たない（2026-12-06）。
             if (character.Id == "striker_cain") continue;
-            if (character.Id is "tactician_arle" or "guardian_sylvie" or "guardian_baldo")
+            if (character.Id is "tactician_arle" or "guardian_sylvie" or "guardian_baldo" or "tactician_theo" or "enhancer_lilith")
             {
-                // 試遊用の初期デッキは全員共通。専用札を含めない。
+                // ユノを除く試遊用の初期デッキは共通。専用札を含めない。
                 Assert.Equal(catalog.Characters["tactician_arle"].Deck, character.Deck);
                 Assert.All(ownedCards, card => Assert.Equal(CardPoolClass.Universal, card.PoolClass));
                 Assert.Equal(2, ownedCards.Count(card => card.Id == "universal_common_immediate_response"));

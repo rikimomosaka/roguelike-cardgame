@@ -34,10 +34,18 @@ public sealed record BattleCardInstance(
     /// <summary>消耗。バトル終了時に消滅する個体の表示用。使用時の行き先には影響しない。</summary>
     public bool Consumable { get; init; }
 
+    /// <summary>生成時から持つ喪失。刻印の消費・捨札への移動では消えない。</summary>
+    public bool IntrinsicExhaust { get; init; }
+
+    public bool HasKeyword(CardDefinition definition, string id) =>
+        (id == "exhaust" && IntrinsicExhaust) ||
+        KeywordCountWithDefinition(id, definition.EffectiveKeywords(IsUpgraded)) > 0;
+
     /// <summary>使用履歴や伏策の発動記録にも、定義のキーワードと個体の消耗を残す。</summary>
     internal ImmutableArray<string> SnapshotKeywords(CardDefinition definition)
     {
         var keywords = (definition.EffectiveKeywords(IsUpgraded) ?? Array.Empty<string>()).ToImmutableArray();
+        if (IntrinsicExhaust && !keywords.Contains("exhaust")) keywords = keywords.Add("exhaust");
         return Consumable && !keywords.Contains(CardKeywords.Consumable)
             ? keywords.Add(CardKeywords.Consumable)
             : keywords;
@@ -186,6 +194,7 @@ public sealed record BattleCardInstance(
         other is not null
         && InstanceId == other.InstanceId
         && CardDefinitionId == other.CardDefinitionId
+        && IntrinsicExhaust == other.IntrinsicExhaust
         && Consumable == other.Consumable
         && IsUpgraded == other.IsUpgraded
         && CostOverride == other.CostOverride
@@ -199,6 +208,7 @@ public sealed record BattleCardInstance(
         hash.Add(InstanceId, StringComparer.Ordinal);
         hash.Add(CardDefinitionId, StringComparer.Ordinal);
         hash.Add(Consumable);
+        hash.Add(IntrinsicExhaust);
         hash.Add(IsUpgraded);
         hash.Add(CostOverride);
         hash.Add(PoolClassOverride);

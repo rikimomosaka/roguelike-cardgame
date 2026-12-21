@@ -321,6 +321,30 @@ describe('BattleScreen character skill integration', () => {
     }
   })
 
+  it.each([true, false])('本人の発動待ちがある時だけ二重の備えを使える（%s）', async armed => {
+    characterCatalogMock = {
+      tactician_yuno: {
+        id: 'tactician_yuno', name: '作戦参謀ユノ', characterClass: 'Tactician',
+        maxHp: 60, startingGold: 99, potionSlotCount: 3, heightTier: 5, deck: [],
+        skills: [{
+          id: 'ultimate', name: '二重の備え', requiresCardsInHand: false,
+          energyCost: 0, comboGaugeCost: 7, oncePerTurn: true, description: '伏策をコピーする。',
+        }],
+      },
+    }
+    const initial = battleState({
+      participants: [participant({
+        characterId: 'tactician_yuno', comboGauge: 7,
+        skillRestrictions: armed ? null : { ultimate: '自身の発動待ちの伏策がありません' },
+      })],
+    })
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify(initial)))
+    renderBattle()
+    const skill = await screen.findByRole('button', { name: /奥義：二重の備え/ })
+    if (armed) expect(skill).toBeEnabled()
+    else expect(skill).toBeDisabled()
+  })
+
   it.each([0, 1])('捨て身の構えは本人のブロックが1以上の時だけ使える（%i）', async blockDisplay => {
     characterCatalogMock = {
       guardian_baldo: {

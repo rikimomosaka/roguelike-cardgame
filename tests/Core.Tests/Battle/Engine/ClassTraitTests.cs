@@ -16,7 +16,7 @@ public class ClassTraitTests
 {
     private const string Guardian = "guardian_mireille";
     private const string Enhancer = "enhancer_lyra";
-    private const string Tactician = "tactician_yuno";
+    private const string Tactician = "tactician_theo";
     private static SequentialRng Rng() => new(7UL);
 
     private static BattleState Party(params string[] ids)
@@ -122,7 +122,8 @@ public class ClassTraitTests
     public void Command_shares_the_limit_across_skills_but_not_across_owners()
     {
         var s = Party("default", Tactician, Guardian, Enhancer);
-        // 別のタクティシャンが実装されるまで、3人目を同クラスの戦技使用者にする。
+        // テオの奥義用に現在コンボを用意し、3人目も同クラスの戦技使用者にする。
+        s = BattleParticipantAccess.Replace(s, s.Participants[1] with { ComboCount = 1, MaxComboThisTurn = 1, LastPlayedOrigCost = 0 });
         s = s with { Allies = s.Allies.SetItem(2, s.Allies[2] with { CharacterClass = CharacterClass.Tactician }) };
         BattleState Use(BattleState state, int slot, string skill) =>
             BattleEngine.UseCharacterSkill(Gauge(state, slot, 10), state.Participants[slot].ParticipantId,
@@ -138,7 +139,7 @@ public class ClassTraitTests
         end = BattleParticipantTurnLifecycle.ApplyEndToSecondaryParticipants(end, Catalog);
         var (next, _) = TurnStartProcessor.Process(end, Rng(), Catalog);
         Assert.Equal(0, next.Allies[0].GetStatus("insight"));
-        Assert.Equal(1, Use(next, 1, "ultimate").Allies[0].GetStatus("insight"));
+        Assert.Equal(1, Use(next, 1, "tactical").Allies[0].GetStatus("insight"));
     }
 
     [Fact]

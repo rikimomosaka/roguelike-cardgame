@@ -245,6 +245,13 @@
       "top": 47,
       "bottom": 123
     },
+    "heroes/enhancer_lilith": {
+      "centerY": 0.68,
+      "footprint": 43,
+      "left": 44,
+      "top": 50,
+      "bottom": 123
+    },
     "heroes/enhancer_lyra": {
       "centerY": 0.672,
       "footprint": 54,
@@ -292,6 +299,13 @@
       "footprint": 49,
       "left": 39,
       "top": 48,
+      "bottom": 123
+    },
+    "heroes/tactician_theo": {
+      "centerY": 0.684,
+      "footprint": 46,
+      "left": 41,
+      "top": 51,
       "bottom": 123
     },
     "heroes/tactician_yuno": {
@@ -563,6 +577,28 @@
             83
           ]
         }
+      },
+      "stand": {
+        "frames": 1,
+        "durationMs": 0,
+        "loop": false
+      }
+    },
+    "enhancer_lilith": {
+      "idle": {
+        "frames": 1,
+        "durationMs": 1200,
+        "loop": true
+      },
+      "attack": {
+        "frames": 1,
+        "durationMs": 600,
+        "loop": false
+      },
+      "hurt": {
+        "frames": 1,
+        "durationMs": 400,
+        "loop": false
       },
       "stand": {
         "frames": 1,
@@ -1252,6 +1288,28 @@
       }
     },
     "tactician_arle": {
+      "idle": {
+        "frames": 1,
+        "durationMs": 1200,
+        "loop": true
+      },
+      "attack": {
+        "frames": 1,
+        "durationMs": 600,
+        "loop": false
+      },
+      "hurt": {
+        "frames": 1,
+        "durationMs": 400,
+        "loop": false
+      },
+      "stand": {
+        "frames": 1,
+        "durationMs": 0,
+        "loop": false
+      }
+    },
+    "tactician_theo": {
       "idle": {
         "frames": 1,
         "durationMs": 1200,

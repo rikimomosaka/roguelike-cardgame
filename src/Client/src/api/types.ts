@@ -635,6 +635,7 @@ export type BattleStateDto = {
   comboGauge: number
   usedCharacterSkillIdsThisTurn: string[]
   characterSkillUsesThisTurn?: Record<string, number>
+  skillRestrictions?: Record<string, string> | null
   lastPlayedOrigCost: number | null
   nextCardComboFreePass: boolean
   ownedRelicIds: string[]
@@ -717,6 +718,7 @@ export type BattleParticipantDto = {
   wildUsedInCurrentCombo: boolean
   usedCharacterSkillIdsThisTurn: string[]
   characterSkillUsesThisTurn: Record<string, number>
+  skillRestrictions?: Record<string, string> | null
   cardUsesThisTurn: Record<string, number>
   cardUseLockedThisTurn: boolean
   ownedRelicIds: string[]

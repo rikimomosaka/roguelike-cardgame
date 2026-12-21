@@ -1,0 +1,78 @@
+{
+  "id": "tactician_theo",
+  "cardCodeNumber": 3,
+  "name": "連環道化テオ",
+  "characterClass": "Tactician",
+  "releaseWave": 2,
+  "description": "カードをつないで観客を沸かせる道化師。ワイルドで手札を補い、長いコンボを大技に換える。",
+  "maxHp": 80,
+  "startingGold": 99,
+  "potionSlotCount": 3,
+  "heightTier": 5,
+  "energyPerTurn": 3,
+  "drawPerTurn": 5,
+  "attack": 5,
+  "defense": 4,
+  "trait": {
+    "id": "circle_of_applause",
+    "name": "喝采の輪",
+    "trigger": "OnWildActivated",
+    "effects": [
+      {
+        "action": "draw",
+        "scope": "self",
+        "amount": 1
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "tactical",
+      "name": "空中継ぎ",
+      "comboGaugeCost": 3,
+      "oncePerTurn": true,
+      "usesPerTurn": 1,
+      "effects": [
+        {
+          "action": "drawWithWild",
+          "scope": "self",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ultimate",
+      "name": "大車輪",
+      "comboGaugeCost": 7,
+      "oncePerTurn": true,
+      "usesPerTurn": 1,
+      "effects": [
+        {
+          "action": "attack",
+          "scope": "all",
+          "side": "enemy",
+          "amount": 0,
+          "amountSource": "comboCount",
+          "amountScalePercent": 300
+        },
+        {
+          "action": "resetCombo",
+          "scope": "self",
+          "amount": 0
+        }
+      ]
+    }
+  ],
+  "deck": [
+    "universal_common_heavy_strike",
+    "universal_common_heavy_strike",
+    "universal_basic_attack",
+    "universal_basic_attack",
+    "universal_basic_attack",
+    "universal_common_immediate_response",
+    "universal_common_immediate_response",
+    "universal_basic_defense",
+    "universal_basic_defense",
+    "universal_basic_defense"
+  ]
+}

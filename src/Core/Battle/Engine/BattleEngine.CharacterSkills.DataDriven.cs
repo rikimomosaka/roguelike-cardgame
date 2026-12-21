@@ -136,6 +136,9 @@ public static partial class BattleEngine
         if (skillEffects.Any(e => e.Action is "brewReagent" or "fillReagents")
             && !Potions.Alchemy.CanBrew(state.Backpack))
             throw new InvalidOperationException("バックパックに縦2マスの空きが必要です。");
+        state = CardTargetRules.BeginAllyCard(state);
+        if (SkillEffectRestriction(state, hero, skill, catalog) is { } reason)
+            throw new InvalidOperationException(reason);
         var source = CharacterSkillSource(hero, skill.Id);
         var remainingGauge = state.ComboGauge - skill.Cost.ComboGauge;
         var useState = MarkCharacterSkillUsed(state, skill.Id, skill.EffectiveUsesPerTurn);

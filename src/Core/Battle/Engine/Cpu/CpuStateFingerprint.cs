@@ -219,6 +219,7 @@ internal static class CpuStateFingerprint
         ulong hash = OffsetBasis;
         Add(ref hash, card.InstanceId);
         Add(ref hash, card.CardDefinitionId);
+        if (card.IntrinsicExhaust) Add(ref hash, "exhaust");
         if (card.Consumable) Add(ref hash, 1);
         Add(ref hash, card.IsUpgraded ? 1 : 0);
         Add(ref hash, card.CostOverride ?? -1);

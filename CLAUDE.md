@@ -45,7 +45,7 @@ dotnet test
   キャラクターと初期デッキでランを最初から始める（今は歌言つかさ + つかさの初期デッキ + レジェンダリー全部 + サモンカード 3 枚。進行中のランは上書き）。
   `Deck` にはカード ID のほか `@character`（そのキャラの初期デッキ）・`@legendary`（レジェンダリー全部）を書ける。試したいカードが変わったらここを書き換える。共有用のサーバーには出ない。
   テストプレイのランだけ、サモンカードが落ちる確率を `Playtest:SummonDropPercent` で置き換えられる（今は 100 = 必ず落ちる。確認用の一時的な設定。2026-12-10〜）。
-- 遊べるクラスは設定 `Characters:PlayableClasses`（`src/Server/appsettings.json` のストライカー）と、試遊用に個別指定した `Characters:PlayableIds`（軽業傭兵シルヴィ・不屈闘体バルド・錬成術師アルル）。それ以外のキャラは「準備中」で、
+- 遊べるクラスは設定 `Characters:PlayableClasses`（`src/Server/appsettings.json` のストライカー）と、試遊用に個別指定した `Characters:PlayableIds`（軽業傭兵シルヴィ・不屈闘体バルド・作戦参謀ユノ・連環道化テオ・錬成術師アルル・吸魂妖魔リリス）。それ以外のキャラは「準備中」で、
   キャラ選択と図鑑に姿と説明は出るが、選べず、初期デッキは非公開（サーバーが渡さない）。試遊は個別IDで開け、クラス全体を開ける時だけクラスを足す。E2E 用のサーバーは全クラスを開けてある。
 - vite の開発サーバーで画面が真っ白になり、コンソールに「does not provide an export named …」と出る時は、ファイルを書き換えている途中を読んだ古い変換結果が残っている。vite を再起動すれば直る（コードの問題ではない）。
 - 開発サーバーと Server.Tests は `data-local/dev-overrides/`（git 管理外）の上書きデータを読み込む。
@@ -107,6 +107,9 @@ roguelike-cardgame/
   位相がある間、頭上のアタックの予告とブロックの数字は倍率を入れた値を位相の色（静 = 青、動 = 赤）で出す。攻撃を受けた後の残り・持ち越したブロックにはもう一度掛けない。位相が無くなることは「解除」と書く。静のターン終了の双究付与は転相拳士シオン（`striker_shion`）の特性。
   位相を踏み倒す効果（動のまま非アタックを使える等）は作らない。
   刻印（2026-11-30 改訂）: 刻印したキーワード・効果はカードの発動後に消える（双究そのものは消えない。元から双究を持つカードも作れる）。効果の刻印はカードの効果の後に実行。ドローを刻印する側のカードは 1 ターン 1 回。ラン中の刻印はデッキに残り毎バトル最初から付く（イベント効果 `engraveCard`）。
+- **ユノ・テオ・リリスの試遊**（2026-12-21）: [仮デッキと能力](docs/current-characters-and-class-cards.md)、[判定順](docs/current-battle-status-spec.md#ユノテオリリスの試遊)。
+  戦技・奥義の候補不足は Core の `SkillEffectRestriction` で手動・AUTO・画面をそろえる。伏策のコピーの喪失は個体に残す。ワイルドは刻印を含め使用時に判定。回復はヒットごとの実HP減少で計算する。
+  変更時は `CharacterTrialTests`、`CharacterTrialApiTests`、`BattleScreen.skill`、`character-trial.e2e.ts` を確認する。
 - **キャラクター・カードの現行一覧**: [docs/current-characters-and-class-cards.md](docs/current-characters-and-class-cards.md)（組込データから作成）。
   キーワード能力（乗勢・終撃・再演・伏策など）は [docs/current-class-card-abilities-spec.md](docs/current-class-card-abilities-spec.md)。
 - **断絶鎌魔カイン**（`striker_cain`、3 人目のストライカー、2026-12-06 実装）: 特性「現在コンボが 0 の時、手札のコスト −1。カースが除外された時、ゲージ +1」（2026-12-12 に「カードが除外された時」から変更。特性の発動条件 `OnCurseExiled`）。

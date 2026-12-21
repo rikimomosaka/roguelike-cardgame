@@ -3,7 +3,7 @@
   "cardCodeNumber": 1,
   "name": "作戦参謀ユノ",
   "characterClass": "Tactician",
-  "description": "戦場の先を読む若き参謀。冷静で少し不敵な策士で、敵の動きに合わせて仕掛けておいた策で戦況をひっくり返す。重ねた策の連なりは、やがて敵をじわじわと蝕む毒となる。",
+  "description": "戦場の先を読む若き参謀。山札から伏策を探し出し、仕込んだ策をもう一度手札に用意する。",
   "maxHp": 60,
   "startingGold": 99,
   "potionSlotCount": 3,
@@ -12,71 +12,59 @@
   "drawPerTurn": 6,
   "trait": {
     "id": "strategic_response",
-    "name": "策応",
+    "name": "次の一手",
     "trigger": "OnContingencyTriggered",
+    "usesPerTurn": 1,
     "effects": [
       {
-        "action": "gainEnergy",
+        "action": "buff",
         "scope": "self",
-        "amount": 1
-      },
-      {
-        "action": "gainComboGauge",
-        "scope": "self",
-        "amount": 1
+        "amount": 1,
+        "name": "haste"
       }
     ]
   },
   "skills": [
     {
       "id": "tactical",
-      "name": "継戦指揮",
-      "comboGaugeCost": 3,
+      "name": "策を巡らす",
+      "comboGaugeCost": 2,
       "oncePerTurn": true,
       "usesPerTurn": 1,
       "effects": [
         {
-          "action": "draw",
+          "action": "searchContingency",
           "scope": "self",
-          "amount": 2
-        },
-        {
-          "action": "buff",
-          "scope": "self",
-          "name": "comboCarryover",
           "amount": 1
         }
       ]
     },
     {
       "id": "ultimate",
-      "name": "連環毒計",
-      "comboGaugeCost": 9,
+      "name": "二重の備え",
+      "comboGaugeCost": 7,
       "oncePerTurn": true,
       "usesPerTurn": 1,
       "effects": [
         {
-          "action": "debuff",
-          "scope": "single",
-          "side": "enemy",
-          "name": "poison",
-          "amount": 0,
-          "amountSource": "maxComboThisTurn"
+          "action": "copyContingencies",
+          "scope": "self",
+          "amount": 0
         }
       ]
     }
   ],
   "deck": [
+    "tactician_basic_counterplan",
+    "tactician_rare_dawn_scheme",
     "universal_basic_attack",
     "universal_basic_attack",
+    "universal_basic_attack",
+    "universal_common_immediate_response",
+    "universal_common_immediate_response",
     "universal_basic_defense",
     "universal_basic_defense",
-    "tactician_basic_disrupting_shot",
-    "tactician_basic_disrupting_shot",
-    "tactician_basic_counterplan",
-    "tactician_basic_counterplan",
-    "tactician_basic_recursive_plan",
-    "tactician_basic_recursive_plan"
+    "universal_basic_defense"
   ],
   "attack": 4,
   "defense": 4

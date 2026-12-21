@@ -1,0 +1,82 @@
+{
+  "id": "enhancer_lilith",
+  "cardCodeNumber": 3,
+  "name": "吸魂妖魔リリス",
+  "characterClass": "Enhancer",
+  "releaseWave": 3,
+  "description": "敵の力を奪い、味方に活力を分け与える妖魔。相手の隙を作り、攻めながら仲間を癒やす。",
+  "maxHp": 80,
+  "startingGold": 99,
+  "potionSlotCount": 3,
+  "heightTier": 5,
+  "energyPerTurn": 3,
+  "drawPerTurn": 5,
+  "attack": 5,
+  "defense": 4,
+  "trait": {
+    "id": "soul_share",
+    "name": "魂の分け前",
+    "trigger": "OnAttackHpLossDealt",
+    "effects": [
+      {
+        "action": "healAttackDamagePercent",
+        "scope": "all",
+        "side": "ally",
+        "amount": 50
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "tactical",
+      "name": "惑いの吐息",
+      "comboGaugeCost": 3,
+      "oncePerTurn": true,
+      "usesPerTurn": 1,
+      "effects": [
+        {
+          "action": "debuff",
+          "scope": "single",
+          "side": "enemy",
+          "statusChanges": [
+            {
+              "name": "weak",
+              "amount": 1
+            },
+            {
+              "name": "vulnerable",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ultimate",
+      "name": "魂の簒奪",
+      "comboGaugeCost": 7,
+      "oncePerTurn": true,
+      "usesPerTurn": 1,
+      "effects": [
+        {
+          "action": "stealBuff",
+          "scope": "single",
+          "side": "enemy",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "deck": [
+    "universal_common_heavy_strike",
+    "universal_common_heavy_strike",
+    "universal_basic_attack",
+    "universal_basic_attack",
+    "universal_basic_attack",
+    "universal_common_immediate_response",
+    "universal_common_immediate_response",
+    "universal_basic_defense",
+    "universal_basic_defense",
+    "universal_basic_defense"
+  ]
+}

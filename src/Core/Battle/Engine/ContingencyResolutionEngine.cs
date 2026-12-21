@@ -397,8 +397,7 @@ internal static class ContingencyResolutionEngine
             throw new InvalidOperationException(
                 $"Contingency card definition '{card.CardDefinitionId}' does not exist.");
 
-        bool hasExhaust = definition.EffectiveKeywords(card.IsUpgraded)
-            ?.Contains("exhaust", StringComparer.Ordinal) == true;
+        bool hasExhaust = card.HasKeyword(definition, "exhaust");
         if (hasExhaust)
         {
             return new CardDestinationCompletion(

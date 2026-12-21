@@ -138,6 +138,7 @@ public static class CpuCardPlayPolicy
             && projected.Energy >= skill.Cost.Energy
             && projected.ComboGauge >= skill.Cost.ComboGauge
             && (!skill.RequiresCardsInHand || !projected.Hand.IsEmpty)
+            && BattleEngine.SkillEffectRestriction(projected, actor, skill, catalog) is null
             && (!skill.RequiresBlock || actor.EffectiveBlock() > 0)
             && (!skill.RequiresPhase || actor.Phase != ActorPhase.None)
             && (skill.EffectiveUsesPerTurn <= 0

@@ -40,6 +40,9 @@ public sealed record PlayedCardEffectSnapshot(
     /// actually finished resolving.
     /// </summary>
     public long ResolutionSequence { get; init; }
+
+    // 刻印の消費・コンボリセット・選択待ちをまたいでも、使用時の判定を保持する。
+    public bool WildActivated { get; init; }
 }
 
 /// <summary>

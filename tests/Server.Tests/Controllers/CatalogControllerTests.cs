@@ -239,8 +239,7 @@ public class CatalogControllerTests : IClassFixture<TempDataFactory>
 
         var tactician = doc.RootElement.GetProperty("tactician_yuno").GetProperty("traitEffects").GetString();
         Assert.Contains("[K:contingency]が発動", tactician);
-        Assert.Contains("エナジー+[N:1]", tactician);
-        Assert.Contains("ゲージ+[N:1]", tactician);
+        Assert.Contains("[S:haste][N:1]", tactician);
 
         var enhancer = doc.RootElement.GetProperty("enhancer_lyra").GetProperty("traitEffects").GetString();
         Assert.Contains("[S:resonance]が発動", enhancer);

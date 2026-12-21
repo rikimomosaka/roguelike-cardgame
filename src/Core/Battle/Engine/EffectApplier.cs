@@ -19,7 +19,7 @@ namespace RoguelikeCardGame.Core.Battle.Engine;
 /// その他 action（heal/draw/discard/upgrade/exhaust*/retainSelf/gainEnergy/summon）は Tasks 5-11 で実装予定。
 /// 親 spec §5 / Phase 10.2.D spec §3-1 参照。
 /// </summary>
-internal static class EffectApplier
+internal static partial class EffectApplier
 {
     /// <summary>
     /// 負値も意味を持つ「permanent stat」系ステータス。0 のみ remove、それ以外は signed 値で保持。
@@ -33,8 +33,19 @@ internal static class EffectApplier
         CombatSource? source = null,
         DamageCauseChain? causeChain = null,
         string? playingCardInstanceId = null,
-        CardPoolClass? sourcePoolClass = null)                // 10.2.D
+        CardPoolClass? sourcePoolClass = null,
+        int attackHpLoss = 0)
     {
+        if (effect.Action == "healAttackDamagePercent")
+        {
+            if (attackHpLoss <= 0) return (state, []);
+            // 敵ごと・ヒットごとに切り捨てる。通常の能力値倍率の切り上げは使わない。
+            effect = effect with
+            {
+                Action = "heal", AmountSource = null,
+                Amount = (int)Math.Clamp((long)attackHpLoss * effect.Amount / 100, 0, int.MaxValue),
+            };
+        }
         var (next, events) = ApplyCore(
             state, caster, effect, rng, catalog, source, causeChain, playingCardInstanceId, sourcePoolClass);
         // バフ「執行」: 付いた・除外が増えた直後から、攻勢の上げ幅を合わせる。
@@ -107,6 +118,10 @@ internal static class EffectApplier
             "buff"   => ApplyStatusChange(state, caster, resolved, rng, catalog, source),
             "debuff" => ApplyStatusChange(state, caster, resolved, rng, catalog, source),
             "heal"   => ApplyHeal(state, caster, resolved, rng),
+            "searchContingency" or "copyContingencies" => ApplyContingencies(
+                state, caster, resolved.Action == "copyContingencies", rng, catalog, source),
+            "stealBuff" => StealBuff(state, caster, rng, catalog, source),
+            "drawWithWild" => ApplyDraw(state, caster, resolved with { Amount = 1 }, rng, catalog),
             "draw"   => ApplyDraw(state, caster, resolved, rng, catalog),
             // Why: 既存 reward_*.json の draw 効果カードは "drawCards" 記法で
             // 書かれており、potion 側 "draw" と表記揺れしていた。両方サポート
@@ -1600,6 +1615,22 @@ internal static class EffectApplier
                         owner,
                         out actualDrawn,
                         out shuffledCardCount);
+                    // 引いた時の効果がさらに引いたり手札を動かしたりする前に、今回の1枚だけを刻印する。
+                    if (effect.Action == "drawWithWild" && actualDrawn == 1)
+                    {
+                        var drawn = afterDraw.Hand[^1];
+                        if (catalog.TryGetCard(drawn.CardDefinitionId, out var definition)
+                            && !drawn.HasKeyword(definition, "wild") && !drawn.HasKeyword(definition, "superwild"))
+                        {
+                            afterDraw = afterDraw with
+                            {
+                                Hand = afterDraw.Hand.SetItem(afterDraw.Hand.Length - 1, drawn.AddKeyword("wild", 1)),
+                            };
+                            drawnTriggerEvents.Add(new BattleEvent(BattleEventKind.CardAugmented, Order: 0,
+                                CasterInstanceId: owner.InstanceId, TargetInstanceId: drawn.InstanceId,
+                                Amount: 1, Note: "wild:1"));
+                        }
+                    }
                     // 引いたカード自身の「引いた時」の効果。
                     return FireCardsDrawn(afterDraw, owner, actualDrawn, drawnTriggerEvents, rng, catalog);
                 });

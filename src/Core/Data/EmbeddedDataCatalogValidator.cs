@@ -50,6 +50,7 @@ internal static class EmbeddedDataCatalogValidator
         "draw",
         "drawCards",
         "discard",
+        "searchContingency", "copyContingencies", "drawWithWild", "stealBuff",
         "temporaryBlock", "nextAttackBlock", "spendAllBlock",
         "expandBattleBackpackUp", "brewReagent", "fillReagents",
         "gainEnergy",
@@ -253,8 +254,16 @@ internal static class EmbeddedDataCatalogValidator
                 RequireParticipantResourceTarget(location, effect);
                 break;
 
+            case "stealBuff":
+                if (effect.Scope != EffectScope.Single || effect.Side != EffectSide.Enemy)
+                    Fail(location, "stealBuff requires a single enemy.");
+                break;
+
             case "temporaryBlock":
             case "nextAttackBlock":
+            case "searchContingency":
+            case "copyContingencies":
+            case "drawWithWild":
             case "spendAllBlock":
             case "expandBattleBackpackUp":
             case "brewReagent":

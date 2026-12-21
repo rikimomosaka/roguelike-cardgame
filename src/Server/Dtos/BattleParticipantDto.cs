@@ -46,4 +46,5 @@ public sealed record BattleParticipantDto(
     /// <summary>この主人公の持ち主が人間か（CPU に任せていても true。不在のメンバーと召喚は false）。</summary>
     bool HumanOwned = false,
     /// <summary>手動／CPU の切り替えの予約（"Human" / "Cpu"）。次のターンの開始で ControllerKind に移る。</summary>
-    string? PendingControllerKind = null);
+    string? PendingControllerKind = null,
+    IReadOnlyDictionary<string, string>? SkillRestrictions = null);

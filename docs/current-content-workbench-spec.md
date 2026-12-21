@@ -159,7 +159,8 @@ URL の `?dev=` と同じく開発用のビルドの時だけ効く（本番の�
   満たした時だけ実行し、文にも条件が出る。位相ごとの効果にも付く。「使っているカード自身」は無いので、手札の枚数を見る条件は手札の全部を数える。
 - アルルの特性は戦闘開始時に `expandBattleBackpackUp`（戦闘中だけ上に1行拡張）、調合品の使用時に `gainEnergy` を自身に適用する。戦技は `brewReagent`（試薬1本）、奥義は `fillReagents`（入るだけ）。専用薬は通常のポーションの登録一覧に含めない。
 - シルヴィの完全防御時は `OnFullBlock` で `temporaryBlock`（ターン終了までの補充）、奥義は `nextAttackBlock`（本人への次の一撃の不足分を補う上限）。バルドは `OnEnemyAttackHpLoss` で攻勢を得る。戦技の `spendAllBlock` はブロック1以上が必要で、奥義は回復より前に `selfHpLost` を参照する。
-- 特性で選べる発動条件は 18 種。特性だけのもの 12 種（完全防御時・敵のアタックによるHP減少時・本人が「調合」を持つ消耗品を使用した時 `OnBrewedItemUsed`・ターン開始時・最大コンボ達成時・伏策の発動時・共鳴の発動時・静でターン終了時・動になった時・終撃使用時・カードが除外された時・カースが除外された時 `OnCurseExiled`（2026-12-12 追加。種類がカースのカードの除外だけを数える））と、
+- ユノは `searchContingency` で山札から伏策を探し、`copyContingencies` で待機札をコピーする。テオは `drawWithWild` で引いた札だけを刻印し、奥義は `comboCount` の300%のアタックの後に `resetCombo`。リリスの `healAttackDamagePercent` は `OnAttackHpLossDealt` で減らしたHPの割合（amount は50、対象は味方全体）。`stealBuff` は敵単体が対象。
+- 特性で選べる発動条件は 20 種。特性だけのもの 14 種（ワイルド系が有効な時 `OnWildActivated`・自身のアタックで敵のHPを減らした時 `OnAttackHpLossDealt`・完全防御時・敵のアタックによるHP減少時・本人が「調合」を持つ消耗品を使用した時 `OnBrewedItemUsed`・ターン開始時・最大コンボ達成時・伏策の発動時・共鳴の発動時・静でターン終了時・動になった時・終撃使用時・カードが除外された時・カースが除外された時 `OnCurseExiled`（2026-12-12 追加。種類がカースのカードの除外だけを数える））と、
   カード（アーツ）・レリックと同じ名前・同じ瞬間のもの 6 種（2026-12-09 追加: 戦闘開始時 `OnBattleStart`・ターン終了時 `OnTurnEnd`・カード使用時 `OnPlayCard`・
   被ダメージ時 `OnDamageReceived`・敵撃破時 `OnEnemyDeath`・カードを効果で捨てた時 `OnCardDiscarded`）。後の 6 種は、同じ瞬間のアーツの後に発動する。戦闘開始時はレリックの後。
 - 常時の効果（`trait.passives`、2026-12-09〜）: 発動する瞬間を持たず、条件（`condition`）を満たしている間ずっと効く効果。カードと同じ効果のデータで書く。

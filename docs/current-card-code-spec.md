@@ -39,7 +39,9 @@
 | `G3` | バルド | `guardian_baldo` |
 | `T1` | ユノ | `tactician_yuno` |
 | `T2` | アルル | `tactician_arle` |
+| `T3` | テオ | `tactician_theo` |
 | `E1` | リラ | `enhancer_lyra` |
+| `E3` | リリス | `enhancer_lilith` |
 | `S0` | 歌言つかさ（案内役。共有・専用ともに 0 種） | `tutorial_tsukasa` |
 
 カードタイプの文字は頭文字。状態異常（Status）はスキルと、カース（Curse）はコモンと重なるので、`J`（Junk）・`H`（Hex）にした。

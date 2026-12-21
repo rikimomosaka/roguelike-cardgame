@@ -124,7 +124,7 @@ public class BestiaryControllerTests : IClassFixture<TempDataFactory>
         Assert.Empty(dto!.DiscoveredCardBaseIds);
         Assert.NotEmpty(dto.AllKnownCardBaseIds);
         Assert.Equal(new[] { "default", "guardian_mireille", "tactician_yuno", "enhancer_lyra",
-            "striker_shion", "guardian_sylvie", "striker_cain", "guardian_baldo", "tactician_arle" }, dto.PlayerCharacters.Select(c => c.Id));
+            "striker_shion", "guardian_sylvie", "tactician_theo", "striker_cain", "guardian_baldo", "tactician_arle", "enhancer_lilith" }, dto.PlayerCharacters.Select(c => c.Id));
         var player = Assert.Single(dto.PlayerCharacters, character =>
             character.Id == "default" && character.Kind == "player"
             && character.IsDiscovered && !string.IsNullOrWhiteSpace(character.Name));

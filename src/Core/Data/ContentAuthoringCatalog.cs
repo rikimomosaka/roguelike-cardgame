@@ -65,6 +65,13 @@ public static class ContentAuthoringCatalog
             ["characterTraitTriggers:OnEnemyAttackHpLoss"] = "敵のアタックで自身のHPが減った時",
             ["actions:temporaryBlock"] = "ターン終了までブロック",
             ["actions:nextAttackBlock"] = "次の被アタック時にブロック補充",
+            ["characterTraitTriggers:OnWildActivated"] = "ワイルド系が有効な時",
+            ["characterTraitTriggers:OnAttackHpLossDealt"] = "アタックで敵のHPを減らした時",
+            ["actions:searchContingency"] = "山札から伏策を手札に加える",
+            ["actions:copyContingencies"] = "発動待ちの伏策をコピー",
+            ["actions:drawWithWild"] = "引いたカードにワイルドを刻印",
+            ["actions:stealBuff"] = "敵のバフを奪う",
+            ["actions:healAttackDamagePercent"] = "アタックによるHP減少量の割合で回復",
             ["actions:spendAllBlock"] = "自身のブロックを全て消費",
             ["characterTraitTriggers:OnBrewedItemUsed"] = "自分が調合を持つ消耗品を使用した時",
             ["characterTraitTriggers:OnCurseExiled"] = "カースが除外された時",
@@ -202,6 +209,7 @@ public static class ContentAuthoringCatalog
     public static IReadOnlyList<string> EffectActions { get; } = Array.AsReadOnly(new[]
     {
         "attack", "block", "buff", "debuff", "heal", "draw", "discard",
+        "searchContingency", "copyContingencies", "drawWithWild", "stealBuff", "healAttackDamagePercent",
         "temporaryBlock", "nextAttackBlock", "spendAllBlock",
         "expandBattleBackpackUp", "brewReagent", "fillReagents", "gainEnergy", "gainComboGauge", "gainMaxEnergy", "exhaustCard", "upgrade", "summon",
         "selfDamage", "addCard", "recoverFromDiscard", "recoverFromExhaust", "modifyCardCost", "setPhase", "invertPhase", "augmentCards", "saveComboAttacks", "resetCombo",

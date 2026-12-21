@@ -148,12 +148,7 @@ public static partial class BattleEngine
         // Why: 強化により獲得するキーワード (例: striker_basic_quickdraw+ で superwild) を反映するため、
         // 単一 Keywords ではなく EffectiveKeywords(IsUpgraded) を参照する。
         var keywords = def.EffectiveKeywords(card.IsUpgraded);
-        bool hasWild = keywords?.Contains("wild") == true;
-        bool hasSuperWild = keywords?.Contains("superwild") == true;
-        // SuperWild は Wild の使用済み状態に影響されず、何度でも発動する。
-        // 両方の keyword を持つ場合も SuperWild を優先し、Wild 使用済みにはしない。
-        bool superWildEffective = hasSuperWild;
-        bool wildEffective = hasWild && !hasSuperWild && !state.WildUsedInCurrentCombo;
+        var (wildEffective, superWildEffective) = BattleCardCostCalculator.ActiveWild(state, card, def);
         bool grantsNextCardProtection = superWildEffective || wildEffective;
 
         bool continuesFromCarryover = state.ComboCarryoverPending;
@@ -253,7 +248,7 @@ public static partial class BattleEngine
         // 再演・残光で再実行するのはカード本来の効果だけ（刻印した効果は発動後に消えている）。
         var playedSnapshot = CreatePlayedCardSnapshot(
             s, playedCard, def, updatedActor, baseEffects,
-            originalCost: actualCost, paidCost: payCost);
+            originalCost: actualCost, paidCost: payCost) with { WildActivated = grantsNextCardProtection };
         s = RecordActualCardPlay(s, playedSnapshot, isContinuing);
 
         var cardSource = new CombatSource(
@@ -576,6 +571,17 @@ public static partial class BattleEngine
             }
         }
 
+        // 使用した札が手札を離れてから引く。再演・残光や伏策の発動ではここを通らない。
+        if (s.PlayedCardHistoryThisTurn.LastOrDefault() is { WildActivated: true } played
+            && played.CardInstanceId == card.InstanceId)
+        {
+            var result = CharacterTraitRuntime.TryTrigger(s, casterActorInstanceId,
+                CharacterTraitTrigger.OnWildActivated, catalog, rng, orderStart: order);
+            s = result.State;
+            events.AddRange(result.Events);
+            order += result.Events.Count;
+        }
+
         // 10.5.E: destination pile 振り分け後の power トリガ発動
         // OnPlayCard はカード移動完了後 (Power カード自身が PowerCards に居る状態で) 発火
         var (afterOnPlay, evsOnPlay) = PowerTriggerProcessor.FireFromProjectedOwner(
@@ -800,7 +806,7 @@ public static partial class BattleEngine
         var effects = (card.IsUpgraded && def.UpgradedEffects is not null)
             ? def.UpgradedEffects
             : def.Effects;
-        bool hasExhaustSelf = effects.Any(e => e.Action == "exhaustSelf")
+        bool hasExhaustSelf = card.IntrinsicExhaust || effects.Any(e => e.Action == "exhaustSelf")
             || (def.EffectiveKeywords(card.IsUpgraded)?.Contains("exhaust") ?? false);
         // 古い効果 retainSelf だけが「使った後も手札に戻る」。キーワードの待機（wait）は
         // 「手札にある限り次のターンに持ち越される」（ターン終了時に捨てない。BattleCardRetention）だけで、
