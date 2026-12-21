@@ -54,17 +54,92 @@ afterEach(() => {
 })
 
 describe('バックパック', () => {
-  it('専用薬からだけ調合を開き、複製・抽選の条件を確認して2本目の個体を送る', async () => {
-    const dawn = { ...potion, id: 1, definitionId: 'arle_dawn', brewed: true, position: { x: 0, y: 0 } }
-    const bag: BackpackDto = {
-      ...pack(dawn, { ...dawn, id: 2, position: { x: 1, y: 0 } }, potion),
-      recipes: { 1: {
+  const dawn = { ...potion, id: 1, definitionId: 'arle_dawn', brewed: true, position: { x: 0, y: 0 } }
+  const mixBag: BackpackDto = {
+    ...pack(dawn, { ...dawn, id: 2, position: { x: 1, y: 0 } }, potion),
+    recipes: {
+      1: {
         2: { resultId: null, copy: false, draw: true },
         13: { resultId: 'health_potion', copy: true, draw: false },
-      } },
-    }
+      },
+      2: { 13: { resultId: 'health_potion', copy: true, draw: false } },
+    },
+  }
+
+  it('素材の上端を調合元の下端に重ねると結果を示し、離した時だけ調合元を先に送る', async () => {
     const onEdit = vi.fn().mockResolvedValue(undefined)
-    render(<BackpackWindow battle bag={bag} onClose={vi.fn()} onEdit={onEdit} />)
+    const { container } = render(<BackpackWindow battle bag={mixBag} onClose={vi.fn()} onEdit={onEdit} />)
+    const source = button('回復薬 3列 2行')
+    startDrag(source, button('暁光の神薬 1列 1行'))
+    expect(screen.getByRole('status')).toHaveTextContent('離して調合')
+    expect(screen.getByRole('status')).toHaveTextContent('回復薬を複製')
+    expect(container.querySelector('.pack-selection')).toHaveStyle({ left: '0px', bottom: '0px' })
+    expect(container.querySelector('[data-preview=invalid]')).toBeNull()
+    expect(screen.queryByRole('group', { name: '調合領域' })).toBeNull()
+    expect(onEdit).not.toHaveBeenCalled()
+    drop(source)
+    await waitFor(() => expect(button('調合')).toBeEnabled())
+    expect(screen.queryByText('離して調合')).toBeNull()
+    expect(onEdit).toHaveBeenCalledTimes(1)
+    expect(onEdit).toHaveBeenCalledWith({ action: 'mix', itemId: 1, secondItemId: 13 })
+  })
+
+  it('離したマスで再判定し、調合元から空きへ移った時は掴んだ位置を保って移動する', async () => {
+    const onEdit = vi.fn().mockResolvedValue(undefined)
+    render(<BackpackWindow battle bag={mixBag} onClose={vi.fn()} onEdit={onEdit} />)
+    const source = button('回復薬 3列 2行')
+    const hit = startDrag(source, button('暁光の神薬 1列 2行'))
+    expect(screen.getByText('離して調合')).toBeVisible()
+    hit.mockReturnValue(button('空き 3列 3行'))
+    drop(source)
+    await waitFor(() => expect(button('使用')).toBeEnabled())
+    expect(onEdit).toHaveBeenCalledTimes(1)
+    expect(onEdit).toHaveBeenCalledWith({ action: 'move', itemId: 13, position: { x: 2, y: 1 } })
+  })
+
+  it('逆順・抽選不可・指先が空きで端だけ重なる時は通常の配置判定を保つ', () => {
+    const onEdit = vi.fn()
+    render(<BackpackWindow battle bag={mixBag} onClose={vi.fn()} onEdit={onEdit} />)
+    const base = button('暁光の神薬 1列 1行')
+    for (const [source, target] of [
+      [base, button('回復薬 3列 1行')],
+      [button('暁光の神薬 2列 1行'), base],
+      [button('回復薬 3列 2行'), button('空き 1列 3行')],
+    ]) {
+      startDrag(source, target)
+      expect(screen.queryByText('離して調合')).toBeNull()
+      drop(source)
+      expect(screen.getByRole('status')).toHaveTextContent('ここには置けません。')
+    }
+    expect(onEdit).not.toHaveBeenCalled()
+  })
+
+  it('同名の別個体で抽選可能な時は盤上で予告し、キャンセルで消す', () => {
+    const onEdit = vi.fn()
+    render(<BackpackWindow battle bag={{ ...mixBag, canDrawPotions: true }} onClose={vi.fn()} onEdit={onEdit} />)
+    const source = button('暁光の神薬 2列 1行')
+    startDrag(source, button('暁光の神薬 1列 2行'))
+    expect(screen.getByRole('status')).toHaveTextContent('ポーションを2本抽選')
+    fireEvent.pointerCancel(source, { pointerId: 7 })
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(onEdit).not.toHaveBeenCalled()
+  })
+
+  it('調合欄を開いている間は盤上の別の組み合わせに切り替えない', () => {
+    const onEdit = vi.fn()
+    render(<BackpackWindow battle bag={mixBag} onClose={vi.fn()} onEdit={onEdit} />)
+    fireEvent.click(button('調合'))
+    const source = button('回復薬 3列 1行')
+    startDrag(source, button('暁光の神薬 2列 1行'))
+    expect(screen.queryByText('離して調合')).toBeNull()
+    drop(source)
+    expect(screen.getByRole('group', { name: '調合領域' })).toBeVisible()
+    expect(onEdit).not.toHaveBeenCalled()
+  })
+
+  it('専用薬からだけ調合を開き、複製・抽選の条件を確認して2本目の個体を送る', async () => {
+    const onEdit = vi.fn().mockResolvedValue(undefined)
+    render(<BackpackWindow battle bag={mixBag} onClose={vi.fn()} onEdit={onEdit} />)
     fireEvent.click(button('回復薬 3列 1行'))
     expect(screen.queryByRole('button', { name: '調合' })).toBeNull()
     fireEvent.click(button('暁光の神薬 1列 1行'))

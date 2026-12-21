@@ -16,24 +16,30 @@ type Drag = {
   left: number
   bottom: number
   // null は廃棄ゾーン、undefined は移動先の外。
-  position: PackPosition | 'hand' | null | undefined
+  position?: PackPosition | 'hand' | null
+  // 配置先の左下とは別に、ポインター直下のマスを占める個体を渡す。
+  overId?: number
 }
 
-function destination(event: PointerEvent, grip: Grip): Drag['position'] {
+function destination(event: PointerEvent, grip: Grip): Pick<Drag, 'position' | 'overId'> {
   // ポインターを掴み元でキャプチャしているため、event.target は移動先にならない。
   const hit = document.elementFromPoint(event.clientX, event.clientY)
-  if (!hit || !event.currentTarget.contains(hit)) return
-  if (hit.closest('.pack-hand-drop')) return 'hand'
-  if (hit.closest('.pack-tray')) return null
+  if (!hit || !event.currentTarget.contains(hit)) return {}
+  if (hit.closest('.pack-hand-drop')) return { position: 'hand' }
+  if (hit.closest('.pack-tray')) return { position: null }
   const cell = hit.closest<HTMLElement>('[data-pack-x]')
-  if (cell) return {
-    x: Number(cell.dataset.packX) - grip.offset.x,
-    y: Number(cell.dataset.packY) - grip.offset.y,
+  if (!cell) return {}
+  return {
+    overId: cell.dataset.packOwner == null ? undefined : Number(cell.dataset.packOwner),
+    position: {
+      x: Number(cell.dataset.packX) - grip.offset.x,
+      y: Number(cell.dataset.packY) - grip.offset.y,
+    },
   }
 }
 
 export function usePackDrag(cellSize: number, disabled: boolean,
-  move: (id: number, position: PackPosition | 'hand' | null) => void) {
+  move: (id: number, position: PackPosition | 'hand' | null, overId?: number) => void) {
   const grip = useRef<Grip | null>(null)
   const [heldId, setHeldId] = useState<number>()
   const [drag, setDrag] = useState<Drag>()
@@ -80,7 +86,7 @@ export function usePackDrag(cellSize: number, disabled: boolean,
       id: press.id,
       left: (event.clientX - layer.left) / stageScale() - (press.offset.x + 0.5) * cellSize,
       bottom: (layer.bottom - event.clientY) / stageScale() - (press.offset.y + 0.5) * cellSize,
-      position: destination(event, press),
+      ...destination(event, press),
     })
   }
 
@@ -89,8 +95,8 @@ export function usePackDrag(cellSize: number, disabled: boolean,
     if (!press || press.pointerId !== event.pointerId) return
     cancel()
     if (!suppressClick.current || disabled) return
-    const position = destination(event, press)
-    if (position !== undefined) move(press.id, position)
+    const { position, overId } = destination(event, press)
+    if (position !== undefined) move(press.id, position, overId)
   }
 
   function abort(event: PointerEvent) {

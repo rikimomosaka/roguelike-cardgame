@@ -78,6 +78,7 @@
 }
 .pack-drag[data-fit=valid] { --pack-fill:#5debb450; --pack-edge:#9effda }
 .pack-drag[data-fit=invalid] { --pack-fill:#ff564e59; --pack-edge:#ff9488 }
+.pack-drag[data-fit=mix] { opacity:.38; --pack-fill:transparent; --pack-edge:transparent }
 /* 占有マスの塗りと枠は絵の背面にまとめ、穴の部分は空けておく。 */
 .pack-drag .pack-card, .pack-drag .pack-icon, .pack-tray-items .pack-icon { position:relative; z-index:1 }
 .pack-drag-cell, .pack-tray-cell {
@@ -107,8 +108,11 @@
 }
 .pack-mixer .pack-product:disabled { opacity:1 }
 .pack-mixer[data-drop] .pack-product { background:#285748; border-style:solid }
-.pack-product b { display:flex; gap:4px; align-items:center; color:#ffde90; font-size:14px }
-.pack-product img { width:26px; height:28px; object-fit:contain; image-rendering:pixelated }
+.pack-mix-hint {
+  display:flex; align-items:center; gap:10px; font-size:15px; color:#a7ffde;
+}
+.pack-product b, .pack-mix-hint b { display:flex; gap:4px; align-items:center; color:#ffde90; font-size:14px }
+.pack-product img, .pack-mix-hint img { width:26px; height:28px; object-fit:contain; image-rendering:pixelated }
 .pack-product small { font-size:12px; color:#b0cec8 }
 .pack-actions .pack-close { justify-self:end }
 .pack-actions .pack-primary { color:#ffe8ab; background:linear-gradient(#3e6761,#1b403d); border-color:#89b9a2 }

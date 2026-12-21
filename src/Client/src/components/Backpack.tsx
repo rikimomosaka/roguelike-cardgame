@@ -146,9 +146,21 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
   const modal = !!confirmation
   const disabled = busy || !!locked || modal || !receivedBag
   const { heldId, drag, grab, cancel, handlers } = usePackDrag(size, disabled, move)
+  // 盤上では指先の品が1本目。逆順のレシピは探さず、離した時も同じ条件で判定する。
+  function boardMix(id: number, overId?: number) {
+    if (!battle || first || disabled || outside.length || overId == null || overId === id) return
+    const pair = bag.recipes?.[overId]?.[id]
+    if (!pair || (pair.draw && !bag.canDrawPotions)) return
+    const base = bag.items.find(i => i.id === overId)
+    if (base) return { base, pair }
+  }
+  const shortcut = drag && boardMix(drag.id, drag.overId)
   const ingredient = first && bag.items.find(i => i.id === (heldId ?? second))
-  const recipe = ingredient && recipes?.[ingredient.id]
+  const recipe = shortcut?.pair ?? (ingredient && recipes?.[ingredient.id])
   const product = recipe?.resultId && potions?.[recipe.resultId]
+  const result = recipe?.draw ? <b>ポーションを2本抽選</b> : product
+    ? <b><img src={potionIcon(product.id)} alt="" />{product.name}{recipe?.copy && 'を複製'}</b>
+    : null
   const drawBlocked = recipe?.draw && !bag.canDrawPotions
   const item = bag.items.find(i => i.id === (heldId ?? selected)) ?? outside.at(-1) ?? reward ?? bag.items[0]
   const tips = useMemo(() => new Map(bag.items.map(i => [i.id, i.card
@@ -193,7 +205,7 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
   }, [bag, item, first])
   const target = first ? undefined : !drag ? hover : drag.position === 'hand' ? undefined : drag.position
   const validDrop = target && item && !isSame(item.position, target) && fits(bag, item, target)
-  const preview = !disabled && target && item && (drag || validDrop) ? cells(item, target) : []
+  const preview = !disabled && !shortcut && target && item && (drag || validDrop) ? cells(item, target) : []
   const name = (i: PackItem) => i.card
     ? (names[i.definitionId] ?? i.definitionId) + (i.card.upgraded ? '+' : '')
     : potions?.[i.definitionId]?.name ?? i.definitionId
@@ -265,7 +277,7 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
     return () => window.removeEventListener('keydown', key, true)
   })
 
-  function move(id: number, position: PackPosition | 'hand' | null) {
+  function move(id: number, position: PackPosition | 'hand' | null, overId?: number) {
     const moving = bag.items.find(i => i.id === id)
     if (!moving || disabled) return
     // 1本目は確定まで表示だけ移し、2本の変更を1命令で保存する。
@@ -281,6 +293,11 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
     }
     if (position === 'hand') {
       if (canTake && id === item.id) void commit({ action: 'addToHand', itemId: id }, true)
+      return
+    }
+    const mix = boardMix(id, overId)
+    if (mix) {
+      void commit({ action: 'mix', itemId: mix.base.id, secondItemId: id })
       return
     }
     if (position ? isSame(moving.position, position) : !moving.position) return
@@ -318,7 +335,7 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
 
   // 盤上ではドロップと同じ左下座標に吸着。盤外では掴んだマスをカーソルの下に置く。
   const ghost = drag && item?.id === drag.id && <div className="pack-drag" aria-hidden="true"
-    data-fit={target ? validDrop ? 'valid' : 'invalid' : undefined}
+    data-fit={shortcut ? 'mix' : target ? validDrop ? 'valid' : 'invalid' : undefined}
     style={{
       left: target ? target.x * size : drag.left,
       bottom: target ? target.y * size : drag.bottom,
@@ -337,7 +354,10 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
     data-dragging={!!drag || undefined}
     onClick={event => { event.stopPropagation(); if (event.target === event.currentTarget) closeWindow() }}>
     <section ref={panel} role="dialog" aria-modal="true" aria-label="バックパック" className="pack-panel">
-      <header inert={modal}><img src={relicIcon('wide_backpack')} alt="" />バックパック
+      <header inert={modal}>
+        {shortcut
+          ? <div className="pack-mix-hint" role="status"><strong>離して調合</strong>{result}</div>
+          : <><img src={relicIcon('wide_backpack')} alt="" />バックパック</>}
         <span>{capacity(receivedBag)}</span>
       </header>
       <div className="pack-board" inert={modal} onMouseLeave={() => setHover(undefined)}
@@ -345,7 +365,7 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
         {board.map(({ p, owner, placement, clickTarget }) => (
           <PackSlot key={p.x + '-' + p.y} tooltip={tooltip(owner)} disabled={busy || !receivedBag || (!!first && (!owner || !recipes?.[owner.id]))}
             aria-label={(owner ? name(owner) : '空き') + ' ' + (p.x + 1) + '列 ' + (p.y + 1) + '行'}
-            data-pack-x={p.x} data-pack-y={p.y}
+            data-pack-x={p.x} data-pack-y={p.y} data-pack-owner={owner?.id}
             data-held={owner ? owner.card ? 'card' : 'item' : undefined}
             data-active={owner && (first ? ingredient : item)?.id === owner.id || undefined}
             data-ingredient={owner && !!recipes?.[owner.id] || undefined}
@@ -377,6 +397,7 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
           </div>
         })}
         {!drag && (first ? ingredient && selectionFrame(ingredient, size) : item?.position && selectionFrame(item, size))}
+        {shortcut && selectionFrame(shortcut.base, size)}
         {target && ghost}
       </div>
       {first ? <div className="pack-tray pack-mixer" role="group" aria-label="調合領域"
@@ -393,9 +414,7 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
           disabled={disabled || !recipe || drawBlocked}
           onClick={() => ingredient && move(ingredient.id, null)}>
           <span>素材をここにドラッグ</span>
-          {recipe?.draw ? <b>ポーションを2本抽選</b> : product
-            ? <b><img src={potionIcon(product.id)} alt="" />{product.name}{recipe?.copy && 'を複製'}</b>
-            : <small>または素材を選んでここを押す</small>}
+          {result ?? <small>または素材を選んでここを押す</small>}
         </button>
       </div> : receivedBag ? <div className="pack-tray" inert={modal}
         data-drop={drag?.position === null && !!item?.position || undefined}>

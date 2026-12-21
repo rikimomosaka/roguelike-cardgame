@@ -1,8 +1,8 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { createAccountAndOpenMenu } from './account'
 import { presetMotionLevel } from './motion'
 
-test('アルルが戦技で試薬を作り、同じ窓でドラッグ調合して使う', async ({ page }) => {
+async function openWithReagents(page: Page) {
   test.setTimeout(90_000)
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
@@ -41,6 +41,33 @@ test('アルルが戦技で試薬を作り、同じ窓でドラッグ調合し�
     }
   }
   await button('バックパック').click()
+  return { button, errors }
+}
+
+test('素材を盤上の試薬に重ねて予告を確認し、離すと調合元に完成品が残る', async ({ page }) => {
+  const { errors } = await openWithReagents(page)
+  const base = page.locator('.pack-board [data-pack-x="0"][data-pack-y="0"]')
+  const material = page.locator('.pack-board [data-pack-x="1"][data-pack-y="1"]')
+  const itemId = Number(await base.getAttribute('data-pack-owner'))
+  const secondItemId = Number(await material.getAttribute('data-pack-owner'))
+  await material.hover()
+  await page.mouse.down()
+  await base.hover({ force: true })
+  await expect(page.locator('.pack-mix-hint')).toHaveText(/離して調合(紅蓮|氷壁|宵星)の霊薬/)
+  await expect(page.locator('.pack-piece')).toHaveCount(2)
+  const mixed = page.waitForResponse('**/battle/backpack')
+  await page.mouse.up()
+  const response = await mixed
+  expect(response.ok()).toBeTruthy()
+  expect(response.request().postDataJSON()).toMatchObject({ action: 'mix', itemId, secondItemId })
+  await expect(page.locator('.pack-piece')).toHaveCount(1)
+  await expect(base).toHaveAttribute('data-pack-owner', String(itemId))
+  await expect(page.locator('.pack-mix-hint')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
+test('アルルが戦技で試薬を作り、同じ窓でドラッグ調合して使う', async ({ page }) => {
+  const { button, errors } = await openWithReagents(page)
   await button('調合').click()
   const mixer = page.getByRole('group', { name: '調合領域' })
   await expect(mixer.locator('[data-item-id]')).toHaveCount(1)
