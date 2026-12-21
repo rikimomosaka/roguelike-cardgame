@@ -197,6 +197,12 @@ describe('toCharacterDemo', () => {
 })
 
 describe('toBuffs', () => {
+  it('月輪の受け流しは未消費時だけ上限を表示する', () => {
+    expect(toBuffs({ ...heroActor(), nextAttackBlockLimit: 14 }))
+      .toEqual([expect.objectContaining({ name: '月輪の受け流し', num: 14 })])
+    expect(toBuffs({ ...heroActor(), nextAttackBlockLimit: 0 })).toEqual([])
+  })
+
   it('maps the per-hit defensive and retaliation statuses to their PNG icons', () => {
     const actor = {
       ...heroActor(),

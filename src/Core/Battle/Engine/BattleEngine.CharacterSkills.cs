@@ -340,7 +340,7 @@ public static partial class BattleEngine
                 $"ComboGauge must be between 0 and {MaxComboGauge}, got {state.ComboGauge}");
     }
 
-    private static CombatSource CharacterSkillSource(CombatActor hero, string skillId) =>
+    internal static CombatSource CharacterSkillSource(CombatActor hero, string skillId) =>
         new(
             CombatSourceKind.CharacterSkill,
             OwnerSlot: hero.OwnerPlayerSlot ?? hero.SlotIndex,

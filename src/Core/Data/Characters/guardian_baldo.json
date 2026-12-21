@@ -1,0 +1,90 @@
+{
+  "id": "guardian_baldo",
+  "cardCodeNumber": 3,
+  "name": "不屈闘体バルド",
+  "characterClass": "Guardian",
+  "releaseWave": 3,
+  "description": "傷を負うほどに闘志を燃やす拳闘士。守りを捨てて一撃を受け、失った体力を拳に込めて反撃する。",
+  "maxHp": 80,
+  "startingGold": 99,
+  "potionSlotCount": 3,
+  "heightTier": 5,
+  "energyPerTurn": 3,
+  "drawPerTurn": 5,
+  "attack": 5,
+  "defense": 4,
+  "trait": {
+    "id": "fighting_spirit",
+    "name": "闘魂",
+    "trigger": "OnEnemyAttackHpLoss",
+    "effects": [
+      {
+        "action": "buff",
+        "scope": "self",
+        "name": "strength",
+        "amount": 1
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "tactical",
+      "name": "捨て身の構え",
+      "comboGaugeCost": 2,
+      "oncePerTurn": true,
+      "usesPerTurn": 1,
+      "effects": [
+        {
+          "action": "spendAllBlock",
+          "scope": "self",
+          "amount": 0
+        },
+        {
+          "action": "buff",
+          "scope": "self",
+          "name": "regeneration",
+          "amount": 2
+        },
+        {
+          "action": "draw",
+          "scope": "self",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ultimate",
+      "name": "不屈の鉄拳",
+      "comboGaugeCost": 7,
+      "oncePerTurn": true,
+      "usesPerTurn": 1,
+      "effects": [
+        {
+          "action": "attack",
+          "scope": "single",
+          "side": "enemy",
+          "amount": 0,
+          "amountSource": "selfHpLost",
+          "amountScalePercent": 60
+        },
+        {
+          "action": "heal",
+          "scope": "self",
+          "amount": 8
+        }
+      ]
+    }
+  ],
+  "deck": [
+    "universal_common_heavy_strike",
+    "universal_common_heavy_strike",
+    "universal_basic_attack",
+    "universal_basic_attack",
+    "universal_basic_attack",
+    "universal_common_immediate_response",
+    "universal_common_immediate_response",
+    "universal_basic_defense",
+    "universal_basic_defense",
+    "universal_basic_defense"
+  ]
+}

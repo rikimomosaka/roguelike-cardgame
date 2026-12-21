@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using RoguelikeCardGame.Core.Cards;
 
 namespace RoguelikeCardGame.Core.Data;
@@ -33,6 +34,8 @@ public sealed record CharacterSkillDefinition(
         all.AddRange(phaseEffects);
         return all;
     }
+
+    public bool RequiresBlock => Effects.Any(effect => effect.Action == "spendAllBlock");
 
     /// <summary>Backward-compatible interpretation of the old boolean field.</summary>
     public int EffectiveUsesPerTurn => UsesPerTurn > 0 ? UsesPerTurn : (OncePerTurn ? 1 : 0);

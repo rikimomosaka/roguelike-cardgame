@@ -370,6 +370,13 @@ export function toBuffs(actor: CombatActorDto): BuffDemo[] {
       desc: formatStatusDescription(statusId, amount, meta.desc),
     })
   }
+  const limit = actor.nextAttackBlockLimit ?? 0
+  if (limit > 0) {
+    buffs.push({
+      kind: 'buff', icon: statusIcon('defensive_stance'), num: limit, name: '月輪の受け流し',
+      desc: `このターン、次に自身が受けるアタックの直前に、不足分だけ自身に最大[N:${limit}]ブロック。かばう・護衛の肩代わりでは消費しない。`,
+    })
+  }
   return buffs
 }
 

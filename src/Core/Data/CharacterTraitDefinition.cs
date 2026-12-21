@@ -37,6 +37,8 @@ public enum CharacterTraitTrigger
     /// <summary>自身のカードが効果で捨てられた時。</summary>
     OnCardDiscarded,
     OnBrewedItemUsed,
+    OnFullBlock,
+    OnEnemyAttackHpLoss,
 }
 
 /// <summary>特性の追加の発動条件。1 つの特性が複数の条件でそれぞれ別の効果を出す時に使う。</summary>

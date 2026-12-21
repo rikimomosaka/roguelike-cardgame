@@ -594,6 +594,9 @@ function actionJp(a: string): string {
   switch (a) {
     // バトル系 (card / power / relic 共通)
     case 'attack':            return `アタック (${a})`
+    case 'temporaryBlock':    return `ターン終了までブロック (${a})`
+    case 'nextAttackBlock':   return `次の被アタック時にブロック補充 (${a})`
+    case 'spendAllBlock':     return `自身のブロックを全て消費 (${a})`
     case 'block':             return `ブロック (${a})`
     case 'buff':              return `バフ付与 (${a})`
     case 'debuff':            return `デバフ付与 (${a})`

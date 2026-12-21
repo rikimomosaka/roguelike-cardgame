@@ -1,0 +1,30 @@
+{
+  "id": "guardian_sylvie",
+  "mode": "native",
+  "motions": {
+    "idle": {
+      "file": "still.png",
+      "frameWidth": 46,
+      "frameHeight": 75,
+      "frames": 1,
+      "anchorX": 23,
+      "footRow": 74
+    },
+    "attack": {
+      "file": "still.png",
+      "frameWidth": 46,
+      "frameHeight": 75,
+      "frames": 1,
+      "anchorX": 23,
+      "footRow": 74
+    },
+    "hurt": {
+      "file": "still.png",
+      "frameWidth": 46,
+      "frameHeight": 75,
+      "frames": 1,
+      "anchorX": 23,
+      "footRow": 74
+    }
+  }
+}

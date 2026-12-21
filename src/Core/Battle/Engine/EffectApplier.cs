@@ -96,7 +96,14 @@ internal static class EffectApplier
         return resolved.Action switch
         {
             "attack" => ApplyAttack(state, caster, resolved, source, causeChain),
-            "block"  => ApplyBlock(state, caster, resolved, rng),
+            "block" or "temporaryBlock" => ApplyBlock(state, caster, resolved, rng),
+            "nextAttackBlock" => (ReplaceActor(state, caster.InstanceId,
+                caster with { NextAttackBlockLimit = resolved.Amount }), Array.Empty<BattleEvent>()),
+            "spendAllBlock" => (ReplaceActor(state, caster.InstanceId,
+                caster with { Block = BlockPool.Empty }),
+                new[] { new BattleEvent(BattleEventKind.BlockSpent, Order: 0,
+                    CasterInstanceId: caster.InstanceId, TargetInstanceId: caster.InstanceId,
+                    Amount: caster.EffectiveBlock(), Source: source) }),
             "buff"   => ApplyStatusChange(state, caster, resolved, rng, catalog, source),
             "debuff" => ApplyStatusChange(state, caster, resolved, rng, catalog, source),
             "heal"   => ApplyHeal(state, caster, resolved, rng),
@@ -1070,7 +1077,10 @@ internal static class EffectApplier
         {
             var current = FindActor(s, t.InstanceId);
             if (current is null) continue;
-            var updated = current with { Block = current.Block.Add(effect.Amount) };
+            var block = effect.Action == "temporaryBlock"
+                ? current.Block.AddTemporary(effect.Amount, current.GetStatus("dexterity"), current.Phase)
+                : current.Block.Add(effect.Amount);
+            var updated = current with { Block = block };
             s = ReplaceActor(s, t.InstanceId, updated);
             events.Add(new BattleEvent(
                 BattleEventKind.GainBlock, Order: order++,

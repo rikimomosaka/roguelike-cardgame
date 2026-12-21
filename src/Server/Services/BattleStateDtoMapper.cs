@@ -424,7 +424,8 @@ internal static class BattleStateDtoMapper
             AttackPower: actor.AttackPower,
             DefensePower: actor.DefensePower,
             BlockBase: actor.BlockWithoutPhase(),
-            BlockFixed: actor.Block.Fixed);
+            BlockFixed: actor.Block.Fixed,
+            NextAttackBlockLimit: actor.NextAttackBlockLimit);
 
     private static IReadOnlyList<string> BuildStatusOrder(CombatActor actor)
     {

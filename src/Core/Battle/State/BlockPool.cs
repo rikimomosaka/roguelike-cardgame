@@ -14,12 +14,21 @@ namespace RoguelikeCardGame.Core.Battle.State;
 /// </remarks>
 public readonly record struct BlockPool(int Sum, int AddCount, int Fixed = 0)
 {
+    /// <summary>Fixed のうち、先に支払い、持ち越せない分。</summary>
+    public int Expiring { get; init; }
+
+    public BlockPool AddTemporary(int amount, int dexterity, ActorPhase phase)
+    {
+        int gain = Math.Min(int.MaxValue - Fixed, ScaleForPhase(Math.Max(0, amount + dexterity), phase));
+        return this with { Fixed = Fixed + gain, Expiring = Expiring + gain };
+    }
+
     public static BlockPool Empty => new(0, 0);
 
     /// <summary>倍率も守勢も掛からない、確定したブロック（攻撃を受けた後の残り・持ち越し）。</summary>
     public static BlockPool Settled(int amount) => new(0, 0, Math.Max(0, amount));
 
-    public BlockPool Add(int amount) => new(Sum + amount, AddCount + 1, Fixed);
+    public BlockPool Add(int amount) => this with { Sum = Sum + amount, AddCount = AddCount + 1 };
 
     /// <summary>位相によるブロックの倍率（静 1.5 倍・動 0.5 倍、切り捨て）。</summary>
     public static int ScaleForPhase(int amount, ActorPhase phase) => phase switch
@@ -51,7 +60,7 @@ public readonly record struct BlockPool(int Sum, int AddCount, int Fixed = 0)
     {
         var current = Display(dexterity, phase);
         var remaining = Math.Max(0, current - incomingAttack);
-        return Settled(remaining);
+        return Settled(remaining) with { Expiring = Math.Max(0, Expiring - incomingAttack) };
     }
 
     /// <summary>10.2.A の暫定 API。Task 11 で internal 化。</summary>

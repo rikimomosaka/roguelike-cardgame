@@ -252,11 +252,25 @@
       "top": 48,
       "bottom": 123
     },
+    "heroes/guardian_baldo": {
+      "centerY": 0.68,
+      "footprint": 51,
+      "left": 38,
+      "top": 50,
+      "bottom": 123
+    },
     "heroes/guardian_mireille": {
       "centerY": 0.672,
       "footprint": 52,
       "left": 38,
       "top": 48,
+      "bottom": 123
+    },
+    "heroes/guardian_sylvie": {
+      "centerY": 0.676,
+      "footprint": 46,
+      "left": 41,
+      "top": 49,
       "bottom": 123
     },
     "heroes/striker_cain": {
@@ -608,6 +622,28 @@
         "loop": false
       }
     },
+    "guardian_baldo": {
+      "idle": {
+        "frames": 1,
+        "durationMs": 1200,
+        "loop": true
+      },
+      "attack": {
+        "frames": 1,
+        "durationMs": 600,
+        "loop": false
+      },
+      "hurt": {
+        "frames": 1,
+        "durationMs": 400,
+        "loop": false
+      },
+      "stand": {
+        "frames": 1,
+        "durationMs": 0,
+        "loop": false
+      }
+    },
     "guardian_mireille": {
       "idle": {
         "frames": 8,
@@ -652,6 +688,28 @@
       "down": {
         "frames": 6,
         "durationMs": 720,
+        "loop": false
+      },
+      "stand": {
+        "frames": 1,
+        "durationMs": 0,
+        "loop": false
+      }
+    },
+    "guardian_sylvie": {
+      "idle": {
+        "frames": 1,
+        "durationMs": 1200,
+        "loop": true
+      },
+      "attack": {
+        "frames": 1,
+        "durationMs": 600,
+        "loop": false
+      },
+      "hurt": {
+        "frames": 1,
+        "durationMs": 400,
         "loop": false
       },
       "stand": {

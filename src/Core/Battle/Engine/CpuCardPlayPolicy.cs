@@ -114,7 +114,7 @@ public static class CpuCardPlayPolicy
 
     /// <summary>
     /// 今使える戦技・奥義（定義の順）。エンジンが使用を受け付ける条件と同じ: 封印・休眠でない、エナジーとゲージが足りる、
-    /// ターンの回数が残っている、手札が要る技は手札がある、位相が要る技は位相がある。
+    /// ターンの回数が残っている、手札・位相・ブロックが要る技はその条件を満たす。
     /// </summary>
     /// <param name="projected">その参加者を root へ投影した state。</param>
     internal static IEnumerable<CharacterSkillDefinition> UsableSkills(
@@ -138,6 +138,7 @@ public static class CpuCardPlayPolicy
             && projected.Energy >= skill.Cost.Energy
             && projected.ComboGauge >= skill.Cost.ComboGauge
             && (!skill.RequiresCardsInHand || !projected.Hand.IsEmpty)
+            && (!skill.RequiresBlock || actor.EffectiveBlock() > 0)
             && (!skill.RequiresPhase || actor.Phase != ActorPhase.None)
             && (skill.EffectiveUsesPerTurn <= 0
                 || projected.CharacterSkillUsesThisTurn.GetValueOrDefault(skill.Id)

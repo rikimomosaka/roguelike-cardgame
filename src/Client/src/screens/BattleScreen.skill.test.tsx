@@ -321,6 +321,28 @@ describe('BattleScreen character skill integration', () => {
     }
   })
 
+  it.each([0, 1])('捨て身の構えは本人のブロックが1以上の時だけ使える（%i）', async blockDisplay => {
+    characterCatalogMock = {
+      guardian_baldo: {
+        id: 'guardian_baldo', name: '不屈闘体バルド', characterClass: 'Guardian',
+        maxHp: 80, startingGold: 99, potionSlotCount: 3, heightTier: 5, deck: [],
+        skills: [{
+          id: 'tactical', name: '捨て身の構え', requiresBlock: true, requiresCardsInHand: false,
+          energyCost: 0, comboGaugeCost: 2, oncePerTurn: true, description: '自身のブロックを全て失う。',
+        }],
+      },
+    }
+    const initial = battleState({
+      allies: [{ ...actor('hero-1', 'hero', 'Ally'), blockDisplay }],
+      participants: [participant({ characterId: 'guardian_baldo', comboGauge: 2 })],
+    })
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify(initial)))
+    renderBattle()
+    const skill = await screen.findByRole('button', { name: /戦技：捨て身の構え/ })
+    if (blockDisplay) expect(skill).toBeEnabled()
+    else expect(skill).toBeDisabled()
+  })
+
   it('アルルは満杯なら戦技を使えず、調合の取消と確定後の空きが操作に反映される', async () => {
     const items = [1, 2, 3].map(id => ({
       id, definitionId: 'arle_spark', position: { x: id - 1, y: 0 }, shape: '#/#',

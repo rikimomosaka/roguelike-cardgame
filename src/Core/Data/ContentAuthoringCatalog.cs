@@ -61,6 +61,11 @@ public static class ContentAuthoringCatalog
             ["characterTraitTriggers:OnMotionEntered"] = "動になった時",
             ["characterTraitTriggers:OnFinisherUsed"] = "終撃使用時",
             ["characterTraitTriggers:OnCardExiled"] = "カードが除外された時",
+            ["characterTraitTriggers:OnFullBlock"] = "自身のブロックで敵のアタックを完全防御した時",
+            ["characterTraitTriggers:OnEnemyAttackHpLoss"] = "敵のアタックで自身のHPが減った時",
+            ["actions:temporaryBlock"] = "ターン終了までブロック",
+            ["actions:nextAttackBlock"] = "次の被アタック時にブロック補充",
+            ["actions:spendAllBlock"] = "自身のブロックを全て消費",
             ["characterTraitTriggers:OnBrewedItemUsed"] = "自分が調合を持つ消耗品を使用した時",
             ["characterTraitTriggers:OnCurseExiled"] = "カースが除外された時",
             ["traitPassiveActions:modifyCardCost"] = "手札のカードのコスト増減（負の数で軽減）",
@@ -197,6 +202,7 @@ public static class ContentAuthoringCatalog
     public static IReadOnlyList<string> EffectActions { get; } = Array.AsReadOnly(new[]
     {
         "attack", "block", "buff", "debuff", "heal", "draw", "discard",
+        "temporaryBlock", "nextAttackBlock", "spendAllBlock",
         "expandBattleBackpackUp", "brewReagent", "fillReagents", "gainEnergy", "gainComboGauge", "gainMaxEnergy", "exhaustCard", "upgrade", "summon",
         "selfDamage", "addCard", "recoverFromDiscard", "recoverFromExhaust", "modifyCardCost", "setPhase", "invertPhase", "augmentCards", "saveComboAttacks", "resetCombo",
         "expandBackpackRight", "expandBackpackUp", "gainMaxHp", "gainGold", "healHp", "energyPerTurnBonus",

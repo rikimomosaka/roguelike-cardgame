@@ -30,4 +30,5 @@ public sealed record CombatActorDto(
     /// <summary>位相の倍率を入れないブロック量（BlockDisplay は倍率を入れた、実際に防ぐ量）。</summary>
     int BlockBase = 0,
     /// <summary>確定したブロック（攻撃を受けた後の残り・持ち越し。守勢も位相の倍率も掛からない）。</summary>
-    int BlockFixed = 0);
+    int BlockFixed = 0,
+    int NextAttackBlockLimit = 0);

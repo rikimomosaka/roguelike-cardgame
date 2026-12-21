@@ -6,6 +6,7 @@ export type AttackAnimationTarget = {
   damage: number
   blockConsumed: number
   coverPayment?: boolean
+  supplementalBlock?: number
 }
 
 export type AttackAnimationHit = {
@@ -79,7 +80,9 @@ export function displayAnimatedBlock(state: AnimatedBlockState): number {
 export function gainAnimatedBlock(
   state: AnimatedBlockState,
   rawAmount: number,
+  settled = false,
 ): AnimatedBlockState {
+  if (settled) return { ...state, fixed: (state.fixed ?? 0) + rawAmount }
   return {
     ...state,
     rawSum: state.rawSum + rawAmount,
@@ -139,6 +142,7 @@ export function readAttackAnimationHit(
   const targets: AttackAnimationTarget[] = []
   const classTraits: AttackAnimationHit['classTraits'] = []
   const stateChanges: AttackAnimationStateChange[] = []
+  let supplementalBlock = 0
   let pendingFireAmount = 0
   let pendingFireTargetId: string | undefined
   let consumedLegacyPair = false
@@ -201,8 +205,10 @@ export function readAttackAnimationHit(
           targetId,
           damage,
           blockConsumed: event.blockedAmount ?? legacyEstimate,
+          ...(supplementalBlock > 0 ? { supplementalBlock } : {}),
         })
       }
+      supplementalBlock = 0
       pendingFireAmount = 0
       pendingFireTargetId = undefined
       consumedLegacyPair = hitIndex === null
@@ -224,6 +230,12 @@ export function readAttackAnimationHit(
       continue
     }
 
+    // 月輪の不足分はこの対象の着弾前に加える。通常の獲得は着弾後に反映する。
+    if (event.kind === 'GainBlock' && event.note === 'nextAttackBlock') {
+      supplementalBlock = event.amount ?? 0
+      index++
+      continue
+    }
     if (event.kind === 'GainBlock') {
       const targetId = event.targetInstanceId ?? undefined
       if (targetId) {

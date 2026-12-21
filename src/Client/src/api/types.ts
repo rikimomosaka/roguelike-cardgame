@@ -362,7 +362,7 @@ export type BattleOutcomeKind = 'Pending' | 'Victory' | 'Defeat'
 export type ActorSide = 'Ally' | 'Enemy'
 export type BattleEventKind =
   | 'BattleStart' | 'TurnStart' | 'PlayCard'
-  | 'AttackFire' | 'DealDamage' | 'GainBlock'
+  | 'AttackFire' | 'DealDamage' | 'GainBlock' | 'BlockSpent'
   | 'ActorDeath' | 'EndTurn' | 'BattleEnd'
   | 'ApplyStatus' | 'RemoveStatus' | 'PoisonTick'
   | 'Heal' | 'Draw' | 'Discard' | 'Upgrade' | 'Exhaust'
@@ -431,6 +431,7 @@ export type CombatActorDto = {
   blockBase?: number
   /** 確定したブロック（攻撃を受けた後の残り・持ち越し。守勢も位相の倍率も掛からない）。旧サーバーでは省略。 */
   blockFixed?: number
+  nextAttackBlockLimit?: number
   attackSingleDisplay: number
   attackRandomDisplay: number
   attackAllDisplay: number
@@ -988,6 +989,7 @@ export type CharacterSkillCatalogEntryDto = {
   requiresCardsInHand: boolean
   /** 使用者が位相（静・動）を持つ時だけ使える。旧サーバーでは省略。 */
   requiresPhase?: boolean
+  requiresBlock?: boolean
 }
 
 /** ルームの席。名前はアカウント ID。 */

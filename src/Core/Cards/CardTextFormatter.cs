@@ -483,6 +483,9 @@ public static class CardTextFormatter
     {
         "attack" => DescribeAttack(e, context),
         "block" => DescribeBlock(e, context),
+        "temporaryBlock" => $"{DescribeBlock(e, context)}。この分はターン終了時に失う",
+        "nextAttackBlock" => $"このターン、次に自身が受けるアタックの直前に、不足分だけ自身に最大{AmountToken(e, context)}ブロック",
+        "spendAllBlock" => "自身のブロックを全て失う（1以上必要）",
         "draw" => DescribeDraw(e, context),
         "drawCards" => DescribeDraw(e, context),
         "discard" => DescribeDiscard(e, context),

@@ -154,7 +154,8 @@ public sealed class CatalogController : ControllerBase
         string Description,
         bool RequiresCardsInHand,
         int UsesPerTurn = 0,
-        bool RequiresPhase = false);
+        bool RequiresPhase = false,
+        bool RequiresBlock = false);
 
     [HttpGet("cards")]
     public IActionResult GetCards()
@@ -310,7 +311,8 @@ public sealed class CatalogController : ControllerBase
                     CharacterAbilityTextFormatter.FormatSkill(skill),
                     skill.RequiresCardsInHand,
                     skill.EffectiveUsesPerTurn,
-                    skill.RequiresPhase)).ToArray(),
+                    skill.RequiresPhase,
+                    skill.RequiresBlock)).ToArray(),
                 def.EffectiveOwnedRelicIds.ToArray(),
                 def.EffectivePotions.ToArray(),
                 def.Attack,
@@ -339,7 +341,8 @@ public sealed class CatalogController : ControllerBase
                     CharacterAbilityTextFormatter.FormatSkill(skill),
                     skill.RequiresCardsInHand,
                     skill.EffectiveUsesPerTurn,
-                    skill.RequiresPhase)).ToList(),
+                    skill.RequiresPhase,
+                    skill.RequiresBlock)).ToList(),
                 def.CharacterClass.ToString(),
                 playable ? def.Deck.ToArray() : Array.Empty<string>(),
                 def.Description,

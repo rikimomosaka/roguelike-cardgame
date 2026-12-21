@@ -50,6 +50,7 @@ internal static class EmbeddedDataCatalogValidator
         "draw",
         "drawCards",
         "discard",
+        "temporaryBlock", "nextAttackBlock", "spendAllBlock",
         "expandBattleBackpackUp", "brewReagent", "fillReagents",
         "gainEnergy",
         "gainComboGauge",
@@ -252,6 +253,9 @@ internal static class EmbeddedDataCatalogValidator
                 RequireParticipantResourceTarget(location, effect);
                 break;
 
+            case "temporaryBlock":
+            case "nextAttackBlock":
+            case "spendAllBlock":
             case "expandBattleBackpackUp":
             case "brewReagent":
             case "fillReagents":

@@ -35,7 +35,10 @@
 | `S2` | シオン | `striker_shion` |
 | `S3` | カイン（2026-12-06〜） | `striker_cain` |
 | `G1` | ミレイユ | `guardian_mireille` |
+| `G2` | シルヴィ | `guardian_sylvie` |
+| `G3` | バルド | `guardian_baldo` |
 | `T1` | ユノ | `tactician_yuno` |
+| `T2` | アルル | `tactician_arle` |
 | `E1` | リラ | `enhancer_lyra` |
 | `S0` | 歌言つかさ（案内役。共有・専用ともに 0 種） | `tutorial_tsukasa` |
 

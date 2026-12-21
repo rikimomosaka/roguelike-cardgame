@@ -9,15 +9,17 @@ namespace RoguelikeCardGame.Core.Tests.Data;
 public class EmbeddedDataLoaderTests
 {
     [Fact]
-    public void Embedded_cards_and_four_characters_have_approved_acquisition_metadata()
+    public void Embedded_cards_and_characters_have_approved_acquisition_metadata()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
-        // 表示するキャラは試遊のアルルを含む 7 人。ほかにチュートリアル専用の歌言つかさ（非表示）がいる。
-        Assert.Equal(7, catalog.Characters.Values.Count(character => !character.Hidden));
+        // 表示するキャラは試遊のシルヴィ、バルド、アルルを含む 9 人。ほかにチュートリアル専用の歌言つかさ（非表示）がいる。
+        Assert.Equal(9, catalog.Characters.Values.Count(character => !character.Hidden));
         Assert.True(catalog.Characters["tutorial_tsukasa"].Hidden);
         Assert.Equal(CharacterClass.Striker, catalog.Characters["default"].CharacterClass);
         Assert.Equal(CharacterClass.Striker, catalog.Characters["striker_shion"].CharacterClass);
         Assert.Equal(CharacterClass.Guardian, catalog.Characters["guardian_mireille"].CharacterClass);
+        Assert.Equal(CharacterClass.Guardian, catalog.Characters["guardian_sylvie"].CharacterClass);
+        Assert.Equal(CharacterClass.Guardian, catalog.Characters["guardian_baldo"].CharacterClass);
         Assert.Equal(CharacterClass.Tactician, catalog.Characters["tactician_yuno"].CharacterClass);
         Assert.Equal(CharacterClass.Enhancer, catalog.Characters["enhancer_lyra"].CharacterClass);
         // ストライカー 72、他 3 クラス各 12、ユニバーサル 30。

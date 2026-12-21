@@ -39,6 +39,8 @@ public static class CharacterAbilityTextFormatter
         CharacterTraitTrigger.OnBattleStart => "戦闘開始時、",
         CharacterTraitTrigger.OnTurnEnd => "自身のターン終了時、",
         CharacterTraitTrigger.OnPlayCard => "カードを使用した時、",
+        CharacterTraitTrigger.OnFullBlock => "自身のブロックで敵のアタックを完全防御するたび、",
+        CharacterTraitTrigger.OnEnemyAttackHpLoss => "敵のアタックで自身のHPが減るたび、",
         CharacterTraitTrigger.OnDamageReceived => "ダメージを受けた時、",
         CharacterTraitTrigger.OnEnemyDeath => "敵が倒れた時、",
         CharacterTraitTrigger.OnCardDiscarded => "カードが効果で捨てられた時、",

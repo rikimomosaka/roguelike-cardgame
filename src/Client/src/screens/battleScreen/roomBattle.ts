@@ -96,6 +96,7 @@ function actorChanged(before: BattleStateDto, after: BattleStateDto, actorId: st
   if (!a || !b) return !!a !== !!b
   return a.currentHp !== b.currentHp
     || a.blockDisplay !== b.blockDisplay
+    || a.nextAttackBlockLimit !== b.nextAttackBlockLimit
     || JSON.stringify(a.statuses ?? {}) !== JSON.stringify(b.statuses ?? {})
 }
 

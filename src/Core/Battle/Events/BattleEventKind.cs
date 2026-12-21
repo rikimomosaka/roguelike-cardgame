@@ -97,4 +97,5 @@ public enum BattleEventKind
     /// TargetInstanceId = 除外されたカードの個体、Note = "curse" はカースを除外した時）。
     /// </summary>
     SacrificePaid = 45,
+    BlockSpent = 46,
 }

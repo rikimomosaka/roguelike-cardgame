@@ -4233,6 +4233,12 @@ function BattleScreenInner({
             void playSe(withPlayback(selectSe(cue, `${ev.order}:${cue}:${hit.hitIndex ?? 0}`)))
           }
           for (const target of hit.targets) {
+            if (target.supplementalBlock) {
+              blockStateByActor[target.targetId] = gainAnimatedBlock(
+                currentBlockState(target.targetId), target.supplementalBlock, true,
+              )
+              pushCombatFeedback(target.targetId, 'block', blockGainFeedbackText(target.supplementalBlock))
+            }
             if (target.blockConsumed > 0) {
               pushCombatFeedback(
                 target.targetId,
@@ -4852,6 +4858,16 @@ function BattleScreenInner({
             clearTransientPresentation()
             return
           }
+          i++
+          continue
+        }
+
+        if (ev.kind === 'BlockSpent' && ev.targetInstanceId) {
+          blockStateByActor[ev.targetInstanceId] = consumeAnimatedBlock(
+            currentBlockState(ev.targetInstanceId), ev.amount ?? 0,
+          )
+          commitBlockOverlay(ev.targetInstanceId)
+          setBlockOverlay({ ...blk })
           i++
           continue
         }
@@ -6914,8 +6930,11 @@ function BattleScreenInner({
   // 位相が必要な戦技・奥義（転相拳士シオンの転身）は、使用者が位相なしの間は使えない。
   const skillOwnerActorId = displayedParticipant?.actorInstanceId
     ?? displayedState.allies.find(actor => actor.definitionId === 'hero')?.instanceId
-  const skillOwnerPhase = displayedState.allies
-    .find(actor => actor.instanceId === skillOwnerActorId)?.phase ?? 'none'
+  const skillOwner = displayedState.allies.find(actor => actor.instanceId === skillOwnerActorId)
+  const skillOwnerPhase = skillOwner?.phase ?? 'none'
+  const lacksBlock = (skillOwner?.blockDisplay ?? 0) < 1
+  const tacticalNeedsBlock = tacticalSkill?.requiresBlock === true && lacksBlock
+  const ultimateNeedsBlock = ultimateSkill?.requiresBlock === true && lacksBlock
   const tacticalNeedsPhase = tacticalSkill?.requiresPhase === true && skillOwnerPhase === 'none'
   const ultimateNeedsPhase = ultimateSkill?.requiresPhase === true && skillOwnerPhase === 'none'
   const rawComboSkillAvailability = getComboSkillAvailability({
@@ -6943,8 +6962,8 @@ function BattleScreenInner({
   const skillsLockedByReady = !viewingReplay && primaryIsReady
   const comboSkillAvailability = {
     ...rawComboSkillAvailability,
-    tacticalDisabled: rawComboSkillAvailability.tacticalDisabled || tacticalNeedsPhase || skillsLockedByReady,
-    ultimateDisabled: rawComboSkillAvailability.ultimateDisabled || ultimateNeedsPhase || skillsLockedByReady,
+    tacticalDisabled: rawComboSkillAvailability.tacticalDisabled || tacticalNeedsPhase || tacticalNeedsBlock || skillsLockedByReady,
+    ultimateDisabled: rawComboSkillAvailability.ultimateDisabled || ultimateNeedsPhase || ultimateNeedsBlock || skillsLockedByReady,
   }
   const sharedSkillDisabledReason = viewingReplay
     ? 'リプレイ表示中'
@@ -6983,6 +7002,7 @@ function BattleScreenInner({
     if (displayedState.energy < (skill?.energyCost ?? 0)) {
       return `エナジー不足 ${displayedState.energy}/${skill?.energyCost ?? 0}`
     }
+    if (kind === 'tactical' ? tacticalNeedsBlock : ultimateNeedsBlock) return 'ブロックが1以上必要です'
     if (kind === 'tactical' ? tacticalNeedsPhase : ultimateNeedsPhase) return '位相がないため使用できません'
     return '現在使用できません'
   }

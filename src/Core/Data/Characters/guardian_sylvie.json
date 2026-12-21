@@ -1,0 +1,77 @@
+{
+  "id": "guardian_sylvie",
+  "cardCodeNumber": 2,
+  "name": "軽業傭兵シルヴィ",
+  "characterClass": "Guardian",
+  "releaseWave": 2,
+  "description": "三日月の小盾を操る軽業傭兵。敵の一撃を受け流すたびに守りを立て直し、連撃をしのぐ。",
+  "maxHp": 80,
+  "startingGold": 99,
+  "potionSlotCount": 3,
+  "heightTier": 5,
+  "energyPerTurn": 3,
+  "drawPerTurn": 5,
+  "attack": 5,
+  "defense": 4,
+  "trait": {
+    "id": "return_stance",
+    "name": "返しの構え",
+    "trigger": "OnFullBlock",
+    "effects": [
+      {
+        "action": "temporaryBlock",
+        "scope": "self",
+        "amount": 0,
+        "amountSource": "selfDefense"
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "tactical",
+      "name": "半歩の間合い",
+      "comboGaugeCost": 1,
+      "oncePerTurn": true,
+      "usesPerTurn": 1,
+      "effects": [
+        {
+          "action": "block",
+          "scope": "self",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "ultimate",
+      "name": "月輪の受け流し",
+      "comboGaugeCost": 6,
+      "oncePerTurn": true,
+      "usesPerTurn": 1,
+      "effects": [
+        {
+          "action": "attack",
+          "scope": "single",
+          "side": "enemy",
+          "amount": 10
+        },
+        {
+          "action": "nextAttackBlock",
+          "scope": "self",
+          "amount": 14
+        }
+      ]
+    }
+  ],
+  "deck": [
+    "universal_common_heavy_strike",
+    "universal_common_heavy_strike",
+    "universal_basic_attack",
+    "universal_basic_attack",
+    "universal_basic_attack",
+    "universal_common_immediate_response",
+    "universal_common_immediate_response",
+    "universal_basic_defense",
+    "universal_basic_defense",
+    "universal_basic_defense"
+  ]
+}

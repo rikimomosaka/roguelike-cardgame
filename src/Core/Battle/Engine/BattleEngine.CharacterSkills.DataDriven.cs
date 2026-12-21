@@ -126,6 +126,8 @@ public static partial class BattleEngine
         if (SleepRules.CharacterSkillsRestricted(hero))
             throw new InvalidOperationException(
                 $"Character skill '{skill.Id}' is sealed or the caster is asleep");
+        if (skill.RequiresBlock && hero.EffectiveBlock() < 1)
+            throw new InvalidOperationException("ブロックが1以上必要です。");
         if (skill.RequiresPhase && hero.Phase == ActorPhase.None)
             throw new InvalidOperationException(
                 $"Character skill '{skill.Id}' requires a phase (calm or motion)");

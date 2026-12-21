@@ -447,6 +447,9 @@ const CARD_EFFECT_CONDITIONS: (keyof CardEffect)[] = [
 
 export const EFFECT_ACTION_FIELDS: Record<string, (keyof CardEffect)[]> = {
   attack: ['scope', 'side', 'amount', 'amountSource', ...CARD_EFFECT_CONDITIONS],
+  temporaryBlock: ['amount', 'amountSource', ...CARD_EFFECT_CONDITIONS],
+  nextAttackBlock: ['amount', ...CARD_EFFECT_CONDITIONS],
+  spendAllBlock: [...CARD_EFFECT_CONDITIONS],
   block: ['scope', 'side', 'amount', 'amountSource', ...CARD_EFFECT_CONDITIONS],
   buff: ['scope', 'side', 'statusChanges', ...CARD_EFFECT_CONDITIONS],
   debuff: ['scope', 'side', 'statusChanges', ...CARD_EFFECT_CONDITIONS],

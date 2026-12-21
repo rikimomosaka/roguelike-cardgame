@@ -45,6 +45,9 @@ public sealed record CombatActor(
     /// <summary>自身のアタックで敵のHPを減らしたか。選択待ちを挟んでもターン終了まで維持する。</summary>
     public bool DealtAttackDamageThisTurn { get; init; }
 
+    /// <summary>このターンの次の正の被アタックに限り、ブロックの不足を補う上限。バフではない。</summary>
+    public int NextAttackBlockLimit { get; init; }
+
     /// <summary>
     /// Last positive applier for each status. This init-only optional property keeps
     /// old constructors and saves compatible; absent legacy data is an empty map.

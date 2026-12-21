@@ -37,6 +37,19 @@ function step(
 }
 
 describe('readAttackAnimationHit', () => {
+  it('月輪の不足分は全体攻撃の本人分だけに加え、守勢・位相を重ねない', () => {
+    const gain = step('GainBlock', 'sylvie', 7, 0)
+    gain.event.note = 'nextAttackBlock'
+    const hit = readAttackAnimationHit([
+      step('AttackFire', 'sylvie', 8, 0), gain, step('DealDamage', 'sylvie', 0, 0, 8),
+      step('AttackFire', 'ally', 8, 0), step('DealDamage', 'ally', 8, 0, 0),
+    ], 0)
+    expect(hit?.targets.map(t => t.supplementalBlock)).toEqual([7, undefined])
+    expect(hit?.stateChanges).toEqual([])
+    const prior = { rawSum: 0, addCount: 1, dexterity: 2, phase: 'motion' as const }
+    expect(displayAnimatedBlock(gainAnimatedBlock(prior, 7, true))).toBe(8)
+  })
+
   it('stops at the next enemy card announcement so its effects are not absorbed', () => {
     const steps = [
       step('AttackFire', 'hero', 6, 0),

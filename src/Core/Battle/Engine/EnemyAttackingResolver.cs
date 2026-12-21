@@ -166,7 +166,7 @@ internal static class EnemyAttackingResolver
                 && actionEffects.Any(effect => effect.Action == "attack"))
             {
                 state = ResolveEnemyPursuit(
-                    state, currentEnemyState, rng, events,
+                    state, currentEnemyState, rng, catalog, events,
                     ref order, ref hitIndex);
                 if (ResolutionShouldStop(state)) break;
                 currentEnemyState = state.Enemies.FirstOrDefault(
@@ -281,7 +281,7 @@ internal static class EnemyAttackingResolver
                         state, effectiveScope, singleTargetId, rng);
                     bool hitResolved = false;
                     var damagedParticipantActorIds = new List<string>();
-                    var defensiveStanceRewardedActors =
+                    var fullBlockers =
                         new HashSet<string>(System.StringComparer.Ordinal);
 
                     foreach (var allyId in targetIds)
@@ -310,7 +310,7 @@ internal static class EnemyAttackingResolver
                         state = GuardianCombatRules.AwardDefensiveStance(
                             state,
                             resolution.FullyBlockingActorInstanceId,
-                            defensiveStanceRewardedActors,
+                            fullBlockers,
                             hitIndex,
                             events,
                             ref order);
@@ -318,18 +318,19 @@ internal static class EnemyAttackingResolver
                             state, currentEnemyState.InstanceId, allyId, evs,
                             events, ref order);
                         hitResolved = true;
-                        if (ResolutionShouldStop(state)) break;
-
                         // 同じ All ヒットの全対象イベントを連続させるため、
                         // OnDamageReceived は対象ループ後に発火する。
                         bool dealt = evs.Any(e =>
                             e.Kind == BattleEventKind.DealDamage && e.ActualHpLoss > 0);
                         if (dealt && updated.IsAlive)
                             damagedParticipantActorIds.Add(updated.InstanceId);
+                        if (ResolutionShouldStop(state)) break;
                     }
 
                     if (hitResolved)
                     {
+                        state = FireHitTraits(state, fullBlockers, damagedParticipantActorIds,
+                            catalog, rng, events, ref order);
                         hitIndex++;
 
                         // Fire after every target in this logical hit has landed.
@@ -442,10 +443,49 @@ internal static class EnemyAttackingResolver
         return (state, events);
     }
 
+    // 堅陣と同じ完全防御者を使う。全体攻撃の残りの対象には補充分を使わせない。
+    private static BattleState FireHitTraits(
+        BattleState state, HashSet<string> fullBlockers, List<string> damaged,
+        DataCatalog catalog, IRng rng, List<BattleEvent> events, ref int order)
+    {
+        int nextOrder = order;
+        void Fire(string actorId, CharacterTraitTrigger trigger)
+        {
+            string? participantId = null;
+            if (state.Participants.IsDefaultOrEmpty)
+            {
+                if (ProvisionalSoloHeroOwnerResolver.Resolve(state)?.Hero.InstanceId != actorId) return;
+            }
+            else
+            {
+                if (!BattleParticipantAccess.TryGetByActor(state, actorId, out var owner)) return;
+                if (!catalog.TryGetCharacter(owner.CharacterId, out var character)
+                    || character.Trait?.HasTrigger(trigger) != true) return;
+                participantId = owner.ParticipantId;
+            }
+
+            var projected = participantId is null ? state
+                : BattleParticipantAccess.ProjectToRoot(state, participantId);
+            var result = CharacterTraitRuntime.TryTrigger(
+                projected, actorId, trigger, catalog, rng, orderStart: nextOrder);
+            if (result.Events.Count == 0) return;
+            state = participantId is null ? result.State
+                : BattleParticipantAccess.CommitRootToParticipant(result.State, participantId);
+            events.AddRange(result.Events);
+            nextOrder += result.Events.Count;
+        }
+
+        foreach (var id in fullBlockers) Fire(id, CharacterTraitTrigger.OnFullBlock);
+        foreach (var id in damaged) Fire(id, CharacterTraitTrigger.OnEnemyAttackHpLoss);
+        order = nextOrder;
+        return state;
+    }
+
     private static BattleState ResolveEnemyPursuit(
         BattleState state,
         CombatActor attacker,
         IRng rng,
+        DataCatalog catalog,
         List<BattleEvent> events,
         ref int order,
         ref int hitIndex)
@@ -474,8 +514,9 @@ internal static class EnemyAttackingResolver
 
         var targetIds = ResolveAttackTargetIds(
             state, effectiveScope, singleTargetId: null, rng);
-        var defensiveStanceRewardedActors =
+        var fullBlockers =
             new HashSet<string>(System.StringComparer.Ordinal);
+        var damaged = new List<string>();
         foreach (string targetId in targetIds)
         {
             if (ResolutionShouldStop(state)) break;
@@ -493,10 +534,13 @@ internal static class EnemyAttackingResolver
             var hitEvents = resolution.Events;
             events.AddRange(hitEvents);
             order += hitEvents.Count;
+            if (resolution.UpdatedTarget.IsAlive && hitEvents.Any(e =>
+                e.Kind == BattleEventKind.DealDamage && e.ActualHpLoss > 0))
+                damaged.Add(targetId);
             state = GuardianCombatRules.AwardDefensiveStance(
                 state,
                 resolution.FullyBlockingActorInstanceId,
-                defensiveStanceRewardedActors,
+                fullBlockers,
                 hitIndex,
                 events,
                 ref order);
@@ -505,6 +549,7 @@ internal static class EnemyAttackingResolver
                 events, ref order);
             if (ResolutionShouldStop(state)) break;
         }
+        state = FireHitTraits(state, fullBlockers, damaged, catalog, rng, events, ref order);
         hitIndex++;
 
         if (amount == 1)

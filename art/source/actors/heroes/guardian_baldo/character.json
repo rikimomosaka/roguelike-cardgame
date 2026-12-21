@@ -1,0 +1,30 @@
+{
+  "id": "guardian_baldo",
+  "mode": "native",
+  "motions": {
+    "idle": {
+      "file": "still.png",
+      "frameWidth": 51,
+      "frameHeight": 74,
+      "frames": 1,
+      "anchorX": 25.5,
+      "footRow": 73
+    },
+    "attack": {
+      "file": "still.png",
+      "frameWidth": 51,
+      "frameHeight": 74,
+      "frames": 1,
+      "anchorX": 25.5,
+      "footRow": 73
+    },
+    "hurt": {
+      "file": "still.png",
+      "frameWidth": 51,
+      "frameHeight": 74,
+      "frames": 1,
+      "anchorX": 25.5,
+      "footRow": 73
+    }
+  }
+}

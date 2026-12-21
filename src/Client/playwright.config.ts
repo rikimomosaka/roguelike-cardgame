@@ -61,7 +61,7 @@ export default defineConfig({
         Playtest__Deck__2: 'summon.jaw_worm.r2.c1.hf.own_strength_1',
         Playtest__Deck__3: 'summon.cave_bat_a.r1.c1.hf',
         Playtest__Deck__4: 'summon.slime_king.r4.c2.hf.own_strength_3+own_draw_1',
-        // 既定で選べるのはストライカーと試遊用のアルル。E2E は全クラスの戦闘を確かめるので全部開ける。
+        // 既定で選べるのはストライカーと試遊用のシルヴィ・バルド・アルル。E2E は全クラスの戦闘を確かめるので全部開ける。
         Characters__PlayableClasses__0: 'Striker',
         Characters__PlayableClasses__1: 'Guardian',
         Characters__PlayableClasses__2: 'Tactician',

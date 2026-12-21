@@ -39,6 +39,20 @@ internal static class GuardianCombatRules
         context ??= HitContext.Attack(CombatSource.Unattributed, hitIndex);
         int totalAttack = DealDamageHelper.CalculateTotalAttack(attacker, baseAmount);
 
+        // 肩代わりには使わず、本人への最初の正のヒットで不足がなくても消費。
+        // 守勢・位相を反映した後の差だけを確定値として加える。
+        int supplement = 0;
+        if (totalAttack > 0 && originalTarget.NextAttackBlockLimit > 0)
+        {
+            supplement = System.Math.Clamp(totalAttack - originalTarget.EffectiveBlock(),
+                0, originalTarget.NextAttackBlockLimit);
+            originalTarget = originalTarget with
+            {
+                NextAttackBlockLimit = 0,
+                Block = originalTarget.Block with { Fixed = originalTarget.Block.Fixed + supplement },
+            };
+        }
+
         // The original target always pays first.
         var targetBlock = DealDamageHelper.ApplyBlock(originalTarget, totalAttack);
         var s = state with
@@ -123,13 +137,18 @@ internal static class GuardianCombatRules
         // Keep the AttackFire first, then attribute each Cover payment to its
         // actual provider before the target's DealDamage boundary. This lets
         // live and replay presentation reduce the correct Block pools.
-        if (coverBlockEvents.Count > 0)
+        if (coverBlockEvents.Count > 0 || supplement > 0)
         {
-            var attributed = new List<BattleEvent>(events.Count + coverBlockEvents.Count);
+            var attributed = new List<BattleEvent>(events.Count + coverBlockEvents.Count + 1);
             foreach (var battleEvent in events)
             {
                 if (battleEvent.Kind == BattleEventKind.DealDamage)
                 {
+                    if (supplement > 0)
+                        attributed.Add(new BattleEvent(BattleEventKind.GainBlock, Order: orderBase + attributed.Count,
+                            CasterInstanceId: targetInstanceId, TargetInstanceId: targetInstanceId,
+                            Amount: supplement, Note: "nextAttackBlock", HitIndex: hitIndex,
+                            Source: BattleEngine.CharacterSkillSource(originalTarget, BattleEngine.UltimateSkillId)));
                     foreach (var coverEvent in coverBlockEvents)
                         attributed.Add(coverEvent with
                         {
@@ -162,7 +181,7 @@ internal static class GuardianCombatRules
     }
 
     /// <summary>
-    /// Grants DefensiveStance once for one actor in one logical hit.  Callers
+    /// Records every full blocker (even without DefensiveStance) and grants the stance gauge. Callers
     /// own the per-hit set so an All attack cannot reward the same Cover actor
     /// once per target.
     /// </summary>
