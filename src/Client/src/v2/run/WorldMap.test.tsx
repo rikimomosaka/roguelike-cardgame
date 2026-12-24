@@ -116,7 +116,7 @@ describe('層の始まりの地図', () => {
   })
 
   it('ペンを持っている間は、出発点を押しても始まらない', async () => {
-    render(map({ pen: soloPen('試し') }))
+    render(map({ pen: soloPen('試し', 'default') }))
     fireEvent.click(screen.getByRole('button', { name: /ペン/ }))
     fireEvent.click(start())
     await wait(5000)

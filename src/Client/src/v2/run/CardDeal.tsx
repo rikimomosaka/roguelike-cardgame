@@ -35,7 +35,7 @@ type Props = {
   hand: string
   /** この候補を覚えておく名前。 */
   showKey: string
-  /** 袋の色と紋。 */
+  /** 袋に刷る主人公。 */
   characterId: string
   picked: string | null
   busy: boolean
@@ -49,8 +49,6 @@ type Props = {
 
 /** 気配と光の 1 ドット（舞台の px）。 */
 const DOT = 3
-/** 袋の、裂ける線（ドット）。 */
-const SEAM = 14
 /** 押した所から裂ききるまでに、これだけは引く（袋の幅に対して）。 */
 const PULL_MIN = 0.55
 /** 名乗りの字の、半分の幅（よさごと）。窓の外や、隣の窓の上へ出ないように、内側へ寄せる。 */
@@ -92,7 +90,7 @@ export function CardDeal({ hand, showKey, characterId, picked, busy, fxRef, onPi
   // 左の窓（ふだんは 420px、小さい画面では styles/compact.css で 480px）の残りを使って、押さなくても読める大きさにする。
   const fan = size.compact ? rewardFan(cards.length, size.width - 590, 2) : rewardFan(cards.length, size.width - 520)
   const [w, h] = [Math.round(112 * fan.scale / DOT), Math.round(156.8 * fan.scale / DOT)]
-  const packDot = size.compact ? 4 : 3
+  const packDot = size.compact ? 2.1 : 2
 
   useEffect(() => {
     table.attach()
@@ -111,14 +109,14 @@ export function CardDeal({ hand, showKey, characterId, picked, busy, fxRef, onPi
           sound.se('tear', { volume: 0.55 + p * 0.45, lift: p * 9 })
           const rect = packRect()
           if (!rect || motion !== 'full') return
-          const tip = { x: rect.left + rect.width * (side === 'left' ? p : 1 - p), y: rect.top + SEAM * packDot }
+          const tip = { x: rect.left + rect.width * (side === 'left' ? p : 1 - p), y: rect.top + PACK.seam * packDot }
           fxRef.current?.sparks(tip, { tone, count: 5, spread: 2, speed: 190, gravity: 460, life: 320 })
         },
         opened: () => {
           sound.se('unseal')
           const rect = packRect()
           if (!rect || motion !== 'full') return
-          const mouth = { x: rect.left + rect.width / 2, y: rect.top + SEAM * packDot }
+          const mouth = { x: rect.left + rect.width / 2, y: rect.top + PACK.seam * packDot }
           fxRef.current?.bloom(mouth, { tone, radius: 130, life: 420 })
           fxRef.current?.sparks(mouth, { tone, count: 26, spread: 2.2, speed: 380, gravity: 420, spreadX: rect.width * 0.4, size: 3, life: 620 })
           world.flash(mouth, GLOW[tone], { power: 1.8, life: 640, r: 260 })
@@ -287,8 +285,7 @@ export function CardDeal({ hand, showKey, characterId, picked, busy, fxRef, onPi
         {(packed || stage === 'dealing') && (
           <button ref={packRef} type="button" className="kv-pack" aria-label="カードパックを開ける" aria-hidden={packed ? undefined : true}
             style={{ width: PACK.w * packDot, height: PACK.h * packDot }}>
-            <CardPack characterId={characterId} dot={packDot} tearAt={table.tearAt} opened={!packed} />
-            {stage === 'sealed' && <span className="kv-btn kv-btn--gold kv-pack__call" aria-hidden="true">カードパックを開ける</span>}
+            <CardPack characterId={characterId} count={cards.length} dot={packDot} tearAt={table.tearAt} opened={!packed} />
           </button>
         )}
       </div>

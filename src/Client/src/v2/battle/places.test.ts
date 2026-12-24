@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { actorAt, comboRoom, domainOf, FACE, INTENT_LINE, landingOf, lifeFits, LIFE_LINE, numberY, oddLineup, placeActors, type ActorView, type Place } from './places'
+import { actorAt, comboRoom, FACE, INTENT_LINE, landingOf, lifeFits, LIFE_LINE, numberY, oddLineup, placeActors, type ActorView, type Place } from './places'
 
 const stage = { width: 1280, height: 720 }
 const view = (id: string, slot: number, bodyWidth = 90, over: Partial<ActorView> = {}): ActorView => ({
@@ -270,27 +270,5 @@ describe('landingOf（上の帯から来るレリックの光が着く所）', (
     const from = { x: 80, y: 260 }
     expect(landingOf(from, giant)).toEqual({ x: 970, y: 392 })
     expect(crosses(from, landingOf(from, giant), giant)).toBe(false)
-  })
-})
-
-describe('domainOf（強敵・ボスの足元の魔法陣）', () => {
-  const foe = (x: number, bodyWidth = 200): Place =>
-    ({ x, ground: 468, headX: x, headY: 240, topY: 240, bodyX: x, centerY: 350, bodyWidth, tag: 1, room: 256, overRoom: 256 })
-
-  it('強敵とボスだけ。ボスの方が大きい', () => {
-    expect(domainOf('Enemy', [foe(970)], stage)).toBeNull()
-    expect(domainOf('Boss', [], stage)).toBeNull()
-    expect(domainOf('Boss', [foe(970)], stage)!.radius).toBeGreaterThan(domainOf('Elite', [foe(970)], stage)!.radius)
-  })
-
-  it('足元の体力の棒より上に収まり、真ん中のコンボの数字にも届かない', () => {
-    for (const kind of ['Elite', 'Boss'] as const) {
-      for (const xs of [[970], [860, 1010], [790, 930, 1070], [1180]]) {
-        const { x, y, radius, flat } = domainOf(kind, xs.map(at => foe(at)), stage)!
-        expect(y + radius * flat).toBeLessThanOrEqual(468 + 10)
-        expect(x - radius).toBeGreaterThanOrEqual(stage.width / 2 + 108)
-        expect(radius).toBeGreaterThan(80)
-      }
-    }
   })
 })

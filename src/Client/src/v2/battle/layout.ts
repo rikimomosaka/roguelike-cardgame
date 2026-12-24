@@ -18,7 +18,7 @@ export type Metrics = {
   ground: number
   /** 手札の場の上端。 */
   table: number
-  /** コンボの数字の下端。カーソルを合わせて立てた札より上、キャラの足元と同じ高さに大きく出す。 */
+  /** コンボの数字（と、その下の段）の下端。キャラの足元より少し上に、大きく出す。 */
   combo: number
   /** 左の操作（エナジー・ゲージ・戦技と奥義）と右の操作（READY・AUTO）の、左上の角。 */
   power: Point
@@ -50,7 +50,7 @@ export type Metrics = {
 }
 
 const DESK: Metrics = {
-  ground: 252, table: 182, combo: 246,
+  ground: 252, table: 182, combo: 288,
   power: { x: 12, y: 140 }, turn: { x: 160, y: 156 },
   piles: { draw: { x: 58, y: 34 }, exhaust: { x: 124, y: 34 }, discard: { x: 48, y: 34 } },
   // キャラの足元の体力・状態は、バックパックの段より上に収まる。
@@ -59,7 +59,7 @@ const DESK: Metrics = {
   ui: 1, tag: 1, back: { rise: 60, crowd: 104, behind: 140 }, strip: 116,
 }
 const PALM: Metrics = {
-  ground: 328, table: 212, combo: 224,
+  ground: 328, table: 212, combo: 276,
   power: { x: 14, y: 217 }, turn: { x: 224, y: 230 },
   piles: { draw: { x: 82, y: 41 }, exhaust: { x: 173, y: 41 }, discard: { x: 65, y: 41 } },
   // 品は左の端に沿って上へ積む（横に並べると、キャラの足元に重なる）。

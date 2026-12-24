@@ -39,7 +39,7 @@ test('with a finger, one tap in the middle of a free cell puts the item into the
   const failures = watchFailures(page)
   await signUp(page, 'ui-v2-touch', HOME)
   await menuOf(page).getByRole('button', { name: /^新しい旅/ }).tap()
-  await page.getByRole('button', { name: 'この主人公で出立' }).tap({ timeout: 15_000 })
+  await page.getByRole('button', { name: 'ゲームを開始する' }).tap({ timeout: 15_000 })
   await expect(page.locator('.kv-map')).toBeVisible({ timeout: 20_000 })
 
   const sent = await mockItemOutside(page)

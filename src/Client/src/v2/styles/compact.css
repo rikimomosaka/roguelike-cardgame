@@ -29,7 +29,7 @@ html[data-ui='v2'][data-compact] .kv-range::-webkit-slider-thumb { width: 42px; 
 html[data-ui='v2'][data-compact] .kv-range::-moz-range-thumb { width: 42px; height: 42px; background-size: 42px 42px; }
 html[data-ui='v2'][data-compact] .kv-sheet { max-height: calc(var(--stage-height, 720px) - 24px); }
 html[data-ui='v2'][data-compact] .kv-confirm { width: 640px; }
-html[data-ui='v2'][data-compact] :is(.kv-hpwrap__num, .kv-head__hpnum, .kv-rest__hp) small { font-size: 20px; }
+html[data-ui='v2'][data-compact] :is(.kv-hpwrap__num, .kv-rest__hp) small { font-size: 20px; }
 html[data-ui='v2'][data-compact] :is(.kv-ability__name, .kv-loot__text b, .kv-bag__relics b, .kv-pastrun__fact b, .kv-goods__text) { font-size: 23px; }
 html[data-ui='v2'][data-compact] .kv-tile__lock { font-size: 18px; line-height: 24px; }
 
@@ -66,7 +66,7 @@ html[data-ui='v2'][data-compact] .kv-hub__foot { right: 40px; bottom: 18px; }
 html[data-ui='v2'][data-compact] .kv-hub__run { width: 540px; bottom: 24px; }
 html[data-ui='v2'][data-compact] .kv-pause { width: 540px; }
 
-/* ---------------------------------------------------------- 主人公を選ぶ（右の窓を広げて、主人公は棚と窓の真ん中に立たせる） */
+/* ---------------------------------------------------------- キャラクター選択（右の窓を広げて、選んだ人は棚と窓の真ん中に立たせる） */
 
 html[data-ui='v2'][data-compact] .kv-select { --kv-page: min(880px, 100% - 572px); }
 html[data-ui='v2'][data-compact] .kv-select__detail { width: var(--kv-page); padding: 10px 18px 12px; gap: 8px; }
@@ -75,7 +75,16 @@ html[data-ui='v2'][data-compact] .kv-select__ring { left: calc((100% - var(--kv-
 html[data-ui='v2'][data-compact] .kv-select__desc { font-size: var(--kv-fs-sm); line-height: 1.45; }
 html[data-ui='v2'][data-compact] :is(.kv-select__abilities, .kv-ability__desc) { line-height: 1.45; }
 html[data-ui='v2'][data-compact] .kv-statline { padding: 4px 0 6px; }
-html[data-ui='v2'][data-compact] .kv-select__band { left: 126px; gap: 10px; padding: 6px 8px; }
+/* 高さが足りないので、能力値は 1 段に、特性・技の名前は見出しの段に入れる。 */
+html[data-ui='v2'][data-compact] :is(.kv-select, .kv-codexpage) .kv-statline div { display: flex; align-items: center; justify-content: center; gap: 12px; }
+html[data-ui='v2'][data-compact] .kv-select__abilities { --kv-kindrow: 33px; gap: 7px 10px; }
+html[data-ui='v2'][data-compact] .kv-ability { gap: 2px; padding-bottom: 5px; }
+html[data-ui='v2'][data-compact] .kv-ability__name { order: 1; flex: 0 1 auto; line-height: var(--kv-kindrow); }
+html[data-ui='v2'][data-compact] .kv-ability__cost { order: 2; }
+html[data-ui='v2'][data-compact] .kv-team .kv-rankflag, html[data-ui='v2'][data-compact] .kv-tile .kv-rankflag { scale: 1.15; transform-origin: 0 0; }
+html[data-ui='v2'][data-compact] .kv-select__band { left: 126px; gap: 14px; padding: 11px 3px 5px 8px; }
+html[data-ui='v2'][data-compact] .kv-team { --kv-face: 52px; --kv-pitch: 66px; height: 60px; }
+html[data-ui='v2'][data-compact] .kv-team > li { width: 60px; height: 60px; }
 html[data-ui='v2'][data-compact] .kv-bandslot { --kv-face: 44px; width: 48px; height: 48px; }
 
 /* ---------------------------------------------------------- ルームの待合（席は、棚と右の窓の間いっぱい） */
@@ -105,6 +114,7 @@ html[data-ui='v2'][data-compact] .kv-rack { width: 396px; }
 html[data-ui='v2'][data-compact] .kv-niche { width: 84px; height: 84px; }
 html[data-ui='v2'][data-compact] .kv-codexpage { width: var(--kv-page); }
 html[data-ui='v2'][data-compact] .kv-codexpage .kv-select__name { font-size: 32px; }
+html[data-ui='v2'][data-compact] .kv-people__page { gap: 7px; padding-block: 9px 10px; }
 html[data-ui='v2'][data-compact] .kv-exhibit { left: calc((100% - var(--kv-page) + 396px) / 2); }
 html[data-ui='v2'][data-compact] .kv-codex__empty { width: 720px; }
 html[data-ui='v2'][data-compact] .kv-pastrun { grid-template-columns: 64px minmax(0, 1fr) 126px repeat(5, 122px); }
@@ -125,6 +135,9 @@ html[data-ui='v2'][data-compact] .kv-head__btn::before { content: ''; position: 
 html[data-ui='v2'][data-compact] .kv-head__btn b { font-size: 22px; }
 html[data-ui='v2'][data-compact] .kv-head__face::before { content: ''; position: absolute; inset: -9px -8px -24px -14px; }
 html[data-ui='v2'][data-compact] .kv-head { gap: 12px; }
+html[data-ui='v2'][data-compact] .kv-head__life { width: 224px; }
+html[data-ui='v2'][data-compact] .kv-head__life > .kv-hp { height: 26px; }
+html[data-ui='v2'][data-compact] .kv-head__hpnum small { font-size: 24px; }
 
 /* 隊の札: 押す所を高くする。 */
 html[data-ui='v2'][data-compact] .kv-seat { --kv-face: 44px; grid-template: 24px 20px / auto minmax(0, 1fr); gap: 1px 8px; width: 168px; height: 52px; }
@@ -195,8 +208,8 @@ html[data-ui='v2'][data-compact] .kv-run[data-party] .kv-shop__terms { top: 92px
 /* 報酬 */
 html[data-ui='v2'][data-compact] .kv-reward { top: 60px; bottom: 88px; }
 html[data-ui='v2'][data-compact] .kv-reward[data-cards] { grid-template-columns: 480px minmax(0, 1fr); }
-html[data-ui='v2'][data-compact] .kv-reward__cards { gap: 10px; }
-html[data-ui='v2'][data-compact] .kv-reward__fan { min-height: 396px; --kv-pack-up: 30px; }
+html[data-ui='v2'][data-compact] .kv-reward__cards { gap: 10px; padding-top: 0; }
+html[data-ui='v2'][data-compact] .kv-reward__fan { min-height: 396px; --kv-pack-up: 31px; --kv-rise: -176px; }
 html[data-ui='v2'][data-compact] .kv-reward__loot { gap: 6px; padding: 4px 8px 8px; }
 html[data-ui='v2'][data-compact] .kv-loot { grid-template-columns: 72px minmax(0, 1fr) auto; gap: 10px; min-height: 82px; }
 html[data-ui='v2'][data-compact] .kv-loot__text b { line-height: 1.25; }
@@ -222,8 +235,9 @@ html[data-ui='v2'][data-compact] .kv-talk__skip { top: -42px; }
 html[data-ui='v2'][data-compact] .kv-talk__choices { width: 300px; }
 html[data-ui='v2'][data-compact] .kv-band:not([data-shout]) .kv-band__text { top: 18px; font-size: calc(23px * var(--ui-scale-factor, 1)); line-height: 1.4; }
 html[data-ui='v2'][data-compact] .kv-band__tools { top: -44px; }
-/* 案内の帯が「1枚選ぶ」まで話すので、見出しは要らない。空いた分、パックと札が上がり、下に出る話の窓に隠れない。 */
-html[data-ui='v2'][data-compact] .kv-lesson .kv-reward__cards > .kv-ribbon { display: none; }
+/* 下に出た帯のボタンが、札の下の段にかかる。開け方は帯が話すので、同じ事を書いた字は隠し、ボタンどうしも離す。 */
+html[data-ui='v2'][data-compact] .kv-lesson .kv-reward__guide { visibility: hidden; }
+html[data-ui='v2'][data-compact] .kv-band[data-low] .kv-band__tools { right: 44px; }
 
 /* ---------------------------------------------------------- バックパック（v1 の部品。マスの大きさは boardSize で渡す） */
 

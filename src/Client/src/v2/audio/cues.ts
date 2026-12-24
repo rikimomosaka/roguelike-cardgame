@@ -66,25 +66,40 @@ export const CUE_LEVEL: Readonly<Record<KvCue, number>> = {
 
 const isKvCue = (name: string): name is KvCue => Object.hasOwn(CUE_LEVEL, name)
 
-/** 長調の 5 音。続けて鳴る音を、1 つずつ上げる時に使う。 */
+/** 長調の 5 音（飛んで入る金貨）。 */
 const FIVE_STEPS = [0, 2, 4, 7, 9]
 /** 飛んで入る金貨の、index 枚目の高さ（半音）。1 オクターブ下から上って、いつもの高さで止まる。 */
 export const coinLift = (index: number) => Math.min(0, FIVE_STEPS[index % 5] + 12 * Math.floor(index / 5) - 12)
 
+/** 長調の音階（ドレミファソラシ）。コンボの音は、この上を 1 つずつ上る。 */
+const SCALE = [0, 2, 4, 5, 7, 9, 11]
+/** コンボの 1 枚目の高さ（MIDI）と、音が上がるのをやめる枚数（2 オクターブ上のド）。 */
+const COMBO_FROM = 72
+const COMBO_TOP = 15
+/** 音階の up 段目の高さ（MIDI。0 段目 = コンボの 1 枚目）。 */
+const onScale = (up: number) => COMBO_FROM + SCALE[up % 7] + 12 * Math.floor(up / 7)
+/** コンボの count 枚目の、音階の段。 */
+const comboStep = (count: number) => Math.min(COMBO_TOP, Math.max(1, Math.floor(count))) - 1
+/** コンボの count 枚目の音の高さ（MIDI）。1 枚ごとに隣の音へ上り、途中の音を飛ばさない。 */
+export const comboTone = (count: number) => onScale(comboStep(count))
+/** 音階のそれぞれの音に付ける和音の、根の音（ド・ファ・ソの、明るい 3 つの和音だけ）。 */
+const HARMONY = [0, 4, 0, 3, 0, 3, 4]
+
 /**
- * コンボの音。1 枚つなぐごとに、長調の 5 音を 1 段ずつ上る。つながるほど音が厚くなり、
+ * コンボの音。1 枚つなぐごとに、長調の音階を 1 音ずつ上る。つながるほど音が厚くなり（重ねる音も、一緒に 1 つずつ上る）、
  * 3・5・7・10 枚目の節目では、太鼓と和音で盛り上げる。
  */
 export function playCombo(synth: Synth, out: AudioNode, t: number, combo: number) {
   const count = Math.max(1, Math.floor(combo))
-  const step = Math.min(15, count) - 1
-  const midi = 72 + 12 * Math.floor(step / 5) + FIVE_STEPS[step % 5]
-  const note = (up: number, delay = 0, vel = 0.5) => synth.note(out, 'celesta', t + delay, 0.5, Math.min(108, midi + up), vel)
+  const step = comboStep(count)
+  const midi = comboTone(count)
+  const note = (tone: number, delay = 0, vel = 0.5) => synth.note(out, 'celesta', t + delay, 0.5, Math.min(108, tone), vel)
   synth.chip(out, t, { from: midiToFreq(midi), dur: 0.2, vel: 0.16, hold: 0.03 })
-  note(0)
-  if (count >= 3) note(4, 0.045, 0.32)
+  note(midi)
+  // 重ねるのは、同じ音階の 3 つ目の音と、1 オクターブ上。
+  if (count >= 3) note(onScale(step + 2), 0.045, 0.32)
   if (count >= 5) {
-    note(7, 0.09, 0.32)
+    note(midi + 12, 0.09, 0.32)
     synth.note(out, 'bell', t + 0.03, 0.5, Math.min(103, midi + 12), 0.14)
     synth.drum(out, 'kick', t, 0.34, 1.3)
   }
@@ -92,9 +107,17 @@ export function playCombo(synth: Synth, out: AudioNode, t: number, combo: number
   // 節目: 和音が一度に開く。
   if (count !== 3 && count !== 5 && count !== 7 && count < 10) return
   const level = count >= 10 ? 4 : count >= 7 ? 3 : count >= 5 ? 2 : 1
+  const chord = [0, 2, 4].map(up => SCALE[(HARMONY[step % 7] + up) % 7])
+  /** 和音の音（12 で割った余りが、ドを 0 とする音の名前）を、top から下へ many 個。低い方から並べる。 */
+  const voicing = (top: number, many: number) => {
+    const tones: number[] = []
+    for (let at = top; tones.length < many; at--) if (chord.includes(at % 12)) tones.unshift(at)
+    return tones
+  }
   synth.drum(out, 'kick', t, 0.4 + level * 0.12)
-  for (const up of [-12, -5, 0, 4]) synth.note(out, 'brass', t + 0.02, 0.16 + level * 0.07, midi + up - 12, 0.08 + level * 0.03)
-  for (let i = 0; i < level * 2; i++) synth.note(out, 'harp', t + 0.05 + i * 0.03, 0.5, Math.min(103, midi + [0, 4, 7, 12, 16, 19, 24, 28][i]), 0.2)
+  // 金管は、コンボの音をいちばん上に置いた和音。竪琴は、その 1 オクターブ上まで駆け上がる。
+  for (const tone of voicing(midi - 12, 4)) synth.note(out, 'brass', t + 0.02, 0.16 + level * 0.07, tone, 0.08 + level * 0.03)
+  voicing(Math.min(103, midi + 12), level * 2).forEach((tone, i) => synth.note(out, 'harp', t + 0.05 + i * 0.03, 0.5, tone, 0.2))
   if (level >= 3) synth.drum(out, 'crash', t, 0.06 + level * 0.03)
 }
 

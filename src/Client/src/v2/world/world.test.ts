@@ -117,6 +117,13 @@ describe('場所', () => {
     }
   })
 
+  it('カーソルを動かしても付いていかないのは、戦場だけ（狙いを付けている間に、景色が動いて酔わない）', () => {
+    const fields: readonly PlaceId[] = [1, 2, 3].flatMap(act => [fieldPlace(act), elitePlace(act), bossPlace(act)])
+    expect(PLACE_NAMES.filter(id => placeOf(id).steady).sort()).toEqual([...fields].sort())
+    // 大技や着弾の揺れは、戦場でも受ける。
+    expect(fields.some(id => placeOf(id).still)).toBe(false)
+  })
+
   it('茨の聖杯は、縁から足まで、上の帯と文の窓の間に見える', () => {
     const id = eventPlace('thorn_chalice', 'forest_shrine')
     for (const width of [1280, 1558]) {

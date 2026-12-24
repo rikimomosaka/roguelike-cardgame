@@ -5,7 +5,7 @@ import { MAX_STROKE_POINTS, MAX_STROKES_PER_MEMBER, type RoomStroke } from '../.
 import { MAX_ROW } from '../../screens/useMapViewport'
 import { NIGHT, pack } from '../fx/plot'
 import { drawInk, inkBoard } from './inkPaint'
-import { addPoint, chartOf, CHART_ROWS, forgetPen, sheetKey, soloPen, startInk, type PenDesk } from './penLines'
+import { addPoint, chartOf, CHART_ROWS, forgetPen, inkOf, sharedPen, sheetKey, soloPen, startInk, type PenDesk } from './penLines'
 import { layoutMap, mapBox } from './runLogic'
 
 const map: MapDto = {
@@ -56,28 +56,53 @@ describe('線の座標', () => {
   })
 })
 
+describe('ルームの線', () => {
+  it('引いた人の主人公の色で出る。戻す・全消は、自分の線だけ', () => {
+    const hub = { strokes: [], drawStroke: vi.fn(), undoStroke: vi.fn(), clearStrokes: vi.fn() }
+    const pen = sharedPen(hub, 'player-2', id => id === 'player-2' ? 'striker_cain' : 'tactician_arle')
+    expect([pen.colorOf('player-1'), pen.colorOf('player-2')]).toEqual([inkOf('tactician_arle'), inkOf('striker_cain')])
+    pen.undo()
+    pen.clear()
+    expect(hub.undoStroke).toHaveBeenCalledWith('player-2')
+    expect(hub.clearStrokes).toHaveBeenCalledWith('player-2')
+  })
+})
+
 describe('1 人の旅の線', () => {
-  const stroke = (id: string, act = 1): RoomStroke => ({ id, memberId: 'solo', act, width: 4, points: [0.1, 0.1, 0.2, 0.2] })
+  const stroke = (id: string, act = 1, memberId = 'default'): RoomStroke => ({ id, memberId, act, width: 4, points: [0.1, 0.1, 0.2, 0.2] })
   const ids = (pen: PenDesk) => pen.lines().map(line => line.id)
+  const solo = (key: string) => soloPen(key, 'default')
   beforeEach(forgetPen)
 
   it('同じ旅の同じ層なら、開き直しても残る（マスを進んでも、中身の分かった「？」があっても）', () => {
-    soloPen(sheetKey('a', trip({ currentNodeId: 0 }))).draw(stroke('one'))
+    solo(sheetKey('a', trip({ currentNodeId: 0 }))).draw(stroke('one'))
     const known = { ...map, nodes: map.nodes.map(node => node.id === 3 ? { ...node, kind: 'Merchant' as const } : node) }
-    expect(ids(soloPen(sheetKey('a', trip({ currentNodeId: 3, unknownResolutions: { 3: 'Merchant' } }, known))))).toEqual(['one'])
+    expect(ids(solo(sheetKey('a', trip({ currentNodeId: 3, unknownResolutions: { 3: 'Merchant' } }, known))))).toEqual(['one'])
   })
 
   it('次の層・別の旅・別の人の地図には出ない。そこに引くと、前の線は無くなる', () => {
-    const pen = soloPen(sheetKey('a', trip()))
+    const pen = solo(sheetKey('a', trip()))
     pen.draw(stroke('one'))
     const other = { ...map, nodes: map.nodes.map(node => node.id === 3 ? { ...node, column: 0 } : node) }
-    for (const key of [sheetKey('a', trip({ currentAct: 2 })), sheetKey('a', trip({}, other)), sheetKey('b', trip())]) expect(soloPen(key).lines()).toEqual([])
-    soloPen(sheetKey('a', trip({ currentAct: 2 }))).draw(stroke('two', 2))
+    for (const key of [sheetKey('a', trip({ currentAct: 2 })), sheetKey('a', trip({}, other)), sheetKey('b', trip())]) expect(solo(key).lines()).toEqual([])
+    solo(sheetKey('a', trip({ currentAct: 2 }))).draw(stroke('two', 2))
     expect(pen.lines()).toEqual([])
   })
 
+  it('何人も動かす旅では、見ている主人公の色で引く。前の線は引いた人の色のままで、戻す・全消は誰の線にも効く', () => {
+    const first = solo('key')
+    first.draw(stroke('one'))
+    const second = soloPen('key', 'striker_shion')
+    second.draw(stroke('two', 1, second.me))
+    expect(second.lines().map(line => second.colorOf(line.memberId))).toEqual([inkOf('default'), inkOf('striker_shion')])
+    expect(inkOf('default')).not.toBe(inkOf('striker_shion'))
+    second.undo()
+    second.undo()
+    expect(first.lines()).toEqual([])
+  })
+
   it('戻すは 1 本ずつ、全消は全部。伸ばしている間は、同じ線のまま。変わるたびに知らせる', () => {
-    const pen = soloPen('key')
+    const pen = solo('key')
     const told = vi.fn()
     const stop = pen.subscribe(told)
     pen.draw(stroke('one'))
@@ -99,7 +124,7 @@ describe('1 人の旅の線', () => {
   })
 
   it('引けるのは、ルームのペンと同じ本数まで（古い物から消える）', () => {
-    const pen = soloPen('key')
+    const pen = solo('key')
     for (let i = 0; i <= MAX_STROKES_PER_MEMBER; i++) pen.draw(stroke(`s${i}`))
     expect(pen.lines()).toHaveLength(MAX_STROKES_PER_MEMBER)
     expect(ids(pen)[0]).toBe('s1')
@@ -178,7 +203,7 @@ describe('線を引く', () => {
   beforeEach(() => {
     forgetPen()
     onEnd.mockClear()
-    pen = soloPen('key')
+    pen = soloPen('key', 'default')
   })
   afterEach(() => stop())
 

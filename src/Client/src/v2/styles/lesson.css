@@ -32,8 +32,10 @@
 .kv-talk[data-high] .kv-talk__win { bottom: auto; top: 120px; }
 /* 「とばす」が、右上のターンの数と「行動」に重なるので、上で話している間は引っ込める。 */
 .kv-lesson:has(.kv-talk[data-high]:not([hidden])) .kv-turnbar { opacity: 0; }
-/* 話す窓が下に出ても、カードパックの下の端が隠れないように上げる（スマホの並びは compact.css）。 */
-.kv-lesson .kv-reward__fan { --kv-pack-up: 32px; }
+/* 案内の帯が「1枚選ぶ」まで話すので、見出しは要らない。空いた分、カードパックと札が上がり、下に出る話の窓や帯に隠れない。 */
+.kv-lesson .kv-reward__cards { padding-top: 0; }
+.kv-lesson .kv-reward__cards > .kv-ribbon { display: none; }
+html[data-ui='v2'][data-compact] .kv-lesson .kv-reward__fan { --kv-pack-up: 52px; }
 
 .kv-talk__face { position: absolute; left: calc(50% - 676px); top: calc(100% - 530px); width: 430px; height: 624px; pointer-events: none; animation: kv-fade 200ms steps(5) both; }
 .kv-talk[data-high] .kv-talk__face { left: calc(50% - 566px); top: 26px; width: 202px; height: 293px; }

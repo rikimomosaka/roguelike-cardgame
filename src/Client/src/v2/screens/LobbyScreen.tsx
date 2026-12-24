@@ -1,6 +1,6 @@
 // src/Client/src/v2/screens/LobbyScreen.tsx
-// ルームの待合。番号を伝えて集まり、各自が自分の主人公を 1 人選んで「準備できた」を押す。ホストが開始すると、全員の旅が始まる。
-// 画面の作りは主人公選びと同じで、輪の上に番号と席が並ぶ。席の様子は RoomContext が持つ（サーバーの知らせで取り直す）。
+// ルームの待合。番号を伝えて集まり、各自が自分のキャラクターを 1 人選んで「準備できた」を押す。ホストが開始すると、全員の旅が始まる。
+// 画面の作りはキャラクター選択と同じで、輪の上に番号と席が並ぶ。席の様子は RoomContext が持つ（サーバーの知らせで取り直す）。
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { leaveRoom, setRoomCharacter, setRoomReady, startRoom } from '../../api/rooms'
 import type { RoomDto } from '../../api/types'
@@ -57,11 +57,10 @@ export function LobbyScreen({ onStarted, onLeft }: Props) {
   const { mine, host, canStart, hint } = readLobby(room, accountId ?? '')
   const shown = looked ?? mine?.characterId ?? roster.first
   const hero = (shown && roster.heroes?.[shown]) || null
-  const playable = hero !== null && hero.playable !== false
   function tagOf(id: string): TileTag | undefined {
     const owner = room?.seats.find(seat => seat.characterId === id)
     if (!owner) return undefined
-    return owner === mine ? { label: 'あなたの主人公', note: 'あなた' } : { label: `${owner.accountId} が選択中`, note: owner.accountId, taken: true }
+    return owner === mine ? { label: 'あなたのキャラクター', note: 'あなた' } : { label: `${owner.accountId} が選択中`, note: owner.accountId, taken: true }
   }
   const tag = shown ? tagOf(shown) : undefined
 
@@ -148,12 +147,9 @@ export function LobbyScreen({ onStarted, onLeft }: Props) {
         {host && <span>出るとルームは解散します。</span>}
       </div>
 
-      <HeroWindow roster={roster} hero={hero} note={!playable ? '準備中' : tag?.label}>
+      <HeroWindow roster={roster} hero={hero} onDeck={() => setDeckOpen(true)}>
         <footer className="kv-select__go kv-lobby__go">
-          <div className="kv-select__say">{error ? <p className="kv-alert" role="alert">{error}</p> : <p role="status">{hint}</p>}</div>
-          <button type="button" className="kv-btn" onClick={() => setDeckOpen(true)} disabled={!playable || !hero.deck?.length}>
-            初期デッキ{playable && hero.deck?.length ? <span>{hero.deck.length}</span> : null}
-          </button>
+          <div className="kv-select__say">{error ? <p className="kv-alert" role="alert">{error}</p> : <p role="status">{tag?.taken ? `${tag.label}です。` : hint}</p>}</div>
           <button type="button" className={mine?.ready ? 'kv-btn' : 'kv-btn kv-btn--key kv-btn--large'} data-kv-sound="off" disabled={busy || !mine?.characterId}
             onClick={() => {
               sound.se(mine?.ready ? 'back' : 'ready')

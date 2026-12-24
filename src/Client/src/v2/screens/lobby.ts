@@ -24,11 +24,11 @@ export function readLobby(room: RoomDto | null, accountId: string): Lobby {
   const count = (which: (seat: RoomSeatDto) => boolean) => room.seats.filter(which).length
   const [away, choosing, waiting] = [count(seat => !seat.connected), count(seat => !seat.characterId), count(seat => !seat.ready)]
   const canStart = host && room.seats.length >= 2 && choosing === 0 && waiting === 0
-  const hint = !mine.characterId ? '自分の主人公を選んでください。'
+  const hint = !mine.characterId ? '自分のキャラクターを選んでください。'
     : !mine.ready ? '選び終えたら「準備できた」を押してください。'
     : room.seats.length < 2 ? '2人以上で開始できます。番号を伝えて、待ちましょう。'
     : away > 0 ? `切断中の参加者が${away}人います。`
-    : choosing > 0 ? `あと${choosing}人が主人公を選んでいます。`
+    : choosing > 0 ? `あと${choosing}人がキャラクターを選んでいます。`
     : waiting > 0 ? `あと${waiting}人の準備を待っています。`
     : host ? '全員の準備ができました。開始できます。' : 'ホストの開始を待っています。'
   return { mine, host, canStart, hint }
@@ -37,6 +37,6 @@ export function readLobby(room: RoomDto | null, accountId: string): Lobby {
 /** 席の様子の字。 */
 export function seatState({ connected, characterId, ready }: RoomSeatDto): string {
   if (!connected) return '切断中'
-  if (!characterId) return '主人公を選択中'
+  if (!characterId) return 'キャラクターを選択中'
   return ready ? '準備OK' : '準備中'
 }

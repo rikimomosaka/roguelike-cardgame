@@ -20,7 +20,7 @@ export function Ability({ kind, name, cost, text, cardNames }: Props) {
   const { anchor, handlers } = useCardNote({ tap: true })
   const explained = useMemo(() => extractCardDescRefs(text, cardNames).length > 0, [cardNames, text])
   return (
-    <article className="kv-ability" data-explained={explained ? 'true' : undefined} tabIndex={explained ? 0 : undefined} {...handlers}>
+    <article className="kv-ability" data-tone={GEM[kind]} data-explained={explained ? 'true' : undefined} tabIndex={explained ? 0 : undefined} {...handlers}>
       <header>
         <span className="kv-ability__kind"><i className="kv-gem" data-tone={GEM[kind]} aria-hidden="true" />{kind}</span>
         {cost && <span className="kv-ability__cost">{cost}</span>}

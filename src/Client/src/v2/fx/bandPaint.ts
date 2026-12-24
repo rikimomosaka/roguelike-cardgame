@@ -1,5 +1,6 @@
 // src/Client/src/v2/fx/bandPaint.ts
-// 名乗りの後ろの絵を 1 こま分だけ打つ計算: 斜めの帯の中を走る光の筋（奥義・ボス）と、中心から広がる光の筋（レジェンダリー）。
+// 名乗りの後ろの絵を 1 こま分だけ打つ計算: 斜めの帯の中を走る光の筋（戦技・ボス）と、中心から広がる光の筋（レジェンダリー）。
+// 奥義の、画面いっぱいの地は blazePaint.ts。
 // 座標はどれもドット。斜めの縁は、ドットの段で作る。
 import { bayer } from '../ui/pixelArt'
 import { plotMark, type Mark } from './marks'
@@ -19,14 +20,16 @@ export type Band = {
 /** その列での、帯の中心（ドットの段になる）。 */
 export const bandCenter = ({ y, slant }: Band, x: number, width: number): number => Math.round(y - (x / width - 0.5) * slant)
 
-/** 開いて、とどまって、閉じる（0〜1）。 */
-export function bandOpen(t: number): number {
-  if (t < 0.13) return 1 - (1 - t / 0.13) ** 3
-  if (t > 0.88) return Math.max(0, 1 - (t - 0.88) / 0.12)
-  return 1
-}
+/** 開いて、とどまる（0〜1）。 */
+export const bandOpen = (t: number): number => t < 0.13 ? 1 - (1 - t / 0.13) ** 3 : 1
 
-const wild = (n: number) => {
+/** 終わりに、ほどけていく端の幅。 */
+const FRAY = 26
+/** 終わりは、右の端から左へ走り去る（細くして閉じると、斜めの線だけが残って見える）。帯があるのは、この列まで。 */
+export const bandEnd = (t: number, width: number): number => t <= 0.88 ? Infinity : (width + FRAY) * Math.max(0, 1 - (t - 0.88) / 0.12) - FRAY
+
+/** 番号ごとに決まる、ばらけた数（0〜1）。 */
+export const wild = (n: number) => {
   const value = Math.sin(n * 91.7 + 47.3) * 43758.5453
   return value - Math.floor(value)
 }
@@ -41,12 +44,13 @@ export function paintBand(field: Field, band: Band, { tone, t, ms }: { tone: Ton
   const [, gold, goldBody] = TONE.gold
   const half = Math.round(band.half * bandOpen(t))
   if (half < 1) return
-  for (let x = 0; x < width; x++) {
+  const end = bandEnd(t, width)
+  for (let x = 0; x < width && x <= end + FRAY; x++) {
     const middle = bandCenter(band, x, width)
     const veil = band.calm ? Math.max(0, Math.min(1, (band.calm.half + CALM_EDGE - Math.abs(x - band.calm.at)) / CALM_EDGE)) : 0
     for (let offset = -half; offset <= half; offset++) {
       const y = middle + offset
-      if (y < 0 || y >= height) continue
+      if (y < 0 || y >= height || x > end + bayer(x & 3, y & 3) * FRAY) continue
       const depth = half - Math.abs(offset)
       let color: number
       if (depth === 0 || depth === 3) color = NIGHT
@@ -88,24 +92,22 @@ function bandEdge(band: Band, width: number, dot: number, offset: number): strin
   return points
 }
 
-/** 帯の下の縁に沿って切り抜く形（CSS の polygon）。絵が帯の下へはみ出さず、上へは飛び出すように使う。 */
-export const bandClip = (band: Band, width: number, dot: number): string =>
-  `polygon(${['0px 0px', `${width * dot}px 0px`, ...bandEdge(band, width, dot, band.half - 1)].join(', ')})`
-
 /** 帯の内側（金の縁の中）だけを見せる、切り抜く形。 */
 export const bandWindow = (band: Band, width: number, dot: number): string =>
   `polygon(${[...bandEdge(band, width, dot, 4 - band.half).reverse(), ...bandEdge(band, width, dot, band.half - 3)].join(', ')})`
 
-/** 帯の中を、印が右から左へ流れる。字の後ろ（calm）では暗く沈む。t = 帯の進み（開く・閉じるに合わせて、幅の外へは打たない）。 */
+/** 帯の中を、印が右から左へ流れる。字の後ろ（calm）では暗く沈む。t = 帯の進み（帯の無い所へは打たない）。 */
 export function paintDrift(field: Field, band: Band, { mark, tone, t, ms, count = 20 }: { mark: Mark; tone: Tone; t: number; ms: number; count?: number }) {
   const { width } = field
   const half = band.half * bandOpen(t) - 5
   if (half < 4) return
+  const end = bandEnd(t, width)
   const [shine, light, body, deep] = TONE[tone]
   for (let i = 0; i < count; i++) {
     const size = 1 + Math.floor(wild(i * 3) * 2.6)
     const span = width + 40
     const x = width + 20 - ((ms * (0.1 + size * 0.07) + wild(i * 7) * span) % span)
+    if (x > end) continue
     const offset = (wild(i * 11) * 2 - 1) * half + Math.sin(ms / 240 + i) * 2
     if (Math.abs(offset) > half - size * 2) continue
     const calm = band.calm && Math.abs(x - band.calm.at) < band.calm.half + size * 3

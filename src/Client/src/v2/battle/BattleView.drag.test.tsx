@@ -179,6 +179,49 @@ describe.each(WAYS)('$name', ({ grab, from, good, idle, command }) => {
   })
 })
 
+describe('足元の魔法陣', () => {
+  const circled = () => [...document.querySelectorAll<HTMLElement>('.kv-actor:has(.kv-actor__circle)')].map(actor => actor.dataset.actorId)
+  const body = (id: string): At => {
+    const { left, top } = document.querySelector<HTMLElement>(`[data-actor-id="${id}"]`)!.style
+    return { x: parseFloat(left), y: parseFloat(top) - 90 }
+  }
+  const pass = () => act(async () => { await vi.advanceTimersByTimeAsync(60) })
+
+  it('選んでいる敵だけに出る。カードを構えて別の敵を指すと、そこへ移り、やめると戻る', async () => {
+    await open()
+    expect(circled()).toEqual(['e1'])
+    down(handCard('c1'), { x: 580, y: 650 })
+    move(OPEN)
+    await pass()
+    expect(circled()).toEqual(['e1'])
+    move(body('e2'))
+    await pass()
+    expect(circled()).toEqual(['e2'])
+    fireEvent.keyDown(window, { key: 'Escape' })
+    await pass()
+    expect(circled()).toEqual(['e1'])
+  })
+
+  it('攻撃ではないカードを構えて主人公を指すと、味方の側にも出る。敵の側は、選んでいる敵のまま', async () => {
+    await open()
+    down(handCard('c2'), { x: 700, y: 650 })
+    move(OPEN)
+    await pass()
+    expect(circled()).toEqual(['e1'])
+    move(body('hero'))
+    await pass()
+    expect(circled().sort()).toEqual(['e1', 'hero'])
+  })
+
+  it('瓶を使う相手を押して選ぶ間は、選べる人みんなに出る', async () => {
+    await open()
+    fireEvent.click(packCell(1))
+    await pass()
+    expect(document.querySelector('.kv-aimnote')).toHaveTextContent('使う敵を選んでください')
+    expect(circled()).toEqual(['e1', 'e2'])
+  })
+})
+
 describe('指の長押し', () => {
   it('手札を長く押して離しても、使わない。立ててある札でも同じ', async () => {
     kind = 'touch'

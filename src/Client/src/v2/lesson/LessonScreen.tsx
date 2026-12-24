@@ -63,7 +63,7 @@ export function LessonScreen({ onExit }: { onExit: () => void }) {
   const [hp, setHp] = useState<{ current: number; max: number } | null>(null)
   /** 案内の帯を、下に出している（押す所が、上の方にある）。 */
   const [low, setLow] = useState(false)
-  const placeBand = useCallback((box: Box | null) => setLow(bandLow(box, stageNow())), [])
+  const placeBand = useCallback((box: Box | null) => setLow(now => bandLow(box, stageNow(), now)), [])
   const { fxRef, taken, glorify } = useRelicGlory()
   const { scene, trip, song, reward, figure, walking, wipe, failed } = view
 

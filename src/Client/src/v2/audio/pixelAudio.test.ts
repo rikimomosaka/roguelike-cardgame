@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AudioSettingsDto } from '../../api/types'
 import { SE_CUES } from '../../audio/audioManifest'
-import { CUE_LEVEL, coinLift, kvCue, resolveCue, type KvCue } from './cues'
+import { CUE_LEVEL, coinLift, comboTone, kvCue, playCombo, resolveCue, type KvCue } from './cues'
 import { USUAL, setMood } from './mood'
 import { PixelAudioEngine } from './pixelAudio'
 import { hearWith, loudness, songTime, timeWith } from './pulse'
 import { RATE, baseMidi, drumSample, toneSample, type Drum, type ToneId } from './samples'
 import { KV_TRACKS, kvTrack, levelIn, songOf } from './songs'
+import type { Synth } from './synth'
 import { midiToFreq, seededRandom, volumeToGain } from './tones'
 
 const ON = { master: 80, bgm: 70, se: 80, voice: 0 } as AudioSettingsDto
@@ -372,6 +373,30 @@ describe('部品', () => {
     const lifts = Array.from({ length: 18 }, (_, index) => coinLift(index))
     expect(lifts.slice(0, 6)).toEqual([-12, -10, -8, -5, -3, 0])
     expect(lifts.slice(6).every(lift => lift === 0)).toBe(true)
+  })
+
+  it('コンボの音は、1 枚ごとに、ドレミファソラシドの隣の音へ上る（途中の音を飛ばさない）。15 枚より先は、いちばん上の音のまま', () => {
+    const tones = Array.from({ length: 18 }, (_, index) => comboTone(index + 1))
+    expect(tones.slice(0, 15)).toEqual([72, 74, 76, 77, 79, 81, 83, 84, 86, 88, 89, 91, 93, 95, 96])
+    expect(tones.slice(15)).toEqual([96, 96, 96])
+    expect([comboTone(0), comboTone(-3), comboTone(4.7)]).toEqual([72, 72, 77])
+  })
+
+  it('コンボの音に重ねる物は、どれも同じ音階の音で、重ねた鈴の音も 1 枚ごとに上がる', () => {
+    const played = (count: number) => {
+      const notes: { voice: string; midi: number }[] = []
+      const synth = { note: (_out: unknown, voice: string, _t: number, _s: number, midi: number) => { notes.push({ voice, midi }) }, chip: vi.fn(), drum: vi.fn(), noise: vi.fn() } as unknown as Synth
+      playCombo(synth, {} as AudioNode, 0, count)
+      return notes
+    }
+    const scale = new Set([0, 2, 4, 5, 7, 9, 11])
+    const tops = Array.from({ length: 15 }, (_, index) => {
+      const notes = played(index + 1)
+      expect(notes[0]).toEqual({ voice: 'celesta', midi: comboTone(index + 1) })
+      expect(notes.every(({ midi }) => scale.has(midi % 12) && midi >= 36 && midi <= 108), `${index + 1} 枚目`).toBe(true)
+      return Math.max(...notes.filter(({ voice }) => voice === 'celesta').map(({ midi }) => midi))
+    })
+    for (let i = 1; i < tops.length; i++) expect(tops[i], `${i + 1} 枚目`).toBeGreaterThan(tops[i - 1])
   })
 
   it('乱数は種ごとに決まり、0〜1 に収まる', () => {

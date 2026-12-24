@@ -17,7 +17,7 @@ const LINGER_MS = 260
 
 const HOW = 'ペンを持っている間は、マスを選べません。マウスなら、右ボタンを押したまま動かして、いつでも引けます。線は、次の層へ進むと消えます。'
 const ABOUT: TooltipContent = { name: 'ペン', desc: `地図に線を引けます。${HOW}` }
-const ABOUT_SHARED: TooltipContent = { name: 'ペン', desc: `全員の地図に、自分の席の色で線を引けます。${HOW}` }
+const ABOUT_SHARED: TooltipContent = { name: 'ペン', desc: `全員の地図に、自分のキャラクターの色で線を引けます。${HOW}` }
 
 type Props = {
   desk: PenDesk
@@ -45,7 +45,8 @@ export function PenLayer({ desk, map, box, act, writing, onWriting, onLeave }: P
   const stopRef = useRef<(() => void) | null>(null)
   const timers = useTimers()
   const tip = useTooltipTarget(desk.shared ? ABOUT_SHARED : ABOUT)
-  const mine = lines.some(line => line.memberId === desk.me)
+  /** 戻せる・消せる線がある。 */
+  const mine = desk.shared ? lines.some(line => line.memberId === desk.me) : lines.length > 0
 
   useLayoutEffect(() => {
     const ctx = canvasRef.current?.getContext('2d')

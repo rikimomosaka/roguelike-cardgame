@@ -43,7 +43,7 @@ type Screen =
   | { kind: 'result'; result: RunResultDto; heroes: readonly string[] }
 
 const SOUND_BACK = /戻る|閉じる|キャンセル|やめる|^出る$|ルームから抜ける/
-const SOUND_CONFIRM = /決定|確定|開始|出立|続きから|進む|受け取る|購入/
+const SOUND_CONFIRM = /決定|確定|開始|続きから|進む|受け取る|購入/
 
 /** ルームが閉じた訳（メニューに出す）。 */
 const CLOSED: Readonly<Record<string, string>> = { hostLeft: 'ホストが戻らなかったため、ランを終了しました。', finished: 'ルームのランが終わりました。' }

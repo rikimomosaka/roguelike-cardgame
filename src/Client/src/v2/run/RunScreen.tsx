@@ -188,7 +188,7 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
   const peeking = canPeek && panel === 'map'
   // 地図に引いた線。歩く地図と、戦いの途中で開く地図で、同じ物を使う。
   const sheet = useMemo(() => sheetKey(accountId ?? '', raw), [accountId, raw])
-  const pen = useMemo(() => inRoom ? sharedPen(hub, viewed, id => seatColor(raw.run, id)) : soloPen(sheet), [hub, inRoom, raw.run, sheet, viewed])
+  const pen = useMemo(() => inRoom ? sharedPen(hub, viewed, id => findMember(raw.run, id)?.characterId) : soloPen(sheet, run.characterId), [hub, inRoom, raw.run, run.characterId, sheet, viewed])
 
   // 今いるマスの位置（舞台の px）。景色も、場面転換の幕も、ここから広がる。
   const stage = useStageSize()

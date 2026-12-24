@@ -13,6 +13,14 @@ describe('案内の帯を出す側', () => {
     expect(bandLow(box(20, 150), stage)).toBe(false) // 帯の横
   })
 
+  it('どちらでもよければ、今いる側のまま。かぶさる時だけ動く', () => {
+    const button = box(870, 518, 200, 42) // 札のすぐ下のボタン
+    expect(bandLow(button, stage)).toBe(false)
+    expect(bandLow(button, stage, true)).toBe(true)
+    expect(bandLow(box(870, 566, 200, 42), stage, true)).toBe(false) // 下の帯にかぶさる
+    expect(bandLow(null, stage, true)).toBe(false)
+  })
+
   it('上から下まである物には、重なりの少ない方', () => {
     expect(bandLow({ left: 300, top: 160, right: 900, bottom: 700 }, stage)).toBe(false)
     expect(bandLow({ left: 300, top: 60, right: 900, bottom: 640 }, stage)).toBe(true)

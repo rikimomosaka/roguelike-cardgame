@@ -36,6 +36,8 @@ export type Place = {
   noFire?: boolean
   /** ずらさない景色（地図: 道も、その上に立つ人も、画面に固定してある）。 */
   still?: boolean
+  /** カーソルに付いていかない景色（戦場: 狙いを付けて動かし続けるので、景色も灯りも動くと酔う）。大技の揺れは受ける。 */
+  steady?: boolean
 }
 
 /** この画面のために描いた絵（作るのは tools/art-pipeline/v2-places.mjs）。 */
@@ -46,8 +48,8 @@ const GREEN_MIST = [0.14, 0.34, 0.32] as const
 const RED_MIST = [0.42, 0.1, 0.08] as const
 const VIOLET_MIST = [0.24, 0.14, 0.4] as const
 
-/** 戦場の切り取り。横に長いスマホの画面でも、床の奥の線が戦う者の足元より上に来る高さ（どの戦場も、床の高さはそろえてある）。 */
-const FLOOR = [0.5, 0.6] as const
+/** 戦場の切り取り。横に長いスマホの画面でも、床の奥の線が戦う者の足元より上に来る高さ（どの戦場も、床の高さはそろえてある）。カーソルには付いていかない。 */
+const FIELD = { focus: [0.5, 0.6], steady: true } as const
 
 const PLACES = {
   /** 表紙: 極光の氷原。主人公は、裂け目の手前の雪に立つ。 */
@@ -131,43 +133,43 @@ const PLACES = {
     ],
   },
   field1: {
-    art: background('battle', 'battle_forest'), focus: FLOOR, vanish: [0.55, 0.36], air: 'firefly', light: 1.1,
+    art: background('battle', 'battle_forest'), ...FIELD, vanish: [0.55, 0.36], air: 'firefly', light: 1.1,
     mist: { top: 130, bottom: 260, color: GREEN_MIST, power: 0.5 },
     shaft: { x: 366, y: 0, turn: 6, spread: 46, color: [0.36, 0.66, 0.62], power: 0.5 },
   },
   field2: {
-    art: background('battle', 'battle_cave'), focus: FLOOR, vanish: [0.5, 0.42], air: 'spore', light: 1.2,
+    art: background('battle', 'battle_cave'), ...FIELD, vanish: [0.5, 0.42], air: 'spore', light: 1.2,
     mist: { top: 150, bottom: 280, color: VIOLET_MIST, power: 0.55 },
   },
   field3: {
-    art: background('battle', 'battle_hell'), focus: FLOOR, vanish: [0.5, 0.42], air: 'ember', light: 1.12,
+    art: background('battle', 'battle_hell'), ...FIELD, vanish: [0.5, 0.42], air: 'ember', light: 1.12,
     mist: { top: 150, bottom: 280, color: RED_MIST, power: 0.5 },
   },
   /** 強敵の待つ所: いつもの戦場の奥の、暗くて狭い所。巨木の根の下・紫水晶の裂け目・溶岩の狭谷。地面の高さは、いつもの戦場と同じ。 */
   elite1: {
-    art: own('fields', 'root_hollow'), focus: FLOOR, vanish: [0.62, 0.36], air: 'firefly', noFire: true,
+    art: own('fields', 'root_hollow'), ...FIELD, vanish: [0.62, 0.36], air: 'firefly', noFire: true,
     mist: { top: 140, bottom: 250, color: GREEN_MIST, power: 0.45 },
   },
   elite2: {
-    art: own('fields', 'amethyst_rift'), focus: FLOOR, vanish: [0.36, 0.45], air: 'spore', noFire: true,
+    art: own('fields', 'amethyst_rift'), ...FIELD, vanish: [0.36, 0.45], air: 'spore', noFire: true,
     mist: { top: 150, bottom: 260, color: VIOLET_MIST, power: 0.5 },
   },
   elite3: {
-    art: own('fields', 'lava_gorge'), focus: FLOOR, vanish: [0.52, 0.42], air: 'ember',
+    art: own('fields', 'lava_gorge'), ...FIELD, vanish: [0.52, 0.42], air: 'ember',
     mist: { top: 150, bottom: 260, color: RED_MIST, power: 0.45 },
   },
   /** ボスの待つ所: 大樹の門・水晶の玉座・溶けた門。地面の高さは、いつもの戦場と同じ。 */
   boss1: {
-    art: own('fields', 'gate_of_trees'), focus: FLOOR, vanish: [0.5, 0.42], air: 'firefly', noFire: true,
+    art: own('fields', 'gate_of_trees'), ...FIELD, vanish: [0.5, 0.42], air: 'firefly', noFire: true,
     mist: { top: 130, bottom: 250, color: GREEN_MIST, power: 0.45 },
     shaft: { x: 40, y: -10, turn: -28, spread: 26, color: [0.6, 0.76, 0.42], power: 0.45 },
   },
   boss2: {
-    art: own('fields', 'crystal_throne'), focus: FLOOR, vanish: [0.5, 0.42], air: 'spore', noFire: true,
+    art: own('fields', 'crystal_throne'), ...FIELD, vanish: [0.5, 0.42], air: 'spore', noFire: true,
     mist: { top: 150, bottom: 260, color: VIOLET_MIST, power: 0.5 },
   },
   boss3: {
-    art: own('fields', 'molten_gate'), focus: FLOOR, vanish: [0.5, 0.42], air: 'ember', light: 1.06,
+    art: own('fields', 'molten_gate'), ...FIELD, vanish: [0.5, 0.42], air: 'ember', light: 1.06,
     mist: { top: 150, bottom: 260, color: RED_MIST, power: 0.45 },
   },
 } as const satisfies Record<string, Place>

@@ -13,13 +13,15 @@ const { stand } = vi.hoisted(() => ({
 vi.mock('../../presentation', async original => ({
   ...await original<typeof import('../../presentation')>(), usePresentationSettings: () => ({ effectiveMotionLevel: stand.motion }),
 }))
+const { names } = vi.hoisted(() => ({ names: { jab: '小突き', wall: '鉄壁' } as Record<string, string> }))
 vi.mock('../../hooks/useCardCatalog', () => {
   const card = (rarity: number) => ({ name: `札${rarity}`, rarity, cardType: 'Attack', cost: 1, description: '', effects: [] })
   const catalog = { jab: card(1), wall: card(2) }
-  return { useCardCatalog: () => ({ names: { jab: '小突き', wall: '鉄壁' }, catalog }), usePotionCatalog: () => ({ names: {}, catalog: { tonic: { name: '強壮薬', description: '攻勢を得る' } } }) }
+  return { useCardCatalog: () => ({ names, catalog }), usePotionCatalog: () => ({ names: {}, catalog: { tonic: { name: '強壮薬', description: '攻勢を得る' } } }) }
 })
 vi.mock('../../hooks/useRelicCatalog', () => ({ useRelicCatalog: () => ({ names: {}, catalog: { crown: { name: '星の冠', rarity: 'Legendary', effectText: '輝く' } } }) }))
 vi.mock('../../hooks/useUnitCatalog', () => ({ useUnitCatalog: () => ({ names: {} }) }))
+vi.mock('../../hooks/useCharacterCatalog', () => ({ useCharacterCatalog: () => ({ names: { default: 'セラ' }, catalog: null }) }))
 vi.mock('../../hooks/useSummonCardCatalog', async () => {
   const { EMPTY_SUMMON_CATALOG } = await import('../../api/summonCards')
   return { useSummonCardCatalog: () => EMPTY_SUMMON_CATALOG }
@@ -85,6 +87,26 @@ afterEach(() => {
   cleanup()
   vi.useRealTimers()
   vi.restoreAllMocks()
+})
+
+describe('サモンカードの枠', () => {
+  const summon = 'summon.jaw_worm.r2.c1.hf.own_strength_1'
+  const row = () => document.querySelector<HTMLElement>('.kv-loot[data-loot="summon"]')!
+  const lines = () => [...row().querySelectorAll('.kv-loot__text > b')].map(line => line.textContent)
+
+  it('めくる前は、伏せたカードと「サモンカード」だけ', () => {
+    open(reward({ goldClaimed: true, relicId: null, summonCardId: summon, summonCardClaimed: false }))
+    expect(lines()).toEqual(['サモンカード'])
+    expect(screen.getByRole('button', { name: 'サモンカードをめくる' })).toBeInTheDocument()
+    expect(row().querySelector('img')!.getAttribute('src')).toContain('/cards/back/')
+  })
+
+  it('中身が分かった後は、2 行目に呼べる相手の名前。絵は、伏せたカードのまま', () => {
+    names[summon] = 'ジョウ・ワーム'
+    open(reward({ goldClaimed: true, relicId: null, summonCardId: summon, summonCardClaimed: true }))
+    expect(lines()).toEqual(['サモンカード', 'ジョウ・ワーム'])
+    expect(row().querySelector('img')!.getAttribute('src')).toContain('/cards/back/')
+  })
 })
 
 describe('宝箱', () => {

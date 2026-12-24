@@ -3,7 +3,8 @@
 // 座標と上限は、v1 の地図・ルームの共有のペン（room/strokes.ts）と同じ。どちらの画面で引いた線も、同じマスの上に出る。
 import type { MapDto, RunSnapshotDto } from '../../api/types'
 import type { RoomContextValue } from '../../room/RoomContext'
-import { MAX_STROKE_POINTS, PEN_WIDTH_PX, STROKE_MAX, STROKE_MIN, lastStrokeIdOf, newStrokeId, removeStrokes, upsertStroke, type RoomStroke } from '../../room/strokes'
+import { MAX_STROKE_POINTS, PEN_WIDTH_PX, STROKE_MAX, STROKE_MIN, newStrokeId, upsertStroke, type RoomStroke } from '../../room/strokes'
+import { themeOf } from '../ui/heroThemes'
 import type { Paint } from '../ui/pixelArt'
 import { MAP_COLUMNS, type MapBox, type MapPoint } from './runLogic'
 
@@ -12,16 +13,20 @@ export type PenDesk = {
   /** 今の地図の線（引いた順）。 */
   lines: () => readonly RoomStroke[]
   subscribe: (listener: () => void) => () => void
-  /** 自分の線に付ける名前（戻す・全消は、自分の線だけに効く）。 */
+  /** 自分の線に付ける名前。1 人の旅は主人公の ID、ルームはメンバーの ID。 */
   me: string
+  /** 線の色 = 引いた主人公の色。 */
   colorOf: (memberId: string) => Paint
   /** 同じ ID なら伸ばした物に置き換える。 */
   draw: (stroke: RoomStroke) => void
   undo: () => void
   clear: () => void
-  /** 引いた線が、ほかの人の地図にも出る。 */
+  /** 引いた線が、ほかの人の地図にも出る（戻す・全消は、自分の線だけに効く）。 */
   shared?: boolean
 }
+
+/** 主人公のペンの色。 */
+export const inkOf = (characterId: string | undefined): Paint => themeOf(characterId).kit.ink
 
 // ---------------------------------------------------------------- 座標
 
@@ -62,9 +67,6 @@ export function addPoint(points: readonly number[], point: readonly [number, num
 // ---------------------------------------------------------------- 1 人の旅の線
 
 const NO_LINES: readonly RoomStroke[] = []
-const SOLO = 'solo'
-/** 地図の道の色（金 = 歩いた道、水晶 = 行ける道）と紛れない色。 */
-const SOLO_INK: Paint = '#FF5FAE'
 
 // 覚えておくのは、今の旅の、今の層の 1 枚だけ。別の層・別の旅・別の人の地図に引くと、前の線は無くなる。
 let sheet: { key: string; lines: readonly RoomStroke[] } = { key: '', lines: NO_LINES }
@@ -82,25 +84,25 @@ const subscribe = (listener: () => void) => {
 export const sheetKey = (accountId: string, { run, map }: RunSnapshotDto): string =>
   [accountId, run.currentAct, ...map.nodes.map(({ id, row, column, outgoingNodeIds }) => `${id}:${row}:${column}:${outgoingNodeIds.join('.')}`)].join('|')
 
-/** 1 人の旅のペン。戦闘・報酬・メニューをまたいで残り、ページを読み直すと消える。 */
-export function soloPen(key: string): PenDesk {
+/**
+ * 1 人の旅のペン。戦闘・報酬・メニューをまたいで残り、ページを読み直すと消える。
+ * 何人も動かす旅では、見ている主人公の色で引く。前に引いた線は、引いた人の色のまま残り、戻す・全消は誰の線にも効く。
+ */
+export function soloPen(key: string, hero: string): PenDesk {
   const lines = () => sheet.key === key ? sheet.lines : NO_LINES
   return {
-    lines, subscribe, me: SOLO, colorOf: () => SOLO_INK,
+    lines, subscribe, me: hero, colorOf: inkOf,
     draw: stroke => put(key, upsertStroke(lines(), stroke)),
-    undo: () => {
-      const last = lastStrokeIdOf(lines(), SOLO)
-      if (last) put(key, removeStrokes(lines(), [last]))
-    },
+    undo: () => { if (lines().length > 0) put(key, lines().slice(0, -1)) },
     clear: () => put(key, NO_LINES),
   }
 }
 
-/** ルームのペン。線は席の色で、みんなの地図に出る（持っているのは RoomContext）。 */
+/** ルームのペン。線は、引いた人の主人公の色で、みんなの地図に出る（持っているのは RoomContext）。 */
 export const sharedPen = (
-  { strokes, drawStroke, undoStroke, clearStrokes }: Pick<RoomContextValue, 'strokes' | 'drawStroke' | 'undoStroke' | 'clearStrokes'>, me: string, colorOf: (memberId: string) => string,
+  { strokes, drawStroke, undoStroke, clearStrokes }: Pick<RoomContextValue, 'strokes' | 'drawStroke' | 'undoStroke' | 'clearStrokes'>, me: string, heroOf: (memberId: string) => string | undefined,
 ): PenDesk => ({
-  lines: () => strokes, subscribe: () => () => {}, me, colorOf: id => colorOf(id) as Paint, shared: true,
+  lines: () => strokes, subscribe: () => () => {}, me, colorOf: id => inkOf(heroOf(id)), shared: true,
   draw: drawStroke, undo: () => undoStroke(me), clear: () => clearStrokes(me),
 })
 

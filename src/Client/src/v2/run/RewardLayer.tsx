@@ -11,7 +11,7 @@ import { needsSorting } from '../../components/packLayout'
 import { useCardCatalog, usePotionCatalog } from '../../hooks/useCardCatalog'
 import { useRelicCatalog } from '../../hooks/useRelicCatalog'
 import { useSummonCardCatalog } from '../../hooks/useSummonCardCatalog'
-import { actorSheet, cardBack, potionIcon, relicIcon, systemIcon } from '../../presentation/assets'
+import { cardBack, potionIcon, relicIcon, systemIcon } from '../../presentation/assets'
 import { usePresentationSettings } from '../../presentation'
 import { hasUnclaimedReward } from '../../screens/rewardPresentation'
 import { coinLift } from '../audio/cues'
@@ -36,12 +36,14 @@ const LEAVE_MS = 760
 /** 金貨は、多いほどたくさん飛ぶ。 */
 const coinCount = (gold: number) => Math.max(5, Math.min(18, Math.round(gold / 5)))
 
-function Loot({ id, luck, icon, name, desc, claimed, busy, action, onClaim }: {
+function Loot({ id, luck, icon, name, whose, desc, claimed, busy, action, onClaim }: {
   id: 'gold' | 'relic' | 'potion' | 'summon'
   /** よい物は、絵の後ろで光の筋が回る。 */
   luck?: Luck
   icon: ReactNode
   name: string
+  /** 名前の 2 行目（めくったサモンカードの、呼べる相手）。 */
+  whose?: string
   desc?: ReactNode
   claimed: boolean
   busy: boolean
@@ -53,11 +55,12 @@ function Loot({ id, luck, icon, name, desc, claimed, busy, action, onClaim }: {
       <span className="kv-loot__icon" aria-hidden="true">{luck !== undefined && !claimed && <Rays luck={luck} radius={48} dot={2} />}{icon}</span>
       <span className="kv-loot__text">
         <b>{name}</b>
+        {whose && <b>{whose}</b>}
         {desc && <span className="kv-loot__desc">{desc}</span>}
       </span>
       {claimed
         ? <span className="kv-loot__done">受取済</span>
-        : <button type="button" className="kv-btn kv-btn--small" disabled={busy} onClick={onClaim} aria-label={`${name}を${action}`}>{action}</button>}
+        : <button type="button" className="kv-btn kv-btn--small" disabled={busy} onClick={onClaim} aria-label={`${name}${whose ? `「${whose}」` : ''}を${action}`}>{action}</button>}
     </li>
   )
 }
@@ -257,7 +260,8 @@ export function RewardLayer({ tools, reward, clock, chest = false, desk, onClose
                 claimed={reward.potionClaimed} busy={busy} action="受け取る" onClaim={() => void claim(send.potion, 'reward', 'potion')} />
             )}
             {summonId && (
-              <Loot id="summon" icon={<img src={summonKnown && summonSource ? actorSheet('enemies', summonSource, 'stand') : cardBack()} className={summonKnown ? 'kv-loot__foe' : 'kv-loot__back'} alt="" draggable={false} />} name={summonKnown && summonName ? `サモンカード「${summonName}」` : 'サモンカード'}
+              // めくった後も、絵は伏せたカードのまま。呼べる相手は、2 行目の名前で分かる。
+              <Loot id="summon" icon={<img src={cardBack()} className="kv-loot__back" alt="" draggable={false} />} name="サモンカード" whose={summonKnown ? summonName : undefined}
                 desc={summonKnown ? undefined : '倒した敵が落としたカード。中身は、めくるまで分かりません。'}
                 claimed={summonClaimed} busy={busy} action="めくる" onClaim={() => setRevealing(true)} />
             )}

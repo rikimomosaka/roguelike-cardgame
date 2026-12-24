@@ -23,14 +23,19 @@ test('one player leads two heroes: relics, hands and AUTO per hero, and rewards 
   await presetMotionLevel(page, 'off')
   await signUp(page, 'ui-v2-party')
 
-  // 隊に加えた順に並び、先頭がホストになる。
+  // チームに加えた順に並び、先頭がホストになる。並びの顔をつかんで動かすと、入れ替わる（右の端が先頭）。
   await menuOf(page).getByRole('button', { name: /^新しい旅/ }).click()
   const band = page.locator('.kv-select__band')
   await page.getByRole('button', { name: SERA, exact: true }).click()
-  await band.getByRole('button', { name: '隊に加える' }).click()
+  await band.getByRole('button', { name: 'チームに加える' }).click()
   await page.getByRole('button', { name: SHION, exact: true }).click()
-  await band.getByRole('button', { name: '隊に加える' }).click()
-  await page.getByRole('button', { name: '2人で出立' }).click()
+  await band.getByRole('button', { name: 'チームに加える' }).click()
+  const face = (order: number, name: string) => band.getByRole('button', { name: `${order}人目 ${name}` })
+  await face(2, SHION).dragTo(face(1, SERA), { steps: 6 })
+  await expect(face(1, SHION)).toBeVisible()
+  await face(2, SERA).dragTo(face(1, SHION), { steps: 6 })
+  await expect(face(1, SERA)).toBeVisible()
+  await page.getByRole('button', { name: 'ゲームを開始する' }).click()
 
   // 1 人目がレリックを決めると、まだの人へ替わる。
   await pressNode(page, 'here')
@@ -104,7 +109,7 @@ test('two people gather by number: votes, each other\'s cards, and a guest who d
   const host = await comeIn(browser, 'ui-v2-host')
   const guest = await comeIn(browser, 'ui-v2-guest')
 
-  // 番号で集まり、別々の主人公を選ぶ。ほかの人が選んだ主人公は、だれの物かが出て、選べない。
+  // 番号で集まり、別々のキャラクターを選ぶ。ほかの人が選んだキャラクターは、だれの物かが出て、選べない。
   await menuOf(host.page).getByRole('button', { name: /^マルチプレイ/ }).click()
   await host.page.getByRole('button', { name: 'ルームを作る' }).click()
   const number = host.page.locator('.kv-lobby__code b')

@@ -106,7 +106,7 @@ export function RunHeader({ run, hp, inBattle, heldRelics = 0, heldDeck, heldPac
   // 金貨が飛んで来るのに合わせて数える。
   const gold = useCountUp(run.gold, 620, 400)
   const low = current > 0 && current / Math.max(1, max) <= 0.3
-  const { ref: relicRow, width: relicRoom } = useRelicRoom(stage.width - (inBattle ? 850 : 940))
+  const { ref: relicRow, width: relicRoom } = useRelicRoom(stage.width - (inBattle ? 760 : 850))
   const owned = heldRelics ? run.relics.slice(0, -heldRelics) : run.relics
   const relics = owned.slice(0, relicsShown(owned.length, relicRoom))
   /** 開いた時からある物は、飛んで来たようには見せない。 */
@@ -121,9 +121,10 @@ export function RunHeader({ run, hp, inBattle, heldRelics = 0, heldDeck, heldPac
       <HeroFace run={run} onOpen={onHero} />
       <div className="kv-head__hp" role="group" aria-label={`HP ${current}/${max}`} data-low={low ? 'true' : undefined}>
         <i className="kv-head__heart" aria-hidden="true" />
-        <span className="kv-hp" aria-hidden="true" data-low={low ? 'true' : undefined}
-          style={{ '--kv-hp-ratio': Math.max(0, Math.min(1, current / Math.max(1, max))) } as CSSProperties} />
-        <span className="kv-head__hpnum" aria-hidden="true"><PixelNumber value={shownHp} tone={low ? 'ruby' : 'white'} /><small className="kv-num">/{max}</small></span>
+        <span className="kv-head__life" aria-hidden="true">
+          <span className="kv-hp" data-low={low ? 'true' : undefined} style={{ '--kv-hp-ratio': Math.max(0, Math.min(1, current / Math.max(1, max))) } as CSSProperties} />
+          <span className="kv-head__hpnum"><PixelNumber value={shownHp} dot={stage.compact ? 3 : 2} tone={low ? 'ruby' : 'white'} /><small className="kv-num">/{max}</small></span>
+        </span>
         {!inBattle && <Delta value={run.currentHp} />}
       </div>
       <div className="kv-head__gold" role="group" aria-label={`ゴールド ${run.gold}`}>
@@ -149,14 +150,14 @@ export function RunHeader({ run, hp, inBattle, heldRelics = 0, heldDeck, heldPac
       <PlayClock key={run.playSeconds} base={run.playSeconds} />
       <nav className="kv-head__nav" aria-label="持ち物とメニュー">
         <button type="button" className="kv-head__btn" onClick={onDeck} aria-label={`デッキ ${run.deck.length}枚`}>
-          <img className="kv-icon" data-kv-dock="deck" src={systemIcon('deck')} alt="" draggable={false} />
-          <span aria-hidden="true">デッキ<b key={deckCount.rose} className="kv-num" data-rose={deckCount.rose ? 'true' : undefined}>{deckCount.shown}</b></span>
+          <i className="kv-backs" data-kv-dock="deck" aria-hidden="true" />
+          <b key={deckCount.rose} className="kv-num" data-rose={deckCount.rose ? 'true' : undefined} aria-hidden="true">{deckCount.shown}</b>
         </button>
         {!inBattle && (
           <button type="button" className="kv-head__btn" onClick={onPack} data-alert={needsSorting(run.backpack) ? 'true' : undefined}
             aria-label={`バックパック ${packed}/${packCells}マス`}>
             <img data-kv-dock="pack" src={relicIcon('wide_backpack')} alt="" draggable={false} width={32} height={32} />
-            <span aria-hidden="true">バッグ<b key={packCount.rose} className="kv-num" data-rose={packCount.rose ? 'true' : undefined}>{packCount.shown}/{packCells}</b></span>
+            <b key={packCount.rose} className="kv-num" data-rose={packCount.rose ? 'true' : undefined} aria-hidden="true">{packCount.shown}/{packCells}</b>
           </button>
         )}
         <button type="button" className="kv-head__btn" onClick={onMenu} aria-label="メニュー">

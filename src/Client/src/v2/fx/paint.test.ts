@@ -1,10 +1,12 @@
 // ドットの演出の計算: 名乗りの帯・光の筋・魔法陣・集まって崩れる絵。
 import { describe, expect, it } from 'vitest'
-import { bandCenter, bandClip, bandOpen, paintBand, paintRays, type Band } from './bandPaint'
+import { bandCenter, bandOpen, paintBand, paintRays, type Band } from './bandPaint'
+import { blazePainter } from './blazePaint'
 import { AURA_PAD, paintBlade, paintOmen } from './omenPaint'
-import { PACK, paintPack, type PackPose } from './packPaint'
+import { PACK, PACK_FOCUS, paintMouth, paintPackBack, paintPackFront, stripShift, type PackLook, type PackPose } from './packPaint'
 import { sharpen, Swarm, type Picture } from './pixels'
 import { magicCircle, NIGHT, TONE, type Field } from './plot'
+import { HERO_THEMES, themeOf } from '../ui/heroThemes'
 
 const field = (width: number, height: number): Field => ({ width, height, out: new Uint32Array(width * height) })
 /** 打たれた画素の座標。 */
@@ -13,10 +15,24 @@ const painted = ({ width, out }: Field) => [...out].flatMap((color, i) => color 
 describe('名乗りの帯', () => {
   const band: Band = { y: 40, half: 20, slant: 16 }
 
-  it('開いて、とどまって、閉じる', () => {
-    expect([0, 0.13, 0.5, 0.88, 1].map(bandOpen)).toEqual([0, 1, 1, 1, 0])
+  it('開いて、とどまる', () => {
+    expect([0, 0.13, 0.5, 0.88, 1].map(bandOpen)).toEqual([0, 1, 1, 1, 1])
     expect(bandOpen(0.05)).toBeGreaterThan(0.5)
-    expect(bandOpen(0.94)).toBeCloseTo(0.5)
+  })
+
+  it('終わりは、右の端から左へ走り去る。細い線になって残らない', () => {
+    let last = Infinity
+    for (const t of [0.9, 0.93, 0.96, 0.98]) {
+      const at = field(120, 80)
+      paintBand(at, band, { tone: 'crystal', t, ms: 0 })
+      const columns = new Map<number, number>()
+      for (const { x } of painted(at)) columns.set(x, (columns.get(x) ?? 0) + 1)
+      const right = Math.max(...columns.keys())
+      expect(right).toBeLessThan(last)
+      last = right
+      // 残っている所は、端のほどけた所を除いて、帯の太さのまま。
+      for (const [x, thick] of columns) if (x < right - 28) expect(thick).toBe(41)
+    }
   })
 
   it('始まりと終わりには、何も打たない', () => {
@@ -53,13 +69,41 @@ describe('名乗りの帯', () => {
     expect(bright({ at: 100, half: 42 })).toBe(0)
   })
 
-  it('切り抜く形は、帯の下の縁を左右の端まで通る', () => {
-    const points = [...bandClip(band, 120, 4).matchAll(/([\d.-]+)px ([\d.-]+)px/g)].map(([, x, y]) => [Number(x), Number(y)])
-    expect(points.slice(0, 2)).toEqual([[0, 0], [480, 0]])
-    expect(points[2]).toEqual([480, (bandCenter(band, 119, 120) + 19) * 4])
-    expect(points.at(-1)).toEqual([0, (bandCenter(band, 0, 120) + 19) * 4])
-    // 縁は階段: となりの点とは、横か縦のどちらかだけが変わる。
-    for (let i = 3; i < points.length; i++) expect(points[i][0] === points[i - 1][0] || points[i][1] === points[i - 1][1]).toBe(true)
+})
+
+describe('奥義の、画面いっぱいの地', () => {
+  const [w, h] = [160, 90]
+  const from = { x: 40, y: 50 }
+  const calm = { x: 115, y: 50, rx: 26, ry: 14 }
+  const blaze = blazePainter(w, h, { focus: { x: 42, y: 36 }, calm, from }, { tone: 'scarlet', accent: 'silver', mark: 'flame' })
+  const draw = (t: number, ms = 400) => {
+    const at = field(w, h)
+    blaze(at, t, ms)
+    return painted(at)
+  }
+  const away = ({ x, y }: { x: number; y: number }) => Math.hypot(x + 0.5 - from.x, y + 0.5 - from.y)
+
+  it('主人公の体から広がって画面を埋め、同じ所から丸く開いて、何も残さず終わる', () => {
+    expect(draw(0)).toEqual([])
+    const early = draw(0.02)
+    expect(early.length).toBeGreaterThan(200)
+    expect(Math.max(...early.map(away))).toBeLessThan(80)
+    for (const t of [0.1, 0.5, 0.85]) expect(draw(t)).toHaveLength(w * h)
+    let hole = 0
+    for (const t of [0.9, 0.94, 0.98]) {
+      const near = Math.min(...draw(t).map(away))
+      expect(near).toBeGreaterThan(hole)
+      hole = near
+    }
+    expect(draw(1)).toEqual([])
+  })
+
+  it('字の後ろには、明るい筋も印も通さない', () => {
+    const bright = new Set([...TONE.scarlet.slice(0, 3), ...TONE.silver.slice(0, 2)])
+    for (let ms = 0; ms < 1600; ms += 80) {
+      const behind = draw(0.5, ms).filter(({ x, y }) => Math.hypot((x - calm.x) / calm.rx, (y - calm.y) / calm.ry) < 0.9)
+      expect(behind.filter(({ color }) => bright.has(color))).toEqual([])
+    }
   })
 })
 
@@ -89,35 +133,63 @@ describe('光の筋と魔法陣', () => {
 })
 
 describe('カードパック', () => {
-  const pose: PackPose = { tone: 'crystal', accent: 'gold', mark: 'crescent', tear: 0, from: 'left', glow: 0, gone: 0, sheen: 0 }
-  const draw = (over: Partial<PackPose>) => {
+  const printed = (paint: typeof paintPackBack, look: PackLook = themeOf('guardian_mireille')) => {
+    const at = field(PACK.w, PACK.h)
+    paint(at, look)
+    return painted(at)
+  }
+  const pose: PackPose = { tone: 'crystal', tear: 0, from: 'left', glow: 1, gone: 0 }
+  const light = (over: Partial<PackPose>) => {
     const at = field(PACK.width, PACK.height)
-    paintPack(at, { ...pose, ...over })
+    paintMouth(at, { ...pose, ...over })
     return painted(at)
   }
 
-  it('閉じている間は、袋の形の中だけに打つ', () => {
-    const dots = draw({})
-    expect(dots.length).toBeGreaterThan(PACK.w * PACK.h * 0.9)
-    expect(dots.every(({ x, y }) => x >= PACK.left && x < PACK.left + PACK.w && y >= PACK.top && y < PACK.top + PACK.h)).toBe(true)
+  it('本物のパックのように縦に長い。どの行も、両端は夜の色の縁取り', () => {
+    expect(PACK.h / PACK.w).toBeGreaterThan(1.7)
+    const dots = printed(paintPackBack)
+    expect(dots.length).toBeGreaterThan(PACK.w * PACK.h * 0.95)
+    for (let y = 4; y < PACK.h - 4; y++) {
+      const row = dots.filter(dot => dot.y === y)
+      expect([row[0].color, row[row.length - 1].color]).toEqual([NIGHT, NIGHT])
+    }
+  })
+
+  it('手前に重ねる照りと帯は、主人公の顔を塗りつぶさない', () => {
+    const face = printed(paintPackFront).filter(({ x, y }) => Math.hypot(x - PACK_FOCUS.x, y - PACK_FOCUS.y) < 30)
+    expect(Math.max(...face.map(({ color }) => color >>> 24))).toBeLessThan(200)
+  })
+
+  it('どの主人公の袋も、違う姿になる', () => {
+    const looks = HERO_THEMES.map(theme => [paintPackBack, paintPackFront].flatMap(paint => printed(paint, theme).filter((_, i) => i % 31 === 0).map(({ color }) => color)).join())
+    expect(new Set(looks).size).toBe(HERO_THEMES.length)
   })
 
   it('裂いた所からだけ、上へ光がもれる。右の端から裂けば、右からもれる', () => {
     const middle = PACK.left + PACK.w / 2
-    const above = (over: Partial<PackPose>) => draw({ glow: 1, ...over }).filter(({ y }) => y < PACK.top - 2)
-    const left = above({ tear: 0.4 })
-    expect(left.length).toBeGreaterThan(20)
+    expect(light({})).toEqual([])
+    const left = light({ tear: 0.4 })
+    expect(left.length).toBeGreaterThan(100)
     expect(left.every(({ x }) => x < middle)).toBe(true)
-    const right = above({ tear: 0.4, from: 'right' })
-    expect(right.length).toBeGreaterThan(20)
+    const right = light({ tear: 0.4, from: 'right' })
+    expect(right.length).toBeGreaterThan(100)
     expect(right.every(({ x }) => x >= middle)).toBe(true)
-    expect(above({ tear: 0.9 }).length).toBeGreaterThan(left.length)
+    expect(light({ tear: 0.9 }).length).toBeGreaterThan(left.length)
   })
 
-  it('開いた後は、散っていく', () => {
-    const counts = [0, 0.4, 0.8].map(gone => draw({ tear: 1, glow: 1, gone }).length)
+  it('切れ端は、先に裂けた所ほど高くめくれる。まだ裂けていない所は動かない', () => {
+    const at = (x: number, over: Partial<PackPose> = {}) => stripShift({ ...pose, tear: 0.5, ...over }, x)
+    expect(at(2).dy).toBeLessThan(at(40).dy)
+    expect(at(40).dy).toBeLessThan(0)
+    expect(at(100).dy).toBeCloseTo(0)
+    expect(at(100, { from: 'right' }).dy).toBeLessThan(0)
+    expect(at(100, { from: 'right' }).dx).toBeLessThan(0)
+  })
+
+  it('開いた後は、光も散っていく', () => {
+    const counts = [0, 0.5, 0.9].map(gone => light({ tear: 1, gone }).length)
     expect(counts[1]).toBeLessThan(counts[0])
-    expect(counts[2]).toBeLessThan(counts[1])
+    expect(counts[2]).toBeLessThan(counts[1] / 2)
   })
 })
 

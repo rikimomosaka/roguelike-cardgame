@@ -131,6 +131,17 @@ describe('そのほかの位置', () => {
     }
   })
 
+  it('コンボの数字は、キャラの足元の線より上に出て、立てた札にも隠れない', () => {
+    for (const stage of [base, wide, tall, ...PHONES]) {
+      const { combo, ground } = fieldLayout(stage)
+      const { combo: up, hoverScale } = metricsOf(stage)
+      if (!stage.compact) expect(combo.y).toBeLessThan(ground)
+      expect(combo.y).toBeLessThan(ground + 60)
+      // 立てた札の上の端より上（小さい画面の札は、戦場の真ん中まで届くので除く）。
+      if (!stage.compact) expect(up).toBeGreaterThan(CARD.height * hoverScale + 10)
+    }
+  })
+
   it.each(PHONES)('小さい画面でも、中央に出る札が、上の帯（54 px）と手札に重ならない（%o）', stage => {
     const { y, s } = centerPose(stage)
     expect(y - CARD.height * s / 2).toBeGreaterThan(56)

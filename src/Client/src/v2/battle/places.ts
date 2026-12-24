@@ -1,6 +1,5 @@
 // src/Client/src/v2/battle/places.ts
 // 戦場のキャラの立ち位置。純粋関数だけ。
-import type { TileKind } from '../../api/types'
 import type { CharacterDemo } from '../../screens/BattleScreen'
 import { allyFormation } from '../../screens/battleScreen/partyControl'
 import { anchorsOf, SPRITE, SPRITE_FOOT } from './heads'
@@ -193,20 +192,6 @@ export function landingOf(from: Point, { headX, headY, bodyX, centerY, tag }: Pl
   const [a, b] = [at(headY), at(headY + FACE)]
   const crossing = Math.max(a, b) > headX - FACE_HALF && Math.min(a, b) < headX + FACE_HALF
   return crossing ? { x: headX, y: Math.round(headY - 20 * tag) } : { x: bodyX, y: centerY }
-}
-
-const DOMAIN: Readonly<Partial<Record<TileKind, { radius: number; tone: 'gold' | 'ruby' }>>> = { Elite: { radius: 150, tone: 'gold' }, Boss: { radius: 188, tone: 'ruby' } }
-const DOMAIN_FLAT = 0.16
-/** コンボの数字と「コンボ」の字が使う幅の半分（拡大する前）。 */
-const COMBO_HALF = 112
-
-/** 強敵・ボスの足元に広がる魔法陣。体の後ろの床に描き、足元の体力の棒と、真ん中のコンボの数字までは広げない。 */
-export function domainOf(kind: TileKind, foes: readonly Place[], stage: Size): { x: number; y: number; radius: number; flat: number; tone: 'gold' | 'ruby' } | null {
-  const shape = DOMAIN[kind]
-  if (!shape || foes.length === 0) return null
-  const x = Math.round(foes.reduce((sum, foe) => sum + foe.x, 0) / foes.length)
-  const radius = Math.max(96, Math.min(shape.radius, Math.floor(x - stage.width / 2 - COMBO_HALF * metricsOf(stage).tag)))
-  return { x, y: Math.round(foes[0].ground + 8 - radius * DOMAIN_FLAT), radius, flat: DOMAIN_FLAT, tone: shape.tone }
 }
 
 /** 指している所にいるキャラ。重なっている所は、体の中心に近い方。 */

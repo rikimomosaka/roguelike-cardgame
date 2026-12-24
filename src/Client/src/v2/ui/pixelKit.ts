@@ -2,9 +2,12 @@
 // 窓・ボタン・枠・カーソルの絵を打ち、CSS 変数（--kv-*）として渡す。主人公ごとの色と飾り（heroThemes.ts）で打ち直せる。
 // 1 ドット = 舞台の 2 px。CSS では「border-image: var(--kv-win) 12 / 24px」のように、切り分けの 2 倍の太さで使う。
 import { MARKS, type Mark } from '../fx/marks'
+import { drawBackIcon } from './cardBackIcons'
 import { BASE, type Gem, type HeroTheme, type KitTheme, type Metal } from './heroThemes'
 import { bitmap, copy, dithered, dot, enlarge, flipX, frame, legible, mixPaint, outline, ramp, stamp, type Bitmap, type Paint, type Rim } from './pixelArt'
 import { DIGIT_TONES, digitSheet, type DigitTone } from './pixelDigits'
+import { drawPennants } from './pennants'
+import { drawPlates } from './plates'
 import { drawVessel } from './vessels'
 
 const INK = '#070A1C' as const satisfies Paint
@@ -177,7 +180,7 @@ const QUILL = [
   'oppo..........',
   'ooo...........',
 ] as const
-const quill = (metal: Metal) => stamp(QUILL, { o: INK, w: '#FFFFFF', l: metal.light, c: metal.mid, d: metal.dark, p: '#FF5FAE' })
+const quill = ({ metal, ink }: Pick<KitTheme, 'metal' | 'ink'>) => stamp(QUILL, { o: INK, w: '#FFFFFF', l: metal.light, c: metal.mid, d: metal.dark, p: ink })
 
 /** 体力の印。 */
 const HEART = [
@@ -363,13 +366,15 @@ export function drawKit(theme: KitTheme = BASE.kit, mark: Mark | null = null) {
     burn: burnStrip(),
     spear: stamp(SPEAR, gemPalette(gem)),
     'spear-left': flipX(stamp(SPEAR, gemPalette(gem))),
-    quill: quill(metal),
+    quill: quill(theme),
+    ...drawPennants(theme),
     /** その主人公の飾り（見出しやコンボの脇に置く）。 */
     crest: stamp(theme.corner, cornerPalette(theme)),
     energy: energy(gem, second), 'energy-low': energy(dull, { ...dull, body: mixPaint(dull.body, dull.deep, 0.5) }),
     /** 二色の器の、色が入れ替わった姿（転相した時）。 */
     'energy-alt': energy(second, gem),
     // 戦闘
+    ...drawPlates(theme, mark ?? BASE.mark),
     shield: blockShield(SILVER, GEMS.crystal), 'shield-calm': blockShield(SILVER, { ...GEMS.crystal, body: '#3D7BFF', deep: '#1B3FB8' }), 'shield-motion': blockShield(SILVER, GEMS.ruby),
     bead: stamp(['.oo.', 'olco', 'ocdo', '.oo.'], gemPalette(aim)), 'bead-on': stamp(['.oo.', 'olco', 'ocdo', '.oo.'], gemPalette(GEMS.ruby)),
     reticle: reticle(aim), 'reticle-on': reticle(GEMS.ruby),
@@ -381,11 +386,11 @@ export function drawKit(theme: KitTheme = BASE.kit, mark: Mark | null = null) {
 }
 
 /** ウインドウの外まで拡大できない「マウスの矢印」は、2 倍にした絵そのものを渡す。 */
-export function drawPointers({ gem, metal }: Pick<KitTheme, 'gem' | 'metal'> = BASE.kit) {
+export function drawPointers(theme: Pick<KitTheme, 'gem' | 'metal' | 'ink'> = BASE.kit) {
   return {
-    'point': enlarge(stamp(POINTER, gemPalette(gem)), 2),
+    'point': enlarge(stamp(POINTER, gemPalette(theme.gem)), 2),
     'point-on': enlarge(stamp(POINTER, gemPalette(GEMS.gold)), 2),
-    'point-quill': enlarge(quill(metal), 2),
+    'point-quill': enlarge(quill(theme), 2),
   } satisfies Record<string, Bitmap>
 }
 /** 矢印の先・ペン先の位置（px）。 */
@@ -425,9 +430,16 @@ export function dressKit(theme: HeroTheme, root: HTMLElement = document.document
   for (const [name, value] of varsOf(theme)) if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value)
 }
 
+/** カードの裏面を重ねた印（どの主人公でも同じ）。 */
+const BACKS = { '--kv-backs-deck': 'deck', '--kv-backs-draw': 'draw', '--kv-backs-discard': 'discard' } as const
+
 /** 全部の部品を CSS 変数にする（起動した時に 1 度だけ）。 */
 export function installPixelKit(root: HTMLElement = document.documentElement) {
   dressKit(BASE, root)
+  for (const [name, pile] of Object.entries(BACKS)) {
+    const url = toUrl(drawBackIcon(pile))
+    if (url) root.style.setProperty(name, url)
+  }
   for (const tone of Object.keys(DIGIT_TONES) as DigitTone[]) {
     const url = toUrl(digitSheet(tone))
     if (url) root.style.setProperty(`--kv-num-${tone}`, url)

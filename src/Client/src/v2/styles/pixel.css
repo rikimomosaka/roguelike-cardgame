@@ -226,6 +226,10 @@ html[data-motion='reduced'] .kv-stage [data-kv-motion='decor'] {
 
 /* 16×16 のドットの印（public/assets/icons）を、2 倍で出す。 */
 .kv-icon { display: block; flex: none; width: 32px; height: 32px; image-rendering: pixelated; }
+/* デッキ・山札・捨札の印（カードの裏面を重ねた物。ui/cardBackIcons.ts）。 */
+.kv-backs { display: block; flex: none; width: 38px; height: 38px; background: var(--kv-backs-deck) center / 38px 38px no-repeat; image-rendering: pixelated; }
+.kv-backs[data-pile='draw'] { background-image: var(--kv-backs-draw); }
+.kv-backs[data-pile='discard'] { background-image: var(--kv-backs-discard); }
 
 /* ---------------------------------------------------------- 窓 */
 

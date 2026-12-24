@@ -54,7 +54,9 @@ describe('待合', () => {
   it('空いている主人公は、押すと自分の物になる。ほかの人の物と準備中の人は、見るだけ', async () => {
     await open(room([seat(0), seat(1, { characterId: 'striker_shion' })]))
     await press('シオン（fuyu が選択中）')
+    expect(screen.getByRole('status')).toHaveTextContent('fuyu が選択中です。')
     await press('だれか（準備中）')
+    expect(screen.queryByRole('button', { name: /^初期デッキ/ })).toBeNull()
     expect(rooms.setRoomCharacter).not.toHaveBeenCalled()
     expect(button('だれか（準備中）')).toHaveAttribute('aria-pressed', 'true')
     await press('カイン')
@@ -64,7 +66,7 @@ describe('待合', () => {
 
   it('見ている自分の主人公をもう一度押すと、選ぶのをやめる。準備を済ませた後は替えられない', async () => {
     const { turn } = await open(room([seat(0, { characterId: 'default' }), seat(1)]))
-    await press('セラ（あなたの主人公）')
+    await press('セラ（あなたのキャラクター）')
     expect(rooms.setRoomCharacter).toHaveBeenLastCalledWith('aki', null)
     await turn(room([seat(0, { characterId: 'default', ready: true }), seat(1)]))
     await press('カイン')

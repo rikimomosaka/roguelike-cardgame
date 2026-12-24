@@ -99,7 +99,7 @@ export type Task = { lines: readonly Line[]; band: string; at: string }
 
 export const HELLO = linesOf('0-1', '0-3')
 /** 主人公選びは、この練習ではとばす（つかさが主人公になる）。 */
-export const TODAY: Line = { face: 'talk', text: '冒険の前には、まず主人公を選ぶよ。得意なことも戦い方も、みんなぜんぜん違うんだ～！\n今日はわたし、「歌言つかさ」が主人公！' }
+export const TODAY: Line = { face: 'talk', text: '冒険の前には、まずキャラクターを選ぶよ。得意なことも戦い方も、みんなぜんぜん違うんだ～！\n今日はわたし、「歌言つかさ」が主人公！' }
 
 const START = '.kv-node[data-state="here"]'
 const LENS = '.kv-offering__row > li:nth-child(2) .kv-stand'
@@ -157,9 +157,9 @@ export const REWARD_TASKS: Readonly<Record<RewardTask, Task>> = {
   pack: {
     lines: [
       { face: 'smile', text: '右はカードの報酬！ カードパックを押すと、開けられるよ。\n端から横になぞって、自分の手で破るのも楽しいんだ～！', at: '.kv-pack' },
-      { face: 'talk', text: '中のカードは、裏向きで出てくるの。押すか、なぞって、表にしてね。\n待ちきれない時は「まとめてめくる」！', at: '.kv-reward__take', high: true },
+      { face: 'talk', text: '中のカードは、裏向きで出てくるの。押すか、なぞって、表にしてね。\n待ちきれない時は「まとめてめくる」！', at: '.kv-reward__take .kv-btn', high: true },
     ],
-    band: 'カードパックを開けて、カードを全部表にしよう', at: '.kv-reward__fan',
+    band: 'カードパックを開けて、カードを全部表にしよう', at: '.kv-pack, .kv-reward__fan',
   },
   card: {
     lines: [

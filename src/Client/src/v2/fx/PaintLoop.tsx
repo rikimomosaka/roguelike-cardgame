@@ -49,7 +49,8 @@ export function PaintLoop({ width, height, dot, ms, paint, still, stillAt = 0.5,
     const step = (now: number) => {
       const tick = Math.floor(now / FRAME_MS)
       const t = Math.max(0, Math.min(1, (now - born) / ms))
-      if (tick !== last) {
+      // 終わりのこまは、いつも打つ（打たずに止まると、閉じかけの絵が残る）。
+      if (tick !== last || t === 1) {
         last = tick
         show(t, runs ? Math.max(0, now - born) : 0)
       }

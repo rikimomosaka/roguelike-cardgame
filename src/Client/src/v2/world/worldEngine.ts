@@ -524,12 +524,15 @@ export class WorldEngine {
 
   private move(step: number) {
     const { wisp, pan, dim } = this
+    const place = this.here?.place
     const follow = 1 - Math.exp(-step * 7)
     wisp.x += (wisp.tx - wisp.x) * follow
     wisp.y += (wisp.ty - wisp.y) * follow
-    wisp.on += (wisp.want - wisp.on) * (1 - Math.exp(-step * 4))
+    // 戦場では、カーソルの灯も、景色のずれも消えていく（途中で場所が替わっても、急には動かさない）。
+    const want = place?.steady ? 0 : wisp.want
+    wisp.on += (want - wisp.on) * (1 - Math.exp(-step * 4))
     const slow = 1 - Math.exp(-step * 2.6)
-    const led = this.sway && wisp.want > 0 && !this.here?.place.still
+    const led = this.sway && want > 0 && !place?.still
     const lead = led ? { x: wisp.tx / this.stage.width - 0.5, y: wisp.ty / this.stage.height - 0.5 } : NO_DRIFT
     this.pan = { x: pan.x + (lead.x - pan.x) * slow, y: pan.y + (lead.y - pan.y) * slow }
     const flat = ground.peopled() ? 1 : 0

@@ -161,7 +161,7 @@ export function HubScreen({ notice, onContinue, onNewRun, onRoom, onLesson, onSe
           <li>
             <button type="button" className="kv-command" data-key={inProgress ? undefined : 'true'} disabled={lookup.state === 'loading'}
               onClick={() => inProgress ? setAsk('overwrite') : onNewRun(false)}>
-              <b>新しい旅</b><small>主人公を選んで出立する</small>
+              <b>新しい旅</b><small>キャラクターを選んで始める</small>
             </button>
           </li>
           {rooms && (
@@ -205,7 +205,7 @@ export function HubScreen({ notice, onContinue, onNewRun, onRoom, onLesson, onSe
               <HpBar current={run.currentHp} max={run.maxHp} />
               <dl className="kv-runcard__stats">
                 <div><dt><img className="kv-icon" src={systemIcon('gold')} alt="ゴールド" /></dt><dd>{run.gold}</dd></div>
-                <div><dt><img className="kv-icon" src={systemIcon('deck')} alt="デッキ" /></dt><dd>{run.deck.length}</dd></div>
+                <div><dt><i className="kv-backs" role="img" aria-label="デッキ" /></dt><dd>{run.deck.length}</dd></div>
                 <div>
                   <dt className="kv-hidden">レリック</dt>
                   <dd className="kv-runcard__relics">
@@ -232,7 +232,7 @@ export function HubScreen({ notice, onContinue, onNewRun, onRoom, onLesson, onSe
       {(ask === 'overwrite' || ask === 'playtest') && (
         <Sheet title={ask === 'overwrite' ? '新しい旅を始める' : 'テストプレイを始める'} onClose={() => setAsk(null)} closeLabel="やめる" style={{ width: 540 }}>
           <p style={{ margin: '0 0 20px', lineHeight: 1.8 }}>
-            {ask === 'overwrite' ? '進行中のランは消えます。上書きして、新しく主人公を選びますか？' : '進行中のランは消えます。上書きして、テストプレイ用のデッキで最初から始めますか？'}
+            {ask === 'overwrite' ? '進行中のランは消えます。上書きして、新しくキャラクターを選びますか？' : '進行中のランは消えます。上書きして、テストプレイ用のデッキで最初から始めますか？'}
           </p>
           <div className="kv-sheet__foot">
             <button type="button" className="kv-btn" onClick={() => setAsk(null)}>やめる</button>

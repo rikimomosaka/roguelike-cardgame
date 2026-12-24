@@ -28,11 +28,12 @@ function SkillButton({ skill, onUse, hotkey }: { skill: SkillView; onUse: (id: S
     <button type="button" className="kv-skill" {...tip} data-skill={skill.id} data-usable={reason === null ? 'true' : undefined}
       aria-disabled={reason !== null ? true : undefined} aria-label={`${skill.kind}「${skill.name}」 ゲージ${skill.gaugeCost}${reason ? ` ${reason}` : ''}`}
       aria-keyshortcuts={hotkey} onClick={() => onUse(skill.id)}>
+      {/* 左の座に、要るゲージの数。 */}
+      <span className="kv-skill__cost" aria-hidden="true"><PixelNumber value={skill.gaugeCost} /></span>
       <span className="kv-skill__text">
         <small>{skill.kind}</small>
-        <span className="kv-skill__name" data-long={skill.name.length > 6 ? 'true' : undefined}>{skill.name}</span>
+        <span className="kv-skill__name" data-long={skill.name.length > 6 ? 'very' : skill.name.length > 5 ? 'true' : undefined}>{skill.name}</span>
       </span>
-      <span className="kv-skill__cost" aria-hidden="true"><i className="kv-gem" data-tone="gold" /><PixelNumber value={skill.gaugeCost} tone={reason === null ? 'gold' : 'white'} /></span>
     </button>
   )
 }
@@ -125,7 +126,7 @@ export function TurnControls({ stage, ready, playing, disabled, calling, autoRes
       ) : (
         <button type="button" className="kv-ready" {...readyTip} onClick={onReady} aria-label={ready ? '解除' : 'READY'} aria-keyshortcuts="e"
           aria-disabled={disabled ? true : undefined} data-ready={ready ? 'true' : undefined} data-calling={calling ? 'true' : undefined}>
-          {ready ? '解除' : 'READY'}
+          {ready ? '解除' : <PixelNumber value="READY" />}
         </button>
       )}
       <button type="button" className="kv-auto" {...autoTip} onClick={onAuto} aria-keyshortcuts="a" aria-pressed={autoReserved || autoRunning}
@@ -150,7 +151,7 @@ export function Pile({ id, count, stage, onOpen }: { id: PileId; count: number; 
   return (
     <button type="button" className="kv-pile" {...tip} data-pile={id} data-empty={count === 0 ? 'true' : undefined} style={at(fieldLayout(stage).piles[id])}
       onClick={() => onOpen(id)} aria-label={`${PILE_NAME[id]} ${count}枚`}>
-      <img src={battleIcon(`pile_${id}`)} alt="" draggable={false} width={32} height={32} />
+      {id === 'exhaust' ? <img src={battleIcon('pile_exhaust')} alt="" draggable={false} width={32} height={32} /> : <i className="kv-backs" data-pile={id} aria-hidden="true" />}
       <PixelNumber key={count} value={count} />
     </button>
   )

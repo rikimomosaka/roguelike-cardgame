@@ -192,7 +192,7 @@
 /* 画面の右上の「戻る」（設定・図鑑）。 */
 .kv-backbtn { position: absolute; right: 24px; top: 18px; z-index: 5; }
 
-/* ---------------------------------------------------------- 主人公を選ぶ */
+/* ---------------------------------------------------------- キャラクター選択 */
 
 .kv-select__title { position: absolute; left: 24px; top: 18px; }
 .kv-select__roster { position: absolute; left: 24px; top: 72px; display: grid; gap: 8px; padding: 8px 14px 12px; animation: kv-open 260ms steps(6) both 60ms; }
@@ -215,7 +215,7 @@
 .kv-tile:focus-visible { outline: 2px solid var(--kv-crystal); outline-offset: 2px; }
 .kv-tile[aria-pressed='true'] { border-image-source: var(--kv-slot-on); }
 .kv-tile[aria-pressed='true'] img { filter: none; }
-/* 選んでいる主人公には、水晶が上から指す。 */
+/* 選んでいる人には、水晶が上から指す。 */
 .kv-tile[aria-pressed='true']::after {
   content: '';
   position: absolute;
@@ -232,12 +232,26 @@
 .kv-tile[data-locked] img { filter: grayscale(1) brightness(0.5); }
 .kv-tile__lock { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 3px; background: rgba(7, 10, 28, 0.86); font-size: 14px; line-height: 20px; text-align: center; color: var(--kv-gold-hi); }
 .kv-tile[data-locked] .kv-tile__lock { color: var(--kv-text-faint); }
-.kv-tile__order { position: absolute; left: -2px; top: -2px; width: 24px; height: 24px; background: var(--kv-gold); box-shadow: 0 0 0 2px var(--kv-night); font-size: 16px; font-weight: 400; line-height: 23px; color: #2a1c08; }
+/* 何人目かの旗（ui/pennants.ts）。顔の左上の角から垂れる。先頭の旗は、冠の分だけ高い。 */
+.kv-rankflag { position: absolute; z-index: 1; left: -10px; top: -6px; width: 28px; height: 40px; background: var(--kv-order-2) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
+.kv-rankflag[data-order='1'] { top: -14px; height: 48px; background-image: var(--kv-order-1); }
+.kv-rankflag[data-order='3'] { background-image: var(--kv-order-3); }
+.kv-rankflag[data-order='4'] { background-image: var(--kv-order-4); }
 
 .kv-select__back { position: absolute; left: 24px; bottom: 22px; }
-/* 隊を組む時の札（何人かで行けるサーバーだけ）。 */
-.kv-select__band { position: absolute; left: 122px; bottom: 12px; display: flex; align-items: center; gap: 14px; padding: 7px 12px; animation: kv-open 260ms steps(6) both; }
-.kv-select__band ol { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+/* チームの札（何人かで行けるサーバーだけ）: 左に「加える・外す」、その右に並び。 */
+.kv-select__band { position: absolute; left: 122px; bottom: 12px; display: flex; align-items: center; gap: 16px; padding: 11px 5px 5px 10px; animation: kv-open 260ms steps(6) both; }
+/* 並びは右の端が先頭。席は --kv-pitch おきで、--kv-at が右から何番目か（0 = 先頭）。 */
+.kv-team { --kv-face: 48px; --kv-pitch: 62px; position: relative; width: calc(var(--kv-limit) * var(--kv-pitch)); height: 56px; margin: 0; padding: 0; list-style: none; }
+.kv-team > li { position: absolute; top: 0; right: calc(var(--kv-at) * var(--kv-pitch) + 3px); width: 56px; height: 56px; }
+.kv-team[data-holding] > li:not([data-held]) { transition: right 120ms steps(4); }
+.kv-team > li[data-held] { z-index: 2; }
+.kv-team__empty { border: 4px solid transparent; border-image: var(--kv-slot) 6 fill / 12px stretch; image-rendering: pixelated; opacity: 0.6; }
+.kv-team__face { display: block; width: 100%; height: 100%; padding: 0; border: 4px solid transparent; border-image: var(--kv-slot) 6 fill / 12px stretch; background: none; image-rendering: pixelated; touch-action: none; }
+.kv-team__face:is(:hover, [aria-pressed='true']) { border-image-source: var(--kv-slot-on); }
+.kv-team__face:focus-visible { outline: 2px solid var(--kv-crystal); outline-offset: 2px; }
+[data-held] > .kv-team__face { scale: 1.1; filter: drop-shadow(0 6px 0 rgba(7, 10, 28, 0.6)); }
+/* 図鑑の「だれの旅で出るカードか」の顔。 */
 .kv-bandslot { --kv-face: 40px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: var(--kv-well); box-shadow: inset 0 0 0 2px var(--kv-line); }
 button.kv-bandslot { box-shadow: 0 0 0 2px var(--kv-silver-dark); }
 button.kv-bandslot[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--kv-gold-hi); }
@@ -260,26 +274,42 @@ button.kv-bandslot:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0
   animation: kv-open 280ms steps(6) both;
 }
 .kv-select__trouble { display: grid; gap: 12px; align-content: start; justify-items: start; }
-.kv-select__page { min-height: 0; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 10px; animation: kv-fade 200ms steps(4) both; }
+.kv-select__page { min-height: 0; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 9px; animation: kv-fade 200ms steps(4) both; }
 .kv-select__head { display: flex; align-items: center; gap: 14px; }
+/* 見出しの右の端（初期デッキのボタン・準備中の印）。 */
+.kv-select__corner { flex: none; margin-left: auto; }
+.kv-btn.kv-select__corner { margin-block: -8px; padding-inline: 14px; }
 .kv-select__name { margin: 0; font-size: var(--kv-fs-2xl); font-weight: 400; line-height: 1.25; text-shadow: var(--kv-shade); }
 .kv-select__class { display: inline-flex; align-items: center; gap: 7px; color: var(--kv-text-soft); }
 .kv-select__desc { margin: 0; color: var(--kv-text-soft); line-height: 1.6; }
 
-.kv-statline { display: flex; margin: 0; padding: 7px 0 9px; background: rgba(7, 10, 28, 0.42); box-shadow: 0 -2px 0 var(--kv-silver-dark), 0 2px 0 var(--kv-silver-dark); }
+.kv-statline { display: flex; margin: 0; padding: 6px 0 7px; background: rgba(7, 10, 28, 0.42); box-shadow: 0 -2px 0 var(--kv-silver-dark), 0 2px 0 var(--kv-silver-dark); }
 .kv-statline div { flex: 1; display: grid; justify-items: center; gap: 4px; }
 .kv-statline div + div { box-shadow: -2px 0 0 var(--kv-line); }
 .kv-statline dt { font-size: var(--kv-fs-xs); line-height: 1.3; color: var(--kv-text-faint); white-space: nowrap; }
 .kv-statline dd { display: grid; place-items: center; min-height: 22px; margin: 0; }
 
-.kv-select__abilities { min-height: 0; display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 12px 18px; padding: 4px 6px 4px 0; }
-.kv-ability { display: grid; align-content: start; gap: 4px; min-width: 0; }
+/* 特性・クラス特性・戦技・奥義は、1 つずつ別の欄に分ける。一番上の段が、種類の色の見出しになる。 */
+.kv-select__abilities { --kv-kindrow: 25px; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 8px 10px; padding: 1px 4px 1px 0; }
+.kv-ability {
+  --kv-kind: 255, 205, 110;
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  padding: 0 11px 7px;
+  background: linear-gradient(90deg, rgba(var(--kv-kind), 0.36), rgba(var(--kv-kind), 0.1)) 0 0 / 100% var(--kv-kindrow) no-repeat, rgba(7, 10, 28, 0.38);
+  box-shadow: inset 0 0 0 2px rgba(var(--kv-kind), 0.3);
+}
+.kv-ability[data-tone='violet'] { --kv-kind: 184, 146, 255; }
+.kv-ability[data-tone='crystal'] { --kv-kind: 104, 218, 255; }
+.kv-ability[data-tone='ruby'] { --kv-kind: 255, 104, 132; }
 .kv-ability[data-explained] { cursor: help; }
 .kv-ability[data-explained]:hover .kv-ability__name { color: var(--kv-crystal); }
-.kv-ability:focus-visible { outline: 2px solid var(--kv-crystal); outline-offset: 4px; }
-.kv-ability header { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
-.kv-ability__kind { display: inline-flex; align-items: center; gap: 6px; font-size: var(--kv-fs-xs); line-height: 1.4; color: var(--kv-text-faint); white-space: nowrap; }
-.kv-ability__cost { margin-left: auto; font-size: var(--kv-fs-xs); line-height: 1.4; color: var(--kv-gold); white-space: nowrap; }
+.kv-ability:focus-visible { outline: 2px solid var(--kv-crystal); outline-offset: 0; }
+.kv-ability header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.kv-ability__kind { display: inline-flex; align-items: center; gap: 6px; font-size: var(--kv-fs-xs); line-height: var(--kv-kindrow); color: var(--kv-text); white-space: nowrap; }
+.kv-ability__cost { margin-left: auto; font-size: var(--kv-fs-xs); line-height: var(--kv-kindrow); color: var(--kv-gold-hi); white-space: nowrap; }
 .kv-ability__name { flex-basis: 100%; font-size: 18px; font-weight: 400; line-height: 1.35; color: var(--kv-gold-hi); }
 .kv-ability__desc { font-size: var(--kv-fs-sm); line-height: 1.55; }
 
@@ -288,7 +318,7 @@ button.kv-bandslot:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0
 .kv-select__say p { margin: 0; line-height: 1.4; }
 .kv-select__overwrite { font-size: var(--kv-fs-sm); color: var(--kv-ruby-hi); }
 
-/* ---------------------------------------------------------- ルームの待合（主人公選びの画面に、番号と席を足す） */
+/* ---------------------------------------------------------- ルームの待合（キャラクター選択の画面に、番号と席を足す） */
 
 .kv-lobby__room { position: absolute; left: 338px; top: 18px; width: 302px; display: grid; gap: 9px; padding: 8px 11px 12px; animation: kv-open 260ms steps(6) both 120ms; }
 .kv-lobby__code { position: relative; display: grid; justify-items: center; gap: 1px; width: 100%; padding: 3px 0 5px; border: 0; background: rgba(7, 10, 28, 0.42); box-shadow: inset 0 0 0 2px var(--kv-silver-dark); color: var(--kv-text-soft); }
@@ -308,8 +338,7 @@ button.kv-bandslot:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0
 .kv-lobby__seat[data-empty] { place-content: center; grid-template: 1fr / auto; background: rgba(7, 10, 28, 0.42); box-shadow: inset 0 0 0 2px var(--kv-line); }
 .kv-lobby__seat[data-empty] > .kv-lobby__state { align-self: center; color: var(--kv-text-off); }
 .kv-lobby__leave { position: absolute; left: 24px; bottom: 22px; display: flex; align-items: center; gap: 14px; font-size: var(--kv-fs-sm); color: var(--kv-text-soft); text-shadow: var(--kv-outline); }
-.kv-lobby__go { flex-wrap: wrap; justify-content: flex-end; }
-.kv-lobby__go > .kv-select__say { flex: 1 0 100%; color: var(--kv-gold-hi); }
+.kv-lobby__go > .kv-select__say { color: var(--kv-gold-hi); }
 
 /* ---------------------------------------------------------- デッキの一覧（共通） */
 

@@ -37,12 +37,12 @@ test('a first visit opens the pixel-fantasy UI, and the same battle goes on in t
   await expect(page.getByText('従来')).toHaveCount(0)
   await shot(page, '02-hub')
   await menu.getByRole('button', { name: /^新しい旅/ }).click()
-  await expect(page.getByRole('button', { name: 'この主人公で出立' })).toBeEnabled({ timeout: 15_000 })
+  await expect(page.getByRole('button', { name: 'ゲームを開始する' })).toBeEnabled({ timeout: 15_000 })
   await shot(page, '03-select')
   await page.getByRole('button', { name: /初期デッキ/ }).click()
   await expectFiveAcross(page.getByRole('dialog', { name: /初期デッキ/ }))
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'この主人公で出立' }).click()
+  await page.getByRole('button', { name: 'ゲームを開始する' }).click()
 
   // 地図: 出発点でレリックを選び、次のマスへ進む。
   await shot(page, '04-map')
@@ -164,7 +164,7 @@ test('a card pack is opened by hand, and nothing is taken until one card is conf
   await signUp(page, 'ui-v2-pack')
   const menu = menuOf(page)
   await menu.getByRole('button', { name: /^新しい旅/ }).click()
-  await page.getByRole('button', { name: 'この主人公で出立' }).click({ timeout: 15_000 })
+  await page.getByRole('button', { name: 'ゲームを開始する' }).click({ timeout: 15_000 })
   await expect(page.locator('.kv-map')).toBeVisible({ timeout: 20_000 })
 
   const cards = ['striker_basic_finishing_slash', 'striker_rare_composure', 'striker_legend_peerless', 'striker_epic_battle_breath']
@@ -245,7 +245,7 @@ test('lines drawn on the map stay through the battle, and the road walked is pla
   await signUp(page, 'ui-v2-pen')
   const menu = menuOf(page)
   await menu.getByRole('button', { name: /^新しい旅/ }).click()
-  await page.getByRole('button', { name: 'この主人公で出立' }).click({ timeout: 15_000 })
+  await page.getByRole('button', { name: 'ゲームを開始する' }).click({ timeout: 15_000 })
   await pressNode(page, 'here')
   await takeRelic(page)
   const next = page.locator('.kv-node[data-state="next"]:not([aria-disabled])').first()

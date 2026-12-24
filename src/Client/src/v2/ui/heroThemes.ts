@@ -43,6 +43,8 @@ export type KitTheme = {
   /** 窓の角に留める飾り（7×7）。o 縁、w l c d 宝石の 4 段、A B もう 1 つの色。 */
   corner: readonly string[]
   vessel: VesselShape
+  /** 地図のペンの色（引いた線と、羽根ペンの先）。ルームで並んでも、誰の線か分かるように、1 人ずつはっきり違う色にする。 */
+  ink: Paint
 }
 
 const GEM: Record<'crystal' | 'scarlet' | 'azure' | 'red' | 'blood' | 'ash' | 'rose' | 'mint' | 'teal' | 'silver' | 'amber' | 'iron' | 'royal' | 'gold' | 'wine' | 'violet' | 'leaf' | 'ruby' | 'lime', Gem> = {
@@ -75,7 +77,7 @@ export const BASE: HeroTheme = {
   id: 'base', tone: 'crystal', accent: 'gold', mark: 'twinkle', star: [6, 2], eyes: [70, 50],
   kit: {
     metal: SILVER, gem: GEM.crystal, second: GEM.gold, night: ['#2A3F9E', '#121848'], face: '#2D43A8',
-    ribbon: { light: '#4E68DC', body: '#3049B4', deep: '#1F2F82' }, corner: SMALL_GEM, vessel: 'gem',
+    ribbon: { light: '#4E68DC', body: '#3049B4', deep: '#1F2F82' }, corner: SMALL_GEM, vessel: 'gem', ink: '#FF5FAE',
   },
 }
 
@@ -87,7 +89,7 @@ const HEROES: Readonly<Record<string, Omit<HeroTheme, 'id'>>> = {
     kit: {
       metal: { bright: '#FFF8F6', light: '#E9D3DA', mid: '#BC93A4', dark: '#80506A', deep: '#4A2440' },
       gem: GEM.scarlet, second: GEM.silver, aim: GEM.silver, night: ['#6A1B3A', '#1E0B22'], face: '#87233F',
-      ribbon: { light: '#E95A50', body: '#B42A3C', deep: '#74153A' }, vessel: 'flame',
+      ribbon: { light: '#E95A50', body: '#B42A3C', deep: '#74153A' }, vessel: 'flame', ink: '#FF4632',
       corner: ['...o...', '..owo..', '..olco.', '.olwco.', 'olwwcdo', 'olwccdo', '.ooooo.'],
     },
   },
@@ -97,7 +99,7 @@ const HEROES: Readonly<Record<string, Omit<HeroTheme, 'id'>>> = {
     kit: {
       metal: { bright: '#FFFFFF', light: '#D5DFEF', mid: '#93A5C4', dark: '#56678F', deep: '#2C3557' },
       gem: GEM.azure, second: GEM.red, night: ['#24386E', '#170E26'], face: '#2B4896',
-      ribbon: { light: '#EE5B50', body: '#BF2F3B', deep: '#7B1A37' }, vessel: 'orb',
+      ribbon: { light: '#EE5B50', body: '#BF2F3B', deep: '#7B1A37' }, vessel: 'orb', ink: '#4F9DFF',
       corner: ['.ooooo.', 'oAAAlco', 'oAAlcco', 'oAwAcdo', 'oAAcwdo', 'oBAcddo', '.ooooo.'],
     },
   },
@@ -107,7 +109,7 @@ const HEROES: Readonly<Record<string, Omit<HeroTheme, 'id'>>> = {
     kit: {
       metal: { bright: '#EEDFCF', light: '#BBA597', mid: '#826A66', dark: '#523E42', deep: '#2C1E26' },
       gem: GEM.blood, second: GEM.ash, aim: GEM.ash, night: ['#481C2A', '#130910'], face: '#5E2636',
-      ribbon: { light: '#A83846', body: '#7A2136', deep: '#46122A' }, vessel: 'moon',
+      ribbon: { light: '#A83846', body: '#7A2136', deep: '#46122A' }, vessel: 'moon', ink: '#B0202F',
       corner: ['..oooo.', '.owllo.', 'owlooo.', 'olco...', 'olccooo', '.occddo', '..oooo.'],
     },
   },
@@ -117,7 +119,7 @@ const HEROES: Readonly<Record<string, Omit<HeroTheme, 'id'>>> = {
     kit: {
       metal: { bright: '#FFFFFF', light: '#FFD9EE', mid: '#F29CCB', dark: '#B65A9C', deep: '#6B2F70' },
       gem: GEM.rose, second: GEM.mint, aim: GEM.mint, night: ['#8A2F86', '#341450'], face: '#A73D92',
-      ribbon: { light: '#7BE9DB', body: '#3DB9B4', deep: '#1F7A86' }, vessel: 'heart',
+      ribbon: { light: '#7BE9DB', body: '#3DB9B4', deep: '#1F7A86' }, vessel: 'heart', ink: '#FF8AC9',
       corner: ['.oo.oo.', 'owlolco', 'owllcco', 'olllcco', '.olcdo.', '..odo..', '...o...'],
     },
   },
@@ -127,7 +129,7 @@ const HEROES: Readonly<Record<string, Omit<HeroTheme, 'id'>>> = {
     kit: {
       metal: { bright: '#FBFFFF', light: '#CBE3E6', mid: '#8CB0BA', dark: '#4F7687', deep: '#274556' },
       gem: GEM.teal, second: GEM.silver, night: ['#17606A', '#0A2331'], face: '#1D6E79',
-      ribbon: { light: '#6A5A4C', body: '#4A3D36', deep: '#2B2323' }, vessel: 'gale',
+      ribbon: { light: '#6A5A4C', body: '#4A3D36', deep: '#2B2323' }, vessel: 'gale', ink: '#2BD0C4',
       corner: ['....ooo', '...owlo', '..owlco', '.owlco.', '.olcdo.', 'oldoo..', 'oo.....'],
     },
   },
@@ -137,7 +139,7 @@ const HEROES: Readonly<Record<string, Omit<HeroTheme, 'id'>>> = {
     kit: {
       metal: { bright: '#FFEBC8', light: '#E0A868', mid: '#AD713A', dark: '#734322', deep: '#432414' },
       gem: GEM.amber, second: GEM.iron, night: ['#6B3A1C', '#24120E'], face: '#82482A',
-      ribbon: { light: '#D8574A', body: '#A93436', deep: '#6E1D2C' }, vessel: 'hex',
+      ribbon: { light: '#D8574A', body: '#A93436', deep: '#6E1D2C' }, vessel: 'hex', ink: '#D9822B',
       corner: ['.ooooo.', 'owllcco', 'olAAAco', 'olABAco', 'olAAAdo', 'occcddo', '.ooooo.'],
     },
   },
@@ -147,7 +149,7 @@ const HEROES: Readonly<Record<string, Omit<HeroTheme, 'id'>>> = {
     kit: {
       metal: { bright: '#FFFCE6', light: '#FFE08A', mid: '#E3AC45', dark: '#A06C24', deep: '#5C3B18' },
       gem: GEM.royal, second: GEM.gold, night: ['#2C4CB4', '#0F1B52'], face: '#2F52BE',
-      ribbon: { light: '#F6F9FF', body: '#8FA6DC', deep: '#5068AC' }, vessel: 'shield',
+      ribbon: { light: '#F6F9FF', body: '#8FA6DC', deep: '#5068AC' }, vessel: 'shield', ink: '#3B55E6',
       corner: ['ooooooo', 'owlAlco', 'olAAAco', 'owlAcco', 'olcAcdo', '.ocAdo.', '..ooo..'],
     },
   },
@@ -157,7 +159,7 @@ const HEROES: Readonly<Record<string, Omit<HeroTheme, 'id'>>> = {
     kit: {
       metal: { bright: '#FFF0D2', light: '#EBC078', mid: '#B9814A', dark: '#7A4A38', deep: '#43222C' },
       gem: GEM.wine, second: GEM.teal, aim: GEM.teal, night: ['#671548', '#1F0820'], face: '#7E1F56',
-      ribbon: { light: '#46D6C0', body: '#1F958F', deep: '#125C66' }, vessel: 'bat',
+      ribbon: { light: '#46D6C0', body: '#1F958F', deep: '#125C66' }, vessel: 'bat', ink: '#D12C80',
       corner: ['o.....o', 'oo.o.oo', 'olowolo', 'olwAwlo', 'ollcllo', 'ocdodco', 'oo...oo'],
     },
   },
@@ -167,7 +169,7 @@ const HEROES: Readonly<Record<string, Omit<HeroTheme, 'id'>>> = {
     kit: {
       metal: { bright: '#FFFEF4', light: '#F3E3BC', mid: '#CDB07A', dark: '#8C7050', deep: '#4E3C3C' },
       gem: GEM.violet, second: GEM.gold, night: ['#5A3BB0', '#1D1250'], face: '#6242B8',
-      ribbon: { light: '#B58CF5', body: '#7E50D0', deep: '#4C2C94' }, vessel: 'harp',
+      ribbon: { light: '#B58CF5', body: '#7E50D0', deep: '#4C2C94' }, vessel: 'harp', ink: '#A46BFF',
       corner: ['..ooooo', '..owllo', '..olooo', '..olo..', 'ooolo..', 'owcco..', 'oooo...'],
     },
   },
@@ -177,7 +179,7 @@ const HEROES: Readonly<Record<string, Omit<HeroTheme, 'id'>>> = {
     kit: {
       metal: { bright: '#FBF6D6', light: '#D3C48C', mid: '#978B58', dark: '#5E5A38', deep: '#333722' },
       gem: GEM.leaf, second: GEM.amber, night: ['#1D5A3A', '#0A2119'], face: '#23683F',
-      ribbon: { light: '#A5794A', body: '#7A5230', deep: '#4B301F' }, vessel: 'leaf',
+      ribbon: { light: '#A5794A', body: '#7A5230', deep: '#4B301F' }, vessel: 'leaf', ink: '#2FAE62',
       corner: ['....ooo', '..oowlo', '.owllco', '.olwcco', 'olwccdo', 'olccdo.', 'ooooo..'],
     },
   },
@@ -187,7 +189,7 @@ const HEROES: Readonly<Record<string, Omit<HeroTheme, 'id'>>> = {
     kit: {
       metal: { bright: '#FFFBE0', light: '#FFD868', mid: '#DE9A30', dark: '#96591E', deep: '#532E18' },
       gem: GEM.gold, second: GEM.ruby, night: ['#5C1236', '#170820'], face: '#8E1C40',
-      ribbon: { light: '#4A3560', body: '#2F2146', deep: '#1B1230' }, vessel: 'harlequin',
+      ribbon: { light: '#4A3560', body: '#2F2146', deep: '#1B1230' }, vessel: 'harlequin', ink: '#FFC83A',
       corner: ['...o...', '..owo..', '.owAAo.', 'owlAABo', '.oAAco.', '..odo..', '...o...'],
     },
   },
@@ -197,7 +199,7 @@ const HEROES: Readonly<Record<string, Omit<HeroTheme, 'id'>>> = {
     kit: {
       metal: { bright: '#FFF6D2', light: '#EFCB78', mid: '#BE8E42', dark: '#7D5628', deep: '#442D18' },
       gem: GEM.lime, second: GEM.crystal, night: ['#5B3F1E', '#1E140D'], face: '#75501F',
-      ribbon: { light: '#F2B544', body: '#C07E28', deep: '#7D4A1C' }, vessel: 'flask',
+      ribbon: { light: '#F2B544', body: '#C07E28', deep: '#7D4A1C' }, vessel: 'flask', ink: '#A4DB3C',
       corner: ['.ooooo.', '..owo..', '..olo..', '.owlco.', 'owAAcdo', 'oAABBdo', '.ooooo.'],
     },
   },

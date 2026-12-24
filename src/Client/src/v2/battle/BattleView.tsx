@@ -16,7 +16,6 @@ import { findParticipantForActor, findPrimaryParticipant } from '../../screens/b
 import { isCpuOnlyBattle, unreadyControllable } from '../../screens/battleScreen/partyControl'
 import { USUAL, moodNow, setMood } from '../audio/mood'
 import { FxCanvas } from '../fx/FxCanvas'
-import { MagicCircle } from '../fx/MagicCircle'
 import type { PixelFx } from '../fx/pixelFx'
 import { themeOf } from '../ui/heroThemes'
 import { Toast } from '../ui/kv'
@@ -52,7 +51,7 @@ import { BannerLayer, ChoiceLayer, LegendCutin, PileViewer, type PileTab } from 
 import { centerPose, fieldLayout, metricsOf, type Point, type Pose } from './layout'
 import { PackShelf } from './PackShelf'
 import { packRow, type PackDrop } from './packRow'
-import { actorAt, bodyOf, comboRoom, domainOf, numberY, oddLineup, placeActors, type ActorView, type Place } from './places'
+import { actorAt, bodyOf, comboRoom, numberY, oddLineup, placeActors, type ActorView, type Place } from './places'
 import { Projector } from './projector'
 import { RecordWindow } from './RecordWindow'
 import { battleSeats, characterOf, heroNameOf, waitingFor, type BattleCompany } from './seats'
@@ -540,6 +539,15 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const targetEnemy = filming || state.targetEnemyIndex === null ? undefined : state.enemies[state.targetEnemyIndex]?.instanceId
   const targetAlly = filming || state.targetAllyIndex === null ? undefined : state.allies[state.targetAllyIndex]?.instanceId
   const alliesAlive = state.allies.filter(actor => actor.currentHp > 0).length
+  /**
+   * 足元に魔法陣が出る人。1 つの側に 1 人だけで、選んでいる相手を表す。カードを構えて誰かを指している間は、その人へ移る。
+   * 瓶を使う相手を押して選ぶ間だけは、選べる人みんなに出す。
+   */
+  const circled = ({ id, side }: ActorView) => {
+    if (vialSide === side) return true
+    const pointed = aim && views.find(view => view.id === aim.hot && view.side === side)
+    return id === (pointed?.id ?? (side === 'Enemy' ? targetEnemy : alliesAlive > 1 ? targetAlly : undefined))
+  }
   const hand = handInView(state, snap)
   const flying = new Set(snap.flights.flatMap(flight => flight.packItem ?? []))
   const casting = snap.beat?.skill ? skills.find(skill => skill.id === snap.beat?.skill) : undefined
@@ -549,7 +557,6 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const actionText = shown.action?.text ?? (shown.action?.cardId ? names[shown.action.cardId] ?? shown.action.cardId : null)
   const vialName = vial && (potions?.[vial.definitionId]?.name ?? vial.definitionId)
   const foes = views.filter(view => view.side === 'Enemy')
-  const domain = foes.some(view => !view.dead) ? domainOf(kind, foes.flatMap(view => places.get(view.id) ?? []), stage) : null
   const { clone } = shown
   const cloned = clone && views.find(view => view.id === clone.actorId && !view.dead)
   const home = cloned && places.get(cloned.id)
@@ -569,7 +576,6 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
         }}>
         {/* 人と、その足元や体に掛かる光・数字は、景色と一緒に動く（world/drift.ts）。操作の道具は、画面に固定する。 */}
         <div className="kv-arena" ref={standOnGround}>
-          {domain && <MagicCircle className="kv-arena__domain" tone={domain.tone} radius={domain.radius} flat={domain.flat} spin={0.22} style={{ left: domain.x, top: domain.y }} />}
           <FxCanvas engineRef={behind} />
           <div className="kv-arena__actors" data-kv-sound="off">
             {views.map(view => {
@@ -582,7 +588,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
               const member = room && view.hero ? findParticipantForActor(scene, view.id)?.participantId : undefined
               return (
                 <Actor key={view.id} id={view.id} demo={view.demo} side={view.side} slot={view.slot} place={place} dead={view.dead} skipped={shown.skipped}
-                  targeted={view.side === 'Enemy' ? view.id === targetEnemy : alliesAlive > 1 && view.id === targetAlly}
+                  targeted={view.side === 'Enemy' ? view.id === targetEnemy : alliesAlive > 1 && view.id === targetAlly} circled={circled(view)}
                   aim={view.dead || !selectable ? null : aim?.hot === view.id ? 'hot' : 'valid'}
                   plate={view.side === 'Enemy' || member ? view.demo.name : null} tint={member && room ? room.colorOf(member) : undefined} led={seats.length > 0 && view.id === hero?.instanceId}
                   act={resting ? null : cue?.act ?? null} hit={cue?.hit ?? null} resting={resting}

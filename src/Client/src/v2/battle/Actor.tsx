@@ -35,6 +35,8 @@ type Props = {
   skipped: boolean
   /** 今の攻撃の対象。 */
   targeted: boolean
+  /** 足元に魔法陣を出す（敵は赤、味方は緑）。 */
+  circled: boolean
   /** 狙っている間: 選べる相手か、今指している相手か。 */
   aim: 'valid' | 'hot' | null
   act: ActorCue | null
@@ -204,7 +206,7 @@ const sameWords = (a: readonly LiveFloat[], b: readonly LiveFloat[]) => a.length
 const same = (before: Props, after: Props) => sameWords(before.words, after.words)
   && (Object.keys(after) as (keyof Props)[]).every(key => key === 'words' || Object.is(before[key], after[key]))
 
-export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, aim, act, hit, dashTo, resting, plate, tint, led, action, words, onPick, onTrace }: Props) {
+export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, circled, aim, act, hit, dashTo, resting, plate, tint, led, action, words, onPick, onTrace }: Props) {
   const { catalog: cards } = useCardCatalog()
   const { effectiveMotionLevel: level } = usePresentationSettings()
   // 出てきた時から倒れている（途中から続けた）キャラと、演出を省略した間に倒れたキャラは、崩れる動きを見せない（後からも）。
@@ -239,7 +241,6 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
   const gone = dead && !lies
   const phaseName = demo.phase === 'calm' ? '静' : demo.phase === 'motion' ? '動' : null
   const label = `${demo.charName ?? demo.name} HP ${demo.hpCur}/${demo.hpMax}${phaseName ? ` 位相: ${phaseName}` : ''}`
-  const marked = !dead && !arrival && (targeted || aim !== null)
   const aura = !dead && !arrival ? demo.phase : undefined
   const auraHalf = Math.min(104, Math.max(52, place.bodyWidth * 0.52))
   const sprite = <Sprite demo={demo} side={side} slot={slot} dead={dead} resting={resting} act={act} hurt={hurt} />
@@ -249,8 +250,8 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
       data-dead={dead ? 'true' : undefined} data-arriving={arrival ? 'true' : undefined} data-acting={action ? 'true' : undefined} data-resting={resting ? 'true' : undefined} data-actor-id={id}>
       {led && !dead && !arrival && <span className="kv-actor__stand" aria-hidden="true" />}
       {!gone && !arrival && <span className="kv-actor__shadow" style={{ width: Math.round((demo.stage?.shadowWidth ?? 90) / 4) * 4 }} aria-hidden="true" />}
-      {marked && (
-        <MagicCircle className="kv-actor__circle" tone={aim === 'hot' ? 'gold' : side === 'Enemy' ? 'ruby' : 'leaf'} flat={0.28} spin={aim === 'hot' ? 2.6 : 0.8}
+      {circled && !dead && !arrival && (
+        <MagicCircle className="kv-actor__circle" tone={side === 'Enemy' ? 'ruby' : 'leaf'} flat={0.28} spin={aim === 'hot' ? 2.6 : 0.8}
           radius={Math.max(56, Math.round(place.bodyWidth / 2) + 22)} />
       )}
       {aura && <Aura phase={aura} layer="back" half={auraHalf} />}

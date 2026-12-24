@@ -56,6 +56,15 @@ describe('主人公ごとの姿', () => {
     expect(eyeX > 40 && eyeX < 90 && eyeY > 20 && eyeY < 80).toBe(true)
   })
 
+  it('地図のペンの色は、どの 2 人が並んでも見分けがつく', () => {
+    const close = HERO_THEMES.flatMap((one, i) => HERO_THEMES.slice(i + 1).flatMap(other => {
+      const [a, b] = [rgba(one.kit.ink), rgba(other.kit.ink)]
+      const gap = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+      return gap < 70 ? [`${one.id} と ${other.id}: ${Math.round(gap)}`] : []
+    }))
+    expect(close).toEqual([])
+  })
+
   it('狙いの玉は、合った時の赤と見分けがつく', () => {
     const hue = (paint: Paint) => {
       const [r, g, b] = rgba(paint)
