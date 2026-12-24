@@ -517,18 +517,25 @@ public sealed class BattleController : ControllerBase
                 title: "戦闘セッションが存在しません。");
         try
         {
+            string fingerprint = CreateCommandFingerprint(session.State, body.ParticipantId, null, null,
+                "controller", ("kind", kind));
+            if (ValidateCommandEnvelope(session, body.ParticipantId, null, body.CommandId, null,
+                    "controller", fingerprint, false, out var commandId) is { } rejected) return rejected;
             var (prepared, readyChange) = BattleEngine.PrepareControllerSwitchNow(
                 session.State, body.ParticipantId, kind);
             var switched = session with { State = prepared };
             if (readyChange is not { } isReady)
             {
-                _sessions.Set(accountId, switched);
+                _sessions.Set(accountId, switched with
+                {
+                    CommandReceipts = BattleCommandReceiptStore.Add(session.CommandReceipts, commandId, fingerprint),
+                });
                 return Ok(BattleStateDtoMapper.ToActionResponse(
                     prepared, Array.Empty<BattleEvent>(), _data));
             }
             // READY の処理に乗せる: CPU へ渡した時は、まだ READY でない CPU の計画（残りの手札）を先に済ませる。
             return ExecuteReadyChange(
-                accountId, switched, body.ParticipantId, isReady, body.CommandId ?? NewCommandId("controller"));
+                accountId, switched, body.ParticipantId, isReady, commandId, fingerprint);
         }
         catch (Exception ex) when (ex is InvalidOperationException
                                       or ArgumentException
@@ -569,23 +576,32 @@ public sealed class BattleController : ControllerBase
         try
         {
             string participantId = ResolveParticipantId(session.State, body.ParticipantId);
+            string fingerprint = CreateCommandFingerprint(session.State, participantId, null, null, "auto");
+            var validation = ValidateCommandEnvelope(session, participantId, null, body.CommandId, null,
+                "auto", fingerprint, false, out var externalId);
+            string commandId = externalId + AutoPlayCommandMarker;
+            string cpuPrefix = $"{commandId}:pre-ready:";
+            List<BattleReplayEntryDto> Entries(BattleSession source) =>
+                BattleReplayDtoMapper.ToDto(source.ActionJournal, source.CommandReceipts[externalId].AutoRange)
+                    .Entries.Where(entry => entry.CommandId.StartsWith(cpuPrefix, StringComparison.Ordinal)).ToList();
+
+            if (validation is OkObjectResult { Value: BattleActionResponseDto duplicate })
+                return Ok(duplicate with { AutoEntries = Entries(session) });
+            if (validation != null) return validation;
             if (RejectIfPending(session, participantId) is { } pendingResponse) return pendingResponse;
-            string commandId = (body.CommandId ?? NewCommandId("auto")) + AutoPlayCommandMarker;
             long sequenceBefore = session.ActionJournal.LastSequence;
 
             var prepared = BattleEngine.PrepareAutoPlay(session.State, participantId);
             var (readied, transition) = BattleReadyRunner.Run(
                 session with { State = prepared }, participantId, isReady: true, _data, commandId);
-            var finished = readied with { State = BattleEngine.FinishAutoPlay(readied.State, participantId) };
+            var finished = readied with
+            {
+                State = BattleEngine.FinishAutoPlay(readied.State, participantId),
+                CommandReceipts = BattleCommandReceiptStore.Add(session.CommandReceipts, externalId, fingerprint,
+                    new BattleActionFilter(AfterSequence: sequenceBefore, ThroughSequence: readied.ActionJournal.LastSequence)),
+            };
             _sessions.Set(accountId, finished);
-
-            // READY の前に CPU が使ったカード（この命令の分）。前後の状態つきで、使った順に返す。
-            string cpuPrefix = $"{commandId}:pre-ready:";
-            var autoEntries = BattleReplayDtoMapper
-                .ToDto(finished.ActionJournal, new BattleActionFilter(AfterSequence: sequenceBefore))
-                .Entries
-                .Where(entry => entry.CommandId.StartsWith(cpuPrefix, StringComparison.Ordinal))
-                .ToList();
+            var autoEntries = Entries(finished);
             return Ok(BattleStateDtoMapper.ToActionResponse(
                 finished.State, transition.EventsFromReady, _data) with
             {

@@ -16,7 +16,8 @@ internal static class CpuStateFingerprint
     private const ulong OffsetBasis = 14695981039346656037UL;
     private const ulong Prime = 1099511628211UL;
 
-    public static ulong Compute(BattleState state)
+    // visibleTo を省略した内部照合用の値は探索乱数に渡さない。
+    public static ulong Compute(BattleState state, string? visibleTo = null, bool enemyView = false)
     {
         ulong hash = OffsetBasis;
         Add(ref hash, state.Turn);
@@ -29,13 +30,17 @@ internal static class CpuStateFingerprint
         Add(ref hash, 0x5EAD);
         foreach (var actor in state.Enemies) AddActor(ref hash, actor);
 
-        foreach (var participant in BattleParticipantAccess.EffectiveParticipants(state))
-            AddParticipant(ref hash, participant);
+        if (!enemyView)
+        {
+            foreach (var participant in BattleParticipantAccess.EffectiveParticipants(state))
+                AddParticipant(ref hash, participant, visibleTo);
+        }
         Add(ref hash, 0xE0E0);
-        if (!state.EnemyParticipants.IsDefaultOrEmpty)
+        if ((visibleTo == null || enemyView) && !state.EnemyParticipants.IsDefaultOrEmpty)
         {
             foreach (var participant in state.EnemyParticipants)
-                AddParticipant(ref hash, participant);
+                if (visibleTo == null || participant.ParticipantId == visibleTo)
+                    AddParticipant(ref hash, participant, visibleTo);
         }
         Add(ref hash, state.PendingTurnResolution is null ? 0 : 1);
         return hash;
@@ -95,7 +100,7 @@ internal static class CpuStateFingerprint
         }
     }
 
-    private static void AddParticipant(ref ulong hash, BattleParticipantState participant)
+    private static void AddParticipant(ref ulong hash, BattleParticipantState participant, string? visibleTo)
     {
         Add(ref hash, participant.ParticipantId);
         Add(ref hash, participant.Energy);
@@ -138,6 +143,9 @@ internal static class CpuStateFingerprint
             Add(ref hash, participant.Backpack.Width);
             Add(ref hash, participant.Backpack.Height);
         }
+        if (participant.Backpack.NextId != 1) Add(ref hash, participant.Backpack.NextId);
+        if ((visibleTo == null || visibleTo == participant.ParticipantId) && !participant.AlchemyPool.IsDefaultOrEmpty)
+            foreach (var id in participant.AlchemyPool) Add(ref hash, id);
         foreach (var item in participant.Backpack.Items)
         {
             Add(ref hash, item.Id);
@@ -158,6 +166,14 @@ internal static class CpuStateFingerprint
         }
 
         ulong uses = 0;
+        foreach (var use in participant.PotionUsesThisTurn)
+        {
+            ulong one = OffsetBasis;
+            Add(ref one, "potion");
+            Add(ref one, use.Key);
+            Add(ref one, use.Value);
+            uses += one;
+        }
         foreach (var use in participant.CardUsesThisTurn)
         {
             ulong one = OffsetBasis;

@@ -11,7 +11,11 @@ namespace RoguelikeCardGame.Server.Services;
 /// </summary>
 public sealed record BattleCommandReceipt(
     string ExternalCommandId,
-    string PayloadFingerprint);
+    string PayloadFingerprint)
+{
+    // 再送時に同じ AUTO の記録だけを取り出すための範囲。状態を複製しない。
+    internal BattleActionFilter? AutoRange { get; init; }
+}
 
 internal static class BattleCommandFingerprint
 {
@@ -56,7 +60,8 @@ internal static class BattleCommandReceiptStore
     public static ImmutableDictionary<string, BattleCommandReceipt> Add(
         ImmutableDictionary<string, BattleCommandReceipt>? receipts,
         string externalCommandId,
-        string payloadFingerprint)
+        string payloadFingerprint,
+        BattleActionFilter? autoRange = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(externalCommandId);
         ArgumentException.ThrowIfNullOrWhiteSpace(payloadFingerprint);
@@ -76,6 +81,6 @@ internal static class BattleCommandReceiptStore
 
         return receipts.Add(
             externalCommandId,
-            new BattleCommandReceipt(externalCommandId, payloadFingerprint));
+            new BattleCommandReceipt(externalCommandId, payloadFingerprint) { AutoRange = autoRange });
     }
 }

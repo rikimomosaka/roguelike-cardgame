@@ -24,6 +24,7 @@ public static class Alchemy
         [Buff("strength"), Buff("dexterity"), Buff("barrier"), Buff("vigor")];
 
     // 敵に作用する通常のデバフだけ。反動や味方の手札・コンボ・ゲージ専用の状態を抽選しない。
+    internal const int SmokeChancePercent = 30;
     internal static readonly string[] EnemyDebuffs =
         ["weak", "vulnerable", "poison", "virulentPoison", "burn", "scorch", "disruption", "sleep"];
 
@@ -51,7 +52,7 @@ public static class Alchemy
 
     internal static IReadOnlyList<CardEffect> RollEffects(PotionDefinition def, IRng rng) => def.Id switch
     {
-        Smoke when rng.NextInt(0, 100) >= 30 => [],
+        Smoke when rng.NextInt(0, 100) >= SmokeChancePercent => [],
         Smoke or Eclipse or Star => [def.Effects[rng.NextInt(0, def.Effects.Count)]],
         _ => def.Effects,
     };

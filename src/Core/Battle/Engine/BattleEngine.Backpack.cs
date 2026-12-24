@@ -6,17 +6,39 @@ using RoguelikeCardGame.Core.Random;
 
 namespace RoguelikeCardGame.Core.Battle.Engine;
 
+// 個体番号は本人の盤面内だけで一意。調合で同じ番号の中身が変わるので入力全体を保持する。
+public sealed record CpuBackpackInput(string ParticipantId, string ActorId, int? Slot,
+    PackItem First, PackItem? Second = null)
+{
+    internal static CpuBackpackInput Of(BattleParticipantState owner, PackItem first, PackItem? second = null) =>
+        new(owner.ParticipantId, owner.ActorInstanceId, owner.OwnerPlayerSlot, first, second);
+
+    internal bool Matches(BattleParticipantState owner) =>
+        owner.ParticipantId == ParticipantId && owner.ActorInstanceId == ActorId && owner.OwnerPlayerSlot == Slot
+        && owner.Backpack.Items.Contains(First) && (Second == null || owner.Backpack.Items.Contains(Second));
+}
+
 public static partial class BattleEngine
 {
     public static BattleState MixPotions(BattleState state, string participantId, int first, int second,
         IRng rng, DataCatalog catalog)
     {
-        if (state.Phase != BattlePhase.PlayerInput
-            || !BattleParticipantAccess.TryGet(state, participantId, out var owner)
-            || owner.CharacterId != Potions.Alchemy.Character || owner.Backpack.HasOutside
-            || owner.ControllerKind != BattleParticipantControllerKind.Human
-            || owner.PendingCardPlay != null || owner.IsReady || !IsParticipantActorAlive(state, owner))
+        if (!BattleParticipantAccess.TryGet(state, participantId, out var owner)
+            || owner.ControllerKind != BattleParticipantControllerKind.Human)
             throw new InvalidOperationException("今は調合できません。");
+        return MixCore(state, owner, first, second, rng, catalog);
+    }
+
+    internal static bool CanMix(BattleState state, BattleParticipantState owner) =>
+        state.Phase == BattlePhase.PlayerInput
+        && state.Outcome == State.BattleOutcome.Pending
+        && owner.CharacterId == Potions.Alchemy.Character && !owner.Backpack.HasOutside
+        && owner.PendingCardPlay == null && !owner.IsReady && IsParticipantActorAlive(state, owner);
+
+    private static BattleState MixCore(BattleState state, BattleParticipantState owner, int first, int second,
+        IRng rng, DataCatalog catalog)
+    {
+        if (!CanMix(state, owner)) throw new InvalidOperationException("今は調合できません。");
         var bag = Potions.Alchemy.Mix(owner.Backpack, first, second, owner.AlchemyPool, rng, catalog);
         return IncrementActionRevision(BattleParticipantAccess.Replace(state, owner with { Backpack = bag }));
     }
@@ -74,12 +96,36 @@ public static partial class BattleEngine
         }));
     }
 
-    internal static (BattleState, IReadOnlyList<BattleEvent>) ApplyCpuBackpackAction(
-        BattleState state, string participantId, int itemId, int? enemy, int? ally, IRng rng, DataCatalog catalog)
+    internal static bool CanCommitBackpack(BattleState state, string participantId, CpuBackpackInput input,
+        DataCatalog catalog) =>
+        BattleParticipantAccess.TryGet(state, participantId, out var owner)
+        && owner.ControllerKind == BattleParticipantControllerKind.Cpu && input.Matches(owner)
+        && !owner.IsReady && owner.PendingCardPlay == null && IsParticipantActorAlive(state, owner)
+        && (input.Second == null || (CanMix(state, owner)
+            && Potions.Alchemy.Preview(input.First, input.Second, catalog) is { } recipe
+            && (!recipe.Draw || !owner.AlchemyPool.IsDefaultOrEmpty)));
+
+    internal static (BattleState, IReadOnlyList<BattleEvent>) CommitCpuBackpackAction(
+        BattleState state, string participantId, CpuBackpackInput input, int? enemy, int? ally, IRng rng, DataCatalog catalog)
     {
-        if (!BattleParticipantAccess.TryGet(state, participantId, out var owner))
-            throw new InvalidOperationException("使用者が見つかりません。");
-        return owner.Backpack.Get(itemId).Card == null
+        if (!CanCommitBackpack(state, participantId, input, catalog))
+            throw new InvalidOperationException("使用者または品が変わりました。");
+        return ApplyBackpack(state, participantId, input, enemy, ally, rng, catalog);
+    }
+
+    internal static BattleState TryBackpackForSearch(BattleState state, string participantId,
+        CpuBackpackInput input, int? enemy, int? ally, CpuSearchRng rng, DataCatalog catalog) =>
+        ApplyBackpack(state, participantId, input, enemy, ally, rng, catalog).Item1;
+
+    private static (BattleState, IReadOnlyList<BattleEvent>) ApplyBackpack(
+        BattleState state, string participantId, CpuBackpackInput input, int? enemy, int? ally, IRng rng, DataCatalog catalog)
+    {
+        if (!BattleParticipantAccess.TryGet(state, participantId, out var owner) || !input.Matches(owner))
+            throw new InvalidOperationException("使用者または品が変わりました。");
+        int itemId = input.First.Id;
+        if (input.Second is { } second)
+            return (MixCore(state, owner, itemId, second.Id, rng, catalog), []);
+        return input.First.Card == null
             ? UsePotion(state, participantId, itemId, enemy, ally, rng, catalog)
             : (AddBackpackCardToHand(state, participantId, itemId, rng, catalog), []);
     }

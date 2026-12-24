@@ -17,10 +17,12 @@ internal sealed class CpuSearchRng : IRng
     private readonly int _stratum;
     private readonly int _strata;
     private bool _firstDrawn;
+    private readonly int[]? _firstChoices;
 
-    public CpuSearchRng(ulong seed, int stratum = 0, int strata = 1)
+    public CpuSearchRng(ulong seed, int stratum = 0, int strata = 1, int[]? firstChoices = null)
     {
         _state = seed;
+        _firstChoices = firstChoices;
         _strata = System.Math.Max(1, strata);
         _stratum = System.Math.Clamp(stratum, 0, _strata - 1);
     }
@@ -56,7 +58,10 @@ internal sealed class CpuSearchRng : IRng
         long range = (long)maxExclusive - minInclusive;
         if (range <= 1) return minInclusive;
         Consumed++;
+        // 最初の確率手を全列挙する場合も、実際の効果適用と同じ順に乱数を進める。
         long offset = (long)(NextUnit() * range);
+        if (_firstChoices != null && Consumed <= _firstChoices.Length)
+            offset = _firstChoices[Consumed - 1];
         if (offset >= range) offset = range - 1;
         return (int)(minInclusive + offset);
     }

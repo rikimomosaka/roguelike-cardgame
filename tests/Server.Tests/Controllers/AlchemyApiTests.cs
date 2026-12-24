@@ -8,6 +8,9 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using RoguelikeCardGame.Core;
 using RoguelikeCardGame.Core.Battle.State;
+using RoguelikeCardGame.Core.Battle.Events;
+using RoguelikeCardGame.Core.Cards;
+using Microsoft.AspNetCore.Hosting;
 using RoguelikeCardGame.Core.Bestiary;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Potions;
@@ -28,6 +31,75 @@ public class AlchemyApiTests(TempDataFactory factory) : IClassFixture<TempDataFa
     {
         Converters = { new JsonStringEnumConverter() },
     };
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Cpu_draw_and_use_are_two_replayable_commands_and_retry_is_idempotent(bool auto)
+    {
+        factory.ResetData();
+        using var party = factory.WithWebHostBuilder(b => b.UseSetting("Party:MaxMembers", "2"));
+        using var client = party.CreateClient();
+        const string account = "arle-cpu";
+        await BattleTestHelpers.EnsureAccountAsync(client, account);
+        BattleTestHelpers.WithAccount(client, account);
+        await BattleTestHelpers.StartRunAndMoveToEnemyAsync(client, party.Services, account, [Alchemy.Character, "default"]);
+        (await client.PostAsync(Battle + "/start", null)).EnsureSuccessStatusCode();
+        var store = party.Services.GetRequiredService<BattleSessionStore>();
+        Assert.True(store.TryGet(account, out var session));
+        var s = session.State;
+        var bag = BackpackState.FromItems([Alchemy.Dawn, Alchemy.Dawn]);
+        var owner = s.Participants[0] with
+        {
+            Hand = [], Energy = 0, ComboGauge = 0, AlchemyPool = ["block_potion"],
+            Backpack = bag with { Items = [.. bag.Items.Select(i => i with { Brewed = true })] },
+        };
+        var hit = new PlannedCardEffect(new CardEffect("attack", EffectScope.Single, EffectSide.Enemy, 6),
+            CombatSource.Unattributed);
+        s = BattleParticipantAccess.Replace(s, owner);
+        s = s with { Enemies = [.. s.Enemies.Select((e, i) => e with { PlannedEffects = i == 0 ? [hit, hit] : [] })] };
+        store.Set(account, session with { State = s });
+        var path = Battle + (auto ? "/auto-play" : "/set-controller");
+        var body = new { participantId = owner.ParticipantId, controllerKind = "Cpu", commandId = "cpu-mix" };
+        async Task<BattleActionResponseDto> Send()
+        {
+            var response = await client.PostAsJsonAsync(path, body);
+            Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+            return (await response.Content.ReadFromJsonAsync<BattleActionResponseDto>(JsonOpts))!;
+        }
+
+        var first = await Send();
+        var replayPath = Battle + "/replay?afterSequence=" + session.ActionJournal.LastSequence;
+        var replay = (await client.GetFromJsonAsync<BattleReplayDto>(replayPath, JsonOpts))!;
+        var mix = Assert.Single(replay.Entries, e => e.Kind == "backpack");
+        var use = Assert.Single(replay.Entries, e => e.Kind == "usePotion");
+        Assert.Null(mix.Ability);
+        Assert.Empty(mix.Effects);
+        Assert.Equal(owner.ParticipantId, mix.ParticipantId);
+        Assert.Equal(s.ActionRevision + (auto ? 0 : 1), mix.RevisionBefore); // 操作権切替は独立した1操作
+        Assert.Equal(mix.RevisionBefore + 1, mix.RevisionAfter);
+        Assert.Equal(mix.RevisionAfter, use.RevisionBefore);
+        Assert.Equal(use.RevisionBefore + 1, use.RevisionAfter);
+        Assert.Equal("block_potion", use.Ability!.DefinitionId);
+        Assert.All(mix.StateBefore!.Backpack.Items, i => Assert.Equal(Alchemy.Dawn, i.DefinitionId));
+        Assert.Equal(2, mix.StateAfter!.Backpack.Items.Count);
+        Assert.All(mix.StateAfter.Backpack.Items, i => Assert.Equal("block_potion", i.DefinitionId));
+        Assert.Equal(mix.StateAfter.Backpack.Items, use.StateBefore!.Backpack.Items);
+        Assert.Single(use.StateAfter!.Backpack.Items);
+        var retry = await Send();
+        Assert.Equal(first.State.ActionRevision, retry.State.ActionRevision);
+        if (auto)
+        {
+            Assert.Contains(first.AutoEntries!, e => e.EntryId == mix.EntryId);
+            Assert.Contains(first.AutoEntries!, e => e.EntryId == use.EntryId);
+            Assert.Equal(first.AutoEntries!.Select(e => e.EntryId), retry.AutoEntries!.Select(e => e.EntryId));
+        }
+        var conflict = await client.PostAsJsonAsync(path, body with { participantId = "player:1" });
+        Assert.Equal(HttpStatusCode.Conflict, conflict.StatusCode);
+        var again = (await client.GetFromJsonAsync<BattleReplayDto>(replayPath, JsonOpts))!;
+        Assert.Equal(replay.LatestSequence, again.LatestSequence);
+        Assert.Equal(replay.Entries.Select(e => e.EntryId), again.Entries.Select(e => e.EntryId));
+    }
 
     [Fact]
     public async Task Victory_saves_overflow_for_sorting_before_rewards()

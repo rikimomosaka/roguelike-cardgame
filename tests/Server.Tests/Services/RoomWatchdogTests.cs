@@ -3,6 +3,8 @@ using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -10,6 +12,10 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using RoguelikeCardGame.Core.Battle;
 using RoguelikeCardGame.Core.Battle.State;
+using RoguelikeCardGame.Core.Battle.Events;
+using RoguelikeCardGame.Core.Cards;
+using RoguelikeCardGame.Core.Potions;
+using RoguelikeCardGame.Server.Dtos;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Run;
 using RoguelikeCardGame.Server.Services;
@@ -206,6 +212,54 @@ public sealed class RoomWatchdogTests : IClassFixture<TempDataFactory>
         // ターンの解決が、行動の記録に残る（ほかの人の画面がそれを流す）。
         Assert.True(after.ActionJournal.LastSequence > before.ActionJournal.LastSequence);
         Assert.Equal(RunMemberControlMode.Cpu, RoomRun.Member(await room.LoadAsync(), "player:1").ControlMode);
+    }
+
+    [Fact]
+    public async Task Host_replays_absent_guests_mix_then_use_on_the_front_hero()
+    {
+        var (app, clock) = NewApp();
+        using var _ = app;
+        var room = await RoomRun.StartAsync(app, "mix-host", "mix-guest");
+        await StartBattleAsync(app, room);
+        async Task Ready() =>
+            (await Post(room.Host, "/runs/current/battle/set-ready", new { participantId = "player:0", isReady = true }))
+                .EnsureSuccessStatusCode();
+        await Ready();
+        clock.Advance(11);
+        await TickAsync(app);
+        var session = Session(app, room);
+        var guest = P(session, "player:1");
+        Assert.Equal(BattleParticipantControllerKind.Cpu, guest.ControllerKind);
+        // 交代後、追加の合法手で再開する場面。ホストが前衛で、ゲストの持込品は残す。
+        var bag = Core.BackpackState.FromItems([Alchemy.Dawn, "block_potion+"]);
+        guest = guest with
+        {
+            CharacterId = Alchemy.Character, Hand = [], Energy = 0, ComboGauge = 0, CpuSearchNodesThisTurn = 0,
+            Backpack = bag with { Items = bag.Items.SetItem(0, bag.Get(1) with { Brewed = true }) },
+        };
+        var state = BattleParticipantAccess.Replace(session.State, guest);
+        var hit = new PlannedCardEffect(new CardEffect("attack", EffectScope.Single, EffectSide.Enemy, 6),
+            CombatSource.Unattributed);
+        state = state with
+        {
+            Allies = [.. state.Allies.Select(a => a.InstanceId == guest.ActorInstanceId
+                ? a with { CharacterId = Alchemy.Character, Phase = ActorPhase.None } : a with { Block = BlockPool.Empty })],
+            Enemies = [.. state.Enemies.Select((e, i) => e with { PlannedEffects = i == 0 ? [hit, hit] : [] })],
+        };
+        app.Services.GetRequiredService<BattleSessionStore>().Set(room.RunKey, session with { State = state });
+        await Ready();
+        var replay = await room.Host.GetFromJsonAsync<BattleReplayDto>(
+            "/api/v1/runs/current/battle/replay?afterSequence=" + session.ActionJournal.LastSequence,
+            new JsonSerializerOptions(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } });
+        var mix = Assert.Single(replay!.Entries, e => e.Turn == state.Turn && e.Kind == "backpack");
+        var use = Assert.Single(replay.Entries, e => e.Turn == state.Turn && e.Kind == "usePotion");
+        Assert.Equal(guest.ParticipantId, mix.ParticipantId);
+        Assert.Equal(bag.Get(2), Assert.Single(use.StateAfter!.Participants!
+            .Single(p => p.ParticipantId == guest.ParticipantId).Backpack.Items));
+        Assert.Null(mix.Ability);
+        Assert.Equal(mix.RevisionAfter, use.RevisionBefore);
+        Assert.Equal("block_potion+", use.Ability!.DefinitionId);
+        Assert.Contains(P(session, "player:0").ActorInstanceId, use.TargetActorInstanceIds);
     }
 
     [Fact]

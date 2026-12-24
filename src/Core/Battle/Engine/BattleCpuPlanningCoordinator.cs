@@ -376,6 +376,7 @@ public static class BattleCpuPlanningCoordinator
             {
                 if (plan is null || (planStep >= plan.Steps.Length && plan.MayContinue))
                 {
+                    if (searchNodes > 0) CpuSearchStatistics.Current?.RecordReplan();
                     plan = RunSearch(
                         current, participantId, catalog, session, ref searchNodes, ref fallbackReason);
                     planStep = 0;
@@ -397,7 +398,8 @@ public static class BattleCpuPlanningCoordinator
                     step = candidate;
                     skillId = candidate.SkillId;
                 }
-                else if (candidate.BackpackItemId is { } id && decidingNow.Backpack.Items.Any(i => i.Id == id))
+                else if (candidate.Input is { } input
+                    && BattleEngine.CanCommitBackpack(current, participantId, input, catalog))
                     step = candidate;
                 else if (candidate.Kind == CpuPlannedStepKind.Card
                     && BattleParticipantAccess.TryGet(current, participantId, out var holder))
@@ -494,9 +496,9 @@ public static class BattleCpuPlanningCoordinator
             var actionEvents = new List<BattleEvent>();
             try
             {
-                if (step?.BackpackItemId is { } itemId)
+                if (step?.Input is { } pack)
                 {
-                    var used = BattleEngine.ApplyCpuBackpackAction(current, participantId, itemId,
+                    var used = BattleEngine.CommitCpuBackpackAction(current, participantId, pack,
                         targetEnemyIndex, targetAllyIndex, rng, catalog);
                     current = used.Item1;
                     AppendEvents(actionEvents, used.Item2);
@@ -663,7 +665,8 @@ public static class BattleCpuPlanningCoordinator
                 actionEvents.ToImmutableArray())
             {
                 SkillId = handIndex >= 0 ? null : skillId,
-                BackpackItemId = step?.BackpackItemId,
+                BackpackItemId = step?.Input?.First.Id,
+                BackpackInput = step?.Input,
                 CardSnapshot = cardSnapshot,
                 CostBreakdown = costBreakdown,
                 UsesBefore = usesBefore,
@@ -810,6 +813,7 @@ public static class BattleCpuPlanningCoordinator
 
         CpuSearchStatistics.Current?.RecordPlan(isEnemy: false, plan);
         searchNodes += plan.NodesUsed;
+        if (session.TimeUp) CpuSearchStatistics.Current?.RecordTimeout();
         if (plan.Incomplete || session.TimeUp)
         {
             fallbackReason ??= session.TimeUp
@@ -952,7 +956,14 @@ public static class BattleCpuPlanningCoordinator
         foreach (var item in projected.Backpack.Items)
         {
             if (BattleEngine.BackpackRestriction(projected, actor, item, catalog) == null)
-                result.Add($"backpack:{item.Id}:{item.DefinitionId}");
+                result.Add($"backpack:{item.Id}:{item.DefinitionId}:{item.Brewed}");
+        }
+        // READY 解除後を仮定して、使用上限とは独立に調合の合法手を比較する。
+        if (BattleEngine.CanMix(state, participant with { IsReady = false }))
+        {
+            foreach (var pair in CpuAlchemy.Pairs(participant, catalog))
+                result.Add($"backpack:mix:{pair.First.Id}:{pair.First.DefinitionId}:{pair.First.Brewed}:" +
+                    $"{pair.Second.Id}:{pair.Second.DefinitionId}:{pair.Second.Brewed}");
         }
 
         return result;
@@ -1369,6 +1380,7 @@ public sealed record CpuCommittedAction(
     /// <summary>The battle turn on which this decision was committed.</summary>
     public int Turn { get; init; }
     public int? BackpackItemId { get; init; }
+    public CpuBackpackInput? BackpackInput { get; init; }
     public BattleCardInstance? CardSnapshot { get; init; }
     public CardCostBreakdown? CostBreakdown { get; init; }
     public int UsesBefore { get; init; }

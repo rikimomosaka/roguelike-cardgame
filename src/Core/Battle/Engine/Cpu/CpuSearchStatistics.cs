@@ -31,6 +31,37 @@ internal sealed class CpuSearchStatistics
 {
     private static readonly AsyncLocal<CpuSearchStatistics?> Ambient = new();
 
+    private long _mixPairs, _compressedPairs, _incompleteRoots, _replans, _timeouts, _prunedMixBranches;
+    public long MixPairs => Interlocked.Read(ref _mixPairs);
+    public long CompressedPairs => Interlocked.Read(ref _compressedPairs);
+    public long IncompleteRoots => Interlocked.Read(ref _incompleteRoots);
+    public long Replans => Interlocked.Read(ref _replans);
+    public long Timeouts => Interlocked.Read(ref _timeouts);
+    public long PrunedMixBranches => Interlocked.Read(ref _prunedMixBranches);
+
+    internal void RecordPairs(BackpackState bag, int representatives)
+    {
+        int first = bag.Items.Count(i => Potions.Alchemy.Medicines.ContainsKey(i.DefinitionId));
+        int bottles = bag.Items.Count(i => i.IsPotion && i.Shape == PackShape.Bottle);
+        int raw = first * Math.Max(0, bottles - 1);
+        Interlocked.Add(ref _mixPairs, raw);
+        Interlocked.Add(ref _compressedPairs, Math.Max(0, raw - representatives));
+    }
+
+    // テスト・調査で手動正解が分かる場合のみ指定する。探索の採点には使わない。
+    public Func<State.BattleState, bool>? IsSolutionPrefix { get; init; }
+    private long _prunedSolutions;
+    public long PrunedSolutions => Interlocked.Read(ref _prunedSolutions);
+
+    internal void RecordPruned(State.BattleState state, bool mixed)
+    {
+        if (mixed) Interlocked.Increment(ref _prunedMixBranches);
+        if (IsSolutionPrefix?.Invoke(state) == true) Interlocked.Increment(ref _prunedSolutions);
+    }
+
+    internal void RecordReplan() => Interlocked.Increment(ref _replans);
+    internal void RecordTimeout() => Interlocked.Increment(ref _timeouts);
+
     private long _allyPlans;
     private long _allyNodes;
     private long _enemyPlans;
@@ -122,6 +153,7 @@ internal sealed class CpuSearchStatistics
             Interlocked.Increment(ref _allyPlans);
             Interlocked.Add(ref _allyNodes, plan.NodesUsed);
         }
+        if (plan.Incomplete) Interlocked.Increment(ref _incompleteRoots);
         if (plan.Truncated)
             Interlocked.Increment(ref _truncatedPlans);
         if (plan.TargetVariantsTried > 0)

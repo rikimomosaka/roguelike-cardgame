@@ -329,7 +329,7 @@ internal static class BattleActionJournalComposer
                 {
                     var commandId = $"{commandPrefix}:cpu:{journalOrdinal++}";
                     var itemBefore = GetParticipant(stateBefore, action.ParticipantId).Backpack.Get(itemId);
-                    var draft = itemBefore.Card == null
+                    var draft = action.BackpackInput?.Second == null && itemBefore.Card == null
                         ? Potion(stateBefore, stateAfter, action.ParticipantId, itemId, action.Events, catalog, commandId)
                         : Command(stateBefore, stateAfter, "backpack", action.ParticipantId, action.Events, commandId, catalog: catalog);
                     drafts.Add(draft with

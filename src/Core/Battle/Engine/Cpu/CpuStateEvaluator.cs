@@ -155,12 +155,15 @@ internal sealed class CpuEvaluationContext
     public Dictionary<string, bool> OwnAliveAtRoot { get; } = new(StringComparer.Ordinal);
 
     public bool CanSpendItems { get; private set; }
-    private int _rootItemCount;
-    private int _rootNextItemId;
+    private BackpackState _rootBag = BackpackState.Empty;
 
-    // 戦技・奥義による生成数を足す。補充で使用を帳消しにしたり、生成だけで加点したりしない。
+    // 2→1 の合成は使用ではない。収納カードは取り出した時だけ数える。
     public int ItemsSpent(BackpackState bag) =>
-        _rootItemCount + (bag.NextId - _rootNextItemId) - bag.Items.Length;
+        bag.UsedPotions.Length - _rootBag.UsedPotions.Length
+        + _rootBag.Items.Count(item => item.Card != null && !bag.Items.Any(i => i.Id == item.Id));
+
+    public int CarryLoss(BackpackState bag) =>
+        _rootBag.Items.Count(item => !item.Brewed && !bag.Items.Any(i => i.Id == item.Id && !i.Brewed));
 
     /// <summary>計画を始めた時のデッキの質（ここからの増減だけを点にする）。</summary>
     public double RootDeckQuality { get; private set; }
@@ -213,9 +216,8 @@ internal sealed class CpuEvaluationContext
             context.ExpectedDrawWorthByEnergy = CpuCardWorth.ExpectedDrawWorthByEnergy(
                 hidden, actor, catalog, out double averageCost);
             context.AverageHiddenCost = Math.Max(0.5, averageCost);
-            context._rootItemCount = participant.Backpack.Items.Length;
-            context._rootNextItemId = participant.Backpack.NextId;
-            context.CanSpendItems |= context._rootItemCount > 0;
+            context._rootBag = participant.Backpack;
+            context.CanSpendItems |= !participant.Backpack.Items.IsEmpty;
             context.RootDeckQuality = context.DeckQuality(participant);
         }
         return context;
@@ -392,7 +394,7 @@ internal static class CpuStateEvaluator
 
         // 失う消耗品1つにつき、平常時のHP約10点分を温存価値とする。勝敗・戦闘不能を優先。
         int spent = allyView && context.CanSpendItems && context.FindParticipant(state) is { } owner
-            ? context.ItemsSpent(owner.Backpack) : 0;
+            ? context.CarryLoss(owner.Backpack) : 0;
         double value = -spent * 10 * weights.OwnHp;
         bool terminal = state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending;
         if (state.Outcome == RoguelikeCardGame.Core.Battle.State.BattleOutcome.Victory)
