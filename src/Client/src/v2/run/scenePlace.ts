@@ -1,15 +1,28 @@
 // src/Client/src/v2/run/scenePlace.ts
 // ランの今の場面が、世界のどこか（背景に出す場所と、その暗さ）を決める。純粋関数だけ。
-import type { RunStateDto, TileKind } from '../../api/types'
-import { actPlace, bossPlace, eventPlace, fieldPlace, relicPlace, type PlaceId } from '../world/places'
-import type { LayerKind } from './runLogic'
+import type { RunSnapshotDto, RunStateDto, TileKind } from '../../api/types'
+import { actPlace, bossPlace, elitePlace, eventPlace, fieldPlace, relicPlace, type PlaceId } from '../world/places'
+import { currentNode, shownKind, type LayerKind } from './runLogic'
 
 /** 絵の暗さ（窓や印を読ませるために、少しだけ落とす）。 */
 const DIM: Readonly<Partial<Record<LayerKind | 'map', number>>> = { map: 0.2, reward: 0.34, merchant: 0.24, relic: 0.24 }
 
+/** 戦う所。強敵とボスには、層ごとの、その戦いだけの戦場がある。 */
+const fightPlace = (kind: TileKind, act: number): PlaceId => (kind === 'Boss' ? bossPlace : kind === 'Elite' ? elitePlace : fieldPlace)(act)
+
+/** 着く前に、絵を読んでおく戦場: 今いるマスと、次に行けるマスの物。 */
+export function fieldsAhead(snapshot: RunSnapshotDto): PlaceId[] {
+  const { run, map } = snapshot
+  const here = currentNode(snapshot)
+  const kinds: TileKind[] = here
+    ? [here, ...map.nodes.filter(node => here.outgoingNodeIds.includes(node.id))].map(node => shownKind(node, run))
+    : ['Enemy']
+  return [...new Set(kinds.map(kind => fightPlace(kind, run.currentAct)))]
+}
+
 export function scenePlace(run: RunStateDto, kind: TileKind, layer: LayerKind | null, inBattle: boolean): { place: PlaceId; dim: number } {
   const act = run.currentAct
-  const field = kind === 'Boss' ? bossPlace(act) : fieldPlace(act)
+  const field = fightPlace(kind, act)
   if (inBattle) return { place: field, dim: 0 }
   const dim = DIM[layer ?? 'map'] ?? 0
   const story = run.activeEvent ? eventPlace(run.activeEvent.eventId, run.activeEvent.backgroundId) : null

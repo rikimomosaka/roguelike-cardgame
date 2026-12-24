@@ -111,7 +111,7 @@
 `art/source/backgrounds/events/<ID>.png` に置いて、光の演出を `ambientScenes.ts` の `event_<ID>` に足す。
 2026-12-05 に 4 枚（錬金術師の工房・盗賊の待ち伏せ・古の修練場・悪夢の寝台）を作った。
 まだ借りている 7 つ（下の表の「背景」がほかのイベント ID のもの: 分かれ道の道標・呪われた鏡・行き倒れの荷運び・禁じられた書架・賭博師の卓・茨の聖杯・囁く宝箱）は、PixelLab の回数が足りず未作成（指示文は用意済み）。
-新しい画面（UI v2）では、この 7 つのうち 6 つに専用の絵がある。茨の聖杯だけは、森の祠と同じ元絵を作り替えた仮の絵（戸口の物だけが違う）で、専用の絵を待っている（2026-12-24〜。`src/Client/public/assets/v2/events/`。[current-art-asset-spec.md](current-art-asset-spec.md) §4.8）。専用の絵があるイベントでは、`backgroundId` より先に使う（`src/Client/src/v2/world/places.ts` の `eventPlace`）。
+新しい画面（UI v2）では、この 7 つにも専用の絵がある（2026-12-24〜。`src/Client/public/assets/v2/events/`。[current-art-asset-spec.md](current-art-asset-spec.md) §4.8）。専用の絵があるイベントでは、`backgroundId` より先に使う（`src/Client/src/v2/world/places.ts` の `eventPlace`）。
 
 | ID | 名前 | 幕 | 出やすさ | 背景 | 選択肢 |
 |---|---|---|---|---|---|

@@ -6,7 +6,7 @@
 // 1 枚の絵は、1 つの場面だけで使う（イベントの絵を、ほかの画面へ使い回さない）。どの画面がどの絵を使うかは src/Client/src/v2/world/places.ts と heroPlaces.ts。
 //   places/<名前>.png   … 画面・場面ごとの絵。480×320・96 色・不透明
 //   showcase/<ID>.png   … 紹介の画面に出る、主人公ごとの絵。480×320・96 色・不透明（ID はキャラクターの ID）
-//   events/<ID>.png     … この画面だけの、イベントの絵。480×320・96 色・不透明（ID はイベントの ID。森の祠と茨の聖杯は v2-event-backgrounds.mjs が作る）
+//   events/<ID>.png     … この画面だけの、イベントの絵。480×320・96 色・不透明（ID はイベントの ID。差し替えた絵は、後ろに _2。森の祠は v2-event-backgrounds.mjs が作る）
 //   fields/<名前>.png   … 戦いの絵。640×360・96 色・不透明
 // 絵を差し替える時は、前の絵が端末に残っていても取り違えないよう、名前も変える。
 import fs from 'node:fs'
@@ -24,6 +24,7 @@ const COLORS = 96
 const SCENES = 'art/source/_prototypes/2026-12-24-scene-backgrounds'
 const HEROES = 'art/source/_prototypes/2026-12-24-char-backgrounds'
 const MISSING = 'art/source/_prototypes/2026-12-24-missing-backgrounds'
+const ELITES = 'art/source/_prototypes/2026-12-24-thorn-elite-backgrounds'
 /** 採用した絵（表示用の名前 → 試作の原画の置き場所）。 */
 const ADOPTED = {
   places: {
@@ -43,13 +44,18 @@ const ADOPTED = {
   events: {
     crossroads_signpost: `${MISSING}/03-crossroads-signpost`, cursed_mirror: `${MISSING}/04-cursed-mirror`, fallen_porter: `${MISSING}/05-fallen-porter`,
     forbidden_archive: `${MISSING}/06-forbidden-archive`, gamblers_table: `${MISSING}/07-gamblers-table`, whispering_chest: `${MISSING}/08-whispering-chest`,
+    thorn_chalice_2: `${ELITES}/01-thorn-chalice`,
   },
-  fields: { gate_of_trees: `${MISSING}/09-boss-forest`, crystal_throne: `${MISSING}/10-boss-cave`, molten_gate: `${MISSING}/11-boss-hell` },
+  fields: {
+    gate_of_trees: `${MISSING}/09-boss-forest`, crystal_throne: `${MISSING}/10-boss-cave`, molten_gate: `${MISSING}/11-boss-hell`,
+    root_hollow: `${ELITES}/02-elite-forest`, amethyst_rift: `${ELITES}/03-elite-cave`, lava_gorge: `${ELITES}/04-elite-hell`,
+  },
 }
 /** 原画の一部だけを使う絵（x・y・幅・高さ）。火の足元や地面の高さが、決めた所に来るように切る。書いていない絵は、真ん中を大きく切る。 */
 const CROPS = {
   'places/night_camp': [27, 112, 1368, 912],
   'fields/gate_of_trees': [4, 2, 1664, 936], 'fields/crystal_throne': [20, 18, 1632, 918], 'fields/molten_gate': [20, 18, 1632, 918],
+  'fields/root_hollow': [84, 3, 1504, 846], 'fields/amethyst_rift': [52, 4, 1568, 882], 'fields/lava_gorge': [76, 2, 1520, 855],
 }
 
 if (process.argv.includes('--adopt')) {

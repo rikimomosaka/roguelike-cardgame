@@ -5,7 +5,7 @@ import {
   reachableNodeIds, relicsShown, requiredChoicePending, rewardFan, shownKind, travelledEdges,
 } from './runLogic'
 import { roadAt, roadStones } from './roads'
-import { scenePlace } from './scenePlace'
+import { fieldsAhead, scenePlace } from './scenePlace'
 import { actWipe, battleWipe, paintWipe } from './wipes'
 
 const map: MapDto = {
@@ -209,12 +209,23 @@ describe('場面ごとの、世界の場所', () => {
     expect(scenePlace(run, 'Event', 'event', false).place).toBe('event:catacombs')
   })
 
-  it('ボスとの戦いは、層ごとの、ボスだけの戦場。勝った後の報酬も、そこで受け取る', () => {
-    const { run } = snapshot({ currentAct: 2 })
-    expect(scenePlace(run, 'Boss', null, true).place).toBe('boss2')
-    expect(scenePlace(run, 'Boss', 'reward', false).place).toBe('boss2')
-    expect(scenePlace(run, 'Boss', null, false).place).toBe('act2')
-    expect(scenePlace(run, 'Elite', null, true).place).toBe('field2')
+  it.each([['Elite', 'elite'], ['Boss', 'boss']] as const)('%s との戦いは、層ごとの、その戦いだけの戦場。勝った後の報酬も、そこで受け取る', (kind, field) => {
+    for (const act of [1, 2, 3]) {
+      const { run } = snapshot({ currentAct: act })
+      expect(scenePlace(run, kind, null, true)).toEqual({ place: `${field}${act}`, dim: 0 })
+      expect(scenePlace(run, kind, 'reward', false).place).toBe(`${field}${act}`)
+      expect(scenePlace(run, kind, null, false).place).toBe(`act${act}`)
+    }
+  })
+
+  it('着く前に読んでおくのは、今いるマスと、次に行けるマスの戦場', () => {
+    const at = (currentNodeId: number, run: Partial<RunStateDto> = {}) => fieldsAhead(snapshot({ currentNodeId, currentAct: 2, ...run }))
+    expect(at(0)).toEqual(['field2'])
+    expect(at(2)).toEqual(['field2', 'elite2'])
+    expect(at(3)).toEqual(['field2', 'boss2'])
+    // 着いてみたら強敵だった、分からないマス。先のマスは、分かるまで読まない。
+    expect(at(2, { unknownResolutions: { 2: 'Elite' }, visitedNodeIds: [0, 2] })).toEqual(['elite2', 'field2'])
+    expect(at(0, { unknownResolutions: { 2: 'Elite' } })).toEqual(['field2'])
   })
 
   it('報酬は、手に入れた場所で受け取る', () => {

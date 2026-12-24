@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// UI v2「ドットファンタジー」だけで使うイベントの背景を、今ある背景の絵から組み立てる（2026-12-23〜）。
+// UI v2「ドットファンタジー」だけで使う「森の祠」の背景を、今ある背景の絵から組み立てる（2026-12-23〜）。
 //   node tools/art-pipeline/v2-event-backgrounds.mjs
 //
-// 「森の祠」の絵（forest_shrine。茨の聖杯も同じ絵）には、しめ縄・紙垂・石灯籠があって和風に見える。
-// v2 ではそこを取り、戸口に水晶（森の祠）か聖杯（茨の聖杯）、灯籠の所に折れた石柱を置く。従来の画面の絵は変えない。
-// 材料は同じゲームのほかの背景だけ: 祝福の泉の石柱、地底湖の水晶。聖杯は、下の文字の並びで打つ。
+// 元の絵（forest_shrine）には、しめ縄・紙垂・石灯籠があって和風に見える。
+// v2 ではそこを取り、戸口に水晶、灯籠の所に折れた石柱を置く。従来の画面の絵は変えない。
+// 材料は同じゲームのほかの背景だけ: 祝福の泉の石柱、地底湖の水晶。
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -56,31 +56,10 @@ const ROPE_LEFT = [[305, 124], [311, 124], [322, 138], [320, 148], [311, 144], [
 const ROPE_RIGHT = [[347, 137], [366, 125], [368, 130], [360, 139], [349, 147], [346, 145]]
 const DOOR = { left: 322, right: 349, top: 135, bottom: 184 }
 
-const CUP = [
-  '..hhhhhhhhh..',
-  '.hRRRRRPRRRg.',
-  'hggRRRRRRRggd',
-  'h.gggggggggdd',
-  'hh.hggggggd.d',
-  '.hhhggggggddd',
-  '...hggggdd...',
-  '....hggdd....',
-  '.....hgd.....',
-  '......g......',
-  '.....hgd.....',
-  '......g......',
-  '....hhggd....',
-  '..hhhgggddd..',
-]
-const CUP_INK = { h: [255, 236, 168], g: [226, 170, 62], d: [140, 88, 30], R: [214, 40, 62], P: [255, 140, 140] }
+/** 戸口の闇（下へ行くほど、水晶の光の色になる）。 */
+const DARK = [[9, 10, 18], [12, 18, 34], [17, 34, 58], [26, 60, 92]]
 
-/** 戸口の闇（下へ行くほど、置いた物の光の色になる）。 */
-const DARK = {
-  crystal: [[9, 10, 18], [12, 18, 34], [17, 34, 58], [26, 60, 92]],
-  chalice: [[12, 9, 14], [30, 12, 20], [56, 18, 26], [92, 30, 32]],
-}
-
-function compose(kind) {
+function compose() {
   const out = { width: W, height: H, data: Buffer.from(shrine.data) }
   const put = (x, y, [r, g, b]) => {
     if (x < 0 || y < 0 || x >= W || y >= H) return
@@ -132,27 +111,16 @@ function compose(kind) {
   })
 
   // 戸口の中。
-  const dark = DARK[kind]
   over(DOOR.left, DOOR.top, DOOR.right, DOOR.bottom, (x, y) => {
     const edge = Math.min(x - DOOR.left, DOOR.right - 1 - x)
-    const near = Math.max(0, 1 - Math.hypot((x - 336) / 17, (y - (kind === 'chalice' ? 160 : 170)) / 30))
-    put(x, y, dark[Math.max(0, Math.min(3, Math.floor(near * 3.2 + bayer(x, y) * 0.9 - (edge < 2 ? 1 : 0))))])
+    const near = Math.max(0, 1 - Math.hypot((x - 336) / 17, (y - 170) / 30))
+    put(x, y, DARK[Math.max(0, Math.min(3, Math.floor(near * 3.2 + bayer(x, y) * 0.9 - (edge < 2 ? 1 : 0))))])
   })
-  if (kind === 'crystal') {
-    // 地底湖の右の束の、真ん中と右の水晶。
-    over(324, 206, 351, 242, (x, y) => {
-      const color = at(lake, x, y)
-      if ((color[2] > 118 && color[2] > color[0] + 24) || (luma(color) > 168 && x < 346)) put(x - 1, y - 58, color)
-    })
-  } else {
-    // 石の台と、赤い液体をたたえた杯。
-    over(326, 172, 346, DOOR.bottom, (x, y) => {
-      const lip = y < 175
-      if (!lip && (x < 328 || x > 343)) return
-      put(x, y, nearest(lip ? (x < 336 ? [188, 178, 140] : [130, 124, 100]) : x < 332 ? [120, 112, 88] : x < 339 ? [84, 80, 66] : [48, 48, 44]))
-    })
-    CUP.forEach((row, j) => [...row].forEach((ink, i) => { if (CUP_INK[ink]) put(329 + i, 158 + j, CUP_INK[ink]) }))
-  }
+  // 地底湖の右の束の、真ん中と右の水晶。
+  over(324, 206, 351, 242, (x, y) => {
+    const color = at(lake, x, y)
+    if ((color[2] > 118 && color[2] > color[0] + 24) || (luma(color) > 168 && x < 346)) put(x - 1, y - 58, color)
+  })
 
   // 段と戸口の縁に、網目の照り返し。
   over(296, 140, 366, 212, (x, y) => {
@@ -162,17 +130,12 @@ function compose(kind) {
     const [r, g, b] = at(out, x, y)
     const light = luma([r, g, b]) / 255
     if (light < 0.08) return
-    put(x, y, kind === 'chalice'
-      ? [r * 0.9 + 150 * light, g * 0.78 + 26 * light, b * 0.78 + 30 * light]
-      : [r * 0.72 + 20 * light, g * 0.86 + 96 * light, b * 0.9 + 190 * light])
+    put(x, y, [r * 0.72 + 20 * light, g * 0.86 + 96 * light, b * 0.9 + 190 * light])
   })
   return out
 }
 
-const folder = path.join(assets, 'v2/events')
-fs.mkdirSync(folder, { recursive: true })
-for (const [name, kind] of [['forest_shrine', 'crystal'], ['thorn_chalice', 'chalice']]) {
-  const file = path.join(folder, `${name}.png`)
-  writePng(file, compose(kind), { palette: true })
-  console.log(`${path.relative(process.cwd(), file)} ${Math.round(fs.statSync(file).size / 1024)} KB`)
-}
+const file = path.join(assets, 'v2/events/forest_shrine.png')
+fs.mkdirSync(path.dirname(file), { recursive: true })
+writePng(file, compose(), { palette: true })
+console.log(`${path.relative(process.cwd(), file)} ${Math.round(fs.statSync(file).size / 1024)} KB`)

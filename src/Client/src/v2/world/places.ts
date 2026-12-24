@@ -46,6 +46,9 @@ const GREEN_MIST = [0.14, 0.34, 0.32] as const
 const RED_MIST = [0.42, 0.1, 0.08] as const
 const VIOLET_MIST = [0.24, 0.14, 0.4] as const
 
+/** 戦場の切り取り。横に長いスマホの画面でも、床の奥の線が戦う者の足元より上に来る高さ（どの戦場も、床の高さはそろえてある）。 */
+const FLOOR = [0.5, 0.6] as const
+
 const PLACES = {
   /** 表紙: 極光の氷原。主人公は、裂け目の手前の雪に立つ。 */
   title: {
@@ -128,30 +131,43 @@ const PLACES = {
     ],
   },
   field1: {
-    art: background('battle', 'battle_forest'), focus: [0.5, 0.3], vanish: [0.55, 0.36], air: 'firefly', light: 1.1,
+    art: background('battle', 'battle_forest'), focus: FLOOR, vanish: [0.55, 0.36], air: 'firefly', light: 1.1,
     mist: { top: 130, bottom: 260, color: GREEN_MIST, power: 0.5 },
     shaft: { x: 366, y: 0, turn: 6, spread: 46, color: [0.36, 0.66, 0.62], power: 0.5 },
   },
   field2: {
-    art: background('battle', 'battle_cave'), focus: [0.5, 0.3], vanish: [0.5, 0.42], air: 'spore', light: 1.2,
+    art: background('battle', 'battle_cave'), focus: FLOOR, vanish: [0.5, 0.42], air: 'spore', light: 1.2,
     mist: { top: 150, bottom: 280, color: VIOLET_MIST, power: 0.55 },
   },
   field3: {
-    art: background('battle', 'battle_hell'), focus: [0.5, 0.3], vanish: [0.5, 0.42], air: 'ember', light: 1.12,
+    art: background('battle', 'battle_hell'), focus: FLOOR, vanish: [0.5, 0.42], air: 'ember', light: 1.12,
     mist: { top: 150, bottom: 280, color: RED_MIST, power: 0.5 },
+  },
+  /** 強敵の待つ所: いつもの戦場の奥の、暗くて狭い所。巨木の根の下・紫水晶の裂け目・溶岩の狭谷。地面の高さは、いつもの戦場と同じ。 */
+  elite1: {
+    art: own('fields', 'root_hollow'), focus: FLOOR, vanish: [0.62, 0.36], air: 'firefly', noFire: true,
+    mist: { top: 140, bottom: 250, color: GREEN_MIST, power: 0.45 },
+  },
+  elite2: {
+    art: own('fields', 'amethyst_rift'), focus: FLOOR, vanish: [0.36, 0.45], air: 'spore', noFire: true,
+    mist: { top: 150, bottom: 260, color: VIOLET_MIST, power: 0.5 },
+  },
+  elite3: {
+    art: own('fields', 'lava_gorge'), focus: FLOOR, vanish: [0.52, 0.42], air: 'ember',
+    mist: { top: 150, bottom: 260, color: RED_MIST, power: 0.45 },
   },
   /** ボスの待つ所: 大樹の門・水晶の玉座・溶けた門。地面の高さは、いつもの戦場と同じ。 */
   boss1: {
-    art: own('fields', 'gate_of_trees'), focus: [0.5, 0.3], vanish: [0.5, 0.42], air: 'firefly', noFire: true,
+    art: own('fields', 'gate_of_trees'), focus: FLOOR, vanish: [0.5, 0.42], air: 'firefly', noFire: true,
     mist: { top: 130, bottom: 250, color: GREEN_MIST, power: 0.45 },
     shaft: { x: 40, y: -10, turn: -28, spread: 26, color: [0.6, 0.76, 0.42], power: 0.45 },
   },
   boss2: {
-    art: own('fields', 'crystal_throne'), focus: [0.5, 0.3], vanish: [0.5, 0.42], air: 'spore', noFire: true,
+    art: own('fields', 'crystal_throne'), focus: FLOOR, vanish: [0.5, 0.42], air: 'spore', noFire: true,
     mist: { top: 150, bottom: 260, color: VIOLET_MIST, power: 0.5 },
   },
   boss3: {
-    art: own('fields', 'molten_gate'), focus: [0.5, 0.3], vanish: [0.5, 0.42], air: 'ember', light: 1.06,
+    art: own('fields', 'molten_gate'), focus: FLOOR, vanish: [0.5, 0.42], air: 'ember', light: 1.06,
     mist: { top: 150, bottom: 260, color: RED_MIST, power: 0.45 },
   },
 } as const satisfies Record<string, Place>
@@ -164,18 +180,21 @@ export type PlaceId = PlaceName | `event:${string}` | `hero:${string}`
 const clampAct = (act: number) => Math.min(3, Math.max(1, act)) as 1 | 2 | 3
 export const actPlace = (act: number): PlaceId => `act${clampAct(act)}`
 export const fieldPlace = (act: number): PlaceId => `field${clampAct(act)}`
+export const elitePlace = (act: number): PlaceId => `elite${clampAct(act)}`
 export const bossPlace = (act: number): PlaceId => `boss${clampAct(act)}`
 export const relicPlace = (act: number): PlaceId => `relic${clampAct(act)}`
 
 // ---------------------------------------------------------------- イベント
 
 /**
- * この画面だけの絵があるイベント。森の祠と茨の聖杯は、元の絵にしめ縄と石灯籠があって和風なので替えた（tools/art-pipeline/v2-event-backgrounds.mjs）。
- * ほかの 6 つは、元のデータでは別のイベントの絵を借りているので、自分の絵を持たせた。
+ * この画面だけの絵があるイベント。森の祠は、元の絵にしめ縄と石灯籠があって和風なので替えた（tools/art-pipeline/v2-event-backgrounds.mjs）。
+ * ほかの 7 つは、元のデータでは別のイベントの絵を借りているので、自分の絵を持たせた。
  */
 const OWN_ART: ReadonlySet<string> = new Set([
   'forest_shrine', 'thorn_chalice', 'crossroads_signpost', 'cursed_mirror', 'fallen_porter', 'forbidden_archive', 'gamblers_table', 'whispering_chest',
 ])
+/** 差し替えた絵の名前。端末に残った前の絵と取り違えないよう、イベントの ID とは別の名前にする。 */
+const REPAINTED: Readonly<Record<string, string>> = { thorn_chalice: 'thorn_chalice_2' }
 /** イベントの景色。この画面だけの絵があればそれを、無ければイベントに決めてある背景（それも無ければ、イベントと同じ名前）を使う。 */
 export const eventPlace = (eventId: string, backgroundId?: string | null): PlaceId => `event:${OWN_ART.has(eventId) ? eventId : backgroundId ?? eventId}`
 
@@ -184,13 +203,15 @@ const SUBJECT_ON_LEFT: ReadonlySet<string> = new Set(['blessing_fountain', 'trai
 /** 行動を選ぶ窓を置く側。絵の主役を隠さないよう、反対の側に置く。 */
 export const choicesSide = (eventId: string, backgroundId?: string | null): 'left' | 'right' => SUBJECT_ON_LEFT.has(backgroundId ?? eventId) ? 'right' : 'left'
 
-const SHRINE: Partial<Place> = {
-  vanish: [0.42, 0.3], air: 'firefly', light: 0.86, noFire: true, shaft: { x: 214, y: 0, turn: -16, spread: 34, color: [0.8, 0.72, 0.36], power: 0.12 },
-}
-/** イベントの絵ごとの、光の決まり。書いていない絵は、下の placeOf の決まりだけで出す。 */
+/** イベントの絵ごとの、光と切り取りの決まり。書いていない絵は、下の placeOf の決まりだけで出す。 */
 const EVENT_LIGHT: Readonly<Record<string, Partial<Place>>> = {
-  forest_shrine: SHRINE,
-  thorn_chalice: SHRINE,
+  forest_shrine: {
+    vanish: [0.42, 0.3], air: 'firefly', light: 0.86, noFire: true, shaft: { x: 214, y: 0, turn: -16, spread: 34, color: [0.8, 0.72, 0.36], power: 0.12 },
+  },
+  /** 祠の屋根の割れ目から、月の光が杯へ差す。杯の足が、文の窓に隠れないように、少し下を残す。 */
+  thorn_chalice: {
+    focus: [0.5, 0.62], vanish: [0.22, 0.5], noFire: true, shaft: { x: 440, y: -10, turn: 34, spread: 22, color: [0.5, 0.75, 0.85], power: 0.35 },
+  },
   moonlit_garden: {
     vanish: [0.62, 0.42], air: 'firefly', light: 1.12, noFire: true,
     water: { left: 178, top: 214, right: 352, bottom: 262, sway: 1.7 }, mist: { top: 190, bottom: 320, color: BLUE_MIST, power: 0.5 },
@@ -249,7 +270,8 @@ export function placeOf(id: PlaceId): Place {
   const name = id.slice(id.indexOf(':') + 1)
   if (id.startsWith('hero:')) return { ...HERO_PLACES[name], art: own('showcase', name) }
   return {
-    vanish: [0.5, 0.42], air: 'dust', light: 1.08, ...EVENT_LIGHT[name], art: OWN_ART.has(name) ? own('events', name) : background('events', name), focus: [0.5, 0.5],
+    focus: [0.5, 0.5], vanish: [0.5, 0.42], air: 'dust', light: 1.08, ...EVENT_LIGHT[name],
+    art: OWN_ART.has(name) ? own('events', REPAINTED[name] ?? name) : background('events', name),
   }
 }
 

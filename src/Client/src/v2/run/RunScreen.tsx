@@ -35,7 +35,7 @@ import { useKit } from '../ui/useKit'
 import { useLanded } from '../ui/useLanded'
 import { PALM_BOARD, stageNow, useStageSize } from '../ui/useStageSize'
 import { WindowHostContext } from '../ui/windowHost'
-import { actPlace, bossPlace, fieldPlace, placeOf } from '../world/places'
+import { actPlace, placeOf, type PlaceId } from '../world/places'
 import { usePlace, world } from '../world/world'
 import { readPlace } from '../world/worldEngine'
 import { ActStartLayer } from './ActStartLayer'
@@ -55,7 +55,7 @@ import { RewardLayer } from './RewardLayer'
 import { RunHeader } from './RunHeader'
 import { activeLayer, canEnterStart, currentNode, isRunResult, layoutMap, mapBox, shownKind, type Dismissed, type LayerKind } from './runLogic'
 import type { PerformOptions, RunCommand, RunTools } from './runTools'
-import { scenePlace } from './scenePlace'
+import { fieldsAhead, scenePlace } from './scenePlace'
 import { useRoomSync, useRoomTrouble } from './useRoomSync'
 import { useRunClock } from './useRunClock'
 import { WIPE_MS, actWipe, battleWipe, type WipeLook, type WipePhase } from './wipes'
@@ -204,9 +204,9 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
     seen.current = { place, battleOn }
     if (before.place !== place && before.battleOn === battleOn) sound.se('wipe', { volume: 0.6 })
   }, [battleOn, place, sound])
-  // 戦場の絵は、着く前に読んでおく（ボスの戦場は、手前のマスに来たら）。
-  const bossAhead = snapshot.map.nodes.some(each => each.kind === 'Boss' && node?.outgoingNodeIds.includes(each.id))
-  useEffect(() => { void readPlace(placeOf((bossAhead ? bossPlace : fieldPlace)(run.currentAct))).catch(() => undefined) }, [bossAhead, run.currentAct])
+  // 戦場の絵は、着く前に読んでおく（強敵とボスの戦場は、手前のマスに来たら）。
+  const ahead = fieldsAhead(snapshot).join()
+  useEffect(() => { for (const id of ahead.split(',')) void readPlace(placeOf(id as PlaceId)).catch(() => undefined) }, [ahead])
   // カードの一覧も。開き直した直後に札が変わる・増える時に、名前の無い札が一瞬見えないように。
   useEffect(() => { void getCardCatalog().catch(() => undefined) }, [])
 

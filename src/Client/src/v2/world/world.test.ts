@@ -3,8 +3,11 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { cleanup, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { computeStageLayout } from '../../stage'
+import { fieldLayout } from '../battle/layout'
+import { isCompact } from '../ui/useStageSize'
 import { blur, findLamps, formOf, gainOf, glowOf, lumaOf, nightOf, type Pixels } from './lights'
-import { PLACE_NAMES, actPlace, bossPlace, choicesSide, eventPlace, fieldPlace, lampsOf, placeOf, relicPlace, type PlaceId } from './places'
+import { PLACE_NAMES, actPlace, bossPlace, choicesSide, cropOf, elitePlace, eventPlace, fieldPlace, lampsOf, placeOf, relicPlace, spotOn, type PlaceId } from './places'
 import { LIGHTS, usePlace, world } from './world'
 
 /** 暗い夜の絵に、色の付いた丸い灯りを置く。 */
@@ -97,11 +100,32 @@ describe('場所', () => {
   it('層の番号が範囲の外でも、1〜3 層の場所になる', () => {
     expect([0, 1, 3, 9].map(actPlace)).toEqual(['act1', 'act1', 'act3', 'act3'])
     expect([0, 2, 4].map(fieldPlace)).toEqual(['field1', 'field2', 'field3'])
+    expect([0, 2, 4].map(elitePlace)).toEqual(['elite1', 'elite2', 'elite3'])
     expect([0, 2, 4].map(bossPlace)).toEqual(['boss1', 'boss2', 'boss3'])
     expect([1, 2, 3].map(relicPlace)).toEqual(['relic1', 'relic2', 'relic3'])
   })
 
-  it('イベントの絵には、その絵に決めてある光が付く。切り取りは、どれも真ん中', () => {
+  it('戦場の床は、どの形の画面でも、戦う者の足元より奥から始まる（壁の前に浮いて見えない）', () => {
+    for (const [width, height] of [[1280, 720], [2560, 1080], [1280, 1024], [932, 430], [844, 390], [800, 360], [667, 375]]) {
+      const { scale, ...stage } = computeStageLayout(width, height)
+      const { ground } = fieldLayout({ ...stage, compact: isCompact(scale) })
+      for (const id of [1, 2, 3].flatMap(act => [fieldPlace(act), elitePlace(act), bossPlace(act)])) {
+        // 戦場の絵（640×360）は、どれも 184〜190 行目で壁と床が分かれる。
+        const crop = cropOf(placeOf(id), { width: 640, height: 360 }, stage)
+        expect(ground - (190 - crop.y) * crop.scale, `${id} ${width}×${height}`).toBeGreaterThan(12)
+      }
+    }
+  })
+
+  it('茨の聖杯は、縁から足まで、上の帯と文の窓の間に見える', () => {
+    const id = eventPlace('thorn_chalice', 'forest_shrine')
+    for (const width of [1280, 1558]) {
+      expect(spotOn(id, { width, height: 720 }, [348, 108]).y, `縁 ${width}`).toBeGreaterThan(57)
+      expect(spotOn(id, { width, height: 720 }, [348, 211]).y, `足 ${width}`).toBeLessThan(500)
+    }
+  })
+
+  it('イベントの絵には、その絵に決めてある光が付く。切り取りは、決めていなければ真ん中', () => {
     const lake = placeOf(eventPlace('underground_lake'))
     expect(lake.water).toBeDefined()
     expect(lake.focus).toEqual([0.5, 0.5])
@@ -111,10 +135,10 @@ describe('場所', () => {
   it('決めてある背景を使い、この画面だけの絵があるイベントは、その絵を使う', () => {
     expect(eventPlace('some_event', 'old_library')).toBe('event:old_library')
     expect(eventPlace('some_event', null)).toBe('event:some_event')
-    const chalice = placeOf(eventPlace('thorn_chalice', 'forest_shrine'))
-    expect(chalice.art).toContain('thorn_chalice')
-    expect(chalice.shaft).toEqual(placeOf(eventPlace('forest_shrine')).shaft)
     // 元のデータでは、よその絵を借りているイベントも。
+    expect(eventPlace('thorn_chalice', 'forest_shrine')).toBe('event:thorn_chalice')
+    // 差し替えた絵は、端末に残った前の絵と取り違えないよう、名前を替えてある。
+    expect(placeOf(eventPlace('thorn_chalice', 'forest_shrine')).art).toBe('/assets/v2/events/thorn_chalice_2.png')
     expect(eventPlace('cursed_mirror', 'catacombs')).toBe('event:cursed_mirror')
     expect(eventPlace('catacombs', 'catacombs')).toBe('event:catacombs')
   })

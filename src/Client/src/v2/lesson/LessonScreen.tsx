@@ -24,7 +24,7 @@ import { useKvSound } from '../ui/kvHooks'
 import { useKit } from '../ui/useKit'
 import { stageNow, useStageSize } from '../ui/useStageSize'
 import { WindowHostContext } from '../ui/windowHost'
-import { actPlace, fieldPlace, relicPlace, type PlaceId } from '../world/places'
+import { actPlace, elitePlace, relicPlace, type PlaceId } from '../world/places'
 import { usePlace, world } from '../world/world'
 import { preloadFaces } from './faces'
 import { bandLow, type Box } from './bandPlace'
@@ -40,10 +40,10 @@ import '../styles/lesson.css'
 
 const TUTOR_NAME = '歌言つかさ'
 
-/** 場面ごとの、背景の場所と暗さ（本物のランと同じ。scenePlace.ts）。 */
+/** 場面ごとの、背景の場所と暗さ（本物のランと同じ。scenePlace.ts）。練習の相手は、第 1 層の強敵。 */
 const PLACES: Readonly<Record<LessonView['scene'], { place: PlaceId; dim: number }>> = {
   arrive: { place: 'arrive', dim: 0 }, map: { place: actPlace(1), dim: 0.2 }, relic: { place: relicPlace(1), dim: 0.24 },
-  battle: { place: fieldPlace(1), dim: 0 }, reward: { place: fieldPlace(1), dim: 0.34 }, farewell: { place: 'farewell', dim: 0 },
+  battle: { place: elitePlace(1), dim: 0 }, reward: { place: elitePlace(1), dim: 0.34 }, farewell: { place: 'farewell', dim: 0 },
 }
 
 /** 練習では、プレイ時間を数えない。 */
