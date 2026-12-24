@@ -1,7 +1,7 @@
 // src/Client/src/v2/screens/LobbyScreen.tsx
 // ルームの待合。番号を伝えて集まり、各自が自分のキャラクターを 1 人選んで「準備できた」を押す。ホストが開始すると、全員の旅が始まる。
 // 画面の作りはキャラクター選択と同じで、輪の上に番号と席が並ぶ。席の様子は RoomContext が持つ（サーバーの知らせで取り直す）。
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { leaveRoom, setRoomCharacter, setRoomReady, startRoom } from '../../api/rooms'
 import type { RoomDto } from '../../api/types'
 import { FitText } from '../../components/FitText'
@@ -25,6 +25,8 @@ type Props = {
 
 /** 番号を写した・写せなかった知らせを、出しておく長さ。 */
 const COPIED_MS = 3000
+/** 立ち姿の頭と、上にある番号と席の窓との間（舞台の px）。 */
+const ROOM_GAP = 8
 
 export function LobbyScreen({ onStarted, onLeft }: Props) {
   const { accountId } = useAccount()
@@ -39,7 +41,21 @@ export function LobbyScreen({ onStarted, onLeft }: Props) {
   const busyRef = useRef(false)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
+  /** 番号と席の窓の下の端（舞台の px）。立ち姿は、その下に収める（窓の縁で頭を切らない）。 */
+  const roomRef = useRef<HTMLElement>(null)
+  const [roomFoot, setRoomFoot] = useState<number | null>(null)
   usePlace('lobby')
+
+  useLayoutEffect(() => {
+    const panel = roomRef.current
+    if (!panel) return
+    const measure = () => setRoomFoot(panel.offsetHeight > 0 ? panel.offsetTop + panel.offsetHeight : null)
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const watch = new ResizeObserver(measure)
+    watch.observe(panel)
+    return () => watch.disconnect()
+  }, [])
 
   // ランが始まったら（ホストが開始した知らせで取り直した時も）、旅へ。
   const started = useRef(false)
@@ -118,9 +134,9 @@ export function LobbyScreen({ onStarted, onLeft }: Props) {
     <main className="kv-screen kv-select kv-lobby">
       <h1 className="kv-ribbon kv-select__title">ルーム</h1>
       <HeroShelf groups={roster.groups} shown={shown} onPick={press} tagOf={tagOf} />
-      <HeroRing id={hero?.id ?? null} height={stage.height < 820 ? 380 : 500} />
+      <HeroRing id={hero?.id ?? null} height={stage.height < 820 ? 380 : 500} ceiling={roomFoot === null ? undefined : roomFoot + ROOM_GAP} />
 
-      <section className="kv-win kv-lobby__room" aria-label="ルームの番号と席">
+      <section ref={roomRef} className="kv-win kv-lobby__room" aria-label="ルームの番号と席">
         <button type="button" className="kv-lobby__code" onClick={() => void copy()} disabled={!room} aria-label={room ? `ルーム番号 ${room.code} をコピー` : 'ルーム番号'}>
           <span>ルーム番号</span>
           <b>{room?.code ?? '------'}</b>

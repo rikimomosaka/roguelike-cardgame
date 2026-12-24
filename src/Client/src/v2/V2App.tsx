@@ -181,7 +181,7 @@ export function V2App() {
   if (screen.kind === 'boot') {
     content = (
       <main className="kv-screen kv-boot" aria-busy="true">
-        <p className="kv-boot__text">世界を起こしています…</p>
+        <p className="kv-boot__text">読み込んでいます…</p>
       </main>
     )
   } else if (screen.kind === 'boot-error') {

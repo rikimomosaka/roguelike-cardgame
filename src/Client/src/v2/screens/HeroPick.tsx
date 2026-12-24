@@ -1,6 +1,6 @@
 // src/Client/src/v2/screens/HeroPick.tsx
 // キャラクター選択の部品: 左の棚（全員の顔）・真ん中の妖精の輪・右の窓・初期デッキ。ルームの待合（LobbyScreen.tsx）も同じ物を使う。
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { CardArtHeroProvider } from '../../components/CardArtOwner'
 import { FitText } from '../../components/FitText'
 import { GLOW } from '../fx/glow'
@@ -13,6 +13,7 @@ import { OrderFlag } from '../ui/OrderFlag'
 import { StandingHero } from '../ui/StandingHero'
 import { StatLine } from '../ui/StatLine'
 import { stageRect } from '../ui/stageRect'
+import { heightUnder } from '../ui/standing'
 import { useKit } from '../ui/useKit'
 import { Ground } from '../world/Ground'
 import { world } from '../world/world'
@@ -65,19 +66,31 @@ export function HeroShelf({ groups, shown, onPick, disabled, tagOf }: {
   )
 }
 
-/** 真ん中に立つ主人公。替わるたびに、画面の姿がその人の物に替わり、足元がその人の色に光って呼び出す。 */
-export function HeroRing({ id, height = 500 }: { id: string | null; height?: number }) {
+/**
+ * 真ん中に立つ主人公。替わるたびに、画面の姿がその人の物に替わり、足元がその人の色に光って呼び出す。
+ * ceiling（舞台の px）を渡すと、絵の上の端がそれより下に来るまで縮める（上にある窓で、頭を切らない）。
+ */
+export function HeroRing({ id, height = 500, ceiling }: { id: string | null; height?: number; ceiling?: number }) {
   const ring = useRef<HTMLDivElement>(null)
+  /** 足元の高さ（舞台の px。ceiling を渡された時だけ測る）。 */
+  const [feet, setFeet] = useState<number | null>(null)
   const { tone } = useKit(id)
   useEffect(() => {
     if (!id || !ring.current) return
     const at = stageRect(ring.current)
     world.flash({ x: at.left, y: at.top - 30 }, GLOW[tone], { power: 1.1, life: 900, r: 260 })
   }, [id, tone])
+  useLayoutEffect(() => {
+    const node = ring.current
+    if (ceiling === undefined || !node) return
+    const measure = () => setFeet(node.offsetTop || null)
+    measure()
+  }, [ceiling])
+  const tall = ceiling !== undefined && feet !== null ? heightUnder(height, feet, ceiling) : height
   return (
     <Ground>
       <div className="kv-select__ring" ref={ring} aria-hidden="true">
-        {id && <StandingHero id={id} height={height} rim={RINGLIGHT} summon />}
+        {id && <StandingHero id={id} height={tall} rim={RINGLIGHT} summon />}
       </div>
     </Ground>
   )

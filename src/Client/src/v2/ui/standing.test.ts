@@ -3,7 +3,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { HERO_THEMES } from './heroThemes'
-import { STANDING, STANDING_FOOT, STANDING_HEROES, standingOf } from './standing'
+import { STANDING, STANDING_FOOT, STANDING_HEROES, heightUnder, standingOf } from './standing'
 
 const file = (src: string) => join(process.cwd(), 'public', src)
 /** WebP（VP8X）の絵の大きさ。 */
@@ -27,6 +27,18 @@ describe('きれいな立ち絵', () => {
     expect(sizeOf(art.close)).toEqual([STANDING.width * 1.5, STANDING.height * 1.5])
     expect(statSync(file(art.src)).size).toBeLessThan(200_000)
     expect(statSync(file(art.close)).size).toBeLessThan(300_000)
+  })
+
+  it('上に窓がある時は、絵の枠の上の端が窓の下に来るまで縮める。足りていれば、そのまま', () => {
+    // 待合（スマホ）: 足元 700・窓の下 398。枠の上の端 = 足元 - 高さ × 足の高さ / 絵の高さ。
+    const tall = heightUnder(380, 700, 398)
+    expect(tall).toBeLessThan(380)
+    expect(700 - tall * STANDING_FOOT / STANDING.height).toBeGreaterThanOrEqual(398)
+    expect(700 - (tall + 1) * STANDING_FOOT / STANDING.height).toBeLessThan(398)
+    expect(heightUnder(300, 700, 398)).toBe(300)
+    // 並べる前（足元が 0）・窓が足元より下まである時は、そのまま。縮めるのは半分まで。
+    expect(heightUnder(380, 0, 10)).toBe(380)
+    expect(heightUnder(380, 700, 690)).toBe(190)
   })
 
   it.each(STANDING_HEROES)('%s: 目は顔の高さに、足は足元の線に収まる', id => {

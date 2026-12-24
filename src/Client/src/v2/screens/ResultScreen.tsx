@@ -1,6 +1,6 @@
 // src/Client/src/v2/screens/ResultScreen.tsx
-// 旅の終わり。越えた旅は、開いた物語の本の上に主人公と、持ち帰ったサモンカードの仲間が並ぶ（run/company.ts）。
-// 倒れた旅・あきらめた旅は、地下墓所に主人公だけが横たわる。右の窓に旅の記録と、歩いた道（曲に合わせて灯る）。
+// 旅の終わり。踏破は雲の上の島、帰還は風車の丘に、主人公と、持ち帰ったサモンカードの仲間が並ぶ（run/company.ts）。
+// 倒れた旅・あきらめた旅は、嵐の草原に主人公だけが横たわる（場所は world/places.ts）。右の窓に旅の記録と、歩いた道（曲に合わせて灯る）。
 import { useMemo } from 'react'
 import type { RunResultDto } from '../../api/types'
 import { useCharacterCatalog } from '../../hooks/useCharacterCatalog'

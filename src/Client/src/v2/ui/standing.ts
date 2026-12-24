@@ -39,6 +39,16 @@ const STANDS: Readonly<Record<string, Standing>> = {
   tutorial_tsukasa: own('standing_hd', 'tsukasa', [345, 205], 340, 150),
 }
 
+/**
+ * 足元を feet に置いた立ち絵の高さを、絵の上の端が ceiling より下に来るまで縮める（舞台の px。height より大きくはしない）。
+ * 主人公ごとの頭の高さは見ず、絵の枠の上の端で測る（誰を選んでも、同じ大きさで立つように）。
+ * 測れない時（窓が足元より下まである・まだ並べていない）は、そのまま。縮めるのは半分まで。
+ */
+export function heightUnder(height: number, feet: number, ceiling: number): number {
+  const room = Math.floor((feet - ceiling) * STANDING.height / STANDING_FOOT)
+  return room > 0 ? Math.min(height, Math.max(Math.round(height / 2), room)) : height
+}
+
 /** きれいな立ち絵。無い主人公（これから足す人）は null。 */
 export const standingOf = (heroId: string): Standing | null => STANDS[heroId] ?? null
 export const STANDING_HEROES = Object.keys(STANDS)

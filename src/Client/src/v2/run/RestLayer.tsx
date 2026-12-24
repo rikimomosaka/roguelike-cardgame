@@ -89,7 +89,7 @@ export function RestLayer({ tools, onClose }: { tools: RunTools; onClose: () => 
         {done ? (
           <div className="kv-rest__after">
             <p role="status">{healed !== null ? '火のそばで、ぐっすり眠った。' : '火のそばで、ひと息ついた。'}</p>
-            <button type="button" className="kv-btn kv-btn--key kv-btn--large" disabled={busy} onClick={onClose}>旅を続ける</button>
+            <button type="button" className="kv-btn kv-btn--key kv-btn--large" disabled={busy} onClick={onClose}>地図に戻る</button>
           </div>
         ) : (
           <>
