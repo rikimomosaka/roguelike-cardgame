@@ -1,0 +1,265 @@
+// 報酬と宝箱。箱は開けるまで中身を見せず、1 度開けたら、開き直しても開いたまま。受け取り終えたら、ひとりでに地図へ戻る。
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { RewardStateDto, RunStateDto } from '../../api/types'
+import type { MotionLevel } from '../../presentation'
+import { chestBeats } from '../fx/chestPaint'
+import { RewardLayer, type RewardDesk } from './RewardLayer'
+import type { RunTools } from './runTools'
+
+const { stand } = vi.hoisted(() => ({
+  stand: { motion: 'off' as MotionLevel, sound: { se: vi.fn(), bgm: vi.fn(), stop: vi.fn(), duck: vi.fn(), combo: vi.fn() } },
+}))
+vi.mock('../../presentation', async original => ({
+  ...await original<typeof import('../../presentation')>(), usePresentationSettings: () => ({ effectiveMotionLevel: stand.motion }),
+}))
+vi.mock('../../hooks/useCardCatalog', () => {
+  const card = (rarity: number) => ({ name: `札${rarity}`, rarity, cardType: 'Attack', cost: 1, description: '', effects: [] })
+  const catalog = { jab: card(1), wall: card(2) }
+  return { useCardCatalog: () => ({ names: { jab: '小突き', wall: '鉄壁' }, catalog }), usePotionCatalog: () => ({ names: {}, catalog: { tonic: { name: '強壮薬', description: '攻勢を得る' } } }) }
+})
+vi.mock('../../hooks/useRelicCatalog', () => ({ useRelicCatalog: () => ({ names: {}, catalog: { crown: { name: '星の冠', rarity: 'Legendary', effectText: '輝く' } } }) }))
+vi.mock('../../hooks/useUnitCatalog', () => ({ useUnitCatalog: () => ({ names: {} }) }))
+vi.mock('../../hooks/useSummonCardCatalog', async () => {
+  const { EMPTY_SUMMON_CATALOG } = await import('../../api/summonCards')
+  return { useSummonCardCatalog: () => EMPTY_SUMMON_CATALOG }
+})
+vi.mock('../ui/kvHooks', async original => ({ ...await original<typeof import('../ui/kvHooks')>(), useKvSound: () => stand.sound }))
+/** 引き直した時に、サーバーが返す候補。 */
+const { server } = vi.hoisted(() => ({ server: { reroll: vi.fn() } }))
+vi.mock('../../api/rewards', async original => ({ ...await original<typeof import('../../api/rewards')>(), rerollCardChoices: server.reroll }))
+
+const reward = (over: Partial<RewardStateDto> = {}): RewardStateDto => ({
+  gold: 40, goldClaimed: false, potionId: null, potionClaimed: false, cardChoices: [], cardStatus: 'Claimed', relicId: 'crown', relicClaimed: false,
+  isBossReward: false, rerollUsed: false, rerollAvailable: false, summonCardId: null, summonCardClaimed: true, ...over,
+})
+
+let spot = 0
+/** 1 つのマスの報酬。命令が届くたびに、受け取った後の姿で描き直す。 */
+function open(first: RewardStateDto, { chest = false, node = ++spot, works = true } = {}) {
+  let now = first
+  const sent: string[] = []
+  const onClose = vi.fn()
+  const take = (name: string, after: Partial<RewardStateDto>) => async () => {
+    sent.push(name)
+    if (!works) throw new Error('offline')
+    now = { ...now, ...after }
+  }
+  const desk: RewardDesk = {
+    gold: take('gold', { goldClaimed: true }), relic: take('relic', { relicClaimed: true }), potion: take('potion', { potionClaimed: true }),
+    summon: take('summon', { summonCardClaimed: true }), card: async (id, where) => take(`${id}→${where}`, { cardStatus: 'Claimed' })(),
+  }
+  const run = { currentAct: 1, currentNodeId: node, backpack: { width: 3, height: 3, items: [] } } as unknown as RunStateDto
+  const tools: RunTools = {
+    accountId: 'alice', run, busy: false,
+    perform: async (_text, command) => {
+      try {
+        await command()
+      } catch {
+        return false
+      }
+      shown.rerender(view())
+      return true
+    },
+  }
+  const view = () => <RewardLayer tools={tools} reward={now} clock={{ take: () => 0, close: () => undefined }} chest={chest} desk={desk} onClose={onClose} />
+  const shown = render(view())
+  return { sent, onClose, node, now: () => now, renew: (after: Partial<RewardStateDto>) => { now = { ...now, ...after } } }
+}
+const wait = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
+/** 押して、続けて送られる命令の返事が全部届くまで待つ。 */
+const press = (name: string | RegExp) => act(async () => {
+  fireEvent.click(screen.getByRole('button', { name }))
+  await vi.advanceTimersByTimeAsync(0)
+})
+const heard = () => stand.sound.se.mock.calls.map(([cue]) => cue as string)
+const loot = () => screen.queryByRole('region', { name: '受け取る物' })
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+  stand.motion = 'off'
+  stand.sound.se.mockClear()
+})
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
+
+describe('宝箱', () => {
+  it('開けるまでは中身を見せない。開けて全部受け取ると、少ししてから地図へ戻る', async () => {
+    const { sent, onClose } = open(reward(), { chest: true })
+    expect(loot()).toBeNull()
+    expect(screen.queryByText('星の冠')).toBeNull()
+
+    await press('宝箱を開ける')
+    expect(screen.getByRole('button', { name: '開いた宝箱' })).toBeDisabled()
+    expect(loot()).toHaveTextContent('星の冠')
+    expect(document.querySelector('.kv-chest__prize')).toHaveTextContent('レジェンダリー！！')
+
+    await press('まとめて受け取る')
+    expect(sent).toEqual(['gold', 'relic'])
+    expect(document.querySelector('.kv-chest__prize')).toBeNull()
+    expect(onClose).not.toHaveBeenCalled()
+    await wait(1000)
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('開けてから地図へ戻り、また来た時は、開いた所から。開けていない箱は、閉じたまま待っている', async () => {
+    const first = open(reward(), { chest: true })
+    cleanup()
+    open(reward(), { chest: true, node: first.node })
+    await press('宝箱を開ける')
+    cleanup()
+    open(reward({ goldClaimed: true }), { chest: true, node: first.node })
+    expect(screen.getByRole('button', { name: '開いた宝箱' })).toBeInTheDocument()
+    expect(loot()).toHaveTextContent('受取済')
+  })
+
+  it('全部受け取った後に開き直しても、勝手には閉じない', async () => {
+    const { onClose } = open(reward({ goldClaimed: true, relicClaimed: true }), { chest: true })
+    expect(screen.getByRole('button', { name: '開いた宝箱' })).toBeInTheDocument()
+    await wait(5000)
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('開く途中でもう一度押すと、待たずに開く', async () => {
+    stand.motion = 'full'
+    const { hold, shown } = chestBeats(3)
+    open(reward(), { chest: true })
+    const chest = () => document.querySelector<HTMLElement>('.kv-chest')!
+    fireEvent.click(chest())
+    expect(chest().dataset.phase).toBe('opening')
+    await wait(200)
+    expect(loot()).toBeNull()
+    // もう一度押すと、ふたが開く直前まで飛ぶ。
+    fireEvent.click(chest())
+    await wait(shown - hold - 50)
+    expect(chest().dataset.phase).toBe('opening')
+    await wait(60)
+    expect(chest().dataset.phase).toBe('open')
+    expect(loot()).not.toBeNull()
+    // 音と光は 1 度ずつ。
+    await wait(shown)
+    expect(heard().filter(cue => cue === 'chestOpen')).toHaveLength(1)
+    expect(heard().filter(cue => cue === 'jackpot')).toHaveLength(1)
+  })
+})
+
+describe('戦いの報酬', () => {
+  const loots = reward({ relicId: null, relicClaimed: true, potionId: 'tonic', cardChoices: ['jab', 'wall'], cardStatus: 'Pending' })
+
+  it('受け取る物とカードを、どの順でも受け取れる。残っている間は、地図へ戻らない', async () => {
+    const { sent, onClose } = open(loots)
+    expect(screen.getByRole('button', { name: 'デッキに加える' })).toBeDisabled()
+    await press('鉄壁')
+    await press('デッキに加える')
+    expect(sent).toEqual(['wall→deck'])
+    expect(screen.getByText('カードは受け取りました')).toBeInTheDocument()
+    await press('強壮薬を受け取る')
+    await wait(5000)
+    expect(onClose).not.toHaveBeenCalled()
+    await press('ゴールド 40を受け取る')
+    expect(sent).toEqual(['wall→deck', 'potion', 'gold'])
+    await wait(1000)
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('選んだカードをもう一度押すと、選ぶのをやめる。バックパックへ入れることもできる', async () => {
+    const { sent } = open(loots)
+    await press('小突き')
+    expect(screen.getByRole('button', { name: '小突き' })).toHaveAttribute('aria-pressed', 'true')
+    await press('小突き')
+    expect(screen.getByRole('button', { name: 'バックパックへ' })).toBeDisabled()
+    await press('小突き')
+    await press('バックパックへ')
+    expect(sent).toEqual(['jab→pack'])
+  })
+
+  it('受け取れなかった物は、そのまま残る。閉じもしない', async () => {
+    const { sent, onClose, now } = open(loots, { works: false })
+    await press('まとめて受け取る')
+    expect(sent).toEqual(['gold'])
+    expect(now()).toEqual(loots)
+    expect(screen.getByRole('button', { name: 'まとめて受け取る' })).toBeEnabled()
+    await wait(5000)
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  describe('カードパック', () => {
+    const cards = reward({ goldClaimed: true, relicId: null, relicClaimed: true, cardChoices: ['jab', 'wall'], cardStatus: 'Pending' })
+    const stage = () => document.querySelector<HTMLElement>('.kv-reward__fan')?.dataset.stage
+    /** 袋か、いちばん左の札を、続けて押す。 */
+    const mash = async (times: number) => {
+      for (let i = 0; i < times; i++) {
+        act(() => { fireEvent.click(document.querySelector('.kv-pack:not([aria-hidden])') ?? document.querySelector('.kv-deal')!, { detail: 1 }) })
+        await wait(90)
+      }
+    }
+
+    it('開ける・めくる・連打するだけでは、受け取りの命令を送らない。選んで決めた時に、初めて送る', async () => {
+      stand.motion = 'full'
+      const { sent, onClose } = open(cards)
+      expect(stage()).toBe('sealed')
+      expect(screen.queryByRole('button', { name: 'デッキに加える' })).toBeNull()
+      await mash(30)
+      await wait(2000)
+      expect(stage()).toBe('open')
+      expect(sent).toEqual([])
+      expect(screen.getByRole('button', { name: 'デッキに加える' })).toBeDisabled()
+      expect(document.querySelector('.kv-pick[aria-pressed="true"]')).toBeNull()
+      await press('鉄壁')
+      expect(sent).toEqual([])
+      await press('デッキに加える')
+      expect(sent).toEqual(['wall→deck'])
+      await wait(1000)
+      expect(onClose).toHaveBeenCalledTimes(1)
+    })
+
+    it('受け取れなかった時は、めくった札がそのまま残り、もう一度決められる', async () => {
+      const { sent } = open(cards, { works: false })
+      await press('小突き')
+      await press('デッキに加える')
+      expect(sent).toEqual(['jab→deck'])
+      expect(stage()).toBe('open')
+      expect(screen.getByRole('button', { name: '小突き' })).toHaveAttribute('aria-pressed', 'true')
+      await press('デッキに加える')
+      expect(sent).toEqual(['jab→deck', 'jab→deck'])
+    })
+
+    it('地図へ戻って開き直しても、めくった札は裏へ戻らない。引き直した時だけ、同じ札が出ても新しい袋になる', async () => {
+      stand.motion = 'full'
+      const first = open(cards)
+      await mash(2)
+      await wait(1000)
+      expect(stage()).toBe('backs')
+      act(() => { fireEvent.click(document.querySelectorAll('.kv-deal__back')[1], { detail: 1 }) })
+      await wait(300)
+      cleanup()
+
+      const second = open({ ...cards, rerollAvailable: true }, { node: first.node })
+      expect(stage()).toBe('backs')
+      expect([...document.querySelectorAll<HTMLElement>('.kv-deal')].map(slot => slot.dataset.face)).toEqual(['back', 'face'])
+      await press('まとめてめくる')
+      await wait(1000)
+      expect(stage()).toBe('open')
+      server.reroll.mockImplementation(async () => { second.renew({ rerollUsed: true, cardChoices: ['jab', 'wall'] }) })
+      await press('候補を引き直す')
+      expect(server.reroll).toHaveBeenCalledTimes(1)
+      expect(stage()).toBe('sealed')
+      expect(screen.queryByRole('button', { name: '候補を引き直す' })).toBeNull()
+      expect(second.sent).toEqual([])
+    })
+  })
+
+  it('層のボスの報酬は、全部受け取っても勝手に閉じない（次の層へ進むか、帰るかを選ぶ）', async () => {
+    const { onClose } = open(reward({ isBossReward: true, relicId: null, relicClaimed: true }))
+    await press('ゴールド 40を受け取る')
+    await wait(5000)
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: '次の層へ' })).toBeEnabled()
+    await press('帰還する')
+    expect(screen.getByRole('dialog', { name: '帰還する' })).toHaveTextContent('ランは終わります')
+  })
+})

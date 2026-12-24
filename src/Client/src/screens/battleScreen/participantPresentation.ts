@@ -55,6 +55,8 @@ export function replayEntryToActionResponse(
         actualHpLoss: effect.actualHpLoss ?? null,
         hitLanded: effect.hitLanded ?? null,
         card: effect.card ?? null,
+        source: effect.source ?? null,
+        causeChain: effect.causeChain ?? [],
       },
       // Replay effects are presentation-only. The exact after-state is used
       // for side lookup and as the authoritative boundary after animation.

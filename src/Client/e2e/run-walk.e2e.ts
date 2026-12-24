@@ -202,7 +202,7 @@ for (const [index, members] of walks.entries()) {
       }
     })
     await presetMotionLevel(page, 'off')
-    await page.goto('/')
+    await page.goto('/?ui=v1')
     await createAccountAndOpenMenu(page, tag)
     await page.getByRole('button', { name: 'はじめから' }).click()
     await page.getByRole('tab', { name: /^ストライカー/ }).click()

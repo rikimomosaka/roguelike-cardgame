@@ -15,7 +15,7 @@ test('an account with a Japanese ID can be created, used and reopened', async ({
     if (request.url().includes('/api/')) failures.push(`failed ${request.method()} ${request.url()}`)
   })
 
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await createAccountAndOpenMenu(page, 'にほんご太郎')
   const start = page.getByRole('button', { name: 'はじめから' })
   await expect(start).toBeVisible()

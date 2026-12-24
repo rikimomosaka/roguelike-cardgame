@@ -16,7 +16,7 @@ async function waitForPlayerInput(page: Page) {
 // テストプレイ（開発用の入口）: 歌言つかさ + レジェンダリー全部入りのデッキでランを始め、
 // 戦闘でレジェンダリーカードを使うと、効果の前にカットインが入る。
 test('the playtest run starts with every legendary card, and playing one shows the legendary cut-in first', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await createAccountAndOpenMenu(page, 'playtest-e2e')
   await page.getByRole('button', { name: /テストプレイ/ }).click()
 

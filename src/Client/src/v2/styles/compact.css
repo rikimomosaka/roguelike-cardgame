@@ -1,0 +1,249 @@
+/* =============================================================
+   ドットファンタジー（v2）: 小さい画面（スマホの横向き・狭い窓）での、表紙・メニュー・図鑑・旅の画面。
+   舞台が 0.7 倍より小さく縮む時だけ効く（data-compact は boot.tsx が付ける）。字は舞台の 20 px 以上（画面で約 10 px）、
+   押す所は 52 px 以上（約 28 px）にする。舞台は 1281〜1584 × 720。戦闘の分は battle.css の終わりにある。
+   ============================================================= */
+
+html[data-ui='v2'][data-compact] {
+  --kv-fs-xs: calc(20px * var(--ui-scale-factor, 1));
+  --kv-fs-sm: calc(21px * var(--ui-scale-factor, 1));
+  --kv-fs-md: calc(22px * var(--ui-scale-factor, 1));
+  --kv-fs-lg: calc(26px * var(--ui-scale-factor, 1));
+  --kv-fs-xl: calc(30px * var(--ui-scale-factor, 1));
+  --kv-fs-2xl: calc(36px * var(--ui-scale-factor, 1));
+  --kv-say: calc(26px * var(--ui-scale-factor, 1));
+  --kv-row: 1.5;
+}
+
+/* ---------------------------------------------------------- 共通の部品 */
+
+html[data-ui='v2'][data-compact] .kv-btn { min-height: 60px; }
+html[data-ui='v2'][data-compact] .kv-btn--small { min-height: 52px; padding: 4px 16px 6px; }
+html[data-ui='v2'][data-compact] .kv-btn--ghost.kv-btn--small { padding-left: 24px; padding-right: 8px; }
+html[data-ui='v2'][data-compact] .kv-btn--large { min-height: 72px; }
+html[data-ui='v2'][data-compact] .kv-toggle > button { min-height: 54px; padding: 3px 18px 5px; }
+html[data-ui='v2'][data-compact] .kv-input { height: 60px; }
+html[data-ui='v2'][data-compact] .kv-chip { min-height: 32px; }
+html[data-ui='v2'][data-compact] .kv-range { height: 52px; }
+html[data-ui='v2'][data-compact] .kv-range::-webkit-slider-thumb { width: 42px; height: 42px; margin-top: -17px; background-size: 42px 42px; }
+html[data-ui='v2'][data-compact] .kv-range::-moz-range-thumb { width: 42px; height: 42px; background-size: 42px 42px; }
+html[data-ui='v2'][data-compact] .kv-sheet { max-height: calc(var(--stage-height, 720px) - 24px); }
+html[data-ui='v2'][data-compact] .kv-confirm { width: 640px; }
+html[data-ui='v2'][data-compact] :is(.kv-hpwrap__num, .kv-head__hpnum, .kv-rest__hp) small { font-size: 20px; }
+html[data-ui='v2'][data-compact] :is(.kv-ability__name, .kv-loot__text b, .kv-bag__relics b, .kv-pastrun__fact b, .kv-goods__text) { font-size: 23px; }
+html[data-ui='v2'][data-compact] .kv-tile__lock { font-size: 18px; line-height: 24px; }
+
+/* カードの横の添え書き。 */
+html[data-ui='v2'][data-compact] .kv-note { gap: 12px; font-size: 20px; line-height: 1.45; }
+html[data-ui='v2'][data-compact] .kv-note__full { font-size: 20px; }
+html[data-ui='v2'][data-compact] .kv-note__term dt { font-size: 21px; }
+html[data-ui='v2'][data-compact] .kv-note__cost b { font-size: 24px; }
+html[data-ui='v2'][data-compact] .kv-note__cost b[data-now] { font-size: 28px; }
+html[data-ui='v2'][data-compact] .kv-cardnote > .kv-note { width: 368px; }
+html[data-ui='v2'][data-compact] .kv-cardnote > .kv-note:not(:has(> :not(.kv-note__cards))) { width: auto; }
+
+/* 長押しで出る説明（v1 の部品）。 */
+html[data-ui='v2'][data-compact] .tip { width: 430px; max-width: 430px; padding: 13px 16px 14px; }
+html[data-ui='v2'][data-compact] .tip__name { font-size: 24px; }
+html[data-ui='v2'][data-compact] :is(.tip__desc, .tip-actor-stats, .tip__cost-title, .tip__cost-result) { font-size: 21px; line-height: 1.5; }
+html[data-ui='v2'][data-compact] :is(.tip__status, .tip__rare, .tip__ref, .tip__ref-desc, .tip__cost-panel, .tip__flavor) { font-size: 19px; }
+html[data-ui='v2'][data-compact] .tip__side { width: 370px; }
+html[data-ui='v2'][data-compact] .tip__card { zoom: 2.3; }
+/* カードだけを本体にする説明は、窓を付けない。 */
+html[data-ui='v2'][data-compact] .tip.tip--card { width: auto; max-width: none; padding: 0; }
+
+/* ---------------------------------------------------------- 表紙・メニュー */
+
+/* 字を打つ板（横向きは下から、縦持ちは右から出る）に隠れないよう、入力は左上に置く。 */
+html[data-ui='v2'][data-compact] .kv-title__logo { left: auto; right: 88px; top: 26px; }
+html[data-ui='v2'][data-compact] .kv-title__hero { left: calc(100% - 368px); }
+html[data-ui='v2'][data-compact] .kv-login { left: 40px; top: 24px; width: 580px; gap: 12px; }
+html[data-ui='v2'][data-compact] .kv-login .kv-field { grid-template-columns: 172px 1fr; }
+html[data-ui='v2'][data-compact] .kv-login__hint { min-height: 58px; }
+html[data-ui='v2'][data-compact] .kv-login__submit { min-height: 66px; }
+html[data-ui='v2'][data-compact] .kv-hub__menu { right: 40px; width: 460px; }
+html[data-ui='v2'][data-compact] .kv-hub__foot { right: 40px; bottom: 18px; }
+html[data-ui='v2'][data-compact] .kv-hub__run { width: 540px; bottom: 24px; }
+html[data-ui='v2'][data-compact] .kv-pause { width: 540px; }
+
+/* ---------------------------------------------------------- 主人公を選ぶ（右の窓を広げて、主人公は棚と窓の真ん中に立たせる） */
+
+html[data-ui='v2'][data-compact] .kv-select { --kv-page: min(880px, 100% - 572px); }
+html[data-ui='v2'][data-compact] .kv-select__detail { width: var(--kv-page); padding: 10px 18px 12px; gap: 8px; }
+html[data-ui='v2'][data-compact] .kv-select__page { gap: 8px; }
+html[data-ui='v2'][data-compact] .kv-select__ring { left: calc((100% - var(--kv-page) + 308px) / 2); }
+html[data-ui='v2'][data-compact] .kv-select__desc { font-size: var(--kv-fs-sm); line-height: 1.45; }
+html[data-ui='v2'][data-compact] :is(.kv-select__abilities, .kv-ability__desc) { line-height: 1.45; }
+html[data-ui='v2'][data-compact] .kv-statline { padding: 4px 0 6px; }
+html[data-ui='v2'][data-compact] .kv-select__band { left: 126px; gap: 10px; padding: 6px 8px; }
+html[data-ui='v2'][data-compact] .kv-bandslot { --kv-face: 44px; width: 48px; height: 48px; }
+
+/* ---------------------------------------------------------- ルームの待合（席は、棚と右の窓の間いっぱい） */
+
+html[data-ui='v2'][data-compact] .kv-lobby__room { left: 334px; width: calc(100% - var(--kv-page) - 366px); padding: 6px 8px 9px; }
+html[data-ui='v2'][data-compact] .kv-lobby__seat { --kv-face: 42px; grid-template: 25px 23px / auto minmax(0, 1fr); height: 52px; }
+html[data-ui='v2'][data-compact] .kv-lobby__state { line-height: 22px; }
+
+/* ---------------------------------------------------------- 設定（2 つの窓を画面の高さいっぱいに置き、中を巻く） */
+
+html[data-ui='v2'][data-compact] .kv-settings__windows { left: 24px; top: 84px; bottom: 16px; translate: none; align-items: stretch; gap: 20px; }
+html[data-ui='v2'][data-compact] :is(.kv-settings__body, .kv-songs) { max-height: none; }
+html[data-ui='v2'][data-compact] .kv-settings__body { flex: 1 1 700px; width: auto; max-width: 800px; align-content: start; padding: 8px 20px 12px; }
+html[data-ui='v2'][data-compact] .kv-songs { flex: 0 1 540px; align-content: start; }
+html[data-ui='v2'][data-compact] .kv-songs__list.kv-toggle > button { min-height: 54px; }
+html[data-ui='v2'][data-compact] .kv-settings__row { grid-template-columns: 176px minmax(0, 1fr) 56px; min-height: 56px; }
+html[data-ui='v2'][data-compact] .kv-songs__mood { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+
+/* ---------------------------------------------------------- 図鑑（棚の枠と札を大きく、説明の窓を広く） */
+
+html[data-ui='v2'][data-compact] .kv-codex__tabs { left: 206px; top: 14px; }
+html[data-ui='v2'][data-compact] .kv-codex__tabs > .kv-codex__tab { min-height: 58px; padding: 2px 12px 4px; }
+/* 見つけた数は、どの頁の中にもある。 */
+html[data-ui='v2'][data-compact] .kv-codex__tab small { display: none; }
+html[data-ui='v2'][data-compact] .kv-codex__page { --kv-page: min(840px, 100% - 616px); top: 86px; bottom: 14px; }
+html[data-ui='v2'][data-compact] .kv-rack { width: 396px; }
+html[data-ui='v2'][data-compact] .kv-niche { width: 84px; height: 84px; }
+html[data-ui='v2'][data-compact] .kv-codexpage { width: var(--kv-page); }
+html[data-ui='v2'][data-compact] .kv-codexpage .kv-select__name { font-size: 32px; }
+html[data-ui='v2'][data-compact] .kv-exhibit { left: calc((100% - var(--kv-page) + 396px) / 2); }
+html[data-ui='v2'][data-compact] .kv-codex__empty { width: 720px; }
+html[data-ui='v2'][data-compact] .kv-pastrun { grid-template-columns: 64px minmax(0, 1fr) 126px repeat(5, 122px); }
+html[data-ui='v2'][data-compact] .kv-pastrun__fact small { white-space: nowrap; }
+html[data-ui='v2'][data-compact] .kv-startdeck { width: 1217px; }
+/* カードの頁は、絞り込みごと巻く（字が大きいと 3 段になり、一覧の高さが足りない）。 */
+html[data-ui='v2'][data-compact] .kv-cardsbook__filters .kv-toggle > button { min-height: 52px; padding: 2px 13px 4px; }
+html[data-ui='v2'][data-compact] .kv-cardsbook__search.kv-input { height: 52px; }
+html[data-ui='v2'][data-compact] .kv-cardsbook__riders > .kv-bandslot { --kv-face: 46px; width: 52px; height: 52px; }
+html[data-ui='v2'][data-compact] .kv-finder > .kv-input { height: 52px; }
+html[data-ui='v2'][data-compact] .kv-finder .kv-toggle > button { min-height: 52px; padding: 2px 8px 4px; }
+
+/* ---------------------------------------------------------- 上の帯 */
+
+/* 帯は細いまま、押せる所だけを下へ広げる。 */
+html[data-ui='v2'][data-compact] .kv-head__btn { justify-content: center; min-width: 68px; padding: 0 11px; }
+html[data-ui='v2'][data-compact] .kv-head__btn::before { content: ''; position: absolute; inset: -6px 0 -24px; }
+html[data-ui='v2'][data-compact] .kv-head__btn b { font-size: 22px; }
+html[data-ui='v2'][data-compact] .kv-head__face::before { content: ''; position: absolute; inset: -9px -8px -24px -14px; }
+html[data-ui='v2'][data-compact] .kv-head { gap: 12px; }
+
+/* 隊の札: 押す所を高くする。 */
+html[data-ui='v2'][data-compact] .kv-seat { --kv-face: 44px; grid-template: 24px 20px / auto minmax(0, 1fr); gap: 1px 8px; width: 168px; height: 52px; }
+html[data-ui='v2'][data-compact] .kv-seat__marks { left: 56px; }
+html[data-ui='v2'][data-compact] .kv-seat__marks > b { line-height: 21px; }
+html[data-ui='v2'][data-compact] .kv-voters > .kv-seatface { --kv-face: 34px; }
+html[data-ui='v2'][data-compact] .kv-pin { transform: translate(-22px, -58px); }
+html[data-ui='v2'][data-compact] .kv-pin > .kv-seatface { --kv-face: 44px; }
+html[data-ui='v2'][data-compact] .kv-pin::before { left: 16px; top: 47px; }
+html[data-ui='v2'][data-compact] .kv-pin[data-flip] { transform: translate(calc(-100% + 22px), -58px); }
+html[data-ui='v2'][data-compact] .kv-pin[data-flip]::before { left: auto; right: 16px; }
+html[data-ui='v2'][data-compact] .kv-pin > b { max-width: 210px; }
+html[data-ui='v2'][data-compact] .kv-member { grid-template-columns: 340px minmax(0, 1fr); width: 1480px; height: 696px; padding: 14px 18px 14px; }
+
+/* ---------------------------------------------------------- 場面 */
+
+html[data-ui='v2'][data-compact] .kv-stand__desc { line-height: 1.5; }
+html[data-ui='v2'][data-compact] .kv-stand__flavor { line-height: 1.4; }
+html[data-ui='v2'][data-compact] .kv-event__choices { width: 760px; }
+html[data-ui='v2'][data-compact] .kv-event__choices .kv-choice { min-height: 60px; }
+/* 選択肢が 5 つある時（錬金術師の工房）は、行を詰めて、左上の隊の札に掛からないようにする。 */
+html[data-ui='v2'][data-compact] .kv-event__choices:has(> :nth-child(5)) .kv-choice { min-height: 54px; padding-block: 5px 6px; }
+html[data-ui='v2'][data-compact] .kv-event__choices:has(> :nth-child(5)) .kv-choice__label { line-height: 1.3; }
+html[data-ui='v2'][data-compact] .kv-event__choices:has(> :nth-child(5)) .kv-choice small { line-height: 1.25; }
+html[data-ui='v2'][data-compact] .kv-event__say > .kv-btn { bottom: 4px; min-height: 52px; }
+html[data-ui='v2'][data-compact] .kv-rest__menu { right: 40px; width: 500px; translate: 0 -75%; }
+html[data-ui='v2'][data-compact] .kv-boon__page { width: 640px; margin-left: -320px; }
+html[data-ui='v2'][data-compact] .kv-diff[data-beside] { max-width: 540px; font-size: 25px; }
+
+/* 地図: 印を少し大きく（道は、印の下にもぐる）。 */
+html[data-ui='v2'][data-compact] .kv-node:not([data-state='next'], [data-start], [data-boss]) { --kv-node-size: 40px; }
+/* 凡例の字が大きい分、左右の書き物は、その上の段へ上げる。 */
+html[data-ui='v2'][data-compact] .kv-map__where { bottom: 62px; gap: 4px; }
+html[data-ui='v2'][data-compact] .kv-map__omen { bottom: 62px; max-width: 400px; }
+
+/* 商人: 品の名前は 2 行まで（切れ目は MerchantLayer が入れる）。 */
+html[data-ui='v2'][data-compact] .kv-shop { --kv-aside: 384px; top: 6px; bottom: 182px; gap: 12px; }
+html[data-ui='v2'][data-compact] .kv-shop__cards { gap: calc(var(--stage-vw) * 5 - 54px); padding: 12px var(--kv-aside) 8px 0; }
+html[data-ui='v2'][data-compact] .kv-shop__card { width: 161px; min-height: 261px; }
+/* 見出しは、棚に隠れないように、右の天幕の上へ。長い説明は、用語の名前と文を続けて書いて収める。 */
+html[data-ui='v2'][data-compact] .kv-scene--merchant > .kv-scene__title { left: auto; right: 24px; top: 14px; z-index: 1; }
+html[data-ui='v2'][data-compact] .kv-scene--merchant:has(.kv-shop__terms > .kv-note) > .kv-scene__title { visibility: hidden; }
+html[data-ui='v2'][data-compact] .kv-shop__terms .kv-note__terms { gap: 10px; line-height: 1.35; }
+html[data-ui='v2'][data-compact] .kv-shop__terms .kv-note__term :is(dt, dd, .card-desc) { display: inline; }
+html[data-ui='v2'][data-compact] .kv-shop__terms .kv-note__term dt { margin-right: 0.6em; }
+html[data-ui='v2'][data-compact] .kv-shop__terms > .kv-note:has(.kv-note__term:nth-child(4)) { padding: 5px 12px 6px; }
+html[data-ui='v2'][data-compact] .kv-shop__terms .kv-note__terms:has(> :nth-child(4)) { gap: 4px; line-height: 1.24; }
+html[data-ui='v2'][data-compact] .kv-shop__lower { gap: 14px; }
+html[data-ui='v2'][data-compact] .kv-shop__lower section { padding: 6px 6px 4px; }
+html[data-ui='v2'][data-compact] .kv-shop__lower ul { gap: 0; }
+html[data-ui='v2'][data-compact] .kv-good { width: calc(var(--stage-vw) * 10); min-width: 0; min-height: 0; padding: 2px 4px; }
+html[data-ui='v2'][data-compact] .kv-counter { bottom: 10px; min-height: 166px; }
+html[data-ui='v2'][data-compact] .kv-counter__desc { line-height: 1.32; }
+html[data-ui='v2'][data-compact] .kv-counter__name { width: 236px; }
+html[data-ui='v2'][data-compact] .kv-counter__buy { width: 256px; min-height: 84px; }
+html[data-ui='v2'][data-compact] .kv-good__name { display: grid; align-content: center; min-height: 46px; line-height: 23px; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; text-align: center; }
+html[data-ui='v2'][data-compact] .kv-discard { width: 184px; }
+html[data-ui='v2'][data-compact] .kv-discard b { word-break: keep-all; line-height: 1.25; }
+/* 何人かの旅の商人: 左上は棚が使うので、隊の札は顔だけにして、見出しの所へ並べる。 */
+html[data-ui='v2'][data-compact] .kv-run[data-layer='merchant']:not([data-peek]) > .kv-party { left: auto; right: 24px; top: 72px; justify-items: end; }
+html[data-ui='v2'][data-compact] .kv-run[data-layer='merchant']:not([data-peek]) .kv-party__row { flex-direction: column; align-items: flex-end; gap: 30px; }
+html[data-ui='v2'][data-compact] .kv-run[data-layer='merchant']:not([data-peek]) .kv-seat { grid-template: auto / auto; justify-content: center; width: 84px; padding: 0 0 1px; }
+html[data-ui='v2'][data-compact] .kv-run[data-layer='merchant']:not([data-peek]) :is(.kv-party__wait, .kv-seat__name, .kv-seat__hp) { display: none; }
+html[data-ui='v2'][data-compact] .kv-run[data-layer='merchant']:not([data-peek]) .kv-seat__marks { left: 50%; transform: translateX(-50%); }
+html[data-ui='v2'][data-compact] .kv-run[data-party] .kv-scene--merchant > .kv-scene__title { visibility: hidden; }
+html[data-ui='v2'][data-compact] .kv-run[data-party] .kv-shop__terms { top: 92px; }
+
+/* 報酬 */
+html[data-ui='v2'][data-compact] .kv-reward { top: 60px; bottom: 88px; }
+html[data-ui='v2'][data-compact] .kv-reward[data-cards] { grid-template-columns: 480px minmax(0, 1fr); }
+html[data-ui='v2'][data-compact] .kv-reward__cards { gap: 10px; }
+html[data-ui='v2'][data-compact] .kv-reward__fan { min-height: 396px; --kv-pack-up: 30px; }
+html[data-ui='v2'][data-compact] .kv-reward__loot { gap: 6px; padding: 4px 8px 8px; }
+html[data-ui='v2'][data-compact] .kv-loot { grid-template-columns: 72px minmax(0, 1fr) auto; gap: 10px; min-height: 82px; }
+html[data-ui='v2'][data-compact] .kv-loot__text b { line-height: 1.25; }
+html[data-ui='v2'][data-compact] .kv-loot__desc { line-height: 1.3; }
+html[data-ui='v2'][data-compact] .kv-summon { width: 1180px; grid-template-columns: 420px minmax(0, 1fr); }
+html[data-ui='v2'][data-compact] .kv-summon__value { font-size: 26px; }
+html[data-ui='v2'][data-compact] .kv-summon__rows li { grid-template-columns: 124px minmax(0, 1fr); }
+
+/* デッキの一覧・選ぶ窓・結果 */
+html[data-ui='v2'][data-compact] :is(.kv-bag, .kv-deckselect) { width: 1480px; height: 696px; padding: 14px 18px 14px; }
+html[data-ui='v2'][data-compact] .kv-deckselect__preview { width: 216px; }
+html[data-ui='v2'][data-compact] .kv-choose { width: 1400px; max-height: 696px; }
+html[data-ui='v2'][data-compact] .kv-choose__foot > .kv-num { font-size: 24px; }
+html[data-ui='v2'][data-compact] .kv-bag__note { font-size: 20px; }
+html[data-ui='v2'][data-compact] .kv-result__body { width: 768px; }
+html[data-ui='v2'][data-compact] .kv-journey__line { --kv-act: calc(68px * var(--ui-scale-factor, 1)); }
+html[data-ui='v2'][data-compact] .kv-bag__hero { grid-template-columns: 320px minmax(0, 1fr); }
+html[data-ui='v2'][data-compact] .kv-result__name { left: calc((100% - 792px) / 2); }
+
+/* チュートリアル */
+
+html[data-ui='v2'][data-compact] .kv-talk:has(.kv-talk__win[data-shout]) { --kv-say: calc(36px * var(--ui-scale-factor, 1)); --kv-row: 1.4; }
+html[data-ui='v2'][data-compact] .kv-talk__skip { top: -42px; }
+html[data-ui='v2'][data-compact] .kv-talk__choices { width: 300px; }
+html[data-ui='v2'][data-compact] .kv-band__text { top: 18px; font-size: calc(23px * var(--ui-scale-factor, 1)); line-height: 1.4; }
+html[data-ui='v2'][data-compact] .kv-band[data-shout] .kv-band__text { font-size: calc(26px * var(--ui-scale-factor, 1)); }
+html[data-ui='v2'][data-compact] .kv-band__tools { top: -44px; }
+/* 案内の帯が「1枚選ぶ」まで話すので、見出しは要らない。空いた分、パックと札が上がり、下に出る話の窓に隠れない。 */
+html[data-ui='v2'][data-compact] .kv-lesson .kv-reward__cards > .kv-ribbon { display: none; }
+
+/* ---------------------------------------------------------- バックパック（v1 の部品。マスの大きさは boardSize で渡す） */
+
+html[data-ui='v2'][data-compact] .pack-layer { font-size: 21px; line-height: 1.4; }
+html[data-ui='v2'][data-compact] .pack-panel { width: 620px; height: 700px; padding: 10px 18px 12px; grid-template-rows: 48px 1fr 108px 88px; font-size: 21px; }
+html[data-ui='v2'][data-compact] .pack-panel.pack-receipt { height: auto; padding: 24px 22px; }
+html[data-ui='v2'][data-compact] .pack-panel header { padding-bottom: 6px; font-size: 26px; }
+html[data-ui='v2'][data-compact] .pack-panel header span { font-size: 22px; }
+html[data-ui='v2'][data-compact] .pack-tray strong { font-size: 21px; }
+html[data-ui='v2'][data-compact] .pack-controls { gap: 0; padding-top: 2px; }
+html[data-ui='v2'][data-compact] .pack-reason { font-size: 19px; line-height: 24px; }
+html[data-ui='v2'][data-compact] .pack-actions button { min-height: 56px; padding: 4px 18px 6px; }
+html[data-ui='v2'][data-compact] .pack-mixer .pack-tray-items { flex-basis: 74px; }
+html[data-ui='v2'][data-compact] :is(.pack-product b, .pack-mix-hint, .pack-mix-hint b) { font-size: 21px; }
+html[data-ui='v2'][data-compact] .pack-product small { font-size: 18px; }
+html[data-ui='v2'][data-compact] .pack-brewed { font-size: 17px; line-height: 20px; }
+html[data-ui='v2'][data-compact] .pack-confirm strong { font-size: 26px; }
+/* 戦闘中は、上の帯の下・左に寄せ、手札へ加える所を右に置く。 */
+html[data-ui='v2'][data-compact] .pack-layer.is-battle { justify-content: flex-start; align-items: flex-end; padding: 0 0 6px 16px; }
+html[data-ui='v2'][data-compact] .is-battle .pack-panel { height: 656px; grid-template-rows: 46px 1fr 100px 80px; }
+html[data-ui='v2'][data-compact] .pack-hand-drop { left: 660px; right: 20px; bottom: 16px; width: auto; height: 300px; transform: none; }

@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using System.Linq;
+using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.History;
 using RoguelikeCardGame.Core.Map;
@@ -64,5 +66,46 @@ public class RunHistoryBuilderTests
         Assert.Equal(new[] { "fire_potion" }, rec.AcquiredPotionIds.ToArray());
         Assert.Equal(new[] { "jaw_worm" }, rec.EncounteredEnemyIds.ToArray());
         Assert.Equal(RunHistoryRecord.CurrentSchemaVersion, rec.SchemaVersion);
+    }
+
+    [Fact]
+    public void From_records_the_member_when_one_seat_of_a_party_is_asked_for()
+    {
+        // ルームのラン: 席ごとの記録には、ホストではなく、その席の主人公・HP・ゴールド・デッキ・レリックを書く。
+        var cat = EmbeddedDataLoader.LoadCatalog();
+        var run = RunPartyAccess.CaptureRootIntoHost(TestRunStates.FreshDefault(cat) with
+        {
+            CurrentHp = 30, MaxHp = 80, Gold = 123,
+            EncounteredEnemyIds = ImmutableArray.Create("jaw_worm"),
+        });
+        var guest = run.PartyMembers[0] with
+        {
+            MemberId = "player:1", SlotIndex = 1, CharacterId = "striker_shion",
+            CurrentHp = 7, MaxHp = 90, Gold = 5,
+            Deck = ImmutableArray.Create(new CardInstance("universal_basic_attack")),
+            Relics = ImmutableArray.Create("guest_relic"),
+            SeenCardBaseIds = ImmutableArray.Create("universal_basic_attack"),
+            AcquiredRelicIds = ImmutableArray.Create("guest_relic"),
+            AcquiredPotionIds = ImmutableArray.Create("guest_potion"),
+        };
+        run = run with { PartyMembers = run.PartyMembers.Add(guest) };
+
+        var host = RunHistoryBuilder.From("host", run, FakeMap(), RunProgress.GameOver, "player:0");
+        var mine = RunHistoryBuilder.From("guest", run, FakeMap(), RunProgress.GameOver, "player:1");
+        var whole = RunHistoryBuilder.From("host", run, FakeMap(), RunProgress.GameOver);
+
+        Assert.Equal("striker_shion", mine.CharacterId);
+        Assert.Equal((7, 90, 5), (mine.FinalHp, mine.FinalMaxHp, mine.FinalGold));
+        Assert.Equal(new[] { "universal_basic_attack" }, mine.FinalDeck.Select(card => card.Id));
+        Assert.Equal(new[] { "guest_relic" }, mine.FinalRelics);
+        Assert.Equal(new[] { "guest_relic" }, mine.AcquiredRelicIds);
+        Assert.Equal(new[] { "guest_potion" }, mine.AcquiredPotionIds);
+        Assert.Equal(new[] { "universal_basic_attack" }, mine.SeenCardBaseIds);
+        // 出会った敵・歩いた道・時間は、全員で同じ。
+        Assert.Equal(new[] { "jaw_worm" }, mine.EncounteredEnemyIds);
+        Assert.Equal(host.JourneyLog.AsEnumerable(), mine.JourneyLog);
+        // ホストと、席を指定しない時（1 人のラン）は、今までどおり。
+        Assert.Equal((run.CharacterId, 30, 80, 123), (host.CharacterId, host.FinalHp, host.FinalMaxHp, host.FinalGold));
+        Assert.Equal((run.CharacterId, 30, 80, 123), (whole.CharacterId, whole.FinalHp, whole.FinalMaxHp, whole.FinalGold));
     }
 }

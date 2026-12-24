@@ -1,0 +1,154 @@
+/* =============================================================
+   ドットファンタジー（v2）: 図鑑。左に棚の窓、右に説明の窓、その間（書庫の床）に姿。
+   ============================================================= */
+
+.kv-codex__title { position: absolute; left: 24px; top: 18px; }
+.kv-codex__title small { font-size: var(--kv-fs-md); color: var(--kv-gold); }
+.kv-codex__tabs { position: absolute; left: 212px; top: 20px; }
+.kv-codex__tabs > .kv-codex__tab { display: flex; align-items: baseline; gap: 6px; min-height: 38px; padding: 2px 11px 4px; font-size: var(--kv-fs-md); }
+.kv-codex__tab small { font-size: var(--kv-fs-xs); }
+.kv-codex__tab small i { font-style: normal; color: var(--kv-text-faint); }
+
+.kv-codex__page { position: absolute; left: 24px; right: 24px; top: 72px; bottom: 18px; animation: kv-fade 160ms steps(3) both; }
+.kv-codex__empty { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 560px; margin: 0; padding: 22px 28px 26px; line-height: 1.9; }
+.kv-codex__empty p { margin: 0 0 16px; }
+.kv-codexpage.kv-codex__nothing { margin: 0; padding: 22px 26px 26px; line-height: 1.9; }
+.kv-codex__unknown {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 156.8px;
+  background: var(--kv-well);
+  box-shadow: inset 0 0 0 2px var(--kv-cell), inset 0 0 0 4px var(--kv-groove);
+  font-size: 32px;
+  color: #3f4c91;
+}
+
+/* ---------------------------------------------------------- 左の棚 */
+
+.kv-rack { position: absolute; left: 0; top: 0; bottom: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; width: 330px; padding: 10px 4px 10px 12px; }
+.kv-rack__inner { min-height: 0; overflow-x: clip; padding: 0 4px 0 0; }
+.kv-rack__none { margin: 26px 0; text-align: center; color: var(--kv-text-soft); }
+/* 棚の上で探す・絞る。 */
+.kv-finder { display: flex; flex-wrap: wrap; gap: 6px; padding-right: 10px; }
+.kv-finder > .kv-input { flex: 1; min-width: 120px; height: 34px; padding-inline: 8px; font-size: var(--kv-fs-sm); }
+.kv-finder .kv-toggle > button { min-height: 34px; padding: 0 9px 2px; font-size: var(--kv-fs-xs); }
+.kv-rack__inner .kv-roster + .kv-roster { margin-top: 8px; }
+.kv-rack__inner .kv-roster__row { flex-wrap: wrap; }
+.kv-rack__inner .kv-roster:first-child .kv-tile { margin-top: 2px; }
+.kv-tile__unknown { display: grid; place-items: center; height: 100%; font-size: 32px; color: #3f4c91; }
+.kv-rack__name { display: flex; align-items: baseline; gap: 10px; margin: 0 0 6px; font-size: var(--kv-fs-md); font-weight: 400; line-height: 1.4; color: var(--kv-text); }
+.kv-rack__name small { font-size: var(--kv-fs-xs); color: var(--kv-text-faint); }
+.kv-rack__name[data-rarity='r'] { color: #7db4ff; }
+.kv-rack__name[data-rarity='e'] { color: #cfa2ff; }
+.kv-rack__name[data-rarity='l'] { color: var(--kv-gold); }
+.kv-rack__row { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 14px; }
+.kv-niche {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 4px solid transparent;
+  border-image: var(--kv-slot) 6 fill / 12px stretch;
+  background: none;
+  image-rendering: pixelated;
+  overflow: clip;
+  overflow-clip-margin: border-box;
+}
+.kv-niche[data-tone='elite'] { border-image-source: var(--kv-slot-gold); }
+.kv-niche[data-tone='boss']::after { content: ''; position: absolute; right: -2px; top: -2px; width: 14px; height: 14px; background: var(--kv-gem-ruby) center / 14px 14px no-repeat; }
+.kv-niche:hover:not(:disabled) img { filter: brightness(1.25); }
+.kv-niche:focus-visible { outline: 2px solid var(--kv-crystal); }
+.kv-niche[aria-pressed='true'] { border-image-source: var(--kv-slot-on); }
+.kv-niche:disabled { opacity: 0.6; }
+.kv-niche > span { font-size: 24px; color: #3f4c91; }
+
+/* ---------------------------------------------------------- 真ん中の姿 */
+
+.kv-exhibit { position: absolute; left: calc(50% - 120px); bottom: 118px; width: 0; height: 0; pointer-events: none; }
+.kv-exhibit__item { top: -190px; }
+/* 浮いている物の、床の影。 */
+.kv-exhibit__item::after { content: ''; position: absolute; left: -44px; top: 172px; width: 88px; height: 18px; background: radial-gradient(closest-side, rgba(4, 6, 20, 0.62) 60%, transparent 62%); }
+
+/* ---------------------------------------------------------- 右の説明 */
+
+/* 高さは中身に合わせる（余った所は、書庫が見える）。 */
+.kv-codexpage { position: absolute; right: 0; top: 0; max-height: 100%; width: 560px; padding: 12px 18px 14px; animation: kv-open 240ms steps(6) both; }
+.kv-codexpage .kv-select__name { font-size: 28px; }
+
+.kv-people__page { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto; gap: 10px; }
+/* 初期デッキは、名前の行の右端（技の説明に、下までの高さを使わせる）。 */
+.kv-people__page .kv-select__head { gap: 10px; white-space: nowrap; }
+.kv-people__deck { flex: none; margin: -2px 0 -2px auto; padding-inline: 12px; }
+
+.kv-foe { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 10px; }
+.kv-chip[data-tier='Elite'] { color: var(--kv-gold); box-shadow: 0 0 0 2px #a8621d; }
+.kv-chip[data-tier='Boss'] { color: var(--kv-ruby-hi); box-shadow: 0 0 0 2px #981a48; }
+.kv-foe__acts { min-height: 0; margin-left: -8px; padding: 0 4px 4px 8px; }
+.kv-foe__acts h3 { margin: 2px 0 4px; font-size: var(--kv-fs-md); font-weight: 400; color: var(--kv-gold-hi); }
+.kv-foe__acts h3 small { margin-left: 10px; font-size: var(--kv-fs-xs); color: var(--kv-text-faint); }
+.kv-foe__card { position: relative; }
+.kv-foe__card > b { position: absolute; right: -6px; bottom: -6px; z-index: 1; min-width: 32px; padding: 0 4px 1px; background: var(--kv-well); box-shadow: 0 0 0 2px var(--kv-silver), 0 0 0 4px var(--kv-night); font-size: var(--kv-fs-md); font-weight: 400; line-height: 22px; text-align: center; pointer-events: none; }
+
+.kv-goods { display: flex; flex-direction: column; gap: 12px; padding-bottom: 20px; }
+.kv-goods__rarity { color: var(--kv-text-soft); }
+.kv-goods__rarity[data-rarity='r'] { color: #7db4ff; }
+.kv-goods__rarity[data-rarity='e'] { color: #cfa2ff; }
+.kv-goods__rarity[data-rarity='l'] { color: var(--kv-gold); }
+.kv-goods__text { font-size: 18px; line-height: 1.75; }
+.kv-goods__flavor { margin: 0; padding-left: 14px; border-left: 4px solid var(--kv-silver-dark); line-height: 1.75; color: var(--kv-text-soft); }
+.kv-goods__terms { min-height: 0; padding-top: 12px; border-top: 2px solid var(--kv-line); }
+.kv-goods__terms .kv-note__terms { margin: 0; font-size: var(--kv-fs-sm); line-height: 1.6; color: #dfe5fb; }
+.kv-goods__terms dt { color: var(--kv-gold-hi); }
+.kv-goods__terms dd { margin: 0; }
+.kv-goods__terms .kv-note__cards { justify-content: flex-start; margin-top: 12px; padding: 8px; }
+
+/* ---------------------------------------------------------- 画面いっぱいの窓（カード・コレクション・旅の記録） */
+
+.kv-wholepage { position: absolute; inset: 0; padding: 12px 12px 12px 18px; animation: kv-open 240ms steps(6) both; }
+.kv-wholepage > .kv-deckgrid.kv-scroll { height: calc(100% + 10px); }
+
+.kv-cardsbook { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+.kv-cardsbook__filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.kv-cardsbook__filters .kv-toggle > button { min-height: 32px; padding: 0 9px 2px; font-size: var(--kv-fs-xs); }
+.kv-cardsbook__search.kv-input { flex: 1; min-width: 180px; height: 34px; font-size: var(--kv-fs-md); }
+/* クラスを 1 つに絞った時の、そのクラスの主人公。 */
+.kv-cardsbook__riders { display: flex; gap: 6px; }
+.kv-cardsbook__riders > .kv-bandslot { --kv-face: 30px; width: 34px; height: 34px; }
+.kv-cardsbook__whose { margin: 0 0 6px; font-size: var(--kv-fs-sm); color: var(--kv-gold-hi); }
+/* カードの下に、管理番号。 */
+.kv-codexcard { display: grid; justify-items: center; align-content: start; gap: 2px; }
+.kv-codexcard > small { min-height: 1.2em; font-size: var(--kv-fs-xs); line-height: 1.2; color: var(--kv-text-faint); }
+.kv-cardsbook .kv-deckgrid { row-gap: 8px; }
+/* カードの左上のコストの玉は、カードの外へ少しはみ出す。切れないよう、巻物の窓を左へ広げる。 */
+.kv-cardsbook__list { min-height: 0; margin-left: -10px; padding: 0 6px 0 10px; }
+.kv-cardsbook__none { margin: 80px 0; text-align: center; color: var(--kv-text-soft); }
+
+.kv-pastruns { display: grid; align-content: start; gap: 6px; height: 100%; margin: 0; padding: 0 6px 0 0; list-style: none; }
+.kv-pastrun {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 110px repeat(5, 104px);
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 6px 14px 6px 8px;
+  border: 0;
+  background: rgba(7, 10, 28, 0.42);
+  text-align: left;
+}
+.kv-pastrun:is(:hover, :focus-visible) { outline: none; background: linear-gradient(90deg, var(--kv-lit), var(--kv-lit-end)); box-shadow: inset 0 2px 0 var(--kv-lit-rim), inset 0 -2px 0 var(--kv-lit); }
+.kv-pastrun__face { width: 64px; height: 64px; object-fit: cover; object-position: center 12%; border: 4px solid transparent; border-image: var(--kv-slot) 6 / 12px stretch; background: var(--kv-well); }
+.kv-pastrun__who { display: grid; min-width: 0; }
+.kv-pastrun__who b { font-size: var(--kv-fs-lg); font-weight: 400; line-height: 1.35; }
+.kv-pastrun__who small { font-size: var(--kv-fs-xs); color: var(--kv-text-faint); }
+.kv-pastrun__verdict { font-size: var(--kv-fs-lg); font-weight: 400; color: #9fb0ea; }
+.kv-pastrun__verdict[data-outcome='Cleared'] { color: var(--kv-gold); }
+.kv-pastrun__verdict[data-outcome='Returned'] { color: var(--kv-leaf); }
+.kv-pastrun__verdict[data-outcome='GameOver'] { color: var(--kv-ruby-hi); }
+.kv-pastrun__fact { display: grid; padding-left: 12px; border-left: 2px solid var(--kv-line); }
+.kv-pastrun__fact small { font-size: var(--kv-fs-xs); line-height: 1.4; color: var(--kv-text-faint); }
+.kv-pastrun__fact b { font-size: 18px; font-weight: 400; line-height: 1.35; white-space: nowrap; }

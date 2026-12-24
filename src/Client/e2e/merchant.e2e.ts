@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 async function mountFixture(page: Page) {
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await page.evaluate(async () => {
     const load = (path: string) => import(path)
     const fixture = await load('/e2e/merchant.fixture.tsx')

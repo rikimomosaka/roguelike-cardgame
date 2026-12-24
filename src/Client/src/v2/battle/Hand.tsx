@@ -1,0 +1,251 @@
+// src/Client/src/v2/battle/Hand.tsx
+// 手札。扇に並べ、カーソルを合わせた札を立てて大きく見せる（用語の説明などは横の添え書きに出す）。押すと使う。
+// つかんで動かすと、アタックは狙いの光の玉が伸び（敵の上で離す）、ほかの札は指に付いてくる（コンボの数字より上で離す）。
+// 強化した時の内容（強化済みなら元の内容）は、マウスは右ボタンを押している間、指は立てた札の横のボタンで見る。
+// 指でつかんでいる間は、札の説明を、指とその先を隠さない側に出す（HeldNote.tsx）。
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
+import type { BattleCardInstanceDto } from '../../api/types'
+import { useCardCatalog } from '../../hooks/useCardCatalog'
+import type { HandCardDemo } from '../../screens/BattleScreen'
+import { toHandCardDemo } from '../../screens/battleScreen/dtoAdapter'
+import { AimLine } from './AimLine'
+import { BattleCard } from './BattleCard'
+import { counterpart } from './battleModel'
+import type { Arrival } from './director'
+import { HeldNote } from './HeldNote'
+import { dockSide, type DockSide } from './dock'
+import { inStage, startGrip } from './grip'
+import { HandNote } from './HandNote'
+import { CARD, fanLayout, hoverPose, playLine, poseTransform, type Point, type Pose, type Size } from './layout'
+
+/** バックパックからつかんで来る札。over = 離すと手札に加わる所まで来た。 */
+export type HandGuest = 'near' | 'over'
+
+type Props = {
+  cards: readonly BattleCardInstanceDto[]
+  /** いる間は、手札の端に席を 1 つ空ける。 */
+  guest: HandGuest | null
+  energy: number
+  stage: Size
+  arrivals: Readonly<Record<string, Arrival>>
+  /** 自分の番ではない間は、読めるが使えない。 */
+  locked: boolean
+  onPlay: (cardInstanceId: string, options: { from: Pose; targetId?: string | null }) => void
+  /** その場所にいる、狙えるキャラ。 */
+  targetAt: (point: Point, attack: boolean) => string | null
+  onAim: (aim: { attack: boolean; hot: string | null } | null) => void
+}
+
+/** dock = 指でつかんでいる時、説明を出す側。 */
+type Drag = { id: string; at: Point; targetId: string | null; dock: DockSide | null }
+
+const DRAG_SCALE = 1.16
+const nothing = () => {}
+/** 立てた札の頭（狙いの光の玉が出る所）。 */
+const headOf = (pose: Pose): Point => ({ x: pose.x, y: pose.y - CARD.height * pose.s / 2 + 8 })
+
+// ---------------------------------------------------------------- 1 枚
+
+type SlotProps = {
+  id: string
+  demo: HandCardDemo
+  rest: Pose
+  pose: Pose
+  order: number
+  raised: boolean
+  dragging: boolean
+  locked: boolean
+  arrival: Arrival | undefined
+  onEnter: (id: string) => void
+  onLeave: (id: string) => void
+  onPress: (event: ReactPointerEvent, id: string) => void
+  onClick: (id: string) => void
+}
+
+const Slot = memo(function Slot({ id, demo, rest, pose, order, raised, dragging, locked, arrival, onEnter, onLeave, onPress, onClick }: SlotProps) {
+  // 山から来た時の動きは、手札に加わった時の 1 度だけ。
+  const [born] = useState(arrival)
+  const face = useMemo(() => (
+    // 押した時の動作は外側で受ける（Card には「押せる」ことだけを伝える）。
+    <BattleCard demo={demo} onClick={nothing} detailsDisabled />
+  ), [demo])
+  return (
+    <div className="kv-hand__slot" data-card-id={demo.cardId} data-instance-id={id} data-raised={raised ? 'true' : undefined}
+      data-dim={!demo.playable && !locked ? 'true' : undefined} data-dragging={dragging ? 'true' : undefined}
+      data-combo={demo.playable && !locked && demo.comboContinues ? 'true' : undefined}
+      style={{ zIndex: raised || dragging ? 60 : order + 1 }}
+      onPointerEnter={(event) => { if (event.pointerType === 'mouse') onEnter(id) }}
+      onPointerLeave={(event) => { if (event.pointerType === 'mouse') onLeave(id) }}
+      onPointerDown={(event) => onPress(event, id)}
+      onFocus={(event) => { if (event.target.matches(':focus-visible')) onEnter(id) }}
+      onBlur={() => onLeave(id)}
+      onClick={() => onClick(id)}>
+      <span className="kv-hand__pad" style={{ transform: poseTransform(rest) }} />
+      <div className="kv-hand__card" data-born={!born ? undefined : born.solid ? 'solid' : 'true'}
+        style={{
+          transform: poseTransform(pose),
+          ...(born ? { '--kv-from': poseTransform(born.from), animationDelay: `${Math.round(born.delay)}ms` } : {}),
+        } as CSSProperties}>
+        {face}
+      </div>
+    </div>
+  )
+})
+
+// ---------------------------------------------------------------- 手札
+
+export function Hand({ cards, guest, energy, stage, arrivals, locked, onPlay, targetAt, onAim }: Props) {
+  const { catalog } = useCardCatalog()
+  const root = useRef<HTMLDivElement>(null)
+  const [raised, setRaised] = useState<string | null>(null)
+  const [drag, setDrag] = useState<Drag | null>(null)
+  /** 右ボタンで、強化した時の内容を見ている札。 */
+  const [flipped, setFlipped] = useState<string | null>(null)
+  /** 指で触っている（立てた札に、見比べるボタンを付ける）。 */
+  const [touched, setTouched] = useState(false)
+  /** ボタンで見比べている札。別の札を立てたら、元の姿に戻る。 */
+  const [compared, setCompared] = useState<string | null>(null)
+  if (compared !== null && compared !== raised) setCompared(null)
+  /** 直前に押したのが指か（指は、1 度目で立てて 2 度目で使う）。 */
+  const byTouch = useRef(false)
+  /** つかんで離した直後・長く押して離した直後の click は、押したことにしない。 */
+  const swallow = useRef(false)
+  const release = useRef<(() => void) | null>(null)
+
+  const demos = useMemo(() => cards.map(card => {
+    const demo = toHandCardDemo(card, catalog, energy)
+    return card.instanceId === flipped || card.instanceId === compared ? counterpart(demo, catalog?.[card.cardDefinitionId]) : demo
+  }), [cards, catalog, compared, energy, flipped])
+  const focus = drag?.id ?? raised
+  const focusIndex = focus === null ? -1 : cards.findIndex(card => card.instanceId === focus)
+  const seats = cards.length + (guest ? 1 : 0)
+  const rests = useMemo(() => fanLayout(seats, stage), [seats, stage])
+  const spread = useMemo(() => fanLayout(seats, stage, focusIndex >= 0 ? focusIndex : null), [focusIndex, seats, stage])
+  const dragIndex = drag ? cards.findIndex(card => card.instanceId === drag.id) : -1
+  const dragAttack = dragIndex >= 0 && demos[dragIndex].type === 'attack'
+
+  // つかんでいる間の処理は、いつも最新の値で動かす。
+  const latest = useRef({ cards, demos, rests, stage, locked, raised, onPlay, targetAt, onAim })
+  useEffect(() => { latest.current = { cards, demos, rests, stage, locked, raised, onPlay, targetAt, onAim } })
+  useEffect(() => () => release.current?.(), [])
+
+  // 指で立てた札は、ほかの所を触ったら寝かせる（見比べるボタンは別）。
+  useEffect(() => {
+    if (raised === null) return
+    const away = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' && !(event.target instanceof Element && event.target.closest('.kv-hand__slot, .kv-handflip'))) setRaised(null)
+    }
+    window.addEventListener('pointerdown', away, true)
+    return () => window.removeEventListener('pointerdown', away, true)
+  }, [raised])
+
+  useEffect(() => {
+    if (flipped === null) return
+    const back = () => setFlipped(null)
+    window.addEventListener('mouseup', back)
+    window.addEventListener('blur', back)
+    return () => {
+      window.removeEventListener('mouseup', back)
+      window.removeEventListener('blur', back)
+    }
+  }, [flipped])
+
+  const enter = useCallback((id: string) => setRaised(id), [])
+  const leave = useCallback((id: string) => setRaised(current => current === id ? null : current), [])
+
+  const press = useCallback((event: ReactPointerEvent, id: string) => {
+    if (event.button === 2 && event.pointerType === 'mouse') setFlipped(id)
+    if (event.button !== 0 || !event.isPrimary) return
+    byTouch.current = event.pointerType !== 'mouse'
+    setTouched(byTouch.current)
+    swallow.current = false
+    release.current?.()
+    const find = () => latest.current.cards.findIndex(card => card.instanceId === id)
+    release.current = startGrip(event, () => root.current, () => latest.current.stage, {
+      onHold() {
+        // 長押しは、読むために立てるだけ。離しても使わない。
+        swallow.current = true
+        setRaised(id)
+      },
+      onMove(at) {
+        const { demos: faces, stage: size, locked: closed, targetAt: whoAt, onAim: aim } = latest.current
+        const index = find()
+        if (index < 0 || closed) return false
+        swallow.current = true
+        const attack = faces[index].type === 'attack'
+        const targetId = inStage(at, size) ? whoAt(at, attack) : null
+        // 長押しで立てたままの別の札は、寝かせる。見比べていても、つかんだら元の姿。
+        setRaised(current => current === id ? current : null)
+        setCompared(null)
+        const first: DockSide = attack || at.x >= size.width / 2 ? 'left' : 'right'
+        setDrag(current => ({ id, at, targetId, dock: byTouch.current ? dockSide(current?.id === id && current.dock ? current.dock : first, at, size) : null }))
+        aim({ attack, hot: targetId })
+        return true
+      },
+      onDrop(at) {
+        const { demos: faces, rests: poses, stage: size, locked: closed, targetAt: whoAt, onPlay: play } = latest.current
+        const index = find()
+        // つかんでいる間に、番が終わった・選ぶ窓が開いたなど。
+        if (index < 0 || closed) {
+          setRaised(null)
+          return
+        }
+        const attack = faces[index].type === 'attack'
+        const targetId = whoAt(at, attack)
+        if (targetId || at.y < playLine(size)) {
+          play(id, { from: attack ? hoverPose(poses[index], size, true) : { ...at, r: 0, s: DRAG_SCALE }, targetId })
+          setRaised(null)
+        } else if (byTouch.current) setRaised(null)
+      },
+      onEnd(held, cancelled) {
+        release.current = null
+        if (held) latest.current.onAim(null)
+        if (held && cancelled) setRaised(null)
+        setDrag(null)
+      },
+    })
+  }, [])
+
+  const click = useCallback((id: string) => {
+    if (swallow.current) {
+      swallow.current = false
+      return
+    }
+    const { cards: hand, rests: poses, stage: size, raised: up, onPlay: play } = latest.current
+    if (byTouch.current && up !== id) {
+      setRaised(id)
+      return
+    }
+    const index = hand.findIndex(card => card.instanceId === id)
+    if (index < 0) return
+    play(id, { from: up === id ? hoverPose(poses[index], size) : poses[index] })
+    if (byTouch.current) setRaised(null)
+  }, [])
+
+  return (
+    <div ref={root} className="kv-hand" data-kv-sound="off" data-locked={locked ? 'true' : undefined} data-kv-escape={drag ? 'true' : undefined}
+      role="group" aria-label={`手札 ${cards.length}枚`} onKeyDownCapture={() => {
+        byTouch.current = false
+        setTouched(false)
+        swallow.current = false
+      }}>
+      {cards.map((card, index) => {
+        const id = card.instanceId
+        const dragging = drag?.id === id
+        const up = raised === id || dragging
+        const pose = dragging && !dragAttack ? { ...drag.at, r: 0, s: DRAG_SCALE } : up ? hoverPose(rests[index], stage, dragging) : spread[index]
+        return (
+          <Slot key={id} id={id} demo={demos[index]} rest={rests[index]} pose={pose} order={index} raised={up} dragging={dragging}
+            locked={locked} arrival={arrivals[id]} onEnter={enter} onLeave={leave} onPress={press} onClick={click} />
+        )
+      })}
+      {guest && <span className="kv-hand__seat" data-on={guest === 'over' ? 'true' : undefined} style={{ transform: poseTransform(rests[cards.length]) }} aria-hidden="true" />}
+      {focusIndex >= 0 && !drag && (
+        <HandNote demo={demos[focusIndex]} pose={hoverPose(rests[focusIndex], stage)} stage={stage}
+          compare={touched ? { on: compared !== null, onToggle: () => setCompared(compared === null ? raised : null) } : null} />
+      )}
+      {drag?.dock && dragIndex >= 0 && <HeldNote side={drag.dock} stage={stage} demo={demos[dragIndex]} />}
+      {drag && dragAttack && <AimLine from={headOf(hoverPose(rests[dragIndex], stage, true))} to={drag.at} locked={drag.targetId !== null} />}
+    </div>
+  )
+}

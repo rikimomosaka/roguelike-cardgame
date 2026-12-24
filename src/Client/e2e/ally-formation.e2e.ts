@@ -26,7 +26,7 @@ async function checkFormation(page: Page, theme: ArtTheme) {
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(state) })
   })
 
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await page.evaluate(async path => {
     const fixture = await import(path)
     await fixture.mountAllyFormationFixture()

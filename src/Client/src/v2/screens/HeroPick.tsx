@@ -1,0 +1,138 @@
+// src/Client/src/v2/screens/HeroPick.tsx
+// 主人公を選ぶ画面の部品: 左の棚（全員の顔）・真ん中の妖精の輪・右の窓・初期デッキ。ルームの待合（LobbyScreen.tsx）も同じ物を使う。
+import { useEffect, useRef, type ReactNode } from 'react'
+import { CardArtHeroProvider } from '../../components/CardArtOwner'
+import { FitText } from '../../components/FitText'
+import { GLOW } from '../fx/glow'
+import { Ability } from '../ui/Ability'
+import { CardFace } from '../ui/CardFace'
+import { DeckShelf } from '../ui/DeckShelf'
+import { Portrait, Sheet } from '../ui/kv'
+import { CLASS_GEM, CLASS_NAME, skillCost, skillText } from '../ui/labels'
+import { PixelHero } from '../ui/PixelHero'
+import { StatLine } from '../ui/StatLine'
+import { stageRect } from '../ui/stageRect'
+import { useKit } from '../ui/useKit'
+import { Ground } from '../world/Ground'
+import { world } from '../world/world'
+import { classOf, type Hero, type HeroGroup, type Roster } from './useRoster'
+
+/** 光る茸の輪の光。 */
+const RINGLIGHT = { from: 1, color: 'rgba(168, 196, 255, 0.95)' } as const
+
+/** 棚の顔に付ける印。 */
+export type TileTag = {
+  /** 読み上げ（「1人目」「○○ が選択中」など）。 */
+  label: string
+  /** 隊の何人目か。 */
+  order?: number
+  /** 顔の下に出す字。 */
+  note?: string
+  /** ほかの人が選んでいて、選べない。 */
+  taken?: boolean
+}
+
+/** 左の棚。押すと、その人を見る。 */
+export function HeroShelf({ groups, shown, onPick, disabled, tagOf }: {
+  groups: readonly HeroGroup[]
+  shown: string | null
+  onPick: (id: string) => void
+  disabled?: boolean
+  tagOf?: (id: string) => TileTag | undefined
+}) {
+  return (
+    <nav className="kv-win kv-select__roster" aria-label="主人公">
+      {groups.map(({ klass, members }) => (
+        <div key={klass} className="kv-roster" role="group" aria-label={CLASS_NAME[klass]}>
+          <span className="kv-roster__class"><i className="kv-gem" data-tone={CLASS_GEM[klass]} aria-hidden="true" />{CLASS_NAME[klass]}</span>
+          <div className="kv-roster__row">
+            {members.map(({ id, name, playable }) => {
+              const tag: TileTag | undefined = playable === false ? { label: '準備中', note: '準備中', taken: true } : tagOf?.(id)
+              return (
+                <button key={id} type="button" className="kv-tile" aria-pressed={id === shown} aria-label={tag ? `${name}（${tag.label}）` : name}
+                  data-locked={tag?.taken ? 'true' : undefined} disabled={disabled} onClick={() => onPick(id)}>
+                  <Portrait characterId={id} />
+                  {tag?.order && <b className="kv-tile__order">{tag.order}</b>}
+                  {tag?.note && <FitText className="kv-tile__lock">{tag.note}</FitText>}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      ))}
+    </nav>
+  )
+}
+
+/** 真ん中に立つ主人公。替わるたびに、画面の姿がその人の物に替わり、足元がその人の色に光って呼び出す。 */
+export function HeroRing({ id, scale = 3 }: { id: string | null; scale?: 2 | 3 }) {
+  const ring = useRef<HTMLDivElement>(null)
+  const { tone } = useKit(id)
+  useEffect(() => {
+    if (!id || !ring.current) return
+    const at = stageRect(ring.current)
+    world.flash({ x: at.left, y: at.top - 30 }, GLOW[tone], { power: 1.1, life: 900, r: 260 })
+  }, [id, tone])
+  return (
+    <Ground>
+      <div className="kv-select__ring" ref={ring} aria-hidden="true">
+        {id && <PixelHero id={id} scale={scale} rim={RINGLIGHT} summon />}
+      </div>
+    </Ground>
+  )
+}
+
+/** 右の窓: 説明と能力。children は、下の段（始めるボタンなど）。note は、選べない訳。 */
+export function HeroWindow({ roster, hero, note, children }: { roster: Roster; hero: Hero | null; note?: string; children: ReactNode }) {
+  return (
+    <section className="kv-win kv-select__detail" aria-live="polite">
+      {roster.failed ? (
+        <div className="kv-select__trouble">
+          <p className="kv-alert" role="alert">キャラクターデータを読み込めませんでした。</p>
+          <button type="button" className="kv-btn" onClick={roster.retry}>もう一度読み込む</button>
+        </div>
+      ) : hero ? <HeroPage key={hero.id} hero={hero} names={roster.names} note={note} /> : <p className="kv-muted">主人公を読み込んでいます…</p>}
+      {children}
+    </section>
+  )
+}
+
+/** 1 人分の頁（名前・説明・能力値・特性・戦技・奥義）。 */
+export function HeroPage({ hero, names, note }: { hero: Hero; names: Roster['names']; note?: string }) {
+  const tactical = hero.skills?.find(skill => skill.id === 'tactical')
+  const ultimate = hero.skills?.find(skill => skill.id === 'ultimate')
+  const klass = classOf(hero)
+  return (
+    <div className="kv-select__page">
+      <header className="kv-select__head">
+        <h2 className="kv-select__name">{hero.name}</h2>
+        <span className="kv-select__class"><i className="kv-gem" data-tone={CLASS_GEM[klass]} aria-hidden="true" />{CLASS_NAME[klass]}</span>
+        {note && <span className="kv-chip">{note}</span>}
+      </header>
+      <p className="kv-select__desc">{hero.description?.trim() || 'キャラクター説明は未設定です。'}</p>
+      <StatLine hp={hero.maxHp} attack={hero.attack} defense={hero.defense} energy={hero.energyPerTurn} draw={hero.drawPerTurn} />
+      <div className="kv-select__abilities kv-scroll">
+        {(hero.traitName || hero.traitEffects || hero.traitDescription) && (
+          <Ability kind="特性" name={hero.traitName ?? '特性'} text={hero.traitEffects ?? hero.traitDescription ?? ''} cardNames={names} />
+        )}
+        {hero.classTraitName && <Ability kind="クラス特性" name={hero.classTraitName} text={hero.classTraitEffects ?? ''} cardNames={names} />}
+        {tactical && <Ability kind="戦技" name={tactical.name} cost={skillCost(tactical)} text={skillText(tactical)} cardNames={names} />}
+        {ultimate && <Ability kind="奥義" name={ultimate.name} cost={skillCost(ultimate)} text={skillText(ultimate)} cardNames={names} />}
+      </div>
+    </div>
+  )
+}
+
+/** 初期デッキの窓（主人公選び・ルームの待合・図鑑の人物）。 */
+export function StartDeck({ hero, onClose }: { hero: { id: string; name: string; deck?: readonly string[] | null }; onClose: () => void }) {
+  const deck = hero.deck ?? []
+  return (
+    <CardArtHeroProvider heroId={hero.id}>
+      <Sheet title={`${hero.name}の初期デッキ（${deck.length}枚）`} onClose={onClose} className="kv-startdeck">
+        <DeckShelf most={[1.6, 1.72]} count={deck.length} className="kv-scroll">
+          {scale => deck.map((cardId, index) => <CardFace key={`${cardId}:${index}`} cardId={cardId} scale={scale} />)}
+        </DeckShelf>
+      </Sheet>
+    </CardArtHeroProvider>
+  )
+}

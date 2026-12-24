@@ -31,7 +31,7 @@ test('a two-character run: both pick relics, fight with per-character control, a
     }
   })
   await presetMotionLevel(page, 'off')
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await createAccountAndOpenMenu(page, 'party-e2e')
 
   // ---- キャラ選択: 2 人選んで始める ----

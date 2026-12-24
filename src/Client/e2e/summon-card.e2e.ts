@@ -42,7 +42,7 @@ test('a summon card calls the enemy as an ally, and a second one does not add an
   const notFound: string[] = []
   page.on('response', response => { if (response.status() === 404) notFound.push(new URL(response.url()).pathname) })
 
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await createAccountAndOpenMenu(page, 'summon-e2e')
   await page.getByRole('button', { name: /テストプレイ/ }).click()
 

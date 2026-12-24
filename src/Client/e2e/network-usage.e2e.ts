@@ -154,7 +154,7 @@ test('screens: number of requests and transferred bytes', async ({ page, context
   // ---- 1 回目（何も持っていない状態から） ----
   let net = await recordNetwork(page, () => step)
   begin('ログイン（最初の表示）')
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await expect(page.getByLabel('アカウント ID')).toBeVisible()
   await settle(page, net)
 
@@ -201,7 +201,7 @@ test('screens: number of requests and transferred bytes', async ({ page, context
   const again = await context.newPage()
   net = await recordNetwork(again, () => step)
   begin('開き直し: メインメニュー')
-  await again.goto('/')
+  await again.goto('/?ui=v1')
   await expect(again.getByRole('button', { name: 'つづきから' }).first()).toBeVisible()
   await settle(again, net)
 

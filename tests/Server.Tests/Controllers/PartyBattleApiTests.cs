@@ -203,6 +203,23 @@ public sealed class PartyBattleApiTests : IClassFixture<TempDataFactory>
     }
 
     [Fact]
+    public async Task Auto_play_tells_which_card_each_effect_came_from()
+    {
+        using var factory = PartyFactory();
+        var client = await ClientAsync(factory, "party-auto-source");
+        await StartBattleAsync(factory, client, "party-auto-source");
+
+        var played = (await AutoAsync(client, "player:2")).AutoEntries!.Where(entry => entry.Card is not null).ToList();
+
+        Assert.NotEmpty(played);
+        Assert.All(played, entry => Assert.Contains(entry.Effects, effect =>
+            effect.Source is { Kind: "CardEffect" } source
+            && source.DefinitionId == entry.Card!.DefinitionId
+            && source.InstanceId == entry.Card.CardInstanceId
+            && source.ActorInstanceId == entry.ActorInstanceId));
+    }
+
+    [Fact]
     public async Task Auto_play_by_the_last_unready_hero_resolves_the_turn_and_the_next_turn_is_manual()
     {
         using var factory = PartyFactory();

@@ -1,3 +1,4 @@
+using RoguelikeCardGame.Core.Battle.Events;
 using RoguelikeCardGame.Server.Services;
 using RoguelikeCardGame.Server.Dtos;
 
@@ -200,6 +201,42 @@ public sealed class BattleReplayDtoMapperTests
         Assert.Equal("source-card-1", effect.Card!.CardInstanceId);
         Assert.True(effect.Card.IsUpgraded);
         Assert.Equal("Striker", effect.Card.PoolClass);
+    }
+
+    [Fact]
+    public void An_effect_keeps_what_it_came_from_and_the_chain_of_causes()
+    {
+        var blow = new CombatSource(
+            CombatSourceKind.CardEffect, 0, "hero-1", "hero-1", "slash", "card-7", EffectIndex: 0);
+        var thorns = new CombatSource(CombatSourceKind.Status, 1, "enemy-1", "enemy-1", "reflect");
+        var hit = HitContext.Attack(blow, hitIndex: 2).CreateChild(DamageType.Reflected, thorns, "reflect");
+        var journal = BattleActionJournal.Empty.AppendSuccessfulCommand(new BattleActionDraft(
+            Turn: 1,
+            CommandId: "source",
+            Kind: "playCard",
+            ParticipantId: "player:1",
+            ActorInstanceId: "hero-1",
+            RevisionBefore: 0,
+            RevisionAfter: 1,
+            Effects:
+            [
+                new BattleActionEffectSnapshot(
+                    "DealDamage", "enemy-1", "player:1", "hero-1", 3,
+                    Source: thorns, CauseChain: hit.CauseChain),
+                new BattleActionEffectSnapshot("Heal", "hero-1", "player:1", "hero-1", 2),
+            ]));
+
+        var effects = Assert.Single(BattleReplayDtoMapper.ToDto(journal).Entries).Effects;
+
+        Assert.Equal(("Status", "reflect", "enemy-1"),
+            (effects[0].Source?.Kind, effects[0].Source?.DefinitionId, effects[0].Source?.ActorInstanceId));
+        Assert.Equal(
+            [(0, "attack", "slash", "card-7", 2), (1, "reflect", "reflect", null, 2)],
+            effects[0].CauseChain!.Select(frame =>
+                (frame.Depth, frame.Cause, frame.Source.DefinitionId, frame.Source.InstanceId, frame.HitIndex)));
+        // 元の分からない物は、推測せずに空のまま。
+        Assert.Null(effects[1].Source);
+        Assert.Null(effects[1].CauseChain);
     }
 
     [Fact]

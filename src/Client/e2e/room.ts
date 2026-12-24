@@ -38,7 +38,7 @@ export async function openSeat(browser: Browser, idPrefix: string): Promise<Seat
   }
   watch(seat, page)
   await presetMotionLevel(page, 'off')
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await page.getByLabel('アカウント ID').fill(seat.accountId)
   await page.getByLabel('パスワード').fill(PASSWORD)
   await page.getByRole('button', { name: 'アカウント作成' }).click()
@@ -53,7 +53,7 @@ export async function reopenSeat(browser: Browser, seat: Seat): Promise<Seat> {
   const next: Seat = { ...seat, context, page }
   watch(next, page)
   await presetMotionLevel(page, 'off')
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await page.getByRole('tab').nth(1).click()
   await page.getByLabel('アカウント ID').fill(seat.accountId)
   await page.getByLabel('パスワード').fill(PASSWORD)

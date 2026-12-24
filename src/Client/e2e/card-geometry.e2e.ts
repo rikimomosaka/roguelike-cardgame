@@ -20,7 +20,7 @@ const selectors = {
 type Geometry = Awaited<ReturnType<typeof readGeometry>>
 
 async function mountFixture(page: Page) {
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await page.evaluate(async () => {
     const load = (path: string) => import(path)
     const fixture = await load('/e2e/card-geometry.fixture.tsx')

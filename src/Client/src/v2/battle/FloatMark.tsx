@@ -1,0 +1,21 @@
+// src/Client/src/v2/battle/FloatMark.tsx
+// 体の上に跳ねる数字と、頭の上に積まれる短い字（強化・位相・失敗など）。数はドットの数字で、大きなダメージほど大きく出す。
+import type { CSSProperties } from 'react'
+import { PixelNumber } from '../ui/PixelNumber'
+import type { LiveFloat } from './director'
+import { bodySpot, lookWidth, readFloat } from './floats'
+
+export function FloatMark({ item, hurt }: { item: LiveFloat; hurt: boolean }) {
+  const look = readFloat(item, hurt)
+  const spot = item.lane === 'body' ? bodySpot(item.order, lookWidth(look)) : null
+  return (
+    <span className="kv-float" data-tone={item.tone} data-kind={look.kind} style={spot ? { left: spot.x, top: spot.y } : { '--kv-order': item.order } as CSSProperties}>
+      {look.kind === 'word' ? look.text : (
+        <>
+          {look.kind === 'block' && <i className="kv-float__shield" />}
+          <PixelNumber value={look.value} dot={look.dot} tone={look.tone} />
+        </>
+      )}
+    </span>
+  )
+}

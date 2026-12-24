@@ -1,0 +1,25 @@
+src/Client/src/v2/ （フォルダーごと。320 個）
+src/Client/public/assets/v2/ （フォルダーごと。絵 41 枚）
+art/source/v2/ （フォルダーごと。原画 39 枚）
+docs/current-ui-v2-spec.md
+docs/superpowers/specs/2026-12-22-ui-v2-kintsugi-design.md
+docs/superpowers/specs/2026-12-23-ui-v2-pixel-fantasy-design.md
+src/Client/e2e/ui-v2-summon.e2e.ts
+src/Client/e2e/ui-v2-together.e2e.ts
+src/Client/e2e/ui-v2-touch.e2e.ts
+src/Client/e2e/ui-v2-tutorial.e2e.ts
+src/Client/e2e/ui-v2.e2e.ts
+src/Client/e2e/v2.ts
+src/Client/skinBundles.test.ts
+src/Client/skinBundles.ts
+src/Client/src/bootV1.tsx
+src/Client/src/screens/SettingsScreen.skin.test.tsx
+src/Client/src/uiSkin.test.ts
+src/Client/src/uiSkin.ts
+tests/Core.Tests/Battle/Engine/EffectSourceAttributionTests.cs
+tests/Core.Tests/Summons/SummonActsAtOnceTests.cs
+tests/Server.Tests/Controllers/ResponseCompressionTests.cs
+tests/Server.Tests/Controllers/SummonBattleApiTests.cs
+tools/art-pipeline/v2-event-backgrounds.mjs
+tools/art-pipeline/v2-places.mjs
+tools/art-pipeline/v2-stand.mjs

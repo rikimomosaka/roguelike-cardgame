@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest'
+import type { Voice } from './synth'
+import { KV_TRACKS, barAt, isKvTrack, kvTrack, songOf, type KvTrack, type Tone } from './songs'
+
+const NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']
+const nameOf = (midi: number) => `${NAMES[midi % 12]}${Math.floor(midi / 12) - 1}`
+
+/** 楽器ごとの、無理なく鳴る高さ。 */
+const RANGE: Partial<Record<Voice, readonly [number, number]>> = {
+  flute: [60, 94], ocarina: [64, 91], violin: [55, 94], horn: [48, 80], brass: [38, 86], pulse: [57, 96], choir: [54, 88],
+  organ: [40, 90], harp: [36, 100], bass: [26, 60], pizz: [31, 76], celesta: [67, 108], musicbox: [65, 100], timpani: [35, 57], gong: [40, 60],
+  strings: [28, 72], spiccato: [40, 88],
+}
+/** 旋律を受け持つ楽器。伴奏と半音でぶつかると、いちばん目立つ。 */
+const TUNES = new Set<Voice>(['flute', 'ocarina', 'violin', 'horn', 'brass', 'pulse', 'celesta', 'musicbox'])
+
+type Heard = Tone & { voice: Voice; bar: number }
+const heard = (track: KvTrack): Heard[] => {
+  const song = songOf(track)
+  return song.bars.flatMap((tones, bar) => tones.flatMap(tone => {
+    const { voice } = song.channels[tone.channel]
+    return voice === 'drums' ? [] : [{ ...tone, voice, bar }]
+  }))
+}
+
+describe.each(KV_TRACKS)('曲 %s', (track) => {
+  const song = songOf(track)
+  const beat = song.barSeconds / (track === 'rest' ? 3 : 4)
+
+  it('どの小節にも音があり、どの楽器も出番がある', () => {
+    expect(song.bars.length).toBeGreaterThanOrEqual(16)
+    song.bars.forEach((tones, bar) => { expect(tones.length, `${bar + 1} 小節`).toBeGreaterThan(1) })
+    const used = new Set(song.bars.flat().map(tone => tone.channel))
+    expect(Object.keys(song.channels).filter(channel => !used.has(channel))).toEqual([])
+  })
+
+  it('どの音も、その楽器で無理なく鳴る高さにある', () => {
+    const outside = heard(track).flatMap(({ voice, midi, bar, channel }) => {
+      const range = RANGE[voice]
+      return range && (midi < range[0] || midi > range[1]) ? [`${bar + 1} 小節 ${channel} ${nameOf(midi)}`] : []
+    })
+    expect([...new Set(outside)]).toEqual([])
+  })
+
+  it('強い拍で伸ばす旋律は、和音と半音でぶつからない', () => {
+    const harsh: string[] = []
+    for (const { voice, midi, at, seconds, bar, channel } of heard(track)) {
+      if (!TUNES.has(voice) || seconds < beat * 0.95) continue
+      const onBeat = Math.round(at / beat)
+      if (Math.abs(at / beat - onBeat) > 0.05 || onBeat % 2 === 1) continue
+      const chord = [...song.harmony[bar]].reverse().find(entry => entry.at <= onBeat + 1e-6)!.chord
+      const classes = new Set([chord.bass, ...chord.tones.map(tone => (chord.root + tone) % 12)])
+      if (classes.has(midi % 12)) continue
+      if (classes.has((midi + 1) % 12) || classes.has((midi + 11) % 12)) harsh.push(`${bar + 1} 小節 ${channel} ${nameOf(midi)}（${chord.name}）`)
+    }
+    expect(harsh).toEqual([])
+  })
+
+  it('いっしょに伸びる音どうしは、和音に含まれる時のほかは半音でぶつからない', () => {
+    const harsh = new Set<string>()
+    song.bars.forEach((_, bar) => {
+      const long = heard(track).filter(tone => tone.bar === bar && tone.seconds >= beat * 0.95)
+      for (const a of long) {
+        for (const b of long) {
+          if (a.midi >= b.midi || (b.midi - a.midi) % 12 !== 1 && (b.midi - a.midi) % 12 !== 11) continue
+          const from = Math.max(a.at, b.at)
+          if (Math.min(a.at + a.seconds, b.at + b.seconds) - from < beat * 0.95) continue
+          const chord = [...song.harmony[bar]].reverse().find(entry => entry.at <= from / beat + 0.05)!.chord
+          const classes = new Set([chord.bass, ...chord.tones.map(tone => (chord.root + tone) % 12)])
+          if (!(classes.has(a.midi % 12) && classes.has(b.midi % 12))) harsh.add(`${bar + 1} 小節 ${a.channel} ${nameOf(a.midi)} と ${b.channel} ${nameOf(b.midi)}（${chord.name}）`)
+        }
+      }
+    })
+    expect([...harsh]).toEqual([])
+  })
+})
+
+describe('曲の並び', () => {
+  it('前奏は 1 度だけで、その後はくり返す。結果の曲だけが最後で終わる', () => {
+    const battle = songOf('battle')
+    expect(battle.loopFrom).toBe(4)
+    expect(barAt(battle, battle.bars.length - 1)).toBe(battle.bars.length - 1)
+    expect(barAt(battle, battle.bars.length)).toBe(4)
+    expect(barAt(battle, battle.bars.length + battle.bars.length - 4)).toBe(4)
+    expect(KV_TRACKS.filter(track => barAt(songOf(track), 500) === null)).toEqual(['result'])
+    expect(KV_TRACKS.filter(track => !kvTrack(track).loop)).toEqual(['result'])
+  })
+
+  it('同じ曲は、いつも同じ楽譜になる', () => {
+    expect(songOf('map')).toBe(songOf('map'))
+    expect([isKvTrack('boss'), isKvTrack('crystal')]).toEqual([true, false])
+    expect(kvTrack('map')).toMatchObject({ id: 'kv:map', src: 'kv:map' })
+  })
+
+  it('場面で変わるのは戦闘の曲だけで、旋律と低音は消えない', () => {
+    for (const track of KV_TRACKS) {
+      const layered = Object.entries(songOf(track).channels).filter(([, channel]) => channel.layers)
+      if (!['battle', 'elite', 'boss'].includes(track)) expect(layered).toEqual([])
+      for (const [name, channel] of layered) {
+        if (name !== 'heart') expect(Math.min(...Object.values(channel.layers!)), name).toBeGreaterThan(0.3)
+      }
+    }
+  })
+})

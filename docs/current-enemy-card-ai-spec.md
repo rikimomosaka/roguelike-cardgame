@@ -22,7 +22,7 @@
 |---|---|---|
 | `deck` | — | `[{ cardId, count?, upgraded?, priority? }]`。通常行動デッキ |
 | `aiProfileId` | 必須 | 現在は `low_cost_combo` のみ |
-| `initialEnergy` | 0 | 戦闘開始時のエナジー |
+| `initialEnergy` | 0 | 戦闘開始時のエナジー（最初のターン開始の回復の前。サモンカードで味方として呼ぶ時は、回復した後の値で始まる） |
 | `energyPerTurn` | 1 | ターン開始時の加算量（上限なし・持越し） |
 | `drawPerTurn` | 3 | ターン開始時のドロー枚数 |
 | `handLimit` | 5 | 手札上限 |

@@ -1,0 +1,304 @@
+// src/Client/src/v2/battle/Actor.tsx
+// 戦場に立つ 1 人（主人公・呼んだ仲間・敵）。足元を基準に、影・位相の気配・的の魔法陣・姿・頭上の予告・足元の体力を重ねる。
+// キャラの絵は v1 と同じ物をそのまま使う（動きの付いた絵を持つ主人公はその絵で、1 枚絵の人は体ごと動かす）。
+// 現れる時は光のドットが集まって形になり、倒れた姿の絵を持たないキャラは、倒れるとドットに崩れて散る。
+import { memo, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { FitText } from '../../components/FitText'
+import { useTooltipTarget } from '../../components/Tooltip'
+import { useCardCatalog } from '../../hooks/useCardCatalog'
+import { usePresentationSettings } from '../../presentation'
+import { intentIcon, type IntentIconId } from '../../presentation/assets'
+import { preloadImages } from '../../presentation/imagePreload'
+import type { BuffDemo, CharacterDemo, IntentDemo } from '../../screens/BattleScreen'
+import { toAttackIntentSummarySegments, type AttackIntentScope } from '../../screens/battleScreen/intentSummary'
+import { slotTooltipContent } from '../../screens/battleScreen/PhaseMarks'
+import { Aura } from '../fx/Aura'
+import { MagicCircle } from '../fx/MagicCircle'
+import { useCountUp, usePressQuietTip } from '../ui/kvHooks'
+import { PixelNumber } from '../ui/PixelNumber'
+import { statusRef } from './battleModel'
+import { CANVAS, dashFrames, framesOf, useBodyMotion, type Side } from './bodyMotion'
+import type { ActorCue, LiveFloat } from './director'
+import { FloatMark } from './FloatMark'
+import { anchorsOf, SPRITE, SPRITE_FOOT } from './heads'
+import { INTENT_LINE, lifeFits, LIFE_LINE, type Place } from './places'
+import { Ghost, Sprite, Swarmed } from './Sprite'
+
+type Props = {
+  id: string
+  demo: CharacterDemo
+  side: Side
+  slot: number
+  place: Place
+  dead: boolean
+  /** 演出を省略した。 */
+  skipped: boolean
+  /** 今の攻撃の対象。 */
+  targeted: boolean
+  /** 狙っている間: 選べる相手か、今指している相手か。 */
+  aim: 'valid' | 'hot' | null
+  act: ActorCue | null
+  hit: ActorCue | null
+  /** 残光の攻撃で突き抜ける相手の、体の真ん中の x。 */
+  dashTo: number | null
+  /** 残光を分身に任せている間（目を閉じて動かない。位相・能力・押せる所は、そのまま）。 */
+  resting: boolean
+  /** 足元に出す名前と、その色（敵の名前・ルームの席の名前）。 */
+  plate: string | null
+  tint?: string
+  /** 主人公が何人もいる時に、今動かしている人（足元が光る）。 */
+  led: boolean
+  /** 使っているカードの名前（頭上の小さな窓）。 */
+  action: string | null
+  /** 頭上の予告の上に積まれる字（起きた効果の名前）。 */
+  words: readonly LiveFloat[]
+  /** 押すと選べる時だけ渡す（毎回同じ関数にして、描き直しを減らす）。 */
+  onPick: ((id: string) => void) | null
+  /** 体力の棒を押すと、前のターンの記録が開く（見られる時だけ渡す。毎回同じ関数）。 */
+  onTrace: ((id: string) => void) | null
+}
+
+const KO_MS = 940
+
+// ---------------------------------------------------------------- 頭上の予告
+
+const SCOPE_ICON: Readonly<Record<AttackIntentScope, IntentIconId>> = { single: 'attack', random: 'attack_random', all: 'attack_all' }
+
+/** 攻撃の予告の色。位相の倍率が入っている時は、静 = 青、動 = 赤。 */
+const PLAN_TONE = {
+  Ally: { none: 'white', calm: 'crystal', motion: 'ruby' },
+  Enemy: { none: 'ruby', calm: 'crystal', motion: 'fire' },
+} as const
+
+function IntentTag({ intent, side, phase }: { intent: IntentDemo; side: Side; phase: CharacterDemo['phase'] }) {
+  const tip = useTooltipTarget(useMemo(() => ({ name: intent.name, desc: intent.desc }), [intent.desc, intent.name]))
+  if (intent.attack) {
+    return (
+      <span className="kv-intent" data-kind="attack" {...tip} role="img" aria-label={`${intent.name}: ${intent.desc}`}>
+        {toAttackIntentSummarySegments(intent.attack).map(segment => (
+          <span key={segment.scope} className="kv-intent__line" data-scope={segment.scope}>
+            <img className="kv-icon" src={intentIcon(SCOPE_ICON[segment.scope])} alt="" draggable={false} />
+            <PixelNumber key={segment.total} value={segment.total} tone={PLAN_TONE[side][phase ?? 'none']} />
+            {segment.hits > 1 && <small>{segment.hits}回</small>}
+          </span>
+        ))}
+      </span>
+    )
+  }
+  return (
+    <span className="kv-intent" data-kind={intent.kind} {...tip} role="img" aria-label={`${intent.name}${intent.num ? ` ${intent.num}` : ''}`}>
+      <span className="kv-intent__line">
+        <img className="kv-icon" src={intent.icon} alt="" draggable={false} />
+        {intent.num !== undefined && <PixelNumber value={intent.num} />}
+      </span>
+    </span>
+  )
+}
+
+// ---------------------------------------------------------------- 状態・ブロック
+
+function StatusChip({ buff, order }: { buff: BuffDemo; order: number }) {
+  const tip = useTooltipTarget(useMemo(() => ({ name: buff.name, desc: buff.desc, selfReference: statusRef(buff.name) }), [buff.desc, buff.name]))
+  return (
+    <span className="kv-status" data-kind={buff.kind} {...tip} role="img" aria-label={`${buff.name} ${buff.num}`} style={{ zIndex: order }}>
+      <img className="kv-icon" src={buff.icon} alt="" draggable={false} />
+      <b key={buff.num}>{buff.num}</b>
+    </span>
+  )
+}
+
+/**
+ * 状態は、いつも 1 段に並べる（2 段目は手札の下に隠れる）。多い時は重ねて詰め、左の物ほど手前にして、数を隠さない。least = 隣が近くても使う幅。
+ */
+function StatusRow({ buffs, room, least = 118 }: { buffs: readonly BuffDemo[]; room: number; least?: number }) {
+  const width = Math.min(244, Math.max(least, room - 4))
+  const step = buffs.length > 1 ? Math.min(34, Math.floor((width - 32) / (buffs.length - 1))) : 34
+  return (
+    <div className="kv-actor__buffs" style={{ '--kv-step': `${step}px` } as CSSProperties}>
+      {buffs.map((buff, index) => <StatusChip key={buff.name} buff={buff} order={buffs.length - index} />)}
+    </div>
+  )
+}
+
+function BlockBadge({ value, base, phase }: { value: number; base: number; phase: CharacterDemo['phase'] }) {
+  const tip = useTooltipTarget(useMemo(() => ({
+    name: 'ブロック', desc: '受けるダメージを、この数だけ防ぐ。次の自分のターンに無くなる。', statusLine: base !== value ? `(位相の倍率を入れる前: ${base})` : undefined,
+  }), [base, value]))
+  return (
+    <span className="kv-block" data-phase={base !== value ? phase : undefined} {...tip} role="img" aria-label={`ブロック ${value}`}>
+      <PixelNumber key={value} value={value} />
+    </span>
+  )
+}
+
+const TRACE_TIP = { name: '前のターンの記録', desc: '押すと、HPやブロックが何を受けて変わったかを、順にたどれる。' }
+
+function TraceButton({ name, onPress }: { name: string; onPress: () => void }) {
+  const tip = usePressQuietTip(TRACE_TIP)
+  return <button type="button" className="kv-actor__trace" data-kv-sound="on" {...tip} aria-label={`${name}の前のターンの記録`} onClick={onPress} />
+}
+
+function Life({ demo, side, place, onTrace }: { demo: CharacterDemo; side: Side; place: Place; onTrace: (() => void) | null }) {
+  const shown = useCountUp(demo.hpCur, 300)
+  const ratio = Math.max(0, Math.min(1, demo.hpCur / Math.max(1, demo.hpMax)))
+  const low = ratio <= 0.3
+  return (
+    <div className="kv-actor__life" data-blocked={demo.blockValue > 0 ? 'true' : undefined}>
+      <div className="kv-hp" role="meter" aria-label="HP" aria-valuemin={0} aria-valuemax={demo.hpMax} aria-valuenow={demo.hpCur}
+        data-low={low ? 'true' : undefined} data-foe={side === 'Enemy' ? 'true' : undefined} style={{ '--kv-hp-ratio': ratio } as CSSProperties} />
+      <span className="kv-actor__hp" aria-hidden="true">
+        <PixelNumber value={shown} tone={low ? 'ruby' : 'white'} />
+        {lifeFits(place, demo.hpMax, demo.blockValue > 0) && <small>/{demo.hpMax}</small>}
+      </span>
+      {onTrace && <TraceButton name={demo.charName ?? demo.name} onPress={onTrace} />}
+      {demo.blockValue > 0 && <BlockBadge value={demo.blockValue} base={demo.blockBase ?? demo.blockValue} phase={demo.phase} />}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- 頭の上の字
+
+/** 舞台の上の帯の下の端と、字の 1 行の高さ（拡大する前）。 */
+const HEAD_BAR = 60, WORD_LINE = 26
+
+/** 上に入りきらない時に、予告の上へ重ねて下げる分（顔・体力の棒までは下げない）。奥の列の人は、体力の棒の上の 1 段（予告と状態）から上へ積む。 */
+function sinkOf(place: Place, intents: readonly IntentDemo[], words: readonly LiveFloat[]): number {
+  const lines = (place.above === undefined ? Math.max(0, ...intents.map(intent => intent.attack ? toAttackIntentSummarySegments(intent.attack).length : 1)) : 1) * INTENT_LINE
+  const foot = place.above === undefined ? place.headY : place.ground - place.above - LIFE_LINE * place.tag
+  const room = (foot - (place.roof ?? HEAD_BAR)) / place.tag - 6 - lines
+  const need = (Math.max(0, ...words.map(word => word.order)) + 1) * WORD_LINE
+  return Math.round(Math.min(lines, Math.max(0, need - room)))
+}
+
+function Words({ place, intents, words }: { place: Place; intents: readonly IntentDemo[]; words: readonly LiveFloat[] }) {
+  if (words.length === 0) return null
+  return (
+    <span className="kv-actor__words" aria-hidden="true" style={{ '--kv-sink': `${sinkOf(place, intents, words)}px` } as CSSProperties}>
+      {words.map(item => <FloatMark key={item.key} item={item} hurt={false} />)}
+    </span>
+  )
+}
+
+// ---------------------------------------------------------------- 1 人
+
+/** 倒れて消えるキャラ。動きを控えめ・なしにしている時は、薄れて消えるだけにする。 */
+function Ko({ demo }: { demo: CharacterDemo }) {
+  const { effectiveMotionLevel: level } = usePresentationSettings()
+  const [gone, setGone] = useState(false)
+  if (gone) return null
+  if (level !== 'full') {
+    return demo.image ? <img className="kv-actor__fade" src={demo.image} alt="" draggable={false} data-mirrored={demo.mirrored ? 'true' : undefined} onAnimationEnd={() => setGone(true)} /> : null
+  }
+  return <Swarmed demo={demo} mode="scatter" ms={KO_MS} delay={90} light={[255, 214, 120]} onDone={() => setGone(true)} />
+}
+
+/** 残光の攻撃の後ろに続く残像の数（後ろの物から描く）。 */
+const GHOSTS = [2, 1, 0] as const
+
+function Frame({ children, place, ...data }: { children: ReactNode; place: Place } & Record<`data-${string}`, string | undefined>) {
+  return <div className="kv-actor" {...data} style={{ left: place.x, top: place.ground, '--kv-body': `${Math.round(place.bodyWidth / place.tag)}px`, '--kv-room': `${Math.round(place.room)}px` } as CSSProperties}>{children}</div>
+}
+
+/** 字の並びは毎回作り直されるので、中身で比べる（ほかの人の字が出るたびに、全員を描き直さない）。 */
+const sameWords = (a: readonly LiveFloat[], b: readonly LiveFloat[]) => a.length === b.length && a.every((item, index) => item === b[index])
+const same = (before: Props, after: Props) => sameWords(before.words, after.words)
+  && (Object.keys(after) as (keyof Props)[]).every(key => key === 'words' || Object.is(before[key], after[key]))
+
+export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, aim, act, hit, dashTo, resting, plate, tint, led, action, words, onPick, onTrace }: Props) {
+  const { catalog: cards } = useCardCatalog()
+  const { effectiveMotionLevel: level } = usePresentationSettings()
+  // 出てきた時から倒れている（途中から続けた）キャラと、演出を省略した間に倒れたキャラは、崩れる動きを見せない（後からも）。
+  const [laid, setLaid] = useState(dead)
+  if (dead ? skipped && !laid : laid) setLaid(dead)
+  const hasSheets = framesOf(demo.animations?.attack) !== undefined
+  const lies = framesOf(demo.animations?.down) !== undefined
+  const hurt = hit?.kind === 'hurt' ? hit : null
+  /** 光のドットが集まりきった登場（cue の key）。 */
+  const [gathered, setGathered] = useState<number | null>(null)
+  const arrival = level === 'full' && hit?.kind === 'arrive' && gathered !== hit.key ? hit : null
+  const dash = act?.kind === 'attack' && act.echo && dashTo !== null ? dashTo - place.x : null
+  const attackRef = useBodyMotion(act, side, hasSheets, dash)
+  const hitRef = useBodyMotion(hit, side, hasSheets)
+  const sources = useMemo(() => [demo.image, ...Object.values(demo.animations ?? {}).map(sheet => sheet?.src)].join('|'), [demo.animations, demo.image])
+  useEffect(() => { preloadImages(sources.split('|')) }, [sources])
+  // 狙っている間は、説明を出さない（狙いの線と相手が隠れる）。
+  const tip = useTooltipTarget(useMemo(() => aim ? null : slotTooltipContent({
+    ...demo,
+    openingActions: demo.openingActions?.map(id => ({ name: cards?.[id]?.displayName ?? cards?.[id]?.name ?? id, description: cards?.[id]?.description ?? '' })),
+  }), [aim, cards, demo]))
+
+  const top = place.topY - place.ground
+  // 頭上に出す物は、頭の真上へ（杖や翼で横に広い絵、体が片側へ寄った絵でも、頭からずらさない）。
+  const headTop = place.headY - place.ground
+  const headX = Math.round(place.headX - place.x)
+  const { mouth } = anchorsOf(demo)
+  const hitWidth = Math.max(64, Math.min(place.bodyWidth + 14, place.reach ?? Infinity))
+  const { above } = place
+  const plans = (demo.intents ?? []).map((intent, index) => <IntentTag key={`${intent.kind}:${index}`} intent={intent} side={side} phase={demo.phase} />)
+  const life = <Life demo={demo} side={side} place={place} onTrace={onTrace && (() => onTrace(id))} />
+  const gone = dead && !lies
+  const phaseName = demo.phase === 'calm' ? '静' : demo.phase === 'motion' ? '動' : null
+  const label = `${demo.charName ?? demo.name} HP ${demo.hpCur}/${demo.hpMax}${phaseName ? ` 位相: ${phaseName}` : ''}`
+  const marked = !dead && !arrival && (targeted || aim !== null)
+  const aura = !dead && !arrival ? demo.phase : undefined
+  const auraHalf = Math.min(104, Math.max(52, place.bodyWidth * 0.52))
+  const sprite = <Sprite demo={demo} side={side} slot={slot} dead={dead} resting={resting} act={act} hurt={hurt} />
+
+  return (
+    <Frame place={place} data-side={side} data-phase={demo.phase} data-target={targeted && !dead ? 'true' : undefined} data-aim={aim ?? undefined}
+      data-dead={dead ? 'true' : undefined} data-arriving={arrival ? 'true' : undefined} data-acting={action ? 'true' : undefined} data-resting={resting ? 'true' : undefined} data-actor-id={id}>
+      {led && !dead && !arrival && <span className="kv-actor__stand" aria-hidden="true" />}
+      {!gone && !arrival && <span className="kv-actor__shadow" style={{ width: Math.round((demo.stage?.shadowWidth ?? 90) / 4) * 4 }} aria-hidden="true" />}
+      {marked && (
+        <MagicCircle className="kv-actor__circle" tone={aim === 'hot' ? 'gold' : side === 'Enemy' ? 'ruby' : 'leaf'} flat={0.28} spin={aim === 'hot' ? 2.6 : 0.8}
+          radius={Math.max(56, Math.round(place.bodyWidth / 2) + 22)} />
+      )}
+      {aura && <Aura phase={aura} layer="back" half={auraHalf} />}
+      {dash !== null && act && level === 'full' && GHOSTS.map(order => <Ghost key={`${act.key}:${order}`} plan={dashFrames(act, dash, 0.66 - order * 0.17)} order={order}>{sprite}</Ghost>)}
+      <div ref={attackRef} className="kv-actor__body" style={CANVAS}>
+        <div ref={hitRef} className="kv-actor__shake">
+          {gone
+            ? !laid && !skipped && <Ko demo={demo} />
+            : arrival
+              ? <Swarmed key={arrival.key} demo={demo} mode="gather" delay={arrival.contactMs ?? 0} ms={Math.max(200, arrival.ms - (arrival.contactMs ?? 0) - 40)} onDone={() => setGathered(arrival.key)} />
+              : <div className="kv-actor__sprite">{sprite}</div>}
+        </div>
+      </div>
+      {aura && <Aura phase={aura} layer="front" half={auraHalf} />}
+      {!dead && (
+        <>
+          <button type="button" className="kv-actor__hit" {...tip} onClick={onPick ? () => onPick(id) : undefined} aria-label={label}
+            aria-disabled={onPick ? undefined : true} aria-pressed={targeted} tabIndex={onPick ? 0 : -1} style={{ left: -hitWidth / 2, top: top - 8, width: hitWidth, height: -top + 14 }} />
+          {aim === 'hot' && <i className="kv-spear kv-actor__spear" style={{ left: -hitWidth / 2 - 26, top: Math.round(top / 2) - 12 }} aria-hidden="true" />}
+          {(demo.sleep ?? 0) > 0 && <span className="kv-actor__sleep" style={{ left: mouth.x - SPRITE / 2 + 18, top: mouth.y - SPRITE_FOOT + 2 }} aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>}
+          {(demo.disruption ?? 0) > 0 && <span className="kv-actor__dizzy" style={{ left: headX, top: headTop - 2 }} aria-hidden="true"><i /><i /><i /></span>}
+          {above === undefined ? (
+            <>
+              <div className="kv-actor__over" style={{ left: headX, bottom: -headTop + 6, maxWidth: Math.max(112, Math.round(place.overRoom) - 6) }}>
+                {plans}
+                <Words place={place} intents={demo.intents ?? []} words={words} />
+              </div>
+              <div className="kv-actor__under">
+                {life}
+                {plate !== null && <span className="kv-actor__name" style={{ width: place.plate, color: tint }}><FitText>{plate}</FitText></span>}
+                {demo.buffs.length > 0 && <StatusRow buffs={demo.buffs} room={place.room} />}
+              </div>
+            </>
+          ) : (
+            <div className="kv-actor__under" data-above="true" style={{ left: headX, bottom: above }}>
+              <Words place={place} intents={demo.intents ?? []} words={words} />
+              {(plans.length > 0 || demo.buffs.length > 0) && (
+                <div className="kv-actor__line">
+                  {plans}
+                  {demo.buffs.length > 0 && <StatusRow buffs={demo.buffs} room={place.room} least={64} />}
+                </div>
+              )}
+              {life}
+            </div>
+          )}
+          {action && <span key={action} className="kv-actor__action kv-thin" style={{ left: headX, bottom: above === undefined ? -headTop + 12 : Math.round(above + LIFE_LINE * place.tag + 4) }}>{action}</span>}
+        </>
+      )}
+    </Frame>
+  )
+}, same)

@@ -78,7 +78,8 @@ public static class PartyNodeFlow
 
     /// <summary>
     /// 選び残しのある、人間が操作しているメンバー（スロット順）。この一覧が空になるまで次のマスへ進めない。
-    /// 選び残し = 報酬が残っている／イベントをまだ選んでいない／休憩をまだ選んでいない／層の最初のレリックをまだ選んでいない。
+    /// 選び残し = 報酬が残っている／イベントをまだ選んでいない（選んだ後のカード・レリックの選択も含む）／休憩をまだ選んでいない／
+    /// 層の最初のレリックをまだ選んでいない。
     /// 商人は数えない（買わずに出られる）。CPU が代わっているメンバーも数えない。
     /// </summary>
     public static ImmutableArray<string> UnsettledMemberIds(RunState run)
@@ -90,7 +91,7 @@ public static class PartyNodeFlow
             .Where(member => member.ControlMode == RunMemberControlMode.Human)
             .Where(member =>
                 member.Backpack.NeedsSorting || member.ActiveReward is not null
-                || member.ActiveEvent is { ChosenIndex: null }
+                || member.ActiveEvent is { ChosenIndex: null } or { HasPendingSelection: true }
                 || (member.ActiveRestPending && !member.ActiveRestCompleted)
                 || member.ActiveActStartRelicChoice is not null)
             .OrderBy(member => member.SlotIndex)

@@ -850,6 +850,9 @@ export type BattleReplayEffectDto = {
   cardInstanceId?: string | null
   /** Decision-time card face captured for ReenactCardEffects. */
   card?: BattleReplayCardDto | null
+  /** どのカード・レリック・状態異常で起きたか。自分の操作の返事（BattleEventDto）と同じ形。 */
+  source?: CombatSourceDto | null
+  causeChain?: DamageCauseFrameDto[] | null
 }
 
 export type BattleReplayIntentDto = {

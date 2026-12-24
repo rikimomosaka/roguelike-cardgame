@@ -316,6 +316,30 @@ public class PartyNodeFlowTests
     }
 
     [Fact]
+    public void Cannot_move_on_while_a_human_member_is_still_picking_cards_or_a_relic_of_an_event()
+    {
+        // 選択肢を選んだ後に、カードやレリックを選ぶ所が残っている間も、選び残し（進めてしまうと、選ぶ権利が消える）。
+        var (map, run, target) = OnTheMap();
+        var picking = new EventInstance("an_event", ImmutableArray<EventChoice>.Empty, ChosenIndex: 0);
+        run = WithMember(AllHuman(run), "player:1", m => m with
+        {
+            ActiveEvent = picking with { PendingCardSelection = new EventPendingCardSelection(EventDeckOperation.Upgrade, 1) },
+        });
+        run = WithMember(run, "player:2", m => m with
+        {
+            ActiveEvent = picking with { PendingRelicSelection = new EventPendingRelicSelection(false, ImmutableArray.Create("a", "b")) },
+        });
+
+        Assert.Equal(new[] { "player:1", "player:2" }, PartyNodeFlow.UnsettledMemberIds(run));
+        Assert.Throws<InvalidOperationException>(() => RunActions.SelectNextNode(run, map, target));
+
+        run = WithMember(run, "player:1", m => m with { ActiveEvent = picking });
+        run = WithMember(run, "player:2", m => m with { ActiveEvent = picking });
+        Assert.Empty(PartyNodeFlow.UnsettledMemberIds(run));
+        Assert.Equal(target, RunActions.SelectNextNode(run, map, target).CurrentNodeId);
+    }
+
+    [Fact]
     public void A_shop_does_not_block_moving_on_and_is_closed_for_everyone()
     {
         var (map, run, target) = OnTheMap();

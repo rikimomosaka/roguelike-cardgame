@@ -1,0 +1,343 @@
+// 手札の触り方（押す・つかんで動かす・指で 2 度触る）と、バックパックから来る札のための席。
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { HandGuest } from './Hand'
+import { Hand } from './Hand'
+import { fanLayout, playLine, poseTransform } from './layout'
+import { card } from './testBattle'
+
+vi.mock('../../hooks/useCardCatalog', () => {
+  const entry = (name: string, cardType: string, over = {}) => ({ name, rarity: 1, cardType, cost: 1, upgradedCost: null, description: '', upgradedDescription: null, effects: [], ...over })
+  const catalog = {
+    strike: entry('斬撃', 'Attack'), guard: entry('守り', 'Skill'),
+    honing: entry('研ぎ', 'Skill', { cost: 2, upgradedCost: 1, description: '守りを固める。', upgradedDescription: '守りを大きく固める。' }),
+  }
+  return { useCardCatalog: () => ({ names: { strike: '斬撃', guard: '守り', honing: '研ぎ' }, catalog }) }
+})
+vi.mock('../../hooks/useUnitCatalog', () => ({ useUnitCatalog: () => ({ names: {} }) }))
+
+const STAGE = { width: 1280, height: 720 }
+const HAND = [card('c1'), card('c2', { cardDefinitionId: 'guard' }), card('c3')]
+/** 敵のいる所（この辺りで離すと、敵に当たる）。 */
+const FOE = { clientX: 900, clientY: 300 }
+const OPEN = { clientX: 500, clientY: playLine(STAGE) - 60 }
+const LOW = { clientX: 420, clientY: playLine(STAGE) + 40 }
+
+function open({ guest = null, locked = false, cards = HAND }: { guest?: HandGuest | null; locked?: boolean; cards?: typeof HAND } = {}) {
+  const onPlay = vi.fn()
+  const onAim = vi.fn()
+  const targetAt = vi.fn((point: { x: number; y: number }, attack: boolean) =>
+    attack && Math.hypot(point.x - FOE.clientX, point.y - FOE.clientY) < 60 ? 'e1' : null)
+  const view = (now: HandGuest | null, closed = locked) => (
+    <div className="kv-stage">
+      <Hand cards={cards} guest={now} energy={3} stage={STAGE} arrivals={{}} locked={closed} onPlay={onPlay} onAim={onAim} targetAt={targetAt} />
+    </div>
+  )
+  const shown = render(view(guest))
+  return {
+    onPlay, onAim, targetAt,
+    setGuest: (now: HandGuest | null) => shown.rerender(view(now)),
+    lock: () => shown.rerender(view(null, true)),
+  }
+}
+const slot = (id: string) => document.querySelector<HTMLElement>(`[data-instance-id="${id}"]`)!
+const seat = () => document.querySelector<HTMLElement>('.kv-hand__seat')
+const poses = () => HAND.map(({ instanceId }) => slot(instanceId).querySelector<HTMLElement>('.kv-hand__pad')!.style.transform)
+
+type Pointer = 'mouse' | 'touch'
+const down = (id: string, pointerType: Pointer = 'mouse') => fireEvent.pointerDown(slot(id), { pointerId: 1, pointerType, isPrimary: true, button: 0, clientX: 400, clientY: 660 })
+const move = (to: { clientX: number; clientY: number }) => fireEvent.pointerMove(window, { pointerId: 1, ...to })
+const up = (to: { clientX: number; clientY: number }) => fireEvent.pointerUp(window, { pointerId: 1, ...to })
+/** 押して、すぐ離す。 */
+function tap(id: string, pointerType: Pointer = 'mouse') {
+  down(id, pointerType)
+  up({ clientX: 400, clientY: 660 })
+  fireEvent.click(slot(id))
+}
+/** つかんで、離す（ブラウザーは、その後に click も出す）。 */
+function drag(id: string, to: { clientX: number; clientY: number }) {
+  down(id)
+  move({ clientX: 402, clientY: 640 })
+  move(to)
+  up(to)
+  fireEvent.click(slot(id))
+}
+
+beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) })
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+describe('手札を使う', () => {
+  it('マウスは 1 度押せば使う。指は、1 度目で立てて、同じ札の 2 度目で使う', () => {
+    const { onPlay } = open()
+    tap('c2')
+    expect(onPlay).toHaveBeenCalledTimes(1)
+    expect(onPlay.mock.lastCall?.[0]).toBe('c2')
+
+    tap('c1', 'touch')
+    expect(onPlay).toHaveBeenCalledTimes(1)
+    expect(slot('c1')).toHaveAttribute('data-raised', 'true')
+    // 別の札に触ったら、立てる札が替わるだけ。
+    tap('c3', 'touch')
+    expect(slot('c3')).toHaveAttribute('data-raised', 'true')
+    expect(slot('c1')).not.toHaveAttribute('data-raised')
+    expect(onPlay).toHaveBeenCalledTimes(1)
+    tap('c3', 'touch')
+    expect(onPlay).toHaveBeenCalledTimes(2)
+    expect(onPlay.mock.lastCall?.[0]).toBe('c3')
+  })
+
+  it('アタックは、敵の上で離すとその敵へ。つかんでいる間は、狙っている敵を知らせる', () => {
+    const { onPlay, onAim } = open()
+    drag('c1', FOE)
+    expect(onPlay).toHaveBeenCalledTimes(1)
+    expect(onPlay.mock.lastCall).toMatchObject(['c1', { targetId: 'e1' }])
+    expect(onAim.mock.calls.map(([aim]) => aim as unknown)).toEqual([{ attack: true, hot: null }, { attack: true, hot: 'e1' }, null])
+  })
+
+  it('ほかの札は、手札より上で離せば使う。手札の辺りで離せば戻り、押したことにもならない', () => {
+    const { onPlay } = open()
+    drag('c2', LOW)
+    expect(onPlay).not.toHaveBeenCalled()
+    drag('c2', OPEN)
+    expect(onPlay).toHaveBeenCalledTimes(1)
+    expect(onPlay.mock.lastCall).toMatchObject(['c2', { targetId: null, from: { x: OPEN.clientX, y: OPEN.clientY } }])
+  })
+
+  it('つかんでいる途中で Esc を押すと、使わずに戻る', () => {
+    const { onPlay, onAim } = open()
+    down('c1')
+    move(FOE)
+    fireEvent.keyDown(window, { key: 'Escape' })
+    up(FOE)
+    expect(onPlay).not.toHaveBeenCalled()
+    expect(onAim).toHaveBeenLastCalledWith(null)
+    expect(slot('c1')).not.toHaveAttribute('data-dragging')
+  })
+
+  it('最後に動いた所ではなく、離した所で決まる', () => {
+    const { onPlay } = open()
+    // 敵の上を通り過ぎて、手札の辺りで離した。
+    down('c1')
+    move(FOE)
+    up(LOW)
+    expect(onPlay).not.toHaveBeenCalled()
+    // 速く払って、動いた知らせが途中で切れた。
+    down('c1')
+    move(LOW)
+    up(FOE)
+    expect(onPlay).toHaveBeenCalledTimes(1)
+    expect(onPlay.mock.lastCall).toMatchObject(['c1', { targetId: 'e1' }])
+  })
+
+  it('舞台の外で離すと、使わずに戻る。外にいる間は、誰も狙わない', () => {
+    const { onPlay, onAim, targetAt } = open()
+    const outside = { clientX: 640, clientY: -30 }
+    for (const id of ['c1', 'c2']) {
+      down(id)
+      move(OPEN)
+      targetAt.mockClear()
+      move(outside)
+      expect(targetAt).not.toHaveBeenCalled()
+      expect(onAim).toHaveBeenLastCalledWith(expect.objectContaining({ hot: null }))
+      up(outside)
+      expect(slot(id)).not.toHaveAttribute('data-dragging')
+    }
+    expect(onPlay).not.toHaveBeenCalled()
+  })
+
+  it('つかんでいる間に操作できなくなったら、離しても使わない', () => {
+    const { onPlay, lock } = open()
+    down('c1')
+    move(FOE)
+    lock()
+    up(FOE)
+    fireEvent.click(slot('c1'))
+    expect(onPlay).not.toHaveBeenCalled()
+    expect(slot('c1')).not.toHaveAttribute('data-raised')
+  })
+
+  it('離した後に click が来なくても、次のキーは飲み込まない', () => {
+    const { onPlay } = open()
+    down('c1')
+    move(OPEN)
+    up(LOW)
+    const face = slot('c2').querySelector<HTMLElement>('[role="button"]')!
+    fireEvent.keyDown(face, { key: 'Enter' })
+    expect(onPlay).toHaveBeenCalledTimes(1)
+    expect(onPlay.mock.lastCall?.[0]).toBe('c2')
+  })
+
+  it('指で長く押すと、読むために立てるだけ。立てた札を長く押しても、離した時に使わない', () => {
+    vi.useFakeTimers()
+    try {
+      const { onPlay } = open()
+      const hold = (id: string) => {
+        down(id, 'touch')
+        act(() => { vi.advanceTimersByTime(500) })
+        expect(slot(id)).toHaveAttribute('data-raised', 'true')
+        up({ clientX: 400, clientY: 660 })
+        fireEvent.click(slot(id))
+        expect(slot(id)).toHaveAttribute('data-raised', 'true')
+      }
+      hold('c1')
+      hold('c1')
+      expect(onPlay).not.toHaveBeenCalled()
+      // 普通に触れば、使える。
+      tap('c1', 'touch')
+      expect(onPlay).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('長く押して立てた札は、別の札をつかんだら寝かせる（2 枚が大きいまま残らない）', () => {
+    vi.useFakeTimers()
+    try {
+      const { onPlay } = open()
+      down('c1', 'touch')
+      act(() => { vi.advanceTimersByTime(500) })
+      up({ clientX: 400, clientY: 660 })
+      fireEvent.click(slot('c1'))
+      expect(slot('c1')).toHaveAttribute('data-raised', 'true')
+      down('c3', 'touch')
+      // 触っただけでは替わらない（読んでいる途中かもしれない）。
+      expect(slot('c1')).toHaveAttribute('data-raised', 'true')
+      move(FOE)
+      expect(slot('c3')).toHaveAttribute('data-dragging', 'true')
+      expect(slot('c1')).not.toHaveAttribute('data-raised')
+      up(LOW)
+      expect(slot('c1')).not.toHaveAttribute('data-raised')
+      expect(onPlay).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('別の指で触っても、つかんでいる札は変わらず、使われもしない', () => {
+    const { onPlay } = open()
+    down('c1', 'touch')
+    move(FOE)
+    fireEvent.pointerDown(slot('c3'), { pointerId: 2, pointerType: 'touch', isPrimary: false, button: 0, clientX: 700, clientY: 660 })
+    fireEvent.pointerUp(window, { pointerId: 2, clientX: 700, clientY: 200 })
+    expect(onPlay).not.toHaveBeenCalled()
+    expect(slot('c1')).toHaveAttribute('data-dragging', 'true')
+    up(FOE)
+    expect(onPlay).toHaveBeenCalledTimes(1)
+    expect(onPlay.mock.lastCall).toMatchObject(['c1', { targetId: 'e1' }])
+  })
+
+  it('自分の番ではない間は、つかめない', () => {
+    const { onPlay, onAim } = open({ locked: true })
+    drag('c1', FOE)
+    expect(onAim).not.toHaveBeenCalled()
+    expect(onPlay.mock.calls.every(([, { targetId }]) => (targetId as string | null | undefined) === undefined)).toBe(true)
+  })
+})
+
+describe('指で読む', () => {
+  const HONING = [card('h1', { cardDefinitionId: 'honing', currentCost: 2, originalCost: 2 }), card('c2', { cardDefinitionId: 'guard' }), card('h3', { cardDefinitionId: 'honing', isUpgraded: true, currentCost: 0, originalCost: 1 })]
+  const flip = () => document.querySelector<HTMLElement>('.kv-compare')
+  const words = (id: string) => slot(id).querySelector('.card__desc')!.textContent
+  const cost = (id: string) => slot(id).querySelector('.card__cost')!.textContent
+  const dock = () => document.querySelector<HTMLElement>('.kv-dock')
+
+  it('指で立てた札に、強化後を見るボタンが付く。押しても、使わず、寝かせず、もう一度で戻る', () => {
+    const { onPlay } = open({ cards: HONING })
+    tap('h1', 'touch')
+    expect(words('h1')).toBe('守りを固める。')
+    expect(flip()).toHaveTextContent('強化後を見る')
+    const press = () => {
+      fireEvent.pointerDown(flip()!, { pointerId: 2, pointerType: 'touch', isPrimary: true, button: 0 })
+      fireEvent.pointerUp(flip()!, { pointerId: 2, pointerType: 'touch' })
+      fireEvent.click(flip()!)
+    }
+    press()
+    expect(words('h1')).toBe('守りを大きく固める。')
+    expect(cost('h1')).toMatch('1')
+    expect(flip()).toHaveTextContent('戻す')
+    expect(slot('h1')).toHaveAttribute('data-raised', 'true')
+    press()
+    expect(words('h1')).toBe('守りを固める。')
+    expect(onPlay).not.toHaveBeenCalled()
+
+    // 見比べたまま別の札へ移ったら、次に立てた時は元の姿から。
+    press()
+    tap('c2', 'touch')
+    expect(words('h1')).toBe('守りを固める。')
+    tap('h1', 'touch')
+    expect(words('h1')).toBe('守りを固める。')
+    // もう一度触れば、使う。
+    tap('h1', 'touch')
+    expect(onPlay).toHaveBeenCalledTimes(1)
+  })
+
+  it('強化できない札には付けない。強化した札では、強化する前を見られる', () => {
+    open({ cards: HONING })
+    tap('c2', 'touch')
+    expect(slot('c2')).toHaveAttribute('data-raised', 'true')
+    expect(flip()).toBeNull()
+    tap('h3', 'touch')
+    expect(flip()).toHaveTextContent('強化前を見る')
+    fireEvent.click(flip()!)
+    expect(words('h3')).toBe('守りを固める。')
+    // 戦闘の中で減っている分は、そのまま（2 から 1 に減っていた札が、1 から 0 に減っている）。
+    expect(cost('h3')).toMatch('1')
+  })
+
+  it('マウスで重ねた札には付けない（右ボタンで見られる）', () => {
+    open({ cards: HONING })
+    fireEvent.pointerEnter(slot('h1'), { pointerType: 'mouse' })
+    expect(slot('h1')).toHaveAttribute('data-raised', 'true')
+    expect(flip()).toBeNull()
+  })
+
+  it('指でつかんでいる間は、指とその先を隠さない側に説明が出て、近づくと反対側へ移る', () => {
+    open({ cards: HONING })
+    down('h1', 'touch')
+    move({ clientX: 420, clientY: 560 })
+    expect(dock()).toHaveTextContent('守りを固める。')
+    expect(dock()).toHaveAttribute('data-side', 'right')
+    move({ clientX: 1000, clientY: 200 })
+    expect(dock()).toHaveAttribute('data-side', 'left')
+    move({ clientX: 640, clientY: 560 })
+    expect(dock()).toHaveAttribute('data-side', 'left')
+    up(LOW)
+    expect(dock()).toBeNull()
+  })
+
+  it('アタックの説明は、まず敵のいない側に出す。マウスでは出さない（立てた札が読める）', () => {
+    open()
+    down('c1', 'touch')
+    move({ clientX: 420, clientY: 560 })
+    expect(dock()).toHaveAttribute('data-side', 'left')
+    up(LOW)
+    down('c1')
+    move({ clientX: 420, clientY: 560 })
+    expect(slot('c1')).toHaveAttribute('data-dragging', 'true')
+    expect(dock()).toBeNull()
+  })
+})
+
+describe('バックパックから来る札の席', () => {
+  it('つかんで近づけると、手札が詰めて、右の端に席が 1 つ空く。離れると元に戻る', () => {
+    const { setGuest } = open()
+    expect(seat()).toBeNull()
+    expect(poses()).toEqual(fanLayout(3, STAGE).map(poseTransform))
+
+    setGuest('near')
+    const four = fanLayout(4, STAGE).map(poseTransform)
+    expect(poses()).toEqual(four.slice(0, 3))
+    expect(seat()!.style.transform).toBe(four[3])
+    expect(seat()).not.toHaveAttribute('data-on')
+
+    // 離せば加わる所まで来たら、席が光る。
+    setGuest('over')
+    expect(seat()).toHaveAttribute('data-on', 'true')
+    setGuest(null)
+    expect(seat()).toBeNull()
+    expect(poses()).toEqual(fanLayout(3, STAGE).map(poseTransform))
+  })
+})

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -115,7 +116,20 @@ builder.Services.AddCors(options =>
     });
 });
 
+// 戦闘の返事は大きい（主人公 4 人の行動の記録は 7 MB を超える）ので、受け取れる相手には gzip で送る（20 分の 1 ほどになる）。
+// Brotli は使わない: 速い設定では、この返事では gzip より大きく遅かった。
+// HTTPS では圧縮しない既定は変えない（共有の時は、手前の vite とこのサーバーの間が HTTP）。
+builder.Services.AddResponseCompression(options =>
+{
+    options.MimeTypes = ["application/json", "application/problem+json"];
+    options.Providers.Add<GzipCompressionProvider>();
+});
+builder.Services.Configure<GzipCompressionProviderOptions>(options =>
+    options.Level = System.IO.Compression.CompressionLevel.Optimal);
+
 var app = builder.Build();
+
+app.UseResponseCompression();
 
 // CPU の探索が不具合・時間切れで貪欲法へ切り替えたら、ログに残す（本番は握りつぶして戦闘を続けるので、残さないと気づけない）。
 CpuSearchLogging.Attach(app.Services.GetRequiredService<Microsoft.Extensions.Logging.ILoggerFactory>());

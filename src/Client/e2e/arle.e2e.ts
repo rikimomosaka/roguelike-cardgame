@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { createAccountAndOpenMenu } from './account'
+import { createAccountAndOpenMenu, openStartRelic } from './account'
 import { presetMotionLevel } from './motion'
 
 async function openWithReagents(page: Page) {
@@ -7,7 +7,7 @@ async function openWithReagents(page: Page) {
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
   await presetMotionLevel(page, 'off')
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await createAccountAndOpenMenu(page, 'arle-e2e')
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await button('はじめから').click()
@@ -15,8 +15,7 @@ async function openWithReagents(page: Page) {
   await button('錬成術師アルルを選択').click()
   await page.screenshot({ path: 'test-results/arle-select.png' })
   await button('このキャラクターで開始').click()
-  await page.locator('[data-start-entry="true"]').click({ force: true })
-  const relic = page.getByRole('dialog', { name: 'レリックを選ぶ' })
+  const relic = await openStartRelic(page)
   await relic.locator('button[aria-pressed]').first().click()
   await relic.getByRole('button', { name: '決定' }).click()
   await page.locator('[data-selectable="true"]').first().click({ force: true })
@@ -38,6 +37,8 @@ async function openWithReagents(page: Page) {
       await button('READY').click()
       await expect(page.locator('.battle-state-ribbon__turn')).toHaveText('TURN 2', { timeout: 20_000 })
       await expect(button('バックパック')).toContainText('2/12')
+      // ターンの解決を流している間は、カードを押しても届かない。
+      await expect(button('READY')).toBeEnabled({ timeout: 20_000 })
     }
   }
   await button('バックパック').click()

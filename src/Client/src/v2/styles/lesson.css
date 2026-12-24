@@ -1,0 +1,120 @@
+/* =============================================================
+   ドットファンタジー（v2）: チュートリアル（案内役の窓・案内の帯・注目する所の印）。
+   重ね順: 案内の帯 50 < 窓（kv-scrim）60 < 注目の印 66 < 話す窓 72 < 場面転換 80。
+   ============================================================= */
+
+/* 地図は、景色が組み替わってから出す。 */
+.kv-lesson > .kv-map { animation: kv-fade 240ms steps(4) backwards 380ms; }
+/* 下の窓の陰から見出しと凡例の端がのぞかないように、話している間は下げておく。 */
+.kv-lesson :is(.kv-map__where, .kv-map__foot, .kv-map__omen) { transition: opacity 160ms steps(4); }
+.kv-lesson:has(:is(.kv-talk:not([hidden], [data-high]), .kv-band[data-low])) :is(.kv-map__where, .kv-map__foot, .kv-map__omen) { opacity: 0; }
+
+/* ---------------------------------------------------------- 窓の外に出ている案内役 */
+
+/* 大写しは、顔の真ん中を舞台の真ん中（上半分）に合わせる。全身は、足元を合わせる（Figure.tsx）。 */
+.kv-figure { position: absolute; z-index: 20; inset: 0; overflow: hidden; overflow: clip; pointer-events: none; }
+.kv-figure__at { position: absolute; left: 50%; top: 214px; width: 0; height: 0; }
+/* 大写しの体は、話す窓の後ろで終わる（窓の下から、はみ出して見えないように）。 */
+.kv-figure:is([data-pose='close'], [data-pose='apart']) { bottom: 90px; }
+/* 去る時は、空の船の見える甲板（絵の左下）に立つ。 */
+.kv-figure[data-pose='leave'] > .kv-figure__at { left: calc(50% - 310px); top: calc(100% - 40px); }
+.kv-figure__at > img { position: absolute; max-width: none; filter: drop-shadow(5px 0 0 rgba(255, 214, 236, 0.8)) drop-shadow(-5px 0 0 rgba(255, 214, 236, 0.8)); }
+
+/* ---------------------------------------------------------- 話す窓
+   形はいつも同じ: 幅・高さ・人物の欄・文の始まり・行数。変わるのは、出す位置（下か、data-high で上か）だけ。
+   人物は腰までが枠の中で、頭の上半分は枠の上へ出る。名前・「とばす」・送りの印・ページの数は、文の場所の外に置く。
+   文の場所は、文字の大きさ 110% の 3 行が入る高さ（折り返す所は ui/usePages.ts が測る）。 */
+
+.kv-talk { position: absolute; inset: 0; z-index: 72; cursor: var(--kv-point-on, pointer), pointer; }
+.kv-talk[hidden] { display: none; }
+/* 枠と字は、共通の話の窓（pixel.css の .kv-saybox）。 */
+.kv-talk__win:focus { outline: none; }
+/* 上に出す時の下の端は 326px。指やカーソルで大きくなった手札（スマホの並びで 334px から下）に、かからない。 */
+.kv-talk[data-high] .kv-talk__win { bottom: auto; top: 120px; }
+/* 「とばす」が、右上のターンの数と「行動」に重なるので、上で話している間は引っ込める。 */
+.kv-lesson:has(.kv-talk[data-high]:not([hidden])) .kv-turnbar { opacity: 0; }
+/* 話す窓が下に出ても、カードパックの下の端が隠れないように上げる（スマホの並びは compact.css）。 */
+.kv-lesson .kv-reward__fan { --kv-pack-up: 32px; }
+
+.kv-talk__face { position: absolute; left: 14px; bottom: 0; width: 240px; height: 276px; overflow: hidden; overflow: clip; }
+.kv-talk__face > img { position: absolute; left: -92px; top: -20px; max-width: none; animation: kv-hop 260ms steps(4) both; }
+.kv-talk__face[data-shadow] > img { filter: brightness(0) drop-shadow(2px 0 0 #7f73e6) drop-shadow(-2px 0 0 #7f73e6) drop-shadow(0 -2px 0 #7f73e6); }
+@keyframes kv-hop { 0% { translate: 0 0; } 40% { translate: 0 -8px; } 100% { translate: 0 0; } }
+
+.kv-talk__name { position: absolute; left: 262px; top: -28px; font-size: var(--kv-fs-md); }
+.kv-talk[data-look='none'] .kv-talk__name { left: 24px; }
+.kv-talk :is(.kv-talk__text, .kv-talk__probe) { left: 276px; }
+/* 大写しの時は、枠の真ん中に出す。 */
+.kv-talk[data-look='none'] :is(.kv-talk__text, .kv-talk__probe) { left: 64px; text-align: center; }
+.kv-talk__win[data-shout] { animation: kv-say 200ms steps(5) both, kv-quake 360ms steps(8) 80ms; }
+html[data-shake='off'] .kv-talk__win[data-shout] { animation: kv-say 200ms steps(5) both; }
+.kv-talk:has(.kv-talk__win[data-shout]) { --kv-say: calc(32px * var(--ui-scale-factor, 1)); --kv-row: 1.5; }
+.kv-talk__win[data-shout] .kv-talk__text { height: calc(2 * var(--kv-row) * var(--kv-say)); color: var(--kv-gold-hi); }
+@keyframes kv-quake { 0%, 100% { translate: -50% 0; } 15%, 55% { translate: calc(-50% - 8px) 2px; } 35%, 75% { translate: calc(-50% + 8px) -2px; } }
+/* 枠の上の縁に付ける（文の場所にはかからない）。 */
+.kv-talk__skip { position: absolute; right: 20px; top: -32px; }
+
+/* 答えは、話す窓の右上に出る小さな窓から選ぶ。 */
+.kv-talk__choices { position: absolute; right: 10px; bottom: calc(100% + 14px); display: grid; gap: 2px; width: 220px; padding: 6px; animation: kv-open 180ms steps(5) both; }
+
+
+/* 初めての人に声をかける時は、後ろを少し暗くする。 */
+.kv-offer { position: absolute; inset: 0; z-index: 72; background: repeating-conic-gradient(rgba(7, 10, 28, 0.62) 0 25%, rgba(7, 10, 28, 0.34) 0 50%) 0 0 / 4px 4px; animation: kv-fade 240ms steps(4) both; }
+
+/* ---------------------------------------------------------- 案内の帯
+   話す窓と同じ形の、半分の大きさ（操作する所を隠さないように）。押す所が上にある時は、下に出す（bandPlace.ts）。
+   押すのは下の画面なので、ボタンのほかは素通しする。 */
+
+.kv-band {
+  position: absolute;
+  z-index: 50;
+  left: 0;
+  right: 0;
+  top: 104px;
+  margin-inline: auto;
+  width: 900px;
+  height: 109px;
+  padding: 0;
+  pointer-events: none;
+  animation: kv-drop 200ms steps(5) both;
+}
+.kv-band[data-low] { top: auto; bottom: 10px; animation-name: kv-fade; }
+/* サモンカードの窓の上に出すのは、その窓の案内だけ。 */
+.kv-band[data-over] { z-index: 68; }
+.kv-lesson:has(.kv-summon) .kv-band:not([data-over]) { visibility: hidden; }
+.kv-band__face { position: absolute; left: 10px; bottom: 0; width: 120px; height: 138px; overflow: hidden; overflow: clip; }
+.kv-band__face > img { position: absolute; left: -46px; top: -10px; max-width: none; animation: kv-hop 260ms steps(4) both; }
+.kv-band__name { position: absolute; left: 134px; top: -28px; font-size: var(--kv-fs-md); }
+.kv-band__text { position: absolute; left: 146px; right: 24px; top: 20px; margin: 0; font-size: calc(20px * var(--ui-scale-factor, 1)); line-height: 1.45; white-space: pre-line; animation: kv-fade 120ms steps(3) both; }
+.kv-band[data-shout] .kv-band__text { font-size: calc(26px * var(--ui-scale-factor, 1)); color: var(--kv-gold-hi); animation: kv-quake-in 360ms steps(8) both; }
+.kv-band__tools { position: absolute; right: 16px; top: -32px; display: flex; gap: 8px; pointer-events: auto; }
+html[data-shake='off'] .kv-band[data-shout] .kv-band__text { animation: kv-fade 120ms steps(3) both; }
+@keyframes kv-quake-in { 0%, 100% { translate: 0 0; } 15%, 55% { translate: -8px 2px; } 35%, 75% { translate: 8px -2px; } }
+
+/* ---------------------------------------------------------- 注目する所 */
+
+.kv-spot { position: absolute; inset: 0; z-index: 66; pointer-events: none; }
+.kv-spot > * { position: absolute; }
+.kv-spot:not([data-on]) > *,
+.kv-spot[data-mode='wait'] > .kv-spot__veil,
+.kv-spot[data-mode='talk'] > .kv-spot__point { display: none; }
+.kv-spot__veil {
+  inset: 0;
+  background: repeating-conic-gradient(rgba(7, 10, 28, 0.58) 0 25%, rgba(7, 10, 28, 0.3) 0 50%) 0 0 / 4px 4px;
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    var(--kv-left) var(--kv-top), var(--kv-right) var(--kv-top), var(--kv-right) var(--kv-bottom), var(--kv-left) var(--kv-bottom), var(--kv-left) var(--kv-top));
+  animation: kv-fade 160ms steps(3) both;
+}
+.kv-spot__frame {
+  left: var(--kv-left);
+  top: var(--kv-top);
+  width: calc(var(--kv-right) - var(--kv-left));
+  height: calc(var(--kv-bottom) - var(--kv-top));
+  border: 20px solid transparent;
+  border-image: var(--kv-reticle) 10 / 20px stretch;
+  image-rendering: pixelated;
+  animation: kv-lock-on 260ms steps(5) both, kv-blink 620ms steps(2, jump-none) 260ms infinite alternate;
+}
+@keyframes kv-lock-on { from { opacity: 0; scale: 1.24; } to { opacity: 1; scale: 1; } }
+.kv-spot__point { left: calc((var(--kv-left) + var(--kv-right)) / 2 - 12px); top: calc(var(--kv-top) - 28px); width: 24px; height: 24px; }
+.kv-spot__point > .kv-spear { left: 0; top: 0; rotate: 90deg; animation-name: kv-nod; animation-duration: 350ms; }

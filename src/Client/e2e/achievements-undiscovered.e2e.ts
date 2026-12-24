@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { createAccountAndOpenMenu } from './account'
 
 test('archive obscures undiscovered art and keeps real keyword lines inside their text frame', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await createAccountAndOpenMenu(page, 'archive')
   await page.getByRole('button', { name: '図鑑' }).click()
 

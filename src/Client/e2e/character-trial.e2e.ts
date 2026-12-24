@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { createAccountAndOpenMenu } from './account'
+import { createAccountAndOpenMenu, openStartRelic } from './account'
 import { presetMotionLevel } from './motion'
 
 for (const [id, group, name, tactical, ultimate] of [
@@ -9,15 +9,14 @@ for (const [id, group, name, tactical, ultimate] of [
 ]) {
   test(`${name}で戦闘を開始し、本人の戦技と奥義を確認できる`, async ({ page }) => {
     await presetMotionLevel(page, 'off')
-    await page.goto('/')
+    await page.goto('/?ui=v1')
     await createAccountAndOpenMenu(page, id)
     const button = (name: string) => page.getByRole('button', { name, exact: true })
     await button('はじめから').click()
     await page.getByRole('tab', { name: new RegExp('^' + group) }).click()
     await button(`${name}を選択`).click()
     await button('このキャラクターで開始').click()
-    await page.locator('[data-start-entry="true"]').click({ force: true })
-    const relic = page.getByRole('dialog', { name: 'レリックを選ぶ' })
+    const relic = await openStartRelic(page)
     await relic.locator('button[aria-pressed]').first().click()
     await relic.getByRole('button', { name: '決定' }).click()
     await page.locator('[data-selectable="true"]').first().click({ force: true })

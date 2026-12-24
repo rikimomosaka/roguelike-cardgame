@@ -12,7 +12,7 @@ type FixtureOptions = {
 }
 
 async function mountFixture(page: Page, options: FixtureOptions = {}) {
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await page.evaluate(async fixtureOptions => {
     const load = (path: string) => import(path)
     const fixture = await load('/e2e/combo-controls.fixture.tsx')

@@ -232,3 +232,5 @@ roguelike-cardgame/
 - C# は record を積極利用（不変データ）
 - 日本語コメントOK
 - Core 内では ASP.NET Core やネットワーク関連の using 禁止
+
+- **新しい画面（UI v2「ドットファンタジー」、2026-12-24 から既定）**: [docs/current-ui-v2-spec.md](docs/current-ui-v2-spec.md)。何も付けずに開くと新しい画面。旧 UI は、URL に `?ui=v1` を付けた時だけ（`?dev=` の開発用の画面は旧 UI のまま）。画面を変える時は `src/Client/src/v2/` を直す。2 つの画面のプログラムと CSS は別の束に分ける（`src/Client/skinBundles.ts`）。旧 UI の E2E は `/?ui=v1` で開く。

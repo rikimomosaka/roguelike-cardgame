@@ -739,7 +739,7 @@ internal static class BattleStateDtoMapper
             Map(piles.ExhaustPile, inHand: false, inExhaust: true));
     }
 
-    private static CombatSourceDto ToCombatSourceDto(CombatSource source) =>
+    internal static CombatSourceDto ToCombatSourceDto(CombatSource source) =>
         new(
             Kind: source.Kind.ToString(),
             OwnerSlot: source.OwnerSlot,
@@ -751,7 +751,7 @@ internal static class BattleStateDtoMapper
             EffectIndex: source.EffectIndex,
             Scope: source.Scope);
 
-    private static DamageCauseFrameDto ToDamageCauseFrameDto(DamageCauseFrame frame) =>
+    internal static DamageCauseFrameDto ToDamageCauseFrameDto(DamageCauseFrame frame) =>
         new(
             Depth: frame.Depth,
             DamageType: frame.DamageType.ToString(),

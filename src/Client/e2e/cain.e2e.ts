@@ -31,7 +31,7 @@ test('Cain starts a battle with the zero-combo cost reduction, and it ends after
   const pageErrors: string[] = []
   page.on('pageerror', error => pageErrors.push(error.message))
   await presetMotionLevel(page, 'reduced')
-  await page.goto('/')
+  await page.goto('/?ui=v1')
 
   await createAccountAndOpenMenu(page, 'cain-e2e')
   await page.getByRole('button', { name: 'はじめから' }).click()
@@ -125,7 +125,7 @@ test('Cain fights the first battle to the end with skills, sacrifice and severan
   const pageErrors: string[] = []
   page.on('pageerror', error => pageErrors.push(error.message))
   await presetMotionLevel(page, 'off')
-  await page.goto('/')
+  await page.goto('/?ui=v1')
 
   await createAccountAndOpenMenu(page, 'cain-full-e2e')
   await page.getByRole('button', { name: 'はじめから' }).click()

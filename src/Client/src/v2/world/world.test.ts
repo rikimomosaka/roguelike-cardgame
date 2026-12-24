@@ -1,0 +1,265 @@
+// 世界の場所と、絵から見つける灯り。
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { cleanup, renderHook } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { blur, findLamps, formOf, gainOf, glowOf, lumaOf, nightOf, type Pixels } from './lights'
+import { PLACE_NAMES, actPlace, bossPlace, choicesSide, eventPlace, fieldPlace, lampsOf, placeOf, relicPlace, type PlaceId } from './places'
+import { LIGHTS, usePlace, world } from './world'
+
+/** 暗い夜の絵に、色の付いた丸い灯りを置く。 */
+function night(lamps: ReadonlyArray<{ x: number; y: number; r: number; color: readonly [number, number, number] }>, width = 160, height = 90): Pixels {
+  const data = new Uint8ClampedArray(width * height * 4)
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const lamp = lamps.find(it => Math.hypot(x - it.x, y - it.y) <= it.r)
+      data.set([...(lamp?.color ?? [14, 18, 34]), 255], (y * width + x) * 4)
+    }
+  }
+  return { width, height, data }
+}
+const lampsIn = (pixels: Pixels) => findLamps(pixels, glowOf(pixels, lumaOf(pixels)))
+
+describe('灯りを見つける', () => {
+  it('火の色の灯りは揺れ、水晶の灯りは揺れない', () => {
+    const found = lampsIn(night([{ x: 40, y: 50, r: 5, color: [255, 170, 60] }, { x: 120, y: 30, r: 5, color: [120, 230, 255] }]))
+    expect(found).toHaveLength(2)
+    const [warm, cold] = [...found].sort((a, b) => a.x - b.x)
+    expect(Math.hypot(warm.x - 40, warm.y - 50)).toBeLessThan(2)
+    expect(Math.hypot(cold.x - 120, cold.y - 30)).toBeLessThan(2)
+    expect([warm.fire, cold.fire]).toEqual([true, false])
+    expect(warm.color[0]).toBeGreaterThan(warm.color[2])
+  })
+
+  it('灯りの無い絵からは、何も見つけない。多すぎる時は明るい物だけ', () => {
+    expect(lampsIn(night([]))).toEqual([])
+    const many = Array.from({ length: 24 }, (_, i) => ({ x: 40 + (i % 8) * 80, y: 40 + Math.floor(i / 8) * 80, r: 5, color: [255, 220, 140] as const }))
+    expect(lampsIn(night(many, 640, 280))).toHaveLength(9)
+  })
+
+  it('暗い絵ほど明るく持ち上げるが、限りがある', () => {
+    expect(gainOf(new Float32Array(16).fill(0.6))).toBe(1)
+    expect(gainOf(new Float32Array(16).fill(0.1))).toBeCloseTo(1.9)
+    expect(gainOf(new Float32Array(16))).toBe(2.6)
+  })
+
+  it('ぼかしても、一様な絵は変わらず、全体の明るさも保つ', () => {
+    expect([...blur(new Float32Array(12 * 9).fill(0.5), 12, 9, 3)].every(value => Math.abs(value - 0.5) < 1e-5)).toBe(true)
+    const one = new Float32Array(21 * 21)
+    one[10 * 21 + 10] = 1
+    const soft = blur(one, 21, 21, 2)
+    expect(soft[10 * 21 + 10]).toBeCloseTo(1 / 25)
+    expect(soft.reduce((sum, value) => sum + value, 0)).toBeCloseTo(1)
+  })
+
+  it('灯りとにじみは、夜の絵ではそのままの強さ、昼の絵ほど弱い', () => {
+    const flat = (value: number) => new Float32Array(100).fill(value)
+    expect([0, 0.1, 0.22].map(value => nightOf(flat(value)))).toEqual([1, 1, 1])
+    expect(nightOf(flat(0.5))).toBeCloseTo(0.25)
+    expect(nightOf(flat(0.65))).toBeLessThan(0.2)
+  })
+
+  it('消える点から遠いほど、手前とみなす', () => {
+    const pixels = night([])
+    const form = formOf(pixels, lumaOf(pixels), new Float32Array(160 * 90), [0.5, 0.5])
+    const near = (x: number, y: number) => form[(y * 160 + x) * 4 + 2]
+    expect(near(0, 0)).toBeGreaterThan(near(40, 40))
+    expect(near(40, 40)).toBeGreaterThanOrEqual(near(80, 45))
+  })
+})
+
+describe('場所', () => {
+  const pictures = (folder: string) => readdirSync(join('public/assets', folder)).filter(name => name.endsWith('.png')).map(name => name.slice(0, -4))
+  const eventArt = pictures('backgrounds/events')
+  const EVENTS = '../Core/Data/Events'
+  /** ゲームに出るイベントの、景色。 */
+  const events = readdirSync(EVENTS).filter(name => name.endsWith('.json'))
+    .map(name => JSON.parse(readFileSync(join(EVENTS, name), 'utf8')) as { id: string; backgroundId?: string }).map(({ id, backgroundId }) => eventPlace(id, backgroundId))
+
+  it('どの場所にも、どのイベントにも、絵のファイルがある', () => {
+    expect(events.length).toBeGreaterThan(25)
+    for (const id of [...PLACE_NAMES, ...events]) expect(existsSync(join('public', placeOf(id).art)), id).toBe(true)
+  })
+
+  it('1 枚の絵は、1 つの場面だけで使う（イベントの絵を、ほかの画面や別のイベントへ使い回さない）', () => {
+    const arts = [...PLACE_NAMES, ...events].map(id => placeOf(id).art)
+    expect(arts.filter((art, index) => arts.indexOf(art) !== index)).toEqual([])
+    expect(PLACE_NAMES.filter(id => placeOf(id).art.includes('/events/'))).toEqual([])
+  })
+
+  it('この画面だけの絵は、どれもどこかで使っている', () => {
+    const used = new Set([...PLACE_NAMES, ...events].map(id => placeOf(id).art))
+    for (const folder of ['places', 'fields', 'events']) {
+      expect(pictures(`v2/${folder}`).filter(name => !used.has(`/assets/v2/${folder}/${name}.png`)), folder).toEqual([])
+    }
+  })
+
+  it('層の番号が範囲の外でも、1〜3 層の場所になる', () => {
+    expect([0, 1, 3, 9].map(actPlace)).toEqual(['act1', 'act1', 'act3', 'act3'])
+    expect([0, 2, 4].map(fieldPlace)).toEqual(['field1', 'field2', 'field3'])
+    expect([0, 2, 4].map(bossPlace)).toEqual(['boss1', 'boss2', 'boss3'])
+    expect([1, 2, 3].map(relicPlace)).toEqual(['relic1', 'relic2', 'relic3'])
+  })
+
+  it('イベントの絵には、その絵に決めてある光が付く。切り取りは、どれも真ん中', () => {
+    const lake = placeOf(eventPlace('underground_lake'))
+    expect(lake.water).toBeDefined()
+    expect(lake.focus).toEqual([0.5, 0.5])
+    expect(placeOf(eventPlace('sealed_vault'))).toMatchObject({ air: 'dust', focus: [0.5, 0.5] })
+  })
+
+  it('決めてある背景を使い、この画面だけの絵があるイベントは、その絵を使う', () => {
+    expect(eventPlace('some_event', 'old_library')).toBe('event:old_library')
+    expect(eventPlace('some_event', null)).toBe('event:some_event')
+    const chalice = placeOf(eventPlace('thorn_chalice', 'forest_shrine'))
+    expect(chalice.art).toContain('thorn_chalice')
+    expect(chalice.shaft).toEqual(placeOf(eventPlace('forest_shrine')).shaft)
+    // 元のデータでは、よその絵を借りているイベントも。
+    expect(eventPlace('cursed_mirror', 'catacombs')).toBe('event:cursed_mirror')
+    expect(eventPlace('catacombs', 'catacombs')).toBe('event:catacombs')
+  })
+
+  it('暗い灯りは書き足した物を先に並べ、火の無い所では、暖かい色の灯りも火のようには揺らさない', () => {
+    const found = [{ x: 9, y: 9, r: 50, color: [1, 0.8, 0.3], power: 1, fire: true }] as const
+    const [hearth, ...rest] = lampsOf(placeOf(eventPlace('forgotten_forge')), found)
+    expect(hearth).toMatchObject({ fire: true, power: 1 })
+    expect(rest.at(-1)).toEqual(found[0])
+    for (const id of ['title', eventPlace('blessing_fountain'), eventPlace('forest_shrine')] as const) {
+      expect(lampsOf(placeOf(id), found), id).toEqual([{ ...found[0], fire: false }])
+    }
+    expect(lampsOf(placeOf(eventPlace('sealed_vault')), []).length).toBeGreaterThan(0)
+  })
+
+  it('書き足した灯りは、どれも絵の中にある', () => {
+    for (const id of [...PLACE_NAMES, ...eventArt.map(name => eventPlace(name))]) {
+      const { art, lamps = [] } = placeOf(id)
+      const [width, height] = /\/(battle|map|fields)\//.test(art) ? [640, 360] : [480, 320]
+      for (const lamp of lamps) expect(lamp.x > 0 && lamp.x < width && lamp.y > 0 && lamp.y < height, id).toBe(true)
+    }
+  })
+
+  it('行動の窓は、絵の主役と反対の側に置く（背景を借りるイベントは、その背景で決める）', () => {
+    expect(choicesSide('caged_prisoner')).toBe('left')
+    expect(choicesSide('blessing_fountain')).toBe('right')
+    expect(choicesSide('some_event', 'travelers_camp')).toBe('right')
+    expect(choicesSide('whispering_chest', 'catacombs')).toBe('left')
+  })
+})
+
+describe('世界への合図', () => {
+  afterEach(() => world.go('title'))
+
+  it('場所か暗さが変わった時だけ知らせる', () => {
+    const seen = vi.fn()
+    const stop = world.watch(seen)
+    world.go('camp')
+    world.go('camp')
+    world.go('camp', 0.4)
+    expect(seen).toHaveBeenCalledTimes(2)
+    expect(world.get()).toEqual({ place: 'camp', dim: 0.4 })
+    stop()
+    world.go('settings')
+    expect(seen).toHaveBeenCalledTimes(2)
+  })
+
+  it('組み替わる元の場所は、1 度だけ使う', () => {
+    world.from({ x: 10, y: 20 })
+    expect(world.takeOrigin()).toEqual({ x: 10, y: 20 })
+    expect(world.takeOrigin()).toBeUndefined()
+  })
+
+  it('光・揺れ・灯の行き先は、その時に聞いている物だけへ届く', () => {
+    const seen = vi.fn()
+    const stop = world.listen(seen)
+    world.flash({ x: 1, y: 2 }, LIGHTS.gold, { power: 0.5 })
+    world.shake(3)
+    world.lead({ x: 5, y: 6 })
+    world.lead(null)
+    stop()
+    world.shake(3)
+    expect(seen.mock.calls.map(([beat]) => beat)).toEqual([
+      { kind: 'flash', x: 1, y: 2, color: LIGHTS.gold, power: 0.5, life: 480, r: 150, paint: 0 }, { kind: 'shake', power: 3, life: 320 },
+      { kind: 'lead', to: { x: 5, y: 6 } }, { kind: 'lead', to: null },
+    ])
+  })
+
+  it('閃光・揺れを止めた設定では、どの演出が頼んでも届かない', () => {
+    const seen = vi.fn()
+    const stop = world.listen(seen)
+    const askAll = (may: { flash: boolean; shake: boolean }) => {
+      world.allow(may)
+      seen.mockClear()
+      world.flash({ x: 1, y: 2 }, LIGHTS.gold)
+      world.shake(3)
+      return seen.mock.calls.map(([beat]) => beat.kind)
+    }
+    expect(askAll({ flash: false, shake: true })).toEqual(['shake'])
+    expect(askAll({ flash: true, shake: false })).toEqual(['flash'])
+    expect(askAll({ flash: false, shake: false })).toEqual([])
+    expect(askAll({ flash: true, shake: true })).toEqual(['flash', 'shake'])
+    stop()
+  })
+
+  it('止めた瞬間と、演出を省略した時は、残っている光と揺れも消す', () => {
+    const seen = vi.fn()
+    const stop = world.listen(seen)
+    world.allow({ flash: false, shake: true })
+    // 光を止めている間は、光を引き立てるための暗さも届かない（暗くなって戻るだけの、ちらつきになる）。
+    world.hush(0.5, 100)
+    world.allow({ flash: false, shake: true })
+    world.allow({ flash: true, shake: true })
+    expect(seen.mock.calls).toEqual([[{ kind: 'calm' }]])
+    world.calm()
+    expect(seen).toHaveBeenCalledTimes(2)
+    // 暗くした景色は、長さ 0 で、その場で戻せる（すぐ後の光を、鈍らせない）。
+    world.hush(0.6, 140)
+    world.hush(0, 0)
+    expect(seen.mock.calls.slice(2)).toEqual([[{ kind: 'hush', level: 0.6, ms: 140 }], [{ kind: 'hush', level: 0, ms: 0 }]])
+    stop()
+  })
+})
+
+describe('画面が頼む場所', () => {
+  afterEach(() => { cleanup(); world.go('title') })
+  const open = (place: PlaceId | null, dim = 0) => renderHook((now: { place: PlaceId | null; dim: number }) => usePlace(now.place, now.dim), { initialProps: { place, dim } })
+
+  it('上に重ねた画面を閉じると、下の画面の場所と暗さに戻る。何度開け閉めしても同じ', () => {
+    open('camp', 0.2)
+    for (let i = 0; i < 3; i++) {
+      const settings = open('settings')
+      expect(world.get()).toEqual({ place: 'settings', dim: 0 })
+      settings.unmount()
+      expect(world.get()).toEqual({ place: 'camp', dim: 0.2 })
+    }
+  })
+
+  it('重ねている間に下の画面の場所が変わっても、見えている景色は変わらず、閉じた時に新しい場所へ戻る', () => {
+    const run = open('camp', 0.2)
+    const settings = open('settings')
+    run.rerender({ place: 'act2', dim: 0.4 })
+    expect(world.get()).toEqual({ place: 'settings', dim: 0 })
+    settings.unmount()
+    expect(world.get()).toEqual({ place: 'act2', dim: 0.4 })
+  })
+
+  it('場所を決めていない画面は、下の画面の場所を見せたままにする', () => {
+    open('camp')
+    const codex = open(null)
+    expect(world.get().place).toBe('camp')
+    codex.rerender({ place: 'codex', dim: 0 })
+    expect(world.get().place).toBe('codex')
+    codex.rerender({ place: null, dim: 0 })
+    expect(world.get().place).toBe('camp')
+  })
+
+  it('下の画面が先に無くなっても、上の画面の場所のまま。誰も頼んでいない間は、最後の場所のまま', () => {
+    const run = open('camp')
+    const settings = open('settings')
+    run.unmount()
+    expect(world.get().place).toBe('settings')
+    settings.unmount()
+    expect(world.get().place).toBe('settings')
+    open('select')
+    expect(world.get().place).toBe('select')
+  })
+})

@@ -4,6 +4,7 @@
 
 > 2026-12-02 実装（手順 3: チュートリアルの戦闘、手順 4: 入口と済みの記録）。台本と言い回しは [proposed-tutorial-script.md](proposed-tutorial-script.md)（ユーザーの最終確認待ち）。
 > 台本のデータは `src/Client/src/dialogue/scripts/tutorialBattle.ts`。会話ウインドウは [current-dialogue-spec.md](current-dialogue-spec.md)。
+> 新しい画面（UI v2）のチュートリアルは `src/Client/src/v2/lesson/`（戦闘の台本・サーバーの API は同じ。戦闘の前後は `lessonScript.ts`、窓と帯の形は [current-ui-v2-spec.md](current-ui-v2-spec.md) §6.4）。
 
 ## 1. 戦闘の用意（サーバー・Core）
 

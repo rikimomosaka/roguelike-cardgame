@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using RoguelikeCardGame.Core.Battle.Events;
 using RoguelikeCardGame.Server.Dtos;
 
 namespace RoguelikeCardGame.Server.Services;
@@ -445,7 +446,9 @@ public sealed record BattleActionEffectSnapshot(
     bool? HitLanded = null,
     string? CardDefinitionId = null,
     string? CardInstanceId = null,
-    BattleCardDecisionSnapshot? Card = null);
+    BattleCardDecisionSnapshot? Card = null,
+    CombatSource? Source = null,
+    DamageCauseChain? CauseChain = null);
 
 /// <summary>Intent created by an action. Final combat values remain live-bound in Core.</summary>
 public sealed record BattleActionIntentSnapshot(

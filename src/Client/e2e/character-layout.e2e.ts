@@ -44,7 +44,7 @@ async function checkCharacterRows(page: Page) {
 }
 
 test('図鑑とキャラ選択はエナジーと初期デッキの下端がそろい、3人目が見える', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await createAccountAndOpenMenu(page, 'layout')
   await page.getByRole('button', { name: '図鑑' }).click()
   await checkCharacterRows(page)

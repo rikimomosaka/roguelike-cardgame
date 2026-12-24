@@ -75,7 +75,7 @@ async function createRunAndEnterFirstBattle(
   page: Page,
   character: CharacterPick = DEFAULT_CHARACTER,
 ): Promise<BattleActionResponse> {
-  await page.goto('/')
+  await page.goto('/?ui=v1')
 
   await createAccountAndOpenMenu(page, 'combat-e2e')
   await page.getByRole('button', { name: 'はじめから' }).click()
@@ -819,7 +819,7 @@ test('reduced motion keeps the shortened eight-frame hero hurt reaction visible'
 })
 
 test('generated combat status PNGs are crisp pixel art in a real browser', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   const decoded = await page.evaluate(async () => {
     const sources = [
       '/assets/icons/status/barrier.png',

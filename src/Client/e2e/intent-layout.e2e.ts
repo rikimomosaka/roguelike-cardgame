@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('each attack scope and following action occupy a separate visual row', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await page.evaluate(async () => {
     const fixture = await import('/e2e/intent-layout.fixture.tsx')
     await fixture.mountIntentLayoutFixture()

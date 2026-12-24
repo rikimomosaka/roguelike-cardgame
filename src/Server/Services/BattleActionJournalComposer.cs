@@ -723,7 +723,9 @@ internal static class BattleActionJournalComposer
                 or BattleEventKind.ContingencyResolved)
                 && catalog is not null
                 ? SnapshotReenactedCard(entry, catalog)
-                : null))
+                : null,
+            Source: entry.Source,
+            CauseChain: entry.CauseChain))
         .ToImmutableArray();
 
     internal static BattleCardDecisionSnapshot? SnapshotReenactedCard(

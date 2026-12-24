@@ -81,6 +81,12 @@ public static class BattleReplayDtoMapper
                 Card: ToCardDto(effect.Card),
                 ClassTraitNotice: effect.Kind == "CharacterTraitTriggered"
                     ? CharacterAbilityTextFormatter.ClassTraitNotice(effect.Description, effect.Amount)
+                    : null,
+                Source: effect.Source is { } source
+                    ? BattleStateDtoMapper.ToCombatSourceDto(source)
+                    : null,
+                CauseChain: effect.CauseChain is { Length: > 0 } chain
+                    ? chain.Frames.Select(BattleStateDtoMapper.ToDamageCauseFrameDto).ToList()
                     : null))
             .ToList();
         var intents = record.Intents

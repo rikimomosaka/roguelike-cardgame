@@ -11,15 +11,19 @@ import { cardNamesOf } from '../api/summonCards'
 export type CardNameMap = Record<string, string>
 export type PotionNameMap = Record<string, string>
 
+/** 最後に読めた一覧。新しく置かれた札が、最初の 1 コマだけ「名前の無い札」に見えないように、初めから使う。 */
+let loadedCards: CardCatalog | null = null
+
 // Resolves card IDs to their display-friendly name (Japanese),
 // falling back to the raw ID until the catalog is loaded.
 export function useCardCatalog(): { names: CardNameMap; catalog: CardCatalog | null } {
-  const [catalog, setCatalog] = useState<CardCatalog | null>(null)
+  const [catalog, setCatalog] = useState<CardCatalog | null>(loadedCards)
 
   useEffect(() => {
     let cancelled = false
     getCardCatalog()
       .then((c) => {
+        loadedCards = c
         if (!cancelled) setCatalog(c)
       })
       .catch(() => {
@@ -27,6 +31,7 @@ export function useCardCatalog(): { names: CardNameMap; catalog: CardCatalog | n
       })
     // カタログを取り直したら描き直す。
     const unsubscribe = subscribeCardCatalog((next) => {
+      loadedCards = next
       if (!cancelled) setCatalog(next)
     })
     return () => {

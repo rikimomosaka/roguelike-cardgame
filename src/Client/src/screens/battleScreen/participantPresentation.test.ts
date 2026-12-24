@@ -202,6 +202,10 @@ describe('participantPresentation', () => {
         currentHp: 23,
       },
     ])
+    const source = {
+      kind: 'CardEffect', ownerSlot: 0, ownerInstanceId: 'wisp-1', actorInstanceId: 'wisp-1', definitionId: 'spark',
+      instanceId: 'spark-1', moveId: null, effectIndex: 0, scope: 'Single',
+    }
     const response = replayEntryToActionResponse(replayEntry({
       actorInstanceId: 'wisp-1',
       effects: [
@@ -228,6 +232,8 @@ describe('participantPresentation', () => {
           blockedAmount: 2,
           hitIndex: 0,
           hitLanded: true,
+          source,
+          causeChain: [{ depth: 0, damageType: 'Attack', source, hitIndex: 0, cause: 'attack' }],
         },
       ],
     }), before, after)
@@ -242,7 +248,11 @@ describe('participantPresentation', () => {
       blockedAmount: 2,
       hitIndex: 0,
       hitLanded: true,
+      source,
+      causeChain: [expect.objectContaining({ cause: 'attack', source })],
     }))
+    // 元の書かれていない物は、空のまま（推測しない）。
+    expect(response.steps[0].event).toMatchObject({ source: null, causeChain: [] })
   })
 
   it('keeps a reenacted card snapshot on its presentation-only event', () => {

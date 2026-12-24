@@ -213,7 +213,7 @@ async function collectRewards(page: Page) {
 
 test('the tutorial can be played from the first line to the end, including the potion step', async ({ page }) => {
   test.setTimeout(150_000)
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await page.getByLabel('アカウント ID').fill(`tutorial-e2e-${Date.now()}`)
   await page.getByLabel('パスワード').fill('e2e-password')
   await page.getByRole('button', { name: 'アカウント作成' }).click()

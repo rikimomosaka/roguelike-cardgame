@@ -1,0 +1,102 @@
+// src/Client/src/v2/lesson/TalkWindow.tsx
+// 案内役が話す窓。形（幅・高さ・人物の入り方・文の始まり・行数）はいつも同じで、変わるのは出す位置（下か上か）だけ。
+// 入りきらない文は、ページに分けて出す。1 回押すごとに 1 つだけ進む: 残りの字を出す → 次のページ → （最後のページの後でだけ）次の行。
+// 押すのは画面のどこでもよい（Enter・スペースも）。話している間は、後ろの画面を触れないように、舞台全体を覆う。
+import { useCallback, useEffect, useRef, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { useKvSound } from '../ui/kvHooks'
+import { holdTaps } from '../ui/tapGuard'
+import { Typed } from '../ui/Typed'
+import { NEXT_KEYS, SAY_ROWS, useReading } from '../ui/useReading'
+import { useWindowFocus } from '../ui/windowHost'
+import { standingOf } from './faces'
+import type { Face } from './tutor'
+
+export type PageProps = {
+  /** 行ごとに替わる番号（同じ文が続いても、出し直す）。 */
+  id: number
+  face: Face
+  text: string
+  name: string
+  /** 名乗る前の、真っ黒の影。 */
+  shadow?: boolean
+  shout?: boolean
+  /** 窓を上に出す（下の方にある物を説明する時）。 */
+  high?: boolean
+  /** 後ろに大写しで出ている間は、窓に人物を出さない。 */
+  standing?: boolean
+  /** 話を止めておく（やめるかを聞いている間）。 */
+  paused?: boolean
+  /** 答え（ボタンの並び）。最後のページが全部出てから、右上の小さな窓に出す。答えは、話す窓を押しても選ばれない。 */
+  choices?: ReactNode
+  onNext?: () => void
+  onSkip?: () => void
+}
+
+/** 叫ぶ時の、1 ページの行数（字が大きい）。 */
+const SHOUT_ROWS = 2
+/** これより長く押し続けた時は、送らない。 */
+const HOLD_MS = 600
+
+export function TalkWindow({ id, face, text, name, shadow, shout, high, standing, paused, choices, onNext, onSkip }: PageProps) {
+  const sound = useKvSound()
+  const windowRef = useRef<HTMLDivElement>(null)
+  useWindowFocus(windowRef)
+  const { probeRef, step, key, typed, whole, last, index, count } = useReading(id, text, shout ? SHOUT_ROWS : SAY_ROWS)
+
+  /** 1 つ進める。進む所が無ければ false。 */
+  const press = useCallback((): boolean => {
+    const moved = step()
+    if (moved === 'none' || (moved === 'end' && !onNext)) return false
+    if (moved === 'rest') return true
+    if (moved === 'end') onNext?.()
+    sound.se('tap', { volume: 0.5 })
+    return true
+  }, [onNext, sound, step])
+
+  /** 指を置いた時刻（長押しの後の離しで、送らないように）。 */
+  const heldFrom = useRef<number | null>(null)
+  const hold = (event: PointerEvent) => { if (event.isPrimary) heldFrom.current = event.timeStamp }
+  const tap = (event: MouseEvent) => {
+    const from = heldFrom.current
+    heldFrom.current = null
+    if (from !== null && event.timeStamp - from > HOLD_MS) return
+    if (press()) holdTaps(event)
+  }
+
+  useEffect(() => {
+    if (paused) return
+    // 話している間のキーは、後ろの画面（手札・地図の印）へ渡さない。
+    const onKey = (event: KeyboardEvent) => {
+      if (!NEXT_KEYS.has(event.key) || event.ctrlKey || event.metaKey || event.altKey) return
+      if (event.target instanceof Element && event.target.closest('.kv-talk button')) return
+      event.preventDefault()
+      event.stopPropagation()
+      if (!event.repeat) press()
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [paused, press])
+  // やめるかを聞く窓から戻った時は、キーの行き先も、この窓に戻す。
+  useEffect(() => { if (!paused && document.activeElement === document.body) windowRef.current?.focus({ preventScroll: true }) }, [paused])
+
+  return (
+    <div className="kv-talk" role="dialog" aria-label={name} data-high={high ? 'true' : undefined} data-look={standing ? 'none' : 'bust'} hidden={paused} onPointerDown={hold} onClick={tap}>
+      <div ref={windowRef} tabIndex={-1} className="kv-talk__win kv-saybox kv-win" data-shout={shout ? 'true' : undefined}>
+        {!standing && (
+          <span className="kv-talk__face" data-shadow={shadow ? 'true' : undefined} aria-hidden="true">
+            <img key={id} src={standingOf(face)} alt="" draggable={false} width={400} height={580} />
+          </span>
+        )}
+        <b className="kv-ribbon kv-talk__name" data-tone="gold">{name}</b>
+        <p className="kv-talk__text kv-saybox__text" aria-live="polite">{typed && <Typed key={key} {...typed} paused={paused} />}</p>
+        <span ref={probeRef} className="kv-talk__probe kv-saybox__probe" aria-hidden="true" />
+        {count > 1 && <small className="kv-talk__page kv-saybox__page" aria-label={`${count}ページのうち${index + 1}ページ目`}>{index + 1}／{count}</small>}
+        {onSkip && (
+          <button type="button" className="kv-btn kv-btn--small kv-talk__skip" onClick={event => { event.stopPropagation(); onSkip() }}>とばす</button>
+        )}
+        {whole && last && choices && <div className="kv-talk__choices kv-win" onClick={event => event.stopPropagation()}>{choices}</div>}
+        {whole && (!last || !choices) && <i className="kv-spear kv-talk__next kv-saybox__next" aria-hidden="true" />}
+      </div>
+    </div>
+  )
+}

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { createAccountAndOpenMenu } from './account'
 
 test('account creation unlocks the first route after choosing an act-start relic', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?ui=v1')
 
   await createAccountAndOpenMenu(page, 'e2e')
 

@@ -1,0 +1,446 @@
+// src/Client/src/v2/audio/pixelAudio.ts
+// ドットファンタジー（v2）の音を鳴らすエンジン。曲も効果音も、録音を使わずブラウザーの中でその場で作る。
+// 波 = samples.ts、楽器 = synth.ts、楽譜の書き方 = mml.ts、曲 = songs.ts、効果音 = cues.ts、曲の様子 = mood.ts。
+// 従来の音（crystal-b.js の Worker）とは別物で、v2 の起動処理だけがこれを AudioProvider に渡す。
+//
+// 決まり（docs/current-audio-spec.md と同じ）:
+// - 音がオフ・音量 0 の間は AudioContext を作らない（通信も Worker も使わない）。
+// - 操作（pointerdown / keydown）で unlock されるまで鳴らさない。
+// - 音が鳴り終わるのを待つ処理は作らない（呼び出し側は結果を待たずに進む）。
+import type { AudioSettingsDto } from '../../api/types'
+import type {
+  AudioCue,
+  AudioEngine,
+  BgmDuckEnvelopeOptions,
+  BgmTrack,
+  BgmTransitionOptions,
+  LayeredAudioCue,
+} from '../../audio/audioEngine'
+import { CUE_LEVEL, playCombo, playCue, resolveCue } from './cues'
+import { moodNow, onMood, type Mood } from './mood'
+import { hearWith, timeWith } from './pulse'
+import { barAt, isSongId, songOf, type Song, type SongId } from './songs'
+import { Synth, hallData } from './synth'
+import { dbToGain, seededRandom, volumeToGain } from './tones'
+
+/** これより大きい山は来ないとみなす高さ（1 = 出せる最大）。 */
+const CEILING = 2
+/** 0.7 までは触らず、そこから 0.98 へ丸めていく曲線（入力は 1/CEILING に縮めてから通す）。 */
+function softEdge(): Float32Array<ArrayBuffer> {
+  const curve = new Float32Array(2049)
+  for (let i = 0; i < curve.length; i++) {
+    const x = (i / 1024 - 1) * CEILING
+    const size = Math.abs(x)
+    curve[i] = size <= 0.7 ? x : Math.sign(x) * (0.7 + 0.28 * Math.tanh((size - 0.7) / 0.28))
+  }
+  return curve
+}
+
+/** 場面の様子が変わった時に、楽器ごとの大きさを動かす速さ（秒）。 */
+const MOOD_RAMP = 0.35
+/** 先に作っておく小節の数。これだけ波がそろってから鳴らし始める。 */
+const HEAD_BARS = 2
+
+/** 1 曲の置き場所。楽器ごとの音量・左右・こだまを組み、小節を鳴る少し前に順に仕込む。 */
+class Sequencer {
+  readonly id: SongId
+  private readonly ctx: AudioContext
+  private readonly synth: Synth
+  private readonly song: Song
+  private readonly out: GainNode
+  private readonly buses = new Map<string, GainNode>()
+  /** まだ作っていない波（出てくる順）と、鳴らし始めるまでに要る数。 */
+  private readonly waiting: (() => void)[] = []
+  private needed = 0
+  private timer: ReturnType<typeof setInterval> | null = null
+  private index = 0
+  private nextBarTime: number | null = null
+  /** 曲の頭が鳴った時刻（裏にあって遅れた時は、その分だけ後ろへずれる）。 */
+  private origin: number | null = null
+  private readonly offMood: () => void
+
+  constructor(ctx: AudioContext, synth: Synth, destination: AudioNode, id: SongId, fadeMs: number) {
+    this.ctx = ctx
+    this.synth = synth
+    this.id = id
+    this.song = songOf(id)
+    this.out = ctx.createGain()
+    this.out.gain.value = 0.0001
+    const now = ctx.currentTime
+    this.out.gain.setValueAtTime(0.0001, now)
+    this.out.gain.exponentialRampToValueAtTime(this.song.gain, now + Math.max(0.05, fadeMs / 1000))
+    this.out.connect(destination)
+    this.wire(moodNow())
+    this.queueWaves()
+    this.offMood = onMood(mood => this.applyMood(mood))
+    this.timer = setInterval(() => this.tick(), 50)
+    this.tick()
+  }
+
+  /** 今聞こえているのが、曲の頭から何秒目か。鳴り始める前は null。 */
+  get seconds(): number | null {
+    return this.origin === null ? null : this.ctx.currentTime - (this.ctx.outputLatency || 0) - this.origin
+  }
+
+  /** 楽器ごとの通り道。こだまは曲の拍に合わせた 1 本を、皆で使う。 */
+  private wire(mood: Mood) {
+    const { ctx, song } = this
+    const echo = ctx.createDelay(1)
+    echo.delayTime.value = song.echoSeconds
+    const dull = ctx.createBiquadFilter()
+    dull.type = 'lowpass'
+    dull.frequency.value = 3200
+    const again = ctx.createGain()
+    again.gain.value = 0.36
+    echo.connect(dull).connect(again).connect(echo)
+    dull.connect(this.out)
+    for (const [name, channel] of Object.entries(song.channels)) {
+      const bus = ctx.createGain()
+      bus.gain.value = channel.level * (channel.layers?.[mood] ?? 1)
+      const place = ctx.createStereoPanner()
+      place.pan.value = channel.pan ?? 0
+      bus.connect(place).connect(this.out)
+      if (channel.echo) {
+        const send = ctx.createGain()
+        send.gain.value = channel.echo
+        place.connect(send).connect(echo)
+      }
+      this.buses.set(name, bus)
+    }
+  }
+
+  private applyMood(mood: Mood) {
+    for (const [name, channel] of Object.entries(this.song.channels)) {
+      if (channel.layers) this.buses.get(name)?.gain.setTargetAtTime(channel.level * (channel.layers[mood] ?? 1), this.ctx.currentTime, MOOD_RAMP / 3)
+    }
+  }
+
+  private queueWaves() {
+    const seen = new Set<string>()
+    this.song.bars.forEach((tones, bar) => {
+      for (const { channel, midi, drum } of tones) {
+        const { voice } = this.song.channels[channel]
+        const name = voice === 'drums' ? drum! : voice
+        const key = `${name}:${midi}`
+        if (seen.has(key)) continue
+        seen.add(key)
+        this.waiting.push(() => { this.synth.prepare(name, midi) })
+      }
+      if (bar < HEAD_BARS) this.needed = this.waiting.length
+    })
+  }
+
+  private tick() {
+    const now = this.ctx.currentTime
+    // 波は少しずつ作る（まとめて作ると、画面の動きが止まる）。
+    const until = performance.now() + (this.needed > 0 ? 12 : 4)
+    while (this.waiting.length > 0 && performance.now() < until) {
+      this.waiting.shift()!()
+      this.needed--
+    }
+    if (this.needed > 0) return
+    // 鳴らし始めと、タブが裏にあって遅れた時は、今から鳴らす（過ぎた拍をまとめて鳴らさない）。
+    if (this.nextBarTime === null || this.nextBarTime < now - 0.15) this.nextBarTime = now + 0.06
+    while (this.nextBarTime < now + 0.3) {
+      const bar = barAt(this.song, this.index)
+      if (bar === null) {
+        this.clearTimer()
+        return
+      }
+      this.origin = this.nextBarTime - this.index * this.song.barSeconds
+      this.playBar(bar, this.nextBarTime)
+      this.nextBarTime += this.song.barSeconds
+      this.index++
+    }
+  }
+
+  private playBar(bar: number, t0: number) {
+    for (const { channel, at, seconds, midi, vel, drum } of this.song.bars[bar]) {
+      const bus = this.buses.get(channel)
+      const { voice } = this.song.channels[channel]
+      if (!bus) continue
+      if (voice === 'drums') this.synth.drum(bus, drum!, t0 + at, vel)
+      else this.synth.note(bus, voice, t0 + at, seconds, midi, vel)
+    }
+  }
+
+  private clearTimer() {
+    if (this.timer !== null) clearInterval(this.timer)
+    this.timer = null
+  }
+
+  stop(fadeMs: number) {
+    this.clearTimer()
+    this.offMood()
+    const now = this.ctx.currentTime
+    const g = this.out.gain
+    g.cancelScheduledValues(now)
+    g.setValueAtTime(Math.max(0.0001, g.value), now)
+    g.exponentialRampToValueAtTime(0.0001, now + Math.max(0.03, fadeMs / 1000))
+    setTimeout(() => { try { this.out.disconnect() } catch { /* 既に外れている */ } }, fadeMs + 200)
+  }
+}
+
+// ---------------------------------------------------------------- エンジン
+
+export type PixelAudioOptions = {
+  /** テストで差し替える。null を返すと音を出さない。 */
+  createContext?: () => AudioContext | null
+}
+
+type Settings = Pick<AudioSettingsDto, 'master' | 'bgm' | 'se' | 'voice'>
+
+/** 曲と効果音を、出口までつないだ所。song は曲の入口（音量を掛ける前）。 */
+type Desk = { ctx: AudioContext; synth: Synth; master: GainNode; song: GainNode; bgm: GainNode; duck: GainNode; se: GainNode }
+
+export class PixelAudioEngine implements AudioEngine {
+  private desk: Desk | null = null
+  private settings: Settings = { master: 0, bgm: 0, se: 0, voice: 0 }
+  private unlocked = false
+  private destroyed = false
+  private requested: SongId | null = null
+  private sequencer: Sequencer | null = null
+  private readonly recent = new Map<string, number>()
+  private readonly createContextImpl: () => AudioContext | null
+
+  constructor(options: PixelAudioOptions = {}) {
+    this.createContextImpl = options.createContext ?? (() => {
+      const Ctor = typeof window !== 'undefined'
+        ? (window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)
+        : undefined
+      return Ctor ? new Ctor({ latencyHint: 'interactive' }) : null
+    })
+  }
+
+  /** 今 AudioContext を作ってあるか（テスト用）。 */
+  get hasContext(): boolean { return this.desk !== null }
+  /** 鳴らしている曲（テスト用）。 */
+  get playingTrack(): SongId | null { return this.sequencer?.id ?? null }
+
+  setSettings(settings: AudioSettingsDto): void {
+    const before = this.settings
+    this.settings = { master: settings.master, bgm: settings.bgm, se: settings.se, voice: settings.voice }
+    this.applyGains()
+    if (!this.bgmAudible()) {
+      this.stopSequencer(150)
+    } else if (this.unlocked && this.requested && (!before.master || !before.bgm || !this.sequencer)) {
+      this.startRequested(400)
+    }
+    if (!this.settings.master && this.desk?.ctx.state === 'running') void this.desk.ctx.suspend().catch(() => undefined)
+  }
+
+  playBgm(track: BgmTrack, options?: BgmTransitionOptions): void {
+    const id = track.src.startsWith('kv:') ? track.src.slice(3) : track.id.replace(/^kv:/, '')
+    if (!isSongId(id)) return
+    if (this.requested === id && this.sequencer?.id === id) return
+    this.requested = id
+    if (this.unlocked && this.bgmAudible()) this.startRequested(options?.fadeMs ?? 900)
+  }
+
+  stopBgm(options?: BgmTransitionOptions): void {
+    this.requested = null
+    this.stopSequencer(options?.fadeMs ?? 600)
+  }
+
+  setBgmDuck(multiplier: number, rampMs = 120): void {
+    if (!this.desk) return
+    const now = this.desk.ctx.currentTime
+    const g = this.desk.duck.gain
+    g.cancelScheduledValues(now)
+    g.setValueAtTime(g.value, now)
+    g.linearRampToValueAtTime(Math.max(0, Math.min(1, multiplier)), now + rampMs / 1000)
+  }
+
+  duckBgm(options: BgmDuckEnvelopeOptions = {}): void {
+    if (!this.desk) return
+    const now = this.desk.ctx.currentTime
+    const g = this.desk.duck.gain
+    const low = options.multiplier ?? 0.5
+    g.cancelScheduledValues(now)
+    g.setValueAtTime(g.value, now)
+    g.linearRampToValueAtTime(low, now + (options.attackMs ?? 60) / 1000)
+    const holdEnd = now + ((options.attackMs ?? 60) + (options.holdMs ?? 300)) / 1000
+    g.setValueAtTime(low, holdEnd)
+    g.linearRampToValueAtTime(1, holdEnd + (options.releaseMs ?? 500) / 1000)
+  }
+
+  async playSe(cue: AudioCue): Promise<boolean> {
+    if (!this.canPlaySe() || cue.isCancelled?.()) return false
+    const kv = resolveCue(cue.src) ?? resolveCue(cue.id)
+    if (!kv) return false
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
+    if (now - (this.recent.get(kv) ?? -Infinity) < (cue.cooldownMs ?? 35)) return false
+    this.recent.set(kv, now)
+    return this.sound(cue.volume ?? 1, dbToGain(CUE_LEVEL[kv]), cue.pan, (synth, out, t) => playCue(synth, out, t, kv, (cue.detuneCents ?? 0) / 100))
+  }
+
+  async playLayeredSe(cue: LayeredAudioCue): Promise<number> {
+    let played = 0
+    for (const layer of cue.layers) {
+      if (layer.delayMs) setTimeout(() => { void this.playSe(layer.cue) }, layer.delayMs)
+      else if (await this.playSe(layer.cue)) played++
+    }
+    return played
+  }
+
+  async playVoice(): Promise<boolean> {
+    return false
+  }
+
+  playComboTone(combo: number): boolean {
+    return this.canPlaySe() && this.sound(1, 1, 0, (synth, out, t) => playCombo(synth, out, t, combo))
+  }
+
+  async unlock(): Promise<void> {
+    if (this.destroyed) return
+    this.unlocked = true
+    if (!this.settings.master) return
+    if (!(this.requested && this.bgmAudible()) && !this.settings.se) return
+    const desk = this.openDesk()
+    if (!desk) return
+    if (desk.ctx.state === 'suspended' && !document.hidden) await desk.ctx.resume().catch(() => undefined)
+    if (this.requested && this.bgmAudible() && this.sequencer?.id !== this.requested) this.startRequested(700)
+  }
+
+  destroy(): void {
+    this.destroyed = true
+    this.stopSequencer(0)
+    if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', this.onVisibility)
+    const ctx = this.desk?.ctx
+    this.desk = null
+    if (!ctx) return
+    hearWith(null)
+    timeWith(null)
+    void ctx.close().catch(() => undefined)
+  }
+
+  // ---- 内部 ----
+
+  private bgmAudible(): boolean {
+    return this.settings.master > 0 && this.settings.bgm > 0
+  }
+
+  private canPlaySe(): boolean {
+    return this.unlocked && !this.destroyed && this.settings.master > 0 && this.settings.se > 0
+  }
+
+  /** 効果音を 1 つ鳴らす。鳴り終わった頃に外す。 */
+  private sound(volume: number, level: number, pan: number | undefined, play: (synth: Synth, out: AudioNode, t: number) => void): boolean {
+    const desk = this.openDesk()
+    if (!desk) return false
+    const { ctx, synth, se } = desk
+    const gain = ctx.createGain()
+    gain.gain.value = Math.max(0, Math.min(2, volume)) * level
+    let last: AudioNode = gain
+    if (pan) {
+      const place = ctx.createStereoPanner()
+      place.pan.value = Math.max(-1, Math.min(1, pan))
+      last = gain.connect(place)
+    }
+    last.connect(se)
+    play(synth, gain, ctx.currentTime + 0.005)
+    setTimeout(() => { try { last.disconnect() } catch { /* 済み */ } }, 7000)
+    return true
+  }
+
+  private openDesk(): Desk | null {
+    if (this.desk) {
+      if (this.desk.ctx.state === 'suspended' && typeof document !== 'undefined' && !document.hidden) {
+        void this.desk.ctx.resume().catch(() => undefined)
+      }
+      return this.desk
+    }
+    if (!this.unlocked || this.destroyed || !this.settings.master) return null
+    let ctx: AudioContext | null = null
+    try { ctx = this.createContextImpl() } catch { ctx = null }
+    if (!ctx) return null
+    // 重なった山を押さえてから、全体の音量を掛ける（音量を下げても、曲と効果音の釣り合いは変わらない）。
+    const press = ctx.createDynamicsCompressor()
+    press.threshold.value = -14
+    press.ratio.value = 3.5
+    press.attack.value = 0.004
+    press.release.value = 0.2
+    const master = ctx.createGain()
+    // 音量を最大にして音が重なっても割れないよう、端だけを丸める。
+    const room = ctx.createGain()
+    room.gain.value = 1 / CEILING
+    const limit = ctx.createWaveShaper()
+    limit.curve = softEdge()
+    press.connect(master).connect(room).connect(limit).connect(ctx.destination)
+    const song = ctx.createGain()
+    const bgm = ctx.createGain()
+    const duck = ctx.createGain()
+    song.connect(bgm).connect(duck).connect(press)
+    this.listenTo(ctx, song)
+    const se = ctx.createGain()
+    se.connect(press)
+    // 石の広間の響き。低い音は送らない（太鼓が濁るため）。
+    const hall = ctx.createConvolver()
+    const random = seededRandom(31)
+    const left = hallData(ctx.sampleRate, 1.7, 0, random)
+    const right = hallData(ctx.sampleRate, 1.7, 1, random)
+    const impulse = ctx.createBuffer(2, left.length, ctx.sampleRate)
+    impulse.getChannelData(0).set(left)
+    impulse.getChannelData(1).set(right)
+    hall.buffer = impulse
+    hall.connect(press)
+    const send = ctx.createBiquadFilter()
+    send.type = 'highpass'
+    send.frequency.value = 260
+    send.connect(hall)
+    for (const [bus, amount] of [[duck, 0.26], [se, 0.16]] as const) {
+      const wet = ctx.createGain()
+      wet.gain.value = amount
+      bus.connect(wet).connect(send)
+    }
+    this.desk = { ctx, synth: new Synth(ctx), master, song, bgm, duck, se }
+    this.applyGains()
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this.onVisibility)
+    return this.desk
+  }
+
+  /** 曲の脈（pulse.ts）が聞く耳と時計を置く。聞くだけで、音には手を加えない。 */
+  private listenTo(ctx: AudioContext, song: AudioNode) {
+    const ear = ctx.createAnalyser()
+    ear.fftSize = 1024
+    song.connect(ear)
+    const wave = new Float32Array(ear.fftSize)
+    hearWith(() => {
+      if (!this.sequencer || ctx.state !== 'running') return 0
+      ear.getFloatTimeDomainData(wave)
+      return Math.sqrt(wave.reduce((sum, value) => sum + value * value, 0) / wave.length)
+    })
+    timeWith(() => {
+      const seconds = ctx.state === 'running' ? this.sequencer?.seconds ?? null : null
+      return seconds === null ? null : { id: this.sequencer!.id, seconds }
+    })
+  }
+
+  private readonly onVisibility = () => {
+    if (!this.desk) return
+    if (document.hidden) void this.desk.ctx.suspend().catch(() => undefined)
+    else if (this.settings.master) void this.desk.ctx.resume().catch(() => undefined)
+  }
+
+  private applyGains() {
+    if (!this.desk) return
+    const { ctx, master, bgm, se } = this.desk
+    master.gain.setTargetAtTime(volumeToGain(this.settings.master) * 0.9, ctx.currentTime, 0.03)
+    bgm.gain.setTargetAtTime(volumeToGain(this.settings.bgm) * 0.75, ctx.currentTime, 0.03)
+    se.gain.setTargetAtTime(volumeToGain(this.settings.se), ctx.currentTime, 0.03)
+  }
+
+  private startRequested(fadeMs: number) {
+    const id = this.requested
+    const desk = id && this.openDesk()
+    if (!id || !desk) return
+    this.stopSequencer(fadeMs)
+    this.sequencer = new Sequencer(desk.ctx, desk.synth, desk.song, id, fadeMs)
+  }
+
+  private stopSequencer(fadeMs: number) {
+    const current = this.sequencer
+    this.sequencer = null
+    current?.stop(fadeMs)
+  }
+}

@@ -63,7 +63,7 @@ const specs: ImageSpec[] = [
 ]
 
 test('added content is catalogued and every pixel-art PNG decodes at its spec size', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?ui=v1')
 
   const catalog = await page.evaluate(async () => {
     const [relics, potions, events] = await Promise.all([
@@ -111,7 +111,7 @@ test('added content is catalogued and every pixel-art PNG decodes at its spec si
 })
 
 test('playable characters have correctly sized animations and a closed-eye still frame', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   const heroIds = [
     'default', 'striker_shion', 'striker_cain', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa',
   ]
@@ -195,7 +195,7 @@ test('playable characters have correctly sized animations and a closed-eye still
 })
 
 test('affiliation artwork backing covers every distinct type aperture', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?ui=v1')
 
   const result = await page.evaluate(async ({ affiliationFrameIds, cardTypeFrameIds }) => {
     const readAlpha = async (source: string) => {

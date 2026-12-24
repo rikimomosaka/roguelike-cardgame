@@ -90,7 +90,12 @@ summon.<誰>.r<レアリティ>.c<コスト>.h<残りHP または f>[.<追加効
 - 自分の召喚ユニットが既にいる時に使うと、召喚は起きず、追加効果だけが起きる。
 - 追加効果の「自身の召喚ユニットに…」（`ownSummon.buff`・`ownSummon.block`・`ownSummon.heal`）は、使った本人の召喚ユニットに掛かる。いなければ何も起きない。
 - 使ったカードは、その戦闘ではもう使えない（山札・捨札に戻らない。ユニットが倒れても戻らない）。
-- 呼んだユニットは、出た時に登場時行動（元の敵の `openingActions`）を使う。
+- 呼んだユニットは、出た時に登場時行動（元の敵の `openingActions`）を使い、続けて、呼ばれたターンの通常の行動もする（2026-12-24〜。手動でも AUTO でも同じ）。
+  - 前は、カードに出る行動が、次のターンまで起きなかった。敵の `initialEnergy` は「最初のターン開始の回復の前」の残り（どの敵も 0）なので、そのまま写すと、呼ばれたターンのエナジーが 0 になる。
+    ユニットとして読む時だけ、初期エナジーを、回復した後の値（`energyPerTurn`。`initialEnergy` の方が多ければそちら）にする（`SummonCards.UnitFromEnemy`）。敵として出る時の値は変えない。
+  - 追加効果の「自身の召喚ユニットがドロー・エナジー」が付いたカードでも、呼んだユニットは行動して READY になる
+    （CPU の参加者は、行動の前後を見比べて数える。`BattleCpuPlanningCoordinator`。前は数え落とし、AUTO のターンが終わらなかった）。
+  - 決まりのテストは `tests/Core.Tests/Summons/SummonActsAtOnceTests.cs`。
 - 場に出た瞬間は召喚の演出が付く（足元の魔法陣・光の柱・白い光から姿が現れる。2026-12-10〜）。戦闘の途中で場に出た人なら誰にでも付く（敵の増援も）。
   最初から場にいる人には付かない。画面は `battleScreen/useSummonEntrances.ts` と `.summon-fx`。
 - HP はカードが持つ:
@@ -117,7 +122,8 @@ summon.<誰>.r<レアリティ>.c<コスト>.h<残りHP または f>[.<追加効
 - テストプレイ（開発サーバーの `test` アカウント）の初期デッキに、サモンカードが 3 枚入っている（`src/Server/appsettings.Development.json` の `Playtest:Deck`）。
 - E2E: `npx playwright test summon-card`（E2E 用のサーバーは開発用の設定を読まないので、デッキは `playwright.config.ts` の `Playtest__Deck__N` で渡している）。
   ドロップの演出は `npx playwright test summon-reveal`（落ちた物を決め打ちにした固定画面。段階ごとの画面を `test-results/summon-reveal-*.png` に残す）。
-- テスト: `tests/Core.Tests/Summons/`、`tests/Server.Tests/Controllers/SummonCardApiTests.cs`・`SummonReturnHomeApiTests.cs`、`src/Client/src/api/summonCards.test.ts`。
+  新しい画面で、呼んだユニットがそのターンに行動を決める所は `npx playwright test ui-v2-summon`。
+- テスト: `tests/Core.Tests/Summons/`、`tests/Server.Tests/Controllers/SummonCardApiTests.cs`・`SummonBattleApiTests.cs`・`SummonReturnHomeApiTests.cs`、`src/Client/src/api/summonCards.test.ts`。
 
 ## 7. 今の決め方で、後から変えられる所
 

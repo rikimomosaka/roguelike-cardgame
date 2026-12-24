@@ -34,6 +34,8 @@ type Props = {
   potionUsesThisTurn?: Record<string, number>
   initialId?: number
   locked?: string
+  /** 盤面の長い辺（px）。渡さなければ、窓に合わせた既定の大きさ。窓の方の大きさは、渡す側の CSS で合わせる。 */
+  boardSize?: number
   onEdit: (edit: PackEdit) => Promise<void>
   onUse?: (id: number) => void
   onClose: () => void
@@ -112,7 +114,7 @@ function PackSlot({ tooltip, onMouseEnter, ...props }: ButtonHTMLAttributes<HTML
   }} />
 }
 
-export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesThisTurn, initialId, locked, onEdit, onUse, onClose }: Props) {
+export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesThisTurn, initialId, locked, boardSize, onEdit, onUse, onClose }: Props) {
   // 旧サーバーは backpack を送らない。空の盤面は表示用にだけ使う。
   const bag = receivedBag ?? emptyPack
   const { catalog: potions } = usePotionCatalog()
@@ -140,7 +142,8 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
   const longestSide = Math.max(bag.width, bag.height)
   const compact = battle && longestSide <= 5
   // 最初から6×6の領域を確保する。内部上限までの大きな盤面も全マスを操作できるようにする。
-  const size = Math.floor((battle ? 248 : 288) / Math.max(6, longestSide))
+  const size = Math.floor((boardSize ?? (battle ? 248 : 288)) / Math.max(6, longestSide))
+  const mixUnit = boardSize ? 50 : 38
   const recipes = battle && mixing != null ? bag.recipes?.[mixing] : undefined
   const first = recipes ? bag.items.find(i => i.id === mixing) : undefined
   const modal = !!confirmation
@@ -405,8 +408,8 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
         <strong>調合</strong>
         <div className="pack-tray-items">
           <PackSlot data-item-id={first.id} tooltip={tooltip(first)} aria-label={name(first)}
-            style={dimensions(first, 38)} title="調合を取り消す" onClick={closeWindow}>
-            {footprint(first, 38, 'tray')}
+            style={dimensions(first, mixUnit)} title="調合を取り消す" onClick={closeWindow}>
+            {footprint(first, mixUnit, 'tray')}
           </PackSlot>
         </div>
         <span aria-hidden="true">＋</span>
@@ -421,7 +424,7 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
         <strong>廃棄</strong>
         <div className="pack-tray-items">
           {outside.map(i => {
-            const unit = Math.min(44, Math.floor((battle ? 84 : 96) / i.shape.split('/').length))
+            const unit = Math.min(boardSize ? 56 : 44, Math.floor((battle && !boardSize ? 84 : 96) / i.shape.split('/').length))
             return <PackSlot key={i.id} data-item-id={i.id} tooltip={tooltip(i)} disabled={busy}
               aria-label={name(i)} aria-pressed={item?.id === i.id}
               data-lifted={drag?.id === i.id || undefined}

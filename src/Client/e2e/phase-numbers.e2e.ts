@@ -6,7 +6,7 @@ test('block and attack numbers changed by a phase are shown in the phase colour'
     const state = await page.evaluate(async () => (await import('/e2e/phase-numbers.fixture.tsx')).state)
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(state) })
   })
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await page.evaluate(async () => {
     const fixture = await import('/e2e/phase-numbers.fixture.tsx')
     await fixture.mountPhaseNumbersFixture()

@@ -5,6 +5,7 @@ import { useAccount } from '../context/AccountContext'
 import { useAudio } from '../audio'
 import { setSoundEnabled, useSoundEnabled } from '../audio/soundSwitch'
 import { usePresentationSettings, type BattleTheme, type MotionLevel, type UiScale } from '../presentation'
+import { switchUiSkin, type UiSkin } from '../uiSkin'
 import './SettingsScreen.css'
 
 type Props = {
@@ -158,6 +159,12 @@ function SettingsScreenInner({ onBack, embedded, onOpenDev }: InnerProps) {
     void flushSettings()
     onBack()
   }
+  // 別枠のガワ「ドットファンタジー」（v2）へ切り替える。ページを読み直すので、音量の保存を先に済ませる。
+  async function chooseSkin(next: UiSkin) {
+    if (next === 'v1') return
+    try { await flushSettings() } catch { /* 保存に失敗しても切り替える */ }
+    switchUiSkin(next)
+  }
 
   const statusClass =
     saveStatus === 'error'
@@ -235,6 +242,16 @@ function SettingsScreenInner({ onBack, embedded, onOpenDev }: InnerProps) {
               <span>▸ PRESENTATION</span>
               <span className="settings-screen__section-title-sub">表示・演出設定</span>
             </div>
+            <ChoiceRow<UiSkin>
+              label="画面のデザイン"
+              ariaLabel="画面のデザイン"
+              value="v1"
+              options={[
+                { value: 'v1', label: '従来' },
+                { value: 'v2', label: 'ドットファンタジー（新しい画面に切り替え）' },
+              ]}
+              onChange={next => void chooseSkin(next)}
+            />
             <ChoiceRow<'gilded' | 'classic'>
               label="画面・カード枠"
               ariaLabel="画面・カード枠"

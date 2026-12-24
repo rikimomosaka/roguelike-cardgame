@@ -1,0 +1,627 @@
+/* =============================================================
+   ドットファンタジー（UI v2）の土台。2026-12-23〜。
+   世界（ドット絵の風景）の上に、サファイアと銀の窓を重ねる。押せる・選んでいる所は水晶色。
+   窓・ボタン・枠・数字の絵は ui/pixelKit.ts が打つ（--kv-win・--kv-btn など。1 ドット = 2 px）。
+   v2 の時だけ読み込まれる（main.tsx → v2/boot.tsx）。v1 の index.css / Gilded.css は読まない。
+   注意: カード（.card）の大きさ・字は Card.css の物。ここからは .card を狙わない（Card.test が検査する）。
+   ============================================================= */
+
+/* 英数字も同じドットの字で出す（v1 の fonts.css は日本語の分だけ）。 */
+@font-face {
+  font-family: 'DotGothic16';
+  font-style: normal;
+  font-display: block;
+  font-weight: 400;
+  src: url('../../../node_modules/@fontsource/dotgothic16/files/dotgothic16-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0-00FF;
+}
+
+html[data-ui='v2'] {
+  --kv-night: #070a1c;
+  --kv-deep: #0b0e24;
+  --kv-sapphire-hi: #3049b4;
+  --kv-silver: #a9b7e6;
+  --kv-silver-dark: #5f6daf;
+  --kv-line: rgba(147, 163, 220, 0.34);
+  --kv-ground: #121848;
+  --kv-well: #0c1136;
+  --kv-groove: #0a0d26;
+  --kv-cell: #1a2255;
+  --kv-text-off: #7380b4;
+  --kv-key-ink: #0c3f7c;
+  --kv-crystal: #5ce1ff;
+  --kv-gold: #ffc94d;
+  --kv-gold-hi: #ffe58a;
+  --kv-ruby: #ff5470;
+  --kv-ruby-hi: #ff9aa8;
+  --kv-leaf: #6ee7a2;
+
+  --kv-text: #f2f6ff;
+  --kv-text-soft: #c0cbf2;
+  --kv-text-faint: #8f9dd2;
+
+  --kv-font: 'DotGothic16', 'MS Gothic', 'BIZ UDGothic', 'Osaka-Mono', monospace;
+
+  /* 字の大きさ（舞台 1280×720 の px）。DotGothic16 は 16 の倍数がいちばんきれい。
+     --ui-scale-factor は、設定の「文字の大きさ」（0.9・1・1.1。PresentationProvider が付ける）。 */
+  --kv-fs-xs: calc(14px * var(--ui-scale-factor, 1));
+  --kv-fs-sm: calc(15px * var(--ui-scale-factor, 1));
+  --kv-fs-md: calc(16px * var(--ui-scale-factor, 1));
+  --kv-fs-lg: calc(20px * var(--ui-scale-factor, 1));
+  --kv-fs-xl: calc(24px * var(--ui-scale-factor, 1));
+  --kv-fs-2xl: calc(32px * var(--ui-scale-factor, 1));
+  --kv-fs-3xl: calc(48px * var(--ui-scale-factor, 1));
+  /* 話の窓の、字の大きさと行の高さ（つかさの会話・イベント・商人）。 */
+  --kv-say: calc(24px * var(--ui-scale-factor, 1));
+  --kv-row: 1.6;
+
+  --kv-ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --kv-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --kv-fast: 120ms;
+  --kv-mid: 220ms;
+
+  /* 夜の上で字を読ませる、2 px の影と縁。 */
+  --kv-shade: 0 2px 0 rgba(7, 10, 28, 0.85);
+  --kv-outline: 2px 0 0 #070a1c, -2px 0 0 #070a1c, 0 2px 0 #070a1c, 0 -2px 0 #070a1c, 2px 2px 0 #070a1c, -2px 2px 0 #070a1c, 2px -2px 0 #070a1c, -2px -2px 0 #070a1c;
+
+  --stage-vw: calc(var(--stage-width, 1280px) / 100);
+  --stage-vh: calc(var(--stage-height, 720px) / 100);
+
+  color-scheme: dark;
+  font-family: var(--kv-font);
+  image-rendering: auto;
+}
+
+html[data-ui='v2'] *,
+html[data-ui='v2'] *::before,
+html[data-ui='v2'] *::after {
+  box-sizing: border-box;
+}
+
+html[data-ui='v2'],
+html[data-ui='v2'] body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--kv-night);
+  color: var(--kv-text);
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+html[data-ui='v2'] body {
+  font-family: var(--kv-font);
+  font-size: var(--kv-fs-md);
+  line-height: 1.6;
+  cursor: var(--kv-point, auto), auto;
+}
+
+html[data-ui='v2'] #root {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 舞台は拡大縮小する前の大きさで場所を取るので、hidden だと端の物にフォーカスが移った時に画面ごとずれる。clip なら動かない。 */
+  overflow: hidden;
+  overflow: clip;
+  background: var(--kv-night);
+}
+
+html[data-ui='v2'] input,
+html[data-ui='v2'] textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* :where で重みを 0 にする（.kv-btn などの字と色が、必ずこちらに勝つように）。 */
+:where(html[data-ui='v2'] button) {
+  font: inherit;
+  color: inherit;
+}
+html[data-ui='v2'] :is(button, a[href], [role='button'], [role='tab'], input[type='range'], .card):not(:disabled) {
+  cursor: var(--kv-point-on, pointer), pointer;
+}
+html[data-ui='v2'] :is(button:disabled, [aria-disabled='true']) { cursor: var(--kv-point, auto), not-allowed; }
+
+/* ドット絵はにじませない。きれいな立ち絵だけ data-hd でなめらかに。 */
+html[data-ui='v2'] img { image-rendering: pixelated; }
+html[data-ui='v2'] img[data-hd] { image-rendering: auto; }
+
+/* ---------------------------------------------------------- 舞台と世界 */
+
+.kv-stage {
+  position: relative;
+  isolation: isolate;
+  contain: layout paint style;
+  flex-shrink: 0;
+  width: var(--stage-width, 1280px);
+  height: var(--stage-height, 720px);
+  --app-stage-height: var(--stage-height, 720px);
+  overflow: hidden;
+  overflow: clip;
+  transform: scale(var(--app-scale, 1));
+  transform-origin: center center;
+  background: var(--kv-deep);
+  color: var(--kv-text);
+  font-family: var(--kv-font);
+}
+
+.kv-world { position: absolute; inset: 0; z-index: 0; overflow: clip; background: var(--kv-deep); pointer-events: none; }
+.kv-world__plain { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.kv-world__light { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+.kv-world[data-live] .kv-world__light { visibility: visible; }
+
+.kv-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  overflow: clip;
+}
+
+/* 字が届くまで、窓とボタンは出さない（ui/fontGate.ts）。届いたら、そこから開く。 */
+html[data-kv-font='wait'] .kv-app :is(.kv-win, .kv-btn, .kv-toggle) { visibility: hidden; animation-play-state: paused; }
+
+html[data-motion='off'] .kv-stage *,
+html[data-motion='off'] .kv-stage *::before,
+html[data-motion='off'] .kv-stage *::after {
+  animation-delay: 0ms !important;
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-delay: 0ms !important;
+  transition-duration: 1ms !important;
+}
+
+html[data-motion='reduced'] .kv-stage [data-kv-motion='decor'] {
+  animation: none !important;
+}
+
+/* ---------------------------------------------------------- 字 */
+
+/* 日本語の文は、言葉の途中で折らない（文節で折り返す）。 */
+.kv-app :is(p, h1, h2, h3, li, dd, .kv-ability__desc, .kv-goods__text, .kv-note__full) { word-break: auto-phrase; }
+
+.kv-num { font-variant-numeric: tabular-nums; }
+/* 読み上げだけに使う字。 */
+.kv-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.kv-muted { color: var(--kv-text-faint); }
+
+/* 自分で打った数字（ui/PixelNumber.tsx）。 */
+.kv-digits { display: inline-flex; flex: none; vertical-align: bottom; }
+.kv-digits i { display: block; flex: none; background-repeat: no-repeat; image-rendering: pixelated; }
+
+/* 見出しの札（高さは 40 px の決め打ち = 20 ドット）。 */
+.kv-ribbon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: fit-content;
+  height: 40px;
+  margin: 0;
+  padding: 0 34px 2px;
+  border: 0 solid transparent;
+  border-image: var(--kv-ribbon) 0 14 fill / 0 28px stretch;
+  image-rendering: pixelated;
+  font-size: var(--kv-fs-lg);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--kv-text);
+  text-shadow: var(--kv-shade);
+  white-space: nowrap;
+}
+.kv-ribbon[data-tone='gold'] { border-image-source: var(--kv-ribbon-gold); color: #fff3c9; }
+
+/* 小さな宝石の印。 */
+.kv-gem { display: inline-block; flex: none; width: 14px; height: 14px; background: var(--kv-gem) center / 14px 14px no-repeat; image-rendering: pixelated; }
+.kv-gem[data-tone='gold'] { background-image: var(--kv-gem-gold); }
+.kv-gem[data-tone='ruby'] { background-image: var(--kv-gem-ruby); }
+.kv-gem[data-tone='leaf'] { background-image: var(--kv-gem-leaf); }
+.kv-gem[data-tone='violet'] { background-image: var(--kv-gem-violet); }
+
+/* 16×16 のドットの印（public/assets/icons）を、2 倍で出す。 */
+.kv-icon { display: block; flex: none; width: 32px; height: 32px; image-rendering: pixelated; }
+
+/* ---------------------------------------------------------- 窓 */
+
+/* 地は内側だけに敷く（padding-box）。角を落とした外側に、地がはみ出さないように。 */
+.kv-win {
+  position: relative;
+  border: 8px solid transparent;
+  border-image: var(--kv-win) 12 / 24px stretch;
+  background: var(--kv-motif) 0 0 / 80px 80px padding-box, var(--kv-fill) 0 0 / 8px 360px repeat-x padding-box, var(--kv-ground) padding-box;
+  image-rendering: pixelated;
+  box-shadow: none;
+  filter: drop-shadow(0 6px 0 rgba(7, 10, 28, 0.42));
+}
+
+/* 細い縁の窓（一覧の 1 行・小さな箱）。 */
+.kv-thin {
+  border: 4px solid transparent;
+  border-image: var(--kv-thin) 6 / 12px stretch;
+  background: var(--kv-fill-dark) 0 0 / 8px 240px repeat-x padding-box, var(--kv-well) padding-box;
+  image-rendering: pixelated;
+}
+
+/* ---------------------------------------------------------- ボタン */
+
+.kv-btn {
+  --kv-btn-art: var(--kv-btn);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 4px 18px 6px;
+  border: 4px solid transparent;
+  border-image: var(--kv-btn-art) 6 fill / 12px stretch;
+  background: none;
+  image-rendering: pixelated;
+  color: var(--kv-text);
+  font-size: var(--kv-fs-md);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-shadow: var(--kv-shade);
+  white-space: nowrap;
+}
+.kv-btn:hover:not(:disabled) { --kv-btn-art: var(--kv-btn-on); }
+.kv-btn:active:not(:disabled) { --kv-btn-art: var(--kv-btn-down); translate: 0 2px; }
+.kv-btn:focus-visible,
+.kv-toggle > button:focus-visible { outline: 2px solid var(--kv-crystal); outline-offset: 2px; }
+.kv-btn:disabled { --kv-btn-art: var(--kv-btn-off); color: var(--kv-text-off); text-shadow: none; }
+
+/* その画面でいちばん押してほしい物（水晶のボタン）。 */
+.kv-btn--key:not(:disabled) { --kv-btn-art: var(--kv-key); color: #fff; text-shadow: 2px 0 0 var(--kv-key-ink), -2px 0 0 var(--kv-key-ink), 0 2px 0 var(--kv-key-ink), 0 -2px 0 var(--kv-key-ink), 2px 2px 0 var(--kv-key-ink), -2px 2px 0 var(--kv-key-ink); }
+.kv-btn--key:hover:not(:disabled) { --kv-btn-art: var(--kv-key-on); }
+.kv-btn--key:active:not(:disabled) { --kv-btn-art: var(--kv-key); }
+
+/* 取り消せない事。 */
+.kv-btn--ruby:not(:disabled) { --kv-btn-art: var(--kv-ruby-btn); }
+.kv-btn--ruby:hover:not(:disabled) { --kv-btn-art: var(--kv-ruby-btn-on); }
+/* ゴールドを払う・宝を受け取る。 */
+.kv-btn--gold:not(:disabled) { --kv-btn-art: var(--kv-gold-btn); color: #fff; text-shadow: 2px 0 0 #6b330c, -2px 0 0 #6b330c, 0 2px 0 #6b330c, 0 -2px 0 #6b330c, 2px 2px 0 #6b330c, -2px 2px 0 #6b330c; }
+.kv-btn--gold:hover:not(:disabled) { --kv-btn-art: var(--kv-gold-btn-on); }
+
+/* 枠の無い、字だけのボタン。重ねると水晶が指す。 */
+.kv-btn--ghost,
+.kv-btn--ghost:is(:hover, :active, :disabled) { border-image: none; }
+.kv-btn--ghost { padding-left: 22px; padding-right: 8px; color: var(--kv-text-soft); }
+.kv-btn--ghost::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -8px;
+  background: var(--kv-gem) center / 14px 14px no-repeat;
+  opacity: 0.55;
+}
+.kv-btn--ghost:hover:not(:disabled) { color: var(--kv-crystal); }
+.kv-btn--ghost:hover:not(:disabled)::before { opacity: 1; }
+
+.kv-btn--small { min-height: 34px; padding: 2px 12px 4px; font-size: var(--kv-fs-sm); }
+.kv-btn--ghost.kv-btn--small { padding-left: 22px; padding-right: 6px; }
+.kv-btn--large { min-height: 56px; padding: 6px 30px 10px; font-size: var(--kv-fs-lg); }
+
+/* 並んだ切り替え（タブ）。 */
+.kv-toggle { display: inline-flex; gap: 0; }
+.kv-toggle > button {
+  min-height: 36px;
+  padding: 2px 14px 4px;
+  border: 4px solid transparent;
+  border-image: var(--kv-tab) 6 fill / 12px stretch;
+  background: none;
+  image-rendering: pixelated;
+  color: var(--kv-text-faint);
+  font-size: var(--kv-fs-sm);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.kv-toggle > button + button { margin-left: -2px; }
+.kv-toggle > button:hover:not(:disabled) { color: var(--kv-text); }
+.kv-toggle > button:is([aria-pressed='true'], [aria-selected='true']) { border-image-source: var(--kv-tab-on); color: var(--kv-text); text-shadow: var(--kv-shade); }
+
+/* 選んでいる所を指す水晶。行の左の外に出て、小さく前後する。 */
+.kv-spear {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  background: var(--kv-spear) center / 24px 24px no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  animation: kv-poke 700ms steps(2, jump-none) infinite alternate;
+}
+
+/* ---------------------------------------------------------- 話の窓
+   つかさの会話（lesson.css）と、話す人の絵が無いイベントの文（run.css）が、同じ枠・同じ字・同じ 3 行を使う。
+   文の場所は、文字の大きさ 110% の 3 行が入る高さ（折り返す所は ui/usePages.ts が、見えない文で測る）。 */
+
+.kv-saybox { position: absolute; left: 50%; bottom: 8px; translate: -50% 0; width: 1160px; height: 206px; padding: 0; animation: kv-say 200ms steps(5) both; }
+/* 名札や頭が窓の上へ出るので、上だけは切らない。 */
+@keyframes kv-say { from { clip-path: inset(48% 0 48% 0); } to { clip-path: inset(-200px -20px -20px -20px); } }
+.kv-saybox :is(.kv-saybox__text, .kv-saybox__probe) { position: absolute; left: 64px; right: 64px; top: 22px; margin: 0; font-size: var(--kv-say); line-height: var(--kv-row); text-shadow: var(--kv-shade); }
+.kv-saybox .kv-saybox__text { height: calc(3 * var(--kv-row) * var(--kv-say)); white-space: pre; }
+.kv-saybox .kv-saybox__probe { visibility: hidden; white-space: pre-line; word-break: auto-phrase; pointer-events: none; }
+.kv-saybox__page { position: absolute; right: 60px; bottom: 12px; font-size: var(--kv-fs-sm); line-height: 24px; color: var(--kv-text-soft); }
+.kv-saybox__next { right: 20px; bottom: 12px; rotate: 90deg; animation-name: kv-nod; }
+
+/* ---------------------------------------------------------- 入力 */
+
+.kv-field { display: grid; gap: 4px; }
+.kv-field__label { font-size: var(--kv-fs-sm); color: var(--kv-text-soft); }
+.kv-input {
+  width: 100%;
+  height: 44px;
+  padding: 2px 12px 4px;
+  border: 4px solid transparent;
+  border-image: var(--kv-field) 6 fill / 12px stretch;
+  border-radius: 0;
+  background: none;
+  image-rendering: pixelated;
+  font-family: var(--kv-font);
+  font-size: var(--kv-fs-lg);
+  color: var(--kv-text);
+  caret-color: var(--kv-crystal);
+  outline: none;
+}
+.kv-input:focus { border-image-source: var(--kv-slot-on); }
+.kv-input:disabled { opacity: 0.6; }
+html[data-ui='v2'] .kv-input::selection { background: var(--kv-sapphire-hi); }
+
+/* ---------------------------------------------------------- 当たり（fx/luck.ts の 4 段階: 銀 → 水晶 → 紫 → 金） */
+
+[data-luck='0'] { --kv-luck: #e3eaff; --kv-luck-ink: #2a3470; }
+[data-luck='1'] { --kv-luck: #3fc4f5; --kv-luck-ink: #114a7c; }
+[data-luck='2'] { --kv-luck: #9562f2; --kv-luck-ink: #3a1d86; }
+[data-luck='3'] { --kv-luck: #ffb932; --kv-luck-ink: #6b330c; }
+
+.kv-rays { position: absolute; left: 50%; top: 50%; pointer-events: none; image-rendering: pixelated; }
+
+/* 当たった時に飛び出す字。 */
+.kv-cry {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  display: flex;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: 48px;
+  line-height: 1;
+  color: #fff;
+  /* 線を 1 段太らせてから、縁を付ける。 */
+  text-shadow: 2px 0 0 currentColor, 0 2px 0 currentColor, 2px 2px 0 currentColor, 5px 0 0 var(--kv-luck-ink), -3px 0 0 var(--kv-luck-ink), 0 5px 0 var(--kv-luck-ink), 0 -3px 0 var(--kv-luck-ink), 5px 5px 0 var(--kv-luck-ink), -3px 5px 0 var(--kv-luck-ink), 5px -3px 0 var(--kv-luck-ink), -3px -3px 0 var(--kv-luck-ink), 2px 9px 0 var(--kv-night);
+}
+.kv-cry > b { font-weight: 400; animation: kv-cry 420ms steps(12) backwards; animation-delay: calc(var(--kv-i) * 42ms); }
+/* 「！」の棒と点。字の 1 ドット（1/16em）に合わせてあるので、字の大きさに付いて伸び縮みする。 */
+.kv-cry > b[data-mark] { position: relative; width: 0.625em; -webkit-text-fill-color: transparent; text-shadow: none; }
+.kv-cry > b[data-mark]::before,
+.kv-cry > b[data-mark]::after { content: ''; position: absolute; left: 0.1875em; width: 0.1875em; background: currentColor; box-shadow: 0 0 0 3px var(--kv-luck-ink), 2px 6px 0 3px var(--kv-night); }
+.kv-cry > b[data-mark]::before { top: 0; height: 0.5625em; }
+.kv-cry > b[data-mark]::after { top: 0.75em; height: 0.1875em; }
+.kv-cry[data-luck='1'] { color: #d3f7ff; }
+.kv-cry[data-luck='2'] { color: #eadcff; }
+.kv-cry[data-luck='3'] { color: #ffe58a; }
+.kv-cry[data-luck='3'] > b { animation: kv-cry 420ms steps(12) backwards, kv-rainbow 1200ms steps(6, jump-none) infinite; animation-delay: calc(var(--kv-i) * 42ms), calc(var(--kv-i) * -200ms); }
+html[data-flash='off'] .kv-cry[data-luck='3'] > b { animation: kv-cry 420ms steps(12) backwards; animation-delay: calc(var(--kv-i) * 42ms); }
+.kv-cry[data-brief] { animation: kv-cry-out 240ms steps(4) 1300ms forwards; }
+@keyframes kv-cry { 0% { opacity: 0; translate: 0 52px; scale: 2.4; } 36% { opacity: 1; translate: 0 -16px; scale: 1.3; } 66% { translate: 0 5px; scale: 0.96; } 100% { translate: 0 0; scale: 1; } }
+@keyframes kv-cry-out { to { opacity: 0; translate: 0 -22px; } }
+@keyframes kv-rainbow { 0% { color: #fff3b0; } 20% { color: #ffc2a0; } 40% { color: #ffb0cf; } 60% { color: #d9c2ff; } 80% { color: #a9ecff; } 100% { color: #baf7c9; } }
+
+/* ---------------------------------------------------------- 覆い（モーダル） */
+
+.kv-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  /* 網目のドットで暗くする（ぼかさない）。 */
+  background: repeating-conic-gradient(rgba(7, 10, 28, 0.82) 0 25%, rgba(7, 10, 28, 0.56) 0 50%) 0 0 / 4px 4px;
+  animation: kv-fade var(--kv-fast) steps(3) both;
+}
+
+/* 後ろを見せたまま、操作だけを止める。 */
+.kv-scrim--clear { background: none; animation: none; }
+
+.kv-sheet {
+  max-width: calc(var(--stage-width, 1280px) - 64px);
+  max-height: calc(var(--stage-height, 720px) - 48px);
+  padding: 20px 24px 22px;
+  animation: kv-open var(--kv-mid) steps(5) both;
+}
+.kv-sheet:focus { outline: none; }
+
+.kv-sheet__title {
+  margin: 0 0 14px;
+  font-size: var(--kv-fs-xl);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--kv-text);
+  text-shadow: var(--kv-shade);
+}
+
+.kv-sheet__close { position: absolute; top: 12px; right: 14px; }
+
+.kv-scroll { overflow: auto; }
+.kv-scroll::-webkit-scrollbar { width: 12px; height: 12px; }
+.kv-scroll::-webkit-scrollbar-track { background: var(--kv-well); border: 2px solid var(--kv-night); }
+.kv-scroll::-webkit-scrollbar-thumb { background: var(--kv-silver-dark); border: 2px solid var(--kv-night); box-shadow: inset 2px 2px 0 var(--kv-silver); }
+.kv-scroll::-webkit-scrollbar-thumb:hover { background: var(--kv-crystal); }
+.kv-scroll::-webkit-scrollbar-corner { background: transparent; }
+
+/* ---------------------------------------------------------- 知らせ */
+
+.kv-toast {
+  position: absolute;
+  left: 50%;
+  top: 76px;
+  z-index: 90;
+  transform: translateX(-50%);
+  padding: 8px 20px 10px;
+  border: 4px solid transparent;
+  border-image: var(--kv-thin-gold) 6 / 12px stretch;
+  background: var(--kv-fill-dark) 0 0 / 8px 240px repeat-x padding-box, var(--kv-well) padding-box;
+  image-rendering: pixelated;
+  color: var(--kv-text);
+  animation: kv-rise var(--kv-mid) steps(5) both;
+  pointer-events: none;
+}
+
+.kv-alert { margin: 0; color: var(--kv-ruby-hi); font-size: var(--kv-fs-sm); }
+
+/* ---------------------------------------------------------- 体力の棒 */
+
+.kv-hp {
+  --kv-hp-ratio: 1;
+  position: relative;
+  height: 16px;
+  background: var(--kv-groove);
+  box-shadow: 0 0 0 2px var(--kv-silver-dark), 0 -2px 0 2px var(--kv-silver), 0 0 0 4px var(--kv-night);
+  margin: 4px;
+}
+/* 減った分は、白く残ってから縮む。 */
+.kv-hp::before,
+.kv-hp::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--kv-hp-ratio) * 100%);
+}
+.kv-hp::before { background: #fff3c9; transition: width 420ms var(--kv-ease) 320ms; }
+.kv-hp::after {
+  background: linear-gradient(180deg, #a9f7be 0 2px, #6ee7a2 2px 6px, #37c27f 6px calc(100% - 4px), #157052 calc(100% - 4px));
+  transition: width 120ms steps(3);
+}
+.kv-hp[data-low='true']::after { background: linear-gradient(180deg, #ffa0ac 0 2px, #ff5470 2px 6px, #d42e58 6px calc(100% - 4px), #981a48 calc(100% - 4px)); animation: kv-blink 900ms steps(2, jump-none) infinite alternate; }
+
+/* ---------------------------------------------------------- 札・印 */
+
+.kv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 0 8px 1px;
+  background: var(--kv-well);
+  box-shadow: 0 0 0 2px var(--kv-silver-dark);
+  font-size: var(--kv-fs-xs);
+  color: var(--kv-text-soft);
+  white-space: nowrap;
+}
+
+/* カードを入れる枠。カードの大きさは Card.css のまま、ここで拡大縮小する。 */
+.kv-cardslot {
+  --kv-card-scale: 1;
+  position: relative;
+  width: calc(112px * var(--kv-card-scale));
+  height: calc(156.8px * var(--kv-card-scale));
+  flex: none;
+}
+.kv-cardslot > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: scale(var(--kv-card-scale));
+  transform-origin: 0 0;
+}
+
+/* ---------------------------------------------------------- カードの横の添え書き（用語の説明・コストが変わった訳・大きいカード） */
+
+.kv-face { position: relative; flex: none; }
+.kv-note {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  padding: 10px 14px 12px;
+  overflow: hidden;
+  border: 4px solid transparent;
+  border-image: var(--kv-thin) 6 / 12px stretch;
+  background: var(--kv-well) padding-box;
+  image-rendering: pixelated;
+  color: #dfe5fb;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.kv-note p, .kv-note ul, .kv-note dl, .kv-note dd { margin: 0; padding: 0; }
+.kv-note__reason { color: var(--kv-ruby-hi); }
+.kv-note__cost p { display: flex; align-items: baseline; gap: 7px; }
+.kv-note__cost i { font-style: normal; color: var(--kv-text-faint); }
+.kv-note__cost b { font-size: 18px; font-weight: 400; line-height: 1; color: var(--kv-text-soft); }
+.kv-note__cost b[data-now] { font-size: 22px; color: var(--kv-gold); }
+.kv-note__cost ul { list-style: none; color: var(--kv-text-soft); }
+.kv-note__full { font-size: 14px; }
+.kv-note__terms { display: grid; gap: 8px; }
+.kv-note__term dt { font-size: 15px; line-height: 1.35; color: var(--kv-gold-hi); }
+.kv-note__term[data-phase='calm'] dt { color: #8fc0ff; }
+.kv-note__term[data-phase='motion'] dt { color: #ff9f94; }
+.kv-note__cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+/* 一覧・報酬・店のカードに添える。バックパックの窓（1300）より前。 */
+.kv-cardnote {
+  position: absolute;
+  z-index: 1400;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
+  animation: kv-fade 120ms steps(3) both 90ms;
+}
+.kv-cardnote[data-side='left'] { flex-direction: row-reverse; }
+.kv-cardnote__face { display: grid; justify-items: center; gap: 8px; }
+.kv-cardnote__face > .kv-cardslot { filter: drop-shadow(0 8px 0 rgba(7, 10, 28, 0.55)); }
+.kv-cardnote__face > .kv-compare { pointer-events: auto; }
+.kv-cardnote > .kv-note { width: 252px; }
+/* 書くことが「文に出てくるカード」だけなら、カードの幅まで縮める。 */
+.kv-cardnote > .kv-note:not(:has(> :not(.kv-note__cards))) { width: auto; }
+
+/* 受け取った物が、上の帯へ飛ぶ。 */
+.kv-flyer { position: absolute; z-index: 1390; pointer-events: none; will-change: transform; filter: drop-shadow(0 6px 0 rgba(7, 10, 28, 0.45)); }
+.kv-flyer > * { margin: 0; }
+
+/* ---------------------------------------------------------- 説明のポップ（v1 の部品の見た目だけ差し替える） */
+
+html[data-ui='v2'] .tip {
+  background: var(--kv-well);
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 2px var(--kv-well), 0 0 0 2px var(--kv-silver-dark), 0 -2px 0 2px var(--kv-silver), 0 0 0 4px var(--kv-night), 0 10px 0 2px rgba(7, 10, 28, 0.45);
+  font-family: var(--kv-font);
+  color: var(--kv-text);
+  line-height: 1.55;
+}
+html[data-ui='v2'] .tip__name { font-weight: 400; }
+html[data-ui='v2'] .tip__desc { color: #dfe5fb; }
+html[data-ui='v2'] .tip__status { color: var(--kv-gold); }
+html[data-ui='v2'] .tip :is(.tip__refs-panel, .tip__cost-panel) {
+  background: var(--kv-ground);
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 0 0 2px var(--kv-silver-dark), 0 0 0 4px var(--kv-night);
+}
+html[data-ui='v2'] .tip__ref + .tip__ref { border-top: 2px dotted var(--kv-line); }
+html[data-ui='v2'] .tip__ref-desc { color: #dfe5fb; }
+
+/* ---------------------------------------------------------- 動き（ドットらしく、こま送りで動かす） */
+
+@keyframes kv-fade { from { opacity: 0; } to { opacity: 1; } }
+/* 出てくる動きは translate / scale で書く（transform で書くと、中央寄せなどその要素自身の transform を消してしまう）。 */
+@keyframes kv-rise { from { opacity: 0; translate: 0 16px; } }
+/* 窓は、真ん中の線から上下に開く（開き始めを待っている間は、その線も見せない）。 */
+@keyframes kv-open { 0% { clip-path: inset(50% 0 50% 0); } 0.1% { clip-path: inset(48% 0 48% 0); } to { clip-path: inset(-10% -10% -10% -10%); } }
+@keyframes kv-poke { from { translate: 0 0; } to { translate: 4px 0; } }
+@keyframes kv-blink { from { opacity: 1; } to { opacity: 0.55; } }
+@keyframes kv-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes kv-sway { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes kv-drop { from { opacity: 0; translate: 0 -24px; } }
+@keyframes kv-slide-in { from { opacity: 0; translate: -28px 0; } }

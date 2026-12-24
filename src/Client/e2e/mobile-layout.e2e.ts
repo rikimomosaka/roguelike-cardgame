@@ -7,7 +7,7 @@ import { createAccountAndOpenMenu } from './account'
 test.use({ viewport: { width: 664, height: 390 } })
 
 test('phone-sized screen keeps the bestiary layout and scales the description popup with the stage', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await createAccountAndOpenMenu(page, 'mobile')
   await page.getByRole('button', { name: '図鑑' }).click()
   await expect(page.locator('.achievements__character-grid')).toBeVisible()

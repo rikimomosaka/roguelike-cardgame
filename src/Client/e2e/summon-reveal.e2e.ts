@@ -46,7 +46,7 @@ const settledKinds = (page: Page) => page.locator('[data-testid="summon-reveal-r
   .evaluateAll(rows => rows.map(row => (row as HTMLElement).dataset.kind))
 
 test('the drop is decided one item at a time, and the choice comes only at the end', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await createAccountAndOpenMenu(page, 'reveal-e2e')
   await recordRevealMoments(page)
   await mountFixture(page, 'summon.slime_king.r4.c2.hf.own_strength_1+own_draw_1')
@@ -118,7 +118,7 @@ test('the drop is decided one item at a time, and the choice comes only at the e
 })
 
 test('a plain drop stays quiet, and pressing the stage fast-forwards', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await createAccountAndOpenMenu(page, 'reveal-plain-e2e')
   await mountFixture(page, 'summon.jaw_worm.r1.c1.hf')
   const dialog = page.getByRole('dialog', { name: 'サモンカード' })
@@ -136,7 +136,7 @@ test('a plain drop stays quiet, and pressing the stage fast-forwards', async ({ 
 })
 
 test('the reward row stands out before the reveal and takes the rarity colour after it', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await createAccountAndOpenMenu(page, 'reveal-row-e2e')
   const cardId = 'summon.jaw_worm.r3.c1.hf.own_strength_1'
   await page.evaluate(async id => {
@@ -184,7 +184,7 @@ test('the reward row stands out before the reveal and takes the rarity colour af
 
 test('a fake-out shows a worse result first, then the promotion rewrites it into the real one', async ({ page }) => {
   test.setTimeout(120_000)
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await createAccountAndOpenMenu(page, 'reveal-promo-e2e')
   const cardId = 'summon.slime_king.r4.c2.hf.own_strength_1+own_draw_1'
   await page.evaluate(async id => {

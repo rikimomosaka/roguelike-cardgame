@@ -1,0 +1,61 @@
+// src/Client/src/v2/battle/floats.ts
+// 浮かぶ字（playback の FloatSpec）を、どこに・どう見せるか: ドットの数字・盾の増減・ただの字。
+import { DIGIT_WIDTH, type DigitTone } from '../ui/pixelDigits'
+import type { FloatSpec, FloatTone } from './playback'
+
+export type FloatLook =
+  | { kind: 'number'; value: string; tone: DigitTone; dot: number }
+  | { kind: 'block'; value: string; tone: DigitTone; dot: number }
+  | { kind: 'plan'; value: string; tone: DigitTone; dot: number }
+  | { kind: 'word'; text: string }
+
+const TONE: Readonly<Record<FloatTone, DigitTone>> = {
+  damage: 'white', poison: 'poison', burn: 'fire', block: 'crystal', guard: 'crystal', heal: 'leaf', buff: 'gold', debuff: 'violet', attack: 'ruby', fail: 'violet', trait: 'white',
+}
+
+/** ダメージの大きさで変わる、1 ドットの大きさ（舞台の px）。 */
+export const damageDot = (amount: number): number => amount >= 40 ? 6 : amount >= 18 ? 5 : 4
+
+
+/** hurt = 味方が受けた物（赤で出す）。敵へのダメージは白、大きな一撃は金。 */
+export function readFloat({ tone, text }: Pick<FloatSpec, 'tone' | 'text'>, hurt = false): FloatLook {
+  const plain = text.replaceAll('−', '-')
+  const block = /^盾 ([+-]\d+)$/.exec(plain)
+  if (block) return { kind: 'block', value: block[1], tone: 'crystal', dot: 3 }
+  // 増えた予約は、頭上の予告の横に数だけを出して、予告の数へ吸い込ませる（どの予約かは、予告の印で分かる）。
+  const plan = tone === 'attack' && /予約 ([+-]\d+)$/.exec(plain)
+  if (plan) return { kind: 'plan', value: plan[1], tone: 'gold', dot: 2 }
+  if (!/^[+-]?\d+$/.test(plain)) return { kind: 'word', text }
+  const amount = Math.abs(Number(plain))
+  const loss = tone === 'damage' || tone === 'poison' || tone === 'burn'
+  const color = tone === 'damage' ? (hurt ? 'ruby' : amount >= 18 ? 'gold' : 'white') : TONE[tone]
+  return { kind: 'number', value: plain, tone: color, dot: loss ? damageDot(amount) : tone === 'heal' ? 4 : 3 }
+}
+
+// ---------------------------------------------------------------- 置き場所
+
+/** 出る所。head = 頭上の予告の、さらに上（字）、body = 体の上（数）、plan = 頭上の予告の横（増えた予約）。どれも、顔と足元の体力には重ねない。 */
+export type Lane = 'head' | 'body' | 'plan'
+export function laneOf(spec: Pick<FloatSpec, 'tone' | 'text'>): Lane {
+  const { kind } = readFloat(spec)
+  return kind === 'word' ? 'head' : kind === 'plan' ? 'plan' : 'body'
+}
+
+/** 1 人の同じ所へ、同時に並べる数。 */
+export const SLOTS = 5
+/** 空いている、いちばん手前の段。taken = 今出ている物の段（古い順）。全部ふさがっていれば、いちばん古い物の段（その物と入れ替わる）。 */
+export function freeSlot(taken: readonly number[]): number {
+  for (let slot = 0; slot < SLOTS; slot++) if (!taken.includes(slot)) return slot
+  return taken[0]
+}
+
+/** 体の上の数の並び: 真ん中 → 右 → 左 → その間の少し下。上へは積まない（顔に重なる）。 */
+const SPOTS = [[0, 0], [1, 0], [-1, 0], [0.5, 1], [-0.5, 1]] as const
+export function bodySpot(order: number, width: number): { x: number; y: number } {
+  const [dx, dy] = SPOTS[order] ?? SPOTS[0]
+  return { x: dx * Math.max(60, width + 4), y: dy * 16 }
+}
+
+/** 数の幅（舞台の px）。盾の印は、数に少し重ねて左に付く。 */
+export const lookWidth = (look: FloatLook): number =>
+  look.kind === 'word' ? 0 : (look.value.length * (DIGIT_WIDTH - 1) + 1) * look.dot + (look.kind === 'block' ? 32 : 0)

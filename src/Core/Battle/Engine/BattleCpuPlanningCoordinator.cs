@@ -635,7 +635,11 @@ public static class BattleCpuPlanningCoordinator
                     actor.InstanceId,
                     actingActorId,
                     StringComparison.Ordinal));
-            current = EnsureParticipantsCore(current, rng, catalog, out var newIds);
+            current = EnsureParticipantsCore(current, rng, catalog, out _);
+            // 新しく来た参加者は、行動の前と見比べて数える。サモンカードの「自身の召喚ユニットがドロー・エナジー」では、
+            // カードの効果の途中で先に作られているので、すぐ上の 1 行で作った分だけを見ると数え落とす
+            // （その人だけ READY にならず、AUTO のターンが終わらなかった）。
+            var newIds = AddedCpuParticipantIds(decisionState, current);
             var reopened = ReopenReadyCpusWithLegalActions(current, catalog);
             current = reopened.State;
 
@@ -856,6 +860,15 @@ public static class BattleCpuPlanningCoordinator
 
         return new ReopenedCpuParticipants(current, reopened.ToImmutable());
     }
+
+    /// <summary>行動の前にはいなかった、CPU の参加者。</summary>
+    private static ImmutableArray<string> AddedCpuParticipantIds(BattleState before, BattleState after) =>
+        BattleParticipantAccess.EffectiveParticipants(after)
+            .Where(participant =>
+                participant.ControllerKind == BattleParticipantControllerKind.Cpu
+                && !BattleParticipantAccess.TryGet(before, participant.ParticipantId, out _))
+            .Select(participant => participant.ParticipantId)
+            .ToImmutableArray();
 
     private static IEnumerable<string> OrderParticipantIdsByActorSlot(
         BattleState state,

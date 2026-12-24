@@ -1,0 +1,153 @@
+// 図鑑の、探す・絞る操作。記録とカタログだけを差し替えて、画面の操作で確かめる（絞り方の決まりは codex/codexModel.test.ts）。
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { CardCatalogEntry } from '../../api/catalog'
+import type { BestiaryCharacterDto, BestiaryDto, EnemyCatalogEntryDto } from '../../api/types'
+import { CodexScreen } from './CodexScreen'
+
+const books = vi.hoisted(() => ({ bestiary: null as unknown }))
+vi.mock('../../api/bestiary', () => ({ getBestiary: vi.fn(async () => books.bestiary) }))
+vi.mock('../../api/history', () => ({ getHistory: vi.fn(async () => []) }))
+vi.mock('../../context/AccountContext', () => ({ useAccount: () => ({ accountId: 'alice' }) }))
+vi.mock('../ui/CardFace', () => ({ CardFace: ({ cardId }: { cardId: string }) => <i data-card={cardId} />, CardTerms: () => null }))
+vi.mock('../../hooks/useCardCatalog', () => {
+  const card = (id: string, name: string, over: Partial<CardCatalogEntry> = {}) => [id, {
+    id, name, displayName: null, rarity: 1, cardType: 'Attack', cost: 1, upgradedCost: null, upgradable: true, description: '敵単体に[N:6]アタック。', upgradedDescription: null,
+    poolKinds: ['Reward'], poolClass: 'Striker', ...over,
+  }] as const
+  const catalog = Object.fromEntries([
+    card('cut', '斬る', { code: 'SXWCA01' }), card('flash', '一閃', { code: 'S1PCA01', eligibleCharacterIds: ['default'] }),
+    card('turn', '転身', { code: 'S2PRA01', rarity: 2, eligibleCharacterIds: ['shion'] }), card('wall', '鉄壁', { code: 'GXWCS01', cardType: 'Skill', poolClass: 'Guardian' }),
+    card('jab', '小突き', { code: 'UXWCA01', poolClass: 'Universal' }), card('bite', 'かみつき', { poolClass: 'Enemy' }),
+  ])
+  const names = Object.fromEntries(Object.values(catalog).map(({ id, name }) => [id, name]))
+  return { useCardCatalog: () => ({ names, catalog }), usePotionCatalog: () => ({ names: {}, catalog: {} }) }
+})
+vi.mock('../../hooks/useRelicCatalog', () => {
+  const catalog = { lens: { name: '賢者のレンズ', rarity: 'Rare', effectText: '候補が増える' }, ember: { name: '残り火', rarity: 'Epic', effectText: '火が残る' } }
+  return { useRelicCatalog: () => ({ names: {}, catalog }) }
+})
+vi.mock('../../hooks/useEnemyCatalog', () => {
+  const foe = (id: string, name: string, tier: EnemyCatalogEntryDto['tier'], deck: string[] = []) =>
+    [id, { id, name, imageId: id, hp: 10, initialMoveId: '', heightTier: 1, act: 1, tier, deck: deck.map(cardId => ({ cardId, count: 1, upgraded: false, priority: 0 })) }] as const
+  const catalog = Object.fromEntries([foe('bat', '蝙蝠', 'Weak', ['bite']), foe('ogre', '鬼', 'Elite'), foe('ghost', '亡霊', 'Elite')])
+  return { useEnemyCatalog: () => ({ names: {}, catalog }) }
+})
+
+const person = (id: string, name: string, characterClass: BestiaryCharacterDto['characterClass'], isDiscovered = true) => ({
+  id, name, kind: 'player', maxHp: 80, imageId: null, heightTier: 1, lifetimeTurns: null, isDiscovered, description: `${name}の説明`, traitDescription: '', actions: [], summonCards: [], characterClass,
+}) as BestiaryCharacterDto
+
+const click = (target: HTMLElement) => fireEvent.click(target)
+const group = (name: string) => within(screen.getByRole('group', { name }))
+const pick = (label: string, name: string) => click(group(label).getByRole('button', { name }))
+const search = (label: string, value: string) => fireEvent.change(screen.getByRole('searchbox', { name: label }), { target: { value } })
+const cards = () => [...document.querySelectorAll<HTMLElement>('.kv-cardsbook [data-card]')].map(node => node.dataset.card)
+const niches = () => [...document.querySelectorAll('.kv-niche')].map(node => node.getAttribute('aria-label'))
+
+async function open(tab: string) {
+  render(<CodexScreen onBack={vi.fn()} />)
+  await screen.findByRole('tabpanel')
+  click(screen.getByRole('tab', { name: new RegExp(`^${tab}`) }))
+}
+
+beforeEach(() => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+  books.bestiary = {
+    schemaVersion: 1, discoveredCardBaseIds: ['cut', 'flash', 'turn', 'jab'], allKnownCardBaseIds: ['cut', 'flash', 'turn', 'wall', 'jab', 'bite'],
+    discoveredRelicIds: ['lens'], allKnownRelicIds: ['lens', 'ember'], discoveredPotionIds: [], allKnownPotionIds: [],
+    encounteredEnemyIds: ['bat', 'ogre'], allKnownEnemyIds: ['bat', 'ogre', 'ghost'], allyCharacters: [],
+    playerCharacters: [person('default', 'セラ', 'Striker'), person('shion', 'シオン', 'Striker'), person('mireille', 'ミレイユ', 'Guardian', false)],
+  } satisfies BestiaryDto
+})
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+describe('カード', () => {
+  it('所属・レアリティは重ねて選べて、「すべて」で元に戻る。見たカードには管理番号が付く', async () => {
+    await open('カード')
+    expect(cards()).toEqual(['cut', 'flash', 'jab', 'turn'])
+    expect(screen.getByText('SXWCA01')).toBeInTheDocument()
+    // まだ見ていないカードは「？」のままで、番号も出さない。
+    expect(screen.getByRole('img', { name: 'まだ見ていないカード' })).toBeInTheDocument()
+    expect(screen.queryByText('GXWCS01')).toBeNull()
+
+    pick('所属で絞る', 'ストライカー')
+    pick('所属で絞る', 'ユニバーサル')
+    pick('レアリティで絞る', 'コモン')
+    expect(cards()).toEqual(['cut', 'flash', 'jab'])
+    pick('所属で絞る', 'ストライカー')
+    expect(cards()).toEqual(['jab'])
+    pick('所属で絞る', 'すべて')
+    pick('レアリティで絞る', 'すべて')
+    expect(cards()).toEqual(['cut', 'flash', 'jab', 'turn'])
+  })
+
+  it('クラスを 1 つに絞ると主人公の顔が並び、押すと、その人の旅で出るカードだけになる', async () => {
+    await open('カード')
+    expect(screen.queryByRole('group', { name: '主人公で絞る' })).toBeNull()
+    pick('所属で絞る', 'ストライカー')
+    click(screen.getByRole('button', { name: 'シオンの旅で出るカード' }))
+    expect(cards()).toEqual(['cut', 'turn'])
+    expect(screen.getByText('シオンの旅で、報酬や商人に出るカードです。')).toBeInTheDocument()
+
+    // ユニバーサルを足しても、同じ人のまま。クラスが 2 つになったら、人では絞らない。
+    pick('所属で絞る', 'ユニバーサル')
+    expect(cards()).toEqual(['cut', 'jab', 'turn'])
+    pick('所属で絞る', 'ガーディアン')
+    expect(screen.queryByRole('group', { name: '主人公で絞る' })).toBeNull()
+    expect(cards()).toEqual(['cut', 'flash', 'jab', 'turn'])
+  })
+
+  it('まだ出会っていない主人公は、顔も名前も出さない', async () => {
+    await open('カード')
+    pick('所属で絞る', 'ガーディアン')
+    expect(screen.queryByRole('group', { name: '主人公で絞る' })).toBeNull()
+  })
+
+  it('名前や効果で探せる。当てはまる物が無ければ、そう伝える', async () => {
+    await open('カード')
+    search('カードを探す', '一閃')
+    expect(cards()).toEqual(['flash'])
+    search('カードを探す', '鉄壁')
+    expect(cards()).toEqual([])
+    expect(screen.getByText('当てはまるカードはありません。')).toBeInTheDocument()
+  })
+})
+
+describe('棚のある頁', () => {
+  it('モンスターは、強さと、使うカードの名前で絞れる。選んでいた物は、棚に無くても右に残る', async () => {
+    await open('モンスター')
+    expect(niches()).toEqual(['蝙蝠', 'まだ出会っていない', '鬼'])
+    pick('強さで絞る', '強敵')
+    expect(niches()).toEqual(['まだ出会っていない', '鬼'])
+    expect(screen.getByRole('heading', { name: '蝙蝠' })).toBeInTheDocument()
+    pick('出会ったかで絞る', '出会った')
+    expect(niches()).toEqual(['鬼'])
+    // もう一度押すと、外れる。
+    pick('強さで絞る', '強敵')
+    pick('出会ったかで絞る', '出会った')
+    search('モンスターを探す', 'かみつき')
+    expect(niches()).toEqual(['蝙蝠'])
+    search('モンスターを探す', '亡霊')
+    expect(niches()).toEqual([])
+    expect(screen.getByText('当てはまる物はありません。')).toBeInTheDocument()
+  })
+
+  it('レリックは、効果の文で探せて、まだの物だけも見られる', async () => {
+    await open('レリック')
+    search('レリックを探す', '候補')
+    expect(niches()).toEqual(['賢者のレンズ'])
+    search('レリックを探す', '')
+    pick('出会ったかで絞る', 'まだ')
+    expect(niches()).toEqual(['まだ出会っていない'])
+  })
+
+  it('人物は、名前や技の文で探せる', async () => {
+    await open('人物')
+    search('人物を探す', 'シオン')
+    expect(within(screen.getByRole('navigation', { name: '人物' })).getAllByRole('button').map(node => node.getAttribute('aria-label') ?? node.textContent)).toEqual(['出会った', 'まだ', 'シオン'])
+  })
+})

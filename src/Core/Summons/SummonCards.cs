@@ -55,13 +55,18 @@ public static class SummonCards
         return true;
     }
 
-    /// <summary>敵を、同じ能力値・同じデッキの召喚ユニットとして読む。</summary>
+    /// <summary>
+    /// 敵を、同じ能力値・同じデッキの召喚ユニットとして読む。
+    /// 初期エナジーだけは写さない（2026-12-24〜）: 敵の値は「最初のターン開始の回復の前」の残り（どの敵も 0）で、
+    /// 呼んだユニットには、呼ばれたターンの回復が無い。回復した後の値（規定値。それより多ければそのまま）を持たせて、
+    /// 呼ばれたターンから行動できるようにする。
+    /// </summary>
     public static UnitDefinition UnitFromEnemy(EnemyDefinition enemy) =>
         new(enemy.Id, enemy.Name, enemy.ImageId, enemy.Hp, enemy.InitialMoveId, enemy.Moves,
             LifetimeTurns: null,
             HeightTier: enemy.HeightTier,
             Deck: enemy.Deck,
-            InitialEnergy: enemy.InitialEnergy,
+            InitialEnergy: Math.Max(enemy.InitialEnergy, enemy.EnergyPerTurn),
             EnergyPerTurn: enemy.EnergyPerTurn,
             DrawPerTurn: enemy.DrawPerTurn,
             HandLimit: enemy.HandLimit,

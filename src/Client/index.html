@@ -5,6 +5,14 @@
     <link rel="icon" type="image/png" href="/assets/icons/status/on_hit.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>The Karmic Summoner</title>
+    <script>
+      // 読み込みの間の白い画面を見せない（夜の色 = v2 の --kv-night を先に塗る）。
+      // 従来の画面（?ui=v1）と開発画面（?dev=）では何もしない。選び方は src/uiSkin.ts と同じ（食い違うと uiSkin.test.ts が落ちる）。
+      {
+        const query = new URLSearchParams(location.search)
+        if (!query.has('dev') && !/^\s*(v1|1|classic)\s*$/i.test(query.get('ui'))) document.documentElement.style.background = '#070a1c'
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

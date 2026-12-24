@@ -1,0 +1,339 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { AudioSettingsDto } from '../../api/types'
+import { SE_CUES } from '../../audio/audioManifest'
+import { CUE_LEVEL, coinLift, kvCue, resolveCue, type KvCue } from './cues'
+import { setMood } from './mood'
+import { PixelAudioEngine } from './pixelAudio'
+import { hearWith, loudness, songTime, timeWith } from './pulse'
+import { RATE, baseMidi, drumSample, toneSample, type Drum, type ToneId } from './samples'
+import { KV_TRACKS, kvTrack, songOf } from './songs'
+import { midiToFreq, seededRandom, volumeToGain } from './tones'
+
+const ON = { master: 80, bgm: 70, se: 80, voice: 0 } as AudioSettingsDto
+const CUES = Object.keys(CUE_LEVEL) as KvCue[]
+
+/** 音の出ない AudioContext。本物と同じ所で断り（0 へは指数で下げられない）、鳴らし始めた時刻を覚える。 */
+function silentContext() {
+  const starts: number[] = []
+  const finite = (...values: number[]) => { if (!values.every(Number.isFinite)) throw new TypeError('数でない値') }
+  // 本物と同じく、音量は 1（開いたまま）から始まる。閉じずに先の時刻へ予約すると、鳴り始めの 1 標本が漏れてぷつっと鳴る。
+  const param = (start = 0) => {
+    const made = {
+      value: start,
+      setValueAtTime: (value: number, at: number) => {
+        finite(value, at)
+        if (start === 1 && made.value === 1 && at > context.currentTime) throw new Error('音量を閉じないまま、先の時刻へ予約した')
+      },
+      linearRampToValueAtTime: (value: number, at: number) => finite(value, at),
+      setTargetAtTime: (value: number, at: number, constant: number) => { finite(value, at, constant); made.value = value },
+      exponentialRampToValueAtTime: (value: number, at: number) => {
+        finite(value, at)
+        if (value <= 0) throw new RangeError('exponentialRampToValueAtTime に 0 以下')
+      },
+      cancelScheduledValues: () => undefined,
+    }
+    return made
+  }
+  type Node = ReturnType<typeof node>
+  const node = () => {
+    const made = {
+      gain: param(1), frequency: param(), Q: param(), pan: param(), delayTime: param(), playbackRate: { ...param(), value: 1 },
+      threshold: param(), ratio: param(), attack: param(), release: param(), type: '', loop: false, curve: null as unknown,
+      buffer: null as null | { getChannelData: () => Float32Array; duration: number },
+      connect: (to: unknown) => to, disconnect: vi.fn(), start: (at: number) => { finite(at); starts.push(at) }, stop: (at: number) => finite(at),
+    }
+    return made
+  }
+  const gains: Node[] = []
+  const context = {
+    currentTime: 0, sampleRate: 8000, state: 'running' as AudioContextState, destination: {},
+    createGain: () => { const made = node(); gains.push(made); return made },
+    createOscillator: node, createBiquadFilter: node, createStereoPanner: node, createDynamicsCompressor: node, createConvolver: node, createWaveShaper: node, createDelay: node, createBufferSource: node,
+    createAnalyser: () => ({ ...node(), fftSize: 2048, getFloatTimeDomainData: (wave: Float32Array) => { wave.fill(0.2) } }),
+    createBuffer: (_channels: number, length: number, rate: number) => {
+      const data = new Float32Array(length)
+      return { getChannelData: () => data, duration: length / rate }
+    },
+    suspend: vi.fn(async () => { context.state = 'suspended' }), resume: vi.fn(async () => { context.state = 'running' }), close: vi.fn(async () => undefined),
+  }
+  return { context, starts, gains }
+}
+
+function engine(settings: Partial<AudioSettingsDto> = {}) {
+  const { context, starts, gains } = silentContext()
+  const createContext = vi.fn(() => context as unknown as AudioContext)
+  const made = new PixelAudioEngine({ createContext })
+  made.setSettings({ ...ON, ...settings })
+  /** 曲の時計と、先の拍を仕込む時計を、いっしょに進める。 */
+  const pass = (seconds: number) => {
+    for (let i = 0; i < seconds * 10; i++) {
+      context.currentTime += 0.1
+      vi.advanceTimersByTime(100)
+    }
+  }
+  return { audio: made, context, createContext, starts, gains, pass }
+}
+
+beforeEach(() => { vi.useFakeTimers(); setMood('action'); hearWith(null); timeWith(null) })
+afterEach(() => { vi.useRealTimers() })
+
+describe('鳴らさない時', () => {
+  it.each([
+    ['全体の音量が 0', { master: 0 }],
+    ['曲も効果音も 0', { bgm: 0, se: 0 }],
+  ])('%s なら、操作しても AudioContext を作らない', async (_name, settings) => {
+    const { audio, createContext } = engine(settings)
+    audio.playBgm(kvTrack('battle'))
+    await audio.unlock()
+    expect(await audio.playSe(kvCue('hit'))).toBe(false)
+    expect(audio.playComboTone(3)).toBe(false)
+    expect(createContext).not.toHaveBeenCalled()
+  })
+
+  it('最初の操作までは鳴らさず、操作されたら頼まれていた曲から始める', async () => {
+    const { audio, createContext } = engine()
+    audio.playBgm(kvTrack('map'))
+    expect(await audio.playSe(kvCue('tap'))).toBe(false)
+    expect(createContext).not.toHaveBeenCalled()
+    await audio.unlock()
+    expect(createContext).toHaveBeenCalledTimes(1)
+    expect(audio.playingTrack).toBe('map')
+  })
+
+  it('途中で消音にすると止まり、戻すと同じ曲を続ける', async () => {
+    const { audio, context, starts, pass } = engine()
+    audio.playBgm(kvTrack('battle'))
+    await audio.unlock()
+    pass(2)
+    audio.setSettings({ ...ON, master: 0 })
+    expect(audio.playingTrack).toBeNull()
+    expect(context.suspend).toHaveBeenCalled()
+    const before = starts.length
+    pass(6)
+    expect(starts).toHaveLength(before)
+    audio.setSettings(ON)
+    expect(audio.playingTrack).toBe('battle')
+  })
+
+  it('片付けた後は鳴らない', async () => {
+    const { audio, context } = engine()
+    await audio.unlock()
+    audio.destroy()
+    expect(context.close).toHaveBeenCalledTimes(1)
+    expect(await audio.playSe(kvCue('tap'))).toBe(false)
+  })
+})
+
+describe('効果音', () => {
+  it('全部の効果音を鳴らせる', async () => {
+    const { audio, starts } = engine()
+    await audio.unlock()
+    for (const cue of CUES) {
+      const before = starts.length
+      expect(await audio.playSe(kvCue(cue, { pan: 0.4 })), cue).toBe(true)
+      expect(starts.length, cue).toBeGreaterThan(before)
+      vi.advanceTimersByTime(100)
+    }
+  })
+
+  it('同じ音を続けて頼まれても重ねない。取り消された音は鳴らさない', async () => {
+    const { audio } = engine()
+    await audio.unlock()
+    expect(await audio.playSe(kvCue('hit'))).toBe(true)
+    expect(await audio.playSe(kvCue('hit'))).toBe(false)
+    vi.advanceTimersByTime(100)
+    expect(await audio.playSe(kvCue('hit', { isCancelled: () => true }))).toBe(false)
+  })
+
+  it('コンボの音は、何枚つないでも鳴る', async () => {
+    const { audio } = engine()
+    await audio.unlock()
+    for (const combo of [1, 5, 15, 40]) expect(audio.playComboTone(combo)).toBe(true)
+  })
+
+  it('従来の音の名前は、全部 v2 の効果音に読み替えられる', () => {
+    for (const [name, variants] of Object.entries(SE_CUES)) {
+      for (const { src } of variants) expect(resolveCue(src), `${name} (${src})`).not.toBeNull()
+    }
+    expect(resolveCue('crystal:combo-4')).toBe('energy')
+    expect(resolveCue('kv:hit')).toBe('hit')
+    expect([resolveCue('kv:nope'), resolveCue('https://example.com/a.mp3')]).toEqual([null, null])
+  })
+})
+
+describe('曲', () => {
+  it.each(KV_TRACKS)('%s は、最後の小節まで途切れずに続く', async (id) => {
+    const { audio, starts, pass } = engine()
+    await audio.unlock()
+    audio.playBgm(kvTrack(id))
+    const { barSeconds, bars } = songOf(id)
+    const long = Math.ceil(barSeconds * (bars.length + 1))
+    pass(long)
+    expect(starts.length).toBeGreaterThan(64)
+    // 仕込みが遅れて、過ぎた時刻に鳴らす音が無い。
+    expect(Math.min(...starts)).toBeGreaterThan(0)
+    const sorted = [...starts].sort((a, b) => a - b)
+    const gaps = sorted.slice(1).map((at, index) => at - sorted[index])
+    expect(Math.max(...gaps)).toBeLessThan(barSeconds + 0.1)
+    if (id === 'result') expect(sorted[sorted.length - 1]).toBeLessThan(barSeconds * bars.length + 0.2)
+    else expect(sorted[sorted.length - 1]).toBeGreaterThan(long - barSeconds * 2)
+  })
+
+  it('同じ曲を頼まれても、頭から始め直さない', async () => {
+    const { audio, starts } = engine()
+    await audio.unlock()
+    audio.playBgm(kvTrack('boss'))
+    const before = starts.length
+    audio.playBgm(kvTrack('boss'))
+    expect(starts).toHaveLength(before)
+    audio.playBgm(kvTrack('title'))
+    expect(audio.playingTrack).toBe('title')
+  })
+
+  it('場面の様子が変わると、曲を止めずに楽器の大きさだけが変わる', async () => {
+    const { audio, gains, starts } = engine()
+    await audio.unlock()
+    audio.playBgm(kvTrack('battle'))
+    const { drums, heart, lead } = songOf('battle').channels
+    const levels = () => gains.map(node => node.gain.value)
+    expect(levels()).toContain(drums.level)
+    const before = starts.length
+    setMood('calm')
+    expect(levels()).toContain(drums.level * 0.5)
+    setMood('danger')
+    expect(levels()).toContain(heart.level)
+    expect(levels()).toContain(lead.level)
+    expect([audio.playingTrack, starts.length]).toEqual(['battle', before])
+  })
+
+  it('歩いた道の曲も鳴らせて、今どこが聞こえているかを知らせる。離れた後は、仕込んだ音ごと外す', async () => {
+    const { audio, context, gains, starts, pass } = engine()
+    const road = 'result#SEEMRLTB' as const
+    await audio.unlock()
+    expect(songTime()).toBeNull()
+    const first = gains.length
+    audio.playBgm(kvTrack(road))
+    const out = gains[first]
+    pass(4)
+    expect(audio.playingTrack).toBe(road)
+    expect(songTime()?.id).toBe(road)
+    // 頭から 4 秒（鳴らし始める前の、波を作る間を引く）。
+    const { seconds } = songTime()!
+    expect(seconds).toBeGreaterThan(3)
+    expect(seconds).toBeLessThan(4)
+    pass(1)
+    expect(songTime()!.seconds - seconds).toBeCloseTo(1)
+    // 裏に回って時計が止まっている間は、分からない（灯りは自分の時計で進む）。
+    context.state = 'suspended'
+    expect(songTime()).toBeNull()
+    context.state = 'running'
+
+    audio.playBgm(kvTrack('title'), { fadeMs: 900 })
+    expect(out.disconnect).not.toHaveBeenCalled()
+    pass(1.2)
+    expect(out.disconnect).toHaveBeenCalled()
+    expect(songTime()?.id).toBe('title')
+    audio.stopBgm()
+    expect(songTime()).toBeNull()
+    const before = starts.length
+    pass(5)
+    expect(starts).toHaveLength(before)
+  })
+
+  it('知らない曲の名前は、鳴らしている曲に触らない', async () => {
+    const { audio } = engine()
+    await audio.unlock()
+    audio.playBgm(kvTrack('map'))
+    for (const src of ['kv:nope', 'kv:map#SEB', 'kv:result#', 'kv:result#<b>', 'https://example.com/a.mp3']) audio.playBgm({ id: src, src, loop: false })
+    expect(audio.playingTrack).toBe('map')
+  })
+
+  it('世界の灯りが聞く「曲の大きさ」は、曲が鳴っている間だけ届く', async () => {
+    const { audio } = engine()
+    expect(loudness()).toBe(0)
+    await audio.unlock()
+    expect(loudness()).toBe(0)
+    audio.playBgm(kvTrack('boss'))
+    expect(loudness()).toBeCloseTo(0.2)
+    audio.stopBgm()
+    expect(loudness()).toBe(0)
+    audio.playBgm(kvTrack('boss'))
+    audio.destroy()
+    expect(loudness()).toBe(0)
+  })
+})
+
+/** 波の実際の高さが、near（Hz）から何セントずれているか。前後 80 セントの強さの重心で測る。 */
+function centsOff(data: Float32Array, near: number): number {
+  const size = Math.min(data.length, 32000)
+  let sum = 0
+  let weighted = 0
+  for (let off = -80; off <= 80; off += 5) {
+    const turn = 2 * Math.PI * near * Math.pow(2, off / 1200) / RATE
+    let re = 0
+    let im = 0
+    for (let i = 0; i < size; i++) {
+      const level = data[i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / size))
+      re += level * Math.cos(turn * i)
+      im += level * Math.sin(turn * i)
+    }
+    const power = re * re + im * im
+    sum += power
+    weighted += power * off
+  }
+  return weighted / sum
+}
+
+describe('楽器の波', () => {
+  const TONES: readonly ToneId[] = ['strings', 'violin', 'horn', 'brass', 'flute', 'ocarina', 'pulse', 'choir', 'organ', 'harp', 'pizz', 'bass', 'celesta', 'musicbox', 'bell', 'gong', 'timpani']
+
+  it.each(TONES)('%s は、言った通りの高さで鳴り、割れない', (tone) => {
+    for (const midi of [52, 76]) {
+      const sample = toneSample(tone, baseMidi(tone, midi))
+      expect(sample.data.every(Number.isFinite)).toBe(true)
+      expect(sample.data.reduce((most, value) => Math.max(most, Math.abs(value)), 0)).toBeLessThan(1.6)
+      expect(Math.abs(centsOff(sample.data, midiToFreq(sample.midi))), `${tone} ${midi}`).toBeLessThan(6)
+    }
+  })
+
+  it('くり返す波は、終わりと頭がつながっている', () => {
+    for (const tone of ['strings', 'violin', 'choir', 'organ', 'pulse'] as const) {
+      const { data, loop } = toneSample(tone, 60)
+      expect(loop).toBe(true)
+      let step = 0
+      for (let i = 1; i < data.length; i++) step = Math.max(step, Math.abs(data[i] - data[i - 1]))
+      expect(Math.abs(data[0] - data[data.length - 1]), tone).toBeLessThanOrEqual(step)
+    }
+  })
+
+  it('太鼓は、いちばん大きい所が 1 で、最後は消えている', () => {
+    for (const kind of ['kick', 'snare', 'brush', 'hat', 'open', 'crash', 'tom', 'wood', 'shaker'] satisfies Drum[]) {
+      const { data } = drumSample(kind)
+      expect(data.reduce((most, value) => Math.max(most, Math.abs(value)), 0), kind).toBeCloseTo(1, 1)
+      expect(Math.abs(data[data.length - 1])).toBeLessThan(0.001)
+    }
+  })
+})
+
+describe('部品', () => {
+  it('音量は 0 で無音、100 で等倍。範囲の外は端に丸める', () => {
+    expect([volumeToGain(0), volumeToGain(100), volumeToGain(-5), volumeToGain(400), volumeToGain(Number.NaN)]).toEqual([0, 1, 0, 1, 0])
+    expect(volumeToGain(50)).toBeLessThan(0.5)
+    expect([midiToFreq(69), midiToFreq(81)]).toEqual([440, 880])
+  })
+
+  it('飛んで入る金貨の音は、1 枚ごとに上がっていき、いつもの高さで止まる', () => {
+    const lifts = Array.from({ length: 18 }, (_, index) => coinLift(index))
+    expect(lifts.slice(0, 6)).toEqual([-12, -10, -8, -5, -3, 0])
+    expect(lifts.slice(6).every(lift => lift === 0)).toBe(true)
+  })
+
+  it('乱数は種ごとに決まり、0〜1 に収まる', () => {
+    const [a, b] = [seededRandom(5), seededRandom(5)]
+    for (let i = 0; i < 50; i++) {
+      const value = a()
+      expect(value).toBe(b())
+      expect(value >= 0 && value < 1).toBe(true)
+    }
+  })
+})

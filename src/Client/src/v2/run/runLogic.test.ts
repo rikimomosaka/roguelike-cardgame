@@ -1,0 +1,229 @@
+import { describe, expect, it } from 'vitest'
+import type { MapDto, RunSnapshotDto, RunStateDto } from '../../api/types'
+import {
+  activeLayer, canEnterStart, canReopenHere, eventSelectionPending, isRunResult, layoutMap, mapBox, nodeJitter,
+  reachableNodeIds, relicsShown, requiredChoicePending, rewardFan, shownKind, travelledEdges,
+} from './runLogic'
+import { roadAt, roadStones } from './roads'
+import { scenePlace } from './scenePlace'
+import { actWipe, battleWipe, paintWipe } from './wipes'
+
+const map: MapDto = {
+  startNodeId: 0,
+  bossNodeId: 5,
+  nodes: [
+    { id: 0, row: 0, column: 2, kind: 'Start', outgoingNodeIds: [1, 2] },
+    { id: 1, row: 1, column: 1, kind: 'Enemy', outgoingNodeIds: [3] },
+    { id: 2, row: 1, column: 3, kind: 'Unknown', outgoingNodeIds: [3, 4] },
+    { id: 3, row: 2, column: 1, kind: 'Rest', outgoingNodeIds: [5] },
+    { id: 4, row: 2, column: 4, kind: 'Elite', outgoingNodeIds: [5] },
+    { id: 5, row: 3, column: 2, kind: 'Boss', outgoingNodeIds: [] },
+  ],
+}
+
+function snapshot(run: Partial<RunStateDto>): RunSnapshotDto {
+  return {
+    map,
+    run: {
+      schemaVersion: 10, currentAct: 1, currentNodeId: 0, visitedNodeIds: [0], unknownResolutions: {},
+      characterId: 'default', currentHp: 70, maxHp: 80, gold: 99, deck: [], backpack: { width: 3, height: 3, items: [] },
+      activeBattle: null, activeReward: null, activeMerchant: null, activeEvent: null, activeRestPending: false,
+      activeRestCompleted: false, relics: [], playSeconds: 0, progress: 'InProgress', savedAtUtc: '',
+      activeActStartRelicChoice: null, ...run,
+    },
+  }
+}
+
+const reward: RunStateDto['activeReward'] = {
+  gold: 10, goldClaimed: false, potionId: null, potionClaimed: false, cardChoices: [], cardStatus: 'Pending',
+  relicId: null, relicClaimed: false, isBossReward: false, rerollUsed: false, rerollAvailable: false,
+}
+const event: NonNullable<RunStateDto['activeEvent']> = {
+  eventId: 'x', name: 'x', startMessage: '', choices: [], chosenIndex: null,
+}
+
+describe('どの窓を開くか', () => {
+  it('戦闘中は何も開かない', () => {
+    const { run } = snapshot({ activeBattle: { encounterId: 'e', enemies: [], outcome: 'Pending' }, activeReward: reward })
+    expect(activeLayer(run, {})).toBeNull()
+  })
+
+  it('閉じた窓は開き直すまで出さないが、開き直せる物として残る', () => {
+    const { run } = snapshot({ activeReward: reward })
+    expect(activeLayer(run, {})).toBe('reward')
+    expect(activeLayer(run, { reward: true })).toBeNull()
+    expect(canReopenHere(run)).toBe(true)
+    expect(canReopenHere(snapshot({}).run)).toBe(false)
+  })
+
+  it('イベントで報酬を得た時は、結果を読んでから報酬を開く', () => {
+    const { run } = snapshot({ activeReward: reward, activeEvent: { ...event, chosenIndex: 0 } })
+    expect(activeLayer(run, {})).toBe('event')
+    expect(activeLayer(run, { event: true })).toBe('reward')
+  })
+
+  it('カードを選び終えるまで、閉じたイベントもまた出す', () => {
+    const { run } = snapshot({
+      activeEvent: { ...event, chosenIndex: 0, pendingRelicSelection: { lose: false, prompt: '', relicIds: ['a'] } },
+    })
+    expect(eventSelectionPending(run)).toBe(true)
+    expect(activeLayer(run, { event: true })).toBe('event')
+  })
+})
+
+describe('進める所', () => {
+  it('訪れた今のマスから、つながるマスへ進める', () => {
+    expect(reachableNodeIds(snapshot({}))).toEqual([1, 2])
+    expect(reachableNodeIds(snapshot({ currentNodeId: 2, visitedNodeIds: [0, 2] }))).toEqual([3, 4])
+  })
+
+  it('出発点に触れるまでは進めない', () => {
+    const fresh = snapshot({ visitedNodeIds: [] })
+    expect(canEnterStart(fresh)).toBe(true)
+    expect(reachableNodeIds(fresh)).toEqual([])
+    expect(canEnterStart(snapshot({}))).toBe(false)
+  })
+
+  it('選び終えていない物があると進めない。受け取っていない報酬は進むのを止めない', () => {
+    expect(reachableNodeIds(snapshot({ activeEvent: event }))).toEqual([])
+    expect(reachableNodeIds(snapshot({ activeRestPending: true }))).toEqual([])
+    expect(reachableNodeIds(snapshot({ activeRestPending: true, activeRestCompleted: true }))).toEqual([1, 2])
+    expect(reachableNodeIds(snapshot({ activeReward: reward }))).toEqual([1, 2])
+    expect(requiredChoicePending(snapshot({ activeActStartRelicChoice: { relicIds: ['a'] } }).run)).toBe(true)
+  })
+
+  it('終わったランでは進めない', () => {
+    expect(reachableNodeIds(snapshot({ progress: 'GameOver' }))).toEqual([])
+  })
+})
+
+describe('地図の見せ方', () => {
+  it('？の中身は、訪れた後か見えている時だけ出す', () => {
+    const unknown = map.nodes[2]
+    expect(shownKind(unknown, snapshot({ unknownResolutions: { 2: 'Merchant' } }).run)).toBe('Unknown')
+    expect(shownKind(unknown, snapshot({ unknownResolutions: { 2: 'Merchant' }, unknownRoomsRevealed: true }).run)).toBe('Merchant')
+    expect(shownKind(unknown, snapshot({ unknownResolutions: { 2: 'Merchant' }, visitedNodeIds: [0, 2] }).run)).toBe('Merchant')
+  })
+
+  it('歩いた道だけを金の石でつなぐ', () => {
+    expect([...travelledEdges(snapshot({ currentNodeId: 3, visitedNodeIds: [0, 2, 3] }))]).toEqual(['0>2', '2>3'])
+  })
+
+  it('段は左から右、出発点とボスは縦の中央。同じ地図はいつも同じ並び', () => {
+    const box = { left: 100, top: 80, width: 900, height: 480 }
+    const points = layoutMap(map, box)
+    expect(points.get(0)).toEqual({ x: 100, y: 320 })
+    expect(points.get(5)).toEqual({ x: 1000, y: 320 })
+    expect(points.get(1)!.x).toBeLessThan(points.get(3)!.x)
+    expect(points.get(1)!.y).toBeLessThan(points.get(2)!.y)
+    expect(layoutMap(map, box)).toEqual(points)
+  })
+
+  it('ずれは -1〜1 に収まる', () => {
+    for (let id = 0; id < 200; id++) {
+      expect(Math.abs(nodeJitter(id, 1))).toBeLessThanOrEqual(1)
+    }
+  })
+
+  it('地図は、小さい舞台でも大きい舞台でも、上の帯と下の凡例に重ならない', () => {
+    for (const stage of [{ width: 1280, height: 720 }, { width: 1584, height: 720 }, { width: 1280, height: 1024 }]) {
+      const box = mapBox(stage)
+      expect(box.top).toBeGreaterThan(54 + 40)
+      expect(box.top + box.height).toBeLessThan(stage.height - 110)
+      expect(box.left + box.width).toBeLessThan(stage.width - 40)
+    }
+  })
+
+  it('道は両端のマスをつなぎ、石は印の大きさの分だけ離れた所から等しい間で並ぶ', () => {
+    const from = { x: 0, y: 0 }
+    const to = { x: 100, y: 40 }
+    expect(roadAt(from, to, 3, 0)).toEqual(from)
+    expect(roadAt(from, to, 3, 1)).toEqual(to)
+    const stones = roadStones({ from, to, gaps: [20, 30], seed: 3 }, 12)
+    expect(Math.hypot(stones[0].x, stones[0].y)).toBeCloseTo(20, 0)
+    const last = stones[stones.length - 1]
+    expect(Math.hypot(last.x - 100, last.y - 40)).toBeCloseTo(30, 0)
+    const steps = stones.slice(1).map((stone, i) => Math.hypot(stone.x - stones[i].x, stone.y - stones[i].y))
+    expect(Math.max(...steps) - Math.min(...steps)).toBeLessThan(1.5)
+    // 印どうしが近すぎる時は、石を置かない。
+    expect(roadStones({ from, to: { x: 30, y: 0 }, gaps: [20, 20], seed: 1 }, 12)).toEqual([])
+  })
+})
+
+describe('rewardFan（報酬のカードの並べ方）', () => {
+  const width = ({ scale, gap }: ReturnType<typeof rewardFan>, count: number) => count * 112 * scale + gap * (count - 1)
+
+  it('何枚でも、並びが窓の幅に収まる', () => {
+    for (let count = 1; count <= 8; count++) expect(width(rewardFan(count), count)).toBeLessThanOrEqual(620)
+  })
+
+  it('枚数が少ない時に大きくなりすぎず、増えるほど小さくなる', () => {
+    const scales = [1, 2, 3, 4, 5].map(count => rewardFan(count).scale)
+    expect(scales[0]).toBe(1.66)
+    expect([...scales].sort((a, b) => b - a)).toEqual(scales)
+    expect(rewardFan(0).scale).toBe(1.66)
+  })
+})
+
+describe('relicsShown（上の帯のレリックの並べ方）', () => {
+  it('並びきる間は全部。並びきらない時は、「＋N」まで入れても幅を超えない', () => {
+    for (let width = 100; width <= 640; width += 7) {
+      for (let count = 0; count <= 30; count++) {
+        const shown = relicsShown(count, width)
+        if (shown === count) expect(count * 35 - 3).toBeLessThanOrEqual(Math.max(width, 32))
+        else expect(shown * 35 + 65).toBeLessThanOrEqual(width)
+      }
+    }
+    expect(relicsShown(5, 640)).toBe(5)
+    expect(relicsShown(17, 520)).toBe(13)
+  })
+})
+
+describe('場面転換の見た目', () => {
+  it('戦いの種類で色が違い、層の始まりには層の名前を出す', () => {
+    expect(new Set((['Enemy', 'Elite', 'Boss'] as const).map(kind => battleWipe(kind).tone)).size).toBe(3)
+    expect(battleWipe('Boss')).toMatchObject({ word: 'ボス', label: 'ボスとの戦闘が始まります' })
+    expect(actWipe(2)).toMatchObject({ word: '第2層' })
+  })
+
+  it('覆う幕は最後に画面を全部ふさぎ、引き払う幕は最後に何も残さない', () => {
+    const field = { width: 60, height: 36, out: new Uint32Array(60 * 36) }
+    const base = { ms: 0, tone: 'crystal', from: { x: 5, y: 30 } } as const
+    paintWipe(field, { ...base, phase: 'cover', t: 0 })
+    const first = field.out.filter(value => value === 0).length
+    expect(first).toBeGreaterThan(60 * 36 * 0.9)
+    paintWipe(field, { ...base, phase: 'cover', t: 1 })
+    expect(field.out.every(value => value !== 0)).toBe(true)
+    paintWipe(field, { ...base, phase: 'leave', t: 0 })
+    expect(field.out.filter(value => value === 0).length).toBeLessThan(60 * 36 * 0.1)
+    paintWipe(field, { ...base, phase: 'leave', t: 1 })
+    expect(field.out.filter(value => value !== 0).length).toBeLessThan(60 * 36 * 0.02)
+  })
+})
+
+describe('場面ごとの、世界の場所', () => {
+  it('戦闘は戦場、地図は層の景色、イベントはその絵', () => {
+    const { run } = snapshot({ activeEvent: { ...event, backgroundId: 'catacombs' } })
+    expect(scenePlace(run, 'Event', 'event', true).place).toBe('field1')
+    expect(scenePlace(run, 'Event', null, false).place).toBe('act1')
+    expect(scenePlace(run, 'Event', 'event', false).place).toBe('event:catacombs')
+  })
+
+  it('ボスとの戦いは、層ごとの、ボスだけの戦場。勝った後の報酬も、そこで受け取る', () => {
+    const { run } = snapshot({ currentAct: 2 })
+    expect(scenePlace(run, 'Boss', null, true).place).toBe('boss2')
+    expect(scenePlace(run, 'Boss', 'reward', false).place).toBe('boss2')
+    expect(scenePlace(run, 'Boss', null, false).place).toBe('act2')
+    expect(scenePlace(run, 'Elite', null, true).place).toBe('field2')
+  })
+
+  it('報酬は、手に入れた場所で受け取る', () => {
+    expect(scenePlace(snapshot({}).run, 'Enemy', 'reward', false).place).toBe('field1')
+    expect(scenePlace(snapshot({}).run, 'Treasure', 'reward', false).place).toBe('treasure')
+    expect(scenePlace(snapshot({ activeEvent: event }).run, 'Event', 'reward', false).place).toBe('event:x')
+  })
+})
+
+it('結果と進行中のランを見分ける', () => {
+  expect(isRunResult(snapshot({}))).toBe(false)
+})

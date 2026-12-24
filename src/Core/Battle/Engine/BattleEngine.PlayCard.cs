@@ -353,7 +353,7 @@ public static partial class BattleEngine
         // 枚数は代償の数（代償2 なら 2 枚）。1 枚ずつ選ぶので、カースが足りなければ残りはほかの手札から。
         // コストと同じ扱いなので、攪乱で効果が出なくても払う。再演・残光の再実行では払わない。
         for (int paid = 0, sacrificeCount = CardKeywords.SacrificeCount(keywords); paid < sacrificeCount; paid++)
-            s = PaySacrifice(s, actingActor.InstanceId, playedCard, events, ref order, rng, catalog);
+            s = PaySacrifice(s, actingActor.InstanceId, playedCard, cardSource, events, ref order, rng, catalog);
 
         var caster = FindParticipantCaster(s, actingActor.InstanceId)
             ?? updatedActor;
@@ -418,7 +418,7 @@ public static partial class BattleEngine
     /// 手札が使ったカードだけの時は何も除外しない（そのまま使える。代償2 で手札が足りない時は、ある分だけ払う）。
     /// </summary>
     private static BattleState PaySacrifice(
-        BattleState state, string casterActorInstanceId, BattleCardInstance playedCard,
+        BattleState state, string casterActorInstanceId, BattleCardInstance playedCard, CombatSource cardSource,
         List<BattleEvent> events, ref int order, IRng rng, DataCatalog catalog)
     {
         var others = state.Hand
@@ -444,11 +444,13 @@ public static partial class BattleEngine
             TargetInstanceId: picked.InstanceId,
             CardId: picked.CardDefinitionId,
             Amount: 1,
-            Note: curses.Count > 0 ? "curse" : null));
+            Note: curses.Count > 0 ? "curse" : null,
+            Source: cardSource));
         events.Add(new BattleEvent(
             BattleEventKind.Exhaust, Order: order++,
             CasterInstanceId: casterActorInstanceId,
-            Amount: 1, Note: "hand"));
+            Amount: 1, Note: "hand",
+            Source: cardSource));
 
         // 除外のレリック・アーツ（OnCardExhausted）と、特性「カードが除外された時」。
         var (afterRelic, relicEvents) = RelicTriggerProcessor.FireFromProjectedOwner(

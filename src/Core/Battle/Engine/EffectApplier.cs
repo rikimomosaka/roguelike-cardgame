@@ -50,7 +50,26 @@ internal static partial class EffectApplier
             state, caster, effect, rng, catalog, source, causeChain, playingCardInstanceId, sourcePoolClass);
         // バフ「執行」: 付いた・除外が増えた直後から、攻勢の上げ幅を合わせる。
         // 味方の行動中は、state の除外は行動しているキャラ（caster）のもの。
-        return (ExecutionRules.Sync(next, caster.Side == ActorSide.Ally ? caster.InstanceId : null), events);
+        return (
+            ExecutionRules.Sync(next, caster.Side == ActorSide.Ally ? caster.InstanceId : null),
+            Attribute(events, source));
+    }
+
+    /// <summary>
+    /// 効果で起きた出来事に、その効果の元（カード・戦技・レリックなど）を付ける（2026-12-24〜。画面の「前のターン」の記録が線で結ぶ）。
+    /// 自分の元を持つ出来事（続けて働いた特性・レリックなど）は変えない。復活で戻った HP は、減らしたカードのせいではないので付けない。
+    /// </summary>
+    private static IReadOnlyList<BattleEvent> Attribute(IReadOnlyList<BattleEvent> events, CombatSource? source)
+    {
+        if (source is null) return events;
+        BattleEvent[]? attributed = null;
+        for (int i = 0; i < events.Count; i++)
+        {
+            if (events[i].Source is not null || events[i].Note == BattleStatusIds.Revive) continue;
+            attributed ??= events.ToArray();
+            attributed[i] = events[i] with { Source = source };
+        }
+        return attributed ?? events;
     }
 
     private static (BattleState, IReadOnlyList<BattleEvent>) ApplyCore(

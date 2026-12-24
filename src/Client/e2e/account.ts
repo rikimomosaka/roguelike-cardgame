@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 /**
  * ログイン画面から新しいアカウントを作り、メインメニューを操作できる状態にする。
@@ -31,4 +31,14 @@ export async function declineTutorialOffer(page: Page): Promise<void> {
     if (await dialogue.isVisible()) await advance.click({ timeout: 500 })
     await expect(dialogue).toBeHidden({ timeout: 500 })
   }).toPass()
+}
+
+/** 旧 UI のマップの開始マスを押して、レリックの選択を開く。マップが出た直後は押しても届かないことがあるので、出るまで押し直す。 */
+export async function openStartRelic(page: Page): Promise<Locator> {
+  const relic = page.getByRole('dialog', { name: 'レリックを選ぶ' })
+  await expect(async () => {
+    if (!(await relic.isVisible())) await page.locator('[data-start-entry="true"]').click({ force: true, timeout: 1_000 })
+    await expect(relic).toBeVisible({ timeout: 1_500 })
+  }).toPass({ timeout: 20_000 })
+  return relic
 }

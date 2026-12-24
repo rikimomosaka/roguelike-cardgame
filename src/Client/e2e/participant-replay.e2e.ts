@@ -90,7 +90,7 @@ test('participant replay presents the card and progressive shared-resolution att
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(state) })
   })
 
-  await page.goto('/')
+  await page.goto('/?ui=v1')
   await page.evaluate(async () => {
     const fixture = await import('/e2e/participant-replay.fixture.tsx')
     await fixture.mountParticipantReplayFixture()

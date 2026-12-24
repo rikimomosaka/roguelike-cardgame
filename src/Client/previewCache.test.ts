@@ -2,7 +2,7 @@
 import http from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { STATIC_CACHE_CONTROL, applyStaticCache, staticCacheControl } from './previewCache'
+import { STATIC_CACHE_CONTROL, applyStaticCache, fromThisPc, guardPrivateApi, isPrivateApi, staticCacheControl } from './previewCache'
 
 describe('staticCacheControl', () => {
   const shared = 'abc-def.trycloudflare.com'
@@ -41,10 +41,63 @@ describe('staticCacheControl', () => {
     }
   })
 
+  it('on a fixed address (LAN, Tailscale) keeps only the built files whose name changes with their contents', () => {
+    for (const host of ['100.84.229.64:4173', '192.168.0.20:4173', 'my-pc.tail1234.ts.net']) {
+      for (const url of ['/assets/boot-CXwDWhNp.js', '/assets/boot-Ba9yxGP3.css', '/assets/dotgothic16-japanese-400-normal-DqORjlTR.woff2']) {
+        expect(staticCacheControl(host, url), url).toBe(STATIC_CACHE_CONTROL)
+      }
+      for (const url of ['/assets/v2/events/shrine.png', '/assets/standing_hd/default.webp', '/audio/crystal-b.js', '/assets/cards/art/strike-original.png', '/index.html', '/']) {
+        expect(staticCacheControl(host, url), url).toBeNull()
+      }
+    }
+  })
+
   it('can be forced on for local measurements', () => {
     expect(staticCacheControl('127.0.0.1:5174', '/assets/ui/title/logo.webp', 'always')).toBe(STATIC_CACHE_CONTROL)
     expect(staticCacheControl('127.0.0.1:5174', '/index.html', 'always')).toBeNull()
     expect(staticCacheControl('127.0.0.1:5174', '/api/v1/x.json', 'always')).toBeNull()
+  })
+})
+
+describe('guardPrivateApi', () => {
+  it('knows the developer and debug API, however the address is written', () => {
+    for (const url of ['/api/dev/meta', '/api/dev', '/API/Dev/cards?x=1', '/api/%64ev/content/kinds', '/api/v1/../dev/meta', '/api/v1/%2e%2e/dev/meta', '/api//dev/meta', '/api/v1/debug/damage', '/api/v1/Debug', '/api/%']) {
+      expect(isPrivateApi(url), url).toBe(true)
+    }
+    for (const url of ['/api/v1/catalog/cards', '/api/v1/runs/current', '/api/v1/tutorial/start', '/hubs/room', '/', '/assets/dev/x.png', '/?dev=cards', undefined]) {
+      expect(isPrivateApi(url), String(url)).toBe(false)
+    }
+  })
+
+  it('trusts only a browser on this PC: the address it came from and the address it opened both have to be local', () => {
+    expect(fromThisPc('localhost:4173', '127.0.0.1')).toBe(true)
+    expect(fromThisPc('127.0.0.1:4173', '::ffff:127.0.0.1')).toBe(true)
+    expect(fromThisPc('[::1]:4173', '::1')).toBe(true)
+    // スマホ（番地を localhost と偽っても、来た所で分かる）・トンネル（この PC の中を通って来るが、開いた番地で分かる）。
+    expect(fromThisPc('100.84.229.64:4173', '100.101.102.103')).toBe(false)
+    expect(fromThisPc('localhost:4173', '100.101.102.103')).toBe(false)
+    expect(fromThisPc('abc-def.trycloudflare.com', '127.0.0.1')).toBe(false)
+    expect(fromThisPc(undefined, '127.0.0.1')).toBe(false)
+    expect(fromThisPc('localhost', undefined)).toBe(false)
+  })
+
+  it('answers 404 to everyone else and lets the game itself through', async () => {
+    const server = http.createServer((req, res) => guardPrivateApi(req, res, () => { res.end('reached') }))
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+    const ask = (path: string, host: string) => new Promise<string>((resolve, reject) => {
+      http.get({ host: '127.0.0.1', port: (server.address() as AddressInfo).port, path, headers: { host } }, (response) => {
+        let body = ''
+        response.setEncoding('utf8').on('data', (part) => { body += part }).on('end', () => resolve(`${response.statusCode} ${body}`))
+      }).on('error', reject)
+    })
+    try {
+      expect(await ask('/api/dev/meta', '100.84.229.64:4173')).toBe('404 ')
+      expect(await ask('/api/v1/debug/damage', 'abc-def.trycloudflare.com')).toBe('404 ')
+      expect(await ask('/api/dev/meta', 'localhost:4173')).toBe('200 reached')
+      expect(await ask('/api/v1/runs/current', '100.84.229.64:4173')).toBe('200 reached')
+    } finally {
+      await new Promise(resolve => server.close(resolve))
+    }
   })
 })
 

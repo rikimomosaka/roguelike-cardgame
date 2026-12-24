@@ -172,12 +172,21 @@ public static partial class BattleEngine
             return state;
 
         int consumedCombo = Math.Max(0, state.ComboCount);
+        var caster = FindParticipantCaster(state, casterActorInstanceId);
+        var source = new CombatSource(
+            CombatSourceKind.CardEffect,
+            OwnerSlot: caster?.OwnerPlayerSlot ?? caster?.SlotIndex,
+            OwnerInstanceId: caster?.OwnerActorInstanceId ?? casterActorInstanceId,
+            ActorInstanceId: casterActorInstanceId,
+            DefinitionId: definition.Id,
+            InstanceId: card.InstanceId);
         events.Add(new BattleEvent(
             BattleEventKind.FinisherResolved,
             Order: order++,
             CasterInstanceId: casterActorInstanceId,
             Amount: consumedCombo,
-            CardId: definition.Id));
+            CardId: definition.Id,
+            Source: source));
 
         // 「終撃を使った時」の特性（セラの保存など）。コンボを 0 に戻す前に発動する。
         var traitResult = CharacterTraitRuntime.TryTrigger(
@@ -196,7 +205,8 @@ public static partial class BattleEngine
                 CasterInstanceId: casterActorInstanceId,
                 TargetInstanceId: casterActorInstanceId,
                 Amount: gaugeAfter - gaugeBefore,
-                Note: $"remaining={gaugeAfter}"));
+                Note: $"remaining={gaugeAfter}",
+                Source: source));
         }
 
         return state with
