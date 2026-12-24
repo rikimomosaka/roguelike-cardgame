@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AudioSettingsDto } from '../../api/types'
 import { SE_CUES } from '../../audio/audioManifest'
 import { CUE_LEVEL, coinLift, kvCue, resolveCue, type KvCue } from './cues'
-import { setMood } from './mood'
+import { USUAL, setMood } from './mood'
 import { PixelAudioEngine } from './pixelAudio'
 import { hearWith, loudness, songTime, timeWith } from './pulse'
 import { RATE, baseMidi, drumSample, toneSample, type Drum, type ToneId } from './samples'
-import { KV_TRACKS, kvTrack, songOf } from './songs'
+import { KV_TRACKS, kvTrack, levelIn, songOf } from './songs'
 import { midiToFreq, seededRandom, volumeToGain } from './tones'
 
 const ON = { master: 80, bgm: 70, se: 80, voice: 0 } as AudioSettingsDto
@@ -45,10 +45,12 @@ function silentContext() {
     return made
   }
   const gains: Node[] = []
+  const filters: Node[] = []
   const context = {
     currentTime: 0, sampleRate: 8000, state: 'running' as AudioContextState, destination: {},
     createGain: () => { const made = node(); gains.push(made); return made },
-    createOscillator: node, createBiquadFilter: node, createStereoPanner: node, createDynamicsCompressor: node, createConvolver: node, createWaveShaper: node, createDelay: node, createBufferSource: node,
+    createBiquadFilter: () => { const made = node(); filters.push(made); return made },
+    createOscillator: node, createStereoPanner: node, createDynamicsCompressor: node, createConvolver: node, createWaveShaper: node, createDelay: node, createBufferSource: node,
     createAnalyser: () => ({ ...node(), fftSize: 2048, getFloatTimeDomainData: (wave: Float32Array) => { wave.fill(0.2) } }),
     createBuffer: (_channels: number, length: number, rate: number) => {
       const data = new Float32Array(length)
@@ -56,11 +58,11 @@ function silentContext() {
     },
     suspend: vi.fn(async () => { context.state = 'suspended' }), resume: vi.fn(async () => { context.state = 'running' }), close: vi.fn(async () => undefined),
   }
-  return { context, starts, gains }
+  return { context, starts, gains, filters }
 }
 
 function engine(settings: Partial<AudioSettingsDto> = {}) {
-  const { context, starts, gains } = silentContext()
+  const { context, starts, gains, filters } = silentContext()
   const createContext = vi.fn(() => context as unknown as AudioContext)
   const made = new PixelAudioEngine({ createContext })
   made.setSettings({ ...ON, ...settings })
@@ -71,10 +73,10 @@ function engine(settings: Partial<AudioSettingsDto> = {}) {
       vi.advanceTimersByTime(100)
     }
   }
-  return { audio: made, context, createContext, starts, gains, pass }
+  return { audio: made, context, createContext, starts, gains, filters, pass }
 }
 
-beforeEach(() => { vi.useFakeTimers(); setMood('action'); hearWith(null); timeWith(null) })
+beforeEach(() => { vi.useFakeTimers(); setMood(USUAL); hearWith(null); timeWith(null) })
 afterEach(() => { vi.useRealTimers() })
 
 describe('鳴らさない時', () => {
@@ -190,20 +192,64 @@ describe('曲', () => {
     expect(audio.playingTrack).toBe('title')
   })
 
-  it('場面の様子が変わると、曲を止めずに楽器の大きさだけが変わる', async () => {
-    const { audio, gains, starts } = engine()
+  it('考えている間は、曲を止めずに、太鼓が消えて時計が鳴り、残りはこもる', async () => {
+    const { audio, gains, filters, starts } = engine()
     await audio.unlock()
+    const made = { gains: gains.length, filters: filters.length }
     audio.playBgm(kvTrack('battle'))
-    const { drums, heart, lead } = songOf('battle').channels
-    const levels = () => gains.map(node => node.gain.value)
+    const { drums, clock, lead, heart } = songOf('battle').channels
+    const levels = () => gains.slice(made.gains).map(node => node.gain.value)
+    // 曲の蓋（こだまの分は、いつも同じ高さ）。
+    const lid = () => filters[made.filters].frequency.value
     expect(levels()).toContain(drums.level)
+    expect(levels()).not.toContain(clock.level)
+    expect(lid()).toBeGreaterThan(15000)
     const before = starts.length
-    setMood('calm')
-    expect(levels()).toContain(drums.level * 0.5)
-    setMood('danger')
-    expect(levels()).toContain(heart.level)
-    expect(levels()).toContain(lead.level)
+    setMood({ acting: false, danger: false })
+    expect(levels()).not.toContain(drums.level)
+    expect(levels()).toContain(clock.level)
+    expect(levels()).toContain(lead.level * lead.layers!.thinking!)
+    expect(lid()).toBeLessThan(4000)
+    const pinch = { acting: false, danger: true }
+    setMood(pinch)
+    expect(levels()).toContain(levelIn(heart, pinch))
+    setMood(USUAL)
+    expect(levels()).toContain(drums.level)
+    expect(lid()).toBeGreaterThan(15000)
     expect([audio.playingTrack, starts.length]).toEqual(['battle', before])
+  })
+
+  it('HP が残り少ない間は、次の小節から速くなり、戻ると元の速さで続く', async () => {
+    const { audio, pass } = engine()
+    await audio.unlock()
+    audio.playBgm(kvTrack('boss'))
+    const { barSeconds } = songOf('boss')
+    /** 5 秒の間に、楽譜がどれだけ進むか。 */
+    const walked = () => {
+      const from = songTime()!.seconds
+      pass(5)
+      return songTime()!.seconds - from
+    }
+    pass(barSeconds * 6)
+    expect(walked()).toBeCloseTo(5, 1)
+    setMood({ acting: true, danger: true })
+    pass(barSeconds * 2)
+    expect(walked()).toBeCloseTo(5 * 1.12, 1)
+    setMood(USUAL)
+    pass(barSeconds * 2)
+    expect(walked()).toBeCloseTo(5, 1)
+  })
+
+  it('戦闘ではない曲は、様子が変わっても同じ鳴り方のまま', async () => {
+    const { audio, gains, filters } = engine()
+    setMood({ acting: false, danger: true })
+    await audio.unlock()
+    audio.playBgm(kvTrack('map'))
+    const sounding = () => [gains, filters].map(nodes => nodes.map(node => [node.gain.value, node.frequency.value]))
+    const before = sounding()
+    expect(filters.map(node => node.frequency.value)).toContain(18000)
+    setMood(USUAL)
+    expect(sounding()).toEqual(before)
   })
 
   it('歩いた道の曲も鳴らせて、今どこが聞こえているかを知らせる。離れた後は、仕込んだ音ごと外す', async () => {
@@ -307,7 +353,7 @@ describe('楽器の波', () => {
   })
 
   it('太鼓は、いちばん大きい所が 1 で、最後は消えている', () => {
-    for (const kind of ['kick', 'snare', 'brush', 'hat', 'open', 'crash', 'tom', 'wood', 'shaker'] satisfies Drum[]) {
+    for (const kind of ['kick', 'snare', 'brush', 'hat', 'open', 'crash', 'tom', 'wood', 'shaker', 'tick', 'tock', 'lub', 'dub'] satisfies Drum[]) {
       const { data } = drumSample(kind)
       expect(data.reduce((most, value) => Math.max(most, Math.abs(value)), 0), kind).toBeCloseTo(1, 1)
       expect(Math.abs(data[data.length - 1])).toBeLessThan(0.001)

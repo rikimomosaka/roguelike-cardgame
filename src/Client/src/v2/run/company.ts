@@ -10,7 +10,7 @@ import type { StageSize } from '../ui/useStageSize'
 import { spotOn } from '../world/places'
 import { steady } from './steady'
 
-/** いっしょに並ぶサモンの数の上限。変える時は、ここだけを直す（席は、主人公が 1 人の時に 8 つ、4 人の時に 6 つある）。 */
+/** いっしょに並ぶサモンの数の上限（席は、主人公が 1 人の時に 8 つ、4 人の時に 4 つある）。 */
 export const COMPANIONS_MAX = 4
 
 // ---------------------------------------------------------------- だれが来るか
@@ -62,7 +62,7 @@ export type Figure = Companion & {
   readonly shade: number
 }
 
-/** 1 つの席。wide・tall は、入る体の大きさ（舞台の px）。giant は、とても大きい体だけの席。 */
+/** 1 つの席。wide・tall は、入る体の大きさ（舞台の px）。giant は、とても大きい体だけの席。until は、体の右の端がここを越えない（火に掛からない）線。 */
 type Seat = {
   readonly x: number
   readonly y: number
@@ -72,6 +72,7 @@ type Seat = {
   readonly rim: RimSide
   readonly shade?: number
   readonly giant?: boolean
+  readonly until?: number
 }
 
 /** 体の大きさ（ドット。高さは足元の線から）。 */
@@ -83,34 +84,42 @@ export function bodyOf({ kind, id }: Pick<Companion, 'kind' | 'id'>): { wide: nu
 const isGiant = ({ wide, tall }: { wide: number; tall: number }) => wide > 95 || tall > 92
 
 /** 席に立つ。体が左の端や right（右の端）からはみ出す分は、内側へ寄る。 */
-const stand = (one: Companion, { x, y, look, rim, shade = 1 }: Seat, scale: number, right: number): Figure => {
+const stand = (one: Companion, { x, y, look, rim, shade = 1, until }: Seat, scale: number, right: number): Figure => {
   const half = bodyOf(one).wide * scale / 2 + 6
-  return { ...one, x: Math.round(Math.max(half, Math.min(right - half, x))), y: Math.round(y), scale, look, rim, shade }
+  return { ...one, x: Math.round(Math.max(half, Math.min((until ?? right) - half, x))), y: Math.round(y), scale, look, rim, shade }
 }
 
 /**
  * 仲間を、体の大きい順に、席の並びの先頭から座らせる（大きい体が奥、小さい体が手前になる）。
- * どの席にもふつうの大きさ（1 ドット 2px）で入らない時だけ、半分の大きさで立つ。
+ * 大きさ（1 ドットの px）は scales の先頭から試し、どの席にも入らない大きな体だけ、次の大きさで立つ。
  */
-function settle(companions: readonly Companion[], seats: readonly Seat[], right: number): Figure[] {
+function settle(companions: readonly Companion[], seats: readonly Seat[], right: number, scales: readonly number[]): Figure[] {
   const free = [...seats]
   return companions
     .map(one => ({ one, body: bodyOf(one) }))
     .sort((a, b) => b.body.wide * b.body.tall - a.body.wide * a.body.tall)
     .flatMap(({ one, body }) => {
       const fitting = (scale: number) => free.findIndex(seat => (!seat.giant || isGiant(body)) && body.wide * scale <= seat.wide && body.tall * scale <= seat.tall)
-      const scale = fitting(2) < 0 ? 1 : 2
-      const index = fitting(scale)
-      return index < 0 ? [] : [stand(one, free.splice(index, 1)[0], scale, right)]
+      const scale = scales.find(size => fitting(size) >= 0)
+      return scale === undefined ? [] : [stand(one, free.splice(fitting(scale), 1)[0], scale, right)]
     })
 }
 
-/** 野営の絵（places/night_camp.png、480×320）の中の点。火の真ん中の足元・火の右・火の左・左の奥・火の向こう。どこも平らな地面。 */
+/** 野営の絵（places/night_camp.png、480×320）の中の点。火の真ん中の足元・火の輪の右下・火の右・火の左・左の奥・火の向こう。どこも平らな地面。 */
 const FIRE = [178.6, 222.1] as const
+const RING = [212, 231] as const
 const RIGHT = [249.3, 227.5] as const
 const LEFT = [112.5, 226.4] as const
 const FAR_LEFT = [53.6, 212] as const
 const BEYOND = [178.6, 167.9] as const
+/** 3 人からは、火の左右の 2 人が少し奥へ下がり、手前の左右に、あとの人が立つ。 */
+const RIGHT_BACK = [249.3, 214] as const
+const LEFT_BACK = [100, 214] as const
+
+/** 野営の、1 ドットの大きさ。絵のドット（2.8〜3.4px）にそろえる（小さく描くと、火の輪や丸太に比べて、人が小さく見える）。 */
+const CAMP_DOT = 3
+/** 席に入りきらない大きな体（ボスなど）は、入る大きさまで下げる。 */
+const CAMP_DOTS = [CAMP_DOT, 2.5, 2, 1] as const
 
 /**
  * 野営の席。火のまわりは絵の中の位置で、手前の列は火の少し手前（低い舞台では下の端）から決める。
@@ -118,24 +127,34 @@ const BEYOND = [178.6, 167.9] as const
  */
 function campSeats(stage: StageSize, heroes: number): { heroes: Seat[]; companions: Seat[] } {
   const fire = spotOn('camp', stage, FIRE)
+  const ring = spotOn('camp', stage, RING)
+  const crowd = heroes > 2
   const lit = (seat: Seat): Seat => ({ ...seat, shade: Math.max(0.66, Math.min(1, 1 - (Math.hypot(seat.x - fire.x, seat.y - fire.y) - 210) / 700)) })
-  const on = (dot: readonly [number, number], look: -1 | 1, rim: RimSide = look, giant = false): Seat =>
-    lit({ ...spotOn('camp', stage, dot), wide: 220, tall: 240, look, rim, giant })
+  const on = (dot: readonly [number, number], look: -1 | 1, more: Partial<Seat> = {}): Seat =>
+    lit({ ...spotOn('camp', stage, dot), wide: 290, tall: 300, look, rim: look, ...more })
   const floor = Math.min(stage.height, fire.y + 236)
-  const front = (x: number, up: number, look: -1 | 1, wide = 220, tall = 240, rim: RimSide = look): Seat =>
+  const front = (x: number, up: number, look: -1 | 1, wide: number, tall: number, rim: RimSide = look): Seat =>
     lit({ x, y: floor - up, wide, tall, look, rim })
+  // 手前の左右の人は、火の輪に体が掛からない所まで、横へ寄る。
+  const beside = ring.x - fire.x + 90
+  const beyond = spotOn('camp', stage, BEYOND)
   // 右の窓の下（窓の下の端は、舞台の真ん中より 92px 下まで）。
   const below = Math.max(floor - 6, Math.min(stage.height - 6, (54 + stage.height) / 2 + 332))
-  const side = (x: number): Seat => lit({ x, y: below, wide: 220, tall: 240, look: -1, rim: -1 })
+  const side = (x: number): Seat => lit({ x, y: below, wide: 260, tall: 234, look: -1, rim: -1 })
   return {
-    heroes: [on(RIGHT, -1), on(LEFT, 1), front(fire.x - 72, 28, 1, 220, 240, 'above'), front(fire.x + 92, 28, -1, 220, 240, 'above')].slice(0, heroes),
+    heroes: [
+      on(crowd ? RIGHT_BACK : RIGHT, -1), on(crowd ? LEFT_BACK : LEFT, 1),
+      front(fire.x - beside, 10, 1, 220, 270, 'above'), front(fire.x + beside, 10, -1, 220, 270, 'above'),
+    ].slice(0, heroes),
     companions: [
-      on(BEYOND, 1, 'below', true),
-      ...(heroes < 2 ? [on(LEFT, 1)] : []),
+      on(BEYOND, 1, { rim: 'below', giant: !crowd, wide: 330, tall: beyond.y - 62 }),
+      ...(heroes < 2 ? [on(LEFT, 1, { until: 2 * fire.x - ring.x + 12 })] : []),
       on(FAR_LEFT, 1),
-      front(fire.x - 250, 40, 1),
-      front(fire.x + 267, 65, -1, 160, 140),
-      ...(heroes < 3 ? [front(fire.x, 8, 1, 220, 170, 'above')] : []),
+      ...(crowd ? [] : [
+        front(fire.x - 250, 40, 1, 290, 240),
+        front(fire.x + 267, 65, -1, 200, 168),
+        front(fire.x, 8, 1, 220, floor - 12 - ring.y, 'above'),
+      ]),
       side(stage.width - 340),
       side(stage.width - 122),
     ],
@@ -146,8 +165,8 @@ function campSeats(stage: StageSize, heroes: number): { heroes: Seat[]; companio
 export function campLine(stage: StageSize, heroes: readonly string[], companions: readonly Companion[]): Figure[] {
   const seats = campSeats(stage, heroes.length)
   return [
-    ...seats.heroes.map((seat, index) => stand({ key: `hero:${index}`, kind: 'heroes', id: heroes[index] }, seat, 2, stage.width)),
-    ...settle(companions, seats.companions, stage.width),
+    ...seats.heroes.map((seat, index) => stand({ key: `hero:${index}`, kind: 'heroes', id: heroes[index] }, seat, CAMP_DOT, stage.width)),
+    ...settle(companions, seats.companions, stage.width, CAMP_DOTS),
   ]
 }
 
@@ -167,9 +186,9 @@ export function homeLine(stage: StageSize, heroes: readonly string[], companions
     const [near, far, ...more] = [[14, 185], [140, 178], [225, 80], [300, 190]]
       .map(([up, side]) => [seat(middle - side, ground - up), seat(middle + side, ground - up)])
     const seats = companions.length > 2 ? [far, near, ...more] : [near, far, ...more]
-    return [stand(hero(heroes[0], 0), seat(middle, ground), 3, edge), ...settle(companions, seats.flat(), edge)]
+    return [stand(hero(heroes[0], 0), seat(middle, ground), 3, edge), ...settle(companions, seats.flat(), edge, [2, 1])]
   }
-  const step = Math.min(150, (width - 140) / Math.max(1, heroes.length - 1))
+  const step = Math.min(170, (width - 150) / Math.max(1, heroes.length - 1))
   // 後ろの列は、体の幅の順に詰める。並びきらない時は重ね、1 体おきに少し奥へ下げて、顔が隠れないようにする。
   const wide = companions.map(one => bodyOf(one).wide * 2)
   const total = wide.reduce((sum, one) => sum + one, 0)
@@ -177,7 +196,7 @@ export function homeLine(stage: StageSize, heroes: readonly string[], companions
   const gap = Math.max(0, edge - total) / (companions.length + 1)
   let left = gap
   return [
-    ...heroes.map((id, index) => stand(hero(id, index), { ...seat(middle + (index - (heroes.length - 1) / 2) * step, ground + 14), look: 1 }, 2, edge)),
+    ...heroes.map((id, index) => stand(hero(id, index), { ...seat(middle + (index - (heroes.length - 1) / 2) * step, ground + 14), look: 1 }, 2.5, edge)),
     ...companions.map((one, index) => {
       const x = left + wide[index] * squeeze / 2
       left += wide[index] * squeeze + gap
@@ -192,8 +211,8 @@ export function fallenLine(stage: StageSize, heroes: readonly string[]): Figure[
   const ground = stage.height - 118
   const alone = heroes.length === 1
   return heroes.map((id, index) => ({
-    key: `hero:${index}`, kind: 'heroes', id, scale: alone ? 3 : 2, look: 1, rim: 1, shade: 1,
-    x: Math.round(alone ? middle : middle + (index % 2 ? 105 : -105)),
+    key: `hero:${index}`, kind: 'heroes', id, scale: alone ? 3 : 2.5, look: 1, rim: 1, shade: 1,
+    x: Math.round(alone ? middle : middle + (index % 2 ? 130 : -130)),
     y: Math.round(alone ? ground : ground - (Math.floor((heroes.length - 1) / 2) - Math.floor(index / 2)) * 110),
   }))
 }

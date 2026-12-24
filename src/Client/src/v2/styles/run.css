@@ -526,7 +526,7 @@ html[data-motion='reduced'] .kv-reward__fan[data-stage='dealing'] > .kv-deal { a
 /* 主人公の頁: 左に姿、右に能力値と技。 */
 .kv-bag__hero { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; min-height: 0; padding-bottom: 6px; }
 .kv-bag__stand { position: relative; overflow: clip; background: radial-gradient(closest-side at 50% 100%, var(--kv-lit), transparent) bottom / 100% 46% no-repeat, rgba(7, 10, 28, 0.42); box-shadow: inset 0 0 0 2px var(--kv-line); }
-.kv-bag__stand > .kv-herostand { left: 50%; top: calc(100% - 72px); }
+.kv-bag__stand > :is(.kv-standing, .kv-herostand) { left: 50%; top: calc(100% - 46px); }
 .kv-bag__relics { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 4px 28px; margin: 0; padding: 4px 8px 12px 0; list-style: none; }
 .kv-bag__relics li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: center; min-height: 88px; padding: 8px 0; border-bottom: 2px solid var(--kv-line); font-size: var(--kv-fs-sm); line-height: 1.55; }
 .kv-bag__relics b { display: block; font-size: 18px; font-weight: 400; color: var(--kv-gold-hi); }

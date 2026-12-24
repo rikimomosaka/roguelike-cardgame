@@ -7,14 +7,32 @@ import { portrait } from '../../presentation/assets'
 import { bandCenter, bandClip, bandWindow, paintBand, paintCharge, paintDrift, type Band } from '../fx/bandPaint'
 import { PaintLoop, type Painter } from '../fx/PaintLoop'
 import type { HeroTheme } from '../ui/heroThemes'
+import { CLOSEUP_SIZE, STANDING, standingOf } from '../ui/standing'
 import type { Point, Size } from './layout'
 
 /** 帯の 1 ドット（舞台の px）。勢いを出すため、ほかの絵より荒く打つ。 */
 const DOT = 4
-/** 顔の絵（ドット）。 */
+/** 顔の絵（ドット）。きれいな立ち絵の無い主人公だけが使う。 */
 const FACE = { width: 120, height: 160 } as const
 /** 顔の絵の左の端は、いつも画面の外へ出す（絵の切れ目を見せない。名乗りの間に右へ動く分の余り）。 */
 const FACE_LEFT = -38
+
+/**
+ * 名乗る主人公。目を eye に合わせて、大写しのきれいな絵（頭から足まである）を size 倍で出す。
+ * きれいな絵の無い主人公は、ドットの顔絵を、1 ドット dot px で出す。
+ */
+function CutinFigure({ characterId, theme, eye, size, dot, clip }: { characterId: string; theme: HeroTheme; eye: Point; size: number; dot: number; clip: { always?: string; bust?: string } }) {
+  const art = standingOf(characterId)
+  const k = size * CLOSEUP_SIZE
+  const [ex, ey] = theme.eyes
+  return (
+    <div className="kv-cutin__figure" style={{ clipPath: art ? clip.always : clip.bust ?? clip.always }} aria-hidden="true">
+      {art
+        ? <img data-hd="" src={art.close} alt="" draggable={false} style={{ left: eye.x - art.eyes[0] * k, top: eye.y - art.eyes[1] * k, width: STANDING.width * k, height: STANDING.height * k }} />
+        : <img src={portrait(characterId)} alt="" draggable={false} data-cropped={theme.cropped} style={{ left: Math.min(FACE_LEFT, eye.x - ex * dot), top: eye.y - ey * dot, width: FACE.width * dot, height: FACE.height * dot }} />}
+    </div>
+  )
+}
 
 type Props = {
   characterId: string
@@ -45,17 +63,13 @@ export function TacticalCutin({ characterId, theme, name, stage, ms }: Props) {
     paintDrift(field, band, { mark, tone: accent, t, ms: now * 1.6, count: 12 })
   }, [accent, band, mark, tone])
   // 目の高さを、帯の真ん中へ。
-  const dot = 6
   const eyeX = Math.round(stage.width * 0.24)
-  const eyeY = bandCenter(band, eyeX / DOT, width) * DOT
-  const [ex, ey] = theme.eyes
+  const eye = { x: eyeX, y: bandCenter(band, eyeX / DOT, width) * DOT }
   return (
     <div className="kv-cutin kv-cutin--tactical" data-calm={motion === 'full' ? undefined : 'true'} style={{ '--kv-cutin-ms': `${Math.round(ms)}ms` } as CSSProperties}
       role="status" aria-label={`戦技「${name}」`}>
       <PaintLoop className="kv-cutin__band" width={width} height={height} dot={DOT} ms={ms} paint={paint} still={motion !== 'full'} />
-      <div className="kv-cutin__figure" style={{ clipPath: bandWindow(band, width, DOT) }} aria-hidden="true">
-        <img src={portrait(characterId)} alt="" draggable={false} style={{ left: Math.min(FACE_LEFT, eyeX - ex * dot), top: eyeY - ey * dot, width: FACE.width * dot, height: FACE.height * dot }} />
-      </div>
+      <CutinFigure characterId={characterId} theme={theme} eye={eye} size={1.3} dot={6} clip={{ always: bandWindow(band, width, DOT) }} />
       <div className="kv-cutin__title" style={{ left: nameAt, top: bandCenter(band, stage.width * 0.68 / DOT, width) * DOT }} aria-hidden="true">
         <small>戦技</small>
         <strong style={{ fontSize: size }}>{name}</strong>
@@ -91,19 +105,15 @@ export function UltimateCutin({ characterId, theme, name, stage, ms, from }: Pro
     paintBand(field, band, { tone, t: open, ms: now })
     paintDrift(field, band, { mark, tone: accent, t: open, ms: now })
   }, [accent, band, chargeX, chargeY, mark, tone, width])
-  const dot = 5
   const faceX = Math.round(stage.width * 0.255)
-  const [ex, ey] = theme.eyes
-  // 目を帯の真ん中より少し上に置く。頭は帯の上の縁から飛び出し、下は縁で切れる。
-  const eyeY = (bandCenter(band, faceX / DOT, width) - 8) * DOT
+  // 目を帯の真ん中に置く。頭は帯の上の縁から飛び出し、体は帯の手前を通って、画面の下の外まで続く。
+  const eye = { x: faceX, y: (bandCenter(band, faceX / DOT, width) - 1) * DOT }
   return (
     <div className="kv-cutin kv-cutin--ultimate" data-calm={motion === 'full' ? undefined : 'true'}
       style={{ '--kv-cutin-ms': `${Math.round(ms)}ms`, '--kv-cutin-in': `${Math.round(ms * CHARGE)}ms` } as CSSProperties} role="status" aria-label={`奥義「${name}」`}>
       <span className="kv-cutin__shade" aria-hidden="true" />
       <PaintLoop className="kv-cutin__band" width={width} height={height} dot={DOT} ms={ms} paint={paint} still={motion !== 'full'} stillAt={(1 + CHARGE) / 2} />
-      <div className="kv-cutin__figure" style={{ clipPath: bandClip(band, width, DOT) }} aria-hidden="true">
-        <img src={portrait(characterId)} alt="" draggable={false} data-cropped={theme.cropped} style={{ left: Math.min(FACE_LEFT, faceX - ex * dot), top: eyeY - ey * dot, width: FACE.width * dot, height: FACE.height * dot }} />
-      </div>
+      <CutinFigure characterId={characterId} theme={theme} eye={eye} size={1.08} dot={5} clip={{ bust: bandClip(band, width, DOT) }} />
       <div className="kv-cutin__title" style={{ left: nameAt, top: bandCenter(band, stage.width * 0.72 / DOT, width) * DOT }} aria-hidden="true">
         <span className="kv-ribbon" data-tone="gold">奥義</span>
         <strong style={{ fontSize: size }}>

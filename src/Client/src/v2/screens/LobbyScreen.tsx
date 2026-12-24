@@ -119,7 +119,7 @@ export function LobbyScreen({ onStarted, onLeft }: Props) {
     <main className="kv-screen kv-select kv-lobby">
       <h1 className="kv-ribbon kv-select__title">ルーム</h1>
       <HeroShelf groups={roster.groups} shown={shown} onPick={press} tagOf={tagOf} />
-      <HeroRing id={hero?.id ?? null} scale={stage.compact || stage.height < 820 ? 2 : 3} />
+      <HeroRing id={hero?.id ?? null} height={stage.height < 820 ? 380 : 500} />
 
       <section className="kv-win kv-lobby__room" aria-label="ルームの番号と席">
         <button type="button" className="kv-lobby__code" onClick={() => void copy()} disabled={!room} aria-label={room ? `ルーム番号 ${room.code} をコピー` : 'ルーム番号'}>

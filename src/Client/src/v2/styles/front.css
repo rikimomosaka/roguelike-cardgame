@@ -25,6 +25,11 @@
 .kv-herostand__still[data-down] { animation: none; rotate: 90deg; translate: 8% 34%; filter: saturate(0.5) brightness(0.8); }
 .kv-herostand__still:not([data-down]) { animation: kv-breathe 2.6s steps(2, jump-none) var(--kv-breath, 0s) infinite alternate; transform-origin: 50% 96%; }
 @keyframes kv-breathe { from { scale: 1 1; } to { scale: 1 0.984; } }
+/* きれいな立ち絵（ui/StandingHero.tsx）。 */
+.kv-standing { position: absolute; display: block; width: 0; height: 0; pointer-events: none; }
+.kv-standing__shadow { position: absolute; display: block; background: radial-gradient(closest-side, rgba(4, 6, 20, 0.7) 30%, transparent); }
+.kv-standing > img { max-width: none; transform-origin: 50% 99%; animation: kv-breathe-soft 2.4s ease-in-out var(--kv-breath, 0s) infinite alternate; }
+@keyframes kv-breathe-soft { from { scale: 1 1; } to { scale: 1.002 0.992; } }
 /* 並んだ姿（run/LineUp.tsx）。中の位置は、舞台の左上からの px。 */
 .kv-lineup { position: absolute; inset: 0; pointer-events: none; }
 
@@ -35,7 +40,7 @@
 .kv-swarm { position: absolute; image-rendering: pixelated; pointer-events: none; }
 
 .kv-title__logo { position: absolute; left: 52px; top: calc(50% - 346px); margin: 0; }
-.kv-title__hero { left: calc(50% + 74px); top: calc(100% - 34px); }
+.kv-title__hero { left: calc(50% + 116px); top: calc(100% - 26px); }
 
 .kv-login {
   position: absolute;
@@ -237,7 +242,8 @@
 button.kv-bandslot { box-shadow: 0 0 0 2px var(--kv-silver-dark); }
 button.kv-bandslot[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--kv-gold-hi); }
 button.kv-bandslot:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0 2px var(--kv-crystal); }
-.kv-select__ring { position: absolute; left: calc(50% - 158px); top: calc(100% - 176px); width: 0; height: 0; }
+.kv-select__ring { position: absolute; left: calc(50% - 148px); top: calc(100% - 100px); width: 0; height: 0; }
+.kv-lobby .kv-select__ring { top: calc(100% - 20px); }
 
 .kv-select__detail {
   position: absolute;
@@ -404,6 +410,9 @@ button.kv-bandslot:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0
   padding: 12px 18px 14px;
   animation: kv-open 280ms steps(6) both 120ms;
 }
+/* 歩いた道が無い旅でも、カードと、下のボタンの場所は変わらない。 */
+.kv-result__deck { grid-row: 3; }
+.kv-result__actions { grid-row: 4; }
 .kv-result__stats { display: flex; margin: 0; padding: 6px 0 9px; background: rgba(7, 10, 28, 0.42); box-shadow: 0 -2px 0 var(--kv-silver-dark), 0 2px 0 var(--kv-silver-dark); }
 .kv-result__stats div { flex: 1; display: grid; justify-items: center; gap: 2px; }
 .kv-result__stats div + div { box-shadow: -2px 0 0 var(--kv-line); }

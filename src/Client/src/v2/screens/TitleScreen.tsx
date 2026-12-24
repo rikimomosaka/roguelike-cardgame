@@ -5,9 +5,9 @@ import { useState } from 'react'
 import { createAccount, loginAccount } from '../../api/accounts'
 import { ApiError } from '../../api/client'
 import { readLastAccountId, useAccount } from '../../context/AccountContext'
-import { PixelHero } from '../ui/PixelHero'
 import { PixelLogo } from '../ui/PixelLogo'
 import { SoundSwitch } from '../ui/SoundSwitch'
+import { StandingHero } from '../ui/StandingHero'
 import { Ground } from '../world/Ground'
 import { usePlace } from '../world/world'
 
@@ -70,7 +70,7 @@ export function TitleScreen({ onLoggedIn }: { onLoggedIn: (accountId: string) =>
 
   return (
     <main className="kv-screen kv-title">
-      <Ground><PixelHero id={TITLE_HERO} scale={3} rim={ICELIGHT} className="kv-title__hero" /></Ground>
+      <Ground><StandingHero id={TITLE_HERO} height={560} rim={ICELIGHT} className="kv-title__hero" /></Ground>
       <h1 className="kv-title__logo"><PixelLogo width={560} gather /></h1>
 
       <form className="kv-win kv-login" onSubmit={(event) => { event.preventDefault(); void submit() }}>

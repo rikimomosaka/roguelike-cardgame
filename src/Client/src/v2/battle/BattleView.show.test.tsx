@@ -5,8 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../../api/battle'
 import type { BattleEventStepDto, BattleReplayCardDto, BattleStateDto, FinisherRecordDto, RunSnapshotDto } from '../../api/types'
 import { TooltipHost } from '../../components/Tooltip'
+import { USUAL, moodNow } from '../audio/mood'
 import { BattleView } from './BattleView'
-import { card, intent, participant, response, state, step } from './testBattle'
+import { actor, card, intent, participant, response, state, step } from './testBattle'
 
 vi.mock('../../api/battle', () => ({
   autoPlayBattle: vi.fn(), createBattleCommandId: (kind: string) => `id-${kind}`, editBattleBackpack: vi.fn(), endTurn: vi.fn(),
@@ -119,6 +120,32 @@ describe('セラの残光', () => {
     await pass(0)
     expect(all('.kv-clone')).toEqual([])
     expect(hero().dataset.resting).toBeUndefined()
+  })
+})
+
+describe('曲の様子', () => {
+  it('自分の番で手が止まると静まり、行動が始まるとすぐ戻る。戦闘を離れると、元の鳴り方に戻る', async () => {
+    await open(battle())
+    expect(moodNow()).toEqual({ acting: false, danger: false })
+    mocked.setBattleReady.mockResolvedValue(response(battle({ turn: 2 }), [step('ResolutionStarted'), ...hit('e1'), step('TurnStart')]))
+    fireEvent.click(screen.getByRole('button', { name: 'READY' }))
+    await pass(0)
+    expect(moodNow().acting).toBe(true)
+    // 自分の番に戻っても、少しの間は鳴り続ける（続けてカードを使う人の曲を、途切れさせない）。
+    await until(() => screen.queryByRole('button', { name: '演出を省略' }) === null)
+    expect(moodNow().acting).toBe(true)
+    await pass(6000)
+    expect(moodNow().acting).toBe(false)
+    cleanup()
+    expect(moodNow()).toEqual(USUAL)
+  })
+
+  it('HP が 3 割以下の間だけ、鼓動の様子になる。倒れた後は鳴らさない', async () => {
+    for (const [currentHp, danger] of [[13, false], [12, true], [0, false]] as const) {
+      await open(battle({ allies: [actor('hero', { definitionId: 'hero', currentHp })] }))
+      expect(moodNow().danger, `HP ${currentHp}/40`).toBe(danger)
+      cleanup()
+    }
   })
 })
 

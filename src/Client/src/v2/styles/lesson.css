@@ -14,15 +14,14 @@
 /* 大写しは、顔の真ん中を舞台の真ん中（上半分）に合わせる。全身は、足元を合わせる（Figure.tsx）。 */
 .kv-figure { position: absolute; z-index: 20; inset: 0; overflow: hidden; overflow: clip; pointer-events: none; }
 .kv-figure__at { position: absolute; left: 50%; top: 214px; width: 0; height: 0; }
-/* 大写しの体は、話す窓の後ろで終わる（窓の下から、はみ出して見えないように）。 */
-.kv-figure:is([data-pose='close'], [data-pose='apart']) { bottom: 90px; }
 /* 去る時は、空の船の見える甲板（絵の左下）に立つ。 */
 .kv-figure[data-pose='leave'] > .kv-figure__at { left: calc(50% - 310px); top: calc(100% - 40px); }
-.kv-figure__at > img { position: absolute; max-width: none; filter: drop-shadow(5px 0 0 rgba(255, 214, 236, 0.8)) drop-shadow(-5px 0 0 rgba(255, 214, 236, 0.8)); }
+.kv-figure__at > img { position: absolute; max-width: none; filter: drop-shadow(3px 0 1px rgba(255, 214, 236, 0.8)) drop-shadow(-3px 0 1px rgba(255, 214, 236, 0.8)); }
 
 /* ---------------------------------------------------------- 話す窓
-   形はいつも同じ: 幅・高さ・人物の欄・文の始まり・行数。変わるのは、出す位置（下か、data-high で上か）だけ。
-   人物は腰までが枠の中で、頭の上半分は枠の上へ出る。名前・「とばす」・送りの印・ページの数は、文の場所の外に置く。
+   形はいつも同じ: 幅・高さ・文の始まり・行数。変わるのは、出す位置（下か、data-high で上か）だけ。
+   人物は、窓の左の手前に、頭から足まで全部の絵で立つ。下の窓では大きく立ち、膝から下は舞台の下へはみ出す。
+   上の窓では、窓の下の縁に立つ大きさにする（窓の途中で、体を切らない）。名前・「とばす」・送りの印・ページの数は、文の場所の外に置く。
    文の場所は、文字の大きさ 110% の 3 行が入る高さ（折り返す所は ui/usePages.ts が測る）。 */
 
 .kv-talk { position: absolute; inset: 0; z-index: 72; cursor: var(--kv-point-on, pointer), pointer; }
@@ -36,20 +35,38 @@
 /* 話す窓が下に出ても、カードパックの下の端が隠れないように上げる（スマホの並びは compact.css）。 */
 .kv-lesson .kv-reward__fan { --kv-pack-up: 32px; }
 
-.kv-talk__face { position: absolute; left: 14px; bottom: 0; width: 240px; height: 276px; overflow: hidden; overflow: clip; }
-.kv-talk__face > img { position: absolute; left: -92px; top: -20px; max-width: none; animation: kv-hop 260ms steps(4) both; }
+.kv-talk__face { position: absolute; left: calc(50% - 676px); top: calc(100% - 530px); width: 430px; height: 624px; pointer-events: none; animation: kv-fade 200ms steps(5) both; }
+.kv-talk[data-high] .kv-talk__face { left: calc(50% - 566px); top: 26px; width: 202px; height: 293px; }
+.kv-talk__face > img { display: block; width: 100%; height: 100%; max-width: none; animation: kv-hop 260ms steps(4) both; }
 .kv-talk__face[data-shadow] > img { filter: brightness(0) drop-shadow(2px 0 0 #7f73e6) drop-shadow(-2px 0 0 #7f73e6) drop-shadow(0 -2px 0 #7f73e6); }
 @keyframes kv-hop { 0% { translate: 0 0; } 40% { translate: 0 -8px; } 100% { translate: 0 0; } }
 
-.kv-talk__name { position: absolute; left: 262px; top: -28px; font-size: var(--kv-fs-md); }
+.kv-talk__name { position: absolute; left: 304px; top: -28px; font-size: var(--kv-fs-md); }
+.kv-talk[data-high] .kv-talk__name { left: 262px; }
 .kv-talk[data-look='none'] .kv-talk__name { left: 24px; }
 .kv-talk :is(.kv-talk__text, .kv-talk__probe) { left: 276px; }
 /* 大写しの時は、枠の真ん中に出す。 */
 .kv-talk[data-look='none'] :is(.kv-talk__text, .kv-talk__probe) { left: 64px; text-align: center; }
 .kv-talk__win[data-shout] { animation: kv-say 200ms steps(5) both, kv-quake 360ms steps(8) 80ms; }
 html[data-shake='off'] .kv-talk__win[data-shout] { animation: kv-say 200ms steps(5) both; }
-.kv-talk:has(.kv-talk__win[data-shout]) { --kv-say: calc(32px * var(--ui-scale-factor, 1)); --kv-row: 1.5; }
-.kv-talk__win[data-shout] .kv-talk__text { height: calc(2 * var(--kv-row) * var(--kv-say)); color: var(--kv-gold-hi); }
+.kv-talk__win[data-shout] .kv-talk__text { left: 276px; right: 18px; top: 2px; height: 186px; display: grid; place-items: center; }
+.kv-talk[data-look='none'] .kv-talk__win[data-shout] .kv-talk__text { left: 24px; right: 24px; }
+
+/* 叫ぶ字（Shout.tsx）。窓いっぱいの大きさで 1 字ずつ打ち込まれ、左から順に波になって弾む。 */
+.kv-shout { display: block; white-space: nowrap; line-height: 1; letter-spacing: 0; text-align: center; color: #fff8dc; }
+.kv-shout i {
+  display: inline-block;
+  font-style: normal;
+  opacity: 0;
+  /* 細いドットの字を太らせてから、縁を付ける。 */
+  -webkit-text-stroke: 0.045em currentColor;
+  text-shadow: 0.035em 0 0 #7a1650, -0.035em 0 0 #7a1650, 0 0.035em 0 #7a1650, 0 -0.035em 0 #7a1650, 0.035em 0.035em 0 #7a1650, -0.035em 0.035em 0 #7a1650, 0.035em -0.035em 0 #7a1650, -0.035em -0.035em 0 #7a1650, 0 0.085em 0 #ff6fb5;
+}
+.kv-shout i:nth-child(3n + 2) { color: #ffd6ea; }
+.kv-shout i:nth-child(3n) { color: #ffe27a; }
+.kv-shout i[data-on] { opacity: 1; animation: kv-shoutpop 240ms steps(5) both, kv-bound 840ms steps(9) calc(500ms + var(--kv-n) * 70ms) infinite; }
+@keyframes kv-shoutpop { 0% { opacity: 0; scale: 2.1; rotate: -9deg; } 60% { opacity: 1; scale: 0.9; rotate: 4deg; } 100% { opacity: 1; scale: 1; rotate: 0deg; } }
+@keyframes kv-bound { 0%, 56%, 100% { translate: 0 0; } 12% { translate: 0 -0.07em; } 26% { translate: 0 -0.1em; } 40% { translate: 0 0.02em; } }
 @keyframes kv-quake { 0%, 100% { translate: -50% 0; } 15%, 55% { translate: calc(-50% - 8px) 2px; } 35%, 75% { translate: calc(-50% + 8px) -2px; } }
 /* 枠の上の縁に付ける（文の場所にはかからない）。 */
 .kv-talk__skip { position: absolute; right: 20px; top: -32px; }
@@ -79,14 +96,16 @@ html[data-shake='off'] .kv-talk__win[data-shout] { animation: kv-say 200ms steps
   animation: kv-drop 200ms steps(5) both;
 }
 .kv-band[data-low] { top: auto; bottom: 10px; animation-name: kv-fade; }
+/* 帯は、押す物（地図の印・札）の上に重なるので、話す窓より少し濃くする。 */
+.kv-band.kv-win--clear { --kv-clear: 72%; }
 /* サモンカードの窓の上に出すのは、その窓の案内だけ。 */
 .kv-band[data-over] { z-index: 68; }
 .kv-lesson:has(.kv-summon) .kv-band:not([data-over]) { visibility: hidden; }
-.kv-band__face { position: absolute; left: 10px; bottom: 0; width: 120px; height: 138px; overflow: hidden; overflow: clip; }
-.kv-band__face > img { position: absolute; left: -46px; top: -10px; max-width: none; animation: kv-hop 260ms steps(4) both; }
+.kv-band__face { position: absolute; left: 8px; bottom: -4px; width: 124px; height: 180px; }
+.kv-band__face > img { display: block; width: 100%; height: 100%; max-width: none; animation: kv-hop 260ms steps(4) both; }
 .kv-band__name { position: absolute; left: 134px; top: -28px; font-size: var(--kv-fs-md); }
-.kv-band__text { position: absolute; left: 146px; right: 24px; top: 20px; margin: 0; font-size: calc(20px * var(--ui-scale-factor, 1)); line-height: 1.45; white-space: pre-line; animation: kv-fade 120ms steps(3) both; }
-.kv-band[data-shout] .kv-band__text { font-size: calc(26px * var(--ui-scale-factor, 1)); color: var(--kv-gold-hi); animation: kv-quake-in 360ms steps(8) both; }
+.kv-band__text { position: absolute; left: 146px; right: 24px; top: 20px; margin: 0; font-size: calc(20px * var(--ui-scale-factor, 1)); line-height: 1.45; white-space: pre-line; text-shadow: var(--kv-shade); animation: kv-fade 120ms steps(3) both; }
+.kv-band[data-shout] .kv-band__text { left: 138px; right: 10px; top: 0; height: 92px; display: grid; place-items: center; line-height: 1; animation: kv-quake-in 360ms steps(8) both; }
 .kv-band__tools { position: absolute; right: 16px; top: -32px; display: flex; gap: 8px; pointer-events: auto; }
 html[data-shake='off'] .kv-band[data-shout] .kv-band__text { animation: kv-fade 120ms steps(3) both; }
 @keyframes kv-quake-in { 0%, 100% { translate: 0 0; } 15%, 55% { translate: -8px 2px; } 35%, 75% { translate: 8px -2px; } }

@@ -1,17 +1,22 @@
 // src/Client/src/v2/audio/mood.ts
-// 曲の様子。戦闘の画面が場面に合わせて変え、鳴らすエンジンがそれを聞いて、楽器ごとの大きさを変える。
-// 曲は止めずに、打楽器を引いたり鼓動を足したりする（場面が変わっても、旋律は続く）。
+// 曲の様子。戦闘の画面が場面に合わせて変え、鳴らすエンジンがそれを聞いて、曲の鳴り方を変える。
+// 曲は止めない（場面が変わっても、旋律は続く）。変わるのは 2 つで、組み合わさる。
+//   考えている間         … 太鼓と金管が消え、残りはこもって遠のき、時計のような音が入る（songs.ts の Layers、pixelAudio.ts の HUSH）。
+//   HP が残り少ない時 … 鼓動と、細かく震える弦が入り、曲が速くなる（pixelAudio.ts の HURRY）。
 
-/** calm = 自分の番で考えている間、action = 行動が動いている間、danger = HP が残り少ない時。 */
-export type Mood = 'calm' | 'action' | 'danger'
+/** acting = 行動が動いている間（false は、自分の番で考えている間）。danger = HP が残り少ない時。 */
+export type Mood = Readonly<{ acting: boolean; danger: boolean }>
 
-let current: Mood = 'action'
+/** 全部の楽器が、ふつうの速さで鳴る。戦闘の始めと、戦闘のほかの場面。 */
+export const USUAL: Mood = { acting: true, danger: false }
+
+let current = USUAL
 const listeners = new Set<(mood: Mood) => void>()
 
 export const moodNow = (): Mood => current
 
 export function setMood(mood: Mood): void {
-  if (mood === current) return
+  if (mood.acting === current.acting && mood.danger === current.danger) return
   current = mood
   for (const listener of [...listeners]) listener(mood)
 }

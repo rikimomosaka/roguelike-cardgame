@@ -9,7 +9,7 @@ import { CardFace } from '../ui/CardFace'
 import { DeckShelf } from '../ui/DeckShelf'
 import { Portrait, Sheet } from '../ui/kv'
 import { CLASS_GEM, CLASS_NAME, skillCost, skillText } from '../ui/labels'
-import { PixelHero } from '../ui/PixelHero'
+import { StandingHero } from '../ui/StandingHero'
 import { StatLine } from '../ui/StatLine'
 import { stageRect } from '../ui/stageRect'
 import { useKit } from '../ui/useKit'
@@ -65,7 +65,7 @@ export function HeroShelf({ groups, shown, onPick, disabled, tagOf }: {
 }
 
 /** 真ん中に立つ主人公。替わるたびに、画面の姿がその人の物に替わり、足元がその人の色に光って呼び出す。 */
-export function HeroRing({ id, scale = 3 }: { id: string | null; scale?: 2 | 3 }) {
+export function HeroRing({ id, height = 500 }: { id: string | null; height?: number }) {
   const ring = useRef<HTMLDivElement>(null)
   const { tone } = useKit(id)
   useEffect(() => {
@@ -76,7 +76,7 @@ export function HeroRing({ id, scale = 3 }: { id: string | null; scale?: 2 | 3 }
   return (
     <Ground>
       <div className="kv-select__ring" ref={ring} aria-hidden="true">
-        {id && <PixelHero id={id} scale={scale} rim={RINGLIGHT} summon />}
+        {id && <StandingHero id={id} height={height} rim={RINGLIGHT} summon />}
       </div>
     </Ground>
   )

@@ -14,7 +14,7 @@ import { usePresentationSettings } from '../../presentation'
 import { toCharacterDemo } from '../../screens/battleScreen/dtoAdapter'
 import { findParticipantForActor, findPrimaryParticipant } from '../../screens/battleScreen/participantPresentation'
 import { isCpuOnlyBattle, unreadyControllable } from '../../screens/battleScreen/partyControl'
-import { setMood, type Mood } from '../audio/mood'
+import { USUAL, moodNow, setMood } from '../audio/mood'
 import { FxCanvas } from '../fx/FxCanvas'
 import { MagicCircle } from '../fx/MagicCircle'
 import type { PixelFx } from '../fx/pixelFx'
@@ -24,6 +24,7 @@ import { useKvSound, usePressQuietTip } from '../ui/kvHooks'
 import { PartyStrip, PartyWait } from '../ui/PartyStrip'
 import { PixelNumber } from '../ui/PixelNumber'
 import { wakeRelic } from '../ui/relicWake'
+import { preloadCloseups } from '../ui/standing'
 import { PALM_BOARD, useStageSize } from '../ui/useStageSize'
 import { windowOpen as somethingOpen } from '../ui/windowHost'
 import { ground, standOnGround } from '../world/drift'
@@ -74,8 +75,10 @@ type Props = {
 
 const NO_USES: Record<string, number> = {}
 const NO_FLOATS: readonly LiveFloat[] = []
-/** HP がこの割合を下回ると、曲に鼓動が入る。 */
+/** HP がこの割合を下回ると、曲に鼓動が入って、速くなる。 */
 const DANGER = 0.3
+/** 手が止まってから、曲が静まるまで（続けてカードを使っている間は、鳴り続ける）。 */
+const SETTLE_MS = 1200
 /** コンボの数字の下端から、真ん中まで。 */
 const COMBO_MIDDLE = 48
 const SORT_FIRST = '外の品を片付けてください'
@@ -143,6 +146,9 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const participant = state ? findPrimaryParticipant(state) : null
   const characterId = participant?.characterId ?? snapshot.run.characterId
   const theme = themeOf(characterId)
+  // 戦技と奥義の名乗りに出る大写しの絵は、戦いの始めに、味方の主人公の全員分を読んでおく。
+  const cast = scene?.allies.filter(actor => actor.definitionId === 'hero').map(actor => characterOf(scene, actor.instanceId) ?? characterId).join('|') ?? ''
+  useEffect(() => preloadCloseups(cast.split('|')), [cast])
   useEffect(() => {
     director.configure({ accountId, sound, motion, cardInfo, room: tie, onControl, onHp, onReady, onResolved, onGone, onSettled })
     projector.configure({ accountId, sound, motion, cardInfo })
@@ -249,10 +255,16 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
     return director.lookBack
   }, [director, watching])
 
-  // 曲の様子: 考えている間は打楽器を引き、行動が動いている間は全部を鳴らす。
-  const mood: Mood = hero && hero.currentHp > 0 && hero.currentHp / hero.maxHp <= DANGER ? 'danger' : open ? 'calm' : 'action'
-  useEffect(() => { setMood(mood) }, [mood])
-  useEffect(() => () => setMood('action'), [])
+  // 曲の様子: 自分の番で手が止まると静まり、カードを使うと全部が鳴る。
+  const danger = !!hero && hero.currentHp > 0 && hero.currentHp / hero.maxHp <= DANGER
+  const acting = !myTurn || ready || cpu || fallen || snap.busy || playing !== null
+  useEffect(() => {
+    setMood({ acting: acting || moodNow().acting, danger })
+    if (acting) return
+    const settle = setTimeout(() => setMood({ acting: false, danger }), SETTLE_MS)
+    return () => clearTimeout(settle)
+  }, [acting, danger])
+  useEffect(() => () => setMood(USUAL), [])
 
   useEffect(() => {
     if (!state) return

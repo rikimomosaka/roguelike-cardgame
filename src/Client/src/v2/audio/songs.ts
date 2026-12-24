@@ -19,8 +19,13 @@ export type SongId = KvTrack | `result#${string}`
 export const isSongId = (id: string): id is SongId => isKvTrack(id) || /^result#[A-Z]+x?$/.test(id)
 const trackOf = (id: SongId) => id.split('#', 1)[0] as KvTrack
 
-/** 1 つの楽器の置き場所。layers は、場面の様子（mood.ts）で音量を変える倍率。 */
-export type Channel = { voice: Voice | 'drums'; level: number; pan?: number; echo?: number; layers?: Partial<Record<Mood, number>> }
+/** 場面の様子（mood.ts）で変える、大きさの倍率。書いていない時は 1。 */
+export type Layers = Partial<Record<'thinking' | 'acting' | 'safe' | 'danger', number>>
+/** 1 つの楽器の置き場所。near = 考えている間も、こもらせずに手前で聞かせる。 */
+export type Channel = { voice: Voice | 'drums'; level: number; pan?: number; echo?: number; layers?: Layers; near?: boolean }
+/** その様子の時に鳴らす大きさ。 */
+export const levelIn = ({ level, layers = {} }: Channel, { acting, danger }: Mood): number =>
+  level * (layers[acting ? 'acting' : 'thinking'] ?? 1) * (layers[danger ? 'danger' : 'safe'] ?? 1)
 /** 鳴らす音。時刻は小節の頭からの秒。 */
 export type Tone = { channel: string; at: number; seconds: number; midi: number; vel: number; drum?: Drum }
 export type Song = {
@@ -41,11 +46,23 @@ type Kit = Partial<Record<Drum, string>>
 type Section = { chords: string; play: Record<string, Player | Kit> }
 type Sheet = { bpm: number; beats: number; gain: number; loopFrom: number | null; channels: Record<string, Channel>; sections: readonly Section[] }
 
-/** 場面で変わる層。自分の番は打楽器を引いて考えやすく、動きの間は全部を鳴らす。危ない時は鼓動が入る。 */
-const DRUMS_LAYER = { calm: 0.5 }
-const HITS_LAYER = { calm: 0.35 }
-const HEART: Channel = { voice: 'drums', level: 0.38, layers: { calm: 0, action: 0 } }
-const HEARTBEAT: Kit = { kick: 'X..x............' }
+// 戦闘の曲は、場面で鳴り方が変わる。考えている間は、太鼓と金管の合いの手が消え、旋律・刻み・低音は遠のいて、時計のような音が残る。
+const SILENT: Layers = { thinking: 0 }
+const FAR: Layers = { thinking: 0.45 }
+/** 旋律は、考えている間も聞こえる大きさで残す。 */
+const AFAR: Layers = { thinking: 0.7 }
+/** 場面で入る楽器: 考えている間の時計、HP が残り少ない間の鼓動と、細かく震える高い弦。 */
+const SCENE: Readonly<Record<'clock' | 'heart' | 'shiver', Channel>> = {
+  clock: { voice: 'drums', level: 0.38, pan: 0.1, near: true, layers: { acting: 0 } },
+  heart: { voice: 'drums', level: 0.68, near: true, layers: { safe: 0, thinking: 0.85 } },
+  shiver: { voice: 'spiccato', level: 1, pan: 0.3, near: true, layers: { safe: 0, thinking: 0.6 } },
+}
+/** くり返す所の全部に入れる。 */
+const SCENE_PLAY: Section['play'] = {
+  clock: { tick: 'x.......x.......', tock: '....x.......x...' },
+  heart: { lub: 'X.......X.......', dub: '...x.......x....' },
+  shiver: arpeggio('4 3 4 3 4 3 4 3 4 3 4 3 4 3 4 3', { low: 60, ring: 0.9, vel: 0.8 }),
+}
 
 // ---------------------------------------------------------------- 主題
 
@@ -192,16 +209,16 @@ const ROCK: Kit = { kick: 'X.....x.X..x....', snare: '....X.......X...', hat: 'x
 const BATTLE: Sheet = {
   bpm: 152, beats: 4, gain: 0.76, loopFrom: 4,
   channels: {
-    lead: { voice: 'pulse', level: 0.8, pan: 0.1, echo: 0.22 },
-    violin: { voice: 'violin', level: 0.688, pan: -0.16, echo: 0.16 },
-    brass: { voice: 'brass', level: 0.492, pan: 0.24, echo: 0.1, layers: HITS_LAYER },
-    horn: { voice: 'brass', level: 0.673, pan: 0.1, echo: 0.12 },
-    steps: { voice: 'spiccato', level: 0.747, pan: -0.32 },
-    bass: { voice: 'bass', level: 0.724 },
-    pad: { voice: 'strings', level: 0.186 },
+    lead: { voice: 'pulse', level: 0.8, pan: 0.1, echo: 0.22, layers: FAR },
+    violin: { voice: 'violin', level: 0.688, pan: -0.16, echo: 0.16, layers: AFAR },
+    brass: { voice: 'brass', level: 0.492, pan: 0.24, echo: 0.1, layers: SILENT },
+    horn: { voice: 'brass', level: 0.673, pan: 0.1, echo: 0.12, layers: FAR },
+    steps: { voice: 'spiccato', level: 0.747, pan: -0.32, layers: FAR },
+    bass: { voice: 'bass', level: 0.724, layers: FAR },
+    pad: { voice: 'strings', level: 0.186, layers: { thinking: 1.8 } },
     choir: { voice: 'choir', level: 0.224 },
-    drums: { voice: 'drums', level: 0.353, layers: DRUMS_LAYER },
-    heart: HEART,
+    drums: { voice: 'drums', level: 0.353, layers: SILENT },
+    ...SCENE,
   },
   sections: [
     { chords: 'Am | Am | F | G', play: {
@@ -218,7 +235,7 @@ const BATTLE: Sheet = {
       bass: groove('RRORRROR', 33),
       pad: hold(60, { vel: 0.6 }),
       drums: ROCK,
-      heart: HEARTBEAT,
+      ...SCENE_PLAY,
     } },
     { chords: BATTLE_A, play: {
       lead: line('o5 a8 e8 a8 b8 > c8 <b8 a8 e8 | f8 a8 > c8 d8 e8 c8 <a8 f8 | g8 e8 g8 > c8 e8 d8 c8 <g8 | b8 g8 b8 > d8 g4 d4 | e4. c8 <a4 > c4 | f4. e8 c4 <a4 | > d8 c8 d8 f8 a8 f8 d8 c8 | e4 <b4 g+4 e4'),
@@ -228,7 +245,7 @@ const BATTLE: Sheet = {
       bass: groove('RRORRROR|RRORRRO5', 33),
       pad: hold(60, { vel: 0.6 }),
       drums: { ...ROCK, kick: 'X.x...x.X.x...x.' },
-      heart: HEARTBEAT,
+      ...SCENE_PLAY,
     } },
     { chords: 'Fmaj7 | G | Em7 | Am | Fmaj7 | G | C | E', play: {
       violin: line('o6 c2. <b8 a8 | b2. g4 | g4. a8 b4 > d4 | c2. r8 <a8 | > c4. d8 e4 c4 | d4. <b8 g4 b4 | > c4. d8 e4 g4 | g+2 e4 <b4'),
@@ -239,7 +256,7 @@ const BATTLE: Sheet = {
       pad: hold(60, { vel: 0.9 }),
       choir: hold(66, { vel: 0.7 }),
       drums: { kick: 'X.........x.....', snare: '........X.......', hat: 'x...x...x...x...', open: '............x...', crash: FIRST_BEAT },
-      heart: HEARTBEAT,
+      ...SCENE_PLAY,
     } },
     { chords: 'Am | Am | Bb | Bb | Am | Am | F | E', play: {
       horn: line('o4 a4. e8 a8 b8 > c4 | <b8 a8 g8 e8 a2 | b-4. f8 b-8 > c8 d4 | c4 <b-4 f2 | a4. e8 a8 b8 > c4 | e4 d4 c4 <a4 | a8 b8 > c8 d8 e8 f8 g8 a8 | g+8 r8 g+8 r8 g+8 g+8 b4'),
@@ -248,7 +265,7 @@ const BATTLE: Sheet = {
       bass: groove('R.RR.RO.', 33),
       choir: hold(60, { vel: 0.8 }),
       drums: { kick: 'X..x..x.X..x..x.', tom: 'x..x..x.x..x..x.|x..x..x.x.xx.xx.', snare: '................|................|................|................|................|................|........X.x.X.x.|XxxxXxxxXxxxXXXX', crash: FIRST_BEAT },
-      heart: HEARTBEAT,
+      ...SCENE_PLAY,
     } },
   ],
 }
@@ -262,16 +279,16 @@ const HEAVY: Kit = { kick: 'X..x..X.x.X.....', snare: '....X.......X..o', hat: '
 const ELITE: Sheet = {
   bpm: 138, beats: 4, gain: 0.79, loopFrom: 2,
   channels: {
-    organ: { voice: 'organ', level: 0.289, pan: -0.2, echo: 0.14, layers: { calm: 0.8 } },
-    tune: { voice: 'organ', level: 0.56, pan: 0.05, echo: 0.2 },
-    brass: { voice: 'brass', level: 0.787, pan: 0.18, echo: 0.14 },
-    violin: { voice: 'violin', level: 0.657, pan: -0.15, echo: 0.18 },
-    steps: { voice: 'spiccato', level: 0.713, pan: -0.32 },
-    bass: { voice: 'bass', level: 0.859 },
+    organ: { voice: 'organ', level: 0.289, pan: -0.2, echo: 0.14, layers: FAR },
+    tune: { voice: 'organ', level: 0.56, pan: 0.05, echo: 0.2, layers: AFAR },
+    brass: { voice: 'brass', level: 0.787, pan: 0.18, echo: 0.14, layers: FAR },
+    violin: { voice: 'violin', level: 0.657, pan: -0.15, echo: 0.18, layers: AFAR },
+    steps: { voice: 'spiccato', level: 0.713, pan: -0.32, layers: FAR },
+    bass: { voice: 'bass', level: 0.859, layers: FAR },
     choir: { voice: 'choir', level: 0.413 },
-    timpani: { voice: 'timpani', level: 0.594, layers: HITS_LAYER },
-    drums: { voice: 'drums', level: 0.381, layers: DRUMS_LAYER },
-    heart: HEART,
+    timpani: { voice: 'timpani', level: 0.594, layers: SILENT },
+    drums: { voice: 'drums', level: 0.381, layers: SILENT },
+    ...SCENE,
   },
   sections: [
     { chords: 'E5 | E5', play: {
@@ -287,7 +304,7 @@ const ELITE: Sheet = {
       steps: arpeggio('0 2 3 2 4 2 3 2 0 2 3 2 4 2 3 2', { low: 52, ring: 0.8 }),
       bass: groove('RR.RO.5R', 28),
       drums: HEAVY,
-      heart: HEARTBEAT,
+      ...SCENE_PLAY,
     } },
     { chords: 'C | D | Em | Em | C | D | B | B', play: {
       violin: line('o5 e4. d8 c4 e4 | f+4. e8 d4 a4 | g2. f+8 e8 | b2. r4 | g4. f+8 e4 c4 | a4. g8 f+4 d4 | b4. a8 f+4 d+4 | f+2. r4'),
@@ -296,7 +313,7 @@ const ELITE: Sheet = {
       steps: arpeggio('0 2 3 4 3 2 3 4', { low: 48, ring: 0.9 }),
       bass: groove('R-R-R-5-', 28),
       drums: { ...HEAVY, snare: '....X.......X...' },
-      heart: HEARTBEAT,
+      ...SCENE_PLAY,
     } },
     { chords: ELITE_A, play: {
       tune: line(ELITE_TUNE, { up: 12 }),
@@ -305,7 +322,7 @@ const ELITE: Sheet = {
       bass: groove('RR.RO.5R', 28),
       choir: hold(62, { vel: 0.6 }),
       drums: HEAVY,
-      heart: HEARTBEAT,
+      ...SCENE_PLAY,
     } },
     { chords: 'Em | F | Em | F | Em | F | C | B', play: {
       choir: line('o4 b1 | > c1 | <b1 | > c1 | e1 | f1 | e2 g2 | f+1'),
@@ -314,7 +331,7 @@ const ELITE: Sheet = {
       bass: groove('RR.R.RR.', 28),
       timpani: groove('R..R..R.|R..R..RR', 36),
       drums: { kick: 'X.....x.X.......', tom: '..x..x....x..x..|..x..x....x.xxx.', crash: FIRST_BEAT },
-      heart: HEARTBEAT,
+      ...SCENE_PLAY,
     } },
   ],
 }
@@ -324,16 +341,16 @@ const ELITE: Sheet = {
 const BOSS: Sheet = {
   bpm: 160, beats: 4, gain: 0.78, loopFrom: 4,
   channels: {
-    choir: { voice: 'choir', level: 0.704, echo: 0.16 },
-    organ: { voice: 'organ', level: 0.225, pan: -0.16 },
-    brass: { voice: 'brass', level: 0.64, pan: 0.2, echo: 0.12 },
-    violin: { voice: 'violin', level: 0.607, pan: -0.14, echo: 0.16 },
-    steps: { voice: 'spiccato', level: 0.689, pan: -0.3 },
-    bass: { voice: 'bass', level: 0.793 },
-    timpani: { voice: 'timpani', level: 0.6, layers: HITS_LAYER },
+    choir: { voice: 'choir', level: 0.704, echo: 0.16, layers: AFAR },
+    organ: { voice: 'organ', level: 0.225, pan: -0.16, layers: FAR },
+    brass: { voice: 'brass', level: 0.64, pan: 0.2, echo: 0.12, layers: FAR },
+    violin: { voice: 'violin', level: 0.607, pan: -0.14, echo: 0.16, layers: AFAR },
+    steps: { voice: 'spiccato', level: 0.689, pan: -0.3, layers: FAR },
+    bass: { voice: 'bass', level: 0.793, layers: FAR },
+    timpani: { voice: 'timpani', level: 0.6, layers: SILENT },
     gong: { voice: 'gong', level: 0.641, echo: 0.2 },
-    drums: { voice: 'drums', level: 0.345, layers: DRUMS_LAYER },
-    heart: HEART,
+    drums: { voice: 'drums', level: 0.345, layers: SILENT },
+    ...SCENE,
   },
   sections: [
     { chords: 'Dm | Dm/C | Bb | A', play: {
@@ -351,7 +368,7 @@ const BOSS: Sheet = {
       bass: groove('RRORRROO', 26),
       organ: hold(57, { vel: 0.6 }),
       drums: { kick: 'X.x.X.x.X.x.X.x.', snare: '....X.......X...', hat: 'xoxoxoxoxoxoxoxo', crash: FIRST_BEAT },
-      heart: HEARTBEAT,
+      ...SCENE_PLAY,
     } },
     { chords: 'Bb | C | Dm | Dm | Bb | C | F | A', play: {
       brass: line(`${ROAD} | a4 > c4 f2 | e2 c+2`, { up: -12 }),
@@ -360,7 +377,7 @@ const BOSS: Sheet = {
       steps: arpeggio('0 2 3 4 3 2 3 4 0 2 3 4 5 4 3 2', { low: 46, ring: 0.8 }),
       bass: groove('RRORRRO5', 26),
       drums: { kick: 'X.....x.X.x.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', crash: FIRST_BEAT },
-      heart: HEARTBEAT,
+      ...SCENE_PLAY,
     } },
     { chords: 'Gm | Gm | Dm | Dm | Eb | Eb | A | A', play: {
       brass: line('o4 g4. b-8 > d4 <b-4 | g2. r4 | f4. a8 > d4 <a4 | f2. r4 | g4. b-8 > e-4 <b-4 | > e-4. f8 g4 b-4 | a2 g2 | e2 c+2'),
@@ -370,7 +387,7 @@ const BOSS: Sheet = {
       timpani: groove('R..R..R.|R..R..RR', 38),
       organ: hold(55, { vel: 0.5 }),
       drums: { kick: 'X.....X.....X...', tom: '..xx..xx..xx.xxx', crash: FIRST_BEAT, snare: '................|................|................|................|................|................|x...x...x...x...|x.x.x.x.xxxxXXXX' },
-      heart: HEARTBEAT,
+      ...SCENE_PLAY,
     } },
     { chords: 'Dm | Am/C | Bb | F/A | Gm | Dm/F | Eb | A', play: {
       choir: line('o4 f4. a8 > d2 | c4. <b-8 a2 | b-4. a8 f4 d4 | c4. f8 a2 | b-4. > c8 d4. e-8 | f4. e8 d4 <a4 | b-4. a-8 g4 e-4 | e2 > c+2'),
@@ -381,7 +398,7 @@ const BOSS: Sheet = {
       bass: groove('RRORRROR', 26),
       timpani: groove('R....... | R....... | R....... | R....... | R....... | R....... | R...R... | RRRRRRRR', 38, { vel: 0.7 }),
       drums: { kick: 'X.....x.X.x.....', snare: '....X.......X...', open: '..x...x...x...x.', crash: 'X...............|................' },
-      heart: HEARTBEAT,
+      ...SCENE_PLAY,
     } },
   ],
 }

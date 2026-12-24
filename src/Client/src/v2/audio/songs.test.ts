@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Voice } from './synth'
-import { KV_TRACKS, barAt, isKvTrack, kvTrack, songOf, type KvTrack, type Tone } from './songs'
+import { KV_TRACKS, barAt, isKvTrack, kvTrack, levelIn, songOf, type KvTrack, type Tone } from './songs'
 
 const NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']
 const nameOf = (midi: number) => `${NAMES[midi % 12]}${Math.floor(midi / 12) - 1}`
@@ -92,13 +92,27 @@ describe('曲の並び', () => {
     expect(kvTrack('map')).toMatchObject({ id: 'kv:map', src: 'kv:map' })
   })
 
-  it('場面で変わるのは戦闘の曲だけで、旋律と低音は消えない', () => {
+  const FIGHTS: readonly KvTrack[] = ['battle', 'elite', 'boss']
+  const THINKING = { acting: false, danger: false }
+  const ACTING = { acting: true, danger: false }
+
+  it('場面で変わるのは、戦闘の曲だけ', () => {
     for (const track of KV_TRACKS) {
-      const layered = Object.entries(songOf(track).channels).filter(([, channel]) => channel.layers)
-      if (!['battle', 'elite', 'boss'].includes(track)) expect(layered).toEqual([])
-      for (const [name, channel] of layered) {
-        if (name !== 'heart') expect(Math.min(...Object.values(channel.layers!)), name).toBeGreaterThan(0.3)
-      }
+      expect(Object.values(songOf(track).channels).some(channel => channel.layers), track).toBe(FIGHTS.includes(track))
+    }
+  })
+
+  it.each(FIGHTS)('%s: 考えている間は太鼓が 1 つも鳴らず、時計が鳴る。旋律と低音は、どの小節でも残る', (track) => {
+    const { channels, bars, loopFrom } = songOf(track)
+    const ratio = (name: string, mood: typeof THINKING) => levelIn(channels[name], mood) / channels[name].level
+    expect([ratio('drums', THINKING), ratio('drums', ACTING), ratio('clock', THINKING), ratio('clock', ACTING)]).toEqual([0, 1, 1, 0])
+    for (const mood of [THINKING, ACTING, { acting: false, danger: true }, { acting: true, danger: true }]) {
+      expect([ratio('heart', mood) > 0, ratio('shiver', mood) > 0]).toEqual([mood.danger, mood.danger])
+      bars.slice(loopFrom!).forEach((tones, bar) => {
+        const left = new Set(tones.filter(({ channel }) => ratio(channel, mood) >= 0.4).map(({ channel }) => channels[channel].voice))
+        const tune = [...left].some(voice => voice === 'choir' || voice === 'organ' || (voice !== 'drums' && TUNES.has(voice)))
+        expect([left.has('bass'), tune], `${bar + 1} 小節`).toEqual([true, true])
+      })
     }
   })
 })

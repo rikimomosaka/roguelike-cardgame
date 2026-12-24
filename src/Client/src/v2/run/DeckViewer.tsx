@@ -11,7 +11,7 @@ import { HeroPage } from '../screens/HeroPick'
 import { CardFace } from '../ui/CardFace'
 import { DeckShelf } from '../ui/DeckShelf'
 import { Sheet } from '../ui/kv'
-import { PixelHero } from '../ui/PixelHero'
+import { StandingHero } from '../ui/StandingHero'
 
 const TYPE_ORDER = ['attack', 'skill', 'power', 'unit', 'status', 'curse']
 
@@ -23,7 +23,7 @@ function HeroTab({ run }: { run: RunStateDto }) {
   if (!hero) return <p className="kv-muted">主人公を読み込んでいます…</p>
   return (
     <div className="kv-bag__hero">
-      <div className="kv-bag__stand"><PixelHero id={run.characterId} scale={3} /></div>
+      <div className="kv-bag__stand"><StandingHero id={run.characterId} height={420} /></div>
       <HeroPage hero={{ ...hero, ...run.heroStats, maxHp: run.maxHp }} names={names} />
     </div>
   )

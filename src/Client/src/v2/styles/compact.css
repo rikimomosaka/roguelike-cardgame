@@ -56,7 +56,7 @@ html[data-ui='v2'][data-compact] .tip.tip--card { width: auto; max-width: none; 
 
 /* 字を打つ板（横向きは下から、縦持ちは右から出る）に隠れないよう、入力は左上に置く。 */
 html[data-ui='v2'][data-compact] .kv-title__logo { left: auto; right: 88px; top: 26px; }
-html[data-ui='v2'][data-compact] .kv-title__hero { left: calc(100% - 368px); }
+html[data-ui='v2'][data-compact] .kv-title__hero { left: calc(50% + 4px); }
 html[data-ui='v2'][data-compact] .kv-login { left: 40px; top: 24px; width: 580px; gap: 12px; }
 html[data-ui='v2'][data-compact] .kv-login .kv-field { grid-template-columns: 172px 1fr; }
 html[data-ui='v2'][data-compact] .kv-login__hint { min-height: 58px; }
@@ -218,11 +218,9 @@ html[data-ui='v2'][data-compact] .kv-result__name { left: calc((100% - 792px) / 
 
 /* チュートリアル */
 
-html[data-ui='v2'][data-compact] .kv-talk:has(.kv-talk__win[data-shout]) { --kv-say: calc(36px * var(--ui-scale-factor, 1)); --kv-row: 1.4; }
 html[data-ui='v2'][data-compact] .kv-talk__skip { top: -42px; }
 html[data-ui='v2'][data-compact] .kv-talk__choices { width: 300px; }
-html[data-ui='v2'][data-compact] .kv-band__text { top: 18px; font-size: calc(23px * var(--ui-scale-factor, 1)); line-height: 1.4; }
-html[data-ui='v2'][data-compact] .kv-band[data-shout] .kv-band__text { font-size: calc(26px * var(--ui-scale-factor, 1)); }
+html[data-ui='v2'][data-compact] .kv-band:not([data-shout]) .kv-band__text { top: 18px; font-size: calc(23px * var(--ui-scale-factor, 1)); line-height: 1.4; }
 html[data-ui='v2'][data-compact] .kv-band__tools { top: -44px; }
 /* 案内の帯が「1枚選ぶ」まで話すので、見出しは要らない。空いた分、パックと札が上がり、下に出る話の窓に隠れない。 */
 html[data-ui='v2'][data-compact] .kv-lesson .kv-reward__cards > .kv-ribbon { display: none; }

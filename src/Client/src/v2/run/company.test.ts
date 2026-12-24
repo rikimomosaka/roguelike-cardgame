@@ -105,8 +105,8 @@ describe('野営の並び', () => {
       expect(box.top).toBeGreaterThan(54)
       expect(box.bottom).toBeLessThanOrEqual(stage.height)
       expect(crosses(box, fire)).toBe(false)
-      // 窓の下にもぐって、頭が見えなくなる体が無い。
-      expect(crosses({ ...box, bottom: box.top + 30 }, menu)).toBe(false)
+      // 窓の下にもぐって、頭（主人公は顔）が見えなくなる体が無い。
+      expect(crosses(one.kind === 'heroes' ? faceBox(one) : { ...box, bottom: box.top + 30 }, menu)).toBe(false)
       for (const hero of line.slice(0, heroes.length)) {
         if (hero !== one && one.y > hero.y) expect(crosses(bodyBox(one), faceBox(hero)), `${index}: ${one.id} が顔に掛かる`).toBe(false)
       }
@@ -120,9 +120,25 @@ describe('野営の並び', () => {
     }
   })
 
-  it('ふつうの仲間は主人公と同じドットの大きさで、火の方を向く', () => {
+  it('主人公も、ふつうの仲間も、絵のドットに合う大きさ（3px）で立つ。火の輪より小さい人にならない', () => {
+    for (const stage of Object.values(STAGES)) {
+      const ring = spotOn('camp', stage, [212, 231]).x - spotOn('camp', stage, [146, 168]).x
+      for (let count = 1; count <= 4; count++) {
+        const line = campLine(stage, HEROES.slice(0, count), [])
+        expect(line.map(one => one.scale)).toEqual(HEROES.slice(0, count).map(() => 3))
+        for (const hero of line) expect(bodyOf(hero).tall * hero.scale).toBeGreaterThan(ring * 0.9)
+      }
+    }
+    expect(campLine(STAGES['16:9'], ['default'], CASTS['ふつうの 4 体'].map(enemy)).every(one => one.scale === 3)).toBe(true)
+  })
+
+  it('大きな体（ボス）も、主人公より背が高いままで立つ', () => {
+    const [hero, boss] = campLine(STAGES['16:9'], ['default'], [enemy('act2_boss', 0)])
+    expect(bodyOf(boss).tall * boss.scale).toBeGreaterThan(bodyOf(hero).tall * hero.scale * 1.1)
+  })
+
+  it('仲間は、火の方を向く', () => {
     const line = campLine(STAGES['16:9'], ['default'], CASTS['ふつうの 4 体'].map(enemy))
-    expect(line.every(one => one.scale === 2)).toBe(true)
     const fire = spotOn('camp', STAGES['16:9'], [178.6, 222]).x
     for (const one of line) expect(one.look).toBe(one.x < fire ? 1 : -1)
   })

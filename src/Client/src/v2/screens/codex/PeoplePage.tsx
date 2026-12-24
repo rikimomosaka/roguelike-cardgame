@@ -6,7 +6,7 @@ import { useCardCatalog } from '../../../hooks/useCardCatalog'
 import { Ability } from '../../ui/Ability'
 import { Portrait } from '../../ui/kv'
 import { CLASS_GEM, CLASS_NAME, CLASS_ORDER, skillCost } from '../../ui/labels'
-import { PixelHero } from '../../ui/PixelHero'
+import { StandingHero } from '../../ui/StandingHero'
 import { StatLine } from '../../ui/StatLine'
 import { useKit } from '../../ui/useKit'
 import { StartDeck } from '../HeroPick'
@@ -57,7 +57,7 @@ export function PeoplePage({ people }: { people: readonly BestiaryCharacterDto[]
       </nav>
       {selected ? (
         <>
-          <Exhibit id={selected.id}><PixelHero id={selected.id} scale={3} rim={WINDOWLIGHT} summon /></Exhibit>
+          <Exhibit id={selected.id}><StandingHero id={selected.id} height={480} rim={WINDOWLIGHT} summon /></Exhibit>
           <section className="kv-win kv-codexpage kv-people__page" aria-live="polite">
             <header className="kv-select__head">
               <h2 className="kv-select__name">{selected.name}</h2>

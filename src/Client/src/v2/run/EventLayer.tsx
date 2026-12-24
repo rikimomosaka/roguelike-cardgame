@@ -84,7 +84,7 @@ export function EventLayer({ tools, event, leadsToReward, onClose }: Props) {
           })}
         </ul>
       )}
-      <div className="kv-event__say kv-saybox kv-win" onClick={step}>
+      <div className="kv-event__say kv-saybox kv-win kv-win--clear" onClick={step}>
         {chosen && <b className="kv-ribbon kv-event__chose">{chosen.label}</b>}
         <p className="kv-saybox__text" role="status">{typed && <Typed key={key} {...typed} />}</p>
         <span ref={probeRef} className="kv-saybox__probe" aria-hidden="true" />

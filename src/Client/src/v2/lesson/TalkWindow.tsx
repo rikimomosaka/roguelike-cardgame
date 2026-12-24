@@ -9,6 +9,7 @@ import { Typed } from '../ui/Typed'
 import { NEXT_KEYS, SAY_ROWS, useReading } from '../ui/useReading'
 import { useWindowFocus } from '../ui/windowHost'
 import { standingOf } from './faces'
+import { Shout } from './Shout'
 import type { Face } from './tutor'
 
 export type PageProps = {
@@ -32,8 +33,8 @@ export type PageProps = {
   onSkip?: () => void
 }
 
-/** 叫ぶ時の、1 ページの行数（字が大きい）。 */
-const SHOUT_ROWS = 2
+/** 叫ぶ字を入れる所（窓の内側いっぱい。人物が窓にいる時は、その右）。CSS の .kv-talk__win[data-shout] と同じ。 */
+const SHOUT_ROOM = { alone: { width: 1096, height: 186 }, beside: { width: 850, height: 186 } } as const
 /** これより長く押し続けた時は、送らない。 */
 const HOLD_MS = 600
 
@@ -41,7 +42,7 @@ export function TalkWindow({ id, face, text, name, shadow, shout, high, standing
   const sound = useKvSound()
   const windowRef = useRef<HTMLDivElement>(null)
   useWindowFocus(windowRef)
-  const { probeRef, step, key, typed, whole, last, index, count } = useReading(id, text, shout ? SHOUT_ROWS : SAY_ROWS)
+  const { probeRef, step, key, typed, whole, last, index, count } = useReading(id, text, SAY_ROWS)
 
   /** 1 つ進める。進む所が無ければ false。 */
   const press = useCallback((): boolean => {
@@ -81,14 +82,13 @@ export function TalkWindow({ id, face, text, name, shadow, shout, high, standing
 
   return (
     <div className="kv-talk" role="dialog" aria-label={name} data-high={high ? 'true' : undefined} data-look={standing ? 'none' : 'bust'} hidden={paused} onPointerDown={hold} onClick={tap}>
-      <div ref={windowRef} tabIndex={-1} className="kv-talk__win kv-saybox kv-win" data-shout={shout ? 'true' : undefined}>
-        {!standing && (
-          <span className="kv-talk__face" data-shadow={shadow ? 'true' : undefined} aria-hidden="true">
-            <img key={id} src={standingOf(face)} alt="" draggable={false} width={400} height={580} />
-          </span>
-        )}
+      <div ref={windowRef} tabIndex={-1} className="kv-talk__win kv-saybox kv-win kv-win--clear" data-shout={shout ? 'true' : undefined}>
         <b className="kv-ribbon kv-talk__name" data-tone="gold">{name}</b>
-        <p className="kv-talk__text kv-saybox__text" aria-live="polite">{typed && <Typed key={key} {...typed} paused={paused} />}</p>
+        <p className="kv-talk__text kv-saybox__text" aria-live="polite">
+          {typed && (shout
+            ? <Shout key={key} {...typed} {...SHOUT_ROOM[standing ? 'alone' : 'beside']} paused={paused} />
+            : <Typed key={key} {...typed} paused={paused} />)}
+        </p>
         <span ref={probeRef} className="kv-talk__probe kv-saybox__probe" aria-hidden="true" />
         {count > 1 && <small className="kv-talk__page kv-saybox__page" aria-label={`${count}ページのうち${index + 1}ページ目`}>{index + 1}／{count}</small>}
         {onSkip && (
@@ -97,6 +97,11 @@ export function TalkWindow({ id, face, text, name, shadow, shout, high, standing
         {whole && last && choices && <div className="kv-talk__choices kv-win" onClick={event => event.stopPropagation()}>{choices}</div>}
         {whole && (!last || !choices) && <i className="kv-spear kv-talk__next kv-saybox__next" aria-hidden="true" />}
       </div>
+      {!standing && (
+        <span className="kv-talk__face" data-shadow={shadow ? 'true' : undefined} aria-hidden="true">
+          <img key={id} data-hd="" src={standingOf(face)} alt="" draggable={false} />
+        </span>
+      )}
     </div>
   )
 }

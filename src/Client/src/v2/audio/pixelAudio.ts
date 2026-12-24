@@ -17,9 +17,9 @@ import type {
   LayeredAudioCue,
 } from '../../audio/audioEngine'
 import { CUE_LEVEL, playCombo, playCue, resolveCue } from './cues'
-import { moodNow, onMood, type Mood } from './mood'
+import { USUAL, moodNow, onMood, type Mood } from './mood'
 import { hearWith, timeWith } from './pulse'
-import { barAt, isSongId, songOf, type Song, type SongId } from './songs'
+import { barAt, isSongId, levelIn, songOf, type Song, type SongId } from './songs'
 import { Synth, hallData } from './synth'
 import { dbToGain, seededRandom, volumeToGain } from './tones'
 
@@ -36,8 +36,17 @@ function softEdge(): Float32Array<ArrayBuffer> {
   return curve
 }
 
-/** 場面の様子が変わった時に、楽器ごとの大きさを動かす速さ（秒）。 */
-const MOOD_RAMP = 0.35
+/** 曲の聞こえ方。cut = これより高い音を通さない（Hz）、gain = 大きさ。 */
+const OPEN = { cut: 18000, gain: 1 }
+/** 考えている間は、こもって一歩引く。HP が残り少ない時は、さらに遠い（手前の鼓動だけが残る）。 */
+const HUSH = { cut: 2200, gain: 0.8 }
+const FAINT = { cut: 1100, gain: 0.72 }
+const hearing = ({ acting, danger }: Mood) => acting ? OPEN : danger ? FAINT : HUSH
+/** 様子が変わりきるまで（秒）。動き出す時はすぐ、静まる時は少しかけて。 */
+const RISE = 0.12
+const FALL = 0.5
+/** HP が残り少ない時の速さ（倍）。次の小節の頭から変わる。 */
+const HURRY = 1.12
 /** 先に作っておく小節の数。これだけ波がそろってから鳴らし始める。 */
 const HEAD_BARS = 2
 
@@ -48,6 +57,12 @@ class Sequencer {
   private readonly synth: Synth
   private readonly song: Song
   private readonly out: GainNode
+  /** 様子で鳴り方が変わる曲か（戦闘の曲だけ）。 */
+  private readonly moody: boolean
+  /** 手前の楽器のほかは、皆ここを通る。考えている間は、蓋を閉じてこもらせる。 */
+  private readonly band: GainNode
+  private readonly lid: BiquadFilterNode
+  private readonly echo: DelayNode
   private readonly buses = new Map<string, GainNode>()
   /** まだ作っていない波（出てくる順）と、鳴らし始めるまでに要る数。 */
   private readonly waiting: (() => void)[] = []
@@ -55,8 +70,8 @@ class Sequencer {
   private timer: ReturnType<typeof setInterval> | null = null
   private index = 0
   private nextBarTime: number | null = null
-  /** 曲の頭が鳴った時刻（裏にあって遅れた時は、その分だけ後ろへずれる）。 */
-  private origin: number | null = null
+  /** 仕込んだ小節の頭（新しい順ではなく、鳴る順）。at = 鳴る時刻、from = 曲の頭から何秒目か、rate = 速さ（倍）。 */
+  private marks: { at: number; from: number; rate: number }[] = []
   private readonly offMood: () => void
 
   constructor(ctx: AudioContext, synth: Synth, destination: AudioNode, id: SongId, fadeMs: number) {
@@ -64,28 +79,40 @@ class Sequencer {
     this.synth = synth
     this.id = id
     this.song = songOf(id)
+    this.moody = Object.values(this.song.channels).some(channel => channel.layers)
     this.out = ctx.createGain()
     this.out.gain.value = 0.0001
     const now = ctx.currentTime
     this.out.gain.setValueAtTime(0.0001, now)
     this.out.gain.exponentialRampToValueAtTime(this.song.gain, now + Math.max(0.05, fadeMs / 1000))
     this.out.connect(destination)
-    this.wire(moodNow())
+    this.band = ctx.createGain()
+    this.lid = ctx.createBiquadFilter()
+    this.lid.type = 'lowpass'
+    this.echo = ctx.createDelay(1)
+    this.wire()
     this.queueWaves()
-    this.offMood = onMood(mood => this.applyMood(mood))
+    this.offMood = onMood(() => this.applyMood())
     this.timer = setInterval(() => this.tick(), 50)
     this.tick()
   }
 
-  /** 今聞こえているのが、曲の頭から何秒目か。鳴り始める前は null。 */
+  /** 今聞こえているのが、楽譜の頭から何秒目か（速くなっている間は、その分だけ早く進む）。鳴り始める前は null。 */
   get seconds(): number | null {
-    return this.origin === null ? null : this.ctx.currentTime - (this.ctx.outputLatency || 0) - this.origin
+    const now = this.ctx.currentTime - (this.ctx.outputLatency || 0)
+    const mark = this.marks.findLast(({ at }) => at <= now) ?? this.marks.at(0)
+    return mark ? mark.from + (now - mark.at) * mark.rate : null
   }
 
+  private get mood(): Mood { return this.moody ? moodNow() : USUAL }
+
   /** 楽器ごとの通り道。こだまは曲の拍に合わせた 1 本を、皆で使う。 */
-  private wire(mood: Mood) {
-    const { ctx, song } = this
-    const echo = ctx.createDelay(1)
+  private wire() {
+    const { ctx, song, mood, band, lid, echo } = this
+    const { cut, gain } = hearing(mood)
+    band.gain.value = gain
+    lid.frequency.value = cut
+    band.connect(lid).connect(this.out)
     echo.delayTime.value = song.echoSeconds
     const dull = ctx.createBiquadFilter()
     dull.type = 'lowpass'
@@ -93,13 +120,13 @@ class Sequencer {
     const again = ctx.createGain()
     again.gain.value = 0.36
     echo.connect(dull).connect(again).connect(echo)
-    dull.connect(this.out)
+    dull.connect(band)
     for (const [name, channel] of Object.entries(song.channels)) {
       const bus = ctx.createGain()
-      bus.gain.value = channel.level * (channel.layers?.[mood] ?? 1)
+      bus.gain.value = levelIn(channel, mood)
       const place = ctx.createStereoPanner()
       place.pan.value = channel.pan ?? 0
-      bus.connect(place).connect(this.out)
+      bus.connect(place).connect(channel.near ? this.out : band)
       if (channel.echo) {
         const send = ctx.createGain()
         send.gain.value = channel.echo
@@ -109,9 +136,15 @@ class Sequencer {
     }
   }
 
-  private applyMood(mood: Mood) {
+  private applyMood() {
+    if (!this.moody) return
+    const { mood, ctx: { currentTime: now } } = this
+    const slow = (mood.acting ? RISE : FALL) / 3
+    const { cut, gain } = hearing(mood)
+    this.band.gain.setTargetAtTime(gain, now, slow)
+    this.lid.frequency.setTargetAtTime(cut, now, slow)
     for (const [name, channel] of Object.entries(this.song.channels)) {
-      if (channel.layers) this.buses.get(name)?.gain.setTargetAtTime(channel.level * (channel.layers[mood] ?? 1), this.ctx.currentTime, MOOD_RAMP / 3)
+      if (channel.layers) this.buses.get(name)?.gain.setTargetAtTime(levelIn(channel, mood), now, slow)
     }
   }
 
@@ -147,20 +180,25 @@ class Sequencer {
         this.clearTimer()
         return
       }
-      this.origin = this.nextBarTime - this.index * this.song.barSeconds
-      this.playBar(bar, this.nextBarTime)
-      this.nextBarTime += this.song.barSeconds
+      const { danger } = this.mood
+      const rate = danger ? HURRY : 1
+      if (rate !== this.marks.at(-1)?.rate) this.echo.delayTime.setTargetAtTime(this.song.echoSeconds / rate, this.nextBarTime, 0.05)
+      this.marks = [...this.marks.slice(-3), { at: this.nextBarTime, from: this.index * this.song.barSeconds, rate }]
+      this.playBar(bar, this.nextBarTime, rate, danger)
+      this.nextBarTime += this.song.barSeconds / rate
       this.index++
     }
   }
 
-  private playBar(bar: number, t0: number) {
+  private playBar(bar: number, t0: number, rate: number, danger: boolean) {
     for (const { channel, at, seconds, midi, vel, drum } of this.song.bars[bar]) {
       const bus = this.buses.get(channel)
-      const { voice } = this.song.channels[channel]
-      if (!bus) continue
-      if (voice === 'drums') this.synth.drum(bus, drum!, t0 + at, vel)
-      else this.synth.note(bus, voice, t0 + at, seconds, midi, vel)
+      const { voice, layers } = this.song.channels[channel]
+      // HP が残り少ない間だけの楽器は、その間だけ仕込む（速さと同じで、小節の頭から）。
+      if (!bus || (layers?.safe === 0 && !danger)) continue
+      const t = t0 + at / rate
+      if (voice === 'drums') this.synth.drum(bus, drum!, t, vel)
+      else this.synth.note(bus, voice, t, seconds / rate, midi, vel)
     }
   }
 

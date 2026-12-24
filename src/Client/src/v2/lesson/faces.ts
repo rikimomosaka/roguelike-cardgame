@@ -1,17 +1,23 @@
 // src/Client/src/v2/lesson/faces.ts
-// 案内役（歌言つかさ）の立ち絵。会話用のドット絵（200×290、表情ごとに 1 枚。顔の位置はどれも同じ）を 2 倍で出す。
-import { standingImage, TSUKASA_EXPRESSIONS } from '../../presentation/assets'
+// 案内役（歌言つかさ）の立ち絵。会話用のきれいな絵（600×870、表情ごとに 1 枚。顔の位置はどれも同じ）。
+// どの絵も、頭から足まで全部ある。窓や帯の縁で体を切らない（切れてよいのは、舞台の外へ出た所だけ）。
+import { standingImage } from '../../presentation/assets'
 import type { Face } from './tutor'
 
-export const STANDING = { width: 200, height: 290 } as const
-/** 立っている足の先（ドット）。 */
-export const STANDING_FOOT = { x: 116, y: 286 } as const
-/** 顔（髪のてっぺんから、あごまで）の真ん中（ドット）。 */
-export const STANDING_FACE = { x: 107, y: 56 } as const
+export const STANDING = { width: 600, height: 870 } as const
+/** 立っている足の先。 */
+export const STANDING_FOOT = { x: 348, y: 858 } as const
+/** 顔（髪のてっぺんから、あごまで）の真ん中。 */
+export const STANDING_FACE = { x: 321, y: 168 } as const
 
-export const standingOf = (face: Face): string => standingImage('tsukasa', face).fallback ?? standingImage('tsukasa').src
+export const standingOf = (face: Face): string => standingImage('tsukasa', face).src
 
-/** 表情が替わる時にちらつかないよう、先に全部読んでおく（1 枚 9 KB ほど）。 */
+/** チュートリアルに出てくる表情（1 枚 150 KB ほど。使わない表情は読まない）。 */
+export const LESSON_FACES: readonly Face[] = [
+  'sparkle', 'normal', 'wink', 'talk', 'smile', 'gentle', 'proud', 'surprise', 'thinking', 'serious', 'panic', 'sad', 'beam', 'pout', 'angry', 'cheer',
+]
+
+/** 表情が替わる時にちらつかないよう、先に読んでおく。ほかの絵の邪魔をしないように、後回しでよい物として頼む。 */
 export function preloadFaces() {
-  for (const face of Object.keys(TSUKASA_EXPRESSIONS)) new Image().src = standingOf(face as Face)
+  for (const face of LESSON_FACES) Object.assign(new Image(), { fetchPriority: 'low', src: standingOf(face) })
 }

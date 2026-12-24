@@ -190,7 +190,7 @@ export function MerchantLayer({ tools, inventory, onClose }: { tools: RunTools; 
         </div>
         <div className="kv-shop__terms">{offer && picked && <Terms name={nameOf(picked.kind, picked.id)} text={descOf(picked.kind, picked.id, compared)} />}</div>
       </div>
-      <div className="kv-counter kv-win">
+      <div className="kv-counter kv-win kv-win--clear">
         <div className="kv-counter__say" aria-live="polite">
           {offer && picked ? (
             <>
