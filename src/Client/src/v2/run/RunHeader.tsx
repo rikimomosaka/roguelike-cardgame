@@ -142,8 +142,9 @@ export function RunHeader({ run, hp, inBattle, heldRelics = 0, heldDeck, heldPac
       {onMap
         ? (
           <button type="button" className="kv-head__btn kv-head__act" onClick={onMap} aria-pressed={mapOpen} aria-keyshortcuts="M" aria-label={`地図（第${run.currentAct}層）`}>
+            {/* デッキ・バッグと同じく、印と数だけ（「地図」の字は印で分かる。2026-12-25〜）。 */}
             <img className="kv-icon" src={systemIcon('map')} alt="" draggable={false} />
-            <span aria-hidden="true">地図<b>第{run.currentAct}層</b></span>
+            <b aria-hidden="true">第{run.currentAct}層</b>
           </button>
         )
         : <span className="kv-head__act">第{run.currentAct}層</span>}

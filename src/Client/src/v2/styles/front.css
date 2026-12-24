@@ -195,6 +195,9 @@
 /* ---------------------------------------------------------- キャラクター選択 */
 
 .kv-select__title { position: absolute; left: 24px; top: 18px; }
+/* キャラクター選択は、左上に「戻る」と題を並べる（2026-12-25〜。前は「戻る」が左下で、チームの札がその右にあった）。 */
+.kv-select__top { position: absolute; z-index: 2; left: 24px; top: 16px; display: flex; align-items: center; gap: 10px; }
+.kv-select__top > .kv-select__title { position: static; }
 .kv-select__roster { position: absolute; left: 24px; top: 72px; display: grid; gap: 8px; padding: 8px 14px 12px; animation: kv-open 260ms steps(6) both 60ms; }
 .kv-roster { display: grid; gap: 3px; }
 .kv-roster__class { display: flex; align-items: center; gap: 8px; font-size: var(--kv-fs-xs); line-height: 22px; color: var(--kv-text-soft); }
@@ -238,9 +241,9 @@
 .kv-rankflag[data-order='3'] { background-image: var(--kv-order-3); }
 .kv-rankflag[data-order='4'] { background-image: var(--kv-order-4); }
 
-.kv-select__back { position: absolute; left: 24px; bottom: 22px; }
-/* チームの札（何人かで行けるサーバーだけ）: 左に「加える・外す」、その右に並び。 */
-.kv-select__band { position: absolute; left: 122px; bottom: 12px; display: flex; align-items: center; gap: 16px; padding: 11px 5px 5px 10px; animation: kv-open 260ms steps(6) both; }
+.kv-select__back { flex: none; }
+/* チームの札（何人かで行けるサーバーだけ）: 左に「加える・外す」、その右に並び。棚と同じ左の端から。 */
+.kv-select__band { position: absolute; left: 24px; bottom: 12px; display: flex; align-items: center; gap: 16px; padding: 11px 5px 5px 10px; animation: kv-open 260ms steps(6) both; }
 /* 並びは右の端が先頭。席は --kv-pitch おきで、--kv-at が右から何番目か（0 = 先頭）。 */
 .kv-team { --kv-face: 48px; --kv-pitch: 62px; position: relative; width: calc(var(--kv-limit) * var(--kv-pitch)); height: 56px; margin: 0; padding: 0; list-style: none; }
 .kv-team > li { position: absolute; top: 0; right: calc(var(--kv-at) * var(--kv-pitch) + 3px); width: 56px; height: 56px; }

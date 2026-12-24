@@ -63,10 +63,13 @@ export function SelectScreen({ force, onStarted, onBack }: Props) {
 
   return (
     <main className="kv-screen kv-select">
-      <h1 className="kv-ribbon kv-select__title">キャラクター選択</h1>
+      {/* 左上に「戻る」と題を並べる。下の段は、チームの札が左の端から使う。 */}
+      <header className="kv-select__top">
+        <button type="button" className="kv-btn kv-select__back" onClick={onBack} disabled={starting}>戻る</button>
+        <h1 className="kv-ribbon kv-select__title">キャラクター選択</h1>
+      </header>
       <HeroShelf groups={roster.groups} shown={shown} onPick={look} disabled={starting}
         tagOf={id => team.includes(id) ? { label: `${team.indexOf(id) + 1}人目`, order: team.indexOf(id) + 1 } : undefined} />
-      <button type="button" className="kv-btn kv-select__back" onClick={onBack} disabled={starting}>戻る</button>
       <HeroRing id={hero?.id ?? null} />
 
       {limit > 1 && (

@@ -161,6 +161,15 @@ describe('場所', () => {
     expect(lampsOf(placeOf(eventPlace('sealed_vault')), []).length).toBeGreaterThan(0)
   })
 
+  it('休憩所の焚き火は、絵から見つけた灯りを弱く・近くまでにして、地面を白く飛ばさない（ほかの場所はそのまま）', () => {
+    const found = [{ x: 179, y: 210, r: 150, color: [1, 0.7, 0.3], power: 1, fire: true }] as const
+    const [fire] = lampsOf(placeOf('camp'), found)
+    expect(fire.fire).toBe(true)
+    expect(fire.power).toBeLessThanOrEqual(0.6)
+    expect(fire.r).toBeLessThan(found[0].r * 0.8)
+    expect(lampsOf(placeOf('hub'), found)).toEqual(found)
+  })
+
   it('書き足した灯りは、どれも絵の中にある', () => {
     for (const id of [...PLACE_NAMES, ...eventArt.map(name => eventPlace(name))]) {
       const { art, lamps = [] } = placeOf(id)

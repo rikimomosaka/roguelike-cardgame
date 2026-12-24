@@ -47,6 +47,12 @@ const RISE = 0.12
 const FALL = 0.5
 /** HP が残り少ない時の速さ（倍）。次の小節の頭から変わる。 */
 const HURRY = 1.12
+/**
+ * HP が残り少ない間、鼓動の 1 打ごとに、曲（手前の楽器のほか）を一瞬沈めて戻す。
+ * 鼓動は低い音なので、低い音の出ない小さなスピーカー（スマホ）では、鼓動そのものより、曲が脈打つことで分かる。
+ * lub・dub = 沈める先の大きさ（1 = そのまま）、fall・rise = 沈む・戻る速さ（秒。setTargetAtTime の時定数）、hold = 沈んだまま待つ秒。
+ */
+export const THROB = { lub: 0.42, dub: 0.63, fall: 0.006, hold: 0.04, rise: 0.11 } as const
 /** 先に作っておく小節の数。これだけ波がそろってから鳴らし始める。 */
 const HEAD_BARS = 2
 
@@ -61,6 +67,8 @@ class Sequencer {
   private readonly moody: boolean
   /** 手前の楽器のほかは、皆ここを通る。考えている間は、蓋を閉じてこもらせる。 */
   private readonly band: GainNode
+  /** band の後ろ。HP が残り少ない間、鼓動に合わせて沈む（THROB）。様子の大きさ（band）とは別に動かす。 */
+  private readonly throb: GainNode
   private readonly lid: BiquadFilterNode
   private readonly echo: DelayNode
   private readonly buses = new Map<string, GainNode>()
@@ -87,6 +95,7 @@ class Sequencer {
     this.out.gain.exponentialRampToValueAtTime(this.song.gain, now + Math.max(0.05, fadeMs / 1000))
     this.out.connect(destination)
     this.band = ctx.createGain()
+    this.throb = ctx.createGain()
     this.lid = ctx.createBiquadFilter()
     this.lid.type = 'lowpass'
     this.echo = ctx.createDelay(1)
@@ -108,11 +117,11 @@ class Sequencer {
 
   /** 楽器ごとの通り道。こだまは曲の拍に合わせた 1 本を、皆で使う。 */
   private wire() {
-    const { ctx, song, mood, band, lid, echo } = this
+    const { ctx, song, mood, band, throb, lid, echo } = this
     const { cut, gain } = hearing(mood)
     band.gain.value = gain
     lid.frequency.value = cut
-    band.connect(lid).connect(this.out)
+    band.connect(throb).connect(lid).connect(this.out)
     echo.delayTime.value = song.echoSeconds
     const dull = ctx.createBiquadFilter()
     dull.type = 'lowpass'
@@ -191,15 +200,28 @@ class Sequencer {
   }
 
   private playBar(bar: number, t0: number, rate: number, danger: boolean) {
+    /** この小節の鼓動の [時刻, 沈める先]。 */
+    const beats: [number, number][] = []
     for (const { channel, at, seconds, midi, vel, drum } of this.song.bars[bar]) {
       const bus = this.buses.get(channel)
       const { voice, layers } = this.song.channels[channel]
       // HP が残り少ない間だけの楽器は、その間だけ仕込む（速さと同じで、小節の頭から）。
       if (!bus || (layers?.safe === 0 && !danger)) continue
       const t = t0 + at / rate
-      if (voice === 'drums') this.synth.drum(bus, drum!, t, vel)
-      else this.synth.note(bus, voice, t, seconds / rate, midi, vel)
+      if (voice === 'drums') {
+        this.synth.drum(bus, drum!, t, vel)
+        if (danger && (drum === 'lub' || drum === 'dub')) beats.push([t, THROB[drum]])
+      } else this.synth.note(bus, voice, t, seconds / rate, midi, vel)
     }
+    // 楽譜は楽器ごと・打ち方ごとに並んでいるので、時刻の順に並べ直してから頼む。
+    for (const [t, depth] of beats.sort(([a], [b]) => a - b)) this.pulse(t, depth)
+  }
+
+  /** 鼓動の 1 打に合わせて、曲を一瞬沈めて戻す（小節は鳴る順に仕込むので、予約の時刻は前へ戻らない）。 */
+  private pulse(t: number, depth: number) {
+    const { gain } = this.throb
+    gain.setTargetAtTime(depth, t, THROB.fall)
+    gain.setTargetAtTime(1, t + THROB.hold, THROB.rise)
   }
 
   private clearTimer() {

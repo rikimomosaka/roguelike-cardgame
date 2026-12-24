@@ -82,7 +82,10 @@ html[data-ui='v2'][data-compact] .kv-ability { gap: 2px; padding-bottom: 5px; }
 html[data-ui='v2'][data-compact] .kv-ability__name { order: 1; flex: 0 1 auto; line-height: var(--kv-kindrow); }
 html[data-ui='v2'][data-compact] .kv-ability__cost { order: 2; }
 html[data-ui='v2'][data-compact] .kv-team .kv-rankflag, html[data-ui='v2'][data-compact] .kv-tile .kv-rankflag { scale: 1.15; transform-origin: 0 0; }
-html[data-ui='v2'][data-compact] .kv-select__band { left: 126px; gap: 14px; padding: 11px 3px 5px 8px; }
+/* 「戻る」は指で押す高さ（60 px）なので、題と並べた段を少し上げて、棚に掛からないようにする。 */
+html[data-ui='v2'][data-compact] .kv-select__top { top: 6px; }
+/* 16:9 のスマホ（舞台の幅 1280）でも、右の窓（548 px から）に掛からない。 */
+html[data-ui='v2'][data-compact] .kv-select__band { left: 24px; gap: 14px; padding: 11px 3px 5px 8px; }
 html[data-ui='v2'][data-compact] .kv-team { --kv-face: 52px; --kv-pitch: 66px; height: 60px; }
 html[data-ui='v2'][data-compact] .kv-team > li { width: 60px; height: 60px; }
 html[data-ui='v2'][data-compact] .kv-bandslot { --kv-face: 44px; width: 48px; height: 48px; }

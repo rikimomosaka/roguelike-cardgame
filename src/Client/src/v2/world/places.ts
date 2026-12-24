@@ -34,6 +34,11 @@ export type Place = {
   lamps?: readonly Lamp[]
   /** 火の無い所（日の光・月の光・魔法の光だけ）。暖かい色の灯りも、火のようには揺らさず、ゆっくり脈打たせる。 */
   noFire?: boolean
+  /**
+   * 絵から見つけた灯りの、強さと届く遠さの倍率。暗い絵は全体を持ち上げる（lights.ts の gainOf）ので、
+   * 灯りのまわりが描いてある光より広く白く飛ぶ絵だけ、ここで抑える（書き足した lamps には掛けない）。
+   */
+  glare?: { power: number; reach: number }
   /** ずらさない景色（地図: 道も、その上に立つ人も、画面に固定してある）。 */
   still?: boolean
   /** カーソルに付いていかない景色（戦場: 狙いを付けて動かし続けるので、景色も灯りも動くと酔う）。大技の揺れは受ける。 */
@@ -79,6 +84,8 @@ const PLACES = {
   camp: {
     art: own('places', 'night_camp'), focus: [0.5, 0.75], vanish: [0.5, 0.35], air: 'ember', light: 0.78,
     mist: { top: 90, bottom: 180, color: BLUE_MIST, power: 0.28 },
+    // 焚き火の光が地面いっぱいに黄色く飛んでいた（2026-12-25）。絵に描いてある、火のまわりの明るさに近づける。
+    glare: { power: 0.5, reach: 0.72 },
   },
   /** 宝箱のマス: 石造りの宝物室。箱は、空いた床の真ん中に置く。 */
   treasure: {
@@ -297,6 +304,7 @@ export function spotOn(id: PlaceId, stage: Size, [px, py]: readonly [number, num
 }
 
 /** その場所の灯り。書き足した物を先に、絵から見つけた物を後に並べる。 */
-export const lampsOf = ({ lamps = [], noFire }: Pick<Place, 'lamps' | 'noFire'>, found: readonly Lamp[]): Lamp[] => [
-  ...lamps, ...(noFire ? found.map(lamp => ({ ...lamp, fire: false })) : found),
-]
+export const lampsOf = ({ lamps = [], noFire, glare }: Pick<Place, 'lamps' | 'noFire' | 'glare'>, found: readonly Lamp[]): Lamp[] => {
+  const tamed = glare ? found.map(lamp => ({ ...lamp, power: lamp.power * glare.power, r: lamp.r * glare.reach })) : found
+  return [...lamps, ...(noFire ? tamed.map(lamp => ({ ...lamp, fire: false })) : tamed)]
+}

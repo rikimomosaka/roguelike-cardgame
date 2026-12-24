@@ -3,6 +3,7 @@
 // 曲は止めない（場面が変わっても、旋律は続く）。変わるのは 2 つで、組み合わさる。
 //   考えている間         … 太鼓と金管が消え、残りはこもって遠のき、時計のような音が入る（songs.ts の Layers、pixelAudio.ts の HUSH）。
 //   HP が残り少ない時 … 鼓動と、細かく震える弦が入り、曲が速くなる（pixelAudio.ts の HURRY）。
+//                         鼓動の 1 打ごとに、曲が一瞬沈んで戻る（pixelAudio.ts の THROB。スマホのスピーカーでも脈打って聞こえる）。
 
 /** acting = 行動が動いている間（false は、自分の番で考えている間）。danger = HP が残り少ない時。 */
 export type Mood = Readonly<{ acting: boolean; danger: boolean }>

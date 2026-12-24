@@ -234,11 +234,15 @@ const sweep = (from: number, to: number, fall: number) => {
 }
 /** 時計の歯車が鳴るような、短く乾いた音。 */
 const cog = (hz: number, life: number): Hit => at => (Math.sin(TAU * hz * at) + 0.5 * Math.sin(TAU * hz * 2.3 * at)) * Math.exp(-at / life)
-/** 鼓動の 1 打。低い音の出ない小さなスピーカーでも聞こえるよう、胸を叩くような、中くらいの高さの音を重ねる。 */
+/**
+ * 鼓動の 1 打。低い音の出ない小さなスピーカーでも聞こえるよう、胸を叩くような、中くらいの高さの音を重ねる。
+ * さらに、打った瞬間だけ、1〜2 kHz の短い当たり（knock）を足す（スマホのスピーカーがいちばんよく鳴らす高さ）。
+ */
 const beat = (from: number, to: number, life: number): Hit => {
   const body = sweep(from, to, 0.03)
   const chest = sweep(from * 4.2, from * 2.8, 0.02)
-  return at => Math.tanh(body(at) * 3.2 * Math.exp(-at / life)) + 0.95 * chest(at) * Math.exp(-at / 0.03)
+  const knock = sweep(from * 11, from * 7, 0.008)
+  return at => Math.tanh(body(at) * 3.2 * Math.exp(-at / life)) + 0.95 * chest(at) * Math.exp(-at / 0.03) + 0.55 * knock(at) * Math.exp(-at / 0.011)
 }
 
 const DRUMS: Readonly<Record<Drum, { seconds: number; make: () => Hit }>> = {

@@ -3,7 +3,7 @@ import type { AudioSettingsDto } from '../../api/types'
 import { SE_CUES } from '../../audio/audioManifest'
 import { CUE_LEVEL, coinLift, comboTone, kvCue, playCombo, resolveCue, type KvCue } from './cues'
 import { USUAL, setMood } from './mood'
-import { PixelAudioEngine } from './pixelAudio'
+import { PixelAudioEngine, THROB } from './pixelAudio'
 import { hearWith, loudness, songTime, timeWith } from './pulse'
 import { RATE, baseMidi, drumSample, toneSample, type Drum, type ToneId } from './samples'
 import { KV_TRACKS, kvTrack, levelIn, songOf } from './songs'
@@ -21,12 +21,14 @@ function silentContext() {
   const param = (start = 0) => {
     const made = {
       value: start,
+      /** setTargetAtTime で頼まれた [値, 時刻]（頼まれた順）。 */
+      targets: [] as [number, number][],
       setValueAtTime: (value: number, at: number) => {
         finite(value, at)
         if (start === 1 && made.value === 1 && at > context.currentTime) throw new Error('音量を閉じないまま、先の時刻へ予約した')
       },
       linearRampToValueAtTime: (value: number, at: number) => finite(value, at),
-      setTargetAtTime: (value: number, at: number, constant: number) => { finite(value, at, constant); made.value = value },
+      setTargetAtTime: (value: number, at: number, constant: number) => { finite(value, at, constant); made.value = value; made.targets.push([value, at]) },
       exponentialRampToValueAtTime: (value: number, at: number) => {
         finite(value, at)
         if (value <= 0) throw new RangeError('exponentialRampToValueAtTime に 0 以下')
@@ -239,6 +241,37 @@ describe('曲', () => {
     setMood(USUAL)
     pass(barSeconds * 2)
     expect(walked()).toBeCloseTo(5, 1)
+  })
+
+  it('HP が残り少ない間は、鼓動の 1 打ごとに曲が沈んで戻る。HP が戻ると、もう沈まない', async () => {
+    const { audio, gains, pass } = engine()
+    await audio.unlock()
+    const made = gains.length
+    audio.playBgm(kvTrack('battle'))
+    const { barSeconds } = songOf('battle')
+    const deep = (value: number) => value === THROB.lub || value === THROB.dub
+    const throbbing = () => gains.slice(made).filter(node => node.gain.targets.some(([value]) => deep(value)))
+    pass(barSeconds * 3)
+    expect(throbbing()).toHaveLength(0)
+    for (const acting of [false, true]) {
+      setMood({ acting, danger: true })
+      pass(barSeconds * 2)
+    }
+    // 沈めるのは 1 つの gain だけ（様子の大きさとは別の所）。1 小節に lub 2 回・dub 2 回。
+    const [throb, ...others] = throbbing()
+    expect(others).toHaveLength(0)
+    const dips = throb.gain.targets.filter(([value]) => deep(value))
+    expect(dips.filter(([value]) => value === THROB.lub).length).toBeGreaterThanOrEqual(6)
+    expect(dips.filter(([value]) => value === THROB.dub).length).toBeGreaterThanOrEqual(6)
+    // 沈むたびに、hold の後で 1 へ戻す予約が続く。時刻は前へ戻らない。
+    throb.gain.targets.forEach(([value, at], index, all) => {
+      if (deep(value)) expect(all[index + 1]).toEqual([1, at + THROB.hold])
+      if (index > 0) expect(at).toBeGreaterThanOrEqual(all[index - 1][1])
+    })
+    setMood(USUAL)
+    const before = throb.gain.targets.length
+    pass(barSeconds * 3)
+    expect(throb.gain.targets).toHaveLength(before)
   })
 
   it('戦闘ではない曲は、様子が変わっても同じ鳴り方のまま', async () => {
