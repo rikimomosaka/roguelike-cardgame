@@ -1,5 +1,5 @@
 // src/Client/src/v2/run/PenLayer.tsx
-// 地図のペン: 引いた線と、右上の「ペン」「戻す」「全消」。
+// 地図のペン: 引いた線と、右上の「ペン」「戻す」「全部消す」。
 // ペンを持っている間は、地図の上に透明な紙を敷く（マスにも説明にも触れない）。右ボタンなら、ペンを持たずにいつでも引ける。
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { MapDto } from '../../api/types'
@@ -123,7 +123,7 @@ export function PenLayer({ desk, map, box, act, writing, onWriting, onLeave }: P
           <i className="kv-pen__quill" aria-hidden="true" />ペン
         </button>
         <button type="button" className="kv-btn kv-btn--small" aria-label="線をひとつ戻す" disabled={!mine} onClick={desk.undo}>戻す</button>
-        <button type="button" className="kv-btn kv-btn--small" aria-label="全消（自分の線をすべて消す）" disabled={!mine} onClick={desk.clear}>全消</button>
+        <button type="button" className="kv-btn kv-btn--small" aria-label="全部消す（自分の線だけ）" disabled={!mine} onClick={desk.clear}>全部消す</button>
       </div>
     </>
   )

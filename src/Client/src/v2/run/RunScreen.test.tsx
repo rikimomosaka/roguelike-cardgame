@@ -386,7 +386,7 @@ describe('地図のペン', () => {
     vi.useFakeTimers()
     open(trip('Enemy'))
     expect(next()).not.toHaveAttribute('aria-disabled')
-    expect(button(/^全消/)).toBeDisabled()
+    expect(button(/^全部消す/)).toBeDisabled()
 
     await press(pen())
     expect(pen()).toHaveAttribute('aria-pressed', 'true')
@@ -417,7 +417,7 @@ describe('地図のペン', () => {
     fireEvent.click(button('線をひとつ戻す'))
     expect(lines()).toBe('1')
     draw(next(), true)
-    fireEvent.click(button(/^全消/))
+    fireEvent.click(button(/^全部消す/))
     expect(lines()).toBeNull()
     expect(button('線をひとつ戻す')).toBeDisabled()
   })
