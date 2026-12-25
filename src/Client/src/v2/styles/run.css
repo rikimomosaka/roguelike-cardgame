@@ -336,7 +336,7 @@
 .kv-rest__gain { position: absolute; translate: -50% 0; animation: kv-gain 1500ms steps(14) both; }
 @keyframes kv-gain { 0% { opacity: 0; translate: -50% 30px; } 14% { opacity: 1; translate: -50% -8px; } 24% { translate: -50% 0; } 78% { opacity: 1; translate: -50% 0; } 100% { opacity: 0; translate: -50% -18px; } }
 /* 窓の下に、手前の列の仲間が立てるだけの高さを空ける。HP の行が増えて窓が高くなっても、上の見出し（何人かの旅では右にある）には掛けない。 */
-.kv-rest__menu { position: absolute; z-index: 1; right: 56px; top: 50%; translate: 0 max(-66%, -277px); width: 400px; padding: 12px 8px 10px; animation: kv-open 280ms steps(6) both 200ms; }
+.kv-rest__menu { position: absolute; z-index: 1; right: 56px; top: 50%; translate: 0 max(-66%, -271px); width: 400px; padding: 12px 8px 10px; animation: kv-open 280ms steps(6) both 200ms; }
 /* 自分の主人公と、持っているサモンカードの HP（1 行に、顔・棒・数）。 */
 .kv-rest__lives { display: grid; gap: 6px 12px; margin: 0 8px 10px; padding: 0 0 10px; border-bottom: 2px solid var(--kv-line); list-style: none; }
 .kv-rest__hp { display: flex; align-items: center; gap: 8px; min-width: 0; }
