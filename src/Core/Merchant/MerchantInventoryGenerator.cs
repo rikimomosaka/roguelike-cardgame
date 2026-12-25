@@ -24,19 +24,22 @@ public static class MerchantInventoryGenerator
         var cards = PickCards(catalog, prices, s, rng);
         var relics = PickRelics(catalog, prices, s, rng, RelicCount);
         var potions = PickPotions(catalog, prices, rng, PotionCount);
-        int rawDiscard = prices.DiscardSlotPrice + DiscardPriceIncrement * s.DiscardUsesSoFar;
+        // 削除料は利用回数だけで決まる。商品の割引・価格抽選は適用しない。
+        int discardPrice = prices.DiscardSlotPrice + DiscardPriceIncrement * s.DiscardUsesSoFar;
 
         // 品揃えを先に決め、商品ごとに割引適用後の価格を一度だけ抽選する。
-        int Price(int basis) => GoldAmounts.RollPrice(
-            Relics.PassiveModifiers.ApplyShopPriceMultiplier(basis, s, catalog), rng);
-        MerchantOffer PriceOffer(MerchantOffer offer) => offer with { Price = Price(offer.Price) };
+        MerchantOffer PriceOffer(MerchantOffer offer) => offer with
+        {
+            Price = GoldAmounts.RollPrice(
+                Relics.PassiveModifiers.ApplyShopPriceMultiplier(offer.Price, s, catalog), rng),
+        };
 
         return new MerchantInventory(
             cards.Select(PriceOffer).ToImmutableArray(),
             relics.Select(PriceOffer).ToImmutableArray(),
             potions.Select(PriceOffer).ToImmutableArray(),
             DiscardSlotUsed: false,
-            DiscardPrice: Price(rawDiscard));
+            DiscardPrice: System.Math.Max(10, GoldAmounts.Round(discardPrice)));
     }
 
     private static ImmutableArray<MerchantOffer> PickCards(

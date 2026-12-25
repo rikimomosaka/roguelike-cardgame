@@ -306,6 +306,7 @@ public class MerchantControllerTests : IClassFixture<TempDataFactory>
         var s = await repo.TryLoadAsync(AccountId, CancellationToken.None);
         Assert.NotNull(s);
         int deckLenBefore = s!.Deck.Length;
+        Assert.Equal(500, s.ActiveMerchant!.DiscardPrice);
         await repo.SaveAsync(AccountId, s with { Gold = 5000 }, CancellationToken.None);
 
         var res = await client.PostAsJsonAsync("/api/v1/merchant/discard", new { deckIndex = 0 });
@@ -314,7 +315,7 @@ public class MerchantControllerTests : IClassFixture<TempDataFactory>
         var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
         int deckLenAfter = doc.RootElement.GetProperty("run").GetProperty("deck").GetArrayLength();
         Assert.Equal(deckLenBefore - 1, deckLenAfter);
-        Assert.Equal(5000 - s.ActiveMerchant!.DiscardPrice, doc.RootElement.GetProperty("run").GetProperty("gold").GetInt32());
+        Assert.Equal(4500, doc.RootElement.GetProperty("run").GetProperty("gold").GetInt32());
     }
 
     [Fact]
