@@ -195,22 +195,20 @@ describe('曲', () => {
     expect(audio.playingTrack).toBe('title')
   })
 
-  it('考えている間は、曲を止めずに、太鼓が消えて時計が鳴り、残りはこもる', async () => {
+  it('考えている間は、曲を止めずに、太鼓が消えて、残りはこもる', async () => {
     const { audio, gains, filters, starts } = engine()
     await audio.unlock()
     const made = { gains: gains.length, filters: filters.length }
     audio.playBgm(kvTrack('battle'))
-    const { drums, clock, lead, heart } = songOf('battle').channels
+    const { drums, lead, heart } = songOf('battle').channels
     const levels = () => gains.slice(made.gains).map(node => node.gain.value)
     // 曲の蓋（こだまの分は、いつも同じ高さ）。
     const lid = () => filters[made.filters].frequency.value
     expect(levels()).toContain(drums.level)
-    expect(levels()).not.toContain(clock.level)
     expect(lid()).toBeGreaterThan(15000)
     const before = starts.length
     setMood({ acting: false, danger: false })
     expect(levels()).not.toContain(drums.level)
-    expect(levels()).toContain(clock.level)
     expect(levels()).toContain(lead.level * lead.layers!.thinking!)
     expect(lid()).toBeLessThan(4000)
     const pinch = { acting: false, danger: true }
@@ -387,7 +385,7 @@ describe('楽器の波', () => {
   })
 
   it('太鼓は、いちばん大きい所が 1 で、最後は消えている', () => {
-    for (const kind of ['kick', 'snare', 'brush', 'hat', 'open', 'crash', 'tom', 'wood', 'shaker', 'tick', 'tock', 'lub', 'dub'] satisfies Drum[]) {
+    for (const kind of ['kick', 'snare', 'brush', 'hat', 'open', 'crash', 'tom', 'wood', 'shaker', 'lub', 'dub'] satisfies Drum[]) {
       const { data } = drumSample(kind)
       expect(data.reduce((most, value) => Math.max(most, Math.abs(value)), 0), kind).toBeCloseTo(1, 1)
       expect(Math.abs(data[data.length - 1])).toBeLessThan(0.001)

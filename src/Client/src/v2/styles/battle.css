@@ -2,7 +2,7 @@
    ドットファンタジー（v2）の戦闘。風景は世界（WorldCanvas）が描き、ここはその手前のキャラ・操作・手札・演出。
    位置（x・y）は battle/layout.ts が決め、ここは見た目と動きだけを持つ。1 ドット = 2 px。
    重なり: 夜の網目・コンボのオーラ 1 < キャラ 2 < コンボ・操作 10〜12 < 演出の canvas 14 < 手札 20 < 飛ぶ札 30 < つかんでいる品 35 < 案内 36 < 名乗り 44 < 幕 46（上の帯は 40）。
-   キャラの層の中: 床の魔法陣 → 体の後ろの演出 → 体 → 体の手前の演出 1 → 体力・予告・状態・頭の上の字 3（光に隠れない）。
+   キャラの層の中: 地面の物（足元の光・影・魔法陣 -4〜-2。どの人の体よりも奥）→ 倒れた人 -1 → 体の後ろの演出 → 体 → 体の手前の演出 1 → 体力・予告・状態・頭の上の字 3（光に隠れない）。
    カード（.card）の見た目には触らない（枠ごと拡大縮小する）。
    ============================================================= */
 
@@ -22,8 +22,10 @@
 
 .kv-actor { position: absolute; width: 0; height: 0; }
 .kv-actor[data-dead] { z-index: -1; }
-.kv-actor__shadow { position: absolute; left: 0; top: -8px; height: 16px; translate: -50% 0; background: radial-gradient(closest-side, rgba(4, 6, 20, 0.66) 62%, transparent 64%); }
-.kv-actor__circle { left: 0; top: 0; }
+/* 地面に置く物（足元の光・影・魔法陣）は、どのキャラの体よりも奥（倒れた人よりも奥）に敷く。後に描く人の足元の物が、隣の人の体の手前に出ないように。
+   キャラの枠（.kv-actor）には重なりの層を作らせない（作ると、足元の物はその人の中でしか奥へ行けない）。重ねる順は 足元の光 → 影 → 魔法陣。 */
+.kv-actor__shadow { position: absolute; z-index: -3; left: 0; top: -8px; height: 16px; translate: -50% 0; background: radial-gradient(closest-side, rgba(4, 6, 20, 0.66) 62%, transparent 64%); }
+.kv-actor__circle { z-index: -2; left: 0; top: 0; }
 .kv-actor__body { position: absolute; width: 256px; height: 256px; pointer-events: none; }
 .kv-actor__shake { position: absolute; inset: 0; transform-origin: 50% 96%; }
 .kv-actor__sprite { position: absolute; inset: 0; image-rendering: pixelated; }
@@ -101,14 +103,13 @@
 .kv-actor__line { display: flex; flex-wrap: wrap-reverse; align-items: flex-end; justify-content: center; gap: 0 4px; width: max-content; max-width: calc(var(--kv-room) - 4px); }
 .kv-actor__life { position: relative; width: 100%; }
 .kv-hp[data-foe]::after { background: linear-gradient(180deg, #ffb09a 0 2px, #ff6a52 2px 6px, #dd3a3a 6px calc(100% - 4px), #8f1838 calc(100% - 4px)); }
+/* 数は、いつも棒の真ん中（ブロックの盾をよけて寄せない。盾が数に掛かる時は、盾のほうを棒の上へ上げる）。 */
 .kv-actor__hp { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; align-items: center; white-space: nowrap; }
-/* 何人も並んで棒が短い時は、左の端に重なるブロックの盾が、数を隠さないように右へ寄せる。 */
-.kv-actor__life[data-blocked] .kv-actor__hp { left: max(50%, 58px); }
 .kv-actor__hp small { margin-left: 1px; font-size: 16px; line-height: 1; color: #dfe5fb; text-shadow: var(--kv-outline); }
 .kv-actor__name { font-size: 14px; line-height: 16px; white-space: nowrap; color: var(--kv-text); text-shadow: var(--kv-outline); }
 /* 何人も並ぶ時に、今動かしている人の足元の光（味方の魔法陣と同じ緑）。 */
-.kv-actor__stand { position: absolute; left: -58px; top: -18px; width: 116px; height: 30px; background: radial-gradient(closest-side, rgba(233, 255, 240, 0.9) 0 34%, rgba(110, 231, 162, 0.62) 36% 64%, rgba(21, 112, 82, 0.42) 66% 96%, transparent 98%); }
-.kv-actor__buffs { display: flex; width: max-content; }
+.kv-actor__stand { position: absolute; z-index: -4; left: -58px; top: -18px; width: 116px; height: 30px; background: radial-gradient(closest-side, rgba(233, 255, 240, 0.9) 0 34%, rgba(110, 231, 162, 0.62) 36% 64%, rgba(21, 112, 82, 0.42) 66% 96%, transparent 98%); }
+.kv-actor__buffs { display: flex; align-items: flex-end; width: max-content; }
 .kv-actor__name + .kv-actor__buffs { margin-top: -3px; }
 .kv-status { position: relative; flex: none; width: 32px; height: 32px; }
 .kv-status:not(:last-child) { margin-right: calc(var(--kv-step, 34px) - 32px); }
@@ -118,6 +119,14 @@
 .kv-block[data-phase='calm'] { background-image: var(--kv-shield-calm); }
 .kv-block[data-phase='motion'] { background-image: var(--kv-shield-motion); }
 .kv-block .kv-digits { animation: kv-stamp 160ms steps(4) both; }
+/* 大勢が並んで棒が短い時は、盾を棒の上（足元）へ上げる。棒の真ん中の数（今/最大）に掛けない（places.ts の lifeLook）。 */
+.kv-block[data-raised] { left: 50%; top: auto; bottom: 100%; translate: -50% 0; }
+/* 奥の列の人（体力を頭の上に出す）は、棒のすぐ上の段で、状態の印の先頭に並べる。印と同じ間で詰め、次の印は盾の後ろへ入る（Actor.tsx の StatusRow）。
+   盾は印より 10px 高いので、下の端を棒の縁へ 3px 掛けて、上の札（パーティの席）に頭を切られないようにする（棒の数には届かない）。 */
+.kv-actor__buffs > .kv-block { position: relative; flex: none; left: auto; top: auto; bottom: auto; translate: none; margin-bottom: -3px; }
+.kv-actor__buffs > .kv-block:not(:last-child) { margin-right: calc(var(--kv-step, 34px) - 38px); }
+/* 狙っている間は、体に重なる盾を押しても、その人を選べる。 */
+.kv-actor[data-aim] .kv-block[data-raised] { pointer-events: none; }
 
 .kv-actor__action { position: absolute; z-index: 5; left: 0; translate: -50% 0; padding: 4px 14px 6px; font-size: 16px; line-height: 1.3; white-space: nowrap; color: var(--kv-text); text-shadow: var(--kv-shade); pointer-events: none; animation: kv-open 160ms steps(4) both; }
 .kv-actor[data-side='Enemy'] .kv-actor__action { border-image-source: var(--kv-thin-gold); }
@@ -582,7 +591,7 @@
 
 /* 記録を見ている間は、使えない操作の道具を下げて、窓の縁に残さない。 */
 .kv-battle[data-reading] :is(.kv-power, .kv-pile, .kv-turnbox, .kv-packrow) { transform: translateY(300px); transition: transform 180ms steps(4); }
-.kv-battle[data-reading] :is(.kv-hand__slot:not([data-kv-lit]), .kv-actor__name, .kv-actor__buffs, .kv-turnbar > .kv-btn) { visibility: hidden; }
+.kv-battle[data-reading] :is(.kv-hand__slot:not([data-kv-lit]), .kv-actor__name, .kv-actor__buffs > .kv-status, .kv-turnbar > .kv-btn) { visibility: hidden; }
 
 /* 選んだ物が、戦場で光る。ほかの人は沈む。 */
 .kv-battle[data-kv-shine] .kv-actor:not([data-kv-lit]) .kv-actor__sprite { filter: brightness(0.5) saturate(0.6); }

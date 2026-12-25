@@ -59,15 +59,41 @@ const PLATE_GAP = 16
 const lifeWidth = ({ bodyWidth, room, tag }: Pick<Place, 'bodyWidth' | 'room' | 'tag'>) =>
   Math.min(Math.max(118, bodyWidth / tag + 10), room - 14, 190)
 
-/**
- * 体力の棒に「/最大値」まで入るか。大勢が並んで入らない時は、今の数だけを出す（残りの割合は、棒の長さで分かる）。
- * 盾がある時に数を寄せる位置は、battle.css の .kv-actor__life[data-blocked] と同じ。
- */
-export function lifeFits(place: Pick<Place, 'bodyWidth' | 'room' | 'tag'>, max: number, blocked: boolean): boolean {
-  const width = lifeWidth(place)
-  const half = (String(max).length * 20 + 14) / 2
-  return (blocked ? Math.max(width / 2, 58) : width / 2) + half <= width + 2
+/** 棒の真ん中の数の幅（拡大する前）。「今/最大」の時と、今の数だけの時（大きなドットの数字は 1 桁 14px）。 */
+const fullText = (max: number) => String(max).length * 20 + 14
+const shortText = (max: number) => String(max).length * 14 + 2
+/** ブロックの盾が、棒の左の端から中へ入る幅（battle.css の .kv-block: 幅 38px・left -19px）と、数との間。 */
+const SHIELD_IN = 19
+const SHIELD_GAP = 2
+
+export type LifeLook = {
+  /** 「/最大値」まで出す。大勢が並んで入らない時は、今の数だけ（残りの割合は、棒の長さで分かる）。盾があっても無くても同じ。 */
+  full: boolean
+  /** ブロックの盾を、棒の左の端ではなく、棒の上（足元）に出す。 */
+  raised: boolean
 }
+
+/**
+ * 体力の棒の数と、ブロックの盾の置き方。数はいつも棒の真ん中に出し、盾をよけて寄せない（盾のために「/最大値」を省かない）。
+ * 大勢が並んで棒が短く、左の端の盾が数に掛かる時は、盾を棒の上（足元）へ上げる（battle.css の .kv-block[data-raised]）。
+ */
+export function lifeLook(place: Pick<Place, 'bodyWidth' | 'room' | 'tag'>, max: number, blocked: boolean): LifeLook {
+  const width = lifeWidth(place)
+  const full = fullText(max) / 2 <= width / 2 + 2
+  const half = (full ? fullText(max) : shortText(max)) / 2
+  return { full, raised: blocked && width / 2 - half < SHIELD_IN + SHIELD_GAP }
+}
+
+/** 状態の印の幅と、詰めない時の間（battle.css の .kv-status: 32px・--kv-step）。 */
+const CHIP = 32
+const CHIP_STEP = 34
+
+/**
+ * 状態の印を 1 段に並べる時の間（左の端から、次の印の左の端まで）。width に入らない時は、重ねて詰める（左の物ほど手前）。
+ * count には、先頭に並べるブロックの盾（奥の列のサモンが棒の上へ上げた物）も数える。盾は印より幅があるが、次の印が盾の後ろへ入るので、全体の幅は同じ。
+ */
+export const chipStep = (count: number, width: number) =>
+  count > 1 ? Math.min(CHIP_STEP, Math.floor((width - CHIP) / (count - 1))) : CHIP_STEP
 
 /** 主人公が何人も並ぶ時に、間から見えている奥の人を押せるように空けておく幅。 */
 const PEEK = 34

@@ -213,7 +213,7 @@ export function toneSample(tone: ToneId, midi: number): Sample {
 
 // ---------------------------------------------------------------- 太鼓とシンバル
 
-export type Drum = 'kick' | 'snare' | 'brush' | 'hat' | 'open' | 'crash' | 'tom' | 'wood' | 'shaker' | 'tick' | 'tock' | 'lub' | 'dub'
+export type Drum = 'kick' | 'snare' | 'brush' | 'hat' | 'open' | 'crash' | 'tom' | 'wood' | 'shaker' | 'lub' | 'dub'
 type Hit = (at: number, random: () => number) => number
 
 /** 高い所だけ残した雑音。keep が小さいほど、低い所を多く削る。 */
@@ -232,8 +232,6 @@ const sweep = (from: number, to: number, fall: number) => {
     return Math.sin(TAU * turns)
   }
 }
-/** 時計の歯車が鳴るような、短く乾いた音。 */
-const cog = (hz: number, life: number): Hit => at => (Math.sin(TAU * hz * at) + 0.5 * Math.sin(TAU * hz * 2.3 * at)) * Math.exp(-at / life)
 /**
  * 鼓動の 1 打。低い音の出ない小さなスピーカーでも聞こえるよう、胸を叩くような、中くらいの高さの音を重ねる。
  * さらに、打った瞬間だけ、1〜2 kHz の短い当たり（knock）を足す（スマホのスピーカーがいちばんよく鳴らす高さ）。
@@ -256,8 +254,6 @@ const DRUMS: Readonly<Record<Drum, { seconds: number; make: () => Hit }>> = {
   tom: { seconds: 0.5, make: () => { const body = sweep(190, 104, 0.06); const skin = hiss(0.2); return (at, random) => body(at) * Math.exp(-at / 0.14) + skin(at, random) * 0.18 * Math.exp(-at / 0.012) } },
   wood: { seconds: 0.12, make: () => (at) => (Math.sin(TAU * 1080 * at) + 0.5 * Math.sin(TAU * 2710 * at)) * Math.exp(-at / 0.018) },
   shaker: { seconds: 0.12, make: () => { const beads = hiss(0.7); return (at, random) => beads(at, random) * Math.min(1, at / 0.02) * Math.exp(-at / 0.026) } },
-  tick: { seconds: 0.08, make: () => cog(2150, 0.01) },
-  tock: { seconds: 0.1, make: () => cog(1430, 0.013) },
   lub: { seconds: 0.34, make: () => beat(150, 58, 0.075) },
   dub: { seconds: 0.26, make: () => beat(196, 84, 0.05) },
 }

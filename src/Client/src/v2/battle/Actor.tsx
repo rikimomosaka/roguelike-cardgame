@@ -21,7 +21,7 @@ import { CANVAS, dashFrames, framesOf, useBodyMotion, type Side } from './bodyMo
 import type { ActorCue, LiveFloat } from './director'
 import { FloatMark } from './FloatMark'
 import { anchorsOf, SPRITE, SPRITE_FOOT } from './heads'
-import { INTENT_LINE, lifeFits, LIFE_LINE, type Place } from './places'
+import { chipStep, INTENT_LINE, lifeLook, LIFE_LINE, type Place } from './places'
 import { Ghost, Sprite, Swarmed } from './Sprite'
 
 type Props = {
@@ -111,23 +111,26 @@ function StatusChip({ buff, order }: { buff: BuffDemo; order: number }) {
 
 /**
  * 状態は、いつも 1 段に並べる（2 段目は手札の下に隠れる）。多い時は重ねて詰め、左の物ほど手前にして、数を隠さない。least = 隣が近くても使う幅。
+ * lead = 先頭に並べるブロックの盾（奥の列のサモンが棒の上へ上げた物）。印と一緒に詰めて、段を増やさない（奥の列の 2 段目は、上の札に隠れる）。
  */
-function StatusRow({ buffs, room, least = 118 }: { buffs: readonly BuffDemo[]; room: number; least?: number }) {
+function StatusRow({ buffs, room, least = 118, lead = null }: { buffs: readonly BuffDemo[]; room: number; least?: number; lead?: ReactNode }) {
   const width = Math.min(244, Math.max(least, room - 4))
-  const step = buffs.length > 1 ? Math.min(34, Math.floor((width - 32) / (buffs.length - 1))) : 34
   return (
-    <div className="kv-actor__buffs" style={{ '--kv-step': `${step}px` } as CSSProperties}>
+    <div className="kv-actor__buffs" style={{ '--kv-step': `${chipStep(buffs.length + (lead ? 1 : 0), width)}px` } as CSSProperties}>
+      {lead}
       {buffs.map((buff, index) => <StatusChip key={buff.name} buff={buff} order={buffs.length - index} />)}
     </div>
   )
 }
 
-function BlockBadge({ value, base, phase }: { value: number; base: number; phase: CharacterDemo['phase'] }) {
+/** raised = 体力の棒の左の端ではなく、棒の上（足元）に出す（places.ts の lifeLook）。order = 状態の印の先頭に並べる時の重なりの順（印より手前）。 */
+function BlockBadge({ value, base, phase, raised, order }: { value: number; base: number; phase: CharacterDemo['phase']; raised: boolean; order?: number }) {
   const tip = useTooltipTarget(useMemo(() => ({
     name: 'ブロック', desc: '受けるダメージを、この数だけ防ぐ。次の自分のターンに無くなる。', statusLine: base !== value ? `(位相の倍率を入れる前: ${base})` : undefined,
   }), [base, value]))
   return (
-    <span className="kv-block" data-phase={base !== value ? phase : undefined} {...tip} role="img" aria-label={`ブロック ${value}`}>
+    <span className="kv-block" data-raised={raised ? 'true' : undefined} data-phase={base !== value ? phase : undefined} {...tip} role="img" aria-label={`ブロック ${value}`}
+      style={order === undefined ? undefined : { zIndex: order }}>
       <PixelNumber key={value} value={value} />
     </span>
   )
@@ -140,20 +143,21 @@ function TraceButton({ name, onPress }: { name: string; onPress: () => void }) {
   return <button type="button" className="kv-actor__trace" data-kv-sound="on" {...tip} aria-label={`${name}の前のターンの記録`} onClick={onPress} />
 }
 
-function Life({ demo, side, place, onTrace }: { demo: CharacterDemo; side: Side; place: Place; onTrace: (() => void) | null }) {
+/** 体力の棒。数はいつも棒の真ん中（full = 「/最大値」まで）。shield = 棒に添えるブロックの盾（奥の列の人が上げた盾は、上の段に並ぶので来ない）。 */
+function Life({ demo, side, full, shield, onTrace }: { demo: CharacterDemo; side: Side; full: boolean; shield: ReactNode; onTrace: (() => void) | null }) {
   const shown = useCountUp(demo.hpCur, 300)
   const ratio = Math.max(0, Math.min(1, demo.hpCur / Math.max(1, demo.hpMax)))
   const low = ratio <= 0.3
   return (
-    <div className="kv-actor__life" data-blocked={demo.blockValue > 0 ? 'true' : undefined}>
+    <div className="kv-actor__life">
       <div className="kv-hp" role="meter" aria-label="HP" aria-valuemin={0} aria-valuemax={demo.hpMax} aria-valuenow={demo.hpCur}
         data-low={low ? 'true' : undefined} data-foe={side === 'Enemy' ? 'true' : undefined} style={{ '--kv-hp-ratio': ratio } as CSSProperties} />
       <span className="kv-actor__hp" aria-hidden="true">
         <PixelNumber value={shown} tone={low ? 'ruby' : 'white'} />
-        {lifeFits(place, demo.hpMax, demo.blockValue > 0) && <small>/{demo.hpMax}</small>}
+        {full && <small>/{demo.hpMax}</small>}
       </span>
       {onTrace && <TraceButton name={demo.charName ?? demo.name} onPress={onTrace} />}
-      {demo.blockValue > 0 && <BlockBadge value={demo.blockValue} base={demo.blockBase ?? demo.blockValue} phase={demo.phase} />}
+      {shield}
     </div>
   )
 }
@@ -237,7 +241,11 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
   const hitWidth = Math.max(64, Math.min(place.bodyWidth + 14, place.reach ?? Infinity))
   const { above } = place
   const plans = (demo.intents ?? []).map((intent, index) => <IntentTag key={`${intent.kind}:${index}`} intent={intent} side={side} phase={demo.phase} />)
-  const life = <Life demo={demo} side={side} place={place} onTrace={onTrace && (() => onTrace(id))} />
+  const look = lifeLook(place, demo.hpMax, demo.blockValue > 0)
+  // 奥の列の人（体力を頭の上に出す）が上げた盾は、棒のすぐ上の段で、状態の印の先頭に並べる（印と一緒に詰めて 1 段に収める）。
+  const lined = above !== undefined && look.raised
+  const shield = demo.blockValue > 0 && <BlockBadge value={demo.blockValue} base={demo.blockBase ?? demo.blockValue} phase={demo.phase} raised={look.raised} order={lined ? demo.buffs.length + 1 : undefined} />
+  const life = <Life demo={demo} side={side} full={look.full} shield={lined ? null : shield} onTrace={onTrace && (() => onTrace(id))} />
   const gone = dead && !lies
   const phaseName = demo.phase === 'calm' ? '静' : demo.phase === 'motion' ? '動' : null
   const label = `${demo.charName ?? demo.name} HP ${demo.hpCur}/${demo.hpMax}${phaseName ? ` 位相: ${phaseName}` : ''}`
@@ -288,10 +296,12 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
           ) : (
             <div className="kv-actor__under" data-above="true" style={{ left: headX, bottom: above }}>
               <Words place={place} intents={demo.intents ?? []} words={words} />
-              {(plans.length > 0 || demo.buffs.length > 0) && (
+              {(plans.length > 0 || demo.buffs.length > 0 || lined) && (
                 <div className="kv-actor__line">
+                  {/* 盾がある時は、盾と印を先に置いて 1 段目に残す（入りきらない予告のほうを上の段へ）。 */}
+                  {lined && <StatusRow buffs={demo.buffs} room={place.room} least={64} lead={shield} />}
                   {plans}
-                  {demo.buffs.length > 0 && <StatusRow buffs={demo.buffs} room={place.room} least={64} />}
+                  {!lined && demo.buffs.length > 0 && <StatusRow buffs={demo.buffs} room={place.room} least={64} />}
                 </div>
               )}
               {life}

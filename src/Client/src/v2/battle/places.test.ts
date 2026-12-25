@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { actorAt, comboRoom, FACE, INTENT_LINE, landingOf, lifeFits, LIFE_LINE, numberY, oddLineup, placeActors, type ActorView, type Place } from './places'
+import { actorAt, chipStep, comboRoom, FACE, INTENT_LINE, landingOf, lifeLook, LIFE_LINE, numberY, oddLineup, placeActors, type ActorView, type Place } from './places'
 
 const stage = { width: 1280, height: 720 }
 const view = (id: string, slot: number, bodyWidth = 90, over: Partial<ActorView> = {}): ActorView => ({
@@ -57,11 +57,47 @@ describe('味方の並び', () => {
       const [alone, four] = [front(1, size), front(4, size)]
       expect(four.plate!).toBeLessThanOrEqual(four.room)
       expect(four.plate!).toBeLessThan(alone.plate!)
-      expect([lifeFits(alone, 300, true), lifeFits(four, 90, false)]).toEqual([true, true])
+      expect([lifeLook(alone, 300, true), lifeLook(four, 90, false)]).toEqual([{ full: true, raised: false }, { full: true, raised: false }])
     }
-    expect([stage, ...PHONES].map(size => lifeFits(front(4, size), 300, false))).toEqual([true, false, true])
-    // 盾があると、数は右へ寄る。
-    expect(lifeFits(front(4, PHONES[0]), 90, true)).toBe(false)
+    expect([stage, ...PHONES].map(size => lifeLook(front(4, size), 300, false).full)).toEqual([true, false, true])
+    // 盾があっても「/最大値」は省かない。数は真ん中のまま、盾を棒の上（足元）へ上げる（3 人・4 人が並ぶスマホ）。
+    expect([lifeLook(front(3, PHONES[0]), 66, true), lifeLook(front(4, PHONES[0]), 90, true)]).toEqual([{ full: true, raised: true }, { full: true, raised: true }])
+  })
+
+  it('ブロックの盾は、棒の真ん中の数に掛けない。掛かる時だけ棒の上へ上げる。1 人の時と、棒が長い時は、今までどおり棒の左の端', () => {
+    /** 盾が棒の左の端から中へ入る幅と、数の半分の幅（battle.css の .kv-block と、PixelNumber・小さい字の大きさ）。 */
+    const SHIELD_IN = 19
+    const textHalf = (max: number, full: boolean) => (full ? String(max).length * 20 + 14 : String(max).length * 14 + 2) / 2
+    const width = ({ bodyWidth, room, tag }: Place) => Math.min(Math.max(118, bodyWidth / tag + 10), room - 14, 190)
+    const foes = (count: number) => Array.from({ length: count }, (_, slot) => view(`e${slot}`, slot, 80))
+    for (const size of [stage, ...PHONES]) {
+      for (const line of [...[1, 2, 3, 4].map(count => party(count, Array.from({ length: count }, (_, slot) => slot))), ...[2, 3, 4, 5].map(foes)]) {
+        for (const place of placeActors(line, size).values()) {
+          for (const max of [9, 66, 120, 1200]) {
+            const [plain, blocked] = [lifeLook(place, max, false), lifeLook(place, max, true)]
+            expect([blocked.full, plain.raised]).toEqual([plain.full, false])
+            if (!blocked.raised) expect(width(place) / 2 - textHalf(max, blocked.full)).toBeGreaterThanOrEqual(SHIELD_IN)
+          }
+        }
+      }
+      expect(lifeLook(placeActors(party(1), size).get('hero0')!, 80, true).raised).toBe(false)
+    }
+    expect(lifeLook(placeActors([view('e0', 0, 130), view('e1', 1, 130)], stage).get('e0')!, 300, true).raised).toBe(false)
+  })
+
+  it('状態の印は 1 段に詰める。奥の列のサモンが上げた盾も、印の先頭に数えて同じ段に収める（2 段目は上の札に隠れる）', () => {
+    /** 印の幅（battle.css の .kv-status）。 */
+    const CHIP = 32
+    for (const width of [64, 69, 80, 103, 118, 244]) {
+      for (let count = 1; count <= 8; count++) {
+        const step = chipStep(count, width)
+        expect(step).toBeGreaterThanOrEqual(0)
+        expect(step).toBeLessThanOrEqual(34)
+        if (count > 1) expect(step * (count - 1) + CHIP).toBeLessThanOrEqual(width)
+      }
+    }
+    // 入る時は、今までどおり 34px おき（重ねない）。
+    expect([chipStep(1, 64), chipStep(2, 69), chipStep(3, 244)]).toEqual([34, 34, 34])
   })
 
   it('隣どうしの名前の間は 12px より広い（小さな敵が並んでも、長い名前どうしが続いて 1 つに読めない）', () => {

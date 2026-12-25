@@ -102,10 +102,14 @@ describe('曲の並び', () => {
     }
   })
 
-  it.each(FIGHTS)('%s: 考えている間は太鼓が 1 つも鳴らず、時計が鳴る。旋律と低音は、どの小節でも残る', (track) => {
+  it.each(FIGHTS)('%s: 考えている間は太鼓が 1 つも鳴らず、こもらずに手前で鳴る音も、考えている間だけ足す音も無い。旋律と低音は、どの小節でも残る', (track) => {
     const { channels, bars, loopFrom } = songOf(track)
     const ratio = (name: string, mood: typeof THINKING) => levelIn(channels[name], mood) / channels[name].level
-    expect([ratio('drums', THINKING), ratio('drums', ACTING), ratio('clock', THINKING), ratio('clock', ACTING)]).toEqual([0, 1, 1, 0])
+    expect([ratio('drums', THINKING), ratio('drums', ACTING)]).toEqual([0, 1])
+    // こもった小さな曲の上で、高い音だけが浮かないように（前は時計の音が浮いていた）。手前で鳴るのは、HP が残り少ない間の鼓動と弦だけ。
+    const names = Object.keys(channels)
+    expect(names.filter(name => channels[name].near && ratio(name, THINKING) > 0)).toEqual([])
+    expect(names.filter(name => ratio(name, ACTING) === 0 && ratio(name, THINKING) > 0)).toEqual([])
     for (const mood of [THINKING, ACTING, { acting: false, danger: true }, { acting: true, danger: true }]) {
       expect([ratio('heart', mood) > 0, ratio('shiver', mood) > 0]).toEqual([mood.danger, mood.danger])
       bars.slice(loopFrom!).forEach((tones, bar) => {

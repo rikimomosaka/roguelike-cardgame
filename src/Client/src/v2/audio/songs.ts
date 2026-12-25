@@ -46,20 +46,19 @@ type Kit = Partial<Record<Drum, string>>
 type Section = { chords: string; play: Record<string, Player | Kit> }
 type Sheet = { bpm: number; beats: number; gain: number; loopFrom: number | null; channels: Record<string, Channel>; sections: readonly Section[] }
 
-// 戦闘の曲は、場面で鳴り方が変わる。考えている間は、太鼓と金管の合いの手が消え、旋律・刻み・低音は遠のいて、時計のような音が残る。
+// 戦闘の曲は、場面で鳴り方が変わる。考えている間は、太鼓と金管の合いの手が消え、旋律・刻み・低音は遠のいて、こもる。
+// 考えている間だけ足す音は無い（前は時計のような高い音を足していたが、小さくこもった曲の上で目立ちすぎたので外した。2026-12-25）。
 const SILENT: Layers = { thinking: 0 }
 const FAR: Layers = { thinking: 0.45 }
 /** 旋律は、考えている間も聞こえる大きさで残す。 */
 const AFAR: Layers = { thinking: 0.7 }
-/** 場面で入る楽器: 考えている間の時計、HP が残り少ない間の鼓動と、細かく震える高い弦。 */
-const SCENE: Readonly<Record<'clock' | 'heart' | 'shiver', Channel>> = {
-  clock: { voice: 'drums', level: 0.38, pan: 0.1, near: true, layers: { acting: 0 } },
+/** 場面で入る楽器: HP が残り少ない間の鼓動と、細かく震える高い弦。 */
+const SCENE: Readonly<Record<'heart' | 'shiver', Channel>> = {
   heart: { voice: 'drums', level: 0.68, near: true, layers: { safe: 0, thinking: 0.85 } },
   shiver: { voice: 'spiccato', level: 1, pan: 0.3, near: true, layers: { safe: 0, thinking: 0.6 } },
 }
 /** くり返す所の全部に入れる。 */
 const SCENE_PLAY: Section['play'] = {
-  clock: { tick: 'x.......x.......', tock: '....x.......x...' },
   heart: { lub: 'X.......X.......', dub: '...x.......x....' },
   shiver: arpeggio('4 3 4 3 4 3 4 3 4 3 4 3 4 3 4 3', { low: 60, ring: 0.9, vel: 0.8 }),
 }

@@ -7,7 +7,7 @@ import type { BattleReplayDto, BattleReplayEntryDto, BattleStateDto, RunSnapshot
 import { TooltipHost } from '../../components/Tooltip'
 import { BattleView } from './BattleView'
 import type { BattleCompany, BattleRoom } from './seats'
-import { crew, response, type Seat } from './testBattle'
+import { actor, crew, response, type Seat } from './testBattle'
 
 vi.mock('../../api/battle', () => ({
   advanceBattle: vi.fn(), autoPlayBattle: vi.fn(), createBattleCommandId: (kind: string) => `id-${kind}`, editBattleBackpack: vi.fn(), endTurn: vi.fn(),
@@ -110,6 +110,43 @@ describe('1 人で何人も動かす', () => {
     await open(crew({ a: { characterId: 'sera', hand: ['a1'] } }))
     expect(document.querySelector('.kv-party')).toBeNull()
     expect(document.querySelector('.kv-actor__stand')).toBeNull()
+  })
+
+  describe('足元の HP の帯とブロックの盾', () => {
+    /** count 人の主人公（units = 1 人に 1 体ずつ、奥の列のサモン。statuses = サモンの状態）。全員にブロック。 */
+    const team = (count: number, units = false, statuses: Record<string, number> = {}): BattleStateDto => {
+      const battle = crew(Object.fromEntries(['a', 'b', 'c', 'd'].slice(0, count).map(id => [id, { characterId: 'sera', hp: 33 }])))
+      const wisps = units ? battle.allies.map(({ slotIndex }) => actor(`u-${slotIndex}`, { definitionId: 'wisp', slotIndex: slotIndex + 4, currentHp: 20, maxHp: 30, statuses })) : []
+      return { ...battle, allies: [...battle.allies, ...wisps].map(ally => ({ ...ally, blockDisplay: 12, blockBase: 12 })) }
+    }
+    /** 味方ごとの [帯の字, 盾の親, 盾を上げたか]（描く順 = 奥の列のサモン → 主人公）。 */
+    const lives = () => [...document.querySelectorAll<HTMLElement>('.kv-actor[data-side="Ally"]')].map(each => {
+      const shield = each.querySelector('.kv-block')
+      return [each.querySelector('.kv-actor__hp')?.textContent, shield?.parentElement?.className, shield?.hasAttribute('data-raised')]
+    })
+
+    it('2 人の時は、盾を帯の左の端に重ね、数は真ん中に「今/最大」で出す', async () => {
+      await open(team(2))
+      expect(lives()).toEqual(Array(2).fill(['/40', 'kv-actor__life', false]))
+    })
+
+    it('4 人と 4 体が並んで帯が短い時は、「/最大」を省かずに、盾を帯の上へ上げる（主人公は足元、奥の列のサモンは帯のすぐ上の段の、状態の印の先頭）', async () => {
+      await open(team(4, true))
+      expect(lives()).toEqual([...Array(4).fill(['/30', 'kv-actor__buffs', true]), ...Array(4).fill(['/40', 'kv-actor__life', true])])
+    })
+
+    it('奥の列のサモンが上げた盾は、状態の印と一緒に詰めて 1 段に収める（2 段目は上の札に隠れるので、盾のために印を上の段へ押し出さない）', async () => {
+      await open(team(4, true, { strength: 2, dexterity: 1, poison: 3 }))
+      const units = [...document.querySelectorAll<HTMLElement>('.kv-actor[data-side="Ally"]')].filter(each => each.querySelector('.kv-actor__line'))
+      expect(units).toHaveLength(4)
+      for (const unit of units) {
+        const row = unit.querySelector<HTMLElement>('.kv-actor__line > .kv-actor__buffs')!
+        expect([...row.children].map(child => child.className)).toEqual(['kv-block', 'kv-status', 'kv-status', 'kv-status'])
+        // 盾と 3 つの印が、段の幅（Actor.tsx の StatusRow: 隣が近くても 64px）に収まる間で並ぶ。
+        const room = parseFloat(unit.style.getPropertyValue('--kv-room')), step = parseFloat(row.style.getPropertyValue('--kv-step'))
+        expect(step * 3 + 32).toBeLessThanOrEqual(Math.max(64, room - 4))
+      }
+    })
   })
 })
 
