@@ -266,7 +266,11 @@ export type RestHealPreviewDto = {
   passiveBonusAmount: number
   currentHpAfter: number
   maxHpAfter: number
+  /** デッキのサモンカードの、休む前と後の HP（デッキの並び順。満タンで変わらないカードも入る）。前の版のサーバーの返事には無い。 */
+  summonCards?: RestSummonHealDto[]
 }
+
+export type RestSummonHealDto = { deckIndex: number; hpBefore: number; hpAfter: number; maxHp: number }
 
 export type MapNodeDto = {
   id: number

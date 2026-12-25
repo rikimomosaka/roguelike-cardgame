@@ -117,6 +117,45 @@ public class RestActionsTests
     }
 
     [Fact]
+    public void PreviewHeal_lists_summon_cards_with_the_hp_the_real_rest_gives()
+    {
+        var catalog = Catalog();
+        Assert.True(catalog.TryGetUnit("jaw_worm", out var worm));
+        Assert.True(catalog.TryGetUnit("cave_bat_a", out var bat));
+        var deck = ImmutableArray.Create(
+            new CardInstance("universal_basic_attack", Upgraded: false),
+            new CardInstance("summon.jaw_worm.r2.c1.h5", Upgraded: false),
+            new CardInstance("summon.cave_bat_a.r1.c1.hf", Upgraded: false));
+        var s = PendingRunAt(currentHp: 30, maxHp: 80, deck: deck);
+
+        var preview = RestActions.PreviewHeal(s, catalog);
+        var actual = RestActions.Heal(s, catalog);
+
+        // ふつうのカードは入らない。満タンのカードは、変わらないまま入る。
+        Assert.Equal(new[] { 1, 2 }, preview.SummonCards.Select(card => card.DeckIndex));
+        var hurt = preview.SummonCards[0];
+        Assert.Equal(5, hurt.HpBefore);
+        Assert.Equal(worm.Hp, hurt.MaxHp);
+        Assert.Equal(Math.Min(worm.Hp, 5 + (int)Math.Ceiling(worm.Hp * 0.30)), hurt.HpAfter);
+        var full = preview.SummonCards[1];
+        Assert.Equal((bat.Hp, bat.Hp, bat.Hp), (full.HpBefore, full.HpAfter, full.MaxHp));
+        // 予告は、実際に休んだ後のカードと同じ HP。
+        foreach (var card in preview.SummonCards)
+        {
+            Assert.True(RoguelikeCardGame.Core.Summons.SummonCards.TryGetHp(
+                catalog, actual.Deck[card.DeckIndex].Id, out int hpNow, out _));
+            Assert.Equal(hpNow, card.HpAfter);
+        }
+    }
+
+    [Fact]
+    public void PreviewHeal_without_summon_cards_lists_none()
+    {
+        var preview = RestActions.PreviewHeal(PendingRunAt(currentHp: 30, maxHp: 80), Catalog());
+        Assert.Empty(preview.SummonCards);
+    }
+
+    [Fact]
     public void Heal_WithoutPending_Throws()
     {
         var s = PendingRunAt(20, 80) with { ActiveRestPending = false };

@@ -335,14 +335,30 @@
 .kv-scene > .kv-ground > .kv-lineup { top: -54px; }
 .kv-rest__gain { position: absolute; translate: -50% 0; animation: kv-gain 1500ms steps(14) both; }
 @keyframes kv-gain { 0% { opacity: 0; translate: -50% 30px; } 14% { opacity: 1; translate: -50% -8px; } 24% { translate: -50% 0; } 78% { opacity: 1; translate: -50% 0; } 100% { opacity: 0; translate: -50% -18px; } }
-/* 窓の下に、手前の列の仲間が立てるだけの高さを空ける。 */
-.kv-rest__menu { position: absolute; z-index: 1; right: 56px; top: 50%; translate: 0 -66%; width: 400px; padding: 12px 8px 10px; animation: kv-open 280ms steps(6) both 200ms; }
-.kv-rest__hp { display: flex; align-items: center; gap: 12px; margin: 0 8px 10px; padding-bottom: 10px; border-bottom: 2px solid var(--kv-line); }
-.kv-rest__hp > span:last-child { display: flex; align-items: flex-end; }
-.kv-rest__hp small { font-size: 14px; line-height: 18px; color: var(--kv-text-faint); }
-/* 休むと戻る分を、棒の先に薄く見せる。 */
-.kv-rest__hp .kv-hp { flex: 1; background: linear-gradient(90deg, #1c6b58 calc(var(--kv-hp-after, 0) * 100%), var(--kv-groove) 0); }
+/* 窓の下に、手前の列の仲間が立てるだけの高さを空ける。HP の行が増えて窓が高くなっても、上の見出し（何人かの旅では右にある）には掛けない。 */
+.kv-rest__menu { position: absolute; z-index: 1; right: 56px; top: 50%; translate: 0 max(-66%, -277px); width: 400px; padding: 12px 8px 10px; animation: kv-open 280ms steps(6) both 200ms; }
+/* 自分の主人公と、持っているサモンカードの HP（1 行に、顔・棒・数）。 */
+.kv-rest__lives { display: grid; gap: 6px 12px; margin: 0 8px 10px; padding: 0 0 10px; border-bottom: 2px solid var(--kv-line); list-style: none; }
+.kv-rest__hp { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.kv-rest__hp > .kv-seatface, .kv-rest__art { flex: none; box-shadow: 0 0 0 2px var(--kv-silver-dark); }
+.kv-rest__art { position: relative; width: 36px; height: 36px; }
+.kv-rest__gauge { position: relative; flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.kv-rest__gauge > .kv-hp { flex: 1; min-width: 0; }
+/* 数の幅は決めておく（「70/90」が「70→90」に替わっても、棒の長さが変わらない）。 */
+.kv-rest__num { flex: none; display: flex; align-items: flex-end; justify-content: flex-end; min-width: 108px; white-space: nowrap; }
+.kv-rest__num > small { font-size: 14px; line-height: 18px; color: var(--kv-text-faint); }
+.kv-rest__num > i { margin: 0 3px 0 1px; font-style: normal; font-size: 16px; line-height: 20px; color: var(--kv-crystal); }
+/* 休むと戻る分は、棒の先に青く出す（緑の下に敷いてあり、今の HP より先だけが見える）。 */
+.kv-rest__hp .kv-hp::before { width: calc(var(--kv-hp-after, 0) * 100%); background: linear-gradient(180deg, #c8f6ff 0 2px, #7be9ff 2px 6px, #2f8fe8 6px calc(100% - 4px), #1d4f9c calc(100% - 4px)); transition: width 120ms steps(3); }
 .kv-rest__hp .kv-hp::after { transition: width 900ms steps(12); }
+/* サモンカードが 5 枚からは 2 列に並べ、数を棒の真ん中に重ねる（戦場の体力と同じ見せ方）。もっと多い時は、中を送って見る。 */
+.kv-rest__lives[data-many] { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 252px; overflow-y: auto; }
+.kv-rest__lives[data-many] > :first-child { grid-column: 1 / -1; }
+.kv-rest__lives[data-many] > :not(:first-child) > .kv-rest__art { width: 28px; height: 28px; }
+.kv-rest__lives[data-many] > :not(:first-child) .kv-hp { height: 20px; }
+.kv-rest__lives[data-many] > :not(:first-child) .kv-rest__num { position: absolute; left: 50%; top: 50%; translate: -50% -50%; align-items: center; min-width: 0; }
+.kv-rest__lives[data-many] > :not(:first-child) .kv-rest__num > small { margin-left: 1px; line-height: 1; color: #dfe5fb; text-shadow: var(--kv-outline); }
+.kv-rest__lives[data-many] > :not(:first-child) .kv-rest__num > i { color: #fff; text-shadow: var(--kv-outline); }
 .kv-rest__way { min-height: 76px; align-content: center; padding-right: 60px; }
 .kv-rest__way.kv-command::before { top: 50%; margin-top: -12px; }
 .kv-rest__way > .kv-icon { position: absolute; right: 16px; top: 50%; margin-top: -16px; }
@@ -498,7 +514,11 @@ html[data-motion='reduced'] .kv-reward__fan[data-stage='dealing'] > .kv-deal { a
 .kv-chest__prize[data-calm] .kv-chest__cry > b { animation: none; }
 @keyframes kv-prize-up { from { translate: 0 250px; scale: 0.4; animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); } }
 .kv-reward[data-chest] .kv-reward__loot { animation-delay: 60ms; }
-.kv-reward__take { display: flex; align-items: center; gap: 12px; }
+.kv-reward__take { position: relative; display: flex; align-items: center; gap: 12px; }
+/* リロールのボタンは、2 つのボタンの下に浮かせる（並びの高さに数えないので、あっても無くても、上の物が動かない）。 */
+.kv-reward__again { position: absolute; left: 50%; top: calc(100% + 10px); transform: translateX(-50%); }
+.kv-reward__again > small { font-size: var(--kv-fs-xs); color: var(--kv-gold-hi); }
+.kv-reward__again:disabled > small { color: inherit; }
 .kv-reward__guide { margin: 0 8px 0 0; font-size: var(--kv-fs-sm); text-shadow: var(--kv-outline); }
 
 /* 押して選べるカード。選ぶと浮いて、札の形に沿った金の縁が付く（どの主人公の札の上でも見分けられる色）。 */

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Immutable;
 using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Relics;
@@ -82,7 +83,28 @@ public static class RestActions
             baseAmount,
             passiveBonus,
             final.CurrentHp,
-            final.MaxHp));
+            final.MaxHp)
+        {
+            SummonCards = SummonHeals(s.Deck, rested.Deck, catalog),
+        });
+    }
+
+    /// <summary>
+    /// デッキのサモンカードの、休む前と後の HP（デッキの並び順。満タンで変わらないカードも入る）。
+    /// 回復の計算はここでやり直さず、回復する前と後のデッキを見比べる。
+    /// </summary>
+    private static ImmutableArray<SummonRestHeal> SummonHeals(
+        ImmutableArray<CardInstance> before, ImmutableArray<CardInstance> after, DataCatalog catalog)
+    {
+        if (before.IsDefaultOrEmpty) return ImmutableArray<SummonRestHeal>.Empty;
+        var heals = ImmutableArray.CreateBuilder<SummonRestHeal>();
+        for (int i = 0; i < before.Length && i < after.Length; i++)
+        {
+            if (!Summons.SummonCards.TryGetHp(catalog, before[i].Id, out int hpBefore, out int maxHp)) continue;
+            if (!Summons.SummonCards.TryGetHp(catalog, after[i].Id, out int hpAfter, out _)) continue;
+            heals.Add(new SummonRestHeal(i, hpBefore, hpAfter, maxHp));
+        }
+        return heals.ToImmutable();
     }
 }
 
@@ -93,4 +115,11 @@ public sealed record RestHealPreview(
     int BaseHealAmount,
     int PassiveBonusAmount,
     int CurrentHpAfter,
-    int MaxHpAfter);
+    int MaxHpAfter)
+{
+    /// <summary>デッキのサモンカードの HP の動き（デッキの並び順）。</summary>
+    public ImmutableArray<SummonRestHeal> SummonCards { get; init; } = ImmutableArray<SummonRestHeal>.Empty;
+}
+
+/// <summary>サモンカード 1 枚の、休む前と後の HP。<c>DeckIndex</c> はデッキの中の位置。</summary>
+public sealed record SummonRestHeal(int DeckIndex, int HpBefore, int HpAfter, int MaxHp);

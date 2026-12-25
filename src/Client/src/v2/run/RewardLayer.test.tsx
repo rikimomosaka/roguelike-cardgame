@@ -267,11 +267,26 @@ describe('戦いの報酬', () => {
       await wait(1000)
       expect(stage()).toBe('open')
       server.reroll.mockImplementation(async () => { second.renew({ rerollUsed: true, cardChoices: ['jab', 'wall'] }) })
-      await press('候補を引き直す')
+      await press(/リロール/)
       expect(server.reroll).toHaveBeenCalledTimes(1)
       expect(stage()).toBe('sealed')
-      expect(screen.queryByRole('button', { name: '候補を引き直す' })).toBeNull()
+      expect(screen.queryByRole('button', { name: /リロール/ })).toBeNull()
       expect(second.sent).toEqual([])
+    })
+
+    it('リロールできる時は、枠のあるボタンを、2 つのボタンの後ろ（下）に出す。2 つのボタンの並びは、あっても無くても同じ', () => {
+      const takes = () => [...document.querySelectorAll<HTMLElement>('.kv-reward__take > button')].map(each => each.textContent)
+      open(cards)
+      expect(takes()).toEqual(['バックパックへ', 'デッキに加える'])
+      cleanup()
+      open({ ...cards, rerollAvailable: true })
+      expect(takes()).toEqual(['バックパックへ', 'デッキに加える', 'リロールあと1回'])
+      const again = screen.getByRole('button', { name: 'カードをリロールする（あと1回）' })
+      expect(again.className).toBe('kv-btn kv-reward__again')
+      // 使った後は、出さない。
+      cleanup()
+      open({ ...cards, rerollAvailable: true, rerollUsed: true })
+      expect(takes()).toEqual(['バックパックへ', 'デッキに加える'])
     })
   })
 

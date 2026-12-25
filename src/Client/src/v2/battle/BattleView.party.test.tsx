@@ -125,6 +125,16 @@ describe('1 人で何人も動かす', () => {
       return [each.querySelector('.kv-actor__hp')?.textContent, shield?.parentElement?.className, shield?.hasAttribute('data-raised')]
     })
 
+    it('ブロックがある間は、今の HP の数を青で出す（無い時は白、残りわずかなら赤）', async () => {
+      const battle = crew({ a: { characterId: 'sera', hp: 33 }, b: { characterId: 'sera', hp: 33 }, c: { characterId: 'sera', hp: 5 }, d: { characterId: 'sera', hp: 5 } })
+      await open({ ...battle, allies: battle.allies.map(ally => ally.slotIndex % 2 === 0 ? { ...ally, blockDisplay: 12, blockBase: 12 } : ally) })
+      const tones = Object.fromEntries([...document.querySelectorAll<HTMLElement>('.kv-actor[data-side="Ally"]')]
+        .map(each => [each.dataset.actorId, each.querySelector<HTMLElement>('.kv-actor__hp')?.dataset.tone]))
+      expect(tones).toEqual({ 'h-a': 'crystal', 'h-b': 'white', 'h-c': 'crystal', 'h-d': 'ruby' })
+      // 数字の絵も、その色の物。
+      expect(document.querySelector<HTMLElement>('.kv-actor[data-actor-id="h-a"] .kv-actor__hp .kv-digits > i')?.style.backgroundImage).toContain('--kv-num-crystal')
+    })
+
     it('2 人の時は、盾を帯の左の端に重ね、数は真ん中に「今/最大」で出す', async () => {
       await open(team(2))
       expect(lives()).toEqual(Array(2).fill(['/40', 'kv-actor__life', false]))

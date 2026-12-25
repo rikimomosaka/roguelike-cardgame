@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Map;
 using RoguelikeCardGame.Core.Rewards;
@@ -94,6 +95,38 @@ public class RunSnapshotDtoMapperPhase7Tests
         Assert.Equal(64, preview.CurrentHpAfter);
         Assert.Equal(30, preview.BasePercent);
         Assert.Equal(10, preview.PassiveBonusAmount);
+        Assert.Empty(preview.SummonCards);
+    }
+
+    [Fact]
+    public void Maps_rest_heal_preview_of_summon_cards_by_deck_index()
+    {
+        var cat = EmbeddedDataLoader.LoadCatalog();
+        Assert.True(cat.TryGetUnit("jaw_worm", out var worm));
+        var fresh = FreshDefault(cat);
+        var s = fresh with
+        {
+            Deck = fresh.Deck.Add(new CardInstance("summon.jaw_worm.r2.c1.h5", Upgraded: false)),
+            ActiveRestPending = true,
+            ActiveRestCompleted = false,
+        };
+        var map = new DungeonMap(
+            StartNodeId: s.CurrentNodeId,
+            BossNodeId: s.CurrentNodeId + 100,
+            Nodes: ImmutableArray.Create(new MapNode(
+                Id: s.CurrentNodeId, Row: 0, Column: 0,
+                Kind: TileKind.Rest,
+                OutgoingNodeIds: ImmutableArray<int>.Empty)));
+
+        var run = RunSnapshotDtoMapper.From(s, map, cat).Run;
+
+        var card = Assert.Single(run.RestHealPreview!.SummonCards);
+        Assert.Equal(s.Deck.Length - 1, card.DeckIndex);
+        Assert.Equal(5, card.HpBefore);
+        Assert.Equal(worm.Hp, card.MaxHp);
+        Assert.True(card.HpAfter > 5 && card.HpAfter <= worm.Hp);
+        // 1 人の旅でも、メンバーの写しに同じ予告が入る。
+        Assert.Equal(card, Assert.Single(Assert.Single(run.PartyMembers).RestHealPreview!.SummonCards));
     }
 
     [Fact]

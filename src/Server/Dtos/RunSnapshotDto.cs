@@ -131,7 +131,13 @@ public sealed record RestHealPreviewDto(
     int BaseHealAmount,
     int PassiveBonusAmount,
     int CurrentHpAfter,
-    int MaxHpAfter);
+    int MaxHpAfter)
+{
+    /// <summary>デッキのサモンカードの、休む前と後の HP（デッキの並び順。満タンで変わらないカードも入る）。</summary>
+    public IReadOnlyList<RestSummonHealDto> SummonCards { get; init; } = System.Array.Empty<RestSummonHealDto>();
+}
+
+public sealed record RestSummonHealDto(int DeckIndex, int HpBefore, int HpAfter, int MaxHp);
 
 /// <param name="Index">選ぶ時に送る番号（条件を満たさず隠した選択肢があっても元の番号のまま）。</param>
 public sealed record EventChoiceSnapshotDto(
@@ -318,7 +324,12 @@ public static class RunSnapshotDtoMapper
             preview.BaseHealAmount,
             preview.PassiveBonusAmount,
             preview.CurrentHpAfter,
-            preview.MaxHpAfter);
+            preview.MaxHpAfter)
+        {
+            SummonCards = preview.SummonCards
+                .Select(card => new RestSummonHealDto(card.DeckIndex, card.HpBefore, card.HpAfter, card.MaxHp))
+                .ToArray(),
+        };
     }
 
     public static RunResultDto ToResult(string accountId, RunState s, DungeonMap currentMap, RunProgress outcome)

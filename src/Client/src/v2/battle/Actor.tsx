@@ -143,17 +143,19 @@ function TraceButton({ name, onPress }: { name: string; onPress: () => void }) {
   return <button type="button" className="kv-actor__trace" data-kv-sound="on" {...tip} aria-label={`${name}の前のターンの記録`} onClick={onPress} />
 }
 
-/** 体力の棒。数はいつも棒の真ん中（full = 「/最大値」まで）。shield = 棒に添えるブロックの盾（奥の列の人が上げた盾は、上の段に並ぶので来ない）。 */
+/** 体力の棒。数はいつも棒の真ん中（full = 「/最大値」まで。ブロックがある間は青）。shield = 棒に添えるブロックの盾（奥の列の人が上げた盾は、上の段に並ぶので来ない）。 */
 function Life({ demo, side, full, shield, onTrace }: { demo: CharacterDemo; side: Side; full: boolean; shield: ReactNode; onTrace: (() => void) | null }) {
   const shown = useCountUp(demo.hpCur, 300)
   const ratio = Math.max(0, Math.min(1, demo.hpCur / Math.max(1, demo.hpMax)))
   const low = ratio <= 0.3
+  // ブロックがある間は、今の HP を青で出す（残りわずかの赤より先に、守られている事を伝える）。
+  const tone = demo.blockValue > 0 ? 'crystal' : low ? 'ruby' : 'white'
   return (
     <div className="kv-actor__life">
       <div className="kv-hp" role="meter" aria-label="HP" aria-valuemin={0} aria-valuemax={demo.hpMax} aria-valuenow={demo.hpCur}
         data-low={low ? 'true' : undefined} data-foe={side === 'Enemy' ? 'true' : undefined} style={{ '--kv-hp-ratio': ratio } as CSSProperties} />
-      <span className="kv-actor__hp" aria-hidden="true">
-        <PixelNumber value={shown} tone={low ? 'ruby' : 'white'} />
+      <span className="kv-actor__hp" data-tone={tone} aria-hidden="true">
+        <PixelNumber value={shown} tone={tone} />
         {full && <small>/{demo.hpMax}</small>}
       </span>
       {onTrace && <TraceButton name={demo.charName ?? demo.name} onPress={onTrace} />}

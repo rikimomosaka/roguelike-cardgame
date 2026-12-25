@@ -276,14 +276,15 @@ export function RewardLayer({ tools, reward, clock, chest = false, desk, onClose
             {cardsOpen && (
               <CardDeal key={deal} hand={hand} showKey={`cards:${spot}:${deal}`} characterId={run.characterId} picked={picked} busy={busy} fxRef={fxRef}
                 onPick={cardId => setPicked(current => current === cardId ? null : cardId)} onOpen={onDealt}>
-                {canReroll && (
-                  <button type="button" className="kv-btn kv-btn--ghost" disabled={busy}
-                    onClick={() => { setPicked(null); void perform('引き直せませんでした。もう一度お試しください。', () => rerollCardChoices(accountId)) }}>
-                    候補を引き直す
-                  </button>
-                )}
                 <button type="button" className="kv-btn" disabled={busy || !picked} onClick={() => void takeCard('pack')}>バックパックへ</button>
                 <button type="button" className="kv-btn kv-btn--key" disabled={busy || !picked} onClick={() => void takeCard('deck')}>デッキに加える</button>
+                {/* 2 つのボタンの下に出す（あっても無くても、2 つのボタンの場所は変わらない。styles/run.css の .kv-reward__again）。 */}
+                {canReroll && (
+                  <button type="button" className="kv-btn kv-reward__again" disabled={busy} aria-label="カードをリロールする（あと1回）"
+                    onClick={() => { setPicked(null); void perform('リロールできませんでした。もう一度お試しください。', () => rerollCardChoices(accountId)) }}>
+                    リロール<small>あと1回</small>
+                  </button>
+                )}
               </CardDeal>
             )}
           </section>

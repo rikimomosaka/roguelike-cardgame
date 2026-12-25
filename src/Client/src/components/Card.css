@@ -735,8 +735,9 @@
 }
 html[data-motion='off'] .card__art-content > .card-owner-art--entering > img { animation: none; }
 /* 味方として呼ぶ敵は、敵の時と逆を向く。 */
-.card__art-content > .card-owner-art--mirrored > img { scale: -1 1; }
-.card__art-content > .card-owner-art > img {
+/* .card-owner-art-host = カードの外で、同じ絵を小さな枠に出す所（休憩所の HP の行）。 */
+:is(.card__art-content, .card-owner-art-host) > .card-owner-art--mirrored > img { scale: -1 1; }
+:is(.card__art-content, .card-owner-art-host) > .card-owner-art > img {
   position: absolute;
   width: var(--owner-size);
   height: var(--owner-size);

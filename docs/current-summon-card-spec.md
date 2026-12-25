@@ -102,6 +102,8 @@ summon.<誰>.r<レアリティ>.c<コスト>.h<残りHP または f>[.<追加効
   - 戦闘が終わった時に生きていれば、その時の HP をカードに書く（戦闘中の回復も数える）。
   - 倒れたら、そのカードはデッキから消える。
   - 休憩では、デッキのサモンカードが全部、最大 HP の 30% 回復する（切り上げ）。
+    休む前の予告（`RestHealPreview.SummonCards`。API では `restHealPreview.summonCards`）に、カードごとの前と後の HP が、デッキの位置つきで入る
+    （満タンで変わらないカードも入る。2026-12-25〜）。回復する前と後のデッキを見比べて作るので、実際に休んだ結果と同じ数になる。画面はこれを出すだけ（[UI v2 の仕様](current-ui-v2-spec.md) §6 の休憩所）。
 - Core: `EffectApplier`（召喚・枠・`ownSummon`）、`SummonCleanup`（倒れたカードの記録）、`SummonDeckWriteBack`（戦闘の後にデッキへ書き戻す）、`RestActions`。
 
 ## 5. 帰還とコレクション

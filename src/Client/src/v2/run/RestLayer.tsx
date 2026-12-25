@@ -2,9 +2,14 @@
 // 休憩所。野営地の火のそばで、休む（HP の回復）か、鍛える（カードの強化）かを選ぶ。
 // 火のまわりには、いっしょに旅をしている主人公たちと、サモンカードで呼べる仲間がいる（run/company.ts）。
 // 休むと火が大きく燃えて、光が、休んだ主人公に集まる。
-import { useMemo, useRef, useState, type CSSProperties } from 'react'
+// 窓の上には、自分の主人公と、持っているサモンカードの HP が並ぶ。「休む」にカーソルを合わせると（指で押す端末では、いつも）、
+// 休んだ後の HP を先に見せる: 戻る分を棒の先に青く出し、数を「70→90」にする。休んだ後の HP は、サーバーの予告（restHealPreview）をそのまま使う。
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { restHeal, restUpgrade } from '../../api/rest'
+import { OwnerCardArt, type SummonArtTone } from '../../components/CardArtOwner'
+import { rarityCodeFromNumber } from '../../components/rarity'
 import { useCardCatalog } from '../../hooks/useCardCatalog'
+import { useCharacterCatalog } from '../../hooks/useCharacterCatalog'
 import { useSummonCardCatalog } from '../../hooks/useSummonCardCatalog'
 import { usePresentationSettings } from '../../presentation'
 import { systemIcon } from '../../presentation/assets'
@@ -13,6 +18,7 @@ import type { PixelFx } from '../fx/pixelFx'
 import { DeckSelectSheet } from '../ui/DeckSelectSheet'
 import { useCountUp, useKvSound } from '../ui/kvHooks'
 import { PixelNumber } from '../ui/PixelNumber'
+import { SeatFace } from '../ui/SeatFace'
 import { useStageSize } from '../ui/useStageSize'
 import { Ground } from '../world/Ground'
 import { LIGHTS, world } from '../world/world'
@@ -22,10 +28,44 @@ import type { RunTools } from './runTools'
 import { Scene } from './Scene'
 
 const FIRELIGHT = 'rgba(255, 176, 84, 0.95)'
+/** サモンカードがこれより多い時は、2 列に並べる（styles/run.css の .kv-rest__lives[data-many]）。 */
+const ONE_COLUMN = 4
+/** サモンカードの絵の背景（カードの絵と同じ。レアリティごと）。 */
+const SUMMON_TONES: Readonly<Record<string, SummonArtTone>> = { c: 'summon-c', r: 'summon-r', e: 'summon-e', l: 'summon-l' }
+
+/** カーソルを合わせられない端末（指で押すスマホ）か。 */
+const noHover = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(hover: none)').matches
+
+/** HP の 1 行（主人公か、サモンカード 1 枚）。after = 休んだ後の HP（サーバーの予告。分からなければ null）。 */
+type Life = { key: string; name: string; icon: ReactNode; now: number; max: number; after: number | null }
+
+/** peek = 休んだ後の HP を先に見せる。onBar = 数を棒の上に重ねている（2 列の時のサモンカード）。 */
+function LifeRow({ life: { name, icon, now, max, after }, peek, onBar }: { life: Life; peek: boolean; onBar: boolean }) {
+  const shown = useCountUp(now, 900)
+  const full = Math.max(1, max)
+  const ratio = Math.max(0, Math.min(1, now / full))
+  const to = peek ? after : null
+  return (
+    <li className="kv-rest__hp" role="group" aria-label={to === null ? `${name} HP ${now}/${max}` : `${name} HP ${now}→${to}`}>
+      {icon}
+      <span className="kv-rest__gauge">
+        <span className="kv-hp" aria-hidden="true" data-low={ratio <= 0.3 ? 'true' : undefined}
+          style={{ '--kv-hp-ratio': ratio, '--kv-hp-after': to === null ? ratio : Math.max(ratio, Math.min(1, to / full)) } as CSSProperties} />
+        <span className="kv-rest__num" aria-hidden="true">
+          <PixelNumber value={shown} />
+          {to === null
+            ? <small className="kv-num">/{max}</small>
+            : <><i>→</i><PixelNumber value={to} tone={onBar ? 'white' : 'crystal'} /></>}
+        </span>
+      </span>
+    </li>
+  )
+}
 
 export function RestLayer({ tools, onClose }: { tools: RunTools; onClose: () => void }) {
   const { accountId, busy, perform, run } = tools
   const { catalog } = useCardCatalog()
+  const { names: heroNames } = useCharacterCatalog()
   const { effectiveMotionLevel: motion } = usePresentationSettings()
   const sound = useKvSound()
   const fxRef = useRef<PixelFx | null>(null)
@@ -40,14 +80,37 @@ export function RestLayer({ tools, onClose }: { tools: RunTools; onClose: () => 
   const [forging, setForging] = useState(false)
   /** 休んで戻った HP（休んだ後だけ入る）。 */
   const [healed, setHealed] = useState<number | null>(null)
-  const hp = useCountUp(run.currentHp, 900)
+  /** 「休む」にカーソルが乗っている・キーで選んでいる。 */
+  const [peek, setPeek] = useState(false)
+  const [fingers] = useState(noHover)
   const done = run.activeRestCompleted
-  const preview = run.restHealPreview
-  const after = !done && preview ? preview.currentHpAfter : run.currentHp
+  const preview = done ? null : run.restHealPreview
   const choices = run.deck.flatMap((card, deckIndex) => !card.upgraded && catalog?.[card.id]?.upgradable
     ? [{ deckIndex, cardId: card.id, upgraded: false, instance: card }]
     : [])
 
+  const hero: Life = {
+    key: 'hero', name: heroNames[run.characterId] ?? '主人公', icon: <SeatFace characterId={run.characterId} />,
+    now: run.currentHp, max: run.maxHp, after: preview ? preview.currentHpAfter : null,
+  }
+  // サモンカードは、デッキの並び順に 1 枚 1 行。絵は、カードの絵の窓に出している物と同じ。
+  const summons = run.deck.flatMap((card, deckIndex): Life[] => {
+    const entry = catalog?.[card.id]
+    const info = entry?.summon
+    if (!entry || !info) return []
+    return [{
+      key: `summon:${deckIndex}`, name: entry.displayName ?? entry.name, now: info.hp, max: info.maxHp,
+      after: preview?.summonCards?.find(one => one.deckIndex === deckIndex)?.hpAfter ?? null,
+      icon: (
+        <span className="kv-rest__art card-owner-art-host" aria-hidden="true">
+          <OwnerCardArt owner={{ kind: info.isEnemy ? 'enemies' : 'units', imageId: info.imageId }}
+            tone={SUMMON_TONES[rarityCodeFromNumber(entry.rarity)] ?? 'summon-c'} mirrored={info.isEnemy} />
+        </span>
+      ),
+    }]
+  })
+  const many = summons.length > ONE_COLUMN
+  const showing = !done && (peek || fingers)
 
   async function heal() {
     const before = run.currentHp
@@ -81,11 +144,10 @@ export function RestLayer({ tools, onClose }: { tools: RunTools; onClose: () => 
         <FxCanvas engineRef={fxRef} />
       </Ground>
       <div className="kv-rest__menu kv-win">
-        <div className="kv-rest__hp" role="group" aria-label={`HP ${run.currentHp}/${run.maxHp}`}>
-          <span className="kv-hp" aria-hidden="true" data-low={run.currentHp / run.maxHp <= 0.3 ? 'true' : undefined}
-            style={{ '--kv-hp-ratio': run.currentHp / run.maxHp, '--kv-hp-after': after / run.maxHp } as CSSProperties} />
-          <span aria-hidden="true"><PixelNumber value={hp} /><small className="kv-num">/{run.maxHp}</small></span>
-        </div>
+        <ul className="kv-rest__lives" aria-label="HP" data-many={many ? 'true' : undefined}>
+          <LifeRow life={hero} peek={showing} onBar={false} />
+          {summons.map(life => <LifeRow key={life.key} life={life} peek={showing} onBar={many} />)}
+        </ul>
         {done ? (
           <div className="kv-rest__after">
             <p role="status">{healed !== null ? '火のそばで、ぐっすり眠った。' : '火のそばで、ひと息ついた。'}</p>
@@ -93,11 +155,10 @@ export function RestLayer({ tools, onClose }: { tools: RunTools; onClose: () => 
           </div>
         ) : (
           <>
-            <button type="button" className="kv-command kv-rest__way" disabled={busy} onClick={() => void heal()}>
+            <button type="button" className="kv-command kv-rest__way" disabled={busy} onClick={() => void heal()}
+              onMouseEnter={() => setPeek(true)} onMouseLeave={() => setPeek(false)} onFocus={() => setPeek(true)} onBlur={() => setPeek(false)}>
               <b>休む</b>
-              <small>{preview
-                ? `最大HPの${preview.basePercent}％を回復する(HP${preview.currentHpBefore}→${preview.currentHpAfter})。`
-                : 'HPを回復する。'}</small>
+              <small>{preview ? `最大HPの${preview.basePercent}％を回復する。` : 'HPを回復する。'}</small>
               <img className="kv-icon" src={systemIcon('rest')} alt="" draggable={false} />
             </button>
             <button type="button" className="kv-command kv-rest__way" disabled={busy || choices.length === 0} onClick={() => setForging(true)}>
