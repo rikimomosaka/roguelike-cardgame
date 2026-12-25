@@ -100,7 +100,7 @@ html[data-ui='v2'][data-compact] .kv-lobby__state { line-height: 22px; }
 
 html[data-ui='v2'][data-compact] .kv-settings__windows { left: 24px; top: 84px; bottom: 16px; translate: none; align-items: stretch; gap: 20px; }
 html[data-ui='v2'][data-compact] :is(.kv-settings__body, .kv-songs) { max-height: none; }
-html[data-ui='v2'][data-compact] .kv-settings__body { flex: 1 1 700px; width: auto; max-width: 800px; align-content: start; padding: 8px 20px 12px; }
+html[data-ui='v2'][data-compact] .kv-settings__body { flex: 1 1 700px; width: auto; max-width: 800px; padding: 8px 20px 12px; }
 html[data-ui='v2'][data-compact] .kv-songs { flex: 0 1 540px; align-content: start; }
 html[data-ui='v2'][data-compact] .kv-songs__list.kv-toggle > button { min-height: 54px; }
 html[data-ui='v2'][data-compact] .kv-settings__row { grid-template-columns: 176px minmax(0, 1fr) 56px; min-height: 56px; }

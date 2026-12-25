@@ -470,6 +470,30 @@ html[data-flash='off'] .kv-cry[data-luck='3'] > b { animation: kv-cry 420ms step
 .kv-scroll::-webkit-scrollbar-thumb { background: var(--kv-silver-dark); border: 2px solid var(--kv-night); box-shadow: inset 2px 2px 0 var(--kv-silver); }
 .kv-scroll::-webkit-scrollbar-thumb:hover { background: var(--kv-crystal); }
 .kv-scroll::-webkit-scrollbar-corner { background: transparent; }
+/* 続きの印（指の画面だけ）。スクロールバーが出ないので、巻ける所の下の端で字が切れて見え、続きがあると分からなかった。
+   下に続きがある間は下の端を、上に戻れる間は上の端を、3 段で薄くする（巻いた量に合わせて、24px の間で出入りする）。
+   巻けない時・巻ききった側は、何もしない。窓そのもの（.kv-win）が巻ける所は、枠まで薄くなるので付けない。 */
+@property --kv-more-up { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --kv-more-down { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes kv-more-up { from { --kv-more-up: 0px; } to { --kv-more-up: 24px; } }
+@keyframes kv-more-down { from { --kv-more-down: 24px; } to { --kv-more-down: 0px; } }
+/* 続きを指す印（設定の窓など）。巻ききる手前の 24px で消える。 */
+@keyframes kv-more-mark { from { opacity: 1; } to { opacity: 0; } }
+@media (hover: none) {
+  @supports (animation-timeline: scroll()) {
+    .kv-scroll:not(.kv-win) {
+      --kv-more: linear-gradient(
+        rgb(0 0 0 / 0.12) 0 calc(var(--kv-more-up) / 3), rgb(0 0 0 / 0.33) 0 calc(var(--kv-more-up) * 2 / 3), rgb(0 0 0 / 0.66) 0 var(--kv-more-up),
+        #000 0 calc(100% - var(--kv-more-down)),
+        rgb(0 0 0 / 0.66) 0 calc(100% - var(--kv-more-down) * 2 / 3), rgb(0 0 0 / 0.33) 0 calc(100% - var(--kv-more-down) / 3), rgb(0 0 0 / 0.12) 0);
+      -webkit-mask-image: var(--kv-more);
+      mask-image: var(--kv-more);
+      animation: kv-more-up auto linear both, kv-more-down auto linear both;
+      animation-timeline: scroll(self block), scroll(self block);
+      animation-range: 0 24px, calc(100% - 24px) 100%;
+    }
+  }
+}
 
 /* ---------------------------------------------------------- 知らせ */
 

@@ -374,14 +374,40 @@ button.kv-bandslot:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0
   align-items: flex-end;
   justify-content: space-between;
 }
-/* 低い画面で中身が入りきらない時は、窓の中を巻く（上の見出しと「戻る」には重ねない）。 */
+/* 低い画面で中身が入りきらない時は、窓の中を巻く（上の見出しと「戻る」には重ねない）。
+   設定の窓は、中の一覧（.kv-settings__list）だけを巻く。指の画面の続きの印（pixel.css）で、窓の地と枠まで薄くならないように。 */
 :is(.kv-settings__body, .kv-songs) { max-height: calc(var(--stage-height, 720px) - 78px); }
 .kv-settings__body {
   width: 700px;
-  display: grid;
-  gap: 6px;
+  display: flex;
+  flex-direction: column;
   padding: 14px 26px 16px;
   animation: kv-open 280ms steps(6) both;
+}
+.kv-settings__list { flex: 1 1 auto; min-height: 0; display: grid; align-content: start; gap: 6px; }
+/* 指の画面で、一覧に続きがある間は、窓の右下の縁で「下へ」を指す（話の窓の「次へ」と同じ印）。巻ききると消える。
+   一覧は行と行の間で切れることが多く、端を薄くするだけ（pixel.css）では、続きがあると分からないため。 */
+@media (hover: none) {
+  @supports (timeline-scope: --kv-a) {
+    .kv-settings__body { timeline-scope: --kv-settings-list; }
+    .kv-settings__list { scroll-timeline: --kv-settings-list block; }
+    .kv-settings__body::after {
+      content: '';
+      position: absolute;
+      right: 16px;
+      bottom: -4px;
+      width: 24px;
+      height: 24px;
+      background: var(--kv-spear) center / 24px 24px no-repeat;
+      image-rendering: pixelated;
+      rotate: 90deg;
+      opacity: 0;
+      pointer-events: none;
+      animation: kv-more-mark auto linear both, kv-nod 350ms steps(2, jump-none) infinite alternate;
+      animation-timeline: --kv-settings-list, auto;
+      animation-range: calc(100% - 24px) 100%, normal;
+    }
+  }
 }
 .kv-settings__section { display: grid; gap: 6px; padding: 6px 0 8px; }
 .kv-settings__section + .kv-settings__section { border-top: 2px solid var(--kv-line); }
