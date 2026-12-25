@@ -32,7 +32,7 @@ vi.mock('../room/roomConnection', () => ({
 
 function character(id: string, name: string) {
   return {
-    id, name, maxHp: 80, startingGold: 99, potionSlotCount: 3, heightTier: 1,
+    id, name, maxHp: 80, startingGold: 1000, potionSlotCount: 3, heightTier: 1,
     characterClass: 'Striker' as const, deck: ['strike'], description: `${name}の説明`,
     traitName: '特性', traitDescription: '', traitEffects: '', energyPerTurn: 3, drawPerTurn: 5,
     skills: [], playable: true,

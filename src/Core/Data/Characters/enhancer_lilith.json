@@ -6,7 +6,7 @@
   "releaseWave": 3,
   "description": "敵の力を奪い、味方に活力を分け与える妖魔。相手の隙を作り、攻めながら仲間を癒やす。",
   "maxHp": 80,
-  "startingGold": 99,
+  "startingGold": 1000,
   "potionSlotCount": 3,
   "heightTier": 5,
   "energyPerTurn": 3,

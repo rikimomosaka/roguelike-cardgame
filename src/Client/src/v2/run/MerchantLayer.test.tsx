@@ -27,11 +27,11 @@ vi.mock('../../hooks/useRelicCatalog', () => ({
 }))
 vi.mock('../../hooks/useUnitCatalog', () => ({ useUnitCatalog: () => ({ names: {} }) }))
 
-const offer = (kind: string, id: string) => ({ kind, id, price: 50, sold: false })
+const offer = (kind: string, id: string) => ({ kind, id, price: 500, sold: false })
 const inventory: MerchantInventoryDto = {
   cards: [offer('card', 'guard'), offer('card', 'last'), offer('card', 'plain')],
-  relics: [offer('relic', 'ember'), { ...offer('relic', 'crown'), price: 90 }], potions: [offer('potion', 'tonic'), { ...offer('potion', 'gone'), sold: true }],
-  discardSlotUsed: false, discardPrice: 75, leftSoFar: false,
+  relics: [offer('relic', 'ember'), { ...offer('relic', 'crown'), price: 900 }], potions: [offer('potion', 'tonic'), { ...offer('potion', 'gone'), sold: true }],
+  discardSlotUsed: false, discardPrice: 500, leftSoFar: false,
 } as MerchantInventoryDto
 
 const card = (name: string) => screen.getByRole('button', { name })
@@ -66,7 +66,7 @@ beforeEach(() => {
   vi.useFakeTimers()
   buy.mockReset()
   const tools: RunTools = {
-    accountId: 'alice', busy: false, run: { gold: 60, deck: [] } as unknown as RunStateDto,
+    accountId: 'alice', busy: false, run: { gold: 600, deck: [] } as unknown as RunStateDto,
     perform: async (_error, command) => { await command(); return true },
   }
   const view = (over: Partial<RunTools> = {}, stock = inventory) => <div className="kv-app"><MerchantLayer tools={{ ...tools, ...over }} inventory={stock} onClose={vi.fn()} /></div>
@@ -97,7 +97,7 @@ describe('店の説明', () => {
     expect(words()).toContain('残り火')
     expect(words()).toContain('火が残る。')
     expect(buying()).toHaveTextContent('残り火')
-    expect(buying()).toHaveAccessibleName('購入する 残り火 50ゴールド')
+    expect(buying()).toHaveAccessibleName('購入する 残り火 500ゴールド')
     expect(buying()).toBeEnabled()
     leave(good('残り火'))
     rest(good('王冠'))
@@ -105,7 +105,7 @@ describe('店の説明', () => {
     expect(good('王冠')).toHaveAttribute('aria-pressed', 'true')
     expect(words()).not.toContain('残り火')
     expect(buying()).toHaveTextContent('王冠')
-    expect(buying()).toHaveTextContent('あと30ゴールド不足')
+    expect(buying()).toHaveTextContent('あと300ゴールド不足')
     expect(buying()).toBeDisabled()
     leave(good('王冠'))
     rest(good('強壮薬'))
@@ -130,7 +130,7 @@ describe('店の説明', () => {
       leave(good(name))
       wait(1000)
       expect(picked()).toBe('guard')
-      expect(buying()).toHaveAccessibleName('購入する 守り 50ゴールド')
+      expect(buying()).toHaveAccessibleName('購入する 守り 500ゴールド')
     }
   })
 
@@ -240,8 +240,8 @@ describe('買う', () => {
 
   it.each([
     ['品', () => fireEvent.click(good('強壮薬'))],
-    ['値段', () => again({}, { ...inventory, relics: [{ ...inventory.relics[0], price: 55 }, inventory.relics[1]] })],
-    ['手持ち', () => again({ run: { gold: 52, deck: [] } as unknown as RunStateDto })],
+    ['値段', () => again({}, { ...inventory, relics: [{ ...inventory.relics[0], price: 550 }, inventory.relics[1]] })],
+    ['手持ち', () => again({ run: { gold: 520, deck: [] } as unknown as RunStateDto })],
   ])('押し始めてから離すまでに%sが変わっていたら、買わない', async (_what, change) => {
     fireEvent.click(good('残り火'))
     tap()

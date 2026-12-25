@@ -79,8 +79,8 @@ public class NodeEffectResolverTests
     }
 
     [Theory]
-    [InlineData(2, 40, 55)]
-    [InlineData(3, 55, 75)]
+    [InlineData(2, 400, 550)]
+    [InlineData(3, 550, 750)]
     public void Resolve_Treasure_UsesCurrentActRewardTable(int act, int goldMin, int goldMax)
     {
         var cat = EmbeddedDataLoader.LoadCatalog();
@@ -91,6 +91,7 @@ public class NodeEffectResolverTests
 
         Assert.NotNull(next.ActiveReward);
         Assert.InRange(next.ActiveReward!.Gold, goldMin, goldMax);
+        Assert.Equal(0, next.ActiveReward.Gold % 10);
     }
 
     [Fact]

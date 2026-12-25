@@ -124,7 +124,7 @@ async function enterBattle(page: Page) {
 
 async function collectRewards(page: Page) {
   const reward = page.getByRole('dialog', { name: '報酬', exact: true })
-  const gold = reward.getByRole('button', { name: /30 ゴールド/ })
+  const gold = reward.getByRole('button', { name: /300 ゴールド/ })
   await advanceTo(page, gold)
   const balance = page.locator('.topbar__gold .topbar__num')
   const bar = page.locator('.topbar')
@@ -138,7 +138,7 @@ async function collectRewards(page: Page) {
   await gold.click()
   const potion = reward.getByRole('button', { name: 'ヘルスポーション' })
   await advanceTo(page, potion)
-  await expect(balance).toHaveText(String(before + 30))
+  await expect(balance).toHaveText(String(before + 300))
   await potion.click()
 
   const pack = page.getByRole('dialog', { name: 'バックパック' })

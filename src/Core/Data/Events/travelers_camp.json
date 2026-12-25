@@ -29,11 +29,11 @@
       "resultMessage": "歴戦の旅人の武勇伝に、思わぬ戦い方の手がかりを得た。"
     },
     {
-      "label": "持ち物を売る（ゴールド +30）",
+      "label": "持ち物を売る（ゴールド +300）",
       "effects": [
         {
           "type": "gainGold",
-          "amount": 30
+          "amount": 300
         }
       ],
       "resultMessage": "余っていた道具を旅人に譲り、いくらかの路銀を得た。"

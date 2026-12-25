@@ -11,15 +11,15 @@
   "startMessage": "道端の卓で、片目の男がサイコロを転がしている。「一勝負どうだい。勝てば倍、負ければそれまでさ」",
   "choices": [
     {
-      "label": "50ゴールド賭ける（半々で 120 ゴールド）",
+      "label": "500ゴールド賭ける（半々で 1200 ゴールド）",
       "condition": {
         "type": "minGold",
-        "amount": 50
+        "amount": 500
       },
       "effects": [
         {
           "type": "payGold",
-          "amount": 50
+          "amount": 500
         },
         {
           "type": "chance",
@@ -29,7 +29,7 @@
               "effects": [
                 {
                   "type": "gainGold",
-                  "amount": 120
+                  "amount": 1200
                 }
               ],
               "resultMessage": "サイコロは六を二つ並べた。男は舌打ちしながら金貨を押しやった。"

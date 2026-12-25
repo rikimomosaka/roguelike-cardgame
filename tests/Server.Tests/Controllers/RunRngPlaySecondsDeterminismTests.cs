@@ -74,7 +74,7 @@ public sealed class RunRngPlaySecondsDeterminismTests : IClassFixture<TempDataFa
         var definition = catalog.Events["shady_merchant"];
         var eventState = twins.State with
         {
-            Gold = 500,
+            Gold = 5000,
             ActiveEvent = new EventInstance(definition.Id, definition.Choices),
         };
         await SaveTwinStatesAsync(twins, eventState);

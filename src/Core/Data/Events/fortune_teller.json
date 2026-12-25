@@ -10,15 +10,15 @@
   "startMessage": "色褪せた天幕の奥で、老婆が水晶玉を撫でている。「おや、迷える者よ。運命を覗いていくかい？」",
   "choices": [
     {
-      "label": "運命を占ってもらう（50 ゴールド支払い、ランダムなレリック）",
+      "label": "運命を占ってもらう（500 ゴールド支払い、ランダムなレリック）",
       "condition": {
         "type": "minGold",
-        "amount": 50
+        "amount": 500
       },
       "effects": [
         {
           "type": "payGold",
-          "amount": 50
+          "amount": 500
         },
         {
           "type": "gainRelic",
@@ -39,15 +39,15 @@
       "resultMessage": "「生命線が長い。まだ倒れる時ではないよ」。不思議と体に力が満ちた。"
     },
     {
-      "label": "運命を選ばせてもらう（90 ゴールド支払い、3つのレリックから1つ選ぶ）",
+      "label": "運命を選ばせてもらう（900 ゴールド支払い、3つのレリックから1つ選ぶ）",
       "condition": {
         "type": "minGold",
-        "amount": 90
+        "amount": 900
       },
       "effects": [
         {
           "type": "payGold",
-          "amount": 90
+          "amount": 900
         },
         {
           "type": "gainRelic",

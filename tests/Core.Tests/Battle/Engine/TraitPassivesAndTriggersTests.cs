@@ -100,7 +100,7 @@ public sealed class TraitPassivesAndTriggersTests
     // ---- データの読み込み ----
 
     private const string CharacterHead = """
-        "id": "x", "name": "X", "maxHp": 70, "startingGold": 99, "potionSlotCount": 3,
+        "id": "x", "name": "X", "maxHp": 70, "startingGold": 1000, "potionSlotCount": 3,
         "deck": ["universal_basic_attack"],
         """;
 

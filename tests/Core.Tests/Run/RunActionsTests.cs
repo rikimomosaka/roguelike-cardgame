@@ -153,7 +153,7 @@ public class RunActionsTests
             ImmutableArray<MerchantOffer>.Empty,
             ImmutableArray<MerchantOffer>.Empty,
             DiscardSlotUsed: false,
-            DiscardPrice: 75);
+            DiscardPrice: 500);
 
         var next = RunActions.SelectNextNode(
             state with { ActiveMerchant = merchant }, map, target);

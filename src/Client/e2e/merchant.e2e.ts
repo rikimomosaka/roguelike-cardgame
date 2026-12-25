@@ -69,7 +69,7 @@ test('card selection uses the shopkeeper band for confirmation and thanks', asyn
   await page.getByRole('button', { name: 'Select offer_card_01' }).click()
   await expect(dialogue).toHaveText('こちらをお買い上げになりますか？')
   await expect(page.getByRole('group', { name: 'offer_card_01の購入確認' })).toBeVisible()
-  await expect(page.getByLabel('価格 40ゴールド')).toBeVisible()
+  await expect(page.getByLabel('価格 400ゴールド')).toBeVisible()
   await expect(page.getByRole('complementary')).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Buy offer_card_01' }).click()

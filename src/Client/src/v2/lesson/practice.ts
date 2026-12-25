@@ -10,7 +10,7 @@ export const LESSON_RELICS: readonly string[] = ['act1_start_01', LENS, 'act1_st
 
 /** 強敵に勝った時の報酬の例。候補のカードは、賢者のレンズの分を入れて 4 枚。 */
 export const LESSON_REWARD: RewardStateDto = {
-  gold: 30, goldClaimed: false, potionId: 'health_potion', potionClaimed: false,
+  gold: 300, goldClaimed: false, potionId: 'health_potion', potionClaimed: false,
   cardChoices: ['universal_rare_triple_thrust', 'universal_rare_iron_wall', 'universal_rare_equipment_check', 'universal_epic_whirlwind'],
   cardStatus: 'Pending', summonCardId: 'summon.hobgoblin.r2.c3.hf', summonCardClaimed: false,
   relicId: null, relicClaimed: true, isBossReward: false, rerollAvailable: false, rerollUsed: false,

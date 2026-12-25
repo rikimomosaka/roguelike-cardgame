@@ -226,7 +226,7 @@ describe('ContentWorkbenchScreen', () => {
       kind: 'characters', id: 'default', name: '見習い冒険者',
       document: {
         id: 'default', name: '見習い冒険者', characterClass: 'Striker', maxHp: 80,
-        startingGold: 99, potionSlotCount: 3, energyPerTurn: 3, drawPerTurn: 5,
+        startingGold: 1000, potionSlotCount: 3, energyPerTurn: 3, drawPerTurn: 5,
         deck: ['universal_basic_attack'],
         trait: {
           id: 'chain_flash', name: '連閃', trigger: 'OnComboReached', threshold: 4,

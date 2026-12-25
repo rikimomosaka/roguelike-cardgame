@@ -125,7 +125,7 @@ public class LegendaryConsumableEventTests
         var full = guest with { Backpack = BackpackState.FromItems(["health_potion", "health_potion"], Catalog) };
         var crowded = party with { PartyMembers = party.PartyMembers.SetItem(1, full) };
         var sold = PartyNodeFlow.SettleAbsentMembers(crowded, Catalog, new SequentialRng(2));
-        Assert.Equal(guest.Gold + 40, sold.PartyMembers[1].Gold);
+        Assert.Equal(guest.Gold + 400, sold.PartyMembers[1].Gold);
         Assert.Equal(full.Backpack, sold.PartyMembers[1].Backpack);
     }
 

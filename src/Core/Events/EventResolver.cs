@@ -200,7 +200,7 @@ public static class EventResolver
             case EventEffect.PayGold pg:
                 return s with { Gold = Math.Max(0, s.Gold - pg.Amount) };
             case EventEffect.PayGoldPercent pp:
-                return s with { Gold = Math.Max(0, s.Gold - PercentOf(s.Gold, pp.Percent)) };
+                return s with { Gold = Math.Max(0, s.Gold - GoldAmounts.PercentPayment(s.Gold, pp.Percent)) };
             case EventEffect.Heal h:
                 return HealBy(s, h.Amount);
             case EventEffect.HealPercent hp:

@@ -1,6 +1,7 @@
 using System;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using RoguelikeCardGame.Core.Json;
 
 namespace RoguelikeCardGame.Core.Run;
@@ -69,6 +70,7 @@ public static class RunStateSerializer
         if (version == 8) { obj = MigrateV8ToV9(obj); version = 9; }
         if (version == 9) { obj = MigrateV9ToV10(obj); version = 10; }
         if (version == 10) { MigrateV10ToV11(obj); version = 11; }
+        if (version == 11) { MigrateV11ToV12(obj); version = 12; }
         if (version != RunState.CurrentSchemaVersion)
             throw new RunStateSerializerException(
                 $"未対応の schemaVersion: {version} (対応: {RunState.CurrentSchemaVersion})");
@@ -86,6 +88,50 @@ public static class RunStateSerializer
         if (state is null) throw new RunStateSerializerException("RunState JSON が null でした。");
         ValidateState(state, "after deserialization");
         return state;
+    }
+
+    private static void MigrateV11ToV12(JsonObject root)
+    {
+        // 在庫・売切・保留効果は抽選し直さない。購入済みの消耗品も元の価格の10倍で返金できる。
+        static void Scale(JsonObject obj, string key)
+        {
+            if (obj[key] is not JsonValue value) return;
+            if (!value.TryGetValue<int>(out int gold) || gold > int.MaxValue / 10 || gold < 0)
+                throw new RunStateSerializerException($"Invalid v11 gold amount: {key}");
+            obj[key] = gold * 10;
+        }
+
+        static void ScaleEvent(JsonNode? node)
+        {
+            if (node is JsonArray array)
+                foreach (var child in array) ScaleEvent(child);
+            if (node is not JsonObject obj) return;
+            if (obj["$type"]?.ToString() is "gainGold" or "payGold" or "minGold")
+                Scale(obj, "amount");
+            if (obj["label"] is JsonValue label)
+                obj["label"] = Regex.Replace(label.ToString(),
+                    @"[0-9]+(?= ?ゴールド)|(?<=ゴールド \+)[0-9]+", "$&0");
+            foreach (var pair in obj) ScaleEvent(pair.Value);
+        }
+
+        static void ScaleOwner(JsonObject owner)
+        {
+            Scale(owner, "gold");
+            if (owner["activeReward"] is JsonObject reward) Scale(reward, "gold");
+            if (owner["activeMerchant"] is JsonObject shop)
+            {
+                Scale(shop, "discardPrice");
+                foreach (var key in new[] { "cards", "relics", "potions" })
+                    if (shop[key] is JsonArray offers)
+                        foreach (var offer in offers.OfType<JsonObject>()) Scale(offer, "price");
+            }
+            ScaleEvent(owner["activeEvent"]);
+        }
+
+        ScaleOwner(root);
+        if (root["partyMembers"] is JsonArray members)
+            foreach (var member in members.OfType<JsonObject>()) ScaleOwner(member);
+        root["schemaVersion"] = 12;
     }
 
     private static void MigrateV10ToV11(JsonObject root)

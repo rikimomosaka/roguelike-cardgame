@@ -58,7 +58,7 @@ vi.mock('../battle/BattleView', () => ({
 const HEROES = ['default', 'striker_shion', 'striker_cain']
 type Over = Partial<RunPartyMemberStateDto>
 const member = (slotIndex: number, over: Over = {}): RunPartyMemberStateDto => ({
-  memberId: `player:${slotIndex}`, slotIndex, characterId: HEROES[slotIndex], controlMode: 'Human', currentHp: 50 - slotIndex, maxHp: 60, gold: 30, deck: [{ id: 'jab', upgraded: false }], relics: [],
+  memberId: `player:${slotIndex}`, slotIndex, characterId: HEROES[slotIndex], controlMode: 'Human', currentHp: 50 - slotIndex, maxHp: 60, gold: 300, deck: [{ id: 'jab', upgraded: false }], relics: [],
   backpack: { width: 3, height: 3, items: [] }, activeReward: null, activeMerchant: null, activeEvent: null, activeRestPending: false, activeRestCompleted: false,
   activeActStartRelicChoice: null, restHealPreview: null, discardUsesSoFar: 0, ...over,
 }) as unknown as RunPartyMemberStateDto
@@ -79,7 +79,7 @@ function trip(members: RunPartyMemberStateDto[], over: Partial<RunStateDto> = {}
   } as unknown as RunSnapshotDto
 }
 const choice = (...relicIds: string[]): Over => ({ activeActStartRelicChoice: { relicIds } } as Over)
-const spoils = (over = {}): Over => ({ activeReward: { gold: 10, goldClaimed: false, cardChoices: [], cardStatus: 'Claimed', isBossReward: false, ...over } } as unknown as Over)
+const spoils = (over = {}): Over => ({ activeReward: { gold: 100, goldClaimed: false, cardChoices: [], cardStatus: 'Claimed', isBossReward: false, ...over } } as unknown as Over)
 const scene = (over: Partial<EventInstanceDto> = {}): Over => ({
   activeEvent: { eventId: 'forest_shrine', name: '祠', startMessage: '祠がある。', chosenIndex: null, choices: [0, 1].map(index => ({ index, label: `行動${index}`, conditionMet: true, resultMessage: null })), ...over },
 } as unknown as Over)
@@ -165,7 +165,7 @@ describe('1 人で何人も動かす旅', () => {
 
   it('店は、買わずに出られるので、寄っていない人へ勝手には替えず、印で知らせる', async () => {
     vi.useFakeTimers()
-    const shop = { activeMerchant: { cards: [], relics: [], potions: [], discardSlotUsed: false, discardPrice: 75 } } as unknown as Over
+    const shop = { activeMerchant: { cards: [], relics: [], potions: [], discardSlotUsed: false, discardPrice: 500 } } as unknown as Over
     const both = trip([member(0, shop), member(1, shop)])
     open(both)
     server.leaveMerchant.mockResolvedValue(both)
@@ -214,10 +214,10 @@ describe('ルームの旅', () => {
 
   it('後から届いた古い状態は、使わない', async () => {
     open(together([member(0), member(1)], { savedAtUtc: '2026-12-24T00:00:00.0000009+00:00' }))
-    server.getCurrentRun.mockResolvedValue(together([member(0, { gold: 999 }), member(1)], { savedAtUtc: '2026-12-24T00:00:00.0000003+00:00' }))
+    server.getCurrentRun.mockResolvedValue(together([member(0, { gold: 9990 }), member(1)], { savedAtUtc: '2026-12-24T00:00:00.0000003+00:00' }))
     await signal()
     expect(server.getCurrentRun).toHaveBeenCalledOnce()
-    expect(screen.getByRole('group', { name: 'ゴールド 30' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'ゴールド 300' })).toBeInTheDocument()
   })
 
   it('先に選んでいた自分にも、全員がそろって決まった時に、起きた事を見せる', async () => {

@@ -96,7 +96,7 @@ const lens = 'scholar_lens'
 const relics = ['act1_start_01', lens, 'act1_start_02']
 const relicHint = '今回は真ん中の「賢者のレンズ」を選んで「決定」を押してね。\n戦闘後のカード報酬の候補が１枚増えるよ。'
 const example = {
-  gold: 30, goldClaimed: false,
+  gold: 300, goldClaimed: false,
   potionId: 'health_potion', potionClaimed: false,
   cardChoices: ['universal_rare_triple_thrust', 'universal_rare_iron_wall',
     'universal_rare_equipment_check', 'universal_epic_whirlwind'],

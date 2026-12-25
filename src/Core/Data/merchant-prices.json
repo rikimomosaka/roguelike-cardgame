@@ -1,6 +1,6 @@
 {
-  "cards":   { "Common": 50, "Rare": 80, "Epic": 150 },
-  "relics":  { "Common": 150, "Rare": 250, "Epic": 350 },
-  "potions": { "Common": 50, "Rare": 75, "Epic": 100 },
-  "discardSlotPrice": 75
+  "cards":   { "Common": 500, "Rare": 800, "Epic": 1500 },
+  "relics":  { "Common": 1000, "Rare": 1400, "Epic": 1800 },
+  "potions": { "Common": 500, "Rare": 750, "Epic": 1000 },
+  "discardSlotPrice": 500
 }

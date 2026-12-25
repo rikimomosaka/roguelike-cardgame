@@ -54,11 +54,11 @@ function summonActor(definitionId: string): CombatActorDto {
 const characterCatalog: CharacterCatalog = {
   default: {
     id: 'default', name: '見習い冒険者',
-    maxHp: 80, startingGold: 99, potionSlotCount: 3, heightTier: 7,
+    maxHp: 80, startingGold: 1000, potionSlotCount: 3, heightTier: 7,
   },
   guardian_mireille: {
     id: 'guardian_mireille', name: 'ミレイユ',
-    maxHp: 96, startingGold: 99, potionSlotCount: 3, heightTier: 6,
+    maxHp: 96, startingGold: 1000, potionSlotCount: 3, heightTier: 6,
     traitName: '積層装甲',
     traitDescription: 'ターン開始時に堅持1。',
     traitEffects: '自身に[S:steadfast][N:1]を付与。',

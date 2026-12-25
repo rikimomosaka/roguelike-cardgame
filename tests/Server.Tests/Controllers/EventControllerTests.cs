@@ -57,7 +57,7 @@ public class EventControllerTests : IClassFixture<TempDataFactory>
 
     /// <summary>
     /// shady_merchant イベントを注入する。
-    /// choiceIndex=0 は minGold=50 条件あり（ゴールド不足でテスト可能）。
+    /// choiceIndex=0 は minGold=500 条件あり（ゴールド不足でテスト可能）。
     /// choiceIndex=2 は無条件（断る）。
     /// </summary>
     private async Task InjectShadyMerchantEventAsync(string accountId)
@@ -141,12 +141,12 @@ public class EventControllerTests : IClassFixture<TempDataFactory>
         var client = await StartFreshRunAsync(AccountId);
         await InjectShadyMerchantEventAsync(AccountId);
 
-        // ゴールドを 0 に設定して minGold=50 条件を満たさないようにする
+        // ゴールドを 0 に設定して minGold=500 条件を満たさないようにする
         var repo = _factory.Services.GetRequiredService<ISaveRepository>();
         var s = (await repo.TryLoadAsync(AccountId, CancellationToken.None))!;
         await repo.SaveAsync(AccountId, s with { Gold = 0 }, CancellationToken.None);
 
-        // choiceIndex=0 は 50 ゴールド必要。条件を満たさないため 409
+        // choiceIndex=0 は 500 ゴールド必要。条件を満たさないため 409
         var res = await client.PostAsJsonAsync("/api/v1/event/choose", new { choiceIndex = 0 });
         Assert.Equal(HttpStatusCode.Conflict, res.StatusCode);
     }

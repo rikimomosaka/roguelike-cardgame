@@ -5,7 +5,7 @@
   "characterClass": "Tactician",
   "description": "戦場の先を読む若き参謀。山札から伏策を探し出し、仕込んだ策をもう一度手札に用意する。",
   "maxHp": 60,
-  "startingGold": 99,
+  "startingGold": 1000,
   "potionSlotCount": 3,
   "heightTier": 5,
   "energyPerTurn": 3,

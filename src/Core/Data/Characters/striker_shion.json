@@ -6,7 +6,7 @@
   "releaseWave": 2,
   "description": "凪のような構えと、嵐のような連撃を自在に切り替える拳法家の少年。静の構えで攻撃を受け流しながら力を溜め、動に転じた瞬間、溜め込んだ技を一気に解き放つ。",
   "maxHp": 80,
-  "startingGold": 99,
+  "startingGold": 1000,
   "potionSlotCount": 3,
   "heightTier": 5,
   "energyPerTurn": 3,

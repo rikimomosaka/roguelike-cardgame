@@ -15,7 +15,7 @@ public class NonBattleRelicEffectsTests
 {
     private static readonly DataCatalog Catalog = EmbeddedDataLoader.LoadCatalog();
 
-    private static RunState Sample(int hp = 50, int maxHp = 80, int gold = 99) =>
+    private static RunState Sample(int hp = 50, int maxHp = 80, int gold = 1000) =>
         RunState.NewSoloRun(
             Catalog, 1UL, 0,
             ImmutableDictionary<int, TileKind>.Empty,
@@ -36,29 +36,29 @@ public class NonBattleRelicEffectsTests
     [Fact]
     public void ApplyOnPickup_CoinPurse_AddsGold()
     {
-        var s0 = Sample(gold: 99);
+        var s0 = Sample(gold: 1000);
         var s1 = NonBattleRelicEffects.ApplyOnPickup(s0, "coin_purse", Catalog);
-        Assert.Equal(149, s1.Gold);
+        Assert.Equal(1500, s1.Gold);
     }
 
     [Fact]
     public void ApplyOnPickup_NonOnPickupTriggerEffect_NoOp()
     {
-        var s0 = Sample(gold: 99);
+        var s0 = Sample(gold: 1000);
         var fake = BuildCatalogWithFakeRelic(
             id: "fake_tile",
             effects: new[] { new CardEffect(
                 "gainGold", EffectScope.Self, null, 50, Trigger: "OnMapTileResolved") });
         var s1 = NonBattleRelicEffects.ApplyOnPickup(s0, "fake_tile", fake);
-        Assert.Equal(99, s1.Gold);
+        Assert.Equal(1000, s1.Gold);
     }
 
     [Fact]
-    public void ApplyOnMapTileResolved_TravelerBoots_GrantsFiveGoldPerTile()
+    public void ApplyOnMapTileResolved_TravelerBoots_GrantsFiftyGoldPerTile()
     {
         var s0 = Sample(gold: 10) with { Relics = new List<string> { "traveler_boots" } };
         var s1 = NonBattleRelicEffects.ApplyOnMapTileResolved(s0, Catalog);
-        Assert.Equal(15, s1.Gold);
+        Assert.Equal(60, s1.Gold);
     }
 
     [Fact]
@@ -88,14 +88,14 @@ public class NonBattleRelicEffectsTests
     [Fact]
     public void ApplyOnPickup_NotImplementedRelic_NoOp()
     {
-        var s0 = Sample(gold: 99);
+        var s0 = Sample(gold: 1000);
         var fake = BuildCatalogWithFakeRelic(
             id: "fake_unimpl_pickup",
             effects: new[] { new CardEffect(
                 "gainGold", EffectScope.Self, null, 50, Trigger: "OnPickup") },
             implemented: false);
         var s1 = NonBattleRelicEffects.ApplyOnPickup(s0, "fake_unimpl_pickup", fake);
-        Assert.Equal(99, s1.Gold);
+        Assert.Equal(1000, s1.Gold);
     }
 
     [Fact]

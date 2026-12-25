@@ -32,7 +32,7 @@ const { server } = vi.hoisted(() => ({ server: { reroll: vi.fn() } }))
 vi.mock('../../api/rewards', async original => ({ ...await original<typeof import('../../api/rewards')>(), rerollCardChoices: server.reroll }))
 
 const reward = (over: Partial<RewardStateDto> = {}): RewardStateDto => ({
-  gold: 40, goldClaimed: false, potionId: null, potionClaimed: false, cardChoices: [], cardStatus: 'Claimed', relicId: 'crown', relicClaimed: false,
+  gold: 400, goldClaimed: false, potionId: null, potionClaimed: false, cardChoices: [], cardStatus: 'Claimed', relicId: 'crown', relicClaimed: false,
   isBossReward: false, rerollUsed: false, rerollAvailable: false, summonCardId: null, summonCardClaimed: true, ...over,
 })
 
@@ -182,7 +182,7 @@ describe('戦いの報酬', () => {
     await press('強壮薬を受け取る')
     await wait(5000)
     expect(onClose).not.toHaveBeenCalled()
-    await press('ゴールド 40を受け取る')
+    await press('ゴールド 400を受け取る')
     expect(sent).toEqual(['wall→deck', 'potion', 'gold'])
     await wait(1000)
     expect(onClose).toHaveBeenCalledTimes(1)
@@ -339,7 +339,7 @@ describe('戦いの報酬', () => {
 
   it('層のボスの報酬は、全部受け取っても勝手に閉じない（次の層へ進むか、帰るかを選ぶ）', async () => {
     const { onClose } = open(reward({ isBossReward: true, relicId: null, relicClaimed: true }))
-    await press('ゴールド 40を受け取る')
+    await press('ゴールド 400を受け取る')
     await wait(5000)
     expect(onClose).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: '次の層へ' })).toBeEnabled()

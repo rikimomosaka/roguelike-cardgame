@@ -16,7 +16,7 @@ vi.mock('../../api/client', async original => ({
 const node = (id: number, kind: TileKind, column: number, outgoingNodeIds: number[]) => ({ id, kind, row: 0, column, outgoingNodeIds })
 const started = {
   run: {
-    characterId: 'tutorial_tsukasa', currentAct: 1, currentNodeId: 3, visitedNodeIds: [1, 3], currentHp: 80, maxHp: 80, gold: 99, deck: [],
+    characterId: 'tutorial_tsukasa', currentAct: 1, currentNodeId: 3, visitedNodeIds: [1, 3], currentHp: 80, maxHp: 80, gold: 1000, deck: [],
     relics: [LENS], activeBattle: { encounterId: 'hobgoblin' }, backpack: { width: 3, height: 3, items: [] },
   },
   map: { startNodeId: 1, bossNodeId: 9, nodes: [node(1, 'Start', 0, [2, 3, 4]), node(2, 'Enemy', 0, []), node(3, 'Enemy', 1, []), node(4, 'Event', 2, [])] },
@@ -160,7 +160,7 @@ describe('練習の流れ', () => {
     expect(curtains).toEqual(['cover', 'leave'])
     expect(server.finishTutorial).toHaveBeenCalledExactlyOnceWith('alice', true)
     expect(onExit).toHaveBeenCalledTimes(1)
-    expect(lesson.getSnapshot().trip?.run.gold).toBe(129)
+    expect(lesson.getSnapshot().trip?.run.gold).toBe(1300)
   })
 
   it('報酬はどの順に受け取ってもよく、同じ説明は 2 度しない。見送ると、後で見られることを教える', async () => {

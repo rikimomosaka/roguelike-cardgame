@@ -60,7 +60,7 @@ const node = (id: number, kind: TileKind, row: number, outgoingNodeIds: number[]
 function trip(kind: TileKind, over: Partial<RunStateDto> = {}): RunSnapshotDto {
   return {
     run: {
-      schemaVersion: 10, currentAct: 1, currentNodeId: 2, visitedNodeIds: [1, 2], unknownResolutions: {}, characterId: 'default', currentHp: 61, maxHp: 80, gold: 60,
+      schemaVersion: 10, currentAct: 1, currentNodeId: 2, visitedNodeIds: [1, 2], unknownResolutions: {}, characterId: 'default', currentHp: 61, maxHp: 80, gold: 600,
       deck: [{ id: 'jab', upgraded: false }], backpack: { width: 3, height: 3, items: [] }, activeBattle: null, activeReward: null, activeMerchant: null, activeEvent: null,
       activeRestPending: false, activeRestCompleted: false, relics: ['lens'], playSeconds: 0, progress: 'InProgress', savedAtUtc: 'x', activeActStartRelicChoice: null, ...over,
     },
@@ -152,10 +152,10 @@ describe('ひと休みのキー', () => {
 describe('商人', () => {
   const offer = (kind: string, id: string, price: number, sold = false) => ({ kind, id, price, sold })
   const inventory = (over: Partial<MerchantInventoryDto> = {}): MerchantInventoryDto => ({
-    cards: [offer('card', 'jab', 50), offer('card', 'wall', 75)], relics: [offer('relic', 'ember', 150), offer('relic', 'lens', 20, true)],
-    potions: [offer('potion', 'tonic', 60)], discardSlotUsed: false, discardPrice: 75, ...over,
+    cards: [offer('card', 'jab', 500), offer('card', 'wall', 750)], relics: [offer('relic', 'ember', 1500), offer('relic', 'lens', 200, true)],
+    potions: [offer('potion', 'tonic', 600)], discardSlotUsed: false, discardPrice: 500, ...over,
   })
-  const shop = (over: Partial<MerchantInventoryDto> = {}, gold = 60) => trip('Merchant', { gold, activeMerchant: inventory(over) })
+  const shop = (over: Partial<MerchantInventoryDto> = {}, gold = 600) => trip('Merchant', { gold, activeMerchant: inventory(over) })
   const words = () => document.querySelector('.kv-counter__say')
   /** 図鑑の名前で引く札の、値札ごとの枠。 */
   const frameOf = (name: string) => button(name).closest<HTMLElement>('.kv-shop__card')!
@@ -164,18 +164,18 @@ describe('商人', () => {
     open(shop())
     expect(frameOf('小突き')).not.toHaveAttribute('data-poor')
     expect(frameOf('鉄壁')).toHaveAttribute('data-poor', 'true')
-    expect(button('強壮薬 60ゴールド')).not.toHaveAttribute('data-poor')
-    const ember = button('残り火 150ゴールド（ゴールド不足）')
+    expect(button('強壮薬 600ゴールド')).not.toHaveAttribute('data-poor')
+    const ember = button('残り火 1500ゴールド（ゴールド不足）')
     expect(ember).toHaveAttribute('data-poor', 'true')
     expect(ember).toBeEnabled()
 
     await press(ember)
     expect(ember).toHaveAttribute('aria-pressed', 'true')
     expect(words()).toHaveTextContent('火が残る')
-    expect(button(/あと90ゴールド不足/)).toBeDisabled()
+    expect(button(/あと900ゴールド不足/)).toBeDisabled()
     expect(server.buyFromMerchant).not.toHaveBeenCalled()
 
-    await press(button('強壮薬 60ゴールド'))
+    await press(button('強壮薬 600ゴールド'))
     expect(button(/^購入する/)).toBeEnabled()
   })
 
@@ -188,15 +188,15 @@ describe('商人', () => {
 
   it('買うと、その品の命令だけを送り、残りのゴールドで足りなくなった品が暗くなる', async () => {
     server.buyFromMerchant.mockResolvedValue(trip('Merchant', {
-      gold: 10, deck: [{ id: 'jab', upgraded: false }, { id: 'jab', upgraded: false }], activeMerchant: inventory({ cards: [offer('card', 'jab', 50, true), offer('card', 'wall', 75)] }),
+      gold: 100, deck: [{ id: 'jab', upgraded: false }, { id: 'jab', upgraded: false }], activeMerchant: inventory({ cards: [offer('card', 'jab', 500, true), offer('card', 'wall', 750)] }),
     } as Partial<RunStateDto>))
     open(shop())
     await press(button('小突き'))
     await press(button(/^購入する/))
     expect(server.buyFromMerchant).toHaveBeenCalledExactlyOnceWith('alice', { kind: 'card', id: 'jab' })
     expect(stand.sound.se).toHaveBeenCalledWith('purchase')
-    expect(screen.getByRole('group', { name: 'ゴールド 10' })).toBeInTheDocument()
-    expect(button('強壮薬 60ゴールド（ゴールド不足）')).toHaveAttribute('data-poor', 'true')
+    expect(screen.getByRole('group', { name: 'ゴールド 100' })).toBeInTheDocument()
+    expect(button('強壮薬 600ゴールド（ゴールド不足）')).toHaveAttribute('data-poor', 'true')
     expect(screen.queryByRole('button', { name: /^購入する/ })).toBeNull()
   })
 
@@ -209,7 +209,7 @@ describe('商人', () => {
     document.body.append(flyer)
     const pack = () => document.querySelector('.pack-board')
     const pass = (ms: number) => act(async () => { await new Promise(resolve => { setTimeout(resolve, ms) }) })
-    await press(button('強壮薬 60ゴールド'))
+    await press(button('強壮薬 600ゴールド'))
     await press(button(/^購入する/))
     await pass(260)
     expect(pack()).toBeNull()
@@ -221,18 +221,18 @@ describe('商人', () => {
   })
 
   it('カードの削除も、足りなければ暗い。押すと、選ぶ窓は開かずに、いくら足りないかを言う', async () => {
-    open(shop())
+    open(shop({}, 350))
     const discard = button(/カードを1枚削除する/)
     expect(discard).toHaveAttribute('data-poor', 'true')
     expect(discard).toBeEnabled()
     await press(discard)
     expect(screen.queryByRole('dialog', { name: 'カードを削除する' })).toBeNull()
-    expect(words()).toHaveTextContent('あと15ゴールド足りない')
+    expect(words()).toHaveTextContent('あと150ゴールド足りない')
     expect(stand.sound.se).toHaveBeenCalledWith('error')
   })
 
   it('足りていれば、削除するカードを選ぶ窓が開く。この店でもう頼んだ後は、暗くせずに押せなくする', async () => {
-    open(shop({}, 75))
+    open(shop({}, 500))
     const discard = button(/カードを1枚削除する/)
     expect(discard).not.toHaveAttribute('data-poor')
     await press(discard)
@@ -250,7 +250,7 @@ describe('イベント', () => {
     eventId: 'altar', name: '黒い祭壇', startMessage: '祭壇に、炎がともっている。', chosenIndex: null,
     choices: [
       { index: 0, label: '炎に触れる', conditionSummary: null, conditionMet: true, resultMessage: '炎が、手に移った。' },
-      { index: 1, label: 'ゴールドを捧げる', conditionSummary: '100ゴールドが必要', conditionMet: false, resultMessage: '' },
+      { index: 1, label: 'ゴールドを捧げる', conditionSummary: '1000ゴールドが必要', conditionMet: false, resultMessage: '' },
     ], ...over,
   })
   const before = () => trip('Event', { activeEvent: event() })
@@ -264,7 +264,7 @@ describe('イベント', () => {
     const closed = button(/ゴールドを捧げる/)
     expect(closed).toBeDisabled()
     expect(closed).toHaveAttribute('data-unmet', 'true')
-    expect(closed).toHaveTextContent('100ゴールドが必要')
+    expect(closed).toHaveTextContent('1000ゴールドが必要')
     expect(button('炎に触れる')).toBeEnabled()
     expect(button('炎に触れる')).not.toHaveAttribute('data-unmet')
   })
@@ -355,7 +355,7 @@ describe('戦い・場面の途中で、地図を見る', () => {
   })
 
   it('店などの場面でも同じ。地図を歩いている間は、もう見えているので出さない', async () => {
-    open(trip('Merchant', { activeMerchant: { cards: [], relics: [], potions: [], discardSlotUsed: false, discardPrice: 75 } }))
+    open(trip('Merchant', { activeMerchant: { cards: [], relics: [], potions: [], discardSlotUsed: false, discardPrice: 500 } }))
     await press(map())
     await press(button('元の場面に戻る'))
     expect(button(/^立ち去る/)).toBeInTheDocument()

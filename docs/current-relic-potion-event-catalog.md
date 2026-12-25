@@ -1,6 +1,6 @@
 # レリック・ポーション・ランダムイベント追加仕様
 
-この文書は、2026-08-17 時点で追加・補完したコンテンツの初期バランスを記録する。
+この文書は、2026-08-17 時点で追加・補完したコンテンツの初期バランスを記録する。ゴールドは[2026-12-25時点の基準額](current-gold-spec.md)で示す。
 数値はデータ管理画面から調整可能で、ID と画像ファイル名は一致させる。
 
 ## 既存レリックの効果補完
@@ -33,7 +33,7 @@
 | `merchant_scale` | Common | ショップ価格-15% |
 | `bloodstone_ring` | Rare | 敵撃破時にHP3回復 |
 | `storm_drum` | Epic | 戦闘開始時に追撃2 |
-| `golden_sprout` | Common | カードをデッキへ加えた時に5ゴールド獲得 |
+| `golden_sprout` | Common | カードをデッキへ加えた時に50ゴールド獲得 |
 
 ## 新規ポーション
 
@@ -86,10 +86,10 @@
 
 | ID | 出現階層 | 概要 |
 |---|---|---|
-| `forgotten_forge` | Act 1–2 | 最大HPを4失ってカード報酬を得る、80ゴールドを回収する、立ち去る |
+| `forgotten_forge` | Act 1–2 | 最大HPを4失ってカード報酬を得る、800ゴールドを回収する、立ち去る |
 | `moonlit_garden` | Act 1–3 | HP20回復、HP8を失って最大HP+6、立ち去る |
-| `sealed_vault` | Act 2–3 | HP15を失うか120ゴールドを払い、Rareレリックを得る、立ち去る |
-| `lost_caravan` | Act 1–2 | 45ゴールド、HP6を失ってカード報酬、75ゴールドでCommonレリック、立ち去る |
+| `sealed_vault` | Act 2–3 | HP15を失うか1200ゴールドを払い、Rareレリックを得る、立ち去る |
+| `lost_caravan` | Act 1–2 | 450ゴールド、HP6を失ってカード報酬、750ゴールドでCommonレリック、立ち去る |
 
 選択肢の実行可否は既存の `minHp` / `minGold` 条件で判定する。イベント画像は
 `src/Client/public/backgrounds/events/<event-id>.png` に配置する。

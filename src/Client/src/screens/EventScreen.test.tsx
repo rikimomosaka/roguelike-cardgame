@@ -8,8 +8,8 @@ const ev: EventInstanceDto = {
   name: 'Shady Merchant',
   startMessage: 'A suspicious figure offers...',
   choices: [
-    { label: '購入する(50ゴールド支払う)', conditionSummary: 'requires 50 gold', conditionMet: true, resultMessage: 'You bought a relic.' },
-    { label: '一番いいのを頼む(200ゴールド支払う)', conditionSummary: 'requires 200 gold', conditionMet: true, resultMessage: 'You bought the finest relic.' },
+    { label: '購入する(500ゴールド支払う)', conditionSummary: 'requires 500 gold', conditionMet: true, resultMessage: 'You bought a relic.' },
+    { label: '一番いいのを頼む(2000ゴールド支払う)', conditionSummary: 'requires 2000 gold', conditionMet: true, resultMessage: 'You bought the finest relic.' },
     { label: '立ち去る', conditionSummary: null, conditionMet: true, resultMessage: 'You walked away.' },
   ],
   chosenIndex: null,
@@ -20,8 +20,8 @@ describe('EventScreen', () => {
     render(<EventScreen event={ev} onChoose={vi.fn()} onClose={vi.fn()} />)
     expect(screen.getByText('Shady Merchant')).toBeDefined()
     expect(screen.getByText(/suspicious figure/)).toBeDefined()
-    expect(screen.getByRole('button', { name: '購入する(50ゴールド支払う)' })).toBeDefined()
-    expect(screen.getByRole('button', { name: '一番いいのを頼む(200ゴールド支払う)' })).toBeDefined()
+    expect(screen.getByRole('button', { name: '購入する(500ゴールド支払う)' })).toBeDefined()
+    expect(screen.getByRole('button', { name: '一番いいのを頼む(2000ゴールド支払う)' })).toBeDefined()
     expect(screen.getByRole('button', { name: '立ち去る' })).toBeDefined()
     expect(screen.queryByText(/requires/)).toBeNull()
   })
@@ -32,7 +32,7 @@ describe('EventScreen', () => {
       choices: [{ ...ev.choices[0], conditionMet: false }, ev.choices[1]],
     }
     render(<EventScreen event={locked} onChoose={vi.fn()} onClose={vi.fn()} />)
-    const btn = screen.getByRole('button', { name: '購入する(50ゴールド支払う)' }) as HTMLButtonElement
+    const btn = screen.getByRole('button', { name: '購入する(500ゴールド支払う)' }) as HTMLButtonElement
     expect(btn.disabled).toBe(true)
   })
 
@@ -63,7 +63,7 @@ describe('EventScreen', () => {
     const onChoose = vi.fn(() => new Promise<void>(resolve => { finish = resolve }))
     render(<EventScreen event={ev} onChoose={onChoose} onClose={vi.fn()} />)
 
-    const first = screen.getByRole('button', { name: '購入する(50ゴールド支払う)' })
+    const first = screen.getByRole('button', { name: '購入する(500ゴールド支払う)' })
     fireEvent.click(first)
     fireEvent.click(screen.getByRole('button', { name: '立ち去る' }))
     expect(onChoose).toHaveBeenCalledTimes(1)

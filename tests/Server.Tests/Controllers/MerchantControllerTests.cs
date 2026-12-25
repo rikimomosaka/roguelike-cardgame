@@ -269,11 +269,11 @@ public class MerchantControllerTests : IClassFixture<TempDataFactory>
         const string AccountId = "e5-buy-ok";
         var client = await WalkToMerchantAsync(AccountId);
 
-        // Set gold to 500 so we can definitely afford anything.
+        // Set gold to 5000 so we can definitely afford anything.
         var repo = _factory.Services.GetRequiredService<ISaveRepository>();
         var s = await repo.TryLoadAsync(AccountId, CancellationToken.None);
         Assert.NotNull(s);
-        await repo.SaveAsync(AccountId, s! with { Gold = 500 }, CancellationToken.None);
+        await repo.SaveAsync(AccountId, s! with { Gold = 5000 }, CancellationToken.None);
 
         // Get the first card from inventory.
         var invRes = await client.GetAsync("/api/v1/merchant/inventory");
@@ -288,7 +288,7 @@ public class MerchantControllerTests : IClassFixture<TempDataFactory>
         var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
         var runEl = doc.RootElement.GetProperty("run");
         int gold = runEl.GetProperty("gold").GetInt32();
-        Assert.True(gold < 500, $"Expected gold < 500 after buy, got {gold}");
+        Assert.Equal(5000 - firstCardEl.GetProperty("price").GetInt32(), gold);
 
         // Card should appear in deck.
         var deck = runEl.GetProperty("deck").EnumerateArray().Select(e => e.GetProperty("id").GetString()).ToList();
@@ -306,7 +306,7 @@ public class MerchantControllerTests : IClassFixture<TempDataFactory>
         var s = await repo.TryLoadAsync(AccountId, CancellationToken.None);
         Assert.NotNull(s);
         int deckLenBefore = s!.Deck.Length;
-        await repo.SaveAsync(AccountId, s with { Gold = 500 }, CancellationToken.None);
+        await repo.SaveAsync(AccountId, s with { Gold = 5000 }, CancellationToken.None);
 
         var res = await client.PostAsJsonAsync("/api/v1/merchant/discard", new { deckIndex = 0 });
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
@@ -314,6 +314,7 @@ public class MerchantControllerTests : IClassFixture<TempDataFactory>
         var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
         int deckLenAfter = doc.RootElement.GetProperty("run").GetProperty("deck").GetArrayLength();
         Assert.Equal(deckLenBefore - 1, deckLenAfter);
+        Assert.Equal(5000 - s.ActiveMerchant!.DiscardPrice, doc.RootElement.GetProperty("run").GetProperty("gold").GetInt32());
     }
 
     [Fact]
@@ -324,8 +325,9 @@ public class MerchantControllerTests : IClassFixture<TempDataFactory>
 
         var repo = _factory.Services.GetRequiredService<ISaveRepository>();
         var s = (await repo.TryLoadAsync(AccountId, CancellationToken.None))!;
-        await repo.SaveAsync(AccountId, s with { Gold = 500 }, CancellationToken.None);
+        await repo.SaveAsync(AccountId, s with { Gold = 5000 }, CancellationToken.None);
 
+        var before = await client.GetStringAsync("/api/v1/merchant/inventory");
         var leaveRes = await client.PostAsync("/api/v1/merchant/leave", null);
         Assert.Equal(HttpStatusCode.OK, leaveRes.StatusCode);
 
@@ -335,6 +337,7 @@ public class MerchantControllerTests : IClassFixture<TempDataFactory>
 
         var after = (await repo.TryLoadAsync(AccountId, CancellationToken.None))!;
         Assert.NotNull(after.ActiveMerchant);
+        Assert.Equal(before, await invRes.Content.ReadAsStringAsync());
 
         // 立ち去った後も購入は可能。
         var firstCardId = after.ActiveMerchant!.Cards[0].Id;

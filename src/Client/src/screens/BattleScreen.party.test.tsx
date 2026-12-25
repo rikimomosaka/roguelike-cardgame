@@ -102,7 +102,7 @@ function snapshot(): RunSnapshotDto {
   return {
     run: {
       schemaVersion: 10, currentAct: 1, currentNodeId: 1, visitedNodeIds: [0, 1], unknownResolutions: {},
-      characterId: 'sera', currentHp: 80, maxHp: 80, gold: 99, deck: [], backpack: { width: 3, height: 3, items: [] },
+      characterId: 'sera', currentHp: 80, maxHp: 80, gold: 1000, deck: [], backpack: { width: 3, height: 3, items: [] },
       activeBattle: null, activeReward: null, activeMerchant: null, activeEvent: null,
       activeRestPending: false, activeRestCompleted: false, relics: [], playSeconds: 0,
       progress: 'InProgress', savedAtUtc: '2026-12-06T00:00:00Z', activeActStartRelicChoice: null,

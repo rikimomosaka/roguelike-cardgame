@@ -157,7 +157,7 @@ public sealed class RunMoveGuardTests : IClassFixture<TempDataFactory>
             ImmutableArray<MerchantOffer>.Empty,
             ImmutableArray<MerchantOffer>.Empty,
             DiscardSlotUsed: false,
-            DiscardPrice: 75);
+            DiscardPrice: 500);
         await repo.SaveAsync(
             accountId,
             state with { ActiveMerchant = inventory },

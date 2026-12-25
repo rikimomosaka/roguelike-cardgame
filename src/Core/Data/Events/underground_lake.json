@@ -18,7 +18,7 @@
       "resultMessage": "澄んだ水に手を浸すと、傷の痛みが静かに引いていった。"
     },
     {
-      "label": "湖の底を探る（HP -10、ゴールド +70）",
+      "label": "湖の底を探る（HP -10、ゴールド +700）",
       "condition": {
         "type": "minHp",
         "amount": 11
@@ -30,7 +30,7 @@
         },
         {
           "type": "gainGold",
-          "amount": 70
+          "amount": 700
         }
       ],
       "resultMessage": "凍えるような水に潜り、沈んでいた古い財布を拾い上げた。体の芯まで冷え切った。"
@@ -50,7 +50,7 @@
               "effects": [
                 {
                   "type": "gainGold",
-                  "amount": 90
+                  "amount": 900
                 }
               ],
               "resultMessage": "冷たい水の底で、沈んだ財布を見つけた。中には金貨がぎっしり詰まっている。"

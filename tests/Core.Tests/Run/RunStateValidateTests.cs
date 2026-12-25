@@ -218,7 +218,7 @@ public class RunStateValidateTests
         new(ImmutableArray<MerchantOffer>.Empty,
             ImmutableArray<MerchantOffer>.Empty,
             ImmutableArray<MerchantOffer>.Empty,
-            DiscardSlotUsed: false, DiscardPrice: 75);
+            DiscardSlotUsed: false, DiscardPrice: 500);
 
     private static BattlePlaceholderState FakeBattle() =>
         new BattlePlaceholderState("test", ImmutableArray<PlaceholderEnemyInstance>.Empty, BattleOutcome.Pending);

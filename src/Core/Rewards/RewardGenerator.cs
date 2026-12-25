@@ -51,8 +51,7 @@ public static class RewardGenerator
             .ToArray();
         string? relic = pool.Length == 0 ? null : pool[rng.NextInt(0, pool.Length)];
         var entry = table.NonBattle["treasure"];
-        int goldRange = entry.GoldMax - entry.GoldMin + 1;
-        int gold = goldRange <= 1 ? entry.GoldMin : entry.GoldMin + rng.NextInt(0, goldRange);
+        int gold = GoldAmounts.RollReward(entry.GoldMin, entry.GoldMax, rng);
         var reward = new RewardState(
             Gold: gold, GoldClaimed: false,
             PotionId: null, PotionClaimed: true,
@@ -69,7 +68,7 @@ public static class RewardGenerator
     {
         string key = "event";
         var entry = table.NonBattle[key];
-        int gold = entry.GoldMin + rng.NextInt(0, entry.GoldMax - entry.GoldMin + 1);
+        int gold = GoldAmounts.RollReward(entry.GoldMin, entry.GoldMax, rng);
         var reward = new RewardState(
             Gold: gold, GoldClaimed: false,
             PotionId: null, PotionClaimed: true,
@@ -94,7 +93,7 @@ public static class RewardGenerator
     {
         var entry = table.Pools[pool.Tier];
 
-        int gold = entry.GoldMin + rng.NextInt(0, entry.GoldMax - entry.GoldMin + 1);
+        int gold = GoldAmounts.RollReward(entry.GoldMin, entry.GoldMax, rng);
 
         string? potionId = null;
         var newRng = rngState;

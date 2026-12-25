@@ -43,7 +43,7 @@ function serve(routes: Record<string, Reply | (() => Reply)>) {
 
 const run = (over: Record<string, unknown> = {}) => ok({
   run: {
-    characterId: 'default', currentAct: 1, visitedNodeIds: [1, 2], currentNodeId: 2, currentHp: 61, maxHp: 80, gold: 99, deck: [], relics: [],
+    characterId: 'default', currentAct: 1, visitedNodeIds: [1, 2], currentNodeId: 2, currentHp: 61, maxHp: 80, gold: 1000, deck: [], relics: [],
     progress: 'InProgress', savedAtUtc: 'x', partyMembers: [], ...over,
   },
   map: { nodes: [] },

@@ -35,32 +35,55 @@ public class MerchantInventoryGeneratorTests
         Assert.Equal(3, inv.Potions.Length);
         Assert.All(inv.Cards.Concat(inv.Relics).Concat(inv.Potions), o => Assert.False(o.Sold));
         Assert.False(inv.DiscardSlotUsed);
-        Assert.Equal(75, inv.DiscardPrice);
+        Assert.InRange(inv.DiscardPrice, 400, 600);
+    }
+
+    private sealed class EdgeRng(bool high) : IRng
+    {
+        public int NextInt(int minInclusive, int maxExclusive) => high ? maxExclusive - 1 : minInclusive;
+        public double NextDouble() => throw new NotSupportedException();
+    }
+
+    [Theory]
+    [InlineData(0, 400, 600)]
+    [InlineData(1, 600, 900)]
+    [InlineData(3, 1000, 1500)]
+    public void Generate_DiscardPriceVariesAfterIncrement(int uses, int low, int high)
+    {
+        var state = Base() with { DiscardUsesSoFar = uses };
+        int Price(bool upper) => MerchantInventoryGenerator.Generate(
+            Catalog, Catalog.MerchantPrices!, state, new EdgeRng(upper)).DiscardPrice;
+        Assert.Equal(low, Price(false));
+        Assert.Equal(high, Price(true));
     }
 
     [Fact]
-    public void Generate_DiscardPriceScalesWithDiscardUsesSoFar()
+    public void Generate_AllPricesVaryWithinRarityBandAndRoundToTens()
     {
-        var s0 = Base() with { DiscardUsesSoFar = 0 };
-        var s1 = Base() with { DiscardUsesSoFar = 1 };
-        var s3 = Base() with { DiscardUsesSoFar = 3 };
-        Assert.Equal(75, MerchantInventoryGenerator.Generate(
-            Catalog, Catalog.MerchantPrices!, s0, new SequentialRng(1UL)).DiscardPrice);
-        Assert.Equal(100, MerchantInventoryGenerator.Generate(
-            Catalog, Catalog.MerchantPrices!, s1, new SequentialRng(1UL)).DiscardPrice);
-        Assert.Equal(150, MerchantInventoryGenerator.Generate(
-            Catalog, Catalog.MerchantPrices!, s3, new SequentialRng(1UL)).DiscardPrice);
-    }
-
-    [Fact]
-    public void Generate_CardPricesMatchRarity()
-    {
-        var inv = MerchantInventoryGenerator.Generate(
-            Catalog, Catalog.MerchantPrices!, Base(), new SequentialRng(2UL));
-        foreach (var offer in inv.Cards)
+        var prices = Catalog.MerchantPrices!;
+        var rarities = new[] { CardRarity.Common, CardRarity.Rare, CardRarity.Epic };
+        Assert.Equal(new[] { 500, 800, 1500 }, rarities.Select(r => prices.Cards[r]));
+        Assert.Equal(new[] { 1000, 1400, 1800 }, rarities.Select(r => prices.Relics[r]));
+        Assert.Equal(new[] { 500, 750, 1000 }, rarities.Select(r => prices.Potions[r]));
+        var variations = new HashSet<(string kind, int sign)>();
+        void Check(string kind, int price, int basis)
         {
-            var rarity = Catalog.Cards[offer.Id].Rarity;
-            Assert.Equal(Catalog.MerchantPrices!.Cards[rarity], offer.Price);
+            Assert.InRange(price, basis * 8 / 10, basis * 12 / 10);
+            Assert.Equal(0, price % 10);
+            variations.Add((kind, Math.Sign(price - basis)));
+        }
+        for (ulong seed = 1; seed <= 32; seed++)
+        {
+            var inv = MerchantInventoryGenerator.Generate(Catalog, prices, Base(), new SequentialRng(seed));
+            foreach (var o in inv.Cards) Check(o.Kind, o.Price, prices.Cards[Catalog.Cards[o.Id].Rarity]);
+            foreach (var o in inv.Relics) Check(o.Kind, o.Price, prices.Relics[Catalog.Relics[o.Id].Rarity]);
+            foreach (var o in inv.Potions) Check(o.Kind, o.Price, prices.Potions[Catalog.Potions[o.Id].Rarity]);
+            Check("discard", inv.DiscardPrice, 500);
+        }
+        foreach (var kind in new[] { "card", "relic", "potion", "discard" })
+        {
+            Assert.Contains((kind, -1), variations);
+            Assert.Contains((kind, 1), variations);
         }
     }
 
@@ -117,7 +140,15 @@ public class MerchantInventoryGeneratorTests
             Catalog, Catalog.MerchantPrices!, Base(), new SequentialRng(99UL));
         var b = MerchantInventoryGenerator.Generate(
             Catalog, Catalog.MerchantPrices!, Base(), new SequentialRng(99UL));
-        Assert.Equal(a.Cards.Select(o => o.Id), b.Cards.Select(o => o.Id));
+        var run = MerchantActions.Leave(Base() with { ActiveMerchant = a });
+        var saved = RunStateSerializer.Deserialize(RunStateSerializer.Serialize(run)).ActiveMerchant!;
+        foreach (var inv in new[] { b, saved })
+        {
+            Assert.Equal(a.Cards.ToArray(), inv.Cards.ToArray());
+            Assert.Equal(a.Relics.ToArray(), inv.Relics.ToArray());
+            Assert.Equal(a.Potions.ToArray(), inv.Potions.ToArray());
+            Assert.Equal(a.DiscardPrice, inv.DiscardPrice);
+        }
     }
 
     /// <summary>
@@ -265,37 +296,34 @@ public class MerchantInventoryGeneratorTests
     [Fact]
     public void Generate_WithShopPriceMultiplier_DiscountsAllOffersAndDiscardPrice()
     {
-        // -20% relic で全 offer + DiscardPrice が base * 80 / 100 になる
         var fake = RelicCatalogTestHelpers.BuildCatalogWithFakeRelic(Catalog,
             "loyalty",
             new[] { new CardEffect("shopPriceMultiplier", EffectScope.Self, null, -20, Trigger: "Passive") });
         var s = MakeRunStateWithRelics(fake, "loyalty");
-        var prices = MakeFlatMerchantPrices(perItem: 100, discardSlot: 50);
-        var rng = new SequentialRng(1UL);
+        var prices = MakeFlatMerchantPrices(perItem: 1000, discardSlot: 500);
+        var inv = MerchantInventoryGenerator.Generate(fake, prices, s, new EdgeRng(false));
 
-        var inv = MerchantInventoryGenerator.Generate(fake, prices, s, rng);
-
-        foreach (var offer in inv.Cards)   Assert.Equal(80, offer.Price);
-        foreach (var offer in inv.Relics)  Assert.Equal(80, offer.Price);
-        foreach (var offer in inv.Potions) Assert.Equal(80, offer.Price);
-        Assert.Equal(40, inv.DiscardPrice); // 50 * 80 / 100
+        foreach (var offer in inv.Cards)   Assert.Equal(640, offer.Price);
+        foreach (var offer in inv.Relics)  Assert.Equal(640, offer.Price);
+        foreach (var offer in inv.Potions) Assert.Equal(640, offer.Price);
+        Assert.Equal(320, inv.DiscardPrice); // 500 × 0.8 × 0.8
     }
 
     [Fact]
-    public void Generate_WithExtremeNegativeMultiplier_FloorPriceAtOne()
+    public void Generate_WithExtremeNegativeMultiplier_FloorPriceAtTen()
     {
         var fake = RelicCatalogTestHelpers.BuildCatalogWithFakeRelic(Catalog,
             "extreme",
             new[] { new CardEffect("shopPriceMultiplier", EffectScope.Self, null, -200, Trigger: "Passive") });
         var s = MakeRunStateWithRelics(fake, "extreme");
-        var prices = MakeFlatMerchantPrices(perItem: 100, discardSlot: 50);
+        var prices = MakeFlatMerchantPrices(perItem: 1000, discardSlot: 500);
 
-        var inv = MerchantInventoryGenerator.Generate(fake, prices, s, new SequentialRng(1UL));
+        var inv = MerchantInventoryGenerator.Generate(fake, prices, s, new EdgeRng(true));
 
-        foreach (var offer in inv.Cards)   Assert.Equal(1, offer.Price);
-        foreach (var offer in inv.Relics)  Assert.Equal(1, offer.Price);
-        foreach (var offer in inv.Potions) Assert.Equal(1, offer.Price);
-        Assert.Equal(1, inv.DiscardPrice);
+        foreach (var offer in inv.Cards)   Assert.Equal(10, offer.Price);
+        foreach (var offer in inv.Relics)  Assert.Equal(10, offer.Price);
+        foreach (var offer in inv.Potions) Assert.Equal(10, offer.Price);
+        Assert.Equal(10, inv.DiscardPrice);
     }
 
     [Fact]
@@ -305,13 +333,13 @@ public class MerchantInventoryGeneratorTests
             "cursed_premium",
             new[] { new CardEffect("shopPriceMultiplier", EffectScope.Self, null, 30, Trigger: "Passive") });
         var s = MakeRunStateWithRelics(fake, "cursed_premium");
-        var prices = MakeFlatMerchantPrices(perItem: 100, discardSlot: 50);
+        var prices = MakeFlatMerchantPrices(perItem: 1000, discardSlot: 500);
 
-        var inv = MerchantInventoryGenerator.Generate(fake, prices, s, new SequentialRng(1UL));
+        var inv = MerchantInventoryGenerator.Generate(fake, prices, s, new EdgeRng(true));
 
-        foreach (var offer in inv.Cards)   Assert.Equal(130, offer.Price);
-        foreach (var offer in inv.Relics)  Assert.Equal(130, offer.Price);
-        foreach (var offer in inv.Potions) Assert.Equal(130, offer.Price);
-        Assert.Equal(65, inv.DiscardPrice); // 50 * 130 / 100
+        foreach (var offer in inv.Cards)   Assert.Equal(1560, offer.Price);
+        foreach (var offer in inv.Relics)  Assert.Equal(1560, offer.Price);
+        foreach (var offer in inv.Potions) Assert.Equal(1560, offer.Price);
+        Assert.Equal(780, inv.DiscardPrice); // 500 × 1.3 × 1.2
     }
 }

@@ -41,7 +41,7 @@ function fastForwardReveal() {
 
 function baseReward(overrides: Partial<RewardStateDto> = {}): RewardStateDto {
   return {
-    gold: 15,
+    gold: 150,
     goldClaimed: false,
     potionId: null,
     potionClaimed: false,
@@ -234,7 +234,7 @@ describe('RewardPopup', () => {
     render(
       <RewardPopup reward={baseReward()} {...handlers} />,
     )
-    const gold = screen.getByRole('button', { name: /15 ゴールド/ })
+    const gold = screen.getByRole('button', { name: /150 ゴールド/ })
     fireEvent.click(gold)
     fireEvent.click(gold)
     expect(handlers.onClaimGold).toHaveBeenCalledTimes(1)
@@ -251,7 +251,7 @@ describe('RewardPopup', () => {
         id: 'coin_purse',
         name: 'コインの巾着',
         description: '効果とフレーバーを結合した互換テキスト',
-        effectText: '入手時、20ゴールドを得る。',
+        effectText: '入手時、200ゴールドを得る。',
         flavor: '旅人が落とした古い巾着。',
         rarity: 'Epic',
       },
@@ -274,7 +274,7 @@ describe('RewardPopup', () => {
     const tooltip = screen.getByRole('tooltip')
     expect(within(tooltip).getByText('コインの巾着')).toBeInTheDocument()
     expect(within(tooltip).getByText('EPIC')).toBeInTheDocument()
-    expect(within(tooltip).getByText('入手時、20ゴールドを得る。')).toBeInTheDocument()
+    expect(within(tooltip).getByText('入手時、200ゴールドを得る。')).toBeInTheDocument()
     expect(within(tooltip).getByText('旅人が落とした古い巾着。')).toBeInTheDocument()
     expect(within(tooltip).queryByText('効果とフレーバーを結合した互換テキスト')).toBeNull()
 
@@ -287,8 +287,8 @@ describe('RewardPopup', () => {
       coin_purse: {
         id: 'coin_purse',
         name: 'コインの巾着',
-        description: '入手時、20ゴールドを得る。',
-        effectText: '入手時、20ゴールドを得る。',
+        description: '入手時、200ゴールドを得る。',
+        effectText: '入手時、200ゴールドを得る。',
         flavor: '',
         rarity: 'Common',
       },
@@ -309,7 +309,7 @@ describe('RewardPopup', () => {
     const tooltip = screen.getByRole('tooltip')
     expect(tooltip.id).not.toBe('')
     expect(relicButton).toHaveAttribute('aria-describedby', tooltip.id)
-    expect(within(tooltip).getByText('入手時、20ゴールドを得る。')).toBeInTheDocument()
+    expect(within(tooltip).getByText('入手時、200ゴールドを得る。')).toBeInTheDocument()
 
     fireEvent.blur(relicButton)
     expect(screen.queryByRole('tooltip')).toBeNull()

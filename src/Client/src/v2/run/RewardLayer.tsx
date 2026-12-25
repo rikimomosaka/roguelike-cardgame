@@ -36,7 +36,7 @@ const CLAIM_ERROR = '報酬を受け取れませんでした。もう一度お�
 /** 最後の 1 つを受け取ってから、地図へ戻るまで。 */
 const LEAVE_MS = 760
 /** 金貨は、多いほどたくさん飛ぶ。 */
-const coinCount = (gold: number) => Math.max(5, Math.min(18, Math.round(gold / 5)))
+const coinCount = (gold: number) => Math.max(5, Math.min(18, Math.round(gold / 50)))
 
 function Loot({ id, luck, icon, name, whose, desc, claimed, busy, action, onClaim }: {
   id: 'gold' | 'relic' | 'potion' | 'summon'

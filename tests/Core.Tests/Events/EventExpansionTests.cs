@@ -37,13 +37,57 @@ public class EventExpansionTests
     private static RunState Choose(RunState s, params EventEffect[] effects) =>
         EventResolver.ApplyChoice(WithChoice(s, effects), 0, Catalog, new SequentialRng(7UL));
 
+    [Theory]
+    [InlineData("alchemist_workshop", 0, 350)]
+    [InlineData("alchemist_workshop", 1, 700)]
+    [InlineData("alchemist_workshop", 2, 400)]
+    [InlineData("fortune_teller", 0, 500)]
+    [InlineData("fortune_teller", 2, 900)]
+    [InlineData("shady_merchant", 0, 500)]
+    [InlineData("shady_merchant", 1, 2000)]
+    [InlineData("lost_caravan", 2, 750)]
+    [InlineData("sealed_vault", 1, 1200)]
+    public void Purchase_PreservesQuotedPriceAndCondition(string id, int index, int basis)
+    {
+        var def = Catalog.Events[id];
+        var instance = EventInstance.Create(def, new SequentialRng(42));
+        var state = Base() with { ActiveEvent = instance };
+        var saved = RunStateSerializer.Deserialize(RunStateSerializer.Serialize(state));
+        var choice = saved.ActiveEvent!.Choices[index];
+        int price = choice.Effects.OfType<EventEffect.PayGold>().Single().Amount;
+        Assert.InRange(price, basis * 8 / 10, basis * 12 / 10);
+        Assert.Equal(0, price % 10);
+        Assert.Contains($"{price}ゴールド", choice.Label.Replace(" ", ""));
+        Assert.Equal(instance.Choices[index].Label, choice.Label);
+        var minimum = choice.Condition is EventCondition.All all
+            ? all.Conditions.OfType<EventCondition.MinGold>().Single()
+            : Assert.IsType<EventCondition.MinGold>(choice.Condition);
+        Assert.Equal(price, minimum.Amount);
+        Assert.Equal(basis, def.Choices[index].Effects.OfType<EventEffect.PayGold>().Single().Amount);
+        Assert.Contains(Enumerable.Range(1, 10), seed =>
+            EventInstance.Create(def, new SequentialRng((ulong)seed)).Choices[index].Label != choice.Label);
+    }
+
+    [Fact]
+    public void Workshop_ChargesExactlyTheDisplayedPriceOnce()
+    {
+        var shop = EventInstance.Create(Catalog.Events["alchemist_workshop"], new SequentialRng(12));
+        var choice = shop.Choices[1];
+        int price = choice.Effects.OfType<EventEffect.PayGold>().Single().Amount;
+        var run = Base(gold: price) with { ActiveEvent = shop };
+        Assert.False(choice.Condition!.IsSatisfied(run with { Gold = price - 10 }, Catalog));
+        var result = EventResolver.ApplyChoice(run, 1, Catalog, new SequentialRng(13));
+        Assert.Equal(0, result.Gold);
+        Assert.Equal(run.Backpack.Height + 1, result.Backpack.Height);
+    }
+
     [Fact]
     public void PercentEffects_RoundUp()
     {
-        var s = Choose(Base(hp: 50, maxHp: 81, gold: 101),
+        var s = Choose(Base(hp: 50, maxHp: 81, gold: 1010),
             new EventEffect.PayGoldPercent(50),
             new EventEffect.TakeDamagePercent(10));
-        Assert.Equal(50, s.Gold);          // ceil(101 * 0.5) = 51 を失う
+        Assert.Equal(500, s.Gold);         // 半額の505を10単位で切り上げ、510を失う
         Assert.Equal(41, s.CurrentHp);     // ceil(81 * 0.1) = 9
         var healed = Choose(Base(hp: 10, maxHp: 80), new EventEffect.HealPercent(25));
         Assert.Equal(30, healed.CurrentHp);

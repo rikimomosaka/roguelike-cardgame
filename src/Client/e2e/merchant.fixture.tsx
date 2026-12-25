@@ -19,12 +19,12 @@ export async function mountMerchantFixture() {
     cards: Array.from({ length: 30 }, (_, index) => ({
       kind: 'card' as const,
       id: `offer_card_${String(index + 1).padStart(2, '0')}`,
-      price: 40 + index,
+      price: 400 + index * 10,
       sold: false,
     })),
     relics: [],
     potions: [],
-    discardPrice: 75,
+    discardPrice: 500,
     discardSlotUsed: false,
   }
 
@@ -32,7 +32,7 @@ export async function mountMerchantFixture() {
   createRoot(host).render(
     <TooltipHost>
       <MerchantScreen
-        gold={999}
+        gold={5000}
         deck={[]}
         inventory={inventory}
         onBuy={async (kind, id) => {

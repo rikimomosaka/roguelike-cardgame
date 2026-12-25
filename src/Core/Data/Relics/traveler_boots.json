@@ -16,7 +16,7 @@
             "action": "gainGold",
             "scope": "self",
             "target": null,
-            "amount": 5,
+            "amount": 50,
             "trigger": "OnMapTileResolved"
           }
         ],

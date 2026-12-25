@@ -19,7 +19,7 @@
       "resultMessage": "暖炉の前で温かいスープをもらい、ぐっすりと眠った。"
     },
     {
-      "label": "薪割りを手伝う（HP -5、ゴールド +45）",
+      "label": "薪割りを手伝う（HP -5、ゴールド +450）",
       "condition": {
         "type": "minHp",
         "amount": 6
@@ -31,7 +31,7 @@
         },
         {
           "type": "gainGold",
-          "amount": 45
+          "amount": 450
         }
       ],
       "resultMessage": "汗だくで薪を割り終えると、木こりは礼だと言って小袋を渡してくれた。"

@@ -51,8 +51,8 @@ public sealed class PartyMemberApiTests : IClassFixture<TempDataFactory>
         {
             PartyMembers = ImmutableArray.Create(
                 host,
-                host with { MemberId = "player:1", SlotIndex = 1, CharacterId = "striker_shion", Gold = 500 },
-                host with { MemberId = "player:2", SlotIndex = 2, CharacterId = "striker_cain", Gold = 500 }),
+                host with { MemberId = "player:1", SlotIndex = 1, CharacterId = "striker_shion", Gold = 5000 },
+                host with { MemberId = "player:2", SlotIndex = 2, CharacterId = "striker_cain", Gold = 5000 }),
         };
         if (change is not null) trio = change(trio);
         await Saves.SaveAsync(accountId, trio, CancellationToken.None);
@@ -128,11 +128,11 @@ public sealed class PartyMemberApiTests : IClassFixture<TempDataFactory>
     {
         string card = Catalog.Cards.Keys.OrderBy(k => k, StringComparer.Ordinal).First();
         var shop = new MerchantInventory(
-            ImmutableArray.Create(new MerchantOffer("card", card, 30, false)),
+            ImmutableArray.Create(new MerchantOffer("card", card, 500, false)),
             ImmutableArray<MerchantOffer>.Empty,
             ImmutableArray<MerchantOffer>.Empty,
             DiscardSlotUsed: false,
-            DiscardPrice: 75);
+            DiscardPrice: 500);
         var client = await StartTrioAsync("party-shop", run => ForAll(run, m => m with { ActiveMerchant = shop }));
         var before = await LoadAsync("party-shop");
 
@@ -141,7 +141,7 @@ public sealed class PartyMemberApiTests : IClassFixture<TempDataFactory>
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         var after = await LoadAsync("party-shop");
-        Assert.Equal(Member(before, "player:2").Gold - 30, Member(after, "player:2").Gold);
+        Assert.Equal(Member(before, "player:2").Gold - 500, Member(after, "player:2").Gold);
         Assert.True(Member(after, "player:2").ActiveMerchant!.Cards[0].Sold);
         Assert.False(Member(after, "player:0").ActiveMerchant!.Cards[0].Sold);
         Assert.False(Member(after, "player:1").ActiveMerchant!.Cards[0].Sold);
@@ -224,14 +224,14 @@ public sealed class PartyMemberApiTests : IClassFixture<TempDataFactory>
         const string accountId = "party-vote";
         // bandit_ambush: 0 = 戦う（戦闘開始）、1 = ゴールドを半分渡す、2 = 逃げる（HP -7）。
         var client = await StartTrioAsync(accountId, run =>
-            ForAll(run, m => m with { ActiveEvent = Event("bandit_ambush"), Gold = 100 }));
+            ForAll(run, m => m with { ActiveEvent = Event("bandit_ambush"), Gold = 1000 }));
 
         var first = await client.PostAsJsonAsync("/api/v1/event/choose?memberId=player:1", new { choiceIndex = 1 });
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
         var afterFirst = await LoadAsync(accountId);
         Assert.Equal(1, Member(afterFirst, "player:1").ActiveEvent!.VoteIndex);
         Assert.Null(Member(afterFirst, "player:1").ActiveEvent!.ChosenIndex);
-        Assert.Equal(100, Member(afterFirst, "player:1").Gold);
+        Assert.Equal(1000, Member(afterFirst, "player:1").Gold);
 
         // 票は画面を開き直しても残る（イベントの取得に出る）。
         var current = JsonDocument.Parse(await (await client.GetAsync(
@@ -248,7 +248,7 @@ public sealed class PartyMemberApiTests : IClassFixture<TempDataFactory>
         Assert.All(after.PartyMembers, m =>
         {
             Assert.Equal(1, m.ActiveEvent!.ChosenIndex);
-            Assert.Equal(50, m.Gold);
+            Assert.Equal(500, m.Gold);
         });
         Assert.Null(after.ActiveBattle);
     }

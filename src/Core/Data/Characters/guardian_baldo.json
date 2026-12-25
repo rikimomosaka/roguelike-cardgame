@@ -6,7 +6,7 @@
   "releaseWave": 3,
   "description": "傷を負うほどに闘志を燃やす拳闘士。守りを捨てて一撃を受け、失った体力を拳に込めて反撃する。",
   "maxHp": 80,
-  "startingGold": 99,
+  "startingGold": 1000,
   "potionSlotCount": 3,
   "heightTier": 5,
   "energyPerTurn": 3,

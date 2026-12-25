@@ -128,7 +128,7 @@ export function Chest({ luck, gold, relicId, opened, fxRef, onOpened }: Props) {
     })
     if (!fx) return
     fx.pillar({ x: at.x, y: at.y + 14 }, { tone: LUCK_TONE[luck], width: 170 + luck * 30, height: 460, life: 900 + luck * 160 })
-    fx.coins(at, { count: Math.min(60, 14 + Math.round(gold * 0.5)), floor: at.floor, speed: 720 + luck * 60 })
+    fx.coins(at, { count: Math.min(60, 14 + Math.round(gold / 20)), floor: at.floor, speed: 720 + luck * 60 })
     cheer(fx, { x: at.x, y: at.y - 40 }, luck, { motion, size: 130 })
     world.shake(2.5 + luck * 1.5, 320 + luck * 60)
   }

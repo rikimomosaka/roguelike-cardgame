@@ -28,15 +28,15 @@
       "resultMessage": "鎖は鋭く腕を裂いたが、扉の奥から見事なレリックを持ち帰った。"
     },
     {
-      "label": "古い解除装置を買う（120ゴールド支払う）",
+      "label": "古い解除装置を買う（1200ゴールド支払う）",
       "condition": {
         "type": "minGold",
-        "amount": 120
+        "amount": 1200
       },
       "effects": [
         {
           "type": "payGold",
-          "amount": 120
+          "amount": 1200
         },
         {
           "type": "gainRelic",

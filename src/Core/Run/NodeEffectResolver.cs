@@ -81,8 +81,9 @@ public static class NodeEffectResolver
     {
         var pool = ImmutableArray.CreateRange(data.Events.Values);
         var def = EventPool.Pick(pool, state.CurrentAct, state, rng, data);
+        var instance = EventInstance.Create(def, rng);
         return PartyNodeFlow.ForEachMember(
-            state, member => member with { ActiveEvent = new EventInstance(def.Id, def.Choices) });
+            state, member => member with { ActiveEvent = instance });
     }
 
     private static RunState ResolveConcreteKind(
@@ -174,7 +175,7 @@ public static class NodeEffectResolver
     {
         var pool = ImmutableArray.CreateRange(data.Events.Values);
         var def = EventPool.Pick(pool, s.CurrentAct, s, rng, data);
-        var inst = new EventInstance(def.Id, def.Choices);
+        var inst = EventInstance.Create(def, rng);
         return s with { ActiveEvent = inst };
     }
 

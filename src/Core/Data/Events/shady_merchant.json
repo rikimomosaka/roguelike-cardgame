@@ -9,15 +9,15 @@
   "startMessage": "フードを目深にかぶった商人が、レリックを売ると持ちかけてきた。",
   "choices": [
     {
-      "label": "購入する(50ゴールド支払う)",
+      "label": "購入する(500ゴールド支払う)",
       "condition": {
         "type": "minGold",
-        "amount": 50
+        "amount": 500
       },
       "effects": [
         {
           "type": "payGold",
-          "amount": 50
+          "amount": 500
         },
         {
           "type": "gainRelic",
@@ -28,15 +28,15 @@
       "resultMessage": "差し出された品物は、粗末な布で包まれていた。開いてみると、そこそこ価値のあるレリックだった。"
     },
     {
-      "label": "一番いいのを頼む(200ゴールド支払う)",
+      "label": "一番いいのを頼む(2000ゴールド支払う)",
       "condition": {
         "type": "minGold",
-        "amount": 200
+        "amount": 2000
       },
       "effects": [
         {
           "type": "payGold",
-          "amount": 200
+          "amount": 2000
         },
         {
           "type": "gainRelic",
@@ -47,7 +47,7 @@
       "resultMessage": "商人はにやりと笑い、奥から豪奢な箱を取り出した。中には一級品のレリックが収まっている。"
     },
     {
-      "label": "持ち物を下取りに出す（レリックを1つ手放し、ゴールド +110）",
+      "label": "持ち物を下取りに出す（レリックを1つ手放し、ゴールド +1100）",
       "condition": {
         "type": "minRelicCount",
         "amount": 1
@@ -60,7 +60,7 @@
         },
         {
           "type": "gainGold",
-          "amount": 110
+          "amount": 1100
         }
       ],
       "resultMessage": "商人は品物を矯めつ眇めつ眺め、にやりと笑って金貨を数えた。"

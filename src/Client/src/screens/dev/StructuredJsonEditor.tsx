@@ -771,6 +771,7 @@ function defaultEffectField(
       return 'self'
     case 'side': return action === 'attack' || action === 'debuff' ? 'enemy' : 'ally'
     case 'amount':
+      if (action === 'gainGold' && current.action !== action) return 10
       if (action === 'modifyCardCost') return -1
       if (AMOUNTLESS_ACTIONS.has(action)) return 0
       return typeof current.amount === 'number' ? current.amount : 1
@@ -914,7 +915,7 @@ function newArrayItem(
     case 'moves': return { id: 'new_move', kind: 'Attack', nextMoveId: 'new_move', effects: [] }
     case 'choices': return { label: '新しい選択肢', effects: [], resultMessage: '' }
     case 'outcomes': return { weight: 1, effects: [], resultMessage: '' }
-    case 'conditions': return { type: 'minGold', amount: 50 }
+    case 'conditions': return { type: 'minGold', amount: 500 }
     case 'characterIds': return references.characters?.[0]?.id ?? 'default'
     case 'relicIds': return references.relics?.[0]?.id ?? ''
     case 'skills': return { id: 'new_skill', name: '新しい技', comboGaugeCost: 1, usesPerTurn: 1, effects: [] }
@@ -1133,12 +1134,12 @@ function knownPropertiesFor(
     add('implemented', true)
   }
   if (contentKind === 'events' && /\.choices\[\d+\]$/.test(path)) {
-    add('condition', { type: 'minGold', amount: 1 })
+    add('condition', { type: 'minGold', amount: 10 })
     add('hideWhenUnmet', true)
     add('resultMessage', '')
   }
   if (contentKind === 'events' && path === '$') {
-    add('condition', { type: 'minGold', amount: 1 })
+    add('condition', { type: 'minGold', amount: 10 })
     add('backgroundId', references.events?.[0]?.id ?? '')
   }
   if (contentKind === 'events' && isEventConditionPath(path))

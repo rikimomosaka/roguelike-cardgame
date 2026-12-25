@@ -6,7 +6,7 @@
   "releaseWave": 2,
   "description": "三日月の小盾を操る軽業傭兵。敵の一撃を受け流すたびに守りを立て直し、連撃をしのぐ。",
   "maxHp": 80,
-  "startingGold": 99,
+  "startingGold": 1000,
   "potionSlotCount": 3,
   "heightTier": 5,
   "energyPerTurn": 3,

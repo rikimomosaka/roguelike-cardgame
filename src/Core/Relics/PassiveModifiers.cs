@@ -72,7 +72,7 @@ public static class PassiveModifiers
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(catalog);
         int delta = SumPassiveMultiplierDelta("goldRewardMultiplier", s, catalog);
-        return Math.Max(0, (int)((long)@base * (100 + delta) / 100));
+        return GoldAmounts.Round(Math.Max(0, (long)@base * (100 + delta) / 100));
     }
 
     public static int ApplyShopPriceMultiplier(int @base, RunState s, DataCatalog catalog)

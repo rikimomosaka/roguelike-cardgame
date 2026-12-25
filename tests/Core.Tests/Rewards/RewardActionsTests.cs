@@ -33,6 +33,17 @@ public class RewardActionsTests
             CardChoices: ImmutableArray<string>.Empty,
             CardStatus: CardRewardStatus.Claimed);
 
+    [Theory]
+    [InlineData(100, 130)]
+    [InlineData(110, 140)]
+    [InlineData(130, 160)]
+    public void AssignReward_RoundsToTensAfterMultiplier(int gold, int expected)
+    {
+        var run = Sample(0, "act1_start_02"); // +25%
+        var result = RewardActions.AssignReward(run, SampleReward(gold), run.RewardRngState, BaseCatalog);
+        Assert.Equal(expected, result.ActiveReward!.Gold);
+    }
+
     [Fact]
     public void AssignReward_NoRelics_ActiveRewardSetWithBaseGold()
     {

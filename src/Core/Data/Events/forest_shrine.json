@@ -18,15 +18,15 @@
       "resultMessage": "目を閉じて手を合わせると、柔らかな光が体を包み、疲れがすっと引いていった。"
     },
     {
-      "label": "ゴールドを供える（25 ゴールド支払い、最大HP +4）",
+      "label": "ゴールドを供える（250 ゴールド支払い、最大HP +4）",
       "condition": {
         "type": "minGold",
-        "amount": 25
+        "amount": 250
       },
       "effects": [
         {
           "type": "payGold",
-          "amount": 25
+          "amount": 250
         },
         {
           "type": "gainMaxHp",

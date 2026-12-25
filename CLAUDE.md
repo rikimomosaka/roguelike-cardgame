@@ -159,7 +159,7 @@ roguelike-cardgame/
   レジェンダリーは型破りでよい: 強さの歯止めの決まり（ドローは 1 ターン 1 回、バリア・復活は喪失つき）を掛けない（`CardContentPolicyValidator`。エンジンが動かせない書き方を弾く検査は掛かる）。
 - **マルチプレイ**（2026-12-06 設計を承認、2026-12-07 にルームで集まる協力プレイまで実装）: 設計と経緯は [docs/proposed-multiplayer.md](docs/proposed-multiplayer.md)。
   実装済みの決まりは [docs/current-party-run-foundation-spec.md](docs/current-party-run-foundation-spec.md)（1〜4 人のパーティ: 戦闘の開始・終了、敗北、人数による敵の補正 `Data/Party/scaling.json`、
-  戦闘の外をメンバーごとに進める `PartyNodeFlow`、マップに効く物の共有、CPU が動かす主人公、手動／CPU の切り替え、メンバー指定の API（`?memberId=`）、メンバーを切り替える画面。ランの保存は v10）。
+  戦闘の外をメンバーごとに進める `PartyNodeFlow`、マップに効く物の共有、CPU が動かす主人公、手動／CPU の切り替え、メンバー指定の API（`?memberId=`）、メンバーを切り替える画面。ランの保存は v12。金額変更時は[ゴールドの仕様](docs/current-gold-spec.md)を参照し、商人・イベント・報酬・旧セーブを確認する）。
   何人まで選べるかは設定 `Party:MaxMembers`（既定 1。開発サーバーと E2E は 4。共有用のサーバーは 1 のまま）。
   画面は「今見ているメンバー／操作中のキャラの中身を直下へ写した状態」で動く（戦闘の外は `party/partyView.ts`、戦闘は `battleScreen/partyControl.ts`）。
   確認は `npx playwright test party-run`、通しは `RCG_WALK=party npx playwright test run-walk`（ストライカー 3 人。30 分ほど）。

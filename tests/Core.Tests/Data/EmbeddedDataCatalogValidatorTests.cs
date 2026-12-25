@@ -269,20 +269,21 @@ public sealed class EmbeddedDataCatalogValidatorTests
     }
 
     [Theory]
-    [InlineData("coin_purse", "gainGold", "OnPickup", 50)]
+    [InlineData("golden_sprout", "gainGold", "OnCardAddedToDeck", 50)]
+    [InlineData("coin_purse", "gainGold", "OnPickup", 500)]
     [InlineData("extra_max_hp", "gainMaxHp", "OnPickup", 7)]
-    [InlineData("traveler_boots", "gainGold", "OnMapTileResolved", 5)]
+    [InlineData("traveler_boots", "gainGold", "OnMapTileResolved", 50)]
     [InlineData("warm_blanket", "restHealBonus", "Passive", 10)]
     [InlineData("act2_start_01", "gainMaxHp", "OnPickup", 12)]
-    [InlineData("act2_start_02", "gainGold", "OnPickup", 100)]
+    [InlineData("act2_start_02", "gainGold", "OnPickup", 1000)]
     [InlineData("act2_start_03", "restHealBonus", "Passive", 8)]
     [InlineData("act2_start_04", "gainMaxHp", "OnPickup", 10)]
-    [InlineData("act2_start_05", "gainGold", "OnPickup", 80)]
+    [InlineData("act2_start_05", "gainGold", "OnPickup", 800)]
     [InlineData("act3_start_01", "gainMaxHp", "OnPickup", 20)]
-    [InlineData("act3_start_02", "gainGold", "OnPickup", 150)]
+    [InlineData("act3_start_02", "gainGold", "OnPickup", 1500)]
     [InlineData("act3_start_03", "restHealBonus", "Passive", 12)]
     [InlineData("act3_start_04", "gainMaxHp", "OnPickup", 15)]
-    [InlineData("act3_start_05", "gainGold", "OnPickup", 120)]
+    [InlineData("act3_start_05", "gainGold", "OnPickup", 1200)]
     public void RestoredRelic_HasCanonicalEffect(
         string id, string action, string trigger, int amount)
     {

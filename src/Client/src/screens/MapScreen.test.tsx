@@ -36,7 +36,7 @@ function sampleSnapshot(
       visitedNodeIds: [0],
       unknownResolutions: {},
       characterId: 'ironclad',
-      currentHp: 80, maxHp: 80, gold: 99,
+      currentHp: 80, maxHp: 80, gold: 1000,
       deck: [] as CardInstanceDto[], relics: [], backpack: { width: 3, height: 3, items: [] },
       activeBattle: null,
       activeReward: null,
@@ -80,7 +80,7 @@ function sampleBattle(): BattlePlaceholderStateDto {
 
 function sampleReward(): RewardStateDto {
   return {
-    gold: 15, goldClaimed: false,
+    gold: 150, goldClaimed: false,
     potionId: null, potionClaimed: false,
     cardChoices: ['card_strike', 'card_bash', 'card_defend'],
     cardStatus: 'Pending',
@@ -258,7 +258,7 @@ describe('MapScreen', () => {
     )
     expect(screen.getByText('HP 80/80')).toBeDefined()
     expect(
-      screen.getAllByText((_, el) => /99\s*GOLD/.test(el?.textContent ?? '')).length,
+      screen.getAllByText((_, el) => /1000\s*GOLD/.test(el?.textContent ?? '')).length,
     ).toBeGreaterThan(0)
   })
 
@@ -337,7 +337,7 @@ describe('MapScreen', () => {
     )
     expect(screen.getByText('報酬')).toBeDefined()
     expect(
-      screen.getAllByText((_, el) => /15\s*ゴールド/.test(el?.textContent ?? '')).length,
+      screen.getAllByText((_, el) => /150\s*ゴールド/.test(el?.textContent ?? '')).length,
     ).toBeGreaterThan(0)
   })
 
@@ -362,7 +362,7 @@ describe('MapScreen', () => {
       relics: [],
       potions: [],
       discardSlotUsed: false,
-      discardPrice: 75,
+      discardPrice: 500,
     }
     render(
       <AccountProvider>
@@ -568,14 +568,14 @@ describe('MapScreen', () => {
     // Popup should be gone.
     await waitFor(() => {
       expect(
-        screen.queryAllByText((_, el) => /15\s*ゴールド/.test(el?.textContent ?? '')).length,
+        screen.queryAllByText((_, el) => /150\s*ゴールド/.test(el?.textContent ?? '')).length,
       ).toBe(0)
     })
     // Re-click current tile (node 0 / start). Popup should re-appear.
     fireEvent.click(screen.getByTestId('map-node-0'))
     await waitFor(() => {
       expect(
-      screen.getAllByText((_, el) => /15\s*ゴールド/.test(el?.textContent ?? '')).length,
+      screen.getAllByText((_, el) => /150\s*ゴールド/.test(el?.textContent ?? '')).length,
     ).toBeGreaterThan(0)
     })
   })
@@ -618,7 +618,7 @@ describe('MapScreen', () => {
       relics: [],
       potions: [],
       discardSlotUsed: false,
-      discardPrice: 75,
+      discardPrice: 500,
     }
     render(
       <AccountProvider>

@@ -16,7 +16,7 @@
                                                           "action":  "gainGold",
                                                           "scope":   "self",
                                                           "target":  null,
-                                                          "amount":  120,
+                                                          "amount":  1200,
                                                           "trigger": "OnPickup"
                                                       }
                                                   ],

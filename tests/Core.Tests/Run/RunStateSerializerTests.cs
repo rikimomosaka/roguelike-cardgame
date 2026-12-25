@@ -39,7 +39,7 @@ public class RunStateSerializerTests
         Assert.Equal(TileKind.Enemy, loaded.UnknownResolutions[5]);
         Assert.Equal("default", loaded.CharacterId);
         Assert.Equal(70, loaded.MaxHp); // セラの最大HP（2026-12-02〜）
-        Assert.Equal(99, loaded.Gold);
+        Assert.Equal(1000, loaded.Gold);
         Assert.Equal(original.Deck.AsEnumerable(), loaded.Deck.AsEnumerable());
         Assert.Equal(original.Backpack.Items.AsEnumerable(), loaded.Backpack.Items.AsEnumerable());
         Assert.Equal(3, loaded.Backpack.Width);

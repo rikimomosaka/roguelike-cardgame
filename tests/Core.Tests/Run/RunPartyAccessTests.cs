@@ -3,7 +3,10 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using RoguelikeCardGame.Core.Data;
+using RoguelikeCardGame.Core.Events;
 using RoguelikeCardGame.Core.Map;
+using RoguelikeCardGame.Core.Merchant;
+using RoguelikeCardGame.Core.Rewards;
 using RoguelikeCardGame.Core.Run;
 using Xunit;
 
@@ -41,8 +44,8 @@ public class RunPartyAccessTests
         Assert.Equal(RunMemberControlMode.Human, state.PartyMembers[0].ControlMode);
         Assert.All(state.PartyMembers.Skip(1), member =>
             Assert.Equal(RunMemberControlMode.Cpu, member.ControlMode));
-        Assert.Equal(99, state.PartyMembers[0].Gold);
-        Assert.Equal(100, state.PartyMembers[1].Gold);
+        Assert.Equal(1000, state.PartyMembers[0].Gold);
+        Assert.Equal(1010, state.PartyMembers[1].Gold);
         Assert.Equal(103, state.PartyMembers[1].MaxHp);
     }
 
@@ -66,13 +69,13 @@ public class RunPartyAccessTests
         var projected = RunPartyAccess.ProjectMemberToRoot(state, "player:1");
         Assert.Equal("guardian", projected.CharacterId);
         var committed = RunPartyAccess.CommitRootToMember(
-            projected with { Gold = projected.Gold + 25 },
+            projected with { Gold = projected.Gold + 250 },
             "player:1");
 
         Assert.Equal("default", committed.CharacterId);
-        Assert.Equal(99, committed.Gold);
-        Assert.Equal(125, committed.PartyMembers[1].Gold);
-        Assert.Equal(99, committed.PartyMembers[0].Gold);
+        Assert.Equal(1000, committed.Gold);
+        Assert.Equal(1260, committed.PartyMembers[1].Gold);
+        Assert.Equal(1000, committed.PartyMembers[0].Gold);
     }
 
     [Fact]
@@ -158,9 +161,58 @@ public class RunPartyAccessTests
         Assert.Equal(RunState.CurrentSchemaVersion, migrated.SchemaVersion);
         Assert.Equal("player:0", migrated.HostMemberId);
         var member = Assert.Single(migrated.PartyMembers);
-        Assert.Equal(321, member.Gold);
+        Assert.Equal(3210, member.Gold);
         Assert.Equal(migrated.Deck.AsEnumerable(), member.Deck.AsEnumerable());
         Assert.Equal(migrated.Relics, member.Relics.AsEnumerable());
+    }
+
+    [Fact]
+    public void V11_converts_existing_prices_and_pending_gold_once_for_every_seat()
+    {
+        var state = CreateParty(CatalogWithCharacters("default", "guardian", "third"), "default", "guardian", "third");
+        var guest = state.PartyMembers[1] with
+        {
+            Gold = 87,
+            ActiveEvent = new EventInstance("test", [
+                new EventChoice("支払い（35 ゴールド）", new EventCondition.MinGold(35),
+                    [new EventEffect.PayGold(35), new EventEffect.Heal(8)])])
+            {
+                PendingEffects = [new EventEffect.GainGold(12), new EventEffect.PayGoldPercent(50)],
+            },
+        };
+        state = state with
+        {
+            Gold = 99,
+            ActiveMerchant = new MerchantInventory(
+                [new MerchantOffer("card", "universal_basic_attack", 50, false)],
+                [new MerchantOffer("relic", "coin_purse", 150, false)],
+                [new MerchantOffer("potion", "health_potion", 75, true)], false, 100),
+            PartyMembers = state.PartyMembers.SetItem(1, guest).SetItem(2, state.PartyMembers[2] with
+            {
+                ActiveReward = new RewardState(15, false, null, true, [], CardRewardStatus.Claimed),
+            }),
+        };
+        var json = System.Text.Json.Nodes.JsonNode.Parse(RunStateSerializer.Serialize(state))!;
+        json["schemaVersion"] = 11;
+        var loaded = RunStateSerializer.Deserialize(json.ToJsonString());
+        var again = RunStateSerializer.Deserialize(RunStateSerializer.Serialize(loaded));
+        Assert.Equal(990, again.Gold);
+        Assert.Equal(990, again.PartyMembers[0].Gold);
+        Assert.Equal(1000, again.ActiveMerchant!.DiscardPrice);
+        Assert.Equal(500, again.ActiveMerchant.Cards[0].Price);
+        Assert.Equal(1500, again.ActiveMerchant.Relics[0].Price);
+        Assert.Equal(750, again.ActiveMerchant.Potions[0].Price);
+        Assert.True(again.ActiveMerchant.Potions[0].Sold);
+        var member = again.PartyMembers[1];
+        Assert.Equal(870, member.Gold);
+        Assert.Equal(150, again.PartyMembers[2].ActiveReward!.Gold);
+        var choice = member.ActiveEvent!.Choices[0];
+        Assert.Equal("支払い（350 ゴールド）", choice.Label);
+        Assert.Equal(new EventCondition.MinGold(350), choice.Condition);
+        Assert.Equal(new EventEffect.PayGold(350), choice.Effects[0]);
+        Assert.Equal(new EventEffect.Heal(8), choice.Effects[1]);
+        Assert.Equal(new EventEffect.GainGold(120), member.ActiveEvent.PendingEffects[0]);
+        Assert.Equal(new EventEffect.PayGoldPercent(50), member.ActiveEvent.PendingEffects[1]);
     }
 
     private static RunState CreateParty(DataCatalog catalog, params string[] ids) =>
@@ -188,7 +240,7 @@ public class RunPartyAccessTests
                 Id = ids[i],
                 Name = ids[i],
                 MaxHp = 80 + (i * 23),
-                StartingGold = 99 + i,
+                StartingGold = 1000 + i * 10,
             };
         }
         return catalog with { Characters = characters };

@@ -16,7 +16,7 @@ public static class MerchantInventoryGenerator
     private const int PotionCount = 3;
 
     /// <summary>1 run 内で除去マスを使うたびに、次回価格へ加算される量。</summary>
-    public const int DiscardPriceIncrement = 25;
+    public const int DiscardPriceIncrement = 250;
 
     public static MerchantInventory Generate(
         DataCatalog catalog, MerchantPrices prices, RunState s, IRng rng)
@@ -26,22 +26,17 @@ public static class MerchantInventoryGenerator
         var potions = PickPotions(catalog, prices, rng, PotionCount);
         int rawDiscard = prices.DiscardSlotPrice + DiscardPriceIncrement * s.DiscardUsesSoFar;
 
-        // Phase 10.6.B T4: shopPriceMultiplier を全 offer と DiscardPrice に適用 (relic 経由の値引き / 値上げ)
-        cards = cards.Select(o => o with {
-            Price = Relics.PassiveModifiers.ApplyShopPriceMultiplier(o.Price, s, catalog)
-        }).ToImmutableArray();
-        relics = relics.Select(o => o with {
-            Price = Relics.PassiveModifiers.ApplyShopPriceMultiplier(o.Price, s, catalog)
-        }).ToImmutableArray();
-        potions = potions.Select(o => o with {
-            Price = Relics.PassiveModifiers.ApplyShopPriceMultiplier(o.Price, s, catalog)
-        }).ToImmutableArray();
-        int discardPrice = Relics.PassiveModifiers.ApplyShopPriceMultiplier(rawDiscard, s, catalog);
+        // 品揃えを先に決め、商品ごとに割引適用後の価格を一度だけ抽選する。
+        int Price(int basis) => GoldAmounts.RollPrice(
+            Relics.PassiveModifiers.ApplyShopPriceMultiplier(basis, s, catalog), rng);
+        MerchantOffer PriceOffer(MerchantOffer offer) => offer with { Price = Price(offer.Price) };
 
         return new MerchantInventory(
-            cards, relics, potions,
+            cards.Select(PriceOffer).ToImmutableArray(),
+            relics.Select(PriceOffer).ToImmutableArray(),
+            potions.Select(PriceOffer).ToImmutableArray(),
             DiscardSlotUsed: false,
-            DiscardPrice: discardPrice);
+            DiscardPrice: Price(rawDiscard));
     }
 
     private static ImmutableArray<MerchantOffer> PickCards(

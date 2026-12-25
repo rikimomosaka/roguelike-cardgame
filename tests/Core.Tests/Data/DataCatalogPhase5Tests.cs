@@ -15,7 +15,7 @@ public class DataCatalogPhase5Tests
         var cat = Load();
         Assert.True(cat.TryGetCharacter("default", out var ch));
         Assert.Equal(70, ch!.MaxHp); // 2026-12-02 に 80 → 70
-        Assert.Equal(99, ch.StartingGold);
+        Assert.All(cat.Characters.Values, c => Assert.Equal(1000, c.StartingGold));
         Assert.Equal(3, ch.PotionSlotCount);
         Assert.Equal(10, ch.Deck.Count);
     }

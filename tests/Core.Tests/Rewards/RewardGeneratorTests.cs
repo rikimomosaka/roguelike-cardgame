@@ -49,7 +49,8 @@ public class RewardGeneratorTests
         var ctx = new RewardContext.FromEnemy(new EnemyPool(1, EnemyTier.Weak));
         var (reward, _) = RewardGenerator.Generate(ctx, new RewardRngState(40, 0),
             StarterExclusions, rt, cat, new SystemRng(1), Sample());
-        Assert.InRange(reward.Gold, rt.Pools[EnemyTier.Weak].GoldMin, rt.Pools[EnemyTier.Weak].GoldMax);
+        Assert.InRange(reward.Gold, 100, 200);
+        Assert.Equal(0, reward.Gold % 10);
     }
 
     [Fact]

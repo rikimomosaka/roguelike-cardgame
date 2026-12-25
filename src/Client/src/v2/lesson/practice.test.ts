@@ -10,7 +10,7 @@ const FIGHT = { encounterId: 'hobgoblin' }
 /** サーバーが返す、練習の始まり。もう強敵のマスで戦っている。 */
 const started = {
   run: {
-    characterId: 'tutorial_tsukasa', currentAct: 1, currentNodeId: 3, visitedNodeIds: [1, 3], currentHp: 80, maxHp: 80, gold: 99, deck: [{ id: 'universal_common_jab', upgraded: false }],
+    characterId: 'tutorial_tsukasa', currentAct: 1, currentNodeId: 3, visitedNodeIds: [1, 3], currentHp: 80, maxHp: 80, gold: 1000, deck: [{ id: 'universal_common_jab', upgraded: false }],
     relics: [LENS], activeBattle: FIGHT, backpack: { width: 4, height: 3, items: [{ id: 1, definitionId: 'health_potion', position: { x: 0, y: 0 }, shape: '#/#', origin: 'Stored', consumable: true }] },
   },
   map: { startNodeId: 1, bossNodeId: 9, nodes: [node(1, 'Start', 0, [2, 3, 4]), node(2, 'Enemy', 0, []), node(3, 'Enemy', 1, []), node(4, 'Event', 2, [])] },
@@ -20,7 +20,7 @@ describe('練習の旅', () => {
   it('旅立ちの前は、出発点に立ち、レリックも戦闘も無い。真ん中の道の先が強敵になる', () => {
     expect(eliteOf(started)).toBe(3)
     const trip = setOut(started)
-    expect(trip.run).toMatchObject({ currentNodeId: 1, visitedNodeIds: [], relics: [], activeBattle: null, gold: 99 })
+    expect(trip.run).toMatchObject({ currentNodeId: 1, visitedNodeIds: [], relics: [], activeBattle: null, gold: 1000 })
     expect(trip.map.nodes.map(({ kind }) => kind)).toEqual(['Start', 'Enemy', 'Elite', 'Event'])
     // 元の物は書き替えない。
     expect(started.map.nodes[2].kind).toBe('Enemy')
@@ -52,7 +52,7 @@ describe('報酬を受け取る', () => {
   it('ゴールドは増え、ポーションはバックパックの空いた所に入る', () => {
     const gold = receive(LESSON_REWARD, trip, 'gold')
     expect(gold.reward.goldClaimed).toBe(true)
-    expect(gold.trip.run.gold).toBe(129)
+    expect(gold.trip.run.gold).toBe(1300)
 
     const potion = receive(gold.reward, gold.trip, 'potion')
     expect(potion.reward).toMatchObject({ goldClaimed: true, potionClaimed: true })

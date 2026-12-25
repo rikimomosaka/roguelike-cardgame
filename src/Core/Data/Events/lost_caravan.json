@@ -9,11 +9,11 @@
   "startMessage": "人気のない街道に壊れた隊商車が残され、荷箱だけが雨露をしのいでいる。",
   "choices": [
     {
-      "label": "車輪を直して謝礼を探す（45ゴールド獲得）",
+      "label": "車輪を直して謝礼を探す（450ゴールド獲得）",
       "effects": [
         {
           "type": "gainGold",
-          "amount": 45
+          "amount": 450
         }
       ],
       "resultMessage": "車輪を元に戻すと、座席の下から持ち主が残した謝礼袋を見つけた。"
@@ -36,15 +36,15 @@
       "resultMessage": "割れた木箱で手を切ったが、中から貴重な戦術書を拾い上げた。"
     },
     {
-      "label": "封印箱の代金を置く（75ゴールド支払う）",
+      "label": "封印箱の代金を置く（750ゴールド支払う）",
       "condition": {
         "type": "minGold",
-        "amount": 75
+        "amount": 750
       },
       "effects": [
         {
           "type": "payGold",
-          "amount": 75
+          "amount": 750
         },
         {
           "type": "gainRelic",

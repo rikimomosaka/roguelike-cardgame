@@ -139,7 +139,7 @@ describe('StructuredJsonEditor', () => {
     const onChange = vi.fn()
     const view = render(
       <StructuredJsonEditor
-        value={{ choices: [{ label: '選択', condition: { type: 'minGold', amount: 5 }, effects: [], resultMessage: '' }] }}
+        value={{ choices: [{ label: '選択', condition: { type: 'minGold', amount: 50 }, effects: [], resultMessage: '' }] }}
         onChange={onChange}
         meta={{ ...meta, eventConditionTypes: ['minGold', 'hasRelic'] }}
         references={{ relics: [{ id: 'ring', name: '指輪', hasBase: true, hasOverride: false, revision: 'r1' }] }}

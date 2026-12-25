@@ -256,7 +256,7 @@ function snapshot(): RunSnapshotDto {
       characterId: 'ironclad',
       currentHp: 80,
       maxHp: 80,
-      gold: 99,
+      gold: 1000,
       deck: [],
       backpack: { width: 3, height: 3, items: [] },
       activeBattle: null,
@@ -325,7 +325,7 @@ describe('BattleScreen character skill integration', () => {
     characterCatalogMock = {
       tactician_yuno: {
         id: 'tactician_yuno', name: '作戦参謀ユノ', characterClass: 'Tactician',
-        maxHp: 60, startingGold: 99, potionSlotCount: 3, heightTier: 5, deck: [],
+        maxHp: 60, startingGold: 1000, potionSlotCount: 3, heightTier: 5, deck: [],
         skills: [{
           id: 'ultimate', name: '二重の備え', requiresCardsInHand: false,
           energyCost: 0, comboGaugeCost: 7, oncePerTurn: true, description: '伏策をコピーする。',
@@ -349,7 +349,7 @@ describe('BattleScreen character skill integration', () => {
     characterCatalogMock = {
       guardian_baldo: {
         id: 'guardian_baldo', name: '不屈闘体バルド', characterClass: 'Guardian',
-        maxHp: 80, startingGold: 99, potionSlotCount: 3, heightTier: 5, deck: [],
+        maxHp: 80, startingGold: 1000, potionSlotCount: 3, heightTier: 5, deck: [],
         skills: [{
           id: 'tactical', name: '捨て身の構え', requiresBlock: true, requiresCardsInHand: false,
           energyCost: 0, comboGaugeCost: 2, oncePerTurn: true, description: '自身のブロックを全て失う。',
@@ -509,7 +509,7 @@ describe('BattleScreen character skill integration', () => {
         id: 'ironclad',
         name: '守護騎士ミレイユ',
         maxHp: 92,
-        startingGold: 99,
+        startingGold: 1000,
         potionSlotCount: 3,
         heightTier: 5,
         characterClass: 'Guardian',
@@ -754,7 +754,7 @@ describe('BattleScreen character skill integration', () => {
         id: 'guardian_mireille',
         name: '守護騎士ミレイユ',
         maxHp: 92,
-        startingGold: 99,
+        startingGold: 1000,
         potionSlotCount: 3,
         heightTier: 5,
         characterClass: 'Guardian',

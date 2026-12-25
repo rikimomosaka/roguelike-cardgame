@@ -1,4 +1,7 @@
 using System.Collections.Immutable;
+using System.Linq;
+using RoguelikeCardGame.Core.Random;
+using RoguelikeCardGame.Core.Run;
 
 namespace RoguelikeCardGame.Core.Events;
 
@@ -13,6 +16,33 @@ public sealed record EventInstance(
     ImmutableArray<EventChoice> Choices,
     int? ChosenIndex = null)
 {
+    public static EventInstance Create(EventDefinition definition, IRng rng) =>
+        new(definition.Id, definition.Choices.Select(choice => PriceChoice(choice, rng)).ToImmutableArray());
+
+    private static EventChoice PriceChoice(EventChoice choice, IRng rng)
+    {
+        // 商品・工房・占いの代金だけを抽選し、賭け金やお供えは固定する。
+        if (!choice.Effects.Any(e => e is EventEffect.GainPotion or EventEffect.UpgradePotion
+                or EventEffect.ExpandBackpack or EventEffect.GainRelic or EventEffect.GainRelicRandom)
+            || choice.Effects.OfType<EventEffect.PayGold>().FirstOrDefault() is not { } cost)
+            return choice;
+
+        int price = GoldAmounts.RollPrice(cost.Amount, rng);
+        EventCondition UpdateCost(EventCondition condition) => condition switch
+        {
+            EventCondition.MinGold min when min.Amount == cost.Amount => new EventCondition.MinGold(price),
+            EventCondition.All all => new EventCondition.All(all.Conditions.Select(UpdateCost).ToImmutableArray()),
+            _ => condition,
+        };
+        return choice with
+        {
+            Label = choice.Label.Replace($"{cost.Amount} ゴールド", $"{price} ゴールド")
+                                .Replace($"{cost.Amount}ゴールド", $"{price}ゴールド"),
+            Condition = choice.Condition is null ? null : UpdateCost(choice.Condition),
+            Effects = choice.Effects.Replace(cost, new EventEffect.PayGold(price)),
+        };
+    }
+
     /// <summary>多段イベントで差し替えた本文（null なら定義の StartMessage）。</summary>
     public string? Message { get; init; }
 

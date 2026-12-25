@@ -17,7 +17,7 @@ public class MerchantActionsTests
     private static readonly DataCatalog Catalog = EmbeddedDataLoader.LoadCatalog();
     private const string ShopCardId = "striker_common_step_in";
 
-    private static RunState BaseWithInventory(int gold = 500) =>
+    private static RunState BaseWithInventory(int gold = 5000) =>
         (RunState.NewSoloRun(
             Catalog, 1UL, 0,
             ImmutableDictionary<int, TileKind>.Empty,
@@ -30,13 +30,13 @@ public class MerchantActionsTests
 
     private static MerchantInventory MakeInventory() => new(
         Cards: ImmutableArray.Create(
-            new MerchantOffer("card", ShopCardId, 50, false)),
+            new MerchantOffer("card", ShopCardId, 500, false)),
         Relics: ImmutableArray.Create(
-            new MerchantOffer("relic", "extra_max_hp", 150, false)),
+            new MerchantOffer("relic", "extra_max_hp", 1000, false)),
         Potions: ImmutableArray.Create(
-            new MerchantOffer("potion", "health_potion", 50, false)),
+            new MerchantOffer("potion", "health_potion", 500, false)),
         DiscardSlotUsed: false,
-        DiscardPrice: 75);
+        DiscardPrice: 500);
 
     private static DataCatalog BuildCatalogWithFakeRelic(
         string id,
@@ -52,7 +52,7 @@ public class MerchantActionsTests
             Relics: ImmutableArray<MerchantOffer>.Empty,
             Potions: ImmutableArray<MerchantOffer>.Empty,
             DiscardSlotUsed: false,
-            DiscardPrice: 75);
+            DiscardPrice: 500);
         return RunState.NewSoloRun(
             catalog, 1UL, 0,
             ImmutableDictionary<int, TileKind>.Empty,
@@ -65,9 +65,9 @@ public class MerchantActionsTests
     [Fact]
     public void BuyCard_SufficientGold_AddsCardDeductsGoldMarksSold()
     {
-        var s0 = BaseWithInventory(500);
+        var s0 = BaseWithInventory(5000);
         var s1 = MerchantActions.BuyCard(s0, ShopCardId, Catalog);
-        Assert.Equal(450, s1.Gold);
+        Assert.Equal(4500, s1.Gold);
         Assert.Contains(s1.Deck, c => c.Id == ShopCardId);
         Assert.True(s1.ActiveMerchant!.Cards[0].Sold);
     }
@@ -75,7 +75,7 @@ public class MerchantActionsTests
     [Fact]
     public void BuyCard_InsufficientGold_Throws()
     {
-        var s0 = BaseWithInventory(30);
+        var s0 = BaseWithInventory(300);
         Assert.Throws<InvalidOperationException>(() =>
             MerchantActions.BuyCard(s0, ShopCardId, Catalog));
     }
@@ -83,7 +83,7 @@ public class MerchantActionsTests
     [Fact]
     public void BuyCard_AlreadySold_Throws()
     {
-        var s0 = BaseWithInventory(500);
+        var s0 = BaseWithInventory(5000);
         var s1 = MerchantActions.BuyCard(s0, ShopCardId, Catalog);
         Assert.Throws<InvalidOperationException>(() =>
             MerchantActions.BuyCard(s1, ShopCardId, Catalog));
@@ -92,7 +92,7 @@ public class MerchantActionsTests
     [Fact]
     public void BuyCard_UnknownId_Throws()
     {
-        var s0 = BaseWithInventory(500);
+        var s0 = BaseWithInventory(5000);
         Assert.Throws<ArgumentException>(() =>
             MerchantActions.BuyCard(s0, "no_such_card", Catalog));
     }
@@ -100,31 +100,31 @@ public class MerchantActionsTests
     [Fact]
     public void BuyCard_FiresOnCardAddedToDeckTrigger()
     {
-        // card_collector relic: OnCardAddedToDeck で gainGold +3
+        // card_collector relic: OnCardAddedToDeck で gainGold +30
         var fake = BuildCatalogWithFakeRelic(
             id: "card_collector",
             effects: new[] { new CardEffect(
-                "gainGold", EffectScope.Self, null, 3, Trigger: "OnCardAddedToDeck") });
-        var s0 = MakeBuyCardState(fake, cardId: "universal_basic_attack", price: 50) with
+                "gainGold", EffectScope.Self, null, 30, Trigger: "OnCardAddedToDeck") });
+        var s0 = MakeBuyCardState(fake, cardId: "universal_basic_attack", price: 500) with
         {
-            Gold = 100,
+            Gold = 1000,
             Relics = new List<string> { "card_collector" }
         };
 
         var s1 = MerchantActions.BuyCard(s0, "universal_basic_attack", fake);
 
-        // 100 - 50 (price) + 3 (relic gainGold on OnCardAddedToDeck) = 53
-        Assert.Equal(53, s1.Gold);
+        // 1000 - 500 (price) + 30 (relic gainGold on OnCardAddedToDeck) = 530
+        Assert.Equal(530, s1.Gold);
         Assert.Contains(s1.Deck, c => c.Id == "universal_basic_attack");
     }
 
     [Fact]
     public void BuyRelic_AddsRelicDeductsGoldAndAppliesPickupEffect()
     {
-        var s0 = BaseWithInventory(500) with { CurrentHp = 50, MaxHp = 80 };
+        var s0 = BaseWithInventory(5000) with { CurrentHp = 50, MaxHp = 80 };
         var s1 = MerchantActions.BuyRelic(s0, "extra_max_hp", Catalog);
         Assert.Contains("extra_max_hp", s1.Relics);
-        Assert.Equal(350, s1.Gold);
+        Assert.Equal(4000, s1.Gold);
         Assert.Equal(87, s1.MaxHp);
         Assert.Equal(57, s1.CurrentHp);
     }
@@ -133,12 +133,12 @@ public class MerchantActionsTests
     public void BuyRelic_LegacyInventoryWithActStartRelic_RejectsWithoutChangingState()
     {
         var reservedId = Catalog.ActStartRelicPools![2][0];
-        var s0 = BaseWithInventory(500) with
+        var s0 = BaseWithInventory(5000) with
         {
             ActiveMerchant = MakeInventory() with
             {
                 Relics = ImmutableArray.Create(
-                    new MerchantOffer("relic", reservedId, 150, false)),
+                    new MerchantOffer("relic", reservedId, 1000, false)),
             },
         };
 
@@ -146,7 +146,7 @@ public class MerchantActionsTests
             MerchantActions.BuyRelic(s0, reservedId, Catalog));
 
         Assert.Contains("Act-start relic", ex.Message);
-        Assert.Equal(500, s0.Gold);
+        Assert.Equal(5000, s0.Gold);
         Assert.DoesNotContain(reservedId, s0.Relics);
         Assert.False(s0.ActiveMerchant!.Relics[0].Sold);
         Assert.Same(s0, MerchantActions.Leave(s0));
@@ -155,16 +155,16 @@ public class MerchantActionsTests
     [Fact]
     public void BuyPotion_StagesOutside()
     {
-        var s0 = BaseWithInventory(500);
+        var s0 = BaseWithInventory(5000);
         var s1 = MerchantActions.BuyPotion(s0, "health_potion", Catalog);
-        Assert.Equal(450, s1.Gold);
+        Assert.Equal(4500, s1.Gold);
         Assert.Equal("health_potion", s1.Backpack.Items[0].DefinitionId);
     }
 
     [Fact]
     public void BuyPotion_WhenFull_ReturnsUnstoredOfferForRepurchase()
     {
-        var full = BaseWithInventory(500) with { Backpack = BackpackState.FromItems(["a","b","c"]) };
+        var full = BaseWithInventory(5000) with { Backpack = BackpackState.FromItems(["a","b","c"]) };
         var paid = MerchantActions.BuyPotion(full, "health_potion", Catalog);
         Assert.True(paid.ActiveMerchant!.Potions[0].Sold);
         Assert.True(paid.Gold < full.Gold);
@@ -180,18 +180,18 @@ public class MerchantActionsTests
     [Fact]
     public void Discard_RemovesCardAndMarksSlotUsed()
     {
-        var s0 = BaseWithInventory(500);
+        var s0 = BaseWithInventory(5000);
         int originalLen = s0.Deck.Length;
         var s1 = MerchantActions.DiscardCard(s0, deckIndex: 0);
         Assert.Equal(originalLen - 1, s1.Deck.Length);
-        Assert.Equal(425, s1.Gold);
+        Assert.Equal(4500, s1.Gold);
         Assert.True(s1.ActiveMerchant!.DiscardSlotUsed);
     }
 
     [Fact]
     public void Discard_IncrementsDiscardUsesSoFar()
     {
-        var s0 = BaseWithInventory(500);
+        var s0 = BaseWithInventory(5000);
         Assert.Equal(0, s0.DiscardUsesSoFar);
         var s1 = MerchantActions.DiscardCard(s0, 0);
         Assert.Equal(1, s1.DiscardUsesSoFar);
@@ -200,7 +200,7 @@ public class MerchantActionsTests
     [Fact]
     public void Discard_AlreadyUsed_Throws()
     {
-        var s0 = BaseWithInventory(500);
+        var s0 = BaseWithInventory(5000);
         var s1 = MerchantActions.DiscardCard(s0, 0);
         Assert.Throws<InvalidOperationException>(() =>
             MerchantActions.DiscardCard(s1, 0));
@@ -209,7 +209,7 @@ public class MerchantActionsTests
     [Fact]
     public void Discard_InsufficientGold_Throws()
     {
-        var s0 = BaseWithInventory(10);
+        var s0 = BaseWithInventory(100);
         Assert.Throws<InvalidOperationException>(() =>
             MerchantActions.DiscardCard(s0, 0));
     }
@@ -217,7 +217,7 @@ public class MerchantActionsTests
     [Fact]
     public void Leave_IsNoOp_AndPreservesInventory()
     {
-        var s0 = BaseWithInventory(500);
+        var s0 = BaseWithInventory(5000);
         var s1 = MerchantActions.Leave(s0);
         Assert.Same(s0, s1);
         Assert.NotNull(s1.ActiveMerchant);
@@ -226,10 +226,10 @@ public class MerchantActionsTests
     [Fact]
     public void Leave_ThenBuy_Succeeds_BecauseInventoryPersists()
     {
-        var s0 = BaseWithInventory(500);
+        var s0 = BaseWithInventory(5000);
         var s1 = MerchantActions.Leave(s0);
         var s2 = MerchantActions.BuyCard(s1, ShopCardId, Catalog);
-        Assert.Equal(450, s2.Gold);
+        Assert.Equal(4500, s2.Gold);
         Assert.True(s2.ActiveMerchant!.Cards[0].Sold);
     }
 }

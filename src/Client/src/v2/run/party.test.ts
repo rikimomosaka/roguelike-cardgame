@@ -120,7 +120,7 @@ describe('隊の札', () => {
   })
 
   it('店に寄っていない人には「買い物」（見ている人には出さない）', () => {
-    const shop = { cards: [], relics: [], potions: [], discardSlotUsed: false, discardPrice: 75 }
+    const shop = { cards: [], relics: [], potions: [], discardSlotUsed: false, discardPrice: 500 }
     const state = run([member(0, { activeMerchant: shop }), member(1, { activeMerchant: shop })])
     expect(marks(state, 'p0')).toEqual(['', '買い物'])
     expect(marks(state, 'p0', { p1: { merchant: true } })).toEqual(['', ''])

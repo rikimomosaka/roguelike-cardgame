@@ -7,7 +7,7 @@ function baseProps(overrides: Partial<Parameters<typeof TopBar>[0]> = {}) {
   return {
     currentHp: 80,
     maxHp: 80,
-    gold: 99,
+    gold: 1000,
     deck: [
       { id: 'card_strike', upgraded: false },
       { id: 'card_defend', upgraded: false },
@@ -24,7 +24,7 @@ describe('TopBar', () => {
     render(<TopBar {...baseProps()} />)
     expect(screen.getByText('HP 80/80')).toBeDefined()
     expect(
-      screen.getAllByText((_, el) => /99\s*GOLD/.test(el?.textContent ?? '')).length,
+      screen.getAllByText((_, el) => /1000\s*GOLD/.test(el?.textContent ?? '')).length,
     ).toBeGreaterThan(0)
   })
 

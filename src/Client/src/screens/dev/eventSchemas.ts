@@ -22,8 +22,8 @@ const DECK_OPERATION: EventFieldSchema = {
 }
 
 export const EVENT_EFFECT_SCHEMAS: Record<string, EventFieldSchema> = {
-  gainGold: { required: { amount: 30 } },
-  payGold: { required: { amount: 30 } },
+  gainGold: { required: { amount: 300 } },
+  payGold: { required: { amount: 300 } },
   payGoldPercent: { required: { percent: 50 } },
   heal: { required: { amount: 10 } },
   healPercent: { required: { percent: 30 } },
@@ -64,7 +64,7 @@ export const EVENT_EFFECT_SCHEMAS: Record<string, EventFieldSchema> = {
   chance: {
     required: {
       outcomes: [
-        { weight: 1, effects: [{ type: 'gainGold', amount: 50 }], resultMessage: '' },
+        { weight: 1, effects: [{ type: 'gainGold', amount: 500 }], resultMessage: '' },
         { weight: 1, effects: [{ type: 'takeDamage', amount: 5 }], resultMessage: '' },
       ],
     },
@@ -81,7 +81,7 @@ export const EVENT_EFFECT_SCHEMAS: Record<string, EventFieldSchema> = {
 }
 
 export const EVENT_CONDITION_SCHEMAS: Record<string, EventFieldSchema> = {
-  minGold: { required: { amount: 50 } },
+  minGold: { required: { amount: 500 } },
   minHp: { required: { amount: 10 } },
   minMaxHp: { required: { amount: 60 } },
   hpPercentAtLeast: { required: { percent: 50 } },
@@ -96,9 +96,9 @@ export const EVENT_CONDITION_SCHEMAS: Record<string, EventFieldSchema> = {
   act: { required: { min: 1, max: 3 } },
   hasPotion: { required: {}, optional: { potionId: firstId('potions') } },
   canExpandBackpack: { required: {} },
-  all: { required: { conditions: [{ type: 'minGold', amount: 50 }] } },
-  any: { required: { conditions: [{ type: 'minGold', amount: 50 }] } },
-  not: { required: { condition: { type: 'minGold', amount: 50 } } },
+  all: { required: { conditions: [{ type: 'minGold', amount: 500 }] } },
+  any: { required: { conditions: [{ type: 'minGold', amount: 500 }] } },
+  not: { required: { condition: { type: 'minGold', amount: 500 } } },
 }
 
 /** カードの絞り込み（filter）に足せる項目。 */

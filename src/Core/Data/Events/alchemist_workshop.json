@@ -10,15 +10,15 @@
   "startMessage": "煙の立ちこめる工房で、錬金術師が瓶を並べている。「薬がご入用かね。鞄の手入れもできるよ」",
   "choices": [
     {
-      "label": "薬を買う（35 ゴールド・ランダム・返金なし）",
+      "label": "薬を買う（350 ゴールド・ランダム・返金なし）",
       "condition": {
         "type": "minGold",
-        "amount": 35
+        "amount": 350
       },
       "effects": [
         {
           "type": "payGold",
-          "amount": 35
+          "amount": 350
         },
         {
           "type": "gainPotion",
@@ -28,13 +28,13 @@
       "resultMessage": "錬金術師は棚から一本を選び、栓を確かめてから手渡してくれた。"
     },
     {
-      "label": "バックパックを上に1行広げる（70 ゴールド）",
+      "label": "バックパックを上に1行広げる（700 ゴールド）",
       "condition": {
         "type": "all",
         "conditions": [
           {
             "type": "minGold",
-            "amount": 70
+            "amount": 700
           },
           {
             "type": "canExpandBackpack"
@@ -44,7 +44,7 @@
       "effects": [
         {
           "type": "payGold",
-          "amount": 70
+          "amount": 700
         },
         {
           "type": "expandBackpack",
@@ -54,13 +54,13 @@
       "resultMessage": "革を継ぎ足し、バックパックが上に1行広がった。"
     },
     {
-      "label": "薬を煮詰めてもらう（40 ゴールド、ランダムなポーションを1つ強化）",
+      "label": "薬を煮詰めてもらう（400 ゴールド、ランダムなポーションを1つ強化）",
       "condition": {
         "type": "all",
         "conditions": [
           {
             "type": "minGold",
-            "amount": 40
+            "amount": 400
           },
           {
             "type": "hasPotion"
@@ -70,7 +70,7 @@
       "effects": [
         {
           "type": "payGold",
-          "amount": 40
+          "amount": 400
         },
         {
           "type": "upgradePotion",
@@ -81,7 +81,7 @@
       "resultMessage": "錬金術師は瓶の中身を小鍋で煮詰め、濃くなった薬を元の瓶に戻した。"
     },
     {
-      "label": "手持ちの薬を売る（ポーションを全て失い、ゴールド +60）",
+      "label": "手持ちの薬を売る（ポーションを全て失い、ゴールド +600）",
       "condition": {
         "type": "hasPotion"
       },
@@ -93,7 +93,7 @@
         },
         {
           "type": "gainGold",
-          "amount": 60
+          "amount": 600
         }
       ],
       "resultMessage": "錬金術師は瓶を一本ずつ光にかざし、満足げに金貨を払った。"

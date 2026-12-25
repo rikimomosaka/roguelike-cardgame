@@ -30,7 +30,7 @@ const characters = {
     id: 'default',
     name: '冒険者',
     maxHp: 80,
-    startingGold: 99,
+    startingGold: 1000,
     potionSlotCount: 3,
     heightTier: 1,
     characterClass: 'Striker' as const,

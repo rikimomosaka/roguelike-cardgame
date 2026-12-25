@@ -24,7 +24,7 @@ const heard = () => stand.sound.se.mock.calls.map(([cue]) => cue as string)
 const press = () => fireEvent.click(screen.getByRole('button', { name: '宝箱を開ける' }))
 
 function put(luck: Luck, onOpened = vi.fn()) {
-  render(<Chest luck={luck} gold={30} relicId="coin_purse" opened={false} fxRef={{ current: null }} onOpened={onOpened} />)
+  render(<Chest luck={luck} gold={300} relicId="coin_purse" opened={false} fxRef={{ current: null }} onOpened={onOpened} />)
   return onOpened
 }
 

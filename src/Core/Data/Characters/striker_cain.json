@@ -6,7 +6,7 @@
   "releaseWave": 3,
   "description": "業を背負い、咎人の首を刈る仮面の処刑人。人ならざる身に宿したカースを「断絶」の鎌に変え、連なりを断ち切るたびに重い一撃を軽々と振るう。葬った札の数だけ、その刃は重くなる。",
   "maxHp": 66,
-  "startingGold": 99,
+  "startingGold": 1000,
   "potionSlotCount": 3,
   "heightTier": 6,
   "energyPerTurn": 4,

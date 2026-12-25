@@ -25,11 +25,11 @@ vi.mock('../hooks/useCardCatalog', () => ({
 }))
 
 const baseInventory: MerchantInventoryDto = {
-  cards: [{ kind: 'card', id: 'strike', price: 50, sold: false }],
-  relics: [{ kind: 'relic', id: 'coin_purse', price: 150, sold: false }],
-  potions: [{ kind: 'potion', id: 'heal_potion_small', price: 50, sold: false }],
+  cards: [{ kind: 'card', id: 'strike', price: 500, sold: false }],
+  relics: [{ kind: 'relic', id: 'coin_purse', price: 1000, sold: false }],
+  potions: [{ kind: 'potion', id: 'heal_potion_small', price: 500, sold: false }],
   discardSlotUsed: false,
-  discardPrice: 75,
+  discardPrice: 500,
 }
 
 function baseHandlers() {
@@ -44,7 +44,7 @@ describe('MerchantScreen', () => {
   it('3 カテゴリと価格を表示する', () => {
     render(
       <MerchantScreen
-        gold={500}
+        gold={5000}
         deck={[{ id: 'strike', upgraded: false }]}
         inventory={baseInventory}
         {...baseHandlers()}
@@ -54,13 +54,13 @@ describe('MerchantScreen', () => {
     expect(screen.getAllByText('strike').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText('coin_purse')).toBeDefined()
     expect(screen.getByText('heal_potion_small')).toBeDefined()
-    expect(screen.getAllByText((_, el) => /50\s*ゴールド/.test(el?.textContent ?? '')).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByText((_, el) => /500\s*ゴールド/.test(el?.textContent ?? '')).length).toBeGreaterThanOrEqual(1)
   })
 
   it('gold 不足時もプレビュー操作を残しつつ購入だけ無効にする', () => {
     render(
       <MerchantScreen
-        gold={30}
+        gold={300}
         deck={[]}
         inventory={baseInventory}
         {...baseHandlers()}
@@ -85,7 +85,7 @@ describe('MerchantScreen', () => {
     const handlers = baseHandlers()
     render(
       <MerchantScreen
-        gold={500}
+        gold={5000}
         deck={[]}
         inventory={baseInventory}
         {...handlers}
@@ -94,7 +94,7 @@ describe('MerchantScreen', () => {
     expect(screen.getByRole('status')).toHaveTextContent('いらっしゃいませ。')
     fireEvent.click(screen.getByRole('button', { name: /select strike/i }))
     expect(screen.getByRole('status')).toHaveTextContent('こちらをお買い上げになりますか？')
-    expect(screen.getByLabelText('価格 50ゴールド')).toBeInTheDocument()
+    expect(screen.getByLabelText('価格 500ゴールド')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /buy strike/i }))
     await waitFor(() => expect(handlers.onBuy).toHaveBeenCalledWith('card', 'strike'))
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('ありがとうございます。'))
@@ -106,7 +106,7 @@ describe('MerchantScreen', () => {
     let finish!: () => void
     const handlers = baseHandlers()
     handlers.onBuy.mockImplementation(() => new Promise<void>(resolve => { finish = resolve }))
-    render(<MerchantScreen gold={500} deck={[]} inventory={baseInventory} {...handlers} />)
+    render(<MerchantScreen gold={5000} deck={[]} inventory={baseInventory} {...handlers} />)
     fireEvent.click(screen.getByRole('button', { name: /select strike/i }))
     const buy = screen.getByRole('button', { name: /buy strike/i })
     fireEvent.click(buy)
@@ -122,7 +122,7 @@ describe('MerchantScreen', () => {
     const used = { ...baseInventory, discardSlotUsed: true }
     render(
       <MerchantScreen
-        gold={500}
+        gold={5000}
         deck={[{ id: 'strike', upgraded: false }]}
         inventory={used}
         {...baseHandlers()}
@@ -136,7 +136,7 @@ describe('MerchantScreen', () => {
   it('除去ボタンを押すとデッキ一覧モーダルに遷移する', () => {
     render(
       <MerchantScreen
-        gold={500}
+        gold={5000}
         deck={[{ id: 'strike', upgraded: false }, { id: 'defend', upgraded: false }]}
         inventory={baseInventory}
         {...baseHandlers()}
@@ -157,7 +157,7 @@ describe('MerchantScreen', () => {
     const handlers = baseHandlers()
     render(
       <MerchantScreen
-        gold={500}
+        gold={5000}
         deck={[{ id: 'strike', upgraded: false }]}
         inventory={baseInventory}
         {...handlers}
@@ -183,7 +183,7 @@ describe('MerchantScreen', () => {
     handlers.onDiscard.mockRejectedValueOnce(new Error('discard failed'))
     render(
       <MerchantScreen
-        gold={500}
+        gold={5000}
         deck={[{ id: 'strike', upgraded: false }]}
         inventory={baseInventory}
         {...handlers}
@@ -202,7 +202,7 @@ describe('MerchantScreen', () => {
     const handlers = baseHandlers()
     render(
       <MerchantScreen
-        gold={500}
+        gold={5000}
         deck={[]}
         inventory={baseInventory}
         {...handlers}

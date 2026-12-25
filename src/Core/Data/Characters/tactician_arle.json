@@ -6,7 +6,7 @@
   "releaseWave": 2,
   "description": "旅の薬箱を背負う錬成術師。火花と霜花の試薬を調合し、仲間を支える神薬や敵を弱らせる劇薬を作る。",
   "maxHp": 60,
-  "startingGold": 99,
+  "startingGold": 1000,
   "potionSlotCount": 3,
   "heightTier": 5,
   "energyPerTurn": 3,

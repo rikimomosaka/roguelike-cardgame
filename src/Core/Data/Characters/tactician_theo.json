@@ -6,7 +6,7 @@
   "releaseWave": 2,
   "description": "カードをつないで観客を沸かせる道化師。ワイルドで手札を補い、長いコンボを大技に換える。",
   "maxHp": 80,
-  "startingGold": 99,
+  "startingGold": 1000,
   "potionSlotCount": 3,
   "heightTier": 5,
   "energyPerTurn": 3,
