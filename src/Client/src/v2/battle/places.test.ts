@@ -64,6 +64,21 @@ describe('味方の並び', () => {
     expect(lifeFits(front(4, PHONES[0]), 90, true)).toBe(false)
   })
 
+  it('隣どうしの名前の間は 12px より広い（小さな敵が並んでも、長い名前どうしが続いて 1 つに読めない）', () => {
+    const READABLE = 12
+    const bats = [view('e0', 0, 80), view('e1', 1, 80), view('e2', 2, 80)]
+    for (const size of [stage, ...PHONES]) {
+      for (const line of [party(4), bats.slice(0, 2), bats]) {
+        const places = placeActors(line, size)
+        const row = line.map(actor => places.get(actor.id)!).sort((a, b) => a.x - b.x)
+        for (let i = 1; i < row.length; i++) {
+          const [left, right] = [row[i - 1], row[i]]
+          expect(right.x - left.x - (left.plate! * left.tag + right.plate! * right.tag) / 2).toBeGreaterThanOrEqual(READABLE)
+        }
+      }
+    }
+  })
+
   it('奥の列の体力と予告は、隣の主人公の予告にも、上に並ぶ札にもぶつからない（背の低い仲間でも、高い仲間でも）', () => {
     const sized = (id: string, slot: number, headTop: number) => view(id, slot, 100, { demo: { stage: { bodyLeft: 78, bodyWidth: 100, headTop, centerY: 0.7 } } as ActorView['demo'] })
     for (const [size, strip] of [[stage, 116], [PHONES[0], 122], [PHONES[1], 122]] as const) {

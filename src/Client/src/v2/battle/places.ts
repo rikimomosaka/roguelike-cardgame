@@ -48,10 +48,12 @@ const FALLBACK = { bodyWidth: 110, centerY: 0.6 }
 const gap = (xs: readonly number[], index: number) =>
   Math.min(...[xs[index - 1], xs[index + 1]].map(x => x === undefined ? SPRITE : Math.abs(x - xs[index])))
 
-/** 名前に使える幅。隣がいなければ、棒のいちばん長い時と同じ幅まで。 */
+/** 名前に使える幅。隣がいなければ、棒のいちばん長い時と同じ幅まで。隣の名前とは PLATE_GAP だけ空ける。 */
 const plateOf = (xs: readonly number[], index: number) =>
-  Math.min(PLATE_MAX, ...[xs[index - 1], xs[index + 1]].map(x => x === undefined ? Infinity : Math.abs(x - xs[index]) - 4))
+  Math.min(PLATE_MAX, ...[xs[index - 1], xs[index + 1]].map(x => x === undefined ? Infinity : Math.abs(x - xs[index]) - PLATE_GAP))
 const PLATE_MAX = 190
+/** 隣どうしの名前の間（拡大した後の舞台の px）。狭いと、長い名前どうしが続いて 1 つの名前に読める（「ケーブ・バット Aケーブ・バット B」）。 */
+const PLATE_GAP = 16
 
 /** 足元の体力の棒の幅（拡大する前）。決まりは battle.css の .kv-actor__under と同じ。 */
 const lifeWidth = ({ bodyWidth, room, tag }: Pick<Place, 'bodyWidth' | 'room' | 'tag'>) =>
