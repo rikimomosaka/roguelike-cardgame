@@ -291,7 +291,9 @@ public static class RunSnapshotDtoMapper
             reward.RerollUsed,
             rerollAvailable,
             reward.SummonCardId,
-            reward.SummonCardClaimed);
+            reward.SummonCardClaimed,
+            reward.CardPoolKind.ToString(),
+            reward.Source.ToString());
     }
 
     /// <summary>戦闘開始時に主人公へ入る値と同じ計算（BattleEngine.Start）。</summary>

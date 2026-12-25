@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { bandCenter, bandOpen, paintBand, paintRays, type Band } from './bandPaint'
 import { blazePainter } from './blazePaint'
 import { AURA_PAD, paintBlade, paintOmen } from './omenPaint'
-import { PACK, PACK_FOCUS, paintMouth, paintPackBack, paintPackFront, stripShift, type PackLook, type PackPose } from './packPaint'
+import { paintGlints, paintPackBandTrim, paintPackGround, paintPackTrim, packTone, PLAIN_PACK, type PackDesign, type PackFinish } from './packFinish'
+import { PACK, PACK_BAND, PACK_FOCUS, paintMouth, paintPackBack, paintPackFront, stripShift, type PackLook, type PackPose } from './packPaint'
 import { sharpen, Swarm, type Picture } from './pixels'
 import { magicCircle, NIGHT, TONE, type Field } from './plot'
 import { HERO_THEMES, themeOf } from '../ui/heroThemes'
@@ -11,6 +12,12 @@ import { HERO_THEMES, themeOf } from '../ui/heroThemes'
 const field = (width: number, height: number): Field => ({ width, height, out: new Uint32Array(width * height) })
 /** 打たれた画素の座標。 */
 const painted = ({ width, out }: Field) => [...out].flatMap((color, i) => color ? [{ x: i % width, y: Math.floor(i / width), color }] : [])
+/** 画素の並びを、1 つの数にする（FNV-1a）。 */
+const digest = ({ out }: Field) => {
+  let hash = 0x811c9dc5
+  for (const dot of out) for (const shift of [0, 8, 16, 24]) hash = Math.imul(hash ^ ((dot >>> shift) & 255), 0x01000193) >>> 0
+  return hash.toString(16).padStart(8, '0')
+}
 
 describe('名乗りの帯', () => {
   const band: Band = { y: 40, half: 20, slant: 16 }
@@ -165,6 +172,30 @@ describe('カードパック', () => {
     expect(new Set(looks).size).toBe(HERO_THEMES.length)
   })
 
+  it('いつもの主人公の袋（地と手前）は、1 ドットも変えない（2026-12-25 に、ほかの袋を足す前の姿）', () => {
+    const prints = Object.fromEntries(HERO_THEMES.map(theme => [theme.id, [paintPackBack, paintPackFront].map(paint => {
+      const at = field(PACK.w, PACK.h)
+      paint(at, theme)
+      return digest(at)
+    }).join(' ')]))
+    expect(prints).toMatchInlineSnapshot(`
+      {
+        "default": "e0441d49 826735bd",
+        "enhancer_lilith": "6f624939 05f453c8",
+        "enhancer_lyra": "0c6d6035 64bfd9e3",
+        "guardian_baldo": "fb2981a7 9cc1e8d1",
+        "guardian_mireille": "393c41c8 d5fa6c2d",
+        "guardian_sylvie": "f2d2a432 ec4eda40",
+        "striker_cain": "63806c1c ce400199",
+        "striker_shion": "4a54df0e 482ee931",
+        "tactician_arle": "ffdff63c 46b02f81",
+        "tactician_theo": "fe0d16e2 6bb28e7f",
+        "tactician_yuno": "d5ddb857 31631dc2",
+        "tutorial_tsukasa": "e49729d7 9650e091",
+      }
+    `)
+  })
+
   it('裂いた所からだけ、上へ光がもれる。右の端から裂けば、右からもれる', () => {
     const middle = PACK.left + PACK.w / 2
     expect(light({})).toEqual([])
@@ -190,6 +221,102 @@ describe('カードパック', () => {
     const counts = [0, 0.5, 0.9].map(gone => light({ tear: 1, gone }).length)
     expect(counts[1]).toBeLessThan(counts[0])
     expect(counts[2]).toBeLessThan(counts[1] / 2)
+  })
+})
+
+describe('いつもと違うカードパック（中身と、仕上げ）', () => {
+  const FINISHES = ['plain', 'elite', 'boss'] as const
+  const DESIGNS: PackDesign[] = (['hero', 'universal', 'mixed'] as const).flatMap(content => FINISHES.map(finish => ({ content, finish })))
+  /** セラ（id は default）。 */
+  const sera = themeOf('default')
+  /** 袋の地（主人公の絵とロゴの下）。 */
+  const ground = (design: PackDesign, look: PackLook = sera) => {
+    const at = field(PACK.w, PACK.h)
+    paintPackGround(at, look, design)
+    return at
+  }
+  /** 豪華な袋にだけ足す、縁の飾り。 */
+  const trims = (design: PackDesign, look: PackLook = sera) => {
+    const at = field(PACK.w, PACK.h)
+    paintPackTrim(at, look, design)
+    paintPackBandTrim(at, design)
+    return at
+  }
+
+  it('いつもの袋（主人公のプール・仕上げなし）は、前からの袋と 1 ドットも違わない。飾りも足さない', () => {
+    expect(sera.id).toBe('default')
+    for (const theme of HERO_THEMES) {
+      const before = field(PACK.w, PACK.h)
+      paintPackBack(before, theme)
+      expect(digest(ground(PLAIN_PACK, theme))).toBe(digest(before))
+      expect(painted(trims(PLAIN_PACK, theme))).toEqual([])
+    }
+  })
+
+  it('中身 3 通り × 仕上げ 3 通りの袋は、どれも違う姿', () => {
+    expect(new Set(DESIGNS.map(design => digest(ground(design)))).size).toBe(9)
+  })
+
+  it('ユニバーサルの袋は、だれが開けても同じ姿（主人公の色を使わない）。仕上げごとには違う', () => {
+    const prints = FINISHES.map(finish => {
+      const each = HERO_THEMES.map(theme => `${digest(ground({ content: 'universal', finish }, theme))} ${digest(trims({ content: 'universal', finish }, theme))}`)
+      expect(new Set(each).size).toBe(1)
+      return each[0]
+    })
+    expect(new Set(prints).size).toBe(3)
+  })
+
+  it('両方入りの袋は、主人公ごとに違う。右下は、ユニバーサルの袋と同じ夜空', () => {
+    const mixed: PackDesign = { content: 'mixed', finish: 'plain' }
+    expect(new Set(HERO_THEMES.map(theme => digest(ground(mixed, theme)))).size).toBe(HERO_THEMES.length)
+    // 継ぎ目と魔法陣から離れた、右下の隅。
+    const corner = (at: Field) => painted(at).filter(({ x, y }) => x > 80 && y > 150 && y < PACK_BAND.top).map(({ color }) => color)
+    expect(corner(ground(mixed))).toEqual(corner(ground({ content: 'universal', finish: 'plain' })))
+    // 左上の隅は、主人公の箔のまま（夜空にしない）。
+    const first = (at: Field) => painted(at).filter(({ x, y }) => x < 30 && y > 30 && y < 50).map(({ color }) => color)
+    expect(first(ground(mixed))).not.toEqual(first(ground({ content: 'universal', finish: 'plain' })))
+  })
+
+  it('豪華な袋の飾りは、袋の端と、帯の上下の線だけ。主人公の絵・ロゴ・帯の字の後ろには、掛からない', () => {
+    for (const design of DESIGNS.filter(({ finish }) => finish !== 'plain')) {
+      const dots = painted(trims(design))
+      expect(dots.length).toBeGreaterThan(0)
+      for (const { x, y } of dots) {
+        const rim = x < 17 || x >= PACK.w - 17
+        const line = [1, 2].includes(Math.min(y - PACK_BAND.top, PACK_BAND.bottom - y))
+        expect(rim || line, `${design.content}-${design.finish} ${x},${y}`).toBe(true)
+      }
+    }
+  })
+
+  it('強敵・ボスの袋だけ、待っている間に光がまたたく（ボスの方が多い）。袋の四角の外へは出ない', () => {
+    const twinkles = (finish: PackFinish) => {
+      let dots = 0
+      for (let ms = 0; ms < 8000; ms += 100) {
+        const at = field(PACK.width, PACK.height)
+        paintGlints(at, ms, finish)
+        for (const { x, y } of painted(at)) {
+          expect(x >= PACK.left && x < PACK.left + PACK.w && y >= PACK.top && y < PACK.top + PACK.h).toBe(true)
+          dots++
+        }
+      }
+      return dots
+    }
+    expect(twinkles('plain')).toBe(0)
+    expect(twinkles('elite')).toBeGreaterThan(0)
+    expect(twinkles('boss')).toBeGreaterThan(twinkles('elite'))
+  })
+
+  it('口からもれる光の色: ボスの袋は金、ユニバーサルの袋は水晶、ほかは主人公の色', () => {
+    const cain = themeOf('striker_cain')
+    expect(cain.tone).not.toBe('crystal')
+    expect(packTone(cain, { content: 'hero', finish: 'plain' })).toBe(cain.tone)
+    expect(packTone(cain, { content: 'hero', finish: 'elite' })).toBe(cain.tone)
+    expect(packTone(cain, { content: 'mixed', finish: 'plain' })).toBe(cain.tone)
+    expect(packTone(cain, { content: 'universal', finish: 'plain' })).toBe('crystal')
+    expect(packTone(cain, { content: 'universal', finish: 'elite' })).toBe('crystal')
+    expect(packTone(cain, { content: 'hero', finish: 'boss' })).toBe('gold')
+    expect(packTone(cain, { content: 'universal', finish: 'boss' })).toBe('gold')
   })
 })
 

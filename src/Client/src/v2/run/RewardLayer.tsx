@@ -1,6 +1,7 @@
 // src/Client/src/v2/run/RewardLayer.tsx
 // 報酬。戦い終えた場所で、左に受け取る物、右にカードの候補を並べて見せる（窓を何枚も開かない）。
 // カードはパックを開けて 1 枚ずつめくり（CardDeal）、宝箱のマスでは、先に箱を開ける（Chest）。
+// 受け取る物が 1 つも無い報酬（イベントのカード報酬）では、左の窓を出さず、カードを真ん中に置く。
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { returnHome } from '../../api/runs'
 import { claimGold, claimPotion, claimRelic, claimSummonCard, editBackpack, pickCard, proceedReward, rerollCardChoices } from '../../api/rewards'
@@ -24,6 +25,7 @@ import { Sheet } from '../ui/kv'
 import { useKvSound } from '../ui/kvHooks'
 import { CardDeal } from './CardDeal'
 import { Chest } from './Chest'
+import { packDesignOf } from './packDesign'
 import { Scene } from './Scene'
 import type { RunCommand, RunTools } from './runTools'
 import { markShow, seenShow } from './seen'
@@ -141,6 +143,8 @@ export function RewardLayer({ tools, reward, clock, chest = false, desk, onClose
   const relicOpen = !!reward.relicId && !reward.relicClaimed
   const potionOpen = !!reward.potionId && !reward.potionClaimed
   const openCount = [goldOpen, relicOpen, potionOpen].filter(Boolean).length
+  /** 左の窓に並ぶ物があるか（受け取り済みの物も、並んだまま残る）。 */
+  const hasLoot = reward.gold > 0 || !!reward.relicId || !!reward.potionId || !!summonId
 
   const leaving = took && !unclaimed && !reward.isBossReward && !busy && !revealing && !needsSorting(tools.run.backpack)
   useEffect(() => {
@@ -242,8 +246,8 @@ export function RewardLayer({ tools, reward, clock, chest = false, desk, onClose
   return (
     <Scene title={chest ? '宝箱' : '報酬'} kind="reward" foot={foot}>
       {chest && <Chest luck={relicLuck(relic?.rarity)} gold={reward.gold} relicId={relicOpen ? reward.relicId : null} opened={wasOpened} fxRef={fxRef} onOpened={openChest} />}
-      <div ref={layerRef} className="kv-reward" data-cards={reward.cardChoices.length > 0 ? 'true' : undefined} data-chest={chest ? 'true' : undefined}>
-        {!sealed && <section className="kv-reward__loot kv-win" aria-label="受け取る物">
+      <div ref={layerRef} className="kv-reward" data-cards={reward.cardChoices.length > 0 ? 'true' : undefined} data-chest={chest ? 'true' : undefined} data-loot={hasLoot ? undefined : 'none'}>
+        {!sealed && hasLoot && <section className="kv-reward__loot kv-win" aria-label="受け取る物">
           <ul>
             {reward.gold > 0 && (
               <Loot id="gold" icon={<img src={systemIcon('gold')} alt="" draggable={false} width={48} height={48} />} name={`ゴールド ${reward.gold}`} claimed={reward.goldClaimed}
@@ -274,7 +278,7 @@ export function RewardLayer({ tools, reward, clock, chest = false, desk, onClose
           <section className="kv-reward__cards" aria-label="カードの報酬" data-claimed={cardsOpen ? undefined : 'true'}>
             <h3 className="kv-ribbon">{cardsOpen ? 'カードを1枚選ぶ' : 'カードは受け取りました'}</h3>
             {cardsOpen && (
-              <CardDeal key={deal} hand={hand} showKey={`cards:${spot}:${deal}`} characterId={run.characterId} picked={picked} busy={busy} fxRef={fxRef}
+              <CardDeal key={deal} hand={hand} showKey={`cards:${spot}:${deal}`} characterId={run.characterId} design={packDesignOf(reward)} picked={picked} busy={busy} fxRef={fxRef}
                 onPick={cardId => setPicked(current => current === cardId ? null : cardId)} onOpen={onDealt}>
                 <button type="button" className="kv-btn" disabled={busy || !picked} onClick={() => void takeCard('pack')}>バックパックへ</button>
                 <button type="button" className="kv-btn kv-btn--key" disabled={busy || !picked} onClick={() => void takeCard('deck')}>デッキに加える</button>

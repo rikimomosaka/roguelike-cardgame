@@ -14,6 +14,7 @@ import { Cry } from '../fx/Cry'
 import { GLOW } from '../fx/glow'
 import { cardLuck, cheer, LUCK_CUE } from '../fx/luck'
 import { AURA_PAD, paintBlade, paintOmen } from '../fx/omenPaint'
+import { packTone, PLAIN_PACK, type PackDesign } from '../fx/packFinish'
 import { PACK } from '../fx/packPaint'
 import { PaintLoop, type Painter } from '../fx/PaintLoop'
 import type { PixelFx, Point } from '../fx/pixelFx'
@@ -25,6 +26,7 @@ import { stageRect, type StageRect } from '../ui/stageRect'
 import { stageNow, useStageSize } from '../ui/useStageSize'
 import { world } from '../world/world'
 import { CardPack } from './CardPack'
+import { packDesignName } from './packDesign'
 import { dealBeats, EDGE_MS, holdMs, omenOf, SPOT_MS } from './packShow'
 import { PackTable } from './packTable'
 import { rewardFan } from './runLogic'
@@ -37,6 +39,8 @@ type Props = {
   showKey: string
   /** 袋に刷る主人公。 */
   characterId: string
+  /** 袋の種類（中身と仕上げ）。省くと、いつもの主人公の袋。 */
+  design?: PackDesign
   picked: string | null
   busy: boolean
   fxRef: RefObject<PixelFx | null>
@@ -72,7 +76,7 @@ function Blade({ h, ms, grand }: { h: number; ms: number; grand: boolean }) {
   return <PaintLoop className="kv-deal__blade" width={90} height={h + 38} dot={DOT} ms={ms} paint={paint} />
 }
 
-export function CardDeal({ hand, showKey, characterId, picked, busy, fxRef, onPick, onOpen, children }: Props) {
+export function CardDeal({ hand, showKey, characterId, design = PLAIN_PACK, picked, busy, fxRef, onPick, onOpen, children }: Props) {
   const { effectiveMotionLevel: motion } = usePresentationSettings()
   const { catalog } = useCardCatalog()
   const sound = useKvSound()
@@ -100,7 +104,7 @@ export function CardDeal({ hand, showKey, characterId, picked, busy, fxRef, onPi
 
   // 進行に合わせて付ける、絵と音。
   useEffect(() => {
-    const { tone } = themeOf(characterId)
+    const tone = packTone(themeOf(characterId), design)
     const packRect = () => packRef.current && stageRect(packRef.current)
     table.configure({
       lucks, omens, motion,
@@ -283,9 +287,9 @@ export function CardDeal({ hand, showKey, characterId, picked, busy, fxRef, onPi
           )
         })}
         {(packed || stage === 'dealing') && (
-          <button ref={packRef} type="button" className="kv-pack" aria-label="カードパックを開ける" aria-hidden={packed ? undefined : true}
+          <button ref={packRef} type="button" className="kv-pack" data-design={packDesignName(design)} aria-label="カードパックを開ける" aria-hidden={packed ? undefined : true}
             style={{ width: PACK.w * packDot, height: PACK.h * packDot }}>
-            <CardPack characterId={characterId} count={cards.length} dot={packDot} tearAt={table.tearAt} opened={!packed} />
+            <CardPack characterId={characterId} design={design} count={cards.length} dot={packDot} tearAt={table.tearAt} opened={!packed} />
           </button>
         )}
       </div>

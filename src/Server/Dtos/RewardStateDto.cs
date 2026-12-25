@@ -14,7 +14,11 @@ public sealed record RewardStateDto(
     bool RerollAvailable,      // Phase 10.6.B T7: derived from PassiveCapability check
     // サモンカード（倒した敵が落とした物。別枠）。null は落ちなかった。
     string? SummonCardId = null,
-    bool SummonCardClaimed = true);
+    bool SummonCardClaimed = true,
+    // カードの候補を引いたプール（Class / Universal / Mixed）と、報酬の出所（Battle / Elite / Boss / Event / Treasure）。
+    // 画面が、カードパックの表紙を選ぶのに使う。
+    string CardPoolKind = "Class",
+    string Source = "Battle");
 
 /// <summary>
 /// サモンカードで呼べる相手（敵または召喚キャラ）。DescriptionTemplate の {hp} に今の HP を入れるとカードの文になる。

@@ -290,6 +290,53 @@ describe('戦いの報酬', () => {
     })
   })
 
+  describe('受け取る物の窓と、袋の表紙（2026-12-25）', () => {
+    const layer = () => document.querySelector<HTMLElement>('.kv-reward')!
+    const pack = () => document.querySelector<HTMLElement>('.kv-pack')?.dataset.design
+    /** イベントでもらう、カードだけの報酬（ゴールドも、レリックも、ポーションも無い）。 */
+    const gift = (over: Partial<RewardStateDto> = {}) => reward({
+      gold: 0, goldClaimed: true, relicId: null, relicClaimed: true, cardChoices: ['jab', 'wall'], cardStatus: 'Pending', source: 'Event', ...over,
+    })
+
+    it('受け取る物が 1 つも無い報酬は、左の窓を出さない（空の窓を残さない）。カードは、画面の真ん中へ', async () => {
+      stand.motion = 'full'
+      open(gift({ cardPoolKind: 'Universal' }))
+      expect(loot()).toBeNull()
+      expect(layer()).toHaveAttribute('data-loot', 'none')
+      expect(layer()).toHaveAttribute('data-cards', 'true')
+      // 袋を開けた後も、選んでいる間も、出さない。
+      await press('まとめてめくる')
+      await wait(2000)
+      expect(loot()).toBeNull()
+      await press('鉄壁')
+      expect(loot()).toBeNull()
+      expect(layer()).toHaveAttribute('data-loot', 'none')
+    })
+
+    it('受け取る物が 1 つでもある報酬は、今までどおり、左に窓を出す（受け取った後も、受取済の行が残る）', async () => {
+      for (const some of [{ gold: 12, goldClaimed: false }, { potionId: 'tonic' }, { relicId: 'crown', relicClaimed: false }, { gold: 12, goldClaimed: true }]) {
+        open(gift(some))
+        expect(loot()).not.toBeNull()
+        expect(layer()).not.toHaveAttribute('data-loot')
+        cleanup()
+      }
+    })
+
+    it.each([
+      ['ふつうの戦闘', { cardPoolKind: 'Class', source: 'Battle' }, 'hero-plain'],
+      ['強敵との戦闘', { cardPoolKind: 'Class', source: 'Elite' }, 'hero-elite'],
+      ['ボスとの戦闘', { cardPoolKind: 'Class', source: 'Boss', isBossReward: true }, 'hero-boss'],
+      ['イベント（ユニバーサルのカード）', { cardPoolKind: 'Universal', source: 'Event' }, 'universal-plain'],
+      ['イベント（クラスとユニバーサルの両方から）', { cardPoolKind: 'Mixed', source: 'Event' }, 'mixed-plain'],
+      ['イベント（主人公のプールから）', { cardPoolKind: 'Class', source: 'Event' }, 'hero-plain'],
+      ['プールと出所を返さない、前のサーバー', { cardPoolKind: undefined, source: undefined }, 'hero-plain'],
+    ] as const)('袋の表紙は、サーバーが言う中身と出所で決める: %s', (_name, facts, design) => {
+      stand.motion = 'full'
+      open(gift({ gold: 12, goldClaimed: false, ...facts }))
+      expect(pack()).toBe(design)
+    })
+  })
+
   it('層のボスの報酬は、全部受け取っても勝手に閉じない（次の層へ進むか、帰るかを選ぶ）', async () => {
     const { onClose } = open(reward({ isBossReward: true, relicId: null, relicClaimed: true }))
     await press('ゴールド 40を受け取る')

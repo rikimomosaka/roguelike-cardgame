@@ -139,6 +139,38 @@ public class EventResolverTests
             Assert.Equal(CardPoolClass.Universal, catalog.Cards[id].PoolClass));
     }
 
+    // 画面は、引いたプールと出所でカードパックの表紙を選ぶ。イベントのカード報酬は、指定のプールをそのまま残す。
+    [Theory]
+    [InlineData(EventCardPool.Universal, CardRewardPoolKind.Universal)]
+    [InlineData(EventCardPool.Class, CardRewardPoolKind.Class)]
+    [InlineData(EventCardPool.Any, CardRewardPoolKind.Mixed)]
+    public void ApplyChoice_GrantCardReward_RecordsPoolAndEventSource(EventCardPool pool, CardRewardPoolKind expected)
+    {
+        var inst = MakeInstance(new EventChoice("card",
+            null, ImmutableArray.Create<EventEffect>(new EventEffect.GrantCardReward(pool))));
+        var s0 = Base() with { ActiveEvent = inst };
+
+        var s1 = EventResolver.ApplyChoice(s0, 0, Catalog, new SequentialRng(1UL));
+
+        Assert.Equal(expected, s1.ActiveReward!.CardPoolKind);
+        Assert.Equal(RewardSource.Event, s1.ActiveReward.Source);
+    }
+
+    [Fact]
+    public void ApplyChoice_GrantCardReward_FilteredAnyPool_IsMixed()
+    {
+        // 木こりの小屋と同じ指定（両方のプールから、アタックだけ）。
+        var inst = MakeInstance(new EventChoice("card",
+            null, ImmutableArray.Create<EventEffect>(new EventEffect.GrantCardReward(EventCardPool.Any, CardType: CardType.Attack))));
+        var s0 = Base() with { ActiveEvent = inst };
+
+        var s1 = EventResolver.ApplyChoice(s0, 0, Catalog, new SequentialRng(1UL));
+
+        Assert.NotEmpty(s1.ActiveReward!.CardChoices);
+        Assert.Equal(CardRewardPoolKind.Mixed, s1.ActiveReward.CardPoolKind);
+        Assert.Equal(RewardSource.Event, s1.ActiveReward.Source);
+    }
+
     [Fact]
     public void ApplyChoice_GrantCardReward_WhenUniversalPoolIsEmpty_MarksCardsClaimed()
     {

@@ -539,7 +539,14 @@ public static class EventResolver
             PotionId: null, PotionClaimed: true,
             CardChoices: picks,
             CardStatus: picks.IsEmpty ? CardRewardStatus.Claimed : CardRewardStatus.Pending,
-            CardPoolKind: reward.Pool == EventCardPool.Class ? CardRewardPoolKind.Class : CardRewardPoolKind.Universal);
+            // 引いたプールを、そのまま残す（画面が、カードパックの表紙を選ぶ。リロールできるのは Class だけ）。
+            CardPoolKind: reward.Pool switch
+            {
+                EventCardPool.Class => CardRewardPoolKind.Class,
+                EventCardPool.Universal => CardRewardPoolKind.Universal,
+                _ => CardRewardPoolKind.Mixed,
+            },
+            Source: RewardSource.Event);
         return RewardActions.AssignReward(s, cardOnly, s.RewardRngState, catalog);
     }
 

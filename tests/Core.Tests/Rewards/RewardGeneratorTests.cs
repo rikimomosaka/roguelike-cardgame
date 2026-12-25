@@ -180,6 +180,63 @@ public class RewardGeneratorTests
         }
     }
 
+    // 報酬の出所は、画面がカードパックの表紙を選ぶのに使う。戦闘は、カードの候補を引く表（通常・強敵・ボス）で分ける。
+    [Theory]
+    [InlineData(EnemyTier.Weak, RewardSource.Battle)]
+    [InlineData(EnemyTier.Strong, RewardSource.Battle)]
+    [InlineData(EnemyTier.Elite, RewardSource.Elite)]
+    [InlineData(EnemyTier.Boss, RewardSource.Boss)]
+    public void GenerateFromEnemy_RecordsSourceByTier_AndClassPool(EnemyTier tier, RewardSource expected)
+    {
+        var catalog = Cat();
+        var (reward, _) = RewardGenerator.Generate(
+            new RewardContext.FromEnemy(new EnemyPool(1, tier)),
+            new RewardRngState(40, 0), ImmutableArray<string>.Empty,
+            catalog.RewardTables["act1"], catalog, new SequentialRng(7UL), Sample());
+
+        Assert.Equal(expected, reward.Source);
+        Assert.Equal(CardRewardPoolKind.Class, reward.CardPoolKind);
+    }
+
+    [Theory]
+    [InlineData(NonBattleRewardKind.Treasure, RewardSource.Treasure)]
+    [InlineData(NonBattleRewardKind.Event, RewardSource.Event)]
+    public void GenerateFromNonBattle_RecordsSource(NonBattleRewardKind kind, RewardSource expected)
+    {
+        var catalog = Cat();
+        var (reward, _) = RewardGenerator.Generate(
+            new RewardContext.FromNonBattle(kind),
+            new RewardRngState(40, 0), ImmutableArray<string>.Empty,
+            catalog.RewardTables["act1"], catalog, new SequentialRng(7UL), Sample());
+
+        Assert.Equal(expected, reward.Source);
+    }
+
+    [Fact]
+    public void RewardSourceAndPool_SurviveSave_AndOldSavesReadAsBattleClass()
+    {
+        var reward = new RewardState(
+            Gold: 0, GoldClaimed: true, PotionId: null, PotionClaimed: true,
+            CardChoices: ImmutableArray.Create("universal_basic_attack"),
+            CardStatus: CardRewardStatus.Pending,
+            CardPoolKind: CardRewardPoolKind.Mixed,
+            Source: RewardSource.Elite);
+        var json = System.Text.Json.Nodes.JsonNode.Parse(
+            RunStateSerializer.Serialize(Sample() with { ActiveReward = reward }))!;
+
+        var saved = RunStateSerializer.Deserialize(json.ToJsonString()).ActiveReward!;
+        Assert.Equal(RewardSource.Elite, saved.Source);
+        Assert.Equal(CardRewardPoolKind.Mixed, saved.CardPoolKind);
+
+        // この項目が無い頃のセーブ。
+        var old = json["activeReward"]!.AsObject();
+        Assert.True(old.Remove("source"));
+        Assert.True(old.Remove("cardPoolKind"));
+        var legacy = RunStateSerializer.Deserialize(json.ToJsonString()).ActiveReward!;
+        Assert.Equal(RewardSource.Battle, legacy.Source);
+        Assert.Equal(CardRewardPoolKind.Class, legacy.CardPoolKind);
+    }
+
     [Fact]
     public void GenerateFromNonBattle_Treasure_AlwaysYieldsGoldAndRelic_NoPotionNoCards()
     {

@@ -59,7 +59,8 @@ public static class RewardGenerator
             CardChoices: ImmutableArray<string>.Empty,
             CardStatus: CardRewardStatus.Claimed,
             RelicId: relic,
-            RelicClaimed: relic is null);
+            RelicClaimed: relic is null,
+            Source: RewardSource.Treasure);
         return (reward, rngState);
     }
 
@@ -73,9 +74,18 @@ public static class RewardGenerator
             Gold: gold, GoldClaimed: false,
             PotionId: null, PotionClaimed: true,
             CardChoices: ImmutableArray<string>.Empty,
-            CardStatus: CardRewardStatus.Claimed);
+            CardStatus: CardRewardStatus.Claimed,
+            Source: RewardSource.Event);
         return (reward, rngState);
     }
+
+    /// <summary>戦闘の報酬の出所。カードの候補を引く表（通常・強敵・ボス）と同じ分け方。</summary>
+    private static RewardSource SourceOf(EnemyTier tier) => tier switch
+    {
+        EnemyTier.Elite => RewardSource.Elite,
+        EnemyTier.Boss => RewardSource.Boss,
+        _ => RewardSource.Battle,
+    };
 
     private static (RewardState, RewardRngState) GenerateFromEnemy(
         EnemyPool pool, RewardRngState rngState,
@@ -133,7 +143,8 @@ public static class RewardGenerator
             Gold: gold, GoldClaimed: false,
             PotionId: potionId, PotionClaimed: potionId is null,
             CardChoices: picks,
-            CardStatus: picks.IsEmpty ? CardRewardStatus.Claimed : CardRewardStatus.Pending);
+            CardStatus: picks.IsEmpty ? CardRewardStatus.Claimed : CardRewardStatus.Pending,
+            Source: SourceOf(pool.Tier));
         return (reward, newRng);
     }
 

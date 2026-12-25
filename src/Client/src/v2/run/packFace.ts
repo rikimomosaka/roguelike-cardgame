@@ -1,9 +1,13 @@
 // src/Client/src/v2/run/packFace.ts
 // カードパックの袋の表を、1 枚の絵にする。ドットで打った箔（fx/packPaint.ts）の上に、主人公のきれいな立ち絵・ロゴ・名前を刷る。
 // 絵や字が届く前と、きれいな立ち絵の無い主人公は、代わりに主人公の紋を大きく刷る。
+// 中身が主人公のプールでない袋（ユニバーサル・両方）は、主人公を刷らずに、真ん中へロゴを大きく刷る。袋ごとの地と仕上げは fx/packFinish.ts。
 import { TITLE_LOGO } from '../../presentation/assets'
 import {
-  isTorn, PACK, PACK_BAND, PACK_CREST, PACK_FOCUS, packSeam, packSink, paintMouth, paintPackBack, paintPackCrest, paintPackFront, paintRip, paintSheen, stripShift,
+  PACK_HEART, paintGlints, paintPackBandTrim, paintPackGround, paintPackTrim, PLAIN_PACK, UNIVERSAL_LOOK, type PackDesign, type PackFinish,
+} from '../fx/packFinish'
+import {
+  isTorn, PACK, PACK_BAND, PACK_CREST, PACK_FOCUS, packSeam, packSink, paintMouth, paintPackCrest, paintPackFront, paintRip, paintSheen, stripShift,
   type PackLook, type PackPose,
 } from '../fx/packPaint'
 import type { Field } from '../fx/plot'
@@ -18,9 +22,19 @@ const FINE = GRAIN / 2
 const FIGURE = 0.47
 /** ロゴの幅（舞台の px）と、上の端（ドット）。 */
 const LOGO = { width: 146, top: 22.5, ratio: 581 / 880 } as const
+/** 主人公を刷らない袋の、真ん中に置くロゴの幅（舞台の px）。袋の幅（240）に、切れずに収まる。 */
+const LOGO_WIDE = 196
+/** 豪華な袋の、2 行目の字の色（箔押しの金）。 */
+const GOLD_INK = '#FFDF6B'
 
 export type PackLabel = { name: string; count: number }
 const contents = (count: number) => `カード${count}枚入り`
+/** 帯に刷る 2 行（だれのカードか・何枚入りか）。 */
+export function packLines({ name, count }: PackLabel, { content }: PackDesign): readonly [string, string] {
+  if (content === 'universal') return ['ユニバーサル', contents(count)]
+  if (content === 'mixed') return [name, `＋ユニバーサル ${count}枚入り`]
+  return [name, contents(count)]
+}
 /** 字の書体（size は舞台の px）。 */
 const FONT = (size: number) => `${size * FINE}px 'DotGothic16', monospace`
 
@@ -79,15 +93,19 @@ function write(ctx: CanvasRenderingContext2D, text: string, x: number, y: number
 
 export type PackPictures = { hero: CanvasImageSource | null; logo: CanvasImageSource | null }
 
-/** 袋の表を 1 枚描く。 */
-export function printPack(characterId: string, look: PackLook, { name, count }: PackLabel, { hero, logo }: PackPictures): HTMLCanvasElement {
+/** 袋の表を 1 枚描く。design = 袋の種類（省くと、いつもの主人公の袋）。 */
+export function printPack(characterId: string, look: PackLook, label: PackLabel, { hero, logo }: PackPictures, design: PackDesign = PLAIN_PACK): HTMLCanvasElement {
   const face = sheet(PACK.w * GRAIN, PACK.h * GRAIN)
   const ctx = face.getContext('2d')
   if (!ctx) return face
-  const art = standingOf(characterId)
+  // 主人公を刷るのは、その主人公のプールの袋だけ。
+  const figure = design.content === 'hero'
+  const art = figure ? standingOf(characterId) : null
+  /** 帯と紋の姿（ユニバーサルの袋は、だれの物でもない姿）。 */
+  const own = design.content === 'universal' ? UNIVERSAL_LOOK : look
   lay(ctx, field => {
-    paintPackBack(field, look)
-    if (!hero || !art) paintPackCrest(field, look)
+    paintPackGround(field, look, design)
+    if (figure && (!hero || !art)) paintPackCrest(field, look)
   })
   // 封より下の、袋の中にだけ刷る。
   ctx.save()
@@ -104,15 +122,25 @@ export function printPack(characterId: string, look: PackLook, { name, count }: 
     }, [['rgba(7, 10, 28, 0.5)', 5 * FINE], ['#ffffff', 2 * FINE]])
   }
   if (logo) {
-    const width = LOGO.width * FINE
-    print(ctx, logo, { left: (face.width - width) / 2, top: LOGO.top * GRAIN, width, height: width * LOGO.ratio }, [['rgba(7, 10, 28, 0.86)', 1.5 * FINE]])
+    // 主人公のいる袋は上に小さく、いない袋は真ん中に大きく（ロゴは、どちらも切らずに全部刷る）。
+    const width = (figure ? LOGO.width : LOGO_WIDE) * FINE
+    const height = width * LOGO.ratio
+    const top = figure ? LOGO.top * GRAIN : PACK_HEART.y * GRAIN - height / 2
+    print(ctx, logo, { left: (face.width - width) / 2, top, width, height }, [['rgba(7, 10, 28, 0.86)', 1.5 * FINE]])
   }
   ctx.restore()
-  lay(ctx, field => paintPackFront(field, look))
+  lay(ctx, field => {
+    paintPackTrim(field, look, design)
+    paintPackFront(field, own)
+    paintPackBandTrim(field, design)
+  })
+  const [whose, inside] = packLines(label, design)
   const x = (PACK_CREST.left + PACK_CREST.size + 3) * GRAIN
   const wide = (PACK.w - 5) * GRAIN - x
-  if (name) write(ctx, name, x, (PACK_BAND.top + 9.5) * GRAIN, 18, '#ffffff', wide)
-  write(ctx, contents(count), x, (PACK_BAND.top + 19) * GRAIN, 14, look.kit.metal.light, wide)
+  if (whose) write(ctx, whose, x, (PACK_BAND.top + 9.5) * GRAIN, 18, '#ffffff', wide)
+  // 2 行目の色: 豪華な袋は箔押しの金、両方入りの袋はユニバーサルの袋と同じ銀、ほかはその袋の金属の色。
+  const ink = design.finish !== 'plain' ? GOLD_INK : design.content === 'mixed' ? UNIVERSAL_LOOK.kit.metal.light : own.kit.metal.light
+  write(ctx, inside, x, (PACK_BAND.top + 19) * GRAIN, 14, ink, wide)
   return face
 }
 
@@ -139,13 +167,13 @@ function picture(src: string): Promise<HTMLImageElement | null> {
   return made
 }
 
-/** 袋に刷る絵を読む。字も、刷る前に届かせておく。 */
-export async function packPictures(characterId: string, { name, count }: PackLabel): Promise<PackPictures> {
-  const art = standingOf(characterId)
+/** 袋に刷る絵を読む。字も、刷る前に届かせておく。主人公の絵を読むのは、主人公を刷る袋だけ。 */
+export async function packPictures(characterId: string, label: PackLabel, design: PackDesign = PLAIN_PACK): Promise<PackPictures> {
+  const art = design.content === 'hero' ? standingOf(characterId) : null
   const [hero, logo] = await Promise.all([
     art ? picture(art.close) : null,
     picture(TITLE_LOGO),
-    document.fonts?.load(FONT(18), `${name}${contents(count)}`).catch(() => null),
+    document.fonts?.load(FONT(18), packLines(label, design).join('')).catch(() => null),
   ])
   return { hero, logo }
 }
@@ -189,12 +217,14 @@ export function packPainter(ctx: CanvasRenderingContext2D) {
     on.fillRect(0, 0, width, height)
     on.globalCompositeOperation = 'source-over'
   }
-  return (face: HTMLCanvasElement, pose: PackPose, sheen: number) => {
+  /** glints = 豪華な袋の上でまたたく光（待っている間だけ）。 */
+  return (face: HTMLCanvasElement, pose: PackPose, sheen: number, glints: { ms: number; finish: PackFinish } | null = null) => {
     ctx.clearRect(0, 0, width, height)
     ctx.imageSmoothingEnabled = false
     if (pose.tear <= 0) {
       ctx.drawImage(face, left * GRAIN, top * GRAIN)
       if (sheen > 0) stamp('source-atop', on => paintSheen(on, sheen))
+      if (glints) stamp('source-atop', on => paintGlints(on, glints.ms, glints.finish))
       return
     }
     // 袋。裂けた列は、裂け目から下だけ。

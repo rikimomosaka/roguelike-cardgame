@@ -211,6 +211,7 @@ html[data-ui='v2'][data-compact] .kv-run[data-party] .kv-shop__terms { top: 92px
 /* 報酬 */
 html[data-ui='v2'][data-compact] .kv-reward { top: 60px; bottom: 88px; }
 html[data-ui='v2'][data-compact] .kv-reward[data-cards] { grid-template-columns: 480px minmax(0, 1fr); }
+html[data-ui='v2'][data-compact] .kv-reward[data-cards][data-loot='none'] { grid-template-columns: minmax(0, 1fr); }
 html[data-ui='v2'][data-compact] .kv-reward__cards { gap: 10px; padding-top: 0; }
 html[data-ui='v2'][data-compact] .kv-reward__fan { min-height: 396px; --kv-pack-up: 31px; --kv-rise: -176px; }
 html[data-ui='v2'][data-compact] .kv-reward__loot { gap: 6px; padding: 4px 8px 8px; }

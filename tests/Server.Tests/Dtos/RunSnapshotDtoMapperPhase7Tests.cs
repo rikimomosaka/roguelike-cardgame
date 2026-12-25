@@ -170,6 +170,27 @@ public class RunSnapshotDtoMapperPhase7Tests
 
         Assert.True(classDto.Run.ActiveReward!.RerollAvailable);
         Assert.False(universalDto.Run.ActiveReward!.RerollAvailable);
+        // 引いたプールと出所は、画面がカードパックの表紙を選ぶのに使う。
+        Assert.Equal("Class", classDto.Run.ActiveReward.CardPoolKind);
+        Assert.Equal("Battle", classDto.Run.ActiveReward.Source);
+        Assert.Equal("Universal", universalDto.Run.ActiveReward.CardPoolKind);
+
+        var mixedEliteDto = RunSnapshotDtoMapper.From(
+            state with
+            {
+                ActiveReward = classReward with
+                {
+                    CardPoolKind = CardRewardPoolKind.Mixed,
+                    Source = RewardSource.Elite,
+                },
+            },
+            map,
+            cat);
+        Assert.Equal("Mixed", mixedEliteDto.Run.ActiveReward!.CardPoolKind);
+        Assert.Equal("Elite", mixedEliteDto.Run.ActiveReward.Source);
+        Assert.False(mixedEliteDto.Run.ActiveReward.RerollAvailable);
+        // 1 人の旅でも、メンバーの写しに同じ物が入る。
+        Assert.Equal("Elite", Assert.Single(mixedEliteDto.Run.PartyMembers).ActiveReward!.Source);
     }
 
     [Fact]

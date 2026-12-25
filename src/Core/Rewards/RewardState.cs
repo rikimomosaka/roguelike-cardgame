@@ -13,6 +13,22 @@ public enum CardRewardPoolKind
 {
     Class = 0,
     Universal,
+    /// <summary>クラスとユニバーサルの両方から引いた（イベントの pool: any）。リロールできないのは Universal と同じ。</summary>
+    Mixed,
+}
+
+/// <summary>
+/// 報酬の出所。戦闘は、カードの候補を引いた表（通常・強敵・ボス）で分ける。
+/// 画面が、カードパックの表紙を選ぶのに使う（進行の判定には使わない。ボスの進行は <see cref="RewardState.IsBossReward"/>）。
+/// Battle が 0 なので、この項目が無い頃のセーブは通常の戦闘として読む。
+/// </summary>
+public enum RewardSource
+{
+    Battle = 0,
+    Elite,
+    Boss,
+    Event,
+    Treasure,
 }
 
 public enum NonBattleRewardKind { Event, Treasure }
@@ -37,7 +53,8 @@ public sealed record RewardState(
     CardRewardPoolKind CardPoolKind = CardRewardPoolKind.Class,  // Phase 10.6.B T7
     // サモンカード（倒した敵が落とした物。ほかの報酬とは別枠で、受け取らずに進んでもよい）。null は落ちなかった。
     string? SummonCardId = null,
-    bool SummonCardClaimed = true);
+    bool SummonCardClaimed = true,
+    RewardSource Source = RewardSource.Battle);
 
 public sealed record RewardRngState(
     int PotionChancePercent,

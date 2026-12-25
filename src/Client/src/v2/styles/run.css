@@ -437,6 +437,8 @@
 /* 場面の余白から始めたなぞりも、指で画面を動かす操作に取られないようにする（CardDeal.tsx）。 */
 .kv-scene--reward { touch-action: none; }
 .kv-reward[data-cards] { grid-template-columns: 420px minmax(0, 1fr); justify-content: stretch; }
+/* 受け取る物が無い時（イベントのカード報酬）は、左の窓を出さずに、カードを真ん中に置く。 */
+.kv-reward[data-cards][data-loot='none'] { grid-template-columns: minmax(0, 1fr); }
 .kv-reward[data-chest] { grid-template-columns: 440px; justify-content: end; padding-right: 5%; pointer-events: none; }
 .kv-reward[data-chest] > * { pointer-events: auto; }
 /* 隣の札の光は、この窓の後ろを通す。 */

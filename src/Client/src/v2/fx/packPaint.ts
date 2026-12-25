@@ -10,9 +10,9 @@ import { NIGHT, pack, star, TONE, type Field, type Tone } from './plot'
 
 /** 絵の大きさ（ドット）と、その中の袋。まわりは、めくれた端と光のための余白。seam = 裂ける線（袋の上の端から）。 */
 export const PACK = { width: 172, height: 270, left: 26, top: 34, w: 120, h: 220, seam: 22 } as const
-const MID = PACK.w / 2
+export const MID = PACK.w / 2
 /** 下の封が始まる所。 */
-const FOOT = PACK.h - PACK.seam
+export const FOOT = PACK.h - PACK.seam
 /** 光が放射に広がる真ん中。主人公の顔は、ここへ来る。 */
 export const PACK_FOCUS = { x: MID, y: 107 } as const
 /** 名前を刷る下の帯と、その左の端に留めた、主人公の紋（エナジーの器と同じ形）。 */
@@ -22,27 +22,27 @@ export const PACK_CREST = { left: 3, top: 160, size: 37 } as const
 /** 袋の姿を決める物。 */
 export type PackLook = Pick<HeroTheme, 'tone' | 'accent' | 'mark' | 'kit'>
 
-const inks = (...paints: Paint[]) => paints.map(pack)
+export const inks = (...paints: Paint[]) => paints.map(pack)
 /** 口からのぞく、札の縁。 */
 const PAPER = inks('#8D7FA8', '#E9E2F6')
 
 const channel = (color: number, shift: number) => (color >>> shift) & 255
 /** 2 つの色の間。 */
-const mix = (a: number, b: number, t: number) => [0, 8, 16].reduce((made, shift) => made | Math.round(channel(a, shift) + (channel(b, shift) - channel(a, shift)) * t) << shift, 255 << 24) >>> 0
+export const mix = (a: number, b: number, t: number) => [0, 8, 16].reduce((made, shift) => made | Math.round(channel(a, shift) + (channel(b, shift) - channel(a, shift)) * t) << shift, 255 << 24) >>> 0
 /** 透ける白（照り）と、透ける影。 */
-const shine = (alpha: number) => (Math.round(alpha * 255) << 24 | 0xffffff) >>> 0
+export const shine = (alpha: number) => (Math.round(alpha * 255) << 24 | 0xffffff) >>> 0
 const shadow = (alpha: number) => (Math.round(alpha * 255) << 24 | (NIGHT & 0xffffff)) >>> 0
 
 /** 箔の 7 段（暗い方から）。 */
-function foilOf(tone: Tone): readonly number[] {
+export function foilOf(tone: Tone): readonly number[] {
   const [glint, light, body, deep] = TONE[tone]
   return [mix(NIGHT, deep, 0.34), mix(NIGHT, deep, 0.68), deep, mix(deep, body, 0.55), body, light, glint]
 }
 /** 封の金属の 6 段（暗い方から）。 */
-const metalOf = ({ metal }: HeroTheme['kit']) => [mix(NIGHT, pack(metal.deep), 0.6), ...inks(metal.deep, metal.dark, metal.mid, metal.light, metal.bright)]
+export const metalOf = ({ metal }: HeroTheme['kit']) => [mix(NIGHT, pack(metal.deep), 0.6), ...inks(metal.deep, metal.dark, metal.mid, metal.light, metal.bright)]
 
 /** 段（小数）を、網目で 2 つの色に打ち分ける。 */
-function step(ramp: readonly number[], x: number, y: number, level: number): number {
+export function step(ramp: readonly number[], x: number, y: number, level: number): number {
   const base = Math.floor(level)
   return ramp[Math.max(0, Math.min(ramp.length - 1, base + (bayer(x & 3, y & 3) < level - base ? 1 : 0)))]
 }
@@ -59,7 +59,7 @@ function crest(field: Field, { kit }: PackLook, left: number, top: number, size:
 /** 上下の切り口の、ぎざぎざ。 */
 const TEETH = [0, 1, 2, 3, 2, 1]
 /** 袋の内側か（0 = 外、1 = いちばん外の 1 ドット、2 以上 = 中）。横は、ふくらんだ分だけ真ん中が引っ込む。 */
-function depth(x: number, y: number): number {
+export function depth(x: number, y: number): number {
   const puff = Math.round(2.2 * Math.sin(Math.PI * Math.max(0, Math.min(1, (y - PACK.seam) / (FOOT - PACK.seam)))))
   const side = Math.min(x, PACK.w - 1 - x) - puff
   const end = Math.min(y - TEETH[x % 6], PACK.h - 1 - y - TEETH[(x + 3) % 6])
@@ -71,9 +71,23 @@ const JAG = [0, 1, 0, -1, 0, 2, 1, 0, -1, 1, 0, 1, -1, 0, 1, 2, 0]
 export const packSeam = (x: number) => PACK.seam - 1 + JAG[x % JAG.length]
 
 /** 封に押した筋。 */
-const RIDGE = [1, 0.2, -1, -0.3]
+export const RIDGE = [1, 0.2, -1, -0.3]
 /** 封の近くに寄るしわ（始まる x・傾き・長さ）。 */
 const CREASES = [[9, 0.5, 18], [21, 0.22, 13], [34, 0.1, 22], [47, -0.12, 15], [63, 0.1, 19], [77, -0.16, 13], [90, -0.12, 21], [103, -0.34, 15], [112, -0.5, 17]] as const
+
+/** 主人公の色の箔の 1 ドット: 真ん中から広がる 14 本の光と、散らした小さな印。 */
+export function foilAt(foil: readonly number[], rows: readonly string[], x: number, y: number): number {
+  const dx = x + 0.5 - PACK_FOCUS.x
+  const dy = y + 0.5 - PACK_FOCUS.y
+  const r = Math.hypot(dx, dy)
+  // 14 本の光。真ん中ほど明るく、四隅は沈む。
+  const ray = ((Math.atan2(dy, dx) / (Math.PI * 2) + 1) * 14 + 0.25) % 1 < 0.5 ? 0.72 : -0.72
+  let level = 5.9 - r / 23 + ray * Math.min(1, r / 24)
+  // 箔に散らした、小さな印。
+  const [gx, gy] = [(x + (Math.floor(y / 17) % 2) * 11) % 22 - 8, y % 17 - 6]
+  if (r > 44 && rows[gy]?.[gx] === '#') level += 0.95
+  return step(foil, x, y, level)
+}
 
 /** 袋の地: 封の金属と、主人公の色の箔に放射の光。主人公の絵は、この上に刷る。 */
 export function paintPackBack(field: Field, { tone, accent, mark, kit }: PackLook) {
@@ -94,18 +108,7 @@ export function paintPackBack(field: Field, { tone, accent, mark, kit }: PackLoo
         const press = fromEnd === 6 || fromEnd === 16 ? -1.3 : fromEnd === 7 || fromEnd === 17 ? 0.9 : 0
         field.out[at] = step(metal, x, y, 2.9 + 1.1 * Math.cos(u * 1.8 + 0.6) + RIDGE[x % 4] * 0.9 + press)
       } else if (fromEnd === seam - 1) field.out[at] = metal[0]
-      else {
-        const dx = x + 0.5 - PACK_FOCUS.x
-        const dy = y + 0.5 - PACK_FOCUS.y
-        const r = Math.hypot(dx, dy)
-        // 14 本の光。真ん中ほど明るく、四隅は沈む。
-        const ray = ((Math.atan2(dy, dx) / (Math.PI * 2) + 1) * 14 + 0.25) % 1 < 0.5 ? 0.72 : -0.72
-        let level = 5.9 - r / 23 + ray * Math.min(1, r / 24)
-        // 箔に散らした、小さな印。
-        const [gx, gy] = [(x + (Math.floor(y / 17) % 2) * 11) % 22 - 8, y % 17 - 6]
-        if (r > 44 && rows[gy]?.[gx] === '#') level += 0.95
-        field.out[at] = step(foil, x, y, level)
-      }
+      else field.out[at] = foilAt(foil, rows, x, y)
     }
   }
   // 顔の後ろの、二重の輪。

@@ -133,6 +133,10 @@ export type RewardStateDto = {
   /** サモンカード（倒した敵が落とした物。別枠）。落ちなかった時は null。古いサーバーでは無い。 */
   summonCardId?: string | null
   summonCardClaimed?: boolean
+  /** カードの候補を引いたプール（Mixed = クラスとユニバーサルの両方）。古いサーバーでは無い（Class として扱う）。 */
+  cardPoolKind?: 'Class' | 'Universal' | 'Mixed'
+  /** 報酬の出所。カードパックの表紙を選ぶのに使う。古いサーバーでは無い（Battle として扱う）。 */
+  source?: 'Battle' | 'Elite' | 'Boss' | 'Event' | 'Treasure'
 }
 
 export type ActStartRelicChoiceDto = {
