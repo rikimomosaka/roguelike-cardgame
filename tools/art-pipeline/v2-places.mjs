@@ -25,15 +25,18 @@ const SCENES = 'art/source/_prototypes/2026-12-24-scene-backgrounds'
 const HEROES = 'art/source/_prototypes/2026-12-24-char-backgrounds'
 const MISSING = 'art/source/_prototypes/2026-12-24-missing-backgrounds'
 const ELITES = 'art/source/_prototypes/2026-12-24-thorn-elite-backgrounds'
+const CODEX = 'art/source/_prototypes/2026-12-27-codex-floor'
 /** 採用した絵（表示用の名前 → 試作の原画の置き場所）。 */
 const ADOPTED = {
   places: {
     glacier: `${SCENES}/06-glacier`, bakery: `${SCENES}/03-bakery`, observatory: `${SCENES}/14-observatory`, dyehouse: `${SCENES}/04-dyehouse`,
-    fossils: `${SCENES}/18-fossils`, clockworks: `${SCENES}/15-clockworks`, spice_market: `${SCENES}/02-spice-exchange`,
+    clockworks: `${SCENES}/15-clockworks`, spice_market: `${SCENES}/02-spice-exchange`,
     stone_spires: `${SCENES}/09-karst`, reef: `${SCENES}/08-reef`, canyon: `${SCENES}/10-badlands`,
     sky_isles: `${SCENES}/20-sky-isles`, storm_plain: `${SCENES}/19-storm`,
     airship: `${SCENES}/11-airship`, windmills: `${SCENES}/05-windmills`, flower_road: `${HEROES}/tsukasa`,
     night_camp: `${MISSING}/01-rest-camp`, treasure_room: `${MISSING}/02-treasure-room`,
+    // 図鑑（2026-12-27〜）。見ている姿が床に立って見えるよう、床の輪のある資料室を描いた。前の fossils（骨の丘）は、どの画面も使わなくなったので表示用から外した（原画は 2026-12-24-scene-backgrounds/18-fossils に残してある）。
+    fossil_hall: `${CODEX}/01-fossil-hall`,
   },
   showcase: {
     default: `${HEROES}/sera`, striker_shion: `${HEROES}/shion`, striker_cain: `${HEROES}/cain`,
@@ -54,6 +57,8 @@ const ADOPTED = {
 /** 原画の一部だけを使う絵（x・y・幅・高さ）。火の足元や地面の高さが、決めた所に来るように切る。書いていない絵は、真ん中を大きく切る。 */
 const CROPS = {
   'places/night_camp': [27, 112, 1368, 912],
+  // 原画は 600×320（床の輪の真ん中が (300, 270)）。図鑑の姿の足元（絵の (186, 270) あたり）に輪が来るよう、右寄りの 480 を使う。
+  'places/fossil_hall': [114, 0, 480, 320],
   'fields/gate_of_trees': [4, 2, 1664, 936], 'fields/crystal_throne': [20, 18, 1632, 918], 'fields/molten_gate': [20, 18, 1632, 918],
   'fields/root_hollow': [84, 3, 1504, 846], 'fields/amethyst_rift': [52, 4, 1568, 882], 'fields/lava_gorge': [76, 2, 1520, 855],
 }

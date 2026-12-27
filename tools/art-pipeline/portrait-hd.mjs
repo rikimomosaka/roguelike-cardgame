@@ -13,7 +13,7 @@ const W = 480, H = 640
 const SOURCES = {
   default: 'art-work/sera/concept/concept_02_keyed.png',
   striker_shion: 'art-work/standing/shion_keyed.png',
-  guardian_mireille: 'art-work/heroes3/mireille_keyed.png',
+  guardian_mireille: 'art/source/_prototypes/2026-12-26-mireille-standing/01-concept02/keyed.png',
   tactician_yuno: 'art-work/heroes3/yuno_keyed.png',
   enhancer_lyra: 'art-work/heroes3/lyra_keyed.png',
   striker_cain: 'art-work/reaper/work/keyed.png',
@@ -106,7 +106,7 @@ for (const [id, file] of Object.entries(SOURCES)) {
   if (!fs.existsSync(file)) { console.warn(`skip ${id}: ${file} がありません`); continue }
   const src = readPng(file)
   const P = readPng(path.join('art/source/portraits', `${id}.png`))
-  const best = find(P, src)
+  const best = id === 'guardian_mireille' ? { x0: 160, y0: 195, cw: 720, c: 0 } : find(P, src)
   console.log(`${id}: crop x ${best.x0} y ${best.y0} w ${best.cw} (cost ${best.c.toFixed(1)})`)
   const out = render(src, best)
   const dir = 'art/source/portraits_hd'

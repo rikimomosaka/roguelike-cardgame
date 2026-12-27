@@ -1,0 +1,249 @@
+{
+  "id": "enhancer_lyra",
+  "source": "art/source/_prototypes/2026-12-27-motion-d/enhancer_lyra/A.png",
+  "frameSize": 128,
+  "footRow": 123,
+  "columns": 16,
+  "motions": {
+    "idle": {
+      "row": 0,
+      "frames": 16,
+      "durationMs": 1600,
+      "loop": true
+    },
+    "still": {
+      "row": 1,
+      "frames": 3,
+      "durationMs": 1600,
+      "loop": false,
+      "holdFrame": 1,
+      "frameMs": [
+        100,
+        1400,
+        100
+      ]
+    },
+    "attack": {
+      "row": 2,
+      "frames": 16,
+      "durationMs": 600,
+      "loop": false,
+      "frameMs": [
+        30,
+        30,
+        35,
+        35,
+        40,
+        40,
+        30,
+        45,
+        50,
+        40,
+        35,
+        35,
+        35,
+        40,
+        40,
+        40
+      ]
+    },
+    "attack_alt": {
+      "row": 3,
+      "frames": 16,
+      "durationMs": 600,
+      "loop": false,
+      "frameMs": [
+        30,
+        30,
+        35,
+        35,
+        40,
+        40,
+        30,
+        45,
+        50,
+        40,
+        35,
+        35,
+        35,
+        40,
+        40,
+        40
+      ]
+    },
+    "attack_third": {
+      "row": 4,
+      "frames": 16,
+      "durationMs": 600,
+      "loop": false,
+      "frameMs": [
+        30,
+        30,
+        35,
+        35,
+        40,
+        40,
+        30,
+        45,
+        50,
+        40,
+        35,
+        35,
+        35,
+        40,
+        40,
+        40
+      ]
+    },
+    "guard": {
+      "row": 5,
+      "frames": 16,
+      "durationMs": 720,
+      "loop": false,
+      "frameMs": [
+        35,
+        35,
+        40,
+        40,
+        45,
+        50,
+        55,
+        60,
+        60,
+        55,
+        50,
+        45,
+        40,
+        40,
+        35,
+        35
+      ]
+    },
+    "cast": {
+      "row": 6,
+      "frames": 16,
+      "durationMs": 720,
+      "loop": false,
+      "frameMs": [
+        35,
+        35,
+        40,
+        40,
+        45,
+        50,
+        55,
+        60,
+        60,
+        55,
+        50,
+        45,
+        40,
+        40,
+        35,
+        35
+      ]
+    },
+    "tactical": {
+      "row": 7,
+      "frames": 16,
+      "durationMs": 800,
+      "loop": false,
+      "ability": "tactical",
+      "frameMs": [
+        40,
+        40,
+        45,
+        50,
+        55,
+        55,
+        45,
+        40,
+        45,
+        55,
+        60,
+        65,
+        60,
+        55,
+        50,
+        40
+      ]
+    },
+    "skill": {
+      "row": 8,
+      "frames": 16,
+      "durationMs": 800,
+      "loop": false,
+      "ability": "ultimate",
+      "frameMs": [
+        40,
+        40,
+        45,
+        50,
+        55,
+        55,
+        45,
+        40,
+        45,
+        55,
+        60,
+        65,
+        60,
+        55,
+        50,
+        40
+      ]
+    },
+    "hurt": {
+      "row": 9,
+      "frames": 12,
+      "durationMs": 400,
+      "loop": false,
+      "frameMs": [
+        25,
+        25,
+        30,
+        35,
+        45,
+        45,
+        40,
+        35,
+        35,
+        30,
+        30,
+        25
+      ]
+    },
+    "down": {
+      "row": 10,
+      "frames": 16,
+      "durationMs": 720,
+      "loop": false,
+      "frameMs": [
+        30,
+        35,
+        35,
+        40,
+        45,
+        45,
+        45,
+        40,
+        35,
+        35,
+        35,
+        40,
+        45,
+        50,
+        60,
+        105
+      ]
+    }
+  },
+  "abilities": {
+    "tactical": "治癒の音色",
+    "ultimate": "生命交響曲"
+  },
+  "sources": [
+    "art/source/_prototypes/2026-12-27-motion-d/enhancer_lyra/A.png",
+    "art/source/_prototypes/2026-12-27-motion-d/enhancer_lyra/B.png"
+  ]
+}

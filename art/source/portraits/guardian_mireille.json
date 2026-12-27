@@ -1,1 +1,1 @@
-{ "mode": "native", "note": "戦闘スプライトと同じ ChatGPT 原画（art-work/<名前>/concept_02.png）から頭〜太ももを切り出し、120×160・48 色にした。docs/art/characters/heroes-rebuild-2026-11-28.md" }
+{"mode":"native","note":"採用したロング髪のコンセプト02から portrait-hd.mjs で切り出し、pixelize.mjs で120×160・48色に変換。"}

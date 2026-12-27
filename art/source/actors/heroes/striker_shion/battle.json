@@ -8,8 +8,8 @@
   "motions": {
     "idle": {
       "row": 0,
-      "frames": 12,
-      "durationMs": 1200,
+      "frames": 16,
+      "durationMs": 1600,
       "loop": true
     },
     "still": {
@@ -26,33 +26,123 @@
     },
     "attack": {
       "row": 2,
-      "frames": 12,
+      "frames": 16,
       "durationMs": 600,
-      "loop": false
+      "loop": false,
+      "frameMs": [
+        30,
+        30,
+        35,
+        35,
+        40,
+        40,
+        30,
+        45,
+        50,
+        40,
+        35,
+        35,
+        35,
+        40,
+        40,
+        40
+      ]
     },
     "attack_alt": {
       "row": 3,
-      "frames": 12,
+      "frames": 16,
       "durationMs": 600,
-      "loop": false
+      "loop": false,
+      "frameMs": [
+        30,
+        30,
+        35,
+        35,
+        40,
+        40,
+        30,
+        45,
+        50,
+        40,
+        35,
+        35,
+        35,
+        40,
+        40,
+        40
+      ]
     },
     "attack_third": {
       "row": 4,
-      "frames": 12,
+      "frames": 16,
       "durationMs": 600,
-      "loop": false
+      "loop": false,
+      "frameMs": [
+        30,
+        30,
+        35,
+        35,
+        40,
+        40,
+        30,
+        45,
+        50,
+        40,
+        35,
+        35,
+        35,
+        40,
+        40,
+        40
+      ]
     },
     "guard": {
       "row": 5,
-      "frames": 12,
+      "frames": 16,
       "durationMs": 720,
-      "loop": false
+      "loop": false,
+      "frameMs": [
+        35,
+        35,
+        40,
+        40,
+        45,
+        50,
+        55,
+        60,
+        60,
+        55,
+        50,
+        45,
+        40,
+        40,
+        35,
+        35
+      ]
     },
     "cast": {
       "row": 6,
-      "frames": 12,
+      "frames": 16,
       "durationMs": 720,
-      "loop": false
+      "loop": false,
+      "frameMs": [
+        35,
+        35,
+        40,
+        40,
+        45,
+        50,
+        55,
+        60,
+        60,
+        55,
+        50,
+        45,
+        40,
+        40,
+        35,
+        35
+      ]
     },
     "tactical": {
       "row": 7,
@@ -61,26 +151,94 @@
       "loop": false,
       "ability": "tactical",
       "fromPhase": "calm",
-      "toPhase": "motion"
+      "toPhase": "motion",
+      "frameMs": [
+        40,
+        40,
+        45,
+        50,
+        55,
+        55,
+        45,
+        40,
+        45,
+        55,
+        60,
+        65,
+        60,
+        55,
+        50,
+        40
+      ]
     },
     "skill": {
       "row": 8,
       "frames": 16,
       "durationMs": 800,
       "loop": false,
-      "ability": "ultimate"
+      "ability": "ultimate",
+      "frameMs": [
+        40,
+        40,
+        45,
+        50,
+        55,
+        55,
+        45,
+        40,
+        45,
+        55,
+        60,
+        65,
+        60,
+        55,
+        50,
+        40
+      ]
     },
     "hurt": {
       "row": 9,
-      "frames": 8,
+      "frames": 12,
       "durationMs": 400,
-      "loop": false
+      "loop": false,
+      "frameMs": [
+        25,
+        25,
+        30,
+        35,
+        45,
+        45,
+        40,
+        35,
+        35,
+        30,
+        30,
+        25
+      ]
     },
     "down": {
       "row": 10,
-      "frames": 12,
+      "frames": 16,
       "durationMs": 720,
-      "loop": false
+      "loop": false,
+      "frameMs": [
+        30,
+        35,
+        35,
+        40,
+        45,
+        45,
+        45,
+        40,
+        35,
+        35,
+        35,
+        40,
+        45,
+        50,
+        60,
+        105
+      ]
     },
     "tactical_return": {
       "row": 11,
@@ -89,7 +247,25 @@
       "loop": false,
       "ability": "tactical",
       "fromPhase": "motion",
-      "toPhase": "calm"
+      "toPhase": "calm",
+      "frameMs": [
+        40,
+        40,
+        45,
+        50,
+        55,
+        55,
+        45,
+        40,
+        45,
+        55,
+        60,
+        65,
+        60,
+        55,
+        50,
+        40
+      ]
     }
   },
   "abilities": {

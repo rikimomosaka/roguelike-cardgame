@@ -161,16 +161,18 @@ function buildHeroAtlas(id, dir, outDir) {
   recordActor(`heroes/${id}`, stand)
 }
 
-/** 主人公: character.json に従ってモーションを 128×128 のコマへ並べ直す。 */
+/** 主人公: 採用済みの battle.json を優先し、旧シートだけ character.json を使う。 */
 function buildHeroes(rule, srcDir, outDir) {
-  for (const id of fs.readdirSync(srcDir).filter(d => fs.existsSync(path.join(srcDir, d, 'character.json')))) {
+  for (const id of fs.readdirSync(srcDir)) {
     if (only && id !== only) continue
     const dir = path.join(srcDir, id)
     if (fs.existsSync(path.join(dir, 'battle.json'))) {
       buildHeroAtlas(id, dir, outDir)
       continue
     }
-    const def = JSON.parse(fs.readFileSync(path.join(dir, 'character.json'), 'utf8'))
+    const legacy = path.join(dir, 'character.json')
+    if (!fs.existsSync(legacy)) continue
+    const def = JSON.parse(fs.readFileSync(legacy, 'utf8'))
     const S = ACTOR.size
     const sheets = {}
     if (def.mode === 'native') {

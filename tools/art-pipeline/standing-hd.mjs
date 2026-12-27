@@ -2,25 +2,30 @@
 // 会話・奥義のカットインで使う「きれいな立ち絵」（ドット絵にしない版、2026-12-02）を作る。
 // ドット絵の立ち絵（art/source/standing/、200×290 を 3 倍表示）と同じ原画・同じ置き方で、600×870 に縮小する。
 // 縮小は面積平均（半透明のふちも残す）。表示側は image-rendering: auto で出す。
-//   node tools/art-pipeline/standing-hd.mjs [id]
+//   node tools/art-pipeline/standing-hd.mjs [id] [--out <書き出し先>]
 // 原画（背景を抜いたもの）は art-work/（git 管理外）にある。出力は art/source/standing_hd/（PNG。こちらが正本）。
 // 表示用（src/Client/public/assets/standing_hd/*.webp）は、この後に tools/art-pipeline/to-webp.mjs で作る（2026-12-12〜）。
+// 描き直した絵（シオン・リラ・つかさの立ち姿）は、原画が art/source/v2/actors/ にあり、置き方は lib/standing-pose.mjs の表で決める。
+// 採用した正本と WebP は試作の絵そのもの（art/source/_prototypes/2026-12-26-proportions/）。ここで作り直すと、置き方は同じで、縮め方の違いの分だけ画素が変わる。
 import fs from 'node:fs'
 import path from 'node:path'
 import { readPng, writePng, createImage, stats } from './png.mjs'
+import { POSED, cleanAlpha, posedPlacement, renderPosed } from './lib/standing-pose.mjs'
 
 const W = 600, H = 870, MARGIN = 6
+const argv = process.argv.slice(2)
+const outAt = argv.indexOf('--out')
+const OUT_DIR = outAt < 0 ? 'art/source/standing_hd' : argv.splice(outAt, 2)[1]
 /**
  * 原画と最大の高さ（ドット絵の立ち絵の --max-h の 3 倍。省略時はキャンバスいっぱい）。
  * ドット絵と同じ縮尺になるので、会話での位置・大きさは変わらない。
  */
 const SOURCES = {
   default: { src: 'art-work/sera/concept/concept_02_keyed.png' },
-  striker_shion: { src: 'art-work/standing/shion_keyed.png', maxH: 243 * 3 },
   guardian_mireille: { src: 'art-work/heroes3/mireille_keyed.png' },
   tactician_yuno: { src: 'art-work/heroes3/yuno_keyed.png' },
-  enhancer_lyra: { src: 'art-work/heroes3/lyra_keyed.png' },
   striker_cain: { src: 'art-work/reaper/work/keyed.png' },
+  // 会話の表情差分と同じ置き方の、前からの絵（会話・チュートリアル・旧 UI が使う）。新しい立ち姿は POSED の tutorial_tsukasa。
   tsukasa: { src: 'art-work/standing/tsukasa_keyed.png', maxH: 270 * 3 },
 }
 
@@ -74,12 +79,18 @@ const VARIANTS = {
 }
 
 const write = (name, img) => {
-  const dir = 'art/source/standing_hd'
-  fs.mkdirSync(dir, { recursive: true })
-  writePng(path.join(dir, `${name}.png`), img)
+  fs.mkdirSync(OUT_DIR, { recursive: true })
+  writePng(path.join(OUT_DIR, `${name}.png`), img)
 }
 
-const only = process.argv[2]
+const only = argv[0]
+for (const [id, pose] of Object.entries(POSED)) {
+  if (only && id !== only) continue
+  const picture = cleanAlpha(readPng(pose.src))
+  const place = posedPlacement(picture, pose)
+  write(id, renderPosed(picture, place))
+  console.log(`${id}: scale ${place.scale.toFixed(3)}（描き直した絵）`)
+}
 for (const [id, { src, maxH }] of Object.entries(SOURCES)) {
   if (only && id !== only) continue
   if (!fs.existsSync(src)) { console.warn(`skip ${id}: ${src} がありません`); continue }

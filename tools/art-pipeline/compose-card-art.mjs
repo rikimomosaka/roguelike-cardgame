@@ -27,8 +27,9 @@ function compose(backdrop, actor) {
     img.data[i + 3] = 255
   }
   // 既存カードの指定は旧128pxシートのコマ番号。戦闘用の差し替え後も同じ原画と頭頂を使う。
-  const archived = path.join('art/source/_archive/battle-before-20261215', actor.hero)
-  const dir = fs.existsSync(archived) ? archived : path.join(HEROES, actor.hero)
+  const dir = ['battle-before-20261215', 'battle-before-20261225']
+    .map(name => path.join('art/source/_archive', name, actor.hero))
+    .find(folder => fs.existsSync(folder)) ?? path.join(HEROES, actor.hero)
   const sheet = readPng(path.join(dir, `${actor.sheet}.png`))
   const frame = sub(sheet, actor.frame * FRAME, 0, FRAME, FRAME)
   const top = stats(readPng(path.join(dir, 'stand.png'))).bounds?.minY ?? 48
