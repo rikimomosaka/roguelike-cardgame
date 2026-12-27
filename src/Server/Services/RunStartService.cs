@@ -24,6 +24,7 @@ public sealed class RunStartService
     private readonly ISaveRepository _saves;
     private readonly Func<DateTimeOffset> _now;
     private readonly Func<int> _seedSource;
+    public Action<RunState, DataCatalog>? PinVersion { get; init; }
 
     public RunStartService(
         IDungeonMapGenerator generator,
@@ -160,6 +161,7 @@ public sealed class RunStartService
 
         // Phase 7: 層開始レリック選択はスタートマスを踏んだ時のイベントとして発動する。
         // ここでは生成せず、ActStartController.Enter が生成を担当する。
+        PinVersion?.Invoke(state, catalog);
         await _saves.SaveAsync(accountId, state, ct);
         return (state, map);
     }

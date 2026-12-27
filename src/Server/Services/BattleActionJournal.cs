@@ -448,7 +448,8 @@ public sealed record BattleActionEffectSnapshot(
     string? CardInstanceId = null,
     BattleCardDecisionSnapshot? Card = null,
     CombatSource? Source = null,
-    DamageCauseChain? CauseChain = null);
+    DamageCauseChain? CauseChain = null,
+    BlockImpact? BlockImpact = null);
 
 /// <summary>Intent created by an action. Final combat values remain live-bound in Core.</summary>
 public sealed record BattleActionIntentSnapshot(

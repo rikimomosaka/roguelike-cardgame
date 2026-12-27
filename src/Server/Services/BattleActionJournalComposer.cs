@@ -170,7 +170,7 @@ internal static class BattleActionJournalComposer
                 string.Equals(candidate.Id, skillId, StringComparison.Ordinal));
             if (skill is not null)
             {
-                var context = ActorContext(before, participant.ActorInstanceId);
+                var context = ActorContext(before, participant.ActorInstanceId) with { Catalog = catalog };
                 int uses = participant.CharacterSkillUsesThisTurn
                     .GetValueOrDefault(skill.Id);
                 ability = new BattleAbilityDecisionSnapshot(
@@ -222,7 +222,7 @@ internal static class BattleActionJournalComposer
                 DefinitionId: potion.Id,
                 DisplayName: potion.Name,
                 Kind: "potion",
-                Description: potion.Describe(ActorContext(before, participant.ActorInstanceId), uses, item.Brewed),
+                Description: potion.Describe(ActorContext(before, participant.ActorInstanceId) with { Catalog = catalog }, uses, item.Brewed),
                 EnergyCost: 0,
                 ComboGaugeCost: 0,
                 UsesBefore: uses,
@@ -568,12 +568,13 @@ internal static class BattleActionJournalComposer
                 card, definition, owner: null, isInHand: false,
                 comboReductionEligible: false);
         var context = owner is null
-            ? CardActorContext.Empty
+            ? CardActorContext.Empty with { Catalog = catalog }
             : new CardActorContext(
                 owner.GetStatus("strength"),
                 owner.GetStatus("weak"),
                 owner.GetStatus("dexterity"))
             {
+                Catalog = catalog,
                 AttackPower = owner.AttackPower,
                 DefensePower = owner.DefensePower,
                 ExhaustCount = participant.ExhaustPile.IsDefault ? 0 : participant.ExhaustPile.Length,
@@ -624,6 +625,7 @@ internal static class BattleActionJournalComposer
             action.ActorContext.Weak,
             action.ActorContext.Dexterity)
         {
+            Catalog = catalog,
             AttackPower = action.ActorContext.AttackPower,
             DefensePower = action.ActorContext.DefensePower,
             Vigor = action.ActorContext.Vigor,
@@ -678,7 +680,7 @@ internal static class BattleActionJournalComposer
             OriginalCost: originalCost,
             CurrentCost: Math.Max(0, paidCost),
             PaidCost: Math.Max(0, paidCost),
-            Description: CardTextFormatter.Format(definition, upgraded: false, CardActorContext.Empty,
+            Description: CardTextFormatter.Format(definition, upgraded: false, CardActorContext.Empty with { Catalog = catalog },
                 consumable: card?.Consumable == true),
             PoolClass: (card?.EffectivePoolClass(definition)
                 ?? definition.PoolClass
@@ -711,6 +713,7 @@ internal static class BattleActionJournalComposer
             Description: entry.Note,
             ActualHpLoss: entry.ActualHpLoss,
             BlockedAmount: entry.BlockedAmount,
+            BlockImpact: entry.BlockImpact,
             HitIndex: entry.HitIndex,
             HitLanded: entry.HitLanded,
             CardDefinitionId: entry.ReenactedCard?.CardDefinitionId
@@ -777,7 +780,7 @@ internal static class BattleActionJournalComposer
             CurrentCost: snapshot.OriginalCost,
             PaidCost: 0,
             Description: CardTextFormatter.Format(
-                definition, snapshot.IsUpgraded, CardActorContext.Empty,
+                definition, snapshot.IsUpgraded, CardActorContext.Empty with { Catalog = catalog },
                 consumable: !snapshot.Keywords.IsDefaultOrEmpty && snapshot.Keywords.Contains(CardKeywords.Consumable)),
             PoolClass: snapshot.EffectivePoolClass(definition).ToString());
     }

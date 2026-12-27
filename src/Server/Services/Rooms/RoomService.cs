@@ -151,6 +151,10 @@ public sealed class RoomService
         return room;
     }
 
+    private bool CanPick(DataCatalog catalog, string id) =>
+        catalog.Characters.TryGetValue(id, out var character)
+        && !character.Hidden && _availability.IsPlayable(character);
+
     /// <summary>キャラを選ぶ（null で外す）。同じキャラは 1 人だけ。選び直すと準備は外れる。</summary>
     public Room SetCharacter(string accountId, string? characterId)
     {
@@ -160,9 +164,7 @@ public sealed class RoomService
             var (current, index) = LobbySeat(accountId);
             if (characterId is not null)
             {
-                var catalog = _catalog();
-                if (!catalog.Characters.TryGetValue(characterId, out var character)
-                    || character.Hidden || !_availability.IsPlayable(character))
+                if (!CanPick(_catalog(), characterId))
                     throw new RoomException(400, "そのキャラクターは選べません。");
                 if (current.Seats.Where((_, i) => i != index).Any(seat => seat.CharacterId == characterId))
                     throw new RoomException(409, "そのキャラクターは、ほかの人が選んでいます。");
@@ -235,6 +237,10 @@ public sealed class RoomService
             if (current.Seats.Length < 2) throw new RoomException(409, "2 人以上そろってから開始してください。");
             if (current.Seats.Any(seat => seat.CharacterId is null || !seat.Ready))
                 throw new RoomException(409, "準備できていない人がいます。");
+            // 再起動前のロビーには、現在は選べないキャラが残っていることがある。
+            var catalog = _catalog();
+            if (current.Seats.Any(seat => !CanPick(catalog, seat.CharacterId!)))
+                throw new RoomException(409, "現在は選べないキャラクターがいます。準備を取り消して選び直してください。");
             if (!_starting.Add(current.Code)) throw new RoomException(409, "開始の処理中です。");
             lobby = current;
         }

@@ -113,6 +113,37 @@ public class EventControllerTests : IClassFixture<TempDataFactory>
 
     // ─── POST /event/choose ──────────────────────────────────────────────────
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CampPotionIsStoredImmediatelyOrCanBeLeftBehind(bool full)
+    {
+        const string accountId = "camp-potion";
+        using var client = await StartFreshRunAsync(accountId);
+        var repo = _factory.Services.GetRequiredService<ISaveRepository>();
+        var camp = _factory.Services.GetRequiredService<DataCatalog>().Events["travelers_camp"];
+        var run = (await repo.TryLoadAsync(accountId, default))!;
+        await repo.SaveAsync(accountId, run with
+        {
+            ActiveEvent = new(camp.Id, camp.Choices),
+            Backpack = full ? Core.BackpackState.FromItems(["fire_potion", "fire_potion", "fire_potion"]) : Core.BackpackState.Empty,
+        }, default);
+        var response = await client.PostAsJsonAsync("/api/v1/event/choose", new { choiceIndex = 3 });
+        response.EnsureSuccessStatusCode();
+        var snapshot = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var item = snapshot.GetProperty("run").GetProperty("backpack").GetProperty("items").EnumerateArray().Last();
+        Assert.Equal(full ? "Event" : "Stored", item.GetProperty("origin").GetString());
+        Assert.Equal(full, item.GetProperty("position").ValueKind == JsonValueKind.Null);
+        if (full)
+            (await client.PostAsJsonAsync("/api/v1/runs/current/backpack", new { action = "close", confirmed = new[] { 4 } }))
+                .EnsureSuccessStatusCode();
+        var saved = (await repo.TryLoadAsync(accountId, default))!;
+        Assert.Equal(3, saved.ActiveEvent!.ChosenIndex);
+        Assert.False(saved.Backpack.NeedsSorting);
+        Assert.Equal(full ? 3 : 1, saved.Backpack.Items.Length);
+        Assert.Equal(full ? 0 : 1, saved.AcquiredPotionIds.Length);
+    }
+
     [Fact]
     public async Task PostChoose_NoActiveEvent_Returns409()
     {

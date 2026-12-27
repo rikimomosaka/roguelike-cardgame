@@ -18,6 +18,7 @@ internal static class BattleTestHelpers
         var outside = snapshot.RootElement.GetProperty("run").GetProperty("backpack").GetProperty("items")
             .EnumerateArray().Where(i => i.GetProperty("position").ValueKind == System.Text.Json.JsonValueKind.Null)
             .Select(i => i.GetProperty("id").GetInt32()).ToArray();
+        if (outside.Length == 0) return; // 自動収納が済んだ時は整理画面を開かない。
         (await client.PostAsJsonAsync("/api/v1/runs/current/backpack", new { action = "close", confirmed = outside }))
             .EnsureSuccessStatusCode();
     }

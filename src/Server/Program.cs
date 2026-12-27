@@ -13,9 +13,16 @@ using RoguelikeCardGame.Server.Services.Rooms;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers(options => options.Filters.Add<RoomSeatParticipantFilter>())
+builder.Services.AddSingleton<AdminAccess>();
+builder.Services.AddSingleton<AdminWorkspace>();
+builder.Services.AddTransient<AdminTrial>();
+builder.Services.AddControllers(options => {
+    options.Conventions.Add(new DisableLegacyAdmin());
+    options.Filters.Add<RoomSeatParticipantFilter>();
+})
     .AddJsonOptions(opts =>
     {
+        opts.JsonSerializerOptions.AllowDuplicateProperties = false;
         opts.JsonSerializerOptions.Converters.Add(
             new System.Text.Json.Serialization.JsonStringEnumConverter());
     });
@@ -41,7 +48,7 @@ builder.Services.AddSingleton<IDungeonMapGenerator, DungeonMapGenerator>();
 // Transient で都度 Provider.Current を返すと controller は無修正のまま最新 catalog を見る。
 builder.Services.AddSingleton<DataCatalogProvider>();
 builder.Services.AddTransient<DataCatalog>(sp =>
-    sp.GetRequiredService<DataCatalogProvider>().Current);
+    sp.GetRequiredService<AdminWorkspace>().Current);
 builder.Services.AddSingleton<DevContentService>();
 
 // DevCardWriter: override / base / backup の disk I/O を担うヘルパ (DEV 専用)。
@@ -72,8 +79,9 @@ builder.Services.AddSingleton<RunStartService>(sp =>
         sp.GetRequiredService<IDungeonMapGenerator>(),
         provider.CurrentMapConfig,
         sp.GetRequiredService<ISaveRepository>(),
-        catalogSource: () => provider.Current,
-        mapConfigSource: () => provider.CurrentMapConfig);
+        catalogSource: () => sp.GetRequiredService<AdminWorkspace>().Current,
+        mapConfigSource: () => provider.CurrentMapConfig)
+        { PinVersion = sp.GetRequiredService<AdminWorkspace>().PinRun };
 });
 builder.Services.AddSingleton<BattleSessionStore>();
 builder.Services.AddSingleton<RunFinisher>();
@@ -93,7 +101,7 @@ builder.Services.AddSingleton<RoomService>(sp =>
     return new RoomService(
         sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<RoomOptions>>().Value,
         sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<DataStorageOptions>>().Value.RootDirectory,
-        () => provider.Current,
+        () => sp.GetRequiredService<AdminWorkspace>().Current,
         CharacterAvailability.FromConfiguration(sp.GetRequiredService<IConfiguration>()),
         sp.GetRequiredService<RunStartService>());
 });
@@ -129,6 +137,40 @@ builder.Services.Configure<GzipCompressionProviderOptions>(options =>
 
 var app = builder.Build();
 
+static bool IsAdminStorageError(Exception ex) => ex is IOException or UnauthorizedAccessException
+    or InvalidDataException or System.Text.Json.JsonException or ArgumentException;
+
+if (args.Contains("--register-admin"))
+{
+    Console.Write("登録済み test のパスワードを入力してください > ");
+    var password = "";
+    if (Console.IsInputRedirected) password = Console.ReadLine() ?? "";
+    else while (true)
+    {
+        var key = Console.ReadKey(true);
+        if (key.Key == ConsoleKey.Enter) break;
+        if (key.Key == ConsoleKey.Backspace && password.Length > 0) password = password[..^1];
+        if (!char.IsControl(key.KeyChar)) password += key.KeyChar;
+    }
+    Console.WriteLine();
+    try
+    {
+        await app.Services.GetRequiredService<AdminAccess>().Register(password);
+        Console.WriteLine("管理者を登録しました。");
+    }
+    catch (AdminRegistrationException ex)
+    {
+        Console.Error.WriteLine($"管理者登録に失敗しました。{ex.Message}");
+        Environment.ExitCode = 1;
+    }
+    catch (Exception ex) when (IsAdminStorageError(ex))
+    {
+        Console.Error.WriteLine("管理者登録に失敗しました。データの保存先、ファイルの形式とアクセス権を確認してください。");
+        Environment.ExitCode = 1;
+    }
+    return;
+}
+
 app.UseResponseCompression();
 
 // CPU の探索が不具合・時間切れで貪欲法へ切り替えたら、ログに残す（本番は握りつぶして戦闘を続けるので、残さないと気づけない）。
@@ -158,6 +200,35 @@ app.Use(async (context, next) =>
     await next();
 });
 
+
+app.Use(async (ctx, next) =>
+{
+    var path = ctx.Request.Path;
+    if (path.StartsWithSegments("/api/dev") || path.StartsWithSegments("/api/v1/debug"))
+    {
+        await next(); // 旧コントローラーはルート未登録。通常ランの認証・保存先解決からも分離。
+        return;
+    }
+    if (!path.StartsWithSegments("/api/v1/admin")) { await next(); return; }
+    ctx.Response.Headers.CacheControl = "no-store";
+    int code;
+    try
+    {
+        code = await ctx.RequestServices.GetRequiredService<AdminAccess>().Authorize(ctx);
+    }
+    catch (Exception ex) when (IsAdminStorageError(ex))
+    {
+        // 保存先や本人情報を照合できない場合も、HTTP では未登録と同じ応答にする。
+        code = 404;
+    }
+    if (code != 200) ctx.Response.StatusCode = code;
+    else await next();
+    app.Logger.LogInformation("管理 {Actor} {Path} {Status}", code == 200 ? "test" : "未確認", path, ctx.Response.StatusCode);
+});
+app.MapGet("/api/v1/admin/access", () => Results.Ok(new { allowed = true }));
+app.MapPost("/api/v1/admin/open", (HttpContext ctx, AdminAccess access, AdminLogin body) => access.Open(ctx, body.Password));
+app.MapPost("/api/v1/admin/logout", (AdminAccess access) => { access.Revoke(); return Results.NoContent(); });
+
 // Resolve the stored account first. Besides keeping filesystem-backed repositories portable
 // across case-sensitive and case-insensitive hosts, this prevents arbitrary unknown header
 // values from permanently allocating entries in BattleSessionStore's command-gate table.
@@ -173,7 +244,7 @@ app.Use(async (context, next) =>
             || HttpMethods.IsPatch(request.Method)
             || HttpMethods.IsDelete(request.Method));
 
-    if (!request.Path.StartsWithSegments(
+    if (request.Path.StartsWithSegments("/api/v1/admin") || !request.Path.StartsWithSegments(
             new PathString("/api/v1"), StringComparison.OrdinalIgnoreCase)
         || !request.Headers.TryGetValue("X-Account-Id", out var rawAccountId))
     {
@@ -269,9 +340,24 @@ app.Use(async (context, next) =>
         return;
     }
     var roomAccess = RunAccess.Of(context);
+    var workspace = context.RequestServices.GetRequiredService<AdminWorkspace>();
+    async Task RunWithVersion()
+    {
+        if (!workspace.HasPublished) { await next(); return; }
+        var path = request.Path;
+        if (path.StartsWithSegments("/api/v1/runs/current") || path.StartsWithSegments("/api/v1/event")
+            || path.StartsWithSegments("/api/v1/merchant") || path.StartsWithSegments("/api/v1/act-start")
+            || path.StartsWithSegments("/api/v1/rest"))
+        {
+            var saves = context.RequestServices.GetRequiredService<ISaveRepository>();
+            workspace.SelectRun(await saves.TryLoadAsync(RunAccess.RunKeyOf(context, account.Id), context.RequestAborted));
+        }
+        else workspace.SelectRun(null);
+        await next();
+    }
     if (!isApiMutation)
     {
-        await next();
+        await RunWithVersion();
         return;
     }
 
@@ -279,7 +365,7 @@ app.Use(async (context, next) =>
     // 同じランへの変更は 1 本に並べる。ルームのランは、席の全員が同じ保存先で並ぶ。
     await using var commandLock = await sessions.AcquireCommandLockAsync(
         RunAccess.RunKeyOf(context, account.Id), context.RequestAborted);
-    await next();
+    await RunWithVersion();
 
     // ルームのランへの変更が成功したら、同じルームの全員へ「変わった」と知らせる（画面は取り直す）。
     if (roomAccess is not null && context.Response.StatusCode is >= 200 and < 300)

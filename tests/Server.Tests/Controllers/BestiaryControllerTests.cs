@@ -124,7 +124,7 @@ public class BestiaryControllerTests : IClassFixture<TempDataFactory>
         Assert.Empty(dto!.DiscoveredCardBaseIds);
         Assert.NotEmpty(dto.AllKnownCardBaseIds);
         Assert.Equal(new[] { "default", "guardian_mireille", "tactician_yuno", "enhancer_lyra",
-            "striker_shion", "guardian_sylvie", "tactician_theo", "striker_cain", "guardian_baldo", "tactician_arle", "enhancer_lilith" }, dto.PlayerCharacters.Select(c => c.Id));
+            "striker_shion", "guardian_sylvie", "tactician_theo", "enhancer_ceres", "striker_cain", "guardian_baldo", "tactician_arle", "enhancer_lilith" }, dto.PlayerCharacters.Select(c => c.Id));
         var player = Assert.Single(dto.PlayerCharacters, character =>
             character.Id == "default" && character.Kind == "player"
             && character.IsDiscovered && !string.IsNullOrWhiteSpace(character.Name));
@@ -138,7 +138,7 @@ public class BestiaryControllerTests : IClassFixture<TempDataFactory>
         Assert.Equal(3, player.EnergyPerTurn);
         Assert.Equal(5, player.DrawPerTurn);
         Assert.Equal(5, player.Attack);
-        Assert.Equal(4, player.Defense);
+        Assert.Equal(3, player.Defense);
         Assert.Equal("残光の軌跡", player.TraitName);
         Assert.Contains("[S:afterimage]", player.TraitEffects);
         Assert.Equal("先駆け", player.ClassTraitName);

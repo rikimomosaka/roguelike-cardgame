@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Microsoft.AspNetCore.Http;
+using RoguelikeCardGame.Core.Random;
 using RoguelikeCardGame.Core.Run;
 
 namespace RoguelikeCardGame.Server.Services;
@@ -16,6 +17,13 @@ namespace RoguelikeCardGame.Server.Services;
 public static class RunMemberScope
 {
     public const string QueryKey = "memberId";
+
+    /// <summary>別々の要求で行う個人抽選。席は Enter で確定したメンバーから取得する。</summary>
+    public static SystemRng MemberRng(RunState run, string memberId, RunRngPurpose purpose, int sequence = 0)
+    {
+        int slot = RunPartyAccess.EffectiveMembers(run).Single(m => m.MemberId == memberId).SlotIndex;
+        return new SystemRng(RunRngSeed.Derive(run.RngSeed, run.CurrentAct, run.CurrentNodeId, purpose, sequence, slot));
+    }
 
     /// <summary>
     /// 要求のクエリからメンバーを決めて入る。<paramref name="run"/> が null ならそのまま null を返す

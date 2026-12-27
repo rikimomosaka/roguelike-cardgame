@@ -16,6 +16,7 @@ namespace RoguelikeCardGame.Server.Controllers;
 public sealed class CatalogController : ControllerBase
 {
     private readonly DataCatalog _data;
+    private readonly CardActorContext _textContext;
 
     private readonly Services.CharacterAvailability _availability;
     private readonly Services.Rooms.RoomOptions _rooms = new();
@@ -23,6 +24,7 @@ public sealed class CatalogController : ControllerBase
     public CatalogController(DataCatalog data, Microsoft.Extensions.Configuration.IConfiguration? configuration = null)
     {
         _data = data;
+        _textContext = CardActorContext.Empty with { Catalog = data };
         // 設定が無い時（テストで直接作る時など）は全員遊べる扱い。
         _availability = configuration is null
             ? new Services.CharacterAvailability(System.Array.Empty<string>())
@@ -71,7 +73,10 @@ public sealed class CatalogController : ControllerBase
         int UsesPerTurn = 0,
         // 対象を選んで使うポーションの側（"Enemy" / "Ally"）。対象を取らなければ null。
         string? TargetSide = null,
-        string Shape = "#", bool IsPotion = true);
+        string Shape = "#", bool IsPotion = true,
+        // 戦技・奥義の「試薬」として作られる専用薬だけ、その並び（1 から）。それ以外は null。
+        // 説明文の「試薬」から、該当する品を画面に出すのに使う（2026-12-27〜）。
+        int? ReagentOrder = null);
 
     public sealed record EnemyCatalogEntryDto(
         string Id,
@@ -112,7 +117,8 @@ public sealed class CatalogController : ControllerBase
         IReadOnlyList<string>? OwnedRelicIds = null,
         IReadOnlyList<string>? Potions = null,
         int Attack = 0,
-        int Defense = 0);
+        int Defense = 0,
+        IReadOnlyList<string>? OpeningActions = null);
 
     public sealed record UnitDeckEntryDto(
         string CardId,
@@ -157,6 +163,11 @@ public sealed class CatalogController : ControllerBase
         bool RequiresPhase = false,
         bool RequiresBlock = false);
 
+    // 開発版の通常登場分だけ。下書きと管理用メタデータを混ぜない。
+    [HttpGet("art")]
+    public IActionResult GetArt([FromServices] Services.AdminWorkspace workspace) =>
+        workspace.Enabled ? Ok(workspace.Art) : NotFound();
+
     [HttpGet("cards")]
     public IActionResult GetCards()
     {
@@ -172,8 +183,8 @@ public sealed class CatalogController : ControllerBase
                 def.Cost,
                 def.UpgradedCost,
                 def.IsUpgradable,
-                CardTextFormatter.Format(def, upgraded: false),
-                def.IsUpgradable ? CardTextFormatter.Format(def, upgraded: true) : null,
+                CardTextFormatter.Format(def, upgraded: false, _textContext),
+                def.IsUpgradable ? CardTextFormatter.Format(def, upgraded: true, _textContext) : null,
                 def.ComboGaugeCost,
                 def.UsesPerTurn,
                 def.UpgradedUsesPerTurn,
@@ -227,19 +238,27 @@ public sealed class CatalogController : ControllerBase
     public IActionResult GetPotions()
     {
         var result = new Dictionary<string, PotionCatalogEntryDto>(_data.Potions.Count);
-        foreach (var (id, def) in _data.Potions.Concat(Alchemy.Medicines))
+        // 「試薬」= 抽選の重みが 1 以上の専用薬。並びは、試薬を作る時の抽選の並び（Alchemy.Brew）と同じ: 火花が先、あとは ID 順。
+        var reagentOrder = _data.Medicines.Values
+            .Where(medicine => medicine.ReagentWeight > 0)
+            .OrderByDescending(medicine => medicine.Id == Alchemy.Spark)
+            .ThenBy(medicine => medicine.Id, StringComparer.Ordinal)
+            .Select((medicine, index) => (medicine.Id, Order: index + 1))
+            .ToDictionary(pair => pair.Id, pair => pair.Order);
+        foreach (var (id, def) in _data.Potions.Concat(_data.Medicines))
         {
             // 強化形態（ID・名前の末尾に "+"）も並べて返す。持ち物の ID でそのまま引ける（2026-12-05〜）。
-            foreach (var entry in Alchemy.Medicines.ContainsKey(id) ? new[] { def } : new[] { def, def.AsUpgraded() })
+            foreach (var entry in _data.Medicines.ContainsKey(id) ? new[] { def } : new[] { def, def.AsUpgraded() })
             {
                 result[entry.Id] = new PotionCatalogEntryDto(
                     entry.Id,
                     entry.Name,
                     (int)entry.Rarity,
                     entry.IsUsableOutsideBattle,
-                    entry.Describe(CardActorContext.Empty),
+                    entry.Describe(_textContext),
                     entry.UsesPerTurn,
-                    entry.TargetSide?.ToString(), entry.Shape, entry.IsPotion);
+                    entry.TargetSide?.ToString(), entry.Shape, entry.IsPotion,
+                    ReagentOrder: _data.Medicines.ContainsKey(id) && reagentOrder.TryGetValue(id, out var order) ? order : null);
             }
         }
         return Ok(result);
@@ -308,7 +327,7 @@ public sealed class CatalogController : ControllerBase
                     // Keep catalog descriptions static. The battle DTO owns the live
                     // per-turn counter, so embedding an initial (0/N) header here would
                     // become stale and be rendered twice by the combat controls.
-                    CharacterAbilityTextFormatter.FormatSkill(skill),
+                    CharacterAbilityTextFormatter.FormatSkill(skill, _textContext),
                     skill.RequiresCardsInHand,
                     skill.EffectiveUsesPerTurn,
                     skill.RequiresPhase,
@@ -316,7 +335,8 @@ public sealed class CatalogController : ControllerBase
                 def.EffectiveOwnedRelicIds.ToArray(),
                 def.EffectivePotions.ToArray(),
                 def.Attack,
-                def.Defense);
+                def.Defense,
+                def.EffectiveOpeningActions);
         }
         return Ok(result);
     }
@@ -338,7 +358,7 @@ public sealed class CatalogController : ControllerBase
                     skill.Cost.Energy,
                     skill.Cost.ComboGauge,
                     skill.OncePerTurn,
-                    CharacterAbilityTextFormatter.FormatSkill(skill),
+                    CharacterAbilityTextFormatter.FormatSkill(skill, _textContext),
                     skill.RequiresCardsInHand,
                     skill.EffectiveUsesPerTurn,
                     skill.RequiresPhase,
@@ -350,7 +370,7 @@ public sealed class CatalogController : ControllerBase
                 def.EnergyPerTurn,
                 def.DrawPerTurn,
                 def.Trait?.Name,
-                CharacterAbilityTextFormatter.FormatTrait(def.Trait),
+                CharacterAbilityTextFormatter.FormatTrait(def.Trait, _textContext),
                 def.Attack,
                 def.Defense,
                 def.Hidden,
@@ -370,7 +390,8 @@ public sealed class CatalogController : ControllerBase
             .Select(r =>
             {
                 var manual = r.Description ?? string.Empty;
-                var auto = r.Effects is { Count: > 0 } ? CardTextFormatter.FormatEffects(r.Effects) : string.Empty;
+                var auto = r.Effects is { Count: > 0 } ? CardTextFormatter.FormatEffects(r.Effects, _textContext) : string.Empty;
+                if (r.UsesPerTurn > 0) auto = $"戦闘中、各効果は1ターンに{r.UsesPerTurn}回まで。\n" + auto;
                 string combined =
                     manual.Length > 0 && auto.Length > 0 ? auto + "\n" + manual :
                     auto.Length > 0 ? auto :

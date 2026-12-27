@@ -14,6 +14,8 @@ public sealed class RoomPresence
     private readonly TimeProvider _time;
     private readonly DateTimeOffset _startedAt;
     private readonly Dictionary<string, string> _accountByConnection = new(StringComparer.Ordinal);
+    // 最後の接続が切れるまで同じ印。再接続・再起動後に以前の取引を復活させない。
+    private readonly Dictionary<string, Guid> _sessions = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, int> _connections = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, DateTimeOffset> _lastAction = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, DateTimeOffset> _disconnectedAt = new(StringComparer.OrdinalIgnoreCase);
@@ -29,6 +31,7 @@ public sealed class RoomPresence
         lock (_gate)
         {
             _accountByConnection[connectionId] = accountId;
+            if (!_connections.ContainsKey(accountId)) _sessions[accountId] = Guid.NewGuid();
             _connections[accountId] = _connections.GetValueOrDefault(accountId) + 1;
             _disconnectedAt.Remove(accountId);
         }
@@ -48,6 +51,7 @@ public sealed class RoomPresence
             else
             {
                 _connections.Remove(accountId);
+                _sessions.Remove(accountId);
                 _disconnectedAt[accountId] = _time.GetUtcNow();
             }
             return accountId;
@@ -58,6 +62,13 @@ public sealed class RoomPresence
     public void Touch(string accountId)
     {
         lock (_gate) _lastAction[accountId] = _time.GetUtcNow();
+    }
+
+    public IReadOnlyDictionary<string, Guid> Sessions(Room room)
+    {
+        lock (_gate)
+            return room.Seats.Where(seat => _sessions.ContainsKey(seat.AccountId))
+                .ToDictionary(seat => seat.MemberId, seat => _sessions[seat.AccountId]);
     }
 
     public bool IsConnected(string accountId)

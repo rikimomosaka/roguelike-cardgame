@@ -29,14 +29,15 @@ public sealed record CardInstanceDto(
         if (card.Augments is not { Count: > 0 } || !data.TryGetCard(card.Id, out var def))
             return new CardInstanceDto(card.Id, card.Upgraded);
         var (keywords, effects) = RoguelikeCardGame.Core.Battle.Engine.DeckCardAugments.ForText(card);
+        var context = RoguelikeCardGame.Core.Cards.CardActorContext.Empty with { Catalog = data };
         return new CardInstanceDto(
             card.Id,
             card.Upgraded,
             RoguelikeCardGame.Core.Cards.CardTextFormatter.Format(
-                def, upgraded: false, RoguelikeCardGame.Core.Cards.CardActorContext.Empty, keywords, effects),
+                def, upgraded: false, context, keywords, effects),
             def.IsUpgradable
                 ? RoguelikeCardGame.Core.Cards.CardTextFormatter.Format(
-                    def, upgraded: true, RoguelikeCardGame.Core.Cards.CardActorContext.Empty, keywords, effects)
+                    def, upgraded: true, context, keywords, effects)
                 : null);
     }
 }
@@ -373,12 +374,18 @@ public sealed record MerchantInventoryDto(
     bool DiscardSlotUsed,
     int DiscardPrice)
 {
+    public IReadOnlyList<MerchantTradeDto> Trades { get; init; } = [];
+
     public static MerchantInventoryDto From(MerchantInventory inv)
     {
         var cards = inv.Cards.Select(o => new MerchantOfferDto(o.Kind, o.Id, o.Price, o.Sold)).ToArray();
         var relics = inv.Relics.Select(o => new MerchantOfferDto(o.Kind, o.Id, o.Price, o.Sold)).ToArray();
         var potions = inv.Potions.Select(o => new MerchantOfferDto(o.Kind, o.Id, o.Price, o.Sold)).ToArray();
-        return new MerchantInventoryDto(cards, relics, potions, inv.DiscardSlotUsed, inv.DiscardPrice);
+        return new MerchantInventoryDto(cards, relics, potions, inv.DiscardSlotUsed, inv.DiscardPrice)
+        {
+            Trades = inv.Trades.Select(t => new MerchantTradeDto(t.TradeId, t.Kind, t.Id, t.Price,
+                t.RecipientId, t.DeckIndex, t.Removal?.Upgraded ?? false, t.ExpiresAt)).ToArray()
+        };
     }
 }
 

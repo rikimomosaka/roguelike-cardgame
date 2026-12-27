@@ -48,6 +48,7 @@ public class DevCardsControllerNewCardTests : IDisposable
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Development");
+        LegacyControllerFixture.IncludeUnmappedControllers(builder);
             builder.ConfigureAppConfiguration((_, config) =>
             {
                 config.AddInMemoryCollection(new[]

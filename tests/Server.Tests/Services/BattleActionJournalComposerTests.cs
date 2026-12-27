@@ -621,6 +621,36 @@ public sealed class BattleActionJournalComposerTests
         Assert.Contains("[K:consumable]", effect.Card.Description);
     }
 
+    [Theory]
+    [InlineData(BattleEventKind.DealDamage, 15, 16, 15, "Guard")]
+    [InlineData(BattleEventKind.CoverBlockSpent, 15, 15, 0, "JustGuard")]
+    public void Live_and_replayed_guards_keep_the_provider_and_real_block_cost(
+        BattleEventKind kind, int damage, int block, int consumed, string label)
+    {
+        var before = State(
+            [Actor("hero-1", ActorSide.Ally, 0)],
+            [Actor("enemy-1", ActorSide.Enemy, 0)],
+            [Participant("p1", "hero-1", handCard: null, targetEnemyIndex: 0)]);
+        var hit = new BattleEvent(kind, 3, "enemy-1", "hero-1",
+            Amount: kind == BattleEventKind.DealDamage ? 0 : damage,
+            BlockedAmount: kind == BattleEventKind.DealDamage ? damage : null,
+            HitIndex: 2, DamageType: DamageType.Attack, BlockImpact: new(damage, block, consumed));
+        var live = BattleStateDtoMapper.ToEventDto(hit);
+        Assert.Equal(label, live.BlockImpact!.Kind);
+        Assert.Equal(damage, live.BlockImpact.Damage);
+        Assert.Equal(block, live.BlockImpact.Block);
+        Assert.Equal(consumed, live.BlockImpact.Consumed);
+        var draft = BattleActionJournalComposer.Command(
+            before, before with { ActionRevision = 1 }, "resolveTurn", participantId: null,
+            events: [hit], commandId: "resolution", isResolution: true, catalog: Catalog);
+        var journal = BattleActionJournal.Empty.AppendSuccessfulCommand(draft);
+        var feed = BattleReplayDtoMapper.ToDto(journal, new BattleActionFilter(ParticipantId: "p1"));
+        var replay = Assert.Single(Assert.Single(feed.Entries).Effects);
+        Assert.Equal(live.BlockImpact, replay.BlockImpact);
+        Assert.Equal(live.TargetInstanceId, replay.TargetActorInstanceId);
+        Assert.Equal(live.HitIndex, replay.HitIndex);
+    }
+
     [Fact]
     public void Resolution_damage_amount_is_the_actual_hp_loss()
     {

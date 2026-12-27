@@ -106,7 +106,8 @@ public sealed record BattleReplayEffectDto(
     string? ClassTraitNotice = null,
     // どのカード・レリック・状態異常で起きたか（自分の操作の返事の出来事と同じ形。2026-12-24〜）。
     CombatSourceDto? Source = null,
-    IReadOnlyList<DamageCauseFrameDto>? CauseChain = null);
+    IReadOnlyList<DamageCauseFrameDto>? CauseChain = null,
+    BlockImpactDto? BlockImpact = null);
 
 public sealed record BattleReplayIntentDto(
     string Kind,

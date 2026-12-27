@@ -253,6 +253,41 @@ public sealed class PartyMemberApiTests : IClassFixture<TempDataFactory>
         Assert.Null(after.ActiveBattle);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public async Task Fortune_teller_draws_per_member_regardless_of_request_order(int choiceIndex)
+    {
+        const string accountId = "party-fortune";
+        var client = await StartTrioAsync(accountId, run => ForAll(run with
+        {
+            RngSeed = 42UL,
+            PartyMembers = run.PartyMembers.Add(run.PartyMembers[0] with
+            {
+                MemberId = "player:3", SlotIndex = 3, CharacterId = "enhancer_lyra",
+            }),
+        }, m => m with { ActiveEvent = Event("fortune_teller"), Gold = 2000, Relics = [] }));
+        var initial = await LoadAsync(accountId);
+
+        async Task<string[]> Draw(int[] slots)
+        {
+            foreach (int slot in slots)
+                (await client.PostAsJsonAsync($"/api/v1/event/choose?memberId=player:{slot}",
+                    new { choiceIndex })).EnsureSuccessStatusCode();
+            return (await LoadAsync(accountId)).PartyMembers.Select(m =>
+            {
+                var relics = choiceIndex == 0 ? m.Relics : m.ActiveEvent!.PendingRelicSelection!.RelicIds;
+                Assert.Equal(choiceIndex == 0 ? 1 : 3, relics.Distinct().Count());
+                return string.Join(",", relics.Order());
+            }).ToArray();
+        }
+
+        var draws = await Draw([0, 1, 2, 3]);
+        Assert.True(draws.Distinct().Count() > 1, string.Join(" / ", draws));
+        await Saves.SaveAsync(accountId, initial, CancellationToken.None);
+        Assert.Equal(draws, await Draw([3, 2, 1, 0]));
+    }
+
     [Fact]
     public async Task An_ordinary_event_is_chosen_per_member()
     {

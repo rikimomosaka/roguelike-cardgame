@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Hosting;
 using System.Collections.Immutable;
 using System.Net;
 using System.Net.Http;
@@ -78,6 +79,23 @@ public class RewardProceedActTransitionTests : IClassFixture<TempDataFactory>
     }
 
     // ─── Tests ───────────────────────────────────────────────────────────────
+
+    [Theory]
+    [InlineData("Share")]
+    [InlineData("Production")]
+    public async Task PublicBossAllowsOnlyReturn(string environment)
+    {
+        const string id = "public-boss";
+        using var setup = await SetupRunWithBossRewardAsync(id, act: 1);
+        using var app = _fx.WithWebHostBuilder(builder => builder.UseEnvironment(environment));
+        using var client = app.CreateClient();
+        BattleTestHelpers.WithAccount(client, id);
+        var blocked = await client.PostAsJsonAsync("/api/v1/runs/current/reward/proceed", new RewardProceedRequestDto(0));
+        Assert.Equal(HttpStatusCode.Conflict, blocked.StatusCode);
+        using var snapshot = await GetCurrentSnapshotAsync(client);
+        Assert.Equal(1, snapshot!.RootElement.GetProperty("run").GetProperty("currentAct").GetInt32());
+        (await client.PostAsJsonAsync("/api/v1/runs/current/return-home", new HeartbeatRequestDto(0))).EnsureSuccessStatusCode();
+    }
 
     [Fact]
     public async Task Proceed_OnBossReward_AdvancesActAndHealsFull()

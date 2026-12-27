@@ -228,7 +228,7 @@ public class CatalogControllerTests : IClassFixture<TempDataFactory>
         using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
 
         Assert.Equal("先駆け", doc.RootElement.GetProperty("default").GetProperty("classTraitName").GetString());
-        Assert.Contains("ストライカー以外の味方全体のゲージ+[N:1]",
+        Assert.Contains("ストライカー以外の味方全体にゲージ+[N:1]",
             doc.RootElement.GetProperty("striker_shion").GetProperty("classTraitEffects").GetString());
         Assert.Contains("[S:insight][N:1]",
             doc.RootElement.GetProperty("tactician_yuno").GetProperty("classTraitEffects").GetString());
@@ -276,5 +276,28 @@ public class CatalogControllerTests : IClassFixture<TempDataFactory>
         Assert.Equal(
             baseEntry.GetProperty("targetSide").GetString(),
             upgraded.GetProperty("targetSide").GetString());
+    }
+
+    // 説明文の「試薬」から該当する品を出すための印。試薬（抽選の重みが 1 以上の専用薬）だけに、1 からの並びが付く。
+    [Fact]
+    public async Task GetPotions_marks_reagents_with_their_order()
+    {
+        var client = _factory.CreateClient();
+        var resp = await client.GetAsync("/api/v1/catalog/potions");
+        resp.EnsureSuccessStatusCode();
+        using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+
+        static int? OrderOf(JsonElement entry) =>
+            entry.TryGetProperty("reagentOrder", out var order) && order.ValueKind == JsonValueKind.Number ? order.GetInt32() : null;
+        var reagents = doc.RootElement.EnumerateObject()
+            .Where(entry => OrderOf(entry.Value) is not null)
+            .ToDictionary(entry => entry.Name, entry => OrderOf(entry.Value)!.Value);
+
+        Assert.NotEmpty(reagents);
+        Assert.Equal(Enumerable.Range(1, reagents.Count), reagents.Values.Order());
+        Assert.Null(OrderOf(doc.RootElement.GetProperty("block_potion")));
+        // 組込データでは、火花・霜花の 2 種（火花が先）。
+        if (reagents.ContainsKey("arle_spark") && reagents.ContainsKey("arle_frost"))
+            Assert.True(reagents["arle_spark"] < reagents["arle_frost"]);
     }
 }

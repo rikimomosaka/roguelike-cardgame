@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using System;
 using System.Collections.Immutable;
 using System.Linq;
@@ -305,8 +306,8 @@ public sealed class RunsController : ControllerBase
         => await ApplyReward(s => RewardApplier.ApplyGold(s), ct);
 
     [HttpPost("current/reward/potion")]
-    public async Task<IActionResult> PostRewardPotion(CancellationToken ct)
-        => await ApplyReward(s => RewardApplier.ApplyPotion(s, _data), ct);
+    public async Task<IActionResult> PostRewardPotion(CancellationToken ct, [FromQuery] bool autoOnly = false)
+        => await ApplyReward(s => RewardApplier.ApplyPotion(s, _data, autoOnly), ct);
 
     private async Task<IActionResult> ApplyReward(Func<RunState, RunState> action, CancellationToken ct)
     {
@@ -326,6 +327,8 @@ public sealed class RunsController : ControllerBase
         catch (InvalidOperationException ex)
         { return Problem(statusCode: StatusCodes.Status409Conflict, title: ex.Message); }
 
+        // 一括受取で入らなかった品は未受取のまま。保存・入手演出を行わない。
+        if (ReferenceEquals(updated, s)) return Ok(new { skipped = true });
         updated = updated with { SavedAtUtc = DateTimeOffset.UtcNow };
         updated = RunMemberScope.Leave(updated, memberId);
         await _saves.SaveAsync(accountId, updated, ct);
@@ -384,6 +387,10 @@ public sealed class RunsController : ControllerBase
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "報酬画面がありません。");
 
         long elapsed = body is null ? 0 : Math.Clamp(body.ElapsedSeconds, 0, MaxElapsedSecondsPerRequest);
+
+        var environment = HttpContext.RequestServices.GetRequiredService<IHostEnvironment>();
+        if (s.ActiveReward.IsBossReward && (environment.IsEnvironment("Share") || environment.IsProduction()))
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "共有版では帰還してください。");
 
         RunState updated;
         // パーティのボス報酬: 1 人ずつ自分の報酬を閉じ、最後の 1 人が閉じた時に次の層へ進む。
@@ -533,8 +540,7 @@ public sealed class RunsController : ControllerBase
             pool = new EnemyPool(s.CurrentAct, tier);
         }
 
-        var rerollRng = new SystemRng(RunRngSeed.Derive(
-            s.RngSeed, s.CurrentAct, s.CurrentNodeId, RunRngPurpose.RewardReroll));
+        var rerollRng = RunMemberScope.MemberRng(s, memberId, RunRngPurpose.RewardReroll);
 
         RunState updated;
         try

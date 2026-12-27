@@ -69,10 +69,11 @@ public sealed class RoomWatchdogTests : IClassFixture<TempDataFactory>
             .GetProperty("outgoingNodeIds").EnumerateArray().First().GetInt32();
     }
 
-    private static async Task<BattleSession> StartBattleAsync(WebApplicationFactory<Program> app, RoomRun room)
+    private static async Task<BattleSession> StartBattleAsync(WebApplicationFactory<Program> app, RoomRun room,
+        string? encounter = null)
     {
         var data = app.Services.GetRequiredService<DataCatalog>();
-        string encounter = data.Encounters.Keys.OrderBy(k => k, StringComparer.Ordinal).First();
+        encounter ??= data.Encounters.Keys.OrderBy(k => k, StringComparer.Ordinal).First();
         await room.ChangeAsync(run => BattlePlaceholder.StartEncounter(run, encounter, data));
         (await Post(room.Host, "/runs/current/battle/start")).EnsureSuccessStatusCode();
         return Session(app, room);
@@ -220,7 +221,8 @@ public sealed class RoomWatchdogTests : IClassFixture<TempDataFactory>
         var (app, clock) = NewApp();
         using var _ = app;
         var room = await RoomRun.StartAsync(app, "mix-host", "mix-guest");
-        await StartBattleAsync(app, room);
+        // ID順の先頭はボス。持込の原本を温存して複製を使う場面は通常戦で検査する。
+        await StartBattleAsync(app, room, "enc_s_act2_brute");
         async Task Ready() =>
             (await Post(room.Host, "/runs/current/battle/set-ready", new { participantId = "player:0", isReady = true }))
                 .EnsureSuccessStatusCode();

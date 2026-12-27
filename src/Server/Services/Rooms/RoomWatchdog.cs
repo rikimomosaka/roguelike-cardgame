@@ -12,6 +12,7 @@ using RoguelikeCardGame.Core.Battle.Engine;
 using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Map;
+using RoguelikeCardGame.Core.Merchant;
 using RoguelikeCardGame.Core.Random;
 using RoguelikeCardGame.Core.Run;
 using RoguelikeCardGame.Server.Abstractions;
@@ -125,6 +126,7 @@ public sealed class RoomWatchdog : BackgroundService
         var loaded = await _saves.TryLoadAsync(runKey, ct);
         if (loaded is null || loaded.Progress != RunProgress.InProgress) return;
 
+        _services.GetService<AdminWorkspace>()?.SelectRun(loaded);
         var data = _services.GetRequiredService<DataCatalog>();
         var run = RunPartyAccess.EnsureInitialized(loaded);
         var original = run;
@@ -189,6 +191,8 @@ public sealed class RoomWatchdog : BackgroundService
 
         if (run.ActiveBattle is null)
         {
+            if (run.PartyMembers.Any(m => m.ActiveMerchant?.Trades.Length > 0))
+                run = MerchantTrades.Prune(run, _presence.Sessions(room), now);
             run = SettleEventPicks(run, data);
             run = MoveWhenDecided(run, room, data);
         }

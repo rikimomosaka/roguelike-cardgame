@@ -68,7 +68,7 @@ public class PlaytestRunTests : IClassFixture<TempDataFactory>
         var legends = EmbeddedDataLoader.LoadCatalog().Cards.Values
             .Where(card => card.Rarity == CardRarity.Legendary && !card.IsEnemyCard)
             .Select(card => card.Id).ToArray();
-        Assert.Equal(8, legends.Length);
+        Assert.Equal(17, legends.Length);
         foreach (var legendary in legends)
             Assert.Single(deck, id => id == legendary);
 
@@ -117,13 +117,66 @@ public class PlaytestRunTests : IClassFixture<TempDataFactory>
         Assert.True(ownerInfo.GetProperty("enabled").GetBoolean());
     }
 
+    [Fact]
+    public async Task Development_shows_the_same_twelve_playable_heroes_in_both_lists_and_starts_each_run()
+    {
+        _factory.ResetData();
+        using var client = await ClientForAsync(_factory.CreateClient(), "dev-roster");
+        var characters = await client.GetFromJsonAsync<JsonElement>("/api/v1/catalog/characters");
+        var bestiary = await client.GetFromJsonAsync<JsonElement>("/api/v1/bestiary");
+        var entries = characters.EnumerateObject().Where(c => !c.Value.GetProperty("hidden").GetBoolean()).ToArray();
+        var listed = bestiary.GetProperty("playerCharacters").EnumerateArray().ToArray();
+        Assert.Equal(12, entries.Length);
+        Assert.Equal(entries.Select(c => c.Name), listed.Select(c => c.GetProperty("id").GetString()));
+        foreach (var hero in entries.Select(c => c.Value).Concat(listed))
+        {
+            Assert.True(hero.GetProperty("playable").GetBoolean());
+            Assert.Equal(10, hero.GetProperty("deck").GetArrayLength());
+        }
+        foreach (var entry in entries)
+            (await client.PostAsJsonAsync("/api/v1/runs/new?force=true", new { characterIds = new[] { entry.Name } }))
+                .EnsureSuccessStatusCode();
+    }
+
+    [Fact]
+    public async Task Share_OnlyOffersThreeStrikers_ForSoloAndRooms()
+    {
+        _factory.ResetData();
+        // TempDataFactory が閉じるルームだけ開け、キャラは実際の Share 設定を使う。
+        using var factory = _factory.WithWebHostBuilder(builder => builder
+            .UseEnvironment("Share").UseSetting("Rooms:Enabled", "true"));
+        using var client = await ClientForAsync(factory.CreateClient(), "share-pick");
+        var characters = await client.GetFromJsonAsync<JsonElement>("/api/v1/catalog/characters");
+        string[] strikers = ["default", "striker_shion", "striker_cain"];
+        Assert.Equal(strikers, characters.EnumerateObject()
+            .Where(c => !c.Value.GetProperty("hidden").GetBoolean() && c.Value.GetProperty("playable").GetBoolean())
+            .Select(c => c.Name));
+
+        (await client.PostAsync("/api/v1/rooms", null)).EnsureSuccessStatusCode();
+        foreach (var id in characters.EnumerateObject().Select(c => c.Name).Append("enhancer_ceres").Distinct())
+        {
+            if (strikers.Contains(id)) continue;
+            if (characters.TryGetProperty(id, out var hero) && !hero.GetProperty("hidden").GetBoolean())
+                Assert.Equal(0, hero.GetProperty("deck").GetArrayLength());
+            var solo = await client.PostAsJsonAsync("/api/v1/runs/new", new { characterIds = new[] { id } });
+            Assert.Equal(HttpStatusCode.BadRequest, solo.StatusCode);
+            var room = await client.PostAsJsonAsync("/api/v1/rooms/current/character", new { characterId = id });
+            Assert.Equal(HttpStatusCode.BadRequest, room.StatusCode);
+        }
+        foreach (var id in strikers)
+        {
+            (await client.PostAsJsonAsync("/api/v1/rooms/current/character", new { characterId = id })).EnsureSuccessStatusCode();
+            (await client.PostAsJsonAsync("/api/v1/runs/new?force=true", new { characterIds = new[] { id } })).EnsureSuccessStatusCode();
+        }
+    }
+
     // 準備中のキャラ（設定 Characters:PlayableClasses に無いクラス）: 一覧には出るが、選べず、初期デッキも渡さない。
     [Fact]
     public async Task UnreleasedClassCharacters_AreListedButCannotBePickedAndHideTheirDeck()
     {
         _factory.ResetData();
         using var factory = _factory.WithWebHostBuilder(builder => builder
-            .UseSetting("Characters:PlayableClasses:0", "Striker"));
+            .UseEnvironment("Share"));
         var client = await ClientForAsync(factory.CreateClient(), "unreleased-pick");
 
         var characters = await client.GetFromJsonAsync<JsonElement>("/api/v1/catalog/characters");

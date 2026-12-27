@@ -24,6 +24,51 @@ public sealed class RoomBattleJournalTests : IClassFixture<TempDataFactory>
     public RoomBattleJournalTests(TempDataFactory factory) => _factory = factory;
 
     [Fact]
+    public async Task Guest_guard_selection_is_in_host_replay_and_cannot_be_changed_by_host()
+    {
+        using var app = RoomRun.WithRooms(_factory);
+        var room = await RoomRun.StartAsync(app, "guard-host", "guard-guest", guestCharacter: "guardian_baldo");
+        var data = app.Services.GetRequiredService<DataCatalog>();
+        await room.ChangeAsync(run => BattlePlaceholder.StartEncounter(run, data.Encounters.Keys.First(), data));
+        const string path = "/api/v1/runs/current/battle";
+        var start = await room.Host.PostAsJsonAsync(path + "/start", new { });
+        var state = (await start.Content.ReadFromJsonAsync<BattleActionResponseDto>())!.State;
+        var guard = state.Participants!.Single(p => p.ParticipantId == "player:1");
+        var target = state.Participants!.Single(p => p.ParticipantId == "player:0").ActorInstanceId;
+        var index = state.Allies.ToList().FindIndex(actor => actor.InstanceId == target);
+        var command = new SetTargetRequestDto("Ally", index, guard.ParticipantId, guard.ActorInstanceId,
+            "pick-guard", state.ActionRevision);
+        Assert.False((await room.Host.PostAsJsonAsync(path + "/set-target", command)).IsSuccessStatusCode);
+        var response = await room.Guest.PostAsJsonAsync(path + "/set-target", command);
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+        var own = await response.Content.ReadFromJsonAsync<BattleStateDto>();
+        Assert.Equal(target, own!.Participants!.Single(p => p.ParticipantId == guard.ParticipantId).GuardTargetInstanceId);
+        var replay = await room.Host.GetFromJsonAsync<BattleReplayDto>(path + "/replay?afterSequence=0");
+        var entry = Assert.Single(replay!.Entries, e => e.CommandId == command.CommandId);
+        Assert.Equal(target, entry.StateAfter!.Participants!.Single(p => p.ActorInstanceId == guard.ActorInstanceId).GuardTargetInstanceId);
+        Assert.Equal(index, entry.StateAfter.Participants!.Single(p => p.ActorInstanceId == guard.ActorInstanceId).TargetAllyIndex);
+        var restored = await room.Host.GetFromJsonAsync<BattleStateDto>(path);
+        Assert.Equal(target, restored!.Participants!.Single(p => p.ActorInstanceId == guard.ActorInstanceId).GuardTargetInstanceId);
+        // 旧フィールドは読み捨てる。自己選択に別の個体 ID を付けてもかばえない。
+        var clear = new
+        {
+            Side = "Ally", SlotIndex = state.Allies.ToList().FindIndex(a => a.InstanceId == guard.ActorInstanceId),
+            guard.ParticipantId, guard.ActorInstanceId, CommandId = "select-self",
+            ExpectedRevision = own.ActionRevision, GuardTargetInstanceId = target,
+        };
+        (await room.Guest.PostAsJsonAsync(path + "/set-target", clear)).EnsureSuccessStatusCode();
+        var release = await room.Host.GetFromJsonAsync<BattleReplayDto>(path + "/replay?afterSequence=" + replay.LatestSequence);
+        var latest = Assert.Single(release!.Entries, e => e.CommandId == clear.CommandId).StateAfter!;
+        var legacy = await room.Guest.PostAsJsonAsync(path + "/set-target", new
+        {
+            Side = "Ally", SlotIndex = -1, guard.ParticipantId, guard.ActorInstanceId,
+            CommandId = "legacy-clear", ExpectedRevision = latest.ActionRevision, ClearGuardTarget = true,
+        });
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, legacy.StatusCode);
+        Assert.Null(latest.Participants!.Single(p => p.ActorInstanceId == guard.ActorInstanceId).GuardTargetInstanceId);
+    }
+
+    [Fact]
     public async Task A_card_played_on_another_seats_hero_names_that_hero_in_the_replay_entry()
     {
         using var app = RoomRun.WithRooms(_factory);

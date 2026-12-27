@@ -32,6 +32,47 @@ public class AlchemyApiTests(TempDataFactory factory) : IClassFixture<TempDataFa
         Converters = { new JsonStringEnumConverter() },
     };
 
+    [Fact]
+    public async Task Auto_records_tactical_real_recipe_and_dose_on_a_safe_turn()
+    {
+        factory.ResetData();
+        using var client = factory.CreateClient();
+        const string account = "arle-auto-brew";
+        await BattleTestHelpers.EnsureAccountAsync(client, account);
+        BattleTestHelpers.WithAccount(client, account);
+        await BattleTestHelpers.StartRunAndMoveToEnemyAsync(client, factory.Services, account, [Alchemy.Character]);
+        (await client.PostAsync(Battle + "/start", null)).EnsureSuccessStatusCode();
+        var store = factory.Services.GetRequiredService<BattleSessionStore>();
+        Assert.True(store.TryGet(account, out var session));
+        var s = session.State;
+        var bag = s.Backpack.Receive(Alchemy.Medicines[Alchemy.Spark], Receipt.Stored, brewed: true)
+            .Move(s.Backpack.NextId, new PackPosition(0, 0));
+        var owner = s.Participants[0] with { Hand = [], ComboGauge = 1, Energy = 0, Backpack = bag };
+        s = BattleParticipantAccess.Replace(s, owner);
+        store.Set(account, session with
+        {
+            State = s with { Enemies = [.. s.Enemies.Select(e => e with { PlannedEffects = [] })] },
+        });
+
+        var response = await client.PostAsJsonAsync(Battle + "/auto-play",
+            new { participantId = owner.ParticipantId, commandId = "auto-brew" });
+        response.EnsureSuccessStatusCode();
+        var entries = (await response.Content.ReadFromJsonAsync<BattleActionResponseDto>(JsonOpts))!.AutoEntries!;
+        var skill = Assert.Single(entries, e => e.Kind == "useCharacterSkill");
+        var mix = Assert.Single(entries, e => e.Kind == "backpack");
+        var use = Assert.Single(entries, e => e.Kind == "usePotion");
+        Assert.Equal("tactical", skill.Ability!.DefinitionId);
+        Assert.Contains(skill.Effects, e => e.Kind == "UseCharacterSkill" && e.Description == "tactical");
+        Assert.Equal(skill.RevisionAfter, mix.RevisionBefore);
+        Assert.Equal(skill.StateAfter!.Backpack.Items, mix.StateBefore!.Backpack.Items);
+        var trial = Assert.Single(mix.StateBefore.Backpack.Items, i => i.Id == bag.NextId);
+        var product = Assert.Single(mix.StateAfter!.Backpack.Items);
+        Assert.Equal(trial.DefinitionId == Alchemy.Spark ? Alchemy.Blaze : Alchemy.Star, product.DefinitionId);
+        Assert.Equal(mix.RevisionAfter, use.RevisionBefore);
+        Assert.Equal(product.DefinitionId, use.Ability!.DefinitionId);
+        Assert.Empty(use.StateAfter!.Backpack.Items);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -54,10 +95,11 @@ public class AlchemyApiTests(TempDataFactory factory) : IClassFixture<TempDataFa
             Hand = [], Energy = 0, ComboGauge = 0, AlchemyPool = ["block_potion"],
             Backpack = bag with { Items = [.. bag.Items.Select(i => i with { Brewed = true })] },
         };
-        var hit = new PlannedCardEffect(new CardEffect("attack", EffectScope.Single, EffectSide.Enemy, 6),
+        // 暁光2本を直接使うだけでは防げない3ヒットにする（合計12）。
+        var hit = new PlannedCardEffect(new CardEffect("attack", EffectScope.Single, EffectSide.Enemy, 4),
             CombatSource.Unattributed);
         s = BattleParticipantAccess.Replace(s, owner);
-        s = s with { Enemies = [.. s.Enemies.Select((e, i) => e with { PlannedEffects = i == 0 ? [hit, hit] : [] })] };
+        s = s with { Enemies = [.. s.Enemies.Select((e, i) => e with { PlannedEffects = i == 0 ? [hit, hit, hit] : [] })] };
         store.Set(account, session with { State = s });
         var path = Battle + (auto ? "/auto-play" : "/set-controller");
         var body = new { participantId = owner.ParticipantId, controllerKind = "Cpu", commandId = "cpu-mix" };

@@ -69,7 +69,8 @@ internal sealed class RoomRun
     }
 
     public static async Task<RoomRun> StartAsync(
-        WebApplicationFactory<Program> app, string hostId, string guestId, bool resolveActStart = true)
+        WebApplicationFactory<Program> app, string hostId, string guestId, bool resolveActStart = true,
+        string guestCharacter = "striker_shion")
     {
         var host = await ClientAsync(app, hostId, roomSlot: true);
         var guest = await ClientAsync(app, guestId, roomSlot: true);
@@ -78,7 +79,7 @@ internal sealed class RoomRun
         string code = JsonDocument.Parse(await created.Content.ReadAsStringAsync()).RootElement.GetProperty("code").GetString()!;
         (await guest.PostAsJsonAsync("/api/v1/rooms/join", new { code })).EnsureSuccessStatusCode();
         (await host.PostAsJsonAsync("/api/v1/rooms/current/character", new { characterId = "default" })).EnsureSuccessStatusCode();
-        (await guest.PostAsJsonAsync("/api/v1/rooms/current/character", new { characterId = "striker_shion" })).EnsureSuccessStatusCode();
+        (await guest.PostAsJsonAsync("/api/v1/rooms/current/character", new { characterId = guestCharacter })).EnsureSuccessStatusCode();
         (await host.PostAsJsonAsync("/api/v1/rooms/current/ready", new { ready = true })).EnsureSuccessStatusCode();
         (await guest.PostAsJsonAsync("/api/v1/rooms/current/ready", new { ready = true })).EnsureSuccessStatusCode();
         (await host.PostAsJsonAsync("/api/v1/rooms/current/start", new { })).EnsureSuccessStatusCode();

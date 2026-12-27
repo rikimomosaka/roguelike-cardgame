@@ -64,12 +64,11 @@ public sealed class EventController : ControllerBase
     public Task<IActionResult> PostChoose([FromBody] EventChooseRequestDto body, CancellationToken ct)
     {
         if (body is null) return Task.FromResult<IActionResult>(BadRequest());
-        return ApplyAsync((s, _) =>
+        return ApplyAsync((s, memberId) =>
         {
             // 多段イベントでは同じ番号を何度も選ぶので、本文の違いも乱数に混ぜる。
             int step = s.ActiveEvent?.Message is { } message ? StableHash(message) : 0;
-            var rng = new SystemRng(RunRngSeed.Derive(
-                s.RngSeed, s.CurrentAct, s.CurrentNodeId, RunRngPurpose.EventChoice, body.ChoiceIndex ^ step));
+            var rng = RunMemberScope.MemberRng(s, memberId, RunRngPurpose.EventChoice, body.ChoiceIndex ^ step);
             return EventResolver.ApplyChoice(s, body.ChoiceIndex, _data, rng);
         }, ct, sharedVoteChoice: body.ChoiceIndex);
     }
@@ -79,11 +78,10 @@ public sealed class EventController : ControllerBase
     public Task<IActionResult> PostSelectCards([FromBody] EventSelectCardsRequestDto body, CancellationToken ct)
     {
         if (body?.DeckIndices is null) return Task.FromResult<IActionResult>(BadRequest());
-        return ApplyAsync((s, _) =>
+        return ApplyAsync((s, memberId) =>
         {
-            var rng = new SystemRng(RunRngSeed.Derive(
-                s.RngSeed, s.CurrentAct, s.CurrentNodeId, RunRngPurpose.EventSelection,
-                s.Deck.Length * 31 + body.DeckIndices.Sum()));
+            var rng = RunMemberScope.MemberRng(s, memberId, RunRngPurpose.EventSelection,
+                s.Deck.Length * 31 + body.DeckIndices.Sum());
             return EventResolver.SelectCards(s, body.DeckIndices, _data, rng);
         }, ct);
     }
@@ -93,11 +91,10 @@ public sealed class EventController : ControllerBase
     public Task<IActionResult> PostChooseRelic([FromBody] EventChooseRelicRequestDto body, CancellationToken ct)
     {
         if (string.IsNullOrEmpty(body?.RelicId)) return Task.FromResult<IActionResult>(BadRequest());
-        return ApplyAsync((s, _) =>
+        return ApplyAsync((s, memberId) =>
         {
-            var rng = new SystemRng(RunRngSeed.Derive(
-                s.RngSeed, s.CurrentAct, s.CurrentNodeId, RunRngPurpose.EventSelection,
-                s.Relics.Count * 131 + StableHash(body.RelicId)));
+            var rng = RunMemberScope.MemberRng(s, memberId, RunRngPurpose.EventSelection,
+                s.Relics.Count * 131 + StableHash(body.RelicId));
             return EventResolver.ChooseRelic(s, body.RelicId, _data, rng);
         }, ct);
     }
@@ -108,7 +105,7 @@ public sealed class EventController : ControllerBase
     /// その時は各自で確定せず、投票にする（全員の票がそろった時に、全員へ同じ選択肢を適用する）。
     /// </remarks>
     private async Task<IActionResult> ApplyAsync(
-        System.Func<RunState, CancellationToken, RunState> apply, CancellationToken ct, int? sharedVoteChoice = null)
+        System.Func<RunState, string, RunState> apply, CancellationToken ct, int? sharedVoteChoice = null)
     {
         if (!TryGetAccountId(out var accountId, out var err)) return err!;
         if (!await Services.Rooms.RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
@@ -145,7 +142,7 @@ public sealed class EventController : ControllerBase
             }
             else
             {
-                updated = RunMemberScope.Leave(apply(s, ct), memberId);
+                updated = RunMemberScope.Leave(apply(s, memberId), memberId);
             }
         }
         catch (ArgumentOutOfRangeException ex)
@@ -180,7 +177,7 @@ public sealed class EventController : ControllerBase
     }
 
     /// <summary>プロセスをまたいで変わらない文字列のハッシュ（乱数の種の区別用）。</summary>
-    private static int StableHash(string value)
+    internal static int StableHash(string value)
     {
         unchecked
         {

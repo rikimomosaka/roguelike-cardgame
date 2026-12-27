@@ -74,6 +74,7 @@ public static class BattleReplayDtoMapper
                 Description: effect.Description,
                 ActualHpLoss: effect.ActualHpLoss,
                 BlockedAmount: effect.BlockedAmount,
+                BlockImpact: BattleStateDtoMapper.ToBlockImpactDto(effect.BlockImpact),
                 HitIndex: effect.HitIndex,
                 HitLanded: effect.HitLanded,
                 CardDefinitionId: effect.CardDefinitionId,

@@ -49,7 +49,7 @@ public class DebugControllerTests : IClassFixture<TempDataFactory>
     // ─── tests ───────────────────────────────────────────────────────────────
 
     [Fact]
-    public async Task Damage_ReducesHp()
+    public async Task Damage_Refused()
     {
         _fx.ResetData();
         var client = _fx.CreateClient();
@@ -60,14 +60,14 @@ public class DebugControllerTests : IClassFixture<TempDataFactory>
         var before = await GetCurrentAsync(client);
         var resp = await client.PostAsJsonAsync("/api/v1/debug/damage",
             new DebugDamageRequestDto(Amount: 10));
-        resp.EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
         var after = await GetCurrentAsync(client);
 
-        Assert.Equal(before!.Run.CurrentHp - 10, after!.Run.CurrentHp);
+        Assert.Equal(before!.Run.CurrentHp, after!.Run.CurrentHp);
     }
 
     [Fact]
-    public async Task Damage_HpReachesZero_ReturnsRunResultAndDeletesCurrent()
+    public async Task Damage_CannotDeleteCurrent()
     {
         _fx.ResetData();
         var client = _fx.CreateClient();
@@ -77,10 +77,8 @@ public class DebugControllerTests : IClassFixture<TempDataFactory>
 
         var resp = await client.PostAsJsonAsync("/api/v1/debug/damage",
             new DebugDamageRequestDto(Amount: 9999));
-        resp.EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
 
-        var result = await resp.Content.ReadFromJsonAsync<RunResultDto>(JsonOpts);
-        Assert.Equal("GameOver", result!.Outcome);
-        Assert.Null(await GetCurrentAsync(client));
+        Assert.NotNull(await GetCurrentAsync(client));
     }
 }

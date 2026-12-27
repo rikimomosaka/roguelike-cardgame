@@ -34,5 +34,6 @@ public sealed class CharacterAvailability
             configuration.GetSection("Characters:PlayableIds").Get<string[]>());
 
     public bool IsPlayable(CharacterDefinition character) =>
-        _playableClasses.Count == 0 || _playableIds.Contains(character.Id) || _playableClasses.Contains(character.CharacterClass.ToString());
+        !character.Preparing && (_playableClasses.Count == 0 || _playableIds.Contains(character.Id)
+            || _playableClasses.Contains(character.CharacterClass.ToString()));
 }

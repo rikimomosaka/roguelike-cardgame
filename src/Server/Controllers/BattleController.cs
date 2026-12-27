@@ -92,7 +92,7 @@ public sealed class BattleController : ControllerBase
             run, run.ActiveBattle.EncounterId, rng, _data, out var preOpeningState, startOptions);
         // ルームの保存キーや開始操作をした人の図鑑を、別の席の抽選に使わない。
         var room = Services.Rooms.RunAccess.Of(HttpContext)?.Room;
-        foreach (var member in startedState.Participants.Where(p => p.CharacterId == Alchemy.Character))
+        foreach (var member in startedState.Participants.Where(p => p.CharacterId == _data.Alchemist))
         {
             var account = room == null ? accountId
                 : room.Seats.FirstOrDefault(s => s.MemberId == member.ParticipantId)?.AccountId;
@@ -864,8 +864,7 @@ public sealed class BattleController : ControllerBase
                 return pendingResponse;
             var commandState = string.IsNullOrWhiteSpace(body.ParticipantId)
                 ? BattleEngine.SetTarget(before, side, body.SlotIndex)
-                : BattleEngine.SetTarget(
-                    before, participantId, side, body.SlotIndex);
+                : BattleEngine.SetTarget(before, participantId, side, body.SlotIndex);
             var draft = BattleActionJournalComposer.Command(
                 before, commandState, "setTarget", participantId,
                 Array.Empty<BattleEvent>(), commandId,

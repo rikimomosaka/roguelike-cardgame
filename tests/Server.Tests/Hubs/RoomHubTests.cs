@@ -14,9 +14,11 @@ using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
 using RoguelikeCardGame.Core.Battle;
 using RoguelikeCardGame.Core.Data;
+using RoguelikeCardGame.Core.Merchant;
 using RoguelikeCardGame.Core.Rewards;
 using RoguelikeCardGame.Server.Dtos;
 using RoguelikeCardGame.Server.Services;
+using RoguelikeCardGame.Server.Services.Rooms;
 using RoguelikeCardGame.Server.Tests.Controllers;
 using Xunit;
 
@@ -156,6 +158,51 @@ public sealed class RoomHubTests : IClassFixture<TempDataFactory>
     }
 
     [Fact]
+    public async Task Merchant_reservation_payment_and_disconnect_refresh_the_room()
+    {
+        using var app = RoomRun.WithRooms(_factory);
+        var room = await RoomRun.StartAsync(app, "hub-shop-host", "hub-shop-guest");
+        const string id = "striker_sera_crimson_draw";
+        await room.ChangeAsync(run => RoomRun.ForAll(run, member => member with
+        {
+            ActiveMerchant = new MerchantInventory([new("card", id, 600, false)], [], [], false, 500)
+        }));
+        var state = await room.LoadAsync();
+        var ask = new MerchantReserveDto(state.CurrentAct, state.CurrentNodeId, "card", id, 600);
+        await using var host = await ConnectAsync(app, room.HostId);
+        await using (var guest = await ConnectAsync(app, room.GuestId))
+        {
+            async Task BothUpdated()
+            {
+                foreach (var client in new[] { host, guest })
+                {
+                    Assert.True(await client.WaitForAsync("RunChanged"));
+                    client.Received.Clear();
+                }
+            }
+
+            (await Post(room.Host, "/merchant/reserve", ask)).EnsureSuccessStatusCode();
+            await BothUpdated();
+            var snapshot = await RoomRun.JsonAsync(await room.Guest.GetAsync("/api/v1/runs/current"));
+            var trade = snapshot.GetProperty("run").GetProperty("partyMembers")[0]
+                .GetProperty("activeMerchant").GetProperty("trades")[0];
+            var payment = new MerchantResolveDto(trade.GetProperty("tradeId").GetGuid(), 600, "pay");
+            (await Post(room.Guest, "/merchant/resolve", payment)).EnsureSuccessStatusCode();
+            await BothUpdated();
+            Assert.Single((await room.LoadAsync()).Deck, card => card.Id == id);
+            (await Post(room.Guest, "/merchant/reserve", ask)).EnsureSuccessStatusCode();
+            await BothUpdated();
+        }
+        for (int i = 0; i < 100 && await ConnectedAsync(room.Host, room.GuestId); i++) await Task.Delay(20);
+        await app.Services.GetRequiredService<RoomWatchdog>().TickAsync(CancellationToken.None);
+        Assert.True(await host.WaitForAsync("RunChanged"));
+        var after = RoomRun.Member(await room.LoadAsync(), "player:1");
+        Assert.Empty(after.ActiveMerchant!.Trades);
+        Assert.False(after.ActiveMerchant.Cards[0].Sold);
+        Assert.Equal(400, after.Gold);
+    }
+
+    [Fact]
     public async Task A_failed_request_tells_no_one()
     {
         using var app = RoomRun.WithRooms(_factory);
@@ -166,6 +213,38 @@ public sealed class RoomHubTests : IClassFixture<TempDataFactory>
         Assert.Equal(HttpStatusCode.Conflict, (await Post(room.Guest, "/runs/current/reward/gold")).StatusCode);
 
         Assert.False(await host.WaitForAsync("RunChanged", timeoutMs: 400));
+    }
+
+    [Fact]
+    public async Task Guest_ally_selection_notifies_both_players_before_ready()
+    {
+        using var app = RoomRun.WithRooms(_factory);
+        var room = await RoomRun.StartAsync(app, "hub-guard-host", "hub-guard-guest", guestCharacter: "guardian_baldo");
+        var data = app.Services.GetRequiredService<DataCatalog>();
+        await room.ChangeAsync(run => BattlePlaceholder.StartEncounter(run, data.Encounters.Keys.First(), data));
+        const string path = "/runs/current/battle";
+        var response = await Post(room.Host, path + "/start");
+        var state = (await response.Content.ReadFromJsonAsync<BattleActionResponseDto>())!.State;
+        var guard = state.Participants!.Single(p => p.ParticipantId == "player:1");
+        var ally = state.Participants!.Single(p => p.ParticipantId == "player:0").ActorInstanceId;
+        await using var host = await ConnectAsync(app, room.HostId);
+        await using var guest = await ConnectAsync(app, room.GuestId);
+        foreach (var id in new[] { ally, guard.ActorInstanceId })
+        {
+            int index = state.Allies.ToList().FindIndex(actor => actor.InstanceId == id);
+            var command = new SetTargetRequestDto("Ally", index, guard.ParticipantId, guard.ActorInstanceId,
+                $"aim-{index}", state.ActionRevision);
+            var changed = await Post(room.Guest, path + "/set-target", command);
+            changed.EnsureSuccessStatusCode();
+            state = (await changed.Content.ReadFromJsonAsync<BattleStateDto>())!;
+            var replay = await room.Host.GetFromJsonAsync<BattleReplayDto>("/api/v1" + path + "/replay?afterSequence=0");
+            string signal = $"BattleChanged:{replay!.LatestSequence}";
+            Assert.True(await host.WaitForAsync(signal));
+            Assert.True(await guest.WaitForAsync(signal));
+            var recorded = replay.Entries.Last().StateAfter!.Participants!.Single(p => p.ActorInstanceId == guard.ActorInstanceId);
+            Assert.Equal(id == ally ? ally : null, recorded.GuardTargetInstanceId);
+            Assert.False(recorded.IsReady);
+        }
     }
 
     [Fact]

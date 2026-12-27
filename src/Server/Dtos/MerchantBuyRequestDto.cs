@@ -1,3 +1,6 @@
+using System.Text.Json.Serialization;
+
 namespace RoguelikeCardGame.Server.Dtos;
 
-public sealed record MerchantBuyRequestDto(string Kind, string Id);
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record MerchantBuyRequestDto(string Kind, string Id, bool ConfirmFull = false);

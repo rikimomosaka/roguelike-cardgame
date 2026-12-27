@@ -36,9 +36,12 @@ public sealed class DevContentController : ControllerBase
     public IActionResult GetKinds()
     {
         if (!IsAuthoringEnvironment()) return NotFound();
-        return Ok(new
+        return Ok(Metadata(!_env.IsDevelopment()));
+    }
+
+    internal static object Metadata(bool readOnly) => new
         {
-            readOnly = !_env.IsDevelopment(),
+            readOnly,
             kinds = DevContentService.Kinds,
             enums = new
             {
@@ -76,8 +79,7 @@ public sealed class DevContentController : ControllerBase
                 }),
                 keywords = CardKeywords.All.Values,
             },
-        });
-    }
+        };
 
     [HttpGet("{kind}")]
     public IActionResult List(string kind)

@@ -31,11 +31,11 @@ public sealed class RoomServiceTests : IDisposable
         if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
     }
 
-    private RoomService NewService(int maxMembers = 4) => new(
+    private RoomService NewService(int maxMembers = 4, string[]? playableIds = null) => new(
         new RoomOptions { Enabled = true, MaxMembers = maxMembers },
         _root,
         () => Catalog,
-        new CharacterAvailability(new[] { "Striker" }),
+        new CharacterAvailability(new[] { "Striker" }, playableIds: playableIds),
         new RunStartService(new DungeonMapGenerator(), MapGenerationConfigLoader.LoadAct1(), _saves, seedSource: () => 58));
 
     private static (RoomService Rooms, Room Room) Lobby(RoomService rooms, params string[] guests)
@@ -100,6 +100,24 @@ public sealed class RoomServiceTests : IDisposable
         Assert.Equal(400, StatusOf(() => rooms.SetCharacter("host", "no_such_character")));
         Assert.Equal(400, StatusOf(() => rooms.SetCharacter("host", "tutorial_tsukasa")));    // 非表示
         Assert.Equal(400, StatusOf(() => rooms.SetCharacter("host", "guardian_mireille")));   // 準備中のクラス
+    }
+
+    [Fact]
+    public async Task A_restarted_lobby_must_replace_a_no_longer_playable_character_before_starting()
+    {
+        var (rooms, _) = Lobby(NewService(playableIds: ["guardian_sylvie"]), "ann");
+        rooms.SetCharacter("host", "guardian_sylvie");
+        rooms.SetCharacter("ann", "default");
+        rooms.SetReady("host", true);
+        rooms.SetReady("ann", true);
+
+        var restarted = NewService();
+        var error = await Assert.ThrowsAsync<RoomException>(() => restarted.StartAsync("host", CancellationToken.None));
+        Assert.Equal(409, error.StatusCode);
+        Assert.Null(await _saves.TryLoadAsync(RunSlots.RoomKey("host"), CancellationToken.None));
+        restarted.SetCharacter("host", "striker_cain");
+        restarted.SetReady("host", true);
+        Assert.Equal(RoomPhase.InRun, (await restarted.StartAsync("host", CancellationToken.None)).Phase);
     }
 
     [Fact]

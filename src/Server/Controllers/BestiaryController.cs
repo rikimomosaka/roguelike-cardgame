@@ -58,12 +58,18 @@ public sealed class BestiaryController : ControllerBase
                 EncounteredEnemyIds = state.EncounteredEnemyIds.Union(_data.Enemies.Keys),
             };
         }
+        return Ok(Describe(_data, state, _availability));
+    }
+
+    internal static BestiaryDto Describe(DataCatalog data, BestiaryState state, CharacterAvailability availability,
+        bool preview = false)
+    {
         // プレイ可能キャラクターの初期デッキは開始時点から既知。
         // それ以外は図鑑で発見済みになった召喚カードから味方を開示する。
         var knownCardIds = state.DiscoveredCardBaseIds
-            .Union(_data.Characters.Values.SelectMany(character => character.Deck));
+            .Union(data.Characters.Values.SelectMany(character => character.Deck));
         var discoveredUnitIds = knownCardIds
-            .Select(id => _data.Cards.TryGetValue(id, out var card) ? card : null)
+            .Select(id => data.Cards.TryGetValue(id, out var card) ? card : null)
             .Where(card => card is not null)
             .SelectMany(card => card!.Effects
                 .Concat(card.UpgradedEffects ?? Array.Empty<CardEffect>()))
@@ -71,8 +77,9 @@ public sealed class BestiaryController : ControllerBase
             .Select(effect => effect.UnitId!)
             .ToHashSet(StringComparer.Ordinal);
 
-        var players = CharacterDefinition.InDisplayOrder(_data.Characters.Values)
-            .Where(character => !character.Hidden)
+        var textContext = CardActorContext.Empty with { Catalog = data };
+        var players = CharacterDefinition.InDisplayOrder(data.Characters.Values)
+            .Where(character => preview || !character.Hidden)
             .Select(character => new BestiaryCharacterDto(
                 character.Id,
                 character.Name,
@@ -96,7 +103,7 @@ public sealed class BestiaryController : ControllerBase
                         Category: skill.Id == "tactical" ? "戦技"
                             : skill.Id == "ultimate" ? "奥義" : "スキル",
                         skill.Name,
-                        CharacterAbilityTextFormatter.FormatSkillWithUsage(skill, CardActorContext.Empty),
+                        CharacterAbilityTextFormatter.FormatSkillWithUsage(skill, textContext),
                         skill.Cost.Energy,
                         skill.Cost.ComboGauge)).ToArray(),
                 SummonCards: Array.Empty<BestiarySummonCardDto>(),
@@ -106,15 +113,15 @@ public sealed class BestiaryController : ControllerBase
                 Attack: character.Attack,
                 Defense: character.Defense,
                 TraitName: character.Trait?.Name,
-                TraitEffects: CharacterAbilityTextFormatter.FormatTrait(character.Trait),
+                TraitEffects: CharacterAbilityTextFormatter.FormatTrait(character.Trait, textContext),
                 ClassTraitName: ClassTraitDefinition.For(character.CharacterClass).Name,
                 ClassTraitEffects: CharacterAbilityTextFormatter.FormatClassTrait(character.CharacterClass),
                 // 準備中のキャラ（まだ遊べないクラス）の初期デッキは見せない。
-                Deck: _availability.IsPlayable(character) ? character.Deck.ToArray() : Array.Empty<string>(),
-                Playable: _availability.IsPlayable(character)))
+                Deck: availability.IsPlayable(character) ? character.Deck.ToArray() : Array.Empty<string>(),
+                Playable: availability.IsPlayable(character)))
             .ToArray();
 
-        var allies = (_data.Units?.Values ?? Array.Empty<UnitDefinition>())
+        var allies = (data.Units?.Values ?? Array.Empty<UnitDefinition>())
             .OrderBy(unit => unit.Id, StringComparer.Ordinal)
             .Select(unit => new BestiaryCharacterDto(
                 unit.Id,
@@ -124,11 +131,11 @@ public sealed class BestiaryController : ControllerBase
                 unit.ImageId,
                 unit.HeightTier,
                 unit.LifetimeTurns,
-                IsDiscovered: discoveredUnitIds.Contains(unit.Id),
+                IsDiscovered: preview || discoveredUnitIds.Contains(unit.Id),
                 Description: string.Empty,
                 TraitDescription: unit.TraitDescription ?? string.Empty,
-                Actions: BuildAllyActions(unit),
-                SummonCards: _data.Cards.Values
+                Actions: BuildAllyActions(data, unit),
+                SummonCards: data.Cards.Values
                     .Where(card => card.Effects
                         .Concat(card.UpgradedEffects ?? Array.Empty<CardEffect>())
                         .Any(effect => effect.Action == "summon" && effect.UnitId == unit.Id))
@@ -139,9 +146,9 @@ public sealed class BestiaryController : ControllerBase
                         (int)card.Rarity,
                         card.CardType.ToString(),
                         card.Cost,
-                        CardTextFormatter.Format(card, upgraded: false),
+                        CardTextFormatter.Format(card, upgraded: false, textContext),
                         card.IsUpgradable
-                            ? CardTextFormatter.Format(card, upgraded: true)
+                            ? CardTextFormatter.Format(card, upgraded: true, textContext)
                             : null,
                         card.PoolClass?.ToString()))
                     .ToArray(),
@@ -162,32 +169,33 @@ public sealed class BestiaryController : ControllerBase
             // completion list. カースはレアリティが無い（Token）が、カードとして並べる。
             // 敵専用のカードも並べない（モンスターの画面の
             // 「カードを確認」で見られる。2026-12-05〜）。
-            AllKnownCardBaseIds: _data.Cards.Values
+            AllKnownCardBaseIds: data.Cards.Values
                 .Where(card => (card.Rarity != CardRarity.Token || card.CardType == CardType.Curse)
                     && card.PoolClass != CardPoolClass.Enemy)
                 .Select(card => card.Id)
                 .OrderBy(k => k, StringComparer.Ordinal)
                 .ToArray(),
-            AllKnownRelicIds: _data.Relics.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray(),
-            AllKnownPotionIds: _data.Potions.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray(),
-            AllKnownEnemyIds: _data.Enemies.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray(),
+            AllKnownRelicIds: data.Relics.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray(),
+            AllKnownPotionIds: data.Potions.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray(),
+            AllKnownEnemyIds: data.Enemies.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray(),
             PlayerCharacters: players,
             AllyCharacters: allies,
             SummonCollection: state.SummonCollection.IsDefault
                 ? Array.Empty<string>() : state.SummonCollection.ToArray());
-        return Ok(dto);
+        return dto;
     }
 
-    private IReadOnlyList<BestiaryCharacterActionDto> BuildAllyActions(
+    private static IReadOnlyList<BestiaryCharacterActionDto> BuildAllyActions(DataCatalog data,
         UnitDefinition unit)
     {
+        var textContext = CardActorContext.Empty with { Catalog = data };
         if (!unit.IsCardControlled)
         {
             return unit.Moves.Select((move, index) =>
                 new BestiaryCharacterActionDto(
                     Category: "毎ターンの行動",
                     Name: unit.Moves.Count == 1 ? "行動" : $"行動{index + 1}",
-                    Description: CardTextFormatter.FormatEffects(move.Effects),
+                    Description: CardTextFormatter.FormatEffects(move.Effects, textContext),
                     EnergyCost: 0,
                     ComboGaugeCost: 0)).ToArray();
         }
@@ -197,20 +205,20 @@ public sealed class BestiaryController : ControllerBase
                 Category: skill.Id == "tactical" ? "戦技"
                     : skill.Id == "ultimate" ? "奥義" : "スキル",
                 skill.Name,
-                CharacterAbilityTextFormatter.FormatSkillWithUsage(skill, CardActorContext.Empty),
+                CharacterAbilityTextFormatter.FormatSkillWithUsage(skill, textContext),
                 skill.Cost.Energy,
                 skill.Cost.ComboGauge));
         var cards = unit.EffectiveDeck
             .Select(entry =>
             {
-                var card = _data.Cards[entry.CardId];
+                var card = data.Cards[entry.CardId];
                 string displayName = card.DisplayName ?? card.Name;
                 return new BestiaryCharacterActionDto(
                     Category: "行動カード",
                     Name: entry.Count > 1
                         ? $"{displayName} ×{entry.Count}"
                         : displayName,
-                    Description: CardTextFormatter.Format(card, entry.Upgraded),
+                    Description: CardTextFormatter.Format(card, entry.Upgraded, textContext),
                     EnergyCost: (entry.Upgraded
                         ? card.UpgradedCost ?? card.Cost
                         : card.Cost) ?? 0,

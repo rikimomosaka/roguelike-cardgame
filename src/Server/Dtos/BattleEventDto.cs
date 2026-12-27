@@ -19,7 +19,10 @@ public sealed record BattleEventDto(
     BattleReplayCardDto? Card = null,
     int? ComboCountAfter = null,
     BattlePileSnapshotDto? Piles = null,
-    string? ClassTraitNotice = null);
+    string? ClassTraitNotice = null,
+    BlockImpactDto? BlockImpact = null);
+
+public sealed record BlockImpactDto(string? Kind, int Damage, int Block, int Consumed);
 
 /// <summary>
 /// その記録の直後の手札・山札・捨札・除外（OwnerInstanceId のキャラ）。

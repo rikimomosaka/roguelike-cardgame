@@ -24,13 +24,15 @@ $Root = Split-Path -Parent $PSScriptRoot
 $Work = Join-Path $Root 'tmp\share'
 $BinDir = Join-Path $PSScriptRoot 'share\bin'
 $ServerOut = Join-Path $Work 'server'
+# 4173 が配信中の src/Client/dist を消さない。build と preview はどちらも src/Client から実行。
+$ClientOut = '../../tmp/share/client'
 $Cloudflared = Join-Path $BinDir 'cloudflared.exe'
 New-Item -ItemType Directory -Force -Path $Work, $BinDir | Out-Null
 
 function Write-Step($text) { Write-Host "`n== $text" -ForegroundColor Cyan }
 
 function Test-PortFree([int]$port) {
-  -not (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)
+  [System.Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners().Port -notcontains $port
 }
 
 foreach ($port in @($ServerPort, $ClientPort)) {
@@ -49,15 +51,18 @@ if (-not $LocalOnly -and -not (Test-Path $Cloudflared)) {
 # --- ビルド ---
 if (-not $NoBuild) {
   Write-Step 'サーバーをビルドしています'
-  dotnet build (Join-Path $Root 'src\Server\Server.csproj') -c Release -o $ServerOut --nologo -v q
+  dotnet build (Join-Path $Root 'src\Server\Server.csproj') -c Release -o $ServerOut --nologo -v q -m:1
   if ($LASTEXITCODE -ne 0) { throw 'サーバーのビルドに失敗しました。' }
 
   Write-Step 'クライアントを本番ビルドしています'
   Push-Location (Join-Path $Root 'src\Client')
   try {
-    npx vite build --logLevel warn
+    npx vite build --logLevel warn --outDir $ClientOut --emptyOutDir
     if ($LASTEXITCODE -ne 0) { throw 'クライアントのビルドに失敗しました。' }
   } finally { Pop-Location }
+}
+if (-not (Test-Path (Join-Path $Work 'client\index.html')) -or -not (Test-Path (Join-Path $ServerOut 'Server.dll'))) {
+  throw '共有用のビルドが見つかりません。-NoBuild を外して実行してください。'
 }
 
 $procs = @()
@@ -74,20 +79,27 @@ try {
   # --- クライアント（本番ビルドを vite preview で。/api はサーバーへ中継） ---
   Write-Step "クライアントを起動しています（http://localhost:$ClientPort）"
   $env:VITE_API_TARGET = "http://localhost:$ServerPort"
-  $procs += Start-Process -FilePath 'cmd.exe' -PassThru -WindowStyle Hidden `
+  # cmd / npx を挟まず、終了時にこの preview だけを直接止められるようにする。
+  $procs += Start-Process -FilePath 'node' -PassThru -WindowStyle Hidden `
     -WorkingDirectory (Join-Path $Root 'src\Client') `
     -RedirectStandardOutput (Join-Path $Work 'client.log') -RedirectStandardError (Join-Path $Work 'client.err.log') `
-    -ArgumentList @('/c', 'npx', 'vite', 'preview', '--port', "$ClientPort", '--strictPort', '--host', '127.0.0.1')
+    -ArgumentList @('node_modules/vite/bin/vite.js', 'preview', '--outDir', $ClientOut, '--port', "$ClientPort", '--strictPort', '--host', '127.0.0.1')
 
   # 起動待ち
   $deadline = (Get-Date).AddSeconds(60)
   while ((Get-Date) -lt $deadline) {
+    if ($procs[0].HasExited -or $procs[1].HasExited) { throw "共有プロセスが終了しました。$Work のログを確認してください。" }
     try {
-      $ok = (Invoke-WebRequest -Uri "http://127.0.0.1:$ClientPort/api/v1/catalog/characters" -UseBasicParsing -TimeoutSec 3).StatusCode -eq 200
-      if ($ok) { break }
+      $characters = Invoke-RestMethod -Uri "http://127.0.0.1:$ClientPort/api/v1/catalog/characters" -UseBasicParsing -TimeoutSec 3
+      break
     } catch { Start-Sleep -Milliseconds 800 }
   }
   if ((Get-Date) -ge $deadline) { throw "起動を確認できませんでした。$Work のログを確認してください。" }
+  # 開発用の個別許可や別のサーバーの設定が混ざったら、トンネルを開く前に止める。
+  $playable = @($characters.PSObject.Properties | Where-Object { -not $_.Value.hidden -and $_.Value.playable } | ForEach-Object { $_.Name })
+  if (Compare-Object @('default', 'striker_shion', 'striker_cain') $playable -CaseSensitive) {
+    throw "共有で選べるキャラがセラ・シオン・カインの3人と一致しません。Characters 設定を確認してください。"
+  }
   Write-Host "ローカルで起動しました: http://localhost:$ClientPort" -ForegroundColor Green
 
   if ($LocalOnly) {
@@ -127,7 +139,7 @@ try {
       if (-not $publicUrl -and $tunnel.HasExited) { break }
     }
     if (-not $publicUrl) {
-      if (-not $tunnel.HasExited) { & taskkill /PID $tunnel.Id /T /F 2>$null | Out-Null }
+      if (-not $tunnel.HasExited) { Stop-Process -InputObject $tunnel }
       $logText = if (Test-Path $tunnelLog) { Get-Content $tunnelLog -Raw -ErrorAction SilentlyContinue } else { '' }
       $lastReason = if ($logText -match 'status 429') {
         'Cloudflare 側の回数制限・混雑（429）'
@@ -155,8 +167,7 @@ finally {
   Write-Step '止めています'
   foreach ($p in $procs) {
     if ($p -and -not $p.HasExited) {
-      # cmd 経由の vite など、子プロセスごと止める。
-      & taskkill /PID $p.Id /T /F 2>$null | Out-Null
+      Stop-Process -InputObject $p -ErrorAction Continue
     }
   }
   Remove-Item Env:VITE_API_TARGET -ErrorAction SilentlyContinue

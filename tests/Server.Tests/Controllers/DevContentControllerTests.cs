@@ -297,16 +297,14 @@ public sealed class DevContentControllerTests : IClassFixture<DevWebApplicationF
     }
 
     [Fact]
-    public async Task E2e_can_inspect_but_cannot_write_repository_overrides()
+    public async Task E2e_cannot_inspect_or_write_legacy_overrides()
     {
         using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             builder.UseEnvironment("E2E"));
         using var client = factory.CreateClient();
 
         var metaResponse = await client.GetAsync("/api/dev/content/kinds");
-        metaResponse.EnsureSuccessStatusCode();
-        var meta = await metaResponse.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.True(meta.GetProperty("readOnly").GetBoolean());
+        Assert.Equal(HttpStatusCode.NotFound, metaResponse.StatusCode);
 
         var writeResponse = await client.PutAsJsonAsync(
             "/api/dev/content/cards/should_not_write",
