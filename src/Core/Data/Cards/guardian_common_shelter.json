@@ -1,0 +1,50 @@
+{
+  "id": "guardian_common_shelter",
+  "code": "GXWCS06",
+  "name": "雨宿り",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Guardian",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・W06",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "single",
+            "amount": 5,
+            "side": "ally"
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "single",
+            "amount": 7,
+            "side": "ally"
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  ]
+}

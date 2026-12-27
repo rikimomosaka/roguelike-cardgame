@@ -1,0 +1,35 @@
+{
+  "id": "sun_antler",
+  "name": "日輪の枝角",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T17:30:00Z",
+      "label": "試遊版",
+      "spec": {
+        "rarity": 2,
+        "description": "朝日を浴びた枝角の先に、小さな金の粒が結ぶ。",
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "statusChanges": [
+              {
+                "name": "strength",
+                "amount": 1
+              },
+              {
+                "name": "dexterity",
+                "amount": 1
+              }
+            ],
+            "trigger": "OnBattleStart"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
+}

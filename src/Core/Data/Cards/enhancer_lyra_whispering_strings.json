@@ -1,0 +1,52 @@
+{
+  "id": "enhancer_lyra_whispering_strings",
+  "code": "E1PCS02",
+  "name": "弦の囁き",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [
+    "enhancer_lyra"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・P31",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "resonance"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 3
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "resonance"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 5
+          }
+        ]
+      }
+    }
+  ]
+}

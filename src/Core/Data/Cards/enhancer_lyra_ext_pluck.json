@@ -1,0 +1,50 @@
+{
+  "id": "enhancer_lyra_ext_pluck",
+  "code": "E1KCS01",
+  "name": "爪弾き",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・K43",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 0,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 2
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "insight"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 4
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "insight"
+          }
+        ]
+      }
+    }
+  ]
+}

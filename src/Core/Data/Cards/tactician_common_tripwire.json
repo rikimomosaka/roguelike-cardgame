@@ -1,0 +1,66 @@
+{
+  "id": "tactician_common_tripwire",
+  "code": "TXWCS08",
+  "name": "脚止め",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・W42",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "weak"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "disruption"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 2
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "weak"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "disruption"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 4
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "enhancer_lilith_soul_torrent",
+  "code": "E3PEA02",
+  "name": "魂の奔流",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [
+    "enhancer_lilith"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・P45",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 8,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 8,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 8,
+            "side": "enemy"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "afterglow"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 10,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 10,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 10,
+            "side": "enemy"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "afterglow"
+          }
+        ]
+      }
+    }
+  ]
+}

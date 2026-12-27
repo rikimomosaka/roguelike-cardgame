@@ -1,0 +1,50 @@
+{
+  "id": "enhancer_lyra_ext_star_charm",
+  "code": "E1KCS02",
+  "name": "星飾り",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・K44",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 4
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "resistance"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 6
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "resistance"
+          }
+        ]
+      }
+    }
+  ]
+}

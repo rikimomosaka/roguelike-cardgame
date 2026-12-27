@@ -1,0 +1,68 @@
+{
+  "id": "guardian_sylvie_moon_walk",
+  "code": "G2PES01",
+  "name": "月光の綱渡り",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Guardian",
+  "eligibleCharacterIds": [
+    "guardian_sylvie"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・P12",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 5
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          },
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 7
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          },
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1,
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

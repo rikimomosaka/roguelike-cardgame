@@ -1,0 +1,62 @@
+{
+  "id": "enhancer_ceres_spring_miracle",
+  "code": "E2PES01",
+  "name": "春の奇跡",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [
+    "enhancer_ceres"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・P43",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "single",
+            "amount": 1,
+            "side": "ally",
+            "name": "revive"
+          },
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 6,
+            "side": "ally"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "single",
+            "amount": 1,
+            "side": "ally",
+            "name": "revive"
+          },
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 8,
+            "side": "ally"
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

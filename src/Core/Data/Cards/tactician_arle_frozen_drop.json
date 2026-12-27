@@ -1,0 +1,58 @@
+{
+  "id": "tactician_arle_frozen_drop",
+  "code": "T2PRS01",
+  "name": "凍る雫",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [
+    "tactician_arle"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・P24",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 3,
+            "side": "enemy",
+            "name": "poison"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 2,
+            "side": "enemy",
+            "name": "weak"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 5,
+            "side": "enemy",
+            "name": "poison"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 2,
+            "side": "enemy",
+            "name": "weak"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "tactician_basic_sleight_of_hand",
+  "code": "T3DCA02",
+  "name": "早業",
+  "displayName": null,
+  "poolKinds": [
+    "Basic"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [
+    "tactician_theo"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・D30",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 5,
+            "side": "enemy"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 7,
+            "side": "enemy"
+          }
+        ],
+        "keywords": [
+          "wild"
+        ],
+        "upgradedKeywords": [
+          "superwild"
+        ]
+      }
+    }
+  ]
+}

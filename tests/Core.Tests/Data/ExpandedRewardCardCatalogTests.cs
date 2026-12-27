@@ -41,6 +41,24 @@ public sealed class ExpandedRewardCardCatalogTests
         "enhancer_basic_preparation",
         "enhancer_basic_self_attunement",
         "enhancer_basic_afterglow_hymn",
+        "guardian_basic_brace_bridge", "guardian_basic_return_cut",
+        "guardian_basic_slip_past", "guardian_basic_needle_point",
+        "guardian_basic_leg_sweep", "guardian_basic_light_step",
+        "guardian_basic_blade_bind", "guardian_basic_shoulder_ram",
+        "guardian_basic_war_cry", "guardian_basic_set_fist",
+        "guardian_basic_hammer_fist", "guardian_basic_brave_face",
+        "tactician_basic_flank_shot", "tactician_basic_read_wind",
+        "tactician_basic_ring_dive", "tactician_basic_jingle",
+        "tactician_basic_handstand", "tactician_basic_sleight_of_hand",
+        "tactician_basic_interlude", "tactician_basic_kindle",
+        "tactician_basic_appraisal", "tactician_basic_gather_herbs",
+        "tactician_basic_quick_shake", "tactician_basic_smoke_trick",
+        "enhancer_basic_morning_note", "enhancer_basic_petal_dance",
+        "enhancer_basic_lamplight", "enhancer_basic_flower_prayer",
+        "enhancer_basic_guiding_light", "enhancer_basic_clear_path",
+        "enhancer_basic_sunshine", "enhancer_basic_spark_kick",
+        "enhancer_basic_night_veil", "enhancer_basic_lure_flame",
+        "enhancer_basic_tail_sweep", "enhancer_basic_dusk_vigil",
     ];
 
     // 2026-11-26: 位相（静・動）を使うストライカーの報酬カード。各クラス・レア度 4 枚の枠とは別に足している。
@@ -187,6 +205,96 @@ public sealed class ExpandedRewardCardCatalogTests
         "universal_rare_firebrand",
         "universal_epic_moonwell",
         "universal_epic_glass_bell",
+        "guardian_mireille_shield_shove", "guardian_sylvie_swallow_turn",
+        "guardian_sylvie_deflect", "guardian_baldo_headbutt",
+        "guardian_baldo_towering_stance", "guardian_mireille_white_wing",
+        "guardian_sylvie_skipping_stone", "guardian_sylvie_turning_moon",
+        "guardian_baldo_iron_breath", "guardian_baldo_tremor",
+        "guardian_mireille_star_gate", "guardian_sylvie_moon_walk",
+        "guardian_sylvie_thousand_points", "guardian_baldo_bull_charge",
+        "guardian_baldo_catch_lightning", "guardian_mireille_ext_polish_shield",
+        "guardian_mireille_ext_blue_knot", "guardian_mireille_ext_watchtower",
+        "guardian_sylvie_ext_light_steps", "guardian_sylvie_ext_bouncing_buckler",
+        "guardian_baldo_ext_rewrap", "guardian_baldo_ext_weight",
+        "guardian_mireille_ext_feather_light", "guardian_mireille_ext_sword_oath",
+        "guardian_mireille_ext_azure_route", "guardian_sylvie_ext_mirror_moon",
+        "guardian_sylvie_ext_wind_scarf", "guardian_baldo_ext_temper",
+        "guardian_baldo_ext_pierce_rock", "guardian_mireille_ext_azure_wings",
+        "guardian_mireille_ext_lightning_sword", "guardian_mireille_ext_wind_citadel",
+        "guardian_sylvie_ext_lunar_leap", "guardian_sylvie_ext_silver_gale",
+        "guardian_baldo_ext_golden_horns", "guardian_baldo_ext_crimson_sash",
+        "guardian_common_gate_lock", "guardian_common_stone_stack",
+        "guardian_common_shelter", "guardian_common_harden",
+        "guardian_common_sand_dike", "guardian_common_footing",
+        "guardian_common_seam", "guardian_common_windbreak",
+        "guardian_rare_steel_chain", "guardian_rare_firebreak",
+        "guardian_rare_layered_wall", "guardian_rare_snow_fence",
+        "guardian_rare_groundwork", "guardian_rare_shock_absorber",
+        "guardian_rare_foundation", "guardian_rare_elasticity",
+        "guardian_epic_canopy", "guardian_epic_split_sea",
+        "guardian_epic_heaven_gate", "guardian_epic_still_peak",
+        "guardian_epic_star_anvil", "guardian_epic_great_tree",
+        "guardian_epic_ancient_ice", "guardian_epic_cliff_city",
+        "tactician_yuno_mark_target", "tactician_theo_spinning_finger",
+        "tactician_theo_flip", "tactician_arle_titration",
+        "tactician_arle_pulverize", "tactician_yuno_ricochet",
+        "tactician_theo_switcheroo", "tactician_theo_fire_ring",
+        "tactician_arle_frozen_drop", "tactician_arle_boiling_point",
+        "tactician_yuno_volley", "tactician_theo_star_crossing",
+        "tactician_theo_curtain_call", "tactician_arle_stellar_distillation",
+        "tactician_arle_great_blast", "tactician_yuno_ext_aim_point",
+        "tactician_yuno_ext_spare_arrow", "tactician_yuno_ext_trap_wire",
+        "tactician_theo_ext_bell_signal", "tactician_theo_ext_puzzle_ring",
+        "tactician_arle_ext_bubble_hue", "tactician_arle_ext_test_break",
+        "tactician_yuno_ext_double_trap", "tactician_yuno_ext_night_sight",
+        "tactician_yuno_ext_arrow_wind", "tactician_theo_ext_spark_ring",
+        "tactician_theo_ext_applause", "tactician_arle_ext_reaction_heat",
+        "tactician_arle_ext_separation", "tactician_yuno_ext_meteor_arrow",
+        "tactician_yuno_ext_forest_eye", "tactician_yuno_ext_long_sight",
+        "tactician_theo_ext_endless_ring", "tactician_theo_ext_night_stage",
+        "tactician_arle_ext_crystal_tree", "tactician_arle_ext_aurora_drop",
+        "tactician_common_observe", "tactician_common_shortcut",
+        "tactician_common_fork", "tactician_common_pin_trap",
+        "tactician_common_marker", "tactician_common_tripwire",
+        "tactician_common_relay", "tactician_common_wind_shift",
+        "tactician_rare_decoy", "tactician_rare_aqueduct",
+        "tactician_rare_two_way", "tactician_rare_guide",
+        "tactician_rare_rearrange", "tactician_rare_night_raid",
+        "tactician_rare_vital_point", "tactician_rare_tracks",
+        "tactician_epic_reversal", "tactician_epic_star_reading",
+        "tactician_epic_decisive_move", "tactician_epic_distant_thunder",
+        "tactician_epic_tip_scales", "tactician_epic_blockade",
+        "tactician_epic_future_door", "tactician_epic_storm_circuit",
+        "enhancer_lyra_whispering_strings", "enhancer_ceres_sunlit_garden",
+        "enhancer_ceres_white_breath", "enhancer_lilith_gaze",
+        "enhancer_lilith_finger_flame", "enhancer_lyra_ripple_song",
+        "enhancer_ceres_flower_light", "enhancer_ceres_light_weaver",
+        "enhancer_lilith_bat_swarm", "enhancer_lilith_soul_mirror",
+        "enhancer_lyra_sky_ensemble", "enhancer_ceres_morning_star",
+        "enhancer_ceres_spring_miracle", "enhancer_lilith_blood_moon",
+        "enhancer_lilith_soul_torrent", "enhancer_lyra_ext_pluck",
+        "enhancer_lyra_ext_star_charm", "enhancer_lyra_ext_melody_trace",
+        "enhancer_ceres_ext_small_lamp", "enhancer_ceres_ext_dew_crown",
+        "enhancer_lilith_ext_soul_spark", "enhancer_lilith_ext_moon_earring",
+        "enhancer_lyra_ext_echo_string", "enhancer_lyra_ext_violet_breeze",
+        "enhancer_lyra_ext_nocturne", "enhancer_ceres_ext_lily_lantern",
+        "enhancer_ceres_ext_dew_drop", "enhancer_lilith_ext_dusk_jewel",
+        "enhancer_lilith_ext_crescent_shadow", "enhancer_lyra_ext_star_harp",
+        "enhancer_lyra_ext_celestial_score", "enhancer_lyra_ext_unravel_night",
+        "enhancer_ceres_ext_solar_cradle", "enhancer_ceres_ext_light_path",
+        "enhancer_lilith_ext_soul_storm", "enhancer_lilith_ext_eclipse_gem",
+        "enhancer_common_deep_breath", "enhancer_common_warmth",
+        "enhancer_common_moisture", "enhancer_common_fresh_wind",
+        "enhancer_common_nourishment", "enhancer_common_sprout",
+        "enhancer_common_clear_tone", "enhancer_common_repose",
+        "enhancer_rare_living_water", "enhancer_rare_waking_wind",
+        "enhancer_rare_spread_flame", "enhancer_rare_duet",
+        "enhancer_rare_migrating_wings", "enhancer_rare_graft",
+        "enhancer_rare_harvest", "enhancer_rare_pure_spring",
+        "enhancer_epic_heartbeat", "enhancer_epic_eternal_spring",
+        "enhancer_epic_high_tide", "enhancer_epic_blessed_rain",
+        "enhancer_epic_star_legacy", "enhancer_epic_sun_seed",
+        "enhancer_epic_world_breath", "enhancer_epic_miracle_cocoon",
     ];
 
     [Fact]
@@ -209,9 +317,9 @@ public sealed class ExpandedRewardCardCatalogTests
             .Select(id => catalog.Cards[id])
             .ToArray();
         // 攻撃の基本・防御の基本はユニバーサルの 1 枚ずつ（2026-12-05 にクラスごとの 8 枚をまとめた）。名前は重複しない。
-        Assert.Equal(164, approved.Length);
-        Assert.Equal(164, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
-        Assert.Equal(164, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(380, approved.Length);
+        Assert.Equal(380, approved.Select(card => card.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(380, approved.Select(card => card.Name).Distinct(StringComparer.Ordinal).Count());
         Assert.All(approved, card =>
         {
             Assert.NotNull(card.UpgradedEffects);
@@ -226,25 +334,31 @@ public sealed class ExpandedRewardCardCatalogTests
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
         var rewardCards = catalog.Cards.Values.Where(CardPoolRules.IsReward).ToArray();
-        var strikers = catalog.Characters.Values.Where(c => c.CharacterClass == CharacterClass.Striker && !c.Hidden).ToArray();
-        Assert.Equal(3, strikers.Length);
+        var heroes = catalog.Characters.Values.Where(c => !c.Hidden).ToArray();
+        Assert.Equal(12, heroes.Length);
+        foreach (var hero in heroes)
+        {
+            var legends = catalog.Cards.Values.Where(card => CardPoolRules.IsLegendRewardFor(card, hero)).ToArray();
+            Assert.Equal(3, legends.Length);
+            Assert.Single(legends, c => c.PoolClass == CardPoolClass.Universal);
+            Assert.Single(legends, c => c.EffectiveEligibleCharacterIds.Contains(hero.Id));
+        }
         foreach (var rarity in new[] { CardRarity.Common, CardRarity.Rare, CardRarity.Epic })
         {
             var tier = rewardCards.Where(card => card.Rarity == rarity).ToArray();
-            foreach (var character in strikers)
+            foreach (var character in heroes)
             {
                 var choices = tier.Where(card => CardPoolRules.IsClassRewardFor(card, character)).ToArray();
                 Assert.Equal(20, choices.Length);
                 Assert.Equal(2, choices.Count(card => card.EffectiveEligibleCharacterIds.Count == 1));
-                Assert.Equal(7, choices.Count(card => card.Code![2] == 'K'));
+                Assert.Equal(2, choices.Count(card => card.Code![2] == 'P'));
+                var shared = choices.Where(card => card.Code![2] == 'K');
+                Assert.Equal("1112233", new string(shared.Select(c => c.Code![1]).Order().ToArray()));
                 Assert.Equal(11, choices.Count(card => card.Code![2] == 'W'));
             }
             foreach (var character in catalog.Characters.Values)
             {
                 Assert.Equal(10, tier.Count(card => CardPoolRules.IsUniversalRewardFor(card, character)));
-                if (character.CharacterClass != CharacterClass.Striker)
-                    Assert.Equal(character.Id is "tactician_arle" or "guardian_sylvie" or "guardian_baldo" or "tactician_theo" or "enhancer_lilith" ? 3 : 4,
-                        tier.Count(card => CardPoolRules.IsClassRewardFor(card, character)));
             }
         }
         Assert.DoesNotContain(rewardCards, card =>
@@ -280,7 +394,13 @@ public sealed class ExpandedRewardCardCatalogTests
         var cards = EmbeddedDataLoader.LoadCatalog().Cards.Values
             .Where(c => c.Effects.Concat(c.UpgradedEffects ?? []).Any(GrantsCarryover)).ToArray();
         Assert.All(cards, c => Assert.Equal(CardPoolClass.Tactician, c.PoolClass));
-        Assert.Equal(["tactician_basic_recursive_plan", "tactician_epic_bind_time", "tactician_rare_dawn_scheme"],
+        Assert.Equal(["tactician_basic_recursive_plan",
+            "tactician_epic_bind_time",
+            "tactician_epic_star_reading",
+            "tactician_rare_dawn_scheme",
+            "tactician_theo_curtain_call",
+            "tactician_theo_ext_endless_ring",
+            "tactician_theo_legend_grand_orbit"],
             cards.Select(c => c.Id).Order());
     }
 
@@ -379,6 +499,30 @@ public sealed class ExpandedRewardCardCatalogTests
             upgraded.EffectiveStatusChanges().Select(change => change.Name));
     }
 
+    [Theory]
+    [InlineData("guardian_basic_cover_line", 9, 13)]
+    [InlineData("guardian_common_support_posture", 3, 5)]
+    [InlineData("guardian_sylvie_deflect", 2, 3)]
+    [InlineData("guardian_baldo_catch_lightning", 10, 14)]
+    [InlineData("guardian_baldo_ext_temper", 6, 6)]
+    [InlineData("guardian_sylvie_ext_silver_gale", 6, 6)]
+    [InlineData("guardian_epic_guarding_zone", 9, 11)]
+    [InlineData("guardian_legend_bastion", 30, 40)]
+    public void Guardian_support_block_targets_one_ally_in_both_forms_and_descriptions(
+        string id, int normal, int upgraded)
+    {
+        var card = EmbeddedDataLoader.LoadCatalog().Cards[id];
+        foreach (var plus in new[] { false, true })
+        {
+            var effects = plus ? card.UpgradedEffects! : card.Effects;
+            var block = Assert.Single(effects, e => e.Action == "block");
+            Assert.Equal(EffectScope.Single, block.Scope);
+            Assert.Equal(EffectSide.Ally, block.Side);
+            Assert.Equal(plus ? upgraded : normal, block.Amount);
+            Assert.Contains($"味方単体に[N:{block.Amount}]ブロック。", CardTextFormatter.Format(card, plus));
+        }
+    }
+
     [Fact]
     public void Only_guardian_cards_grant_block_to_other_allies()
     {
@@ -403,25 +547,24 @@ public sealed class ExpandedRewardCardCatalogTests
         var catalog = EmbeddedDataLoader.LoadCatalog();
 
         // 選べるキャラだけが対象（チュートリアル専用の非表示キャラは固定の手札で戦うので除く）。
-        Assert.Equal(11, catalog.Characters.Values.Count(character => !character.Hidden));
+        Assert.Equal(12, catalog.Characters.Values.Count(character => !character.Hidden));
         foreach (var character in catalog.Characters.Values.Where(character => !character.Hidden))
         {
-            Assert.Equal(character.Id == "striker_cain" ? 4 : 3, character.EnergyPerTurn);
-            Assert.Equal(character.Id switch { "striker_cain" => 4, "tactician_yuno" => 6, _ => 5 }, character.DrawPerTurn);
+            Assert.Equal(character.CharacterClass == CharacterClass.Enhancer ? 4 : 3, character.EnergyPerTurn);
+            Assert.Equal(character.CharacterClass == CharacterClass.Tactician ? 6 : 5, character.DrawPerTurn);
             Assert.Equal(10, character.Deck.Count);
             Assert.NotNull(character.Trait);
 
             var ownedCards = character.Deck.Select(id => catalog.Cards[id]).ToArray();
+            Assert.Equal(2, ownedCards.Count(c => c.Id == "universal_basic_attack"));
+            Assert.Equal(2, ownedCards.Count(c => c.Id == "universal_basic_defense"));
+            var personal = ownedCards.Where(c => c.EffectiveEligibleCharacterIds.Contains(character.Id)).ToArray();
+            Assert.Equal(6, personal.Length);
+            Assert.Equal(5, personal.DistinctBy(c => c.Id).Count());
+            Assert.All(personal, c => Assert.True(CardPoolRules.IsBasic(c)));
+            Assert.Contains(personal, c => c.CardType == CardType.Attack);
             // 断絶鎌魔カインはコンボを繋がないキャラなので、初期デッキにワイルドを持たない（2026-12-06）。
             if (character.Id == "striker_cain") continue;
-            if (character.Id is "tactician_arle" or "guardian_sylvie" or "guardian_baldo" or "tactician_theo" or "enhancer_lilith")
-            {
-                // ユノを除く試遊用の初期デッキは共通。専用札を含めない。
-                Assert.Equal(catalog.Characters["tactician_arle"].Deck, character.Deck);
-                Assert.All(ownedCards, card => Assert.Equal(CardPoolClass.Universal, card.PoolClass));
-                Assert.Equal(2, ownedCards.Count(card => card.Id == "universal_common_immediate_response"));
-                continue;
-            }
             Assert.Contains(ownedCards, card =>
                 card.EffectiveKeywords(upgraded: false)?.Contains("wild") == true &&
                 card.EffectiveKeywords(upgraded: true)?.Contains("superwild") == true);

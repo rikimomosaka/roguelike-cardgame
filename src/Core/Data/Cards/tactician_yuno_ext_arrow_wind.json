@@ -1,0 +1,66 @@
+{
+  "id": "tactician_yuno_ext_arrow_wind",
+  "code": "T1KRS01",
+  "name": "追い風の矢",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・K31",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 2
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 3
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1,
+        "abilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "TurnStart"
+            }
+          }
+        ],
+        "upgradedAbilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "TurnStart"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

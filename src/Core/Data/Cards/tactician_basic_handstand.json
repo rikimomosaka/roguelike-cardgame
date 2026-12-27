@@ -1,0 +1,52 @@
+{
+  "id": "tactician_basic_handstand",
+  "code": "T3DCS03",
+  "name": "逆立ち",
+  "displayName": null,
+  "poolKinds": [
+    "Basic"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [
+    "tactician_theo"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・D29",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 8
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 11
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
+      }
+    }
+  ]
+}

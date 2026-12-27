@@ -9,8 +9,8 @@
   "startingGold": 1000,
   "potionSlotCount": 3,
   "heightTier": 6,
-  "energyPerTurn": 4,
-  "drawPerTurn": 4,
+  "energyPerTurn": 3,
+  "drawPerTurn": 5,
   "trait": {
     "id": "severing_scythe",
     "name": "断絶の鎌",
@@ -85,5 +85,5 @@
     "striker_basic_deathly_stance"
   ],
   "attack": 6,
-  "defense": 4
+  "defense": 2
 }

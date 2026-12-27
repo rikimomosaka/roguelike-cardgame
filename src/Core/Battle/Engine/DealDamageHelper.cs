@@ -8,11 +8,6 @@ namespace RoguelikeCardGame.Core.Battle.Engine;
 /// <summary>Resolves one attack hit against one target.</summary>
 internal static class DealDamageHelper
 {
-    internal readonly record struct AttackBlockResolution(
-        CombatActor UpdatedActor,
-        int Absorbed,
-        int RemainingAttack);
-
     public static (CombatActor updatedTarget, IReadOnlyList<BattleEvent> events, bool diedNow) Apply(
         CombatActor attacker, CombatActor target,
         int baseAmount,
@@ -23,13 +18,13 @@ internal static class DealDamageHelper
         context ??= HitContext.Attack(CombatSource.Unattributed, hitIndex);
 
         int totalAttack = CalculateTotalAttack(attacker, baseAmount);
-        var block = ApplyBlock(target, totalAttack);
+        var block = MeasureBlock(target, totalAttack);
         return ApplyAfterBlock(
             attacker,
-            block.UpdatedActor,
+            ConsumeBlock(target, block),
             totalAttack,
-            block.RemainingAttack,
-            block.Absorbed,
+            block.Remaining,
+            block,
             scopeNote,
             orderBase,
             hitIndex,
@@ -48,26 +43,28 @@ internal static class DealDamageHelper
             attacker.GetStatus("vigor"),
             attacker.Phase);
 
-    /// <summary>Consumes ordinary Block before Vulnerable and Barrier.</summary>
-    internal static AttackBlockResolution ApplyBlock(
-        CombatActor actor, int incomingAttack)
+    internal static int AfterVulnerable(CombatActor target, int damage) =>
+        target.GetStatus("vulnerable") > 0 ? damage * 3 / 2 : damage;
+
+    // かばうの支払者も、対象本人と同じく守勢・位相込みの値で比較する。
+    internal static BlockImpact MeasureBlock(CombatActor actor, int attack)
     {
-        int clampedAttack = System.Math.Max(0, incomingAttack);
-        int dexterity = actor.GetStatus(BattleStatusIds.Dexterity);
-        // 位相（2026-12-10〜）: 静はブロックが 1.5 倍、動は 0.5 倍。受けるダメージそのものには倍率を掛けない。
-        int available = actor.EffectiveBlock();
-        int absorbed = System.Math.Min(clampedAttack, available);
-        return new AttackBlockResolution(
-            actor with { Block = actor.Block.Consume(clampedAttack, dexterity, actor.Phase) },
-            absorbed,
-            clampedAttack - absorbed);
+        int damage = System.Math.Max(0, attack);
+        int block = actor.EffectiveBlock();
+        return new BlockImpact(damage, block, actor.PreserveBlockThisTurn ? 0 : System.Math.Min(damage, block));
     }
+
+    internal static CombatActor ConsumeBlock(CombatActor actor, BlockImpact impact) =>
+        actor.PreserveBlockThisTurn ? actor : actor with
+        {
+            Block = actor.Block.Consume(impact.Consumed, actor.GetStatus(BattleStatusIds.Dexterity), actor.Phase),
+        };
 
     /// <summary>
     /// Finishes one hit after all Block providers have paid.  This boundary is
     /// shared by ordinary hits and Guardian Cover so Vulnerable, Barrier, revive,
     /// event attribution and death handling cannot drift between the two paths.
-    /// blockedAmount is the target's own Block payment; Cover providers emit
+    /// The impact records the target's own Block. Cover providers emit
     /// separate CoverBlockSpent events.
     /// </summary>
     internal static (CombatActor updatedTarget, IReadOnlyList<BattleEvent> events, bool diedNow)
@@ -76,16 +73,16 @@ internal static class DealDamageHelper
             CombatActor targetAfterBlock,
             int totalAttack,
             int remainingAttack,
-            int blockedAmount,
+            BlockImpact impact,
             string scopeNote,
             int orderBase,
             int? hitIndex,
-            HitContext context)
+            HitContext context,
+            bool redirected = false)
     {
         var target = targetAfterBlock;
-        int vulnerable = target.GetStatus("vulnerable");
         int rawDamage = System.Math.Max(0, remainingAttack);
-        int damage = vulnerable > 0 ? (rawDamage * 3) / 2 : rawDamage;
+        int damage = redirected ? rawDamage : AfterVulnerable(target, rawDamage);
         int hpBefore = System.Math.Max(0, target.CurrentHp);
         bool barrierConsumed = totalAttack > 0
             && target.GetStatus("barrier") > 0
@@ -132,7 +129,8 @@ internal static class DealDamageHelper
             new(BattleEventKind.DealDamage, Order: orderBase + 1,
                 CasterInstanceId: attacker.InstanceId, TargetInstanceId: target.InstanceId,
                 Amount: damage, Note: barrierConsumed ? $"{scopeNote};barrier" : scopeNote,
-                BlockedAmount: System.Math.Max(0, blockedAmount), HitIndex: hitIndex,
+                BlockedAmount: impact.Absorbed, HitIndex: hitIndex,
+                BlockImpact: context.DamageType == DamageType.Attack ? impact : null,
                 DamageType: context.DamageType, Source: context.Source,
                 CauseChain: context.CauseChain,
                 ActualHpLoss: actualHpLoss, Overkill: overkill, HitLanded: hitLanded),

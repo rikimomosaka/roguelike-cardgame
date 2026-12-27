@@ -56,7 +56,7 @@ public sealed class CainCharacterTests
         var cain = Catalog.Characters["striker_cain"];
 
         Assert.Equal(CharacterClass.Striker, cain.CharacterClass);
-        Assert.Equal((66, 6, 4), (cain.MaxHp, cain.Attack, cain.Defense));
+        Assert.Equal((66, 6, 2), (cain.MaxHp, cain.Attack, cain.Defense));
         var passive = Assert.Single(cain.Trait!.EffectivePassives);
         Assert.Equal("modifyCardCost", passive.Action);
         Assert.Equal(-1, passive.Amount);
@@ -255,6 +255,9 @@ public sealed class CainCharacterTests
         Assert.Equal(1, after.MaxComboThisTurn);              // 最大コンボは残る
         var reset = Assert.Single(events, e => e.Kind == BattleEventKind.ComboReset);
         Assert.Contains("exiled:curse_severance", reset.Note);
+        Assert.Equal(CombatSourceKind.CardEffect, reset.Source!.Kind);
+        Assert.Equal("curse_severance", reset.Source.DefinitionId);
+        Assert.Equal("sever", reset.Source.InstanceId);
         Assert.DoesNotContain(events, LosesOneGauge);         // 使っていないので、ゲージは減らない
         Assert.Equal(5, after.ComboGauge);                    // 3 から: 最大コンボ 1 の +1 と、除外の +1
         Assert.Equal(10, after.Allies[0].AttackSingle.Sum);   // アタックは普通に出る

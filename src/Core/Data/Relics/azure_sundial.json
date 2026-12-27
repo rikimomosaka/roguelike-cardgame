@@ -1,0 +1,35 @@
+{
+  "id": "azure_sundial",
+  "name": "蒼晶の日時計",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T17:30:00Z",
+      "label": "試遊版",
+      "spec": {
+        "rarity": 1,
+        "description": "日が沈んでも針の影だけは動き続ける。",
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "statusChanges": [
+              {
+                "name": "vigor",
+                "amount": 1
+              },
+              {
+                "name": "reflect",
+                "amount": 1
+              }
+            ],
+            "trigger": "OnBattleStart"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "tactician_basic_smoke_trick",
+  "code": "T2DCS03",
+  "name": "煙に巻く",
+  "displayName": null,
+  "poolKinds": [
+    "Basic"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [
+    "tactician_arle"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・D36",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "weak"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 4
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "weak"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 6
+          }
+        ]
+      }
+    }
+  ]
+}

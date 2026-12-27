@@ -132,7 +132,7 @@ public sealed record RunState(
             MaxHp: ch.MaxHp,
             Gold: ch.StartingGold,
             Deck: deck,
-            Backpack: BackpackState.Empty,
+            Backpack: catalog.InitialBackpack,
             ActiveBattle: null,
             ActiveReward: null,
             EncounterQueueWeak: encounterQueueWeak,
@@ -235,7 +235,7 @@ public sealed record RunState(
                 Gold: character.StartingGold,
                 Deck: ImmutableArray.CreateRange(
                     character.Deck.Select(id => new CardInstance(id, false))),
-                Backpack: BackpackState.Empty,
+                Backpack: catalog.InitialBackpack,
                 Relics: ImmutableArray<string>.Empty,
                 RewardRngState: new RewardRngState(
                     rewardTable.PotionDynamic.InitialPercent,

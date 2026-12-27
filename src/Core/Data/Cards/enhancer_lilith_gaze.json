@@ -1,0 +1,68 @@
+{
+  "id": "enhancer_lilith_gaze",
+  "code": "E3PCS01",
+  "name": "眼差し",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [
+    "enhancer_lilith"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・P34",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "weak"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "vulnerable"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 3
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "weak"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "vulnerable"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 4
+          }
+        ]
+      }
+    }
+  ]
+}

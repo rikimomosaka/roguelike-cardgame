@@ -1,0 +1,58 @@
+{
+  "id": "guardian_sylvie_ext_mirror_moon",
+  "code": "G2KRS02",
+  "name": "鏡の月",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Guardian",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・K11",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "single",
+            "side": "ally",
+            "amount": 10
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 2,
+            "name": "reflect"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "single",
+            "side": "ally",
+            "amount": 13
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 2,
+            "name": "reflect"
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

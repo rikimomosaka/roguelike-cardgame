@@ -104,6 +104,14 @@ public sealed record BattleState(
     /// </summary>
     public int MaxComboThisTurn { get; init; } = ComboCount;
 
+    // 参加者の投影・書き戻しをまたいで、所有者と効果ごとに数える。
+    public ImmutableDictionary<string, int> RelicUsesThisTurn { get; init; } =
+        ImmutableDictionary<string, int>.Empty;
+
+    // 捨札・除外の処理中だけ保持し、同じ効果を解決しながら再び呼ぶ循環を止める。
+    internal ImmutableHashSet<(string Actor, string Relic, int Index)> ResolvingRelicEffects { get; init; } =
+        ImmutableHashSet<(string, string, int)>.Empty;
+
     /// <summary>ターンを跨いで保持するキャラクタースキル用ゲージ（0..10）。</summary>
     public int ComboGauge { get; init; }
 

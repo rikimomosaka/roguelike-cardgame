@@ -125,11 +125,16 @@ internal static partial class EffectApplier
 
         return resolved.Action switch
         {
+            "attackPerStrength" => ApplyStrengthAttacks(state, caster, resolved, source, causeChain),
             "attack" => ApplyAttack(state, caster, resolved, source, causeChain),
             "block" or "temporaryBlock" => ApplyBlock(state, caster, resolved, rng),
+            "preserveBlock" => (ReplaceActor(state, caster.InstanceId,
+                caster with { PreserveBlockThisTurn = true }), Array.Empty<BattleEvent>()),
+            "blockReserve" => (ReplaceActor(state, caster.InstanceId,
+                caster with { BlockReserve = resolved.Amount }), Array.Empty<BattleEvent>()),
             "nextAttackBlock" => (ReplaceActor(state, caster.InstanceId,
                 caster with { NextAttackBlockLimit = resolved.Amount }), Array.Empty<BattleEvent>()),
-            "spendAllBlock" => (ReplaceActor(state, caster.InstanceId,
+            "spendAllBlock" or "clearBlock" => (ReplaceActor(state, caster.InstanceId,
                 caster with { Block = BlockPool.Empty }),
                 new[] { new BattleEvent(BattleEventKind.BlockSpent, Order: 0,
                     CasterInstanceId: caster.InstanceId, TargetInstanceId: caster.InstanceId,
@@ -156,9 +161,13 @@ internal static partial class EffectApplier
             {
                 Backpack = state.Backpack.ExpandForBattle(resolved.Amount),
             }, Array.Empty<BattleEvent>()),
+            "brewItem" => (state with
+            {
+                Backpack = Potions.Alchemy.BrewItem(state.Backpack, resolved.CardRefId, resolved.Amount, catalog),
+            }, Array.Empty<BattleEvent>()),
             "brewReagent" or "fillReagents" => (state with
             {
-                Backpack = Potions.Alchemy.Brew(state.Backpack, resolved.Action == "fillReagents", rng),
+                Backpack = Potions.Alchemy.Brew(state.Backpack, resolved.Action == "fillReagents", rng, catalog),
             }, Array.Empty<BattleEvent>()),
             "gainEnergy"  => ApplyGainEnergy(state, caster, resolved, rng),
             "gainComboGauge" => ApplyGainComboGauge(state, caster, resolved, rng),
@@ -370,8 +379,9 @@ internal static partial class EffectApplier
             var effects = card.IsUpgraded && definition.UpgradedEffects is not null
                 ? definition.UpgradedEffects
                 : definition.Effects;
-            foreach (var effect in effects)
+            for (int i = 0; i < effects.Count; i++)
             {
+                var effect = effects[i];
                 if (effect.Trigger != trigger) continue;
                 var caster = FindActor(next, actorInstanceId);
                 if (caster is null || !caster.IsAlive) return next;
@@ -379,7 +389,13 @@ internal static partial class EffectApplier
                 var (afterEffect, fired) = Apply(next, caster, effect, rng, catalog);
                 next = afterEffect;
                 string suffix = $"{noteKey}:{card.CardDefinitionId}";
-                foreach (var battleEvent in fired)
+                // ゲージ0で「断絶」を使うなど、自己発動だけが記録に残る時も元のカードをたどれるようにする。
+                var source = new CombatSource(CombatSourceKind.CardEffect,
+                    OwnerSlot: caster.OwnerPlayerSlot ?? caster.SlotIndex,
+                    OwnerInstanceId: caster.OwnerActorInstanceId ?? caster.InstanceId,
+                    ActorInstanceId: caster.InstanceId, DefinitionId: card.CardDefinitionId,
+                    InstanceId: card.InstanceId, EffectIndex: i, Scope: effect.Scope.ToString().ToLowerInvariant());
+                foreach (var battleEvent in Attribute(fired, source))
                 {
                     events.Add(battleEvent with
                     {
@@ -1039,6 +1055,20 @@ internal static partial class EffectApplier
         return false;
     }
 
+    private static (BattleState, IReadOnlyList<BattleEvent>) ApplyStrengthAttacks(
+        BattleState state, CombatActor caster, CardEffect effect, CombatSource? source, DamageCauseChain? causeChain)
+    {
+        var events = new List<BattleEvent>();
+        int count = caster.GetStatus("strength");
+        for (int i = 0; i < count; i++)
+        {
+            var (next, hit) = ApplyAttack(state, caster, effect, source, causeChain);
+            state = next;
+            foreach (var ev in hit) events.Add(ev with { Order = events.Count });
+        }
+        return (state, events);
+    }
+
     private static (BattleState, IReadOnlyList<BattleEvent>) ApplyAttack(
         BattleState state, CombatActor caster, CardEffect effect, CombatSource? source,
         DamageCauseChain? causeChain)
@@ -1620,6 +1650,7 @@ internal static partial class EffectApplier
         {
             int actualDrawn = 0;
             int shuffledCardCount = 0;
+            string? engravedId = null;
             var drawnTriggerEvents = new List<BattleEvent>();
             next = ApplyToParticipantResources(
                 next, caster, target,
@@ -1633,23 +1664,9 @@ internal static partial class EffectApplier
                         ResolveHandLimit(projected, target, catalog),
                         owner,
                         out actualDrawn,
-                        out shuffledCardCount);
-                    // 引いた時の効果がさらに引いたり手札を動かしたりする前に、今回の1枚だけを刻印する。
-                    if (effect.Action == "drawWithWild" && actualDrawn == 1)
-                    {
-                        var drawn = afterDraw.Hand[^1];
-                        if (catalog.TryGetCard(drawn.CardDefinitionId, out var definition)
-                            && !drawn.HasKeyword(definition, "wild") && !drawn.HasKeyword(definition, "superwild"))
-                        {
-                            afterDraw = afterDraw with
-                            {
-                                Hand = afterDraw.Hand.SetItem(afterDraw.Hand.Length - 1, drawn.AddKeyword("wild", 1)),
-                            };
-                            drawnTriggerEvents.Add(new BattleEvent(BattleEventKind.CardAugmented, Order: 0,
-                                CasterInstanceId: owner.InstanceId, TargetInstanceId: drawn.InstanceId,
-                                Amount: 1, Note: "wild:1"));
-                        }
-                    }
+                        out shuffledCardCount,
+                        engraveWild: effect.Action == "drawWithWild");
+                    if (actualDrawn > 0 && effect.Action == "drawWithWild") engravedId = afterDraw.Hand[^1].InstanceId;
                     // 引いたカード自身の「引いた時」の効果。
                     return FireCardsDrawn(afterDraw, owner, actualDrawn, drawnTriggerEvents, rng, catalog);
                 });
@@ -1663,6 +1680,10 @@ internal static partial class EffectApplier
                     Amount: shuffledCardCount));
             }
             if (actualDrawn == 0) continue;
+            if (effect.Action == "drawWithWild")
+                events.Add(new BattleEvent(BattleEventKind.CardAugmented, Order: events.Count,
+                    CasterInstanceId: caster.InstanceId, TargetInstanceId: engravedId,
+                    Amount: 1, Note: "wild:1"));
             events.Add(new BattleEvent(
                 BattleEventKind.Draw,
                 Order: events.Count,

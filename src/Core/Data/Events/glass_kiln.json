@@ -1,0 +1,56 @@
+{
+  "id": "glass_kiln",
+  "name": "瑠璃の窯",
+  "tiers": [
+    1,
+    2,
+    3
+  ],
+  "rarity": "uncommon",
+  "startMessage": "青い窯の前で、職人が細い管を回している。膨らんだ硝子の中で、小さな雲が渦を巻いた。",
+  "choices": [
+    {
+      "label": "雲を閉じ込めた瓶を買う（400ゴールド、霞のポーション）",
+      "condition": {
+        "type": "minGold",
+        "amount": 400
+      },
+      "effects": [
+        {
+          "type": "payGold",
+          "amount": 400
+        },
+        {
+          "type": "gainPotion",
+          "mode": "specific",
+          "potionId": "mist_potion"
+        }
+      ],
+      "resultMessage": "職人が栓を押し込んだ。手の中で白い雲がゆっくりほどけていく。"
+    },
+    {
+      "label": "火床の番を引き受ける（7ダメージ、火翼ポーション）",
+      "condition": {
+        "type": "minHp",
+        "amount": 8
+      },
+      "effects": [
+        {
+          "type": "takeDamage",
+          "amount": 7
+        },
+        {
+          "type": "gainPotion",
+          "mode": "specific",
+          "potionId": "flare_potion"
+        }
+      ],
+      "resultMessage": "火の粉で袖に穴があいた。礼にもらった赤い瓶は、夜になっても温かい。"
+    },
+    {
+      "label": "仕事を見届けて去る",
+      "effects": [],
+      "resultMessage": "最後の一吹きで、小さな硝子の鳥が生まれた。"
+    }
+  ]
+}

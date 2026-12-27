@@ -1,0 +1,70 @@
+{
+  "id": "tactician_yuno_ext_night_sight",
+  "code": "T1KRA01",
+  "name": "夜の照準",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・K30",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 2,
+            "side": "enemy",
+            "name": "vulnerable"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 7,
+            "side": "enemy"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 2,
+            "side": "enemy",
+            "name": "vulnerable"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 10,
+            "side": "enemy"
+          }
+        ],
+        "abilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "TurnStart"
+            }
+          }
+        ],
+        "upgradedAbilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "TurnStart"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

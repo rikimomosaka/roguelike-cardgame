@@ -25,6 +25,7 @@ public static class EffectConditions
     /// <summary>ほかの手札（使っているこのカードを除く）が Value 枚以下。</summary>
     public const string HandAtMost = "handAtMost";
     /// <summary>ほかの手札が Value 枚以上。</summary>
+    public const string SelfBlockAtLeast = "selfBlockAtLeast";
     public const string HandAtLeast = "handAtLeast";
     /// <summary>除外が Value 枚以上。</summary>
     public const string ExileAtLeast = "exileAtLeast";
@@ -45,7 +46,7 @@ public static class EffectConditions
     /// <summary>数（Value）を使う条件。</summary>
     public static readonly IReadOnlyList<string> ValueTypes = new[]
     {
-        TargetHpAtMost, SelfHpAtMost, HandAtMost, HandAtLeast,
+        TargetHpAtMost, SelfHpAtMost, HandAtMost, HandAtLeast, SelfBlockAtLeast,
         ExileAtLeast, DiscardAtLeast, CardsPlayedAtLeast, CardsPlayedAtMost,
         ComboAtMost, ComboAtLeast,
     };
@@ -90,6 +91,7 @@ public static class EffectConditions
             TargetHpAtMost => $"対象のHPが[N:{value}]%以下なら、",
             SelfHpAtMost => $"自身のHPが[N:{value}]%以下なら、",
             HandAtMost => value <= 0 ? "ほかの手札が無いなら、" : $"ほかの手札が[N:{value}]枚以下なら、",
+            SelfBlockAtLeast => $"自身のブロックが[N:{value}]以上なら、",
             HandAtLeast => $"ほかの手札が[N:{value}]枚以上なら、",
             ExileAtLeast => $"除外が[N:{value}]枚以上なら、",
             DiscardAtLeast => $"捨札が[N:{value}]枚以上なら、",

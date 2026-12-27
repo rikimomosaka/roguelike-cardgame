@@ -1,0 +1,54 @@
+{
+  "id": "guardian_epic_star_anvil",
+  "code": "GXWEA02",
+  "name": "星の鉄床",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Guardian",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・W30",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 8
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 0,
+            "side": "enemy",
+            "amountSource": "selfBlock",
+            "amountScalePercent": 100
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 10
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 0,
+            "side": "enemy",
+            "amountSource": "selfBlock",
+            "amountScalePercent": 120
+          }
+        ]
+      }
+    }
+  ]
+}

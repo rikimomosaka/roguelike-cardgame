@@ -1,0 +1,49 @@
+{
+  "id": "dew_orchard",
+  "name": "朝露の果樹園",
+  "tiers": [
+    1,
+    2
+  ],
+  "rarity": "common",
+  "startMessage": "一番高い枝に、朝日を透かす大きな梨が一つ。木の下では、かごを抱えた子がつま先立ちをしている。",
+  "choices": [
+    {
+      "label": "肩車をする（HP10回復、最大HP+2）",
+      "effects": [
+        {
+          "type": "gainMaxHp",
+          "amount": 2
+        },
+        {
+          "type": "heal",
+          "amount": 10
+        }
+      ],
+      "resultMessage": "もぎたての梨を半分こした。ひと口かじるたびに、冷たい果汁があふれる。"
+    },
+    {
+      "label": "枝を揺すって収穫を手伝う（4ダメージ、550ゴールド）",
+      "condition": {
+        "type": "minHp",
+        "amount": 5
+      },
+      "effects": [
+        {
+          "type": "takeDamage",
+          "amount": 4
+        },
+        {
+          "type": "gainGold",
+          "amount": 550
+        }
+      ],
+      "resultMessage": "頭にこぶができた。かごをいっぱいにした子が、売り上げを分けてくれた。"
+    },
+    {
+      "label": "はしごを立てて立ち去る",
+      "effects": [],
+      "resultMessage": "丘を下る背に、元気な礼の声が届いた。"
+    }
+  ]
+}

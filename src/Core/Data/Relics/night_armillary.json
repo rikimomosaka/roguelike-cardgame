@@ -1,0 +1,39 @@
+{
+  "id": "night_armillary",
+  "name": "宵星の天球儀",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T17:30:00Z",
+      "label": "試遊版",
+      "spec": {
+        "rarity": 3,
+        "description": "球の中で巡る星が、次に開く道を照らす。",
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "statusChanges": [
+              {
+                "name": "insight",
+                "amount": 2
+              },
+              {
+                "name": "barrier",
+                "amount": 1
+              },
+              {
+                "name": "vigor",
+                "amount": 1
+              }
+            ],
+            "trigger": "OnBattleStart"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
+}

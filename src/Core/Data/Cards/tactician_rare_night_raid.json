@@ -1,0 +1,70 @@
+{
+  "id": "tactician_rare_night_raid",
+  "code": "TXWRA03",
+  "name": "夜襲の刻",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・W53",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 15,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 2,
+            "side": "enemy",
+            "name": "disruption"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 19,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 2,
+            "side": "enemy",
+            "name": "disruption"
+          }
+        ],
+        "abilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "TurnStart"
+            }
+          }
+        ],
+        "upgradedAbilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "TurnStart"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

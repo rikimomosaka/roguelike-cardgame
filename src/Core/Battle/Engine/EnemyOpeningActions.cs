@@ -105,6 +105,7 @@ internal static class EnemyOpeningActions
                 if (!catalog.TryGetCard(cardId, out var card)) continue;
                 var caster = result.Allies.FirstOrDefault(a => a.InstanceId == actorId);
                 if (caster is null || !caster.IsAlive) break;
+                result = CardTargetRules.BeginAllyCard(result);
                 events.Add(OpeningEvent(actorId, card, $"opening:{actorId}:{card.Id}", ref order));
                 for (int effectIndex = 0; effectIndex < card.Effects.Count; effectIndex++)
                 {
@@ -152,6 +153,7 @@ internal static class EnemyOpeningActions
                 if (!catalog.TryGetCard(cardId, out var card)) continue;
                 var caster = result.Allies.FirstOrDefault(a => a.InstanceId == actorId);
                 if (caster is null || !caster.IsAlive) break;
+                result = CardTargetRules.BeginAllyCard(result);
                 events.Add(OpeningEvent(actorId, card, $"opening:{actorId}:{card.Id}", ref order));
                 for (int effectIndex = 0; effectIndex < card.Effects.Count; effectIndex++)
                 {

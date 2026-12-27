@@ -1,0 +1,56 @@
+{
+  "id": "tactician_arle_great_blast",
+  "code": "T2PEA01",
+  "name": "大爆発",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [
+    "tactician_arle"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・P30",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 16,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 5,
+            "side": "enemy",
+            "name": "poison"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 20,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 5,
+            "side": "enemy",
+            "name": "poison"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -299,7 +299,7 @@ internal static class EnemyAttackingResolver
                         var resolution = GuardianCombatRules.ApplyEnemyAttack(
                             state, currentEnemyState, allyId,
                             baseAmount: eff.Amount,
-                            scopeNote: ScopeNote(effectiveScope), orderBase: order,
+                            scopeNote: ScopeNote(effectiveScope), orderBase: order, catalog: catalog, rng: rng,
                             hitIndex: hitIndex,
                             context: HitContext.Attack(source, hitIndex));
                         state = resolution.State;
@@ -443,41 +443,17 @@ internal static class EnemyAttackingResolver
         return (state, events);
     }
 
-    // 堅陣と同じ完全防御者を使う。全体攻撃の残りの対象には補充分を使わせない。
+    // 完全防御と実HP減少の特性は、全体攻撃の全対象への支払い後に発動する。
     private static BattleState FireHitTraits(
         BattleState state, HashSet<string> fullBlockers, List<string> damaged,
         DataCatalog catalog, IRng rng, List<BattleEvent> events, ref int order)
     {
-        int nextOrder = order;
-        void Fire(string actorId, CharacterTraitTrigger trigger)
-        {
-            string? participantId = null;
-            if (state.Participants.IsDefaultOrEmpty)
-            {
-                if (ProvisionalSoloHeroOwnerResolver.Resolve(state)?.Hero.InstanceId != actorId) return;
-            }
-            else
-            {
-                if (!BattleParticipantAccess.TryGetByActor(state, actorId, out var owner)) return;
-                if (!catalog.TryGetCharacter(owner.CharacterId, out var character)
-                    || character.Trait?.HasTrigger(trigger) != true) return;
-                participantId = owner.ParticipantId;
-            }
-
-            var projected = participantId is null ? state
-                : BattleParticipantAccess.ProjectToRoot(state, participantId);
-            var result = CharacterTraitRuntime.TryTrigger(
-                projected, actorId, trigger, catalog, rng, orderStart: nextOrder);
-            if (result.Events.Count == 0) return;
-            state = participantId is null ? result.State
-                : BattleParticipantAccess.CommitRootToParticipant(result.State, participantId);
-            events.AddRange(result.Events);
-            nextOrder += result.Events.Count;
-        }
-
-        foreach (var id in fullBlockers) Fire(id, CharacterTraitTrigger.OnFullBlock);
-        foreach (var id in damaged) Fire(id, CharacterTraitTrigger.OnEnemyAttackHpLoss);
-        order = nextOrder;
+        foreach (var id in fullBlockers)
+            state = CharacterTraitRuntime.FireForActor(state, id, CharacterTraitTrigger.OnFullBlock,
+                catalog, rng, events, ref order);
+        foreach (var id in damaged)
+            state = CharacterTraitRuntime.FireForActor(state, id, CharacterTraitTrigger.OnEnemyAttackHpLoss,
+                catalog, rng, events, ref order);
         return state;
     }
 
@@ -528,7 +504,7 @@ internal static class EnemyAttackingResolver
 
             var resolution = GuardianCombatRules.ApplyEnemyAttack(
                 state, currentAttacker, targetId, amount,
-                ScopeNote(effectiveScope), order, hitIndex,
+                ScopeNote(effectiveScope), order, catalog, rng, hitIndex,
                 HitContext.Attack(source, hitIndex));
             state = resolution.State;
             var hitEvents = resolution.Events;
@@ -536,7 +512,7 @@ internal static class EnemyAttackingResolver
             order += hitEvents.Count;
             if (resolution.UpdatedTarget.IsAlive && hitEvents.Any(e =>
                 e.Kind == BattleEventKind.DealDamage && e.ActualHpLoss > 0))
-                damaged.Add(targetId);
+                damaged.Add(resolution.UpdatedTarget.InstanceId);
             state = GuardianCombatRules.AwardDefensiveStance(
                 state,
                 resolution.FullyBlockingActorInstanceId,
@@ -606,7 +582,7 @@ internal static class EnemyAttackingResolver
         List<BattleEvent> events,
         ref int order)
     {
-        var damageEvent = damageEvents.FirstOrDefault(e => e.Kind == BattleEventKind.DealDamage);
+        var damageEvent = damageEvents.LastOrDefault(e => e.Kind == BattleEventKind.DealDamage);
         if (damageEvent is null) return state;
         int actualHpLoss = damageEvent.ActualHpLoss ?? 0;
         var attacker = FindActor(state, attackerId);

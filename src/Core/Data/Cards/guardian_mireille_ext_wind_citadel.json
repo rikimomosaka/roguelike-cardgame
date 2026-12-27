@@ -1,0 +1,52 @@
+{
+  "id": "guardian_mireille_ext_wind_citadel",
+  "code": "G1KEP01",
+  "name": "風の城塞",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Guardian",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・K17",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Power",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 2,
+            "name": "dexterity"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 3,
+            "name": "steadfast"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 3,
+            "name": "dexterity"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 3,
+            "name": "steadfast"
+          }
+        ]
+      }
+    }
+  ]
+}

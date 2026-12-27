@@ -229,7 +229,7 @@ internal static class RelicTriggerProcessor
                  effectIndex++)
             {
                 var effect = definition.Effects[effectIndex];
-                if (effect.Trigger != "OnHit" || !PassesChance(effect, rng))
+                if (effect.Trigger != "OnHit" || !TryActivate(ref current, caster, definition, effectIndex, rng, playingCardInstanceId))
                     continue;
 
                 int? oldEnemyTarget = current.TargetEnemyIndex;
@@ -302,17 +302,23 @@ internal static class RelicTriggerProcessor
                  effectIndex++)
             {
                 var effect = definition.Effects[effectIndex];
-                if (string.IsNullOrEmpty(effect.Trigger)
-                    || effect.Trigger != trigger)
+                if (string.IsNullOrEmpty(effect.Trigger) || effect.Trigger != trigger)
+                    continue;
+                var resolving = current.ResolvingRelicEffects;
+                var key = (caster.InstanceId, relicId, effectIndex);
+                bool nested = trigger is "OnCardDiscarded" or "OnCardExhausted";
+                if (nested && resolving.Contains(key) ||
+                    !TryActivate(ref current, caster, definition, effectIndex, rng, playingCardInstanceId))
                     continue;
 
                 var source = CreateSource(
                     current, caster, CombatSourceKind.RelicEffect,
                     relicId, instanceId: null, effectIndex, effect);
                 var (afterEffect, fired) = EffectApplier.Apply(
-                    current, caster, effect, rng, catalog, source,
+                    nested ? current with { ResolvingRelicEffects = resolving.Add(key) } : current,
+                    caster, effect, rng, catalog, source,
                     playingCardInstanceId: playingCardInstanceId);
-                current = afterEffect;
+                current = nested ? afterEffect with { ResolvingRelicEffects = resolving } : afterEffect;
                 foreach (var battleEvent in fired)
                 {
                     string suffix = deadEnemyInstanceId is null
@@ -375,6 +381,23 @@ internal static class RelicTriggerProcessor
                     ? EffectSide.Enemy
                     : EffectSide.Ally,
             };
+
+    private static bool TryActivate(ref BattleState state, CombatActor caster, Relics.RelicDefinition relic,
+        int index, IRng rng, string? playingCardInstanceId)
+    {
+        var effect = relic.Effects[index];
+        // レリック ID に「:」は使えない。無制限の既存品ではキーも作らない。
+        var key = relic.UsesPerTurn > 0 ? $"{caster.InstanceId}:{relic.Id}:{index}" : null;
+        int count = key == null ? 0 : state.RelicUsesThisTurn.GetValueOrDefault(key);
+        if (key != null && count >= relic.UsesPerTurn ||
+            state.ComboCount < effect.ComboMin || state.MaxComboThisTurn < effect.MaxComboMin ||
+            !EffectConditionEvaluator.IsMet(state, caster, effect, playingCardInstanceId) ||
+            !PassesChance(effect, rng)) return false;
+        // 入れ子の発動より先に数える。条件不成立・確率不発では消費しない。
+        if (key != null)
+            state = state with { RelicUsesThisTurn = state.RelicUsesThisTurn.SetItem(key, count + 1) };
+        return true;
+    }
 
     private static bool PassesChance(CardEffect effect, IRng rng)
     {

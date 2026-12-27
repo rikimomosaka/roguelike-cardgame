@@ -1,0 +1,58 @@
+{
+  "id": "guardian_baldo_iron_breath",
+  "code": "G3PRS01",
+  "name": "鉄の呼吸",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Guardian",
+  "eligibleCharacterIds": [
+    "guardian_baldo"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・P09",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 3,
+            "name": "regeneration"
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 2
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 4,
+            "name": "regeneration"
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 2
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

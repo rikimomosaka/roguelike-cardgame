@@ -176,7 +176,7 @@ public static class PartyNodeFlow
 
         // 全員が同じ目を引くように、同じ種の乱数で 1 人ずつ適用する。
         ulong seed = (ulong)rng.NextInt(0, int.MaxValue) + 1UL;
-        return ForEachMember(current, member =>
+        var resolved = ForEachMember(current, member =>
         {
             if (member.ActiveEvent is not { } own || own.EventId != instance.EventId || !IsSharedDecision(own))
                 return member;
@@ -186,6 +186,10 @@ public static class PartyNodeFlow
                 ? EventResolver.ApplyChoice(cleared, winner, data, new SequentialRng(seed))
                 : cleared with { ActiveEvent = cleared.ActiveEvent! with { ChosenIndex = winner } };
         });
+        // 最初の1人が共通の戦闘を開始すると、後続の StartBattle は何もしない。
+        // 選択条件を満たさなかった席も含め、戦闘に入る全員の会話をここで終える。
+        return resolved.ActiveBattle is null ? resolved
+            : ForEachMember(resolved, member => member with { ActiveEvent = null });
     }
 
     /// <summary>

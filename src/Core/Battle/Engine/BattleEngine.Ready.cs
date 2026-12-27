@@ -81,6 +81,8 @@ public static partial class BattleEngine
                     $"Battle participant '{participantId}' disappeared during CPU planning.");
         }
 
+        if (!participant.IsReady || !isReady)
+            current = GuardianCombatRules.FollowSelection(current, participant.ActorInstanceId, participant.TargetAllyIndex);
         current = BattleParticipantAccess.Replace(
             current, participant with { IsReady = isReady });
         current = current with

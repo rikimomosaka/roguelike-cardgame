@@ -13,6 +13,24 @@ public sealed class CharacterAbilityTextFormatterTests
     private static readonly DataCatalog Catalog = EmbeddedDataLoader.LoadCatalog();
 
     [Fact]
+    public void Automatic_first_trigger_and_manual_skill_limit_are_distinct()
+    {
+        var theo = Catalog.Characters["tactician_theo"];
+        Assert.Equal("このターン初めて、自身の[K:wild]か[K:superwild]の効果が発動した時、自身に[S:comboCarryover][N:1]を付与。[N:1]枚引く。",
+            CharacterAbilityTextFormatter.FormatTrait(theo.Trait));
+        Assert.Equal("このターン初めて、自身がアタックで敵のHPにダメージを与えた時、ストライカー以外の味方全体にゲージ+[N:1]。",
+            CharacterAbilityTextFormatter.FormatClassTrait(CharacterClass.Striker));
+        Assert.Equal("このターン初めて、自身が戦技・奥義を使用した時、タクティシャン以外の味方全体に[S:insight][N:1]を付与。",
+            CharacterAbilityTextFormatter.FormatClassTrait(CharacterClass.Tactician));
+        var skill = CharacterAbilityTextFormatter.FormatSkillWithUsage(theo.Skills![0], CardActorContext.Empty);
+        Assert.Contains("度だけ使用可能", skill);
+        Assert.Contains("[K:wild]を刻印する。[N:1]枚引く。", skill);
+        var baldo = Catalog.Characters["guardian_baldo"];
+        Assert.Contains("[V:X|自身のブロック×0.1]", CharacterAbilityTextFormatter.FormatTrait(baldo.Trait));
+        Assert.Contains("自身のブロックが[N:1]以上なら、[N:1]枚引く。", CharacterAbilityTextFormatter.FormatSkill(baldo.Skills![0]));
+    }
+
+    [Fact]
     public void Trait_text_lists_the_passive_line_then_one_line_per_trigger()
     {
         var text = CharacterAbilityTextFormatter.FormatTrait(Catalog.Characters["striker_cain"].Trait);
@@ -88,7 +106,7 @@ public sealed class CharacterAbilityTextFormatterTests
             UsesPerTurn: 1);
 
         Assert.Equal(
-            "自身のターン開始時、ゲージ+[N:2]。\n1ターンに[N:1]度だけ発動する。",
+            "このターン初めて、自身のターン開始時、ゲージ+[N:2]。",
             CharacterAbilityTextFormatter.FormatTrait(trait));
     }
 

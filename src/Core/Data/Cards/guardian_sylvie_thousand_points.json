@@ -1,0 +1,76 @@
+{
+  "id": "guardian_sylvie_thousand_points",
+  "code": "G2PEA01",
+  "name": "千の切っ先",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Guardian",
+  "eligibleCharacterIds": [
+    "guardian_sylvie"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・P13",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 6,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 6,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 6,
+            "side": "enemy"
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 2
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 7,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 7,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 7,
+            "side": "enemy"
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 2
+          }
+        ]
+      }
+    }
+  ]
+}

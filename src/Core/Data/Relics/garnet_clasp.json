@@ -1,0 +1,28 @@
+{
+  "id": "garnet_clasp",
+  "name": "柘榴石の留め具",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T17:30:00Z",
+      "label": "試遊版",
+      "spec": {
+        "rarity": 1,
+        "description": "鋭く磨いた石の裏に、小さな毒針が隠れている。",
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "side": "enemy",
+            "name": "vulnerable",
+            "amount": 1,
+            "trigger": "OnBattleStart"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
+}

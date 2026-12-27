@@ -38,6 +38,56 @@ public class EventExpansionTests
         EventResolver.ApplyChoice(WithChoice(s, effects), 0, Catalog, new SequentialRng(7UL));
 
     [Theory]
+    [InlineData("dew_orchard", 1, 2)]
+    [InlineData("windmill_hill", 1, 2)]
+    [InlineData("glass_kiln", 1, 3)]
+    [InlineData("tide_stairs", 1, 3)]
+    [InlineData("star_loom", 2, 3)]
+    [InlineData("ember_ferry", 2, 3)]
+    public void Journey_events_appear_in_their_acts_and_validate_every_choice(string id, int first, int last)
+    {
+        var def = Catalog.Events[id];
+        Assert.Null(def.BackgroundId);
+        Assert.Equal(Enumerable.Range(first, last - first + 1), def.Tiers);
+        var rng = new SequentialRng(818);
+        var state = Base(gold: 2000) with { ActiveEvent = EventInstance.Create(def, rng) };
+        foreach (var act in def.Tiers)
+            Assert.Same(def, EventPool.Pick([def], act, state, rng, Catalog));
+        Assert.Equal(3, def.Choices.Length);
+        Assert.Empty(def.Choices[^1].Effects);
+        for (int i = 0; i < def.Choices.Length; i++)
+        {
+            var choice = state.ActiveEvent.Choices[i];
+            var result = EventResolver.ApplyChoice(state, i, Catalog, rng);
+            Assert.Equal(i, result.ActiveEvent!.ChosenIndex);
+            foreach (var effect in choice.Effects)
+            {
+                if (effect is EventEffect.TakeDamage hit)
+                {
+                    Assert.Equal(hit.Amount + 1, Assert.IsType<EventCondition.MinHp>(choice.Condition).Amount);
+                    Assert.Throws<InvalidOperationException>(() =>
+                        EventResolver.ApplyChoice(state with { CurrentHp = hit.Amount }, i, Catalog, rng));
+                }
+                if (effect is EventEffect.PayGold pay)
+                {
+                    Assert.Equal(pay.Amount, Assert.IsType<EventCondition.MinGold>(choice.Condition).Amount);
+                    Assert.Equal(state.Gold - pay.Amount, result.Gold);
+                    Assert.Throws<InvalidOperationException>(() =>
+                        EventResolver.ApplyChoice(state with { Gold = pay.Amount - 1 }, i, Catalog, rng));
+                }
+                if (effect is EventEffect.GainPotion potion)
+                    Assert.Contains(result.Backpack.Items, item => item.DefinitionId == potion.PotionId);
+                if (effect is EventEffect.GainRelic relic)
+                    Assert.Equal(relic.Rarity, Catalog.Relics[Assert.Single(result.Relics)].Rarity);
+                if (effect is EventEffect.NextBattle pending)
+                    Assert.Equal(pending.Effect, Assert.Single(result.PendingBattleEffects));
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("glass_kiln", 0, 400)]
+    [InlineData("star_loom", 0, 1400)]
     [InlineData("alchemist_workshop", 0, 350)]
     [InlineData("alchemist_workshop", 1, 700)]
     [InlineData("alchemist_workshop", 2, 400)]
@@ -79,6 +129,42 @@ public class EventExpansionTests
         var result = EventResolver.ApplyChoice(run, 1, Catalog, new SequentialRng(13));
         Assert.Equal(0, result.Gold);
         Assert.Equal(run.Backpack.Height + 1, result.Backpack.Height);
+    }
+
+    [Fact]
+    public void EventDuringSortingPreservesTheExistingItemsSavedPosition()
+    {
+        var bag = BackpackState.FromItems(["health_potion"]).Move(1, null);
+        var result = Choose(Base() with { Backpack = bag }, new EventEffect.GainPotion(EventPickMode.Random));
+        Assert.True(result.Backpack.IsValid());
+        Assert.Null(result.Backpack.Get(2).Position);
+        var restored = RunStateSerializer.Deserialize(RunStateSerializer.Serialize(result));
+        var settled = BackpackActions.SettleCpu(restored);
+        Assert.Equal(new PackPosition(0, 0), settled.Backpack.Get(1).Position);
+        Assert.Equal(new PackPosition(1, 0), settled.Backpack.Get(2).Position);
+        Assert.True(settled.Backpack.IsValid());
+    }
+
+    [Fact]
+    public void Workshop_AutoStoresOrAllowsPassingWithoutPayingTwice()
+    {
+        var shop = EventInstance.Create(Catalog.Events["alchemist_workshop"], new SequentialRng(12));
+        var price = shop.Choices[0].Effects.OfType<EventEffect.PayGold>().Single().Amount;
+        var run = Base(gold: price) with { ActiveEvent = shop };
+        var stored = EventResolver.ApplyChoice(run, 0, Catalog, new SequentialRng(13));
+        var bottle = Assert.Single(stored.Backpack.Items);
+        Assert.Equal(new PackPosition(0, 0), bottle.Position);
+        Assert.Contains(bottle.DefinitionId, stored.AcquiredPotionIds);
+        Assert.False(stored.Backpack.NeedsSorting);
+        Assert.Equal(0, stored.Gold);
+
+        var full = run with { Backpack = BackpackState.FromItems(["a", "b", "c"]) };
+        var pending = EventResolver.ApplyChoice(full, 0, Catalog, new SequentialRng(13));
+        var skipped = BackpackActions.Close(pending, [4], null);
+        BackpackActions.RequireSettled(skipped);
+        Assert.Empty(skipped.AcquiredPotionIds);
+        Assert.Equal(0, skipped.Gold);
+        Assert.Throws<InvalidOperationException>(() => EventResolver.ApplyChoice(skipped, 0, Catalog, new SequentialRng(13)));
     }
 
     [Fact]
@@ -239,6 +325,11 @@ public class EventExpansionTests
         var s0 = Base();
         var gained = Choose(s0, new EventEffect.GainPotion(EventPickMode.Random, Count: 10));
         Assert.Equal(10, gained.Backpack.Items.Length);
+        Assert.Equal(3, gained.Backpack.Items.Count(i => i.Origin == Receipt.Stored));
+        var skipped = BackpackActions.Close(gained, [4, 5, 6, 7, 8, 9, 10], null);
+        Assert.Equal(3, skipped.Backpack.Items.Length);
+        Assert.False(skipped.Backpack.NeedsSorting);
+        Assert.True(skipped.Backpack.IsValid());
         var widened = Choose(gained, new EventEffect.ExpandBackpack(1));
         Assert.Equal(4, widened.Backpack.Height);
         Assert.Throws<InvalidOperationException>(() => Choose(widened, new EventEffect.ExpandBackpack(-1)));

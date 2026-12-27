@@ -6,7 +6,7 @@ namespace RoguelikeCardGame.Core.Data;
 // 個人特性の編集候補には含めない、クラス共通の契機。
 public enum ClassTraitTrigger
 {
-    OnTurnEndAfterAttackDamage,
+    OnFirstAttackHpLossDealt,
     OnAllyAttacked,
     OnCharacterSkillUsed,
     OnFirstAllyHeroDown,
@@ -40,14 +40,14 @@ public sealed record ClassTraitDefinition(
             var uses = row.TryGetProperty("usesPerTurn", out var limit) ? limit.GetInt32() : 0;
             var expected = trigger switch
             {
-                ClassTraitTrigger.OnTurnEndAfterAttackDamage => ("gainComboGauge", EffectScope.All),
-                ClassTraitTrigger.OnAllyAttacked => ("spendBlock", EffectScope.Single),
+                ClassTraitTrigger.OnFirstAttackHpLossDealt => ("gainComboGauge", EffectScope.All),
+                ClassTraitTrigger.OnAllyAttacked => ("redirectDamage", EffectScope.Single),
                 ClassTraitTrigger.OnCharacterSkillUsed => ("buff", EffectScope.All),
                 ClassTraitTrigger.OnFirstAllyHeroDown => ("reviveAlly", EffectScope.Single),
                 _ => throw new InvalidDataException($"Unknown trigger: {trigger}"),
             };
             if ((effect.Action, effect.Scope) != expected || effect.Side != EffectSide.Ally || uses < 0 ||
-                (effect.Action != "spendBlock" && effect.Amount <= 0) ||
+                (effect.Action != "redirectDamage" && effect.Amount <= 0) ||
                 (effect.Action == "buff" && effect.Name is null))
                 throw new InvalidDataException($"Invalid class trait: {owner}");
             result.Add(owner, new(owner, row.GetProperty("id").GetString()!,

@@ -1,0 +1,55 @@
+{
+  "id": "star_loom",
+  "name": "星紡ぎの機織り台",
+  "tiers": [
+    2,
+    3
+  ],
+  "rarity": "rare",
+  "startMessage": "屋根のない塔のてっぺんで、織りかけの布が夜風に揺れる。縦糸は空の星まで続いていた。",
+  "choices": [
+    {
+      "label": "金糸を買い足して織り上げる（1400ゴールド、エピックレリック）",
+      "condition": {
+        "type": "minGold",
+        "amount": 1400
+      },
+      "effects": [
+        {
+          "type": "payGold",
+          "amount": 1400
+        },
+        {
+          "type": "gainRelic",
+          "mode": "random",
+          "rarity": 3
+        }
+      ],
+      "resultMessage": "最後の糸を通すと布地がするりとほどけ、星の光を宿す品が膝に落ちた。"
+    },
+    {
+      "label": "流れ星の糸を結ぶ（8ダメージ、次の2戦でエナジー+1）",
+      "condition": {
+        "type": "minHp",
+        "amount": 9
+      },
+      "effects": [
+        {
+          "type": "takeDamage",
+          "amount": 8
+        },
+        {
+          "type": "nextBattle",
+          "battles": 2,
+          "energy": 1
+        }
+      ],
+      "resultMessage": "指先を焦がした糸が腕に巻きつき、脈に合わせて明滅し始めた。"
+    },
+    {
+      "label": "夜空を眺めて帰る",
+      "effects": [],
+      "resultMessage": "雲の下へ降りるまで、規則正しい機の音が聞こえた。"
+    }
+  ]
+}

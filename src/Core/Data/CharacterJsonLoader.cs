@@ -81,7 +81,10 @@ public static class CharacterJsonLoader
                 OpeningActions: openingActions,
                 Hidden: hidden,
                 ReleaseWave: releaseWave,
-                CardCodeNumber: cardCodeNumber);
+                CardCodeNumber: cardCodeNumber)
+            {
+                Preparing = r.TryGetProperty("preparing", out var preparing) && preparing.GetBoolean()
+            };
         }
     }
 
@@ -282,28 +285,7 @@ public static class CharacterJsonLoader
                     message => new CharacterJsonException($"{message} (character id={characterId}, skill id={id})")));
             bool requiresPhase = skillEl.TryGetProperty("requiresPhase", out var phaseReqEl) &&
                                  phaseReqEl.ValueKind == JsonValueKind.True;
-            // 位相ごとの効果: "phaseEffects": { "none": [...], "calm": [...], "motion": [...] }
-            Dictionary<string, IReadOnlyList<CardEffect>>? phaseEffects = null;
-            if (skillEl.TryGetProperty("phaseEffects", out var phaseEffectsEl) &&
-                phaseEffectsEl.ValueKind != JsonValueKind.Null)
-            {
-                if (phaseEffectsEl.ValueKind != JsonValueKind.Object)
-                    throw new CharacterJsonException($"skill '{id}' phaseEffects must be an object (character id={characterId})");
-                phaseEffects = new Dictionary<string, IReadOnlyList<CardEffect>>(StringComparer.Ordinal);
-                foreach (var phaseProp in phaseEffectsEl.EnumerateObject())
-                {
-                    if (phaseProp.Name is not ("none" or "calm" or "motion"))
-                        throw new CharacterJsonException($"skill '{id}' phaseEffects key '{phaseProp.Name}' must be none|calm|motion (character id={characterId})");
-                    if (phaseProp.Value.ValueKind != JsonValueKind.Array)
-                        throw new CharacterJsonException($"skill '{id}' phaseEffects.{phaseProp.Name} must be an array (character id={characterId})");
-                    var list = new List<CardEffect>();
-                    foreach (var effectEl in phaseProp.Value.EnumerateArray())
-                        list.Add(CardEffectParser.ParseEffect(
-                            effectEl,
-                            message => new CharacterJsonException($"{message} (character id={characterId}, skill id={id}, phase={phaseProp.Name})")));
-                    phaseEffects[phaseProp.Name] = list;
-                }
-            }
+            var phaseEffects = ParsePhaseEffects(skillEl, characterId, id);
             if (effects.Count == 0 && (phaseEffects is null || phaseEffects.Values.All(list => list.Count == 0)))
                 throw new CharacterJsonException($"skill '{id}' effects must not be empty (character id={characterId})");
 
@@ -329,6 +311,34 @@ public static class CharacterJsonLoader
                 RequiresPhase: requiresPhase, PhaseEffects: phaseEffects));
         }
         return result;
+    }
+
+    internal static Dictionary<string, IReadOnlyList<CardEffect>>? ParsePhaseEffects(
+        JsonElement skillEl, string characterId, string id)
+    {
+        // 位相ごとの効果: "phaseEffects": { "none": [...], "calm": [...], "motion": [...] }
+        Dictionary<string, IReadOnlyList<CardEffect>>? phaseEffects = null;
+        if (skillEl.TryGetProperty("phaseEffects", out var phaseEffectsEl) &&
+            phaseEffectsEl.ValueKind != JsonValueKind.Null)
+        {
+            if (phaseEffectsEl.ValueKind != JsonValueKind.Object)
+                throw new CharacterJsonException($"skill '{id}' phaseEffects must be an object (character id={characterId})");
+            phaseEffects = new Dictionary<string, IReadOnlyList<CardEffect>>(StringComparer.Ordinal);
+            foreach (var phaseProp in phaseEffectsEl.EnumerateObject())
+            {
+                if (phaseProp.Name is not ("none" or "calm" or "motion"))
+                    throw new CharacterJsonException($"skill '{id}' phaseEffects key '{phaseProp.Name}' must be none|calm|motion (character id={characterId})");
+                if (phaseProp.Value.ValueKind != JsonValueKind.Array)
+                    throw new CharacterJsonException($"skill '{id}' phaseEffects.{phaseProp.Name} must be an array (character id={characterId})");
+                var list = new List<CardEffect>();
+                foreach (var effectEl in phaseProp.Value.EnumerateArray())
+                    list.Add(CardEffectParser.ParseEffect(
+                        effectEl,
+                        message => new CharacterJsonException($"{message} (character id={characterId}, skill id={id}, phase={phaseProp.Name})")));
+                phaseEffects[phaseProp.Name] = list;
+            }
+        }
+        return phaseEffects;
     }
 
     private static string GetRequiredString(JsonElement element, string key, string characterId)

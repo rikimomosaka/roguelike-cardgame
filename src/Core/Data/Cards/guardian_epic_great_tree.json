@@ -1,0 +1,60 @@
+{
+  "id": "guardian_epic_great_tree",
+  "code": "GXWES04",
+  "name": "大樹の庇護",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Guardian",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・W31",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "all",
+            "amount": 7,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 2,
+            "side": "ally",
+            "name": "regeneration"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "all",
+            "amount": 9,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 2,
+            "side": "ally",
+            "name": "regeneration"
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

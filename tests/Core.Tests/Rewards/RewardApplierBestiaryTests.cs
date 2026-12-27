@@ -25,10 +25,7 @@ public class RewardApplierBestiaryTests
                 CardStatus: CardRewardStatus.Claimed),
         };
         var after = RewardApplier.ApplyPotion(s, Cat);
-        Assert.Empty(after.AcquiredPotionIds);
-        after = BackpackActions.Move(after, 1, new(0, 0));
-        Assert.Empty(after.AcquiredPotionIds);
-        after = BackpackActions.Close(after, [], null);
+        Assert.False(after.Backpack.NeedsSorting);
         Assert.Contains("fire_potion", after.AcquiredPotionIds);
     }
 

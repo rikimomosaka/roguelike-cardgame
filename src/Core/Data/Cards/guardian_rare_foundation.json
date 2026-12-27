@@ -1,0 +1,52 @@
+{
+  "id": "guardian_rare_foundation",
+  "code": "GXWRS05",
+  "name": "揺るがぬ礎",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Guardian",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・W21",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "single",
+            "side": "ally",
+            "amount": 12
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 2,
+            "name": "steadfast"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "single",
+            "side": "ally",
+            "amount": 15
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 2,
+            "name": "steadfast"
+          }
+        ]
+      }
+    }
+  ]
+}

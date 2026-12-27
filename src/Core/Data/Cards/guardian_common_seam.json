@@ -1,0 +1,54 @@
+{
+  "id": "guardian_common_seam",
+  "code": "GXWCA03",
+  "name": "継ぎ目",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Guardian",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・W10",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 4,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "vulnerable"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 6,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "vulnerable"
+          }
+        ]
+      }
+    }
+  ]
+}

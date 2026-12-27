@@ -9,7 +9,7 @@
       "label": "original",
       "spec": {
         "rarity": 2,
-        "description": "入手時にバックパックを上に1行広げる。",
+        "description": "荷の上にもう一段を重ねて留める革帯。締め直すたび、背負う山が高くなる。",
         "effects": [
           {
             "action": "expandBackpackUp",

@@ -291,6 +291,8 @@ internal static class CpuCardWorth
             "summon" => 15,
             "selfDamage" => -2.5 * Math.Max(0, Amount(effect, owner, fallback: 2)),
             "addCard" => AddCardWorth(effect, owner, catalog, depth),
+            // 概算は標準盤面に並ぶ瓶3本まで。探索では実際に入った個体を使って比べる。
+            "brewItem" => 3.0 * Math.Clamp(effect.Amount, 0, 3),
             "recoverFromDiscard" => 4,
             "recoverFromExhaust" => 7,
             "modifyCardCost" => effect.Amount < 0 ? 5 : -3,

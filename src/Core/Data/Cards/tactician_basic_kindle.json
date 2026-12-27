@@ -1,0 +1,56 @@
+{
+  "id": "tactician_basic_kindle",
+  "code": "T2DCA01",
+  "name": "火入れ",
+  "displayName": null,
+  "poolKinds": [
+    "Basic"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [
+    "tactician_arle"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・D32",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 4,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 2,
+            "side": "enemy",
+            "name": "poison"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 6,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 2,
+            "side": "enemy",
+            "name": "poison"
+          }
+        ]
+      }
+    }
+  ]
+}

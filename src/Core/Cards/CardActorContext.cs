@@ -23,6 +23,10 @@ public sealed record CardActorContext(
     /// </summary>
     public static readonly CardActorContext Empty = new(0, 0, 0);
 
+    /// <summary>試遊・ランごとに異なる薬の名前を解決する。未指定なら組込版。</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Data.DataCatalog? Catalog { get; init; }
+
     /// <summary>使用者の攻撃力（分かる場合）。"selfAttack" 参照の効果量を具体値で表示する。</summary>
     public int? AttackPower { get; init; }
 

@@ -1,0 +1,54 @@
+{
+  "id": "guardian_mireille_white_wing",
+  "code": "G1PRS02",
+  "name": "白翼の陣",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Guardian",
+  "eligibleCharacterIds": [
+    "guardian_mireille"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・P06",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "all",
+            "amount": 7,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "defensiveStance"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "all",
+            "amount": 9,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "defensiveStance"
+          }
+        ]
+      }
+    }
+  ]
+}

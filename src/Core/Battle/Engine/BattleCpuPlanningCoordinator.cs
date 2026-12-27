@@ -305,6 +305,9 @@ public static class BattleCpuPlanningCoordinator
         // 探索から貪欲法へ切り替えた理由（計測用。切り替えていなければ null）。
         CpuSearchFallbackReason? fallbackReason = null;
         bool fallbackRecorded = false;
+        var observe = CpuSearchStatistics.Current?.OnTurn;
+        observe?.Invoke(new(participantId, current.Turn, "start",
+            Slots: CpuAlchemy.Slots(participant.Backpack)));
 
         while (true)
         {
@@ -444,6 +447,8 @@ public static class BattleCpuPlanningCoordinator
 
             if (step is null)
             {
+                if (plan != null && planStep < plan.Steps.Length)
+                    observe?.Invoke(new(participantId, current.Turn, "discard"));
                 plan = null;
                 skillId = CpuCardPlayPolicy.ChooseSkill(current, participantId, catalog);
                 decision = skillId is null
@@ -604,6 +609,16 @@ public static class BattleCpuPlanningCoordinator
                 planStep++;
             CpuSearchStatistics.Current?.RecordAction(decidedBySearch: step is not null);
 
+            if (observe != null && BattleParticipantAccess.TryGet(current, participantId, out var afterAction))
+            {
+                var bag = decidingParticipant.Backpack;
+                var input = step?.Input;
+                observe(new(participantId, current.Turn, input?.Second != null ? "mix" :
+                    input?.First.Card != null ? "take" : input != null ? "use" : skillId ?? "card",
+                    LimitsFor(session, current).MaxNodesPerTurn - searchNodes, CpuAlchemy.Slots(bag),
+                    afterAction.Backpack.NextId - bag.NextId, new CpuItemHistory().After(input, afterAction).Carry,
+                    input?.First.DefinitionId, targetAllyIndex, targetEnemyIndex, input?.First.Brewed == true, step == null));
+            }
             actorPlays++;
             totalPlays++;
             current = current with
@@ -813,6 +828,8 @@ public static class BattleCpuPlanningCoordinator
 
         CpuSearchStatistics.Current?.RecordPlan(isEnemy: false, plan);
         searchNodes += plan.NodesUsed;
+        if (searchNodes >= limits.MaxNodesPerTurn)
+            CpuSearchStatistics.Current?.OnTurn?.Invoke(new(participantId, state.Turn, "budget"));
         if (session.TimeUp) CpuSearchStatistics.Current?.RecordTimeout();
         if (plan.Incomplete || session.TimeUp)
         {
@@ -959,7 +976,7 @@ public static class BattleCpuPlanningCoordinator
                 result.Add($"backpack:{item.Id}:{item.DefinitionId}:{item.Brewed}");
         }
         // READY 解除後を仮定して、使用上限とは独立に調合の合法手を比較する。
-        if (BattleEngine.CanMix(state, participant with { IsReady = false }))
+        if (BattleEngine.CanMix(state, participant with { IsReady = false }, catalog))
         {
             foreach (var pair in CpuAlchemy.Pairs(participant, catalog))
                 result.Add($"backpack:mix:{pair.First.Id}:{pair.First.DefinitionId}:{pair.First.Brewed}:" +
@@ -1135,6 +1152,11 @@ public static class BattleCpuPlanningCoordinator
     {
         var legalActions = GetLegalActionKeys(state, participantId, catalog)
             .ToImmutableHashSet(StringComparer.Ordinal);
+        if (CpuSearchStatistics.Current?.OnTurn is { } observe
+            && BattleParticipantAccess.TryGet(state, participantId, out var owner)
+            && owner.Backpack.Items.Any(i => i.Shape == PackShape.Bottle &&
+                legalActions.Contains($"backpack:{i.Id}:{i.DefinitionId}:{i.Brewed}")))
+            observe(new(participantId, state.Turn, "bottleStop"));
         var after = BattleParticipantAccess.TryGet(
                 state, participantId, out var participant)
             ? BattleParticipantAccess.Replace(
@@ -1146,6 +1168,9 @@ public static class BattleCpuPlanningCoordinator
                     CpuSearchNodesThisTurn = searchNodes ?? participant.CpuSearchNodesThisTurn,
                 })
             : state;
+        // READY と同じ記録に残す。手動で選んでいた相手は引き継ぐ。
+        if (participant is not null)
+            after = GuardianCombatRules.SelectForCpu(after, participant.ActorInstanceId);
         stops.Add(new CpuPlanningStop(participantId, reason, playsCommitted)
         {
             PlanningOrdinal = nextPlanningOrdinal++,

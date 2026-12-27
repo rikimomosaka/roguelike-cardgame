@@ -1,0 +1,52 @@
+{
+  "id": "tactician_arle_ext_crystal_tree",
+  "code": "T2KES02",
+  "name": "結晶樹",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・K41",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 10
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 4,
+            "side": "enemy",
+            "name": "poison"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 14
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 4,
+            "side": "enemy",
+            "name": "poison"
+          }
+        ]
+      }
+    }
+  ]
+}

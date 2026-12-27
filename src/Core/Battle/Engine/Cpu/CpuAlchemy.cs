@@ -37,8 +37,9 @@ internal readonly record struct CpuItemHistory(int Uses, int Transfers, int Mate
 internal sealed class CpuAlchemy
 {
     private readonly DataCatalog _catalog;
-    private readonly Dictionary<(string Stock, double Copy), double> _cache = new();
-    private readonly Dictionary<string, double> _worth = new(StringComparer.Ordinal);
+    private readonly Dictionary<(string Stock, double Copy, bool Generated), double> _cache = new();
+    private readonly Dictionary<(string Id, bool Generated), double> _worth = new();
+    public CharacterSkillDefinition? Fill { get; }
     private readonly int _hits, _blocks;
     private readonly CombatActor _actor;
     private readonly HashSet<string> _knownHand;
@@ -46,6 +47,8 @@ internal sealed class CpuAlchemy
     public CpuAlchemy(BattleState state, BattleParticipantState owner, DataCatalog catalog)
     {
         _catalog = catalog;
+        if (catalog.TryGetCharacter(owner.CharacterId, out var character))
+            Fill = character.EffectiveSkills.FirstOrDefault(s => s.Effects.Any(e => e.Action == "fillReagents"));
         _knownHand = owner.Hand.Select(c => c.InstanceId).ToHashSet(StringComparer.Ordinal);
         _actor = state.Allies.First(a => a.InstanceId == owner.ActorInstanceId);
         _hits = _actor.AttackSingle.AddCount + _actor.AttackAll.AddCount + _actor.AttackRandom.AddCount;
@@ -59,16 +62,40 @@ internal sealed class CpuAlchemy
         }
     }
 
+    // 満杯でも合成・使用で準備できる。実際の発動条件は UsableSkills とエンジンが判定する。
+    public bool CanPrepare(BattleParticipantState owner) => Fill is { } skill
+        && owner.ComboGauge >= skill.Cost.ComboGauge && owner.Energy >= skill.Cost.Energy
+        && (skill.EffectiveUsesPerTurn <= 0 ||
+            owner.CharacterSkillUsesThisTurn.GetValueOrDefault(skill.Id) < skill.EffectiveUsesPerTurn);
+
+    // 同種の代表個体は、外すと上下の隙間がつながる位置を優先。使用と合成で盤面を共有する。
+    private BackpackState? _layout;
+    private readonly Dictionary<int, int> _slotsAfterRemoval = new();
+
+    public IEnumerable<PackItem> BySpace(BackpackState bag)
+    {
+        if (!ReferenceEquals(bag, _layout))
+        {
+            _layout = bag;
+            _slotsAfterRemoval.Clear();
+            var cells = Occupied(bag);
+            foreach (var item in bag.Items)
+                _slotsAfterRemoval[item.Id] = Slots(cells, ignoreId: item.Id);
+        }
+        return bag.Items.OrderByDescending(i => _slotsAfterRemoval[i.Id]);
+    }
+
     internal readonly record struct Pair(PackItem First, PackItem Second, Alchemy.Recipe Recipe);
 
-    internal static IEnumerable<Pair> Pairs(BattleParticipantState owner, DataCatalog catalog)
+    internal static IEnumerable<Pair> Pairs(BattleParticipantState owner, DataCatalog catalog,
+        IEnumerable<PackItem>? ordered = null)
     {
         // 強化は DefinitionId の一部。通常変換は逆順で空く位置が異なる。複製・抽選は一方向だけ。
-        var groups = owner.Backpack.Items.Where(i => i.Card == null && i.Position != null)
+        var groups = (ordered ?? owner.Backpack.Items).Where(i => i.Card == null && i.Position != null)
             .GroupBy(i => (i.DefinitionId, i.Brewed)).Select(g => g.Take(2).ToArray()).ToArray();
         foreach (var left in groups)
         {
-            if (!Alchemy.Medicines.ContainsKey(left[0].DefinitionId)) continue;
+            if (!catalog.Medicines.ContainsKey(left[0].DefinitionId)) continue;
             foreach (var right in groups)
             {
                 bool same = ReferenceEquals(left, right);
@@ -77,7 +104,7 @@ internal sealed class CpuAlchemy
                 var b = right[same ? 1 : 0];
                 var recipe = Alchemy.Preview(a, b, catalog);
                 if (recipe == null || (recipe.Draw && owner.AlchemyPool.IsDefaultOrEmpty)) continue;
-                if ((recipe.Copy || recipe.Draw) && Alchemy.Medicines.ContainsKey(b.DefinitionId) && a.Id > b.Id)
+                if (catalog.Recipes == null && !same && (recipe.Copy || recipe.Draw) && Alchemy.Medicines.ContainsKey(b.DefinitionId) && a.Id > b.Id)
                     continue;
                 yield return new(a, b, recipe);
                 if (same && !recipe.Copy && !recipe.Draw) yield return new(b, a, recipe);
@@ -88,7 +115,11 @@ internal sealed class CpuAlchemy
     // まず異なる結果を1つずつ。残り枠に空き位置違いを入れる。
     public Pair[] Ranked(BattleParticipantState owner)
     {
-        var pairs = Pairs(owner, _catalog).ToArray();
+        bool prepare = CanPrepare(owner);
+        var pairs = Pairs(owner, _catalog, prepare ? BySpace(owner.Backpack) : null);
+        if (prepare)
+            pairs = pairs.OrderByDescending(p => p.Recipe.Copy || p.Recipe.Draw ? 0 :
+                _slotsAfterRemoval[p.Second.Id]);
         var types = pairs.GroupBy(p => (p.Recipe, p.First.Brewed, p.Second.Brewed,
             A: string.CompareOrdinal(p.First.DefinitionId, p.Second.DefinitionId) < 0
                 ? (p.First.DefinitionId, p.Second.DefinitionId) : (p.Second.DefinitionId, p.First.DefinitionId)))
@@ -98,28 +129,35 @@ internal sealed class CpuAlchemy
         return types.Select(g => g.First()).Concat(types.SelectMany(g => g.Skip(1))).ToArray();
     }
 
-    private double Worth(string id)
+    private double Worth(string id, bool generated = false)
     {
-        if (_worth.TryGetValue(id, out double value)) return value;
+        if (_worth.TryGetValue((id, generated), out double value)) return value;
         if (!_catalog.TryGetPotion(id, out var potion)) return 0;
+        // 生成直後は実物を見て再計画できる。標本ごとに作れる強化の価値を、
+        // 次ターン用の在庫点に切り詰めない。宵星は同時付与ではなく1効果の平均。
         value = id switch
         {
             Alchemy.Spark => 1 + _hits,
             Alchemy.Frost => 1 + _blocks * 2,
+            Alchemy.Star when generated => CpuCardWorth.EffectsWorth(potion.Effects, _actor, _catalog) / potion.Effects.Count,
+            Alchemy.Blaze or Alchemy.Ice or Alchemy.Flame or Alchemy.Crystal or Alchemy.Dawn when generated
+                => CpuCardWorth.EffectsWorth(potion.Effects, _actor, _catalog),
             Alchemy.Star => 3,
+            Alchemy.Flame or Alchemy.Crystal or Alchemy.Dawn =>
+                CpuCardWorth.EffectsWorth(potion.Effects, _actor, _catalog) * 0.5,
             Alchemy.Smoke => 0.6,
             Alchemy.Eclipse => 2,
             _ => CpuCardWorth.EffectsWorth(potion.Effects, _actor, _catalog) * 0.35,
         };
-        return _worth[id] = Math.Clamp(value, 0, 8);
+        return _worth[(id, generated)] = generated ? value : Math.Clamp(value, 0, 10);
     }
 
     // 1種類に1文字を割り当てた個数ベクトル。確定レシピだけを幅8・深さ3で辿る。
     private static readonly string[] Kinds = Alchemy.Medicines.Keys.Order(StringComparer.Ordinal).ToArray();
 
-    private double Best(string counts, double copyWorth)
+    private double Best(string counts, double copyWorth, bool generated = false)
     {
-        var key = (counts, copyWorth);
+        var key = (counts, copyWorth, generated);
         if (_cache.TryGetValue(key, out double best)) return best;
         double Direct(string inventory)
         {
@@ -127,14 +165,16 @@ internal sealed class CpuAlchemy
             for (int i = 0; i < Kinds.Length; i++)
             {
                 if (inventory[i] == 0) continue;
-                max = Math.Max(max, Worth(Kinds[i]));
-                if (Kinds[i] == Alchemy.Dawn) max = Math.Max(max, copyWorth);
+                string id = Kinds[i];
+                max = Math.Max(max, Worth(id, generated));
+                if (id == Alchemy.Dawn) max = Math.Max(max, copyWorth);
             }
             return max;
         }
         best = Direct(counts);
         var beam = new[] { counts };
-        for (int depth = 0; depth < 3 && beam.Length > 0 && best < 8; depth++)
+        double ceiling = generated ? Worth(Alchemy.Dawn, true) : 8;
+        for (int depth = 0; depth < 3 && beam.Length > 0 && best < ceiling; depth++)
         {
             var next = new Dictionary<string, double>();
             foreach (var inventory in beam)
@@ -161,17 +201,26 @@ internal sealed class CpuAlchemy
     }
 
     // 既存品を動かさずに入る縦瓶の数。1用途・3合成で使える素材は最大4本。
-    private static int Slots(BackpackState bag)
+    private static int[,] Occupied(BackpackState bag)
     {
-        var occupied = new bool[bag.Width, bag.Height];
+        var cells = new int[bag.Width, bag.Height];
         foreach (var item in bag.Items)
-            foreach (var (x, y) in item.CellsAt(item.Position!.Value)) occupied[x, y] = true;
+            foreach (var (x, y) in item.CellsAt(item.Position!.Value)) cells[x, y] = item.Id;
+        return cells;
+    }
+
+    internal static int Slots(BackpackState bag, int limit = int.MaxValue) =>
+        bag.HasOutside ? 0 : Slots(Occupied(bag), limit);
+
+    private static int Slots(int[,] cells, int limit = int.MaxValue, int ignoreId = 0)
+    {
+        bool Free(int x, int y) => cells[x, y] == 0 || cells[x, y] == ignoreId;
         int slots = 0;
-        for (int x = 0; x < bag.Width; x++)
-        for (int y = 0; y + 1 < bag.Height; y++)
+        for (int x = 0; x < cells.GetLength(0); x++)
+        for (int y = 0; y + 1 < cells.GetLength(1); y++)
         {
-            if (occupied[x, y] || occupied[x, y + 1]) continue;
-            if (++slots == 4) return slots;
+            if (!Free(x, y) || !Free(x, y + 1)) continue;
+            if (++slots == limit) return slots;
             y++;
         }
         return slots;
@@ -195,7 +244,7 @@ internal sealed class CpuAlchemy
         return expected / (1 << bottles);
     }
 
-    public double Future(BattleState preview, BattleParticipantState owner)
+    public double Future(BattleState preview, BattleParticipantState owner, bool generated = false, bool used = false)
     {
         if (preview.Outcome != State.BattleOutcome.Pending || owner.Backpack.HasOutside) return 0;
         var counts = new char[Kinds.Length];
@@ -208,8 +257,9 @@ internal sealed class CpuAlchemy
             else if (item.Brewed) direct = Math.Max(direct, Worth(item.DefinitionId));
             else copy = Math.Max(copy, Worth(item.DefinitionId));
         }
-        double best = Math.Max(direct, Best(new string(counts), copy));
-        int slots = best < 8 && owner.ComboGauge > 0 ? Slots(owner.Backpack) : 0;
+        // 既に使用した手では、追加の戦技後の用途は通常の在庫点まで。奥義の補充は別に評価する。
+        double best = Math.Max(direct, Best(new string(counts), copy, generated && !used));
+        int slots = !generated && best < 8 && owner.ComboGauge > 0 ? Slots(owner.Backpack, 4) : 0;
         if (slots > 0 && _catalog.TryGetCharacter(owner.CharacterId, out var character))
         {
             foreach (var skill in character.EffectiveSkills)
@@ -222,6 +272,7 @@ internal sealed class CpuAlchemy
         }
         double remaining = preview.Enemies.Sum(a => Math.Max(0, a.CurrentHp));
         double continuation = Math.Min(1, remaining / Math.Max(1, _hits * _actor.AttackPower));
+        if (generated) return continuation * (used ? Math.Min(8, best) : best);
         bool energyUseful = owner.Hand.Any(c => _knownHand.Contains(c.InstanceId)
             && _catalog.TryGetCard(c.CardDefinitionId, out var def)
             && CpuCardWorth.CostOf(c, def, _actor) == owner.Energy + 1);

@@ -61,7 +61,8 @@ internal static class DrawHelper
         int handCap,
         CombatActor? explicitOwner,
         out int actuallyDrawn,
-        out int shuffledCardCount)
+        out int shuffledCardCount,
+        bool engraveWild = false)
     {
         actuallyDrawn = 0;
         shuffledCardCount = 0;
@@ -91,6 +92,7 @@ internal static class DrawHelper
                 shuffledCardCount = arr.Length;
             }
             var top = draw[0];
+            if (engraveWild) top = top.AddKeyword("wild", 1);
             draw.RemoveAt(0);
             top = BattleStatusRules.ApplyConfusionOnHandEntry(
                 state, top, rng, explicitOwner);

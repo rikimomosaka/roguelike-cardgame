@@ -1,0 +1,56 @@
+{
+  "id": "enhancer_basic_lure_flame",
+  "code": "E3DCA01",
+  "name": "誘い火",
+  "displayName": null,
+  "poolKinds": [
+    "Basic"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [
+    "enhancer_lilith"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・D46",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 0,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 2,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "vulnerable"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 3,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "vulnerable"
+          }
+        ]
+      }
+    }
+  ]
+}

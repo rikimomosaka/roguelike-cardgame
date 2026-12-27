@@ -33,7 +33,8 @@ public static class RunRngSeed
         int act,
         int nodeId,
         RunRngPurpose purpose,
-        int sequence = 0)
+        int sequence = 0,
+        int memberSlot = 0)
     {
         if (act < 1) throw new ArgumentOutOfRangeException(nameof(act));
         if (!Enum.IsDefined(purpose)) throw new ArgumentOutOfRangeException(nameof(purpose));
@@ -43,6 +44,10 @@ public static class RunRngSeed
         mixed = Mix(mixed ^ unchecked((ulong)(uint)nodeId));
         mixed = Mix(mixed ^ (ulong)purpose);
         mixed = Mix(mixed ^ unchecked((ulong)(uint)sequence));
+
+        // 一人用・先頭の乱数列は従来のまま。選択番号等とは別に席を混ぜる。
+        if (memberSlot < 0) throw new ArgumentOutOfRangeException(nameof(memberSlot));
+        if (memberSlot != 0) mixed = Mix(mixed ^ (ulong)memberSlot);
 
         return unchecked((int)(mixed ^ (mixed >> 32)));
     }

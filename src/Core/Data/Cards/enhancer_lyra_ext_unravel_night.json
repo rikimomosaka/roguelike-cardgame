@@ -1,0 +1,68 @@
+{
+  "id": "enhancer_lyra_ext_unravel_night",
+  "code": "E1KES01",
+  "name": "夜をほどく",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・K59",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 2,
+            "side": "enemy",
+            "name": "weak"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 1,
+            "side": "ally",
+            "name": "resistance"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 2,
+            "side": "enemy",
+            "name": "weak"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 1,
+            "side": "ally",
+            "name": "resistance"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 2
+          }
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
+      }
+    }
+  ]
+}

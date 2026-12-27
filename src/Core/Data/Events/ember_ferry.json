@@ -1,0 +1,61 @@
+{
+  "id": "ember_ferry",
+  "name": "火の河の渡し場",
+  "tiers": [
+    2,
+    3
+  ],
+  "rarity": "uncommon",
+  "startMessage": "溶岩の河に小舟が浮かぶ。櫂を握る船頭が、空いた片手で黒い岩場の近道を指した。",
+  "choices": [
+    {
+      "label": "河の神に金貨を捧げる（650ゴールド、最大HP+6、HP8回復）",
+      "condition": {
+        "type": "minGold",
+        "amount": 650
+      },
+      "effects": [
+        {
+          "type": "payGold",
+          "amount": 650
+        },
+        {
+          "type": "gainMaxHp",
+          "amount": 6
+        },
+        {
+          "type": "heal",
+          "amount": 8
+        }
+      ],
+      "resultMessage": "船頭が黙って席を空けた。船底から伝わる穏やかな熱が、旅の疲れを溶かしてくれた。"
+    },
+    {
+      "label": "岩場を駆け抜ける（6ダメージ、次の戦闘で敵全体に萎縮2・手薄1）",
+      "condition": {
+        "type": "minHp",
+        "amount": 7
+      },
+      "effects": [
+        {
+          "type": "takeDamage",
+          "amount": 6
+        },
+        {
+          "type": "nextBattle",
+          "battles": 1,
+          "enemyStatuses": {
+            "weak": 2,
+            "vulnerable": 1
+          }
+        }
+      ],
+      "resultMessage": "背後で岩が崩れた。追っ手のいる岸を、熱い灰がすっぽり覆った。"
+    },
+    {
+      "label": "上流の橋へ向かう",
+      "effects": [],
+      "resultMessage": "船頭が櫂を上げて見送ってくれた。"
+    }
+  ]
+}

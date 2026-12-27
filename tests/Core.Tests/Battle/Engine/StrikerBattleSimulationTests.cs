@@ -27,7 +27,7 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 ///    RCG_SIM_CPU=greedy で、本番の CPU の探索を使わない貪欲法（上限を超えた時の切り替え先）と比べる。
 /// CPU は山札の順番も乱数も知らない前提で動く。数字はキャラ同士・カード同士を比べるために使う。
 /// </summary>
-public sealed class StrikerBattleSimulationTests
+public sealed partial class StrikerBattleSimulationTests
 {
     private static readonly string[] OverrideRoots = ResolveOverrideRoots();
     private static readonly DataCatalog Catalog = LoadSimulationCatalog();

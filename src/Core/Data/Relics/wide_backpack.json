@@ -9,7 +9,7 @@
       "label": "original",
       "spec": {
         "rarity": 2,
-        "description": "入手時にバックパックを右に1列広げる。",
+        "description": "口の広い、丈夫な革のバッグ。詰め方を工夫すれば、まだまだ入る。",
         "effects": [
           {
             "action": "expandBackpackRight",

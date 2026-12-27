@@ -39,6 +39,8 @@ public sealed record CharacterDefinition(
     public IReadOnlyList<CharacterSkillDefinition> EffectiveSkills =>
         Skills ?? System.Array.Empty<CharacterSkillDefinition>();
 
+    public bool Preparing { get; init; }
+
     // 未実装の枠は並び順だけを予約し、一覧には実在する定義だけを返す。
     private static readonly string[] DisplayOrder = [
         "default",       "guardian_mireille", "tactician_yuno", "enhancer_lyra",

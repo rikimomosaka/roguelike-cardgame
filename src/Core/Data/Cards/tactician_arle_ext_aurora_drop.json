@@ -1,0 +1,62 @@
+{
+  "id": "tactician_arle_ext_aurora_drop",
+  "code": "T2KES01",
+  "name": "極光の雫",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・K42",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 6,
+            "side": "enemy",
+            "name": "poison"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 1,
+            "side": "enemy",
+            "name": "weak"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 8,
+            "side": "enemy",
+            "name": "poison"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 1,
+            "side": "enemy",
+            "name": "weak"
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "enhancer_ceres_sunlit_garden",
+  "code": "E2PCS02",
+  "name": "木漏れの庭",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [
+    "enhancer_ceres"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・P32",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 2,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "insight"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 3,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "insight"
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

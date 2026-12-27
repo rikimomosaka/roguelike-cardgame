@@ -35,6 +35,23 @@ public class PartyEventPickTests
     private static RunState Pick(RunState run, string memberId, int choice) =>
         PartyNodeFlow.PickEventChoice(run, memberId, choice, Catalog, new SequentialRng(5UL));
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void Room_fortune_teller_draws_separately_when_everyone_picks_the_same_choice(int choice)
+    {
+        var party = AllHuman(PartyRun("default", "guardian_mireille", "tactician_yuno", "enhancer_lyra"));
+        var run = WithEvent(PartyNodeFlow.ForEachMember(party, m => m with { Gold = 2000 }),
+            Catalog.Events["fortune_teller"].Choices);
+        foreach (var member in party.PartyMembers)
+            run = Pick(run, member.MemberId, choice);
+
+        var results = run.PartyMembers.Select(m => choice == 0
+            ? Assert.Single(m.Relics)
+            : string.Join(",", m.ActiveEvent!.PendingRelicSelection!.RelicIds.Order()));
+        Assert.True(results.Distinct().Count() > 1);
+    }
+
     [Fact]
     public void A_pick_is_held_until_every_human_has_picked()
     {

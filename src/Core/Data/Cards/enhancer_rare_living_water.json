@@ -1,0 +1,60 @@
+{
+  "id": "enhancer_rare_living_water",
+  "code": "EXWRS07",
+  "name": "命の水",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・W81",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "heal",
+            "scope": "single",
+            "amount": 7,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "single",
+            "amount": 2,
+            "side": "ally",
+            "name": "regeneration"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "heal",
+            "scope": "single",
+            "amount": 9,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "single",
+            "amount": 2,
+            "side": "ally",
+            "name": "regeneration"
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

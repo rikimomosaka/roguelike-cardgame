@@ -1,0 +1,72 @@
+{
+  "id": "tactician_yuno_ricochet",
+  "code": "T1PRA01",
+  "name": "跳弾",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [
+    "tactician_yuno"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・P21",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 9,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 1,
+            "side": "enemy",
+            "name": "weak"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 12,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 1,
+            "side": "enemy",
+            "name": "weak"
+          }
+        ],
+        "abilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "BeforeEnemyAttack"
+            }
+          }
+        ],
+        "upgradedAbilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "BeforeEnemyAttack"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

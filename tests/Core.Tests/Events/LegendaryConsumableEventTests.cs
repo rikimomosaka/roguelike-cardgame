@@ -53,7 +53,8 @@ public class LegendaryConsumableEventTests
                 var after = EventResolver.ApplyChoice(before, 0, Catalog, new PickIndex(i));
                 var item = Assert.Single(after.Backpack.Items);
                 Assert.Equal(new CardInstance(Legends[i]), item.Card);
-                Assert.Equal(Receipt.Event, item.Origin);
+                Assert.Equal(Receipt.Stored, item.Origin);
+                Assert.Equal(new PackPosition(0, 0), item.Position);
                 Assert.True(item.Consumable);
                 Assert.False(item.IsPotion);
                 Assert.Contains(Legends[i], after.SeenCardBaseIds);
@@ -74,11 +75,10 @@ public class LegendaryConsumableEventTests
         var pending = EventResolver.ApplyChoice(before, 0, Catalog, new PickIndex(Array.IndexOf(Legends, hymn)));
         pending = RunStateSerializer.Deserialize(RunStateSerializer.Serialize(pending));
         var item = Assert.Single(pending.Backpack.Items);
-        Assert.True(pending.Backpack.NeedsSorting);
+        Assert.False(pending.Backpack.NeedsSorting);
         Assert.Throws<InvalidOperationException>(() => BackpackActions.Reselect(pending, item.Id));
         Assert.Throws<InvalidOperationException>(() => EventResolver.ApplyChoice(pending, 0, Catalog, new SequentialRng(2)));
-        var placed = BackpackActions.Move(pending, item.Id, new(0, 0));
-        var run = BackpackActions.Close(placed, [], null) with { ActiveEvent = null };
+        var run = pending with { ActiveEvent = null };
         Assert.Equal(3, run.Backpack.FreeCells);
         Assert.True(run.Backpack.Get(item.Id).Consumable);
         Assert.False(run.Backpack.NeedsSorting);
@@ -130,7 +130,7 @@ public class LegendaryConsumableEventTests
     }
 
     [Fact]
-    public void NoSpaceKeepsTheDrawForSortingWithoutReplacingExistingItems()
+    public void NoSpaceAllowsSkippingOrSortingWithoutReplacingExistingItems()
     {
         var bag = BackpackState.FromItems(["health_potion", "health_potion", "health_potion"], Catalog);
         var before = AtBook() with { Backpack = bag };
@@ -139,10 +139,9 @@ public class LegendaryConsumableEventTests
         Assert.Null(card.Position);
         Assert.Throws<InvalidOperationException>(() => BackpackActions.Close(pending, [], null));
         var after = BackpackActions.Close(pending, [card.Id], null);
-        Assert.Equal(card, after.Backpack.Get(card.Id));
-        Assert.True(after.Backpack.NeedsSorting);
-        Assert.Throws<InvalidOperationException>(() => BackpackActions.RequireSettled(after));
-        var freed = BackpackActions.Move(BackpackActions.Move(after, 1, null), 2, null);
+        Assert.Equal<PackItem>(bag.Items, after.Backpack.Items);
+        BackpackActions.RequireSettled(after);
+        var freed = BackpackActions.Move(BackpackActions.Move(pending, 1, null), 2, null);
         var placed = BackpackActions.Move(freed, card.Id, new(0, 0));
         var stored = BackpackActions.Close(placed, [1, 2], null);
         Assert.False(stored.Backpack.NeedsSorting);

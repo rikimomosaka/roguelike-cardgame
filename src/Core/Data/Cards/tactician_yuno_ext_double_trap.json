@@ -1,0 +1,68 @@
+{
+  "id": "tactician_yuno_ext_double_trap",
+  "code": "T1KRS02",
+  "name": "二重の罠",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・K29",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 10
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 4,
+            "side": "enemy",
+            "name": "poison"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 13
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 4,
+            "side": "enemy",
+            "name": "poison"
+          }
+        ],
+        "abilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "BeforeEnemyAttack"
+            }
+          }
+        ],
+        "upgradedAbilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "BeforeEnemyAttack"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

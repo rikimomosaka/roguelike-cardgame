@@ -1,0 +1,62 @@
+{
+  "id": "enhancer_ceres_flower_light",
+  "code": "E2PRS01",
+  "name": "花明かり",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [
+    "enhancer_ceres"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・P37",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "heal",
+            "scope": "single",
+            "amount": 5,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "single",
+            "amount": 2,
+            "side": "ally",
+            "name": "regeneration"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "heal",
+            "scope": "single",
+            "amount": 7,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "single",
+            "amount": 2,
+            "side": "ally",
+            "name": "regeneration"
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

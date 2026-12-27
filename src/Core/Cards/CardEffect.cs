@@ -19,7 +19,7 @@ public sealed record StatusChange(string Name, int Amount);
 /// <param name="ComboMin">コンボ N 以上で適用（カードのみ意味あり）</param>
 /// <param name="Pile">"hand"|"discard"|"draw" (exhaustCard / upgrade / discard 用)</param>
 /// <param name="BattleOnly">true なら戦闘外発動時にスキップ</param>
-/// <param name="CardRefId">10.5.B reserved: addCard 等で参照する既存カード id。engine 動作は 10.5.F で実装。</param>
+/// <param name="CardRefId">addCard 等のカード定義 ID。brewItem の場合だけ、通常形態の薬の定義 ID。</param>
 /// <param name="Select">10.5.B reserved: discard 等の選択方式。"random" | "choose" | "all"。engine 動作は 10.5.F で実装。</param>
 /// <param name="AmountSource">10.5.B reserved: Variable X 等の amount ソース。"handCount" | "drawPileCount" 等。engine 動作は 10.5.D で実装。</param>
 /// <param name="Trigger">10.5.B reserved: power カードの発火タイミング。"OnTurnStart" | "OnPlayCard" 等。engine 動作は 10.5.E で実装。</param>

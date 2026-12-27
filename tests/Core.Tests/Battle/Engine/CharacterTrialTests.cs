@@ -14,6 +14,49 @@ public class CharacterTrialTests
     private static BattleState Start(params string[] ids) =>
         BattleEngine.Start(AllHuman(PartyRun(ids)), Encounter, Rng(), Catalog).Item1 with { ComboGauge = 10 };
 
+    [Fact]
+    public void Ceres_supports_the_whole_party_at_start_and_with_her_ultimate()
+    {
+        var s = Start("enhancer_ceres", "default");
+        Assert.All(s.Allies, a => Assert.Equal(1, a.GetStatus("regeneration")));
+        s = s with { Allies = [.. s.Allies.Select(a => a with { CurrentHp = 20 })] };
+        var after = Use(s, "ultimate");
+        Assert.All(after.Allies, a => Assert.Equal(29, a.CurrentHp));
+        Assert.Equal(3, after.ComboGauge);
+    }
+
+    [Fact]
+    public void Mireille_covers_the_party_and_counterattacks_with_the_new_block()
+    {
+        var s = Start("guardian_mireille", "default");
+        Assert.Equal(1, s.Allies[0].GetStatus("steadfast"));
+        s = Use(s, "tactical");
+        Assert.Equal(8, s.Allies[0].EffectiveBlock());
+        Assert.Equal(1, s.Allies[0].GetStatus("cover"));
+        s = Use(s, "ultimate");
+        Assert.Equal(1, s.ComboGauge);
+        Assert.Equal(13, s.Allies[0].EffectiveBlock());
+        Assert.Equal(5, s.Allies[1].EffectiveBlock());
+        Assert.Equal(13, s.Allies[0].AttackSingle.Sum);
+    }
+
+    [Fact]
+    public void Lyra_heals_shares_her_self_buff_and_protects_everyone_with_harmony()
+    {
+        var s = Start("enhancer_lyra", "default");
+        s = Use(s with { Allies = [.. s.Allies.Select(a => a with { CurrentHp = 20 })] }, "tactical");
+        Assert.Equal(46, s.Allies.Sum(a => a.CurrentHp));
+        Assert.Equal(1, s.Allies[0].GetStatus("resonance"));
+        s = Play(s with { Hand = [Card("song", "enhancer_basic_self_attunement")] });
+        Assert.Equal(0, s.Allies[0].GetStatus("resonance"));
+        Assert.Equal(1, s.Allies[1].GetStatus("strength"));
+        Assert.All(s.Allies, a => Assert.Equal(3, a.EffectiveBlock()));
+        var after = Use(s, "ultimate");
+        Assert.Equal(s.ComboGauge - 8, after.ComboGauge);
+        Assert.Equal(4, after.Allies.Sum(a => a.GetStatus("regeneration")));
+        Assert.Equal(s.Allies.Sum(a => a.GetStatus("vigor")) + 1, after.Allies.Sum(a => a.GetStatus("vigor")));
+    }
+
     private const string Counter = "tactician_basic_counterplan", Dawn = "tactician_rare_dawn_scheme";
     private const string Wild = "universal_common_immediate_response", Basic = "universal_basic_attack";
     private static BattleCardInstance Card(string id, string def = Basic, bool upgraded = false) =>
@@ -134,8 +177,9 @@ public class CharacterTrialTests
         Assert.False(s.NextCardComboFreePass);
         Assert.Equal(2, s.Hand.Length);
         s = Play(s);
-        Assert.Equal("e", s.Hand[^1].InstanceId);
-        Assert.Equal("f", Assert.Single(s.DrawPile).InstanceId);
+        Assert.Equal("d", Assert.Single(s.Hand).InstanceId);
+        Assert.Equal(2, s.DrawPile.Length);
+        Assert.Equal(1, s.Allies[0].GetStatus("comboCarryover"));
         Assert.True(s.NextCardComboFreePass);
     }
 
@@ -159,10 +203,18 @@ public class CharacterTrialTests
     [Theory]
     [InlineData(Wild, false)]
     [InlineData(Counter, true)]
-    public void Draw_does_not_overwrite_existing_wild(string def, bool upgraded)
+    public void Engraves_over_existing_wild_but_super_takes_priority(string def, bool upgraded)
     {
         var s = Use(Start(Theo) with { DrawPile = [Card("b", def, upgraded)] }, "tactical");
-        Assert.Empty(s.Hand[^1].EffectiveAugments);
+        var card = s.Hand[^1];
+        Assert.Equal(1, card.KeywordCount("wild"));
+        Assert.Equal((!upgraded, upgraded), BattleCardCostCalculator.ActiveWild(s, card, Catalog.Cards[def]));
+        Assert.Equal((false, upgraded), BattleCardCostCalculator.ActiveWild(
+            s with { WildUsedInCurrentCombo = true }, card, Catalog.Cards[def]));
+        var played = Play(s with { DrawPile = [Card("one"), Card("two")] }, s.Hand.Length - 1);
+        Assert.Single(played.DrawPile);
+        Assert.Equal(!upgraded, played.WildUsedInCurrentCombo);
+        Assert.Equal(1, played.Allies[0].GetStatus("comboCarryover"));
     }
 
     [Fact]
@@ -173,7 +225,7 @@ public class CharacterTrialTests
         Assert.Equal(30, s.Allies[0].AttackAll.Sum);
         Assert.Equal(0, s.ComboCount);
         Assert.Equal(11, s.MaxComboThisTurn);
-        Assert.Equal(3, s.ComboGauge);
+        Assert.Equal(2, s.ComboGauge);
         Assert.Null(s.LastPlayedOrigCost);
         Assert.False(s.WildUsedInCurrentCombo || s.NextCardComboFreePass || s.ComboCarryoverPending);
         Assert.Empty(s.CurrentComboCardHistory);

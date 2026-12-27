@@ -1,0 +1,62 @@
+{
+  "id": "enhancer_basic_flower_prayer",
+  "code": "E2DCS02",
+  "name": "花の祈り",
+  "displayName": null,
+  "poolKinds": [
+    "Basic"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [
+    "enhancer_ceres"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・D40",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "heal",
+            "scope": "single",
+            "amount": 3,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "single",
+            "amount": 1,
+            "side": "ally",
+            "name": "resistance"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "heal",
+            "scope": "single",
+            "amount": 5,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "single",
+            "amount": 1,
+            "side": "ally",
+            "name": "resistance"
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

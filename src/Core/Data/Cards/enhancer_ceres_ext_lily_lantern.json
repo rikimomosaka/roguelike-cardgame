@@ -1,0 +1,60 @@
+{
+  "id": "enhancer_ceres_ext_lily_lantern",
+  "code": "E2KRS02",
+  "name": "白花の灯籠",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・K53",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 4,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 1,
+            "side": "ally",
+            "name": "resistance"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 5,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 1,
+            "side": "ally",
+            "name": "resistance"
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

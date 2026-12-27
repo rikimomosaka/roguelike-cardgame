@@ -12,6 +12,9 @@ public static class CardKeywords
     /// <summary>消耗。収納した個体だけに付くため、カード定義用の一覧には含めない。</summary>
     public const string Consumable = "consumable";
 
+    /// <summary>調合品。消耗品の個体に付く。</summary>
+    public const string Brewed = "brewed";
+
     /// <summary>双究（位相のキーワード。カードに後から付く）。</summary>
     public const string Bipolar = "bipolar";
 
@@ -59,6 +62,8 @@ public static class CardKeywords
 
     private static readonly Dictionary<string, KeywordMeta> _map = new()
     {
+        [Brewed] = new(Brewed, "調合品",
+            "戦闘終了時に消滅する。調合できるキャラは、専用薬を含む薬2つを材料にして新たな調合品を作れる。"),
         ["wild"] = new("wild", "ワイルド",
             "このカード及び次に使うカードではコンボが途切れない。このコンボ中、以降のワイルドを無効にする。"),
         ["superwild"] = new("superwild", "スーパーワイルド",

@@ -20,4 +20,8 @@ public sealed record RelicDefinition(
     CardRarity Rarity,
     IReadOnlyList<CardEffect> Effects,
     string Description = "",
-    bool Implemented = true);
+    bool Implemented = true)
+{
+    // 戦闘効果ごとの発動上限。0 は制限なし。常時・戦闘外には適用しない。
+    public int UsesPerTurn { get; init; }
+}

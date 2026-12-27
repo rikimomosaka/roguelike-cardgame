@@ -1,0 +1,84 @@
+{
+  "id": "tactician_arle_legend_prism_drop",
+  "code": "TXVLS02",
+  "name": "極彩の一滴",
+  "displayName": null,
+  "poolKinds": [
+    "Legend"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [
+    "tactician_arle"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・L06",
+      "spec": {
+        "rarity": 4,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 10,
+            "side": "enemy",
+            "name": "poison"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 2,
+            "side": "enemy",
+            "name": "weak"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 2,
+            "side": "enemy",
+            "name": "vulnerable"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 2
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 14,
+            "side": "enemy",
+            "name": "poison"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 2,
+            "side": "enemy",
+            "name": "weak"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 2,
+            "side": "enemy",
+            "name": "vulnerable"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 2
+          }
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
+      }
+    }
+  ]
+}

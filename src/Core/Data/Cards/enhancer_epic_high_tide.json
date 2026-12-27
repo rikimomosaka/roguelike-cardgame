@@ -1,0 +1,56 @@
+{
+  "id": "enhancer_epic_high_tide",
+  "code": "EXWES04",
+  "name": "満ち潮",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・W94",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 4,
+            "side": "ally"
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 3
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 6,
+            "side": "ally"
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 3
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

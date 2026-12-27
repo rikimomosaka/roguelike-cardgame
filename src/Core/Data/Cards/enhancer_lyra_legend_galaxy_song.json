@@ -1,0 +1,66 @@
+{
+  "id": "enhancer_lyra_legend_galaxy_song",
+  "code": "EXVLS01",
+  "name": "銀河の奏で",
+  "displayName": null,
+  "poolKinds": [
+    "Legend"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [
+    "enhancer_lyra"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・L07",
+      "spec": {
+        "rarity": 4,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 2,
+            "name": "resonance"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 2,
+            "name": "vigor"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 2,
+            "name": "haste"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 2,
+            "name": "resonance"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 3,
+            "name": "vigor"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 2,
+            "name": "haste"
+          }
+        ]
+      }
+    }
+  ]
+}

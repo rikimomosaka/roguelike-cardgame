@@ -122,7 +122,7 @@ public class LegendaryBossRewardTests
     public void Legendaries_stay_out_of_the_normal_reward_pools()
     {
         var legendaries = Catalog.Cards.Values.Where(c => c.Rarity == CardRarity.Legendary).ToList();
-        Assert.Equal(8, legendaries.Count);
+        Assert.Equal(17, legendaries.Count);
         Assert.All(legendaries, card =>
         {
             Assert.Equal(new[] { CardPoolKind.Legend }, card.EffectivePoolKinds);

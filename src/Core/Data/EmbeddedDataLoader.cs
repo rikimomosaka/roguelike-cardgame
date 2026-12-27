@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Text.Json;
 using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Map;
+using RoguelikeCardGame.Core.Potions;
 using RoguelikeCardGame.Core.Relics;
 
 namespace RoguelikeCardGame.Core.Data;
@@ -24,6 +25,12 @@ public static class EmbeddedDataLoader
     private const string MerchantPricesResourceName = "RoguelikeCardGame.Core.Data.merchant-prices.json";
     private const string PartyScalingResourceName = "RoguelikeCardGame.Core.Data.Party.scaling.json";
     private const string SummonConfigResourceName = "RoguelikeCardGame.Core.Data.Summons.summon-config.json";
+
+    // 効果単体の翻訳など、編集中のカタログがない場合も組込の名前を使う。
+    internal static readonly Lazy<IReadOnlyDictionary<string, string>> PotionNames = new(() =>
+        ReadAllWithPrefix(typeof(EmbeddedDataLoader).Assembly, PotionsPrefix)
+            .Select(PotionJsonLoader.Parse).Concat(Alchemy.Medicines.Values)
+            .ToDictionary(p => p.Id, p => p.Name, StringComparer.Ordinal));
 
     public static DataCatalog LoadCatalog()
     {

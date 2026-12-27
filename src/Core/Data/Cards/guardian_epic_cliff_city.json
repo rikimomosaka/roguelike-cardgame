@@ -1,0 +1,62 @@
+{
+  "id": "guardian_epic_cliff_city",
+  "code": "GXWES06",
+  "name": "絶壁の都",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Guardian",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・W33",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "all",
+            "amount": 12,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 3,
+            "name": "cover"
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 2
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "all",
+            "amount": 15,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 3,
+            "name": "cover"
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 2
+          }
+        ]
+      }
+    }
+  ]
+}

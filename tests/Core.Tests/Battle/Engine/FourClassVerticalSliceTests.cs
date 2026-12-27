@@ -38,9 +38,9 @@ public sealed class FourClassVerticalSliceTests
             [
                 "universal_basic_attack", "universal_basic_attack",
                 "universal_basic_defense", "universal_basic_defense",
-                "guardian_basic_foothold", "guardian_basic_foothold",
-                "guardian_basic_defensive_form", "guardian_basic_defensive_form",
-                "guardian_basic_cover_line", "guardian_basic_cover_line",
+                "guardian_basic_cover_line", "guardian_basic_defensive_form",
+                "guardian_basic_foothold", "guardian_basic_brace_bridge",
+                "guardian_basic_return_cut", "guardian_basic_return_cut",
             ]
         },
         {
@@ -48,9 +48,9 @@ public sealed class FourClassVerticalSliceTests
             [
                 "universal_basic_attack", "universal_basic_attack",
                 "universal_basic_defense", "universal_basic_defense",
-                "universal_basic_attack", "universal_basic_defense",
-                "tactician_basic_counterplan", "tactician_rare_dawn_scheme",
-                "universal_common_immediate_response", "universal_common_immediate_response",
+                "tactician_basic_counterplan", "tactician_basic_disrupting_shot",
+                "tactician_basic_recursive_plan", "tactician_basic_flank_shot",
+                "tactician_basic_read_wind", "tactician_basic_flank_shot",
             ]
         },
         {
@@ -58,9 +58,9 @@ public sealed class FourClassVerticalSliceTests
             [
                 "universal_basic_attack", "universal_basic_attack",
                 "universal_basic_defense", "universal_basic_defense",
-                "enhancer_basic_preparation", "enhancer_basic_preparation",
-                "enhancer_basic_self_attunement", "enhancer_basic_self_attunement",
-                "enhancer_basic_afterglow_hymn", "enhancer_basic_afterglow_hymn",
+                "enhancer_basic_afterglow_hymn", "enhancer_basic_preparation",
+                "enhancer_basic_self_attunement", "enhancer_basic_morning_note",
+                "enhancer_basic_petal_dance", "enhancer_basic_morning_note",
             ]
         },
     };
@@ -79,10 +79,10 @@ public sealed class FourClassVerticalSliceTests
             .OrderBy(id => id, StringComparer.Ordinal)
             .ToArray();
 
-        Assert.Equal(3, state.Energy);
-        Assert.Equal(3, state.EnergyMax);
-        // ドローはユノだけ 6（2026-12-02〜）。ほかは 5。
-        var draw = characterId == "tactician_yuno" ? 6 : 5;
+        int energy = characterId.StartsWith("enhancer_", StringComparison.Ordinal) ? 4 : 3;
+        Assert.Equal(energy, state.Energy);
+        Assert.Equal(energy, state.EnergyMax);
+        var draw = characterId.StartsWith("tactician_", StringComparison.Ordinal) ? 6 : 5;
         Assert.Equal(draw, state.DrawPerTurn);
         Assert.Equal(draw, state.Hand.Length);
         Assert.Equal(10, actualDeck.Length);
@@ -92,7 +92,7 @@ public sealed class FourClassVerticalSliceTests
 
         var participant = Assert.Single(state.Participants);
         Assert.Equal(characterId, participant.CharacterId);
-        Assert.Equal(3, participant.EnergyPerTurn);
+        Assert.Equal(energy, participant.EnergyPerTurn);
         Assert.Equal(draw, participant.DrawPerTurn);
         Assert.Equal(draw, participant.Hand.Length);
         Assert.Equal(BattlePhase.PlayerInput, state.Phase);

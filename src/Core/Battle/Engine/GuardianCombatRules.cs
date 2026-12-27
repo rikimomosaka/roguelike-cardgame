@@ -4,15 +4,60 @@ using RoguelikeCardGame.Core.Battle.Events;
 using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Battle.Statuses;
 using RoguelikeCardGame.Core.Data;
+using RoguelikeCardGame.Core.Random;
 
 namespace RoguelikeCardGame.Core.Battle.Engine;
 
 /// <summary>
 /// Resolves the Guardian-specific mitigation that is allowed only for enemy
-/// Attack hits.  Cover spends Block but never substitutes HP or Barrier.
+/// Attack hits. Ordinary Cover spends Block, selected Guardians also take HP damage.
 /// </summary>
 internal static class GuardianCombatRules
 {
+    // 入力中に選択した個体を記録。READY 後の配列の詰め直しや効果の一時的な対象変更には追従しない。
+    internal static BattleState FollowSelection(BattleState state, string actorId, int? index)
+    {
+        var guard = state.Allies.FirstOrDefault(a => a.InstanceId == actorId);
+        if (guard?.CharacterClass != CharacterClass.Guardian) return state;
+        var targetId = guard.IsAlive && index is int i && i >= 0 && i < state.Allies.Length &&
+            state.Allies[i] is { IsAlive: true, CharacterClass: not CharacterClass.Guardian } target
+            ? target.InstanceId : null;
+        return targetId == guard.GuardTargetInstanceId ? state : state with
+        {
+            Allies = state.Allies.Replace(guard, guard with { GuardTargetInstanceId = targetId }),
+        };
+    }
+
+    internal static BattleState SelectForCpu(BattleState state, string actorId)
+    {
+        var guard = state.Allies.FirstOrDefault(a => a.InstanceId == actorId);
+        if (guard is not { IsAlive: true, CharacterClass: CharacterClass.Guardian }) return state;
+        var candidates = state.Allies.Where(a => a.IsAlive && a.CharacterClass != CharacterClass.Guardian);
+        var target = candidates.FirstOrDefault(a => a.InstanceId == guard.GuardTargetInstanceId)
+            ?? candidates.MaxBy(a => a.SlotIndex);
+        var owner = state.Participants.First(p => p.ActorInstanceId == actorId);
+        int index = state.Allies.IndexOf(target ?? guard);
+        state = BattleParticipantAccess.Replace(state, owner with { TargetAllyIndex = index });
+        return FollowSelection(state, actorId, index);
+    }
+
+    internal static BattleState EndGuarding(BattleState state)
+    {
+        foreach (var actor in state.Allies)
+            if (actor.GuardTargetInstanceId != null)
+                state = state with { Allies = state.Allies.Replace(actor, actor with { GuardTargetInstanceId = null }) };
+        return state;
+    }
+
+    internal static BattleState ClearDownedSelections(BattleState state)
+    {
+        foreach (var actor in state.Allies)
+            if (actor.GuardTargetInstanceId is { } id &&
+                (!actor.IsAlive || !state.Allies.Any(a => a.InstanceId == id && a.IsAlive)))
+                state = state with { Allies = state.Allies.Replace(actor, actor with { GuardTargetInstanceId = null }) };
+        return state;
+    }
+
     internal sealed record EnemyAttackResolution(
         BattleState State,
         CombatActor UpdatedTarget,
@@ -27,6 +72,8 @@ internal static class GuardianCombatRules
         int baseAmount,
         string scopeNote,
         int orderBase,
+        DataCatalog catalog,
+        IRng rng,
         int? hitIndex = null,
         HitContext? context = null)
     {
@@ -39,46 +86,68 @@ internal static class GuardianCombatRules
         context ??= HitContext.Attack(CombatSource.Unattributed, hitIndex);
         int totalAttack = DealDamageHelper.CalculateTotalAttack(attacker, baseAmount);
 
-        // 肩代わりには使わず、本人への最初の正のヒットで不足がなくても消費。
-        // 守勢・位相を反映した後の差だけを確定値として加える。
-        int supplement = 0;
-        if (totalAttack > 0 && originalTarget.NextAttackBlockLimit > 0)
+        var s = state;
+        var blockEvents = new List<BattleEvent>();
+        var reactions = new List<BattleEvent>();
+        int reactionOrder = 0;
+
+        // 本人と肩代わりで同じ処理。補充 → 判定 → 特性 → 実消費の順で、次の対象にも即座に反映する。
+        BlockImpact BlockHit(CombatActor actor, int incoming)
         {
-            supplement = System.Math.Clamp(totalAttack - originalTarget.EffectiveBlock(),
-                0, originalTarget.NextAttackBlockLimit);
-            originalTarget = originalTarget with
+            bool direct = actor.InstanceId == targetInstanceId;
+            if (context.DamageType == DamageType.Attack && incoming > 0)
             {
-                NextAttackBlockLimit = 0,
-                Block = originalTarget.Block with { Fixed = originalTarget.Block.Fixed + supplement },
-            };
+                // 既存の単発補充は本人のみ。ターン中の補充枠はかばう・護衛にも使う。
+                if (direct && actor.NextAttackBlockLimit > 0)
+                {
+                    int gain = System.Math.Clamp(incoming - actor.EffectiveBlock(), 0, actor.NextAttackBlockLimit);
+                    actor = Supplement(actor with { NextAttackBlockLimit = 0 }, gain, "nextAttackBlock");
+                }
+                if (actor.BlockReserve > 0)
+                {
+                    int gain = System.Math.Clamp(incoming - actor.EffectiveBlock(), 0, actor.BlockReserve);
+                    actor = Supplement(actor with { BlockReserve = actor.BlockReserve - gain }, gain, "blockReserve");
+                }
+            }
+
+            var impact = DealDamageHelper.MeasureBlock(actor, incoming);
+            if (context.DamageType == DamageType.Attack && impact.Kind == GuardKind.JustGuard)
+            {
+                s = s with { Allies = s.Allies.SetItem(FindAllyIndex(s, actor.InstanceId), actor) };
+                s = AwardJustGuard(s, actor, hitIndex, reactions, ref reactionOrder);
+                s = CharacterTraitRuntime.FireForActor(s, actor.InstanceId, CharacterTraitTrigger.OnJustGuard,
+                    catalog, rng, reactions, ref reactionOrder);
+                actor = s.Allies[FindAllyIndex(s, actor.InstanceId)];
+                if (actor.PreserveBlockThisTurn) impact = impact with { Consumed = 0 };
+            }
+            if (direct || impact.Absorbed > 0)
+                s = s with { Allies = s.Allies.SetItem(FindAllyIndex(s, actor.InstanceId),
+                    DealDamageHelper.ConsumeBlock(actor, impact)) };
+            return impact;
         }
 
-        // The original target always pays first.
-        var targetBlock = DealDamageHelper.ApplyBlock(originalTarget, totalAttack);
-        var s = state with
+        CombatActor Supplement(CombatActor actor, int gain, string note)
         {
-            Allies = state.Allies.SetItem(targetIndex, targetBlock.UpdatedActor),
-        };
-        int remaining = targetBlock.RemainingAttack;
-        string? fullyBlockingActorId = targetBlock.Absorbed > 0 && remaining == 0
-            ? originalTarget.InstanceId
-            : null;
-        var coverBlockEvents = new List<BattleEvent>();
+            if (gain == 0) return actor;
+            blockEvents.Add(new BattleEvent(BattleEventKind.GainBlock, Order: 0,
+                CasterInstanceId: actor.InstanceId, TargetInstanceId: actor.InstanceId,
+                Amount: gain, Note: note, HitIndex: hitIndex,
+                Source: BattleEngine.CharacterSkillSource(actor, BattleEngine.UltimateSkillId)));
+            return actor with { Block = actor.Block with { Fixed = actor.Block.Fixed + gain } };
+        }
+
+        var targetBlock = BlockHit(originalTarget, totalAttack);
+        int remaining = targetBlock.Remaining;
+        string? fullyBlockingActorId = targetBlock.Kind.HasValue ? originalTarget.InstanceId : null;
 
         // Higher ally slots are closer to the enemy in the S1,S2,S3,P1..P4
         // formation.  Snapshot only identities/order; every actor is re-fetched
         // before paying so an earlier guard's live Block is authoritative.
-        // かばうは実効ブロックの多い順。同量なら護衛と同じ前衛順。
-        // 同じ人の護衛と重なる時は一度だけ支払い、対象が同クラスなら通常の護衛だけが働く。
-        bool CanCoverByClass(CombatActor actor) =>
-            actor.CharacterClass != originalTarget.CharacterClass &&
-            ClassTraitRuntime.HasTrigger(actor, ClassTraitTrigger.OnAllyAttacked);
+        // 通常の護衛は従来どおり、選択と独立してブロックを支払う。
         var guardIds = s.Allies
-            .Where(actor => actor.IsAlive
-                && actor.InstanceId != targetInstanceId
-                && (CanCoverByClass(actor) || actor.GetStatus(BattleStatusIds.Cover) > 0))
-            .OrderByDescending(actor => CanCoverByClass(actor) ? actor.EffectiveBlock() : -1)
-            .ThenByDescending(actor => actor.SlotIndex)
+            .Where(actor => actor.IsAlive && actor.InstanceId != targetInstanceId
+                && actor.GetStatus(BattleStatusIds.Cover) > 0)
+            .OrderByDescending(actor => actor.SlotIndex)
             .ThenBy(actor => actor.InstanceId, System.StringComparer.Ordinal)
             .Select(actor => actor.InstanceId)
             .ToList();
@@ -90,30 +159,25 @@ internal static class GuardianCombatRules
             int guardIndex = FindAllyIndex(s, guardId);
             if (guardIndex < 0) continue;
             var guard = s.Allies[guardIndex];
-            bool byClass = CanCoverByClass(guard);
-            if (!guard.IsAlive || (!byClass && guard.GetStatus(BattleStatusIds.Cover) <= 0))
-                continue;
+            if (!guard.IsAlive || guard.GetStatus(BattleStatusIds.Cover) <= 0) continue;
 
-            var guarded = DealDamageHelper.ApplyBlock(guard, remaining);
+            var guarded = BlockHit(guard, remaining);
             if (guarded.Absorbed <= 0) continue;
 
-            s = s with { Allies = s.Allies.SetItem(guardIndex, guarded.UpdatedActor) };
-            if (byClass)
-                coverBlockEvents.Add(ClassTraitRuntime.Activation(
-                    guard, 0, guarded.Absorbed, targetInstanceId, hitIndex));
-            coverBlockEvents.Add(new BattleEvent(
+            blockEvents.Add(new BattleEvent(
                 BattleEventKind.CoverBlockSpent,
                 Order: 0,
                 CasterInstanceId: attacker.InstanceId,
                 TargetInstanceId: guard.InstanceId,
                 Amount: guarded.Absorbed,
+                BlockImpact: context.DamageType == DamageType.Attack ? guarded : null,
                 Note: BattleStatusIds.Cover,
                 HitIndex: hitIndex,
                 DamageType: context.DamageType,
                 Source: context.Source,
                 CauseChain: context.CauseChain,
                 HitLanded: totalAttack > 0));
-            remaining = guarded.RemainingAttack;
+            remaining = guarded.Remaining;
             if (remaining == 0)
                 fullyBlockingActorId = guardId;
         }
@@ -122,44 +186,65 @@ internal static class GuardianCombatRules
         // value written while processing another Block provider.
         targetIndex = FindAllyIndex(s, targetInstanceId);
         var targetAfterAllBlock = s.Allies[targetIndex];
+        // 本人の手薄・バリアまで解決した後、HPに届く分だけを一人へ移す。
+        var protector = context.DamageType == DamageType.Attack && remaining > 0 &&
+            targetAfterAllBlock.CharacterClass != CharacterClass.Guardian && targetAfterAllBlock.GetStatus("barrier") <= 0
+            ? s.Allies.Where(a => a.IsAlive && a.GuardTargetInstanceId == targetInstanceId &&
+                ClassTraitRuntime.HasTrigger(a, ClassTraitTrigger.OnAllyAttacked)).MaxBy(a => a.SlotIndex)
+            : null;
         var (updatedTarget, events, diedNow) = DealDamageHelper.ApplyAfterBlock(
             attacker,
             targetAfterAllBlock,
             totalAttack,
-            remaining,
-            targetBlock.Absorbed,
+            protector is null ? remaining : 0,
+            targetBlock,
             scopeNote,
             orderBase,
             hitIndex,
             context);
         s = s with { Allies = s.Allies.SetItem(targetIndex, updatedTarget) };
+        if (protector is not null)
+        {
+            int incoming = DealDamageHelper.AfterVulnerable(targetAfterAllBlock, remaining);
+            blockEvents.Add(ClassTraitRuntime.Activation(protector, 0, incoming, targetInstanceId, hitIndex));
+            var paid = BlockHit(protector, incoming);
+            if (paid.Absorbed > 0)
+                blockEvents.Add(new BattleEvent(BattleEventKind.CoverBlockSpent, Order: 0,
+                    CasterInstanceId: attacker.InstanceId, TargetInstanceId: protector.InstanceId,
+                    Amount: paid.Absorbed, BlockImpact: paid, Note: BattleStatusIds.Cover,
+                    HitIndex: hitIndex, DamageType: context.DamageType, Source: context.Source,
+                    CauseChain: context.CauseChain, HitLanded: true));
+            if (paid.Remaining == 0)
+                fullyBlockingActorId = protector.InstanceId;
+            else
+            {
+                // 元の一撃の AttackFire と支払いは既に記録済み。手薄も二重には掛けない。
+                int index = FindAllyIndex(s, protector.InstanceId);
+                var redirected = DealDamageHelper.ApplyAfterBlock(attacker, s.Allies[index], incoming,
+                    paid.Remaining, new BlockImpact(paid.Remaining, 0, 0), scopeNote, orderBase, hitIndex,
+                    context, redirected: true);
+                updatedTarget = redirected.updatedTarget;
+                diedNow = redirected.diedNow;
+                s = s with { Allies = s.Allies.SetItem(index, updatedTarget) };
+                events = events.Concat(redirected.events.Skip(1)).ToArray();
+            }
+        }
 
         // Keep the AttackFire first, then attribute each Cover payment to its
         // actual provider before the target's DealDamage boundary. This lets
         // live and replay presentation reduce the correct Block pools.
-        if (coverBlockEvents.Count > 0 || supplement > 0)
+        if (blockEvents.Count > 0 || reactions.Count > 0)
         {
-            var attributed = new List<BattleEvent>(events.Count + coverBlockEvents.Count + 1);
+            var attributed = new List<BattleEvent>(events.Count + blockEvents.Count + reactions.Count);
             foreach (var battleEvent in events)
             {
-                if (battleEvent.Kind == BattleEventKind.DealDamage)
-                {
-                    if (supplement > 0)
-                        attributed.Add(new BattleEvent(BattleEventKind.GainBlock, Order: orderBase + attributed.Count,
-                            CasterInstanceId: targetInstanceId, TargetInstanceId: targetInstanceId,
-                            Amount: supplement, Note: "nextAttackBlock", HitIndex: hitIndex,
-                            Source: BattleEngine.CharacterSkillSource(originalTarget, BattleEngine.UltimateSkillId)));
-                    foreach (var coverEvent in coverBlockEvents)
-                        attributed.Add(coverEvent with
-                        {
-                            Order = orderBase + attributed.Count,
-                        });
-                }
-                attributed.Add(battleEvent with
-                {
-                    Order = orderBase + attributed.Count,
-                });
+                if (battleEvent.Kind == BattleEventKind.DealDamage && battleEvent.TargetInstanceId == targetInstanceId)
+                    foreach (var payment in blockEvents)
+                        attributed.Add(payment with { Order = orderBase + attributed.Count });
+                attributed.Add(battleEvent with { Order = orderBase + attributed.Count });
             }
+            foreach (var reaction in reactions)
+                attributed.Add(reaction with { Order = orderBase + attributed.Count, HitIndex = hitIndex });
             events = attributed;
         }
 
@@ -171,7 +256,7 @@ internal static class GuardianCombatRules
             {
                 // このヒットの末尾の ActorDeath を救護・回復に置き換える。
                 events = events.Where(e => e.Kind != BattleEventKind.ActorDeath).Concat(rescue).ToArray();
-                updatedTarget = s.Allies[FindAllyIndex(s, targetInstanceId)];
+                updatedTarget = s.Allies[FindAllyIndex(s, updatedTarget.InstanceId)];
                 diedNow = false;
             }
         }
@@ -200,55 +285,60 @@ internal static class GuardianCombatRules
         int actorIndex = FindAllyIndex(state, actorInstanceId);
         if (actorIndex < 0) return state;
         var actor = state.Allies[actorIndex];
-        if (!actor.IsAlive
-            || actor.GetStatus(BattleStatusIds.DefensiveStance) <= 0
-            || actor.GetStatus(BattleStatusIds.Stagnation) > 0)
-            return state;
+        if (actor.GetStatus(BattleStatusIds.DefensiveStance) <= 0) return state;
 
-        int actualGain;
+        var source = actor.GetStatusSource(BattleStatusIds.DefensiveStance)
+            ?? new CombatSource(CombatSourceKind.Status,
+                OwnerSlot: actor.OwnerPlayerSlot ?? actor.SlotIndex,
+                OwnerInstanceId: actor.OwnerActorInstanceId ?? actor.InstanceId,
+                ActorInstanceId: actor.InstanceId, DefinitionId: BattleStatusIds.DefensiveStance);
+        return AwardGauge(state, actor, source, hitIndex, events, ref order);
+    }
+
+    internal static BattleState AwardJustGuard(
+        BattleState state, CombatActor actor, int? hitIndex, List<BattleEvent> events, ref int order)
+    {
+        var source = new CombatSource(CombatSourceKind.JustGuard,
+            OwnerSlot: actor.OwnerPlayerSlot ?? (actor.Side == ActorSide.Ally ? actor.SlotIndex : null),
+            OwnerInstanceId: actor.OwnerActorInstanceId ?? actor.InstanceId,
+            ActorInstanceId: actor.InstanceId, DefinitionId: "justGuard");
+        return AwardGauge(state, actor, source, hitIndex, events, ref order);
+    }
+
+    private static BattleState AwardGauge(
+        BattleState state, CombatActor actor, CombatSource source,
+        int? hitIndex, List<BattleEvent> events, ref int order)
+    {
+        if (!actor.IsAlive || actor.GetStatus(BattleStatusIds.Stagnation) > 0) return state;
+        string actorInstanceId = actor.InstanceId;
         int remainingGauge;
         BattleState updated;
-        if (state.Participants.IsDefaultOrEmpty)
+        if (actor.Side == ActorSide.Ally && state.Participants.IsDefaultOrEmpty)
         {
-            var legacyOwner = ProvisionalSoloHeroOwnerResolver.Resolve(state)?.Hero;
-            if (legacyOwner?.InstanceId != actorInstanceId)
-                return state;
-
-            int before = System.Math.Clamp(
-                state.ComboGauge, 0, BattleEngine.MaxComboGauge);
-            remainingGauge = System.Math.Min(BattleEngine.MaxComboGauge, before + 1);
-            actualGain = remainingGauge - before;
+            if (ProvisionalSoloHeroOwnerResolver.Resolve(state)?.Hero.InstanceId != actorInstanceId
+                || state.ComboGauge >= BattleEngine.MaxComboGauge) return state;
+            remainingGauge = state.ComboGauge + 1;
             updated = state with { ComboGauge = remainingGauge };
         }
         else
         {
-            if (!BattleParticipantAccess.TryGetByActor(
-                    state, actorInstanceId, out var participant))
-                return state;
-
-            int before = System.Math.Clamp(
-                participant.ComboGauge, 0, BattleEngine.MaxComboGauge);
-            remainingGauge = System.Math.Min(BattleEngine.MaxComboGauge, before + 1);
-            actualGain = remainingGauge - before;
-            updated = BattleParticipantAccess.Replace(
-                state, participant with { ComboGauge = remainingGauge });
+            bool enemy = actor.Side == ActorSide.Enemy;
+            bool found = enemy
+                ? EnemyCardPlanner.TryGetParticipant(state, actorInstanceId, out var participant)
+                : BattleParticipantAccess.TryGetByActor(state, actorInstanceId, out participant);
+            if (!found || participant.ComboGauge >= BattleEngine.MaxComboGauge) return state;
+            remainingGauge = participant.ComboGauge + 1;
+            participant = participant with { ComboGauge = remainingGauge };
+            updated = enemy ? EnemyCardPlanner.ReplaceParticipant(state, participant)
+                : BattleParticipantAccess.Replace(state, participant);
         }
 
-        if (actualGain <= 0) return updated;
-
-        var source = actor.GetStatusSource(BattleStatusIds.DefensiveStance)
-            ?? new CombatSource(
-                CombatSourceKind.Status,
-                OwnerSlot: actor.OwnerPlayerSlot ?? actor.SlotIndex,
-                OwnerInstanceId: actor.OwnerActorInstanceId ?? actor.InstanceId,
-                ActorInstanceId: actor.InstanceId,
-                DefinitionId: BattleStatusIds.DefensiveStance);
         events.Add(new BattleEvent(
             BattleEventKind.ComboGaugeChanged,
             Order: order++,
             CasterInstanceId: actor.InstanceId,
             TargetInstanceId: actor.InstanceId,
-            Amount: actualGain,
+            Amount: 1,
             Note: $"remaining={remainingGauge}",
             HitIndex: hitIndex,
             Source: source));

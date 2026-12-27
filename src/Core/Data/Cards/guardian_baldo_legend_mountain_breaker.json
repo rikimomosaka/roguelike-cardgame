@@ -1,0 +1,68 @@
+{
+  "id": "guardian_baldo_legend_mountain_breaker",
+  "code": "GXVLA02",
+  "name": "山砕き",
+  "displayName": null,
+  "poolKinds": [
+    "Legend"
+  ],
+  "poolClass": "Guardian",
+  "eligibleCharacterIds": [
+    "guardian_baldo"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・L03",
+      "spec": {
+        "rarity": 4,
+        "cardType": "Attack",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 18,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 0,
+            "side": "enemy",
+            "amountSource": "selfHpLost",
+            "amountScalePercent": 70
+          },
+          {
+            "action": "heal",
+            "scope": "self",
+            "amount": 12
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 24,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 0,
+            "side": "enemy",
+            "amountSource": "selfHpLost",
+            "amountScalePercent": 90
+          },
+          {
+            "action": "heal",
+            "scope": "self",
+            "amount": 12
+          }
+        ]
+      }
+    }
+  ]
+}

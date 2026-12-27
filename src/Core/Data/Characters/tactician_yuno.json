@@ -4,7 +4,7 @@
   "name": "作戦参謀ユノ",
   "characterClass": "Tactician",
   "description": "戦場の先を読む若き参謀。山札から伏策を探し出し、仕込んだ策をもう一度手札に用意する。",
-  "maxHp": 60,
+  "maxHp": 62,
   "startingGold": 1000,
   "potionSlotCount": 3,
   "heightTier": 5,
@@ -55,17 +55,17 @@
     }
   ],
   "deck": [
+    "universal_basic_attack",
+    "universal_basic_attack",
+    "universal_basic_defense",
+    "universal_basic_defense",
     "tactician_basic_counterplan",
-    "tactician_rare_dawn_scheme",
-    "universal_basic_attack",
-    "universal_basic_attack",
-    "universal_basic_attack",
-    "universal_common_immediate_response",
-    "universal_common_immediate_response",
-    "universal_basic_defense",
-    "universal_basic_defense",
-    "universal_basic_defense"
+    "tactician_basic_disrupting_shot",
+    "tactician_basic_recursive_plan",
+    "tactician_basic_flank_shot",
+    "tactician_basic_read_wind",
+    "tactician_basic_flank_shot"
   ],
   "attack": 4,
-  "defense": 4
+  "defense": 3
 }

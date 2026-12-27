@@ -23,7 +23,8 @@
         "effects": [
           {
             "action": "block",
-            "scope": "self",
+            "scope": "single",
+            "side": "ally",
             "amount": 3
           },
           {
@@ -38,7 +39,8 @@
         "upgradedEffects": [
           {
             "action": "block",
-            "scope": "self",
+            "scope": "single",
+            "side": "ally",
             "amount": 4
           },
           {

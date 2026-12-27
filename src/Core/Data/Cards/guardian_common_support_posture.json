@@ -60,16 +60,16 @@
           {
             "action": "block",
             "amount": 3,
-            "scope": "self",
-            "side": "enemy"
+            "scope": "single",
+            "side": "ally"
           }
         ],
         "upgradedEffects": [
           {
             "action": "block",
             "amount": 5,
-            "scope": "self",
-            "side": "enemy"
+            "scope": "single",
+            "side": "ally"
           }
         ]
       }

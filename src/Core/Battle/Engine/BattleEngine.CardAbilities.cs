@@ -819,39 +819,36 @@ public static partial class BattleEngine
             Note: completion.Destination,
             ReenactedCard: continuation.SourceCard));
         s = RecordRepriseEligibleResolution(s, continuation.SourceCard);
-        // 特性・攻撃の解決は参加者の資源を root へ投影し直すので、先に選択の結果などを書き戻す（残光の選択と同じ）。
-        s = CommitCasterRoot(s, caster.InstanceId);
-        var traitResult = CharacterTraitRuntime.TryTrigger(
-            s,
-            caster.InstanceId,
-            CharacterTraitTrigger.OnContingencyTriggered,
-            catalog,
-            rng,
-            orderStart: order);
-        s = traitResult.State;
-        foreach (var battleEvent in traitResult.Events)
-            events.Add(battleEvent with { Order = order++ });
-
-        if (continuation.CauseDefinitionId.EndsWith(
-                ContingencyTriggerTiming.BeforeEnemyAttack.ToString(),
-                StringComparison.Ordinal))
-        {
-            var (afterAttacks, attackEvents) =
-                PlayerAttackingResolver.ResolveAddedAttacks(
-                    s,
-                    caster.InstanceId,
-                    continuation.BeforeSingleAttackCount,
-                    continuation.BeforeRandomAttackCount,
-                    continuation.BeforeAllAttackCount,
-                    rng,
-                    catalog,
-                    order);
-            s = afterAttacks;
-            foreach (var battleEvent in attackEvents)
-                events.Add(battleEvent with { Order = order++ });
-        }
-
+        bool immediate = continuation.CauseDefinitionId.EndsWith(
+            ContingencyTriggerTiming.BeforeEnemyAttack.ToString(), StringComparison.Ordinal);
+        s = FinishContingency(
+            s, caster.InstanceId, immediate,
+            continuation.BeforeSingleAttackCount, continuation.BeforeRandomAttackCount,
+            continuation.BeforeAllAttackCount, rng, catalog, events, ref order);
         return (s, events);
+    }
+
+    // 通常発動と選択再開の両方で、呼び出し元には必ず発動者の資源を投影して返す。
+    internal static BattleState FinishContingency(
+        BattleState projected, string actorId, bool immediate,
+        int beforeSingle, int beforeRandom, int beforeAll,
+        IRng rng, DataCatalog catalog, List<BattleEvent> events, ref int order)
+    {
+        var trait = CharacterTraitRuntime.TryTrigger(
+            projected, actorId, CharacterTraitTrigger.OnContingencyTriggered,
+            catalog, rng, orderStart: order);
+        foreach (var ev in trait.Events)
+            events.Add(ev with { Order = order++ });
+        if (!immediate) return trait.State;
+
+        // 命中時のレリック・アーツは参加者を読み直し、処理後は直下を先頭に戻す。
+        // 発動待ちの解除・札の移動・特性を先に保存し、命中後の本人を取り直す。
+        var (resolved, hits) = PlayerAttackingResolver.ResolveAddedAttacks(
+            CommitCasterRoot(trait.State, actorId), actorId,
+            beforeSingle, beforeRandom, beforeAll, rng, catalog, order);
+        foreach (var ev in hits)
+            events.Add(ev with { Order = order++ });
+        return ProjectCasterRoot(resolved, actorId);
     }
 
     private static (

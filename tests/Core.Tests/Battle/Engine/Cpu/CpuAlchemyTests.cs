@@ -8,11 +8,15 @@ using Outcome = RoguelikeCardGame.Core.Battle.State.BattleOutcome;
 
 namespace RoguelikeCardGame.Core.Tests.Battle.Engine.Cpu;
 
-public class CpuAlchemyTests
+public partial class CpuAlchemyTests
 {
     private static readonly DataCatalog Data = GameCatalog(
         Card("incoming", 1, CardType.Attack, Hit(10)),
         Card("heavy", 1, CardType.Attack, Hit(20)),
+        Card("wave", 1, CardType.Attack, Hit(10, EffectScope.All)),
+        Card("cover", 1, CardType.Skill, new CardEffect("block", EffectScope.Single, EffectSide.Ally, 10)),
+        Card("free", 0, CardType.Skill, Block(1)),
+        Card("triple", 1, CardType.Attack, Hit(4), Hit(4), Hit(4)),
         Card("double", 1, CardType.Attack, Hit(6), Hit(6)),
         Card("guard", 1, CardType.Skill, Block(10)));
 
@@ -43,11 +47,219 @@ public class CpuAlchemyTests
     private static BattleReadyTransitionResult Auto(BattleState s) =>
         BattleEngine.AutoPlayTurn(s, Hero, QuietRng(), Data);
 
+    private static BattleState WithGauge(BattleState s, int gauge) =>
+        BattleParticipantAccess.Replace(s, s.Participants[0] with { ComboGauge = gauge });
+
     [Theory]
-    [InlineData("incoming", false, true)]
-    [InlineData(null, false, false)]
-    [InlineData("incoming", true, false)]
-    public void Two_sparks_win_only_when_needed(string? attack, bool guard, bool spend)
+    [InlineData(Blaze, Spark, Spark)]
+    [InlineData(Ice, Frost, Frost)]
+    [InlineData(Flame, Spark, Spark, Frost)]
+    [InlineData(Crystal, Frost, Frost, Spark)]
+    [InlineData(Dawn, Spark, Spark, Frost, Frost)]
+    public void Safe_auto_mixes_and_uses_the_best_visible_recipe(string expected, params string[] materials)
+    {
+        var s = Board(null, materials);
+        var result = Auto(s);
+        var actions = result.CpuActionsBeforeResolution;
+        Assert.Equal(materials.Length, actions.Length);
+        Assert.All(actions.SkipLast(1), a => Assert.NotNull(a.BackpackInput?.Second));
+        var use = actions.Last();
+        Assert.Equal(expected, use.BackpackInput!.First.DefinitionId);
+        Assert.Null(use.BackpackInput.Second);
+        Assert.Equal(s.Energy + 1, use.StateAfter!.Energy);
+        Assert.Empty(use.StateAfter.Backpack.Items);
+    }
+
+    [Theory]
+    [InlineData(0, Blaze)]
+    [InlineData(1, Star)]
+    public void Tactical_replans_and_mixes_the_actual_new_bottle(int roll, string expected)
+    {
+        var s = WithGauge(Board(null, Spark), 1);
+        var stats = new CpuSearchStatistics();
+        using var scope = CpuSearchStatistics.Collect(stats);
+        var result = Plan(BattleEngine.PrepareAutoPlay(s, Hero), Data,
+            new Core.Random.FakeRng([roll, 0], []));
+        Assert.Equal("tactical", result.Actions[0].SkillId);
+        Assert.True(stats.Replans > 0);
+        var mix = result.Actions[1];
+        Assert.NotNull(mix.BackpackInput?.Second);
+        Assert.Equal(expected, Assert.Single(mix.StateAfter!.Backpack.Items).DefinitionId);
+        Assert.Equal(expected, result.Actions[2].CardDefinitionId);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Save_both_materials_for_a_guaranteed_dawn_instead_of_smoke(int roll)
+    {
+        // 紅蓮＋霜花だけなら黒煙。火花なら烈火＋霜花、霜花なら氷壁＋紅蓮で必ず暁光。
+        var s = WithGauge(Board(null, Blaze, Frost), 1);
+        var actions = Plan(BattleEngine.PrepareAutoPlay(s, Hero), Data,
+            new Core.Random.FakeRng([roll], [])).Actions;
+        Assert.Equal("tactical", actions[0].SkillId);
+        Assert.Equal(s.Backpack.Items, actions[0].StateBefore!.Backpack.Items);
+        Assert.Equal(Dawn, actions.Last().CardDefinitionId);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(6)]
+    public void Make_room_before_filling_then_mix_the_generated_reagents(int bottles)
+    {
+        var s = WithGauge(Board(null, Enumerable.Repeat(Spark, bottles).ToArray()), 6);
+        var stats = new CpuSearchStatistics();
+        using var scope = CpuSearchStatistics.Collect(stats);
+        var result = Plan(BattleEngine.PrepareAutoPlay(s, Hero), Data);
+        var fill = Assert.Single(result.Actions, a => a.SkillId == "ultimate");
+        Assert.Empty(fill.StateBefore!.Backpack.Items);
+        Assert.Equal(6, fill.StateAfter!.Backpack.Items.Length);
+        Assert.True(stats.Replans > 0);
+        var after = result.Actions.Where(a => a.PlanningOrdinal > fill.PlanningOrdinal);
+        Assert.Contains(after, a => a.BackpackInput?.Second != null);
+        Assert.Contains(after, a => a.BackpackInput is { Second: null, First.DefinitionId: Flame or Dawn });
+        Assert.InRange(stats.AllyNodes, 1, 2400);
+        Assert.Equal(0, stats.GreedyActions);
+    }
+
+    [Fact]
+    public void Starter_hand_can_prepare_a_full_ultimate_and_still_reach_a_divine_medicine()
+    {
+        var s = WithGauge(Board(null, Spark, Spark), 6);
+        s = BattleParticipantAccess.Replace(s, s.Participants[0] with
+        {
+            Energy = 3,
+            Hand = TestHelpers.CpuSearchTestKit.Cards("hand",
+                ["universal_basic_attack", "universal_common_heavy_strike", "universal_basic_defense",
+                    "universal_basic_attack", "universal_common_immediate_response"]),
+        });
+        var stats = new CpuSearchStatistics();
+        using var scope = CpuSearchStatistics.Collect(stats);
+        var actions = Auto(s).CpuActionsBeforeResolution;
+        var fill = Assert.Single(actions, a => a.SkillId == "ultimate");
+        Assert.Empty(fill.StateBefore!.Backpack.Items);
+        Assert.Contains(actions, a => a.PlanningOrdinal > fill.PlanningOrdinal
+            && a.BackpackInput is { Second: null, First.DefinitionId: Flame or Dawn });
+        Assert.InRange(stats.AllyNodes, 1, 2400);
+        Assert.Equal(0, stats.GreedyActions);
+    }
+
+    [Fact]
+    public void Use_a_reagent_to_defend_then_refill_all_six_slots_under_attack()
+    {
+        var s = WithGauge(Board("heavy", Spark), 6);
+        s = BattleParticipantAccess.Replace(s, s.Participants[0] with
+            { Hand = TestHelpers.CpuSearchTestKit.Cards("hand", ["guard", "guard"]) });
+        var auto = Auto(s);
+        var actions = auto.CpuActionsBeforeResolution;
+        var fill = Assert.Single(actions, a => a.SkillId == "ultimate");
+        Assert.Empty(fill.StateBefore!.Backpack.Items);
+        Assert.Equal(6, fill.StateAfter!.Backpack.Items.Length);
+        Assert.Contains(actions, a => a.PlanningOrdinal > fill.PlanningOrdinal && a.BackpackInput?.Second != null);
+        Assert.Equal(s.Allies[0].CurrentHp, auto.State.Allies[0].CurrentHp);
+    }
+
+    [Fact]
+    public void Sampling_respects_the_remaining_turn_budget()
+    {
+        var s = BattleEngine.PrepareAutoPlay(WithGauge(Board(null, Spark, Frost), 6), Hero);
+        const int remaining = 24;
+        var plan = CpuTurnSearch.PlanAlly(s, Hero, Data, CpuSearchLimits.Default, remaining);
+        Assert.False(plan.Incomplete);
+        Assert.InRange(plan.NodesUsed, 1, remaining);
+    }
+
+    [Fact]
+    public void Full_bag_with_carried_items_opens_vertical_slots_and_keeps_the_original()
+    {
+        var s = WithGauge(Board("heavy", Spark, Frost, Spark, Frost, Spark, "health_potion"), 6);
+        s = BattleParticipantAccess.Replace(s, s.Participants[0] with
+            { Hand = TestHelpers.CpuSearchTestKit.Cards("hand", ["guard", "guard"]) });
+        Assert.False(CanBrew(s.Backpack));
+        var auto = Auto(s);
+        var fill = Assert.Single(auto.CpuActionsBeforeResolution, a => a.SkillId == "ultimate");
+        Assert.Equal(s.Backpack.Get(6), Assert.Single(fill.StateBefore!.Backpack.Items));
+        Assert.Equal(5, fill.StateAfter!.Backpack.Items.Count(i => i.Brewed));
+        Assert.Equal(s.Backpack.Get(6), auto.State.Backpack.Get(6));
+        Assert.Equal(s.Allies[0].CurrentHp, auto.State.Allies[0].CurrentHp);
+    }
+
+    [Fact]
+    public void Preparation_prefers_the_duplicate_that_connects_two_gaps()
+    {
+        var s = WithGauge(Board(null, Spark, Spark, Spark), 6);
+        var owner = s.Participants[0] with { Backpack = s.Backpack.Move(3, new PackPosition(2, 1)) };
+        Assert.Equal(2, CpuAlchemy.Slots(owner.Backpack));
+        var pair = new CpuAlchemy(s, owner, Data).Ranked(owner).First();
+        Assert.Equal(3, pair.Second.Id);
+        var mixed = Mix(BattleParticipantAccess.Replace(s, owner), pair.First.Id, pair.Second.Id);
+        Assert.Equal(4, CpuAlchemy.Slots(mixed.Backpack));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Either_roll_pays_for_the_winning_card(int roll)
+    {
+        var s = WithGauge(Board("incoming"), 1);
+        s = BattleParticipantAccess.Replace(s, s.Participants[0] with
+            { Hand = TestHelpers.CpuSearchTestKit.Cards("hand", ["guard", "universal_basic_attack"]) });
+        s = s with { Enemies = [s.Enemies[0] with { CurrentHp = 4 }] };
+        var actions = Plan(BattleEngine.PrepareAutoPlay(s, Hero), Data, new CpuSearchRng(1, firstChoices: [roll]));
+        Assert.Equal("tactical", actions.Actions[0].SkillId);
+        Assert.Equal(roll == 0 ? Spark : Frost, actions.Actions[1].BackpackInput!.First.DefinitionId);
+        Assert.Equal(Outcome.Victory, End(actions.State).Outcome);
+    }
+
+    [Theory]
+    [InlineData("enc_b_guardian", true)]
+    [InlineData("enc_b_act2_boss", true)]
+    [InlineData("enc_s_act2_brute", false)]
+    [InlineData("unknown", false)]
+    [InlineData("enc_b_act3_boss", true)]
+    [InlineData("enc_e_act2_elite", false)]
+    public void Only_boss_allows_useful_carried_items_without_incoming_damage(string encounter, bool boss)
+    {
+        var s = Board(null, "strength_potion", "health_potion", "block_potion") with { EncounterId = encounter };
+        // 攻勢2は旧来の半額でも得になる。持込1本だけを取り除き、温存点そのものを検査する。
+        var context = CpuEvaluationContext.Create(s, ActorSide.Ally, s.Allies[0].InstanceId, Hero, Data);
+        var without = BattleParticipantAccess.Replace(s, s.Participants[0] with { Backpack = s.Backpack.Remove(1) });
+        Assert.Equal(boss ? 0d : 25d,
+            CpuStateEvaluator.Evaluate(s, context) - CpuStateEvaluator.Evaluate(without, context), 8);
+        var actions = Auto(s).CpuActionsBeforeResolution;
+        if (boss) Assert.Equal("strength_potion", Assert.Single(actions).CardDefinitionId);
+        else Assert.Empty(actions);
+    }
+
+    [Fact]
+    public void Boss_uses_a_stored_attack_only_when_it_can_be_played()
+    {
+        var s = Board(null) with { EncounterId = "enc_b_guardian" };
+        var bag = BackpackState.Empty.ReceiveCard(new CardInstance("universal_basic_attack"), Receipt.Event)
+            .Move(1, new PackPosition(0, 0)).Close([]);
+        var owner = s.Participants[0] with { Backpack = bag };
+        Assert.Empty(PlanOnce(BattleParticipantAccess.Replace(s, owner), Data).Steps);
+        var auto = Auto(BattleParticipantAccess.Replace(s, owner with { Energy = 1 }));
+        Assert.Equal("universal_basic_attack", auto.CpuActionsBeforeResolution[0].BackpackInput!.First.DefinitionId);
+        Assert.Equal(auto.CpuActionsBeforeResolution[0].CardInstanceId, auto.CpuActionsBeforeResolution[1].CardInstanceId);
+    }
+
+    [Fact]
+    public void Full_hp_and_no_payable_cards_do_not_reward_empty_doses()
+    {
+        var s = Board(null, Enumerable.Repeat("health_potion", 6).ToArray());
+        var bag = s.Backpack with { Items = [.. s.Backpack.Items.Select(i => i with { Brewed = true })] };
+        s = BattleParticipantAccess.Replace(s, s.Participants[0] with { Backpack = bag });
+        Assert.Empty(Auto(s).CpuActionsBeforeResolution);
+    }
+
+    [Theory]
+    [InlineData("incoming", false)]
+    [InlineData(null, false)]
+    [InlineData("incoming", true)]
+    public void Two_sparks_win_even_when_safe(string? attack, bool guard)
     {
         var s = Board(attack, Spark, Spark);
         var hits = AttackPool.Empty.Add(4).Add(4).Retarget(s.Enemies[0].InstanceId);
@@ -61,9 +273,9 @@ public class CpuAlchemyTests
         Assert.Equal(2, End(Drink(Mix(s, 1, 2), 1)).Enemies[0].CurrentHp);
         Assert.Equal(Outcome.Victory, End(Drink(Drink(s, 1), 2)).Outcome);
         var auto = Auto(s);
-        Assert.Equal(spend, auto.State.Outcome == Outcome.Victory);
+        Assert.Equal(Outcome.Victory, auto.State.Outcome);
         Assert.Equal(s.Allies[0].CurrentHp, auto.State.Allies[0].CurrentHp);
-        Assert.Equal(spend ? 2 : 0, auto.CpuActionsBeforeResolution.Count(a => a.StateAfter!.Backpack.UsedPotions.Length
+        Assert.Equal(2, auto.CpuActionsBeforeResolution.Count(a => a.StateAfter!.Backpack.UsedPotions.Length
             > a.StateBefore!.Backpack.UsedPotions.Length));
     }
 
@@ -207,7 +419,8 @@ public class CpuAlchemyTests
     [Fact]
     public void Double_dawn_requires_a_pool_and_replans_after_the_draw()
     {
-        var s = Board("double", Dawn, Dawn);
+        // 2ヒットなら暁光2本を使っても無傷。3ヒットで抽選後の防御を確かめる。
+        var s = Board("triple", Dawn, Dawn);
         Assert.Empty(CpuAlchemy.Pairs(s.Participants[0], Data));
         var p = s.Participants[0] with { AlchemyPool = ["block_potion"] };
         s = BattleParticipantAccess.Replace(s, p);
@@ -240,7 +453,10 @@ public class CpuAlchemyTests
         Assert.True(stats.CompressedPairs >= 28);
         Assert.False(plan.Incomplete);
         Assert.InRange(plan.NodesUsed, 1, 600);
-        Assert.DoesNotContain(plan.Steps, step => step.Kind == CpuPlannedStepKind.Backpack);
+        Assert.Contains(plan.Steps, step => step.Kind == CpuPlannedStepKind.Backpack
+            && step.CardDefinitionId is Flame or Dawn);
+        Assert.DoesNotContain(plan.Steps, step => step.Kind == CpuPlannedStepKind.Backpack
+            && step.CardDefinitionId == Spark);
         Assert.Empty(PlanGreedy(BattleEngine.PrepareAutoPlay(s, Hero), Data).Actions);
     }
 
@@ -322,17 +538,18 @@ public class CpuAlchemyTests
         }
     }
     [Fact]
-    public void Safe_turn_opens_space_for_a_reagent_without_drinking_or_spending_a_carried_bottle()
+    public void Full_bag_makes_space_by_mixing_without_spending_a_carried_bottle()
     {
         var s = Board(null, Spark, Frost, "health_potion", "health_potion", "health_potion", "health_potion");
         Assert.False(CanBrew(s.Backpack));
-        Assert.Empty(PlanOnce(s, Data).Steps); // ゲージなしなら素材のままでも同じ価値
-        s = BattleParticipantAccess.Replace(s, s.Participants[0] with { ComboGauge = 1 });
+        Assert.Equal(Star, Auto(s).CpuActionsBeforeResolution.Last().CardDefinitionId);
+        s = WithGauge(s, 1);
         var result = Plan(BattleEngine.PrepareAutoPlay(s, Hero), Data);
         var first = result.Actions.First();
         Assert.NotNull(first.BackpackInput?.Second);
         Assert.True(CanBrew(first.StateAfter!.Backpack));
-        Assert.Empty(result.State.Backpack.UsedPotions);
+        Assert.Equal("tactical", result.Actions[1].SkillId);
+        Assert.Equal(Flame, result.Actions.Last().CardDefinitionId);
         foreach (var original in s.Backpack.Items.Where(i => !i.Brewed))
             Assert.Equal(original, result.State.Backpack.Get(original.Id));
     }

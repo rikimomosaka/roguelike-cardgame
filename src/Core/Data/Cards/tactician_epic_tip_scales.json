@@ -1,0 +1,66 @@
+{
+  "id": "tactician_epic_tip_scales",
+  "code": "TXWES07",
+  "name": "天秤の逆転",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・W63",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 2,
+            "side": "enemy",
+            "name": "weak"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 2,
+            "side": "enemy",
+            "name": "vulnerable"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 5
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 2,
+            "side": "enemy",
+            "name": "weak"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 2,
+            "side": "enemy",
+            "name": "vulnerable"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 7
+          }
+        ]
+      }
+    }
+  ]
+}

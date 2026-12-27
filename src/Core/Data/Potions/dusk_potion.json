@@ -1,0 +1,25 @@
+{
+  "id": "dusk_potion",
+  "name": "薄暮のポーション",
+  "shape": "#/#",
+  "isPotion": true,
+  "rarity": 2,
+  "effects": [
+    {
+      "action": "debuff",
+      "scope": "single",
+      "side": "enemy",
+      "statusChanges": [
+        {
+          "name": "weak",
+          "amount": 2
+        },
+        {
+          "name": "vulnerable",
+          "amount": 2
+        }
+      ],
+      "battleOnly": true
+    }
+  ]
+}

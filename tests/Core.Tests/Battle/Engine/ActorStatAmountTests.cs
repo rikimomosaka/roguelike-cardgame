@@ -123,12 +123,38 @@ public class ActorStatAmountTests
     public void Embedded_characters_and_starter_cards_use_attack_and_defense()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
-        foreach (var character in catalog.Characters.Values)
+        var heroes = catalog.Characters.Values.Where(c => !c.Hidden).ToArray();
+        void Strict(System.Func<CharacterDefinition, int> stat, params CharacterClass[] classes)
         {
-            // キャラごとの個性づけ（2026-12-02〜）: ミレイユは攻撃 3・守備 6 など。
-            Assert.InRange(character.Attack, 3, 7);
-            Assert.InRange(character.Defense, 3, 7);
+            for (int i = 1; i < classes.Length; i++)
+                Assert.True(heroes.Where(c => c.CharacterClass == classes[i - 1]).Min(stat) >
+                    heroes.Where(c => c.CharacterClass == classes[i]).Max(stat));
         }
+        const CharacterClass g = CharacterClass.Guardian, s = CharacterClass.Striker,
+            t = CharacterClass.Tactician, e = CharacterClass.Enhancer;
+        Strict(c => c.MaxHp, g, s, t, e);
+        Strict(c => c.Attack, s, t, g, e);
+        Strict(c => c.Defense, g, e, t);
+        // タクティシャンの守備力はセラ・シオンと同値、カインより上。
+        Assert.Equal(12, heroes.Length);
+        foreach (var hero in heroes.Where(c => c.CharacterClass == t || c.CharacterClass == e))
+        {
+            Assert.Equal(hero.CharacterClass == t ? 7 : 6, hero.Attack + hero.Defense);
+            Assert.Equal(hero.CharacterClass == t ? (4, 3) : (2, 4), (hero.Attack, hero.Defense));
+        }
+        Assert.Equal(3, catalog.Characters["striker_shion"].Defense);
+        Assert.Equal(2, catalog.Characters["striker_cain"].Defense);
+        foreach (var (id, hp, defense) in new[] { ("guardian_mireille", 100, 8),
+                     ("guardian_sylvie", 110, 7), ("guardian_baldo", 130, 5) })
+        {
+            var hero = catalog.Characters[id];
+            Assert.Equal((hp, 3, defense), (hero.MaxHp, hero.Attack, hero.Defense));
+        }
+        Assert.Equal(3, catalog.Characters["default"].Defense);
+        Assert.Equal("guardian_baldo", heroes.MaxBy(c => c.MaxHp)!.Id);
+        Assert.Equal("striker_cain", heroes.MaxBy(c => c.Attack)!.Id);
+        Assert.Equal("guardian_mireille", heroes.MaxBy(c => c.Defense)!.Id);
+        Assert.Equal("guardian_baldo", heroes.Where(c => c.CharacterClass == g).MinBy(c => c.Defense)!.Id);
         Assert.Equal("selfAttack", catalog.Cards["universal_basic_attack"].Effects[0].AmountSource);
         Assert.Equal("selfDefense", catalog.Cards["universal_basic_defense"].Effects[0].AmountSource);
         Assert.Equal(150, catalog.Cards["enemy_common_heavy_attack"].Effects[0].AmountScalePercent);

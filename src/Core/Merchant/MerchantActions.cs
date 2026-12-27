@@ -11,75 +11,84 @@ namespace RoguelikeCardGame.Core.Merchant;
 
 public static class MerchantActions
 {
-    public static RunState BuyCard(RunState s, string cardId, DataCatalog catalog)
+    public static RunState BuyCard(RunState s, string cardId, DataCatalog catalog) =>
+        Buy(s, "card", cardId, catalog, false);
+
+    public static RunState BuyRelic(RunState s, string relicId, DataCatalog catalog) =>
+        Buy(s, "relic", relicId, catalog, false);
+
+    public static RunState BuyPotion(RunState s, string potionId, DataCatalog catalog, bool confirmFull = false) =>
+        Buy(s, "potion", potionId, catalog, confirmFull);
+
+    private static RunState Buy(RunState s, string kind, string id, DataCatalog catalog, bool confirmFull)
     {
-        var (inv, offer, idx) = RequireOffer(s, "card", cardId);
-        if (s.Gold < offer.Price)
-            throw new InvalidOperationException($"Not enough gold ({s.Gold} < {offer.Price})");
-        if (!catalog.TryGetCard(cardId, out _))
-            throw new ArgumentException($"unknown card id \"{cardId}\"", nameof(cardId));
-        var soldOffer = offer with { Sold = true };
-        // Gold 消費 + Sold フラグを先に適用してから AddCardToDeck 経由でデッキ追加。
-        // AddCardToDeck が OnCardAddedToDeck トリガーを持つレリック効果も発火する。
-        var s1 = s with
-        {
-            Gold = s.Gold - offer.Price,
-            ActiveMerchant = inv with { Cards = inv.Cards.SetItem(idx, soldOffer) },
-        };
-        return Run.RunDeckActions.AddCardToDeck(s1, cardId, catalog);
+        var (sold, price) = Sell(s, kind, id);
+        return Receive(Pay(sold, price), kind, id, catalog, confirmFull);
     }
 
-    public static RunState BuyRelic(RunState s, string relicId, DataCatalog catalog)
+    internal static RunState Pay(RunState s, int price)
     {
-        var (inv, offer, idx) = RequireOffer(s, "relic", relicId);
-        if (s.Gold < offer.Price)
-            throw new InvalidOperationException($"Not enough gold ({s.Gold} < {offer.Price})");
-        if (!catalog.TryGetRelic(relicId, out _))
-            throw new ArgumentException($"unknown relic id \"{relicId}\"", nameof(relicId));
-        if (RelicPoolHelper.GetActStartReservedIds(catalog).Contains(relicId))
-            throw new InvalidOperationException(
-                $"Act-start relic \"{relicId}\" cannot be purchased from a merchant");
-        var soldOffer = offer with { Sold = true };
-        var s1 = s with
-        {
-            Gold = s.Gold - offer.Price,
-            Relics = s.Relics.Append(relicId).ToList(),
-            ActiveMerchant = inv with { Relics = inv.Relics.SetItem(idx, soldOffer) },
-        };
-        s1 = NonBattleRelicEffects.ApplyOnPickup(s1, relicId, catalog);
-        return BestiaryTracker.NoteRelicsAcquired(s1, new[] { relicId });
+        if (price < 0 || s.Gold < price)
+            throw new InvalidOperationException($"Not enough gold ({s.Gold} < {price})");
+        return s with { Gold = s.Gold - price };
     }
 
-    public static RunState BuyPotion(RunState s, string potionId, DataCatalog catalog)
+    // ルームでは在庫の持ち主、支払う席、入手効果の対象が別になる。
+    internal static (RunState State, int Price) Sell(RunState s, string kind, string id)
     {
-        var (inv, offer, idx) = RequireOffer(s, "potion", potionId);
-        if (s.Gold < offer.Price)
-            throw new InvalidOperationException($"Not enough gold ({s.Gold} < {offer.Price})");
-        if (!catalog.TryGetPotion(potionId, out var definition))
-            throw new ArgumentException($"unknown potion id \"{potionId}\"", nameof(potionId));
-        var soldOffer = offer with { Sold = true };
-        var next = s with
+        var (inv, offer, index) = RequireOffer(s, kind, id);
+        var sold = offer with { Sold = true };
+        var next = kind switch
         {
-            Gold = s.Gold - offer.Price,
-            Backpack = s.Backpack.Receive(definition, Receipt.Merchant),
-            ActiveMerchant = inv with { Potions = inv.Potions.SetItem(idx, soldOffer) },
+            "card" => inv with { Cards = inv.Cards.SetItem(index, sold) },
+            "relic" => inv with { Relics = inv.Relics.SetItem(index, sold) },
+            "potion" => inv with { Potions = inv.Potions.SetItem(index, sold) },
+            _ => throw new ArgumentException("unknown kind", nameof(kind)),
         };
-        return next;
+        return (s with { ActiveMerchant = next }, offer.Price);
     }
 
-    public static RunState DiscardCard(RunState s, int deckIndex, DataCatalog? catalog = null)
+    internal static RunState Receive(RunState s, string kind, string id, DataCatalog catalog, bool confirmFull)
+    {
+        BackpackActions.RequireSettled(s);
+        switch (kind)
+        {
+            case "card":
+                return RunDeckActions.AddCardToDeck(s, id, catalog);
+            case "relic":
+                if (!catalog.TryGetRelic(id, out _))
+                    throw new ArgumentException($"unknown relic id {id}", nameof(id));
+                if (RelicPoolHelper.GetActStartReservedIds(catalog).Contains(id))
+                    throw new InvalidOperationException($"Act-start relic {id} cannot be purchased from a merchant");
+                if (s.Relics.Contains(id))
+                    throw new InvalidOperationException("このレリックは所持済みです。");
+                var next = NonBattleRelicEffects.ApplyOnPickup(s with { Relics = s.Relics.Append(id).ToList() }, id, catalog);
+                return BestiaryTracker.NoteRelicsAcquired(next, [id]);
+            case "potion":
+                if (!catalog.TryGetPotion(id, out var definition))
+                    throw new ArgumentException($"unknown potion id {id}", nameof(id));
+                var stored = BackpackActions.TryStorePotion(s, definition);
+                if (stored == null && !confirmFull)
+                    throw new InvalidOperationException("バックパックがいっぱいですが購入しますか？");
+                return stored ?? s with { Backpack = s.Backpack.Receive(definition, Receipt.Purchased) };
+            default:
+                throw new ArgumentException("unknown kind", nameof(kind));
+        }
+    }
+
+    public static RunState DiscardCard(RunState s, int deckIndex, DataCatalog? catalog = null) =>
+        Pay(RemoveCard(s, deckIndex, catalog), RequireInventory(s).DiscardPrice);
+
+    private static RunState RemoveCard(RunState s, int deckIndex, DataCatalog? catalog)
     {
         var inv = RequireInventory(s);
         if (inv.DiscardSlotUsed) throw new InvalidOperationException("Discard slot already used");
-        if (s.Gold < inv.DiscardPrice)
-            throw new InvalidOperationException($"Not enough gold ({s.Gold} < {inv.DiscardPrice})");
         if (deckIndex < 0 || deckIndex >= s.Deck.Length)
             throw new ArgumentOutOfRangeException(nameof(deckIndex));
         if (catalog is not null && catalog.TryGetCard(s.Deck[deckIndex].Id, out var def) && CardKeywords.IsPermanent(def))
             throw new InvalidOperationException($"Card \"{def.Id}\" is permanent and cannot be removed");
         return s with
         {
-            Gold = s.Gold - inv.DiscardPrice,
             Deck = s.Deck.RemoveAt(deckIndex),
             ActiveMerchant = inv with { DiscardSlotUsed = true },
             DiscardUsesSoFar = s.DiscardUsesSoFar + 1,
@@ -104,6 +113,8 @@ public static class MerchantActions
     {
         BackpackActions.RequireSettled(s);
         var inv = RequireInventory(s);
+        if (inv.Trades.Any(t => t.Kind == kind && t.Id == id))
+            throw new InvalidOperationException("この商品は予約中です。");
         var list = kind switch
         {
             "card" => inv.Cards,

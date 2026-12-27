@@ -69,6 +69,7 @@ public class RewardApplierTests
         var s = StateWithReward(new RewardState(0, true, "health_potion", false,
             ImmutableArray<string>.Empty, CardRewardStatus.Claimed));
         s = s with { Backpack = BackpackState.FromItems(["a", "b", "c"]) };
+        Assert.Same(s, RewardApplier.ApplyPotion(s, Cat, autoOnly: true));
         var staged = RewardApplier.ApplyPotion(s, Cat);
         Assert.Null(staged.Backpack.Get(4).Position);
         var skipped = BackpackActions.Close(staged, [4], null);
@@ -84,24 +85,22 @@ public class RewardApplierTests
     }
 
     [Fact]
-    public void OnlyTheNewItemCanBeClaimedAgainAfterMixedDiscardAndReload()
+    public void DiscardingAutoStoredRewardAfterReloadDoesNotRestoreIt()
     {
         var state = StateWithReward(new RewardState(0, true, "health_potion", false,
             [ChoiceOne], CardRewardStatus.Pending)) with { Backpack = BackpackState.FromItems(["health_potion"]) };
         var staged = RewardApplier.ApplyPotion(state, Cat);
-        var moved = BackpackActions.Move(BackpackActions.Move(staged, 2, new(1, 0)), 2, null);
+        var moved = BackpackActions.Move(staged, 2, null);
         var outside = BackpackActions.Move(moved, 1, null);
         var restored = RunStateSerializer.Deserialize(RunStateSerializer.Serialize(outside));
         Assert.Throws<InvalidOperationException>(() => BackpackActions.Close(restored, [2], null));
-        var retry = BackpackActions.Close(restored, [1, 2], null);
-        Assert.Empty(retry.Backpack.Items);
-        Assert.Empty(retry.AcquiredPotionIds);
-        var placed = BackpackActions.Move(RewardApplier.ApplyPotion(retry, Cat), 3, new(0, 0));
-        var saved = BackpackActions.Close(placed, [], null);
+        var saved = BackpackActions.Close(restored, [1, 2], null);
+        Assert.Empty(saved.Backpack.Items);
+        Assert.Throws<InvalidOperationException>(() => RewardApplier.ApplyPotion(saved, Cat));
         Assert.True(saved.ActiveReward!.PotionClaimed);
         Assert.Contains("health_potion", saved.AcquiredPotionIds);
         var withCard = BackpackActions.ChooseCard(saved, ChoiceOne, Cat);
-        var returned = BackpackActions.Close(withCard, [4], 4);
+        var returned = BackpackActions.Close(withCard, [3], 3);
         Assert.Equal(CardRewardStatus.Pending, returned.ActiveReward!.CardStatus);
         Assert.Equal(ChoiceOne, RewardApplier.PickCard(returned, ChoiceOne, Cat).Deck.Last().Id);
     }
@@ -114,7 +113,30 @@ public class RewardApplierTests
         s = s with { Backpack = BackpackState.FromItems(["a", "", ""]) };
         var next = RewardApplier.ApplyPotion(s, Cat);
         Assert.Equal("health_potion", next.Backpack.Items[1].DefinitionId);
+        Assert.Equal(new PackPosition(1, 0), next.Backpack.Get(2).Position);
+        Assert.False(next.Backpack.NeedsSorting);
         Assert.True(next.ActiveReward!.PotionClaimed);
+    }
+
+    [Fact]
+    public void BulkClaimUsesTheActualShapeAndSpaceAfterRelicPickup()
+    {
+        var bag = BackpackState.FromItems(["a", "b", "c"]);
+        var reward = new RewardState(0, true, "ward_token", false, [], CardRewardStatus.Claimed,
+            RelicId: "wide_backpack", RelicClaimed: false);
+        var run = StateWithReward(reward) with { Backpack = bag };
+        var token = RewardApplier.ApplyPotion(run, Cat, autoOnly: true);
+        Assert.Equal(new PackPosition(0, 2), token.Backpack.Get(4).Position);
+        Assert.True(token.Backpack.IsValid());
+        Assert.Contains("ward_token", token.AcquiredPotionIds);
+
+        run = run with { ActiveReward = reward with { PotionId = "fire_potion" } };
+        Assert.Same(run, RewardApplier.ApplyPotion(run, Cat, autoOnly: true));
+        var expanded = RewardApplier.ClaimRelic(run, Cat);
+        var stored = RewardApplier.ApplyPotion(expanded, Cat, autoOnly: true);
+        Assert.Equal(new PackPosition(3, 0), stored.Backpack.Get(4).Position);
+        Assert.False(stored.Backpack.NeedsSorting);
+        Assert.True(stored.Backpack.IsValid());
     }
 
     [Fact]

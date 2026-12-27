@@ -108,7 +108,8 @@ public static class UnitJsonLoader
                     OwnedRelicIds: ownedRelicIds,
                     Potions: potions,
                     Attack: attack,
-                    Defense: defense);
+                    Defense: defense,
+                    OpeningActions: ParseOptionalStringArray(root, "openingActions", id));
             }
             catch (UnitJsonException) { throw; }
             catch (Exception ex)
@@ -171,7 +172,8 @@ public static class UnitJsonLoader
                     message => new UnitJsonException(
                         $"{message} (unit id={unitId}, skill id={skillId})")));
             }
-            if (effects.Count == 0)
+            var phaseEffects = CharacterJsonLoader.ParsePhaseEffects(skillEl, unitId, skillId);
+            if (effects.Count == 0 && (phaseEffects == null || phaseEffects.Values.All(list => list.Count == 0)))
                 throw new UnitJsonException(
                     $"skill '{skillId}' effects を空にはできません (unit id={unitId})。");
 
@@ -187,7 +189,9 @@ public static class UnitJsonLoader
                 description,
                 requiresCardsInHand,
                 keywords,
-                usesPerTurn));
+                usesPerTurn,
+                RequiresPhase: ParseOptionalBoolean(skillEl, "requiresPhase", false, unitId),
+                PhaseEffects: phaseEffects));
             index++;
         }
 

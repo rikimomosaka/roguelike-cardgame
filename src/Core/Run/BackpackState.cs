@@ -8,7 +8,8 @@ namespace RoguelikeCardGame.Core;
 
 // 左下が原点。右・上に広げても座標を変更しない。形状文字列だけは見た目どおり上の行から書く。
 public readonly record struct PackPosition(int X, int Y, int Rotation = 0);
-public enum Receipt { Stored, Event, Merchant, Reward, RewardCard }
+// Merchant は旧セーブの取り消し可能な取引。満杯を了承して購入済みの品は Purchased。
+public enum Receipt { Stored, Event, Merchant, Reward, RewardCard, Purchased }
 
 public static class PackShape
 {
@@ -139,6 +140,11 @@ public sealed record BackpackState(int Width, int Height, int NextId, ImmutableA
         return null;
     }
 
+    // 協力イベントの確定時に本人が既存品を外へ出している場合、その空きは仮のもの。
+    // 全品を戻せる保存座標が確定するまでは、新規品も同じ整理画面で受け取る。
+    internal PackPosition? FindReceiptSpace(string shape) =>
+        Items.Any(i => i.Origin == Receipt.Stored && i.Position == null) ? null : FindSpace(shape);
+
     public BackpackState Move(int id, PackPosition? position)
     {
         var item = Get(id);
@@ -189,7 +195,7 @@ public sealed record BackpackState(int Width, int Height, int NextId, ImmutableA
                 break;
             }
         }
-        foreach (var item in bag.Items.Where(i => i.Position == null && i.Origin == Receipt.Event))
+        foreach (var item in bag.Items.Where(i => i.Position == null && i.Origin is Receipt.Event or Receipt.Purchased))
             if (bag.FindSpace(item.Shape) is { } p) bag = bag.Move(item.Id, p);
         return bag.Close(bag.Items.Where(i => i.Position == null).Select(i => i.Id).ToArray());
     }

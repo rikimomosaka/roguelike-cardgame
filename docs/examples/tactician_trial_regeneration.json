@@ -1,0 +1,24 @@
+{
+  "id": "tactician_trial_regeneration",
+  "name": "再生の調合",
+  "poolClass": "Tactician",
+  "poolKinds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "試遊のみ",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          { "action": "brewItem", "scope": "self", "amount": 1, "cardRefId": "regeneration_potion" }
+        ],
+        "upgradedEffects": [
+          { "action": "brewItem", "scope": "self", "amount": 2, "cardRefId": "regeneration_potion" }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "guardian_epic_canopy",
+  "code": "GXWES03",
+  "name": "天蓋",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Guardian",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・W26",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "all",
+            "amount": 8,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 2,
+            "name": "defensiveStance"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "all",
+            "amount": 10,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 2,
+            "name": "defensiveStance"
+          }
+        ]
+      }
+    }
+  ]
+}

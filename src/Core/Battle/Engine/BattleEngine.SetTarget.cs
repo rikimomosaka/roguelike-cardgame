@@ -66,9 +66,20 @@ public static partial class BattleEngine
                 $"slot {side}[{slotIndex}] is dead and cannot be targeted");
 
         if (side == ActorSide.Ally)
-            return state with { TargetAllyIndex = slotIndex };
+            return SelectAllyTarget(state, slotIndex, actorInstanceId);
 
         return SelectEnemyTarget(state, slotIndex, actorInstanceId);
+    }
+
+    // カード・瓶の対象を同時に選んだ時も同じ選択。CPU の一時的なカード対象は
+    // 手動の選択を上書きせず、READY 時に SelectForCpu が通常の選択へ戻す。
+    private static BattleState SelectAllyTarget(BattleState state, int index, string? actorId)
+    {
+        var selected = state with { TargetAllyIndex = index };
+        if (actorId is null || (!state.Participants.IsDefaultOrEmpty &&
+            state.Participants.Any(p => p.ActorInstanceId == actorId && p.ControllerKind == BattleParticipantControllerKind.Cpu)))
+            return selected;
+        return GuardianCombatRules.FollowSelection(selected, actorId, index);
     }
 
     /// <summary>

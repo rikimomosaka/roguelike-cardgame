@@ -42,11 +42,15 @@ public sealed record CombatActor(
     public string? CharacterId { get; init; }
     public Data.CharacterClass? CharacterClass { get; init; }
 
-    /// <summary>自身のアタックで敵のHPを減らしたか。選択待ちを挟んでもターン終了まで維持する。</summary>
-    public bool DealtAttackDamageThisTurn { get; init; }
+    /// <summary>通常の味方選択から決まるかばう先。READYから敵アタック終了まで個体IDで固定。</summary>
+    public string? GuardTargetInstanceId { get; init; }
 
     /// <summary>このターンの次の正の被アタックに限り、ブロックの不足を補う上限。バフではない。</summary>
     public int NextAttackBlockLimit { get; init; }
+
+    /// <summary>このターンに不足分の補充へ使える残量。肩代わりも同じ枠を使う。</summary>
+    public int BlockReserve { get; init; }
+    public bool PreserveBlockThisTurn { get; init; }
 
     /// <summary>
     /// Last positive applier for each status. This init-only optional property keeps

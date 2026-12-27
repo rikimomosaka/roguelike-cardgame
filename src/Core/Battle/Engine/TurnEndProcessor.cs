@@ -26,9 +26,12 @@ internal static class TurnEndProcessor
         // 内で「自分の move 実行直前」にリセットする (= 次の自分のターンが来る
         // まで保持される)。
         var events = new List<BattleEvent>();
-        var s = ClassTraitRuntime.OnTurnEnd(state, catalog, rng, events);
+        var s = BattleParticipantTurnLifecycle.CommitPrimaryRoot(state);
+        int order = 0;
+        foreach (var actor in state.Allies.Where(a => a.IsAlive))
+            s = CharacterTraitRuntime.FireForActor(s, actor.InstanceId, CharacterTraitTrigger.BeforeBlockReset,
+                catalog, rng, events, ref order);
         s = s with { Allies = s.Allies.Select(ResetActor).ToImmutableArray() };
-        int order = events.Count;
 
         // Step 3: OnTurnEnd レリック発動 (10.2.E / 10.5.L1.5: 文字列 trigger に変更)
         var (afterRelic, evsRelic) =
@@ -99,7 +102,6 @@ internal static class TurnEndProcessor
         carried = ApplyRecoil(carried, "frostRecoil", "dexterity");
         return carried with
         {
-            DealtAttackDamageThisTurn = false,
             AttackSingle = AttackPool.Empty,
             AttackRandom = AttackPool.Empty,
             AttackAll = AttackPool.Empty,

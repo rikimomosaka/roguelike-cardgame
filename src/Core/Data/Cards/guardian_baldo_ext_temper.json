@@ -1,0 +1,52 @@
+{
+  "id": "guardian_baldo_ext_temper",
+  "code": "G3KRP01",
+  "name": "焼き入れ",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Guardian",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・K13",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Power",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "strength"
+          },
+          {
+            "action": "block",
+            "scope": "single",
+            "side": "ally",
+            "amount": 6
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 2,
+            "name": "strength"
+          },
+          {
+            "action": "block",
+            "scope": "single",
+            "side": "ally",
+            "amount": 6
+          }
+        ]
+      }
+    }
+  ]
+}

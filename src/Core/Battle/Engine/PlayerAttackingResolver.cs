@@ -782,6 +782,8 @@ internal static class PlayerAttackingResolver
         state = state with { Enemies = state.Enemies.SetItem(targetIndex, updated) };
         events.AddRange(damageEvents);
         order += damageEvents.Count;
+        if (damageEvents.Any(e => e.BlockImpact?.Kind == GuardKind.JustGuard))
+            state = GuardianCombatRules.AwardJustGuard(state, updated, hitIndex, events, ref order);
         pending = new PendingEnemyHitReaction(
             attacker.InstanceId,
             targetId,
@@ -855,12 +857,6 @@ internal static class PlayerAttackingResolver
         int actualHpLoss = damageEvents
             .FirstOrDefault(e => e.Kind == BattleEventKind.DealDamage)?.ActualHpLoss ?? 0;
         var attacker = FindActor(state, attackerId);
-        if (actualHpLoss > 0 && attacker is { DealtAttackDamageThisTurn: false } &&
-            ClassTraitRuntime.HasTrigger(attacker, ClassTraitTrigger.OnTurnEndAfterAttackDamage))
-        {
-            attacker = attacker with { DealtAttackDamageThisTurn = true };
-            state = ReplaceActor(state, attackerId, attacker);
-        }
         var target = FindActor(state, targetId);
         bool hitLanded = damageEvents.Any(
             e => e.Kind == BattleEventKind.AttackFire && e.HitLanded == true);
@@ -894,6 +890,7 @@ internal static class PlayerAttackingResolver
 
         if (actualHpLoss > 0 && attacker is { Side: ActorSide.Ally } && target is { Side: ActorSide.Enemy })
         {
+            state = ClassTraitRuntime.OnAttackDamage(state, attacker, catalog, rng, events, ref order);
             var (afterTrait, traitEvents) = TriggerAttackDamageTrait(state, attackerId, actualHpLoss, catalog, rng, order);
             state = afterTrait;
             events.AddRange(traitEvents);

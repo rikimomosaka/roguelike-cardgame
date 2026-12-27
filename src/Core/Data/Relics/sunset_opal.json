@@ -1,0 +1,28 @@
+{
+  "id": "sunset_opal",
+  "name": "夕映えの蛋白石",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T17:30:00Z",
+      "label": "試遊版",
+      "spec": {
+        "rarity": 2,
+        "description": "芯の火に息を吹きかけると、石の中に夕焼けが広がる。",
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "side": "enemy",
+            "name": "burn",
+            "amount": 4,
+            "trigger": "OnBattleStart"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
+}

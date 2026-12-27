@@ -79,7 +79,7 @@ public static class CardTextFormatter
                 keywords,
                 def.EffectiveAbilities(upgraded),
                 consumable),
-            augmentedEffects);
+            augmentedEffects, context);
 
         var limit = def.EffectiveUsesPerTurn(upgraded);
         var usageLine = limit > 0
@@ -479,23 +479,35 @@ public static class CardTextFormatter
         _ => cardType.ToString(),
     };
 
+    private static string BrewItemName(string? id, CardActorContext context)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return "?";
+        if (context.Catalog is { } data)
+            return data.TryGetPotion(id, out var potion) ? potion.Name : id;
+        return Data.EmbeddedDataLoader.PotionNames.Value.GetValueOrDefault(id, id);
+    }
+
     private static string DescribeOne(CardEffect e, CardActorContext context) => e.Action switch
     {
         "attack" => DescribeAttack(e, context),
         "block" => DescribeBlock(e, context),
         "temporaryBlock" => $"{DescribeBlock(e, context)}。この分はターン終了時に失う",
+        "preserveBlock" => "その一撃からターン終了まで、自身はダメージでブロックを消費しない",
+        "blockReserve" => $"このターン、自身がアタックを受けるたび、かばう・護衛の時も含め、不足分だけブロックを得る（合計{AmountToken(e, context)}まで）",
         "nextAttackBlock" => $"このターン、次に自身が受けるアタックの直前に、不足分だけ自身に最大{AmountToken(e, context)}ブロック",
         "searchContingency" => "山札からランダムな[K:contingency]を[N:1]枚手札に加える",
         "copyContingencies" => "自身の発動待ちの[K:contingency]を仕込んだ順に手札の空きまで各[N:1]枚コピーする。コピーは[K:exhaust]を持つ",
-        "drawWithWild" => "[N:1]枚引く。そのカードに[K:wild]も[K:superwild]もなければ[K:wild]を刻印する",
+        "drawWithWild" => "自分の山札の[N:1]番上のカードに[K:wild]を刻印する。[N:1]枚引く",
+        "clearBlock" => "自身のブロックを[N:0]にする",
+        "attackPerStrength" => $"{TargetPrefix(e.Scope, e.Side)}{AmountToken(e, context)}アタック×[V:X|自身の攻勢の数]",
         "stealBuff" => "敵単体のバフをランダムに[N:1]種類消し、自身に同じ量を付与する",
         "healAttackDamagePercent" => $"減らしたHPの[N:{e.Amount}]%だけ味方全体のHPを回復する（端数切り捨て）",
         "spendAllBlock" => "自身のブロックを全て失う（1以上必要）",
         "draw" => DescribeDraw(e, context),
         "drawCards" => DescribeDraw(e, context),
         "discard" => DescribeDiscard(e, context),
-        "spendBlock" => "自身のブロックを消費してその分だけダメージを防ぐ。複数いる場合はブロックが多い順に消費する",
-        "reviveAlly" => $"HP{AmountToken(e, context)}で復活させる。戦闘中、味方全体で[N:1]度だけ発動する。召喚ユニットは対象外",
+        "redirectDamage" => "代わりに自身がそのダメージを受ける(自身のブロックがある場合はブロックを消費して防ぐ)",
+        "reviveAlly" => $"HP{AmountToken(e, context)}で復活させる",
         "buff" => DescribeStatusChange(e, context, isDebuff: false),
         "debuff" => DescribeStatusChange(e, context, isDebuff: true),
         "heal" => DescribeHeal(e, context),
@@ -513,12 +525,17 @@ public static class CardTextFormatter
         // formatter は文言を残すが、新規カードではキーワードを使うことを推奨。
         "retainSelf" => "[K:wait]",
         "expandBattleBackpackUp" => $"自身のバックパックを戦闘終了まで上に{AmountToken(e, context)}行拡張する",
+        // レリックの、ランの間ずっと続く拡張（大きなバッグ・継ぎ足しの革帯）。文の形は、上の戦闘中だけの拡張（アルルの特性）とそろえる。
+        "expandBackpackRight" => $"自身のバックパックを右に{AmountToken(e, context)}列拡張する",
+        "expandBackpackUp" => $"自身のバックパックを上に{AmountToken(e, context)}行拡張する",
         "brewReagent" => "ランダムな「試薬」を[N:1]つ調合する",
         "fillReagents" => "ランダムな「試薬」を可能な限り調合する",
+        "brewItem" => $"「{BrewItemName(e.CardRefId, context)}」を{e.Amount}つ調合する",
         "gainEnergy" => $"{ResourceOwnerPrefix(e)}エナジー+{AmountToken(e, context)}",
         // 負の値は「ゲージ-1」（ゲージを減らす。カース「断絶」など）。
         "gainComboGauge" when string.IsNullOrEmpty(e.AmountSource) && e.Amount < 0
             => $"{ResourceOwnerPrefix(e)}ゲージ-[N:{System.Math.Abs((long)e.Amount)}]",
+        "gainComboGauge" when e.ExcludeCasterClass => $"{TargetPrefix(e.Scope, e.Side)}ゲージ+{AmountToken(e, context)}",
         "gainComboGauge" => $"{ResourceOwnerPrefix(e)}ゲージ+{AmountToken(e, context)}",
         "gainMaxEnergy" => $"{ResourceOwnerPrefix(e)}ターン開始時のエナジー回復量+{AmountToken(e, context)}",
         "upgrade" => DescribeExhaustOrUpgrade(e, context, isUpgrade: true),
@@ -531,7 +548,7 @@ public static class CardTextFormatter
         "invertPhase" => $"{PhaseOwnerPrefix(e)}位相を[K:invert]する",
         "resetCombo" => "現在コンボを[N:0]にする",
         "saveComboAttacks" => DescribeSaveComboAttacks(e),
-        "augmentCards" => DescribeAugmentCards(e),
+        "augmentCards" => DescribeAugmentCards(e, context),
         // Phase 10.5.L1: relic 固有 action の自動文章化。formatter は battle 用と
         // 共有のため、relic action もここに併記する。
         "gainMaxHp" => $"最大HP+{AmountToken(e, context)}",
@@ -735,13 +752,13 @@ public static class CardTextFormatter
     /// 例: 「手札の選んだアタック[N:1]枚に[K:enhance]【[K:bipolar]】する」。数が 2 以上なら【[K:bipolar|2]】（表示は双究2）。
     /// 対象の言い方は modifyCardCost（選んだ／ランダムな／全）に合わせる。
     /// </summary>
-    private static string DescribeAugmentCards(CardEffect e)
+    private static string DescribeAugmentCards(CardEffect e, CardActorContext context)
     {
         // 上限のあるキーワード（双究は 1）は、上限を超える数を書かない。
         int shown = CardKeywords.MaxCount(e.Name ?? "") is { } max ? System.Math.Min(e.Amount, max) : e.Amount;
         string keyword = e.AugmentEffect is { } engraved
             // 効果の刻印は【1枚引く】のように効果の文を入れる（文末の「。」は付けない）。
-            ? EngravedEffectText(engraved) + (e.Amount >= 2 ? $"×[N:{e.Amount}]" : "")
+            ? EngravedEffectText(engraved, context) + (e.Amount >= 2 ? $"×[N:{e.Amount}]" : "")
             : shown >= 2 ? $"[K:{e.Name ?? "?"}|{shown}]" : $"[K:{e.Name ?? "?"}]";
         string enhance = $"[K:enhance]【{keyword}】する";
         if (e.Pile == "self") return $"このカードに{enhance}";
@@ -761,17 +778,17 @@ public static class CardTextFormatter
     }
 
     /// <summary>刻印する効果の文（例: 「[N:1]枚引く」）。複数行・文末の「。」は付けない。</summary>
-    private static string EngravedEffectText(CardEffect effect) =>
-        FormatEffects(new[] { effect }).Replace("\n", "").TrimEnd('。');
+    private static string EngravedEffectText(CardEffect effect, CardActorContext context) =>
+        FormatEffects([effect], CardActorContext.Empty with { Catalog = context.Catalog }).Replace("\n", "").TrimEnd('。');
 
     /// <summary>
     /// カードに刻印された効果の行。行頭の [E:+] は「刻印で付いた」印（表示側で紫のフチにする）。
     /// 刻印された効果はカードの効果の後に実行するので、本文の最後に並べる。
     /// </summary>
-    private static string AppendAugmentedEffects(string body, IReadOnlyList<CardEffect>? augmentedEffects)
+    private static string AppendAugmentedEffects(string body, IReadOnlyList<CardEffect>? augmentedEffects, CardActorContext context)
     {
         if (augmentedEffects is null || augmentedEffects.Count == 0) return body;
-        var lines = augmentedEffects.Select(effect => "[E:+]" + EngravedEffectText(effect) + "。");
+        var lines = augmentedEffects.Select(effect => "[E:+]" + EngravedEffectText(effect, context) + "。");
         var appended = string.Join("\n", lines);
         return string.IsNullOrEmpty(body) ? appended : $"{body}\n{appended}";
     }

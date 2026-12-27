@@ -153,28 +153,54 @@ public class MerchantActionsTests
     }
 
     [Fact]
-    public void BuyPotion_StagesOutside()
+    public void BuyPotion_StoresImmediately()
     {
         var s0 = BaseWithInventory(5000);
         var s1 = MerchantActions.BuyPotion(s0, "health_potion", Catalog);
         Assert.Equal(4500, s1.Gold);
         Assert.Equal("health_potion", s1.Backpack.Items[0].DefinitionId);
+        Assert.False(s1.Backpack.NeedsSorting);
+        Assert.True(s1.Backpack.IsValid());
+        Assert.True(s1.ActiveMerchant!.Potions[0].Sold);
     }
 
     [Fact]
-    public void BuyPotion_WhenFull_ReturnsUnstoredOfferForRepurchase()
+    public void BuyPotion_WhenFull_RequiresConfirmationAndAllowsDiscardSwapOrUse()
     {
         var full = BaseWithInventory(5000) with { Backpack = BackpackState.FromItems(["a","b","c"]) };
-        var paid = MerchantActions.BuyPotion(full, "health_potion", Catalog);
+        Assert.Throws<InvalidOperationException>(() => MerchantActions.BuyPotion(full, "health_potion", Catalog));
+        var paid = MerchantActions.BuyPotion(full, "health_potion", Catalog, confirmFull: true);
+        paid = RunStateSerializer.Deserialize(RunStateSerializer.Serialize(paid));
         Assert.True(paid.ActiveMerchant!.Potions[0].Sold);
-        Assert.True(paid.Gold < full.Gold);
-        var returned = BackpackActions.Close(paid, [4], null);
-        Assert.Equal(full.Gold, returned.Gold);
-        Assert.False(returned.ActiveMerchant!.Potions[0].Sold);
-        var retried = MerchantActions.BuyPotion(returned, "health_potion", Catalog);
-        var used = RunPotionActions.UseOutsideBattle(retried, 5, Catalog);
+        Assert.Equal(full.Gold - 500, paid.Gold);
+        Assert.Null(paid.Backpack.Get(4).Position);
+        var discarded = BackpackActions.Close(paid, [4], null);
+        Assert.Equal(paid.Gold, discarded.Gold);
+        Assert.True(discarded.ActiveMerchant!.Potions[0].Sold);
+        Assert.Throws<InvalidOperationException>(() => MerchantActions.BuyPotion(discarded, "health_potion", Catalog, true));
+        var swapped = BackpackActions.Move(BackpackActions.Move(paid, 2, null), 4, new(1, 0));
+        var stored = BackpackActions.Close(swapped, [2], null);
+        Assert.False(stored.Backpack.NeedsSorting);
+        Assert.True(stored.Backpack.IsValid());
+        Assert.Contains("health_potion", stored.AcquiredPotionIds);
+        var used = RunPotionActions.UseOutsideBattle(paid, 4, Catalog);
         Assert.Equal(paid.Gold, used.Gold);
         Assert.True(used.ActiveMerchant!.Potions[0].Sold);
+    }
+
+    [Fact]
+    public void LegacyPendingPurchaseStillRefundsItsSavedPrice()
+    {
+        var original = BaseWithInventory(5000);
+        var shop = original.ActiveMerchant!;
+        var pending = original with
+        {
+            ActiveMerchant = shop with { Potions = [shop.Potions[0] with { Sold = true, Price = 480 }] },
+            Backpack = original.Backpack.Receive(Catalog.Potions["health_potion"], Receipt.Merchant),
+        };
+        var returned = BackpackActions.Close(pending, [1], null);
+        Assert.Equal(5480, returned.Gold);
+        Assert.False(returned.ActiveMerchant!.Potions[0].Sold);
     }
 
     [Fact]

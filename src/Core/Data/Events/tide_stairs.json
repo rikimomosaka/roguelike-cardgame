@@ -1,0 +1,53 @@
+{
+  "id": "tide_stairs",
+  "name": "潮の階段",
+  "tiers": [
+    1,
+    2,
+    3
+  ],
+  "rarity": "common",
+  "startMessage": "潮が引き、白い石段が海から現れた。段の途中に銀色の巻き貝が光っている。",
+  "choices": [
+    {
+      "label": "貝に耳を当てる（次の戦闘でドロー+1、守備力+2）",
+      "effects": [
+        {
+          "type": "nextBattle",
+          "battles": 1,
+          "draw": 1,
+          "defense": 2
+        }
+      ],
+      "resultMessage": "寄せては返す波の合間に、かすかな足音まで聞き分けられる。"
+    },
+    {
+      "label": "波の下に潜る（9ダメージ、コモンレリックと200ゴールド）",
+      "condition": {
+        "type": "minHp",
+        "amount": 10
+      },
+      "effects": [
+        {
+          "type": "takeDamage",
+          "amount": 9
+        },
+        {
+          "type": "gainRelic",
+          "mode": "random",
+          "rarity": 1
+        },
+        {
+          "type": "gainGold",
+          "amount": 200
+        }
+      ],
+      "resultMessage": "冷たい流れに揉まれながら、柱の根元から古い捧げ物を引き上げた。"
+    },
+    {
+      "label": "砂浜へ戻る",
+      "effects": [],
+      "resultMessage": "振り向いた時には、石段はもう波の下だった。"
+    }
+  ]
+}

@@ -13,9 +13,9 @@ public class BackpackTests
     public void RealContentAndExpansionPreserveBottomLeftCoordinates()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
-        Assert.Equal(15, catalog.Potions.Values.Count(p => p.IsPotion));
+        Assert.Equal(19, catalog.Potions.Values.Count(p => p.IsPotion));
         Assert.All(catalog.Potions.Values, p => Assert.Equal(p.IsPotion ? "#/#" : "#", p.Shape));
-        Assert.Equal(3, catalog.Potions.Values.Count(p => !p.IsPotion));
+        Assert.Equal(7, catalog.Potions.Values.Count(p => !p.IsPotion));
         var run = TestRunStates.FreshDefault(catalog) with
         {
             Backpack = BackpackState.FromItems(["health_potion"]),

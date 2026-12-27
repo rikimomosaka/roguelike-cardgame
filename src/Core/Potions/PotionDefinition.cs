@@ -13,14 +13,20 @@ public sealed record PotionDefinition(
     int UsesPerTurn = 0,
     IReadOnlyList<CardEffect>? UpgradedEffects = null,
     string Shape = "#",
-    bool IsPotion = true)
+    bool IsPotion = true,
+    int ReagentWeight = 0,
+    int? RandomChance = null)
 {
     public string Describe(CardActorContext context, int usesThisTurn = 0, bool brewed = false)
     {
         var keywords = new List<string>();
         if (!IsUsableOutsideBattle) keywords.Add("battleOnly");
-        if (brewed) keywords.Add("brewed");
-        var randomText = Alchemy.RandomEffectText(Id);
+        if (brewed) keywords.Add(CardKeywords.Brewed);
+        var randomText = ReferenceEquals(Alchemy.Medicines.GetValueOrDefault(Id), this) ? Alchemy.RandomEffectText(Id)
+            : RandomChance is int chance
+            ? $"{chance}%の確率で次のうち1つを等確率で付与。\n" +
+              string.Join("／", Effects.Select(e => CardTextFormatter.FormatUsableEffects([e], [], context, 0, 0)))
+            : null;
         var text = CardTextFormatter.FormatUsableEffects(
             randomText == null ? Effects : [], keywords, context, UsesPerTurn, usesThisTurn);
         return randomText == null ? text : text + "\n" + randomText;

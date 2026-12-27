@@ -117,6 +117,6 @@
     "striker_basic_crushing_fist",
     "striker_basic_twin_palm"
   ],
-  "attack": 4,
-  "defense": 4
+  "attack": 5,
+  "defense": 3
 }

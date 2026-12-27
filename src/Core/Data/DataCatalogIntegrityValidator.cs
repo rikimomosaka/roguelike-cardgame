@@ -32,18 +32,30 @@ public static class DataCatalogIntegrityValidator
                 ValidateEffects(catalog, $"card '{card.Id}' upgraded", card.UpgradedEffects);
             CardContentPolicyValidator.Validate(card, Fail);
         }
-        foreach (var potion in catalog.Potions.Values)
+        foreach (var potion in catalog.Potions.Values.Concat(catalog.Medicines.Values))
+        {
             ValidateEffects(catalog, $"potion '{potion.Id}'", potion.Effects);
+            if (potion.UpgradedEffects != null) ValidateEffects(catalog, $"potion '{potion.Id}+'", potion.UpgradedEffects);
+        }
         foreach (var relic in catalog.Relics.Values)
             ValidateEffects(catalog, $"relic '{relic.Id}'", relic.Effects);
         foreach (var character in catalog.Characters.Values)
+        {
+            if (character.Trait is { } trait)
+            {
+                ValidateEffects(catalog, $"character '{character.Id}' trait '{trait.Id}'", trait.EffectivePassives);
+                foreach (var (key, clause) in trait.AllClauses())
+                    ValidateEffects(catalog, $"character '{character.Id}' trait '{key}'", clause.Effects);
+            }
             foreach (var skill in character.EffectiveSkills)
             {
+                ValidateKeywords($"character '{character.Id}' skill '{skill.Id}'", skill.Keywords);
                 ValidateEffects(catalog, $"character '{character.Id}' skill '{skill.Id}'", skill.Effects);
                 if (skill.PhaseEffects is not null)
                     foreach (var (phase, phaseEffects) in skill.PhaseEffects)
                         ValidateEffects(catalog, $"character '{character.Id}' skill '{skill.Id}' phase '{phase}'", phaseEffects);
             }
+        }
         foreach (var enemy in catalog.Enemies.Values)
             ValidateEnemy(catalog, enemy);
         if (catalog.Units is not null)
@@ -217,6 +229,9 @@ public static class DataCatalogIntegrityValidator
                 Fail(location, $"deck contains duplicate card '{entry.CardId}' (upgraded={entry.Upgraded}).");
         }
 
+        foreach (var id in unit.EffectiveOpeningActions)
+            if (!catalog.Cards.ContainsKey(id))
+                Fail(location, $"openingActions references unknown card '{id}'.");
         ValidateUnitSkills(catalog, location, unit.EffectiveSkills);
 
         var relicIds = new HashSet<string>(StringComparer.Ordinal);
@@ -264,6 +279,9 @@ public static class DataCatalogIntegrityValidator
 
             ValidateKeywords(skillLocation, skill.Keywords);
             ValidateEffects(catalog, skillLocation, skill.Effects);
+            if (skill.PhaseEffects != null)
+                foreach (var (phase, list) in skill.PhaseEffects)
+                    ValidateEffects(catalog, $"{skillLocation} phase '{phase}'", list);
         }
     }
 
@@ -329,16 +347,23 @@ public static class DataCatalogIntegrityValidator
         if (error is not null) Fail(location, error);
     }
 
-    private static void ValidateEffects(DataCatalog catalog, string location, IReadOnlyList<CardEffect> effects)
+    internal static void ValidateEffects(DataCatalog catalog, string location, IReadOnlyList<CardEffect> effects)
     {
         for (var index = 0; index < effects.Count; index++)
         {
             var effect = effects[index];
             var effectLocation = $"{location} effects[{index}]";
-            if (!string.IsNullOrWhiteSpace(effect.CardRefId) && !catalog.Cards.ContainsKey(effect.CardRefId))
+            if (effect.Action == "brewItem")
+            {
+                if (EmbeddedDataCatalogValidator.BrewItemError(effect) is { } error) Fail(effectLocation, error);
+                if (Potions.Alchemy.BrewTarget(catalog, effect.CardRefId) == null)
+                    Fail(effectLocation, $"brewItem の cardRefId '{effect.CardRefId}' は通常形態の薬または専用薬ではありません。");
+            }
+            else if (!string.IsNullOrWhiteSpace(effect.CardRefId) && !catalog.Cards.ContainsKey(effect.CardRefId))
                 Fail(effectLocation, $"references unknown cardRefId '{effect.CardRefId}'.");
-            if (!string.IsNullOrWhiteSpace(effect.UnitId) &&
-                (catalog.Units is null || !catalog.Units.ContainsKey(effect.UnitId)))
+            if (effect.Action == "summon" && string.IsNullOrWhiteSpace(effect.UnitId))
+                Fail(effectLocation, "summon requires unitId.");
+            if (!string.IsNullOrWhiteSpace(effect.UnitId) && !catalog.TryGetUnit(effect.UnitId, out _))
                 Fail(effectLocation, $"references unknown unitId '{effect.UnitId}'.");
             if (effect.AmountSource is not null &&
                 !ContentAuthoringCatalog.AmountSources.Contains(effect.AmountSource, StringComparer.Ordinal))

@@ -1,0 +1,56 @@
+{
+  "id": "enhancer_lyra_ext_celestial_score",
+  "code": "E1KES02",
+  "name": "天の楽章",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・K58",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 1,
+            "side": "ally",
+            "name": "vigor"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 2,
+            "side": "ally",
+            "name": "insight"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 1,
+            "side": "ally",
+            "name": "vigor"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 3,
+            "side": "ally",
+            "name": "insight"
+          }
+        ]
+      }
+    }
+  ]
+}

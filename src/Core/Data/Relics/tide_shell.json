@@ -1,0 +1,27 @@
+{
+  "id": "tide_shell",
+  "name": "潮騒の貝殻",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T17:30:00Z",
+      "label": "試遊版",
+      "spec": {
+        "rarity": 1,
+        "description": "耳に当てると、波間を渡る船の櫂が聞こえる。",
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "resistance",
+            "amount": 1,
+            "trigger": "OnBattleStart"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
+}

@@ -41,6 +41,8 @@ public enum CharacterTraitTrigger
     OnEnemyAttackHpLoss,
     OnWildActivated,
     OnAttackHpLossDealt,
+    OnJustGuard,
+    BeforeBlockReset,
 }
 
 /// <summary>特性の追加の発動条件。1 つの特性が複数の条件でそれぞれ別の効果を出す時に使う。</summary>

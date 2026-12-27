@@ -1,0 +1,80 @@
+{
+  "id": "tactician_yuno_legend_pierce_heaven",
+  "code": "TXVLA02",
+  "name": "天を射る",
+  "displayName": null,
+  "poolKinds": [
+    "Legend"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [
+    "tactician_yuno"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・L04",
+      "spec": {
+        "rarity": 4,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 20,
+            "side": "enemy"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 3
+          },
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 2
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 26,
+            "side": "enemy"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 3
+          },
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 2
+          }
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1,
+        "abilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "TurnStart"
+            }
+          }
+        ],
+        "upgradedAbilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "TurnStart"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

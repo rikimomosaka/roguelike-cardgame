@@ -18,6 +18,9 @@ public static class MerchantInventoryGenerator
     /// <summary>1 run 内で除去マスを使うたびに、次回価格へ加算される量。</summary>
     public const int DiscardPriceIncrement = 250;
 
+    public static int RollOfferPrice(int price, RunState state, DataCatalog catalog, IRng rng) =>
+        GoldAmounts.RollPrice(Relics.PassiveModifiers.ApplyShopPriceMultiplier(price, state, catalog), rng);
+
     public static MerchantInventory Generate(
         DataCatalog catalog, MerchantPrices prices, RunState s, IRng rng)
     {
@@ -30,8 +33,7 @@ public static class MerchantInventoryGenerator
         // 品揃えを先に決め、商品ごとに割引適用後の価格を一度だけ抽選する。
         MerchantOffer PriceOffer(MerchantOffer offer) => offer with
         {
-            Price = GoldAmounts.RollPrice(
-                Relics.PassiveModifiers.ApplyShopPriceMultiplier(offer.Price, s, catalog), rng),
+            Price = RollOfferPrice(offer.Price, s, catalog, rng),
         };
 
         return new MerchantInventory(
@@ -53,21 +55,26 @@ public static class MerchantInventoryGenerator
         // ContainsKey で除外されるが、将来 prices に Token 価格が誤って
         // 追加された場合でも token カードが商人在庫に並ばないよう明示的に
         // 除外する防御フィルタ (Phase 10.5.G)。
-        var pricedRewards = catalog.Cards.Values
-            .Where(c => c.Rarity != CardRarity.Token && !c.IsEnemyCard)
-            .Where(c => prices.Cards.ContainsKey(c.Rarity))
-            .OrderBy(c => c.Id)
-            .ToList();
+        // 抽選対象だけを並べる。従来の OrderBy と同じ照合順・同順時の列挙順を保つ。
+        var classCards = new List<CardDefinition>();
+        var universalCards = new List<CardDefinition>();
+        foreach (var card in catalog.Cards.Values)
+        {
+            if (card.Rarity == CardRarity.Token || card.IsEnemyCard || !prices.Cards.ContainsKey(card.Rarity))
+                continue;
+            if (CardPoolRules.IsClassRewardFor(card, character)) classCards.Add(card);
+            else if (CardPoolRules.IsUniversalRewardFor(card, character)) universalCards.Add(card);
+        }
 
         // Class and Universal inventory slots are independent. If either pool is
         // short, the other pool must not fill its reserved slots.
         var classOffers = PickFromPool(
-            pricedRewards.Where(card => CardPoolRules.IsClassRewardFor(card, character)).ToList(),
+            classCards.OrderBy(card => card.Id).ToList(),
             ClassCardCount,
             rng,
             def => new MerchantOffer("card", def.Id, prices.Cards[def.Rarity], false));
         var universalOffers = PickFromPool(
-            pricedRewards.Where(card => CardPoolRules.IsUniversalRewardFor(card, character)).ToList(),
+            universalCards.OrderBy(card => card.Id).ToList(),
             UniversalCardCount,
             rng,
             def => new MerchantOffer("card", def.Id, prices.Cards[def.Rarity], false));
@@ -101,13 +108,13 @@ public static class MerchantInventoryGenerator
         System.Func<T, MerchantOffer> makeOffer)
     {
         int take = System.Math.Min(count, pool.Count);
-        var remaining = new List<T>(pool);
+        // 各呼び出し元で作った抽選専用リストをそのまま消費する。
         var picked = new List<MerchantOffer>(take);
         for (int i = 0; i < take; i++)
         {
-            int idx = rng.NextInt(0, remaining.Count);
-            picked.Add(makeOffer(remaining[idx]));
-            remaining.RemoveAt(idx);
+            int idx = rng.NextInt(0, pool.Count);
+            picked.Add(makeOffer(pool[idx]));
+            pool.RemoveAt(idx);
         }
         return picked.ToImmutableArray();
     }

@@ -1,0 +1,54 @@
+{
+  "id": "windmill_hill",
+  "name": "風車の丘",
+  "tiers": [
+    1,
+    2
+  ],
+  "rarity": "common",
+  "startMessage": "風は強いのに、丘の上の風車は止まっている。粉屋が軸に絡んだ布を引っ張っていた。",
+  "choices": [
+    {
+      "label": "軸を押し戻す（5ダメージ、次の2戦で攻撃力+2）",
+      "condition": {
+        "type": "minHp",
+        "amount": 6
+      },
+      "effects": [
+        {
+          "type": "takeDamage",
+          "amount": 5
+        },
+        {
+          "type": "nextBattle",
+          "battles": 2,
+          "attack": 2
+        }
+      ],
+      "resultMessage": "掌が擦りむけた頃、羽根が軽々と回りだした。力の入れどころがわかった。"
+    },
+    {
+      "label": "風車の修繕に寄付する（300ゴールド、HP16回復）",
+      "condition": {
+        "type": "minGold",
+        "amount": 300
+      },
+      "effects": [
+        {
+          "type": "payGold",
+          "amount": 300
+        },
+        {
+          "type": "heal",
+          "amount": 16
+        }
+      ],
+      "resultMessage": "お礼は焼きたてのパンだ。薄い皮がぱりりと割れ、湯気と一緒に麦の甘い香りが立った。"
+    },
+    {
+      "label": "畑の脇を通り抜ける",
+      "effects": [],
+      "resultMessage": "穂の擦れ合う音が長く耳に残った。"
+    }
+  ]
+}

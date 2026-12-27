@@ -1,0 +1,52 @@
+{
+  "id": "guardian_sylvie_ext_silver_gale",
+  "code": "G2KEA01",
+  "name": "白銀の旋風",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Guardian",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・K19",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 10,
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "scope": "single",
+            "side": "ally",
+            "amount": 6
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 13,
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "scope": "single",
+            "side": "ally",
+            "amount": 6
+          }
+        ]
+      }
+    }
+  ]
+}

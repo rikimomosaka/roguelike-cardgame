@@ -155,6 +155,9 @@ internal sealed class CpuEvaluationContext
     public Dictionary<string, bool> OwnAliveAtRoot { get; } = new(StringComparer.Ordinal);
 
     public bool CanSpendItems { get; private set; }
+    public bool Boss { get; private set; }
+    public bool BrewEnergy { get; private set; }
+    public bool EnergyFromItems { get; private set; }
     private BackpackState _rootBag = BackpackState.Empty;
 
     // 2→1 の合成は使用ではない。収納カードは取り出した時だけ数える。
@@ -217,7 +220,18 @@ internal sealed class CpuEvaluationContext
                 hidden, actor, catalog, out double averageCost);
             context.AverageHiddenCost = Math.Max(0.5, averageCost);
             context._rootBag = participant.Backpack;
-            context.CanSpendItems |= !participant.Backpack.Items.IsEmpty;
+            context.CanSpendItems |= !participant.Backpack.Items.IsEmpty || participant.Hand.Any(card =>
+                catalog.TryGetCard(card.CardDefinitionId, out var def)
+                && (card.IsUpgraded ? def.UpgradedEffects ?? def.Effects : def.Effects).Any(e => e.Action == "brewItem"));
+            context.Boss = perspective == ActorSide.Ally && context.CanSpendItems
+                && catalog.Encounters.TryGetValue(root.EncounterId, out var encounter)
+                && encounter.Pool.Tier == Definitions.EnemyTier.Boss;
+            context.BrewEnergy = context.CanSpendItems && catalog.TryGetCharacter(participant.CharacterId, out var hero)
+                && hero.Trait?.AllClauses().Any(c => c.Clause.Trigger == CharacterTraitTrigger.OnBrewedItemUsed
+                    && c.Clause.Effects.Any(e => e.Action == "gainEnergy" && e.Amount > 0)) == true;
+            context.EnergyFromItems = context.BrewEnergy || context.Boss && participant.Backpack.Items.Any(i =>
+                i.Card == null && catalog.TryGetPotion(i.DefinitionId, out var potion)
+                && potion.Effects.Any(e => e.Action == "gainEnergy" && e.Amount > 0));
             context.RootDeckQuality = context.DeckQuality(participant);
         }
         return context;
@@ -313,7 +327,7 @@ internal sealed class CpuEvaluationContext
                     : Array.Empty<CharacterSkillDefinition>();
         foreach (var skill in skills)
         {
-            CanSpendItems |= skill.Effects.Any(e => e.Action is "brewReagent" or "fillReagents");
+            CanSpendItems |= skill.Effects.Any(e => e.Action is "brewReagent" or "fillReagents" or "brewItem");
             if (!skill.Cost.IsValid || skill.Cost.ComboGauge <= 0)
                 continue;
             double worth = CpuCardWorth.EffectsWorth(skill.Effects, _rootActor, Catalog);
@@ -392,8 +406,8 @@ internal static class CpuStateEvaluator
         var own = allyView ? state.Allies : state.Enemies;
         var opponents = allyView ? state.Enemies : state.Allies;
 
-        // 失う消耗品1つにつき、平常時のHP約10点分を温存価値とする。勝敗・戦闘不能を優先。
-        int spent = allyView && context.CanSpendItems && context.FindParticipant(state) is { } owner
+        // 通常・強敵戦の持込消失だけに平常時のHP約10点分の温存価値を課す。
+        int spent = allyView && context.CanSpendItems && !context.Boss && context.FindParticipant(state) is { } owner
             ? context.CarryLoss(owner.Backpack) : 0;
         double value = -spent * 10 * weights.OwnHp;
         bool terminal = state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending;
@@ -496,8 +510,20 @@ internal static class CpuStateEvaluator
         double value = 0;
 
         value += context.GaugeValue(participant.ComboGauge);
-        value += weights.LeftoverEnergy * participant.Energy;
-        value += CpuCardWorth.PerEnergy * 0.8 * Math.Max(0, participant.Energy - participant.EnergyPerTurn);
+        // 調合品を空飲みしても得にしない。規定値を超えて残る分も公開情報から見込める支払いまで。
+        double extra = Math.Max(0, participant.Energy - participant.EnergyPerTurn);
+        if (!context.EnergyFromItems)
+            value += weights.LeftoverEnergy * participant.Energy;
+        else if (extra > 0)
+        {
+            var actor = context.FindActor(state);
+            double demand = participant.Hand.Sum(c => context.Catalog.TryGetCard(c.CardDefinitionId, out var def)
+                ? (double)(CpuCardWorth.CostOf(c, def, actor) ?? 0) : 0);
+            demand += Math.Min(participant.DrawPerTurn, participant.DrawPile.Length + participant.DiscardPile.Length)
+                * context.AverageHiddenCost;
+            extra = Math.Min(extra, Math.Max(0, demand - participant.EnergyPerTurn));
+        }
+        value += CpuCardWorth.PerEnergy * 0.8 * extra;
 
         foreach (var card in participant.Hand)
         {

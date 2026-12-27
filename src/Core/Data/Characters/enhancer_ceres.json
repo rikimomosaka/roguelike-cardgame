@@ -1,0 +1,87 @@
+{
+  "id": "enhancer_ceres",
+  "cardCodeNumber": 2,
+  "name": "癒光聖女セレス",
+  "characterClass": "Enhancer",
+  "description": "白百合と朝日の飾りをまとう聖女。胸に抱いた灯りで、傷ついた味方を照らして癒やす。",
+  "maxHp": 56,
+  "startingGold": 1000,
+  "potionSlotCount": 3,
+  "heightTier": 5,
+  "energyPerTurn": 4,
+  "drawPerTurn": 5,
+  "trait": {
+    "id": "dawn_blessing",
+    "name": "暁の祝福",
+    "trigger": "OnBattleStart",
+    "effects": [
+      {
+        "action": "buff",
+        "scope": "all",
+        "side": "ally",
+        "amount": 1,
+        "name": "regeneration"
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "tactical",
+      "name": "救いの灯",
+      "comboGaugeCost": 3,
+      "oncePerTurn": true,
+      "usesPerTurn": 1,
+      "effects": [
+        {
+          "action": "heal",
+          "scope": "single",
+          "side": "ally",
+          "amount": 7
+        },
+        {
+          "action": "block",
+          "scope": "single",
+          "side": "ally",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "ultimate",
+      "name": "白百合の奇跡",
+      "comboGaugeCost": 7,
+      "oncePerTurn": true,
+      "usesPerTurn": 1,
+      "effects": [
+        {
+          "action": "heal",
+          "scope": "all",
+          "side": "ally",
+          "amount": 9
+        },
+        {
+          "action": "buff",
+          "scope": "all",
+          "side": "ally",
+          "amount": 3,
+          "name": "regeneration"
+        }
+      ]
+    }
+  ],
+  "deck": [
+    "universal_basic_attack",
+    "universal_basic_attack",
+    "universal_basic_defense",
+    "universal_basic_defense",
+    "enhancer_basic_lamplight",
+    "enhancer_basic_flower_prayer",
+    "enhancer_basic_guiding_light",
+    "enhancer_basic_clear_path",
+    "enhancer_basic_sunshine",
+    "enhancer_basic_lamplight"
+  ],
+  "attack": 2,
+  "defense": 4,
+  "releaseWave": 2
+}

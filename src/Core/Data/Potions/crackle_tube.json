@@ -1,0 +1,17 @@
+{
+  "id": "crackle_tube",
+  "name": "雷鳴筒",
+  "shape": "#",
+  "isPotion": false,
+  "rarity": 1,
+  "effects": [
+    {
+      "action": "debuff",
+      "scope": "single",
+      "side": "enemy",
+      "name": "vulnerable",
+      "amount": 2,
+      "battleOnly": true
+    }
+  ]
+}

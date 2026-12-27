@@ -1,0 +1,70 @@
+{
+  "id": "enhancer_ceres_legend_dawn_lamp",
+  "code": "EXVLS02",
+  "name": "黎明の灯",
+  "displayName": null,
+  "poolKinds": [
+    "Legend"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [
+    "enhancer_ceres"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・L08",
+      "spec": {
+        "rarity": 4,
+        "cardType": "Skill",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 14,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 5,
+            "side": "ally",
+            "name": "regeneration"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 1,
+            "side": "ally",
+            "name": "revive"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 18,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 5,
+            "side": "ally",
+            "name": "regeneration"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 1,
+            "side": "ally",
+            "name": "revive"
+          }
+        ]
+      }
+    }
+  ]
+}

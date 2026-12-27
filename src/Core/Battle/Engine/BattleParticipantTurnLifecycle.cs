@@ -316,6 +316,7 @@ internal static class BattleParticipantTurnLifecycle
 
     public static BattleState ApplyTerminalReset(BattleState state)
     {
+        state = GuardianCombatRules.EndGuarding(state);
         if (state.Participants.IsDefaultOrEmpty)
             return state with { CpuTotalCardPlaysThisTurn = 0 };
 

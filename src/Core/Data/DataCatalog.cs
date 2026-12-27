@@ -35,6 +35,12 @@ public sealed record DataCatalog(
     IReadOnlyDictionary<string, UnitDefinition>? Units = null,   // 10.2.D: 召喚キャラ
     UnknownResolutionConfig? UnknownConfig = null)  // Phase 10.6.B T8: lazy Unknown resolve 用
 {
+    public BackpackState InitialBackpack { get; init; } = BackpackState.Empty;
+    public IReadOnlyDictionary<string, PotionDefinition> Medicines { get; init; } = Alchemy.Medicines;
+    public IReadOnlyList<MixRule>? Recipes { get; init; }
+    public string Alchemist { get; init; } = Alchemy.Character;
+    public string DrawName { get; init; } = "ポーション";
+
     // データにあるカード。サモンカードは ID から作るので、ここには入っていない。
     private readonly IReadOnlyDictionary<string, CardDefinition> _cards = SummonCardDictionary.Unwrap(Cards);
 
@@ -214,7 +220,7 @@ public sealed record DataCatalog(
     /// </summary>
     public bool TryGetPotion(string id, [MaybeNullWhen(false)] out PotionDefinition def)
     {
-        if (Potions.TryGetValue(id, out def) || Alchemy.Medicines.TryGetValue(id, out def)) return true;
+        if (Potions.TryGetValue(id, out def) || Medicines.TryGetValue(id, out def)) return true;
         if (PotionDefinition.IsUpgradedId(id)
             && Potions.TryGetValue(PotionDefinition.BaseIdOf(id), out var baseDef))
         {

@@ -1,0 +1,50 @@
+{
+  "id": "enhancer_lilith_ext_soul_spark",
+  "code": "E3KCA01",
+  "name": "魂の火種",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・K48",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 0,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 2,
+            "side": "enemy"
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 4,
+            "side": "enemy"
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -43,7 +43,11 @@ public static class EncounterJsonLoader
             if (enemyIds.Count == 0)
                 throw new EncounterJsonException($"enemyIds が空 (id={id})");
 
-            return new EncounterDefinition(id, new EnemyPool(act, tier), enemyIds);
+            if (act is < 1 or > 3) throw new EncounterJsonException($"{id} の層は 1〜3 です。");
+            return new EncounterDefinition(id, new EnemyPool(act, tier), enemyIds)
+            {
+                EventOnly = root.TryGetProperty("eventOnly", out var only) && only.GetBoolean()
+            };
         }
     }
 }

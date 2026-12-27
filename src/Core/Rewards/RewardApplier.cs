@@ -20,18 +20,18 @@ public static class RewardApplier
         };
     }
 
-    public static RunState ApplyPotion(RunState s, DataCatalog catalog)
+    public static RunState ApplyPotion(RunState s, DataCatalog catalog, bool autoOnly = false)
     {
         var r = Require(s);
         if (r.PotionClaimed) throw new InvalidOperationException("Potion already claimed");
         if (r.PotionId is null) throw new InvalidOperationException("No potion to claim");
 
         if (!catalog.TryGetPotion(r.PotionId, out var def)) throw new InvalidOperationException("Unknown consumable");
-        return s with
-        {
-            Backpack = s.Backpack.Receive(def, Receipt.Reward),
-            ActiveReward = r with { PotionClaimed = true },
-        };
+        var stored = BackpackActions.TryStorePotion(s, def);
+        // 一括では見送り、個別に押した時だけ廃棄欄から整理できるようにする。
+        if (stored == null && autoOnly) return s;
+        var next = stored ?? s with { Backpack = s.Backpack.Receive(def, Receipt.Reward) };
+        return next with { ActiveReward = r with { PotionClaimed = true } };
     }
 
     public static RunState PickCard(RunState s, string cardId, DataCatalog catalog)

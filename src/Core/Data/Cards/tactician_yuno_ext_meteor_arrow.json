@@ -1,0 +1,70 @@
+{
+  "id": "tactician_yuno_ext_meteor_arrow",
+  "code": "T1KEA01",
+  "name": "流星の矢",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・K36",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 14,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 1,
+            "side": "enemy",
+            "name": "vulnerable"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 17,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 1,
+            "side": "enemy",
+            "name": "vulnerable"
+          }
+        ],
+        "abilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "TurnStart"
+            }
+          }
+        ],
+        "upgradedAbilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "TurnStart"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

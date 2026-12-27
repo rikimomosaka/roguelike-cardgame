@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Immutable;
 using System.Linq;
+using RoguelikeCardGame.Core.Battle.Definitions;
 using RoguelikeCardGame.Core.Events;
 using RoguelikeCardGame.Core.Random;
 using RoguelikeCardGame.Core.Run;
@@ -88,6 +89,27 @@ public class PartyEventVoteTests
         Assert.Equal(Encounter, run.ActiveBattle!.EncounterId);
         Assert.All(run.PartyMembers, m => Assert.Equal(gold + 10, m.Gold));
         Assert.Empty(PartyNodeFlow.UnsettledMemberIds(run));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Shared_fight_leaves_only_rewards_for_every_viewer(bool room)
+    {
+        var run = WithEvent(AllHuman(PartyRun(Trio)), FightOrLeave);
+        foreach (var member in run.PartyMembers)
+            run = room
+                ? PartyNodeFlow.PickEventChoice(run, member.MemberId, Fight, Catalog, new SequentialRng(5UL))
+                : Vote(run, member.MemberId, Fight);
+        Assert.NotNull(run.ActiveBattle);
+        var won = PartyNodeFlow.GenerateBattleRewards(run with { ActiveBattle = null },
+            new EnemyPool(1, EnemyTier.Weak), Catalog.RewardTables["act1"], Catalog, new SequentialRng(9UL));
+        foreach (var seat in won.PartyMembers)
+        {
+            var view = RunPartyAccess.ProjectMemberToRoot(won, seat.MemberId);
+            Assert.Null(view.ActiveEvent);
+            Assert.NotNull(view.ActiveReward);
+        }
     }
 
     [Fact]

@@ -82,6 +82,8 @@ internal static class CardContentPolicyValidator
     {
         for (var index = 0; index < effects.Count; index++)
         {
+            if (effects[index].Action == "brewItem" && EmbeddedDataCatalogValidator.BrewItemError(effects[index]) is { } error)
+                fail($"{location} effects[{index}]", error);
             if (effects[index].MaxComboMin is <= 0)
                 fail($"{location} effects[{index}]", "maxComboMin must be positive when specified.");
         }

@@ -19,7 +19,7 @@ internal static class SummonCleanup
     public static BattleState Apply(
         BattleState state, List<BattleEvent> events, ref int order)
     {
-        var s = state;
+        var s = GuardianCombatRules.ClearDownedSelections(state);
         // TargetAllyIndex is an array position, not a battlefield SlotIndex.
         // Preserve actor identity before removing corpses so an index shift
         // cannot silently retarget a participant to a different ally.
@@ -109,7 +109,8 @@ internal static class SummonCleanup
                     s.Allies,
                     participantTargetActorIds.GetValueOrDefault(
                         participant.ParticipantId),
-                    fallbackIndex),
+                    s.Allies.Any(a => a.InstanceId == participant.ActorInstanceId &&
+                        a.CharacterClass == Data.CharacterClass.Guardian) ? null : fallbackIndex),
             })
             .ToImmutableArray();
 

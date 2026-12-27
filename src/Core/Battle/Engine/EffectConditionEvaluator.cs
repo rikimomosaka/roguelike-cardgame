@@ -34,6 +34,8 @@ internal static class EffectConditionEvaluator
                 return HpAtMost(Latest(state, caster), value);
             case EffectConditions.HandAtMost:
                 return OtherHandCount(state, selfCardInstanceId) <= value;
+            case EffectConditions.SelfBlockAtLeast:
+                return Latest(state, caster).EffectiveBlock() >= value;
             case EffectConditions.HandAtLeast:
                 return OtherHandCount(state, selfCardInstanceId) >= value;
             case EffectConditions.ExileAtLeast:

@@ -1,0 +1,17 @@
+{
+  "id": "violet_incense",
+  "name": "紫紺の香",
+  "shape": "#",
+  "isPotion": false,
+  "rarity": 1,
+  "effects": [
+    {
+      "action": "debuff",
+      "scope": "single",
+      "side": "enemy",
+      "name": "weak",
+      "amount": 2,
+      "battleOnly": true
+    }
+  ]
+}

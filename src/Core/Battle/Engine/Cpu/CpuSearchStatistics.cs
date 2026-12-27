@@ -31,6 +31,36 @@ internal sealed class CpuSearchStatistics
 {
     private static readonly AsyncLocal<CpuSearchStatistics?> Ambient = new();
 
+    // 大量並列の集計では明細を保持しない。戦闘別に必要な時だけ購読する。
+    internal Action<PlanCounts>? OnPlan { get; init; }
+    internal Action<TurnEvent>? OnTurn { get; init; }
+
+    internal sealed class PlanCounts(string participant, int turn)
+    {
+        public string Participant { get; } = participant;
+        public int Turn { get; } = turn;
+        public int Rejected { get; private set; }
+        public string? FirstRejection { get; private set; }
+        public void Reject(string reason)
+        {
+            Rejected++;
+            FirstRejection ??= reason;
+        }
+        public int PreviewFailed { get; set; }
+        public int ReplayStopped { get; set; }
+        public int ConsumptionMismatch { get; set; }
+        public int NotExpanded { get; set; }
+        public int SafeSkipped { get; set; }
+        public int CarryRejected { get; set; }
+        public int Outscored { get; set; }
+        public bool CertainWin { get; set; }
+        public bool SampleWins { get; set; }
+    }
+
+    internal record TurnEvent(string Participant, int Turn, string Kind, int Remaining = 0,
+        int Slots = 0, int Generated = 0, int CarryLost = 0, string? Item = null,
+        int? Ally = null, int? Enemy = null, bool Brewed = false, bool Greedy = false);
+
     private long _mixPairs, _compressedPairs, _incompleteRoots, _replans, _timeouts, _prunedMixBranches;
     public long MixPairs => Interlocked.Read(ref _mixPairs);
     public long CompressedPairs => Interlocked.Read(ref _compressedPairs);

@@ -6,6 +6,7 @@ using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Random;
+using RoguelikeCardGame.Core.Run;
 using RoguelikeCardGame.Core.Tests.Battle.Fixtures;
 using Xunit;
 using static RoguelikeCardGame.Core.Tests.Battle.Engine.BattlePartyStartTests;
@@ -64,9 +65,9 @@ public class ClassTraitTests
             Allies = [s.Allies[0], s.Allies[1] with { AttackSingle = AttackPool.Empty.Add(4).Add(2) },
                 s.Allies[2] with { AttackAll = AttackPool.Empty.Add(3) }, s.Allies[3]],
         };
-        var (hit, _) = PlayerAttackingResolver.Resolve(s, Rng(), Catalog);
-        Assert.Equal(0, hit.ComboGauge);
-        var (end, events) = TurnEndProcessor.Process(hit, Rng(), Catalog);
+        var (hit, events) = PlayerAttackingResolver.Resolve(s, Rng(), Catalog);
+        Assert.Equal(2, hit.ComboGauge);
+        var (end, _) = TurnEndProcessor.Process(hit, Rng(), Catalog);
         Assert.Equal(new[] { 2, 0, 0, 10 }, end.Participants.Select(p => p.ComboGauge));
         Assert.Equal(2, end.ComboGauge);
         Assert.Equal(2, events.Count(e => e.Note == "class_vanguard"));
@@ -98,24 +99,179 @@ public class ClassTraitTests
     }
 
     [Fact]
-    public void Cover_pays_after_target_in_effective_block_order_then_lets_damage_through()
+    public void Only_selected_guard_in_front_takes_the_shortfall_until_downed()
     {
-        var s = Party("default", Guardian, "striker_shion");
+        var s = Party("default", Guardian, "guardian_baldo");
         var target = s.Allies[0] with { Block = BlockPool.Settled(2) };
-        var big = s.Allies[1] with { Block = new BlockPool(4, 1), Phase = ActorPhase.Calm };
-        var small = s.Allies[2] with { CharacterClass = CharacterClass.Guardian, Block = BlockPool.Settled(5) };
-        s = s with { Allies = [small, target, big] };
-        var hit = GuardianCombatRules.ApplyEnemyAttack(s, s.Enemies[0], target.InstanceId, 10, "all", 0, 1);
-        Assert.Equal(target.CurrentHp, hit.UpdatedTarget.CurrentHp);
-        Assert.Equal(new[] { 6, 2 }, hit.Events.Where(e => e.Kind == BattleEventKind.CoverBlockSpent)
-            .Select(e => e.Amount!.Value));
-        Assert.Equal(new[] { big.InstanceId, small.InstanceId },
-            hit.Events.Where(e => e.Note == "class_cover").Select(e => e.CasterInstanceId));
-        Assert.Equal(3, hit.State.Allies[0].EffectiveBlock());
-        var same = GuardianCombatRules.ApplyEnemyAttack(hit.State, s.Enemies[0], big.InstanceId, 1, "single", 0);
-        Assert.Equal(big.CurrentHp - 1, same.UpdatedTarget.CurrentHp);
-        var last = GuardianCombatRules.ApplyEnemyAttack(same.State, s.Enemies[0], target.InstanceId, 5, "single", 0);
-        Assert.Equal(target.CurrentHp - 2, last.UpdatedTarget.CurrentHp);
+        var rear = s.Allies[1] with { Block = BlockPool.Settled(10) };
+        var front = s.Allies[2] with { Block = BlockPool.Settled(1), CurrentHp = 3 };
+        s = s with { Allies = [target, rear, front] };
+        BattleState Hit(BattleState state) => GuardianCombatRules.ApplyEnemyAttack(
+            state, s.Enemies[0], target.InstanceId, 7, "single", 0, Catalog, Rng()).State;
+        Assert.Equal(target.CurrentHp - 5, Hit(s).Allies[0].CurrentHp);
+        foreach (var p in s.Participants.Skip(1))
+            s = BattleEngine.SetTarget(s, p.ParticipantId, ActorSide.Ally, 0);
+        var after = Hit(s);
+        Assert.Equal(target.CurrentHp, after.Allies[0].CurrentHp);
+        Assert.Equal(10, after.Allies[1].EffectiveBlock());
+        Assert.False(after.Allies[2].IsAlive);
+        Assert.Null(after.Allies[2].GuardTargetInstanceId);
+        Assert.Equal(3, Hit(after).Allies[1].EffectiveBlock());
+    }
+
+    [Fact]
+    public void Guard_follows_each_operators_ally_selection_and_ignores_enemy_selection()
+    {
+        var s = Party(Guardian, "default", "guardian_baldo", Tactician);
+        string id = s.Participants[0].ParticipantId;
+        string other = s.Participants[2].ParticipantId;
+        Assert.Null(s.Allies[0].GuardTargetInstanceId);
+        s = BattleEngine.SetTarget(s, ActorSide.Ally, 1);
+        s = BattleEngine.SetTarget(s, other, ActorSide.Ally, 3);
+        s = BattleEngine.SetTarget(s, id, ActorSide.Enemy, 0);
+        Assert.Equal(1, s.TargetAllyIndex);
+        Assert.Equal(3, s.Participants[2].TargetAllyIndex);
+        Assert.Equal(s.Allies[1].InstanceId, s.Allies[0].GuardTargetInstanceId);
+        Assert.Equal(s.Allies[3].InstanceId, s.Allies[2].GuardTargetInstanceId);
+        s = BattleEngine.SetTarget(s, id, ActorSide.Ally, 3);
+        Assert.Equal(s.Allies[3].InstanceId, s.Allies[0].GuardTargetInstanceId);
+        foreach (int index in new[] { 0, 2 })
+        {
+            var released = BattleEngine.SetTarget(s, id, ActorSide.Ally, index);
+            Assert.Null(released.Allies[0].GuardTargetInstanceId);
+            Assert.Equal(index, released.Participants[0].TargetAllyIndex);
+            Assert.Equal(s.Allies[3].InstanceId, released.Allies[2].GuardTargetInstanceId);
+        }
+        Assert.Throws<InvalidOperationException>(() => BattleEngine.SetTarget(s, id, ActorSide.Ally, -1));
+        Assert.Throws<InvalidOperationException>(() => BattleEngine.SetTarget(s with
+            { Allies = s.Allies.SetItem(1, s.Allies[1] with { CurrentHp = 0 }) }, id, ActorSide.Ally, 1));
+    }
+
+    [Fact]
+    public void Guard_locks_at_ready_until_attacks_end_then_follows_retained_selection()
+    {
+        var s = Party(Guardian, "default");
+        string id = s.Participants[0].ParticipantId;
+        s = BattleEngine.SetTarget(s, id, ActorSide.Ally, 1);
+        (s, _) = BattleEngine.SetParticipantReady(s, id, true, Rng(), Catalog);
+        Assert.True(s.Participants[0].IsReady);
+        Assert.Throws<InvalidOperationException>(() => BattleEngine.SetTarget(s, id, ActorSide.Ally, 0));
+        var attacking = s with { Phase = BattlePhase.EnemyAttacking };
+        Assert.Throws<InvalidOperationException>(() => BattleEngine.SetTarget(attacking, id, ActorSide.Ally, 0));
+        for (int hit = 0; hit < 2; hit++)
+        {
+            attacking = GuardianCombatRules.ApplyEnemyAttack(attacking, s.Enemies[0],
+                s.Allies[1].InstanceId, 4, "single", hit, Catalog, Rng()).State;
+            Assert.Equal(s.Allies[1].InstanceId, attacking.Allies[0].GuardTargetInstanceId);
+            Assert.Equal(s.Allies[1].CurrentHp, attacking.Allies[1].CurrentHp);
+        }
+        Assert.Equal(s.Allies[0].CurrentHp - 8, attacking.Allies[0].CurrentHp);
+        var end = BattleEngine.PreviewQueuedTurnUntilTurnStart(s, Rng(), Catalog);
+        Assert.Null(end.Allies[0].GuardTargetInstanceId);
+        (s, _) = BattleEngine.SetParticipantReady(s, s.Participants[1].ParticipantId, true, Rng(), Catalog);
+        Assert.Equal(BattlePhase.PlayerInput, s.Phase);
+        Assert.Equal(2, s.Turn);
+        Assert.Equal(s.Allies[1].InstanceId, s.Allies[0].GuardTargetInstanceId);
+        Assert.Null(BattleEngine.SetTarget(s, id, ActorSide.Ally, 0).Allies[0].GuardTargetInstanceId);
+        var terminal = BattleOutcomeResolver.ApplyIfTerminal(s with { Enemies = [] }).State;
+        Assert.Null(terminal.Allies[0].GuardTargetInstanceId);
+    }
+
+    [Fact]
+    public void Guard_can_select_a_summon_and_does_not_switch_to_another_ally_when_it_dies()
+    {
+        var s = Party("default", Guardian, Tactician);
+        var pet = BattleFixtures.SummonActor("pet", "wisp", 3, hp: 4) with { RemainingLifetimeTurns = 1 };
+        s = BattleEngine.SetTarget(s with { Allies = s.Allies.Add(pet) }, s.Participants[1].ParticipantId, ActorSide.Ally, 3);
+        Assert.Equal(pet.InstanceId, s.Allies[1].GuardTargetInstanceId);
+        var cpu = GuardianCombatRules.SelectForCpu(s, s.Allies[1].InstanceId);
+        Assert.Equal(pet.InstanceId, cpu.Allies[1].GuardTargetInstanceId);
+        int order = 0;
+        var removed = SummonCleanup.Apply(s with { Allies = s.Allies.SetItem(3, pet with { CurrentHp = 0 }) }, [], ref order);
+        Assert.Null(removed.Allies[1].GuardTargetInstanceId);
+        Assert.Null(removed.Participants[1].TargetAllyIndex);
+        var fallback = GuardianCombatRules.SelectForCpu(removed, s.Allies[1].InstanceId);
+        Assert.Equal(2, fallback.Participants[1].TargetAllyIndex);
+        Assert.Equal(s.Allies[2].InstanceId, fallback.Allies[1].GuardTargetInstanceId);
+    }
+
+    [Fact]
+    public void Guard_intercepts_after_barrier_and_vulnerability_and_clears_on_non_attack_death()
+    {
+        var s = Party(Guardian, "default");
+        var target = s.Allies[1] with { Statuses = s.Allies[1].Statuses.Add("barrier", 1).Add("vulnerable", 1) };
+        s = s with { Allies = [s.Allies[0], target] };
+        s = BattleEngine.SetTarget(s, s.Participants[0].ParticipantId, ActorSide.Ally, 1);
+        BattleState Hit(BattleState state) => GuardianCombatRules.ApplyEnemyAttack(
+            state, s.Enemies[0], target.InstanceId, 6, "single", 0, Catalog, Rng()).State;
+        var blocked = Hit(s);
+        Assert.Equal(s.Allies[0].CurrentHp, blocked.Allies[0].CurrentHp);
+        Assert.Equal(0, blocked.Allies[1].GetStatus("barrier"));
+        var after = Hit(blocked);
+        Assert.Equal(s.Allies[0].CurrentHp - 9, after.Allies[0].CurrentHp);
+        Assert.Equal(target.CurrentHp, after.Allies[1].CurrentHp);
+        var (down, _) = EffectApplier.Apply(after, after.Allies[1],
+            new CardEffect("selfDamage", EffectScope.Self, null, 999), Rng(), Catalog);
+        Assert.False(down.Allies[1].IsAlive);
+        Assert.Null(down.Allies[0].GuardTargetInstanceId);
+    }
+
+    [Fact]
+    public void Auto_guard_retains_a_selected_rear_ally_and_manual_unready_can_release_it()
+    {
+        var s = Party(Guardian, "default", Tactician);
+        var id = s.Participants[0].ParticipantId;
+        s = BattleEngine.SetTarget(s, id, ActorSide.Ally, 1);
+        var auto = BattleEngine.AutoPlayTurn(s, id, Rng(), Catalog).State;
+        Assert.Equal(1, auto.Participants[0].TargetAllyIndex);
+        Assert.Equal(s.Allies[1].InstanceId, auto.Allies[0].GuardTargetInstanceId);
+        (auto, _) = BattleEngine.SetParticipantReady(auto, id, false, Rng(), Catalog);
+        Assert.Null(BattleEngine.SetTarget(auto, id, ActorSide.Ally, 0).Allies[0].GuardTargetInstanceId);
+        var handedOver = BattleEngine.HandOverToCpu(s, id, Rng(), Catalog).State;
+        Assert.True(handedOver.Participants[0].IsReady);
+        Assert.Equal(s.Allies[1].InstanceId, handedOver.Allies[0].GuardTargetInstanceId);
+    }
+
+    [Fact]
+    public void Playing_a_card_with_an_ally_selection_also_moves_guard()
+    {
+        var s = Party("default", Guardian);
+        var p = s.Participants[1];
+        s = BattleParticipantAccess.Replace(s, p with
+        {
+            Hand = [p.Hand[0] with { CardDefinitionId = "universal_basic_defense" }],
+        });
+        (s, _) = BattleEngine.PlayCard(s, p.ParticipantId, 0, null, 0, Rng(), Catalog);
+        Assert.Equal(0, s.Participants[1].TargetAllyIndex);
+        Assert.Equal(s.Allies[0].InstanceId, s.Allies[1].GuardTargetInstanceId);
+    }
+
+    [Fact]
+    public void A_potion_target_updates_guard_and_a_downed_target_does_not_redirect_it()
+    {
+        var s = Party("default", Guardian, Tactician);
+        var p = s.Participants[1];
+        s = BattleParticipantAccess.Replace(s, p with
+        {
+            Backpack = BackpackState.FromItems(["block_potion"], Catalog),
+        });
+        (s, _) = BattleEngine.UsePotion(s, p.ParticipantId, 1, null, 2, Rng(), Catalog);
+        Assert.Equal(2, s.Participants[1].TargetAllyIndex);
+        Assert.Equal(s.Allies[2].InstanceId, s.Allies[1].GuardTargetInstanceId);
+        (s, _) = EffectApplier.Apply(s, s.Allies[2],
+            new CardEffect("selfDamage", EffectScope.Self, null, 999), Rng(), Catalog);
+        s = TargetingAutoSwitch.Apply(s);
+        Assert.Null(s.Participants[1].TargetAllyIndex);
+        Assert.Null(s.Allies[1].GuardTargetInstanceId);
+    }
+
+    [Fact]
+    public void Auto_guard_reaches_the_ready_state_with_a_target()
+    {
+        var s = Party(Guardian, "default");
+        var next = BattleEngine.AutoPlayTurn(s, s.Participants[0].ParticipantId, Rng(), Catalog).State;
+        Assert.Equal(s.Allies[1].InstanceId, next.Allies[0].GuardTargetInstanceId);
+        Assert.True(next.Participants[0].IsReady);
     }
 
     [Fact]
@@ -149,7 +305,7 @@ public class ClassTraitTests
         var summon = BattleFixtures.SummonActor("pet", "wisp", 3, hp: 1);
         s = s with { Allies = [.. s.Allies, summon, s.Allies[1] with { InstanceId = "other", SlotIndex = 4 }] };
         GuardianCombatRules.EnemyAttackResolution Hit(BattleState state, string target) =>
-            GuardianCombatRules.ApplyEnemyAttack(state, state.Enemies[0], target, 999, "single", 0, 0);
+            GuardianCombatRules.ApplyEnemyAttack(state, state.Enemies[0], target, 999, "single", 0, Catalog, Rng(), 0);
         Assert.True(Hit(s, "pet").DiedNow);
         Assert.True(Hit(s, "other").DiedNow);
         var saved = Hit(s, s.Allies[0].InstanceId);
@@ -172,6 +328,7 @@ public class ClassTraitTests
             Allies = [s.Allies[0] with { CurrentHp = 1, Statuses = ImmutableDictionary<string, int>.Empty.Add(status, 1) },
                 s.Allies[1] with { Block = BlockPool.Settled(8) }, s.Allies[2]],
         };
+        s = BattleEngine.SetTarget(s, s.Participants[1].ParticipantId, ActorSide.Ally, 0);
         var (next, events) = TurnStartProcessor.Process(s, Rng(), Catalog);
         Assert.True(next.RescueUsed);
         Assert.Equal(1, next.Allies[0].CurrentHp);
@@ -198,7 +355,7 @@ public class ClassTraitTests
 
     [Theory]
     [InlineData(CharacterClass.Striker, "先駆け", "ゲージ+[N:1]", "味方にゲージ+1")]
-    [InlineData(CharacterClass.Guardian, "かばう", "ブロックが多い順", "ブロック1消費")]
+    [InlineData(CharacterClass.Guardian, "かばう", "現在選択中の味方", "1ダメージを肩代わり")]
     [InlineData(CharacterClass.Tactician, "号令", "[S:insight][N:1]", "味方に洞察1")]
     [InlineData(CharacterClass.Enhancer, "救護", "HP[N:1]", "HP1で復活")]
     public void Descriptions_and_notices_follow_class_data(CharacterClass owner, string name, string token, string message)

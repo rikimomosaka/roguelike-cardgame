@@ -1,0 +1,27 @@
+{
+  "id": "falcon_whistle",
+  "name": "隼の呼び笛",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T17:30:00Z",
+      "label": "試遊版",
+      "spec": {
+        "rarity": 1,
+        "description": "一吹きすれば、遠くの鷹までこちらを向く。",
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "insight",
+            "amount": 1,
+            "trigger": "OnBattleStart"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
+}

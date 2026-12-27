@@ -30,7 +30,8 @@ public sealed record BattleEvent(
     /// joins (or restarts) the combo. This is captured before a Finisher can
     /// reset the state back to zero and is null on non-card events.
     /// </summary>
-    int? ComboCountAfter = null)
+    int? ComboCountAfter = null,
+    BlockImpact? BlockImpact = null)
 {
     /// <summary>
     /// この記録の直後の、CasterInstanceId のキャラの手札・山札・捨札・除外（2026-12-01〜）。
@@ -38,6 +39,17 @@ public sealed record BattleEvent(
     /// 途中の手札の動き（ドロー・捨てる・除外など）を画面で正しく見せるためにここで渡す。手札が動いた時だけ付く。
     /// </summary>
     public BattlePileSnapshot? Piles { get; init; }
+}
+
+public enum GuardKind { Guard, JustGuard }
+
+/// <summary>各防御者に届いたアタック、補充後の実効ブロック、実消費量。肩代わりでは残りのアタックと比べる。</summary>
+public sealed record BlockImpact(int Damage, int Block, int Consumed)
+{
+    public int Absorbed => System.Math.Min(Damage, Block);
+    public int Remaining => Damage - Absorbed;
+    public GuardKind? Kind => Damage <= 0 || Block < Damage ? null
+        : Block == Damage ? GuardKind.JustGuard : GuardKind.Guard;
 }
 
 /// <summary>ある時点の手札・山札・捨札・除外。</summary>

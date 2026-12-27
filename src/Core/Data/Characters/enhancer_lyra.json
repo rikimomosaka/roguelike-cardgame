@@ -4,11 +4,11 @@
   "name": "調律師リラ",
   "characterClass": "Enhancer",
   "description": "音の魔法で仲間を支える調律師の少女。やわらかく包み込むような旋律で自らに宿した力を響かせ、仲間へと伝えていく。傷を癒やし、倒れた者さえもう一度立ち上がらせる。",
-  "maxHp": 70,
+  "maxHp": 54,
   "startingGold": 1000,
   "potionSlotCount": 3,
   "heightTier": 5,
-  "energyPerTurn": 3,
+  "energyPerTurn": 4,
   "drawPerTurn": 5,
   "trait": {
     "id": "harmony",
@@ -75,13 +75,13 @@
     "universal_basic_attack",
     "universal_basic_defense",
     "universal_basic_defense",
-    "enhancer_basic_preparation",
-    "enhancer_basic_preparation",
-    "enhancer_basic_self_attunement",
-    "enhancer_basic_self_attunement",
     "enhancer_basic_afterglow_hymn",
-    "enhancer_basic_afterglow_hymn"
+    "enhancer_basic_preparation",
+    "enhancer_basic_self_attunement",
+    "enhancer_basic_morning_note",
+    "enhancer_basic_petal_dance",
+    "enhancer_basic_morning_note"
   ],
-  "attack": 4,
-  "defense": 5
+  "attack": 2,
+  "defense": 4
 }

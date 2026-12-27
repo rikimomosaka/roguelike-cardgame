@@ -1,0 +1,35 @@
+{
+  "id": "dawn_coronet",
+  "name": "暁翼の宝冠",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T17:30:00Z",
+      "label": "試遊版",
+      "spec": {
+        "rarity": 3,
+        "description": "両翼の白い羽は、折れても夜明けに生えそろう。",
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "statusChanges": [
+              {
+                "name": "revive",
+                "amount": 12
+              },
+              {
+                "name": "resistance",
+                "amount": 1
+              }
+            ],
+            "trigger": "OnBattleStart"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "frost_cone",
+  "name": "霜松の実",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T17:30:00Z",
+      "label": "試遊版",
+      "spec": {
+        "rarity": 2,
+        "description": "雪を払うたびに青白い霧がこぼれる。",
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "side": "enemy",
+            "statusChanges": [
+              {
+                "name": "weak",
+                "amount": 1
+              },
+              {
+                "name": "poison",
+                "amount": 3
+              }
+            ],
+            "trigger": "OnBattleStart"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
+}

@@ -4,7 +4,7 @@
   "name": "鉄衛騎士ミレイユ",
   "characterClass": "Guardian",
   "description": "仲間の盾となることを誓った鉄衛の騎士。穏やかで面倒見がよいが、決して退かない芯の強さを持つ。積み上げた守りで味方をかばい、耐え抜いた末にその守りを反撃の一撃へと変える。",
-  "maxHp": 90,
+  "maxHp": 100,
   "startingGold": 1000,
   "potionSlotCount": 3,
   "heightTier": 5,
@@ -72,13 +72,13 @@
     "universal_basic_attack",
     "universal_basic_defense",
     "universal_basic_defense",
-    "guardian_basic_foothold",
-    "guardian_basic_foothold",
-    "guardian_basic_defensive_form",
-    "guardian_basic_defensive_form",
     "guardian_basic_cover_line",
-    "guardian_basic_cover_line"
+    "guardian_basic_defensive_form",
+    "guardian_basic_foothold",
+    "guardian_basic_brace_bridge",
+    "guardian_basic_return_cut",
+    "guardian_basic_return_cut"
   ],
   "attack": 3,
-  "defense": 6
+  "defense": 8
 }

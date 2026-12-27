@@ -51,14 +51,16 @@
         "effects": [
           {
             "action": "block",
-            "scope": "self",
+            "scope": "single",
+            "side": "ally",
             "amount": 9
           }
         ],
         "upgradedEffects": [
           {
             "action": "block",
-            "scope": "self",
+            "scope": "single",
+            "side": "ally",
             "amount": 11
           }
         ]

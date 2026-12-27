@@ -1,0 +1,52 @@
+{
+  "id": "guardian_epic_split_sea",
+  "code": "GXWEA03",
+  "name": "海割り",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Guardian",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・W27",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 15,
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "scope": "single",
+            "side": "ally",
+            "amount": 9
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 19,
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "scope": "single",
+            "side": "ally",
+            "amount": 9
+          }
+        ]
+      }
+    }
+  ]
+}

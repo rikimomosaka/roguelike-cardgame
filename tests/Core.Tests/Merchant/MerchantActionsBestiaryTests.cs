@@ -42,10 +42,7 @@ public class MerchantActionsBestiaryTests
             ActiveMerchant = inv
         };
         var after = MerchantActions.BuyPotion(s, potionId, Cat);
-        Assert.Empty(after.AcquiredPotionIds);
-        after = BackpackActions.Move(after, 1, new(0, 0));
-        Assert.Empty(after.AcquiredPotionIds);
-        after = BackpackActions.Close(after, [], null);
+        Assert.False(after.Backpack.NeedsSorting);
         Assert.Contains(potionId, after.AcquiredPotionIds);
     }
 }

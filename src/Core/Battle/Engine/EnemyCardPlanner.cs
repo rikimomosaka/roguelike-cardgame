@@ -536,7 +536,7 @@ internal static class EnemyCardPlanner
         return false;
     }
 
-    private static BattleState ReplaceParticipant(
+    internal static BattleState ReplaceParticipant(
         BattleState state, BattleParticipantState participant)
     {
         for (int i = 0; i < state.EnemyParticipants.Length; i++)

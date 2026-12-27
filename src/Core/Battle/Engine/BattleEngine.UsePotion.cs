@@ -95,7 +95,7 @@ public static partial class BattleEngine
 
         if (!catalog.TryGetPotion(potionId, out var def))
             throw new InvalidOperationException($"potion '{potionId}' not in catalog");
-        if (Potions.Alchemy.Medicines.ContainsKey(def.Id)
+        if (catalog.Medicines.ContainsKey(def.Id)
             && (def.TargetSide == Cards.EffectSide.Enemy
                 ? targetEnemyIndex == null || targetAllyIndex != null
                 : targetAllyIndex == null || targetEnemyIndex != null))
@@ -117,14 +117,16 @@ public static partial class BattleEngine
 
         // 効果中の X はこの個体を消費した後のマス数を使う。
         state = state with { Backpack = state.Backpack.UsePotion(itemId) };
-        var s = state with
-        {
-            TargetAllyIndex = targetAllyIndex ?? state.TargetAllyIndex,
-        };
+        var s = targetAllyIndex is { } selectedAlly
+            ? SelectAllyTarget(state, selectedAlly, caster.InstanceId)
+            : state;
         // カードと同じく、ポーションと一緒に渡された対象も「対象を選び直してから使う」のと同じ。
         if (targetEnemyIndex is { } selectedEnemy)
         {
             s = SelectEnemyTarget(s, selectedEnemy, caster.InstanceId);
+        }
+        if (targetEnemyIndex != null || targetAllyIndex != null)
+        {
             caster = s.Allies.First(actor =>
                 string.Equals(actor.InstanceId, caster.InstanceId, StringComparison.Ordinal));
         }
@@ -159,6 +161,8 @@ public static partial class BattleEngine
         for (int effectIndex = 0; effectIndex < effects.Count; effectIndex++)
         {
             var eff = effects[effectIndex];
+            if (s.ComboCount < eff.ComboMin || s.MaxComboThisTurn < eff.MaxComboMin ||
+                !EffectConditionEvaluator.IsMet(s, caster, eff)) continue;
             var source = useSource with
             {
                 EffectIndex = effectIndex,

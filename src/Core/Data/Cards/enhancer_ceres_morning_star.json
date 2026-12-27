@@ -1,0 +1,60 @@
+{
+  "id": "enhancer_ceres_morning_star",
+  "code": "E2PEA01",
+  "name": "明けの明星",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [
+    "enhancer_ceres"
+  ],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・P42",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 10,
+            "side": "enemy"
+          },
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 3,
+            "side": "ally"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 13,
+            "side": "enemy"
+          },
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 4,
+            "side": "ally"
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

@@ -32,6 +32,12 @@ internal static class CpuStateFingerprint
 
         if (!enemyView)
         {
+            if (!state.RelicUsesThisTurn.IsEmpty)
+                foreach (var (key, count) in state.RelicUsesThisTurn.OrderBy(x => x.Key, StringComparer.Ordinal))
+                {
+                    Add(ref hash, key);
+                    Add(ref hash, count);
+                }
             foreach (var participant in BattleParticipantAccess.EffectiveParticipants(state))
                 AddParticipant(ref hash, participant, visibleTo);
         }
@@ -50,12 +56,14 @@ internal static class CpuStateFingerprint
     {
         Add(ref hash, actor.InstanceId);
         Add(ref hash, actor.DefinitionId);
-        if (actor.DealtAttackDamageThisTurn) Add(ref hash, "attackDamage");
+        if (actor.GuardTargetInstanceId is { } guarded) Add(ref hash, guarded);
         Add(ref hash, actor.CurrentHp);
         Add(ref hash, actor.MaxHp);
         Add(ref hash, actor.Block.Sum);
         Add(ref hash, actor.Block.AddCount);
         Add(ref hash, actor.Block.Fixed);
+        if (actor.BlockReserve > 0) Add(ref hash, actor.BlockReserve);
+        if (actor.PreserveBlockThisTurn) Add(ref hash, "preserveBlock");
         AddPool(ref hash, actor.AttackSingle);
         AddPool(ref hash, actor.AttackRandom);
         AddPool(ref hash, actor.AttackAll);

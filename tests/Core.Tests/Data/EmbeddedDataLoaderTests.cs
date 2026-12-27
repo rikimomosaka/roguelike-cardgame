@@ -12,8 +12,8 @@ public class EmbeddedDataLoaderTests
     public void Embedded_cards_and_characters_have_approved_acquisition_metadata()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
-        // 表示するキャラは試遊の6 人を含む 11 人。ほかにチュートリアル専用の歌言つかさ（非表示）がいる。
-        Assert.Equal(11, catalog.Characters.Values.Count(character => !character.Hidden));
+        // 表示するキャラは開発版で試遊できる9人を含む 12 人。ほかにチュートリアル専用の歌言つかさ（非表示）がいる。
+        Assert.Equal(12, catalog.Characters.Values.Count(character => !character.Hidden));
         Assert.True(catalog.Characters["tutorial_tsukasa"].Hidden);
         Assert.Equal(CharacterClass.Striker, catalog.Characters["default"].CharacterClass);
         Assert.Equal(CharacterClass.Striker, catalog.Characters["striker_shion"].CharacterClass);
@@ -22,8 +22,8 @@ public class EmbeddedDataLoaderTests
         Assert.Equal(CharacterClass.Guardian, catalog.Characters["guardian_baldo"].CharacterClass);
         Assert.Equal(CharacterClass.Tactician, catalog.Characters["tactician_yuno"].CharacterClass);
         Assert.Equal(CharacterClass.Enhancer, catalog.Characters["enhancer_lyra"].CharacterClass);
-        // ストライカー 72、他 3 クラス各 12、ユニバーサル 30。
-        Assert.Equal(138, catalog.Cards.Values.Count(CardPoolRules.IsReward));
+        // 4 クラス各 72、ユニバーサル 30。
+        Assert.Equal(318, catalog.Cards.Values.Count(CardPoolRules.IsReward));
         Assert.Equal(30, catalog.Cards.Values.Count(card =>
             CardPoolRules.IsReward(card) && card.PoolClass == CardPoolClass.Universal));
         foreach (var poolClass in new[]
@@ -35,17 +35,17 @@ public class EmbeddedDataLoaderTests
                  })
         {
             // 汎用 33、共有 21、専用 6 × 3 人。
-            Assert.Equal(poolClass == CardPoolClass.Striker ? 72 : 12, catalog.Cards.Values.Count(card =>
+            Assert.Equal(72, catalog.Cards.Values.Count(card =>
                 CardPoolRules.IsReward(card) && card.PoolClass == poolClass));
         }
         // 攻撃の基本・防御の基本はユニバーサルの 2 枚（クラスごとの 8 枚をまとめた。2026-12-05）。
-        // 2026-12-06: カインの初期カード 5 種で 26 枚。
-        Assert.Equal(26, catalog.Cards.Values.Count(CardPoolRules.IsBasic));
+        // 基本 2 種と各人の初期カード 5 種。
+        Assert.Equal(62, catalog.Cards.Values.Count(CardPoolRules.IsBasic));
         // カース 9 枚とユニットの行動 4 枚。
         Assert.Equal(13, catalog.Cards.Values.Count(card =>
             card.EffectivePoolKinds.Count == 0 && !card.Id.StartsWith("enemy_", System.StringComparison.Ordinal)));
-        // クラス 4、ユニバーサル 1、セラ／シオン／カイン専用 3。
-        Assert.Equal(8, catalog.Cards.Values.Count(card => card.EffectivePoolKinds.Contains(CardPoolKind.Legend)));
+        // クラス 4、ユニバーサル 1、各人専用 12。
+        Assert.Equal(17, catalog.Cards.Values.Count(card => card.EffectivePoolKinds.Contains(CardPoolKind.Legend)));
         // 敵の行動カードはトークンで、報酬・収集の対象外。
         foreach (var enemyCard in catalog.Cards.Values.Where(card =>
                      card.Id.StartsWith("enemy_", System.StringComparison.Ordinal)))
@@ -176,7 +176,8 @@ public class EmbeddedDataLoaderTests
     public void All_potion_JSONs_load_with_new_format()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
-        Assert.Equal(18, catalog.Potions.Count);
+        Assert.Equal(26, catalog.Potions.Count);
+        Assert.Equal(19, catalog.Potions.Values.Count(p => p.IsPotion));
         foreach (var (id, def) in catalog.Potions)
         {
             Assert.NotNull(def);
@@ -227,12 +228,12 @@ public class EmbeddedDataLoaderTests
     public void All_relic_JSONs_load_with_implemented_field()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
-        Assert.Equal(53, catalog.Relics.Count); // 2026-12-02 に第1層の開始レリックを 2 種追加。
+        Assert.Equal(65, catalog.Relics.Count);
         // Every embedded relic is now usable; placeholders are rejected by the
         // production-data validator before the catalog reaches reward pools.
         var trueCount = catalog.Relics.Values.Count(r => r.Implemented);
         var falseCount = catalog.Relics.Values.Count(r => !r.Implemented);
-        Assert.Equal(53, trueCount);
+        Assert.Equal(65, trueCount);
         Assert.Equal(0, falseCount);
     }
 
@@ -274,11 +275,44 @@ public class EmbeddedDataLoaderTests
     }
 
     [Fact]
+    public void New_inventory_has_normal_acquisition_prices_targets_and_upgrades()
+    {
+        var catalog = EmbeddedDataLoader.LoadCatalog();
+        var pool = RoguelikeCardGame.Core.Relics.RelicPoolHelper.GetNormalAcquisitionRelics(catalog);
+        string[] relics = ["tide_shell", "falcon_whistle", "garnet_clasp", "sage_wreath",
+            "azure_sundial", "sun_antler", "obsidian_knight", "frost_cone",
+            "sunset_opal", "silver_psaltery", "dawn_coronet", "night_armillary"];
+        string[] items = ["mist_potion", "flare_potion", "dusk_potion", "starlight_potion",
+            "blue_ribbon", "crackle_tube", "violet_incense", "amber_comb"];
+        foreach (var id in relics)
+        {
+            var relic = Assert.Single(pool, r => r.Id == id);
+            Assert.True(catalog.MerchantPrices!.Relics.ContainsKey(relic.Rarity));
+            Assert.Equal("OnBattleStart", Assert.Single(relic.Effects).Trigger);
+            Assert.Single(catalog.Relics.Values, r => r.Name == relic.Name);
+        }
+        foreach (var id in items)
+        {
+            var item = catalog.Potions[id];
+            Assert.Single(catalog.Potions.Values, p => p.Name == item.Name);
+            Assert.True(catalog.MerchantPrices!.Potions.ContainsKey(item.Rarity));
+            Assert.Equal(id.EndsWith("_potion"), item.IsPotion);
+            Assert.Equal(item.IsPotion ? "#/#" : "#", item.Shape);
+            var effect = Assert.Single(item.Effects);
+            Assert.Equal(EffectScope.Single, effect.Scope);
+            Assert.True(catalog.TryGetPotion(id + "+", out var upgraded));
+            Assert.Equal(item.Name + "+", upgraded.Name);
+            Assert.Equal(item.Shape, upgraded.Shape);
+            Assert.Equal(new[] { effect, effect }, upgraded.Effects);
+        }
+    }
+
+    [Fact]
     public void Added_random_events_are_embedded_with_meaningful_choices()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
 
-        Assert.Equal(29, catalog.Events.Count);
+        Assert.Equal(35, catalog.Events.Count);
         foreach (var id in new[] { "forgotten_forge", "moonlit_garden", "sealed_vault", "lost_caravan", "heroic_chronicle" })
         {
             var definition = catalog.Events[id];

@@ -1,0 +1,64 @@
+{
+  "id": "enhancer_lyra_ext_nocturne",
+  "code": "E1KRS03",
+  "name": "夜想曲",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Enhancer",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・K52",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 2,
+            "side": "enemy",
+            "name": "weak"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "afterglow"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 5
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 2,
+            "side": "enemy",
+            "name": "weak"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "afterglow"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 7
+          }
+        ]
+      }
+    }
+  ]
+}

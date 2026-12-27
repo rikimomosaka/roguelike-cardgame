@@ -1,0 +1,17 @@
+{
+  "id": "mist_potion",
+  "name": "霞のポーション",
+  "shape": "#/#",
+  "isPotion": true,
+  "rarity": 1,
+  "effects": [
+    {
+      "action": "buff",
+      "scope": "single",
+      "side": "ally",
+      "name": "dexterity",
+      "amount": 2,
+      "battleOnly": true
+    }
+  ]
+}

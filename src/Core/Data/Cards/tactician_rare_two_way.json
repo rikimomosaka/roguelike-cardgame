@@ -1,0 +1,50 @@
+{
+  "id": "tactician_rare_two_way",
+  "code": "TXWRA04",
+  "name": "双方向",
+  "displayName": null,
+  "poolKinds": [
+    "Reward"
+  ],
+  "poolClass": "Tactician",
+  "eligibleCharacterIds": [],
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T15:00:00Z",
+      "label": "試遊版・W50",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 8,
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 7
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 11,
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 9
+          }
+        ]
+      }
+    }
+  ]
+}

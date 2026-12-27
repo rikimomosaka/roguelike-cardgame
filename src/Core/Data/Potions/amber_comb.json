@@ -1,0 +1,25 @@
+{
+  "id": "amber_comb",
+  "name": "琥珀の蜜房",
+  "shape": "#",
+  "isPotion": false,
+  "rarity": 2,
+  "effects": [
+    {
+      "action": "buff",
+      "scope": "single",
+      "side": "ally",
+      "statusChanges": [
+        {
+          "name": "regeneration",
+          "amount": 3
+        },
+        {
+          "name": "vigor",
+          "amount": 1
+        }
+      ],
+      "battleOnly": true
+    }
+  ]
+}

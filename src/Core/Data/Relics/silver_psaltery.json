@@ -1,0 +1,35 @@
+{
+  "id": "silver_psaltery",
+  "name": "白銀の竪琴",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T17:30:00Z",
+      "label": "試遊版",
+      "spec": {
+        "rarity": 2,
+        "description": "最後の弦を弾き終えても、もう一つ音が返ってくる。",
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "statusChanges": [
+              {
+                "name": "mastery",
+                "amount": 1
+              },
+              {
+                "name": "vigor",
+                "amount": 1
+              }
+            ],
+            "trigger": "OnBattleStart"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
+}

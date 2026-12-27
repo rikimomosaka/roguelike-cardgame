@@ -31,7 +31,7 @@ internal static class TargetingAutoSwitch
                 TargetEnemyIndex = NormalizeTargetIndex(
                     state.Enemies, participant.TargetEnemyIndex),
                 TargetAllyIndex = NormalizeAllyTargetIndex(
-                    state.Allies, participant.TargetAllyIndex),
+                    state.Allies, participant.TargetAllyIndex, participant.ActorInstanceId),
             });
         }
 
@@ -75,7 +75,7 @@ internal static class TargetingAutoSwitch
     /// </summary>
     private static int? NormalizeAllyTargetIndex(
         ImmutableArray<CombatActor> actors,
-        int? targetIndex)
+        int? targetIndex, string? ownerId = null)
     {
         if (targetIndex is null)
             return null;
@@ -83,6 +83,11 @@ internal static class TargetingAutoSwitch
         int index = targetIndex.Value;
         if (index >= 0 && index < actors.Length && actors[index].IsAlive)
             return index;
+
+        // かばう相手が倒れても、別の味方を自動でかばい始めない。
+        foreach (var actor in actors)
+            if (actor.InstanceId == ownerId && actor.CharacterClass == Data.CharacterClass.Guardian)
+                return null;
 
         int best = -1;
         for (int i = 0; i < actors.Length; i++)

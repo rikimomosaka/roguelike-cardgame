@@ -76,12 +76,13 @@ public static partial class BattleEngine
     /// 味方の攻撃 → 敵の行動（予告している分）→ ターン終了の処理までを進めた状態を返す。
     /// 次のターンの開始（ドロー・敵の次の計画・CPU の次の計画）は行わない = 山札の順番と敵の次の行動を読まない。
     /// 途中で選択待ちになった時（残光の再実行・伏策の中の「選ぶ」効果）は、resolveChoice の答えで進める
-    /// （無ければ候補の先頭から）。それでも止まった時は、止まった所までの状態を返す。イベントは捨てる。
+    /// （無ければ候補の先頭から）。それでも止まった時は、止まった所までの状態を返す。判定を調べる時だけ出来事を通知する。
     /// 渡す乱数は探索用の物にする（本番の乱数を進めない）。
     /// </summary>
     internal static BattleState PreviewQueuedTurnUntilTurnStart(
         BattleState state, IRng rng, DataCatalog catalog,
-        Func<BattleState, BattleParticipantState, ImmutableArray<string>>? resolveChoice = null)
+        Func<BattleState, BattleParticipantState, ImmutableArray<string>>? resolveChoice = null,
+        Action<IReadOnlyList<BattleEvent>>? observe = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(rng);
@@ -104,6 +105,7 @@ public static partial class BattleEngine
                 planNextTurnCpu: false, stopBeforeTurnStart: true).State;
         }
 
+        observe?.Invoke(events);
         // 解決の途中で出た選択待ちを片付けながら、ターン開始の手前まで進める。
         for (int guard = 0; guard < 8 && s.PendingTurnResolution is not null; guard++)
         {
@@ -123,8 +125,10 @@ public static partial class BattleEngine
                     .Take(Math.Max(0, pending.Choice.Count))
                     .ToImmutableArray();
             }
-            (s, _) = ResolveCardChoiceCore(
+            var (next, resumed) = ResolveCardChoiceCore(
                 s, chooser.ParticipantId, selection, rng, catalog, stopBeforeTurnStart: true);
+            s = next;
+            observe?.Invoke(resumed);
         }
         return s;
     }
@@ -285,6 +289,7 @@ public static partial class BattleEngine
         bool stopBeforeTurnStart = false)
     {
 
+        s = GuardianCombatRules.EndGuarding(s);
         // 4. 死亡判定 + 自動切替
         s = TargetingAutoSwitch.Apply(s);
         // Summons/tokens are not player lives. A dead hero is a defeat even
@@ -385,6 +390,8 @@ public static partial class BattleEngine
         }
 
         s = s with { Phase = BattlePhase.PlayerInput };
+        foreach (var owner in BattleParticipantAccess.EffectiveParticipants(s))
+            s = GuardianCombatRules.FollowSelection(s, owner.ActorInstanceId, owner.TargetAllyIndex);
         // カード制御の敵は味方CPU・プレイヤーより先に行動を予約し、予告を確定させる。
         // 敵の計画はターン開始処理の一部として扱い、味方CPU計画前の基準 state に含める。
         // 敵の計画は予測のみなので、ライブのイベント列には流さない（行動再生の記録には残る）。

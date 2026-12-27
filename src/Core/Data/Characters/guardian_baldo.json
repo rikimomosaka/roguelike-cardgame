@@ -4,25 +4,45 @@
   "name": "不屈闘体バルド",
   "characterClass": "Guardian",
   "releaseWave": 3,
-  "description": "傷を負うほどに闘志を燃やす拳闘士。守りを捨てて一撃を受け、失った体力を拳に込めて反撃する。",
-  "maxHp": 80,
+  "description": "傷を負うほどに闘志を燃やす拳闘士。残した守りで傷を癒やし、積み重ねた攻勢を連撃に変える。",
+  "maxHp": 130,
   "startingGold": 1000,
   "potionSlotCount": 3,
   "heightTier": 5,
   "energyPerTurn": 3,
   "drawPerTurn": 5,
-  "attack": 5,
-  "defense": 4,
+  "attack": 3,
+  "defense": 5,
   "trait": {
     "id": "fighting_spirit",
     "name": "闘魂",
-    "trigger": "OnEnemyAttackHpLoss",
+    "trigger": "BeforeBlockReset",
     "effects": [
       {
         "action": "buff",
         "scope": "self",
-        "name": "strength",
-        "amount": 1
+        "name": "regeneration",
+        "amount": 0,
+        "amountSource": "selfBlock",
+        "amountScalePercent": 10
+      },
+      {
+        "action": "clearBlock",
+        "scope": "self",
+        "amount": 0
+      }
+    ],
+    "clauses": [
+      {
+        "trigger": "OnEnemyAttackHpLoss",
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "strength",
+            "amount": 1
+          }
+        ]
       }
     ]
   },
@@ -30,61 +50,58 @@
     {
       "id": "tactical",
       "name": "捨て身の構え",
-      "comboGaugeCost": 2,
+      "comboGaugeCost": 1,
       "oncePerTurn": true,
       "usesPerTurn": 1,
       "effects": [
         {
-          "action": "spendAllBlock",
-          "scope": "self",
-          "amount": 0
-        },
-        {
           "action": "buff",
           "scope": "self",
           "name": "regeneration",
-          "amount": 2
+          "amount": 1
         },
         {
           "action": "draw",
           "scope": "self",
-          "amount": 1
+          "amount": 1,
+          "condition": {
+            "type": "selfBlockAtLeast",
+            "value": 1
+          }
+        },
+        {
+          "action": "clearBlock",
+          "scope": "self",
+          "amount": 0
         }
       ]
     },
     {
       "id": "ultimate",
-      "name": "不屈の鉄拳",
-      "comboGaugeCost": 7,
+      "name": "不屈の連撃",
+      "comboGaugeCost": 9,
       "oncePerTurn": true,
       "usesPerTurn": 1,
       "effects": [
         {
-          "action": "attack",
+          "action": "attackPerStrength",
           "scope": "single",
           "side": "enemy",
-          "amount": 0,
-          "amountSource": "selfHpLost",
-          "amountScalePercent": 60
-        },
-        {
-          "action": "heal",
-          "scope": "self",
-          "amount": 8
+          "amount": 1
         }
       ]
     }
   ],
   "deck": [
-    "universal_common_heavy_strike",
-    "universal_common_heavy_strike",
     "universal_basic_attack",
     "universal_basic_attack",
-    "universal_basic_attack",
-    "universal_common_immediate_response",
-    "universal_common_immediate_response",
     "universal_basic_defense",
     "universal_basic_defense",
-    "universal_basic_defense"
+    "guardian_basic_shoulder_ram",
+    "guardian_basic_war_cry",
+    "guardian_basic_set_fist",
+    "guardian_basic_hammer_fist",
+    "guardian_basic_brave_face",
+    "guardian_basic_shoulder_ram"
   ]
 }

@@ -26,6 +26,7 @@ public enum CombatSourceKind
     Status = 7,
     CharacterSkill = 8,
     CharacterTrait = 9,
+    JustGuard = 10,
 }
 
 /// <summary>

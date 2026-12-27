@@ -40,6 +40,9 @@ public sealed record CpuSearchLimits(
     int MaxTargetVariants = 24,
     bool ThrowOnSearchError = false)
 {
+    // 比較実験専用。敵や3体以上の補正前の上限を変えない。
+    internal int? SmallPartyTurnBudget { get; init; }
+
     public static CpuSearchLimits Default { get; } = new();
 
     /// <summary>探索を使わない（今までの貪欲法だけで決める）設定。比較・切り分け用。</summary>
@@ -97,6 +100,8 @@ public sealed record CpuSearchLimits(
     /// </summary>
     public CpuSearchLimits ScaledForAllies(int aliveAllies)
     {
+        if (aliveAllies is 1 or 2 && SearchEnabled && SmallPartyTurnBudget is int budget)
+            return this with { MaxNodesPerTurn = budget };
         if (aliveAllies <= FullBudgetAllies || !SearchEnabled) return this;
         double scale = (double)FullBudgetAllies / aliveAllies;
         int perPlan = System.Math.Min(

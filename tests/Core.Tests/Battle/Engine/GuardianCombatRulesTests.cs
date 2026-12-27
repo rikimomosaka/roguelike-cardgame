@@ -32,7 +32,7 @@ public class GuardianCombatRulesTests
         var state = State([target, rearGuard, frontGuard], enemy);
 
         var result = GuardianCombatRules.ApplyEnemyAttack(
-            state, enemy, target.InstanceId, 8, "all", 0, 0);
+            state, enemy, target.InstanceId, 8, "all", 0, BattleFixtures.MinimalCatalog(), Rng(), 0);
 
         Assert.Equal(30, result.UpdatedTarget.CurrentHp);
         Assert.Equal(0, Find(result.State, target.InstanceId).Block.Display(0));
@@ -63,7 +63,7 @@ public class GuardianCombatRulesTests
 
         var result = GuardianCombatRules.ApplyEnemyAttack(
             State([target, guard], enemy), enemy, target.InstanceId,
-            10, "single", 0, 0);
+            10, "single", 0, BattleFixtures.MinimalCatalog(), Rng(), 0);
 
         // (10 - target Block 2 - Cover Block 2) * 1.5 = 9.
         Assert.Equal(21, result.UpdatedTarget.CurrentHp);
@@ -89,7 +89,7 @@ public class GuardianCombatRulesTests
 
         var result = GuardianCombatRules.ApplyEnemyAttack(
             State([target, guard], enemy), enemy, target.InstanceId,
-            5, "single", 0, 0);
+            5, "single", 0, BattleFixtures.MinimalCatalog(), Rng(), 0);
 
         Assert.Equal(30, result.UpdatedTarget.CurrentHp);
         Assert.Equal(0, result.UpdatedTarget.GetStatus(BattleStatusIds.Barrier));
@@ -113,7 +113,7 @@ public class GuardianCombatRulesTests
         var enemy = BattleFixtures.Goblin();
         var state = State([hero], enemy);
         var resolution = GuardianCombatRules.ApplyEnemyAttack(
-            state, enemy, hero.InstanceId, 3, "single", 0, 0);
+            state, enemy, hero.InstanceId, 3, "single", 0, BattleFixtures.MinimalCatalog(), Rng(), 0);
         var events = resolution.Events.ToList();
         int order = events.Count;
 
@@ -145,7 +145,7 @@ public class GuardianCombatRulesTests
         var enemy = BattleFixtures.Goblin();
         var resolution = GuardianCombatRules.ApplyEnemyAttack(
             State([hero], enemy), enemy, hero.InstanceId,
-            3, "single", 0, 0);
+            3, "single", 0, BattleFixtures.MinimalCatalog(), Rng(), 0);
         var events = resolution.Events.ToList();
         int order = events.Count;
 
@@ -190,7 +190,7 @@ public class GuardianCombatRulesTests
     }
 
     [Fact]
-    public void Enemy_multi_hit_can_reward_defensive_stance_once_per_hit()
+    public void Enemy_multi_hit_rewards_stance_once_per_hit_plus_one_exact_block()
     {
         var rearTarget = BattleFixtures.SummonActor(
             "rear", "ally", slotIndex: 0, hp: 20);
@@ -211,9 +211,10 @@ public class GuardianCombatRulesTests
         var (next, events) = EnemyAttackingResolver.Resolve(
             state, Rng(), BattleFixtures.MinimalCatalog(enemies: [definition]));
 
-        Assert.Equal(2, BattleParticipantAccess.GetPrimary(next).ComboGauge);
-        Assert.Equal(2, events.Count(e =>
-            e.Kind == BattleEventKind.ComboGaugeChanged));
+        Assert.Equal(3, BattleParticipantAccess.GetPrimary(next).ComboGauge);
+        Assert.Equal(2, events.Count(e => e.Kind == BattleEventKind.ComboGaugeChanged
+            && e.Source?.DefinitionId == BattleStatusIds.DefensiveStance));
+        Assert.Single(events, e => e.Source?.Kind == CombatSourceKind.JustGuard);
     }
 
     [Fact]

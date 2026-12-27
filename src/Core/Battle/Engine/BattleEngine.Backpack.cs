@@ -29,16 +29,16 @@ public static partial class BattleEngine
         return MixCore(state, owner, first, second, rng, catalog);
     }
 
-    internal static bool CanMix(BattleState state, BattleParticipantState owner) =>
+    internal static bool CanMix(BattleState state, BattleParticipantState owner, DataCatalog catalog) =>
         state.Phase == BattlePhase.PlayerInput
         && state.Outcome == State.BattleOutcome.Pending
-        && owner.CharacterId == Potions.Alchemy.Character && !owner.Backpack.HasOutside
+        && owner.CharacterId == catalog.Alchemist && !owner.Backpack.HasOutside
         && owner.PendingCardPlay == null && !owner.IsReady && IsParticipantActorAlive(state, owner);
 
     private static BattleState MixCore(BattleState state, BattleParticipantState owner, int first, int second,
         IRng rng, DataCatalog catalog)
     {
-        if (!CanMix(state, owner)) throw new InvalidOperationException("今は調合できません。");
+        if (!CanMix(state, owner, catalog)) throw new InvalidOperationException("今は調合できません。");
         var bag = Potions.Alchemy.Mix(owner.Backpack, first, second, owner.AlchemyPool, rng, catalog);
         return IncrementActionRevision(BattleParticipantAccess.Replace(state, owner with { Backpack = bag }));
     }
@@ -101,7 +101,7 @@ public static partial class BattleEngine
         BattleParticipantAccess.TryGet(state, participantId, out var owner)
         && owner.ControllerKind == BattleParticipantControllerKind.Cpu && input.Matches(owner)
         && !owner.IsReady && owner.PendingCardPlay == null && IsParticipantActorAlive(state, owner)
-        && (input.Second == null || (CanMix(state, owner)
+        && (input.Second == null || (CanMix(state, owner, catalog)
             && Potions.Alchemy.Preview(input.First, input.Second, catalog) is { } recipe
             && (!recipe.Draw || !owner.AlchemyPool.IsDefaultOrEmpty)));
 

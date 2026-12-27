@@ -397,7 +397,9 @@ public static class EventResolver
         if (pool.Length == 0) return s;
 
         var id = pool[rng.NextInt(0, pool.Length)];
-        var bag = s.Backpack.ReceiveCard(new(id), Receipt.Event);
+        var bag = s.Backpack.FindReceiptSpace(PackShape.Card) is { } position
+            ? s.Backpack.ReceiveCard(new(id), Receipt.Stored).Move(s.Backpack.NextId, position)
+            : s.Backpack.ReceiveCard(new(id), Receipt.Event);
         return BestiaryTracker.NoteCardsSeen(s with { Backpack = bag }, [id]);
     }
 
@@ -585,7 +587,9 @@ public static class EventResolver
                 ? (gain.PotionId is { Length: > 0 } pid && catalog.Potions.ContainsKey(pid) ? pid : null)
                 : RandomPotion(catalog, rng);
             if (id is null) break;
-            s = s with { Backpack = s.Backpack.Receive(catalog.Potions[id], Receipt.Event) };
+            var definition = catalog.Potions[id];
+            s = BackpackActions.TryStorePotion(s, definition)
+                ?? s with { Backpack = s.Backpack.Receive(definition, Receipt.Event) };
         }
         return s;
     }

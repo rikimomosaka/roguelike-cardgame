@@ -69,10 +69,16 @@ public static class CpuCardPlayPolicy
             allyTarget);
     }
 
+    // ジャストガードで特性が発動し、防御の調整だけを行う技は、札を使った後の先読みで回数を決める。
+    internal static bool FinishesWithGuard(string characterId, DataCatalog catalog) =>
+        catalog.TryGetCharacter(characterId, out var hero)
+        && hero.Trait?.HasTrigger(CharacterTraitTrigger.OnJustGuard) == true
+        && hero.EffectiveSkills.All(skill => skill.Effects.All(e => e.Action is "block" or "blockReserve"));
+
     /// <summary>
     /// CPU が次に使う戦技・奥義（2026-12-08〜）。使える条件（ゲージ・エナジー・回数・位相・封印）を満たす技があれば、その ID。
     /// 両方使える時は戦技（"tactical"）が先、次に奥義（"ultimate"）、ほかの技は定義の順。無ければ null。
-    /// 全キャラ共通の決まりで、「使って得か」の読みは入れていない（満たし次第使う）。
+    /// 先読みできない時は、ジャストガード調整用の技は温存する。
     /// </summary>
     public static string? ChooseSkill(
         BattleState state,
@@ -96,6 +102,7 @@ public static class CpuCardPlayPolicy
         if (actor is null || !actor.IsAlive)
             return null;
 
+        if (FinishesWithGuard(participant.CharacterId, catalog)) return null;
         var projected = BattleParticipantAccess.ProjectToRoot(state, participantId);
         return UsableSkills(projected, participant.CharacterId, actor, catalog)
             .Select((skill, index) => (skill, index))

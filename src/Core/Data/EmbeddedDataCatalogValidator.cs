@@ -51,8 +51,8 @@ internal static class EmbeddedDataCatalogValidator
         "drawCards",
         "discard",
         "searchContingency", "copyContingencies", "drawWithWild", "stealBuff",
-        "temporaryBlock", "nextAttackBlock", "spendAllBlock",
-        "expandBattleBackpackUp", "brewReagent", "fillReagents",
+        "temporaryBlock", "nextAttackBlock", "blockReserve", "preserveBlock", "spendAllBlock", "clearBlock", "attackPerStrength",
+        "expandBattleBackpackUp", "brewReagent", "fillReagents", "brewItem",
         "gainEnergy",
         "gainComboGauge",
         "exhaustCard",
@@ -67,6 +67,7 @@ internal static class EmbeddedDataCatalogValidator
         "setPhase",
         "invertPhase",
         "augmentCards",
+        "saveComboAttacks",
         "resetCombo",
     };
 
@@ -151,9 +152,9 @@ internal static class EmbeddedDataCatalogValidator
             Fail(location, "trigger is required for every implemented relic effect.");
 
         ValidateActionForTrigger(location, effect.Action, effect.Trigger!);
-        // 効果の条件はカード（使った時・アーツ・カード自身の発動タイミング）だけが判定する。
-        if (effect.Condition is not null)
-            Fail(location, "condition is supported only by card effects.");
+        if ((!BattleTriggers.Contains(effect.Trigger!) || effect.Trigger == "OnHit") &&
+            (effect.Condition != null || effect.ComboMin != null || effect.MaxComboMin != null))
+            Fail(location, "常時・戦闘外・命中時には追加の戦闘条件を指定できません。");
 
         if (effect.ChancePercent is < 0 or > 100)
             Fail(location, $"chancePercent must be between 0 and 100, got {effect.ChancePercent}.");
@@ -210,10 +211,38 @@ internal static class EmbeddedDataCatalogValidator
         Fail(location, $"action '{action}' is not supported for trigger '{trigger}' by the current Core.");
     }
 
+    internal static bool IsBattleTrigger(string? trigger) => trigger != null && BattleTriggers.Contains(trigger);
+
+    internal static void ValidatePotionEffect(string location, CardEffect effect)
+    {
+        if (!BattleActions.Contains(effect.Action) || effect.Trigger != null || effect.ChancePercent != null)
+            Fail(location, "消耗品は使用時に発動する戦闘効果を選んでください。");
+        if (!effect.BattleOnly && (effect.Action != "heal" || effect.AmountSource != null ||
+            effect.Condition != null || effect.ComboMin != null || effect.MaxComboMin != null))
+            Fail(location, "戦闘外で使えるのは固定回復だけです。「戦闘中のみ」を指定してください。");
+        ValidateBattleFields(location, effect);
+    }
+
+    internal static string? BrewItemError(CardEffect effect)
+    {
+        if (effect.Scope != EffectScope.Self || effect.Side != null)
+            return "brewItem の対象は自身だけです。";
+        if (effect.Amount < 1 || effect.AmountSource != null)
+            return "brewItem の amount は1以上の固定個数で指定してください。";
+        if (string.IsNullOrWhiteSpace(effect.CardRefId) || Potions.PotionDefinition.IsUpgradedId(effect.CardRefId))
+            return "brewItem の cardRefId には通常形態の薬のIDを指定してください。";
+        return null;
+    }
+
     private static void ValidateBattleFields(string location, CardEffect effect)
     {
         switch (effect.Action)
         {
+            case "brewItem":
+                if (BrewItemError(effect) is { } error) Fail(location, error);
+                break;
+
+            case "attackPerStrength":
             case "attack":
                 if (effect.Scope == EffectScope.Self)
                     Fail(location, "attack requires scope single|random|all.");
@@ -261,14 +290,18 @@ internal static class EmbeddedDataCatalogValidator
 
             case "temporaryBlock":
             case "nextAttackBlock":
+            case "blockReserve":
+            case "preserveBlock":
             case "searchContingency":
             case "copyContingencies":
             case "drawWithWild":
             case "spendAllBlock":
+            case "clearBlock":
             case "expandBattleBackpackUp":
             case "brewReagent":
             case "fillReagents":
             case "augmentCards":
+            case "saveComboAttacks":
             case "selfDamage":
             case "summon":
             case "exhaustCard":

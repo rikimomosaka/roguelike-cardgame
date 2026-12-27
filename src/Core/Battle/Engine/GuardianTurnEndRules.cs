@@ -29,7 +29,13 @@ internal static class GuardianTurnEndRules
             : 0;
         int totalCarry = (int)System.Math.Min(
             int.MaxValue, (long)fortifyCarry + steadfastCarry);
-        return actor with { Block = BlockPool.Settled(totalCarry), NextAttackBlockLimit = 0 };
+        return actor with
+        {
+            Block = BlockPool.Settled(totalCarry),
+            NextAttackBlockLimit = 0,
+            BlockReserve = 0,
+            PreserveBlockThisTurn = false,
+        };
     }
 
     /// <summary>

@@ -135,12 +135,12 @@ public class CpuTurnSearchGimmickTests
     [Fact]
     public void Shion_stays_calm_and_keeps_an_attack_when_only_the_calm_block_holds()
     {
-        // 静。敵の予告は 12。防御 2 枚のブロック 8 は、静のままなら 12 になって全部防げる。
-        // アタックを使うと静が解けて 4 受ける。使わずに静で終えれば、特性でアタックに双究が付いて手札に残る。
+        // 静。敵の予告は 9。防御 2 枚のブロック 6 は、静のままなら 9 になって全部防げる。
+        // アタックを使うと静が解けて 3 受ける。使わずに静で終えれば、特性でアタックに双究が付いて手札に残る。
         string[] hand = { Defense, Defense, Attack };
         BattleState NewState() => NewCharacterBattle(
             Game, Shion, hand, drawPile: PlainDrawPile, phase: ActorPhase.Calm,
-            enemies: new EnemySpec(100, "e_hit12"));
+            enemies: new EnemySpec(100, "e_hit9"));
 
         var result = Plan(NewState(), Game);
         var end = EndOfTurn(result);
@@ -159,7 +159,7 @@ public class CpuTurnSearchGimmickTests
     [Fact]
     public void Shion_turns_to_calm_with_her_skill_and_holds_the_attack()
     {
-        // 動（ブロック 0.5 倍）で、敵の予告は 12。戦技「転身」で静になり（動から使うと守勢 1）、防御 2 枚で (4+1)×2×1.5 = 15。
+        // 動（ブロック 0.5 倍）で、敵の予告は 12。戦技「転身」で静になり（動から使うと守勢 1）、防御 2 枚で (3+1)×2×1.5 = 12。
         // その後でアタックを使うと静が解けるので、使わずに残す。
         string[] hand = { Defense, Defense, Attack };
         BattleState NewState() => NewCharacterBattle(

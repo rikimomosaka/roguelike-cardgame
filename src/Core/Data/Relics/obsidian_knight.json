@@ -1,0 +1,35 @@
+{
+  "id": "obsidian_knight",
+  "name": "黒曜の騎士駒",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T17:30:00Z",
+      "label": "試遊版",
+      "spec": {
+        "rarity": 2,
+        "description": "盤を失った今も、主の一歩先を守る。",
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "statusChanges": [
+              {
+                "name": "dexterity",
+                "amount": 1
+              },
+              {
+                "name": "barrier",
+                "amount": 1
+              }
+            ],
+            "trigger": "OnBattleStart"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
+}

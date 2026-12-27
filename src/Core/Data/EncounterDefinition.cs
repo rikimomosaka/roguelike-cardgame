@@ -9,4 +9,7 @@ namespace RoguelikeCardGame.Core.Data;
 public sealed record EncounterDefinition(
     string Id,
     EnemyPool Pool,
-    IReadOnlyList<string> EnemyIds);
+    IReadOnlyList<string> EnemyIds)
+{
+    public bool EventOnly { get; init; }
+}

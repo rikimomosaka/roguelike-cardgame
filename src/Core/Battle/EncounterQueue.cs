@@ -15,7 +15,7 @@ public static class EncounterQueue
 {
     public static ImmutableArray<string> Initialize(EnemyPool pool, DataCatalog data, IRng rng)
     {
-        var ids = data.Encounters.Values.Where(e => e.Pool == pool).Select(e => e.Id).ToList();
+        var ids = data.Encounters.Values.Where(e => !e.EventOnly && e.Pool == pool).Select(e => e.Id).ToList();
         // Fisher-Yates
         for (int i = ids.Count - 1; i > 0; i--)
         {

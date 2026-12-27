@@ -1,0 +1,35 @@
+{
+  "id": "sage_wreath",
+  "name": "薬草の花冠",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-12-26T17:30:00Z",
+      "label": "試遊版",
+      "spec": {
+        "rarity": 1,
+        "description": "編み込んだ若葉は、摘んだ日の香りを保っている。",
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "statusChanges": [
+              {
+                "name": "regeneration",
+                "amount": 1
+              },
+              {
+                "name": "resistance",
+                "amount": 1
+              }
+            ],
+            "trigger": "OnBattleStart"
+          }
+        ],
+        "implemented": true
+      }
+    }
+  ]
+}

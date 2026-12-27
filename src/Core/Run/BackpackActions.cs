@@ -1,5 +1,6 @@
 using RoguelikeCardGame.Core.Bestiary;
 using RoguelikeCardGame.Core.Data;
+using RoguelikeCardGame.Core.Potions;
 using RoguelikeCardGame.Core.Rewards;
 
 namespace RoguelikeCardGame.Core.Run;
@@ -25,6 +26,15 @@ public static class BackpackActions
         return s with { Backpack = s.Backpack.Move(id, position) };
     }
 
+    // 試薬と同じ順で空きを探し、この品だけを確定する。複数入手で先に溢れた品はそのまま残す。
+    internal static RunState? TryStorePotion(RunState s, PotionDefinition definition)
+    {
+        var bag = s.Backpack;
+        if (bag.FindReceiptSpace(definition.Shape) is not { } position) return null;
+        var stored = bag.Receive(definition, Receipt.Stored).Move(bag.NextId, position);
+        return BestiaryTracker.NotePotionsAcquired(s with { Backpack = stored }, [definition.Id]);
+    }
+
     public static RunState ChooseCard(RunState s, string cardId, DataCatalog catalog)
     {
         RequireSettled(s);
@@ -48,10 +58,7 @@ public static class BackpackActions
         RequireAccess(s);
         if (!s.Backpack.NeedsSorting || s.Backpack.RewardCard?.Id != rewardCardId)
             throw new InvalidOperationException("バックパックの状態が変わりました。");
-        // 抽選・支払い済みのイベント品は同じ個体を再提示する。未整理の間は移動不可。
-        var bag = s.Backpack.Close(confirmed);
-        var pending = s.Backpack.Items.Where(i => i.Origin == Receipt.Event && i.Position == null);
-        return Commit(s, bag with { Items = bag.Items.AddRange(pending) });
+        return Commit(s, s.Backpack.Close(confirmed));
     }
 
     private static RunState Commit(RunState s, BackpackState bag)

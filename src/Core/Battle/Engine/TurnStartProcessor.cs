@@ -38,6 +38,7 @@ internal static class TurnStartProcessor
         var s = ComboTurnBoundaryRules.ResetAtTurnStart(state) with
         {
             Turn = state.Turn + 1,
+            RelicUsesThisTurn = state.RelicUsesThisTurn.Clear(),
         };
         s = BattleCardCostModifierLifecycle.Remove(
             s, CardCostModifierDuration.UntilTurnEnd);

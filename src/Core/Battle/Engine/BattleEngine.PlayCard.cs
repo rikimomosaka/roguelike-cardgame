@@ -217,8 +217,9 @@ public static partial class BattleEngine
             NextCardComboFreePass = newFreePass,
             WildUsedInCurrentCombo = newWildUsed,
             ComboCarryoverPending = false,
-            TargetAllyIndex = targetAllyIndex ?? state.TargetAllyIndex,
         };
+        if (targetAllyIndex is { } selectedAlly)
+            s = SelectAllyTarget(s, selectedAlly, actingActor.InstanceId);
         // カードと一緒に対象を渡すのは「対象を選び直してから使う」のと同じ（予約済みの単体アタックも付いてくる）。
         if (targetEnemyIndex is { } selectedEnemy)
             s = SelectEnemyTarget(s, selectedEnemy, actingActor.InstanceId);

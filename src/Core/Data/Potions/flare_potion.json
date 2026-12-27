@@ -1,0 +1,25 @@
+{
+  "id": "flare_potion",
+  "name": "火翼ポーション",
+  "shape": "#/#",
+  "isPotion": true,
+  "rarity": 2,
+  "effects": [
+    {
+      "action": "buff",
+      "scope": "single",
+      "side": "ally",
+      "statusChanges": [
+        {
+          "name": "strength",
+          "amount": 1
+        },
+        {
+          "name": "pursuit",
+          "amount": 1
+        }
+      ],
+      "battleOnly": true
+    }
+  ]
+}

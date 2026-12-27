@@ -10,9 +10,9 @@
   "potionSlotCount": 3,
   "heightTier": 5,
   "energyPerTurn": 3,
-  "drawPerTurn": 5,
+  "drawPerTurn": 6,
   "attack": 4,
-  "defense": 4,
+  "defense": 3,
   "trait": {
     "id": "travel_medicine_chest",
     "name": "旅の薬箱",
@@ -42,15 +42,15 @@
     }
   ],
   "deck": [
-    "universal_common_heavy_strike",
-    "universal_common_heavy_strike",
     "universal_basic_attack",
     "universal_basic_attack",
-    "universal_basic_attack",
-    "universal_common_immediate_response",
-    "universal_common_immediate_response",
     "universal_basic_defense",
     "universal_basic_defense",
-    "universal_basic_defense"
+    "tactician_basic_kindle",
+    "tactician_basic_appraisal",
+    "tactician_basic_gather_herbs",
+    "tactician_basic_quick_shake",
+    "tactician_basic_smoke_trick",
+    "tactician_basic_kindle"
   ]
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using RoguelikeCardGame.Core.Battle.Definitions;
+using RoguelikeCardGame.Core.Battle.Events;
 using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
@@ -92,6 +93,7 @@ internal sealed partial class CpuTurnSearch
     private readonly string _actorId;
     private readonly IReadOnlyDictionary<string, int> _priorities;
     private readonly bool _cardsAllowed;
+    private readonly bool _guardFinish;
     private readonly ImmutableArray<CombatActor> _alliesAtRoot;
     /// <summary>木を広げるのに使えるノードの数（全体の上限から、仕上げの分を引いた数）。</summary>
     private readonly int _nodeCap;
@@ -103,15 +105,18 @@ internal sealed partial class CpuTurnSearch
     private readonly int _totalCap;
     private readonly Func<bool>? _timeUp;
     private readonly record struct MergeKey(ulong State, bool Chosen, bool Random, int Uses,
-        int Transfers, int Materials, int Mixes, string? LostIds);
+        int Transfers, int Materials, int Mixes, string? LostIds, int Generated, int Filled);
     private readonly Dictionary<MergeKey, Node> _seen = new();
-    private bool _mixTruncated;
+    private bool _expansionTruncated;
     private readonly List<Node> _all = new();
     private readonly ulong _seed;
     private readonly CpuAlchemy? _alchemy;
+    private readonly int _turnRemaining;
+    private readonly CpuSearchStatistics.PlanCounts? _counts;
     private int _nodes;
     private int _replayNodes;
     private bool _budgetHit;
+    private bool _reserveItems;
 
     /// <summary>攻撃対象の仕上げの最中（この間に作ったノードに印を付ける）。</summary>
     private bool _polishing;
@@ -132,8 +137,25 @@ internal sealed partial class CpuTurnSearch
         Func<bool>? timeUp,
         ulong rootFingerprint)
     {
+        if (!isEnemy && CpuSearchStatistics.Current?.OnPlan != null)
+            _counts = new(participantId, root.Turn);
         _catalog = catalog;
         _limits = limits;
+        _turnRemaining = nodeBudget;
+        if (!isEnemy && BattleParticipantAccess.TryGet(root, participantId, out var player))
+        {
+            _guardFinish = CpuCardPlayPolicy.FinishesWithGuard(player.CharacterId, catalog);
+            int actionsLeft = Math.Min(BattleCpuPlanningCoordinator.MaxPlaysPerActor - player.CpuCardPlaysThisTurn,
+                BattleCpuPlanningCoordinator.MaxTotalPlays - root.CpuTotalCardPlaysThisTurn);
+            if (actionsLeft < limits.MaxDepth) _limits = limits with { MaxDepth = Math.Max(0, actionsLeft) };
+            // 生成・抽選の後にもう一度、見えた瓶で考える余地を残す。
+            if (BattleEngine.CanMix(root, player, catalog))
+            {
+                _alchemy = new CpuAlchemy(root, player, catalog);
+                if (nodeBudget >= 192 && (player.ComboGauge > 0 || player.Backpack.Items.Any(i => i.Brewed)))
+                    nodeBudget = Math.Max(128, nodeBudget / 3);
+            }
+        }
         _isEnemy = isEnemy;
         _participantId = participantId;
         _actorId = actorId;
@@ -157,8 +179,6 @@ internal sealed partial class CpuTurnSearch
             actorId,
             participantId,
             catalog);
-        if (!isEnemy && _context.FindParticipant(root) is { } owner && BattleEngine.CanMix(root, owner))
-            _alchemy = new CpuAlchemy(root, owner, catalog);
     }
 
     /// <summary>味方の参加者（主人公・召喚ユニット）の、このターンの残りの計画を作る。</summary>
@@ -287,9 +307,15 @@ internal sealed partial class CpuTurnSearch
         public CpuItemHistory History;
         public int MixesExpanded;
         public bool MoreMixes;
+        public bool DeferredItems;
+        public int Generated; // 直前の手で生成した試薬。抽選後の再計画の評価に使う。
+        public int Filled; // この経路の奥義で補充できた本数。後続の比較にも残す。
+        public int PreparationSlots;
         public double Wins;
         public double Defeats;
         public (double Down, double HpLost) ExpectedLoss;
+        public GuardResult Guard;
+        public (int Gauge, int Uses) GuardCost;
 
         /// <summary>候補を残す時の並べ替え用（ここで終えた点 + まだ使える手札の見込みと、貪欲法で使い切った点の大きい方）。</summary>
         public double RankValue;
@@ -399,6 +425,13 @@ internal sealed partial class CpuTurnSearch
 
     private CpuTurnPlan Run(BattleState rootState)
     {
+        var plan = Search(rootState);
+        if (_counts != null) CpuSearchStatistics.Current?.OnPlan?.Invoke(_counts);
+        return plan;
+    }
+
+    private CpuTurnPlan Search(BattleState rootState)
+    {
         var canonical = Canonicalize(rootState, new CpuSearchRng(CpuSearchRng.Mix(_seed, 0xD3C4UL)));
         var root = new Node
         {
@@ -427,7 +460,9 @@ internal sealed partial class CpuTurnSearch
         // （敵が多い時に、対象の組み合わせでノードを使い切らないように。まずカードの順番を読む）。
         // どの候補も捨てずに読み切れたら、そこで終わり（全部の順番・全部の対象を見た）。
         int width = Math.Max(1, _limits.BeamWidth);
-        int targets = TargetsPerPass[0];
+        int targetPass = 0;
+        int targets = TargetsPerPass[targetPass];
+        bool cardsFirst = !_isEnemy && _context.CanSpendItems && _nodeCap >= 12;
         for (int pass = 0; pass < MaxWideningPasses; pass++)
         {
             bool pruned = false;
@@ -439,18 +474,37 @@ internal sealed partial class CpuTurnSearch
                 foreach (var node in beam)
                 {
                     if (node.Terminal) continue;
+                    // 根の通常手を先に読み、使用・合成を含む再拡幅に本体の約半分を残す。
+                    if (pass == 0 && cardsFirst && depth > 1 && _nodes >= _nodeCap / 2)
+                    {
+                        pruned = true;
+                        break;
+                    }
                     int mixLimit = pass == 0 ? 4 : 8;
-                    if (node.Children is null || (node.MoreTargets && node.TargetsExpanded < targets)
+                    if (node.Children is null || node.DeferredItems || (node.MoreTargets && node.TargetsExpanded < targets)
                         || (node.MoreMixes && node.MixesExpanded < mixLimit))
                     {
                         if (BudgetExhausted()) break;
-                        Expand(node, targets, mixLimit);
+                        _reserveItems = pass == 0 && cardsFirst && depth > 1 && root.DeferredItems;
+                        Expand(node, targets, mixLimit, pass == 0 && cardsFirst);
+                        // 根で通常手がなく、使用・合成を既に読んだ時はその続きを同じ幅で追う。
+                        if (pass == 0 && depth == 1 && !root.DeferredItems) cardsFirst = false;
+                        if (_reserveItems && _budgetHit && _timeUp?.Invoke() != true)
+                        {
+                            // 初巡の続きが残り枠に達した。部分展開した枝は再利用し、根の使用・合成へ戻る。
+                            _budgetHit = false;
+                            _expansionTruncated = true;
+                            pruned = true;
+                        }
+                        _reserveItems = false;
                     }
-                    if (node.MoreTargets || (node.MoreMixes && node.MixesExpanded < 8))
+                    if (node.DeferredItems || node.MoreTargets || (node.MoreMixes && node.MixesExpanded < 8))
                         pruned = true;
                     foreach (var child in node.Children!)
                     {
-                        if (visited.Add(child))
+                        // 安全な局面では、複数本の抽選後の手順は実際に素材が見えてから読む。
+                        // 被弾の恐れがある時は、生成後に防げるかもここで比較する。
+                        if ((child.Generated <= 1 || root.AllyLoss != default) && visited.Add(child))
                             children.Add(child);
                     }
                     if (_budgetHit) break;
@@ -462,24 +516,31 @@ internal sealed partial class CpuTurnSearch
             }
             if (_budgetHit || !pruned)
                 break;
+            // 合成を先送りした場合、まず狭い幅で使用までの手順を読み切ってから広げる。
+            if (pass == 0 && root.DeferredItems && _alchemy != null) continue;
             width *= WideningFactor;
-            targets = TargetsPerPass[Math.Min(pass + 1, TargetsPerPass.Length - 1)];
+            targets = TargetsPerPass[Math.Min(++targetPass, TargetsPerPass.Length - 1)];
         }
 
+        if (_counts != null)
+        {
+            _counts.NotExpanded = _all.Append(root).Count(n => !n.Terminal
+                && (!n.ChildrenComplete || n.DeferredItems || n.MoreTargets || n.MoreMixes));
+        }
         int rootChildren = root.Children?.Count ?? 0;
         bool depthOneComplete = root.Children is not null && root.ChildrenComplete;
         if (depthOneComplete || !_budgetHit)
         {
-            // 使用候補が高得点でも、薬なしで防げる対照を先に確定する。
+            // 最良の続きの再構築を先に行い、消費なしの防御案も残す。
+            MaterializeBestDive(root, rootPending);
             if (!rootPending && _context.CanSpendItems && _all.Any(n => n.History.Spent > 0)
                 && !_all.Any(n => n.History.Spent == 0 && n.AllyLoss == default))
-                MaterializeDive(root);
-            MaterializeBestDive(root, rootPending);
+                MaterializeDive(root, allowBrewed: false);
             PolishTargets(root, rootPending);
         }
         bool hadLegalAction = rootChildren > 0;
         // 標本の読み直しでも上限に当たるので、探索そのものが途中で切れたかは、ここで控えておく。
-        bool truncated = _budgetHit || _mixTruncated;
+        bool truncated = _budgetHit || _expansionTruncated;
         if (!depthOneComplete && _budgetHit)
         {
             return new CpuTurnPlan(
@@ -521,7 +582,7 @@ internal sealed partial class CpuTurnSearch
 
     private (int Down, long HpLost) AllyLoss(BattleState previewed)
     {
-        if (_isEnemy || !_context.CanSpendItems) return default;
+        if (_isEnemy || !(_context.CanSpendItems || _guardFinish)) return default;
         int down = 0;
         long lost = 0;
         foreach (var ally in _alliesAtRoot)
@@ -549,15 +610,23 @@ internal sealed partial class CpuTurnSearch
     {
         if (_budgetHit) return true;
         int next = _isEnemy ? 1 : MaxNodesPerAllyChild;
-        if (_nodes + next > _nodeCap || (_timeUp is not null && _timeUp()))
+        int cap = _reserveItems ? _nodeCap / 2 : _nodeCap;
+        if (_nodes + next > cap || (_timeUp is not null && _timeUp()))
             _budgetHit = true;
         return _budgetHit;
     }
 
-    private static bool IsBetter(Node candidate, Node current) =>
-        candidate.StopValue > current.StopValue + Epsilon
-        || (Math.Abs(candidate.StopValue - current.StopValue) <= Epsilon
-            && ComparePath(candidate.RankPath, current.RankPath) < 0);
+    private bool IsBetter(Node candidate, Node current)
+    {
+        if (_guardFinish)
+        {
+            int guard = CompareGuard(candidate, current);
+            if (guard != 0) return guard > 0;
+        }
+        return candidate.StopValue > current.StopValue + Epsilon
+            || (Math.Abs(candidate.StopValue - current.StopValue) <= Epsilon
+                && ComparePath(candidate.RankPath, current.RankPath) < 0);
+    }
 
     private static int ComparePath(int[] left, int[] right)
     {
@@ -601,8 +670,19 @@ internal sealed partial class CpuTurnSearch
                             && p.Backpack.Items.Any(i => i.DefinitionId == input.First.DefinitionId
                                 && i.Brewed == input.First.Brewed))))
                 .FirstOrDefault());
-            Reserve(ordered.FirstOrDefault(n => n.History.Mixes > 0));
+            // 霊薬をすぐ飲む枝だけでなく、さらに合成して神薬に届く枝も残す。
+            Reserve(ordered.FirstOrDefault(n => n.Step?.Kind == CpuPlannedStepKind.Mix && n.History.Spent == 0)
+                ?? ordered.FirstOrDefault(n => n.History.Mixes > 0));
+            Reserve(ordered.Where(n => n.PreparationSlots > 0)
+                .OrderByDescending(n => n.PreparationSlots).FirstOrDefault());
+            // 被弾がある時は、試薬で防御札を使い、確実に被害を抑えてから補充する手も残す。
+            Reserve(ordered.Where(n => n.PreparationSlots > 0 && !n.UsedRandom)
+                .OrderBy(n => n.AllyLoss).ThenByDescending(n => n.PreparationSlots).FirstOrDefault());
+            Reserve(ordered.FirstOrDefault(n => n.History.Mixes > 0 && n.History.Carry == 0
+                && n.Step?.Input is { Second: null, First.Brewed: true }));
             Reserve(ordered[0]);
+            Reserve(ordered.Where(n => n.Filled > 0 && n.History.Carry == 0)
+                .OrderByDescending(n => n.Filled).FirstOrDefault());
         }
         if (depth == 1)
         {
@@ -667,7 +747,7 @@ internal sealed partial class CpuTurnSearch
 
     /// <summary>同じ状態かを見分ける鍵（状態の指紋 + まだ中身を知らないカードの集まり）。</summary>
     private static MergeKey SeenKey(ulong fingerprint, ImmutableHashSet<string> unknown,
-        CpuItemHistory history, bool chosen, bool random)
+        CpuItemHistory history, bool chosen, bool random, int generated = 0, int filled = 0)
     {
         ulong sum = 0;
         foreach (string id in unknown)
@@ -678,14 +758,14 @@ internal sealed partial class CpuTurnSearch
         }
         return new(unknown.IsEmpty ? fingerprint : CpuSearchRng.Mix(fingerprint, sum), chosen, random,
             history.Uses, history.Transfers, history.Materials, history.Mixes,
-            history.Carry == 0 ? null : string.Join(',', history.Lost!));
+            history.Carry == 0 ? null : string.Join(',', history.Lost!), generated, filled);
     }
 
     /// <summary>
     /// ノードを広げる（子を作って node.Children に足す）。上限に当たったら、作れた分だけで止める。
     /// 単体を狙うカードは、対象の候補の targetLimit 番目までを子にする。前に広げた時より増えていれば、増えた分だけ足す。
     /// </summary>
-    private void Expand(Node node, int targetLimit, int mixLimit)
+    private void Expand(Node node, int targetLimit, int mixLimit, bool cardsFirst)
     {
         bool first = node.Children is null;
         node.Children ??= new List<Node>();
@@ -712,31 +792,37 @@ internal sealed partial class CpuTurnSearch
         }
 
         int fromTarget = first ? 0 : node.TargetsExpanded;
-        if (!first && fromTarget >= targetLimit && !node.MoreMixes) return;
+        if (!first && fromTarget >= targetLimit && !node.MoreMixes && !node.DeferredItems) return;
         bool moreTargets = false;
+        bool deferred = node.DeferredItems;
         var actions = _isEnemy
             ? (first ? EnumerateEnemyActions(node) : new List<CandidateAction>())
-            : EnumerateAllyActions(node, fromTarget, targetLimit, out moreTargets);
+            : EnumerateAllyActions(node, fromTarget, targetLimit, out moreTargets,
+                includeItems: first || node.DeferredItems, cardsFirst: cardsFirst);
         // 通常手・選択分岐を先に読み切り、合成は残りの枠だけ使う。
-        if (_alchemy != null && (first || node.MoreMixes) && BattleEngine.CanMix(node.State, participant))
+        if (!node.DeferredItems && _alchemy != null && (node.MixesExpanded == 0 || node.MoreMixes)
+            && BattleEngine.CanMix(node.State, participant, _catalog))
         {
             var pairs = _alchemy.Ranked(participant);
-            if (first) CpuSearchStatistics.Current?.RecordPairs(participant.Backpack, pairs.Length);
+            if (node.MixesExpanded == 0) CpuSearchStatistics.Current?.RecordPairs(participant.Backpack, pairs.Length);
             foreach (var pair in pairs.Skip(node.MixesExpanded).Take(mixLimit - node.MixesExpanded))
             {
                 actions.Add(new CandidateAction(CpuPlannedStepKind.Mix, -1, string.Empty,
                     pair.First.DefinitionId, null, null, null, CpuBackpackInput.Of(participant, pair.First, pair.Second)));
             }
             node.MoreMixes = pairs.Length > mixLimit;
-            _mixTruncated |= node.MoreMixes && mixLimit == 8;
+            _expansionTruncated |= node.MoreMixes && mixLimit == 8;
         }
+        // 先送りした根の使用と合成は、新しい対象より先に試す。
+        if (deferred && node.Parent == null)
+            actions = actions.OrderBy(a => a.Input == null).ToList();
         foreach (var action in actions)
         {
             if (action.Kind == CpuPlannedStepKind.Mix)
             {
                 if (_nodes + MaxNodesPerAllyChild > _nodeCap)
                 {
-                    _mixTruncated = node.MoreMixes = true;
+                    _expansionTruncated = node.MoreMixes = true;
                     break;
                 }
                 node.MixesExpanded++;
@@ -750,8 +836,9 @@ internal sealed partial class CpuTurnSearch
             {
                 next = ApplyAction(node.State, action, rng);
             }
-            catch (InvalidOperationException)
+            catch (InvalidOperationException error)
             {
+                _counts?.Reject(error.Message);
                 // エンジンが受け付けない手（候補の作り方とエンジンの判定がずれた時）は、候補から外すだけ。
                 continue;
             }
@@ -838,8 +925,9 @@ internal sealed partial class CpuTurnSearch
                     after = BattleEngine.ResolveCardChoice(
                         state, _participantId, option, optionRng, _catalog).Item1;
                 }
-                catch (InvalidOperationException)
+                catch (InvalidOperationException error)
                 {
+                    _counts?.Reject(error.Message);
                     continue;
                 }
                 ResolveChoices(
@@ -876,7 +964,7 @@ internal sealed partial class CpuTurnSearch
         Array.Copy(parent.RankPath, rankPath, parent.RankPath.Length);
         rankPath[^1] = rank;
         double bonus = parent.Bonus
-            + (action.Kind == CpuPlannedStepKind.Mix ? 0 : _context.Weights.ActionUsed)
+            + (action.Input == null ? _context.Weights.ActionUsed : 0)
             + _context.Weights.DrawTiming * newlyDrawn * Math.Min(3, participant?.Energy ?? 0);
         bool isRootChild = parent.Parent is null;
         int rootIndex = isRootChild ? parent.Children!.Count : parent.RootIndex;
@@ -893,7 +981,16 @@ internal sealed partial class CpuTurnSearch
 
         var history = parent.History.After(action.Input, participant);
         bool chosen = AttackTargetChosenAfter(parent, action);
-        var key = SeenKey(fingerprint, unknown, history, chosen, parent.UsedRandom || usedRandom);
+        // 同じ在庫でも、最後が生成ならその時点で見えた素材を使う再計画がある。
+        int generated = GeneratedBy(parent.State, step, participant);
+        var guardCost = parent.GuardCost;
+        if (_guardFinish && step.SkillId != null)
+        {
+            guardCost.Gauge += _context.FindParticipant(parent.State)!.ComboGauge - participant!.ComboGauge;
+            guardCost.Uses++;
+        }
+        int filled = _alchemy?.Fill is { } fill && action.SkillId == fill.Id ? generated : parent.Filled;
+        var key = SeenKey(fingerprint, unknown, history, chosen, parent.UsedRandom || usedRandom, generated, filled);
         if (_seen.TryGetValue(key, out var existing) && existing.Depth <= parent.Depth + 1)
         {
             // 別の順番で同じ状態に着いた。ノードは 1 つだけにして、この親からもたどれるようにする。
@@ -912,6 +1009,7 @@ internal sealed partial class CpuTurnSearch
                 double delta = bonus - existing.Bonus;
                 existing.Parent = parent;
                 existing.Step = step;
+                existing.GuardCost = guardCost;
                 existing.Bonus = bonus;
                 existing.RankPath = rankPath;
                 existing.RootIndex = rootIndex;
@@ -935,10 +1033,16 @@ internal sealed partial class CpuTurnSearch
             UsedRandom = parent.UsedRandom || usedRandom,
             Bonus = bonus,
             Step = step,
+            GuardCost = guardCost,
             History = history,
+            Generated = generated,
+            Filled = filled,
             FromPolish = _polishing,
             AttackTargetChosen = chosen,
         };
+        if (participant != null && history.Carry == 0 && (action.Input != null || history.Spent + history.Mixes is > 0 and <= 3)
+            && child.Depth < _limits.MaxDepth && _alchemy?.CanPrepare(participant) == true)
+            child.PreparationSlots = CpuAlchemy.Slots(participant.Backpack);
         _seen[key] = child;
 
         if (state.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending
@@ -947,6 +1051,7 @@ internal sealed partial class CpuTurnSearch
             // その場で勝敗が付いた（自傷などで）。先読みは要らない。
             child.Terminal = true;
             child.AllyLoss = AllyLoss(state);
+            child.Guard = new GuardResult(false, child.AllyLoss.HpLost);
             child.ExpectedLoss = child.AllyLoss;
             child.Wins = state.Outcome == State.BattleOutcome.Victory ? 1 : 0;
             child.Defeats = state.Outcome == State.BattleOutcome.Defeat ? 1 : 0;
@@ -969,6 +1074,10 @@ internal sealed partial class CpuTurnSearch
             _all.Add(child);
         return child;
     }
+
+    private int GeneratedBy(BattleState before, CpuPlannedStep step, BattleParticipantState? after) =>
+        _alchemy != null && step.SkillId != null && after != null && _context.FindParticipant(before) is { } owner
+            ? after.Backpack.NextId - owner.Backpack.NextId : 0;
 
     // ------------------------------------------------------------------
     // 貪欲法の続き（どの枝が有望かの見積もり）
@@ -1001,6 +1110,8 @@ internal sealed partial class CpuTurnSearch
         var probe = new Node
         {
             State = start.State,
+            Step = start.Step,
+            History = start.History,
             Unknown = start.Unknown,
             PreviewedOpponents = start.PreviewedOpponents,
             AttackTargetChosen = start.AttackTargetChosen,
@@ -1010,10 +1121,10 @@ internal sealed partial class CpuTurnSearch
         int steps = 0;
         bool skillUsed = false;
         double beforeSkills = double.NegativeInfinity;
-        for (; steps < MaxDiveSteps; steps++)
+        for (; steps < MaxDiveSteps && start.Depth + steps < _limits.MaxDepth; steps++)
         {
             if (!TryPickDiveAction(probe, out var action)) break;
-            if (action.Kind == CpuPlannedStepKind.Skill && !skillUsed)
+            if (!skillUsed && action.Kind is CpuPlannedStepKind.Skill or CpuPlannedStepKind.Backpack)
             {
                 // カードだけ使い切った所の点を控える（戦技・奥義を使わない方が良い時のため）。
                 skillUsed = true;
@@ -1024,8 +1135,9 @@ internal sealed partial class CpuTurnSearch
             {
                 next = ApplyStep(probe.State, StepOf(action), rng);
             }
-            catch (InvalidOperationException)
+            catch (InvalidOperationException error)
             {
+                _counts?.Reject(error.Message);
                 break;
             }
             if (ReferenceEquals(next, probe.State)) break;
@@ -1033,7 +1145,7 @@ internal sealed partial class CpuTurnSearch
             var unknown = UnknownAfter(
                 probe.State, probe.Unknown, next, ImmutableArray<ImmutableArray<string>>.Empty, out int newlyDrawn);
             var participant = _context.FindParticipant(next);
-            bonus += _context.Weights.ActionUsed
+            bonus += (action.Input == null ? _context.Weights.ActionUsed : 0)
                 + _context.Weights.DrawTiming * newlyDrawn * Math.Min(3, participant?.Energy ?? 0);
             if (next.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending
                 || next.Phase != BattlePhase.PlayerInput)
@@ -1044,6 +1156,7 @@ internal sealed partial class CpuTurnSearch
             probe = new Node
             {
                 State = next,
+                History = probe.History.After(action.Input, participant),
                 Unknown = unknown,
                 PreviewedOpponents = AfterDiveAttack(probe, action),
                 AttackTargetChosen = AttackTargetChosenAfter(probe, action),
@@ -1079,11 +1192,10 @@ internal sealed partial class CpuTurnSearch
     /// <summary>
     /// 貪欲法の続きの次の 1 手: 価値のあるカードを貪欲法の順で。使えるカードが無ければ、奥義 → 戦技（使えるなら）。
     /// </summary>
-    private bool TryPickDiveAction(Node probe, out CandidateAction action)
+    private bool TryPickDiveAction(Node probe, out CandidateAction action, bool allowBrewed = true)
     {
         action = default;
         var actions = EnumerateAllyActions(probe, fromTarget: 0, toTarget: 1, out _, includeItems: false);
-        if (actions.Count == 0) return false;
         var participant = _context.FindParticipant(probe.State);
         foreach (var candidate in actions)
         {
@@ -1097,6 +1209,27 @@ internal sealed partial class CpuTurnSearch
             return true;
         }
 
+        // 既知の有効札にあと1だけ足りない場合。使用後は実際に払える札を列挙し直す。
+        if (allowBrewed && _context.BrewEnergy && participant != null && _cardsAllowed
+            && participant.Backpack.Items.Any(i => i.Brewed) && participant.Energy < int.MaxValue
+            && _context.FindActor(probe.State) is { } actor)
+        {
+            var projected = BattleParticipantAccess.ProjectToRoot(probe.State, _participantId);
+            var payable = PlayableCards(probe, projected with { Energy = participant.Energy + 1 }, actor);
+            if (payable.Any(c => c.PayableCost == participant.Energy + 1 && _context.WorthOf(c.Card) > 0))
+            {
+                var bottles = new List<CandidateAction>();
+                AddBackpackActions(participant, projected, actor, projected.Allies.IndexOf(actor), bottles, safe: true);
+                foreach (var bottle in bottles)
+                {
+                    if (bottle.Input?.First.Brewed != true) continue;
+                    action = bottle;
+                    return true;
+                }
+            }
+        }
+        // 防御調整を貪欲に使い切ると、途中で成立するジャストガードを見落とす。各回の判定は本探索に任せる。
+        if (_guardFinish) return false;
         bool found = false;
         int bestOrder = int.MaxValue;
         foreach (var candidate in actions)
@@ -1173,11 +1306,11 @@ internal sealed partial class CpuTurnSearch
         if (best != null) MaterializeDive(best);
     }
 
-    private void MaterializeDive(Node current)
+    private void MaterializeDive(Node current, bool allowBrewed = true)
     {
-        for (int i = 0; i < MaxDiveSteps && !current.Terminal && _nodes < _diveCap; i++)
+        for (int i = 0; i < MaxDiveSteps && current.Depth < _limits.MaxDepth && !current.Terminal && _nodes < _diveCap; i++)
         {
-            if (!TryPickDiveAction(current, out var action)) break;
+            if (!TryPickDiveAction(current, out var action, allowBrewed)) break;
             var child = AddSingleChild(current, action);
             if (child is null) break;
             current = child;
@@ -1195,6 +1328,12 @@ internal sealed partial class CpuTurnSearch
         bool score = true)
     {
         node.Children ??= new List<Node>();
+        // 対象を替えると途中の生成結果も変わり得る。標本比較とは違い、元の個体だけを認める。
+        if (action.Input is { } input && (_context.FindParticipant(node.State) is not { } owner || !input.Matches(owner)))
+        {
+            _counts?.Reject(_polishing ? "対象変更後の使用者・個体不一致" : "続きの使用者・個体不一致");
+            return null;
+        }
         ulong actionSeed = CpuSearchRng.Mix(
             _seed, CpuSearchRng.Mix(node.VisibleSeed, ActionKey(action)));
         var rng = new CpuSearchRng(actionSeed);
@@ -1203,8 +1342,9 @@ internal sealed partial class CpuTurnSearch
         {
             next = ApplyAction(node.State, action, rng);
         }
-        catch (InvalidOperationException)
+        catch (InvalidOperationException error)
         {
+            _counts?.Reject(error.Message);
             return null;
         }
 
@@ -1234,8 +1374,9 @@ internal sealed partial class CpuTurnSearch
                 next = BattleEngine.ResolveCardChoice(
                     next, _participantId, selection, optionRng, _catalog).Item1;
             }
-            catch (InvalidOperationException)
+            catch (InvalidOperationException error)
             {
+                _counts?.Reject(error.Message);
                 return null;
             }
             consumed += optionRng.Consumed;
@@ -1504,7 +1645,8 @@ internal sealed partial class CpuTurnSearch
     /// </summary>
     private void Score(Node node, int sample)
     {
-        double value = Preview(node.State, sample, strata: 1, out bool previewUsedRandom, out var previewed);
+        double value = Preview(node.State, sample, strata: 1, out bool previewUsedRandom, out var previewed,
+            node);
         node.PreviewedOpponents = _isEnemy ? previewed.Allies : previewed.Enemies;
         node.AllyLoss = AllyLoss(previewed);
         node.ExpectedLoss = node.AllyLoss;
@@ -1520,24 +1662,49 @@ internal sealed partial class CpuTurnSearch
     }
 
     private double Preview(
-        BattleState state, int sample, int strata, out bool usedRandom, out BattleState previewed)
+        BattleState state, int sample, int strata, out bool usedRandom, out BattleState previewed, Node? node = null)
     {
         // 先読みの乱数は、どのノードでも同じ種から始める（ノード同士を同じ運で比べる）。標本は最初の 1 回だけ層別にずらす。
         var rng = new CpuSearchRng(CpuSearchRng.Mix(_seed, 0x9E11UL), sample, strata);
         try
         {
-            previewed = BattleEngine.PreviewQueuedTurnUntilTurnStart(
-                WithoutForeignChoices(state), rng, _catalog, ChooseDuringPreview);
+            var ready = WithoutForeignChoices(state);
+            previewed = _guardFinish && node != null
+                ? PreviewGuard(ready, rng, node)
+                : BattleEngine.PreviewQueuedTurnUntilTurnStart(ready, rng, _catalog, ChooseDuringPreview);
         }
         catch (InvalidOperationException)
         {
+            if (_counts != null) _counts.PreviewFailed++;
+            if (_limits.ThrowOnSearchError) throw;
             previewed = state;
         }
         usedRandom = rng.Consumed > 0;
         double score = CpuStateEvaluator.Evaluate(previewed, _context);
         if (_alchemy != null && _context.FindParticipant(previewed) is { } owner)
-            score += _alchemy.Future(previewed, owner);
+            score += _alchemy.Future(previewed, owner, node?.Generated > 0,
+                node is { History.Uses: > 0, Filled: 0 });
         return score;
+    }
+
+    private BattleState PreviewGuard(BattleState ready, CpuSearchRng rng, Node node)
+    {
+        bool just = false;
+        long damage = 0;
+        void Observe(IReadOnlyList<BattleEvent> events)
+        {
+            foreach (var e in events)
+            {
+                if (e.TargetInstanceId == _actorId && e.BlockImpact?.Kind == GuardKind.JustGuard)
+                    just = true;
+                if (e.ActualHpLoss is > 0 && _alliesAtRoot.Any(a => a.InstanceId == e.TargetInstanceId))
+                    damage += e.ActualHpLoss.Value;
+            }
+        }
+        var result = BattleEngine.PreviewQueuedTurnUntilTurnStart(ready, rng, _catalog, ChooseDuringPreview, Observe);
+        // 回復で相殺された被弾も、解決前の札で失った HP も無傷にはしない。
+        node.Guard = new GuardResult(just, Math.Max(damage, AllyLoss(result).HpLost));
+        return result;
     }
 
     /// <summary>先読みの途中（残光の再実行・伏策）で出た選択待ちへの答え。探索はせず、価値の見積もりで 1 つ決める。</summary>
@@ -1673,17 +1840,43 @@ internal sealed partial class CpuTurnSearch
         // 山札の混ぜ方は標本ごとに別（引く物が違う）。手順の中の乱数は、最初の 1 回を標本どうしで均等にずらす。
         ulong sampleSeed = CpuSearchRng.Mix(_seed, 0x5A3D1EUL + (ulong)sample * 104729UL);
         var state = Canonicalize(rootState, new CpuSearchRng(CpuSearchRng.Mix(sampleSeed, 0xD3C4UL)));
-        var steps = new List<CpuPlannedStep>();
+        var steps = new List<Node>();
         for (var node = target; node.Parent is not null; node = node.Parent)
-            steps.Add(node.Step!);
+            steps.Add(node);
         steps.Reverse();
 
         var replayNode = new Node { State = state };
         double bonus = 0;
         var rng = new CpuSearchRng(CpuSearchRng.Mix(_seed, 0x7E91AUL), sample, strata, firstChoices);
-        foreach (var step in steps)
+        Dictionary<int, (PackItem Expected, PackItem Actual)>? reagents = null;
+        foreach (var planned in steps)
         {
+            var step = planned.Step!;
             var before = replayNode;
+            if (step.Input is { } pack)
+            {
+                var owner = _context.FindParticipant(before.State);
+                if (owner == null) break;
+                if (!pack.Matches(owner))
+                {
+                    // 読み直し専用。同じ生成手の同じ順の未変換試薬だけ、同じ味方へ直接使う。
+                    if (step.Kind != CpuPlannedStepKind.Backpack || pack.Second != null
+                        || step.TargetAllyIndex is not int ally || step.TargetEnemyIndex != null
+                        || ally < 0 || ally >= before.State.Allies.Length || !before.State.Allies[ally].IsAlive
+                        || ally >= planned.Parent!.State.Allies.Length
+                        || before.State.Allies[ally].InstanceId != planned.Parent.State.Allies[ally].InstanceId
+                        || reagents == null || !reagents.TryGetValue(pack.First.Id, out var pair)
+                        || pair.Expected != pack.First || !(pack with { First = pair.Actual }).Matches(owner))
+                    {
+                        if (_counts != null) _counts.ReplayStopped++;
+                        break;
+                    }
+                    step = step with { Input = CpuBackpackInput.Of(owner, pair.Actual),
+                        CardDefinitionId = pair.Actual.DefinitionId };
+                }
+                reagents?.Remove(pack.First.Id);
+                if (pack.Second != null) reagents?.Remove(pack.Second.Id);
+            }
             BattleState next;
             try
             {
@@ -1691,27 +1884,58 @@ internal sealed partial class CpuTurnSearch
             }
             catch (InvalidOperationException)
             {
+                if (_counts != null) _counts.ReplayStopped++;
                 break;
             }
-            if (ReferenceEquals(next, before.State)) break;
+            if (ReferenceEquals(next, before.State))
+            {
+                if (_counts != null) _counts.ReplayStopped++;
+                break;
+            }
 
             var unknown = UnknownAfter(
                 before.State, before.Unknown, next, step.ChoiceSelections, out int newlyDrawn);
             var participant = _context.FindParticipant(next);
-            bonus += (step.Kind == CpuPlannedStepKind.Mix ? 0 : _context.Weights.ActionUsed)
+            if (!_isEnemy && participant != null && step.SkillId is { } id
+                && _catalog.TryGetCharacter(participant.CharacterId, out var character)
+                && character.EffectiveSkills.Any(s => s.Id == id &&
+                    s.Effects.Any(e => e.Action is "brewReagent" or "fillReagents"))
+                && _context.FindParticipant(before.State) is { } prior
+                && _context.FindParticipant(planned.Parent!.State) is { } expectedBefore
+                && _context.FindParticipant(planned.State) is { } expectedAfter
+                && prior.Backpack.NextId == expectedBefore.Backpack.NextId
+                && participant.Backpack.NextId == expectedAfter.Backpack.NextId)
+            {
+                for (int i = prior.Backpack.NextId; i < participant.Backpack.NextId; i++)
+                {
+                    var original = expectedAfter.Backpack.Get(i);
+                    var actual = participant.Backpack.Get(i);
+                    if (original is { Brewed: true, Card: null, DefinitionId: Potions.Alchemy.Spark or Potions.Alchemy.Frost }
+                        && actual.DefinitionId is Potions.Alchemy.Spark or Potions.Alchemy.Frost
+                        && actual == (original with { DefinitionId = actual.DefinitionId }))
+                        (reagents ??= new())[i] = (original, actual);
+                }
+            }
+            bonus += (step.Input == null ? _context.Weights.ActionUsed : 0)
                 + _context.Weights.DrawTiming * newlyDrawn * Math.Min(3, participant?.Energy ?? 0);
-            replayNode = new Node { State = next, Unknown = unknown, History = before.History.After(step.Input, participant) };
+            replayNode = new Node
+            {
+                State = next, Unknown = unknown, History = before.History.After(step.Input, participant),
+                Generated = GeneratedBy(before.State, step, participant),
+                Filled = planned.Filled,
+            };
             if (next.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending
                 || next.Phase != BattlePhase.PlayerInput)
                 return Measure(next, CpuStateEvaluator.Evaluate(next, _context) + bonus, replayNode.History);
         }
 
         _nodes++;
-        double value = Preview(replayNode.State, sample, strata, out _, out var previewed);
+        double value = Preview(replayNode.State, sample, strata, out _, out var previewed,
+            replayNode);
         var finalParticipant = _context.FindParticipant(replayNode.State);
         value += CpuStateEvaluator.UnknownDrawValue(
             replayNode.Unknown.Count, finalParticipant?.Energy ?? 0, _context);
-        return Measure(previewed, value + bonus, replayNode.History);
+        return Measure(previewed, value + bonus, replayNode.History) with { Guard = replayNode.Guard };
     }
 
     /// <summary>計画の 1 手を、今の状態へ当てはめて進める（カードは個体の ID で手札から探す）。進められなければ元の状態を返す。</summary>
@@ -1911,12 +2135,19 @@ internal sealed partial class CpuTurnSearch
 
     // 薬は強化込みの定義・調合印ごとに代表を選び、次の手で残りを改めて列挙する。
     private void AddBackpackActions(BattleParticipantState owner, BattleState projected, CombatActor actor, int actorIndex,
-        List<CandidateAction> actions)
+        List<CandidateAction> actions, bool safe)
     {
         var seen = new HashSet<(string Definition, bool Brewed)>();
-        foreach (var item in projected.Backpack.Items)
+        IEnumerable<PackItem> items = _alchemy?.CanPrepare(owner) == true
+            ? _alchemy.BySpace(projected.Backpack) : projected.Backpack.Items;
+        foreach (var item in items)
         {
             if (BattleEngine.BackpackRestriction(projected, actor, item, _catalog) != null) continue;
+            if (safe && !item.Brewed && !_context.Boss)
+            {
+                if (_counts != null) _counts.SafeSkipped++;
+                continue;
+            }
             var input = CpuBackpackInput.Of(owner, item);
             if (item.Card != null)
             {
@@ -1935,8 +2166,15 @@ internal sealed partial class CpuTurnSearch
                 ? AllyTargets(projected, actorIndex) : [null];
             foreach (var enemy in enemies)
             foreach (var ally in allies)
+            {
+                // 空きを作るためだけに持込の回復・防御を使わない。
+                if (!item.Brewed && _context.Boss
+                    && (potion.Effects.All(e => e.Action == "heal") && ally is int target
+                        && projected.Allies[target].CurrentHp >= projected.Allies[target].MaxHp
+                        || safe && potion.Effects.All(e => e.Action == "block"))) continue;
                 actions.Add(new CandidateAction(CpuPlannedStepKind.Backpack, -1,
                     $"pack:{_participantId}:{item.Id}", item.DefinitionId, enemy, ally, null, input));
+            }
         }
     }
 
@@ -1946,7 +2184,7 @@ internal sealed partial class CpuTurnSearch
     /// </summary>
     /// <param name="moreTargets">toTarget 番目より後ろにも、対象の候補がある。</param>
     private List<CandidateAction> EnumerateAllyActions(
-        Node node, int fromTarget, int toTarget, out bool moreTargets, bool includeItems = true)
+        Node node, int fromTarget, int toTarget, out bool moreTargets, bool includeItems = true, bool cardsFirst = false)
     {
         moreTargets = false;
         var result = new List<CandidateAction>();
@@ -1982,7 +2220,8 @@ internal sealed partial class CpuTurnSearch
             }
         }
 
-        if (!_cardsAllowed) return result;
+        // 戦技を使い始めた枝では、もう札や品を挟まない。同じ手順のカード先行の枝で比較する。
+        if (!_cardsAllowed || (_guardFinish && node.Step?.Kind == CpuPlannedStepKind.Skill)) return result;
         foreach (var candidate in PlayableCards(node, projected, actor))
         {
             var effects = EffectsOf(candidate.Definition, candidate.Card.IsUpgraded);
@@ -2036,9 +2275,12 @@ internal sealed partial class CpuTurnSearch
                 }
             }
         }
-        // ここで終えて無傷なら、使用を追加しない。合成は Expand 側で独立に扱う。
-        if (includeItems && fromTarget == 0 && node.AllyLoss != default)
-            AddBackpackActions(participant, projected, actor, actorIndex, result);
+        // 使用は対象拡幅と独立に一度だけ。無傷時の扱いは個体ごとに判定する。
+        if (!includeItems) return result;
+        node.DeferredItems = cardsFirst && result.Count != 0 && !participant.Backpack.Items.IsEmpty;
+        if (node.DeferredItems) return result;
+        if (!participant.Backpack.Items.IsEmpty)
+            AddBackpackActions(participant, projected, actor, actorIndex, result, node.AllyLoss == default);
         return result;
     }
 

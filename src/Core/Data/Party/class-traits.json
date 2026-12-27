@@ -2,7 +2,8 @@
   "Striker": {
     "id": "class_vanguard",
     "name": "先駆け",
-    "trigger": "OnTurnEndAfterAttackDamage",
+    "trigger": "OnFirstAttackHpLossDealt",
+    "usesPerTurn": 1,
     "effects": [
       { "action": "gainComboGauge", "scope": "all", "side": "ally", "amount": 1 }
     ]
@@ -12,7 +13,7 @@
     "name": "かばう",
     "trigger": "OnAllyAttacked",
     "effects": [
-      { "action": "spendBlock", "scope": "single", "side": "ally", "amount": 0 }
+      { "action": "redirectDamage", "scope": "single", "side": "ally", "amount": 0 }
     ]
   },
   "Tactician": {

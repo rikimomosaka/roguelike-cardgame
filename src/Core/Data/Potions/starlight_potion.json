@@ -1,0 +1,25 @@
+{
+  "id": "starlight_potion",
+  "name": "星灯ポーション",
+  "shape": "#/#",
+  "isPotion": true,
+  "rarity": 3,
+  "effects": [
+    {
+      "action": "buff",
+      "scope": "single",
+      "side": "ally",
+      "statusChanges": [
+        {
+          "name": "barrier",
+          "amount": 2
+        },
+        {
+          "name": "regeneration",
+          "amount": 4
+        }
+      ],
+      "battleOnly": true
+    }
+  ]
+}

@@ -5,13 +5,13 @@
   "characterClass": "Enhancer",
   "releaseWave": 3,
   "description": "敵の力を奪い、味方に活力を分け与える妖魔。相手の隙を作り、攻めながら仲間を癒やす。",
-  "maxHp": 80,
+  "maxHp": 58,
   "startingGold": 1000,
   "potionSlotCount": 3,
   "heightTier": 5,
-  "energyPerTurn": 3,
+  "energyPerTurn": 4,
   "drawPerTurn": 5,
-  "attack": 5,
+  "attack": 2,
   "defense": 4,
   "trait": {
     "id": "soul_share",
@@ -68,15 +68,15 @@
     }
   ],
   "deck": [
-    "universal_common_heavy_strike",
-    "universal_common_heavy_strike",
     "universal_basic_attack",
     "universal_basic_attack",
-    "universal_basic_attack",
-    "universal_common_immediate_response",
-    "universal_common_immediate_response",
     "universal_basic_defense",
     "universal_basic_defense",
-    "universal_basic_defense"
+    "enhancer_basic_spark_kick",
+    "enhancer_basic_night_veil",
+    "enhancer_basic_lure_flame",
+    "enhancer_basic_tail_sweep",
+    "enhancer_basic_dusk_vigil",
+    "enhancer_basic_spark_kick"
   ]
 }

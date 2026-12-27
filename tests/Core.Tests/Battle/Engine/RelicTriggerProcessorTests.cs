@@ -16,6 +16,39 @@ public class RelicTriggerProcessorTests
     private static FakeRng MakeRng() => new FakeRng(new int[20], System.Array.Empty<double>());
 
     [Fact]
+    public void Discarding_as_a_reaction_does_not_trigger_itself_recursively()
+    {
+        var relic = BattleFixtures.Relic("discard", "OnCardDiscarded", true,
+            new CardEffect("discard", EffectScope.Random, null, 1));
+        var data = BattleFixtures.MinimalCatalog(relics: [relic]);
+        var state = BattleFixtures.MinimalState(ownedRelicIds: [relic.Id],
+            hand: [BattleFixtures.MakeBattleCard("strike", "one"), BattleFixtures.MakeBattleCard("strike", "two")]);
+        BattleState Fire(BattleState s) => RelicTriggerProcessor.Fire(s, "OnCardDiscarded", data, MakeRng(), 0).Item1;
+        var first = Fire(state);
+        Assert.Single(first.Hand);
+        Assert.Empty(first.ResolvingRelicEffects);
+        Assert.Empty(Fire(first).Hand);
+    }
+
+    [Fact]
+    public void Each_effect_counts_only_successful_activations_and_resets_next_turn()
+    {
+        var relic = BattleFixtures.Relic("limited", "OnPlayCard", true,
+            new CardEffect("block", EffectScope.Self, null, 2),
+            new CardEffect("block", EffectScope.Self, null, 3) { ComboMin = 2 }) with { UsesPerTurn = 1 };
+        var data = BattleFixtures.MinimalCatalog(relics: [relic]);
+        var state = BattleFixtures.MinimalState(ownedRelicIds: [relic.Id]);
+        BattleState Fire(BattleState s) => RelicTriggerProcessor.Fire(s, "OnPlayCard", data, MakeRng(), 0).Item1;
+        var first = Fire(state);
+        Assert.Equal(2, first.Allies[0].Block.RawTotal);
+        var next = Fire(first with { ComboCount = 2 });
+        Assert.Equal(5, Fire(next).Allies[0].Block.RawTotal);
+        var (newTurn, _) = TurnStartProcessor.Process(next, MakeRng(), data);
+        Assert.Empty(newTurn.RelicUsesThisTurn);
+        Assert.Equal(newTurn.Allies[0].Block.RawTotal + 2, Fire(newTurn).Allies[0].Block.RawTotal);
+    }
+
+    [Fact]
     public void Fire_with_no_owned_relics_returns_state_unchanged_and_empty_events()
     {
         var state = BattleFixtures.MinimalState();

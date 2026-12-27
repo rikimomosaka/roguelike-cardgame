@@ -996,6 +996,34 @@ public class CardTextFormatterTests
         Assert.DoesNotContain("[K:wild]", CardTextFormatter.Format(def, upgraded: true));
     }
 
+    // --- レリックのバックパック拡張（大きなバッグ・継ぎ足しの革帯）。文の形はアルルの特性「旅の薬箱」とそろえる。 ---
+
+    [Theory]
+    [InlineData("expandBackpackRight", 1, "[T:OnPickup]に自身のバックパックを右に[N:1]列拡張する。")]
+    [InlineData("expandBackpackUp", 2, "[T:OnPickup]に自身のバックパックを上に[N:2]行拡張する。")]
+    public void Relic_backpack_expansion_is_written_like_the_battle_only_expansion(string action, int amount, string expected)
+    {
+        var effect = new CardEffect(action, EffectScope.Self, null, amount, Trigger: "OnPickup");
+
+        Assert.Equal(expected, CardTextFormatter.FormatEffects(new[] { effect }));
+        Assert.Equal(
+            "自身のバックパックを戦闘終了まで上に[N:1]行拡張する。",
+            CardTextFormatter.FormatEffects(new[] { new CardEffect("expandBattleBackpackUp", EffectScope.Self, null, 1) }));
+    }
+
+    [Fact]
+    public void Every_embedded_relic_effect_has_a_finished_text()
+    {
+        var catalog = RoguelikeCardGame.Core.Data.EmbeddedDataLoader.LoadCatalog();
+
+        foreach (var relic in catalog.Relics.Values)
+        {
+            if (relic.Effects is not { Count: > 0 }) continue;
+            var text = CardTextFormatter.FormatEffects(relic.Effects);
+            Assert.False(text.Contains("未対応", System.StringComparison.Ordinal), $"{relic.Id}: {text}");
+        }
+    }
+
     [Fact]
     public void FormatEffects_groups_same_target_debuffs_in_one_sentence()
     {

@@ -339,32 +339,9 @@ internal static class ContingencyResolutionEngine
             Note: completion.Destination,
             ReenactedCard: snapshot));
         s = BattleEngine.RecordRepriseEligibleResolution(s, snapshot);
-        var traitResult = CharacterTraitRuntime.TryTrigger(
-            s,
-            caster.InstanceId,
-            CharacterTraitTrigger.OnContingencyTriggered,
-            catalog,
-            rng,
-            orderStart: order);
-        s = traitResult.State;
-        AppendEvents(events, traitResult.Events, ref order);
-
-        if (resolveAddedAttacksImmediately)
-        {
-            var (afterAttacks, attackEvents) =
-                PlayerAttackingResolver.ResolveAddedAttacks(
-                    s,
-                    caster.InstanceId,
-                    beforeSingleCount,
-                    beforeRandomCount,
-                    beforeAllCount,
-                    rng,
-                    catalog,
-                    order);
-            s = afterAttacks;
-            events.AddRange(attackEvents);
-            order += attackEvents.Count;
-        }
+        s = BattleEngine.FinishContingency(
+            s, caster.InstanceId, resolveAddedAttacksImmediately,
+            beforeSingleCount, beforeRandomCount, beforeAllCount, rng, catalog, events, ref order);
 
         return new Resolution(s, events, PausedForChoice: false);
     }

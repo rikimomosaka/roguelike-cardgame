@@ -64,6 +64,33 @@ public static class CharacterTraitRuntime
         return (next, allEvents);
     }
 
+    // 被アタック時は防御者本人のゲージ・特性回数を投影してから処理する。
+    internal static BattleState FireForActor(
+        BattleState state, string actorId, CharacterTraitTrigger trigger,
+        DataCatalog catalog, IRng rng, List<BattleEvent> events, ref int order)
+    {
+        string? participantId = null;
+        if (state.Participants.IsDefaultOrEmpty)
+        {
+            if (ProvisionalSoloHeroOwnerResolver.Resolve(state)?.Hero.InstanceId != actorId) return state;
+        }
+        else
+        {
+            if (!BattleParticipantAccess.TryGetByActor(state, actorId, out var owner)
+                || !catalog.TryGetCharacter(owner.CharacterId, out var character)
+                || character.Trait?.HasTrigger(trigger) != true) return state;
+            participantId = owner.ParticipantId;
+        }
+
+        var projected = participantId is null ? state : BattleParticipantAccess.ProjectToRoot(state, participantId);
+        var result = TryTrigger(projected, actorId, trigger, catalog, rng, orderStart: order);
+        if (result.Events.Count == 0) return state;
+        events.AddRange(result.Events);
+        order += result.Events.Count;
+        return participantId is null ? result.State
+            : BattleParticipantAccess.CommitRootToParticipant(result.State, participantId);
+    }
+
     private static (BattleState State, IReadOnlyList<BattleEvent> Events) TryTriggerClause(
         BattleState state,
         string actorInstanceId,
