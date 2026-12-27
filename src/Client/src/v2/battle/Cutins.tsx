@@ -8,6 +8,7 @@ import { bandCenter, bandWindow, paintBand, paintCharge, paintDrift, type Band }
 import { blazePainter } from '../fx/blazePaint'
 import { PaintLoop, type Painter } from '../fx/PaintLoop'
 import type { HeroTheme } from '../ui/heroThemes'
+import { useLessonArt } from '../ui/lessonArt'
 import { CLOSEUP_SIZE, STANDING, standingOf } from '../ui/standing'
 import type { Point, Size } from './layout'
 
@@ -23,8 +24,9 @@ const FACE_LEFT = -38
  * きれいな絵の無い主人公は、ドットの顔絵を、1 ドット dot px で出す。
  */
 function CutinFigure({ characterId, theme, eye, size, dot, clip }: { characterId: string; theme: HeroTheme; eye: Point; size: number; dot: number; clip?: string }) {
-  const art = standingOf(characterId)
-  const k = size * CLOSEUP_SIZE
+  const art = standingOf(characterId, useLessonArt())
+  // 人どうしの大きさの比（standing.ts の背の段階から出る Standing.scale）は、大写しでも同じ。
+  const k = size * CLOSEUP_SIZE * (art?.scale ?? 1)
   const [ex, ey] = theme.eyes
   // 大きくなる・小さくなる時の真ん中は、いつも目。
   const place = (left: number, top: number, width: number, height: number): CSSProperties =>

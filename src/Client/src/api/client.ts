@@ -131,11 +131,18 @@ export function accountIdHeader(accountId: string): string {
   return encodeURIComponent(accountId)
 }
 
+type PreviewTransport = (method:string,path:string,body:unknown)=>Promise<unknown>
+let transport: PreviewTransport | undefined
+export function setPreviewTransportForFrame(handler: PreviewTransport) {
+  if (import.meta.env.DEV && window.parent !== window) transport = handler
+}
+
 export async function apiRequest<T>(
   method: string,
   path: string,
   opts?: ApiRequestOptions,
 ): Promise<T> {
+  if (import.meta.env.DEV && transport) return await transport(method,path,opts?.body) as T
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   }

@@ -110,35 +110,43 @@ test('added content is catalogued and every pixel-art PNG decodes at its spec si
   }
 })
 
-test('playable characters have correctly sized animations and a closed-eye still frame', async ({ page }) => {
+test('hero battle sheets have correctly sized animations and a closed-eye still frame', async ({ page }) => {
   await page.goto('/?ui=v1')
   const heroIds = [
-    'default', 'striker_shion', 'striker_cain', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra', 'tutorial_tsukasa',
+    'default', 'striker_shion', 'striker_cain', 'tutorial_tsukasa',
+    'guardian_mireille', 'guardian_sylvie', 'guardian_baldo',
+    'tactician_yuno', 'tactician_theo', 'tactician_arle',
+    'enhancer_lilith', 'enhancer_lyra', 'enhancer_ceres',
   ]
-  // 待機は、基本・呼吸・まばたきの 3 種類のコマがあれば動いて見える（tools/art-pipeline/idle.mjs）。
-  // 髪の揺れが入っているキャラは 4 種類になる（2026-12-05 時点でユノだけ揺れが無く 3 種類）。
   const motions = [
     { name: 'idle', minimumDistinct: 3 },
     { name: 'still', minimumDistinct: 1 },
     { name: 'attack', minimumDistinct: 4 },
+    { name: 'attack_alt', minimumDistinct: 4 },
+    { name: 'attack_third', minimumDistinct: 4 },
+    { name: 'guard', minimumDistinct: 4 },
+    { name: 'cast', minimumDistinct: 4 },
+    { name: 'tactical', minimumDistinct: 4 },
+    { name: 'skill', minimumDistinct: 4 },
     { name: 'hurt', minimumDistinct: 3 },
+    { name: 'down', minimumDistinct: 4 },
   ]
 
   const results = await page.evaluate(async ({ heroIds, motions }) => {
     const load = (path: string) => import(path)
-    const { heroMotions } = await load('/src/presentation/assets.ts') as typeof import('../src/presentation/assets')
-    return await Promise.all(heroIds.flatMap(heroId => motions.map(async motion => {
-      const info = heroMotions(heroId)?.[motion.name]
-      if (!info) throw new Error(`Missing motion: ${heroId} ${motion.name}`)
-      const { atlas } = info
-      const source = `/assets/actors/heroes/${heroId}/${atlas ? 'battle' : motion.name}.png`
+    const { actorSheet, heroMotions } = await load('/src/presentation/assets.ts') as typeof import('../src/presentation/assets')
+    const images = await Promise.all(heroIds.map(async heroId => {
+      const source = actorSheet('heroes', heroId, 'battle')
       const image = new Image()
       image.src = source
       await image.decode()
-      const size = atlas?.size ?? 128
-      const columns = atlas?.columns ?? info.frames
+      return { heroId, source, image }
+    }))
+    return images.flatMap(({ heroId, source, image }) => motions.map(motion => {
+      const info = heroMotions(heroId)?.[motion.name]
+      if (!info?.atlas) throw new Error(`Missing atlas: ${heroId} ${motion.name}`)
       // 共有シートは動作ごとの再生順で読む。ほかの動作の絵を数えてしまわないようにする。
-      const cells = atlas?.indices ?? Array.from({ length: info.frames }, (_, index) => index)
+      const { size, columns, indices: cells } = info.atlas
       const canvas = document.createElement('canvas')
       canvas.width = canvas.height = size
       const context = canvas.getContext('2d', { willReadFrequently: true })
@@ -168,20 +176,18 @@ test('playable characters have correctly sized animations and a closed-eye still
         width: image.naturalWidth, height: image.naturalHeight,
         minimumDistinct: motion.minimumDistinct, distinctFrames: hashes.size,
       }
-    })))
+    }))
   }, { heroIds, motions })
 
   expect(results).toHaveLength(heroIds.length * motions.length)
   for (const result of results) {
     const label = `${result.source} ${result.motion}`
-    const shared = ['default', 'striker_shion', 'striker_cain', 'tutorial_tsukasa'].includes(result.heroId)
     const tsukasa = result.heroId === 'tutorial_tsukasa'
     const size = tsukasa ? 256 : 128
     expect(result.size, label).toBe(size)
-    expect(result.width, label).toBe((shared ? 8 : result.frameCount) * size)
-    expect(result.columns, label).toBe(shared ? 8 : result.frameCount)
-    if (shared) expect(result.height % size, label).toBe(0)
-    else expect(result.height, label).toBe(size)
+    expect(result.width, label).toBe(8 * size)
+    expect(result.columns, label).toBe(8)
+    expect(result.height % size, label).toBe(0)
     expect(result.footRows, label).toHaveLength(result.frameCount)
     expect(Math.min(...result.footRows), label).toBeGreaterThanOrEqual(0)
     expect(result.distinctFrames, label).toBeGreaterThanOrEqual(result.minimumDistinct)

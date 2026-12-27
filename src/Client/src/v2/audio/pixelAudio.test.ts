@@ -167,12 +167,12 @@ describe('効果音', () => {
 })
 
 describe('曲', () => {
-  it.each(KV_TRACKS)('%s は、最後の小節まで途切れずに続く', async (id) => {
+  it.each([...KV_TRACKS, 'result#SEEMRLTB' as const])('%s は、境界をまたいで同じ拍で一度ずつ発音する', async (id) => {
     const { audio, starts, pass } = engine()
     await audio.unlock()
     audio.playBgm(kvTrack(id))
-    const { barSeconds, bars } = songOf(id)
-    const long = Math.ceil(barSeconds * (bars.length + 1))
+    const { barSeconds, loopFrom, loopEnd } = songOf(id)
+    const long = Math.ceil(barSeconds * (loopEnd + 1))
     pass(long)
     expect(starts.length).toBeGreaterThan(64)
     // 仕込みが遅れて、過ぎた時刻に鳴らす音が無い。
@@ -180,8 +180,11 @@ describe('曲', () => {
     const sorted = [...starts].sort((a, b) => a - b)
     const gaps = sorted.slice(1).map((at, index) => at - sorted[index])
     expect(Math.max(...gaps)).toBeLessThan(barSeconds + 0.1)
-    if (id === 'result') expect(sorted[sorted.length - 1]).toBeLessThan(barSeconds * bars.length + 0.2)
-    else expect(sorted[sorted.length - 1]).toBeGreaterThan(long - barSeconds * 2)
+    const onset = (bar: number) => sorted[0] + barSeconds * bar
+    const attacks = (bar: number) => sorted.filter(t => Math.abs(t - onset(bar)) < 1 / 48000).length
+    expect(attacks(loopFrom)).toBeGreaterThan(0)
+    expect(attacks(loopEnd)).toBe(attacks(loopFrom))
+    expect(sorted.at(-1)).toBeGreaterThan(onset(loopEnd))
   })
 
   it('同じ曲を頼まれても、頭から始め直さない', async () => {

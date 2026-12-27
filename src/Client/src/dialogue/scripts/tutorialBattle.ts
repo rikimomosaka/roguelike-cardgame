@@ -46,6 +46,7 @@ export const TUTORIAL_BATTLE_ROWS: readonly TutorialRow[] = [
   { id: "1-14", focus: "手札の防御の基本（2 枚目）", expression: "normal", text: "コンボは途切れちゃうけど、守りも大事だからね。もう 1 枚使えば 8 ブロックで、6 ダメージを全部防げるね。", band: "もう 1 枚「防御の基本」を使おう" },
   { id: "1-15", focus: "READY ボタン", expression: "smile", text: "エナジーを使い切ったね。最後に右下の「READY」でターンを終わらせよう。", band: "「READY」でターンを終えよう" },
   { id: "1-17", focus: "自分の HP", expression: "wink", text: "やった！ 予約したアタックが決まって、こっちはダメージなし！\n余ったブロックは次のターンに持ち越せないよ。", band: null },
+  { id: "1-17b", focus: "ゲージ", expression: "sparkle", text: "もし今の６ダメージを、ぴったり６ブロックで防いだら……？\nジャストガードで、ゲージが１増えるよ！", band: null },
   { id: "1-18", focus: "敵のブロック", expression: "serious", text: "敵のブロックは敵が次に行動するまで残るよ。\n先にブロックを削らないと、HPを削れないよ！", band: null },
   { id: "2-1", focus: "ゲージ", expression: "talk", text: "ターン開始！わたしの特性「声援」で、ターンの最初にゲージが 1 増えるんだ。これでゲージは 5！", band: null },
   { id: "2-2", focus: "敵の行動予告", expression: "panic", text: "敵の行動は、アタック14と6で合計20！？\nこれはピンチ！気合いの入れどころだよっ！", band: null },

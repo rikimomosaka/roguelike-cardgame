@@ -119,26 +119,26 @@ describe('toCharacterDemo', () => {
     // 攻撃B・奥義・ダウンの追加分は actorVisualManifest.test.ts で確認する。
     expect(demo.animations).toMatchObject({
       idle: {
-        src: '/assets/actors/heroes/default/battle.png',
+        src: '/assets/actors/heroes/default/battle.png?v=991bf2fbfcd6',
         frameWidth: 128,
         frameHeight: 128,
-        frameCount: 12,
-        durationMs: 1200,
+        frameCount: 16,
+        durationMs: 1600,
         loop: true,
       },
       attack: {
-        src: '/assets/actors/heroes/default/battle.png',
+        src: '/assets/actors/heroes/default/battle.png?v=991bf2fbfcd6',
         frameWidth: 128,
         frameHeight: 128,
-        frameCount: 12,
+        frameCount: 16,
         durationMs: 600,
         loop: false,
       },
       hurt: {
-        src: '/assets/actors/heroes/default/battle.png',
+        src: '/assets/actors/heroes/default/battle.png?v=991bf2fbfcd6',
         frameWidth: 128,
         frameHeight: 128,
-        frameCount: 8,
+        frameCount: 12,
         durationMs: 400,
         loop: false,
       },
@@ -197,10 +197,13 @@ describe('toCharacterDemo', () => {
 })
 
 describe('toBuffs', () => {
-  it('月輪の受け流しは未消費時だけ上限を表示する', () => {
-    expect(toBuffs({ ...heroActor(), nextAttackBlockLimit: 14 }))
-      .toEqual([expect.objectContaining({ name: '月輪の受け流し', num: 14 })])
-    expect(toBuffs({ ...heroActor(), nextAttackBlockLimit: 0 })).toEqual([])
+  it('月輪の受け流しの残量と特性の発動を別々に表示する', () => {
+    expect(toBuffs({ ...heroActor(), blockReserve: 6, preserveBlockThisTurn: true }))
+      .toEqual([
+        expect.objectContaining({ name: '月輪の受け流し', num: 6, desc: expect.stringContaining('かばう') }),
+        expect.objectContaining({ name: '返しの構え', desc: expect.stringContaining('消費しない') }),
+      ])
+    expect(toBuffs({ ...heroActor(), blockReserve: 0 })).toEqual([])
   })
 
   it('maps the per-hit defensive and retaliation statuses to their PNG icons', () => {

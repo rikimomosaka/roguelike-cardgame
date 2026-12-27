@@ -1,6 +1,7 @@
 import type { CharacterMotion, SpriteSheetDemo } from '../BattleScreen'
 import {
   ACTOR_CANVAS,
+  actorArt,
   actorMetrics,
   actorSheet,
   heroMotions,
@@ -61,6 +62,7 @@ const HERO_IDS = [
   'tactician_arle',
   'enhancer_lilith',
   'enhancer_lyra',
+  'enhancer_ceres',
   'striker_shion',
   'striker_cain',
   'tutorial_tsukasa',
@@ -208,6 +210,8 @@ export function resolveActorVisual({
   kind?: ActorKind
 }): ActorVisual | undefined {
   if (isHero) {
+    const art = actorArt('heroes', characterId)
+    if (art) return { image: art, portrait: art }
     return heroVisual(isHeroId(characterId) ? characterId : 'default')
   }
 

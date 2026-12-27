@@ -1,6 +1,8 @@
 import { fireEvent, render, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { DevContentEnums } from '../../api/devContent'
+import { Fields } from '../../admin/Fields'
+import { blank } from '../../admin/model'
 import { StructuredJsonEditor } from './StructuredJsonEditor'
 
 const meta: DevContentEnums = {
@@ -67,7 +69,67 @@ const meta: DevContentEnums = {
   keywords: [{ id: 'wild', name: 'ワイルド', description: 'combo' }],
 }
 
+describe('段階5の所持品',()=>{
+  it('空の消耗品に形状と戦闘用効果を設定する',()=>{
+    const item=blank('potions','sample')
+    const change=vi.fn()
+    const form=render(<Fields item={item} refs={{}} meta={meta} change={change}/>)
+    fireEvent.change(form.getByLabelText('形状の列数'),{target:{value:'2'}})
+    expect(change.mock.calls[0][0].document.shape).toBe('#./#.')
+    form.rerender(<Fields item={change.mock.calls[0][0]} refs={{}} meta={meta} change={change}/>)
+    fireEvent.click(form.getByRole('button',{name:'左から2列・上から1行'}))
+    expect(change.mock.calls[1][0].document.shape).toBe('##/#.')
+    fireEvent.click(form.container.querySelector('[data-path="$.effects"] > .content-json-add')!)
+    expect(change.mock.calls[2][0].document.effects[0]).toMatchObject({battleOnly:true,side:'ally',scope:'single'})
+  })
+  it('レリックの空の版を作っても旧版を維持する',()=>{
+    const change=vi.fn()
+    const form=render(<Fields item={blank('relics','relic')} refs={{}} meta={meta} change={change}/>)
+    fireEvent.click(form.getByRole('button',{name:'空の版を追加'}))
+    expect(change.mock.calls[0][0].document).toMatchObject({activeVersion:'v1',versions:[{version:'v1'},{version:'v2',spec:{effects:[]}}]})
+  })
+})
+
 describe('StructuredJsonEditor', () => {
+  it('starts a potion with a target and copies the base effects into an independent upgrade', () => {
+    const onChange = vi.fn()
+    const props = { meta, references: {}, contentKind: 'potions', onChange }
+    const view = render(<StructuredJsonEditor {...props} value={{ effects: [] }} />)
+    fireEvent.click(view.container.querySelector('[data-path="$.effects"] .content-json-add')!)
+    const base = onChange.mock.calls[0][0]
+    expect(base.effects).toEqual([{action:'block',scope:'single',side:'ally',amount:1,battleOnly:true}])
+    view.rerender(<StructuredJsonEditor {...props} value={base} />)
+    fireEvent.click(view.getByRole('button', { name: /通常効果を複製して強化後を作成/ }))
+    const copy = onChange.mock.calls[1][0]
+    expect(copy.upgradedEffects).toEqual(base.effects)
+    expect(copy.upgradedEffects[0]).not.toBe(base.effects[0])
+  })
+
+  it.each([
+    ['block', 'OnBattleStart'],
+    ['gainMaxHp', 'OnPickup'],
+    ['shopPriceMultiplier', 'Passive'],
+  ])('レリックの %s に発動条件を戻す候補は1つだけ出す', (action, trigger) => {
+    const onChange = vi.fn()
+    const value = { effects: [{ action, scope: 'self', amount: 5 }] }
+    const view = render(
+      <StructuredJsonEditor contentKind="relics" meta={meta} value={value} onChange={onChange} references={{}} />,
+    )
+    const option = view.getByRole('option', { name: 'trigger(発動条件)' })
+    fireEvent.change(option.closest('select')!, { target: { value: 'trigger' } })
+    expect(onChange.mock.calls[0][0].effects[0]).toEqual({ ...value.effects[0], trigger })
+  })
+
+  it('keeps passive actions out of potion effects and assigns the passive trigger on relics', () => {
+    const onChange = vi.fn()
+    const props = { meta, references: {}, value:{ effects:[{action:'block',scope:'self',amount:5}] }, onChange }
+    const view = render(<StructuredJsonEditor {...props} contentKind="potions" />)
+    expect(view.queryByRole('option',{name:'不明マス重み補正'})).toBeNull()
+    view.rerender(<StructuredJsonEditor {...props} contentKind="relics" />)
+    fireEvent.change(view.getByLabelText('効果種別'),{ target:{value:'unknownTileWeightDelta'} })
+    expect(onChange.mock.calls[0][0].effects[0]).toMatchObject({action:'unknownTileWeightDelta',trigger:'Passive'})
+  })
+
   it('adds an event effect template rather than a battle CardEffect', () => {
     const onChange = vi.fn()
     const { container } = render(

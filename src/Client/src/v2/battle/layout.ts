@@ -25,8 +25,8 @@ export type Metrics = {
   turn: Point
   /** 山札などのボタンの真ん中。 */
   piles: Readonly<Record<PileId, Point>>
-  /** バックパック（エナジーの真上）の真ん中。step = 隣の品までの間、column = 品を上へ積む（横に並べない）。 */
-  pack: Point & { step: number; column: boolean }
+  /** バックパック（エナジーの真上）の真ん中。step = 隣の品までの間。 */
+  pack: Point & { step: number }
   /** 手札が使える幅の、左右の空き。zone = バックパックのカードを離すと手札に加わる幅の、左右の空き。 */
   room: { left: number; right: number }
   zone: { left: number; right: number }
@@ -54,7 +54,7 @@ const DESK: Metrics = {
   power: { x: 12, y: 140 }, turn: { x: 160, y: 156 },
   piles: { draw: { x: 58, y: 34 }, exhaust: { x: 124, y: 34 }, discard: { x: 48, y: 34 } },
   // キャラの足元の体力・状態は、バックパックの段より上に収まる。
-  pack: { x: 34, y: 168, step: 42, column: false },
+  pack: { x: 34, y: 168, step: 42 },
   room: { left: 270, right: 270 }, zone: { left: 276, right: 176 }, hand: 88, handScale: 1.08, hoverScale: 1.5, aimScale: 1.5, centerScale: 1.36, note: 252,
   ui: 1, tag: 1, back: { rise: 60, crowd: 104, behind: 140 }, strip: 116,
 }
@@ -62,8 +62,7 @@ const PALM: Metrics = {
   ground: 328, table: 212, combo: 276,
   power: { x: 14, y: 217 }, turn: { x: 224, y: 230 },
   piles: { draw: { x: 82, y: 41 }, exhaust: { x: 173, y: 41 }, discard: { x: 65, y: 41 } },
-  // 品は左の端に沿って上へ積む（横に並べると、キャラの足元に重なる）。
-  pack: { x: 45, y: 254, step: 61, column: true },
+  pack: { x: 45, y: 254, step: 61 },
   room: { left: 392, right: 236 }, zone: { left: 392, right: 236 }, hand: 96, handScale: 1.35, hoverScale: 2.4, aimScale: 1.6, centerScale: 1.7, note: 368,
   ui: 1.42, tag: 1.35, back: { rise: 44, crowd: 72, behind: 150 }, strip: 122,
 }
@@ -163,7 +162,7 @@ export function placeSide(widths: readonly number[], side: 'Ally' | 'Enemy', sta
   const slots = widths.map(width => Math.max(MIN_SLOT, width + 26))
   const total = slots.reduce((sum, slot) => sum + slot, spare * MIN_SLOT)
   const inner = side === 'Enemy' ? 84 : 96
-  // 小さい画面では、左の端に持ち物が積んである。
+  // 小さい画面では左端のバックパックも大きいので、少し広く空ける。
   const outer = side === 'Enemy' ? 26 : stage.compact ? 100 : 60
   const room = stage.width / 2 - inner - outer
   const scale = total > room ? room / total : 1

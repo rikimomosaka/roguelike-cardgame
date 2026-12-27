@@ -91,3 +91,44 @@ describe('イベントの文', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 })
+
+describe('イベントのカード選び: 強化では、選べないカードも並ぶ', () => {
+  beforeEach(() => vi.clearAllMocks())
+  afterEach(cleanup)
+
+  const deck = [{ id: 'strike', upgraded: false }, { id: 'guard', upgraded: true }, { id: 'strike', upgraded: false }]
+  const picking = (operation: 'upgrade' | 'remove', candidates: { deckIndex: number; cardId: string; upgraded: boolean }[]) =>
+    story({ chosenIndex: 0, pendingCardSelection: { operation, count: 1, prompt: 'カードを選ぶ', candidates } })
+  const open = (event: EventInstanceDto) => render(
+    <EventLayer tools={{ accountId: 'aki', busy: false, run: { backpack: { items: [] }, deck } as unknown as RunStateDto, votes: null, perform } as unknown as RunTools}
+      event={event} leadsToReward={false} onClose={onClose} />,
+  )
+  const picks = () => [...document.querySelectorAll<HTMLElement>('.kv-deckselect__grid .kv-pick')]
+  const open2 = [{ deckIndex: 0, cardId: 'strike', upgraded: false }, { deckIndex: 2, cardId: 'strike', upgraded: false }]
+
+  it('強化: デッキの全部がデッキの順に並び、候補でないカードは暗く出て、押しても選ばれない。選んだカードは、デッキの中の位置で送る', async () => {
+    open(picking('upgrade', open2))
+    expect(picks().map(pick => pick.hasAttribute('data-locked'))).toEqual([false, true, false])
+    expect(picks()[1].tabIndex).toBe(-1)
+    expect(screen.getByText('暗いカードは、選べません。')).toBeTruthy()
+    fireEvent.click(picks()[1])
+    expect(picks()[1].getAttribute('aria-pressed')).not.toBe('true')
+    fireEvent.click(picks()[2])
+    expect(picks()[2].getAttribute('aria-pressed')).toBe('true')
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: '強化する' })) })
+    expect(server.selectEventCards).toHaveBeenCalledExactlyOnceWith('aki', [2])
+  })
+
+  it('削除など、ほかの操作は、候補だけを並べる（暗いカードは無い）', () => {
+    open(picking('remove', open2))
+    expect(picks()).toHaveLength(2)
+    expect(picks().some(pick => pick.hasAttribute('data-locked'))).toBe(false)
+    expect(screen.queryByText('暗いカードは、選べません。')).toBeNull()
+  })
+
+  it('強化でも、候補がデッキと食い違う時は、候補だけを並べる（選べないカードを、選べるように見せない）', () => {
+    open(picking('upgrade', [{ deckIndex: 1, cardId: 'other', upgraded: false }]))
+    expect(picks()).toHaveLength(1)
+    expect(picks()[0].hasAttribute('data-locked')).toBe(false)
+  })
+})

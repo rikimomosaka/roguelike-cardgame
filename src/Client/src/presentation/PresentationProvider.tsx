@@ -62,6 +62,7 @@ export function PresentationProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
+      if (import.meta.env.DEV && window.name === 'candidate-stage' && window.parent !== window) return
       window.localStorage.setItem(
         PRESENTATION_SETTINGS_STORAGE_KEY,
         JSON.stringify(settings),

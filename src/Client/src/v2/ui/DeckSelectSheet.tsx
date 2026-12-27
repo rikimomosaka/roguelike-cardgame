@@ -12,11 +12,14 @@ export type DeckChoice = {
   cardId: string
   upgraded: boolean
   instance?: CardInstanceText
+  /** 見せるだけで、選べない（強化できないカードなど）。暗く出る。 */
+  locked?: boolean
 }
 
 type Props = {
   title: string
   hint?: ReactNode
+  /** 並べるカード（渡した順に並ぶ）。locked のカードは、選べない。 */
   choices: readonly DeckChoice[]
   /** 選ぶ枚数。 */
   count: number
@@ -50,7 +53,8 @@ export function DeckSelectSheet({ title, hint, choices, count, confirmLabel, sho
         <DeckShelf most={[1.44, 1.7]} className="kv-scroll kv-deckselect__grid">
           {scale => choices.length === 0 ? <p className="kv-muted">選べるカードがありません。</p> : choices.map(choice => (
             <CardPick key={choice.deckIndex} cardId={choice.cardId} upgraded={choice.upgraded} instance={choice.instance} scale={scale}
-              pressed={picked.includes(choice.deckIndex)} disabled={busy} onPick={() => toggle(choice.deckIndex)} />
+              pressed={picked.includes(choice.deckIndex)} disabled={busy} locked={choice.locked}
+              onPick={() => { if (!choice.locked) toggle(choice.deckIndex) }} />
           ))}
         </DeckShelf>
         {showUpgrade && (

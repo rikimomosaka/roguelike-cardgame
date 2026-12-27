@@ -3,6 +3,7 @@
 import type { CardCatalog, CharacterCatalog, PotionCatalog, RelicCatalog } from '../../api/catalog'
 import { STATUS_DEFS } from '../../components/CardDesc'
 import { cardDisplay } from '../../components/cardDisplay'
+import { skillText } from '../../components/skillUsage'
 import { statusFeedbackText } from '../../screens/battleScreen/statusFeedback'
 import type { Cause, CauseKind, Effect, NoRecord, Phase, TurnRecord, What } from './chronicle'
 
@@ -33,7 +34,8 @@ export function causeWords(cause: Cause, { cast, upgraded }: Pick<TurnRecord, 'c
     case 'skill': {
       const skill = owner?.skills?.find(entry => entry.id === id)
       const word = id === 'ultimate' ? '奥義' : KIND_NAME.skill
-      return { kind: word, name: skill?.name ?? word, text: skill?.description ?? '' }
+      // カードの文と同じく、使える回数の行（「ターン中1度だけ使用可能(0/1)。」）から書く。
+      return { kind: word, name: skill?.name ?? word, text: skill ? skillText(skill) : '' }
     }
     case 'trait': return id.startsWith(CLASS_TRAIT)
       ? { kind: 'クラス特性', name: owner?.classTraitName ?? 'クラス特性', text: owner?.classTraitEffects ?? '' }
@@ -52,12 +54,16 @@ export function effectText(what: What): string {
       return [
         way !== 'attack' ? `${BY_WAY[way]}${dealt + guarded}のダメージを受けた。` : power === null ? `${dealt + guarded}のダメージを受けた。` : `${power}のアタックを受けた。`,
         covered > 0 && `${covered}は、味方が代わりに防いだ。`,
+        what.just && 'ジャストガード！',
         guarded > 0 && `ブロックで${guarded}を防いだ。`,
+        what.preserved && 'ブロックは消費しなかった。',
         way === 'attack' && power !== null && left > 0 && left !== dealt && `残りの${left}は、${dealt}になって当たった。`,
         down ? `HPが${lost}減って、倒れた。` : lost > 0 ? `HPが${lost}減った。` : 'HPは減っていない。',
       ].filter(Boolean).join('')
     }
-    case 'cover': return `味方の代わりに攻撃を受け、ブロックが${what.amount}減った。`
+    case 'cover': return (what.just?'ジャストガード！':'')+(what.preserved
+      ? `味方の代わりに${what.amount}を防ぎ、ブロックは消費しなかった。`
+      : `味方の代わりに攻撃を受け、ブロックが${what.amount}減った。`)
     case 'block': return what.amount > 0 ? `ブロックを${what.amount}得た。` : `ブロックを${-what.amount}使った。`
     case 'heal': return `HPが${what.amount}回復した。`
     case 'gauge': return `ゲージが${Math.abs(what.amount)}${what.amount > 0 ? '増え' : '減っ'}${what.left === null ? 'た' : `て、${what.left}になった`}。`

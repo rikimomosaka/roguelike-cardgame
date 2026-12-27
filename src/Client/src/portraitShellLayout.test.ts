@@ -14,7 +14,7 @@ describe('shouldUsePortraitShell', () => {
 
   it('never wraps again inside the frame, or on the data workbench', () => {
     expect(shouldUsePortraitShell({ ...phone, embedded: true })).toBe(false)
-    expect(shouldUsePortraitShell({ ...phone, search: '?dev=cards' })).toBe(false)
+    expect(shouldUsePortraitShell({ ...phone, search: '?dev=cards' })).toBe(true)
     expect(shouldUsePortraitShell({ ...phone, embedded: true, search: '?shell=1' })).toBe(false)
   })
 

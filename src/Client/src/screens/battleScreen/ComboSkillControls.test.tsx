@@ -159,6 +159,7 @@ describe('ComboGauge', () => {
     expect(within(tooltip).getByText('ゲージ')).toBeInTheDocument()
     expect(within(tooltip).getByText('(現在7/10)')).toBeInTheDocument()
     expect(within(tooltip).getByText(/最大コンボを更新するたび/)).toBeInTheDocument()
+    expect(within(tooltip).getByText(/ジャストガードでゲージ\+1/)).toBeInTheDocument()
   })
 })
 

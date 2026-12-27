@@ -79,8 +79,10 @@ html[data-ui='v2'][data-compact] .kv-statline { padding: 4px 0 6px; }
 html[data-ui='v2'][data-compact] :is(.kv-select, .kv-codexpage) .kv-statline div { display: flex; align-items: center; justify-content: center; gap: 12px; }
 html[data-ui='v2'][data-compact] .kv-select__abilities { --kv-kindrow: 33px; gap: 7px 10px; }
 html[data-ui='v2'][data-compact] .kv-ability { gap: 2px; padding-bottom: 5px; }
-html[data-ui='v2'][data-compact] .kv-ability__name { order: 1; flex: 0 1 auto; line-height: var(--kv-kindrow); }
-html[data-ui='v2'][data-compact] .kv-ability__cost { order: 2; }
+/* 見出しは 1 段: 種類・名前・消費ゲージ（右の端）。入りきらない名前は、字幅を詰める（折り返して次の行へ落とさない）。 */
+html[data-ui='v2'][data-compact] .kv-ability header { display: flex; align-items: center; gap: 8px; }
+html[data-ui='v2'][data-compact] .kv-ability__title { flex: 1 1 0; }
+html[data-ui='v2'][data-compact] :is(.kv-ability__name, .kv-ability__cost) { line-height: var(--kv-kindrow); }
 html[data-ui='v2'][data-compact] .kv-team .kv-rankflag, html[data-ui='v2'][data-compact] .kv-tile .kv-rankflag { scale: 1.15; transform-origin: 0 0; }
 /* 「戻る」は指で押す高さ（60 px）なので、題と並べた段を少し上げて、棚に掛からないようにする。 */
 html[data-ui='v2'][data-compact] .kv-select__top { top: 6px; }
@@ -101,6 +103,9 @@ html[data-ui='v2'][data-compact] .kv-lobby__state { line-height: 22px; }
 html[data-ui='v2'][data-compact] .kv-settings__windows { left: 24px; top: 84px; bottom: 16px; translate: none; align-items: stretch; gap: 20px; }
 html[data-ui='v2'][data-compact] :is(.kv-settings__body, .kv-songs) { max-height: none; }
 html[data-ui='v2'][data-compact] .kv-settings__body { flex: 1 1 700px; width: auto; max-width: 800px; padding: 8px 20px 12px; }
+/* 「曲を聴く」の窓が無い時は、設定の窓を右の端まで広げる（音と、動きと文字が左右に並ぶ。front.css の [data-solo]）。 */
+html[data-ui='v2'][data-compact] .kv-settings__windows[data-solo] > .kv-settings__body { max-width: none; }
+html[data-ui='v2'][data-compact] .kv-settings__windows[data-solo] .kv-settings__section { gap: 6px; padding: 6px 0 8px; }
 html[data-ui='v2'][data-compact] .kv-songs { flex: 0 1 540px; align-content: start; }
 html[data-ui='v2'][data-compact] .kv-songs__list.kv-toggle > button { min-height: 54px; }
 html[data-ui='v2'][data-compact] .kv-settings__row { grid-template-columns: 176px minmax(0, 1fr) 56px; min-height: 56px; }
@@ -117,7 +122,9 @@ html[data-ui='v2'][data-compact] .kv-rack { width: 396px; }
 html[data-ui='v2'][data-compact] .kv-niche { width: 84px; height: 84px; }
 html[data-ui='v2'][data-compact] .kv-codexpage { width: var(--kv-page); }
 html[data-ui='v2'][data-compact] .kv-codexpage .kv-select__name { font-size: 32px; }
-html[data-ui='v2'][data-compact] .kv-people__page { gap: 7px; padding-block: 9px 10px; }
+html[data-ui='v2'][data-compact] .kv-people__page { --kv-people-head: 56px; --kv-people-class: 180px; --kv-people-corner: 180px; gap: 7px; padding-block: 9px 10px; }
+html[data-ui='v2'][data-compact] .kv-people__page > .kv-people__desc { height: calc(1.45em * 3); }
+html[data-ui='v2'][data-compact] .kv-people__page > .kv-people__abilities { grid-auto-rows: calc((100% - 7px) / 2); }
 html[data-ui='v2'][data-compact] .kv-exhibit { left: calc((100% - var(--kv-page) + 396px) / 2); }
 html[data-ui='v2'][data-compact] .kv-codex__empty { width: 720px; }
 html[data-ui='v2'][data-compact] .kv-pastrun { grid-template-columns: 64px minmax(0, 1fr) 126px repeat(5, 122px); }
@@ -194,6 +201,9 @@ html[data-ui='v2'][data-compact] .kv-shop__lower ul { gap: 0; }
 html[data-ui='v2'][data-compact] .kv-good { width: calc(var(--stage-vw) * 10); min-width: 0; min-height: 0; padding: 2px 4px; }
 html[data-ui='v2'][data-compact] .kv-counter { bottom: 10px; min-height: 166px; }
 html[data-ui='v2'][data-compact] .kv-counter__desc { line-height: 1.32; }
+html[data-ui='v2'][data-compact] .kv-counter__say > .kv-note { max-height: 134px; padding: 6px 10px; }
+html[data-ui='v2'][data-compact] .kv-counter__say:has(.tip-shape) .kv-counter__name { width: 24%; }
+html[data-ui='v2'][data-compact] .tip-shape { font-size: 20px; }
 html[data-ui='v2'][data-compact] .kv-counter__name { width: 236px; }
 html[data-ui='v2'][data-compact] .kv-counter__buy { width: 256px; min-height: 84px; }
 html[data-ui='v2'][data-compact] .kv-good__name { display: grid; align-content: center; min-height: 46px; line-height: 23px; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; text-align: center; }
@@ -247,7 +257,6 @@ html[data-ui='v2'][data-compact] .kv-band[data-low] .kv-band__tools { right: 44p
 
 html[data-ui='v2'][data-compact] .pack-layer { font-size: 21px; line-height: 1.4; }
 html[data-ui='v2'][data-compact] .pack-panel { width: 620px; height: 700px; padding: 10px 18px 12px; grid-template-rows: 48px 1fr 108px 88px; font-size: 21px; }
-html[data-ui='v2'][data-compact] .pack-panel.pack-receipt { height: auto; padding: 24px 22px; }
 html[data-ui='v2'][data-compact] .pack-panel header { padding-bottom: 6px; font-size: 26px; }
 html[data-ui='v2'][data-compact] .pack-panel header span { font-size: 22px; }
 html[data-ui='v2'][data-compact] .pack-tray strong { font-size: 21px; }
@@ -255,9 +264,9 @@ html[data-ui='v2'][data-compact] .pack-controls { gap: 0; padding-top: 2px; }
 html[data-ui='v2'][data-compact] .pack-reason { font-size: 19px; line-height: 24px; }
 html[data-ui='v2'][data-compact] .pack-actions button { min-height: 56px; padding: 4px 18px 6px; }
 html[data-ui='v2'][data-compact] .pack-mixer .pack-tray-items { flex-basis: 74px; }
-html[data-ui='v2'][data-compact] :is(.pack-product b, .pack-mix-hint, .pack-mix-hint b) { font-size: 21px; }
+html[data-ui='v2'][data-compact] .pack-product b { font-size: 21px; }
 html[data-ui='v2'][data-compact] .pack-product small { font-size: 18px; }
-html[data-ui='v2'][data-compact] .pack-brewed { font-size: 17px; line-height: 20px; }
+html[data-ui='v2'][data-compact] .pack-brewed { font-size: min(17px, calc((var(--pack-cell, 62px) - 5px) / 3)); line-height: 20px; }
 html[data-ui='v2'][data-compact] .pack-confirm strong { font-size: 26px; }
 /* 戦闘中は、上の帯の下・左に寄せ、手札へ加える所を右に置く。 */
 html[data-ui='v2'][data-compact] .pack-layer.is-battle { justify-content: flex-start; align-items: flex-end; padding: 0 0 6px 16px; }

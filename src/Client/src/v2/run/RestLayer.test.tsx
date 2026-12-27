@@ -13,6 +13,7 @@ vi.mock('../../hooks/useCardCatalog', () => {
     ({ name, displayName: null, rarity, cardType: 'Unit', cost: 1, description: '', upgradable: false, summon: { sourceId: imageId, imageId, isEnemy: true, hp, maxHp } })
   const catalog: Record<string, unknown> = {
     strike: { name: '斬撃', displayName: null, rarity: 1, cardType: 'Attack', cost: 1, description: '', upgradable: true },
+    guard: { name: '守り', displayName: null, rarity: 1, cardType: 'Skill', cost: 1, description: '', upgradable: true },
     'summon.jaw_worm.r2.c1.h18': summon('ジョウ・ワーム', 2, 18, 40, 'jaw_worm'),
     'summon.cave_bat_a.r1.c1.hf': summon('洞窟コウモリ', 1, 30, 30, 'cave_bat_a'),
   }
@@ -119,5 +120,47 @@ describe('休憩所の HP', () => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(hover: none)' }))
     open(run())
     expect(labels()).toEqual(['セラ HP 30→54', 'ジョウ・ワーム HP 18→30', '洞窟コウモリ HP 30→30'])
+  })
+})
+
+describe('鍛える窓', () => {
+  const forgeButton = () => screen.getByRole('button', { name: /^鍛える/ })
+  const picks = () => [...document.querySelectorAll<HTMLElement>('.kv-deckselect__grid .kv-pick')]
+  const mixed = [{ id: 'strike', upgraded: false }, { id: WORM, upgraded: false }, { id: 'strike', upgraded: true }, { id: 'guard', upgraded: false }] as RunStateDto['deck']
+
+  it('デッキの全部が、デッキの順に並ぶ。強化できないカード（強化済み・強化の無いカード）は、暗く出て選べない', () => {
+    open(run({ deck: mixed }))
+    fireEvent.click(forgeButton())
+    expect(picks().map(pick => [pick.getAttribute('data-card-id'), pick.getAttribute('data-locked')])).toEqual([
+      ['strike', null], [WORM, 'true'], ['strike', 'true'], ['guard', null],
+    ])
+    expect(picks()[2].getAttribute('aria-label')).toBe('strike＋（選べません）')
+    expect(document.querySelector('.kv-deckselect__hint')?.textContent).toBe('強化するカードを1枚選びます。暗いカードは、強化できません。')
+    // 強化できないカードを押しても、決定のボタンは押せないまま。
+    fireEvent.click(picks()[1])
+    fireEvent.keyDown(picks()[2], { key: 'Enter' })
+    expect(screen.getByRole('button', { name: '強化する' })).toBeDisabled()
+  })
+
+  it('強化できるカードを選ぶと、そのカードのデッキの位置で強化する（強化できないカードが間にあっても、ずれない）', async () => {
+    const perform = vi.fn(async () => true)
+    render(<RestLayer tools={{ accountId: 'alice', run: run({ deck: mixed }), busy: false, perform }} onClose={vi.fn()} />)
+    fireEvent.click(forgeButton())
+    fireEvent.click(picks()[3])
+    fireEvent.click(screen.getByRole('button', { name: '強化する' }))
+    expect(perform).toHaveBeenCalledExactlyOnceWith(expect.any(String), expect.any(Function), { change: { kind: 'upgrade', indices: [3] } })
+  })
+
+  it('全部強化できる時は、暗いカードの案内を出さない', () => {
+    open(run({ deck: [{ id: 'strike', upgraded: false }, { id: 'guard', upgraded: false }] as RunStateDto['deck'] }))
+    fireEvent.click(forgeButton())
+    expect(picks().every(pick => !pick.hasAttribute('data-locked'))).toBe(true)
+    expect(document.querySelector('.kv-deckselect__hint')?.textContent).toBe('強化するカードを1枚選びます。')
+  })
+
+  it('強化できるカードが 1 枚も無ければ、「鍛える」は押せない（強化できないカードが残っていても）', () => {
+    open(run({ deck: [{ id: WORM, upgraded: false }, { id: 'strike', upgraded: true }] as RunStateDto['deck'] }))
+    expect(forgeButton()).toBeDisabled()
+    expect(forgeButton().querySelector('small')?.textContent).toBe('強化できるカードがありません。')
   })
 })

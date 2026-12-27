@@ -105,11 +105,25 @@ export function ultimateNews(told: boolean | null, skill: SkillView): { told: bo
   return { told: told || usable, now: told === false && usable }
 }
 
-/** ゲージの目盛り（1 から 10）。使える技の必要量には印を付ける。 */
-export function gaugeTicks(gauge: number, skills: readonly SkillView[]) {
+/**
+ * 見ている技（カーソルを合わせた・フォーカスした戦技か奥義）を使うと、ゲージがいくつ減るか。
+ * 今使える技だけ（使えない技では 0 = 何も見せない）。貯まっている分より多くは減らない。
+ */
+export function gaugeSpend(gauge: number, aim: SkillView | null | undefined): number {
+  if (!aim || aim.reason !== null) return 0
+  return Math.max(0, Math.min(gauge, aim.gaugeCost))
+}
+
+/**
+ * ゲージの目盛り（1 から 10）。使える技の必要量には印を付ける。
+ * aim = 見ている技。使える技なら、使うと減る分（貯まっている目盛りの上から、必要な数だけ）に spend を付ける。
+ */
+export function gaugeTicks(gauge: number, skills: readonly SkillView[], aim?: SkillView | null) {
+  const spend = gaugeSpend(gauge, aim)
   return Array.from({ length: COMBO_GAUGE_MAX }, (_, index) => ({
     filled: index < gauge,
     mark: skills.find(skill => skill.gaugeCost === index + 1)?.id ?? null,
+    spend: index < gauge && index >= gauge - spend,
   }))
 }
 
@@ -135,6 +149,43 @@ export function encounterLine(names: readonly string[]): string {
   if (kinds.length === 0) return '敵が現れた！'
   if (kinds.length === 1) return names.length > 1 ? `${kinds[0]}が${names.length}体現れた！` : `${kinds[0]}が現れた！`
   return kinds.length === 2 ? `${kinds.join('と')}が現れた！` : `${kinds[0]}たちが現れた！`
+}
+
+/** 強敵・ボスの名乗りの帯 1 本（舞台の px）。y = 帯の真ん中、thick = 帯の太さ、font = 名前の字の大きさ。 */
+export type FoeBand = { name: string; y: number; thick: number; font: number }
+
+/** 帯を並べてよい範囲: 上の帯（54 px）の下から、手札と操作の道具の上まで。何本も並ぶ時は、いちばん上に位（強敵・ボス）の札を掛ける分を空ける。 */
+const BAND_TOP = 62
+const RANK_ROOM = 34
+const BAND_FOOT = 236
+/** 帯と帯の間。 */
+const BAND_GAP = 8
+/** 本数ごとの、帯の太さの上限（1 本の時は、今までと同じ 184 px）。8 px 刻み（帯は 4 px のドットで、上下に同じだけ開く）。 */
+const BAND_THICK = [184, 128, 104, 88, 72, 64] as const
+/** 名前の字の、いちばん大きい時と、左右に残す余白。 */
+const BAND_FONT = 64
+const BAND_SIDE = 100
+
+/**
+ * 強敵・ボスの名乗りの帯を、敵 1 体に 1 本ずつ、縦に並べる（同じ名前の敵も、1 体ずつ）。
+ * 敵が多い時は、帯を細く・字を小さくして、全員を範囲の中に入れる。
+ */
+export function foeBands(names: readonly string[], stage: { width: number; height: number }): FoeBand[] {
+  const count = Math.max(1, names.length)
+  const head = count === 1 ? BAND_TOP : BAND_TOP + RANK_ROOM
+  const room = stage.height - BAND_FOOT - head
+  const gap = count * (40 + BAND_GAP) - BAND_GAP > room ? 0 : BAND_GAP
+  const fit = Math.floor((room - gap * (count - 1)) / count / 8) * 8
+  const thick = Math.max(16, Math.min(BAND_THICK[Math.min(count, BAND_THICK.length) - 1], fit))
+  const block = count * thick + (count - 1) * gap
+  // 1 本の時は、今までと同じ高さ。何本も並ぶ時は、少し下げて、範囲の中に収める。
+  const middle = count === 1 ? stage.height * 0.27 : Math.max(head + block / 2, Math.min(stage.height * 0.34, stage.height - BAND_FOOT - block / 2))
+  const top = Math.round((middle - block / 2) / 4) * 4
+  return Array.from({ length: count }, (_unused, index) => {
+    const name = names[index] ?? '敵'
+    const font = Math.max(12, Math.min(BAND_FONT, Math.round(thick / 2 / 4) * 4, Math.floor((stage.width - BAND_SIDE * 2) / Math.max(1, name.length))))
+    return { name, y: top + thick / 2 + index * (thick + gap), thick, font }
+  })
 }
 
 // ---------------------------------------------------------------- 札の添え書き

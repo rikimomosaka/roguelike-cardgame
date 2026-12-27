@@ -1,0 +1,59 @@
+/* 二つの画面で同じ在庫・同じ確定操作を使う。 */
+.merchant-actions { display: grid; flex: none; gap: 6px; }
+.merchant-board, .merchant-dialog {
+  color: #fff4dc;
+  background: #171b30;
+  border: 2px solid #bca072;
+  box-shadow: 0 0 0 2px #0c1021, inset 0 0 0 3px #39374b;
+  padding: 12px;
+  font-size: var(--kv-fs-sm, 15px);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.merchant-board { overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; }
+.merchant-board header { color: #ffdc91; }
+.merchant-board header span { color: #c9c6d9; font-size: .82em; }
+.merchant-board article { padding-top: 8px; margin-top: 8px; border-top: 1px solid #66617b; }
+.merchant-board article > div { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
+.merchant-board strong { font-weight: 400; }
+.merchant-board article b { margin-left: auto; white-space: nowrap; color: #ffdc91; }
+.merchant-board summary { cursor: pointer; color: #9fd9ff; }
+.merchant-board details { margin-block: 6px; font-size: .9em; }
+.merchant-board img, .merchant-dialog img { width: 36px; height: 36px; object-fit: contain; image-rendering: pixelated; flex: none; }
+:is(.merchant-board, .merchant-actions, .merchant-dialog) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #263e57;
+  color: #fcf4de;
+  border: 2px solid #739bb7;
+  box-shadow: inset 0 -3px #172138;
+  padding: 6px 12px;
+  min-height: 38px;
+  font: inherit;
+  font-size: var(--kv-fs-sm, 15px);
+  line-height: 1.2;
+  cursor: pointer;
+}
+:is(.merchant-board, .merchant-actions, .merchant-dialog) button:disabled { opacity: .58; cursor: default; }
+:is(.merchant-board, .merchant-actions, .merchant-dialog) button:is(:hover:not(:disabled), :focus-visible) {
+  border-color: #ffe39c;
+  background: #405779;
+}
+.merchant-board article > div > button { flex: 1; padding-inline: 4px; }
+.merchant-dialog {
+  margin: auto;
+  box-sizing: border-box;
+  width: min(480px, 94vw);
+  max-height: 88dvh;
+  padding: 22px;
+  overflow-y: auto;
+  text-align: center;
+  font-size: clamp(15px, 2vw, 19px);
+  white-space: normal;
+}
+.merchant-dialog::backdrop { background: #060a18b8; }
+.merchant-dialog h3 { margin: 0 0 12px; color: #ffdc91; }
+.merchant-dialog p { margin: 10px 0; }
+.merchant-dialog button { margin: 4px; font-size: 16px; }

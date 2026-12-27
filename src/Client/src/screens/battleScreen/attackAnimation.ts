@@ -1,12 +1,44 @@
-import type { BattleEventStepDto } from '../../api/types'
+import type { BattleEventStepDto, BlockImpactDto } from '../../api/types'
 import { stageSize } from '../../stage'
 
 export type AttackAnimationTarget = {
   targetId: string
   damage: number
+  blockImpact?: BlockImpactDto
   blockConsumed: number
   coverPayment?: boolean
   supplementalBlock?: number
+}
+
+/**
+ * ヒットの中で起きた、ゲージの増減。ownerId = ゲージの持ち主（書かれていなければ null）、
+ * sourceKind = 何で増減したか（出来事の source.kind。ジャストガードなら 'JustGuard'。書かれていなければ null）。
+ */
+export type AttackAnimationGaugeChange = { ownerId: string | null; delta: number; sourceKind: string | null }
+
+/** 防いだ結果。Guard = ブロックの方が多くて全部防いだ、JustGuard = ちょうど同じ量のブロックで防いだ。 */
+export type GuardResult = 'Guard' | 'JustGuard'
+
+/**
+ * この対象が「防いだ」か（画面に GUARD / JUST GUARD を出すか）。決めるのはエンジンで、画面は blockImpact.kind をそのまま読む。
+ *  - blockImpact がある（エンジンの判定つきの応答）: kind のとおり。ブロックを消費しなかった時（consumed が 0）も、
+ *    かばう・護衛で払った人も、ゲージが満タンで増えなかった時も、同じに出す。kind が null なら出さない。
+ *  - blockImpact が無い（判定の付かない応答・古い記録）: 今までどおり「HP が減らず、自分のブロックを使った」時だけ Guard。
+ *    画面はジャストガードを決めない（ちょうど同じ量でも Guard）。
+ */
+export function guardResultOf(target: AttackAnimationTarget): GuardResult | null {
+  const impact = target.blockImpact
+  if (impact) return impact.kind === 'Guard' || impact.kind === 'JustGuard' ? impact.kind : null
+  return target.damage <= 0 && target.blockConsumed > 0 && !target.coverPayment ? 'Guard' : null
+}
+
+/**
+ * この対象のブロックが止めた量（結界の光・防いだ音・受けの構えを出すかどうかに使う）。
+ * 表示のブロックから引く量（blockConsumed = 実際に消費した量）とは別で、消費しない時も、止めた量は残る。
+ */
+export function blockAbsorbedOf(target: AttackAnimationTarget): number {
+  const impact = target.blockImpact
+  return impact ? Math.max(0, Math.min(impact.damage, impact.block)) : target.blockConsumed
 }
 
 export type AttackAnimationHit = {
@@ -16,6 +48,8 @@ export type AttackAnimationHit = {
   /** Non-primary state changes emitted while this logical hit resolves. */
   classTraits: { actorId: string; text: string }[]
   stateChanges: AttackAnimationStateChange[]
+  /** このヒットの中で起きた、ゲージの増減（ジャストガード・堅陣など）。 */
+  gaugeChanges: AttackAnimationGaugeChange[]
   nextStepIndex: number
 }
 
@@ -142,11 +176,21 @@ export function readAttackAnimationHit(
   const targets: AttackAnimationTarget[] = []
   const classTraits: AttackAnimationHit['classTraits'] = []
   const stateChanges: AttackAnimationStateChange[] = []
-  let supplementalBlock = 0
+  const supplements = new Map<string, number>()
+  function payment(targetId: string, impact: BlockImpactDto | null | undefined, fallback: number) {
+    const supplementalBlock = supplements.get(targetId)
+    supplements.delete(targetId)
+    return {
+      blockConsumed: impact?.consumed ?? fallback,
+      ...(impact ? { blockImpact: impact } : {}),
+      ...(supplementalBlock ? { supplementalBlock } : {}),
+    }
+  }
   let pendingFireAmount = 0
   let pendingFireTargetId: string | undefined
   let consumedLegacyPair = false
   let index = startStepIndex
+  const gaugeChanges: AttackAnimationGaugeChange[] = []
 
   while (index < steps.length) {
     const event = steps[index].event
@@ -181,10 +225,19 @@ export function readAttackAnimationHit(
       || event.kind === 'EnemyCardAction'
       // 攻撃の後に続く特性の発動・カードへの刻印・位相の変化は、それぞれ自分の演出（光る等）を持つ。
       // ここで区切らないと攻撃のヒットに吸収され、ターン終了時の刻印が光らずに最終状態で急に付く。
-      || event.kind === 'CharacterTraitTriggered'
+      // 同じ着弾に紐づくジャストガード特性は全体攻撃を分割しない。
+      || (event.kind === 'CharacterTraitTriggered' && (hitIndex === null || event.hitIndex !== hitIndex))
       || event.kind === 'CardAugmented'
       || event.kind === 'PhaseChanged'
     )) break
+
+    // ヒットの中のゲージの増減（ジャストガード・堅陣）は、このヒットと一緒に運ぶ。
+    // 旧レスポンス（hitIndex なし）のゲージの増減は、今までどおり、ヒットの外の出来事として扱う。
+    if (hitIndex !== null && event.kind === 'ComboGaugeChanged' && (event.amount ?? 0) !== 0) {
+      gaugeChanges.push({ ownerId: event.targetInstanceId ?? null, delta: event.amount ?? 0, sourceKind: event.source?.kind ?? null })
+      index++
+      continue
+    }
 
     if (event.kind === 'AttackFire' && belongsToHit) {
       if (hitIndex === null && index !== startStepIndex) break
@@ -204,11 +257,9 @@ export function readAttackAnimationHit(
         targets.push({
           targetId,
           damage,
-          blockConsumed: event.blockedAmount ?? legacyEstimate,
-          ...(supplementalBlock > 0 ? { supplementalBlock } : {}),
+          ...payment(targetId, event.blockImpact, event.blockedAmount ?? legacyEstimate),
         })
       }
-      supplementalBlock = 0
       pendingFireAmount = 0
       pendingFireTargetId = undefined
       consumedLegacyPair = hitIndex === null
@@ -222,7 +273,7 @@ export function readAttackAnimationHit(
         targets.push({
           targetId,
           damage: 0,
-          blockConsumed: Math.max(0, event.amount ?? 0),
+          ...payment(targetId, event.blockImpact, Math.max(0, event.amount ?? 0)),
           coverPayment: true,
         })
       }
@@ -230,9 +281,11 @@ export function readAttackAnimationHit(
       continue
     }
 
-    // 月輪の不足分はこの対象の着弾前に加える。通常の獲得は着弾後に反映する。
-    if (event.kind === 'GainBlock' && event.note === 'nextAttackBlock') {
-      supplementalBlock = event.amount ?? 0
+    // 本人と肩代わりの補充を区別し、該当する着弾の直前にだけ加える。
+    if (event.kind === 'GainBlock' && event.targetInstanceId
+        && (event.note === 'nextAttackBlock' || event.note === 'blockReserve')) {
+      const id = event.targetInstanceId
+      supplements.set(id, (supplements.get(id) ?? 0) + (event.amount ?? 0))
       index++
       continue
     }
@@ -303,7 +356,7 @@ export function readAttackAnimationHit(
         stateChanges.push({
           targetId,
           hpDelta: -Math.max(0, event.actualHpLoss ?? event.amount ?? 0),
-          blockDelta: -Math.max(0, event.blockedAmount ?? 0),
+          blockDelta: -Math.max(0, event.blockImpact?.consumed ?? event.blockedAmount ?? 0),
           ...(event.damageType === 'Attack' ? { consumesBlock: true } : {}),
         })
       }
@@ -321,5 +374,5 @@ export function readAttackAnimationHit(
     break
   }
 
-  return { casterId, hitIndex, targets, classTraits, stateChanges, nextStepIndex: index }
+  return { casterId, hitIndex, targets, classTraits, stateChanges, gaugeChanges, nextStepIndex: index }
 }

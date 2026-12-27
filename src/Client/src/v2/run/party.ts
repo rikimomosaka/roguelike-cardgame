@@ -167,11 +167,14 @@ export function roadSeats(run: RunStateDto, { heroes, viewed, dismissals, locked
 // ---------------------------------------------------------------- 案内
 
 /** 地図の下に出す案内。決まった文（次の行き先を選ぶ、など）で足りる時は null。 */
-export function roadHint(run: RunStateDto, viewed: string, heroes: HeroNames): { text: string; warn?: boolean } | null {
+export function roadHint(run: RunStateDto, viewed: string, heroes: HeroNames, tradeTime = 0): { text: string; warn?: boolean } | null {
+  if (run.room && run.room.destinationVotes[viewed] !== undefined) {
+    return votesSplit(run) ? { text: '票が分かれています。同じマスにそろうと進みます', warn: true } : { text: '同じマスをもう一度選ぶと、票を取り消せます' }
+  }
+  if (run.partyMembers?.some(m => m.memberId !== viewed &&
+    m.activeMerchant?.trades?.some(t => (!t.recipientId || t.recipientId === viewed) && Date.parse(t.expiresAt) > tradeTime)))
+    return { text: '味方から取引の申し出があります。商人に戻ると確認できます' }
   if (run.room) {
-    if (run.room.destinationVotes[viewed] !== undefined) {
-      return votesSplit(run) ? { text: '票が分かれています。同じマスにそろうと進みます', warn: true } : { text: '同じマスをもう一度選ぶと、票を取り消せます' }
-    }
     return hasUnclaimedReward(findMember(run, viewed)?.activeReward ?? null)
       ? { text: '投票すると、自分の未受取の報酬を失います（取り消しても戻りません）', warn: true } : null
   }

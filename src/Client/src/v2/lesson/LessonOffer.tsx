@@ -1,9 +1,11 @@
 // src/Client/src/v2/lesson/LessonOffer.tsx
 // 初めてログインした人に、メニューで一度だけ声をかける（まだ名乗っていないので、影のまま）。
 // 決まりと台詞は v1 の MainMenuScreen と同じ: 「やる！」→ チュートリアルへ、「大丈夫」→ もう聞かない。
+// 声をかける前に、「音の設定」の窓を出す（SoundAsk.tsx）。音は最初オフなので、ここで決めないと、チュートリアルの間ずっと無音になる。
 import { useEffect, useState } from 'react'
 import { declineTutorial, getTutorialStatus } from '../../api/tutorial'
 import { TSUKASA_UNKNOWN, TUTORIAL_LATER_SCENE, TUTORIAL_OFFER_SCENE } from '../../dialogue/scripts/tutorialBattle'
+import { SoundAsk } from './SoundAsk'
 import type { Face } from './tutor'
 import { TalkWindow } from './TalkWindow'
 import '../styles/lesson.css'
@@ -15,19 +17,20 @@ const [OFFER] = TUTORIAL_OFFER_SCENE.lines
 const [LATER] = TUTORIAL_LATER_SCENE.lines
 
 export function LessonOffer({ accountId, onStart }: { accountId: string; onStart: () => void }) {
-  const [step, setStep] = useState<'offer' | 'later' | null>(null)
+  const [step, setStep] = useState<'sound' | 'offer' | 'later' | null>(null)
   useEffect(() => {
     if (checked.has(accountId)) return
     let gone = false
     getTutorialStatus(accountId).then(({ offered, completed }) => {
       if (gone) return
       checked.add(accountId)
-      if (!offered && !completed) setStep('offer')
+      if (!offered && !completed) setStep('sound')
     }, () => undefined) // 確かめられなかった時は聞かない（次にメニューを開いた時に、また確かめる）。
     return () => { gone = true }
   }, [accountId])
 
   if (!step) return null
+  if (step === 'sound') return <SoundAsk onDone={() => setStep('offer')} />
   const line = step === 'offer' ? OFFER : LATER
   const answers = OFFER.choices ?? []
   return (

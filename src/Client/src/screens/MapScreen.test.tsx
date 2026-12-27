@@ -490,7 +490,7 @@ describe('MapScreen', () => {
     expect(next).toBeEnabled()
   })
 
-  it.each(['alice', 'Test', 'test1'])('hides DEBUG -10HP for account %s', accountId => {
+  it.each(['alice', 'Test', 'test1', 'test'])('hides DEBUG -10HP for account %s', accountId => {
     localStorage.setItem('rcg.accountId', accountId)
     render(
       <AccountProvider>
@@ -500,22 +500,6 @@ describe('MapScreen', () => {
     expect(screen.queryByRole('button', { name: 'DEBUG -10HP' })).toBeNull()
   })
 
-  it('shows DEBUG -10HP and fires onDebugDamage for the test account', () => {
-    localStorage.setItem('rcg.accountId', 'test')
-    const onDebugDamage = vi.fn()
-    render(
-      <AccountProvider>
-        <MapScreen
-          snapshot={sampleSnapshot()}
-          onExitToMenu={() => {}}
-          onAbandon={() => {}}
-          onDebugDamage={onDebugDamage}
-        />
-      </AccountProvider>,
-    )
-    fireEvent.click(screen.getByRole('button', { name: /DEBUG -10HP/ }))
-    expect(onDebugDamage).toHaveBeenCalled()
-  })
 
   it('clicking 次の層へ on boss reward popup calls /reward/proceed and swaps snapshot', async () => {
     // Regression (previous): handleProceed must hit the server and apply the new snapshot

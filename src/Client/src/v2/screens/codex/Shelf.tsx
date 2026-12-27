@@ -9,14 +9,16 @@ type Props = {
   selected: boolean
   /** 縁の色（ボスは赤、強敵は金）。 */
   tone?: 'boss' | 'elite'
+  /** レアリティ（レリック・消耗品）。ますの地の色になる。 */
+  rarity?: string
   onPick: () => void
   children: ReactNode
 }
 
-export function Shelf({ name, known, selected, tone, onPick, children }: Props) {
+export function Shelf({ name, known, selected, tone, rarity, onPick, children }: Props) {
   return (
     <button type="button" className="kv-niche" aria-pressed={selected} aria-label={known ? name : 'まだ出会っていない'} title={known ? name : undefined}
-      data-known={known ? 'true' : undefined} data-tone={tone} disabled={!known} onClick={onPick}>
+      data-known={known ? 'true' : undefined} data-tone={tone} data-rarity={rarity} disabled={!known} onClick={onPick}>
       {known ? children : <span aria-hidden="true">？</span>}
     </button>
   )
@@ -32,13 +34,16 @@ export function MetToggle({ met, onChange }: { met: Met | null; onChange: (next:
   )
 }
 
-/** 棚の上の、探す欄。children は、その棚だけの絞り方。 */
-export function Finder({ label, find, onChange, children }: { label: string; find: Find; onChange: (next: Find) => void; children?: ReactNode }) {
+/**
+ * 棚の上の、探す欄。children は、その棚だけの絞り方。
+ * metToggle = 「出会った」「まだ」で絞るボタンを出すか。ユニットの棚では出さない（出会っていないユニットは、黒い影で並ぶ。2026-12-27〜）。
+ */
+export function Finder({ label, find, onChange, metToggle = true, children }: { label: string; find: Find; onChange: (next: Find) => void; metToggle?: boolean; children?: ReactNode }) {
   return (
     <div className="kv-finder" role="search" aria-label={label}>
       <input type="search" className="kv-input" value={find.query} placeholder="名前や効果" aria-label={`${label}を探す`}
         onChange={event => onChange({ ...find, query: event.target.value })} />
-      <MetToggle met={find.met} onChange={met => onChange({ ...find, met })} />
+      {metToggle && <MetToggle met={find.met} onChange={met => onChange({ ...find, met })} />}
       {children}
     </div>
   )

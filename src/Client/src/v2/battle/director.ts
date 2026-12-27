@@ -12,7 +12,7 @@ import {
 import { getCurrentRun } from '../../api/runs'
 import type {
   BattleActionResponseDto, BattleCardInstanceDto, BattleEventDto, BattleEventStepDto, BattleParticipantDto, BattleReplayCardDto, BattleReplayEntryDto, BattleStateDto, PackEdit,
-  RunResultDto, RunSnapshotDto,
+  PackItem, RunResultDto, RunSnapshotDto,
 } from '../../api/types'
 import { sleepUntilAborted } from '../../screens/battleScreen/abortableSleep'
 import { toHandCardDemo } from '../../screens/battleScreen/dtoAdapter'
@@ -26,11 +26,12 @@ import {
 import type { KvSound } from '../ui/kvHooks'
 import { stageNow } from '../ui/useStageSize'
 import { heroOf } from './battleModel'
+import { STOW, brewedSince, castsSkill, stowLead, stowTimes } from './brew'
 import { Diary, eventsOf, type NoRecord, type TurnRecord } from './chronicle'
 import { CLONE_LEAVE_MS, hasClone, nextAim, type Clone } from './clone'
-import { freeSlot, laneOf, type Lane } from './floats'
+import { freeSlot, laneOf, rowsOf, type Lane } from './floats'
 import { armedTraps, trapsDuring, type EchoStep, type Trap } from './keeps'
-import { CARD, centerPose, fanLayout, pilePose, type PileId, type Point, type Pose } from './layout'
+import { CARD, centerPose, fanLayout, metricsOf, pilePose, type PileId, type Point, type Pose } from './layout'
 import { packItemOf, packPose } from './packRow'
 import {
   LEGEND_HOLD_MS, applyChanges, buildBeats, commandBaseline, findActor, type Beat, type BeatContext, type FloatSpec,
@@ -57,8 +58,8 @@ export type Flight = {
   hides: string | null
   from: Pose
   at: Pose
-  /** throw = 投げた品が、弧を描いて相手へ飛ぶ。 */
-  stage: 'rise' | 'leave' | 'throw'
+  /** throw = 投げた品が、弧を描いて相手へ飛ぶ。stow = 作った品が、手元からバックパックの列へ入る。 */
+  stage: 'rise' | 'leave' | 'throw' | 'stow'
   ms: number
   delay: number
   /** 除外された札: 行き先へは飛ばず、その場でブロックに崩れて消える。 */
@@ -141,6 +142,10 @@ export type StageFx = {
   relics?: (relicIds: readonly string[], beat: LiveBeat) => void
   /** 調合できた。 */
   mixed?: () => void
+  /** 品を作った（戦技・奥義の試薬、調合でできた物）: 作った人の手元（at）で、薬が泡立つ。 */
+  brewed?: (at: Point, definitionIds: readonly string[]) => void
+  /** 作った品が、バックパックの列に着いた。 */
+  stowed?: (at: Point, definitionId: string) => void
   /** 奥義が使えるようになった（決めるのは画面。battleModel.ts の ultimateNews）。 */
   charged?: () => void
   /** 演出を省略した: 残っている光や粒を、今すぐ全部消す。 */
@@ -201,6 +206,10 @@ const HAND_BELOW = 140
 /** ほかの人が使った札の大きさと、技の名前を頭の上に出しておく長さ。 */
 const ASIDE_SCALE = 0.62
 const ASIDE_SKILL_MS = 620
+/** 作った品が出て来る、体の真ん中から見た手元（主人公は右を向いている）と、出て来た時・列に着いた時の大きさ（列の絵は 32px、飛ぶ絵は 48px）。 */
+const HANDS = { x: 26, y: -6 } as const
+const STOW_FROM = 0.85
+const STOW_AT = 32 / 48
 /** 受けた物の知らせを出しておく長さと、同時に並べる数。 */
 const RECEIVED_MS = 4200
 const RECEIVED_MAX = 3
@@ -526,7 +535,8 @@ export class BattleDirector {
     for (const item of added) {
       if (item.lane !== 'plan') {
         const beside = floats.filter(other => other.actorId === item.actorId && other.lane === item.lane)
-        item.order = freeSlot(beside.map(other => other.order))
+        // ジャストガードの大きな字は 2 段使う（上の段に、ほかの字を重ねない）。
+        item.order = freeSlot(beside.flatMap(other => Array.from({ length: rowsOf(other) }, (_unused, i) => other.order + i)), rowsOf(item))
         // 段が全部ふさがっていた時は、いちばん古い物と入れ替わる。
         floats = floats.filter(other => !beside.includes(other) || other.order !== item.order)
       }
@@ -788,6 +798,38 @@ export class BattleDirector {
     return () => this.removeFlight(key)
   }
 
+  /**
+   * 作った品（戦技・奥義の試薬、調合でできた物）を、作った人の手元からバックパックの列へ入れる。
+   * 体の動きは 1 回だけ（戦技・奥義はその技の動き、調合は薬を混ぜる動き）。品は、手札に札が並ぶ時と同じに、1 つずつ続けて入る。操作は止めない。
+   */
+  private stow(made: readonly PackItem[], beats: readonly Beat[], final: BattleStateDto) {
+    if (!made.length || this.snap.skipped) return 0
+    const heroId = heroOf(final)?.instanceId
+    const body = heroId ? this.deps.whereIs?.(heroId) : null
+    if (!heroId || !body) return 0
+    const stage = stageNow()
+    if (!castsSkill(beats, heroId)) this.pose(heroId, 'act', { kind: 'tactical', ms: POSE_MS.tactical * this.pace })
+    const lead = stowLead(beats, heroId)
+    const from: Pose = { x: body.x + HANDS.x, y: body.y + HANDS.y, r: 0, s: STOW_FROM }
+    const flights = made.map((item, index): Flight => ({
+      key: ++this.sequence, face: { kind: 'item', definitionId: item.definitionId }, hides: null, packItem: item.id, stage: 'stow', from,
+      at: { ...packPose(final.backpack, item.id, stage), s: STOW_AT * metricsOf(stage).ui },
+      ms: STOW.fly * this.pace, delay: stowTimes(lead, index).leave * this.pace,
+    }))
+    this.patch({ flights: [...this.snap.flights, ...flights] })
+    const flying = (key: number) => this.snap.flights.some(flight => flight.key === key)
+    this.later(lead * this.pace, () => { if (flying(flights[0].key)) this.deps.fx?.brewed?.(from, made.map(item => item.definitionId)) })
+    flights.forEach((flight, index) => {
+      this.later(flight.delay, () => { if (flying(flight.key)) this.sound.se('draw', { volume: 0.45 }) })
+      this.later(flight.delay + flight.ms, () => {
+        if (!flying(flight.key)) return
+        this.removeFlight(flight.key)
+        this.deps.fx?.stowed?.(flight.at, made[index].definitionId)
+      })
+    })
+    return stowTimes(lead, made.length - 1).land
+  }
+
   private diedSince(before: BattleStateDto): string[] {
     const now = this.snap.state
     if (!now) return []
@@ -813,7 +855,10 @@ export class BattleDirector {
     const record = this.jot(response)
     const beats = buildBeats(response.steps, { before: shown, after: response.state, cardInfo: this.deps.cardInfo, echoing: this.snap.echo ?? undefined })
     this.hold(beats)
-    if (!resolving) this.show(commandBaseline(shown, response.state), true)
+    if (!resolving) {
+      this.show(commandBaseline(shown, response.state), true)
+      this.stow(brewedSince(shown.backpack, response.state.backpack), beats, response.state)
+    }
     await this.roll(beats, response.state, resolving ? 'turn' : playing)
     if (this.disposed) return
     this.releaseHeld()
@@ -1470,13 +1515,15 @@ export class BattleDirector {
     const { card, ability, actorInstanceId } = entry
     if (!entry.stateBefore || !entry.stateAfter) return
     const [before, after] = [this.view(entry.stateBefore), this.view(entry.stateAfter)]
+    // AUTO は合成後すぐ使うことがある。最後の応答ではなく、各操作の前後で作った品を探す。
+    const made = !again && (!actorInstanceId || actorInstanceId === heroOf(after)?.instanceId)
+      ? brewedSince(before.backpack, after.backpack) : []
     if (!card && !ability && !(again && entry.effects.length > 0)) {
-      // バックパックから手札へ加えたカード: しまってあった所から、手札へ飛ぶ。
       if (entry.kind !== 'backpack') return
       this.show(before)
-      this.sound.se('draw')
+      if (!made.length) this.sound.se('draw') // 収納カードを手札へ
       this.show(after)
-      await this.wait(460)
+      await this.wait(this.stow(made, [], after) || 460)
       return
     }
     this.show(before)
@@ -1499,7 +1546,9 @@ export class BattleDirector {
     this.reshuffled = steps.some(step => step.event.kind === 'Shuffle')
     this.hold(beats)
     this.show(commandBaseline(before, after), true)
-    await this.roll(beats, after, 'auto')
+    // 技の動きと並行して飛ばし、最後の品が着くまで次の操作へ進めない。
+    const landing = this.stow(made, beats, after)
+    await Promise.all([this.roll(beats, after, 'auto'), landing && this.wait(landing)])
     await this.wait(steps.length === played.length ? 420 : 160)
     if (this.disposed || this.snap.skipped) return
     this.releaseHeld()
@@ -1616,6 +1665,10 @@ export class BattleDirector {
     })
   }
 
+  /**
+   * 対象（敵・味方）を選び直す。ガーディアンのかばう相手は、ここで選んだ味方がそのまま相手になる
+   * （専用の命令は送らない。印は、選択中の味方から読む。決まりは cover.ts）。
+   */
   target(actorId: string) {
     const state = this.snap.state
     const actor = state ? findActor(state, actorId) : undefined

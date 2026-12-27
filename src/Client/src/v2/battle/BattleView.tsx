@@ -1,5 +1,6 @@
 // src/Client/src/v2/battle/BattleView.tsx
 // 戦闘の画面。進行役（director）が決めた「今見せる状態」を、世界の景色（WorldCanvas）の手前に並べる。
+import { showAuto } from '../../publicPlay'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { refreshCardCatalogIfMissing } from '../../api/catalog'
 import type { ActorSide, BattleStateDto, CombatActorDto, PackItem, RunResultDto, RunSnapshotDto, TileKind } from '../../api/types'
@@ -19,6 +20,7 @@ import { FxCanvas } from '../fx/FxCanvas'
 import type { PixelFx } from '../fx/pixelFx'
 import { themeOf } from '../ui/heroThemes'
 import { Toast } from '../ui/kv'
+import { useLessonArt } from '../ui/lessonArt'
 import { useKvSound, usePressQuietTip } from '../ui/kvHooks'
 import { PartyStrip, PartyWait } from '../ui/PartyStrip'
 import { PixelNumber } from '../ui/PixelNumber'
@@ -35,6 +37,7 @@ import type { Cause, Topic } from './chronicle'
 import { ComboBadge } from './Combo'
 import { cloneSpot } from './clone'
 import { breakCombo, burstCombo, comboSpot } from './comboLook'
+import { coverBadges, coverLinks, type CoverLink } from './cover'
 import { Pile, PowerConsole, TurnControls } from './Controls'
 import { TacticalCutin, UltimateCutin } from './Cutins'
 import { BattleDirector, handInView, ULTIMATE_RELEASE_AT, type DirectorDeps, type LiveFloat, type StageFx } from './director'
@@ -50,7 +53,7 @@ import { keepAt, savedKeeps, savedRecord } from './keeps'
 import { BannerLayer, ChoiceLayer, LegendCutin, PileViewer, type PileTab } from './layers'
 import { centerPose, fieldLayout, metricsOf, type Point, type Pose } from './layout'
 import { PackShelf } from './PackShelf'
-import { packRow, type PackDrop } from './packRow'
+import { abovePack, packRow, type PackDrop } from './packRow'
 import { actorAt, bodyOf, comboRoom, numberY, oddLineup, placeActors, type ActorView, type Place } from './places'
 import { Projector } from './projector'
 import { RecordWindow } from './RecordWindow'
@@ -74,6 +77,7 @@ type Props = {
 
 const NO_USES: Record<string, number> = {}
 const NO_FLOATS: readonly LiveFloat[] = []
+const NO_LINKS: readonly CoverLink[] = []
 /** HP がこの割合を下回ると、曲に鼓動が入って、速くなる。 */
 const DANGER = 0.3
 /** 手が止まってから、曲が静まるまで（続けてカードを使っている間は、鳴り続ける）。 */
@@ -147,7 +151,8 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const theme = themeOf(characterId)
   // 戦技と奥義の名乗りに出る大写しの絵は、戦いの始めに、味方の主人公の全員分を読んでおく。
   const cast = scene?.allies.filter(actor => actor.definitionId === 'hero').map(actor => characterOf(scene, actor.instanceId) ?? characterId).join('|') ?? ''
-  useEffect(() => preloadCloseups(cast.split('|')), [cast])
+  const lessonArt = useLessonArt()
+  useEffect(() => preloadCloseups(cast.split('|'), lessonArt), [cast, lessonArt])
   useEffect(() => {
     director.configure({ accountId, sound, motion, cardInfo, room: tie, onControl, onHp, onReady, onResolved, onGone, onSettled })
     projector.configure({ accountId, sound, motion, cardInfo })
@@ -241,6 +246,9 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const choosing = !!state?.pendingCardPlay
   const myTurn = !!state && state.phase === 'PlayerInput' && state.outcome === 'Pending' && !showing
   const open = myTurn && !ready && !cpu && !choosing && !fallen
+  // かばう（ガーディアンのクラス特性）: かばう相手は、ガーディアンを動かす人が選択状態にしている味方（専用のボタンは無い。決まりは cover.ts）。
+  // 見せている状態（ターンの解決を流している間・行動の記録を見せ直している間は、その時の状態）から読むので、どの人の画面にも同じ印が出る。
+  const covers = useMemo(() => scene ? coverLinks(scene, characters) : NO_LINKS, [characters, scene])
   // 記録は、自分の番で、ほかの事をしていない時だけ見られる（始まったら閉じる）。
   const loggable = myTurn && !choosing && !guide && !vial && !aim && snap.trouble === null
   const traceable = loggable && snap.record !== 'first'
@@ -287,6 +295,8 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
     ? battleSeats(state, { accountId, characters: characterNames, room, controlled: seat, locked: !myTurn || choosing }) : [],
   [accountId, characterNames, choosing, myTurn, room, seat, state])
   const places = useMemo(() => placeActors(views, stage), [stage, views])
+  const badges = useMemo(() => coverBadges(covers, views, characters), [characters, covers, views])
+  const shelf = useMemo(() => state && packRow(state.backpack, stage), [state, stage])
 
   // コンボがつながるたびに光が弾け、3 つ以上から切れると、数字が砕ける。動かす人を替えて数が変わった時は、何もしない。
   const comboSpace = useMemo(() => comboRoom(views, places, stage), [places, stage, views])
@@ -511,7 +521,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
         const card = state?.hand[(Number(key) + 9) % 10]
         if (card) playCard(card.instanceId, {})
       } else if (key === 'e') pressReady()
-      else if (key === 'a') pressAuto()
+      else if (key === 'a' && showAuto(accountId)) pressAuto()
       else if (key === 'q') castSkill('tactical')
       else if (key === 'w') castSkill('ultimate')
       else return
@@ -519,7 +529,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [castSkill, playCard, pressAuto, pressReady, state, vial, windowOpen])
+  }, [accountId, castSkill, playCard, pressAuto, pressReady, state, vial, windowOpen])
 
   // ------------------------------------------------------------ 描く
 
@@ -586,14 +596,20 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
               // 残光を分身に任せている間、本人は動かない。
               const resting = clone?.actorId === view.id && !clone.leaving
               const member = room && view.hero ? findParticipantForActor(scene, view.id)?.participantId : undefined
+              const shelfEdge = shelf && view.side === 'Ally' && place.above === undefined
+                ? abovePack(shelf, stage, place.x, place.ground, Math.min(place.room, 190) * place.tag,
+                  (24 + (member ? 17 : 0) + (view.demo.buffs.length ? 34 : 0)) * place.tag)
+                : undefined
               return (
                 <Actor key={view.id} id={view.id} demo={view.demo} side={view.side} slot={view.slot} place={place} dead={view.dead} skipped={shown.skipped}
+                  shelfEdge={shelfEdge}
                   targeted={view.side === 'Enemy' ? view.id === targetEnemy : alliesAlive > 1 && view.id === targetAlly} circled={circled(view)}
                   aim={view.dead || !selectable ? null : aim?.hot === view.id ? 'hot' : 'valid'}
                   plate={view.side === 'Enemy' || member ? view.demo.name : null} tint={member && room ? room.colorOf(member) : undefined} led={seats.length > 0 && view.id === hero?.instanceId}
                   act={resting ? null : cue?.act ?? null} hit={cue?.hit ?? null} resting={resting}
                   dashTo={!resting && cue?.act?.echo && cue.act.aimId ? places.get(cue.act.aimId)?.bodyX ?? null : null}
                   action={shown.action?.actorId === view.id ? actionText : null} words={floatsOf(view.id, 'head')}
+                  cover={badges.get(view.id) ?? null} coverQuiet={!!vial || !!aim}
                   onPick={vial ? (selectable ? pick : null) : open && (view.side === 'Enemy' || alliesAlive > 1) ? pick : null}
                   onTrace={traceable ? traceActor : null} />
               )
@@ -631,7 +647,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
         <Pile id="discard" count={state.discardPile.length} stage={stage} onOpen={openPile} />
         <TurnControls stage={stage} ready={ready} playing={showing} disabled={!myTurn || choosing || cpu || fallen}
           calling={open && !hasPlayableCard(state)} autoReserved={snap.autoReserved} autoRunning={playing === 'auto'}
-          advance={advance} onReady={pressReady} onAuto={pressAuto} onSkip={director.skip} />
+          advance={advance} onReady={pressReady} onAuto={showAuto(accountId) ? pressAuto : undefined} onSkip={director.skip} />
         <Hand cards={hand} guest={guest} energy={state.energy} stage={stage} arrivals={snap.arrivals} locked={!open} onPlay={playCard} targetAt={targetAt} onAim={aimCard} />
         <Flights flights={shown.flights} state={scene} legend={legend !== null} />
 

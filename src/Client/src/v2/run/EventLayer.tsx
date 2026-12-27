@@ -4,10 +4,10 @@
 // カード・レリックを選ぶ時は、その場で窓を重ねる。
 import { useEffect } from 'react'
 import { chooseEvent, chooseEventRelic, selectEventCards } from '../../api/event'
-import type { EventCardSelectionDto, EventInstanceDto } from '../../api/types'
+import type { EventCardSelectionDto, EventInstanceDto, RunStateDto } from '../../api/types'
 import type { CardChangeKind } from '../../components/cardChanges'
 import { canFitBottle } from '../../components/packLayout'
-import { DeckSelectSheet } from '../ui/DeckSelectSheet'
+import { DeckSelectSheet, type DeckChoice } from '../ui/DeckSelectSheet'
 import { Sheet } from '../ui/kv'
 import { Typed } from '../ui/Typed'
 import { NEXT_KEYS, SAY_ROWS, useReading } from '../ui/useReading'
@@ -20,6 +20,21 @@ import { Voters } from './Voters'
 
 const OPERATION: Readonly<Record<EventCardSelectionDto['operation'], string>> = {
   remove: '削除', upgrade: '強化', duplicate: '複製', transform: '変化', engrave: '刻印',
+}
+
+/**
+ * カードを選ぶ窓に並べるカード。強化では、デッキの全部をデッキの順に並べる（デッキの釣り合いを見ながら選ぶ）:
+ * 候補でないカード（強化できない・イベントの条件に合わない）は、暗く出て選べない。ほかの操作は、候補だけ。
+ * 候補がデッキと食い違う時は、候補だけを出す（選べないカードを、選べるように見せない）。
+ */
+function eventCardChoices(cards: EventCardSelectionDto, deck: RunStateDto['deck'] | undefined): DeckChoice[] {
+  const candidates: DeckChoice[] = cards.candidates.map(card => ({
+    deckIndex: card.deckIndex, cardId: card.cardId, upgraded: card.upgraded,
+    instance: { description: card.description, upgradedDescription: card.upgradedDescription },
+  }))
+  if (cards.operation !== 'upgrade' || !deck || candidates.some(card => deck[card.deckIndex]?.id !== card.cardId)) return candidates
+  const open = new Map(candidates.map(card => [card.deckIndex, card]))
+  return deck.map((card, deckIndex) => open.get(deckIndex) ?? { deckIndex, cardId: card.id, upgraded: card.upgraded, instance: card, locked: true })
 }
 
 /** 何人かで決める時の、決まり方の案内。 */
@@ -57,6 +72,7 @@ export function EventLayer({ tools, event, leadsToReward, onClose }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [reading, step])
   const cards = event.pendingCardSelection ?? null
+  const cardChoices = cards ? eventCardChoices(cards, run.deck) : []
   const relics = event.pendingRelicSelection ?? null
   const noBottleSpace = event.eventId === 'alchemist_workshop' && !canFitBottle(run.backpack)
 
@@ -77,7 +93,7 @@ export function EventLayer({ tools, event, leadsToReward, onClose }: Props) {
                   <Voters who={votes?.byChoice[index]} />
                   <span className="kv-choice__label">{choice.label}</span>
                   {event.eventId !== 'shady_merchant' && choice.conditionSummary && <small>{choice.conditionSummary}</small>}
-                  {noBottleSpace && index === 0 && <small className="kv-choice__warn">縦2マスの空きがありません。整理が必要です。</small>}
+                  {noBottleSpace && index === 0 && <small className="kv-choice__warn">縦2マスの空きがありません。見送っても返金されません。</small>}
                 </button>
               </li>
             )
@@ -97,10 +113,7 @@ export function EventLayer({ tools, event, leadsToReward, onClose }: Props) {
       </div>
       {cards && (
         <DeckSelectSheet key={`${cards.prompt}:${cards.candidates.length}`} title={cards.prompt}
-          choices={cards.candidates.map(card => ({
-            deckIndex: card.deckIndex, cardId: card.cardId, upgraded: card.upgraded,
-            instance: { description: card.description, upgradedDescription: card.upgradedDescription },
-          }))}
+          hint={cardChoices.some(card => card.locked) ? '暗いカードは、選べません。' : undefined} choices={cardChoices}
           count={cards.count} showUpgrade={cards.operation === 'upgrade'} danger={cards.operation === 'remove'} busy={busy}
           confirmLabel={`${OPERATION[cards.operation] ?? '選択'}する`}
           onConfirm={(indices) => void perform(

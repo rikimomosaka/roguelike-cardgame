@@ -22,11 +22,13 @@ export function fits(bag: BackpackDto, item: Pick<PackItem, 'id' | 'shape'>, pos
     && !other.some(c => c.x === p.x && c.y === p.y))
 }
 
-export function canFitBottle(bag: BackpackDto) {
-  for (let y = 0; y < bag.height - 1; y++) {
+export function canFit(bag: BackpackDto, shape: string) {
+  for (let y = 0; y < bag.height; y++) {
     for (let x = 0; x < bag.width; x++) {
-      if (fits(bag, { id: -1, shape: '#/#' }, { x, y })) return true
+      if (fits(bag, { id: -1, shape }, { x, y })) return true
     }
   }
   return false
 }
+
+export const canFitBottle = (bag: BackpackDto) => canFit(bag, '#/#')

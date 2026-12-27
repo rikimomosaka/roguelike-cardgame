@@ -1,5 +1,5 @@
 // src/Client/src/main.tsx
-// 画面のガワ（ふだんは v2 = ドットファンタジー。v1 = 従来は ?ui=v1 と ?dev= の時だけ）を決めて、その起動処理だけを読み込む（2026-12-22〜）。
+// 画面のガワ（ふだんは v2 = ドットファンタジー。v1 = 従来は ?ui=v1 と音・背景・会話の確認時だけ）を決めて、その起動処理だけを読み込む（2026-12-22〜）。
 // v1 の起動処理は bootV1.tsx に、元の main.tsx の中身をそのまま移してある。
 // 別々に読み込むので、片方の全体 CSS がもう片方に混ざらない。決め方は uiSkin.ts。
 import { readUiSkin, type UiSkin } from './uiSkin'
@@ -13,4 +13,10 @@ const BOOT: Readonly<Record<UiSkin, () => Promise<unknown>>> = {
 
 const skin = readUiSkin()
 document.documentElement.dataset.ui = skin
-void BOOT[skin]()
+if (import.meta.env.DEV && window.parent !== window && window.name === 'candidate-stage') void import('./admin/frame')
+else {
+  if (import.meta.env.DEV) {
+    void fetch('/api/v1/catalog/art').then(r=>r.ok?r.json():{}).then(art=>{window.developmentArt=art}).catch(()=>{})
+  }
+  void BOOT[skin]()
+}

@@ -17,6 +17,8 @@ import { CardDesc, extractCardDescRefs } from './CardDesc'
 import type { CardDescCardDetail, CardDescRef } from './CardDesc'
 import { useCardCatalog } from '../hooks/useCardCatalog'
 import { useUnitCatalog } from '../hooks/useUnitCatalog'
+import { ReagentList } from './ReagentList'
+import { mentionsReagent } from './reagents'
 import { stageScale } from '../stage'
 import './Tooltip.css'
 
@@ -28,6 +30,8 @@ export type TooltipContent = {
   rarityLabel?: string
   /** Optional status line rendered between the tooltip title and description. */
   statusLine?: ReactNode
+  /** 収納に必要なマス。上の行から「/」で区切った形。 */
+  shape?: string
   desc: ReactNode
   /** Keyword ids rendered with disabled styling in card descriptions. */
   disabledKeywords?: readonly string[]
@@ -48,6 +52,8 @@ export type TooltipContent = {
   card?: string
   /** A separate panel rendered to the right of a card's normal description. */
   costBreakdown?: TooltipCostBreakdown
+  /** 中身の大きさが、出した後で変わる説明（中の文が後から組まれる物）。変わるたびに、画面からはみ出さないよう置き直す。 */
+  resettle?: boolean
 }
 
 export type TooltipCostChange = {
@@ -85,8 +91,6 @@ export function TooltipHost({ children }: { children: ReactNode }) {
     id: string | null
   }>({ content: null, pos: { x: 0, y: 0 }, id: null })
 
-  const tipRef = useRef<HTMLDivElement | null>(null)
-
   const ctx = useMemo<Ctx>(
     () => ({
       show: (content, pos, id) => setState({ content, pos, id }),
@@ -96,7 +100,17 @@ export function TooltipHost({ children }: { children: ReactNode }) {
     [],
   )
 
-  const { content } = state
+  return (
+    <TooltipContext.Provider value={ctx}>
+      {children}
+      {state.content && <TooltipPanel content={state.content} pos={state.pos} id={state.id ?? undefined} />}
+    </TooltipContext.Provider>
+  )
+}
+
+/** pos を省略すると、舞台内の固定の位置に同じ説明を出す。 */
+export function TooltipPanel({ content, pos, id }: { content: TooltipContent; pos?: Position; id?: string }) {
+  const tipRef = useRef<HTMLDivElement | null>(null)
   // Why: marker (e.g. [C:strike] / [U:wisp]) を表示名へ解決するため catalog を引く。
   //   未ロード時は空オブジェクトで CardDesc が ID フォールバック表示する。
   const { names: cardNames, catalog: cardCatalog } = useCardCatalog()
@@ -112,10 +126,10 @@ export function TooltipHost({ children }: { children: ReactNode }) {
   const { names: unitNames } = useUnitCatalog()
   // 本文中のキーワード・状態の説明。本文の下ではなく、横の別枠（tip__side）に並べる。
   // カードを本体にする説明では、そのカードの効果に出てくる用語を補足する。
-  const refSource = content?.card
+  const refSource = content.card
     ? cardCatalog?.[content.card]?.description ?? ''
-    : content && typeof content.desc === 'string' && !content.suppressRefs ? content.desc : null
-  const refs = content && refSource !== null
+    : typeof content.desc === 'string' && !content.suppressRefs ? content.desc : null
+  const refs = refSource !== null
     ? extractCardDescRefs(refSource, cardNames, cardDetails).filter(
         ref => (ref.kind !== content.selfReference?.kind || ref.id !== content.selfReference.id)
           && !(ref.kind === 'card' && ref.id === content.card),
@@ -125,13 +139,39 @@ export function TooltipHost({ children }: { children: ReactNode }) {
   // カタログに無いカードだけ、今までどおり名前を用語の枠に出す。
   const cardRefs = refs.filter(ref => ref.kind === 'card' && cardCatalog?.[ref.id])
   const termRefs = refs.filter(ref => !cardRefs.includes(ref))
+  // 本文に「試薬」が出てくる時（アルルの戦技・奥義など）は、該当する品も横の別枠に並べる（ReagentList。カタログに無ければ何も出ない）。
+  const showsReagents = mentionsReagent(refSource)
   // 横の別枠は用語の説明とカード。コスト変更の内訳は本文の上（.tip__cost-panel）に出す。
-  const hasSide = refs.length > 0
+  const hasSide = refs.length > 0 || showsReagents
+
+  // 中身が後から届いて大きさが変わった時（「試薬」の品は、消耗品のカタログを読んでから出て、効果の文もその後で組まれる）は、置き直す。
+  // 大きさを見張るのは「試薬」を出す説明だけ（ほかの説明の置き方は、今までどおり）。
+  const resettles = showsReagents || content.resettle === true
+  const placed = pos !== undefined
+  const [resized, setResized] = useState(0)
+  useEffect(() => {
+    const el = tipRef.current
+    if (!el || !placed || !resettles || typeof ResizeObserver === 'undefined') return
+    let last = ''
+    const observer = new ResizeObserver(() => {
+      const side = el.querySelector<HTMLElement>('.tip__side')
+      const size = `${el.offsetWidth}x${el.offsetHeight}/${side?.offsetWidth ?? 0}x${side?.offsetHeight ?? 0}`
+      if (size === last) return
+      // 見張り始めた時にも 1 回来る（その前に大きさが変わっていても、ここで置き直せる）。
+      last = size
+      setResized(count => count + 1)
+    })
+    observer.observe(el)
+    const side = el.querySelector<HTMLElement>('.tip__side')
+    if (side) observer.observe(side)
+    return () => observer.disconnect()
+  }, [resettles, placed, content])
 
   useEffect(() => {
     const el = tipRef.current
-    if (!el || !state.content) return
-    const side = el.querySelector<HTMLElement>('.tip__side')
+    if (!el || !pos) return
+    // 中身の無い別枠（試薬のカタログがまだ無い時）は、無い物として置く。
+    const side = el.querySelector<HTMLElement>('.tip__side:not(:empty)')
     const cost = el.querySelector<HTMLElement>('.tip__cost-panel')
     // 説明はゲーム画面（舞台）と同じ拡大率で出す（スマホのように舞台を縮めて出す時に、説明だけ大きくならないように）。
     // offsetWidth などは拡大前の大きさなので、画面上の大きさは拡大率を掛けて求める。
@@ -141,7 +181,7 @@ export function TooltipHost({ children }: { children: ReactNode }) {
     else delete el.dataset.stacked
     // 本文（.tip 自身。別枠は absolute なので高さに含まれない）を常にカーソル近くに置く。
     const { left, top, costPanelSide } = computePlacement(
-      state.pos,
+      pos,
       !!side,
       {
         baseWidth: el.offsetWidth,
@@ -165,83 +205,107 @@ export function TooltipHost({ children }: { children: ReactNode }) {
     // コスト変更の内訳は本文の上。上に入らなければ下。
     if (cost) el.dataset.costPos = costPanelPosition({ mainTop: top, costHeight: cost.offsetHeight, scale })
     else delete el.dataset.costPos
-  }, [state])
+  }, [pos, content, cardCatalog, unitNames, resized])
 
   return (
-    <TooltipContext.Provider value={ctx}>
-      {children}
-      {content ? (
-        <CardStatProvider stats={content.cardStats}>
-        <div
-          id={state.id ?? undefined}
-          ref={tipRef}
-          className={`tip is-on${content.card ? ' tip--card' : ''}`}
-          role="tooltip"
-          data-side={preferredCostPanelSide(state.pos, hasSide, TIP_W, COST_PANEL_W, stageScale()) ?? undefined}
-        >
-          {content.card ? (
-            <TipCard id={content.card} catalog={cardCatalog} />
-          ) : (
+    <CardStatProvider stats={content.cardStats}>
+      <div
+        id={id}
+        ref={tipRef}
+        className={`tip is-on${content.card ? ' tip--card' : ''}${pos ? '' : ' tip--inline'}`}
+        role={pos ? 'tooltip' : 'status'}
+        data-side={pos ? preferredCostPanelSide(pos, hasSide, TIP_W, COST_PANEL_W, stageScale()) ?? undefined : undefined}
+      >
+        {content.card ? (
+          <TipCard id={content.card} catalog={cardCatalog} />
+        ) : (
           <>
-          <div className="tip__head">
-            <div className={`tip__name${content.rarity ? ` tip__name--${content.rarity}` : ''}`}>
-              {content.name}
-            </div>
-            {content.rarity ? (
-              <div className={`tip__rare tip__rare--${content.rarity}`}>
-                {content.rarityLabel ?? defaultRarityLabel(content.rarity)}
+            <div className="tip__head">
+              <div className={`tip__name${content.rarity ? ` tip__name--${content.rarity}` : ''}`}>
+                {content.name}
               </div>
-            ) : null}
-          </div>
-          {content.statusLine ? (
-            <div className="tip__status">{content.statusLine}</div>
-          ) : null}
-          <div className="tip__desc">
-            {typeof content.desc === 'string' ? (
-              <CardDesc
-                text={content.desc}
-                cardNames={cardNames}
-                unitNames={unitNames}
-                disabledKeywords={content.disabledKeywords}
-                compress={false}
-              />
-            ) : (
-              content.desc
-            )}
-          </div>
-          {/* Phase 10.5.M6.3: フレーバーテキスト (任意)。点線区切り + 斜体グレーで
-              「ストーリー描写」感を出し、効果テキストとの視覚的区別を確保。 */}
-          {content.flavor ? (
-            <>
-              <div className="tip__flavor-sep" aria-hidden="true" />
-              <div className="tip__flavor">{content.flavor}</div>
-            </>
-          ) : null}
-          </>
-          )}
-          {/* コスト変更の内訳と、本文中の keyword / status / cardref の説明は、本文の横の別枠に並べる。
-              本文がカーソルの右に出るときはさらに右、左に出るときはさらに左（data-side）。 */}
-          {content.costBreakdown ? (
-            <CostBreakdownPanel breakdown={content.costBreakdown} />
-          ) : null}
-          {hasSide ? (
-            <div className="tip__side">
-              {cardRefs.length > 0 ? (
-                <div className="tip__cards" aria-label="カード">
-                  {cardRefs.map(ref => <TipCard key={ref.id} id={ref.id} catalog={cardCatalog} />)}
+              {content.rarity ? (
+                <div className={`tip__rare tip__rare--${content.rarity}`}>
+                  {content.rarityLabel ?? defaultRarityLabel(content.rarity)}
                 </div>
               ) : null}
-              {termRefs.length > 0 ? (
-                <aside className="tip__refs-panel" aria-label="用語の説明">
-                  <TipRefs refs={termRefs} cardNames={cardNames} />
-                </aside>
-              ) : null}
             </div>
-          ) : null}
-        </div>
-        </CardStatProvider>
-      ) : null}
-    </TooltipContext.Provider>
+            {content.shape && <PackShape shape={content.shape} />}
+            {content.statusLine ? (
+              <div className="tip__status">{content.statusLine}</div>
+            ) : null}
+            <div className="tip__desc">
+              {typeof content.desc === 'string' ? (
+                <CardDesc
+                  text={content.desc}
+                  cardNames={cardNames}
+                  unitNames={unitNames}
+                  disabledKeywords={content.disabledKeywords}
+                  compress={false}
+                />
+              ) : (
+                content.desc
+              )}
+            </div>
+            {/* Phase 10.5.M6.3: フレーバーテキスト (任意)。点線区切り + 斜体グレーで
+                「ストーリー描写」感を出し、効果テキストとの視覚的区別を確保。 */}
+            {content.flavor ? (
+              <>
+                <div className="tip__flavor-sep" aria-hidden="true" />
+                <div className="tip__flavor">{content.flavor}</div>
+              </>
+            ) : null}
+          </>
+        )}
+        {/* コスト変更の内訳と、本文中の keyword / status / cardref の説明は、本文の横の別枠に並べる。
+            本文がカーソルの右に出るときはさらに右、左に出るときはさらに左（data-side）。 */}
+        {content.costBreakdown ? (
+          <CostBreakdownPanel breakdown={content.costBreakdown} />
+        ) : null}
+        {hasSide ? (
+          <div className="tip__side">
+            {cardRefs.length > 0 ? (
+              <div className="tip__cards" aria-label="カード">
+                {cardRefs.map(ref => <TipCard key={ref.id} id={ref.id} catalog={cardCatalog} />)}
+              </div>
+            ) : null}
+            {termRefs.length > 0 ? (
+              <aside className="tip__refs-panel" aria-label="用語の説明">
+                <TipRefs refs={termRefs} cardNames={cardNames} />
+              </aside>
+            ) : null}
+            {showsReagents ? <ReagentList variant="tip" frame="tip__refs-panel" /> : null}
+          </div>
+        ) : null}
+      </div>
+    </CardStatProvider>
+  )
+}
+
+/** 消耗品がバックパックで取る大きさ（横×縦とマスの数）。shape は、上の行から「/」で区切った形。 */
+function packSize(shape: string): { width: number; height: number; count: number; text: string } {
+  const rows = shape.split('/')
+  const width = Math.max(...rows.map(row => row.length))
+  const count = shape.split('#').length - 1
+  return { width, height: rows.length, count, text: `${width}×${rows.length}（${count}マス）` }
+}
+
+/**
+ * 消耗品のサイズと形状。消耗品の説明を出す所（説明のポップ・つかんでいる間の説明・図鑑・報酬・商人・手に入れた時）は、
+ * どこもこの部品を説明の欄に置く（同じ品は、どこで見ても同じ書き方になる）。
+ */
+export function PackShape({ shape }: { shape: string }) {
+  const rows = shape.split('/')
+  const { width, text } = packSize(shape)
+  return (
+    <span className="tip-shape">
+      <span className="tip-shape__word">サイズ</span>{text}
+      <span className="tip-shape__word">形状</span>
+      <span className="tip-shape__grid" role="img" aria-label={rows.map(row => row.padEnd(width, '.').replaceAll('#', '■').replaceAll('.', '□')).join('／')}
+        style={{ gridTemplateColumns: `repeat(${width}, 1fr)`, fontSize: `${Math.min(1, 4 / Math.max(rows.length, width))}em` }}>
+        {[...rows.map(row => row.padEnd(width, '.')).join('')].map((cell, index) => <i key={index} data-filled={cell === '#' || undefined} />)}
+      </span>
+    </span>
   )
 }
 
@@ -345,13 +409,39 @@ function useContentWithCardStats(content: TooltipContent | null): TooltipContent
   )
 }
 
+/**
+ * tap: 指で軽く触った時も説明を出し、ほかの所に触るまで出したままにする（文の中の語のように、押しても何も起きない所で使う）。
+ * 付けた時だけ、返す物に onClick が入る（付けない所の onClick は、今までどおり上書きしない）。
+ */
 // The hook must share TooltipContext's private instance with TooltipHost.
 // eslint-disable-next-line react-refresh/only-export-components
-export function useTooltipTarget(rawContent: TooltipContent | null) {
+export function useTooltipTarget(rawContent: TooltipContent | null, options?: { tap?: boolean }) {
+  const tap = options?.tap === true
   const ctx = useContext(TooltipContext)
   const content = useContentWithCardStats(rawContent)
   const tooltipId = useId()
   const showingRef = useRef(false)
+  /** 指で軽く触って出したままにしている所。ほかの所に触る・画面を送ると、消す。 */
+  const [pinned, setPinned] = useState<Element | null>(null)
+  useEffect(() => {
+    if (!pinned) return
+    const away = (event: Event) => {
+      if (event.type === 'pointerdown' && event.target instanceof Node && pinned.contains(event.target)) return
+      ctx?.hide()
+      showingRef.current = false
+      setPinned(null)
+    }
+    window.addEventListener('pointerdown', away, true)
+    window.addEventListener('wheel', away, { capture: true, passive: true })
+    window.addEventListener('scroll', away, true)
+    window.addEventListener('resize', away)
+    return () => {
+      window.removeEventListener('pointerdown', away, true)
+      window.removeEventListener('wheel', away, true)
+      window.removeEventListener('scroll', away, true)
+      window.removeEventListener('resize', away)
+    }
+  }, [ctx, pinned])
   // Why: hover 中に content が動的に変わった (例: 右クリック長押しで強化版に
   //  切替) ときも tooltip を更新するため、最後のカーソル位置を ref に保持。
   const lastPosRef = useRef<Position>({ x: 0, y: 0 })
@@ -389,6 +479,24 @@ export function useTooltipTarget(rawContent: TooltipContent | null) {
   }, [hasContent])
   return useMemo(
     () => ({
+      // 指で軽く触った（押した扱いの click が、触った直後に来る）: 語の上に出したままにする。もう一度触ると消える。
+      ...(tap ? {
+        onClick: (e: MouseEvent) => {
+          if (!ctx || !content || !isTouchEmulatedMouse()) return
+          if (pinned) {
+            ctx.hide()
+            showingRef.current = false
+            setPinned(null)
+            return
+          }
+          const rect = e.currentTarget.getBoundingClientRect()
+          const pos = { x: rect.left + rect.width / 2, y: rect.top, touch: true }
+          lastPosRef.current = pos
+          ctx.show(content, pos, tooltipId)
+          showingRef.current = true
+          setPinned(e.currentTarget)
+        },
+      } : null),
       onMouseEnter: (e: MouseEvent) => {
         if (!ctx || !content || isTouchEmulatedMouse()) return
         const pos = { x: e.clientX, y: e.clientY }
@@ -458,6 +566,8 @@ export function useTooltipTarget(rawContent: TooltipContent | null) {
         shownByDragRef.current = false
         ctx?.hide()
         showingRef.current = false
+        // 出したままにしていた所にもう一度触った時は、消して終わり（続く click は、上で捨てる）。
+        setPinned(null)
       },
       onTouchCancel: () => {
         lastTouchAt = performance.now()
@@ -483,7 +593,7 @@ export function useTooltipTarget(rawContent: TooltipContent | null) {
       },
       'aria-describedby': content ? tooltipId : undefined,
     }),
-    [ctx, content, tooltipId],
+    [ctx, content, pinned, tap, tooltipId],
   )
 }
 

@@ -200,9 +200,10 @@ export async function setBattleTarget(
   accountId: string,
   body: { side: 'Ally' | 'Enemy'; slotIndex: number } & BattleCommandContext,
 ): Promise<BattleStateDto> {
+  const { side, slotIndex, participantId, actorInstanceId, commandId, expectedRevision } = body
   return await apiRequest<BattleStateDto>('POST', '/runs/current/battle/set-target', {
     accountId,
-    body,
+    body: { side, slotIndex, participantId, actorInstanceId, commandId, expectedRevision },
   })
 }
 

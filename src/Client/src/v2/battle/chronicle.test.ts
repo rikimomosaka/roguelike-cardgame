@@ -66,6 +66,13 @@ describe('つながり', () => {
     expect(lines(chains)).toEqual(['end slash > e1:7-0=7 e2:7-7=0'])
   })
 
+  it('返しの構えで消費0でも防いだ9とジャストガードの判定を残す', () => {
+    const [fire, damage] = blow(SLAM, 'hero', 9, { guarded: 9 })
+    const { chains } = arrange([RESOLVE, fire, { ...damage, blockedAmount: 0,
+      blockImpact: { kind:'JustGuard', damage:9, block:9, consumed:0 } }])
+    expect(chains[0].effects[0].what).toMatchObject({ kind:'hit', just:true, preserved:true, guarded:9, lost:0 })
+  })
+
   it('手薄などで増えた時は、届いた数をそのまま持つ', () => {
     const { chains } = arrange([RESOLVE, ...blow(SLASH, 'e1', 24, { guarded: 6, dealt: 27 })])
     expect(chains[0].effects[0].what).toEqual({ kind: 'hit', way: 'attack', power: 24, covered: 0, guarded: 6, dealt: 27, lost: 27, down: false })

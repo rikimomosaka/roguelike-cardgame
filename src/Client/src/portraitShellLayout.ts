@@ -30,7 +30,7 @@ export type ShellEnvironment = {
 export function shouldUsePortraitShell(env: ShellEnvironment): boolean {
   if (env.embedded) return false
   const params = new URLSearchParams(env.search)
-  if (params.get('dev') !== null) return false
+  if (['audio', 'scenes', 'dialogue'].includes(params.get('dev') ?? '')) return false
   const forced = params.get('shell')
   if (forced === '1') return true
   if (forced === '0') return false

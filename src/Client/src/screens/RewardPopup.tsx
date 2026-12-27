@@ -1,3 +1,4 @@
+import { publicPlay } from '../publicPlay'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { RewardStateDto } from '../api/types'
 import { Button } from '../components/Button'
@@ -77,6 +78,7 @@ export function RewardPopup(p: Props) {
       const entry = potionCatalog?.[r.potionId]
       return {
         name: entry?.name ?? r.potionId,
+        shape: entry?.shape,
         rarity: entry !== undefined ? rarityCodeFromNumber(entry.rarity) : undefined,
         desc: entry?.description ?? '消耗品の効果情報はありません。',
       }
@@ -293,7 +295,7 @@ export function RewardPopup(p: Props) {
       subtitle={hasUnclaimedReward(r) && (
         <span className="rw-warning">
           {r.isBossReward
-            ? '次の層へ進むと、未受取の報酬は失われます。'
+            ? (publicPlay() ? '帰還すると、未受取の報酬は失われます。' : '次の層へ進むと、未受取の報酬は失われます。')
             : p.roomRun
               ? '現在地で再び開けます。投票すると自分の未受取の報酬は失われます。'
               : '現在地で再び開けます。移動すると未受取の報酬は失われます。'}
@@ -320,13 +322,13 @@ export function RewardPopup(p: Props) {
         </div>
       ) : (
         <>
-          <Button
+          {(!publicPlay() || !r.isBossReward) && <Button
             data-lesson-next={p.tutorial?.canFinish || undefined}
             onClick={() => void runAction('proceed', p.onProceed)}
             disabled={pending !== null}
           >
             {r.isBossReward ? '次の層へ' : '閉じる'}
-          </Button>
+          </Button>}
           {canReturnHome && (
             <Button variant="secondary" onClick={() => setConfirmReturn(true)} disabled={pending !== null}>
               帰還する

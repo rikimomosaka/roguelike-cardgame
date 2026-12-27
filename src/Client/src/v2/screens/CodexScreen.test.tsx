@@ -145,9 +145,47 @@ describe('棚のある頁', () => {
     expect(niches()).toEqual(['まだ出会っていない'])
   })
 
-  it('人物は、名前や技の文で探せる', async () => {
-    await open('人物')
-    search('人物を探す', 'シオン')
-    expect(within(screen.getByRole('navigation', { name: '人物' })).getAllByRole('button').map(node => node.getAttribute('aria-label') ?? node.textContent)).toEqual(['出会った', 'まだ', 'シオン'])
+})
+
+describe('ユニット', () => {
+  const tiles = () => within(screen.getByRole('navigation', { name: 'ユニット' })).getAllByRole('button').map(node => node.getAttribute('aria-label') ?? node.textContent)
+  const page = () => document.querySelector<HTMLElement>('.kv-people__page')!
+
+  it('タブの名前は「ユニット」。名前や技の文で探せて、出会ったかで絞るボタンは無い', async () => {
+    await open('ユニット')
+    expect(screen.queryByRole('tab', { name: /^人物/ })).toBeNull()
+    expect(screen.queryByRole('group', { name: '出会ったかで絞る' })).toBeNull()
+    // まだ出会っていないユニットも、同じ棚に、黒い影で並ぶ。
+    expect(tiles()).toEqual(['セラ', 'シオン', 'まだ出会っていないユニット'])
+    search('ユニットを探す', 'シオン')
+    expect(tiles()).toEqual(['シオン'])
+    // 伏せてある名前では、探せない。
+    search('ユニットを探す', 'ミレイユ')
+    expect(screen.getByRole('navigation', { name: 'ユニット' }).querySelectorAll('.kv-tile')).toHaveLength(0)
+  })
+
+  it('出会っているユニットは、名前・クラス・説明が出る', async () => {
+    await open('ユニット')
+    expect(within(page()).getByRole('heading', { name: 'セラ' })).toBeInTheDocument()
+    expect(page()).not.toHaveAttribute('data-unmet')
+    expect(page().textContent).toContain('ストライカー')
+    expect(page().textContent).toContain('セラの説明')
+    expect(document.querySelector('.kv-exhibit')).not.toHaveAttribute('data-unmet')
+  })
+
+  it('まだ出会っていないユニットは、選んでも、姿は影のままで、名前・クラス・説明・能力値・技を伏せる', async () => {
+    await open('ユニット')
+    const shadow = within(screen.getByRole('navigation', { name: 'ユニット' })).getByRole('button', { name: 'まだ出会っていないユニット' })
+    expect(shadow).toHaveAttribute('data-unmet', 'true')
+    click(shadow)
+    expect(shadow).toHaveAttribute('aria-pressed', 'true')
+    expect(page()).toHaveAttribute('data-unmet', 'true')
+    expect(document.querySelector('.kv-exhibit')).toHaveAttribute('data-unmet', 'true')
+    expect(within(page()).getByRole('heading', { name: '？？？' })).toBeInTheDocument()
+    expect(page().textContent).not.toMatch(/ミレイユ|ガーディアン|80/)
+    expect(page().textContent).toContain('まだ出会っていないユニットです。')
+    // 欄の種類（特性・クラス特性・戦技・奥義）だけが出て、初期デッキのボタンは出ない。
+    expect([...page().querySelectorAll('.kv-ability__name')].map(node => node.textContent)).toEqual(['？？？', '？？？', '？？？', '？？？'])
+    expect(within(page()).queryByRole('button', { name: /初期デッキ/ })).toBeNull()
   })
 })

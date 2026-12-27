@@ -8,6 +8,19 @@ import type { DevContentEnums, DevContentSummary } from '../../api/devContent'
 
 export type ReferenceCatalog = Record<string, DevContentSummary[]>
 
+/**
+ * 効果「調合する」（brewItem）で選べる品。管理画面が references.brewables に入れて渡す（admin/model.ts の brewables）。
+ * 薬に分類される消耗品と、専用薬。強化後の品（ID の末尾が +）は入れない。
+ */
+export type BrewableSummary = DevContentSummary & {
+  /** potions = 消耗品（薬）、medicines = 専用薬。 */
+  group: 'potions' | 'medicines'
+  /** 形状（# は占有、. は空き、/ で改行）。 */
+  shape?: string | null
+  /** 効果の文（サーバーが作った説明を、字だけにした物）。まだ届いていなければ無い。 */
+  effect?: string | null
+}
+
 type Props = {
   value: unknown
   onChange: (value: unknown) => void
@@ -56,7 +69,10 @@ export function StructuredJsonEditor({
     const nextAbilityType = isCardAbilityArray
       ? availableCardAbilityTypes(meta.cardAbilities, value)[0]
       : null
-    const cardAbilityAdditionDisabled = cardTypePreventsAbility
+    const slots = ['tactical','ultimate']
+    const nextSkill = slots.find(slot => !value.some(v => isObject(v) && v.id === slot))
+    const heroSkills = propertyName === 'skills' && contentKind === 'characters'
+    const cardAbilityAdditionDisabled = heroSkills && !nextSkill || cardTypePreventsAbility
       || (isCardAbilityArray && nextAbilityType === undefined)
     return (
       <div className="content-json-array" data-path={path}>
@@ -64,8 +80,16 @@ export function StructuredJsonEditor({
           <div className="content-json-array__item" key={`${path}:${index}`}>
             <div className="content-json-array__tools">
               <span>#{index + 1}</span>
+              {propertyName === 'outcomes' && isObject(item) && <span>
+                {(100 * Number(item.weight) / (value.reduce<number>((sum,row) => sum + (isObject(row) ? Number(row.weight) : 0),0) || 1)).toFixed(1)}%
+              </span>}
               <button type="button" disabled={index === 0} onClick={() => onChange(move(value, index, index - 1))}>↑</button>
               <button type="button" disabled={index === value.length - 1} onClick={() => onChange(move(value, index, index + 1))}>↓</button>
+              <button type="button" disabled={isCardAbilityArray || (heroSkills && !nextSkill)} onClick={() => {
+                const copy=structuredClone(item)
+                if (heroSkills && isObject(copy)) copy.id=nextSkill
+                onChange([...value.slice(0,index+1),copy,...value.slice(index+1)])
+              }}>行を複製</button>
               <button type="button" className="is-danger" onClick={() => onChange(value.filter((_, itemIndex) => itemIndex !== index))}>削除</button>
             </div>
             <StructuredJsonEditor
@@ -96,7 +120,9 @@ export function StructuredJsonEditor({
             ...value,
             isCardAbilityArray && nextAbilityType
               ? buildCardAbilityForType(nextAbilityType)
-              : newArrayItem(propertyName, path, meta, references, context, contentKind),
+              : propertyName === 'skills'
+                ? {id:heroSkills ? nextSkill : 'skill_'+(value.length+1), name:'', energyCost:0, comboGaugeCost:0, usesPerTurn:1, effects:[]}
+                : newArrayItem(propertyName, path, meta, references, context, contentKind),
           ])}
         >
           {propertyName === 'statusChanges' ? '＋ 状態変化を追加（同じ効果にまとめる）' : '＋ 項目を追加'}
@@ -125,6 +151,7 @@ export function StructuredJsonEditor({
       <div className={`content-json-object depth-${Math.min(depth, 4)}`} data-path={path}>
         {augment && <AugmentPanel value={value} onChange={onChange} />}
         {Object.entries(value)
+          .filter(([key]) => !(contentKind === 'characters' && key === 'potionSlotCount'))
           // キーワードの刻印では数を出さない（キーワードは 1 つ付くだけ）。位相の変更なども数値を使わない。
           .filter(([key]) => !(key === 'amount'
             && ((augment && !augmentByEffect) || (isEffectObject(value) && AMOUNTLESS_ACTIONS.has(String(value.action))))))
@@ -132,7 +159,7 @@ export function StructuredJsonEditor({
           <div className="content-json-field" key={`${path}.${key}`}>
             <div className="content-json-field__label">
               <label htmlFor={fieldId(`${path}.${key}`, key)}>{contextualFieldLabel(key, childContext, meta, contentKind)}</label>
-              {key !== 'id' && (
+              {key !== 'id' && key !== 'code' && (
                 <button
                   type="button"
                   className="content-json-field__remove"
@@ -166,7 +193,8 @@ export function StructuredJsonEditor({
                   return
                 }
                 if (key === 'action' && typeof nextChild === 'string' && isEffectObject(value)) {
-                  onChange(buildEffectForAction(value, nextChild, meta, references, contentKind))
+                  onChange(buildEffectForAction(value, nextChild, meta, references,
+                    path.endsWith('.effect') ? 'cards' : contentKind))
                   return
                 }
                 if (key === 'amountSource' && isEffectObject(value)) {
@@ -191,7 +219,8 @@ export function StructuredJsonEditor({
                   ))
                   return
                 }
-                if (key === 'trigger' && contentKind === 'characters' && path === '$.trait'
+                if (key === 'trigger' && contentKind === 'characters'
+                  && (path === '$.trait' || /^\$\.trait\.clauses\[\d+\]$/.test(path))
                   && typeof nextChild === 'string') {
                   const next: Record<string, unknown> = { ...value, trigger: nextChild }
                   if (nextChild === 'OnComboReached') {
@@ -263,9 +292,9 @@ export function StructuredJsonEditor({
             />
           </div>
         ))}
-        {contentKind === 'cards' && isCardSpec(value, path) && !Object.hasOwn(value, 'upgradedEffects') && (
+        {(contentKind === 'cards' || contentKind === 'potions') && isCardSpec(value, path) && !Object.hasOwn(value, 'upgradedEffects') && (
           <div className="content-json-upgrade-helper">
-            <span>このカードには強化後の効果がまだありません。</span>
+            <span>{contentKind==='potions'?'未指定なら通常の効果を2回実行します。':'このカードには強化後の効果がまだありません。'}</span>
             <button
               type="button"
               onClick={() => onChange({
@@ -318,7 +347,7 @@ export function StructuredJsonEditor({
               <option value="">設定を選んで追加…</option>
               {addableProperties.map(property => (
                 <option value={property.key} key={property.key}>
-                  {property.key}({fieldLabel(property.key)})
+                  {property.key}({(value.action === BREW_ITEM_ACTION ? brewItemFieldLabel(property.key) : null) ?? fieldLabel(property.key)})
                 </option>
               ))}
             </select>
@@ -339,6 +368,14 @@ export function StructuredJsonEditor({
           <small>一覧にない将来の拡張項目専用です。通常の編集では上の既知設定を使用します。</small>
         </div>
       </div>
+    )
+  }
+
+  // 効果「調合する」の参照先は、カードではなく薬（消耗品・専用薬）。専用の選択欄で選ぶ。
+  if (propertyName === 'cardRefId' && context?.action === BREW_ITEM_ACTION && (value === null || typeof value === 'string')) {
+    return (
+      <BrewItemPicker id={fieldId(path, propertyName)} value={value ?? ''} items={brewablesOf(references)}
+        meta={meta} onChange={onChange} />
     )
   }
 
@@ -393,13 +430,19 @@ export function StructuredJsonEditor({
         </select>
       )
     }
+    // 調合する個数は 1 以上の整数。
+    const countsBrewedItems = propertyName === 'amount' && context?.action === BREW_ITEM_ACTION
     return (
       <input
         id={fieldId(path, propertyName)}
         type="number"
+        min={countsBrewedItems ? 1 : undefined}
+        step={propertyName === 'amount' && (contentKind === 'events'
+          && ['minGold', 'payGold', 'gainGold'].includes(String(context?.type)) ||
+          contentKind==='relics' && context?.action==='gainGold') ? 10 : 1}
         value={Number.isFinite(value) ? value : 0}
         disabled={propertyName === 'amount' && context?.amountSource === 'currentCost'}
-        onChange={(event) => onChange(Number(event.target.value))}
+        onChange={(event) => onChange(countsBrewedItems ? brewCount(event.target.value) : Number(event.target.value))}
       />
     )
   }
@@ -417,6 +460,8 @@ export function StructuredJsonEditor({
     )
   }
 
+  if (path==='$.id' || path==='$.code')
+    return <input readOnly id={fieldId(path,propertyName)} value={stringValue}/>
   const referenceOptions = referencesFor(propertyName, references)
   const isLong = /(description|message|flavor|text)$/i.test(propertyName) || stringValue.length > 80
   if (isLong) {
@@ -511,7 +556,7 @@ function VersionArrayEditor({
               <div className="content-json-array__tools">
                 <button type="button" disabled={index === 0} onClick={() => onChange(move(value, index, index - 1))}>↑</button>
                 <button type="button" disabled={index === value.length - 1} onClick={() => onChange(move(value, index, index + 1))}>↓</button>
-                <button type="button" className="is-danger" onClick={() => onChange(value.filter((_, itemIndex) => itemIndex !== index))}>削除</button>
+                <button type="button" disabled={isActive} className="is-danger" onClick={() => onChange(value.filter((_, itemIndex) => itemIndex !== index))}>削除</button>
               </div>
             </div>
             {isExpanded && (
@@ -531,6 +576,7 @@ function VersionArrayEditor({
           </section>
         )
       })}
+      {(contentKind === 'cards' || contentKind === 'relics') && <button type="button" onClick={() => onChange([...value, newVersionItem(contentKind, value, undefined)])}>空の版を追加</button>}
       <button
         type="button"
         className="content-json-add"
@@ -604,6 +650,8 @@ const effectSchemas: Record<string, EffectSchema> = {
   saveComboAttacks: { required: ['scope', 'amount'], optional: ['cardCount', 'cardTypeFilter'] },
   // 現在コンボを 0 に戻す（カース「断絶」、2026-12-06〜）。
   resetCombo: { required: ['scope', 'amount'] },
+  // 調合する（2026-12-27〜）: 指定した薬（cardRefId = 消耗品か専用薬の ID）を amount 個作って、バックパックへ入れる。できた品には「調合品」が付く。
+  brewItem: { required: ['scope', 'amount', 'cardRefId'], optional: ['comboMin', 'maxComboMin', 'trigger', 'battleOnly'] },
 }
 
 const knownEffectFields = new Set<EffectField>([
@@ -619,10 +667,15 @@ const passiveActions = new Set([
 ])
 
 const nonBattleActions = new Set(['expandBackpackRight', 'expandBackpackUp', 'gainMaxHp', 'gainGold', 'healHp'])
+const runTriggers = ['OnPickup','OnMapTileResolved','OnEnterShop','OnEnterRestSite','OnRest','OnRewardGenerated','OnCardAddedToDeck']
+const battleTriggers = ['OnBattleStart','OnTurnStart','OnTurnEnd','OnPlayCard','OnCardDiscarded','OnCardExhausted','OnEnemyDeath','OnHit']
+function relicTriggers(action:string) {
+  return passiveActions.has(action)?['Passive']:nonBattleActions.has(action)?runTriggers:battleTriggers
+}
 
 const selfOnlyActions = new Set([
   'exhaustCard', 'upgrade', 'summon', 'selfDamage', 'addCard', 'recoverFromDiscard', 'recoverFromExhaust',
-  'augmentCards', 'saveComboAttacks', 'resetCombo',
+  'augmentCards', 'saveComboAttacks', 'resetCombo', 'brewItem',
   ...nonBattleActions,
   ...passiveActions,
 ])
@@ -711,6 +764,108 @@ function AugmentPanel({ value, onChange }: { value: Record<string, unknown>; onC
   )
 }
 
+// ---------------------------------------------------------------- 効果「調合する」（brewItem、2026-12-27〜）
+
+/** 指定した薬を作る効果。数値（amount）= 個数、参照先（cardRefId）= 薬の ID（消耗品か専用薬）。対象はいつも自分（scope = self）。 */
+const BREW_ITEM_ACTION = 'brewItem'
+const BREW_GROUPS = [['potions', '消耗品（薬）'], ['medicines', '専用薬']] as const
+
+/** 「調合する」効果の項目名（参照先の欄に薬の ID、数値の欄に個数が入る）。ほかの項目は、ふつうの名前のまま。 */
+function brewItemFieldLabel(key: string): string | null {
+  return key === 'cardRefId' ? '調合する品' : key === 'amount' ? '調合する個数' : null
+}
+
+/** 調合する個数。1 以上の整数にそろえる。 */
+function brewCount(value: unknown): number {
+  const count = Math.trunc(Number(value))
+  return Number.isFinite(count) && count >= 1 ? count : 1
+}
+
+/**
+ * 「調合する」効果で選べる品。管理画面が作った一覧（references.brewables）があればそれを使う。
+ * 無い呼び出し元では、消耗品と専用薬の一覧から作る（強化後の品 = ID の末尾が + は、調合する品に選べない）。
+ */
+function brewablesOf(references: ReferenceCatalog): BrewableSummary[] {
+  if (references.brewables) return references.brewables as BrewableSummary[]
+  const grouped = (group: BrewableSummary['group']) => (item: DevContentSummary): BrewableSummary => ({ ...item, group })
+  return [
+    ...(references.potions ?? []).filter(item => !item.id.endsWith('+')).map(grouped('potions')),
+    ...(references.medicines ?? []).map(grouped('medicines')),
+  ]
+}
+
+/** 形状の読み方: 「横1×縦2（2マス）」。 */
+function shapeSummary(shape: string): string {
+  const rows = shape.split('/')
+  const cells = shape.split('').filter(cell => cell === '#').length
+  return `横${Math.max(...rows.map(row => row.length))}×縦${rows.length}（${cells}マス）`
+}
+
+/** 品を見分けるための短い情報（レアリティ・形）。 */
+function brewableFacts(item: BrewableSummary, meta: DevContentEnums): string[] {
+  const rarity = typeof item.rarity === 'number'
+    ? meta.optionLabels[`rarities:${item.rarity}`] ?? `レアリティ${item.rarity}`
+    : null
+  return [rarity, item.shape ? shapeSummary(item.shape) : null].filter((fact): fact is string => !!fact)
+}
+
+/**
+ * 調合する品の選択欄。名前・ID・効果の字で絞り込み、消耗品（薬）と専用薬に分けて並べる。選んだ品の種類・レアリティ・形・効果を下に出す。
+ * 候補に無い ID（消した品・手で書いた ID）が入っている時は、その ID を選んだままにして知らせる（保存できるかはサーバーが検査する）。
+ */
+function BrewItemPicker({ id, value, items, meta, onChange }: {
+  id: string
+  value: string
+  items: BrewableSummary[]
+  meta: DevContentEnums
+  onChange: (value: unknown) => void
+}) {
+  const [query, setQuery] = useState('')
+  // 候補を渡さない呼び出し元では、ID をそのまま入力する（欄が空のまま選べなくならないように）。
+  if (items.length === 0) {
+    return (
+      <input id={id} type="text" value={value} placeholder="薬の ID（例: regeneration_potion）"
+        onChange={event => onChange(event.target.value)} />
+    )
+  }
+  const needle = query.trim().toLowerCase()
+  const current = items.find(item => item.id === value)
+  // 選んでいる品は、絞り込みに合わなくても残す（選択が勝手に変わって見えないように）。
+  const shown = items.filter(item => !needle || item.id === value
+    || [item.name, item.id, item.effect ?? ''].some(text => text.toLowerCase().includes(needle)))
+  const detail = current && [
+    BREW_GROUPS.find(([group]) => group === current.group)?.[1],
+    ...brewableFacts(current, meta),
+    current.shape ? `形状 ${current.shape}` : null,
+    current.effect ? `効果: ${current.effect}` : null,
+  ].filter(Boolean).join(' ／ ')
+  return (
+    <div className="content-json-brew" role="group" aria-label="調合する品の選択">
+      <input type="search" value={query} placeholder="名前・ID・効果で絞り込み" aria-label="調合する品を絞り込む"
+        onChange={event => setQuery(event.target.value)} />
+      <select id={id} value={value} onChange={event => onChange(event.target.value)}>
+        {!current && <option value={value}>{value ? `${value}（候補にない ID）` : '（未選択）'}</option>}
+        {BREW_GROUPS.map(([group, label]) => {
+          const rows = shown.filter(item => item.group === group)
+          return rows.length > 0 && (
+            <optgroup key={group} label={`${label}・${rows.length}件`}>
+              {rows.map(item => (
+                <option key={item.id} value={item.id}>
+                  {[`${item.name}（${item.id}）`, ...brewableFacts(item, meta)].join('・')}
+                </option>
+              ))}
+            </optgroup>
+          )
+        })}
+      </select>
+      <small className="content-json-brew__detail" data-state={current ? 'ok' : 'missing'}>
+        {detail || (value ? 'この ID は、薬（消耗品・専用薬）の候補にありません。選び直してください。' : '調合する品を選んでください。')}
+      </small>
+      <small>候補は、薬に分類される消耗品と専用薬です（強化後の品は選べません）。調合した品には「調合品」が付き、戦闘終了後に消滅します。</small>
+    </div>
+  )
+}
+
 /** 状態変化を name + amount で 1 つだけ持つバフ・デバフを、一覧（statusChanges）の形にする。それ以外はそのまま返す。 */
 function groupSingleStatus(value: unknown): unknown {
   if (!isObject(value)) return value
@@ -752,6 +907,20 @@ function buildEffectForAction(
     delete next.amountSource
     if (next.amount === 0) next.amount = 1
   }
+  if(contentKind==='relics'){
+    const allowed=relicTriggers(action)
+    next.trigger=allowed.includes(String(current.trigger))?current.trigger:allowed[0]
+    if(allowed!==battleTriggers)delete next.condition
+    delete next.battleOnly
+  }
+  if(contentKind==='potions'){
+    if(participantResourceActions.has(action)||['buff','block','heal','stealBuff','setPhase','invertPhase'].includes(action))
+      next.scope='single'
+    if(action==='stealBuff')next.side='enemy'
+    next.battleOnly=action!=='heal'||!!current.battleOnly
+    delete next.trigger
+  }
+  if((contentKind==='relics'||contentKind==='potions')&&next.select==='choose')next.select='random'
 
   return normalizeEffectSelection(normalizeEffectTrigger(normalizeEffectScope(next, meta)))
 }
@@ -774,6 +943,8 @@ function defaultEffectField(
       if (action === 'gainGold' && current.action !== action) return 10
       if (action === 'modifyCardCost') return -1
       if (AMOUNTLESS_ACTIONS.has(action)) return 0
+      // 調合する個数は 1 から。ほかの効果の数値（ブロック 8 など）を、個数として引き継がない。
+      if (action === BREW_ITEM_ACTION) return current.action === action ? brewCount(current.amount) : 1
       return typeof current.amount === 'number' ? current.amount : 1
     case 'name':
       if (action === 'unknownTileWeightDelta') return 'enemy'
@@ -785,7 +956,10 @@ function defaultEffectField(
       amount: 1,
     }]
     case 'unitId': return references.units?.[0]?.id ?? ''
-    case 'cardRefId': return references.cards?.[0]?.id ?? ''
+    case 'cardRefId':
+      // 調合する品は、カードではなく薬（消耗品か専用薬）から選ぶ。
+      if (action === BREW_ITEM_ACTION) return brewablesOf(references)[0]?.id ?? ''
+      return references.cards?.[0]?.id ?? ''
     case 'pile':
       if (action === 'recoverFromDiscard') return 'hand'
       return 'hand'
@@ -905,12 +1079,19 @@ function newArrayItem(
   context?: Record<string, unknown>,
   contentKind?: string,
 ): unknown {
+  if(propertyName==='effects' || propertyName==='upgradedEffects'){
+    if(contentKind==='relics')return {action:'block',scope:'self',amount:1,trigger:'OnBattleStart'}
+    if(contentKind==='potions')return {action:'block',scope:'single',side:'ally',amount:1,battleOnly:true}
+  }
   switch (propertyName) {
-    case 'effects': return path.includes('.choices[')
+    case 'effects':
+      if(contentKind==='relics')return {action:'block',scope:'self',amount:1,trigger:'OnBattleStart'}
+      if(contentKind==='potions'||contentKind==='medicines')return {action:'block',scope:'single',side:'ally',amount:1,battleOnly:true}
+      return path.includes('.choices[')
       ? { type: 'heal', amount: 1 }
       : { action: 'block', scope: 'self', amount: 1 }
     // 強化後の効果も通常の効果と同じ形で足す（以前は空文字が入り、中身のない項目になっていた）。
-    case 'upgradedEffects': return { action: 'block', scope: 'self', amount: 1 }
+    case 'upgradedEffects': return contentKind==='potions'?{action:'block',scope:'single',side:'ally',amount:2,battleOnly:true}:{ action: 'block', scope: 'self', amount: 1 }
     case 'abilities': case 'upgradedAbilities': return { type: 'finisher' }
     case 'moves': return { id: 'new_move', kind: 'Attack', nextMoveId: 'new_move', effects: [] }
     case 'choices': return { label: '新しい選択肢', effects: [], resultMessage: '' }
@@ -918,7 +1099,7 @@ function newArrayItem(
     case 'conditions': return { type: 'minGold', amount: 500 }
     case 'characterIds': return references.characters?.[0]?.id ?? 'default'
     case 'relicIds': return references.relics?.[0]?.id ?? ''
-    case 'skills': return { id: 'new_skill', name: '新しい技', comboGaugeCost: 1, usesPerTurn: 1, effects: [] }
+    case 'enemyIds': return references.enemies?.[0]?.id ?? ''
     case 'deck': return contentKind === 'units' || contentKind === 'enemies'
       ? { cardId: references.cards?.[0]?.id ?? '', count: 1, upgraded: false, priority: 0 }
       : references.cards?.[0]?.id ?? ''
@@ -929,7 +1110,8 @@ function newArrayItem(
     case 'none': case 'calm': case 'motion': return { action: 'block', scope: 'self', amount: 1 }
     case 'poolKinds': return meta.cardPoolKinds[0] ?? 'Reward'
     case 'eligibleCharacterIds': return references.characters?.[0]?.id ?? ''
-    case 'ownedRelicIds': case 'potions': return ''
+    case 'ownedRelicIds': return references.relics?.[0]?.id ?? ''
+    case 'potions': return references.potions?.[0]?.id ?? ''
     case 'fixedRows': return { row: 1, kind: 'Rest' }
     case 'rowKindExclusions': return { row: 1, excludedKind: 'Rest' }
     case 'forbiddenConsecutive': return { first: 'Rest', second: 'Rest' }
@@ -1041,22 +1223,34 @@ function knownPropertiesFor(
       ?? { required: ['scope', 'amount'] as EffectField[], optional: commonBattleOptions }
     for (const field of [...schema.required, ...(schema.optional ?? [])]) {
       if (field === 'side' && value.scope === 'self') continue
+      // レリックの発動条件は下で効果種別に合わせて一度だけ追加する。
+      if (field === 'trigger' && (contentKind === 'potions' || contentKind === 'relics' || path.endsWith('.effect'))) continue
+      if (field === 'battleOnly' && contentKind==='relics') continue
       if (field === 'chancePercent' && value.trigger !== 'OnHit') continue
       if (field === 'cardCount' && value.select === 'all') continue
       add(field, defaultEffectField(field, value.action, value, meta, references, contentKind))
     }
-    // 効果の条件（カードと、キャラクターの特性・戦技・奥義の効果。満たした時だけ実行する）。
-    if (supportsEffectCondition(contentKind) && isEffectEntryPath(path))
+    if (contentKind==='relics' && !path.endsWith('.effect'))
+      add('trigger', relicTriggers(value.action)[0])
+    // 効果の条件（満たした時だけ実行する）。
+    if (supportsEffectCondition(contentKind) && isEffectEntryPath(path) &&
+      (contentKind!=='relics' || path.endsWith('.effect') || (relicTriggers(value.action)===battleTriggers && value.trigger!=='OnHit')))
       add('condition', buildEffectConditionForType({}, 'targetHasStatus', meta))
   }
 
   if (contentKind === 'potions' && path === '$') {
     add('usesPerTurn', 1)
+    add('upgradedEffects', [])
+    add('effects', [])
     add('shape', '#')
     add('isPotion', true)
   }
 
-  if (contentKind === 'characters' && /\.skills\[\d+\]$/.test(path)) {
+  if ((contentKind === 'characters' || contentKind === 'units') && /\.skills\[\d+\]$/.test(path)) {
+    add('name', '')
+    add('energyCost', 0)
+    add('comboGaugeCost', 0)
+    add('effects', [])
     add('oncePerTurn', false)
     add('usesPerTurn', 1)
     // 説明は効果から自動で作るので、手書きの項目は出さない（2026-12-09〜）。
@@ -1065,7 +1259,7 @@ function knownPropertiesFor(
     add('phaseEffects', { calm: [], motion: [] })
     add('keywords', [])
   }
-  if (contentKind === 'characters' && /\.skills\[\d+\]\.phaseEffects$/.test(path)) {
+  if ((contentKind === 'characters' || contentKind === 'units') && /\.skills\[\d+\]\.phaseEffects$/.test(path)) {
     add('none', [])
     add('calm', [])
     add('motion', [])
@@ -1073,9 +1267,25 @@ function knownPropertiesFor(
   if (contentKind === 'characters' && /\.trait\.clauses\[\d+\]$/.test(path)) {
     if (value.trigger === 'OnComboReached') add('threshold', 1)
     add('usesPerTurn', 0)
+    add('trigger', 'OnTurnStart')
+    add('effects', [])
+  }
+  if (contentKind === 'enemies' && /^\$\.moves\[\d+\]$/.test(path)) {
+    add('kind', 'Attack')
+    add('nextMoveId', value.id)
+    add('effects', [])
   }
 
+  if (path === '$' && (contentKind === 'characters' || contentKind === 'enemies' || contentKind === 'units')) add('name','')
   if (contentKind === 'characters' && path === '$') {
+    add('hidden', false)
+    add('preparing', false)
+    add('description', '')
+    add('cardCodeNumber', 1)
+    add('maxHp', 80)
+    add('deck', [])
+    add('startingGold', 1000)
+    // 旧ポーション枠数は読み込み互換用。新規キャラには既定値を保持。
     add('characterClass', meta.characterClasses[0] ?? 'Striker')
     add('releaseWave', 1)
     add('heightTier', 5)
@@ -1104,7 +1314,27 @@ function knownPropertiesFor(
     // 常時の効果（条件を満たしている間ずっと効く。例: 現在コンボが 0 なら、手札のカードのコスト −1）。
     add('passives', [])
   }
+  if ((contentKind === 'units' || contentKind === 'enemies') && /\.deck\[\d+\]$/.test(path)) {
+    add('count', 1)
+    add('upgraded', false)
+    add('priority', 0)
+    add('cardId', references.cards?.[0]?.id ?? '')
+  }
+  if (contentKind === 'encounters' && path === '$') {
+    add('name', '')
+    add('act', 1)
+    add('tier', 'Weak')
+    add('enemyIds', [])
+    add('eventOnly', false)
+  }
   if (contentKind === 'enemies' && path === '$') {
+    add('hp', 30)
+    add('imageId', value.id)
+    add('summonDropPercent', 0)
+    add('initialEnergy', 0)
+    add('handLimit', 5)
+    if (value.moves) add('initialMoveId', 'new_move')
+    else add('aiProfileId', 'low_cost_combo')
     add('heightTier', 5)
     add('attack', 5)
     add('defense', 5)
@@ -1113,10 +1343,15 @@ function knownPropertiesFor(
     add('description', '')
     add('energyPerTurn', 1)
     add('drawPerTurn', 1)
-    add('deck', [])
+    if (!value.moves) add('deck', [])
     add('openingActions', [])
   }
   if (contentKind === 'units' && path === '$') {
+    add('hp', 30)
+    add('imageId', value.id)
+    add('attack', 5)
+    add('defense', 4)
+    add('openingActions', [])
     add('heightTier', 5)
     add('initialEnergy', 1)
     add('energyPerTurn', 1)
@@ -1130,6 +1365,10 @@ function knownPropertiesFor(
     add('potions', [])
   }
   if (contentKind === 'relics' && (/\.spec$/.test(path) || path === '$')) {
+    if (/\.spec$/.test(path)) {
+      add('usesPerTurn', 1)
+      add('effects', [])
+    }
     add('description', '')
     add('implemented', true)
   }
@@ -1179,9 +1418,16 @@ function optionsFor(
   const choices = (category: string, values: Array<string | number>) =>
     values.map(value => ({ value, label: optionLabel(meta, category, value) }))
   switch (propertyName) {
+    case 'id': return contentKind==='characters' && /^\$\.skills\[\d+\]\.id$/.test(path)
+      ? [{value:'tactical',label:'戦技'}, {value:'ultimate',label:'奥義'}] : null
     case 'action': return isTraitPassivePath(path.replace(/\.action$/, ''))
       ? choices('traitPassiveActions', meta.traitPassiveActions ?? ['modifyCardCost'])
-      : choices('actions', meta.actions)
+      : choices('actions', meta.actions.filter(action=>{
+          if (contentKind!=='potions' && contentKind!=='relics')return true
+          // HP を減らした量が渡されるのはキャラの「アタックでHPを減らした時」だけ。
+          if (action==='healAttackDamagePercent')return false
+          return contentKind==='relics' && !path.endsWith('.effect.action') || relicTriggers(action)===battleTriggers
+        }))
     case 'scope': {
       // 常時の効果は持ち主自身に掛かる。
       if (isTraitPassivePath(path.replace(/\.scope$/, ''))) return choices('scopes', ['self'])
@@ -1202,7 +1448,7 @@ function optionsFor(
         && (context.scope !== 'self'
           || (typeof context.trigger === 'string' && context.trigger.length > 0))
       return choices('selects', meta.selects.filter(select =>
-        select !== 'choose' || !isRestrictedCardCostChoice,
+        select !== 'choose' || !isRestrictedCardCostChoice && contentKind!=='potions' && contentKind!=='relics',
       ))
     }
     case 'pile': {
@@ -1213,6 +1459,7 @@ function optionsFor(
         : meta.piles)
     }
     case 'trigger':
+      if (contentKind==='relics')return choices('triggers',relicTriggers(String(context?.action)))
       if (path === '$.trait.trigger' || /\.trait\.clauses\[\d+\]\.trigger$/.test(path))
         return choices('characterTraitTriggers', meta.characterTraitTriggers)
       return choices('triggers', meta.triggers)
@@ -1267,7 +1514,7 @@ function optionsFor(
       return choices('tileKinds', EVENT_ASSIGNABLE_ROOM_KINDS)
     return 'row' in (context ?? {})
       ? choices('tileKinds', meta.tileKinds)
-      : choices('moveKinds', ['Attack', 'Defend', 'Buff', 'Debuff', 'Multi'])
+      : choices('moveKinds', ['Attack', 'Defend', 'Buff', 'Debuff', 'Heal', 'Multi', 'Unknown'])
     case 'excludedKind': case 'first': case 'second': return choices('tileKinds', meta.tileKinds)
     case 'type':
       if (/\.(?:upgradedA|a)bilities\[\d+\]\.type$/.test(path)) {
@@ -1315,10 +1562,15 @@ function optionsFor(
             .filter(status => status.kind.toLowerCase() === String(context.action).toLowerCase())
             .map(status => ({ value: status.id, label: `${status.name}（${status.id}）` }))
         : null
-    case 'cardRefId': case 'cardId': return referenceSelect(references.cards)
+    case 'cardRefId':
+      // 「調合する」効果は専用の選択欄（BrewItemPicker）で選ぶ。ここへ来た時も、カードではなく薬を並べる。
+      if (context?.action === BREW_ITEM_ACTION)
+        return brewablesOf(references).map(item => ({ value: item.id, label: `${item.name}（${item.id}）` }))
+      return referenceSelect(references.cards)
+    case 'cardId': return referenceSelect(references.cards)
     case 'deck': return referenceSelect(references.cards)
     case 'eligibleCharacterIds': return referenceSelect(references.characters)
-    case 'unitId': return referenceSelect(references.units)
+    case 'unitId': return referenceSelect([...(references.units??[]),...(references.enemies??[])])
     case 'enemyId': case 'enemyIds': return referenceSelect(references.enemies)
     case 'relicId': case 'relicIds': case 'ownedRelicIds': return referenceSelect(references.relics)
     case 'potions': return referenceSelect(references.potions)
@@ -1373,9 +1625,10 @@ const EFFECT_ENTRY_PATTERN = new RegExp(`${EFFECT_ENTRY_PATH}$`)
 const EFFECT_CONDITION_PATTERN = new RegExp(String.raw`${EFFECT_ENTRY_PATH}\.condition$`)
 const EFFECT_CONDITION_TYPE_PATTERN = new RegExp(String.raw`${EFFECT_ENTRY_PATH}\.condition\.type$`)
 
-/** 効果に条件を付けられる種類（カードと、キャラクターの特性・戦技・奥義）。 */
+/** 発動時に戦闘条件を判定する文書。レリックは戦闘中の発動タイミングに限る。 */
 function supportsEffectCondition(contentKind: string | undefined): boolean {
-  return contentKind === 'cards' || contentKind === 'characters'
+  return contentKind === 'cards' || contentKind === 'characters' || contentKind === 'units' || contentKind === 'enemies'
+    || contentKind === 'relics' || contentKind === 'potions'
 }
 
 /** 特性の常時の効果 1 つの場所（trait.passives の要素）。 */
@@ -1477,9 +1730,11 @@ function fieldId(path: string, key: string): string {
 }
 
 const LABELS: Record<string, string> = {
-  id: 'ID', name: '名前', displayName: '表示名', description: '説明', flavor: 'フレーバー',
+  id: 'ID', code: '管理番号', name: '名前', displayName: '表示名', description: '説明', flavor: 'フレーバー',
   rarity: 'レアリティ', cardType: 'カード種別', cost: 'コスト', effects: '効果', upgradedEffects: '強化後の効果',
   upgradedCost: '強化後コスト', upgradedDescription: '強化後説明', versions: 'バージョン', activeVersion: '使用中バージョン',
+  hidden:'教材専用（非表示）', preparing:'準備中', cardCodeNumber:'クラス内の管理番号', eventOnly:'イベント限定',
+  summonDropPercent:'サモンのドロップ率（%）',
   hp: 'HP', maxHp: '最大HP', act: '層', tier: '区分', moves: '行動', initialMoveId: '最初の行動',
   deck: '初期デッキ', cardId: 'カードID', count: '枚数', upgraded: '強化済み', priority: 'CPU優先度',
   characterClass: 'キャラクタークラス', poolKinds: '用途（入手プール）', poolClass: '所属（枠の種類）',
@@ -1497,8 +1752,8 @@ const LABELS: Record<string, string> = {
   filter: '再演条件', cardTypes: '対象カード種別', minOriginalCost: '元コスト下限', maxOriginalCost: '元コスト上限',
   minPaidCost: '支払コスト下限', maxPaidCost: '支払コスト上限', requiredKeywords: '必須キーワード',
   timing: '伏策発動タイミング', comboThreshold: '達成コンボ数',
-  comboGaugeCost: 'ゲージ消費', oncePerTurn: '1ターン1回（旧互換）',
-  requiresCardsInHand: '手札必須', heightTier: '表示サイズ段階', lifetimeTurns: '生存ターン数（旧互換）',
+  energyCost: 'エナジー消費', comboGaugeCost: 'ゲージ消費', oncePerTurn: '1ターン1回（旧互換）',
+  requiresCardsInHand: '手札必須', heightTier: '表示サイズ段階', lifetimeTurns: '生存ターン数（旧互換・戦闘では未使用）',
   initialEnergy: '初期エナジー', energyPerTurn: 'ターン開始時エナジー回復量', drawPerTurn: 'ターン開始時ドロー枚数', handLimit: '手札上限',
   aiProfileId: 'CPU行動方針', traitDescription: '特性説明',
   implemented: '実装済み', condition: '選択条件', imageId: '画像ID', startingGold: '初期ゴールド',
@@ -1507,6 +1762,7 @@ const LABELS: Record<string, string> = {
   // イベント
   percent: '割合（%）', stat: '能力値', mode: '選び方',
   pool: 'カードの種類（共通・自クラス）', keyword: 'キーワード', basic: '基本カード',
+  reagentWeight:'試薬の抽選の重み（0で生成しない）', randomChance:'1効果を抽選する確率（%・−1ですべて発動）',
   shape: '形状（# は占有、. は空き、/ で改行）', isPotion: '薬（工房で強化・売却可能）',
   potionId: '消耗品', battles: '何回の戦闘まで', selfStatuses: '自分に付ける状態（戦闘開始時）',
   enemyStatuses: '敵に付ける状態（戦闘開始時）', enemyHpPercent: '敵のHP（%）', outcomes: '結果の候補',
@@ -1572,6 +1828,10 @@ function contextualFieldLabel(
   if (key === 'name' && (parent.action === 'buff' || parent.action === 'debuff'))
     return 'ステータス'
   if (key === 'name' && parent.action === 'setPhase') return '位相'
+  if (parent.action === BREW_ITEM_ACTION) {
+    const label = brewItemFieldLabel(key)
+    if (label) return label
+  }
   // 効果の条件（満たした時だけ実行する）。
   if (supportsEffectCondition(contentKind)) {
     if (key === 'condition' && typeof parent.action === 'string') return '条件（満たした時だけ実行）'
@@ -1585,15 +1845,20 @@ function contextualFieldLabel(
   // カードの固有能力（終撃・再演・伏策）の種類。
   if (key === 'type' && contentKind === 'cards' && typeof parent.type === 'string' && ABILITY_KEYWORDS.has(parent.type)) return '固有能力'
   if (key === 'name' && parent.action === 'augmentCards') return '刻むキーワード'
+  if (key==='usesPerTurn' && contentKind==='relics')return '戦闘効果ごとの1ターン発動回数（0で無制限）'
+  if (key==='usesPerTurn' && contentKind==='potions')return '同じ品を1ターンに使える回数（0で無制限）'
   if (key === 'effect' && parent.action === 'augmentCards') return '刻む効果'
   if (key === 'amount' && parent.action === 'augmentCards') return '刻む数（同じ効果を何回分）'
   if (key === 'maxComboMin' && parent.action === 'augmentCards') return 'この刻印を行う条件: 乗勢（最大コンボ）'
   if (key === 'keyword' && parent.type === 'engraveCard') return '刻むキーワード'
   if (key === 'effect' && parent.type === 'engraveCard') return '刻む効果（キーワードの代わり）'
   // 敵の行動デッキは「初期デッキ」ではない。
-  if (key === 'deck' && typeof parent.tier === 'string') return '行動デッキ'
+  if (key === 'act' && contentKind==='encounters') return '抽選する層'
+  if (key === 'tier' && contentKind==='encounters') return '抽選区分'
+  if (key === 'id' && contentKind==='characters' && 'effects' in parent && !('trigger' in parent)) return '技の枠'
+  if (key === 'deck' && (contentKind==='units' || typeof parent.tier === 'string')) return '行動デッキ'
   if (key === 'act' && typeof parent.tier === 'string') return '生息地（層）'
-  if (key === 'tier') return 'ポジション'
+  if (key === 'tier') return contentKind==='enemies' ? '敵の強さ' : 'ポジション'
   if (contentKind === 'events') {
     if (key === 'weight' && Array.isArray(parent.effects) && !('label' in parent)) return '重み（大きいほど出やすい）'
     if (key === 'count' && parent.type === 'gainRelic') return '選択肢の数（選ぶ時）'
@@ -1616,6 +1881,7 @@ function contextualFieldLabel(
       if (status && !('type' in parent)) return `${status.name}（${key}）`
     }
   }
+  if (key === 'usesPerTurn' && (contentKind === 'characters' || contentKind === 'units') && !parent.trigger) return '1ターンの使用回数'
   if (key === 'name' && parent.action === 'unknownTileWeightDelta')
     return 'タイル種別'
   if (key === 'usesPerTurn' && typeof parent.trigger === 'string'

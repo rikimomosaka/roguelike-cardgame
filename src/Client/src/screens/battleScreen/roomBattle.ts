@@ -97,6 +97,8 @@ function actorChanged(before: BattleStateDto, after: BattleStateDto, actorId: st
   return a.currentHp !== b.currentHp
     || a.blockDisplay !== b.blockDisplay
     || a.nextAttackBlockLimit !== b.nextAttackBlockLimit
+    || a.blockReserve !== b.blockReserve
+    || a.preserveBlockThisTurn !== b.preserveBlockThisTurn
     || JSON.stringify(a.statuses ?? {}) !== JSON.stringify(b.statuses ?? {})
 }
 

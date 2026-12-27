@@ -47,14 +47,15 @@ export const HEADS: Readonly<Record<string, Anchor>> = {
   'heroes/striker_shion': [66, 48],
   'heroes/striker_cain': [68, 34],
   'heroes/tutorial_tsukasa': [66, 50],
-  'heroes/guardian_sylvie': [67, 48],
-  'heroes/guardian_baldo': [66, 50],
-  'heroes/guardian_mireille': [67, 48],
-  'heroes/enhancer_lilith': [63, 50],
-  'heroes/enhancer_lyra': [66, 47],
-  'heroes/tactician_yuno': [63, 48],
-  'heroes/tactician_theo': [63, 51],
-  'heroes/tactician_arle': [64, 48],
+  'heroes/guardian_sylvie': [69, 50, 67],
+  'heroes/guardian_baldo': [68, 39, 67],
+  'heroes/guardian_mireille': [71, 48],
+  'heroes/enhancer_lilith': [65, 45, 69],
+  'heroes/enhancer_lyra': [65, 46],
+  'heroes/enhancer_ceres': [71, 51, 68],
+  'heroes/tactician_yuno': [62, 48, 60],
+  'heroes/tactician_theo': [66, 45],
+  'heroes/tactician_arle': [67, 56, 66],
 }
 
 /** 絵の大きさ（128px のドット絵を 2 倍で出す）と、絵の中の足元の高さ。 */

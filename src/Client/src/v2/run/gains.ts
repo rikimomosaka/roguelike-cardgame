@@ -16,8 +16,8 @@ function compare(before: readonly string[], after: readonly string[]) {
   return { gained, lost }
 }
 
-/** バックパックの中の、カードではない物。 */
-const bottles = (items: readonly PackItem[]) => items.filter(item => !item.card).map(item => item.definitionId)
+/** 廃棄欄に届いたイベント品はまだ見送れる。既存品は整理で外に出していても数える。 */
+const bottles = (items: readonly PackItem[]) => items.filter(item => !item.card && item.origin === 'Stored').map(item => item.definitionId)
 
 /** 見せる順: 失ったレリック → 手に入れたレリック → 手に入れたポーション → 失ったポーション。 */
 export function inferGains(before: RunStateDto, after: RunStateDto): Gain[] {

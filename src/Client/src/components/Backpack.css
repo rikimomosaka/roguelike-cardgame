@@ -94,9 +94,10 @@
 .pack-controls .pack-actions { display:grid; grid-template-columns:1fr auto 1fr }
 .pack-context { grid-column:2; display:flex; gap:8px }
 .pack-actions .pack-mix { border-color:#d3aa63; color:#ffde90; background:linear-gradient(#694139,#402334) }
+/* 「調合品」の 3 文字が、1 マス幅の瓶からはみ出さない大きさにする（6 マスまでの盤面は 11px のまま。7 マス以上の狭いマスでは、マスの幅に合わせて小さくなる）。 */
 .pack-brewed {
   position:absolute; bottom:2px; color:#ffe6ac; background:#36213bea; border-radius:3px;
-  font-size:11px; line-height:14px; padding:0 2px; white-space:nowrap;
+  font-size:min(11px,calc((var(--pack-cell,41px) - 5px) / 3)); line-height:14px; padding:0 2px; white-space:nowrap;
 }
 .pack-board button[data-ingredient] { background:#21453f; border-color:#83cbb6 }
 .pack-tray.pack-mixer { gap:8px; border:1px solid #9dcfb8; background:#14272d; color:#b8e4cf }
@@ -109,10 +110,11 @@
 .pack-mixer .pack-product:disabled { opacity:1 }
 .pack-mixer[data-drop] .pack-product { background:#285748; border-style:solid }
 .pack-mix-hint {
-  display:flex; align-items:center; gap:10px; font-size:15px; color:#a7ffde;
+  position:absolute; left:calc(100% + 24px); top:50%; transform:translateY(-50%); pointer-events:none;
 }
-.pack-product b, .pack-mix-hint b { display:flex; gap:4px; align-items:center; color:#ffde90; font-size:14px }
-.pack-product img, .pack-mix-hint img { width:26px; height:28px; object-fit:contain; image-rendering:pixelated }
+.pack-mix-hint .tip--inline .tip__side { position:static; width:100%; margin-top:12px }
+.pack-product b { display:flex; gap:4px; align-items:center; color:#ffde90; font-size:14px }
+.pack-product img { width:26px; height:28px; object-fit:contain; image-rendering:pixelated }
 .pack-product small { font-size:12px; color:#b0cec8 }
 .pack-actions .pack-close { justify-self:end }
 .pack-actions .pack-primary { color:#ffe8ab; background:linear-gradient(#3e6761,#1b403d); border-color:#89b9a2 }
@@ -138,9 +140,6 @@
 .battle-screen:has(.room-members) .pack-layer.is-compact { padding-left:calc(var(--stage-vw, 1vw) * 14.55 + 16px) }
 .pack-button span, .pack-panel header span { white-space:nowrap; font-variant-numeric:tabular-nums }
 .pack-panel :focus-visible { outline:2px solid #ffd67d; outline-offset:1px }
-.pack-panel.pack-receipt {
-  height:auto; display:flex; flex-direction:column; gap:18px; align-items:center; text-align:center;
-}
 .pack-lesson {
   position:absolute; left:calc(100% + 24px); top:50%; transform:translateY(-50%);
   width:416px; padding:20px 22px; border:2px solid #bf876e; border-radius:10px;
@@ -153,3 +152,6 @@
 .pack-lesson p { margin:10px 0 0 }
 .pack-lesson p[data-current] { padding:7px 10px; border-left:3px solid #71563b }
 .pack-lesson p[data-current=true] { background:#49353d; border-color:#ffda85; color:#ffe699 }
+
+@keyframes pack-mixed { 0% { transform:scale(.8); filter:brightness(2) drop-shadow(0 0 9px #ffe289) } 60% { transform:scale(1.1) } }
+:root[data-motion="full"] .pack-piece[data-mixed] { animation:pack-mixed .44s ease-out }

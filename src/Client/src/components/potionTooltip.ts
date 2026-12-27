@@ -13,6 +13,7 @@ export function potionTooltipContent(
   catalog: PotionCatalog | null | undefined,
   usesThisTurn = 0,
   brewed = false,
+  shape = catalog?.[potionId]?.shape,
 ): TooltipContent | null {
   if (!potionId) return null
   const entry = catalog?.[potionId]
@@ -24,5 +25,5 @@ export function potionTooltipContent(
   ) ?? '—'
   const rarity: CardRarity | undefined =
     entry !== undefined ? rarityCodeFromNumber(entry.rarity) : undefined
-  return { name, rarity, desc: brewed ? withItemKeyword(desc, 'brewed') : desc }
+  return { name, rarity, shape, desc: brewed ? withItemKeyword(desc, 'brewed') : desc }
 }

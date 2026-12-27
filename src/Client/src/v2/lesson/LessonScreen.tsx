@@ -20,6 +20,7 @@ import type { RunClock } from '../run/useRunClock'
 import { useRelicGlory } from '../run/useRelicGlory'
 import { WorldMap } from '../run/WorldMap'
 import { Sheet } from '../ui/kv'
+import { LessonArt } from '../ui/lessonArt'
 import { useKvSound } from '../ui/kvHooks'
 import { useKit } from '../ui/useKit'
 import { stageNow, useStageSize } from '../ui/useStageSize'
@@ -137,6 +138,7 @@ export function LessonScreen({ onExit }: { onExit: () => void }) {
   const spotlight = line ?? ask
 
   return (
+    <LessonArt.Provider value>
     <CardArtHeroProvider heroId={run?.characterId ?? null}>
       <CardStatProvider stats={run?.heroStats}>
         <WindowHostContext.Provider value={host}>
@@ -195,5 +197,6 @@ export function LessonScreen({ onExit }: { onExit: () => void }) {
         </WindowHostContext.Provider>
       </CardStatProvider>
     </CardArtHeroProvider>
+    </LessonArt.Provider>
   )
 }

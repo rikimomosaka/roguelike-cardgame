@@ -5,6 +5,7 @@ import path from 'node:path'
 const configDirectory = path.dirname(fileURLToPath(import.meta.url))
 const e2eDataDirectory = path.join(configDirectory, '.e2e-data')
 const e2eArtifactsDirectory = path.resolve(configDirectory, '..', '..', '.artifacts', `e2e-${process.pid}`)
+process.env.RCG_E2E_SERVER_DLL ??= path.join(e2eArtifactsDirectory,'bin','Server','debug','Server.dll')
 const browserChannel = process.env.PLAYWRIGHT_BROWSER_CHANNEL === 'msedge'
   ? 'msedge'
   : process.env.PLAYWRIGHT_BROWSER_CHANNEL === 'chromium'
@@ -51,6 +52,7 @@ export default defineConfig({
       env: {
         // A distinct environment keeps local data-local/dev-overrides out of E2E.
         ASPNETCORE_ENVIRONMENT: 'E2E',
+        Admin__Origin: 'http://127.0.0.1:5174',
         DataStorage__RootDirectory: e2eDataDirectory,
         // カードのテストプレイ（開発用の入口）を E2E でも使えるようにする（既定は無効）。
         Playtest__Enabled: 'true',

@@ -85,9 +85,11 @@ export function RestLayer({ tools, onClose }: { tools: RunTools; onClose: () => 
   const [fingers] = useState(noHover)
   const done = run.activeRestCompleted
   const preview = done ? null : run.restHealPreview
-  const choices = run.deck.flatMap((card, deckIndex) => !card.upgraded && catalog?.[card.id]?.upgradable
-    ? [{ deckIndex, cardId: card.id, upgraded: false, instance: card }]
-    : [])
+  // 鍛える窓には、デッキの全部をデッキの順に並べる（デッキの釣り合いを見ながら選ぶ）。強化できないカード（強化済み・強化の無いカード）は、暗く出て選べない。
+  const choices = run.deck.map((card, deckIndex) => ({
+    deckIndex, cardId: card.id, upgraded: card.upgraded, instance: card, locked: card.upgraded || !catalog?.[card.id]?.upgradable,
+  }))
+  const forgeable = choices.filter(choice => !choice.locked).length
 
   const hero: Life = {
     key: 'hero', name: heroNames[run.characterId] ?? '主人公', icon: <SeatFace characterId={run.characterId} />,
@@ -161,9 +163,9 @@ export function RestLayer({ tools, onClose }: { tools: RunTools; onClose: () => 
               <small>{preview ? `最大HPの${preview.basePercent}％を回復する。` : 'HPを回復する。'}</small>
               <img className="kv-icon" src={systemIcon('rest')} alt="" draggable={false} />
             </button>
-            <button type="button" className="kv-command kv-rest__way" disabled={busy || choices.length === 0} onClick={() => setForging(true)}>
+            <button type="button" className="kv-command kv-rest__way" disabled={busy || forgeable === 0} onClick={() => setForging(true)}>
               <b>鍛える</b>
-              <small>{choices.length === 0 ? '強化できるカードがありません。' : 'デッキのカードを1枚選んで強化する。'}</small>
+              <small>{forgeable === 0 ?'強化できるカードがありません。' : 'デッキのカードを1枚選んで強化する。'}</small>
               <img className="kv-icon" src={systemIcon('upgrade')} alt="" draggable={false} />
             </button>
             <button type="button" className="kv-btn kv-btn--ghost kv-btn--small kv-rest__map" disabled={busy} onClick={onClose}>地図を見る</button>
@@ -171,7 +173,7 @@ export function RestLayer({ tools, onClose }: { tools: RunTools; onClose: () => 
         )}
       </div>
       {forging && !done && (
-        <DeckSelectSheet title="鍛える" hint="強化するカードを1枚選びます。" choices={choices} count={1} confirmLabel="強化する" showUpgrade
+        <DeckSelectSheet title="鍛える" hint={forgeable < choices.length ? '強化するカードを1枚選びます。暗いカードは、強化できません。' : '強化するカードを1枚選びます。'} choices={choices} count={1} confirmLabel="強化する" showUpgrade
           busy={busy} onConfirm={(indices) => void forge(indices)} onClose={() => setForging(false)} />
       )}
     </Scene>

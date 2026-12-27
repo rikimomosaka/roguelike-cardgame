@@ -245,25 +245,32 @@
       "top": 47,
       "bottom": 123
     },
+    "heroes/enhancer_ceres": {
+      "centerY": 0.684,
+      "footprint": 44,
+      "left": 42,
+      "top": 51,
+      "bottom": 123
+    },
     "heroes/enhancer_lilith": {
-      "centerY": 0.68,
-      "footprint": 43,
-      "left": 44,
-      "top": 50,
+      "centerY": 0.66,
+      "footprint": 47,
+      "left": 41,
+      "top": 45,
       "bottom": 123
     },
     "heroes/enhancer_lyra": {
-      "centerY": 0.672,
-      "footprint": 54,
+      "centerY": 0.664,
+      "footprint": 55,
       "left": 37,
-      "top": 48,
+      "top": 46,
       "bottom": 123
     },
     "heroes/guardian_baldo": {
-      "centerY": 0.68,
-      "footprint": 51,
+      "centerY": 0.637,
+      "footprint": 53,
       "left": 38,
-      "top": 50,
+      "top": 39,
       "bottom": 123
     },
     "heroes/guardian_mireille": {
@@ -274,10 +281,10 @@
       "bottom": 123
     },
     "heroes/guardian_sylvie": {
-      "centerY": 0.676,
-      "footprint": 46,
+      "centerY": 0.68,
+      "footprint": 47,
       "left": 41,
-      "top": 49,
+      "top": 50,
       "bottom": 123
     },
     "heroes/striker_cain": {
@@ -295,23 +302,23 @@
       "bottom": 123
     },
     "heroes/tactician_arle": {
-      "centerY": 0.672,
-      "footprint": 49,
-      "left": 39,
-      "top": 48,
+      "centerY": 0.703,
+      "footprint": 44,
+      "left": 42,
+      "top": 56,
       "bottom": 123
     },
     "heroes/tactician_theo": {
-      "centerY": 0.684,
-      "footprint": 46,
-      "left": 41,
-      "top": 51,
+      "centerY": 0.66,
+      "footprint": 51,
+      "left": 39,
+      "top": 45,
       "bottom": 123
     },
     "heroes/tactician_yuno": {
       "centerY": 0.672,
-      "footprint": 44,
-      "left": 42,
+      "footprint": 43,
+      "left": 43,
       "top": 48,
       "bottom": 123
     },
@@ -333,25 +340,29 @@
   "heroes": {
     "default": {
       "idle": {
-        "frames": 12,
-        "durationMs": 1200,
+        "frames": 16,
+        "durationMs": 1600,
         "loop": true,
         "atlas": {
           "size": 128,
           "columns": 8,
           "indices": [
             0,
-            0,
             1,
             2,
-            2,
-            2,
             3,
-            0,
             4,
-            0,
-            0,
-            0
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
           ]
         }
       },
@@ -363,12 +374,12 @@
           "size": 128,
           "columns": 8,
           "indices": [
-            4
+            8
           ]
         }
       },
       "attack": {
-        "frames": 12,
+        "frames": 16,
         "durationMs": 600,
         "loop": false,
         "atlas": {
@@ -376,32 +387,6 @@
           "columns": 8,
           "indices": [
             0,
-            5,
-            6,
-            7,
-            7,
-            8,
-            9,
-            10,
-            11,
-            12,
-            13,
-            0
-          ]
-        }
-      },
-      "attack_alt": {
-        "frames": 12,
-        "durationMs": 600,
-        "loop": false,
-        "atlas": {
-          "size": 128,
-          "columns": 8,
-          "indices": [
-            0,
-            14,
-            15,
-            16,
             16,
             17,
             18,
@@ -409,21 +394,6 @@
             20,
             21,
             22,
-            0
-          ]
-        }
-      },
-      "attack_third": {
-        "frames": 12,
-        "durationMs": 600,
-        "loop": false,
-        "atlas": {
-          "size": 128,
-          "columns": 8,
-          "indices": [
-            0,
-            5,
-            23,
             23,
             24,
             25,
@@ -431,20 +401,38 @@
             27,
             28,
             29,
-            30,
             0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
           ]
         }
       },
-      "guard": {
-        "frames": 12,
-        "durationMs": 720,
+      "attack_alt": {
+        "frames": 16,
+        "durationMs": 600,
         "loop": false,
         "atlas": {
           "size": 128,
           "columns": 8,
           "indices": [
             0,
+            30,
             31,
             32,
             33,
@@ -454,13 +442,79 @@
             37,
             38,
             39,
-            31,
+            40,
+            41,
+            42,
+            43,
             0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
           ]
         }
       },
-      "cast": {
-        "frames": 12,
+      "attack_third": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            17,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "guard": {
+        "frames": 16,
         "durationMs": 720,
         "loop": false,
         "atlas": {
@@ -468,17 +522,84 @@
           "columns": 8,
           "indices": [
             0,
-            31,
-            40,
-            41,
-            42,
-            43,
-            44,
-            45,
-            46,
-            47,
-            31,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            57,
+            56,
             0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "cast": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            56,
+            57,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            57,
+            56,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
           ]
         }
       },
@@ -491,444 +612,39 @@
           "columns": 8,
           "indices": [
             0,
-            5,
-            48,
-            49,
-            50,
-            51,
-            52,
-            53,
-            54,
-            55,
-            56,
-            57,
-            58,
-            59,
-            5,
-            0
-          ]
-        }
-      },
-      "skill": {
-        "frames": 16,
-        "durationMs": 800,
-        "loop": false,
-        "atlas": {
-          "size": 128,
-          "columns": 8,
-          "indices": [
-            0,
-            5,
-            49,
-            60,
-            61,
-            62,
-            63,
-            64,
-            65,
-            66,
-            67,
-            68,
-            69,
-            70,
-            71,
-            0
-          ]
-        }
-      },
-      "hurt": {
-        "frames": 8,
-        "durationMs": 400,
-        "loop": false,
-        "atlas": {
-          "size": 128,
-          "columns": 8,
-          "indices": [
-            0,
-            72,
-            73,
-            73,
-            74,
-            75,
-            76,
-            0
-          ]
-        }
-      },
-      "down": {
-        "frames": 12,
-        "durationMs": 720,
-        "loop": false,
-        "atlas": {
-          "size": 128,
-          "columns": 8,
-          "indices": [
-            0,
-            72,
-            73,
-            74,
-            77,
+            17,
             78,
             79,
             80,
             81,
             82,
             83,
-            83
-          ]
-        }
-      },
-      "stand": {
-        "frames": 1,
-        "durationMs": 0,
-        "loop": false
-      }
-    },
-    "enhancer_lilith": {
-      "idle": {
-        "frames": 1,
-        "durationMs": 1200,
-        "loop": true
-      },
-      "attack": {
-        "frames": 1,
-        "durationMs": 600,
-        "loop": false
-      },
-      "hurt": {
-        "frames": 1,
-        "durationMs": 400,
-        "loop": false
-      },
-      "stand": {
-        "frames": 1,
-        "durationMs": 0,
-        "loop": false
-      }
-    },
-    "enhancer_lyra": {
-      "idle": {
-        "frames": 8,
-        "durationMs": 1200,
-        "loop": true
-      },
-      "attack": {
-        "frames": 6,
-        "durationMs": 600,
-        "loop": false
-      },
-      "attack_alt": {
-        "frames": 6,
-        "durationMs": 600,
-        "loop": false
-      },
-      "skill": {
-        "frames": 8,
-        "durationMs": 800,
-        "loop": false
-      },
-      "guard": {
-        "frames": 6,
-        "durationMs": 720,
-        "loop": false
-      },
-      "cast": {
-        "frames": 6,
-        "durationMs": 720,
-        "loop": false
-      },
-      "still": {
-        "frames": 1,
-        "durationMs": 1000,
-        "loop": true
-      },
-      "hurt": {
-        "frames": 4,
-        "durationMs": 400,
-        "loop": false
-      },
-      "down": {
-        "frames": 6,
-        "durationMs": 720,
-        "loop": false
-      },
-      "stand": {
-        "frames": 1,
-        "durationMs": 0,
-        "loop": false
-      }
-    },
-    "guardian_baldo": {
-      "idle": {
-        "frames": 1,
-        "durationMs": 1200,
-        "loop": true
-      },
-      "attack": {
-        "frames": 1,
-        "durationMs": 600,
-        "loop": false
-      },
-      "hurt": {
-        "frames": 1,
-        "durationMs": 400,
-        "loop": false
-      },
-      "stand": {
-        "frames": 1,
-        "durationMs": 0,
-        "loop": false
-      }
-    },
-    "guardian_mireille": {
-      "idle": {
-        "frames": 8,
-        "durationMs": 1200,
-        "loop": true
-      },
-      "attack": {
-        "frames": 6,
-        "durationMs": 600,
-        "loop": false
-      },
-      "attack_alt": {
-        "frames": 6,
-        "durationMs": 600,
-        "loop": false
-      },
-      "skill": {
-        "frames": 8,
-        "durationMs": 800,
-        "loop": false
-      },
-      "guard": {
-        "frames": 6,
-        "durationMs": 720,
-        "loop": false
-      },
-      "cast": {
-        "frames": 6,
-        "durationMs": 720,
-        "loop": false
-      },
-      "still": {
-        "frames": 1,
-        "durationMs": 1000,
-        "loop": true
-      },
-      "hurt": {
-        "frames": 4,
-        "durationMs": 400,
-        "loop": false
-      },
-      "down": {
-        "frames": 6,
-        "durationMs": 720,
-        "loop": false
-      },
-      "stand": {
-        "frames": 1,
-        "durationMs": 0,
-        "loop": false
-      }
-    },
-    "guardian_sylvie": {
-      "idle": {
-        "frames": 1,
-        "durationMs": 1200,
-        "loop": true
-      },
-      "attack": {
-        "frames": 1,
-        "durationMs": 600,
-        "loop": false
-      },
-      "hurt": {
-        "frames": 1,
-        "durationMs": 400,
-        "loop": false
-      },
-      "stand": {
-        "frames": 1,
-        "durationMs": 0,
-        "loop": false
-      }
-    },
-    "striker_cain": {
-      "idle": {
-        "frames": 12,
-        "durationMs": 1200,
-        "loop": true,
-        "atlas": {
-          "size": 128,
-          "columns": 8,
-          "indices": [
-            0,
-            0,
-            1,
-            2,
-            2,
-            2,
-            3,
-            0,
-            4,
-            0,
-            0,
-            0
-          ]
-        }
-      },
-      "still": {
-        "frames": 1,
-        "durationMs": 1600,
-        "loop": true,
-        "atlas": {
-          "size": 128,
-          "columns": 8,
-          "indices": [
-            4
-          ]
-        }
-      },
-      "attack": {
-        "frames": 12,
-        "durationMs": 600,
-        "loop": false,
-        "atlas": {
-          "size": 128,
-          "columns": 8,
-          "indices": [
-            0,
-            5,
-            6,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
-            12,
-            13,
-            0
-          ]
-        }
-      },
-      "attack_alt": {
-        "frames": 12,
-        "durationMs": 600,
-        "loop": false,
-        "atlas": {
-          "size": 128,
-          "columns": 8,
-          "indices": [
-            0,
-            14,
-            15,
-            16,
-            16,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
             17,
-            18,
-            19,
-            20,
-            21,
-            22,
             0
-          ]
-        }
-      },
-      "attack_third": {
-        "frames": 12,
-        "durationMs": 600,
-        "loop": false,
-        "atlas": {
-          "size": 128,
-          "columns": 8,
-          "indices": [
-            0,
-            14,
-            15,
-            23,
-            24,
-            25,
-            26,
-            27,
-            28,
-            29,
-            30,
-            0
-          ]
-        }
-      },
-      "guard": {
-        "frames": 12,
-        "durationMs": 720,
-        "loop": false,
-        "atlas": {
-          "size": 128,
-          "columns": 8,
-          "indices": [
-            0,
-            31,
-            32,
-            33,
-            34,
-            35,
-            36,
-            37,
-            38,
-            32,
-            31,
-            0
-          ]
-        }
-      },
-      "cast": {
-        "frames": 12,
-        "durationMs": 720,
-        "loop": false,
-        "atlas": {
-          "size": 128,
-          "columns": 8,
-          "indices": [
-            0,
-            13,
-            39,
+          ],
+          "frameMs": [
             40,
-            41,
-            42,
-            43,
-            44,
+            40,
             45,
-            46,
-            13,
-            0
-          ]
-        }
-      },
-      "tactical": {
-        "frames": 16,
-        "durationMs": 800,
-        "loop": false,
-        "atlas": {
-          "size": 128,
-          "columns": 8,
-          "indices": [
-            0,
-            13,
-            39,
-            47,
-            48,
-            49,
             50,
-            51,
-            52,
-            53,
-            54,
             55,
-            56,
-            57,
-            39,
-            0
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
           ]
         }
       },
@@ -941,63 +657,121 @@
           "columns": 8,
           "indices": [
             0,
-            14,
-            58,
-            59,
-            60,
-            61,
-            62,
-            63,
-            64,
-            65,
-            66,
-            67,
-            68,
-            69,
-            70,
-            0
-          ]
-        }
-      },
-      "hurt": {
-        "frames": 8,
-        "durationMs": 400,
-        "loop": false,
-        "atlas": {
-          "size": 128,
-          "columns": 8,
-          "indices": [
-            0,
-            71,
-            72,
-            72,
-            73,
-            74,
-            14,
-            0
-          ]
-        }
-      },
-      "down": {
-        "frames": 12,
-        "durationMs": 720,
-        "loop": false,
-        "atlas": {
-          "size": 128,
-          "columns": 8,
-          "indices": [
-            0,
-            71,
-            72,
-            73,
-            75,
-            76,
-            77,
-            78,
+            17,
             79,
-            80,
-            81,
-            81
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "hurt": {
+        "frames": 12,
+        "durationMs": 400,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            30,
+            0
+          ],
+          "frameMs": [
+            25,
+            25,
+            30,
+            35,
+            45,
+            45,
+            40,
+            35,
+            35,
+            30,
+            30,
+            25
+          ]
+        }
+      },
+      "down": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            103,
+            105,
+            107,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            119,
+            120,
+            121,
+            121
+          ],
+          "frameMs": [
+            30,
+            35,
+            35,
+            40,
+            45,
+            45,
+            45,
+            40,
+            35,
+            35,
+            35,
+            40,
+            45,
+            50,
+            60,
+            105
           ]
         }
       },
@@ -1007,27 +781,31 @@
         "loop": false
       }
     },
-    "striker_shion": {
+    "enhancer_ceres": {
       "idle": {
-        "frames": 12,
-        "durationMs": 1200,
+        "frames": 16,
+        "durationMs": 1600,
         "loop": true,
         "atlas": {
           "size": 128,
           "columns": 8,
           "indices": [
             0,
-            0,
             1,
             2,
-            2,
-            2,
             3,
-            0,
             4,
-            0,
-            0,
-            0
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
           ]
         }
       },
@@ -1039,12 +817,12 @@
           "size": 128,
           "columns": 8,
           "indices": [
-            4
+            8
           ]
         }
       },
       "attack": {
-        "frames": 12,
+        "frames": 16,
         "durationMs": 600,
         "loop": false,
         "atlas": {
@@ -1052,52 +830,12 @@
           "columns": 8,
           "indices": [
             0,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
-            12,
-            13,
-            14,
-            0
-          ]
-        }
-      },
-      "attack_alt": {
-        "frames": 12,
-        "durationMs": 600,
-        "loop": false,
-        "atlas": {
-          "size": 128,
-          "columns": 8,
-          "indices": [
-            0,
-            5,
-            15,
-            16,
             16,
             17,
             18,
             19,
             20,
             21,
-            15,
-            0
-          ]
-        }
-      },
-      "attack_third": {
-        "frames": 12,
-        "durationMs": 600,
-        "loop": false,
-        "atlas": {
-          "size": 128,
-          "columns": 8,
-          "indices": [
-            0,
             22,
             23,
             24,
@@ -1106,22 +844,39 @@
             27,
             28,
             29,
-            30,
-            31,
             0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
           ]
         }
       },
-      "guard": {
-        "frames": 12,
-        "durationMs": 720,
+      "attack_alt": {
+        "frames": 16,
+        "durationMs": 600,
         "loop": false,
         "atlas": {
           "size": 128,
           "columns": 8,
           "indices": [
             0,
-            5,
+            30,
+            31,
             32,
             33,
             34,
@@ -1129,45 +884,45 @@
             36,
             37,
             38,
-            32,
-            5,
-            0
-          ]
-        }
-      },
-      "cast": {
-        "frames": 12,
-        "durationMs": 720,
-        "loop": false,
-        "atlas": {
-          "size": 128,
-          "columns": 8,
-          "indices": [
-            0,
-            5,
             39,
             40,
             41,
             42,
             43,
-            44,
-            45,
-            46,
-            39,
             0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
           ]
         }
       },
-      "tactical": {
+      "attack_third": {
         "frames": 16,
-        "durationMs": 800,
+        "durationMs": 600,
         "loop": false,
         "atlas": {
           "size": 128,
           "columns": 8,
           "indices": [
             0,
-            5,
+            44,
+            45,
+            46,
             47,
             48,
             49,
@@ -1179,23 +934,40 @@
             55,
             56,
             57,
-            58,
-            14,
             0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
           ]
         }
       },
-      "skill": {
+      "guard": {
         "frames": 16,
-        "durationMs": 800,
+        "durationMs": 720,
         "loop": false,
         "atlas": {
           "size": 128,
           "columns": 8,
           "indices": [
             0,
+            16,
+            58,
             59,
-            39,
             60,
             61,
             62,
@@ -1207,32 +979,30 @@
             68,
             69,
             70,
-            71,
             0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
           ]
         }
       },
-      "hurt": {
-        "frames": 8,
-        "durationMs": 400,
-        "loop": false,
-        "atlas": {
-          "size": 128,
-          "columns": 8,
-          "indices": [
-            0,
-            72,
-            73,
-            73,
-            74,
-            75,
-            6,
-            0
-          ]
-        }
-      },
-      "down": {
-        "frames": 12,
+      "cast": {
+        "frames": 16,
         "durationMs": 720,
         "loop": false,
         "atlas": {
@@ -1240,9 +1010,12 @@
           "columns": 8,
           "indices": [
             0,
+            16,
+            71,
             72,
             73,
             74,
+            75,
             76,
             77,
             78,
@@ -1250,11 +1023,30 @@
             80,
             81,
             82,
-            82
+            70,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
           ]
         }
       },
-      "tactical_return": {
+      "tactical": {
         "frames": 16,
         "durationMs": 800,
         "loop": false,
@@ -1263,7 +1055,6 @@
           "columns": 8,
           "indices": [
             0,
-            6,
             83,
             84,
             85,
@@ -1276,8 +1067,3300 @@
             92,
             93,
             94,
-            5,
+            95,
+            96,
             0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "skill": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "hurt": {
+        "frames": 12,
+        "durationMs": 400,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            70,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            119,
+            0
+          ],
+          "frameMs": [
+            25,
+            25,
+            30,
+            35,
+            45,
+            45,
+            40,
+            35,
+            35,
+            30,
+            30,
+            25
+          ]
+        }
+      },
+      "down": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            120,
+            121,
+            122,
+            123,
+            124,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            133
+          ],
+          "frameMs": [
+            30,
+            35,
+            35,
+            40,
+            45,
+            45,
+            45,
+            40,
+            35,
+            35,
+            35,
+            40,
+            45,
+            50,
+            60,
+            105
+          ]
+        }
+      },
+      "stand": {
+        "frames": 1,
+        "durationMs": 0,
+        "loop": false
+      }
+    },
+    "enhancer_lilith": {
+      "idle": {
+        "frames": 16,
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "still": {
+        "frames": 1,
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            8
+          ]
+        }
+      },
+      "attack": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_alt": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_third": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "guard": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            16,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "cast": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            16,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "tactical": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "skill": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "hurt": {
+        "frames": 12,
+        "durationMs": 400,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            119,
+            120,
+            0
+          ],
+          "frameMs": [
+            25,
+            25,
+            30,
+            35,
+            45,
+            45,
+            40,
+            35,
+            35,
+            30,
+            30,
+            25
+          ]
+        }
+      },
+      "down": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            121,
+            122,
+            123,
+            124,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134,
+            134
+          ],
+          "frameMs": [
+            30,
+            35,
+            35,
+            40,
+            45,
+            45,
+            45,
+            40,
+            35,
+            35,
+            35,
+            40,
+            45,
+            50,
+            60,
+            105
+          ]
+        }
+      },
+      "stand": {
+        "frames": 1,
+        "durationMs": 0,
+        "loop": false
+      }
+    },
+    "enhancer_lyra": {
+      "idle": {
+        "frames": 16,
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "still": {
+        "frames": 1,
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            8
+          ]
+        }
+      },
+      "attack": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_alt": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_third": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "guard": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "cast": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            69,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "tactical": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "skill": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "hurt": {
+        "frames": 12,
+        "durationMs": 400,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            69,
+            0
+          ],
+          "frameMs": [
+            25,
+            25,
+            30,
+            35,
+            45,
+            45,
+            40,
+            35,
+            35,
+            30,
+            30,
+            25
+          ]
+        }
+      },
+      "down": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            119,
+            120,
+            121,
+            122,
+            123,
+            124,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            132
+          ],
+          "frameMs": [
+            30,
+            35,
+            35,
+            40,
+            45,
+            45,
+            45,
+            40,
+            35,
+            35,
+            35,
+            40,
+            45,
+            50,
+            60,
+            105
+          ]
+        }
+      },
+      "stand": {
+        "frames": 1,
+        "durationMs": 0,
+        "loop": false
+      }
+    },
+    "guardian_baldo": {
+      "idle": {
+        "frames": 16,
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "still": {
+        "frames": 1,
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            8
+          ]
+        }
+      },
+      "attack": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_alt": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_third": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "guard": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            16,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "cast": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            57,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "tactical": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "skill": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "hurt": {
+        "frames": 12,
+        "durationMs": 400,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            82,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            119,
+            0
+          ],
+          "frameMs": [
+            25,
+            25,
+            30,
+            35,
+            45,
+            45,
+            40,
+            35,
+            35,
+            30,
+            30,
+            25
+          ]
+        }
+      },
+      "down": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            120,
+            121,
+            122,
+            123,
+            124,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            132
+          ],
+          "frameMs": [
+            30,
+            35,
+            35,
+            40,
+            45,
+            45,
+            45,
+            40,
+            35,
+            35,
+            35,
+            40,
+            45,
+            50,
+            60,
+            105
+          ]
+        }
+      },
+      "stand": {
+        "frames": 1,
+        "durationMs": 0,
+        "loop": false
+      }
+    },
+    "guardian_mireille": {
+      "idle": {
+        "frames": 16,
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "still": {
+        "frames": 1,
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            8
+          ]
+        }
+      },
+      "attack": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_alt": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_third": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "guard": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "cast": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            58,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            71,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "tactical": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "skill": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "hurt": {
+        "frames": 12,
+        "durationMs": 400,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            119,
+            120,
+            30,
+            0
+          ],
+          "frameMs": [
+            25,
+            25,
+            30,
+            35,
+            45,
+            45,
+            40,
+            35,
+            35,
+            30,
+            30,
+            25
+          ]
+        }
+      },
+      "down": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            121,
+            122,
+            123,
+            124,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134,
+            134
+          ],
+          "frameMs": [
+            30,
+            35,
+            35,
+            40,
+            45,
+            45,
+            45,
+            40,
+            35,
+            35,
+            35,
+            40,
+            45,
+            50,
+            60,
+            105
+          ]
+        }
+      },
+      "stand": {
+        "frames": 1,
+        "durationMs": 0,
+        "loop": false
+      }
+    },
+    "guardian_sylvie": {
+      "idle": {
+        "frames": 16,
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "still": {
+        "frames": 1,
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            8
+          ]
+        }
+      },
+      "attack": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_alt": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_third": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "guard": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "cast": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            58,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            71,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "tactical": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "skill": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "hurt": {
+        "frames": 12,
+        "durationMs": 400,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            119,
+            120,
+            121,
+            0
+          ],
+          "frameMs": [
+            25,
+            25,
+            30,
+            35,
+            45,
+            45,
+            40,
+            35,
+            35,
+            30,
+            30,
+            25
+          ]
+        }
+      },
+      "down": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            122,
+            123,
+            124,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134,
+            135,
+            135
+          ],
+          "frameMs": [
+            30,
+            35,
+            35,
+            40,
+            45,
+            45,
+            45,
+            40,
+            35,
+            35,
+            35,
+            40,
+            45,
+            50,
+            60,
+            105
+          ]
+        }
+      },
+      "stand": {
+        "frames": 1,
+        "durationMs": 0,
+        "loop": false
+      }
+    },
+    "striker_cain": {
+      "idle": {
+        "frames": 16,
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "still": {
+        "frames": 1,
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            8
+          ]
+        }
+      },
+      "attack": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_alt": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_third": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            30,
+            31,
+            32,
+            33,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "guard": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            56,
+            55,
+            54,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "cast": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            29,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            29,
+            16,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "tactical": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            29,
+            65,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            65,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "skill": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            31,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "hurt": {
+        "frames": 12,
+        "durationMs": 400,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            31,
+            30,
+            0
+          ],
+          "frameMs": [
+            25,
+            25,
+            30,
+            35,
+            45,
+            45,
+            40,
+            35,
+            35,
+            30,
+            30,
+            25
+          ]
+        }
+      },
+      "down": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            100,
+            102,
+            104,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            117
+          ],
+          "frameMs": [
+            30,
+            35,
+            35,
+            40,
+            45,
+            45,
+            45,
+            40,
+            35,
+            35,
+            35,
+            40,
+            45,
+            50,
+            60,
+            105
+          ]
+        }
+      },
+      "stand": {
+        "frames": 1,
+        "durationMs": 0,
+        "loop": false
+      }
+    },
+    "striker_shion": {
+      "idle": {
+        "frames": 16,
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "still": {
+        "frames": 1,
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            8
+          ]
+        }
+      },
+      "attack": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_alt": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            17,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            31,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_third": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "guard": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            17,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            55,
+            17,
+            16,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "cast": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            17,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            64,
+            74,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "tactical": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            17,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            29,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "skill": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            87,
+            64,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "hurt": {
+        "frames": 12,
+        "durationMs": 400,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            19,
+            107,
+            0
+          ],
+          "frameMs": [
+            25,
+            25,
+            30,
+            35,
+            45,
+            45,
+            40,
+            35,
+            35,
+            30,
+            30,
+            25
+          ]
+        }
+      },
+      "down": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            100,
+            102,
+            104,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            118
+          ],
+          "frameMs": [
+            30,
+            35,
+            35,
+            40,
+            45,
+            45,
+            45,
+            40,
+            35,
+            35,
+            35,
+            40,
+            45,
+            50,
+            60,
+            105
+          ]
+        }
+      },
+      "tactical_return": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            19,
+            119,
+            120,
+            121,
+            122,
+            123,
+            124,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130,
+            17,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
           ]
         }
       },
@@ -1289,19 +4372,440 @@
     },
     "tactician_arle": {
       "idle": {
+        "frames": 16,
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "still": {
         "frames": 1,
-        "durationMs": 1200,
-        "loop": true
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            8
+          ]
+        }
       },
       "attack": {
-        "frames": 1,
+        "frames": 16,
         "durationMs": 600,
-        "loop": false
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_alt": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_third": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "guard": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            44,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            16,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "cast": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            44,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            16,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "tactical": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "skill": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
       },
       "hurt": {
-        "frames": 1,
+        "frames": 12,
         "durationMs": 400,
-        "loop": false
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            119,
+            0
+          ],
+          "frameMs": [
+            25,
+            25,
+            30,
+            35,
+            45,
+            45,
+            40,
+            35,
+            35,
+            30,
+            30,
+            25
+          ]
+        }
+      },
+      "down": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            120,
+            121,
+            122,
+            123,
+            124,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            133
+          ],
+          "frameMs": [
+            30,
+            35,
+            35,
+            40,
+            45,
+            45,
+            45,
+            40,
+            35,
+            35,
+            35,
+            40,
+            45,
+            50,
+            60,
+            105
+          ]
+        }
       },
       "stand": {
         "frames": 1,
@@ -1311,19 +4815,440 @@
     },
     "tactician_theo": {
       "idle": {
+        "frames": 16,
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "still": {
         "frames": 1,
-        "durationMs": 1200,
-        "loop": true
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            8
+          ]
+        }
       },
       "attack": {
-        "frames": 1,
+        "frames": 16,
         "durationMs": 600,
-        "loop": false
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_alt": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_third": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "guard": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "cast": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            70,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "tactical": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "skill": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
       },
       "hurt": {
-        "frames": 1,
+        "frames": 12,
         "durationMs": 400,
-        "loop": false
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            119,
+            120,
+            0
+          ],
+          "frameMs": [
+            25,
+            25,
+            30,
+            35,
+            45,
+            45,
+            40,
+            35,
+            35,
+            30,
+            30,
+            25
+          ]
+        }
+      },
+      "down": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            121,
+            122,
+            123,
+            124,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134,
+            134
+          ],
+          "frameMs": [
+            30,
+            35,
+            35,
+            40,
+            45,
+            45,
+            45,
+            40,
+            35,
+            35,
+            35,
+            40,
+            45,
+            50,
+            60,
+            105
+          ]
+        }
       },
       "stand": {
         "frames": 1,
@@ -1333,49 +5258,440 @@
     },
     "tactician_yuno": {
       "idle": {
-        "frames": 8,
-        "durationMs": 1200,
-        "loop": true
-      },
-      "attack": {
-        "frames": 6,
-        "durationMs": 600,
-        "loop": false
-      },
-      "attack_alt": {
-        "frames": 6,
-        "durationMs": 600,
-        "loop": false
-      },
-      "skill": {
-        "frames": 8,
-        "durationMs": 800,
-        "loop": false
-      },
-      "guard": {
-        "frames": 6,
-        "durationMs": 720,
-        "loop": false
-      },
-      "cast": {
-        "frames": 6,
-        "durationMs": 720,
-        "loop": false
+        "frames": 16,
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
       },
       "still": {
         "frames": 1,
-        "durationMs": 1000,
-        "loop": true
+        "durationMs": 1600,
+        "loop": true,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            8
+          ]
+        }
+      },
+      "attack": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_alt": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "attack_third": {
+        "frames": 16,
+        "durationMs": 600,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            30,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            0
+          ],
+          "frameMs": [
+            30,
+            30,
+            35,
+            35,
+            40,
+            40,
+            30,
+            45,
+            50,
+            40,
+            35,
+            35,
+            35,
+            40,
+            40,
+            40
+          ]
+        }
+      },
+      "guard": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            30,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            16,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "cast": {
+        "frames": 16,
+        "durationMs": 720,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            30,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            16,
+            0
+          ],
+          "frameMs": [
+            35,
+            35,
+            40,
+            40,
+            45,
+            50,
+            55,
+            60,
+            60,
+            55,
+            50,
+            45,
+            40,
+            40,
+            35,
+            35
+          ]
+        }
+      },
+      "tactical": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
+      },
+      "skill": {
+        "frames": 16,
+        "durationMs": 800,
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            0
+          ],
+          "frameMs": [
+            40,
+            40,
+            45,
+            50,
+            55,
+            55,
+            45,
+            40,
+            45,
+            55,
+            60,
+            65,
+            60,
+            55,
+            50,
+            40
+          ]
+        }
       },
       "hurt": {
-        "frames": 4,
+        "frames": 12,
         "durationMs": 400,
-        "loop": false
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            0
+          ],
+          "frameMs": [
+            25,
+            25,
+            30,
+            35,
+            45,
+            45,
+            40,
+            35,
+            35,
+            30,
+            30,
+            25
+          ]
+        }
       },
       "down": {
-        "frames": 6,
+        "frames": 16,
         "durationMs": 720,
-        "loop": false
+        "loop": false,
+        "atlas": {
+          "size": 128,
+          "columns": 8,
+          "indices": [
+            0,
+            119,
+            120,
+            121,
+            122,
+            123,
+            124,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            132
+          ],
+          "frameMs": [
+            30,
+            35,
+            35,
+            40,
+            45,
+            45,
+            45,
+            40,
+            35,
+            35,
+            35,
+            40,
+            45,
+            50,
+            60,
+            105
+          ]
+        }
       },
       "stand": {
         "frames": 1,
@@ -1824,17 +6140,179 @@
     "curse_severance",
     "curse_vertigo",
     "enhancer_basic_afterglow_hymn",
+    "enhancer_basic_clear_path",
+    "enhancer_basic_dusk_vigil",
+    "enhancer_basic_flower_prayer",
+    "enhancer_basic_guiding_light",
+    "enhancer_basic_lamplight",
+    "enhancer_basic_lure_flame",
+    "enhancer_basic_morning_note",
+    "enhancer_basic_night_veil",
+    "enhancer_basic_petal_dance",
     "enhancer_basic_preparation",
     "enhancer_basic_self_attunement",
+    "enhancer_basic_spark_kick",
+    "enhancer_basic_sunshine",
+    "enhancer_basic_tail_sweep",
+    "enhancer_ceres_ext_dew_crown",
+    "enhancer_ceres_ext_dew_drop",
+    "enhancer_ceres_ext_light_path",
+    "enhancer_ceres_ext_lily_lantern",
+    "enhancer_ceres_ext_small_lamp",
+    "enhancer_ceres_ext_solar_cradle",
+    "enhancer_ceres_flower_light",
+    "enhancer_ceres_light_weaver",
+    "enhancer_ceres_morning_star",
+    "enhancer_ceres_spring_miracle",
+    "enhancer_ceres_sunlit_garden",
+    "enhancer_ceres_white_breath",
+    "enhancer_common_afterglow_guard",
+    "enhancer_common_clear_tone",
+    "enhancer_common_deep_breath",
+    "enhancer_common_first_aid",
+    "enhancer_common_fresh_wind",
+    "enhancer_common_moisture",
+    "enhancer_common_nourishment",
+    "enhancer_common_repose",
+    "enhancer_common_sprout",
     "enhancer_common_tuning",
+    "enhancer_common_vitality_infusion",
+    "enhancer_common_warmth",
+    "enhancer_epic_blessed_rain",
+    "enhancer_epic_eternal_spring",
     "enhancer_epic_grand_resonance",
+    "enhancer_epic_heartbeat",
+    "enhancer_epic_high_tide",
+    "enhancer_epic_immortal_afterglow",
+    "enhancer_epic_lifeline",
+    "enhancer_epic_miracle_cocoon",
+    "enhancer_epic_resonance_chamber",
+    "enhancer_epic_star_legacy",
+    "enhancer_epic_sun_seed",
+    "enhancer_epic_world_breath",
+    "enhancer_lilith_bat_swarm",
+    "enhancer_lilith_blood_moon",
+    "enhancer_lilith_ext_crescent_shadow",
+    "enhancer_lilith_ext_dusk_jewel",
+    "enhancer_lilith_ext_eclipse_gem",
+    "enhancer_lilith_ext_moon_earring",
+    "enhancer_lilith_ext_soul_spark",
+    "enhancer_lilith_ext_soul_storm",
+    "enhancer_lilith_finger_flame",
+    "enhancer_lilith_gaze",
+    "enhancer_lilith_soul_mirror",
+    "enhancer_lilith_soul_torrent",
+    "enhancer_lyra_ext_celestial_score",
+    "enhancer_lyra_ext_echo_string",
+    "enhancer_lyra_ext_melody_trace",
+    "enhancer_lyra_ext_nocturne",
+    "enhancer_lyra_ext_pluck",
+    "enhancer_lyra_ext_star_charm",
+    "enhancer_lyra_ext_star_harp",
+    "enhancer_lyra_ext_unravel_night",
+    "enhancer_lyra_ext_violet_breeze",
+    "enhancer_lyra_ripple_song",
+    "enhancer_lyra_sky_ensemble",
+    "enhancer_lyra_whispering_strings",
+    "enhancer_rare_afterglow_barrier",
+    "enhancer_rare_duet",
+    "enhancer_rare_excitation_wave",
+    "enhancer_rare_graft",
+    "enhancer_rare_harvest",
+    "enhancer_rare_living_water",
+    "enhancer_rare_migrating_wings",
+    "enhancer_rare_pure_spring",
+    "enhancer_rare_regeneration_treatment",
     "enhancer_rare_resonation",
+    "enhancer_rare_spread_flame",
+    "enhancer_rare_waking_wind",
+    "guardian_baldo_bull_charge",
+    "guardian_baldo_catch_lightning",
+    "guardian_baldo_ext_crimson_sash",
+    "guardian_baldo_ext_golden_horns",
+    "guardian_baldo_ext_pierce_rock",
+    "guardian_baldo_ext_rewrap",
+    "guardian_baldo_ext_temper",
+    "guardian_baldo_ext_weight",
+    "guardian_baldo_headbutt",
+    "guardian_baldo_iron_breath",
+    "guardian_baldo_towering_stance",
+    "guardian_baldo_tremor",
+    "guardian_basic_blade_bind",
+    "guardian_basic_brace_bridge",
+    "guardian_basic_brave_face",
     "guardian_basic_cover_line",
     "guardian_basic_defensive_form",
     "guardian_basic_foothold",
+    "guardian_basic_hammer_fist",
+    "guardian_basic_leg_sweep",
+    "guardian_basic_light_step",
+    "guardian_basic_needle_point",
+    "guardian_basic_return_cut",
+    "guardian_basic_set_fist",
+    "guardian_basic_shoulder_ram",
+    "guardian_basic_slip_past",
+    "guardian_basic_war_cry",
+    "guardian_common_defensive_stance",
+    "guardian_common_footing",
+    "guardian_common_gate_lock",
+    "guardian_common_harden",
+    "guardian_common_parry",
+    "guardian_common_sand_dike",
+    "guardian_common_seam",
+    "guardian_common_shelter",
+    "guardian_common_shield_bash",
+    "guardian_common_stone_stack",
     "guardian_common_support_posture",
+    "guardian_common_windbreak",
+    "guardian_epic_ancient_ice",
+    "guardian_epic_canopy",
+    "guardian_epic_cliff_city",
+    "guardian_epic_fortification",
+    "guardian_epic_fortress_breaker",
+    "guardian_epic_great_tree",
+    "guardian_epic_guarding_zone",
+    "guardian_epic_heaven_gate",
+    "guardian_epic_split_sea",
+    "guardian_epic_star_anvil",
+    "guardian_epic_still_peak",
     "guardian_epic_unfallen",
+    "guardian_mireille_ext_azure_route",
+    "guardian_mireille_ext_azure_wings",
+    "guardian_mireille_ext_blue_knot",
+    "guardian_mireille_ext_feather_light",
+    "guardian_mireille_ext_lightning_sword",
+    "guardian_mireille_ext_polish_shield",
+    "guardian_mireille_ext_sword_oath",
+    "guardian_mireille_ext_watchtower",
+    "guardian_mireille_ext_wind_citadel",
+    "guardian_mireille_shield_shove",
+    "guardian_mireille_star_gate",
+    "guardian_mireille_white_wing",
+    "guardian_rare_counteroffensive",
     "guardian_rare_covering_hand",
+    "guardian_rare_elasticity",
+    "guardian_rare_endure",
+    "guardian_rare_firebreak",
+    "guardian_rare_foundation",
+    "guardian_rare_groundwork",
+    "guardian_rare_layered_wall",
+    "guardian_rare_shield_line",
+    "guardian_rare_shock_absorber",
+    "guardian_rare_snow_fence",
+    "guardian_rare_steel_chain",
+    "guardian_sylvie_deflect",
+    "guardian_sylvie_ext_bouncing_buckler",
+    "guardian_sylvie_ext_light_steps",
+    "guardian_sylvie_ext_lunar_leap",
+    "guardian_sylvie_ext_mirror_moon",
+    "guardian_sylvie_ext_silver_gale",
+    "guardian_sylvie_ext_wind_scarf",
+    "guardian_sylvie_moon_walk",
+    "guardian_sylvie_skipping_stone",
+    "guardian_sylvie_swallow_turn",
+    "guardian_sylvie_thousand_points",
+    "guardian_sylvie_turning_moon",
     "striker_basic_beheading",
     "striker_basic_blade_of_guilt",
     "striker_basic_calm_form",
@@ -1922,26 +6400,119 @@
     "striker_shion_still_motion",
     "striker_shion_twin_qi_palm",
     "striker_shion_whirlwind_kick",
+    "tactician_arle_boiling_point",
+    "tactician_arle_ext_aurora_drop",
+    "tactician_arle_ext_bubble_hue",
+    "tactician_arle_ext_crystal_tree",
+    "tactician_arle_ext_reaction_heat",
+    "tactician_arle_ext_separation",
+    "tactician_arle_ext_test_break",
+    "tactician_arle_frozen_drop",
+    "tactician_arle_great_blast",
+    "tactician_arle_pulverize",
+    "tactician_arle_stellar_distillation",
+    "tactician_arle_titration",
+    "tactician_basic_appraisal",
     "tactician_basic_counterplan",
     "tactician_basic_disrupting_shot",
+    "tactician_basic_flank_shot",
+    "tactician_basic_gather_herbs",
+    "tactician_basic_handstand",
+    "tactician_basic_interlude",
+    "tactician_basic_jingle",
+    "tactician_basic_kindle",
+    "tactician_basic_quick_shake",
+    "tactician_basic_read_wind",
     "tactician_basic_recursive_plan",
+    "tactician_basic_ring_dive",
+    "tactician_basic_sleight_of_hand",
+    "tactician_basic_smoke_trick",
+    "tactician_common_foresight",
+    "tactician_common_fork",
     "tactician_common_hidden_blade",
+    "tactician_common_marker",
+    "tactician_common_observe",
+    "tactician_common_pin_trap",
+    "tactician_common_prepared_shield",
+    "tactician_common_relay",
+    "tactician_common_shortcut",
+    "tactician_common_smokescreen",
+    "tactician_common_tripwire",
+    "tactician_common_wind_shift",
+    "tactician_epic_bind_time",
+    "tactician_epic_blockade",
+    "tactician_epic_decisive_move",
+    "tactician_epic_distant_thunder",
+    "tactician_epic_future_door",
+    "tactician_epic_layered_defense",
     "tactician_epic_recover_scheme",
+    "tactician_epic_reversal",
+    "tactician_epic_star_reading",
+    "tactician_epic_storm_circuit",
+    "tactician_epic_tip_scales",
+    "tactician_epic_venomous_finale",
+    "tactician_rare_aqueduct",
+    "tactician_rare_chain_plan",
     "tactician_rare_dawn_scheme",
+    "tactician_rare_decoy",
+    "tactician_rare_guide",
+    "tactician_rare_night_raid",
+    "tactician_rare_rearrange",
+    "tactician_rare_signal",
+    "tactician_rare_tracks",
+    "tactician_rare_two_way",
+    "tactician_rare_virulent_shot",
+    "tactician_rare_vital_point",
+    "tactician_theo_curtain_call",
+    "tactician_theo_ext_applause",
+    "tactician_theo_ext_bell_signal",
+    "tactician_theo_ext_endless_ring",
+    "tactician_theo_ext_night_stage",
+    "tactician_theo_ext_puzzle_ring",
+    "tactician_theo_ext_spark_ring",
+    "tactician_theo_fire_ring",
+    "tactician_theo_flip",
+    "tactician_theo_spinning_finger",
+    "tactician_theo_star_crossing",
+    "tactician_theo_switcheroo",
+    "tactician_yuno_ext_aim_point",
+    "tactician_yuno_ext_arrow_wind",
+    "tactician_yuno_ext_double_trap",
+    "tactician_yuno_ext_forest_eye",
+    "tactician_yuno_ext_long_sight",
+    "tactician_yuno_ext_meteor_arrow",
+    "tactician_yuno_ext_night_sight",
+    "tactician_yuno_ext_spare_arrow",
+    "tactician_yuno_ext_trap_wire",
+    "tactician_yuno_mark_target",
+    "tactician_yuno_ricochet",
+    "tactician_yuno_volley",
     "universal_basic_attack",
     "universal_basic_attack__default",
+    "universal_basic_attack__enhancer_ceres",
+    "universal_basic_attack__enhancer_lilith",
     "universal_basic_attack__enhancer_lyra",
+    "universal_basic_attack__guardian_baldo",
     "universal_basic_attack__guardian_mireille",
+    "universal_basic_attack__guardian_sylvie",
     "universal_basic_attack__striker_cain",
     "universal_basic_attack__striker_shion",
+    "universal_basic_attack__tactician_arle",
+    "universal_basic_attack__tactician_theo",
     "universal_basic_attack__tactician_yuno",
     "universal_basic_attack__tutorial_tsukasa",
     "universal_basic_defense",
     "universal_basic_defense__default",
+    "universal_basic_defense__enhancer_ceres",
+    "universal_basic_defense__enhancer_lilith",
     "universal_basic_defense__enhancer_lyra",
+    "universal_basic_defense__guardian_baldo",
     "universal_basic_defense__guardian_mireille",
+    "universal_basic_defense__guardian_sylvie",
     "universal_basic_defense__striker_cain",
     "universal_basic_defense__striker_shion",
+    "universal_basic_defense__tactician_arle",
+    "universal_basic_defense__tactician_theo",
     "universal_basic_defense__tactician_yuno",
     "universal_basic_defense__tutorial_tsukasa",
     "universal_common_brace",
@@ -1982,13 +6553,22 @@
     "universal_rare_triple_thrust"
   ],
   "cardArtFull": [
+    "enhancer_ceres_legend_dawn_lamp",
     "enhancer_legend_hymn",
+    "enhancer_lilith_legend_dusk_vortex",
+    "enhancer_lyra_legend_galaxy_song",
+    "guardian_baldo_legend_mountain_breaker",
     "guardian_legend_bastion",
+    "guardian_mireille_legend_sky_oath",
+    "guardian_sylvie_legend_moon_counter",
     "striker_cain_legend_final_guillotine",
     "striker_legend_peerless",
     "striker_sera_legend_crimson_heaven",
     "striker_shion_legend_two_heavens",
+    "tactician_arle_legend_prism_drop",
     "tactician_legend_stratagem",
+    "tactician_theo_legend_grand_orbit",
+    "tactician_yuno_legend_pierce_heaven",
     "universal_legend_golden_dawn"
   ]
 }

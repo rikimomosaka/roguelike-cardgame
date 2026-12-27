@@ -36,6 +36,24 @@ export function readPicture(src: string, width: number, height: number, area?: r
   return made
 }
 
+const images = new Map<string, Promise<HTMLImageElement>>()
+
+/** 絵そのもの（読み終えて、すぐ描ける状態）。同じ絵は 1 度だけ読む。 */
+export function readImage(src: string): Promise<HTMLImageElement> {
+  const known = images.get(src)
+  if (known) return known
+  const made = (async () => {
+    const image = new Image()
+    image.src = src
+    await image.decode()
+    return image
+  })()
+  images.set(src, made)
+  made.catch(() => images.delete(src))
+  if (images.size > 8) images.delete(images.keys().next().value!)
+  return made
+}
+
 /** 色数を減らして、輪郭をはっきりさせる（きれいな絵をドット絵らしくする）。 */
 export function sharpen({ width, height, pixels }: Picture, step = 20): Picture {
   const out = new Uint32Array(pixels.length)
@@ -89,6 +107,7 @@ export class Swarm {
   private readonly wait: Float32Array
   private readonly wild: Float32Array
   private readonly color: Uint32Array
+  private readonly pictureWidth: number
   private readonly centerX: number
   private readonly centerY: number
   private readonly light: number
@@ -106,6 +125,7 @@ export class Swarm {
     this.wait = new Float32Array(count)
     this.wild = new Float32Array(count)
     this.color = new Uint32Array(count)
+    this.pictureWidth = width
     this.centerX = width / 2
     this.centerY = height / 2
     this.light = abgr(light[0], light[1], light[2])
@@ -130,8 +150,12 @@ export class Swarm {
     }
   }
 
-  /** t（0〜1）の時の姿を、out（width × height の画素）の (left, top) に描く。 */
-  draw(out: Uint32Array, width: number, height: number, left: number, top: number, t: number) {
+  /**
+   * t（0〜1）の時の姿を、out（width × height の画素）の (left, top) に描く。
+   * rest（絵と同じ大きさの画素の並び）を渡すと、自分の場所にいるドットは out に描かず、rest の同じ所に印を付ける
+   * （きれいな絵をドットに落として動かす時に、止まっている所だけは元のきれいな絵で見せるため。SwarmCanvas の smooth）。
+   */
+  draw(out: Uint32Array, width: number, height: number, left: number, top: number, t: number, rest?: Uint32Array) {
     const { mode, swirl, reach } = this.options
     for (let i = 0; i < this.count; i++) {
       const p = Math.max(0, Math.min(1, (t - this.wait[i]) / (mode === 'gather' ? 0.58 : 0.5)))
@@ -157,6 +181,10 @@ export class Swarm {
         y = top + Math.round(this.y[i] + Math.sin(angle) * go * reach * 0.22 - go * go * reach * (0.35 + wild * 0.75))
         if (p > 0) color = p > 0.62 && wild < (p - 0.62) * 2.6 ? 0 : mix(color, this.light, Math.min(1, p * 1.7))
         if (color === 0) continue
+      }
+      if (rest && x === left + this.x[i] && y === top + this.y[i]) {
+        rest[this.y[i] * this.pictureWidth + this.x[i]] = 0xffffffff
+        continue
       }
       if (x < 0 || y < 0 || x >= width || y >= height) continue
       out[y * width + x] = color

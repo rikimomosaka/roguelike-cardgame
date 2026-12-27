@@ -1,0 +1,53 @@
+import { expect, type Locator, type Page } from '@playwright/test'
+
+export async function checkInventory(page:Page,admin:Locator) {
+  const editor=admin.locator('.edit')
+  const frame=page.frameLocator('iframe[name="candidate-stage"]')
+  const button=(name:string)=>admin.getByRole('button',{name,exact:true})
+  const ready=()=>expect(admin.getByRole('status')).toContainText('検証済み',{timeout:15000})
+  const summary=admin.locator('.inventory-summary')
+  const create=async(kind:string,name:string)=>{
+    await button(kind+'を空から作る').click()
+    await editor.getByLabel('名前',{exact:true}).first().fill(name)
+    await expect(editor.getByLabel('通常登場')).not.toBeChecked()
+    await expect(admin.locator('.rows .tile').filter({hasText:name})).toContainText('画像なし')
+  }
+
+  await create('レリック','空からの指輪')
+  await button('戦闘開始時のブロックを追加').click()
+  await button('常時の商店割引を追加').click()
+  await ready()
+  await expect(frame.locator('.kv-goods')).toContainText('空からの指輪',{timeout:15000})
+  await button('試遊を開始').click()
+  await expect(summary).toContainText('850 G')
+  await button('次の戦闘へ').click()
+  await expect(admin.locator('.actor-log')).toContainText('ブロック 5')
+  await button('試遊を終了').click()
+
+  await create('消耗品','空からの薬')
+  await button('L字').click()
+  await button('味方単体にブロックを追加').click()
+  await ready()
+  await expect(frame.locator('.kv-goods')).toContainText('空からの薬',{timeout:15000})
+  await expect(summary).toContainText('通常を2回')
+  await button('試遊を開始').click()
+  await expect(summary).toContainText('3/9 マス')
+  await expect(frame.locator('.pack-piece').first()).toBeVisible()
+  await button('次の戦闘へ').click()
+  await button('味方1に使用').click()
+  await expect(admin.locator('.actor-log')).toContainText('ブロック 6')
+  await expect(summary).toContainText('0/9 マス')
+  await button('試遊を終了').click()
+
+  await admin.getByLabel('開始レリックの層を選ぶ').selectOption('1')
+  await editor.getByRole('button',{name:'空から作る',exact:true}).click()
+  const add=editor.locator('label').filter({hasText:/^レリックを追加/}).locator('select')
+  for(const id of ['relic_0001','act1_start_08','act1_start_09'])await add.selectOption(id)
+  await ready()
+  await expect(frame.locator('.kv-offering')).toContainText('空からの指輪',{timeout:15000})
+  await button('試遊を開始').click()
+  await button('空からの指輪を取得').click()
+  await expect(summary).toContainText('850 G')
+  await button('下書き保存').click()
+  await expect(admin.getByRole('status')).toContainText('下書き保存済み')
+}

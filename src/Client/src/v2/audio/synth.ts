@@ -52,7 +52,7 @@ export class Synth {
     return this.made.size > before
   }
 
-  note(out: AudioNode, voice: Voice, t: number, seconds: number, midi: number, vel: number) {
+  note(out: AudioNode, voice: Voice, t: number, seconds: number, midi: number, vel: number, rise = 0) {
     const ctx = this.ctx
     const shape: Shape = SHAPES[voice]
     const sample = this.tone(shape.tone, midi)
@@ -66,6 +66,9 @@ export class Synth {
       env.gain.setValueAtTime(0, t)
       env.gain.linearRampToValueAtTime(vel, t + attack)
       env.gain.setTargetAtTime(vel * shape.sustain, t + attack, shape.decay)
+    } else if (rise) {
+      env.gain.setValueAtTime(0, t)
+      env.gain.linearRampToValueAtTime(vel, t + rise)
     } else {
       env.gain.setValueAtTime(vel, t)
     }
@@ -100,12 +103,15 @@ export class Synth {
   }
 
   /** 太鼓とシンバル。pitch は高さの倍率。 */
-  drum(out: AudioNode, kind: Drum, t: number, vel: number, pitch = 1) {
+  drum(out: AudioNode, kind: Drum, t: number, vel: number, pitch = 1, rise = 0) {
     const sample = this.keep(`drum:${kind}`, () => drumSample(kind))
     const source = this.play(sample)
     source.playbackRate.value = pitch
-    const gain = this.ctx.createGain()
-    gain.gain.value = vel
+    const gain = this.closed()
+    if (rise) {
+      gain.gain.setValueAtTime(0, t)
+      gain.gain.linearRampToValueAtTime(vel, t + rise)
+    } else gain.gain.value = vel
     source.connect(gain).connect(out)
     source.start(t)
   }

@@ -3,7 +3,7 @@
 // 画面のガワ（UI スキン）を決める。ふだんは新しい画面「ドットファンタジー」（v2）で開く（2026-12-24 に既定にした）。
 // 従来の画面（v1）は、URL に ?ui=v1 を付けて開いた時だけ。比べる・戻すための開発者向けの入口で、画面の中からは行けない。
 // 選んだ物は保存しない: URL から ?ui=v1 を外せば、必ず新しい画面に戻る（前に保存していた選択 rcg.uiSkin も読まない）。
-// 開発画面（?dev=...）は v1 の部品で作られているので、いつも v1 で開く。
+// 音・背景・会話の確認ページは従来の v1。管理の旧 URL は通常画面へ戻す。
 // 切り替えは必ずページを読み直す（v1 の全体の CSS が v2 に混ざらないように）。
 
 export type UiSkin = 'v1' | 'v2'
@@ -21,7 +21,7 @@ export function parseUiSkin(value: string | null | undefined): UiSkin | null {
 /** URL から、使うガワを決める。 */
 export function resolveUiSkin(search: string): UiSkin {
   const params = new URLSearchParams(search)
-  if (params.has('dev')) return 'v1'
+  if (['audio', 'scenes', 'dialogue'].includes(params.get('dev') ?? '')) return 'v1'
   return parseUiSkin(params.get(UI_SKIN_PARAM)) ?? DEFAULT_UI_SKIN
 }
 

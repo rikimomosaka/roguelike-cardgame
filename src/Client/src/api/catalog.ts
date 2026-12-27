@@ -49,6 +49,8 @@ export type PotionCatalogEntry = {
   usesPerTurn?: number
   /** 対象を選んで使うポーションの側。対象を取らなければ null。 */
   targetSide?: 'Enemy' | 'Ally' | null
+  /** 戦技・奥義の「試薬」として作られる専用薬だけ、その並び（1 から）。それ以外・古いサーバーでは無い（components/reagents.ts）。 */
+  reagentOrder?: number | null
 }
 
 export type CardCatalog = Record<string, CardCatalogEntry>
@@ -301,7 +303,12 @@ export function peekCharacterCatalog(): CharacterCatalog | null {
   return characterCatalogCache.peek()
 }
 
-export function resetActorCatalogCachesForTests(): void {
+export const resetActorCatalogCachesForTests = resetActorCatalogCaches
+export function resetActorCatalogCaches(): void {
+  potionCache = null
+  relicCache = null
+  eventCache = null
+  summonCache = null
   enemyCatalogCache.reset()
   unitCatalogCache.reset()
   characterCatalogCache.reset()

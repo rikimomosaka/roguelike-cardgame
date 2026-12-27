@@ -4,10 +4,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import type { ActorSide, BackpackDto, PackItem } from '../../api/types'
 import { CardDesc } from '../../components/CardDesc'
+import { MixPreview } from '../../components/MixPreview'
 import { cardDisplay } from '../../components/cardDisplay'
 import { needsSorting, occupiedCellCount } from '../../components/packLayout'
 import { potionTooltipContent } from '../../components/potionTooltip'
-import { useTooltipTarget, type TooltipContent } from '../../components/Tooltip'
+import { PackShape, useTooltipTarget, type TooltipContent } from '../../components/Tooltip'
 import { useCardCatalog, usePotionCatalog } from '../../hooks/useCardCatalog'
 import { potionIcon, relicIcon } from '../../presentation/assets'
 import type { HandCardDemo } from '../../screens/BattleScreen'
@@ -24,7 +25,7 @@ import { dockSide, type DockSide } from './dock'
 import { inStage, startGrip } from './grip'
 import type { HandGuest } from './Hand'
 import { metricsOf, type Point, type Pose, type Size } from './layout'
-import { mixPartners, packDropAt, packRow, type PackDrop, type PackSlot, type Recipe } from './packRow'
+import { mixPartners, packDropAt, packRow, type PackDrop, type PackSlot } from './packRow'
 
 /** つかんでいる品が、今狙っている側と、その上にいる相手。 */
 export type PackTarget = { side: ActorSide; hot: string | null }
@@ -99,9 +100,9 @@ function PotionCell(props: CellProps & { used: number }) {
   // 対象を選んでいる間は、説明を出さない（狙いの線と案内が隠れる）。
   const tip = useTooltipTarget(useMemo<TooltipContent | null>(() => {
     if (active || quiet || away) return null
-    const content = potionTooltipContent(item.definitionId, catalog, used, item.brewed)
+    const content = potionTooltipContent(item.definitionId, catalog, used, item.brewed, item.shape)
     return content && reason ? { ...content, statusLine: `(${reason})` } : content
-  }, [active, away, catalog, item.brewed, item.definitionId, quiet, reason, used]))
+  }, [active, away, catalog, item.brewed, item.definitionId, item.shape, quiet, reason, used]))
   return (
     <button type="button" className="kv-packcell kv-vial" {...tip} {...cellMarks(props)} style={slotStyle(slot)} data-potion-id={item.definitionId} data-item-id={item.id}
       aria-label={`${name}を使う`} aria-pressed={active} onPointerDown={event => onPress(event, item)} onClick={event => onPick(event, item)}>
@@ -135,13 +136,6 @@ function CardCell(props: CellProps & { demo: HandCardDemo }) {
 }
 
 // ---------------------------------------------------------------- つかんでいる間の案内
-
-function RecipeResult({ recipe }: { recipe: Recipe }) {
-  const { catalog } = usePotionCatalog()
-  if (recipe.draw) return <b>ポーションを2本抽選</b>
-  if (!recipe.resultId) return null
-  return <b><img src={potionIcon(recipe.resultId)} alt="" draggable={false} width={32} height={32} />{catalog?.[recipe.resultId]?.name ?? recipe.resultId}{recipe.copy && 'を複製'}</b>
-}
 
 /** 今離すと何が起きるか（上の案内）。 */
 function guideOf(item: PackItem, bag: BackpackDto, reason: string | null): ReactNode {
@@ -237,10 +231,11 @@ export function PackShelf({ bag, uses, energy, stage, locked, activeId, flying, 
   const partners = useMemo(() => dragging ? mixPartners(bag, dragging.item.id) : new Set<number>(), [bag, dragging])
   const drop = dragging?.drop ?? null
   const over = drop?.kind === 'mix' || drop?.kind === 'refused' ? row.slots.find(slot => slot.item.id === drop.overId) : undefined
-  /** 調合の知らせは、並んでいる品を隠さないように、いちばん上の段より上に出す。上へ積んである時は、重ねた品の横に出す。 */
+  /** 品を隠さず、長い用語の枠も舞台に収まるように下端をそろえる。 */
   const rowTop = Math.min(row.bag.y, ...row.slots.map(slot => slot.y))
-  const { step, column } = metricsOf(stage).pack
-  const mixAt: CSSProperties = column && over ? { left: Math.max(...row.slots.map(slot => slot.x)) + step * 0.75, top: over.y, transform: 'translateY(-50%)' } : { left: 12, bottom: stage.height - rowTop + 28 }
+  const mixAt: CSSProperties = stage.compact
+    ? { left: metricsOf(stage).zone.left + 18, bottom: 90 }
+    : { left: 12, bottom: stage.height - rowTop + 36 }
   const heldCard = dragging?.item.card ? storedCard(dragging.item, bag, cards, energy) : null
   const heldName = dragging && (heldCard?.name ?? potions?.[dragging.item.definitionId]?.name ?? dragging.item.definitionId)
   const guide = dragging && <>{guideOf(dragging.item, bag, bag.restrictions?.[dragging.item.id] ?? null)}{partners.size > 0 && ' 光っている品に重ねると調合できます。'}</>
@@ -274,20 +269,18 @@ export function PackShelf({ bag, uses, energy, stage, locked, activeId, flying, 
       {inHand && <HeldItem held={inHand} home={row.slots.find(slot => slot.item.id === inHand.item.id) ?? row.bag} bag={bag}
         demo={inHand.item.card ? storedCard(inHand.item, bag, cards, energy) : null} />}
       {dragging && !dragging.dock && <div className="kv-aimnote kv-thin" role="status"><span><b>{heldName}</b> {guide}</span></div>}
-      {dragging?.dock && (
+      {dragging?.dock && drop?.kind !== 'mix' && (
         <HeldNote side={dragging.dock} stage={stage} demo={heldCard}>
           <div className="kv-note">
             {!heldCard && <p className="kv-dock__name"><img src={potionIcon(dragging.item.definitionId)} alt="" draggable={false} width={32} height={32} />{heldName}</p>}
+            {!heldCard && <p className="kv-dock__spec"><PackShape shape={dragging.item.shape} /></p>}
             {!heldCard && <div className="kv-note__full"><CardDesc text={potionTooltipContent(dragging.item.definitionId, potions, uses[dragging.item.definitionId] ?? 0)?.desc as string} cardNames={names} compress={false} /></div>}
             <p className="kv-dock__guide">{guide}</p>
           </div>
         </HeldNote>
       )}
-      {over && drop && (
-        <div className="kv-mixnote kv-thin" role="status" data-refused={drop.kind === 'refused' ? 'true' : undefined} style={mixAt}>
-          {drop.kind === 'mix' ? <><span>離して調合</span><RecipeResult recipe={drop.recipe} /></> : drop.kind === 'refused' && <span>{drop.reason}</span>}
-        </div>
-      )}
+      {drop?.kind === 'mix' && <div className="kv-mixnote" style={mixAt}><MixPreview recipe={drop.recipe} uses={uses} /></div>}
+      {drop?.kind === 'refused' && <div className="kv-mixnote kv-thin" role="status" data-refused="true" style={mixAt}>{drop.reason}</div>}
     </>
   )
 }

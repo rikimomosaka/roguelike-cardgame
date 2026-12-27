@@ -25,10 +25,10 @@ export type SeSelectionOptions = {
   vary?: boolean
 }
 
-const bgm = (id: string, score: string, volume: number, loop = true): BgmAsset => ({
+const bgm = (id: string, score: string, volume: number): BgmAsset => ({
   id,
   src: `crystal:${score}`,
-  loop,
+  loop: true,
   volume,
 })
 
@@ -51,8 +51,8 @@ export const BGM_TRACKS = {
   // 強敵は専用の登場音を重ね、通常戦闘の曲へつなぐ。
   battleElite: bgm('battle-elite', 'battle', 0.48),
   battleBoss: bgm('battle-boss', 'boss', 0.5),
-  victory: bgm('victory', 'victory', 0.54, false),
-  gameOver: bgm('game-over', 'defeat', 0.48, false),
+  victory: bgm('victory', 'victory', 0.54),
+  gameOver: bgm('game-over', 'defeat', 0.48),
 } as const
 
 export const SE_CUES = {

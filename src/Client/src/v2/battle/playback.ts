@@ -6,8 +6,8 @@ import type {
   BattleEventDto, BattleEventStepDto, BattlePileSnapshotDto, BattleReplayCardDto, BattleStateDto, CombatActorDto,
 } from '../../api/types'
 import {
-  baseAnimatedBlock, consumeAnimatedBlock, displayAnimatedBlock, gainAnimatedBlock, readAttackAnimationHit,
-  type AnimatedBlockState,
+  baseAnimatedBlock, blockAbsorbedOf, consumeAnimatedBlock, displayAnimatedBlock, gainAnimatedBlock, guardResultOf, readAttackAnimationHit,
+  type AnimatedBlockState, type GuardResult,
 } from '../../screens/battleScreen/attackAnimation'
 import { statusAudioCue } from '../../screens/battleScreen/battleAudioCues'
 import { resolveFeedbackStatusId } from '../../screens/battleScreen/statusFeedback'
@@ -15,6 +15,7 @@ import { parseAddCardNote, type CardSpawnPile } from '../../screens/battleScreen
 import { STATUS_DEFS } from '../../components/CardDesc'
 import type { KvCue } from '../audio/cues'
 import { heroCount, heroOf } from './battleModel'
+import { guardFloats } from './guard'
 import { echoStep, type EchoStep } from './keeps'
 
 // ---------------------------------------------------------------- 画面の状態の変化
@@ -22,6 +23,8 @@ import { echoStep, type EchoStep } from './keeps'
 export type Change =
   | { kind: 'hp'; actorId: string; delta: number }
   | { kind: 'gainBlock'; actorId: string; amount: number; settled?: boolean }
+  | { kind: 'reserveUsed'; actorId:string; amount:number }
+  | { kind: 'preserveBlock'; actorId:string }
   | { kind: 'spendBlock'; actorId: string; amount: number }
   | { kind: 'status'; actorId: string; statusId: string; delta: number; removed: boolean }
   | { kind: 'phase'; actorId: string; phase: 'none' | 'calm' | 'motion' }
@@ -76,6 +79,10 @@ function changeActor(actor: CombatActorDto, change: Change, final: BattleStateDt
       return { ...actor, currentHp: Math.max(0, Math.min(actor.maxHp, actor.currentHp + change.delta)) }
     case 'gainBlock':
       return withBlock(actor, gainAnimatedBlock(blockStateOf(actor), change.amount, change.settled))
+    case 'reserveUsed':
+      return { ...actor, blockReserve: Math.max(0,(actor.blockReserve??0)-change.amount) }
+    case 'preserveBlock':
+      return { ...actor, preserveBlockThisTurn:true }
     case 'spendBlock':
       return withBlock(actor, consumeAnimatedBlock(blockStateOf(actor), change.amount))
     case 'status': {
@@ -145,6 +152,7 @@ export function applyChange(state: BattleStateDto, change: Change, final: Battle
         return next ? {
           ...actor, intent: next.intent, blockDisplay: next.blockDisplay, blockBase: next.blockBase, blockFixed: next.blockFixed,
           blockAddCount: next.blockAddCount, blockRawSum: next.blockRawSum,
+          blockReserve:next.blockReserve, preserveBlockThisTurn:next.preserveBlockThisTurn,
         } : actor
       }
       return { ...final, allies: state.allies.map(settle), enemies: state.enemies.map(settle) }
@@ -172,10 +180,15 @@ export function commandBaseline(shown: BattleStateDto, final: BattleStateDto): B
 
 // ---------------------------------------------------------------- 拍
 
-export type FloatTone = 'damage' | 'poison' | 'burn' | 'block' | 'guard' | 'heal' | 'buff' | 'debuff' | 'attack' | 'fail' | 'trait'
+/** guard = アタックをブロックで全部防いだ（GUARD）、justGuard = ちょうど同じ量のブロックで防いだ（JUST GUARD と、増えたゲージ）。 */
+export type FloatTone = 'damage' | 'poison' | 'burn' | 'block' | 'guard' | 'justGuard' | 'heal' | 'buff' | 'debuff' | 'attack' | 'fail' | 'trait'
 export type FloatSpec = { actorId: string; tone: FloatTone; text: string; statusId?: string }
 
-export type BeatHit = { actorId: string; damage: number; blocked: number; cover?: boolean }
+/**
+ * blocked = ブロックが止めた量（結界の光と、受けの構えに使う。表示のブロックから引く量は、変化の spendBlock が持つ）。
+ * cover = かばう・護衛で、代わりに払った分。just = ジャストガードで防いだ（エンジンの blockImpact.kind）。
+ */
+export type BeatHit = { actorId: string; damage: number; blocked: number; cover?: boolean; just?: boolean }
 /** brandish = アタックのカードを使った時の、武器を構える動き（攻撃そのものは、ターンの終わりに飛ぶ）。 */
 export type CasterMotion = 'attack' | 'brandish' | 'cast' | 'guard'
 
@@ -399,19 +412,35 @@ export function buildBeats(steps: readonly BattleEventStepDto[], context: BeatCo
       const total = hit.targets.reduce((sum, t) => sum + t.damage, 0)
       wounded = hit.targets.filter(t => t.damage > 0).map(t => t.targetId)
       const heavy = hit.targets.some(t => t.damage >= 18 || t.damage >= (findActor(before, t.targetId)?.maxHp ?? Infinity) * 0.3)
-      const blocked = hit.targets.some(t => t.blockConsumed > 0)
+      // 防いだ音は、ブロックが止めた時に鳴らす（消費しない時も、止めている）。
+      const blocked = hit.targets.some(t => blockAbsorbedOf(t) > 0)
       if (echoing !== hit.casterId) echoing = undefined
       const echo = echoing !== undefined
       const ms = heavy ? MS.heavy : strike > 0 ? MS.multi : echo ? MS.echoAttack : MS.attack
       const beat = push({ ...blank('attack', ms, Math.round(ms * 0.42)), casterId: hit.casterId, motion: 'attack', strike, heavy, ...(echo ? { echo } : {}) })
       beat.startCues.push('swing')
       if (hit.casterId) beat.changes.push({ kind: 'clearIntent', actorId: hit.casterId })
+      // ヒットの中で増減したゲージは、当たった瞬間に動かす（新しいターンに入った後は、「turn」の変化で最終の値になっている）。
+      if (!turned) for (const change of hit.gaugeChanges) beat.changes.push({ kind: 'gauge', ownerId: change.ownerId, delta: change.delta })
+      // 防いだ時の字（GUARD / JUST GUARD）は、エンジンの判定（blockImpact.kind）のとおりに出す。同じ一撃の中では 1 人に 1 回で、
+      // 自分への分と、かばって払った分の両方で防いだ時は、強い方（ジャストガード）を出す。
+      const guardWords = new Map<string, GuardResult>()
       for (const t of hit.targets) {
-        beat.hits.push({ actorId: t.targetId, damage: t.damage, blocked: t.blockConsumed, cover: t.coverPayment })
+        const result = guardResultOf(t)
+        if (result && guardWords.get(t.targetId) !== 'JustGuard') guardWords.set(t.targetId, result)
+      }
+      /** ジャストガードで増えた、その人のゲージ（満タン・停滞で増えなかった時は 0。JUST GUARD の字だけを出す）。 */
+      const justGauge = (id: string) => hit.gaugeChanges.reduce((sum, change) =>
+        change.ownerId === id && change.sourceKind === 'JustGuard' ? sum + Math.max(0, change.delta) : sum, 0)
+      for (const t of hit.targets) {
+        const result = guardResultOf(t)
+        const just = result === 'JustGuard'
+        beat.hits.push({ actorId: t.targetId, damage: t.damage, blocked: blockAbsorbedOf(t), cover: t.coverPayment, ...(just ? { just } : {}) })
         if (t.supplementalBlock) {
           beat.changes.push({ kind: 'gainBlock', actorId: t.targetId, amount: t.supplementalBlock, settled: true })
           beat.floats.push({ actorId: t.targetId, tone: 'block', text: `盾 +${t.supplementalBlock}` })
         }
+        // 表示のブロックから引くのは、実際に消費した分だけ（ブロックを消費しない時は、止めていても減らさない）。
         if (t.blockConsumed > 0) {
           beat.changes.push({ kind: 'spendBlock', actorId: t.targetId, amount: t.blockConsumed })
           beat.floats.push({ actorId: t.targetId, tone: 'block', text: `盾 −${t.blockConsumed}` })
@@ -419,14 +448,20 @@ export function buildBeats(steps: readonly BattleEventStepDto[], context: BeatCo
         if (t.damage > 0) {
           beat.changes.push({ kind: 'hp', actorId: t.targetId, delta: -t.damage })
           beat.floats.push({ actorId: t.targetId, tone: 'damage', text: String(t.damage) })
-        } else if (t.blockConsumed > 0 && !t.coverPayment) {
-          beat.floats.push({ actorId: t.targetId, tone: 'guard', text: '防いだ' })
-        } else if (!t.coverPayment) {
+        } else if (result) {
+          const word = guardWords.get(t.targetId)
+          if (word) {
+            guardWords.delete(t.targetId)
+            beat.floats.push(...guardFloats(t.targetId, word === 'JustGuard', justGauge(t.targetId)))
+          }
+        } else if (!t.coverPayment && t.blockConsumed <= 0) {
           beat.floats.push({ actorId: t.targetId, tone: 'guard', text: '0' })
         }
       }
       if (total > 0) addCue(beat, heavy ? 'hitHeavy' : 'hit')
       if (blocked) addCue(beat, 'blocked')
+      // ジャストガード: 防いだ音に、ゲージが増える音を重ねる（ゲージが満タンで増えなかった時も、ジャストガードの合図として鳴らす）。
+      if (beat.hits.some(target => target.just)) addCue(beat, 'energy')
       for (const notice of hit.classTraits) {
         beat.floats.push({ actorId: notice.actorId, tone: 'trait', text: notice.text.split('\n')[0] })
       }
@@ -453,6 +488,11 @@ export function buildBeats(steps: readonly BattleEventStepDto[], context: BeatCo
         }
       }
       for (const other of steps.slice(i, hit.nextStepIndex)) {
+        const {kind,note,casterInstanceId,targetInstanceId,amount}=other.event
+        if(kind==='GainBlock' && note==='blockReserve' && targetInstanceId)
+          beat.changes.push({kind:'reserveUsed',actorId:targetInstanceId,amount:amount??0})
+        if(kind==='CharacterTraitTriggered' && note==='return_stance' && casterInstanceId)
+          beat.changes.push({kind:'preserveBlock',actorId:casterInstanceId})
         const relic = relicOf(other.event)
         if (relic && !beat.relics?.includes(relic)) addRelic(beat, relic)
       }

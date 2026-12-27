@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ACCOUNT_TOKEN_STORAGE_KEY } from '../api/client'
+import { adminAccountId } from '../admin/accountId'
+import { ACCOUNT_TOKEN_STORAGE_KEY, readAccountToken } from '../api/client'
 
 const STORAGE_KEY = 'rcg.accountId'
 /** 最後にログインした ID。ログアウト後もログイン画面の入力欄に入れておく。 */
@@ -24,12 +25,24 @@ export function readLastAccountId(): string {
   }
 }
 
+function endManagement() {
+  if (!import.meta.env.DEV) return
+  const id = adminAccountId(localStorage.getItem(STORAGE_KEY))
+  const token = readAccountToken()
+  if (!id || !token) return
+  void fetch('/api/v1/admin/logout', {
+    method: 'POST', keepalive: true,
+    headers: { 'X-Account-Id': id, 'X-Account-Token': token },
+  }).catch(() => {})
+}
+
 export function AccountProvider({ children }: { children: ReactNode }) {
   const [accountId, setAccountId] = useState<string | null>(() =>
     typeof window === 'undefined' ? null : window.localStorage.getItem(STORAGE_KEY),
   )
 
   const login = useCallback((id: string, token?: string | null) => {
+    endManagement()
     localStorage.setItem(STORAGE_KEY, id)
     localStorage.setItem(LAST_ID_STORAGE_KEY, id)
     if (token) localStorage.setItem(ACCOUNT_TOKEN_STORAGE_KEY, token)
@@ -38,6 +51,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const logout = useCallback(() => {
+    endManagement()
     const current = localStorage.getItem(STORAGE_KEY)
     if (current) localStorage.setItem(LAST_ID_STORAGE_KEY, current)
     localStorage.removeItem(STORAGE_KEY)

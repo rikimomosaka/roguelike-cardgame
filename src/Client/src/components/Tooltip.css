@@ -35,6 +35,19 @@
   transform: translateY(0) scale(var(--tip-scale));
 }
 
+.tip.tip--inline { position: relative; left: auto; top: auto; transform: none; }
+.tip--inline .tip__side { top: auto; bottom: 0; }
+.tip--inline .tip__name strong { display: block; color: var(--kv-leaf, #a7ffde); font-size: 0.9em; font-weight: normal; }
+.tip--inline .tip__name img { vertical-align: middle; margin-right: 6px; image-rendering: pixelated; }
+.tip--inline .tip__rare { white-space: nowrap; }
+.tip-shape { display: inline-flex; align-items: center; gap: 0.45em; color: var(--kv-gold, var(--gold-soft)); white-space: nowrap; }
+/* 「サイズ」「形状」の見出し。2 つ目の見出しの前は、少し空ける。 */
+.tip-shape__word { font-size: 0.82em; opacity: 0.72; }
+.tip-shape__word:not(:first-child) { margin-left: 0.5em; }
+.tip-shape__grid { display: grid; gap: 0.12em; }
+.tip-shape__grid i { width: 0.72em; height: 0.72em; box-shadow: inset 0 0 0 1px #8994ad66; }
+.tip-shape__grid i[data-filled] { background: currentColor; box-shadow: inset 0 -0.14em #643c2b55; }
+
 .tip__head {
   display: flex;
   justify-content: space-between;

@@ -82,4 +82,13 @@ describe('カード一覧への組み込み', () => {
     expect(names.unknown).toBeUndefined()
     expect(Object.keys(names)).toEqual(['strike'])
   })
+
+  it('表示名の表は、同じ一覧には同じ物を返す（描き直すたびに全カードを数え直さない）。一覧が替われば作り直す', () => {
+    const catalog = withSummonCards(CARDS, META)
+    expect(cardNamesOf(catalog)).toBe(cardNamesOf(catalog))
+    const renamed = withSummonCards({ ...CARDS, strike: { ...CARDS.strike, name: '斬撃' } }, META)
+    expect(cardNamesOf(renamed)).not.toBe(cardNamesOf(catalog))
+    expect(cardNamesOf(renamed).strike).toBe('斬撃')
+    expect(cardNamesOf(null)).toEqual({})
+  })
 })

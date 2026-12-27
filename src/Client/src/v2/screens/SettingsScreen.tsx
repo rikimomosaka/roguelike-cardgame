@@ -1,10 +1,13 @@
 // src/Client/src/v2/screens/SettingsScreen.tsx
-// 設定（音・動きと文字）と、曲を聴く窓。保存先は v1 と同じ（音量はアカウント、動きと文字はブラウザー）。
-import { useRef, type CSSProperties } from 'react'
+// 設定（音・動きと文字）と、曲を聴く窓（テスト用のアカウントだけ）。保存先は v1 と同じ（音量はアカウント、動きと文字はブラウザー）。
+// 曲を聴く窓が無い時は、設定の窓が画面の幅いっぱいに広がる。音の仕組みを説明する文は、出さない（2026-12-27〜）。
+import { lazy, useState, useEffect, Suspense, useRef } from 'react'
+import { adminAccountId } from '../../admin/accountId'
 import { useAudio } from '../../audio'
-import { setSoundEnabled, useSoundEnabled } from '../../audio/soundSwitch'
+import { useAccount } from '../../context/AccountContext'
 import { usePresentationSettings, type MotionLevel, type PresentationSettings, type UiScale } from '../../presentation'
 
+import { SoundRows } from '../ui/SoundRows'
 import { useBackKey } from '../ui/useBackKey'
 import { usePlace } from '../world/world'
 import { SoundTest } from './SoundTest'
@@ -14,32 +17,23 @@ const FIRST = { motionLevel: 'full', screenShake: true, flashes: true, uiScale: 
 const MOTION_CHOICES: ReadonlyArray<readonly [MotionLevel, string]> = [['full', '標準'], ['reduced', '控えめ'], ['off', 'なし']]
 const TEXT_CHOICES: ReadonlyArray<readonly [UiScale, string]> = [[90, '小さめ'], [100, '標準'], [110, '大きめ']]
 
-function VolumeRow({ label, value, onChange, disabled }: { label: string; value: number; onChange: (value: number) => void; disabled?: boolean }) {
-  return (
-    <div className="kv-settings__row">
-      <label htmlFor={`kv-volume-${label}`}>{label}</label>
-      <input
-        id={`kv-volume-${label}`}
-        className="kv-range"
-        type="range"
-        min={0}
-        max={100}
-        step={1}
-        value={value}
-        disabled={disabled}
-        style={{ '--kv-part': `${value}%` } as CSSProperties}
-        onChange={(event) => onChange(Number(event.target.value))}
-      />
-      <span className="kv-settings__value">{value}</span>
-    </div>
-  )
-}
+const Entry = import.meta.env.DEV ? lazy(() => import('../../admin/Entry')) : null
 
-export function SettingsScreen({ onBack }: { onBack: () => void }) {
-  const { settings, updateSettings, flushSettings, settingsLoaded, saveStatus } = useAudio()
-  const soundOn = useSoundEnabled()
+export function SettingsScreen({ onBack, menuAccount }: { onBack: () => void, menuAccount?: string | null }) {
+  const adminId = import.meta.env.DEV ? adminAccountId(menuAccount) : null
+  const [allowed, setAllowed] = useState(false)
+  useEffect(() => {
+    if (!import.meta.env.DEV || !adminId) return
+    const abort = new AbortController()
+    void import('../../admin/api').then(({adminRequest}) =>
+      adminRequest('access', undefined, undefined, abort.signal)).then(() => setAllowed(true)).catch(() => {})
+    return () => abort.abort()
+  }, [adminId])
+  const { flushSettings } = useAudio()
+  const { accountId } = useAccount()
+  /** 「曲を聴く」は、テスト用のアカウントにだけ出す（管理の入口と同じ見分け方。ランの中の設定でも同じ）。 */
+  const songs = adminAccountId(accountId) !== null
   const { settings: presentation, updatePresentationSettings, systemReducedMotion } = usePresentationSettings()
-  const volumeOff = !soundOn || !settingsLoaded
   const untouched = (Object.keys(FIRST) as (keyof typeof FIRST)[]).every(key => presentation[key] === FIRST[key])
   usePlace('settings')
 
@@ -53,31 +47,14 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <main className="kv-screen kv-settings" ref={home}>
-      <h1 className="kv-ribbon kv-settings__title">設定</h1>
-      <div className="kv-settings__windows">
+      <h1 className="kv-ribbon kv-settings__title">{adminId && allowed && Entry ? <Suspense fallback="設定"><Entry /></Suspense> : '設定'}</h1>
+      {/* 「曲を聴く」の窓が無い時（data-solo）は、設定の窓を画面の幅いっぱいに広げて、音と、動きと文字を左右に並べる（styles/front.css）。 */}
+      <div className="kv-settings__windows" data-solo={songs ? undefined : 'true'}>
         <div className="kv-win kv-settings__body">
           <div className="kv-settings__list kv-scroll">
             <section className="kv-settings__section" aria-labelledby="kv-settings-sound">
               <h2 id="kv-settings-sound"><i className="kv-gem" aria-hidden="true" />音</h2>
-              <div className="kv-settings__row">
-                <span>音を鳴らす</span>
-                <div className="kv-toggle" role="group" aria-label="音を鳴らす">
-                  <button type="button" aria-pressed={soundOn} onClick={() => setSoundEnabled(true)}>オン</button>
-                  <button type="button" aria-pressed={!soundOn} onClick={() => setSoundEnabled(false)}>オフ</button>
-                </div>
-              </div>
-              <VolumeRow label="全体" value={settings.master} onChange={(master) => updateSettings({ master })} disabled={volumeOff} />
-              <VolumeRow label="曲" value={settings.bgm} onChange={(bgm) => updateSettings({ bgm })} disabled={volumeOff} />
-              <VolumeRow label="効果音" value={settings.se} onChange={(se) => updateSettings({ se })} disabled={volumeOff} />
-              {saveStatus === 'error' && (
-                <p className="kv-alert kv-settings__trouble" role="alert">
-                  {settingsLoaded ? '音量を保存できませんでした。もう一度動かすと、保存し直します。' : '音量を読み込めませんでした。少し待ってから、設定を開き直してください。'}
-                </p>
-              )}
-              <p className="kv-settings__note">
-                曲と効果音は、竪琴・笛・弦・太鼓と、昔のゲーム機のような音を、その場で合成して鳴らします。
-                オフの間は、音のための処理を何も始めません。
-              </p>
+              <SoundRows />
             </section>
 
             <section className="kv-settings__section" aria-labelledby="kv-settings-motion">
@@ -121,7 +98,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
             </section>
           </div>
         </div>
-        <SoundTest />
+        {songs && <SoundTest />}
       </div>
       <button type="button" className="kv-btn kv-backbtn" onClick={leave}>戻る</button>
     </main>

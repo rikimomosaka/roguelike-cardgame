@@ -1,5 +1,6 @@
 // src/Client/src/v2/ui/PartyStrip.tsx
 // 隊の札: いっしょにいる主人公を、画面の左上に並べる（地図でも戦いの間でも、同じ所・同じ大きさ）。
+// 右の端が先頭（戦いの並び・キャラクター選択のチームの並びと同じ向き。2026-12-27〜）。seats は先頭から渡す。右から並べるのは CSS（run.css の .kv-party__seats）。
 // 1 人で何人も動かす旅では、押すとその人に替わる。ルームでは、押すとその人の様子（デッキなど）が開く。
 import type { CSSProperties, ReactNode } from 'react'
 import { FitText } from '../../components/FitText'

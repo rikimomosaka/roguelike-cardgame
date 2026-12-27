@@ -9,6 +9,7 @@ import type { BestiaryCharacterDto, BestiaryDto, EnemyCatalogEntryDto, EnemyTier
 import { Card, type CardRarity, type CardType } from '../components/Card'
 import { ActorStats, formatActorStats } from '../components/ActorStats'
 import { CardDesc, cardDescPlainText, type CardDescCardRef, type CardDescTerm } from '../components/CardDesc'
+import { reagentPopup } from '../components/ReagentWord'
 import { DeckListModal } from '../components/DeckListModal'
 import { cardDisplay } from '../components/cardDisplay'
 import {
@@ -20,6 +21,7 @@ import { optionalRarityCodeFromNumber, rarityCodeFromName, rarityCodeFromNumber 
 import { useTooltipTarget } from '../components/Tooltip'
 import type { TooltipContent } from '../components/Tooltip'
 import { getRelicTooltipContent } from '../components/relicTooltip'
+import { potionTooltipContent } from '../components/potionTooltip'
 import { useRelicCatalog } from '../hooks/useRelicCatalog'
 import { useCardCatalog, usePotionCatalog } from '../hooks/useCardCatalog'
 import { useEnemyCatalog } from '../hooks/useEnemyCatalog'
@@ -937,7 +939,8 @@ function CharacterTextSection({ label, children }: {
 function CharacterAbilityDescription({ text }: { text: string }) {
   // 戦技などが名前で呼ぶカード（例: 手札に「断絶」を加える）を、ID ではなくカード名で出す。
   const { names: cardNames } = useCardCatalog()
-  return <CardDesc text={text} cardNames={cardNames} compress={false} renderTerm={renderCharacterTerm} renderCardRef={renderCharacterCardRef} />
+  // 「試薬」の字に重ねると、該当する品が窓で出る（アルルの戦技・奥義。components/ReagentWord）。
+  return <CardDesc text={text} cardNames={cardNames} compress={false} renderTerm={renderCharacterTerm} renderCardRef={renderCharacterCardRef} renderItemTerm={reagentPopup} />
 }
 
 /** 文の中のカード名（例: 戦技の「断絶」）。カーソルを合わせると、そのカードの絵柄が出る。 */
@@ -1069,9 +1072,12 @@ function TilesTab({ title, kind, allIds, discovered }: {
       kind === 'relic' ? rarityCodeFromName(relicCatalog?.[id]?.rarity)
       : kind === 'potion' ? optionalRarityCodeFromNumber(potionCatalog?.[id]?.rarity)
       : undefined
+    // 消耗品の説明には、サイズと形状も出す（どの画面でも同じ部品）。
     const relicTooltip = kind === 'relic' && isDiscovered
       ? getRelicTooltipContent(id, relicCatalog, relicNames)
-      : null
+      : kind === 'potion' && isDiscovered && potionCatalog?.[id]
+        ? potionTooltipContent(id, potionCatalog)
+        : null
     return { id, isDiscovered, displayName, description, rarity, relicTooltip, imageSrc }
   }), [allIds, discovered, enemyCatalog, kind, relicCatalog, relicNames, potionCatalog, potionNames])
 

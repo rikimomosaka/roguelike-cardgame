@@ -26,14 +26,8 @@ export const CLASS_ORDER: readonly string[] = ['Striker', 'Guardian', 'Tactician
 export const skillCost = (skill: { comboGaugeCost: number; energyCost?: number | null }): string =>
   `ゲージ ${skill.comboGaugeCost}${skill.energyCost ? `・エナジー ${skill.energyCost}` : ''}`
 
-/** 戦技・奥義を、1 ターンに使える回数（0 = 限りなし）。 */
-export const skillLimit = ({ usesPerTurn, oncePerTurn }: { usesPerTurn?: number; oncePerTurn?: boolean }): number => usesPerTurn ?? (oncePerTurn ? 1 : 0)
-
-/** 戦技・奥義の効果文。カタログの文には使える回数が入っていないので、限りがあれば、カードと同じ書き方で先に書く。 */
-export function skillText(skill: { description: string; usesPerTurn?: number; oncePerTurn?: boolean }, used = 0): string {
-  const limit = skillLimit(skill)
-  return [limit > 0 ? `ターン中${limit}度だけ使用可能(${used}/${limit})。` : '', skill.description].filter(Boolean).join('\n')
-}
+// 戦技・奥義の使える回数の行（「ターン中1度だけ使用可能(0/1)。」）は、旧 UI と同じ 1 か所で書く。
+export { skillLimit, skillText } from '../../components/skillUsage'
 
 /** 旅の終わり方（結果の種類ごとの見出しと一言）。dark = 途中で終わった旅。 */
 export const VERDICT: Readonly<Record<string, { title: string; line: string; dark: boolean }>> = {

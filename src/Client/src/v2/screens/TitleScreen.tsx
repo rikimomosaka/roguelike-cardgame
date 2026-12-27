@@ -8,6 +8,8 @@ import { readLastAccountId, useAccount } from '../../context/AccountContext'
 import { PixelLogo } from '../ui/PixelLogo'
 import { SoundSwitch } from '../ui/SoundSwitch'
 import { StandingHero } from '../ui/StandingHero'
+import { fitFor } from '../ui/standing'
+import { useStageSize } from '../ui/useStageSize'
 import { Ground } from '../world/Ground'
 import { usePlace } from '../world/world'
 
@@ -20,6 +22,11 @@ const TITLE_HEROES = ['default', 'striker_shion', 'striker_cain', 'guardian_mire
 const TITLE_HERO = TITLE_HEROES[Math.floor(Math.random() * TITLE_HEROES.length)]
 /** 氷の崖の光が当たる側。 */
 const ICELIGHT = { from: 1, color: 'rgba(150, 236, 255, 0.95)' } as const
+/**
+ * 表紙に立つ姿の高さ（比が 1 の人の絵の高さ）と、足元（舞台の下の端から上へ。styles/front.css の .kv-title__hero）、絵の上の端と舞台の上の端の間に残す余り（舞台の px）。
+ * 背の高い人（鎌を掲げたカイン）が立つ時だけ、絵の上の端が舞台の上の端より下に来るまで縮める（ui/standing.ts の fitFor。メニューと同じ決まり。足元は動かさない）。
+ */
+const TITLE_STAND = { height: 560, feet: 26, headroom: 8 } as const
 
 function validate(id: string, password: string): string | null {
   if (!id.trim()) return 'アカウント ID を入力してください。'
@@ -39,6 +46,8 @@ export function TitleScreen({ onLoggedIn }: { onLoggedIn: (accountId: string) =>
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   usePlace('title')
+  const stage = useStageSize()
+  const stand = TITLE_STAND.height * fitFor([TITLE_HERO], TITLE_STAND.height, stage.height - TITLE_STAND.feet - TITLE_STAND.headroom)
 
   async function submit() {
     setError(null)
@@ -70,7 +79,7 @@ export function TitleScreen({ onLoggedIn }: { onLoggedIn: (accountId: string) =>
 
   return (
     <main className="kv-screen kv-title">
-      <Ground><StandingHero id={TITLE_HERO} height={560} rim={ICELIGHT} className="kv-title__hero" /></Ground>
+      <Ground><StandingHero id={TITLE_HERO} height={stand} rim={ICELIGHT} className="kv-title__hero" /></Ground>
       <h1 className="kv-title__logo"><PixelLogo width={560} gather /></h1>
 
       <form className="kv-win kv-login" onSubmit={(event) => { event.preventDefault(); void submit() }}>

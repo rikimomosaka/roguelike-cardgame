@@ -9,6 +9,12 @@ export async function claimPotion(accountId: string): Promise<void> {
   await apiRequest<void>('POST', '/runs/current/reward/potion', { accountId })
 }
 
+/** 一括受取では直前に得たレリックの拡張も含めてサーバーで判定する。 */
+export async function claimPotionIfFits(accountId: string): Promise<boolean> {
+  const result = await apiRequest<{ skipped: boolean } | undefined>('POST', '/runs/current/reward/potion?autoOnly=true', { accountId })
+  return !result?.skipped
+}
+
 export async function pickCard(accountId: string, cardId: string): Promise<void> {
   await apiRequest<void>('POST', '/runs/current/reward/card', {
     accountId,

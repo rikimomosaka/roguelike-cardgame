@@ -12,8 +12,14 @@ import { CardFace } from '../ui/CardFace'
 import { DeckShelf } from '../ui/DeckShelf'
 import { Sheet } from '../ui/kv'
 import { StandingHero } from '../ui/StandingHero'
+import { heightWithin } from '../ui/standing'
+import { DECK_ORDERS, orderDeck, type DeckOrder } from './deckOrder'
 
-const TYPE_ORDER = ['attack', 'skill', 'power', 'unit', 'status', 'curse']
+/**
+ * 立つ姿の高さ（比が 1 の人の絵の高さ。人ごとの比は、ui/standing.ts の背の段階から出る）。
+ * いちばん大きい人（カイン）の絵が、幅 300 の枠（.kv-bag__stand）の中に、切れずに収まる高さ（枠の高さは、足元から上へ 460 ほどある）。
+ */
+const STAND = heightWithin(340, 460, 300)
 
 /** 今の主人公。能力値は、レリックやイベントの分も入った今の値（主人公を選ぶ画面は、はじめの値）。 */
 function HeroTab({ run }: { run: RunStateDto }) {
@@ -23,7 +29,7 @@ function HeroTab({ run }: { run: RunStateDto }) {
   if (!hero) return <p className="kv-muted">主人公を読み込んでいます…</p>
   return (
     <div className="kv-bag__hero">
-      <div className="kv-bag__stand"><StandingHero id={run.characterId} height={420} /></div>
+      <div className="kv-bag__stand"><StandingHero id={run.characterId} height={STAND} /></div>
       <HeroPage hero={{ ...hero, ...run.heroStats, maxHp: run.maxHp }} names={names} />
     </div>
   )
@@ -35,17 +41,8 @@ export function DeckViewer({ run, start = 'deck', onClose }: { run: RunStateDto;
   const { catalog, names } = useCardCatalog()
   const { catalog: relics } = useRelicCatalog()
   const [tab, setTab] = useState<BagTab>(start)
-  const [sorted, setSorted] = useState(false)
-  const cards = useMemo(() => {
-    const list = run.deck.map((card, index) => ({ card, index }))
-    if (!sorted || !catalog) return list
-    const rank = (id: string) => {
-      const entry = catalog[id]
-      const type = TYPE_ORDER.indexOf((entry?.cardType ?? '').toLowerCase())
-      return (type < 0 ? TYPE_ORDER.length : type) * 100 + Math.min(99, entry?.cost ?? 99)
-    }
-    return list.sort((a, b) => rank(a.card.id) - rank(b.card.id) || a.card.id.localeCompare(b.card.id) || a.index - b.index)
-  }, [catalog, run.deck, sorted])
+  const [order, setOrder] = useState<DeckOrder>('gained')
+  const cards = useMemo(() => orderDeck(run.deck, catalog, order), [catalog, run.deck, order])
 
   return (
     <Sheet title={tab === 'hero' ? '主人公' : '持ち物'} onClose={onClose} className="kv-bag">
@@ -57,8 +54,9 @@ export function DeckViewer({ run, start = 'deck', onClose }: { run: RunStateDto;
         </div>
         {tab === 'deck' && (
           <div className="kv-toggle" role="group" aria-label="並べ方">
-            <button type="button" aria-pressed={!sorted} onClick={() => setSorted(false)}>手に入れた順</button>
-            <button type="button" aria-pressed={sorted} onClick={() => setSorted(true)}>種類とコスト順</button>
+            {DECK_ORDERS.map(one => (
+              <button key={one.order} type="button" aria-pressed={order === one.order} onClick={() => setOrder(one.order)}>{one.label}</button>
+            ))}
           </div>
         )}
       </div>

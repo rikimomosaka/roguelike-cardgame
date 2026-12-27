@@ -11,11 +11,12 @@ import { bestiaryCardEntries, cardCodeOwners, isBasicCard, isInCharacterPool, is
 
 export type CodexTab = 'people' | 'cards' | 'relics' | 'potions' | 'enemies' | 'collection' | 'history'
 
+/** 内側の ID（people）は、そのまま。表示の名前だけ「ユニット」（2026-12-27 に「人物」から変更）。 */
 export const CODEX_TABS: readonly { id: CodexTab; label: string }[] = [
-  { id: 'people', label: '人物' },
+  { id: 'people', label: 'ユニット' },
   { id: 'cards', label: 'カード' },
   { id: 'relics', label: 'レリック' },
-  { id: 'potions', label: 'ポーション' },
+  { id: 'potions', label: '消耗品' },
   { id: 'enemies', label: 'モンスター' },
   { id: 'collection', label: 'コレクション' },
   { id: 'history', label: '旅の記録' },
@@ -28,6 +29,14 @@ export const RARITIES: readonly { id: CardRarity; label: string }[] = [
 
 export type Tally = { known: number; total: number }
 
+/**
+ * そのユニットに、もう出会っているか。図鑑の中で「出会ったか」を見分ける入口は、ここだけ（一覧の顔・真ん中の姿・右の頁・数・カードの頁の顔が、全部ここを通る）。
+ * 出会っていないユニットは、黒い影で出し、名前・クラス・説明・能力値・特性・技を「？？？」に伏せる（codex/PeoplePage.tsx）。
+ * 今は、サーバーが主人公を全員「出会った」で返すので（BestiaryController の IsDiscovered: true）、全員がそのまま見える（2026-12-27 決定: 現状は全員初期解放）。
+ * あとで隠す時は、サーバーの返す isDiscovered を本当の記録にするか、ここの判定を差し替える。画面の側は、変えなくてよい。
+ */
+export const isUnitMet = (unit: Pick<BestiaryCharacterDto, 'isDiscovered'>): boolean => unit.isDiscovered
+
 /** 種類ごとの「出会った数 ／ 全部の数」。コレクションと旅の記録は、増えていくだけなので全部の数が無い。 */
 export function tallyOf(bestiary: BestiaryDto, cards: readonly CodexCard[]): Partial<Record<CodexTab, Tally>> {
   const count = (all: readonly string[], known: readonly string[]): Tally => {
@@ -35,7 +44,7 @@ export function tallyOf(bestiary: BestiaryDto, cards: readonly CodexCard[]): Par
     return { known: all.filter(id => seen.has(id)).length, total: all.length }
   }
   return {
-    people: { known: bestiary.playerCharacters.filter(person => person.isDiscovered).length, total: bestiary.playerCharacters.length },
+    people: { known: bestiary.playerCharacters.filter(isUnitMet).length, total: bestiary.playerCharacters.length },
     cards: { known: cards.filter(card => card.known).length, total: cards.length },
     relics: count(bestiary.allKnownRelicIds, bestiary.discoveredRelicIds),
     potions: count(bestiary.allKnownPotionIds, bestiary.discoveredPotionIds),
@@ -64,10 +73,10 @@ export function matches(item: { known: boolean; search: string }, { query, met }
 export const toggled = <T,>(chosen: readonly T[], value: T): T[] =>
   chosen.includes(value) ? chosen.filter(entry => entry !== value) : [...chosen, value]
 
-/** レリック・ポーションの、検索に使う字。 */
+/** レリック・消耗品の、検索に使う字。 */
 export const goodsWords = (name: string, text: string, names: Readonly<Record<string, string>>): string => searchable([name, text], names)
 
-/** 人物の、検索に使う字（説明・特性・戦技・奥義の文でも探せる）。 */
+/** ユニットの、検索に使う字（説明・特性・戦技・奥義の文でも探せる）。 */
 export const personWords = (person: BestiaryCharacterDto, names: Readonly<Record<string, string>>): string => searchable([
   person.name, person.description, person.traitName, person.traitEffects?.trim() || person.traitDescription, person.classTraitName, person.classTraitEffects,
   ...person.actions.flatMap(action => [action.name, action.description]),

@@ -21,7 +21,20 @@ export type MerchantOfferDto = {
   sold: boolean
 }
 
+export type MerchantTradeItem = {
+  kind: 'card' | 'relic' | 'potion'
+  id: string
+  price: number
+}
+
+export type MerchantTradeDto = MerchantTradeItem & {
+  tradeId: string
+  recipientId: string | null
+  expiresAt: string
+}
+
 export type MerchantInventoryDto = {
+  trades?: MerchantTradeDto[]
   cards: MerchantOfferDto[]
   relics: MerchantOfferDto[]
   potions: MerchantOfferDto[]
@@ -440,6 +453,8 @@ export type CombatActorDto = {
   /** 確定したブロック（攻撃を受けた後の残り・持ち越し。守勢も位相の倍率も掛からない）。旧サーバーでは省略。 */
   blockFixed?: number
   nextAttackBlockLimit?: number
+  blockReserve?: number
+  preserveBlockThisTurn?: boolean
   attackSingleDisplay: number
   attackRandomDisplay: number
   attackAllDisplay: number
@@ -463,7 +478,7 @@ export type PackItem = {
   definitionId: string
   position: PackPosition | null
   shape: string
-  origin: 'Stored' | 'Event' | 'Merchant' | 'Reward' | 'RewardCard'
+  origin: 'Stored' | 'Event' | 'Merchant' | 'Reward' | 'RewardCard' | 'Purchased'
   card?: CardInstanceDto | null
   consumable: boolean
   brewed?: boolean
@@ -531,6 +546,14 @@ export type BattleCardInstanceDto = {
   adjustedUpgradedDescription: string | null
 }
 
+/** 防御者ごとに、補充後・消費前の値と実消費を記録。かばう・護衛の damage は肩代わりする残りの値。 */
+export type BlockImpactDto = {
+  kind: 'Guard' | 'JustGuard' | null
+  damage: number
+  block: number
+  consumed: number
+}
+
 export type BattleEventDto = {
   kind: BattleEventKind
   order: number
@@ -560,6 +583,7 @@ export type BattleEventDto = {
   /** ダメージが0でも、対象へヒット自体が成立したか。 */
   hitLanded?: boolean | null
   classTraitNotice?: string | null
+  blockImpact?: BlockImpactDto | null
   /** Exact effect-only card face for Reprise/Afterimage presentation. */
   card?: BattleReplayCardDto | null
 }
@@ -702,6 +726,8 @@ export type EnemyParticipantSummaryDto = {
 }
 
 export type BattleParticipantDto = {
+  /** 味方選択から決まるかばう先（出力専用）。allies[].instanceId と照合。 */
+  guardTargetInstanceId?: string | null
   participantId: string
   actorInstanceId: string
   controllerKind: BattleParticipantControllerKind
@@ -854,6 +880,7 @@ export type BattleReplayEffectDto = {
   hitIndex?: number | null
   hitLanded?: boolean | null
   classTraitNotice?: string | null
+  blockImpact?: BlockImpactDto | null
   cardDefinitionId?: string | null
   cardInstanceId?: string | null
   /** Decision-time card face captured for ReenactCardEffects. */
@@ -949,6 +976,7 @@ export type UnitCatalogEntryDto = {
   traitDescription?: string | null
   skills?: CharacterSkillCatalogEntryDto[]
   ownedRelicIds?: string[]
+  openingActions?: string[]
   potions?: string[]
   attack?: number
   defense?: number

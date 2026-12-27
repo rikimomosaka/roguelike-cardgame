@@ -16,10 +16,6 @@ import { AchievementsScreen } from './screens/AchievementsScreen'
 import { AudioLabScreen } from './screens/AudioLabScreen'
 import { SceneLabScreen } from './screens/SceneLabScreen'
 import { DialogueLabScreen } from './screens/DialogueLabScreen'
-import { DevCardsScreen } from './screens/DevCardsScreen'
-import { DevHomeScreen } from './screens/DevHomeScreen'
-import { DevRelicsScreen } from './screens/DevRelicsScreen'
-import { ContentWorkbenchScreen } from './screens/ContentWorkbenchScreen'
 import { CharacterPickScreen } from './screens/CharacterPickScreen'
 import { LoginScreen } from './screens/LoginScreen'
 import { MainMenuScreen } from './screens/MainMenuScreen'
@@ -42,10 +38,6 @@ type Screen =
   | { kind: 'map'; snapshot: RunSnapshotDto; room?: boolean }
   | { kind: 'run-result'; result: RunResultDto; snapshot?: RunSnapshotDto }
   | { kind: 'bootstrap-error'; message: string }
-  | { kind: 'dev-home' }
-  | { kind: 'dev-cards' }
-  | { kind: 'dev-relics' }
-  | { kind: 'dev-content'; initialKind?: string }
   | { kind: 'dev-audio' }
   | { kind: 'dev-scenes' }
   | { kind: 'dev-dialogue' }
@@ -197,12 +189,6 @@ export default function App() {
           setScreen({ kind: 'dev-scenes' })
           return
         }
-        const aliases: Record<string, string> = {
-          cards: 'cards', relics: 'relics', potions: 'potions', characters: 'characters',
-          enemies: 'enemies', units: 'units', encounters: 'encounters', events: 'events',
-        }
-        setScreen({ kind: 'dev-content', initialKind: aliases[devParam] ?? 'cards' })
-        return
       }
       if (!accountId) {
         if (!cancelled) setScreen({ kind: 'login' })
@@ -322,26 +308,6 @@ export default function App() {
       />
       </CardArtHeroProvider>
     )
-  } else if (import.meta.env.DEV && screen.kind === 'dev-home') {
-    // DEV ガード: import.meta.env.DEV が false なら本番 build で dev branch は DCE される。
-    content = (
-      <DevHomeScreen
-        onOpenCards={() => setScreen({ kind: 'dev-cards' })}
-        onOpenRelics={() => setScreen({ kind: 'dev-relics' })}
-        onClose={() => setScreen({ kind: 'main-menu' })}
-      />
-    )
-  } else if (import.meta.env.DEV && screen.kind === 'dev-cards') {
-    content = <DevCardsScreen onBack={() => setScreen({ kind: 'dev-home' })} />
-  } else if (import.meta.env.DEV && screen.kind === 'dev-relics') {
-    content = <DevRelicsScreen onBack={() => setScreen({ kind: 'dev-home' })} />
-  } else if (import.meta.env.DEV && screen.kind === 'dev-content') {
-    content = (
-      <ContentWorkbenchScreen
-        initialKind={screen.initialKind}
-        onClose={() => window.location.assign(window.location.pathname)}
-      />
-    )
   } else if (import.meta.env.DEV && screen.kind === 'dev-scenes') {
     content = (
       <SceneLabScreen
@@ -365,7 +331,6 @@ export default function App() {
       <SettingsScreen
         onBack={() => setScreen({ kind: 'main-menu' })}
         // 開発用のビルドの時だけ、設定画面の隠し操作で開発画面（コンテンツの作業台）を開ける。
-        onOpenDev={import.meta.env.DEV ? () => setScreen({ kind: 'dev-content' }) : undefined}
       />
     )
   }

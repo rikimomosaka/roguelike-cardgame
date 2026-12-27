@@ -41,6 +41,7 @@ export function EventScreen({
   const resolved = event.chosenIndex !== null
   const [pendingChoice, setPendingChoice] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const art = import.meta.env.DEV && typeof window !== 'undefined' && window.developmentArt?.['events/'+event.eventId]
   const isShadyMerchant = event.eventId === 'shady_merchant'
   const pendingCards = event.pendingCardSelection ?? null
   const pendingRelic = event.pendingRelicSelection ?? null
@@ -93,7 +94,7 @@ export function EventScreen({
           <div
             className="ev-bg"
             aria-hidden="true"
-            style={{ backgroundImage: `url('/assets/backgrounds/events/${event.backgroundId ?? event.eventId}.png')` }}
+            style={{ backgroundImage: art ? `url('${art}')` : `url('/assets/backgrounds/events/${event.backgroundId ?? event.eventId}.png')` }}
           />
           {/* 背景の控えめな演出（灯りのゆらぎ・漂う粒など）。背景と同じ範囲に重ねる。 */}
           <AmbientScene className="ev-ambient" scene={`event_${event.backgroundId ?? event.eventId}`} />
@@ -132,7 +133,7 @@ export function EventScreen({
                       <span className="ev-choice__label">
                         {c.label}
                         {!resolved && !bottleSpace && event.eventId === 'alchemist_workshop' && index === 0
-                          && <strong>{'\u3000'}縦2マスの空きがありません。整理が必要です。</strong>}
+                          && <strong>{'\u3000'}縦2マスの空きがありません。見送っても返金されません。</strong>}
                         {!isShadyMerchant && c.conditionSummary ? `（${c.conditionSummary}）` : ''}
                       </span>
                       {!resolved && votes?.[index]?.length ? (

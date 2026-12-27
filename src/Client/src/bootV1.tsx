@@ -34,8 +34,7 @@ function AppStage({ children }: { children: ReactNode }) {
     ? new URLSearchParams(window.location.search).get('dev')
     : null
   const isContentWorkbench = import.meta.env.DEV
-    && devParam !== null
-    && devParam !== 'dialogue'
+    && (devParam === 'audio' || devParam === 'scenes')
   useEffect(() => {
     const root = document.documentElement.style
     if (isContentWorkbench) {

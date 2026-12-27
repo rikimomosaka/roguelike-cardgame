@@ -423,6 +423,33 @@ function varsOf({ id, kit, mark }: HeroTheme): ReadonlyMap<string, string> {
   return vars
 }
 
+/**
+ * これから着せ替えるかもしれない主人公の部品を、手の空いた時に 1 人ずつ打っておく
+ * （主人公選びで、初めて選んだ人の所だけ、部品を打つ間 一瞬止まるのを無くす。打った物は varsOf の控えに入る）。返す関数で、残りをやめる。
+ */
+export function warmKits(themes: readonly HeroTheme[]): () => void {
+  const rest = themes.filter((theme, index) => !drawn.has(theme.id) && themes.indexOf(theme) === index)
+  const idle = typeof window.requestIdleCallback === 'function'
+  let handle = 0
+  let stopped = false
+  const plan = () => {
+    if (stopped || rest.length === 0) return
+    handle = idle ? window.requestIdleCallback(next, { timeout: 2000 }) : window.setTimeout(next, 120)
+  }
+  const next = () => {
+    const theme = rest.shift()
+    if (stopped || !theme) return
+    varsOf(theme)
+    plan()
+  }
+  plan()
+  return () => {
+    stopped = true
+    if (idle) window.cancelIdleCallback(handle)
+    else window.clearTimeout(handle)
+  }
+}
+
 /** 部品を、この主人公の姿にする（前と同じ値の変数には触らない）。 */
 export function dressKit(theme: HeroTheme, root: HTMLElement = document.documentElement) {
   if (root.dataset.kvHero === theme.id) return

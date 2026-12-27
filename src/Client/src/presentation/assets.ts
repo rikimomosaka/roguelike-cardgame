@@ -42,13 +42,23 @@ export type BattleIconId = 'pile_draw' | 'pile_discard' | 'pile_exhaust'
 export const battleIcon = (id: BattleIconId) => `${ROOT}/icons/battle/${id}.png`
 const itemIcons: Record<string, string> = {
   wide_backpack: 'big_bag', tall_backpack: 'magic_pouch',
-  big_bag: 'scholar_lens', magic_pouch: 'gamble_dice',
+  big_bag: 'scholar_lens', magic_pouch: 'fate_silver_coin',
   ward_token: 'honeycomb_stone', quick_leaf: 'iron_feather', spark_candy: 'nice_acorn',
 }
-export const relicIcon = (relicId: string) => `${ROOT}/icons/relics/${safe(itemIcons[relicId] ?? relicId, 'unknown')}.png`
+// 管理画面で割り当てた絵（開発時だけ）。割り当てが空の時は「絵なし」の印を出す。
+function inventoryArt(key:string) {
+  if (!import.meta.env.DEV || typeof window === 'undefined') return
+  const image=window.developmentArt?.[key]
+  return image==='' ? systemIcon('unavailable') : image
+}
+const baseRelicIcon = (id:string) => `${ROOT}/icons/relics/${safe(itemIcons[id] ?? id, 'unknown')}.png`
+export const relicIcon = (relicId: string) => inventoryArt('relics/'+relicId) ?? baseRelicIcon(relicId)
 /** ポーションのアイコン。強化形態（ID の末尾が "+"）は元のポーションと同じ絵。 */
-export const potionIcon = (potionId: string) => itemIcons[potionId] ? relicIcon(potionId) :
-  `${ROOT}/icons/potions/${safe(potionId.replace(/\+$/, ''), 'unknown')}.png`
+export const potionIcon = (potionId: string) => {
+  const id=potionId.replace(/\+$/, '')
+  return inventoryArt('potions/'+id) ?? inventoryArt('medicines/'+id) ?? (itemIcons[id] ? baseRelicIcon(id) :
+    `${ROOT}/icons/potions/${safe(id, 'unknown')}.png`)
+}
 export type MapIconId = 'boss' | 'elite' | 'enemy' | 'event' | 'merchant' | 'rest' | 'start' | 'treasure' | 'unknown'
 export const mapIcon = (id: MapIconId) => `${ROOT}/icons/map/${id}.png`
 /** 休憩画面などの場面の絵。48×48（×4 表示）。 */
@@ -70,6 +80,11 @@ export function cardArt(
   ownerId?: string,
 ): string | null {
   if (!cardId) return null
+  if (import.meta.env.DEV && typeof window !== 'undefined' && window.developmentArt) {
+    const dev = window.developmentArt
+    const selected = (heroId && dev['cards/'+cardId+'/'+heroId]) || dev['cards/'+cardId]
+    if (selected) return selected
+  }
   const original = theme === 'original'
   const variant = heroId ? `${cardId}__${heroId}` : null
   const key = variant && CARD_ART_IDS.has(variant) && !(original && art.added.includes(variant)) ? variant : cardId
@@ -94,10 +109,18 @@ export const cardArtFull = (cardId: string | null | undefined, theme: ArtTheme =
     ? `${ROOT}${theme === 'original' && art.full.includes(cardId) ? '/original' : ''}/cards/art-full/${cardId}.png` : null
 
 // ---- キャラクター ----
+// 画像のない試作は仮の姿で表示する。ゲーム側にも候補側にも同じ画像 ID を渡す。
+export function actorArt(kind: ActorKind, id?: string | null): string | undefined {
+  if (!import.meta.env.DEV || typeof window === 'undefined' || !id) return undefined
+  const src = window.developmentArt?.[(kind === 'heroes' ? 'characters' : kind) + '/' + id]
+  if (src !== '') return src
+  return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><g fill="#7890a8"><circle cx="64" cy="45" r="24"/><path d="M29 122V94a35 26 0 0 1 70 0v28Z"/></g><text x="64" y="102" fill="white" text-anchor="middle" font-size="20">仮</text></svg>')
+}
+
 export const DEFAULT_HERO_ID = 'default'
-/** バストアップの立ち絵（キャラ選択・カットインなど）。 */
+/** バストアップの立ち絵（キャラ選択・カットインなど）。顔絵が未制作のセレスは本人の立ち姿を使う。 */
 export const portrait = (characterId: string | null | undefined) =>
-  `${ROOT}/portraits/${safe(characterId, DEFAULT_HERO_ID)}.png`
+  actorArt('heroes', characterId) ?? (characterId === 'enhancer_ceres' ? actorSheet('heroes', characterId) : `${ROOT}/portraits/${safe(characterId, DEFAULT_HERO_ID)}.png`)
 /**
  * 顔絵のきれいな版（原画をなめらかに縮めたもの、480×640。tools/art-pipeline/portrait-hd.mjs、2026-12-02）がある主人公。
  * ドット絵ではない大きな絵（きれいな顔絵・きれいな立ち絵・タイトルロゴ）は、表示用だけ WebP にしてある
@@ -108,13 +131,13 @@ const HD_PORTRAITS: ReadonlySet<string> = new Set([
 ])
 /** キャラ選択・図鑑で出す顔絵。きれいな版が無いキャラはドット絵の顔絵（hd: false）。 */
 export const portraitHd = (characterId: string | null | undefined): { src: string; hd: boolean } =>
-  characterId && HD_PORTRAITS.has(characterId)
+  characterId && !actorArt('heroes', characterId) && HD_PORTRAITS.has(characterId)
     ? { src: `${ROOT}/portraits_hd/${characterId}.webp`, hd: true }
     : { src: portrait(characterId), hd: false }
 
 /** 選択画面と戦技「エール」は同じつかさの絵。図鑑やマップでは従来の顔絵を使う。 */
 const TSUKASA_PICK_PORTRAIT = `${ROOT}/portraits_hd/tutorial_tsukasa_pick.webp`
-export const pickPortrait = (id: string) => id === 'tutorial_tsukasa'
+export const pickPortrait = (id: string) => id === 'tutorial_tsukasa' && !actorArt('heroes', id)
   ? { src: TSUKASA_PICK_PORTRAIT, hd: true }
   : portraitHd(id)
 
@@ -122,8 +145,11 @@ export const tacticalPortraitHd = (id: string) => id === 'tutorial_tsukasa' ? TS
 
 export type ActorKind = 'heroes' | 'units' | 'enemies'
 /** 戦闘キャラの画像（立ち絵、横一列のシート、または共有アトラス）。 */
-export const actorSheet = (kind: ActorKind, id: string, motion = 'stand') =>
-  `${ROOT}/actors/${kind}/${safe(id, 'unknown')}/${motion}.png`
+export const actorSheet = (kind: ActorKind, id: string, motion = 'stand') => {
+  // セラ旧版のセル5以降は斬撃。16コマ待機の再生表と旧キャッシュを混ぜない。
+  const version = kind === 'heroes' && id === DEFAULT_HERO_ID && motion === 'battle' ? '?v=991bf2fbfcd6' : ''
+  return actorArt(kind, id) ?? `${ROOT}/actors/${kind}/${safe(id, 'unknown')}/${motion}.png${version}`
+}
 
 /** 戦闘キャラ共通の論理座標（docs/current-art-asset-spec.md §3）。 */
 export const ACTOR_CANVAS = { size: 128, footRow: 123, scale: 2 } as const
@@ -152,7 +178,7 @@ export type HeroAtlas = {
 export type HeroMotionInfo = { frames: number; durationMs: number; loop: boolean; atlas?: HeroAtlas }
 const HERO_MOTIONS = actorAssets.heroes as Record<string, Record<string, HeroMotionInfo>>
 /** 主人公ごとに用意されているモーション（ビルド時に生成）。 */
-export const heroMotions = (heroId: string): Record<string, HeroMotionInfo> | undefined => HERO_MOTIONS[heroId]
+export const heroMotions = (heroId: string): Record<string, HeroMotionInfo> | undefined => actorArt('heroes', heroId) ? undefined : HERO_MOTIONS[heroId]
 
 // ---- UI ----
 /** タイトルロゴ（ログイン画面・メインメニュー。横 880 の WebP。元の絵は art/source/ui/title/logo.png）。 */

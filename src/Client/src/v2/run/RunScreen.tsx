@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import { enterActStart } from '../../api/actStart'
 import { getCardCatalog } from '../../api/catalog'
+import { useTradeTime } from '../../hooks/useTradeTime'
 import { setActiveRunMember } from '../../api/client'
 import { editBackpack, proceedReward } from '../../api/rewards'
 import { abandonRun, getCurrentRun, moveToNode } from '../../api/runs'
@@ -122,6 +123,7 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
   const [picked, setPicked] = useState<string | null>(null)
   const inRoom = isRoomRun(raw.run)
   const party = isPartyRun(raw.run)
+  const tradeTime = useTradeTime(raw.run)
   const crew = party && !inRoom
   const viewed = viewerOf(raw.run, picked)
   const snapshot = useMemo(() => projectSnapshotToMember(raw, viewed), [raw, viewed])
@@ -588,7 +590,7 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
         {(!battleOn || peeking) && (
           <WorldMap snapshot={snapshot} locked={mapLocked} travelling={travelling} losesReward={!party && hasUnclaimedReward(run.activeReward)}
             peek={peeking ? { label: battleOn ? '戦いに戻る' : '元の場面に戻る', onBack: toggleMap } : undefined} pen={pen}
-            band={party ? walkers(raw.run, viewed) : undefined} held={crew && holdingUp(raw.run).length > 0} say={roadHint(raw.run, viewed, heroes)}
+            band={party ? walkers(raw.run, viewed) : undefined} held={crew && holdingUp(raw.run).length > 0} say={roadHint(raw.run, viewed, heroes, tradeTime)}
             voters={inRoom ? nodeVoters(raw.run, heroes) : undefined} pins={inRoom ? pinsOn('map') : undefined} onPin={inRoom ? (x, y) => hub.sendPin('map', x, y, viewed) : undefined}
             onMove={(nodeId) => void move(nodeId)}
             onEnterStart={() => {

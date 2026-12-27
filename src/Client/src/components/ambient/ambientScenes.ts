@@ -434,6 +434,30 @@ export const AMBIENT_SCENES: Readonly<Record<string, AmbientScene>> = {
     ],
     particles: [{ kind: 'mote', count: 12, area: { x: 110, y: 70, w: 200, h: 130 }, colors: ['#dfe6ff'], duration: 14, opacity: 0.45 }],
   },
+  event_dew_orchard: {
+    src: EVENT('dew_orchard'), width: 480, height: 320,
+    glows: [{ x: 235, y: 132, r: 50, color: '#ffdf76', min: 0.04, max: 0.14, period: 7, style: 'pulse' }],
+  },
+  event_windmill_hill: {
+    src: EVENT('windmill_hill'), width: 480, height: 320,
+    particles: [{ kind: 'mote', count: 10, area: { x: 210, y: 150, w: 225, h: 66 }, colors: ['#ffdf90'], duration: 10, opacity: 0.5 }],
+  },
+  event_glass_kiln: {
+    src: EVENT('glass_kiln'), width: 480, height: 320,
+    glows: [{ x: 206, y: 164, r: 58, color: '#ff9739', min: 0.07, max: 0.24, period: 2.6 }],
+  },
+  event_tide_stairs: {
+    src: EVENT('tide_stairs'), width: 480, height: 320,
+    particles: [{ kind: 'sparkle', count: 5, area: { x: 245, y: 145, w: 64, h: 36 }, colors: ['#d7ffff'], duration: 6, opacity: 0.6 }],
+  },
+  event_star_loom: {
+    src: EVENT('star_loom'), width: 480, height: 320,
+    particles: [{ kind: 'sparkle', count: 9, area: { x: 135, y: 136, w: 125, h: 97 }, colors: ['#e0c6ff', '#fff8b5'], duration: 5, opacity: 0.7 }],
+  },
+  event_ember_ferry: {
+    src: EVENT('ember_ferry'), width: 480, height: 320,
+    glows: [{ x: 347, y: 102, r: 31, color: '#ff8940', min: 0.08, max: 0.22, period: 3.1 }],
+  },
   event_fortune_teller: {
     src: EVENT('fortune_teller'), width: 480, height: 320,
     glows: [

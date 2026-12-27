@@ -93,7 +93,9 @@ describe('guardPrivateApi', () => {
     try {
       expect(await ask('/api/dev/meta', '100.84.229.64:4173')).toBe('404 ')
       expect(await ask('/api/v1/debug/damage', 'abc-def.trycloudflare.com')).toBe('404 ')
-      expect(await ask('/api/dev/meta', 'localhost:4173')).toBe('200 reached')
+      expect(await ask('/api/dev/meta', 'localhost:4173')).toBe('404 ')
+      expect(await ask('/api/v1/admin/work', 'localhost:4173')).toBe('404 ')
+      expect(await ask('/api/v1/%61dmin/open', 'localhost:4173')).toBe('404 ')
       expect(await ask('/api/v1/runs/current', '100.84.229.64:4173')).toBe('200 reached')
     } finally {
       await new Promise(resolve => server.close(resolve))

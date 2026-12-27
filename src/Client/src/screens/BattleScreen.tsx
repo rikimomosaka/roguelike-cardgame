@@ -1,3 +1,4 @@
+import { showAuto } from '../publicPlay'
 import { BackpackButton, BackpackWindow } from '../components/Backpack'
 import { emptyPack, needsSorting } from '../components/packLayout'
 // src/Client/src/screens/BattleScreen.tsx
@@ -131,9 +132,11 @@ import {
 } from './battleScreen/dtoAdapter'
 import {
   baseAnimatedBlock,
+  blockAbsorbedOf,
   consumeAnimatedBlock,
   displayAnimatedBlock,
   gainAnimatedBlock,
+  guardResultOf,
   readAttackAnimationHit,
   resolveBattleElementCenter,
   updateDisplayedDexterity,
@@ -165,6 +168,7 @@ import { characterSkillCutinDurationMs } from './battleScreen/characterSkillCuti
 import { LegendaryCardCutin, type LegendaryCardBurst } from './battleScreen/LegendaryCardCutin'
 import { legendaryCardCutinDurationMs, shouldShowLegendaryCutin } from './battleScreen/legendaryCardCutinPresentation'
 import { cardDisplay } from '../components/cardDisplay'
+import { skillUsageLine } from '../components/skillUsage'
 import {
   formatComboDescription,
   formatMaxComboThisTurn,
@@ -2489,7 +2493,7 @@ function ComboSkillControl({
   const effectDescription = withoutCatalogUsageHeader(
     description ?? (tactical ? TACTICAL_SKILL_DESCRIPTION : ULTIMATE_SKILL_DESCRIPTION),
   )
-  const liveUsageDescription = `ターン中${usageLimit}度だけ使用可能(${usageCount}/${usageLimit})。`
+  const liveUsageDescription = skillUsageLine(usageLimit, usageCount)
   const desc = unconfigured
     ? 'このキャラクターには設定されていません。'
     : usageLimit > 0
@@ -4148,8 +4152,9 @@ function BattleScreenInner({
                 4,
               )
             : 0
+          // 防いだ音と受けの動きは「ブロックが止めた量」で決める（ブロックを消費しない時も、止めている）。
           const contactRecipe = battleContactSoundRecipe(
-            hit.targets.reduce((sum, target) => sum + target.blockConsumed, 0),
+            hit.targets.reduce((sum, target) => sum + blockAbsorbedOf(target), 0),
             hit.targets.reduce((sum, target) => sum + target.damage, 0),
           )
           const hitSeed = `${ev.order}:${casterId ?? ''}:${hit.hitIndex ?? 0}`
@@ -4166,7 +4171,7 @@ function BattleScreenInner({
             hit.targets.filter(target => target.damage > 0).map(target => target.targetId),
           ))
           const blockedTargets = Array.from(new Set(
-            hit.targets.filter(target => target.blockConsumed > 0).map(target => target.targetId),
+            hit.targets.filter(target => blockAbsorbedOf(target) > 0).map(target => target.targetId),
           ))
           const attackMotion = nextAttackMotion(casterId)
           const attackDurationMs = actorMotionDuration(
@@ -4246,10 +4251,12 @@ function BattleScreenInner({
                 `BLOCK -${target.blockConsumed}`,
               )
             }
+            // 防いだ時の字は、エンジンの判定（blockImpact.kind）のとおりに出す。判定の無い応答は、今までどおり「完全防御」だけ。
+            const guardResult = guardResultOf(target)
             if (target.damage > 0) {
               pushCombatFeedback(target.targetId, 'damage', `-${target.damage}`)
-            } else if (target.blockConsumed > 0 && !target.coverPayment) {
-              pushCombatFeedback(target.targetId, 'guard', '完全防御')
+            } else if (guardResult) {
+              pushCombatFeedback(target.targetId, 'guard', guardResult === 'JustGuard' ? 'ジャストガード' : '完全防御')
             }
             if (target.damage > 0) {
               dmg[target.targetId] = (dmg[target.targetId] ?? 0) + target.damage
@@ -6120,6 +6127,7 @@ function BattleScreenInner({
 
   /** AUTO ボタン: 手動のキャラは、このターンを AUTO で進める。CPU が動かしているキャラ（席を外していた人など）は、その場で手動に戻す。 */
   function handleAutoButton(participant: BattleParticipantDto) {
+    if (!showAuto(accountId) && (participant.pendingControllerKind ?? participant.controllerKind) !== 'Cpu') return
     // ほかの人のカードなどを流している最中に押した: 再生を打ち切って、すぐ実行する。
     if (yieldRemotePlayback(commands => commands.auto(participant.participantId))) return
     // ターンの解決を流している最中に押した: 断らずに受け付け、流し終わってから実行する。
@@ -7133,7 +7141,7 @@ function BattleScreenInner({
                         {hero.pendingControllerKind === 'Cpu' ? 'NEXT · CPU' : 'NEXT · MANUAL'}
                       </span>
                     ) : null}
-                    {alive && hero.humanOwned !== false ? (
+                    {alive && hero.humanOwned !== false && (showAuto(accountId) || effectiveKind === 'Cpu') ? (
                       <button
                         type="button"
                         className="battle-party__toggle"
@@ -7143,7 +7151,7 @@ function BattleScreenInner({
                         disabled={!partyIdle}
                         onClick={() => handleAutoButton(hero)}
                       >
-                        AUTO
+                        {showAuto(accountId) ? 'AUTO' : '手動に戻す'}
                       </button>
                     ) : null}
                   </div>
@@ -7547,7 +7555,7 @@ function BattleScreenInner({
             ultimateUsesThisTurn={displayedState.characterSkillUsesThisTurn?.ultimate ??
               (displayedState.usedCharacterSkillIdsThisTurn.includes('ultimate') ? 1 : 0)}
           />
-          {soloHero && !viewingReplay && state.outcome === 'Pending'
+          {showAuto(accountId) && soloHero && !viewingReplay && state.outcome === 'Pending'
             && (soloHero.controllerKind === 'Human' || autoPlaying) && (
             <button
               type="button"
@@ -7791,7 +7799,7 @@ function BattleScreenInner({
                 >
                   REPLAY
                 </button>
-              ) : alive ? (
+              ) : alive && (showAuto(accountId) || effectiveKind === 'Cpu') ? (
                 // このターンの残りを CPU に進めさせる（終わると手動に戻る）。CPU が動かしている間（席を外していた時など）は
                 // 押した状態で、押すとその場で手動に戻す。ルームでは自分の席は必ず人なので、持ち主の記録によらず出す。
                 <button
@@ -7803,7 +7811,7 @@ function BattleScreenInner({
                   disabled={!partyIdle && !(remotePlayback !== null && !viewingReplay && state.outcome === 'Pending')}
                   onClick={() => handleAutoButton(hero)}
                 >
-                  AUTO
+                  {showAuto(accountId) ? 'AUTO' : '手動に戻す'}
                 </button>
               ) : null,
             }

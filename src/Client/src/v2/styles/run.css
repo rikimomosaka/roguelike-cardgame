@@ -94,14 +94,17 @@
 
 /* ---------------------------------------------------------- 隊の札（何人かで旅をする時） */
 
-/* 主人公の顔。ドットの顔絵を等倍のまま、目の少し下を真ん中にして切り取る。 */
+/* 主人公の顔（ui/SeatFace.tsx）。きれいな立ち絵（data-hd）を、頭の大きさと目の位置を全員そろえて置く（大きさと目の位置は部品が決める。目が枠の真ん中）。 */
+/* 立ち絵の無い人は、ドットの顔絵を等倍のまま、目の少し下を真ん中にして切り取る。 */
 .kv-seatface { flex: none; display: block; width: var(--kv-face, 36px); height: var(--kv-face, 36px); background-color: #1a2358; background-repeat: no-repeat; background-position: calc(var(--kv-face, 36px) / 2 - var(--kv-eye-x)) calc(var(--kv-face, 36px) / 2 - 2px - var(--kv-eye-y)); image-rendering: pixelated; }
+.kv-seatface[data-hd] { background-position: calc(var(--kv-face, 36px) / 2 - var(--kv-eye-x)) calc(var(--kv-face, 36px) / 2 - var(--kv-eye-y)); image-rendering: auto; }
 /* 地図でも戦いの間でも、同じ所・同じ大きさ。戦いの間は、戦場の中の重ね順に入る。 */
 .kv-party { position: absolute; z-index: 36; left: 12px; top: 60px; display: grid; justify-items: start; gap: 20px; pointer-events: none; }
 .kv-battle > .kv-party { z-index: 13; }
 .kv-party__row { display: flex; align-items: center; gap: 10px; }
 .kv-party__row > :is(.kv-party__seats, .kv-btn) { pointer-events: auto; }
-.kv-party__seats { display: flex; gap: 6px; }
+/* 札は、右の端が先頭（戦いでも、チームの並びでも、先頭が一番右）。並びの順（読み上げ・Tab の順）は先頭からのまま、見た目だけ右から並べる。 */
+.kv-party__seats { display: flex; flex-direction: row-reverse; gap: 6px; }
 .kv-party__wait { margin: 0; padding: 4px 12px 6px; font-size: var(--kv-fs-sm); line-height: 1.4; white-space: nowrap; color: var(--kv-gold-hi); }
 /* 戦闘では、右上にターンの数と記録のボタンがある。長い文は 2 行にする。 */
 .kv-battle > .kv-party .kv-party__wait { max-width: 230px; line-height: 1.2; white-space: normal; text-wrap: balance; }
@@ -429,6 +432,12 @@
 .kv-counter__name > b { font-size: var(--kv-fs-lg); font-weight: 400; color: var(--kv-gold-hi); }
 .kv-counter__desc { min-width: 0; font-size: var(--kv-fs-sm); line-height: 1.42; }
 .kv-counter__desc small { display: block; font-size: var(--kv-fs-xs); color: var(--kv-text-faint); }
+.kv-counter__say:has(.tip-shape) { gap: 12px; }
+.kv-counter__say:has(.tip-shape) .kv-counter__name { width: 24%; }
+.kv-counter__say > .kv-note { flex: 0 0 41%; box-sizing: border-box; max-height: 108px; margin-left: auto; overflow-y: auto; }
+.kv-counter__say .kv-note__terms { gap: 4px; line-height: 1.3; }
+.kv-counter__say .kv-note__term :is(dt, dd, .card-desc) { display: inline; }
+.kv-counter__say .kv-note__term dt { margin-right: 0.6em; }
 
 /* ---------------------------------------------------------- 報酬 */
 
@@ -452,6 +461,8 @@
 .kv-loot__text { display: grid; gap: 2px; min-width: 0; }
 .kv-loot__text b { font-size: 18px; font-weight: 400; line-height: 1.4; color: var(--kv-gold-hi); }
 .kv-loot__desc { font-size: var(--kv-fs-xs); line-height: 1.5; color: #dfe5fb; }
+/* 消耗品のサイズと形状（説明の文の上の 1 行）。 */
+.kv-loot__spec { display: block; }
 .kv-loot__done { font-size: var(--kv-fs-xs); color: var(--kv-leaf); }
 .kv-loot[data-claimed] :is(.kv-loot__icon, .kv-loot__text) { opacity: 0.45; }
 .kv-loot[data-claimed] .kv-loot__icon > img { animation: none; }
@@ -533,6 +544,8 @@ html[data-motion='reduced'] .kv-reward__fan[data-stage='dealing'] > .kv-deal { a
     drop-shadow(3px 0 0 var(--kv-gold)) drop-shadow(-3px 0 0 var(--kv-gold)) drop-shadow(0 3px 0 var(--kv-gold)) drop-shadow(0 -3px 0 var(--kv-gold));
 }
 .kv-pick:focus-visible { outline: 2px solid var(--kv-crystal); outline-offset: 8px; }
+/* 選べない札（強化できないカードなど）は、暗く、色を抜いて出す。並びの中での場所は変えない。 */
+.kv-pick[data-locked] { filter: saturate(0.2) brightness(0.55); }
 
 .kv-confirm { width: 540px; }
 .kv-confirm p { margin: 0 0 20px; line-height: 1.8; }
@@ -740,6 +753,7 @@ html[data-flash='off'] .kv-change__marks > i { animation: none; box-shadow: 0 0 
 .kv-boon__cry { bottom: 112px; }
 .kv-boon__page { position: absolute; left: 50%; top: calc(50% + 74px); display: grid; justify-items: center; gap: 6px; width: 520px; margin-left: -260px; padding: 14px 22px 16px; text-align: center; animation: kv-open 220ms steps(6) both; }
 .kv-boon__page > b { font-size: var(--kv-fs-xl); font-weight: 400; line-height: 1.3; color: var(--kv-gold-hi); }
+.kv-boon__spec { font-size: var(--kv-fs-sm); line-height: 1.3; }
 .kv-boon__desc { font-size: var(--kv-fs-md); line-height: 1.6; }
 .kv-boon__word { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); animation: kv-open 240ms steps(5) both 260ms; }
 
@@ -821,9 +835,7 @@ html[data-ui='v2'] .pack-tray.pack-mixer { border: 2px solid var(--kv-leaf); bac
 html[data-ui='v2'] .pack-mixer .pack-product { border: 2px dashed var(--kv-leaf); border-image: none; background: #0c2a30; color: var(--kv-text); }
 html[data-ui='v2'] .pack-mixer[data-drop] .pack-product { background: #1c6b58; }
 html[data-ui='v2'] .pack-product b,
-html[data-ui='v2'] .pack-mix-hint b { color: var(--kv-gold); font-weight: 400; }
 html[data-ui='v2'] .pack-product small { color: var(--kv-text-soft); }
-html[data-ui='v2'] .pack-mix-hint { color: var(--kv-leaf); font-weight: 400; }
 html[data-ui='v2'] .pack-reason { color: var(--kv-text-soft); }
 html[data-ui='v2'] .pack-brewed { background: rgba(7, 10, 28, 0.9); color: var(--kv-gold-hi); }
 html[data-ui='v2'] .pack-actions .pack-mix:not(:disabled) { border-image-source: var(--kv-gold-btn); color: #fff; text-shadow: 0 2px 0 #6b330c; }
@@ -837,3 +849,12 @@ html[data-ui='v2'] .pack-drag[data-fit='invalid'] { --pack-fill: rgba(212, 46, 8
 html[data-ui='v2'] .pack-hand-drop { border-color: var(--kv-leaf); border-radius: 0; background: rgba(15, 58, 58, 0.72); color: var(--kv-text); }
 html[data-ui='v2'] .pack-hand-drop span { background: var(--kv-well); border-radius: 0; box-shadow: 0 0 0 2px var(--kv-leaf); }
 html[data-ui='v2'] .pack-hand-drop[data-drop] { border-color: var(--kv-leaf); background: rgba(28, 107, 88, 0.85); box-shadow: none; }
+
+/* ルームの商人取引 */
+.kv-shop__terms:has(.merchant-board) { display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.kv-shop__terms .merchant-board { min-height: 166px; margin: 3px; }
+.kv-shop__terms:has(.merchant-board) > .kv-note { flex-shrink: 2; min-height: 0; }
+.kv-counter:has(.merchant-actions) { gap: 8px; }
+.kv-counter:has(.merchant-actions) .kv-counter__say { gap: 10px; max-height: 122px; overflow-y: auto; }
+.kv-counter:has(.merchant-actions) .kv-counter__name { width: 22%; }
+.kv-counter:has(.merchant-actions) .kv-counter__buy { width: 200px; }

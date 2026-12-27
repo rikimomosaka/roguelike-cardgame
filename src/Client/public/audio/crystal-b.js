@@ -86,7 +86,7 @@ const contour = {
   boss: [52,45,38,36,41,43],
 }
 
-function render(key) {
+function render(key, cycling = false) {
   const combo = key.startsWith('combo-') ? Number(key.slice(6)) : 0
   const id = combo ? 'combo' : key
   const roots = bass[id]
@@ -171,7 +171,7 @@ function render(key) {
       const third = [38,31,43,33].includes(root) ? 3 : 4
       const chord = [root,root+7,root+12,root+12+third,root+19,root+24]
       const shift = shop && part === 3 ? .08 : 0
-      const rest = boss && bar === 0 ? 1 : 0
+      const rest = boss && !cycling && bar === 0 ? 1 : 0
       const swell = 1 + .18 * sin((bar-1)/roots.length)
       // 弦の持続と近い音域の二声。四小節ごとに伴奏の密度を変える。
       note(at+rest,'air',root,4.3-rest,.29*swell)
@@ -198,7 +198,7 @@ function render(key) {
         const taps = shop ? [0,.67,1.5,2,2.67,3.5] : [.5,1.5,2.25,3.5]
         const walk = [2,1,4,3,2,1]
         taps.forEach((x,i) => {
-          if (id==='title' && (bar<2 || i%2)) return
+          if (id==='title' && ((!cycling && bar<2) || i%2)) return
           note(at+x+shift,'glass',chord[walk[i]],shop ? .6:1.45,
             (shop ? .17:.097) * (1+noise()*.12))
         })
@@ -360,7 +360,39 @@ function render(key) {
   return out
 }
 
-self.onmessage = ({ data: key }) => {
-  const samples = render(key)
-  self.postMessage({ key, samples }, [samples.buffer])
+// BGMのみ。循環済みの波形（残響込み）を小節頭で回転し、初回専用の前奏を前に置く。
+// 復帰する両端は元の波形上で隣接する標本。ループの度に混ぜ直したり再発音したりしない。
+function music(key) {
+  const cue = key === 'victory' || key === 'defeat'
+  const score = cue ? (key === 'victory' ? 'map' : 'title') : key
+  const introBars = cue ? 2 : (key === 'title' || key === 'boss') ? 4 : 0
+  const cycle = render(score, true)
+  if (!introBars) return { samples: cycle, loopStart: 0 }
+
+  const beat = rate * 60 / tempo[score]
+  const loopStart = Math.round(4 * introBars * beat)
+  const samples = new Float32Array(loopStart + cycle.length)
+  samples.set(cycle)
+  samples.set(cycle.subarray(0, loopStart), cycle.length)
+  const intro = render(key)
+  if (cue) {
+    // 試聴の勝敗音だけ、短音が消える前から伴奏を入れる。ゲーム中の効果音は従来通り。
+    for (let i = 0; i < intro.length; i++) {
+      const mix = Math.min(1, i / (2 * beat))
+      samples[i] = samples[i] * mix + intro[i] * (1 - mix * .65)
+    }
+  } else {
+    // 初回の薄い弦・ボスの一拍休みを保ち、前奏の最終拍で同じ拍の伴奏へ移る。
+    for (let i = 0; i < loopStart; i++) {
+      const mix = Math.max(0, 1 - (loopStart - 1 - i) / beat)
+      samples[i] = intro[i] * (1 - mix) + samples[i] * mix
+    }
+  }
+  return { samples, loopStart }
+}
+
+self.onmessage = ({ data }) => {
+  const key = typeof data === 'string' ? data : data.music
+  const result = typeof data === 'string' ? { samples: render(key) } : music(key)
+  self.postMessage({ key, ...result }, [result.samples.buffer])
 }

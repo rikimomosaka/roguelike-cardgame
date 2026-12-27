@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bodySpot, freeSlot, laneOf, readFloat, SLOTS } from './floats'
+import { bodySpot, freeSlot, laneOf, readFloat, rowsOf, rowsUsed, SLOTS } from './floats'
 
 describe('浮かぶ字の見せ方', () => {
   it('ダメージは、大きいほど大きな数字になる。大きな一撃は金、味方が受けた分は赤', () => {
@@ -62,5 +62,32 @@ describe('浮かぶ字の置き場所', () => {
     expect(new Set(spots.map(({ x, y }) => `${x},${y}`)).size).toBe(SLOTS)
     // 大きな数は、幅の分だけ離す。
     expect(bodySpot(1, 120).x).toBeGreaterThanOrEqual(120)
+  })
+})
+
+describe('アタックを全部防いだ時の英字（GUARD・JUST GUARD）', () => {
+  it('頭の上に出す、ドットの英字。ジャストガードは金で、ひと回り大きい', () => {
+    expect(readFloat({ tone: 'guard', text: 'GUARD' })).toEqual({ kind: 'guard', value: 'GUARD', tone: 'crystal', dot: 2, just: false })
+    expect(readFloat({ tone: 'justGuard', text: 'JUST GUARD' })).toEqual({ kind: 'guard', value: 'JUST GUARD', tone: 'gold', dot: 3, just: true })
+    expect(laneOf({ tone: 'guard', text: 'GUARD' })).toBe('head')
+    expect(laneOf({ tone: 'justGuard', text: 'JUST GUARD' })).toBe('head')
+    // 同じ色でも、決めた字でなければ、ただの字のまま（一緒に出す「ゲージ +1」など）。
+    expect(readFloat({ tone: 'justGuard', text: 'ゲージ +1' })).toEqual({ kind: 'word', text: 'ゲージ +1' })
+  })
+
+  it('ジャストガードの大きな字だけ、2 段ぶん使う。続けて空いている 2 段へ入る', () => {
+    expect(rowsOf({ tone: 'guard', text: 'GUARD' })).toBe(1)
+    expect(rowsOf({ tone: 'justGuard', text: 'JUST GUARD' })).toBe(2)
+    expect(freeSlot([], 2)).toBe(0)
+    expect(freeSlot([0], 2)).toBe(1)
+    expect(freeSlot([1], 2)).toBe(2)
+    // 続けて空いている所が無ければ、いちばん古い物の段。
+    expect(freeSlot([0, 2, 4], 2)).toBe(0)
+  })
+
+  it('頭の上に空ける高さは、いちばん上の字の分まで数える', () => {
+    expect(rowsUsed([])).toBe(0)
+    expect(rowsUsed([{ tone: 'buff', text: '攻勢 +2', order: 0 }])).toBe(1)
+    expect(rowsUsed([{ tone: 'justGuard', text: 'JUST GUARD', order: 0 }, { tone: 'justGuard', text: 'ゲージ +1', order: 2 }])).toBe(3)
   })
 })

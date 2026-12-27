@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { heroMotions, type HeroAtlas } from '../../presentation/assets'
 import { MARKS } from '../fx/marks'
 import { TONE } from '../fx/plot'
-import { atlasOf, brandishOf, heroSheet } from './heroSheets'
+import { atlasOf, brandishOf, heroSheet, standSheet } from './heroSheets'
 import { BASE, HERO_THEMES, themeOf, type HeroTheme } from './heroThemes'
 import { contrast, rgba, type Paint } from './pixelArt'
 import { drawKit, kitColors } from './pixelKit'
@@ -17,10 +17,10 @@ const TEXT = /--kv-text:\s*(#[0-9a-f]{6})/i.exec(pixels)![1] as Paint
 const everyone: readonly HeroTheme[] = [BASE, ...HERO_THEMES]
 
 describe('主人公ごとの姿', () => {
-  it('絵のある主人公は、全員に自分の姿がある（名前の打ち間違いがない）', () => {
+  it('戦闘絵があるうち、専用テーマが未実装なのは紹介だけのセレス', () => {
     const heroes = readdirSync('public/assets/actors/heroes')
     expect(heroes.length).toBeGreaterThan(10)
-    expect(heroes.filter(id => themeOf(id) === BASE)).toEqual([])
+    expect(heroes.filter(id => themeOf(id) === BASE)).toEqual(['enhancer_ceres'])
     expect(HERO_THEMES.map(theme => theme.id).filter(id => !heroes.includes(id))).toEqual([])
   })
 
@@ -112,10 +112,11 @@ describe('エナジーの器', () => {
 })
 
 describe('主人公の動きの絵', () => {
-  it('共有の 1 枚の人・帯の人・立ち絵だけの人を、それぞれ正しい絵で読む', () => {
-    expect(heroSheet('striker_cain')).toMatchObject({ src: '/assets/actors/heroes/striker_cain/battle.png', motion: 'idle', loop: true })
-    expect(heroSheet('tactician_yuno')).toMatchObject({ src: '/assets/actors/heroes/tactician_yuno/idle.png', motion: 'idle' })
-    expect(heroSheet('guardian_baldo')).toBeNull()
+  it('全員の待機を本人の共有シートから読む。未登録の人には絵を返さない', () => {
+    for (const id of readdirSync('public/assets/actors/heroes')) {
+      expect(heroSheet(id)).toMatchObject({ src: `/assets/actors/heroes/${id}/battle.png` + (id === 'default' ? '?v=991bf2fbfcd6' : ''), motion: 'idle', loop: true })
+      expect(standSheet('heroes', id)).toBe(`/assets/actors/heroes/${id}/stand.png`)
+    }
     expect(heroSheet('someone_new')).toBeNull()
   })
 
@@ -123,7 +124,7 @@ describe('主人公の動きの絵', () => {
     for (const { id } of HERO_THEMES) {
       for (const motion of ['idle', 'attack', 'down', 'victory']) {
         const sheet = heroSheet(id, motion)
-        if (sheet) expect(existsSync(`public${sheet.src}`), sheet.src).toBe(true)
+        if (sheet) expect(existsSync(`public${sheet.src.split('?')[0]}`), sheet.src).toBe(true)
       }
     }
   })

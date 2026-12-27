@@ -7,7 +7,7 @@ import { SHARED_BASIC_ART_HERO, singlePoolClass } from '../../../screens/bestiar
 import { CardFace } from '../../ui/CardFace'
 import { SeatFace } from '../../ui/SeatFace'
 import { useShelfScale } from '../../ui/useStageSize'
-import { CARD_SHELVES, CARD_TYPES, NO_FILTER, RARITIES, byRarity, filterCards, toggled, type CardFilter, type CodexCard } from './codexModel'
+import { CARD_SHELVES, CARD_TYPES, NO_FILTER, RARITIES, byRarity, filterCards, isUnitMet, toggled, type CardFilter, type CodexCard } from './codexModel'
 import { MetToggle } from './Shelf'
 
 const CHUNK = 40
@@ -40,7 +40,7 @@ export function CardsPage({ cards, people }: { cards: readonly CodexCard[]; peop
   }
   // クラスを 1 つに絞ると、そのクラスの主人公の顔が並ぶ。顔を押すと、その人の旅で出るカードだけになる。
   const klass = singlePoolClass(new Set(filter.shelves))
-  const riders = klass ? people.filter(person => person.isDiscovered && person.characterClass === klass) : []
+  const riders = klass ? people.filter(person => isUnitMet(person) && person.characterClass === klass) : []
   const rider = riders.find(person => person.id === filter.hero) ?? null
   const hero = rider?.id ?? null
   const shelves = useMemo(() => byRarity(filterCards(cards, { ...filter, hero }), card => card.rarity), [cards, filter, hero])

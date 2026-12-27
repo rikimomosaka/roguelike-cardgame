@@ -16,8 +16,10 @@ async function mockItemOutside(page: Page): Promise<unknown[]> {
   let position: Spot | null = null
   await page.route('**/api/v1/runs/current', async route => {
     if (route.request().method() !== 'GET') return route.fallback()
-    const response = await route.fetch()
-    const snapshot = await response.json()
+    // 画面を開き直す瞬間に取りに行っていた分は、答えが捨てられる（Response has been disposed）。その分は、何もせずに止める。
+    const response = await route.fetch().catch(() => null)
+    const snapshot = await response?.json().catch(() => null)
+    if (!response || !snapshot) return route.abort().catch(() => undefined)
     const potion = {
       id: 90, definitionId: 'fire_potion', shape: '#/#', isPotion: true, origin: 'Reward', position, lastStored: position,
       card: null, consumable: false, brewed: false,

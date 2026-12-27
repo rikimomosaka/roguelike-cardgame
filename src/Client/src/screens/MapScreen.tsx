@@ -56,18 +56,17 @@ import {
   rerollCardChoices,
   skipCard,
 } from '../api/rewards'
-import { buyFromMerchant, discardAtMerchant, leaveMerchant } from '../api/merchant'
+import { useTradeTime } from '../hooks/useTradeTime'
+import { buyFromMerchant, discardAtMerchant, leaveMerchant, tradeAtMerchant } from '../api/merchant'
 import { chooseEvent, chooseEventRelic, selectEventCards } from '../api/event'
 import { restHeal, restUpgrade } from '../api/rest'
 import { chooseActStartRelic, enterActStart } from '../api/actStart'
-import { applyDebugDamage } from '../api/debug'
 import type { MapNodeDto, RunSnapshotDto, RunResultDto, TileKind } from '../api/types'
 import { useAudio } from '../audio'
 import { BGM_TRACKS, selectSe } from '../audio/audioManifest'
 import { resolveMapBgmScene } from '../audio/audioScene'
 import { useAccount } from '../context/AccountContext'
 import { useRelicCatalog } from '../hooks/useRelicCatalog'
-import { Button } from '../components/Button'
 import { TopBar } from '../components/TopBar'
 import {
   BATTLE_SHUTTER_CLOSE_MS,
@@ -100,7 +99,6 @@ type Props = {
   snapshot: RunSnapshotDto
   onExitToMenu: () => void
   onAbandon: (result: RunResultDto | null, snapshot: RunSnapshotDto) => void
-  onDebugDamage?: () => void
   onRunFinished?: (result: RunResultDto, snapshot: RunSnapshotDto) => void
 }
 
@@ -182,7 +180,7 @@ function HostDeadline({ run }: { run: RunSnapshotDto['run'] }) {
   )
 }
 
-export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, onRunFinished }: Props) {
+export function MapScreen({ snapshot, onExitToMenu, onAbandon, onRunFinished }: Props) {
   const { accountId } = useAccount()
   const { playBgm, playSe, setBgmDuck, stopBgm } = useAudio()
   // rawSnap = サーバーの状態（直下はホストの写し）。snap = 今見ているメンバーの中身を直下に写した状態で、
@@ -205,6 +203,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     : isParty && findMember(rawSnap.run, pickedMemberId)
       ? pickedMemberId
       : hostMemberId(rawSnap.run)
+  const tradeTime = useTradeTime(rawSnap.run)
   const snap = useMemo(
     () => projectSnapshotToMember(rawSnap, viewedMemberId), [rawSnap, viewedMemberId])
   // このマスで、報酬の画面を閉じた（見終わった）メンバー。次のマスへ進むと空に戻す。
@@ -298,30 +297,6 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     return next
   }, [accountId, setSnap])
 
-  const internalDebugDamage = useCallback(async () => {
-    if (!accountId) return
-    try {
-      const resp = await applyDebugDamage(accountId, 10)
-      if ('outcome' in resp) {
-        const result = resp as RunResultDto
-        if (result.outcome === 'GameOver') {
-          // Zero HP locally first so the topbar bar animates down, then
-          // show GAME OVER once the animation has had time to play out.
-          setSnap(s => ({ ...s, run: { ...s.run, currentHp: 0 } }))
-          window.setTimeout(() => {
-            setPendingFinish({ kind: 'gameover', result, cause: 'hp' })
-          }, 600)
-        } else {
-          onRunFinished?.(result, rawSnapRef.current)
-        }
-      } else {
-        setSnap(resp as RunSnapshotDto)
-      }
-    } catch (err) {
-      console.error('[DEBUG -10HP] applyDebugDamage failed:', err)
-      await refresh()
-    }
-  }, [accountId, onRunFinished, refresh, setSnap])
 
   // ---- ルームのラン: ほかの人の操作で変わった状態を取り込む ----
   /** サーバーから取り直した状態を入れる。マスが進んでいたら、閉じていた画面を開き直せるように戻す。 */
@@ -837,9 +812,9 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
     setSnap(next)
   }
 
-  async function handleBuy(kind: 'card' | 'relic' | 'potion', id: string) {
+  async function handleBuy(kind: 'card' | 'relic' | 'potion', id: string, confirmFull = false) {
     if (!accountId) return
-    const next = await buyFromMerchant(accountId, { kind, id })
+    const next = await buyFromMerchant(accountId, { kind, id, ...confirmFull && { confirmFull } })
     void playSe(selectSe('purchase', `${kind}:${id}`))
     // 応答の状態をそのまま使う（取り直しの 1 往復を省く）。
     if (next) setSnap(next)
@@ -1169,11 +1144,6 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
           </div>
         )}
 
-        {import.meta.env.DEV && accountId === 'test' && (
-          <div className="map-screen__debug">
-            <Button onClick={onDebugDamage ?? internalDebugDamage} aria-label="DEBUG -10HP">DEBUG -10HP</Button>
-          </div>
-        )}
 
         {rewardVisible && activeReward && (
           <RewardPopup
@@ -1195,11 +1165,25 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onDebugDamage, on
 
         {menuNode}
 
+        {merchantDismissed && activeMerchant && snap.run.partyMembers?.some(m =>
+          m.memberId !== viewedMemberId && m.activeMerchant?.trades?.some(t =>
+            (!t.recipientId || t.recipientId === viewedMemberId) && Date.parse(t.expiresAt) > tradeTime)) && (
+          <button type="button" className="merchant-invitation" onClick={() => setMerchantDismissed(false)}>味方との取引を見る</button>
+        )}
         {merchantVisible && activeMerchant && (
           <MerchantScreen
+            backpack={snap.run.backpack}
             gold={snap.run.gold}
             deck={snap.run.deck}
             inventory={activeMerchant}
+            trade={isParty && accountId ? {
+              run: snap.run, busy: false, memberId: viewedMemberId,
+              submit: async command => {
+                const next = await tradeAtMerchant(accountId, snap.run.currentAct, snap.run.currentNodeId, command)
+                setSnap(next)
+                return true
+              },
+            } : undefined}
             onBuy={handleBuy}
             onDiscard={handleDiscardAtMerchant}
             onLeave={handleLeaveMerchant}

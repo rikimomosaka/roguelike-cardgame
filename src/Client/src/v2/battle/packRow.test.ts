@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ActorSide, BackpackDto, PackItem } from '../../api/types'
 import { fieldLayout, metricsOf, playLine, type Point } from './layout'
-import { mixPartners, packDropAt, packItemOf, packPose, packRow, PACK_CELL, type PackDrop } from './packRow'
+import { abovePack, mixPartners, packDropAt, packItemOf, packPose, packRow, PACK_CELL, type PackDrop } from './packRow'
 import { card } from './testBattle'
 
 const stage = { width: 1280, height: 720 }
@@ -28,8 +28,9 @@ describe('並べる場所', () => {
 
   it('6 つ目からは上の段へ回る。どの品も重ならず、入りきらない分は「+N」にまとめる', () => {
     const many = packRow(bagOf(Array.from({ length: 15 }, (_, i) => item(i + 1))), stage)
-    expect(many.slots).toHaveLength(10)
-    expect(many.more?.count).toBe(5)
+    expect(many.slots).toHaveLength(9)
+    expect(many.more?.count).toBe(6)
+    expect(many.more?.x).toBe(many.slots[4].x)
     expect(new Set(many.slots.map(slot => slot.y)).size).toBe(2)
     const spots: Point[] = [many.bag, ...many.slots, ...(many.more ? [many.more] : [])]
     for (const [i, a] of spots.entries()) {
@@ -37,31 +38,44 @@ describe('並べる場所', () => {
     }
   })
 
-  it('小さい画面では、左の端に沿って上へ積む。どの品も重ならず、上に並ぶ隊の札にも掛からない', () => {
+  it('小さい画面でも、バッグの右に5個ずつそろえて手札の左に収める', () => {
     const phone = { width: 1558, height: 720, compact: true }
     const { ui, power } = metricsOf(phone)
     const { bag, slots, more } = packRow(bagOf(Array.from({ length: 15 }, (_, i) => item(i + 1))), phone)
     expect(bag.y).toBeLessThan(phone.height - power.y)
-    expect(slots[0]).toMatchObject({ x: bag.x })
-    expect(slots[0].y).toBeLessThan(bag.y)
+    expect(slots[0].x).toBeGreaterThan(bag.x)
+    expect(slots[0].y).toBe(bag.y)
     const spots: Point[] = [bag, ...slots, ...(more ? [more] : [])]
     expect(more?.count).toBe(6)
     for (const [i, a] of spots.entries()) {
       expect(a.y - PACK_CELL * ui / 2).toBeGreaterThan(126)
-      expect(a.x + PACK_CELL * ui / 2).toBeLessThan(150)
+      expect(a.x + PACK_CELL * ui / 2).toBeLessThan(metricsOf(phone).zone.left)
       for (const b of spots.slice(i + 1)) expect(Math.abs(a.x - b.x) >= PACK_CELL * ui || Math.abs(a.y - b.y) >= PACK_CELL * ui).toBe(true)
     }
   })
 
+  it.each([false, true])('品を2段置いても味方の体力・状態の下端は品より上に残す（小さい画面 %s）', compact => {
+    const size = { ...stage, compact }
+    const { ground } = fieldLayout(size)
+    const row = packRow(bagOf(Array.from({ length: 11 }, (_, i) => item(i + 1))), size)
+    const last = row.more!
+    const offset = abovePack(row, size, last.x, ground, 120, 76)!
+    expect(ground - offset).toBeLessThan(last.y - PACK_CELL * metricsOf(size).ui / 2)
+    expect(abovePack(row, size, last.x + 180, ground, 120, 76)).toBeUndefined()
+    expect(abovePack(packRow(bagOf([]), size), size, last.x, ground, 120, 76)).toBeUndefined()
+  })
+
   it('ちょうど入る数なら「+N」は出ない', () => {
-    const full = packRow(bagOf(Array.from({ length: 11 }, (_, i) => item(i + 1))), stage)
-    expect(full.slots).toHaveLength(11)
+    const full = packRow(bagOf(Array.from({ length: 10 }, (_, i) => item(i + 1))), stage)
+    expect(full.slots).toHaveLength(10)
+    expect(full.slots.slice(5).map(s => s.x)).toEqual(full.slots.slice(0, 5).map(s => s.x))
+    expect(full.slots.every(s => s.x > full.bag.x)).toBe(true)
     expect(full.more).toBeNull()
   })
 
   it('並びきらない時も、作ったばかりの試薬は見せる（並ぶ順は変えない）', () => {
     const items = [...Array.from({ length: 12 }, (_, i) => item(i + 1)), item(13, { brewed: true }), item(14, { brewed: true })]
-    expect(ids(bagOf(items))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 13, 14])
+    expect(ids(bagOf(items))).toEqual([1, 2, 3, 4, 5, 6, 7, 13, 14])
   })
 
   it('整理が済んでいない品（盤の外の品）は、列に出さない', () => {

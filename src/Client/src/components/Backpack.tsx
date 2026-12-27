@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type CSSProperties } from 'react'
 import { flyIntoPack } from './storageMotion'
 import type { CardCatalog } from '../api/catalog'
 import type { BackpackDto, PackEdit, PackItem, PackPosition } from '../api/types'
@@ -8,6 +8,7 @@ import { Card } from './Card'
 import { cardDisplay, withConsumableKeyword } from './cardDisplay'
 import { cells, emptyPack, fits, needsSorting, occupiedCellCount } from './packLayout'
 import { potionTooltipContent } from './potionTooltip'
+import { MixPreview } from './MixPreview'
 import { useTooltipTarget, type TooltipContent } from './Tooltip'
 import { UpgradeBadge } from './UpgradeBadge'
 import { usePackDrag } from './usePackDrag'
@@ -44,6 +45,8 @@ type Props = {
 function isSame(a: PackPosition | null, b: PackPosition) {
   return a?.x === b.x && a.y === b.y
 }
+
+const owned = (item: PackItem) => item.origin === 'Stored' || item.origin === 'Purchased'
 
 function packCard(i: PackItem, catalog: CardCatalog | null, bag: BackpackDto) {
   const entry = catalog?.[i.definitionId]
@@ -133,10 +136,10 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
   }, [bag])
   const [selected, select] = useState<number | undefined>(initialId)
   const [hover, setHover] = useState<PackPosition>()
+  const [mixed,setMixed]=useState<number[]>([])
   const [mixing, setMixing] = useState<number>()
   const [second, setSecond] = useState<number>()
   const [confirmation, confirm] = useState<PackItem[]>()
-  const [awaitingReceipt, setAwaitingReceipt] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const longestSide = Math.max(bag.width, bag.height)
@@ -168,7 +171,7 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
   const item = bag.items.find(i => i.id === (heldId ?? selected)) ?? outside.at(-1) ?? reward ?? bag.items[0]
   const tips = useMemo(() => new Map(bag.items.map(i => [i.id, i.card
     ? cardTooltipContent(i, cards, bag)
-    : potionTooltipContent(i.definitionId, potions, potionUsesThisTurn?.[i.definitionId], i.brewed),
+    : potionTooltipContent(i.definitionId, potions, potionUsesThisTurn?.[i.definitionId], i.brewed, i.shape),
   ])), [bag, cards, potions, potionUsesThisTurn])
   const tooltip = (i?: PackItem) => i && !drag && !busy && !modal ? tips.get(i.id) ?? null : null
   const mixRestriction = drawBlocked ? '図鑑でポーションを解放してください。' : null
@@ -230,10 +233,10 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
     try {
       await onEdit(edit)
       if (edit.action === 'mix') {
+        setMixed([edit.itemId,edit.secondItemId])
         setMixing(undefined)
         select(edit.itemId)
       }
-      if (edit.action === 'close' && outside.some(i => i.origin === 'Event')) setAwaitingReceipt(true)
       if (close) onClose()
     } catch (err) {
       transfer.current = null
@@ -250,14 +253,14 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
     } else onClose()
   }
   function closeWindow() {
-    if (busy || awaitingReceipt) return
+    if (busy) return
     cancel()
     if (first) {
       setError('')
       setMixing(undefined)
     } else if (confirmation) confirm(undefined)
     else if (locked && !outside.length) onClose()
-    else if (outside.some(i => i.origin === 'Stored')) confirm(outside)
+    else if (outside.some(owned)) confirm(outside)
     else finish(outside)
   }
   useEffect(() => {
@@ -346,25 +349,17 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
     }}>
     {footprint(item, size, 'drag')}
   </div>
-  if (awaitingReceipt) return <div className="pack-layer">
-    <section ref={panel} className="pack-panel pack-receipt" role="dialog" aria-modal="true" aria-label="受け取り待ち">
-      <strong>{outside.map(name).join('、')}</strong>
-      <span>先に進むには、受け取りを済ませてください。</span>
-      <button type="button" className="pack-primary" autoFocus onClick={() => setAwaitingReceipt(false)}>受け取る</button>
-    </section>
-  </div>
   return <div className={'pack-layer' + (battle ? ' is-battle' : '') + (compact ? ' is-compact' : '')} {...handlers}
     data-dragging={!!drag || undefined}
     onClick={event => { event.stopPropagation(); if (event.target === event.currentTarget) closeWindow() }}>
     <section ref={panel} role="dialog" aria-modal="true" aria-label="バックパック" className="pack-panel">
       <header inert={modal}>
-        {shortcut
-          ? <div className="pack-mix-hint" role="status"><strong>離して調合</strong>{result}</div>
-          : <><img src={relicIcon('wide_backpack')} alt="" />バックパック</>}
+        <img src={relicIcon('wide_backpack')} alt="" />バックパック
         <span>{capacity(receivedBag)}</span>
       </header>
+      {shortcut && <div className="pack-mix-hint"><MixPreview recipe={shortcut.pair} uses={potionUsesThisTurn} /></div>}
       <div className="pack-board" inert={modal} onMouseLeave={() => setHover(undefined)}
-        style={{ gridTemplateColumns: 'repeat(' + bag.width + ', ' + size + 'px)', gridAutoRows: size }}>
+        style={{ gridTemplateColumns: 'repeat(' + bag.width + ', ' + size + 'px)', gridAutoRows: size, '--pack-cell': size + 'px' } as CSSProperties}>
         {board.map(({ p, owner, placement, clickTarget }) => (
           <PackSlot key={p.x + '-' + p.y} tooltip={tooltip(owner)} disabled={busy || !receivedBag || (!!first && (!owner || !recipes?.[owner.id]))}
             aria-label={(owner ? name(owner) : '空き') + ' ' + (p.x + 1) + '列 ' + (p.y + 1) + '行'}
@@ -393,10 +388,10 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
           const irregular = i.shape.includes('.')
           const anchor = irregular ? cells(i, i.position)[0] : i.position
           const bounds = irregular ? { width: size, height: size } : dimensions(i, size)
-          return <div key={i.id} className="pack-piece" data-item-id={i.id} data-lifted={drag?.id === i.id || undefined}
+          return <div key={i.id} className="pack-piece" data-mixed={i.brewed && mixed.includes(i.id)||undefined} onAnimationEnd={()=>setMixed([])} data-item-id={i.id} data-lifted={drag?.id === i.id || undefined}
             style={{ left: anchor.x * size, bottom: anchor.y * size, ...bounds }}>
             {face(i, size)}
-            {i.brewed && <span className="pack-brewed">調合</span>}
+            {i.brewed && <span className="pack-brewed">調合品</span>}
           </div>
         })}
         {!drag && (first ? ingredient && selectionFrame(ingredient, size) : item?.position && selectionFrame(item, size))}
@@ -457,7 +452,7 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
       </footer>
       {confirmation && <div className="pack-confirm" role="alertdialog" aria-label="外の品の確認">
         <strong>この品を廃棄しますか？</strong>
-        <p>{confirmation.filter(i => i.origin === 'Stored').map(name).join('、')}</p>
+        <p>{confirmation.filter(owned).map(name).join('、')}</p>
         <div className="pack-actions"><button type="button" autoFocus disabled={busy} onClick={() => confirm(undefined)}>戻る</button>
           <button type="button" className="pack-danger" disabled={busy || !!locked}
             onClick={() => finish(confirmation)}>廃棄して閉じる</button></div>

@@ -55,6 +55,8 @@ const HURRY = 1.12
 export const THROB = { lub: 0.42, dub: 0.63, fall: 0.006, hold: 0.04, rise: 0.11 } as const
 /** 先に作っておく小節の数。これだけ波がそろってから鳴らし始める。 */
 const HEAD_BARS = 2
+// 打楽器・撥弦の先頭標本は0とは限らない。小節頭の新しい音だけを1msで立ち上げ、前の音の余韻は残す。
+const DOWNBEAT_RISE = 0.001
 
 /** 1 曲の置き場所。楽器ごとの音量・左右・こだまを組み、小節を鳴る少し前に順に仕込む。 */
 class Sequencer {
@@ -159,7 +161,7 @@ class Sequencer {
 
   private queueWaves() {
     const seen = new Set<string>()
-    this.song.bars.forEach((tones, bar) => {
+    this.song.bars.slice(0, this.song.loopEnd).forEach((tones, bar) => {
       for (const { channel, midi, drum } of tones) {
         const { voice } = this.song.channels[channel]
         const name = voice === 'drums' ? drum! : voice
@@ -185,10 +187,6 @@ class Sequencer {
     if (this.nextBarTime === null || this.nextBarTime < now - 0.15) this.nextBarTime = now + 0.06
     while (this.nextBarTime < now + 0.3) {
       const bar = barAt(this.song, this.index)
-      if (bar === null) {
-        this.clearTimer()
-        return
-      }
       const { danger } = this.mood
       const rate = danger ? HURRY : 1
       if (rate !== this.marks.at(-1)?.rate) this.echo.delayTime.setTargetAtTime(this.song.echoSeconds / rate, this.nextBarTime, 0.05)
@@ -208,10 +206,11 @@ class Sequencer {
       // HP が残り少ない間だけの楽器は、その間だけ仕込む（速さと同じで、小節の頭から）。
       if (!bus || (layers?.safe === 0 && !danger)) continue
       const t = t0 + at / rate
+      const rise = at === 0 ? DOWNBEAT_RISE : 0
       if (voice === 'drums') {
-        this.synth.drum(bus, drum!, t, vel)
+        this.synth.drum(bus, drum!, t, vel, 1, rise)
         if (danger && (drum === 'lub' || drum === 'dub')) beats.push([t, THROB[drum]])
-      } else this.synth.note(bus, voice, t, seconds / rate, midi, vel)
+      } else this.synth.note(bus, voice, t, seconds / rate, midi, vel, rise)
     }
     // 楽譜は楽器ごと・打ち方ごとに並んでいるので、時刻の順に並べ直してから頼む。
     for (const [t, depth] of beats.sort(([a], [b]) => a - b)) this.pulse(t, depth)

@@ -429,11 +429,13 @@ export class BrowserAudioEngine implements AudioEngine {
       if (track.src.startsWith('crystal:')) {
         const context = this.ensureContext()
         if (!context) return
-        const buffer = await this.musicRenderer.render(track.src, context)
+        const { buffer, loopStart } = await this.musicRenderer.render(track.src, context, true)
         if (generation !== this.bgmGeneration || this.pendingBgm !== pending) return
         const source = context.createBufferSource()
         source.buffer = buffer
         source.loop = track.loop ?? true
+        source.loopStart = loopStart
+        source.loopEnd = buffer.duration
         const gain = context.createGain()
         gain.gain.value = 0
         source.connect(gain)
@@ -693,7 +695,7 @@ export class BrowserAudioEngine implements AudioEngine {
     if (cached) return cached
 
     if (src.startsWith('crystal:')) {
-      const request = this.effectsRenderer.render(src, context)
+      const request = this.effectsRenderer.render(src, context).then(({ buffer }) => buffer)
       this.bufferCache.set(src, request)
       return request
     }

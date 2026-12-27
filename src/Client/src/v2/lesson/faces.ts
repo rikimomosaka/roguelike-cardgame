@@ -10,6 +10,15 @@ export const STANDING_FOOT = { x: 348, y: 858 } as const
 /** 顔（髪のてっぺんから、あごまで）の真ん中。 */
 export const STANDING_FACE = { x: 321, y: 168 } as const
 
+/**
+ * 窓と帯に出す顔のアイコンが、絵のどこを出すか（絵の中の px の正方形）。絵そのものは切らない: 枠の中で大きく出すだけ（TutorFace.tsx）。
+ * どの表情の絵も顔の位置が同じなので、表情が替わっても、顔の位置と大きさは変わらない。
+ * BUST = 話す窓（頭から胸まで）、FACE_UP = 待つ間の帯（顔だけ。枠が小さいので、顔を大きく出す）。
+ */
+export type FaceCrop = { left: number; top: number; size: number }
+export const BUST: FaceCrop = { left: 202, top: 58, size: 270 }
+export const FACE_UP: FaceCrop = { left: 228, top: 64, size: 228 }
+
 export const standingOf = (face: Face): string => standingImage('tsukasa', face).src
 
 /** チュートリアルに出てくる表情（1 枚 150 KB ほど。使わない表情は読まない）。 */

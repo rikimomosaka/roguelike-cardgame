@@ -14,6 +14,13 @@ describe('起きた事の文', () => {
     expect(effectText(hit({ power: 4, guarded: 4 }))).toBe('4のアタックを受けた。ブロックで4を防いだ。HPは減っていない。')
   })
 
+  it('本人と護衛のジャストガードでブロックが減っていないことを明記する', () => {
+    expect(effectText(hit({ power:9, guarded:9, just:true, preserved:true })))
+      .toContain('ジャストガード！ブロックで9を防いだ。ブロックは消費しなかった。')
+    expect(effectText({ kind:'cover', just:true, amount:9, preserved:true }))
+      .toBe('ジャストガード！味方の代わりに9を防ぎ、ブロックは消費しなかった。')
+  })
+
   it('数が合わない時は、理由を推測せずに、当たった数だけを書く', () => {
     expect(effectText(hit({ power: 24, guarded: 6, dealt: 27, lost: 27 }))).toBe('24のアタックを受けた。ブロックで6を防いだ。残りの18は、27になって当たった。HPが27減った。')
     // 護衛が代わりに受けた数は、確かめられる。

@@ -73,6 +73,8 @@ describe('バックパック', () => {
     startDrag(source, button('暁光の神薬 1列 1行'))
     expect(screen.getByRole('status')).toHaveTextContent('離して調合')
     expect(screen.getByRole('status')).toHaveTextContent('回復薬を複製')
+    expect(screen.getByRole('status')).toHaveTextContent('HPを回復する')
+    expect(screen.getByLabelText('用語の説明')).toHaveTextContent('調合品')
     expect(container.querySelector('.pack-selection')).toHaveStyle({ left: '0px', bottom: '0px' })
     expect(container.querySelector('[data-preview=invalid]')).toBeNull()
     expect(screen.queryByRole('group', { name: '調合領域' })).toBeNull()
@@ -165,12 +167,36 @@ describe('バックパック', () => {
     expect(onEdit).toHaveBeenCalledTimes(1)
     expect(onEdit).toHaveBeenCalledWith({ action: 'mix', itemId: 1, secondItemId: 13 })
   })
-  it('調合と戦闘中の補足は本文に重ねず、説明ポップだけに出す', () => {
+  it('説明のマス数と形は個体に合わせ、空きマスは数えない', () => {
+    const item = { ...potion, position: { x: 0, y: 0 }, shape: '##/#.' }
+    render(<TooltipHost><BackpackWindow battle bag={pack(item)} onEdit={vi.fn()} onClose={vi.fn()} /></TooltipHost>)
+    fireEvent.mouseEnter(screen.getByRole('button', { name: /1列 1行/ }))
+    const tip = screen.getByRole('tooltip')
+    expect(tip).toHaveTextContent('3マス')
+    const grid = within(tip).getByRole('img', { name: '■■／■□' })
+    expect(Array.from(grid.children, cell => cell.hasAttribute('data-filled'))).toEqual([true, true, true, false])
+  })
+
+  it('調合品のバッジは「調合品」と出し、字の大きさの基準になるマスの幅を盤面に渡す', () => {
+    const brewed = { ...potion, id: 1, brewed: true, position: { x: 0, y: 0 } }
+    const { container } = render(<BackpackWindow battle bag={pack(brewed, potion)} onEdit={vi.fn()} onClose={vi.fn()} />)
+    const badges = container.querySelectorAll('.pack-brewed')
+    expect(badges).toHaveLength(1)
+    expect(badges[0].textContent).toBe('調合品')
+    expect(badges[0].closest('.pack-piece')).toHaveAttribute('data-item-id', '1')
+    // 3 文字になったので、狭いマス（7 マス以上の盤面）でも隣の品へはみ出さないよう、字の大きさをマスの幅から決める。
+    const board = container.querySelector<HTMLElement>('.pack-board')!
+    expect(board.style.getPropertyValue('--pack-cell')).toBe('41px')
+    expect(board.style.getPropertyValue('--pack-cell')).toBe(board.style.gridAutoRows)
+    expect(css.replace(/\r\n/g, '\n')).toMatch(/\.pack-brewed \{[^}]*font-size:min\(11px,calc\(\(var\(--pack-cell,41px\) - 5px\) \/ 3\)\)/)
+  })
+
+  it('調合品と戦闘中の補足は本文に重ねず、説明ポップだけに出す', () => {
     const dawn = { ...potion, definitionId: 'arle_dawn', brewed: true }
     render(<TooltipHost><BackpackWindow battle bag={pack(dawn)} onEdit={vi.fn()} onClose={vi.fn()} /></TooltipHost>)
     fireEvent.mouseEnter(button('暁光の神薬 3列 1行'))
     const tip = screen.getByRole('tooltip')
-    expect(tip.querySelector('.tip__desc')).toHaveTextContent('戦闘中/調合')
+    expect(tip.querySelector('.tip__desc')).toHaveTextContent('戦闘中/調合品')
     expect(tip.querySelector('.tip__desc')).not.toHaveTextContent('消滅')
     expect(tip.querySelector('.tip__refs')).toHaveTextContent('戦闘終了後に消滅する。')
     expect(tip.querySelector('.tip__refs')).toHaveTextContent('戦闘中のみ使用できる。')
@@ -396,17 +422,23 @@ describe('バックパック', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce())
   })
 
-  it('必須のイベント品を閉じると同じ品を受け取り直せる', async () => {
-    const bag = pack({ ...potion, origin: 'Event', position: null })
+  it('外のイベント品は受取を強制せず、購入済みの品だけ廃棄を確認する', async () => {
+    const pending = { ...potion, origin: 'Event' as const, position: null }
     const onEdit = vi.fn().mockResolvedValue(undefined)
-    render(<BackpackWindow bag={bag} onEdit={onEdit} onClose={vi.fn()} />)
+    const onClose = vi.fn()
+    const view = render(<BackpackWindow bag={pack(pending)} onEdit={onEdit} onClose={onClose} />)
+    await act(async () => fireEvent.click(button('閉じる')))
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(screen.queryByRole('dialog', { name: '受け取り待ち' })).toBeNull()
+    view.rerender(<BackpackWindow bag={pack({ ...pending, origin: 'Purchased' })} onEdit={onEdit} onClose={onClose} />)
     fireEvent.click(button('閉じる'))
-    expect(await screen.findByRole('dialog', { name: '受け取り待ち' })).toHaveTextContent('回復薬')
-    fireEvent.click(button('受け取る'))
-    expect(button('回復薬')).toBeEnabled()
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('回復薬')
+    fireEvent.click(button('戻る'))
     expect(onEdit).toHaveBeenCalledOnce()
-    fireEvent.click(button('空き 1列 1行'))
-    expect(onEdit).toHaveBeenLastCalledWith({ action: 'move', itemId: 13, position: { x: 0, y: 0 } })
+    fireEvent.click(button('閉じる'))
+    await act(async () => fireEvent.click(button('廃棄して閉じる')))
+    expect(onEdit).toHaveBeenCalledTimes(2)
+    expect(onEdit).toHaveBeenLastCalledWith({ action: 'close', confirmed: [13] })
   })
 
   it('見た目の位置から個体番号と左下の座標を送信する', () => {

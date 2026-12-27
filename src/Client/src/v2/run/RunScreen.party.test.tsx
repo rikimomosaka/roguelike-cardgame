@@ -12,8 +12,8 @@ import { RunScreen } from './RunScreen'
 
 const { server, stand, hub } = vi.hoisted(() => ({
   server: {
-    getCurrentRun: vi.fn(), moveToNode: vi.fn(), abandonRun: vi.fn(), chooseActStartRelic: vi.fn(), enterActStart: vi.fn(), proceedReward: vi.fn(), chooseEvent: vi.fn(), leaveMerchant: vi.fn(),
-    setActiveRunMember: vi.fn(),
+    getCurrentRun: vi.fn(), moveToNode: vi.fn(), abandonRun: vi.fn(), chooseActStartRelic: vi.fn(), enterActStart: vi.fn(), proceedReward: vi.fn(), chooseEvent: vi.fn(), leaveMerchant: vi.fn(), tradeAtMerchant: vi.fn(),
+    setActiveRunMember: vi.fn(), claimGold: vi.fn(), claimPotionIfFits: vi.fn(), buyFromMerchant: vi.fn(), editBackpack: vi.fn(),
   },
   stand: { sound: { se: vi.fn(), bgm: vi.fn(), stop: vi.fn(), duck: vi.fn(), combo: vi.fn() } },
   hub: { now: {} as Partial<RoomContextValue>, listeners: { run: new Set<() => void>(), battle: new Set<() => void>() } },
@@ -24,8 +24,14 @@ vi.mock('../../api/runs', async original => ({
   getCurrentRun: server.getCurrentRun, moveToNode: server.moveToNode, abandonRun: server.abandonRun, heartbeat: async () => undefined,
 }))
 vi.mock('../../api/actStart', () => ({ chooseActStartRelic: server.chooseActStartRelic, enterActStart: server.enterActStart }))
-vi.mock('../../api/rewards', async original => ({ ...await original<typeof import('../../api/rewards')>(), proceedReward: server.proceedReward }))
-vi.mock('../../api/merchant', () => ({ buyFromMerchant: vi.fn(), discardAtMerchant: vi.fn(), leaveMerchant: server.leaveMerchant }))
+vi.mock('../../api/rewards', async original => ({
+  ...await original<typeof import('../../api/rewards')>(),
+  proceedReward: server.proceedReward, claimGold: server.claimGold, claimPotionIfFits: server.claimPotionIfFits, editBackpack: server.editBackpack,
+}))
+vi.mock('../../api/merchant', async original => ({
+  ...await original<typeof import('../../api/merchant')>(),
+  buyFromMerchant: server.buyFromMerchant, discardAtMerchant: vi.fn(), leaveMerchant: server.leaveMerchant, tradeAtMerchant: server.tradeAtMerchant,
+}))
 vi.mock('../../api/event', () => ({ chooseEvent: server.chooseEvent, chooseEventRelic: vi.fn(), selectEventCards: vi.fn() }))
 vi.mock('../../context/AccountContext', () => ({ useAccount: () => ({ accountId: 'aki' }) }))
 vi.mock('../../room/RoomContext', () => ({ useRoom: () => hub.now }))
@@ -33,12 +39,12 @@ vi.mock('../../presentation', async original => ({
   ...await original<typeof import('../../presentation')>(), usePresentationSettings: () => ({ effectiveMotionLevel: 'off' }),
 }))
 vi.mock('../../hooks/useCharacterCatalog', () => {
-  const catalog = { default: { name: 'セラ' }, striker_shion: { name: 'シオン' }, striker_cain: { name: 'カイン' } }
-  return { useCharacterCatalog: () => ({ catalog, names: {}, loading: false }) }
+  const catalog = { default: { name: 'セラ' }, striker_shion: { name: 'シオン' }, striker_cain: { name: 'カイン' }, enhancer_lyra: { name: 'リラ' } }
+  return { useCharacterCatalog: () => ({ catalog, names: { default: 'セラ' }, loading: false }) }
 })
 vi.mock('../../hooks/useCardCatalog', () => {
   const catalog = { jab: { name: '小突き', rarity: 1, cardType: 'Attack', cost: 1, description: '', effects: [] } }
-  return { useCardCatalog: () => ({ names: { jab: '小突き' }, catalog }), usePotionCatalog: () => ({ names: {}, catalog: {} }) }
+  return { useCardCatalog: () => ({ names: { jab: '小突き' }, catalog }), usePotionCatalog: () => ({ names: {}, catalog: { tonic: { name: '強壮薬', shape: '#', description: '' } } }) }
 })
 vi.mock('../../hooks/useRelicCatalog', () => {
   const relic = (name: string) => ({ name, rarity: 'Common', effectText: '効く' })
@@ -55,7 +61,7 @@ vi.mock('../battle/BattleView', () => ({
   },
 }))
 
-const HEROES = ['default', 'striker_shion', 'striker_cain']
+const HEROES = ['default', 'striker_shion', 'striker_cain', 'enhancer_lyra']
 type Over = Partial<RunPartyMemberStateDto>
 const member = (slotIndex: number, over: Over = {}): RunPartyMemberStateDto => ({
   memberId: `player:${slotIndex}`, slotIndex, characterId: HEROES[slotIndex], controlMode: 'Human', currentHp: 50 - slotIndex, maxHp: 60, gold: 300, deck: [{ id: 'jab', upgraded: false }], relics: [],
@@ -107,6 +113,90 @@ afterEach(() => {
   cleanup()
   vi.useRealTimers()
   vi.restoreAllMocks()
+})
+
+describe('消耗品の自動収納', () => {
+  const bag = (count: number) => ({
+    width: 3, height: 3, items: Array.from({ length: count }, (_, x) => ({
+      id: x + 1, definitionId: 'fire_potion', shape: '#/#', origin: 'Stored' as const, position: { x, y: 0 }, consumable: false,
+    })),
+  })
+  const settle = () => act(async () => { await vi.advanceTimersByTimeAsync(3000) })
+
+  it.each([true, false])('一括受取で収納窓を開かず、入らない時は未受取で戻れる（収納可能 %s）', async fits => {
+    vi.useFakeTimers()
+    const reward = { potionId: 'fire_potion', potionClaimed: false }
+    open(trip([member(0, { ...spoils(reward), backpack: bag(fits ? 0 : 3) })]))
+    server.claimPotionIfFits.mockResolvedValue(fits)
+    server.getCurrentRun.mockResolvedValue(trip([member(0, {
+      ...spoils({ ...reward, goldClaimed: true, potionClaimed: fits }), backpack: bag(fits ? 1 : 3),
+    })]))
+    await press(button('まとめて受け取る'))
+    await settle()
+    expect(server.claimPotionIfFits).toHaveBeenCalledExactlyOnceWith('aki')
+    expect(document.querySelector('.pack-layer')).toBeNull()
+    expect(button(fits ? 'バックパック 2/9マス' : 'バックパック 6/9マス')).toBeInTheDocument()
+    if (!fits) {
+      expect(button('fire_potionを受け取る')).toBeEnabled()
+      await press(button('地図に戻る'))
+    }
+    expect(layer()).toBeNull()
+  })
+
+  it('イベントで収納済みの薬を受け取っても整理を挟まない', async () => {
+    vi.useFakeTimers()
+    open(trip([member(0, scene())]))
+    server.chooseEvent.mockResolvedValue(trip([member(0, { ...scene({ chosenIndex: 0 }), backpack: bag(1) })]))
+    await press(button('行動0'))
+    await settle()
+    expect(button('バックパック 2/9マス')).toBeInTheDocument()
+    expect(document.querySelector('.pack-layer')).toBeNull()
+    expect(button('地図に戻る')).toBeEnabled()
+  })
+
+  it('イベントで入らない薬は入手演出を出さず、閉じるだけで見送って進める', async () => {
+    vi.useFakeTimers()
+    const full = bag(3)
+    const outside = { ...full.items[0], id: 4, position: null, origin: 'Event' as const }
+    const resolved = scene({ chosenIndex: 0 })
+    open(trip([member(0, { ...scene(), backpack: full })]))
+    server.chooseEvent.mockResolvedValue(trip([member(0, {
+      ...resolved, backpack: { ...full, items: [...full.items, outside] },
+    })]))
+    server.getCurrentRun.mockResolvedValue(trip([member(0, { ...resolved, backpack: full })]))
+    await press(button('行動0'))
+    expect(screen.queryByText('ポーションを手に入れた')).toBeNull()
+    await settle()
+    await press(within(screen.getByRole('dialog', { name: 'バックパック' })).getByRole('button', { name: '閉じる' }))
+    expect(server.editBackpack).toHaveBeenCalledExactlyOnceWith('aki', { action: 'close', confirmed: [4], rewardCardId: undefined })
+    expect(document.querySelector('.pack-layer')).toBeNull()
+    expect(button('バックパック 6/9マス')).toBeInTheDocument()
+    await press(button('地図に戻る'))
+    expect(layer()).toBeNull()
+  })
+
+  it('商店は了承後に購入し、廃棄欄に届いた品を整理できる', async () => {
+    vi.useFakeTimers()
+    const stock = (sold: boolean) => ({
+      cards: [], relics: [], potions: [{ kind: 'potion', id: 'fire_potion', price: 250, sold }],
+      discardSlotUsed: false, discardPrice: 500,
+    })
+    const full = bag(3)
+    full.items.push(...full.items.map(item => ({ ...item, id: item.id + 3, definitionId: 'ward_token', shape: '#', position: { ...item.position, y: 2 } })))
+    open(trip([member(0, { activeMerchant: stock(false), backpack: full })]))
+    server.buyFromMerchant.mockResolvedValue(trip([member(0, {
+      activeMerchant: stock(true), gold: 50, backpack: {
+        ...full, items: [...full.items, { ...full.items[0], id: 7, position: null, origin: 'Purchased' }],
+      },
+    })]))
+    await press(button('fire_potion 250ゴールド'))
+    await press(button('購入する fire_potion 250ゴールド'))
+    expect(server.buyFromMerchant).not.toHaveBeenCalled()
+    await press(button('購入する（250ゴールド）'))
+    await settle()
+    expect(server.buyFromMerchant).toHaveBeenCalledExactlyOnceWith('aki', { kind: 'potion', id: 'fire_potion', confirmFull: true })
+    expect(document.querySelector('.pack-tray-items button')).toBeInTheDocument()
+  })
 })
 
 describe('1 人で何人も動かす旅', () => {
@@ -161,6 +251,31 @@ describe('1 人で何人も動かす旅', () => {
     // 新しいマスでは、先頭の人から。
     await waitFor(() => expect(layer()).toBe('rest'))
     expect(seated('player:0')).toBe(true)
+  })
+
+  it('ソロ4人でねだった商品は他3人の店に届き、支払ったキャラの応答で消える', async () => {
+    const ask = { tradeId: 'one', kind: 'potion' as const, id: 'tonic', price: 250,
+      recipientId: null, expiresAt: new Date(Date.now() + 120000).toISOString() }
+    const shop = (held: boolean, sold = false) => trip([0, 1, 2, 3].map(i => member(i, {
+      activeMerchant: {
+        cards: [], relics: [], potions: [{ kind: 'potion', id: ask.id, price: 250, sold: sold && i === 0 }],
+        discardSlotUsed: false, discardPrice: 500, trades: held && i === 0 ? [ask] : [],
+      },
+    })))
+    open(shop(false))
+    server.tradeAtMerchant.mockResolvedValueOnce(shop(true)).mockResolvedValueOnce(shop(false, true))
+    await press(button('強壮薬 250ゴールド'))
+    await press(button('ねだる'))
+    expect(server.tradeAtMerchant).toHaveBeenCalledWith('aki', 1, 2, { path: 'reserve', item: { kind: 'potion', id: ask.id, price: 250 } })
+    for (const name of ['シオン', 'カイン', 'リラ']) {
+      await press(button(new RegExp('^' + name + ' を操作する')))
+      expect(screen.getByRole('region', { name: '味方との取引' })).toHaveTextContent('セラ からのお願い')
+      expect(button('支払う')).toBeEnabled()
+    }
+    expect(server.setActiveRunMember).toHaveBeenLastCalledWith('player:3')
+    await press(button('支払う'))
+    expect(server.tradeAtMerchant).toHaveBeenLastCalledWith('aki', 1, 2, expect.objectContaining({ action: 'pay', tradeId: 'one' }))
+    expect(screen.queryByText('支払う')).toBeNull()
   })
 
   it('店は、買わずに出られるので、寄っていない人へ勝手には替えず、印で知らせる', async () => {

@@ -33,8 +33,9 @@ export type Song = {
   /** 小節ごとの和音（音がぶつかっていないかを確かめるのに使う）。 */
   harmony: ChordAt[][]
   barSeconds: number
-  /** 最後まで来たら戻る小節（前奏は 1 度だけ）。null なら、くり返さずに終わる。 */
-  loopFrom: number | null
+  /** 前奏の次に戻る小節と、終止部に入る直前の境界（0始まり、終端は含まない）。 */
+  loopFrom: number
+  loopEnd: number
   channels: Readonly<Record<string, Channel>>
   /** こだまの間隔（秒）。 */
   echoSeconds: number
@@ -44,7 +45,7 @@ export type Song = {
 
 type Kit = Partial<Record<Drum, string>>
 type Section = { chords: string; play: Record<string, Player | Kit> }
-type Sheet = { bpm: number; beats: number; gain: number; loopFrom: number | null; channels: Record<string, Channel>; sections: readonly Section[] }
+type Sheet = { bpm: number; beats: number; gain: number; loopFrom: number; loopEnd?: number; channels: Record<string, Channel>; sections: readonly Section[] }
 
 // 戦闘の曲は、場面で鳴り方が変わる。考えている間は、太鼓と金管の合いの手が消え、旋律・刻み・低音は遠のいて、こもる。
 // 考えている間だけ足す音は無い（前は時計のような高い音を足していたが、小さくこもった曲の上で目立ちすぎたので外した。2026-12-25）。
@@ -78,7 +79,7 @@ const ROAD = 'o5 d4. f8 b-2 | > c4. <b-8 g2 | a4. f8 d4 f4 | a2. r4 | b-4. a8 b-
 // ---------------------------------------------------------------- タイトル
 
 const TITLE: Sheet = {
-  bpm: 84, beats: 4, gain: 0.81, loopFrom: 4,
+  bpm: 84, beats: 4, gain: 0.81, loopFrom: 4, loopEnd: 28, // 終止の4小節を通らず、Bbから主題のCへ。
   channels: {
     harp: { voice: 'harp', level: 0.522, pan: -0.24, echo: 0.3 },
     pad: { voice: 'strings', level: 0.23 },
@@ -186,9 +187,9 @@ const MAP: Sheet = {
       timpani: groove('R...5...|R...5.5.', 36, { vel: 0.7 }),
       drums: { brush: 'X..xX..xX..xX.xx', kick: 'x.......x.......', crash: 'x...............|................|................|................|................|................|................|................' },
     } },
-    { chords: 'Bb | C | Dm | Dm/C | Bb | C | Dsus4 | D', play: {
-      violin: line(`${ROAD} | > d2 <g4 a4 | f+2. r4`),
-      flute: line(`${ROAD} | > d2 <g4 a4 | f+2. r4`, { vel: 0.55 }),
+    { chords: 'Bb | C | Dm | Dm/C | Bb | C | Dsus4 | A', play: {
+      violin: line(`${ROAD} | > d2 <g4 a4 | e2 a4 > c+4`),
+      flute: line(`${ROAD} | > d2 <g4 a4 | e2 a4 > c+4`, { vel: 0.55 }),
       horn: strike('X--.x--.X-------|X-------x-------', 57, { vel: 0.5 }),
       steps: arpeggio('0 2 3 2 4 2 3 2 0 2 3 2 4 3 2 1', { low: 46, ring: 0.8 }),
       bass: groove('R.R.R.5.', 33),
@@ -434,7 +435,7 @@ const SHOP: Sheet = {
 const REST_A = 'G | D/F# | Em7 | Bm7 | C | G/B | Am7 | D7'
 const LULLABY = 'o5 b4. a8 g4 | a2 d4 | g4. f+8 e4 | f+2. | e4. f+8 g4 | b2 g4 | a4. b8 > c4 | <a2.'
 const REST: Sheet = {
-  bpm: 84, beats: 3, gain: 0.75, loopFrom: 0,
+  bpm: 84, beats: 3, gain: 0.75, loopFrom: 0, loopEnd: 24, // D7から子守歌のGへ。
   channels: {
     harp: { voice: 'harp', level: 0.585, pan: -0.22, echo: 0.28 },
     ocarina: { voice: 'ocarina', level: 0.747, pan: 0.1, echo: 0.3 },
@@ -491,10 +492,10 @@ const EVENT: Sheet = {
   ],
 }
 
-// ---------------------------------------------------------------- 旅の終わり（主題が戻る。くり返さない）
+// ---------------------------------------------------------------- 旅の結果（歩いた道は初回だけ。主題の山場から主題へ戻る）
 
 const RESULT: Sheet = {
-  bpm: 76, beats: 4, gain: 0.8, loopFrom: null,
+  bpm: 76, beats: 4, gain: 0.8, loopFrom: 8, loopEnd: 16,
   channels: {
     box: { voice: 'musicbox', level: 0.952, pan: 0.1, echo: 0.3 },
     harp: { voice: 'harp', level: 0.642, pan: -0.24, echo: 0.3 },
@@ -575,7 +576,10 @@ function write(sheet: Sheet): Song {
     }
     tones.sort((a, b) => a.at - b.at)
   })
-  return { bars, harmony: all, barSeconds: beat * sheet.beats, loopFrom: sheet.loopFrom, channels: sheet.channels, echoSeconds: beat * 0.75, gain: sheet.gain }
+  const { loopFrom, loopEnd = bars.length } = sheet
+  if (!(0 <= loopFrom && loopFrom < loopEnd && loopEnd <= bars.length)) throw new RangeError('曲の反復区間が不正です')
+  return { bars, harmony: all, barSeconds: beat * sheet.beats, loopFrom, loopEnd,
+    channels: sheet.channels, echoSeconds: beat * 0.75, gain: sheet.gain }
 }
 
 const written = new Map<KvTrack, Song>()
@@ -589,13 +593,12 @@ export function songOf(id: SongId): Song {
   return id === track ? song : weave(song, id.slice(track.length + 1))
 }
 
-/** 曲を鳴らす順番で、index 番目に来る小節。もう無ければ null。 */
-export function barAt({ bars, loopFrom }: Song, index: number): number | null {
-  if (index < bars.length) return index
-  return loopFrom === null ? null : loopFrom + (index - loopFrom) % (bars.length - loopFrom)
+/** 通算の小節番号を譜面の位置へ変換する。旅の灯り用の時計は巻き戻さない。 */
+export function barAt({ loopFrom, loopEnd }: Song, index: number): number {
+  return index < loopEnd ? index : loopFrom + (index - loopEnd) % (loopEnd - loopFrom)
 }
 
 /** AudioProvider に渡す曲の形。 */
 export function kvTrack(id: SongId) {
-  return { id: `kv:${id}`, src: `kv:${id}`, loop: SHEETS[trackOf(id)].loopFrom !== null }
+  return { id: `kv:${id}`, src: `kv:${id}`, loop: true }
 }

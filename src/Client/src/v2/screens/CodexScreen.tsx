@@ -1,5 +1,5 @@
 // src/Client/src/v2/screens/CodexScreen.tsx
-// 図鑑（出会った人物・カード・レリック・ポーション・モンスター、持ち帰ったカード、旅の記録）。中身は v1 と同じ記録。
+// 図鑑（出会ったユニット・カード・レリック・ポーション・モンスター、持ち帰ったカード、旅の記録）。中身は v1 と同じ記録。
 // 古い書庫の、窓から光の差す床に、選んだ物が呼び出される。
 import { useEffect, useMemo, useState } from 'react'
 import { getBestiary } from '../../api/bestiary'

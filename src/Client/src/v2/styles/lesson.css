@@ -35,17 +35,38 @@
 /* 案内の帯が「1枚選ぶ」まで話すので、見出しは要らない。空いた分、カードパックと札が上がり、下に出る話の窓や帯に隠れない。 */
 .kv-lesson .kv-reward__cards { padding-top: 0; }
 .kv-lesson .kv-reward__cards > .kv-ribbon { display: none; }
-html[data-ui='v2'][data-compact] .kv-lesson .kv-reward__fan { --kv-pack-up: 52px; }
+/* スマホでは、カードパックをふだんのランと同じ分（compact.css の 31px）しか上げない。前はここで 52px まで上げていて、上のバーに触れていた
+   （上の端をなぞって破る所が、バーのすぐ下になる）。下げた分、話の窓が出ている間だけ、袋の下の端のぎざぎざが窓に隠れる（名前と枚数は隠れない）。 */
 
-.kv-talk__face { position: absolute; left: calc(50% - 676px); top: calc(100% - 530px); width: 430px; height: 624px; pointer-events: none; animation: kv-fade 200ms steps(5) both; }
-.kv-talk[data-high] .kv-talk__face { left: calc(50% - 566px); top: 26px; width: 202px; height: 293px; }
-.kv-talk__face > img { display: block; width: 100%; height: 100%; max-width: none; animation: kv-hop 260ms steps(4) both; }
-.kv-talk__face[data-shadow] > img { filter: brightness(0) drop-shadow(2px 0 0 #7f73e6) drop-shadow(-2px 0 0 #7f73e6) drop-shadow(0 -2px 0 #7f73e6); }
-@keyframes kv-hop { 0% { translate: 0 0; } 40% { translate: 0 -8px; } 100% { translate: 0 0; } }
+/* 案内役の顔のアイコン（lesson/TutorFace.tsx）。四角い枠の中に、会話の立ち絵の顔の周りだけを大きく出す（絵は切らない。絵を置く場所は部品が決める）。
+   表情が替わっても、顔の位置と大きさは変わらない（どの表情の絵も同じ置き方で、跳ねる動きも付けない）。 */
+.kv-tutorface {
+  position: absolute;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 4px solid transparent;
+  border-image: var(--kv-slot) 6 fill / 12px stretch;
+  background: var(--kv-well) padding-box;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.kv-tutorface > img { position: absolute; display: block; max-width: none; }
+.kv-tutorface[data-shadow] > img { filter: brightness(0) drop-shadow(2px 0 0 #7f73e6) drop-shadow(-2px 0 0 #7f73e6) drop-shadow(0 -2px 0 #7f73e6); }
+/* 話す窓では、頭から胸まで。窓の左の内側に置き、上は窓から 43px はみ出す（窓は幅 1160・高さ 206・下から 8px。上に出す時は、上から 120px）。 */
+.kv-talk__face { left: calc(50% - 558px); bottom: 21px; width: 236px; height: 236px; animation: kv-fade 200ms steps(5) both; }
+.kv-talk[data-high] .kv-talk__face { bottom: auto; top: 77px; }
 
-.kv-talk__name { position: absolute; left: 304px; top: -28px; font-size: var(--kv-fs-md); }
-.kv-talk[data-high] .kv-talk__name { left: 262px; }
-.kv-talk[data-look='none'] .kv-talk__name { left: 24px; }
+/* 名札は、窓の外（窓の兄弟）に置く。窓は開く時に clip-path で切り出される（pixel.css の kv-say）ので、窓の中に置くと、
+   窓の上へはみ出した上半分が、開く間は欠けて見えることがある（スマホで出た）。出た時から、動かさずに全部見せる。
+   場所は、窓の中にあった時と同じ: 窓（幅 1160・高さ 206・下から 8px）の内側の左から 304px、上の縁をまたぐ（上に 20px・中に 20px）。 */
+.kv-talk__name { position: absolute; left: calc(50% - 268px); bottom: 194px; font-size: var(--kv-fs-md); }
+.kv-talk[data-high] .kv-talk__name { bottom: auto; top: 100px; }
+.kv-talk[data-look='none'] .kv-talk__name { left: calc(50% - 548px); }
+/* 叫ぶ時は、窓と一緒に揺れる。 */
+.kv-talk__win[data-shout] + .kv-talk__name { animation: kv-quake-in 360ms steps(8) 80ms; }
+html[data-shake='off'] .kv-talk__win[data-shout] + .kv-talk__name { animation: none; }
+/* 字が届くまでは、窓と同じく出さない（pixel.css）。 */
+html[data-kv-font='wait'] .kv-talk__name { visibility: hidden; }
 .kv-talk :is(.kv-talk__text, .kv-talk__probe) { left: 276px; }
 /* 大写しの時は、枠の真ん中に出す。 */
 .kv-talk[data-look='none'] :is(.kv-talk__text, .kv-talk__probe) { left: 64px; text-align: center; }
@@ -77,6 +98,14 @@ html[data-shake='off'] .kv-talk__win[data-shout] { animation: kv-say 200ms steps
 .kv-talk__choices { position: absolute; right: 10px; bottom: calc(100% + 14px); display: grid; gap: 2px; width: 220px; padding: 6px; animation: kv-open 180ms steps(5) both; }
 
 
+/* 初めての人に、誘いの前に出す「音の設定」の窓（SoundAsk.tsx）。行は、設定の画面と同じ物（front.css の .kv-settings__row）。 */
+.kv-soundask { display: grid; gap: 10px; width: 640px; }
+.kv-soundask > .kv-sheet__title { margin-bottom: 2px; }
+.kv-soundask__lead { margin: 0; line-height: 1.7; }
+.kv-soundask__rows { display: grid; gap: 6px; padding: 8px 0; border-block: 2px solid var(--kv-line); }
+.kv-soundask :is(.kv-settings__row > label, .kv-settings__row > span:first-child, .kv-settings__note) { padding-left: 0; }
+.kv-soundask .kv-settings__trouble { margin-left: 0; }
+
 /* 初めての人に声をかける時は、後ろを少し暗くする。 */
 .kv-offer { position: absolute; inset: 0; z-index: 72; background: repeating-conic-gradient(rgba(7, 10, 28, 0.62) 0 25%, rgba(7, 10, 28, 0.34) 0 50%) 0 0 / 4px 4px; animation: kv-fade 240ms steps(4) both; }
 
@@ -103,8 +132,8 @@ html[data-shake='off'] .kv-talk__win[data-shout] { animation: kv-say 200ms steps
 /* サモンカードの窓の上に出すのは、その窓の案内だけ。 */
 .kv-band[data-over] { z-index: 68; }
 .kv-lesson:has(.kv-summon) .kv-band:not([data-over]) { visibility: hidden; }
-.kv-band__face { position: absolute; left: 8px; bottom: -4px; width: 124px; height: 180px; }
-.kv-band__face > img { display: block; width: 100%; height: 100%; max-width: none; animation: kv-hop 260ms steps(4) both; }
+/* 帯では、顔だけ。帯（高さ 109）の左の内側に置き、上は帯から 20px はみ出す。 */
+.kv-band__face { left: 6px; bottom: 5px; width: 124px; height: 124px; }
 .kv-band__name { position: absolute; left: 134px; top: -28px; font-size: var(--kv-fs-md); }
 .kv-band__text { position: absolute; left: 146px; right: 24px; top: 20px; margin: 0; font-size: calc(20px * var(--ui-scale-factor, 1)); line-height: 1.45; white-space: pre-line; text-shadow: var(--kv-shade); animation: kv-fade 120ms steps(3) both; }
 .kv-band[data-shout] .kv-band__text { left: 138px; right: 10px; top: 0; height: 92px; display: grid; place-items: center; line-height: 1; animation: kv-quake-in 360ms steps(8) both; }

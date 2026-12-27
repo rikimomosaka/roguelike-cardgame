@@ -31,6 +31,37 @@ function createBgmEngine() {
 }
 
 describe('BrowserAudioEngine BGM', () => {
+  it('uses the Worker loop offset in seconds on one source and stops it on mute', async () => {
+    const source = { connect: vi.fn(), disconnect: vi.fn(), start: vi.fn(), stop: vi.fn() }
+    const context = {
+      state: 'running', destination: {}, createBufferSource: vi.fn(() => source),
+      createBuffer: (_: number, length: number, sampleRate: number) =>
+        ({ duration: length / sampleRate, sampleRate, copyToChannel: vi.fn() }),
+      createGain: () => ({ gain: { value: 1 }, connect: vi.fn(), disconnect: vi.fn() }),
+    }
+    const messages: string[] = []
+    vi.stubGlobal('Worker', class {
+      onmessage!: (event: unknown) => void
+      terminate() {}
+      postMessage({ music }: { music: string }) {
+        messages.push(music)
+        this.onmessage({ data: { key: music, samples: new Float32Array(96000), loopStart: 24000 } })
+      }
+    })
+    try {
+      const engine = new BrowserAudioEngine({ createAudioContext: () => context as unknown as AudioContext })
+      const settings = { schemaVersion: 2, master: 50, bgm: 40, se: 80, voice: 80 } as const
+      engine.setSettings(settings)
+      engine.playBgm({ id: 'menu', src: 'crystal:title' }, { fadeMs: 0 })
+      await engine.unlock()
+      expect(messages).toEqual(['title'])
+      expect(source).toMatchObject({ loop: true, loopStart: 0.5, loopEnd: 2 })
+      expect(source.start).toHaveBeenCalledOnce()
+      engine.setSettings({ ...settings, bgm: 0 })
+      expect(source.stop).toHaveBeenCalledOnce()
+    } finally { vi.unstubAllGlobals() }
+  })
+
   it('queues BGM until unlock and applies master times BGM volume', async () => {
     const { engine, media } = createBgmEngine()
     engine.setSettings({ schemaVersion: 2, master: 50, bgm: 40, se: 80, voice: 80 })

@@ -1,7 +1,7 @@
 // src/Client/src/v2/battle/Controls.tsx
 // 戦闘の操作まわり。左: エナジーの器・戦技と奥義・ゲージ・山札。右: READY・AUTO・除外と捨札。
 // コンボの数は Combo.tsx、バックパックと収納済みの品は PackShelf.tsx。
-import { useMemo, type CSSProperties } from 'react'
+import { useMemo, useState, type CSSProperties, type FocusEvent, type MouseEvent, type PointerEvent, type TouchEvent } from 'react'
 import type { BattleStateDto } from '../../api/types'
 import { useTooltipTarget, type TooltipContent } from '../../components/Tooltip'
 import { battleIcon } from '../../presentation/assets'
@@ -10,22 +10,47 @@ import { ENERGY_CARRYOVER_DESCRIPTION, formatEnergyTooltipStatusLine } from '../
 import type { HeroTheme } from '../ui/heroThemes'
 import { usePressQuietTip } from '../ui/kvHooks'
 import { PixelNumber } from '../ui/PixelNumber'
-import { gaugeTicks, heroOf, type SkillView } from './battleModel'
+import { gaugeSpend, gaugeTicks, heroOf, type SkillView } from './battleModel'
 import { fieldLayout, type PileId, type Size } from './layout'
 
 const at = (point: { x: number; y: number }): CSSProperties => ({ left: point.x, top: point.y })
 
 // ---------------------------------------------------------------- 左: エナジー・戦技と奥義・ゲージ
 
-function SkillButton({ skill, onUse, hotkey }: { skill: SkillView; onUse: (id: SkillView['id']) => void; hotkey: string }) {
+/** キーで移ってきたフォーカスか（押した・触った時のフォーカスでは、カーソルや指が離れた後も予告が残ってしまう）。 */
+const byKey = (element: Element) => {
+  try { return element.matches(':focus-visible') } catch { return true }
+}
+
+type SkillProps = {
+  skill: SkillView
+  onUse: (id: SkillView['id']) => void
+  /** カーソルを合わせた・フォーカスした・指で押さえている間、その技（離れたら null）。ゲージに、使うと減る分を出す。 */
+  onAim: (id: SkillView['id'] | null) => void
+  hotkey: string
+}
+
+function SkillButton({ skill, onUse, onAim, hotkey }: SkillProps) {
   const { reason } = skill
   const tip = usePressQuietTip(useMemo<TooltipContent>(() => ({
     name: `${skill.kind}「${skill.name}」`,
     statusLine: [`ゲージ ${skill.gaugeCost}`, skill.energyCost > 0 ? `エナジー ${skill.energyCost}` : '', reason ? `(${reason})` : ''].filter(Boolean).join(' '),
     desc: skill.description,
   }), [reason, skill.description, skill.energyCost, skill.gaugeCost, skill.kind, skill.name]))
+  // 説明のポップと同じ時に、ゲージの予告も出す。指では、押さえている間だけ。
+  const aim = {
+    onMouseEnter: (event: MouseEvent) => { tip.onMouseEnter(event); onAim(skill.id) },
+    onMouseLeave: () => { tip.onMouseLeave(); onAim(null) },
+    onFocus: (event: FocusEvent<HTMLElement>) => { tip.onFocus(event); if (byKey(event.currentTarget)) onAim(skill.id) },
+    onBlur: (event: FocusEvent<HTMLElement>) => { tip.onBlur(event); onAim(null) },
+    onTouchStart: (event: TouchEvent) => { tip.onTouchStart(event); onAim(skill.id) },
+    onTouchEnd: () => { tip.onTouchEnd(); onAim(null) },
+    onTouchCancel: () => { tip.onTouchCancel(); onAim(null) },
+    // 指を離した後に届く、にせのマウスの動きでは出さない。
+    onPointerLeave: (event: PointerEvent) => { if (event.pointerType !== 'mouse') onAim(null) },
+  }
   return (
-    <button type="button" className="kv-skill" {...tip} data-skill={skill.id} data-usable={reason === null ? 'true' : undefined}
+    <button type="button" className="kv-skill" {...tip} {...aim} data-skill={skill.id} data-usable={reason === null ? 'true' : undefined}
       aria-disabled={reason !== null ? true : undefined} aria-label={`${skill.kind}「${skill.name}」 ゲージ${skill.gaugeCost}${reason ? ` ${reason}` : ''}`}
       aria-keyshortcuts={hotkey} onClick={() => onUse(skill.id)}>
       {/* 左の座に、要るゲージの数。 */}
@@ -56,6 +81,10 @@ export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace }: 
     name: 'エナジー', statusLine: formatEnergyTooltipStatusLine(energy, energyPerTurn), desc: ENERGY_CARRYOVER_DESCRIPTION,
   }), [energy, energyPerTurn]))
   const traced = onTrace !== null
+  // 見ている技を使うと減る分。使えない技では、何も出さない。
+  const [aimed, setAimed] = useState<SkillView['id'] | null>(null)
+  const aim = skills.find(skill => skill.id === aimed) ?? null
+  const spend = gaugeSpend(comboGauge, aim)
   const gaugeTip = useTooltipTarget(useMemo<TooltipContent>(() => ({
     name: 'ゲージ', statusLine: `(現在${comboGauge}/${COMBO_GAUGE_MAX})`,
     desc: `戦技と奥義に使う。${COMBO_GAUGE_DESCRIPTION}${traced ? '\n押すと、前のターンに何で増えたか・減ったかをたどれる。' : ''}`,
@@ -71,13 +100,18 @@ export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace }: 
         </div>
       </div>
       <div className="kv-skills" role="group" aria-label="戦技と奥義" data-kv-sound="off">
-        {skills.map(skill => <SkillButton key={skill.id} skill={skill} onUse={onSkill} hotkey={skill.id === 'tactical' ? 'q' : 'w'} />)}
+        {skills.map(skill => <SkillButton key={skill.id} skill={skill} onUse={onSkill} onAim={setAimed} hotkey={skill.id === 'tactical' ? 'q' : 'w'} />)}
       </div>
-      <div className="kv-gauge" {...gaugeTip} role="meter" aria-label="ゲージ" aria-valuemin={0} aria-valuemax={COMBO_GAUGE_MAX} aria-valuenow={comboGauge}>
-        <span className="kv-gauge__head" aria-hidden="true">ゲージ<PixelNumber key={comboGauge} value={comboGauge} tone="gold" /></span>
+      <div className="kv-gauge" {...gaugeTip} role="meter" aria-label="ゲージ" aria-valuemin={0} aria-valuemax={COMBO_GAUGE_MAX} aria-valuenow={comboGauge}
+        data-spend={spend > 0 ? spend : undefined} aria-valuetext={spend > 0 ? `${comboGauge}（使うと${comboGauge - spend}）` : undefined}>
+        <span className="kv-gauge__head" aria-hidden="true">
+          ゲージ
+          {spend > 0 && <b className="kv-gauge__spend">-{spend}</b>}
+          <PixelNumber key={comboGauge} value={comboGauge} tone="gold" />
+        </span>
         <span className="kv-gauge__bar" aria-hidden="true">
-          {gaugeTicks(comboGauge, skills).map((tick, index) => (
-            <i key={index} data-on={tick.filled ? 'true' : undefined} data-mark={tick.mark ?? undefined} style={{ transitionDelay: `${index * 24}ms` }} />
+          {gaugeTicks(comboGauge, skills, aim).map((tick, index) => (
+            <i key={index} data-on={tick.filled ? 'true' : undefined} data-mark={tick.mark ?? undefined} data-spend={tick.spend ? 'true' : undefined} style={{ transitionDelay: `${index * 24}ms` }} />
           ))}
         </span>
         {onTrace && <button type="button" className="kv-gauge__trace" aria-label="ゲージの前のターンの記録" onClick={onTrace} />}
@@ -102,7 +136,7 @@ type ReadyProps = {
   /** 残った主人公が全員 CPU: READY の代わりに、ターンを進める（押せない間は false）。 */
   advance: { now: boolean } | null
   onReady: () => void
-  onAuto: () => void
+  onAuto?: () => void
   onSkip: () => void
 }
 
@@ -129,10 +163,10 @@ export function TurnControls({ stage, ready, playing, disabled, calling, autoRes
           {ready ? '解除' : <PixelNumber value="READY" />}
         </button>
       )}
-      <button type="button" className="kv-auto" {...autoTip} onClick={onAuto} aria-keyshortcuts="a" aria-pressed={autoReserved || autoRunning}
+      {onAuto && <button type="button" className="kv-auto" {...autoTip} onClick={onAuto} aria-keyshortcuts="a" aria-pressed={autoReserved || autoRunning}
         aria-disabled={(disabled || ready) && !playing ? true : undefined}>
         {autoReserved ? 'AUTO 予約' : autoRunning ? 'AUTO 中' : 'AUTO'}
-      </button>
+      </button>}
     </div>
   )
 }

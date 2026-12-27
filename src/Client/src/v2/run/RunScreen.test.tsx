@@ -3,6 +3,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { useEffect, useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../../api/client'
 import type { EventInstanceDto, MerchantInventoryDto, PackItem, RunSnapshotDto, RunStateDto, TileKind } from '../../api/types'
 import { TooltipHost } from '../../components/Tooltip'
 import { forgetPen } from './penLines'
@@ -13,13 +14,16 @@ const { server, stand } = vi.hoisted(() => ({
     getCurrentRun: vi.fn(), moveToNode: vi.fn(), abandonRun: vi.fn(), heartbeat: vi.fn(async () => undefined),
     buyFromMerchant: vi.fn(), discardAtMerchant: vi.fn(), leaveMerchant: vi.fn(), chooseEvent: vi.fn(), chooseEventRelic: vi.fn(), selectEventCards: vi.fn(),
   },
-  stand: { sound: { se: vi.fn(), bgm: vi.fn(), stop: vi.fn(), duck: vi.fn(), combo: vi.fn() } },
+  stand: { potionsLoading: false, sound: { se: vi.fn(), bgm: vi.fn(), stop: vi.fn(), duck: vi.fn(), combo: vi.fn() } },
 }))
 vi.mock('../../api/runs', async original => ({
   ...await original<typeof import('../../api/runs')>(),
   getCurrentRun: server.getCurrentRun, moveToNode: server.moveToNode, abandonRun: server.abandonRun, heartbeat: server.heartbeat,
 }))
-vi.mock('../../api/merchant', () => ({ buyFromMerchant: server.buyFromMerchant, discardAtMerchant: server.discardAtMerchant, leaveMerchant: server.leaveMerchant }))
+vi.mock('../../api/merchant', async original => ({
+  ...await original<typeof import('../../api/merchant')>(),
+  buyFromMerchant: server.buyFromMerchant, discardAtMerchant: server.discardAtMerchant, leaveMerchant: server.leaveMerchant,
+}))
 vi.mock('../../api/event', () => ({ chooseEvent: server.chooseEvent, chooseEventRelic: server.chooseEventRelic, selectEventCards: server.selectEventCards }))
 vi.mock('../../context/AccountContext', () => ({ useAccount: () => ({ accountId: 'alice' }) }))
 vi.mock('../../presentation', async original => ({
@@ -31,7 +35,12 @@ vi.mock('../../hooks/useCardCatalog', () => {
   const catalog = { jab: card('小突き'), wall: card('鉄壁', 'Skill'), ache: { ...card('鈍痛', 'Curse'), rarity: 5 } }
   const names = Object.fromEntries(Object.entries(catalog).map(([id, { name }]) => [id, name]))
   const potions = { tonic: { name: '強壮薬', description: '攻勢を得る', rarity: 1 } }
-  return { useCardCatalog: () => ({ names, catalog }), usePotionCatalog: () => ({ names: { tonic: '強壮薬' }, catalog: potions }) }
+  return {
+    useCardCatalog: () => ({ names, catalog }),
+    usePotionCatalog: () => stand.potionsLoading
+      ? { names: {}, catalog: null, loading: true }
+      : { names: { tonic: '強壮薬' }, catalog: potions, loading: false },
+  }
 })
 vi.mock('../../hooks/useRelicCatalog', () => {
   const catalog = { lens: { name: '賢者のレンズ', rarity: 'Rare', effectText: '候補が増える' }, ember: { name: '残り火', rarity: 'Epic', effectText: '火が残る' } }
@@ -82,6 +91,7 @@ beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   for (const command of Object.values(server)) command.mockReset()
   server.heartbeat.mockResolvedValue(undefined)
+  stand.potionsLoading = false
   Object.values(stand.sound).forEach(cue => cue.mockClear())
 })
 afterEach(() => {
@@ -200,10 +210,67 @@ describe('商人', () => {
     expect(screen.queryByRole('button', { name: /^購入する/ })).toBeNull()
   })
 
-  it('買ったポーションは、上の帯へ飛び終えてから、しまう窓を開く。その間は、ほかの物を押せない', async () => {
-    const tonic: PackItem = { id: 1, definitionId: 'tonic', shape: '#', origin: 'Merchant', position: null, consumable: true }
-    server.buyFromMerchant.mockResolvedValue(trip('Merchant', { gold: 0, activeMerchant: inventory(), backpack: { width: 3, height: 3, items: [tonic] } }))
+  it('消耗品の形を読み込む間は消耗品だけ購入を待つ', async () => {
+    stand.potionsLoading = true
     open(shop())
+    await press(button('tonic 600ゴールド'))
+    expect(button(/^購入する/)).toBeDisabled()
+    await press(button('小突き'))
+    expect(button(/^購入する/)).toBeEnabled()
+    expect(server.buyFromMerchant).not.toHaveBeenCalled()
+  })
+
+  it('空きに入った購入品はすぐに容量へ反映し、整理を挟まず退店できる', async () => {
+    const tonic: PackItem = { id: 1, definitionId: 'tonic', shape: '#', origin: 'Stored', position: { x: 0, y: 0 }, consumable: false }
+    server.buyFromMerchant.mockResolvedValue(trip('Merchant', {
+      gold: 0, activeMerchant: inventory({ potions: [offer('potion', 'tonic', 600, true)] }),
+      backpack: { width: 3, height: 3, items: [tonic] },
+    }))
+    open(shop())
+    await press(button('強壮薬 600ゴールド'))
+    await press(button(/^購入する/))
+    expect(server.buyFromMerchant).toHaveBeenCalledExactlyOnceWith('alice', { kind: 'potion', id: 'tonic' })
+    expect(button('バックパック 1/9マス')).toBeInTheDocument()
+    expect(button('強壮薬（売切）')).toBeDisabled()
+    expect(button('立ち去る')).toBeEnabled()
+    expect(document.querySelector('.pack-layer')).toBeNull()
+  })
+
+  it('サーバーで初めて満杯と判明した時も購入の確認に戻り、キャンセルできる', async () => {
+    const title = 'バックパックがいっぱいですが購入しますか？'
+    server.buyFromMerchant.mockRejectedValueOnce(new ApiError(409, JSON.stringify({ title })))
+    server.getCurrentRun.mockResolvedValue(shop())
+    open(shop())
+    await press(button('強壮薬 600ゴールド'))
+    await press(button(/^購入する/))
+    expect(screen.getByRole('dialog', { name: '消耗品の購入' })).toHaveTextContent(title)
+    expect(stand.sound.se).not.toHaveBeenCalledWith('purchase')
+    expect(screen.queryByText(/取引に失敗/)).toBeNull()
+    await press(button('キャンセル'))
+    expect(server.buyFromMerchant).toHaveBeenCalledExactlyOnceWith('alice', { kind: 'potion', id: 'tonic' })
+    expect(button('強壮薬 600ゴールド')).toBeEnabled()
+    expect(screen.getByRole('group', { name: 'ゴールド 600' })).toBeInTheDocument()
+  })
+
+  it('満杯以外の409で廃棄欄への購入を提案しない', async () => {
+    server.buyFromMerchant.mockRejectedValueOnce(new ApiError(409, JSON.stringify({ title: '売り切れ' })))
+    server.getCurrentRun.mockResolvedValue(shop({ potions: [offer('potion', 'tonic', 600, true)] }))
+    open(shop())
+    await press(button('強壮薬 600ゴールド'))
+    await press(button(/^購入する/))
+    expect(screen.queryByRole('dialog', { name: '消耗品の購入' })).toBeNull()
+    expect(document.querySelector('.kv-toast')).toHaveTextContent('取引に失敗')
+    expect(button('強壮薬（売切）')).toBeDisabled()
+  })
+
+  it('満杯を了承して買った品は、上の帯へ飛び終えてから整理を開く。その間はほかの物を押せない', async () => {
+    const full: PackItem = { id: 1, definitionId: 'box', shape: '###/###/###', origin: 'Stored', position: { x: 0, y: 0 }, consumable: false }
+    const tonic: PackItem = { id: 2, definitionId: 'tonic', shape: '#', origin: 'Purchased', position: null, consumable: false }
+    server.buyFromMerchant.mockResolvedValue(trip('Merchant', {
+      gold: 0, activeMerchant: inventory({ potions: [offer('potion', 'tonic', 600, true)] }),
+      backpack: { width: 3, height: 3, items: [full, tonic] },
+    }))
+    open(trip('Merchant', { activeMerchant: inventory(), backpack: { width: 3, height: 3, items: [full] } }))
     const flyer = document.createElement('div')
     flyer.className = 'kv-flyer'
     document.body.append(flyer)
@@ -211,6 +278,9 @@ describe('商人', () => {
     const pass = (ms: number) => act(async () => { await new Promise(resolve => { setTimeout(resolve, ms) }) })
     await press(button('強壮薬 600ゴールド'))
     await press(button(/^購入する/))
+    expect(server.buyFromMerchant).not.toHaveBeenCalled()
+    await press(button('購入する（600ゴールド）'))
+    expect(server.buyFromMerchant).toHaveBeenCalledExactlyOnceWith('alice', { kind: 'potion', id: 'tonic', confirmFull: true })
     await pass(260)
     expect(pack()).toBeNull()
     expect(button(/^立ち去る/)).toBeDisabled()

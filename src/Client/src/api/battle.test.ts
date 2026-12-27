@@ -3,6 +3,7 @@ import {
   endTurn,
   getBattleReplay,
   setBattleReady,
+  setBattleTarget,
   useTacticalSkill,
   useUltimateSkill,
 } from './battle'
@@ -65,6 +66,20 @@ describe('participant battle api', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals()
+  })
+
+  it('味方の選択は通常の対象と操作席だけを送り、応答のかばう先を保つ', async () => {
+    const selection = {
+      side: 'Ally' as const, slotIndex: 2, participantId: 'p', actorInstanceId: 'g',
+      commandId: 'select', expectedRevision: 3,
+    }
+    const oldRequest = { ...selection, guardTargetInstanceId: 'stale', clearGuardTarget: true }
+    const response = { participants: [{ actorInstanceId: 'g', guardTargetInstanceId: 'a' }] }
+    fetchMock.mockResolvedValue(new Response(JSON.stringify(response)))
+    expect(await setBattleTarget('alice', oldRequest)).toEqual(response)
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('/api/v1/runs/current/battle/set-target')
+    expect(JSON.parse(init.body as string)).toEqual(selection)
   })
 
   it('posts an optimistic Ready toggle with the participant id', async () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { BattleStateDto, CharacterSkillCatalogEntryDto, PendingChoiceDto } from '../../api/types'
 import type { HandCardDemo } from '../../screens/BattleScreen'
 import {
-  choiceCards, choiceTitle, choiceWord, comboView, costChangeLine, costMoved, counterpart, encounterLine, gaugeTicks, hasPlayableCard, skillViews, statusRef, toggleChoice,
+  choiceCards, choiceTitle, choiceWord, comboView, costChangeLine, costMoved, counterpart, encounterLine, foeBands, gaugeSpend, gaugeTicks, hasPlayableCard, skillViews, statusRef, toggleChoice,
   ultimateNews, type SkillView,
 } from './battleModel'
 import { actor, card, participant, state } from './testBattle'
@@ -73,6 +73,34 @@ describe('skillViews', () => {
     const ticks = gaugeTicks(4, skillViews(state({ comboGauge: 4 }), both, free))
     expect(ticks.filter(tick => tick.filled)).toHaveLength(4)
     expect(ticks.flatMap((tick, index) => tick.mark ? [[index + 1, tick.mark]] : [])).toEqual([[3, 'tactical'], [7, 'ultimate']])
+    // 技を見ていない時は、減る予告の目盛りは無い。
+    expect(ticks.some(tick => tick.spend)).toBe(false)
+  })
+
+  it('使える技を見ている間、使うと減る分の目盛り（貯まっている上から必要な数）に予告を付ける', () => {
+    const views = skillViews(state({ comboGauge: 8 }), both, free)
+    const spent = (aim: SkillView | null) => gaugeTicks(8, views, aim).flatMap((tick, index) => tick.spend ? [index + 1] : [])
+    expect(spent(views[0])).toEqual([6, 7, 8])
+    expect(spent(views[1])).toEqual([2, 3, 4, 5, 6, 7, 8])
+    expect(spent(null)).toEqual([])
+    expect(gaugeSpend(8, views[0])).toBe(3)
+    // 貯まっている目盛りの数は、予告の間も変わらない。
+    expect(gaugeTicks(8, views, views[0]).filter(tick => tick.filled)).toHaveLength(8)
+  })
+
+  it('使えない技（ゲージ不足・READY 中・解決中・回数切れ）では、減る予告を出さない', () => {
+    const none = (views: readonly SkillView[], gauge: number) => views.every(view => gaugeSpend(gauge, view) === 0 && !gaugeTicks(gauge, views, view).some(tick => tick.spend))
+    // ゲージ不足: 戦技は足りるが、奥義は足りない。
+    const short = skillViews(state({ comboGauge: 4 }), both, free)
+    expect(gaugeSpend(4, short[0])).toBe(3)
+    expect(gaugeSpend(4, short[1])).toBe(0)
+    expect(gaugeTicks(4, short, short[1]).some(tick => tick.spend)).toBe(false)
+    expect(none(skillViews(state({ comboGauge: 10 }), both, { busy: false, ready: true }), 10)).toBe(true)
+    expect(none(skillViews(state({ comboGauge: 10 }), both, { busy: true, ready: false }), 10)).toBe(true)
+    expect(none(skillViews(state({ comboGauge: 10, characterSkillsRestricted: true }), both, free), 10)).toBe(true)
+    const usedUp = skillViews(state({ comboGauge: 10, characterSkillUsesThisTurn: { tactical: 1 }, usedCharacterSkillIdsThisTurn: ['tactical'] }), both, free)
+    expect(usedUp[0].reason).not.toBeNull()
+    expect(gaugeSpend(10, usedUp[0])).toBe(0)
   })
 })
 
@@ -146,6 +174,52 @@ describe('戦いの始まりの一言', () => {
     expect(encounterLine(['盗賊', 'スライム', 'スライム'])).toBe('盗賊とスライムが現れた！')
     expect(encounterLine(['盗賊', 'スライム', '狼'])).toBe('盗賊たちが現れた！')
     expect(encounterLine([])).toBe('敵が現れた！')
+  })
+})
+
+describe('強敵・ボスの名乗りの帯', () => {
+  const stage = { width: 1280, height: 720 }
+  /** 帯を並べてよい範囲（上の帯の下 + 位の札の分 〜 手札と操作の道具の上）。 */
+  const TOP = 62 + 34
+  const FOOT = stage.height - 236
+
+  it('敵 1 体につき 1 本。同じ名前の敵も、まとめずに 1 体ずつ、上から順に並べる', () => {
+    const bands = foeBands(['洞窟コウモリ', '洞窟コウモリ', '盗賊の頭'], stage)
+    expect(bands.map(band => band.name)).toEqual(['洞窟コウモリ', '洞窟コウモリ', '盗賊の頭'])
+    expect(bands.map(band => band.y)).toEqual([...bands.map(band => band.y)].sort((a, b) => a - b))
+    expect(new Set(bands.map(band => band.y)).size).toBe(3)
+  })
+
+  it('1 体の時は、今までと同じ太さ・字の大きさ・高さ', () => {
+    const [band] = foeBands(['古の番人'], stage)
+    expect(band).toMatchObject({ name: '古の番人', thick: 184, font: 64 })
+    expect(Math.abs(band.y - stage.height * 0.27)).toBeLessThanOrEqual(2)
+  })
+
+  it('敵が多くても、全員の帯が範囲の中に収まり、重ならない', () => {
+    for (const count of [2, 3, 4, 5, 6, 8, 12]) {
+      const bands = foeBands(Array.from({ length: count }, (_unused, index) => `敵${index + 1}`), stage)
+      expect(bands).toHaveLength(count)
+      const tops = bands.map(band => band.y - band.thick / 2)
+      const feet = bands.map(band => band.y + band.thick / 2)
+      expect(tops[0]).toBeGreaterThanOrEqual(TOP)
+      expect(feet[count - 1]).toBeLessThanOrEqual(FOOT)
+      expect(tops.slice(1).every((top, index) => top >= feet[index])).toBe(true)
+      expect(bands.every(band => band.font >= 12 && band.font <= band.thick)).toBe(true)
+    }
+  })
+
+  it('本数が増えるほど、帯は細く・字は小さくなる（太くはならない）', () => {
+    const first = [1, 2, 3, 4, 6, 8, 12].map(count => foeBands(Array.from({ length: count }, () => '敵'), stage)[0])
+    expect(first.map(band => band.thick)).toEqual([...first.map(band => band.thick)].sort((a, b) => b - a))
+    expect(first.map(band => band.font)).toEqual([...first.map(band => band.font)].sort((a, b) => b - a))
+  })
+
+  it('長い名前は、字を小さくして、舞台の幅に収める', () => {
+    const name = 'とてもとても長い名前の古代遺跡の番人ゴーレム・改'
+    const [band] = foeBands([name], stage)
+    expect(band.font).toBeLessThan(64)
+    expect(band.font * name.length).toBeLessThanOrEqual(stage.width - 200)
   })
 })
 

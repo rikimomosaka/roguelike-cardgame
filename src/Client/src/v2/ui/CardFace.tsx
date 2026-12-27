@@ -6,6 +6,8 @@ import { createPortal } from 'react-dom'
 import { Card } from '../../components/Card'
 import { CardDesc, extractCardDescRefs, type CardDescRef } from '../../components/CardDesc'
 import { cardDisplay, type CardInstanceText } from '../../components/cardDisplay'
+import { ReagentList } from '../../components/ReagentList'
+import { mentionsReagent } from '../../components/reagents'
 import { useCardCatalog } from '../../hooks/useCardCatalog'
 import { useUnitCatalog } from '../../hooks/useUnitCatalog'
 import { onFace, placeNote, useCardNote, type NoteState } from './cardNote'
@@ -92,17 +94,33 @@ export function CardNote({ anchor, name, text, zoom, head, breakdown, compare, u
   const { names } = useCardCatalog()
   const { names: units } = useUnitCatalog()
   const refs = useMemo(() => extractCardDescRefs(text, names), [names, text])
+  // 文に「試薬」が出てくる時（アルルの戦技・奥義など）は、該当する品も添える（カタログに無ければ、何も出ない）。
+  const reagents = mentionsReagent(text)
   const inner = !!breakdown && describesStats(text)
   useLayoutEffect(() => {
     const box = boxRef.current
     if (!box) return
-    const place = placeNote(stageRect(anchor), { width: box.offsetWidth, height: box.offsetHeight }, stage)
-    box.style.left = `${place.left}px`
-    box.style.top = `${place.top}px`
-    box.dataset.side = place.side
+    const put = () => {
+      const place = placeNote(stageRect(anchor), { width: box.offsetWidth, height: box.offsetHeight }, stage)
+      box.style.left = `${place.left}px`
+      box.style.top = `${place.top}px`
+      box.dataset.side = place.side
+    }
+    put()
+    // 「試薬」の品は、消耗品のカタログを読んでから出て、効果の文もその後で組まれる。大きさが変わったら、舞台からはみ出さないよう置き直す。
+    if (!reagents || typeof ResizeObserver === 'undefined') return
+    let last = `${box.offsetWidth}x${box.offsetHeight}`
+    const observer = new ResizeObserver(() => {
+      const size = `${box.offsetWidth}x${box.offsetHeight}`
+      if (size === last) return
+      last = size
+      put()
+    })
+    observer.observe(box)
+    return () => observer.disconnect()
   })
   const host = anchor.closest('.kv-app')
-  const words = !!head || inner || refs.length > 0
+  const words = !!head || inner || refs.length > 0 || reagents
   if (!host || (!zoom && !words && !compare)) return null
   return createPortal(
     <div ref={boxRef} className="kv-cardnote" role="note" aria-label={`${name}の説明`}>
@@ -112,6 +130,7 @@ export function CardNote({ anchor, name, text, zoom, head, breakdown, compare, u
           {head}
           {inner && <div className="kv-note__full"><CardDesc text={text} cardNames={names} unitNames={units} compress={false} /></div>}
           <CardTerms refs={refs} />
+          {reagents && <ReagentList variant="note" />}
         </div>
       )}
     </div>,
@@ -148,6 +167,8 @@ export function CardFace({ cardId, upgraded, instance, scale = 1 }: SlotProps) {
 type PickProps = SlotProps & {
   pressed?: boolean
   disabled?: boolean
+  /** この札は選べない（強化できないカードなど）。暗く出して、押しても・キーでも選べない。添え書きは見られる。 */
+  locked?: boolean
   /** 添え書きを、まだ出さない。 */
   quiet?: boolean
   /** 強化した姿（強化済みなら元の姿）で見せる。見比べるボタンが、札の外にある画面で使う。 */
@@ -158,13 +179,14 @@ type PickProps = SlotProps & {
 }
 
 /** 押して選べる札。指では、長押しで添え書きが出る。 */
-export function CardPick({ cardId, upgraded, instance, scale = 1, pressed, disabled, quiet, flip, onNote, onPick }: PickProps) {
+export function CardPick({ cardId, upgraded, instance, scale = 1, pressed, disabled, locked, quiet, flip, onNote, onPick }: PickProps) {
   const { catalog, names } = useCardCatalog()
   const { anchor, flipped, compare, handlers } = useCardNote()
   const shown = (flipped || flip) && catalog?.[cardId]?.upgradedDescription ? !upgraded : upgraded
   const tell = useEffectEvent((note: NoteState | null) => onNote?.(note))
   const open = anchor !== null
   const held = compare !== null
+  const off = disabled || locked
   useEffect(() => {
     if (!open) return
     tell({ upgraded: !!shown, held })
@@ -174,15 +196,16 @@ export function CardPick({ cardId, upgraded, instance, scale = 1, pressed, disab
     <div
       className="kv-pick"
       role="button"
-      tabIndex={disabled ? -1 : 0}
-      aria-pressed={pressed}
-      aria-disabled={disabled ? true : undefined}
-      aria-label={`${names[cardId] ?? cardId}${upgraded ? '＋' : ''}`}
+      tabIndex={off ? -1 : 0}
+      aria-pressed={locked ? undefined : pressed}
+      aria-disabled={off ? true : undefined}
+      aria-label={`${names[cardId] ?? cardId}${upgraded ? '＋' : ''}${locked ? '（選べません）' : ''}`}
       data-card-id={cardId}
+      data-locked={locked ? 'true' : undefined}
       {...handlers}
-      onClick={(event) => { if (!disabled && onFace(event)) onPick() }}
+      onClick={(event) => { if (!off && onFace(event)) onPick() }}
       onKeyDown={(event) => {
-        if (disabled || !onFace(event) || (event.key !== 'Enter' && event.key !== ' ')) return
+        if (off || !onFace(event) || (event.key !== 'Enter' && event.key !== ' ')) return
         event.preventDefault()
         onPick()
       }}

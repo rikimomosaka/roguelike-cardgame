@@ -68,11 +68,11 @@ const PLACES = {
   select: { art: own('places', 'observatory'), focus: [0.5, 0.94], vanish: [0.35, 0.5], air: 'dust', light: 1.12 },
   /** ルームの待合: 染め物屋の中庭。 */
   lobby: { art: own('places', 'dyehouse'), focus: [0.5, 0.94], vanish: [0.2, 0.55], air: 'dust', noFire: true },
-  /** 図鑑: 大昔の骨と貝の残る丘。 */
-  codex: {
-    art: own('places', 'fossils'), focus: [0.5, 0.94], vanish: [0.3, 0.45], air: 'dust', noFire: true,
-    mist: { top: 90, bottom: 170, color: BLUE_MIST, power: 0.4 },
-  },
+  /**
+   * 図鑑: 大昔の骨と貝を集めた資料室。見ている姿は、床の輪（真ん中は絵の (186, 270)）の上に立つ（2026-12-27〜。前の絵は床が無く、浮いて見えた）。
+   * 姿の足元は codex.css の .kv-exhibit が決める。どちらかを動かす時は、もう片方も合わせる。
+   */
+  codex: { art: own('places', 'fossil_hall'), focus: [0.5, 0.94], vanish: [0.45, 0.4], air: 'dust' },
   /** 設定: 時計塔の機械室。 */
   settings: {
     art: own('places', 'clockworks'), focus: [0.5, 0.6], vanish: [0.6, 0.5], air: 'dust', noFire: true,
@@ -205,7 +205,7 @@ const OWN_ART: ReadonlySet<string> = new Set([
 /** 差し替えた絵の名前。端末に残った前の絵と取り違えないよう、イベントの ID とは別の名前にする。 */
 const REPAINTED: Readonly<Record<string, string>> = { thorn_chalice: 'thorn_chalice_2' }
 /** イベントの景色。この画面だけの絵があればそれを、無ければイベントに決めてある背景（それも無ければ、イベントと同じ名前）を使う。 */
-export const eventPlace = (eventId: string, backgroundId?: string | null): PlaceId => `event:${OWN_ART.has(eventId) ? eventId : backgroundId ?? eventId}`
+export const eventPlace = (eventId: string, backgroundId?: string | null): PlaceId => `event:${(import.meta.env.DEV && typeof window !== "undefined" && window.developmentArt?.["events/"+eventId]) || OWN_ART.has(eventId) ? eventId : backgroundId ?? eventId}`
 
 /** 主役が左に描いてあるイベントの絵。ほかの絵は、主役が右にある（左は暗く空けてある）。 */
 const SUBJECT_ON_LEFT: ReadonlySet<string> = new Set(['blessing_fountain', 'training_ground', 'travelers_camp'])
@@ -280,7 +280,7 @@ export function placeOf(id: PlaceId): Place {
   if (id.startsWith('hero:')) return { ...HERO_PLACES[name], art: own('showcase', name) }
   return {
     focus: [0.5, 0.5], vanish: [0.5, 0.42], air: 'dust', light: 1.08, ...EVENT_LIGHT[name],
-    art: OWN_ART.has(name) ? own('events', REPAINTED[name] ?? name) : background('events', name),
+    art: (import.meta.env.DEV && typeof window !== 'undefined' && window.developmentArt?.['events/'+name]) || (OWN_ART.has(name) ? own('events', REPAINTED[name] ?? name) : background('events', name)),
   }
 }
 

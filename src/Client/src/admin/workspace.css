@@ -1,0 +1,264 @@
+/* データ管理（開発用）。ゲームの見た目とは別の、道具としての画面。ブラウザーの広さをそのまま使う。
+   決まり: いつも出ている操作は位置を変えない（使えない時は灰色にするだけ）。後から出る知らせは、先に場所を取ってある行に出す。 */
+.admin { --bg:#101723; --panel:#172131; --bar:#1d2a3d; --line:#33445c; --ink:#e7ecf5; --dim:#a9bdd2; --head:#ffe3a6; --on:#295f70;
+  --ok:#8fe0a8; --warn:#ffd27a; --bad:#ffa497;
+  color:var(--ink); background:var(--bg); height:100dvh; position:relative; overflow:clip; display:flex; flex-direction:column; font-size:14px; line-height:1.45 }
+.admin * { box-sizing:border-box; user-select:text }
+.admin.admin-wait { align-items:center; justify-content:center; gap:10px }
+.admin :is(h2,h3,h4) { font-size:14px; color:var(--head); margin:0; font-weight:700 }
+.admin p { margin:0 }
+.admin :is(input,textarea,button,select,.button) { color:inherit; background:#243248; font:inherit; border:1px solid #57718a; padding:3px 9px; min-height:30px; max-width:100%; border-radius:4px; margin:0 }
+.admin :is(input,textarea,select) { background:#0e1724 }
+.admin :is(button,summary,select,.button) { cursor:pointer }
+.admin .button { display:inline-flex; align-items:center; text-decoration:none; position:relative; color:var(--ink) }
+.admin .button input { position:absolute; inset:0; width:100%; min-height:0; opacity:0; cursor:pointer }
+.admin .button[aria-disabled=true] { opacity:.45; pointer-events:none }
+.admin :is(button,.button):hover:not(:disabled) { background:#2f4a66 }
+.admin button[aria-pressed=true] { background:var(--on); border-color:#7fd0e0 }
+.admin button:disabled { opacity:.45; cursor:default }
+.admin input[type=checkbox] { min-height:0; width:16px; height:16px; padding:0; margin:0 6px 0 0; flex:none }
+.admin input[type=number] { width:7em }
+.admin input[type=file] { padding:2px }
+.admin textarea { display:block; width:100%; min-height:64px }
+.admin :is(input,textarea,select,button,.button,summary):focus-visible,.admin .button:focus-within { outline:2px solid #ffdc89; outline-offset:1px }
+.admin summary { min-height:30px; padding:4px 0; color:#c8def8 }
+.admin details { margin:4px 0 }
+.admin pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:4px 0; font-size:12px; background:#0c131e; border:1px solid #26364b; border-radius:4px; padding:6px 8px }
+.admin img { max-width:100%; image-rendering:pixelated }
+.admin a { color:#a1e6ff }
+.admin :is(code,small) { color:var(--dim); font-size:12px; font-weight:400 }
+.admin .grow { flex:1 }
+.admin .empty { color:var(--dim); padding:14px 12px }
+.admin .problem { min-height:21px; color:var(--bad) }
+.admin .chip { border:1px solid var(--line); border-radius:10px; padding:1px 9px; font-size:12px; white-space:nowrap }
+.admin .chip[data-tone=warn] { color:var(--warn); border-color:var(--warn) }
+.admin .chip[data-tone=ok] { color:var(--ok) }
+.admin .seg { display:inline-flex }
+.admin .seg button { border-radius:0; margin-left:-1px }
+.admin .seg button:first-child { border-radius:4px 0 0 4px; margin-left:0 }
+.admin .seg button:last-child { border-radius:0 4px 4px 0 }
+.admin label.check { display:inline-flex; align-items:center; white-space:nowrap; margin:0 }
+
+/* 上の帯と、状態の行（いつも 1 行ぶん）。 */
+.admin .bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 10px; background:var(--bar) }
+.admin .status { display:flex; align-items:center; gap:10px; height:28px; flex:none; padding:0 10px; background:#16202f; border-block:1px solid var(--line); white-space:nowrap }
+.admin .status span { overflow:hidden; text-overflow:ellipsis; min-width:0 }
+.admin .status button { min-height:22px; padding:0 8px; font-size:12px; flex:none }
+/* 「原本変更あり」の知らせ: ほかの文に押されて縮まないようにし、注意の色の札で出す。 */
+.admin .status .stale { flex:none; padding:0 8px; border:1px solid currentColor; border-radius:999px; color:var(--warn); font-size:12px; line-height:18px }
+.admin .status :is([data-state=ok],[data-tone=ok]) { color:var(--ok) }
+.admin .status [data-state=checking] { color:var(--dim) }
+.admin .status [data-state=invalid] { color:var(--warn) }
+.admin .status [data-tone=error] { color:var(--bad) }
+.admin .tabs { display:none }
+
+/* 一覧・編集・プレビューの 3 つの枠。枠ごとに、上の固定部分と、下のスクロールする部分に分ける。 */
+.admin .columns { border:0; padding:0; margin:0; min-width:0; min-height:0; flex:1; display:grid; grid-template-columns:240px minmax(340px,1fr) 7px minmax(320px,1.2fr) }
+.admin .columns[data-list=off] { grid-template-columns:minmax(340px,1fr) 7px minmax(320px,1.5fr) }
+/* 境目を動かした後は、プレビューの幅を決め打ちにする（編集の枠が 340px を割らない所まで）。 */
+.admin .columns[data-split] { grid-template-columns:240px minmax(340px,1fr) 7px clamp(320px,var(--preview),calc(100% - 587px)) }
+.admin .columns[data-split][data-list=off] { grid-template-columns:minmax(340px,1fr) 7px clamp(320px,var(--preview),calc(100% - 347px)) }
+.admin .columns[data-list=off]>.list { display:none }
+.admin .pane { min-width:0; min-height:0; display:flex; flex-direction:column }
+.admin .pane.list { border-right:1px solid var(--line) }
+.admin .split { min-height:0; background:var(--line); cursor:col-resize; touch-action:none; border-inline:3px solid var(--bg) }
+.admin .split:is(:hover,:focus-visible,:active) { background:#7fd0e0; outline:0 }
+.admin .pane>.fixed { flex:none; display:grid; gap:6px; padding:8px 10px; background:var(--panel); border-bottom:1px solid var(--line) }
+/* スクロールする箱は position:relative にする。中の「見えないが読み上げには残す」要素（position:absolute）が箱の外を基準にすると、
+   画面の外枠まで縦に伸びて、管理画面ごとスクロールできてしまう。 */
+.admin .pane>:is(.body,.rows) { flex:1; min-height:0; position:relative; overflow:auto; padding:8px 10px; overflow-wrap:anywhere }
+.admin .pane.preview { display:block; position:relative; overflow:auto; padding:8px 10px }
+
+.admin .create { max-height:96px; overflow:auto; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px }
+.admin .create button { padding:3px 2px }
+.admin .create select { min-width:0; padding:2px; font-size:13px }
+.admin .pack-shape { display:grid; gap:2px; width:fit-content; max-width:100% }
+.admin .pack-shape button { padding:0; width:100%; aspect-ratio:1; min-height:0 }
+.admin .pack-shape button[aria-pressed=true] { background:#91ddbf; color:#183044 }
+.admin .inventory-summary { display:grid; gap:6px; margin-top:8px; overflow-wrap:anywhere }
+.admin .inventory-summary p { white-space:pre-line; margin:0 }
+.admin .inventory-summary h3 { margin:0; font-size:15px }
+.admin .inventory-summary :is(h3,dd) small { margin-left:8px; font-weight:normal; color:var(--dim); font-size:12px }
+/* 今の所持の状態は、見出し（左）と中身（右）の 2 列で読む。 */
+.admin .inventory-summary dl { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:2px 10px; margin:0 }
+.admin .inventory-summary dt { grid-column:1; color:var(--dim); font-size:12px; line-height:20px }
+.admin .inventory-summary dd { grid-column:2; margin:0 }
+.admin .trial-hint { color:var(--dim); font-size:12px }
+.admin .pool-row { display:flex; gap:4px; align-items:center }
+.admin .pool-row span { flex:1; overflow-wrap:anywhere }
+.admin .pool-row button { padding:2px 7px }
+.admin .working { height:62px; overflow:auto }
+.admin .working:empty::after { content:'下書きはありません'; color:var(--dim); font-size:12px }
+.admin .filter { display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px }
+.admin .row { display:flex; align-items:center; gap:6px; width:100%; height:30px; padding:0 8px; margin-bottom:2px; text-align:left; background:#1b2739; border-color:transparent }
+.admin .row .name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.admin .row small { flex:none; max-width:48%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px }
+.admin .tag { flex:none; font-size:11px; line-height:16px; padding:0 5px; border:1px solid #6f89a6; border-radius:3px; color:var(--dim) }
+.admin .tag[data-on=true] { border-color:var(--ok); color:var(--ok) }
+
+/* 一覧の見せ方（画像つき／名前だけ）。切り替えは見出しの行の右に置き、行の高さは変えない（下の分類・検索の位置を動かさない）。 */
+.admin .list-head { display:flex; align-items:center; gap:6px; min-width:0 }
+.admin .list-head h2 { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.admin .view { flex:none; margin-block:-2px }
+.admin .view button { min-height:24px; padding:0 6px; font-size:12px }
+/* 画像つき: 絵と名前のタイルを並べる。絵はゲームの絵をそのまま出す（カードの絵は 106×80。それより大きくはしない）。 */
+/* 行の高さは中身で決める（max-content）。auto のままだと、高さの決まった箱の中では、ボタンの min-height まで行がつぶれて重なる。 */
+.admin .rows[data-view=image] { display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); grid-auto-rows:max-content; gap:8px 6px; align-content:start; padding:6px 4px; scrollbar-width:thin }
+.admin .tile { position:relative; display:flex; flex-direction:column; justify-self:center; width:100%; max-width:106px; padding:0 0 3px; border:0; text-align:left; line-height:1.3; background:#1b2739 }
+.admin .tile[aria-pressed=true] { box-shadow:0 0 0 2px #7fd0e0 }
+.admin .tile .name { padding:3px 4px 0; font-size:12px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden }
+.admin .tile small { padding:0 4px; font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.admin .tile .tag { position:absolute; left:3px; top:3px; background:var(--bg) }
+.admin .thumb { display:block; flex:none; width:100%; aspect-ratio:106/80; overflow:hidden; border-radius:4px 4px 0 0; background:#0c131e }
+.admin .thumb img { display:block; width:100%; height:100%; max-width:none; object-fit:cover }
+.admin .thumb img[data-fit=contain] { object-fit:contain }
+.admin .thumb img[data-smooth] { image-rendering:auto }
+/* 絵が無い文書の仮の表示。 */
+.admin .thumb[data-empty] { display:grid; place-items:center; border:1px dashed #57718a; color:var(--dim); font-size:11px; white-space:nowrap }
+
+.admin :is(.heading,.actions) { display:flex; align-items:center; gap:6px; min-width:0 }
+.admin .actions { flex-wrap:wrap }
+.admin .heading h2 { font-size:15px; min-width:3em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+/* 幅が足りない時は、名前より先に ID を詰める。 */
+.admin .heading code { flex:0 100 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.admin .heading>button { min-height:26px; padding:0 8px }
+.admin .helpers { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:6px }
+.admin .body h3 { margin-top:6px }
+.admin .links { display:grid; gap:2px; margin:4px 0 10px }
+.admin .links:empty::after { content:'なし'; color:var(--dim) }
+.admin .links button { display:flex; justify-content:space-between; align-items:center; gap:8px; text-align:left }
+
+/* 名前と入力を横に並べる（左の列の幅をそろえる）。 */
+.admin .form label:not(.check) { display:grid; grid-template-columns:minmax(8em,34%) minmax(0,1fr); align-items:center; gap:8px; margin:3px 0; color:#c8def8 }
+.admin .form label:not(.check)>:is(input,select) { width:100%; min-width:0 }
+.admin .form form { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px }
+.admin .form .check { margin:4px 14px 4px 0 }
+.admin .picked { display:flex; flex-wrap:wrap; align-items:center; gap:4px }
+.admin .picked>label { flex:1 0 100% }
+.admin .form.helpers { display:block }
+.admin .pay { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; color:#c8def8 }
+.admin .form .pay label { display:inline-flex; gap:4px; margin:0 }
+.admin .form .pay input { width:5.5em }
+
+/* 項目ごとの入力（StructuredJsonEditor）。1 項目 1 行。入れ子の一覧・詳細だけ下に広げる。説明の文は出さず、ボタンの名前で伝える。 */
+.admin .content-json-object { display:flex; flex-wrap:wrap; align-items:center; gap:0 6px }
+.admin .content-json-field { flex:1 0 100%; display:grid; grid-template-columns:minmax(8em,34%) minmax(0,1fr); align-items:center; gap:2px 8px; padding:3px 0; border-top:1px solid #26364b }
+.admin .content-json-field>:is(.content-json-object,.content-json-array,.content-json-null,textarea) { grid-column:1/-1 }
+.admin .content-json-field>:is(input,select) { width:100%; min-width:0 }
+.admin .content-json-field__label { display:flex; align-items:center; gap:4px; min-width:0; font-size:13px; color:#c8def8 }
+.admin .content-json-field__label label { min-width:0; overflow-wrap:anywhere }
+.admin .content-json-field__remove { margin-left:auto; min-height:24px; min-width:24px; padding:0 5px; font-size:12px; background:none; border-color:transparent; opacity:.55 }
+.admin .content-json-field__remove:is(:hover,:focus-visible) { opacity:1; border-color:#57718a }
+.admin :is(.content-json-array__item,.content-json-version__body) { border-left:2px solid #587399; margin:4px 0 6px; padding-left:8px }
+.admin .content-json-array__tools { display:flex; align-items:center; gap:4px; font-size:12px; color:var(--dim) }
+.admin :is(.content-json-array__tools,.content-json-null__choices) button { min-height:24px; padding:0 7px; font-size:12px }
+.admin .content-json-version__header { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:4px 6px; background:var(--bar) }
+.admin .content-json-add { min-height:26px; margin:3px 0; font-size:13px }
+.admin :is(.content-json-upgrade-helper,.content-json-known-property,.content-json-advanced) { display:inline-flex; align-items:center; margin:3px 0; max-width:100%; min-width:0 }
+.admin .content-json-known-property select { min-width:0; flex:0 1 auto }
+.admin :is(.content-json-upgrade-helper,.content-json-advanced) button,.admin .content-json-known-property select { min-height:26px; font-size:13px }
+.admin .content-json-upgrade-helper>span,.admin .content-json-advanced>small,.admin .content-json-null>small { display:none }
+.admin .content-json-known-property>span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+.admin .content-json-advanced button { border-style:dashed; opacity:.65 }
+.admin .content-json-null { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:12px; color:var(--dim) }
+/* ID は見出しに出ていて、ここでは変えられない（変えるのは「登場・絵」）ので、同じ物を 2 つ並べない。 */
+.admin .content-json-field:has(>#json---id-id) { display:none }
+/* カードの版は、中身（レアリティ・コスト・効果）を先に、版の管理用の項目（版の ID・作成日時・ラベル）を後に出す。 */
+.admin .content-json-version__body>.content-json-object>.content-json-field:has(>.content-json-object[data-path$=".spec"]) { order:-1; border-top:0 }
+/* 空の一覧は、名前と同じ行に「＋ 項目を追加」だけを出す。選ぶだけ・入れるだけの行は、並べ替えのボタンと同じ行に置く。 */
+.admin .content-json-field>.content-json-array:not(.content-json-versions):not(:has(>.content-json-array__item)) { grid-column:2 }
+.admin .content-json-array__item:has(>:is(select,input)) { display:flex; flex-wrap:wrap; align-items:center; gap:2px 6px }
+.admin .content-json-array__item:has(>:is(select,input))>:is(select,input) { flex:1 1 14em; min-width:0 }
+.admin .content-json-version__toggle { display:inline-flex; align-items:center; gap:6px }
+.admin .content-json-version__toggle em { font-style:normal; font-size:12px; color:var(--ok) }
+/* 効果「調合する」の品の選択欄。絞り込み・選択・選んだ品の説明を、項目の値の列に縦に並べる。 */
+.admin .content-json-brew { display:grid; gap:3px; min-width:0 }
+.admin .content-json-brew :is(input,select) { width:100%; min-width:0 }
+.admin .content-json-brew small { font-size:12px; color:var(--dim); overflow-wrap:anywhere }
+.admin .content-json-brew__detail[data-state=missing] { color:var(--warn) }
+
+/* プレビュー。上の操作と試遊の操作は並びを変えない。 */
+.admin :is(.trial-bar,.trial-run,.trial-ops) { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:6px }
+.admin .trial-bar h2 { margin-right:auto }
+/* 枠の中身は、置き場としては元の大きさ（1280×720 など）のまま縮めて見せている。スクロールできる箱にすると、
+   枠の中でボタンを押した時にブラウザーが「見える所まで運ぶ」ために箱と画面全体をずらすので、等倍の時だけスクロールさせる。 */
+.admin .trial-view { width:100%; overflow:clip; margin-bottom:6px; background:#070a12; border:1px solid var(--line) }
+.admin .trial-view[data-actual] { overflow:auto }
+.admin .trial-view iframe { display:block; border:0; transform-origin:0 0 }
+.admin .trial-ops { min-height:40px; padding:4px 6px; background:var(--panel); border:1px solid var(--line); border-radius:4px }
+.admin .trial-state { margin-right:auto }
+.admin :is(.trial-hand,#trial-reward) { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px; color:var(--dim); font-size:12px }
+.admin :is(.trial-hand,#trial-reward) button { font-size:13px; padding:2px 7px }
+/* 登場人物の試遊の記録。上から、文書の状態・操作（対象と技）・戦況（今の数字。列をそろえる）・記録（種類の印つき）。 */
+.admin .actor-log { display:grid; gap:6px; margin-bottom:6px }
+.admin .actor-log:empty { display:none }
+.admin .actor-log .facts { display:flex; flex-wrap:wrap; gap:4px }
+.admin .actor-log .picked>span:first-child { min-width:2.4em; color:var(--dim); font-size:12px }
+.admin .actor-log .picked button { font-size:13px; padding:2px 7px }
+.admin .actor-log h3 { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; padding-top:5px; border-top:1px solid var(--line) }
+.admin .actor-log table { width:100%; border-collapse:collapse; font-size:13px }
+.admin .actor-log :is(th,td) { padding:2px 10px 2px 0; text-align:left; vertical-align:top; font-weight:400; border-bottom:1px solid #26364b }
+.admin .actor-log td { white-space:nowrap; font-variant-numeric:tabular-nums }
+.admin .actor-log td:last-child { width:42%; padding-right:0; white-space:normal }
+.admin .actor-log tr[data-side=Ally] th { color:#bfe4ff }
+.admin .actor-log tr[data-side=Enemy] th { color:#ffc9c0 }
+.admin .actor-log tr[data-down] { opacity:.5 }
+.admin .actor-log .events { list-style:none; display:grid; gap:3px; margin:0; padding:0; font-size:13px }
+.admin .actor-log .events:empty::after { content:'まだありません'; color:var(--dim); font-size:12px }
+.admin .actor-log .events li { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 6px }
+.admin .actor-log .events .tag { min-width:4em; text-align:center }
+.admin .trial-card { margin:6px 0 }
+.admin .trial-full { position:fixed; inset:0; z-index:5; padding:10px; background:var(--bg); overflow:auto }
+.admin .card-value { margin-top:6px; padding-top:6px; border-top:1px solid var(--line); font-size:13px }
+.admin .card-value p { margin:2px 0 }
+.admin .card-value__block { margin-top:4px }
+.admin .card-value__total { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px }
+.admin .card-value__total em { font-style:normal; color:var(--dim); font-size:12px }
+.admin .card-value__deviation i { font-style:normal; margin-left:2px }
+.admin .card-value__deviation--over { color:var(--warn) }
+.admin .card-value__deviation--under { color:#9fc4ff }
+.admin :is(.card-value__budget,.card-value__parts,.card-value__note) { color:var(--dim) }
+/* 数字の読み方の長い説明は出さない（「数えられた分だけ」「基準 ×」が同じ行に出ている）。 */
+.admin :is(.card-value__judge,.card-value__ratio) small { display:none }
+
+/* 差分の確認・履歴・競合の窓。操作は下の端に置く。 */
+.admin .dialog { position:fixed; inset:0; z-index:6; display:grid; place-items:center; padding:3vh 3vw; background:rgba(5,9,16,.74) }
+.admin .dialog>div { width:min(920px,100%); max-height:100%; display:flex; flex-direction:column; gap:8px; padding:12px 14px; background:var(--bar); border:1px solid #eec47d; border-radius:6px }
+.admin .dialog .body { flex:1; min-height:0; overflow:auto }
+.admin .dialog footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px }
+.admin .dialog footer input { flex:1 1 220px }
+.admin .dialog footer .problem { flex:1 0 100%; order:-1 }
+.admin .version { display:flex; align-items:center; gap:10px; padding:4px 0; border-top:1px solid var(--line) }
+
+/* 上の帯を 1 行に収める: 幅が足りない窓では、記号で分かるボタンの字と補足の数を出さない。 */
+@media (max-width:1200px) {
+  .admin .roomy-only { display:none }
+}
+/* 狭い窓: 枠を 1 つずつ見る（切り替えても、入力・スクロール・試遊はそのまま）。 */
+@media (max-width:900px) {
+  .admin .wide-only { display:none }
+  .admin .bar { padding:4px 6px; gap:4px }
+  /* 文が 2 つ以上ある時に横へ並べると、どれも細い列に折れて読めない。1 文ずつ行を分け、それぞれ 2 行まで出す。 */
+  .admin .status { height:auto; min-height:26px; flex-wrap:wrap; gap:2px 8px; padding-block:3px; white-space:normal; font-size:12px }
+  .admin .status span:not(.stale) { flex:1 1 calc(100% - 100px); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2 }
+  .admin .tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); flex:none }
+  .admin .tabs button { border-radius:0; border-width:0 0 2px; border-color:transparent; background:var(--panel); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .admin .tabs button[aria-pressed=true] { border-color:#7fd0e0; background:var(--on) }
+  .admin .columns:is(*,[data-list=off],[data-split]) { display:block }
+  .admin .split { display:none }
+  .admin .columns>.pane { display:none; height:100%; border-right:0 }
+  .admin .columns[data-tab=list]>.list,.admin .columns[data-tab=edit]>.edit { display:flex }
+  .admin .columns[data-tab=preview]>.preview { display:block }
+}
+@media (max-height:480px) {
+  .admin .bar { padding:2px 6px }
+  .admin :is(input,button,select,.button,summary) { min-height:26px }
+  .admin .working { height:58px }
+  /* 低い窓では、上の操作だけで枠の高さをほぼ使い切る（一覧が 1 行ぶんしか残らない）。一覧の枠は、上の操作ごと 1 つの箱でスクロールする。 */
+  .admin .pane.list { overflow:auto }
+  .admin .pane.list>.rows { flex:none; overflow:visible }
+}
+
+.admin .create { grid-template-columns:repeat(3,minmax(0,1fr)); max-height:164px }
+.admin .create button { font-size:12px; line-height:18px; min-height:24px }
+.admin .trial-inventory { margin:6px 0; font-size:13px }

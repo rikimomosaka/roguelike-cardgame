@@ -8,6 +8,7 @@ import { usePresentationSettings } from '../../presentation'
 import { packTone, PLAIN_PACK, type PackDesign } from '../fx/packFinish'
 import { idleSheen, PACK } from '../fx/packPaint'
 import { themeOf } from '../ui/heroThemes'
+import { useLessonArt } from '../ui/lessonArt'
 import { GRAIN, packPainter, packPictures, printPack } from './packFace'
 import { GONE_MS } from './packShow'
 import type { Side } from './packTable'
@@ -36,23 +37,24 @@ export function CardPack({ characterId, design = PLAIN_PACK, count, dot, tearAt,
   const name = useCharacterCatalog().names[characterId] ?? ''
   const full = motion === 'full'
   const { content, finish } = design
+  const lesson = useLessonArt()
 
   useEffect(() => {
     let left = false
     const look = themeOf(characterId)
     const label = { name, count }
     const kind = { content, finish }
-    const plain = window.setTimeout(() => { faceRef.current ??= printPack(characterId, look, label, { hero: null, logo: null }, kind) }, PRINT_WAIT_MS)
-    void packPictures(characterId, label, kind).then(pictures => {
+    const plain = window.setTimeout(() => { faceRef.current ??= printPack(characterId, look, label, { hero: null, logo: null }, kind, lesson) }, PRINT_WAIT_MS)
+    void packPictures(characterId, label, kind, lesson).then(pictures => {
       if (left) return
       window.clearTimeout(plain)
-      faceRef.current = printPack(characterId, look, label, pictures, kind)
+      faceRef.current = printPack(characterId, look, label, pictures, kind, lesson)
     })
     return () => {
       left = true
       window.clearTimeout(plain)
     }
-  }, [characterId, content, count, finish, name])
+  }, [characterId, content, count, finish, lesson, name])
 
   useEffect(() => {
     const ctx = canvasRef.current?.getContext('2d')

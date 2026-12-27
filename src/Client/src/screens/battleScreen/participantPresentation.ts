@@ -50,6 +50,7 @@ export function replayEntryToActionResponse(
           ?? null,
         note: effect.description,
         classTraitNotice: effect.classTraitNotice,
+        blockImpact: effect.blockImpact,
         blockedAmount: effect.blockedAmount ?? null,
         hitIndex: effect.hitIndex ?? null,
         actualHpLoss: effect.actualHpLoss ?? null,

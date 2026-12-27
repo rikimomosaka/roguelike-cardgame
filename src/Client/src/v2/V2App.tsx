@@ -217,7 +217,7 @@ export function V2App() {
   } else if (screen.kind === 'lobby') {
     content = <LobbyScreen onStarted={startRoomRun} onLeft={() => setScreen({ kind: 'hub' })} />
   } else if (screen.kind === 'settings') {
-    content = <SettingsScreen onBack={() => setScreen({ kind: 'hub' })} />
+    content = <SettingsScreen menuAccount={accountId} onBack={() => setScreen({ kind: 'hub' })} />
   } else if (screen.kind === 'codex') {
     content = <CodexScreen onBack={() => setScreen({ kind: 'hub' })} />
   } else if (screen.kind === 'lesson') {

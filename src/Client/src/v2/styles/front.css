@@ -115,6 +115,10 @@
   animation: kv-open 280ms steps(6) both 120ms;
 }
 .kv-hub__menu ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+/* 項目の窓は、地だけを半透明にする（.kv-win--clear。PC でもスマホでも）。後ろに立つ主人公の、外套や武器の端が透けて見える。
+   主人公たちは窓の左へ詰めて並ぶ（screens/fireside.ts）。小さい説明の字にも、暗い縁を付けて、明るい景色の上でも読めるようにする。 */
+.kv-hub__menu { --kv-clear: 60%; }
+.kv-hub__menu .kv-command small { color: var(--kv-text-soft); text-shadow: var(--kv-shade); }
 
 /* 窓の中の 1 行（名前と、小さな説明）。選ぶと行が光り、水晶が指す。 */
 .kv-command {
@@ -198,7 +202,8 @@
 /* キャラクター選択は、左上に「戻る」と題を並べる（2026-12-25〜。前は「戻る」が左下で、チームの札がその右にあった）。 */
 .kv-select__top { position: absolute; z-index: 2; left: 24px; top: 16px; display: flex; align-items: center; gap: 10px; }
 .kv-select__top > .kv-select__title { position: static; }
-.kv-select__roster { position: absolute; left: 24px; top: 72px; display: grid; gap: 8px; padding: 8px 14px 12px; animation: kv-open 260ms steps(6) both 60ms; }
+/* z-index: 真ん中に立つ人より前に出す（大きい人の外套や武器の端は、棚の後ろへ入る。顔のボタンを隠さない）。 */
+.kv-select__roster { position: absolute; left: 24px; top: 72px; z-index: 1; display: grid; gap: 8px; padding: 8px 14px 12px; animation: kv-open 260ms steps(6) both 60ms; }
 .kv-roster { display: grid; gap: 3px; }
 .kv-roster__class { display: flex; align-items: center; gap: 8px; font-size: var(--kv-fs-xs); line-height: 22px; color: var(--kv-text-soft); }
 .kv-roster__row { display: flex; gap: 6px; min-width: 264px; }
@@ -214,6 +219,9 @@
   image-rendering: pixelated;
 }
 .kv-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 12%; filter: brightness(0.78); }
+/* 主人公の顔（ui/HeroIcon.tsx）。立ち絵を、顔の大きさと目の位置をそろえて枠の中へ大きく出す（置く場所は部品が決める）。はみ出た所は枠で隠す。 */
+.kv-heroicon { position: absolute; inset: 0; overflow: hidden; }
+.kv-tile .kv-heroicon > img { inset: auto; max-width: none; object-fit: fill; }
 .kv-tile:hover:not(:disabled) img { filter: brightness(1); }
 .kv-tile:focus-visible { outline: 2px solid var(--kv-crystal); outline-offset: 2px; }
 .kv-tile[aria-pressed='true'] { border-image-source: var(--kv-slot-on); }
@@ -308,12 +316,19 @@ button.kv-bandslot:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0
 .kv-ability[data-tone='crystal'] { --kv-kind: 104, 218, 255; }
 .kv-ability[data-tone='ruby'] { --kv-kind: 255, 104, 132; }
 .kv-ability[data-explained] { cursor: help; }
-.kv-ability[data-explained]:hover .kv-ability__name { color: var(--kv-crystal); }
+/* 重ねた時の名前は白（消費ゲージが水晶の色なので、同じ色にしない）。 */
+.kv-ability[data-explained]:hover .kv-ability__name { color: var(--kv-text); }
 .kv-ability:focus-visible { outline: 2px solid var(--kv-crystal); outline-offset: 0; }
-.kv-ability header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.kv-ability header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; }
 .kv-ability__kind { display: inline-flex; align-items: center; gap: 6px; font-size: var(--kv-fs-xs); line-height: var(--kv-kindrow); color: var(--kv-text); white-space: nowrap; }
-.kv-ability__cost { margin-left: auto; font-size: var(--kv-fs-xs); line-height: var(--kv-kindrow); color: var(--kv-gold-hi); white-space: nowrap; }
-.kv-ability__name { flex-basis: 100%; font-size: 18px; font-weight: 400; line-height: 1.35; color: var(--kv-gold-hi); }
+/* 名前の段: 左に名前（金）、右の端に消費ゲージ（水晶の色）。いつも同じ行で、折り返さない。長い名前は、字幅を詰めて収める（ui/Ability.tsx の FitText）。 */
+.kv-ability__title { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; }
+/* 名前と消費ゲージは、どちらも字の幅を元にして、足りない分を同じ割合で詰める（片方だけ読めないほど細くならない）。
+   width: auto は、字幅を詰める部品（FitText）が自分に付ける幅 100% を、ここでだけ字の幅に戻すため。 */
+.kv-ability__name { flex: 1 1 auto; width: auto !important; min-width: 0; font-size: 18px; font-weight: 400; line-height: 1.35; color: var(--kv-gold-hi); }
+/* 消費ゲージは、中身の幅のまま右の端に置く（名前と合わせて行に入らない時だけ、名前と同じ割合で字幅を詰める）。
+   色は、名前（金）と必ず見分けが付く水色に決め打ちする。主人公の色に合わせる --kv-crystal は使わない（赤い石の人では橙になり、金と見分けにくい）。 */
+.kv-ability__cost { flex: 0 1 auto; min-width: 0; font-size: var(--kv-fs-xs); line-height: 1.35; color: #5ce1ff; white-space: nowrap; }
 .kv-ability__desc { font-size: var(--kv-fs-sm); line-height: 1.55; }
 
 .kv-select__go { display: flex; align-items: center; gap: 12px; }
@@ -411,12 +426,17 @@ button.kv-bandslot:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0
 }
 .kv-settings__section { display: grid; gap: 6px; padding: 6px 0 8px; }
 .kv-settings__section + .kv-settings__section { border-top: 2px solid var(--kv-line); }
+/* 「曲を聴く」の窓が無い時（テスト用ではないアカウント。SettingsScreen が data-solo を付ける）: 右を空けたままにせず、
+   設定の窓を画面の幅いっぱいに広げて、音と、動きと文字を、左右に並べる（間に縦の線）。 */
+.kv-settings__windows[data-solo] > .kv-settings__body { flex: 1 1 auto; width: auto; max-width: none; }
+.kv-settings__windows[data-solo] .kv-settings__list { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: stretch; gap: 0 26px; }
+.kv-settings__windows[data-solo] .kv-settings__section { align-content: start; gap: 12px; padding: 10px 0 14px; }
+.kv-settings__windows[data-solo] .kv-settings__section + .kv-settings__section { padding-left: 24px; border-top: 0; border-left: 2px solid var(--kv-line); }
 .kv-songs { width: 480px; display: grid; gap: 10px; padding: 16px 22px 14px; animation: kv-open 280ms steps(6) both 120ms; }
 .kv-songs__list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .kv-songs__list.kv-toggle > button { min-height: 38px; margin: 0; padding: 2px 4px 4px; }
 .kv-songs__mood { grid-template-columns: 104px minmax(0, 1fr); gap: 10px; }
 .kv-songs :is(.kv-settings__note, .kv-songs__mood > span:first-child) { padding-left: 0; }
-.kv-songs .kv-settings__note { min-height: 45px; }
 .kv-songs button:disabled { opacity: 0.5; }
 :is(.kv-settings__section, .kv-songs) h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: var(--kv-fs-lg); font-weight: 400; line-height: 1.4; }
 .kv-settings__row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 48px; align-items: center; gap: 14px; min-height: 34px; }

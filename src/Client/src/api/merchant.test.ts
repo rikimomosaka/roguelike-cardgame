@@ -4,6 +4,7 @@ import {
   buyFromMerchant,
   discardAtMerchant,
   leaveMerchant,
+  tradeAtMerchant,
 } from './merchant'
 
 const fetchMock = vi.fn()
@@ -41,6 +42,20 @@ describe('merchant api', () => {
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe('/api/v1/merchant/discard')
     expect(JSON.parse(init.body as string)).toEqual({ deckIndex: 2 })
+  })
+
+  it('sends the chosen partner with an immediate gift and the recipient overflow confirmation', async () => {
+    fetchMock.mockResolvedValue(new Response('{}'))
+    await tradeAtMerchant('alice', 1, 12, {
+      path: 'reserve', item: { kind: 'potion', id: 'mist_potion', price: 500 },
+      immediateMemberId: 'player:1', recipientId: 'player:1', confirmFull: true,
+    })
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toBe('/api/v1/merchant/reserve')
+    expect(JSON.parse(init.body as string)).toEqual({
+      act: 1, nodeId: 12, kind: 'potion', id: 'mist_potion', price: 500,
+      immediateMemberId: 'player:1', recipientId: 'player:1', confirmFull: true,
+    })
   })
 
   it('leaveMerchant POSTs with no body', async () => {

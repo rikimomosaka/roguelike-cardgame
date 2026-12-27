@@ -22,12 +22,17 @@ export function watchFailures(page: Page): string[] {
 
 export const menuOf = (page: Page): Locator => page.getByRole('navigation', { name: 'メニュー', exact: true })
 
-/** 話を送り、答えが出たら選ぶ（ページの数は、窓と字の大きさで変わる。話している間の Enter で、答えが選ばれることは無い）。 */
+/**
+ * 話を送り、答えが出たら選ぶ（ページの数は、窓と字の大きさで変わる。話している間の Enter で、答えが選ばれることは無い）。
+ * 初めての人には、誘いの前に「音の設定」の窓が出る（lesson/SoundAsk.tsx）。音は鳴らさないまま、閉じて進む。
+ */
 export async function answerTalk(page: Page, answer: string): Promise<void> {
   const button = page.getByRole('button', { name: answer })
+  const soundDone = page.getByRole('dialog', { name: '音の設定' }).getByRole('button', { name: '決定' })
   await expect.poll(async () => {
     if (await button.isVisible()) return true
-    if (await page.locator('.kv-talk:not([hidden])').isVisible()) await page.keyboard.press('Enter')
+    if (await soundDone.isVisible()) await soundDone.click({ timeout: 2000 }).catch(() => undefined)
+    else if (await page.locator('.kv-talk:not([hidden])').isVisible()) await page.keyboard.press('Enter')
     return false
   }, { message: `答えが出る: ${answer}`, timeout: 30_000, intervals: [200] }).toBe(true)
   await button.click()

@@ -29,7 +29,7 @@ function serve(routes: Record<string, Reply | (() => Reply)>) {
   const calls: string[] = []
   const all: Record<string, Reply | (() => Reply)> = {
     'GET /audio-settings': ok(AUDIO), 'PUT /audio-settings': ok(AUDIO), 'GET /catalog/characters': ok(CHARACTERS),
-    'GET /accounts/alice': ok({ id: 'alice', hasPassword: true }), 'GET /runs/current': { status: 204 }, 'GET /runs/playtest': ok({ enabled: false }), ...routes,
+    'GET /accounts/alice': ok({ id: 'alice', hasPassword: true }), 'GET /accounts/test': ok({ id: 'test', hasPassword: true }), 'GET /runs/current': { status: 204 }, 'GET /runs/playtest': ok({ enabled: false }), ...routes,
   }
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     const key = `${init?.method ?? 'GET'} ${url.replace('/api/v1', '').replace(/\?.*$/, '')}`
@@ -49,9 +49,9 @@ const run = (over: Record<string, unknown> = {}) => ok({
   map: { nodes: [] },
 })
 
-function open(loggedIn = true) {
+function open(loggedIn = true, id = 'alice') {
   if (loggedIn) {
-    localStorage.setItem('rcg.accountId', 'alice')
+    localStorage.setItem('rcg.accountId', id)
     localStorage.setItem('rcg.accountToken', 'tok')
   }
   const engine = {
@@ -168,6 +168,34 @@ describe('メニュー', () => {
     expect(document.body).not.toHaveTextContent(/従来|\?ui=/)
   })
 
+  it('初めての人には、チュートリアルの誘いの前に「音の設定」の窓が出る。オンにして大きさを合わせ、決定すると誘いが出る', async () => {
+    // 確かめたアカウントは、この起動の間は覚えている（LessonOffer）ので、ほかのテストと違う ID を使う。
+    const calls = serve({ 'GET /accounts/newbie': ok({ id: 'newbie', hasPassword: true }), 'GET /tutorial/status': ok({ offered: false, completed: false }) })
+    const engine = open(true, 'newbie')
+    const ask = within(await screen.findByRole('dialog', { name: '音の設定' }))
+    expect(document.querySelector('.kv-offer')).toBeNull()
+    expect(ask.getByLabelText('曲')).toBeDisabled()
+    click(within(ask.getByRole('group', { name: '音を鳴らす' })).getByRole('button', { name: 'オン' }))
+    await waitFor(() => expect(ask.getByLabelText('曲')).toBeEnabled())
+    expect(engine.setSettings).toHaveBeenLastCalledWith(expect.objectContaining({ master: 80 }))
+    fireEvent.change(ask.getByLabelText('曲'), { target: { value: '40' } })
+    expect(engine.setSettings).toHaveBeenLastCalledWith(expect.objectContaining({ bgm: 40 }))
+    click(ask.getByRole('button', { name: '決定' }))
+    expect(screen.queryByRole('dialog', { name: '音の設定' })).toBeNull()
+    expect(document.querySelector('.kv-offer .kv-talk')).not.toBeNull()
+    await waitFor(() => expect(calls).toContain('PUT /audio-settings'))
+  })
+
+  it('誘いにもう答えた人には、音の窓も誘いも出ない', async () => {
+    const calls = serve({ 'GET /accounts/veteran': ok({ id: 'veteran', hasPassword: true }), 'GET /tutorial/status': ok({ offered: true, completed: false }) })
+    open(true, 'veteran')
+    await menu()
+    await waitFor(() => expect(calls).toContain('GET /tutorial/status'))
+    await act(async () => {})
+    expect(screen.queryByRole('dialog', { name: '音の設定' })).toBeNull()
+    expect(document.querySelector('.kv-offer')).toBeNull()
+  })
+
   it('ログアウトすると表紙に戻る', async () => {
     serve({})
     open()
@@ -239,8 +267,39 @@ describe('マルチプレイ', () => {
 })
 
 describe('設定', () => {
-  async function settings() {
-    const engine = open()
+  it.each(['TEST', 'TeSt', 'test'])('管理の入口・再認証・操作・ログアウトにログイン応答の ID %s を使う', async id => {
+    const password = crypto.randomUUID()
+    const calls = serve({
+      'POST /accounts/login': ok({ id, hasPassword: true, token: 'tok' }),
+      'GET /admin/access': ok({ allowed: true }),
+      'POST /admin/open': ok({ session: 'session' }),
+      'GET /admin/work': ok({ work: { originals: [], draft: [], history: [], overrides: 0, environment: 'Development' } }),
+      'POST /admin/logout': { status: 204 },
+    })
+    open(false)
+    click(await screen.findByRole('tab', { name: '続きから' }))
+    type('アカウント ID', 'test')
+    type('パスワード', password)
+    click(screen.getByRole('button', { name: 'ログイン' }))
+    click(within(await menu()).getByRole('button', { name: /^設定/ }))
+    const heading = await screen.findByRole('button', { name: '設定' })
+    for (let i = 0; i < 7; i++) click(heading)
+    type('パスワード', password)
+    click(screen.getByRole('button', { name: '管理を開く' }))
+    click(await screen.findByRole('button', { name: '管理を終了' }))
+    click(screen.getByRole('button', { name: '戻る' }))
+    click(within(await menu()).getByRole('button', { name: /^ログアウト/ }))
+    expect(calls.filter(call => call === 'POST /admin/logout')).toHaveLength(2)
+    for (const route of ['access', 'open', 'work', 'logout']) {
+      expect(fetch).toHaveBeenCalledWith('/api/v1/admin/' + route, expect.objectContaining({
+        headers: expect.objectContaining({ 'X-Account-Id': id, 'X-Account-Token': 'tok' }),
+      }))
+    }
+  })
+
+  /** id = ログインしている人（「曲を聴く」は、テスト用のアカウントにだけ出る）。 */
+  async function settings(id?: string) {
+    const engine = open(true, id)
     click(within(await menu()).getByRole('button', { name: /^設定/ }))
     return engine
   }
@@ -257,7 +316,7 @@ describe('設定', () => {
 
   it('曲を選んで聴ける。戦闘の曲は様子も変えられ、設定を閉じると元に戻る', async () => {
     serve({})
-    const engine = await settings()
+    const engine = await settings('test')
     const songs = within(screen.getByRole('group', { name: '聴く曲' }))
     const moods = within(screen.getByRole('group', { name: '戦闘の様子' }))
     const playing = () => (engine.playBgm.mock.lastCall as unknown as [{ id: string }])[0].id
@@ -281,10 +340,18 @@ describe('設定', () => {
 
   it('曲の音量が 0 の間は、曲を選べない', async () => {
     serve({ 'GET /audio-settings': ok({ ...AUDIO, bgm: 0 }) })
-    await settings()
+    await settings('test')
     click(within(screen.getByRole('group', { name: '音を鳴らす' })).getByRole('button', { name: 'オン' }))
     await waitFor(() => expect(screen.getByLabelText('曲')).toBeEnabled())
     expect(within(screen.getByRole('group', { name: '聴く曲' })).getByRole('button', { name: 'ボス' })).toBeDisabled()
+  })
+
+  it.each([['alice', false], ['test', true], ['TeSt', true]])('「曲を聴く」は、テスト用のアカウントにだけ出る（%s）', async (id, shown) => {
+    serve({ ['GET /accounts/' + id]: ok({ id, hasPassword: true }) })
+    await settings(id)
+    expect(screen.getByRole('group', { name: '音を鳴らす' })).toBeInTheDocument()
+    expect(screen.queryAllByRole('group', { name: '聴く曲' })).toHaveLength(shown ? 1 : 0)
+    expect(screen.queryAllByRole('heading', { name: '曲を聴く' })).toHaveLength(shown ? 1 : 0)
   })
 
   it('動きの量を変えると、画面全体に効く', async () => {

@@ -6,7 +6,8 @@ import type { DialogueActor, DialogueScene, DialogueSide } from './types'
  * 立ち絵の持ち上げ量（px）。会話では顔の高さがそろって見えるように、キャラごとに上下をずらす
  * （シオンは腰を落とした構えなので、足元でそろえると頭が下がりすぎる）。
  */
-const ACTOR_LIFT: Record<string, number> = { striker_shion: 84 }
+// シオンの目は y=297。初版の目の高さ（357 − 84）を会話と旧 UI の奥義で保つ。
+const ACTOR_LIFT: Record<string, number> = { striker_shion: 24 }
 
 /** 立ち絵の下端の位置（px）。下半身は画面の外へ出してよい。 */
 export function actorBottom(actorId: string): number {

@@ -40,7 +40,7 @@ export function staticCacheControl(host: string | undefined, url: string | undef
 export function isPrivateApi(url: string | undefined): boolean {
   try {
     const path = decodeURIComponent(new URL(url ?? '/', 'http://preview').pathname).replace(/\/{2,}/g, '/')
-    return /^\/api\/(dev|v1\/debug)(\/|$)/i.test(path)
+    return /^\/api\/(dev|v1\/(debug|admin))(\/|$)/i.test(path)
   } catch {
     return true
   }
@@ -53,9 +53,9 @@ export function isPrivateApi(url: string | undefined): boolean {
 export const fromThisPc = (host: string | undefined, remote: string | undefined): boolean =>
   LOCAL_HOST.test(host ?? '') && /^(::1$|127\.|::ffff:127\.)/i.test(remote ?? '')
 
-/** 配信（vite preview）の外から来た人には、開発用・デバッグ用の API を見せない（2026-12-24〜）。中継の前に挟む。 */
+/** 配布版はローカルからも管理・デバッグ API を中継しない。 */
 export function guardPrivateApi(req: IncomingMessage, res: ServerResponse, next: () => void): void {
-  if (!isPrivateApi(req.url) || fromThisPc(req.headers.host, req.socket.remoteAddress)) return next()
+  if (!isPrivateApi(req.url)) return next()
   res.statusCode = 404
   res.end()
 }

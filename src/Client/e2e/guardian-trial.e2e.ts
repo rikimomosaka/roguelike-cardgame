@@ -4,7 +4,7 @@ import { presetMotionLevel } from './motion'
 
 for (const [id, name, tactical, ultimate] of [
   ['sylvie', '軽業傭兵シルヴィ', '半歩の間合い', '月輪の受け流し'],
-  ['baldo', '不屈闘体バルド', '捨て身の構え', '不屈の鉄拳'],
+  ['baldo', '不屈闘体バルド', '捨て身の構え', '不屈の連撃'],
 ]) {
   test(`${name}で戦闘を開始し、本人の戦技と奥義を確認できる`, async ({ page }) => {
     await presetMotionLevel(page, 'off')

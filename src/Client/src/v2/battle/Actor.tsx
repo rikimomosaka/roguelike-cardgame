@@ -18,8 +18,11 @@ import { useCountUp, usePressQuietTip } from '../ui/kvHooks'
 import { PixelNumber } from '../ui/PixelNumber'
 import { statusRef } from './battleModel'
 import { CANVAS, dashFrames, framesOf, useBodyMotion, type Side } from './bodyMotion'
+import { sameBadge, type CoverBadge } from './cover'
+import { CoverMark } from './CoverMarks'
 import type { ActorCue, LiveFloat } from './director'
 import { FloatMark } from './FloatMark'
+import { rowsUsed } from './floats'
 import { anchorsOf, SPRITE, SPRITE_FOOT } from './heads'
 import { chipStep, INTENT_LINE, lifeLook, LIFE_LINE, type Place } from './places'
 import { Ghost, Sprite, Swarmed } from './Sprite'
@@ -47,6 +50,7 @@ type Props = {
   resting: boolean
   /** 足元に出す名前と、その色（敵の名前・ルームの席の名前）。 */
   plate: string | null
+  shelfEdge?: number
   tint?: string
   /** 主人公が何人もいる時に、今動かしている人（足元が光る）。 */
   led: boolean
@@ -54,6 +58,10 @@ type Props = {
   action: string | null
   /** 頭上の予告の上に積まれる字（起きた効果の名前）。 */
   words: readonly LiveFloat[]
+  /** ガーディアンにかばわれている時の印（頭の真上に出す。決まりは cover.ts）。 */
+  cover?: CoverBadge | null
+  /** 相手を選んでいる間（札・瓶）: かばう印は、説明を出さず、押す邪魔もしない。 */
+  coverQuiet?: boolean
   /** 押すと選べる時だけ渡す（毎回同じ関数にして、描き直しを減らす）。 */
   onPick: ((id: string) => void) | null
   /** 体力の棒を押すと、前のターンの記録が開く（見られる時だけ渡す。毎回同じ関数）。 */
@@ -174,7 +182,7 @@ function sinkOf(place: Place, intents: readonly IntentDemo[], words: readonly Li
   const lines = (place.above === undefined ? Math.max(0, ...intents.map(intent => intent.attack ? toAttackIntentSummarySegments(intent.attack).length : 1)) : 1) * INTENT_LINE
   const foot = place.above === undefined ? place.headY : place.ground - place.above - LIFE_LINE * place.tag
   const room = (foot - (place.roof ?? HEAD_BAR)) / place.tag - 6 - lines
-  const need = (Math.max(0, ...words.map(word => word.order)) + 1) * WORD_LINE
+  const need = Math.max(1, rowsUsed(words)) * WORD_LINE
   return Math.round(Math.min(lines, Math.max(0, need - room)))
 }
 
@@ -209,10 +217,10 @@ function Frame({ children, place, ...data }: { children: ReactNode; place: Place
 
 /** 字の並びは毎回作り直されるので、中身で比べる（ほかの人の字が出るたびに、全員を描き直さない）。 */
 const sameWords = (a: readonly LiveFloat[], b: readonly LiveFloat[]) => a.length === b.length && a.every((item, index) => item === b[index])
-const same = (before: Props, after: Props) => sameWords(before.words, after.words)
-  && (Object.keys(after) as (keyof Props)[]).every(key => key === 'words' || Object.is(before[key], after[key]))
+const same = (before: Props, after: Props) => sameWords(before.words, after.words) && sameBadge(before.cover, after.cover)
+  && (Object.keys(after) as (keyof Props)[]).every(key => key === 'words' || key === 'cover' || Object.is(before[key], after[key]))
 
-export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, circled, aim, act, hit, dashTo, resting, plate, tint, led, action, words, onPick, onTrace }: Props) {
+export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, circled, aim, act, hit, dashTo, resting, plate, shelfEdge, tint, led, action, words, cover, coverQuiet, onPick, onTrace }: Props) {
   const { catalog: cards } = useCardCatalog()
   const { effectiveMotionLevel: level } = usePresentationSettings()
   // 出てきた時から倒れている（途中から続けた）キャラと、演出を省略した間に倒れたキャラは、崩れる動きを見せない（後からも）。
@@ -225,8 +233,8 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
   const [gathered, setGathered] = useState<number | null>(null)
   const arrival = level === 'full' && hit?.kind === 'arrive' && gathered !== hit.key ? hit : null
   const dash = act?.kind === 'attack' && act.echo && dashTo !== null ? dashTo - place.x : null
-  const attackRef = useBodyMotion(act, side, hasSheets, dash)
-  const hitRef = useBodyMotion(hit, side, hasSheets)
+  const attackRef = useBodyMotion(act, side, hasSheets, dash, demo.image)
+  const hitRef = useBodyMotion(hit, side, hasSheets, null, demo.image)
   const sources = useMemo(() => [demo.image, ...Object.values(demo.animations ?? {}).map(sheet => sheet?.src)].join('|'), [demo.animations, demo.image])
   useEffect(() => { preloadImages(sources.split('|')) }, [sources])
   // 狙っている間は、説明を出さない（狙いの線と相手が隠れる）。
@@ -254,6 +262,8 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
   const aura = !dead && !arrival ? demo.phase : undefined
   const auraHalf = Math.min(104, Math.max(52, place.bodyWidth * 0.52))
   const sprite = <Sprite demo={demo} side={side} slot={slot} dead={dead} resting={resting} act={act} hurt={hurt} />
+  // かばわれている印は、頭上の物（予告・体力）のいちばん上に、頭の真上へ出す。
+  const mark = cover ? <CoverMark badge={cover} quiet={coverQuiet === true} /> : null
 
   return (
     <Frame place={place} data-side={side} data-phase={demo.phase} data-target={targeted && !dead ? 'true' : undefined} data-aim={aim ?? undefined}
@@ -265,7 +275,7 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
           radius={Math.max(56, Math.round(place.bodyWidth / 2) + 22)} />
       )}
       {aura && <Aura phase={aura} layer="back" half={auraHalf} />}
-      {dash !== null && act && level === 'full' && GHOSTS.map(order => <Ghost key={`${act.key}:${order}`} plan={dashFrames(act, dash, 0.66 - order * 0.17)} order={order}>{sprite}</Ghost>)}
+      {dash !== null && act && level === 'full' && GHOSTS.map(order => <Ghost key={`${act.key}:${order}`} plan={dashFrames(act, dash, 0.66 - order * 0.17, demo.image)} order={order}>{sprite}</Ghost>)}
       <div ref={attackRef} className="kv-actor__body" style={CANVAS}>
         <div ref={hitRef} className="kv-actor__shake">
           {gone
@@ -285,19 +295,21 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
           {(demo.disruption ?? 0) > 0 && <span className="kv-actor__dizzy" style={{ left: headX, top: headTop - 2 }} aria-hidden="true"><i /><i /><i /></span>}
           {above === undefined ? (
             <>
-              <div className="kv-actor__over" style={{ left: headX, bottom: -headTop + 6, maxWidth: Math.max(112, Math.round(place.overRoom) - 6) }}>
+              <div className="kv-actor__over" data-covered={mark ? 'true' : undefined} style={{ left: headX, bottom: -headTop + 6, maxWidth: Math.max(112, Math.round(place.overRoom) - 6) }}>
                 {plans}
                 <Words place={place} intents={demo.intents ?? []} words={words} />
+                {mark}
               </div>
-              <div className="kv-actor__under">
+              <div className="kv-actor__under" data-above={shelfEdge !== undefined || undefined} style={{ bottom: shelfEdge }}>
                 {life}
                 {plate !== null && <span className="kv-actor__name" style={{ width: place.plate, color: tint }}><FitText>{plate}</FitText></span>}
                 {demo.buffs.length > 0 && <StatusRow buffs={demo.buffs} room={place.room} />}
               </div>
             </>
           ) : (
-            <div className="kv-actor__under" data-above="true" style={{ left: headX, bottom: above }}>
+            <div className="kv-actor__under" data-above="true" data-covered={mark ? 'true' : undefined} style={{ left: headX, bottom: above }}>
               <Words place={place} intents={demo.intents ?? []} words={words} />
+              {mark}
               {(plans.length > 0 || demo.buffs.length > 0 || lined) && (
                 <div className="kv-actor__line">
                   {/* 盾がある時は、盾と印を先に置いて 1 段目に残す（入りきらない予告のほうを上の段へ）。 */}

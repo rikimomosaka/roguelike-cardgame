@@ -603,12 +603,16 @@ function actionJp(a: string): string {
     // バトル系 (card / power / relic 共通)
     case 'attack':            return `アタック (${a})`
     case 'temporaryBlock':    return `ターン終了までブロック (${a})`
+    case 'preserveBlock':     return 'その一撃からターン終了までブロックを消費しない'
+    case 'blockReserve':      return `このターン、被アタック時に不足分を補充 (合計${a}まで)`
     case 'nextAttackBlock':   return `次の被アタック時にブロック補充 (${a})`
     case 'searchContingency': return '山札から伏策を手札に加える'
     case 'copyContingencies': return '発動待ちの伏策をコピー'
-    case 'drawWithWild': return '引いたカードにワイルドを刻印'
+    case 'drawWithWild': return '山札の先頭にワイルドを刻印して引く'
     case 'stealBuff': return '敵のバフを奪う'
     case 'healAttackDamagePercent': return `アタックで減らしたHPの${a}%を回復`
+    case 'clearBlock': return '自身のブロックを0にする'
+    case 'attackPerStrength': return `攻勢の数だけアタック (${a})`
     case 'spendAllBlock':     return `自身のブロックを全て消費 (${a})`
     case 'block':             return `ブロック (${a})`
     case 'buff':              return `バフ付与 (${a})`

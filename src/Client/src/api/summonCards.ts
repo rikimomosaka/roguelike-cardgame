@@ -147,10 +147,24 @@ export function withSummonCards(cards: CardCatalog, meta: SummonCardCatalog): Ca
   })
 }
 
+/**
+ * 一覧ごとの、名前の表の控え。useCardCatalog を使う部品が描き直すたびに、全部のカードを数え直していたので、
+ * 同じ一覧には同じ表を返す（一覧を取り直すと別の物になるので、その時は作り直す。表は書き換えない前提）。
+ */
+const NAMES = new WeakMap<CardCatalog, Record<string, string>>()
+
 /** カード ID → 表示名。サモンカードも ID で引ける（並べる時はサーバーのカードだけ）。 */
 export function cardNamesOf(catalog: CardCatalog | null): Record<string, string> {
+  if (!catalog) return {}
+  const kept = NAMES.get(catalog)
+  if (kept) return kept
+  const made = buildCardNames(catalog)
+  NAMES.set(catalog, made)
+  return made
+}
+
+function buildCardNames(catalog: CardCatalog): Record<string, string> {
   const names: Record<string, string> = {}
-  if (!catalog) return names
   for (const [id, entry] of Object.entries(catalog)) {
     names[id] = entry.displayName ?? entry.name
   }

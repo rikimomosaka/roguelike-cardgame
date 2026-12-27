@@ -24,9 +24,9 @@ export type Cause = {
 export type Way = 'attack' | 'reflect' | 'poison' | 'burn' | 'self'
 export type What =
   /** power = 攻撃した側の数、covered = 護衛が代わりに受けた数、guarded = 自分のブロックで防いだ数、dealt = その後に当たった数、lost = 実際に減った HP。 */
-  | { kind: 'hit'; way: Way; power: number | null; covered: number; guarded: number; dealt: number; lost: number; down: boolean }
+  | { kind: 'hit'; just?: boolean; preserved?:boolean; way: Way; power: number | null; covered: number; guarded: number; dealt: number; lost: number; down: boolean }
   /** 護衛が、代わりに自分のブロックで受けた数。 */
-  | { kind: 'cover'; amount: number }
+  | { kind: 'cover'; amount: number; just?:boolean; preserved?:boolean }
   | { kind: 'block'; amount: number }
   | { kind: 'heal'; amount: number }
   /** left = 変わった後の数。 */
@@ -98,14 +98,17 @@ const WAYS: Readonly<Record<string, Way>> = { reflect: 'reflect', burn: 'burn', 
 /** 出来事を、変わった数に直す。記録しない物（札の動き・予約・ターンの印など）は null。 */
 function whatOf(event: BattleEventDto, power: number | null, covered: number): What | null {
   const amount = event.amount ?? 0
+  const impact=event.blockImpact
+  const guard=impact ? {just:impact.kind==='JustGuard',preserved:impact.consumed===0&&impact.block>0} : {}
+  const absorbed=impact?Math.min(impact.damage,impact.block):amount
   switch (event.kind) {
     case 'DealDamage':
     case 'PoisonTick':
       return {
         kind: 'hit', way: event.kind === 'PoisonTick' ? 'poison' : WAYS[event.note ?? ''] ?? 'attack', power, covered,
-        guarded: event.blockedAmount ?? 0, dealt: amount, lost: event.actualHpLoss ?? amount, down: false,
+        ...guard, guarded: impact?absorbed:event.blockedAmount ?? 0, dealt: amount, lost: event.actualHpLoss ?? amount, down: false,
       }
-    case 'CoverBlockSpent': return amount > 0 ? { kind: 'cover', amount } : null
+    case 'CoverBlockSpent': return absorbed > 0 ? { kind: 'cover', amount:absorbed,...guard } : null
     case 'GainBlock': return amount > 0 ? { kind: 'block', amount } : null
     case 'BlockSpent': return amount > 0 ? { kind: 'block', amount: -amount } : null
     case 'Heal': return amount > 0 ? { kind: 'heal', amount } : null

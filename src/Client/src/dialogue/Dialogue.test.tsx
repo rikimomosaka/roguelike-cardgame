@@ -222,8 +222,12 @@ describe('立ち絵の配置', () => {
 })
 
 describe('チュートリアルの台本', () => {
-  it('練習の台本（見直し用を含む 51 行）と、行の範囲からのシーンを持つ', () => {
-    expect(TUTORIAL_BATTLE_ROWS).toHaveLength(51)
+  it('練習の台本（見直し用を含む 52 行）と、行の範囲からのシーンを持つ', () => {
+    expect(TUTORIAL_BATTLE_ROWS).toHaveLength(52)
+    const guard = tutorialScene('1-17', '1-18').lines[1]
+    expect(guard.text).toMatch(/６ダメージ.*ぴったり６ブロック.*\n.*ジャストガードで、ゲージが１増える/)
+    // 英字の補足（JustGuard）は付けない（2026-12-27〜）。
+    expect(guard.text).not.toMatch(/just\s*guard|ｊｕｓｔ/i)
     expect(new Set(TUTORIAL_BATTLE_ROWS.map(row => row.id)).size).toBe(TUTORIAL_BATTLE_ROWS.length)
     const intro = tutorialScene('0-1', '0-4')
     expect(intro.lines.map(line => line.expression)).toEqual(['sparkle', 'wink', 'smile', 'beam'])

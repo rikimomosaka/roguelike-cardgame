@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { CardCatalog, CardCatalogEntry } from '../../../api/catalog'
 import type { BestiaryCharacterDto, BestiaryDto, EnemyCatalogEntryDto } from '../../../api/types'
 import {
-  NO_FILTER, NO_FIND, byRarity, codexCards, countCards, deckIds, endedAt, filterCards, fitSprite, foeShelves, foeWords, matches, personWords, tallyOf, toggled,
+  CODEX_TABS, NO_FILTER, NO_FIND, byRarity, codexCards, countCards, deckIds, endedAt, filterCards, fitSprite, foeShelves, foeWords, isUnitMet, matches, personWords, tallyOf, toggled,
 } from './codexModel'
 
 const entry = (id: string, over: Partial<CardCatalogEntry> = {}): CardCatalogEntry => ({
@@ -86,7 +86,7 @@ describe('棚の上で探す', () => {
     expect(matches(met, { query: '剣', met: 'unmet' })).toBe(false)
   })
 
-  it('モンスターは、使うカードの名前と効果でも、人物は、技の文でも探せる', () => {
+  it('モンスターは、使うカードの名前と効果でも、ユニットは、技の文でも探せる', () => {
     const wolf = { id: 'wolf', name: '狼', description: '群れで狩る', deck: [{ cardId: 'bite', count: 2 }], openingActions: ['howl'] } as unknown as EnemyCatalogEntryDto
     const moves: CardCatalog = Object.fromEntries([entry('bite', { description: '敵単体に[N:6]アタック。' }), entry('howl', { description: '自身に[S:strength][N:1]を付与。' })].map(card => [card.id, card]))
     const words = foeWords(wolf, moves, { bite: 'かみつき', howl: '遠吠え' })
@@ -160,6 +160,19 @@ describe('tallyOf', () => {
       allKnownCardBaseIds: [], allKnownRelicIds: ['a', 'b'], allKnownPotionIds: ['p'], allKnownEnemyIds: ['x'], playerCharacters: [], allyCharacters: [],
     } satisfies BestiaryDto
     expect(tallyOf(bestiary, [])).toMatchObject({ relics: { known: 1, total: 2 }, potions: { known: 0, total: 1 }, enemies: { known: 1, total: 1 } })
+  })
+
+  it('タブの名前は「ユニット」（内側の ID は people のまま）。出会った数は、isUnitMet で数える', () => {
+    expect(CODEX_TABS.find(tab => tab.id === 'people')?.label).toBe('ユニット')
+    const unit = (id: string, isDiscovered: boolean) => ({ id, isDiscovered }) as BestiaryCharacterDto
+    expect(isUnitMet(unit('a', true))).toBe(true)
+    expect(isUnitMet(unit('b', false))).toBe(false)
+    const bestiary = {
+      schemaVersion: 1, discoveredCardBaseIds: [], discoveredRelicIds: [], discoveredPotionIds: [], encounteredEnemyIds: [],
+      allKnownCardBaseIds: [], allKnownRelicIds: [], allKnownPotionIds: [], allKnownEnemyIds: [], allyCharacters: [],
+      playerCharacters: [unit('a', true), unit('b', false), unit('c', true)],
+    } satisfies BestiaryDto
+    expect(tallyOf(bestiary, []).people).toEqual({ known: 2, total: 3 })
   })
 })
 

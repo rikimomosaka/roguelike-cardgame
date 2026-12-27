@@ -82,7 +82,7 @@ test('アルルが戦技で試薬を作り、同じ窓でドラッグ調合し�
   expect((await mixed).ok()).toBeTruthy()
   await expect(mixer).toHaveCount(0)
   await expect(page.locator('.pack-piece')).toHaveCount(1)
-  await expect(page.locator('.pack-brewed')).toHaveText('調合')
+  await expect(page.locator('.pack-brewed')).toHaveText('調合品')
   await button('使用').click()
   await expect(page.getByRole('dialog', { name: 'ポーションを使う相手を選ぶ' })).toBeVisible()
   const response = page.waitForResponse(r => r.url().endsWith('/battle/use-potion'))

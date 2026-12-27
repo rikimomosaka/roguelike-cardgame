@@ -7,14 +7,15 @@ import { GLOW } from '../fx/glow'
 import { Ability } from '../ui/Ability'
 import { CardFace } from '../ui/CardFace'
 import { DeckShelf } from '../ui/DeckShelf'
-import { Portrait, Sheet } from '../ui/kv'
+import { HeroIcon } from '../ui/HeroIcon'
+import { Sheet } from '../ui/kv'
 import { CLASS_GEM, CLASS_NAME, skillCost, skillText } from '../ui/labels'
 import { OrderFlag } from '../ui/OrderFlag'
 import { StandingHero } from '../ui/StandingHero'
 import { StatLine } from '../ui/StatLine'
 import { stageRect } from '../ui/stageRect'
-import { heightUnder } from '../ui/standing'
-import { useKit } from '../ui/useKit'
+import { heightUnder, heightWithin } from '../ui/standing'
+import { useKit, useKitWarmup } from '../ui/useKit'
 import { Ground } from '../world/Ground'
 import { world } from '../world/world'
 import { classOf, type Hero, type HeroGroup, type Roster } from './useRoster'
@@ -42,6 +43,8 @@ export function HeroShelf({ groups, shown, onPick, disabled, tagOf }: {
   disabled?: boolean
   tagOf?: (id: string) => TileTag | undefined
 }) {
+  // 並んでいる人の窓・ボタンの絵を、先に打っておく（初めて選んだ人の所で、一瞬止まらないように）。
+  useKitWarmup(groups.flatMap(group => group.members.map(member => member.id)))
   return (
     <nav className="kv-win kv-select__roster" aria-label="キャラクター">
       {groups.map(({ klass, members }) => (
@@ -53,7 +56,7 @@ export function HeroShelf({ groups, shown, onPick, disabled, tagOf }: {
               return (
                 <button key={id} type="button" className="kv-tile" aria-pressed={id === shown} aria-label={tag ? `${name}（${tag.label}）` : name}
                   data-locked={tag?.taken ? 'true' : undefined} disabled={disabled} onClick={() => onPick(id)}>
-                  <Portrait characterId={id} />
+                  <HeroIcon characterId={id} />
                   {tag?.order && <OrderFlag order={tag.order} />}
                   {tag?.note && <FitText className="kv-tile__lock">{tag.note}</FitText>}
                 </button>
@@ -67,10 +70,18 @@ export function HeroShelf({ groups, shown, onPick, disabled, tagOf }: {
 }
 
 /**
- * 真ん中に立つ主人公。替わるたびに、画面の姿がその人の物に替わり、足元がその人の色に光って呼び出す。
- * ceiling（舞台の px）を渡すと、絵の上の端がそれより下に来るまで縮める（上にある窓で、頭を切らない）。
+ * 輪の上に立つ姿の場所（舞台の px）。高さ 610 = 足元（舞台の下から 100px）から、舞台の上の端まで。
+ * 幅 396 = 左の棚と右の窓の間（320）に、片側 40px ほど窓の後ろへ入ってよい分を足した幅。いちばん幅を取る人（カイン）の外套と鎌の端だけが、窓の後ろへ入る。
  */
-export function HeroRing({ id, height = 500, ceiling }: { id: string | null; height?: number; ceiling?: number }) {
+const RING_ROOM = { tall: 610, wide: 396 } as const
+
+/**
+ * 真ん中に立つ主人公。替わるたびに、画面の姿がその人の物に替わり、足元がその人の色に光って呼び出す。
+ * height = 比が 1 の人の絵の高さ（人ごとの比は、ui/standing.ts の背の段階から出る）。いちばん大きい人（カイン）の絵が、左右の窓の間にほぼ収まる高さまで縮める。
+ * ceiling（舞台の px）を渡すと、だれの絵の上の端もそれより下に来るまで縮める（上にある窓で、頭を切らない）。
+ */
+export function HeroRing({ id, height: wish = 440, ceiling }: { id: string | null; height?: number; ceiling?: number }) {
+  const height = heightWithin(wish, RING_ROOM.tall, RING_ROOM.wide)
   const ring = useRef<HTMLDivElement>(null)
   /** 足元の高さ（舞台の px。ceiling を渡された時だけ測る）。 */
   const [feet, setFeet] = useState<number | null>(null)

@@ -65,24 +65,53 @@
 .kv-niche[aria-pressed='true'] { border-image-source: var(--kv-slot-on); }
 .kv-niche:disabled { opacity: 0.6; }
 .kv-niche > span { font-size: 24px; color: #3f4c91; }
+/* レリック・消耗品のますは、地の色がレアリティ（棚の見出しと同じ色。コモンは灰、レアは青、エピックは紫、レジェンダリーは金）。絵は、その上に出す。 */
+.kv-niche[data-rarity]::before { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--kv-niche-hi) 0 54%, var(--kv-niche-lo) 54% 100%); }
+.kv-niche[data-rarity] > * { position: relative; }
+.kv-niche[data-rarity='c'] { --kv-niche-hi: rgba(158, 170, 204, 0.3); --kv-niche-lo: rgba(110, 122, 160, 0.3); }
+.kv-niche[data-rarity='r'] { --kv-niche-hi: rgba(74, 150, 255, 0.5); --kv-niche-lo: rgba(40, 104, 214, 0.5); }
+.kv-niche[data-rarity='e'] { --kv-niche-hi: rgba(176, 112, 255, 0.52); --kv-niche-lo: rgba(128, 66, 214, 0.52); }
+.kv-niche[data-rarity='l'] { --kv-niche-hi: rgba(255, 206, 84, 0.56); --kv-niche-lo: rgba(214, 142, 36, 0.56); }
+.kv-niche[data-rarity='t']::before { content: none; }
 
 /* ---------------------------------------------------------- 真ん中の姿 */
 
 .kv-exhibit { position: absolute; left: calc(50% - 120px); bottom: 118px; width: 0; height: 0; pointer-events: none; }
+/* 大きい人（カイン）の外套や武器の端は、左の棚の後ろへ入る（右の頁は、もともと姿より前にある）。棚の字やボタンを、姿で隠さない。 */
+.kv-codex__page > .kv-rack { z-index: 1; }
 .kv-exhibit__item { top: -190px; }
 /* 浮いている物の、床の影。 */
 .kv-exhibit__item::after { content: ''; position: absolute; left: -44px; top: 172px; width: 88px; height: 18px; background: radial-gradient(closest-side, rgba(4, 6, 20, 0.62) 60%, transparent 62%); }
 
 /* ---------------------------------------------------------- 右の説明 */
 
-/* 高さは中身に合わせる（余った所は、書庫が見える）。 */
+/* 高さは中身に合わせる（余った所は、書庫が見える）。ユニットの頁だけは、いつも頁の高さいっぱい（下の .kv-people__page）。 */
 .kv-codexpage { position: absolute; right: 0; top: 0; max-height: 100%; width: 560px; padding: 12px 18px 14px; animation: kv-open 240ms steps(6) both; }
 .kv-codexpage .kv-select__name { font-size: 28px; }
 
-.kv-people__page { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto; gap: 10px; }
-/* 初期デッキは、名前の行の右端（技の説明に、下までの高さを使わせる）。 */
-.kv-people__page .kv-select__head { gap: 10px; white-space: nowrap; }
-.kv-people__deck { flex: none; margin: -2px 0 -2px auto; padding-inline: 12px; }
+/* ユニットの頁は、だれを選んでも同じ枠（2026-12-27〜）。窓は頁の高さいっぱいで、中の段の位置と大きさも決め打ち:
+   見出し（名前・クラス・初期デッキ）→ 説明（3 行ぶん）→ 能力値 → 特性・クラス特性・戦技・奥義（残りを 2×2 に等分）。
+   名前やクラス名が長い時は、字幅を詰めて 1 行に収める（FitText）。説明と、特性・技の文が長い時は、それぞれの欄の中だけで巻く。 */
+.kv-people__page { --kv-people-head: 38px; --kv-people-class: 136px; --kv-people-corner: 142px; height: 100%; display: grid; grid-template-rows: var(--kv-people-head) auto auto minmax(0, 1fr); gap: 10px; }
+.kv-people__page > .kv-people__head { display: grid; grid-template-columns: minmax(0, 1fr) var(--kv-people-class) var(--kv-people-corner); align-items: center; gap: 10px; min-width: 0; white-space: nowrap; }
+.kv-people__head > .kv-select__name { min-width: 0; }
+.kv-people__class { min-width: 0; }
+.kv-people__class > span { flex: 1 1 0; min-width: 0; }
+/* 初期デッキは、名前の行の右端（技の説明に、下までの高さを使わせる）。準備中の人は、同じ場所に印。 */
+.kv-people__corner { display: flex; align-items: center; justify-content: flex-end; min-width: 0; }
+.kv-people__deck { flex: 1 1 0; min-width: 0; margin: -2px 0; padding-inline: 8px; white-space: nowrap; }
+.kv-people__closed { flex: 1 1 0; min-width: 0; }
+.kv-people__page > .kv-people__desc { height: calc(1.6em * 3); }
+.kv-people__page > .kv-people__abilities { grid-auto-rows: calc((100% - 8px) / 2); align-content: start; }
+.kv-people__abilities > .kv-ability { grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.kv-people__abilities .kv-ability__desc { min-height: 0; padding-right: 2px; }
+/* まだ出会っていないユニットは、黒い影（絵の形だけ。色・顔は見せない）。棚の顔と、真ん中の姿。 */
+.kv-tile[data-unmet] img { filter: brightness(0) !important; }
+.kv-tile[data-unmet] { background: var(--kv-well); }
+.kv-exhibit[data-unmet] { filter: brightness(0) drop-shadow(0 0 1px rgba(150, 176, 255, 0.5)); }
+.kv-people__page[data-unmet] :is(.kv-select__name, .kv-select__class, .kv-select__desc, .kv-ability__name, .kv-ability__desc) { color: var(--kv-text-faint); }
+/* 能力値の数字の段は、数字が無い時（—）も同じ高さ。 */
+.kv-people__page .kv-statline dd { height: 22px; line-height: 22px; overflow: hidden; }
 
 .kv-foe { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 10px; }
 .kv-chip[data-tier='Elite'] { color: var(--kv-gold); box-shadow: 0 0 0 2px #a8621d; }
@@ -98,6 +127,8 @@
 .kv-goods__rarity[data-rarity='r'] { color: #7db4ff; }
 .kv-goods__rarity[data-rarity='e'] { color: #cfa2ff; }
 .kv-goods__rarity[data-rarity='l'] { color: var(--kv-gold); }
+/* 消耗品のサイズと形状（説明の文のすぐ上）。 */
+.kv-goods__spec { margin: 0; font-size: 16px; line-height: 1.4; }
 .kv-goods__text { font-size: 18px; line-height: 1.75; }
 .kv-goods__flavor { margin: 0; padding-left: 14px; border-left: 4px solid var(--kv-silver-dark); line-height: 1.75; color: var(--kv-text-soft); }
 .kv-goods__terms { min-height: 0; padding-top: 12px; border-top: 2px solid var(--kv-line); }

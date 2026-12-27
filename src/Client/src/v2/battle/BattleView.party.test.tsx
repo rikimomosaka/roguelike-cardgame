@@ -41,11 +41,11 @@ const button = (name: string | RegExp) => screen.getByRole('button', { name })
 const hand = () => [...document.querySelectorAll<HTMLElement>('.kv-hand__slot')].map(slot => slot.dataset.instanceId)
 const marks = () => [...document.querySelectorAll('.kv-seat')].map(seat => [...seat.querySelectorAll('.kv-seat__marks b')].map(mark => mark.textContent).join('・'))
 
-async function open(current: BattleStateDto, company?: BattleCompany) {
+async function open(current: BattleStateDto, company?: BattleCompany, accountId = 'player') {
   mocked.getBattle.mockResolvedValue(current)
   const view = (now?: BattleCompany) => (
     <TooltipHost>
-      <div className="kv-stage kv-app"><BattleView accountId="player" snapshot={SNAPSHOT} kind="Enemy" onReady={vi.fn()} onHp={vi.fn()} onResolved={vi.fn()} company={now} /></div>
+      <div className="kv-stage kv-app"><BattleView accountId={accountId} snapshot={SNAPSHOT} kind="Enemy" onReady={vi.fn()} onHp={vi.fn()} onResolved={vi.fn()} company={now} /></div>
     </TooltipHost>
   )
   const { rerender } = render(view(company))
@@ -64,10 +64,22 @@ afterEach(() => {
   cleanup()
   document.body.replaceChildren()
   vi.useRealTimers()
+  vi.unstubAllEnvs()
   vi.restoreAllMocks()
 })
 
 describe('1 人で何人も動かす', () => {
+  it.each([['player', false], ['TeSt', true]] as const)('共有版での AUTO 表示 %s', async (id, shown) => {
+    vi.stubEnv('PROD', true)
+    await open(two(), undefined, id)
+    expect(Boolean(screen.queryByRole('button', { name: 'AUTO' }))).toBe(shown)
+    if (!shown) {
+      fireEvent.keyDown(window, { key: 'a' })
+      await pass(0)
+      expect(mocked.autoPlayBattle).not.toHaveBeenCalled()
+    }
+  })
+
   it('札を押すと、その人の手札に替わる。最初は、地図で見ていた人', async () => {
     const onControl = vi.fn()
     await open(two(), { first: 'b', onControl })

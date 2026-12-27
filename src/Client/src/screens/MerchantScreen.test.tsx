@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import type { MerchantInventoryDto } from '../api/types'
+import { ApiError } from '../api/client'
+import type { MerchantInventoryDto, RunStateDto } from '../api/types'
 import { MerchantScreen } from './MerchantScreen'
 
 vi.mock('../hooks/useCardCatalog', () => ({
@@ -21,7 +22,7 @@ vi.mock('../hooks/useCardCatalog', () => ({
       },
     },
   }),
-  usePotionCatalog: () => ({ names: {}, catalog: null }),
+  usePotionCatalog: () => ({ names: {}, catalog: { heal_potion_small: { shape: '#/#' } } }),
 }))
 
 const baseInventory: MerchantInventoryDto = {
@@ -40,7 +41,66 @@ function baseHandlers() {
   }
 }
 
+vi.mock('../hooks/useCharacterCatalog', () => ({ useCharacterCatalog: () => ({ names: { default: 'セラ' } }) }))
+
 describe('MerchantScreen', () => {
+  it.each([true, false])('商品のみ取引でき、依頼者と支払いを表示する（ルーム=%s）', async room => {
+    const submit = vi.fn().mockResolvedValue(true)
+    const run = {
+      gold: 800, activeMerchant: baseInventory,
+      room: room ? { myMemberId: 'b', seats: [{ memberId: 'a', connected: true, accountId: 'alice' }] } : null,
+      partyMembers: [
+        { memberId: 'b', activeMerchant: baseInventory },
+        { memberId: 'a', characterId: 'default', controlMode: 'Human', activeMerchant: { ...baseInventory, trades: [
+          { kind: 'card', id: 'strike', price: 500, tradeId: 'ask', expiresAt: new Date(Date.now() + 120000).toISOString() },
+        ] } },
+      ],
+    } as unknown as RunStateDto
+    render(<MerchantScreen gold={800} deck={[]} inventory={baseInventory} {...baseHandlers()}
+      trade={{ run, memberId: 'b', busy: false, submit }} />)
+    expect(screen.queryByText(/ねだる|おごる/)).toBeNull()
+    expect(screen.getByText(room ? /alice からのお願い/ : /セラ からのお願い/)).toBeVisible()
+    fireEvent.click(screen.getByText('支払う'))
+    expect(submit).toHaveBeenCalledWith(expect.objectContaining({ path: 'resolve', tradeId: 'ask', action: 'pay' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Select strike' })).toBeEnabled())
+    fireEvent.click(screen.getByRole('button', { name: 'Select strike' }))
+    await waitFor(() => expect(screen.getByText('ねだる')).toBeEnabled())
+    fireEvent.click(screen.getByText('ねだる'))
+    await waitFor(() => expect(submit).toHaveBeenLastCalledWith({ path: 'reserve', item: { kind: 'card', id: 'strike', price: 500 } }))
+  })
+
+  it('画面では空きがあってもサーバーで満杯と判定されたら、了承後にだけ再送する', async () => {
+    const handlers = baseHandlers()
+    const title = 'バックパックがいっぱいですが購入しますか？'
+    handlers.onBuy.mockRejectedValueOnce(new ApiError(409, JSON.stringify({ title })))
+    render(<MerchantScreen gold={5000} deck={[]} inventory={baseInventory}
+      backpack={{ width: 3, height: 3, items: [] }} {...handlers} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Select heal_potion_small' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Buy heal_potion_small' }))
+    expect(await screen.findByText(title)).toBeVisible()
+    expect(handlers.onBuy).toHaveBeenCalledExactlyOnceWith('potion', 'heal_potion_small')
+    fireEvent.click(screen.getByRole('button', { name: '購入する（500ゴールド）' }))
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('ありがとうございます。'))
+    expect(handlers.onBuy).toHaveBeenLastCalledWith('potion', 'heal_potion_small', true)
+  })
+
+  it('満杯ならキャンセルでき、購入確定時だけ了承を送る', async () => {
+    const handlers = baseHandlers()
+    const backpack = { width: 3, height: 3, items: [0, 1, 2].map(x => ({
+      id: x + 1, shape: '#/#', position: { x, y: 0 }, origin: 'Stored' as const, definitionId: 'fire_potion', consumable: false,
+    })) }
+    render(<MerchantScreen gold={5000} deck={[]} inventory={baseInventory} backpack={backpack} {...handlers} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Select heal_potion_small' }))
+    const buy = screen.getByRole('button', { name: 'Buy heal_potion_small' })
+    fireEvent.click(buy)
+    expect(screen.getByText('バックパックがいっぱいですが購入しますか？')).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'キャンセル' }))
+    expect(handlers.onBuy).not.toHaveBeenCalled()
+    fireEvent.click(buy)
+    fireEvent.click(screen.getByRole('button', { name: '購入する（500ゴールド）' }))
+    await waitFor(() => expect(handlers.onBuy).toHaveBeenCalledWith('potion', 'heal_potion_small', true))
+  })
+
   it('3 カテゴリと価格を表示する', () => {
     render(
       <MerchantScreen

@@ -9,7 +9,7 @@ import { PackShelf } from './PackShelf'
 vi.mock('../../hooks/useCardCatalog', () => {
   const cards = { slash: { name: '斬撃', rarity: 1, cardType: 'Attack', cost: 1, description: '', effects: [] } }
   const potion = (name: string) => ({ name, description: `${name}の効果`, rarity: 1 })
-  const potions = { fire: potion('火炎瓶'), heal: potion('回復薬'), leaf: potion('速葉'), star: potion('星薬') }
+  const potions = { fire: potion('火炎瓶'), heal: potion('回復薬'), leaf: potion('速葉'), star: { ...potion('星薬'), shape: '#/#' } }
   return { useCardCatalog: () => ({ names: { slash: '斬撃' }, catalog: cards }), usePotionCatalog: () => ({ names: {}, catalog: potions }) }
 })
 vi.mock('../../hooks/useUnitCatalog', () => ({ useUnitCatalog: () => ({ names: {} }) }))
@@ -115,6 +115,9 @@ describe('つかんで動かす', () => {
     move(spotOf(to))
     expect(cell(to)).toHaveAttribute('data-hot', 'mix')
     expect(mixNote()).toHaveTextContent('離して調合星薬')
+    expect(mixNote()).toHaveTextContent('星薬の効果')
+    expect(mixNote()).toHaveTextContent('2マス')
+    expect(mixNote()?.querySelector('.tip__refs-panel')).toHaveTextContent('調合品')
     release(from, spotOf(to))
     expect(dropped(onDrop)).toMatchObject([[from, { kind: 'mix', overId: to, baseId: 2, secondId: 1 }]])
   })

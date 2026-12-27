@@ -1,5 +1,5 @@
 // src/Client/src/v2/ui/heroSheets.ts
-// 主人公の動きの絵を、「こまの表」として読む。共有の 1 枚（battle.png）を使う人と、動きごとに横へ並べた絵の人がいる。
+// 主人公の動きの絵を、「こまの表」として読む。共有の 1 枚（battle.png）と、旧形式の横並びの絵に対応。
 // どちらも HeroAtlasImage で送れる形にそろえる。1 こまだけの絵は、動きの無い絵とみなす（体ごと動かす）。
 import { ACTOR_CANVAS, actorSheet, heroMotions, type ActorKind, type HeroAtlas } from '../../presentation/assets'
 
@@ -17,10 +17,8 @@ function strip(frames: number): HeroAtlas | undefined {
   return made
 }
 
-/** まだゲームに出ていない主人公の、仮の立ち絵（紹介の画面だけに出る。作るのは tools/art-pipeline/v2-stand.mjs）。正式なドット絵が入ったら外す。 */
-const STAND_IN: Readonly<Record<string, string>> = { enhancer_ceres: '/assets/v2/actors/enhancer_ceres.png' }
 /** 立ち絵 1 枚。 */
-export const standSheet = (kind: ActorKind, id: string): string => (kind === 'heroes' ? STAND_IN[id] : undefined) ?? actorSheet(kind, id, 'stand')
+export const standSheet = (kind: ActorKind, id: string): string => actorSheet(kind, id, 'stand')
 
 /** 送れるこまの表。動かない絵なら undefined。 */
 export const atlasOf = (sheet: Sheet | undefined): HeroAtlas | undefined => sheet && (sheet.atlas ?? strip(sheet.frames))

@@ -38,7 +38,7 @@ const reward = (over: Partial<RewardStateDto> = {}): RewardStateDto => ({
 
 let spot = 0
 /** 1 つのマスの報酬。命令が届くたびに、受け取った後の姿で描き直す。 */
-function open(first: RewardStateDto, { chest = false, node = ++spot, works = true } = {}) {
+function open(first: RewardStateDto, { chest = false, node = ++spot, works = true, fits = true } = {}) {
   let now = first
   const sent: string[] = []
   const onClose = vi.fn()
@@ -48,6 +48,10 @@ function open(first: RewardStateDto, { chest = false, node = ++spot, works = tru
     now = { ...now, ...after }
   }
   const desk: RewardDesk = {
+    potionIfFits: async () => {
+      if (fits) await take('potion', { potionClaimed: true })()
+      return fits
+    },
     gold: take('gold', { goldClaimed: true }), relic: take('relic', { relicClaimed: true }), potion: take('potion', { potionClaimed: true }),
     summon: take('summon', { summonCardClaimed: true }), card: async (id, where) => take(`${id}→${where}`, { cardStatus: 'Claimed' })(),
   }
@@ -171,6 +175,21 @@ describe('宝箱', () => {
 
 describe('戦いの報酬', () => {
   const loots = reward({ relicId: null, relicClaimed: true, potionId: 'tonic', cardChoices: ['jab', 'wall'], cardStatus: 'Pending' })
+
+  it.each([true, false])('一括は金貨・レリックの後に入る消耗品だけを受け取る（収納可能 %s）', async fits => {
+    const { sent, now, onClose } = open(reward({ potionId: 'tonic' }), { fits })
+    await press('まとめて受け取る')
+    expect(sent).toEqual(fits ? ['gold', 'relic', 'potion'] : ['gold', 'relic'])
+    expect(now().potionClaimed).toBe(fits)
+    await wait(1000)
+    if (fits) expect(onClose).toHaveBeenCalledOnce()
+    else {
+      expect(onClose).not.toHaveBeenCalled()
+      expect(screen.getByRole('button', { name: '強壮薬を受け取る' })).toBeEnabled()
+      await press('地図に戻る')
+      expect(onClose).toHaveBeenCalledOnce()
+    }
+  })
 
   it('受け取る物とカードを、どの順でも受け取れる。残っている間は、地図へ戻らない', async () => {
     const { sent, onClose } = open(loots)
@@ -335,6 +354,17 @@ describe('戦いの報酬', () => {
       open(gift({ gold: 12, goldClaimed: false, ...facts }))
       expect(pack()).toBe(design)
     })
+  })
+
+  it('共有版ではボス報酬から帰還だけを選べる', () => {
+    vi.stubEnv('PROD', true)
+    try {
+      open(reward({ isBossReward: true }))
+      expect(screen.queryByText(/次の層/)).toBeNull()
+      expect(screen.getByRole('button', { name: '帰還する' })).toBeEnabled()
+    } finally {
+      vi.unstubAllEnvs()
+    }
   })
 
   it('層のボスの報酬は、全部受け取っても勝手に閉じない（次の層へ進むか、帰るかを選ぶ）', async () => {

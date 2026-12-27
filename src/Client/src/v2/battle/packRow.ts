@@ -6,11 +6,8 @@ import { fieldLayout, metricsOf, playLine, type Point, type Pose, type Size } fr
 
 /** 1 マスの大きさ（小さい画面では、layout.ts の ui 倍で出す）。 */
 export const PACK_CELL = 40
-/** 下の段はバックパックの隣に 5 つ、上の段は 6 つまで。 */
-const LOWER = 5
-const UPPER = 6
-/** 上へ積む時は、1 列に 5 つ、2 列まで（それより上には、隊の札が並ぶ）。 */
-const STACK = 5
+/** バッグの列は空けて、5個ずつ2段。 */
+const PER_ROW = 5
 
 export type PackSlot = { item: PackItem; x: number; y: number }
 export type PackRow = { bag: Point; slots: PackSlot[]; /** 入りきらない品（あれば、最後の場所に「+N」を出す）。 */ more: (Point & { count: number }) | null }
@@ -25,22 +22,29 @@ function choose(items: readonly PackItem[], count: number): PackItem[] {
 /** バックパックと品の、真ん中の位置。整理が済んでいない品（盤の外の品）は、整理の窓に任せる。 */
 export function packRow(bag: BackpackDto, stage: Size): PackRow {
   const origin = fieldLayout(stage).pack
-  const { step, column } = metricsOf(stage).pack
-  const beside = (index: number): Point => index < LOWER
-    ? { x: origin.x + step * (index + 1) + 2, y: origin.y }
-    : { x: origin.x + step * (index - LOWER) + (index === LOWER ? 0 : 2), y: origin.y - step - 2 }
-  const above = (index: number): Point => index < STACK
-    ? { x: origin.x, y: origin.y - step * (index + 1) - 2 }
-    : { x: origin.x + step, y: origin.y - step * (index - STACK + 1) - 2 }
-  const at = column ? above : beside
+  const { step } = metricsOf(stage).pack
+  const at = (index: number): Point => ({
+    x: origin.x + step * (index % PER_ROW + 1) + 2,
+    y: origin.y - Math.floor(index / PER_ROW) * (step + 2),
+  })
   const items = bag.items.filter(item => item.position)
-  const room = column ? STACK * 2 : LOWER + UPPER
+  const room = PER_ROW * 2
   const shown = items.length > room ? choose(items, room - 1) : items
   return {
     bag: origin,
     slots: shown.map((item, index) => ({ item, ...at(index) })),
     more: items.length > room ? { ...at(room - 1), count: items.length - shown.length } : null,
   }
+}
+
+/** 品が足元の表示を覆う場合だけ、その下端を品の上にそろえる。キャラの立ち位置と当たり判定は動かさない。 */
+export function abovePack(row: PackRow, stage: Size, x: number, feet: number, width: number, height: number): number | undefined {
+  const radius = PACK_CELL * metricsOf(stage).ui / 2
+  let top = Infinity
+  for (const slot of row.more ? [...row.slots, row.more] : row.slots) {
+    if (Math.abs(slot.x - x) < width / 2 + radius + 4) top = Math.min(top, slot.y - radius - 6)
+  }
+  return feet + 10 + height > top ? Math.ceil(feet - top) : undefined
 }
 
 /** しまってある品の、小さく見えている姿勢（品が飛び出す所）。 */
@@ -98,9 +102,7 @@ function mixOf(bag: BackpackDto, heldId: number, overId: number): { baseId: numb
 /** 今の場所で離すと、何が起きるか。何も起きない所では null（元の場所へ戻る）。 */
 export function packDropAt({ item, bag, at, stage, actorAt }: PackAim): PackDrop | null {
   const reach = metricsOf(stage).pack.step / 2
-  // 横に並べた段は上下へ、上へ積んだ列は左右へ、少し広めに受け取る。
-  const [wide, high] = metricsOf(stage).pack.column ? [reach + 4, reach] : [reach, reach + 4]
-  const over = packRow(bag, stage).slots.find(slot => slot.item.id !== item.id && Math.abs(at.x - slot.x) <= wide && Math.abs(at.y - slot.y) <= high)
+  const over = packRow(bag, stage).slots.find(slot => slot.item.id !== item.id && Math.abs(at.x - slot.x) <= reach && Math.abs(at.y - slot.y) <= reach + 1)
   if (over) {
     const overId = over.item.id
     const mix = needsSorting(bag) ? null : mixOf(bag, item.id, overId)

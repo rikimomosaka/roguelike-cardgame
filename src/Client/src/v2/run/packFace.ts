@@ -93,14 +93,16 @@ function write(ctx: CanvasRenderingContext2D, text: string, x: number, y: number
 
 export type PackPictures = { hero: CanvasImageSource | null; logo: CanvasImageSource | null }
 
-/** 袋の表を 1 枚描く。design = 袋の種類（省くと、いつもの主人公の袋）。 */
-export function printPack(characterId: string, look: PackLook, label: PackLabel, { hero, logo }: PackPictures, design: PackDesign = PLAIN_PACK): HTMLCanvasElement {
+/** 袋の表を 1 枚描く。design = 袋の種類（省くと、いつもの主人公の袋）。lesson = チュートリアルの中（つかさの絵が、会話と同じ姿になる）。 */
+export function printPack(
+  characterId: string, look: PackLook, label: PackLabel, { hero, logo }: PackPictures, design: PackDesign = PLAIN_PACK, lesson = false,
+): HTMLCanvasElement {
   const face = sheet(PACK.w * GRAIN, PACK.h * GRAIN)
   const ctx = face.getContext('2d')
   if (!ctx) return face
   // 主人公を刷るのは、その主人公のプールの袋だけ。
   const figure = design.content === 'hero'
-  const art = figure ? standingOf(characterId) : null
+  const art = figure ? standingOf(characterId, lesson) : null
   /** 帯と紋の姿（ユニバーサルの袋は、だれの物でもない姿）。 */
   const own = design.content === 'universal' ? UNIVERSAL_LOOK : look
   lay(ctx, field => {
@@ -114,7 +116,8 @@ export function printPack(characterId: string, look: PackLook, label: PackLabel,
   ctx.clip()
   ctx.globalCompositeOperation = 'source-atop'
   if (hero && art) {
-    const k = FIGURE * FINE
+    // 人どうしの大きさの比（standing.ts の背の段階から出る Standing.scale）は、袋の絵でも同じ。
+    const k = FIGURE * FINE * art.scale
     // 顔と体の間を、袋の真ん中へ。
     const middle = art.eyes[0] * 0.6 + art.foot * 0.4
     print(ctx, hero, {
@@ -168,8 +171,8 @@ function picture(src: string): Promise<HTMLImageElement | null> {
 }
 
 /** 袋に刷る絵を読む。字も、刷る前に届かせておく。主人公の絵を読むのは、主人公を刷る袋だけ。 */
-export async function packPictures(characterId: string, label: PackLabel, design: PackDesign = PLAIN_PACK): Promise<PackPictures> {
-  const art = design.content === 'hero' ? standingOf(characterId) : null
+export async function packPictures(characterId: string, label: PackLabel, design: PackDesign = PLAIN_PACK, lesson = false): Promise<PackPictures> {
+  const art = design.content === 'hero' ? standingOf(characterId, lesson) : null
   const [hero, logo] = await Promise.all([
     art ? picture(art.close) : null,
     picture(TITLE_LOGO),

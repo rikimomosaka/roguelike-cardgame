@@ -1,5 +1,9 @@
 import { useMemo, useRef, useState } from 'react'
-import type { CardInstanceDto, MerchantInventoryDto, MerchantOfferDto } from '../api/types'
+import { FULL_BACKPACK_PROMPT, isFullBackpackError } from '../api/merchant'
+import type { BackpackDto, CardInstanceDto, MerchantInventoryDto, MerchantOfferDto } from '../api/types'
+import { useTradeTime } from '../hooks/useTradeTime'
+import { TradeBoard, TradeButtons, type TradeControls } from '../components/MerchantTrade'
+import { canFit } from '../components/packLayout'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import type { CardRarity } from '../components/Card'
@@ -16,10 +20,12 @@ import { potionIcon, relicIcon, systemIcon } from '../presentation/assets'
 import './MerchantScreen.css'
 
 type Props = {
+  trade?: Omit<TradeControls, 'now'>
   gold: number
   deck: CardInstanceDto[]
   inventory: MerchantInventoryDto
-  onBuy: (kind: 'card' | 'relic' | 'potion', id: string) => void | Promise<void>
+  backpack?: BackpackDto
+  onBuy: (kind: 'card' | 'relic' | 'potion', id: string, confirmFull?: boolean) => void | Promise<void>
   onDiscard: (deckIndex: number) => void | Promise<void>
   onLeave: () => void | Promise<void>
 }
@@ -34,15 +40,31 @@ type SelectedOffer = {
 export function MerchantScreen(p: Props) {
   const { names: cardNames, catalog: cardCatalog } = useCardCatalog()
   const { names: relicNames, catalog: relicCatalog } = useRelicCatalog()
-  const { names: potionNames, catalog: potionCatalog } = usePotionCatalog()
+  const { names: potionNames, catalog: potionCatalog, loading: loadingPotions } = usePotionCatalog()
   const [mode, setMode] = useState<'shop' | 'discard'>('shop')
   const [confirming, setConfirming] = useState<{ index: number; name: string } | null>(null)
   const [purchased, setPurchased] = useState(false)
-  const [selectedOffer, setSelectedOffer] = useState<SelectedOffer | null>(null)
+  const [selection, setSelectedOffer] = useState<SelectedOffer | null>(null)
+  const [fullOffer, setFullOffer] = useState<SelectedOffer | null>(null)
   const [pendingAction, setPendingAction] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const pendingActionRef = useRef<string | null>(null)
 
+  const selectedOffer = selection && [...p.inventory.cards, ...p.inventory.potions, ...p.inventory.relics]
+    .some(o => !o.sold && o.kind === selection.kind && o.id === selection.id) ? selection : null
+  const now = useTradeTime(p.trade?.run)
+  const reserved = p.inventory.trades?.some(t => t.kind === selectedOffer?.kind && t.id === selectedOffer.id && Date.parse(t.expiresAt) > now)
+  const trade: TradeControls | undefined = p.trade && {
+    ...p.trade, now,
+    busy: p.trade.busy || pendingAction !== null,
+    submit: async command => {
+      if (!p.trade || !beginAction('trade')) return false
+      setActionError(null)
+      try { return await p.trade.submit(command) }
+      catch { setActionError('取引できませんでした。在庫と味方の状態を確認してください。'); return false }
+      finally { endAction() }
+    },
+  }
   const canDiscard =
     !p.inventory.discardSlotUsed && p.gold >= p.inventory.discardPrice
 
@@ -58,17 +80,24 @@ export function MerchantScreen(p: Props) {
     setPendingAction(null)
   }
 
-  async function handleBuy(kind: 'card' | 'relic' | 'potion', id: string) {
+  async function handleBuy(kind: 'card' | 'relic' | 'potion', id: string, confirmFull = false) {
+    if (!confirmFull && kind === 'potion' && p.backpack && !canFit(p.backpack, potionCatalog?.[id]?.shape ?? '#')) {
+      setFullOffer(selectedOffer)
+      return
+    }
     if (!beginAction(`${kind}:${id}`)) return
+    setFullOffer(null)
     setActionError(null)
     const fly = kind === 'card' ? prepareDeckFlight('.mc-card-slot__btn[aria-pressed=true] .card') : null
     try {
-      await p.onBuy(kind, id)
+      if (confirmFull) await p.onBuy(kind, id, true)
+      else await p.onBuy(kind, id)
       void fly?.()
       setPurchased(true)
       setSelectedOffer(null)
-    } catch {
-      setActionError('取引に失敗しました。もう一度お試しください。')
+    } catch (error) {
+      if (!confirmFull && kind === 'potion' && isFullBackpackError(error)) setFullOffer(selectedOffer)
+      else setActionError('取引に失敗しました。もう一度お試しください。')
     } finally {
       endAction()
     }
@@ -234,7 +263,7 @@ export function MerchantScreen(p: Props) {
     )
   }
 
-  return (
+  const shop = (
     <Popup
       open
       variant="modal"
@@ -256,6 +285,7 @@ export function MerchantScreen(p: Props) {
         </Button>
       }
     >
+      {trade && <TradeBoard controls={trade} />}
       <section className="mc-shopkeeper" aria-label="商人との取引">
         <div className="mc-shopkeeper__avatar" aria-hidden="true">
           <span className="mc-shopkeeper__sprite">
@@ -272,9 +302,7 @@ export function MerchantScreen(p: Props) {
               aria-atomic="true"
             >
               {selectedOffer
-                ? selectedOffer.kind === 'potion'
-                  ? '「廃棄」から収納してください。入れずに閉じると購入を取り消せます。'
-                  : 'こちらをお買い上げになりますか？'
+                ? 'こちらをお買い上げになりますか？'
                 : purchased
                   ? 'ありがとうございます。'
                   : 'いらっしゃいませ。'}
@@ -295,13 +323,14 @@ export function MerchantScreen(p: Props) {
               </span>
               <Button
                 onClick={() => void handleBuy(selectedOffer.kind, selectedOffer.id)}
-                disabled={pendingAction !== null || p.gold < selectedOffer.price}
+                disabled={pendingAction !== null || reserved || p.gold < selectedOffer.price || (selectedOffer.kind === 'potion' && loadingPotions)}
                 aria-label={`Buy ${selectedOffer.name}`}
               >
                 {pendingAction === `${selectedOffer.kind}:${selectedOffer.id}`
                   ? '購入中…'
-                  : p.gold < selectedOffer.price ? 'ゴールド不足' : '購入'}
+                  : reserved ? '予約中' : p.gold < selectedOffer.price ? 'ゴールド不足' : '購入'}
               </Button>
+              {trade && <TradeButtons controls={trade} item={{ kind: selectedOffer.kind, id: selectedOffer.id, price: selectedOffer.price }} />}
             </div>
           )}
         </div>
@@ -350,6 +379,7 @@ export function MerchantScreen(p: Props) {
               offer={o}
               name={potionNames[o.id] ?? o.id}
               description={potionCatalog?.[o.id]?.description ?? null}
+              shape={potionCatalog?.[o.id]?.shape}
               rarity={optionalRarityCodeFromNumber(potionCatalog?.[o.id]?.rarity)}
               gold={p.gold}
               selected={selectedOffer?.kind === 'potion' && selectedOffer.id === o.id}
@@ -394,6 +424,22 @@ export function MerchantScreen(p: Props) {
       </section>
     </Popup>
   )
+  return (
+    <>
+      {shop}
+      {fullOffer && (
+        <Popup open variant="confirm" title={FULL_BACKPACK_PROMPT} width={560}
+          onClose={() => setFullOffer(null)}
+          footer={<>
+            <Button variant="secondary" onClick={() => setFullOffer(null)}>キャンセル</Button>
+            <Button disabled={pendingAction !== null || p.gold < fullOffer.price}
+              onClick={() => void handleBuy('potion', fullOffer.id, true)}>購入する（{fullOffer.price}ゴールド）</Button>
+          </>}>
+          <p className="mc-confirm-text">「{fullOffer.name}」を「廃棄」に置きます。整理して収納できます。捨てても返金されません。</p>
+        </Popup>
+      )}
+    </>
+  )
 }
 
 type TileProps = {
@@ -402,6 +448,7 @@ type TileProps = {
   name: string
   description: string | null
   rarity?: CardRarity
+  shape?: string
   relicTooltipContent?: TooltipContent | null
   gold: number
   selected: boolean
@@ -409,12 +456,12 @@ type TileProps = {
   onSelect: (offer: SelectedOffer) => void
 }
 
-function RelicPotionTile({ kind, offer, name, description, rarity, relicTooltipContent, gold, selected, disabled, onSelect }: TileProps) {
+function RelicPotionTile({ kind, offer, name, description, rarity, shape, relicTooltipContent, gold, selected, disabled, onSelect }: TileProps) {
   const iconSrc = kind === 'relic' ? relicIcon(offer.id) : potionIcon(offer.id)
   const fallbackTooltipContent = useMemo<TooltipContent | null>(() => {
     if (offer.sold || !description) return null
-    return { name, rarity, desc: description }
-  }, [name, rarity, description, offer.sold])
+    return { name, rarity, shape, desc: description }
+  }, [name, rarity, shape, description, offer.sold])
   const tooltipContent = relicTooltipContent ?? fallbackTooltipContent
   const tip = useTooltipTarget(tooltipContent)
   const locked = !offer.sold && gold < offer.price

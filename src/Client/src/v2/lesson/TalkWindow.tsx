@@ -1,5 +1,6 @@
 // src/Client/src/v2/lesson/TalkWindow.tsx
-// 案内役が話す窓。形（幅・高さ・人物の入り方・文の始まり・行数）はいつも同じで、変わるのは出す位置（下か上か）だけ。
+// 案内役が話す窓。形（幅・高さ・顔のアイコンの入り方・文の始まり・行数）はいつも同じで、変わるのは出す位置（下か上か）だけ。
+// 案内役は、全身ではなく、頭から胸までのアイコン（TutorFace）で出す（表情が分かるように）。
 // 入りきらない文は、ページに分けて出す。1 回押すごとに 1 つだけ進む: 残りの字を出す → 次のページ → （最後のページの後でだけ）次の行。
 // 押すのは画面のどこでもよい（Enter・スペースも）。話している間は、後ろの画面を触れないように、舞台全体を覆う。
 import { useCallback, useEffect, useRef, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
@@ -8,9 +9,10 @@ import { holdTaps } from '../ui/tapGuard'
 import { Typed } from '../ui/Typed'
 import { NEXT_KEYS, SAY_ROWS, useReading } from '../ui/useReading'
 import { useWindowFocus } from '../ui/windowHost'
-import { standingOf } from './faces'
+import { BUST } from './faces'
 import { Shout } from './Shout'
 import type { Face } from './tutor'
+import { TutorFace } from './TutorFace'
 
 export type PageProps = {
   /** 行ごとに替わる番号（同じ文が続いても、出し直す）。 */
@@ -83,7 +85,6 @@ export function TalkWindow({ id, face, text, name, shadow, shout, high, standing
   return (
     <div className="kv-talk" role="dialog" aria-label={name} data-high={high ? 'true' : undefined} data-look={standing ? 'none' : 'bust'} hidden={paused} onPointerDown={hold} onClick={tap}>
       <div ref={windowRef} tabIndex={-1} className="kv-talk__win kv-saybox kv-win kv-win--clear" data-shout={shout ? 'true' : undefined}>
-        <b className="kv-ribbon kv-talk__name" data-tone="gold">{name}</b>
         <p className="kv-talk__text kv-saybox__text" aria-live="polite">
           {typed && (shout
             ? <Shout key={key} {...typed} {...SHOUT_ROOM[standing ? 'alone' : 'beside']} paused={paused} />
@@ -97,11 +98,9 @@ export function TalkWindow({ id, face, text, name, shadow, shout, high, standing
         {whole && last && choices && <div className="kv-talk__choices kv-win" onClick={event => event.stopPropagation()}>{choices}</div>}
         {whole && (!last || !choices) && <i className="kv-spear kv-talk__next kv-saybox__next" aria-hidden="true" />}
       </div>
-      {!standing && (
-        <span className="kv-talk__face" data-shadow={shadow ? 'true' : undefined} aria-hidden="true">
-          <img key={id} data-hd="" src={standingOf(face)} alt="" draggable={false} />
-        </span>
-      )}
+      {/* 名札は、窓の外（兄弟）に置く。窓は開く時に clip-path で切り出されるので、中に置くと、窓の上へはみ出した上半分が、開く間は欠ける。 */}
+      <b className="kv-ribbon kv-talk__name" data-tone="gold">{name}</b>
+      {!standing && <TutorFace className="kv-talk__face" face={face} crop={BUST} shadow={shadow} />}
     </div>
   )
 }

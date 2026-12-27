@@ -1,6 +1,33 @@
 import { describe, expect, it } from 'vitest'
 import { render } from '@testing-library/react'
-import { CardDesc, KEYWORD_DEFS, STATUS_DEFS, extractCardDescRefs } from './CardDesc'
+import { CardDesc, KEYWORD_DEFS, STATUS_DEFS, cardDescPlainText, extractCardDescRefs } from './CardDesc'
+
+// 2026-12-27: キーワードの表示名は「調合品」（ID は brewed のまま）。「調合する」は、効果で薬を手に入れる動作を指す。
+describe('キーワード「調合品」と、効果「調合する」の文', () => {
+  it('[K:brewed] は「調合品」と出て、補足にも同じ名前で出る', () => {
+    const { container } = render(<CardDesc text={'[K:battleOnly]/[K:brewed]\nHPを[N:5]回復する。'} />)
+    const keyword = container.querySelector('[data-keyword="brewed"]')
+    expect(keyword?.textContent).toBe('調合品')
+    expect(extractCardDescRefs('[K:brewed]')).toEqual([
+      { kind: 'keyword', id: 'brewed', name: '調合品', desc: '戦闘終了後に消滅する。' },
+    ])
+    expect(cardDescPlainText('自身が「[K:brewed]」を持つ消耗品を使用した時、')).toBe('自身が「調合品」を持つ消耗品を使用した時、')
+  })
+
+  // 効果 brewItem の文は、サーバー（Core の CardTextFormatter）が品の名前まで入れて作る。画面は、届いた文をそのまま出す。
+  it.each([
+    ['「再生ポーション」を[N:1]つ調合する。', '「再生ポーション」を1つ調合する。'],
+    ['「再生ポーション」を1つ調合する。', '「再生ポーション」を1つ調合する。'],
+    ['「火花の試薬」を[N:2]つ調合する。', '「火花の試薬」を2つ調合する。'],
+  ])('サーバーが作った文 %s を、書き換えずに出す', (text, shown) => {
+    const { container } = render(<CardDesc text={text} compress={false} />)
+    expect(container.textContent).toBe(shown)
+    expect(cardDescPlainText(text)).toBe(shown)
+    // 品の名前は地の文（キーワードの「調合品」に読み替えない・印も付けない）。
+    expect(container.querySelector('.card-desc-keyword')).toBeNull()
+    expect(extractCardDescRefs(text)).toEqual([])
+  })
+})
 
 describe('CardDesc', () => {
   it('renders plain text without markers as-is', () => {
@@ -227,7 +254,7 @@ describe('CardDesc', () => {
     expect(Object.keys(STATUS_DEFS)).toHaveLength(45)
     expect(STATUS_DEFS.sparkRecoil.name).toBe('攻勢減少')
     expect(STATUS_DEFS.frostRecoil.name).toBe('守勢減少')
-    expect(KEYWORD_DEFS.brewed.name).toBe('調合')
+    expect(KEYWORD_DEFS.brewed.name).toBe('調合品')
     expect(STATUS_DEFS.execution.name).toBe('執行')
     expect(STATUS_DEFS.poison.desc).toBe('ターン開始時に[N:X]ダメージを受け、[S:poison]が1減少する。')
     expect(STATUS_DEFS.reflect.desc).toBe(

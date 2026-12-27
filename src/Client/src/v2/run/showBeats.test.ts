@@ -155,6 +155,12 @@ describe('増えた・減った物を見つける', () => {
     expect(inferGains(run([], [potion('fire')]), run([], [potion('ice')]))).toEqual([{ kind: 'potion', id: 'ice', lost: false }])
     expect(inferGains(run([], []), run([], [{ ...potion('slash'), card: { id: 'slash', upgraded: false } }]))).toEqual([])
   })
+
+  it('イベントで入らなかった未受取品を「手に入れた」と表示しない', () => {
+    const outside: PackItem = { ...potion('fire'), id: 2, origin: 'Event', position: null }
+    expect(inferGains(run([]), run([], [outside]))).toEqual([])
+    expect(inferGains(run([]), run([], [potion('fire'), outside]))).toEqual([{ kind: 'potion', id: 'fire', lost: false }])
+  })
 })
 
 describe('1 度見せた演出', () => {

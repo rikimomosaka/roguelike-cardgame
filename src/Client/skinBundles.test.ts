@@ -2,7 +2,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build, type Rolldown } from 'vite'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { V2_COPY, belongsToV2, needsCopy } from './skinBundles'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
@@ -32,7 +32,10 @@ describe('the production build', () => {
   let styles: Rolldown.OutputAsset[] = []
 
   beforeAll(async () => {
+    // Vitest の NODE_ENV=test だと DEV ガードが残り、配布しない編集画面の CSS まで数えてしまう。
+    vi.stubEnv('NODE_ENV', 'production')
     const result = await build({ root, configFile: path.join(root, 'vite.config.ts'), logLevel: 'silent', build: { write: false } })
+      .finally(() => vi.unstubAllEnvs())
     const output = (result as Rolldown.RolldownOutput).output
     chunks = output.filter(item => item.type === 'chunk')
     styles = output.filter(item => item.type === 'asset').filter(item => item.fileName.endsWith('.css'))
@@ -53,6 +56,11 @@ describe('the production build', () => {
     return [...names]
   }
   const text = (name: string) => String(styles.find(style => style.fileName === name)?.source)
+
+  it('excludes admin code and endpoints from both production skins', () => {
+    for (const chunk of chunks)
+      expect(chunk.code).not.toMatch(/api\/v1\/admin|candidate-stage|管理者の再認証|隔離試遊を開始/)
+  })
 
   it('gives each screen exactly one stylesheet, with nothing of the other screen in it', () => {
     const v1 = stylesOf(boot('bootV1.tsx'))

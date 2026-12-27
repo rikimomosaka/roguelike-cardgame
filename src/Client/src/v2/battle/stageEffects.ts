@@ -62,9 +62,24 @@ function strike(fx: PixelFx, beat: LiveBeat, hit: BeatHit, place: Place, caster:
 function guard(fx: PixelFx, beat: LiveBeat, hit: BeatHit, place: Place, center: Point, facing: number) {
   if (hit.blocked <= 0) return
   const shield = { x: center.x - facing * (place.bodyWidth / 2 + 8), y: center.y }
+  if (hit.just) {
+    justGuard(fx, shield, facing, beat.heavy === true)
+    return
+  }
   fx.shield(shield, { tone: 'crystal', radius: beat.heavy ? 88 : 72, broken: hit.damage > 0 })
   if (hit.damage <= 0) fx.sparks(shield, { tone: 'silver', count: 10, angle: facing > 0 ? Math.PI : 0, spread: 1.8, speed: 260 })
   world.flash(shield, LIGHTS.crystal, { power: 0.7, life: 300, r: 130 })
+}
+
+/** ジャストガード: 金の結界が張られ、光の輪が 2 つ広がって、火花が攻めて来た側へ散る（画面は揺らさない）。 */
+function justGuard(fx: PixelFx, shield: Point, facing: number, heavy: boolean) {
+  fx.shield(shield, { tone: 'gold', radius: heavy ? 104 : 90 })
+  fx.hit(shield, { tone: 'gold', size: 96, arms: 8, life: 300 })
+  fx.ring(shield, { tone: 'gold', from: 24, radius: 150, thick: 5, life: 360 })
+  fx.ring(shield, { tone: 'silver', from: 16, radius: 210, thick: 3, life: 460, delay: 70 })
+  fx.sparks(shield, { tone: 'gold', count: 22, angle: facing > 0 ? Math.PI : 0, spread: 2.4, speed: 380, size: 3, life: 620 })
+  fx.shards(shield, { tone: 'crystal', count: 8, size: 4, speed: 260 })
+  world.flash(shield, LIGHTS.gold, { power: 1.6, life: 520, r: 240 })
 }
 
 /**
@@ -181,11 +196,13 @@ const POTION_TONE: Readonly<Record<string, Tone>> = {
   arle_flame: 'fire', arle_crystal: 'teal', arle_dawn: 'gold', arle_smoke: 'silver', arle_eclipse: 'wine',
 }
 
+/** 強化した品の ID は、末尾に「+」が付く。 */
+const potionTone = (itemId: string | undefined): Tone | undefined => POTION_TONE[itemId?.replace(/\+$/, '') ?? '']
+
 /** 投げた瓶が砕ける。 */
 function shatter(fx: PixelFx, place: Place, ally: boolean, itemId: string | undefined) {
   const at = bodyOf(place)
-  // 強化した品の ID は、末尾に「+」が付く。
-  const tone: Tone = POTION_TONE[itemId?.replace(/\+$/, '') ?? ''] ?? (ally ? 'leaf' : 'poison')
+  const tone: Tone = potionTone(itemId) ?? (ally ? 'leaf' : 'poison')
   fx.shards(at, { tone: 'crystal', count: 13, size: 4, speed: 290 })
   fx.bubbles(at, { tone, count: 14, spreadX: place.bodyWidth * 0.4 })
   fx.ring(at, { tone, from: 12, radius: 96, flat: 0.7, life: 380 })
@@ -277,7 +294,7 @@ export function createStageFx({ layers: getLayers, placeOf, motion, shake, theme
       // 攻撃の拍のダメージ・盾の数字は、上の一太刀と結界で見せている。
       const shown = new Set<string>()
       for (const float of beat.floats) {
-        if (beat.kind === 'attack' && (float.tone === 'damage' || float.tone === 'block' || float.tone === 'guard')) continue
+        if (beat.kind === 'attack' && (float.tone === 'damage' || float.tone === 'block' || float.tone === 'guard' || float.tone === 'justGuard')) continue
         if (beat.trait && float.tone === 'trait') continue
         const key = `${float.actorId}:${float.tone}`
         if (shown.has(key)) continue
@@ -368,6 +385,23 @@ export function createStageFx({ layers: getLayers, placeOf, motion, shake, theme
     mixed() {
       const layers = getLayers()
       if (layers && motion === 'full' && theme().kit.vessel === 'flask') splashSign(sceneOf(layers))
+    },
+    /** 品を作った: 手元で、できた薬の色の泡が立つ。 */
+    brewed(at, definitionIds) {
+      const fx = getLayers()?.near
+      if (!fx || motion !== 'full') return
+      const tones = [...new Set(definitionIds.map(id => potionTone(id) ?? 'gold'))].slice(0, 3)
+      tones.forEach((tone, index) => fx.bubbles(at, { tone, count: 6, spreadX: 20, spreadY: 14, rise: 52, life: 640, delay: index * 70 }))
+      fx.sparks(at, { tone: tones[0], count: 8, speed: 150, gravity: 220, size: 3, life: 420 })
+      world.flash(at, GLOW[tones[0]], { power: 0.7, life: 420, r: 120 })
+    },
+    /** 作った品が、バックパックの列に着いた: その場所が、薬の色で小さく光る。 */
+    stowed(at, definitionId) {
+      const fx = getLayers()?.front
+      if (!fx || motion !== 'full') return
+      const tone = potionTone(definitionId) ?? 'gold'
+      fx.ring(at, { tone, from: 6, radius: 26, flat: 1, thick: 3, life: 240 })
+      fx.sparks(at, { tone: 'gold', count: 5, speed: 90, gravity: 120, size: 2, life: 300 })
     },
     /** 奥義が使えるようになった: ゲージから奥義のボタンへ、その人の印が走る。 */
     charged() {

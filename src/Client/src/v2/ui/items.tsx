@@ -38,6 +38,7 @@ export function PotionBadge({ potionId, size = 34, className, children, onClick,
   const def = catalog?.[potionId]
   const content = useMemo<TooltipContent>(() => ({
     name: def?.name ?? potionId,
+    shape: def?.shape,
     desc: def?.description ?? '',
     statusLine: label,
   }), [def, potionId, label])

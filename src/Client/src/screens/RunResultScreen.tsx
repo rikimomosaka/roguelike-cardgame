@@ -399,8 +399,8 @@ function PotionRow({
   const description = entry?.description ?? null
   const tooltipContent = useMemo<TooltipContent | null>(() => {
     if (!description) return null
-    return { name, rarity, desc: description }
-  }, [name, rarity, description])
+    return { name, rarity, shape: entry?.shape, desc: description }
+  }, [name, rarity, description, entry?.shape])
   const tip = useTooltipTarget(tooltipContent)
   return (
     <li

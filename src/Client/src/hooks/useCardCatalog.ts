@@ -46,8 +46,8 @@ export function useCardCatalog(): { names: CardNameMap; catalog: CardCatalog | n
   return { names, catalog }
 }
 
-export function usePotionCatalog(): { names: PotionNameMap; catalog: PotionCatalog | null } {
-  const [catalog, setCatalog] = useState<PotionCatalog | null>(null)
+export function usePotionCatalog(): { names: PotionNameMap; catalog: PotionCatalog | null; loading: boolean } {
+  const [catalog, setCatalog] = useState<PotionCatalog | null>()
 
   useEffect(() => {
     let cancelled = false
@@ -70,5 +70,5 @@ export function usePotionCatalog(): { names: PotionNameMap; catalog: PotionCatal
     }
   }
 
-  return { names, catalog }
+  return { names, catalog: catalog ?? null, loading: catalog === undefined }
 }

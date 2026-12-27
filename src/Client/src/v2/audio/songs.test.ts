@@ -76,14 +76,21 @@ describe.each(KV_TRACKS)('曲 %s', (track) => {
 })
 
 describe('曲の並び', () => {
-  it('前奏は 1 度だけで、その後はくり返す。結果の曲だけが最後で終わる', () => {
-    const battle = songOf('battle')
-    expect(battle.loopFrom).toBe(4)
-    expect(barAt(battle, battle.bars.length - 1)).toBe(battle.bars.length - 1)
-    expect(barAt(battle, battle.bars.length)).toBe(4)
-    expect(barAt(battle, battle.bars.length + battle.bars.length - 4)).toBe(4)
-    expect(KV_TRACKS.filter(track => barAt(songOf(track), 500) === null)).toEqual(['result'])
-    expect(KV_TRACKS.filter(track => !kvTrack(track).loop)).toEqual(['result'])
+  it.each([...KV_TRACKS, 'result#SEEMRLTB' as const])('%s は前奏を一度だけ通り、終止部の前で小節頭へ戻る', id => {
+    const song = songOf(id)
+    const { loopFrom, loopEnd, bars, harmony } = song
+    expect(kvTrack(id).loop).toBe(true)
+    expect(Number.isInteger(loopFrom) && Number.isInteger(loopEnd)).toBe(true)
+    expect(loopFrom).toBeGreaterThanOrEqual(0)
+    expect(loopEnd).toBeGreaterThan(loopFrom)
+    expect(loopEnd).toBeLessThanOrEqual(bars.length)
+    const expected = Array.from({ length: loopEnd }, (_, i) => i)
+    const cycle = expected.slice(loopFrom)
+    expect(Array.from({ length: loopEnd + cycle.length * 2 }, (_, i) => barAt(song, i)))
+      .toEqual([...expected, ...cycle, ...cycle])
+    const seam = harmony[loopEnd - 1].at(-1)!.chord.name + '→' + harmony[loopFrom][0].chord.name
+    expect(seam).toBe(({ title: 'Bb→C', map: 'A→Dm', battle: 'E→Am', elite: 'B→Em', boss: 'A→Dm',
+      shop: 'C7→F', rest: 'D7→G', event: 'E→Amadd9', result: 'Bb→C' })[id.split('#')[0] as KvTrack])
   })
 
   it('同じ曲は、いつも同じ楽譜になる', () => {
@@ -112,7 +119,7 @@ describe('曲の並び', () => {
     expect(names.filter(name => ratio(name, ACTING) === 0 && ratio(name, THINKING) > 0)).toEqual([])
     for (const mood of [THINKING, ACTING, { acting: false, danger: true }, { acting: true, danger: true }]) {
       expect([ratio('heart', mood) > 0, ratio('shiver', mood) > 0]).toEqual([mood.danger, mood.danger])
-      bars.slice(loopFrom!).forEach((tones, bar) => {
+      bars.slice(loopFrom).forEach((tones, bar) => {
         const left = new Set(tones.filter(({ channel }) => ratio(channel, mood) >= 0.4).map(({ channel }) => channels[channel].voice))
         const tune = [...left].some(voice => voice === 'choir' || voice === 'organ' || (voice !== 'drums' && TUNES.has(voice)))
         expect([left.has('bass'), tune], `${bar + 1} 小節`).toEqual([true, true])

@@ -2,12 +2,14 @@
 // 報酬。戦い終えた場所で、左に受け取る物、右にカードの候補を並べて見せる（窓を何枚も開かない）。
 // カードはパックを開けて 1 枚ずつめくり（CardDeal）、宝箱のマスでは、先に箱を開ける（Chest）。
 // 受け取る物が 1 つも無い報酬（イベントのカード報酬）では、左の窓を出さず、カードを真ん中に置く。
+import { publicPlay } from '../../publicPlay'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { returnHome } from '../../api/runs'
-import { claimGold, claimPotion, claimRelic, claimSummonCard, editBackpack, pickCard, proceedReward, rerollCardChoices } from '../../api/rewards'
+import { claimGold, claimPotion, claimPotionIfFits, claimRelic, claimSummonCard, editBackpack, pickCard, proceedReward, rerollCardChoices } from '../../api/rewards'
 import type { RewardStateDto } from '../../api/types'
 import { parseSummonCardId } from '../../api/summonCards'
 import { CardDesc } from '../../components/CardDesc'
+import { PackShape } from '../../components/Tooltip'
 import { needsSorting } from '../../components/packLayout'
 import { useCardCatalog, usePotionCatalog } from '../../hooks/useCardCatalog'
 import { useRelicCatalog } from '../../hooks/useRelicCatalog'
@@ -74,6 +76,7 @@ export type RewardDesk = {
   gold: RunCommand
   relic: RunCommand
   potion: RunCommand
+  potionIfFits?: () => Promise<boolean>
   summon: RunCommand
   card: (cardId: string, where: 'deck' | 'pack') => ReturnType<RunCommand>
 }
@@ -82,6 +85,7 @@ const serverDesk = (accountId: string): RewardDesk => ({
   gold: () => claimGold(accountId),
   relic: () => claimRelic(accountId),
   potion: () => claimPotion(accountId),
+  potionIfFits: () => claimPotionIfFits(accountId),
   summon: () => claimSummonCard(accountId),
   card: (cardId, where) => where === 'deck' ? pickCard(accountId, cardId) : editBackpack(accountId, { action: 'chooseCard', cardId }),
 })
@@ -196,18 +200,25 @@ export function RewardLayer({ tools, reward, clock, chest = false, desk, onClose
     const gold = goldOpen ? prepareFlight(iconOf('gold'), motion, coinCount(reward.gold)) : null
     const relicFlight = relicOpen ? prepareFlight(iconOf('relic'), motion) : null
     const potionFlight = potionOpen ? prepareFlight(iconOf('potion'), motion) : null
-    // ポーションは最後（入る所が無ければ、バックパックの整理が開く）。
+    // 拡張レリックの反映後に判定。入らない品は未受取に残し、個別に選んだ時だけ整理する。
+    let stored = false
     const ok = await perform(CLAIM_ERROR, async () => {
       if (goldOpen) await send.gold()
       if (relicOpen) await send.relic()
-      if (potionOpen) await send.potion()
+      if (potionOpen) {
+        if (send.potionIfFits) stored = await send.potionIfFits()
+        else {
+          await send.potion()
+          stored = true
+        }
+      }
     })
     if (!ok) return
     if (goldOpen && motion === 'off') sound.se('gold')
     if (relicOpen) sound.se('relic')
     gold?.('gold', landCoin)
     relicFlight?.('relics')
-    potionFlight?.('pack')
+    if (stored) potionFlight?.('pack')
     setTook(true)
   }
 
@@ -222,20 +233,27 @@ export function RewardLayer({ tools, reward, clock, chest = false, desk, onClose
     setTook(true)
   }
 
+  function rewardNote() {
+    if (!reward.isBossReward)
+      return unclaimed ? `現在地で再び開けます。${tools.room ? '投票すると、自分の' : '移動すると'}未受取の報酬は失われます。` : ''
+    if (publicPlay()) {
+      if (tools.room === 'guest') return 'ホストの帰還を待っています。'
+      return unclaimed ? '帰還すると、未受取の報酬は失われます。' : ''
+    }
+    if (unclaimed) return '次の層へ進むと、未受取の報酬は失われます。'
+    return tools.me !== undefined ? '全員が受け取りを終えると、次の層へ進みます。' : ''
+  }
+
   const foot = (
     <>
-      <p className="kv-scene__note" data-warn={unclaimed ? 'true' : undefined}>
-        {reward.isBossReward
-          ? unclaimed ? '次の層へ進むと、未受取の報酬は失われます。' : tools.me !== undefined ? '全員が受け取りを終えると、次の層へ進みます。' : ''
-          : unclaimed ? `現在地で再び開けます。${tools.room ? '投票すると、自分の' : '移動すると'}未受取の報酬は失われます。` : ''}
-      </p>
+      <p className="kv-scene__note" data-warn={unclaimed ? 'true' : undefined}>{rewardNote()}</p>
       {reward.isBossReward ? (
         <>
           {tools.room !== 'guest' && <button type="button" className="kv-btn kv-btn--ghost" disabled={busy} onClick={() => setConfirmReturn(true)}>帰還する</button>}
-          <button type="button" className={`kv-btn${unclaimed ? '' : ' kv-btn--key'}`} disabled={busy}
+          {!publicPlay() && <button type="button" className={`kv-btn${unclaimed ? '' : ' kv-btn--key'}`} disabled={busy}
             onClick={() => void perform('次の層へ進めませんでした。もう一度お試しください。', () => proceedReward(accountId, clock.take()))}>
             次の層へ
-          </button>
+          </button>}
         </>
       ) : (
         <button type="button" className={`kv-btn${unclaimed ? '' : ' kv-btn--key'}`} disabled={busy} onClick={onClose}>地図に戻る</button>
@@ -260,7 +278,7 @@ export function RewardLayer({ tools, reward, clock, chest = false, desk, onClose
             )}
             {reward.potionId && (
               <Loot id="potion" icon={<img src={potionIcon(reward.potionId)} alt="" draggable={false} width={64} height={64} />} name={potion?.name ?? reward.potionId}
-                desc={potion ? <CardDesc text={potion.description} compress={false} /> : undefined}
+                desc={potion ? <>{potion.shape && <span className="kv-loot__spec"><PackShape shape={potion.shape} /></span>}<CardDesc text={potion.description} compress={false} /></> : undefined}
                 claimed={reward.potionClaimed} busy={busy} action="受け取る" onClaim={() => void claim(send.potion, 'reward', 'potion')} />
             )}
             {summonId && (

@@ -5,6 +5,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import type { BattleStateDto } from '../../api/types'
 import { CardDesc, STATUS_DEFS } from '../../components/CardDesc'
+import { reagentPopup } from '../../components/ReagentWord'
 import { useCardCatalog, usePotionCatalog } from '../../hooks/useCardCatalog'
 import { useCharacterCatalog } from '../../hooks/useCharacterCatalog'
 import { useEnemyCatalog } from '../../hooks/useEnemyCatalog'
@@ -195,7 +196,7 @@ function Detail({ item: { cause, effect, stray }, state }: DetailProps) {
         {user && !own ? `${user.name}の${about.kind}。${user.down ? '使った本人は、もう倒れています。' : ''}` : `${about.kind}。`}
         {cause.kind === 'card' && own && cause.cardId !== null && cardPlace(state, cause.cardId)}
       </p>
-      {about.text && <p><CardDesc text={about.text} cardNames={names} unitNames={units} compress={false} /></p>}
+      {about.text && <p><CardDesc text={about.text} cardNames={names} unitNames={units} compress={false} renderItemTerm={reagentPopup} /></p>}
     </div>
   )
 }

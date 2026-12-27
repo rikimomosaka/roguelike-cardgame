@@ -7,8 +7,8 @@ import { REST_MS } from '../ui/useRest'
 import { MerchantLayer } from './MerchantLayer'
 import type { RunTools } from './runTools'
 
-const { buy, sound } = vi.hoisted(() => ({ buy: vi.fn(), sound: { se: vi.fn(), bgm: vi.fn(), stop: vi.fn(), duck: vi.fn(), combo: vi.fn() } }))
-vi.mock('../../api/merchant', async original => ({ ...await original<typeof import('../../api/merchant')>(), buyFromMerchant: buy }))
+const { trade, buy, sound } = vi.hoisted(() => ({ trade: vi.fn(), buy: vi.fn(), sound: { se: vi.fn(), bgm: vi.fn(), stop: vi.fn(), duck: vi.fn(), combo: vi.fn() } }))
+vi.mock('../../api/merchant', async original => ({ ...await original<typeof import('../../api/merchant')>(), buyFromMerchant: buy, tradeAtMerchant: trade }))
 vi.mock('../ui/kvHooks', async original => ({ ...await original<typeof import('../ui/kvHooks')>(), useKvSound: () => sound }))
 vi.mock('../../hooks/useCardCatalog', () => {
   const card = (name: string, description: string, upgradedDescription: string | null) => ({ name, rarity: 1, cardType: 'Skill', cost: 1, description, upgradedDescription, effects: [] })
@@ -19,9 +19,12 @@ vi.mock('../../hooks/useCardCatalog', () => {
   }
   return {
     useCardCatalog: () => ({ names: { guard: '守り', last: '締め', plain: '素振り' }, catalog }),
-    usePotionCatalog: () => ({ names: {}, catalog: { tonic: { name: '強壮薬', description: '味方単体に[S:strength][N:2]を付与。' } } }),
+    usePotionCatalog: () => ({ names: {}, catalog: { tonic: { name: '強壮薬', shape: '#/#', description: '味方単体に[S:strength][N:2]を付与。' } } }),
   }
 })
+vi.mock('../../hooks/useCharacterCatalog', () => ({
+  useCharacterCatalog: () => ({ names: { default: 'セラ', enhancer_ceres: 'セレス' } }),
+}))
 vi.mock('../../hooks/useRelicCatalog', () => ({
   useRelicCatalog: () => ({ names: {}, catalog: { ember: { name: '残り火', effectText: '火が残る。' }, crown: { name: '王冠', effectText: '重い。' } } }),
 }))
@@ -66,7 +69,7 @@ beforeEach(() => {
   vi.useFakeTimers()
   buy.mockReset()
   const tools: RunTools = {
-    accountId: 'alice', busy: false, run: { gold: 600, deck: [] } as unknown as RunStateDto,
+    accountId: 'alice', busy: false, run: { gold: 600, deck: [], backpack: { width: 3, height: 3, items: [] } } as unknown as RunStateDto,
     perform: async (_error, command) => { await command(); return true },
   }
   const view = (over: Partial<RunTools> = {}, stock = inventory) => <div className="kv-app"><MerchantLayer tools={{ ...tools, ...over }} inventory={stock} onClose={vi.fn()} /></div>
@@ -109,7 +112,9 @@ describe('店の説明', () => {
     expect(buying()).toBeDisabled()
     leave(good('王冠'))
     rest(good('強壮薬'))
-    expect(terms()).toEqual(['攻勢'])
+    expect(terms()).toEqual([])
+    expect(document.querySelector('.kv-counter__desc + .kv-note dt')).toHaveTextContent('攻勢')
+    expect(document.querySelector('.kv-counter .tip-shape')).toHaveTextContent('2マス')
     expect(words()).toContain('味方単体に攻勢2を付与。')
     // 押しても、選んだまま。
     fireEvent.click(good('強壮薬'))
@@ -227,15 +232,32 @@ describe('買う', () => {
     expect(words()).toContain('まいどあり')
   })
 
-  it('薬をバッグに入れずに閉じて取り消したら、品が棚へ戻るのと一緒に、礼も引っ込める', async () => {
+  it('空きがあれば確認せず購入し、売り切れた時に礼を言う', async () => {
     fireEvent.click(good('強壮薬'))
     tap()
     await release()
     again({}, without('tonic'))
+    expect(buy).toHaveBeenCalledWith('alice', { kind: 'potion', id: 'tonic' })
     expect(words()).toContain('まいどあり')
     again({}, inventory)
     expect(good('強壮薬')).toBeEnabled()
     expect(words()).toContain('いらっしゃい')
+  })
+
+  it('空きが3マスでも縦に入らない品は確認し、キャンセルでは送らない', async () => {
+    const items = [0, 1, 2].map(x => ({ id: x + 1, shape: '#/#', position: { x, y: 0 }, origin: 'Stored' }))
+    again({ run: { gold: 600, deck: [], backpack: { width: 3, height: 3, items } } as unknown as RunStateDto })
+    fireEvent.click(good('強壮薬'))
+    tap()
+    await release()
+    expect(screen.getByRole('dialog', { name: '消耗品の購入' })).toHaveTextContent('バックパックがいっぱいですが購入しますか？')
+    fireEvent.click(screen.getByRole('button', { name: 'キャンセル' }))
+    expect(buy).not.toHaveBeenCalled()
+    tap()
+    await release()
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: '購入する（500ゴールド）' })))
+    expect(buy).toHaveBeenCalledOnce()
+    expect(buy).toHaveBeenCalledWith('alice', { kind: 'potion', id: 'tonic', confirmFull: true })
   })
 
   it.each([
@@ -275,5 +297,128 @@ describe('買う', () => {
     wait(HOLD_MS + 50)
     await release()
     expect(buy).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('ソロとルームの取引', () => {
+  const party = (stock = inventory, other = inventory) => ({
+    currentAct: 1, currentNodeId: 23, gold: 600, activeMerchant: stock, deck: [{ id: 'guard', upgraded: true }],
+    backpack: { width: 3, height: 3, items: [] },
+    room: { myMemberId: 'a', seats: [{ memberId: 'a', accountId: 'alice', connected: true }, { memberId: 'b', accountId: 'bob', connected: true }] },
+    partyMembers: [
+      { memberId: 'a', characterId: 'default', controlMode: 'Human', activeMerchant: stock },
+      { memberId: 'b', characterId: 'enhancer_ceres', controlMode: 'Human', activeMerchant: other, relics: [] },
+    ],
+  }) as unknown as RunStateDto
+  const ask = { tradeId: 'unique', kind: 'card' as const, id: 'guard', price: 500, recipientId: null, expiresAt: '2026-12-26T14:20:00Z' }
+  const choose = async (name: string) => act(async () => { fireEvent.click(card(name)) })
+  beforeEach(() => { trade.mockReset() })
+
+  it('ソロのねだりは全員に届く。キャラを替えると本人だけが取り消せ、支払い後は消える', async () => {
+    const run = { ...party(), room: null }
+    const [a, b] = run.partyMembers!
+    run.partyMembers = [a, b, { ...a, memberId: 'c', controlMode: 'Cpu' }, { ...b, memberId: 'd' }]
+    again({ run, me: 'b' })
+    rest(card('守り'))
+    await choose('ねだる')
+    expect(screen.queryByRole('dialog', { name: '支払う味方を選ぶ' })).toBeNull()
+    expect(trade).toHaveBeenCalledWith('alice', 1, 23, { path: 'reserve', item: { kind: 'card', id: 'guard', price: 500 } })
+    const held = { ...inventory, trades: [{ ...ask, expiresAt: new Date(Date.now() + 120000).toISOString() }] }
+    const pending = { ...run, partyMembers: run.partyMembers.map(m => m === b ? { ...m, activeMerchant: held } : m) }
+    again({ run: { ...pending, activeMerchant: held }, me: 'b' }, held)
+    expect(card('ねだる')).toBeDisabled()
+    expect(screen.queryByText('支払う')).toBeNull()
+    await choose('取り消す')
+    expect(trade).toHaveBeenLastCalledWith('alice', 1, 23, expect.objectContaining({ action: 'cancel' }))
+    for (const me of ['a', 'c', 'd']) {
+      again({ run: { ...pending, gold: me === 'a' ? 0 : 600 }, me })
+      expect(screen.getByRole('region', { name: '味方との取引' })).toHaveTextContent('セレス からのお願い')
+      expect(screen.queryByText('取り消す')).toBeNull()
+      if (me === 'a') expect(card('ゴールド不足')).toBeDisabled()
+      else expect(card('支払う')).toBeEnabled()
+    }
+    await choose('支払う')
+    expect(trade).toHaveBeenLastCalledWith('alice', 1, 23, expect.objectContaining({ action: 'pay', tradeId: ask.tradeId }))
+    again({ run, me: 'd' })
+    expect(screen.queryByText('支払う')).toBeNull()
+  })
+
+  it('ソロの贈り物は相手が承認する。2分たつと購入ロックも外れる', async () => {
+    const run = { ...party(), room: null }
+    again({ run, me: 'a' })
+    rest(card('守り'))
+    await choose('おごる')
+    await choose('セレス')
+    expect(trade).toHaveBeenCalledWith('alice', 1, 23, { path: 'reserve', recipientId: 'b', item: { kind: 'card', id: 'guard', price: 500 } })
+    const held = { ...inventory, trades: [{ ...ask, recipientId: 'b', expiresAt: new Date(Date.now() + 120000).toISOString() }] }
+    const waiting = { ...party(held), room: null }
+    again({ run: { ...waiting, activeMerchant: inventory }, me: 'b' })
+    await choose('受け取る')
+    expect(trade).toHaveBeenLastCalledWith('alice', 1, 23, expect.objectContaining({ action: 'accept' }))
+    again({ run: waiting, me: 'a' }, held)
+    expect(buying()).toBeDisabled()
+    wait(120001)
+    expect(buying()).toBeEnabled()
+    expect(screen.queryByText('取り消す')).toBeNull()
+  })
+
+  it('CPUへの贈り物は受取人の満杯を明示し、了承後に限って決済する', async () => {
+    const run = party()
+    run.partyMembers = run.partyMembers!.map(m => m.memberId === 'b'
+      ? { ...m, gold: 300, controlMode: 'Cpu', backpack: { ...run.backpack, height: 1 } } : m)
+    again({ run })
+    rest(good('強壮薬'))
+    await choose('おごる')
+    expect(screen.getByText(/セレスのバックパックがいっぱい/)).toBeInTheDocument()
+    expect(trade).not.toHaveBeenCalled()
+    await choose('セレス（300 G）了承して決済')
+    expect(trade).toHaveBeenCalledWith('alice', 1, 23, expect.objectContaining({
+      recipientId: 'b', immediateMemberId: 'b', confirmFull: true,
+    }))
+  })
+
+  it('1人では隠れ、ルームでは所持金が足りなくてもねだれる', async () => {
+    rest(good('王冠'))
+    expect(screen.queryByText('ねだる')).toBeNull()
+    again({ run: party() })
+    expect(card('おごる')).toBeDisabled()
+    await choose('ねだる')
+    expect(trade).toHaveBeenCalledWith('alice', 1, 23, { path: 'reserve', item: { kind: 'relic', id: 'crown', price: 900 } })
+  })
+
+  it('相手を指定して初めて提示し、予約中は購入・二重提示を止める', async () => {
+    again({ run: party() })
+    rest(card('守り'))
+    await choose('おごる')
+    expect(trade).not.toHaveBeenCalled()
+    await choose('bob')
+    expect(trade).toHaveBeenCalledWith('alice', 1, 23, { path: 'reserve', recipientId: 'b', item: { kind: 'card', id: 'guard', price: 500 } })
+    const held = { ...inventory, trades: [{ ...ask, recipientId: 'b' }] }
+    again({ run: party(held) }, held)
+    expect(buying()).toBeDisabled()
+    expect(card('ねだる')).toBeDisabled()
+    await choose('取り消す')
+    expect(trade).toHaveBeenLastCalledWith('alice', 1, 23, expect.objectContaining({ action: 'cancel', tradeId: 'unique' }))
+  })
+
+  it.each([true, false])('カード削除には取引を付けない（ルーム=%s）', room => {
+    const run = party()
+    again({ run: room ? run : { ...run, room: null } })
+    expect(screen.queryByText(/ねだる|おごる/)).toBeNull()
+    expect(document.querySelector('.kv-discard')).toBeEnabled()
+  })
+
+  it('依頼と贈答で本人のアイコン、名前、商品、価格と決済ボタンを切り替える', async () => {
+    again({ run: party(inventory, { ...inventory, trades: [ask] }) })
+    expect(screen.getByAltText('bob')).toHaveAttribute('src', expect.stringContaining('enhancer_ceres'))
+    expect(screen.getByText('500 G')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: '味方との取引' })).toHaveTextContent('守り')
+    await choose('支払う')
+    expect(trade).toHaveBeenCalledWith('alice', 1, 23, expect.objectContaining({ action: 'pay', tradeId: 'unique', price: 500 }))
+    again({ run: party(inventory, { ...inventory, trades: [{ ...ask, recipientId: 'a' }] }) })
+    await choose('受け取る')
+    expect(trade).toHaveBeenLastCalledWith('alice', 1, 23, expect.objectContaining({ action: 'accept' }))
+    again({ run: party() })
+    expect(screen.queryByText('受け取る')).toBeNull()
   })
 })

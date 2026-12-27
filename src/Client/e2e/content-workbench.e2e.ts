@@ -1,91 +1,86 @@
 import { expect, test } from '@playwright/test'
+import { checkActors } from './adminActors'
+import { checkInventory } from './adminInventory'
+import { openAdmin } from './admin'
 
-test('all game data layers open in the full-viewport content workbench', async ({ page }) => {
-  await page.setViewportSize({ width: 1920, height: 1080 })
+test.use({ trace: 'off', screenshot: 'off' })
+test('旧入口を拒否し、登録本人だけが設定からカードを作成して試遊できる', async ({ page }) => {
+  test.setTimeout(180000)
+  const failures: string[] = []
+  page.on('pageerror', e => failures.push(e.message))
   await page.goto('/?dev=cards')
-
-  await expect(page.getByRole('heading', { name: 'ゲームデータ管理' })).toBeVisible()
-  const stage = page.locator('.app-stage--workbench')
-  await expect(stage).toHaveCSS('transform', 'none')
-  const stageBox = await stage.boundingBox()
-  expect(stageBox?.width).toBe(1920)
-  expect(stageBox?.height).toBe(1080)
-  const workbenchBox = await page.locator('.content-workbench').boundingBox()
-  expect(workbenchBox?.x).toBe(0)
-  expect(workbenchBox?.width).toBe(1920)
-  const navOverflows = await page.locator('.content-workbench__kinds').evaluate(element =>
-    element.scrollWidth > element.clientWidth,
-  )
-  expect(navOverflows).toBe(false)
-
-  await expect(page.locator('[data-content-id="universal_basic_attack"]')).toBeVisible()
-  await page.locator('[data-content-id="universal_basic_attack"]').click()
-  await expect(page.locator('.content-json-field input').first()).toBeVisible()
-  await expect(page.locator('.content-preview-card .card').first()).toBeVisible()
-  await expect(page.locator('.content-preview-rich-text')).not.toContainText('[N:')
-  await expect(page.locator('.content-preview-rich-text')).not.toContainText('[S:')
-  // 査定（点数 / 予算・ずれ・内訳）。監査の一覧（docs/card-value-audit.md）の「攻撃の基本」と同じ値。
-  const cardValue = page.getByTestId('card-value-normal')
-  await expect(cardValue).toContainText('7 / 7点')
-  await expect(cardValue).toContainText('+0%')
-  await expect(cardValue).toContainText('内訳: 単体 攻撃力×1 (7×1 = 7)')
-  await expect(page.getByTestId('card-value-upgraded')).toContainText('強化率 ×1.30（基準 ×1.25）')
-  // 一覧の上にも「カード種別で絞り込み」があるので、編集欄の方を名前の完全一致で選ぶ。
-  // 選択肢は「表示名（ID）」の形で並ぶ。
-  await expect(page.getByLabel('カード種別', { exact: true })).toHaveText(/攻撃（Attack）/)
-  await expect(page.locator('select option').filter({ hasText: 'ブロック（block）' }).first()).toBeAttached()
-  await expect(page.getByRole('button', { name: '＋ 通常版キーワード欄を追加' })).toBeVisible()
-  await expect(page.getByRole('button', { name: '＋ 強化後キーワード欄を追加' })).toBeVisible()
-  await expect(page.locator('option').filter({ hasText: 'upgradedCost(強化後コスト)' }).first()).toBeAttached()
-  await expect(page.locator('option').filter({ hasText: 'usesPerTurn(本体の1ターン使用回数)' }).first()).toBeAttached()
-  await expect(page.locator('option').filter({ hasText: 'upgradedUsesPerTurn(強化版本体の1ターン使用回数)' }).first()).toBeAttached()
-
-  await page.getByRole('button', { name: 'キャラクター', exact: true }).click()
-  await page.locator('[data-content-id="default"]').click()
-  const statusTerm = page.locator('.content-preview-generic__effect [data-term="afterimage"]').first()
-  await expect(statusTerm).toBeVisible()
-  await statusTerm.hover()
-  await expect(page.getByRole('tooltip')).toContainText('残光')
-  await expect(page.getByRole('tooltip')).toContainText('このターン最後のアタックカード')
-
-  await page.getByRole('button', { name: 'レリック', exact: true }).click()
-  await page.locator('[data-content-id="nyango_bell"]').click()
-  const relicPreview = page.locator('.content-preview-generic')
-  const relicIconBox = await relicPreview.locator(':scope > img').boundingBox()
-  const onHitIconBox = await relicPreview.locator('.card-desc-trigger__icon').boundingBox()
-  expect(relicIconBox?.width).toBe(82)
-  expect(onHitIconBox?.width).toBeLessThan(24)
-
-  await page.getByRole('button', { name: 'カード', exact: true }).click()
-  // 別のカード（ガーディアンの初期カード「護衛線」）を開いても、使用中のバージョンが開いた状態で出る。
-  await page.locator('[data-content-id="guardian_basic_cover_line"]').click()
-  await expect(page.getByRole('button', { name: /^v1（使用中）\s*approved-v2/ })).toHaveAttribute('aria-expanded', 'true')
-
-  const kinds = [
-    '消耗品', 'レリック', '敵キャラクター', '召喚キャラクター',
-    '敵編成', 'イベント', '各層の報酬プール', '各層の開始レリック', '商店価格', 'マップ生成',
-  ]
-  for (const label of kinds) {
-    await page.getByRole('button', { name: label, exact: true }).click()
-    await expect(page.locator('.content-browser__list > button').first()).toBeVisible()
-    await expect(page.locator('.content-editor__identity code')).not.toHaveText('')
+  await expect(page.locator('.admin')).toHaveCount(0)
+  const admin = await openAdmin(page)
+  const writes: string[] = []
+  page.on('request', r => { if (r.method() !== 'GET' && r.url().includes('/api/') && !r.url().includes('/admin/')) writes.push(r.url()) })
+  const button = (name: string) => admin.getByRole('button', { name, exact: true })
+  const status = admin.getByRole('status')
+  const editor = admin.locator('.edit')
+  const frame = page.frameLocator('iframe[name="candidate-stage"]')
+  // 手札の枠（.kv-hand__slot）は大きさ 0 の置き場なので、押す相手は中のカード。無くなったことは枠の数で見る。
+  const slot = frame.locator('.kv-hand__slot[data-card-id="card_0001"]')
+  const playFromHand = async () => {
+    await slot.locator('.kv-hand__card').click({ timeout: 20000 })
+    await expect(slot).toHaveCount(0, { timeout: 15000 })
   }
 
-  await page.getByRole('button', { name: '状態変化', exact: true }).click()
-  await expect(page.locator('[data-content-id="strength"]')).toBeVisible()
-  await expect(page.getByText('現在はCoreの戦闘ルールと密結合')).toBeVisible()
+  // カードを空から作り、枠の中の実画面に出して、試遊で使う。
+  await button('カードを空から作る').click()
+  await editor.getByLabel('名前', { exact: true }).fill('試作剣')
+  await button('単体アタックを追加（A 120%）').click()
+  await expect(frame.locator('.card').first()).toBeVisible({ timeout: 20000 })
+  await expect(admin.locator('.trial-card')).toContainText('敵単体に(自身のA×1.2)アタック。')
+  await button('下書き保存').click()
+  await expect(status).toContainText('下書き保存済み')
+  await button('試遊を開始').click()
+  await playFromHand()
 
-  await page.getByRole('button', { name: '効果・自動翻訳', exact: true }).click()
-  await expect(page.locator('[data-content-id="attack"]')).toBeVisible()
-  await expect(page.getByText('新しいactionの追加はCore実装を伴う')).toBeVisible()
+  // イベントを空から作り、支払って札を受け取り、次の戦闘でその札を使う。
+  await button('イベントを空から作る').click()
+  await editor.getByLabel('名前', { exact: true }).fill('贈り物')
+  await editor.locator('[data-path="$.tiers"] .content-json-add').click()
+  await editor.locator('textarea').first().fill('札をどうぞ。')
+  await editor.getByLabel('札を渡す選択肢を追加').selectOption('card_0001')
+  await editor.getByLabel('選択肢 1 の支払額 G').fill('10')
+  await button('下書き保存').click()
+  await expect(status).toContainText('下書き保存済み')
+  await frame.getByRole('button', { name: /受け取る.*10 ゴールド/ }).click()
+  await expect(admin.locator('.trial-state')).toContainText('990 G')
+  await button('次の戦闘へ').click()
+  await playFromHand()
 
-  for (const size of [{ width: 1280, height: 800 }, { width: 820, height: 760 }]) {
-    await page.setViewportSize(size)
-    const responsiveBox = await page.locator('.content-workbench').boundingBox()
-    expect(responsiveBox?.width).toBe(size.width)
-    const workbenchOverflows = await page.locator('.content-workbench').evaluate(element =>
-      element.scrollWidth > element.clientWidth,
-    )
-    expect(workbenchOverflows).toBe(false)
-  }
+  // 通常登場を選ばないまま検証へ進むと、理由を 1 行で伝えて止まる（差分の窓は開かない）。
+  await button('反映前の検証・差分').click()
+  await expect(status).toContainText('通常登場にした文書がありません')
+  await expect(admin.getByRole('dialog')).toHaveCount(0)
+
+  await test.step('登場人物を空から作り、実画面で効果を確認する',()=>checkActors(page,admin))
+  await test.step('所持品を空から作り、実画面で効果を確認する',()=>checkInventory(page,admin))
+
+  await test.step('消耗品を空から作り、商人での購入・工房の強化・戦闘を確認する', async () => {
+    await button('消耗品を空から作る').click()
+    await editor.getByLabel('名前', {exact:true}).first().fill('試作の盾薬')
+    await editor.locator('[data-path="$.effects"] > .content-json-add').click()
+    await expect(status).toContainText('検証済み', {timeout:15000})
+    await expect(editor.getByRole('button', {name:'左から1列・上から2行'})).toHaveAttribute('aria-pressed','true')
+    await expect(admin.locator('.rows .tile').filter({hasText:'試作の盾薬'})).toContainText('画像なし')
+    await admin.locator('summary').filter({hasText:'試遊条件'}).click()
+    await admin.getByLabel('商人から購入して試す').check()
+    await expect(admin.locator('.trial-inventory')).toContainText('試作の盾薬+')
+    await button('試遊を開始').click()
+    await admin.getByRole('button', {name:/^購入 \d+ G$/}).click()
+    await expect(frame.locator('.pack-board .pack-piece')).toHaveCount(1, {timeout:15000})
+    await button('工房で薬をすべて強化').click()
+    await expect(admin.locator('.trial-run')).toContainText('2 手')
+    await button('戦闘へ進む').click()
+    await expect(admin.locator('.trial-state')).toContainText('ターン 1', {timeout:15000})
+    await button('試遊を終了').click()
+    await button('下書き保存').click()
+    await expect(status).toContainText('下書き保存済み')
+  })
+  expect(failures).toEqual([])
+  expect(writes).toEqual([])
+  // 保存済みなので、破棄の確認は出ずに閉じる。
+  await button('管理を終了').click()
+  await expect(admin).toHaveCount(0)
 })

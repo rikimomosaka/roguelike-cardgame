@@ -62,6 +62,19 @@ function stone(field: Field, x: number, y: number, size: number, light: number, 
 
 const ORDER: readonly RoadState[] = ['lost', 'ahead', 'walked', 'open', 'hot']
 
+/**
+ * 道ごとの石の場所の控え。光が流れている間は 0.11 秒ごとに全部の道を打ち直すが、石の場所は道が同じなら変わらないので、
+ * 1 度だけ計算する（道の物が作り直されたら、控えも捨てられる）。
+ */
+const STONES = new WeakMap<Road, { step: number; stones: readonly MapPoint[] }>()
+function stonesOf(road: Road, step: number): readonly MapPoint[] {
+  const kept = STONES.get(road)
+  if (kept?.step === step) return kept.stones
+  const stones = roadStones(road, step)
+  STONES.set(road, { step, stones })
+  return stones
+}
+
 /** 全部の道を打つ。tick が進むと、これから行ける道の上を光が流れる。dot = 1 ドットの px。 */
 export function paintRoads(field: Field, roads: readonly Road[], tick: number, dot: number) {
   field.out.fill(0)
@@ -70,7 +83,7 @@ export function paintRoads(field: Field, roads: readonly Road[], tick: number, d
       if (road.state !== state) continue
       const bright = state === 'open' || state === 'hot'
       const colors = state === 'walked' ? TONE.gold : TONE.crystal
-      const stones = roadStones(road, state === 'lost' ? 15 : state === 'ahead' ? 14 : 11)
+      const stones = stonesOf(road, state === 'lost' ? 15 : state === 'ahead' ? 14 : 11)
       stones.forEach(({ x, y }, index) => {
         if (state === 'lost') stone(field, x / dot, y / dot, FAINT.size, FAINT.light, FAINT.dark)
         else if (state === 'ahead') stone(field, x / dot, y / dot, PLAIN.size, PLAIN.light, PLAIN.dark)

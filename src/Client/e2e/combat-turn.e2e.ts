@@ -148,7 +148,7 @@ async function hasPlayableTwoHitSequence(page: Page) {
   return followUps.some(name => name !== '決着斬り')
 }
 
-const heroSheet = '/assets/actors/heroes/default/battle.png'
+const heroSheet = '/assets/actors/heroes/default/battle.png?v=991bf2fbfcd6'
 
 async function observeHeroMotions(page: Page) {
   const observation = await page.evaluateHandle(() => {
@@ -221,7 +221,7 @@ function assertHeroMotion(record: HeroMotion) {
   expect(record.source).toBe(heroSheet)
   expect(record.duration).toBeGreaterThan(0)
   expect(record.stepped).toBe(true)
-  expect(record.frames).toHaveLength(record.motion === 'hurt' ? 8 : 12)
+  expect(record.frames).toHaveLength(record.motion === 'hurt' ? 12 : 16)
   expect(new Set(record.frames).size).toBeGreaterThanOrEqual(3)
 }
 
@@ -237,6 +237,7 @@ async function assertHeroIdleAnimation(page: Page, duration: number) {
     const timing = animation.effect!.getTiming()
     const frame = image.closest('.sprite-sheet__frame')!
     return {
+      cells: (animation.effect as KeyframeEffect).getKeyframes().slice(0, -1).map(f => f.objectPosition),
       size: [image.naturalWidth, image.naturalHeight],
       frameAnimation: getComputedStyle(frame).animationName,
       duration: timing.duration,
@@ -246,7 +247,8 @@ async function assertHeroIdleAnimation(page: Page, duration: number) {
     }
   })
   expect(idle).toMatchObject({
-    size: [1024, 1408], frameAnimation: 'none', duration, loops: true, state: 'running',
+    cells: Array.from({ length: 16 }, (_, i) => `${-(i % 8) * 128}px ${-Math.floor(i / 8) * 128}px`),
+    size: [1024, 2048], frameAnimation: 'none', duration, loops: true, state: 'running',
   })
   // 同じセルを連続して使う区間もある。固定の時刻に 2 回だけ読むと見逃す。
   await expect.poll(() => sheet.evaluate(image => getComputedStyle(image).objectPosition),
@@ -599,7 +601,7 @@ test('two queued card attacks display and resolve as two real browser hits', asy
   await presetMotionLevel(page, 'reduced')
   let beforeResolution = (await createRunAndEnterFirstBattle(page)).state
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
-  await assertHeroIdleAnimation(page, 2400)
+  await assertHeroIdleAnimation(page, 3200)
 
   // 初期デッキ 10 枚のアタックは 6 枚（攻撃の基本 2・抜き打ち 1・袈裟斬り 2・決着斬り 1）。
   // 1 ターン目と 2 ターン目の手札でデッキを 5 枚ずつに分けるので、「攻撃の基本 + 続けて
@@ -751,7 +753,7 @@ test('normal motion visibly advances the hero attack sheet during the forward lu
   await createRunAndEnterFirstBattle(page)
   // 何も設定していなければ「モーション量: 標準」。
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'full')
-  await assertHeroIdleAnimation(page, 1200)
+  await assertHeroIdleAnimation(page, 1600)
   await page.evaluate(() => {
     const observed = window as Window & { __rcgEnemyStaticHurtAnimations?: string[] }
     observed.__rcgEnemyStaticHurtAnimations = []
@@ -777,7 +779,7 @@ test('normal motion visibly advances the hero attack sheet during the forward lu
   ).__rcgEnemyStaticHurtAnimations ?? []).includes('static-actor-hurt'))).toBe(true)
 })
 
-test('reduced motion keeps the shortened eight-frame hero hurt reaction visible', async ({ page }) => {
+test('reduced motion keeps the shortened twelve-frame hero hurt reaction visible', async ({ page }) => {
   await presetMotionLevel(page, 'reduced')
   const started = await createRunAndEnterFirstBattle(page)
   const heroId = started.state.allies[0].instanceId

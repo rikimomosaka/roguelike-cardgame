@@ -53,6 +53,7 @@ export const EVENT_EFFECT_SCHEMAS: Record<string, EventFieldSchema> = {
   },
   gainPotion: { required: { mode: 'random' }, optional: { count: 1, potionId: firstId('potions') } },
   losePotion: { required: { mode: 'random' } },
+  upgradePotion: { required: { mode: 'random', count: 1 } },
   expandBackpack: { required: { amount: 1 } },
   nextBattle: {
     required: { battles: 1 },
@@ -117,6 +118,7 @@ export const EVENT_MODES_BY_TYPE: Record<string, string[]> = {
   engraveCard: ['choose', 'random', 'all'],
   gainPotion: ['random', 'specific'],
   losePotion: ['random', 'all'],
+  upgradePotion: ['random', 'all'],
 }
 
 export const EVENT_STATS = ['attack', 'defense', 'energy', 'draw']

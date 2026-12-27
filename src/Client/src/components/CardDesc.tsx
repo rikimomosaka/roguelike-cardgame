@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { statusIcon } from '../presentation/assets'
 import { readStatRef, useCardStats, type CardStatValues } from './CardStatRefs'
+import { REAGENT_TOKEN, REAGENT_WORD } from './reagents'
 import './CardDesc.css'
 
 // Why: キーワード ID → 日本語表示名 + 説明文。Core 側 CardKeywords 辞書と同期。
@@ -11,7 +12,8 @@ import './CardDesc.css'
 // eslint-disable-next-line react-refresh/only-export-components
 export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
   battleOnly: { name: '戦闘中', desc: '戦闘中のみ使用できる。' },
-  brewed: { name: '調合', desc: '戦闘終了後に消滅する。' },
+  // 表示名は「調合品」（2026-12-27 に 調合 から改名）。ID は brewed のまま。「調合する」は、効果で薬を手に入れる動作の方を指す。
+  brewed: { name: '調合品', desc: '戦闘終了後に消滅する。' },
   consumable: { name: '消耗', desc: 'バトル終了時に消滅する。' },
   bipolar: {
     name: '双究',
@@ -290,6 +292,11 @@ type Props = {
   /** 本文のカード名（[C:id]）を包む描き方。カーソルを合わせた時にそのカードを見せる所で使う。 */
   renderCardRef?: (card: CardDescCardRef, rendered: ReactNode, key: number) => ReactNode
   /**
+   * 本文の「試薬」（戦技・奥義などが作る専用薬の呼び名）を包む描き方。字に重ねた時に、該当する品を見せる所で使う
+   * （ReagentWord の reagentPopup を渡す）。渡さなければ、色を付けるだけ。
+   */
+  renderItemTerm?: (rendered: ReactNode, key: string) => ReactNode
+  /**
    * 自動文字幅圧縮の有効/無効。default true。
    * Why: カード本体は固定狭幅枠で 1 行に収めるため圧縮が必要だが、tooltip / dev preview
    *   など max-width が広く折返し許容な場所では Stage 2/3 (font-size 8px/7px) が
@@ -348,6 +355,7 @@ export function CardDesc({
   disabledKeywords = [],
   renderTerm,
   renderCardRef,
+  renderItemTerm,
   compress = true,
 }: Props) {
   // Why: テスト固定値や JSON 由来の "\n" (2 文字 escape) も実改行として扱う。
@@ -363,7 +371,7 @@ export function CardDesc({
             key={lineIdx}
             className={`card-desc-line-plain${isUsageLimitReachedLine(line) ? ' card-desc-line--usage-limit-reached' : ''}`}
           >
-            {renderLine(line, cardNames, unitNames, disabledKeywords, renderTerm, true, renderCardRef, stats)}
+            {renderLine(line, cardNames, unitNames, disabledKeywords, renderTerm, true, renderCardRef, stats, renderItemTerm)}
             {lineIdx < lines.length - 1 ? '\n' : null}
           </span>
         ))}
@@ -391,6 +399,19 @@ export function CardDesc({
 }
 
 /**
+ * 表や並びの中身を表す文字列。同じ物（同じ参照）には、前に作った文字列を返す（表は作った後で書き換えない前提）。
+ * 毎回作り直される小さな表は、今までどおり、その場で文字列にして中身で比べる。
+ */
+const CONTENT_KEYS = new WeakMap<object, string>()
+function contentKey(value: object): string {
+  const kept = CONTENT_KEYS.get(value)
+  if (kept !== undefined) return kept
+  const made = JSON.stringify(value)
+  CONTENT_KEYS.set(value, made)
+  return made
+}
+
+/**
  * 1 行分の描画 + 自動文字幅圧縮。
  * Phase 10.5.M3 / M4:
  *   - white-space: nowrap で 1 文に保つ
@@ -414,7 +435,11 @@ function CardDescLine({
   const wrapperRef = useRef<HTMLSpanElement>(null)
   const innerRef = useRef<HTMLSpanElement>(null)
   const stats = useCardStats()
-  const fitDependency = JSON.stringify([line, cardNames, unitNames, disabledKeywords, stats])
+  // 幅の測り直しは「中身」が変わった時だけ。名前の表は全カード分あるので、行を描くたびに文字列へ直さず、同じ表なら前の文字列を使う。
+  const namesKey = contentKey(cardNames)
+  const unitsKey = contentKey(unitNames)
+  const disabledKey = contentKey(disabledKeywords)
+  const statsKey = JSON.stringify(stats)
 
   useLayoutEffect(() => {
     const wrapper = wrapperRef.current
@@ -482,7 +507,7 @@ function CardDescLine({
     }
     return undefined
     // 表示文、catalog 解決名、無効化表示のいずれが変わっても再計算する。
-  }, [fitDependency])
+  }, [line, namesKey, unitsKey, disabledKey, statsKey])
 
   return (
     <span
@@ -510,27 +535,44 @@ function renderLine(
   revealStatRefs = false,
   renderCardRef?: (card: CardDescCardRef, rendered: ReactNode, key: number) => ReactNode,
   stats: CardStatValues | null = null,
+  renderItemTerm?: (rendered: ReactNode, key: string) => ReactNode,
 ): ReactNode[] {
   // 刻印で付いた効果の行: 印を外して、行ごと刻印の色（紫のフチ）で描く。
   if (line.startsWith(ENGRAVED_LINE_PREFIX)) {
     return [
       <span key="engraved" className="card-desc-engraved">
-        {renderLine(line.slice(ENGRAVED_LINE_PREFIX.length), cardNames, unitNames, disabledKeywords, renderTerm, revealStatRefs, renderCardRef, stats)}
+        {renderLine(line.slice(ENGRAVED_LINE_PREFIX.length), cardNames, unitNames, disabledKeywords, renderTerm, revealStatRefs, renderCardRef, stats, renderItemTerm)}
       </span>,
     ]
   }
   const parts: ReactNode[] = []
   let lastIndex = 0
   let key = 0
+  let itemKey = 0
+  // 印の無い地の文。「試薬」だけは、該当する品を見せられるように、字を包んで色を付ける（reagents.ts）。
+  const pushText = (text: string) => {
+    if (!text.includes(REAGENT_TOKEN)) {
+      parts.push(text)
+      return
+    }
+    text.split(REAGENT_TOKEN).forEach((piece, index) => {
+      if (index > 0) {
+        const id = `item:${itemKey++}`
+        const rendered = <span key={id} className="card-desc-itemref" data-item-term="reagent">{REAGENT_WORD}</span>
+        parts.push('「', renderItemTerm ? renderItemTerm(rendered, id) : rendered, '」')
+      }
+      if (piece) parts.push(piece)
+    })
+  }
   // matchAll で全 marker を順次取り出し、間のテキストと交互に push する。
   for (const m of line.matchAll(MARKER_RE)) {
     const idx = m.index ?? 0
-    if (idx > lastIndex) parts.push(line.slice(lastIndex, idx))
+    if (idx > lastIndex) pushText(line.slice(lastIndex, idx))
     const [, kind, value, extra] = m
     parts.push(renderMarker(kind, value, extra, cardNames, unitNames, disabledKeywords, key++, renderTerm, revealStatRefs, renderCardRef, stats))
     lastIndex = idx + m[0].length
   }
-  if (lastIndex < line.length) parts.push(line.slice(lastIndex))
+  if (lastIndex < line.length) pushText(line.slice(lastIndex))
   return parts
 }
 

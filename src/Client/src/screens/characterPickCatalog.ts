@@ -1,5 +1,6 @@
 import type { CardCatalog, CharacterCatalog } from '../api/catalog'
 import type { BestiaryCharacterDto } from '../api/types'
+import { skillText } from '../components/skillUsage'
 
 /** 一覧と拡大表示だけを種類・コスト・レアリティ・名前順に揃える。練習のドロー順は変えない。 */
 export function charactersForPick(characters: CharacterCatalog, cards: CardCatalog): CharacterCatalog {
@@ -24,7 +25,8 @@ export function toArchiveCharacter(character: CharacterCatalog[string]): Bestiar
   ].map(skill => ({
     category: skill.category,
     name: skill.name,
-    description: skill.description,
+    // 図鑑（サーバーが回数の行まで書く）と同じ文にする: カタログの文には回数が無いので、ここで足す。
+    description: skillText(skill),
     energyCost: skill.energyCost,
     comboGaugeCost: skill.comboGaugeCost,
   }))

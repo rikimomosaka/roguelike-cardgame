@@ -3,12 +3,15 @@ import type {
   BattleEventDto,
   BattleEventKind,
   BattleEventStepDto,
+  BlockImpactDto,
 } from '../../api/types'
 import {
   baseAnimatedBlock,
+  blockAbsorbedOf,
   consumeAnimatedBlock,
   displayAnimatedBlock,
   gainAnimatedBlock,
+  guardResultOf,
   readAttackAnimationHit,
   resolveBattleElementCenter,
   updateDisplayedDexterity,
@@ -39,7 +42,7 @@ function step(
 describe('readAttackAnimationHit', () => {
   it('月輪の不足分は全体攻撃の本人分だけに加え、守勢・位相を重ねない', () => {
     const gain = step('GainBlock', 'sylvie', 7, 0)
-    gain.event.note = 'nextAttackBlock'
+    gain.event.note = 'blockReserve'
     const hit = readAttackAnimationHit([
       step('AttackFire', 'sylvie', 8, 0), gain, step('DealDamage', 'sylvie', 0, 0, 8),
       step('AttackFire', 'ally', 8, 0), step('DealDamage', 'ally', 8, 0, 0),
@@ -48,6 +51,28 @@ describe('readAttackAnimationHit', () => {
     expect(hit?.stateChanges).toEqual([])
     const prior = { rawSum: 0, addCount: 1, dexterity: 2, phase: 'motion' as const }
     expect(displayAnimatedBlock(gainAnimatedBlock(prior, 7, true))).toBe(8)
+  })
+
+  it('かばう側の補充・JustGuard・消費なしと、同じ全体攻撃の次のGuardを区別する', () => {
+    const gain = step('GainBlock', 'guard', 3, 0)
+    gain.event.note = 'blockReserve'
+    const cover = step('CoverBlockSpent', 'guard', 12, 0)
+    cover.event.blockImpact = { kind: 'JustGuard', damage: 12, block: 12, consumed: 0 }
+    const trait = step('CharacterTraitTriggered', null, 1, 0)
+    trait.event.casterInstanceId = 'guard'
+    const second = step('DealDamage', 'other', 0, 0, 15)
+    second.event.blockImpact = { kind: 'Guard', damage: 15, block: 16, consumed: 15 }
+    const hit = readAttackAnimationHit([
+      step('AttackFire', 'ally', 15, 0), gain, cover, step('DealDamage', 'ally', 0, 0, 3),
+      trait, step('AttackFire', 'other', 15, 0), second,
+      step('AttackFire', 'other', 5, 1),
+    ], 0)
+    expect(hit?.targets).toEqual([
+      { targetId: 'guard', damage: 0, blockConsumed: 0, coverPayment: true, supplementalBlock: 3, blockImpact: cover.event.blockImpact },
+      { targetId: 'ally', damage: 0, blockConsumed: 3 },
+      { targetId: 'other', damage: 0, blockConsumed: 15, blockImpact: second.event.blockImpact },
+    ])
+    expect(hit?.nextStepIndex).toBe(7)
   })
 
   it('stops at the next enemy card announcement so its effects are not absorbed', () => {
@@ -422,5 +447,94 @@ describe('readAttackAnimationHit', () => {
         statusId: 'dexterity', statusDelta: undefined, statusRemoved: true,
       },
     ])
+  })
+})
+
+describe('防いだ結果の読み取り（エンジンの blockImpact）', () => {
+  const impact = (kind: BlockImpactDto['kind'], damage: number, block: number, consumed: number): BlockImpactDto => ({ kind, damage, block, consumed })
+
+  it('blockImpact があれば kind のとおり。消費が 0 でも、かばって払った人でも、防いだ結果になる', () => {
+    expect(guardResultOf({ targetId: 'hero', damage: 0, blockConsumed: 15, blockImpact: impact('JustGuard', 15, 15, 15) })).toBe('JustGuard')
+    expect(guardResultOf({ targetId: 'hero', damage: 0, blockConsumed: 0, blockImpact: impact('JustGuard', 15, 15, 0) })).toBe('JustGuard')
+    expect(guardResultOf({ targetId: 'hero', damage: 0, blockConsumed: 0, blockImpact: impact('Guard', 6, 9, 0) })).toBe('Guard')
+    expect(guardResultOf({ targetId: 'guard', damage: 0, blockConsumed: 12, coverPayment: true, blockImpact: impact('JustGuard', 12, 12, 12) })).toBe('JustGuard')
+    // ブロックが足りなかった一撃は、残りをかばう人やバリアが止めて HP が減らなくても、防いだ結果にしない。
+    expect(guardResultOf({ targetId: 'hero', damage: 0, blockConsumed: 3, blockImpact: impact(null, 15, 3, 3) })).toBeNull()
+  })
+
+  it('blockImpact が無い応答は、今までどおり: HP が減らず、自分のブロックを使った時だけ Guard（ジャストガードにはしない）', () => {
+    expect(guardResultOf({ targetId: 'hero', damage: 0, blockConsumed: 6 })).toBe('Guard')
+    expect(guardResultOf({ targetId: 'hero', damage: 2, blockConsumed: 4 })).toBeNull()
+    expect(guardResultOf({ targetId: 'hero', damage: 0, blockConsumed: 0 })).toBeNull()
+    expect(guardResultOf({ targetId: 'guard', damage: 0, blockConsumed: 6, coverPayment: true })).toBeNull()
+  })
+
+  it('止めた量は blockImpact から、無ければ使った量から読む（消費しない時も、止めた量は残る）', () => {
+    expect(blockAbsorbedOf({ targetId: 'hero', damage: 0, blockConsumed: 0, blockImpact: impact('JustGuard', 15, 15, 0) })).toBe(15)
+    expect(blockAbsorbedOf({ targetId: 'hero', damage: 0, blockConsumed: 0, blockImpact: impact('Guard', 6, 9, 0) })).toBe(6)
+    expect(blockAbsorbedOf({ targetId: 'hero', damage: 12, blockConsumed: 3, blockImpact: impact(null, 15, 3, 3) })).toBe(3)
+    expect(blockAbsorbedOf({ targetId: 'hero', damage: 0, blockConsumed: 4 })).toBe(4)
+  })
+
+  it('一撃の中の blockImpact とゲージの増減を、その一撃と一緒に運ぶ（ゲージは、誰の・何による増減かも）', () => {
+    const blocked = step('DealDamage', 'hero', 0, 0, 15)
+    blocked.event.blockImpact = impact('JustGuard', 15, 15, 15)
+    const gauge = step('ComboGaugeChanged', 'hero', 1, 0)
+    gauge.event.source = {
+      kind: 'JustGuard', ownerSlot: 0, ownerInstanceId: 'hero', actorInstanceId: 'hero', definitionId: 'justGuard',
+      instanceId: null, moveId: null, effectIndex: null, scope: null,
+    }
+    const stance = step('ComboGaugeChanged', 'hero', 1, 0)
+    const hit = readAttackAnimationHit([
+      step('AttackFire', 'hero', 15, 0), blocked, gauge, stance,
+      step('AttackFire', 'hero', 5, 1), step('DealDamage', 'hero', 5, 1, 0),
+    ], 0)
+    expect(hit?.targets).toEqual([{ targetId: 'hero', damage: 0, blockConsumed: 15, blockImpact: blocked.event.blockImpact }])
+    expect(hit?.gaugeChanges).toEqual([
+      { ownerId: 'hero', delta: 1, sourceKind: 'JustGuard' },
+      { ownerId: 'hero', delta: 1, sourceKind: null },
+    ])
+    expect(hit?.nextStepIndex).toBe(4)
+  })
+
+  it('ゲージが満タンで増えなかった時は、ゲージの出来事が無くても blockImpact を読む。blockImpact の無い応答は今までどおり', () => {
+    const full = step('DealDamage', 'hero', 0, 0, 15)
+    full.event.blockImpact = impact('JustGuard', 15, 15, 0)
+    const hit = readAttackAnimationHit([step('AttackFire', 'hero', 15, 0), full], 0)
+    expect(hit?.targets).toEqual([{ targetId: 'hero', damage: 0, blockConsumed: 0, blockImpact: full.event.blockImpact }])
+    expect(hit?.gaugeChanges).toEqual([])
+    const plain = readAttackAnimationHit([step('AttackFire', 'hero', 6, 0), step('DealDamage', 'hero', 0, 0, 6)], 0)
+    expect(plain?.targets).toEqual([{ targetId: 'hero', damage: 0, blockConsumed: 6 }])
+    // blockImpact: null（エンジンが判定を付けなかった）も、無いのと同じ。
+    const nulled = step('DealDamage', 'hero', 0, 0, 6)
+    nulled.event.blockImpact = null
+    expect(readAttackAnimationHit([step('AttackFire', 'hero', 6, 0), nulled], 0)?.targets).toEqual([{ targetId: 'hero', damage: 0, blockConsumed: 6 }])
+  })
+
+  it('月輪の不足分は、今の本体の印（nextAttackBlock）でも、同じ人の着弾の直前に加える', () => {
+    const gain = step('GainBlock', 'sylvie', 7, 0)
+    gain.event.note = 'nextAttackBlock'
+    const hit = readAttackAnimationHit([step('AttackFire', 'sylvie', 8, 0), gain, step('DealDamage', 'sylvie', 0, 0, 8)], 0)
+    expect(hit?.targets).toEqual([{ targetId: 'sylvie', damage: 0, blockConsumed: 8, supplementalBlock: 7 }])
+  })
+
+  it('別の一撃の番号が付いた特性の発動では、今までどおり区切る', () => {
+    const steps = [
+      step('AttackFire', 'hero', 6, 0), step('DealDamage', 'hero', 6, 0, 0),
+      step('CharacterTraitTriggered', null, 1, 1), step('AttackFire', 'ally', 6, 0), step('DealDamage', 'ally', 6, 0, 0),
+    ]
+    expect(readAttackAnimationHit(steps, 0)?.nextStepIndex).toBe(2)
+  })
+
+  it('一撃に挟まった別のダメージも、表示のブロックから引くのは実際に消費した量（blockImpact.consumed）', () => {
+    const other = step('DealDamage', 'hero', 2, 0, 5)
+    other.event.casterInstanceId = 'enemy-a'
+    other.event.actualHpLoss = 2
+    other.event.damageType = 'Attack'
+    other.event.blockImpact = impact(null, 7, 5, 0)
+    const hit = readAttackAnimationHit([step('AttackFire', 'enemy-a', 5, 0), step('DealDamage', 'enemy-a', 5, 0, 0), other], 0)
+    const [change] = hit?.stateChanges ?? []
+    expect(change).toMatchObject({ targetId: 'hero', hpDelta: -2, consumesBlock: true })
+    expect(change.blockDelta).toBeCloseTo(0)
   })
 })

@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { applyStaticCache, guardPrivateApi } from './previewCache'
+import { applyStaticCache, guardPrivateApi, fromThisPc } from './previewCache'
 import { separateSkins } from './skinBundles'
 
 const clientPort = Number(process.env.VITE_DEV_PORT ?? 5173)
@@ -26,7 +26,12 @@ export default defineConfig({
     separateSkins(),
     // 共有の URL から開いた時だけ、絵・音・プログラムを「確認なしで使ってよい」と伝える。
     // 開発用の API は、配信している PC の外からは使えなくする（どちらも previewCache.ts）。
-    { name: 'rcg-share-static-cache', configurePreviewServer(server) { server.middlewares.use(guardPrivateApi).use(applyStaticCache) } },
+    { name: 'rcg-share-static-cache', configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        if (!fromThisPc(req.headers.host, req.socket.remoteAddress)) req.headers['x-forwarded-remote'] = 'external'
+        next()
+      })
+    }, configurePreviewServer(server) { server.middlewares.use(guardPrivateApi).use(applyStaticCache) } },
   ],
   // 共有（tools/share.ps1）: ビルドした版を vite preview で出し、Cloudflare のトンネル経由で公開する。
   // トンネルの URL（*.trycloudflare.com）からのアクセスを許可する。API の中継は server.proxy と同じ。

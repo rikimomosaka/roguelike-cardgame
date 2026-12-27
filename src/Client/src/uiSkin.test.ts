@@ -21,8 +21,8 @@ describe('UI スキンの決め方', () => {
     expect(readUiSkin()).toBe('v2')
   })
 
-  it('開発画面（?dev=）は、いつも v1 で開く', () => {
-    expect([resolveUiSkin('?dev=cards'), resolveUiSkin('?dev=cards&ui=v2')]).toEqual(['v1', 'v1'])
+  it('旧管理 URL は v2 の通常起動', () => {
+    expect([resolveUiSkin('?dev=cards'), resolveUiSkin('?dev=cards&ui=v2')]).toEqual(['v2', 'v2'])
   })
 
   it('新しい画面へは ?ui= を外して、従来の画面へは付けて、読み直す', () => {

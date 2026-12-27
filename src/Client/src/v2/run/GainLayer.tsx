@@ -3,6 +3,7 @@
 // 押せばすぐ閉じる。いくつもある時は、RunScreen が 1 つずつ順に出す。
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CardDesc } from '../../components/CardDesc'
+import { PackShape } from '../../components/Tooltip'
 import { useCardCatalog, usePotionCatalog } from '../../hooks/useCardCatalog'
 import { useRelicCatalog } from '../../hooks/useRelicCatalog'
 import { usePresentationSettings } from '../../presentation'
@@ -88,6 +89,7 @@ export function GainLayer({ gain, onDone }: { gain: Gain; onDone: () => void }) 
       {here && (
         <span className="kv-boon__page kv-win">
           <b>{name}</b>
+          {potion?.shape && <span className="kv-boon__spec"><PackShape shape={potion.shape} /></span>}
           <span className="kv-boon__desc"><CardDesc text={text} cardNames={cardNames} compress={false} /></span>
         </span>
       )}

@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
   actorSizeClassForTier,
@@ -20,32 +22,44 @@ describe('actorVisualManifest', () => {
     })
 
     expect(visual?.image).toBe(`/assets/actors/heroes/${id}/stand.png`)
-    expect(visual?.portrait).toBe(`/assets/portraits/${id}.png`)
-    const adopted = ['default', 'striker_shion', 'striker_cain', 'tutorial_tsukasa'].includes(id)
+    expect(visual?.portrait).toBe(id === 'enhancer_ceres' ? visual?.image : `/assets/portraits/${id}.png`)
     const size = id === 'tutorial_tsukasa' ? 256 : 128
-    for (const motion of ['idle', 'attack', 'hurt'] as const) {
-      const sheet = visual?.animations?.[motion]
-      expect(sheet?.src).toBe(`/assets/actors/heroes/${id}/${adopted ? 'battle' : motion}.png`)
-      expect(sheet?.frameWidth).toBe(size)
-      expect(sheet?.frameHeight).toBe(size)
+    for (const sheet of Object.values(visual?.animations ?? {})) {
+      expect(sheet.src).toBe(`/assets/actors/heroes/${id}/battle.png` + (id === 'default' ? '?v=991bf2fbfcd6' : ''))
+      expect(sheet.atlas).toMatchObject({ size, columns: 8 })
+      expect(sheet.frameWidth).toBe(size)
+      expect(sheet.frameHeight).toBe(size)
     }
     expect(visual?.animations?.idle?.loop).toBe(true)
     expect(visual?.stage?.footGap).toBe(8)
     expect(visual?.stage?.displayHeight).toBe(256)
   })
 
-  it.each(['default', 'striker_shion', 'striker_cain', 'tutorial_tsukasa'])('maps approved frames for %s', id => {
+  it('セラの待機は配布シートと同じ版で、斬撃を含まない先頭2行だけをループする', () => {
+    const anim = resolveActorVisual({ isHero: true, characterId: 'default', side: 'Ally' })!.animations!
+    const png = readFileSync('public/assets/actors/heroes/default/battle.png')
+    const version = createHash('sha256').update(png).digest('hex').slice(0, 12)
+    expect(anim.idle!.src).toBe(`/assets/actors/heroes/default/battle.png?v=${version}`)
+    expect(anim.idle!.atlas!.indices).toEqual(Array.from({ length: 16 }, (_, i) => i))
+    expect(anim.still!.atlas!.indices).toEqual([8])
+    for (const attack of [anim.attack!, anim.attackAlt!, anim.attackThird!]) {
+      expect(attack.loop).toBe(false)
+      expect(attack.atlas!.indices.slice(1, -1).every(i => i >= 16)).toBe(true)
+    }
+  })
+
+  it.each(PLAYABLE_ACTOR_VISUAL_IDS)('maps approved frames for %s', id => {
     const anim = resolveActorVisual({ isHero: true, characterId: id, side: 'Ally' })?.animations
     const tsukasa = id === 'tutorial_tsukasa'
-    expect(anim?.idle).toMatchObject({ frameCount: tsukasa ? 16 : 12, durationMs: tsukasa ? 3600 : 1200 })
+    expect(anim?.idle).toMatchObject({ frameCount: 16, durationMs: tsukasa ? 3600 : 1600 })
     expect(anim?.still).toMatchObject({ frameCount: 1, loop: true })
     for (const name of ['attack', 'attackAlt', 'attackThird'] as const) {
-      expect(anim?.[name]).toMatchObject({ frameCount: tsukasa ? 16 : 12, durationMs: 600, loop: false })
+      expect(anim?.[name]).toMatchObject({ frameCount: 16, durationMs: 600, loop: false })
     }
     for (const name of ['guard', 'cast', 'down'] as const) {
-      expect(anim?.[name]).toMatchObject({ frameCount: tsukasa ? 16 : 12, durationMs: 720, loop: false })
+      expect(anim?.[name]).toMatchObject({ frameCount: 16, durationMs: 720, loop: false })
     }
-    expect(anim?.hurt).toMatchObject({ frameCount: tsukasa ? 11 : 8, durationMs: 400 })
+    expect(anim?.hurt).toMatchObject({ frameCount: tsukasa ? 11 : 12, durationMs: 400 })
     expect(anim?.skill).toMatchObject({ frameCount: 16, durationMs: 800 })
     expect(anim?.tactical).toMatchObject({ frameCount: tsukasa ? 10 : 16, durationMs: tsukasa ? 720 : 800 })
     if (id === 'striker_shion') {
@@ -54,12 +68,27 @@ describe('actorVisualManifest', () => {
     }
     for (const sheet of Object.values(anim ?? {})) {
       expect(sheet.atlas?.indices).toHaveLength(sheet.frameCount)
+      if (!tsukasa && !sheet.loop) {
+        const ms = sheet.atlas!.frameMs!
+        expect(ms).toHaveLength(sheet.frameCount)
+        expect(ms.every(value => value > 0)).toBe(true)
+        expect(ms.reduce((total, value) => total + value, 0)).toBe(sheet.durationMs)
+      }
     }
   })
 
-  it.each(['default', 'striker_shion', 'striker_cain'])('uses the closed pose once per idle loop for %s', id => {
+  it.each([
+    'default', 'striker_shion', 'striker_cain',
+    'guardian_mireille', 'guardian_sylvie', 'guardian_baldo',
+    'tactician_yuno', 'tactician_theo', 'tactician_arle',
+    'enhancer_lyra', 'enhancer_ceres', 'enhancer_lilith',
+  ])('uses the closed pose once per idle loop for %s', id => {
     const anim = resolveActorVisual({ isHero: true, characterId: id, side: 'Ally' })!.animations!
     const [closed] = anim.still!.atlas!.indices
+    const sequence = anim.idle!.atlas!.indices
+    expect(sequence[8]).toBe(closed)
+    expect(sequence.filter((cell, i) => cell !== sequence[(i + 1) % sequence.length]).length)
+      .toBeGreaterThanOrEqual(14)
     expect(anim.idle!.atlas!.indices.filter(cell => cell === closed)).toHaveLength(1)
   })
 
@@ -84,18 +113,21 @@ describe('actorVisualManifest', () => {
     expect(anim.down!.atlas!.indices[0]).toBe(idlePose)
   })
 
-  it('keeps the single-row motions for the other heroes', () => {
-    for (const id of ['guardian_mireille', 'tactician_yuno', 'enhancer_lyra']) {
-      const hero = resolveActorVisual({ isHero: true, characterId: id, side: 'Ally' })
-      expect(hero?.animations?.idle).toMatchObject({ frameCount: 8, durationMs: 1200 })
-      expect(hero?.animations?.attack).toMatchObject({ frameCount: 6, durationMs: 600 })
-      expect(hero?.animations?.attackAlt).toMatchObject({ frameCount: 6, durationMs: 600 })
-      expect(hero?.animations?.skill).toMatchObject({ frameCount: 8, durationMs: 800 })
-      expect(hero?.animations?.guard).toMatchObject({ frameCount: 6, durationMs: 720 })
-      expect(hero?.animations?.cast).toMatchObject({ frameCount: 6, durationMs: 720 })
-      expect(hero?.animations?.still).toMatchObject({ src: `/assets/actors/heroes/${id}/still.png`, frameCount: 1 })
-      expect(hero?.animations?.hurt).toMatchObject({ frameCount: 4, durationMs: 400 })
-      expect(hero?.animations?.down).toMatchObject({ frameCount: 6, durationMs: 720 })
+  it.each([
+    'guardian_mireille', 'guardian_sylvie', 'guardian_baldo',
+    'tactician_yuno', 'tactician_theo', 'tactician_arle',
+    'enhancer_lilith', 'enhancer_lyra', 'enhancer_ceres',
+  ])('returns to the initial pose except for the held closed eyes and down pose of %s', id => {
+    const hero = resolveActorVisual({ isHero: true, characterId: id, side: 'Ally' })!
+    expect(hero.image).toBe(`/assets/actors/heroes/${id}/stand.png`)
+    const anim = hero.animations!
+    const start = anim.idle!.atlas!.indices[0]
+    expect(anim.still!.atlas!.indices[0]).not.toBe(start)
+    for (const name of ['attack', 'attackAlt', 'attackThird', 'guard', 'cast', 'tactical', 'skill', 'hurt', 'down'] as const) {
+      const cells = anim[name]!.atlas!.indices
+      expect(cells[0], name).toBe(start)
+      if (name === 'down') expect(cells.at(-1)).not.toBe(start)
+      else expect(cells.at(-1), name).toBe(start)
     }
   })
 

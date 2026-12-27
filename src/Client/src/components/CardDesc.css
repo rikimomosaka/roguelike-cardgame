@@ -116,6 +116,12 @@
   color: var(--desc-violet, #d8b4ff);
 }
 
+/* 「試薬」（戦技・奥義などが作る専用薬の呼び名）。重ねると該当する品が出る所では、下に点線を引く。 */
+.card-desc-itemref { color: var(--desc-item, #ffd08a); }
+.card-desc-itemword { cursor: help; border-bottom: 1px dotted currentColor; outline-offset: 2px; }
+/* 該当する品の一覧（ReagentList）の、名前の前の絵。 */
+.reagent-icon { width: 1.35em; height: 1.35em; margin-right: 0.3em; vertical-align: -0.28em; image-rendering: pixelated; }
+
 /* 位相の名前。静 = 青、動 = 赤。 */
 .card-desc-phase { font-weight: 700; }
 .card-desc-phase--calm { color: var(--desc-blue, #6fb2ff); }

@@ -6,6 +6,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSPropertie
 import { getBattleReplay } from '../../api/battle'
 import type { BattleStateDto } from '../../api/types'
 import { CardDesc } from '../../components/CardDesc'
+import { reagentPopup } from '../../components/ReagentWord'
 import { useCardCatalog } from '../../hooks/useCardCatalog'
 import { useCharacterCatalog } from '../../hooks/useCharacterCatalog'
 import { useEnemyCatalog } from '../../hooks/useEnemyCatalog'
@@ -45,8 +46,8 @@ function usePeople(state: BattleStateDto, { accountId, characters: characterName
 /** 見せ直している所: ターンの何件目まで見せたか。one = 1 件だけ、on = 続けて流している。tail = 最後まで流し終えて、続きを待っている。 */
 type Reel = { turn: number; at: number; running: 'one' | 'on' | null; tail?: boolean }
 /** 読んだ分。'lost' = 読めなかったターン。 */
-type Book = { who: string; pages: Readonly<Record<number, readonly Deed[] | 'lost'>>; reel: Reel | null }
-const blank = (who: string): Book => ({ who, pages: {}, reel: null })
+type Book = { guards:Readonly<Record<number,number>>; who: string; pages: Readonly<Record<number, readonly Deed[] | 'lost'>>; reel: Reel | null }
+const blank = (who: string): Book => ({ who, pages: {}, guards:{}, reel: null })
 const pageOf = ({ pages }: Book, turn: number): readonly Deed[] => {
   const page = pages[turn]
   return page === undefined || page === 'lost' ? [] : page
@@ -80,7 +81,8 @@ function DeedDetail({ deed, doer, faceOf }: { deed: Deed; doer: Person; faceOf: 
     <>
       <h3><DeedPic deed={deed} doer={doer} faceOf={faceOf} />{name}</h3>
       <p className="kv-muted">{kind === 'received' ? `${faceOf(actorInstanceId)?.name ?? source?.actorDisplayName ?? 'ほかの人'}から受けた効果。` : `${doer.face.name}の${DEED_NAME[kind]}。${costs && `${costs}を使った。`}`}</p>
-      {text && <p><CardDesc text={text} cardNames={names} unitNames={units} compress={false} /></p>}
+      {deed.entries.some(entry=>entry.effects.some(e=>e.blockImpact?.kind==='JustGuard')) && <p>ジャストガード！</p>}
+      {text && <p><CardDesc text={text} cardNames={names} unitNames={units} compress={false} renderItemTerm={reagentPopup} /></p>}
     </>
   )
 }
@@ -167,10 +169,10 @@ function LogWindow({ state: { turn }, scene, names: { accountId }, people, doer,
 
   // 今のターンから、古い方へ順に読む。ルームでは、ほかの人が何かするたびに、今のターンを読み直す。
   const [tries, setTries] = useState(0)
-  const receive = useEffectEvent((number: number, page: readonly Deed[] | 'lost') => {
+  const receive = useEffectEvent((number: number, page: readonly Deed[] | 'lost', guards:number) => {
     setBook((now) => {
       if (now.who !== actorInstanceId || (page === 'lost' && pageOf(now, number).length > 0)) return now
-      return { ...now, pages: { ...now.pages, [number]: page } }
+      return { ...now, guards:{...now.guards,[number]:guards}, pages: { ...now.pages, [number]: page } }
     })
     // 最後まで流し終えて待っている間に、続きの行動が届いた。
     if (page !== 'lost' && reel?.tail && reel.turn === number && page.length > reel.at) window.setTimeout(() => void play(reel.at, number, true))
@@ -178,8 +180,11 @@ function LogWindow({ state: { turn }, scene, names: { accountId }, people, doer,
   useEffect(() => {
     let left = false
     const read = async (number: number) => {
-      const page = await getBattleReplay(accountId, { participantId, actorInstanceId, turn: number }).then(({ entries }) => deedsOf(entries, { participantId, actorInstanceId }), () => 'lost' as const)
-      if (!left) receive(number, page)
+      const entries = await getBattleReplay(accountId, { participantId, actorInstanceId, turn: number }).then(r=>r.entries,()=>null)
+      if (left) return
+      const guards = entries?.filter(e=>e.isResolution).flatMap(e=>e.effects)
+        .filter(e=>e.targetActorInstanceId===actorInstanceId && e.blockImpact?.kind==='JustGuard').length??0
+      receive(number, entries?deedsOf(entries, { participantId, actorInstanceId }):'lost',guards)
     }
     const readAll = async () => { for (let number = turn; number > 0 && !left; number--) await read(number) }
     void readAll()
@@ -230,7 +235,7 @@ function LogWindow({ state: { turn }, scene, names: { accountId }, people, doer,
           const page = pages[number]
           return (
             <section key={number}>
-              <h3>ターン{number}</h3>
+              <h3>ターン{number}{book.guards[number]>0 && <small> ジャストガード ×{book.guards[number]}</small>}</h3>
               <div className="kv-rec__fan" data-row="true">
                 {page === undefined ? <p className="kv-rec__when">読み込み中…</p>
                   : page === 'lost' ? <p className="kv-rec__when">読み込めませんでした。<button type="button" className="kv-btn kv-btn--small" onClick={() => setTries(count => count + 1)}>もう一度</button></p>

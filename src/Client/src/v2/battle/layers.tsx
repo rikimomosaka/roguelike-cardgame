@@ -9,7 +9,7 @@ import { usePresentationSettings } from '../../presentation'
 import type { HandCardDemo } from '../../screens/BattleScreen'
 import { toHandCardDemo, toReplayCardDemo } from '../../screens/battleScreen/dtoAdapter'
 import { findPrimaryParticipant } from '../../screens/battleScreen/participantPresentation'
-import { paintRays, type Band } from '../fx/bandPaint'
+import { paintBand, paintRays, type Band } from '../fx/bandPaint'
 import { MagicCircle } from '../fx/MagicCircle'
 import { PaintLoop, type Painter } from '../fx/PaintLoop'
 import { SpeedBand } from '../fx/SpeedBand'
@@ -18,7 +18,7 @@ import type { HeroTheme } from '../ui/heroThemes'
 import { Sheet } from '../ui/kv'
 import { Typed } from '../ui/Typed'
 import { BattleCardFace } from './BattleCardFace'
-import { choiceCards, choiceTitle, choiceWord, encounterLine, toggleChoice } from './battleModel'
+import { choiceCards, choiceTitle, choiceWord, encounterLine, foeBands, toggleChoice, type FoeBand } from './battleModel'
 import type { Banner } from './director'
 import { plannedText, savedRecord, savedText } from './keeps'
 import { centerPose, type Size } from './layout'
@@ -131,25 +131,56 @@ type BannerProps = {
   theme: HeroTheme
 }
 
+/** 強敵・ボスの名乗りの長さと、下の帯ほど遅れて開く間（全体の進みの割合）。閉じるのは、全部の帯が同時。 */
+const RANK_MS = 1350
+const ROW_LATE = 0.045
+
+/** 強敵・ボスの名乗り。敵 1 体に 1 本ずつの帯を、縦に並べる（1 体の時は、今までと同じ 1 本の帯に、位と名前）。 */
+function RankBanner({ banner, rank, bands, stage }: { banner: Banner; rank: { label: string; tone: 'gold' | 'ruby' }; bands: readonly FoeBand[]; stage: Size }) {
+  const { effectiveMotionLevel: motion } = usePresentationSettings()
+  const { tone } = rank
+  const paint = useMemo<Painter>(() => {
+    const rows = bands.map(({ name, y, thick, font }): Band => ({ y: Math.round(y / BAND_DOT), half: Math.round(thick / 2 / BAND_DOT), slant: 0, calm: behind(stage.width / 2, name.length * font) }))
+    return (field, t, ms) => rows.forEach((band, index) => {
+      const late = Math.min(0.4, index * ROW_LATE)
+      // 筋の流れは、帯ごとにずらす（同じ模様が縦に並ばないように）。
+      if (t >= late) paintBand(field, band, { tone, t: (t - late) / (1 - late), ms: ms + index * 173 })
+    })
+  }, [bands, stage.width, tone])
+  const single = bands.length === 1
+  return (
+    <div key={banner.key} className="kv-banner" data-kind="start" data-rank={tone} data-rows={single ? undefined : bands.length} role="status">
+      <PaintLoop className="kv-banner__canvas" width={Math.ceil(stage.width / BAND_DOT)} height={Math.ceil(stage.height / BAND_DOT)} dot={BAND_DOT} ms={RANK_MS} paint={paint} still={motion !== 'full'} />
+      {single ? (
+        <div className="kv-banner__title" style={{ top: bands[0].y }}>
+          <span className="kv-ribbon" data-tone="gold">{rank.label}</span>
+          <strong style={{ fontSize: bands[0].font }}>{bands[0].name}</strong>
+        </div>
+      ) : (
+        <>
+          {/* 位（強敵・ボス）は 1 度だけ、いちばん上の帯の上の縁に掛ける。 */}
+          <span className="kv-ribbon kv-banner__rank" data-tone="gold" style={{ top: bands[0].y - bands[0].thick / 2 }}>{rank.label}</span>
+          {bands.map((band, index) => (
+            <div key={index} className="kv-banner__title" style={{ top: band.y, '--kv-row': index } as CSSProperties}>
+              <strong style={{ fontSize: band.font }}>{band.name}</strong>
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  )
+}
+
 export function BannerLayer({ banner, kind, foes, stage, theme }: BannerProps) {
   const { effectiveMotionLevel: motion } = usePresentationSettings()
-  if (!banner) return null
   const rank = RANK[kind]
+  // 名前の並びは描くたびに作り直されるので、中身で比べる（帯を、途中で最初から打ち直さない）。
+  const names = foes.join('\n')
+  const { width, height } = stage
+  const bands = useMemo(() => foeBands(names === '' ? [] : names.split('\n'), { width, height }), [names, width, height])
+  if (!banner) return null
   const center = centerPose(stage)
-  if (banner.kind === 'start' && rank) {
-    const title = [...new Set(foes)].join('・')
-    const band: Band = { y: Math.round(stage.height * 0.27 / BAND_DOT), half: 23, slant: 0, calm: behind(stage.width / 2, title.length * 64) }
-    return (
-      <div key={banner.key} className="kv-banner" data-kind="start" data-rank={rank.tone} role="status">
-        <SpeedBand className="kv-banner__canvas" width={Math.ceil(stage.width / BAND_DOT)} height={Math.ceil(stage.height / BAND_DOT)} dot={BAND_DOT} band={band}
-          tone={rank.tone} ms={1350} still={motion !== 'full'} />
-        <div className="kv-banner__title" style={{ top: band.y * BAND_DOT }}>
-          <span className="kv-ribbon" data-tone="gold">{rank.label}</span>
-          <strong>{title}</strong>
-        </div>
-      </div>
-    )
-  }
+  if (banner.kind === 'start' && rank) return <RankBanner key={banner.key} banner={banner} rank={rank} bands={bands} stage={stage} />
   if (banner.kind === 'start') {
     return (
       <div key={banner.key} className="kv-banner" data-kind="start" role="status">
