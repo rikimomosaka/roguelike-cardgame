@@ -1,0 +1,6 @@
+﻿# かばう 表示連携契約 2026-12-27e
+
+- BattleStateDto.participants[] の各 BattleParticipantDto に guardTargetInstanceId?: string | null を追加。かばう側は同じ行の actorInstanceId と characterId、対象は guardTargetInstanceId。両側とも allies[].instanceId で照合。未選択・非該当・旧データは null または省略。アイコンは対象に該当する全員の顔を表示できる。通常の targetAllyIndex とは独立。
+- 既存の setBattleTarget(accountId, { side: 'Ally', slotIndex, guardTargetInstanceId: target.instanceId, ...context('set-target') }) を使う。slotIndex は allies の配列添字。POST /api/v1/runs/current/battle/set-target。participantId, actorInstanceId は操作中のガーディアン、commandId, expectedRevision も通常どおり。guardTargetInstanceId 省略は従来の対象選択。付けた時だけかばう先を変更（通常の対象は変えない）。【追記】解除時は setBattleTarget(accountId, { side: 'Ally', slotIndex: -1, clearGuardTarget: true, ...context('set-target') }) を使い、guardTargetInstanceId は省略。解除操作も表示側にお願いします。応答は BattleStateDto。既存 setTarget のジャーナルと BattleChanged(lastSequence) → replay の状態で全員同期、再接続も同じ。エンジン側で api/types.ts と api/battle.ts を変更。選択操作のUI・director・表示は表示側で対応をお願いします。
+- PlayerInput 中、自分の生存中の手動ガーディアン、READY 前、カード選択待ちでない時に何度でも選択・変更・解除可。初期は未選択、ターンをまたいで維持。生存するガーディアン以外の味方（召喚可）1体。1人操作でも同じ、対象なしなら未選択。AUTO/CPU は有効な選択を維持し、なければ生存する対象の前列優先で補う。本人か対象のダウンで解除（同じヒット内で復活して生存した場合は維持）。複数人の同一対象選択可、ヒットごとに生存中の前列優先（SlotIndex 最大）で1人が引き受ける（優先順は未決、暫定）。連鎖なし。
+- 敵アタックのみ。対象側でブロック・通常護衛・手薄・バリアを処理後の実際にHPへ通る分を転送。肩代わり側のブロックで防げる。残りは肩代わり側のHPへ。毒・自傷・反射などは対象外。
