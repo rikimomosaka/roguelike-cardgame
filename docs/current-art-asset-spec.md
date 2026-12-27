@@ -69,18 +69,26 @@
 - 仮面を着けたカインは、まぶたを描かず、仮面の目のあかりを暗くして閉眼を表す。
 - 採用シートでは `idle` のまばたきと `still` の開閉、横一列のシートでは `idle.png` のまばたきと `blink.png`（配布時は `still.png`）を確認する。表情の切り替えで頭や足元の位置をずらさない。
 
-### 3.1 採用済み戦闘シート（2026-12-19）
+### 3.1 採用済み戦闘シート（2026-12-27）
 
-セラ・シオン・カイン・つかさは `art/source/actors/heroes/<id>/battle.png` と同名の JSON を優先する。
+主人公は `art/source/actors/heroes/<id>/battle.png` と同名の JSON を優先する。これだけでビルドできる。旧方式の `character.json` は採用シートがないときだけ読む。
 原本は16列、行・列・閉眼の静止位置は0始まり。時間はミリ秒で記録し、`frameMs` がない動作は均等割りする。
-待機時の足元はつかさが247行目、ほかの3人が123行目。いずれも表示枠の下に8pxを空ける。
+待機時の足元はつかさが247行目、ほかの12人が123行目。いずれも表示枠の下に8pxを空ける。
 原画の向きと色を維持し、採用版だけはシート全体で透明色を除き最大110色とする。
 
 - 配布用の `battle.png` は同じ絵を共有する8列のシート。`actor-assets.json` の `atlas.indices` が再生順を示す。立ち絵と読み込み失敗時は `stand.png` を使う。
 - 戦技は `tactical`、シオンの動から静への転身は `tactical_return`、奥義は `skill`。攻撃は3種類。静・休眠中は閉眼の1コマ、ダウンは最終姿勢を保持する。
+- 通常12人の共通11動作は1人159コマ。待機16、閉眼3、攻撃3種・防御・詠唱・戦技・奥義・ダウンは各16、被弾12。閉眼の中央を保持するため再生順は計157コマ。シオンは転身戻りが別に16コマ。待機は100msずつ1.6秒で一周。単発の時間配分は `frameMs` に従い、V2では動作の指定時間に比例配分する。
+- [9人の採用全身原画](../art/source/_prototypes/2026-12-27-motion-d/README.md)を基に、[中割りと効果を加えたシート](../art/source/_prototypes/2026-12-27-motion-smooth-fx/README.md)を使用する。攻撃3種・防御・詠唱・戦技・奥義に本人の色と武器に合わせた光を入れ、本体の不透明画素は覆わない。ストライカー3人の光は従来のものを保つ。
+- 待機先頭で、単独の跳ね毛・角・装飾を除く頭頂から接地までを、同じ頭頂から顎までの高さで割る。セラ3.33、シオン2.81の中間付近を目安に、全高とは分けて揃える。[測定表と判断記録](agent-log/2026-12-27-codex-motion-d-result.md)を参照。
+- 通常12人は待機の9コマ目と静・休眠の閉眼を共有し、ダウンの末尾は顔を伏せたうつぶせで止める。ミレイユは髪を下ろした concept_02 版。シルヴィは口を開く時だけ口を描き、リラは左右の目と閉じたまぶたの高さを揃える。待機の高さはシルヴィ74、セレス73、アルル68ドット（95%、94%、92%）。
+- バルドは両足を接地させたまま膝を曲げて受ける。V2でも被弾・防御時に体を後ろへずらさない。9人とも残光の連撃で本体・残像を左右反転しない。立ち絵の寸法を変えたら `src/Client/src/v2/battle/heads.ts` の頭・体の位置も確認する。
+- [待機・閉眼](agent-log/2026-12-27-codex-motion-smooth-fx-01-idle.gif)・[攻撃3種](agent-log/2026-12-27-codex-motion-smooth-fx-02-attacks.gif)・[防御からダウンまで](agent-log/2026-12-27-codex-motion-smooth-fx-03-actions.gif)・[差し替え直前の原本・配布物・再生表](../art/source/_archive/battle-before-smooth-fx-20261227/)
+- 旧原画と `character.json` は元の場所に保管する。旧配布画像は[先行4人](../art/source/_archive/battle-before-20261215/)・[2026-12-25の8人](../art/source/_archive/battle-before-20261225/)に保管し、既存カードの再合成ではこちらのコマ番号を使う。
 - つかさは[G blink2版](agent-log/2026-12-19-codex-tsukasa-blink2-restore-report.md)を使用する。P01「自然な立ち姿」を基準に全コマで口を省き、まばたき・閉眼中は眉も省く。静・眠りはP01の閉眼姿勢を共有する。攻撃は左腕の踏み込みパンチ、軸足をつけた前蹴り、右ストレートの順。戦技「エール」は両手を広げて一度だけ跳び、着地してP01に戻る。奥義以外は `frameMs` を参照する。
 - 原本と時間表は[G blink2版](../art/source/_archive/battle-blink2-20261218/tutorial_tsukasa/)、[復元直前の128角版](../art/source/_archive/battle-current-20261219/tutorial_tsukasa/)、[開眼調整前の128角版](../art/source/_archive/battle-style-adopt-20261218/tutorial_tsukasa/)、[anim3版](../art/source/_archive/battle-anim3-20261218/tutorial_tsukasa/)、[anim2版](../art/source/_archive/battle-anim2-20261218/tutorial_tsukasa/)、[微笑みのあるP01版](../art/source/_archive/battle-p01-20261218/tutorial_tsukasa/)、[v7版](../art/source/_archive/battle-v7-20261217/tutorial_tsukasa/)を保存している。
 - [つかさの待機](agent-log/2026-12-18-codex-tsukasa-blink2-report.md)は、1.2秒の揺れ3回を16コマにまとめ、2回目だけまばたきする。通常時は3.6秒、演出軽減時は7.2秒で一周する。[変更前の原本と時間表](../art/source/_archive/battle-anim4-20261218/tutorial_tsukasa/)
+- セラ（`default`）の旧配布シートはセル5から斬撃で、現行の待機0〜15と互換性がない。`presentation/assets.ts` の actorSheet はセラの battle.png だけに配布 PNG の SHA-256 先頭12桁を版として付ける。差し替え時は版とテストの期待値を更新し、待機2行・閉眼セル8・攻撃後の待機復帰を確認する。
 - 差し替えは原本2点を更新し、`node tools/art-pipeline/build-assets.mjs actors/heroes --only <id>` で再生成する。[採用版の対応表と制作記録](agent-log/2026-12-15-codex-animation-adopt-worklog.md)
 
 ### 3.2 従来の横一列のシート
@@ -169,6 +177,8 @@
 
 ### 4.5 カードイラスト
 
+2026-12-27 に[候補台帳](../art/source/_prototypes/2026-12-23-nonstriker-card-art/index.md)から D01–12 を基本攻防の6人分、D13–48・P01–45・K01–63・W01–99 を通常絵、L01–09 を本人伝説に採用。原画は台帳の場所に保管。L10–12 は別案のまま。基本攻防は共通 ID に `__キャラID` を付けた[12人の差分](agent-log/2026-12-26-codex-engine-ceres-cards-merchant-basics.png)を使う。
+
 - 置き場所は `art/source/cards/art/<カードID>.png`（106×80）。ビルドすると表示用の一覧（`generated/actor-assets.json` の `cardArt`）に載り、
   `Card` コンポーネントが `cardId` からイラストを表示する。一覧に無いカードは従来どおり仮表示（ILLUST）。
 - 絵は種類ごとの窓の形（アタック=六角形、スキル=丸角、アーツ=十字形、召喚=門、状態異常=右上を落とした札、カース=左右ぎざぎざ）で切り抜かれる（2026-12-05〜）。
@@ -209,7 +219,8 @@
 - 絵の作り方: `node tools/art-pipeline/gen-legendary-art.mjs [カードID]`（PixelLab で 1 枚につき 4 案、`art-work/cardart/full_<ID>/`）→
   選んだ物を `art/source/cards/art-full/<ID>.png` に置く → `node tools/art-pipeline/build-assets.mjs cards/art-full`。
   主役は絵の枠の窓（x14–98・y33–90）に入るように、上寄りの中央に置く。誰を描くかの決まりは §4.5 と同じ。
-- 今あるレジェンダリーは 8 枚（各クラス 1 枚 + ユニバーサル 1 枚 + セラ・シオン・カインの専用 3 枚）。
+- 今あるレジェンダリーは 17 枚（各クラス 1 枚 + ユニバーサル 1 枚 + 本人専用 12 枚）。
+- 「黎明の灯」と「銀河の奏で」は2026-12-27に顔がスキル枠内に入るよう再生成した。[枠を重ねた候補比較](agent-log/2026-12-27-codex-engine-batch2-legend.png)。候補は `art/source/_prototypes/2026-12-27-legend/`、変更前の原本と表示用は `art/source/_archive/2026-12-27-legend/` に保管。
   2026-12-19 の拡張から外したユニバーサル 9 枚は、[原画・付随情報・配信絵・当時の定義](../art/source/_archive/2026-12-19/universal-legends/)を同じ ID で保管している。
   効果はユーザーがゲームデータ管理画面で調整し、それを正式版にする（2026-12-05）。
   - 入手方法（2026-12-06〜）: 各層のボスを倒した報酬に低い確率で出る。決まりは [current-character-class-card-pool-spec.md](current-character-class-card-pool-spec.md) §3.4。
@@ -319,7 +330,7 @@ node tools/art-pipeline/build-assets.mjs icons/relics   # 種類を指定
 - 会話の立ち絵と奥義のカットインは、ドット絵の元になった原画（ChatGPT の全身原画を背景抜きしたもの）をなめらかに縮小した絵を出す。
   ドット絵のゲームだが、ここだけは例外（`standing_hd/<立ち絵 ID>.webp`、600×870、表示は等倍・`image-rendering: auto`）。
 - 作り方: `node tools/art-pipeline/standing-hd.mjs`。ドット絵の立ち絵（200×290、3 倍表示）と同じ縮尺・同じ足元の位置なので、差し替えても位置は変わらない。
-  原画は `art-work/`（git 管理外）。出力は `art/source/standing_hd/`（PNG。こちらが正本）。
+  原画は `art-work/`（git 管理外）または §4.8 の `POSED` に指定した全身原画。出力は `art/source/standing_hd/`（PNG。こちらが正本）。
 - **表示用は WebP**（2026-12-12〜）: ドット絵ではない大きな絵（きれいな立ち絵・きれいな顔絵・タイトルロゴ）は、PNG のままだと 1 枚 0.4〜2 MB あり、
   回線の遠い人には読み込みが重い。`node tools/art-pipeline/to-webp.mjs --ffmpeg <ffmpeg>` が `art/source/` の PNG から
   `src/Client/public/assets/` の同じ名前の `.webp` を作る（画質 90・透明度は劣化なし。1 枚 50〜135 KB）。
@@ -336,7 +347,8 @@ node tools/art-pipeline/build-assets.mjs icons/relics   # 種類を指定
   表情差分の原画は 1 枚ずつ体の位置・大きさが少しずつ違うので、`tools/art-pipeline/align-to.mjs` で顔まわり（髪・リボン）が元の絵に重なる倍率とずれを探して合わせ、
   元の絵と同じ置き方で縮める（表情を切り替えても顔が動かない）。原画は `art-work/tsukasa/expr/`（git 管理外）。
 - ミレイユ・ユノ・リラにも作った（会話にはまだ出ていないが、奥義のカットインで使う）。
-- 顔絵のきれいな版（`portraits_hd/<id>.webp`、480×640。元の PNG は `art/source/portraits_hd/`）: キャラ選択・実績（図鑑）の画面で使う（`portraitHd`、無いキャラはドット絵の顔絵）。
+- 顔絵のきれいな版（`portraits_hd/<id>.webp`、480×640。元の PNG は `art/source/portraits_hd/`）: 旧 UI のキャラ選択・実績（図鑑）と、UI v2 の小さな顔（ヘッダー・席など）で使う（`portraitHd`、無いキャラはドット絵の顔絵）。
+  UI v2 のキャラクター選択と図鑑の人物の並びは、顔絵ではなく、立ち絵から顔の周りを出す（2026-12-27〜。全員の写り方をセラにそろえるため。[UI v2 の仕様](current-ui-v2-spec.md) §6.5）。
   `tools/art-pipeline/portrait-hd.mjs` が、ドット絵の顔絵がどの範囲の切り出しかを原画から探し、同じ範囲をなめらかに縮める。
   表示側はきれいな絵に `data-hd` を付け、`image-rendering: auto` で出す（index.css）。
 - 戦技・奥義のカットイン（`BattleScreen` の `CharacterSkillCutin`、CSS は `.character-skill-burst`）:
@@ -354,9 +366,9 @@ node tools/art-pipeline/build-assets.mjs icons/relics   # 種類を指定
 | `showcase/` | 480×320・96 色・不透明 | 紹介の画面の、主人公ごとの背景（名前はキャラクターの ID） |
 | `events/` | 480×320・96 色・不透明 | イベントの背景（名前はイベントの ID。差し替えた絵は後ろに `_2`） |
 | `fields/` | 640×360・96 色・不透明 | 戦いの背景（層ごとの、強敵の 3 枚とボスの 3 枚。壁と床の境は、上から 184〜190 行目にそろえる） |
-| `actors/` | 128×128・48 色 | まだゲームに出ていない主人公の、仮の立ち絵（今はセレスだけ） |
-| `standing/` | 600×870・WebP・背景は透明 | きれいな立ち絵。後から加わった 5 人の分だけ（ほかの 6 人とつかさは、旧 UI と同じ `standing_hd/`） |
-| `closeup/` | 900×1305・WebP・背景は透明 | 同じ立ち絵の 1.5 倍。戦技・奥義のカットインと、カードパックの袋に使う。12 人分 |
+| `actors/` | 128×128・48 色 | セレスの旧仮立ち絵。紹介画面も §3.1 の戦闘絵に移行済み |
+| `standing/` | 600×870・WebP・背景は透明・200 KB 未満 | きれいな立ち絵。後から加わった 5 人とセレスの分（ほかの 6 人とつかさは、旧 UI と同じ場所の `standing_hd/`） |
+| `closeup/` | 900×1305・WebP・背景は透明・300 KB 未満 | 同じ立ち絵の 1.5 倍。戦技・奥義のカットインと、カードパックの袋に使う。13 人分と、つかさの前からの姿（`tsukasa.webp`。チュートリアルの中で使う） |
 
 - **1 枚の絵は、1 つの場面だけで使う。** イベントの絵を、ほかの画面や別のイベントへ使い回さない。合う絵が無い場面は、使い回しで済ませずに不足として報告する。
   今、足りない絵は無い（2026-12-24 に、茨の聖杯と、強敵との戦いの 3 枚が入った）。
@@ -364,7 +376,25 @@ node tools/art-pipeline/build-assets.mjs icons/relics   # 種類を指定
 - 作り方: `node tools/art-pipeline/v2-places.mjs`（原画を規格の大きさへ縮め、減色し、検査する。原画の一部だけを使う絵は、その中の `CROPS` に範囲を書く）。
   `events/forest_shrine`（森の祠）だけは、前からある背景を `node tools/art-pipeline/v2-event-backgrounds.mjs` で組み替えて作る。
   仮の立ち絵は `node tools/art-pipeline/v2-stand.mjs <元の絵> <キャラクターの ID>`。
-  きれいな立ち絵（`standing/`・`closeup/`）は `node tools/art-pipeline/v2-standing.mjs`。頭から足まで全部ある絵だけを使う。目と足の位置は `src/Client/src/v2/ui/standing.ts` に書く。
+  きれいな立ち絵（`standing/`・`closeup/`）は `node tools/art-pipeline/v2-standing.mjs`。頭から足まで全部ある絵だけを使う。目・頭のてっぺんとあご・足の位置は `src/Client/src/v2/ui/standing.ts` に書く
+  （目と頭の値は、キャラクター選択と図鑑の顔のアイコンの切り出しにも使う。[UI v2 の仕様](current-ui-v2-spec.md) §6.5）。
+- 等身の調整（2026-12-26〜）: 描き直した人の置き方と、縮める割合は `tools/art-pipeline/lib/standing-pose.mjs` に書く（`standing-hd.mjs` と `v2-standing.mjs` が同じ物を読む）。
+
+  | キャラ | 内容 | 道具の設定 | 絵 |
+  |---|---|---|---|
+  | シオン | 低い構えのまま両足を接地。頭207px・背721px、3.48頭身（2026-12-27） | `POSED.striker_shion`（原画 `art/source/v2/actors/striker_shion.png`） | `standing_hd/striker_shion.webp`・`v2/closeup/striker_shion.webp` |
+  | リラ | 両足を開く立ち姿に描き直し（頭身 784/229） | `POSED.enhancer_lyra`（原画 `art/source/v2/actors/enhancer_lyra.png`） | `standing_hd/enhancer_lyra.webp`・`v2/closeup/enhancer_lyra.webp` |
+  | シルヴィ | 95% | `SHRINK.guardian_sylvie` | `v2/standing/`・`v2/closeup/` の `guardian_sylvie.webp` |
+  | セレス | 94% で新しく登録（原画 `art/source/v2/actors/enhancer_ceres.png`。戦闘のドット絵はそのまま） | `SHRINK.enhancer_ceres` | `v2/standing/`・`v2/closeup/` の `enhancer_ceres.webp` |
+  | アルル | 92% | `SHRINK.tactician_arle` | `v2/standing/`・`v2/closeup/` の `tactician_arle.webp` |
+  | つかさ | 片脚ピースの立ち姿を追加（チュートリアルの外で使う） | `POSED.tutorial_tsukasa`（原画 `art/source/v2/actors/tutorial_tsukasa.png`） | `standing_hd/tutorial_tsukasa.webp`・`v2/closeup/tutorial_tsukasa.webp` |
+
+  シオンは[比較01の全身原画・正本と配布画像](../art/source/_archive/2026-12-27-shion-face-mid/README.md)を使用。通常版の頭頂は y=141、顎は y=348。セラと背をそろえた頭の高さは102.5%（目安±5%）。両靴底の最下行は通常版 y=862、大写し y=1293（不透明度128以上）。[中間版と戻し方](../art/source/_archive/2026-12-27-shion-face-mid116/README.md)。
+
+  12月26日分は、足元の真ん中（300, 864）を動かさずに縮める。配っている WebP は、採用した候補（`art/source/_prototypes/2026-12-26-proportions/`）そのまま。道具で作り直すと、同じ置き方の絵になる（1 px もずれない。画素の差は平均 1.4/255 以下）。
+  つかさの前からの絵（`standing_hd/tsukasa*.webp`・`v2/closeup/tsukasa.webp`・`dialogue/tsukasa*.webp`）は変えていない（会話・チュートリアル・旧 UI が使う）。
+  採用前の絵・座標と、案ごとの戻し方は `art/source/_archive/2026-12-26-proportions/`（`README.md`・`restore.mjs`）。
+  リラ・シルヴィ・アルルの絵は、名前を変えずに置き換えた（絵は、決まった番地では毎回サーバーへ確かめ、共有の URL は起動のたびに変わるので、前の絵は残らない。`src/Client/previewCache.ts`）。
 - カードパックの袋・戦闘の板・順番の旗・カードの裏の小さな印は、絵のファイルを持たない。コードがドットで打つ（`src/Client/src/v2/` の `fx/packPaint.ts`・`ui/plates.ts`・`ui/pennants.ts`・`ui/cardBackIcons.ts`）。
 - 絵を差し替える時は、名前も変える（端末に残った前の絵と取り違えないため）。
 
@@ -387,3 +417,7 @@ node tools/art-pipeline/build-assets.mjs icons/relics   # 種類を指定
   ChatGPT の全身原画（約 3.5 頭身）を縮小・減色して戦闘スプライトとアイコンにし、モーションは PixelLab で付けた。
   詳細は [heroes-rebuild-2026-11-28.md](art/characters/heroes-rebuild-2026-11-28.md)。
   前日の PixelLab だけの版（[heroes-rebuild-2026-11-27.md](art/characters/heroes-rebuild-2026-11-27.md)）は、顔つきが違ったため置き換えた。
+
+### ミレイユの顔絵（2026-12-26）
+
+ロング髪の立ち絵と同じ `art/source/_prototypes/2026-12-26-mireille-standing/01-concept02/keyed.png` から `tools/art-pipeline/portrait-hd.mjs` の専用範囲で切り出す。通常の PNG と高精細 WebP を一緒に更新する。差し替え前の原本と配布画像は `art/source/_archive/mireille-portrait-20261226/` に保存。

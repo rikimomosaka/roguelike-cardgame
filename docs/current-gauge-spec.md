@@ -1,6 +1,6 @@
 # 現行ゲージ・キャラクタースキル仕様
 
-> 更新日: 2026-08-10  
+> 更新日: 2026-12-26
 > 本文書は Phase 10 時点の旧設計書より優先する。
 
 ## 状態
@@ -25,7 +25,15 @@ Core のカード使用・キャラクタースキル入口では、`0 <= ComboG
 
 選択待ち効果を持つカードは、支払いとコンボ・ゲージ更新後に`PendingCardPlay`へ入る。このため選択待ち中のstateと返却イベントにはゲージ獲得を反映する。ただし選択を解決するまでキャラクタースキルは使えない。
 
-## 戦技
+## ジャストガードによるゲージ獲得
+
+アタック1撃をぴったりのブロックで防ぐたび、防いだ本人がゲージを1得る。堅陣とは別に数え、現在コンボ・最大コンボは変えない。上限10と停滞を適用し、実増加時は `ComboGaugeChanged` の `source.kind` が `JustGuard` になる。かばう・護衛は各自に届いた残りのアタックで判定する。
+
+## キャラクター別の戦技・奥義
+
+使用者ごとの定義・回数・消費量は[キャラクター一覧](current-characters-and-class-cards.md)に従う。シルヴィの戦技はゲージ1で回数制限なし、奥義はゲージ7でターン1回。下の固定値は旧プロトタイプの例。
+
+### 戦技（旧プロトタイプ）
 
 - API: `BattleEngine.UseTacticalSkill(BattleState)`
 - 必要・消費ゲージ: 3
@@ -37,7 +45,7 @@ Core のカード使用・キャラクタースキル入口では、`0 <= ComboG
 - 新たに付いたstatusの`StatusSources`とstatusイベントには`CombatSourceKind.CharacterSkill`を記録する。
 - 複数heroを持つ将来構成では、生存heroのうち`SlotIndex`が最小のものを使用者とする。
 
-## 奥義
+### 奥義（旧プロトタイプ）
 
 - API: `BattleEngine.UseUltimateSkill(BattleState, DataCatalog)`
 - 必要・消費ゲージ: 10
@@ -59,32 +67,19 @@ Core のカード使用・キャラクタースキル入口では、`0 <= ComboG
 - `PendingCardPlay=null`
 - 生存heroが存在する
 - 必要ゲージ以上かつ、stateのゲージが上限10以下
-- 奥義は手札が1枚以上
+- 手札を要求する技は手札が1枚以上。使用回数や技ごとの条件も満たすこと
 
 敵行動中、戦闘決着後、選択待ち中、ゲージ不足ではstateを変更せず例外で拒否する。
 
-## 現行ソロ境界とマルチ移行
+## 参加者ごとの管理
 
-現時点の`BattleState`は手札・ゲージ・カードコストmodifierを1組だけ持つソロ構造である。
-また、戦技・奥義のID、消費量、効果は今回の操作検証用プロトタイプとしてCore定数で固定している。
-そのため、複数heroを直接入れたテスト状態では生存heroのうち`SlotIndex`が最小のものを
-暫定的な使用者とする。この選択規則をマルチプレイの正式仕様にはしない。
-
-ルーム対応へ入る前に、少なくとも次を同時にplayer単位へ移行する。
-
-- ゲージとカードコストmodifierの所有者
-- 手札・エナジー・コンボ状態
-- スキルcommandの`PlayerSlot`または`ActorInstanceId`
-- APIの認証済み送信者と操作キャラクターの対応検証
-- キャラクター定義から常時特性・戦技・奥義・消費量を読み込むスキル定義と、そのDTO表示
-
-これにより、他プレイヤーのゲージ消費や、最小Slotのheroへの誤発動を防ぐ。
+手動・AUTO・味方召喚は `Participants`、カード制御の敵は `EnemyParticipants` の本人に加算する。召喚主や他プレイヤーへの転送はしない。参加者のない旧ソロ状態では主人公だけがルートのゲージを使う。
 
 ## イベント
 
 - スキル成功時は`UseCharacterSkill`、続いてゲージ消費を表す`ComboGaugeChanged`を返す。
 - `UseCharacterSkill.Amount`は消費量の正数、`Note`は`tactical`または`ultimate`。
-- ゲージ消費イベントの`Amount`は`-3`または`-10`、`Note`は`remaining=N`。
+- ゲージ消費イベントの`Amount`は消費量の負数、`Note`は`remaining=N`。
 - 戦技でstatusが実際に変化した場合は、その後に既存の`ApplyStatus`または`RemoveStatus`を返す。
 - 奥義でカードへmodifierを付けた場合は、対象Instanceごとに`ModifyCardCost`を返す。
 - カード由来のゲージ獲得イベントは`PlayCard`の直後、カード効果イベントより前に置く。`Amount`は実増加量、`Note`は`remaining=N`。

@@ -1,21 +1,32 @@
 # 友達に URL で遊んでもらう（共有）
 
-> 更新日: 2026-12-24
+> 更新日: 2026-12-27
 
 `tools\share.cmd` をダブルクリック（または `powershell -ExecutionPolicy Bypass -File tools\share.ps1`）。
 
 1. サーバーを **Share 環境** で起動する（ポート 5450）。
-   - 開発用の API（ゲームデータ管理・カードイラスト・DEBUG -10HP・イベント／戦闘の強制発生など）は無効（404）。
+   - 通常のキャラ選択とルームでは **セラ・シオン・カイン** だけが選べる。ほかの9人は「準備中」で初期デッキも非公開。セレスも準備中、つかさはチュートリアル専用。
+   - 共有用の本番ビルドは第1層のボス報酬で「帰還する」のみ選べる。ルームはホストが帰還し、ゲストは受け取り後に待つ。Share・Production の Server はボス報酬の proceed を409で拒否する。
+   - 本番版の AUTO は「曲を聴く」と同じ test アカウントだけ（大文字小文字を区別しない）。開発サーバーは従来どおり。公開前の確認では通常アカウントと test で表示と A キーを比較する。
+   - 管理・旧開発・デバッグ API は Server と preview の両方で無効（404）。
    - ゲームデータ管理で調整したデータ（`data-local/dev-overrides`）は読む（書き換えはしない）。設定は `src/Server/appsettings.Share.json`。
-   - 友達のアカウント・セーブは `src/Server/data-share/` に保存する（開発用の `data-local` とは別。git 管理外）。
-2. クライアントを本番ビルドし、`vite preview` で出す（ポート 5451、`/api` はサーバーへ中継）。DEBUG ボタンと開発メニューは本番ビルドで消える。
+   - 友達のアカウント・セーブは **起動した作業ツリーの** `src/Server/data-share/` に保存する（開発用の `data-local` とは別。git 管理外）。別の作業ツリーのセーブは自動では引き継がれない。
+   - `Server.csproj` で両方の保存先をビルド・発行時のコピーから除外する。保存データは起動時に指定した保存先から読み書きする。
+2. クライアントを `tmp/share/client/` に本番ビルドし、`vite preview` で出す（ポート 5451、`/api` と `/hubs` を5450へ中継）。4173が使う `src/Client/dist/` は更新しない。DEBUG ボタンと開発メニューは本番ビルドで消える。
+   - 起動時に5451経由のカタログで、非表示を除いた選択可能な ID が `default`・`striker_shion`・`striker_cain` の3つと一致するか確認する。不一致なら公開前に停止する。
 3. Cloudflare Quick Tunnel（無料・アカウント不要）で `https://〜.trycloudflare.com` を付ける。cloudflared は初回に公式 GitHub リリースから `tools/share/bin/` へ取得する。
 
 - 開く画面は[新しい画面](current-ui-v2-spec.md)（2026-12-24～）。友達に送る URL には何も付けない。
-- URL は起動するたびに変わる。送る前に自分の端末でその URL を開いて確認する。
-- 公開中は PC とこの窓を起動したままにする。窓で Enter を押す／閉じると全部止まり、公開も終わる。
-- 残ってしまった時は `tools\share-stop.ps1`。
-- `-LocalOnly` で公開せず自分の PC だけで確認、`-NoBuild` で前回のビルドを使う。
+- URL は起動するたびに変わる。今回の窓に「共有 URL」として出たものを使う（`tmp/share/url.txt` にも保存。以前の値が残ることがある）。送る前に自分の端末で開いて確認する。
+- 公開中は PC がスリープしないようにし、ネット接続とこの窓を維持する。終了は共有の窓で Enter を押して「停止しました」を確認する。
+- 窓を閉じてプロセスが残った時の `tools\share-stop.ps1` は、5450・5451の待受とすべての cloudflared を止める。ほかの用途で使っていないことを先に確認する。
+- 公開前に `powershell -NoProfile -ExecutionPolicy Bypass -File tools\share.ps1 -LocalOnly` でローカル確認できる。トンネルや公開 URL は作らない。保存先は通常の Share と同じ。終了は Enter。`-NoBuild` は既に作成済みの共有用ビルドを再利用するときだけ使う。
+
+### 選択できるキャラの設定
+
+- `src/Server/appsettings.json` の `Characters:PlayableClasses` は `Striker` のみ。ミレイユとリラを含む試遊の9人は `appsettings.Development.json` の `Characters:PlayableIds` にだけ追加する。共通設定に書くと Share にも反映される。開発用の5173と4173は5114の設定で通常12人を選べる。
+- カタログと図鑑、ソロの新規ラン、ルームの選択と開始はサーバー側で判定する。以前のロビーに現在選べない人がいる場合は、準備を取り消して選び直す。開始済みのランのセーブは変更しない。
+- 許可する人を変える時は `tools/share.ps1` の起動時検査と `PlaytestRunTests` の Share の期待値も見直す。
 
 ## 読み込みを軽くする決まり（2026-12-12）
 
@@ -48,7 +59,7 @@ npx vite preview --host <この PC の Tailscale の番地> --port 4173 --strict
 
 - スマホでは `http://<番地>:4173/` を開く。`--host 0.0.0.0` にはしない（同じ LAN の全員から見える）。止めるのは、その窓で Ctrl+C。
 - API は開発サーバー（5114）へ中継する。セーブもそちらに残る。
-- 開発用・デバッグ用の API（`/api/dev/*`・`/api/v1/debug/*`）は、この PC の中のブラウザーのほかには 404 を返す（`src/Client/previewCache.ts` の `guardPrivateApi`）。
+- vite preview はローカルを含めて管理・旧開発・デバッグ API を 404 にする（`/api/v1/admin/*`、`/api/dev/*`、`/api/v1/debug/*`）。Share と Production では Server 側でも閉鎖する。
 - 版を入れ替える時は、配っている `src/Client/dist` へ直接ビルドしない。別のフォルダーへビルドして確かめてから、新しいファイル、最後に `index.html` の順で写す。
   前の版のファイルは消さない（開いたままの画面が、前の名前のファイルを取りに来る）。`vite preview` はファイルを毎回読むので、再起動は要らない。
   `previewCache.ts`・`vite.config.ts` を変えた時だけ、再起動が要る。
@@ -92,7 +103,7 @@ iPhone の Safari で遊んで見つかった不具合を直した時に決め�
 - **舞台の中では、ブラウザの窓の大きさで配置や大きさを決めない。** ゲームは 1280×720 以上の舞台（`.app-stage`）を丸ごと縮めて出すので、
   スマホでは窓が 664×390 ほどしかない。`@media (max-width: …)` で配置を切り替えると、スマホだけ「狭い窓向けの配置」になって崩れる
   （図鑑のキャラクター欄がつぶれた）。`vw` / `vh` で大きさを決めると、スマホだけ小さくなりすぎる。
-  「舞台の幅・高さの 1%」は `--stage-vw` / `--stage-vh`（`src/Client/src/index.css`）を使う。データ管理画面（`?dev=…`）は舞台を縮めないので対象外。
+  「舞台の幅・高さの 1%」は `--stage-vw` / `--stage-vh`（`src/Client/src/index.css`）を使う。開発用のデータ管理画面は配信対象外。
 - **説明のポップ（カーソルを合わせた時の説明）は舞台と同じ拡大率で出す。** 舞台の外に置いてあるので、`--app-scale` を掛けて同じ割合にしている
   （`components/Tooltip.tsx`・`Tooltip.css`。位置の計算は画面の px、大きさは「拡大前 × 拡大率」）。
 - **指では長押しで説明を出す。** 押してから 0.35 秒動かさずにいると、指の上に説明が出る。離すと消え、その時はボタン・カードを押したことにしない。
@@ -118,7 +129,7 @@ iPhone の Safari で遊んで見つかった不具合を直した時に決め�
 番号で集まって、1 人 1 キャラで同じランを遊ぶ（決まりは [current-multiplayer-room-spec.md](current-multiplayer-room-spec.md)）。
 
 - **共有用のサーバーでも使える（2026-12-10 に開けた）。** 使えるかは設定 `Rooms:Enabled`（既定は false。開発サーバー・E2E 用のサーバー・共有用のサーバーで開けてある）。
-  共有用は `src/Server/appsettings.Share.json` の `"Rooms": { "Enabled": true }`。閉じる時はこれを消す。選べるキャラはストライカー 3 人のまま（`Characters:PlayableClasses`）。
+  共有用は `src/Server/appsettings.Share.json` の `"Rooms": { "Enabled": true }`。閉じる時はこれを消す。同じキャラは重複できないため、4席あっても現在の Share で開始できるのは **2〜3人**。
 - 遊ぶ手順: 全員がそれぞれのアカウントで入る → ホストがメインメニューの「マルチ」→「ルームを作る」→ 出た 6 桁の番号を伝える →
   ほかの人は「マルチ」→ 番号を入れて「入る」→ 各自がキャラを選んで「準備できた」→ ホストが「開始」。
 - 画面を閉じた・回線が切れた人のキャラは、少し待ってから CPU が代わる。同じアカウントで開き直して「ルームに戻る」を押せば続きから遊べる。

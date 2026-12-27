@@ -1,9 +1,9 @@
 # イベント 現行仕様
 
-> 2026-12-25 更新
+> 2026-12-27 更新
 > 定義は `src/Core/Data/Events/<id>.json`（正）。数値は仮で、あとから調整する前提。
-> 管理画面（ゲームデータ管理 → 各層イベント）から、下の効果・条件をすべて日本語の選択肢で編集できる。
-> 背景は `art/source/backgrounds/events/<id>.png`（480×320）。`backgroundId` を書くと別のイベントの背景を流用する（省略時はイベント ID）。
+> [開発用ワークベンチ](current-content-workbench-spec.md)の「空から作る」→「イベント」で、条件、支払い、分岐、保留、能力補正、持越しを編集できる。試遊では個別に選択し、戦闘のある共有イベントでは参加者ごとに投票する。実ランは変更しない。
+> 背景は `art/source/backgrounds/events/<id>.png`（表示用は480×320）。`backgroundId` を書くと別のイベントの背景を流用する（省略時はイベント ID）。
 > 背景の光の演出は `src/Client/src/components/ambient/ambientScenes.ts` の `event_<背景ID>`。確認は `?dev=scenes`。
 
 ## 仕組み
@@ -12,6 +12,7 @@
 - 選択肢: `label`（文）・`condition`（選べる条件、任意）・`effects`（効果の列）・`resultMessage`（結果の文、任意）。
   - `hideWhenUnmet: true` の選択肢は、条件を満たさない時は出さない（既定は「押せない状態で出す」）。
   - 条件の説明は日本語で選択肢の後ろに自動で付く（例: 「（900ゴールド以上）」）。怪しい商人だけは付けない。
+- 占い師の三択・直接入手など、個人に対する効果はメンバーごとに抽選する。偶然の一致は許す。イベントの種類・提示額と[戦闘に関わる投票の結果](current-party-run-foundation-spec.md#10-戦闘の外2026-12-06)は全員共通。
 - 効果は上から順に適用する。プレイヤーが選ぶ効果（カードを選ぶ・レリックを選ぶ）に当たると、選び終わるまで残りの効果は止まり、
   イベント画面は閉じられず、マップも進めない。選び終わると残りを続けて適用する。
 - カード報酬（`grantCardReward`）とプレイヤーが選ぶ効果を同じ選択肢に入れた時は、イベント側の選択を先に済ませてからカード報酬を出す。
@@ -34,17 +35,17 @@
 | gainRelicRandom | 旧形式（ランダム・レア度指定）。新しい定義は gainRelic を使う | rarity |
 | grantCardReward | カード報酬（3 枚から 1 枚） | pool（universal 共通／class 自クラス／any 両方）、rarity・cardType・keyword（任意。指定すると条件に合うカードだけ） |
 | gainCard | 指定のカードを得る | cardId、count、upgraded |
-| gainLegendaryConsumable | 全レジェンダリーからクラス・キャラクターを問わず1枚を等確率で抽選し、[バックパック](current-backpack-spec.md)で消耗カードとして受け取る。デッキには加わらない | — |
+| gainLegendaryConsumable | 全レジェンダリーからクラス・キャラクターを問わず1枚を等確率で抽選し、[バックパック](current-backpack-spec.md)に消耗カードとして自動収納する。入らない時は整理か見送りを選べる。デッキには加わらない | — |
 | removeCard / upgradeCard / duplicateCard / transformCard | デッキのカードを削除／強化／複製／変化 | mode（choose＝プレイヤーが選ぶ／random／all）、count、filter（任意） |
 | engraveCard | デッキのカードに刻印する（2026-11-30〜）。刻印はデッキに残り、毎バトル最初から付いている（使えばそのバトルの間だけ消える） | mode・count・filter（上と同じ）、keyword（例 `bipolar`）か effect（カード効果。例 `{"action":"draw","scope":"self","amount":1}`）のどちらか。effect があれば keyword は無視。双究は元から持つ・刻印済みのカードには刻めない（対象外） |
-| gainPotion | ポーション入手（空き枠の分だけ） | mode（random／specific＝potionId）、count |
+| gainPotion | ポーションを順に自動収納する。入らない分は廃棄欄から整理でき、外に残して閉じると見送る。購入済みの工房の薬は返金なし | mode（random／specific＝potionId）、count |
 | losePotion | ポーションを失う | mode（random＝1 つ／all） |
 | upgradePotion | ポーションを強化形態（ID・名前の末尾に「+」）にする。まだ強化していないものだけが対象（2026-12-05〜。錬金術師の工房「薬を煮詰めてもらう」で使用） | mode（random＝count 個／all）、count（既定 1） |
 | modifyPotionSlots | ポーション枠の増減（減らす時は空き枠から） | amount |
 | nextBattle | 次の戦闘への持ち越し | battles（何回分）、attack・defense・energy・draw（その戦闘の間）、selfStatuses／enemyStatuses（状態 ID: 量。戦闘開始時に付ける）、enemyHpPercent |
 | chance | 重み付きの確率分岐 | outcomes（weight・effects・resultMessage）。選ばれた結果の文で結果文を差し替える |
 | continue | 多段イベント。効果を全て適用した後、本文と選択肢を差し替える | message、choices（入れ子の選択肢） |
-| startBattle | 戦闘を始める（イベントは終わる。他の効果を全て適用した後）。勝てば通常の戦闘報酬 | encounterId |
+| startBattle | 戦闘を始める（イベントは終わる。他の効果を全て適用した後）。勝てば通常の戦闘報酬。共通投票で戦う時は全席の会話を戦闘開始時に終了し、勝利後は各自の報酬だけを表示する | encounterId |
 | revealMap | この層の「？」マスの中身を見えるようにする（アクトが変わると戻る） | — |
 | setUnknownRooms | この層のまだ入っていない「？」マスの中身を全てこの種類にする | kind（Enemy／Elite／Merchant／Rest／Treasure／Event） |
 
@@ -110,7 +111,7 @@
 
 ## 一覧
 
-表の金額は基準額。工房の薬・拡張・強化、占い師の有料2択、隊商の封印箱、宝物庫の解除装置、怪しい商人の購入2択は、イベント生成時に各代金を±20%の範囲で10G刻みに抽選する。表示、必要額、引き落としは同じ値。パーティでは全員同じ提示額で、支払いは各自。供え物・賭け金・売却・謝礼は固定。盗賊の割合は50%のまま。[金額と保存の規則](current-gold-spec.md)も参照。
+表の金額は基準額。工房の薬・拡張・強化、占い師の有料2択、隊商の封印箱、宝物庫の解除装置、怪しい商人の購入2択、瑠璃の窯の瓶、星紡ぎの機織り台の金糸は、イベント生成時に各代金を±20%の範囲で10G刻みに抽選する。表示、必要額、引き落としは同じ値。パーティでは全員同じ提示額で、支払いは各自。寄付・供え物・賭け金・売却・謝礼は固定。盗賊の割合は50%のまま。[金額と保存の規則](current-gold-spec.md)も参照。
 
 背景は 1 イベント 1 枚にする（2026-12-05 決定。ほかのイベントの絵を借りない）。絵は `node tools/art-pipeline/gen-event-backgrounds.mjs <イベント ID>`（PixelLab、1 枚 25 回分）で作り、
 `art/source/backgrounds/events/<ID>.png` に置いて、光の演出を `ambientScenes.ts` の `event_<ID>` に足す。
@@ -149,6 +150,14 @@
 | underground_lake | 地底湖 | 2 | common | （自分） | 冷たい水で体を清める（HP +14） ／ 湖の底を探る（HP -10、ゴールド +700） ／ 湖に飛び込んで光るものを探す（運試し、当たりでゴールド +900） ／ 立ち去る |
 | whispering_chest | 囁く宝箱 | 1・2・3 | uncommon | catacombs | 蓋を開けて全部いただく（ゴールド +1300、カース「強欲」を得る） ／ 隙間からこぼれた分だけ拾う（ゴールド +450） ／ 触れずに立ち去る |
 | woodcutter_hut | 木こりの小屋 | 1・2 | common | （自分） | 休ませてもらう（HP +18） ／ 薪割りを手伝う（HP -5、ゴールド +450） ／ 斧の扱いを教わる（アタックカードの報酬） |
+| dew_orchard | 朝露の果樹園 | 1・2 | common | （自分） | 肩車をする（HP10回復、最大HP+2） ／ 枝を揺すって収穫を手伝う（4ダメージ、550ゴールド） ／ はしごを立てて立ち去る |
+| windmill_hill | 風車の丘 | 1・2 | common | （自分） | 軸を押し戻す（5ダメージ、次の2戦で攻撃力+2） ／ 風車の修繕に寄付する（300ゴールド、HP16回復） ／ 畑の脇を通り抜ける |
+| glass_kiln | 瑠璃の窯 | 1・2・3 | uncommon | （自分） | 雲を閉じ込めた瓶を買う（400ゴールド、霞のポーション） ／ 火床の番を引き受ける（7ダメージ、火翼ポーション） ／ 仕事を見届けて去る |
+| tide_stairs | 潮の階段 | 1・2・3 | common | （自分） | 貝に耳を当てる（次の戦闘でドロー+1、守備力+2） ／ 波の下に潜る（9ダメージ、コモンレリックと200ゴールド） ／ 砂浜へ戻る |
+| star_loom | 星紡ぎの機織り台 | 2・3 | rare | （自分） | 金糸を買い足して織り上げる（1400ゴールド、エピックレリック） ／ 流れ星の糸を結ぶ（8ダメージ、次の2戦でエナジー+1） ／ 夜空を眺めて帰る |
+| ember_ferry | 火の河の渡し場 | 2・3 | uncommon | （自分） | 河の神に金貨を捧げる（650ゴールド、最大HP+6、HP8回復） ／ 岩場を駆け抜ける（6ダメージ、次の戦闘で敵全体に萎縮2・手薄1） ／ 上流の橋へ向かう |
+
+2026-12-27 に6件追加して計35件。6件とも専用背景を新規生成し、`backgroundId` の指定なしで両画面が同じイベントIDから参照する。配布先は `src/Client/public/assets/backgrounds/events/` と `src/Client/public/backgrounds/events/`。HPを消費する選択肢はダメージ+1以上、支払いは提示額以上で実行できる。
 
 2026-11-28 に 10 件追加。2026-11-29 に効果を拡張し、既存イベントに選択肢を足し、6 件追加（賭博師の卓・古の修練場・分かれ道の道標・
 錬金術師の工房・盗賊の待ち伏せ・呪われた鏡。背景は既存のものを流用）。
@@ -157,6 +166,6 @@
 
 | 幕 | イベント数 |
 |---|---|
-| 1 | 19 |
-| 2 | 24 |
-| 3 | 19 |
+| 1 | 23 |
+| 2 | 30 |
+| 3 | 23 |

@@ -26,13 +26,16 @@ dotnet test
 - 開発サーバーは Server 5114、Vite 5173。起動中の Server と出力先が競合する時は `dotnet test tests/Server.Tests --artifacts-path tmp/server-tests` を使う。試遊用 `test` の認証情報は記録しない。サーバーを止めた場合は作業後に最新の状態で起動し直す。
 - Client の確認は `src/Client` で `npx vitest run <対象>`、画面を変更した時は関係する `npx playwright test <対象>` も実行する。Windows はドライブ名を大文字にし、ソースの比較では改行を LF にそろえる。中断した E2E が起動した 5115 のプロセスは片付ける。
 
+- 開発版は通常12人のラン開始を許可し、Share はストライカー3人に限定する。試遊の9人は `appsettings.Development.json` の `Characters:PlayableIds` にだけ登録する。変更後は `CharacterTrialTests`、`CharacterTrialApiTests`、`PlaytestRunTests` で初期デッキと公開範囲を確認する。
+- [商人の取引](docs/current-gold-spec.md)はソロ・ルームとも2人以上。ソロでのキャラ切替と承認、ルームでの承認とCPU宛のみ即時決済、削除の取引禁止を `MerchantTradeTests` と両画面で確認する。
+
 ## カードと管理画面
 
 1. 管理画面でオーナーが保存した `data-local/dev-overrides/`（Git 管理外）は正式な調整として扱う。編集・査定の前に組込版との差を調べる。カードは `node tools/card-effective.mjs show <ID>` で有効版を確認できる。
 2. 確定分は `src/Core/Data/` に取り込む。カードは `CardOverrideMerger` の規則に従い旧バージョンと有効版を保つ。キャラは定義全体を照合する。反映後に一致を確認した重複分だけをローカルに退避し、上書きなしでテストする。`data-local/` 自体は Git に入れない。
 3. 追加・削除・改名・分類変更後は `node tools/card-codes.mjs` と `node tools/card-codes.mjs --check` で[管理番号と一覧](docs/current-card-pool-list.md)を更新・検査する。内部 ID はセーブでも参照される。変更・廃止時は `RetiredCards` と既存ランへの影響を確認する。
 4. 効果や枚数の変更後は Node 22.18 以降で `node tools/card-value-audit.mjs > docs/card-value-audit.md` を実行して UTF-8 で保存する。[査定基準](docs/current-card-value-baseline.md)と管理画面は `src/Client/src/cardValue/cardValue.ts` を共有する。
-5. [取得規則](docs/current-character-class-card-pool-spec.md)に従い、コモン・レア・エピックだけを選択キャラごとに各 20 種、ユニバーサル別枠を各 10 種とする。ストライカーは汎用 11 ＋ 共有 7 ＋ 本人専用 2。つかさはチュートリアル専用で共有・専用の報酬枠を作らない。カードでの連環付与はタクティシャン限定。ボスのレジェンダリーはユニバーサル固定 1 ＋ クラス固定 1 ＋ 設計済みの本人専用 1。初期カード・絵違い・強化版を重複集計しない。
+5. [取得規則](docs/current-character-class-card-pool-spec.md)に従い、コモン・レア・エピックだけを選択キャラごとに各 20 種、ユニバーサル別枠を各 10 種とする。4クラスとも汎用 11 ＋ 共有 7 ＋ 本人専用 2。つかさはチュートリアル専用で共有・専用の報酬枠を作らない。カードでの連環付与はタクティシャン限定。ボスのレジェンダリーはユニバーサル固定 1 ＋ クラス固定 1 ＋ 設計済みの本人専用 1。初期カード・絵違い・強化版を重複集計しない。
 
 ## 戦闘と表示
 

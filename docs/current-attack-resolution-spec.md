@@ -1,6 +1,6 @@
 # 攻撃蓄積・ヒット解決仕様
 
-最終更新: 2026-08-08
+最終更新: 2026-12-26
 
 この文書は、ターン終了時にまとめて攻撃する戦闘システムの現行基準である。
 過去の Phase 10 設計書と記述が異なる場合、この文書と実装テストを優先する。
@@ -78,8 +78,7 @@ attackAfterWeak =
 
 attack = max(0, attackAfterWeak)
 
-effectiveBlock =
-    max(0, target.Block.Sum + target.Block.AddCount * target.Dexterity)
+effectiveBlock = target.EffectiveBlock() + supplement
 
 absorbed = min(attack, effectiveBlock)
 unblocked = attack - absorbed
@@ -92,7 +91,8 @@ hpDamage =
 
 - Strength、Weak、Block、Dexterity、Vulnerable はヒットごとに評価する。
 - Weak と Vulnerable の端数切り捨てもヒットごとに行う。
-- Block はヒットごとに消費する。消費後の残量は `Sum` へ確定し、`AddCount=0` となる。
+- 実効ブロックは `EffectiveBlock()` で確定分・位相も反映する。本人、護衛、かばうの順に各自に届いた正のアタックを補充後の実効値と比較する。一致ならジャストガード、ブロックが多ければ通常防御。消費後の残量は `Fixed` に確定する。シルヴィの特性が発動した一撃以降はターン終了まで吸収しても消費しない。[判定順](current-battle-status-spec.md#ジャストガード2026-12-26)を参照。
+- 通常の味方選択からREADYで確定した[かばう](current-battle-status-spec.md#クラス特性)では、攻撃先の手薄・バリアを経た後の値に対して肩代わり側が防御する。AttackFire は1回。元の対象の DealDamage はHP減少0、肩代わり側の消費は CoverBlockSpent、不足時の DealDamage は肩代わり側に記録する。
 - 完全 Block でも命中ヒットとして扱うが、ダメージヒットには数えない。
 - Poison は攻撃ヒットではなく、ターン開始時の Block 無視 HP ダメージとして別処理する。
 
@@ -132,8 +132,8 @@ hpDamage =
 - All の同一ヒットが複数対象へ当たる場合、それらは同じ HitIndex を持つ。
 - HitIndex は攻撃者の1回の行動内で 0 から始まる。イベントを一意に束ねるキーは `CasterInstanceId + HitIndex` とする。
 - AttackFire / DealDamage の Note には実効 Scope（`single` / `random` / `all`、Omnistrike は `omnistrike`）を記録する。
-- DealDamage イベントは BlockedAmount を保持し、Client は攻撃値と HP ダメージの差から Block 消費量を推測しない。
-- 完全 Block でも実ヒット分の攻撃スライドと Block 減少を再生する。HP ダメージがないため赤いダメージ点滅だけは行わない。
+- 本人の `DealDamage.blockedAmount` と肩代わりの `CoverBlockSpent.amount` はそれぞれ吸収した量。各イベントの `targetInstanceId` が防御者で、`blockImpact` は判定時の `damage`、`block`、実消費 `consumed`、`kind`（Guard / JustGuard / null）を持つ。表示では実消費だけを引く。同じヒットの中ではイベントの順序に従う。
+- 完全防御でも命中として再生する。HPダメージがなければ赤いダメージ点滅は行わない。
 
 ## 8. マルチ時の帰属
 
