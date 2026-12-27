@@ -66,3 +66,20 @@ tmp/share/
 
 # Agent result files contain session identifiers and costs
 docs/agent-log/*-result.json
+docs/agent-log/*-run.json
+
+# AI を起動した時の実行ログ・結果（会話の識別子・費用・この PC のパスが入る。2026-12-28〜）
+# リポジトリ直下に出る物
+/*.log
+/*-result.json
+# docs/agent-log に出る物（報告書の .md・.png と、作り直しに使う .py は残す）
+docs/agent-log/*.log
+docs/agent-log/*.err
+docs/agent-log/*.ps1
+docs/agent-log/*-done.txt
+# 統合の前後を比べた控え（ファイルの一覧とハッシュ。その場かぎり）
+docs/agent-log/*-sha256.txt
+docs/agent-log/*-sha256.tsv
+docs/agent-log/*-before-status.txt
+# 動きの確認用の GIF（1 本 0.3〜7 MB。.py と素材から作り直せる。これからは .artifacts/ に置く）
+docs/agent-log/*.gif
