@@ -28,7 +28,11 @@ public sealed record RunHistoryRecord(
     // ラン終了時に最終アクト分も含めてここへコピーされる。
     ImmutableArray<JourneyEntry> JourneyLog)
 {
-    public const int CurrentSchemaVersion = 3;
+    public const int CurrentSchemaVersion = 4;
+
+    public ImmutableArray<RewardLogEntry> RewardLog { get; init; } = [];
+    public ImmutableArray<BattleLogEntry> BattleLog { get; init; } = [];
+    public string? DefeatedEncounterId { get; init; }
 
     /// <summary>
     /// このランから持ち帰ったサモンカード（クリア・途中帰還の時だけ。敗北は保護設定の持ち込みだけ、放棄は空）。

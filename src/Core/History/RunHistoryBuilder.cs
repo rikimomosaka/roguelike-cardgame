@@ -51,6 +51,10 @@ public static class RunHistoryBuilder
             EncounteredEnemyIds: state.EncounteredEnemyIds.IsDefault ? ImmutableArray<string>.Empty : state.EncounteredEnemyIds,
             JourneyLog: fullJourney)
         {
+            RewardLog = state.RewardLog.Where(r => memberId == null || r.CharacterId == seat.CharacterId).ToImmutableArray(),
+            BattleLog = state.BattleLog.Where(b => memberId == null || b.CharacterId == seat.CharacterId).ToImmutableArray(),
+            DefeatedEncounterId = outcome == RunProgress.GameOver
+                ? state.BattleLog.LastOrDefault(b => b.Defeated)?.EncounterId : null,
             BroughtBackSummonCardIds = Summons.SummonCarryRules.Returns(state, memberId, outcome),
         };
     }

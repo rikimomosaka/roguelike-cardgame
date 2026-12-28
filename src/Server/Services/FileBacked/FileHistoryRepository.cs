@@ -175,6 +175,13 @@ public sealed class FileHistoryRepository : IHistoryRepository
         int version = obj["schemaVersion"]?.GetValue<int>() ?? 1;
         if (version == 1) { obj = MigrateV1ToV2(obj); version = 2; }
         if (version == 2) { obj = MigrateV2ToV3(obj); version = 3; }
+        if (version == 3)
+        {
+            obj["rewardLog"] = new JsonArray();
+            obj["battleLog"] = new JsonArray();
+            obj["defeatedEncounterId"] = null;
+            obj["schemaVersion"] = version = 4;
+        }
         if (version != RunHistoryRecord.CurrentSchemaVersion) return null;
         return JsonSerializer.Deserialize<RunHistoryRecord>(obj.ToJsonString(), JsonOptions.Default);
     }
@@ -192,7 +199,7 @@ public sealed class FileHistoryRepository : IHistoryRepository
     private static JsonObject MigrateV2ToV3(JsonObject obj)
     {
         obj["journeyLog"] = new JsonArray();
-        obj["schemaVersion"] = RunHistoryRecord.CurrentSchemaVersion;
+        obj["schemaVersion"] = 3;
         return obj;
     }
 }

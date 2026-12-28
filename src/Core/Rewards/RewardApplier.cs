@@ -42,7 +42,7 @@ public static class RewardApplier
         if (!r.CardChoices.Contains(cardId))
             throw new ArgumentException($"cardId \"{cardId}\" is not in CardChoices", nameof(cardId));
 
-        var s1 = s with
+        var s1 = History.RunLog.Select(s, cardId) with
         {
             ActiveReward = r with { CardStatus = CardRewardStatus.Claimed },
         };
@@ -54,7 +54,7 @@ public static class RewardApplier
         var r = Require(s);
         if (r.CardStatus != CardRewardStatus.Pending)
             throw new InvalidOperationException("Card already resolved");
-        return s with { ActiveReward = r with { CardStatus = CardRewardStatus.Skipped } };
+        return History.RunLog.Select(s) with { ActiveReward = r with { CardStatus = CardRewardStatus.Skipped } };
     }
 
     public static RunState Proceed(RunState s)
@@ -87,7 +87,7 @@ public static class RewardApplier
         var r = Require(s);
         if (r.SummonCardId is null) throw new InvalidOperationException("No summon card to claim");
         if (r.SummonCardClaimed) throw new InvalidOperationException("Summon card already claimed");
-        var s1 = s with { ActiveReward = r with { SummonCardClaimed = true } };
+        var s1 = History.RunLog.Select(s, summon: true) with { ActiveReward = r with { SummonCardClaimed = true } };
         return RunDeckActions.AddCardToDeck(s1, r.SummonCardId, catalog);
     }
 

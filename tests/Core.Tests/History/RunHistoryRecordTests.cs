@@ -8,9 +8,9 @@ namespace RoguelikeCardGame.Core.Tests.History;
 public class RunHistoryRecordTests
 {
     [Fact]
-    public void CurrentSchemaVersion_Is3()
+    public void CurrentSchemaVersion_Is4()
     {
-        Assert.Equal(3, RunHistoryRecord.CurrentSchemaVersion);
+        Assert.Equal(4, RunHistoryRecord.CurrentSchemaVersion);
     }
 
     [Fact]

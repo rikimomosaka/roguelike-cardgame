@@ -21,6 +21,34 @@ public class RunHistoryBuilderTests
                 OutgoingNodeIds: ImmutableArray<int>.Empty)));
 
     [Fact]
+    public void Choices_skips_and_fatal_encounter_survive_saving()
+    {
+        var data = EmbeddedDataLoader.LoadCatalog();
+        var run = TestRunStates.FreshDefault(data);
+        string id = run.Deck[0].Id;
+        var reward = new Core.Rewards.RewardState(0, true, null, true, [id], Core.Rewards.CardRewardStatus.Pending);
+        for (int i = 0; i < 2; i++)
+        {
+            run = Core.Rewards.RewardActions.AssignReward(run, reward, run.RewardRngState, data);
+            run = Core.Rewards.RewardApplier.Proceed(i == 0 ? Core.Rewards.RewardApplier.SkipCard(run)
+                : Core.Rewards.RewardApplier.PickCard(run, id, data));
+        }
+        var (battle, _) = Core.Battle.Engine.BattleEngine.Start(run, "enc_w_beat", new Core.Random.SequentialRng(8), data);
+        battle = battle with { Phase = Core.Battle.State.BattlePhase.Resolved, Outcome = Core.Battle.State.BattleOutcome.Defeat,
+            Allies = battle.Allies.SetItem(0, battle.Allies[0] with { CurrentHp = 0 }), Turn = 4 };
+        (run, _) = Core.Battle.Engine.BattleEngine.Finalize(battle, run);
+        var saved = RunStateSerializer.Deserialize(RunStateSerializer.Serialize(run));
+        var rec = RunHistoryBuilder.From("a", saved, FakeMap(), RunProgress.GameOver);
+        Assert.Equal(2, rec.RewardLog.Length);
+        Assert.Null(rec.RewardLog[0].Selected);
+        Assert.Equal(id, rec.RewardLog[1].Selected);
+        Assert.Equal(id, Assert.Single(rec.RewardLog[0].Candidates));
+        Assert.Equal("enc_w_beat", rec.DefeatedEncounterId);
+        var row = Assert.Single(rec.BattleLog);
+        Assert.Equal((run.MaxHp, 0, 4), (row.HpBefore, row.HpAfter, row.Turns));
+    }
+
+    [Fact]
     public void From_CopiesBasicFields()
     {
         var cat = EmbeddedDataLoader.LoadCatalog();

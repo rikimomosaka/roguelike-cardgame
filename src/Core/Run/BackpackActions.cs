@@ -71,7 +71,8 @@ public static class BackpackActions
             {
                 if (item.Card == null) acquired.Add(item.DefinitionId);
                 if (item.Origin == Receipt.RewardCard && s.ActiveReward is { } cards)
-                    s = s with { ActiveReward = cards with { CardStatus = CardRewardStatus.Claimed } };
+                    s = History.RunLog.Select(s, item.DefinitionId, backpack: true) with
+                    { ActiveReward = cards with { CardStatus = CardRewardStatus.Claimed } };
             }
             else if (item.Origin == Receipt.Reward && s.ActiveReward is { } reward)
                 s = s with { ActiveReward = reward with { PotionClaimed = false } };

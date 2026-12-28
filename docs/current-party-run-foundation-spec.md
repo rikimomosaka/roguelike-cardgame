@@ -270,3 +270,10 @@
   何人まで選べるかは設定 `Party:MaxMembers`（既定 1。開発サーバーと E2E は 4。共有用のサーバーは 1 のまま）。
   画面は「今見ているメンバー／操作中のキャラの中身を直下へ写した状態」で動く（戦闘の外は `party/partyView.ts`、戦闘は `battleScreen/partyControl.ts`）。
   確認は `npx playwright test party-run`、通しは `RCG_WALK=party npx playwright test run-walk`（ストライカー 3 人。30 分ほど）。
+
+## ラン履歴 v4 と集計（2026-12-28）
+
+- 履歴はサーバーの `history/<アカウント>/*.json` に残す。ラン保存v12にも任意の進行中ログを保持。履歴v1〜3は元ファイルを変更せずに読み、追加ログは空、敗北遭遇はnull。旧記録から選択や勝敗を推定しない。
+- `rewardLog[]` は層・ノード・キャラ・報酬源ごとの提示。カード候補 `candidates` と選択 `selected`（nullは見送り・未受取）、収納 `backpack`、引き直した旧提示 `rerolled`、別枠 `summonCardId` と受取 `summonClaimed`。引き直し後は別の提示。終了時点の未選択も見送りに含める。
+- `battleLog[]` は解決した戦闘の `act, nodeId, encounterId, turns, characterId, hpBefore, hpAfter, defeated, fell`。開始前と戦闘確定後のHP（勝利時のHP1復帰込み）、全滅と個別ダウンを区別する。結果APIにも任意の `defeatedEncounterId`。戦闘以外で終了した場合はnull。
+- ルームは本人の記録、ソロのパーティは各キャラの行を同じ履歴に入れる。サーバー内で `node tools/history-summary.mjs data-share/history` を実行。直下とサブフォルダーのJSONを集計し、カード選択率（提示ごとに同一IDは1回、引き直し前も分母、別枠サモンを除く）、遭遇別の損失HP（回復超過は0）と敗北・ターンを延べキャラ数で表示。ラン結果は履歴の主人公単位。旧履歴は結果だけに寄与。アカウント名・ランIDは出力せず外部送信もしない。`node tools/history-summary.test.mjs` で合成データを確認できる。

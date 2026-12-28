@@ -23,6 +23,7 @@ public static partial class BattleEngine
         string hostMemberId = RunPartyAccess.EffectiveHostMemberId(before);
 
         // メンバーごとの結果。直下（state / before の直下の値）はホストの写しなので、ホストは直下から読む。
+        var log = before.BattleLog.ToBuilder();
         var results = ImmutableArray.CreateBuilder<BattleMemberResult>(members.Length);
         var bagsAfter = new Dictionary<string, BackpackState>(StringComparer.Ordinal);
         foreach (var member in members.OrderBy(m => m.SlotIndex))
@@ -42,6 +43,8 @@ public static partial class BattleEngine
             bool fell = !defeat && hp <= 0;
             if (fell) hp = 1;
 
+            log.Add(new(before.CurrentAct, before.CurrentNodeId, state.EncounterId, state.Turn,
+                member.CharacterId, isHost ? before.CurrentHp : member.CurrentHp, hp, defeat, hero.CurrentHp <= 0));
             bagsAfter[member.MemberId] = bag.EndBattle(isHost ? before.Backpack : member.Backpack);
             results.Add(new BattleMemberResult(member.MemberId, hp, fell, bag.UsedPotions));
         }
@@ -49,6 +52,7 @@ public static partial class BattleEngine
         var hostResult = results.First(r => string.Equals(r.MemberId, hostMemberId, StringComparison.Ordinal));
         var after = before with
         {
+            BattleLog = log.ToImmutable(),
             CurrentHp = hostResult.FinalHp,
             Backpack = bagsAfter[hostMemberId],
             ActiveBattle = null,
