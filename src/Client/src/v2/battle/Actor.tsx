@@ -51,7 +51,6 @@ type Props = {
   resting: boolean
   /** 足元に出す名前と、その色（敵の名前・ルームの席の名前）。 */
   plate: string | null
-  shelfEdge?: number
   tint?: string
   /** 主人公が何人もいる時に、今動かしている人（足元が光る）。 */
   led: boolean
@@ -266,7 +265,7 @@ const sameWords = (a: readonly LiveFloat[], b: readonly LiveFloat[]) => a.length
 const same = (before: Props, after: Props) => sameWords(before.words, after.words) && sameBadge(before.cover, after.cover) && sameOutlook(before.outlook, after.outlook) && sameFoeOutlook(before.foe, after.foe)
   && (Object.keys(after) as (keyof Props)[]).every(key => key === 'words' || key === 'cover' || key === 'outlook' || key === 'foe' || Object.is(before[key], after[key]))
 
-export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, circled, aim, act, hit, dashTo, resting, plate, shelfEdge, tint, led, action, words, cover, coverQuiet, outlook, foe, onPick, onTrace }: Props) {
+export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, circled, aim, act, hit, dashTo, resting, plate, tint, led, action, words, cover, coverQuiet, outlook, foe, onPick, onTrace }: Props) {
   const { catalog: cards } = useCardCatalog()
   const { effectiveMotionLevel: level } = usePresentationSettings()
   // 出てきた時から倒れている（途中から続けた）キャラと、演出を省略した間に倒れたキャラは、崩れる動きを見せない（後からも）。
@@ -346,7 +345,7 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
                 <Words place={place} intents={demo.intents ?? []} words={words} />
                 {mark}
               </div>
-              <div className="kv-actor__under" data-above={shelfEdge !== undefined || undefined} style={{ bottom: shelfEdge }}>
+              <div className="kv-actor__under">
                 {life}
                 {plate !== null && <span className="kv-actor__name" style={{ width: place.plate, color: tint }}><FitText>{plate}</FitText></span>}
                 {demo.buffs.length > 0 && <StatusRow buffs={demo.buffs} room={place.room} />}

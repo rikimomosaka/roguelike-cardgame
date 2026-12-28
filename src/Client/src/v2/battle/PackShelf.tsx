@@ -1,5 +1,5 @@
 // src/Client/src/v2/battle/PackShelf.tsx
-// バックパック（左下、エナジーの上）と、その隣に並ぶ収納済みの品。
+// バックパック（左下、エナジーの上）と、その真上に縦に並ぶ収納済みの品（入りきらない時は、端の段の印で送る）。
 // 押すと使う（カードは窓を開く）。つかんで動かすと、窓を開かずにそのまま使える: 相手の上で離すと使い、別の品に重ねると調合し、カードは手札の上で離すと加わる。
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import type { ActorSide, BackpackDto, PackItem } from '../../api/types'
@@ -62,6 +62,8 @@ const BACK_MS = 170
 /** しまってあるカードの、つかんで動かしている時の大きさ（手札の上では、手札と同じくらいに広がる）。 */
 const CARD_SCALE = 0.62
 const CARD_OVER_HAND = 0.92
+/** 列のマスに入れた、しまってあるカードの大きさ。マスの枠の内側（32px）に、札の高さ（156.8px）が収まる（前の 0.25 は、枠から上下にはみ出していた）。 */
+const PACKED_CARD = 0.2
 const slotStyle = ({ x, y }: Point): CSSProperties => ({ left: x, top: y })
 
 function storedCard(item: PackItem, bag: BackpackDto, catalog: ReturnType<typeof useCardCatalog>['catalog'], energy: number): HandCardDemo {
@@ -125,7 +127,7 @@ function CardCell(props: CellProps & { demo: HandCardDemo }) {
     <button type="button" className="kv-packcell kv-packcard" {...handlers} {...cellMarks(props)} style={slotStyle(slot)} data-card-id={item.definitionId} data-item-id={item.id}
       aria-label={`${demo.name}を見る`} aria-pressed={active}
       onPointerDown={event => { handlers.onPointerDown(event); onPress(event, item) }} onClick={event => onPick(event, item)}>
-      <span className="kv-cardslot" style={{ '--kv-card-scale': 0.25 } as CSSProperties}><BattleCard demo={demo} detailsDisabled ariaHidden /></span>
+      <span className="kv-cardslot" style={{ '--kv-card-scale': PACKED_CARD } as CSSProperties}><BattleCard demo={demo} detailsDisabled ariaHidden /></span>
       {anchor && !quiet && !away && (
         <CardNote anchor={anchor} name={shown.name} text={(shown.upgraded ? shown.upgradedDescription : shown.description) ?? shown.desc} breakdown
           compare={demo.upgradedDescription ? compare : null} upgraded={demo.upgraded}
@@ -155,11 +157,15 @@ export function PackShelf({ bag, uses, energy, stage, locked, activeId, flying, 
   const release = useRef<(() => void) | null>(null)
   /** つかんで離した直後の click は、押したことにしない。 */
   const swallow = useRef(false)
-  const row = useMemo(() => packRow(bag, stage), [bag, stage])
+  /** 送りの印で動かした所。品が増えた・減った・入れ替わったら、いつもの所（作ったばかりの試薬が見える所）へ戻る。 */
+  const [turned, setTurned] = useState<{ ids: string; first: number } | null>(null)
+  const ids = useMemo(() => bag.items.filter(item => item.position).map(item => item.id).join(','), [bag])
+  const first = turned?.ids === ids ? turned.first : undefined
+  const row = useMemo(() => packRow(bag, stage, first), [bag, first, stage])
   const sorting = needsSorting(bag)
 
-  const latest = useRef({ bag, stage, locked, mayGrab, actorAt, onAim, onDrop })
-  useEffect(() => { latest.current = { bag, stage, locked, mayGrab, actorAt, onAim, onDrop } })
+  const latest = useRef({ bag, stage, first, locked, mayGrab, actorAt, onAim, onDrop })
+  useEffect(() => { latest.current = { bag, stage, first, locked, mayGrab, actorAt, onAim, onDrop } })
   useEffect(() => () => release.current?.(), [])
   // 受け付けた品は、返事が来なければ元の場所へ戻す。戻る動きは、終わったら片付ける。
   const phase = held?.stage
@@ -177,7 +183,7 @@ export function PackShelf({ bag, uses, energy, stage, locked, activeId, flying, 
     let holding = false
     const dropAt = (at: Point) => {
       const now = latest.current
-      return inStage(at, now.stage) ? packDropAt({ item, bag: now.bag, at, stage: now.stage, actorAt: side => now.actorAt(at, side) }) : null
+      return inStage(at, now.stage) ? packDropAt({ item, bag: now.bag, at, stage: now.stage, first: now.first, actorAt: side => now.actorAt(at, side) }) : null
     }
     release.current = startGrip(event, () => root.current, () => latest.current.stage, {
       onMove(at) {
@@ -231,23 +237,27 @@ export function PackShelf({ bag, uses, energy, stage, locked, activeId, flying, 
   const partners = useMemo(() => dragging ? mixPartners(bag, dragging.item.id) : new Set<number>(), [bag, dragging])
   const drop = dragging?.drop ?? null
   const over = drop?.kind === 'mix' || drop?.kind === 'refused' ? row.slots.find(slot => slot.item.id === drop.overId) : undefined
-  /** 品を隠さず、長い用語の枠も舞台に収まるように下端をそろえる。 */
-  const rowTop = Math.min(row.bag.y, ...row.slots.map(slot => slot.y))
+  /** 調合の予告は、縦の列のすぐ右（戦技の上）。品を隠さず、長い用語の枠も舞台に収まるように下端をそろえる。 */
   const mixAt: CSSProperties = stage.compact
     ? { left: metricsOf(stage).zone.left + 18, bottom: 90 }
-    : { left: 12, bottom: stage.height - rowTop + 36 }
+    : { left: row.bag.x + 34, bottom: stage.height - row.bag.y + 26 }
   const heldCard = dragging?.item.card ? storedCard(dragging.item, bag, cards, energy) : null
   const heldName = dragging && (heldCard?.name ?? potions?.[dragging.item.definitionId]?.name ?? dragging.item.definitionId)
   const guide = dragging && <>{guideOf(dragging.item, bag, bag.restrictions?.[dragging.item.id] ?? null)}{partners.size > 0 && ' 光っている品に重ねると調合できます。'}</>
 
   const bagTip = useTooltipTarget(useMemo<TooltipContent | null>(() => dragging ? null : ({
     name: 'バックパック', statusLine: `(${occupiedCellCount(bag)}/${bag.width * bag.height}マス)`,
-    desc: '押すと中を開く。隣に並ぶ品は、押すか、つかんで動かして使える。\n別の品に重ねると調合、カードは手札の上で離すと加わる。',
+    desc: '押すと中を開く。上に並ぶ品は、押すか、つかんで動かして使える。\n別の品に重ねると調合、カードは手札の上で離すと加わる。',
   }), [bag, dragging]))
 
   return (
     <>
-      <div ref={root} className="kv-packrow" role="group" aria-label="持ち物" data-holding={dragging ? 'true' : undefined} data-kv-escape={dragging ? 'true' : undefined}>
+      <div ref={root} className="kv-packrow" role="group" aria-label="持ち物" data-holding={dragging ? 'true' : undefined} data-kv-escape={dragging ? 'true' : undefined}
+        onWheel={event => {
+          // 列の上で回すと送る（上へ回すと、上に隠れている品が出る）。
+          const turn = event.deltaY < 0 ? row.up : event.deltaY > 0 ? row.down : null
+          if (turn && !dragging) setTurned({ ids, first: turn.to })
+        }}>
         <button type="button" className="kv-packrow__bag" {...bagTip} style={slotStyle(row.bag)} onClick={() => onOpen()} data-alert={sorting ? 'true' : undefined}
           aria-label={`バックパック ${occupiedCellCount(bag)}/${bag.width * bag.height}マス`}>
           <img src={relicIcon('wide_backpack')} alt="" draggable={false} width={32} height={32} />
@@ -264,7 +274,12 @@ export function PackShelf({ bag, uses, energy, stage, locked, activeId, flying, 
             ? <CardCell key={item.id} {...common} demo={storedCard(item, bag, cards, energy)} />
             : <PotionCell key={item.id} {...common} used={uses[item.definitionId] ?? 0} />
         })}
-        {row.more && <button type="button" className="kv-packcell kv-packrow__more" style={slotStyle(row.more)} onClick={() => onOpen()} aria-label={`ほかの品 ${row.more.count} 個を見る`}>+{row.more.count}</button>}
+        {([['up', row.up], ['down', row.down]] as const).map(([way, turn]) => turn && (
+          <button key={way} type="button" className="kv-packrow__turn" data-way={way} style={slotStyle(turn)} onClick={() => setTurned({ ids, first: turn.to })}
+            aria-label={`${way === 'up' ? '上' : '下'}に隠れている品 ${turn.count} 個を見る`}>
+            <i aria-hidden="true" /><span aria-hidden="true">{turn.count}</span>
+          </button>
+        ))}
       </div>
       {inHand && <HeldItem held={inHand} home={row.slots.find(slot => slot.item.id === inHand.item.id) ?? row.bag} bag={bag}
         demo={inHand.item.card ? storedCard(inHand.item, bag, cards, energy) : null} />}

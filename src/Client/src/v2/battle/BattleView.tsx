@@ -54,7 +54,7 @@ import { BannerLayer, ChoiceLayer, LegendCutin, PileViewer, type PileTab } from 
 import { centerPose, fieldLayout, metricsOf, type Point, type Pose } from './layout'
 import { PackShelf } from './PackShelf'
 import { foeOutlooksOf, outlookOf } from './outlook'
-import { abovePack, packRow, type PackDrop } from './packRow'
+import { packRow, type PackDrop } from './packRow'
 import { actorAt, bodyOf, comboRoom, numberY, oddLineup, placeActors, type ActorView, type Place } from './places'
 import { Projector } from './projector'
 import { RecordWindow } from './RecordWindow'
@@ -302,7 +302,6 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   // 予約したアタックで減る HP は、予約している間だけ出す（ターンの解決を流している間・前の行動の記録を見ている間は、もう減り始めているので出さない）。
   const reserving = !film.state && playing !== 'turn'
   const foeMarks = useMemo(() => scene ? foeOutlooksOf(scene, reserving) : null, [reserving, scene])
-  const shelf = useMemo(() => state && packRow(state.backpack, stage), [state, stage])
 
   // コンボがつながるたびに光が弾け、3 つ以上から切れると、数字が砕ける。動かす人を替えて数が変わった時は、何もしない。
   const comboSpace = useMemo(() => comboRoom(views, places, stage), [places, stage, views])
@@ -602,13 +601,8 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
               // 残光を分身に任せている間、本人は動かない。
               const resting = clone?.actorId === view.id && !clone.leaving
               const member = room && view.hero ? findParticipantForActor(scene, view.id)?.participantId : undefined
-              const shelfEdge = shelf && view.side === 'Ally' && place.above === undefined
-                ? abovePack(shelf, stage, place.x, place.ground, Math.min(place.room, 190) * place.tag,
-                  (24 + (member ? 17 : 0) + (view.demo.buffs.length ? 34 : 0)) * place.tag)
-                : undefined
               return (
                 <Actor key={view.id} id={view.id} demo={view.demo} side={view.side} slot={view.slot} place={place} dead={view.dead} skipped={shown.skipped}
-                  shelfEdge={shelfEdge}
                   targeted={view.side === 'Enemy' ? view.id === targetEnemy : alliesAlive > 1 && view.id === targetAlly} circled={circled(view)}
                   aim={view.dead || !selectable ? null : aim?.hot === view.id ? 'hot' : 'valid'}
                   plate={view.side === 'Enemy' || member ? view.demo.name : null} tint={member && room ? room.colorOf(member) : undefined} led={seats.length > 0 && view.id === hero?.instanceId}

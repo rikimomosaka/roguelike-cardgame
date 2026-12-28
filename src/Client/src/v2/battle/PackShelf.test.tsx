@@ -290,3 +290,53 @@ describe('つかんで動かす', () => {
     expect(onDrop).not.toHaveBeenCalled()
   })
 })
+
+describe('入りきらない時の送りの印', () => {
+  const names = ['fire', 'heal', 'leaf']
+  const LONG: BackpackDto = { width: 6, height: 4, items: Array.from({ length: 14 }, (_, index) => item(index + 1, names[index % 3], { position: { x: index % 6, y: Math.floor(index / 6) } })) }
+  const shown = () => [...document.querySelectorAll<HTMLElement>('.kv-packcell')].map(element => Number(element.dataset.itemId))
+  const turn = (way: 'up' | 'down') => document.querySelector<HTMLElement>('.kv-packrow__turn[data-way="' + way + '"]')
+
+  it('入りきる数なら、印は出ない', () => {
+    open()
+    expect(shown()).toEqual([1, 2, 3, 4])
+    expect(document.querySelector('.kv-packrow__turn')).toBeNull()
+  })
+
+  it('上の印を押すと続きが出て、下の印で戻る。押しても、品を使わず、バックパックも開かない', () => {
+    const { onUse, onOpen } = open({ bag: LONG })
+    expect(shown()).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+    expect(turn('down')).toBeNull()
+    expect(turn('up')).toHaveAccessibleName('上に隠れている品 6 個を見る')
+
+    fireEvent.click(turn('up')!)
+    expect(shown()).toEqual([7, 8, 9, 10, 11, 12, 13, 14])
+    expect(turn('up')).toBeNull()
+    expect(turn('down')).toHaveAccessibleName('下に隠れている品 6 個を見る')
+
+    fireEvent.click(turn('down')!)
+    expect(shown()).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+    expect(onUse).not.toHaveBeenCalled()
+    expect(onOpen).not.toHaveBeenCalled()
+  })
+
+  it('列の上で回しても送れる。送った先の品も、押せば使える', () => {
+    const { onUse } = open({ bag: LONG })
+    fireEvent.wheel(cell(1), { deltaY: -100 })
+    expect(shown()).toEqual([7, 8, 9, 10, 11, 12, 13, 14])
+    fireEvent.click(cell(14), { detail: 1 })
+    expect(onUse).toHaveBeenCalledWith(expect.objectContaining({ id: 14 }))
+    fireEvent.wheel(cell(14), { deltaY: 100 })
+    expect(shown()).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+  })
+
+  it('品が増えた・減ったら、いつもの所（作ったばかりの試薬が見える所）へ戻る', () => {
+    const { change } = open({ bag: LONG })
+    fireEvent.click(turn('up')!)
+    expect(shown()).toContain(14)
+    change({ ...LONG, items: LONG.items.slice(0, 13) })
+    expect(shown()).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+    change({ ...LONG, items: [...LONG.items.slice(0, 13), item(20, 'star', { brewed: true, position: { x: 5, y: 3 } })] })
+    expect(shown()).toContain(20)
+  })
+})

@@ -16,7 +16,8 @@
 /* 決着したら、予告を消して、操作の道具は下へ引っこめる。 */
 .kv-battle[data-over] :is(.kv-actor__over, .kv-actor__line .kv-intent, .kv-combo, .kv-combolight, .kv-keeps) { visibility: hidden; }
 .kv-battle[data-over] :is(.kv-power, .kv-pile, .kv-turnbox, .kv-hand, .kv-packrow) { transform: translateY(210px); transition: transform 420ms steps(10); }
-.kv-battle[data-over] .kv-packrow { transform: translateY(250px); }
+/* 持ち物は、バッグの真上に縦に積んである（PackShelf）。下ではなく、左へ引っ込める。 */
+.kv-battle[data-over] .kv-packrow { transform: translateX(-120px); }
 
 
 /* ---------------------------------------------------------- キャラ */
@@ -104,7 +105,6 @@
 /* 足元の体力・名前・状態 */
 .kv-actor__under { position: absolute; left: 0; top: 10px; translate: -50% 0; width: min(max(118px, calc(var(--kv-body) + 10px)), calc(var(--kv-room) - 14px), 190px); display: grid; grid-template-columns: 100%; justify-items: center; gap: 1px; animation: kv-fade 200ms steps(4) both; }
 /* 奥の列に立つ、呼んだ仲間（主人公が何人も並ぶ時）: 前の人に隠れないように、頭の上へ出す。予告と状態は、体力の棒の上に並べる（入りきらない時は、状態を上の段へ）。 */
-.kv-actor__under[data-above] { top: auto; }
 .kv-actor__line { display: flex; flex-wrap: wrap-reverse; align-items: flex-end; justify-content: center; gap: 0 4px; width: max-content; max-width: calc(var(--kv-room) - 4px); }
 .kv-actor__life { position: relative; width: 100%; }
 .kv-hp[data-foe]::after { background: linear-gradient(180deg, #ffb09a 0 2px, #ff6a52 2px 6px, #dd3a3a 6px calc(100% - 4px), #8f1838 calc(100% - 4px)); }
@@ -467,7 +467,7 @@ html[data-motion='reduced'] .kv-stage .kv-gauge__bar i[data-spend]::before { ani
 .kv-packrow > button:hover { border-image-source: var(--kv-slot-on); }
 .kv-packrow > button:focus-visible { outline: 2px solid var(--kv-crystal); outline-offset: 1px; }
 .kv-packrow > .kv-packrow__bag { width: 44px; height: 44px; }
-.kv-packrow__bag > span { position: absolute; left: 0; right: 0; bottom: -4px; text-align: center; font-size: 14px; line-height: 1; color: var(--kv-text); text-shadow: var(--kv-outline); }
+.kv-packrow__bag > span { position: absolute; left: 0; right: 0; bottom: -3px; text-align: center; font-size: 14px; line-height: 1; color: var(--kv-text); text-shadow: var(--kv-outline); }
 .kv-packrow > .kv-packrow__bag[data-alert] { border-image-source: var(--kv-ruby-btn); animation: kv-call 700ms steps(1) infinite; }
 .kv-packcell { cursor: grab; }
 .kv-packcell > .kv-gem { position: absolute; right: -4px; top: -4px; }
@@ -477,7 +477,11 @@ html[data-motion='reduced'] .kv-stage .kv-gauge__bar i[data-spend]::before { ani
 .kv-packrow > .kv-packcell[data-away] { opacity: 0.6; }
 .kv-packrow > .kv-packcell[aria-pressed='true'] { border-image-source: var(--kv-slot-gold); }
 .kv-packcell[aria-pressed='true'] img { animation: kv-sway 600ms steps(3, jump-none) infinite; }
-.kv-packrow > .kv-packrow__more { font-size: 16px; line-height: 1; color: var(--kv-text-soft); cursor: pointer; }
+/* 送りの印（入りきらない時だけ、端の段に出る）: 三角と、その先に隠れている数。 */
+.kv-packrow > .kv-packrow__turn { gap: 1px; align-content: center; font-size: 14px; line-height: 1; color: var(--kv-text); text-shadow: var(--kv-outline); cursor: pointer; touch-action: manipulation; }
+.kv-packrow__turn > i { width: 0; height: 0; border: 7px solid transparent; border-top: 0; border-bottom: 9px solid var(--kv-gold-hi); }
+.kv-packrow__turn[data-way='down'] > i { order: 1; border-top: 9px solid var(--kv-gold-hi); border-bottom: 0; }
+.kv-packrow__turn > :is(i, span) { pointer-events: none; }
 /* 1 つつかんでいる間: 調合できる品は金に光り、できない品は沈む。 */
 .kv-packrow[data-holding] > .kv-packcell:not([data-partner], [data-away]) { filter: brightness(0.55) saturate(0.5); }
 .kv-packrow > .kv-packcell[data-partner] { border-image-source: var(--kv-slot-gold); animation: kv-call-gold 500ms steps(1) infinite; }
@@ -648,6 +652,7 @@ html[data-motion='reduced'] .kv-stage .kv-gauge__bar i[data-spend]::before { ani
 
 /* 記録を見ている間は、使えない操作の道具を下げて、窓の縁に残さない。 */
 .kv-battle[data-reading] :is(.kv-power, .kv-pile, .kv-turnbox, .kv-packrow) { transform: translateY(300px); transition: transform 180ms steps(4); }
+.kv-battle[data-reading] .kv-packrow { transform: translateX(-120px); }
 .kv-battle[data-reading] :is(.kv-hand__slot:not([data-kv-lit]), .kv-actor__name, .kv-actor__buffs > .kv-status, .kv-turnbar > .kv-btn) { visibility: hidden; }
 
 /* 選んだ物が、戦場で光る。ほかの人は沈む。 */
@@ -675,7 +680,6 @@ html[data-compact] :is(.kv-actor__over, .kv-actor__under, .kv-floats__at, .kv-co
 html[data-compact] .kv-keeps { scale: var(--kv-tag); transform-origin: 100% 100%; }
 html[data-compact] .kv-actor__over { transform-origin: 0 100%; }
 html[data-compact] .kv-actor__under { transform-origin: 50% 0; }
-html[data-compact] .kv-actor__under[data-above] { transform-origin: 50% 100%; }
 html[data-compact] :is(.kv-combo, .kv-combolight) { transform-origin: 50% 100%; }
 html[data-compact] .kv-actor__action { font-size: 22px; }
 /* 指で押すので、戦技・奥義と AUTO は高くする。 */
@@ -718,7 +722,7 @@ html[data-compact] .kv-banner__say { font-size: 28px; }
 html[data-compact] .kv-dusk { height: 270px; background-size: 8px 270px; }
 html[data-compact] .kv-battle[data-over] :is(.kv-power, .kv-turnbox, .kv-hand) { transform: translateY(300px); }
 html[data-compact] .kv-battle[data-over] .kv-packrow,
-html[data-compact] .kv-battle[data-reading] .kv-packrow { transform: translateY(360px); }
+html[data-compact] .kv-battle[data-reading] .kv-packrow { transform: translateX(-170px); }
 
 /* ---------------------------------------------------------- 動きを控えめに・なし */
 
