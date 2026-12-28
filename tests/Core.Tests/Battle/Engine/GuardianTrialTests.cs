@@ -365,11 +365,14 @@ public class GuardianTrialTests
         }, Rng(), Catalog);
         var poison = TurnStartProcessor.Process(s with
             { Allies = [hero with { Statuses = hero.Statuses.Add("poison", 3) }] }, Rng(), Catalog);
-        foreach (var (next, events) in new[] { self, reflect, poison })
+        foreach (var ((next, events), hpLoss, remainingBlock) in new[]
         {
-            Assert.Equal(hero.CurrentHp - 3, next.Allies[0].CurrentHp);
+            (self, 3, 3), (reflect, 0, 0), (poison, 3, 3),
+        })
+        {
+            Assert.Equal(hero.CurrentHp - hpLoss, next.Allies[0].CurrentHp);
             Assert.Equal(0, next.ComboGauge);
-            Assert.Equal(3, next.Allies[0].EffectiveBlock());
+            Assert.Equal(remainingBlock, next.Allies[0].EffectiveBlock());
             Assert.False(next.Allies[0].PreserveBlockThisTurn);
             Assert.DoesNotContain(events, e => e.BlockImpact?.Kind != null);
         }

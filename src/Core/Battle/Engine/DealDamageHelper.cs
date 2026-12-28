@@ -5,9 +5,18 @@ using RoguelikeCardGame.Core.Battle.Statuses;
 
 namespace RoguelikeCardGame.Core.Battle.Engine;
 
-/// <summary>Resolves one attack hit against one target.</summary>
+/// <summary>Resolves one attack or reflection against one target.</summary>
 internal static class DealDamageHelper
 {
+    internal static (CombatActor updatedTarget, IReadOnlyList<BattleEvent> events, bool diedNow)
+        ApplyReflection(CombatActor reflector, CombatActor attacker, int amount, HitContext parent, int orderBase)
+    {
+        var source = new CombatSource(CombatSourceKind.Status, reflector.SlotIndex,
+            reflector.InstanceId, reflector.InstanceId, BattleStatusIds.Reflect);
+        var context = parent.CreateChild(DamageType.Reflected, source, BattleStatusIds.Reflect);
+        return Apply(reflector, attacker, amount, BattleStatusIds.Reflect, orderBase, parent.HitIndex, context);
+    }
+
     public static (CombatActor updatedTarget, IReadOnlyList<BattleEvent> events, bool diedNow) Apply(
         CombatActor attacker, CombatActor target,
         int baseAmount,
@@ -17,8 +26,10 @@ internal static class DealDamageHelper
     {
         context ??= HitContext.Attack(CombatSource.Unattributed, hitIndex);
 
-        int totalAttack = CalculateTotalAttack(attacker, baseAmount);
+        bool reflected = context.DamageType == DamageType.Reflected;
+        int totalAttack = reflected ? baseAmount : CalculateTotalAttack(attacker, baseAmount);
         var block = MeasureBlock(target, totalAttack);
+        if (reflected) block = block with { Kind = null };
         return ApplyAfterBlock(
             attacker,
             ConsumeBlock(target, block),
@@ -89,7 +100,8 @@ internal static class DealDamageHelper
     {
         var target = targetAfterBlock;
         int rawDamage = System.Math.Max(0, remainingAttack);
-        int damage = redirected ? rawDamage : AfterVulnerable(target, rawDamage);
+        bool reflected = context.DamageType == DamageType.Reflected;
+        int damage = redirected || reflected ? rawDamage : AfterVulnerable(target, rawDamage);
         int hpBefore = System.Math.Max(0, target.CurrentHp);
         bool barrierConsumed = totalAttack > 0
             && target.GetStatus("barrier") > 0
@@ -126,31 +138,32 @@ internal static class DealDamageHelper
         bool diedNow = wasAlive && !updated.IsAlive;
         bool hitLanded = totalAttack > 0;
 
-        var events = new List<BattleEvent>
+        // 反射は元のヒットに紐付く。新しいアタックを発射せず、バリアで防いでも記録の種別は reflect。
+        var events = new List<BattleEvent>();
+        string note = barrierConsumed && !reflected ? $"{scopeNote};barrier" : scopeNote;
+        if (!reflected)
         {
-            new(BattleEventKind.AttackFire, Order: orderBase,
+            events.Add(new BattleEvent(BattleEventKind.AttackFire, Order: orderBase,
                 CasterInstanceId: attacker.InstanceId, TargetInstanceId: target.InstanceId,
-                Amount: totalAttack, Note: barrierConsumed ? $"{scopeNote};barrier" : scopeNote,
+                Amount: totalAttack, Note: note,
                 HitIndex: hitIndex, DamageType: context.DamageType, Source: context.Source,
-                CauseChain: context.CauseChain, HitLanded: hitLanded),
-            new(BattleEventKind.DealDamage, Order: orderBase + 1,
-                CasterInstanceId: attacker.InstanceId, TargetInstanceId: target.InstanceId,
-                Amount: damage, Note: barrierConsumed ? $"{scopeNote};barrier" : scopeNote,
-                BlockedAmount: impact.Absorbed, HitIndex: hitIndex,
-                BlockImpact: context.DamageType == DamageType.Attack ? impact : null,
-                DamageType: context.DamageType, Source: context.Source,
-                CauseChain: context.CauseChain,
-                ActualHpLoss: actualHpLoss, Overkill: overkill, HitLanded: hitLanded),
-        };
+                CauseChain: context.CauseChain, HitLanded: hitLanded));
+        }
+        events.Add(new BattleEvent(BattleEventKind.DealDamage, Order: orderBase + events.Count,
+            CasterInstanceId: attacker.InstanceId, TargetInstanceId: target.InstanceId,
+            Amount: damage, Note: note, BlockedAmount: impact.Absorbed, HitIndex: hitIndex,
+            BlockImpact: context.DamageType is DamageType.Attack or DamageType.Reflected ? impact : null,
+            DamageType: context.DamageType, Source: context.Source, CauseChain: context.CauseChain,
+            ActualHpLoss: actualHpLoss, Overkill: overkill, HitLanded: hitLanded));
         if (revived)
         {
             events.Add(new BattleEvent(
-                BattleEventKind.RemoveStatus, Order: orderBase + 2,
+                BattleEventKind.RemoveStatus, Order: orderBase + events.Count,
                 TargetInstanceId: target.InstanceId,
                 Note: BattleStatusIds.Revive,
                 Source: target.GetStatusSource(BattleStatusIds.Revive)));
             events.Add(new BattleEvent(
-                BattleEventKind.Heal, Order: orderBase + 3,
+                BattleEventKind.Heal, Order: orderBase + events.Count,
                 TargetInstanceId: target.InstanceId,
                 Amount: updated.CurrentHp,
                 Note: BattleStatusIds.Revive));
@@ -158,7 +171,7 @@ internal static class DealDamageHelper
         if (diedNow)
         {
             events.Add(new BattleEvent(
-                BattleEventKind.ActorDeath, Order: orderBase + 2,
+                BattleEventKind.ActorDeath, Order: orderBase + events.Count,
                 CasterInstanceId: attacker.InstanceId, TargetInstanceId: target.InstanceId,
                 Note: scopeNote, HitIndex: hitIndex,
                 DamageType: context.DamageType, Source: context.Source,

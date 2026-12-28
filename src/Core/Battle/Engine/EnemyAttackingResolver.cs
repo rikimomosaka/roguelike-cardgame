@@ -295,12 +295,13 @@ internal static class EnemyAttackingResolver
                         var currentAlly = state.Allies[idx];
                         if (!currentAlly.IsAlive) continue; // 前の effect で既に死亡
 
+                        var context = HitContext.Attack(source, hitIndex);
                         var resolution = GuardianCombatRules.ApplyEnemyAttack(
                             state, currentEnemyState, allyId,
                             baseAmount: eff.Amount,
                             scopeNote: ScopeNote(effectiveScope), orderBase: order, catalog: catalog, rng: rng,
                             hitIndex: hitIndex,
-                            context: HitContext.Attack(source, hitIndex));
+                            context: context);
                         state = resolution.State;
                         var updated = resolution.UpdatedTarget;
                         var evs = resolution.Events;
@@ -314,7 +315,7 @@ internal static class EnemyAttackingResolver
                             events,
                             ref order);
                         state = ApplyEnemyAttackReactions(
-                            state, currentEnemyState.InstanceId, allyId, evs,
+                            state, currentEnemyState.InstanceId, currentAlly, context, evs,
                             events, ref order);
                         hitResolved = true;
                         // 同じ All ヒットの全対象イベントを連続させるため、
@@ -501,10 +502,10 @@ internal static class EnemyAttackingResolver
                 || target is null || !target.IsAlive)
                 continue;
 
+            var context = HitContext.Attack(source, hitIndex);
             var resolution = GuardianCombatRules.ApplyEnemyAttack(
                 state, currentAttacker, targetId, amount,
-                ScopeNote(effectiveScope), order, catalog, rng, hitIndex,
-                HitContext.Attack(source, hitIndex));
+                ScopeNote(effectiveScope), order, catalog, rng, hitIndex, context);
             state = resolution.State;
             var hitEvents = resolution.Events;
             events.AddRange(hitEvents);
@@ -520,7 +521,7 @@ internal static class EnemyAttackingResolver
                 events,
                 ref order);
             state = ApplyEnemyAttackReactions(
-                state, attacker.InstanceId, targetId, hitEvents,
+                state, attacker.InstanceId, target, context, hitEvents,
                 events, ref order);
             if (ResolutionShouldStop(state)) break;
         }
@@ -582,7 +583,8 @@ internal static class EnemyAttackingResolver
     private static BattleState ApplyEnemyAttackReactions(
         BattleState state,
         string attackerId,
-        string targetId,
+        CombatActor targetAtImpact,
+        HitContext context,
         IReadOnlyList<BattleEvent> damageEvents,
         List<BattleEvent> events,
         ref int order)
@@ -591,7 +593,6 @@ internal static class EnemyAttackingResolver
         if (damageEvent is null) return state;
         int actualHpLoss = damageEvent.ActualHpLoss ?? 0;
         var attacker = FindActor(state, attackerId);
-        var target = FindActor(state, targetId);
         bool hitLanded = damageEvents.Any(
             e => e.Kind == BattleEventKind.AttackFire && e.HitLanded == true);
 
@@ -612,56 +613,15 @@ internal static class EnemyAttackingResolver
             }
         }
 
-        int reflect = target?.GetStatus("reflect") ?? 0;
+        int reflect = targetAtImpact.GetStatus(BattleStatusIds.Reflect);
         attacker = FindActor(state, attackerId);
-        if (hitLanded && reflect > 0 && attacker is not null && attacker.IsAlive)
+        if (hitLanded && reflect > 0 && attacker is { IsAlive: true })
         {
-            int hpBefore = attacker.CurrentHp;
-            int actual = System.Math.Min(hpBefore, reflect);
-            int overkill = System.Math.Max(0, reflect - hpBefore);
-            var updated = BattleStatusRules.WakeOnHit(
-                attacker with { CurrentHp = System.Math.Max(0, hpBefore - reflect) }, reflect > 0);
-            bool revived = BattleStatusRules.TryRevive(updated, out var afterRevive);
-            updated = afterRevive;
+            var (updated, reflectedEvents, _) = DealDamageHelper.ApplyReflection(
+                targetAtImpact, attacker, reflect, context, order);
             state = ReplaceActor(state, attackerId, updated);
-            var reflectSource = new CombatSource(
-                CombatSourceKind.Status, target?.SlotIndex ?? 0,
-                targetId, targetId, DefinitionId: "reflect");
-            var parentChain = damageEvent.CauseChain
-                ?? DamageCauseChain.Empty;
-            var reflectChain = parentChain.Add(new DamageCauseFrame(
-                parentChain.Length, DamageType.Reflected, reflectSource,
-                damageEvent.HitIndex, "reflect"));
-            events.Add(new BattleEvent(
-                BattleEventKind.DealDamage, Order: order++,
-                CasterInstanceId: targetId, TargetInstanceId: attackerId,
-                Amount: reflect, Note: "reflect", BlockedAmount: 0,
-                HitIndex: damageEvent.HitIndex, DamageType: DamageType.Reflected,
-                Source: reflectSource, CauseChain: reflectChain,
-                ActualHpLoss: actual, Overkill: overkill, HitLanded: true));
-            if (revived)
-            {
-                events.Add(new BattleEvent(
-                    BattleEventKind.RemoveStatus, Order: order++,
-                    TargetInstanceId: attackerId,
-                    Note: BattleStatusIds.Revive,
-                    Source: attacker.GetStatusSource(BattleStatusIds.Revive)));
-                events.Add(new BattleEvent(
-                    BattleEventKind.Heal, Order: order++,
-                    TargetInstanceId: attackerId,
-                    Amount: updated.CurrentHp,
-                    Note: BattleStatusIds.Revive));
-            }
-            else if (!updated.IsAlive)
-            {
-                events.Add(new BattleEvent(
-                    BattleEventKind.ActorDeath, Order: order++,
-                    CasterInstanceId: targetId, TargetInstanceId: attackerId,
-                    Note: "reflect", HitIndex: damageEvent.HitIndex,
-                    DamageType: DamageType.Reflected, Source: reflectSource,
-                    CauseChain: reflectChain, ActualHpLoss: actual,
-                    Overkill: overkill, HitLanded: true));
-            }
+            events.AddRange(reflectedEvents);
+            order += reflectedEvents.Count;
         }
         return state;
     }

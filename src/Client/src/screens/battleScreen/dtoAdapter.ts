@@ -460,13 +460,13 @@ function statusMeta(id: string, amount: number): {
                desc: `全ての攻撃を全体攻撃に変更する。ターン終了時に${amount}が1減少する。` }
     case 'barrier':
       return { kind: 'buff', icon: statusIcon('barrier'), name: 'バリア',
-               desc: `アタックによってHPが1以上減る場合、そのダメージを無効化し、${amount}が1減少する。` }
+               desc: `アタックや反射でHPが1以上減る場合、そのダメージを無効化し、バリアが1減少する。` }
     case 'lifesteal':
       return { kind: 'buff', icon: statusIcon('lifesteal'), name: '吸血',
                desc: `アタックによって減らしたHPの${amount}%を回復する。` }
     case 'reflect':
       return { kind: 'buff', icon: statusIcon('reflect'), name: '反射',
-               desc: `アタックを受けた時、攻撃元にアタックの回数分だけ${amount}ダメージを返す(この際ブロックを無視する)。` }
+               desc: `アタックを受けると、1ヒットごとに攻撃元に${amount}の固定ダメージを返す。攻撃元はブロックで防げる。` }
     case 'handCostReduction':
       return { kind: 'buff', icon: statusIcon('hand_cost_reduction'), name: '節制',
                desc: `手札のカードの使用コストを[N:${amount}]軽減する。カードの使用時に[S:handCostReduction]が1減少する。` }

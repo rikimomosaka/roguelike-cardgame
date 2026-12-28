@@ -10,6 +10,30 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 
 public class DealDamageHelperTests
 {
+    [Theory]
+    [InlineData(3, 0, 2)]
+    [InlineData(2, 1, 2)]
+    [InlineData(2, 0, 1)]
+    public void Reflection_only_reduces_sleep_on_hp_loss(int block, int barrier, int sleep)
+    {
+        var actor = BattleFixtures.WithStatus(BattleFixtures.Hero(), "sleep", 2) with
+        {
+            Block = BlockPool.Settled(block),
+            PreserveBlockThisTurn = true,
+        };
+        if (barrier > 0) actor = BattleFixtures.WithStatus(actor, "barrier", barrier);
+
+        var (updated, events, _) = DealDamageHelper.ApplyReflection(
+            BattleFixtures.Goblin(), actor, 3, HitContext.Attack(CombatSource.Unattributed, 0), 1);
+
+        Assert.Equal(sleep, updated.GetStatus("sleep"));
+        Assert.Equal(block, updated.EffectiveBlock());
+        var hit = Assert.Single(events);
+        Assert.Equal(block, hit.BlockedAmount);
+        Assert.Equal(0, hit.BlockImpact?.Consumed);
+        Assert.Null(hit.BlockImpact?.Kind);
+    }
+
     [Fact] public void Baseline_no_status_no_block_full_damage()
     {
         var att = BattleFixtures.Hero();

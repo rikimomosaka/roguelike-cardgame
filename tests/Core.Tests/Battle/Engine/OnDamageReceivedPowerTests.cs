@@ -12,8 +12,7 @@ using Xunit;
 namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 
 /// <summary>
-/// 10.5.E: OnDamageReceived power が 3 経路で発火する統合テスト。
-/// EnemyAttackingResolver / EffectApplier.ApplySelfDamage / TurnStartProcessor.ApplyPoisonTick.
+/// 敵のアタック、反射、自傷、毒による OnDamageReceived の統合テスト。
 /// </summary>
 public class OnDamageReceivedPowerTests
 {
@@ -26,6 +25,27 @@ public class OnDamageReceivedPowerTests
                 new("block", EffectScope.Self, null, blockAmount, Trigger: "OnDamageReceived"),
             },
             UpgradedEffects: null, Keywords: null);
+
+    [Fact]
+    public void Only_reflection_that_reaches_hp_triggers_power_and_the_next_hit_uses_its_block()
+    {
+        var hero = BattleFixtures.Hero() with
+        {
+            AttackSingle = AttackPool.Empty.Add(1).Add(1).Add(1),
+            Block = BlockPool.Settled(2),
+        };
+        var enemy = BattleFixtures.WithStatus(BattleFixtures.Goblin(), "reflect", 2);
+        var state = BattleFixtures.MinimalState(allies: [hero], enemies: [enemy], phase: BattlePhase.PlayerAttacking)
+            with { PowerCards = [BattleFixtures.MakeBattleCard("p_dmg", "p_inst")] };
+        var catalog = BattleFixtures.MinimalCatalog(cards: [DamageReceivedPower("p_dmg")]);
+
+        var (after, events) = PlayerAttackingResolver.Resolve(state, MakeRng(), catalog);
+
+        Assert.Equal(new int?[] { 0, 2, 0 },
+            events.Where(e => e.DamageType == DamageType.Reflected).Select(e => e.ActualHpLoss));
+        Assert.Single(events, e => e.Kind == BattleEventKind.GainBlock);
+        Assert.Equal(0, after.Allies[0].EffectiveBlock());
+    }
 
     [Fact]
     public void EnemyAttack_triggers_OnDamageReceived_power()
