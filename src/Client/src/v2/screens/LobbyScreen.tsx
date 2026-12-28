@@ -3,7 +3,7 @@
 // 画面の作りはキャラクター選択と同じで、輪の上に番号と席が並ぶ。席の様子は RoomContext が持つ（サーバーの知らせで取り直す）。
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { leaveRoom, setRoomCharacter, setRoomReady, startRoom } from '../../api/rooms'
-import { carriedOf, setRoomSummonCarry } from '../../api/summonCarry'
+import { carriedOf, isCarryConflict, setRoomSummonCarry } from '../../api/summonCarry'
 import type { RoomDto } from '../../api/types'
 import { FitText } from '../../components/FitText'
 import { useAccount } from '../../context/AccountContext'
@@ -33,7 +33,7 @@ const ROOM_GAP = 8
 
 export function LobbyScreen({ onStarted, onLeft }: Props) {
   const { accountId } = useAccount()
-  const { room, setRoom, connectionState } = useRoom()
+  const { room, setRoom, refresh: refreshRoom, connectionState } = useRoom()
   const sound = useKvSound()
   const stage = useStageSize()
   const roster = useRoster()
@@ -48,7 +48,7 @@ export function LobbyScreen({ onStarted, onLeft }: Props) {
   const roomRef = useRef<HTMLElement>(null)
   const [roomFoot, setRoomFoot] = useState<number | null>(null)
   /** 持ち込むサモンカード（各自 1 枚まで。api/summonCarry.ts）。 */
-  const carry = useSummonCarry(accountId)
+  const { offer: carry, refresh: refreshCarry } = useSummonCarry(accountId)
   const [carried, setCarried] = useState<string | null>(null)
   const [carryOpen, setCarryOpen] = useState(false)
   usePlace('lobby')
@@ -87,16 +87,25 @@ export function LobbyScreen({ onStarted, onLeft }: Props) {
   }
   const tag = shown ? tagOf(shown) : undefined
 
-  async function send(command: (account: string) => Promise<RoomDto>) {
-    if (!accountId || busyRef.current) return
+  /** 返事の席の様子を返す（断られた・送らなかった時は null）。 */
+  async function send(command: (account: string) => Promise<RoomDto>): Promise<RoomDto | null> {
+    if (!accountId || busyRef.current) return null
     busyRef.current = true
     setBusy(true)
     setError(null)
     try {
-      setRoom(await command(accountId))
+      const answer = await command(accountId)
+      setRoom(answer)
+      return answer
     } catch (caught) {
       sound.se('error')
       setError(caught instanceof Error ? caught.message : '操作できませんでした。')
+      // 「もう持っていない・ほかの人が選んだ・開始が重なった」と断られたら、席と持ち込める札を取り直す（サーバーの文は出したまま）。
+      if (isCarryConflict(caught)) {
+        void refreshRoom()
+        void refreshCarry()
+      }
+      return null
     } finally {
       busyRef.current = false
       setBusy(false)
@@ -106,10 +115,15 @@ export function LobbyScreen({ onStarted, onLeft }: Props) {
   const wish = useRef<{ id: string | null } | null>(null)
   async function choose(id: string | null) {
     wish.current = { id }
+    // キャラクターを替えても、持ち込む 1 枚はそのまま（サーバーは、添えずに送ると持ち込みを外すので、今の 1 枚を添えて送る）。選ぶのをやめた時は、持ち込みも外れる。
+    const connected = carry?.link === 'connected'
+    let keep = connected ? carriedOf(mine) : null
     while (wish.current && !busyRef.current) {
       const next = wish.current.id
       wish.current = null
-      await send(account => setRoomCharacter(account, next))
+      const card = keep
+      const answer = await send(account => next && card ? setRoomSummonCarry(account, next, card) : setRoomCharacter(account, next))
+      if (answer && connected) keep = carriedOf(answer.seats.find(seat => seat.memberId === answer.myMemberId))
     }
   }
   /** 棚の顔を押す: その人を見て、空いていれば自分の主人公にする。見ている自分の主人公をもう一度押すと、選ぶのをやめる。 */
@@ -119,12 +133,17 @@ export function LobbyScreen({ onStarted, onLeft }: Props) {
     void choose(mine.characterId === id && shown === id && !busyRef.current ? null : id)
   }
 
-  /** 持ち込む 1 枚。つながっている時は席に載せ（サーバーが持つ）、画面だけの時は、この画面の中だけで持つ。 */
+  /** 持ち込む 1 枚。つながっている時は席に載せ（サーバーが持つ。キャラクターを選んだ席だけ）、画面だけの時は、この画面の中だけで持つ。 */
   const picked = carry?.link === 'connected' ? carriedOf(mine) : carried
   function pickCarry(cardId: string | null) {
-    if (carry?.link === 'connected') void send(account => setRoomSummonCarry(account, cardId))
-    else setCarried(cardId)
+    const characterId = mine?.characterId
+    if (carry?.link !== 'connected') setCarried(cardId)
+    else if (characterId) void send(account => setRoomSummonCarry(account, characterId, cardId))
   }
+  /** つながっている時に、持ち込みを選べない訳（キャラクターを選ぶ前・準備を済ませた後）。 */
+  const carryHold = carry?.link !== 'connected' ? null
+    : !mine?.characterId ? 'キャラクターを選ぶと、持ち込む札を選べます'
+      : mine.ready ? '準備を取り消すと、替えられます' : null
 
   async function copy() {
     if (!room) return
@@ -180,7 +199,7 @@ export function LobbyScreen({ onStarted, onLeft }: Props) {
       <HeroWindow roster={roster} hero={hero} onDeck={() => setDeckOpen(true)} guide>
         <footer className="kv-select__go kv-lobby__go">
           {/* 各自が 1 枚。準備を済ませたら変えられない。 */}
-          {mine && <CarrySlot offer={carry} picked={picked} onOpen={() => setCarryOpen(true)} disabled={busy || mine.ready} />}
+          {mine && <CarrySlot offer={carry} picked={picked} onOpen={() => setCarryOpen(true)} disabled={busy || mine.ready || (carry?.link === 'connected' && !mine.characterId)} hold={carryHold} />}
           <div className="kv-select__say">
             {error ? <p className="kv-alert" role="alert">{error}</p> : <p role="status">{tag?.taken ? `${tag.label}です。` : hint}</p>}
           </div>

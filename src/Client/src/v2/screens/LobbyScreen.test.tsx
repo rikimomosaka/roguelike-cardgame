@@ -1,16 +1,19 @@
 // ルームの待合: 棚の顔を押すと選ぶ・ほかの人の物は見るだけ・始まったら 1 度だけ知らせる。
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../../api/client'
 import type { RoomDto, RoomSeatDto } from '../../api/types'
 import { TooltipHost } from '../../components/Tooltip'
 import type { RoomContextValue } from '../../room/RoomContext'
 import { LobbyScreen } from './LobbyScreen'
 
-const { rooms, hub } = vi.hoisted(() => ({
+const { rooms, carry, hub } = vi.hoisted(() => ({
   rooms: { leaveRoom: vi.fn(), setRoomCharacter: vi.fn(), setRoomReady: vi.fn(), startRoom: vi.fn() },
+  carry: { fetchSummonCarry: vi.fn(), setRoomSummonCarry: vi.fn() },
   hub: { now: {} as Partial<RoomContextValue> },
 }))
 vi.mock('../../api/rooms', () => rooms)
+vi.mock('../../api/summonCarry', async original => ({ ...await original<typeof import('../../api/summonCarry')>(), ...carry }))
 vi.mock('../../room/RoomContext', () => ({ useRoom: () => hub.now }))
 vi.mock('../../context/AccountContext', () => ({ useAccount: () => ({ accountId: 'aki' }) }))
 vi.mock('../../presentation', async original => ({ ...await original<typeof import('../../presentation')>(), usePresentationSettings: () => ({ effectiveMotionLevel: 'off' }) }))
@@ -28,11 +31,14 @@ const room = (seats: RoomSeatDto[], over: Partial<RoomDto> = {}): RoomDto => ({ 
 const button = (name: string | RegExp) => screen.getByRole('button', { name })
 const press = (name: string | RegExp) => act(async () => { fireEvent.click(button(name)) })
 const setRoom = vi.fn()
+const refresh = vi.fn()
+const WOLF = 'summon.wolf.r1.c1.hf'
+const slot = () => screen.queryByRole('region', { name: 'サモンカードの持ち込み' })
 
 async function open(value: RoomDto) {
   const props = { onStarted: vi.fn(), onLeft: vi.fn() }
   const show = (next: RoomDto) => {
-    hub.now = { room: next, setRoom, connectionState: 'connected' }
+    hub.now = { room: next, setRoom, refresh, connectionState: 'connected' }
     return <TooltipHost><LobbyScreen {...props} /></TooltipHost>
   }
   const view = render(show(value))
@@ -44,6 +50,9 @@ beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   for (const command of Object.values(rooms)) command.mockReset().mockResolvedValue(room([seat(0), seat(1)]))
   setRoom.mockReset()
+  refresh.mockReset().mockResolvedValue(null)
+  carry.fetchSummonCarry.mockReset().mockResolvedValue({ link: 'hidden', options: [] })
+  carry.setRoomSummonCarry.mockReset().mockResolvedValue(room([seat(0), seat(1)]))
 })
 afterEach(() => {
   cleanup()
@@ -97,6 +106,74 @@ describe('待合', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('もう始まっています。')
     await turn(room([seat(0, ready), seat(1, ready)], { myMemberId: 'm1' }))
     expect(screen.queryByRole('button', { name: '開始' })).toBeNull()
+  })
+
+  describe('サモンカードの持ち込み', () => {
+    const connected = () => carry.fetchSummonCarry.mockResolvedValue({ link: 'connected', options: [{ cardId: WOLF, allowed: true }] })
+
+    it('合図の無い配る版では、枠を出さない', async () => {
+      await open(room([seat(0, { characterId: 'default' }), seat(1)]))
+      expect(slot()).toBeNull()
+    })
+
+    it('キャラクターを選ぶ前は選べず、訳を書く。選んだ後は、キャラクターと 1 枚をいっしょに送る。外す時は、札を添えない', async () => {
+      connected()
+      const { turn } = await open(room([seat(0), seat(1)]))
+      expect(button('選ぶ')).toBeDisabled()
+      expect(slot()!.textContent).toContain('キャラクターを選ぶと、持ち込む札を選べます')
+      await turn(room([seat(0, { characterId: 'default' }), seat(1)]))
+      expect(slot()!.textContent).toContain('クリア・帰還で戻り、敗北・放棄で失います')
+      await press('選ぶ')
+      await press(WOLF)
+      await press('この札を持ち込む')
+      expect(carry.setRoomSummonCarry).toHaveBeenCalledExactlyOnceWith('aki', 'default', WOLF)
+      expect(setRoom).toHaveBeenCalledOnce()
+      // 席に載った 1 枚が、枠に出る（サーバーが持つ）。
+      await turn(room([seat(0, { characterId: 'default', summonCardId: WOLF }), seat(1)]))
+      expect(slot()!.textContent).not.toContain('なし')
+      await press('替える')
+      await press('持ち込まない')
+      expect(carry.setRoomSummonCarry).toHaveBeenLastCalledWith('aki', 'default', null)
+    })
+
+    it('キャラクターを替えても、持ち込む 1 枚はそのまま（添えて送る）。選ぶのをやめる時は、添えない', async () => {
+      connected()
+      const mine = { characterId: 'default', summonCardId: WOLF }
+      await open(room([seat(0, mine), seat(1)]))
+      carry.setRoomSummonCarry.mockResolvedValue(room([seat(0, { characterId: 'striker_cain', summonCardId: WOLF }), seat(1)]))
+      await press('カイン')
+      expect(carry.setRoomSummonCarry).toHaveBeenCalledExactlyOnceWith('aki', 'striker_cain', WOLF)
+      expect(rooms.setRoomCharacter).not.toHaveBeenCalled()
+      await press('セラ（あなたのキャラクター）')
+      await press('セラ（あなたのキャラクター）')
+      expect(rooms.setRoomCharacter).toHaveBeenLastCalledWith('aki', null)
+    })
+
+    it('準備を済ませた後は替えられず、取り消せば替えられると書く', async () => {
+      connected()
+      await open(room([seat(0, { characterId: 'default', ready: true, summonCardId: WOLF }), seat(1)]))
+      expect(button('替える')).toBeDisabled()
+      expect(slot()!.textContent).toContain('準備を取り消すと、替えられます')
+    })
+
+    it('「もう持っていない」と断られたら（409）、サーバーの文を出して、席と一覧を取り直す', async () => {
+      connected()
+      await open(room([seat(0, { characterId: 'default' }), seat(1)]))
+      carry.setRoomSummonCarry.mockRejectedValue(new ApiError(409, JSON.stringify({ title: '選んだ札がコレクションにありません。' })))
+      await press('選ぶ')
+      await press(WOLF)
+      await press('この札を持ち込む')
+      expect(screen.getByRole('alert')).toHaveTextContent('選んだ札がコレクションにありません。')
+      expect(refresh).toHaveBeenCalledOnce()
+      expect(carry.fetchSummonCarry).toHaveBeenCalledTimes(2)
+      // 400（上限・ID の違い）では、取り直さない。
+      carry.setRoomSummonCarry.mockRejectedValue(new ApiError(400, JSON.stringify({ title: '持ち込みはコスト2までです。' })))
+      await press('選ぶ')
+      await press(WOLF)
+      await press('この札を持ち込む')
+      expect(screen.getByRole('alert')).toHaveTextContent('持ち込みはコスト2までです。')
+      expect(refresh).toHaveBeenCalledOnce()
+    })
   })
 
   it('ランが始まったら、1 度だけ旅へ移る。出る時は、席を立ててから戻る', async () => {

@@ -24,7 +24,7 @@ import type { ActorCue, LiveFloat } from './director'
 import { FloatMark } from './FloatMark'
 import { rowsUsed } from './floats'
 import { anchorsOf, SPRITE, SPRITE_FOOT } from './heads'
-import { outlookTip, sameOutlook, type Outlook } from './outlook'
+import { KILL_TIP, outlookLabel, outlookMarks, outlookTip, sameFoeOutlook, sameOutlook, trendLine, type FoeOutlook, type Outlook } from './outlook'
 import { chipStep, INTENT_LINE, lifeLook, LIFE_LINE, type Place } from './places'
 import { Ghost, Sprite, Swarmed } from './Sprite'
 
@@ -63,8 +63,10 @@ type Props = {
   cover?: CoverBadge | null
   /** 相手を選んでいる間（札・瓶）: かばう印は、説明を出さず、押す邪魔もしない。 */
   coverQuiet?: boolean
-  /** このターンに受けるアタックの予告の合計（操作している主人公だけ。体力の棒の右上に出す。決まりは outlook.ts）。 */
+  /** このターンに受けるアタックの見立て（操作している主人公だけ。体力の棒の右上に出す。決まりは outlook.ts）。 */
   outlook?: Outlook | null
+  /** 敵の印（予約したアタックで倒せる・予告が補正で増えている／減っている。サーバーの見立てがある時だけ。決まりは outlook.ts）。 */
+  foe?: FoeOutlook | null
   /** 押すと選べる時だけ渡す（毎回同じ関数にして、描き直しを減らす）。 */
   onPick: ((id: string) => void) | null
   /** 体力の棒を押すと、前のターンの記録が開く（見られる時だけ渡す。毎回同じ関数）。 */
@@ -83,16 +85,19 @@ const PLAN_TONE = {
   Enemy: { none: 'ruby', calm: 'crystal', motion: 'fire' },
 } as const
 
-function IntentTag({ intent, side, phase }: { intent: IntentDemo; side: Side; phase: CharacterDemo['phase'] }) {
-  const tip = useTooltipTarget(useMemo(() => ({ name: intent.name, desc: intent.desc }), [intent.desc, intent.name]))
+/** trend = アタックの予告が、補正を入れる前より増えている・減っている時の印（敵だけ。数字の右に ▲／▼ を添えて、説明に訳を足す）。 */
+function IntentTag({ intent, side, phase, trend = null }: { intent: IntentDemo; side: Side; phase: CharacterDemo['phase']; trend?: FoeOutlook | null }) {
+  const desc = [intent.desc, intent.attack && trend && trendLine(trend)].filter(Boolean).join('\n')
+  const tip = useTooltipTarget(useMemo(() => ({ name: intent.name, desc }), [desc, intent.name]))
   if (intent.attack) {
     return (
-      <span className="kv-intent" data-kind="attack" {...tip} role="img" aria-label={`${intent.name}: ${intent.desc}`}>
-        {toAttackIntentSummarySegments(intent.attack).map(segment => (
+      <span className="kv-intent" data-kind="attack" {...tip} role="img" aria-label={`${intent.name}: ${desc}`}>
+        {toAttackIntentSummarySegments(intent.attack).map((segment, index) => (
           <span key={segment.scope} className="kv-intent__line" data-scope={segment.scope}>
             <img className="kv-icon" src={intentIcon(SCOPE_ICON[segment.scope])} alt="" draggable={false} />
             <PixelNumber key={segment.total} value={segment.total} tone={PLAN_TONE[side][phase ?? 'none']} />
             {segment.hits > 1 && <small>{segment.hits}回</small>}
+            {index === 0 && trend?.trend && <i className="kv-intent__trend" data-trend={trend.trend} aria-hidden="true">{trend.trend === 'up' ? '▲' : '▼'}</i>}
           </span>
         ))}
       </span>
@@ -155,21 +160,36 @@ function TraceButton({ name, onPress }: { name: string; onPress: () => void }) {
 }
 
 /**
- * 受けるアタックの予告の合計（体力の棒の右上）。敵の頭上の数を足しただけの数で、防いだ後の減りではない（説明のポップに、入っていない物を書く）。
- * 狙っている間は、説明を出さず、押す邪魔もしない（battle.css）。
+ * 受けるアタックの見立て（体力の棒の右上）。下の段に ⚔ と合計（だれに当たるか決まっていないランダムの分は「+?N」で分ける）、
+ * 上の段に小さく、防いだ後の HP の減り（「HP-N」）か、今のブロックでジャストガードになる印（「JG」）。
+ * 合計の色は、HP が減らないと分かっている時だけ青。サーバーの見立てが無い時は、敵の頭上の数を足しただけの赤い数（outlook.ts）。
+ * 何が入っていて、何が入っていないかは、説明のポップに書く。狙っている間は、説明を出さず、押す邪魔もしない（battle.css）。
  */
 function IncomingTag({ outlook, block }: { outlook: Outlook; block: number }) {
   const tip = useTooltipTarget(useMemo(() => outlookTip(outlook, block), [block, outlook]))
+  const { tone, extra, note } = outlookMarks(outlook)
   return (
-    <span className="kv-incoming" {...tip} role="img" aria-label={`受けるアタックの予告 合計${outlook.total}`}>
-      <img className="kv-icon" src={intentIcon('attack')} alt="" draggable={false} />
-      <PixelNumber key={outlook.total} value={outlook.total} tone="ruby" />
+    <span className="kv-incoming" {...tip} role="img" aria-label={outlookLabel(outlook)}>
+      {note?.kind === 'loss' && <span className="kv-incoming__note" data-kind="loss"><small>HP</small><PixelNumber key={note.value} value={`-${note.value}`} tone="ruby" /></span>}
+      {note?.kind === 'just' && <span className="kv-incoming__note" data-kind="just"><PixelNumber value="JG" tone="gold" /></span>}
+      <span className="kv-incoming__sum">
+        <img className="kv-icon" src={intentIcon('attack')} alt="" draggable={false} />
+        <PixelNumber key={outlook.total} value={outlook.total} tone={tone} />
+        {extra > 0 && <PixelNumber key={`r${extra}`} className="kv-incoming__random" value={`+?${extra}`} tone="gold" />}
+      </span>
     </span>
   )
 }
 
+/** 予約したアタックで倒せる敵の印（体力の棒の右上。主人公の「受けるアタック」の札と同じ場所）。狙っている間は、説明を出さず、押す邪魔もしない。 */
+function KillMark() {
+  const tip = useTooltipTarget(KILL_TIP)
+  return <span className="kv-kill" {...tip} role="img" aria-label="予約したアタックで倒せる">倒せる</span>
+}
+
 /** 体力の棒。数はいつも棒の真ん中（full = 「/最大値」まで。ブロックがある間は青）。shield = 棒に添えるブロックの盾（奥の列の人が上げた盾は、上の段に並ぶので来ない）。incoming = 受けるアタックの予告の合計。 */
 function Life({ demo, side, full, shield, incoming, onTrace }: { demo: CharacterDemo; side: Side; full: boolean; shield: ReactNode; incoming?: ReactNode; onTrace: (() => void) | null }) {
+  // incoming には、敵の「倒せる」印も来る（どちらも、棒の右の端の上）。
   const shown = useCountUp(demo.hpCur, 300)
   const ratio = Math.max(0, Math.min(1, demo.hpCur / Math.max(1, demo.hpMax)))
   const low = ratio <= 0.3
@@ -235,10 +255,10 @@ function Frame({ children, place, ...data }: { children: ReactNode; place: Place
 
 /** 字の並びは毎回作り直されるので、中身で比べる（ほかの人の字が出るたびに、全員を描き直さない）。 */
 const sameWords = (a: readonly LiveFloat[], b: readonly LiveFloat[]) => a.length === b.length && a.every((item, index) => item === b[index])
-const same = (before: Props, after: Props) => sameWords(before.words, after.words) && sameBadge(before.cover, after.cover) && sameOutlook(before.outlook, after.outlook)
-  && (Object.keys(after) as (keyof Props)[]).every(key => key === 'words' || key === 'cover' || key === 'outlook' || Object.is(before[key], after[key]))
+const same = (before: Props, after: Props) => sameWords(before.words, after.words) && sameBadge(before.cover, after.cover) && sameOutlook(before.outlook, after.outlook) && sameFoeOutlook(before.foe, after.foe)
+  && (Object.keys(after) as (keyof Props)[]).every(key => key === 'words' || key === 'cover' || key === 'outlook' || key === 'foe' || Object.is(before[key], after[key]))
 
-export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, circled, aim, act, hit, dashTo, resting, plate, shelfEdge, tint, led, action, words, cover, coverQuiet, outlook, onPick, onTrace }: Props) {
+export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, circled, aim, act, hit, dashTo, resting, plate, shelfEdge, tint, led, action, words, cover, coverQuiet, outlook, foe, onPick, onTrace }: Props) {
   const { catalog: cards } = useCardCatalog()
   const { effectiveMotionLevel: level } = usePresentationSettings()
   // 出てきた時から倒れている（途中から続けた）キャラと、演出を省略した間に倒れたキャラは、崩れる動きを見せない（後からも）。
@@ -268,12 +288,12 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
   const { mouth } = anchorsOf(demo)
   const hitWidth = Math.max(64, Math.min(place.bodyWidth + 14, place.reach ?? Infinity))
   const { above } = place
-  const plans = (demo.intents ?? []).map((intent, index) => <IntentTag key={`${intent.kind}:${index}`} intent={intent} side={side} phase={demo.phase} />)
+  const plans = (demo.intents ?? []).map((intent, index) => <IntentTag key={`${intent.kind}:${index}`} intent={intent} side={side} phase={demo.phase} trend={foe} />)
   const look = lifeLook(place, demo.hpMax, demo.blockValue > 0)
   // 奥の列の人（体力を頭の上に出す）が上げた盾は、棒のすぐ上の段で、状態の印の先頭に並べる（印と一緒に詰めて 1 段に収める）。
   const lined = above !== undefined && look.raised
   const shield = demo.blockValue > 0 && <BlockBadge value={demo.blockValue} base={demo.blockBase ?? demo.blockValue} phase={demo.phase} raised={look.raised} order={lined ? demo.buffs.length + 1 : undefined} />
-  const life = <Life demo={demo} side={side} full={look.full} shield={lined ? null : shield} incoming={outlook ? <IncomingTag outlook={outlook} block={demo.blockValue} /> : null} onTrace={onTrace && (() => onTrace(id))} />
+  const life = <Life demo={demo} side={side} full={look.full} shield={lined ? null : shield} incoming={outlook ? <IncomingTag outlook={outlook} block={demo.blockValue} /> : foe?.killable ? <KillMark /> : null} onTrace={onTrace && (() => onTrace(id))} />
   const gone = dead && !lies
   const phaseName = demo.phase === 'calm' ? '静' : demo.phase === 'motion' ? '動' : null
   const label = `${demo.charName ?? demo.name} HP ${demo.hpCur}/${demo.hpMax}${phaseName ? ` 位相: ${phaseName}` : ''}`

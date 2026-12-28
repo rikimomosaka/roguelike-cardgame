@@ -53,7 +53,7 @@ import { keepAt, savedKeeps, savedRecord } from './keeps'
 import { BannerLayer, ChoiceLayer, LegendCutin, PileViewer, type PileTab } from './layers'
 import { centerPose, fieldLayout, metricsOf, type Point, type Pose } from './layout'
 import { PackShelf } from './PackShelf'
-import { outlookOf } from './outlook'
+import { foeOutlooksOf, outlookOf } from './outlook'
 import { abovePack, packRow, type PackDrop } from './packRow'
 import { actorAt, bodyOf, comboRoom, numberY, oddLineup, placeActors, type ActorView, type Place } from './places'
 import { Projector } from './projector'
@@ -297,8 +297,9 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   [accountId, characterNames, choosing, myTurn, room, seat, state])
   const places = useMemo(() => placeActors(views, stage), [stage, views])
   const badges = useMemo(() => coverBadges(covers, views, characters), [characters, covers, views])
-  // 判断支援（案 7）: 操作している主人公が受けるアタックの予告の合計。見せている状態の、敵の頭上の数を足すだけ（outlook.ts）。
+  // 判断支援（案 7）: 操作している主人公が受けるアタックの見立てと、敵の印（倒せる・予告の増減）。見せている状態に付いている、サーバーの見立てを読むだけ（outlook.ts）。
   const outlook = useMemo(() => scene ? outlookOf(scene) : null, [scene])
+  const foeMarks = useMemo(() => scene ? foeOutlooksOf(scene) : null, [scene])
   const shelf = useMemo(() => state && packRow(state.backpack, stage), [state, stage])
 
   // コンボがつながるたびに光が弾け、3 つ以上から切れると、数字が砕ける。動かす人を替えて数が変わった時は、何もしない。
@@ -612,7 +613,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
                   act={resting ? null : cue?.act ?? null} hit={cue?.hit ?? null} resting={resting}
                   dashTo={!resting && cue?.act?.echo && cue.act.aimId ? places.get(cue.act.aimId)?.bodyX ?? null : null}
                   action={shown.action?.actorId === view.id ? actionText : null} words={floatsOf(view.id, 'head')}
-                  cover={badges.get(view.id) ?? null} coverQuiet={!!vial || !!aim} outlook={outlook?.heroId === view.id ? outlook : null}
+                  cover={badges.get(view.id) ?? null} coverQuiet={!!vial || !!aim} outlook={outlook?.heroId === view.id ? outlook : null} foe={view.side === 'Enemy' ? foeMarks?.get(view.id) ?? null : null}
                   onPick={vial ? (selectable ? pick : null) : open && (view.side === 'Enemy' || alliesAlive > 1) ? pick : null}
                   onTrace={traceable ? traceActor : null} />
               )

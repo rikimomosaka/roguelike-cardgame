@@ -2,7 +2,7 @@
 // 旅の途中のメニュー。旅はサーバーに保存されているので、いつやめても続きから遊べる。キーでも選べる（S・F・Q・X。F は「感想を送る」が出ている時だけ）。
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
-import { FEEDBACK_MAX, fetchFeedbackLink, sendFeedback, type FeedbackLink } from '../../api/feedback'
+import { FEEDBACK_MAX, fetchFeedbackLink, isFeedbackTooSoon, sendFeedback, type FeedbackLink } from '../../api/feedback'
 import { BUILD_STAMP_LABEL } from '../../buildStamp'
 import { useAccount } from '../../context/AccountContext'
 import { SettingsScreen } from '../screens/SettingsScreen'
@@ -140,7 +140,8 @@ function FeedbackSheet({ link, where, room, draft, onDraft, onBack }: FeedbackPr
       onDraft('')
       setState('sent')
     } catch (caught) {
-      setError(`送れませんでした。${caught instanceof Error && caught.message ? `（${caught.message}）` : ''}書いた文は残っています。もう一度お試しください。`)
+      // サーバーの断った訳（中身が決まりに合わない・続けて送りすぎ）は、その文をそのまま出す。
+      setError(`送れませんでした。${caught instanceof Error && caught.message ? `（${caught.message}）` : ''}書いた文は残っています。${isFeedbackTooSoon(caught) ? '少し待ってから、' : ''}もう一度お試しください。`)
       setState('writing')
     } finally {
       sending.current = false

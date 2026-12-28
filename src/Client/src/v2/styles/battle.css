@@ -96,6 +96,10 @@
 .kv-intent__line { display: flex; align-items: center; gap: 1px; white-space: nowrap; }
 .kv-intent__line .kv-digits { margin-top: 4px; }
 .kv-intent__line small { margin-left: 3px; font-size: 16px; line-height: 1; color: var(--kv-text); text-shadow: var(--kv-outline); translate: 0 5px; }
+/* 敵のアタックの予告が、補正で増えている（▲ 赤）・減っている（▼ 緑）。数字の右に小さく（Actor.tsx の IntentTag）。 */
+.kv-intent__trend { margin-left: 2px; font-size: 14px; font-style: normal; line-height: 1; text-shadow: var(--kv-outline); translate: 0 4px; }
+.kv-intent__trend[data-trend='up'] { color: #ff8e94; }
+.kv-intent__trend[data-trend='down'] { color: #86f0a8; }
 
 /* 足元の体力・名前・状態 */
 .kv-actor__under { position: absolute; left: 0; top: 10px; translate: -50% 0; width: min(max(118px, calc(var(--kv-body) + 10px)), calc(var(--kv-room) - 14px), 190px); display: grid; grid-template-columns: 100%; justify-items: center; gap: 1px; animation: kv-fade 200ms steps(4) both; }
@@ -130,10 +134,19 @@
 .kv-actor[data-aim] .kv-block[data-raised] { pointer-events: none; }
 /* 受けるアタックの予告の合計（操作している主人公だけ。Actor.tsx の IncomingTag）: 棒の右の端の上（足元）。
    棒の外へは出さない（前の味方と敵の間はコンボの字が使い、隣の主人公の棒とも近い）。上げた盾は棒の真ん中なので、重ならない。 */
-.kv-incoming { position: absolute; z-index: 2; right: -4px; bottom: calc(100% - 2px); display: flex; align-items: center; gap: 0; white-space: nowrap; animation: kv-stamp 180ms steps(4) both; }
+.kv-incoming { position: absolute; z-index: 2; right: -4px; bottom: calc(100% - 2px); display: grid; justify-items: end; gap: 0; white-space: nowrap; animation: kv-stamp 180ms steps(4) both; }
+/* 下の段: ⚔ と合計。だれに当たるか決まっていないランダムの分は、金色の「+?N」で分ける。 */
+.kv-incoming__sum { display: flex; align-items: center; gap: 0; }
 .kv-incoming .kv-icon { width: 24px; height: 24px; }
 .kv-incoming .kv-digits { margin-top: 2px; }
-.kv-actor[data-aim] .kv-incoming { pointer-events: none; }
+.kv-incoming__random { margin-left: 1px; }
+/* 上の段（小さく）: 防いだ後の HP の減り「HP-N」か、今のブロックでジャストガードになる印「JG」。 */
+.kv-incoming__note { display: flex; align-items: center; gap: 1px; margin-bottom: -3px; }
+.kv-incoming__note small { font-size: 16px; line-height: 1; color: #ffd0d6; text-shadow: var(--kv-outline); translate: 0 2px; }
+/* 予約したアタックで倒せる敵の印（Actor.tsx の KillMark）: 敵の棒の右の端の上（主人公の札と同じ場所）。 */
+/* 足元の魔法陣（的の輪）と重なっても読めるよう、夜色の札に金の縁を付ける。 */
+.kv-kill { position: absolute; z-index: 2; right: -4px; bottom: calc(100% + 1px); padding: 0 5px 1px; background: var(--kv-night); box-shadow: 0 0 0 2px var(--kv-gold), 0 0 0 4px var(--kv-night); font-size: 14px; line-height: 16px; white-space: nowrap; color: var(--kv-gold-hi); animation: kv-stamp 180ms steps(4) both; }
+.kv-actor[data-aim] :is(.kv-incoming, .kv-kill) { pointer-events: none; }
 
 .kv-actor__action { position: absolute; z-index: 5; left: 0; translate: -50% 0; padding: 4px 14px 6px; font-size: 16px; line-height: 1.3; white-space: nowrap; color: var(--kv-text); text-shadow: var(--kv-shade); pointer-events: none; animation: kv-open 160ms steps(4) both; }
 .kv-actor[data-side='Enemy'] .kv-actor__action { border-image-source: var(--kv-thin-gold); }

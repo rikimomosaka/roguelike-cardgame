@@ -323,6 +323,11 @@ export type BestiaryDto = {
   allyCharacters: BestiaryCharacterDto[]
   /** ランから持ち帰ったサモンカード（手に入れた順。同じ物も 1 枚ずつ）。古いサーバーでは無い。 */
   summonCollection?: string[]
+  /**
+   * コレクションの札を、次の旅へ持ち込めるか（summonCollection と同じ順・同じ枚数。持ち込めない時は reason に訳）。
+   * 持ち込みを受け付けないサーバーでは無い（api/summonCarry.ts）。
+   */
+  summonCarryOptions?: { cardId: string; canCarry: boolean; reason: string | null }[]
 }
 
 export type BestiaryCharacterDto = {
@@ -693,6 +698,41 @@ export type BattleStateDto = {
   comboCarryoverPending?: boolean
   /** このターンに使用したカード（使用順）。プレイ履歴表示用。 */
   playHistoryThisTurn?: FinisherRecordCardDto[]
+  /** 戦闘の判断支援（このターンに受けるアタック・倒せる敵の見立て）。古いサーバーでは無い（画面は、敵の頭上の予告の合計で代わりにする）。 */
+  outlook?: BattleOutlookDto | null
+}
+
+/** 戦闘の判断支援の値（Core が、本番の解決と同じ計算で求める。画面では計算しない。読むのは v2/battle/outlook.ts）。 */
+export type BattleOutlookDto = {
+  allies: BattleOutlookAllyDto[]
+  enemies: BattleOutlookEnemyDto[]
+}
+
+/** 味方 1 人が、このターンに受けるアタックの見立て。 */
+export type BattleOutlookAllyDto = {
+  instanceId: string
+  /** この味方に当たると決まっているアタックの合計（単体の相手・かばう・護衛の肩代わりを解決した後。ブロック・バリアで防ぐ前）。ランダムの分は含まない。 */
+  incomingTotal: number
+  /** だれに当たるかが決まっていない、ランダムなアタックの分（incomingTotal には含まない）。 */
+  incomingRandomTotal: number
+  /** アタックの回数。 */
+  hits: number
+  /** 今のブロック・バリアで防いだ後の、HP の減りの見込み。 */
+  hpLossAfterBlock: number
+  /** ジャストガードまでに足りないブロックの量（0 = 今のブロックでジャストガードになる）。出せない時は null。 */
+  justGuardShortfall?: number | null
+  /** 見立てに入っていない物がある（敵がこれから引くカード・ランダムな効果など）。値は確定ではない。 */
+  hasUncertain: boolean
+}
+
+/** 敵 1 体の見立て。 */
+export type BattleOutlookEnemyDto = {
+  instanceId: string
+  /** 今予約しているアタックを解決すると、この敵を倒せる。 */
+  killableByReserved: boolean
+  /** この敵のアタックの合計（補正を入れた後）と、補正を入れる前の値。違えば、増えている・減っている。 */
+  attackTotal: number
+  attackBaseTotal: number
 }
 
 export type FinisherRecordCardDto = {
@@ -1044,6 +1084,8 @@ export type RoomSeatDto = {
   ready: boolean
   /** ハブにつながっているか。 */
   connected: boolean
+  /** 持ち込むサモンカード（選んでいなければ null。持ち込みを受け付けないサーバーでは無い）。 */
+  summonCardId?: string | null
 }
 
 /** ルーム（番号で集まって一緒に遊ぶ）。myMemberId は、問い合わせた人の席。 */
