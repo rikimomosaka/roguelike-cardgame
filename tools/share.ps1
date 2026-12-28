@@ -7,7 +7,7 @@
 #
 # やること:
 #   1. サーバーを「Share」環境でビルド・起動する（開発用の API は無効。データ管理画面で調整したデータは読む）。
-#      友達のアカウント・セーブは src/Server/data-share/ に保存する（開発用の data-local とは別）。
+#      保存先は -DataDirectory（省略時は src/Server/data-share/）。起動前に控えて読み込みを確認する。
 #   2. クライアントを本番ビルドし、vite preview で出す（DEBUG ボタン・開発メニューは本番ビルドで消える）。
 #   3. Cloudflare Quick Tunnel で https://〜.trycloudflare.com の URL を付ける（アカウント不要・無料）。
 #      URL は起動するたびに変わる。表示された URL を友達に送る。
@@ -15,19 +15,24 @@
 param(
   [switch]$LocalOnly,
   [switch]$NoBuild,
-  [int]$ServerPort = 5450,
-  [int]$ClientPort = 5451
+  [ValidateRange(1,65535)][int]$ServerPort = 5450,
+  [ValidateRange(1,65535)][int]$ClientPort = 5451,
+  [ValidateNotNullOrEmpty()][string]$DataDirectory,
+  [ValidateNotNullOrEmpty()][string]$BackupDirectory,
+  [ValidateRange(1,2147483647)][int]$BackupCount = 10
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'share-backup.ps1')
 $Root = Split-Path -Parent $PSScriptRoot
 $Work = Join-Path $Root 'tmp\share'
 $BinDir = Join-Path $PSScriptRoot 'share\bin'
 $ServerOut = Join-Path $Work 'server'
+$ServerDll = Join-Path $ServerOut 'Server.dll'
+$BuildFile = Join-Path $Work 'build.json'
 # 4173 が配信中の src/Client/dist を消さない。build と preview はどちらも src/Client から実行。
 $ClientOut = '../../tmp/share/client'
 $Cloudflared = Join-Path $BinDir 'cloudflared.exe'
-New-Item -ItemType Directory -Force -Path $Work, $BinDir | Out-Null
 
 function Write-Step($text) { Write-Host "`n== $text" -ForegroundColor Cyan }
 
@@ -35,37 +40,98 @@ function Test-PortFree([int]$port) {
   [System.Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners().Port -notcontains $port
 }
 
+if ($ServerPort -eq $ClientPort) { throw 'サーバーと画面のポートは分けてください。' }
 foreach ($port in @($ServerPort, $ClientPort)) {
   if (-not (Test-PortFree $port)) {
-    throw "ポート $port が使用中です。前回の共有が残っていないか確認してください（tools\share-stop.ps1 で止められます）。"
+    throw "ポート $port が使用中です。-ServerPort と -ClientPort で空いているポートを指定してください。"
   }
 }
 
-# --- cloudflared（初回だけ公式の GitHub リリースから取得。インストール不要の単体の実行ファイル） ---
+# --- 控え（ビルド・ダウンロード・起動より先に、毎回 1 回） ---
+$defaultData = Join-Path $Root 'src\Server\data-share'
+if (-not $DataDirectory) { $DataDirectory = $defaultData }
+$DataDirectory = Get-ShareDirectory $DataDirectory
+if (-not $BackupDirectory) {
+  $BackupDirectory = if ($DataDirectory -eq $defaultData) { Join-Path $Work 'backups' } else { "$DataDirectory.backups" }
+}
+$BackupDirectory = Get-ShareDirectory $BackupDirectory
+foreach ($path in @($DataDirectory, $BackupDirectory)) {
+  foreach ($output in @($ServerOut, (Join-Path $Work 'client'), (Join-Path $Root 'src\Client\public'))) {
+    if (Test-SharePathOverlap $path $output) { throw '保存先と控え先はビルド・配信する場所から離してください。' }
+  }
+}
+Write-Step "セーブを控えています（保存先 $DataDirectory）"
+$pending = New-ShareBackup $DataDirectory $BackupDirectory
+[void][IO.Directory]::CreateDirectory($Work)
+
+$commit = git -C $Root rev-parse --short HEAD
+if ($LASTEXITCODE -ne 0) { throw 'コミットを確認できません。' }
+$changes = git -C $Root status --porcelain
+if ($LASTEXITCODE -ne 0) { throw '作業ツリーを確認できません。' }
+if ($changes) { Write-Warning '作業ツリーに未コミットの変更があります。' }
+
+function Write-ShareRecord([string]$Mode) {
+  $line = [ordered]@{
+    startedAt = [DateTimeOffset]::Now.ToString('o')
+    mode = $Mode
+    commit = $build.commit
+    stamp = $build.stamp
+    dirty = $build.dirty
+    dataDirectory = $DataDirectory
+    worktree = $Root
+    backup = $backup
+  } | ConvertTo-Json -Compress
+  [IO.File]::AppendAllText((Join-Path $Work 'releases.jsonl'), $line + [Environment]::NewLine)
+}
+
+# --- ビルド ---
+if ($NoBuild) {
+  if (-not [IO.File]::Exists($BuildFile)) {
+    throw '版の記録付きの共有用ビルドが見つかりません。-NoBuild を外して実行してください。'
+  }
+  $build = [IO.File]::ReadAllText($BuildFile) | ConvertFrom-Json
+  if (-not $build.commit -or -not $build.stamp) { throw '版の記録が不正です。-NoBuild を外して実行してください。' }
+  Write-Host "前回のビルドを使います（$($build.stamp)）。"
+  if ($build.dirty) { Write-Warning 'このビルドには未コミットの変更が含まれます。' }
+} else {
+  # 途中で失敗したビルドを以前の版として再利用しない。
+  [IO.File]::Delete($BuildFile)
+  $build = @{ commit = $commit; stamp = "$(Get-Date -Format 'MM-dd') $commit"; dirty = [bool]$changes }
+  $previousStamp = $env:RCG_BUILD_STAMP
+  try {
+    $env:RCG_BUILD_STAMP = $build.stamp
+    Write-Step "サーバーをビルドしています（$env:RCG_BUILD_STAMP）"
+    dotnet build (Join-Path $Root 'src\Server\Server.csproj') -c Release -o $ServerOut --nologo -v q -m:1
+    if ($LASTEXITCODE -ne 0) { throw 'サーバーのビルドに失敗しました。' }
+
+    Write-Step 'クライアントを本番ビルドしています'
+    Push-Location (Join-Path $Root 'src\Client')
+    try {
+      npx vite build --logLevel warn --outDir $ClientOut --emptyOutDir
+      if ($LASTEXITCODE -ne 0) { throw 'クライアントのビルドに失敗しました。' }
+    } finally { Pop-Location }
+  } finally { $env:RCG_BUILD_STAMP = $previousStamp }
+}
+if (-not ([IO.File]::Exists($ServerDll) -and [IO.File]::Exists("$Work\client\index.html"))) {
+  throw '共有用のビルドが見つかりません。-NoBuild を外して実行してください。'
+}
+if (-not $NoBuild) { [IO.File]::WriteAllText($BuildFile, ($build | ConvertTo-Json -Compress)) }
+
+Write-Step '控えたセーブを読み込んでいます'
+dotnet $ServerDll --check-share-saves (Join-Path $pending 'data')
+if ($LASTEXITCODE -ne 0) { throw '読み込めないセーブがあります。元と未確定の控えを残し、起動を中止しました。' }
+$backup = Complete-ShareBackup $pending $DataDirectory $BackupCount
+Write-Host "控え: $backup"
+
 if (-not $LocalOnly -and -not (Test-Path $Cloudflared)) {
   Write-Step 'cloudflared を取得しています（初回のみ）'
+  [void][IO.Directory]::CreateDirectory($BinDir)
   $url = 'https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe'
   Invoke-WebRequest -Uri $url -OutFile $Cloudflared -UseBasicParsing
 }
 
-# --- ビルド ---
-if (-not $NoBuild) {
-  Write-Step 'サーバーをビルドしています'
-  dotnet build (Join-Path $Root 'src\Server\Server.csproj') -c Release -o $ServerOut --nologo -v q -m:1
-  if ($LASTEXITCODE -ne 0) { throw 'サーバーのビルドに失敗しました。' }
-
-  Write-Step 'クライアントを本番ビルドしています'
-  Push-Location (Join-Path $Root 'src\Client')
-  try {
-    npx vite build --logLevel warn --outDir $ClientOut --emptyOutDir
-    if ($LASTEXITCODE -ne 0) { throw 'クライアントのビルドに失敗しました。' }
-  } finally { Pop-Location }
-}
-if (-not (Test-Path (Join-Path $Work 'client\index.html')) -or -not (Test-Path (Join-Path $ServerOut 'Server.dll'))) {
-  throw '共有用のビルドが見つかりません。-NoBuild を外して実行してください。'
-}
-
 $procs = @()
+$previousTarget = $env:VITE_API_TARGET
 try {
   # --- サーバー（Share 環境） ---
   Write-Step "サーバーを起動しています（http://localhost:$ServerPort）"
@@ -73,8 +139,9 @@ try {
   $procs += Start-Process -FilePath 'dotnet' -PassThru -WindowStyle Hidden `
     -WorkingDirectory (Join-Path $Root 'src\Server') `
     -RedirectStandardOutput $serverLog -RedirectStandardError (Join-Path $Work 'server.err.log') `
-    -ArgumentList @((Join-Path $ServerOut 'Server.dll'), '--urls', "http://localhost:$ServerPort",
-                    '--environment', 'Share', '--contentRoot', (Join-Path $Root 'src\Server'))
+    -ArgumentList @("`"$ServerDll`"", '--urls', "http://localhost:$ServerPort",
+                    '--environment', 'Share', '--contentRoot', "`"$Root\src\Server`"",
+                    '--DataStorage:RootDirectory', "`"$DataDirectory`"")
 
   # --- クライアント（本番ビルドを vite preview で。/api はサーバーへ中継） ---
   Write-Step "クライアントを起動しています（http://localhost:$ClientPort）"
@@ -103,6 +170,7 @@ try {
   Write-Host "ローカルで起動しました: http://localhost:$ClientPort" -ForegroundColor Green
 
   if ($LocalOnly) {
+    Write-ShareRecord 'LocalOnly'
     Write-Host "`n-LocalOnly のため公開はしていません。確認が終わったら Enter で止めます。" -ForegroundColor Yellow
     [void](Read-Host)
     return
@@ -153,6 +221,7 @@ try {
   if (-not $publicUrl) {
     throw "トンネルの URL を取得できませんでした（$lastReason）。Cloudflare 側の一時的な制限のことが多いので、数分おいてからもう一度実行してください。ログ: $tunnelLog"
   }
+  Write-ShareRecord 'Share'
   Set-Content -Path (Join-Path $Work 'url.txt') -Value $publicUrl -Encoding UTF8
 
   Write-Host "`n===============================================" -ForegroundColor Green
@@ -170,6 +239,6 @@ finally {
       Stop-Process -InputObject $p -ErrorAction Continue
     }
   }
-  Remove-Item Env:VITE_API_TARGET -ErrorAction SilentlyContinue
+  $env:VITE_API_TARGET = $previousTarget
   Write-Host '停止しました。' -ForegroundColor Yellow
 }

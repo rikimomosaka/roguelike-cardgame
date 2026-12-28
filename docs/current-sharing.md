@@ -2,16 +2,16 @@
 
 > 更新日: 2026-12-28
 
-`tools\share.cmd` をダブルクリック（または `powershell -ExecutionPolicy Bypass -File tools\share.ps1`）。
+既定の保存先で公開する時は `tools\share.cmd` をダブルクリック。**外部の保存先へ移した後は、毎回 `-DataDirectory` を付ける。** 更新の前に下の「公開前の確認」を行う。
 
-1. サーバーを **Share 環境** で起動する（ポート 5450）。
+1. 保存先を丸ごと控え、ビルドした Server で控えを検査してから **Share 環境** で起動する（ポート 5450）。
    - 通常のキャラ選択とルームでは **セラ・シオン・カイン** だけが選べる。ほかの9人は「準備中」で初期デッキも非公開。セレスも準備中、つかさはチュートリアル専用。
    - 共有用の本番ビルドは第1層のボス報酬で「帰還する」のみ選べる。ルームはホストが帰還し、ゲストは受け取り後に待つ。Share・Production の Server はボス報酬の proceed を409で拒否する。
    - 本番版の AUTO は「曲を聴く」と同じ test アカウントだけ（大文字小文字を区別しない）。開発サーバーは従来どおり。公開前の確認では通常アカウントと test で表示と A キーを比較する。
    - 管理・旧開発・デバッグ API は Server と preview の両方で無効（404）。
    - ゲームデータ管理で調整したデータ（`data-local/dev-overrides`）は読む（書き換えはしない）。設定は `src/Server/appsettings.Share.json`。
-   - 友達のアカウント・セーブは **起動した作業ツリーの** `src/Server/data-share/` に保存する（開発用の `data-local` とは別。git 管理外）。別の作業ツリーのセーブは自動では引き継がれない。
-   - `Server.csproj` で両方の保存先をビルド・発行時のコピーから除外する。保存データは起動時に指定した保存先から読み書きする。
+   - 友達のアカウント・セーブの既定は **起動した作業ツリーの** `src/Server/data-share/`。別の作業ツリーに自動では引き継がれない。外部の同じ保存先を指定すれば作業ツリーが変わっても続けられる。
+   - `Server.csproj` は `data-local/` と `data-share/` をビルド・発行時のコピーから除外する。保存先を変える場合は作業ツリーの外を勧める。
 2. クライアントを `tmp/share/client/` に本番ビルドし、`vite preview` で出す（ポート 5451、`/api` と `/hubs` を5450へ中継）。4173が使う `src/Client/dist/` は更新しない。DEBUG ボタンと開発メニューは本番ビルドで消える。
    - 起動時に5451経由のカタログで、非表示を除いた選択可能な ID が `default`・`striker_shion`・`striker_cain` の3つと一致するか確認する。不一致なら公開前に停止する。
 3. Cloudflare Quick Tunnel（無料・アカウント不要）で `https://〜.trycloudflare.com` を付ける。cloudflared は初回に公式 GitHub リリースから `tools/share/bin/` へ取得する。
@@ -20,7 +20,72 @@
 - URL は起動するたびに変わる。今回の窓に「共有 URL」として出たものを使う（`tmp/share/url.txt` にも保存。以前の値が残ることがある）。送る前に自分の端末で開いて確認する。
 - 公開中は PC がスリープしないようにし、ネット接続とこの窓を維持する。終了は共有の窓で Enter を押して「停止しました」を確認する。
 - 窓を閉じてプロセスが残った時の `tools\share-stop.ps1` は、5450・5451の待受とすべての cloudflared を止める。ほかの用途で使っていないことを先に確認する。
-- 公開前に `powershell -NoProfile -ExecutionPolicy Bypass -File tools\share.ps1 -LocalOnly` でローカル確認できる。トンネルや公開 URL は作らない。保存先は通常の Share と同じ。終了は Enter。`-NoBuild` は既に作成済みの共有用ビルドを再利用するときだけ使う。
+
+## 保存先・控え・公開の記録
+
+リポジトリ直下の PowerShell から実行する。`tools\share.cmd` も引数をそのまま渡す。
+
+| 引数 | 省略した時 | 使い方 |
+|---|---|---|
+| `-DataDirectory` | `src/Server/data-share` | Server の `DataStorage:RootDirectory` に渡す。相対パスは実行場所から解決。存在しなければ空で作るので、更新時は旧データを写した場所か必ず確認する。 |
+| `-BackupDirectory` | 既定の保存先なら `tmp/share/backups`、それ以外は保存先の末尾に `.backups` を付けた隣のフォルダー | 保存先とは互いに含まない場所を選ぶ。どちらもリンクやビルド・配信先を避ける。 |
+| `-BackupCount` | 10 | 1 以上。控え先の中で同じ保存先の確定済み世代だけを古い順に整理する。 |
+| `-ServerPort` / `-ClientPort` | 5450 / 5451 | それぞれ空いている別のポートを指定できる。 |
+| `-LocalOnly` | 指定なしで公開 | トンネルを開かない。**保存先には書き込む**ので、試遊には写しを指定する。終了は Enter。 |
+| `-NoBuild` | 毎回ビルド | 同じ作業ツリーで確認済みのビルドを再利用。控えと検査は省略しない。`tmp/share/build.json` がない旧ビルドは作り直す。 |
+
+- 空きポートを確認後、ビルドやトンネル取得より先に 1 回、認証用の鍵・履歴・ルーム・`.bak` を含むフォルダー全体をコピーする。控えも本体と同じ扱いで、Git や配信先に置かず、第三者に渡さない。
+- 控えの `data` を読み取り専用で検査する。ソロとルームのランは本体と `.json.bak` をそれぞれ `RunStateSerializer` で読み、旧版を v12 まで読み替える。アカウント・図鑑（コレクション）・履歴・ルーム・音量・チュートリアルも読み、種類ごとの件数と失敗数を出す。ファイル名・内容は出さず、自動復元もしない。
+- 成功した控えは `rcg-日付-時刻-秒の端数-識別子/data/`。コピー・読み込み・世代整理が失敗したら公開しない。検査を通るまでは過去の世代を削除しない。中断時の `.pending` は未確定で世代数の対象外。内容を確認するまで復旧には使わない。
+- ビルド前に `RCG_BUILD_STAMP` を `MM-dd 短いコミット`（例 `12-28 a1b2c3d`）に設定する。未コミットの変更は警告し、起動は続ける。
+- 起動成功ごとに Git 管理外の `tmp/share/releases.jsonl` に 1 行を追記する。日時・種別（`Share` / `LocalOnly`）・ビルドのコミットと印・ビルド時の未コミット変更の有無・保存先・作業ツリー・控えの場所を残す。`-NoBuild` の時は再利用したビルドの版が残る。
+
+### 旧セーブの写しで公開前の確認
+
+公開中に試す場合は、**別の作業ツリー・別ポート・確定済みの控えの写し**を使う。同じツリーではビルド先とログが重なる。控えがまだ無い場合は、更新時に旧版を停止して書き込みがない状態で旧保存先を写す。
+
+1. 下のコードを実行し、控えの `data`（または停止済みの旧保存先）の絶対パスを入力する。新しい試遊用の写しを作り、起動時に自動検査も行う。
+
+```powershell
+$from = Read-Host '確定済みの控えの data または停止済みの旧保存先'
+$trial = Join-Path $PWD ("tmp\share\trial-" + [guid]::NewGuid().ToString('N') + '\.e2e-data')
+New-Item -ItemType Directory -Path (Split-Path $trial) -ErrorAction Stop | Out-Null
+Copy-Item -LiteralPath $from -Destination $trial -Recurse -Force -ErrorAction Stop
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\share.ps1 -LocalOnly -DataDirectory $trial -ServerPort 15870 -ClientPort 15871
+```
+
+2. `http://127.0.0.1:15871/` で自分の確認用アカウントにログインし、次の表を確かめる。異常があれば公開を見送る。終わったら共有用の窓で Enter を押す。
+3. **読み込み検査だけ**を再実行する時は、対象版をビルドしたツリーで `dotnet tmp/share/server/Server.dll --check-share-saves "$trial"`。終了コード 0 で成功。Web サーバーは起動しない。
+
+### 公開前の確認表
+
+- [ ] 通常アカウントでは戦闘の AUTO が表示されず、A キーでも動かない。
+- [ ] `test` では戦闘の AUTO が表示され、ボタンと A キーで使える。
+- [ ] 第 1 層のボス報酬後は「帰還する」だけを選べる。ルームはホストが帰還し、ゲストは受け取り後に待つ。
+- [ ] 旧セーブの写しにログインして「続きから」で進められ、コレクションと履歴も読める。
+- [ ] 2 人でルームに入り、別々のキャラで 1 戦して報酬まで進める。
+- [ ] スマホの縦持ちで画面が横向きに収まり、タップとドラッグの位置が合う（PC での予備確認は縦長の窓で `?shell=1`）。
+- [ ] 音をオンにすると曲と効果音が鳴り、オフにすると両方止まる。
+- [ ] Server と preview の両方で `GET /api/v1/admin/work`、`GET /api/dev/meta`、`POST /api/v1/debug/damage` がすべて 404 になる。
+
+### 保存先の移行と公開版の更新
+
+1. 更新時期と保存先が決まってから、全員の操作が終わったことを確認し、旧版の窓で Enter を押して停止する。
+2. 初回の移行時は、**旧版を出したツリー**の `src\Server\data-share` 全体を未使用の場所へ写す。下は候補の例。元は残し、既存の別データには重ねない。
+
+```powershell
+$old = Read-Host '旧版が使っていた保存先の絶対パス'
+$live = 'C:\Users\Metaverse\rcg-share-data'
+if (Test-Path -LiteralPath $live) {
+    throw '移行先が既にあります。別の未使用の場所を指定してください。'
+} else {
+    Copy-Item -LiteralPath $old -Destination $live -Recurse -Force -ErrorAction Stop
+}
+```
+
+3. 移行時は `powershell -NoProfile -ExecutionPolicy Bypass -File tools\share.ps1 -LocalOnly -DataDirectory $live -ServerPort 15870 -ClientPort 15871` で起動し、検査件数とログインを確かめて Enter で止める。プレイを進める確認は上の試遊用の写しで行う。次回以降は同じ `$live` を使い、旧版から再コピーしない。
+4. 確認済みの版から `powershell -NoProfile -ExecutionPolicy Bypass -File tools\share.ps1 -DataDirectory $live` で公開する。移行しない場合も、旧版が使っていた保存先を絶対パスで指定する。
+5. 最新の記録の版・保存先・控えを照合し、自分で新しい共有先を開いてから友達に知らせる。失敗時は元を上書きせず、控えを別の場所に写して `-LocalOnly` で復旧を確認する。
 
 ### 選択できるキャラの設定
 
