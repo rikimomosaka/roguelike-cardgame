@@ -1,7 +1,7 @@
 # push と pull request のたびに、手元で流しているのと同じ確認を自動で行う。
 #   - server: Core / Server のビルドと xUnit（dotnet test）
 #   - client: 型チェック・lint・vitest・本番ビルド
-#   - e2e: 実際のブラウザ（Chrome）で画面を操作する Playwright のテスト（試験運用中。落ちても全体は失敗にしない）
+#   - e2e: Playwright / Chrome。tools/e2e-core.txt の 8 件は必須、残りは試験運用
 # 開発環境に合わせて Windows で動かす（パスの区切りや大文字小文字の扱いを手元と同じにするため）。
 name: CI
 
@@ -62,8 +62,6 @@ jobs:
     name: E2E (Playwright / Chrome)
     runs-on: windows-latest
     timeout-minutes: 30
-    # 試験運用中: CI の環境で安定して通ると分かるまでは、落ちても全体を失敗にしない。
-    continue-on-error: true
     defaults:
       run:
         working-directory: src/Client
@@ -78,15 +76,27 @@ jobs:
           cache: npm
           cache-dependency-path: src/Client/package-lock.json
       - name: Install
+        id: install
         run: npm ci
-      # ブラウザは実行環境に入っている Chrome を使う（playwright.config.ts の channel）。
-      # サーバー（5115）と画面（5174）は Playwright が自分で起動する。
-      - name: E2E
-        run: npx playwright test
+      - name: E2E core (required)
+        id: core
+        working-directory: .
+        run: .\tools\e2e-core.cmd
+      - name: E2E remaining (experimental)
+        id: trial
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        continue-on-error: true
+        run: npx playwright test --test-list-invert ../../tools/e2e-core.txt
       - name: Upload failure traces
-        if: failure()
+        if: ${{ !cancelled() && (steps.core.outcome == 'failure' || steps.trial.outcome == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: e2e-test-results
-          path: src/Client/test-results
+          # .artifacts 以下からはログと画像・トレースだけを選び、.e2e-data は含めない。
+          include-hidden-files: true
+          path: |
+            .artifacts/e2e-core/*/playwright.log
+            .artifacts/e2e-core/*/test-results/**
+            docs/agent-log/*-e2e-core-result.md
+            src/Client/test-results
           retention-days: 7

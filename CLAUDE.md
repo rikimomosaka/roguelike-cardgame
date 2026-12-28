@@ -24,6 +24,7 @@ dotnet test                       # .NET のテスト（作業中は --filter �
    自分の確認は、別のポートと、名前が `.e2e-data` で終わる自分のデータフォルダーで行う。出力先がぶつかる時は `dotnet test … --artifacts-path <自分のフォルダー>`。
 2. **フロントのテストは大文字ドライブのパス（`C:\...`）から流す**（`src/Client` で `npx vitest run <対象>`・`npx playwright test <対象>`）。小文字の `c:\...` からだと全ファイルが落ちる（コードの問題ではない）。
 3. **テストは関係範囲に絞り、全件は最後に 1 回。** lint はエラー 0 を保つ。画面を変えたら関係する E2E も流す（E2E は 5115・5174 を使う。中断したら残ったプロセスを片付ける）。
+   統合のたびにリポジトリ直下で `.\tools\e2e-core.cmd` を 1 回流す（`tools/e2e-core.txt` の 8 件は CI でも必須、残りは試験運用。結果の置き場所は[開発の手引き](docs/current-dev-guide.md) §3）。
    大きな変更の後は、ランを通しで歩く確認（`RCG_WALK=all npx playwright test run-walk`）。テストがソースや CSS を読む時は、改行を LF にそろえてから比べる。
 4. **カードを足した・消した・レアリティやタイプを変えた後は `node tools/card-codes.mjs`**（管理番号と一覧表を作り直す。しないと Core のテストが落ちる）。
    効果や枚数を変えた後は査定一覧も作り直す（`node tools/card-value-audit.mjs > docs/card-value-audit.md`）。

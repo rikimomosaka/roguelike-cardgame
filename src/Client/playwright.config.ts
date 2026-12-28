@@ -3,8 +3,15 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
 const configDirectory = path.dirname(fileURLToPath(import.meta.url))
-const e2eDataDirectory = path.join(configDirectory, '.e2e-data')
-const e2eArtifactsDirectory = path.resolve(configDirectory, '..', '..', '.artifacts', `e2e-${process.pid}`)
+// 統合確認は毎回空の専用ディレクトリ。通常の E2E の保存先・管理者登録には触れない。
+const coreDir = process.env.RCG_E2E_CORE_DIR
+const e2eDataDirectory = path.join(coreDir ?? configDirectory, '.e2e-data')
+const e2eArtifactsDirectory = coreDir
+  ? path.join(coreDir, 'build')
+  : path.resolve(configDirectory, '..', '..', '.artifacts', `e2e-${process.pid}`)
+const apiURL = `http://127.0.0.1:${Number(process.env.RCG_E2E_API_PORT ?? 5115)}`
+const clientPort = Number(process.env.RCG_E2E_CLIENT_PORT ?? 5174)
+const clientURL = `http://127.0.0.1:${clientPort}`
 process.env.RCG_E2E_SERVER_DLL ??= path.join(e2eArtifactsDirectory,'bin','Server','debug','Server.dll')
 const browserChannel = process.env.PLAYWRIGHT_BROWSER_CHANNEL === 'msedge'
   ? 'msedge'
@@ -26,9 +33,9 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: [['list']],
   outputDir: 'test-results/e2e-artifacts',
-  globalSetup: './e2e/global-setup.ts',
+  globalSetup: coreDir ? undefined : './e2e/global-setup.ts',
   use: {
-    baseURL: 'http://127.0.0.1:5174',
+    baseURL: clientURL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
@@ -44,15 +51,15 @@ export default defineConfig({
     {
       // Use an isolated artifacts directory so a normal dev Server on 5114
       // cannot lock this run's assemblies while Playwright builds them.
-      command: `dotnet run --project ../Server --artifacts-path "${e2eArtifactsDirectory}" --no-launch-profile --urls http://127.0.0.1:5115`,
-      url: 'http://127.0.0.1:5115/api/v1/catalog/cards',
+      command: `dotnet run --project ../Server --artifacts-path "${e2eArtifactsDirectory}" --no-launch-profile --urls ${apiURL}`,
+      url: `${apiURL}/api/v1/catalog/cards`,
       // CI のまっさらな環境では、パッケージの復元とビルドからになるので長めに待つ。
       timeout: process.env.CI ? 300_000 : 120_000,
       reuseExistingServer: false,
       env: {
         // A distinct environment keeps local data-local/dev-overrides out of E2E.
         ASPNETCORE_ENVIRONMENT: 'E2E',
-        Admin__Origin: 'http://127.0.0.1:5174',
+        Admin__Origin: clientURL,
         DataStorage__RootDirectory: e2eDataDirectory,
         // カードのテストプレイ（開発用の入口）を E2E でも使えるようにする（既定は無効）。
         Playtest__Enabled: 'true',
@@ -78,14 +85,14 @@ export default defineConfig({
     },
     {
       command: measureNetwork
-        ? 'npx vite build --logLevel warn && npx vite preview --port 5174 --strictPort --host 127.0.0.1'
+        ? `npx vite build --logLevel warn && npx vite preview --port ${clientPort} --strictPort --host 127.0.0.1`
         : 'npm run dev -- --host 127.0.0.1 --strictPort',
-      url: 'http://127.0.0.1:5174',
+      url: clientURL,
       timeout: 120_000,
       reuseExistingServer: false,
       env: {
-        VITE_DEV_PORT: '5174',
-        VITE_API_TARGET: 'http://127.0.0.1:5115',
+        VITE_DEV_PORT: String(clientPort),
+        VITE_API_TARGET: apiURL,
         RCG_PREVIEW_CACHE: 'always',
       },
     },

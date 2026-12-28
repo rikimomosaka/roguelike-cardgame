@@ -46,7 +46,9 @@ dotnet test
 - Node 25 以降（この PC は 26）では、Node 自身の localStorage が jsdom の物を隠してテストが落ちるので、`src/Client/vitest.config.ts` が
   テストを動かす側の Node にだけ `--no-experimental-webstorage` を渡している（2026-12-12〜。`NODE_OPTIONS` を自分で付ける必要は無い。Node 20 の CI では何も渡さない）。
 - push・pull request のたびに GitHub Actions（`.github/workflows/ci.yml`）が、dotnet の全テストとクライアントの型チェック・lint・vitest・本番ビルドを流す（2026-12-05〜）。
-  lint はエラー 0 を保つ。E2E（`npx playwright test`）は CI では試験運用中で、落ちても全体は失敗にならない。画面を変えたら手元でも流す（2026-12-05 に全て通る状態へ直した）。
+  lint はエラー 0 を保つ。画面を変えたら関係する E2E を手元でも流す。
+  統合のたびにリポジトリ直下で `.\tools\e2e-core.cmd` を 1 回流す（`tools/e2e-core.txt` の 8 件は CI でも必須、残りは試験運用）。
+  結果は `docs/agent-log/<日付>-e2e-core-result.md`（同日は最新の 1 回）、全文ログと画像は `.artifacts/e2e-core/` に残る。
   E2E で動きの量を変える時は `src/Client/e2e/motion.ts` を使う（動きの量はゲーム内の設定だけで決まり、`page.emulateMedia({ reducedMotion })` では変わらない）。
 - ランを最初から結果画面まで自動で歩く確認（2026-12-06〜）: `RCG_WALK=all npx playwright test run-walk`（ストライカー 3 人。名前を書けば 1 人。1 人 10 分ほど掛かるので、ふだんの E2E と CI では飛ばす）。
   戦闘・報酬・イベント・休憩・商人・マップを通して、画面のエラー・サーバーの 5xx・進めなくなる所を探す。大きな変更の後に流す。

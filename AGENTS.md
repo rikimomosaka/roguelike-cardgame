@@ -25,6 +25,8 @@ dotnet test
 - 作業中は `dotnet test tests/Core.Tests --filter "FullyQualifiedName~CardPool"` などで関係範囲に絞る。カード・データの変更時はコミット前に Core のカタログ・戦闘・報酬と Server の取得経路を確認する。全件確認が必要な時は最後に 1 回。CI 待ちや長い対戦シミュレーションは依頼に合わせる。
 - 開発サーバーは Server 5114、Vite 5173。起動中の Server と出力先が競合する時は `dotnet test tests/Server.Tests --artifacts-path tmp/server-tests` を使う。試遊用 `test` の認証情報は記録しない。サーバーを止めた場合は作業後に最新の状態で起動し直す。
 - Client の確認は `src/Client` で `npx vitest run <対象>`、画面を変更した時は関係する `npx playwright test <対象>` も実行する。Windows はドライブ名を大文字にし、ソースの比較では改行を LF にそろえる。中断した E2E が起動した 5115 のプロセスは片付ける。
+- 統合のたびにリポジトリ直下で `.\tools\e2e-core.cmd` を1回流す（CI も同じ8件が必須、残りは試験運用）。
+  結果は `docs/agent-log/<日付>-e2e-core-result.md`（同日は最新の1回）、全文ログと画像は `.artifacts/e2e-core/` に残る。
 
 - 開発版は通常12人のラン開始を許可し、Share はストライカー3人に限定する。試遊の9人は `appsettings.Development.json` の `Characters:PlayableIds` にだけ登録する。変更後は `CharacterTrialTests`、`CharacterTrialApiTests`、`PlaytestRunTests` で初期デッキと公開範囲を確認する。
 - [商人の取引](docs/current-gold-spec.md)はソロ・ルームとも2人以上。ソロでのキャラ切替と承認、ルームでの承認とCPU宛のみ即時決済、削除の取引禁止を `MerchantTradeTests` と両画面で確認する。
