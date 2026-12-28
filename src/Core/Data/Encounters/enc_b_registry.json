@@ -1,0 +1,8 @@
+{
+  "id": "enc_b_registry",
+  "act": 1,
+  "tier": "Boss",
+  "enemyIds": [
+    "lost_registrar"
+  ]
+}

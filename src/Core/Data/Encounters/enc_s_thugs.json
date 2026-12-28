@@ -1,1 +1,1 @@
-{ "id": "enc_s_thugs", "act": 1, "tier": "Strong", "enemyIds": ["bandit", "ogre"] }
+{ "id": "enc_s_thugs", "act": 1, "tier": "Strong", "enemyIds": ["bandit", "ogre"], "eventOnly": true }

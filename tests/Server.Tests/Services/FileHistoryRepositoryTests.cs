@@ -43,12 +43,18 @@ public class FileHistoryRepositoryTests
                 Id: 0, Row: 0, Column: 0,
                 Kind: RoguelikeCardGame.Core.Map.TileKind.Start,
                 OutgoingNodeIds: System.Collections.Immutable.ImmutableArray<int>.Empty)));
+        const string oldSummon = "summon.jaw_worm.r2.c1.hf.own_strength_1";
+        s = s with { Deck = s.Deck.Add(new CardInstance(oldSummon)), EncounteredEnemyIds = ["jaw_worm"] };
         var rec = RunHistoryBuilder.From("acc1", s, fakeMap, RunProgress.Cleared);
 
         await repo.AppendAsync("acc1", rec, CancellationToken.None);
         var list = await repo.ListAsync("acc1", CancellationToken.None);
         Assert.Single(list);
         Assert.Equal(rec.RunId, list[0].RunId);
+        Assert.Equal(oldSummon, list[0].FinalDeck[^1].Id);
+        Assert.Equal(oldSummon, Assert.Single(list[0].BroughtBackSummonCardIds));
+        Assert.True(cat.TryGetCard(oldSummon, out _));
+        Assert.True(cat.Enemies.ContainsKey(Assert.Single(list[0].EncounteredEnemyIds)));
 
         Directory.Delete(dir, recursive: true);
     }

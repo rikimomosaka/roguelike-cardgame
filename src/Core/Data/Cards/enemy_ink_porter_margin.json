@@ -1,0 +1,37 @@
+{
+  "id": "enemy_ink_porter_margin",
+  "code": "M1FXS07",
+  "name": "余白の疼き",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy ink_porter unique",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "side": "enemy",
+            "name": "weak",
+            "amount": 2
+          },
+          {
+            "action": "addCard",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 1,
+            "cardRefId": "curse_ache",
+            "pile": "discard"
+          }
+        ]
+      }
+    }
+  ]
+}

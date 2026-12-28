@@ -1,0 +1,38 @@
+{
+  "id": "lantern_carp",
+  "name": "送り灯の空鯉",
+  "imageId": "lantern_carp",
+  "hp": 40,
+  "act": 1,
+  "heightTier": 4,
+  "tier": "Strong",
+  "attack": 7,
+  "defense": 4,
+  "initialEnergy": 0,
+  "energyPerTurn": 1,
+  "drawPerTurn": 1,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "deck": [
+    {
+      "cardId": "enemy_lantern_carp_embers",
+      "count": 3
+    },
+    {
+      "cardId": "enemy_common_attack",
+      "count": 3
+    },
+    {
+      "cardId": "enemy_common_defend",
+      "count": 2
+    },
+    {
+      "cardId": "enemy_common_weaken",
+      "count": 1
+    },
+    {
+      "cardId": "enemy_common_prepare",
+      "count": 1
+    }
+  ]
+}

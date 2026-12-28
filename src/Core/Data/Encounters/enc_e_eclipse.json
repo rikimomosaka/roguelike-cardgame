@@ -1,0 +1,9 @@
+{
+  "id": "enc_e_eclipse",
+  "act": 1,
+  "tier": "Elite",
+  "enemyIds": [
+    "day_fox",
+    "night_wolf"
+  ]
+}

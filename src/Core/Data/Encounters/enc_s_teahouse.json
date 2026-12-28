@@ -1,0 +1,9 @@
+{
+  "id": "enc_s_teahouse",
+  "act": 1,
+  "tier": "Strong",
+  "enemyIds": [
+    "key_pilgrim",
+    "ladle_tanuki"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "enc_s_tithe",
+  "act": 1,
+  "tier": "Strong",
+  "enemyIds": [
+    "tithe_hook"
+  ]
+}

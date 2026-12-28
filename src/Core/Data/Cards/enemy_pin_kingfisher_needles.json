@@ -1,0 +1,46 @@
+{
+  "id": "enemy_pin_kingfisher_needles",
+  "code": "M1ZXA14",
+  "name": "針の雨",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy pin_kingfisher unique",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 40
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 40
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 40
+          }
+        ]
+      }
+    }
+  ]
+}

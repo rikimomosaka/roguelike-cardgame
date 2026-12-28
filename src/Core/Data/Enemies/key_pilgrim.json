@@ -1,0 +1,38 @@
+{
+  "id": "key_pilgrim",
+  "name": "折鍵の巡礼",
+  "imageId": "key_pilgrim",
+  "hp": 42,
+  "act": 1,
+  "heightTier": 6,
+  "tier": "Strong",
+  "attack": 7,
+  "defense": 5,
+  "initialEnergy": 0,
+  "energyPerTurn": 1,
+  "drawPerTurn": 1,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "deck": [
+    {
+      "cardId": "enemy_key_pilgrim_lock",
+      "count": 3
+    },
+    {
+      "cardId": "enemy_common_attack",
+      "count": 2
+    },
+    {
+      "cardId": "enemy_common_defend",
+      "count": 2
+    },
+    {
+      "cardId": "enemy_common_heavy_attack",
+      "count": 2
+    },
+    {
+      "cardId": "enemy_common_prepare",
+      "count": 1
+    }
+  ]
+}

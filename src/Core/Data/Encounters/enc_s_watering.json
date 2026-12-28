@@ -1,0 +1,8 @@
+{
+  "id": "enc_s_watering",
+  "act": 1,
+  "tier": "Strong",
+  "enemyIds": [
+    "sap_gardener"
+  ]
+}

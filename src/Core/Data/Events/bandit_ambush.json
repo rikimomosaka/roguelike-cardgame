@@ -12,7 +12,7 @@
       "effects": [
         {
           "type": "startBattle",
-          "encounterId": "enc_s_bandit"
+          "encounterId": "enc_s_tithe"
         }
       ],
       "resultMessage": "剣を抜いた。男は舌なめずりをして構える。"

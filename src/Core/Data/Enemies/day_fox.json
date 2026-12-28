@@ -1,0 +1,38 @@
+{
+  "id": "day_fox",
+  "name": "日輪の盾狐",
+  "imageId": "day_fox",
+  "hp": 66,
+  "act": 1,
+  "heightTier": 7,
+  "tier": "Elite",
+  "attack": 5,
+  "defense": 6,
+  "initialEnergy": 0,
+  "energyPerTurn": 2,
+  "drawPerTurn": 2,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "deck": [
+    {
+      "cardId": "enemy_day_fox_sun",
+      "count": 1
+    },
+    {
+      "cardId": "enemy_day_fox_rim",
+      "count": 3
+    },
+    {
+      "cardId": "enemy_common_attack",
+      "count": 3
+    },
+    {
+      "cardId": "enemy_common_defend",
+      "count": 1
+    },
+    {
+      "cardId": "enemy_common_heavy_defend",
+      "count": 2
+    }
+  ]
+}

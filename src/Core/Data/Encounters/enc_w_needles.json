@@ -1,0 +1,8 @@
+{
+  "id": "enc_w_needles",
+  "act": 1,
+  "tier": "Weak",
+  "enemyIds": [
+    "pin_kingfisher"
+  ]
+}

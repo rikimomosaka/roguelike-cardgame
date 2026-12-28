@@ -1,0 +1,38 @@
+{
+  "id": "orchid_reaper",
+  "name": "白蘭の刈り手",
+  "imageId": "orchid_reaper",
+  "hp": 34,
+  "act": 1,
+  "heightTier": 5,
+  "tier": "Strong",
+  "attack": 7,
+  "defense": 3,
+  "initialEnergy": 0,
+  "energyPerTurn": 1,
+  "drawPerTurn": 1,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "deck": [
+    {
+      "cardId": "enemy_orchid_reaper_reap",
+      "count": 5
+    },
+    {
+      "cardId": "enemy_common_defend",
+      "count": 2
+    },
+    {
+      "cardId": "enemy_common_attack",
+      "count": 1
+    },
+    {
+      "cardId": "enemy_common_strengthen",
+      "count": 1
+    },
+    {
+      "cardId": "enemy_common_prepare",
+      "count": 1
+    }
+  ]
+}

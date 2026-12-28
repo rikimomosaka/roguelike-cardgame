@@ -76,9 +76,9 @@
 | `UXW` | ユニバーサル 汎用 | 30 | – | – |
 | `UXV` | ユニバーサル 特別枠（Legend 等） | 1 | – | – |
 | `XXH` | カース | 9 | – | – |
-| `M1B` | 階層 1 のボスの固有行動 | 10 | – | – |
-| `M1F` | 階層 1 の強敵の固有行動 | 11 | – | – |
-| `M1Z` | 階層 1 の雑魚・ユニットの固有行動 | 20 | – | – |
+| `M1B` | 階層 1 のボスの固有行動 | 19 | – | – |
+| `M1F` | 階層 1 の強敵の固有行動 | 19 | – | – |
+| `M1Z` | 階層 1 の雑魚・ユニットの固有行動 | 38 | – | – |
 | `M2B` | 階層 2 のボスの固有行動 | 3 | – | – |
 | `M2F` | 階層 2 の強敵の固有行動 | 2 | – | – |
 | `M2Z` | 階層 2 の雑魚・ユニットの固有行動 | 2 | – | – |
@@ -734,7 +734,7 @@
 | `XXHXH08` | 忘却 | 1 | `curse_oblivion` |
 | `XXHXH09` | 断絶 | 1 | `curse_severance` |
 
-## `M1B` 階層 1 のボスの固有行動（10）
+## `M1B` 階層 1 のボスの固有行動（19）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
@@ -743,13 +743,22 @@
 | `M1BXA03` | 分裂 | 1 | `enemy_six_ghost_divider` |
 | `M1BXA04` | 業火 | 1 | `enemy_six_ghost_inferno` |
 | `M1BXA05` | 叩き潰し | 1 | `enemy_slime_king_slam` |
+| `M1BXA06` | 未返の帳 | 1 | `enemy_lost_registrar_ledger` |
+| `M1BXA07` | 朱の落款 | 1 | `enemy_lost_registrar_seal` |
+| `M1BXA08` | 願の実落とし | 1 | `enemy_root_gate_fall` |
+| `M1BXA09` | 門叩き | 1 | `enemy_root_gate_knock` |
+| `M1BXA10` | 赦しの三声 | 1 | `enemy_vow_lion_absolve` |
+| `M1BXA11` | 裁きの一牙 | 1 | `enemy_vow_lion_judge` |
 | `M1BXS01` | 防御形態 | 1 | `enemy_guardian_golem_defensive_mode` |
 | `M1BXS02` | 鼓舞 | 1 | `enemy_six_ghost_embolden` |
 | `M1BXS03` | 分裂 | 1 | `enemy_slime_king_divide` |
 | `M1BXS04` | 咆哮 | 1 | `enemy_slime_king_roar` |
 | `M1BXS05` | 怨嗟 | 1 | `enemy_six_ghost_grudge` |
+| `M1BXS06` | 名消しの筆 | 1 | `enemy_lost_registrar_erase` |
+| `M1BXS07` | 根締め | 1 | `enemy_root_gate_root` |
+| `M1BXS08` | 守りの誓い | 1 | `enemy_vow_lion_oath` |
 
-## `M1F` 階層 1 の強敵の固有行動（11）
+## `M1F` 階層 1 の強敵の固有行動（19）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
@@ -760,12 +769,20 @@
 | `M1FXA05` | 地鳴らし | 1 | `enemy_iron_golem_c_ground_pound` |
 | `M1FXA06` | 火炎の息 | 1 | `enemy_sleeping_dragon_fire_breath` |
 | `M1FXA07` | 尾の一撃 | 1 | `enemy_sleeping_dragon_tail_swipe` |
+| `M1FXA08` | 盾の縁 | 1 | `enemy_day_fox_rim` |
+| `M1FXA09` | 撥ね弦 | 1 | `enemy_harp_hart_note` |
+| `M1FXA10` | 筆圧 | 1 | `enemy_ink_porter_quill` |
+| `M1FXA11` | 月の欠け牙 | 1 | `enemy_night_wolf_fang` |
 | `M1FXS01` | 咆哮 | 1 | `enemy_hobgoblin_bellow` |
 | `M1FXS02` | 装甲 | 1 | `enemy_iron_golem_a_plating` |
 | `M1FXS03` | 過熱 | 1 | `enemy_iron_golem_b_overheat` |
 | `M1FXS04` | まどろみ | 1 | `enemy_sleeping_dragon_slumber` |
+| `M1FXS05` | 日覆い | 1 | `enemy_day_fox_sun` |
+| `M1FXS06` | 角弦調べ | 1 | `enemy_harp_hart_tune` |
+| `M1FXS07` | 余白の疼き | 1 | `enemy_ink_porter_margin` |
+| `M1FXS08` | 旗上げ | 1 | `enemy_night_wolf_banner` |
 
-## `M1Z` 階層 1 の雑魚・ユニットの固有行動（20）
+## `M1Z` 階層 1 の雑魚・ユニットの固有行動（38）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
@@ -776,6 +793,16 @@
 | `M1ZXA05` | 投げナイフ | 1 | `enemy_goblin_c_throw_knife` |
 | `M1ZXA06` | 棍棒打ち | 1 | `enemy_ogre_club_smash` |
 | `M1ZXA07` | 火炎体当たり | 1 | `enemy_slime_spike_s_flame_tackle` |
+| `M1ZXA08` | 露の泡 | 1 | `enemy_dew_toad_bubble` |
+| `M1ZXA09` | 鍵折り | 1 | `enemy_key_pilgrim_lock` |
+| `M1ZXA10` | 熾火突き | 1 | `enemy_kiln_boar_cinder` |
+| `M1ZXA11` | 飛び灯 | 1 | `enemy_lantern_carp_embers` |
+| `M1ZXA12` | 寝返り蹴り | 1 | `enemy_moon_dormouse_startle` |
+| `M1ZXA13` | 二枚花 | 1 | `enemy_orchid_reaper_reap` |
+| `M1ZXA14` | 針の雨 | 1 | `enemy_pin_kingfisher_needles` |
+| `M1ZXA15` | 鏡の割れ目 | 1 | `enemy_split_heron_cleave` |
+| `M1ZXA16` | 逆しま風 | 1 | `enemy_vane_chick_gust` |
+| `M1ZXA17` | ひと刻み | 1 | `enemy_votive_hare_beat` |
 | `M1ZXS01` | 雄叫び | 1 | `enemy_blue_orc_war_cry` |
 | `M1ZXS02` | 金切り声 | 1 | `enemy_cave_bat_a_screech` |
 | `M1ZXS03` | 詠唱 | 1 | `enemy_dark_cultist_incantation` |
@@ -789,6 +816,14 @@
 | `M1ZXS11` | 激昂 | 1 | `enemy_red_orc_rage` |
 | `M1ZXS12` | 舐める | 1 | `enemy_slime_acid_s_lick` |
 | `M1ZXS13` | すり取り | 1 | `enemy_bandit_pickpocket` |
+| `M1ZXS14` | 早足拍子 | 1 | `enemy_acorn_drummer_march` |
+| `M1ZXS15` | 晶の脱ぎ殻 | 1 | `enemy_amethyst_stag_molt` |
+| `M1ZXS16` | 棘の裾 | 1 | `enemy_briar_dancer_thorn` |
+| `M1ZXS17` | 福の回し飲み | 1 | `enemy_ladle_tanuki_serve` |
+| `M1ZXS18` | 石臼まわし | 1 | `enemy_mill_tortoise_grind` |
+| `M1ZXS19` | 年輪戻し | 1 | `enemy_sap_gardener_water` |
+| `M1ZXS20` | 関銭取り | 1 | `enemy_tithe_hook_tithe` |
+| `M1ZXS21` | 目くら印 | 1 | `enemy_wax_moth_stamp` |
 
 ## `M2B` 階層 2 のボスの固有行動（3）
 

@@ -1,0 +1,29 @@
+{
+  "id": "enemy_ladle_tanuki_serve",
+  "code": "M1ZXS17",
+  "name": "福の回し飲み",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy ladle_tanuki unique",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "all",
+            "side": "ally",
+            "name": "regeneration",
+            "amount": 2
+          }
+        ]
+      }
+    }
+  ]
+}

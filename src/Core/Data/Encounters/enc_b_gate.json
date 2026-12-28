@@ -1,0 +1,8 @@
+{
+  "id": "enc_b_gate",
+  "act": 1,
+  "tier": "Boss",
+  "enemyIds": [
+    "root_gate"
+  ]
+}

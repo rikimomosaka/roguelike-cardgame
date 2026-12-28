@@ -161,7 +161,7 @@ public class EmbeddedDataLoaderTests
     public void All_enemy_JSONs_load_with_new_format()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
-        Assert.Equal(34, catalog.Enemies.Count);
+        Assert.Equal(59, catalog.Enemies.Count); // 第1層の候補25、同層の旧定義26、ほかの層8
         foreach (var (id, def) in catalog.Enemies)
         {
             Assert.NotNull(def);

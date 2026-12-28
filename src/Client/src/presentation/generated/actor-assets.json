@@ -1,5 +1,12 @@
 {
   "actors": {
+    "enemies/acorn_drummer": {
+      "centerY": 0.809,
+      "footprint": 36,
+      "left": 46,
+      "top": 83,
+      "bottom": 123
+    },
     "enemies/act2_boss": {
       "centerY": 0.504,
       "footprint": 100,
@@ -56,12 +63,26 @@
       "top": 69,
       "bottom": 123
     },
+    "enemies/amethyst_stag": {
+      "centerY": 0.719,
+      "footprint": 113,
+      "left": 7,
+      "top": 60,
+      "bottom": 123
+    },
     "enemies/bandit": {
       "centerY": 0.707,
       "footprint": 63,
       "left": 32,
       "top": 58,
       "bottom": 122
+    },
+    "enemies/briar_dancer": {
+      "centerY": 0.766,
+      "footprint": 50,
+      "left": 39,
+      "top": 72,
+      "bottom": 123
     },
     "enemies/cave_bat_a": {
       "centerY": 0.672,
@@ -82,6 +103,20 @@
       "footprint": 69,
       "left": 30,
       "top": 44,
+      "bottom": 123
+    },
+    "enemies/day_fox": {
+      "centerY": 0.641,
+      "footprint": 92,
+      "left": 18,
+      "top": 40,
+      "bottom": 123
+    },
+    "enemies/dew_toad": {
+      "centerY": 0.793,
+      "footprint": 38,
+      "left": 45,
+      "top": 79,
       "bottom": 123
     },
     "enemies/dragon_sleep": {
@@ -119,12 +154,26 @@
       "top": 15,
       "bottom": 123
     },
+    "enemies/harp_hart": {
+      "centerY": 0.586,
+      "footprint": 76,
+      "left": 26,
+      "top": 26,
+      "bottom": 123
+    },
     "enemies/hobgoblin": {
       "centerY": 0.668,
       "footprint": 85,
       "left": 21,
       "top": 48,
       "bottom": 122
+    },
+    "enemies/ink_porter": {
+      "centerY": 0.594,
+      "footprint": 102,
+      "left": 13,
+      "top": 28,
+      "bottom": 123
     },
     "enemies/iron_golem_a": {
       "centerY": 0.555,
@@ -154,12 +203,61 @@
       "top": 68,
       "bottom": 122
     },
+    "enemies/key_pilgrim": {
+      "centerY": 0.676,
+      "footprint": 72,
+      "left": 28,
+      "top": 49,
+      "bottom": 123
+    },
+    "enemies/kiln_boar": {
+      "centerY": 0.699,
+      "footprint": 73,
+      "left": 27,
+      "top": 55,
+      "bottom": 123
+    },
+    "enemies/ladle_tanuki": {
+      "centerY": 0.719,
+      "footprint": 76,
+      "left": 26,
+      "top": 60,
+      "bottom": 123
+    },
+    "enemies/lantern_carp": {
+      "centerY": 0.57,
+      "footprint": 65,
+      "left": 31,
+      "top": 45,
+      "bottom": 100
+    },
+    "enemies/lost_registrar": {
+      "centerY": 0.527,
+      "footprint": 101,
+      "left": 13,
+      "top": 11,
+      "bottom": 123
+    },
     "enemies/louse_red": {
       "centerY": 0.871,
       "footprint": 38,
       "left": 45,
       "top": 100,
       "bottom": 122
+    },
+    "enemies/mill_tortoise": {
+      "centerY": 0.789,
+      "footprint": 53,
+      "left": 37,
+      "top": 78,
+      "bottom": 123
+    },
+    "enemies/moon_dormouse": {
+      "centerY": 0.82,
+      "footprint": 35,
+      "left": 46,
+      "top": 86,
+      "bottom": 123
     },
     "enemies/mushroom_a": {
       "centerY": 0.723,
@@ -173,6 +271,13 @@
       "footprint": 52,
       "left": 38,
       "top": 61,
+      "bottom": 123
+    },
+    "enemies/night_wolf": {
+      "centerY": 0.676,
+      "footprint": 79,
+      "left": 24,
+      "top": 49,
       "bottom": 123
     },
     "enemies/ogre": {
@@ -195,6 +300,34 @@
       "left": 23,
       "top": 47,
       "bottom": 122
+    },
+    "enemies/orchid_reaper": {
+      "centerY": 0.711,
+      "footprint": 80,
+      "left": 24,
+      "top": 58,
+      "bottom": 123
+    },
+    "enemies/pin_kingfisher": {
+      "centerY": 0.566,
+      "footprint": 61,
+      "left": 33,
+      "top": 49,
+      "bottom": 95
+    },
+    "enemies/root_gate": {
+      "centerY": 0.539,
+      "footprint": 119,
+      "left": 4,
+      "top": 14,
+      "bottom": 123
+    },
+    "enemies/sap_gardener": {
+      "centerY": 0.656,
+      "footprint": 75,
+      "left": 26,
+      "top": 44,
+      "bottom": 123
     },
     "enemies/six_ghost": {
       "centerY": 0.438,
@@ -230,6 +363,48 @@
       "left": 48,
       "top": 100,
       "bottom": 123
+    },
+    "enemies/split_heron": {
+      "centerY": 0.633,
+      "footprint": 85,
+      "left": 21,
+      "top": 38,
+      "bottom": 123
+    },
+    "enemies/tithe_hook": {
+      "centerY": 0.664,
+      "footprint": 75,
+      "left": 26,
+      "top": 46,
+      "bottom": 123
+    },
+    "enemies/vane_chick": {
+      "centerY": 0.746,
+      "footprint": 48,
+      "left": 40,
+      "top": 67,
+      "bottom": 123
+    },
+    "enemies/votive_hare": {
+      "centerY": 0.758,
+      "footprint": 40,
+      "left": 44,
+      "top": 70,
+      "bottom": 123
+    },
+    "enemies/vow_lion": {
+      "centerY": 0.531,
+      "footprint": 109,
+      "left": 9,
+      "top": 12,
+      "bottom": 123
+    },
+    "enemies/wax_moth": {
+      "centerY": 0.566,
+      "footprint": 40,
+      "left": 44,
+      "top": 51,
+      "bottom": 93
     },
     "enemies/wolf_dire": {
       "centerY": 0.746,

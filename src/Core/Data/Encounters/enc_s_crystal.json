@@ -1,0 +1,9 @@
+{
+  "id": "enc_s_crystal",
+  "act": 1,
+  "tier": "Strong",
+  "enemyIds": [
+    "lantern_carp",
+    "amethyst_stag"
+  ]
+}

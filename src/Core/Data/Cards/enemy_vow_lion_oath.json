@@ -1,0 +1,35 @@
+{
+  "id": "enemy_vow_lion_oath",
+  "code": "M1BXS08",
+  "name": "守りの誓い",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy vow_lion unique",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "dexterity",
+            "amount": 1
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 0,
+            "amountSource": "selfDefense",
+            "amountScalePercent": 100
+          }
+        ]
+      }
+    }
+  ]
+}

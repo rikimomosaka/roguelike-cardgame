@@ -1,0 +1,10 @@
+{
+  "id": "enc_s_vigil",
+  "act": 1,
+  "tier": "Strong",
+  "enemyIds": [
+    "amethyst_stag",
+    "key_pilgrim",
+    "vane_chick"
+  ]
+}

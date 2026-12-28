@@ -1,0 +1,34 @@
+{
+  "id": "acorn_drummer",
+  "name": "団栗の拍子取り",
+  "imageId": "acorn_drummer",
+  "hp": 22,
+  "act": 1,
+  "heightTier": 3,
+  "tier": "Weak",
+  "attack": 4,
+  "defense": 2,
+  "initialEnergy": 0,
+  "energyPerTurn": 1,
+  "drawPerTurn": 1,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "deck": [
+    {
+      "cardId": "enemy_acorn_drummer_march",
+      "count": 3
+    },
+    {
+      "cardId": "enemy_common_attack",
+      "count": 4
+    },
+    {
+      "cardId": "enemy_common_double_attack",
+      "count": 2
+    },
+    {
+      "cardId": "enemy_common_defend",
+      "count": 1
+    }
+  ]
+}

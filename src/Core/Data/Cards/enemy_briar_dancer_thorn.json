@@ -1,0 +1,35 @@
+{
+  "id": "enemy_briar_dancer_thorn",
+  "code": "M1ZXS16",
+  "name": "棘の裾",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy briar_dancer unique",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "reflect",
+            "amount": 1
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 0,
+            "amountSource": "selfDefense",
+            "amountScalePercent": 100
+          }
+        ]
+      }
+    }
+  ]
+}

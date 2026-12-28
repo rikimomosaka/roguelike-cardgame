@@ -1,0 +1,32 @@
+{
+  "id": "enemy_day_fox_sun",
+  "code": "M1FXS05",
+  "name": "日覆い",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy day_fox unique",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "all",
+            "side": "ally",
+            "name": "barrier",
+            "amount": 1
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ]
+      }
+    }
+  ]
+}

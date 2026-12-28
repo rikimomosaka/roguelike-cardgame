@@ -1,0 +1,9 @@
+{
+  "id": "enc_w_dew",
+  "act": 1,
+  "tier": "Weak",
+  "enemyIds": [
+    "wax_moth",
+    "dew_toad"
+  ]
+}

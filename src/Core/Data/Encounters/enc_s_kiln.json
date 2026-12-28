@@ -1,0 +1,8 @@
+{
+  "id": "enc_s_kiln",
+  "act": 1,
+  "tier": "Strong",
+  "enemyIds": [
+    "kiln_boar"
+  ]
+}

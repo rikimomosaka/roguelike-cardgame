@@ -1,0 +1,35 @@
+{
+  "id": "enemy_mill_tortoise_grind",
+  "code": "M1ZXS18",
+  "name": "石臼まわし",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy mill_tortoise unique",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "fortify",
+            "amount": 3
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 0,
+            "amountSource": "selfDefense",
+            "amountScalePercent": 100
+          }
+        ]
+      }
+    }
+  ]
+}

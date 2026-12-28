@@ -1,0 +1,30 @@
+{
+  "id": "enemy_vow_lion_judge",
+  "code": "M1BXA11",
+  "name": "裁きの一牙",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy vow_lion unique",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 180
+          }
+        ]
+      }
+    }
+  ]
+}

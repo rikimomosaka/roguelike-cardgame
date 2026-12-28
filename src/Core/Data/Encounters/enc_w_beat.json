@@ -1,0 +1,8 @@
+{
+  "id": "enc_w_beat",
+  "act": 1,
+  "tier": "Weak",
+  "enemyIds": [
+    "votive_hare"
+  ]
+}

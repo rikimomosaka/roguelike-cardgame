@@ -1,0 +1,29 @@
+{
+  "id": "enemy_acorn_drummer_march",
+  "code": "M1ZXS14",
+  "name": "早足拍子",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy acorn_drummer unique",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "all",
+            "side": "ally",
+            "name": "strength",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  ]
+}

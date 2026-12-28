@@ -1,0 +1,8 @@
+{
+  "id": "enc_e_quill",
+  "act": 1,
+  "tier": "Elite",
+  "enemyIds": [
+    "ink_porter"
+  ]
+}

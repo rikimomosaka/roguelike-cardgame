@@ -1,0 +1,37 @@
+{
+  "id": "enemy_key_pilgrim_lock",
+  "code": "M1ZXA09",
+  "name": "鍵折り",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy key_pilgrim unique",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "side": "enemy",
+            "name": "seal",
+            "amount": 2
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 80
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # カードの数値査定（基準とのずれ）
 
-> 生成: 2026-12-27（`node tools/card-value-audit.mjs > docs/card-value-audit.md`）
+> 生成: 2026-12-28（`node tools/card-value-audit.mjs > docs/card-value-audit.md`）
 > 基準: [current-card-value-baseline.md](current-card-value-baseline.md)。開発用の上書きを合成した「今ゲームで使われている版」で査定。
 
 ## 見方

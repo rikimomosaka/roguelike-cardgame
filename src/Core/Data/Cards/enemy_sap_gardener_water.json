@@ -1,0 +1,35 @@
+{
+  "id": "enemy_sap_gardener_water",
+  "code": "M1ZXS19",
+  "name": "年輪戻し",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy sap_gardener unique",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "regeneration",
+            "amount": 3
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 0,
+            "amountSource": "selfDefense",
+            "amountScalePercent": 70
+          }
+        ]
+      }
+    }
+  ]
+}

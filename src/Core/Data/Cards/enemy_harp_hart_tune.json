@@ -1,0 +1,35 @@
+{
+  "id": "enemy_harp_hart_tune",
+  "code": "M1FXS06",
+  "name": "角弦調べ",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy harp_hart unique",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "pursuit",
+            "amount": 2
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 0,
+            "amountSource": "selfDefense",
+            "amountScalePercent": 100
+          }
+        ]
+      }
+    }
+  ]
+}

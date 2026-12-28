@@ -1,0 +1,37 @@
+{
+  "id": "enemy_lost_registrar_seal",
+  "code": "M1BXA07",
+  "name": "朱の落款",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy lost_registrar unique",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "side": "enemy",
+            "name": "vulnerable",
+            "amount": 1
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 120
+          }
+        ]
+      }
+    }
+  ]
+}

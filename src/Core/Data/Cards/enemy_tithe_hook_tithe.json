@@ -1,0 +1,37 @@
+{
+  "id": "enemy_tithe_hook_tithe",
+  "code": "M1ZXS20",
+  "name": "関銭取り",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy tithe_hook unique",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 0,
+            "amountSource": "selfDefense",
+            "amountScalePercent": 100
+          },
+          {
+            "action": "addCard",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 1,
+            "cardRefId": "curse_avarice",
+            "pile": "draw"
+          }
+        ]
+      }
+    }
+  ]
+}

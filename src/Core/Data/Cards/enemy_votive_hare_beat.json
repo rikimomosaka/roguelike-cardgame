@@ -1,0 +1,30 @@
+{
+  "id": "enemy_votive_hare_beat",
+  "code": "M1ZXA17",
+  "name": "ひと刻み",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy votive_hare unique",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 100
+          }
+        ]
+      }
+    }
+  ]
+}

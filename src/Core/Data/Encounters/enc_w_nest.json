@@ -1,0 +1,9 @@
+{
+  "id": "enc_w_nest",
+  "act": 1,
+  "tier": "Weak",
+  "enemyIds": [
+    "briar_dancer",
+    "moon_dormouse"
+  ]
+}

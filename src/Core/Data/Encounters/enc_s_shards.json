@@ -1,0 +1,8 @@
+{
+  "id": "enc_s_shards",
+  "act": 1,
+  "tier": "Strong",
+  "enemyIds": [
+    "split_heron"
+  ]
+}

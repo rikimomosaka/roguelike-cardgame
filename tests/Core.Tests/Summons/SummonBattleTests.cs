@@ -1,13 +1,19 @@
 using System;
 using System.Collections.Immutable;
 using System.Linq;
+using RoguelikeCardGame.Core.Battle;
+using RoguelikeCardGame.Core.Battle.Definitions;
 using RoguelikeCardGame.Core.Battle.Engine;
+using RoguelikeCardGame.Core.Bestiary;
 using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Map;
 using RoguelikeCardGame.Core.Random;
+using RoguelikeCardGame.Core.Rewards;
 using RoguelikeCardGame.Core.Run;
+using RoguelikeCardGame.Core.Summons;
+using BattleOutcome = RoguelikeCardGame.Core.Battle.State.BattleOutcome;
 using Xunit;
 using static RoguelikeCardGame.Core.Tests.Battle.Engine.BattlePartyStartTests;
 
@@ -67,6 +73,64 @@ public class SummonBattleTests
         {
             Allies = state.Allies.Select(a => a.InstanceId == instanceId ? a with { CurrentHp = hp } : a).ToImmutableArray(),
         };
+
+    [Fact]
+    public void Saved_encounter_still_starts_and_old_summon_keeps_its_hp()
+    {
+        // 旧ランは保存済みの抽選列・進行中の編成をそのまま参照する。
+        var old = SoloRun(HurtWorm) with { EncounterQueueWeak = ["enc_w_jaw_worm", "enc_w_cave_bats"] };
+        old = BattlePlaceholder.Start(old, new EnemyPool(1, EnemyTier.Weak), Catalog, new SequentialRng(8));
+        var loaded = RunStateSerializer.Deserialize(RunStateSerializer.Serialize(old));
+
+        Assert.Equal("enc_w_cave_bats", loaded.EncounterQueueWeak[0]);
+        Assert.Equal("enc_w_jaw_worm", loaded.ActiveBattle!.EncounterId);
+        Assert.Equal(HurtWorm, loaded.Deck[^1].Id);
+        var (state, _) = BattleEngine.Start(loaded, loaded.ActiveBattle.EncounterId, new SequentialRng(9), Catalog);
+        Assert.Equal("jaw_worm", Assert.Single(state.Enemies).DefinitionId);
+        var ally = Assert.Single(Summons(PlayDeckCard(state, "player:0", 0, loaded.Deck.Length - 1)));
+        Assert.Equal(("jaw_worm", 30), (ally.DefinitionId, ally.CurrentHp));
+    }
+
+    [Fact]
+    public void Retired_sources_still_resolve_in_discoveries_and_collection()
+    {
+        var saved = BestiaryStateSerializer.Deserialize("""
+            {"schemaVersion":1,"discoveredCardBaseIds":[],"discoveredRelicIds":[],"discoveredPotionIds":[],
+             "encounteredEnemyIds":["jaw_worm","slime_king"],
+             "summonCollection":["summon.jaw_worm.r2.c1.hf.own_strength_1","summon.jaw_worm.r2.c1.hf.own_strength_1"]}
+            """);
+        Assert.Equal(2, saved.EncounteredEnemyIds.Count);
+        Assert.All(saved.EncounteredEnemyIds, id => Assert.True(Catalog.Enemies.ContainsKey(id)));
+        Assert.Equal(new[] { Worm, Worm }, saved.SummonCollection.ToArray());
+        Assert.True(Catalog.TryGetCard(saved.SummonCollection[0], out _));
+    }
+
+    [Fact]
+    public void Every_new_first_act_source_can_drop_be_claimed_and_return_with_damage()
+    {
+        var sources = Catalog.Encounters.Values.Where(e => e.Pool.Act == 1 && !e.EventOnly)
+            .SelectMany(e => e.EnemyIds).Distinct().ToArray();
+        Assert.Equal(25, sources.Length);
+        foreach (var id in sources)
+        {
+            var enemy = Catalog.Enemies[id];
+            var rewarded = PartyNodeFlow.GenerateBattleRewards(
+                SoloRun() with { SummonDropPercentOverride = 100 }, enemy.Pool, Catalog.RewardTables["act1"],
+                Catalog, new SequentialRng(5), [id]);
+            var card = rewarded.ActiveReward!.SummonCardId;
+            Assert.True(SummonCardId.TryParse(card, out var spec));
+            Assert.Equal(id, spec.SourceId);
+            var run = RewardApplier.ClaimSummonCard(rewarded, Catalog) with { ActiveReward = null };
+            Assert.Equal(card, run.Deck[^1].Id);
+            var (start, _) = BattleEngine.Start(run, "enc_w_beat", new SequentialRng(7), Catalog);
+            var state = PlayDeckCard(start, "player:0", 0, run.Deck.Length - 1);
+            var ally = Assert.Single(Summons(state));
+            Assert.Equal((id, enemy.Hp), (ally.DefinitionId, ally.CurrentHp));
+            var damaged = SetHp(state, ally.InstanceId, enemy.Hp - 1);
+            var (after, _) = BattleEngine.Finalize(Resolve(damaged), run);
+            Assert.Equal(SummonCardId.WithCurrentHp(card!, enemy.Hp - 1), after.Deck[^1].Id);
+        }
+    }
 
     [Fact]
     public void Card_summons_the_enemy_as_an_ally_with_its_stats()

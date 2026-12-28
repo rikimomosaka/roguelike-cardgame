@@ -1,0 +1,8 @@
+{
+  "id": "enc_e_harp",
+  "act": 1,
+  "tier": "Elite",
+  "enemyIds": [
+    "harp_hart"
+  ]
+}

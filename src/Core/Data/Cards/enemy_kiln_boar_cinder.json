@@ -1,0 +1,37 @@
+{
+  "id": "enemy_kiln_boar_cinder",
+  "code": "M1ZXA10",
+  "name": "熾火突き",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "enemy kiln_boar unique",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "side": "enemy",
+            "name": "burn",
+            "amount": 6
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 80
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -193,8 +193,9 @@ public sealed partial class StrikerBattleSimulationTests
         Environment.GetEnvironmentVariable("RCG_SIM_LIMITS"));
 
     private static IEnumerable<string> FirstActEncounters() =>
-        Catalog.Encounters.Keys
-            .Where(id => !id.Contains("act2", StringComparison.Ordinal) && !id.Contains("act3", StringComparison.Ordinal))
+        Catalog.Encounters.Values
+            .Where(e => e.Pool.Act == 1 && !e.EventOnly)
+            .Select(e => e.Id)
             .OrderBy(id => id, StringComparer.Ordinal);
 
     private static RunState NewRun(string characterId, ulong seed) =>

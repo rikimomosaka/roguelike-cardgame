@@ -1,0 +1,9 @@
+{
+  "id": "enc_s_wind",
+  "act": 1,
+  "tier": "Strong",
+  "enemyIds": [
+    "orchid_reaper",
+    "vane_chick"
+  ]
+}

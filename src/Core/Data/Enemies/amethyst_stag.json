@@ -1,0 +1,41 @@
+{
+  "id": "amethyst_stag",
+  "name": "紫晶の噛み鍬",
+  "imageId": "amethyst_stag",
+  "hp": 46,
+  "act": 1,
+  "heightTier": 5,
+  "tier": "Strong",
+  "attack": 8,
+  "defense": 6,
+  "initialEnergy": 0,
+  "energyPerTurn": 1,
+  "drawPerTurn": 1,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "deck": [
+    {
+      "cardId": "enemy_amethyst_stag_molt",
+      "count": 2
+    },
+    {
+      "cardId": "enemy_common_attack",
+      "count": 4
+    },
+    {
+      "cardId": "enemy_common_double_attack",
+      "count": 2
+    },
+    {
+      "cardId": "enemy_common_defend",
+      "count": 1
+    },
+    {
+      "cardId": "enemy_common_prepare",
+      "count": 1
+    }
+  ],
+  "openingActions": [
+    "enemy_amethyst_stag_molt"
+  ]
+}

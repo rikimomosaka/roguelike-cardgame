@@ -1,0 +1,22 @@
+{
+  "id": "votive_hare",
+  "name": "刻み鈴の野兎",
+  "imageId": "votive_hare",
+  "hp": 44,
+  "act": 1,
+  "heightTier": 4,
+  "tier": "Weak",
+  "attack": 5,
+  "defense": 3,
+  "initialEnergy": 0,
+  "energyPerTurn": 1,
+  "drawPerTurn": 1,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "deck": [
+    {
+      "cardId": "enemy_votive_hare_beat",
+      "count": 10
+    }
+  ]
+}
