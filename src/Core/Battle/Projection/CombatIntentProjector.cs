@@ -22,23 +22,7 @@ public static class CombatIntentProjector
     {
         var target = actor.Side == ActorSide.Ally
             ? IntentTarget.SelectedEnemy(state, actor)
-            : IntentTarget.AtEnemyTurn(state, viewer);
-        // 先に行動する敵の全体弱体（胞子雲など）は後続の攻撃にも効く。
-        if (actor.Side == ActorSide.Enemy && target != null)
-        {
-            foreach (var previous in state.Enemies.Where(e => e.IsAlive && e.SlotIndex < actor.SlotIndex)
-                         .OrderBy(e => e.SlotIndex))
-            {
-                foreach (var planned in previous.PlannedEffects)
-                {
-                    var effect = planned.Effect;
-                    if (effect.Scope == EffectScope.Single &&
-                        state.Allies.Where(a => a.IsAlive).MinBy(a => a.SlotIndex)?.InstanceId != target?.InstanceId)
-                        continue;
-                    target = IntentTarget.AfterEffect(state, previous, target, effect);
-                }
-            }
-        }
+            : IntentTarget.AtEnemyTurn(state, actor, viewer);
         var afterimage = AfterimageIntentProjector.Project(state, actor);
         if (UsesQueuedCardAttacks(actor, catalog))
             return Merge(

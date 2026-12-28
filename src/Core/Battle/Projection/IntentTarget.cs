@@ -15,24 +15,41 @@ internal static class IntentTarget
         return CardTargetRules.LivingEnemyIndex(state, selected) is { } index ? state.Enemies[index] : null;
     }
 
-    public static CombatActor? AtEnemyTurn(BattleState state, CombatActor? viewer)
+    public static CombatActor? AtEnemyTurn(BattleState state, CombatActor enemy, CombatActor? viewer)
     {
         if (viewer is null && !state.Allies.IsDefaultOrEmpty)
         {
             var primary = BattleParticipantAccess.GetPrimary(state);
             viewer = state.Allies.FirstOrDefault(a => a.InstanceId == primary.ActorInstanceId);
         }
-        if (viewer is null || state.Phase is not (BattlePhase.PlayerInput or BattlePhase.PlayerAttacking))
-            return viewer;
+        if (viewer is null) return null;
+        if (state.Phase is BattlePhase.PlayerInput or BattlePhase.PlayerAttacking &&
+            viewer.GetStatus(BattleStatusIds.Vulnerable) > 0)
+        {
+            const string id = BattleStatusIds.Vulnerable;
+            int remaining = SideStatusCountdown.Remaining(viewer, StatusDefinition.Get(id));
+            viewer = viewer with { Statuses = remaining > 0
+                ? viewer.Statuses.SetItem(id, remaining) : viewer.Statuses.Remove(id) };
+        }
 
-        const string id = BattleStatusIds.Vulnerable;
-        if (viewer.GetStatus(id) <= 0) return viewer;
-        int remaining = SideStatusCountdown.Remaining(viewer, StatusDefinition.Get(id));
-        return viewer with { Statuses = remaining > 0
-            ? viewer.Statuses.SetItem(id, remaining) : viewer.Statuses.Remove(id) };
+        // 胞子雲など先行する敵の弱体も有効。先行者の単体効果は本来の対象だけに届く。
+        foreach (var previous in state.Enemies.Where(e => e.IsAlive && e.SlotIndex < enemy.SlotIndex)
+                     .OrderBy(e => e.SlotIndex))
+        {
+            foreach (var planned in previous.PlannedEffects)
+            {
+                var effect = planned.Effect;
+                if (effect.Action is not ("buff" or "debuff")) continue;
+                if (effect.Scope == EffectScope.Single && EnemyAttackingResolver.FirstLivingAllyId(state) != viewer.InstanceId)
+                    continue;
+                viewer = AfterEffect(state, previous, viewer, effect);
+            }
+        }
+        return viewer;
     }
 
     // 先に実行される確定した弱体は、手薄に先立つ耐性の消費も含めて順に反映する。
+    [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(target))]
     public static CombatActor? AfterEffect(BattleState state, CombatActor caster, CombatActor? target, CardEffect effect)
     {
         if (target is null || effect.Side != EffectSide.Enemy || effect.Action is not ("buff" or "debuff"))

@@ -17,6 +17,9 @@ namespace RoguelikeCardGame.Core.Battle.Engine;
 /// </summary>
 internal static class EnemyAttackingResolver
 {
+    internal static string? FirstLivingAllyId(BattleState state) =>
+        state.Allies.Where(a => a.IsAlive).MinBy(a => a.SlotIndex)?.InstanceId;
+
     public static (BattleState, IReadOnlyList<BattleEvent>) Resolve(
         BattleState state, IRng rng, DataCatalog catalog)
     {
@@ -89,11 +92,7 @@ internal static class EnemyAttackingResolver
             // hit in this move. If that actor dies, later Single hits intentionally miss.
             var singleTargetId = enemyCursor == 0 && firstEnemyBlockAlreadyReset
                 ? firstEnemySingleTargetActorInstanceId
-                : state.Allies
-                    .Where(a => a.IsAlive)
-                    .OrderBy(a => a.SlotIndex)
-                    .Select(a => a.InstanceId)
-                    .FirstOrDefault();
+                : FirstLivingAllyId(state);
 
             // Why: 敵 block は前ターンの move で積んだものを次の player turn の
             // PlayerAttacking で消費する。自分の次の move を実行する直前に

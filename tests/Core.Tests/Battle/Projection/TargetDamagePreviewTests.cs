@@ -102,12 +102,16 @@ public class TargetDamagePreviewTests
             e.TargetInstanceId == hero.InstanceId).Amount);
     }
 
-    [Fact]
-    public void Enemy_single_is_hypothetical_for_viewer_and_guard_receives_original_targets_power_once()
+    [Theory]
+    [InlineData(false, 10, 7)]
+    [InlineData(true, 7, 10)]
+    public void Enemy_single_is_hypothetical_for_viewer_and_guard_receives_original_targets_power_once(
+        bool guardVulnerable, int original, int direct)
     {
-        var hero = WithVulnerable(Hero(), 2);
+        var hero = guardVulnerable ? Hero() : WithVulnerable(Hero(), 2);
         var guard = Hero(slotIndex: 1) with { InstanceId = "guard", CharacterClass = CharacterClass.Guardian,
             GuardTargetInstanceId = hero.InstanceId };
+        if (guardVulnerable) guard = WithVulnerable(guard, 2);
         var enemy = WithWeak(Goblin()) with
         {
             PlannedEffects = [new PlannedCardEffect(new CardEffect("attack", EffectScope.Single, EffectSide.Enemy, 10),
@@ -115,9 +119,9 @@ public class TargetDamagePreviewTests
         };
         var data = MinimalCatalog(enemies: [GoblinDef() with { Deck = [new UnitDeckEntry("strike")] }]);
         var state = MinimalState(allies: [hero, guard], enemies: [enemy]);
-        Assert.Equal(7, CombatIntentProjector.Project(state, enemy, data, guard)!.AttackSingle);
+        Assert.Equal(direct, CombatIntentProjector.Project(state, enemy, data, guard)!.AttackSingle);
         var intent = CombatIntentProjector.Project(state, enemy, data, hero)!;
-        Assert.Equal(10, intent.AttackSingle);
+        Assert.Equal(original, intent.AttackSingle);
         var (_, events) = EnemyAttackingResolver.Resolve(state, new FakeRng([], []), data);
         Assert.Equal(intent.AttackSingle, events.Single(e => e.Kind == BattleEventKind.DealDamage &&
             e.TargetInstanceId == guard.InstanceId).Amount);
