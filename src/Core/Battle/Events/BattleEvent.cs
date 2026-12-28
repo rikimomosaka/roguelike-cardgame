@@ -43,12 +43,12 @@ public sealed record BattleEvent(
 
 public enum GuardKind { Guard, JustGuard }
 
-/// <summary>各防御者に届いたアタック、補充後の実効ブロック、実消費量。肩代わりでは残りのアタックと比べる。</summary>
+/// <summary>各防御者に届いたダメージ、実効ブロック、実消費量。反射は吸収しても防御判定を付けない。</summary>
 public sealed record BlockImpact(int Damage, int Block, int Consumed)
 {
     public int Absorbed => System.Math.Min(Damage, Block);
     public int Remaining => Damage - Absorbed;
-    public GuardKind? Kind => Damage <= 0 || Block < Damage ? null
+    public GuardKind? Kind { get; init; } = Damage <= 0 || Block < Damage ? null
         : Block == Damage ? GuardKind.JustGuard : GuardKind.Guard;
 }
 

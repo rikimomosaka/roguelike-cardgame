@@ -101,11 +101,11 @@ export const STATUS_DEFS: Record<string, { name: string; desc: string }> = {
   vulnerable: { name: '手薄', desc: 'アタックで受けるダメージが1.5倍になる。ターン終了時に[S:vulnerable]が1減少する。' },
   poison: { name: '毒', desc: 'ターン開始時に[N:X]ダメージを受け、[S:poison]が1減少する。' },
   omnistrike: { name: '拡散', desc: '全ての攻撃を全体攻撃に変更する。ターン終了時に[S:omnistrike]が1減少する。' },
-  barrier: { name: 'バリア', desc: 'アタックによってHPが1以上減る場合、そのダメージを無効化し、[S:barrier]が1減少する。' },
+  barrier: { name: 'バリア', desc: 'アタックや反射でHPが1以上減る場合、そのダメージを無効化し、[S:barrier]が1減少する。' },
   lifesteal: { name: '吸血', desc: 'アタックによって減らしたHPの[N:X]%を回復する。' },
   reflect: {
     name: '反射',
-    desc: 'アタックを受けた時、攻撃元にアタックの回数分だけ[N:X]ダメージを返す(この際ブロックを無視する)。',
+    desc: 'アタックを受けると、1ヒットごとに攻撃元に[N:X]の固定ダメージを返す。攻撃元はブロックで防げる。',
   },
   handCostReduction: {
     name: '節制',

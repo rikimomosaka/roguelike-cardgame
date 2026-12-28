@@ -4,8 +4,10 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using RoguelikeCardGame.Core.Data;
+using RoguelikeCardGame.Core.Run;
 using RoguelikeCardGame.Server.Dtos;
 using Xunit;
 
@@ -119,6 +121,52 @@ public class CatalogControllerTests : IClassFixture<TempDataFactory>
         // 図鑑用: 生息地（幕）とポジション。
         Assert.Equal(1, jw.GetProperty("act").GetInt32());
         Assert.Equal("Weak", jw.GetProperty("tier").GetString());
+    }
+
+    [Fact]
+    public async Task GetEnemies_reports_first_act_patterns_and_later_layers_separately()
+    {
+        var client = _factory.CreateClient();
+        var body = await client.GetFromJsonAsync<JsonElement>("/api/v1/catalog/enemies");
+
+        AssertAppearances(body.GetProperty("briar_dancer"), [1], ["wa-forest-shrine"]);
+        AssertAppearances(body.GetProperty("jaw_worm"), [1], ["legacy"]);
+        AssertAppearances(body.GetProperty("act2_grunt"), [2], []);
+        AssertAppearances(body.GetProperty("act3_boss"), [3], []);
+    }
+
+    [Fact]
+    public async Task GetEnemies_uses_distinct_encounters_and_keeps_unlisted_enemies_with_empty_arrays()
+    {
+        var data = _factory.Services.GetRequiredService<DataCatalog>();
+        // 実データでは全員が登場するため、テスト用の編成だけで複数層・重複・未登場を作る。
+        var encounters = new[]
+        {
+            data.Encounters["enc_w_act3_pair"] with { EnemyIds = ["act2_grunt", "act2_grunt"] },
+            data.Encounters["enc_w_act2_pair"],
+            data.Encounters["enc_w_nest"] with { EventOnly = true },
+            data.Encounters["enc_w_jaw_worm"] with { EnemyIds = ["briar_dancer"] },
+        };
+        using var app = _factory.WithWebHostBuilder(b => b.ConfigureServices(services =>
+            services.AddSingleton(data with { Encounters = encounters.ToDictionary(e => e.Id) })));
+        using var client = app.CreateClient();
+        var body = await client.GetFromJsonAsync<JsonElement>("/api/v1/catalog/enemies");
+
+        var grunt = body.GetProperty("act2_grunt");
+        Assert.Equal(2, grunt.GetProperty("act").GetInt32());
+        AssertAppearances(grunt, [2, 3], []);
+        AssertAppearances(body.GetProperty("briar_dancer"), [1],
+            [FirstActPattern.Legacy.Id, FirstActPattern.ForestShrine.Id]);
+
+        var unlisted = body.GetProperty("jaw_worm");
+        Assert.Equal(1, unlisted.GetProperty("act").GetInt32());
+        AssertAppearances(unlisted, [], []);
+    }
+
+    private static void AssertAppearances(JsonElement enemy, int[] layers, string[] patterns)
+    {
+        Assert.Equal(layers, enemy.GetProperty("layers").EnumerateArray().Select(x => x.GetInt32()));
+        Assert.Equal(patterns, enemy.GetProperty("patterns").EnumerateArray().Select(x => x.GetString()));
     }
 
     [Fact]

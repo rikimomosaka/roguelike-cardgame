@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace RoguelikeCardGame.Core.Battle.Events;
 
-/// <summary>Damage resolution category. Only <see cref="Attack"/> uses Block and attack modifiers.</summary>
+/// <summary>Attack and Reflected use Block and Barrier. Only Attack uses attack modifiers.</summary>
 public enum DamageType
 {
     Attack = 0,

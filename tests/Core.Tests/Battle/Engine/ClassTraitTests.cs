@@ -343,12 +343,15 @@ public class ClassTraitTests
         var hero = s.Allies[0] with { Statuses = s.Allies[0].Statuses.Add("revive", 3),
             AttackSingle = AttackPool.Empty.Add(1) };
         s = s with { Allies = [hero, s.Allies[1]], Enemies = [s.Enemies[0] with
-            { Statuses = s.Enemies[0].Statuses.Add("reflect", 3) }] };
+            { Statuses = s.Enemies[0].Statuses.Add("reflect", 5) }] };
         var (revived, _) = EffectApplier.Apply(s, hero, new CardEffect("selfDamage", EffectScope.Self, null, 999),
             Rng(), Catalog);
         Assert.False(revived.RescueUsed);
         Assert.Equal(3, revived.Allies[0].CurrentHp);
-        var (saved, _) = PlayerAttackingResolver.Resolve(revived, Rng(), Catalog);
+        revived = revived with { Allies = [revived.Allies[0] with { Block = BlockPool.Settled(2) }, revived.Allies[1]] };
+        var (saved, events) = PlayerAttackingResolver.Resolve(revived, Rng(), Catalog);
+        Assert.DoesNotContain(events, e => e.Kind == BattleEventKind.ActorDeath);
+        Assert.Equal(0, saved.Allies[0].EffectiveBlock());
         Assert.True(saved.RescueUsed);
         Assert.Equal(1, saved.Allies[0].CurrentHp);
     }

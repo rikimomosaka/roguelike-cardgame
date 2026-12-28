@@ -1001,6 +1001,10 @@ export type EnemyCatalogEntryDto = {
   openingActions?: string[]
   /** 生息地（出現する幕）。 */
   act?: number
+  /** 遭遇に登場する層。どの編成にも含まれない場合は空。 */
+  layers?: number[]
+  /** 第1層の出現パターン。第2層以降だけに登場する場合も空。 */
+  patterns?: string[]
   /** ポジション（通常の弱・通常の強・強敵・ボス）。 */
   tier?: EnemyTier
   /** 図鑑用のキャラクター説明。 */

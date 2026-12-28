@@ -795,7 +795,7 @@ internal static class PlayerAttackingResolver
             targetId,
             context,
             damageEvents,
-            targetAtImpact.GetStatus("reflect"));
+            targetAtImpact.GetStatus(BattleStatusIds.Reflect));
         return state;
     }
 
@@ -903,10 +903,6 @@ internal static class PlayerAttackingResolver
             order += traitEvents.Count;
         }
 
-        // OnHit effects may mutate either actor; reactions continue from latest state.
-        attacker = FindActor(state, attackerId);
-        target = FindActor(state, targetId);
-
         // An independently controlled participant owns its own combat
         // statuses even when it was summoned by another actor. Legacy
         // fixed-move summons keep their historical owner-attribution fallback.
@@ -940,60 +936,30 @@ internal static class PlayerAttackingResolver
             }
         }
 
-        // Reflect is fixed Direct damage: no Block/modifiers and no recursive reflect.
-        int reflectAmount = reflectAmountAtImpact;
+        // 反射量は命中時の値。受け手は OnHit と吸血が終わった時点の状態で防ぐ。
         attacker = FindActor(state, attackerId);
-        if (hitLanded && reflectAmount > 0 && attacker is not null && attacker.IsAlive)
+        if (hitLanded && reflectAmountAtImpact > 0 && target is not null && attacker is { IsAlive: true })
         {
-            int hpBefore = attacker.CurrentHp;
-            int actual = System.Math.Min(hpBefore, reflectAmount);
-            int overkill = System.Math.Max(0, reflectAmount - hpBefore);
-            var reflected = BattleStatusRules.WakeOnHit(
-                attacker with { CurrentHp = System.Math.Max(0, hpBefore - reflectAmount) }, reflectAmount > 0);
-            bool revived = BattleStatusRules.TryRevive(reflected, out var afterRevive);
-            reflected = afterRevive;
+            var (reflected, reflectedEvents, _) = DealDamageHelper.ApplyReflection(
+                target, attacker, reflectAmountAtImpact, context, order);
             state = ReplaceActor(state, attackerId, reflected);
-            var reflectSource = new CombatSource(
-                CombatSourceKind.Status, OwnerSlot: target?.SlotIndex ?? 0,
-                OwnerInstanceId: targetId, ActorInstanceId: targetId,
-                DefinitionId: "reflect");
-            var reflectContext = context.CreateChild(DamageType.Reflected, reflectSource, "reflect");
-            events.Add(new BattleEvent(
-                BattleEventKind.DealDamage, Order: order++,
-                CasterInstanceId: targetId, TargetInstanceId: attackerId,
-                Amount: reflectAmount, Note: "reflect", HitIndex: context.HitIndex,
-                BlockedAmount: 0, DamageType: DamageType.Reflected, Source: reflectSource,
-                CauseChain: reflectContext.CauseChain,
-                ActualHpLoss: actual, Overkill: overkill, HitLanded: true));
-            if (revived)
+            bool triggerPower = false;
+            foreach (var ev in reflectedEvents)
             {
-                events.Add(new BattleEvent(
-                    BattleEventKind.RemoveStatus, Order: order++,
-                    TargetInstanceId: attackerId,
-                    Note: BattleStatusIds.Revive,
-                    Source: attacker.GetStatusSource(BattleStatusIds.Revive)));
-                events.Add(new BattleEvent(
-                    BattleEventKind.Heal, Order: order++,
-                    TargetInstanceId: attackerId,
-                    Amount: reflected.CurrentHp,
-                    Note: BattleStatusIds.Revive));
+                if (ev.Kind == BattleEventKind.ActorDeath &&
+                    ClassTraitRuntime.TryRescue(ref state, reflected, events, ref order, context.HitIndex))
+                    break;
+                // 本人の復活と死亡時は発火せず、救護された場合は発火する。
+                if (ev.Kind == BattleEventKind.DealDamage) triggerPower = ev.ActualHpLoss > 0;
+                if (ev.Kind is BattleEventKind.Heal or BattleEventKind.ActorDeath) triggerPower = false;
+                events.Add(ev);
+                order++;
             }
-            else if (!reflected.IsAlive &&
-                !ClassTraitRuntime.TryRescue(ref state, reflected, events, ref order, context.HitIndex))
-            {
-                events.Add(new BattleEvent(
-                    BattleEventKind.ActorDeath, Order: order++,
-                    CasterInstanceId: targetId, TargetInstanceId: attackerId,
-                    Note: "reflect", HitIndex: context.HitIndex,
-                    DamageType: DamageType.Reflected, Source: reflectSource,
-                    CauseChain: reflectContext.CauseChain,
-                    ActualHpLoss: actual, Overkill: overkill, HitLanded: true));
-            }
-            else if (actual > 0)
+
+            if (triggerPower)
             {
                 var (afterPower, powerEvents) = PowerTriggerProcessor.FireOnDamageReceived(
-                    state, reflected.InstanceId, catalog, rng,
-                    orderStart: order);
+                    state, attackerId, catalog, rng, orderStart: order);
                 state = afterPower;
                 foreach (var ev in powerEvents) events.Add(ev with { Order = order++ });
             }

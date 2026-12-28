@@ -204,27 +204,103 @@ public class CombatAttributionAndReactionTests
         Assert.Equal(5, heal.Amount);
     }
 
-    [Fact]
-    public void Reflect_is_direct_ignores_block_and_does_not_reflect_again()
+    [Theory]
+    [InlineData(50, 4, 0)]
+    [InlineData(4, 4, 0)]
+    [InlineData(2, 2, 2)]
+    [InlineData(0, 0, 4)]
+    public void Enemy_reflect_spends_block_without_modifiers_or_recursion(int block, int absorbed, int loss)
     {
-        var hero = BattleFixtures.WithStatus(BattleFixtures.Hero(), "reflect", 99) with
+        var hero = BattleFixtures.WithVulnerable(BattleFixtures.WithStatus(BattleFixtures.Hero(), "reflect", 99), 1) with
         {
             AttackSingle = AttackPool.Empty.Add(2),
-            Block = BlockPool.Empty.Add(50),
+            Block = BlockPool.Empty.Add(block),
         };
-        var enemy = BattleFixtures.WithStatus(BattleFixtures.Goblin(hp: 20), "reflect", 4);
+        var enemy = BattleFixtures.WithStrength(
+            BattleFixtures.WithWeak(BattleFixtures.WithStatus(BattleFixtures.Goblin(hp: 20), "reflect", 4), 1), 8);
 
         var (next, events) = PlayerAttackingResolver.Resolve(
             PlayerAttackState(hero, enemy), new FakeRng([], []), BattleFixtures.MinimalCatalog());
 
-        Assert.Equal(66, next.Allies[0].CurrentHp);
-        Assert.Equal(50, next.Allies[0].Block.Sum);
+        Assert.Equal(70 - loss, next.Allies[0].CurrentHp);
+        Assert.Equal(block - absorbed, next.Allies[0].EffectiveBlock());
+        Assert.Equal(18, next.Enemies[0].CurrentHp);
+        Assert.Single(events, e => e.Kind == BattleEventKind.AttackFire);
         var damages = events.Where(e => e.Kind == BattleEventKind.DealDamage).ToList();
         Assert.Equal(2, damages.Count);
         var reflected = Assert.Single(damages, e => e.DamageType == DamageType.Reflected);
-        Assert.Equal(4, reflected.ActualHpLoss);
+        Assert.Equal(absorbed, reflected.BlockedAmount);
+        Assert.Equal(absorbed, reflected.BlockImpact?.Consumed);
+        Assert.Null(reflected.BlockImpact?.Kind);
+        Assert.Equal(loss, reflected.Amount);
+        Assert.Equal(loss, reflected.ActualHpLoss);
+        Assert.Equal(0, reflected.Overkill);
         Assert.Equal(2, reflected.CauseChain?.Length);
         Assert.Equal("reflect", reflected.CauseChain?[1].Cause);
+    }
+
+    [Theory]
+    [InlineData(6, 0, 4, 0, 0)]
+    [InlineData(2, 0, 2, 2, 0)]
+    [InlineData(0, 0, 0, 4, 0)]
+    [InlineData(4, 1, 4, 0, 1)]
+    [InlineData(1, 1, 1, 0, 0)]
+    public void Ally_reflect_uses_enemy_block_then_barrier(int block, int barrier, int absorbed, int loss, int left)
+    {
+        var hero = BattleFixtures.WithStrength(BattleFixtures.WithStatus(BattleFixtures.Hero(), "reflect", 4), 10);
+        var enemy = BattleFixtures.Goblin();
+        enemy = enemy with
+        {
+            Block = BlockPool.Settled(block),
+            Statuses = enemy.Statuses.Add("fortify", 6).Add("vulnerable", 1).Add("reflect", 99),
+        };
+        if (barrier > 0) enemy = BattleFixtures.WithStatus(enemy, "barrier", barrier);
+        var state = BattleFixtures.MinimalState(allies: [hero], enemies: [enemy], phase: BattlePhase.EnemyAttacking);
+
+        var (next, events) = EnemyAttackingResolver.Resolve(state, new FakeRng([], []), BattleFixtures.MinimalCatalog());
+
+        Assert.Equal(65, next.Allies[0].CurrentHp);
+        Assert.Equal(20 - loss, next.Enemies[0].CurrentHp);
+        Assert.Equal(block - absorbed, next.Enemies[0].EffectiveBlock());
+        Assert.Equal(left, next.Enemies[0].GetStatus("barrier"));
+        Assert.Single(events, e => e.Kind == BattleEventKind.AttackFire);
+        var hit = Assert.Single(events, e => e.DamageType == DamageType.Reflected);
+        Assert.Equal(BattleEventKind.DealDamage, hit.Kind);
+        Assert.Equal("reflect", hit.Note);
+        Assert.Equal(hero.InstanceId, hit.CasterInstanceId);
+        Assert.Equal(enemy.InstanceId, hit.TargetInstanceId);
+        Assert.Equal(absorbed, hit.BlockedAmount);
+        Assert.Equal(loss, hit.ActualHpLoss);
+        Assert.Null(hit.BlockImpact?.Kind);
+        Assert.Equal("reflect", hit.CauseChain?[1].Cause);
+    }
+
+    [Fact]
+    public void Successive_reflections_share_block_and_only_the_remainder_can_spend_barrier_or_revive()
+    {
+        var hero = BattleFixtures.Hero(currentHp: 2, maxHp: 70);
+        hero = hero with
+        {
+            AttackSingle = AttackPool.Empty.Add(1).Add(1).Add(1),
+            Block = BlockPool.Empty.Add(4),
+            Statuses = hero.Statuses.Add("dexterity", 1).Add("barrier", 1).Add("revive", 7),
+        };
+        var enemy = BattleFixtures.WithStatus(BattleFixtures.Goblin(), "reflect", 4);
+        var (next, events) = PlayerAttackingResolver.Resolve(
+            PlayerAttackState(hero, enemy), new FakeRng([], []), BattleFixtures.MinimalCatalog());
+
+        var reflected = events.Where(e => e.DamageType == DamageType.Reflected).ToArray();
+        Assert.Equal(new int?[] { 4, 1, 0 }, reflected.Select(e => e.BlockedAmount));
+        Assert.Equal(new int?[] { 0, 0, 2 }, reflected.Select(e => e.ActualHpLoss));
+        Assert.Equal(new int?[] { 0, 0, 2 }, reflected.Select(e => e.Overkill));
+        Assert.Equal(new int?[] { 0, 1, 2 }, reflected.Select(e => e.HitIndex));
+        Assert.Equal(0, next.Allies[0].EffectiveBlock());
+        Assert.Equal(0, next.Allies[0].GetStatus("barrier"));
+        Assert.Equal(0, next.Allies[0].GetStatus("revive"));
+        Assert.Equal(7, next.Allies[0].CurrentHp);
+        Assert.Single(events, e => e.Kind == BattleEventKind.Heal && e.Note == "revive");
+        Assert.DoesNotContain(events, e => e.Kind == BattleEventKind.ActorDeath);
+        Assert.Equal(Enumerable.Range(0, events.Count), events.Select(e => e.Order));
     }
 
     [Fact]
@@ -579,7 +655,7 @@ public class CombatAttributionAndReactionTests
     }
 
     [Fact]
-    public void Enemy_attack_respects_barrier_and_is_reflected_as_non_recursive_direct_damage()
+    public void Enemy_attack_respects_barrier_and_is_reflected_even_when_fully_blocked()
     {
         var hero = BattleFixtures.WithStatus(
             BattleFixtures.WithStatus(BattleFixtures.Hero(), "barrier", 1), "reflect", 3) with
@@ -611,7 +687,10 @@ public class CombatAttributionAndReactionTests
             new CardEffect("buff", EffectScope.Self, null, 2,
                 Name: "strength", Trigger: "OnEnemyDeath"));
         var hero = BattleFixtures.WithStatus(BattleFixtures.Hero(), "reflect", 99);
-        var enemy = BattleFixtures.Goblin(hp: 5);
+        var enemy = BattleFixtures.WithStatus(BattleFixtures.Goblin(hp: 5), "fortify", 3) with
+        {
+            Block = BlockPool.Settled(3),
+        };
         var state = BattleFixtures.MinimalState(
             allies: ImmutableArray.Create(hero),
             enemies: ImmutableArray.Create(enemy),
@@ -625,6 +704,10 @@ public class CombatAttributionAndReactionTests
             BattleFixtures.MinimalCatalog(relics: new[] { relic }));
 
         Assert.False(next.Enemies[0].IsAlive);
+        var death = Assert.Single(events, e => e.Kind == BattleEventKind.ActorDeath);
+        Assert.Equal(DamageType.Reflected, death.DamageType);
+        Assert.Equal(5, death.ActualHpLoss);
+        Assert.Equal(91, death.Overkill);
         Assert.Equal(2, next.Allies[0].GetStatus("strength"));
         Assert.Single(events, e => e.Kind == BattleEventKind.ApplyStatus
             && e.Note!.Contains("relic:reflect_kill_reward"));

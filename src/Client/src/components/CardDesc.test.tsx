@@ -258,7 +258,7 @@ describe('CardDesc', () => {
     expect(STATUS_DEFS.execution.name).toBe('執行')
     expect(STATUS_DEFS.poison.desc).toBe('ターン開始時に[N:X]ダメージを受け、[S:poison]が1減少する。')
     expect(STATUS_DEFS.reflect.desc).toBe(
-      'アタックを受けた時、攻撃元にアタックの回数分だけ[N:X]ダメージを返す(この際ブロックを無視する)。',
+      'アタックを受けると、1ヒットごとに攻撃元に[N:X]の固定ダメージを返す。攻撃元はブロックで防げる。',
     )
     expect(STATUS_DEFS.pursuit).toEqual({
       name: '追撃',
