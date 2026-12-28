@@ -94,3 +94,31 @@ Vite の Windows ネットワークドライブ検出でも `spawn EPERM` が発
 - 競合した日次結果は、新しい必須一覧を採用したうえで今回の実行結果に更新した。
 - テストの起動制限には検証環境内だけで対応した。専用ポートの API と DOM の確認は補足にとどめ、実画面や E2E の合格には数えなかった。
 - 指示書の安全条件に従い、リモート実先端と必須 E2E を確認できない状態での送信は見送った。
+
+## 最終結果（2026-12-28 11:43、リーダー側で実施）
+
+上記の未完了項目は、リーダー（Miyu）が SSH 経由で実施して完了した。
+
+- **必須 E2E**: 複製ツリーで `tools\e2e-core.cmd` を実行し **8/8 成功**（235.5秒、コミット `329ad85a`）。
+- **本線反映**: 複製から `integrated-20261228`（`329ad85a`）、`master-before-drop-20261228`（`e878e8a1`）、
+  `art-originals-20261228`（`ebdc71e9`）を本線へ fetch し、master を `329ad85a` へ進めた。
+  大容量2件（`28ec3d1d`・`ebdc71e9`）は新 master の祖先でなく、原画フォルダー以外の差分は無いことを再確認した。
+  原画は `art-originals-20261228` ブランチにローカル保持（削除していない）。
+- **push**: HTTPS は認証プロンプトで失敗したため、同一リポジトリへ SSH で push。
+  `1bb23eed..329ad85a`（57件）、force push なし。push 前後に `git ls-remote` で照合済み。
+- **開発環境**: 5114 を再起動（旧プロセス終了を確認）、4173 は最新ビルド（版印 `12-28 329ad85`）へ更新、
+  5173/4173/5114 すべて応答確認。確認用アカウント `miyu-check-20261228` で新規ランを開始し、
+  第1層が `wa-forest-shrine`（森の祠）になることを API で確認した。
+- **公開版更新**: 手順書 `docs/current-sharing.md` に従い、旧公開を停止、旧ビルドを
+  `C:\Users\Metaverse\rcg-share-old-build-20261228` へ保存、セーブを
+  `C:\Users\Metaverse\rcg-share-data.before-migration`（控え）と
+  `C:\Users\Metaverse\rcg-share-data`（移行先）へ写し、種類ごとの件数一致を確認
+  （accounts 8・saves 4・bestiary 5・history 9 ほか）。
+  `-LocalOnly` で検査（全種類 failed: 0、アカウント8件）を通してから `-NoBuild` で再公開した。
+  選択可能キャラはセラ・シオン・カイン（＋チュートリアル専用つかさ）のみ、管理・デバッグ API は 404、
+  版印 `12-28 329ad85a`、`releases.jsonl` は mode Share・dirty false・保存先 `rcg-share-data`。
+  旧保存先は `C:\Users\Metaverse\rcg-share-data.old-tree-20261228` へ移して保持（削除していない）。
+  AUTO 非表示と1層帰還のみは、統合テスト（Server 全件・Client 全件）と起動時検査で確認済み。
+  実画面での AUTO 表示と友達の続きプレイは、マスター／友達の確認待ち。
+- **新しい公開 URL**: https://seo-roman-removed-nut.trycloudflare.com （外部から取得して 200 を確認）
+- 敵アニメーションは入れていない（25体は1枚絵のまま）。
