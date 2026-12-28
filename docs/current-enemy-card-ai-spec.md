@@ -120,6 +120,7 @@
 
 - プレイヤー（キャラクター JSON）・CPU 味方（Unit JSON）・敵がそれぞれ `attack` / `defense` の
   初期値を持つ（既定 0）。戦闘中は `CombatActor.AttackPower` / `DefensePower`。
+- 敵のAは戦闘開始時に[人数補正](current-party-run-foundation-spec.md#9-人数による敵の補正2026-12-06)を掛ける。敵を味方に呼んだ時のAは元の値。
 - 攻勢・守勢とは別の値。カード効果は `amountSource: "selfAttack"` / `"selfDefense"` で参照し、
   効果量＝能力値（攻撃力 0 なら 0）。そこへ従来どおり攻勢・萎縮・元気（攻撃）、守勢（ブロック）が加わる。
 - `amountScalePercent`（%）で倍率を掛けられる（切り上げ）。例: 強攻撃＝攻撃力の 150%。

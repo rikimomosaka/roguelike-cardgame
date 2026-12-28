@@ -44,6 +44,19 @@ public class BattlePartyScalingTests
         }
     }
 
+    [Theory]
+    [InlineData(1, 100)]
+    [InlineData(2, 120)]
+    [InlineData(3, 135)]
+    public void Only_enemy_base_attack_scales_at_start(int size, int percent)
+    {
+        var (state, _) = BattleEngine.Start(Party(size), "enc_b_oaths", new SequentialRng(7), Catalog);
+        var enemy = Assert.Single(state.Enemies);
+        Assert.Equal(PartyScaling.Apply(13, percent), enemy.AttackPower);
+        Assert.Equal(13, Core.Summons.SummonCards.UnitFromEnemy(Catalog.Enemies[enemy.DefinitionId]).Attack);
+        Assert.Equal(150, Catalog.PartyScaling.EnemyAttackPercentFor(4));
+    }
+
     [Fact]
     public void Event_enemy_hp_bonus_stacks_with_party_scaling()
     {
