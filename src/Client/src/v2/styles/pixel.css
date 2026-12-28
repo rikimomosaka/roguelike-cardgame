@@ -464,6 +464,9 @@ html[data-flash='off'] .kv-cry[data-luck='3'] > b { animation: kv-cry 420ms step
 
 .kv-sheet__close { position: absolute; top: 12px; right: 14px; }
 
+/* 版の印（ui/BuildStamp.tsx。例「版 12-28 a1b2c3d」）。隅に小さく出す。置く場所は、置く画面の側で決める。 */
+.kv-stamp { font-size: var(--kv-fs-xs); line-height: 1.2; white-space: nowrap; color: var(--kv-text-soft); text-shadow: var(--kv-shade); pointer-events: none; }
+
 .kv-scroll { overflow: auto; }
 .kv-scroll::-webkit-scrollbar { width: 12px; height: 12px; }
 .kv-scroll::-webkit-scrollbar-track { background: var(--kv-well); border: 2px solid var(--kv-night); }

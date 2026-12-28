@@ -30,10 +30,13 @@ describe('which parts are copied for the v2 screens', () => {
 describe('the production build', () => {
   let chunks: Rolldown.OutputChunk[] = []
   let styles: Rolldown.OutputAsset[] = []
+  const STAMP = '01-02 stamp77'
 
   beforeAll(async () => {
     // Vitest の NODE_ENV=test だと DEV ガードが残り、配布しない編集画面の CSS まで数えてしまう。
     vi.stubEnv('NODE_ENV', 'production')
+    // 版の印（buildStamp.ts）。公開用のビルドと同じく、環境変数で渡す。
+    vi.stubEnv('RCG_BUILD_STAMP', STAMP)
     const result = await build({ root, configFile: path.join(root, 'vite.config.ts'), logLevel: 'silent', build: { write: false } })
       .finally(() => vi.unstubAllEnvs())
     const output = (result as Rolldown.RolldownOutput).output
@@ -75,6 +78,27 @@ describe('the production build', () => {
     expect(text(v2[0])).not.toContain('.main-menu')
     // カードの見た目は両方に要る（v2 は写しを持つ）。
     for (const [name] of [v1, v2]) expect(text(name)).toContain('.card__')
+  })
+
+  it('puts the build stamp and the crash screen into both screens, without a stylesheet of their own', () => {
+    /** その束と、一緒に読み込む束のプログラム。 */
+    const codeOf = (chunk: Rolldown.OutputChunk): string => {
+      const seen = new Set<string>()
+      const visit = (item: Rolldown.OutputChunk): string => {
+        if (seen.has(item.fileName)) return ''
+        seen.add(item.fileName)
+        return item.code + item.imports.map(next => chunks.find(other => other.fileName === next)).map(found => found ? visit(found) : '').join('')
+      }
+      return visit(chunk)
+    }
+    for (const file of ['bootV1.tsx', 'v2/boot.tsx']) {
+      const code = codeOf(boot(file))
+      expect(code).toContain(STAMP)
+      expect(code).toContain('もう一度読み込む')
+      expect(code).not.toContain('__RCG_BUILD_STAMP__')
+    }
+    // 受け皿の見た目は、プログラムの中に書いてある（CSS の束は 2 つのまま。上のテスト）。
+    for (const style of styles) expect(String(style.source)).not.toContain('rcg-crash')
   })
 
   it('has the entry load each stylesheet (two imports folded into one call would lose one)', () => {

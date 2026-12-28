@@ -14,6 +14,7 @@ import { PresentationProvider } from '../presentation'
 import { computeStageLayout, setStageLayout } from '../stage'
 import { PortraitShell } from '../PortraitShell'
 import { shouldUsePortraitShell } from '../portraitShellLayout'
+import { CrashBoundary } from '../CrashBoundary'
 import { PixelAudioEngine } from './audio/pixelAudio'
 import { holdWindowsForFont } from './ui/fontGate'
 import { installPixelKit } from './ui/pixelKit'
@@ -58,24 +59,29 @@ const usePortraitShell = shouldUsePortraitShell({
 
 const engine = new PixelAudioEngine()
 
+// いちばん外側の CrashBoundary は、画面が落ちた時の受け皿（「もう一度読み込む」と版の印を出す）。
 createRoot(document.getElementById('root')!).render(
   usePortraitShell ? (
     <StrictMode>
-      <PortraitShell />
+      <CrashBoundary>
+        <PortraitShell />
+      </CrashBoundary>
     </StrictMode>
   ) : (
     <StrictMode>
-      <AccountProvider>
-        <AudioProvider engine={engine}>
-          <PresentationProvider>
-            <TooltipHost>
-              <KvStage>
-                <V2App />
-              </KvStage>
-            </TooltipHost>
-          </PresentationProvider>
-        </AudioProvider>
-      </AccountProvider>
+      <CrashBoundary>
+        <AccountProvider>
+          <AudioProvider engine={engine}>
+            <PresentationProvider>
+              <TooltipHost>
+                <KvStage>
+                  <V2App />
+                </KvStage>
+              </TooltipHost>
+            </PresentationProvider>
+          </AudioProvider>
+        </AccountProvider>
+      </CrashBoundary>
     </StrictMode>
   ),
 )

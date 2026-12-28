@@ -157,6 +157,12 @@ describe('ひと休みのキー', () => {
     await key('Q')
     expect(onExitToHub).toHaveBeenCalledTimes(1)
   })
+
+  it('ひと休みの窓の隅に、版の印が出る（Vitest には埋め込みが無いので「不明」）', async () => {
+    open(trip('Enemy'))
+    await key('Escape')
+    expect(within(screen.getByRole('dialog', { name: 'ひと休み' })).getByText('版 不明')).toHaveClass('kv-stamp')
+  })
 })
 
 describe('商人', () => {

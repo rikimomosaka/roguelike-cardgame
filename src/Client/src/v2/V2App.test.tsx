@@ -124,6 +124,13 @@ describe('入口', () => {
     expect(localStorage.getItem('rcg.accountToken')).toBeNull()
   })
 
+  it('表紙の隅に、版の印が出る（Vitest には埋め込みが無いので「不明」）', async () => {
+    serve({})
+    open(false)
+    await screen.findByLabelText('アカウント ID')
+    expect(screen.getByText('版 不明')).toHaveClass('kv-stamp')
+  })
+
   it('つながらない時は知らせて、押せばもう一度つなぐ', async () => {
     let up = false
     serve({ 'GET /accounts/alice': () => up ? ok({ id: 'alice' }) : { status: 503 } })

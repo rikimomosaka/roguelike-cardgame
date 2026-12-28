@@ -580,6 +580,8 @@ html[data-motion='reduced'] .kv-reward__fan[data-stage='dealing'] > .kv-deal { a
 /* 行の右端の、キーの印（指で触る画面には出さない）。 */
 .kv-pause .kv-command > kbd { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); min-width: 26px; padding: 2px 0 3px; background: var(--kv-well); box-shadow: 0 0 0 2px var(--kv-silver-dark); font: inherit; font-size: var(--kv-fs-xs); line-height: 20px; text-align: center; color: var(--kv-text-soft); }
 @media (hover: none) { .kv-pause .kv-command > kbd { display: none; } }
+/* 窓の右下の隅に、版の印。 */
+.kv-pause .kv-stamp { display: block; margin: 10px 14px 0; text-align: right; }
 
 /* ---------------------------------------------------------- サモンカードをめくる */
 

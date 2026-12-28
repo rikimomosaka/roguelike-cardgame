@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 
 import { SettingsScreen } from '../screens/SettingsScreen'
+import { BuildStamp } from '../ui/BuildStamp'
 import { Sheet } from '../ui/kv'
 
 type Props = {
@@ -71,6 +72,7 @@ export function PauseMenu({ inBattle, room, busy, onClose, onExit, onAbandon }: 
           </li>
         )}
       </ul>
+      <BuildStamp />
     </Sheet>
   )
 }

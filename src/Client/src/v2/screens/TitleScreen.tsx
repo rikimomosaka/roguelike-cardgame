@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { createAccount, loginAccount } from '../../api/accounts'
 import { ApiError } from '../../api/client'
 import { readLastAccountId, useAccount } from '../../context/AccountContext'
+import { BuildStamp } from '../ui/BuildStamp'
 import { PixelLogo } from '../ui/PixelLogo'
 import { SoundSwitch } from '../ui/SoundSwitch'
 import { StandingHero } from '../ui/StandingHero'
@@ -131,6 +132,7 @@ export function TitleScreen({ onLoggedIn }: { onLoggedIn: (accountId: string) =>
         </button>
       </form>
       <SoundSwitch />
+      <BuildStamp />
     </main>
   )
 }

@@ -19,6 +19,7 @@ import { DialogueProvider } from './dialogue'
 import { computeStageLayout, setStageLayout, STAGE_BASE_HEIGHT, STAGE_BASE_WIDTH } from './stage'
 import { PortraitShell } from './PortraitShell'
 import { shouldUsePortraitShell } from './portraitShellLayout'
+import { CrashBoundary } from './CrashBoundary'
 
 document.addEventListener('contextmenu', (e) => {
   e.preventDefault()
@@ -68,27 +69,32 @@ const usePortraitShell = shouldUsePortraitShell({
   search: window.location.search,
 })
 
+// いちばん外側の CrashBoundary は、画面が落ちた時の受け皿（「もう一度読み込む」と版の印を出す）。
 createRoot(document.getElementById('root')!).render(
   usePortraitShell ? (
     <StrictMode>
-      <PortraitShell />
+      <CrashBoundary>
+        <PortraitShell />
+      </CrashBoundary>
     </StrictMode>
   ) : (
   <StrictMode>
-    <AccountProvider>
-      <AudioProvider>
-        <PresentationProvider>
-          <TooltipHost>
-            <AppStage>
-              {/* 会話ウインドウはゲーム画面（舞台）の中に重ねるので、舞台の内側に置く。 */}
-              <DialogueProvider>
-                <App />
-              </DialogueProvider>
-            </AppStage>
-          </TooltipHost>
-        </PresentationProvider>
-      </AudioProvider>
-    </AccountProvider>
+    <CrashBoundary>
+      <AccountProvider>
+        <AudioProvider>
+          <PresentationProvider>
+            <TooltipHost>
+              <AppStage>
+                {/* 会話ウインドウはゲーム画面（舞台）の中に重ねるので、舞台の内側に置く。 */}
+                <DialogueProvider>
+                  <App />
+                </DialogueProvider>
+              </AppStage>
+            </TooltipHost>
+          </PresentationProvider>
+        </AudioProvider>
+      </AccountProvider>
+    </CrashBoundary>
   </StrictMode>
   ),
 )

@@ -60,6 +60,8 @@
 .kv-login__submit { min-height: 48px; font-size: var(--kv-fs-lg); }
 
 .kv-soundswitch { position: absolute; z-index: 5; right: 24px; bottom: 20px; }
+/* 表紙の左下の隅に、版の印。 */
+.kv-title > .kv-stamp { position: absolute; z-index: 5; left: 12px; bottom: 8px; }
 
 /* ---------------------------------------------------------- 実演（表紙・メニューを触らずに置いておくと始まる。screens/Showcase.tsx） */
 
