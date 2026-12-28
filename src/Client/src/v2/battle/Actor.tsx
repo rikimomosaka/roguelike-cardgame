@@ -24,6 +24,7 @@ import type { ActorCue, LiveFloat } from './director'
 import { FloatMark } from './FloatMark'
 import { rowsUsed } from './floats'
 import { anchorsOf, SPRITE, SPRITE_FOOT } from './heads'
+import { outlookTip, sameOutlook, type Outlook } from './outlook'
 import { chipStep, INTENT_LINE, lifeLook, LIFE_LINE, type Place } from './places'
 import { Ghost, Sprite, Swarmed } from './Sprite'
 
@@ -62,6 +63,8 @@ type Props = {
   cover?: CoverBadge | null
   /** 相手を選んでいる間（札・瓶）: かばう印は、説明を出さず、押す邪魔もしない。 */
   coverQuiet?: boolean
+  /** このターンに受けるアタックの予告の合計（操作している主人公だけ。体力の棒の右上に出す。決まりは outlook.ts）。 */
+  outlook?: Outlook | null
   /** 押すと選べる時だけ渡す（毎回同じ関数にして、描き直しを減らす）。 */
   onPick: ((id: string) => void) | null
   /** 体力の棒を押すと、前のターンの記録が開く（見られる時だけ渡す。毎回同じ関数）。 */
@@ -151,8 +154,22 @@ function TraceButton({ name, onPress }: { name: string; onPress: () => void }) {
   return <button type="button" className="kv-actor__trace" data-kv-sound="on" {...tip} aria-label={`${name}の前のターンの記録`} onClick={onPress} />
 }
 
-/** 体力の棒。数はいつも棒の真ん中（full = 「/最大値」まで。ブロックがある間は青）。shield = 棒に添えるブロックの盾（奥の列の人が上げた盾は、上の段に並ぶので来ない）。 */
-function Life({ demo, side, full, shield, onTrace }: { demo: CharacterDemo; side: Side; full: boolean; shield: ReactNode; onTrace: (() => void) | null }) {
+/**
+ * 受けるアタックの予告の合計（体力の棒の右上）。敵の頭上の数を足しただけの数で、防いだ後の減りではない（説明のポップに、入っていない物を書く）。
+ * 狙っている間は、説明を出さず、押す邪魔もしない（battle.css）。
+ */
+function IncomingTag({ outlook, block }: { outlook: Outlook; block: number }) {
+  const tip = useTooltipTarget(useMemo(() => outlookTip(outlook, block), [block, outlook]))
+  return (
+    <span className="kv-incoming" {...tip} role="img" aria-label={`受けるアタックの予告 合計${outlook.total}`}>
+      <img className="kv-icon" src={intentIcon('attack')} alt="" draggable={false} />
+      <PixelNumber key={outlook.total} value={outlook.total} tone="ruby" />
+    </span>
+  )
+}
+
+/** 体力の棒。数はいつも棒の真ん中（full = 「/最大値」まで。ブロックがある間は青）。shield = 棒に添えるブロックの盾（奥の列の人が上げた盾は、上の段に並ぶので来ない）。incoming = 受けるアタックの予告の合計。 */
+function Life({ demo, side, full, shield, incoming, onTrace }: { demo: CharacterDemo; side: Side; full: boolean; shield: ReactNode; incoming?: ReactNode; onTrace: (() => void) | null }) {
   const shown = useCountUp(demo.hpCur, 300)
   const ratio = Math.max(0, Math.min(1, demo.hpCur / Math.max(1, demo.hpMax)))
   const low = ratio <= 0.3
@@ -168,6 +185,7 @@ function Life({ demo, side, full, shield, onTrace }: { demo: CharacterDemo; side
       </span>
       {onTrace && <TraceButton name={demo.charName ?? demo.name} onPress={onTrace} />}
       {shield}
+      {incoming}
     </div>
   )
 }
@@ -217,10 +235,10 @@ function Frame({ children, place, ...data }: { children: ReactNode; place: Place
 
 /** 字の並びは毎回作り直されるので、中身で比べる（ほかの人の字が出るたびに、全員を描き直さない）。 */
 const sameWords = (a: readonly LiveFloat[], b: readonly LiveFloat[]) => a.length === b.length && a.every((item, index) => item === b[index])
-const same = (before: Props, after: Props) => sameWords(before.words, after.words) && sameBadge(before.cover, after.cover)
-  && (Object.keys(after) as (keyof Props)[]).every(key => key === 'words' || key === 'cover' || Object.is(before[key], after[key]))
+const same = (before: Props, after: Props) => sameWords(before.words, after.words) && sameBadge(before.cover, after.cover) && sameOutlook(before.outlook, after.outlook)
+  && (Object.keys(after) as (keyof Props)[]).every(key => key === 'words' || key === 'cover' || key === 'outlook' || Object.is(before[key], after[key]))
 
-export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, circled, aim, act, hit, dashTo, resting, plate, shelfEdge, tint, led, action, words, cover, coverQuiet, onPick, onTrace }: Props) {
+export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, circled, aim, act, hit, dashTo, resting, plate, shelfEdge, tint, led, action, words, cover, coverQuiet, outlook, onPick, onTrace }: Props) {
   const { catalog: cards } = useCardCatalog()
   const { effectiveMotionLevel: level } = usePresentationSettings()
   // 出てきた時から倒れている（途中から続けた）キャラと、演出を省略した間に倒れたキャラは、崩れる動きを見せない（後からも）。
@@ -255,7 +273,7 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
   // 奥の列の人（体力を頭の上に出す）が上げた盾は、棒のすぐ上の段で、状態の印の先頭に並べる（印と一緒に詰めて 1 段に収める）。
   const lined = above !== undefined && look.raised
   const shield = demo.blockValue > 0 && <BlockBadge value={demo.blockValue} base={demo.blockBase ?? demo.blockValue} phase={demo.phase} raised={look.raised} order={lined ? demo.buffs.length + 1 : undefined} />
-  const life = <Life demo={demo} side={side} full={look.full} shield={lined ? null : shield} onTrace={onTrace && (() => onTrace(id))} />
+  const life = <Life demo={demo} side={side} full={look.full} shield={lined ? null : shield} incoming={outlook ? <IncomingTag outlook={outlook} block={demo.blockValue} /> : null} onTrace={onTrace && (() => onTrace(id))} />
   const gone = dead && !lies
   const phaseName = demo.phase === 'calm' ? '静' : demo.phase === 'motion' ? '動' : null
   const label = `${demo.charName ?? demo.name} HP ${demo.hpCur}/${demo.hpMax}${phaseName ? ` 位相: ${phaseName}` : ''}`
