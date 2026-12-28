@@ -1,6 +1,7 @@
 {
   "id": "forgotten_forge",
   "name": "忘れられた鍛冶場",
+  "firstActPool": "legacy",
   "tiers": [
     1,
     2

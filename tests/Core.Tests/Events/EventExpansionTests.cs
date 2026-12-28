@@ -38,6 +38,8 @@ public class EventExpansionTests
         EventResolver.ApplyChoice(WithChoice(s, effects), 0, Catalog, new SequentialRng(7UL));
 
     [Theory]
+    [InlineData("shrine_bell", 1, 1)]
+    [InlineData("votive_plaques", 1, 1)]
     [InlineData("dew_orchard", 1, 2)]
     [InlineData("windmill_hill", 1, 2)]
     [InlineData("glass_kiln", 1, 3)]
@@ -52,7 +54,10 @@ public class EventExpansionTests
         var rng = new SequentialRng(818);
         var state = Base(gold: 2000) with { ActiveEvent = EventInstance.Create(def, rng) };
         foreach (var act in def.Tiers)
-            Assert.Same(def, EventPool.Pick([def], act, state, rng, Catalog));
+        {
+            var pattern = def.FirstActPool == "common" ? FirstActPattern.Default.Id : def.FirstActPool;
+            Assert.Same(def, EventPool.Pick([def], act, state with { FirstActPatternId = pattern }, rng, Catalog));
+        }
         Assert.Equal(3, def.Choices.Length);
         Assert.Empty(def.Choices[^1].Effects);
         for (int i = 0; i < def.Choices.Length; i++)

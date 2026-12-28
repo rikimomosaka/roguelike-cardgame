@@ -297,6 +297,14 @@ export const AMBIENT_SCENES: Readonly<Record<string, AmbientScene>> = {
     ],
   },
   // ---------------- イベント（2026-11-28 追加。PixelLab で直接生成） ----------------
+  event_votive_plaques: {
+    src: EVENT('votive_plaques'), width: 480, height: 320,
+    rays: [{ x: 300, y: 0, w: 53, h: 284, angle: 33, color: '#ffd48a', min: 0.04, max: 0.12, period: 12 }],
+  },
+  event_shrine_bell: {
+    src: EVENT('shrine_bell'), width: 480, height: 320,
+    glows: [{ x: 331, y: 182, r: 28, color: '#ffbd69', min: 0.08, max: 0.22, period: 9, style: 'flicker' }],
+  },
   event_forest_shrine: {
     src: EVENT('forest_shrine'), width: 480, height: 320,
     rays: [{ x: 175, y: -6, w: 70, h: 200, angle: -30, color: 'rgba(240, 236, 190, 1)', min: 0.06, max: 0.17, period: 11 }],

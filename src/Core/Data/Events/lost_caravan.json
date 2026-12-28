@@ -1,6 +1,7 @@
 {
   "id": "lost_caravan",
   "name": "迷子の隊商",
+  "firstActPool": "legacy",
   "tiers": [
     1,
     2

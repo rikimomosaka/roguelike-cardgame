@@ -1,6 +1,7 @@
 {
   "id": "training_ground",
   "name": "古の修練場",
+  "firstActPool": "common",
   "tiers": [
     1,
     2

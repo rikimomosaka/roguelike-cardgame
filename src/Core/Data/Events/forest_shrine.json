@@ -1,6 +1,7 @@
 {
   "id": "forest_shrine",
   "name": "森の祠",
+  "firstActPool": "wa-forest-shrine",
   "tiers": [
     1
   ],

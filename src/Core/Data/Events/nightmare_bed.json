@@ -1,6 +1,7 @@
 {
   "id": "nightmare_bed",
   "name": "悪夢の寝台",
+  "firstActPool": "legacy",
   "tiers": [
     1,
     2,

@@ -25,14 +25,14 @@ public static class EventPool
             throw new InvalidOperationException("Event pool is empty");
 
         var candidates = pool
-            .Where(d => !d.Tiers.IsDefault && d.Tiers.Contains(act))
+            .Where(d => d.AppearsIn(act, state.FirstActPatternId))
             .Where(d => d.Condition is null || d.Condition.IsSatisfied(state, catalog))
             .OrderBy(d => d.Id, StringComparer.Ordinal)
             .ToArray();
 
         if (candidates.Length == 0)
             throw new InvalidOperationException(
-                $"No event candidates for act={act} after filtering by tiers/condition.");
+                $"No event candidates for act={act} after filtering by tiers/pattern/condition.");
 
         int totalWeight = candidates.Sum(d => WeightOf(d.Rarity));
         int roll = rng.NextInt(0, totalWeight);

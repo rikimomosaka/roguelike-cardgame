@@ -2,6 +2,7 @@
   "id": "crossroads_signpost",
   "name": "分かれ道の道標",
   "backgroundId": "lost_caravan",
+  "firstActPool": "common",
   "tiers": [
     1,
     2,

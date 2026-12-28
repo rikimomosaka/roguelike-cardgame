@@ -2,6 +2,7 @@
   "id": "whispering_chest",
   "name": "囁く宝箱",
   "backgroundId": "catacombs",
+  "firstActPool": "legacy",
   "tiers": [
     1,
     2,

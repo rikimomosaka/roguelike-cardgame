@@ -1,6 +1,7 @@
 {
   "id": "blessing_fountain",
   "name": "祝福の泉",
+  "firstActPool": "legacy",
   "tiers": [
     1,
     2,

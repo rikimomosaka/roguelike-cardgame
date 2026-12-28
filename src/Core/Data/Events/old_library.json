@@ -1,6 +1,7 @@
 {
   "id": "old_library",
   "name": "古びた図書館",
+  "firstActPool": "legacy",
   "tiers": [
     1,
     2,

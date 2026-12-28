@@ -1,6 +1,7 @@
 {
   "id": "fortune_teller",
   "name": "占い師の天幕",
+  "firstActPool": "legacy",
   "tiers": [
     1,
     2,

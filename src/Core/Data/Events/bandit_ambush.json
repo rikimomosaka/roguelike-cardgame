@@ -1,6 +1,7 @@
 {
   "id": "bandit_ambush",
   "name": "盗賊の待ち伏せ",
+  "firstActPool": "wa-forest-shrine",
   "tiers": [
     1
   ],

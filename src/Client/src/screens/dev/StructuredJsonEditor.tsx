@@ -1380,6 +1380,7 @@ function knownPropertiesFor(
   }
   if (contentKind === 'events' && path === '$') {
     add('condition', { type: 'minGold', amount: 10 })
+    add('firstActPool', 'wa-forest-shrine')
     add('backgroundId', references.events?.[0]?.id ?? '')
   }
   if (contentKind === 'events' && isEventConditionPath(path))
@@ -1488,6 +1489,7 @@ function optionsFor(
     case 'firstActPool': return [
       { value: 'wa-forest-shrine', label: '森の祠' },
       { value: 'legacy', label: '従来' },
+      ...(contentKind === 'events' ? [{ value: 'common', label: '共通' }] : []),
     ]
     case 'costDuration': return choices('costDurations', ['untilPlayed', 'untilTurnEnd'])
     case 'aiProfileId': return [{

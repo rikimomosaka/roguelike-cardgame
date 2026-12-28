@@ -1,6 +1,7 @@
 {
   "id": "heroic_chronicle",
   "name": "一戦の英雄譚",
+  "firstActPool": "legacy",
   "tiers": [
     1,
     2,

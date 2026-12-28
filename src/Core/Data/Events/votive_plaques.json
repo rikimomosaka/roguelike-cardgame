@@ -1,0 +1,43 @@
+{
+  "id": "votive_plaques",
+  "name": "兎の絵馬掛け",
+  "firstActPool": "wa-forest-shrine",
+  "tiers": [
+    1
+  ],
+  "rarity": "common",
+  "startMessage": "絵馬掛けの下に、紐の切れた絵馬が一枚。描かれた白兎が、両耳で赤い紐を指している。",
+  "choices": [
+    {
+      "label": "紐を結び直す（次の戦闘でドロー+1）",
+      "effects": [
+        {
+          "type": "nextBattle",
+          "battles": 1,
+          "draw": 1
+        }
+      ],
+      "resultMessage": "結び目を確かめる間に、白兎は隣の絵馬へぴょんと跳び移った。目で追ううちに、次の一手が浮かぶ。"
+    },
+    {
+      "label": "自分の願いも掛ける（最大HPを3失い、コモンレリックを得る）",
+      "effects": [
+        {
+          "type": "loseMaxHp",
+          "amount": 3
+        },
+        {
+          "type": "gainRelic",
+          "mode": "random",
+          "rarity": 1
+        }
+      ],
+      "resultMessage": "願いをひとつ書き終えると、白兎が小さな包みをくわえて戻ってきた。"
+    },
+    {
+      "label": "絵馬を軒下に置いて去る",
+      "effects": [],
+      "resultMessage": "雨が当たらないようにして、参道へ戻った。"
+    }
+  ]
+}

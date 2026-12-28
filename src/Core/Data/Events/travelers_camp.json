@@ -1,6 +1,7 @@
 {
   "id": "travelers_camp",
   "name": "旅人の野営地",
+  "firstActPool": "common",
   "tiers": [
     1,
     2,

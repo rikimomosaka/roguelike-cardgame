@@ -214,6 +214,8 @@ export const choicesSide = (eventId: string, backgroundId?: string | null): 'lef
 
 /** イベントの絵ごとの、光と切り取りの決まり。書いていない絵は、下の placeOf の決まりだけで出す。 */
 const EVENT_LIGHT: Readonly<Record<string, Partial<Place>>> = {
+  votive_plaques: { focus: [0.65, 0.5], vanish: [0.32, 0.4], noFire: true, air: 'dust' },
+  shrine_bell: { focus: [0.7, 0.42], vanish: [0.56, 0.5], air: 'firefly', light: 0.94 },
   forest_shrine: {
     vanish: [0.42, 0.3], air: 'firefly', light: 0.86, noFire: true, shaft: { x: 214, y: 0, turn: -16, spread: 34, color: [0.8, 0.72, 0.36], power: 0.12 },
   },

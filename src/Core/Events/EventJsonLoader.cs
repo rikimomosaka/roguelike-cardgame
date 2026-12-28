@@ -31,6 +31,9 @@ public static class EventJsonLoader
             string name = GetString(root, "name");
             string startMessage = GetString(root, "startMessage");
             var tiers = ParseTiers(root, id);
+            var firstActPool = OptString(root, "firstActPool") ?? FirstActPattern.Legacy.Id;
+            if (firstActPool != "common" && FirstActPattern.Find(firstActPool) is null)
+                throw new EventJsonException($"{id} の第1層パターンが不明です（{firstActPool}）。");
             var rarity = ParseEventRarity(GetString(root, "rarity"), id);
             EventCondition? eventCondition = null;
             if (root.TryGetProperty("condition", out var eventCondEl) && eventCondEl.ValueKind == JsonValueKind.Object)
@@ -44,6 +47,7 @@ public static class EventJsonLoader
             var choices = ParseChoices(choicesEl, id);
             return new EventDefinition(id, name, startMessage, choices, tiers, rarity, eventCondition)
             {
+                FirstActPool = firstActPool,
                 BackgroundId = OptString(root, "backgroundId") is { Length: > 0 } bg ? bg : null,
             };
         }

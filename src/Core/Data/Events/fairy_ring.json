@@ -1,6 +1,7 @@
 {
   "id": "fairy_ring",
   "name": "妖精の輪",
+  "firstActPool": "legacy",
   "tiers": [
     1
   ],

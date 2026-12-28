@@ -2,6 +2,7 @@
   "id": "gamblers_table",
   "name": "賭博師の卓",
   "backgroundId": "shady_merchant",
+  "firstActPool": "legacy",
   "tiers": [
     1,
     2,

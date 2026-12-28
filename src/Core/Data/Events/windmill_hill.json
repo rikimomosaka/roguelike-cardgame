@@ -1,6 +1,7 @@
 {
   "id": "windmill_hill",
   "name": "風車の丘",
+  "firstActPool": "legacy",
   "tiers": [
     1,
     2

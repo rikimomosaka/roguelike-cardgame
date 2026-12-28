@@ -1,6 +1,7 @@
 {
   "id": "woodcutter_hut",
   "name": "木こりの小屋",
+  "firstActPool": "common",
   "tiers": [
     1,
     2

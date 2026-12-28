@@ -1,6 +1,7 @@
 {
   "id": "alchemist_workshop",
   "name": "錬金術師の工房",
+  "firstActPool": "legacy",
   "tiers": [
     1,
     2,

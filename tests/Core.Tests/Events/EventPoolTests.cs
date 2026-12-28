@@ -14,6 +14,44 @@ public class EventPoolTests
 {
     private static readonly DataCatalog Cat = EmbeddedDataLoader.LoadCatalog();
 
+    [Theory]
+    [InlineData("wa-forest-shrine", 1, 28, 10)]
+    [InlineData("legacy", 1, 52, 21)]
+    [InlineData("wa-forest-shrine", 2, 69, 30)]
+    [InlineData("legacy", 2, 69, 30)]
+    [InlineData("wa-forest-shrine", 3, 49, 23)]
+    [InlineData("legacy", 3, 49, 23)]
+    public void Every_weighted_slot_respects_pattern_and_tier(string pattern, int act, int weight, int count)
+    {
+        var state = BaseState() with { FirstActPatternId = pattern, CurrentAct = act };
+        var pool = Cat.Events.Values.ToImmutableArray();
+        var ids = Enumerable.Range(0, weight)
+            .Select(i => EventPool.Pick(pool, act, state, new FakeRng([i], []), Cat).Id).ToHashSet();
+        Assert.Equal(count, ids.Count);
+        if (act > 1)
+        {
+            Assert.True(ids.SetEquals(pool.Where(e => e.Tiers.Contains(act)).Select(e => e.Id)));
+            return;
+        }
+        string[] shrine = ["forest_shrine", "bandit_ambush", "votive_plaques", "shrine_bell"];
+        string[] common = ["crossroads_signpost", "training_ground", "fallen_porter",
+            "woodcutter_hut", "dew_orchard", "travelers_camp"];
+        Assert.All(common, id => Assert.Contains(id, ids));
+        Assert.All(shrine, id => Assert.Equal(pattern == "wa-forest-shrine", ids.Contains(id)));
+        Assert.Equal(pattern == "legacy", ids.Contains("fairy_ring"));
+        Assert.All(ids, id => Assert.Contains(1, Cat.Events[id].Tiers));
+    }
+
+    [Fact]
+    public void Choosing_to_fight_the_bandit_opens_the_tithe_encounter()
+    {
+        var rng = new SequentialRng(8);
+        var state = BaseState() with { ActiveEvent = EventInstance.Create(Cat.Events["bandit_ambush"], rng) };
+        var fight = EventResolver.ApplyChoice(state, 0, Cat, rng);
+        Assert.Equal("enc_s_tithe", fight.ActiveBattle!.EncounterId);
+        Assert.Equal("tithe_hook", Assert.Single(Cat.Encounters[fight.ActiveBattle.EncounterId].EnemyIds));
+    }
+
     private static RunState BaseState(int gold = 100) => RunState.NewSoloRun(
         Cat, 1UL, 0,
         ImmutableDictionary<int, TileKind>.Empty,

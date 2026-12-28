@@ -104,7 +104,7 @@ export function blank(kind: Kind, id: string): Item {
   const fields: Record<Kind, Doc> = {
     cards: { poolKinds: [], poolClass: id.startsWith('enemy_') ? 'Enemy' : 'Universal', eligibleCharacterIds: [],
       activeVersion: 'v1', versions: [{ version: 'v1', createdAt: new Date().toISOString(), label: '', spec: blankSpec() }] },
-    events: { tiers: [], rarity: 'common', startMessage: '', choices: [] },
+    events: { tiers: [], firstActPool:'wa-forest-shrine', rarity: 'common', startMessage: '', choices: [] },
     relics: {activeVersion:'v1',versions:[{version:'v1',createdAt:new Date().toISOString(),label:'',spec:{rarity:1,description:'',implemented:true,usesPerTurn:0,effects:[]}}]},
     potions: {rarity:1,isPotion:true,shape:'#/#',usesPerTurn:0,effects:[]},
     actStartRelicPools: {act:Number(id.slice(3)),relicIds:[]},

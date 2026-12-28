@@ -1,0 +1,46 @@
+{
+  "id": "shrine_bell",
+  "name": "月映えの鈴",
+  "firstActPool": "wa-forest-shrine",
+  "tiers": [
+    1
+  ],
+  "rarity": "uncommon",
+  "startMessage": "水面の月が揺れるたび、拝殿の鈴がかすかに鳴る。太い鈴緒の先が池に浸かっている。",
+  "choices": [
+    {
+      "label": "鈴の音に耳を澄ます（HP12回復）",
+      "effects": [
+        {
+          "type": "heal",
+          "amount": 12
+        }
+      ],
+      "resultMessage": "一つ、二つと余韻を数えるうちに、息が整った。"
+    },
+    {
+      "label": "池に入って鈴緒を引く（6ダメージ、次の2戦で守備力+2）",
+      "condition": {
+        "type": "minHp",
+        "amount": 7
+      },
+      "effects": [
+        {
+          "type": "takeDamage",
+          "amount": 6
+        },
+        {
+          "type": "nextBattle",
+          "battles": 2,
+          "defense": 2
+        }
+      ],
+      "resultMessage": "冷たい水に足がしびれた。鈴を鳴らすと、丸い波紋が幾重にも重なり、足元から体を包んだ。"
+    },
+    {
+      "label": "静かに一礼して去る",
+      "effects": [],
+      "resultMessage": "背中で小さく、鈴が一度鳴った。"
+    }
+  ]
+}

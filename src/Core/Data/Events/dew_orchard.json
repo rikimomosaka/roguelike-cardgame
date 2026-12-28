@@ -1,6 +1,7 @@
 {
   "id": "dew_orchard",
   "name": "朝露の果樹園",
+  "firstActPool": "common",
   "tiers": [
     1,
     2

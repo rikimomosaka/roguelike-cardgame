@@ -1,6 +1,7 @@
 {
   "id": "moonlit_garden",
   "name": "月夜の庭園",
+  "firstActPool": "legacy",
   "tiers": [
     1,
     2,

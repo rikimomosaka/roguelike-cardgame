@@ -23,6 +23,8 @@ const potionIds = [
 ]
 
 const eventIds = [
+  'votive_plaques',
+  'shrine_bell',
   'forgotten_forge',
   'moonlit_garden',
   'sealed_vault',

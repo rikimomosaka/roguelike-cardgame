@@ -1,6 +1,7 @@
 {
   "id": "glass_kiln",
   "name": "瑠璃の窯",
+  "firstActPool": "legacy",
   "tiers": [
     1,
     2,

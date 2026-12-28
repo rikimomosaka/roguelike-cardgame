@@ -1,6 +1,7 @@
 {
   "id": "tide_stairs",
   "name": "潮の階段",
+  "firstActPool": "legacy",
   "tiers": [
     1,
     2,
