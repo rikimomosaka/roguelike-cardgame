@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { createAccountAndOpenMenu } from './account'
+import { createAccountAndOpenMenu, openStartRelic } from './account'
 import { presetMotionLevel } from './motion'
 
 /**
@@ -43,9 +43,10 @@ test('a two-character run: both pick relics, fight with per-character control, a
   await page.getByRole('button', { name: 'この 2 人で開始' }).click()
 
   // ---- 層の最初のレリック: 2 人とも選ぶ（1 人目が決めると、まだの人へ替わる） ----
-  await page.locator('[data-start-entry="true"]').click({ force: true })
   const partyBar = page.locator('.party-bar')
   await expect(partyBar.getByRole('button')).toHaveCount(2)
+  // マップが出た直後は開始マスを押しても届かないことがあるので、開くまで押し直す（account.ts）。
+  await openStartRelic(page)
   await chooseRelic(page)
   await page.screenshot({ path: 'test-results/party-relic-second.png' })
   await chooseRelic(page)
