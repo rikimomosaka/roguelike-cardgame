@@ -1221,40 +1221,13 @@ internal static partial class EffectApplier
                 if (current is null) break;
 
                 int currentAmount = current.GetStatus(change.Name);
-                bool isPositiveAfterglow =
-                    string.Equals(
-                        change.Name,
-                        BattleStatusIds.Afterglow,
-                        StringComparison.Ordinal)
-                    && change.Amount > 0;
-                int newAmount = isPositiveAfterglow
-                    ? 1
-                    : (int)Math.Clamp(
-                        (long)currentAmount + change.Amount,
-                        int.MinValue,
-                        int.MaxValue);
-
-                // Phase 10.6.B フォローアップ: strength / dexterity は signed (負値も保持)。
-                // weak / vulnerable / poison 等の ailment は従来どおり 0 以下で remove。
-                bool isSigned = SignedStatuses.Contains(change.Name);
-                ImmutableDictionary<string, int> newStatuses;
-                if (isSigned)
-                {
-                    // signed: 0 のみ remove、それ以外 (正/負) は保持
-                    newStatuses = newAmount == 0
-                        ? current.Statuses.Remove(change.Name)
-                        : current.Statuses.SetItem(change.Name, newAmount);
-                }
-                else
-                {
-                    // unsigned: 0 以下で remove (既存挙動)
-                    newStatuses = newAmount <= 0
-                        ? current.Statuses.Remove(change.Name)
-                        : current.Statuses.SetItem(change.Name, newAmount);
-                }
+                var (newAmount, isPositiveAfterglow, isSigned) = StatusValue(currentAmount, change);
+                bool statusRemoved = isSigned ? newAmount == 0 : newAmount <= 0;
+                var newStatuses = statusRemoved
+                    ? current.Statuses.Remove(change.Name)
+                    : current.Statuses.SetItem(change.Name, newAmount);
 
                 var statusSources = current.StatusSources;
-                bool statusRemoved = isSigned ? newAmount == 0 : newAmount <= 0;
                 var statusDisplayOrder = BattleStatusRules.NormalizeStatusDisplayOrder(current);
                 if (statusRemoved)
                 {
@@ -1346,7 +1319,14 @@ internal static partial class EffectApplier
         return (s, events);
     }
 
-    private static bool IsHarmfulStatusChange(string action, StatusChange change)
+    internal static (int Amount, bool PositiveAfterglow, bool Signed) StatusValue(int current, StatusChange change)
+    {
+        bool afterglow = change.Name == BattleStatusIds.Afterglow && change.Amount > 0;
+        int amount = afterglow ? 1 : (int)Math.Clamp((long)current + change.Amount, int.MinValue, int.MaxValue);
+        return (amount, afterglow, SignedStatuses.Contains(change.Name));
+    }
+
+    internal static bool IsHarmfulStatusChange(string action, StatusChange change)
     {
         var statusDefinition = StatusDefinition.Get(change.Name);
         return statusDefinition.Kind == StatusKind.Debuff && change.Amount > 0

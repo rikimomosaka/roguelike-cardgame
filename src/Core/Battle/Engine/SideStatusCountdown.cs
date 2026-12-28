@@ -25,6 +25,15 @@ namespace RoguelikeCardGame.Core.Battle.Engine;
 /// </summary>
 internal static class SideStatusCountdown
 {
+    // 予告も、敵の行動直前に残る分だけを見る。
+    internal static int Remaining(CombatActor actor, StatusDefinition status)
+    {
+        int current = actor.GetStatus(status.Id);
+        return status.TickDirection == StatusTickDirection.Decrement &&
+            !SupportStatusTurnEndRules.ShouldSkipStandardCountdown(actor, status)
+            ? current - 1 : current;
+    }
+
     public static (BattleState, IReadOnlyList<BattleEvent>) ApplyForSide(
         BattleState state, ActorSide side, int orderStart)
     {
@@ -54,7 +63,9 @@ internal static class SideStatusCountdown
                 // Afterglow is consumed once at the formal battle turn end.
                 // Until then it suppresses every positive countdown for this
                 // actor, including this legacy side-specific countdown.
-                if (SupportStatusTurnEndRules.ShouldSkipStandardCountdown(actor, def))
+                actor = FindActor(s, aid)!;
+                int newAmount = Remaining(actor, def);
+                if (newAmount == actor.GetStatus(id))
                 {
                     s = s with
                     {
@@ -64,9 +75,6 @@ internal static class SideStatusCountdown
                     continue;
                 }
 
-                // 同 actor 内で複数 status を更新するため再 fetch (InstanceId 検索)
-                actor = FindActor(s, aid)!;
-                int newAmount = actor.GetStatus(id) - 1;
                 ImmutableDictionary<string, int> newStatuses;
                 var newStatusSources = actor.StatusSources;
                 if (newAmount <= 0)

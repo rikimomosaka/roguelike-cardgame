@@ -12,7 +12,7 @@ namespace RoguelikeCardGame.Core.Battle.Projection;
 /// Deterministic preview of the attacks that Residual/Afterimage will replay at
 /// an actor's attack boundary.  The preview never consumes RNG or mutates the
 /// authoritative battle. Enemy mitigation, death and reaction effects are
-/// deliberately outside this attacker-side intent.
+/// deliberately outside this unblocked preview.
 ///
 /// The dry run models deterministic caster-side changes that can alter an
 /// existing amountSource or the final attack adjustment: Block, healing,
@@ -54,6 +54,7 @@ public static class AfterimageIntentProjector
             : BattleParticipantAccess.ProjectToRoot(
                 state, participant.ParticipantId);
         var virtualActor = FindActor(projected, actor.InstanceId) ?? actor;
+        var target = IntentTarget.SelectedEnemy(projected, actor);
         int single = 0;
         int random = 0;
         int all = 0;
@@ -67,18 +68,10 @@ public static class AfterimageIntentProjector
         void ProjectHits(CombatActor attacker)
         {
             if (attacks.Count == 0) return;
-            int strength = attacker.GetStatus(BattleStatusIds.Strength);
-            int weak = attacker.GetStatus(BattleStatusIds.Weak);
-            int vigor = attacker.GetStatus(BattleStatusIds.Vigor);
-            int omnistrike = attacker.GetStatus(BattleStatusIds.Omnistrike);
-            int disruption = attacker.GetStatus(BattleStatusIds.Disruption);
             foreach (var attack in attacks)
             {
-                int adjusted = AttackDamageMath.AdjustForAttacker(
-                    attack.Amount, strength, weak, vigor,
-                    attacker.Phase);
-                switch (AttackScopeRules.Resolve(
-                    attack.Scope, omnistrike, disruption))
+                int adjusted = DealDamageHelper.UnblockedPower(attacker, target, attack.Amount);
+                switch (AttackScopeRules.Resolve(attacker, attack.Scope))
                 {
                     case EffectScope.Single:
                         single = unchecked(single + adjusted);
@@ -101,6 +94,7 @@ public static class AfterimageIntentProjector
         {
             foreach (var snapshot in participant.LastFinisherRecord)
             {
+                projected = CardTargetRules.BeginAllyCard(projected);
                 if (snapshot.CardType == CardType.Attack)
                 {
                     projected = PhaseRules.MarkExitOnUse(projected, actor.InstanceId, snapshot.CardType);
@@ -149,6 +143,12 @@ public static class AfterimageIntentProjector
                     if (effect is { Scope: EffectScope.Self, Action: "setPhase" or "invertPhase" })
                         ProjectHits(virtualActor);
 
+                    var nextTarget = IntentTarget.AfterEffect(projected, virtualActor, target, resolved);
+                    if (nextTarget != null && nextTarget != target)
+                    {
+                        target = nextTarget;
+                        projected = ReplaceActor(projected, target.InstanceId, target);
+                    }
                     if (!TryApplyDeterministicSelfEffect(
                             projected,
                             virtualActor,
@@ -308,53 +308,9 @@ public static class AfterimageIntentProjector
 
         if (effect.Action is not ("buff" or "debuff")) return true;
 
-        var changes = effect.EffectiveStatusChanges();
-        bool harmful = changes.Any(change =>
-            IsHarmfulStatusChange(effect.Action, change));
-        if (harmful && actor.GetStatus(BattleStatusIds.Resistance) > 0)
-        {
-            projectedActor = BattleStatusRules.Decrement(
-                actor,
-                BattleStatusIds.Resistance);
-            return true;
-        }
-
-        var statuses = actor.Statuses;
-        foreach (var change in changes)
-        {
-            int current = projectedActor.GetStatus(change.Name);
-            bool positiveAfterglow = string.Equals(
-                    change.Name,
-                    BattleStatusIds.Afterglow,
-                    StringComparison.Ordinal)
-                && change.Amount > 0;
-            int value = positiveAfterglow
-                ? 1
-                : (int)Math.Clamp(
-                    (long)current + change.Amount,
-                    int.MinValue,
-                    int.MaxValue);
-            bool signed = IsSignedStatus(change.Name);
-            if ((!signed && value <= 0) || value == 0)
-                statuses = statuses.Remove(change.Name);
-            else
-                statuses = statuses.SetItem(change.Name, value);
-            projectedActor = projectedActor with { Statuses = statuses };
-        }
+        projectedActor = IntentTarget.WithStatuses(actor, effect);
         return true;
     }
-
-    private static bool IsHarmfulStatusChange(
-        string action,
-        StatusChange change) =>
-        StatusDefinition.Get(change.Name).Kind == StatusKind.Debuff
-            && change.Amount > 0
-        || action == "debuff"
-            && IsSignedStatus(change.Name)
-            && change.Amount < 0;
-
-    private static bool IsSignedStatus(string name) =>
-        name is BattleStatusIds.Strength or BattleStatusIds.Dexterity;
 
     private static bool MutatesCardPiles(string action) => action is
         "draw" or "drawCards" or "discard" or "exhaustCard"

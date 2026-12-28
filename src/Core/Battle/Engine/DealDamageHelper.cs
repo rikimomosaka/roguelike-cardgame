@@ -43,6 +43,13 @@ internal static class DealDamageHelper
             attacker.GetStatus("vigor"),
             attacker.Phase);
 
+    // 防御なしでこの相手へ届く1撃。実戦はブロックを引いた残りに同じ手薄補正を掛ける。
+    internal static int UnblockedPower(CombatActor attacker, CombatActor? target, int baseAmount)
+    {
+        int attack = CalculateTotalAttack(attacker, baseAmount);
+        return target is null ? attack : AfterVulnerable(target, attack);
+    }
+
     internal static int AfterVulnerable(CombatActor target, int damage) =>
         target.GetStatus("vulnerable") > 0 ? damage * 3 / 2 : damage;
 

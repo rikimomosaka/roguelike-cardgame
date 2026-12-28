@@ -17,12 +17,32 @@ public static class CombatIntentProjector
     public static CombatIntentProjection? Project(
         BattleState state,
         CombatActor actor,
-        DataCatalog catalog)
+        DataCatalog catalog,
+        CombatActor? viewer = null)
     {
+        var target = actor.Side == ActorSide.Ally
+            ? IntentTarget.SelectedEnemy(state, actor)
+            : IntentTarget.AtEnemyTurn(state, viewer);
+        // 先に行動する敵の全体弱体（胞子雲など）は後続の攻撃にも効く。
+        if (actor.Side == ActorSide.Enemy && target != null)
+        {
+            foreach (var previous in state.Enemies.Where(e => e.IsAlive && e.SlotIndex < actor.SlotIndex)
+                         .OrderBy(e => e.SlotIndex))
+            {
+                foreach (var planned in previous.PlannedEffects)
+                {
+                    var effect = planned.Effect;
+                    if (effect.Scope == EffectScope.Single &&
+                        state.Allies.Where(a => a.IsAlive).MinBy(a => a.SlotIndex)?.InstanceId != target?.InstanceId)
+                        continue;
+                    target = IntentTarget.AfterEffect(state, previous, target, effect);
+                }
+            }
+        }
         var afterimage = AfterimageIntentProjector.Project(state, actor);
         if (UsesQueuedCardAttacks(actor, catalog))
             return Merge(
-                ProjectQueuedCardAttacks(actor),
+                ProjectQueuedCardAttacks(actor, target),
                 afterimage);
 
         // カード制御の敵: 予約済み戦場効果を実行順（非攻撃 → 攻撃）で予告する。
@@ -38,7 +58,7 @@ public static class CombatIntentProjector
                 .ToArray();
             var planned = new MoveDefinition(
                 "planned", MoveKind.Unknown, ordered, NextMoveId: "planned");
-            return Merge(ProjectMove(state, actor, planned), afterimage);
+            return Merge(ProjectMove(state, actor, planned, target), afterimage);
         }
 
         if (actor.CurrentMoveId is null)
@@ -47,7 +67,7 @@ public static class CombatIntentProjector
         var move = FindCurrentMove(actor, catalog);
         return move is null
             ? afterimage
-            : Merge(ProjectMove(state, actor, move), afterimage);
+            : Merge(ProjectMove(state, actor, move, target), afterimage);
     }
 
     private static CombatIntentProjection? Merge(
@@ -93,15 +113,20 @@ public static class CombatIntentProjector
             && unit.IsCardControlled;
     }
 
-    private static CombatIntentProjection? ProjectQueuedCardAttacks(CombatActor actor)
+    private static CombatIntentProjection? ProjectQueuedCardAttacks(
+        CombatActor actor, CombatActor? target)
     {
-        int strength = actor.GetStatus("strength");
-        int weak = actor.GetStatus("weak");
-        int vigor = actor.GetStatus("vigor");
-        var motion = actor.Phase;
-        int single = Display(actor.AttackSingle, strength, weak, vigor, motion);
-        int random = Display(actor.AttackRandom, strength, weak, vigor, motion);
-        int all = Display(actor.AttackAll, strength, weak, vigor, motion);
+        int Display(AttackPool pool)
+        {
+            int sum = 0;
+            foreach (var hit in pool.Hits)
+                sum = unchecked(sum + DealDamageHelper.UnblockedPower(actor, target, hit.Amount));
+            return sum;
+        }
+
+        int single = Display(actor.AttackSingle);
+        int random = Display(actor.AttackRandom);
+        int all = Display(actor.AttackAll);
         int singleHits = actor.AttackSingle.AddCount;
         int randomHits = actor.AttackRandom.AddCount;
         int allHits = actor.AttackAll.AddCount;
@@ -113,8 +138,7 @@ public static class CombatIntentProjector
         int pursuit = actor.GetStatus("pursuit");
         if (pursuit > 0)
         {
-            all = unchecked(all + AttackDamageMath.AdjustForAttacker(
-                pursuit, strength, weak, vigor, motion));
+            all = unchecked(all + DealDamageHelper.UnblockedPower(actor, target, pursuit));
             allHits++;
             hits++;
         }
@@ -187,14 +211,9 @@ public static class CombatIntentProjector
     private static CombatIntentProjection? ProjectMove(
         BattleState state,
         CombatActor actor,
-        MoveDefinition move)
+        MoveDefinition move,
+        CombatActor? target)
     {
-        int strength = actor.GetStatus("strength");
-        int weak = actor.GetStatus("weak");
-        int vigor = actor.GetStatus("vigor");
-        var motion = actor.Phase;
-        int omnistrike = actor.GetStatus(BattleStatusIds.Omnistrike);
-        int disruption = actor.GetStatus(BattleStatusIds.Disruption);
         int attackSingle = 0;
         int attackRandom = 0;
         int attackAll = 0;
@@ -209,10 +228,8 @@ public static class CombatIntentProjector
         int pursuit = actor.GetStatus("pursuit");
         if (pursuit > 0 && move.Effects.Any(effect => effect.Action == "attack"))
         {
-            int adjustedPursuit = AttackDamageMath.AdjustForAttacker(
-                pursuit, strength, weak, vigor, motion);
-            switch (AttackScopeRules.Resolve(
-                EffectScope.All, omnistrike, disruption))
+            int adjustedPursuit = DealDamageHelper.UnblockedPower(actor, target, pursuit);
+            switch (AttackScopeRules.Resolve(actor, EffectScope.All))
             {
                 case EffectScope.Random:
                     attackRandom = adjustedPursuit;
@@ -232,10 +249,8 @@ public static class CombatIntentProjector
             switch (effect.Action)
             {
                 case "attack":
-                    int adjusted = AttackDamageMath.AdjustForAttacker(
-                        effect.Amount, strength, weak, vigor, motion);
-                    switch (AttackScopeRules.Resolve(
-                        effect.Scope, omnistrike, disruption))
+                    int adjusted = DealDamageHelper.UnblockedPower(actor, target, effect.Amount);
+                    switch (AttackScopeRules.Resolve(actor, effect.Scope))
                     {
                         case EffectScope.Single:
                             attackSingle = unchecked(attackSingle + adjusted);
@@ -257,19 +272,12 @@ public static class CombatIntentProjector
                     break;
 
                 case "buff":
-                    hasBuff = true;
-                    ApplyDeterministicAttackerStatus(
-                        state, actor, effect,
-                        ref strength, ref weak, ref vigor,
-                        ref omnistrike, ref disruption);
-                    break;
-
                 case "debuff":
-                    hasDebuff = true;
-                    ApplyDeterministicAttackerStatus(
-                        state, actor, effect,
-                        ref strength, ref weak, ref vigor,
-                        ref omnistrike, ref disruption);
+                    hasBuff |= effect.Action == "buff";
+                    hasDebuff |= effect.Action == "debuff";
+                    if (DefinitelyTargetsActor(state, actor, effect))
+                        actor = IntentTarget.WithStatuses(actor, effect);
+                    target = IntentTarget.AfterEffect(state, actor, target, effect);
                     break;
 
                 case "heal":
@@ -299,57 +307,6 @@ public static class CombatIntentProjector
             HasBuff: hasBuff,
             HasDebuff: hasDebuff,
             HasHeal: hasHeal);
-    }
-
-    private static int Display(AttackPool pool, int strength, int weak, int vigor, ActorPhase motion)
-    {
-        int sum = 0;
-        foreach (int amount in pool.HitAmounts)
-            sum = unchecked(sum + AttackDamageMath.AdjustForAttacker(
-                amount, strength, weak, vigor, motion));
-        return sum;
-    }
-
-    private static void ApplyDeterministicAttackerStatus(
-        BattleState state,
-        CombatActor actor,
-        CardEffect effect,
-        ref int strength,
-        ref int weak,
-        ref int vigor,
-        ref int omnistrike,
-        ref int disruption)
-    {
-        if (!DefinitelyTargetsActor(state, actor, effect))
-            return;
-
-        foreach (var change in effect.EffectiveStatusChanges())
-        {
-            if (change.Name == "strength")
-            {
-                strength = unchecked(strength + change.Amount);
-            }
-            else if (change.Name == "weak")
-            {
-                int updated = unchecked(weak + change.Amount);
-                weak = updated > 0 ? updated : 0;
-            }
-            else if (change.Name == "vigor")
-            {
-                int updated = unchecked(vigor + change.Amount);
-                vigor = updated > 0 ? updated : 0;
-            }
-            else if (change.Name == BattleStatusIds.Omnistrike)
-            {
-                int updated = unchecked(omnistrike + change.Amount);
-                omnistrike = updated > 0 ? updated : 0;
-            }
-            else if (change.Name == BattleStatusIds.Disruption)
-            {
-                int updated = unchecked(disruption + change.Amount);
-                disruption = updated > 0 ? updated : 0;
-            }
-        }
     }
 
     /// <summary>
