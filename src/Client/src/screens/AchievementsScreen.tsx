@@ -175,7 +175,7 @@ const TAB_LABELS = {
   cards: 'カード',
   relics: 'レリック',
   potions: '消耗品',
-  enemies: 'モンスター',
+  enemies: 'エネミー',
   collection: 'コレクション',
   history: '履歴',
 }
@@ -1306,7 +1306,7 @@ function MonstersTab({ allIds, discovered }: { allIds: string[]; discovered: Set
       </div>
       {filtersOpen && (<>
       <ArchiveTools
-        label="モンスター"
+        label="エネミー"
         query={query}
         onQuery={setQuery}
         discovery={discoveryFilter}
@@ -1329,7 +1329,7 @@ function MonstersTab({ allIds, discovered }: { allIds: string[]; discovered: Set
       </div>
       </>)}
       <div className="achievements__scroll">
-        {monsters.length === 0 && <p className="achievements__empty">該当するモンスターはいません。</p>}
+        {monsters.length === 0 && <p className="achievements__empty">該当するエネミーはいません。</p>}
         <div className="achievements__character-grid">
           {monsters.map(entry => (
             <MonsterTile

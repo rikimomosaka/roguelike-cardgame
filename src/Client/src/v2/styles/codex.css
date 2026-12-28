@@ -65,6 +65,12 @@
 .kv-niche[aria-pressed='true'] { border-image-source: var(--kv-slot-on); }
 .kv-niche:disabled { opacity: 0.6; }
 .kv-niche > span { font-size: 24px; color: #3f4c91; }
+/* まだ出会っていないエネミーは、黒い影（絵の形だけ）。置き方は出会った後と同じなので、位置も大きさも変わらない。暗いますの上で形が分かるよう、薄い縁を付ける。 */
+.kv-niche[data-unmet] { opacity: 1; }
+.kv-niche[data-unmet] img { filter: brightness(0) drop-shadow(0 0 1px rgba(150, 176, 255, 0.55)); }
+/* エネミーの棚の見出し（敵タイプ）: 強敵は金、ボスは赤（右の頁の札と同じ色）。 */
+.kv-rack__name[data-tier='Elite'] { color: var(--kv-gold); }
+.kv-rack__name[data-tier='Boss'] { color: var(--kv-ruby-hi); }
 /* レリック・消耗品のますは、地の色がレアリティ（棚の見出しと同じ色。コモンは灰、レアは青、エピックは紫、レジェンダリーは金）。絵は、その上に出す。 */
 .kv-niche[data-rarity]::before { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--kv-niche-hi) 0 54%, var(--kv-niche-lo) 54% 100%); }
 .kv-niche[data-rarity] > * { position: relative; }

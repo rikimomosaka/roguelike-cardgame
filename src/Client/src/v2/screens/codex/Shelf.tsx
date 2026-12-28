@@ -11,15 +11,17 @@ type Props = {
   tone?: 'boss' | 'elite'
   /** レアリティ（レリック・消耗品）。ますの地の色になる。 */
   rarity?: string
+  /** まだ出会っていない時に、「？」ではなく、絵の黒い影を出す（エネミーの棚。影は、出会った後の絵と同じ位置・同じ大きさ）。 */
+  shadow?: boolean
   onPick: () => void
   children: ReactNode
 }
 
-export function Shelf({ name, known, selected, tone, rarity, onPick, children }: Props) {
+export function Shelf({ name, known, selected, tone, rarity, shadow = false, onPick, children }: Props) {
   return (
     <button type="button" className="kv-niche" aria-pressed={selected} aria-label={known ? name : 'まだ出会っていない'} title={known ? name : undefined}
-      data-known={known ? 'true' : undefined} data-tone={tone} data-rarity={rarity} disabled={!known} onClick={onPick}>
-      {known ? children : <span aria-hidden="true">？</span>}
+      data-known={known ? 'true' : undefined} data-unmet={!known && shadow ? 'true' : undefined} data-tone={tone} data-rarity={rarity} disabled={!known} onClick={onPick}>
+      {known || shadow ? children : <span aria-hidden="true">？</span>}
     </button>
   )
 }

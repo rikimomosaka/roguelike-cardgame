@@ -245,7 +245,7 @@
   - コモン: 基本行動（通常攻撃 `enemy_common_attack`・通常防御 `enemy_common_defend`・ミス `enemy_common_miss`）
   - レア: 汎用の特殊行動（強攻撃 `enemy_common_heavy_attack`・強防御 `enemy_common_heavy_defend`・臨戦態勢 `enemy_common_prepare` = 0 コスト 2 ドロー）
   - エピック: その敵の固有行動（`enemy_<敵>_*`、`enemy_act*_*`）
-- 持ち主は表示している画面が渡す（`CardArtOwnerProvider`）: 戦闘中の敵の行動再生、図鑑（モンスター）の行動デッキ。持ち主が分からない画面では従来どおり仮表示（ILLUST）。
+- 持ち主は表示している画面が渡す（`CardArtOwnerProvider`）: 戦闘中の敵の行動再生、図鑑（エネミー）の行動デッキ。持ち主が分からない画面では従来どおり仮表示（ILLUST）。
 - 敵カードに専用のイラスト（`art/source/cards/art/<id>.png`）を置けば、そちらが優先される。
 
 ### 4.6 背景の規格と演出（2026-11-28）

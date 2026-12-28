@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { CardCatalog, CardCatalogEntry } from '../../../api/catalog'
 import type { BestiaryCharacterDto, BestiaryDto, EnemyCatalogEntryDto } from '../../../api/types'
 import {
-  CODEX_TABS, NO_FILTER, NO_FIND, byRarity, codexCards, countCards, deckIds, endedAt, filterCards, fitSprite, foeShelves, foeWords, isUnitMet, matches, personWords, tallyOf, toggled,
+  CODEX_TABS, NO_FILTER, NO_FIND, byRarity, codexCards, countCards, deckIds, endedAt, filterCards, foeShelves, foeWords, isUnitMet, matches, nicheSprite, personWords, tallyOf, toggled,
 } from './codexModel'
 
 const entry = (id: string, over: Partial<CardCatalogEntry> = {}): CardCatalogEntry => ({
@@ -86,7 +86,7 @@ describe('棚の上で探す', () => {
     expect(matches(met, { query: '剣', met: 'unmet' })).toBe(false)
   })
 
-  it('モンスターは、使うカードの名前と効果でも、ユニットは、技の文でも探せる', () => {
+  it('エネミーは、使うカードの名前と効果でも、ユニットは、技の文でも探せる', () => {
     const wolf = { id: 'wolf', name: '狼', description: '群れで狩る', deck: [{ cardId: 'bite', count: 2 }], openingActions: ['howl'] } as unknown as EnemyCatalogEntryDto
     const moves: CardCatalog = Object.fromEntries([entry('bite', { description: '敵単体に[N:6]アタック。' }), entry('howl', { description: '自身に[S:strength][N:1]を付与。' })].map(card => [card.id, card]))
     const words = foeWords(wolf, moves, { bite: 'かみつき', howl: '遠吠え' })
@@ -110,18 +110,25 @@ describe('byRarity', () => {
 describe('foeShelves', () => {
   const enemy = (id: string, act: number, tier: EnemyCatalogEntryDto['tier']): EnemyCatalogEntryDto =>
     ({ id, name: id, imageId: id, hp: 10, initialMoveId: '', heightTier: 1, act, tier })
+  // vow_lion は、森の祠に出る相手（codex/foeLayers.ts）。
   const enemies = Object.fromEntries([
-    enemy('dragon', 2, 'Boss'), enemy('bat', 1, 'Weak'), enemy('ogre', 1, 'Elite'), enemy('ant', 1, 'Weak'), enemy('knight', 2, 'Strong'),
+    enemy('dragon', 2, 'Boss'), enemy('bat', 1, 'Weak'), enemy('ogre', 1, 'Elite'), enemy('ant', 3, 'Weak'), enemy('knight', 2, 'Strong'), enemy('vow_lion', 1, 'Boss'),
+    enemy('wax_moth', 1, 'Weak'),
   ].map(foe => [foe.id, foe]))
 
-  it('層ごとに、弱い順で並べる', () => {
-    const shelves = foeShelves(['dragon', 'ogre', 'bat', 'ant', 'knight'], ['bat'], enemies)
-    expect(shelves.map(shelf => [shelf.act, shelf.foes.map(foe => foe.id)])).toEqual([[1, ['ant', 'bat', 'ogre']], [2, ['knight', 'dragon']]])
+  it('敵タイプごとの棚に分け（弱い順）、棚の中は層の順（森の祠・第1層・第2層・第3層）に並べる', () => {
+    const shelves = foeShelves(['dragon', 'ogre', 'bat', 'ant', 'knight', 'vow_lion', 'wax_moth'], ['bat'], enemies)
+    expect(shelves.map(shelf => [shelf.tier, shelf.foes.map(foe => foe.id)])).toEqual([
+      ['Weak', ['wax_moth', 'bat', 'ant']], ['Strong', ['knight']], ['Elite', ['ogre']], ['Boss', ['vow_lion', 'dragon']],
+    ])
+    expect(shelves[0].foes.map(foe => foe.layer)).toEqual(['shrine', 'act1', 'act3'])
     expect(shelves[0].foes.filter(foe => foe.known).map(foe => foe.id)).toEqual(['bat'])
   })
 
-  it('棲む層の分からない敵は最後の棚に置く', () => {
-    expect(foeShelves(['ghost', 'bat'], [], enemies).map(shelf => shelf.act)).toEqual([1, 0])
+  it('カタログに無い敵は、タイプも層も決めず、最後の棚に置く', () => {
+    const shelves = foeShelves(['ghost', 'bat'], [], enemies)
+    expect(shelves.map(shelf => shelf.tier)).toEqual(['Weak', null])
+    expect(shelves[1].foes[0]).toMatchObject({ id: 'ghost', enemy: null, layer: null })
   })
 })
 
@@ -135,21 +142,50 @@ describe('行動デッキ', () => {
   })
 })
 
-describe('fitSprite', () => {
-  const metrics = { centerY: 0.5, footprint: 40, left: 44, top: 60, bottom: 122 }
-  it('体が皿に収まり、体の真ん中が皿の真ん中に来る', () => {
-    const style = fitSprite(metrics, 240, 0.8)
-    const scale = Number(style.width) / 128
-    expect(scale * 2).toBe(Math.round(scale * 2))
-    expect((122 - 60 + 1) * scale).toBeLessThanOrEqual(240 * 0.8)
-    expect(Number(style.left) + (44 + 20) * scale).toBeCloseTo(120, 0)
-    expect(style.imageRendering).toBe('pixelated')
+describe('nicheSprite', () => {
+  /** 体の箱（ますの内のりを 1 とした、左・上・幅・高さ）。 */
+  const body = (metrics: { footprint: number; left: number; top: number; bottom: number }, fill?: number) => {
+    const style = nicheSprite({ centerY: 0.5, ...metrics }, fill)
+    const ratio = (value: unknown) => parseFloat(String(value)) / 100
+    const sheet = ratio(style.width)
+    return {
+      style,
+      left: ratio(style.left) + (metrics.left / 128) * sheet,
+      top: ratio(style.top) + (metrics.top / 128) * sheet,
+      width: (metrics.footprint / 128) * sheet,
+      height: ((metrics.bottom - metrics.top + 1) / 128) * sheet,
+    }
+  }
+  const tall = { footprint: 40, left: 44, top: 60, bottom: 122 }
+  const wide = { footprint: 119, left: 4, top: 14, bottom: 123 }
+  const flat = { footprint: 41, left: 43, top: 74, bottom: 97 }
+
+  it('大きさと位置は、ますに対する割合で出す（ますの大きさが違っても、同じ見え方）', () => {
+    const { style } = body(tall)
+    for (const key of ['width', 'height', 'left', 'top'] as const) expect(String(style[key])).toMatch(/^-?[\d.]+%$/)
+    expect(style.width).toBe(style.height)
   })
 
-  it('小さい皿では、なめらかに縮める', () => {
-    const style = fitSprite({ ...metrics, footprint: 120, left: 4 }, 74, 0.9)
-    expect(Number(style.width)).toBeLessThan(128)
-    expect(style.imageRendering).toBe('auto')
+  it.each([['縦に長い体', tall], ['横に長い体', wide], ['平たい体', flat]])('%s: 長い辺がますの 88% になり、体の真ん中がますの真ん中に来る。ますからは、はみ出さない', (_, metrics) => {
+    const box = body(metrics)
+    expect(Math.max(box.width, box.height)).toBeCloseTo(0.88, 2)
+    expect(box.left + box.width / 2).toBeCloseTo(0.5, 2)
+    expect(box.top + box.height / 2).toBeCloseTo(0.5, 2)
+    expect(box.left).toBeGreaterThanOrEqual(0)
+    expect(box.top).toBeGreaterThanOrEqual(0)
+    expect(box.left + box.width).toBeLessThanOrEqual(1)
+    expect(box.top + box.height).toBeLessThanOrEqual(1)
+  })
+
+  it('大きくする時はドットをくっきり、縮める時はなめらかに出す', () => {
+    expect(body(flat).style.imageRendering).toBe('pixelated')
+    expect(body(wide).style.imageRendering).toBe('auto')
+  })
+
+  it('絵の測り値が無い時も、ますの中に収める', () => {
+    const style = nicheSprite(undefined)
+    expect(parseFloat(String(style.width))).toBeGreaterThan(0)
+    expect(parseFloat(String(style.left))).toBeLessThan(50)
   })
 })
 
@@ -162,8 +198,10 @@ describe('tallyOf', () => {
     expect(tallyOf(bestiary, [])).toMatchObject({ relics: { known: 1, total: 2 }, potions: { known: 0, total: 1 }, enemies: { known: 1, total: 1 } })
   })
 
-  it('タブの名前は「ユニット」（内側の ID は people のまま）。出会った数は、isUnitMet で数える', () => {
+  it('タブの名前は「ユニット」「エネミー」（内側の ID は people・enemies のまま）。出会った数は、isUnitMet で数える', () => {
     expect(CODEX_TABS.find(tab => tab.id === 'people')?.label).toBe('ユニット')
+    expect(CODEX_TABS.find(tab => tab.id === 'enemies')?.label).toBe('エネミー')
+    expect(CODEX_TABS.map(tab => tab.label)).not.toContain('モンスター')
     const unit = (id: string, isDiscovered: boolean) => ({ id, isDiscovered }) as BestiaryCharacterDto
     expect(isUnitMet(unit('a', true))).toBe(true)
     expect(isUnitMet(unit('b', false))).toBe(false)

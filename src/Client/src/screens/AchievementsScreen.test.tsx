@@ -215,7 +215,7 @@ describe('AchievementsScreen', () => {
     expect(screen.getByText('該当するキャラクターはいません。')).toBeInTheDocument()
     search('キャラクター', '')
 
-    for (const [tabName, label] of [[/キャラクター/, 'キャラクター'], [/レリック/, 'レリック'], [/消耗品/, '消耗品'], [/モンスター/, 'モンスター']] as const) {
+    for (const [tabName, label] of [[/キャラクター/, 'キャラクター'], [/レリック/, 'レリック'], [/消耗品/, '消耗品'], [/エネミー/, 'エネミー']] as const) {
       fireEvent.click(screen.getByRole('tab', { name: tabName }))
       const toggle = await screen.findByRole('button', { name: /^絞り込み/ })
       expect(toggle).toHaveAttribute('aria-expanded', 'true')
@@ -249,7 +249,7 @@ describe('AchievementsScreen', () => {
     render(<AchievementsScreen accountId="a" onBack={() => { }} />)
     const tabs = await screen.findAllByRole('tab')
     expect(tabs.map(tab => tab.textContent)).toEqual([
-      'キャラクター', 'カード', 'レリック', '消耗品', 'モンスター', 'コレクション', '履歴',
+      'キャラクター', 'カード', 'レリック', '消耗品', 'エネミー', 'コレクション', '履歴',
     ])
 
     fireEvent.click(screen.getByRole('tab', { name: /^カード/ }))
@@ -596,7 +596,7 @@ describe('AchievementsScreen', () => {
     expect(playerPortrait).toHaveAttribute('src', '/assets/portraits/default.png')
     expect(playerPortrait).not.toHaveAttribute('data-hd')
 
-    fireEvent.click(screen.getByRole('tab', { name: /^モンスター/ }))
+    fireEvent.click(screen.getByRole('tab', { name: /^エネミー/ }))
     expect(await screen.findByText('アギトムシ')).toBeInTheDocument()
     expect(container.querySelector(
       '.achievements__character-cell--monster img[src="/assets/actors/enemies/jaw_worm/stand.png"]',
@@ -613,7 +613,7 @@ describe('AchievementsScreen', () => {
         <AchievementsScreen accountId="a" onBack={() => { }} />
       </TooltipHost>,
     )
-    fireEvent.click(await screen.findByRole('tab', { name: /^モンスター/ }))
+    fireEvent.click(await screen.findByRole('tab', { name: /^エネミー/ }))
     expect(await screen.findByText('アギトムシ')).toBeInTheDocument()
 
     const cell = container.querySelector('.achievements__character-cell--monster')!
@@ -643,14 +643,14 @@ describe('AchievementsScreen', () => {
         <AchievementsScreen accountId="a" onBack={() => { }} />
       </TooltipHost>,
     )
-    fireEvent.click(await screen.findByRole('tab', { name: /^モンスター/ }))
+    fireEvent.click(await screen.findByRole('tab', { name: /^エネミー/ }))
     fireEvent.click(await screen.findByRole('button', { name: 'アギトムシの登場時行動（1枚）を表示' }))
     expect(screen.getByRole('dialog', { name: 'アギトムシの登場時行動 (1枚)' })).toBeInTheDocument()
   })
 
   it('does not expose an undiscovered enemy name or image', async () => {
     const { container } = render(<AchievementsScreen accountId="a" onBack={() => { }} />)
-    fireEvent.click(await screen.findByRole('tab', { name: /^モンスター/ }))
+    fireEvent.click(await screen.findByRole('tab', { name: /^エネミー/ }))
 
     expect(screen.getByText('???')).toBeInTheDocument()
     expect(screen.queryByText('アギトムシ')).not.toBeInTheDocument()

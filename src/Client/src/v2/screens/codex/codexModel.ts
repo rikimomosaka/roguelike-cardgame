@@ -8,16 +8,17 @@ import { cardDescPlainText } from '../../../components/CardDesc'
 import { cardDisplay } from '../../../components/cardDisplay'
 import type { ActorMetrics } from '../../../presentation/assets'
 import { bestiaryCardEntries, cardCodeOwners, isBasicCard, isInCharacterPool, isUnpooledCard } from '../../../screens/bestiaryCardList'
+import { foeLayer, layerOrder, type FoeLayer } from './foeLayers'
 
 export type CodexTab = 'people' | 'cards' | 'relics' | 'potions' | 'enemies' | 'terms' | 'collection' | 'history'
 
-/** 内側の ID（people）は、そのまま。表示の名前だけ「ユニット」（2026-12-27 に「人物」から変更）。 */
+/** 内側の ID（people・enemies）は、そのまま。表示の名前だけ「ユニット」（2026-12-27 に「人物」から変更）・「エネミー」（2026-12-29 に「モンスター」から変更）。 */
 export const CODEX_TABS: readonly { id: CodexTab; label: string }[] = [
   { id: 'people', label: 'ユニット' },
   { id: 'cards', label: 'カード' },
   { id: 'relics', label: 'レリック' },
   { id: 'potions', label: '消耗品' },
-  { id: 'enemies', label: 'モンスター' },
+  { id: 'enemies', label: 'エネミー' },
   // 用語（2026-12-28〜）: 出会う・出会わないが無いので、数は全部の数だけ（中身は codex/terms.ts）。
   { id: 'terms', label: '用語' },
   { id: 'collection', label: 'コレクション' },
@@ -84,7 +85,7 @@ export const personWords = (person: BestiaryCharacterDto, names: Readonly<Record
   ...person.actions.flatMap(action => [action.name, action.description]),
 ], names)
 
-/** モンスターの、検索に使う字（使うカードの名前と効果でも探せる）。 */
+/** エネミーの、検索に使う字（使うカードの名前と効果でも探せる）。 */
 export const foeWords = (enemy: EnemyCatalogEntryDto, cards: CardCatalog | null, names: Readonly<Record<string, string>>): string => searchable([
   enemy.name, enemy.description,
   ...[...new Set([...deckIds(enemy.deck), ...enemy.openingActions ?? []])].flatMap(id => [names[id], cards?.[id]?.description]),
@@ -189,21 +190,28 @@ export function byRarity<T>(items: readonly T[], rarityOf: (item: T) => CardRari
 export const TIER_NAME: Readonly<Record<EnemyTier, string>> = { Weak: '通常（弱）', Strong: '通常（強）', Elite: '強敵', Boss: 'ボス' }
 export const TIER_ORDER: readonly EnemyTier[] = ['Weak', 'Strong', 'Elite', 'Boss']
 
-export type Foe = { id: string; known: boolean; enemy: EnemyCatalogEntryDto | null }
+/** 敵タイプの分からない相手（カタログに無い）の棚の名前。 */
+export const UNKNOWN_TIER = '分類の分からないもの'
 
-/** 棲んでいる層ごとの棚。層の中は、弱い順・ID の順。 */
-export function foeShelves(allIds: readonly string[], encountered: readonly string[], catalog: Readonly<Record<string, EnemyCatalogEntryDto>> | null): { act: number; foes: Foe[] }[] {
+export type Foe = { id: string; known: boolean; enemy: EnemyCatalogEntryDto | null; /** 出る層（分からなければ null）。 */ layer: FoeLayer | null }
+export type FoeShelf = { tier: EnemyTier | null; foes: Foe[] }
+
+/**
+ * 敵タイプ（通常の弱・通常の強・強敵・ボス）ごとの棚。棚の中は、層の順（codex/foeLayers.ts）・ID の順。
+ * 層は棚にしない（2026-12-29〜。層は、絞り込みで選ぶ）。タイプの分からない相手は、最後の棚。
+ */
+export function foeShelves(allIds: readonly string[], encountered: readonly string[], catalog: Readonly<Record<string, EnemyCatalogEntryDto>> | null): FoeShelf[] {
   const known = new Set(encountered)
-  const tier = (foe: Foe) => foe.enemy?.tier ? TIER_ORDER.indexOf(foe.enemy.tier) : TIER_ORDER.length
-  const shelves = new Map<number, Foe[]>()
-  for (const id of allIds) {
+  const foes = allIds.map((id): Foe => {
     const enemy = catalog?.[id] ?? null
-    const act = enemy?.act ?? 0
-    shelves.set(act, [...(shelves.get(act) ?? []), { id, known: known.has(id), enemy }])
-  }
-  return [...shelves]
-    .sort(([a], [b]) => (a || 99) - (b || 99))
-    .map(([act, foes]) => ({ act, foes: foes.sort((a, b) => tier(a) - tier(b) || a.id.localeCompare(b.id)) }))
+    return { id, known: known.has(id), enemy, layer: foeLayer(enemy) }
+  })
+  return [...TIER_ORDER, null]
+    .map((tier): FoeShelf => ({
+      tier,
+      foes: foes.filter(foe => (foe.enemy?.tier ?? null) === tier).sort((a, b) => layerOrder(a.layer) - layerOrder(b.layer) || a.id.localeCompare(b.id)),
+    }))
+    .filter(shelf => shelf.foes.length > 0)
 }
 
 /** 行動デッキの中身を、枚数ぶん並べた ID。 */
@@ -218,27 +226,36 @@ export function countCards(ids: readonly string[]): { id: string; count: number 
 }
 
 const SHEET = 128
+/** 棚のますの内のり（いちばん小さい時。スマホの並びでは 76）。絵をくっきり出すか、なめらかに縮めるかを決めるのに使う。 */
+const NICHE_INNER = 56
+/** 棚のますの内のりのうち、体の長い辺が占める割合。 */
+export const NICHE_FILL = 0.88
+
+const percent = (ratio: number): string => `${Math.round(ratio * 10000) / 100}%`
 
 /**
- * ドット絵（128 四方の共通の紙）を、体が枠の fill 倍に収まるように置く。
- * 拡大はドットの大きさがそろうように 0.5 刻み、縮小はそのまま（なめらかに縮める）。
+ * 棚のますに置くドット絵（128 四方の共通の紙）。体（透明な余白を除いた所）の長い辺が、ますの内のりの fill 倍になる大きさにして、
+ * 体の真ん中を、ますの真ん中に置く。縦横比は変えない（contain）。ますからは、はみ出さない。
+ * 大きさと位置は、ますに対する割合で出す: ますの大きさが違っても（スマホの並びでは大きい）、同じ見え方になる
+ * （前は 56px のます用の px で置いていたので、スマホの大きなますでは、左上に小さく出ていた。2026-12-29〜）。
+ * 出会っていない相手の影も、同じ絵を黒くするだけなので、同じ位置・同じ大きさ。
  */
-export function fitSprite(metrics: ActorMetrics | undefined, frame: number, fill = 0.74): CSSProperties {
+export function nicheSprite(metrics: ActorMetrics | undefined, fill = NICHE_FILL): CSSProperties {
   const width = Math.max(1, metrics?.footprint ?? 70)
   const top = metrics?.top ?? 30
   const bottom = metrics?.bottom ?? 122
+  const height = Math.max(1, bottom - top + 1)
   const left = metrics?.left ?? Math.round((SHEET - width) / 2)
-  const fit = Math.min(4, (frame * fill) / width, (frame * fill) / Math.max(1, bottom - top + 1))
-  const scale = fit >= 1 ? Math.floor(fit * 2) / 2 : fit
-  const size = Math.round(SHEET * scale)
+  // 紙 1 枚の大きさ（ますの内のりを 1 として）。
+  const sheet = (SHEET / Math.max(width, height)) * fill
   return {
     position: 'absolute',
-    width: size,
-    height: size,
+    width: percent(sheet),
+    height: percent(sheet),
     maxWidth: 'none',
-    left: Math.round(frame / 2 - (left + width / 2) * scale),
-    top: Math.round(frame / 2 - ((top + bottom + 1) / 2) * scale),
-    imageRendering: scale < 1 ? 'auto' : 'pixelated',
+    left: percent(0.5 - ((left + width / 2) / SHEET) * sheet),
+    top: percent(0.5 - ((top + bottom + 1) / 2 / SHEET) * sheet),
+    imageRendering: sheet * NICHE_INNER >= SHEET ? 'pixelated' : 'auto',
   }
 }
 

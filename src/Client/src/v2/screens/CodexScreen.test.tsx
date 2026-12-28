@@ -28,9 +28,12 @@ vi.mock('../../hooks/useRelicCatalog', () => {
   return { useRelicCatalog: () => ({ names: {}, catalog }) }
 })
 vi.mock('../../hooks/useEnemyCatalog', () => {
-  const foe = (id: string, name: string, tier: EnemyCatalogEntryDto['tier'], deck: string[] = []) =>
-    [id, { id, name, imageId: id, hp: 10, initialMoveId: '', heightTier: 1, act: 1, tier, deck: deck.map(cardId => ({ cardId, count: 1, upgraded: false, priority: 0 })) }] as const
-  const catalog = Object.fromEntries([foe('bat', '蝙蝠', 'Weak', ['bite']), foe('ogre', '鬼', 'Elite'), foe('ghost', '亡霊', 'Elite')])
+  const foe = (id: string, name: string, tier: EnemyCatalogEntryDto['tier'], deck: string[] = [], act = 1) =>
+    [id, { id, name, imageId: id, hp: 10, initialMoveId: '', heightTier: 1, act, tier, deck: deck.map(cardId => ({ cardId, count: 1, upgraded: false, priority: 0 })) }] as const
+  // vow_lion は、森の祠に出る相手（codex/foeLayers.ts）。ほかの第1層の相手は、従来の第1層。
+  const catalog = Object.fromEntries([
+    foe('bat', '蝙蝠', 'Weak', ['bite']), foe('ogre', '鬼', 'Elite'), foe('ghost', '亡霊', 'Elite'), foe('vow_lion', '獅子', 'Boss'), foe('knight', '騎士', 'Elite', [], 2),
+  ])
   return { useEnemyCatalog: () => ({ names: {}, catalog }) }
 })
 
@@ -56,7 +59,7 @@ beforeEach(() => {
   books.bestiary = {
     schemaVersion: 1, discoveredCardBaseIds: ['cut', 'flash', 'turn', 'jab'], allKnownCardBaseIds: ['cut', 'flash', 'turn', 'wall', 'jab', 'bite'],
     discoveredRelicIds: ['lens'], allKnownRelicIds: ['lens', 'ember'], discoveredPotionIds: [], allKnownPotionIds: [],
-    encounteredEnemyIds: ['bat', 'ogre'], allKnownEnemyIds: ['bat', 'ogre', 'ghost'], allyCharacters: [],
+    encounteredEnemyIds: ['bat', 'ogre', 'vow_lion', 'knight'], allKnownEnemyIds: ['bat', 'ogre', 'ghost', 'vow_lion', 'knight'], allyCharacters: [],
     playerCharacters: [person('default', 'セラ', 'Striker'), person('shion', 'シオン', 'Striker'), person('mireille', 'ミレイユ', 'Guardian', false)],
   } satisfies BestiaryDto
 })
@@ -118,22 +121,59 @@ describe('カード', () => {
 })
 
 describe('棚のある頁', () => {
-  it('モンスターは、強さと、使うカードの名前で絞れる。選んでいた物は、棚に無くても右に残る', async () => {
-    await open('モンスター')
+  const shelfNames = () => [...document.querySelectorAll('.kv-rack section')].map(node => node.getAttribute('aria-label'))
+
+  it('タブの名前は「エネミー」。棚は敵タイプごとで、「第1層」「第2層」のような層の見出しは無い', async () => {
+    await open('エネミー')
+    expect(screen.queryByRole('tab', { name: /モンスター/ })).not.toBeInTheDocument()
+    expect(shelfNames()).toEqual(['通常（弱）', '強敵', 'ボス'])
+    // 棚の中は層の順（第1層の亡霊・鬼、第2層の騎士）。
+    expect(niches()).toEqual(['蝙蝠', 'まだ出会っていない', '鬼', '騎士', '獅子'])
+    expect(within(screen.getByRole('navigation', { name: 'エネミー' })).queryByRole('heading', { name: /第.層/ })).not.toBeInTheDocument()
+  })
+
+  it('エネミーは、層と、使うカードの名前で絞れる。絞った後も敵タイプごとに並ぶ。選んでいた物は、棚に無くても右に残る', async () => {
+    await open('エネミー')
+    expect(group('層で絞る').getAllByRole('button').map(button => button.textContent)).toEqual(['森の祠', '第1層', '第2層'])
+    pick('層で絞る', '第1層')
+    expect(shelfNames()).toEqual(['通常（弱）', '強敵'])
     expect(niches()).toEqual(['蝙蝠', 'まだ出会っていない', '鬼'])
-    pick('強さで絞る', '強敵')
-    expect(niches()).toEqual(['まだ出会っていない', '鬼'])
+    pick('層で絞る', '森の祠')
+    expect(shelfNames()).toEqual(['ボス'])
+    expect(niches()).toEqual(['獅子'])
     expect(screen.getByRole('heading', { name: '蝙蝠' })).toBeInTheDocument()
+    pick('層で絞る', '第1層')
     pick('出会ったかで絞る', '出会った')
-    expect(niches()).toEqual(['鬼'])
+    expect(niches()).toEqual(['蝙蝠', '鬼'])
     // もう一度押すと、外れる。
-    pick('強さで絞る', '強敵')
+    pick('層で絞る', '第1層')
     pick('出会ったかで絞る', '出会った')
-    search('モンスターを探す', 'かみつき')
+    search('エネミーを探す', 'かみつき')
     expect(niches()).toEqual(['蝙蝠'])
-    search('モンスターを探す', '亡霊')
+    search('エネミーを探す', '亡霊')
     expect(niches()).toEqual([])
     expect(screen.getByText('当てはまる物はありません。')).toBeInTheDocument()
+  })
+
+  it('右の頁には、選んだ相手の出る層の名前が出る', async () => {
+    await open('エネミー')
+    click(screen.getByRole('button', { name: '獅子' }))
+    expect(document.querySelector('.kv-foe .kv-select__class')).toHaveTextContent('森の祠')
+    click(screen.getByRole('button', { name: '騎士' }))
+    expect(document.querySelector('.kv-foe .kv-select__class')).toHaveTextContent('第2層')
+  })
+
+  it('まだ出会っていない相手は、同じ絵の黒い影で出る（同じ置き方）。押せない', async () => {
+    await open('エネミー')
+    const unmet = screen.getByRole('button', { name: 'まだ出会っていない' })
+    expect(unmet).toBeDisabled()
+    expect(unmet).toHaveAttribute('data-unmet')
+    // 出会った相手の絵と同じ置き方（ますに対する割合）。「？」は出さない。
+    for (const image of [unmet.querySelector('img'), screen.getByRole('button', { name: '蝙蝠' }).querySelector('img')]) {
+      expect(image).not.toBeNull()
+      for (const key of ['width', 'height', 'left', 'top'] as const) expect(image!.style[key]).toMatch(/^-?[\d.]+%$/)
+    }
+    expect(unmet).not.toHaveTextContent('？')
   })
 
   it('レリックは、効果の文で探せて、まだの物だけも見られる', async () => {
