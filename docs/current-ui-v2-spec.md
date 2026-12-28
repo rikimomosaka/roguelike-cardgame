@@ -62,6 +62,9 @@
 - 主人公ごとの色と印は `v2/ui/heroThemes.ts`、反応の印は `v2/battle/heroSigns.ts` にまとめる。
 - [頭上のアタック予告](current-battle-status-spec.md#頭上のアタック予告2026-12-28)は防御を差し引く前の威力。味方ごとに選択中の敵へ、単体・ランダム全弾・全体のその敵の分を出す。敵は操作中の主人公（ルームは自席）に当たる場合の値。選択の確定で更新し、位相の色とヒット数は従来どおり。
   - 計算は Core。戦闘の取得・開始・再生は `?memberId=`、命令は本文の `participantId`、ルームはサーバーが確認した席で敵の `intent` を選ぶ。複数の主人公を操作する時は、値が違う敵だけ `intentByMember` も届く。主人公を替えた瞬間にその値へ切り替える。
+- 入力中の `BattleStateDto.outlook` は Core が今の予約だけで試算する任意項目。味方・敵とも `instanceId` で照合する。
+  - `allies` は生存中の主人公と召喚。護衛・かばうの分担後の各撃が `hits`、その合計が `incomingTotal`。ランダム分は `incomingRandomTotal` に分ける。ブロック・バリア等を適用した確定分の HP 減少は `hpLossAfterBlock`、今の実効ブロックと一致する一撃までの最小不足量は `justGuardShortfall`（一致なら 0、該当なしは null）。未確定要素は `hasUncertain`。
+  - `enemies` は予約分で倒せるかを `killableByReserved`、閲覧者への予告合計と人数補正を含む補正前合計を `attackTotal`・`attackBaseTotal` で返す。攻撃予告がなければ両方 null。
 - 頭の上の字は 5 つまで積む。主人公とサモンは、入りきる限り同じドットの大きさで描く。
 - 主人公の立つ所は、主人公の人数だけで決める。サモンが来ても去っても動かない。サモンは持ち主と後ろの人の間の、少し奥に立つ（`v2/battle/` の並び。HP の帯と名前は重ねない）。
   足元の名前は、隣の名前と 16px 空ける（`places.ts` の `PLATE_GAP`。入らない名前は字幅を詰める。小さな敵が並んだ時に「ケーブ・バット Aケーブ・バット B」と続いて読めないように。2026-12-25〜）。

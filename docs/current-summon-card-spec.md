@@ -124,6 +124,7 @@ summon.<誰>.r<レアリティ>.c<コスト>.h<残りHP または f>[.<追加効
 
 ### 持ち込みのAPI契約（3-4）
 
+- `GET /api/v1/catalog/party` の `summonCarryEnabled: true` が持ち込みを使える合図。ソロは1ランに1枚、ルームは各席1枚。
 - `GET /api/v1/bestiary` の従来の `summonCollection` と同順・同枚数の `summonCarryOptions: [{cardId, canCarry, reason}]` を返す。可なら reason は null。同じIDは等価で、先頭の1枚だけを引く。
 - ソロの `POST /api/v1/runs/new` に任意の `summonCardId` と `summonMemberId` を追加。例は `{"characterIds":["default","striker_shion"],"summonCardId":"summon.jaw_worm.r2.c1.hf.own_strength_1","summonMemberId":"player:1"}`。省略時は札なし、行き先省略時は先頭。複数キャラでも1枚。通常の応答のデッキ末尾に入る。
 - ルームは各自の `POST /api/v1/rooms/current/character` で `{"characterId":"default","summonCardId":"…"}`。再選択で省略・nullなら解除、準備も解除。応答 `seats[].summonCardId`。席・所有者をサーバーで決める。選択時は予約しない。`POST /api/v1/rooms/current/start` で全員分を再検査してから一括移動する。

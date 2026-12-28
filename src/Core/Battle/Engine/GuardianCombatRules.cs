@@ -163,6 +163,7 @@ internal static class GuardianCombatRules
 
             var guarded = BlockHit(guard, remaining);
             if (guarded.Absorbed <= 0) continue;
+            (rng as AttackPreview)?.Hit(guardId, guarded.Absorbed);
 
             blockEvents.Add(new BattleEvent(
                 BattleEventKind.CoverBlockSpent,
@@ -192,6 +193,8 @@ internal static class GuardianCombatRules
             ? s.Allies.Where(a => a.IsAlive && a.GuardTargetInstanceId == targetInstanceId &&
                 ClassTraitRuntime.HasTrigger(a, ClassTraitTrigger.OnAllyAttacked)).MaxBy(a => a.SlotIndex)
             : null;
+        // 本人に残るのは、自分の防御分と、ほかの人へ渡さなかった分。
+        (rng as AttackPreview)?.Hit(targetInstanceId, targetBlock.Absorbed + (protector is null ? remaining : 0));
         var (updatedTarget, events, diedNow) = DealDamageHelper.ApplyAfterBlock(
             attacker,
             targetAfterAllBlock,
@@ -206,6 +209,7 @@ internal static class GuardianCombatRules
         if (protector is not null)
         {
             int incoming = DealDamageHelper.AfterVulnerable(targetAfterAllBlock, remaining);
+            (rng as AttackPreview)?.Hit(protector.InstanceId, incoming);
             blockEvents.Add(ClassTraitRuntime.Activation(protector, 0, incoming, targetInstanceId, hitIndex));
             var paid = BlockHit(protector, incoming);
             if (paid.Absorbed > 0)

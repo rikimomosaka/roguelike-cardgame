@@ -36,6 +36,9 @@ internal static partial class EffectApplier
         CardPoolClass? sourcePoolClass = null,
         int attackHpLoss = 0)
     {
+        if (rng is AttackPreview preview && preview.SkipEffect(state, caster, effect))
+            return (state, []);
+
         if (effect.Action == "healAttackDamagePercent")
         {
             if (attackHpLoss <= 0) return (state, []);

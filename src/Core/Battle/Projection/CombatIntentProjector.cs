@@ -18,8 +18,13 @@ public static class CombatIntentProjector
         BattleState state,
         CombatActor actor,
         DataCatalog catalog,
-        CombatActor? viewer = null)
+        CombatActor? viewer = null) => Project(state, actor, catalog, viewer, out _);
+
+    internal static CombatIntentProjection? Project(
+        BattleState state, CombatActor actor, DataCatalog catalog, CombatActor? viewer,
+        out int? attackBaseTotal)
     {
+        attackBaseTotal = null;
         var target = actor.Side == ActorSide.Ally
             ? IntentTarget.SelectedEnemy(state, actor)
             : IntentTarget.AtEnemyTurn(state, actor, viewer);
@@ -29,6 +34,15 @@ public static class CombatIntentProjector
                 ProjectQueuedCardAttacks(actor, target),
                 afterimage);
 
+        var move = AnnouncedMove(state, actor, catalog);
+        return move is null
+            ? afterimage
+            : Merge(ProjectMove(state, actor, move, target, out attackBaseTotal), afterimage);
+    }
+
+    // 戦闘判断の補正前合計も、予告と同じ順序・能力値参照を使う。
+    private static MoveDefinition? AnnouncedMove(BattleState state, CombatActor actor, DataCatalog catalog)
+    {
         // カード制御の敵: 予約済み戦場効果を実行順（非攻撃 → 攻撃）で予告する。
         // ブロック・バフ・デバフは予定として表示するだけで、まだ適用されていない。
         if (actor.Side == ActorSide.Enemy && !actor.PlannedEffects.IsDefaultOrEmpty)
@@ -40,18 +54,11 @@ public static class CombatIntentProjector
                 .Select(planned => EffectApplier.ResolveActorStatAtExecution(
                     planned.Effect, state, actor))
                 .ToArray();
-            var planned = new MoveDefinition(
+            return new MoveDefinition(
                 "planned", MoveKind.Unknown, ordered, NextMoveId: "planned");
-            return Merge(ProjectMove(state, actor, planned, target), afterimage);
         }
 
-        if (actor.CurrentMoveId is null)
-            return afterimage;
-
-        var move = FindCurrentMove(actor, catalog);
-        return move is null
-            ? afterimage
-            : Merge(ProjectMove(state, actor, move, target), afterimage);
+        return actor.CurrentMoveId is null ? null : FindCurrentMove(actor, catalog);
     }
 
     private static CombatIntentProjection? Merge(
@@ -196,8 +203,10 @@ public static class CombatIntentProjector
         BattleState state,
         CombatActor actor,
         MoveDefinition move,
-        CombatActor? target)
+        CombatActor? target,
+        out int? attackBaseTotal)
     {
+        attackBaseTotal = null;
         int attackSingle = 0;
         int attackRandom = 0;
         int attackAll = 0;
@@ -212,6 +221,7 @@ public static class CombatIntentProjector
         int pursuit = actor.GetStatus("pursuit");
         if (pursuit > 0 && move.Effects.Any(effect => effect.Action == "attack"))
         {
+            attackBaseTotal = pursuit;
             int adjustedPursuit = DealDamageHelper.UnblockedPower(actor, target, pursuit);
             switch (AttackScopeRules.Resolve(actor, EffectScope.All))
             {
@@ -233,6 +243,7 @@ public static class CombatIntentProjector
             switch (effect.Action)
             {
                 case "attack":
+                    attackBaseTotal = (attackBaseTotal ?? 0) + effect.Amount;
                     int adjusted = DealDamageHelper.UnblockedPower(actor, target, effect.Amount);
                     switch (AttackScopeRules.Resolve(actor, effect.Scope))
                     {

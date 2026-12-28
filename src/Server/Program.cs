@@ -47,6 +47,7 @@ builder.Services.AddSingleton<IAudioSettingsRepository, FileAudioSettingsReposit
 builder.Services.AddSingleton<ITutorialProgressRepository, FileTutorialProgressRepository>();
 builder.Services.AddSingleton<ISaveRepository, FileSaveRepository>();
 builder.Services.AddSingleton<IHistoryRepository, FileHistoryRepository>();
+builder.Services.AddSingleton<FeedbackLog>();
 builder.Services.AddSingleton<IBestiaryRepository, FileBestiaryRepository>();
 
 builder.Services.AddSingleton<MapGenerationConfig>(_ => MapGenerationConfigLoader.LoadAct1());
