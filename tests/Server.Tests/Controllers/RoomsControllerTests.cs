@@ -124,7 +124,7 @@ public sealed class RoomsControllerTests : IClassFixture<TempDataFactory>
     }
 
     [Fact]
-    public async Task The_party_catalog_reports_whether_rooms_are_enabled()
+    public async Task The_party_catalog_reports_rooms_and_independent_features()
     {
         using var app = WithRooms();
         var on = await JsonAsync(await app.CreateClient().GetAsync("/api/v1/catalog/party"));
@@ -134,5 +134,10 @@ public sealed class RoomsControllerTests : IClassFixture<TempDataFactory>
         Assert.Equal(4, on.GetProperty("roomMaxMembers").GetInt32());
         Assert.False(off.GetProperty("roomsEnabled").GetBoolean());
         Assert.Equal(1, off.GetProperty("maxMembers").GetInt32());
+        foreach (var party in new[] { on, off })
+        {
+            Assert.True(party.GetProperty("summonCarryEnabled").GetBoolean());
+            Assert.True(party.GetProperty("feedbackEnabled").GetBoolean());
+        }
     }
 }

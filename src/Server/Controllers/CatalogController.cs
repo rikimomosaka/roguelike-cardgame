@@ -41,6 +41,8 @@ public sealed class CatalogController : ControllerBase
         maxMembers = _availability.MaxPartyMembers,
         roomsEnabled = _rooms.Enabled,
         roomMaxMembers = System.Math.Clamp(_rooms.MaxMembers, 2, 4),
+        summonCarryEnabled = true,
+        feedbackEnabled = true,
     });
 
     public sealed record CardCatalogEntryDto(
